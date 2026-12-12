@@ -339,18 +339,21 @@ def render_report(data: dict, series: dict) -> str:
     paths = {p["path"] for p in data["pairs"] if p["changes"]}
     lines = [
         "# 国务院行政法规历史版本数值回归", "",
-        f"固定镜像 {PINNED_COMMIT}。{data['directories']} 个目录，{data['versions']} 个正文版本，"
-        f"{stats['body_files']:,} 个条文或全文文件（跨版本计次），{len(data['pairs'])} 对相邻版本。",
-        "", f"按目录和版本对比较。唯一对齐且文字相同的片段 {stats['unchanged_keys']} 组，"
-        f"数字写法有变的 {stats['aligned_rewrites']} 组。单侧出现 {stats['unmatched_keys']} 组，"
-        f"双侧存在但不唯一 {stats['ambiguous_keys']} 组，后两类不自动配对。",
-        "", f"Z3 排除 {stats['equivalent_spellings']} 处等值改写，"
-        f"在 {len(paths)} 个目录找到 {len(data['changes'])} 处比较边界变化。"
-        "行号从 1 起，与 [JSON](../results/admin_regs/version_regression.json) 和 "
-        "[Lean 证书](../CnLaw/Generated/AdminVersionRegression.lean) 顺序一致。",
-        "", "每行只比较一个条件。金额单位为分，百分比仅比较整数百分点，其余单位照录。"
-        "区间含左端、不含右端。日期沿用镜像版本标签，条号链接指向各自提交。"
-        "文本异文和修订效果须分别复核。[方法、异文与官方对照](../docs/admin-version-regression.md)",
+        "行政法规历次修订中，罚款额度、办理期限与申报门槛等关键数字的调整直接改变适用边界。"
+        "本表在固定镜像的相邻历史版本间逐对追踪原子数值条件变化，并由 Z3 与 Lean 4 联合核验受影响区间。", "",
+        f"本次扫描锚定上游镜像提交 `{PINNED_COMMIT}`，覆盖 {data['directories']} 个行政法规目录、"
+        f"{data['versions']:,} 个正文版本、{stats['body_files']:,} 个条文或全文文件（跨版本计次），共构成 "
+        f"{len(data['pairs'])} 对相邻历史版本。",
+        "", f"按目录逐对对齐语境后，共检出文字完全相同的唯一片段 {stats['unchanged_keys']:,} 组、"
+        f"仅数字写法发生变化的片段 {stats['aligned_rewrites']:,} 组；另有单侧出现 {stats['unmatched_keys']:,} 组、"
+        f"双侧存在但匹配不唯一 {stats['ambiguous_keys']:,} 组，这两类不作自动配对。",
+        "", f"经 Z3 排除 {stats['equivalent_spellings']} 处中文与阿拉伯数字等值改写后，最终在 "
+        f"{len(paths)} 个法规目录中确认了 {len(data['changes'])} 处实际比较边界变化。"
+        "下表序号从 1 起算，与 [结果 JSON](../results/admin_regs/version_regression.json) 及 "
+        "[Lean 4 证书](../CnLaw/Generated/AdminVersionRegression.lean) 行序逐一对应。",
+        "", "阅读说明：每行仅刻画单个原子比较条件，金额统一以“分”计，百分比按整数百分点比较，其余时间与人数单位照原文保留；"
+        "差异区间为左闭右开 `[最小输入, 上界)`，日期沿用版本锁标签，条号链接直达各自历史提交。"
+        "文本异文与实质修法效果须结合官方原件分别复核，详见[方法说明、典型案例与历史异文](../docs/admin-version-regression.md)。",
         "", "|序号|法规目录|旧版|新版|条件|旧值 → 新值|差异区间|最小输入下旧 → 新|",
         "|---:|---|---|---|---|---:|---|---|",
     ]
@@ -368,14 +371,14 @@ def render_report(data: dict, series: dict) -> str:
                      f"{r['before']:,} → {r['after']:,}|[{r['first']:,}, {r['stop']:,})|{outcome}|")
     lines.extend(["", "## 优先核对历史原件", ""])
     for rev in data["reversed_bounds"]:
-        lines.append(f"- {rev['path']} {dates[rev['commit']]} {rev['source']['file'][:-3]} 的相邻下限"
-                     f" {rev['low']} 大于上限 {rev['high']}，两端同时成立无解。")
+        lines.append(f"- `{rev['path']}`（{dates[rev['commit']]} {rev['source']['file'][:-3]}）：相邻下限 "
+                     f"{rev['low']} 高于上限 {rev['high']}，两端同时成立无解，须核查原始公报文本。")
     for r in data["changes"]:
         lo, hi = sorted((r["before"], r["after"]))
         if lo and hi >= lo * 100:
             pair = data["pairs"][r["pair"]]
-            lines.append(f"- {pair['path']} {dates[pair['old']]} {r['old']['file'][:-3]} 与下一版本的"
-                         f"数值相差至少 100 倍，先核单位。")
+            lines.append(f"- `{pair['path']}`（{dates[pair['old']]} {r['old']['file'][:-3]}）：相邻版本数值相差"
+                         f" 100 倍以上，优先核对原件计量单位。")
     return "\n".join([*lines, ""])
 
 
