@@ -194,7 +194,8 @@ Under the Constitution, PRC statutory law spans **8 official legal departments**
 
 Once an open, formally verified foundation spans the core of PRC statutory law, it unlocks two transformative applications for both governance and technology:
 
-- **Planned: "Legislative Pre-Flight" Stress Testing for Evidence-Based Lawmaking**
+- **Legislative Pre-Flight command-line prototype**
+  - [Draft checks](draft-stress.md) compare consolidated texts, trace incoming citations from statutes, regulations and judicial interpretations, and check thresholds, empty intervals and piecewise schedules. Lean checks the arithmetic in a [Labor Contract Law replay](../../results/draft_labor/report.md) and a [synthetic schedule](../../results/draft_schedule/report.md).
   - Envision future public-consultation drafts: the NPC Legislative Affairs Commission, State Council ministries, or university drafting teams feed a proposed statutory amendment or revised tax schedule into an open verification engine and receive an objective mathematical diagnostic report within minutes—**Does this draft accidentally create a new "earn more, net less" cliff at some income or tenure threshold? Which dozens of downstream regulations and judicial interpretations will its edits affect? Is it strictly monotone and smooth across real-world demographic and income distributions?**
   - This moves legal error-correction from years of post-enactment disputes and patchwork judicial interpretations to rigorous pre-enactment verification before a bill ever takes effect.
 - **Planned: A Deterministic Normative Kernel Ending Legal AI Hallucinations**
