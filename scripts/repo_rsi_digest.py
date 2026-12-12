@@ -252,12 +252,28 @@ def parse_issue_form_sections(body: str) -> dict[str, str]:
     return sections
 
 
-def _match_department_from_dropdown(value: str) -> str | None:
+def _normalize_repo_path(path: str) -> str:
+    """Normalize repo-relative paths without stripping leading dot-directories (e.g. `.github/`)."""
+    norm = path.replace("\\", "/")
+    while norm.startswith("./") or norm.startswith("/"):
+        if norm.startswith("./"):
+            norm = norm[2:]
+        else:
+            norm = norm[1:]
+    return norm
+
+
+def _is_cross_dept_dropdown(value: str) -> bool:
     if not value:
+        return False
+    low = value.lower().strip()
+    return "跨部门" in value or "cross-department" in low or "跨省市" in value or "m3.6" in low
+
+
+def _match_department_from_dropdown(value: str) -> str | None:
+    if not value or _is_cross_dept_dropdown(value):
         return None
     low = value.lower().strip()
-    if "跨部门" in value or "cross-department" in low or "跨省市" in value or "m3.6" in low:
-        return None
     for tokens, label in ISSUE_DEPT_DROPDOWN_MAP:
         if any(tok in value or tok in low for tok in tokens):
             return label
@@ -268,7 +284,7 @@ def infer_departments_from_paths(paths: list[str]) -> list[str]:
     """Deterministically infer unique sorted `dept:*` labels from repo-relative paths."""
     found: set[str] = set()
     for raw in paths:
-        norm = raw.replace("\\", "/").lstrip("./")
+        norm = _normalize_repo_path(raw)
         if norm.startswith("CnLaw/Semantics/Shared/") or norm.startswith("docs/mapping/cross-department/"):
             continue
         for prefix, label in PATH_DEPT_RULES:
@@ -322,7 +338,7 @@ def classify_issue(
         matched_dept = _match_department_from_dropdown(dept_field)
         if matched_dept:
             to_add.add(matched_dept)
-        else:
+        elif not _is_cross_dept_dropdown(dept_field):
             # Check target path field (legal_review.yml) or title/citation
             target_text = ""
             for heading, val in sections.items():
@@ -383,7 +399,7 @@ def classify_pr(
     if head_ref.startswith("bot/"):
         return []
 
-    norm_files = [f.replace("\\", "/").lstrip("./") for f in changed_files if f]
+    norm_files = [_normalize_repo_path(f) for f in changed_files if f]
     if not norm_files:
         return []
 
@@ -617,7 +633,7 @@ def compute_rsi_metrics(
 
     merged_authors = sorted(
         {
-            str(pr.get("author", pr.get("user", {}).get("login", "unknown")))
+            str(pr.get("author") or (pr.get("user") or {}).get("login") or "unknown")
             for pr in merged_recent
         }
     )
@@ -708,7 +724,7 @@ def render_rsi_markdown(metrics: RSIMetrics) -> str:
             num = item.get("number", "?")
             kind = item.get("kind", "Item")
             title = item.get("title", "")
-            author = item.get("author", item.get("user", {}).get("login", "unknown"))
+            author = item.get("author") or (item.get("user") or {}).get("login") or "unknown"
             url = item.get("url", item.get("html_url", ""))
             ref = f"[{kind} #{num}]({url})" if url else f"{kind} #{num}"
             lines.append(f"- {ref} — {title} (`@{author}`)")
@@ -727,7 +743,7 @@ def render_rsi_markdown(metrics: RSIMetrics) -> str:
             num = item.get("number", "?")
             kind = item.get("kind", "Item")
             title = item.get("title", "")
-            author = item.get("author", item.get("user", {}).get("login", "unknown"))
+            author = item.get("author") or (item.get("user") or {}).get("login") or "unknown"
             url = item.get("url", item.get("html_url", ""))
             ref = f"[{kind} #{num}]({url})" if url else f"{kind} #{num}"
             lines.append(f"- {ref} — {title} (`@{author}`)")

@@ -163,6 +163,18 @@ class IssueAndPrTriageLogicTests(unittest.TestCase):
         )
         self.assertEqual(added, [])
 
+    def test_issue_cross_department_skips_single_dept_fallback(self) -> None:
+        body = (
+            "### 所属法律部门 / Legal Department\n\n"
+            "跨部门 / 多法冲突（Cross-Department）\n\n"
+            "### 涉及的官方成文法条文与版本 / Official Statutory Text & Edition\n\n"
+            "《中华人民共和国刑法》与行政规范交叉情形。\n"
+        )
+        added = rsi.classify_issue("[漏洞线索] 跨部门衔接", body, ["defect-lead"])
+        self.assertFalse(any(lbl.startswith("dept:") for lbl in added))
+        self.assertIn(rsi.TRACK_CROSS, added)
+        self.assertIn(rsi.LABEL_LEGAL_REVIEW, added)
+
     def test_issue_wechat_qr_ignored(self) -> None:
         added = rsi.classify_issue("社区微信群二维码失效，请更新", "二维码已失效", [])
         self.assertEqual(added, [])
@@ -205,7 +217,15 @@ class IssueAndPrTriageLogicTests(unittest.TestCase):
             ["dept:administrative", rsi.LABEL_LEGAL_REVIEW, rsi.TRACK_LEGAL],
         )
 
-        # Constitutional edit triggers needs-owner-decision
+        # Constitutional edit triggers needs-owner-decision — standalone dot-directory regression tests
+        self.assertEqual(
+            rsi.classify_pr([".github/CODEOWNERS"], []),
+            [rsi.LABEL_OWNER_DECISION, rsi.TRACK_LEAN],
+        )
+        self.assertEqual(
+            rsi.classify_pr(["./.github/workflows/triage-and-label.yml"], []),
+            [rsi.TRACK_LEAN],
+        )
         added_const = rsi.classify_pr([".github/CODEOWNERS", "AGENTS.md"], [])
         self.assertIn(rsi.LABEL_OWNER_DECISION, added_const)
 
