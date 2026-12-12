@@ -27,6 +27,8 @@ import CnLaw.Semantics.CivilCommercial.Contracts.JointPatent
 import CnLaw.Semantics.CivilCommercial.Contracts.LeaseRepair
 import CnLaw.Semantics.CivilCommercial.Contracts.RouteFreight
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehousePickup
+import CnLaw.Semantics.Procedural.CivilProcedure.CourtFees
+import CnLaw.Semantics.Procedural.CivilProcedure.CourtFeesPersonal
 import CnLaw
 import CnLaw.Semantics.Social.LaborContract.LaborDispatchFine
 
@@ -1506,6 +1508,7 @@ def main : IO Unit := do
   CnLaw.Semantics.InsuranceSubrogation.demoOutput
   CnLaw.Semantics.MarketDominance.demoOutput
   CnLaw.Semantics.CivilAdvanceExecution.demoOutput
+  CnLaw.Semantics.CourtFees.demoOutput
   CnLaw.Semantics.CriminalProbation.demoOutput
   CnLaw.Semantics.ReconsiderationHearing.demoOutput
   CnLaw.Semantics.PenaltyHearing.demoOutput
