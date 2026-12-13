@@ -193,9 +193,9 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   FactStatus.all [.ofBool (actor == stateCouncilOrgId),
     (area.map (fun a => FactStatus.ofBool (a == .subprovincial))).getD .undetermined,basis]
 
-@[legal_source] def source2018Art89p1Item16 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨89,0⟩,"1"⟩
-  quotation := "（十六）依照法律规定决定省、自治区、直辖市的范围内部分地区进入紧急状态；"
+/-- 复用两个机关权限地域比较的同一法源对象，不重复抄录版本原文。 -/
+@[legal_source] abbrev source2018Art89p1Item16 : CnLaw.LawSource.SourceText :=
+  CommitteeDecisions.subprovincialScopeSource
 
 @[legal_source] def source1982Art89p1Item16 : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","1982-12-04",⟨89,0⟩,"1"⟩

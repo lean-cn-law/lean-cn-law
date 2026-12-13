@@ -40,15 +40,26 @@ private def enumerationConstructors (n : Name) : MetaM (List Name) := do
   if d.ctors.length == 1 && (← getConstInfoCtor d.ctors.head!).numFields != 0 then return []
   return d.ctors
 
+/-- Follow the values inside constructor fields (including products), not
+type parameters or mere mentions in source. This preserves role/value pairing
+in a single legal mapping while exposing its nested enum constructors. -/
+private partial def valueConstructorNames (e : Expr) : MetaM (List Name) := do
+  if ← Meta.isProof e then return []
+  let e ← Meta.whnf e
+  let some name := e.getAppFn.constName? | return []
+  let some (.ctorInfo ctor) := (← getEnv).find? name | return []
+  let own := if modelTag.hasTag (← getEnv) ctor.induct &&
+      !(← enumerationConstructors ctor.induct).isEmpty then [name] else []
+  let fields := e.getAppArgs.extract ctor.numParams (ctor.numParams + ctor.numFields)
+  return own ++ (← fields.toList.mapM valueConstructorNames).flatten
+
 /-- Reduce the actual modeled slice, not the string table or an all-constructors default. -/
 private partial def listConstructorValues (e : Expr) : MetaM (List Name) := do
   let e ← Meta.whnf e
   if e.isAppOf ``List.nil then return []
   unless e.isAppOf ``List.cons do throwError "cannot reduce enumeration slice: {e}"
   let args := e.getAppArgs
-  let head ← Meta.whnf args[1]!
-  let some n := head.getAppFn.constName? | throwError "cannot reduce enumeration value: {head}"
-  return n :: (← listConstructorValues args[2]!)
+  return (← valueConstructorNames args[1]!) ++ (← listConstructorValues args[2]!)
 
 unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (advisory : Bool := false) : MetaM Unit := do
   let env ← getEnv
@@ -97,13 +108,8 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
             mapped := mapped.insert n
             roots := roots.push decl
             if modules.contains m then
-              let mt ← Meta.whnf (← getConstInfo n).type
-              let lt ← Meta.whnf mt.getAppArgs[0]!
-              let et ← Meta.whnf lt.getAppArgs[0]!
-              if let some en := et.constName? then
-                if !(← enumerationConstructors en).isEmpty then
-                  let values ← listConstructorValues (← Meta.mkAppM ``LegalModel.expected #[mkConst n])
-                  for c in values do mappedConstructors := mappedConstructors.insert c
+              let values ← listConstructorValues (← Meta.mkAppM ``LegalModel.expected #[mkConst n])
+              for c in values do mappedConstructors := mappedConstructors.insert c
           else if modules.contains m then
             incomplete := incomplete.insert m ((incomplete.getD m #[]).push s!"{decl}: canonical terms missing from model quotation")
         else if modules.contains m then

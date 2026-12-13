@@ -70,24 +70,33 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
     distinctValues := by decide
     complete := by decide }
 
-/-- 职务与人数表述分别有类型化对照，不以组合列表代替两个维度的覆盖。 -/
-@[legal_model] def seatBinding : CnLaw.LegalModel (List Seat) :=
-  CnLaw.LegalModel.mk compositionBinding.reading (composition.map Prod.fst)
-@[legal_model] def seatMapping : CnLaw.LegalModel.EnumerationMapping seatBinding :=
-  { entries := [("主席，",[.chair]), ("副主席若干人",[.viceChair]), ("委员若干人",[.member])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+/-- 原文词组对应完整的职务—人数对。抽取可能省去主席后的逗号，仍保留原文的单数读法。
+另识别明确表达的反例人数（不属于本条法定组成）；完全缺少副主席或委员人数表述仍待定。 -/
+@[legal_model] def compositionTerm (text : String) : Option (Seat × NumberSpecified) := do
+  let canonical := if text == "主席" then "主席，" else text
+  match compositionMapping.decode canonical with
+  | some [value] => return value
+  | _ =>
+    match text with
+    | "主席若干人" => some (.chair,.several)
+    | "副主席一人" => some (.viceChair,.one)
+    | _ => none
 
-@[legal_model] def numberWordingBinding : CnLaw.LegalModel (List NumberSpecified) :=
-  CnLaw.LegalModel.mk compositionBinding.reading ((composition.map Prod.snd).eraseDups)
-@[legal_model] def numberWordingMapping : CnLaw.LegalModel.EnumerationMapping numberWordingBinding :=
-  { entries := [("主席，",[.one]), ("若干人",[.several])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+@[legal_model] def compositionWords (text : String) : Option (List (Seat × NumberSpecified)) := do
+  guard (text.startsWith "由" && text.endsWith "组成")
+  ((text.drop 1 |>.dropEnd 2).toString.splitOn "、").mapM compositionTerm
+
+/-- 原文对应关系是完整的职务—人数对，不检查两个互相独立的名单。
+调换主席及副主席人数标签、漏掉人数、等数重复职务，分别产生不一致或待定。 -/
+@[legal_model] def compositionProjection : CnLaw.LegalModel.EnumerationProjection compositionBinding :=
+  { relation := .composition, paragraphRelations := [.composition], actor := "中央军事委员会",
+    prerequisites := [], decode := compositionWords
+    variants := [(fun _ => "由委员若干人、副主席若干人、主席组成", some true),
+      (fun s => s.replace "副主席若干人" "副主席一人", some false),
+      (fun s => s.replace "副主席若干人" "委员若干人", some false),
+      (fun _ => "", none),
+      (fun _ => "由主席若干人、副主席一人、委员若干人组成", some false),
+      (fun s => s.replace "副主席若干人" "副主席", none)] }
 
 /-! ## 第93条第6款：主席负责制 -/
 

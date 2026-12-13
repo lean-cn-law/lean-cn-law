@@ -26,6 +26,17 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   | supervisionDirector | courtPresident | procuratorGeneral
   deriving DecidableEq, Repr
 
+/-- 有限表示类型的全部构造子，用于穷尽输入而非法定范围假设。 -/
+@[legal_auxiliary "穷尽表示类型的测试输入，不作为任何版本的法定职务名单"]
+def officeUniverse : List Office :=
+  [.president,.vicePresident,.premier,.vicePremier,.stateCouncillor,.minister,
+   .commissionDirector,.auditorGeneral,.secretaryGeneral,.militaryChair,.militaryMember,
+   .supervisionDirector,.courtPresident,.procuratorGeneral]
+
+@[legal_auxiliary "有限类型全集的覆盖证明，不是法律职权判断"]
+theorem officeUniverse_complete (office : Office) : office ∈ officeUniverse := by
+  cases office <;> decide
+
 /-- 第62条选举、决定人选与第63条罢免的动作不同，即使职务相同也不合并。 -/
 @[legal_model] inductive Action where
   | elect | decideNominee | remove
@@ -93,6 +104,40 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
       supporting := [⟨source2018Art62p1Item5,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item6,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item7,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item8,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item9,.relatedProvision,"同一判断所涉独立条文。"⟩] }
     (((selection, Power.nominationEvidence)))
 
+/-- 实际选任函数的职务、动作与提名投影分别核对，不从类型名字猜原文。 -/
+@[legal_model] def selectionOffices : CnLaw.LegalModel (List Office) :=
+  CnLaw.LegalModel.mk selectionRouteModelBinding.reading (officeUniverse.map (fun o => (selection o).office))
+
+@[legal_model] def selectionOfficeMapping : CnLaw.LegalModel.EnumerationMapping selectionOffices :=
+  { entries := [("中华人民共和国主席、副主席",[.president,.vicePresident]), ("国务院总理的人选",[.premier]),
+      ("国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选",[.vicePremier,.stateCouncillor,.minister,.commissionDirector,.auditorGeneral,.secretaryGeneral]),
+      ("中央军事委员会主席",[.militaryChair]), ("中央军事委员会其他组成人员",[.militaryMember]),
+      ("国家监察委员会主任",[.supervisionDirector]), ("最高人民法院院长",[.courtPresident]), ("最高人民检察院检察长",[.procuratorGeneral])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def selectionActions : CnLaw.LegalModel (List Action) :=
+  CnLaw.LegalModel.mk selectionRouteModelBinding.reading ((officeUniverse.map (fun o => (selection o).action)).eraseDups)
+
+@[legal_model] def selectionActionMapping : CnLaw.LegalModel.EnumerationMapping selectionActions :=
+  { entries := [("选举",[.elect]), ("决定",[.decideNominee])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def selectionNominators : CnLaw.LegalModel (List Nominator) :=
+  CnLaw.LegalModel.mk selectionRouteModelBinding.reading ((officeUniverse.filterMap (fun o => (selection o).nomination)).eraseDups)
+
+@[legal_model] def selectionNominatorMapping : CnLaw.LegalModel.EnumerationMapping selectionNominators :=
+  { entries := [("中华人民共和国主席的提名",[.president]), ("国务院总理的提名",[.premier]), ("中央军事委员会主席的提名",[.militaryChair])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
 /-! ## 第63条第1—6项：罢免职务 -/
 
 /-- 第63条按所列 Office 给出全国人大罢免动作。本条未明定提名路线，不套用第62条决定人选的提名条件。 -/
@@ -129,5 +174,32 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
       scopeNote := "本条未列提名条件，其他程序法源另查。"
       supporting := [⟨source2018Art63p1Item2,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art63p1Item3,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art63p1Item4,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art63p1Item5,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art63p1Item6,.relatedProvision,"同一判断所涉独立条文。"⟩] }
     ((removal))
+
+@[legal_model] def removalOffices : CnLaw.LegalModel (List Office) :=
+  CnLaw.LegalModel.mk removalRouteModelBinding.reading (officeUniverse.map (fun o => (removal o).office))
+
+@[legal_model] def removalOfficeMapping : CnLaw.LegalModel.EnumerationMapping removalOffices :=
+  { entries := [("中华人民共和国主席、副主席",[.president,.vicePresident]), ("国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长",[.premier,.vicePremier,.stateCouncillor,.minister,.commissionDirector,.auditorGeneral,.secretaryGeneral]),
+      ("中央军事委员会主席和中央军事委员会其他组成人员",[.militaryChair,.militaryMember]), ("国家监察委员会主任",[.supervisionDirector]), ("最高人民法院院长",[.courtPresident]), ("最高人民检察院检察长",[.procuratorGeneral])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_source] def source2018Art63Heading : CnLaw.LawSource.SourceText :=
+  ⟨source2018Art63p1Item1.provision,"全国人民代表大会有权罢免下列人员："⟩
+
+@[legal_model] def removalActions : CnLaw.LegalModel (List Action) :=
+  ⟨{ source := source2018Art63Heading, methods := [.literal]
+     conclusion := "第63条共同动作是罢免。"
+     scopeNote := "仅区分人事行为类别，不推断其他程序已满足。" },
+   (officeUniverse.map (fun o => (removal o).action)).eraseDups⟩
+
+@[legal_model] def removalActionMapping : CnLaw.LegalModel.EnumerationMapping removalActions :=
+  { entries := [("罢免",[.remove])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
 
 end CnLaw.Semantics.Constitution.Personnel

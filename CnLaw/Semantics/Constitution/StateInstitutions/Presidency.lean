@@ -139,6 +139,22 @@ applicableDecision 是针对实际决定机关、行为和对象的适用证据�
      externalFacts := ["针对行为及对象的适用决定。"] },
    exercise⟩
 
+/-- 直接列举行为及任免参数，依现有行权模型过滤无对应决定权限的值。 -/
+@[legal_model] def presidentialActs : CnLaw.LegalModel (List Act) :=
+  CnLaw.LegalModel.mk presidentialActionsModelBinding.reading (([Act.promulgate,.awardHonor,.issuePardon,.announceEmergency,.announceWarState,.issueMobilization] ++
+    Personnel.officeUniverse.map Act.appointOrRemove).filter
+      (fun act => exercise .president act npcOrgId (fun _ _ => .established) == .established))
+
+@[legal_model] def presidentialActMapping : CnLaw.LegalModel.EnumerationMapping presidentialActs :=
+  { entries := [("公布法律",[.promulgate]), ("任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长",[.appointOrRemove .premier,.appointOrRemove .vicePremier,.appointOrRemove .stateCouncillor,.appointOrRemove .minister,.appointOrRemove .commissionDirector,.appointOrRemove .auditorGeneral,.appointOrRemove .secretaryGeneral]),
+      ("授予国家的勋章和荣誉称号",[.awardHonor]), ("发布特赦令",[.issuePardon]), ("宣布进入紧急状态",[.announceEmergency]), ("宣布战争状态",[.announceWarState]), ("发布动员令",[.issueMobilization])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
+
 /-! ## 第81条：对外职权及相应决定 -/
 
 /-- 区分代表国家、国事活动、接受使节和须常委会决定的代表、条约与重要协定事项。 -/
@@ -166,6 +182,18 @@ committeeDecision、plenipotentiary、concludedWithForeignState、important 分�
      conclusion := "代表、国事活动和接受使节与须常委会决定的派遣召回、条约协定事项分列。"
      scopeNote := "全权代表、外国缔约方、协定重要性和决定须针对具体对象认定。" },
    foreignPower⟩
+
+@[legal_model] def foreignActs : CnLaw.LegalModel (List ForeignAct) :=
+  CnLaw.LegalModel.mk foreignPresidentialActionsModelBinding.reading [.representState,.conductStateAffairs,.receiveEnvoy,.dispatchEnvoy,.recallEnvoy,.ratifyTreaty,.abrogateTreaty,.ratifyAgreement,.abrogateAgreement]
+
+@[legal_model] def foreignActMapping : CnLaw.LegalModel.EnumerationMapping foreignActs :=
+  { entries := [("代表中华人民共和国",[.representState]), ("进行国事活动",[.conductStateAffairs]), ("接受外国使节",[.receiveEnvoy]), ("派遣和召回驻外全权代表",[.dispatchEnvoy,.recallEnvoy]), ("批准和废除同外国缔结的条约和重要协定",[.ratifyTreaty,.abrogateTreaty,.ratifyAgreement,.abrogateAgreement])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
 
 /-! ## 第82条第1款：副主席协助 -/
 
@@ -248,6 +276,18 @@ presidentVacant、viceVacant 分别描述两个职务是否缺位，electionPend
      scopeNote := "具体缺位与补选是否已完成为外部事实。"
      supporting := [⟨source2018Art84p2,.relatedProvision,"副主席缺位。"⟩,⟨source2018Art84p3,.relatedProvision,"两者均缺位及暂时代理。"⟩] },
    vacancyStep⟩
+
+@[legal_model] def vacancySteps : CnLaw.LegalModel (List VacancyStep) :=
+  CnLaw.LegalModel.mk presidentialVacancyModelBinding.reading [.viceSucceeds,.electVice,.electBoth,.chairActsTemporarily]
+
+@[legal_model] def vacancyStepMapping : CnLaw.LegalModel.EnumerationMapping vacancySteps :=
+  { entries := [("由副主席继任主席的职位",[.viceSucceeds]), ("由全国人民代表大会补选",[.electVice,.electBoth]), ("由全国人民代表大会常务委员会委员长暂时代理主席职位",[.chairActsTemporarily])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
 
 /-! ## 模型回归 -/
 

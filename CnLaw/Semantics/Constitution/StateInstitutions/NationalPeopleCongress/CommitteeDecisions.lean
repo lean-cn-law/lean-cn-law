@@ -58,6 +58,73 @@ actor 必须为常委会。战争状态分支额外要求闭会与两个法定�
      scopeNote := "仅核定抽象法定机关及明列地域，不能推定事实发生或具体决定已作出。"
      supporting := [⟨source2018Art67p1Item20,.relatedProvision,"总动员或局部动员。"⟩,⟨source2018Art67p1Item21,.relatedProvision,"全国或个别省级紧急状态。"⟩] }, authority⟩
 
+@[legal_model] def pardonDecisions : CnLaw.LegalModel (List Decision) :=
+  ⟨{ source := source2018Art67p1Item18, methods := [.literal]
+     conclusion := "第18项特赦决定。"
+     scopeNote := "只作抽象法律权限识别。" }, [.specialPardon]⟩
+
+@[legal_model] def pardonDecisionMapping : CnLaw.LegalModel.EnumerationMapping pardonDecisions :=
+  { entries := [("特赦",[.specialPardon])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def mobilizationDecisions : CnLaw.LegalModel (List Decision) :=
+  ⟨{ source := source2018Art67p1Item20, methods := [.literal]
+     conclusion := "第20项两类动员决定。"
+     scopeNote := "只作抽象法定事项识别。" }, [.generalMobilization,.partialMobilization]⟩
+
+@[legal_model] def mobilizationDecisionMapping : CnLaw.LegalModel.EnumerationMapping mobilizationDecisions :=
+  { entries := [("全国总动员",[.generalMobilization]), ("局部动员",[.partialMobilization])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def emergencyAreas : CnLaw.LegalModel (List Area) :=
+  ⟨{ source := source2018Art67p1Item21, methods := [.literal]
+     conclusion := "第21项列全国或个别省级地区。"
+     scopeNote := "不包括省级行政区内部分地区。" }, [.nationwide,.individualProvince,.individualAutonomousRegion,.individualMunicipality]⟩
+
+@[legal_model] def emergencyAreaMapping : CnLaw.LegalModel.EnumerationMapping emergencyAreas :=
+  { entries := [("全国",[.nationwide]), ("个别省、自治区、直辖市",[.individualProvince,.individualAutonomousRegion,.individualMunicipality])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def emergencyDecisions : CnLaw.LegalModel (List Decision) :=
+  ⟨{ source := source2018Art67p1Item21, methods := [.literal]
+     conclusion := "该项决定事项附明列地域。"
+     scopeNote := "不推定个案紧急状态。" }, (emergencyAreas.expected.map Decision.emergency)⟩
+
+@[legal_model] def emergencyDecisionMapping : CnLaw.LegalModel.EnumerationMapping emergencyDecisions :=
+  { entries := [("全国",[.emergency .nationwide]), ("个别省、自治区、直辖市",[.emergency .individualProvince,.emergency .individualAutonomousRegion,.emergency .individualMunicipality])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+/-- 地域类型另含第89条国务院权限所用的部分地区，不能当作第67条明列。 -/
+@[legal_source] def subprovincialScopeSource : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨89,0⟩,"1"⟩
+  quotation := "（十六）依照法律规定决定省、自治区、直辖市的范围内部分地区进入紧急状态；"
+
+@[legal_model] def subprovincialAreas : CnLaw.LegalModel (List Area) :=
+  ⟨{ source := subprovincialScopeSource, methods := [.literal]
+     conclusion := "第89条另列省级行政单位范围内部分地区。"
+     scopeNote := "仅为地域类别比较，国务院具体授权及条件由相应专题另行核验。" }, [.subprovincial]⟩
+
+@[legal_model] def subprovincialAreaMapping : CnLaw.LegalModel.EnumerationMapping subprovincialAreas :=
+  { entries := [("省、自治区、直辖市的范围内部分地区",[.subprovincial])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
+
 -- 省级区域内部分地区不属第21项常委会的明列紧急状态地域，区别于国务院第89条。
 example : authority npcscOrgId (.emergency .subprovincial) .undetermined .undetermined .undetermined = .negated := by decide
 
@@ -72,6 +139,18 @@ example : authority npcscOrgId (.emergency .subprovincial) .undetermined .undete
      conclusion := "闭会且发生武装侵犯或必须履行国际共同防止侵略条约之一，方满足本项法定行权条件。"
      scopeNote := "仅法定决定权限及抽象外部事实；不是实际军事、外交措施判断。"
      externalFacts := ["全国人大闭会、武装侵犯事实或特定条约履行必要性。"] }, authority⟩
+
+@[legal_model] def warDecisions : CnLaw.LegalModel (List Decision) :=
+  CnLaw.LegalModel.mk warDecisionBinding.reading [.declarationOfWarState]
+
+@[legal_model] def warDecisionMapping : CnLaw.LegalModel.EnumerationMapping warDecisions :=
+  { entries := [("决定战争状态的宣布",[.declarationOfWarState])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
 
 -- 即使闭会已成立，两个法定事由之一尚未核定、另一已否定，不能推导战争状态宣布条件成立。
 example : authority npcscOrgId .declarationOfWarState .established .undetermined .negated = .undetermined := by decide

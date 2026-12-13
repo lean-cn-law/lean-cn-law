@@ -737,5 +737,19 @@
         "declaration": "NormSemanticsPilot.constitution"
       }
     ]
+  },
+  {
+    "function": "CnLawNormVerify.enumerationProjectionRegressions",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.CentralMilitaryCommission.compositionBinding"
+      },
+      {
+        "declaration": "CnLaw.Semantics.Constitution.CentralMilitaryCommission.compositionProjection"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
   }
 ]

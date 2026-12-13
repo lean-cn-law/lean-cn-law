@@ -175,6 +175,29 @@ namespace Probe
         self.assertNotEqual(bad.returncode, 0)
         self.assertIn("Office.first: mapped statutory constructor cannot be auxiliary", bad.stdout)
 
+    def test_nested_enum_pair_mapping_must_preserve_association(self):
+        body = """
+@[legal_model] inductive Seat where | chair | deputy deriving DecidableEq
+@[legal_model] inductive Count where | one | several deriving DecidableEq
+@[legal_model] def binding : LegalModel (List (Seat × Count)) :=
+  ⟨{ source := ⟨⟨.pending "fixture" "Fixture only", "2020-01-01", ⟨1,0⟩, "1"⟩, "chair and deputies"⟩
+     methods := [.literal], conclusion := "paired values", scopeNote := "synthetic" }, [(.chair,.one),(.deputy,.several)]⟩
+@[legal_model] def mapping : LegalModel.EnumerationMapping binding :=
+  { entries := [("chair", [(.chair,.one)]), ("deputies", [(.deputy,.several)])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+"""
+        good = self.audit(body)
+        self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        bad = self.audit(body.replace("| several deriving", "| several | unknown deriving"))
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertIn("Count.unknown: missing source-bound enumeration constructor mapping", bad.stdout)
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.audit(body.replace('("chair", [(.chair,.one)]), ("deputies", [(.deputy,.several)])',
+                                    '("chair", [(.chair,.several)]), ("deputies", [(.deputy,.one)])'))
+
     def test_payload_constructor_heads_require_explicit_slice(self):
         body = """
 @[legal_model] inductive Office where | appointed (level : Nat) | elected

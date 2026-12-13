@@ -171,9 +171,14 @@ example : (route .amended2018 .provincialProcuratorHead).map Route.item = some 1
 提名、提请的机关职务随实际人事路线分别核定。 -/
 
 @[legal_model] def candidateOfficeUniverse : List Office :=
-  [.cabinet .minister,.cabinet .commissionDirector,.cabinet .auditorGeneral,.cabinet .secretaryGeneral,
-   .militaryOtherMember,.supervisionDeputy,.supervisionMember,.courtDeputy,.judge,.judicialCommittee,
+  (Personnel.officeUniverse.map Office.cabinet) ++
+   [.militaryOtherMember,.supervisionDeputy,.supervisionMember,.courtDeputy,.judge,.judicialCommittee,
    .militaryCourtHead,.procuratorDeputy,.procurator,.procuratorialCommittee,.militaryProcuratorHead,.provincialProcuratorHead]
+
+/-- 证明候选全集覆盖所有有限职务载荷；若 route 将来扩张内阁人选，过滤结果即会改变。 -/
+theorem candidateOfficeUniverse_complete (office : Office) : office ∈ candidateOfficeUniverse := by
+  cases office <;> try decide
+  case cabinet o => cases o <;> decide
 
 @[legal_model] def officeRoutesAtItem (edition : CommitteeLists.Edition) (i : Nat) : List Office :=
   candidateOfficeUniverse.filter (fun office => (route edition office).any (fun r => r.item == i))

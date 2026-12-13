@@ -58,6 +58,18 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
       supporting := [⟨source2018Art62p1Item2,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item3,.relatedProvision,"同一判断所涉独立条文。"⟩] }
     ((holder))
 
+@[legal_model] def legislativeFunctions : CnLaw.LegalModel (List Function) :=
+  CnLaw.LegalModel.mk legislativeFunctionsModelBinding.reading [.amendConstitution,.superviseImplementation,.enactBasicLaw,.amendBasicLaw]
+
+@[legal_model] def legislativeFunctionMapping : CnLaw.LegalModel.EnumerationMapping legislativeFunctions :=
+  { entries := [("修改宪法",[.amendConstitution]), ("监督宪法的实施",[.superviseImplementation]), ("制定和修改",[.enactBasicLaw,.amendBasicLaw])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
+
 /-! ## 第64条：修宪提议与不同议案的表决（第一款法源复用） -/
 
 /-! ### 修宪提议 -/
@@ -105,5 +117,17 @@ motion 决定严格或包含等号的门槛；actor 须为全国人大，yes 不
       scopeNote := "只核验赞成票法定门槛，不等于会议出席条件或程序合法。"
       supporting := [⟨source2018Art64p2,.relatedProvision,"同一判断所涉独立条文。"⟩] }
     ((adoptedByVote))
+
+@[legal_model] def motionTypes : CnLaw.LegalModel (List Motion) :=
+  CnLaw.LegalModel.mk adoptionVoteModelBinding.reading [.constitutionalAmendment,.lawOrOtherBill]
+
+@[legal_model] def motionTypeMapping : CnLaw.LegalModel.EnumerationMapping motionTypes :=
+  { entries := [("宪法的修改",[.constitutionalAmendment]), ("法律和其他议案",[.lawOrOtherBill])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
 
 end CnLaw.Semantics.Constitution.LegislativePowers

@@ -47,7 +47,7 @@ def EnumerationMapping.decode {α : Type} {model : LegalModel (List α)} (mappin
   (mapping.entries.find? (fun e => e.1 == text)).map Prod.snd
 
 /-- 对照的法律行为类别；不暴露抽取记录的内部结构。 -/
-inductive EnumerationRelation where | authority | procedure
+inductive EnumerationRelation where | authority | procedure | composition
   deriving DecidableEq
 
 /-- 专题作者只声明所解释的主体、前提、原文语句及类型化解码。

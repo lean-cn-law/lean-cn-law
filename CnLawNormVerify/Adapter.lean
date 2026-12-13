@@ -55,6 +55,7 @@ def enumerationProjectionRegressions [DecidableEq α] (model : LegalModel (List 
   let relationKind : EnumerationRelation → NKind
     | .authority => .power
     | .procedure => .procedure
+    | .composition => .definition
   let kind := relationKind projection.relation
   let rows := (lookup model.provision snapshot).decode (fun rs => do
     guard (decide ((rs.map Norm.kind).Perm (projection.paragraphRelations.map relationKind)))

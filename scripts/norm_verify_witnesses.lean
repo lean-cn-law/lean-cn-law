@@ -3073,19 +3073,6 @@ def centralMilitaryCommissionNormRegressions (constitution : CnLawNormVerify.Sna
       let header := if i == 0 then "第九十三条" ++ sep else if i == 7 then "第九十四条" ++ sep else ""
       expected := expected ++ [header ++ r.quote]
     return ((text.splitOn "\n").dropWhile (!·.startsWith "第九十三条")).take 8 == expected
-  let seat : String → Option (Seat × NumberSpecified)
-    | "主席" => some (.chair,.one)
-    | "副主席若干人" => some (.viceChair,.several)
-    | "委员若干人" => some (.member,.several)
-    | "副主席一人" => some (.viceChair,.one)
-    | _ => none
-  let members (edit : Norm → Norm) : Option Bool := do
-    let base ← row 93 "2"
-    let r := edit base
-    guard (r == {base with what := r.what} && r.quote == compositionBinding.quotation && r.kind == .definition && r.who == "中央军事委员会" &&
-      r.what.startsWith "由" && r.what.endsWith "组成")
-    let tokens := ((r.what.drop 1 |>.dropEnd 2).toString).splitOn "、"
-    CnLawNormVerify.compareEnumeration tokens seat compositionBinding.expected
   let institutions (editChair : Norm → Norm) : Option Bool := do
     let leader ← row 93 "1"
     let base ← row 93 "6"
@@ -3116,11 +3103,6 @@ def centralMilitaryCommissionNormRegressions (constitution : CnLawNormVerify.Sna
    anchored edition_2004 " ",
    anchored edition_2018 "　",
    lookup ⟨.registered constitution.law,"2004-03-14",⟨94,0⟩,"1"⟩ constitution == .unavailableEdition,
-   members id == some true,
-   members (fun r => {r with what := "由委员若干人、副主席若干人、主席组成"}) == some true,
-   members (fun r => {r with what := r.what.replace "副主席若干人" "副主席一人"}) == some false,
-   members (fun r => {r with what := r.what.replace "副主席若干人" "委员若干人"}) == some false,
-   members (fun r => {r with what := ""}) == none,
    institutions id == some true,
    institutions (fun r => {r with what := "实行总理负责制"}) == some false,
    accountable id == some true,
