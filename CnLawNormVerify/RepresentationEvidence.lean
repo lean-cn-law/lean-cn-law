@@ -70,4 +70,25 @@ example (outcome : Prop) : ¬ ConclusionAt [loose, strict] 20201018 1 outcome :=
   have b := h.2 strict (by simp) (by exact ⟨rfl, rfl, trivial⟩)
   exact diverge.2 (b.mpr (a.mp diverge.1))
 
+-- Separate synthetic statute, not authority for constitutional representation quotas.
+open CnLaw.InterpretiveAuthority
+private def instrument : InterpretiveAuthorization :=
+  { basis := {kind := .legislativeInterpretation, sourceTitle := "synthetic statute instrument",
+              documentNumber := "fixture-A", effectiveDate := some 20201018}
+    issuer := .npcStanding, matter := .statuteMeaning
+    procedure := {publishedAsOfficialGazette := true, formIsRecognized := true, documentNumber := "fixture-A", documentNumberIssuer := some .npcStanding, numberMatchesForm := true}
+    publication := ⟨20201018, 20201018, 20201018, none⟩
+    issuerVerified := .established, textVerified := .established, factsVerified := .established }
+
+private def bindingChoices (proof : Option InterpretiveAuthorization) (day : Nat) : List String := Id.run do
+  let some a := proof | return []
+  let bound := {loose with basis := instrument.basis}
+  return ([bound, strict].filter fun c =>
+    (AuthorizedCandidate.mk a c).authorizedForConclusion day).map Candidate.id
+
+#guard bindingChoices (some instrument) 20201018 = [loose.id]
+#guard bindingChoices none 20201018 = []
+#guard bindingChoices (some {instrument with issuerVerified := .undetermined}) 20201018 = []
+#guard bindingChoices (some instrument) 20201017 = []
+
 end NormSemanticsPilot.RepresentationEvidence
