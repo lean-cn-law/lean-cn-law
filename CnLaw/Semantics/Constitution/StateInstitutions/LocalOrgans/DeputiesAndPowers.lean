@@ -19,6 +19,9 @@ def indirectDistricts : List District := [.province,.municipality,.dividedCity]
 def electionMethod (d : District) : Election :=
   if directDistricts.contains d then .direct else .lowerCongress
 
+inductive ElectionMatter where | allocation | method deriving DecidableEq
+def statutoryElectionMatters : List ElectionMatter := [.allocation,.method]
+
 inductive Edition where | enacted1982 | amended1993 | amended2004 | amended2018 deriving DecidableEq
 
 def termYears (e : Edition) (d : District) : Nat :=
@@ -73,6 +76,15 @@ def compareElection (r : Norm) : Option Bool := do
   let tokens := (r.who.dropEnd "的人民代表大会代表".length).toString.splitOn "、"
   CnLawNormVerify.compareEnumeration tokens districtFromText
     (if method == .direct then directDistricts else indirectDistricts)
+
+def compareElectionMatters (r : Norm) : Option Bool := do
+  guard (r.kind == .other && r.who == "地方各级人民代表大会代表" && r.cond.isEmpty &&
+    r.exc.isEmpty && r.scope.isEmpty && r.when.isEmpty && r.amt.isEmpty && r.refs.isEmpty)
+  let matters ← match r.what with
+    | "代表名额和代表产生办法由法律规定" => some [ElectionMatter.allocation,.method]
+    | "代表名额由法律规定" => some [.allocation]
+    | _ => none
+  return decide (matters.Perm statutoryElectionMatters)
 
 def compareTerm (r : Norm) : Option Bool := do
   guard (r.kind == .other && r.who == "地方各级人民代表大会" && r.cond.isEmpty &&
