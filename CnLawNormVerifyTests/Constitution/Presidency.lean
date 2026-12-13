@@ -28,6 +28,19 @@ private def termLine (text : String) :=
 #guard satisfiesExpressCeiling .amended2018 3 == none
 #guard src "2004-03-14" 79 "3" == .unavailableEdition
 
+/-- 同一届数下，由正文独立给出预期；注入沿用旧限额的模型应在新版失配。 -/
+private def termAmendment (evaluate : Edition → Nat → Option Bool) (edition : Edition)
+    (text : String) (terms : Nat) : Option Bool := do
+  let clause ← termLine text
+  let expected : Option Bool ← if clause == previous then some (some (decide (terms ≤ 2)))
+    else if clause == term ++ "。" then some none else none
+  return evaluate edition terms == expected
+#guard termAmendment satisfiesExpressCeiling .amended2004 (include_str "../../corpus/constitution-history/edition-2004.txt") 3 == some true
+#guard termAmendment satisfiesExpressCeiling .amended2018 (include_str "../../corpus/constitution-history/edition-2018.txt") 3 == some true
+#guard termAmendment (fun _ => satisfiesExpressCeiling .amended2004) .amended2018
+  (include_str "../../corpus/constitution-history/edition-2018.txt") 3 == some false
+#guard termAmendment satisfiesExpressCeiling .amended2018 "" 3 == none
+
 private def eligibility (edit : Norm → Norm) : Option Bool := do
   let r ← row 79 "2" edit
   guard (r.kind == .permission && r.who == "有选举权和被选举权的年满四十五周岁的中华人民共和国公民" &&
