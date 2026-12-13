@@ -105,9 +105,13 @@ private def postEndYears (rules : List Norm) : Option Nat := do
     r.when == "非常情况结束后一年内")
   return 1
 
-example (ended : CnLaw.TimePeriod.Ymd) :
-    ((source 60 "2").decode postEndYears).bind ended.addYearsClamped? = ended.addYearsClamped? 1 := by
-  simp only [source, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
+example (ended elected : CnLaw.TimePeriod.Ymd) :
+    (do
+      let years ← (source 60 "2").decode postEndYears
+      let last ← ended.addYearsClamped? years
+      guard elected.valid
+      return ended.lt elected && elected.le last) = electionAfterEmergency ended elected := by
+  rw [termParagraph]
   rfl
 
 example : electionAfterEmergency ⟨2024,2,29⟩ ⟨2024,2,28⟩ = some false ∧

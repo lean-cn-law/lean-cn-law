@@ -29,7 +29,7 @@ def Function.holder : Function → OrgId
 def presidiumMayChair (elector : OrgId) (inSession electedForSession : Bool) : Bool :=
   elector == Function.electSessionPresidium.holder && inSession && electedForSession
 
-/-- 第60条第一、二款的通常届期，以年计。第二款的非常情况延任见下文。 -/
+/-- 第60条第一款的通常届期，以年计。第二款的非常情况延任见下文。 -/
 def ordinaryTermYears : Nat := 5
 
 /-- 第61条第一、二款的两条临时召集路径。输入人数为已核定的全体代表数及提议人数。
