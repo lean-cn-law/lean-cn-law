@@ -1,0 +1,40 @@
+import CnLaw.Kernel.Organization
+
+/-! 宪法第95、96条。分别核对地方人大和政府、自治机关、地方人大常委会的设置依据。 -/
+namespace CnLaw.Semantics.Constitution.LocalOrgans
+open CnLaw.Organization
+
+inductive Unit where
+  | province | municipality | county | city | municipalDistrict | township | ethnicTownship | town
+  | autonomousRegion | autonomousPrefecture | autonomousCounty
+  deriving DecidableEq, Repr
+
+def unitsInFirstParagraph : List Unit :=
+  [.province,.municipality,.county,.city,.municipalDistrict,.township,.ethnicTownship,.town]
+
+def autonomousUnits : List Unit := [.autonomousRegion,.autonomousPrefecture,.autonomousCounty]
+
+inductive Organ where | congress | government | autonomousOrgan | standingCommittee deriving DecidableEq
+
+/-- 第95条逐款明列的设置要求。自治机关的具体组成另见第六节。 -/
+def requiredByArt95 (unit : Unit) (organ : Organ) :=
+  match organ with
+  | .congress | .government => unitsInFirstParagraph.contains unit
+  | .autonomousOrgan => autonomousUnits.contains unit
+  | .standingCommittee => false
+
+def organOfLocalStatePower : Organ := .congress
+
+/-- 第96条第二款以县级为包含端点。输入须对应同一地方人大及其实际层级。 -/
+inductive Level where | belowCounty | county | aboveCounty deriving DecidableEq
+def requiresStandingCommittee (organ : Organ) (level : Option Level) : FactStatus :=
+  (FactStatus.ofBool (organ == .congress)).and
+    ((level.map (fun l => FactStatus.ofBool (l != .belowCounty))).getD .undetermined)
+
+inductive Matter where | organization | work deriving DecidableEq
+/-- 第95条第二、三款转引法律的范围。自治机关还须遵循第三章第五、六节的基本原则。 -/
+def statutoryMatters : Organ → List Matter
+  | .congress | .government => [.organization]
+  | .autonomousOrgan => [.organization,.work]
+  | .standingCommittee => []
+end CnLaw.Semantics.Constitution.LocalOrgans
