@@ -106,9 +106,9 @@ private def comparison (i : Nat) (edit : Norm → Norm) : Option Bool := do
 #guard comparison 9 (fun r => {r with what := "领导全国武装力量"}) == some false
 #guard comparison 11 (fun r => {r with what := r.what.replace "归侨和侨眷" "归侨"}) == some false
 #guard comparison 7 (fun r => {r with what := "领导和管理其他工作"}) == none
-#guard eighthItemScope .amended2004 (some .leadManageSupervision) .undetermined == .established
-#guard eighthItemScope .amended2018 (some .leadManageSupervision) .undetermined == .undetermined
-#guard eighthItemScope .amended2018 (some .leadManageEducation) .undetermined == .undetermined
+#guard eighthItemScope .amended2004 .leadManageSupervision (fun _ _ => .undetermined) == .established
+#guard eighthItemScope .amended2018 .leadManageSupervision (fun _ _ => .undetermined) == .undetermined
+#guard eighthItemScope .amended2018 .leadManageEducation (fun _ _ => .undetermined) == .undetermined
 #guard lookup ⟨constitution.law,"2004-03-14",⟨89,0⟩,"1"⟩ constitution == .unavailableEdition
 
 private def legislation : Snapshot := ⟨"cn_02_035","2023-03-15",CnLawNational.N.Constitutional.S035.items⟩

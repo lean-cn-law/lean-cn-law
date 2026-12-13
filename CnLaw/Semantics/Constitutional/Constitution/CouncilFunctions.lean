@@ -52,9 +52,10 @@ def item (edition : Edition) (actor : OrgId) (action : Function) : Option Nat :=
 
 /-- Art. 89(8): expressly named functions suffice. For a further matter the
 caller must establish its inclusion on an applicable legal basis. -/
-def eighthItemScope (edition : Edition) (action : Option Function) (applicableBasis : FactStatus) :=
-  if action.any (fun f => item edition stateCouncilOrgId f == some 8) then FactStatus.established
-  else applicableBasis
+def eighthItemScope (edition : Edition) (action : Function)
+    (applicableBasis : Edition → Function → FactStatus) : FactStatus :=
+  if item edition stateCouncilOrgId action == some 8 then .established
+  else applicableBasis edition action
 
 /-- Art. 89(1) requires a constitutional and statutory basis. The caller
 supplies evidence applicable to the particular act; attribution alone is insufficient. -/
