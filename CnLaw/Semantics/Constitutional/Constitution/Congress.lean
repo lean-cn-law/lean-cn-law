@@ -2,7 +2,7 @@ import CnLaw.Kernel.TimePeriod
 import CnLaw.Semantics.Shared.NumericBounds
 import CnLaw.Semantics.Constitutional.Constitution.InstitutionalPowers
 
-/-! 1982年宪法（2018年修正文本）第59条第一、二款、第60条第一、二款、第61条第一、二款、
+/-! 1982年宪法（2018年修正文本）第59条、第60条第一、二款、第61条第一、二款、
 第62条第七项。法源：https://www.cac.gov.cn/2018-03/22/c_1122572643.htm -/
 namespace CnLaw.Semantics.Constitution.Congress
 
@@ -66,5 +66,18 @@ def electionAfterEmergency (ended elected : Ymd) : Option Bool := do
   let deadline ← ended.addYearsClamped? 1
   guard elected.valid
   return ended.lt elected && elected.le deadline
+
+/-- Article 59(1), second sentence. The caller supplies the domain of all minority
+groups and an external assessment for each. Missing evidence stays undetermined. -/
+def minorityRepresentationSupported {Group : Type} (assessment : Group → FactStatus) : Prop :=
+  ∀ group, assessment group = .established
+
+/-- Article 60(2), ordinary election. The date of term expiry and the date the
+next deputy election was completed are supplied by the caller. This date model
+counts back two calendar months, clamps at month end, and includes the cutoff. -/
+def ordinaryElectionTimely (expiry completed : Ymd) : Option Bool := do
+  let cutoff ← expiry.subMonthsClamped? 2
+  guard completed.valid
+  return completed.le cutoff
 
 end CnLaw.Semantics.Constitution.Congress
