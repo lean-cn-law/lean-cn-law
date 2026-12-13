@@ -70,4 +70,10 @@ private def answer (edit : Norm → Norm) : Option Bool := do
 #guard mayPropose .deputy npcOrgId .undetermined .established == .undetermined
 #guard mayInterpellate .deputy (fun _ => .established) .councilMinistry .undetermined == .undetermined
 #guard mustAnswer stateCouncilOrgId stateCouncilOrgId .undetermined == .undetermined
+#guard interpellation (fun r => {r with what := r.what.replace "依照法律规定的程序" ""}) == none
+#guard answer (fun r => {r with cond := []}) == none
+#guard mayPropose .committeeMember npcscOrgId .established .negated == .negated
+#guard mayInterpellate .committeeMember
+  (fun body => if body == npcOrgId then .established else .negated)
+  .councilMinistry .established == .negated
 end NormSemanticsPilot.MotionsAndQuestionsFixtures
