@@ -227,9 +227,9 @@ theorem art30Sanction_negated_iff (v r o : FactStatus) :
 @[legal_model] def art31PublicSecurity (interference constitutesOffence : FactStatus) : FactStatus :=
   interference.and constitutesOffence
 
-@[legal_source] def art4 : LawSource.SourceText where
+@[legal_source] def art4p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_02_036", "2026-01-01", ⟨4, 0⟩, "1"⟩
-  quotation := "公民有学习和使用国家通用语言文字的权利。任何组织或者个人都不得妨碍公民学习和使用国家通用语言文字。\n国家为公民学习和使用国家通用语言文字提供条件。"
+  quotation := "公民有学习和使用国家通用语言文字的权利。任何组织或者个人都不得妨碍公民学习和使用国家通用语言文字。"
 
 @[legal_source] def art31 : LawSource.SourceText where
   provision := ⟨.registered "cn_02_036", "2026-01-01", ⟨31, 0⟩, "1"⟩
@@ -243,7 +243,7 @@ theorem art30Sanction_negated_iff (v r o : FactStatus) :
       methods := [.literal]
       conclusion := "干涉事实成立即应批评教育、责令改正；警告为可以裁量；构成违反治安管理行为才转致治安管理处罚。"
       scopeNote := "「可以给予警告」属立法有意留白的裁量，不认定必须以警告为处罚；转致条款的内容不由本条提供。"
-      supporting := [⟨art4, .relatedProvision, "第四条公民学习使用权与禁止妨碍。"⟩]
+      supporting := [⟨art4p1, .relatedProvision, "第四条第一款公民学习使用权与禁止妨碍。"⟩]
       externalFacts := ["干涉事实、执法机关是否行使警告裁量、是否构成违反治安管理行为及其法律依据。"] }
     (art31InterferenceHandling, art31Warning, art31PublicSecurity)
 
