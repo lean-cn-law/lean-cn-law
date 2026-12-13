@@ -94,12 +94,21 @@ For more machine-verified findings and draft proposals, see the [Phase-2 Researc
 
 Legal scholars, lawmakers, practitioners, and interested readers can contribute in three ways (see the [3-Minute No-Code Lawyer Guide](CONTRIBUTING_EN.md) for full details):
 
-1. **Zero-Coding Doctrinal Review or Lead Submission (3 Minutes)**: Open the interactive [**Defect Review Center**](https://lean-cn-law.com/en/defects/index.html) to filter candidates by legal department, or visit the [`legal-review` queue](https://github.com/lean-cn-law/lean-cn-law/issues?q=is%3Aissue+is%3Aopen+label%3Alegal-review) and leave a plain-language legal comment; you can also submit via our [Statutory Defect Lead Form](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=defect_lead.yml), [Legal Review Form](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml), or [Statute Track Form](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=statute_track.yml). All doctrinal review is completely equal with zero artificial rank tiers. Claim work on the [GitHub Projects Board](https://github.com/orgs/lean-cn-law/projects/1) and discuss architecture in [GitHub Discussions](https://github.com/lean-cn-law/lean-cn-law/discussions).
-2. **One 3-Sentence Prompt — Launch the 6 Official Agent Skills**: Paste the **3-sentence prompt** below into any AI assistant (**Claude Code, Codex, Cursor, Antigravity, OpenCode, WorkBuddy, Qianwen, DeepSeek, Doubao**, etc.) to auto-route into the matching specialized skill under [`.agents/skills/`](.agents/skills/README.md):
+1. **No GitHub account needed.** [Find a question](https://lean-cn-law.com/en/review.html) in your field. Mention one exception or a change of facts that affects the outcome. Choose “Copy for a collaborator” and send it to the person who invited you or the [community mailbox](mailto:hello@lean-cn-law.com). You decide what can be published and how to be credited. A legal AI, MCP service or knowledge base can [prepare a batch](docs/en/developer-guide.md) for your review.
+
+   You can also [comment on existing questions](https://github.com/lean-cn-law/lean-cn-law/issues?q=is%3Aissue+is%3Aopen+label%3Alegal-review), [submit a lead](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=defect_lead.yml), [review a finding](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml) or [propose a statute](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=statute_track.yml). Claim work on the [Project board](https://github.com/orgs/lean-cn-law/projects/1) and discuss proposals in [Discussions](https://github.com/lean-cn-law/lean-cn-law/discussions).
+
+2. **Contribute with an AI assistant**
+
+Paste these three sentences into an assistant that can read the repository. **No coding or legal background is required.** Optionally add “I practice employment law and can answer one question” or “I want to follow up on a community discussion.”
 
 ```text
-Please pull the latest `main` branch of https://github.com/lean-cn-law/lean-cn-law, read `AGENTS.md` and `.agents/skills/lean-cn-law-start/SKILL.md`, and guide me through the official triage skill. Ask 1–2 concise questions to match my background and preferred involvement (doctrinal legal review, high-autonomy Lean 4 formalization & defect proofs, department/statute lead coordination, or PR audit), then route directly into the matching specialized skill under `.agents/skills/`. The area or question I want to focus on is: (optional — leave blank to receive the highest-leverage recommendation)
+Read AGENTS.md and .agents/skills/lean-cn-law-start/SKILL.md on the latest main of https://github.com/lean-cn-law/lean-cn-law.
+Check the roadmap and community work for overlap, then complete and verify one substantive contribution, using the available evidence even if access is partial.
+Ask when you need my judgment and confirm before publishing on my behalf.
 ```
+
+The [six skills](.agents/skills/README.md) adapt to your goal. A coding agent can check for overlap, implement a batch and test it. With a browser, [try three questions](https://lean-cn-law.com/en/pilot.html) or [review an issue](https://lean-cn-law.com/en/review.html). Identify a condition that changes the outcome. Notes stay local until you share them through the question’s feedback link.
 
 3. **Join the Community WeChat Group (Legal Specialists & Maintainers Welcome)**: Community contributions are growing rapidly, and we warmly welcome legal scholars, practitioners, and open-source maintainers to join doctrinal review, PR audits, and Stage III pipeline work via the **Lean CN Law Community** WeChat group:
 
@@ -195,7 +204,9 @@ On the contrary. Sophisticated profit-seekers already exploit statutory gaps in 
 
 ## 7. Contributors, License & Disclaimer
 
-This project is co-built equally by the open-source community. We sincerely thank every contributor to formal modeling, doctrinal review, issue reporting, and statutory curation (automatically synced in alphabetical order by GitHub username; see [GitHub Contributors](https://github.com/lean-cn-law/lean-cn-law/graphs/contributors) for the live graph):
+One commit, a single comment, a Discussion reply or a public project draft counts. Thank you to everyone who takes part! The [contributor list](site/assets/contributors.json) shows each person once, alphabetically by GitHub handle.
+
+<a id="contributors"></a>
 
 <!-- contributors:start -->
 <table>
