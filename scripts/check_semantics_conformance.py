@@ -15,6 +15,27 @@ def changed_modules(base):
     return sorted({p[:-5].replace("/", ".") for p in output.decode().split("\0") if p.endswith(".lean")})
 
 
+def scripts_lean_violations(base, root=ROOT, head="HEAD"):
+    """Legacy Lean scripts can shrink; new Lean belongs to a library or test target."""
+    changes = subprocess.check_output(
+        ["git", "diff", "--no-renames", "--name-only", "-z", "--diff-filter=AMT",
+         base, head, "--", ":(icase,glob)scripts/**/*.lean"], cwd=root,
+    )
+    violations = []
+    for path in filter(None, changes.decode().split("\0")):
+        before = subprocess.run(["git", "show", f"{base}:{path}"], cwd=root,
+                                capture_output=True, check=False)
+        after = subprocess.check_output(["git", "show", f"{head}:{path}"], cwd=root)
+        # Require an ordered byte-line subsequence, so migrations can remove
+        # legacy material but cannot add or rewrite Lean inside scripts.
+        old_lines = iter(before.stdout.splitlines(keepends=True))
+        if before.returncode or not all(
+            any(new == old for old in old_lines) for new in after.splitlines(keepends=True)
+        ):
+            violations.append(path)
+    return violations
+
+
 def main():
     parser = argparse.ArgumentParser(__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -25,6 +46,12 @@ def main():
         modules = sorted(".".join(p.relative_to(ROOT).with_suffix("").parts)
                          for p in (ROOT / "CnLaw/Semantics").rglob("*.lean"))
     else:
+        violations = scripts_lean_violations(args.base)
+        if violations:
+            raise SystemExit(
+                "New or rewritten Lean is not allowed in scripts; move it to its owning "
+                "Lean library or reviewed test module:\n" + "\n".join(violations)
+            )
         modules = changed_modules(args.base)
     if not modules:
         print("No added or modified Semantics modules.")
