@@ -1,3 +1,4 @@
+import CnLawNormVerify.CommitteeReview
 import CnLawNormVerify.CommitteeLegislation
 import CnLawNormVerify.CommitteeLists
 import CnLawNormVerify.DeputyProtection
