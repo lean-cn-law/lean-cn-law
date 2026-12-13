@@ -62,7 +62,8 @@ private def reading (tag : String) (threshold : Nat) : Candidate Nat :=
 private def loose := reading "synthetic-source-A" 1
 private def strict := reading "synthetic-source-B" 2
 
-private theorem diverge : loose.holds 1 ∧ ¬ strict.holds 1 := by change 1 ≤ 1 ∧ ¬ 2 ≤ 1; decide
+private theorem diverge : loose.holds 1 ∧ ¬ strict.holds 1 := by
+  simp [loose, strict, reading]
 example (outcome : Prop) : ¬ ConclusionAt [loose, strict] 20201018 1 outcome := by
   intro h
   have a := h.2 loose (by simp) (by exact ⟨rfl, rfl, trivial⟩)
