@@ -136,14 +136,13 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
 
 ### 国际榜单、学术引用与权威收录
 
-开源首周内，LEAN-CHINA-LAW 迅速获得全球形式化验证与计算法学社区的广泛关注：
+开源**不到 61 小时即突破 100 颗 GitHub Star**（[查看增长曲线](#八star-history)），首周内迅速获得全球形式化验证与计算法学社区的广泛关注：
 
 | 平台与榜单 | 成绩与亮点 | 公开记录 |
 |---|---|---|
-| **MIT GigaLean 全球趋势榜**<br>麻省理工学院维护，持续追踪全球 1,400 余个 Lean 项目 | 2026 年 12 月 11 日在 1,468 个项目中位列 **24 小时增长第 2**、**综合趋势第 3**（紧随 `google/anneal` 与 `google-deepmind/formal-papers` 之后，高于 `leanprover/lean4`），连续 9 次更新稳居全球前四 | [综合趋势榜](https://github.com/ricfulop/mit-cba-gigalean/blob/e2924f08b482809704762bbb94ac5f6febfc31e2/api/trending.json#L1-L107) · [24h 增长榜](https://github.com/ricfulop/mit-cba-gigalean/blob/e2924f08b482809704762bbb94ac5f6febfc31e2/api/trending.json#L827-L893) |
+| **MIT GigaLean 全球趋势榜**<br>麻省理工学院维护，持续追踪全球 1,400 余个 Lean 项目 | 2026 年 12 月 11 日在 1,468 个项目中位列 **24 小时增长第 2**、**综合趋势第 3**（紧随 `google/anneal` 与 `google-deepmind/formal-papers` 之后，高于 `leanprover/lean4`），连续 9 次更新稳居全球前四（沿用原仓库名 `YinkaiYu/lean-cn-law` 条目统计；后 7 期因组织迁移同时列出新旧两项，按独立项目去重后各期仍位列前四） | [综合趋势榜](https://github.com/ricfulop/mit-cba-gigalean/blob/e2924f08b482809704762bbb94ac5f6febfc31e2/api/trending.json#L1-L107) · [24h 增长榜](https://github.com/ricfulop/mit-cba-gigalean/blob/e2924f08b482809704762bbb94ac5f6febfc31e2/api/trending.json#L827-L893) |
 | **Awesome Formal Law**<br>国际法律形式化权威开源目录 | 2026 年 12 月 12 日按 Star 排序，在收录的 265 个各国法律项目中位列**中国第 1**、**亚太第 2**、**全球第 4** | [中国区条目](https://github.com/lexifina/awesome-formal-law/blob/f88b18defd6b95698b382dc8893073a682d01215/README.md#L225-L236) · [全球总览](https://github.com/lexifina/awesome-formal-law/blob/f88b18defd6b95698b382dc8893073a682d01215/README.md#L25-L36) |
 | **Lean Law Map 与 Legalese**<br>全球法律形式化地图与国际资源库 | 入选覆盖 66 个国家、265 个项目的全球 Lean 法律地图（同时覆盖法条骨架与可执行语义规则，CI 验真通过），并获国际资源库 Legalese 收录 | [Lean Law Map](https://lszoszk.github.io/lean-law-map/#china-lean-cn-law) · [Legalese](https://github.com/legalese/legal-formalization-resources/blob/c149c7c3c97c1d41d878adbc611ddb72700d9fe5/README.md#L252) |
-| **GitHub 社区增长与话题排行** | 开源**不到 61 小时突破 100 颗 Star**；同期位列当周全球新建 Lean 仓库 **Star 第 3、Fork 第 2**，以及 `prc-law` 话题第 1、`computational-law` 话题第 2 | [增长曲线](#八star-history) · [`computational-law`](https://github.com/topics/computational-law) |
 
 除了社区热度，项目的方法论与形式化代码也已开始被独立学术研究与国际工程生态正式引用：
 
@@ -503,6 +502,6 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
 
 ## 八、Star History
 
-开源不到 61 小时即突破 100 颗 GitHub Star，并在 2026 年 12 月 11 日至 13 日 MIT GigaLean 连续 9 次全球更新中稳居**综合趋势榜前四**（[峰值快照 #3](https://github.com/ricfulop/mit-cba-gigalean/blob/e2924f08b482809704762bbb94ac5f6febfc31e2/api/trending.json#L77) · [第 9 期快照 #4](https://github.com/ricfulop/mit-cba-gigalean/blob/dccd0b6da5880a7f5821c3a069e99ec82403513b/api/trending.json#L109)）。
+开源不到 61 小时即突破 100 颗 GitHub Star，并在 2026 年 12 月 11 日至 13 日 MIT GigaLean 连续 9 次全球更新中稳居**综合趋势榜前四**（[峰值快照 #3](https://github.com/ricfulop/mit-cba-gigalean/blob/e2924f08b482809704762bbb94ac5f6febfc31e2/api/trending.json#L77) · [第 9 期快照 #4](https://github.com/ricfulop/mit-cba-gigalean/blob/dccd0b6da5880a7f5821c3a069e99ec82403513b/api/trending.json#L109)；沿用原仓库名 `YinkaiYu/lean-cn-law` 条目统计，后 7 期同时收录的新名条目未重复计入）。
 
 [![GitHub Star 数量随时间的变化](https://api.star-history.com/svg?repos=lean-cn-law/lean-cn-law&type=Date)](https://www.star-history.com/#lean-cn-law/lean-cn-law&Date)
