@@ -65,9 +65,11 @@ def compare (expected : Procedure) (r : Norm) : Option Bool := do
     | "依照法律规定制定地方性法规，报本省、自治区人民代表大会常务委员会批准后施行" => some .provincialApprovalBeforeEffect
     | _ => none
   let sources ← match r.cond with
-    | ["在不同宪法、法律、行政法规相抵触的前提下"] => some [HigherSource.constitution,.statute,.administrativeRegulation]
+    | ["在不同宪法、法律、行政法规相抵触的前提下"] => ["宪法","法律","行政法规"].mapM sourceFromText
     | ["在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下"] =>
-      some [.constitution,.statute,.administrativeRegulation,.provincialRegulation]
+      ["宪法","法律","行政法规","本省、自治区的地方性法规"].mapM sourceFromText
+    | ["在不同法律、宪法、行政法规和本省、自治区的地方性法规相抵触的前提下"] =>
+      ["法律","宪法","行政法规","本省、自治区的地方性法规"].mapM sourceFromText
     | _ => none
   let expectedRegions := (expressRegions .amended2018).filter (fun a => requiredProcedure a == expected)
   return procedure == expected && decide (regions.Perm expectedRegions) && decide (bodies.Perm expressBodies) &&

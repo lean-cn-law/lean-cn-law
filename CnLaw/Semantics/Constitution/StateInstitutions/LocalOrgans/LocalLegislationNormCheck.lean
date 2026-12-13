@@ -16,6 +16,7 @@ private def trial (p : String) (expected : Procedure) (edit : Norm → Norm) : O
 
 #guard trial "1" .fileWithNationalSC id == some true
 #guard trial "2" .provincialApprovalBeforeEffect id == some true
+#guard trial "2" .provincialApprovalBeforeEffect (fun r => {r with cond := ["在不同法律、宪法、行政法规和本省、自治区的地方性法规相抵触的前提下"]}) == some true
 #guard trial "2" .provincialApprovalBeforeEffect (fun r => {r with who := "设区的市的人民代表大会"}) == some false
 #guard trial "2" .provincialApprovalBeforeEffect (fun r => {r with cond := ["在不同宪法、法律、行政法规相抵触的前提下"]}) == some false
 #guard trial "2" .provincialApprovalBeforeEffect (fun r => {r with what := "制定地方性法规，报全国人民代表大会常务委员会备案"}) == some false
