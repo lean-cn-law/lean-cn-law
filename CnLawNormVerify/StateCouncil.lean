@@ -56,14 +56,20 @@ private def responsibility (edit : Norm → Norm) : Option Bool := do
   let base ← one 86 "9"
   let r := edit base
   guard (r == {base with what := r.what, kind := r.kind} && r.who == "国务院")
-  guard (r.what == "实行总理负责制；各部、各委员会实行部长、主任负责制")
+  let (ministry, commission) ← match r.what with
+    | "实行总理负责制；各部、各委员会实行部长、主任负责制" =>
+      some (Personnel.Office.minister, Personnel.Office.commissionDirector)
+    | "实行总理负责制；各部、各委员会实行主任、部长负责制" =>
+      some (Personnel.Office.commissionDirector, Personnel.Office.minister)
+    | _ => none
   match r.kind with
-  | .other => return responsibleOffice .council == .premier && responsibleOffice .ministry == .minister &&
-      responsibleOffice .commission == .commissionDirector
+  | .other => return responsibleOffice .council == .premier && responsibleOffice .ministry == ministry &&
+      responsibleOffice .commission == commission
   | .power => return false
   | _ => none
 #guard responsibility id == some true
 #guard responsibility (fun r => {r with kind := .power}) == some false
+#guard responsibility (fun r => {r with what := r.what.replace "部长、主任" "主任、部长"}) == some false
 #guard responsibility (fun r => {r with what := ""}) == none
 
 private def termCheck : Option Bool := do
