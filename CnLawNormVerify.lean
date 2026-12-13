@@ -1,3 +1,4 @@
+import CnLawNormVerify.CouncilFunctions
 import CnLawNormVerify.StateCouncil
 import CnLawNormVerify.Presidency
 import CnLawNormVerify.DeputyMandate

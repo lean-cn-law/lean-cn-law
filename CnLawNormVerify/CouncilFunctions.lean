@@ -1,0 +1,82 @@
+import CnLawNormVerify.Pilot
+import CnLaw.Semantics.Constitutional.Constitution.CouncilFunctions
+import CnLawNational.N.Constitutional.S035
+
+namespace NormSemanticsPilot.CouncilFunctionFixtures
+open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
+open CnLaw.Semantics.Constitution.CouncilFunctions
+
+private def art := lookup ⟨constitution.law,constitution.edition,⟨89,0⟩,"1"⟩ constitution
+private def lines89 (text : String) :=
+  (((text.splitOn "\n").dropWhile (!·.startsWith "第八十九条")).drop 1).take 6
+private def current := lines89 (include_str "../corpus/constitution-history/edition-2018.txt")
+private def history (text : String) :=
+  lines89 text == current.take 5 ++ ["（六）领导和管理经济工作和城乡建设；"]
+#guard history (include_str "../corpus/constitution-history/edition-1982.txt")
+#guard history (include_str "../corpus/constitution-history/edition-2004.txt")
+#guard current[5]? == some "（六）领导和管理经济工作和城乡建设、生态文明建设；"
+#guard (include_str "../corpus/constitution-history/amendment-2018.txt").contains
+  "中第六项“（六）领导和管理经济工作和城乡建设”修改为“（六）领导和管理经济工作和城乡建设、生态文明建设”"
+
+private def selected (i : Nat) : Option Norm := do
+  let q ← current[i]?
+  let [r] ← art.decode (fun rs => some (rs.filter (·.quote == q))) | none
+  return r
+
+private def readActions : String → Option (List Function)
+  | "根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令" =>
+    some [.prescribeMeasures,.makeAdministrativeRegulations,.issueDecisions,.issueOrders]
+  | "向全国人民代表大会或者全国人民代表大会常务委员会提出议案" =>
+    some [.submitBill npcOrgId,.submitBill npcscOrgId]
+  | "向全国人民代表大会常务委员会或者全国人民代表大会提出议案" =>
+    some [.submitBill npcscOrgId,.submitBill npcOrgId]
+  | "规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作" =>
+    some [.assignMinistryAndCommissionDuties,.leadMinistriesAndCommissions,.leadNationalAdministrationOutsideDepartments]
+  | "统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分" =>
+    some [.leadLocalAdministrativeOrgans,.divideCentralAndProvincialAdministrativePowers]
+  | "编制和执行国民经济和社会发展计划和国家预算" =>
+    some [.prepareDevelopmentPlan,.implementDevelopmentPlan,.prepareBudget,.executeBudget]
+  | "领导和管理经济工作和城乡建设、生态文明建设" =>
+    some [.leadAndManageEconomy,.leadAndManageUrbanRuralConstruction,.leadAndManageEcologicalCivilization]
+  | "统一领导全国地方各级国家行政机关的工作" => some [.leadLocalAdministrativeOrgans]
+  | "领导和管理经济工作和城乡建设" => some [.leadAndManageEconomy,.leadAndManageUrbanRuralConstruction]
+  | _ => none
+
+private def comparison (i : Nat) (edit : Norm → Norm) : Option Bool := do
+  let base ← selected i
+  let r := edit base
+  guard (r == {base with who := r.who, what := r.what} && r.kind == .power)
+  guard (["国务院","中华人民共和国主席","全国人民代表大会"].contains r.who)
+  if r.who != "国务院" then return false
+  if i == 1 && r.what == "最终制定法律" then return false
+  let actions ← readActions r.what
+  let queries : List Function := [.prescribeMeasures,.makeAdministrativeRegulations,.issueDecisions,.issueOrders,
+    .submitBill npcOrgId,.submitBill npcscOrgId,.assignMinistryAndCommissionDuties,.leadMinistriesAndCommissions,
+    .leadNationalAdministrationOutsideDepartments,.leadLocalAdministrativeOrgans,.divideCentralAndProvincialAdministrativePowers,
+    .prepareDevelopmentPlan,.implementDevelopmentPlan,.prepareBudget,.executeBudget,.leadAndManageEconomy,
+    .leadAndManageUrbanRuralConstruction,.leadAndManageEcologicalCivilization]
+  let expected := queries.filter fun a => item .amended2018 stateCouncilOrgId a == some (i+1)
+  return decide (actions.Perm expected)
+
+#guard (List.range 6).all (fun i => comparison i id == some true)
+#guard comparison 1 (fun r => {r with what := "向全国人民代表大会常务委员会或者全国人民代表大会提出议案"}) == some true
+#guard comparison 1 (fun r => {r with what := "最终制定法律"}) == some false
+#guard comparison 1 (fun r => {r with who := "中华人民共和国主席"}) == some false
+#guard comparison 0 (fun r => {r with who := "全国人民代表大会"}) == some false
+#guard comparison 3 (fun r => {r with what := "统一领导全国地方各级国家行政机关的工作"}) == some false
+#guard comparison 5 (fun r => {r with what := "领导和管理经济工作和城乡建设"}) == some false
+#guard comparison 0 (fun r => {r with cond := ["未经核验的依据"]}) == none
+#guard comparison 1 (fun r => {r with who := ""}) == none
+#guard item .amended2004 stateCouncilOrgId .leadAndManageEcologicalCivilization == none
+#guard item .amended2018 npcOrgId .makeAdministrativeRegulations == none
+#guard item .amended2018 stateCouncilOrgId (.submitBill stateCouncilOrgId) == none
+#guard firstItemBasis stateCouncilOrgId .makeAdministrativeRegulations .undetermined == .undetermined
+
+private def legislation : Snapshot := ⟨"cn_02_035","2023-03-15",CnLawNational.N.Constitutional.S035.items⟩
+private def corroborates (edition : String) : Option Bool := do
+  let [r] ← (lookup ⟨legislation.law,edition,⟨72,0⟩,"1"⟩ legislation).decode some | none
+  return r.kind == .power && r.who == "国务院" && r.what == "根据宪法和法律，制定行政法规" &&
+    r.quote == "国务院根据宪法和法律，制定行政法规。" && comparison 0 id == some true
+#guard corroborates "2023-03-15" == some true
+#guard corroborates "2004-03-14" == none
+end NormSemanticsPilot.CouncilFunctionFixtures
