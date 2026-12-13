@@ -722,6 +722,12 @@ end
     (include_str "../../../corpus/constitution-history/edition-2018.txt"))
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.Congress.minorityRepresentationBindingReview
+    CnLaw.Semantics.Constitution.Congress.minorityRepresentationBinding
+    NormSemanticsPilot.constitution
+    NormSemanticsPilot.electoral)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.DepartmentalWork.departmentIssuingBindingReview
     CnLaw.Semantics.Constitution.DepartmentalWork.departmentIssuingBinding
     NormSemanticsPilot.constitution

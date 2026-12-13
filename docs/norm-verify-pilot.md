@@ -196,3 +196,13 @@ def standingCommitteeScope : CnLaw.LawSource.ScopeBinding Level where
 本批没有扩大已形式化的条文范围。独立的实际2018宪法Norm引句审计覆盖143个现行来源声明：132个单记录精确引句、11个多记录拼接引句，未发现缺失定位或引句差异；该审计只证明文本对应，不证明模型的法律含义一致。历史版本、修正案和跨法来源不计入这个数字。尤其2018修正案第52条作为独立未登记法源，不得冒充2018宪法正文第52条。
 
 既有14组发现式审核仍须实际运行；新增声明中110项为待审核、15项为待版本/来源（139项总数减14项已连接的审核）。其余17个旧集中审核调用继续保留真实输入和反例。此为作者侧现有宪法迁移，不是七类语义审核全量完成；待审核的模型不能据此认定与Norm一致，也不能把缺少历史结构化Norm当成错误。
+
+### 解释绑定层（现有宪法模型迁移，第1批）
+
+纯 Kernel 的 `LawSource.Reading` 固定主法源、解释方法和作者声明的审查状态、结论与适用范围；配套条文、配套规范、有权解释和历史文本为不同用途的来源，建模假设、外部事实另列。方法/状态复用 `Kernel.Interpretation`。有权性以及冲突解释的适用、优先和效力仍依原 `InterpretiveAuthority` / `Interpretation.Candidate` 证据，绝不从作者标记推定。 `LegalModel α` 由该解释及真实类型化模型组成；`ScopeBinding.ofModel` / `ValueBinding.ofModel` 将它接到现有独立核验。这里的解释说明是可审查的溯源记录，而非机器证明解释法律正确。
+
+第一批全国人大 `Congress` 与地方机关 `Establishment` 两个普通模型模块全部13个绑定（18个实质模型，含实际单位术语映射）完成解释声明。其余126个旧绑定在编译发现报告明确列为待解释迁移；保留旧真实核验，不能计作已有解释。逐模块迁完后移除旧作者构造，不把缺解释作为永久兼容模式。新模型应使用显式解释绑定；纯计算/通用参数化法律概念（例如开放列举、比较阈值、期间口径）可直接复用，同一通用模型在某条法上的实际法律判断必须关联对应解释。Shared 中不得藏具体某法某版未经绑定的适用规则。
+
+第96条第二款的独立回归保留原10项范围测试，另查解释存在、删除解释、锚点不符、解释说明空白。第59条的独立回归除原6项外，直接核对该绑定引用的真实2020选举法第18条记录：主体替换、最低线变更、版本错配和缺记录都不能支持最低线推断。最低线并非适当性充分条件，现有反向等价证明要求单独的外部适当性认定；并存候选及授权选择使用原有独立合成回归，不称真实争议。全部作者状态仍为未复核；匹配源和说明并不证明法律解释获确认。命令：`python3 scripts/build_norm_verify.py --check`、`lake build CnLaw.Generated.NormVerify CnLawNormVerify`、`python3 scripts/norm_verify_advisory.py`。
+
+对标：上游 [lean-us-law 的 Norm](https://github.com/lexifina/lean-us-law/blob/main/UsLaw/Kernel/Norm.lean) 已有结构化规则、引用和覆盖证明；其 README 区分数学证明、机械检查、复核读法。该公开内核目录未见本项目这样的独立解释—手写模型必需关联。 [legal-math-modeling 的 LegalModelV2](https://github.com/laubeing-droid/legal-math-modeling/blob/main/proofs/lean/juris_lean/JurisLean/LegalModelV2.lean) 有来源/准入和推理类型、`InterpretationRef` 注册名称、带版本的规则/快照记录；[InterpretationChoice](https://github.com/laubeing-droid/legal-math-modeling/blob/main/proofs/lean/juris_lean/JurisLean/RemainingClosure/InterpretationChoice.lean) 保留解释索引而不隐式择一；[Evidence.Provenance](https://github.com/laubeing-droid/legal-math-modeling/blob/main/proofs/lean/juris_lean/JurisLean/FullMath/Evidence/Provenance.lean) 有来源与实际假设依赖树。这些体现相关思想，但尚不能据此认定对方所有法律模型都逐条实施同一三层绑定。本项目沿用本地公理审计和独立人工解释审核边界。

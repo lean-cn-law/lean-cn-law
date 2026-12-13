@@ -827,7 +827,7 @@ example : ((source 60 "2").decode fun rules => extensionEvidence true
 
 /-- 实际抽取保留开放用语“适当”，未规定数额。单一抽象组只用于模型反向审计。 -/
 def _root_.CnLaw.Semantics.Constitution.Congress.minorityRepresentationBindingReview
-    (binding : CnLaw.LawSource.ValueBinding (FactStatus → Prop)) (snapshot : CnLawNormVerify.Snapshot) : List Bool :=
+    (binding : CnLaw.LawSource.ValueBinding (FactStatus → Prop)) (snapshot electoralSnapshot : CnLawNormVerify.Snapshot) : List Bool :=
   let compare (input : CnLawNormVerify.Lookup) (edit : Norm → Norm) : Option Bool := input.decode fun rs => do
     let [original] := rs.filter (fun r => r.quote == binding.quotation) | none
     let r := edit original
@@ -836,12 +836,30 @@ def _root_.CnLaw.Semantics.Constitution.Congress.minorityRepresentationBindingRe
     if r.amt == "" then return true
     else if r.amt == "一名" then return false else none
   let input := lookup binding.provision snapshot
+  let floor (s : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Nat := do
+    let [support] := binding.supporting | none
+    (lookup support.provision s).decode fun rs => do
+      let [original] := rs.filter (fun r => r.quote == support.quotation) | none
+      let r := edit original
+      guard (r.kind == .right && r.who == "人口特少的民族" &&
+        r.what == "至少应有代表一人" && r.amt == "至少一人" &&
+        r.quote == "人口特少的民族，至少应有代表一人。" &&
+        r.cond.isEmpty && r.exc.isEmpty && r.scope.isEmpty)
+      return 1
   [compare input id == some true,
    compare input (fun r => {r with amt := "一名"}) == some false,
    compare input (fun r => {r with amt := "待核数额"}) == none,
    compare input (fun r => {r with quote := ""}) == none,
    compare (lookup binding.provision {snapshot with items := []}) id == none,
-   compare (lookup binding.provision {snapshot with edition := "missing-edition"}) id == none]
+   compare (lookup binding.provision {snapshot with edition := "missing-edition"}) id == none,
+   binding.readingStatus == some true,
+   ({binding with reading := none}).readingStatus == none,
+   ({binding with supporting := []}).readingStatus == some false,
+   floor electoralSnapshot id == some 1,
+   floor electoralSnapshot (fun r => {r with who := "各少数民族"}) == none,
+   floor electoralSnapshot (fun r => {r with amt := "两人"}) == none,
+   floor {electoralSnapshot with edition := "other"} id == none,
+   floor {electoralSnapshot with items := []} id == none]
 
 -- 独立的审计证明：未认定或否定不能自动支持合规；充分认定才支持。
 -- 若作者将绑定换成常量 true / false，这个等价性即无法通过。
@@ -1635,7 +1653,11 @@ def standingCommitteeScopeReview (binding : CnLaw.LawSource.ScopeBinding Level)
    edit (fun r => {r with scope := "待核范围"}) == none,
    compare (CnLawNormVerify.lookup binding.provision {source with items := []}) == none,
    compare .unreadPosition == none,
-   compare (CnLawNormVerify.lookup binding.provision {source with edition := "missing-edition"}) == none]
+   compare (CnLawNormVerify.lookup binding.provision {source with edition := "missing-edition"}) == none,
+   binding.readingStatus == some true,
+   ({binding with reading := none}).readingStatus == none,
+   ({binding with quotation := ""}).readingStatus == some false,
+   ({binding with reading := binding.reading.map (fun (r : CnLaw.LawSource.Reading) => {r with conclusion := ""})}).readingStatus == some false]
 
 def compareRoles (r p : CnLaw.Norm) : Option Bool := do
   guard (r.what == "组织由法律规定" && r.who == "地方各级人民代表大会和地方各级人民政府" &&

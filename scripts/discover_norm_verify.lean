@@ -30,16 +30,23 @@ unsafe def discoverNormVerify : MetaM Unit := do
       let quotationProjection := if scope then ``ScopeBinding.quotation else ``ValueBinding.quotation
       let p ← Meta.evalExpr Provision (mkConst ``Provision) (← Meta.mkAppM provisionProjection #[mkConst decl])
       let q ← Meta.evalExpr String (mkConst ``String) (← Meta.mkAppM quotationProjection #[mkConst decl])
-      let supporting ← if scope then pure ([] : List SourceText) else
-        Meta.evalExpr (List SourceText) (mkApp (mkConst ``List [0]) (mkConst ``SourceText))
-          (← Meta.mkAppM ``ValueBinding.supporting #[mkConst decl])
+      let supportingProjection := if scope then ``ScopeBinding.supporting else ``ValueBinding.supporting
+      let supporting ← Meta.evalExpr (List SourceText) (mkApp (mkConst ``List [0]) (mkConst ``SourceText))
+          (← Meta.mkAppM supportingProjection #[mkConst decl])
+      let statusProjection := if scope then ``ScopeBinding.readingStatus else ``ValueBinding.readingStatus
+      let status ← Meta.evalExpr (Option Bool) (mkApp (mkConst ``Option [0]) (mkConst ``Bool))
+          (← Meta.mkAppM statusProjection #[mkConst decl])
+      let readingState := match status with
+        | none => "missing"
+        | some false => "incomplete"
+        | some true => "declared"
       let supportingJson := supporting.map fun source =>
         let p := source.provision
         Json.mkObj (identityFields p.law ++ [("module", toJson env.header.moduleNames[i]!.toString),
           ("edition", toJson p.edition), ("article", toJson p.article.base), ("suffix", toJson p.article.suffix),
           ("paragraph", toJson p.paragraph), ("quotation", toJson source.quotation)])
       let modelRefs := (info.value?.map (·.getUsedConstants) |>.getD #[]).filter (modelTag.hasTag env)
-      let row := Json.mkObj (identityFields p.law ++ [("models", toJson (modelRefs.map Name.toString)), ("supporting", toJson supportingJson), ("module", toJson env.header.moduleNames[i]!.toString),
+      let row := Json.mkObj (identityFields p.law ++ [("reading", toJson readingState), ("models", toJson (modelRefs.map Name.toString)), ("supporting", toJson supportingJson), ("module", toJson env.header.moduleNames[i]!.toString),
         ("declaration", toJson decl.toString), ("kind", toJson (if scope then "scope" else "value")),
         ("edition", toJson p.edition), ("article", toJson p.article.base),
         ("suffix", toJson p.article.suffix), ("paragraph", toJson p.paragraph), ("quotation", toJson q)])

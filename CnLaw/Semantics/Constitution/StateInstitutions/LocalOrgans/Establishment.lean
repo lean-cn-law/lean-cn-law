@@ -31,6 +31,15 @@ open CnLaw.Organization
   provision := ⟨.registered "cn_01_001", "2018-03-11", ⟨96,0⟩, "2"⟩
   quotation := "县级以上的地方各级人民代表大会设立常务委员会。"
 
+/-- 文义：以上含本数；本条只规定设置要求，不证明机关已实际设立。 -/
+def standingCommitteeReading : CnLaw.LawSource.Reading where
+  source := standingCommitteeSource
+  methods := [.literal]
+  status := .unverified
+  conclusion := "县级以上包含县级；地方人大属于该层级时适用设置常委会的要求。"
+  scopeNote := "2018年宪法第96条第二款；地方人民代表大会，不扩及其他机关。"
+  externalFacts := ["该具体机关是地方人大及其实际行政层级。"]
+
 /-! ## 形式化模型 -/
 
 inductive Unit where
@@ -70,7 +79,7 @@ inductive Matter where | organization | work deriving DecidableEq
 @[legal_model] def autonomousPrincipleSections : List Nat := [5,6]
 /-! ## 原文术语映射 -/
 
-def unitFromText : String → Option Unit
+@[legal_model] def unitFromText : String → Option Unit
   | "省" => some .province
   | "直辖市" => some .municipality
   | "县" => some .county
@@ -88,9 +97,9 @@ def unitFromText : String → Option Unit
 
 /-- 第96条第二款：由模型计算所覆盖的行政层级。 -/
 @[law_binding] def standingCommitteeScope : CnLaw.LawSource.ScopeBinding Level :=
-  .ofSource standingCommitteeSource <|
+  .ofModel ⟨standingCommitteeReading,
     [Level.belowCounty,.county,.aboveCounty].filter fun level =>
-      requiresStandingCommittee .congress (some level) == .established
+      requiresStandingCommittee .congress (some level) == .established⟩
 
 /-! ## 模型回归 -/
 example : requiresStandingCommittee .congress (some .county) = .established := by decide
@@ -102,12 +111,27 @@ example : unitFromText "民族乡" = some .ethnicTownship := by decide
 /-! ## 法源与实质模型绑定 -/
 
 @[law_binding] def localEstablishmentModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSources source2018Art95p1 [source2018Art95p3] ((requiredByArt95, unitsInFirstParagraph, autonomousUnits))
+  CnLaw.LawSource.ValueBinding.ofModel ⟨{
+    source := source2018Art95p1, methods := [.literal,.systematic], status := .unverified
+    conclusion := "第一款逐一确定设置人大和政府的单位；第三款另列自治机关。未列入本款不等于其他法源禁止设置。"
+    scopeNote := "仅按两款明列单位及机关比较。"
+    supporting := [⟨source2018Art95p3,.relatedProvision,"自治机关的三个明列单位。"⟩]
+    externalFacts := ["机关所属行政单位及其类别。"]
+  }, (requiredByArt95, unitsInFirstParagraph, autonomousUnits, unitFromText)⟩
 
 @[law_binding] def localOrganizationModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSources source2018Art95p2 [source2018Art95p3] ((statutoryMatters, autonomousPrincipleSections))
+  CnLaw.LawSource.ValueBinding.ofModel ⟨{
+    source := source2018Art95p2, methods := [.literal,.systematic], status := .unverified
+    conclusion := "地方人大和政府的组织由法律规定；自治机关的组织和工作均由法律规定并遵循两节原则。"
+    scopeNote := "仅区分本条明示的组织、工作及所引宪法章节，不代替具体组织法。"
+    supporting := [⟨source2018Art95p3,.relatedProvision,"自治机关的工作及组织、第五六节引用。"⟩]
+  }, (statutoryMatters, autonomousPrincipleSections)⟩
 
 @[law_binding] def localStatePowerModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art96p1 (organOfLocalStatePower)
+  CnLaw.LawSource.ValueBinding.ofModel ⟨{
+    source := source2018Art96p1, methods := [.literal], status := .unverified
+    conclusion := "地方各级人民代表大会是地方国家权力机关。"
+    scopeNote := "机关性质，不推出所有具体职权或其实际行使。"
+  }, organOfLocalStatePower⟩
 
 end CnLaw.Semantics.Constitution.LocalOrgans

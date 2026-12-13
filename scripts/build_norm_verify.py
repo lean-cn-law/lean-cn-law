@@ -167,6 +167,13 @@ def discover_bindings(registrations: dict, all_models: bool = False) -> list[dic
     for binding in bindings:
         if not binding.get("models"):
             print(f"REVIEW [model identity] {binding['declaration']}: no direct reference to a marked legal model (may need review)")
+    reading_bindings = [b for b in bindings if b.get("reading") == "declared"]
+    reading_models = {m for b in reading_bindings for m in b.get("models", [])}
+    for binding in bindings:
+        if binding.get("reading") != "declared":
+            print(f"PENDING [interpretation binding] {binding['declaration']}: {binding.get('reading', 'missing')} (not an interpretation verdict)")
+    print(f"Interpretation association: {len(reading_bindings)} of {len(bindings)} binding(s) with described, matching reading; "
+          f"{len(reading_models)} of {len(models)} marked model declaration(s) referenced by those bindings (not legal confirmation).")
     print(f"Legal model association: {len(referenced_models)} of {len(models)} explicitly marked model declaration(s) directly referenced by binding bodies;")
     marked = {r["module"] for r in records}
     # Unclassified includes both auxiliary modules and legal models not yet marked.

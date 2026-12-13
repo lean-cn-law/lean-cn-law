@@ -373,6 +373,9 @@
       },
       {
         "declaration": "NormSemanticsPilot.constitution"
+      },
+      {
+        "declaration": "NormSemanticsPilot.electoral"
       }
     ]
   },
