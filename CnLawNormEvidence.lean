@@ -1,9 +1,0 @@
-import CnLawNormEvidence.Constitution.LocalOrgans2018
-import CnLawNormEvidence.Constitution.Amended2018
-import CnLawNormEvidence.Constitution.Legislature2018
-import CnLawNormEvidence.CivilCode.Enacted2020
-import CnLawNormEvidence.LegislationLaw.Revised2023
-import CnLawNormEvidence.ElectoralLaw.Revised2020
-import CnLawNormEvidence.StateCouncilOrganicLaw.Revised2024
-
-/-! 已核对的法源快照及字段释义。各专题可单独导入所需法律。 -/

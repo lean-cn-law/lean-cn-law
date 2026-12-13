@@ -4,6 +4,8 @@ import CnLaw.Kernel.Organization
 namespace CnLaw.Semantics.Constitution.LocalOrgans
 open CnLaw.Organization
 
+/-! ## 形式化模型 -/
+
 inductive Unit where
   | province | municipality | county | city | municipalDistrict | township | ethnicTownship | town
   | autonomousRegion | autonomousPrefecture | autonomousCounty
@@ -39,4 +41,26 @@ def statutoryMatters : Organ → List Matter
   | .standingCommittee => []
 /-- 第三章中自治机关组织和工作立法须遵循基本原则的两节。 -/
 def autonomousPrincipleSections : List Nat := [5,6]
+/-! ## 原文术语映射 -/
+
+def unitFromText : String → Option Unit
+  | "省" => some .province
+  | "直辖市" => some .municipality
+  | "县" => some .county
+  | "市" => some .city
+  | "市辖区" => some .municipalDistrict
+  | "乡" => some .township
+  | "民族乡" => some .ethnicTownship
+  | "镇" => some .town
+  | "自治区" => some .autonomousRegion
+  | "自治州" => some .autonomousPrefecture
+  | "自治县" => some .autonomousCounty
+  | _ => none
+
+/-! ## 模型回归 -/
+#guard requiresStandingCommittee .congress (some .county) == .established
+#guard requiresStandingCommittee .congress (some .belowCounty) == .negated
+#guard requiresStandingCommittee .congress none == .undetermined
+#guard unitFromText "民族乡" == some .ethnicTownship
+
 end CnLaw.Semantics.Constitution.LocalOrgans

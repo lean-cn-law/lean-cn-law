@@ -30,9 +30,3 @@ root = "Main"
 
 [[lean_lib]]
 name = "CnLawNormVerify"
-
-[[lean_lib]]
-name = "CnLawNormVerifyTests"
-
-[[lean_lib]]
-name = "CnLawNormEvidence"
