@@ -271,6 +271,381 @@ example : AuthorizedConclusionAt [boundReading, otherReading] 20201018 1 True :=
 end NormSemanticsPilot.RepresentationEvidence
 end
 
+section
+namespace CnLaw.Semantics.Constitution.StateCouncil
+open CnLaw CnLaw.Semantics.OrganizationAuthority
+/-! ## 原文术语映射 -/
+
+private def officeFromText : String → Option Personnel.Office
+  | "总理" => some .premier
+  | "副总理" | "副总理若干人" => some .vicePremier
+  | "国务委员" | "国务委员若干人" => some .stateCouncillor
+  | "各部部长" => some .minister
+  | "各委员会主任" => some .commissionDirector
+  | "审计长" => some .auditorGeneral
+  | "秘书长" => some .secretaryGeneral
+  | _ => none
+
+/-! ## Norm–Semantics 对照接口
+输入为调用方定位的记录。人数和实际任职另查。 -/
+
+private def compareMembers (executive : Bool) (original r : Norm) : Option Bool := do
+  guard (r == {original with what := r.what} && r.kind == .definition &&
+    r.who == (if executive then "国务院常务会议" else "国务院") &&
+    r.what.startsWith "由" && r.what.endsWith "组成")
+  let binding := if executive then executiveCompositionBinding else councilCompositionBinding
+  guard (r.quote == binding.quotation)
+  let names := (((r.what.drop 1).dropEnd 2).toString).splitOn "、"
+  CnLawNormVerify.compareEnumeration names officeFromText binding.expected
+
+
+private def compareResponsibility (base r : Norm) : Option Bool := do
+  guard (r == {base with what := r.what, kind := r.kind} && r.who == "国务院")
+  let (ministry, commission) ← match r.what with
+    | "实行总理负责制；各部、各委员会实行部长、主任负责制" =>
+      some (Personnel.Office.minister, Personnel.Office.commissionDirector)
+    | "实行总理负责制；各部、各委员会实行主任、部长负责制" =>
+      some (Personnel.Office.commissionDirector, Personnel.Office.minister)
+    | _ => none
+  match r.kind with
+  | .other => return responsibleOffice .council == .premier && responsibleOffice .ministry == ministry &&
+      responsibleOffice .commission == commission
+  | .power => return false
+  | _ => none
+
+private def compareTerm (t base r : Norm) : Option Bool := do
+  guard (r == {base with who := r.who})
+  guard (t.who == "国务院" && t.what == "每届任期同全国人民代表大会每届任期相同" &&
+    r.kind == .prohibition && r.what == "连续任职不得超过两届" && r.when == "连续任职" && r.amt == "两届")
+  let offices ← (r.who.splitOn "、").mapM officeFromText
+  guard (r.quote == consecutiveLimitBinding.quotation)
+  return decide (offices.Perm consecutiveLimitBinding.expected) && sameTerm 5 5 && !sameTerm 5 4 && offices.all (fun o =>
+    consecutiveTermsAllowed o 2 == some true && consecutiveTermsAllowed o 3 == some false) &&
+    consecutiveTermsAllowed .minister 3 == none
+
+private def compareMeeting (leader base helpers meeting : Norm) : Option Bool := do
+  guard (helpers == {base with who := helpers.who})
+  guard (helpers.quote == assistanceBinding.quotation)
+  let actors ← (helpers.who.splitOn "、").mapM officeFromText
+  return leader.kind == .power && leader.who == "总理" && leader.what == "领导国务院的工作" &&
+    helpers.kind == .duty && helpers.what == "协助总理工作" && decide (actors.Perm assistanceBinding.expected) && actors.all assistsPremier &&
+    meeting.kind == .power && meeting.what == "召集和主持国务院常务会议和国务院全体会议" &&
+    officeFromText meeting.who == some (convenesAndPresides .executive) &&
+    officeFromText meeting.who == some (convenesAndPresides .plenary)
+/-! ## 真实抽取回归（参数化） -/
+open NormSemanticsPilot (lookup)
+
+private def rows (constitution : CnLawNormVerify.Snapshot) (a : Nat) (p : String) :=
+  lookup ⟨constitution.law, constitution.edition, ⟨a,0⟩, p⟩ constitution
+
+private def one (constitution : CnLawNormVerify.Snapshot) (a : Nat) (p : String) : Option Norm := do
+  let [r] ← (rows constitution a p).decode some | none
+  return r
+
+private def unchangedQuote (constitution : CnLawNormVerify.Snapshot) (text sep : String) := Id.run do
+  let mut expected := []
+  for (a,h,count) in [(85,"第八十五条",1),(86,"第八十六条",10),(87,"第八十七条",2),(88,"第八十八条",3)] do
+    for i in List.range count do
+      let some q := (rows constitution a (toString (i+1))).decode (fun rs => some (String.join (rs.map Norm.quote))) | return false
+      expected := expected ++ [(if i == 0 then h ++ sep else "") ++ q]
+  return ((text.splitOn "\n").dropWhile (!·.startsWith "第八十五条")).take expected.length == expected
+
+
+/-- 真实版本数据注入；名单数量和身份比较由公开模型提供。 -/
+private def members (constitution : CnLawNormVerify.Snapshot) (executive : Bool) (edit : Norm → Norm) : Option Bool := do
+  let original ← if executive then one constitution 88 "2" else one constitution 86 "1"
+  compareMembers executive original (edit original)
+
+private def responsibility (constitution : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Bool := do
+  let base ← one constitution 86 "9"
+  compareResponsibility base (edit base)
+
+private def termCheck (constitution : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Bool := do
+  let t ← one constitution 87 "1"
+  let base ← one constitution 87 "2"
+  compareTerm t base (edit base)
+
+private def meetingCheck (constitution : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Bool := do
+  let [leader,base] ← (rows constitution 88 "1").decode some | none
+  let meeting ← one constitution 88 "3"
+  compareMeeting leader base (edit base) meeting
+
+/-- 第86条援引法律；2024年组织法的全体会议规则须按版别核验。 -/
+
+private def plenary (constitution : CnLawNormVerify.Snapshot) (organic : CnLawNormVerify.Snapshot) (edition : String) : Option Bool := do
+  let r ← one constitution 86 "10"
+  guard (r.who == "国务院" && r.what == "组织由法律规定")
+  let [s] ← (lookup ⟨organic.law,edition,⟨7,0⟩,"1"⟩ organic).decode some | none
+  return (s.quote.splitOn "。").contains "国务院全体会议由国务院全体成员组成" &&
+    (s.what.splitOn "。").contains "国务院全体会议由国务院全体成员组成"
+/-- 每项返回独立的布尔结果；统一核验入口传入真实快照与版本正文。 -/
+def organizationNormRegressions (constitution organic : CnLawNormVerify.Snapshot)
+    (text1982 text2004 text2018 : String) : List Bool :=
+  [unchangedQuote constitution text1982 "　",
+   unchangedQuote constitution text2004 " ",
+   unchangedQuote constitution text2018 "　",
+   lookup ⟨constitution.law,"2004-03-14",⟨86,0⟩,"9"⟩ constitution == .unavailableEdition,
+   members constitution false id == some true && members constitution true id == some true,
+   members constitution true (fun r => {r with what := "由秘书长、国务委员、副总理、总理组成"}) == some true,
+   members constitution false (fun r => {r with what := r.what.replace "审计长、" ""}) == some false,
+   members constitution true (fun r => {r with what := r.what.replace "秘书长" "审计长"}) == some false,
+   members constitution true (fun r => {r with scope := "国务院全体会议"}) == none,
+   responsibility constitution id == some true,
+   responsibility constitution (fun r => {r with kind := .power}) == some false,
+   responsibility constitution (fun r => {r with what := r.what.replace "部长、主任" "主任、部长"}) == some false,
+   responsibility constitution (fun r => {r with what := ""}) == none,
+   termCheck constitution id == some true,
+   termCheck constitution (fun r => {r with who := "国务委员、总理、副总理"}) == some true,
+   termCheck constitution (fun r => {r with who := "总理、副总理"}) == some false,
+   termCheck constitution (fun r => {r with who := "总理、副总理、副总理"}) == some false,
+   termCheck constitution (fun r => {r with who := "待核身份"}) == none,
+   meetingCheck constitution id == some true,
+   meetingCheck constitution (fun r => {r with who := "国务委员、副总理"}) == some true,
+   meetingCheck constitution (fun r => {r with who := "国务委员"}) == some false,
+   meetingCheck constitution (fun r => {r with who := "国务委员、国务委员"}) == some false,
+   meetingCheck constitution (fun r => {r with who := "待核身份"}) == none,
+   plenary constitution organic "2024-03-11" == some true,
+   plenary constitution organic "2004-03-14" == none]
+
+end CnLaw.Semantics.Constitution.StateCouncil
+end
+
+section
+namespace CnLaw.Semantics.Constitution.CouncilFunctions
+open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
+/-! ## 原文术语映射 -/
+
+private def readActions : String → Option (List Function)
+  | "根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令" =>
+    some [.prescribeMeasures,.makeAdministrativeRegulations,.issueDecisions,.issueOrders]
+  | "向全国人民代表大会或者全国人民代表大会常务委员会提出议案" =>
+    some [.submitBill npcOrgId,.submitBill npcscOrgId]
+  | "向全国人民代表大会常务委员会或者全国人民代表大会提出议案" =>
+    some [.submitBill npcscOrgId,.submitBill npcOrgId]
+  | "规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作" =>
+    some [.assignMinistryAndCommissionDuties,.leadMinistriesAndCommissions,.leadNationalAdministrationOutsideDepartments]
+  | "统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分" =>
+    some [.leadLocalAdministrativeOrgans,.divideCentralAndProvincialAdministrativePowers]
+  | "编制和执行国民经济和社会发展计划和国家预算" =>
+    some [.prepareDevelopmentPlan,.implementDevelopmentPlan,.prepareBudget,.executeBudget]
+  | "领导和管理经济工作和城乡建设、生态文明建设" =>
+    some [.leadAndManageEconomy,.leadAndManageUrbanRuralConstruction,.leadAndManageEcologicalCivilization]
+  | "统一领导全国地方各级国家行政机关的工作" => some [.leadLocalAdministrativeOrgans]
+  | "领导和管理经济工作和城乡建设" => some [.leadAndManageEconomy,.leadAndManageUrbanRuralConstruction]
+  | "领导和管理教育、科学、文化、卫生、体育和计划生育工作" =>
+    some [.leadManageEducation,.leadManageScience,.leadManageCulture,.leadManageHealth,.leadManageSports,.leadManageFamilyPlanning]
+  | "领导和管理民政、公安、司法行政等工作" => some [.leadManageCivilAffairs,.leadManagePublicSecurity,.leadManageJudicialAdministration]
+  | "领导和管理民政、公安、司法行政和监察等工作" =>
+    some [.leadManageCivilAffairs,.leadManagePublicSecurity,.leadManageJudicialAdministration,.leadManageSupervision]
+  | "管理对外事务，同外国缔结条约和协定" => some [.manageForeignAffairs,.concludeTreatiesWithForeignStates,.concludeAgreementsWithForeignStates]
+  | "同外国缔结条约和协定，管理对外事务" => some [.concludeTreatiesWithForeignStates,.concludeAgreementsWithForeignStates,.manageForeignAffairs]
+  | "领导和管理国防建设事业" => some [.leadManageDefenseConstruction]
+  | "领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利" =>
+    some [.leadManageEthnicAffairs,.safeguardMinorityEquality,.safeguardRegionalAutonomy]
+  | "保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益" =>
+    some [.protectOverseasChineseLegitimateInterests,.protectReturneeLawfulInterests,.protectRelativesLawfulInterests]
+  | "保护华侨的正当的权利和利益，保护归侨的合法的权利和利益" =>
+    some [.protectOverseasChineseLegitimateInterests,.protectReturneeLawfulInterests]
+  | _ => none
+
+/-- 将经核对的表述解码为动作，项号只用于查询模型。未知表述保留待定。 -/
+private inductive ObservedAction where
+  | council (action : Function)
+  | enactLaw | ratifyForeignInstrument | commandArmedForces
+  deriving DecidableEq
+
+private def observed : String → Option (List ObservedAction)
+  | "最终制定法律" => some [.enactLaw]
+  | "管理对外事务，批准同外国缔结的条约和重要协定" => some [.council .manageForeignAffairs,.ratifyForeignInstrument]
+  | "领导全国武装力量" => some [.commandArmedForces]
+  | s => (readActions s).map (List.map .council)
+
+/-! ## Norm–Semantics 对照接口
+输入为指定版本锚定记录及待比较记录。 -/
+
+private def compareExtracted (edition : Edition) (i : Nat) (base r : Norm) : Option Bool := do
+  guard (r == {base with who := r.who, what := r.what} && r.kind == .power)
+  guard (["国务院","中华人民共和国主席","全国人民代表大会"].contains r.who)
+  if r.who != "国务院" then return false
+  let actions ← observed r.what
+  let binding ← councilFunctionBinding i
+  guard (edition == .amended2018 && r.quote == binding.quotation)
+  let expected := binding.expected
+  return decide (actions.Perm (expected.map ObservedAction.council))
+
+/-! ## 真实抽取回归（参数化） -/
+open NormSemanticsPilot (lookup)
+
+def councilFunctionRegressions (constitution legislation2023 : CnLawNormVerify.Snapshot)
+    (text1982 text2004 text2018 amendment2018 : String) : List Bool :=
+  let art := lookup ⟨constitution.law,constitution.edition,⟨89,0⟩,"1"⟩ constitution
+  let lines89 (text : String) :=
+    (((text.splitOn "\n").dropWhile (!·.startsWith "第八十九条")).drop 1).take 12
+  let current := lines89 text2018
+  let history (text : String) :=
+    (lines89 text).take 6 == current.take 5 ++ ["（六）领导和管理经济工作和城乡建设；"]
+  let oldMiddle (text : String) :=
+    (lines89 text).drop 6 == (current.drop 6).set 1 "（八）领导和管理民政、公安、司法行政和监察等工作；"
+  let selected (i : Nat) : Option Norm := do
+    let q ← current[i]?
+    let [r] ← art.decode (fun rs => some (rs.filter (·.quote == q))) | none
+    return r
+  let comparison (i : Nat) (edit : Norm → Norm) : Option Bool := do
+    let base ← selected i
+    compareExtracted .amended2018 i base (edit base)
+  let corroborates (edition : String) : Option Bool := do
+    let [r] ← (lookup ⟨legislation2023.law,edition,⟨72,0⟩,"1"⟩ legislation2023).decode some | none
+    return r.kind == .power && r.who == "国务院" && r.what == "根据宪法和法律，制定行政法规" &&
+      r.quote == "国务院根据宪法和法律，制定行政法规。" && comparison 0 id == some true
+  [history text1982,
+   history text2004,
+   current[5]? == some "（六）领导和管理经济工作和城乡建设、生态文明建设；",
+   amendment2018.contains "中第六项“（六）领导和管理经济工作和城乡建设”修改为“（六）领导和管理经济工作和城乡建设、生态文明建设”",
+   oldMiddle text1982,
+   oldMiddle text2004,
+   amendment2018.contains "第八项“（八）领导和管理民政、公安、司法行政和监察等工作”修改为“（八）领导和管理民政、公安、司法行政等工作”",
+   (List.range 12).all (fun i => comparison i id == some true),
+   comparison 1 (fun r => {r with what := "向全国人民代表大会常务委员会或者全国人民代表大会提出议案"}) == some true,
+   comparison 1 (fun r => {r with what := "最终制定法律"}) == some false,
+   comparison 1 (fun r => {r with who := "中华人民共和国主席"}) == some false,
+   comparison 0 (fun r => {r with who := "全国人民代表大会"}) == some false,
+   comparison 3 (fun r => {r with what := "统一领导全国地方各级国家行政机关的工作"}) == some false,
+   comparison 5 (fun r => {r with what := "领导和管理经济工作和城乡建设"}) == some false,
+   comparison 0 (fun r => {r with cond := ["未经核验的依据"]}) == none,
+   comparison 1 (fun r => {r with who := ""}) == none,
+   item .amended2004 stateCouncilOrgId .leadAndManageEcologicalCivilization == none,
+   item .amended2018 npcOrgId .makeAdministrativeRegulations == none,
+   item .amended2018 stateCouncilOrgId (.submitBill stateCouncilOrgId) == none,
+   firstItemBasis stateCouncilOrgId .makeAdministrativeRegulations .undetermined == .undetermined,
+   comparison 7 (fun r => {r with what := r.what.replace "司法行政等" "司法行政和监察等"}) == some false,
+   comparison 8 (fun r => {r with what := "同外国缔结条约和协定，管理对外事务"}) == some true,
+   comparison 8 (fun r => {r with what := "管理对外事务，批准同外国缔结的条约和重要协定"}) == some false,
+   comparison 9 (fun r => {r with what := "领导全国武装力量"}) == some false,
+   comparison 11 (fun r => {r with what := r.what.replace "归侨和侨眷" "归侨"}) == some false,
+   comparison 7 (fun r => {r with what := "领导和管理其他工作"}) == none,
+   eighthItemScope .amended2004 .leadManageSupervision (fun _ _ => .undetermined) == .established,
+   eighthItemScope .amended2018 .leadManageSupervision (fun _ _ => .undetermined) == .undetermined,
+   eighthItemScope .amended2018 .leadManageEducation (fun _ _ => .undetermined) == .undetermined,
+   lookup ⟨constitution.law,"2004-03-14",⟨89,0⟩,"1"⟩ constitution == .unavailableEdition,
+   corroborates "2023-03-13" == some true,
+   corroborates "2023-03-15" == none,
+   corroborates "2004-03-14" == none]
+
+end CnLaw.Semantics.Constitution.CouncilFunctions
+end
+
+section
+namespace CnLaw.Semantics.Constitution.DepartmentalWork
+open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
+/-! ## 真实抽取回归（参数化） -/
+open CnLaw CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Constitution
+open DepartmentalWork
+open NormSemanticsPilot (lookup)
+-- 2023年立法法第91条列有更多制定规章的主体。仅就各部、委员会和两项限制交叉核对。
+
+def departmentalWorkNormRegressions (constitution legislation2023 : CnLawNormVerify.Snapshot)
+    (edition_1982 edition_2004 edition_2018 : String) : List Bool :=
+  let row (a : Nat) (p : String) : Option Norm := do
+    let [r] ← (lookup ⟨constitution.law,constitution.edition,⟨a,0⟩,p⟩ constitution).decode some | none
+    return r
+  let anchored (text sep : String) := Id.run do
+    let mut expected := []
+    for (a,p,h) in [(90,"1","第九十条"),(90,"2",""),(91,"1","第九十一条"),(91,"2",""),(92,"1","第九十二条")] do
+      let some r := row a p | return false
+      expected := expected ++ [(if h.isEmpty then "" else h ++ sep) ++ r.quote]
+    return ((text.splitOn "\n").dropWhile (!·.startsWith "第九十条")).take 5 == expected
+  let basis := "根据法律和国务院的行政法规、决定、命令"
+  let within := "在本部门的权限内"
+  let issuing (edit : Norm → Norm) : Option Bool := do
+    let base ← row 90 "2"
+    let r := edit base
+    guard (r == {base with cond := r.cond} && r.kind == .power && r.who == "各部、各委员会" &&
+      r.what == basis ++ "，" ++ within ++ "，发布命令、指示和规章")
+    guard (decide (r.cond.Perm [basis,within]) || r.cond == [basis] || r.cond == [within])
+    return [true,false].all fun b => [true,false].all fun w =>
+      issue .ministry .rule (.ofBool b) (.ofBool w) == .ofBool ((!r.cond.contains basis || b) && (!r.cond.contains within || w))
+  let auditing (edit : Norm → Norm) : Option Bool := do
+    let base ← row 91 "2"
+    let r := edit base
+    guard (r == {base with what := r.what} && r.kind == .power && r.who == "审计机关" &&
+      decide (r.cond.Perm ["在国务院总理领导下","依照法律规定"]))
+    let independent ← match r.what with
+      | "在国务院总理领导下，依照法律规定独立行使审计监督权，不受其他行政机关、社会团体和个人的干涉" => some true
+      | "在国务院总理领导下，依照法律规定经总理逐案批准行使审计监督权，不受其他行政机关、社会团体和个人的干涉" => some false
+      | _ => none
+    return auditLeader == .premier && independentExercise naoOrgId .established == .ofBool independent
+  let accounts (edit : Norm → Norm) : Option Bool := do
+    let base ← row 91 "1"
+    let r := edit base
+    guard (r == {base with what := r.what} && r.kind == .power && r.who == "国务院审计机关")
+    let [first, second, act] := r.what.splitOn "，" | none
+    guard (act == "进行审计监督")
+    let decode (clause subject : String) : Option Accounts :=
+      if clause == subject ++ "的财政收支" then some .budgetary
+      else if clause == subject ++ "的财务收支" then some .financial else none
+    let publicAccounts ← decode first "对国务院各部门和地方各级政府"
+    let institutionalAccounts ← decode second "对国家的财政金融机构和企业事业组织"
+    return [AuditSubject.councilDepartment,.localGovernment].all (fun s => auditedAccounts s == publicAccounts) &&
+      [AuditSubject.stateFinancialInstitution,.enterpriseOrInstitution].all (fun s => auditedAccounts s == institutionalAccounts)
+  let heads (edit : Norm → Norm) : Option Bool := do
+    let base ← row 90 "1"
+    let r := edit base
+    guard (r == {base with who := r.who} && r.quote == departmentalHeadsBinding.quotation && r.kind == .duty &&
+      r.what == "负责本部门的工作；召集和主持部务会议或者委员会会议、委务会议，讨论决定本部门工作的重大问题")
+    let decode : String → Option Personnel.Office
+      | "国务院各部部长" => some .minister
+      | "各委员会主任" => some .commissionDirector
+      | _ => none
+    CnLawNormVerify.compareEnumeration (r.who.splitOn "、") decode
+      departmentalHeadsBinding.expected
+  let recessText := "全国人民代表大会闭会期间"
+  let reporting (edit : Norm → Norm) : Option Bool := do
+    let base ← row 92 "1"
+    let r := edit base
+    guard (r == {base with what := r.what} && r.kind == .duty && r.who == "国务院" && r.when == recessText)
+    let qualifier := "在" ++ recessText ++ "，"
+    let first := "对全国人民代表大会负责并报告工作"
+    let second := "对全国人民代表大会常务委员会负责并报告工作"
+    let appliesToFirst ← if r.what == first ++ "；" ++ qualifier ++ second then some false
+      else if r.what == qualifier ++ first ++ "；" ++ second then some true else none
+    return [Accountability.beResponsible,.reportWork].all fun duty => [true,false].all fun recess =>
+      owes stateCouncilOrgId npcOrgId duty (.ofBool recess) == .ofBool (!appliesToFirst || recess) &&
+      owes stateCouncilOrgId npcscOrgId duty (.ofBool recess) == .ofBool (appliesToFirst || recess)
+  let companion (edition : String) : Option Bool := do
+    let [r] ← (lookup ⟨legislation2023.law,edition,⟨91,0⟩,"1"⟩ legislation2023).decode some | none
+    return r.kind == .power && r.what == "制定规章" && r.who.startsWith "国务院各部、委员会、" &&
+      r.scope == "本部门权限范围内" && decide (r.cond.Perm [basis,"在本部门的权限范围内"]) && issuing id == some true
+  [anchored edition_1982 "　",
+   anchored edition_2004 " ",
+   anchored edition_2018 "　",
+   issuing id == some true,
+   issuing (fun r => {r with cond := r.cond.reverse}) == some true,
+   issuing (fun r => {r with cond := [basis]}) == some false,
+   issuing (fun r => {r with cond := []}) == none,
+   issue .commission .order .established .undetermined == .undetermined,
+   issue .council .rule .established .established == .negated,
+   departmentMeeting .ministry .minister .ministry .established == .established,
+   departmentMeeting .commission .minister .commission .established == .negated,
+   auditing id == some true,
+   auditing (fun r => {r with what := r.what.replace "独立" "经总理逐案批准"}) == some false,
+   auditing (fun r => {r with what := ""}) == none,
+   independentExercise naoOrgId .undetermined == .undetermined,
+   auditedAccounts .localGovernment == .budgetary && auditedAccounts .stateFinancialInstitution == .financial,
+   accounts id == some true,
+   accounts (fun r => {r with what := r.what.replace "财政收支" "财务收支"}) == some false,
+   accounts (fun r => {r with what := ""}) == none,
+   heads id == some true,
+   heads (fun r => {r with who := "国务院各部部长"}) == some false,
+   reporting id == some true,
+   reporting (fun r => {r with what := "在全国人民代表大会闭会期间，对全国人民代表大会负责并报告工作；对全国人民代表大会常务委员会负责并报告工作"}) == some false,
+   owes stateCouncilOrgId npcscOrgId .reportWork .undetermined == .undetermined,
+   companion "2023-03-13" == some true,
+   companion "2023-03-15" == none,
+   companion "2004-03-14" == none]
+
+end CnLaw.Semantics.Constitution.DepartmentalWork
+end
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.StateCouncil.organizationNormRegressions
     NormSemanticsPilot.constitution

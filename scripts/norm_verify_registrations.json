@@ -287,7 +287,8 @@
         "NormSemanticsPilot.SupervisionCommissionHistory",
         "CnLaw.Semantics.Constitution.LocalOrgans",
         "CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers",
-        "CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation"
+        "CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation",
+        "CnLaw.Semantics.Constitution.CouncilAdministration"
       ]
     },
     {
@@ -388,7 +389,10 @@
       ],
       "witnesses": [
         "NormSemanticsPilot.OrganizationAuthority",
-        "NormSemanticsPilot.RepresentationEvidence"
+        "NormSemanticsPilot.RepresentationEvidence",
+        "CnLaw.Semantics.Constitution.StateCouncil",
+        "CnLaw.Semantics.Constitution.CouncilFunctions",
+        "CnLaw.Semantics.Constitution.DepartmentalWork"
       ]
     }
   ]
