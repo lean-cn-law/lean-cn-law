@@ -352,7 +352,7 @@ theorem jurisdiction_eq_of_judicialAuthority_established
     (judicialOffice, countyOrHigherCongressPhrase, judicialActionPhrase, judicialOfficeWords)
 
 /-- 只识别已核对的提请、批准阶段；识别到提请不等于已含批准。 -/
-@[legal_model] def approvalStagesForPhrase : String → Option (List ApprovalStage)
+@[legal_auxiliary "提请、批准的抽取核验解码和缺项识别，实质阶段由 procuratorStagesMapping 绑定"] def approvalStagesForPhrase : String → Option (List ApprovalStage)
   | "选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请该级人民代表大会常务委员会批准" =>
     do
       let submission ← procuratorStagesMapping.decode "上级人民检察院检察长提请"
@@ -369,7 +369,7 @@ theorem jurisdiction_eq_of_judicialAuthority_established
     { source := source2018Art101p2, methods := [.literal]
       conclusion := "提请与批准是不同程序阶段；仅识别到提请不等于已含批准。"
       scopeNote := "限定于本款检察长选任、罢免和明列阶段；不推定实际完成。" }
-    (approvalStagesForPhrase, approvalTriggerPhrase)
+    approvalTriggerPhrase
 
 /-! ## 术语对照的纯接口与模型回归
 仅声明本条解释所识别的原文主体、前提及语句改写，不读取抽取数据。 -/

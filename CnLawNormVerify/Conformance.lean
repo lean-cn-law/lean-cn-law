@@ -125,7 +125,8 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
       unless ty.isAppOf ``LegalModel.EnumerationProjection do continue
       if let some n := ty.getAppArgs.back?.bind Expr.constName? then
         if roots.contains n && moduleOf env n == m then
-          roots := roots.push decl
+          -- Validate association but never mark arbitrary test dependencies as
+          -- source-bound normative models.
           continue
       if modules.contains m then
         incomplete := incomplete.insert m ((incomplete.getD m #[]).push

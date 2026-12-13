@@ -73,25 +73,9 @@ unsafe def discoverNormVerify : MetaM Unit := do
         Json.mkObj (identityFields p.law ++ [("module", toJson env.header.moduleNames[i]!.toString),
           ("edition", toJson p.edition), ("article", toJson p.article.base), ("suffix", toJson p.article.suffix),
           ("paragraph", toJson p.paragraph), ("quotation", toJson source.quotation)])
-      -- A typed projection is bound to this exact model. Include its marked
-      -- same-topic decoder dependencies so pure author term mappings do not
-      -- become unanchored merely because the runner is downstream.
-      let mut projectionDeps : Array Name := #[]
-      for (_, projection) in projections.filter (fun p => p.1 == decl) do
-        let pi ← getConstInfo projection
-        projectionDeps := projectionDeps ++ (pi.value?.map (·.getUsedConstants) |>.getD #[])
-      let mut visited : Std.HashSet Name := {}
-      let mut pi := 0
-      while pi < projectionDeps.size do
-        let ref := projectionDeps[pi]!
-        pi := pi + 1
-        if visited.contains ref || !(modelTag.hasTag env ref || (auxiliaryTag.getParam? env ref).isSome) then continue
-        visited := visited.insert ref
-        if let some j := env.getModuleIdxFor? ref then
-          if env.header.moduleNames[j]! == env.header.moduleNames[i]! then
-            let ri ← getConstInfo ref
-            projectionDeps := projectionDeps ++ (ri.value?.map (·.getUsedConstants) |>.getD #[])
-      let used := (info.value?.map (·.getUsedConstants) |>.getD #[]) ++ info.type.getUsedConstants ++ projectionDeps
+      -- Only the actual normative model body/type supplies legal coverage.
+      -- An auxiliary review descriptor may contain arbitrary test inputs.
+      let used := (info.value?.map (·.getUsedConstants) |>.getD #[]) ++ info.type.getUsedConstants
       let mut modelRefs : Array Name := #[]
       let mut typeRefs : Array Name := #[]
       for ref in used do

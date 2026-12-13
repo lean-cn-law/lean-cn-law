@@ -72,7 +72,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-- 原文词组对应完整的职务—人数对；抽取可省去主席后的逗号。
 单数职务解释来自同一 compositionMapping，不虚构“一人”的原文。 -/
-@[legal_model] def compositionTerm (text : String) : Option (Seat × NumberSpecified) := do
+@[legal_auxiliary "核验摘录的标点归一，实际语义已由 compositionMapping 绑定"] def compositionTerm (text : String) : Option (Seat × NumberSpecified) := do
   let canonical := if text == "主席" then "主席，" else text
   let [value] ← compositionMapping.decode canonical | none
   return value

@@ -271,6 +271,21 @@ def projection : LegalModel.EnumerationProjection binding :=
                                        '@[legal_model]'))
         self.assertNotEqual(wrong.returncode, 0)
         self.assertIn("review projection is auxiliary, not a legal model", wrong.stdout)
+        # A reference occurring only in an auxiliary mutation cannot satisfy
+        # the legal-model source association requirement.
+        smuggled = body.replace('@[legal_auxiliary "review data and negative inputs, not statutory"]',
+            '@[legal_model] def syntheticOnly : Nat := 123\n@[legal_auxiliary "review data and negative inputs, not statutory"]')
+        smuggled = smuggled.replace('decode := fun _ => some [1] }',
+            'decode := fun _ => some [1]\n    variants := [(fun s => if syntheticOnly == 123 then s else "wrong", some true)] }')
+        rejected = self.audit(smuggled)
+        self.assertNotEqual(rejected.returncode, 0)
+        self.assertIn("syntheticOnly: no complete LegalModel association", rejected.stdout)
+        discovery = self.audit(smuggled, discover=True)
+        self.assertEqual(discovery.returncode, 0, discovery.stdout + discovery.stderr)
+        rows = [json.loads(line) for line in discovery.stdout.splitlines()]
+        row = next(row for row in rows if row["declaration"] == "binding" and row["kind"] == "scope")
+        self.assertNotIn("syntheticOnly", row["coveredModels"])
+
 
     def test_projection_equivalence_requires_real_mutation(self):
         source = """
