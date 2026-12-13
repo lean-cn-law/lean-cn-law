@@ -9,6 +9,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRATIONS = ROOT / "scripts/norm_verify_registrations.json"
+REQUIRED_REGRESSIONS = ROOT / "scripts/tests/fixtures/norm_verify_required_regressions.json"
 WITNESSES = ROOT / "scripts/norm_verify_witnesses.lean"
 OUTPUT = ROOT / "CnLaw/Generated/NormChecks.lean"
 LEAN_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+")
@@ -52,7 +53,24 @@ def reviewed_sections() -> dict[str, str]:
     return sections
 
 
+def regression_key(check: dict) -> tuple[str, tuple[str, ...]]:
+    return (lean_name(check["function"]),
+            tuple(json.dumps(a, sort_keys=True) for a in check["arguments"]))
+
+
+def require_reviewed_regressions(registrations: dict) -> None:
+    """Keep previously reviewed function/argument registrations, independent of ownership."""
+    required = json.loads(REQUIRED_REGRESSIONS.read_text(encoding="utf-8"))
+    if not required:
+        raise ValueError("Missing reviewed regression baseline")
+    actual = {regression_key(c) for g in registrations["groups"] for c in g["checks"]}
+    missing = [c for c in required if regression_key(c) not in actual]
+    if missing:
+        raise ValueError(f"Missing reviewed regression registration: {json.dumps(missing, ensure_ascii=False)}")
+
+
 def render(registrations: dict) -> dict[Path, str]:
+    require_reviewed_regressions(registrations)
     sections = reviewed_sections()
     used = set()
     seen_checks = set()
@@ -74,12 +92,12 @@ def render(registrations: dict) -> dict[Path, str]:
         for check in group["checks"]:
             function = lean_name(check["function"])
             args = tuple(render_argument(a, output) for a in check["arguments"])
-            key = (function, tuple(json.dumps(a, sort_keys=True) for a in check["arguments"]))
+            key = regression_key(check)
             if not args or key in seen_checks:
                 raise ValueError(f"Missing arguments or repeated regression: {function}")
             seen_checks.add(key)
-            lines.extend(["", f"#guard ({function}", *[f"  {a}" for a in args[:-1]],
-                          f"  {args[-1]}).all id"])
+            lines.extend(["", "#guard (fun results : List Bool => !results.isEmpty && results.all id)",
+                          f"  ({function}", *[f"    {a}" for a in args[:-1]], f"    {args[-1]})"])
         for name in group["witnesses"]:
             if name not in sections or name in used:
                 raise ValueError(f"Unknown or repeated witness: {name}")

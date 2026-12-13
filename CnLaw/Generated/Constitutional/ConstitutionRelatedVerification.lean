@@ -13,27 +13,30 @@ import CnLaw.Kernel.InterpretiveAuthority
 
 /-! 按法律归属生成的独立核验入口。 -/
 
-#guard (CnLaw.Semantics.Constitution.StateCouncil.organizationNormRegressions
-  NormSemanticsPilot.constitution
-  NormSemanticsPilot.organic
-  (include_str "../../../corpus/constitution-history/edition-1982.txt")
-  (include_str "../../../corpus/constitution-history/edition-2004.txt")
-  (include_str "../../../corpus/constitution-history/edition-2018.txt")).all id
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.StateCouncil.organizationNormRegressions
+    NormSemanticsPilot.constitution
+    NormSemanticsPilot.organic
+    (include_str "../../../corpus/constitution-history/edition-1982.txt")
+    (include_str "../../../corpus/constitution-history/edition-2004.txt")
+    (include_str "../../../corpus/constitution-history/edition-2018.txt"))
 
-#guard (CnLaw.Semantics.Constitution.CouncilFunctions.councilFunctionRegressions
-  NormSemanticsPilot.constitution
-  NormSemanticsPilot.legislation2023
-  (include_str "../../../corpus/constitution-history/edition-1982.txt")
-  (include_str "../../../corpus/constitution-history/edition-2004.txt")
-  (include_str "../../../corpus/constitution-history/edition-2018.txt")
-  (include_str "../../../corpus/constitution-history/amendment-2018.txt")).all id
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.CouncilFunctions.councilFunctionRegressions
+    NormSemanticsPilot.constitution
+    NormSemanticsPilot.legislation2023
+    (include_str "../../../corpus/constitution-history/edition-1982.txt")
+    (include_str "../../../corpus/constitution-history/edition-2004.txt")
+    (include_str "../../../corpus/constitution-history/edition-2018.txt")
+    (include_str "../../../corpus/constitution-history/amendment-2018.txt"))
 
-#guard (CnLaw.Semantics.Constitution.DepartmentalWork.departmentalWorkNormRegressions
-  NormSemanticsPilot.constitution
-  NormSemanticsPilot.legislation2023
-  (include_str "../../../corpus/constitution-history/edition-1982.txt")
-  (include_str "../../../corpus/constitution-history/edition-2004.txt")
-  (include_str "../../../corpus/constitution-history/edition-2018.txt")).all id
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.DepartmentalWork.departmentalWorkNormRegressions
+    NormSemanticsPilot.constitution
+    NormSemanticsPilot.legislation2023
+    (include_str "../../../corpus/constitution-history/edition-1982.txt")
+    (include_str "../../../corpus/constitution-history/edition-2004.txt")
+    (include_str "../../../corpus/constitution-history/edition-2018.txt"))
 
 section
 /-! Dated evidence audit. The 2018 Constitution and the Electoral Law as amended

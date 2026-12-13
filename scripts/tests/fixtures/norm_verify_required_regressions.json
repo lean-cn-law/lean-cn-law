@@ -1,0 +1,305 @@
+[
+  {
+    "function": "CnLaw.Semantics.Constitution.LocalOrgans.establishmentRegressions",
+    "arguments": [
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      },
+      {
+        "text": "corpus/constitution-history/edition-1982.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2004.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2018.txt"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.deputiesRegressions",
+    "arguments": [
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      },
+      {
+        "text": "corpus/constitution-history/edition-1982.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2004.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2018.txt"
+      },
+      {
+        "text": "corpus/constitution-history/amendment-1993.txt"
+      },
+      {
+        "text": "corpus/constitution-history/amendment-2004.txt"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation.localLegislationRegressions",
+    "arguments": [
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      },
+      {
+        "text": "corpus/constitution-history/edition-1982.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2004.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2018.txt"
+      },
+      {
+        "text": "corpus/constitution-history/amendment-2018.txt"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.CentralMilitaryCommission.centralMilitaryCommissionNormRegressions",
+    "arguments": [
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      },
+      {
+        "text": "corpus/constitution-history/edition-1982.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2004.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2018.txt"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.CouncilAdministration.councilAdministrationNormRegressions",
+    "arguments": [
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2018.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2004.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-1982.txt"
+      },
+      {
+        "text": "corpus/constitution-history/amendment-2004.txt"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.Presidency.presidencyNormRegressions",
+    "arguments": [
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      },
+      {
+        "text": "corpus/constitution-history/edition-1982.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2004.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2018.txt"
+      },
+      {
+        "text": "corpus/constitution-history/amendment-2018.txt"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.DeputyProtection.deputyProtectionNormRegressions",
+    "arguments": [
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2018.txt"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.DeputyMandate.deputyMandateNormRegressions",
+    "arguments": [
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2018.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2004.txt"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.CommitteeDecisions.committeeDecisionsNormRegressions",
+    "arguments": [
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2018.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2004.txt"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.CommitteeDistinctions.committeeDistinctionsNormRegressions",
+    "arguments": [
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2004.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2018.txt"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.CommitteeLists.committeeListsNormRegressions",
+    "arguments": [
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2004.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2018.txt"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.CommitteePersonnel.committeePersonnelNormRegressions",
+    "arguments": [
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2018.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2004.txt"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.CommitteeReview.committeeReviewNormRegressions",
+    "arguments": [
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2004.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2018.txt"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.CommitteeWork.committeeWorkNormRegressions",
+    "arguments": [
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2018.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2004.txt"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.MotionsAndQuestions.motionsAndQuestionsNormRegressions",
+    "arguments": [
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2004.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2018.txt"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.StateCouncil.organizationNormRegressions",
+    "arguments": [
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      },
+      {
+        "declaration": "NormSemanticsPilot.organic"
+      },
+      {
+        "text": "corpus/constitution-history/edition-1982.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2004.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2018.txt"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.CouncilFunctions.councilFunctionRegressions",
+    "arguments": [
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      },
+      {
+        "declaration": "NormSemanticsPilot.legislation2023"
+      },
+      {
+        "text": "corpus/constitution-history/edition-1982.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2004.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2018.txt"
+      },
+      {
+        "text": "corpus/constitution-history/amendment-2018.txt"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.DepartmentalWork.departmentalWorkNormRegressions",
+    "arguments": [
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      },
+      {
+        "declaration": "NormSemanticsPilot.legislation2023"
+      },
+      {
+        "text": "corpus/constitution-history/edition-1982.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2004.txt"
+      },
+      {
+        "text": "corpus/constitution-history/edition-2018.txt"
+      }
+    ]
+  }
+]
