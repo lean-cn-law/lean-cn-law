@@ -34,8 +34,14 @@ private theorem identifiedPowers :
 private def actorEvidence (power : Option (String × String × String)) (candidate : OrgId)
     (day : Nat) : FactStatus :=
   match power, resolveOrgAt empiricalOrgs candidate day with
-  | some (who, _, _), .active record => FactStatus.ofBool (who == record.name)
+  | some (who, _, _), .active record =>
+    match empiricalOrgs.filter (fun r => r.name == who && r.activeOn day) with
+    | [identified] => FactStatus.ofBool (identified.org == record.org)
+    | _ => .undetermined
   | _, _ => .undetermined
+
+example : actorEvidence (some ("未核实的机关名称", "", "")) npcscOrgId 20180311 = .undetermined := by
+  decide
 
 private def compareArt67 (power : Option (String × String × String)) (actor : OrgId)
     (f : StandingCommitteeFunction) : FactStatus :=
@@ -70,7 +76,10 @@ private def caseResult (inZone : FactStatus) (matter := "bookkeeping_agency_appr
 
 private def compareArt89 (power : Option (String × String × String))
     (evidence : Option FactStatus) : FactStatus :=
-  (actorEvidence power stateCouncilOrgId 20220501).and (art89OtherPower evidence)
+  let scope := match power with
+    | some (_, what, _) => FactStatus.ofBool (what == "全国人民代表大会和全国人民代表大会常务委员会授予的其他职权")
+    | none => .undetermined
+  (actorEvidence power stateCouncilOrgId 20220501).and (scope.and (art89OtherPower evidence))
 
 example : compareArt89 additionalPower (some (art89AdjustmentEvidence (caseResult .established))) =
     .established := by
@@ -92,5 +101,10 @@ example : compareArt89 additionalPower none = .undetermined ∧
     compareArt89 statutePower (some .established) = .negated := by
   rw [identifiedPowers.2.2, identifiedPowers.2.1]
   decide
+
+-- Item (17) also identifies the State Council, but concerns a different power.
+example : compareArt89 (itemPower 89 16) (some .established) = .negated := by
+  simp only [itemPower, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
+  rfl
 
 end NormSemanticsPilot.ConstitutionSemantics
