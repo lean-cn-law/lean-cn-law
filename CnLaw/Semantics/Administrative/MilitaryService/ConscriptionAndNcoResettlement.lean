@@ -153,7 +153,7 @@ theorem registration_witnesses :
 （第二款女性征集、第三款十七周岁征集共用这一事实输入，但不推定二者需要相同）；
 第五条、第二十三条、第二十四条的排除与缓征事由一并列出。
 -/
-structure Applicant where
+@[legal_model] structure Applicant where
   age : Nat
   male : Bool
   education : Education
@@ -260,6 +260,7 @@ theorem over_max_cap_ineligible (r : CapReading) (a : Applicant) (h : 27 ≤ a.a
   simp [ageEligible, adultWindow, hw, h2]
 
 /-- 基准见证：高中毕业男性，无排除事由。 -/
+@[legal_auxiliary "供征集边界回归和两种上限读法的对照证明构造申请人样本。"]
 def baseApplicant : Applicant where
   age := 20
   male := true
@@ -309,6 +310,7 @@ theorem age_witnesses :
 /-! ### 两种读法作为候选解释并列 -/
 
 /-- 两种读法同据第二十条第一款，均未经有权解释确认；状态为开放候选，供法学复核。 -/
+@[legal_auxiliary "将既有 ageEligible 判断封装为开放候选，供 ConclusionAt 比较，不另设年龄条件。"]
 def capCandidate (id : String) (r : CapReading) : Candidate Applicant where
   id := id
   provisionId := "cn_04_006#art20p1"
@@ -320,6 +322,7 @@ def capCandidate (id : String) (r : CapReading) : Candidate Applicant where
   applies := fun _ => True
   holds := fun a => ageEligible r a = true
 
+@[legal_auxiliary "并列收集含本数与不含本数两个候选，供一致与分歧证明使用。"]
 def capCandidates : List (Candidate Applicant) :=
   [capCandidate "inclusive" .inclusive, capCandidate "exclusive" .exclusive]
 
@@ -515,7 +518,7 @@ theorem exclusion_witnesses :
   已按条例第三十六条第三、四项及其等级限定由外部核定；
 - `disabled`：因战、因公、因病致残（第五十四条第五款另行分流）。
 -/
-structure Nco where
+@[legal_model] structure Nco where
   years : Nat
   age : Nat
   grade : NcoGrade
@@ -658,6 +661,7 @@ theorem law_conditions_overlap (n : Nco) (h : 30 ≤ n.years) :
     omega
 
 /-- 基准见证：中级以上军士，服役 10 年，36 周岁，无其他条件。 -/
+@[legal_auxiliary "供安置条件边界回归和退休条件分歧证明构造军士样本。"]
 def baseNco : Nco where
   years := 10
   age := 36
