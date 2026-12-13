@@ -43,6 +43,7 @@ import sys
 from collections import Counter
 from fractions import Fraction
 from typing import Any
+from urllib.parse import unquote, urlsplit
 
 try:
     import z3  # type: ignore[import-untyped]
@@ -2273,6 +2274,78 @@ def render_report_md(payload: dict[str, Any]) -> str:
 # ---------------------------------------------------------------------------
 
 
+def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON key {key!r}")
+        result[key] = value
+    return result
+
+
+def _source_url_matches(official_url: Any, mirror_path: str) -> bool:
+    """Check the pinned source's owner, not the existence or contents of an article.
+
+    The offline index records files or directories, not article filenames. Keep
+    actual loaded filenames (including full texts and inserted articles), and
+    ignore line fragments when comparing the recorded source scope.
+    """
+    prefix = GITHUB_MIRROR_BLOB_BASE + "/"
+    if not isinstance(official_url, str) or not official_url.startswith(prefix):
+        return False
+    if any(ord(char) < 32 or ord(char) == 127 for char in official_url):
+        return False
+    try:
+        url = urlsplit(official_url)
+        path = unquote(url.path[len(urlsplit(prefix).path):], errors="strict")
+    except ValueError:
+        return False
+    if url.query:
+        return False
+    for candidate in (path, mirror_path):
+        if not isinstance(candidate, str) or "\\" in candidate:
+            return False
+        if any(part in ("", ".", "..") for part in candidate.split("/")):
+            return False
+    if mirror_path.endswith(".md"):
+        return path == mirror_path
+    return path.startswith(mirror_path + "/")
+
+
+def _check_finding_sources(findings: list[dict[str, Any]]) -> list[str]:
+    """Bind law identities to the existing offline index without filename guesses."""
+    try:
+        index = json.loads(
+            SKELETON_INDEX_PATH.read_text(encoding="utf-8"), object_pairs_hook=_unique_json_object
+        )
+        if index["pinned_mirror_commit"] != PINNED_COMMIT or index["as_of_date"] != AS_OF_DATE:
+            raise ValueError("national source index has a different pinned commit or as_of_date")
+        sources: dict[str, str] = {}
+        for statute in index["statutes"]:
+            law_id, source = statute["law_id"], statute["mirror_path"]
+            if not isinstance(law_id, str) or not law_id or not isinstance(source, str) or not source:
+                raise ValueError("national source index requires non-empty law_id and mirror_path")
+            if law_id in sources:
+                raise ValueError(f"ambiguous national source identity: {law_id}")
+            sources[law_id] = source
+    except (OSError, KeyError, TypeError, ValueError, RecursionError) as exc:
+        return [f"Cannot validate national finding sources: {exc}"]
+
+    errors: list[str] = []
+    for finding in findings:
+        fid, law_id = finding.get("id"), finding.get("law_id")
+        source = sources.get(law_id) if isinstance(law_id, str) else None
+        if source is None:
+            errors.append(f"Unknown national source law_id for {fid}: {law_id!r}")
+            continue
+        provision_id = finding.get("provision_id")
+        if not isinstance(provision_id, str) or not provision_id.startswith(f"/cn/law/{law_id}/"):
+            errors.append(f"provision_id does not match source law_id for {fid}")
+        if not _source_url_matches(finding.get("official_url"), source):
+            errors.append(f"official_url does not match pinned source {source!r} for {fid}")
+    return errors
+
+
 def _check_benchmark_recall(
     summary: dict[str, Any], findings: list[dict[str, Any]], errors: list[str]
 ) -> None:
@@ -2366,6 +2439,8 @@ def _check_finding_integrity(summary: dict[str, Any], findings: list[dict[str, A
     # Validate the fields used as distribution keys and the CSV boolean projection.
     finding_errors: list[str] = []
     for i, finding in enumerate(findings):
+        if finding.get("as_of") != summary.get("as_of"):
+            finding_errors.append(f"findings[{i}].as_of must equal summary.as_of")
         for field in FINDING_DISTRIBUTIONS.values():
             if not isinstance(finding.get(field), str):
                 finding_errors.append(f"findings[{i}].{field} must be a string")
@@ -2407,7 +2482,7 @@ def check_committed_outputs() -> list[str]:
     if raw_json.startswith(b"\xef\xbb\xbf") or b"\r\n" in raw_json:
         return ["z3_findings.json must be UTF-8 (no BOM) with LF line endings"]
     try:
-        payload = json.loads(raw_json.decode("utf-8"))
+        payload = json.loads(raw_json.decode("utf-8"), object_pairs_hook=_unique_json_object)
     except (ValueError, RecursionError) as exc:
         return [f"Invalid z3_findings.json: {exc}"]
     if not isinstance(payload, dict):
@@ -2419,6 +2494,7 @@ def check_committed_outputs() -> list[str]:
     if not isinstance(findings, list) or not all(isinstance(f, dict) for f in findings):
         return ["z3_findings.json findings must be an array of objects"]
 
+    errors.extend(_check_finding_sources(findings))
     if summary.get("live_statutes_scanned") != 300:
         errors.append(f"Expected 300 live statutes scanned, got {summary.get('live_statutes_scanned')}")
     integrity_errors = _check_finding_integrity(summary, findings)
@@ -2466,8 +2542,6 @@ def check_committed_outputs() -> list[str]:
             errors.append(f"Invalid taxonomy for {fid}: {taxonomy!r}")
         if not f.get("words") or len(str(f["words"])) < 8:
             errors.append(f"Missing or too-short verbatim words for {fid}")
-        if not str(f.get("official_url", "")).startswith(GITHUB_MIRROR_BLOB_BASE):
-            errors.append(f"official_url not pinned to {PINNED_COMMIT} for {fid}")
         try:
             json.loads(f["z3_witness"])
         except Exception as exc:  # noqa: BLE001
