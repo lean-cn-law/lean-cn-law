@@ -175,6 +175,26 @@ namespace Probe
         self.assertNotEqual(bad.returncode, 0)
         self.assertIn("Office.first: mapped statutory constructor cannot be auxiliary", bad.stdout)
 
+    def test_payload_constructor_heads_require_explicit_slice(self):
+        body = """
+@[legal_model] inductive Office where | appointed (level : Nat) | elected
+  deriving DecidableEq
+@[legal_model] def binding : LegalModel (List Office) :=
+  ⟨{ source := ⟨⟨.pending "fixture" "Fixture only", "2020-01-01", ⟨1,0⟩, "1"⟩, "appointed and elected"⟩
+     methods := [.literal], conclusion := "two cases", scopeNote := "synthetic" }, [.appointed 1,.elected]⟩
+@[legal_model] def mapping : LegalModel.EnumerationMapping binding :=
+  { entries := [("appointed", [.appointed 1]), ("elected", [.elected])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+"""
+        good = self.audit(body)
+        self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        bad = self.audit(body.replace("| elected", "| elected | removed (level : Nat)"))
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertIn("Office.removed: missing source-bound enumeration constructor mapping", bad.stdout)
+
     def test_discovery_recognizes_aliased_model_and_mapping(self):
         body = """
 @[legal_auxiliary "type alias"] abbrev Values := List Nat

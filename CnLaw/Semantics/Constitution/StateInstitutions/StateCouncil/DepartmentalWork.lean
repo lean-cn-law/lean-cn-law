@@ -44,11 +44,30 @@ body、head 与 meeting 必须匹配，实际事项还须为本部门重大问�
      scopeNote := "仅两类主管职务，不推定个案负责者。" },
    [StateCouncil.Body.ministry,.commission].map StateCouncil.responsibleOffice⟩
 
+@[legal_model] def departmentalHeadsMapping : CnLaw.LegalModel.EnumerationMapping departmentalHeadsBinding :=
+  { entries := [("各部部长",[.minister]), ("各委员会主任",[.commissionDirector])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
 @[legal_model] def departmentMeetingsModelBinding : CnLaw.LegalModel (StateCouncil.Body → Personnel.Office → DepartmentMeeting → FactStatus → FactStatus) :=
   ⟨{ source := departmentalHeadsBindingSource, methods := [.literal]
      conclusion := "部长或主任主持对应会议，讨论决定本部门工作重大问题。"
      scopeNote := "会议种类、负责人与本部门事项须分别对应。" },
    departmentMeeting⟩
+
+@[legal_model] def departmentMeetingTypes : CnLaw.LegalModel (List DepartmentMeeting) :=
+  CnLaw.LegalModel.mk departmentMeetingsModelBinding.reading [.ministry,.commission,.commissionAffairs]
+
+@[legal_model] def departmentMeetingMapping : CnLaw.LegalModel.EnumerationMapping departmentMeetingTypes :=
+  { entries := [("部务会议",[.ministry]), ("委员会会议",[.commission]), ("委务会议",[.commissionAffairs])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
 
 /-! ## 第90条第2款：部门发文权限与依据 -/
 
@@ -102,6 +121,27 @@ body、head 与 meeting 必须匹配，实际事项还须为本部门重大问�
      scopeNote := "个案对象所属类别须核实，不以称谓自动认定。" },
    (auditFounder, auditedAccounts)⟩
 
+@[legal_model] def auditSubjects : CnLaw.LegalModel (List AuditSubject) :=
+  CnLaw.LegalModel.mk auditObjectsModelBinding.reading [.councilDepartment,.localGovernment,.stateFinancialInstitution,.enterpriseOrInstitution]
+
+@[legal_model] def auditSubjectsMapping : CnLaw.LegalModel.EnumerationMapping auditSubjects :=
+  { entries := [("国务院各部门",[.councilDepartment]), ("地方各级政府",[.localGovernment]), ("国家的财政金融机构",[.stateFinancialInstitution]), ("企业事业组织",[.enterpriseOrInstitution])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def auditedAccountTypes : CnLaw.LegalModel (List Accounts) :=
+  CnLaw.LegalModel.mk auditObjectsModelBinding.reading [.budgetary,.financial]
+
+@[legal_model] def auditedAccountTypesMapping : CnLaw.LegalModel.EnumerationMapping auditedAccountTypes :=
+  { entries := [("财政收支",[.budgetary]), ("财务收支",[.financial])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
 /-! ## 第91条第2款：领导、依法独立与免受干涉 -/
 
 /-- 第91条所称领导职务为国务院总理；不把领导直接等同于有权干涉具体审计。 -/
@@ -127,6 +167,17 @@ body、head 与 meeting 必须匹配，实际事项还须为本部门重大问�
      scopeNote := "领导不是具体外部干涉权限；依法行使的依据须核实。" },
    (auditLeader, independentExercise, protectedFrom)⟩
 
+@[legal_model] def auditInterferers : CnLaw.LegalModel (List Interferer) :=
+  CnLaw.LegalModel.mk auditIndependenceModelBinding.reading protectedFrom
+
+@[legal_model] def auditInterferersMapping : CnLaw.LegalModel.EnumerationMapping auditInterferers :=
+  { entries := [("其他行政机关",[.otherAdministrativeOrgan]), ("社会团体",[.socialGroup]), ("个人",[.person])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
 /-! ## 第92条：负责及报告工作 -/
 
 @[legal_model] inductive Accountability where | beResponsible | reportWork deriving DecidableEq
@@ -148,5 +199,16 @@ body、head 与 meeting 必须匹配，实际事项还须为本部门重大问�
      conclusion := "国务院向人大负责并报告工作；向常委会两项义务均以闭会期间为条件。"
      scopeNote := "闭会是后句条件，不扩至首句。" },
    owes⟩
+
+@[legal_model] def councilAccountabilities : CnLaw.LegalModel (List Accountability) :=
+  CnLaw.LegalModel.mk councilReportingModelBinding.reading [.beResponsible,.reportWork]
+
+@[legal_model] def councilAccountabilitiesMapping : CnLaw.LegalModel.EnumerationMapping councilAccountabilities :=
+  { entries := [("负责",[.beResponsible]), ("报告工作",[.reportWork])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
 
 end CnLaw.Semantics.Constitution.DepartmentalWork

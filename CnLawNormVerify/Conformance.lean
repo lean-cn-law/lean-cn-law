@@ -31,11 +31,13 @@ private def dependencies (env : Environment) (roots : Array Name) : Std.HashSet 
       | _ => pure ()
   return seen
 
-/-- Closed, nullary author representation: no inference from constructor names. -/
+/-- Finite constructor heads of a nonrecursive authored sum; values of payloads
+are checked by explicit source-bound slices, not inferred from constructor names. -/
 private def enumerationConstructors (n : Name) : MetaM (List Name) := do
   let some (.inductInfo d) := (← getEnv).find? n | return []
   if d.numParams != 0 || d.numIndices != 0 || !d.type.isSort || d.type == mkSort .zero then return []
-  if !(← d.ctors.allM fun c => return (← getConstInfoCtor c).numFields == 0) then return []
+  if d.isRec || isStructure (← getEnv) n then return []
+  if d.ctors.length == 1 && (← getConstInfoCtor d.ctors.head!).numFields != 0 then return []
   return d.ctors
 
 /-- Reduce the actual modeled slice, not the string table or an all-constructors default. -/
@@ -45,7 +47,7 @@ private partial def listConstructorValues (e : Expr) : MetaM (List Name) := do
   unless e.isAppOf ``List.cons do throwError "cannot reduce enumeration slice: {e}"
   let args := e.getAppArgs
   let head ← Meta.whnf args[1]!
-  let some n := head.constName? | throwError "cannot reduce enumeration value: {head}"
+  let some n := head.getAppFn.constName? | throwError "cannot reduce enumeration value: {head}"
   return n :: (← listConstructorValues args[2]!)
 
 unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (advisory : Bool := false) : MetaM Unit := do

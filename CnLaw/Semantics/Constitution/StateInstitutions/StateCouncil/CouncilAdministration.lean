@@ -55,6 +55,65 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
      supporting := [⟨source2018Art89p1Item14,.relatedProvision,"地方行政机关的文件范围。"⟩] },
    review⟩
 
+@[legal_model] def departmentIssuers : CnLaw.LegalModel (List Issuer) :=
+  ⟨{ source := source2018Art89p1Item13, methods := [.literal]
+     conclusion := "第13项明列部委发布机关。"
+     scopeNote := "不同于第14项地方国家行政机关。" }, [.ministry,.commission]⟩
+
+@[legal_model] def departmentIssuerMapping : CnLaw.LegalModel.EnumerationMapping departmentIssuers :=
+  { entries := [("各部",[.ministry]), ("各委员会",[.commission])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def localIssuers : CnLaw.LegalModel (List Issuer) :=
+  ⟨{ source := source2018Art89p1Item14, methods := [.literal]
+     conclusion := "第14项明列地方国家行政机关。"
+     scopeNote := "不据此扩大部委文件范围。" }, [.localAdministrativeOrgan]⟩
+
+@[legal_model] def localIssuerMapping : CnLaw.LegalModel.EnumerationMapping localIssuers :=
+  { entries := [("地方各级国家行政机关",[.localAdministrativeOrgan])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def departmentInstruments : CnLaw.LegalModel (List Instrument) :=
+  ⟨{ source := source2018Art89p1Item13, methods := [.literal]
+     conclusion := "明列部委三类文件。"
+     scopeNote := "仍须有不适当的事实。" }, [.order,.instruction,.rule]⟩
+
+@[legal_model] def departmentInstrumentMapping : CnLaw.LegalModel.EnumerationMapping departmentInstruments :=
+  { entries := [("命令",[.order]), ("指示",[.instruction]), ("规章",[.rule])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def localInstruments : CnLaw.LegalModel (List Instrument) :=
+  ⟨{ source := source2018Art89p1Item14, methods := [.literal]
+     conclusion := "明列地方行政机关两类文件。"
+     scopeNote := "仍须有不适当的事实。" }, [.decision,.order]⟩
+
+@[legal_model] def localInstrumentMapping : CnLaw.LegalModel.EnumerationMapping localInstruments :=
+  { entries := [("决定",[.decision]), ("命令",[.order])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def reviewActions : CnLaw.LegalModel (List ReviewAction) :=
+  CnLaw.LegalModel.mk administrativeReviewModelBinding.reading [.alter,.revoke]
+
+@[legal_model] def reviewActionMapping : CnLaw.LegalModel.EnumerationMapping reviewActions :=
+  { entries := [("改变",[.alter]), ("撤销",[.revoke])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
 /-! ## 第89条第15项：行政区划及建置 -/
 
 /-- 第15项区分省、自治区、直辖市与自治州、县、自治县、市等行政单位；只有后四类另列建置。 -/
@@ -82,6 +141,41 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
      scopeNote := "列举为区域划分对象，批准行为另分建置与区域划分；具体审批程序另查。" },
    ([Division.province,.autonomousRegion,.municipality,.autonomousPrefecture,.county,.autonomousCounty,.city].filter
      (fun d => approves stateCouncilOrgId .territorialDivision d), approves)⟩
+
+@[legal_model] def territorialDivisions : CnLaw.LegalModel (List Division) :=
+  CnLaw.LegalModel.mk provincialDivisionBinding.reading provincialDivisionBinding.expected.1
+
+@[legal_model] def territorialDivisionMapping : CnLaw.LegalModel.EnumerationMapping territorialDivisions :=
+  { entries := [("省、自治区、直辖市",[.province,.autonomousRegion,.municipality]), ("自治州、县、自治县、市",[.autonomousPrefecture,.county,.autonomousCounty,.city])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def approvalActions : CnLaw.LegalModel (List Approval) :=
+  CnLaw.LegalModel.mk provincialDivisionBinding.reading [.establishment,.territorialDivision]
+
+@[legal_model] def approvalActionMapping : CnLaw.LegalModel.EnumerationMapping approvalActions :=
+  { entries := [("建置",[.establishment]), ("区域划分",[.territorialDivision])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def establishmentDivisions : CnLaw.LegalModel (List Division) :=
+  ⟨{ source := ⟨provincialDivisionBindingSource.provision,
+       "批准自治州、县、自治县、市的建置和区域划分；"⟩, methods := [.literal]
+     conclusion := "本项只明列自治州、县、自治县、市的建置权限。"
+     scopeNote := "仅建置对象，与相同条文的区域划分对象区分。" },
+   provincialDivisionBinding.expected.1.filter (approves stateCouncilOrgId .establishment)⟩
+
+@[legal_model] def establishmentDivisionMapping : CnLaw.LegalModel.EnumerationMapping establishmentDivisions :=
+  { entries := [("自治州、县、自治县、市",[.autonomousPrefecture,.county,.autonomousCounty,.city])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
 
 /-! ## 第89条第16项：各版本名称与地域范围 -/
 
@@ -130,6 +224,37 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
      scopeNote := "名称沿革，具体适用须按本版法律。" },
    namedRegime .amended2004⟩
 
+@[legal_model] def originalRegimes : CnLaw.LegalModel (List Regime) :=
+  CnLaw.LegalModel.mk originalRegimeBinding.reading [originalRegimeBinding.expected]
+
+@[legal_model] def originalRegimeMapping : CnLaw.LegalModel.EnumerationMapping originalRegimes :=
+  { entries := [("戒严",[.martialLaw])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def historicRegimes : CnLaw.LegalModel (List Regime) :=
+  CnLaw.LegalModel.mk historicRegimeBinding.reading [historicRegimeBinding.expected]
+
+@[legal_model] def historicRegimeMapping : CnLaw.LegalModel.EnumerationMapping historicRegimes :=
+  { entries := [("紧急状态",[.emergency])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def currentRegimes : CnLaw.LegalModel (List Regime) :=
+  CnLaw.LegalModel.mk administrativeEmergencyModelBinding.reading [namedRegime .amended2018]
+
+@[legal_model] def currentRegimeMapping : CnLaw.LegalModel.EnumerationMapping currentRegimes :=
+  { entries := [("紧急状态",[.emergency])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
 /-! ## 第89条第17项：编制及行政人事 -/
 
 /-- 第17项列任免、培训、考核、奖惩，均与行政人员及依法前提相联系，区别于编制审定。 -/
@@ -154,5 +279,16 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
      conclusion := "审定行政机构编制和依法管理行政人员是分列事项。"
      scopeNote := "机构及人员身份、任免等具体依据须核实。" },
    (approvesStaffing, personnel)⟩
+
+@[legal_model] def personnelActions : CnLaw.LegalModel (List PersonnelAction) :=
+  CnLaw.LegalModel.mk staffingAndPersonnelModelBinding.reading [.appoint,.remove,.train,.assess,.reward,.discipline]
+
+@[legal_model] def personnelActionsMapping : CnLaw.LegalModel.EnumerationMapping personnelActions :=
+  { entries := [("任免",[.appoint,.remove]), ("培训",[.train]), ("考核",[.assess]), ("奖惩",[.reward,.discipline])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
 
 end CnLaw.Semantics.Constitution.CouncilAdministration
