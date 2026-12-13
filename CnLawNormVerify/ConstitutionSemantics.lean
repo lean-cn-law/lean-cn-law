@@ -17,6 +17,27 @@ private def itemPower (article : Nat) (index : Nat) : Option (String × String �
     pure (r.who, r.what, r.quote)
   | _ => none
 
+-- Art. 57 is a definition; Art. 58 has one jointly worded actor field.
+private def confirmsStructure (article : Nat) : Bool :=
+  match lookup ⟨"cn_01_001", "2018-03-11", ⟨article, 0⟩, "1"⟩ constitution with
+  | .found [r] =>
+    match article with
+    | 57 => r.kind == .definition && r.who == "中华人民共和国全国人民代表大会" &&
+        r.what == "是最高国家权力机关；它的常设机关是全国人民代表大会常务委员会"
+    | 58 => r.kind == .power && r.who == "全国人民代表大会和全国人民代表大会常务委员会" &&
+        r.what == "行使国家立法权"
+    | _ => false
+  | _ => false
+
+example : confirmsStructure 57 = true ∧ confirmsStructure 58 = true ∧
+    isStandingOrganOf npcscOrgId npcOrgId ∧ ¬ isStandingOrganOf npcOrgId npcscOrgId ∧
+    exercisesStateLegislativePower npcOrgId ∧ exercisesStateLegislativePower npcscOrgId ∧
+    ¬ exercisesStateLegislativePower stateCouncilOrgId := by
+  simp only [confirmsStructure, lookup, constitution, CnLawNational.N.Constitution.S001.items,
+    List.filter_append, isStandingOrganOf, highestOrganOfStatePower, stateLegislativePower_iff,
+    orgIdOfBody]
+  decide
+
 private def constitutionPower := itemPower 67 (StandingCommitteeFunction.interpretConstitution.item - 1)
 private def statutePower := itemPower 67 (StandingCommitteeFunction.interpretStatute.item - 1)
 private def additionalPower := itemPower 89 17

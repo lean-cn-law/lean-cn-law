@@ -9,6 +9,20 @@ namespace CnLaw.Semantics.Constitution
 
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
+/-- 2018年修正文本第57条的两个组织定位，复用立法机关与组织标识的既有映射。 -/
+def highestOrganOfStatePower (actor : OrgId) : Prop := some actor = orgIdOfBody .npc
+
+def isStandingOrganOf (standing principal : OrgId) : Prop :=
+  some standing = orgIdOfBody .standingCommittee ∧ highestOrganOfStatePower principal
+
+/-- 第58条列明国家立法权的两个行使机关；具体法律的制定、修改程序另行判断。 -/
+def exercisesStateLegislativePower (actor : OrgId) : Prop :=
+  highestOrganOfStatePower actor ∨ some actor = orgIdOfBody .standingCommittee
+
+theorem stateLegislativePower_iff (actor : OrgId) :
+    exercisesStateLegislativePower actor ↔ actor = npcOrgId ∨ actor = npcscOrgId := by
+  simp [exercisesStateLegislativePower, highestOrganOfStatePower, orgIdOfBody]
+
 /-- 第67条第1项包含两项职能，第4项单列解释法律。 -/
 inductive StandingCommitteeFunction where
   | interpretConstitution | superviseImplementation | interpretStatute
