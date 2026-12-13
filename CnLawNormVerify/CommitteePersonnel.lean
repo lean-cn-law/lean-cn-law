@@ -97,4 +97,10 @@ private def agrees (i : Nat) (edit : Norm → Norm) : Option Bool := do
   (fun _ => .established) == some .established
 #guard supported .amended2018 npcscOrgId .provincialProcuratorHead .appointOrRemove .established
   (fun _ => .established) == some .negated
+-- A submission for a different path supplies no evidence of the underlying
+-- provincial appointment/removal. The clause does not specify personal qualifications.
+#guard supported .amended2018 npcscOrgId .provincialProcuratorHead .approveAppointmentOrRemoval .negated
+  (fun b => if b == .submission .procuratorGeneral then .established else .undetermined) == some .undetermined
+#guard supported .amended2018 npcscOrgId .provincialProcuratorHead .approveAppointmentOrRemoval .negated
+  (fun b => if b == .provincialAppointmentOrRemoval then .established else .undetermined) == some .established
 end NormSemanticsPilot.CommitteePersonnelFixtures
