@@ -199,6 +199,14 @@ class RepoInfraTests(unittest.TestCase):
         writeback = workflow.split("id: writeback", 1)[1]
         self.assertNotIn("git pull --rebase", writeback)
         self.assertNotIn("git rebase ", writeback)
+        self.assertIn("generated_base=$(git rev-parse HEAD^)", writeback)
+        before_push, fallback = writeback.split("if git push origin HEAD:main", 1)
+        before_publish, _ = fallback.split("source scripts/publish_sync_branch.sh", 1)
+        for stage in (before_push, before_publish):
+            fetch = stage.index("git fetch origin main")
+            remote = stage.index("remote_main=$(git rev-parse FETCH_HEAD)", fetch)
+            guard = stage.index('if [ "$remote_main" != "$generated_base" ]', remote)
+            self.assertIn("exit 0", stage[guard:].split("\n          fi", 1)[0])
 
     def test_sync_status_workflow_covers_unified_ledger_and_portal(self) -> None:
         wf = (ROOT / ".github" / "workflows" / "sync-status.yml").read_text(encoding="utf-8")
