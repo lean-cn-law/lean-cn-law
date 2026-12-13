@@ -1,3 +1,4 @@
+import CnLawNormVerify.CommitteeWork
 import CnLawNormVerify.MotionsAndQuestions
 import CnLawNormVerify.CommitteeDecisions
 import CnLawNormVerify.CommitteeDistinctions
