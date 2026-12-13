@@ -131,4 +131,44 @@ example : (source 61 "2").agreesWith presidiumSelection Function.electSessionPre
   simp only [source, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
   exact ⟨rfl, rfl, rfl, rfl⟩
 
+private def advanceMonths (rules : List Norm) : Option Nat := do
+  let r ← rules[0]?
+  guard (r.kind == .procedure && r.who == "全国人民代表大会常务委员会" &&
+    r.what == "必须完成下届全国人民代表大会代表的选举" &&
+    r.cond == ["全国人民代表大会任期届满的两个月以前"] && r.when == "任期届满的两个月以前")
+  return 2
+
+example (expiry completed : CnLaw.TimePeriod.Ymd) :
+    (do
+      let months ← (source 60 "2").decode advanceMonths
+      let cutoff ← expiry.subMonthsClamped? months
+      guard completed.valid
+      return completed.le cutoff) = ordinaryElectionTimely expiry completed := by
+  rw [termParagraph]
+  rfl
+
+example : ordinaryElectionTimely ⟨2024,4,30⟩ ⟨2024,2,29⟩ = some true ∧
+    ordinaryElectionTimely ⟨2024,4,30⟩ ⟨2024,3,1⟩ = some false ∧
+    ordinaryElectionTimely ⟨2023,4,30⟩ ⟨2023,2,29⟩ = none := by decide
+
+private def minorityRequirement {Group : Type} (assessment : Group → FactStatus)
+    (rules : List Norm) : Option Prop := do
+  let r ← rules[1]?
+  guard (r.kind == .duty && r.who == "各少数民族" && r.what == "应当有适当名额的代表" &&
+    r.amt == "" && r.quote == "各少数民族都应当有适当名额的代表。")
+  return ∀ g, assessment g = .established
+
+example {Group : Type} (assessment : Group → FactStatus) :
+    (source 59 "1").decode (minorityRequirement assessment) =
+      some (minorityRepresentationSupported assessment) := by
+  simp only [source, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
+  rfl
+
+-- Omit the denominator from the actual rule's quotation, preserving its
+-- structured fields and the words “三分之二以上”. The evidence is now incomplete.
+example : ((source 60 "2").decode fun rules => extensionEvidence true
+    (rules.modify 1 fun r => {r with quote := "如果遇到不能进行选举的非常情况，由全国人民代表大会常务委员会以三分之二以上的多数通过，可以推迟选举，延长本届全国人民代表大会的任期。"})) = none := by
+  rw [termParagraph]
+  simp [Lookup.decode, CnLawNational.N.Constitution.S001.i_131, extensionEvidence, guard, List.modify]
+
 end NormSemanticsPilot.CongressFixtures
