@@ -259,3 +259,19 @@ def standingCommitteeScope : CnLaw.LegalModel.ScopeBinding Level where
 ### 第7批：国务院第89条第13—17项及第90—92条
 
 迁移两专题原有13项绑定，其中第89条第15项区域划分列举与批准行为原来重复关联同一判断，合为一个直接 LegalModel；真实审核同时独立解码两组范围及建置／区域划分两种行为，核对对象全集与行为矩阵。2018记录新增9项，涵盖换序、漏项、等数重复、非法扩大省级建置范围、错机关、未知表述、缺证及错版。实际删除县级模型范围，普通模型编译成功、生成核验失败，恢复后通过。第90条配套立法法只比较重合部委的规章制定，未扩张宪法明列机关；第91条总理领导、依法独立及免受干涉并存，第92条闭会条件不扩大至全国人大。累计90个直接模型、122/147个解释关联、103/132个判断与59/75种表示类型有解释关联。剩25个绑定和16种类型缺解释。25组283项发现式审核独立构建通过；历史正文不冒充结构化Norm。
+
+### 第8批：既有解释关联清零（结构覆盖，不代表法律一致性验收）
+
+最后25项既有绑定分布在 Personnel、ListedPowers、CommitteeWork、DeputyMandate、DeputyProtection、LegislativePowers、MotionsAndQuestions、SupervisionCommissions 八个专题。将其关联到具体款项、解释范围与原有计算值；不改变实际计算函数。原来的148项降为147项是第7批将第89条第15项的重复范围/批准行为绑定归并为同一联合模型，并非漏掉一项法律判断。当前147/147项绑定有结构完整解释，132/132项标记法律判断及75/75种标记表示类型有解释关联。115项直接 LegalModel；32项既有已解释绑定仍使用迁移包装，未声称旧包装已全部撤除。自动发现的25组283项独立回归已通过；99项待审核、23项待来源/版本，均非一致结论。具体解释的权威、适用及竞争读法仍由证据解决。
+
+七类对照的可定位入口（均在 `scripts/norm_verify_witnesses.lean`，由 `lake build CnLaw.Generated.NormVerify CnLawNormVerify` 执行）：
+
+| 类别 | 真实 Norm 输入 | 合成改动或独立负控 | 历史/缺证限制 |
+|---|---|---|---|
+| 法源/版本 | `standingCommitteeScopeReview` | 删除来源、错版 | 2004等历史正文并非历史Norm |
+| 条件/例外 | `protectionBindingReview`、`warDecisionBindingReview` | 错许可机关、条件改变、缺证 | 未覆盖所有复合条件 |
+| 列举/兜底 | `standingItem1BindingReview`、`otherPowerBindingReview` | 漏项、等数错项、未明确授权 | 兜底不产生具体授权 |
+| 机关/职权/授权 | `cabinetRouteBindingReview` | 错提名、缺提名及闭会条件 | 具体授权有效性不可从名称推断 |
+| 数量/期限 | `currentTermBindingReview`、`ordinaryElectionBindingReview` | 错届期、历月/日与日期触发差异 | 老版结构化数据待核验 |
+| 效果/术语 | `departmentIssuingBindingReview`、`responsibilityBindingReview` | 错范围、负责换为负责并报告 | 逐法适用证据不可省略 |
+| 解释/外部事实 | `minorityRepresentationBindingReview` | 缺证、常量模型负控；不同候选读法及授权选择另有合成控制 | 不宣称存在已经证实的有权解释冲突 |

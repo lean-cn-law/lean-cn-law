@@ -69,10 +69,19 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 法源与实质模型绑定 -/
 
-@[law_binding] def listedFunctionsModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSources source2018Art62p1Item10 [source2018Art62p1Item11, source2018Art62p1Item12, source2018Art62p1Item13, source2018Art62p1Item14, source2018Art62p1Item15] (listed)
+@[legal_model] def listedFunctionsModelBinding :=
+  CnLaw.LegalModel.mk
+    { source := source2018Art62p1Item10, methods := [.literal]
+      conclusion := "计划预算审查批准、常委会不适当决定的改变撤销、行政区建置及特别行政区制度、战争和平决定分列。"
+      scopeNote := "各项行为与对象分别核对；不适当为外部认定。"
+      supporting := [⟨source2018Art62p1Item11,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item12,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item13,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item14,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item15,.relatedProvision,"同一判断所涉独立条文。"⟩] }
+    ((listed))
 
-@[law_binding] def residualPowerModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art62p1Item16 ((fun actor matter basis => otherPower (Matter := _root_.Unit) actor matter basis))
+@[legal_model] def residualPowerModelBinding :=
+  CnLaw.LegalModel.mk
+    { source := source2018Art62p1Item16, methods := [.literal]
+      conclusion := "全国人大行使应当由最高国家权力机关行使的其他职权。"
+      scopeNote := "其他事项是否应属最高国家权力机关须有依据，缺证待定。" }
+    (((fun actor matter basis => otherPower (Matter := _root_.Unit) actor matter basis)))
 
 end CnLaw.Semantics.Constitution.ListedPowers

@@ -3823,7 +3823,7 @@ open NormSemanticsPilot (lookup)
 -- Incorrect scope: either body's permission defeats the protection in both phases.
 -- Incorrect polarity: treat the positive permission fields as the immunity trigger.
 
-def protectionBindingReview (binding : CnLaw.LegalModel.ValueBinding (Session → FactStatus → FactStatus → FactStatus))
+def protectionBindingReview (binding : CnLaw.LegalModel (Session → FactStatus → FactStatus → FactStatus))
     (constitution : CnLawNormVerify.Snapshot) : List Bool :=
   let src := lookup binding.provision constitution
   let sitting := "经全国人民代表大会会议主席团许可（开会期间）"

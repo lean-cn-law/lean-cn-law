@@ -98,10 +98,20 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 法源与实质模型绑定 -/
 
-@[law_binding] def selectionRouteModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSources source2018Art62p1Item4 [source2018Art62p1Item5, source2018Art62p1Item6, source2018Art62p1Item7, source2018Art62p1Item8, source2018Art62p1Item9] ((selection, Power.nominationEvidence))
+@[legal_model] def selectionRouteModelBinding :=
+  CnLaw.LegalModel.mk
+    { source := source2018Art62p1Item4, methods := [.literal]
+      conclusion := "全国人大按所列职务分别选举或根据特定提名人决定人选。"
+      scopeNote := "提名须针对该次人选；决定人选不等同于任命生效。"
+      supporting := [⟨source2018Art62p1Item5,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item6,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item7,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item8,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item9,.relatedProvision,"同一判断所涉独立条文。"⟩] }
+    (((selection, Power.nominationEvidence)))
 
-@[law_binding] def removalRouteModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSources source2018Art63p1Item1 [source2018Art63p1Item2, source2018Art63p1Item3, source2018Art63p1Item4, source2018Art63p1Item5, source2018Art63p1Item6] (removal)
+@[legal_model] def removalRouteModelBinding :=
+  CnLaw.LegalModel.mk
+    { source := source2018Art63p1Item1, methods := [.literal]
+      conclusion := "全国人大有权罢免各项所列职务。"
+      scopeNote := "本条未列提名条件，其他程序法源另查。"
+      supporting := [⟨source2018Art63p1Item2,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art63p1Item3,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art63p1Item4,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art63p1Item5,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art63p1Item6,.relatedProvision,"同一判断所涉独立条文。"⟩] }
+    ((removal))
 
 end CnLaw.Semantics.Constitution.Personnel

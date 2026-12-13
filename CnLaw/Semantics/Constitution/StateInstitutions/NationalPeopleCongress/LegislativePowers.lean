@@ -52,13 +52,27 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 法源与实质模型绑定 -/
 
-@[law_binding] def legislativeFunctionsModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSources source2018Art62p1Item1 [source2018Art62p1Item2, source2018Art62p1Item3] (holder)
+@[legal_model] def legislativeFunctionsModelBinding :=
+  CnLaw.LegalModel.mk
+    { source := source2018Art62p1Item1, methods := [.literal]
+      conclusion := "全国人大修改宪法、监督实施，并制定修改基本法律。"
+      scopeNote := "基本法律性质和具体程序须另查。"
+      supporting := [⟨source2018Art62p1Item2,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item3,.relatedProvision,"同一判断所涉独立条文。"⟩] }
+    ((holder))
 
-@[law_binding] def amendmentProposalModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art64p1 (amendmentProposal)
+@[legal_model] def amendmentProposalModelBinding :=
+  CnLaw.LegalModel.mk
+    { source := source2018Art64p1, methods := [.literal]
+      conclusion := "常委会提出或五分之一以上代表提议修宪。"
+      scopeNote := "分母为全体代表，提议与表决通过分开。" }
+    ((amendmentProposal))
 
-@[law_binding] def adoptionVoteModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSources source2018Art64p1 [source2018Art64p2] (adoptedByVote)
+@[legal_model] def adoptionVoteModelBinding :=
+  CnLaw.LegalModel.mk
+    { source := source2018Art64p1, methods := [.literal]
+      conclusion := "修宪须全体代表三分之二以上，法律及其他议案须全体代表过半数。"
+      scopeNote := "只核验赞成票法定门槛，不等于会议出席条件或程序合法。"
+      supporting := [⟨source2018Art64p2,.relatedProvision,"同一判断所涉独立条文。"⟩] }
+    ((adoptedByVote))
 
 end CnLaw.Semantics.Constitution.LegislativePowers

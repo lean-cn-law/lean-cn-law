@@ -88,34 +88,70 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
 
 /-! ## 原文及模型期望 -/
 
-@[law_binding] def chairMeetingBinding : CnLaw.LegalModel.ScopeBinding (Office) :=
-  .ofSource chairMeetingBindingSource (chairMeetingOffices)
+@[legal_model] def chairMeetingBinding :=
+  CnLaw.LegalModel.mk
+    { source := chairMeetingBindingSource, methods := [.literal]
+      conclusion := "委员长、副委员长、秘书长组成委员长会议。"
+      scopeNote := "仅明列职务类别，不推定人数或具体权限。" }
+    ((chairMeetingOffices))
 
 
 /-! ## 法源与实质模型绑定 -/
 
-@[law_binding] def committeeOfficersModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art68p1 (officerTask)
+@[legal_model] def committeeOfficersModelBinding :=
+  CnLaw.LegalModel.mk
+    { source := source2018Art68p1, methods := [.literal]
+      conclusion := "委员长主持常委会工作、召集常委会会议；副委员长和秘书长协助。"
+      scopeNote := "主持、召集及协助不是同一职权。" }
+    ((officerTask))
 
-@[law_binding] def chairMeetingWorkModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource chairMeetingBindingSource (chairMeetingWork)
+@[legal_model] def chairMeetingWorkModelBinding :=
+  CnLaw.LegalModel.mk
+    { source := chairMeetingBindingSource, methods := [.literal]
+      conclusion := "委员长会议处理常委会的重要日常工作。"
+      scopeNote := "事项的重要性及日常工作归属须核实。" }
+    ((chairMeetingWork))
 
-@[law_binding] def committeeAccountabilityModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art69p1 (owes)
+@[legal_model] def committeeAccountabilityModelBinding :=
+  CnLaw.LegalModel.mk
+    { source := source2018Art69p1, methods := [.literal]
+      conclusion := "常委会向全国人大负责并报告工作。"
+      scopeNote := "两项义务相对主体相同，不等于授权。" }
+    ((owes))
 
-@[law_binding] def specialCommitteeEstablishmentModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art70p1 ((establish, recessLeadership))
+@[legal_model] def specialCommitteeEstablishmentModelBinding :=
+  CnLaw.LegalModel.mk
+    { source := source2018Art70p1, methods := [.literal]
+      conclusion := "人大设立明列专门委员会；其他专门委员会取决于需要，闭会时受常委会领导。"
+      scopeNote := "委员会类型按版本区分；需要及闭会为事实。" }
+    (((establish, recessLeadership)))
 
-@[law_binding] def committeeProposalModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art70p2 (committeeProposalTask)
+@[legal_model] def committeeProposalModelBinding :=
+  CnLaw.LegalModel.mk
+    { source := source2018Art70p2, methods := [.literal]
+      conclusion := "专门委员会在领导关系下研究、审议和拟订有关议案。"
+      scopeNote := "有关事项与领导关系须核实，不推定两份签署。" }
+    ((committeeProposalTask))
 
-@[law_binding] def inquiryModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art71p1 ((mayOrganizeInquiry, inquiryResolution))
+@[legal_model] def inquiryModelBinding :=
+  CnLaw.LegalModel.mk
+    { source := source2018Art71p1, methods := [.literal]
+      conclusion := "全国人大或常委会在认为必要时组织特定问题调查委员会，并据其报告作相应决议。"
+      scopeNote := "必要、特定问题、报告及相应性均须核实。" }
+    (((mayOrganizeInquiry, inquiryResolution)))
 
-@[law_binding] def inquiryMaterialsModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art71p2 (owesMaterial)
+@[legal_model] def inquiryMaterialsModelBinding :=
+  CnLaw.LegalModel.mk
+    { source := source2018Art71p2, methods := [.literal]
+      conclusion := "有关国家机关、社会团体和公民有义务向调查委员会供给必要材料。"
+      scopeNote := "须确认调查、关联性、必要性及具体委员会。" }
+    ((owesMaterial))
 
-@[law_binding] def historicSpecialCommitteeBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2004Art70p1 (establish .amended2004)
+@[legal_model] def historicSpecialCommitteeBinding :=
+  CnLaw.LegalModel.mk
+    { source := source2004Art70p1, methods := [.literal]
+      conclusion := "2004年本款明列法律委员会；其他委员会须有需要。"
+      scopeNote := "不把后版宪法和法律委员会名称反投历史版本。" }
+    ((establish .amended2004))
 
 end CnLaw.Semantics.Constitution.CommitteeWork

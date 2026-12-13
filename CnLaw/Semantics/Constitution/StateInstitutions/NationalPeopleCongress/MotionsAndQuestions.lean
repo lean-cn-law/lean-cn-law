@@ -42,13 +42,21 @@ def Capacity.body : Capacity → OrgId
 
 /-! ## 原文及模型期望 -/
 
-@[law_binding] def proposalBinding : CnLaw.LegalModel.ValueBinding (Capacity → OrgId → FactStatus → FactStatus → FactStatus) :=
-  .ofSource proposalBindingSource (mayPropose)
+@[legal_model] def proposalBinding :=
+  CnLaw.LegalModel.mk
+    { source := proposalBindingSource, methods := [.literal]
+      conclusion := "人大代表及常委会组成人员分别依各自机关职权和法律程序提出议案。"
+      scopeNote := "职权范围及依法程序是独立事实条件。" }
+    ((mayPropose))
 
 
 /-! ## 法源与实质模型绑定 -/
 
-@[law_binding] def interpellationModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art73p1 ((mayInterpellate, mustAnswer))
+@[legal_model] def interpellationModelBinding :=
+  CnLaw.LegalModel.mk
+    { source := source2018Art73p1, methods := [.literal]
+      conclusion := "人大代表或常委会组成人员在对应会议期间依法向国务院及部委质询，受质询机关必须答复。"
+      scopeNote := "会议、程序与本次质询相对机关须核实。" }
+    (((mayInterpellate, mustAnswer)))
 
 end CnLaw.Semantics.Constitution.MotionsAndQuestions

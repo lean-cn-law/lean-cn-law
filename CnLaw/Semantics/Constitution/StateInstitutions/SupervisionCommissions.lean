@@ -73,10 +73,19 @@ theorem localTerm_iff (d c n : Nat) :
 
 /-! ## 法源与实质模型绑定 -/
 
-@[law_binding] def supervisionDirectorTermModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art124p6 (directorTermWithinArt124)
+@[legal_model] def supervisionDirectorTermModelBinding :=
+  CnLaw.LegalModel.mk
+    { source := source2018Art124p6, methods := [.literal]
+      conclusion := "监察委员会主任每届任期同本级人大，国家监察委员会主任连续任职不得超过两届。"
+      scopeNote := "两届限制仅国家监察委员会主任；个案职位及届数另查。" }
+    ((directorTermWithinArt124))
 
-@[law_binding] def supervisionEnactmentModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSources source2018Art124p1 [source2004Art124p1, source2018Art129p1, source2018Amendment52] (amendment)
+@[legal_model] def supervisionEnactmentModelBinding :=
+  CnLaw.LegalModel.mk
+    { source := source2018Art124p1, methods := [.literal]
+      conclusion := "2018修正案增加监察委员会条文，原第124条法院条文移至第129条。"
+      scopeNote := "只表示已核实修正动作和版本，不由机构设立推定具体权限。"
+      supporting := [⟨source2004Art124p1,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art129p1,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Amendment52,.relatedProvision,"同一判断所涉独立条文。"⟩] }
+    ((amendment))
 
 end CnLaw.Semantics.Constitution.SupervisionCommissions

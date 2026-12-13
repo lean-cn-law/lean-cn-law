@@ -54,19 +54,36 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 原文及模型期望 -/
 
-@[law_binding] def speechVoteBinding : CnLaw.LegalModel.ValueBinding (FactStatus → FactStatus → Conduct → FactStatus) :=
-  .ofSource speechVoteBindingSource (meetingProtection)
+@[legal_model] def speechVoteBinding :=
+  CnLaw.LegalModel.mk
+    { source := speechVoteBindingSource, methods := [.literal]
+      conclusion := "全国人大代表在全国人大各种会议上的发言和表决不受法律追究。"
+      scopeNote := "仅所列行为和会议范围，不扩展到会外行为。" }
+    ((meetingProtection))
 
 
 /-! ## 法源与实质模型绑定 -/
 
-@[law_binding] def deputyDutiesModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSources source2018Art76p1 [source2018Art76p2] (dutyApplies)
+@[legal_model] def deputyDutiesModelBinding :=
+  CnLaw.LegalModel.mk
+    { source := source2018Art76p1, methods := [.literal]
+      conclusion := "代表遵法保密、在自己的生产工作社会活动中协助实施，以及联系群众、听取反映意见和服务义务分列。"
+      scopeNote := "活动范围限定协助实施一项；个案代表身份须核实。"
+      supporting := [⟨source2018Art76p2,.relatedProvision,"同一判断所涉独立条文。"⟩] }
+    ((dutyApplies))
 
-@[law_binding] def deputySupervisionModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art77p1 ((supervision, mayRecall))
+@[legal_model] def deputySupervisionModelBinding :=
+  CnLaw.LegalModel.mk
+    { source := source2018Art77p1, methods := [.literal]
+      conclusion := "代表受原选举单位监督，原选举单位有权依法罢免。"
+      scopeNote := "监督不自动证明罢免程序已满足。" }
+    (((supervision, mayRecall)))
 
-@[law_binding] def statutoryOrganizationModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art78p1 (statutoryBasis)
+@[legal_model] def statutoryOrganizationModelBinding :=
+  CnLaw.LegalModel.mk
+    { source := source2018Art78p1, methods := [.literal]
+      conclusion := "全国人大和常委会组织与工作程序由法律规定。"
+      scopeNote := "具体适用法律须另行确认。" }
+    ((statutoryBasis))
 
 end CnLaw.Semantics.Constitution.DeputyMandate

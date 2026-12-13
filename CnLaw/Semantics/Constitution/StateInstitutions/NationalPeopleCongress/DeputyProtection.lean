@@ -26,7 +26,11 @@ open CnLaw.Organization
 
 /-! ## 原文及模型期望 -/
 
-@[law_binding] def protectionBinding : CnLaw.LegalModel.ValueBinding (Session → FactStatus → FactStatus → FactStatus) :=
-  .ofSource protectionSource (protectionApplies)
+@[legal_model] def protectionBinding :=
+  CnLaw.LegalModel.mk
+    { source := protectionSource, methods := [.literal]
+      conclusion := "人大开会期间须主席团许可，闭会期间须常委会许可，否则代表不受逮捕或刑事审判。"
+      scopeNote := "许可须针对该代表及措施；未知许可不作否定认定。" }
+    ((protectionApplies))
 
 end CnLaw.Semantics.Constitution.DeputyProtection
