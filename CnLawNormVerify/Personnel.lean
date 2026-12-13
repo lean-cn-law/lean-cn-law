@@ -129,4 +129,29 @@ example : (selection .premier).nominationEvidence (fun _ => .undetermined) = .un
     (withDecisionText "根据中华人民共和国主席的提名，决定国务院总理的人选；未解析的另一项职权" rs)) = none
 #guard (source 63).decode (powers "（七）") = none
 
+-- Independent source channel: use article boundaries and the item label to
+-- read each edition's actual line from the digest-checked corpus.
+private def seventh (text : String) : Option String := do
+  let [_, rest] := text.splitOn "第六十二条" | none
+  let [body, _] := rest.splitOn "第六十三条" | none
+  let [line] := (body.splitOn "\n").filter (·.startsWith "（七）") | none
+  return line
+
+private def oldLine := seventh (include_str "../corpus/constitution-history/edition-2004.txt")
+private def currentLine := seventh (include_str "../corpus/constitution-history/edition-2018.txt")
+
+private def quoteTrial (replacement : Option String) : Option (Bool × Bool) := do
+  let expected ← currentLine
+  let rules ← (source 62).decode some
+  let updated := rules.map fun r =>
+    if r.quote.startsWith "（七）" then {r with quote := replacement.getD r.quote} else r
+  let [r] := updated.filter (fun n => n.quote.startsWith "（七）") | none
+  let p ← project "（七）" .supervisionDirector updated
+  return (decide (p = selection .supervisionDirector), r.quote == expected)
+
+#guard oldLine = some "（七）选举最高人民法院院长；"
+#guard currentLine = some "（七）选举国家监察委员会主任；"
+#guard quoteTrial none = some (true, true)
+#guard quoteTrial oldLine = some (true, false)
+
 end NormSemanticsPilot.PersonnelFixtures
