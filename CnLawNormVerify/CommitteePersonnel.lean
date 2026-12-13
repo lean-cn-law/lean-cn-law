@@ -36,6 +36,17 @@ private def decodeBasis (name : String) : Option Basis :=
   | "最高人民检察院检察长的提请" => some (.submission .procuratorGeneral)
   | _ => none
 
+-- Office names are reviewed in the context of their own clause; e.g. 委员
+-- in item 11 denotes a member of the supervision commission.
+private def officeNames (i : Nat) : List String :=
+  match i with
+  | 0 => ["部长","委员会主任","审计长","秘书长"]
+  | 1 => ["中央军事委员会其他组成人员"]
+  | 2 => ["国家监察委员会副主任","委员"]
+  | 3 => ["最高人民法院副院长","审判员","审判委员会委员","军事法院院长"]
+  | 4 => ["最高人民检察院副检察长","检察员","检察委员会委员","军事检察院检察长"]
+  | _ => []
+
 private def agrees (i : Nat) (edit : Norm → Norm) : Option Bool := do
   let quote ← (numbered texts)[i]?
   let offices ← groups[i]?
@@ -53,10 +64,17 @@ private def agrees (i : Nat) (edit : Norm → Norm) : Option Bool := do
   let basis ← decodeBasis name
   let verb ← if content.startsWith "决定" then some Action.decideCandidate
     else if content.startsWith "任免" then some .appointOrRemove else none
-  let expected ← texts[i]?
-  let _ :: originalTail := (expected.dropPrefix (recess ++ "，")).toString.splitOn "，" | none
-  let originalContent := String.intercalate "，" originalTail
-  guard ((content.drop 2).toString == (originalContent.drop 2).toString)
+  let limbs := (content.drop 2).toString.splitOn "，并且"
+  let main ← limbs.head?
+  let names ← if i < 2 then do
+      guard (main.endsWith "的人选")
+      pure (main.dropSuffix "的人选").toString
+    else pure main
+  guard (if i == 4 then limbs.tail == ["批准省、自治区、直辖市的人民检察院检察长的任免"] else limbs.tail.isEmpty)
+  let decoded ← ((names.replace "和" "、").splitOn "、").mapM fun n =>
+    ((officeNames i).zip offices).lookup n
+  let expectedOffices := if i == 4 then offices.filter (· != .provincialProcuratorHead) else offices
+  if !(decide (decoded.Perm expectedOffices)) then return false
   return offices.all fun o =>
     let provincial := o == .provincialProcuratorHead
     route .amended2018 o == some ⟨i + 9, if provincial then .approveAppointmentOrRemoval else verb,
@@ -64,6 +82,8 @@ private def agrees (i : Nat) (edit : Norm → Norm) : Option Bool := do
     r.what.startsWith (recess ++ "，") == hasRecess
 
 #guard [0,1,2,3,4].all fun i => agrees i id == some true
+#guard agrees 0 (fun r => {r with what := r.what.replace "部长、委员会主任" "委员会主任、部长"}) == some true
+#guard agrees 3 (fun r => {r with what := r.what.replace "审判员、" ""}) == some false
 #guard agrees 0 (fun r => {r with what := r.what.replace "国务院总理" "中央军事委员会主席"}) == some false
 #guard agrees 2 (fun r => {r with cond := [recess]}) == some false
 #guard agrees 2 (fun r => {r with what := r.what.replace "任免" "决定"}) == some false
