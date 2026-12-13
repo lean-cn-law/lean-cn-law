@@ -98,3 +98,11 @@ class ElementTests(unittest.TestCase):
         for group in ("core", "supplement"):
             for name, s in summary["groups"][group]["fields"].items():
                 self.assertEqual(s["n"] - s["exact"], actual[group, name])
+
+    def test_unknown_reference_article(self):
+        laws = {r["law_id"]: r for r in json.loads(e.INDEX.read_bytes())["statutes"]}
+        rows = [json.loads(line) for line in e.REF.read_bytes().splitlines()]
+        next(r for r in rows if r["split"] == "core")["article"] = "999999"
+        source = "\n".join(map(json.dumps, rows)).encode()
+        with self.assertRaisesRegex(ValueError, "999999"):
+            e.load_reference(source, laws)
