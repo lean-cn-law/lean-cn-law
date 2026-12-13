@@ -78,4 +78,18 @@ private def allocationDuty (edit : Norm → Norm) : Option Bool :=
 #guard minorityAllocationCompliance .established == .established
 #guard minorityAllocationCompliance .negated == .negated
 
+open CnLaw.Semantics.OrganizationAuthority in
+private def memberPower (edit : Norm → Norm) : Option Bool := (src 65 "7").decode fun rs => do
+  let [n] := rs | none
+  let r := edit n
+  guard (r.kind == .power && r.what == "选举并有权罢免全国人民代表大会常务委员会的组成人员" &&
+    r.exc.isEmpty && r.cond.isEmpty && r.scope.isEmpty && r.when.isEmpty && r.amt.isEmpty && r.refs.isEmpty)
+  let who ← if r.who == "全国人民代表大会" then some npcOrgId
+    else if r.who == "全国人民代表大会常务委员会" then some npcscOrgId else none
+  return electsOrMayRemoveMembers who npcscOrgId
+
+#guard memberPower id == some true
+#guard memberPower (fun r => {r with who := "全国人民代表大会常务委员会"}) == some false
+#guard memberPower (fun r => {r with who := ""}) == none
+
 end NormSemanticsPilot.CommitteeTermFixtures

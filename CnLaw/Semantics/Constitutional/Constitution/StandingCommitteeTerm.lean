@@ -13,6 +13,12 @@ The provision supplies neither a fixed minimum nor a formula. -/
 def minorityAllocationCompliance (assessment : CnLaw.Organization.FactStatus) :=
   assessment
 
+/-- Art. 65: NPC elects the Standing Committee's members and has the power
+to remove them. Identifies the two institutions, without certifying a vote. -/
+def electsOrMayRemoveMembers (elector target : CnLaw.Organization.OrgId) : Bool :=
+  elector == CnLaw.Semantics.OrganizationAuthority.npcOrgId &&
+    target == CnLaw.Semantics.OrganizationAuthority.npcscOrgId
+
 /-- Art. 66(1). The congress term is a supplied fact, potentially extended under Art. 60. -/
 def sameTerm (committeeTerm congressTerm : Nat) : Bool := committeeTerm == congressTerm
 
