@@ -107,6 +107,31 @@ private def sameCommittee (edit : Norm → Norm) : Option Bool := do
 #guard sameCommittee (fun r => {r with who := "全国人民代表大会"}) == some false
 #guard sameCommittee (fun r => {r with who := ""}) == none
 
+-- Combined projection, with the identical edited allocation record used by
+-- both checks. Unreviewed duties and scope strings have no supported decoding.
+open CnLaw.Semantics.OrganizationAuthority in
+private def allocationRole (edition : String) (target : Option OrgId)
+    (edit : Norm → Norm) : Option Bool := do
+  let scopeMatches ← scopedFloor edition target (List.map (fun r => if r.kind == .duty then edit r else r))
+  let sharedActor ← sameCommittee edit
+  return scopeMatches && sharedActor
+
+open CnLaw.Semantics.OrganizationAuthority in
+#guard allocationRole electoral.edition (some npcOrgId) id == some true
+open CnLaw.Semantics.OrganizationAuthority in
+#guard allocationRole electoral.edition (some npcOrgId)
+  (fun r => {r with what := "全国人民代表大会常务委员会组成人员的名额"}) == none
+open CnLaw.Semantics.OrganizationAuthority in
+#guard allocationRole electoral.edition (some npcOrgId)
+  (fun r => {r with scope := "全国人民代表大会常务委员会"}) == none
+open CnLaw.Semantics.OrganizationAuthority in
+#guard allocationRole electoral.edition (some npcOrgId)
+  (fun r => {r with what := "全国人民代表大会常务委员会组成人员的名额", scope := "全国人民代表大会常务委员会"}) == none
+open CnLaw.Semantics.OrganizationAuthority in
+#guard allocationRole "" (some npcOrgId) id == none
+open CnLaw.Semantics.OrganizationAuthority in
+#guard allocationRole electoral.edition (some npcscOrgId) id == some false
+
 -- Synthetic only: two expressly stipulated, equally admissible readings, with
 -- distinct fixture source tags. Neither is asserted as an interpretation of Art. 59.
 private def reading (tag : String) (threshold : Nat) : Candidate Nat :=
