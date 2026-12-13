@@ -1,5 +1,6 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
+import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-!
 # 《中华人民共和国反外国制裁法》反制清单、反制措施与国内执行
@@ -11,7 +12,7 @@ import CnLaw.Kernel.Organization
 本模块建模第三条第二款的歧视性限制措施情形、第四条列入反制清单资格、
 第五条对清单外关联个人与组织的延伸措施资格、第六条四项措施的授权范围、
 第八条暂停/变更/取消的触发条件，以及第十一、十二条国内执行义务、
-禁止执行外国歧视性限制措施与(i)公民、组织(i)的私人诉讼请求。
+禁止执行外国歧视性限制措施与我国公民、组织的私人诉讼请求。
 第四至六、八条均为“可以”的裁量授权：资格成立只表示落在授权范围内，
 不表示国务院有关部门已决定列单或已采取措施（是否决定、采取何种组合须外部核定）。
 
@@ -93,14 +94,17 @@ open CnLaw CnLaw.Organization
       externalFacts := ["对象身份、参与方式与活动种类、第三条情形各要素。"] }
     (discriminatorySituation, listingEligible)
 
+@[legal_auxiliary "三值逻辑析取成立的充要条件，不涉及具体法律判断"]
 private theorem or_yes (a b : FactStatus) :
     a.or b = .established ↔ a = .established ∨ b = .established := by
   cases a <;> cases b <;> decide
 
+@[legal_auxiliary "三值逻辑取反成立的充要条件，不涉及具体法律判断"]
 private theorem not_yes (a : FactStatus) :
     a.not = .established ↔ a = .negated := by
   cases a <;> decide
 
+@[legal_auxiliary "三值逻辑合取的右吸收律，不涉及具体法律判断"]
 private theorem and_neg_right (a : FactStatus) : a.and .negated = .negated := by
   cases a <;> rfl
 
@@ -295,7 +299,7 @@ theorem otherNecessaryMeasureWithin_iff (subject necessary : FactStatus) :
 /-! ## 第八条：暂停、变更、取消 -/
 
 /-- 暂停、变更、取消三类处置共用同一触发条件：所依据的情形发生变化。 -/
-@[legal_model] inductive DispositionAction where
+@[legal_model, legal_action] inductive DispositionAction where
   | suspend | change | cancel
   deriving DecidableEq
 
@@ -312,6 +316,30 @@ theorem otherNecessaryMeasureWithin_iff (subject necessary : FactStatus) :
 @[legal_source] def art8 : LawSource.SourceText where
   provision := ⟨.registered "cn_02_048", "2021-06-10", ⟨8, 0⟩, "1"⟩
   quotation := "采取反制措施所依据的情形发生变化的，国务院有关部门可以暂停、变更或者取消有关反制措施。"
+
+@[legal_model] def dispositionActions : LegalModel (List DispositionAction) :=
+  ⟨{ source := art8, methods := [.literal]
+     conclusion := "第八条并列三种可选处置，分别保留暂停、变更和取消。"
+     scopeNote := "仅列国务院有关部门对有关反制措施的处置种类，不判断情形变化或实际决定。" },
+   [.suspend, .change, .cancel]⟩
+
+@[legal_model] def dispositionMapping : LegalModel.EnumerationMapping dispositionActions where
+  entries := [("暂停", [.suspend]), ("变更", [.change]), ("取消", [.cancel])]
+  termsPresent := by decide
+  distinctTerms := by decide
+  distinctValues := by decide
+  complete := by decide
+
+/-- 共享词汇只投影上位动作，不能从 change 反推第八条的具体处置。 -/
+@[legal_model] def dispositionConcepts :
+    LegalModel (DispositionAction → List Shared.ActionVocabulary.Action) :=
+  ⟨{ source := art8, methods := [.literal]
+     conclusion := "暂停暂时改变措施的执行状态，变更改变措施本身，二者仅在改变这一抽象层面共享 change。取消对应撤去有关措施的 revoke。"
+     scopeNote := "只描述国务院有关部门对有关反制措施的动作成分。三种处置由本条枚举区分，授权条件仍由 dispositionWithinArt8 判断。" },
+   fun
+     | .suspend => [.change]
+     | .change => [.change]
+     | .cancel => [.revoke]⟩
 
 @[legal_source] def implArt15 : LawSource.SourceText where
   provision := ⟨.pending "impl-anti-foreign-sanctions-2025" "实施《中华人民共和国反外国制裁法》的规定", "2025-03-23", ⟨15, 0⟩, "2"⟩
