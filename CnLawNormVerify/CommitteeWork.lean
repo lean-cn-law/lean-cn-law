@@ -118,4 +118,17 @@ private def material (edit : Norm → Norm) : Option Bool := do
 #guard material (fun r => {r with who := r.who.replace "有关的" ""}) == some false
 #guard material (fun r => {r with what := r.what.replace "必要的" ""}) == none
 #guard owesMaterial .citizen .established .established .undetermined .established == .undetermined
+private def statuses := [FactStatus.established,.negated,.undetermined]
+
+-- Each of these input pairs is assessed for one transaction; either negative
+-- premise blocks the express route, and a missing premise alone never grants it.
+#guard statuses.all fun necessity => statuses.all fun specific =>
+  mayOrganizeInquiry npcscOrgId necessity specific == necessity.and specific
+#guard statuses.all fun report => statuses.all fun corresponding =>
+  inquiryResolution npcOrgId report corresponding == report.and corresponding
+#guard owesMaterial .stateOrgan .established .established .established .negated == .negated
+#guard owesMaterial .socialGroup .negated .established .established .established == .negated
+#guard owesMaterial .other .established .established .established .established == .negated
+#guard committeeProposalTask .deliberate .established .undetermined == .undetermined
+#guard recessLeadership npcOrgId .established == .negated
 end NormSemanticsPilot.CommitteeWorkFixtures
