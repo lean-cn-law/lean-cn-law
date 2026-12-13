@@ -642,6 +642,92 @@ def _root_.CnLaw.Semantics.Constitution.standingItem4BindingReview
    check (fun r => {r with who := ""}) == none,
    compareStandingItem model {snapshot with items := []} id == none]
 
+private def reviewedLegislationRow (anchor : CnLaw.LawSource.Provision) (quote : String)
+    (data : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Norm := do
+  let rs ← (lookup anchor data).decode some
+  let [n] := rs.filter (·.quote == quote) | none
+  let r := edit n
+  guard (r.quote == quote && r.kind == .power && r.scope.isEmpty && r.refs.isEmpty &&
+    r.amt.isEmpty && r.when.isEmpty)
+  return r
+
+/-- Independent three-valued oracle: false absorbs unknown, and unknown is not a negative fact. -/
+private def reviewedConjunction (facts : List FactStatus) : FactStatus :=
+  if facts.contains .negated then .negated
+  else if facts.contains .undetermined then .undetermined else .established
+
+def _root_.CnLaw.Semantics.Constitution.CommitteeLegislation.otherLawsModelBindingReview
+    (model : CnLaw.LegalModel (OrgId → Action → FactStatus → FactStatus))
+    (snapshot : CnLawNormVerify.Snapshot) : List Bool :=
+  let compare (data : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Bool := do
+    let r ← reviewedLegislationRow model.provision model.quotation data edit
+    let who ← actor r.who
+    guard (r.cond.isEmpty && r.exc.isEmpty)
+    let other ← match r.what with
+      | "制定和修改除应当由全国人民代表大会制定的法律以外的其他法律"
+      | "修改和制定除应当由全国人民代表大会制定的法律以外的其他法律" => some true
+      | "制定和修改应当由全国人民代表大会制定的法律" => some false
+      | _ => none
+    return [npcOrgId,npcscOrgId].all fun organ => [Action.enact,.amend,.supplement].all fun action =>
+      [FactStatus.established,.negated,.undetermined].all fun reserved =>
+        let category := if reserved == .undetermined then .undetermined
+          else FactStatus.ofBool ((reserved == .established) != other)
+        model.expected organ action reserved ==
+          reviewedConjunction [.ofBool (organ == who && action != .supplement), category]
+  let check := compare snapshot
+  [check id == some true,
+   check (fun r => {r with what := r.what.replace "制定和修改" "修改和制定"}) == some true,
+   check (fun r => {r with what := "制定和修改应当由全国人民代表大会制定的法律"}) == some false,
+   check (fun r => {r with who := "全国人民代表大会"}) == some false,
+   check (fun r => {r with who := ""}) == none,
+   check (fun r => {r with cond := ["在全国人民代表大会闭会期间"]}) == none,
+   compare {snapshot with items := []} id == none,
+   compare {snapshot with edition := "2004-03-14"} id == none]
+
+def _root_.CnLaw.Semantics.Constitution.CommitteeLegislation.partialNpcLawAmendmentModelBindingReview
+    (model : CnLaw.LegalModel (OrgId → Action → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus))
+    (snapshot : CnLawNormVerify.Snapshot) : List Bool :=
+  let compare (data : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Bool := do
+    let r ← reviewedLegislationRow model.provision model.quotation data edit
+    let org ← actor r.who
+    let recess ← match r.cond with
+      | ["在全国人民代表大会闭会期间"] => some true
+      | ["在全国人民代表大会开会期间"] => some false
+      | _ => none
+    let recessText := if recess then "在全国人民代表大会闭会期间，" else "在全国人民代表大会开会期间，"
+    guard (r.what.startsWith recessText)
+    let (enacted,part) ← match (r.what.drop recessText.length).toString with
+      | "对全国人民代表大会制定的法律进行部分补充和修改"
+      | "对全国人民代表大会制定的法律进行部分修改和补充" => some (true,true)
+      | "对全国人民代表大会制定的法律进行补充和修改" => some (true,false)
+      | "对全国人民代表大会常务委员会制定的法律进行部分补充和修改" => some (false,true)
+      | _ => none
+    let forbidsConflict ← match r.exc with
+      | ["不得同该法律的基本原则相抵触"] => some true
+      | ["必须同该法律的基本原则相抵触"] => some false
+      | _ => none
+    let require (positive : Bool) (fact : FactStatus) :=
+      if fact == .undetermined then .undetermined else FactStatus.ofBool ((fact == .established) == positive)
+    let ts := [FactStatus.established,.negated,.undetermined]
+    return [npcOrgId,npcscOrgId].all fun who => [Action.enact,.amend,.supplement].all fun action =>
+      ts.all fun e => ts.all fun p => ts.all fun r => ts.all fun c =>
+        model.expected who action e p r c ==
+          reviewedConjunction [.ofBool (who == org && action != .enact), require enacted e,
+            if part then p else .established, require recess r, require (!forbidsConflict) c]
+  let check := compare snapshot
+  [check id == some true,
+   check (fun r => {r with what := r.what.replace "补充和修改" "修改和补充"}) == some true,
+   check (fun r => {r with what := r.what.replace "部分补充" "补充"}) == some false,
+   check (fun r => {r with what := r.what.replace "对全国人民代表大会制定" "对全国人民代表大会常务委员会制定"}) == some false,
+   check (fun r => {r with cond := ["在全国人民代表大会开会期间"], what := r.what.replace "闭会期间" "开会期间"}) == some false,
+   check (fun r => {r with exc := ["必须同该法律的基本原则相抵触"]}) == some false,
+   check (fun r => {r with who := "全国人民代表大会"}) == some false,
+   check (fun r => {r with cond := []}) == none,
+   check (fun r => {r with exc := []}) == none,
+   check (fun r => {r with what := r.what.replace "闭会期间" "开会期间"}) == none,
+   compare {snapshot with items := []} id == none,
+   compare {snapshot with edition := "2004-03-14"} id == none]
+
 end NormSemanticsPilot.CommitteeLegislationFixtures
 end
 

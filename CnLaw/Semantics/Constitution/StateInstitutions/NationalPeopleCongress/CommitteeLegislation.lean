@@ -3,7 +3,13 @@ import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 import CnLaw.Semantics.Constitutional.Legislation.Authority
 
 /-!
-# 形式化范围：宪法第67条第2、3项（2018年文本，2004年正文核对）。法律类别、闭会及基本原则抵触须外部核定。
+# 全国人大常委会的立法权限（宪法第67条第2、3项）
+
+以2018年修正文本为现行锚点，2004年正文有独立对照。
+第2项为其他法律的制定、修改权限；第3项为全国人大所制定法律的有限补充、修改权限。
+两条的适用类别不同：第2项排除全国人大保留的法律；第3项要求闭会、部分变更、该法由全国人大制定，
+且不得抵触该法基本原则。其余制定程序、具体保留范围和原则抵触事实均须依法另核。
+这里的三态结果仅对应所引条文的权限条件，不等于个案生效或合法性判断。
 -/
 namespace CnLaw.Semantics.Constitution.CommitteeLegislation
 
@@ -15,13 +21,13 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semant
 
 /-! ## 第2项：制定、修改其他法律 -/
 
+/-- 第2项：以全国人大保留为排除条件。若保留类别未核定，不能因为未查到保留依据认定常委会已有权限。 -/
+@[legal_model] def otherLaw (actor : OrgId) (action : Action) (reservedToNpc : FactStatus) : FactStatus :=
+  (FactStatus.ofBool (actor == npcscOrgId && action != .supplement)).and reservedToNpc.not
+
 @[legal_source] def source2018Art67p1Item2 : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
   quotation := "（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；"
-
-/-- 第二项规定制定和修改应当由全国人大制定的法律以外的其他法律。 -/
-@[legal_model] def otherLaw (actor : OrgId) (action : Action) (reservedToNpc : FactStatus) : FactStatus :=
-  (FactStatus.ofBool (actor == npcscOrgId && action != .supplement)).and reservedToNpc.not
 
 @[legal_model] def otherLawsModelBinding : LegalModel (OrgId → Action → FactStatus → FactStatus) :=
   ⟨{ source := source2018Art67p1Item2, methods := [.literal]
@@ -33,15 +39,17 @@ example : otherLaw npcscOrgId .enact .undetermined = .undetermined := by decide
 
 /-! ## 第3项：闭会期间部分补充修改 -/
 
-@[legal_source] def source2018Art67p1Item3 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
-  quotation := "（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；"
-
-/-- 第三项限于全国人大闭会期间对其制定的法律作部分补充和修改。是否抵触该法基本原则须另行认定。 -/
+/-- 第3项：限定机关、法律制定者、部分变更、闭会四个方面，并要求不抵触该法基本原则。
+五项条件合取；抵触事实取否定后参与判断，未知不等于不抵触。
+参数仅代表针对同一拟议补充或修改所核定的事实，不由机关名称推知该法基本原则。 -/
 @[legal_model] def npcLawChange (actor : OrgId) (action : Action)
     (npcEnacted partialChange recess conflictsWithPrinciples : FactStatus) : FactStatus :=
   FactStatus.all [FactStatus.ofBool (actor == npcscOrgId && action != .enact),
     npcEnacted, partialChange, recess, conflictsWithPrinciples.not]
+
+@[legal_source] def source2018Art67p1Item3 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
+  quotation := "（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；"
 
 @[legal_model] def partialNpcLawAmendmentModelBinding : LegalModel (OrgId → Action → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := source2018Art67p1Item3, methods := [.literal]
