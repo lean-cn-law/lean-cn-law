@@ -18,25 +18,43 @@ private def itemPower (article : Nat) (index : Nat) : Option (String × String �
   | _ => none
 
 -- Art. 57 is a definition; Art. 58 has one jointly worded actor field.
-private def confirmsStructure (article : Nat) : Bool :=
+private def legislatureEvidence (article : Nat) : Option (OrgId × OrgId) :=
   match lookup ⟨"cn_01_001", "2018-03-11", ⟨article, 0⟩, "1"⟩ constitution with
-  | .found [r] =>
+  | .found [r] => do
+    -- Reviewed mappings for these exact source fields; no general name splitting.
     match article with
-    | 57 => r.kind == .definition && r.who == "中华人民共和国全国人民代表大会" &&
-        r.what == "是最高国家权力机关；它的常设机关是全国人民代表大会常务委员会"
-    | 58 => r.kind == .power && r.who == "全国人民代表大会和全国人民代表大会常务委员会" &&
-        r.what == "行使国家立法权"
-    | _ => false
-  | _ => false
+    | 57 =>
+      guard (r.kind == .definition && r.who == "中华人民共和国全国人民代表大会" &&
+        r.what == "是最高国家权力机关；它的常设机关是全国人民代表大会常务委员会")
+      return (npcscOrgId, npcOrgId)
+    | 58 =>
+      guard (r.kind == .power && r.who == "全国人民代表大会和全国人民代表大会常务委员会" &&
+        r.what == "行使国家立法权")
+      return (npcOrgId, npcscOrgId)
+    | _ => none
+  | _ => none
 
-example : confirmsStructure 57 = true ∧ confirmsStructure 58 = true ∧
-    isStandingOrganOf npcscOrgId npcOrgId ∧ ¬ isStandingOrganOf npcOrgId npcscOrgId ∧
-    exercisesStateLegislativePower npcOrgId ∧ exercisesStateLegislativePower npcscOrgId ∧
-    ¬ exercisesStateLegislativePower stateCouncilOrgId := by
-  simp only [confirmsStructure, lookup, constitution, CnLawNational.N.Constitution.S001.items,
-    List.filter_append, isStandingOrganOf, highestOrganOfStatePower, stateLegislativePower_iff,
-    orgIdOfBody]
-  decide
+private theorem legislatureEvidence_at :
+    legislatureEvidence 57 = some (npcscOrgId, npcOrgId) ∧
+    legislatureEvidence 58 = some (npcOrgId, npcscOrgId) := by
+  simp only [legislatureEvidence, lookup, constitution, CnLawNational.N.Constitution.S001.items,
+    List.filter_append]
+  exact ⟨rfl, rfl⟩
+
+-- Relate the decoded Norm directly to the public model. Article 57 has directed
+-- roles; Article 58 specifies both holders without distinguishing their order.
+example : (∀ s p, legislatureEvidence 57 = some (s, p) ↔ isStandingOrganOf s p) ∧
+    (∀ actor, (legislatureEvidence 58).any (fun (a, b) => actor == a || actor == b) = true ↔
+      exercisesStateLegislativePower actor) := by
+  rw [legislatureEvidence_at.1, legislatureEvidence_at.2]
+  change (∀ s p, some (npcscOrgId, npcOrgId) = some (s, p) ↔ _) ∧
+    (∀ actor, (actor == npcOrgId || actor == npcscOrgId) = true ↔ _)
+  constructor
+  · intro s p
+    simp only [Option.some.injEq, Prod.mk.injEq, isStandingOrganOf, highestOrganOfStatePower, orgIdOfBody]
+    exact and_congr eq_comm eq_comm
+  · intro actor
+    simp [stateLegislativePower_iff]
 
 private def constitutionPower := itemPower 67 (StandingCommitteeFunction.interpretConstitution.item - 1)
 private def statutePower := itemPower 67 (StandingCommitteeFunction.interpretStatute.item - 1)
