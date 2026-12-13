@@ -1,6 +1,8 @@
+import CnLaw.Kernel.TimePeriod
+import CnLaw.Semantics.Shared.NumericBounds
 import CnLaw.Semantics.Constitutional.Constitution.InstitutionalPowers
 
-/-! 1982年宪法（2018年修正文本）第59条第一、二款、第60条第一款、第61条第一款、
+/-! 1982年宪法（2018年修正文本）第59条第一、二款、第60条第一、二款、第61条第一款、
 第62条第七项。法源：https://www.cac.gov.cn/2018-03/22/c_1122572643.htm -/
 namespace CnLaw.Semantics.Constitution.Congress
 
@@ -23,7 +25,7 @@ def Function.holder : Function → OrgId
   | .presideDeputyElection | .conveneSession => npcscOrgId
   | .electSupervisionDirector => npcOrgId
 
-/-- 第60条第一款的通常届期，以年计。第二款的非常情况延任另行核定。 -/
+/-- 第60条第一、二款的通常届期，以年计。第二款的非常情况延任另行核定。 -/
 def ordinaryTermYears : Nat := 5
 
 /-- 第61条第一款的两条临时召集路径。输入人数为已核定的全体代表数及提议人数。
@@ -35,5 +37,30 @@ theorem proposalGround_iff (proposers total : Nat) :
     extraordinaryGround false proposers total ↔
       0 < total ∧ proposers ≤ total ∧ total ≤ 5 * proposers := by
   simp [extraordinaryGround]
+
+open CnLaw.Semantics.ComparisonConditions CnLaw.TimePeriod
+
+/-- Votes are counted against the entire Standing Committee, including absent members. -/
+def extensionVoteBound (members : Nat) : Bound :=
+  ⟨.ge, 2 * members, .count, ⟨"常委会全体组成人员", "赞成票乘三与全体人数乘二比较"⟩⟩
+
+/-- Permission to defer the election and extend the present term. The factual input
+means that exceptional circumstances actually prevent the election. -/
+def mayExtendTerm (actor : OrgId) (exceptionPreventsElection : Bool) (yes members : Nat) : Bool :=
+  actor == npcscOrgId && exceptionPreventsElection && members > 0 && yes ≤ members &&
+    (extensionVoteBound members).holds (3 * yes)
+
+theorem mayExtendTerm_iff (actor : OrgId) (blocked : Bool) (yes members : Nat) :
+    mayExtendTerm actor blocked yes members = true ↔
+      actor = npcscOrgId ∧ blocked = true ∧ 0 < members ∧ yes ≤ members ∧ 2 * members ≤ 3 * yes := by
+  simp [mayExtendTerm, extensionVoteBound, Bound.holds, and_assoc]
+  intros; exact decide_eq_true_iff
+
+/-- Calendar-day model assumption: exclude the end day and include the clamped
+first anniversary. No holiday adjustment or finding that the emergency ended. -/
+def electionAfterEmergency (ended elected : Ymd) : Option Bool := do
+  let deadline ← ended.addYearsClamped? 1
+  guard elected.valid
+  return ended.lt elected && elected.le deadline
 
 end CnLaw.Semantics.Constitution.Congress
