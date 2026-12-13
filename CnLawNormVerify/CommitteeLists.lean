@@ -80,7 +80,7 @@ private def newText := include_str "../corpus/constitution-history/edition-2018.
 private def termParagraphs (text : String) : List String :=
   let lines := (text.splitOn "\n").dropWhile (!·.startsWith "第六十六条")
   (lines.takeWhile (!·.startsWith "第六十七条")).map fun s =>
-    ((s.dropPrefix "第六十六条").toString.replace "　" " ").trimAscii.toString
+    ((s.dropPrefix "第六十六条").dropPrefix "　").toString.trimAscii.toString
 
 private def termText := ["全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同，它行使职权到下届全国人民代表大会选出新的常务委员会为止。",
   "委员长、副委员长连续任职不得超过两届。"]
