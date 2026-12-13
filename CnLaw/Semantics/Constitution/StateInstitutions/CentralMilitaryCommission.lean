@@ -20,4 +20,10 @@ abbrev sameTerm := StandingCommitteeTerm.sameTerm
 /-- 第94条明列两个负责对象；本条未规定报告工作的义务，其他法源另查。 -/
 def answerableTo (office : Personnel.Office) : List OrgId :=
   if office == responsibleOffice then [npcOrgId,npcscOrgId] else []
+inductive Duty where | responsibility | reporting deriving DecidableEq
+
+/-- 限定为第94条明文的义务类型。其他法源中的义务另行核对。 -/
+def expressDuties (office : Personnel.Office) (recipient : OrgId) : List Duty :=
+  if (answerableTo office).contains recipient then [.responsibility] else []
+
 end CnLaw.Semantics.Constitution.CentralMilitaryCommission

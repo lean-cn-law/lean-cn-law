@@ -68,7 +68,9 @@ private def accountable (edit : Norm → Norm) : Option Bool := do
   let recipients ← CnLawNormVerify.compareEnumeration names (fun s =>
     if s == "全国人民代表大会" then some npcOrgId else if s == "全国人民代表大会常务委员会" then some npcscOrgId else none)
     (answerableTo .militaryChair)
-  return recipients && !reports
+  let duties := if reports then [Duty.responsibility,.reporting] else [.responsibility]
+  return recipients && (answerableTo .militaryChair).all fun recipient =>
+    decide (duties.Perm (expressDuties .militaryChair recipient))
 #guard accountable id == some true
 #guard accountable (fun r => {r with what := "对全国人民代表大会常务委员会和全国人民代表大会负责"}) == some true
 #guard accountable (fun r => {r with what := "对全国人民代表大会负责"}) == some false
