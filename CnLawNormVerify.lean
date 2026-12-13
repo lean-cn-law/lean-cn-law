@@ -1,3 +1,4 @@
+import CnLawNormVerify.DeputyProtection
 import CnLawNormVerify.StandingCommitteeTerm
 import CnLawNormVerify.LegislativePowers
 import CnLawNormVerify.RepresentationEvidence
