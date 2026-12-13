@@ -38,6 +38,27 @@ theorem statutoryInterpretation_competent (a : InterpretiveAuthority.Interpretiv
       InterpretiveAuthority.competentOn { a with issuer := .npcStanding, matter := m }) =
       some .established := rfl
 
+/-- 第89条第18项：就一份具名授权决定核验国务院自身的行权请求。档案的来源真实性、
+地域归属与个案条件由调用者查证。缺失、重号或当事机关不符时，该凭据不能证明此项职权。
+`some` 内保留内核对该决定的完整结论，包括不在事项范围、逾期、冲突与待认定。 -/
+def assessArt89Grant (archive : List AuthorityGrant) (orgs : List OrgRecord)
+    (grantId : String) (request : AuthorityRequest) : Option AuthorityDecision :=
+  if request.actor ≠ stateCouncilOrgId then none else do
+    let grant ← resolveGrantById archive grantId
+    guard (grant.grantor == some npcOrgId || grant.grantor == some npcscOrgId)
+    guard (grant.grantee == stateCouncilOrgId)
+    return evaluateAuthority orgs grant request
+
+theorem art89Grant_missing (orgs : List OrgRecord) (id : String) (request : AuthorityRequest) :
+    assessArt89Grant [] orgs id request = none := by
+  unfold assessArt89Grant
+  split <;> rfl
+
+theorem art89Grant_wrongActor (archive : List AuthorityGrant) (orgs : List OrgRecord)
+    (id : String) (request : AuthorityRequest) (h : request.actor ≠ stateCouncilOrgId) :
+    assessArt89Grant archive orgs id request = none := by
+  simp [assessArt89Grant, h]
+
 /-- 第89条第18项的一条实证路径：将既有内核对特定条款、事项、日期与地域的临时调整或
 暂停适用结果接入兜底项。其余结果不能证明此项授权；其他授权路径仍须另行提供证据。 -/
 def art89AdjustmentEvidence : CaseApplicability → FactStatus
