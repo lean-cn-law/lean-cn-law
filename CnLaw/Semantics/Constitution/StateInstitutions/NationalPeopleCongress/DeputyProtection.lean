@@ -19,7 +19,7 @@ inductive Session where
   deriving DecidableEq, Repr
 
 /-- 许可证据须针对本次措施及该名代表。 -/
-def protectionApplies (session : Session) (presidium standingCommittee : FactStatus) : FactStatus :=
+@[legal_model] def protectionApplies (session : Session) (presidium standingCommittee : FactStatus) : FactStatus :=
   match session with
   | .sitting => presidium.not
   | .recess => standingCommittee.not

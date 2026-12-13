@@ -26,7 +26,7 @@ inductive OversightTarget where
   | stateCouncil | militaryCommission | supervisionCommission | supremeCourt | supremeProcuratorate
   deriving DecidableEq, Repr
 
-def incompatibleOffices : Edition → List OfficeClass
+@[legal_model] def incompatibleOffices : Edition → List OfficeClass
   | .amended2004 => [.administration, .adjudication, .prosecution]
   | .amended2018 => [.administration, .supervision, .adjudication, .prosecution]
 
@@ -38,7 +38,7 @@ def expressIncompatibility (edition : Edition) (office : Option OfficeClass)
     | some k => FactStatus.ofBool ((incompatibleOffices edition).contains k)
   member.and (holdsOffice.and listed)
 
-def oversightTargets : Edition → List OversightTarget
+@[legal_model] def oversightTargets : Edition → List OversightTarget
   | .amended2004 => [.stateCouncil, .militaryCommission, .supremeCourt, .supremeProcuratorate]
   | .amended2018 => [.stateCouncil, .militaryCommission, .supervisionCommission, .supremeCourt,
       .supremeProcuratorate]

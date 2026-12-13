@@ -198,20 +198,6 @@
     ]
   },
   {
-    "function": "CnLaw.Semantics.Constitution.CommitteeReview.committeeReviewNormRegressions",
-    "arguments": [
-      {
-        "declaration": "NormSemanticsPilot.constitution"
-      },
-      {
-        "text": "corpus/constitution-history/edition-2004.txt"
-      },
-      {
-        "text": "corpus/constitution-history/edition-2018.txt"
-      }
-    ]
-  },
-  {
     "function": "CnLaw.Semantics.Constitution.CommitteeWork.committeeWorkNormRegressions",
     "arguments": [
       {
@@ -420,6 +406,39 @@
     "arguments": [
       {
         "declaration": "CnLaw.Semantics.Constitution.Congress.ordinaryElectionBinding"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.CommitteeReview.adjustmentBindingReview",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.CommitteeReview.adjustmentBinding"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.CommitteeReview.councilRevocationBindingReview",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.CommitteeReview.councilRevocationBinding"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.CommitteeReview.provincialRevocationBindingReview",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.CommitteeReview.provincialRevocationBinding"
       },
       {
         "declaration": "NormSemanticsPilot.constitution"

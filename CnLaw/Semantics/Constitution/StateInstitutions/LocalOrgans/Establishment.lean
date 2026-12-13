@@ -37,7 +37,7 @@ def organOfLocalStatePower : Organ := .congress
 
 /-- 第96条第二款以县级为包含端点。输入须对应同一地方人大及其实际层级。 -/
 inductive Level where | belowCounty | county | aboveCounty deriving DecidableEq
-def requiresStandingCommittee (organ : Organ) (level : Option Level) : FactStatus :=
+@[legal_model] def requiresStandingCommittee (organ : Organ) (level : Option Level) : FactStatus :=
   (FactStatus.ofBool (organ == .congress)).and
     ((level.map (fun l => FactStatus.ofBool (l != .belowCounty))).getD .undetermined)
 

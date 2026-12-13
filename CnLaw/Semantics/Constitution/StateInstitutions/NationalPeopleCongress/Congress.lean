@@ -77,11 +77,11 @@ def electionAfterEmergency (ended elected : Ymd) : Option Bool := do
   return ended.lt elected && elected.le deadline
 
 /-- 第59条第一款第二句。调用方提供全部少数民族及对每一民族的外部认定；缺证时保留待定。 -/
-def minorityRepresentationSupported {Group : Type} (assessment : Group → FactStatus) : Prop :=
+@[legal_model] def minorityRepresentationSupported {Group : Type} (assessment : Group → FactStatus) : Prop :=
   ∀ group, assessment group = .established
 
 /-- 第60条第二款通常选举。届满日和选举完成日由调用方提供。模型从届满日倒推两个日历月，遇月末截取，含截止日。 -/
-def ordinaryElectionTimely (expiry completed : Ymd) : Option Bool := do
+@[legal_model] def ordinaryElectionTimely (expiry completed : Ymd) : Option Bool := do
   let cutoff ← expiry.subMonthsClamped? 2
   guard completed.valid
   return completed.le cutoff

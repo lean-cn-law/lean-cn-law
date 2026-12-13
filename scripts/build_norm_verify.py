@@ -145,7 +145,8 @@ def discover_bindings(registrations: dict, all_models: bool = False) -> list[dic
         result = subprocess.run(["lake", "env", "lean", str(driver)], cwd=ROOT, check=True,
                                 text=True, capture_output=True)
     records = [json.loads(line) for line in result.stdout.splitlines()]
-    bindings = [r for r in records if r["kind"] != "source"]
+    bindings = [r for r in records if r["kind"] in {"scope", "value"}]
+    models = [r for r in records if r["kind"] == "model"]
     declarations = [r for r in records if r["kind"] == "source"]
     def key(r):
         return tuple(r[k] for k in ("module", "registration", "law", "title", "edition", "article", "suffix", "paragraph", "quotation"))
@@ -159,6 +160,14 @@ def discover_bindings(registrations: dict, all_models: bool = False) -> list[dic
     for binding in bindings:
         if key(binding) not in source_keys:
             print(f"REVIEW [source declaration] {binding['declaration']}: binding lacks separately marked source")
+    referenced_models = {m for binding in bindings for m in binding.get("models", [])}
+    for model in models:
+        if model["declaration"] not in referenced_models:
+            print(f"REVIEW [unbound legal model] {model['declaration']}: no discovered binding references this model; not accepted as source-anchored")
+    for binding in bindings:
+        if not binding.get("models"):
+            print(f"REVIEW [model identity] {binding['declaration']}: no direct reference to a marked legal model (may need review)")
+    print(f"Legal model association: {len(referenced_models)} of {len(models)} explicitly marked model declaration(s) directly referenced by binding bodies;")
     marked = {r["module"] for r in records}
     # Unclassified includes both auxiliary modules and legal models not yet marked.
     print(f"NormVerify discovery: {len(bindings)} binding(s), {len(declarations)} declared legal source(s) in "

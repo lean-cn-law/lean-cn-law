@@ -36,7 +36,7 @@ structure Route where
   recessRequired : Bool
   deriving DecidableEq, Repr
 
-def route (edition : CommitteeLists.Edition) : Office → Option Route
+@[legal_model] def route (edition : CommitteeLists.Edition) : Office → Option Route
   | .cabinet o =>
     if [Personnel.Office.minister,.commissionDirector,.auditorGeneral,.secretaryGeneral].contains o
     then some ⟨9,.decideCandidate,.nomination .premier,true⟩ else none

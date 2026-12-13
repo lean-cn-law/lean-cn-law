@@ -289,20 +289,6 @@
           ]
         },
         {
-          "function": "CnLaw.Semantics.Constitution.CommitteeReview.committeeReviewNormRegressions",
-          "arguments": [
-            {
-              "declaration": "NormSemanticsPilot.constitution"
-            },
-            {
-              "text": "corpus/constitution-history/edition-2004.txt"
-            },
-            {
-              "text": "corpus/constitution-history/edition-2018.txt"
-            }
-          ]
-        },
-        {
           "function": "CnLaw.Semantics.Constitution.CommitteeWork.committeeWorkNormRegressions",
           "arguments": [
             {

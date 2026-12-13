@@ -29,7 +29,7 @@ def departmentMeeting (body : StateCouncil.Body) (head : Personnel.Office) (meet
   (FactStatus.ofBool (matchesBody && head == StateCouncil.responsibleOffice body)).and majorMatterOfDepartment
 
 /-- 第90条第二款。依据指适用于本次发文的法律或国务院行政法规、决定、命令；职权范围须另核。 -/
-def issue (body : StateCouncil.Body) (document : CouncilAdministration.Instrument)
+@[legal_model] def issue (body : StateCouncil.Body) (document : CouncilAdministration.Instrument)
     (applicableBasis withinDepartment : FactStatus) :=
   FactStatus.all [.ofBool (body != .council && document != .decision),applicableBasis,withinDepartment]
 

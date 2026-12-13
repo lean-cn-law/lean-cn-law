@@ -27,7 +27,7 @@ inductive Decision where
   deriving DecidableEq, Repr
 
 /-- 条约条件由外部证据确定，须核实为履行国际间共同防止侵略的特定条约所必需。 -/
-def authority (actor : OrgId) (d : Decision) (recess armedInfringement treatyNecessity : FactStatus) :=
+@[legal_model] def authority (actor : OrgId) (d : Decision) (recess armedInfringement treatyNecessity : FactStatus) :=
   if actor != npcscOrgId then .negated else
   match d with
   | .declarationOfWarState => recess.and (armedInfringement.or treatyNecessity)
@@ -35,7 +35,7 @@ def authority (actor : OrgId) (d : Decision) (recess armedInfringement treatyNec
   | _ => .established
 
 /-- 其他职权须有全国人大另行授予的依据。授权档案缺失或不匹配时结论待定；匹配后由内核核验时间、事项、地域和条件。 -/
-def assessOtherPower (archive : List AuthorityGrant) (orgs : List OrgRecord)
+@[legal_model] def assessOtherPower (archive : List AuthorityGrant) (orgs : List OrgRecord)
     (id : String) (request : AuthorityRequest) : Option AuthorityDecision := do
   let g ← resolveGrantById archive id
   guard (request.actor == npcscOrgId && g.grantee == npcscOrgId && g.grantor == some npcOrgId)

@@ -6,6 +6,21 @@ open CnLaw CnLaw.Organization
 
 /-! ## 法源声明 -/
 
+/-- 1982年制定文本第98条。 -/
+@[legal_source] def enactedTermSource : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","1982-12-04",⟨98,0⟩,"1"⟩
+  quotation := "省、直辖市、设区的市的人民代表大会每届任期五年。县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会每届任期三年。"
+
+/-- 1993年修正案第11条给出的第98条新文；不是独立公布的全文。 -/
+@[legal_source] def amended1993TermSource : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","1993-03-29",⟨98,0⟩,"1"⟩
+  quotation := "省、直辖市、县、市、市辖区的人民代表大会每届任期五年。乡、民族乡、镇的人民代表大会每届任期三年。"
+
+/-- 2004年修正案第30条，另有该版正文。 -/
+@[legal_source] def amended2004TermSource : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2004-03-14",⟨98,0⟩,"1"⟩
+  quotation := "地方各级人民代表大会每届任期五年。"
+
 @[legal_source] def currentTermSource : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨98,0⟩,"1"⟩
   quotation := "地方各级人民代表大会每届任期五年。"
@@ -30,11 +45,22 @@ def statutoryElectionMatters : List ElectionMatter := [.allocation,.method]
 
 inductive Edition where | enacted1982 | amended1993 | amended2004 | amended2018 deriving DecidableEq
 
-def termYears (e : Edition) (d : District) : Nat :=
-  match e with
-  | .enacted1982 => if electionMethod d == .direct then 3 else 5
-  | .amended1993 => if [District.township,.ethnicTownship,.town].contains d then 3 else 5
-  | .amended2004 | .amended2018 => 5
+/-- 版本选择法源；相同条文的两个版本依然有各自的定位。 -/
+def termSource : Edition → CnLaw.LawSource.SourceText
+  | .enacted1982 => enactedTermSource
+  | .amended1993 => amended1993TermSource
+  | .amended2004 => amended2004TermSource
+  | .amended2018 => currentTermSource
+
+/-- 各版只改变五年届期的明列范围。不把选举方式当成届期的独立法律依据。 -/
+def fiveYearDistricts : Edition → List District
+  | .enacted1982 => [.province,.municipality,.dividedCity]
+  | .amended1993 => [.province,.municipality,.dividedCity,.county,.undividedCity,.municipalDistrict]
+  | .amended2004 | .amended2018 => [.province,.municipality,.dividedCity,.county,.undividedCity,.municipalDistrict,.township,.ethnicTownship,.town]
+
+/-- 共有届期计算，版本仅提供适用范围。 -/
+@[legal_model] def termYears (e : Edition) (d : District) : Nat :=
+  if (fiveYearDistricts e).contains d then 5 else 3
 
 inductive Function where
   | ensureCompliance | publishResolution | passResolution | reviewLocalPlan | decideLocalPlan
@@ -74,9 +100,19 @@ def electionMattersScope : CnLaw.LawSource.ScopeBinding ElectionMatter where
   quotation := "地方各级人民代表大会代表名额和代表产生办法由法律规定。"
   expected := statutoryElectionMatters
 
+/-- 历史版本无结构化 Norm 时，仍保留类型化模型及各版原文绑定。 -/
+@[law_binding] def enactedTermBinding : CnLaw.LawSource.ValueBinding (District → Nat) :=
+  .ofSource (termSource .enacted1982) (termYears .enacted1982)
+
+@[law_binding] def amended1993TermBinding : CnLaw.LawSource.ValueBinding (District → Nat) :=
+  .ofSource (termSource .amended1993) (termYears .amended1993)
+
+@[law_binding] def amended2004TermBinding : CnLaw.LawSource.ValueBinding (District → Nat) :=
+  .ofSource (termSource .amended2004) (termYears .amended2004)
+
 /-- 2018年各类地方人大届期均以同一法定值核验。 -/
 @[law_binding] def currentTermBinding : CnLaw.LawSource.ValueBinding Nat :=
-  .ofSource currentTermSource (termYears .amended2018 .county)
+  .ofSource (termSource .amended2018) (termYears .amended2018 .county)
 
 /-- 第99条第二款的审查批准范围，地域条件由具体事实提供。 -/
 def budgetScope : CnLaw.LawSource.ScopeBinding Level where

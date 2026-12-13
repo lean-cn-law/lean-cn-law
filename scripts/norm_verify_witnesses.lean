@@ -1845,9 +1845,26 @@ def deputiesRegressions (constitution : CnLawNormVerify.Snapshot)
    check 99 "2" 1 compareCommitteeReview (fun r => {r with what := r.what.replace "本级" ""}) == some false,
    check 99 "3" 0 compareConditionalPower id == some true,
    check 99 "3" 0 compareConditionalPower (fun r => {r with cond := []}) == some false,
-   anchored edition_1982 "　" original,
-   anchored edition_2004 " " current,
-   anchored edition_2018 "　" current,
+   anchored edition_1982 "　" enactedTermBinding.quotation,
+   anchored edition_2004 " " amended2004TermBinding.quotation,
+   anchored edition_2018 "　" currentTermBinding.quotation,
+   enactedTermBinding.quotation == original,
+   amended1993TermBinding.quotation == middle,
+   amended2004TermBinding.quotation == current,
+   currentTermBinding.quotation == current,
+   enactedTermBinding.provision.edition == "1982-12-04",
+   amended1993TermBinding.provision.edition == "1993-03-29",
+   amended2004TermBinding.provision.edition == "2004-03-14",
+   currentTermBinding.provision.edition == "2018-03-11",
+   -- 逐行政层级核对正文所列届期，不调用选举方式或模型的五年范围作为预期。
+   [District.province,.municipality,.dividedCity].all (fun d => enactedTermBinding.expected d == 5 && amended1993TermBinding.expected d == 5),
+   [District.county,.undividedCity,.municipalDistrict].all (fun d => enactedTermBinding.expected d == 3 && amended1993TermBinding.expected d == 5),
+   [District.township,.ethnicTownship,.town].all (fun d => enactedTermBinding.expected d == 3 && amended1993TermBinding.expected d == 3),
+   [District.province,.municipality,.dividedCity,.county,.undividedCity,.municipalDistrict,.township,.ethnicTownship,.town].all
+     (fun d => amended2004TermBinding.expected d == 5 && termYears .amended2018 d == 5),
+   lookup enactedTermBinding.provision constitution == .unavailableEdition,
+   lookup amended1993TermBinding.provision constitution == .unavailableEdition,
+   lookup amended2004TermBinding.provision constitution == .unavailableEdition,
    amendment_1993.contains (original ++ "\"修改为：\"" ++ middle),
    amendment_2004.contains (middle ++ "\"修改为：\"" ++ current),
    lookup ⟨.registered constitution.law,"2004-03-14",⟨98,0⟩,"1"⟩ constitution == .unavailableEdition]
@@ -3091,83 +3108,133 @@ open NormSemanticsPilot (lookup)
 -- An independently evaluated OR over every admissible comparator, with
 -- inapplicable ranks set to established to expose accidental rank leakage.
 
-def committeeReviewNormRegressions (constitution : CnLawNormVerify.Snapshot)
-    (edition_2004 edition_2018 : String) : List Bool :=
-  let fifth := adjustmentBinding.quotation
-  let seventh := "（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；"
-  let eighth := "（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；"
-  let anchored (text : String) :=
-    let ss := (((text.splitOn "\n").dropWhile (!·.startsWith "第六十七条")).drop 1).takeWhile
-      (!·.startsWith "第六十八条")
-    ss[4]? == some fifth && ss[6]? == some seventh && ss[7]? == some eighth
-  let readRow (quote : String) (edit : Norm → Norm) : Option Norm := do
-    let rs ← (lookup adjustmentBinding.provision constitution).decode some
-    let [n] := rs.filter (·.quote == quote) | none
-    let r := edit n
-    guard (r.quote == quote && r.kind == .power && r.who == "全国人民代表大会常务委员会" &&
-      r.scope.isEmpty && r.refs.isEmpty && r.when.isEmpty && r.amt.isEmpty && r.exc.isEmpty)
-    return r
-  let adjustmentAgrees (edit : Norm → Norm) : Option Bool := do
-    let r ← readRow fifth edit
+private def historicallyAnchored (index : Nat) (quote text : String) : Bool :=
+  let lines := (((text.splitOn "\n").dropWhile (!·.startsWith "第六十七条")).drop 1).takeWhile
+    (!·.startsWith "第六十八条")
+  lines[index]? == some quote
+
+private def readReviewedRow {α : Type} (binding : CnLaw.LawSource.ValueBinding α)
+    (source : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Norm := do
+  let rs ← (lookup binding.provision source).decode some
+  let [n] := rs.filter (·.quote == binding.quotation) | none
+  let r := edit n
+  guard (r.quote == binding.quotation && r.kind == .power && r.who == "全国人民代表大会常务委员会" &&
+    r.scope.isEmpty && r.refs.isEmpty && r.when.isEmpty && r.amt.isEmpty && r.exc.isEmpty)
+  return r
+
+private def factualValues := [FactStatus.established,.negated,.undetermined]
+
+/-- 结构化 cond 只记录闭会；其余三项仍由 what 与原句支持，不能说成已抽取完整条件树。 -/
+def adjustmentBindingReview (binding : CnLaw.LawSource.ValueBinding (OrgId → ListedPowers.Action → ListedPowers.Subject → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus))
+    (source : CnLawNormVerify.Snapshot) : List Bool :=
+  let compare (edit : Norm → Norm) (model : OrgId → ListedPowers.Action → ListedPowers.Subject → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus := binding.expected) : Option Bool := do
+    let r ← readReviewedRow binding source edit
     guard (r.what == "在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案")
     let recess ← if r.cond == ["在全国人民代表大会闭会期间"] then some true
       else if r.cond == ["在全国人民代表大会开会期间"] then some false else none
-    let bs := [true,false]
-    return bs.all fun closed => bs.all fun executing => bs.all fun necessary => bs.all fun part =>
+    return factualValues.all fun closed => factualValues.all fun executing => factualValues.all fun necessary => factualValues.all fun part =>
       [ListedPowers.Action.examine,.approve].all fun a =>
         [ListedPowers.Subject.developmentPlan,.stateBudget].all fun s =>
-          adjustmentBinding.expected npcscOrgId a s (.ofBool closed) (.ofBool executing) (.ofBool necessary) (.ofBool part) ==
-          .ofBool (closed == recess && executing && necessary && part)
-  let parseKind : String → Option Kind
-    | "宪法" => some .constitution
-    | "法律" => some .law
-    | "行政法规" => some .administrativeRegulation
-    | _ => none
-  let parseInstrument : String → Option CommitteeReview.Instrument
-    | "行政法规" => some (.regulation .administrativeRegulation)
-    | "地方性法规" => some (.regulation .localRegulation)
-    | "决定" => some .decision
-    | "命令" => some .order
-    | "决议" => some .resolution
-    | _ => none
-  let enumWords (s : String) := (s.replace "和" "、").splitOn "、"
-  let revokeAgrees (quote : String) (expectedIssuer : Issuer) (edit : Norm → Norm) : Option Bool := do
-    let r ← readRow quote edit
-    guard r.cond.isEmpty
-    let [first, rest] := r.what.splitOn "制定的同" | none
-    let issuer ← if first == "撤销国务院" then some Issuer.stateCouncil
-      else if first == "撤销省、自治区、直辖市国家权力机关" then some .provincialLevelStatePowerOrgan else none
-    let [standards, objects] := rest.splitOn "相抵触的" | none
-    let ks ← (enumWords standards).mapM parseKind
-    let os ← (enumWords objects).mapM parseInstrument
-    guard (ks.Nodup && os.Nodup)
-    return issuer == expectedIssuer && [CommitteeReview.Instrument.regulation .administrativeRegulation,
-      .regulation .localRegulation,.decision,.order,.resolution].all fun o =>
-        decide ((if os.contains o then ks else []).Perm (grounds issuer o))
-  let statuses := [FactStatus.established,.negated,.undetermined]
-  [anchored edition_2004,
-   anchored edition_2018,
-   adjustmentAgrees id == some true,
-   adjustmentAgrees (fun r => {r with cond := []}) == none,
-   adjustmentAgrees (fun r => {r with who := "全国人民代表大会"}) == none,
-   adjustment npcOrgId .approve .stateBudget .established .established .established .established == .negated,
-   adjustment npcscOrgId .change .stateBudget .established .established .established .established == .negated,
-   adjustmentAgrees (fun r => {r with cond := ["在全国人民代表大会开会期间"]}) == some false,
-   ["在执行过程中","必须","部分"].all fun word => adjustmentAgrees (fun r => {r with what := r.what.replace word ""}) == none,
-   adjustment npcscOrgId .approve .budgetExecutionReport .established .established .established .established == .negated,
-   adjustment npcscOrgId .approve .stateBudget .established .established .undetermined .established == .undetermined,
-   revokeAgrees seventh .stateCouncil id == some true,
-   revokeAgrees eighth .provincialLevelStatePowerOrgan id == some true,
-   revokeAgrees seventh .stateCouncil (fun r => {r with what := r.what.replace "宪法、法律" "法律和宪法"}) == some true,
-   revokeAgrees seventh .stateCouncil (fun r => {r with what := r.what.replace "宪法、法律" "宪法、法律和行政法规"}) == some false,
-   revokeAgrees eighth .provincialLevelStatePowerOrgan (fun r => {r with what := r.what.replace "和决议" "和决定"}) == some false,
-   revokeAgrees eighth .provincialLevelStatePowerOrgan (fun r => {r with what := r.what.replace "省、自治区、直辖市国家权力机关" "国务院"}) == some false,
-   revocation npcscOrgId .stateCouncil .order (fun _ => .undetermined) == .undetermined,
-   revocation npcscOrgId .provincialLevelStatePowerOrgan .resolution (fun k => if k == .administrativeRegulation then .established else .undetermined) == .established,
-   revocation npcscOrgId .stateCouncil .order (fun k => if k == .administrativeRegulation then .established else .negated) == .negated,
-   statuses.all fun c => statuses.all fun l => statuses.all fun a => let evidence := fun (k : Kind) => match k with   | .constitution => c | .law => l | .administrativeRegulation => a | _ => .established
-     revocation npcscOrgId .stateCouncil .decision evidence == c.or l &&   revocation npcscOrgId .provincialLevelStatePowerOrgan .resolution evidence == (c.or l).or a,
-   revocation npcOrgId .stateCouncil .order (fun _ => .established) == .negated]
+          model npcscOrgId a s closed executing necessary part ==
+          FactStatus.all [if recess then closed else closed.not, executing,necessary,part]
+  [historicallyAnchored 4 binding.quotation (include_str "../corpus/constitution-history/edition-2004.txt"),
+   historicallyAnchored 4 binding.quotation (include_str "../corpus/constitution-history/edition-2018.txt"),
+   compare id == some true,
+   compare (fun r => {r with cond := []}) == none,
+   compare (fun r => {r with who := "全国人民代表大会"}) == none,
+   binding.expected npcOrgId .approve .stateBudget .established .established .established .established == .negated,
+   binding.expected npcscOrgId .change .stateBudget .established .established .established .established == .negated,
+   compare (fun r => {r with cond := ["在全国人民代表大会开会期间"]}) == some false,
+   ["在执行过程中","必须","部分"].all fun word => compare (fun r => {r with what := r.what.replace word ""}) == none,
+   binding.expected npcscOrgId .approve .budgetExecutionReport .established .established .established .established == .negated,
+   binding.expected npcscOrgId .approve .stateBudget .established .established .undetermined .established == .undetermined,
+   compare id (fun _ _ _ _ _ _ _ => .established) == some false,
+   compare id (fun a v s c e _ p => binding.expected a v s c e .established p) == some false,
+   compare id (fun a v s c e n _ => binding.expected a v s c e n .established) == some false,
+   compare (fun r => {r with exc := ["待核例外"]}) == none,
+   readReviewedRow binding {source with items := []} id == none,
+   readReviewedRow binding {source with edition := "missing-edition"} id == none]
+
+private def parseKind : String → Option Kind
+  | "宪法" => some .constitution
+  | "法律" => some .law
+  | "行政法规" => some .administrativeRegulation
+  | _ => none
+
+private def parseInstrument : String → Option CommitteeReview.Instrument
+  | "行政法规" => some (.regulation .administrativeRegulation)
+  | "地方性法规" => some (.regulation .localRegulation)
+  | "决定" => some .decision
+  | "命令" => some .order
+  | "决议" => some .resolution
+  | _ => none
+
+private def enumWords (s : String) := (s.replace "和" "、").splitOn "、"
+
+/-- 真值表由经审核的抽取机关、文种和上位法集合单独构造。
+不因同为“决定”就混同国务院决定与省级权力机关决议；未识别的文种/上位法留待核实。 -/
+private def revokeAgrees (binding : CnLaw.LawSource.ValueBinding (OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus))
+    (source : CnLawNormVerify.Snapshot) (expectedIssuer : Issuer) (edit : Norm → Norm)
+    (model : OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus := binding.expected) : Option Bool := do
+  let r ← readReviewedRow binding source edit
+  guard r.cond.isEmpty
+  let [first, rest] := r.what.splitOn "制定的同" | none
+  let issuer ← if first == "撤销国务院" then some Issuer.stateCouncil
+    else if first == "撤销省、自治区、直辖市国家权力机关" then some .provincialLevelStatePowerOrgan else none
+  let [standards, objects] := rest.splitOn "相抵触的" | none
+  let ks ← (enumWords standards).mapM parseKind
+  let os ← (enumWords objects).mapM parseInstrument
+  guard (ks.Nodup && os.Nodup)
+  return issuer == expectedIssuer && [CommitteeReview.Instrument.regulation .administrativeRegulation,
+    .regulation .localRegulation,.decision,.order,.resolution].all fun o =>
+      decide ((if os.contains o then ks else []).Perm (grounds issuer o)) &&
+      [npcOrgId,npcscOrgId].all fun actor =>
+        factualValues.all fun c => factualValues.all fun l => factualValues.all fun a =>
+          let evidence := fun (k : Kind) => match k with
+            | .constitution => c | .law => l | .administrativeRegulation => a | _ => .established
+          let decoded := (FactStatus.ofBool (actor == npcscOrgId && os.contains o)).and
+            (ks.foldl (fun acc k => acc.or (evidence k)) .negated)
+          model actor expectedIssuer o evidence == decoded
+
+def councilRevocationBindingReview (binding : CnLaw.LawSource.ValueBinding (OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus))
+    (source : CnLawNormVerify.Snapshot) : List Bool :=
+  let compare (edit : Norm → Norm) (model : OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus := binding.expected) :=
+    revokeAgrees binding source .stateCouncil edit model
+  [historicallyAnchored 6 binding.quotation (include_str "../corpus/constitution-history/edition-2004.txt"),
+   historicallyAnchored 6 binding.quotation (include_str "../corpus/constitution-history/edition-2018.txt"),
+   compare id == some true,
+   compare (fun r => {r with what := r.what.replace "宪法、法律" "法律和宪法"}) == some true,
+   compare (fun r => {r with what := r.what.replace "宪法、法律" "宪法、法律和行政法规"}) == some false,
+   compare (fun r => {r with what := r.what.replace "决定" "决议"}) == some false,
+   compare (fun r => {r with what := r.what.replace "决定" "待核文种"}) == none,
+   compare (fun r => {r with what := r.what.replace "法律" "待核依据"}) == none,
+   binding.expected npcscOrgId .stateCouncil .order (fun _ => .undetermined) == .undetermined,
+   binding.expected npcscOrgId .stateCouncil .order (fun k => if k == .administrativeRegulation then .established else .negated) == .negated,
+   binding.expected npcOrgId .stateCouncil .order (fun _ => .established) == .negated,
+   compare id (fun _ _ _ _ => .established) == some false,
+   compare id (fun a i o e => binding.expected a i o (fun k => if e k == .undetermined then .negated else e k)) == some false,
+   readReviewedRow binding {source with items := []} id == none]
+
+def provincialRevocationBindingReview (binding : CnLaw.LawSource.ValueBinding (OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus))
+    (source : CnLawNormVerify.Snapshot) : List Bool :=
+  let compare (edit : Norm → Norm) (model : OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus := binding.expected) :=
+    revokeAgrees binding source .provincialLevelStatePowerOrgan edit model
+  [historicallyAnchored 7 binding.quotation (include_str "../corpus/constitution-history/edition-2004.txt"),
+   historicallyAnchored 7 binding.quotation (include_str "../corpus/constitution-history/edition-2018.txt"),
+   compare id == some true,
+   compare (fun r => {r with what := r.what.replace "和决议" "和决定"}) == some false,
+   compare (fun r => {r with what := r.what.replace "省、自治区、直辖市国家权力机关" "国务院"}) == some false,
+   compare (fun r => {r with what := r.what.replace "宪法、法律和行政法规" "行政法规、宪法和法律"}) == some true,
+   compare (fun r => {r with what := r.what.replace "和行政法规" ""}) == some false,
+   compare (fun r => {r with what := r.what.replace "和决议" "和待核文种"}) == none,
+   binding.expected npcscOrgId .provincialLevelStatePowerOrgan .resolution (fun k => if k == .administrativeRegulation then .established else .undetermined) == .established,
+   factualValues.all fun c => factualValues.all fun l => factualValues.all fun a => let evidence := fun (k : Kind) => match k with
+     | .constitution => c | .law => l | .administrativeRegulation => a | _ => .established
+     revocation npcscOrgId .stateCouncil .decision evidence == c.or l && binding.expected npcscOrgId .provincialLevelStatePowerOrgan .resolution evidence == (c.or l).or a,
+   compare id (fun a i o e => binding.expected a i o (fun k => if k == .administrativeRegulation then .negated else e k)) == some false,
+   compare id (fun _ _ _ _ => .established) == some false,
+   readReviewedRow binding {source with edition := "missing-edition"} id == none]
+
 end CnLaw.Semantics.Constitution.CommitteeReview
 end
 

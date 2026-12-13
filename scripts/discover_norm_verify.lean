@@ -11,6 +11,10 @@ private def identityFields : LawIdentity → List (String × Json)
 unsafe def discoverNormVerify : MetaM Unit := do
   let env ← getEnv
   for i in [:env.header.moduleNames.size] do
+    for decl in modelTag.ext.getModuleEntries env i do
+      let row := Json.mkObj [("module", toJson env.header.moduleNames[i]!.toString),
+        ("declaration", toJson decl.toString), ("kind", toJson "model")]
+      IO.println row.compress
     for decl in sourceTag.ext.getModuleEntries env i do
       let source ← Meta.evalExpr SourceText (mkConst ``SourceText) (mkConst decl)
       let p := source.provision
@@ -34,7 +38,8 @@ unsafe def discoverNormVerify : MetaM Unit := do
         Json.mkObj (identityFields p.law ++ [("module", toJson env.header.moduleNames[i]!.toString),
           ("edition", toJson p.edition), ("article", toJson p.article.base), ("suffix", toJson p.article.suffix),
           ("paragraph", toJson p.paragraph), ("quotation", toJson source.quotation)])
-      let row := Json.mkObj (identityFields p.law ++ [("supporting", toJson supportingJson), ("module", toJson env.header.moduleNames[i]!.toString),
+      let modelRefs := (info.value?.map (·.getUsedConstants) |>.getD #[]).filter (modelTag.hasTag env)
+      let row := Json.mkObj (identityFields p.law ++ [("models", toJson (modelRefs.map Name.toString)), ("supporting", toJson supportingJson), ("module", toJson env.header.moduleNames[i]!.toString),
         ("declaration", toJson decl.toString), ("kind", toJson (if scope then "scope" else "value")),
         ("edition", toJson p.edition), ("article", toJson p.article.base),
         ("suffix", toJson p.article.suffix), ("paragraph", toJson p.paragraph), ("quotation", toJson q)])

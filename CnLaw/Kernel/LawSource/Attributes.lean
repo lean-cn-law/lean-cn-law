@@ -12,6 +12,13 @@ initialize sourceTag : TagAttribute ←
     unless info.type.isConstOf ``SourceText do
       throwError "@[legal_source] requires SourceText: {decl}"
 
+/-- 实质法律模型的作者声明。纯辅助定义不要求此标记。没有法源绑定的已标记模型由建议性核验报告列出。 -/
+initialize modelTag : TagAttribute ←
+  registerTagAttribute `legal_model "标记待绑定法源的实质法律模型" fun decl => do
+    let info ← getConstInfo decl
+    unless (match info with | .defnInfo _ => true | _ => false) do
+      throwError "@[legal_model] requires a model definition: {decl}"
+
 initialize bindingTag : TagAttribute ←
   registerTagAttribute `law_binding "标记与法源关联的类型化法律模型" fun decl => do
     let info ← getConstInfo decl
