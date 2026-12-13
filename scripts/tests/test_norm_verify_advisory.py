@@ -1,11 +1,13 @@
 """Selection checks belong to the advisory bridge, not the shared parser."""
 
+import json
 import pathlib
 import sys
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
+from build_norm_verify import REGISTRATIONS, render
 from legal_numeric_parse import parse_at
 from norm_verify_advisory import anchor, parse_diagnostic_span
 
@@ -33,3 +35,18 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                     anchor(text, positive)
                 independent = f"期限：{positive}。"
                 self.assertEqual(anchor(independent, positive).op, pos_op)
+
+    def test_snapshot_registration_uses_actual_skeleton_dependency(self):
+        regs = json.loads(REGISTRATIONS.read_text(encoding="utf-8"))
+        source, other, *_ = regs["sources"]
+        source["items"] = other["items"]
+        with self.assertRaisesRegex(ValueError, "does not import the registered skeleton"):
+            render(regs)
+
+    def test_snapshot_registration_requires_owner_binding(self):
+        regs = json.loads(REGISTRATIONS.read_text(encoding="utf-8"))
+        source = regs["sources"][0]
+        owner = next(g for g in regs["groups"] if g["module"] == source["owner"])
+        owner["sources"].remove(source["declaration"])
+        with self.assertRaisesRegex(ValueError, "Snapshot not registered by its owning module"):
+            render(regs)

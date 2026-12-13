@@ -10,14 +10,12 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Mot
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment
-import CnLaw.Semantics.CivilCommercial.GeneralProvisions.LimitationNormSource
 import CnLaw.Semantics.CivilCommercial.GeneralProvisions.CivilTimeLimits
 import CnLaw.Semantics.CivilCommercial.GeneralProvisions.PrescriptionSuspensionWindow
 import CnLaw.Semantics.Shared.ComparisonConditions
 import CnLaw.Semantics.Shared.StatutoryTimePeriodBridge
 import CnLaw.Semantics.Constitution.StateInstitutions.Presidency
 import CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission
-import CnLaw.Semantics.Constitution.NormSource2018
 import CnLaw.Kernel.InterpretiveAuthority
 import CnLaw.Semantics.Constitutional.Organization.Authority
 import CnLaw.Semantics.Shared.OpenEnumeration
@@ -28,11 +26,9 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Con
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.LegislativePowers
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
-import CnLaw.Semantics.Constitutional.Election.NormSource2020
 import CnLaw.Kernel.Interpretation
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
 import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions
-import CnLaw.Semantics.Constitutional.Legislation.NormSource2023
 
 /-! 人工核对的具体法源证明与回归。生成入口保留这些审查过的原始证明。 -/
 
@@ -44,6 +40,13 @@ from Sec.id. A shared position retrieves candidates; it never asserts equivalent
 namespace NormSemanticsPilot
 
 open CnLaw
+
+def defenseEvidence : CnLawNormVerify.EvidenceRow Bool :=
+  ⟨{kind := .right, who := "义务人", what := "可以提出不履行义务的抗辩", cond := ["诉讼时效期间届满"],
+    quote := "诉讼时效期间届满的，义务人可以提出不履行义务的抗辩。"}, true⟩
+
+
+#guard civilCode.edition == "2020-05-28"
 
 def art192p1 : Provision := ⟨civilCode.law, civilCode.edition, ⟨192, 0⟩, "1"⟩
 def art192p2 : Provision := ⟨civilCode.law, civilCode.edition, ⟨192, 0⟩, "2"⟩
@@ -1140,6 +1143,8 @@ private def minimum (rules : List Norm) : Option Nat := do
     r.cond.isEmpty && r.exc.isEmpty && r.scope.isEmpty)
   return 1
 
+#guard electoral.edition == "2020-10-17"
+
 private def floorOnReviewedDay (day : Nat) : Option Nat := do
   guard (day == 20201018)
   (lookup ⟨electoral.law, electoral.edition, ⟨18,0⟩, "1"⟩ electoral).decode minimum
@@ -1441,7 +1446,15 @@ namespace NormSemanticsPilot.OrganizationAuthority
 
 open CnLaw CnLaw.Organization CnLaw.Semantics.Legislation CnLaw.Semantics.OrganizationAuthority
 
+private def legislationEffectiveDay : Nat := 20230315
+
 private def provision : Provision := ⟨"cn_02_035", "2023-03-13", ⟨105, 0⟩, "1"⟩
+
+#guard !CnLawNormVerify.snapshotMatchesSource {legislation2023 with items := []}
+  CnLawNational.S.Constitutional.S035.statute "2023-03-15"
+#guard !CnLawNormVerify.snapshotMatchesSource {legislation2023 with items := electoral.items}
+  CnLawNational.S.Constitutional.S035.statute "2023-03-15"
+#guard lookup {provision with edition := "2000-03-15"} legislation2023 == .unavailableEdition
 
 private def extractedWho : Option String :=
   match lookup provision legislation2023 with

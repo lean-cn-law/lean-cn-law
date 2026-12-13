@@ -16,7 +16,6 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Com
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyProtection
 import CnLaw.Semantics.Shared.ComparisonConditions
-import CnLaw.Semantics.Constitution.NormSource2018
 import CnLaw.Kernel.InterpretiveAuthority
 import CnLaw.Semantics.Constitutional.Organization.Authority
 import CnLaw.Semantics.Shared.OpenEnumeration
@@ -30,8 +29,16 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Per
 import CnLaw.Kernel.Interpretation
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
 import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions
+import CnLawNormVerify.Adapter
+import CnLawNational.N.Constitution.S001
+import CnLawNational.S.Constitution.S001
 
 /-! 按法律归属生成的独立核验入口。 -/
+
+def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
+  ⟨"cn_01_001", "2018-03-11", CnLawNational.N.Constitution.S001.items⟩
+#guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.constitution CnLawNational.S.Constitution.S001.statute "2018-03-11"
+#guard CnLawNational.S.Constitution.S001.sha256 == "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf"
 
 section
 /-! Advisory witnesses for the Constitution as amended on 2018-03-11. The snapshot stores

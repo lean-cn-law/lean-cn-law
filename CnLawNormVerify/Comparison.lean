@@ -17,6 +17,12 @@ structure Snapshot where
   edition : String
   items : List Item
 
+/-- 对照快照的来源校验：骨架的法律标识、施行日及抽取记录的定位须匹配。
+通过日由审核登记另行提供，不从施行日反推。空快照不得通过。 -/
+def snapshotMatchesSource (s : Snapshot) (statute : Statute) (effective : String) : Bool :=
+  s.law == statute.id && statute.effectiveDate == effective && !s.items.isEmpty &&
+    s.items.all (fun i => i.loc.valid && i.loc.sec.lawId == statute.id)
+
 inductive Lookup where
   | unavailableEdition
   | missingPosition
@@ -53,5 +59,5 @@ end NormSemanticsPilot
 
 -- Public imports for law adapters. The historical pilot names remain usable.
 namespace CnLawNormVerify
-export NormSemanticsPilot (Provision Snapshot Lookup lookup)
+export NormSemanticsPilot (Provision Snapshot Lookup lookup snapshotMatchesSource)
 end CnLawNormVerify

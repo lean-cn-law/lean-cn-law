@@ -69,8 +69,64 @@ def require_reviewed_regressions(registrations: dict) -> None:
         raise ValueError(f"Missing reviewed regression registration: {json.dumps(missing, ensure_ascii=False)}")
 
 
+def registered_sources(registrations: dict) -> dict[str, dict]:
+    """Validate explicit source ownership and prevent missing/cyclic bindings."""
+    groups = {g["module"]: g for g in registrations["groups"]}
+    sources = {}
+    for source in registrations["sources"]:
+        name = lean_name(source["declaration"])
+        if name in sources or source["owner"] not in groups:
+            raise ValueError(f"Invalid or repeated snapshot owner: {name}")
+        for key in ("items", "statute", "fingerprint"):
+            decl = lean_name(source[key])
+            module = decl.rsplit(".", 1)[0]
+            if not module.startswith("CnLawNational.") or not ROOT.joinpath(*module.split(".")).with_suffix(".lean").is_file():
+                raise ValueError(f"Missing national source module: {module}")
+        skeleton = source["statute"].rsplit(".", 1)[0]
+        if source["fingerprint"].rsplit(".", 1)[0] != skeleton:
+            raise ValueError(f"Snapshot fingerprint must come from its statute module: {name}")
+        data_module = source["items"].rsplit(".", 1)[0]
+        data_text = ROOT.joinpath(*data_module.split(".")).with_suffix(".lean").read_text(encoding="utf-8")
+        if skeleton not in re.findall(r"^import (\S+)$", data_text, re.MULTILINE):
+            raise ValueError(f"National Norm module does not import the registered skeleton: {name}")
+        if not re.fullmatch(r"[0-9a-f]{64}", source["sha256"]) or not source["law"] or not source["edition"] or not source["effective"]:
+            raise ValueError(f"Incomplete source identity: {name}")
+        sources[name] = source
+    dependencies = {}
+    for module, group in groups.items():
+        names = group.get("sources", [])
+        if len(names) != len(set(names)) or not set(names) <= sources.keys():
+            raise ValueError(f"Unknown or repeated snapshot binding in {module}")
+        for check in group["checks"]:
+            for arg in check["arguments"]:
+                if arg.get("declaration") in sources and arg["declaration"] not in names:
+                    raise ValueError(f"Missing snapshot binding in {module}: {arg}")
+        dependencies[module] = {sources[n]["owner"] for n in names} - {module}
+    for name, source in sources.items():
+        if name not in groups[source["owner"]].get("sources", []):
+            raise ValueError(f"Snapshot not registered by its owning module: {name}")
+    def visit(module, ancestors):
+        if module in ancestors:
+            raise ValueError(f"Cyclic snapshot owner dependency: {module}")
+        for other in dependencies[module]:
+            visit(other, ancestors | {module})
+    for module in groups:
+        visit(module, set())
+    return sources
+
+
+def render_snapshot(source: dict) -> list[str]:
+    name = source["declaration"]
+    law, edition, effective, digest = (json.dumps(source[k], ensure_ascii=False) for k in ("law", "edition", "effective", "sha256"))
+    return ["", f"def {name} : CnLawNormVerify.Snapshot :=",
+            f"  ⟨{law}, {edition}, {source['items']}⟩",
+            f"#guard CnLawNormVerify.snapshotMatchesSource {name} {source['statute']} {effective}",
+            f"#guard {source['fingerprint']} == {digest}"]
+
+
 def render(registrations: dict) -> dict[Path, str]:
     require_reviewed_regressions(registrations)
+    sources = registered_sources(registrations)
     sections = reviewed_sections()
     used = set()
     seen_checks = set()
@@ -87,8 +143,19 @@ def render(registrations: dict) -> dict[Path, str]:
         imports = group["imports"]
         if len(imports) != len(set(imports)):
             raise ValueError(f"Duplicate imports in {module}")
-        lines = HEADER + [f"import {lean_name(i)}" for i in imports]
+        owned = []
+        extra_imports = ["CnLawNormVerify.Adapter"]
+        for name in group.get("sources", []):
+            source = sources[name]
+            if source["owner"] == module:
+                owned.append(source)
+                extra_imports.extend(source[key].rsplit(".", 1)[0] for key in ("items", "statute", "fingerprint"))
+            else:
+                extra_imports.append(source["owner"])
+        lines = HEADER + [f"import {lean_name(i)}" for i in dict.fromkeys(imports + extra_imports)]
         lines.extend(["", "/-! 按法律归属生成的独立核验入口。 -/"])
+        for source in owned:
+            lines.extend(render_snapshot(source))
         for name in group["witnesses"]:
             if name not in sections or name in used:
                 raise ValueError(f"Unknown or repeated witness: {name}")
