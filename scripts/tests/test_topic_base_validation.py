@@ -123,12 +123,13 @@ class TopicBaseValidationTests(unittest.TestCase):
             with self.subTest(path=rel):
                 oid = self.git("rev-parse", f"{self.base}:{rel}")
                 obj = self.root / ".git/objects" / oid[:2] / oid[2:]
-                content = obj.read_bytes()
-                obj.unlink()
-                try:
-                    self.check(rel, self.base, ok=False, message=oid)
-                finally:
-                    obj.write_bytes(content)
+                with tempfile.TemporaryDirectory(dir=obj.parent) as tmp:
+                    parked = Path(tmp) / obj.name
+                    obj.rename(parked)
+                    try:
+                        self.check(rel, self.base, ok=False, message=oid)
+                    finally:
+                        parked.rename(obj)
 
     def test_tree_id_cannot_be_used_as_a_commit(self):
         tree = self.git("rev-parse", "HEAD^{tree}")
