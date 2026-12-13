@@ -1,12 +1,14 @@
 import CnLaw.Semantics.Constitutional.Constitution.Congress
 
-/-! 1982年宪法2018年修正本，第62条第五、七项与第63条第二、四项。
+/-! 1982年宪法2018年修正本，第62条第四至九项与第63条第一至六项。
 https://www.cac.gov.cn/2018-03/22/c_1122572643.htm -/
 namespace CnLaw.Semantics.Constitution.Personnel
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 inductive Office where
-  | premier | supervisionDirector
+  | president | vicePresident | premier | vicePremier | stateCouncillor | minister
+  | commissionDirector | auditorGeneral | secretaryGeneral | militaryChair | militaryMember
+  | supervisionDirector | courtPresident | procuratorGeneral
   deriving DecidableEq, Repr
 
 inductive Action where
@@ -14,7 +16,7 @@ inductive Action where
   deriving DecidableEq, Repr
 
 inductive Nominator where
-  | president | premier
+  | president | premier | militaryChair
   deriving DecidableEq, Repr
 
 /-- Scope of the cited grant only. Election and removal here impose no nomination
@@ -29,6 +31,11 @@ structure Power where
 def selection (office : Office) : Power :=
   match office with
   | .premier => ⟨npcOrgId, .decideNominee, office, some .president⟩
+  | .vicePremier | .stateCouncillor | .minister | .commissionDirector | .auditorGeneral | .secretaryGeneral =>
+    ⟨npcOrgId, .decideNominee, office, some .premier⟩
+  | .militaryMember => ⟨npcOrgId, .decideNominee, office, some .militaryChair⟩
+  | .president | .vicePresident | .militaryChair | .courtPresident | .procuratorGeneral =>
+    ⟨npcOrgId, .elect, office, none⟩
   | .supervisionDirector => ⟨Congress.Function.electSupervisionDirector.holder, .elect, office, none⟩
 
 def removal (office : Office) : Power := ⟨npcOrgId, .remove, office, none⟩
