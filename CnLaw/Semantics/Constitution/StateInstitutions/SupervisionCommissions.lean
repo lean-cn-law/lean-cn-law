@@ -67,9 +67,22 @@ open CnLaw CnLaw.DatedReference CnLaw.Semantics.OrganizationAuthority
       supporting := [⟨source2004Art124p1,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art129p1,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Amendment52,.relatedProvision,"同一判断所涉独立条文。"⟩] }
     ((amendment))
 
+/-- 本专题只选择经核对的2004、2018版，不扩展到未纳入本模型的其他历史正文。 -/
+@[legal_model] def supervisionVersionAt (day : Day) : CnLaw.Edition.Lookup :=
+  CnLaw.Edition.lookup [edition2004, edition2018] "cn_01_001" day
+
+@[legal_model] def supervisionVersionBinding :=
+  CnLaw.LegalModel.mk
+    { source := source2018Amendment52, methods := [.historical,.literal]
+      conclusion := "据已核对的修正案通过施行日，在2004版与2018版之间选择适用版别。"
+      scopeNote := "依既有版别元数据，只对本专题选入的两个版本及修正时间边界作判断。"
+      supporting := [⟨source2004Art124p1,.relatedProvision,"修正前法院条文。"⟩,
+        ⟨source2018Art124p1,.relatedProvision,"修正后新增监察条文。"⟩] }
+    supervisionVersionAt
+
 /-- 修正案通过施行的日期边界：前一日选旧版，当日选新版。 -/
-theorem amendmentDateBoundary : CnLaw.Edition.lookup [edition2004, edition2018] "cn_01_001" 20180310 = .unique edition2004 ∧
-    CnLaw.Edition.lookup [edition2004, edition2018] "cn_01_001" 20180311 = .unique edition2018 := by decide
+theorem amendmentDateBoundary : supervisionVersionAt 20180310 = .unique edition2004 ∧
+    supervisionVersionAt 20180311 = .unique edition2018 := by decide
 
 /-- 新增监察条款并非旧法院条款的后继；两版相同条号不能自动认定为同一条款。 -/
 theorem courtRenumbering : amendment.successors (edition2004.position ⟨124,0⟩ [1]) = [edition2018.position ⟨129,0⟩ [1]] ∧
