@@ -1,6 +1,7 @@
 """Build the public cross-review workspace from published CLI batches."""
 from __future__ import annotations
 
+from collections import Counter
 from hashlib import sha256
 import json
 import re
@@ -13,13 +14,16 @@ from cross_review import SCHEMA, TOOL, invalid_constant, merge, question_batch, 
 BATCH_ROOT = "docs/review/cross-review"
 BATCH_LIMIT = 1_000_000
 INDEX_LIMIT = 5_000_000
+PROMPTS_LIMIT = 64_000
+PROMPT_LENGTH = 120
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 SHA256 = re.compile(r"[0-9a-f]{64}")
 SOURCE = re.compile(r"([a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*)/([a-zA-Z0-9_.-]{1,100})@([a-fA-F0-9]{40})")
 REPLAY_FIELDS = {"schema", "python", "round", "participants", "import_tool", "sha256", "annotations"}
 DIGEST_FIELDS = {"questions", "annotations", "results"}
 STYLESHEET = "cross-review.css"
-SCRIPTS = ("cross-comments.js", "cross-review.js")
+SCRIPTS = ("cross-comments.js", "cross-records.js", "cross-stats.js", "cross-tree.js",
+           "cross-pitfalls.js", "cross-review.js")
 canonical = exchange.build_review.canonical
 
 
@@ -33,6 +37,36 @@ def github_source(value):
 
 def jsonl_bytes(rows):
     return ("\n".join(map(canonical, rows)) + "\n").encode("utf-8")
+
+
+def read_prompts(path, questions):
+    """Read optional display text bound to the exact question material."""
+    try:
+        with path.open("rb") as stream:
+            raw = stream.read(PROMPTS_LIMIT + 1)
+    except FileNotFoundError:
+        return None
+    try:
+        if len(raw) > PROMPTS_LIMIT:
+            raise ValueError(f"exceeds {PROMPTS_LIMIT:,} bytes")
+        if b"\r" in raw or raw.startswith(b"\xef\xbb\xbf"):
+            raise ValueError("use UTF-8 with LF line endings and no BOM")
+        prompts = json.loads(raw.decode("utf-8"), object_pairs_hook=exchange.unique_fields,
+                             parse_constant=invalid_constant)
+        if not isinstance(prompts, dict) or not prompts:
+            raise ValueError("expected a non-empty object of question keys and prompts")
+        key_counts = Counter(question["key"] for question in questions)
+        for key, prompt in prompts.items():
+            if not key_counts[key]:
+                raise ValueError("unknown or stale question key")
+            if key_counts[key] > 1:
+                raise ValueError("ambiguous question key")
+            if (not text(prompt) or prompt != prompt.strip() or len(prompt) > PROMPT_LENGTH
+                    or not prompt.isprintable()):
+                raise ValueError(f"expected a non-empty single-line prompt up to {PROMPT_LENGTH} characters")
+        return prompts
+    except (ValueError, RecursionError) as exc:
+        raise ValueError(f"{path.name}: {exc}") from exc
 
 
 def read_batch(path):
@@ -65,8 +99,13 @@ def read_batch(path):
     results, _ = merge(questions_raw, jsonl_bytes(annotations), roster, round_number)
     if sha256(jsonl_bytes(results)).hexdigest() != digests["results"]:
         raise ValueError("recomputed results SHA-256 mismatch")
-    return dict(id=path.name, demo=path.name.startswith("demo-"), sha256=sha256(replay_raw).hexdigest(),
-                questions=list(question_batch(questions_raw).values()), replay=replay)
+    questions = list(question_batch(questions_raw).values())
+    batch = dict(id=path.name, demo=path.name.startswith("demo-"), sha256=sha256(replay_raw).hexdigest(),
+                 questions=questions, replay=replay)
+    prompts = read_prompts(path / "prompts.json", questions)
+    if prompts is not None:
+        batch["prompts"] = prompts
+    return batch
 
 
 def collect_batches(root, data, portable=False, source=None):

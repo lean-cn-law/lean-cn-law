@@ -3,6 +3,8 @@
   "use strict";
 
   const repo = "https://github.com/lean-cn-law/lean-cn-law/";
+  const reviewerId = Array.from(window.crypto.getRandomValues(new Uint8Array(16)),
+    byte => byte.toString(16).padStart(2, "0")).join("");
   const textLimit = 10000;
   const tagLabels = {
     missing_premise: ["前提缺失", "Missing premise"],
@@ -30,6 +32,15 @@
   const emptyDraft = () => ({ assessment: "", tags: [], reason: "", evidence: "" });
   const contents = ({ assessment, tags, reason, evidence }) => ({ assessment, tags, reason, evidence });
   const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
+
+  function validContents({ assessment, tags, reason, evidence }, question) {
+    return typeof assessment === "string" && assessment !== "" && Object.hasOwn(question.choices, assessment) &&
+      Array.isArray(tags) && tags.length <= Object.keys(tagLabels).length &&
+      tags.every(tag => typeof tag === "string" && Object.hasOwn(tagLabels, tag)) &&
+      new Set(tags).size === tags.length &&
+      typeof reason === "string" && reason.length > 0 && reason.length <= textLimit && reason === reason.trim() &&
+      typeof evidence === "string" && evidence.length <= textLimit && evidence === evidence.trim();
+  }
 
   function sourceURL(batch, question) {
     if (batch.demo) return null;
@@ -73,7 +84,7 @@
     return value?.length > 160 ? `${value.slice(0, 159)}…` : value;
   }
 
-  window.CrossComments = ({ en, onChange }) => {
+  window.CrossComments = ({ en, onChange, modelRows, modelLabel }) => {
     const t = (zh, english) => en ? english : zh;
     const labelChoice = (key, label) => en ? englishChoices[key] ?? label : label;
     const labelTag = key => t(...tagLabels[key]);
@@ -81,6 +92,7 @@
     const saved = new Map();
     const drafts = new Map();
     const selected = new Map();
+    let selectParticipant;
     let revision = 0;
     let exportedRevision = 0;
     let lastExportRevision = 0;
@@ -123,33 +135,38 @@
       const key = questionKey(batch, question);
       const choices = question.choices;
       const replay = batch.replay;
-      const rows = new Map(replay.annotations.filter(row => row.id === question.id && row.key === question.key)
-        .map(row => [row.participant, opinionMetadata(row)]));
-      const opinions = replay.participants.map(participant => rows.get(participant)).filter(Boolean);
+      const opinions = modelRows(batch, question).map(opinionMetadata);
       const targets = new Map(opinions.map(opinion => [`participant:${opinion.participant}`, { kind: "participant", ...opinion }]));
       targets.set("question", { kind: "question", participants: opinions });
       const source = sourceURL(batch, question);
 
       container.innerHTML = `
-        <h2 class="review-comment-header"><span class="review-comment-icon">${bubble}</span>${t("标准化评论", "Structured comment")}</h2>
-        ${batch.demo ? `<p class="review-comment-intro">${t("模拟示例。请勿将示例评论发到真实复核帖。", "Simulation. Do not post sample comments to a real review thread.")}</p>` : ""}
+        <h2 class="review-comment-header"><span class="review-comment-icon">${bubble}</span>${t("我的复核", "My review")}</h2>
+        ${batch.demo ? `<p class="review-comment-intro">${t("演示题，请勿发布到真实复核帖。", "Demo only. Do not post to a live review thread.")}</p>` : ""}
         <form class="review-comment-form" id="review-comment-form">
-          <label class="review-comment-field" for="review-comment-target">${t("评论对象", "Comment target")}
-            <select id="review-comment-target"></select>
-          </label>
-          <label class="review-comment-field" for="review-comment-verdict">${t("复核判断", "Assessment")}
-            <select id="review-comment-verdict" required></select>
+          <div id="review-comment-scope" hidden>
+            <div id="review-comment-context" aria-live="polite">
+              <strong id="review-comment-heading"></strong>
+              <span id="review-comment-model"></span>
+            </div>
+            <button type="button" id="review-comment-return">${t("返回整题", "Back to whole question")}</button>
+          </div>
+          <fieldset class="review-comment-field" id="review-comment-verdict">
+            <legend>${t("你的判断", "Your assessment")}</legend>
+            <div class="review-choices"></div>
+          </fieldset>
+          <label class="review-comment-field" for="review-comment-reason">${t("复核理由", "Reasoning")}
+            <textarea id="review-comment-reason" rows="3" maxlength="${textLimit}" required
+              placeholder="${t("哪句话支持你的判断？哪些条件会改变它？", "What supports your view? Which facts could change it?")}"></textarea>
           </label>
           <fieldset class="review-comment-field">
-            <legend>${t("问题类型", "Issue types")}</legend>
+            <legend>${t("问题类型（可多选）", "Issues (select any)")}</legend>
             <div class="review-comment-tags">${Object.keys(tagLabels).map(tag =>
               `<label class="review-comment-tag"><input type="checkbox" value="${tag}"><span>${labelTag(tag)}</span></label>`).join("")}</div>
           </fieldset>
-          <label class="review-comment-field" for="review-comment-reason">${t("复核理由", "Reasoning")}
-            <textarea id="review-comment-reason" rows="4" maxlength="${textLimit}" required></textarea>
-          </label>
           <label class="review-comment-field" for="review-comment-evidence">${t("依据或建议", "Evidence or suggestions")}
-            <textarea id="review-comment-evidence" rows="4" maxlength="${textLimit}"></textarea>
+            <textarea id="review-comment-evidence" rows="3" maxlength="${textLimit}"
+              placeholder="${t("请区分司法解释、具体裁判和实务观察。可附公开文号或案号。", "Distinguish judicial interpretations, individual rulings and practice observations. Add public references if available.")}"></textarea>
           </label>
           <div class="review-comment-actions">
             <button type="submit" id="review-comment-save">${t("保存评论", "Save comment")}</button>
@@ -163,7 +180,9 @@
 
       const get = name => container.querySelector(`#review-comment-${name}`);
       const form = get("form");
-      const target = get("target");
+      const scope = get("scope");
+      let target = selected.get(key) ?? "question";
+      if (!targets.has(target)) target = "question";
       const verdict = get("verdict");
       const reason = get("reason");
       const evidence = get("evidence");
@@ -171,20 +190,23 @@
       const fallback = get("copy-fallback");
       const tags = [...form.querySelectorAll('input[type="checkbox"]')];
       if (source) get("source").href = source;
-      target.add(new Option(t("整道题", "Whole question"), "question"));
-      for (const opinion of opinions) {
-        target.add(new Option(`${t("参与者", "Participant")} ${shortened(opinion.participant)} · ${shortened(opinion.model)}`,
-          `participant:${opinion.participant}`));
-      }
-      target.value = selected.get(key) ?? "question";
-      verdict.add(new Option(t("请选择判断", "Select an assessment"), ""));
+      const options = verdict.querySelector(".review-choices");
       for (const choice of new Set([...Object.keys(englishChoices), ...Object.keys(choices)])) {
-        if (Object.hasOwn(choices, choice)) verdict.add(new Option(labelChoice(choice, choices[choice]), choice));
+        if (!Object.hasOwn(choices, choice)) continue;
+        const label = document.createElement("label");
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "assessment";
+        radio.value = choice;
+        radio.required = true;
+        label.append(radio, labelChoice(choice, choices[choice]));
+        options.append(label);
       }
 
+      const selectedChoice = () => verdict.querySelector("input:checked")?.value ?? "";
       let copyAttempt = 0;
-      const draftKey = () => JSON.stringify([key, target.value]);
-      const currentSaved = () => saved.get(key)?.get(target.value);
+      const draftKey = () => JSON.stringify([key, target]);
+      const currentSaved = () => saved.get(key)?.get(target);
       const savedFields = () => currentSaved() ? contents(currentSaved()) : emptyDraft();
 
       function showStatus() {
@@ -199,8 +221,19 @@
       }
 
       function restore() {
+        const opinion = targets.get(target);
+        scope.dataset.target = target;
+        scope.hidden = opinion.kind === "question";
+        if (scope.hidden) {
+          verdict.removeAttribute("aria-describedby");
+        } else {
+          const label = modelLabel(opinions.findIndex(row => row.participant === opinion.participant));
+          get("heading").textContent = t(`正在评论${label} 的意见`, `Commenting on ${label}`);
+          get("model").textContent = `${shortened(opinion.participant)} · ${shortened(opinion.model)}`;
+          verdict.setAttribute("aria-describedby", "review-comment-context");
+        }
         const values = drafts.get(draftKey()) ?? savedFields();
-        verdict.value = values.assessment;
+        for (const radio of verdict.querySelectorAll("input")) radio.checked = radio.value === values.assessment;
         reason.value = values.reason;
         reason.setCustomValidity("");
         evidence.value = values.evidence;
@@ -211,7 +244,7 @@
 
       function values() {
         return {
-          assessment: verdict.value,
+          assessment: selectedChoice(),
           tags: tags.filter(tag => tag.checked).map(tag => tag.value),
           reason: reason.value,
           evidence: evidence.value,
@@ -220,19 +253,18 @@
 
       function makeRecord() {
         reason.setCustomValidity(reason.value.trim() ? "" : t("请填写复核理由。", "Enter your reasoning."));
-        if (!form.reportValidity() || !Object.hasOwn(choices, verdict.value)) return null;
+        if (!form.reportValidity() || !Object.hasOwn(choices, selectedChoice())) return null;
         return {
           batch: { id: batch.id, demo: batch.demo, schema: replay.schema, round: replay.round, replay_sha256: batch.sha256 },
           question: { id: question.id, key: question.key, edition: question.edition ?? null, title: question.title, source_url: source },
-          target: targets.get(target.value),
+          target: targets.get(target),
           ...values(),
           reason: reason.value.trim(),
           evidence: evidence.value.trim(),
         };
       }
 
-      form.addEventListener("input", event => {
-        if (event.target === target) return;
+      form.addEventListener("input", () => {
         reason.setCustomValidity("");
         const next = values();
         if (same(next, savedFields())) drafts.delete(draftKey());
@@ -241,24 +273,35 @@
         showStatus();
       });
 
-      target.addEventListener("change", () => {
-        selected.set(key, target.value);
-        restore();
+      function switchTarget(next) {
+        if (!targets.has(next)) return false;
+        if (next !== target) {
+          target = next;
+          selected.set(key, target);
+          restore();
+        }
+        return true;
+      }
+
+      selectParticipant = participant => switchTarget(`participant:${participant}`);
+      get("return").addEventListener("click", () => {
+        switchTarget("question");
+        (verdict.querySelector("input:checked") || verdict.querySelector("input"))?.focus();
       });
 
       form.addEventListener("submit", event => {
         event.preventDefault();
         const record = makeRecord();
         if (!record) return;
-        const firstForQuestion = !saved.has(key);
-        if (firstForQuestion) saved.set(key, new Map());
-        if (!same(contents(record), savedFields())) {
-          saved.get(key).set(target.value, record);
+        const changed = !same(contents(record), savedFields());
+        if (changed) {
+          if (!saved.has(key)) saved.set(key, new Map());
+          saved.get(key).set(target, record);
           revision += 1;
         }
         drafts.delete(draftKey());
         restore();
-        if (firstForQuestion) onChange?.();
+        if (changed) onChange?.();
       });
 
       get("copy").addEventListener("click", async () => {
@@ -285,10 +328,19 @@
 
     return {
       mount,
+      selectParticipant: participant => selectParticipant?.(participant),
+      reviewerId,
+      tagLabel: labelTag,
+      validContents,
       has: (batch, question) => saved.has(questionKey(batch, question)),
+      whole: (batch, question) => saved.get(questionKey(batch, question))?.get("question") ?? null,
       exportAll() {
         lastExportRevision = revision;
-        return { schema: "cross-review-comments/1", comments: [...saved.values()].flatMap(records => [...records.values()]) };
+        return {
+          schema: "cross-review-comments/1",
+          reviewer_id: reviewerId,
+          comments: [...saved.values()].flatMap(records => [...records.values()]),
+        };
       },
       markExported() { exportedRevision = lastExportRevision; },
       dirty: () => drafts.size > 0 || exportedRevision !== revision,

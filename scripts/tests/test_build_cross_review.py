@@ -27,6 +27,7 @@ class CrossReviewBuildTests(unittest.TestCase):
         self.batches = self.demo.parent
         self.replay = self.demo / "replay.json"
         self.questions = self.demo / "questions.jsonl"
+        self.prompts = self.demo / "prompts.json"
         rows = [json.loads(line) for line in self.questions.read_bytes().splitlines()]
         groups = [[] for _ in review.GROUP_NAMES]
         for row in rows:
@@ -60,6 +61,80 @@ class CrossReviewBuildTests(unittest.TestCase):
                          {"portable": False, "batches": [], "stale": ["labor", "demo-labor"]})
         self.data["groups"][0].clear()
         self.assertEqual(cross.collect_batches(self.root, self.data)["stale"], ["labor", "demo-labor"])
+
+    def test_prompts_are_optional_and_leave_the_replay_unchanged(self):
+        batch, = cross.collect_batches(self.root, self.data)["batches"]
+        keys = [question["key"] for question in batch["questions"]]
+        self.assertEqual(set(batch["prompts"]), set(keys))
+        self.assertIn("补签期限", batch["prompts"][keys[1]])
+        self.assertIn("第82条", batch["questions"][1]["headline"])
+        self.prompts.unlink()
+        without_prompts, = cross.collect_batches(self.root, self.data)["batches"]
+        self.assertEqual(without_prompts, {key: value for key, value in batch.items() if key != "prompts"})
+
+    def rewrite_first_question_key(self, new_key):
+        questions = [json.loads(line) for line in self.questions.read_bytes().splitlines()]
+        replay = json.loads(self.replay.read_bytes())
+        first = questions[0]
+        first["key"] = new_key
+        for annotation in replay["annotations"]:
+            if annotation["id"] == first["id"]:
+                annotation["key"] = new_key
+        questions_bytes = cross.jsonl_bytes(questions)
+        annotations_bytes = cross.jsonl_bytes(replay["annotations"])
+        results, _ = merge(questions_bytes, annotations_bytes, replay["participants"], replay["round"])
+        replay["sha256"] = {
+            "questions": sha256(questions_bytes).hexdigest(),
+            "annotations": sha256(annotations_bytes).hexdigest(),
+            "results": sha256(cross.jsonl_bytes(results)).hexdigest(),
+        }
+        self.questions.write_bytes(questions_bytes)
+        self.replay.write_bytes(cross.jsonl_bytes([replay]))
+        return questions
+
+    def test_prompts_reject_stale_and_ambiguous_material_keys(self):
+        prompts = self.prompts.read_bytes()
+        former = json.loads(self.questions.read_bytes().splitlines()[0])["key"]
+        revised = "f" * 24
+        questions = self.rewrite_first_question_key(revised)
+        self.data["groups"][0][0]["key"] = revised
+        with self.assertRaisesRegex(ValueError, "prompts.json: unknown or stale question key"):
+            cross.collect_batches(self.root, self.data)
+        self.prompts.write_bytes(prompts.replace(former.encode(), revised.encode()))
+        batch, = cross.collect_batches(self.root, self.data)["batches"]
+        self.assertIn(revised, batch["prompts"])
+        shared_key = questions[1]["key"]
+        self.rewrite_first_question_key(shared_key)
+        self.prompts.write_bytes(cross.jsonl_bytes([{shared_key: "这个问题适用哪些条件？"}]))
+        with self.assertRaisesRegex(ValueError, "prompts.json: ambiguous question key"):
+            cross.read_batch(self.demo)
+
+    def test_invalid_prompts_fail_with_a_file_specific_error(self):
+        key = json.loads(self.questions.read_bytes().splitlines()[0])["key"]
+        for payload, message in (
+            (b"\n \n", "Expecting value"),
+            (b"{}", "expected a non-empty object"),
+            (b"[]", "expected a non-empty object"),
+            (b"\xff", "utf-8"),
+            (b"\xef\xbb\xbf{}", "no BOM"),
+            (b"{\r\n}", "LF line endings"),
+            (b" " * (cross.PROMPTS_LIMIT + 1), "exceeds"),
+            (b"[" * 2_000 + b"]" * 2_000, "(?:recursion|expected a non-empty object)"),
+            (f'{{"{key}":"one","{key}":"two"}}'.encode(), "duplicate JSON field"),
+            (f'{{"{key}":"\\udc00"}}'.encode(), "single-line prompt"),
+            (f'{{"{key}":"\\u0000"}}'.encode(), "single-line prompt"),
+        ):
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, "prompts.json: .*" + message):
+                self.prompts.write_bytes(payload)
+                cross.collect_batches(self.root, self.data)
+        for value in (None, False, [], {"x": "y"}, "", "   ", " padded ", "two\nlines", "x" * (cross.PROMPT_LENGTH + 1)):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "prompts.json: .*single-line prompt"):
+                self.prompts.write_bytes(cross.jsonl_bytes([{key: value}]))
+                cross.read_batch(self.demo)
+        self.prompts.unlink()
+        self.prompts.mkdir()
+        with self.assertRaisesRegex(ValueError, r"demo-labor.*prompts\.json"):
+            cross.collect_batches(self.root, self.data)
 
     def test_invalid_metadata_and_replay_are_rejected(self):
         original = self.replay.read_bytes()
@@ -116,11 +191,15 @@ class CrossReviewBuildTests(unittest.TestCase):
         assets.mkdir(parents=True)
         (assets / cross.STYLESHEET).write_text(".sample {}", encoding="utf-8")
         (assets / cross.SCRIPTS[0]).write_text('const probe = "</ScRiPt>";', encoding="utf-8")
-        (assets / cross.SCRIPTS[1]).write_text("void probe;", encoding="utf-8")
+        for index, script in enumerate(cross.SCRIPTS[1:], 1):
+            (assets / script).write_text(f"void probe_{index};", encoding="utf-8")
         probe = "</script><p>"
         replay = json.loads(self.replay.read_bytes())
         replay["python"] = probe
         self.replay.write_bytes(cross.jsonl_bytes([replay]))
+        question_key = json.loads(self.questions.read_bytes().splitlines()[0])["key"]
+        prompt_probe = "</script>这份题面导读可安全读取？"
+        self.prompts.write_bytes(cross.jsonl_bytes([{question_key: prompt_probe}]))
         index = self.root / "site/cross-review-index.json"
         cross.build(self.root, self.data, check=True)
         self.assertFalse(index.exists())
@@ -141,16 +220,21 @@ class CrossReviewBuildTests(unittest.TestCase):
                 self.assertIn(f'<html lang="{lang}">', page)
                 self.assertIn('<div id="cross-review"></div>', page)
                 self.assertNotIn(probe, page)
+                self.assertNotIn(prompt_probe, page)
                 payload = re.search(r'id="cross-data">(.*?)</script>', page).group(1)
                 self.assertEqual(json.loads(payload), (
                     dict(expected, portable=True, source=source.lower()) if portable else expected))
+                self.assertEqual(json.loads(payload)["batches"][0]["prompts"], {question_key: prompt_probe})
                 if portable:
                     self.assertIn(r'const probe = "<\/ScRiPt>";', page)
-                    self.assertLess(page.index("const probe"), page.index("void probe"))
+                    scripts = [page.index("const probe")] + [
+                        page.index(f"void probe_{index};") for index in range(1, len(cross.SCRIPTS))
+                    ]
                     self.assertNotIn("assets/", page)
                 else:
                     self.assertIn(f'{links}assets/{cross.STYLESHEET}', page)
-                    self.assertLess(page.index(cross.SCRIPTS[0]), page.index(cross.SCRIPTS[1]))
+                    scripts = [page.index(f'{links}assets/{script}') for script in cross.SCRIPTS]
+                self.assertEqual(scripts, sorted(scripts))
         self.data["groups"][0].clear()
         for check in (True, False):
             warning = StringIO()

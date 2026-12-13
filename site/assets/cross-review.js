@@ -30,10 +30,11 @@
     '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
     path + "</svg>";
   const icons = {
-    scale: icon('<path d="M12 2v19M6 22h12M3 5h18M4 5l-3 9h6L4 5Zm16 0-3 9h6l-3-9ZM1 14a3 3 0 0 0 6 0m10 0a3 3 0 0 0 6 0"/><circle cx="12" cy="3" r="1" fill="currentColor"/>', 46),
+    panel: icon('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>'),
+    close: icon('<path d="m6 6 12 12M6 18 18 6"/>'),
+    write: icon('<path d="M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m17 3 4 4-10 10H7v-4z"/>', 16),
     refresh: icon('<path d="M21 5v5h-5M3 19v-5h5m12-4a8 8 0 0 0-14-4l-2 2m0 6a8 8 0 0 0 14 4l2-2"/>'),
     download: icon('<path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/>'),
-    world: icon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M5.5 6.5h13m-13 11h13"/><ellipse cx="12" cy="12" rx="4" ry="9"/>'),
     previous: icon('<path d="m14 6-6 6 6 6"/>', 17),
     next: icon('<path d="m10 6 6 6-6 6"/>', 17),
     down: icon('<path d="m5 9 7 7 7-7"/>', 17),
@@ -64,6 +65,7 @@
   const filters = [
     ["all", t("全部", "All")],
     ["split", t("分歧", "Disputed")],
+    ["leads", t("易错点", "Flags")],
     ["unreviewed", t("未评论", "Unreviewed")]
   ];
   const button = (id, label, glyph = "") => '<button type="button" id="' + id + '">' + glyph + '<span>' +
@@ -72,25 +74,75 @@
   const languageLink = portable ? t("?lang=en", "?lang=zh") : (en ? "../" : "en/") + "cross-review.html";
   const reviewLink = (portable ? "https://lean-cn-law.com/" + (en ? "en/" : "") : "") + "review.html";
 
+  const tool = (id, name, glyph) => '<button type="button" class="cr-tool" id="cr-' + id +
+    '" aria-label="' + name + '" title="' + name + '">' + glyph + '</button>';
+  const queueTitle = t("问题树", "Questions by field");
+  const editorTitle = t("写评论", "Comment");
+  const closeTitle = t("关闭", "Close");
+
   root.innerHTML =
-    '<header class="cr-header"><div class="cr-brand">' + icons.scale +
+    '<header class="cr-header"><div class="cr-brand">' + tool("open-queue", queueTitle, icons.panel) +
     '<span lang="en">Lean CN Law</span><h1>' + t("交叉复核", "Cross-review") + '</h1></div><div class="cr-tools">' +
-    button("cr-refresh", t("刷新结果", "Refresh results"), icons.refresh) +
-    button("cr-export", t("导出评论", "Export comments"), icons.download) +
-    '<a id="cr-language" href="' + languageLink + '" lang="' + (en ? "zh-CN" : "en") + '">' + icons.world +
-    (en ? "中文" : "EN") + '</a></div><nav class="cr-mobile-nav" aria-label="' + t("工作台导航", "Workspace navigation") +
-    '"><a href="#cr-list-title" data-jump="cr-list-title">' + t("复核清单", "Review queue") +
-    '</a><a href="#cr-title" data-jump="cr-title">' + t("当前题目", "Current question") +
-    '</a><a href="#comments" data-jump="comments">' + t("评论区", "Comments") + '</a></nav></header>' +
-    '<p class="cr-notice" id="cr-notice" role="status" hidden></p>' +
-    '<div class="cr-grid"><aside class="cr-list" tabindex="0" aria-labelledby="cr-list-title"><h2 id="cr-list-title" tabindex="-1">' +
-    t("复核清单", "Review queue") + '</h2><select id="cr-batch" aria-label="' + t("批次", "Batch") + '"></select>' +
+    tool("refresh", t("刷新结果", "Refresh results") + " · " + esc(source), icons.refresh) +
+    tool("export", t("导出评论", "Export comments"), icons.download) +
+    '<a id="cr-language" href="' + languageLink + '" lang="' + (en ? "zh-CN" : "en") + '">' +
+    (en ? "中文" : "EN") + '</a>' + button("cr-open-editor", editorTitle, icons.write) + '</div></header>' +
+    '<dialog class="cr-list" id="cr-queue" aria-labelledby="cr-list-title">' +
+    '<div class="cr-drawer-head"><h2 id="cr-list-title">' + queueTitle + '</h2>' +
+    tool("close-queue", closeTitle, icons.close) + '</div>' +
+    '<select id="cr-batch" aria-label="' + t("批次", "Batch") + '"></select>' +
     '<div id="cr-progress"></div><div class="cr-filters" aria-label="' + t("清单筛选", "Queue filters") + '">' +
     filters.map(([id, label]) => button("cr-filter-" + id, label)).join("") +
-    '</div><nav id="cr-list" aria-labelledby="cr-list-title"></nav></aside>' +
-    '<main id="cr-main"><div id="cr-content"></div></main>' +
-    '<aside id="comments" tabindex="-1" hidden></aside></div>';
-  byID("cr-refresh").title = source;
+    '</div><nav id="cr-list" aria-labelledby="cr-list-title"></nav></dialog>' +
+    '<div class="cr-reading"><p class="cr-notice" id="cr-notice" role="status" hidden></p>' +
+    '<main id="cr-main"><div id="cr-content"></div></main></div>' +
+    '<dialog id="cr-editor" aria-label="' + editorTitle + '">' + tool("close-editor", closeTitle, icons.close) +
+    '<div id="comments" hidden></div></dialog>';
+
+  const editor = byID("cr-editor");
+  const openEditor = byID("cr-open-editor");
+  const desktop = matchMedia("(min-width: 1200px)");
+  let editorPinned = true;
+
+  for (const panel of [byID("cr-queue"), editor]) {
+    byID("cr-open-" + panel.id.slice(3)).setAttribute("aria-controls", panel.id);
+    panel.onclick = event => {
+      if (event.target !== panel || !panel.matches(":modal")) return;
+      const rect = panel.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right) panel.close();
+    };
+  }
+  function layoutEditor() {
+    const pinned = desktop.matches && editorPinned && Boolean(current);
+    if (pinned && !editor.open) editor.open = true;
+    openEditor.hidden = pinned;
+    openEditor.disabled = !current;
+    openEditor.setAttribute("aria-haspopup", desktop.matches ? "false" : "dialog");
+  }
+  function showEditor() {
+    if (!current) return;
+    if (desktop.matches) {
+      editorPinned = true;
+      layoutEditor();
+    } else if (!editor.open) {
+      editor.showModal();
+    }
+  }
+  openEditor.onclick = () => {
+    showEditor();
+    focusAssessment();
+  };
+  byID("cr-close-editor").onclick = () => {
+    if (desktop.matches) editorPinned = false;
+    editor.close();
+    layoutEditor();
+    openEditor.focus({ preventScroll: true });
+  };
+  desktop.addEventListener("change", () => {
+    editor.close();
+    layoutEditor();
+  });
+  const tree = window.CrossTree({ panel: byID("cr-queue"), trigger: byID("cr-open-queue"), list: byID("cr-list"), t, esc, icons });
   const modelIndex = new WeakMap();
 
   let catalogue = normalize(embedded);
@@ -101,7 +153,14 @@
   let refreshCount = 0;
   let verified = new Map();
   let requests = new Map();
-  const comments = window.CrossComments({ en, onChange: renderList });
+  let shown = [];
+  let updateStats;
+  function onRecordsChange() {
+    renderList();
+    updateStats?.();
+  }
+  const comments = window.CrossComments({ en, onChange: onRecordsChange, modelRows, modelLabel });
+  const records = window.CrossRecords({ en, comments });
 
   function normalize(data) {
     if (!Array.isArray(data?.batches) || !Array.isArray(data?.stale)) throw new Error("Invalid index");
@@ -130,6 +189,12 @@
 
   function shortTitle(question) {
     return question.title || question.headline || question.id;
+  }
+
+  // Editorial questions help the reader navigate. The claim and evidence remain verbatim.
+  function readingPrompt(batch, question) {
+    const prompt = batch.prompts?.[question.key];
+    return typeof prompt === "string" ? prompt : "";
   }
 
   function judgement(question, row) {
@@ -177,12 +242,20 @@
   }
 
   function queue(batch) {
-    return batch.questions.map((question, index) => ({ question, index,
-      state: status(modelRows(batch, question)), reviewed: comments.has(batch, question) }));
+    return batch.questions.map(question => {
+      const human = records.rows(batch, question);
+      const models = modelRows(batch, question);
+      return { question, state: status(models), reviewed: comments.has(batch, question),
+        leads: window.CrossPitfalls.hasLeads(question, models, human),
+        humanCount: human.length, humanSplit: new Set(human.map(row => row.assessment)).size > 1 };
+    });
   }
 
   function visible(rows) {
-    return rows.filter(row => filter === "all" || (filter === "split" ? row.state === "split" : !row.reviewed));
+    if (filter === "leads") return rows.filter(row => row.leads);
+    if (filter === "split") return rows.filter(row => row.state === "split" || row.humanSplit);
+    if (filter === "unreviewed") return rows.filter(row => !row.reviewed);
+    return rows;
   }
 
   function renderList() {
@@ -195,20 +268,24 @@
       esc(batchName(item)) + '</option>').join("");
     byID("cr-batch").disabled = !catalogue.batches.length;
     byID("cr-progress").innerHTML = batch
-      ? '<label for="cr-progress-bar">' + t("已评论", "Reviewed") + ' ' + count + ' / ' + rows.length +
+      ? '<label for="cr-progress-bar">' + t("我已评论", "My comments") + ' ' + count + ' / ' + rows.length +
         '</label><progress id="cr-progress-bar" max="' + rows.length + '" value="' + count + '"></progress>'
       : "";
     filters.forEach(([id]) => byID("cr-filter-" + id).setAttribute("aria-pressed", String(filter === id)));
-    const shown = visible(rows);
-    byID("cr-list").innerHTML = shown.map(row => {
-      const active = row.question.id === current?.question.id;
+    shown = tree.render(visible(rows), current?.question, batch && versionKey(batch), row => {
+      const active = row.question.id === current.question.id;
+      const title = shortTitle(row.question);
+      const citation = title.replace(/^《[^》]+》/, "").trim() || title;
+      const subject = readingPrompt(batch, row.question) || row.question.headline || row.question.actor;
       return '<button type="button" class="cr-question" data-question="' + esc(row.question.id) + '"' +
-        (active ? ' aria-current="true"' : "") + '><span class="cr-number">' +
-        String(row.index + 1).padStart(2, "0") + '</span><span><strong>' + esc(shortTitle(row.question)) +
-        '</strong><span class="cr-question-status">' + dot(row.state === "agree" ? "green" : "amber") +
-        statusText[row.state] + (row.reviewed ? ' · ' + t("已评论", "Reviewed") : "") +
-        '</span></span></button>';
-    }).join("") || (batch ? '<p class="cr-empty">' + t("没有符合筛选的题目。", "No questions match this filter.") + '</p>' : "");
+        (active ? ' aria-current="true"' : "") + '><strong>' + esc(citation) + '</strong>' +
+        (subject && subject !== title ? '<span class="cr-subject" title="' + esc(subject) + '">' + esc(subject) + '</span>' : "") +
+        '<span class="cr-question-status">' + dot(row.state === "agree" ? "green" : "amber") +
+        t("模型", "Models · ") + statusText[row.state] + (row.reviewed ? ' · ' + t("已评论", "Reviewed") : "") +
+        '</span>' + (row.humanCount ? '<span class="cr-question-status">' + dot(row.humanSplit ? "amber" : "neutral") +
+          (row.humanSplit ? t("人工有分歧", "Human reviews differ") : t("人工复核", "Human reviews")) +
+          " · " + row.humanCount + t(" 份", "") + '</span>' : "") + '</button>';
+    });
 
     if (current) {
       const active = shown.findIndex(row => row.question.id === current.question.id);
@@ -241,7 +318,9 @@
     pinnedNotice = "";
 
     if (!batch || requested.sha !== null && requested.sha !== batch.sha256 || !question) {
+      editor.close();
       current = null;
+      updateStats = null;
       if (requested.batch && catalogue.stale.includes(requested.batch)) {
         pinnedNotice = t("所选批次已失效。请回原题核对当前依据。", "The requested batch is stale. Check the original question for current evidence.");
       } else if (batch && requested.sha !== null && requested.sha !== batch.sha256) {
@@ -262,13 +341,19 @@
       if (location.hash !== shareHash(batch, question)) history.replaceState(null, "", shareHash(batch, question));
       const changed = !old || versionKey(old.batch) !== versionKey(batch) || old.question.id !== question.id;
       if (changed) {
+        if (!desktop.matches) editor.close();
+        editor.scrollTop = 0;
         if (old && old.batch.id !== batch.id) filter = "all";
         renderQuestion(batch, question);
         byID("comments").hidden = false;
         comments.mount(byID("comments"), batch, question);
+      } else {
+        // The publication index can update just the reading prompt. Keep drafts and focus.
+        renderHeading(batch, question);
       }
       if (!portable) verify(batch);
     }
+    layoutEditor();
     byID("cr-language").href = languageLink + location.hash;
     renderList();
     updateNotice();
@@ -303,24 +388,25 @@
       '">' + t("评论此意见", "Comment on this opinion") + '</button>';
   }
 
-  function commentOnOpinion(participant) {
-    const target = byID("review-comment-target");
+  function focusAssessment() {
     const verdict = byID("review-comment-verdict");
-    const value = "participant:" + participant;
-    if (!target || !verdict || !Array.from(target.options).some(option => option.value === value)) return;
-    if (target.value !== value) {
-      target.value = value;
-      target.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-    verdict.focus();
+    editor.scrollTop = 0;
+    (verdict?.querySelector("input:checked") || verdict?.querySelector("input"))?.focus();
+  }
+
+  function commentOnOpinion(participant) {
+    if (!comments.selectParticipant(participant)) return;
+    showEditor();
+    focusAssessment();
+  }
+
+  function modelLabel(index) {
+    return t("模型 ", "Model ") + (index < 26 ? String.fromCharCode(65 + index) : String(index + 1));
   }
 
   function modelCard(row, index, question) {
-    const glyph = String.fromCharCode(65 + index);
-    const model = t("模型 ", "Model ") + (index < 26 ? glyph : String(index + 1));
-    return '<details class="cr-model"' + (index ? "" : " open") + '><summary><span class="cr-model-mark cr-mark-' +
-      index % 3 + '" aria-hidden="true">' + (index < 26 ? glyph : String(index + 1)) + '</span><strong>' +
-      model + '</strong><span class="cr-model-role">' + esc(row.role) + '</span><span class="cr-model-judgement">' +
+    const model = modelLabel(index);
+    return '<details class="cr-model"><summary><strong>' + model + '</strong><span class="cr-model-role">' + esc(row.role) + '</span><span class="cr-model-judgement">' +
       dot(dataBadge(row.assessment)) + esc(judgement(question, row)) + '</span><span class="cr-chevron">' + icons.down +
       '</span></summary><dl class="cr-model-fields">' +
       fieldsMarkup(modelFields.map(([key, label]) => [label, row[key]])) +
@@ -392,22 +478,17 @@
     };
   }
 
-  function assessmentSummary(rows, question) {
+  function assessmentSummary(rows) {
     const state = status(rows);
-    const counts = new Map();
     const concerns = [];
-    rows.forEach(row => counts.set(row.assessment, (counts.get(row.assessment) || 0) + 1));
-    const selected = Array.from(counts, ([assessment, count]) =>
-      count + t(" 份", " × ") + judgement(question, { assessment })).join(" · ");
-    const judgementSplit = counts.size > 1;
     if (rows.some(row => row.objections?.length)) concerns.push(t("异议", "Objections"));
     if (rows.some(row => row.counterexamples?.length)) concerns.push(t("待核反例", "Counterexamples to check"));
     if (rows.some(row => row.open_questions?.length)) concerns.push(t("未决问题", "Open questions"));
     if (rows.some(row => !row.sources?.length)) concerns.push(t("有意见缺少来源", "Missing sources"));
-    return '<section class="cr-summary cr-summary-' + state + '"><strong>' + icons.branch +
-      (judgementSplit ? t("判断不一致", "Judgments differ") : statusText[state]) +
-      '</strong><div>' + esc(selected || t("暂无模型意见", "No model annotations")) +
-      (concerns.length ? '<small>' + esc(concerns.join(" · ")) + '</small>' : "") + '</div></section>';
+    return '<div class="cr-summary cr-summary-' + state + '"><strong>' + icons.branch +
+      t("模型初审", "Model review") + ' · ' +
+      (state === "split" ? t("判断不一致", "Judgments differ") : statusText[state]) +
+      '</strong>' + (concerns.length ? '<span>' + esc(concerns.join(" · ")) + '</span>' : "") + '</div>';
   }
 
   function provisions(question) {
@@ -417,19 +498,20 @@
       quote(side.quote) + '</article>').join("") + '</div>';
   }
 
+  function renderHeading(batch, question) {
+    const prompt = readingPrompt(batch, question);
+    byID("cr-title").textContent = prompt || shortTitle(question);
+    byID("cr-law-title").hidden = !prompt;
+  }
+
   function renderQuestion(batch, question) {
     const rows = modelRows(batch, question);
     const title = shortTitle(question);
-    const section = /^(.*?条)(第.+)$/.exec(title);
     const demo = batch.demo || batch.id.startsWith("demo-");
     const claim = question.sides ? question.actor : question.headline;
     let claimLabel = t("待核主张", "Claim for review");
     if (question.sides) claimLabel = t("规范涉及主体", "Regulated actor");
     else if (question.group === "references") claimLabel = t("待核引用", "Reference for review");
-    const context = fieldsMarkup([
-      [t("现有说明", "Existing notes"), question.summary], [t("具体情形", "Example"), question.example],
-      [t("既有异议", "Existing objections"), question.objection]
-    ]);
     const citation = '<div class="cr-citation">' +
       safeLink(reviewLink + "#" + encodeURIComponent(question.id), t("原题与证据", "Question and evidence")) +
       (question.date ? '<span>' + t("所列版本施行日 ", "Listed edition effective ") + esc(question.date) + '</span>' : "") +
@@ -438,13 +520,19 @@
       (/^[1-9]\d*$/.test(question.issue) ? repo + "issues/" + question.issue :
         "https://lean-cn-law.com/review.html#" + encodeURIComponent(question.id));
     byID("cr-content").innerHTML =
-      '<div class="cr-question-top"><div><h2 id="cr-title" tabindex="-1" lang="zh-CN">' + esc(section ? section[1] : title) +
-      '</h2>' + (section ? '<p class="cr-subtitle" lang="zh-CN">' + esc(section[2]) + '</p>' : '') +
-      '</div><nav class="cr-arrows" aria-label="' + t("题目导航", "Question navigation") + '">' +
+      '<div class="cr-question-top"><div>' +
+      '<span id="cr-law-title" class="cr-law-title" lang="zh-CN">' + esc(title) + '</span>' +
+      (demo ? '<span class="cr-demo">' + t("模拟示例", "Demo") + '</span>' : "") +
+      '</div><nav class="cr-arrows"' + (batch.questions.length === 1 ? ' hidden' : '') +
+      ' aria-label="' + t("题目导航", "Question navigation") + '">' +
       button("cr-prev", t("上一题", "Previous"), icons.previous) +
       button("cr-next", t("下一题", "Next"), icons.next) + '</nav></div>' +
+      '<h2 id="cr-title" tabindex="-1" lang="zh-CN"></h2>' +
       (claim ? '<p class="cr-claim"><strong>' + claimLabel + '</strong> <span lang="zh-CN">' +
-        esc(claim) + '</span></p>' : '') + provisions(question) + citation + assessmentSummary(rows, question) +
+        esc(claim) + '</span></p>' : '') + provisions(question) + citation +
+      '<section id="cr-stats" aria-labelledby="cr-stats-title"></section>' +
+      '<details id="cr-pitfalls"><summary>' + icons.down + t("易错点与复核记录", "Pitfalls and review history") +
+        '</summary><div id="cr-pitfall-content"></div></details>' +
       '<section id="cr-models" class="cr-models" aria-labelledby="cr-model-title"><div class="cr-model-top">' +
       '<h3 id="cr-model-title">' + t("模型论证", "Model arguments") + '</h3><div class="cr-model-tools">' +
       (rows.length > 1 ? button("cr-toggle-comparison", t("并排对照", "Compare opinions")) : "") +
@@ -452,10 +540,7 @@
       '<div id="cr-model-list">' + rows.map((row, i) => modelCard(row, i, question)).join("") + '</div>' +
       '<div id="cr-comparison" role="table" aria-label="' + t("模型意见对照", "Model opinion comparison") +
       '" hidden></div></section>' +
-      (context || !demo ? '<section class="cr-case">' +
-        (context ? '<details><summary>' + t("示例与现有说明", "Example and existing notes") +
-          '</summary><dl class="cr-model-fields" lang="zh-CN">' + context + '</dl></details>' : '') +
-        (demo ? "" : safeLink(original, t("原 GitHub 帖", "Original GitHub thread"))) + '</section>' : '') +
+      (!demo ? '<section class="cr-case">' + safeLink(original, t("原 GitHub 帖", "Original GitHub thread")) + '</section>' : '') +
       '<div class="cr-version"><span id="cr-source"></span><span>' + t("轮次 ", "Round ") + esc(batch.replay.round) +
       '</span><details><summary>' + t("结果版本", "Result version") + '</summary><code>' + esc(batch.sha256) +
       '</code><div><span>' + t("查询来源 ", "Lookup source ") + '</span><code>' +
@@ -463,6 +548,20 @@
       button("cr-share", t("复制本题链接", "Copy question link")) +
       '<span id="cr-share-status" role="status"></span>' +
       '<input id="cr-share-fallback" readonly aria-label="' + t("本题链接", "Question link") + '" hidden></div>';
+    renderHeading(batch, question);
+    const redraw = window.CrossStats(byID("cr-stats"), {
+      batch, question, rows, records, t, esc, judgement, summary: assessmentSummary(rows), icons, onRecordsChange
+    });
+    function pitfalls() {
+      byID("cr-pitfall-content").innerHTML = window.CrossPitfalls({
+        question, rows, reviews: records.rows(batch, question), comments, t, esc, safeLink
+      });
+    }
+    pitfalls();
+    updateStats = () => {
+      redraw();
+      pitfalls();
+    };
     byID("cr-prev").onclick = () => step(-1);
     byID("cr-next").onclick = () => step(1);
     const toggle = byID("cr-toggle-models");
@@ -516,16 +615,17 @@
 
   function step(direction) {
     const { batch, question } = current;
-    const shown = visible(queue(batch));
     const active = shown.findIndex(row => row.question.id === question.id);
     const next = shown[active + direction];
     if (next) openQuestion(batch, next.question);
   }
 
   function openQuestion(batch, question) {
+    tree.afterSelection();
     select(batch, question);
+    if (filter === "leads") byID("cr-pitfalls").open = true;
     byID("cr-title")?.focus({ preventScroll: true });
-    if (matchMedia("(max-width: 760px)").matches) byID("cr-main").scrollIntoView();
+    byID("cr-main").scrollIntoView();
   }
 
   async function response(url) {
@@ -542,6 +642,14 @@
 
   async function remoteBytes(batch, name) {
     return (await response(raw + batch.id + "/" + name)).arrayBuffer();
+  }
+
+  // JSON object order is immaterial. A key reorder must not reset focus or a selected tab.
+  function sameJSON(a, b) {
+    if (a === b) return true;
+    if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
+    const keys = Object.keys(a);
+    return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && sameJSON(a[key], b[key]));
   }
 
   async function verify(batch) {
@@ -575,10 +683,9 @@
     activeRequests.delete(key);
     statuses.set(key, status);
     if (statuses !== verified) return;
-    if (liveReplay) {
-      const changed = JSON.stringify(liveReplay) !== JSON.stringify(batch.replay);
+    if (liveReplay && !sameJSON(liveReplay, batch.replay)) {
       batch.replay = liveReplay;
-      if (changed && current?.batch === batch) {
+      if (current?.batch === batch) {
         renderQuestion(batch, current.question);
         renderList();
         comments.mount(byID("comments"), batch, current.question);
@@ -683,15 +790,6 @@
       renderList();
     };
   });
-  root.querySelector(".cr-mobile-nav").onclick = event => {
-    const id = event.target.closest("[data-jump]")?.dataset.jump;
-    if (!id) return;
-    event.preventDefault();
-    const target = byID(id);
-    if (!target || target.hidden) return;
-    target.focus({ preventScroll: true });
-    target.scrollIntoView();
-  };
   byID("cr-refresh").onclick = refresh;
   byID("cr-export").onclick = exportComments;
   byID("cr-language").onclick = event => {
