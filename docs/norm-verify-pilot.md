@@ -91,3 +91,5 @@ Art. 89(1–6): `lake build CnLawNormVerify.CouncilFunctions` compares 2018 acto
 Art. 89(7–12): `lake build CnLawNormVerify.CouncilFunctions` checks the six 2018 source quotations and express functions. Mutations distinguish conclusion from ratification, defense construction from command, and returnees from their relatives. Item 8's historical named supervision differs from the 2018 text; unlisted matters need separate applicable evidence. Historical Norms unavailable.
 
 第89条第13–17项运行 `lake build CnLawNormVerify.CouncilAdministration`。核对2018年真实 Norm 的原文、主体、行为、文书对象、地域及依法条件。将省级区域划分扩大到建置、局部紧急状态扩大到全国，均检出分歧；缺少具体人事行为的依据则待定。第17项的扁平条件字段不能独立表示限定所修饰的动作，须结合行为字段。1982年适用的戒严程序尚无个案模型。
+
+第90–92条运行 `lake build CnLawNormVerify.DepartmentalWork`。第90条第二款的条件列表漏项只判该字段与模型有差异，原引句和 what 仍保留限定。立法法（2023）第91条的部门规章制定主体更多，只比对两法重合的部门及其依据、权限范围。第91条核对独立行使与逐案批准、财政与财务收支；第92条用真实输入调换闭会条件的修饰对象。具体审计行为、其他机关或个人是否实际干涉及会议事实均需外证。
