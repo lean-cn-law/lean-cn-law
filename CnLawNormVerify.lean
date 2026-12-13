@@ -1,3 +1,4 @@
+import CnLawNormVerify.DeputyMandate
 import CnLawNormVerify.CommitteeWork
 import CnLawNormVerify.MotionsAndQuestions
 import CnLawNormVerify.CommitteeDecisions
