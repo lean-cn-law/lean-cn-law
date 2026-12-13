@@ -211,8 +211,9 @@ def model : LegalModel (List Nat) :=
   ⟨{ source := ⟨⟨.registered "fixture", "2020-01-01", ⟨1,0⟩, "1"⟩, "one and two"⟩
      methods := [.literal], conclusion := "synthetic", scopeNote := "synthetic" }, [1,2]⟩
 def probeSnapshot : Snapshot :=
-  ⟨"fixture", "2020-01-01", [⟨⟨⟨"fixture1", "fixture", 1, .inForce, [("1",.inForce)]⟩, "1", some 0⟩,
-    [{ kind := .power, who := "actor", what := "one and two", quote := "one and two" }]⟩]⟩
+  ⟨"fixture", "2020-01-01", [{ loc := ⟨{ id := "fixture1", lawId := "fixture", articleNo := 1,
+      status := .inForce, subs := [("1",.inForce)] }, "1", some 0⟩,
+    rules := [{ kind := .power, who := "actor", what := "one and two", quote := "one and two" }] }]⟩
 def projection : LegalModel.EnumerationProjection model :=
   { relation := .authority, paragraphRelations := [.authority], actor := "actor", prerequisites := []
     decode := fun s => if s == "one and two" then some [1,2] else if s == "two and one" then some [2,1] else none
