@@ -370,6 +370,51 @@ private def third (edit : Norm → Norm) : Option Bool := do
 #guard npcLawChange npcscOrgId .supplement .established .established .established .undetermined == .undetermined
 #guard otherLaw npcscOrgId .enact .undetermined == .undetermined
 
+open CnLaw.Semantics.Constitution in
+private def compareStandingItem (model : CnLaw.LegalModel (List StandingCommitteeFunction))
+    (snapshot : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Bool := do
+  let rs ← (lookup model.provision snapshot).decode some
+  let [n] := rs.filter (·.quote == model.quotation) | none
+  let r := edit n
+  guard (r.quote == model.quotation && r.kind == .power && r.cond.isEmpty &&
+    r.exc.isEmpty && r.scope.isEmpty && r.refs.isEmpty && r.amt.isEmpty && r.when.isEmpty)
+  let who ← actor r.who
+  let fs : List StandingCommitteeFunction ← match r.what with
+    | "解释宪法，监督宪法的实施" | "监督宪法的实施，解释宪法" =>
+      some [.interpretConstitution,.superviseImplementation]
+    | "解释宪法" => some [.interpretConstitution]
+    | "监督宪法的实施" => some [.superviseImplementation]
+    | "解释法律" => some [.interpretStatute]
+    | "解释宪法，解释法律" => some [.interpretConstitution,.interpretStatute]
+    | _ => none
+  return who == npcscOrgId && decide (fs.Perm model.expected)
+
+open CnLaw.Semantics.Constitution in
+def _root_.CnLaw.Semantics.Constitution.standingItem1BindingReview
+    (model : CnLaw.LegalModel (List StandingCommitteeFunction))
+    (snapshot : CnLawNormVerify.Snapshot) : List Bool :=
+  let check := compareStandingItem model snapshot
+  [check id == some true,
+   check (fun r => {r with what := "监督宪法的实施，解释宪法"}) == some true,
+   check (fun r => {r with what := "解释宪法"}) == some false,
+   check (fun r => {r with what := "监督宪法的实施"}) == some false,
+   check (fun r => {r with what := "解释宪法，解释法律"}) == some false,
+   check (fun r => {r with who := "全国人民代表大会"}) == some false,
+   check (fun r => {r with what := ""}) == none,
+   check (fun r => {r with cond := ["另有条件"]}) == none,
+   compareStandingItem model {snapshot with items := []} id == none]
+
+open CnLaw.Semantics.Constitution in
+def _root_.CnLaw.Semantics.Constitution.standingItem4BindingReview
+    (model : CnLaw.LegalModel (List StandingCommitteeFunction))
+    (snapshot : CnLawNormVerify.Snapshot) : List Bool :=
+  let check := compareStandingItem model snapshot
+  [check id == some true,
+   check (fun r => {r with what := "解释宪法"}) == some false,
+   check (fun r => {r with what := "解释宪法，监督宪法的实施"}) == some false,
+   check (fun r => {r with who := ""}) == none,
+   compareStandingItem model {snapshot with items := []} id == none]
+
 end NormSemanticsPilot.CommitteeLegislationFixtures
 end
 
@@ -2116,7 +2161,7 @@ private def comparePersonnelRoute (i : Nat) (offices : List Office) (quote : Str
       if provincial then .provincialAppointmentOrRemoval else basis, hasRecess⟩ &&
     r.what.startsWith (recess ++ "，") == hasRecess
 
-def cabinetRouteBindingReview (binding : CnLaw.LegalModel.ValueBinding (Office → Option Route))
+def cabinetRouteBindingReview (binding : CnLaw.LegalModel (Office → Option Route))
     (constitution : CnLawNormVerify.Snapshot) : List Bool :=
   let offices : List Office := [.cabinet .minister,.cabinet .commissionDirector,.cabinet .auditorGeneral,.cabinet .secretaryGeneral]
   let check (source : CnLawNormVerify.Lookup) (edit : Norm → Norm) : Option Bool := do
@@ -2187,7 +2232,7 @@ private def actor (s : String) : Option OrgId :=
   if s == "全国人民代表大会常务委员会" then some npcscOrgId
   else if s == "全国人民代表大会" then some npcOrgId else none
 
-private def readDecisionRow {α : Type} (binding : CnLaw.LegalModel.ValueBinding α)
+private def readDecisionRow {α : Type} (binding : CnLaw.LegalModel α)
     (source : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Norm := do
   let rs ← (lookup binding.provision source).decode some
   let [n] := rs.filter (·.quote == binding.quotation) | none
@@ -2196,7 +2241,7 @@ private def readDecisionRow {α : Type} (binding : CnLaw.LegalModel.ValueBinding
     r.when.isEmpty && r.exc.isEmpty && r.refs.isEmpty)
   return r
 
-def warDecisionBindingReview (binding : CnLaw.LegalModel.ValueBinding (OrgId → Decision → FactStatus → FactStatus → FactStatus → FactStatus))
+def warDecisionBindingReview (binding : CnLaw.LegalModel (OrgId → Decision → FactStatus → FactStatus → FactStatus → FactStatus))
     (source : CnLawNormVerify.Snapshot) : List Bool :=
   let recess := "在全国人民代表大会闭会期间"
   let invasion := "国家遭受武装侵犯"
@@ -2225,7 +2270,7 @@ def warDecisionBindingReview (binding : CnLaw.LegalModel.ValueBinding (OrgId →
    binding.expected npcscOrgId .declarationOfWarState .negated .established .established == .negated,
    binding.expected npcscOrgId .declarationOfWarState .established .undetermined .established == .established]
 
-def otherPowerBindingReview (binding : CnLaw.LegalModel.ValueBinding (List AuthorityGrant → List OrgRecord → String → AuthorityRequest → Option AuthorityDecision))
+def otherPowerBindingReview (binding : CnLaw.LegalModel (List AuthorityGrant → List OrgRecord → String → AuthorityRequest → Option AuthorityDecision))
     (source : CnLawNormVerify.Snapshot) : List Bool :=
   let residual (edit : Norm → Norm) : Option Bool := do
     let r ← readDecisionRow binding source edit
@@ -2388,7 +2433,7 @@ private def historicallyAnchored (index : Nat) (quote text : String) : Bool :=
     (!·.startsWith "第六十八条")
   lines[index]? == some quote
 
-private def readReviewedRow {α : Type} (binding : CnLaw.LegalModel.ValueBinding α)
+private def readReviewedRow {α : Type} (binding : CnLaw.LegalModel α)
     (source : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Norm := do
   let rs ← (lookup binding.provision source).decode some
   let [n] := rs.filter (·.quote == binding.quotation) | none
@@ -2400,7 +2445,7 @@ private def readReviewedRow {α : Type} (binding : CnLaw.LegalModel.ValueBinding
 private def factualValues := [FactStatus.established,.negated,.undetermined]
 
 /-- 结构化 cond 只记录闭会；其余三项仍由 what 与原句支持，不能说成已抽取完整条件树。 -/
-def adjustmentBindingReview (binding : CnLaw.LegalModel.ValueBinding (OrgId → ListedPowers.Action → ListedPowers.Subject → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus))
+def adjustmentBindingReview (binding : CnLaw.LegalModel (OrgId → ListedPowers.Action → ListedPowers.Subject → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus))
     (source : CnLawNormVerify.Snapshot) : List Bool :=
   let compare (edit : Norm → Norm) (model : OrgId → ListedPowers.Action → ListedPowers.Subject → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus := binding.expected) : Option Bool := do
     let r ← readReviewedRow binding source edit
@@ -2448,7 +2493,7 @@ private def enumWords (s : String) := (s.replace "和" "、").splitOn "、"
 
 /-- 真值表由经审核的抽取机关、文种和上位法集合单独构造。
 不因同为“决定”就混同国务院决定与省级权力机关决议；未识别的文种/上位法留待核实。 -/
-private def revokeAgrees (binding : CnLaw.LegalModel.ValueBinding (OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus))
+private def revokeAgrees (binding : CnLaw.LegalModel (OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus))
     (source : CnLawNormVerify.Snapshot) (expectedIssuer : Issuer) (edit : Norm → Norm)
     (model : OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus := binding.expected) : Option Bool := do
   let r ← readReviewedRow binding source edit
@@ -2471,7 +2516,7 @@ private def revokeAgrees (binding : CnLaw.LegalModel.ValueBinding (OrgId → Iss
             (ks.foldl (fun acc k => acc.or (evidence k)) .negated)
           model actor expectedIssuer o evidence == decoded
 
-def councilRevocationBindingReview (binding : CnLaw.LegalModel.ValueBinding (OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus))
+def councilRevocationBindingReview (binding : CnLaw.LegalModel (OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus))
     (source : CnLawNormVerify.Snapshot) : List Bool :=
   let compare (edit : Norm → Norm) (model : OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus := binding.expected) :=
     revokeAgrees binding source .stateCouncil edit model
@@ -2490,7 +2535,7 @@ def councilRevocationBindingReview (binding : CnLaw.LegalModel.ValueBinding (Org
    compare id (fun a i o e => binding.expected a i o (fun k => if e k == .undetermined then .negated else e k)) == some false,
    readReviewedRow binding {source with items := []} id == none]
 
-def provincialRevocationBindingReview (binding : CnLaw.LegalModel.ValueBinding (OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus))
+def provincialRevocationBindingReview (binding : CnLaw.LegalModel (OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus))
     (source : CnLawNormVerify.Snapshot) : List Bool :=
   let compare (edit : Norm → Norm) (model : OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus := binding.expected) :=
     revokeAgrees binding source .provincialLevelStatePowerOrgan edit model
@@ -2975,6 +3020,16 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CommitteeLists.oversightBindingReview
     CnLaw.Semantics.Constitution.CommitteeLists.oversightBinding
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.standingItem4BindingReview
+    CnLaw.Semantics.Constitution.standingItem4Binding
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.standingItem1BindingReview
+    CnLaw.Semantics.Constitution.standingItem1Binding
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
