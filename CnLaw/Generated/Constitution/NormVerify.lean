@@ -1673,7 +1673,7 @@ def councilAdministrationNormRegressions (constitution : CnLawNormVerify.Snapsho
     guard (lower == "批准自治州、县、自治县、市的建置和区域划分")
     let establish ← if upper == "批准省、自治区、直辖市的区域划分" then some false else
       if upper == "批准省、自治区、直辖市的建置和区域划分" then some true else none
-    return decide (provincialDivisionBinding.expected.Perm [Division.province,.municipality,.autonomousRegion,.autonomousPrefecture,.county,.autonomousCounty,.city]) &&
+    return decide (provincialDivisionBinding.expected.1.Perm [Division.province,.municipality,.autonomousRegion,.autonomousPrefecture,.county,.autonomousCounty,.city]) &&
       [Division.province,.autonomousRegion,.municipality].all (fun u =>
       approves stateCouncilOrgId .establishment u == establish && approves stateCouncilOrgId .territorialDivision u) &&
       [Division.autonomousPrefecture,.county,.autonomousCounty,.city].all (fun u =>
@@ -1724,6 +1724,47 @@ def councilAdministrationNormRegressions (constitution : CnLawNormVerify.Snapsho
    personnelScope (fun r => {r with what := r.what.replace "依照法律规定" "无需法律依据即可", cond := []}) == some false,
    personnelScope (fun r => {r with cond := []}) == none,
    personnel stateCouncilOrgId .assess .established (fun a => if a == .train then .established else .undetermined) == .undetermined]
+
+/-- 同一法源的列举与批准行为联合核验。 -/
+def provincialDivisionBindingReview
+    (model : CnLaw.LegalModel (List Division × (CnLaw.Organization.OrgId → Approval → Division → Bool)))
+    (snapshot : CnLawNormVerify.Snapshot) : List Bool :=
+  let decode : String → Option Division
+    | "省" => some .province | "自治区" => some .autonomousRegion | "直辖市" => some .municipality
+    | "自治州" => some .autonomousPrefecture | "县" => some .county | "自治县" => some .autonomousCounty
+    | "市" => some .city | _ => none
+  let compare (data : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Bool := do
+    let rs ← (lookup model.provision data).decode some
+    let [n] := rs.filter (·.quote == model.quotation) | none
+    let r := edit n
+    guard (r == {n with what := r.what, who := r.who} && r.kind == .power && r.cond.isEmpty)
+    let actor ← if r.who == "国务院" then some stateCouncilOrgId
+      else if r.who == "全国人民代表大会" then some npcOrgId else none
+    let [upper,lower] := r.what.splitOn "，" | none
+    let parse (clause : String) : Option (List Division × Bool) := do
+      guard (clause.startsWith "批准")
+      let suffix ← if clause.endsWith "的建置和区域划分" then some ("的建置和区域划分",true)
+        else if clause.endsWith "的区域划分" then some ("的区域划分",false) else none
+      let names := ((clause.drop 2 |>.dropEnd suffix.1.length).toString).splitOn "、"
+      return (← names.mapM decode, suffix.2)
+    let (a,ae) ← parse upper
+    let (b,be) ← parse lower
+    let units := [Division.province,.autonomousRegion,.municipality,.autonomousPrefecture,.county,.autonomousCounty,.city]
+    return decide ((a ++ b).Perm model.expected.1) && [stateCouncilOrgId,npcOrgId].all fun who =>
+      units.all fun d => [Approval.territorialDivision,.establishment].all fun action =>
+        model.expected.2 who action d == (who == actor &&
+          ((a.contains d && (action == .territorialDivision || ae)) ||
+           (b.contains d && (action == .territorialDivision || be))))
+  let check := compare snapshot
+  [check id == some true,
+   check (fun r => {r with what := r.what.replace "省、自治区、直辖市" "直辖市、省、自治区"}) == some true,
+   check (fun r => {r with what := r.what.replace "自治州、县、自治县、市" "自治州、县、市"}) == some false,
+   check (fun r => {r with what := r.what.replace "自治州、县、自治县、市" "自治州、县、县、市"}) == some false,
+   check (fun r => {r with what := r.what.replace "省、自治区、直辖市的区域划分" "省、自治区、直辖市的建置和区域划分"}) == some false,
+   check (fun r => {r with who := "全国人民代表大会"}) == some false,
+   check (fun r => {r with what := ""}) == none,
+   compare {snapshot with items := []} id == none,
+   compare {snapshot with edition := "2004-03-14"} id == none]
 
 end CnLaw.Semantics.Constitution.CouncilAdministration
 end
@@ -3123,4 +3164,9 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.DeputyProtection.protectionBindingReview
     CnLaw.Semantics.Constitution.DeputyProtection.protectionBinding
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.CouncilAdministration.provincialDivisionBindingReview
+    CnLaw.Semantics.Constitution.CouncilAdministration.provincialDivisionBinding
     NormSemanticsPilot.constitution)

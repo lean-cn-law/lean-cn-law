@@ -79,27 +79,43 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   else if recipient == npcscOrgId then recess
   else .negated
 
-/-! ## 原文及模型期望 -/
-@[law_binding] def departmentalHeadsBinding : CnLaw.LegalModel.ScopeBinding Personnel.Office :=
-  .ofSource departmentalHeadsBindingSource ([StateCouncil.Body.ministry,.commission].map StateCouncil.responsibleOffice)
+/-! ## 各款解释与模型绑定 -/
 
-/-- 配套立法法的主体范围较广，此绑定仅针对两法重合的部门规章制定。 -/
-@[law_binding] def departmentIssuingBinding : CnLaw.LegalModel.ValueBinding (StateCouncil.Body → CouncilAdministration.Instrument → FactStatus → FactStatus → FactStatus) :=
-  .ofSources departmentIssuingSource [departmentRuleCompanion] issue
+@[legal_model] def departmentalHeadsBinding : CnLaw.LegalModel (List Personnel.Office) :=
+  ⟨{ source := departmentalHeadsBindingSource, methods := [.literal]
+     conclusion := "各部部长与各委员会主任负责本部门工作。"
+     scopeNote := "仅两类主管职务，不推定个案负责者。" },
+   [StateCouncil.Body.ministry,.commission].map StateCouncil.responsibleOffice⟩
 
+@[legal_model] def departmentMeetingsModelBinding : CnLaw.LegalModel (StateCouncil.Body → Personnel.Office → DepartmentMeeting → FactStatus → FactStatus) :=
+  ⟨{ source := departmentalHeadsBindingSource, methods := [.literal]
+     conclusion := "部长或主任主持对应会议，讨论决定本部门工作重大问题。"
+     scopeNote := "会议种类、负责人与本部门事项须分别对应。" },
+   departmentMeeting⟩
 
-/-! ## 法源与实质模型绑定 -/
+@[legal_model] def departmentIssuingBinding : CnLaw.LegalModel (StateCouncil.Body → CouncilAdministration.Instrument → FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := departmentIssuingSource, methods := [.literal]
+     conclusion := "各部委在本部门权限内依适用法律或国务院文件发布命令、指示与规章。"
+     scopeNote := "配套立法法主体更广；只比较重合的部委规章权限。"
+     supporting := [⟨departmentRuleCompanion,.relatedProvision,"2023年立法法第91条第1款的规章依据。"⟩] },
+   issue⟩
 
-@[law_binding] def departmentMeetingsModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource departmentalHeadsBindingSource (departmentMeeting)
+@[legal_model] def auditObjectsModelBinding : CnLaw.LegalModel (OrgId × (AuditSubject → Accounts)) :=
+  ⟨{ source := source2018Art91p1, methods := [.literal]
+     conclusion := "国务院设立审计机关，财政收支与财务收支对应不同审计对象。"
+     scopeNote := "个案对象所属类别须核实，不以称谓自动认定。" },
+   (auditFounder, auditedAccounts)⟩
 
-@[law_binding] def auditObjectsModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art91p1 ((auditFounder, auditedAccounts))
+@[legal_model] def auditIndependenceModelBinding : CnLaw.LegalModel (Personnel.Office × (OrgId → FactStatus → FactStatus) × List Interferer) :=
+  ⟨{ source := source2018Art91p2, methods := [.literal]
+     conclusion := "总理领导与审计机关依法独立行使审计监督权并存，不受三类主体干涉。"
+     scopeNote := "领导不是具体外部干涉权限；依法行使的依据须核实。" },
+   (auditLeader, independentExercise, protectedFrom)⟩
 
-@[law_binding] def auditIndependenceModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art91p2 ((auditLeader, independentExercise, protectedFrom))
-
-@[law_binding] def councilReportingModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art92p1 (owes)
+@[legal_model] def councilReportingModelBinding : CnLaw.LegalModel (OrgId → OrgId → Accountability → FactStatus → FactStatus) :=
+  ⟨{ source := source2018Art92p1, methods := [.literal]
+     conclusion := "国务院向人大负责并报告工作；向常委会两项义务均以闭会期间为条件。"
+     scopeNote := "闭会是后句条件，不扩至首句。" },
+   owes⟩
 
 end CnLaw.Semantics.Constitution.DepartmentalWork

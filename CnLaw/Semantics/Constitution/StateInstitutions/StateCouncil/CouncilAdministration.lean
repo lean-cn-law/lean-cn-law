@@ -84,30 +84,46 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
     (applicableBasis : PersonnelAction → FactStatus) :=
   FactStatus.all [.ofBool (actor == stateCouncilOrgId),administrativePersonnel,applicableBasis action]
 
-/-! ## 原文及模型期望 -/
-@[law_binding] def provincialDivisionBinding : CnLaw.LegalModel.ScopeBinding Division :=
-  .ofSource provincialDivisionBindingSource ([Division.province,.autonomousRegion,.municipality,.autonomousPrefecture,.county,.autonomousCounty,.city].filter
-    (fun d => approves stateCouncilOrgId .territorialDivision d))
+/-! ## 各款解释与模型绑定 -/
 
+@[legal_model] def administrativeReviewModelBinding : CnLaw.LegalModel (OrgId → ReviewAction → Issuer → Instrument → FactStatus → FactStatus) :=
+  ⟨{ source := source2018Art89p1Item13, methods := [.literal]
+     conclusion := "国务院可改变或撤销部委不适当的命令、指示、规章，或地方行政机关不适当的决定、命令。"
+     scopeNote := "两项明列对象不同；不适当须依法认定，而非由文件类别推断。"
+     supporting := [⟨source2018Art89p1Item14,.relatedProvision,"地方行政机关的文件范围。"⟩] },
+   review⟩
 
-/-! ## 法源与实质模型绑定 -/
+@[legal_model] def provincialDivisionBinding : CnLaw.LegalModel
+    (List Division × (OrgId → Approval → Division → Bool)) :=
+  ⟨{ source := provincialDivisionBindingSource, methods := [.literal]
+     conclusion := "省级三类单位仅明列区域划分，其他四类列建置与区域划分。"
+     scopeNote := "列举为区域划分对象，批准行为另分建置与区域划分；具体审批程序另查。" },
+   ([Division.province,.autonomousRegion,.municipality,.autonomousPrefecture,.county,.autonomousCounty,.city].filter
+     (fun d => approves stateCouncilOrgId .territorialDivision d), approves)⟩
 
-@[law_binding] def administrativeReviewModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSources source2018Art89p1Item13 [source2018Art89p1Item14] (review)
+@[legal_model] def administrativeEmergencyModelBinding : CnLaw.LegalModel ((CouncilFunctions.Edition → Regime) × (OrgId → Option CommitteeDecisions.Area → FactStatus → FactStatus)) :=
+  ⟨{ source := source2018Art89p1Item16, methods := [.literal]
+     conclusion := "现行条文规定国务院依法决定省级行政区范围内部分地区的紧急状态。"
+     scopeNote := "地域和适用法律须核实；早期戒严仅保留名称沿革。"
+     supporting := [⟨source1982Art89p1Item16,.relatedProvision,"1982年戒严表述。"⟩,⟨source2004Art89p1Item16,.relatedProvision,"2004年紧急状态表述。"⟩] },
+   (namedRegime, emergency)⟩
 
-@[law_binding] def administrativeDivisionsModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource provincialDivisionBindingSource (approves)
+@[legal_model] def originalRegimeBinding : CnLaw.LegalModel (Regime) :=
+  ⟨{ source := source1982Art89p1Item16, methods := [.literal]
+     conclusion := "1982年本项使用戒严。"
+     scopeNote := "仅早期用语，不推定后来的行权条件。" },
+   namedRegime .enacted1982⟩
 
-@[law_binding] def administrativeEmergencyModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art89p1Item16 ((namedRegime, emergency))
+@[legal_model] def historicRegimeBinding : CnLaw.LegalModel (Regime) :=
+  ⟨{ source := source2004Art89p1Item16, methods := [.literal]
+     conclusion := "2004年本项改为依法决定进入紧急状态。"
+     scopeNote := "名称沿革，具体适用须按本版法律。" },
+   namedRegime .amended2004⟩
 
-@[law_binding] def staffingAndPersonnelModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art89p1Item17 ((approvesStaffing, personnel))
-
-@[law_binding] def originalRegimeBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source1982Art89p1Item16 (namedRegime .enacted1982)
-
-@[law_binding] def historicRegimeBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2004Art89p1Item16 (namedRegime .amended2004)
+@[legal_model] def staffingAndPersonnelModelBinding : CnLaw.LegalModel ((OrgId → FactStatus → FactStatus) × (OrgId → PersonnelAction → FactStatus → (PersonnelAction → FactStatus) → FactStatus)) :=
+  ⟨{ source := source2018Art89p1Item17, methods := [.literal]
+     conclusion := "审定行政机构编制和依法管理行政人员是分列事项。"
+     scopeNote := "机构及人员身份、任免等具体依据须核实。" },
+   (approvesStaffing, personnel)⟩
 
 end CnLaw.Semantics.Constitution.CouncilAdministration
