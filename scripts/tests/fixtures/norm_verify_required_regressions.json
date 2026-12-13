@@ -356,5 +356,27 @@
         "declaration": "NormSemanticsPilot.constitution"
       }
     ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.CommitteeDecisions.warDecisionBindingReview",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.CommitteeDecisions.warDecisionBinding"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.CommitteeDecisions.otherPowerBindingReview",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.CommitteeDecisions.otherPowerBinding"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
   }
 ]

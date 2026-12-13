@@ -1913,6 +1913,76 @@ open NormSemanticsPilot (lookup)
 -- Check ordering, omissions, duplications and the complete set of quotations.
 -- Synthetic grant to test the reference mechanism, not evidence of an actual exercise.
 
+private def actor (s : String) : Option OrgId :=
+  if s == "全国人民代表大会常务委员会" then some npcscOrgId
+  else if s == "全国人民代表大会" then some npcOrgId else none
+
+private def readDecisionRow {α : Type} (binding : CnLawNormVerify.ValueBinding α)
+    (source : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Norm := do
+  let rs ← (lookup binding.provision source).decode some
+  let [n] := rs.filter (·.quote == binding.quotation) | none
+  let r := edit n
+  guard (r.quote == binding.quotation && r.kind == .power && r.amt.isEmpty && r.scope.isEmpty &&
+    r.when.isEmpty && r.exc.isEmpty && r.refs.isEmpty)
+  return r
+
+def warDecisionBindingReview (binding : CnLawNormVerify.ValueBinding (OrgId → Decision → FactStatus → FactStatus → FactStatus → FactStatus))
+    (source : CnLawNormVerify.Snapshot) : List Bool :=
+  let recess := "在全国人民代表大会闭会期间"
+  let invasion := "国家遭受武装侵犯"
+  let obligation := "必须履行国际间共同防止侵略的条约"
+  let war (edit : Norm → Norm) : Option Bool := do
+    let r ← readDecisionRow binding source edit
+    let who ← actor r.who
+    guard (r.quote == binding.quotation && r.what == "在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布")
+    let [closed, grounds] := r.cond | none
+    guard (closed == recess)
+    let alternatives ← if grounds == invasion ++ "或者" ++ obligation ||
+        grounds == obligation ++ "或者" ++ invasion then some true
+      else if grounds == invasion ++ "并且" ++ obligation then some false else none
+    let bs := [true,false]
+    return bs.all fun c => bs.all fun a => bs.all fun t =>
+      binding.expected npcscOrgId .declarationOfWarState (.ofBool c) (.ofBool a) (.ofBool t) ==
+        .ofBool (who == npcscOrgId && c && (if alternatives then a || t else a && t))
+  [war id == some true,
+   war (fun r => {r with cond := [recess,obligation ++ "或者" ++ invasion]}) == some true,
+   war (fun r => {r with cond := [recess,invasion ++ "并且" ++ obligation]}) == some false,
+   war (fun r => {r with cond := r.cond.drop 1}) == none,
+   binding.expected npcscOrgId .declarationOfWarState .established .negated .undetermined == .undetermined,
+   war (fun r => {r with who := "全国人民代表大会"}) == some false,
+   readDecisionRow binding {source with items := []} id == none,
+   readDecisionRow binding {source with edition := "missing-edition"} id == none,
+   binding.expected npcscOrgId .declarationOfWarState .negated .established .established == .negated,
+   binding.expected npcscOrgId .declarationOfWarState .established .undetermined .established == .established]
+
+def otherPowerBindingReview (binding : CnLawNormVerify.ValueBinding (List AuthorityGrant → List OrgRecord → String → AuthorityRequest → Option AuthorityDecision))
+    (source : CnLawNormVerify.Snapshot) : List Bool :=
+  let residual (edit : Norm → Norm) : Option Bool := do
+    let r ← readDecisionRow binding source edit
+    let who ← actor r.who
+    guard r.cond.isEmpty
+    let grantor ← actor (r.what.dropSuffix "授予的其他职权").toString
+    guard (r.what.endsWith "授予的其他职权")
+    return who == npcscOrgId && grantor == npcOrgId
+  let grant : AuthorityGrant :=
+    {grantId := "test-only-67", source := .specificDelegation, grantor := some npcOrgId,
+     grantee := npcscOrgId, allowedGranteeTypes := [orgTypeStandingCommittee], matters := ["example"],
+     territory := .dynamicDivision cnNationalTerritoryId, begins := 20200101, ending := none,
+     basis := {sourceKind := "synthetic", title := "fixture", citation := "fixture-only"}}
+  let request : AuthorityRequest :=
+    ⟨npcscOrgId,"example",20200102,.established,.established,.negated,false⟩
+  [residual id == some true,
+   residual (fun r => {r with what := "全国人民代表大会常务委员会授予的其他职权"}) == some false,
+   binding.expected [] empiricalOrgs grant.grantId request == none,
+   binding.expected [{grant with grantor := some npcscOrgId}] empiricalOrgs grant.grantId request == none,
+   (binding.expected [grant] empiricalOrgs grant.grantId request).any fun | .authorized .. => true | _ => false,
+   binding.expected [grant] empiricalOrgs grant.grantId {request with matter := "other"} == some (.denied .outsideMatterScope),
+   binding.expected [grant,grant] empiricalOrgs grant.grantId request == none,
+   (binding.expected [grant] empiricalOrgs grant.grantId {request with inTerritory := .undetermined}).any fun | .undetermined .. => true | _ => false,
+   residual (fun r => {r with what := "决定特赦"}) == none,
+   readDecisionRow binding {source with items := []} id == none,
+   readDecisionRow binding {source with edition := "missing-edition"} id == none]
+
 def committeeDecisionsNormRegressions (constitution : CnLawNormVerify.Snapshot)
     (edition_2018 edition_2004 : String) : List Bool :=
   let recess := "在全国人民代表大会闭会期间"
@@ -1936,19 +2006,6 @@ def committeeDecisionsNormRegressions (constitution : CnLawNormVerify.Snapshot)
   let actor (s : String) : Option OrgId :=
     if s == "全国人民代表大会常务委员会" then some npcscOrgId
     else if s == "全国人民代表大会" then some npcOrgId else none
-  let war (edit : Norm → Norm) : Option Bool := do
-    let r ← row 1 edit
-    let who ← actor r.who
-    guard (r.quote == warDecisionBinding.quotation && some r.what == bodies[1]?)
-    let [closed, grounds] := r.cond | none
-    guard (closed == recess)
-    let alternatives ← if grounds == invasion ++ "或者" ++ obligation ||
-        grounds == obligation ++ "或者" ++ invasion then some true
-      else if grounds == invasion ++ "并且" ++ obligation then some false else none
-    let bs := [true,false]
-    return bs.all fun c => bs.all fun a => bs.all fun t =>
-      warDecisionBinding.expected npcscOrgId .declarationOfWarState (.ofBool c) (.ofBool a) (.ofBool t) ==
-        .ofBool (who == npcscOrgId && c && (if alternatives then a || t else a && t))
   let explicit (i : Nat) (edit : Norm → Norm) : Option Bool := do
     let r ← row i edit
     let who ← actor r.who
@@ -1968,43 +2025,14 @@ def committeeDecisionsNormRegressions (constitution : CnLawNormVerify.Snapshot)
       | _ => none
     return decide (ds.Perm expected) && ds.all fun d =>
       authority who d .undetermined .undetermined .undetermined == .established
-  let residual (edit : Norm → Norm) : Option Bool := do
-    let r ← row 4 edit
-    let who ← actor r.who
-    guard r.cond.isEmpty
-    let grantor ← actor (r.what.dropSuffix "授予的其他职权").toString
-    guard (r.what.endsWith "授予的其他职权")
-    return who == npcscOrgId && grantor == npcOrgId
-  let grant : AuthorityGrant :=
-    {grantId := "test-only-67", source := .specificDelegation, grantor := some npcOrgId,
-     grantee := npcscOrgId, allowedGranteeTypes := [orgTypeStandingCommittee], matters := ["example"],
-     territory := .dynamicDivision cnNationalTerritoryId, begins := 20200101, ending := none,
-     basis := {sourceKind := "synthetic", title := "fixture", citation := "fixture-only"}}
-  let request : AuthorityRequest :=
-    ⟨npcscOrgId,"example",20200102,.established,.established,.negated,false⟩
   [current.drop 17 == numbered 1,
    (article edition_2004).drop 16 == numbered 0,
    source.decode (some ∘ List.map Norm.quote) == some current,
-   war id == some true,
-   war (fun r => {r with cond := [recess,obligation ++ "或者" ++ invasion]}) == some true,
-   war (fun r => {r with cond := [recess,invasion ++ "并且" ++ obligation]}) == some false,
-   war (fun r => {r with cond := r.cond.drop 1}) == none,
-   authority npcscOrgId .declarationOfWarState .established .negated .undetermined == .undetermined,
    [0,2,3].all fun i => explicit i id == some true,
    explicit 0 (fun r => {r with who := "全国人民代表大会"}) == some false,
    explicit 2 (fun r => {r with what := "决定局部动员"}) == some false,
    explicit 3 (fun r => {r with what := "决定县进入紧急状态"}) == some false,
-   authority npcscOrgId (.emergency .subprovincial) .undetermined .undetermined .undetermined == .negated,
-   residual id == some true,
-   residual (fun r => {r with what := "全国人民代表大会常务委员会授予的其他职权"}) == some false,
-   assessOtherPower [] empiricalOrgs grant.grantId request == none,
-   assessOtherPower [{grant with grantor := some npcscOrgId}] empiricalOrgs grant.grantId request == none,
-   (assessOtherPower [grant] empiricalOrgs grant.grantId request).any fun | .authorized .. => true | _ => false,
-   assessOtherPower [grant] empiricalOrgs grant.grantId {request with matter := "other"} == some (.denied .outsideMatterScope),
-   assessOtherPower [grant,grant] empiricalOrgs grant.grantId request == none,
-   (assessOtherPower [grant] empiricalOrgs grant.grantId {request with inTerritory := .undetermined}).any fun | .undetermined .. => true | _ => false,
-   authority npcscOrgId .declarationOfWarState .negated .established .established == .negated,
-   authority npcscOrgId .declarationOfWarState .established .undetermined .established == .established]
+   authority npcscOrgId (.emergency .subprovincial) .undetermined .undetermined .undetermined == .negated]
 end CnLaw.Semantics.Constitution.CommitteeDecisions
 end
 
@@ -2638,6 +2666,16 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.currentTermBindingReview
     CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.currentTermBinding
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.CommitteeDecisions.warDecisionBindingReview
+    CnLaw.Semantics.Constitution.CommitteeDecisions.warDecisionBinding
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.CommitteeDecisions.otherPowerBindingReview
+    CnLaw.Semantics.Constitution.CommitteeDecisions.otherPowerBinding
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
