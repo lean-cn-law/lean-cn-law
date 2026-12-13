@@ -33,16 +33,17 @@ open CnLaw CnLaw.DatedReference CnLaw.Semantics.OrganizationAuthority
 /-! ## 第124条第1款：监察机关设立与旧法院条款移位 -/
 
 /-- 以2004年修正文本为此前版本见证，失效边界为2018年修正案施行日期；不声称这是此前全部历史版本。 -/
-def before2018 : ExternalEdition :=
+@[legal_model] def before2018 : ExternalEdition :=
   ⟨"constitution", "constitution_2004", 20040314, some (20180311, .superseded),
     "https://www.gjxfj.gov.cn/gjxfj/fgwj/flfg/webinfo/2004/03/1601761496924922.htm"⟩
 
 /-- 2018年3月11日修正文本是所核验的新版本。此来源和具体普通法律的生效日期分别处理。 -/
-def after2018 : ExternalEdition :=
+@[legal_model] def after2018 : ExternalEdition :=
   ⟨"constitution", "constitution_2018", 20180311, none,
     "https://www.cac.gov.cn/2018-03/22/c_1122572643.htm"⟩
 
 /-- 条款地址由具体版本、条号及第一款路径组成；2004第124条与2018第124条由不同版本区分。 -/
+@[legal_auxiliary "通用条款地址构造，仅组合输入版本、条号与第一款路径，不选择法律适用版本"]
 def firstParagraph (edition : ExternalEdition) (article : Nat) : ProvisionAddr :=
   ⟨edition.editionId, ⟨article, 0⟩, [1]⟩
 

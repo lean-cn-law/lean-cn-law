@@ -289,6 +289,7 @@ example : eighthItemScope .amended2018 .leadManageSupervision (fun _ _ => .undet
      scopeNote := "三类身份与权益是否正当或合法需要实际证据。" }, functionUniverse.filter (fun a => item .amended2018 stateCouncilOrgId a == some 12)⟩
 
 /-- 已有审核入口复用明确的各项绑定，避免另建第二份法源清单。 -/
+@[legal_auxiliary "按零基索引读取已经独立绑定的职权清单，供审核入口使用，不新增权限判断"]
 def councilFunctionBinding (i : Nat) : Option (CnLaw.LegalModel (List Function)) :=
   [functionBinding1, functionBinding2, functionBinding3, functionBinding4, functionBinding5, functionBinding6, functionBinding7, functionBinding8, functionBinding9, functionBinding10, functionBinding11, functionBinding12][i]?
 

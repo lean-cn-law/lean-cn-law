@@ -61,7 +61,8 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Co
 @[legal_model] def satisfiesExpressCeiling (e : Edition) (terms : Nat) :=
   (consecutiveCeiling e).map (fun n => decide (terms ≤ n))
 
-abbrev sameTerm := StandingCommitteeTerm.sameTerm
+/-- 复用届期相等的一般判断，由本条的解释关联确定适用机关。 -/
+@[legal_model] abbrev sameTerm := StandingCommitteeTerm.sameTerm
 
 @[legal_source] def termCeilingBindingSource : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨79,0⟩,"3"⟩
@@ -92,7 +93,7 @@ abbrev sameTerm := StandingCommitteeTerm.sameTerm
   ⟨{ source := termCeilingBindingSource, methods := [.literal]
      conclusion := "主席和副主席的每届任期同全国人大每届任期相同。"
      scopeNote := "任期相等，不推定实际起止。" },
-   StandingCommitteeTerm.sameTerm⟩
+   sameTerm⟩
 
 @[legal_model] def originalPresidentTermBinding : CnLaw.LegalModel (Option Nat) :=
   ⟨{ source := source1982Art79p3, methods := [.literal]

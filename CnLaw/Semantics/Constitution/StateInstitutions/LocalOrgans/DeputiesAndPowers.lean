@@ -152,7 +152,7 @@ example : statutoryElectionMatters = [.allocation,.method] := by decide
   quotation := "地方各级人民代表大会每届任期五年。"
 
 /-- 版本选择法源；相同条文的两个版本依然有各自的定位。 -/
-def termSource : Edition → CnLaw.LawSource.SourceText
+@[legal_model] def termSource : Edition → CnLaw.LawSource.SourceText
   | .enacted1982 => enactedTermSource
   | .amended1993 => amended1993TermSource
   | .amended2004 => amended2004TermSource
