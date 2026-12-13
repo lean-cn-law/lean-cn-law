@@ -13,6 +13,7 @@ Two primary modes:
    Examples:
      python3 scripts/repo_rsi_digest.py --repo lean-cn-law/lean-cn-law --hours 24
      python3 scripts/repo_rsi_digest.py --input-json snapshot.json --output digest.md
+     python3 scripts/repo_rsi_digest.py --baseline previous.json --json-out current.json
 
 2. GitHub Event Auto-Triage (`--triage-event` / `--triage-item`):
    Used by `.github/workflows/triage-and-label.yml` with built-in GITHUB_TOKEN.
@@ -419,6 +420,7 @@ def classify_pr(
             (f.startswith("CnLaw/Semantics/") and not f.startswith("CnLaw/Semantics/Shared/"))
             or f.startswith("CnLaw/Findings/")
             or f.startswith("CnLawNational/")
+            or f.startswith("data/semantic_coverage/")
             or f.startswith("corpus/")
             for f in norm_files
         )
@@ -519,12 +521,45 @@ def _extract_label_names(item: dict[str, Any]) -> list[str]:
 
 
 def _parse_iso_dt(value: str | None) -> datetime | None:
-    if not value:
+    if not isinstance(value, str) or not value:
         return None
     try:
         return datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError:
         return None
+
+
+class SnapshotTimestampError(ValueError):
+    """A snapshot timestamp cannot be used to compute the merge window."""
+
+
+_SNAPSHOT_TIMESTAMP_FORMAT = (
+    "YYYY-MM-DDTHH:MM:SS[.fraction] (T or space, 1 to 6 fractional digits if present) "
+    "with a whole-minute UTC offset (Z, ±HH, ±HHMM, or ±HH:MM)"
+)
+_SNAPSHOT_TIMESTAMP_RE = re.compile(
+    r"([0-9]{4}-[0-9]{2}-[0-9]{2})[T ]([0-9]{2}:[0-9]{2}:[0-9]{2})"
+    r"(?:\.([0-9]{1,6}))?(?:Z|([+-](?:[01][0-9]|2[0-3]))(?::?([0-5][0-9]))?)"
+)
+
+
+def _parse_snapshot_timestamp(value: object, field: str) -> datetime | None:
+    if value is None:
+        return None
+    match = _SNAPSHOT_TIMESTAMP_RE.fullmatch(value) if isinstance(value, str) else None
+    if match is None:
+        raise SnapshotTimestampError(f"{field}: expected {_SNAPSHOT_TIMESTAMP_FORMAT}, got {value!r}")
+
+    date, time, fraction, hours, minutes = match.groups()
+    # Canonicalize to the extended form supported by Python 3.10.
+    microseconds = (fraction or "").ljust(6, "0")
+    parsed = _parse_iso_dt(f"{date}T{time}.{microseconds}{hours or '+00'}:{minutes or '00'}")
+    if parsed is None:
+        raise SnapshotTimestampError(f"{field}: invalid calendar date or clock time in {value!r}")
+    try:
+        return parsed.astimezone(timezone.utc)
+    except OverflowError as exc:
+        raise SnapshotTimestampError(f"{field}: timestamp is out of UTC range: {value!r}") from exc
 
 
 @dataclass
@@ -553,6 +588,77 @@ class RSIMetrics:
     review_queue: dict[str, list[int]] = field(default_factory=dict)
     open_prs_mergeability_unknown: int = 0
     recommendations: list[str] = field(default_factory=list)
+    queue_changes: dict[str, Any] = field(default_factory=dict)
+
+
+def _validate_open_items(prs: Any, issues: Any) -> None:
+    """Validate queue evidence before any bool/int coercion or label filtering."""
+    seen: set[int] = set()
+    for kind, rows in (("PR", prs), ("Issue", issues)):
+        if not isinstance(rows, list):
+            raise ValueError("expected open_prs and open_issues lists")
+        for row in rows:
+            number = row.get("number") if isinstance(row, dict) else None
+            if type(number) is not int or number <= 0 or number in seen:
+                raise ValueError("expected unique positive numbers across open PRs and Issues")
+            seen.add(number)
+            if "isDraft" in row or (kind == "PR" and type(row.get("draft")) is not bool):
+                raise ValueError(f"expected a boolean draft field on PRs only (#{number})")
+            if kind == "Issue" and ("draft" in row or "pull_request" in row):
+                raise ValueError(f"unexpected PR fields on Issue #{number}")
+            labels = row.get("labels")
+            if not isinstance(labels, list):
+                raise ValueError(f"expected a labels list on #{number}")
+            for label in labels:
+                name = label.get("name") if isinstance(label, dict) else label
+                if not isinstance(name, str) or not name.strip():
+                    raise ValueError(f"invalid label on #{number}")
+
+
+def _queue_ids(data: dict[str, Any]) -> dict[str, set[int]]:
+    """Issues and PRs share one number space within a GitHub repository."""
+    def checked(numbers: list[int]) -> set[int]:
+        if any(type(n) is not int or n <= 0 for n in numbers) or len(set(numbers)) != len(numbers):
+            raise ValueError("expected unique positive GitHub numbers per queue")
+        return set(numbers)
+
+    queues = {}
+    for key, field_name in (("owner_decisions", "owner_decision_items"), ("legal_review", "legal_review_items")):
+        rows = data.get(field_name)
+        if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+            raise ValueError(f"expected {field_name} from --json-out")
+        queues[key] = checked([row.get("number") for row in rows])
+
+    # Older digests have only Ready/Draft counts. Never infer membership from counts.
+    if "review_queue" in data:
+        stages = data["review_queue"]
+        if not isinstance(stages, dict) or not all(isinstance(ids, list) for ids in stages.values()):
+            raise ValueError("invalid review_queue")
+        ready = checked([n for stage, ids in stages.items() if stage != "Draft" for n in ids])
+        drafts = checked(stages.get("Draft", []))
+        if ready & drafts or len(ready) != data.get("open_prs_ready") or len(drafts) != data.get("open_prs_draft"):
+            raise ValueError("inconsistent Ready or Draft PR identifiers")
+        queues["ready_prs"] = ready
+    return queues
+
+
+def compare_queues(metrics: RSIMetrics, previous: dict[str, Any]) -> dict[str, Any]:
+    """Compare membership at two instants, independently of merge lookback windows."""
+    if not isinstance(previous, dict) or previous.get("repo") != metrics.repo:
+        raise ValueError("expected --json-out for the same repository")
+    stamp = previous.get("generated_at")
+    before = _parse_snapshot_timestamp(stamp, "generated_at")
+    after = _parse_snapshot_timestamp(metrics.generated_at, "current generated_at")
+    if before is None or after is None or before >= after:
+        raise ValueError("expected an earlier --json-out timestamp with timezone")
+    if type(previous.get("window_hours")) is not int:
+        raise ValueError("expected window_hours from --json-out")
+    current = _queue_ids(vars(metrics))
+    queues = {}
+    for name, old in _queue_ids(previous).items():
+        new = current[name]
+        queues[name] = {"entered": sorted(new - old), "both": sorted(old & new), "left": sorted(old - new)}
+    return {"generated_at": stamp, "window_hours": previous["window_hours"], "queues": queues}
 
 
 def review_stage(pr: dict[str, Any]) -> str:
@@ -575,6 +681,8 @@ def review_stage(pr: dict[str, Any]) -> str:
         return "Legal review"
     if pr.get("approved_head"):
         return "Recheck before merge"
+    if pr.get("independent_converged_head") is True:
+        return "Independent audit converged"
     if pr.get("approval_seen"):
         return "Re-review updated head"
     return "Independent review"
@@ -587,17 +695,27 @@ def compute_rsi_metrics(
     window_hours: int = 24,
 ) -> RSIMetrics:
     """Compute deterministic RSI governance metrics from a repo snapshot dict."""
-    ref_now = now or _parse_iso_dt(snapshot.get("generated_at")) or datetime.now(timezone.utc)
-    ref_now = ref_now.replace(microsecond=0)
-    cutoff = ref_now - timedelta(hours=window_hours)
+    if now is None:
+        now = _parse_snapshot_timestamp(snapshot.get("generated_at"), "generated_at")
+        if now is None:
+            now = datetime.now(timezone.utc)
+    if now.utcoffset() is None:
+        raise SnapshotTimestampError("now: expected a timezone-aware datetime")
+    try:
+        ref_now = now.astimezone(timezone.utc).replace(microsecond=0)
+        cutoff = ref_now - timedelta(hours=window_hours)
+    except OverflowError as exc:
+        raise SnapshotTimestampError(
+            f"Merge window is out of range for reference time {now.isoformat()} and {window_hours} hours"
+        ) from exc
 
     open_prs: list[dict[str, Any]] = list(snapshot.get("open_prs", []))
     open_issues: list[dict[str, Any]] = list(snapshot.get("open_issues", []))
     merged_prs_all: list[dict[str, Any]] = list(snapshot.get("merged_prs", []))
 
     merged_recent = []
-    for pr in merged_prs_all:
-        merged_dt = _parse_iso_dt(pr.get("merged_at"))
+    for index, pr in enumerate(merged_prs_all):
+        merged_dt = _parse_snapshot_timestamp(pr.get("merged_at"), f"merged_prs[{index}].merged_at")
         if merged_dt is None or cutoff <= merged_dt <= ref_now:
             merged_recent.append(pr)
 
@@ -710,7 +828,7 @@ def compute_rsi_metrics(
 
     return RSIMetrics(
         repo=str(snapshot.get("repo", DEFAULT_REPO)),
-        generated_at=ref_now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        generated_at=ref_now.isoformat(timespec="seconds").replace("+00:00", "Z"),
         window_hours=window_hours,
         open_prs_total=len(open_prs),
         open_prs_ready=ready_count,
@@ -807,6 +925,28 @@ def render_rsi_markdown(metrics: RSIMetrics) -> str:
     for stage, numbers in sorted(metrics.review_queue.items()):
         links = [f"[#{n}](https://github.com/{metrics.repo}/pull/{n})" for n in sorted(numbers)]
         lines.append(f"- **{stage} ({len(numbers)})** " + ", ".join(links))
+    if changes := metrics.queue_changes:
+        lines.extend([
+            "", f"## Queue changes since `{changes['generated_at']}`", "",
+            "Two observations only. Items in both may have progressed. Leaving a queue does not prove resolution.",
+            "Ready covers all non-draft PRs. Label queues include Issues and PRs, including standing review threads.",
+        ])
+        if changes["window_hours"] != metrics.window_hours:
+            lines.append(f"Merge windows differ ({changes['window_hours']}h vs {metrics.window_hours}h). Throughput is excluded.")
+        if "ready_prs" not in changes["queues"]:
+            lines.append("Ready PR comparison unavailable. The baseline lacks review queue identifiers.")
+        lines.extend(["", "| Queue | Entered | In both | Left |", "| --- | --- | --- | --- |"])
+        names = {"owner_decisions": "Owner decisions", "legal_review": "Legal review", "ready_prs": "Ready PRs"}
+        for name, delta in changes["queues"].items():
+            cells = [names[name]]
+            path = "pull" if name == "ready_prs" else "issues"
+            for key in ("entered", "both", "left"):
+                ids = delta[key]
+                links = [f"[#{n}](https://github.com/{metrics.repo}/{path}/{n})" for n in ids[:5]]
+                if len(ids) > len(links):
+                    links.append("…")
+                cells.append(f"{len(ids)} {', '.join(links)}".rstrip())
+            lines.append("| " + " | ".join(cells) + " |")
     lines.append("")
     return "\n".join(lines)
 
@@ -1011,6 +1151,10 @@ query($owner:String!, $name:String!, $cursor:String) {
           pageInfo { hasNextPage }
           nodes { state author { login __typename } commit { oid } }
         }
+        reviews(last:50) {
+          pageInfo { hasPreviousPage }
+          nodes { state body author { login __typename } commit { oid } }
+        }
         commits(last:1) { nodes { commit { statusCheckRollup {
           state contexts(first:50) {
             pageInfo { hasNextPage }
@@ -1022,6 +1166,119 @@ query($owner:String!, $name:String!, $cursor:String) {
   }
 }
 """
+
+
+_AUDIT_TRACK = re.compile(
+    r"^- \*\*Track ([123]) [^*]+\*\*:?[ \t]+PASS"
+    r"((?:[ \t\u3000。\x00]+(?![ \t\u3000。\x00/／|｜]).*)?)$"
+)
+_AUDIT_SIGNATURE = re.compile(r"<sub>[^<>]*</sub>")
+_AUDIT_VERDICT = re.compile(r"^(?:\*\*|__)?VERDICT:")
+_AUDIT_CONVERGED = {
+    "VERDICT: CONVERGED", "**VERDICT: CONVERGED**", "__VERDICT: CONVERGED__",
+    "VERDICT: **CONVERGED**", "VERDICT: __CONVERGED__",
+}
+# Markdown emphasis uses underscores, which are outside the status word.
+_AUDIT_CONFLICT = re.compile(r"(?<![A-Z0-9a-z])(?:BLOCK|FAIL|CHANGES_REQUIRED)(?![A-Z0-9a-z])")
+_AUDIT_HIDDEN = re.compile(
+    r"^ {0,3}(?P<fence>(?P<mark>[`~])(?P=mark){2,})[^\n]*(?:\n|\Z)"
+    r"[\s\S]*?(?P<fence_end>^ {0,3}(?P=fence)(?P=mark)*[ \t]*$|\Z)"
+    r"|^ {0,3}(?i:<(?P<code>pre|code)(?=[\s>])[^>]*>[\s\S]*?"
+    r"(?P<code_end></(?P=code)[ \t]*>|\Z))[^\n]*"
+    r"|(?P<comment><!--[\s\S]*?)(?P<comment_end>-->|\Z)"
+    r"|^ {0,3}>[^\n]*(?:\n(?![ \t]*$| {0,3}#{1,6}(?:[ \t]|$))[^\n]+)*",
+    re.MULTILINE,
+)
+
+
+def _audit_verdict(body: str, head: str) -> str | None:
+    """Recognize a full-SHA heading, three ordered PASS lines and one final verdict.
+
+    Tables, HTML comments and an optional final signature are allowed.
+    Quoted or code examples cannot supply or complete a positive audit.
+    """
+    body = body.replace("\r\n", "\n").strip("\n")
+    incomplete = has_example = False
+
+    def hide(match: re.Match[str]) -> str:
+        nonlocal incomplete, has_example
+        if match["comment"]:
+            incomplete |= not match["comment_end"]
+            # Keep a boundary so visible fragments cannot form a marker across a comment.
+            return "\x00" + "\n" * match[0].count("\n") + "\x00"
+        has_example = True
+        if match["fence"]:
+            incomplete |= not match["fence_end"]
+        elif match["code"]:
+            incomplete |= not match["code_end"]
+        return ""
+
+    visible = _AUDIT_HIDDEN.sub(hide, body)
+    heading = visible.partition("\n")[0].rstrip(" \t\x00")
+    expected = f"### Independent 3-Track Audit (`{head}`)"
+    if heading.startswith("### Independent 3-Track Audit") and heading != expected:
+        return ""
+    if incomplete:
+        return None
+
+    lines = [line.lstrip("\x00").rstrip(" \t\x00") for line in visible.split("\n")]
+    lines = [line for line in lines if line]
+    if lines and _AUDIT_SIGNATURE.fullmatch(lines[-1]):
+        lines.pop()
+    verdicts = [line for line in lines if _AUDIT_VERDICT.match(line)]
+    if any(_AUDIT_CONFLICT.search(line) for line in verdicts):
+        return "CHANGES_REQUIRED"
+    if (
+        has_example or heading != expected or len(verdicts) != 1
+        or verdicts[0] not in _AUDIT_CONVERGED
+        or lines[-1] != verdicts[0]
+        or any(line.lstrip(" \t").startswith("<") for line in lines)
+    ):
+        return ""
+    tracks = [line for line in lines[1:-1] if line.startswith("- **Track ")]
+    if len(tracks) == 3 and all(
+        (match := _AUDIT_TRACK.fullmatch(line)) and match[1] == str(track)
+        and not _AUDIT_CONFLICT.search(match[2])
+        for track, line in enumerate(tracks, 1)
+    ):
+        return "CONVERGED"
+    return ""
+
+
+def _independent_converged_head(node: dict[str, Any], author: str | None) -> bool:
+    reviews = node.get("reviews") or {}
+    head = node["headRefOid"]
+    if (
+        not author or not re.fullmatch(r"[0-9a-f]{40}", head)
+        or reviews.get("pageInfo", {}).get("hasPreviousPage") is not False
+    ):
+        return False
+
+    # Ordinary follow-ups supersede old positive evidence but leave explicit objections active.
+    latest: dict[str, tuple[str, str | None]] = {}
+    unresolved: set[str] = set()
+    for review in reviews.get("nodes", []):
+        reviewer = review.get("author") or {}
+        login = reviewer.get("login")
+        state = review["state"]
+        if (
+            reviewer.get("__typename") != "User" or not login or login.casefold() == author.casefold()
+            or state == "PENDING" or (review.get("commit") or {}).get("oid") != head
+        ):
+            continue
+        key = login.casefold()
+        verdict = _audit_verdict(review.get("body") or "", head) if state == "COMMENTED" else ""
+        latest[key] = (state, verdict)
+        if verdict is None or verdict == "CHANGES_REQUIRED":
+            unresolved.add(key)
+        elif verdict == "CONVERGED":
+            unresolved.discard(key)
+
+    return (
+        not unresolved
+        and any(verdict == "CONVERGED" for _, verdict in latest.values())
+        and all(state != "CHANGES_REQUESTED" for state, _ in latest.values())
+    )
 
 
 def _review_metadata(node: dict[str, Any]) -> dict[str, Any]:
@@ -1039,14 +1296,19 @@ def _review_metadata(node: dict[str, Any]) -> dict[str, Any]:
               if c.get("status") == "COMPLETED" and c.get("conclusion") == "SUCCESS"}
     complete = not contexts.get("pageInfo", {}).get("hasNextPage")
     passed = complete and {"verify", "verify-national"} <= checks and rollup.get("state") == "SUCCESS"
+    changes_requested = node["reviewDecision"] == "CHANGES_REQUESTED" or any(
+        r["state"] == "CHANGES_REQUESTED" for r in opinions
+    )
     return {
         "mergeable": node["mergeable"],
         "approval_seen": bool(approvals),
         "approved_head": not reviews["pageInfo"]["hasNextPage"] and any(
             (r.get("commit") or {}).get("oid") == node["headRefOid"] for r in approvals
         ),
-        "changes_requested": node["reviewDecision"] == "CHANGES_REQUESTED" or any(
-            r["state"] == "CHANGES_REQUESTED" for r in opinions
+        "changes_requested": changes_requested,
+        "independent_converged_head": (
+            not changes_requested and not reviews["pageInfo"]["hasNextPage"]
+            and _independent_converged_head(node, author)
         ),
         "checks": "SUCCESS" if passed else "RECHECK",
     }
@@ -1098,6 +1360,7 @@ def fetch_live_snapshot(
     *,
     window_hours: int = 24,
     max_pr_file_fetches: int = 40,
+    validate_queues: bool = False,
 ) -> dict[str, Any]:
     """Fetch live open PRs, open Issues, and recently merged PRs from GitHub REST API."""
     now = datetime.now(timezone.utc).replace(microsecond=0)
@@ -1112,6 +1375,8 @@ def fetch_live_snapshot(
         token,
     )
     raw_open_issues = [item for item in raw_open_issues_all if "pull_request" not in item]
+    if validate_queues:
+        _validate_open_items(raw_open_prs, raw_open_issues)
 
     raw_closed_prs = _gh_paginate(
         f"{API_BASE}/repos/{repo}/pulls?{urlencode({'state': 'closed', 'sort': 'updated', 'direction': 'desc', 'per_page': 100})}",
@@ -1190,9 +1455,13 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--repo", default=DEFAULT_REPO, help="Target owner/repo")
     parser.add_argument("--hours", type=int, default=24, help="Lookback window in hours for merged PRs")
-    parser.add_argument("--input-json", type=Path, help="Read snapshot JSON offline instead of calling GitHub API")
+    parser.add_argument(
+        "--input-json", type=Path,
+        help=f"Read snapshot JSON offline. Timestamp format: {_SNAPSHOT_TIMESTAMP_FORMAT}.",
+    )
     parser.add_argument("--output", type=Path, help="Write Markdown digest to path (defaults to stdout)")
     parser.add_argument("--json-out", type=Path, help="Optionally write structured metrics JSON")
+    parser.add_argument("--baseline", type=Path, help="Compare queues with an earlier --json-out for the same repository")
     parser.add_argument("--max-pr-file-fetches", type=int, default=40, help="Cap live PR file-list API fetches")
     parser.add_argument("--triage-event", type=Path, help="Run GitHub Actions event triage from GITHUB_EVENT_PATH")
     parser.add_argument("--event-name", default="", help="GitHub Actions event name (issues / workflow_run / schedule)")
@@ -1205,6 +1474,17 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_arg_parser()
     args = parser.parse_args(argv)
 
+    if args.baseline:
+        if args.triage_event is not None or args.triage_item is not None:
+            parser.error("--baseline is for digest mode only")
+        try:
+            for output in (args.output, args.json_out):
+                if output and output.exists() and output.samefile(args.baseline):
+                    parser.error("write --output and --json-out separately from --baseline")
+            previous = json.loads(args.baseline.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            parser.error(f"--baseline: {error}")
+
     if args.triage_event is not None:
         token = _resolve_github_token()
         event_name = args.event_name or os.environ.get("GITHUB_EVENT_NAME", "")
@@ -1216,18 +1496,41 @@ def main(argv: list[str] | None = None) -> int:
         run_triage_item(args.repo, args.triage_item, token, dry_run=args.dry_run)
         return 0
 
+    # A first --json-out becomes the baseline for the next observation.
+    validate_queues = bool(args.baseline or args.json_out)
     if args.input_json is not None:
         snapshot = json.loads(args.input_json.read_text(encoding="utf-8"))
+        if not isinstance(snapshot, dict) or ("open_prs_total" in snapshot and "open_prs" not in snapshot):
+            parser.error("--input-json needs a raw snapshot. Pass prior --json-out metrics to --baseline")
+        if validate_queues:
+            try:
+                if _parse_snapshot_timestamp(snapshot.get("generated_at"), "generated_at") is None:
+                    raise ValueError("queue snapshot needs generated_at with timezone")
+                _validate_open_items(snapshot.get("open_prs"), snapshot.get("open_issues"))
+            except ValueError as error:
+                parser.error(f"--input-json {args.input_json}: {error}")
     else:
         token = _resolve_github_token()
-        snapshot = fetch_live_snapshot(
-            args.repo,
-            token,
-            window_hours=args.hours,
-            max_pr_file_fetches=args.max_pr_file_fetches,
-        )
+        try:
+            snapshot = fetch_live_snapshot(
+                args.repo,
+                token,
+                window_hours=args.hours,
+                max_pr_file_fetches=args.max_pr_file_fetches,
+                validate_queues=validate_queues,
+            )
+        except ValueError as error:
+            parser.error(f"GitHub snapshot: {error}")
 
-    metrics = compute_rsi_metrics(snapshot, window_hours=args.hours)
+    try:
+        metrics = compute_rsi_metrics(snapshot, window_hours=args.hours)
+    except SnapshotTimestampError as exc:
+        parser.error(f"{args.input_json}: {exc}" if args.input_json else str(exc))
+    if args.baseline:
+        try:
+            metrics.queue_changes = compare_queues(metrics, previous)
+        except ValueError as error:
+            parser.error(f"--baseline: {error}")
     markdown = render_rsi_markdown(metrics)
 
     if args.output is not None:

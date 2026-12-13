@@ -104,6 +104,16 @@ def is_open(row):
     return row.get("status") not in {"confirmed", "independent", "adopted", "decision"}
 
 
+GROUP_NAMES = ("premises", "pairs", "arithmetic", "references")
+
+
+def available(row, focus=""):
+    """Select unclaimed questions using the same status rules as the public queue."""
+    if not is_open(row) or (row.get("claimed") and row.get("status") != "reopened"):
+        return False
+    return not focus or any(focus in field for field in (row["dep"], row["title"], row["id"], *row.get("aliases", [])))
+
+
 def sample(pairs):
     buckets = defaultdict(list)
     for row in pairs:
@@ -177,7 +187,7 @@ def semantic_records(root, edition):
     result = []
     for x in candidates:
         p = proof[x["id"]]
-        title = x["refined_title"] or x["headline"]
+        title = p.get("scope_title") or x["refined_title"] or x["headline"]
         for zid in p.get("z3_finding_ids", []) + ([p["z3_finding_id"]] if p.get("z3_finding_id") else []):
             zlinks[zid].append(x["id"])
         name, line, num = p["location"]
@@ -206,8 +216,8 @@ def questions(root, semantic, pairs, numeric, texts):
         parts = [sources.pop(rid) for rid in ids if rid in sources]
         # Put each question in one place even if it appears in several scans.
         channels = item["source_channels"]
-        group = 2 if "national_z3_300" in channels else (
-            3 if item["id"].startswith("national_static_300:") else 0)
+        group = 2 if ("national_z3_300" in channels or "admin_regs_z3" in channels) else (
+            3 if (item["id"].startswith("national_static_300:") or item["id"].startswith("ji_static_audit:")) else 0)
         row = next((r.copy() for r in parts if r["id"] == primary), None)
         if not row:
             row = dict(title=item["citation_zh"], headline=item["title_zh"],

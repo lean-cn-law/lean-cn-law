@@ -25,14 +25,15 @@ lean-cn-law/
 │   ├── fetch_corpus.py     # 拉取官方条文并生成 SHA-256 清单
 │   ├── parsers.py          # 多格式解析器（单文件、逐条目录及无条号批复）
 │   ├── build_skeleton.py   # 生成 Lean 骨架、分块引用证明（allRefsOk_append）、reports/ 与 results/（含 --check）
-│   ├── build_defect_ledger.py # 汇总五通道并构建去重双桶统一缺陷账本 results/unified_defects_ledger.json（含 --check / --check-topic）
+│   ├── build_defect_ledger.py # 汇总七通道并构建去重双桶统一缺陷账本 results/unified_defects_ledger.json（含 --check / --check-topic）
 │   ├── build_site.py       # 合成双语研究报告、进度仪表盘、疑似漏洞复核中心与在线项目文档（含 --check / --check-topic）
 │   ├── repo_rsi_digest.py  # Owner RSI 治理健康度摘要与高信噪比 Issue/PR 标签分流引擎
 │   ├── sync_contributors.py # 汇总提交、PR、Issue 及讨论与逐行审查评论的作者，刷新网站与双语 README 贡献者墙
 │   ├── test_labor_corpus.py # 官网抓取范围及局部废止回归测试
 │   ├── tests/              # 官网正文抽取、民事语料防篡改、贡献者同步与仓库基建单元测试
 │   ├── lean_inventory.lean # 用 Lean 原生解析器及编译后声明元数据核对公开定理与审计清单
-│   └── verify.py           # 一键全量校验脚本
+│   ├── verify.py           # 核心核验套件（语料、测试、Lean 构建与公理审计）
+│   └── verify_all.py       # 本地全量验收入口，复用 CI 核验阶段
 ├── reports/                # 骨架审计统计 JSON（自动生成）
 ├── results/                # 对齐 lexifina/lean-us-law SCHEMA.md 的结构化缺陷表（自动生成）
 ├── docs/                   # 中英双语研究文档、分片映射（mapping/）、专题笔记（topics/<dept>/）、开发者指南与维护者手册（含 docs/en/）
@@ -134,20 +135,19 @@ UTF-8 JSON 输出含查询日期 `as_of` 和稳定排序的 `candidates`。每�
 ## 二、开发环境与一键校验流水线
 
 - **锁定 Lean 工具链**：参见根目录 [`lean-toolchain`](../lean-toolchain)（纯 Lean 4 `v4.36.0`，无 Mathlib 外部包依赖；必须保持 UTF-8 无 BOM + LF `\n` 换行）。
-- **Python 环境**：Python 3.10+（所有核心脚本仅依赖 Python 标准库，零第三方依赖）。
-- **Windows / WSL 环境注意**：在 Windows 开发机上，Lean 工具链位于 WSL（`~/.elan/bin`），请通过 `python scripts/verify.py` 统一调用，**切勿并发启动多个 `lake build` 进程**以免触发 Lake 文件锁冲突。
+- **Python 环境**：Python 3.10+（CI 使用 3.12）。
+- **Windows / WSL 环境注意**：在 Windows 开发机上，Lean 工具链位于 WSL（`~/.elan/bin`），请按下文顺序运行全量核验，**切勿并发启动多个 `lake build` 进程**以免触发 Lake 文件锁冲突。
 
-每次提交或提请审查前，请在仓库根目录依次运行：
+在专题分支上提交或提请审查前，请在仓库根目录安装固定版本的 Z3 依赖并运行全量验收。将 `<base-ref>` 替换为本次变更要比较的本地基线提交或引用。
 
 ```sh
-python scripts/build_skeleton.py --check
-python scripts/sync_registry.py --check-topic
-python scripts/build_site.py --check-topic
-python scripts/sync_contributors.py --check
-python scripts/verify.py
+python -m pip install -r scripts/search-requirements.txt
+python scripts/verify_all.py --base "<base-ref>"
 ```
 
-`scripts/verify.py` 会按序执行 8 项核验：
+在 `main` 上执行无基线核验时，安装相同依赖后运行 `python scripts/verify_all.py --no-base`。PR 的 CI 核验使用实际检出的合并提交的第一父提交 `HEAD^1`。
+
+`scripts/verify_all.py` 是全量验收入口，覆盖注册表、缺陷台账、站点、Z3 边界反例、贡献者墙、部门隔离冷构建、核心库与全国库。其中 `scripts/verify.py` 是核心核验套件，主要包括以下 8 项：
 1. 现行及历史语料整文件 SHA-256 核验（对比 `corpus/manifest.json`），逐一核对逐条语料目录中的所有文件；对 `fetch_corpus.SPECS` 中配置官方来源的文本，另行核对固定正文指纹及来源、版本元数据，并保留民事司法解释专项检查；
 2. `scripts/tests/` 单元测试套件；
 3. `build_skeleton.py --check` 与 `sync_contributors.py --check`（离线同步一致性检查）；
@@ -218,11 +218,11 @@ python scripts/verify.py
    - 新增研究发现与修法建议分别置于 `docs/findings-for-public.md`、`docs/amendment-proposals.md` 及英文版的 `<!-- phase:v0.3 -->` 分区；一、二期归档报告以 `v0.2.0` 标签为基准不可修改。
    - 不要在开发 PR 中混入 `site/public/` 图文公众报告；
    - 如修改了站点渲染的文档页面（`ROADMAP.md`、`CONTRIBUTING.md`、`developer-guide.md`、`maintainer-playbook.md`、`audit-log.md` 等），运行 `python scripts/build_site.py --exclude-phase3` 刷新对应 HTML；
-   - 依次跑通 `build_skeleton.py --check`、`sync_registry.py --check-topic`、`build_site.py --check-topic`、`sync_contributors.py --check` 与 `verify.py`。
+   - 按第二节的全量验收流程安装 Z3 依赖，并在仓库根目录以本次变更的比较基线运行 `python scripts/verify_all.py --base "<base-ref>"`。
 
 ### 路径 B：第三阶段批量流水线开发约束（M3.1–M3.6）
 
-- **专题 PR（零全局热点冲突）**：新增 `CnLaw/Semantics/<Dept>/...` 模块及分片映射（推荐写入 `docs/mapping/<dept>/<topic>.md` 与 `docs/en/mapping/<dept>/<topic>.md`，或对应的 `docs/mapping/<dept>.md`）即可，**无需**手工编辑 `CnLaw.lean`、`CnLaw/AxiomAudit.lean`、`docs/{,en/}legal-mapping.md`、`site/{,en/}research/phase-3.html`，也无需改写双语 README、STATUS 与门户首页的统计块。本地运行 `python scripts/sync_registry.py --check-topic`、`python scripts/build_site.py --check-topic` 与 `python scripts/verify.py` 即可在隔离状态下验证全量注册、公理依赖与页面渲染；合入 `main` 后，自动化流水线统一刷新全部自动生成文件。
+- **专题 PR（零全局热点冲突）**：新增 `CnLaw/Semantics/<Dept>/...` 模块及分片映射（推荐写入 `docs/mapping/<dept>/<topic>.md` 与 `docs/en/mapping/<dept>/<topic>.md`，或对应的 `docs/mapping/<dept>.md`）即可，**无需**手工编辑 `CnLaw.lean`、`CnLaw/AxiomAudit.lean`、`docs/{,en/}legal-mapping.md`、`site/{,en/}research/phase-3.html`，也无需改写双语 README、STATUS 与门户首页的统计块。按第二节安装 Z3 依赖，并在仓库根目录以专题 PR 的比较基线运行 `python scripts/verify_all.py --base "<base-ref>"` 完成全量验收；合入 `main` 后，自动化流水线统一刷新全部自动生成文件。
 
 面向全国性法律全集、行政法规与两高司法解释的自动化批量工程（详见 [`docs/ROADMAP.md`](ROADMAP.md)），须遵守四条架构红线：
 
@@ -394,10 +394,19 @@ python3 scripts/run_norm_llm_batch.py --corpora income_tax_law --out-jsonl rows.
 
 ### 1. 官方 Agent Skills 套件（`.agents/skills/`）
 
-仓库根目录 [`.agents/skills/`](../.agents/skills/README.md) 提供 6 个标准 `SKILL.md` 模块（`lean-cn-law-start`、`lean-cn-law-legal-review`、`lean-cn-law-formalize`、`lean-cn-law-domain-lead`、`lean-cn-law-pr-review`、`lean-cn-law-governance-rsi`），将本地校验命令、Project #1 查重与认领规范、零冲突专题 PR 边界与三维审查清单直接编入 AI 可执行的标准流程：
+通过[三句话提示词](../CONTRIBUTING.md)或[入口技能](../.agents/skills/lean-cn-law-start/SKILL.md)启动。命令、路径或协作约定变化时同步相关技能，并按[技能试用表](../.agents/skills/README.md)复测。
 
-- 贡献者向 Claude Code、Codex、Cursor、Antigravity、OpenCode、WorkBuddy、千问等工具粘贴 [`CONTRIBUTING.md`](../CONTRIBUTING.md) 中的三句话提示词即可启动分流；
-- 改动仓库目录结构、校验脚本或协作约定时，须同步更新受影响的 `.agents/skills/*/SKILL.md`，防止文档与 AI 实际执行漂移。
+- `python scripts/contribution_brief.py` 离线读取路线图里未完成的里程碑任务，复用按问题复核页面的去重数据。每类选一部法律，给出至多三个样本。跳过已复核、已认领且未重开的条目，优先回看异议。可加 `--focus 劳动` 按部门、标题或编号过滤本地样本。同一份输入用输出中的 `--seed` 重放同优先级选题。
+- 加 `--live` 后用已有 GitHub 凭据只读查询开放 Issue、含 Draft 的 PR、Discussion 和 Project #1。每个来源分别报告扫描量和活跃条目或 `unavailable`。离线、缺权限或结果不全时认领状态未知。选题摘要不写入看板。认领前查原帖与回复、卡片正文、在审差异及近期合入情况。
+- 把问题转成测试。前提争议对照两组假设，条文配对核对主体、触发条件和例外，金额检验等号和两侧，引用核对来源与目标版本。法源与模型分别核查，已有相关 PR 或讨论时优先沿原处推进。
+- `--focus` 同时按标题筛选显示的 GitHub 条目。加 `--json` 可取全部活跃条目和元数据。历史改动请求可能已经解决。查重也要看已合入 PR 的评审，例如 `gh pr view 1730 -R lean-cn-law/lean-cn-law --json reviews,comments,files`。
+
+[批量法学备料](review/README.md)复用同一问题队列。在以下两条命令之间，让已授权的法学 AI、MCP 或知识库按题目返回含 `id`、`key`、`assessment`、`reason`、`sources` 的 JSONL。用[复核试点](https://lean-cn-law.com/pilot.html)导入生成的 `notes.json`，逐题核对。工具备料与本人判断分开保存。
+
+```sh
+python scripts/review_exchange.py export --focus 劳动合同法 --limit 3 -o build/questions.jsonl
+python scripts/review_exchange.py import build/questions.jsonl build/results.jsonl --tool "示例工具 2026-12-13" -o build/notes.json
+```
 
 ### 2. 反隐藏冲突铁律（The No-Hiding Rule）
 
@@ -537,7 +546,7 @@ gh project item-edit --id "$draft" --title "[PR #$pr] $original" --body "$(cat u
 check_card
 ```
 
-跟进时重查 PR 和卡片，核对编号、双向链接与最新提交。进入法学复核阶段可执行 `set_choice Status 'Legal Review / 待法学复核'`，其余审阅期间保持 `In Progress / 进行中`。合入后执行 `set_choice Status 'Done / 已完成'` 并调用 `check_card` 回读；关闭未合入时先核实原因。
+跟进时重查 PR 和卡片，核对编号、双向链接与最新提交。进入法学复核阶段可执行 `set_choice Status 'Legal Review / 待法学复核'`，其余审阅期间保持 `In Progress / 进行中`。合入后仍有法学问题时保留待复核。只有代码已合入且验收和复核事项都已处理，才执行 `set_choice Status 'Done / 已完成'` 并调用 `check_card` 回读；关闭未合入时先核实原因。
 
 ### 精确有理数、按比例分配与多顺位清偿瀑布内核（Issue #1313）
 

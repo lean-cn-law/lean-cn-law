@@ -9,7 +9,7 @@ This playbook guides repository maintainers and AI coding agents through PR tria
    - Leave concrete, actionable guidance in a single maintainer comment (e.g., splitting out illustrated public reports or eliminating global `maxRecDepth` overrides) and wait for the contributor to mark the PR `Ready for review`.
 2. **Separate Dev PRs from Public Reports, Enforce Batch Granularity & Isolate Hotspots**
    - Engineering and formalization PRs (`corpus/`, `CnLaw/`, `scripts/`, `docs/mapping/`) must **not** bundle illustrated public reports (`site/public/`). Keep popular-science reports in dedicated PRs or issues so formal verification never stalls on editorial layout.
-   - **Thematic batching & zero-conflict isolation**: Guide contributors to batch related provisions of the same statute, chapter, or legal topic into one thematic PR or a Stacked PR chain (except when proving an independent statutory defect or fixing a targeted bug). Direct task claiming to [GitHub Projects](https://github.com/orgs/lean-cn-law/projects/1) and design debates to [GitHub Discussions](https://github.com/lean-cn-law/lean-cn-law/discussions) instead of single-article claim Issues. Topic PRs touch only their own modules and `docs/{,en/}mapping/<dept>/` shards—never global generated registries—and pass `--check-topic` cleanly.
+   - **Thematic batching & zero-conflict isolation**: Guide contributors to batch related provisions of the same statute, chapter, or legal topic into one thematic PR or a Stacked PR chain (except when proving an independent statutory defect or fixing a targeted bug). Direct task claiming to [GitHub Projects](https://github.com/orgs/lean-cn-law/projects/1) and design debates to [GitHub Discussions](https://github.com/lean-cn-law/lean-cn-law/discussions) instead of single-article claim Issues. Topic PRs touch only their own modules and `docs/{,en/}mapping/<dept>/` shards—never global generated registries—and follow the full local verification in Section 4.
 3. **Preserve Published Archive Purity**
    - Place incremental documentation updates below the active stage marker in `docs/findings-for-public.md`, `docs/amendment-proposals.md`, and `docs/legal-mapping.md` (both ZH and `docs/en/`), preferring departmental shards under `docs/{,en/}mapping/<dept>/`.
    - Confirm before merge that frozen Phase-1 and Phase-2 research and public archive HTML files remain free of unintended diffs against `main`.
@@ -70,21 +70,18 @@ To keep fast-moving community PRs flowing without compromising rigor, each subst
 
 ## 4. Local Verification, Releases & Status Page Maintenance
 
-1. **No concurrent `lake build` in WSL**: Always run `python scripts/verify.py` sequentially to avoid Lake lock contention.
+1. **No concurrent `lake build` in WSL**: Run the full verification below as one process to avoid Lake lock contention.
 2. **Protect untracked local folders**: Run `git status -sb` before staging and **never use `git add -A` or `git add .`**; always pass explicit file paths (`git add -- <paths...>`) so local untracked folders (such as `xhs_promo/`) are never staged.
 3. **LF line endings & GFM HTML-block blank line**:
    - Normalize edited files to LF (`\n`) and assert zero CRLF bytes before committing.
    - Always keep a blank line immediately after raw HTML blocks (`</table>` or `<!-- contributors:end -->`) in Markdown files so following Markdown lists render properly in GitHub Flavored Markdown.
 4. **PowerShell Python tip**: Pipe single-quoted here-strings (`@' ... '@ | python -`) instead of multi-line double-quoted `python -c "..."` strings to avoid quote stripping.
-5. **Standard local verification sequence**:
+5. **Standard full verification**. Run from the repository root and replace `<base-ref>` with the local commit or ref you want to compare the topic PR against.
    ```sh
-   python scripts/build_skeleton.py --check
-   python scripts/sync_registry.py --check-topic
-   python scripts/build_site.py --check-topic
-   python scripts/sync_contributors.py --check
-   python scripts/check_department_builds.py
-   python scripts/verify.py
+   python -m pip install -r scripts/search-requirements.txt
+   python scripts/verify_all.py --base "<base-ref>"
    ```
+   On `main`, use `python scripts/verify_all.py --no-base` to verify without a comparison base. The `verify` and `verify-national` CI gates call stages of the same entry point. For PR checks, CI uses the checked-out merge commit's first parent (`HEAD^1`) as the comparison base.
 6. **Post-merge production checks**: After pushing or merging to `main`, confirm all three workflows complete with `success`:
    - `Verify Lean 4 Formalization & Corpus Sync` (`.github/workflows/ci.yml`)
    - `Sync Contributors Wall` (`.github/workflows/contributors.yml`)
@@ -117,10 +114,10 @@ On success, standard output contains a UTF-8 JSON object with the review date, t
 
 ## 5. Automated Contributor Wall & Scalable Tooling Governance
 
-1. **Equal & Dynamic Contributor Wall**:
-   - [`scripts/sync_contributors.py`](../../scripts/sync_contributors.py) collects the authors of commits, issues, and PRs, along with commenters in issue and PR conversations and inline code reviews. It reads each comment’s author field, filters bots and accounts listed in `exclude` in [`site/assets/contributors.json`](../../site/assets/contributors.json), sorts by `@handle` (case-insensitive), and updates [`README.md`](../../README.md) and [`README_EN.md`](../../README_EN.md).
-   - New conversation comments trigger a refresh. Inline review comments on PRs from forks are picked up on the next push to `main` or the daily refresh.
-   - Content pages in `site/` load contributors dynamically via [`site/assets/app.js`](../../site/assets/app.js) from `site/assets/contributors.json`, eliminating manual edits across HTML files.
+1. **Equal recognition**
+   - [Contributor sync](../../scripts/sync_contributors.py) includes identifiable main and PR commit authors, co-authors and committers, even for unmerged PRs. Issues, PRs, formal reviews, commit comments, conversation and inline comments, Discussion posts, comments and replies all count. Public Project #1 card creators and draft authors count too. Assignment alone does not identify a contributor.
+   - A live refresh uses GitHub authentication and reads only public board data anonymously. On a board outage, keep previous credits and retry on the next refresh. A push to main or the daily run catches events without a direct trigger. Offline `--check` verifies the two README tables against [contributors.json](../../site/assets/contributors.json).
+   - The site footer uses the same list. Each account appears once in alphabetical order, excluding bots and explicit exclusions. Test with `python -m unittest discover -s scripts/tests -p test_sync_contributors.py`.
 2. **Live Metrics & Issue Closure**:
    - Phase-2 research report counts in `scripts/build_site.py` are computed dynamically via `compute_repo_metrics()` from `reports/skeleton_audit.json` and `CnLaw/AxiomAudit.lean`. When adding new formal modules, update the module narrative, homepage card summary, and [`docs/en/audit-log.md`](audit-log.md).
    - Before closing an associated Issue, verify that all promised articles and theorems are landed on `main`, and post a concise thank-you summary in the Issue thread.
@@ -142,15 +139,17 @@ On success, standard output contains a UTF-8 JSON object with the review date, t
      - **`good-first-review`**: Highlights self-contained review items suited for newcomers.
 
 3. **Recursive Self-Improvement (RSI) Governance Cycle**
-   - Owners and lead maintainers periodically (recommended weekly or at milestone transitions) run [`.agents/skills/lean-cn-law-governance-rsi/SKILL.md`](../../.agents/skills/lean-cn-law-governance-rsi/SKILL.md) together with `python3 scripts/repo_rsi_digest.py --repo lean-cn-law/lean-cn-law --hours 168`.
-   - **Diagnose → Root-Cause Fix**: Measure high-value throughput vs. low-value busywork (single-article PR spam, duplicate claims, hotspot merge churn), flag PR/Issue pileups and real milestone bottlenecks, and convert any pain point occurring twice into a permanent structural upgrade (script/CI, workflow/label, official Agent Skill, template/Project schema, or `docs/decisions.md`) rather than repetitive manual heroics.
-   - **3-Minute Owner Digest**: Surface only the **2–3 highest-leverage strategic decisions** for human Owners, log confirmed choices in [`docs/decisions.md`](../decisions.md), and re-verify metrics in the next cycle.
+   - Follow the [governance skill](../../.agents/skills/lean-cn-law-governance-rsi/SKILL.md). Start with `python scripts/repo_rsi_digest.py --hours 168 --json-out build/first.json`. Next cycle use `--baseline build/first.json --json-out build/second.json` with the same command and window. Keep dated files locally. Only raw input snapshots belong in `--input-json`.
+   - Check new, shared and departed IDs against actual threads and commits. Leaving a queue may mean relabeling or a return to draft. Use `python scripts/contribution_brief.py --live` and `python scripts/review_ledger.py --pending` to follow up on public feedback.
+   - Fix a recurring bottleneck, replay a previous case and a new one, and leave results and next checks on the original PR or card. Ask for up to three decisions only when needed. Record confirmed decisions in [the decision log](../decisions.md).
 
 4. **Public Report & Editorial Visual Restraint**:
    - **Book-editorial restraint**: Follow the portal's `Noto Serif SC` + `Cormorant Garamond` aesthetic; avoid AIGC-style promo stat cards, never bake titles inside SVG graphics (place titles in `<figcaption>`), and avoid dense fine-print explanatory manuals inside figures or prose (match [`site/figures/labor-severance-cliff.svg`](../../site/figures/labor-severance-cliff.svg)).
    - **Accessible, confident narrative**: Public reports serve general readers with no codebase context—explain background clearly, avoid internal code jargon and strained analogies, showcase only Lean-4-proved solid conclusions, and omit repetitive defensive boilerplate.
 
 ## Legal review ledger
+
+For a forwarded note, confirm the exact publishable wording and attribution with the reviewer. Return the public link and eventual outcome. Retain private messages and machine notes outside the ledger. Follow the [review rules](../review/README.md) for an independent decision. For suspected false positives, trace the shared assumption, replay the original and a valid case, and report all affected IDs, unchanged controls and outstanding objections.
 
 Use the [ledger](../../reports/national_300_semantic_audit/review-ledger.md) to look up a candidate, its model and comments. Run `python scripts/review_ledger.py --pending` with GitHub access to list unlinked comments on #442–449. Verify the cited department and candidate ID before recording a link and a brief paraphrase in `results/national_300_semantic_audit/review_events.jsonl`. Keep earlier events. Use `claim`, `opinion`, `objection`, `revision` or `decision`. The last two require a reviewed PR reference. Include the changed premise and disposition in the note. A link to a claim or proof alone leaves the legal classification open. Regenerate with `python scripts/review_ledger.py`, then run it with `--check`.
 

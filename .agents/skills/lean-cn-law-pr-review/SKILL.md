@@ -9,6 +9,8 @@ description: "Independent read-only 3-track PR audit workflow for lean-cn-law/le
 
 ## 一、审前边界与安全预检（Read-Only）
 
+没有指定 PR 时，用 `python scripts/repo_rsi_digest.py --hours 168` 识别需要独立审查或修订后复核的 Ready PR，结合个人专长与积压时间选一项。读关联 Issue、Discussion 的实质异议及未解决的 review thread，指出本次变更如何处理原问题。先记下 base、head 和已有批准指向的提交，给结论前重查 head。材料不足时只交付已核范围、阻塞项与所需证据。单项专业意见可以独立提交，完整结论须覆盖全部差异。仅在有授权时对外发布。
+
 1. **只读独立原则**：审查者不得参与该 PR 的代码编写；本技能执行期间**严禁修改仓库文件、提交代码或推送分支**。
 2. **尊重 `Draft` PR**：若目标 PR 仍为 `Draft`，严禁合入、关闭或接管；仅可在评论区一次性给出清晰建议并等待作者转为 `Ready for review`。
 3. **外部 Fork CI 安全审查**：若 PR 来自外部 Fork 且工作流处于 `action_required`，必须先完整通读 diff，确认无恶意 `.github/workflows/` 改动、无越权脚本或隐藏外连，再建议维护者放行 CI。
@@ -32,9 +34,11 @@ description: "Independent read-only 3-track PR audit workflow for lean-cn-law/le
 
 ### Track 1：法条忠实度、反隐藏冲突与术语相对性（Statutory Fidelity + No-Hiding）
 - [ ] **原文逐字与版本准确**：条文引文、生效日期、局部废止状态（`Status.repealed`）与 `corpus/` 及官方来源逐字一致，无编造、无删改。
+- [ ] **警惕 MCP 案号识别的幻觉**：若作者或审查过程用到了法学检索 MCP，**严禁据 `recognize_case_numbers` 一类案号识别工具的输出认定案号真实性**——实测它可能把编造案号解析成无关真实案件（已复现；也可能返回空字段，空结果与失败不可区分；详见 [`../lean-cn-law-legal-review/legal-mcp-probe.md`](../lean-cn-law-legal-review/legal-mcp-probe.md) §二）；案号必须回官方渠道逐字核对。
 - [ ] **反隐藏冲突铁律（No-Hiding Rule）**：作者是否为了凑出“通过的正面定理”，擅自添加了法定原文不存在的前置假设、收窄输入域或裁剪边界，从而掩盖了真实的边界真空、算术/罚则倒挂或跨法冲突？是否存在 `True`、`1 = 1` 或假设内循环预设矛盾的假定理？
 - [ ] **法律术语相对性（Legal Term Relativity）**：是否把不同法律/部门法中同名异义的中文术语（如善意、占有、亲属、重大损失、经营者等）强行共用为同一全局类型，而未按具体法条限定作用域？
 - [ ] **配套规范联核与诚实定性**：新增漏洞结论是否已核查生效司法解释、行政法规、部门规章及登记提交材料规范？存在多重合法解释时是否通过 [`CnLaw/Kernel/Interpretation.lean`](../../../CnLaw/Kernel/Interpretation.lean) 并列建模？是否诚实区分 `legislativeDefect` / `interpretiveGap` / `constructiveLeave`？
+- [ ] **全国法律专题登记**。对 `data/semantic_coverage/` 的每条增量，核查法条、版本、适用条件与实际定理结论的对应关系。用原文独立推导一个会改变结论的边界或例外，排除仅证明编号、照抄定义、遗漏要件或把同一通用结论换名登记的情况。区分补录旧成果、新模型及既有模型修正。
 - [ ] **版权与 DMCA 防火墙**：绝对不含受著作权保护的商业专著、《理解与适用》出版文字或商业数据库抓取片段。
 
 ### Track 2：纯内核确定性与专题 PR 隔离（Pure Kernel + Topic-PR Isolation）
