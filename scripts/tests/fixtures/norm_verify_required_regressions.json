@@ -574,5 +574,27 @@
         "declaration": "NormSemanticsPilot.constitution"
       }
     ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.LegislativePowers.amendmentProposalModelBindingReview",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.LegislativePowers.amendmentProposalModelBinding"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.LegislativePowers.adoptionVoteModelBindingReview",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.LegislativePowers.adoptionVoteModelBinding"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
   }
 ]

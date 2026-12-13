@@ -275,3 +275,7 @@ def standingCommitteeScope : CnLaw.LegalModel.ScopeBinding Level where
 | 数量/期限 | `currentTermBindingReview`、`ordinaryElectionBindingReview` | 错届期、历月/日与日期触发差异 | 老版结构化数据待核验 |
 | 效果/术语 | `departmentIssuingBindingReview`、`responsibilityBindingReview` | 错范围、负责换为负责并报告 | 逐法适用证据不可省略 |
 | 解释/外部事实 | `minorityRepresentationBindingReview` | 缺证、常量模型负控；不同候选读法及授权选择另有合成控制 | 不宣称存在已经证实的有权解释冲突 |
+
+### 第9批：第64条结构化提议、表决与引句部分覆盖
+
+按款将法源移至首次实际绑定处，复用源只声明一次；人大立法及监察委员会的文件头、模型和证明注释参考票据时效专题的可读性安排。第64条新增两组17项发现式独立审核：`amendmentProposalModelBindingReview` 核验实际提议机关、析取及五分之一阈值；`adoptionVoteModelBindingReview` 核验第二款全体代表严格过半数的实际结构字段，并明确第一款通过门槛只有引句保留，不冒充结构化通过。合成错机关、错分母、析取改合取、阈值变化、未知表达、缺记录、错版均有回归。实际将普通议案严格过半改为半数以上，普通模型编译通过，而生成独立核验失败；恢复后通过。仍区分独立出席门槛与票数门槛。27组300项发现式审核，97项待审核，23项待来源/版本；没有新增宪法条文。

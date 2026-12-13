@@ -1094,6 +1094,72 @@ private def assessed (m : String) : FactStatus :=
 #guard otherPower npcscOrgId "fixture-A" (some assessed) = .negated
 
 end Listed
+/-- 第64条第1款提议条件：实际结构字段与独立计数模型比较，不借引句填充通过条件。 -/
+def _root_.CnLaw.Semantics.Constitution.LegislativePowers.amendmentProposalModelBindingReview
+    (model : CnLaw.LegalModel (Bool → Nat → Nat → Bool))
+    (snapshot : CnLawNormVerify.Snapshot) : List Bool :=
+  let compare (data : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Bool := do
+    let [n] ← (lookup model.provision data).decode some | none
+    let r := edit n
+    guard (r.quote == model.quotation && clean r && r.kind == .procedure && r.what == "提议修改宪法")
+    let disjunction ← match r.who with
+      | "全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表" => some true
+      | "全国人民代表大会常务委员会并且五分之一以上的全国人民代表大会代表" => some false
+      | "全国人民代表大会常务委员会或者四分之一以上的全国人民代表大会代表" => some true
+      | _ => none
+    let divisor ← if r.amt == "五分之一以上" && !(r.who.contains "四分之一") then some 5
+      else if r.amt == "四分之一以上" && r.who.contains "四分之一" then some 4 else none
+    return [true,false].all fun committee => [0,1,4,5,6,10,20,21].all fun n =>
+      [0,5,10,20].all fun total =>
+        let deputy := total > 0 && n ≤ total && total ≤ n * divisor
+        model.expected committee n total == (if disjunction then committee || deputy else committee && deputy)
+  let check := compare snapshot
+  [check id == some true,
+   check (fun r => {r with who := r.who.replace "或者" "并且"}) == some false,
+   check (fun r => {r with who := r.who.replace "五分之一" "四分之一", amt := "四分之一以上"}) == some false,
+   check (fun r => {r with amt := ""}) == none,
+   check (fun r => {r with who := ""}) == none,
+   compare {snapshot with items := []} id == none,
+   compare {snapshot with edition := "2004-03-14"} id == none]
+
+/-- 第64条表决：区分第一款仅引句保留的通过规则与第二款的完整结构字段。 -/
+def _root_.CnLaw.Semantics.Constitution.LegislativePowers.adoptionVoteModelBindingReview
+    (model : CnLaw.LegalModel (Motion → CnLaw.Organization.OrgId → Nat → Nat → Bool))
+    (snapshot : CnLawNormVerify.Snapshot) : List Bool :=
+  let compare (data : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Bool := do
+    let [companion] := model.supporting | none
+    let [n] ← (lookup companion.provision data).decode some | none
+    let r := edit n
+    guard (r.quote == companion.quotation && clean r && r.kind == .procedure)
+    let actor ← if r.who == "全国人民代表大会" then some npcOrgId
+      else if r.who == "全国人民代表大会常务委员会" then some npcscOrgId else none
+    let inclusive ← if r.what == "以全体代表的过半数通过法律和其他议案" && r.amt == "过半数" then some false
+      else if r.what == "以全体代表的半数以上通过法律和其他议案" && r.amt == "半数以上" then some true else none
+    return [npcOrgId,npcscOrgId].all fun who => [0,1,3,4,5,6,7].all fun yes =>
+      [0,5,6].all fun total => model.expected .lawOrOtherBill who yes total ==
+        (who == actor && total > 0 && yes ≤ total && (if inclusive then yes + yes ≥ total else yes + yes > total))
+  let quoted (data : CnLawNormVerify.Snapshot) : Option Bool := do
+    let [n] ← (lookup model.provision data).decode some | none
+    guard (n.quote == model.quotation && clean n && n.kind == .procedure &&
+      n.what == "提议修改宪法" && n.amt == "五分之一以上")
+    -- 通过门槛不在该记录结构字段中：只验证引句明确保留的数学判断。
+    let text := "并由全国人民代表大会以全体代表的三分之二以上的多数通过。"
+    guard (n.quote.endsWith text)
+    return [npcOrgId,npcscOrgId].all fun who => [0,1,3,4,5,6,7].all fun yes =>
+      [0,5,6].all fun total => model.expected .constitutionalAmendment who yes total ==
+        (who == npcOrgId && total > 0 && yes ≤ total && yes + yes + yes ≥ total + total)
+  let check := compare snapshot
+  [check id == some true,
+   check (fun r => {r with what := "以全体代表的半数以上通过法律和其他议案", amt := "半数以上"}) == some false,
+   check (fun r => {r with who := "全国人民代表大会常务委员会"}) == some false,
+   check (fun r => {r with what := "以出席代表的过半数通过法律和其他议案"}) == none,
+   check (fun r => {r with amt := ""}) == none,
+   compare {snapshot with items := []} id == none,
+   compare {snapshot with edition := "2004-03-14"} id == none,
+   quoted snapshot == some true,
+   (lookup model.provision snapshot).decode (vote false 4 6) == none,
+   quoted {snapshot with items := []} == none]
+
 end NormSemanticsPilot.LegislativeFixtures
 end
 
