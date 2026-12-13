@@ -13,12 +13,6 @@
   },
   {
     "law_id": "cn_04_063",
-    "article": "19",
-    "module": "CnLaw.Semantics.Administrative.TraditionalChineseMedicine.Advertising",
-    "theorem": "CnLaw.Semantics.TCM.Advertising.publication_edges"
-  },
-  {
-    "law_id": "cn_04_063",
     "article": "57",
     "module": "CnLaw.Semantics.Administrative.TraditionalChineseMedicine.Advertising",
     "theorem": "CnLaw.Semantics.TCM.Advertising.revoke_iff"
@@ -40,18 +34,6 @@
     "article": "57",
     "module": "CnLaw.Semantics.Administrative.TraditionalChineseMedicine.Advertising",
     "theorem": "CnLaw.Semantics.TCM.Advertising.refer_iff"
-  },
-  {
-    "law_id": "cn_04_063",
-    "article": "57",
-    "module": "CnLaw.Semantics.Administrative.TraditionalChineseMedicine.Advertising",
-    "theorem": "CnLaw.Semantics.TCM.Advertising.publication_cases"
-  },
-  {
-    "law_id": "cn_04_063",
-    "article": "57",
-    "module": "CnLaw.Semantics.Administrative.TraditionalChineseMedicine.Advertising",
-    "theorem": "CnLaw.Semantics.TCM.Advertising.application_edges"
   },
   {
     "law_id": "cn_04_063",

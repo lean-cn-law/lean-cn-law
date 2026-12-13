@@ -18,11 +18,13 @@ open CnLaw CnLaw.Organization
   quotation := "医疗机构发布中医医疗广告，应当经所在地省、自治区、直辖市人民政府中医药主管部门审查批准；未经审查批准，不得发布。发布的中医医疗广告内容应当与经审查批准的内容相符合，并符合《中华人民共和国广告法》的有关规定。"
 
 /-- 核验的是所在地省级中医药主管部门的批准。只有已批准才比较内容。 -/
-@[legal_model] inductive Review where
+@[legal_model, legal_non_action] inductive Review where
   | unapproved
   | approved (matchesContent : FactStatus)
   | unknown
   deriving DecidableEq
+
+attribute [legal_auxiliary "批准事实尚未核定的证据状态，条文未明列"] Review.unknown
 
 /-- 医疗机构拟发布中医医疗广告时，第十九条所列条件是否齐备。 -/
 @[legal_model] def compliant (review : Review) (adLawCompliant : FactStatus) : FactStatus :=
@@ -49,7 +51,7 @@ theorem approval_limits (a : FactStatus) :
     (compliant .unknown a = .undetermined ↔ a ≠ .negated) := by
   cases a <;> decide
 
-theorem publication_edges :
+example :
     compliant (.approved .established) .established = .established ∧
     compliant (.approved .established) .negated = .negated ∧
     compliant (.approved .undetermined) .established = .undetermined ∧
@@ -58,6 +60,25 @@ theorem publication_edges :
 @[legal_source] def art57p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_063", "2017-07-01", ⟨57, 0⟩, "1"⟩
   quotation := "违反本法规定，发布的中医医疗广告内容与经审查批准的内容不相符的，由原审查部门撤销该广告的审查批准文件，一年内不受理该医疗机构的广告审查申请。"
+
+/-- 两条明示的批准与内容比对情形。已获批但比对未定仍可输入，不列作法定词项。 -/
+@[legal_model] def reviewStates : LegalModel (List Review) :=
+  ⟨{ source := art19
+     methods := [.literal, .systematic]
+     conclusion := "区分未经审查批准、已批准且内容相符、已批准但内容不符。"
+     scopeNote := "限中医医疗广告的批准与内容比对，不判断是否已发布。"
+     supporting := [⟨art57p1, .relatedProvision, "明示与经审查批准的内容不相符的情形。"⟩]
+     externalFacts := ["批准效力及内容比对结果须另行核定。"] },
+   [.unapproved, .approved .established, .approved .negated]⟩
+
+@[legal_model] def reviewMapping : LegalModel.EnumerationMapping reviewStates :=
+  { entries := [("未经审查批准", [.unapproved]),
+      ("与经审查批准的内容相符合", [.approved .established]),
+      ("与经审查批准的内容不相符", [.approved .negated])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by exact List.Perm.refl _ }
 
 /-- published 指该医疗机构已发布该中医医疗广告。输出为原审查部门应撤销该文件。 -/
 @[legal_model] def revoke (published : FactStatus) (r : Review) : FactStatus :=
@@ -140,8 +161,8 @@ theorem refer_iff (p : FactStatus) (r : Review) (o : FactStatus) :
       p = .established ∧ (r = .unapproved ∨ o = .established) := by
   cases r <;> cases o <;> simp [refer, FactStatus.and_eq_established_iff, FactStatus.or]
 
-/-- 合成对照：不发布、未获批发布、内容不符、另项违法、证据不足。 -/
-theorem publication_cases :
+/- 合成对照：不发布、未获批发布、内容不符、另项违法、证据不足。 -/
+example :
     revoke .negated (.approved .negated) = .negated ∧
     revoke .established .unapproved = .negated ∧
     refer .established .unapproved .negated = .established ∧
@@ -151,7 +172,7 @@ theorem publication_cases :
     revoke .established .unknown = .undetermined ∧
     refer .established .unknown .negated = .undetermined := by decide
 
-theorem application_edges :
+example :
     refuse .established (.approved .negated) .established (some (-1)) = .negated ∧
     refuse .established (.approved .negated) .established (some 0) = .established ∧
     refuse .established (.approved .negated) .established (some 1) = .negated ∧
