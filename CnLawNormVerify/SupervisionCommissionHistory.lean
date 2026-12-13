@@ -7,6 +7,9 @@ namespace NormSemanticsPilot.SupervisionCommissionHistory
 
 open CnLaw CnLaw.Semantics.Constitution.SupervisionCommissions
 
+-- An empty predecessor lookup also succeeds when the addition record is missing.
+example : ⟨[], [firstParagraph after2018 124]⟩ ∈ amendment.changes := by decide
+
 private def sourceText (article : Nat) (path : String) : Option String :=
   match lookup ⟨"cn_01_001", "2018-03-11", ⟨article, 0⟩, path⟩ constitution with
   | .found [r] => some r.quote
