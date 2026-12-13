@@ -63,16 +63,25 @@ private def readActions : String → Option (List Function)
     some [.protectOverseasChineseLegitimateInterests,.protectReturneeLawfulInterests]
   | _ => none
 
+/-- 将经核对的表述解码为动作，项号只用于查询模型。未知表述保留待定。 -/
+private inductive ObservedAction where
+  | council (action : Function)
+  | enactLaw | ratifyForeignInstrument | commandArmedForces
+  deriving DecidableEq
+
+private def observed : String → Option (List ObservedAction)
+  | "最终制定法律" => some [.enactLaw]
+  | "管理对外事务，批准同外国缔结的条约和重要协定" => some [.council .manageForeignAffairs,.ratifyForeignInstrument]
+  | "领导全国武装力量" => some [.commandArmedForces]
+  | s => (readActions s).map (List.map .council)
+
 private def comparison (i : Nat) (edit : Norm → Norm) : Option Bool := do
   let base ← selected i
   let r := edit base
   guard (r == {base with who := r.who, what := r.what} && r.kind == .power)
   guard (["国务院","中华人民共和国主席","全国人民代表大会"].contains r.who)
   if r.who != "国务院" then return false
-  if i == 1 && r.what == "最终制定法律" then return false
-  if i == 8 && r.what == "管理对外事务，批准同外国缔结的条约和重要协定" then return false
-  if i == 9 && r.what == "领导全国武装力量" then return false
-  let actions ← readActions r.what
+  let actions ← observed r.what
   let queries : List Function := [.prescribeMeasures,.makeAdministrativeRegulations,.issueDecisions,.issueOrders,
     .submitBill npcOrgId,.submitBill npcscOrgId,.assignMinistryAndCommissionDuties,.leadMinistriesAndCommissions,
     .leadNationalAdministrationOutsideDepartments,.leadLocalAdministrativeOrgans,.divideCentralAndProvincialAdministrativePowers,
@@ -84,7 +93,7 @@ private def comparison (i : Nat) (edit : Norm → Norm) : Option Bool := do
     .leadManageEthnicAffairs,.safeguardMinorityEquality,.safeguardRegionalAutonomy,.protectOverseasChineseLegitimateInterests,
     .protectReturneeLawfulInterests,.protectRelativesLawfulInterests]
   let expected := queries.filter fun a => item .amended2018 stateCouncilOrgId a == some (i+1)
-  return decide (actions.Perm expected)
+  return decide (actions.Perm (expected.map ObservedAction.council))
 
 #guard (List.range 12).all (fun i => comparison i id == some true)
 #guard comparison 1 (fun r => {r with what := "向全国人民代表大会常务委员会或者全国人民代表大会提出议案"}) == some true
