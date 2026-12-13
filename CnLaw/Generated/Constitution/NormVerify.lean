@@ -1709,44 +1709,77 @@ open NormSemanticsPilot (lookup)
 -- Control for the neighboring provision retained between the two editions.
 -- Normalize only the separator following the article number.
 
-def committeeListsNormRegressions (constitution : CnLawNormVerify.Snapshot)
-    (edition_2004 edition_2018 : String) : List Bool :=
-  let readOffice : String → Option OfficeClass
-    | "国家行政机关" => some .administration
-    | "监察机关" => some .supervision
-    | "审判机关" => some .adjudication
-    | "检察机关" => some .prosecution
-    | _ => none
-  let readTarget : String → Option OversightTarget
-    | "国务院" => some .stateCouncil
-    | "中央军事委员会" => some .militaryCommission
-    | "国家监察委员会" => some .supervisionCommission
-    | "最高人民法院" => some .supremeCourt
-    | "最高人民检察院" => some .supremeProcuratorate
-    | _ => none
-  let items {α : Type} (pre post s : String) (read : String → Option α) : Option (List α) := do
-    guard (s.startsWith pre && s.endsWith post)
-    let body := ((s.dropPrefix pre).dropSuffix post).toString
-    ((body.replace "和" "、").splitOn "、").mapM read
-  let offices (s : String) := items "不得担任" "的职务" s readOffice
-  let targets (s : String) := items "监督" "的工作" s readTarget
-  let same {α : Type} [DecidableEq α] (a b : List α) := decide (a.Perm b)
-  let clean (r : Norm) := r.cond.isEmpty && r.exc.isEmpty && r.scope.isEmpty &&
-    r.when.isEmpty && r.amt.isEmpty && r.refs.isEmpty
-  let compare65 (edit : Norm → Norm) : Option Bool :=
-    (lookup incompatibilityBinding.provision constitution).decode fun rs => do
+private def readOffice : String → Option OfficeClass
+  | "国家行政机关" => some .administration
+  | "监察机关" => some .supervision
+  | "审判机关" => some .adjudication
+  | "检察机关" => some .prosecution
+  | _ => none
+private def readTarget : String → Option OversightTarget
+  | "国务院" => some .stateCouncil
+  | "中央军事委员会" => some .militaryCommission
+  | "国家监察委员会" => some .supervisionCommission
+  | "最高人民法院" => some .supremeCourt
+  | "最高人民检察院" => some .supremeProcuratorate
+  | _ => none
+private def items {α : Type} (pre post s : String) (read : String → Option α) : Option (List α) := do
+  guard (s.startsWith pre && s.endsWith post)
+  let body := ((s.dropPrefix pre).dropSuffix post).toString
+  ((body.replace "和" "、").splitOn "、").mapM read
+private def offices (s : String) := items "不得担任" "的职务" s readOffice
+private def targets (s : String) := items "监督" "的工作" s readTarget
+private def same {α : Type} [DecidableEq α] (a b : List α) := decide (a.Perm b)
+private def clean (r : Norm) := r.cond.isEmpty && r.exc.isEmpty && r.scope.isEmpty &&
+  r.when.isEmpty && r.amt.isEmpty && r.refs.isEmpty
+
+def incompatibilityBindingReview (binding : CnLawNormVerify.ScopeBinding OfficeClass)
+    (constitution : CnLawNormVerify.Snapshot) : List Bool :=
+  let compare (source : CnLawNormVerify.Lookup) (edit : Norm → Norm) : Option Bool :=
+    source.decode fun rs => do
       let [original] := rs | none
       let r := edit original
-      guard (clean r && r.quote == incompatibilityBinding.quotation && r.kind == .prohibition)
+      guard (clean r && r.quote == binding.quotation && r.kind == .prohibition)
       let xs ← offices r.what
       guard (r.who == "全国人民代表大会常务委员会的组成人员" || r.who == "全国人民代表大会代表")
-      return r.who == "全国人民代表大会常务委员会的组成人员" && same xs incompatibilityBinding.expected
-  let compare67 (edit : Norm → Norm) : Option Bool :=
-    (lookup oversightBinding.provision constitution).decode fun rs => do
-      let [original] := rs.filter (fun r => r.quote.startsWith "（六）") | none
+      return r.who == "全国人民代表大会常务委员会的组成人员" && same xs binding.expected
+  let input := lookup binding.provision constitution
+  let check := compare input
+  [check id == some true,
+   check (fun r => {r with who := "全国人民代表大会代表"}) == some false,
+   check (fun r => {r with what := r.what.replace "监察机关、" ""}) == some false,
+   check (fun r => {r with what := r.what.replace "监察机关、审判机关" "审判机关、监察机关"}) == some true,
+   check (fun r => {r with what := r.what.replace "监察机关" "某机关"}) == none,
+   check (fun r => {r with what := r.what.replace "监察机关" "审判机关"}) == some false,
+   check (fun r => {r with quote := ""}) == none,
+   check (fun r => {r with kind := .power}) == none,
+   compare (lookup binding.provision {constitution with edition := "missing-edition"}) id == none,
+   compare (lookup binding.provision {constitution with items := []}) id == none,
+   expressIncompatibility .amended2018 (some .supervision) .established .undetermined == .undetermined,
+   expressIncompatibility .amended2004 (some .supervision) .established .established == .negated]
+
+def oversightBindingReview (binding : CnLawNormVerify.ScopeBinding OversightTarget)
+    (constitution : CnLawNormVerify.Snapshot) : List Bool :=
+  let compare (source : CnLawNormVerify.Lookup) (edit : Norm → Norm) : Option Bool :=
+    source.decode fun rs => do
+      let [original] := rs.filter (·.quote.startsWith "（六）") | none
       let r := edit original
-      guard (r.quote == oversightBinding.quotation && r.kind == .power && r.who == "全国人民代表大会常务委员会" && clean r)
-      return same (← targets r.what) oversightBinding.expected
+      guard (r.quote == binding.quotation && r.kind == .power && r.who == "全国人民代表大会常务委员会" && clean r)
+      return same (← targets r.what) binding.expected
+  let input := lookup binding.provision constitution
+  let check := compare input
+  [check id == some true,
+   check (fun r => {r with what := r.what.replace "国家监察委员会、" ""}) == some false,
+   check (fun r => {r with what := r.what.replace "国务院、中央军事委员会" "中央军事委员会、国务院"}) == some true,
+   check (fun r => {r with what := r.what.replace "国家监察委员会" "国务院"}) == some false,
+   check (fun r => {r with what := r.what.replace "国家监察委员会" "某机关"}) == none,
+   check (fun r => {r with who := "全国人民代表大会"}) == none,
+   check (fun r => {r with kind := .prohibition}) == none,
+   compare (lookup binding.provision {constitution with items := []}) id == none,
+   (input.decode fun rs => compare (.found (rs ++ rs)) id) == none,
+   hasListedOversight .amended2018 npcOrgId .supervisionCommission == false]
+
+def committeeListsNormRegressions (constitution : CnLawNormVerify.Snapshot)
+    (edition_2004 edition_2018 : String) : List Bool :=
   let historical (edition : Edition) (text : String) : Option Bool := do
     let lines := text.splitOn "\n"
     let articleBody := fun (start stop : String) =>
@@ -1764,17 +1797,7 @@ def committeeListsNormRegressions (constitution : CnLawNormVerify.Snapshot)
       ((s.dropPrefix "第六十六条").dropPrefix "　").toString.trimAscii.toString
   let termText := ["全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同，它行使职权到下届全国人民代表大会选出新的常务委员会为止。",
     "委员长、副委员长连续任职不得超过两届。"]
-  [compare65 id == some true,
-   compare65 (fun r => {r with who := "全国人民代表大会代表"}) == some false,
-   compare65 (fun r => {r with what := r.what.replace "监察机关、" ""}) == some false,
-   compare65 (fun r => {r with what := r.what.replace "监察机关、审判机关" "审判机关、监察机关"}) == some true,
-   compare65 (fun r => {r with what := r.what.replace "监察机关" "某机关"}) == none,
-   expressIncompatibility .amended2018 (some .supervision) .established .undetermined == .undetermined,
-   expressIncompatibility .amended2004 (some .supervision) .established .established == .negated,
-   compare67 id == some true,
-   compare67 (fun r => {r with what := r.what.replace "国家监察委员会、" ""}) == some false,
-   hasListedOversight .amended2018 npcOrgId .supervisionCommission == false,
-   termParagraphs oldText == termText,
+  [termParagraphs oldText == termText,
    termParagraphs newText == termText,
    termParagraphs (oldText.replace "委员长、副委员长连续任职" "委员长连续任职") != termText,
    historical .amended2004 oldText == some true,
@@ -2367,13 +2390,13 @@ open NormSemanticsPilot (lookup)
 -- Incorrect scope: either body's permission defeats the protection in both phases.
 -- Incorrect polarity: treat the positive permission fields as the immunity trigger.
 
-def deputyProtectionNormRegressions (constitution : CnLawNormVerify.Snapshot)
-    (edition_2018 : String) : List Bool :=
-  let src := lookup protectionBinding.provision constitution
+def protectionBindingReview (binding : CnLawNormVerify.ValueBinding (Session → FactStatus → FactStatus → FactStatus))
+    (constitution : CnLawNormVerify.Snapshot) : List Bool :=
+  let src := lookup binding.provision constitution
   let sitting := "经全国人民代表大会会议主席团许可（开会期间）"
   let recess := "经全国人民代表大会常务委员会许可（闭会期间）"
   let statuses := [FactStatus.established, .negated, .undetermined]
-  let line := protectionBinding.quotation
+  let line := binding.quotation
   let authority (session : Session) (conditions : List String) : Option Bool := do
     let tags ← conditions.mapM fun s =>
       if s == sitting then some (Session.sitting, true)
@@ -2384,7 +2407,7 @@ def deputyProtectionNormRegressions (constitution : CnLawNormVerify.Snapshot)
     let [(_, presidium)] := tags.filter (·.1 == session) | none
     return presidium
   let agrees (edit : Norm → Norm)
-      (model : Session → FactStatus → FactStatus → FactStatus := protectionBinding.expected) : Option Bool := src.decode fun rs => do
+      (model : Session → FactStatus → FactStatus → FactStatus := binding.expected) : Option Bool := src.decode fun rs => do
     let [original] := rs | none
     let r := edit original
     guard (r.who == "全国人民代表大会代表" && r.kind == .exemption &&
@@ -2399,8 +2422,7 @@ def deputyProtectionNormRegressions (constitution : CnLawNormVerify.Snapshot)
     let sittingRoute := (FactStatus.ofBool (session == .sitting)).and p
     let recessRoute := (FactStatus.ofBool (session == .recess)).and c
     sittingRoute.not.and recessRoute.not
-  [edition_2018.splitOn "\n" |>.contains ("第七十四条　" ++ line),
-   agrees id == some true,
+  [agrees id == some true,
    agrees id neitherRoute == some true,
    agrees id (fun _ p c => (p.or c).not) == some false,
    agrees id (fun session p c => if session == .sitting then p else c) == some false,
@@ -2408,8 +2430,16 @@ def deputyProtectionNormRegressions (constitution : CnLawNormVerify.Snapshot)
    agrees (fun r => {r with cond := r.cond.map (·.replace recess "经全国人民代表大会会议主席团许可（闭会期间）")}) == some false,
    agrees (fun r => {r with cond := r.cond.take 1}) == none,
    agrees (fun r => {r with quote := ""}) == none,
+   agrees (fun r => {r with kind := .power}) == none,
+   agrees (fun r => {r with exc := ["待核例外"]}) == none,
+   (lookup binding.provision {constitution with items := []}).decode some == none,
+   lookup binding.provision {constitution with edition := "missing-edition"} == .unavailableEdition,
    protectionApplies .sitting .undetermined .established == .undetermined,
    protectionApplies .recess .established .negated == .established]
+
+def deputyProtectionNormRegressions (_constitution : CnLawNormVerify.Snapshot)
+    (edition_2018 : String) : List Bool :=
+  [edition_2018.splitOn "\n" |>.contains ("第七十四条　" ++ protectionBinding.quotation)]
 end CnLaw.Semantics.Constitution.DeputyProtection
 end
 
@@ -2591,6 +2621,16 @@ end
     (include_str "../../../corpus/constitution-history/edition-2018.txt"))
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityBindingReview
+    CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityBinding
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.CommitteeLists.oversightBindingReview
+    CnLaw.Semantics.Constitution.CommitteeLists.oversightBinding
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeScopeReview
     CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeScope
     NormSemanticsPilot.constitution)
@@ -2598,4 +2638,9 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.currentTermBindingReview
     CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.currentTermBinding
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.DeputyProtection.protectionBindingReview
+    CnLaw.Semantics.Constitution.DeputyProtection.protectionBinding
     NormSemanticsPilot.constitution)

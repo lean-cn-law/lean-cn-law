@@ -1,10 +1,20 @@
-import CnLawNormVerify.Adapter
+import CnLawNormVerify.Discovery
 import CnLaw.Semantics.Constitutional.Organization.Authority
 
 /-! 2004及2018年宪法第65条末款与第67条第6项。前者列举机关类别，后者列举受监督的具体机关，两处范围不同。 -/
 namespace CnLaw.Semantics.Constitution.CommitteeLists
 
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
+
+/-! ## 法源声明 -/
+
+def incompatibilitySource : CnLawNormVerify.SourceText where
+  provision := ⟨"cn_01_001","2018-03-11",⟨65,0⟩,"8"⟩
+  quotation := "全国人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。"
+
+def oversightSource : CnLawNormVerify.SourceText where
+  provision := ⟨"cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
+  quotation := "（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；"
 
 /-! ## 形式化模型 -/
 
@@ -38,14 +48,10 @@ def hasListedOversight (edition : Edition) (actor : OrgId) (target : OversightTa
 
 /-! ## 原文及模型期望 -/
 
-def incompatibilityBinding : CnLawNormVerify.ScopeBinding (OfficeClass) where
-  provision := ⟨"cn_01_001","2018-03-11",⟨65,0⟩,"8"⟩
-  quotation := "全国人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。"
-  expected := incompatibleOffices .amended2018
+@[norm_verify] def incompatibilityBinding : CnLawNormVerify.ScopeBinding (OfficeClass) :=
+  .ofSource incompatibilitySource (incompatibleOffices .amended2018)
 
-def oversightBinding : CnLawNormVerify.ScopeBinding (OversightTarget) where
-  provision := ⟨"cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
-  quotation := "（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；"
-  expected := oversightTargets .amended2018
+@[norm_verify] def oversightBinding : CnLawNormVerify.ScopeBinding (OversightTarget) :=
+  .ofSource oversightSource (oversightTargets .amended2018)
 
 end CnLaw.Semantics.Constitution.CommitteeLists
