@@ -108,7 +108,7 @@ private def deputy (edit : Norm → Norm) : Option Bool := do
   guard (assistance.kind == .duty && assistance.what == "协助主席工作" && assistance.cond.isEmpty &&
     r.kind == .permission && r.who == assistance.who && r.who == "中华人民共和国副主席" && r.cond == ["受主席的委托"])
   let limited ← if r.what == "代行主席的部分职权" then some true else if r.what == "代行主席的全部职权" then some false else none
-  return [true,false].all fun inside => entrustedExercise .vicePresident .president .established (.ofBool inside) ==
+  return assistsPresident .vicePresident .president && [true,false].all fun inside => entrustedExercise .vicePresident .president .established (.ofBool inside) ==
     .ofBool (!limited || inside)
 #guard deputy id == some true
 #guard deputy (fun r => {r with what := "代行主席的全部职权"}) == some false
@@ -142,4 +142,11 @@ private def vacancies (editChair : Norm → Norm) : Option Bool := do
 #guard vacancies id == some true
 #guard vacancies (fun r => {r with cond := r.cond.take 1}) == none
 #guard vacancyStep .chairActsTemporarily .established .undetermined .established == .undetermined
+#guard assistsPresident .vicePresident .president && !assistsPresident .president .vicePresident
+#guard exercise .president (.appointOrRemove .courtPresident) npcOrgId (fun _ _ => .established) == .negated
+#guard exercise .president (.appointOrRemove .premier) npcOrgId (fun _ _ => .established) == .established
+#guard exercise .president .promulgate stateCouncilOrgId (fun _ _ => .established) == .negated
+#guard candidate .undetermined .negated .established (some 45) == .negated
+#guard continuesUntilInauguration .undetermined == .undetermined
+#guard entrustedExercise .vicePresident .president .undetermined .established == .undetermined
 end NormSemanticsPilot.PresidencyFixtures

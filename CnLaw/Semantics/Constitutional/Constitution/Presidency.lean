@@ -1,7 +1,7 @@
 import CnLaw.Semantics.Constitutional.Constitution.Personnel
 import CnLaw.Semantics.Constitutional.Constitution.StandingCommitteeTerm
 
-/-! Constitution 79–80. Article 79's electoral qualifications and term rule
+/-! Constitution 79–84. Article 79's electoral qualifications and term rule
 are distinct. Article 80 predicates exercise on the applicable body's decision. -/
 namespace CnLaw.Semantics.Constitution.Presidency
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.ComparisonConditions
@@ -56,6 +56,8 @@ def foreignPower (office : Personnel.Office) (act : ForeignAct)
     | .ratifyAgreement | .abrogateAgreement => FactStatus.all [committeeDecision,concludedWithForeignState,important]
 
 /-- Art. 82 distinguishes assistance from exercise of specific entrusted powers. -/
+def assistsPresident (helper recipient : Personnel.Office) := helper == .vicePresident && recipient == .president
+
 def entrustedExercise (office entrustingOffice : Personnel.Office) (entrusted withinPartialScope : FactStatus) :=
   FactStatus.all [.ofBool (office == .vicePresident && entrustingOffice == .president), entrusted, withinPartialScope]
 
