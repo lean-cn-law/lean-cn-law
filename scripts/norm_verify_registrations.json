@@ -290,7 +290,16 @@
         "CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation",
         "CnLaw.Semantics.Constitution.CouncilAdministration",
         "CnLaw.Semantics.Constitution.Presidency",
-        "CnLaw.Semantics.Constitution.CentralMilitaryCommission"
+        "CnLaw.Semantics.Constitution.CentralMilitaryCommission",
+        "CnLaw.Semantics.Constitution.CommitteeLists",
+        "CnLaw.Semantics.Constitution.CommitteePersonnel",
+        "CnLaw.Semantics.Constitution.CommitteeDecisions",
+        "CnLaw.Semantics.Constitution.CommitteeDistinctions",
+        "CnLaw.Semantics.Constitution.CommitteeReview",
+        "CnLaw.Semantics.Constitution.CommitteeWork",
+        "CnLaw.Semantics.Constitution.DeputyMandate",
+        "CnLaw.Semantics.Constitution.DeputyProtection",
+        "CnLaw.Semantics.Constitution.MotionsAndQuestions"
       ]
     },
     {

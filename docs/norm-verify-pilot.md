@@ -107,13 +107,9 @@ Art. 89(7–12): `lake build CnLaw.Generated.NormVerify` checks the six 2018 sou
 
 第100条运行 `lake build CnLaw.Generated.NormVerify`。纯模型同文件接口核验2018 Norm 明列主体、条件和程序；调序等价、漏省级法规、漏常委会及以备案代批准均有回归；缺证待定。第100条的明列范围与具体法律授权分别核验，普通地方立法的更多条件复用既有立法法模型。
 
-### 宪法专题同文件接口迁移账
+### 宪法旧作者接口迁移账
 
-已归位的正式模型：LocalOrgans 的 Establishment、DeputiesAndPowers、LocalLegislation；StateCouncil 的 Organization、CouncilFunctions。上述5个文件以中文分节提供形式化、原文映射、参数化对照及模型回归。真实数据注入仍由统一 NormChecks 汇集。其中 Organization 和 CouncilFunctions 的真实抽取回归也已参数化至同一模型文件，由 NormChecks 提供快照及正文，原两个专题 NormCheck 文件已撤销。国务院第85–88条既有名单、重复、漏项、换序和缺证回归及第89条第一至十二项对照均继续执行。
-
-其余正式模型仍需整理：全国人大15个专题（CommitteeDecisions、CommitteeDistinctions、CommitteeLegislation、CommitteeLists、CommitteePersonnel、CommitteeReview、CommitteeWork、Congress、DeputyMandate、DeputyProtection、LegislativePowers、ListedPowers、MotionsAndQuestions、Personnel、StandingCommitteeTerm，共15个）；国务院 CouncilAdministration、DepartmentalWork；跨机构 InstitutionalPowers、Presidency、CentralMilitaryCommission、SupervisionCommissions。这里只记结构迁移状态，法律覆盖另见历史覆盖账。
-
-同文件回归迁移进度（2026-12-13）：地方机关三专题保留62项；军委、主席、国务院行政与部门工作、代表保障与代表职责六专题保留146项；常委会六专题及提案质询七专题保留147项。以上16个相邻 NormCheck 文件已撤销，全部355项检查随真实数据注入执行。其余9个专题（ConstitutionAuthority、ConstitutionSemantics、CommitteeLegislation、Congress、LegislativePowers、Personnel、RepresentationEvidence、StandingCommitteeTerm、SupervisionCommissionHistory）的具体抽取证明保留在人工审查来源，统一生成执行入口。
+此前16个相邻 NormCheck 文件已撤销；对应真实回归的原始输入与预期仍由核验侧保存。现行接口以作者文件内的类型化模型及原文绑定为主，真实抽取的解析、编辑反例及生成装配均在核验侧，详见下节。法律覆盖另见历史覆盖账。
 
 ## 生成式核验入口
 
@@ -145,4 +141,4 @@ def standingCommitteeScope : CnLawNormVerify.ScopeBinding Level where
 
 旧作者接口迁移（第97–100条）：地方机关三个正式专题文件均已移除 Norm 字段及 Snapshot 操作，原有核验转入审核来源且生成入口仍调用原有登记。新声明 `indirectElectionScope`、`directElectionScope`、`electionMattersScope`、`currentTermBinding`、`budgetScope`、`provincialLegislationScope`、`cityLegislationScope` 提供原条文和类型化期望。`ValueBinding` 与 `compareReviewedValue` 可核验经审查的单值（本例届期），缺字段或缺记录待定。第99条各合取条件原有行为回归继续运行，具体事实与个案合法性仍需相应证据。这是地方机关组的迁移，不代表全仓旧接口已清理。
 
-经检查仍在宪法正式模型操作 Norm 的9个文件：全国人大 CommitteeDecisions、CommitteeDistinctions、CommitteeLists、CommitteePersonnel、CommitteeReview、CommitteeWork、DeputyMandate、DeputyProtection、MotionsAndQuestions。国务院四个正式模型、国家主席及中央军委的旧接口已迁往审核侧，名单、明列职权、行政区划和部门负责人等期望以 ScopeBinding 表达；旧回归登记及其实际正反输入保留。逐批移除剩余旧作者接口时保留审核侧回归。
+旧作者接口迁移完成（宪法正式模型）：地方机关三个、国务院四个、国家主席、中央军委及全国人大九个旧模型均已迁移。作者声明法律模型及类型化原文绑定；旧回归登记、真实正反输入与预期均保留在审核侧。最后十一组独立执行共243项通过，包括版本错引、同机关不同事项、缺解释/授权依据及换提名人。正式模型中未找到直接操作抽取 Norm 的剩余代码。`NormSource2018.lean` 与 `StateInstitutions/StateCouncil/OrganicLawNormSource2024.lean` 是现有标记为 `norm-verify-advisory` 的纯核验数据源模块，仍由生成叶模块导入，不是法律模型作者入口；普通正式模型不依赖它们。扫描只用于核对分层，不替代真实语义回归。未宣称全部条文或所有比较方面均已形式化。
