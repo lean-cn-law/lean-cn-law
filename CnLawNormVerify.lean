@@ -1,3 +1,4 @@
+import CnLawNormVerify.LegislativePowers
 import CnLawNormVerify.RepresentationEvidence
 import CnLawNormVerify.Personnel
 import CnLawNormVerify.Congress
