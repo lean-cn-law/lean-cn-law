@@ -85,6 +85,28 @@ open CnLaw.Semantics.OrganizationAuthority in
 open CnLaw.Semantics.OrganizationAuthority in
 #guard scopedFloor electoral.edition (some npcOrgId) (List.filter (fun r => r.kind != .duty)) == none
 
+-- Art. 59(2) supplies a second actor anchor. Presiding over elections
+-- and allocating seats are different functions of the same committee.
+private def presiding := lookup ⟨constitution.law, constitution.edition, ⟨59,0⟩, "2"⟩ constitution
+
+private def sameCommittee (edit : Norm → Norm) : Option Bool := do
+  let [chair] ← presiding.decode some | none
+  guard (chair.kind == .procedure && chair.what == "主持全国人民代表大会代表的选举" &&
+    chair.quote == "全国人民代表大会代表的选举由全国人民代表大会常务委员会主持。")
+  let rules ← (lookup ⟨electoral.law, electoral.edition, ⟨18,0⟩, "1"⟩ electoral).decode some
+  let [alloc] := rules.filter (fun r => r.kind == .duty) | none
+  let identify := fun name =>
+    if name == "全国人民代表大会常务委员会" then some CnLaw.Semantics.OrganizationAuthority.npcscOrgId
+    else if name == "全国人民代表大会" then some CnLaw.Semantics.OrganizationAuthority.npcOrgId
+    else none
+  let presidingActor ← identify chair.who
+  let allocatingActor ← identify (edit alloc).who
+  return presidingActor == Function.presideDeputyElection.holder && allocatingActor == presidingActor
+
+#guard sameCommittee id == some true
+#guard sameCommittee (fun r => {r with who := "全国人民代表大会"}) == some false
+#guard sameCommittee (fun r => {r with who := ""}) == none
+
 -- Synthetic only: two expressly stipulated, equally admissible readings, with
 -- distinct fixture source tags. Neither is asserted as an interpretation of Art. 59.
 private def reading (tag : String) (threshold : Nat) : Candidate Nat :=
