@@ -1,5 +1,5 @@
-import CnLaw.Semantics.Constitutional.Constitution.Personnel
-import CnLaw.Semantics.Constitutional.Constitution.StandingCommitteeTerm
+import CnLaw.Semantics.Constitution.Personnel
+import CnLaw.Semantics.Constitution.StandingCommitteeTerm
 
 /-! State Council, Constitution arts. 85–88 (1982, 2004 and 2018 texts).
 Membership describes offices, leaving individual appointments and the number of

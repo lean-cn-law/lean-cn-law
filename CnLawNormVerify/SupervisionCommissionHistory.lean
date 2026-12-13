@@ -1,5 +1,5 @@
 import CnLawNormVerify.Pilot
-import CnLaw.Semantics.Constitutional.Constitution.SupervisionCommissions
+import CnLaw.Semantics.Constitution.SupervisionCommissions
 
 /-! 2018年宪法修正案第52条的局部条号沿革。旧版以外部版本地址标注；
 2018年版另从全国抽取数据回读。法源、手工核对范围及未决问题见专题说明。 -/

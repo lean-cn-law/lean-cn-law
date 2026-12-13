@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Constitutional.Constitution.Congress
+import CnLaw.Semantics.Constitution.Congress
 
 /-! 1982年宪法2018年修正本，第62条第四至九项与第63条第一至六项。
 https://www.cac.gov.cn/2018-03/22/c_1122572643.htm -/

@@ -1,5 +1,5 @@
-import CnLaw.Semantics.Constitutional.Constitution.Personnel
-import CnLaw.Semantics.Constitutional.Constitution.StandingCommitteeTerm
+import CnLaw.Semantics.Constitution.Personnel
+import CnLaw.Semantics.Constitution.StandingCommitteeTerm
 
 /-! Constitution 79–84. Article 79's electoral qualifications and term rule
 are distinct. Article 80 predicates exercise on the applicable body's decision. -/

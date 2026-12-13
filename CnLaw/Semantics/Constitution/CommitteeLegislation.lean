@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Constitutional.Constitution.InstitutionalPowers
+import CnLaw.Semantics.Constitution.InstitutionalPowers
 import CnLaw.Semantics.Constitutional.Legislation.Authority
 
 /-! Constitution 67(2–3), retained in the 2004 and 2018 texts. Classification

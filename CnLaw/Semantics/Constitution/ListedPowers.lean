@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Constitutional.Constitution.InstitutionalPowers
+import CnLaw.Semantics.Constitution.InstitutionalPowers
 
 /-! Arts. 62(10–16), Constitution as amended 2018-03-11.
 https://www.cac.gov.cn/2018-03/22/c_1122572643.htm -/

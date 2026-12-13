@@ -1,5 +1,5 @@
 import CnLawNormVerify.Pilot
-import CnLaw.Semantics.Constitutional.Constitution.InstitutionalPowers
+import CnLaw.Semantics.Constitution.InstitutionalPowers
 
 /-! Advisory witnesses for the Constitution as amended on 2018-03-11. The snapshot stores
 enumerated powers in one paragraph; each reviewed item's full quotation identifies it. -/

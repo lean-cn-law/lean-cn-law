@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Constitutional.Constitution.Congress
+import CnLaw.Semantics.Constitution.Congress
 
 /-! Arts. 62(1–3) and 64, Constitution as amended on 2018-03-11.
 https://www.cac.gov.cn/2018-03/22/c_1122572643.htm -/

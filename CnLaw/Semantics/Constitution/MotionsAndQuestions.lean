@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Constitutional.Constitution.InstitutionalPowers
+import CnLaw.Semantics.Constitution.InstitutionalPowers
 
 /-! Arts. 72–73 of the 2004 and 2018 texts. Questions are formal
 interpellations. Each query concerns the capacity in which a person acts. -/

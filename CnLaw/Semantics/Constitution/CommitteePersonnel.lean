@@ -1,5 +1,5 @@
-import CnLaw.Semantics.Constitutional.Constitution.Personnel
-import CnLaw.Semantics.Constitutional.Constitution.CommitteeLists
+import CnLaw.Semantics.Constitution.Personnel
+import CnLaw.Semantics.Constitution.CommitteeLists
 
 /-! Constitution 67(9–13), 2018 text; judicial and procuratorial clauses
 were 67(11–12) in 2004. This models express competence, not a completed appointment. -/

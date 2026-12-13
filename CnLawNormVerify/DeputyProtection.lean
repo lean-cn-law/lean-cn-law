@@ -1,5 +1,5 @@
 import CnLawNormVerify.Pilot
-import CnLaw.Semantics.Constitutional.Constitution.DeputyProtection
+import CnLaw.Semantics.Constitution.DeputyProtection
 
 namespace NormSemanticsPilot.DeputyProtectionFixtures
 open CnLaw CnLaw.Organization CnLaw.Semantics.Constitution.DeputyProtection

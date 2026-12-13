@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Constitutional.Constitution.InstitutionalPowers
+import CnLaw.Semantics.Constitution.InstitutionalPowers
 
 /-! Constitution Art. 67(14–17) in 2018, corresponding to 67(13–16) in 2004.
 These powers concern decisions and systems; no individual award or appointment

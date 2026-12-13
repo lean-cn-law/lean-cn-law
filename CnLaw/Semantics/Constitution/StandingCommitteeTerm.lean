@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Constitutional.Constitution.Congress
+import CnLaw.Semantics.Constitution.Congress
 
 /-! Arts. 65–66, 2018 edition. https://www.cac.gov.cn/2018-03/22/c_1122572643.htm -/
 namespace CnLaw.Semantics.Constitution.StandingCommitteeTerm

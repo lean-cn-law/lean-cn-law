@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Constitutional.Constitution.InstitutionalPowers
+import CnLaw.Semantics.Constitution.InstitutionalPowers
 
 /-! Constitution, Arts. 75–78. These predicates concern the scope of each
 express provision. Personal status, events and applicable statutory procedures

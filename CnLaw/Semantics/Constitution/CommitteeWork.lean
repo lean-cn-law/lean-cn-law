@@ -1,5 +1,5 @@
-import CnLaw.Semantics.Constitutional.Constitution.StandingCommitteeTerm
-import CnLaw.Semantics.Constitutional.Constitution.CommitteeLists
+import CnLaw.Semantics.Constitution.StandingCommitteeTerm
+import CnLaw.Semantics.Constitution.CommitteeLists
 
 /-! Constitution 68–71, as amended in 2004 and 2018. Evidence refers to the
 specified proposal, inquiry, report or material, as appropriate. -/

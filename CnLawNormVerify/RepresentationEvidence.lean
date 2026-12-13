@@ -1,5 +1,5 @@
 import CnLawNormVerify.Pilot
-import CnLaw.Semantics.Constitutional.Constitution.Congress
+import CnLaw.Semantics.Constitution.Congress
 import CnLawNational.N.Constitutional.S002
 import CnLaw.Kernel.Interpretation
 

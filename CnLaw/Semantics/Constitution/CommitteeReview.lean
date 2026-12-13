@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Constitutional.Constitution.ListedPowers
+import CnLaw.Semantics.Constitution.ListedPowers
 import CnLaw.Semantics.Constitutional.Legislation.Conflict
 
 /-! Constitution 67(5,7,8), retained in the 2004 and 2018 amended texts. -/

@@ -1,5 +1,5 @@
 import CnLawNormVerify.Pilot
-import CnLaw.Semantics.Constitutional.Constitution.Congress
+import CnLaw.Semantics.Constitution.Congress
 
 namespace NormSemanticsPilot.CongressFixtures
 open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Constitution.Congress

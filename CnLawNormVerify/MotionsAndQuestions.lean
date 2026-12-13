@@ -1,5 +1,5 @@
 import CnLawNormVerify.Pilot
-import CnLaw.Semantics.Constitutional.Constitution.MotionsAndQuestions
+import CnLaw.Semantics.Constitution.MotionsAndQuestions
 
 namespace NormSemanticsPilot.MotionsAndQuestionsFixtures
 open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority

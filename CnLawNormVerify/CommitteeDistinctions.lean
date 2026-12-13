@@ -1,5 +1,5 @@
 import CnLawNormVerify.Pilot
-import CnLaw.Semantics.Constitutional.Constitution.CommitteeDistinctions
+import CnLaw.Semantics.Constitution.CommitteeDistinctions
 
 namespace NormSemanticsPilot.CommitteeDistinctionsFixtures
 open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority

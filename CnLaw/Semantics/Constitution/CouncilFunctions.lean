@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Constitutional.Constitution.InstitutionalPowers
+import CnLaw.Semantics.Constitution.InstitutionalPowers
 
 /-! Constitution art. 89(1–12). Express attribution in the specified edition.
 This classification does not decide the validity of an individual measure.

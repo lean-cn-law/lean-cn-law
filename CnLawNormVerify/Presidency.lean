@@ -1,5 +1,5 @@
 import CnLawNormVerify.Pilot
-import CnLaw.Semantics.Constitutional.Constitution.Presidency
+import CnLaw.Semantics.Constitution.Presidency
 
 namespace NormSemanticsPilot.PresidencyFixtures
 open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority

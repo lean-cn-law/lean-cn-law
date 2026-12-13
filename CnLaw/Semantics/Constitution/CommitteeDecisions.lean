@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Constitutional.Constitution.InstitutionalPowers
+import CnLaw.Semantics.Constitution.InstitutionalPowers
 
 /-! Art. 67(18–22) in 2018, formerly (17–21) in 2004.
 Only the Standing Committee's constitutional competence to decide is modeled. -/
