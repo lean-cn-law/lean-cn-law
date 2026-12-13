@@ -1,6 +1,7 @@
 """Regression tests for the RSI offline snapshot merge window."""
 
 from datetime import datetime, timedelta, timezone
+from io import StringIO
 import json
 from pathlib import Path
 import subprocess
@@ -142,7 +143,11 @@ class OfflineTimestampTests(unittest.TestCase):
                 ),
             ):
                 with self.subTest(field=field, value=value):
-                    snapshot = {"generated_at": "2026-12-12T06:00:00Z", **update}
+                    snapshot = {
+                        "generated_at": "2026-12-12T06:00:00Z",
+                        "open_prs": [], "open_issues": [],
+                        **update,
+                    }
                     snapshot_path.write_text(json.dumps(snapshot), encoding="utf-8")
                     result = subprocess.run(
                         [sys.executable, str(SCRIPTS / "repo_rsi_digest.py"),
@@ -158,3 +163,71 @@ class OfflineTimestampTests(unittest.TestCase):
                     self.assertEqual(result.stdout, "")
                     self.assertFalse(report_path.exists())
                     self.assertFalse(metrics_path.exists())
+
+    def test_cli_exports_and_compares_queue_snapshots_with_numeric_offsets(self):
+        with TemporaryDirectory() as tmp:
+            raw, baseline, report, output = (
+                Path(tmp) / name for name in ("raw.json", "old.json", "digest.md", "new.json")
+            )
+            args = ["--input-json", str(raw), "--output", str(report)]
+            raw.write_text(json.dumps({
+                "generated_at": "2026-12-12T05:00:00+05", "open_prs": [], "open_issues": [],
+            }), encoding="utf-8")
+            self.assertEqual(rsi.main(args + ["--json-out", str(baseline)]), 0)
+            previous = json.loads(baseline.read_text(encoding="utf-8"))
+            self.assertEqual(previous["generated_at"], "2026-12-12T00:00:00Z")
+            raw.write_text(json.dumps({
+                "generated_at": "2026-12-12T06:30:00+0530", "open_prs": [],
+                "open_issues": [{"number": 7, "labels": ["needs-owner-decision"]}],
+            }), encoding="utf-8")
+            for stamp in ("2026-12-12T00:00:00Z", "2026-12-12T05:00:00+05", "2026-12-12T05:30:00+0530"):
+                with self.subTest(stamp=stamp):
+                    baseline.write_text(json.dumps(dict(previous, generated_at=stamp)), encoding="utf-8")
+                    self.assertEqual(rsi.main(args + ["--baseline", str(baseline), "--json-out", str(output)]), 0)
+                    current = json.loads(output.read_text(encoding="utf-8"))
+                    self.assertEqual(current["generated_at"], "2026-12-12T01:00:00Z")
+                    changes = current["queue_changes"]
+                    self.assertEqual(changes["generated_at"], stamp)
+                    self.assertEqual(changes["queues"]["owner_decisions"]["entered"], [7])
+
+    def test_cli_rejects_invalid_metrics_baseline_without_writing_reports(self):
+        with TemporaryDirectory() as tmp:
+            raw, baseline, report, output = (
+                Path(tmp) / name for name in ("raw.json", "old.json", "digest.md", "new.json")
+            )
+            snapshot = {"generated_at": "2026-12-12T02:00:00Z", "open_prs": [], "open_issues": []}
+            raw.write_text(json.dumps(snapshot), encoding="utf-8")
+            previous = vars(rsi.compute_rsi_metrics(snapshot))
+            args = ["--input-json", str(raw), "--baseline", str(baseline),
+                    "--output", str(report), "--json-out", str(output)]
+            for stamp in (
+                None, "2026-12-12T00:00:00", "2026-12-12T00:00:00+00:99",
+                "2026-12-12T00:00:00-00:00:00.5", "0001-01-01T00:00:00+01:00",
+            ):
+                with self.subTest(stamp=stamp), patch("sys.stderr", new_callable=StringIO) as stderr:
+                    original = json.dumps(dict(previous, generated_at=stamp))
+                    baseline.write_text(original, encoding="utf-8")
+                    with self.assertRaises(SystemExit) as raised:
+                        rsi.main(args)
+                    self.assertEqual(raised.exception.code, 2)
+                    self.assertIn("--baseline:", stderr.getvalue())
+                    self.assertIn("timestamp" if stamp is None else repr(stamp), stderr.getvalue())
+                    self.assertEqual(baseline.read_text(encoding="utf-8"), original)
+                    self.assertFalse(report.exists())
+                    self.assertFalse(output.exists())
+
+    def test_cli_requires_generated_at_for_queue_exports(self):
+        with TemporaryDirectory() as tmp:
+            raw, report, output = (Path(tmp) / name for name in ("raw.json", "digest.md", "new.json"))
+            args = ["--input-json", str(raw), "--output", str(report)]
+            for time_fields in ({}, {"generated_at": None}):
+                with self.subTest(time_fields=time_fields), patch("sys.stderr", new_callable=StringIO) as stderr:
+                    raw.write_text(json.dumps({"open_prs": [], "open_issues": [], **time_fields}), encoding="utf-8")
+                    with self.assertRaises(SystemExit) as raised:
+                        rsi.main(args + ["--json-out", str(output)])
+                    self.assertEqual(raised.exception.code, 2)
+                    self.assertIn("queue snapshot needs generated_at", stderr.getvalue())
+                    self.assertFalse(report.exists())
+                    self.assertFalse(output.exists())
+            self.assertEqual(rsi.main(args), 0)
+            self.assertTrue(report.exists())

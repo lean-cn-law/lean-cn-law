@@ -477,6 +477,7 @@ import CnLaw.Semantics.CivilCommercial.Succession.EstateDebts
 import CnLaw.Semantics.CivilCommercial.Succession.EstateDestination
 import CnLaw.Semantics.CivilCommercial.Succession.EstateNoticeCustody
 import CnLaw.Semantics.CivilCommercial.Succession.EstatePartitionFirst
+import CnLaw.Semantics.CivilCommercial.Succession.FetalShareDestination
 import CnLaw.Semantics.CivilCommercial.Succession.HeirRenunciation
 import CnLaw.Semantics.CivilCommercial.Succession.LegacyAcceptance
 import CnLaw.Semantics.CivilCommercial.Succession.PrintedWillWitnesses
@@ -720,6 +721,8 @@ import CnLaw.Semantics.Procedural.Maritime.MaritimeEligibility
 import CnLaw.Semantics.Procedural.PeopleMediation.Agreement
 import CnLaw.Semantics.Shared.ComparisonConditions
 import CnLaw.Semantics.Shared.LookupProvisionGenerated
+import CnLaw.Semantics.Shared.NumericBounds
+import CnLaw.Semantics.Shared.OpenEnumeration
 import CnLaw.Semantics.Shared.StatutoryAllocation
 import CnLaw.Semantics.Social.Charity.FoundationSpending
 import CnLaw.Semantics.Social.Employment.DisabilityEmployment

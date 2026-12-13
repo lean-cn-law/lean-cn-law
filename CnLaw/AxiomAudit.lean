@@ -4577,6 +4577,9 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.PrescriptionSuspensionWindow.art194_suspension_window_conserved
 #print axioms CnLaw.Semantics.PrescriptionSuspensionWindow.art194_threshold_cliffs_concrete
 #print axioms CnLaw.Semantics.PrescriptionSuspensionWindow.art194_within_last_six_months_iff
+#print axioms CnLaw.Semantics.PrescriptionSuspensionWindow.assessArt194Obstacle_assessed
+#print axioms CnLaw.Semantics.PrescriptionSuspensionWindow.assessArt194Obstacle_missing
+#print axioms CnLaw.Semantics.PrescriptionSuspensionWindow.assessSuspension_agrees
 -- CnLaw.Semantics.CivilCommercial.GeneralProvisions.SelfDealingAgency
 #print axioms CnLaw.Semantics.SelfDealingAgency.art168_consent_alone_sufficient
 #print axioms CnLaw.Semantics.SelfDealingAgency.art168_consent_ratification_equivalent
@@ -5841,6 +5844,28 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.EstatePartitionFirst.art1153_marital_fen_conserved
 #print axioms CnLaw.Semantics.EstatePartitionFirst.art1153_marital_none_default_half
 #print axioms CnLaw.Semantics.EstatePartitionFirst.art1153_pre_partition_precedes_distribution
+-- CnLaw.Semantics.CivilCommercial.Succession.FetalShareDestination
+#print axioms CnLaw.Semantics.FetalShareDestination.absent_from_start_iff
+#print axioms CnLaw.Semantics.FetalShareDestination.capacity_evidence_iff
+#print axioms CnLaw.Semantics.FetalShareDestination.child_heirs_iff
+#print axioms CnLaw.Semantics.FetalShareDestination.child_iff
+#print axioms CnLaw.Semantics.FetalShareDestination.deemed_iff
+#print axioms CnLaw.Semantics.FetalShareDestination.destination_evidence_iff
+#print axioms CnLaw.Semantics.FetalShareDestination.destination_independent
+#print axioms CnLaw.Semantics.FetalShareDestination.evidence_boundaries
+#print axioms CnLaw.Semantics.FetalShareDestination.hold_iff
+#print axioms CnLaw.Semantics.FetalShareDestination.live_birth_capacity_iff
+#print axioms CnLaw.Semantics.FetalShareDestination.missing_fetus
+#print axioms CnLaw.Semantics.FetalShareDestination.mixed_twins
+#print axioms CnLaw.Semantics.FetalShareDestination.omission_boundaries
+#print axioms CnLaw.Semantics.FetalShareDestination.original_heirs_iff
+#print axioms CnLaw.Semantics.FetalShareDestination.other_fetus_unchanged
+#print axioms CnLaw.Semantics.FetalShareDestination.recovery_iff
+#print axioms CnLaw.Semantics.FetalShareDestination.reservation_evidence_iff
+#print axioms CnLaw.Semantics.FetalShareDestination.reservation_independent
+#print axioms CnLaw.Semantics.FetalShareDestination.reserved_iff
+#print axioms CnLaw.Semantics.FetalShareDestination.stillbirth_capacity_destination_iff
+#print axioms CnLaw.Semantics.FetalShareDestination.updated_fetus
 -- CnLaw.Semantics.CivilCommercial.Succession.HeirRenunciation
 #print axioms CnLaw.Semantics.HeirRenunciation.duty_invalid_iff
 #print axioms CnLaw.Semantics.HeirRenunciation.effective_iff
@@ -9324,6 +9349,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.LaborContract.severance_patched_monotone_wage
 #print axioms CnLaw.Semantics.LaborContract.severance_total_cap_monotone_tenure
 #print axioms CnLaw.Semantics.LaborContract.severance_total_cap_monotone_wage
+#print axioms CnLaw.Semantics.LaborContract.sixMonthProbationThreshold_iff
 #print axioms CnLaw.Semantics.LaborContract.unlawful_damages_eq_two_times_severance
 -- CnLaw.Semantics.Social.LaborContract.BreastfeedingProtection
 #print axioms CnLaw.Semantics.BreastfeedingProtection.acceptance
