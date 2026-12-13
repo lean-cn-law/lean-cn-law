@@ -29,7 +29,6 @@ import CnLaw.Kernel.Interpretation
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
 import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel
-import CnLawNormVerify.Review.Constitution.LocalPersonnel
 import CnLawNormVerify.Adapter
 import CnLawNational.N.Constitution.S001
 import CnLawNational.S.Constitution.S001
@@ -3236,10 +3235,39 @@ end
     (include_str "../../../corpus/constitution-history/edition-2018.txt"))
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.Review.Constitution.LocalPersonnel.localPersonnelRegressions
-    NormSemanticsPilot.constitution
-    (include_str "../../../corpus/constitution-history/edition-2004.txt")
+  (CnLawNormVerify.quotationRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.source2018Art101p1
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.quotationRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.source2018Art101p2
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.governmentText2018
     (include_str "../../../corpus/constitution-history/edition-2018.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.judicialText2018
+    (include_str "../../../corpus/constitution-history/edition-2018.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.governmentText2004
+    (include_str "../../../corpus/constitution-history/edition-2004.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.judicialText2004
+    (include_str "../../../corpus/constitution-history/edition-2004.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.unavailableExtractionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.source2004Art101p2
+    NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityBindingReview
@@ -3294,6 +3322,24 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.currentTermBindingReview
     CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.currentTermBinding
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.governmentOfficeBinding
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.governmentProjection
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.procuratorStagesBinding
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.approvalProjection
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.judicialOfficeBinding
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.judicialProjection
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)

@@ -13,14 +13,20 @@ unsafe def discoverNormVerify : MetaM Unit := do
   for i in [:env.header.moduleNames.size] do
     let mut directModels : Array Name := #[]
     let mut mappings : Array (Name × Name) := #[]
+    let mut projections : Array (Name × Name) := #[]
     for decl in modelTag.ext.getModuleEntries env i do
       let info ← getConstInfo decl
-      if info.type.isAppOf ``LegalModel then
+      let ty ← Meta.whnf info.type
+      if ty.isAppOf ``LegalModel then
         directModels := directModels.push decl
         continue
-      if info.type.isAppOf ``LegalModel.EnumerationMapping then
-        if let some target := info.type.getAppArgs.back?.bind Expr.constName? then
+      if ty.isAppOf ``LegalModel.EnumerationMapping then
+        if let some target := ty.getAppArgs.back?.bind Expr.constName? then
           mappings := mappings.push (target, decl)
+        continue
+      if ty.isAppOf ``LegalModel.EnumerationProjection then
+        if let some target := ty.getAppArgs.back?.bind Expr.constName? then
+          projections := projections.push (target, decl)
         continue
       let kind := match info with | .inductInfo _ => "model_type" | _ => "model"
       let row := Json.mkObj [("module", toJson env.header.moduleNames[i]!.toString),
@@ -39,7 +45,10 @@ unsafe def discoverNormVerify : MetaM Unit := do
       let direct := true
       -- A direct list-valued model has the same comparison shape as a former scope binding.
       -- Classify by inferred type, not its declaration name or legal domain.
-      let listModel := direct && info.type.getAppArgs[0]!.isAppOf ``List
+      let ty ← Meta.whnf info.type
+      let meaning ← Meta.whnf ty.getAppArgs[0]!
+      let listModel := meaning.isAppOf ``List
+      let meaningType := (← Meta.ppExpr meaning).pretty
       let provisionProjection := ``LegalModel.provision
       let quotationProjection := ``LegalModel.quotation
       let p ← Meta.evalExpr Provision (mkConst ``Provision) (← Meta.mkAppM provisionProjection #[mkConst decl])
@@ -98,7 +107,7 @@ unsafe def discoverNormVerify : MetaM Unit := do
         modelRefs := #[decl]
         IO.println (Json.mkObj [("module", toJson env.header.moduleNames[i]!.toString),
           ("declaration", toJson decl.toString), ("kind", toJson "model")]).compress
-      let row := Json.mkObj (identityFields p.law ++ [("directModel", toJson direct), ("reading", toJson readingState), ("models", toJson (modelRefs.map Name.toString)), ("enumerationMappings", toJson ((mappings.filter (fun m => m.1 == decl)).map (fun m => m.2.toString))), ("modelTypes", toJson (typeRefs.map Name.toString)), ("supporting", toJson supportingJson), ("module", toJson env.header.moduleNames[i]!.toString),
+      let row := Json.mkObj (identityFields p.law ++ [("directModel", toJson direct), ("meaningType", toJson meaningType), ("reading", toJson readingState), ("models", toJson (modelRefs.map Name.toString)), ("enumerationMappings", toJson ((mappings.filter (fun m => m.1 == decl)).map (fun m => m.2.toString))), ("enumerationProjections", toJson ((projections.filter (fun m => m.1 == decl)).map (fun m => m.2.toString))), ("modelTypes", toJson (typeRefs.map Name.toString)), ("supporting", toJson supportingJson), ("module", toJson env.header.moduleNames[i]!.toString),
         ("declaration", toJson decl.toString), ("kind", toJson (if listModel then "scope" else "value")),
         ("edition", toJson p.edition), ("article", toJson p.article.base),
         ("suffix", toJson p.article.suffix), ("paragraph", toJson p.paragraph), ("quotation", toJson q)])

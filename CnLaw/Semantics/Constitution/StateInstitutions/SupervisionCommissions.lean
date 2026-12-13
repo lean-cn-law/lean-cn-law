@@ -107,6 +107,18 @@ level 确定国家或地方层级，directorTerm、congressTerm 采用同一届�
       scopeNote := "两届限制仅国家监察委员会主任；个案职位及届数另查。" }
     ((directorTermWithinArt124))
 
+/-- 设立条文明列国家和地方监察委员会；层级映射不自行推出主任任职事实。 -/
+@[legal_model] def supervisionLevels : CnLaw.LegalModel (List Level) :=
+  ⟨{ source := source2018Art124p1, methods := [.literal]
+     conclusion := "宪法明列国家及地方各级监察委员会两类层级。"
+     scopeNote := "地方层级内具体机关及主任身份仍需核定。" }, [.national,.local]⟩
+@[legal_model] def supervisionLevelMapping : CnLaw.LegalModel.EnumerationMapping supervisionLevels :=
+  { entries := [("国家监察委员会",[.national]), ("地方各级监察委员会",[.local])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
 /-- 国家监察委员会主任：每届任期相等与连续届数上限为合取条件。 -/
 theorem nationalTerm_iff (d c n : Nat) :
     directorTermWithinArt124 .national d c n ↔ d = c ∧ n ≤ 2 := by

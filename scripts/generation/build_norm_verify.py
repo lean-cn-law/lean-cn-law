@@ -244,7 +244,9 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
     reviewed = {regression_key(c) for c in json.loads(REQUIRED_REGRESSIONS.read_text(encoding="utf-8"))}
     seen: dict[tuple, list[set[str]]] = {}
     for b in bindings:
-        key = tuple(b[k] for k in ("registration", "law", "title", "edition", "article", "suffix", "paragraph", "kind", "quotation"))
+        # Distinct typed aspects of one rule may reuse the same model/reading;
+        # an overlapping same-type comparison remains a duplicate diagnostic.
+        key = tuple(b[k] for k in ("registration", "law", "title", "edition", "article", "suffix", "paragraph", "kind", "quotation")) + (b.get("meaningType"),)
         models = set(b.get("models", []))
         for prior in seen.get(key, []):
             if not models or not prior or models & prior:
@@ -272,6 +274,22 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
                     meta["module"] + ".statute", meta["sha256"], meta["effective_date"], owner):
                 raise ValueError(f"Reviewed source does not match national metadata: {b['declaration']}")
             resolved.append(source)
+            # A projection checks only its own exact primary anchor. Supporting
+            # sources have independent evidence checks; missing historical Norm
+            # must not suppress a supported current-edition projection.
+            if len(resolved) == 1:
+                for projection in b.get("enumerationProjections", []):
+                    owner_group = groups.get(owner)
+                    if (not owner_group or b["module"] not in owner_group["imports"]
+                            or source["declaration"] not in owner_group.get("sources", [])):
+                        print(f"PENDING [projection ownership] {projection}")
+                        continue
+                    check = {"function": "CnLawNormVerify.enumerationProjectionRegressions",
+                             "arguments": [{"declaration": lean_name(b["declaration"])},
+                                           {"declaration": lean_name(projection)},
+                                           {"declaration": source["declaration"]}]}
+                    checks.setdefault(owner, []).append(check)
+                    print(f"MATCHED [enumeration projection] {projection} (primary anchor only)")
         else:
             # The existing generated groups specify available snapshots. Choose a group that
             # already imports the model and every snapshot; never manufacture a cycle.

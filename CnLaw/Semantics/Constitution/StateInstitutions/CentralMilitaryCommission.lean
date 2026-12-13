@@ -61,6 +61,34 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
        ⟨⟨⟨.registered "cn_01_001","2018-03-11",⟨93,0⟩,"5"⟩,"委员若干人。"⟩,.relatedProvision,"委员人数。"⟩] },
    composition⟩
 
+/-- 明列三类职务及其数量读法以各子款原文为依据；单数主席不是补写“一人”。 -/
+@[legal_model] def compositionMapping : CnLaw.LegalModel.EnumerationMapping compositionBinding :=
+  { entries := [("主席，",[(.chair,.one)]), ("副主席若干人",[(.viceChair,.several)]),
+      ("委员若干人",[(.member,.several)])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+/-- 职务与人数表述分别有类型化对照，不以组合列表代替两个维度的覆盖。 -/
+@[legal_model] def seatBinding : CnLaw.LegalModel (List Seat) :=
+  CnLaw.LegalModel.mk compositionBinding.reading (composition.map Prod.fst)
+@[legal_model] def seatMapping : CnLaw.LegalModel.EnumerationMapping seatBinding :=
+  { entries := [("主席，",[.chair]), ("副主席若干人",[.viceChair]), ("委员若干人",[.member])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def numberWordingBinding : CnLaw.LegalModel (List NumberSpecified) :=
+  CnLaw.LegalModel.mk compositionBinding.reading ((composition.map Prod.snd).eraseDups)
+@[legal_model] def numberWordingMapping : CnLaw.LegalModel.EnumerationMapping numberWordingBinding :=
+  { entries := [("主席，",[.one]), ("若干人",[.several])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
 /-! ## 第93条第6款：主席负责制 -/
 
 /-- 主席负责制中的负责职务是中央军委主席；不要与国务院总理负责制混用。 -/
@@ -101,6 +129,9 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-- 负责与报告工作是可区分的义务类型；第94条只明列前者。 -/
 @[legal_model] inductive Duty where | responsibility | reporting deriving DecidableEq
 
+/- 报告工作为比较用的非本条义务类型，不以第94条的沉默否定其他法源。 -/
+attribute [legal_auxiliary "用于区别本条未列的报告工作义务，不是第94条明列"] Duty.reporting
+
 /-- 限定为第94条明文的义务类型。其他法源中的义务另行核对。
 在本条列明的负责对象中仅返回负责义务，不返回报告工作义务；受任职、相对机关的实际事实约束。 -/
 @[legal_model] def expressDuties (office : Personnel.Office) (recipient : OrgId) : List Duty :=
@@ -121,6 +152,23 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
      conclusion := "主席对两个机关负责，本条未明列报告义务。"
      scopeNote := "本条明列义务；其他法源另查。" },
    expressDuties⟩
+
+@[legal_model] def responsibilityMapping : CnLaw.LegalModel.EnumerationMapping responsibilityBinding :=
+  { entries := [("全国人民代表大会和", [npcOrgId]), ("全国人民代表大会常务委员会", [npcscOrgId])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def dutyBinding : CnLaw.LegalModel (List Duty) :=
+  CnLaw.LegalModel.mk militaryAccountabilityModelBinding.reading
+    (expressDuties .militaryChair npcOrgId)
+@[legal_model] def dutyMapping : CnLaw.LegalModel.EnumerationMapping dutyBinding :=
+  { entries := [("负责", [.responsibility])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
 
 /-! ## 模型回归 -/
 

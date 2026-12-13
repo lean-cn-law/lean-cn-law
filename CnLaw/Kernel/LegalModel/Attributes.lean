@@ -34,8 +34,8 @@ initialize auxiliaryTag : ParametricAttribute String ←
     descr := "标记非实质法律模型的辅助定义及分类理由"
     getParam := fun decl stx => do
       let info ← getConstInfo decl
-      unless (match info with | .defnInfo _ | .inductInfo _ | .thmInfo _ => true | _ => false) do
-        throwError "@[legal_auxiliary] requires a definition, inductive type or theorem: {decl}"
+      unless (match info with | .defnInfo _ | .inductInfo _ | .thmInfo _ | .ctorInfo _ => true | _ => false) do
+        throwError "@[legal_auxiliary] requires a definition, inductive type, constructor or theorem: {decl}"
       match stx with
       | `(attr| legal_auxiliary $reason:str) =>
         let explanation := reason.getString

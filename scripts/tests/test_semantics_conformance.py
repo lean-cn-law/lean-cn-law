@@ -12,9 +12,9 @@ MODULE = "CnLaw.Semantics.Shared.ArchitectureTestFixture"
 class ConformanceTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        subprocess.run(["lake", "build", "CnLawNormVerify.Conformance", "CnLaw.Kernel.LegalModel.Attributes"], cwd=ROOT, check=True)
+        subprocess.run(["lake", "build", "CnLawNormVerify.Conformance", "CnLawNormVerify.Discovery", "CnLaw.Kernel.LegalModel.Attributes"], cwd=ROOT, check=True)
 
-    def audit(self, body):
+    def audit(self, body, discover=False):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root / (MODULE.replace(".", "/") + ".lean")
@@ -27,6 +27,8 @@ class ConformanceTest(unittest.TestCase):
                            cwd=ROOT, check=True, capture_output=True, text=True)
             driver = root / "Audit.lean"
             driver.write_text("import " + MODULE + "\n" +
+                              "import CnLawNormVerify.Discovery\n#eval discoverNormVerify\n" if discover else
+                              "import " + MODULE + "\n" +
                               "import CnLawNormVerify.Conformance\n" +
                               f'\n#eval auditSemantics ["{MODULE}"] "{tmp}"\n')
             env = os.environ.copy()
@@ -120,6 +122,82 @@ namespace Probe
         wrong = self.audit(wrong_model + mapping + "end Probe")
         self.assertNotEqual(wrong.returncode, 0)
         self.assertIn("Probe.secondBinding: missing complete EnumerationMapping", wrong.stdout)
+
+    def test_mapping_support_must_be_same_law_and_edition(self):
+        body = """
+@[legal_model] def binding : LegalModel (List Nat) :=
+  ⟨{ source := ⟨⟨.pending "fixture" "Fixture only", "2020-01-01", ⟨1,0⟩, "1"⟩, "heading"⟩
+     methods := [.literal]
+     conclusion := "The item is in a supporting paragraph"
+     scopeNote := "Synthetic scope"
+     supporting := [⟨⟨⟨.pending "fixture" "Fixture only", "2020-01-01", ⟨1,0⟩, "2"⟩,
+       "one"⟩, .relatedProvision, "item paragraph"⟩] }, [1]⟩
+@[legal_model] def mapping : LegalModel.EnumerationMapping binding :=
+  { entries := [("one", [1])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+"""
+        good = self.audit(body)
+        self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        bad = self.audit(body.replace('"2020-01-01", ⟨1,0⟩, "2"', '"2019-01-01", ⟨1,0⟩, "2"'))
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertIn("canonical terms missing", bad.stdout)
+
+    def test_inductive_constructors_require_source_bound_slices(self):
+        body = """
+namespace Probe
+@[legal_model] inductive Office where | first | second | outside
+  deriving DecidableEq
+@[legal_model] def binding : LegalModel (List Office) :=
+  ⟨{ source := ⟨⟨.pending "fixture" "Fixture only", "2020-01-01", ⟨1,0⟩, "1"⟩, "first and second"⟩
+     methods := [.literal]
+     conclusion := "Two enumerated offices"
+     scopeNote := "Synthetic scope" }, [.first,.second]⟩
+@[legal_model] def mapping : LegalModel.EnumerationMapping binding :=
+  { entries := [("first", [.first]), ("second", [.second])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+"""
+        outside = 'attribute [legal_auxiliary "outside the statutory list"] Office.outside\n'
+        good = self.audit(body + outside + "end Probe")
+        self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        bad = self.audit(body + "end Probe")
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertIn("Office.outside: missing source-bound enumeration constructor mapping", bad.stdout)
+        bad = self.audit(body.replace(" | outside", " | outside | fourth") + outside + "end Probe")
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertIn("Office.fourth: missing source-bound enumeration constructor mapping", bad.stdout)
+        bad = self.audit(body + outside + 'attribute [legal_auxiliary "not statutory"] Office.first\nend Probe')
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertIn("Office.first: mapped statutory constructor cannot be auxiliary", bad.stdout)
+
+    def test_discovery_recognizes_aliased_model_and_mapping(self):
+        body = """
+@[legal_auxiliary "type alias"] abbrev Values := List Nat
+@[legal_auxiliary "model alias"] abbrev Model := LegalModel Values
+@[legal_model] def binding : Model :=
+  ⟨{ source := ⟨⟨.pending "fixture" "Fixture only", "2020-01-01", ⟨1,0⟩, "1"⟩, "one"⟩
+     methods := [.literal]
+     conclusion := "One value"
+     scopeNote := "Synthetic scope" }, [1]⟩
+@[legal_auxiliary "mapping alias"] abbrev Mapping := LegalModel.EnumerationMapping binding
+@[legal_model] def mapping : Mapping :=
+  { entries := [("one", [1])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+"""
+        result = self.audit(body, discover=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        import json
+        rows = [json.loads(line) for line in result.stdout.splitlines()]
+        row = next(row for row in rows if row["declaration"] == "binding" and row["kind"] == "scope")
+        self.assertEqual(row["enumerationMappings"], ["mapping"])
 
     def test_theorem_statement_must_trace_to_model_or_auxiliary_reason(self):
         orphan = self.audit("theorem orphan : (1 : Nat) = 1 := rfl")

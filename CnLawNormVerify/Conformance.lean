@@ -31,6 +31,23 @@ private def dependencies (env : Environment) (roots : Array Name) : Std.HashSet 
       | _ => pure ()
   return seen
 
+/-- Closed, nullary author representation: no inference from constructor names. -/
+private def enumerationConstructors (n : Name) : MetaM (List Name) := do
+  let some (.inductInfo d) := (← getEnv).find? n | return []
+  if d.numParams != 0 || d.numIndices != 0 || !d.type.isSort || d.type == mkSort .zero then return []
+  if !(← d.ctors.allM fun c => return (← getConstInfoCtor c).numFields == 0) then return []
+  return d.ctors
+
+/-- Reduce the actual modeled slice, not the string table or an all-constructors default. -/
+private partial def listConstructorValues (e : Expr) : MetaM (List Name) := do
+  let e ← Meta.whnf e
+  if e.isAppOf ``List.nil then return []
+  unless e.isAppOf ``List.cons do throwError "cannot reduce enumeration slice: {e}"
+  let args := e.getAppArgs
+  let head ← Meta.whnf args[1]!
+  let some n := head.constName? | throwError "cannot reduce enumeration value: {head}"
+  return n :: (← listConstructorValues args[2]!)
+
 unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (advisory : Bool := false) : MetaM Unit := do
   let env ← getEnv
   let mut errors : Array String := #[]
@@ -57,12 +74,17 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
   -- same topic module. Neither a second interpretation nor a nonempty table for
   -- some unrelated list can satisfy this requirement.
   let mut mapped : Std.HashSet Name := {}
+  let mut mappedConstructors : Std.HashSet Name := {}
   for i in [:env.header.moduleNames.size] do
     let m := env.header.moduleNames[i]!.toString
     if !ordinary m then continue
     for decl in modelTag.ext.getModuleEntries env i do
       let c ← getConstInfo decl
       let mappingType ← Meta.whnf c.type
+      if mappingType.isAppOf ``LegalModel.EnumerationProjection then
+        if let some n := mappingType.getAppArgs.back?.bind Expr.constName? then
+          if roots.contains n && moduleOf env n == m then roots := roots.push decl
+        continue
       unless mappingType.isAppOf ``LegalModel.EnumerationMapping do continue
       let target := mappingType.getAppArgs.back?.bind Expr.constName?
       if let some n := target then
@@ -72,6 +94,14 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
           if termsPresent then
             mapped := mapped.insert n
             roots := roots.push decl
+            if modules.contains m then
+              let mt ← Meta.whnf (← getConstInfo n).type
+              let lt ← Meta.whnf mt.getAppArgs[0]!
+              let et ← Meta.whnf lt.getAppArgs[0]!
+              if let some en := et.constName? then
+                if !(← enumerationConstructors en).isEmpty then
+                  let values ← listConstructorValues (← Meta.mkAppM ``LegalModel.expected #[mkConst n])
+                  for c in values do mappedConstructors := mappedConstructors.insert c
           else if modules.contains m then
             incomplete := incomplete.insert m ((incomplete.getD m #[]).push s!"{decl}: canonical terms missing from model quotation")
         else if modules.contains m then
@@ -139,6 +169,14 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
           (auxiliary && (reading || result.isAppOf ``LegalModel || result.isConstOf ``SourceText)) then
         errors := errors.push s!"{n}: incompatible classification"
       else if model then
+        for ctor in ← enumerationConstructors n do
+          if let some reason := auxiliaryTag.getParam? env ctor then
+            if mappedConstructors.contains ctor then
+              errors := errors.push s!"{ctor}: mapped statutory constructor cannot be auxiliary"
+            else
+              IO.println s!"REVIEW auxiliary constructor {ctor}: {reason}"
+          else unless mappedConstructors.contains ctor do
+            errors := errors.push s!"{ctor}: missing source-bound enumeration constructor mapping"
         unless covered.contains n do
           errors := errors.push s!"{n}: no complete LegalModel association"
       else if source then
