@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
 
@@ -94,16 +94,16 @@ structure Route where
 
 /-! ## 原文及模型期望 -/
 
-@[law_binding] def cabinetRouteBinding : CnLaw.LawSource.ValueBinding (Office → Option Route) :=
+@[law_binding] def cabinetRouteBinding : CnLaw.LegalModel.ValueBinding (Office → Option Route) :=
   .ofSource cabinetRouteSource (route .amended2018)
 
 
 /-! ## 法源与实质模型绑定 -/
 
 @[law_binding] def remainingAppointmentRoutesModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSources source2018Art67p1Item10 [source2018Art67p1Item11, source2018Art67p1Item12, source2018Art67p1Item13] ((route, supported))
+  CnLaw.LegalModel.ValueBinding.ofSources source2018Art67p1Item10 [source2018Art67p1Item11, source2018Art67p1Item12, source2018Art67p1Item13] ((route, supported))
 
 @[law_binding] def historicAppointmentsBinding :=
-  CnLaw.LawSource.ValueBinding.ofSources source2004Art67p1Item9 [source2004Art67p1Item10, source2004Art67p1Item11, source2004Art67p1Item12] (route .amended2004)
+  CnLaw.LegalModel.ValueBinding.ofSources source2004Art67p1Item9 [source2004Art67p1Item10, source2004Art67p1Item11, source2004Art67p1Item12] (route .amended2004)
 
 end CnLaw.Semantics.Constitution.CommitteePersonnel

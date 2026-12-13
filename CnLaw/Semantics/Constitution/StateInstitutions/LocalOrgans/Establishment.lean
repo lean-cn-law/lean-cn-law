@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Organization
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 
 /-!
 # 形式化范围：中华人民共和国宪法第95、96条（2018年文本）
@@ -39,7 +39,7 @@ inductive Matter where | organization | work deriving DecidableEq
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨95,0⟩,"3"⟩
   quotation := "自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。"
 
-def localEstablishmentReading : CnLaw.LawSource.Reading where
+def localEstablishmentReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2018Art95p1
   methods := [.literal,.systematic]
   status := .unverified
@@ -48,7 +48,7 @@ def localEstablishmentReading : CnLaw.LawSource.Reading where
   supporting := [⟨source2018Art95p3,.relatedProvision,"自治机关的三个明列单位。"⟩]
   externalFacts := ["机关所属行政单位及其类别。"]
 
-def localOrganizationReading : CnLaw.LawSource.Reading where
+def localOrganizationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2018Art95p2
   methods := [.literal,.systematic]
   status := .unverified
@@ -92,10 +92,10 @@ def localOrganizationReading : CnLaw.LawSource.Reading where
   | _ => none
 
 @[law_binding] def localEstablishmentModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofModel ⟨localEstablishmentReading, (requiredByArt95, unitsInFirstParagraph, autonomousUnits, unitFromText)⟩
+  CnLaw.LegalModel.ValueBinding.ofModel ⟨localEstablishmentReading, (requiredByArt95, unitsInFirstParagraph, autonomousUnits, unitFromText)⟩
 
 @[law_binding] def localOrganizationModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofModel ⟨localOrganizationReading, (statutoryMatters, autonomousPrincipleSections)⟩
+  CnLaw.LegalModel.ValueBinding.ofModel ⟨localOrganizationReading, (statutoryMatters, autonomousPrincipleSections)⟩
 
 /-! ### 模型回归 -/
 
@@ -109,7 +109,7 @@ example : statutoryMatters .autonomousOrgan = [.organization,.work] := by decide
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨96,0⟩,"1"⟩
   quotation := "地方各级人民代表大会是地方国家权力机关。"
 
-def localStatePowerReading : CnLaw.LawSource.Reading where
+def localStatePowerReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2018Art96p1
   methods := [.literal]
   status := .unverified
@@ -119,7 +119,7 @@ def localStatePowerReading : CnLaw.LawSource.Reading where
 @[legal_model] def organOfLocalStatePower : Organ := .congress
 
 @[law_binding] def localStatePowerModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofModel ⟨localStatePowerReading, organOfLocalStatePower⟩
+  CnLaw.LegalModel.ValueBinding.ofModel ⟨localStatePowerReading, organOfLocalStatePower⟩
 
 /-! ### 模型回归 -/
 
@@ -133,7 +133,7 @@ example : organOfLocalStatePower = .congress := rfl
   quotation := "县级以上的地方各级人民代表大会设立常务委员会。"
 
 /-- 文义：以上含本数；本条只规定设置要求，不证明机关已实际设立。 -/
-def standingCommitteeReading : CnLaw.LawSource.Reading where
+def standingCommitteeReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := standingCommitteeSource
   methods := [.literal]
   status := .unverified
@@ -146,7 +146,7 @@ def standingCommitteeReading : CnLaw.LawSource.Reading where
     ((level.map (fun l => FactStatus.ofBool (l != .belowCounty))).getD .undetermined)
 
 /-- 第96条第二款：由模型计算所覆盖的行政层级。 -/
-@[law_binding] def standingCommitteeScope : CnLaw.LawSource.ScopeBinding Level :=
+@[law_binding] def standingCommitteeScope : CnLaw.LegalModel.ScopeBinding Level :=
   .ofModel ⟨standingCommitteeReading,
     [Level.belowCounty,.county,.aboveCounty].filter fun level =>
       requiresStandingCommittee .congress (some level) == .established⟩

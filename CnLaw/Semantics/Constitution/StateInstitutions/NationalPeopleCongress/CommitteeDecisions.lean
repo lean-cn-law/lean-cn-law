@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
 /-! 2018年宪法第67条第18至22项对应2004年第17至21项。本模块核验全国人大常委会就所列事项作出决定的职权。 -/
@@ -58,16 +58,16 @@ inductive Decision where
 
 /-! ## 原文及模型期望 -/
 
-@[law_binding] def warDecisionBinding : CnLaw.LawSource.ValueBinding (OrgId → Decision → FactStatus → FactStatus → FactStatus → FactStatus) :=
+@[law_binding] def warDecisionBinding : CnLaw.LegalModel.ValueBinding (OrgId → Decision → FactStatus → FactStatus → FactStatus → FactStatus) :=
   .ofSource warDecisionSource authority
 
-@[law_binding] def otherPowerBinding : CnLaw.LawSource.ValueBinding (List AuthorityGrant → List OrgRecord → String → AuthorityRequest → Option AuthorityDecision) :=
+@[law_binding] def otherPowerBinding : CnLaw.LegalModel.ValueBinding (List AuthorityGrant → List OrgRecord → String → AuthorityRequest → Option AuthorityDecision) :=
   .ofSource otherPowerSource assessOtherPower
 
 
 /-! ## 法源与实质模型绑定 -/
 
 @[law_binding] def otherListedDecisionsModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSources source2018Art67p1Item18 [source2018Art67p1Item20, source2018Art67p1Item21] (authority)
+  CnLaw.LegalModel.ValueBinding.ofSources source2018Art67p1Item18 [source2018Art67p1Item20, source2018Art67p1Item21] (authority)
 
 end CnLaw.Semantics.Constitution.CommitteeDecisions

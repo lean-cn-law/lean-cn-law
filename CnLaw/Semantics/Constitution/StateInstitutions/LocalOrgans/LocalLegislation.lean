@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers
 import CnLaw.Semantics.Constitutional.Legislation.LocalLegislation
 
@@ -38,7 +38,7 @@ inductive Procedure where | fileWithNationalSC | provincialApprovalBeforeEffect 
   provision := ⟨.registered "cn_01_001","2004-03-14",⟨100,0⟩,"1"⟩
   quotation := "省、直辖市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规相抵触的前提下，可以制定地方性法规，报全国人民代表大会常务委员会备案。"
 
-def provincialLegislationReading : CnLaw.LawSource.Reading where
+def provincialLegislationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := provincialLegislationScopeSource
   methods := [.literal]
   status := .unverified
@@ -46,7 +46,7 @@ def provincialLegislationReading : CnLaw.LawSource.Reading where
   scopeNote := "宪法第100条第一款明示的主体，并非所有其他法源的主体名录。"
   externalFacts := ["不抵触的事实判断及实际备案情况。"]
 
-def cityLegislationReading : CnLaw.LawSource.Reading where
+def cityLegislationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := cityLegislationScopeSource
   methods := [.literal]
   status := .unverified
@@ -54,7 +54,7 @@ def cityLegislationReading : CnLaw.LawSource.Reading where
   scopeNote := "宪法第100条第二款，不将备案等同于批准。"
   externalFacts := ["权限依据、四类规范抵触认定、批准机关及批准时间。"]
 
-def ordinaryLocalPowersReading : CnLaw.LawSource.Reading where
+def ordinaryLocalPowersReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := provincialLegislationScopeSource
   methods := [.literal,.systematic,.historical]
   status := .unverified
@@ -64,7 +64,7 @@ def ordinaryLocalPowersReading : CnLaw.LawSource.Reading where
     ⟨source2004Art100p1,.historicalText,"2004年文本未明列设区市；不据此否定其他法源的权限。"⟩]
   externalFacts := ["适用版本、机关与地域、各上位法抵触认定、设区市法定权限、实际备案或批准。"]
 
-def historicLocalRegionsReading : CnLaw.LawSource.Reading where
+def historicLocalRegionsReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2004Art100p1
   methods := [.literal,.historical]
   status := .unverified
@@ -97,17 +97,17 @@ def historicLocalRegionsReading : CnLaw.LawSource.Reading where
   | .provincialApprovalBeforeEffect => approvedByOwnProvincialSCBeforeEffect
 
 /-- 按法定程序分别声明各款的明列范围和上位法清单。 -/
-@[law_binding] def provincialLegislationScope : CnLaw.LawSource.ScopeBinding Region :=
+@[law_binding] def provincialLegislationScope : CnLaw.LegalModel.ScopeBinding Region :=
   .ofModel ⟨provincialLegislationReading, (expressRegions .amended2018).filter (fun region => requiredProcedure region == .fileWithNationalSC)⟩
 
-@[law_binding] def cityLegislationScope : CnLaw.LawSource.ScopeBinding Region :=
+@[law_binding] def cityLegislationScope : CnLaw.LegalModel.ScopeBinding Region :=
   .ofModel ⟨cityLegislationReading, (expressRegions .amended2018).filter (fun region => requiredProcedure region == .provincialApprovalBeforeEffect)⟩
 
 @[law_binding] def ordinaryLocalPowersModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofModel ⟨ordinaryLocalPowersReading, (competence, expressRegions, expressBodies, superiorSources, requiredProcedure, proceduralCompliance)⟩
+  CnLaw.LegalModel.ValueBinding.ofModel ⟨ordinaryLocalPowersReading, (competence, expressRegions, expressBodies, superiorSources, requiredProcedure, proceduralCompliance)⟩
 
 @[law_binding] def historicLocalRegionsBinding :=
-  CnLaw.LawSource.ValueBinding.ofModel ⟨historicLocalRegionsReading, expressRegions .amended2004⟩
+  CnLaw.LegalModel.ValueBinding.ofModel ⟨historicLocalRegionsReading, expressRegions .amended2004⟩
 
 /-! ### 模型回归 -/
 
@@ -147,7 +147,7 @@ example : competence .amended2018 .dividedCity .congress (fun _ => .established)
   provision := ⟨.registered "cn_02_035","2023-03-13",⟨82,0⟩,"3"⟩
   quotation := "设区的市、自治州根据本条第一款、第二款制定地方性法规，限于本法第八十一条第一款规定的事项。"
 
-def ordinaryLocalLawBridgeReading : CnLaw.LawSource.Reading where
+def ordinaryLocalLawBridgeReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := cityLegislationScopeSource
   methods := [.systematic,.literal]
   status := .unverified
@@ -171,7 +171,7 @@ def ordinaryLocalLawBridgeReading : CnLaw.LawSource.Reading where
     (if region == .dividedCity then .city else .province) facts
 
 @[law_binding] def ordinaryLocalLawBridgeModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofModel ⟨ordinaryLocalLawBridgeReading, statutoryCompetence⟩
+  CnLaw.LegalModel.ValueBinding.ofModel ⟨ordinaryLocalLawBridgeReading, statutoryCompetence⟩
 
 
 /-! ### 模型回归 -/

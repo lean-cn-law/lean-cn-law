@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitutional.Organization.Authority
 
 /-! 1982年宪法的2004年、2018年修正版本，第124条与2018年修正案第52条。
@@ -74,9 +74,9 @@ theorem localTerm_iff (d c n : Nat) :
 /-! ## 法源与实质模型绑定 -/
 
 @[law_binding] def supervisionDirectorTermModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art124p6 (directorTermWithinArt124)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art124p6 (directorTermWithinArt124)
 
 @[law_binding] def supervisionEnactmentModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSources source2018Art124p1 [source2004Art124p1, source2018Art129p1, source2018Amendment52] (amendment)
+  CnLaw.LegalModel.ValueBinding.ofSources source2018Art124p1 [source2004Art124p1, source2018Art129p1, source2018Amendment52] (amendment)
 
 end CnLaw.Semantics.Constitution.SupervisionCommissions

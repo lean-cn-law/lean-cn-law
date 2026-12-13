@@ -169,6 +169,7 @@ def discover_bindings(registrations: dict, all_models: bool = False) -> list[dic
             print(f"REVIEW [model identity] {binding['declaration']}: no direct reference to a marked legal model (may need review)")
     reading_bindings = [b for b in bindings if b.get("reading") == "declared"]
     reading_models = {m for b in reading_bindings for m in b.get("models", [])}
+    print(f"Direct LegalModel associations: {sum(bool(b.get('directModel')) for b in bindings)} of {len(bindings)} (no separate author wrapper).")
     for binding in bindings:
         if binding.get("reading") != "declared":
             print(f"PENDING [interpretation binding] {binding['declaration']}: {binding.get('reading', 'missing')} (not an interpretation verdict)")

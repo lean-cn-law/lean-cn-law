@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions
 
@@ -85,7 +85,7 @@ inductive PersonnelAction where | appoint | remove | train | assess | reward | d
   FactStatus.all [.ofBool (actor == stateCouncilOrgId),administrativePersonnel,applicableBasis action]
 
 /-! ## 原文及模型期望 -/
-@[law_binding] def provincialDivisionBinding : CnLaw.LawSource.ScopeBinding Division :=
+@[law_binding] def provincialDivisionBinding : CnLaw.LegalModel.ScopeBinding Division :=
   .ofSource provincialDivisionBindingSource ([Division.province,.autonomousRegion,.municipality,.autonomousPrefecture,.county,.autonomousCounty,.city].filter
     (fun d => approves stateCouncilOrgId .territorialDivision d))
 
@@ -93,21 +93,21 @@ inductive PersonnelAction where | appoint | remove | train | assess | reward | d
 /-! ## 法源与实质模型绑定 -/
 
 @[law_binding] def administrativeReviewModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSources source2018Art89p1Item13 [source2018Art89p1Item14] (review)
+  CnLaw.LegalModel.ValueBinding.ofSources source2018Art89p1Item13 [source2018Art89p1Item14] (review)
 
 @[law_binding] def administrativeDivisionsModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource provincialDivisionBindingSource (approves)
+  CnLaw.LegalModel.ValueBinding.ofSource provincialDivisionBindingSource (approves)
 
 @[law_binding] def administrativeEmergencyModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art89p1Item16 ((namedRegime, emergency))
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art89p1Item16 ((namedRegime, emergency))
 
 @[law_binding] def staffingAndPersonnelModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art89p1Item17 ((approvesStaffing, personnel))
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art89p1Item17 ((approvesStaffing, personnel))
 
 @[law_binding] def originalRegimeBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source1982Art89p1Item16 (namedRegime .enacted1982)
+  CnLaw.LegalModel.ValueBinding.ofSource source1982Art89p1Item16 (namedRegime .enacted1982)
 
 @[law_binding] def historicRegimeBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2004Art89p1Item16 (namedRegime .amended2004)
+  CnLaw.LegalModel.ValueBinding.ofSource source2004Art89p1Item16 (namedRegime .amended2004)
 
 end CnLaw.Semantics.Constitution.CouncilAdministration

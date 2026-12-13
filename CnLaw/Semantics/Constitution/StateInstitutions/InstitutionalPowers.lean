@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.InterpretiveAuthority
 import CnLaw.Semantics.Constitutional.Organization.Authority
 import CnLaw.Semantics.Shared.OpenEnumeration
@@ -121,15 +121,15 @@ theorem art89OtherPower_established_iff (e : Option FactStatus) :
 /-! ## 法源与实质模型绑定 -/
 
 @[law_binding] def statePowerStatusModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art57p1 ((highestOrganOfStatePower, isStandingOrganOf))
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art57p1 ((highestOrganOfStatePower, isStandingOrganOf))
 
 @[law_binding] def legislativePowerModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art58p1 (exercisesStateLegislativePower)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art58p1 (exercisesStateLegislativePower)
 
 @[law_binding] def standingFunctionsModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSources source2018Art67p1Item1 [source2018Art67p1Item4] ((holdsArt67Function, StandingCommitteeFunction.interpretiveMatter))
+  CnLaw.LegalModel.ValueBinding.ofSources source2018Art67p1Item1 [source2018Art67p1Item4] ((holdsArt67Function, StandingCommitteeFunction.interpretiveMatter))
 
 @[law_binding] def councilOtherPowerModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art89p1Item18 ((assessArt89Grant, art89AdjustmentEvidence, art89OtherPower))
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art89p1Item18 ((assessArt89Grant, art89AdjustmentEvidence, art89OtherPower))
 
 end CnLaw.Semantics.Constitution

@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 import CnLaw.Semantics.Constitutional.Legislation.Authority
 
@@ -39,9 +39,9 @@ private theorem known_partial_bridge (r conflict : Bool) :
 /-! ## 法源与实质模型绑定 -/
 
 @[law_binding] def otherLawsModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art67p1Item2 (otherLaw)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art67p1Item2 (otherLaw)
 
 @[law_binding] def partialNpcLawAmendmentModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art67p1Item3 (npcLawChange)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art67p1Item3 (npcLawChange)
 
 end CnLaw.Semantics.Constitution.CommitteeLegislation

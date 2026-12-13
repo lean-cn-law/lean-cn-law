@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
 
 /-! 2018年修正宪法第62条第1至3项及第64条。 法源：https://www.cac.gov.cn/2018-03/22/c_1122572643.htm -/
@@ -53,12 +53,12 @@ inductive Motion where
 /-! ## 法源与实质模型绑定 -/
 
 @[law_binding] def legislativeFunctionsModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSources source2018Art62p1Item1 [source2018Art62p1Item2, source2018Art62p1Item3] (holder)
+  CnLaw.LegalModel.ValueBinding.ofSources source2018Art62p1Item1 [source2018Art62p1Item2, source2018Art62p1Item3] (holder)
 
 @[law_binding] def amendmentProposalModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art64p1 (amendmentProposal)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art64p1 (amendmentProposal)
 
 @[law_binding] def adoptionVoteModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSources source2018Art64p1 [source2018Art64p2] (adoptedByVote)
+  CnLaw.LegalModel.ValueBinding.ofSources source2018Art64p1 [source2018Art64p2] (adoptedByVote)
 
 end CnLaw.Semantics.Constitution.LegislativePowers

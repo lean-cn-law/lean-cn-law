@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
 
@@ -88,34 +88,34 @@ inductive Supplier where | stateOrgan | socialGroup | citizen | other deriving D
 
 /-! ## 原文及模型期望 -/
 
-@[law_binding] def chairMeetingBinding : CnLaw.LawSource.ScopeBinding (Office) :=
+@[law_binding] def chairMeetingBinding : CnLaw.LegalModel.ScopeBinding (Office) :=
   .ofSource chairMeetingBindingSource (chairMeetingOffices)
 
 
 /-! ## 法源与实质模型绑定 -/
 
 @[law_binding] def committeeOfficersModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art68p1 (officerTask)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art68p1 (officerTask)
 
 @[law_binding] def chairMeetingWorkModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource chairMeetingBindingSource (chairMeetingWork)
+  CnLaw.LegalModel.ValueBinding.ofSource chairMeetingBindingSource (chairMeetingWork)
 
 @[law_binding] def committeeAccountabilityModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art69p1 (owes)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art69p1 (owes)
 
 @[law_binding] def specialCommitteeEstablishmentModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art70p1 ((establish, recessLeadership))
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art70p1 ((establish, recessLeadership))
 
 @[law_binding] def committeeProposalModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art70p2 (committeeProposalTask)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art70p2 (committeeProposalTask)
 
 @[law_binding] def inquiryModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art71p1 ((mayOrganizeInquiry, inquiryResolution))
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art71p1 ((mayOrganizeInquiry, inquiryResolution))
 
 @[law_binding] def inquiryMaterialsModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art71p2 (owesMaterial)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art71p2 (owesMaterial)
 
 @[law_binding] def historicSpecialCommitteeBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2004Art70p1 (establish .amended2004)
+  CnLaw.LegalModel.ValueBinding.ofSource source2004Art70p1 (establish .amended2004)
 
 end CnLaw.Semantics.Constitution.CommitteeWork

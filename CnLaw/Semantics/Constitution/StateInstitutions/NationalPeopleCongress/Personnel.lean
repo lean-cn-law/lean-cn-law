@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
 
 /-! 1982年宪法2018年修正本，第62条第四至九项与第63条第一至六项。
@@ -99,9 +99,9 @@ structure Power where
 /-! ## 法源与实质模型绑定 -/
 
 @[law_binding] def selectionRouteModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSources source2018Art62p1Item4 [source2018Art62p1Item5, source2018Art62p1Item6, source2018Art62p1Item7, source2018Art62p1Item8, source2018Art62p1Item9] ((selection, Power.nominationEvidence))
+  CnLaw.LegalModel.ValueBinding.ofSources source2018Art62p1Item4 [source2018Art62p1Item5, source2018Art62p1Item6, source2018Art62p1Item7, source2018Art62p1Item8, source2018Art62p1Item9] ((selection, Power.nominationEvidence))
 
 @[law_binding] def removalRouteModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSources source2018Art63p1Item1 [source2018Art63p1Item2, source2018Art63p1Item3, source2018Art63p1Item4, source2018Art63p1Item5, source2018Art63p1Item6] (removal)
+  CnLaw.LegalModel.ValueBinding.ofSources source2018Art63p1Item1 [source2018Art63p1Item2, source2018Art63p1Item3, source2018Art63p1Item4, source2018Art63p1Item5, source2018Art63p1Item6] (removal)
 
 end CnLaw.Semantics.Constitution.Personnel

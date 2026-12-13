@@ -461,5 +461,27 @@
         "declaration": "NormSemanticsPilot.legislation2023"
       }
     ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityConditionsModelBindingReview",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityConditionsModelBinding"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeTermModelBindingReview",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeTermModelBinding"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
   }
 ]

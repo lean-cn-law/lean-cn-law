@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.TimePeriod
 import CnLaw.Semantics.Shared.NumericBounds
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
@@ -41,7 +41,7 @@ inductive Function where
   provision := ⟨.registered "cn_02_002","2020-10-17",⟨18,0⟩,"1"⟩
   quotation := "人口特少的民族，至少应有代表一人。"
 
-def electingUnitsReading : CnLaw.LawSource.Reading where
+def electingUnitsReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2018Art59p1
   methods := [.literal]
   status := .unverified
@@ -49,7 +49,7 @@ def electingUnitsReading : CnLaw.LawSource.Reading where
   scopeNote := "仅确定代表选出单位种类，不决定详细名额、资格和选举程序。"
 
 /-- 文义与体系解释：法定最低线不等同于开放的适当性判断。 -/
-def minorityRepresentationReading : CnLaw.LawSource.Reading where
+def minorityRepresentationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := minorityRepresentationSource
   methods := [.literal,.systematic]
   status := .unverified
@@ -68,10 +68,10 @@ def minorityRepresentationReading : CnLaw.LawSource.Reading where
   ∀ group, assessment group = .established
 
 @[law_binding] def electingUnitsModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofModel ⟨electingUnitsReading, electingUnits⟩
+  CnLaw.LegalModel.ValueBinding.ofModel ⟨electingUnitsReading, electingUnits⟩
 
 /-- 用单一抽象群组检查本条认定接口，不预设现实群组名册或适当名额。 -/
-@[law_binding] def minorityRepresentationBinding : CnLaw.LawSource.ValueBinding (FactStatus → Prop) :=
+@[law_binding] def minorityRepresentationBinding : CnLaw.LegalModel.ValueBinding (FactStatus → Prop) :=
   .ofModel ⟨minorityRepresentationReading, fun assessment => minorityRepresentationSupported (fun _ : _root_.Unit => assessment)⟩
 
 /-! ### 模型回归 -/
@@ -99,7 +99,7 @@ example : ¬ minorityRepresentationSupported (fun _ : _root_.Unit => .undetermin
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨62,0⟩,"1"⟩
   quotation := "（七）选举国家监察委员会主任；"
 
-def institutionFunctionsReading : CnLaw.LawSource.Reading where
+def institutionFunctionsReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2018Art59p2
   methods := [.literal]
   status := .unverified
@@ -112,7 +112,7 @@ def institutionFunctionsReading : CnLaw.LawSource.Reading where
   | .electSessionPresidium | .electSupervisionDirector => npcOrgId
 
 @[law_binding] def institutionFunctionsModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofModel ⟨institutionFunctionsReading, Function.holder⟩
+  CnLaw.LegalModel.ValueBinding.ofModel ⟨institutionFunctionsReading, Function.holder⟩
 
 /-! ### 模型回归 -/
 
@@ -125,7 +125,7 @@ example : Function.electSupervisionDirector.holder = npcOrgId := rfl
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨60,0⟩,"1"⟩
   quotation := "全国人民代表大会每届任期五年。"
 
-def congressTermReading : CnLaw.LawSource.Reading where
+def congressTermReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2018Art60p1
   methods := [.literal]
   status := .unverified
@@ -136,7 +136,7 @@ def congressTermReading : CnLaw.LawSource.Reading where
 @[legal_model] def ordinaryTermYears : Nat := 5
 
 @[law_binding] def congressTermModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofModel ⟨congressTermReading, ordinaryTermYears⟩
+  CnLaw.LegalModel.ValueBinding.ofModel ⟨congressTermReading, ordinaryTermYears⟩
 
 /-! ### 模型回归 -/
 
@@ -152,7 +152,7 @@ example : ordinaryTermYears = 5 := rfl
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨60,0⟩,"2"⟩
   quotation := "全国人民代表大会任期届满的两个月以前，全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举。"
 
-def ordinaryElectionReading : CnLaw.LawSource.Reading where
+def ordinaryElectionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := ordinaryElectionSource
   methods := [.literal]
   status := .unverified
@@ -161,7 +161,7 @@ def ordinaryElectionReading : CnLaw.LawSource.Reading where
   assumptions := ["由届满日倒推两个月，月末截取；其他日历调整未作判断。"]
   externalFacts := ["实际届满日和选举完成日。"]
 
-def extensionVoteReading : CnLaw.LawSource.Reading where
+def extensionVoteReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2018Art60p2
   methods := [.literal]
   status := .unverified
@@ -170,7 +170,7 @@ def extensionVoteReading : CnLaw.LawSource.Reading where
   externalFacts := ["非常情况确实阻止选举；全体成员数及实际赞成票。"]
   assumptions := ["人数为正且赞成数不超过全体；以交叉相乘精确比较。"]
 
-def electionAfterEmergencyReading : CnLaw.LawSource.Reading where
+def electionAfterEmergencyReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2018Art60p2
   methods := [.literal]
   status := .unverified
@@ -200,14 +200,14 @@ def electionAfterEmergencyReading : CnLaw.LawSource.Reading where
   guard elected.valid
   return ended.lt elected && elected.le deadline
 
-@[law_binding] def ordinaryElectionBinding : CnLaw.LawSource.ValueBinding (Ymd → Ymd → Option Bool) :=
+@[law_binding] def ordinaryElectionBinding : CnLaw.LegalModel.ValueBinding (Ymd → Ymd → Option Bool) :=
   .ofModel ⟨ordinaryElectionReading, ordinaryElectionTimely⟩
 
 @[law_binding] def extensionVoteModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofModel ⟨extensionVoteReading, (extensionVoteBound, mayExtendTerm)⟩
+  CnLaw.LegalModel.ValueBinding.ofModel ⟨extensionVoteReading, (extensionVoteBound, mayExtendTerm)⟩
 
 @[law_binding] def electionAfterEmergencyModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofModel ⟨electionAfterEmergencyReading, electionAfterEmergency⟩
+  CnLaw.LegalModel.ValueBinding.ofModel ⟨electionAfterEmergencyReading, electionAfterEmergency⟩
 
 theorem mayExtendTerm_iff (actor : OrgId) (blocked : Bool) (yes members : Nat) :
     mayExtendTerm actor blocked yes members = true ↔
@@ -222,7 +222,7 @@ example : mayExtendTerm npcscOrgId false 3 3 = false := by decide
 
 /-! ## 第61条第一款：临时会议（法源见上文共同机关职权） -/
 
-def extraordinarySessionReading : CnLaw.LawSource.Reading where
+def extraordinarySessionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2018Art61p1
   methods := [.literal]
   status := .unverified
@@ -237,7 +237,7 @@ def extraordinarySessionReading : CnLaw.LawSource.Reading where
   committeeDeemsNecessary = true ∨ (0 < total ∧ proposers ≤ total ∧ total ≤ 5 * proposers)
 
 @[law_binding] def extraordinarySessionModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofModel ⟨extraordinarySessionReading, extraordinaryGround⟩
+  CnLaw.LegalModel.ValueBinding.ofModel ⟨extraordinarySessionReading, extraordinaryGround⟩
 
 theorem proposalGround_iff (proposers total : Nat) :
     extraordinaryGround false proposers total ↔
@@ -251,7 +251,7 @@ example : ¬ extraordinaryGround false 1 10 := by rw [proposalGround_iff]; decid
 
 /-! ## 第61条第二款：主席团主持本次会议（法源见上文共同机关职权） -/
 
-def presidiumReading : CnLaw.LawSource.Reading where
+def presidiumReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2018Art61p2
   methods := [.literal]
   status := .unverified
@@ -264,7 +264,7 @@ def presidiumReading : CnLaw.LawSource.Reading where
   elector == Function.electSessionPresidium.holder && inSession && electedForSession
 
 @[law_binding] def presidiumModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofModel ⟨presidiumReading, presidiumMayChair⟩
+  CnLaw.LegalModel.ValueBinding.ofModel ⟨presidiumReading, presidiumMayChair⟩
 
 /-! ### 模型回归 -/
 

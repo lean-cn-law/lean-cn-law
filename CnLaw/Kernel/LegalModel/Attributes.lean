@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource
+import CnLaw.Kernel.LegalModel
 import Lean.Attributes
 
 /-! 模型作者声明的法源绑定属性。仅标记已有类型化绑定，不加载抽取数据。 -/
@@ -12,7 +12,12 @@ initialize sourceTag : TagAttribute ←
     unless info.type.isConstOf ``SourceText do
       throwError "@[legal_source] requires SourceText: {decl}"
 
-/-- 实质法律模型的作者声明。纯辅助定义不要求此标记。没有法源绑定的已标记模型由建议性核验报告列出。 -/
+end CnLaw.LawSource
+
+namespace CnLaw.LegalModel
+open Lean
+
+/-- 实质法律模型的作者声明。LegalModel 类型直接携带解释和法源，发现器自动识别关联；其他实质定义仍供覆盖审计。 -/
 initialize modelTag : TagAttribute ←
   registerTagAttribute `legal_model "标记待绑定法源的实质法律模型" fun decl => do
     let info ← getConstInfo decl
@@ -23,6 +28,6 @@ initialize bindingTag : TagAttribute ←
   registerTagAttribute `law_binding "标记与法源关联的类型化法律模型" fun decl => do
     let info ← getConstInfo decl
     unless info.type.isAppOf ``ScopeBinding || info.type.isAppOf ``ValueBinding do
-      throwError "@[law_binding] requires ScopeBinding or ValueBinding: {decl}"
+      throwError "@[law_binding] requires ScopeBinding or ValueBinding (migration only; use @[legal_model] for LegalModel): {decl}"
 
-end CnLaw.LawSource
+end CnLaw.LegalModel

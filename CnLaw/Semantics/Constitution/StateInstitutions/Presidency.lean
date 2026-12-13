@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
 
@@ -127,10 +127,10 @@ inductive VacancyStep where | viceSucceeds | electVice | electBoth | chairActsTe
 
 /-! ## 原文及模型期望 -/
 
-@[law_binding] def eligibilityBinding : CnLaw.LawSource.ValueBinding Bound :=
+@[law_binding] def eligibilityBinding : CnLaw.LegalModel.ValueBinding Bound :=
   .ofSource eligibilityBindingSource (minimumAge)
 
-@[law_binding] def termCeilingBinding : CnLaw.LawSource.ValueBinding (Option Nat) :=
+@[law_binding] def termCeilingBinding : CnLaw.LegalModel.ValueBinding (Option Nat) :=
   .ofSource termCeilingBindingSource (consecutiveCeiling .amended2018)
 
 /-! ## 模型回归 -/
@@ -142,36 +142,36 @@ example : consecutiveCeiling .amended2018 = none := by decide
 /-! ## 法源与实质模型绑定 -/
 
 @[law_binding] def presidentEligibilityModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource eligibilityBindingSource (candidate)
+  CnLaw.LegalModel.ValueBinding.ofSource eligibilityBindingSource (candidate)
 
 @[law_binding] def presidentTermLimitModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource termCeilingBindingSource (satisfiesExpressCeiling)
+  CnLaw.LegalModel.ValueBinding.ofSource termCeilingBindingSource (satisfiesExpressCeiling)
 
 @[law_binding] def presidentialActionsModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art80p1 (exercise)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art80p1 (exercise)
 
 @[law_binding] def foreignPresidentialActionsModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art81p1 (foreignPower)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art81p1 (foreignPower)
 
 @[law_binding] def viceAssistanceModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art82p1 (assistsPresident)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art82p1 (assistsPresident)
 
 @[law_binding] def delegatedPresidentPowerModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art82p2 (entrustedExercise)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art82p2 (entrustedExercise)
 
 @[law_binding] def presidentContinuanceModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art83p1 (continuesUntilInauguration)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art83p1 (continuesUntilInauguration)
 
 @[law_binding] def presidentialVacancyModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSources source2018Art84p1 [source2018Art84p2, source2018Art84p3] (vacancyStep)
+  CnLaw.LegalModel.ValueBinding.ofSources source2018Art84p1 [source2018Art84p2, source2018Art84p3] (vacancyStep)
 
 @[law_binding] def presidentialTermCorrespondenceModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource termCeilingBindingSource (StandingCommitteeTerm.sameTerm)
+  CnLaw.LegalModel.ValueBinding.ofSource termCeilingBindingSource (StandingCommitteeTerm.sameTerm)
 
 @[law_binding] def originalPresidentTermBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source1982Art79p3 (consecutiveCeiling .enacted1982)
+  CnLaw.LegalModel.ValueBinding.ofSource source1982Art79p3 (consecutiveCeiling .enacted1982)
 
 @[law_binding] def historicPresidentTermBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2004Art79p3 (consecutiveCeiling .amended2004)
+  CnLaw.LegalModel.ValueBinding.ofSource source2004Art79p3 (consecutiveCeiling .amended2004)
 
 end CnLaw.Semantics.Constitution.Presidency

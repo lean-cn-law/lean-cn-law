@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
 /-! 2004及2018年宪法第72、73条。质询指法定质询案；判断须区分行为人提出议案或质询案时的身份。 -/
@@ -42,13 +42,13 @@ inductive Respondent where
 
 /-! ## 原文及模型期望 -/
 
-@[law_binding] def proposalBinding : CnLaw.LawSource.ValueBinding (Capacity → OrgId → FactStatus → FactStatus → FactStatus) :=
+@[law_binding] def proposalBinding : CnLaw.LegalModel.ValueBinding (Capacity → OrgId → FactStatus → FactStatus → FactStatus) :=
   .ofSource proposalBindingSource (mayPropose)
 
 
 /-! ## 法源与实质模型绑定 -/
 
 @[law_binding] def interpellationModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art73p1 ((mayInterpellate, mustAnswer))
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art73p1 ((mayInterpellate, mustAnswer))
 
 end CnLaw.Semantics.Constitution.MotionsAndQuestions

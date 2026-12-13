@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration
 
@@ -80,26 +80,26 @@ inductive Accountability where | beResponsible | reportWork deriving DecidableEq
   else .negated
 
 /-! ## 原文及模型期望 -/
-@[law_binding] def departmentalHeadsBinding : CnLaw.LawSource.ScopeBinding Personnel.Office :=
+@[law_binding] def departmentalHeadsBinding : CnLaw.LegalModel.ScopeBinding Personnel.Office :=
   .ofSource departmentalHeadsBindingSource ([StateCouncil.Body.ministry,.commission].map StateCouncil.responsibleOffice)
 
 /-- 配套立法法的主体范围较广，此绑定仅针对两法重合的部门规章制定。 -/
-@[law_binding] def departmentIssuingBinding : CnLaw.LawSource.ValueBinding (StateCouncil.Body → CouncilAdministration.Instrument → FactStatus → FactStatus → FactStatus) :=
+@[law_binding] def departmentIssuingBinding : CnLaw.LegalModel.ValueBinding (StateCouncil.Body → CouncilAdministration.Instrument → FactStatus → FactStatus → FactStatus) :=
   .ofSources departmentIssuingSource [departmentRuleCompanion] issue
 
 
 /-! ## 法源与实质模型绑定 -/
 
 @[law_binding] def departmentMeetingsModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource departmentalHeadsBindingSource (departmentMeeting)
+  CnLaw.LegalModel.ValueBinding.ofSource departmentalHeadsBindingSource (departmentMeeting)
 
 @[law_binding] def auditObjectsModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art91p1 ((auditFounder, auditedAccounts))
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art91p1 ((auditFounder, auditedAccounts))
 
 @[law_binding] def auditIndependenceModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art91p2 ((auditLeader, independentExercise, protectedFrom))
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art91p2 ((auditLeader, independentExercise, protectedFrom))
 
 @[law_binding] def councilReportingModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art92p1 (owes)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art92p1 (owes)
 
 end CnLaw.Semantics.Constitution.DepartmentalWork

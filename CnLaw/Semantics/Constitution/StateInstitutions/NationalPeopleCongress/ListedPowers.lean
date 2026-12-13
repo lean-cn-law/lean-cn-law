@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
 /-! 2018年修正宪法第62条第10至16项。 法源：https://www.cac.gov.cn/2018-03/22/c_1122572643.htm -/
@@ -70,9 +70,9 @@ inductive Subject where
 /-! ## 法源与实质模型绑定 -/
 
 @[law_binding] def listedFunctionsModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSources source2018Art62p1Item10 [source2018Art62p1Item11, source2018Art62p1Item12, source2018Art62p1Item13, source2018Art62p1Item14, source2018Art62p1Item15] (listed)
+  CnLaw.LegalModel.ValueBinding.ofSources source2018Art62p1Item10 [source2018Art62p1Item11, source2018Art62p1Item12, source2018Art62p1Item13, source2018Art62p1Item14, source2018Art62p1Item15] (listed)
 
 @[law_binding] def residualPowerModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art62p1Item16 ((fun actor matter basis => otherPower (Matter := _root_.Unit) actor matter basis))
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art62p1Item16 ((fun actor matter basis => otherPower (Matter := _root_.Unit) actor matter basis))
 
 end CnLaw.Semantics.Constitution.ListedPowers

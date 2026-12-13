@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
 
@@ -85,16 +85,16 @@ inductive Meeting where | executive | plenary deriving DecidableEq, Repr
 
 /-! ## 原文及模型期望 -/
 
-@[law_binding] def councilCompositionBinding : CnLaw.LawSource.ScopeBinding Office :=
+@[law_binding] def councilCompositionBinding : CnLaw.LegalModel.ScopeBinding Office :=
   .ofSource councilCompositionBindingSource (councilOffices)
 
-@[law_binding] def executiveCompositionBinding : CnLaw.LawSource.ScopeBinding Office :=
+@[law_binding] def executiveCompositionBinding : CnLaw.LegalModel.ScopeBinding Office :=
   .ofSource executiveCompositionBindingSource (executiveMeetingOffices)
 
-@[law_binding] def consecutiveLimitBinding : CnLaw.LawSource.ScopeBinding Office :=
+@[law_binding] def consecutiveLimitBinding : CnLaw.LegalModel.ScopeBinding Office :=
   .ofSource consecutiveLimitBindingSource (termLimitedOffices)
 
-@[law_binding] def assistanceBinding : CnLaw.LawSource.ScopeBinding Office :=
+@[law_binding] def assistanceBinding : CnLaw.LegalModel.ScopeBinding Office :=
   .ofSource assistanceBindingSource (assistingOffices)
 
 /-! ## 模型回归 -/
@@ -106,21 +106,21 @@ example : assistsPremier .vicePremier = true := by decide
 /-! ## 法源与实质模型绑定 -/
 
 @[law_binding] def councilIdentityModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art85p1 (centralPeoplesGovernment)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art85p1 (centralPeoplesGovernment)
 
 @[law_binding] def councilResponsibilityModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art86p9 (responsibleOffice)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art86p9 (responsibleOffice)
 
 @[law_binding] def councilTermModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art87p1 (StandingCommitteeTerm.sameTerm)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art87p1 (StandingCommitteeTerm.sameTerm)
 
 @[law_binding] def councilTermCeilingModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource consecutiveLimitBindingSource (consecutiveTermsAllowed)
+  CnLaw.LegalModel.ValueBinding.ofSource consecutiveLimitBindingSource (consecutiveTermsAllowed)
 
 @[law_binding] def premierAssistanceModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art88p1 (assistsPremier)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art88p1 (assistsPremier)
 
 @[law_binding] def premierPresidingModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art88p3 (convenesAndPresides)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art88p3 (convenesAndPresides)
 
 end CnLaw.Semantics.Constitution.StateCouncil

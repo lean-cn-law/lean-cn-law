@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
 
 /-! 2018年修正宪法第74条。代表身份及逮捕或刑事审判事实由调用方核定；此处只判断本条所规定的保障。 法源：https://www.cac.gov.cn/2018-03/22/c_1122572643.htm -/
@@ -26,7 +26,7 @@ inductive Session where
 
 /-! ## 原文及模型期望 -/
 
-@[law_binding] def protectionBinding : CnLaw.LawSource.ValueBinding (Session → FactStatus → FactStatus → FactStatus) :=
+@[law_binding] def protectionBinding : CnLaw.LegalModel.ValueBinding (Session → FactStatus → FactStatus → FactStatus) :=
   .ofSource protectionSource (protectionApplies)
 
 end CnLaw.Semantics.Constitution.DeputyProtection

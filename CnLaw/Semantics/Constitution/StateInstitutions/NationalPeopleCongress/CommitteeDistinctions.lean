@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
 /-! 2018年第67条第14至17项对应2004年第13至16项。此处建模作出决定、规定制度的职权，具体授勋或任命及事项分类另需证据。 -/
@@ -58,13 +58,13 @@ structure Evidence where
 
 /-! ## 原文及模型期望 -/
 
-@[law_binding] def representativeBinding : CnLaw.LawSource.ValueBinding (OrgId → Action → Subject → Evidence → FactStatus) :=
+@[law_binding] def representativeBinding : CnLaw.LegalModel.ValueBinding (OrgId → Action → Subject → Evidence → FactStatus) :=
   .ofSource representativeBindingSource (authority)
 
 
 /-! ## 法源与实质模型绑定 -/
 
 @[law_binding] def otherCommitteeDistinctionsModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSources source2018Art67p1Item15 [source2018Art67p1Item16, source2018Art67p1Item17] (authority)
+  CnLaw.LegalModel.ValueBinding.ofSources source2018Art67p1Item15 [source2018Art67p1Item16, source2018Art67p1Item17] (authority)
 
 end CnLaw.Semantics.Constitution.CommitteeDistinctions

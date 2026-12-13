@@ -124,7 +124,7 @@ def collectInventory (root : System.FilePath) (modules : Array Name)
     sources := sources.insert mod source
     let mut spans := #[]
     for cmd in commands do
-      match theoremSpans cmd (attributeMetadata := mod == `CnLaw.Kernel.LawSource.Attributes) with
+      match theoremSpans cmd (attributeMetadata := mod == `CnLaw.Kernel.LegalModel.Attributes) with
       | .error message => throwError "{mod}: {message}"
       | .ok found => spans := spans ++ found
     expectedSpans := expectedSpans.insert mod spans
@@ -136,7 +136,7 @@ def collectInventory (root : System.FilePath) (modules : Array Name)
     -- The one attribute-registration module may use initialize, but it must not
     -- produce any theorem or axiom (including private or generated ones).
     if let some idx := env.getModuleIdxFor? name then
-      if env.header.moduleNames[idx.toNat]! == `CnLaw.Kernel.LawSource.Attributes then
+      if env.header.moduleNames[idx.toNat]! == `CnLaw.Kernel.LegalModel.Attributes then
         if ci.isTheorem || (match ci with | .axiomInfo _ => true | _ => false) then
           throwError "Attribute metadata module must not produce theorem or axiom: {name}"
     unless ci.isTheorem && !isPrivateName name && !env.isProjectionFn name do

@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
 /-! 宪法第75至78条。各谓词核对明文规定的范围；个人身份、实际事件及适用的法定程序须有外部认定。 -/
@@ -54,19 +54,19 @@ inductive StatutorySubject where | organization | workingProcedure | other deriv
 
 /-! ## 原文及模型期望 -/
 
-@[law_binding] def speechVoteBinding : CnLaw.LawSource.ValueBinding (FactStatus → FactStatus → Conduct → FactStatus) :=
+@[law_binding] def speechVoteBinding : CnLaw.LegalModel.ValueBinding (FactStatus → FactStatus → Conduct → FactStatus) :=
   .ofSource speechVoteBindingSource (meetingProtection)
 
 
 /-! ## 法源与实质模型绑定 -/
 
 @[law_binding] def deputyDutiesModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSources source2018Art76p1 [source2018Art76p2] (dutyApplies)
+  CnLaw.LegalModel.ValueBinding.ofSources source2018Art76p1 [source2018Art76p2] (dutyApplies)
 
 @[law_binding] def deputySupervisionModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art77p1 ((supervision, mayRecall))
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art77p1 ((supervision, mayRecall))
 
 @[law_binding] def statutoryOrganizationModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art78p1 (statutoryBasis)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art78p1 (statutoryBasis)
 
 end CnLaw.Semantics.Constitution.DeputyMandate

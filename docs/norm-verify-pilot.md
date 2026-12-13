@@ -130,7 +130,7 @@ Art. 89(7–12): `lake build CnLaw.Generated.NormVerify` checks the six 2018 sou
 地方机关 Establishment 模型文件只需声明法律规则、原条文与类型化范围：
 
 ```lean
-def standingCommitteeScope : CnLaw.LawSource.ScopeBinding Level where
+def standingCommitteeScope : CnLaw.LegalModel.ScopeBinding Level where
   provision := ⟨.registered "cn_01_001", "2018-03-11", ⟨96,0⟩, "2"⟩
   quotation := "县级以上的地方各级人民代表大会设立常务委员会。"
   expected := [Level.belowCounty,.county,.aboveCounty].filter fun level =>
@@ -145,7 +145,7 @@ def standingCommitteeScope : CnLaw.LawSource.ScopeBinding Level where
 
 ### 自动发现试点（第96条第二款）
 
-`Establishment.lean` 中原有的 `standingCommitteeScope` 直接加 `@[law_binding]`，不再为这项对照新增手写调用登记。属性在 `CnLaw.Kernel.LawSource.Attributes` 中仅允许类型化 `ScopeBinding` / `ValueBinding`。`scripts/discover_norm_verify.lean` 从已编译的参与模型环境的持久属性条目读取声明，并在工具侧求值法源、版本、定位及引句；不解析 Lean 字符串源码，也不导入全国 Norm。作者模型的类型化值仍由 Lean 检查。Python 生成器先构建参加核验的普通模型，发现绑定，按既有全国骨架索引确定法律与生成叶、核对唯一的现有已审核版本快照；无法核对即不猜测。该阶段仍使用旧登记为未迁移回归提供快照及模型导入范围。自动调用第96条审核函数的参数恰为发现的绑定和同一个已有真实快照，无第二份快照或作者登记。审核端当前以 `<绑定声明名>Review` 为试点约定，真正的语义解释与正反用例仍写在既有审核来源；后续须解决未有审核函数的绑定报告为待审核及通用审核关联，不能把此约定冒充完成全部迁移。
+`Establishment.lean` 中原有的 `standingCommitteeScope` 直接加 `@[law_binding]`，不再为这项对照新增手写调用登记。当时的属性仅允许类型化 `ScopeBinding` / `ValueBinding`（现迁移至 `CnLaw.Kernel.LegalModel.Attributes`，新作者直接声明 `LegalModel`）。`scripts/discover_norm_verify.lean` 从已编译的参与模型环境的持久属性条目读取声明，并在工具侧求值法源、版本、定位及引句；不解析 Lean 字符串源码，也不导入全国 Norm。作者模型的类型化值仍由 Lean 检查。Python 生成器先构建参加核验的普通模型，发现绑定，按既有全国骨架索引确定法律与生成叶、核对唯一的现有已审核版本快照；无法核对即不猜测。该阶段仍使用旧登记为未迁移回归提供快照及模型导入范围。自动调用第96条审核函数的参数恰为发现的绑定和同一个已有真实快照，无第二份快照或作者登记。审核端当前以 `<绑定声明名>Review` 为试点约定，真正的语义解释与正反用例仍写在既有审核来源；后续须解决未有审核函数的绑定报告为待审核及通用审核关联，不能把此约定冒充完成全部迁移。
 
 第96条原有九项范围回归转由发现的调用执行，并加错误版本反例；95–96条其余原有回归继续通过独立旧登记调用。既有审查基线只锁住自动生成的回归调用（防止删标记而静默漏测），不是作者需维护的登记。`python3 scripts/build_norm_verify.py --check` 从实际编译环境重复发现，`python3 scripts/norm_verify_advisory.py` 构建各叶模块并执行真实对照。实际移除属性、添加重复同锚属性、改绑定版别、改类型化期望漏掉县级四种输入变异均被拒绝，恢复后通过。当前试点保守拒绝同法同版同定位同引句同类型的重复绑定；后续多个合法比较方面应明确区分，不以字面重合决定法律冲突。
 
@@ -173,9 +173,9 @@ def standingCommitteeScope : CnLaw.LawSource.ScopeBinding Level where
 
 本批第二阶段：九项新增发现式审查调用与原两项合计11组、113项独立执行全部通过。第67(9)项提名/决定人选9项、第59条开放用语6项（另有模型反向等价证明，常量真/假均实际变异失败）、第90(2)条与2023年立法法91(1)重合规章权限15项、第60条通常选举截止日期10项。跨法绑定声明主法源及配套法源，按两份确切版本快照选择已有下游生成叶，不制造循环；两法各自主体范围不等同。删配套法源会令既有审查调用消失并被基线检出。期限定点以真实2018输入及合成日历日期区分月、日、触发、工作日缺证；不推广至未核定的工作日规则。`@[legal_source]` 从编译环境发现12个明确来源声明；新增只有法源而无绑定的变异报告待核验，纯辅助函数不冒充未通过的法律模型，未标记的25个候选模块仍为未分类而非覆盖率分母。表中其他未迁移、历史Norm缺口及全库登记清理仍待处理，不能据此宣称七类全面覆盖。
 
-法源类型归位：`CnLaw/Kernel/LawSource.lean`（`CnLaw.LawSource`）提供 `Provision`、`SourceText`、`ScopeBinding`、`ValueBinding`，唯一直接依赖 `CnLaw.Kernel.Basic`，不加载 Norm。作者只导入该纯组件，需标记时导入 `CnLaw.Kernel.LawSource.Attributes`（只提供声明属性）。具体抽取类型、快照、来源查找、比较与诊断仍在 `CnLawNormVerify`；普通 Semantics 无需依赖它。此次所有现有类型调用与审查证明均同步迁移，不保留旧类型兼容入口。
+法源类型归位：`CnLaw/Kernel/LawSource.lean`（`CnLaw.LawSource`）提供 `LawIdentity`、`Provision`、`SourceText`，唯一直接依赖 `CnLaw.Kernel.Basic`；模型和迁移适配类型归入纯 `CnLaw/Kernel/LegalModel.lean`，不加载 Norm。作者只导入该纯组件，需标记时导入 `CnLaw.Kernel.LegalModel.Attributes`（只提供声明属性）。具体抽取类型、快照、来源查找、比较与诊断仍在 `CnLawNormVerify`；普通 Semantics 无需依赖它。此次所有现有类型调用与审查证明均同步迁移，不保留旧类型兼容入口。
 
-属性模块 `CnLaw/Kernel/LawSource/Attributes.lean` 仅注册 Lean 元数据属性，直接依赖纯 Kernel 法源和 Lean 前端；它不是正式法律模型或核验算法。正式定理清单对该唯一元属性模块认识 `initialize`，同时检查它不产生任何定理或公理（包括私有或生成声明）；仍审计全部普通模型。其他模块的命令白名单与公理审计不变。
+属性模块 `CnLaw/Kernel/LegalModel/Attributes.lean` 仅注册 Lean 元数据属性，直接依赖纯 Kernel 法源和 Lean 前端；它不是正式法律模型或核验算法。正式定理清单对该唯一元属性模块认识 `initialize`，同时检查它不产生任何定理或公理（包括私有或生成声明）；仍审计全部普通模型。其他模块的命令白名单与公理审计不变。
 
 登记状态与属性：所有作者标记统一改为 `@[law_binding]`（无旧属性别名）。`LawIdentity` 明确区分 `.registered id` 和 `.pending customKey officialTitle`；后者仍携带版别、条款及原文，即使临时键恰等于正式 ID，也只能报告待登记。全国骨架索引的正式法名精确匹配提示候选和 Norm 模块文件是否存在，明确不确认候选的版别/条款或法律含义；确认后由作者显式改为 `.registered`。已登记但无 Norm 模块、版本未复核、缺审核回归分别报告，不能相互替代。`python3 scripts/build_norm_verify.py --report` 重用仓库普通模型清单进行全库属性发现，不生成或更改文件。PR CI 以 `continue-on-error` 输出建议性报告，不引入合并门槛；实际对照仍须独立运行 `lake build CnLaw.Generated.NormVerify`。
 
@@ -199,7 +199,7 @@ def standingCommitteeScope : CnLaw.LawSource.ScopeBinding Level where
 
 ### 解释绑定层（现有宪法模型迁移，第1批）
 
-纯 Kernel 的 `LawSource.Reading` 固定主法源、解释方法和作者声明的审查状态、结论与适用范围；配套条文、配套规范、有权解释和历史文本为不同用途的来源，建模假设、外部事实另列。方法/状态复用 `Kernel.Interpretation`。有权性以及冲突解释的适用、优先和效力仍依原 `InterpretiveAuthority` / `Interpretation.Candidate` 证据，绝不从作者标记推定。 `LegalModel α` 由该解释及真实类型化模型组成；`ScopeBinding.ofModel` / `ValueBinding.ofModel` 将它接到现有独立核验。这里的解释说明是可审查的溯源记录，而非机器证明解释法律正确。
+纯 Kernel 的 `Interpretation.Reading SourceText` 固定主法源、解释方法和作者声明的审查状态、结论与适用范围；配套条文、配套规范、有权解释和历史文本为不同用途的来源，建模假设、外部事实另列。方法/状态复用 `Kernel.Interpretation`。有权性以及冲突解释的适用、优先和效力仍依原 `InterpretiveAuthority` / `Interpretation.Candidate` 证据，绝不从作者标记推定。 `LegalModel α` 由该解释及真实类型化模型组成；`ScopeBinding.ofModel` / `ValueBinding.ofModel` 将它接到现有独立核验。这里的解释说明是可审查的溯源记录，而非机器证明解释法律正确。
 
 第一批全国人大 `Congress` 与地方机关 `Establishment` 两个普通模型模块全部13个绑定（18个实质模型，含实际单位术语映射）完成解释声明。其余126个旧绑定在编译发现报告明确列为待解释迁移；保留旧真实核验，不能计作已有解释。逐模块迁完后移除旧作者构造，不把缺解释作为永久兼容模式。新模型应使用显式解释绑定；纯计算/通用参数化法律概念（例如开放列举、比较阈值、期间口径）可直接复用，同一通用模型在某条法上的实际法律判断必须关联对应解释。Shared 中不得藏具体某法某版未经绑定的适用规则。
 
@@ -214,3 +214,16 @@ def standingCommitteeScope : CnLaw.LawSource.ScopeBinding Level where
 发现式审核新增 `ordinaryLocalLawBridgeModelBindingReview`（17项），读取两法真实快照，核验明示主体、事项、条件、配套另有规定及支持引句，包含删例外、删条件、错版、缺记录，以及合成事实的法定保留、权限启动及兼容性控制。真实第100条引句和条件均匹配时，缺少依法权限仍须 `.undetermined`；实际删除这一前提的模型变异导致生成核验失败，恢复后通过。此并非认证个案授权。第98条发现式审核新增4项，另7项历史范围/解释状态控制在原历史回归中执行；累计15组发现式审核190项，既有旧组仍保留。发现仅为结构关联，未认证解释。
 
 **作者文件的可读性：** 文件开头注明具体条、款、版本与未覆盖边界；正文按款（共用模型时按明确的小组）组织：法源 → 独立具名解释 → 形式化模型 → 绑定 → 紧随的模型回归。共用纯类型可前置；跨款、跨版本的模型只定义一次，每款/版的法源和解释分别记录，不因排版而复制模型。真实 Norm 回归由独立入口执行，不将全国抽取导入普通模型。已将第59–62、95–100条涉及的四个专题文件按此结构重排，原110个命名声明均保留，忽略空白、注释和标记后仅26项绑定构造改变，原模型、类型及命名定理正文未改。
+
+### 命名空间审计及单声明模型（第3批，第65—67条相关既有模型）
+
+`CnLaw.LawSource` 只保留法律身份、条款定位及原文；`Reading Source` 与其来源用途元数据归入既有 `CnLaw.Interpretation`，复用原 Method、CandidateStatus，**不**另建解释权威、资格或优先机制（这些仍由 Candidate / InterpretiveAuthority 判断）。`CnLaw.LegalModel α` 及旧核验适配类型归入独立纯 Kernel 模块，旧命名空间不保留兼容别名。元属性注册集中在 `CnLaw.Kernel.LegalModel.Attributes`，法源标记属于 LawSource 命名空间，模型与迁移绑定标记属于 LegalModel；正式定理清单仍仅允许这一元属性模块使用 initialize，且不允许产生定理或公理。普通模型无全国 Norm 依赖。
+
+新作者只须声明一次关联，例如：
+
+    @[legal_model] def incompatibilityBinding : CnLaw.LegalModel (List OfficeClass) :=
+      ⟨incompatibilityReading .amended2018, incompatibleOffices .amended2018⟩
+
+独立法源只写一次，解释引用它；从已编译的 `LegalModel` 自动发现来源、模型引用及解释。范围或单值的核验方式由审核端决定，作者不需要额外 `@[law_binding]` 或 ScopeBinding / ValueBinding 包装。旧包装仅供尚未迁移的已有声明继续运行其审核用例，最终移除，不是新的平行入口。直接声明与旧声明共用同一发现、定位和回归保全机制。
+
+第65条末款及67(6)的2004/2018版本分别声明各版来源与解释，同一模型处理监察机关增列；第65条第6、7款、66条两款按款组织。12个直接模型声明（其中两项为历史版条件及机关职权的显式关联），累计44/145个解释绑定、41/129个标记实质定义被解释关联，101个绑定待解释迁移。第65条同一2018原文支持清单和三态条件两个真实核验，各自模型引用明确；实际另加完全重复的直接模型声明被生成器拒绝。真实第66条届期和履职延续的直接模型审核包含三态选举事实及错版/缺记录；将其来源实际换成2004年版后，既有审核基线拒绝静默失跑（该历史版只有文本没有已审核 Norm 快照），恢复后生成一致。没有新法律判断或新条文。

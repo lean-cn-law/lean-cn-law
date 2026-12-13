@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
@@ -54,10 +54,10 @@ inductive Duty where | responsibility | reporting deriving DecidableEq
 
 /-! ## 原文及模型期望 -/
 
-@[law_binding] def compositionBinding : CnLaw.LawSource.ScopeBinding (Seat × NumberSpecified) :=
+@[law_binding] def compositionBinding : CnLaw.LegalModel.ScopeBinding (Seat × NumberSpecified) :=
   .ofSource compositionBindingSource (composition)
 
-@[law_binding] def responsibilityBinding : CnLaw.LawSource.ScopeBinding OrgId :=
+@[law_binding] def responsibilityBinding : CnLaw.LegalModel.ScopeBinding OrgId :=
   .ofSource responsibilityBindingSource (answerableTo responsibleOffice)
 
 /-! ## 模型回归 -/
@@ -68,15 +68,15 @@ example : expressDuties .premier npcOrgId = [] := by decide
 /-! ## 法源与实质模型绑定 -/
 
 @[law_binding] def militaryLeadershipModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art93p1 (leadershipHolder)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art93p1 (leadershipHolder)
 
 @[law_binding] def militaryChairResponsibilityModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art93p6 (responsibleOffice)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art93p6 (responsibleOffice)
 
 @[law_binding] def militaryTermModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art93p7 (StandingCommitteeTerm.sameTerm)
+  CnLaw.LegalModel.ValueBinding.ofSource source2018Art93p7 (StandingCommitteeTerm.sameTerm)
 
 @[law_binding] def militaryAccountabilityModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource responsibilityBindingSource (expressDuties)
+  CnLaw.LegalModel.ValueBinding.ofSource responsibilityBindingSource (expressDuties)
 
 end CnLaw.Semantics.Constitution.CentralMilitaryCommission

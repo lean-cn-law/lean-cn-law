@@ -1,40 +1,81 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
 
-/-! 2018年修正宪法第65、66条。 法源：https://www.cac.gov.cn/2018-03/22/c_1122572643.htm -/
+/-!
+# 形式化范围：中华人民共和国宪法第65条第六、七款及第66条第一、二款（2018年文本）
+- 第65条：常委会少数民族适当名额、全国人大选举及罢免权限。
+- 第66条：届期相同、履职延续、委员长和副委员长连续任职限制。
+配套第60条非常情况延任规则；适当性、具体选举事实及连续任职届数另核。
+-/
 namespace CnLaw.Semantics.Constitution.StandingCommitteeTerm
 
-/-! ## 已核对法源 -/
+open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
+open CnLaw.LawSource (SourceText)
+
+/-! ## 第65条第六款：少数民族名额 -/
 
 @[legal_source] def source2018Art65p6 : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨65,0⟩,"6"⟩
   quotation := "全国人民代表大会常务委员会组成人员中，应当有适当名额的少数民族代表。"
 
-@[legal_source] def source2018Art65p7 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨65,0⟩,"7"⟩
-  quotation := "全国人民代表大会选举并有权罢免全国人民代表大会常务委员会的组成人员。"
-
-@[legal_source] def source2018Art66p1 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨66,0⟩,"1"⟩
-  quotation := "全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同，它行使职权到下届全国人民代表大会选出新的常务委员会为止。"
-
-@[legal_source] def source2018Art66p2 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨66,0⟩,"2"⟩
-  quotation := "委员长、副委员长连续任职不得超过两届。"
-
-
-inductive Office where
-  | chair | viceChair | secretaryGeneral | member
-  deriving DecidableEq, Repr
+def committeeMinorityReading : CnLaw.Interpretation.Reading SourceText where
+  source := source2018Art65p6
+  methods := [.literal]
+  status := .unverified
+  conclusion := "常委会组成人员中应有适当名额的少数民族代表，条文未指定数值。"
+  scopeNote := "该常委会的代表名额，不直接沿用全国人大代表最低名额。"
+  externalFacts := ["常委会实际组成及名额是否适当的核定。"]
 
 /-- 第65条的少数民族代表名额须结合实际分配认定是否适当，条文未给出固定下限或公式。 -/
 @[legal_model] def minorityAllocationCompliance (assessment : CnLaw.Organization.FactStatus) :=
   assessment
 
+@[legal_model] def committeeMinorityModelBinding : CnLaw.LegalModel (FactStatus → FactStatus) :=
+  ⟨committeeMinorityReading, minorityAllocationCompliance⟩
+
+/-! ### 模型回归 -/
+example : minorityAllocationCompliance .undetermined = .undetermined := by decide
+
+/-! ## 第65条第七款：选举及罢免常委会组成人员 -/
+
+@[legal_source] def source2018Art65p7 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨65,0⟩,"7"⟩
+  quotation := "全国人民代表大会选举并有权罢免全国人民代表大会常务委员会的组成人员。"
+
+def committeeElectionReading : CnLaw.Interpretation.Reading SourceText where
+  source := source2018Art65p7
+  methods := [.literal]
+  status := .unverified
+  conclusion := "全国人大选举并有权罢免常委会组成人员。"
+  scopeNote := "机关与人员关系，不确认个人资格、投票或个案罢免是否有效。"
+  externalFacts := ["选举机关、目标及实际行为。"]
+
 /-- 第65条规定全国人大选举常委会组成人员并有权罢免。此处核对机关关系，投票结果另查。 -/
 @[legal_model] def electsOrMayRemoveMembers (elector target : CnLaw.Organization.OrgId) : Bool :=
   elector == CnLaw.Semantics.OrganizationAuthority.npcOrgId &&
     target == CnLaw.Semantics.OrganizationAuthority.npcscOrgId
+
+@[legal_model] def committeeElectionModelBinding : CnLaw.LegalModel (OrgId → OrgId → Bool) :=
+  ⟨committeeElectionReading, electsOrMayRemoveMembers⟩
+
+/-! ### 模型回归 -/
+example : electsOrMayRemoveMembers npcOrgId npcscOrgId = true := by decide
+example : electsOrMayRemoveMembers npcscOrgId npcscOrgId = false := by decide
+
+/-! ## 第66条第一款：届期与履职延续 -/
+
+@[legal_source] def source2018Art66p1 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨66,0⟩,"1"⟩
+  quotation := "全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同，它行使职权到下届全国人民代表大会选出新的常务委员会为止。"
+
+def committeeTermReading : CnLaw.Interpretation.Reading SourceText where
+  source := source2018Art66p1
+  methods := [.literal,.systematic]
+  status := .unverified
+  conclusion := "常委会届期同本届全国人大相同，行权延续至下届人大选出新常委会为止。"
+  scopeNote := "届期相等与继续履职为不同判断；不能把届期届满自动当作新常委会已选出。"
+  supporting := [⟨Congress.source2018Art60p2,.relatedProvision,"非常情况可依法延长本届全国人大届期；实际是否延长须核定。"⟩]
+  externalFacts := ["对应两机关实际届期、下届人大是否已经选出新常委会。"]
 
 /-- 第66条第一款以相应全国人大的届期为输入；届期可能依第60条延长。 -/
 @[legal_model] def sameTerm (committeeTerm congressTerm : Nat) : Bool := committeeTerm == congressTerm
@@ -43,25 +84,44 @@ inductive Office where
 @[legal_model] def outgoingContinues (nextCongressElectedNewCommittee : CnLaw.Organization.FactStatus) :=
   nextCongressElectedNewCommittee.not
 
+@[legal_model] def committeeTermModelBinding : CnLaw.LegalModel ((Nat → Nat → Bool) × (FactStatus → FactStatus)) :=
+  ⟨committeeTermReading, (sameTerm, outgoingContinues)⟩
+
+/-! ### 模型回归 -/
+example : sameTerm 6 6 = true := rfl
+example : sameTerm 5 6 = false := rfl
+example : outgoingContinues .undetermined = .undetermined := by decide
+
+/-! ## 第66条第二款：委员长、副委员长不得连续任职超过两届 -/
+
+@[legal_source] def source2018Art66p2 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨66,0⟩,"2"⟩
+  quotation := "委员长、副委员长连续任职不得超过两届。"
+
+def committeeTermLimitReading : CnLaw.Interpretation.Reading SourceText where
+  source := source2018Art66p2
+  methods := [.literal]
+  status := .unverified
+  conclusion := "委员长、副委员长连续任职至多两届，含第二届；本款未明定其余常委会职务的届数上限。"
+  scopeNote := "仅该款两类职务和连续任职届数，不推定其他法源无限制。"
+  externalFacts := ["实际职务及已经核定的连续任职届数。"]
+
+inductive Office where
+  | chair | viceChair | secretaryGeneral | member
+  deriving DecidableEq, Repr
+
 /-- 第66条第二款的连续任职限制适用于委员长、副委员长。 -/
 @[legal_model] def withinConsecutiveLimit (office : Office) (terms : Nat) : Option Bool :=
   match office with
   | .chair | .viceChair => some (terms ≤ 2)
   | .secretaryGeneral | .member => none
 
+@[legal_model] def committeeTermLimitModelBinding : CnLaw.LegalModel (Office → Nat → Option Bool) :=
+  ⟨committeeTermLimitReading, withinConsecutiveLimit⟩
 
-/-! ## 法源与实质模型绑定 -/
-
-@[law_binding] def committeeMinorityModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art65p6 (minorityAllocationCompliance)
-
-@[law_binding] def committeeElectionModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art65p7 (electsOrMayRemoveMembers)
-
-@[law_binding] def committeeTermModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art66p1 ((sameTerm, outgoingContinues))
-
-@[law_binding] def committeeTermLimitModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2018Art66p2 (withinConsecutiveLimit)
+/-! ### 模型回归 -/
+example : withinConsecutiveLimit .chair 2 = some true := by decide
+example : withinConsecutiveLimit .viceChair 3 = some false := by decide
+example : withinConsecutiveLimit .member 3 = none := by decide
 
 end CnLaw.Semantics.Constitution.StandingCommitteeTerm

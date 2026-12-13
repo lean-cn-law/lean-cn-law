@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
 /-! 宪法第89条第1至12项。按指定版本核对明列职权；个案措施的效力另行判断。第18项的另行授权由 `assessArt89Grant` 核验。 -/
@@ -141,56 +141,56 @@ def functionUniverse : List Function :=
     .protectReturneeLawfulInterests,.protectRelativesLawfulInterests]
 
 /-- 第89条第1至12项的原文位置及由模型导出的明列职权。 -/
-@[law_binding] def functionBinding1 : CnLaw.LawSource.ScopeBinding Function :=
+@[law_binding] def functionBinding1 : CnLaw.LegalModel.ScopeBinding Function :=
   .ofSource functionSource1 (functionUniverse.filter (fun a => item .amended2018 stateCouncilOrgId a == some 1))
 
-@[law_binding] def functionBinding2 : CnLaw.LawSource.ScopeBinding Function :=
+@[law_binding] def functionBinding2 : CnLaw.LegalModel.ScopeBinding Function :=
   .ofSource functionSource2 (functionUniverse.filter (fun a => item .amended2018 stateCouncilOrgId a == some 2))
 
-@[law_binding] def functionBinding3 : CnLaw.LawSource.ScopeBinding Function :=
+@[law_binding] def functionBinding3 : CnLaw.LegalModel.ScopeBinding Function :=
   .ofSource functionSource3 (functionUniverse.filter (fun a => item .amended2018 stateCouncilOrgId a == some 3))
 
-@[law_binding] def functionBinding4 : CnLaw.LawSource.ScopeBinding Function :=
+@[law_binding] def functionBinding4 : CnLaw.LegalModel.ScopeBinding Function :=
   .ofSource functionSource4 (functionUniverse.filter (fun a => item .amended2018 stateCouncilOrgId a == some 4))
 
-@[law_binding] def functionBinding5 : CnLaw.LawSource.ScopeBinding Function :=
+@[law_binding] def functionBinding5 : CnLaw.LegalModel.ScopeBinding Function :=
   .ofSource functionSource5 (functionUniverse.filter (fun a => item .amended2018 stateCouncilOrgId a == some 5))
 
-@[law_binding] def functionBinding6 : CnLaw.LawSource.ScopeBinding Function :=
+@[law_binding] def functionBinding6 : CnLaw.LegalModel.ScopeBinding Function :=
   .ofSource functionSource6 (functionUniverse.filter (fun a => item .amended2018 stateCouncilOrgId a == some 6))
 
-@[law_binding] def functionBinding7 : CnLaw.LawSource.ScopeBinding Function :=
+@[law_binding] def functionBinding7 : CnLaw.LegalModel.ScopeBinding Function :=
   .ofSource functionSource7 (functionUniverse.filter (fun a => item .amended2018 stateCouncilOrgId a == some 7))
 
-@[law_binding] def functionBinding8 : CnLaw.LawSource.ScopeBinding Function :=
+@[law_binding] def functionBinding8 : CnLaw.LegalModel.ScopeBinding Function :=
   .ofSource functionSource8 (functionUniverse.filter (fun a => item .amended2018 stateCouncilOrgId a == some 8))
 
-@[law_binding] def functionBinding9 : CnLaw.LawSource.ScopeBinding Function :=
+@[law_binding] def functionBinding9 : CnLaw.LegalModel.ScopeBinding Function :=
   .ofSource functionSource9 (functionUniverse.filter (fun a => item .amended2018 stateCouncilOrgId a == some 9))
 
-@[law_binding] def functionBinding10 : CnLaw.LawSource.ScopeBinding Function :=
+@[law_binding] def functionBinding10 : CnLaw.LegalModel.ScopeBinding Function :=
   .ofSource functionSource10 (functionUniverse.filter (fun a => item .amended2018 stateCouncilOrgId a == some 10))
 
-@[law_binding] def functionBinding11 : CnLaw.LawSource.ScopeBinding Function :=
+@[law_binding] def functionBinding11 : CnLaw.LegalModel.ScopeBinding Function :=
   .ofSource functionSource11 (functionUniverse.filter (fun a => item .amended2018 stateCouncilOrgId a == some 11))
 
-@[law_binding] def functionBinding12 : CnLaw.LawSource.ScopeBinding Function :=
+@[law_binding] def functionBinding12 : CnLaw.LegalModel.ScopeBinding Function :=
   .ofSource functionSource12 (functionUniverse.filter (fun a => item .amended2018 stateCouncilOrgId a == some 12))
 
 @[law_binding] def historicFunctions1982 :=
-  CnLaw.LawSource.ValueBinding.ofSources source1982Item6 [source1982Item8] (item .enacted1982, eighthItemScope .enacted1982)
+  CnLaw.LegalModel.ValueBinding.ofSources source1982Item6 [source1982Item8] (item .enacted1982, eighthItemScope .enacted1982)
 
 @[law_binding] def historicFunctions2004 :=
-  CnLaw.LawSource.ValueBinding.ofSources source2004Item6 [source2004Item8] (item .amended2004, eighthItemScope .amended2004)
+  CnLaw.LegalModel.ValueBinding.ofSources source2004Item6 [source2004Item8] (item .amended2004, eighthItemScope .amended2004)
 
 @[law_binding] def firstItemBasisBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource functionSource1 firstItemBasis
+  CnLaw.LegalModel.ValueBinding.ofSource functionSource1 firstItemBasis
 
 @[law_binding] def eighthItemScopeBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource functionSource8 (eighthItemScope .amended2018)
+  CnLaw.LegalModel.ValueBinding.ofSource functionSource8 (eighthItemScope .amended2018)
 
 /-- 已有审核入口复用明确的各项绑定，避免另建第二份法源清单。 -/
-def councilFunctionBinding (i : Nat) : Option (CnLaw.LawSource.ScopeBinding Function) :=
+def councilFunctionBinding (i : Nat) : Option (CnLaw.LegalModel.ScopeBinding Function) :=
   [functionBinding1, functionBinding2, functionBinding3, functionBinding4, functionBinding5, functionBinding6, functionBinding7, functionBinding8, functionBinding9, functionBinding10, functionBinding11, functionBinding12][i]?
 
 /-! ## 模型回归 -/

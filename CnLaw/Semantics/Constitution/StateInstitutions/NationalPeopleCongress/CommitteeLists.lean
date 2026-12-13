@@ -1,41 +1,50 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitutional.Organization.Authority
 
-/-! 2004及2018年宪法第65条末款与第67条第6项。前者列举机关类别，后者列举受监督的具体机关，两处范围不同。 -/
+/-!
+# 形式化范围：中华人民共和国宪法第65条末款、第67条第6项（2004、2018年文本）
+- 第65条末款：常委会成员兼职限制。
+- 第67条第6项：监督工作的具体机关；2018年两处均增列监察机关，但类别与具体组织不同。
+只核验各版明列范围，不认定外部任职事实或具体监督行为。
+-/
 namespace CnLaw.Semantics.Constitution.CommitteeLists
 
-/-! ## 已核对法源 -/
+open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
+open CnLaw.LawSource (SourceText)
+
+/-! ## 共用类型 -/
+
+inductive Edition where | amended2004 | amended2018 deriving DecidableEq, Repr
+
+inductive OfficeClass where
+  | administration | supervision | adjudication | prosecution
+  deriving DecidableEq, Repr
+
+inductive OversightTarget where
+  | stateCouncil | militaryCommission | supervisionCommission | supremeCourt | supremeProcuratorate
+  deriving DecidableEq, Repr
+
+/-! ## 第65条末款：常委会成员兼职限制（各版共用模型） -/
 
 @[legal_source] def source2004Art65p8 : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2004-03-14",⟨65,0⟩,"8"⟩
   quotation := "全国人民代表大会常务委员会的组成人员不得担任国家行政机关、审判机关和检察机关的职务。"
 
-@[legal_source] def source2004Art67p1Item6 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2004-03-14",⟨67,0⟩,"1"⟩
-  quotation := "（六）监督国务院、中央军事委员会、最高人民法院和最高人民检察院的工作；"
-
-
-open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
-
-/-! ## 法源声明 -/
-
 @[legal_source] def incompatibilitySource : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨65,0⟩,"8"⟩
   quotation := "全国人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。"
 
-@[legal_source] def oversightSource : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
-  quotation := "（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；"
-
-/-! ## 形式化模型 -/
-
-inductive Edition where | amended2004 | amended2018 deriving DecidableEq, Repr
-inductive OfficeClass where
-  | administration | supervision | adjudication | prosecution
-  deriving DecidableEq, Repr
-inductive OversightTarget where
-  | stateCouncil | militaryCommission | supervisionCommission | supremeCourt | supremeProcuratorate
-  deriving DecidableEq, Repr
+def incompatibilityReading (edition : Edition) : CnLaw.Interpretation.Reading SourceText :=
+  { source := match edition with
+      | .amended2004 => source2004Art65p8
+      | .amended2018 => incompatibilitySource
+    methods := [.literal,.historical]
+    status := .unverified
+    conclusion := match edition with
+      | .amended2004 => "常委会组成人员不得担任行政、审判、检察机关职务。"
+      | .amended2018 => "常委会组成人员不得担任行政、监察、审判、检察机关职务。"
+    scopeNote := "仅各版第65条明列的兼职限制，不把没有明列解释为其他法律允许兼职。"
+    externalFacts := ["同一人在同一期间的常委会成员身份、实际任职及机关类别。"] }
 
 @[legal_model] def incompatibleOffices : Edition → List OfficeClass
   | .amended2004 => [.administration, .adjudication, .prosecution]
@@ -49,6 +58,46 @@ inductive OversightTarget where
     | some k => FactStatus.ofBool ((incompatibleOffices edition).contains k)
   member.and (holdsOffice.and listed)
 
+@[legal_model] def incompatibilityBinding : CnLaw.LegalModel (List OfficeClass) :=
+  ⟨incompatibilityReading .amended2018, incompatibleOffices .amended2018⟩
+
+@[legal_model] def incompatibilityConditionsModelBinding : CnLaw.LegalModel
+    (Option OfficeClass → FactStatus → FactStatus → FactStatus) :=
+  ⟨incompatibilityReading .amended2018, expressIncompatibility .amended2018⟩
+
+@[legal_model] def historicIncompatibilityBinding : CnLaw.LegalModel (List OfficeClass) :=
+  ⟨incompatibilityReading .amended2004, incompatibleOffices .amended2004⟩
+
+@[legal_model] def historicIncompatibilityConditionsModelBinding : CnLaw.LegalModel
+    (Option OfficeClass → FactStatus → FactStatus → FactStatus) :=
+  ⟨incompatibilityReading .amended2004, expressIncompatibility .amended2004⟩
+
+/-! ### 模型回归 -/
+example : expressIncompatibility .amended2018 (some .supervision) .established .undetermined = .undetermined := by decide
+example : expressIncompatibility .amended2004 (some .supervision) .established .established = .negated := by decide
+
+/-! ## 第67条第6项：明列受监督机关（各版共用模型） -/
+
+@[legal_source] def source2004Art67p1Item6 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2004-03-14",⟨67,0⟩,"1"⟩
+  quotation := "（六）监督国务院、中央军事委员会、最高人民法院和最高人民检察院的工作；"
+
+@[legal_source] def oversightSource : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
+  quotation := "（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；"
+
+def oversightReading (edition : Edition) : CnLaw.Interpretation.Reading SourceText :=
+  { source := match edition with
+      | .amended2004 => source2004Art67p1Item6
+      | .amended2018 => oversightSource
+    methods := [.literal,.historical]
+    status := .unverified
+    conclusion := match edition with
+      | .amended2004 => "常委会监督国务院、中央军委、最高法、最高检的工作。"
+      | .amended2018 => "常委会监督国务院、中央军委、国家监察委、最高法、最高检的工作。"
+    scopeNote := "本项明列机关与监督工作的职权，不推定其他授权或已经监督。"
+    externalFacts := ["实际行为机关及受监督机关身份。"] }
+
 @[legal_model] def oversightTargets : Edition → List OversightTarget
   | .amended2004 => [.stateCouncil, .militaryCommission, .supremeCourt, .supremeProcuratorate]
   | .amended2018 => [.stateCouncil, .militaryCommission, .supervisionCommission, .supremeCourt,
@@ -57,27 +106,21 @@ inductive OversightTarget where
 @[legal_model] def hasListedOversight (edition : Edition) (actor : OrgId) (target : OversightTarget) : Bool :=
   actor == npcscOrgId && (oversightTargets edition).contains target
 
-/-! ## 原文及模型期望 -/
+@[legal_model] def oversightBinding : CnLaw.LegalModel (List OversightTarget) :=
+  ⟨oversightReading .amended2018, oversightTargets .amended2018⟩
 
-@[law_binding] def incompatibilityBinding : CnLaw.LawSource.ScopeBinding (OfficeClass) :=
-  .ofSource incompatibilitySource (incompatibleOffices .amended2018)
+@[legal_model] def oversightActorModelBinding : CnLaw.LegalModel (OrgId → OversightTarget → Bool) :=
+  ⟨oversightReading .amended2018, hasListedOversight .amended2018⟩
 
-@[law_binding] def oversightBinding : CnLaw.LawSource.ScopeBinding (OversightTarget) :=
-  .ofSource oversightSource (oversightTargets .amended2018)
+@[legal_model] def historicOversightBinding : CnLaw.LegalModel (List OversightTarget) :=
+  ⟨oversightReading .amended2004, oversightTargets .amended2004⟩
 
+@[legal_model] def historicOversightActorModelBinding : CnLaw.LegalModel (OrgId → OversightTarget → Bool) :=
+  ⟨oversightReading .amended2004, hasListedOversight .amended2004⟩
 
-/-! ## 法源与实质模型绑定 -/
-
-@[law_binding] def incompatibilityConditionsModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource incompatibilitySource (expressIncompatibility)
-
-@[law_binding] def oversightActorModelBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource oversightSource (hasListedOversight)
-
-@[law_binding] def historicIncompatibilityBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2004Art65p8 (incompatibleOffices .amended2004)
-
-@[law_binding] def historicOversightBinding :=
-  CnLaw.LawSource.ValueBinding.ofSource source2004Art67p1Item6 (oversightTargets .amended2004)
+/-! ### 模型回归 -/
+example : hasListedOversight .amended2018 npcscOrgId .supervisionCommission = true := by decide
+example : hasListedOversight .amended2004 npcscOrgId .supervisionCommission = false := by decide
+example : hasListedOversight .amended2018 npcOrgId .supervisionCommission = false := by decide
 
 end CnLaw.Semantics.Constitution.CommitteeLists

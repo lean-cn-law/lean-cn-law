@@ -1,4 +1,4 @@
-import CnLaw.Kernel.LawSource.Attributes
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers
 import CnLaw.Semantics.Constitutional.Legislation.Conflict
 
@@ -53,16 +53,16 @@ inductive Instrument where
 
 /-! ## 原文及模型期望 -/
 
-@[law_binding] def adjustmentBinding : CnLaw.LawSource.ValueBinding (OrgId → Action → Subject → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
+@[law_binding] def adjustmentBinding : CnLaw.LegalModel.ValueBinding (OrgId → Action → Subject → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   .ofSource adjustmentSource adjustment
 
-@[law_binding] def councilRevocationBinding : CnLaw.LawSource.ValueBinding (OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus) :=
+@[law_binding] def councilRevocationBinding : CnLaw.LegalModel.ValueBinding (OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus) :=
   .ofSource councilRevocationSource revocation
 
-@[law_binding] def provincialRevocationBinding : CnLaw.LawSource.ValueBinding (OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus) :=
+@[law_binding] def provincialRevocationBinding : CnLaw.LegalModel.ValueBinding (OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus) :=
   .ofSource provincialRevocationSource revocation
 
 @[law_binding] def revocationGroundsBinding :=
-  CnLaw.LawSource.ValueBinding.ofSources councilRevocationSource [provincialRevocationSource] grounds
+  CnLaw.LegalModel.ValueBinding.ofSources councilRevocationSource [provincialRevocationSource] grounds
 
 end CnLaw.Semantics.Constitution.CommitteeReview
