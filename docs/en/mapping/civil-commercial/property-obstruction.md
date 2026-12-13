@@ -4,7 +4,7 @@
 
 ### 1. Authority, Version and Scope
 
-- Law identifier: `property_service_interp`
+- Law identifier: `property_service_interp` (corpus key; pending national-library registration)
 - Provision: Article 1.
 - Instrument: SPC Interpretation on Several Issues Concerning
   the Application of Law in Property Service Disputes.
@@ -337,3 +337,156 @@ Excluded:
 - Administrative sanctions and coercive enforcement powers.
 - Complete evidentiary burdens, procedural issues and
   temporal-law disputes.
+
+### 7. Versioned Sources, Readings and Actual Model Bindings
+
+The architecture revision is relative to PR #1834 head
+`6ad881028a8f407e5bd6614fb5f0b2cb5760b735`, using the
+`LegalModel` / `EnumerationMapping` interfaces from main
+`b87ece69ba37b53ddc4fd0ae3b78a38a76542f92` without changing the existing substantive judgments.
+
+| Source object | Law identifier, edition date and provision | Purpose |
+|---|---|---|
+| `art1Source` | `pending`: `property_service_interp`, 2020-12-23, Article 1(1) | Common requirements, four grounds of violation and three remedies |
+| `art937ProviderSource` | `registered`: `cn_03_001`, 2020-05-28, Article 937(2) | Provider identity |
+| `art939BindingSource` | Same edition, Article 939(1) | Contractual binding effect |
+| `art179CombinationSource` | Same edition, Article 179(3) | Separate or cumulative remedies |
+| `art942Source` | Same edition, Article 942(2) | Restraint, reporting and assistance duties |
+| `art1167Source` | Same edition, Article 1167(1) | Boundary of preventive relief |
+
+`art1Source` uses `.pending "property_service_interp" "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释"`.
+A corpus key in `corpus/manifest.json` is not national-library registration in
+`reports/national_300_skeleton_index.json`, used by `scripts/generation/build_norm_verify.py`.
+Under the registration finding for this baseline, the interpretation remains pending.
+`pending` refers only to library registration, not legal effectiveness or the review status
+of the existing interpretation candidates. No registration, generated file or ledger is changed.
+The five Civil Code sources remain `registered` with their original key and edition date.
+Edition dates are distinguished from the effective date of 2021-01-01.
+Fa Shi [2020] No. 17 identifies the amendment decision only.
+See section 1 for the official sources. Each supporting provision has an explicit
+purpose in the Reading; citation alone does not establish applicability.
+
+| Actual LegalModel | Reading and actual expected value |
+|---|---|
+| `violationModel`, `gateModel` | `art1GateReading`; original `violation`, `gate` |
+| `violationBasisModel`, `violationBasisBridgeModel` | `violationBasisReading`; four grounds and actual evidence bridge `withViolationBasisEvidence` into the original `Facts` |
+| `remedyModel` | `remedyReading`; three expressly listed remedies |
+| `fitModel` | `art1SupportReading`; original `fit` |
+| `supportModel` | `art1SupportReading`; original `support`, with `Request.kind` distinguishing cessation, removal and restoration, each with its own request and correspondence evidence |
+| `scope942Model`, `restraint942Model`, `performance942Model` | `art942Reading`; original scope, restraint and performance functions |
+| `domain942Model`, `domain942BridgeModel` | `domain942Reading`; three named domains and actual evidence bridge `with942DomainEvidence` into the original `Facts` |
+| `duty942Model`, `duty942ActionAdapter`, `duty942EvidenceModel` | `art942Reading`; three duties, shared abstract actions and corresponding original performance fields |
+| `strictCandidateModel`, `preventiveCandidateModel` | `strictReading`, `preventiveReading`; original candidate values |
+
+`Facts`, `Request`, `Action942`, `StopPolicy` and intermediate legal judgments
+are associated through the actual types or values of these models.
+`Evidence` and the three-valued operations are general evidence representations;
+synthetic facts and fixed requests are witness inputs, not statutory categories
+or independent rules. `StopPolicy` is a substantive interpretation parameter;
+its two constructors are not express statutory terms. Both candidate IDs,
+`property-obstruction-stop-strict` and `property-obstruction-stop-preventive`,
+their domains, disagreement proposition and `unverified` statuses are preserved.
+
+#### Express Terms and Action Roles
+
+| Original term | Typed value | Classification |
+|---|---|---|
+| 物业服务合同 | `ViolationBasis.contract` | Ground of violation, non-action |
+| 法律 | `ViolationBasis.law` | Ground of violation, non-action |
+| 法规 | `ViolationBasis.regulation` | Ground of violation, non-action |
+| 管理规约 | `ViolationBasis.covenant` | Ground of violation, non-action |
+| 治安 | `ViolationDomain942.publicSecurity` | Domain of violation, non-action |
+| 环保 | `ViolationDomain942.environmentalProtection` | Domain of violation, non-action |
+| 消防 | `ViolationDomain942.fireSafety` | Domain of violation, non-action |
+| 停止侵害 | `Remedy.stopInfringement` | Object of claim, not an action power |
+| 排除妨碍 | `Remedy.removeObstruction` | Object of claim, not an action power |
+| 恢复原状 | `Remedy.restoreCondition` | Object of claim, not an action power |
+| 及时采取合理措施制止 | `Duty942.restrain` | Statutory duty action, abstracted as `Action.takeMeasure` |
+| 向有关行政主管部门报告 | `Duty942.report` | Statutory duty action, abstracted as `Action.report` |
+| 协助处理 | `Duty942.assist` | Statutory duty action, abstracted as `Action.assist` |
+
+`violationBasisMapping`, `domain942Mapping`, `remedyMapping` and `duty942Mapping`
+respectively reference the exact `violationBasisModel`, `domain942Model`, `remedyModel`
+and `duty942Model`, proving nonempty and distinct terms, distinct values and a complete
+permutation. The four tables cover only the expressly listed categories, not every specific
+law or regulation, and do not close the open lists of remedies or Article 942 domains.
+`art942_duties_match_performance` links the duty
+enumeration to the original performance conjunction. Shared actions do not
+replace local actor, object, timeliness and reasonableness conditions or confer
+additional powers.
+
+#### S1 and Article 942: Actual Evidence Bridges and Open-List Regression
+
+- `withViolationBasisEvidence` updates only the original `contractBreach`,
+  `ordinaryLegalBreach` and `covenantBreach`. `ordinaryLegalBreach` is the
+  three-valued disjunction of independently assessed violations of laws and regulations.
+  Contractual binding effect, actual obstruction, the original independent
+  `qualifying942Breach` and all other fields are unchanged. Identifying a ground does
+  not establish its violation.
+- `with942DomainEvidence` updates only the original `qualifying942Breach`: for each
+  domain, evidence of relevance (`related`) and of a violation of the relevant laws or
+  regulations (`unlawful`) concerning the same conduct are conjoined, then disjoined
+  with the other domains and `otherQualifyingBreach`. Evidence of another qualifying
+  violation is externally assessed; an unlisted domain does not establish a violation,
+  and an unassessed residual input cannot be treated as `no`. The original `scope942`
+  still checks area, provider and version; Article 1 still requires actual obstruction.
+- Both bridges are optional, explicit evidence-input routes, not replacements for the
+  original combined inputs of `Facts`. Where new evidence agrees with the original
+  combined values, the original judgment inputs and outputs are unchanged.
+  Decoding a term does not populate factual evidence.
+
+The synthetic comparisons below call the bridges and original judgments through
+`LegalModel.expected`. Other relevant required conditions are established; other grounds,
+other domains and the residual input are affirmatively absent (`no`) unless marked unknown.
+
+| Comparison input | Original combined input | Original judgment output |
+|---|---|---|
+| Only a law violated / only a regulation violated (independently) | `ordinaryLegalBreach = yes` (same in both) | Article 1 common requirements yes |
+| Either above violation, but no actual obstruction | `ordinaryLegalBreach = yes` | Article 1 common requirements no |
+| Law violation unknown, other grounds absent | `ordinaryLegalBreach = unknown` | Article 1 common requirements unknown |
+| Fire-safety domain relevant, violation affirmatively absent | `qualifying942Breach = no` | Article 942 scope no |
+| Fire-safety domain relevant, violation evidence missing | `qualifying942Breach = unknown` | Article 942 scope unknown |
+| Actual violation in any one of public security, environmental protection or fire safety | `qualifying942Breach = yes` | Article 942 scope yes |
+| Named domains absent, another qualifying violation established / unknown | `qualifying942Breach = yes` / `unknown` | Article 942 scope yes / unknown |
+
+`art1_basis_bridge_violation` and `art942_domain_bridge_scope` give universal bridge
+equalities, without changing `violation`, `gate`, `support`, `scope942`, any original
+theorem or interpretation candidate.
+
+#### S2 Binding Regression: Separate Removal and Restoration Requests
+
+Common requirements hold; every request, correspondence and factual condition
+not specifically changed below is `yes`:
+
+| Single changed input | Removal | Restoration |
+|---|---|---|
+| None | yes | yes |
+| Removal not requested | no | yes |
+| Restoration not requested | yes | no |
+| Removal correspondence unknown | unknown | yes |
+| Restoration correspondence unknown | yes | unknown |
+| Persistent obstacle absent | no | yes |
+| Altered condition absent | yes | no |
+
+Version 3 consolidates the two same-typed request bindings, both directly
+referencing `support`, into the existing `supportModel`. `removalRequestModel`
+and `restorationRequestModel` are no longer separately registered. No representation
+type is invented, no source anchor or judgment function is changed, and no
+substantive judgment is reclassified as auxiliary.
+The original `Request.kind` identifies the remedy; each call retains its own
+`requested` and `correspondence` evidence. Removal does not require appropriateness
+of restoration, and restoration does not require a persistent obstacle. Both readings
+are preserved in `art1SupportReading`; strict and preventive cessation candidates
+remain separately associated.
+
+Regression examples call the two labelled branches of the same `supportModel.expected`.
+`support_model_eq` establishes equality to the original `support` for every policy,
+set of facts, remedy and request evidence. `removal_model_eq` and `restoration_model_eq`
+are the universal equalities for the two projections, covering yes, no and unknown.
+`removal_model_iff` and `restoration_model_iff` still reuse the original universal
+theorems `art1_remove_iff` and `art1_restore_iff`; only their binding call is replaced
+by the corresponding labelled branch, with the premises and conclusion conditions
+unchanged. An additional regression for arbitrary `StopPolicy` changes only one
+request to unknown or its correspondence to no, leaving the other at yes.
+These are synthetic comparisons, not adjudicated facts; the case-evidence
+boundary in section 5 is unchanged.

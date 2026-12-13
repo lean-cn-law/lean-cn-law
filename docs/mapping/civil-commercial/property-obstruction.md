@@ -4,7 +4,7 @@
 
 ### 1. 法源、版本及作用域
 
-- 法律标识：`property_service_interp`
+- 法律标识：`property_service_interp`（语料键；全国库待登记，`pending`）
 - 条款：第1条。
 - 名称：《最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释》。
 - 原解释于2009年4月20日通过，2009年10月1日起施行。
@@ -286,3 +286,126 @@ https://www.court.gov.cn/zixun/xiangqing/483521.html
 - 民事损失数额、赔偿比例及连带责任。
 - 行政处罚及强制执行权限。
 - 完整举证责任、诉讼程序及时间效力争议。
+
+### 7. 版本化法源、解释与实际模型绑定
+
+架构返修以 PR #1834 原头 `6ad881028a8f407e5bd6614fb5f0b2cb5760b735`
+为准，按 main `b87ece69ba37b53ddc4fd0ae3b78a38a76542f92` 的
+`LegalModel` / `EnumerationMapping` 接口补足关联，不改变本条原有实体判断。
+
+| 法源对象 | 法律标识、版别日、条款 | 用途 |
+|---|---|---|
+| `art1Source` | `pending`：`property_service_interp`，2020-12-23，第1条第1款 | 共同要件、四类违反依据及三类责任请求 |
+| `art937ProviderSource` | `registered`：`cn_03_001`，2020-05-28，第937条第2款 | 物业服务人主体范围 |
+| `art939BindingSource` | 同上，第939条第1款 | 合同约束力 |
+| `art179CombinationSource` | 同上，第179条第3款 | 责任方式单独或合并适用 |
+| `art942Source` | 同上，第942条第2款 | 制止、报告、协助处理义务 |
+| `art1167Source` | 同上，第1167条第1款 | 预防性救济解释边界 |
+
+`art1Source` 使用 `.pending "property_service_interp" "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释"`。
+`corpus/manifest.json` 的语料键不等于 `scripts/generation/build_norm_verify.py` 所用
+`reports/national_300_skeleton_index.json` 的全国库登记；按本轮基线登记核验结论，该解释仍待登记。
+`pending` 仅说明库登记状态，不是对法律效力、原候选解释复核状态的判断；不修改登记、生成物或账本。
+民法典五个配套法源继续使用 `registered`，键和版别日不变。
+版别日与2021-01-01施行日分开，法释〔2020〕17号仅为修改决定文号。
+原文及官方链接见第1节；配套条款在 Reading 中逐项说明用途，不把引用等同于适用结论。
+
+| 实际 LegalModel | 解释及实际 expected |
+|---|---|
+| `violationModel`、`gateModel` | `art1GateReading`；原 `violation`、`gate` |
+| `violationBasisModel`、`violationBasisBridgeModel` | `violationBasisReading`；四类违反依据及回接原 `Facts` 的实际证据桥接 `withViolationBasisEvidence` |
+| `remedyModel` | `remedyReading`；第1条三项明列责任方式 |
+| `fitModel` | `art1SupportReading`；原 `fit` |
+| `supportModel` | `art1SupportReading`；原 `support`，由 `Request.kind` 区分停止侵害、排除妨碍、恢复原状，各项分别输入请求及对应性证据 |
+| `scope942Model`、`restraint942Model`、`performance942Model` | `art942Reading`；原第942条范围、制止、履行判断 |
+| `domain942Model`、`domain942BridgeModel` | `domain942Reading`；三个明示领域及回接原 `Facts` 的实际证据桥接 `with942DomainEvidence` |
+| `duty942Model`、`duty942ActionAdapter`、`duty942EvidenceModel` | `art942Reading`；三项义务、共享抽象动作及原履行字段的逐项对应 |
+| `strictCandidateModel`、`preventiveCandidateModel` | `strictReading`、`preventiveReading`；原候选实际值 |
+
+`Facts`、`Request`、`Action942`、`StopPolicy` 及各中间法律判断由上述模型实际类型或值关联。
+`Evidence` 和三值运算是通用证据表达；合成事实和固定请求仅为见证输入，
+不作为法定枚举或独立法律规则。`StopPolicy` 是实质解释参数，两个构造子并非法定词项；
+其候选 ID `property-obstruction-stop-strict`、`property-obstruction-stop-preventive`、
+适用域、分歧命题及 `unverified` 状态均保留。
+
+#### 明列词项与动作角色
+
+| 版本原文词组 | 类型化值 | 分类 |
+|---|---|---|
+| 物业服务合同 | `ViolationBasis.contract` | 违反依据，非动作 |
+| 法律 | `ViolationBasis.law` | 违反依据，非动作 |
+| 法规 | `ViolationBasis.regulation` | 违反依据，非动作 |
+| 管理规约 | `ViolationBasis.covenant` | 违反依据，非动作 |
+| 治安 | `ViolationDomain942.publicSecurity` | 违法领域，非动作 |
+| 环保 | `ViolationDomain942.environmentalProtection` | 违法领域，非动作 |
+| 消防 | `ViolationDomain942.fireSafety` | 违法领域，非动作 |
+| 停止侵害 | `Remedy.stopInfringement` | 请求标的，非动作权限 |
+| 排除妨碍 | `Remedy.removeObstruction` | 请求标的，非动作权限 |
+| 恢复原状 | `Remedy.restoreCondition` | 请求标的，非动作权限 |
+| 及时采取合理措施制止 | `Duty942.restrain` | 法定义务动作，抽象为 `Action.takeMeasure` |
+| 向有关行政主管部门报告 | `Duty942.report` | 法定义务动作，抽象为 `Action.report` |
+| 协助处理 | `Duty942.assist` | 法定义务动作，抽象为 `Action.assist` |
+
+`violationBasisMapping`、`domain942Mapping`、`remedyMapping`、`duty942Mapping`
+分别依赖确切的 `violationBasisModel`、`domain942Model`、`remedyModel`、`duty942Model`，
+证明词项非空、互异、值互异及完整排列。四表只覆盖原文明示类别，不穷尽具体法律、法规内容，
+不把责任方式或第942条违法领域的“等”变成封闭法律列表。
+`art942_duties_match_performance` 将义务枚举的逐项事实关联到原履行合取式；
+共享动作不替代本地的主体、对象、时效及合理性条件，不创设额外权限。
+
+#### S1 与第942条：实际证据桥接及开放性回归
+
+- `withViolationBasisEvidence` 仅更新原 `contractBreach`、`ordinaryLegalBreach`、`covenantBreach`；
+  其中 `ordinaryLegalBreach` 为法律和法规违反证据的三值析取。合同约束力、实际妨碍、
+  原独立的 `qualifying942Breach` 及其他字段均不改变。识别某类依据不等于违反已经成立。
+- `with942DomainEvidence` 只更新原 `qualifying942Breach`：每个领域分别输入同一行为的
+  领域关联（`related`）及违反该领域有关法律法规（`unlawful`）的证据，两者合取后再与其他领域、
+  `otherQualifyingBreach` 析取。其他符合本款的违法证据由外部认定，不能仅凭未收录领域推定违法，
+  未核验的余项也不能当作 `no`。原 `scope942` 仍核验区域、主体与版本，原第1条仍核验实际妨碍。
+- 两个桥接均为显式可选的证据输入方式，不取代原 `Facts` 合并输入接口；新证据与原合并值一致时，
+  原判断的输入事实和输出均保持一致。词项解码不自行填充事实。
+
+下列合成对照直接调用桥接及原判断的 `LegalModel.expected`；未特别变更的有关必要条件均成立，
+其他违反依据或领域余项经确认不存在（`no`），除非表中明确标为未知。
+
+| 对照输入 | 原合并接口输出 | 原判断输出 |
+|---|---|---|
+| 仅违反法律／仅违反法规（各自独立成立） | `ordinaryLegalBreach = yes`（两者相同） | 第1条共同要件 yes |
+| 上述任一依据成立但实际妨碍不存在 | `ordinaryLegalBreach = yes` | 第1条共同要件 no |
+| 法律违反未知、其他依据不存在 | `ordinaryLegalBreach = unknown` | 第1条共同要件 unknown |
+| 消防领域相关、明确未违法 | `qualifying942Breach = no` | 第942条范围 no |
+| 消防领域相关、违法证据不足 | `qualifying942Breach = unknown` | 第942条范围 unknown |
+| 治安、环保或消防任一领域实际违法 | `qualifying942Breach = yes` | 第942条范围 yes |
+| 明示领域均不成立，其他符合本款的违法证据成立／未知 | `qualifying942Breach = yes`／`unknown` | 第942条范围 yes／unknown |
+
+`art1_basis_bridge_violation` 和 `art942_domain_bridge_scope` 给出全称的桥接等式，
+不修改原 `violation`、`gate`、`support` 或 `scope942`，不改动原定理及解释候选。
+
+#### S2 绑定回归：排除妨碍与恢复原状分别判断
+
+共同要件成立，未特别改变的请求、对应性及事实均为 `yes`：
+
+| 单独改变的输入 | 排除妨碍 | 恢复原状 |
+|---|---|---|
+| 无改变 | yes | yes |
+| 排除妨碍未请求 | no | yes |
+| 恢复原状未请求 | yes | no |
+| 排除妨碍对应性未知 | unknown | yes |
+| 恢复原状对应性未知 | yes | unknown |
+| 持续障碍不存在 | no | yes |
+| 状态改变不存在 | yes | no |
+
+v3 将原两个同型、均直接引用 `support` 的请求绑定统一到既有 `supportModel`，
+不再单独登记 `removalRequestModel` 和 `restorationRequestModel`。不增造表示类型，
+不修改法源定位，不改变任何判断函数，也不把实质判断标为辅助。
+`Request.kind` 是原有责任标签，每次调用仍各自提供 `requested`、`correspondence`；
+排除妨碍不要求恢复适当性，恢复原状不要求持续障碍，二者的解释条件均保留在
+`art1SupportReading`，严格停止与预防性扩张候选仍分别登记。
+
+回归直接调用同一个 `supportModel.expected` 的两种标签分支。
+`support_model_eq` 对任意解释参数、事实、责任类别及请求证据证明该绑定等于原 `support`；
+`removal_model_eq`、`restoration_model_eq` 分别给出两项投影的全称等式，覆盖 yes、no、unknown。
+`removal_model_iff`、`restoration_model_iff` 仍复用原全称定理
+`art1_remove_iff`、`art1_restore_iff`，除绑定调用改为对应标签外，前提及结论条件不变。
+另有对任意 `StopPolicy` 的回归：单改一项请求为 unknown 或对应性为 no，另一项仍为 yes。
+上述均为合成对照而非真实判例，不改变第5节的案例证据边界。
