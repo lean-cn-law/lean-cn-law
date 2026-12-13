@@ -145,7 +145,7 @@ def standingCommitteeScope : CnLaw.LegalModel.ScopeBinding Level where
 
 ### 自动发现试点（第96条第二款）
 
-`Establishment.lean` 中原有的 `standingCommitteeScope` 直接加 `@[law_binding]`，不再为这项对照新增手写调用登记。当时的属性仅允许类型化 `ScopeBinding` / `ValueBinding`（现迁移至 `CnLaw.Kernel.LegalModel.Attributes`，新作者直接声明 `LegalModel`）。`scripts/discover_norm_verify.lean` 从已编译的参与模型环境的持久属性条目读取声明，并在工具侧求值法源、版本、定位及引句；不解析 Lean 字符串源码，也不导入全国 Norm。作者模型的类型化值仍由 Lean 检查。Python 生成器先构建参加核验的普通模型，发现绑定，按既有全国骨架索引确定法律与生成叶、核对唯一的现有已审核版本快照；无法核对即不猜测。该阶段仍使用旧登记为未迁移回归提供快照及模型导入范围。自动调用第96条审核函数的参数恰为发现的绑定和同一个已有真实快照，无第二份快照或作者登记。审核端当前以 `<绑定声明名>Review` 为试点约定，真正的语义解释与正反用例仍写在既有审核来源；后续须解决未有审核函数的绑定报告为待审核及通用审核关联，不能把此约定冒充完成全部迁移。
+`Establishment.lean` 中原有的 `standingCommitteeScope` 直接加 `@[law_binding]`，不再为这项对照新增手写调用登记。当时的属性仅允许类型化 `ScopeBinding` / `ValueBinding`（现迁移至 `CnLaw.Kernel.LegalModel.Attributes`，新作者直接声明 `LegalModel`）。`CnLawNormVerify.Discovery` 从已编译的参与模型环境的持久属性条目读取声明，并在工具侧求值法源、版本、定位及引句；不解析 Lean 字符串源码，也不导入全国 Norm。作者模型的类型化值仍由 Lean 检查。Python 生成器先构建参加核验的普通模型，发现绑定，按既有全国骨架索引确定法律与生成叶、核对唯一的现有已审核版本快照；无法核对即不猜测。该阶段仍使用旧登记为未迁移回归提供快照及模型导入范围。自动调用第96条审核函数的参数恰为发现的绑定和同一个已有真实快照，无第二份快照或作者登记。审核端当前以 `<绑定声明名>Review` 为试点约定，真正的语义解释与正反用例仍写在既有审核来源；后续须解决未有审核函数的绑定报告为待审核及通用审核关联，不能把此约定冒充完成全部迁移。
 
 第96条原有九项范围回归转由发现的调用执行，并加错误版本反例；95–96条其余原有回归继续通过独立旧登记调用。既有审查基线只锁住自动生成的回归调用（防止删标记而静默漏测），不是作者需维护的登记。`python3 scripts/build_norm_verify.py --check` 从实际编译环境重复发现，`python3 scripts/norm_verify_advisory.py` 构建各叶模块并执行真实对照。实际移除属性、添加重复同锚属性、改绑定版别、改类型化期望漏掉县级四种输入变异均被拒绝，恢复后通过。当前试点保守拒绝同法同版同定位同引句同类型的重复绑定；后续多个合法比较方面应明确区分，不以字面重合决定法律冲突。
 

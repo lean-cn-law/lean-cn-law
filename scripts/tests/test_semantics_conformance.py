@@ -12,7 +12,7 @@ MODULE = "CnLaw.Semantics.Shared.ArchitectureTestFixture"
 class ConformanceTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        subprocess.run(["lake", "build", "CnLaw.Kernel.LegalModel.Attributes"], cwd=ROOT, check=True)
+        subprocess.run(["lake", "build", "CnLawNormVerify.Conformance", "CnLaw.Kernel.LegalModel.Attributes"], cwd=ROOT, check=True)
 
     def audit(self, body):
         with tempfile.TemporaryDirectory() as tmp:
@@ -27,7 +27,7 @@ class ConformanceTest(unittest.TestCase):
                            cwd=ROOT, check=True, capture_output=True, text=True)
             driver = root / "Audit.lean"
             driver.write_text("import " + MODULE + "\n" +
-                              (ROOT / "scripts/check_semantics_conformance.lean").read_text() +
+                              "import CnLawNormVerify.Conformance\n" +
                               f'\n#eval auditSemantics ["{MODULE}"] "{tmp}"\n')
             env = os.environ.copy()
             env["LEAN_PATH"] = tmp + os.pathsep + subprocess.check_output(
@@ -75,6 +75,68 @@ end Probe
         bad = self.audit(body.replace('conclusion := "Synthetic threshold"', 'conclusion := ""'))
         self.assertNotEqual(bad.returncode, 0)
         self.assertIn("incomplete interpretation/source", bad.stdout)
+
+    def test_enumeration_requires_exact_source_bound_mapping(self):
+        body = """
+namespace Probe
+@[legal_model] def listed : List Nat := [1, 2]
+@[legal_model] def binding : LegalModel (List Nat) :=
+  ⟨{ source := ⟨⟨.pending "fixture" "Fixture only", "2020-01-01", ⟨1,0⟩, "1"⟩, "one and two"⟩
+     methods := [.literal]
+     conclusion := "Two enumerated values"
+     scopeNote := "Synthetic scope" }, listed⟩
+"""
+        mapping = """
+@[legal_model] def completeMap : LegalModel.EnumerationMapping binding :=
+  { entries := [("one", [1]), ("two", [2])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+"""
+        good = self.audit(body + mapping + "end Probe")
+        self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        absent = self.audit(body + "end Probe")
+        self.assertNotEqual(absent.returncode, 0)
+        self.assertIn("missing complete EnumerationMapping", absent.stdout)
+        alias = self.audit(body.replace("@[legal_model] def binding : LegalModel (List Nat) :=",
+            '@[legal_auxiliary "type alias"] abbrev Values := List Nat\n@[legal_model] def binding : LegalModel Values :=') + "end Probe")
+        self.assertNotEqual(alias.returncode, 0)
+        self.assertIn("missing complete EnumerationMapping", alias.stdout)
+        wrong = self.audit(body + mapping.replace('"two"', '"three"') + "end Probe")
+        self.assertNotEqual(wrong.returncode, 0)
+        self.assertIn("canonical terms missing from model quotation", wrong.stdout)
+        # The Lean kernel rejects a partial table before the architecture audit.
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.audit(body + mapping.replace(', ("two", [2])', '') + "end Probe")
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.audit(body + mapping.replace('("two", [2])', '("two", [1])') + "end Probe")
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.audit(body.replace("[1, 2]", "[1, 1]") + mapping.replace('("two", [2])', '("two", [1])') + "end Probe")
+        wrong_model = body + """
+@[legal_model] def secondBinding : LegalModel (List Nat) :=
+  ⟨binding.reading, [1, 2]⟩
+"""
+        wrong = self.audit(wrong_model + mapping + "end Probe")
+        self.assertNotEqual(wrong.returncode, 0)
+        self.assertIn("Probe.secondBinding: missing complete EnumerationMapping", wrong.stdout)
+
+    def test_theorem_statement_must_trace_to_model_or_auxiliary_reason(self):
+        orphan = self.audit("theorem orphan : (1 : Nat) = 1 := rfl")
+        self.assertNotEqual(orphan.returncode, 0)
+        self.assertIn("theorem statement has no bound legal model", orphan.stdout)
+        good = self.audit('@[legal_auxiliary "pure arithmetic lemma"] theorem helper : (1 : Nat) = 1 := rfl')
+        self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        model = self.audit("""
+@[legal_model] def threshold : Nat := 3
+@[legal_model] def binding : LegalModel Nat :=
+  ⟨{ source := ⟨⟨.pending "fixture" "Fixture only", "2020-01-01", ⟨1,0⟩, "1"⟩, "Synthetic text"⟩
+     methods := [.literal]
+     conclusion := "Synthetic threshold"
+     scopeNote := "Synthetic scope" }, threshold⟩
+theorem boundProperty : threshold = 3 := rfl
+""")
+        self.assertEqual(model.returncode, 0, model.stdout + model.stderr)
 
     def test_incomplete_source(self):
         result = self.audit('''

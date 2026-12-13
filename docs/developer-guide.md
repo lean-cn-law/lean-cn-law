@@ -157,7 +157,7 @@ python scripts/verify_all.py --base "<base-ref>"
 4. `scripts/test_*.py` 语料抓取回归测试；
 5. 平衡词法注释与字符串剥离后的全量 Lean 源码扫描（断言零 `sorry` / `admit` / `native_decide` / 自定义 `axiom`）；
 6. 枚举 `CnLaw/` 下所有源码模块及根目录 `CnLaw.lean`、`Main.lean`，以显式 Lake 目标编译，避免未被根模块导入的文件漏检；
-7. 通过 `scripts/lean_inventory.lean` 的原生解析器与编译后声明元数据，检查模块级 `set_option maxRecDepth`，并核对显式公开 `theorem`、有效的 `#print axioms` 清单及 `SEMANTIC_FAULTS`；再运行 `lake exe cnlaw-audit` 输出实务算例；
+7. 通过 `CnLawNormVerify.Inventory` 的原生解析器与编译后声明元数据，检查模块级 `set_option maxRecDepth`，并核对显式公开 `theorem`、有效的 `#print axioms` 清单及 `SEMANTIC_FAULTS`；再运行 `lake exe cnlaw-audit` 输出实务算例；
 8. `lake env lean CnLaw/AxiomAudit.lean`（逐项核对所有已登记声明的实际审计输出，包括不依赖公理的声明；空输出、缺项或畸形记录均失败，并断言依赖仅限 `{propext, Classical.choice, Quot.sound}`，零 `sorryAx` 与 `Lean.ofReduceBool`）。
 
 定理清单以 Lean 给出的完整名称为准，支持跨行声明、Unicode 标识符、`«转义名称»`、命名空间和 `_root_`；`private theorem`、结构的证明字段投影及编译器生成的辅助定理不计入显式公开定理。源码中的每个显式公开声明都必须与编译后元数据的声明位置对应，缺少对应项会失败。当前支持标准声明及命名空间、section、mutual、`in` 等已列明的命令形式；自定义命令宏、`run_cmd` 和其他未支持的命令会明确报错，不会静默跳过。本检查不声称支持任意 Lean 元编程。
@@ -569,3 +569,5 @@ check_card
 文件头列法条范围、版本及导航；按款组织类型、模型、首次使用处的法源及解释关联、回归证明。只使用一次的原文或解释可内联，复用时直接引用既有声明，不集中抄录所有法源或让作者维护平行的核验清单。不同版本同一法律模式优先共用计算，分别保留版本证据与实际适用范围。使用充分且可读的中文注释，讲清法律含义、前提、计量单位、已证性质与适用边界。
 
 区分法条明文、配套规范、有权解释、建模假设及外部事实；解释依据不是被采纳的法律结论。缺证或有竞争解释时不得静默固定结果，使用既有 Interpretation/Candidate 与 InterpretiveAuthority 机制。不得从同名术语推定跨法适用，也不得为通过证明改变真实法律前提。普通 Semantics 不导入全国抽取 Norm 或 NormVerify；独立核验侧通过已审核法源快照和实际模型做定位、条件及结果比较。执行 `python3 scripts/build_norm_verify.py --check`、`lake build CnLaw.Generated.NormVerify CnLawNormVerify` 及全仓核验。真实样本、合成反例与历史无结构化数据分别记录，定位成功并非法律一致；缺少 Norm 或独立比较作为待核验状态而非自动阻断新模型。新增或修改的整个 Semantics 文件（包括 Shared）必须通过架构门禁：实质定义与表示类型关联完整解释和法源，纯辅助定义以 `@[legal_auxiliary "具体理由"]` 分类，普通模型不得依赖抽取或核验模块。未改动的历史文件分部门迁移。运行 `python3 scripts/check_semantics_conformance.py --base <base-commit>`。NormVerify 与结构门禁分离，失败暂不阻塞 CI，但独立审阅者必须明确处理差异和缺证。
+
+新增或修改 Semantics 中以 `LegalModel (List α)` 表示的明列范围，必须关联同一专题、同一实际模型的 `LegalModel.EnumerationMapping`：Lean 证明词组非空且不重复、映射值恰好覆盖明列对象，工具验证词组出现在版本原文中。定理的命题须依赖已绑定法律模型；纯辅助证明声明理由，不重复绑定法源。匿名回归例仍允许，不将证明等同于法律解释正确。工程 Lean 驱动已归入 `CnLawNormVerify` 中独立的工具模块，普通 Semantics 不得依赖核验库，且其根入口不导入工程工具模块；核心 Python 实现按 `scripts/generation`、`scripts/verification`、`scripts/reporting` 归类，原命令只保留薄入口。历史 scripts 手写 Lean 仅允许删除式迁移，不增添新的法律专用代码。

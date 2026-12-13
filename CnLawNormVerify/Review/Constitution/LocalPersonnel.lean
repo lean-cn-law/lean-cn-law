@@ -6,32 +6,17 @@ namespace CnLawNormVerify.Review.Constitution.LocalPersonnel
 open CnLaw CnLaw.Organization CnLaw.Semantics.Constitution.LocalOrgans.Personnel
 open NormSemanticsPilot (lookup)
 
-private def ordinaryFields (r : Norm) : Bool :=
-  r.exc.isEmpty && r.when.isEmpty && r.amt.isEmpty && r.scope.isEmpty && r.refs.isEmpty
+private def compareGovernment (r : Norm) : Option Bool :=
+  CnLawNormVerify.compareEnumeratedRecord r .power localCongressPhrase []
+    governmentOfficeWords governmentOfficeBinding.expected
 
-private def compareGovernment (r : Norm) : Option Bool := do
-  guard (ordinaryFields r && r.cond.isEmpty)
-  let leading := governmentActionPhrase
-  guard (r.what.startsWith leading)
-  let lists ← ((r.what.drop leading.length).toString.splitOn "、").mapM governmentPair
-  return r.kind == .power && r.who == localCongressPhrase &&
-    decide (lists.flatten.Perm governmentOfficeBinding.expected)
+private def compareJudicial (r : Norm) : Option Bool :=
+  CnLawNormVerify.compareEnumeratedRecord r .power countyOrHigherCongressPhrase []
+    judicialOfficeWords judicialOfficeBinding.expected
 
-private def compareJudicial (r : Norm) : Option Bool := do
-  guard (ordinaryFields r && r.cond.isEmpty)
-  let leading := judicialActionPhrase
-  guard (r.what.startsWith leading)
-  let tokens := ((r.what.drop leading.length).toString.replace "和" "、").splitOn "、"
-  let agrees ← CnLawNormVerify.compareEnumeration tokens judicialOffice judicialOfficeBinding.expected
-  return r.kind == .power && r.who == countyOrHigherCongressPhrase && agrees
-
-private def compareApproval (r : Norm) : Option Bool := do
-  guard (ordinaryFields r)
-  guard (r.cond == [approvalTriggerPhrase])
-  let stages ← approvalStagesForPhrase r.what
-  return r.kind == .procedure && r.who == countyOrHigherCongressPhrase &&
-    decide (stages.Perm (procuratorApprovalBinding.expected .procuratorGeneral .elect)) &&
-    decide (stages.Perm (procuratorApprovalBinding.expected .procuratorGeneral .remove))
+private def compareApproval (r : Norm) : Option Bool :=
+  CnLawNormVerify.compareEnumeratedRecord r .procedure countyOrHigherCongressPhrase
+    [approvalTriggerPhrase] approvalStagesForPhrase procuratorStagesBinding.expected
 
 def localPersonnelRegressions (snapshot : CnLawNormVerify.Snapshot)
     (edition2004 edition2018 : String) : List Bool :=

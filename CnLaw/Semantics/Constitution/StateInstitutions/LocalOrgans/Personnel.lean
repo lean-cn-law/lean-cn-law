@@ -55,6 +55,35 @@ open CnLaw CnLaw.Organization
      conclusion := "2004年修正文本保留同一明列政府职务。"
      scopeNote := "仅历史原文见证，无独立历史 Norm 对照。" }, governmentOffices⟩
 
+/-- 2018年政府职务原文的六组明列词项，恰好对应十二类正副职。 -/
+@[legal_model] def governmentOfficeMapping : LegalModel.EnumerationMapping governmentOfficeBinding :=
+  { entries := [("省长和副省长",[.governor,.deputyGovernor]),
+      ("市长和副市长",[.mayor,.deputyMayor]), ("县长和副县长",[.countyHead,.deputyCountyHead]),
+      ("区长和副区长",[.districtHead,.deputyDistrictHead]),
+      ("乡长和副乡长",[.townshipHead,.deputyTownshipHead]), ("镇长和副镇长",[.townHead,.deputyTownHead])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+/-- 同款旧版词组不变，共用映射资料但保留独立版别覆盖证明。 -/
+@[legal_model] def historicGovernmentOfficeMapping : LegalModel.EnumerationMapping historicGovernmentOfficeBinding :=
+  { entries := governmentOfficeMapping.entries
+    termsPresent := governmentOfficeMapping.termsPresent
+    distinctTerms := governmentOfficeMapping.distinctTerms
+    distinctValues := governmentOfficeMapping.distinctValues
+    complete := by decide }
+
+@[legal_model] def governmentActionBinding : LegalModel (List Action) :=
+  LegalModel.mk governmentOfficeBinding.reading governmentActions
+
+@[legal_model] def governmentActionMapping : LegalModel.EnumerationMapping governmentActionBinding :=
+  { entries := [("选举",[.elect]), ("罢免",[.remove])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
 @[legal_model] def governmentAuthorityBinding :=
   LegalModel.mk governmentOfficeBinding.reading (governmentAuthority, governmentActions)
 
@@ -118,6 +147,22 @@ abbrev Edition := CnLaw.Semantics.Constitution.ScopedEdition [.amended2004,.amen
      conclusion := "本版明列法院院长及检察院检察长两类。"
      scopeNote := "限2004修正文本，历史结构化抽取未核验。" }, judicialOffices .amended2004⟩
 
+/-- 两版按各自正文和同一类型区分明列范围，而非从现行类型全集推断旧版权限。 -/
+@[legal_model] def judicialOfficeMapping : LegalModel.EnumerationMapping judicialOfficeBinding :=
+  { entries := [("本级监察委员会主任",[.supervisionDirector]), ("本级人民法院院长",[.courtPresident]),
+      ("本级人民检察院检察长",[.procuratorGeneral])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def historicJudicialOfficeMapping : LegalModel.EnumerationMapping historicJudicialOfficeBinding :=
+  { entries := judicialOfficeMapping.entries.drop 1
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
 @[legal_model] def judicialAuthorityBinding := LegalModel.mk judicialOfficeBinding.reading judicialAuthority
 
 @[legal_model] def procuratorApprovalBinding : LegalModel (JudicialOffice → Action → List ApprovalStage) :=
@@ -126,6 +171,21 @@ abbrev Edition := CnLaw.Semantics.Constitution.ScopedEdition [.amended2004,.amen
      scopeNote := "两动作均须追加程序，提请者和批准者不同；其他职务不由本款推定相同程序。"
      supporting := [⟨source2004Art101p2,.relatedProvision,"旧版同一程序。"⟩]
      externalFacts := ["上级检察长是否实际提请、该级人大常委会是否批准。"] }, approvalStages⟩
+
+/-- 第101条的检察长追加程序为两阶段。同一追加程序也用于罢免。 -/
+@[legal_model] def procuratorStagesBinding : LegalModel (List ApprovalStage) :=
+  LegalModel.mk procuratorApprovalBinding.reading (approvalStages .procuratorGeneral .elect)
+
+@[legal_model] def procuratorStagesMapping : LegalModel.EnumerationMapping procuratorStagesBinding :=
+  { entries := [("上级人民检察院检察长提请",[.upperProcuratorSubmission]),
+      ("该级人民代表大会常务委员会批准",[.correspondingCommitteeApproval])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+theorem sameProcuratorStages : procuratorStagesBinding.expected =
+    procuratorApprovalBinding.expected .procuratorGeneral .remove := rfl
 
 @[legal_model] def approvalEvidenceBinding := LegalModel.mk procuratorApprovalBinding.reading approvalEvidence
 
@@ -231,49 +291,56 @@ theorem jurisdiction_eq_of_judicialAuthority_established
 /-! ## 第101条的术语解释：只映射本条核对过的表达，不解释 Norm 字段 -/
 
 /-- 所列同级政府正副职的成对表述对应两个独立职务，不扩展到其他职务。 -/
-@[legal_model] def governmentPair : String → Option (List GovernmentOffice)
-  | "省长和副省长" => some [.governor,.deputyGovernor]
-  | "市长和副市长" => some [.mayor,.deputyMayor]
-  | "县长和副县长" => some [.countyHead,.deputyCountyHead]
-  | "区长和副区长" => some [.districtHead,.deputyDistrictHead]
-  | "乡长和副乡长" => some [.townshipHead,.deputyTownshipHead]
-  | "镇长和副镇长" => some [.townHead,.deputyTownHead]
-  | _ => none
+@[legal_model] def governmentPair : String → Option (List GovernmentOffice) :=
+  governmentOfficeMapping.decode
 
 /-- 本条用语分别表达地方人大主体及本级政府职务的选任和罢免。 -/
 @[legal_model] def localCongressPhrase : String := "地方各级人民代表大会"
 @[legal_model] def governmentActionPhrase : String := "选举并且有权罢免本级人民政府的"
+
+/-- 本款明列成对政府职务的表达，只识别已核对的连接及词组。 -/
+@[legal_model] def governmentOfficeWords (text : String) : Option (List GovernmentOffice) := do
+  guard (text.startsWith governmentActionPhrase)
+  let lists ← ((text.drop governmentActionPhrase.length).toString.splitOn "、").mapM governmentPair
+  return lists.flatten
 
 @[legal_model] def governmentTerminologyBinding :=
   LegalModel.mk
     { source := source2018Art101p1, methods := [.literal]
       conclusion := "将本级政府职务的成对列举逐一识别为不同的正职、副职。"
       scopeNote := "只识别本款核对过的主体、行为和职务词项，不认定个案的同级关系。" }
-    (governmentPair, localCongressPhrase, governmentActionPhrase)
+    (governmentPair, localCongressPhrase, governmentActionPhrase, governmentOfficeWords)
 
 /-- 明列职务词项只识别职务；具体是否本级仍由司法职务模型核对。 -/
-@[legal_model] def judicialOffice : String → Option JudicialOffice
-  | "本级监察委员会主任" => some .supervisionDirector
-  | "本级人民法院院长" => some .courtPresident
-  | "本级人民检察院检察长" => some .procuratorGeneral
-  | _ => none
+@[legal_model] def judicialOffice (text : String) : Option JudicialOffice := do
+  let [office] ← judicialOfficeMapping.decode text | none
+  return office
 
 @[legal_model] def countyOrHigherCongressPhrase : String := "县级以上的地方各级人民代表大会"
 @[legal_model] def judicialActionPhrase : String := "选举并且有权罢免"
+
+/-- 本款三类职务的列举允许原文中的顿号、和字连接；不猜测未核对的词形。 -/
+@[legal_model] def judicialOfficeWords (text : String) : Option (List JudicialOffice) := do
+  guard (text.startsWith judicialActionPhrase)
+  let tokens := ((text.drop judicialActionPhrase.length).toString.replace "和" "、").splitOn "、"
+  tokens.mapM judicialOffice
 
 @[legal_model] def judicialTerminologyBinding :=
   LegalModel.mk
     { source := source2018Art101p2, methods := [.literal]
       conclusion := "县级以上地方人大及三个本级司法监察职务的术语分别识别。"
       scopeNote := "按2018版解释；不能从词项识别推出真实身份、同级关系或个案权限。" }
-    (judicialOffice, countyOrHigherCongressPhrase, judicialActionPhrase)
+    (judicialOffice, countyOrHigherCongressPhrase, judicialActionPhrase, judicialOfficeWords)
 
 /-- 只识别已核对的提请、批准阶段；识别到提请不等于已含批准。 -/
 @[legal_model] def approvalStagesForPhrase : String → Option (List ApprovalStage)
   | "选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请该级人民代表大会常务委员会批准" =>
-    some [ApprovalStage.upperProcuratorSubmission,.correspondingCommitteeApproval]
+    do
+      let submission ← procuratorStagesMapping.decode "上级人民检察院检察长提请"
+      let approval ← procuratorStagesMapping.decode "该级人民代表大会常务委员会批准"
+      return submission ++ approval
   | "选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请" =>
-    some [.upperProcuratorSubmission]
+    procuratorStagesMapping.decode "上级人民检察院检察长提请"
   | _ => none
 
 @[legal_model] def approvalTriggerPhrase : String := "选出或者罢免人民检察院检察长"

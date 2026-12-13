@@ -41,7 +41,8 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
     if !ordinary m then continue
     for decl in modelTag.ext.getModuleEntries env i do
       let c ← getConstInfo decl
-      unless c.type.isAppOf ``LegalModel do continue
+      let modelType ← Meta.whnf c.type
+      unless modelType.isAppOf ``LegalModel do continue
       let p ← Meta.evalExpr Provision (mkConst ``Provision) (← Meta.mkAppM ``LegalModel.provision #[mkConst decl])
       let q ← Meta.evalExpr String (mkConst ``String) (← Meta.mkAppM ``LegalModel.quotation #[mkConst decl])
       let support ← Meta.evalExpr (List SourceText) (mkApp (mkConst ``List [0]) (mkConst ``SourceText))
@@ -52,6 +53,37 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
         roots := roots.push decl
       else if modules.contains m then
         incomplete := incomplete.insert m ((incomplete.getD m #[]).push s!"{decl}: incomplete interpretation/source")
+  -- A proof-indexed mapping must name the exact list-valued LegalModel in the
+  -- same topic module. Neither a second interpretation nor a nonempty table for
+  -- some unrelated list can satisfy this requirement.
+  let mut mapped : Std.HashSet Name := {}
+  for i in [:env.header.moduleNames.size] do
+    let m := env.header.moduleNames[i]!.toString
+    if !ordinary m then continue
+    for decl in modelTag.ext.getModuleEntries env i do
+      let c ← getConstInfo decl
+      let mappingType ← Meta.whnf c.type
+      unless mappingType.isAppOf ``LegalModel.EnumerationMapping do continue
+      let target := mappingType.getAppArgs.back?.bind Expr.constName?
+      if let some n := target then
+        if roots.contains n && moduleOf env n == m then
+          let termsPresent ← Meta.evalExpr Bool (mkConst ``Bool)
+            (← Meta.mkAppM ``LegalModel.EnumerationMapping.sourceTermsPresent #[mkConst decl])
+          if termsPresent then
+            mapped := mapped.insert n
+            roots := roots.push decl
+          else if modules.contains m then
+            incomplete := incomplete.insert m ((incomplete.getD m #[]).push s!"{decl}: canonical terms missing from model quotation")
+        else if modules.contains m then
+          incomplete := incomplete.insert m ((incomplete.getD m #[]).push s!"{decl}: enumeration mapping must reference a complete model in the same topic")
+  for decl in roots do
+    let c ← getConstInfo decl
+    let m := moduleOf env decl
+    let modelType ← Meta.whnf c.type
+    if modules.contains m && modelType.isAppOf ``LegalModel then
+      let meaningType ← Meta.whnf modelType.getAppArgs[0]!
+      if meaningType.isAppOf ``List && !mapped.contains decl then
+        incomplete := incomplete.insert m ((incomplete.getD m #[]).push s!"{decl}: missing complete EnumerationMapping")
   let covered := dependencies env roots
   let mut byModule : Std.HashMap String (Array (Name × ConstantInfo)) := {}
   for (n, c) in env.constants.toList do
@@ -82,7 +114,7 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
     let src ← IO.FS.readFile (sourceRoot ++ "/" ++ m.replace "." "/" ++ ".lean")
     let fmap := src.toFileMap
     for (n, c) in byModule.getD m #[] do
-      unless (match c with | .defnInfo _ | .inductInfo _ | .opaqueInfo _ => true | _ => false) do continue
+      unless (match c with | .defnInfo _ | .inductInfo _ | .opaqueInfo _ | .thmInfo _ => true | _ => false) do continue
       if env.isProjectionFn n then continue
       let some r ← findDeclarationRangesCore? n | continue
       let selected := String.Pos.Raw.extract src (fmap.ofPosition r.selectionRange.pos) (fmap.ofPosition r.selectionRange.endPos)
@@ -90,6 +122,14 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
       -- declarations have a different name from that range.
       let authored := n.toString == selected || n.toString.endsWith ("." ++ selected)
       unless authored do continue
+      -- Public proof statements must depend on an actual bound legal model;
+      -- proof-body references alone do not justify a new normative assertion.
+      if let .thmInfo _ := c then
+        if let some reason := auxiliaryTag.getParam? env n then
+          IO.println s!"REVIEW auxiliary theorem {n}: {reason}"
+        else if !(c.type.getUsedConstants.any (fun d => covered.contains d)) then
+          errors := errors.push s!"{n}: theorem statement has no bound legal model (classify a pure helper or bind its legal judgment)"
+        continue
       let model := modelTag.hasTag env n
       let source := sourceTag.hasTag env n
       let auxiliary := (auxiliaryTag.getParam? env n).isSome

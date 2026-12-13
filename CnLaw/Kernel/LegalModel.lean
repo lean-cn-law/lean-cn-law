@@ -20,5 +20,26 @@ def supporting (m : LegalModel α) : List SourceText := m.reading.supporting.map
 def readingCompleteness (m : LegalModel α) : Option Bool := some (m.reading.described && !m.quotation.trimAscii.isEmpty &&
     m.supporting.all (fun s => !s.quotation.trimAscii.isEmpty))
 
+/-- 明列模型的原文术语与类型化值精确对应。映射关联实际模型声明（包括版别），
+正面表内的每个词组非空、互不重复，且它们的值恰好覆盖模型明列集合。
+这不声称原文解释已经获得审定；同义词、未列项和开放列举须另有解释。 -/
+structure EnumerationMapping (model : LegalModel (List α)) where
+  entries : List (String × List α)
+  termsPresent : entries.all (fun e => !(e.1 == "") && !e.2.isEmpty) = true
+  distinctTerms : (entries.map Prod.fst).Nodup
+  distinctValues : (entries.flatMap Prod.snd).Nodup
+  complete : (entries.flatMap Prod.snd).Perm model.expected
+
+/-- Canonical words must be readable in this exact source quotation, not
+invented from a different edition. Alternative expressions remain a separate
+interpretive question; this is a structural check only. -/
+def EnumerationMapping.sourceTermsPresent {α : Type} {model : LegalModel (List α)}
+    (mapping : EnumerationMapping model) : Bool :=
+  mapping.entries.all (fun e => !e.1.trimAscii.isEmpty && model.quotation.contains e.1)
+
+/-- 仅解码该版本已声明的明列词组；未知词组不猜测。 -/
+def EnumerationMapping.decode {α : Type} {model : LegalModel (List α)} (mapping : EnumerationMapping model) (text : String) : Option (List α) :=
+  (mapping.entries.find? (fun e => e.1 == text)).map Prod.snd
+
 end LegalModel
 end CnLaw

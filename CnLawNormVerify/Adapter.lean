@@ -23,6 +23,17 @@ def compareEnumeration [DecidableEq α] (tokens : List String) (decode : String 
   let actual ← tokens.mapM decode
   return decide (actual.Perm expected)
 
+/-- 通用明列动作投影。词语、切分、类型化解码及期望均由相应来源模型提供；
+未审阅的其他结构字段返回待定，不把表面相同当作整个规范一致。
+引文及版本由调用方独立检查。 -/
+def compareEnumeratedRecord [DecidableEq α] (r : Norm) (kind : NKind) (actor : String)
+    (conditions : List String) (decode : String → Option (List α))
+    (expected : List α) : Option Bool := do
+  guard (r.cond == conditions && r.exc.isEmpty && r.when.isEmpty &&
+    r.amt.isEmpty && r.scope.isEmpty && r.refs.isEmpty)
+  let actual ← decode r.what
+  return r.kind == kind && r.who == actor && decide (actual.Perm expected)
+
 /-- 由审核方提供已辨认的主体范围表达；其他字段须与审核记录完整一致。
 未知表达、引句偏差、未读或非唯一记录返回待定。 -/
 def compareReviewedScope [DecidableEq α] (binding : LegalModel (List α))
