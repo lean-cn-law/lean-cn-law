@@ -1,4 +1,4 @@
-import CnLawSourceAttributes
+import CnLaw.Kernel.LawSource.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
 /-! 2018年宪法第67条第18至22项对应2004年第17至21项。本模块核验全国人大常委会就所列事项作出决定的职权。 -/
@@ -8,11 +8,11 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-! ## 法源声明 -/
 
 @[legal_source] def warDecisionSource : CnLaw.LawSource.SourceText where
-  provision := ⟨"cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
   quotation := "（十九）在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；"
 
 @[legal_source] def otherPowerSource : CnLaw.LawSource.SourceText where
-  provision := ⟨"cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
   quotation := "（二十二）全国人民代表大会授予的其他职权。"
 
 /-! ## 形式化模型 -/
@@ -43,10 +43,10 @@ def assessOtherPower (archive : List AuthorityGrant) (orgs : List OrgRecord)
 
 /-! ## 原文及模型期望 -/
 
-@[norm_verify] def warDecisionBinding : CnLaw.LawSource.ValueBinding (OrgId → Decision → FactStatus → FactStatus → FactStatus → FactStatus) :=
+@[law_binding] def warDecisionBinding : CnLaw.LawSource.ValueBinding (OrgId → Decision → FactStatus → FactStatus → FactStatus → FactStatus) :=
   .ofSource warDecisionSource authority
 
-@[norm_verify] def otherPowerBinding : CnLaw.LawSource.ValueBinding (List AuthorityGrant → List OrgRecord → String → AuthorityRequest → Option AuthorityDecision) :=
+@[law_binding] def otherPowerBinding : CnLaw.LawSource.ValueBinding (List AuthorityGrant → List OrgRecord → String → AuthorityRequest → Option AuthorityDecision) :=
   .ofSource otherPowerSource assessOtherPower
 
 end CnLaw.Semantics.Constitution.CommitteeDecisions

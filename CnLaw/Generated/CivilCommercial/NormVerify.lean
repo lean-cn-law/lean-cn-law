@@ -31,10 +31,10 @@ def defenseEvidence : CnLawNormVerify.EvidenceRow Bool :=
 
 #guard civilCode.edition == "2020-05-28"
 
-def art192p1 : CnLaw.LawSource.Provision := ⟨civilCode.law, civilCode.edition, ⟨192, 0⟩, "1"⟩
-def art192p2 : CnLaw.LawSource.Provision := ⟨civilCode.law, civilCode.edition, ⟨192, 0⟩, "2"⟩
-def art194p1 : CnLaw.LawSource.Provision := ⟨civilCode.law, civilCode.edition, ⟨194, 0⟩, "1"⟩
-def art194p2 : CnLaw.LawSource.Provision := ⟨civilCode.law, civilCode.edition, ⟨194, 0⟩, "2"⟩
+def art192p1 : CnLaw.LawSource.Provision := ⟨.registered civilCode.law, civilCode.edition, ⟨192, 0⟩, "1"⟩
+def art192p2 : CnLaw.LawSource.Provision := ⟨.registered civilCode.law, civilCode.edition, ⟨192, 0⟩, "2"⟩
+def art194p1 : CnLaw.LawSource.Provision := ⟨.registered civilCode.law, civilCode.edition, ⟨194, 0⟩, "1"⟩
+def art194p2 : CnLaw.LawSource.Provision := ⟨.registered civilCode.law, civilCode.edition, ⟨194, 0⟩, "2"⟩
 def kinds : Lookup → Option (List NKind)
   | .found rs => some (rs.map Norm.kind)
   | _ => none
@@ -119,11 +119,11 @@ structure ReviewedScope where
   outsideProof : List Facet
 
 def demandScope : List ReviewedScope :=
-  [⟨⟨civilCode.law, civilCode.edition, ⟨188, 0⟩, "1"⟩,
+  [⟨⟨.registered civilCode.law, civilCode.edition, ⟨188, 0⟩, "1"⟩,
       [.ordinaryThreeYearPeriod], [.specialLimitationRule]⟩,
-   ⟨⟨civilCode.law, civilCode.edition, ⟨188, 0⟩, "2"⟩,
+   ⟨⟨.registered civilCode.law, civilCode.edition, ⟨188, 0⟩, "2"⟩,
       [.knowledgeDate, .twentyYearCeiling], [.courtGrantedExtension]⟩,
-   ⟨⟨civilCode.law, civilCode.edition, ⟨195, 0⟩, "1"⟩,
+   ⟨⟨.registered civilCode.law, civilCode.edition, ⟨195, 0⟩, "1"⟩,
       [.timelyHolderDemand], [.otherInterruptionGrounds]⟩]
 
 -- These three real anchors each contribute one extracted procedural rule.

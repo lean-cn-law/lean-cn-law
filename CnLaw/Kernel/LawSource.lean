@@ -4,9 +4,16 @@ import CnLaw.Kernel.Basic
 绑定记录模型与法源的关联，不证明抽取一致、法律解释或个案适用。 -/
 namespace CnLaw.LawSource
 
+/-- 已登记法律标识与作者自定义待登记键分开。自定义键即使等于正式编号也不自动确认。
+正式法名用于候选提示，不证明版别对应。 -/
+inductive LawIdentity where
+  | registered (id : String)
+  | pending (customKey officialTitle : String)
+  deriving DecidableEq, Repr
+
 /-- 精确的版本及条款位置。版别日的语义由来源元数据确定。 -/
 structure Provision where
-  law : String
+  law : LawIdentity
   edition : String
   article : ArticleId
   paragraph : String

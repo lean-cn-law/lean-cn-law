@@ -7,7 +7,7 @@ open CnLaw CnLaw.Organization
 /-! ## 法源声明 -/
 
 @[legal_source] def currentTermSource : CnLaw.LawSource.SourceText where
-  provision := ⟨"cn_01_001","2018-03-11",⟨98,0⟩,"1"⟩
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨98,0⟩,"1"⟩
   quotation := "地方各级人民代表大会每届任期五年。"
 
 /-! ## 形式化模型 -/
@@ -60,27 +60,27 @@ def competence (f : Function) (level : Option Level) (district : Option District
 
 /-! ## 原文及模型期望 -/
 def indirectElectionScope : CnLaw.LawSource.ScopeBinding District where
-  provision := ⟨"cn_01_001","2018-03-11",⟨97,0⟩,"1"⟩
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨97,0⟩,"1"⟩
   quotation := "省、直辖市、设区的市的人民代表大会代表由下一级的人民代表大会选举；"
   expected := indirectDistricts
 
 def directElectionScope : CnLaw.LawSource.ScopeBinding District where
-  provision := ⟨"cn_01_001","2018-03-11",⟨97,0⟩,"1"⟩
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨97,0⟩,"1"⟩
   quotation := "县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表由选民直接选举。"
   expected := directDistricts
 
 def electionMattersScope : CnLaw.LawSource.ScopeBinding ElectionMatter where
-  provision := ⟨"cn_01_001","2018-03-11",⟨97,0⟩,"2"⟩
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨97,0⟩,"2"⟩
   quotation := "地方各级人民代表大会代表名额和代表产生办法由法律规定。"
   expected := statutoryElectionMatters
 
 /-- 2018年各类地方人大届期均以同一法定值核验。 -/
-@[norm_verify] def currentTermBinding : CnLaw.LawSource.ValueBinding Nat :=
+@[law_binding] def currentTermBinding : CnLaw.LawSource.ValueBinding Nat :=
   .ofSource currentTermSource (termYears .amended2018 .county)
 
 /-- 第99条第二款的审查批准范围，地域条件由具体事实提供。 -/
 def budgetScope : CnLaw.LawSource.ScopeBinding Level where
-  provision := ⟨"cn_01_001","2018-03-11",⟨99,0⟩,"2"⟩
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨99,0⟩,"2"⟩
   quotation := "县级以上的地方各级人民代表大会审查和批准本行政区域内的国民经济和社会发展计划、预算以及它们的执行情况的报告；"
   expected := [Level.belowCounty,.county,.aboveCounty].filter fun level =>
     competence .approveBudget (some level) none .established .undetermined .undetermined .undetermined .undetermined == .established

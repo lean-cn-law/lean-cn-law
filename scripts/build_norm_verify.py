@@ -127,10 +127,16 @@ def render_snapshot(source: dict) -> list[str]:
             f"#guard {source['fingerprint']} == {digest}"]
 
 
-def discover_bindings(registrations: dict) -> list[dict]:
+def discover_bindings(registrations: dict, all_models: bool = False) -> list[dict]:
     """Read attributes from compiled model environments, never from source tokens."""
-    model_modules = sorted({lean_name(i) for group in registrations["groups"] for i in group["imports"]
-                            if i.startswith("CnLaw.Semantics.")})
+    if all_models:
+        # Reuse the repository's ordinary-model inventory, including new files not yet
+        # in the legacy manual review registry. Exclude marked advisory modules as usual.
+        from sync_registry import discover_cnlaw_modules
+        model_modules = [m for m in discover_cnlaw_modules(ROOT) if m.startswith("CnLaw.Semantics.")]
+    else:
+        model_modules = sorted({lean_name(i) for group in registrations["groups"] for i in group["imports"]
+                                if i.startswith("CnLaw.Semantics.")})
     subprocess.run(["lake", "build", *model_modules], cwd=ROOT, check=True)
     scanner = (ROOT / "scripts/discover_norm_verify.lean").read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory() as tmp:
@@ -142,11 +148,13 @@ def discover_bindings(registrations: dict) -> list[dict]:
     bindings = [r for r in records if r["kind"] != "source"]
     declarations = [r for r in records if r["kind"] == "source"]
     def key(r):
-        return tuple(r[k] for k in ("module", "law", "edition", "article", "suffix", "paragraph", "quotation"))
+        return tuple(r[k] for k in ("module", "registration", "law", "title", "edition", "article", "suffix", "paragraph", "quotation"))
     resolved_keys = {key(b) for b in bindings} | {key(s) for b in bindings for s in b.get("supporting", [])}
     for declaration in declarations:
         if key(declaration) not in resolved_keys:
             print(f"PENDING [model binding] {declaration['declaration']}: declared legal source without matching model binding")
+            if declaration["registration"] == "pending":
+                print_registration_candidates(declaration, load_national_index(), declaration["declaration"])
     source_keys = {key(s) for s in declarations}
     for binding in bindings:
         if key(binding) not in source_keys:
@@ -159,20 +167,59 @@ def discover_bindings(registrations: dict) -> list[dict]:
     return bindings
 
 
+def load_national_index() -> list[dict]:
+    return json.loads((ROOT / "reports/national_300_skeleton_index.json").read_text(encoding="utf-8"))["statutes"]
+
+
+def norm_data_module(meta: dict) -> str | None:
+    # The national S/N module hierarchy is defined by the existing skeleton compiler.
+    module = meta["module"].replace("CnLawNational.S.", "CnLawNational.N.", 1)
+    return module if ROOT.joinpath(*module.split(".")).with_suffix(".lean").is_file() else None
+
+
+def registration_candidates(claim: dict, index: list[dict]) -> list[dict]:
+    """Exact official-name candidates only. No ID/edition assignment and no semantic verdict."""
+    if claim["registration"] != "pending" or not claim["title"].strip():
+        return []
+    return [{"law_id": m["law_id"], "title": m["title_zh"], "effective": m["effective_date"],
+             "norm_module": norm_data_module(m)} for m in index if m["title_zh"] == claim["title"]]
+
+
+def print_registration_candidates(claim: dict, index: list[dict], declaration: str) -> None:
+    print(f"PENDING [law registration] {declaration}: key={claim['law']!r}; title={claim['title']!r}; edition={claim['edition']}; article={claim['article']}.{claim['suffix']} path={claim['paragraph']}")
+    if not all(str(claim[k]).strip() for k in ("law", "title", "edition", "paragraph", "quotation")):
+        print("  REVIEW: incomplete provisional source declaration")
+    candidates = registration_candidates(claim, index)
+    if not candidates:
+        print("  No exact official-name candidate in the national index; human review required.")
+    for candidate in candidates:
+        print(f"  CANDIDATE [human confirmation required] {candidate['law_id']} {candidate['title']} "
+              f"effective={candidate['effective']}; Norm module={candidate['norm_module'] or 'not present'}; edition and paragraph not confirmed")
+
+
 def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrations: dict) -> dict[str, list[dict]]:
     """Select the existing reviewed snapshot using generated national metadata and exact version."""
-    index = json.loads((ROOT / "reports/national_300_skeleton_index.json").read_text(encoding="utf-8"))["statutes"]
+    index = load_national_index()
     groups = {g["module"]: g for g in registrations["groups"]}
     checks: dict[str, list[dict]] = {}
     reviewed = {regression_key(c) for c in json.loads(REQUIRED_REGRESSIONS.read_text(encoding="utf-8"))}
     seen = set()
     for b in bindings:
-        key = tuple(b[k] for k in ("law", "edition", "article", "suffix", "paragraph", "kind", "quotation"))
+        key = tuple(b[k] for k in ("registration", "law", "title", "edition", "article", "suffix", "paragraph", "kind", "quotation"))
         if key in seen:
             raise ValueError(f"Duplicate discovered binding: {b['declaration']}")
         seen.add(key)
         resolved = []
         for claim in [b, *b.get("supporting", [])]:
+            if claim["registration"] == "pending":
+                print_registration_candidates(claim, index, b["declaration"])
+                break
+            if claim["registration"] != "registered":
+                raise ValueError(f"Unsupported law registration state: {claim['registration']}")
+            metadata = [s for s in index if s["law_id"] == claim["law"]]
+            if len(metadata) == 1 and norm_data_module(metadata[0]) is None:
+                print(f"PENDING [Norm unavailable] {b['declaration']}: registered source has no national Norm module")
+                break
             candidates = [s for s in sources.values() if (s["law"], s["edition"]) == (claim["law"], claim["edition"])]
             metadata = [s for s in index if s["law_id"] == claim["law"]]
             if len(candidates) != 1 or len(metadata) != 1:
@@ -203,6 +250,7 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
                 print(f"PENDING [review] {name}: no audited comparison yet")
                 continue
             checks.setdefault(owner, []).append(check)
+            print(f"MATCHED [registered reviewed snapshot] {name}: {', '.join(source_names)} (assembly only; semantic test runs in generated Lean)")
     return checks
 
 
@@ -269,12 +317,20 @@ def render(registrations: dict, bindings: list[dict] | None = None) -> dict[Path
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="check generated files without writing")
+    parser.add_argument("--report", action="store_true", help="advisory-only discovery across ordinary Semantics; do not generate files")
     parser.add_argument("--prune", action="store_true", help="remove obsolete files owned by this generator")
 
     args = parser.parse_args()
     if args.check and args.prune:
         parser.error("--check and --prune are mutually exclusive")
-    outputs = render(json.loads(REGISTRATIONS.read_text(encoding="utf-8")))
+    registrations = json.loads(REGISTRATIONS.read_text(encoding="utf-8"))
+    if args.report:
+        if args.check or args.prune:
+            parser.error("--report cannot write or check generated files")
+        sources = registered_sources(registrations)
+        resolve_discovered(discover_bindings(registrations, all_models=True), sources, registrations)
+        return
+    outputs = render(registrations)
     for path in (ROOT / "CnLaw/Generated").rglob("*.lean"):
         if path not in outputs:
             with path.open(encoding="utf-8") as source:

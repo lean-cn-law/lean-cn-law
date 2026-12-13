@@ -77,12 +77,12 @@ def vacancyStep (step : VacancyStep) (presidentVacant viceVacant electionPending
 /-! ## 原文及模型期望 -/
 
 def eligibilityBinding : CnLaw.LawSource.ValueBinding Bound where
-  provision := ⟨"cn_01_001","2018-03-11",⟨79,0⟩,"2"⟩
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨79,0⟩,"2"⟩
   quotation := "有选举权和被选举权的年满四十五周岁的中华人民共和国公民可以被选为中华人民共和国主席、副主席。"
   expected := minimumAge
 
 def termCeilingBinding : CnLaw.LawSource.ValueBinding (Option Nat) where
-  provision := ⟨"cn_01_001","2018-03-11",⟨79,0⟩,"3"⟩
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨79,0⟩,"3"⟩
   quotation := "中华人民共和国主席、副主席每届任期同全国人民代表大会每届任期相同。"
   expected := consecutiveCeiling .amended2018
 

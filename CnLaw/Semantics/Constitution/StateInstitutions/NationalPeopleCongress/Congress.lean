@@ -1,4 +1,4 @@
-import CnLawSourceAttributes
+import CnLaw.Kernel.LawSource.Attributes
 import CnLaw.Kernel.TimePeriod
 import CnLaw.Semantics.Shared.NumericBounds
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
@@ -12,11 +12,11 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-! ## 法源声明 -/
 
 @[legal_source] def minorityRepresentationSource : CnLaw.LawSource.SourceText where
-  provision := ⟨"cn_01_001","2018-03-11",⟨59,0⟩,"1"⟩
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨59,0⟩,"1"⟩
   quotation := "各少数民族都应当有适当名额的代表。"
 
 @[legal_source] def ordinaryElectionSource : CnLaw.LawSource.SourceText where
-  provision := ⟨"cn_01_001","2018-03-11",⟨60,0⟩,"2"⟩
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨60,0⟩,"2"⟩
   quotation := "全国人民代表大会任期届满的两个月以前，全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举。"
 
 /-- 第59条第一款列举的代表选出单位。代表具体名额、选举资格与程序另依法律确定。 -/
@@ -89,10 +89,10 @@ def ordinaryElectionTimely (expiry completed : Ymd) : Option Bool := do
 /-! ## 法源与模型绑定 -/
 
 /-- 用单一抽象群组检查本条认定接口，不预设现实群组名册或适当名额。 -/
-@[norm_verify] def minorityRepresentationBinding : CnLaw.LawSource.ValueBinding (FactStatus → Prop) :=
+@[law_binding] def minorityRepresentationBinding : CnLaw.LawSource.ValueBinding (FactStatus → Prop) :=
   .ofSource minorityRepresentationSource (fun assessment => minorityRepresentationSupported (fun _ : _root_.Unit => assessment))
 
-@[norm_verify] def ordinaryElectionBinding : CnLaw.LawSource.ValueBinding (Ymd → Ymd → Option Bool) :=
+@[law_binding] def ordinaryElectionBinding : CnLaw.LawSource.ValueBinding (Ymd → Ymd → Option Bool) :=
   .ofSource ordinaryElectionSource ordinaryElectionTimely
 
 end CnLaw.Semantics.Constitution.Congress

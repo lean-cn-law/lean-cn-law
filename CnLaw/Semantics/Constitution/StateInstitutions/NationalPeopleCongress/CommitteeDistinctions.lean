@@ -40,7 +40,7 @@ def authority (actor : OrgId) (action : Action) (subject : Subject) (e : Evidenc
 /-! ## 原文及模型期望 -/
 
 def representativeBinding : CnLaw.LawSource.ValueBinding (OrgId → Action → Subject → Evidence → FactStatus) where
-  provision := ⟨"cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
   quotation := "（十四）决定驻外全权代表的任免；"
   expected := authority
 

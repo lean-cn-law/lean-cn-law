@@ -32,7 +32,7 @@ def statutoryBasis (organ : OrgId) (s : StatutorySubject) (applicableLaw : FactS
 /-! ## 原文及模型期望 -/
 
 def speechVoteBinding : CnLaw.LawSource.ValueBinding (FactStatus → FactStatus → Conduct → FactStatus) where
-  provision := ⟨"cn_01_001","2018-03-11",⟨75,0⟩,"1"⟩
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨75,0⟩,"1"⟩
   quotation := "全国人民代表大会代表在全国人民代表大会各种会议上的发言和表决，不受法律追究。"
   expected := meetingProtection
 

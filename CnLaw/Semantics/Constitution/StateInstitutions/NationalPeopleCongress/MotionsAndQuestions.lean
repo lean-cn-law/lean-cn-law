@@ -32,7 +32,7 @@ def mustAnswer (queried respondent : OrgId) (addressed : FactStatus) :=
 /-! ## 原文及模型期望 -/
 
 def proposalBinding : CnLaw.LawSource.ValueBinding (Capacity → OrgId → FactStatus → FactStatus → FactStatus) where
-  provision := ⟨"cn_01_001","2018-03-11",⟨72,0⟩,"1"⟩
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨72,0⟩,"1"⟩
   quotation := "全国人民代表大会代表和全国人民代表大会常务委员会组成人员，有权依照法律规定的程序分别提出属于全国人民代表大会和全国人民代表大会常务委员会职权范围内的议案。"
   expected := mayPropose
 

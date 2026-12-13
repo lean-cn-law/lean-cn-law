@@ -47,22 +47,22 @@ def assistsPremier (office : Office) := assistingOffices.contains office
 /-! ## 原文及模型期望 -/
 
 def councilCompositionBinding : CnLaw.LawSource.ScopeBinding Office where
-  provision := ⟨"cn_01_001","2018-03-11",⟨86,0⟩,"1"⟩
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨86,0⟩,"1"⟩
   quotation := "国务院由下列人员组成："
   expected := councilOffices
 
 def executiveCompositionBinding : CnLaw.LawSource.ScopeBinding Office where
-  provision := ⟨"cn_01_001","2018-03-11",⟨88,0⟩,"2"⟩
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨88,0⟩,"2"⟩
   quotation := "总理、副总理、国务委员、秘书长组成国务院常务会议。"
   expected := executiveMeetingOffices
 
 def consecutiveLimitBinding : CnLaw.LawSource.ScopeBinding Office where
-  provision := ⟨"cn_01_001","2018-03-11",⟨87,0⟩,"2"⟩
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨87,0⟩,"2"⟩
   quotation := "总理、副总理、国务委员连续任职不得超过两届。"
   expected := termLimitedOffices
 
 def assistanceBinding : CnLaw.LawSource.ScopeBinding Office where
-  provision := ⟨"cn_01_001","2018-03-11",⟨88,0⟩,"1"⟩
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨88,0⟩,"1"⟩
   quotation := "副总理、国务委员协助总理工作。"
   expected := assistingOffices
 

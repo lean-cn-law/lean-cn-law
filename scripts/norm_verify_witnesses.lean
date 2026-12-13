@@ -47,10 +47,10 @@ def defenseEvidence : CnLawNormVerify.EvidenceRow Bool :=
 
 #guard civilCode.edition == "2020-05-28"
 
-def art192p1 : CnLaw.LawSource.Provision := ⟨civilCode.law, civilCode.edition, ⟨192, 0⟩, "1"⟩
-def art192p2 : CnLaw.LawSource.Provision := ⟨civilCode.law, civilCode.edition, ⟨192, 0⟩, "2"⟩
-def art194p1 : CnLaw.LawSource.Provision := ⟨civilCode.law, civilCode.edition, ⟨194, 0⟩, "1"⟩
-def art194p2 : CnLaw.LawSource.Provision := ⟨civilCode.law, civilCode.edition, ⟨194, 0⟩, "2"⟩
+def art192p1 : CnLaw.LawSource.Provision := ⟨.registered civilCode.law, civilCode.edition, ⟨192, 0⟩, "1"⟩
+def art192p2 : CnLaw.LawSource.Provision := ⟨.registered civilCode.law, civilCode.edition, ⟨192, 0⟩, "2"⟩
+def art194p1 : CnLaw.LawSource.Provision := ⟨.registered civilCode.law, civilCode.edition, ⟨194, 0⟩, "1"⟩
+def art194p2 : CnLaw.LawSource.Provision := ⟨.registered civilCode.law, civilCode.edition, ⟨194, 0⟩, "2"⟩
 def kinds : Lookup → Option (List NKind)
   | .found rs => some (rs.map Norm.kind)
   | _ => none
@@ -135,11 +135,11 @@ structure ReviewedScope where
   outsideProof : List Facet
 
 def demandScope : List ReviewedScope :=
-  [⟨⟨civilCode.law, civilCode.edition, ⟨188, 0⟩, "1"⟩,
+  [⟨⟨.registered civilCode.law, civilCode.edition, ⟨188, 0⟩, "1"⟩,
       [.ordinaryThreeYearPeriod], [.specialLimitationRule]⟩,
-   ⟨⟨civilCode.law, civilCode.edition, ⟨188, 0⟩, "2"⟩,
+   ⟨⟨.registered civilCode.law, civilCode.edition, ⟨188, 0⟩, "2"⟩,
       [.knowledgeDate, .twentyYearCeiling], [.courtGrantedExtension]⟩,
-   ⟨⟨civilCode.law, civilCode.edition, ⟨195, 0⟩, "1"⟩,
+   ⟨⟨.registered civilCode.law, civilCode.edition, ⟨195, 0⟩, "1"⟩,
       [.timelyHolderDemand], [.otherInterruptionGrounds]⟩]
 
 -- These three real anchors each contribute one extracted procedural rule.
@@ -275,7 +275,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.ComparisonConditions (Residual)
 
 private def itemPower (article : Nat) (index : Nat) : Option (String × String × String) :=
-  let p : CnLaw.LawSource.Provision := ⟨"cn_01_001", "2018-03-11", ⟨article, 0⟩, "1"⟩
+  let p : CnLaw.LawSource.Provision := ⟨.registered "cn_01_001", "2018-03-11", ⟨article, 0⟩, "1"⟩
   match lookup p constitution with
   | .found rules => do
     let r ← rules[index]?
@@ -357,12 +357,18 @@ namespace NormSemanticsPilot.ConstitutionSemantics
 open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.Constitution
 
-def art34 : CnLaw.LawSource.Provision := ⟨constitution.law, constitution.edition, ⟨34, 0⟩, "1"⟩
+def art34 : CnLaw.LawSource.Provision := ⟨.registered constitution.law, constitution.edition, ⟨34, 0⟩, "1"⟩
 
 #guard (lookup art34 constitution).decode (fun rs => some (rs.map Norm.kind)) == some [.right]
 
+-- 同一自定义键即使恰与真实 ID 相同，也不得静默转成已经登记。
+#guard lookup {art34 with law := .pending "cn_01_001" "中华人民共和国宪法"} constitution == .unregisteredLaw
+#guard (lookup {art34 with law := .pending "cn_01_001" "中华人民共和国宪法"} constitution).decode some == none
+#guard (lookup {art34 with law := .registered "cn_01_001"} constitution).decode (fun rs => some (rs.map Norm.kind)) == some [.right]
+
+
 private def itemPower (article : Nat) (index : Nat) : Option (String × String × String) :=
-  let p : CnLaw.LawSource.Provision := ⟨"cn_01_001", "2018-03-11", ⟨article, 0⟩, "1"⟩
+  let p : CnLaw.LawSource.Provision := ⟨.registered "cn_01_001", "2018-03-11", ⟨article, 0⟩, "1"⟩
   match lookup p constitution with
   | .found rules => do
     let r ← rules[index]?
@@ -383,7 +389,7 @@ def legislatureRecords : List (CnLawNormVerify.EvidenceRow (OrgId × OrgId)) :=
 private def decodeLegislature := CnLawNormVerify.decodeReviewed legislatureRecords
 
 private def legislatureSource (article : Nat) :=
-  lookup ⟨constitution.law, constitution.edition, ⟨article, 0⟩, "1"⟩ constitution
+  lookup ⟨.registered constitution.law, constitution.edition, ⟨article, 0⟩, "1"⟩ constitution
 
 private def legislatureEvidence (article : Nat) :=
   (legislatureSource article).decode decodeLegislature
@@ -528,7 +534,7 @@ private def firstFour (text : String) :=
 
 private def record (index : Nat) (edit : Norm → Norm) : Option Norm := do
   let line ← lines67[index]?
-  let rs ← (lookup ⟨constitution.law, constitution.edition, ⟨67,0⟩, "1"⟩ constitution).decode some
+  let rs ← (lookup ⟨.registered constitution.law, constitution.edition, ⟨67,0⟩, "1"⟩ constitution).decode some
   let [n] := rs.filter (·.quote == line) | none
   let r := edit n
   guard (r.kind == .power && r.quote == line && r.refs.isEmpty && r.scope.isEmpty &&
@@ -599,7 +605,7 @@ namespace NormSemanticsPilot.CongressFixtures
 open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Constitution.Congress
 
 private def source (article : Nat) (path : String) :=
-  lookup ⟨constitution.law, constitution.edition, ⟨article, 0⟩, path⟩ constitution
+  lookup ⟨.registered constitution.law, constitution.edition, ⟨article, 0⟩, path⟩ constitution
 
 private def readUnit : String → Option ElectingUnit
   | "省" => some .province
@@ -881,7 +887,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.Constitution.LegislativePowers
 
 private def src (article : Nat) (paragraph := "1") :=
-  lookup ⟨constitution.law, constitution.edition, ⟨article, 0⟩, paragraph⟩ constitution
+  lookup ⟨.registered constitution.law, constitution.edition, ⟨article, 0⟩, paragraph⟩ constitution
 
 private def clean (r : Norm) := r.exc.isEmpty && r.cond.isEmpty && r.scope.isEmpty &&
   r.when.isEmpty && r.refs.isEmpty
@@ -1093,7 +1099,7 @@ private def project (label : String) (office : Office) (rules : List Norm) : Opt
   return p
 
 private def source (article : Nat) :=
-  lookup ⟨constitution.law, constitution.edition, ⟨article, 0⟩, "1"⟩ constitution
+  lookup ⟨.registered constitution.law, constitution.edition, ⟨article, 0⟩, "1"⟩ constitution
 
 -- The complete lists are checked, so losing or adding any office changes the result.
 private def families : List (String × String × List Office) :=
@@ -1147,7 +1153,7 @@ private def changedPremierAgrees (edit : Norm → Norm) : Option Bool := do
 #guard changedPremierAgrees (fun r => {r with exc := ["新增例外"]}) = none
 #guard changedPremierAgrees (fun r => {r with scope := "新增范围"}) = none
 
-private def wrongEdition := lookup ⟨constitution.law, "2004-03-14", ⟨62, 0⟩, "1"⟩ constitution
+private def wrongEdition := lookup ⟨.registered constitution.law, "2004-03-14", ⟨62, 0⟩, "1"⟩ constitution
 example : wrongEdition = .unavailableEdition := rfl
 example : wrongEdition.agreesWith (project "（五）" .premier) (selection .premier) = none := rfl
 
@@ -1192,7 +1198,7 @@ namespace NormSemanticsPilot.RepresentationEvidence
 open CnLaw CnLaw.Organization CnLaw.Semantics.Constitution.Congress
 open CnLaw.Interpretation
 
-private def representation := lookup ⟨constitution.law, constitution.edition, ⟨59,0⟩, "1"⟩ constitution
+private def representation := lookup ⟨.registered constitution.law, constitution.edition, ⟨59,0⟩, "1"⟩ constitution
 #guard representation.decode (fun rules => do
   let [r] := rules.filter (fun r => r.kind == .duty && r.who == "各少数民族") | none
   return (r.what, r.amt, r.quote)) =
@@ -1209,7 +1215,7 @@ private def minimum (rules : List Norm) : Option Nat := do
 
 private def floorOnReviewedDay (day : Nat) : Option Nat := do
   guard (day == 20201018)
-  (lookup ⟨electoral.law, electoral.edition, ⟨18,0⟩, "1"⟩ electoral).decode minimum
+  (lookup ⟨.registered electoral.law, electoral.edition, ⟨18,0⟩, "1"⟩ electoral).decode minimum
 
 -- This predicate evaluates only the applicable statutory floor. Qualification
 -- as a very small population is externally established, as is the seat count.
@@ -1244,7 +1250,7 @@ private def scopedFloor (edition : String) (target : Option OrgId)
     let [r] := rs.filter (fun r => r.kind == .definition) | none
     guard (r.who == "全国人民代表大会" && r.what == "由省、自治区、直辖市、特别行政区和军队选出的代表组成")
     return npcOrgId
-  let rules ← (lookup ⟨electoral.law, edition, ⟨18,0⟩, "1"⟩ electoral).decode (some ∘ edit)
+  let rules ← (lookup ⟨.registered electoral.law, edition, ⟨18,0⟩, "1"⟩ electoral).decode (some ∘ edit)
   let [allocation] := rules.filter (fun r => r.kind == .duty) | none
   guard (rules.length == 2 && allocation.scope == "全国少数民族" &&
     allocation.who == "全国人民代表大会常务委员会" && allocation.exc.isEmpty &&
@@ -1269,13 +1275,13 @@ open CnLaw.Semantics.OrganizationAuthority in
 
 -- Art. 59(2) supplies a second actor anchor. Presiding over elections
 -- and allocating seats are different functions of the same committee.
-private def presiding := lookup ⟨constitution.law, constitution.edition, ⟨59,0⟩, "2"⟩ constitution
+private def presiding := lookup ⟨.registered constitution.law, constitution.edition, ⟨59,0⟩, "2"⟩ constitution
 
 private def sameCommittee (edit : Norm → Norm) : Option Bool := do
   let [chair] ← presiding.decode some | none
   guard (chair.kind == .procedure && chair.what == "主持全国人民代表大会代表的选举" &&
     chair.quote == "全国人民代表大会代表的选举由全国人民代表大会常务委员会主持。")
-  let rules ← (lookup ⟨electoral.law, electoral.edition, ⟨18,0⟩, "1"⟩ electoral).decode some
+  let rules ← (lookup ⟨.registered electoral.law, electoral.edition, ⟨18,0⟩, "1"⟩ electoral).decode some
   let [alloc] := rules.filter (fun r => r.kind == .duty) | none
   let identify := fun name =>
     if name == "全国人民代表大会常务委员会" then some CnLaw.Semantics.OrganizationAuthority.npcscOrgId
@@ -1376,7 +1382,7 @@ namespace NormSemanticsPilot.CommitteeTermFixtures
 open CnLaw CnLaw.Organization CnLaw.Semantics.Constitution.StandingCommitteeTerm
 
 private def src (article : Nat) (path : String) :=
-  lookup ⟨constitution.law, constitution.edition, ⟨article, 0⟩, path⟩ constitution
+  lookup ⟨.registered constitution.law, constitution.edition, ⟨article, 0⟩, path⟩ constitution
 
 private def title : String → Option Office
   | "委员长" => some .chair
@@ -1477,7 +1483,7 @@ open CnLaw CnLaw.Semantics.Constitution.SupervisionCommissions
 example : ⟨[], [firstParagraph after2018 124]⟩ ∈ amendment.changes := by decide
 
 private def sourceText (article : Nat) (path : String) : Option String :=
-  match lookup ⟨"cn_01_001", "2018-03-11", ⟨article, 0⟩, path⟩ constitution with
+  match lookup ⟨.registered "cn_01_001", "2018-03-11", ⟨article, 0⟩, path⟩ constitution with
   | .found [r] => some r.quote
   | _ => none
 
@@ -1510,7 +1516,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.Legislation CnLaw.Semantics.Organi
 
 private def legislationEffectiveDay : Nat := 20230315
 
-private def provision : CnLaw.LawSource.Provision := ⟨"cn_02_035", "2023-03-13", ⟨105, 0⟩, "1"⟩
+private def provision : CnLaw.LawSource.Provision := ⟨.registered "cn_02_035", "2023-03-13", ⟨105, 0⟩, "1"⟩
 
 #guard !CnLawNormVerify.snapshotMatchesSource {legislation2023 with items := []}
   CnLawNational.S.Constitutional.S035.statute "2023-03-15"
@@ -1643,7 +1649,7 @@ open NormSemanticsPilot (lookup)
 def establishmentRegressions (constitution : CnLawNormVerify.Snapshot)
     (edition_1982 edition_2004 edition_2018 : String) : List Bool :=
   let row (a : Nat) (p : String) : Option Norm := do
-    let [r] ← (lookup ⟨constitution.law,constitution.edition,⟨a,0⟩,p⟩ constitution).decode some | none
+    let [r] ← (lookup ⟨.registered constitution.law,constitution.edition,⟨a,0⟩,p⟩ constitution).decode some | none
     return r
   let anchored (text sep : String) := Id.run do
     let mut expected := []
@@ -1676,7 +1682,7 @@ def establishmentRegressions (constitution : CnLawNormVerify.Snapshot)
    requiresStandingCommittee .congress none == .undetermined,
    requiresStandingCommittee .government (some .county) == .negated,
    roles == some true,
-   lookup ⟨constitution.law,"2004-03-14",⟨96,0⟩,"2"⟩ constitution == .unavailableEdition]
+   lookup ⟨.registered constitution.law,"2004-03-14",⟨96,0⟩,"2"⟩ constitution == .unavailableEdition]
 
 end CnLaw.Semantics.Constitution.LocalOrgans
 end
@@ -1803,7 +1809,7 @@ open NormSemanticsPilot (lookup)
 def deputiesRegressions (constitution : CnLawNormVerify.Snapshot)
     (edition_1982 edition_2004 edition_2018 amendment_1993 amendment_2004 : String) : List Bool :=
   let rows (a : Nat) (p : String) :=
-    (lookup ⟨constitution.law,constitution.edition,⟨a,0⟩,p⟩ constitution).decode some
+    (lookup ⟨.registered constitution.law,constitution.edition,⟨a,0⟩,p⟩ constitution).decode some
   let check (a : Nat) (p : String) (i : Nat) (f : Norm → Option Bool) (edit : Norm → Norm) : Option Bool := do
     let rs ← rows a p
     let r ← rs[i]?
@@ -1844,7 +1850,7 @@ def deputiesRegressions (constitution : CnLawNormVerify.Snapshot)
    anchored edition_2018 "　" current,
    amendment_1993.contains (original ++ "\"修改为：\"" ++ middle),
    amendment_2004.contains (middle ++ "\"修改为：\"" ++ current),
-   lookup ⟨constitution.law,"2004-03-14",⟨98,0⟩,"1"⟩ constitution == .unavailableEdition]
+   lookup ⟨.registered constitution.law,"2004-03-14",⟨98,0⟩,"1"⟩ constitution == .unavailableEdition]
 
 end CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers
 end
@@ -1893,7 +1899,7 @@ open NormSemanticsPilot (lookup)
 def localLegislationRegressions (constitution : CnLawNormVerify.Snapshot)
     (edition_1982 edition_2004 edition_2018 amendment_2018 : String) : List Bool :=
   let lookupRow (p : String) :=
-    (lookup ⟨constitution.law,constitution.edition,⟨100,0⟩,p⟩ constitution).decode some
+    (lookup ⟨.registered constitution.law,constitution.edition,⟨100,0⟩,p⟩ constitution).decode some
   let trial (p : String) (expected : Procedure) (edit : Norm → Norm) : Option Bool := do
     let [r] ← lookupRow p | none
     let changed := edit r
@@ -1988,7 +1994,7 @@ private def compareMeeting (leader base helpers meeting : Norm) : Option Bool :=
 open NormSemanticsPilot (lookup)
 
 private def rows (constitution : CnLawNormVerify.Snapshot) (a : Nat) (p : String) :=
-  lookup ⟨constitution.law, constitution.edition, ⟨a,0⟩, p⟩ constitution
+  lookup ⟨.registered constitution.law, constitution.edition, ⟨a,0⟩, p⟩ constitution
 
 private def one (constitution : CnLawNormVerify.Snapshot) (a : Nat) (p : String) : Option Norm := do
   let [r] ← (rows constitution a p).decode some | none
@@ -2027,7 +2033,7 @@ private def meetingCheck (constitution : CnLawNormVerify.Snapshot) (edit : Norm 
 private def plenary (constitution : CnLawNormVerify.Snapshot) (organic : CnLawNormVerify.Snapshot) (edition : String) : Option Bool := do
   let r ← one constitution 86 "10"
   guard (r.who == "国务院" && r.what == "组织由法律规定")
-  let [s] ← (lookup ⟨organic.law,edition,⟨7,0⟩,"1"⟩ organic).decode some | none
+  let [s] ← (lookup ⟨.registered organic.law,edition,⟨7,0⟩,"1"⟩ organic).decode some | none
   return (s.quote.splitOn "。").contains "国务院全体会议由国务院全体成员组成" &&
     (s.what.splitOn "。").contains "国务院全体会议由国务院全体成员组成"
 /-- 每项返回独立的布尔结果；统一核验入口传入真实快照与版本正文。 -/
@@ -2036,7 +2042,7 @@ def organizationNormRegressions (constitution organic : CnLawNormVerify.Snapshot
   [unchangedQuote constitution text1982 "　",
    unchangedQuote constitution text2004 " ",
    unchangedQuote constitution text2018 "　",
-   lookup ⟨constitution.law,"2004-03-14",⟨86,0⟩,"9"⟩ constitution == .unavailableEdition,
+   lookup ⟨.registered constitution.law,"2004-03-14",⟨86,0⟩,"9"⟩ constitution == .unavailableEdition,
    members constitution false id == some true && members constitution true id == some true,
    members constitution true (fun r => {r with what := "由秘书长、国务委员、副总理、总理组成"}) == some true,
    members constitution false (fun r => {r with what := r.what.replace "审计长、" ""}) == some false,
@@ -2130,7 +2136,7 @@ open NormSemanticsPilot (lookup)
 
 def councilFunctionRegressions (constitution legislation2023 : CnLawNormVerify.Snapshot)
     (text1982 text2004 text2018 amendment2018 : String) : List Bool :=
-  let art := lookup ⟨constitution.law,constitution.edition,⟨89,0⟩,"1"⟩ constitution
+  let art := lookup ⟨.registered constitution.law,constitution.edition,⟨89,0⟩,"1"⟩ constitution
   let lines89 (text : String) :=
     (((text.splitOn "\n").dropWhile (!·.startsWith "第八十九条")).drop 1).take 12
   let current := lines89 text2018
@@ -2146,7 +2152,7 @@ def councilFunctionRegressions (constitution legislation2023 : CnLawNormVerify.S
     let base ← selected i
     compareExtracted .amended2018 i base (edit base)
   let corroborates (edition : String) : Option Bool := do
-    let [r] ← (lookup ⟨legislation2023.law,edition,⟨72,0⟩,"1"⟩ legislation2023).decode some | none
+    let [r] ← (lookup ⟨.registered legislation2023.law,edition,⟨72,0⟩,"1"⟩ legislation2023).decode some | none
     return r.kind == .power && r.who == "国务院" && r.what == "根据宪法和法律，制定行政法规" &&
       r.quote == "国务院根据宪法和法律，制定行政法规。" && comparison 0 id == some true
   [history text1982,
@@ -2178,7 +2184,7 @@ def councilFunctionRegressions (constitution legislation2023 : CnLawNormVerify.S
    eighthItemScope .amended2004 .leadManageSupervision (fun _ _ => .undetermined) == .established,
    eighthItemScope .amended2018 .leadManageSupervision (fun _ _ => .undetermined) == .undetermined,
    eighthItemScope .amended2018 .leadManageEducation (fun _ _ => .undetermined) == .undetermined,
-   lookup ⟨constitution.law,"2004-03-14",⟨89,0⟩,"1"⟩ constitution == .unavailableEdition,
+   lookup ⟨.registered constitution.law,"2004-03-14",⟨89,0⟩,"1"⟩ constitution == .unavailableEdition,
    corroborates "2023-03-13" == some true,
    corroborates "2023-03-15" == none,
    corroborates "2004-03-14" == none]
@@ -2204,7 +2210,7 @@ def councilAdministrationNormRegressions (constitution : CnLawNormVerify.Snapsho
   let modern := "（十六）依照法律规定决定省、自治区、直辖市的范围内部分地区进入紧急状态"
   let row (i : Nat) (edit : Norm → Norm) : Option Norm := do
     let quote ← current[i]?
-    let rs ← (lookup ⟨constitution.law,constitution.edition,⟨89,0⟩,"1"⟩ constitution).decode some
+    let rs ← (lookup ⟨.registered constitution.law,constitution.edition,⟨89,0⟩,"1"⟩ constitution).decode some
     let [base] := rs.filter (·.quote == quote) | none
     let r := edit base
     guard (r == {base with what := r.what, cond := r.cond} && r.kind == .power && r.who == "国务院")
@@ -2340,7 +2346,7 @@ def departmentIssuingBindingReview (binding : CnLaw.LawSource.ValueBinding (Stat
 def departmentalWorkNormRegressions (constitution _legislation2023 : CnLawNormVerify.Snapshot)
     (edition_1982 edition_2004 edition_2018 : String) : List Bool :=
   let row (a : Nat) (p : String) : Option Norm := do
-    let [r] ← (lookup ⟨constitution.law,constitution.edition,⟨a,0⟩,p⟩ constitution).decode some | none
+    let [r] ← (lookup ⟨.registered constitution.law,constitution.edition,⟨a,0⟩,p⟩ constitution).decode some | none
     return r
   let anchored (text sep : String) := Id.run do
     let mut expected := []
@@ -2428,7 +2434,7 @@ open NormSemanticsPilot (lookup)
 def presidencyNormRegressions (constitution : CnLawNormVerify.Snapshot)
     (edition_1982 edition_2004 edition_2018 amendment_2018 : String) : List Bool :=
   let src (edition : String) (a : Nat) (p : String) :=
-    lookup ⟨constitution.law,edition,⟨a,0⟩,p⟩ constitution
+    lookup ⟨.registered constitution.law,edition,⟨a,0⟩,p⟩ constitution
   let row (a : Nat) (p : String) (edit : Norm → Norm) : Option Norm := do
     let [n] ← (src constitution.edition a p).decode some | none
     let r := edit n
@@ -2583,7 +2589,7 @@ open NormSemanticsPilot (lookup)
 def centralMilitaryCommissionNormRegressions (constitution : CnLawNormVerify.Snapshot)
     (edition_1982 edition_2004 edition_2018 : String) : List Bool :=
   let row (a : Nat) (p : String) : Option Norm := do
-    let [r] ← (lookup ⟨constitution.law,constitution.edition,⟨a,0⟩,p⟩ constitution).decode some | none
+    let [r] ← (lookup ⟨.registered constitution.law,constitution.edition,⟨a,0⟩,p⟩ constitution).decode some | none
     return r
   let anchored (text sep : String) := Id.run do
     let mut expected := []
@@ -2634,7 +2640,7 @@ def centralMilitaryCommissionNormRegressions (constitution : CnLawNormVerify.Sna
   [anchored edition_1982 "　",
    anchored edition_2004 " ",
    anchored edition_2018 "　",
-   lookup ⟨constitution.law,"2004-03-14",⟨94,0⟩,"1"⟩ constitution == .unavailableEdition,
+   lookup ⟨.registered constitution.law,"2004-03-14",⟨94,0⟩,"1"⟩ constitution == .unavailableEdition,
    members id == some true,
    members (fun r => {r with what := "由委员若干人、副主席若干人、主席组成"}) == some true,
    members (fun r => {r with what := r.what.replace "副主席若干人" "副主席一人"}) == some false,
@@ -2756,7 +2762,7 @@ def committeeListsNormRegressions (constitution : CnLawNormVerify.Snapshot)
    historical .amended2018 newText == some true,
    historical .amended2018 oldText == some false,
    historical .amended2004 newText == some false,
-   lookup ⟨constitution.law, "2004-03-14", ⟨65,0⟩, "8"⟩ constitution == .unavailableEdition]
+   lookup ⟨.registered constitution.law, "2004-03-14", ⟨65,0⟩, "8"⟩ constitution == .unavailableEdition]
 end CnLaw.Semantics.Constitution.CommitteeLists
 end
 
@@ -3175,7 +3181,7 @@ open NormSemanticsPilot (lookup)
 
 def committeeWorkNormRegressions (constitution : CnLawNormVerify.Snapshot)
     (edition_2018 edition_2004 : String) : List Bool :=
-  let src (a : Nat) (p : String) := lookup ⟨constitution.law,constitution.edition,⟨a,0⟩,p⟩ constitution
+  let src (a : Nat) (p : String) := lookup ⟨.registered constitution.law,constitution.edition,⟨a,0⟩,p⟩ constitution
   let quotes (a : Nat) (p : String) := (src a p).decode fun rs => some (String.join (rs.map Norm.quote))
   let paragraphs := [(68,"1","第六十八条"),(68,"2",""),(69,"1","第六十九条"),(70,"1","第七十条"),
     (70,"2",""),(71,"1","第七十一条"),(71,"2","")]
@@ -3302,7 +3308,7 @@ open NormSemanticsPilot (lookup)
 
 def deputyMandateNormRegressions (constitution : CnLawNormVerify.Snapshot)
     (edition_2018 edition_2004 : String) : List Bool :=
-  let src (a : Nat) (p : String) := lookup ⟨constitution.law,constitution.edition,⟨a,0⟩,p⟩ constitution
+  let src (a : Nat) (p : String) := lookup ⟨.registered constitution.law,constitution.edition,⟨a,0⟩,p⟩ constitution
   let paths := [(75,"1","第七十五条"),(76,"1","第七十六条"),(76,"2",""),(77,"1","第七十七条"),(78,"1","第七十八条")]
   let anchored (text sep : String) :=
     let lines := ((text.splitOn "\n").dropWhile (!·.startsWith "第七十五条")).take 5
@@ -3460,7 +3466,7 @@ def motionsAndQuestionsNormRegressions (constitution : CnLawNormVerify.Snapshot)
     let ls := text.splitOn "\n"
     ls.contains ("第七十二条" ++ sep ++ motion) && ls.contains ("第七十三条" ++ sep ++ question ++ reply)
   let row (article : Nat) (q : String) (edit : Norm → Norm) : Option Norm := do
-    let rs ← (lookup ⟨constitution.law,constitution.edition,⟨article,0⟩,"1"⟩ constitution).decode some
+    let rs ← (lookup ⟨.registered constitution.law,constitution.edition,⟨article,0⟩,"1"⟩ constitution).decode some
     let [n] := rs.filter (·.quote == q) | none
     let r := edit n
     guard (r.quote == q && r.exc.isEmpty && r.scope.isEmpty && r.when.isEmpty && r.amt.isEmpty && r.refs.isEmpty)

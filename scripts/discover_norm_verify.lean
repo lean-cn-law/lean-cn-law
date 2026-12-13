@@ -1,8 +1,12 @@
-import CnLawSourceAttributes
+import CnLaw.Kernel.LawSource.Attributes
 import Lean
 
 /-! 仅供生成器使用：从已编译的模型环境取得标记声明，不分析 Lean 源文件。 -/
 open Lean CnLaw.LawSource
+
+private def identityFields : LawIdentity → List (String × Json)
+  | .registered id => [("registration", toJson "registered"), ("law", toJson id), ("title", toJson "")]
+  | .pending key title => [("registration", toJson "pending"), ("law", toJson key), ("title", toJson title)]
 
 unsafe def discoverNormVerify : MetaM Unit := do
   let env ← getEnv
@@ -10,10 +14,10 @@ unsafe def discoverNormVerify : MetaM Unit := do
     for decl in sourceTag.ext.getModuleEntries env i do
       let source ← Meta.evalExpr SourceText (mkConst ``SourceText) (mkConst decl)
       let p := source.provision
-      let row := Json.mkObj [("module", toJson env.header.moduleNames[i]!.toString),
+      let row := Json.mkObj (identityFields p.law ++ [("module", toJson env.header.moduleNames[i]!.toString),
         ("declaration", toJson decl.toString), ("kind", toJson "source"),
-        ("law", toJson p.law), ("edition", toJson p.edition), ("article", toJson p.article.base),
-        ("suffix", toJson p.article.suffix), ("paragraph", toJson p.paragraph), ("quotation", toJson source.quotation)]
+        ("edition", toJson p.edition), ("article", toJson p.article.base),
+        ("suffix", toJson p.article.suffix), ("paragraph", toJson p.paragraph), ("quotation", toJson source.quotation)])
       IO.println row.compress
     for decl in bindingTag.ext.getModuleEntries env i do
       let info ← getConstInfo decl
@@ -27,13 +31,13 @@ unsafe def discoverNormVerify : MetaM Unit := do
           (← Meta.mkAppM ``ValueBinding.supporting #[mkConst decl])
       let supportingJson := supporting.map fun source =>
         let p := source.provision
-        Json.mkObj [("module", toJson env.header.moduleNames[i]!.toString), ("law", toJson p.law),
+        Json.mkObj (identityFields p.law ++ [("module", toJson env.header.moduleNames[i]!.toString),
           ("edition", toJson p.edition), ("article", toJson p.article.base), ("suffix", toJson p.article.suffix),
-          ("paragraph", toJson p.paragraph), ("quotation", toJson source.quotation)]
-      let row := Json.mkObj [("supporting", toJson supportingJson), ("module", toJson env.header.moduleNames[i]!.toString),
+          ("paragraph", toJson p.paragraph), ("quotation", toJson source.quotation)])
+      let row := Json.mkObj (identityFields p.law ++ [("supporting", toJson supportingJson), ("module", toJson env.header.moduleNames[i]!.toString),
         ("declaration", toJson decl.toString), ("kind", toJson (if scope then "scope" else "value")),
-        ("law", toJson p.law), ("edition", toJson p.edition), ("article", toJson p.article.base),
-        ("suffix", toJson p.article.suffix), ("paragraph", toJson p.paragraph), ("quotation", toJson q)]
+        ("edition", toJson p.edition), ("article", toJson p.article.base),
+        ("suffix", toJson p.article.suffix), ("paragraph", toJson p.paragraph), ("quotation", toJson q)])
       IO.println row.compress
 
 #eval discoverNormVerify

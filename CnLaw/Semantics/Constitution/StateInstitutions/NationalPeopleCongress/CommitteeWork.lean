@@ -54,7 +54,7 @@ def owesMaterial (supplier : Supplier) (investigating related necessary forThisC
 /-! ## 原文及模型期望 -/
 
 def chairMeetingBinding : CnLaw.LawSource.ScopeBinding (Office) where
-  provision := ⟨"cn_01_001","2018-03-11",⟨68,0⟩,"2"⟩
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨68,0⟩,"2"⟩
   quotation := "委员长、副委员长、秘书长组成委员长会议，处理全国人民代表大会常务委员会的重要日常工作。"
   expected := chairMeetingOffices
 

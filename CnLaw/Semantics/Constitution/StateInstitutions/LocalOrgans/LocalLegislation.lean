@@ -46,12 +46,12 @@ def statutoryCompetence (region : Region) (facts : Legislation.LocalLegislation.
 /-! ## 原文及模型期望 -/
 /-- 按法定程序分别声明各款的明列范围和上位法清单。 -/
 def provincialLegislationScope : CnLaw.LawSource.ScopeBinding Region where
-  provision := ⟨"cn_01_001","2018-03-11",⟨100,0⟩,"1"⟩
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨100,0⟩,"1"⟩
   quotation := "省、直辖市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规相抵触的前提下，可以制定地方性法规，报全国人民代表大会常务委员会备案。"
   expected := (expressRegions .amended2018).filter (fun region => requiredProcedure region == .fileWithNationalSC)
 
 def cityLegislationScope : CnLaw.LawSource.ScopeBinding Region where
-  provision := ⟨"cn_01_001","2018-03-11",⟨100,0⟩,"2"⟩
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨100,0⟩,"2"⟩
   quotation := "设区的市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下，可以依照法律规定制定地方性法规，报本省、自治区人民代表大会常务委员会批准后施行。"
   expected := (expressRegions .amended2018).filter (fun region => requiredProcedure region == .provincialApprovalBeforeEffect)
 

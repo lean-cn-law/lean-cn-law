@@ -40,7 +40,7 @@ def revocation (actor : OrgId) (issuer : Issuer) (instrument : Instrument)
 /-! ## 原文及模型期望 -/
 
 def adjustmentBinding : CnLaw.LawSource.ValueBinding (OrgId → Action → Subject → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) where
-  provision := ⟨"cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
   quotation := "（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；"
   expected := adjustment
 

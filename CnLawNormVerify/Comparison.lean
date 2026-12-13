@@ -18,6 +18,7 @@ def snapshotMatchesSource (s : Snapshot) (statute : Statute) (effective : String
     s.items.all (fun i => i.loc.valid && i.loc.sec.lawId == statute.id)
 
 inductive Lookup where
+  | unregisteredLaw
   | unavailableEdition
   | missingPosition
   | ambiguousPosition
@@ -26,14 +27,17 @@ inductive Lookup where
   deriving DecidableEq, Repr
 
 def lookup (p : Provision) (s : Snapshot) : Lookup :=
-  if p.law != s.law || p.edition != s.edition then .unavailableEdition
-  else
-    match s.items.filter (fun i =>
-      i.loc.valid && i.loc.sec.lawId == p.law &&
-      i.loc.sec.articleId == p.article && i.loc.path == p.paragraph) with
-    | [] => .missingPosition
-    | [i] => if i.read then .found i.rules else .unreadPosition
-    | _ => .ambiguousPosition
+  match p.law with
+  | .pending .. => .unregisteredLaw
+  | .registered law =>
+    if law != s.law || p.edition != s.edition then .unavailableEdition
+    else
+      match s.items.filter (fun i =>
+        i.loc.valid && i.loc.sec.lawId == law &&
+        i.loc.sec.articleId == p.article && i.loc.path == p.paragraph) with
+      | [] => .missingPosition
+      | [i] => if i.read then .found i.rules else .unreadPosition
+      | _ => .ambiguousPosition
 
 def Lookup.decode (result : Lookup) (review : List Norm → Option α) : Option α :=
   match result with

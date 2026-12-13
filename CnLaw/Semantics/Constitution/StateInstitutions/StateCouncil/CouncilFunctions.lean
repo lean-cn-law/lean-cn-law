@@ -87,7 +87,7 @@ def councilFunctionBinding (i : Nat) : Option (CnLaw.LawSource.ScopeBinding Func
     "（十）领导和管理国防建设事业；",
     "（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；",
     "（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；"][i]?
-  return ⟨⟨"cn_01_001","2018-03-11",⟨89,0⟩,"1"⟩, quotation,
+  return ⟨⟨.registered "cn_01_001","2018-03-11",⟨89,0⟩,"1"⟩, quotation,
     functionUniverse.filter (fun a => item .amended2018 stateCouncilOrgId a == some (i+1))⟩
 
 /-! ## 模型回归 -/

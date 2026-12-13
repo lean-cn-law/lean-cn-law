@@ -1,7 +1,7 @@
 import CnLaw.Kernel.LawSource
 import Lean.Attributes
 
-/-! 模型作者声明的核验属性。仅标记已有类型化绑定，不加载抽取数据。 -/
+/-! 模型作者声明的法源绑定属性。仅标记已有类型化绑定，不加载抽取数据。 -/
 namespace CnLaw.LawSource
 open Lean
 
@@ -13,9 +13,9 @@ initialize sourceTag : TagAttribute ←
       throwError "@[legal_source] requires SourceText: {decl}"
 
 initialize bindingTag : TagAttribute ←
-  registerTagAttribute `norm_verify "标记需要 Norm 对照的类型化法律绑定" fun decl => do
+  registerTagAttribute `law_binding "标记与法源关联的类型化法律模型" fun decl => do
     let info ← getConstInfo decl
     unless info.type.isAppOf ``ScopeBinding || info.type.isAppOf ``ValueBinding do
-      throwError "@[norm_verify] requires ScopeBinding or ValueBinding: {decl}"
+      throwError "@[law_binding] requires ScopeBinding or ValueBinding: {decl}"
 
 end CnLaw.LawSource
