@@ -5,6 +5,13 @@ import CnLawNormVerify.Discovery
 namespace CnLaw.Semantics.Constitution.LocalOrgans
 open CnLaw.Organization
 
+/-! ## 法源声明 -/
+
+/-- 2018年宪法第96条第二款原文。声明不依赖抽取层。 -/
+def standingCommitteeSource : CnLawNormVerify.SourceText where
+  provision := ⟨"cn_01_001", "2018-03-11", ⟨96,0⟩, "2"⟩
+  quotation := "县级以上的地方各级人民代表大会设立常务委员会。"
+
 /-! ## 形式化模型 -/
 
 inductive Unit where
@@ -61,11 +68,10 @@ def unitFromText : String → Option Unit
 /-! ## 原文及适用范围声明 -/
 
 /-- 第96条第二款：由模型计算所覆盖的行政层级。 -/
-@[norm_verify] def standingCommitteeScope : CnLawNormVerify.ScopeBinding Level where
-  provision := ⟨"cn_01_001", "2018-03-11", ⟨96,0⟩, "2"⟩
-  quotation := "县级以上的地方各级人民代表大会设立常务委员会。"
-  expected := [Level.belowCounty,.county,.aboveCounty].filter fun level =>
-    requiresStandingCommittee .congress (some level) == .established
+@[norm_verify] def standingCommitteeScope : CnLawNormVerify.ScopeBinding Level :=
+  .ofSource standingCommitteeSource <|
+    [Level.belowCounty,.county,.aboveCounty].filter fun level =>
+      requiresStandingCommittee .congress (some level) == .established
 
 /-! ## 模型回归 -/
 example : requiresStandingCommittee .congress (some .county) = .established := by decide

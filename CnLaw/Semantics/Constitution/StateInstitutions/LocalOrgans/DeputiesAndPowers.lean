@@ -4,6 +4,12 @@ import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment
 namespace CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers
 open CnLaw CnLaw.Organization
 
+/-! ## 法源声明 -/
+
+def currentTermSource : CnLawNormVerify.SourceText where
+  provision := ⟨"cn_01_001","2018-03-11",⟨98,0⟩,"1"⟩
+  quotation := "地方各级人民代表大会每届任期五年。"
+
 /-! ## 形式化模型 -/
 
 inductive District where
@@ -69,10 +75,8 @@ def electionMattersScope : CnLawNormVerify.ScopeBinding ElectionMatter where
   expected := statutoryElectionMatters
 
 /-- 2018年各类地方人大届期均以同一法定值核验。 -/
-def currentTermBinding : CnLawNormVerify.ValueBinding Nat where
-  provision := ⟨"cn_01_001","2018-03-11",⟨98,0⟩,"1"⟩
-  quotation := "地方各级人民代表大会每届任期五年。"
-  expected := termYears .amended2018 .county
+@[norm_verify] def currentTermBinding : CnLawNormVerify.ValueBinding Nat :=
+  .ofSource currentTermSource (termYears .amended2018 .county)
 
 /-- 第99条第二款的审查批准范围，地域条件由具体事实提供。 -/
 def budgetScope : CnLawNormVerify.ScopeBinding Level where

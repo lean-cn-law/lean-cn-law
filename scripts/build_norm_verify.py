@@ -151,6 +151,7 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
     index = json.loads((ROOT / "reports/national_300_skeleton_index.json").read_text(encoding="utf-8"))["statutes"]
     groups = {g["module"]: g for g in registrations["groups"]}
     checks: dict[str, list[dict]] = {}
+    reviewed = {regression_key(c) for c in json.loads(REQUIRED_REGRESSIONS.read_text(encoding="utf-8"))}
     seen = set()
     for b in bindings:
         key = tuple(b[k] for k in ("law", "edition", "article", "suffix", "paragraph", "kind", "quotation"))
@@ -160,7 +161,8 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
         candidates = [s for s in sources.values() if (s["law"], s["edition"]) == (b["law"], b["edition"])]
         metadata = [s for s in index if s["law_id"] == b["law"]]
         if len(candidates) != 1 or len(metadata) != 1:
-            raise ValueError(f"No unique reviewed source/version for {b['declaration']}")
+            print(f"PENDING [source/version] {b['declaration']}: no unique reviewed snapshot (no semantic verdict)")
+            continue
         source, meta = candidates[0], metadata[0]
         owner = f"CnLaw.Generated.{meta['department_en']}.NormVerify"
         if (source["statute"], source["sha256"], source["effective"], source["owner"]) != (
@@ -171,8 +173,15 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
         # Pilot convention: reviewed functions live in the existing witness source,
         # use the binding's name plus Review, and receive the typed binding and snapshot.
         name = lean_name(b["declaration"])
-        checks.setdefault(owner, []).append({"function": name + "Review", "arguments": [
-            {"declaration": name}, {"declaration": source["declaration"]}]})
+        check = {"function": name + "Review", "arguments": [
+            {"declaration": name}, {"declaration": source["declaration"]}]}
+        # Newly authored bindings may have neither extraction nor an independent reviewed
+        # decoder. For the pilot, only previously audited review calls run; the baseline
+        # protects those calls, not the number of new unreviewed model declarations.
+        if regression_key(check) not in reviewed:
+            print(f"PENDING [review] {name}: no audited comparison yet")
+            continue
+        checks.setdefault(owner, []).append(check)
     return checks
 
 

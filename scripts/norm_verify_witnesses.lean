@@ -1663,13 +1663,29 @@ private def termTemplate : Norm :=
   {kind := .other, who := "地方各级人民代表大会", what := "每届任期五年",
     when := "每届任期五年", amt := "五年", quote := "地方各级人民代表大会每届任期五年。"}
 
-private def compareTerm (r : Norm) : Option Bool := do
-  let comparison ← CnLawNormVerify.compareReviewedValue currentTermBinding
-    [⟨termTemplate,5⟩,
-     ⟨{termTemplate with what := "每届任期三年", when := "每届任期三年", amt := "三年"},3⟩]
-    (.found [r])
-  return comparison && (directDistricts ++ indirectDistricts).all fun d =>
-    termYears .amended2018 d == currentTermBinding.expected
+/-- 届期对照：独立核定的数量和法定期间表述。 -/
+def currentTermBindingReview (binding : CnLawNormVerify.ValueBinding Nat)
+    (source : CnLawNormVerify.Snapshot) : List Bool :=
+  let input := CnLawNormVerify.lookup binding.provision source
+  let compare (r : Norm) : Option Bool := do
+    let comparison ← CnLawNormVerify.compareReviewedValue binding
+      [⟨termTemplate,5⟩,
+       ⟨{termTemplate with what := "每届任期三年", when := "每届任期三年", amt := "三年"},3⟩]
+      (.found [r])
+    return comparison && (directDistricts ++ indirectDistricts).all fun d =>
+      termYears .amended2018 d == binding.expected
+  let edit (f : Norm → Norm) : Option Bool := do
+    let rs ← input.decode some
+    let r ← rs[0]?
+    compare (f r)
+  [edit id == some true,
+   CnLawNormVerify.compareReviewedValue binding [⟨termTemplate,5⟩] input == some true,
+   CnLawNormVerify.compareReviewedValue binding [⟨termTemplate,5⟩]
+     (CnLawNormVerify.lookup binding.provision {source with items := []}) == none,
+   edit (fun r => {r with what := "每届任期三年", when := "每届任期三年", amt := "三年"}) == some false,
+   edit (fun r => {r with amt := ""}) == none,
+   CnLawNormVerify.compareReviewedValue binding [⟨termTemplate,5⟩]
+     (CnLawNormVerify.lookup binding.provision {source with edition := "missing-edition"}) == none]
 
 /-- 第99条第二款的审查批准权限。以各层级、地域输入核验范围。 -/
 private def compareBudgetScope (r : Norm) : Option Bool := do
@@ -1749,13 +1765,6 @@ def deputiesRegressions (constitution : CnLawNormVerify.Snapshot)
    check 97 "1" 1 compareElection (fun r => {r with who := "待核层级的人民代表大会代表"}) == none,
    check 97 "2" 0 compareElectionMatters id == some true,
    check 97 "2" 0 compareElectionMatters (fun r => {r with what := "代表名额由法律规定"}) == some false,
-   check 98 "1" 0 compareTerm id == some true,
-   CnLawNormVerify.compareReviewedValue currentTermBinding [⟨termTemplate,5⟩]
-     (lookup currentTermBinding.provision constitution) == some true,
-   CnLawNormVerify.compareReviewedValue currentTermBinding [⟨termTemplate,5⟩]
-     (lookup currentTermBinding.provision {constitution with items := []}) == none,
-   check 98 "1" 0 compareTerm (fun r => {r with what := "每届任期三年", when := "每届任期三年", amt := "三年"}) == some false,
-   check 98 "1" 0 compareTerm (fun r => {r with amt := ""}) == none,
    (rows 99 "1").map List.length == some 2 && (rows 99 "2").map List.length == some 2,
    check 99 "1" 0 compareConditionalPower id == some true,
    check 99 "1" 1 compareConditionalPower id == some true,

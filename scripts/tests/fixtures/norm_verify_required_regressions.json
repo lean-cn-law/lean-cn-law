@@ -312,5 +312,16 @@
         "declaration": "NormSemanticsPilot.constitution"
       }
     ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.currentTermBindingReview",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.currentTermBinding"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
   }
 ]
