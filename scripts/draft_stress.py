@@ -265,43 +265,48 @@ def analyze(title: str, old_text: str, new_text: str, refs: list[dict]) -> dict:
 
 
 def report(data: dict) -> str:
-    lines = ["# 草案压力测试", "", "## 输入核对", "", f"- Z3 {data['z3_version']}"]
+    lines = [
+        "# 立法草案事前压力测试报告", "",
+        "本报告在草案正式生效前自动比对新旧文本或分段计算表，定位数值边界变化、潜在反向跌落与受波及的下游引用，并生成可供 Lean 4 独立重放的算术命题。", "",
+        "## 输入指纹与求解环境", "", f"- Z3 版本：`{data['z3_version']}`",
+    ]
     for key, digest in data["sha256"].items():
-        lines.append(f"- {key} SHA-256 `{digest}`")
+        lines.append(f"- `{key}` SHA-256：`{digest}`")
     if "changes" in data:
-        lines.extend(["", f"## 《{data['title']}》条文对照", "",
-                      f"旧稿 {data['before_count']} 条，新稿 {data['after_count']} 条，"
-                      f"{len(data['changes'])} 个条号有变化。", ""])
-        kinds = {"added": "新见", "edited": "文字变化", "missing": "新稿未见",
+        lines.extend(["", f"## 《{data['title']}》条文变动对照", "",
+                      f"旧稿共 {data['before_count']} 条，新稿共 {data['after_count']} 条，"
+                      f"检出 **{len(data['changes'])} 个条号**发生变化：", ""])
+        kinds = {"added": "新增条文", "edited": "文字变化", "missing": "新稿未见",
                  "deletion_marker": "删除标记", "title_only": "仅指向法名"}
         for key, change in data["changes"].items():
             move = change.get("identical_text_at")
-            suffix = f"，新稿 {move} 条与原文相同" if move else ""
+            suffix = f"（新稿第 {move} 条与原文相同，疑为顺延移位）" if move else ""
             positions = " → ".join(str((change[side] or {}).get("line", "—")) for side in ("before", "after"))
-            lines.append(f"- 第 {key} 条，{kinds[change['kind']]}{suffix}（行号 {positions}）")
-        lines.extend(["", "### 数值边界", "",
-                      f"{len(data['comparisons'])} 处条件差异，{len(data['empty_intervals'])} 处整数空区间，"
-                      f"{len(data['unpaired'])} 组无法唯一配对。区间含左端、不含右端。", ""])
+            lines.append(f"- **第 {key} 条**：{kinds[change['kind']]}{suffix}（行号 {positions}）")
+        lines.extend(["", "### 数值门槛与边界变化", "",
+                      f"共定位 **{len(data['comparisons'])} 处**原子条件边界变化、**{len(data['empty_intervals'])} 处**整数空区间，"
+                      f"另有 **{len(data['unpaired'])} 组**识别到的数值条件因语境改动未能唯一配对（差异区间均为左闭右开 `[下界, 上界)`）：", ""])
         for row in data["comparisons"]:
             outcomes = "满足 → 不满足" if row["old_result"] else "不满足 → 满足"
-            lines.append(f"- 第 {row['article']} 条，{row['before']['quote']} → {row['after']['quote']}，"
-                         f"差异 [{row['first']}, {row['stop']})（{row['before']['unit']}），最小输入下{outcomes}。")
+            lines.append(f"- **第 {row['article']} 条**：`{row['before']['quote']}` → `{row['after']['quote']}`，"
+                         f"受影响区间 `[{row['first']:,}, {row['stop']:,})`（单位：{row['before']['unit']}），"
+                         f"在最小差异输入处由“{outcomes}”。")
         for row in data["empty_intervals"]:
-            lines.append(f"- {row['side']} 第 {row['article']} 条，{row['low']['quote']} 与 "
-                         f"{row['high']['quote']} 在所用整数单位下无解。")
-        lines.extend(["", "只核验同条局部可对齐的单个比较。条件、主体或例外可能在其他片段中改变。"
-                      "无匹配项和未识别句式须回读原文。比例以整数基点比较。", "",
-                      "### 下游引用待复核", "", f"外部镜像 `{data['snapshot']}`。"
-                      "按快照条号及历史同文建议位置匹配。同一处异号引文可能列出两个位置。"
-                      "须核对引用时点和历史重编号。包含效力未确认的司法解释页面。"
-                      "引用命中仅提示复核，法名级引用单列。", ""])
+            lines.append(f"- `{row['side']}` **第 {row['article']} 条**：`{row['low']['quote']}` 与 "
+                         f"`{row['high']['quote']}` 在当前整数单位下无可行解。")
+        lines.extend(["", "> **边界提示**：本节仅核验同条内局部语境可唯一对齐的单个原子比较；适用主体、构成前提或但书例外可能在同一条其他句段中同步调整，"
+                      "未配对项及未识别句式须回读条文原文。比例条件按整数基点比较。", "",
+                      "### 受波及的下游引用（待人工复核）", "",
+                      f"基于固定上游镜像 `{data['snapshot']}`，按快照条号及司法解释跨版本同文建议位置双向检索"
+                      "（同一处发生同文异号的引文可能同时列出原条号与建议新条号两个位置；结果含效力待核页面，"
+                      "命中仅提示优先复核，法名级提及单列于后）：", ""])
         types = {"law": "法律", "regulation": "行政法规", "judicial": "司法解释", "internal": "新稿自引"}
         for exact in (True, False):
             refs = [r for r in data["impacted"] if (r["target_article"] is not None) == exact]
             counts = Counter(r["source_type"] for r in refs)
             by_source = "、".join(f"{types[k]} {counts[k]}" for k in types if counts[k])
             detail = f"（{by_source}）" if by_source else ""
-            lines.append(("条号级" if exact else "法名级") + f" {len(refs)} 处{detail}。")
+            lines.append(("**条号级引用**" if exact else "**法名级提及**") + f"：{len(refs)} 处{detail}。")
             lines.append("")
             for r in refs:
                 anchor = r["source_article"]
@@ -318,27 +323,28 @@ def report(data: dict) -> str:
             lines.append("")
     if "schedule" in data:
         table = data["schedule"]
-        lines.extend(["", f"## 分段函数 · {table['unit']}", ""])
+        lines.extend(["", f"## 分段计算表体检 · 单位：{table['unit']}", ""])
         for side in ("before", "after"):
             info = table[side]
+            label = "旧表（`before`）" if side == "before" else "新表（`after`）"
             if info["partition_errors"]:
                 for issue in info["partition_errors"]:
                     end = issue["stop"] if issue["stop"] is not None else "∞"
-                    desc = "缺口" if issue["kind"] == "gap" else "重叠"
-                    lines.append(f"- {side} 出现{desc} [{issue['first']}, {end})，暂停该表数值比较。")
+                    desc = "覆盖缺口" if issue["kind"] == "gap" else "区间重叠"
+                    lines.append(f"- {label}出现{desc} `[{issue['first']}, {end})`，已暂停该表数值求值。")
             elif not info["drops"]:
-                lines.append(f"- {side} 在非负整数输入上未发现输出下降。")
+                lines.append(f"- {label}在全部非负整数输入上保持单调不降，未发现反向跌落。")
             else:
                 for drop in info["drops"]:
-                    lines.append(f"- {side} 输入 {drop['x']} → {drop['x']+1}，"
-                                 f"输出 {drop['at_x']} → {drop['at_next']}。")
+                    lines.append(f"- **{label}检出反向跌落**：输入从 `{drop['x']:,}` 增至 `{drop['x']+1:,}` 时，"
+                                 f"输出反而从 `{drop['at_x']:,}` 降至 `{drop['at_next']:,}`。")
         if "first_difference" in table:
             d = table["first_difference"]
-            lines.append(f"- 最小差异输入 {d['x']}，旧表输出 {d['before']}，新表输出 {d['after']}。")
+            lines.append(f"- **新旧表首次分叉**：最小差异输入为 `{d['x']:,}`，旧表输出 `{d['before']:,}`，新表输出 `{d['after']:,}`。")
         elif table["comparison"] == "equal":
-            lines.append("- 两版输出在全部非负整数输入上相同。")
-    lines.extend(["", f"生成 {data['claims']} 条待重放 Lean 命题。输入、位置与证据详见 [JSON](result.json)。",
-                  "生成文件本身不代表已通过内核核验。"])
+            lines.append("- 旧表与新表在全部非负整数输入上的输出完全一致。")
+    lines.extend(["", f"本次共生成 **{data['claims']} 条**待重放 Lean 4 算术命题，完整输入、位置与证据详见 [result.json](result.json) 与 [Replay.lean](Replay.lean)。",
+                  "提示：仅生成 `Replay.lean` 本身不代表已通过内核校验，请附加 `--verify-lean` 参数完成公理审计与内核重放。"])
     return "\n".join(lines) + "\n"
 
 
