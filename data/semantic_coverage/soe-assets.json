@@ -1,0 +1,68 @@
+[
+  {
+    "law_id": "cn_05_042",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.GovernanceAndTransactions",
+    "theorem": "CnLaw.Semantics.StateOwnedAssets.art19_supervisory_organ_corporate_vs_noncorporate"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.GovernanceAndTransactions",
+    "theorem": "CnLaw.Semantics.StateOwnedAssets.art25_concurrent_office_and_company_art184_split"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.GovernanceAndTransactions",
+    "theorem": "CnLaw.Semantics.StateOwnedAssets.soe_art31_vs_company_art172_bond_issuance_clash_and_guards"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.GovernanceAndTransactions",
+    "theorem": "CnLaw.Semantics.StateOwnedAssets.art34_and_art41_gov_approval_and_resettlement_iff"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.GovernanceAndTransactions",
+    "theorem": "CnLaw.Semantics.StateOwnedAssets.art43_to_46_and_72_related_party_gates"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.GovernanceAndTransactions",
+    "theorem": "CnLaw.Semantics.StateOwnedAssets.art53_transfer_approval_iff"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "54",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.GovernanceAndTransactions",
+    "theorem": "CnLaw.Semantics.StateOwnedAssets.art54_competitive_bidding_threshold_iff"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.GovernanceAndTransactions",
+    "theorem": "CnLaw.Semantics.StateOwnedAssets.order32_and_2025_rules_ninety_percent_floor_and_days_evolution"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.GovernanceAndTransactions",
+    "theorem": "CnLaw.Semantics.StateOwnedAssets.art56_management_buyout_four_firewalls_iff"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "73",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.GovernanceAndTransactions",
+    "theorem": "CnLaw.Semantics.StateOwnedAssets.art73_vs_interim_reg_art39_triple_hierarchy_clash"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "76",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.GovernanceAndTransactions",
+    "theorem": "CnLaw.Semantics.StateOwnedAssets.soe_art76_and_art39_scope_guards_iff"
+  }
+]
