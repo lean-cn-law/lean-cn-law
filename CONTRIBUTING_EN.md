@@ -1,14 +1,14 @@
 # Contributing to LEAN-CHINA-LAW
 
-Every form of contribution counts equally on the [contributor wall](README_EN.md). A single comment, Discussion reply, public task card, commit or review from your GitHub account qualifies. Accounts appear once in alphabetical order. See the [sync rules](docs/en/maintainer-playbook.md).
+We warmly welcome legal scholars, lawmakers, judges, practicing lawyers, law students, tax and HR practitioners, Lean 4 and software engineers, and public readers. Every contribution counts equally on the [contributor wall](README_EN.md#contributors)—a single comment, Discussion reply, public task card, commit, or code review from your GitHub account qualifies (deduplicated alphabetically by handle; see [sync rules](docs/en/maintainer-playbook.md)).
 
 ---
 
 ## 1. Reviewing provisions and sharing leads
 
-**No GitHub account needed.** [Find a question](https://lean-cn-law.com/en/review.html) in your field. Mention one exception or a change of facts that affects the outcome. Choose “Copy for a collaborator” and send it to the person who invited you or the [community mailbox](mailto:hello@lean-cn-law.com). You decide what can be published and how to be credited. A legal AI, MCP service or knowledge base can [prepare a batch](docs/en/developer-guide.md) for your review.
+**No coding experience or GitHub account is required.** Doctrinal judgment and practical adjudication insight are what formalizing statutory law needs most: [find a question](https://lean-cn-law.com/en/review.html) in your practice area, note one missed exception or fact pattern that changes the outcome, choose “Copy for a collaborator,” and send it to the person who invited you or the [community mailbox](mailto:hello@lean-cn-law.com). You decide what may be published and how to be credited. If you already use a legal AI, MCP server, or knowledge base, your assistant can [prepare a batch](docs/en/developer-guide.md) for your review.
 
-You can also dictate a question to your assistant. “I work on employment disputes. Show me one case, the relevant provision and one point for my judgment. Then read back how my answer changes the outcome.” A collaborator can relay an approved summary and send the link back. Private notes do not automatically appear on the GitHub wall.
+You can also dictate a prompt to your assistant: “I work on employment disputes. Show me one case, the relevant provision, and one point for my judgment; then read back how my answer changes the outcome.” A collaborator can relay your approved summary and send back the public link and outcome (private exchanges do not automatically appear on the GitHub wall).
 
 ### Submit a legal review
 
@@ -26,7 +26,7 @@ If the model missed a condition, reply in the original thread with the premise, 
 
 ### Contributing with an AI assistant
 
-Paste these three sentences into an assistant that can read the repository. **No coding or legal background is required.** Optionally add “I practice employment law and can answer one question” or “I want to follow up on a community discussion.”
+Paste the three sentences below into any AI assistant that can read the repository (such as **Claude Code, Codex, Cursor, Antigravity, OpenCode, WorkBuddy, Qianwen, DeepSeek, or Doubao**). **No coding or legal background is required**; if you already have a focus, simply add a line such as “I practice employment law and can answer one question” or “I want to follow up on a community discussion”:
 
 ```text
 Read AGENTS.md and .agents/skills/lean-cn-law-start/SKILL.md on the latest main of https://github.com/lean-cn-law/lean-cn-law.
@@ -34,9 +34,9 @@ Check the roadmap and community work for overlap, then complete and verify one s
 Ask when you need my judgment and confirm before publishing on my behalf.
 ```
 
-The [six skills](.agents/skills/README.md) adapt to your goal. A coding agent can check for overlap, implement a batch and test it. With a browser, [try three questions](https://lean-cn-law.com/en/pilot.html) or [review an issue](https://lean-cn-law.com/en/review.html). Identify a condition that changes the outcome. Notes stay local until you share them through the question’s feedback link.
+The [six official skills](.agents/skills/README.md) adapt automatically to your goal: a coding agent checks for overlap, implements a thematic batch, and runs verification, while browser-only contributors can [try three questions](https://lean-cn-law.com/en/pilot.html) or [review an issue](https://lean-cn-law.com/en/review.html) and flag a condition that changes the outcome (notes stay local until shared through the question’s feedback link).
 
-Interested in a [Discussion](https://github.com/lean-cn-law/lean-cn-law/discussions)? Paste its link. The assistant will check replies, [project cards](https://github.com/orgs/lean-cn-law/projects/1) and related PRs, identify missing evidence and prepare a reproduction or a reply you can post.
+Interested in an active [Discussion](https://github.com/lean-cn-law/lean-cn-law/discussions)? Paste its link, and your assistant will check replies, [project cards](https://github.com/orgs/lean-cn-law/projects/1), and related PRs, identify missing evidence, and draft a reproducible check or reply—no department lead commitment required.
 
 ### Quick Web Forms for Leads & Proposals
 

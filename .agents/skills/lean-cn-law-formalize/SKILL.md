@@ -67,7 +67,19 @@ description: "Autonomous roadmap delivery for lean-cn-law. Choose an unblocked b
 - 全量新增与修改文件必须为 **UTF-8（无 BOM）+ LF（`\n`）换行**。
 - Windows 下通过 WSL 运行 Lean 时，**严禁并发运行多个 `lake build`**，以免触发 Lake 锁冲突。
 - 每次提交前先检查 `git status -sb`，**严禁 `git add -A` 或 `git add .`**，始终按显式路径暂存。
-- 按[开发指南第二节](../../../docs/developer-guide.md)依次执行完整验证，对照 [CI](../../../.github/workflows/ci.yml) 检查生成物、双桶账本、Z3、部门隔离与两个库。改渲染文档先运行 `python scripts/build_site.py --exclude-phase3`。检查环境不全时，记录已过和缺失项。
+- 按[开发指南第二节](../../../docs/developer-guide.md)依次执行完整验证（对照 [CI](../../../.github/workflows/ci.yml) 检查生成物、双桶账本、Z3、部门隔离与两个库；改渲染文档先运行 `python scripts/build_site.py --exclude-phase3`；检查环境不全时，记录已过和缺失项）：
+
+```sh
+python scripts/build_skeleton.py --check
+python scripts/sync_registry.py --check-topic
+python scripts/build_defect_ledger.py --check-topic
+python scripts/build_site.py --check-topic
+python scripts/sync_contributors.py --check
+python scripts/search_boundaries.py --check
+python scripts/check_department_builds.py
+python scripts/verify.py
+python scripts/verify_national.py
+```
 
 若涉及新模块快速单文件预检，可在运行完整 `verify.py` 前先执行 `lake env lean <path/to/Module.lean>` 与独立 `#print axioms` 检查。
 

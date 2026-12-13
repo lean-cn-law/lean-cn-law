@@ -2,7 +2,7 @@
 
 ## 一、三句话开始共建 / Start in three sentences
 
-直接把下面三句话发给能读仓库的 AI 助手。**不懂法律、不会编程也可以原样发送。** 如果你愿意，可以补一句“我做劳动争议，只想判断一个实务问题”或“我想帮忙跟进社区讨论”。
+直接把下面三句话发给支持读取仓库的 AI 助手（如 **Claude Code、Codex、Cursor、Antigravity、OpenCode、WorkBuddy、千问、DeepSeek、豆包** 等）。**不懂法律、不会编程也可以原样发送**；如已有关注方向，可顺手补充一句“我做劳动争议，只想判断一个实务问题”或“我想帮忙跟进社区讨论”：
 
 ```text
 请读 https://github.com/lean-cn-law/lean-cn-law 最新 main 的 AGENTS.md 和 .agents/skills/lean-cn-law-start/SKILL.md。
@@ -10,7 +10,7 @@
 需要我判断时再问，代我公开发布前先确认。
 ```
 
-Paste these three sentences into an assistant that can read the repository. **No coding or legal background is required.** Optionally add “I practice employment law and can answer one question” or “I want to follow up on a community discussion.”
+Paste these three sentences into any AI assistant that can read the repository (such as **Claude Code, Codex, Cursor, Antigravity, OpenCode, WorkBuddy, Qianwen, DeepSeek, or Doubao**). **No coding or legal background is required**; optionally add “I practice employment law and can answer one question” or “I want to follow up on a community discussion”:
 
 ```text
 Read AGENTS.md and .agents/skills/lean-cn-law-start/SKILL.md on the latest main of https://github.com/lean-cn-law/lean-cn-law.
@@ -18,9 +18,9 @@ Check the roadmap and community work for overlap, then complete and verify one s
 Ask when you need my judgment and confirm before publishing on my behalf.
 ```
 
-没有终端也能参加[网页复核](https://lean-cn-law.com/review.html)。如果助手无法访问仓库，把具体题目和依据贴给它，整理一条有出处的意见即可。浏览器里的本地记录需自行公开分享，才会出现在社区。
+仅用浏览器也可参加[按问题复核](https://lean-cn-law.com/review.html)或[抽三题试试](https://lean-cn-law.com/pilot.html)；如果手头的助手无法直接访问仓库，把具体题目和依据贴给它整理一条有出处的意见即可（浏览器草稿留在本地，公开分享后才会出现在社区）。
 
-A browser is enough for [web review](https://lean-cn-law.com/en/review.html). If the assistant cannot open the repository, paste the question and evidence. Share the resulting note yourself to make it visible to the community.
+A browser is enough for [web review](https://lean-cn-law.com/en/review.html) or [trying three questions](https://lean-cn-law.com/en/pilot.html). If your assistant cannot open the repository, paste the question and cited text directly and share the resulting note yourself to make it visible to the community.
 
 ## 二、六大官方技能总览 / The 6 Official Skills
 

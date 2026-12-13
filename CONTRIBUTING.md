@@ -1,14 +1,14 @@
 # 参与贡献指南（Contributing to LEAN-CHINA-LAW）
 
-每一种贡献都平等计入[贡献者墙](README.md)。用自己的 GitHub 账号留一条评论、回复一则讨论、创建公开任务卡、提交代码或参加评审就可以参与。按账号去重、按字母排序，见[同步范围](docs/maintainer-playbook.md)。
+欢迎法学研究者、立法工作者、法官、律师、法学院师生、财税与人力从业者、Lean 4 / 软件工程师以及关注公共法学的读者共同参与。项目由社区**平等共建**——用 GitHub 账号留一条评论、回复一则讨论、创建公开任务卡、提交代码或参与评审，都同等计入[贡献者墙](README.md#contributors)（按账号去重并按字母排序，详见[同步范围](docs/maintainer-playbook.md)）。
 
 ---
 
 ## 一、如何参与法学复核与线索提交
 
-**没有 GitHub 账号也可以。** 在[按问题复核](https://lean-cn-law.com/review.html)搜自己熟悉的法名，点「进入核对」。只写一句“这里漏了一个例外，换成这种情形，结果就变了”，点「复制给协作者」，发给邀请人或[社区邮箱](mailto:hello@lean-cn-law.com)。是否公开、如何署名由你决定。已有法学 AI、MCP 或知识库，也可以让助手[批量备料](docs/review/README.md)，再由你逐题判断。
+**不需要会写代码，没有 GitHub 账号也可以参与。** 法律形式化最稀缺的是法教义学判断与实务把关：打开[按问题复核](https://lean-cn-law.com/review.html)搜索熟悉的法律，点「进入核对」，写下一句“这里漏了一个例外，换成这种情形，结果就变了”，再点「复制给协作者」发给邀请人或[社区邮箱](mailto:hello@lean-cn-law.com)即可。是否公开、如何署名完全由您决定；如果手头已有法学 AI、MCP 或知识库，也可以让助手先[批量备料](docs/review/README.md)，再由您逐题判断。
 
-也可以直接对助手说“我做劳动争议。给我一个场景和相关原文，只问一个值得我判断的点。我口述后，请复述我的意见会怎样改变结论”。协作者可按你确认的范围转述，并把公开链接和后续处理结果带回来。私下交流不会自动出现在 GitHub 贡献者墙。
+也可以直接对助手口述：“我做劳动争议。给我一个场景和相关原文，只问一个值得我判断的点；我口述后，请复述我的意见会怎样改变结论。”协作者可按您确认的范围代为转述，并把公开链接与后续处理结果带回给您（私下交流不会自动出现在 GitHub 贡献者墙）。
 
 ### 提交法学复核意见
 
@@ -26,7 +26,7 @@
 
 ### 使用 AI 助手参与共建
 
-直接把下面三句话发给能读仓库的 AI 助手。**不懂法律、不会编程也可以原样发送。** 如果你愿意，可以补一句“我做劳动争议，只想判断一个实务问题”或“我想帮忙跟进社区讨论”。
+将下方三句话直接发给支持读取仓库的 AI 助手（如 **Claude Code、Codex、Cursor、Antigravity、OpenCode、WorkBuddy、千问、DeepSeek、豆包** 等）即可开工。**不懂法律、不会编程也可以原样发送**；如已有明确方向，可顺手补充一句“我做劳动争议，只想判断一个实务问题”或“我想帮忙跟进社区讨论”：
 
 ```text
 请读 https://github.com/lean-cn-law/lean-cn-law 最新 main 的 AGENTS.md 和 .agents/skills/lean-cn-law-start/SKILL.md。
@@ -34,9 +34,9 @@
 需要我判断时再问，代我公开发布前先确认。
 ```
 
-[六个技能](.agents/skills/README.md)会按你的目标分工。能运行代码的助手会查重、按专题实现并验证。只用网页也可以从[抽三题试试](https://lean-cn-law.com/pilot.html)或[按问题复核](https://lean-cn-law.com/review.html)开始，指出一处会改变判断的条件。网页记录保存在本地，点题目里的反馈链接公开留言即可参与。
+仓库内置的[六个官方技能](.agents/skills/README.md)会按您的目标自动分工：能运行代码的助手会查重、按专题实现并完成本地核验；仅用浏览器也可直接从[抽三题试试](https://lean-cn-law.com/pilot.html)或[按问题复核](https://lean-cn-law.com/review.html)入手，指出一处会改变判断的条件（浏览器草稿保存在本地，点题目里的反馈链接即可公开留言）。
 
-如果你关心[社区讨论](https://github.com/lean-cn-law/lean-cn-law/discussions)，贴一条链接就够了。助手会查原帖和回复、[看板](https://github.com/orgs/lean-cn-law/projects/1)与相关 PR，找出还缺的证据，给出复现结果或可直接回复的草稿。无需先认领整个部门。
+如果您关注某条[社区讨论](https://github.com/lean-cn-law/lean-cn-law/discussions)，直接贴上链接即可：助手会核对原帖回复、[看板卡片](https://github.com/orgs/lean-cn-law/projects/1)与关联 PR，补齐缺失证据并整理复现结果或可直接发布的回复草稿，无需先认领整个部门。
 
 ### 网页表单快速提交线索
 

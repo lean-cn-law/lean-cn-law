@@ -94,13 +94,11 @@ For more machine-verified findings and draft proposals, see the [Phase-2 Researc
 
 Legal scholars, lawmakers, practitioners, and interested readers can contribute in three ways (see the [3-Minute No-Code Lawyer Guide](CONTRIBUTING_EN.md) for full details):
 
-1. **No GitHub account needed.** [Find a question](https://lean-cn-law.com/en/review.html) in your field. Mention one exception or a change of facts that affects the outcome. Choose “Copy for a collaborator” and send it to the person who invited you or the [community mailbox](mailto:hello@lean-cn-law.com). You decide what can be published and how to be credited. A legal AI, MCP service or knowledge base can [prepare a batch](docs/en/developer-guide.md) for your review.
+1. **No coding or GitHub account needed**: [Find a question](https://lean-cn-law.com/en/review.html) in your practice area, note one exception or fact pattern that changes the outcome, choose “Copy for a collaborator,” and send it to the person who invited you or the [community mailbox](mailto:hello@lean-cn-law.com). You decide what may be published and how to be credited; if you already use a legal AI, MCP server, or knowledge base, your assistant can [prepare a batch](docs/en/developer-guide.md) for your review.
 
-   You can also [comment on existing questions](https://github.com/lean-cn-law/lean-cn-law/issues?q=is%3Aissue+is%3Aopen+label%3Alegal-review), [submit a lead](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=defect_lead.yml), [review a finding](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml) or [propose a statute](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=statute_track.yml). Claim work on the [Project board](https://github.com/orgs/lean-cn-law/projects/1) and discuss proposals in [Discussions](https://github.com/lean-cn-law/lean-cn-law/discussions).
+   You can also review directly on GitHub—[comment on open legal-review threads](https://github.com/lean-cn-law/lean-cn-law/issues?q=is%3Aissue+is%3Aopen+label%3Alegal-review), [submit a defect lead](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=defect_lead.yml), [review a finding](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml), or [propose a statute track](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=statute_track.yml). Claim work on the [GitHub Projects board](https://github.com/orgs/lean-cn-law/projects/1) and discuss architecture in [Discussions](https://github.com/lean-cn-law/lean-cn-law/discussions).
 
-2. **Contribute with an AI assistant**
-
-Paste these three sentences into an assistant that can read the repository. **No coding or legal background is required.** Optionally add “I practice employment law and can answer one question” or “I want to follow up on a community discussion.”
+2. **Three-sentence prompt — contribute with an AI assistant**: Paste the three sentences below into any AI assistant that can read the repository (**Claude Code, Codex, Cursor, Antigravity, OpenCode, WorkBuddy, Qianwen, DeepSeek, Doubao**, etc.). **No coding or legal background is required**; optionally add “I practice employment law and can answer one question” or “I want to follow up on a community discussion”:
 
 ```text
 Read AGENTS.md and .agents/skills/lean-cn-law-start/SKILL.md on the latest main of https://github.com/lean-cn-law/lean-cn-law.
@@ -108,7 +106,7 @@ Check the roadmap and community work for overlap, then complete and verify one s
 Ask when you need my judgment and confirm before publishing on my behalf.
 ```
 
-The [six skills](.agents/skills/README.md) adapt to your goal. A coding agent can check for overlap, implement a batch and test it. With a browser, [try three questions](https://lean-cn-law.com/en/pilot.html) or [review an issue](https://lean-cn-law.com/en/review.html). Identify a condition that changes the outcome. Notes stay local until you share them through the question’s feedback link.
+The [six official skills](.agents/skills/README.md) adapt automatically to your goal: a coding agent checks for overlap, implements a batch, and verifies it, while browser-only readers can [try three questions](https://lean-cn-law.com/en/pilot.html) or [review an issue](https://lean-cn-law.com/en/review.html) and flag one condition that changes the outcome (notes stay local until shared through the question’s feedback link).
 
 3. **Join the Community WeChat Group (Legal Specialists & Maintainers Welcome)**: Community contributions are growing rapidly, and we warmly welcome legal scholars, practitioners, and open-source maintainers to join doctrinal review, PR audits, and Stage III pipeline work via the **Lean CN Law Community** WeChat group:
 

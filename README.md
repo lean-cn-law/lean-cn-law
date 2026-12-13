@@ -96,15 +96,15 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
 
 ### 方式一：不会写代码？3 分钟用自然语言参与法学复核（零代码门槛）
 
-**没有 GitHub 账号也可以。** 在[按问题复核](https://lean-cn-law.com/review.html)搜自己熟悉的法名，点「进入核对」。只写一句“这里漏了一个例外，换成这种情形，结果就变了”，点「复制给协作者」，发给邀请人或[社区邮箱](mailto:hello@lean-cn-law.com)。是否公开、如何署名由你决定。已有法学 AI、MCP 或知识库，也可以让助手[批量备料](docs/review/README.md)，再由你逐题判断。
+**不需要会写代码，没有 GitHub 账号也可以参与。** 打开[按问题复核](https://lean-cn-law.com/review.html)搜索熟悉的法律，点「进入核对」，写下一句“这里漏了一个例外，换成这种情形，结果就变了”，再点「复制给协作者」发给邀请人或[社区邮箱](mailto:hello@lean-cn-law.com)即可；是否公开、如何署名完全由您决定。手头已有法学 AI、MCP 或知识库时，也可让助手先[批量备料](docs/review/README.md)，再由您逐题判断。
 
 - **公开参与法学复核**：打开在线 [**疑似漏洞复核中心**](https://lean-cn-law.com/defects/index.html) 按部门法筛选任意一条候选线索，或前往 [`legal-review` 待复核队列](https://github.com/lean-cn-law/lean-cn-law/issues?q=is%3Aissue+is%3Aopen+label%3Alegal-review) 与[「法学复核表单」](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml)，结合实务与司法解释在评论区用自然语言指出误报、已填补情形或有意留白即可。社区法学复核完全平等，不设任何头衔或等级区分。
 - **提交法条漏洞或算例冲突线索**：使用[「法律漏洞线索表单」](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=defect_lead.yml)，写下涉及的法条、具体数字例子与修改建议即可（如涉及真实案件，请先匿名脱敏）。
 - **提名整部法规或专题赛道**：使用[「法规与专题赛道表单」](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=statute_track.yml)提名整部法规或跨省对比专题；认领任务请使用 [GitHub Projects 认领看板](https://github.com/orgs/lean-cn-law/projects/1)，架构与方案讨论请前往 [GitHub Discussions](https://github.com/lean-cn-law/lean-cn-law/discussions)（完整 3 分钟零代码参与指南见 [`CONTRIBUTING.md`](CONTRIBUTING.md)）。
 
-### 方式二：让 AI 助手带你完成一次贡献
+### 方式二：三句话提示词，让 AI 助手带你完成一次贡献
 
-直接把下面三句话发给能读仓库的 AI 助手。**不懂法律、不会编程也可以原样发送。** 如果你愿意，可以补一句“我做劳动争议，只想判断一个实务问题”或“我想帮忙跟进社区讨论”。
+将下方三句话直接发给支持读取仓库的 AI 助手（**Claude Code、Codex、Cursor、Antigravity、OpenCode、WorkBuddy、千问、DeepSeek、豆包**等）。**不懂法律、不会编程也可以原样发送**；如已有明确关注方向，可顺手补一句“我做劳动争议，只想判断一个实务问题”或“我想帮忙跟进社区讨论”：
 
 ```text
 请读 https://github.com/lean-cn-law/lean-cn-law 最新 main 的 AGENTS.md 和 .agents/skills/lean-cn-law-start/SKILL.md。
@@ -112,7 +112,7 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
 需要我判断时再问，代我公开发布前先确认。
 ```
 
-[六个技能](.agents/skills/README.md)会按你的目标分工。能运行代码的助手会查重、按专题实现并验证。只用网页也可以从[抽三题试试](https://lean-cn-law.com/pilot.html)或[按问题复核](https://lean-cn-law.com/review.html)开始，指出一处会改变判断的条件。网页记录保存在本地，点题目里的反馈链接公开留言即可参与。
+仓库内置的[六个官方技能](.agents/skills/README.md)会按您的目标自动分工：能运行代码的助手会查重、按专题实现并完成验证；仅用浏览器也可直接从[抽三题试试](https://lean-cn-law.com/pilot.html)或[按问题复核](https://lean-cn-law.com/review.html)开始，指出一处会改变判断的条件（草稿留在本地，点击题目内的反馈链接即可公开参与）。
 
 ### 方式三：加入微信交流群（诚邀法学专业人士与维护者）
 当前社区贡献十分活跃，维护团队急需更多**法学研究者、实务律师、立法/司法工作者与开源维护者**共同参与法条复核、PR 评审与第三阶段批量流水线建设。欢迎扫码加入 **Lean CN Law 社区微信群**：
