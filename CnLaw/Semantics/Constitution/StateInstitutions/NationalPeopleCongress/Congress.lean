@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Shared.LawSourceAttributes
+import CnLawSourceAttributes
 import CnLaw.Kernel.TimePeriod
 import CnLaw.Semantics.Shared.NumericBounds
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers

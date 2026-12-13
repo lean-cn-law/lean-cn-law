@@ -30,3 +30,7 @@ root = "Main"
 
 [[lean_lib]]
 name = "CnLawNormVerify"
+
+# Meta-only author attributes; the source types themselves are pure Kernel.
+[[lean_lib]]
+name = "CnLawSourceAttributes"

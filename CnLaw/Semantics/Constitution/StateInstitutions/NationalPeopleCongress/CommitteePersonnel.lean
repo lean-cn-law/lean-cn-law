@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Shared.LawSourceAttributes
+import CnLawSourceAttributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
 

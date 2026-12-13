@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Shared.LawSourceAttributes
+import CnLawSourceAttributes
 import CnLaw.Semantics.Constitutional.Organization.Authority
 
 /-! 2004及2018年宪法第65条末款与第67条第6项。前者列举机关类别，后者列举受监督的具体机关，两处范围不同。 -/

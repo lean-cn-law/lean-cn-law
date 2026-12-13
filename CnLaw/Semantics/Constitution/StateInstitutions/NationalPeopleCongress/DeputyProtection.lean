@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Shared.LawSourceAttributes
+import CnLawSourceAttributes
 import CnLaw.Kernel.Organization
 
 /-! 2018年修正宪法第74条。代表身份及逮捕或刑事审判事实由调用方核定；此处只判断本条所规定的保障。 法源：https://www.cac.gov.cn/2018-03/22/c_1122572643.htm -/

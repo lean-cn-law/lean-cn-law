@@ -145,7 +145,7 @@ def standingCommitteeScope : CnLaw.LawSource.ScopeBinding Level where
 
 ### 自动发现试点（第96条第二款）
 
-`Establishment.lean` 中原有的 `standingCommitteeScope` 直接加 `@[norm_verify]`，不再为这项对照新增手写调用登记。属性在 `CnLaw.Semantics.Shared.LawSourceAttributes` 中仅允许类型化 `ScopeBinding` / `ValueBinding`。`scripts/discover_norm_verify.lean` 从已编译的参与模型环境的持久属性条目读取声明，并在工具侧求值法源、版本、定位及引句；不解析 Lean 字符串源码，也不导入全国 Norm。作者模型的类型化值仍由 Lean 检查。Python 生成器先构建参加核验的普通模型，发现绑定，按既有全国骨架索引确定法律与生成叶、核对唯一的现有已审核版本快照；无法核对即不猜测。该阶段仍使用旧登记为未迁移回归提供快照及模型导入范围。自动调用第96条审核函数的参数恰为发现的绑定和同一个已有真实快照，无第二份快照或作者登记。审核端当前以 `<绑定声明名>Review` 为试点约定，真正的语义解释与正反用例仍写在既有审核来源；后续须解决未有审核函数的绑定报告为待审核及通用审核关联，不能把此约定冒充完成全部迁移。
+`Establishment.lean` 中原有的 `standingCommitteeScope` 直接加 `@[norm_verify]`，不再为这项对照新增手写调用登记。属性在 `CnLawSourceAttributes` 中仅允许类型化 `ScopeBinding` / `ValueBinding`。`scripts/discover_norm_verify.lean` 从已编译的参与模型环境的持久属性条目读取声明，并在工具侧求值法源、版本、定位及引句；不解析 Lean 字符串源码，也不导入全国 Norm。作者模型的类型化值仍由 Lean 检查。Python 生成器先构建参加核验的普通模型，发现绑定，按既有全国骨架索引确定法律与生成叶、核对唯一的现有已审核版本快照；无法核对即不猜测。该阶段仍使用旧登记为未迁移回归提供快照及模型导入范围。自动调用第96条审核函数的参数恰为发现的绑定和同一个已有真实快照，无第二份快照或作者登记。审核端当前以 `<绑定声明名>Review` 为试点约定，真正的语义解释与正反用例仍写在既有审核来源；后续须解决未有审核函数的绑定报告为待审核及通用审核关联，不能把此约定冒充完成全部迁移。
 
 第96条原有九项范围回归转由发现的调用执行，并加错误版本反例；95–96条其余原有回归继续通过独立旧登记调用。既有审查基线只锁住自动生成的回归调用（防止删标记而静默漏测），不是作者需维护的登记。`python3 scripts/build_norm_verify.py --check` 从实际编译环境重复发现，`python3 scripts/norm_verify_advisory.py` 构建各叶模块并执行真实对照。实际移除属性、添加重复同锚属性、改绑定版别、改类型化期望漏掉县级四种输入变异均被拒绝，恢复后通过。当前试点保守拒绝同法同版同定位同引句同类型的重复绑定；后续多个合法比较方面应明确区分，不以字面重合决定法律冲突。
 
@@ -173,4 +173,6 @@ def standingCommitteeScope : CnLaw.LawSource.ScopeBinding Level where
 
 本批第二阶段：九项新增发现式审查调用与原两项合计11组、113项独立执行全部通过。第67(9)项提名/决定人选9项、第59条开放用语6项（另有模型反向等价证明，常量真/假均实际变异失败）、第90(2)条与2023年立法法91(1)重合规章权限15项、第60条通常选举截止日期10项。跨法绑定声明主法源及配套法源，按两份确切版本快照选择已有下游生成叶，不制造循环；两法各自主体范围不等同。删配套法源会令既有审查调用消失并被基线检出。期限定点以真实2018输入及合成日历日期区分月、日、触发、工作日缺证；不推广至未核定的工作日规则。`@[legal_source]` 从编译环境发现12个明确来源声明；新增只有法源而无绑定的变异报告待核验，纯辅助函数不冒充未通过的法律模型，未标记的25个候选模块仍为未分类而非覆盖率分母。表中其他未迁移、历史Norm缺口及全库登记清理仍待处理，不能据此宣称七类全面覆盖。
 
-法源类型归位：`CnLaw/Kernel/LawSource.lean`（`CnLaw.LawSource`）提供 `Provision`、`SourceText`、`ScopeBinding`、`ValueBinding`，唯一直接依赖 `CnLaw.Kernel.Basic`，不加载 Norm。作者只导入该纯组件，需标记时导入 `CnLaw.Semantics.Shared.LawSourceAttributes`（只提供声明属性）。具体抽取类型、快照、来源查找、比较与诊断仍在 `CnLawNormVerify`；普通 Semantics 无需依赖它。此次所有现有类型调用与审查证明均同步迁移，不保留旧类型兼容入口。
+法源类型归位：`CnLaw/Kernel/LawSource.lean`（`CnLaw.LawSource`）提供 `Provision`、`SourceText`、`ScopeBinding`、`ValueBinding`，唯一直接依赖 `CnLaw.Kernel.Basic`，不加载 Norm。作者只导入该纯组件，需标记时导入 `CnLawSourceAttributes`（只提供声明属性）。具体抽取类型、快照、来源查找、比较与诊断仍在 `CnLawNormVerify`；普通 Semantics 无需依赖它。此次所有现有类型调用与审查证明均同步迁移，不保留旧类型兼容入口。
+
+属性模块 `CnLawSourceAttributes.lean` 仅注册 Lean 元数据属性，直接依赖纯 Kernel 法源和 Lean 前端；它不是正式法律模型或核验算法。正式定理清单只支持其既有源命令集合，因此元属性单列轻量库，不放宽清单审计，也不让作者依赖 NormVerify。

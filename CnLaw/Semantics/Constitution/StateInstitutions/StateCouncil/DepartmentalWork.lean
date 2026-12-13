@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Shared.LawSourceAttributes
+import CnLawSourceAttributes
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration
 

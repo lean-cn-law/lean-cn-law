@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Organization
-import CnLaw.Semantics.Shared.LawSourceAttributes
+import CnLawSourceAttributes
 
 /-! 宪法第95、96条。分别核对地方人大和政府、自治机关、地方人大常委会的设置依据。 -/
 namespace CnLaw.Semantics.Constitution.LocalOrgans
