@@ -1,4 +1,4 @@
-import CnLawNormVerify.Pilot
+import CnLawNormVerifyTests.Pilot
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions
 import CnLawNational.N.Constitutional.S035
 

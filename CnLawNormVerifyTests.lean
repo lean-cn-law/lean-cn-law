@@ -1,0 +1,28 @@
+import CnLawNormVerifyTests.DepartmentalWork
+import CnLawNormVerifyTests.CouncilAdministration
+import CnLawNormVerifyTests.CouncilFunctions
+import CnLawNormVerifyTests.StateCouncil
+import CnLawNormVerifyTests.Presidency
+import CnLawNormVerifyTests.DeputyMandate
+import CnLawNormVerifyTests.CommitteeWork
+import CnLawNormVerifyTests.MotionsAndQuestions
+import CnLawNormVerifyTests.CommitteeDecisions
+import CnLawNormVerifyTests.CommitteeDistinctions
+import CnLawNormVerifyTests.CommitteePersonnel
+import CnLawNormVerifyTests.CommitteeReview
+import CnLawNormVerifyTests.CommitteeLegislation
+import CnLawNormVerifyTests.CommitteeLists
+import CnLawNormVerifyTests.DeputyProtection
+import CnLawNormVerifyTests.StandingCommitteeTerm
+import CnLawNormVerifyTests.LegislativePowers
+import CnLawNormVerifyTests.RepresentationEvidence
+import CnLawNormVerifyTests.Personnel
+import CnLawNormVerifyTests.Congress
+import CnLaw.Semantics.Shared.ComparisonConditions
+import CnLawNormVerifyTests.ConstitutionSemantics
+import CnLawNormVerifyTests.SupervisionCommissionHistory
+import CnLawNormVerifyTests.CrossProvision
+import CnLawNormVerifyTests.OrganizationAuthority
+import CnLawNormVerifyTests.ConstitutionAuthority
+
+/-! Explicit, advisory cross-layer checking target (not part of default builds). -/

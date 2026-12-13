@@ -1,4 +1,4 @@
-import CnLawNormVerify.Pilot
+import CnLawNormVerifyTests.Pilot
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
 import CnLawNational.N.Constitutional.S002
 import CnLaw.Kernel.Interpretation

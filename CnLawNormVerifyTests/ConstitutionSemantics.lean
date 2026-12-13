@@ -1,4 +1,4 @@
-import CnLawNormVerify.Pilot
+import CnLawNormVerifyTests.Pilot
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
 /-! Advisory witnesses for the Constitution as amended on 2018-03-11. The snapshot stores

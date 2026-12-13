@@ -1,4 +1,4 @@
-import CnLawNormVerify.Pilot
+import CnLawNormVerifyTests.Pilot
 import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions
 
 /-! 2018年宪法修正案第52条的局部条号沿革。旧版以外部版本地址标注；

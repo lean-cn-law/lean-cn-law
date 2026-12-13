@@ -1,4 +1,4 @@
-import CnLawNormVerify.Pilot
+import CnLawNormVerifyTests.Pilot
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate
 
 namespace NormSemanticsPilot.DeputyMandateFixtures

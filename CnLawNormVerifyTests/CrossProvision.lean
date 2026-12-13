@@ -1,4 +1,4 @@
-import CnLawNormVerify.Pilot
+import CnLawNormVerifyTests.Pilot
 
 /-! One cross-provision fixture, not a global Norm-to-theorem registry.
 A source match and a manually reviewed proof scope are deliberately distinct. -/
