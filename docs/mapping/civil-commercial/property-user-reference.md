@@ -179,6 +179,61 @@
 不评价法院裁量的全部法律约束，
 也不认定法院可以任意裁量。
 
+### 版本化法源、解释和实际模型绑定
+
+`article4Source` 逐字绑定本解释2020年12月23日修正文本第4条第1款，
+`article1Source` 绑定同版第1条第1款。版别日期与2021年1月1日施行日期分开。
+法释〔2020〕17号是修改决定的文号，不另造解释编号。
+`property_service_interp` 为既有语料键；新法源登记身份未获确认，
+故使用 `.pending` 加正式法名，不冒称全国法律目录的登记 ID。
+
+下列明列集合与实际类型绑定，均是非动作类别：
+
+| 原文词组 | 类型化值 | 集合与逐项映射 |
+| --- | --- | --- |
+| 承租人 | `Role.tenant` | `userRolesModel` / `userRolesMapping` |
+| 借用人 | `Role.borrower` | `userRolesModel` / `userRolesMapping` |
+| 其他物业使用人 | `Role.otherUser` | `userRolesModel` / `userRolesMapping` |
+| 业主（单独的参照对象） | `Role.owner` | `ownerRoleModel` / `ownerRoleMapping` |
+| 物业服务合同 | `ViolationGround.contract` | `violationGroundsModel` / `violationGroundsMapping` |
+| 法律 | `ViolationGround.law` | `violationGroundsModel` / `violationGroundsMapping` |
+| 法规 | `ViolationGround.regulation` | `violationGroundsModel` / `violationGroundsMapping` |
+| 管理规约 | `ViolationGround.covenant` | `violationGroundsModel` / `violationGroundsMapping` |
+
+其他物业使用人仍是开放列举项；业主不进入三类使用人名单。
+`Role.nonUser`、`Role.unknown` 是域外和待核对照，不冒充法定列举。
+`Reading` 是两种解释的选择类型；`Disposition` 是参照资格与实际裁量的
+五种输出状态，而非法律动作枚举。第4条只有参照业主规定处理这一权限，
+本模块不虚造动作名单或共享动作适配器。
+
+| 实际 `LegalModel.expected` 绑定 | 解释与判断边界 |
+| --- | --- |
+| `roleGateModel` → `roleGate` | 主体范围与身份待核；`mapped_user_roles_iff` 检验明列用户与肯定门槛一致 |
+| `violationFactModel` → `violationFact` | 四类来源逐项读取原有证据字段，合同与三类规范分开 |
+| `normViolationModel` → `normViolation` | 法律、法规、管理规约择一，不能把单独违反合同算成规范违反 |
+| `violationModel` → `violation` | 一个带 `Reading` 参数的违反判断绑定，`.inclusive` 与 `.cumulative` 分支保留；第1条仅作为择一解释的体系参照（`relatedProvision`），不充当解决第4条争议的有权解释 |
+| `eligibilityModel` → `eligibility` | 一个带 `Reading` 参数的参照资格绑定；各分支仍核验主体、版本适用、违反行为及纠纷因果，许可不等于必然参照 |
+| `dispositionModel` → `disposition` | 两种候选下都区分参照资格与实际选择，不推定实体责任 |
+| `candidateModel` → `interpretationCandidate` | 保留 `property-user-reference-inclusive` / `property-user-reference-cumulative`、`.unverified` 及原适用域；不另设采纳状态 |
+
+两个统一绑定均使用原有 `Reading → CaseFacts → Fact` 判断签名；
+分别直接引用 `violation` 和 `eligibility`，不将同一实质函数的两个分支
+登记为重叠模型。选择 `.inclusive` 或 `.cumulative` 即为分支投影，
+不改变判断类型的法律含义，也不改变法源或版别。
+`violation_model_projection` 与 `eligibility_model_projection` 分别全称证明
+每种解释、每个输入（包括否定和待核）下，绑定投影等于原判断。
+合并的解释说明同时保留两个候选的结论，明确目的解释与第1条配套依据
+仅用于择一分支，累积分支不据此获得支持；原候选 ID、状态和分歧不变。
+各项 `Reading` 说明法源、方法、结论和范围，并分别列示建模约定与外部核定事实。
+`CaseFacts`、中间判断及裁量状态类型均通过实际模型依赖关联法源。
+仅通用三值逻辑、纯逻辑引理、合成输入以及非原文列举的构造器按其理由标为辅助；
+实质判断和候选分歧不标为辅助。
+`violation_formula_unchanged` 给出改用类型化来源读取后的原公式全称对照；
+`bound_reference_regression` 直接检验实际绑定的合同单独违反、规范单独违反、
+身份待核及法院选择等情形，而非仅验证未绑定函数。
+`bound_branch_regression` 进一步在统一绑定上检查仅违反规范、违反证据不足、
+因果待核/否定以及双重违反的分支对照。
+
 ### 定理映射
 
 | 定理 | 证明内容 |
@@ -205,6 +260,14 @@
 | `s2_missing_violation_evidence` | 缺证与已经成立事实的交叉影响 |
 | `interpretation_disagrees` | 两种候选解释的具体分歧见证 |
 | `candidates_not_current` | 两种未核验候选均不属于已确认的现行解释。 |
+| `mapped_user_roles_iff` | 三类明列用户集合与实际主体门槛的全称等价 |
+| `owner_comparator_excluded` | 业主单独映射且不进入参照用户门槛 |
+| `mapped_ground_facts` | 四类来源逐项对应原有证据字段 |
+| `violation_formula_unchanged` | 类型化来源读取保持原违反行为公式的全称证明 |
+| `bound_reference_regression` | 实际绑定的合同与规范分流、身份待核及裁量反例，原13项合取全部保留 |
+| `violation_model_projection` | 任意解释及案情下，统一违反模型投影等于原违反判断 |
+| `eligibility_model_projection` | 任意解释及案情下，统一资格模型投影等于原资格判断 |
+| `bound_branch_regression` | 统一绑定的仅规范违反、缺证、因果与双重违反分支反例 |
 
 全部定理位于
 `CnLaw.Semantics.PropertyUserReference` 命名空间。

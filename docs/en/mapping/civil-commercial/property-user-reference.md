@@ -191,6 +191,73 @@ The model assesses this particular reference route.
 It does not exhaust the legal constraints on judicial
 discretion or imply that discretion is arbitrary.
 
+### Versioned Sources, Readings and Actual Model Bindings
+
+`article4Source` binds the verbatim first paragraph of Article 4 in the
+23 December 2020 revision; `article1Source` binds Article 1, paragraph 1,
+of the same edition. The edition date is distinct from commencement on
+1 January 2021. SPC Judicial Interpretation No. 17 of 2020 identifies the
+amending decision, not a newly invented identifier for the interpretation.
+`property_service_interp` is the existing corpus key; formal registration
+under the new source catalog is unconfirmed, so the source uses `.pending`
+with the official title rather than claiming a registered national law ID.
+
+The following typed source slices are non-action categories:
+
+| Canonical source phrase | Typed value | Model and item mapping |
+| --- | --- | --- |
+| 承租人 (tenant) | `Role.tenant` | `userRolesModel` / `userRolesMapping` |
+| 借用人 (borrower) | `Role.borrower` | `userRolesModel` / `userRolesMapping` |
+| 其他物业使用人 (other property user) | `Role.otherUser` | `userRolesModel` / `userRolesMapping` |
+| 业主 (owner; separate comparator) | `Role.owner` | `ownerRoleModel` / `ownerRoleMapping` |
+| 物业服务合同 (property service contract) | `ViolationGround.contract` | `violationGroundsModel` / `violationGroundsMapping` |
+| 法律 (law) | `ViolationGround.law` | `violationGroundsModel` / `violationGroundsMapping` |
+| 法规 (regulation) | `ViolationGround.regulation` | `violationGroundsModel` / `violationGroundsMapping` |
+| 管理规约 (management covenant) | `ViolationGround.covenant` | `violationGroundsModel` / `violationGroundsMapping` |
+
+Other property users remain an open-ended category; the owner is not a
+fourth user category. `Role.nonUser` and `Role.unknown` are out-of-scope and
+unresolved-evidence comparisons, not statutory enumeration items.
+`Reading` selects between the two interpretations; `Disposition` records
+five eligibility and judicial-choice states, not statutory actions.
+Article 4 provides one permission to refer to owner rules; the module
+neither invents a list of actions nor introduces a shared action adapter.
+
+| Actual `LegalModel.expected` binding | Reading and decision boundary |
+| --- | --- |
+| `roleGateModel` → `roleGate` | Personal scope and unresolved identity; `mapped_user_roles_iff` checks that the listed user slice equals the positive gate |
+| `violationFactModel` → `violationFact` | Reads the original evidence field for each source, distinguishing contract from the three normative grounds |
+| `normViolationModel` → `normViolation` | Any violation of law, regulation or covenant; contract-only violation is not normative violation |
+| `violationModel` → `violation` | One violation binding indexed by `Reading`, preserving `.inclusive` and `.cumulative`; Article 1 is systematic contextual support (`relatedProvision`) only for the inclusive reading, not an authoritative resolution of Article 4 |
+| `eligibilityModel` → `eligibility` | One eligibility binding indexed by `Reading`; each branch still checks personal scope, temporal applicability, violation and causation; permission is not mandatory reference |
+| `dispositionModel` → `disposition` | Separates eligibility from actual choice under either reading, without presuming substantive liability |
+| `candidateModel` → `interpretationCandidate` | Preserves `property-user-reference-inclusive` / `property-user-reference-cumulative`, `.unverified` and the original scope; no parallel adoption status |
+
+The two unified bindings use the original `Reading → CaseFacts → Fact`
+judgment signature and directly reference `violation` and `eligibility`,
+respectively. The two branches of one substantive function are not registered
+as overlapping models. Applying `.inclusive` or `.cumulative` selects the
+branch without changing the legal meaning, source or edition.
+`violation_model_projection` and `eligibility_model_projection` prove for every
+reading and case (including negative and unresolved evidence) that each bound
+projection equals the original judgment. The combined reading descriptions
+preserve both conclusions and explicitly restrict purposive reasoning and the
+Article 1 contextual support to the inclusive branch, not the cumulative one.
+The original candidate identifiers, status and disagreement remain unchanged.
+Each `Reading` describes source, methods, conclusion and scope, and separates
+model assumptions from externally established facts. `CaseFacts`, intermediate
+judgments and the disposition type are connected through actual model
+dependencies. Only generic three-valued logic, pure logic lemmas, synthetic
+inputs and constructors that are not source enumerations are classified as
+auxiliary with reasons; substantive judgments and the interpretive disagreement
+are not auxiliary. `violation_formula_unchanged` states the original formulas
+for every input after introducing the typed source accessor.
+`bound_reference_regression` directly tests the bound judgments for contract-only
+violation, normative-only violation, unresolved identity and judicial choice.
+`bound_branch_regression` additionally compares the bound branches for
+normative-only violation, unresolved violation evidence, unresolved/negative
+causation and established dual violation.
+
 ### Theorem Mapping
 
 | Theorem | Proven property |
@@ -217,6 +284,14 @@ discretion or imply that discretion is arbitrary.
 | `s2_missing_violation_evidence` | Interaction of missing and established evidence |
 | `interpretation_disagrees` | Concrete interpretive disagreement |
 | `candidates_not_current` | Neither unverified candidate is a confirmed current interpretation. |
+| `mapped_user_roles_iff` | Universal equivalence of the three listed users and the actual positive role gate |
+| `owner_comparator_excluded` | Separate owner mapping, outside the reference user gate |
+| `mapped_ground_facts` | Each of the four sources selects the original evidence field |
+| `violation_formula_unchanged` | Universal preservation of the original violation formulas after typed source access |
+| `bound_reference_regression` | Bound contract/norm, unresolved identity and judicial-choice counterexamples; all 13 original conjuncts retained |
+| `violation_model_projection` | For every reading and case, the unified violation-model projection equals the original violation judgment |
+| `eligibility_model_projection` | For every reading and case, the unified eligibility-model projection equals the original eligibility judgment |
+| `bound_branch_regression` | Bound comparisons for normative-only violation, missing evidence, causation and dual violation |
 
 All theorems are in
 `CnLaw.Semantics.PropertyUserReference`.
