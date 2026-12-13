@@ -86,7 +86,7 @@ theorem flatAllows_of_floor_zero_of_optional (s : FineScheme)
   · intro h
     exact Or.inl ⟨Nat.zero_le n, h⟩
 
-/-- 定额罚款为强制时，定额档即完整的上下限区间，0 不在内。 -/
+/-- 定额罚款为强制时，定额档即完整的上下限区间，下限为正时排除 0。 -/
 theorem flatAllows_mandatory (s : FineScheme) (hopt : s.flatOptional = false) (n : Nat) :
     flatAllows s n ↔ s.flatFloorFen ≤ n ∧ n ≤ s.flatCeilingFen := by
   unfold flatAllows
@@ -162,8 +162,8 @@ theorem art47_tier_iff (g n : Nat) :
   rw [hf]
   simp [tier5x10Cap25]
 
-/-- 临界值、倍数端点与定额上限的逐点检验（真/假）。 -/
-theorem art47_edges :
+/- 临界值、倍数端点与定额上限的逐点检验（真/假）。 -/
+example :
     admissible tier5x10Cap25 0 0 ∧
       admissible tier5x10Cap25 0 25000000 ∧
       ¬ admissible tier5x10Cap25 0 25000001 ∧
@@ -214,7 +214,7 @@ theorem art49_tier_iff (g n : Nat) :
   rw [hf]
   simp [tier10x20Cap50]
 
-theorem art49_edges :
+example :
     admissible tier10x20Cap50 0 0 ∧
       admissible tier10x20Cap50 0 50000000 ∧
       ¬ admissible tier10x20Cap50 0 50000001 ∧
@@ -249,7 +249,7 @@ theorem art50_tier_iff (g n : Nat) :
   rw [hf]
   simp [tier3x5Cap15]
 
-theorem art50_edges :
+example :
     admissible tier3x5Cap15 0 0 ∧
       admissible tier3x5Cap15 0 15000000 ∧
       ¬ admissible tier3x5Cap15 0 15000001 ∧
@@ -269,13 +269,13 @@ theorem art50_edges :
 @[legal_model] def art51Model : LegalModel (Nat → Nat → Prop) :=
   ⟨{ source := art51p1
      methods := [.literal]
-     conclusion := "先处五万元至五十万元定额罚款；违法所得五十万元以上的，处一至五倍罚款。"
+     conclusion := "替换读法下，违法所得不足五十万元时处五万元至五十万元罚款，达到或超过五十万元时改用一至五倍档。"
      scopeNote := "仅第51条第1款罚款；不涵盖责令改正、没收违法所得、停业整顿或吊销许可证。"
      assumptions := ["违法所得与拟处罚款均以分为单位，区间两端均含。"]
      externalFacts := ["虚假交易、虚报瞒报等行为及市场秩序扰乱、违法所得、拟处罚款数额。"] },
    admissible tier1x5Flat5to50⟩
 
-/-- 第51条第1款的定额档：五十万元以下时五万元至五十万元，0 不允许。 -/
+/-- 第51条第1款的定额档：违法所得不足五十万元时五万元至五十万元，0 不允许。 -/
 theorem art51_tier_iff (g n : Nat) :
     admissible tier1x5Flat5to50 g n ↔
       (50000000 ≤ g ∧ g ≤ n ∧ n ≤ 5 * g) ∨
@@ -286,7 +286,7 @@ theorem art51_tier_iff (g n : Nat) :
   rw [hf]
   simp [tier1x5Flat5to50]
 
-theorem art51_edges :
+example :
     ¬ admissible tier1x5Flat5to50 0 0 ∧
       admissible tier1x5Flat5to50 0 5000000 ∧
       admissible tier1x5Flat5to50 0 50000000 ∧
@@ -320,7 +320,7 @@ theorem art51_overlap_unique (n : Nat)
   ⟨{ source := art51p1
      methods := [.literal]
      conclusion := "定额罚款条文没有“违法所得不足五十万元的”限定，故五十万元以上仍可与倍数罚款并列适用。"
-     scopeNote := "并罚读法之一，不主张其为有权解释，也不解决两种罚款是否折抵。"
+     scopeNote := "并罚读法在违法所得达到或超过五十万元时要求同一罚款数额同时满足两档，不计算两笔罚款之和或折抵，不主张其为有权解释。"
      assumptions := ["罚款以分为单位，区间两端均含。"]
      externalFacts := ["违法所得数额及拟处罚款数额。"] },
    cumulative tier1x5Flat5to50⟩
@@ -417,8 +417,8 @@ theorem ad_fine_requires_warning (f : AdFacts) :
   intro h
   exact ((ad_fine_iff f).mp h).1
 
-/-- 情节未定时保留未定；时间位置一项否定即否定警告条件。 -/
-theorem ad_edges :
+/- 情节未定时保留未定；时间位置一项否定即否定警告条件。 -/
+example :
     adViolation ⟨.established, .established, .established, .undetermined⟩ = .established ∧
     adFineDue ⟨.established, .established, .established, .undetermined⟩ = .undetermined ∧
     adViolation ⟨.established, .negated, .undetermined, .established⟩ = .negated ∧

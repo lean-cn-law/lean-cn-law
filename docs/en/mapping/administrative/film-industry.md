@@ -12,11 +12,11 @@ illegal gains and the proposed fine.
 
 | Provision | Test and limits | Theorems |
 |---|---|---|
-| Art. 47 | Gains of at least CNY 50,000: a fine of 5 to 10 times the gains. No gains or less than CNY 50,000: a discretionary fine of up to CNY 250,000. At the threshold, 5 times equals the flat ceiling exactly. | `art47_tier_iff`, `art47_edges` |
+| Art. 47 | Gains of at least CNY 50,000: a fine of 5 to 10 times the gains. No gains or less than CNY 50,000: a discretionary fine of up to CNY 250,000. At the threshold, 5 times equals the flat ceiling exactly. | `art47_tier_iff` |
 | Art. 48 | The two listed cases (unlawful transfer of licences; obtaining them by deception or bribery) carry the same 5–10 times / CNY 250,000 ceiling band as Art. 47. | separate source model `art48Model`; same band as `art47_tier_iff`, not registered twice |
-| Art. 49 | Gains of at least CNY 50,000: a fine of 10 to 20 times the gains. Less than CNY 50,000 or no gains: a discretionary fine of up to CNY 500,000. At the threshold, 10 times equals the flat ceiling. | `art49_tier_iff`, `art49_edges` |
-| Art. 50 | Gains of at least CNY 50,000: a fine of 3 to 5 times the gains. Less than CNY 50,000 or no gains: a discretionary fine of up to CNY 150,000. At the threshold, 3 times equals the flat ceiling. | `art50_tier_iff`, `art50_edges` |
-| Art. 51(1) | A fine of CNY 50,000 to 500,000; gains of at least CNY 500,000: a fine of 1 to 5 times the gains. The flat fine is mandatory, so zero is never permitted. | `art51_tier_iff`, `art51_edges` |
+| Art. 49 | Gains of at least CNY 50,000: a fine of 10 to 20 times the gains. Less than CNY 50,000 or no gains: a discretionary fine of up to CNY 500,000. At the threshold, 10 times equals the flat ceiling. | `art49_tier_iff` |
+| Art. 50 | Gains of at least CNY 50,000: a fine of 3 to 5 times the gains. Less than CNY 50,000 or no gains: a discretionary fine of up to CNY 150,000. At the threshold, 3 times equals the flat ceiling. | `art50_tier_iff` |
+| Art. 51(1) | A fine of CNY 50,000 to 500,000; gains of at least CNY 500,000: a fine of 1 to 5 times the gains. The flat fine is mandatory, so zero is never permitted. | `art51_tier_iff` |
 | Art. 51(1), threshold | At gains of exactly CNY 500,000, both clauses literally allow CNY 500,000: the flat ceiling coincides with the multiplier floor, and their intersection is that single amount. | `art51_overlap_at_threshold`, `art51_overlap_unique` |
 | Art. 51(1), readings | The flat clause has no "less than CNY 500,000" qualifier. The replacement and cumulative readings disagree at gains of CNY 1,000,000 and a proposed fine of CNY 1,000,000; above CNY 500,000 gains, the cumulative reading admits no fine at all. | `cumulative_imp_admissible`, `art51_readings_diverge`, `art51_cumulative_unsatisfiable` |
 | Art. 51(2), warning | Screening an advertisement after the announced start and before the end calls for a warning and an order to correct, regardless of seriousness. | `ad_warning_iff` |
@@ -24,6 +24,8 @@ illegal gains and the proposed fine.
 | Art. 51(2), backfill | Existing fixed-band proof: when serious, the fine is CNY 10,000 to 50,000, and zero counts as a required but omitted fine. | `admissible_iff`, `edges1` in `CnLaw.Semantics.FixedFine.CinemaAds` of the [existing proofs](../../../../CnLaw/Semantics/Administrative/FixedFines/Administrative.lean) from [#1771](https://github.com/lean-cn-law/lean-cn-law/pull/1771) |
 | Art. 52 | Unauthorised organisation of a foreign film festival by an entity, and unauthorised organisation or submission by an individual, both carry the 5–10 times / CNY 250,000 ceiling band; serious cases add five-year bans whose objects differ between the two paragraphs. | separate source model `art52Model` (paragraph 1 as main source, paragraph 2 as related provision); same band as `art47_tier_iff`, not registered twice |
 | Art. 49(3) with Art. 52(2) | An individual submitting an unlicensed film to a festival may fall under both. The multiplier ranges meet only at 10 times; below CNY 50,000, the Art. 52 flat range is wholly contained in the Art. 49 range. | `art49_art52_multiplier_touch`, `art49_art52_flat_nested` (registered under Art. 52) |
+
+The four fine bands and the advertising conditions have anonymous Lean `example` checks. Under the cumulative reading, a single amount must meet both applicable ranges. The model does not add two fines.
 
 **Boundary examples**　Art. 47: at gains of CNY 50,000, both CNY 250,000 (5 times) and CNY 500,000
 (10 times) are allowed but CNY 249,999.99 is not; below CNY 50,000, amounts from zero (no
