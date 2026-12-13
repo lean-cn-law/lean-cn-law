@@ -18,16 +18,59 @@ SECTION = re.compile(
     r'^def s_\w+ : Sec := ⟨"(?P<law>cn_\d+_\d+)#(?:art(?P<number>\d+(?:_\d+)?)|body)", '
     r'"(?P=law)", \d+, \.inForce,', re.MULTILINE
 )
+_SOURCE_TOKEN = re.compile(
+    r'/-|--[^\n]*|r(?P<hashes>#*)"|"|'
+    r'^import[ \t]+(?P<module>[\w.]+\.Part'
+    r'(?:00[1-9]|0[1-9][0-9]|[1-9][0-9]{2,}))(?=[ \t\r\n]|/-|--|$)|'
+    + SECTION.pattern,
+    re.MULTILINE,
+)
+_COMMENT_TOKEN = re.compile(r"/-|-/")
+_STRING_END = re.compile(r'[^"\\]*(?:\\[\s\S][^"\\]*)*"')
+
+
+def _code_matches(source: str):
+    """Yield generated imports and sections outside comments and string literals."""
+    pos = 0
+    while match := _SOURCE_TOKEN.search(source, pos):
+        pos = match.end()
+        if match[0] == "/-":
+            depth = 1
+            while depth:
+                end = _COMMENT_TOKEN.search(source, pos)
+                if end is None:
+                    return
+                depth += 1 if end[0] == "/-" else -1
+                pos = end.end()
+        elif match[0] == '"':
+            end = _STRING_END.match(source, pos)
+            if end is None:
+                return
+            pos = end.end()
+        elif match["hashes"] is not None:
+            marker = '"' + match["hashes"]
+            end = source.find(marker, pos)
+            if end < 0:
+                return
+            pos = end + len(marker)
+        elif not match[0].startswith("--"):
+            yield match
 
 
 def _live_articles(root: Path, statute: dict) -> set[str]:
     """Use actual live article IDs, including insertions, never 1..article_count."""
     module = root.joinpath(*statute["module"].split("."))
-    paths = [module.with_suffix(".lean"), *sorted(module.glob("Part*.lean"))]
+    matches = list(_code_matches(module.with_suffix(".lean").read_text(encoding="utf-8")))
+    imports = {
+        match["module"] for match in matches
+        if match["module"] and match["module"].rsplit(".", 1)[0] == statute["module"]
+    }
+    for name in sorted(imports):
+        path = root.joinpath(*name.split(".")).with_suffix(".lean")
+        matches.extend(_code_matches(path.read_text(encoding="utf-8")))
     return {
         match["number"] or "body"
-        for path in paths
-        for match in SECTION.finditer(path.read_text(encoding="utf-8"))
+        for match in matches
         if match["law"] == statute["law_id"]
     }
 

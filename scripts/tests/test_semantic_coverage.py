@@ -72,6 +72,11 @@ class CoverageTests(unittest.TestCase):
         source = part.read_text(encoding="utf-8")
         active = module.read_text(encoding="utf-8")
         for filename, imports, content in (
+            ("PartBackup.lean", active.replace("Part001", "PartBackup"), source),
+            ("Part000.lean", active.replace("Part001", "Part000"), source),
+            ("Part001.lean", active, '-- ' + source.replace("\n", "\n-- ")),
+            ("Part001.lean", f'def note := "\n{active}"\n', source),
+            ("Part001.lean", f'r#"\n{active}"#\n', source),
             ("PartBackup.lean", active, source),
             ("Part002.lean", active, source),
             ("Part001.lean", f"/-\n{active}-/\n", source),
