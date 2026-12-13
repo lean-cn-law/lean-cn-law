@@ -1,0 +1,1493 @@
+import CnLaw.Semantics.CivilCommercial.GeneralProvisions.LimitationNormSource
+import CnLaw.Semantics.CivilCommercial.GeneralProvisions.CivilTimeLimits
+import CnLaw.Semantics.CivilCommercial.GeneralProvisions.PrescriptionSuspensionWindow
+import CnLaw.Semantics.Shared.ComparisonConditions
+import CnLaw.Semantics.Shared.StatutoryTimePeriodBridge
+import CnLaw.Semantics.Constitution.NormSource2018
+import CnLaw.Kernel.InterpretiveAuthority
+import CnLaw.Semantics.Constitutional.Organization.Authority
+import CnLaw.Semantics.Shared.OpenEnumeration
+import CnLaw.Semantics.Constitution.StateInstitutions.LegislatureNormMapping
+import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLegislation
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.LegislativePowers
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
+import CnLaw.Semantics.Constitutional.Election.NormSource2020
+import CnLaw.Kernel.Interpretation
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
+import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions
+import CnLaw.Semantics.Constitutional.Legislation.NormSource2023
+
+/-! 人工核对的具体法源证明与回归。生成入口保留这些审查过的原始证明。 -/
+
+section
+/-! Local #1023 pilot. Only this test imports both libraries.
+The edition is explicitly declared by the caller's checked dataset adapter, not inferred
+from Sec.id. A shared position retrieves candidates; it never asserts equivalent meaning.
+-/
+namespace NormSemanticsPilot
+
+open CnLaw
+
+def art192p1 : Provision := ⟨civilCode.law, civilCode.edition, ⟨192, 0⟩, "1"⟩
+def art192p2 : Provision := ⟨civilCode.law, civilCode.edition, ⟨192, 0⟩, "2"⟩
+def art194p1 : Provision := ⟨civilCode.law, civilCode.edition, ⟨194, 0⟩, "1"⟩
+def art194p2 : Provision := ⟨civilCode.law, civilCode.edition, ⟨194, 0⟩, "2"⟩
+def kinds : Lookup → Option (List NKind)
+  | .found rs => some (rs.map Norm.kind)
+  | _ => none
+
+private def decodeBaselineDefense := CnLawNormVerify.decodeReviewed [defenseEvidence]
+
+#guard CnLawNormVerify.decodeReviewed [defenseEvidence,defenseEvidence] [defenseEvidence.record] == none
+#guard decodeBaselineDefense [{defenseEvidence.record with exc := ["待核例外"]}] == none
+
+example : (lookup art192p1 civilCode).agreesWith decodeBaselineDefense
+    (decide (CnLaw.Semantics.CivilTimeLimits.afterExpiry false false = .defenseAvailable)) = some true := by
+  simp only [art192p1, lookup, civilCode, CnLawNational.N.CivilCommercial.S001.items, List.filter_append]
+  rfl
+
+set_option maxRecDepth 8192
+set_option maxHeartbeats 3000000
+
+-- These tests search by the provision, never by generated item number.
+example : kinds (lookup art192p1 civilCode) = some [.right] := by decide
+example : kinds (lookup art192p2 civilCode) = some [.prohibition, .prohibition] := by decide
+example : kinds (lookup art194p2 civilCode) = some [.procedure] := by decide
+example : lookup { art192p1 with edition := "missing-edition" } civilCode =
+    .unavailableEdition := by decide
+example : lookup { art192p1 with paragraph := "222" } civilCode =
+    .missingPosition := by decide
+
+-- Preserving an open-list marker in text does not make it a typed condition.
+example : (match lookup art194p1 civilCode with
+  | .found [r] => r.cond.contains "因不可抗力等障碍不能行使请求权"
+  | _ => false) = true := by decide
+
+-- Use the actual after-expiry model directly; do not define a second general Rule.
+open CnLaw.Semantics.CivilTimeLimits (afterExpiry)
+
+theorem baselineDefense_certified : afterExpiry false false = .defenseAvailable :=
+  rfl
+
+theorem barRecovery_certified (agreed : Bool) :
+    afterExpiry agreed true = .noRecoveryOfPerformance := rfl
+
+theorem barDefense_under_case_split : afterExpiry true false = .agreementBarsDefense := rfl
+
+theorem noLimitationsDefense_certified (performed : Bool) :
+    afterExpiry true performed ≠ .defenseAvailable := by
+  cases performed <;> decide
+
+-- The one-outcome enum prioritizes recovery when both facts hold.
+theorem barDefense_not_certified_by_outcome_alone :
+    afterExpiry true true ≠ .agreementBarsDefense := by decide
+
+-- Art. 194(2): reuse the actual theorem; a 180-day offset does not model every
+-- six-calendar-month interval (e.g. 11 March to 11 September totals 184 days).
+example : CnLaw.Semantics.PrescriptionSuspensionWindow.effectiveExpiry ⟨0, 210, some ⟨100, some 1000⟩⟩ =
+    some (1000 + 180) := CnLaw.Semantics.PrescriptionSuspensionWindow.art194_expiry_after_clearing 0 210 100 1000 (by decide)
+
+example : (31 + 30 + 31 + 30 + 31 + 31 : Nat) ≠ CnLaw.Semantics.PrescriptionSuspensionWindow.sixMonthsDays := by decide
+
+end NormSemanticsPilot
+end
+
+section
+/-! One cross-provision fixture, not a global Norm-to-theorem registry.
+A source match and a manually reviewed proof scope are deliberately distinct. -/
+namespace NormSemanticsPilot.CrossProvision
+
+open CnLaw
+open CnLaw.Semantics.CivilTimeLimits (Calendar lastDay ordinaryClaimDeadline timely_demand_restarts)
+
+inductive Facet where
+  | ordinaryThreeYearPeriod
+  | knowledgeDate
+  | twentyYearCeiling
+  | timelyHolderDemand
+  | specialLimitationRule
+  | courtGrantedExtension
+  | otherInterruptionGrounds
+  deriving DecidableEq, Repr
+
+structure ReviewedScope where
+  anchor : Provision
+  covered : List Facet
+  outsideProof : List Facet
+
+def demandScope : List ReviewedScope :=
+  [⟨⟨civilCode.law, civilCode.edition, ⟨188, 0⟩, "1"⟩,
+      [.ordinaryThreeYearPeriod], [.specialLimitationRule]⟩,
+   ⟨⟨civilCode.law, civilCode.edition, ⟨188, 0⟩, "2"⟩,
+      [.knowledgeDate, .twentyYearCeiling], [.courtGrantedExtension]⟩,
+   ⟨⟨civilCode.law, civilCode.edition, ⟨195, 0⟩, "1"⟩,
+      [.timelyHolderDemand], [.otherInterruptionGrounds]⟩]
+
+-- These three real anchors each contribute one extracted procedural rule.
+-- Filter each generated chunk before concatenating the matches. This still
+-- checks every chunk for duplicates without reducing the full list at once.
+example : demandScope.map (fun s => kinds (lookup s.anchor civilCode)) =
+    [some [.procedure], some [.procedure], some [.procedure]] := by
+  simp only [demandScope, List.map_cons, List.map_nil, lookup, civilCode,
+    CnLawNational.N.CivilCommercial.S001.items, List.filter_append]
+  decide
+
+def outsideProof (scope : List ReviewedScope) : List Facet :=
+  scope.flatMap ReviewedScope.outsideProof
+
+example : outsideProof demandScope =
+    [.specialLimitationRule, .courtGrantedExtension, .otherInterruptionGrounds] := by decide
+
+-- An existing production theorem supplies the result. These are synthetic,
+-- caller-certified last days, not a new interpretation of the legal calendar.
+private def fixtureCalendar : Calendar
+  | 0, .twentyYears => some 20
+  | 1, .threeYears => some 10
+  | 8, .threeYears => some 24
+  | _, _ => none
+
+-- A request on day 8 is timely; the restarted ordinary end (32) is capped at 20.
+theorem timely_demand_respects_original_ceiling :
+    ordinaryClaimDeadline fixtureCalendar 0 1 (some 8) = some 20 := by
+  have h := timely_demand_restarts (cal := fixtureCalendar) (injury := 0)
+    (known := 1) (demand := 8) (ceiling := 20) (original := 11) (restarted := 32)
+    (by decide) (by decide) (by decide) (by decide) (by decide)
+  simpa using h
+
+end NormSemanticsPilot.CrossProvision
+end
+
+section
+/-! Advisory Norm–Semantics alignment for PRC Civil Code Art. 194(1)–(2) using the
+exact Gregorian calendar engine (`CnLaw.Kernel.TimePeriod`, #1311) via
+`CnLaw.Semantics.StatutoryTimePeriodBridge` (tracking #1641).
+
+Anchors directly to `NormSemanticsPilot.art194p1` and `NormSemanticsPilot.art194p2`
+in `civilCode` (`CnLawNational.N.CivilCommercial.S001.items`, edition `2020-05-28`):
+- Verifies that the extracted Art. 194(2) `Norm` carries the statutory 6-month clause
+  (`满六个月`) and Art. 194(1) carries the open-list obstacle clause;
+- Contrasts the legacy 180-day `calendarDay` bound (returning `none` unit mismatch under
+  `Bound.disagreesAt`) with the exact 6-calendar-month bound derived from the source `Norm`
+  (returning `some false` unit alignment), while `evaluateArt194Exact` proves
+  `2024-03-11 → 2024-09-11 = 184 days` and preserves `.undeterminedObstacle` on unassessed
+  item-(5) residuals. -/
+namespace NormSemanticsPilot.ExactTimePeriod
+
+open CnLaw
+open CnLaw.TimePeriod
+open CnLaw.Organization
+open CnLaw.Semantics.ComparisonConditions
+open CnLaw.Semantics.CivilCommercial.GeneralProvisions.StatutoryTimePeriod
+open CnLaw.Semantics.StatutoryTimePeriodBridge
+open CnLaw.Semantics.PrescriptionSuspensionWindow (sixMonthsDays)
+
+private def exactSuspensionBasis : Basis :=
+  ⟨"Art. 194(2), post-suspension deadline", "exact Gregorian calendar months (TimePeriod #1311)"⟩
+
+/-- Extract the statutory 6-calendar-month bound directly from the compiled `Norm` record
+at `NormSemanticsPilot.art194p2` in `civilCode` (`CnLawNational.N.CivilCommercial.S001`),
+requiring exact verbatim quotation match on `自中止时效的原因消除之日起满六个月，诉讼时效期间届满。`. -/
+private def art194p2NormBound : Option Bound :=
+  match lookup art194p2 civilCode with
+  | .found [r] =>
+    if r.kind == .procedure &&
+       r.quote == "自中止时效的原因消除之日起满六个月，诉讼时效期间届满。" then
+      some ⟨.ge, 6, .calendarMonth, exactSuspensionBasis⟩
+    else none
+  | _ => none
+
+/-- The compiled `Norm` at `NormSemanticsPilot.art194p2` in `civilCode` (`S001`) extracts
+the statutory 6-calendar-month bound (`满六个月`). -/
+private theorem art194p2_norm_bound_extracted :
+    art194p2NormBound = some ⟨.ge, 6, .calendarMonth, exactSuspensionBasis⟩ := by
+  dsimp only [art194p2NormBound, lookup, art194p2, civilCode]
+  simp only [CnLawNational.N.CivilCommercial.S001.items, List.filter_append]
+  rfl
+
+/-- Comparing the source `Norm` bound extracted from `art194p2` against the legacy 180-day
+`calendarDay` model returns `none` (unit mismatch), whereas comparing it against the exact
+Gregorian 6-calendar-month model returns `some false` (aligned unit and threshold). -/
+theorem art194p2_exact_bound_unit_aligned :
+    art194p2NormBound.bind (fun src =>
+      Bound.disagreesAt src ⟨.ge, sixMonthsDays, .calendarDay, exactSuspensionBasis⟩ sixMonthsDays) =
+        none ∧
+    art194p2NormBound.bind (fun src =>
+      Bound.disagreesAt src ⟨.ge, 6, .calendarMonth, exactSuspensionBasis⟩ 6) =
+        some false := by
+  rw [art194p2_norm_bound_extracted]
+  decide
+
+/-- Universal divergence proof inherited directly from the shared bridge: for every valid
+clearing date `c`, exact Gregorian Art. 194(2) grace expiry strictly exceeds the legacy
+`c + 180` approximation. -/
+theorem art194p2_exact_strictly_exceeds_legacy_180
+    {sched : DaySchedule} {inp : Art194ExactInput} {c eff : Ymd}
+    (hc : inp.causeCleared = some c)
+    (heval : evaluateArt194Exact sched inp = .determined (.extended eff)) :
+    c.toOrdinal + sixMonthsDays < eff.toOrdinal :=
+  art194_exact_grace_strictly_exceeds_180_days hc heval
+
+/-- Concrete #1641 witness anchored to `art194p1` & `art194p2`: clearing on `2024-03-11`
+yields exact 6-calendar-month expiry `2024-09-11` (184 days, matching the #1641 diagnostic),
+while Art. 194(1) items (1)–(4) and item (5) explicit residual remain strictly separated
+(`none → .undeterminedObstacle`, `some .negated → .normal`,
+`some .established → .extended ⟨2024, 9, 11⟩`). -/
+theorem art194_exact_calendar_and_residual_witness :
+    let sched := ReplayFixtures.weekdayFixture2000To2045.classify
+    let base (listed : FactStatus) (other : Option FactStatus) : Art194ExactInput :=
+      ⟨⟨2021, 5, 1⟩, ⟨2024, 5, 1⟩, ⟨2024, 5, 1⟩, ⟨2024, 2, 1⟩, some ⟨2024, 3, 11⟩,
+        listed, other, .noRollover⟩
+    ((⟨2024, 9, 11⟩ : Ymd).toOrdinal - (⟨2024, 3, 11⟩ : Ymd).toOrdinal = 184) ∧
+    evaluateArt194Exact sched (base .established none) = .determined (.extended ⟨2024, 9, 11⟩) ∧
+    evaluateArt194Exact sched (base .negated none) = .determined .undeterminedObstacle ∧
+    evaluateArt194Exact sched (base .negated (some .negated)) = .determined (.normal ⟨2024, 5, 1⟩) ∧
+    evaluateArt194Exact sched (base .negated (some .established)) = .determined (.extended ⟨2024, 9, 11⟩) := by
+  decide
+
+end NormSemanticsPilot.ExactTimePeriod
+end
+
+section
+/-! Advisory witnesses for the Constitution as amended on 2018-03-11. The snapshot stores
+enumerated powers in one paragraph; each reviewed item's full quotation identifies it. -/
+namespace NormSemanticsPilot.ConstitutionAuthority
+
+open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
+open CnLaw.Semantics.ComparisonConditions (Residual)
+
+private def itemPower (article : Nat) (index : Nat) : Option (String × String × String) :=
+  let p : Provision := ⟨"cn_01_001", "2018-03-11", ⟨article, 0⟩, "1"⟩
+  match lookup p constitution with
+  | .found rules => do
+    let r ← rules[index]?
+    guard (r.kind == .power)
+    pure (r.who, r.what, r.quote)
+  | _ => none
+
+private def constitutionPower := itemPower 67 0
+private def statutePower := itemPower 67 3
+private def additionalPower := itemPower 89 17
+
+private theorem identifiedPowers :
+    constitutionPower = some ("全国人民代表大会常务委员会", "解释宪法，监督宪法的实施", "（一）解释宪法，监督宪法的实施；") ∧
+    statutePower = some ("全国人民代表大会常务委员会", "解释法律", "（四）解释法律；") ∧
+    additionalPower = some ("国务院", "全国人民代表大会和全国人民代表大会常务委员会授予的其他职权", "（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。") := by
+  simp only [constitutionPower, statutePower, additionalPower, itemPower, lookup, constitution,
+    CnLawNational.N.Constitution.S001.items, List.filter_append]
+  exact ⟨rfl, rfl, rfl⟩
+
+-- Only item 4 maps to the kernel's statutory-interpretation matter. Item 1 also includes
+-- constitutional supervision; keep its source meaning intact.
+private def statutoryMatter : Option (String × String × String) → Option InterpretiveAuthority.InterpretiveMatter
+  | some ("全国人民代表大会常务委员会", "解释法律", _) => some .statuteMeaning
+  | _ => none
+
+example : statutoryMatter constitutionPower = none ∧ statutoryMatter statutePower = some .statuteMeaning := by
+  rw [identifiedPowers.1, identifiedPowers.2.1]
+  decide
+
+example (a : InterpretiveAuthority.InterpretiveAuthorization) :
+    (statutoryMatter statutePower).map (fun matter =>
+      InterpretiveAuthority.competentOn { a with issuer := .npcStanding, matter := matter }) =
+      some .established := by
+  rw [identifiedPowers.2.1]
+  rfl
+
+-- Art. 89(18): the separately recorded 2021-04-29 NPCSC decision supplies the grant for this
+-- particular matter, territory and term. The constitutional clause alone supplies none of them.
+private def adjustmentEvidence (inZone : FactStatus) : FactStatus :=
+  match evaluateProvisionWithAdjustments (fun _ => false) [] accountingLawEmpiricalWindows
+      empiricalOrgs empiricalTerritories empiricalTerritoryRelations
+      [(ftzAccounting2017Adj, ⟨20220501, "bookkeeping_agency_approval", inZone, []⟩)]
+      "accounting_law_2017" ⟨36, 0⟩ [1] 20220501 with
+  | .temporarilyAdjusted adj false =>
+    if adj.adjustmentId == ftzAccounting2017Adj.adjustmentId && adj.grantor == npcscOrgId && adj.grantee == stateCouncilOrgId
+    then .established else .undetermined
+  | _ => .undetermined
+
+private def otherPower (evidence : Option FactStatus) : FactStatus :=
+  let residual : Residual (Option FactStatus) := .explicit (fun e => e.getD .undetermined)
+  match additionalPower, resolveOrgAt empiricalOrgs ftzAccounting2017Adj.grantee 20220501 with
+  | some (who, _, _), .active org =>
+    if who == org.name then residual.assess .negated evidence else .undetermined
+  | _, _ => .undetermined
+
+example : otherPower (some (adjustmentEvidence .established)) = .established := by
+  unfold otherPower
+  rw [identifiedPowers.2.2]
+  unfold adjustmentEvidence
+  rw [ftz_2021_empirical_accounting_two_editions_and_isolation.2.2.2.2.2.1]
+  rfl
+example : otherPower (some (adjustmentEvidence .undetermined)) = .undetermined := by
+  unfold otherPower
+  rw [identifiedPowers.2.2]
+  decide
+example : otherPower none = .undetermined := by
+  unfold otherPower
+  rw [identifiedPowers.2.2]
+  rfl
+
+end NormSemanticsPilot.ConstitutionAuthority
+end
+
+section
+/-! Advisory witnesses for the Constitution as amended on 2018-03-11. The snapshot stores
+enumerated powers in one paragraph; each reviewed item's full quotation identifies it. -/
+namespace NormSemanticsPilot.ConstitutionSemantics
+
+open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
+open CnLaw.Semantics.Constitution
+
+def art34 : Provision := ⟨constitution.law, constitution.edition, ⟨34, 0⟩, "1"⟩
+
+#guard (lookup art34 constitution).decode (fun rs => some (rs.map Norm.kind)) == some [.right]
+
+private def itemPower (article : Nat) (index : Nat) : Option (String × String × String) :=
+  let p : Provision := ⟨"cn_01_001", "2018-03-11", ⟨article, 0⟩, "1"⟩
+  match lookup p constitution with
+  | .found rules => do
+    let r ← rules[index]?
+    guard (r.kind == .power)
+    pure (r.who, r.what, r.quote)
+  | _ => none
+
+private def decodeLegislature := CnLawNormVerify.decodeReviewed legislatureRecords
+
+private def legislatureSource (article : Nat) :=
+  lookup ⟨constitution.law, constitution.edition, ⟨article, 0⟩, "1"⟩ constitution
+
+private def legislatureEvidence (article : Nat) :=
+  (legislatureSource article).decode decodeLegislature
+
+example : (legislatureSource 57).agreesWith decodeLegislature
+    (npcOrgId, npcscOrgId) = some false ∧
+    (legislatureSource 58).agreesWith decodeLegislature
+    (npcOrgId, npcscOrgId) = some true := by
+  simp only [legislatureSource, lookup, constitution, CnLawNational.N.Constitution.S001.items,
+    List.filter_append]
+  exact ⟨rfl, rfl⟩
+
+private theorem legislatureEvidence_at :
+    legislatureEvidence 57 = some (npcscOrgId, npcOrgId) ∧
+    legislatureEvidence 58 = some (npcOrgId, npcscOrgId) := by
+  simp only [legislatureEvidence, legislatureSource, lookup, constitution, CnLawNational.N.Constitution.S001.items,
+    List.filter_append]
+  exact ⟨rfl, rfl⟩
+
+-- Relate the decoded Norm directly to the public model. Article 57 has directed
+-- roles; Article 58 specifies both holders without distinguishing their order.
+example : (∀ s p, legislatureEvidence 57 = some (s, p) ↔ isStandingOrganOf s p) ∧
+    (∀ actor, (legislatureEvidence 58).any (fun (a, b) => actor == a || actor == b) = true ↔
+      exercisesStateLegislativePower actor) := by
+  rw [legislatureEvidence_at.1, legislatureEvidence_at.2]
+  change (∀ s p, some (npcscOrgId, npcOrgId) = some (s, p) ↔ _) ∧
+    (∀ actor, (actor == npcOrgId || actor == npcscOrgId) = true ↔ _)
+  constructor
+  · intro s p
+    simp only [Option.some.injEq, Prod.mk.injEq, isStandingOrganOf, highestOrganOfStatePower, orgIdOfBody]
+    exact and_congr eq_comm eq_comm
+  · intro actor
+    simp [stateLegislativePower_iff]
+
+private def constitutionPower := itemPower 67 (StandingCommitteeFunction.interpretConstitution.item - 1)
+private def statutePower := itemPower 67 (StandingCommitteeFunction.interpretStatute.item - 1)
+private def additionalPower := itemPower 89 17
+
+private theorem identifiedPowers :
+    constitutionPower = some ("全国人民代表大会常务委员会", "解释宪法，监督宪法的实施", "（一）解释宪法，监督宪法的实施；") ∧
+    statutePower = some ("全国人民代表大会常务委员会", "解释法律", "（四）解释法律；") ∧
+    additionalPower = some ("国务院", "全国人民代表大会和全国人民代表大会常务委员会授予的其他职权", "（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。") := by
+  simp only [constitutionPower, statutePower, additionalPower, itemPower, lookup, constitution,
+    CnLawNational.N.Constitution.S001.items, List.filter_append]
+  exact ⟨rfl, rfl, rfl⟩
+
+-- Exact date-specific organization record for a reviewed candidate; an unrecognized name
+-- requires review. The source alone supplies neither the legal grant nor the case facts.
+private def actorEvidence (power : Option (String × String × String)) (candidate : OrgId)
+    (day : Nat) : FactStatus :=
+  match power, resolveOrgAt empiricalOrgs candidate day with
+  | some (who, _, _), .active record =>
+    match empiricalOrgs.filter (fun r => r.name == who && r.activeOn day) with
+    | [identified] => FactStatus.ofBool (identified.org == record.org)
+    | _ => .undetermined
+  | _, _ => .undetermined
+
+example : actorEvidence (some ("未核实的机关名称", "", "")) npcscOrgId 20180311 = .undetermined := by
+  decide
+
+private def compareArt67 (power : Option (String × String × String)) (actor : OrgId)
+    (f : StandingCommitteeFunction) : FactStatus :=
+  let scope := match power with
+    | some (_, what, _) => FactStatus.ofBool (what == match f with
+      | .interpretStatute => "解释法律"
+      | .interpretConstitution | .superviseImplementation => "解释宪法，监督宪法的实施")
+    | none => .undetermined
+  letI : Decidable (holdsArt67Function actor f) := by unfold holdsArt67Function; infer_instance
+  (actorEvidence power actor 20180311).and
+    ((FactStatus.ofBool (decide (holdsArt67Function actor f))).and scope)
+
+example : compareArt67 statutePower npcscOrgId .interpretStatute = .established ∧
+    compareArt67 constitutionPower npcscOrgId .interpretConstitution = .established ∧
+    compareArt67 constitutionPower npcscOrgId .superviseImplementation = .established ∧
+    compareArt67 constitutionPower npcscOrgId .interpretStatute = .negated ∧
+    compareArt67 statutePower stateCouncilOrgId .interpretStatute = .negated ∧
+    compareArt67 none npcscOrgId .interpretStatute = .undetermined := by
+  rw [identifiedPowers.1, identifiedPowers.2.1]
+  decide
+
+example : holdsArt67Function npcscOrgId .interpretStatute ∧
+    ¬ holdsArt67Function stateCouncilOrgId .interpretStatute := by
+  simp only [holdsArt67Function_iff]
+  decide
+
+private def caseResult (inZone : FactStatus) (matter := "bookkeeping_agency_approval") : CaseApplicability :=
+  evaluateProvisionWithAdjustments (fun _ => false) [] accountingLawEmpiricalWindows
+      empiricalOrgs empiricalTerritories empiricalTerritoryRelations
+      [(ftzAccounting2017Adj, ⟨20220501, matter, inZone, []⟩)]
+      "accounting_law_2017" ⟨36, 0⟩ [1] 20220501
+
+private def compareArt89 (power : Option (String × String × String))
+    (evidence : Option FactStatus) : FactStatus :=
+  let scope := match power with
+    | some (_, what, _) => FactStatus.ofBool (what == "全国人民代表大会和全国人民代表大会常务委员会授予的其他职权")
+    | none => .undetermined
+  (actorEvidence power stateCouncilOrgId 20220501).and (scope.and (art89OtherPower evidence))
+
+example : compareArt89 additionalPower (some (art89AdjustmentEvidence (caseResult .established))) =
+    .established := by
+  rw [identifiedPowers.2.2]
+  unfold caseResult
+  rw [ftz_2021_empirical_accounting_two_editions_and_isolation.2.2.2.2.2.1]
+  rfl
+
+example : compareArt89 additionalPower (some (art89AdjustmentEvidence (caseResult .undetermined))) =
+    .undetermined := by
+  rw [identifiedPowers.2.2]
+  unfold caseResult
+  rw [ftz_2021_empirical_accounting_two_editions_and_isolation.2.2.2.2.2.2.2.1]
+  rfl
+
+example : compareArt89 additionalPower none = .undetermined ∧
+    compareArt89 additionalPower (some (art89AdjustmentEvidence (caseResult .established "other"))) =
+      .undetermined ∧
+    compareArt89 statutePower (some .established) = .negated := by
+  rw [identifiedPowers.2.2, identifiedPowers.2.1]
+  decide
+
+-- Item (17) also identifies the State Council, but concerns a different power.
+example : compareArt89 (itemPower 89 16) (some .established) = .negated := by
+  simp only [itemPower, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
+  rfl
+
+end NormSemanticsPilot.ConstitutionSemantics
+end
+
+section
+namespace NormSemanticsPilot.CommitteeLegislationFixtures
+open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
+open CnLaw.Semantics.Constitution.CommitteeLegislation
+
+private def lines67 := ["（一）解释宪法，监督宪法的实施；",
+  "（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；",
+  "（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；",
+  "（四）解释法律；"]
+
+private def firstFour (text : String) :=
+  (((text.splitOn "\n").dropWhile (!·.startsWith "第六十七条")).drop 1).take 4
+#guard firstFour (include_str "../corpus/constitution-history/edition-2018.txt") == lines67
+#guard firstFour (include_str "../corpus/constitution-history/edition-2004.txt") == lines67
+
+private def record (index : Nat) (edit : Norm → Norm) : Option Norm := do
+  let line ← lines67[index]?
+  let rs ← (lookup ⟨constitution.law, constitution.edition, ⟨67,0⟩, "1"⟩ constitution).decode some
+  let [n] := rs.filter (·.quote == line) | none
+  let r := edit n
+  guard (r.kind == .power && r.quote == line && r.refs.isEmpty && r.scope.isEmpty &&
+    r.amt.isEmpty && r.when.isEmpty)
+  return r
+
+private def actor (s : String) : Option OrgId :=
+  if s == "全国人民代表大会常务委员会" then some npcscOrgId
+  else if s == "全国人民代表大会" then some npcOrgId else none
+
+open CnLaw.Semantics.Constitution in
+private def interpreted (index : Nat) (edit : Norm → Norm) : Option Bool := do
+  let r ← record index edit
+  let who ← actor r.who
+  guard (r.exc.isEmpty && r.cond.isEmpty)
+  let fs : List StandingCommitteeFunction ←
+    if r.what == "解释宪法，监督宪法的实施" || r.what == "监督宪法的实施，解释宪法"
+    then some [.interpretConstitution,.superviseImplementation]
+    else if r.what == "解释法律" then some [.interpretStatute]
+    else none
+  return fs.all fun f => who == npcscOrgId && f.item == index + 1
+
+#guard interpreted 0 id == some true
+#guard interpreted 3 id == some true
+#guard interpreted 0 (fun r => {r with what := "监督宪法的实施，解释宪法"}) == some true
+#guard interpreted 3 (fun r => {r with what := "解释宪法，监督宪法的实施"}) == some false
+#guard interpreted 0 (fun r => {r with who := ""}) == none
+
+private def second (edit : Norm → Norm) : Option Bool := do
+  let r ← record 1 edit
+  let who ← actor r.who
+  guard (r.exc.isEmpty && r.cond.isEmpty)
+  let isOther ← if r.what == "制定和修改除应当由全国人民代表大会制定的法律以外的其他法律" then some true
+    else if r.what == "制定和修改应当由全国人民代表大会制定的法律" then some false else none
+  return [true,false].all fun reserved => [Action.enact,.amend,.supplement].all fun a =>
+    FactStatus.ofBool (who == npcscOrgId && a != .supplement && reserved != isOther) ==
+      otherLaw npcscOrgId a (.ofBool reserved)
+
+private def third (edit : Norm → Norm) : Option Bool := do
+  let r ← record 2 edit
+  let who ← actor r.who
+  guard (r.what == "在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改" &&
+    r.exc == ["不得同该法律的基本原则相抵触"])
+  let requiresRecess ← if r.cond == ["在全国人民代表大会闭会期间"] then some true
+    else if r.cond == ["在全国人民代表大会开会期间"] then some false else none
+  let bs := [true,false]
+  return bs.all fun enacted => bs.all fun part => bs.all fun recess => bs.all fun conflict =>
+    [Action.enact,.amend,.supplement].all fun a =>
+      FactStatus.ofBool (who == npcscOrgId && a != .enact && enacted && part &&
+        recess == requiresRecess && !conflict) ==
+        npcLawChange npcscOrgId a (.ofBool enacted) (.ofBool part) (.ofBool recess) (.ofBool conflict)
+
+#guard second id == some true
+#guard second (fun r => {r with what := "制定和修改应当由全国人民代表大会制定的法律"}) == some false
+#guard second (fun r => {r with who := "全国人民代表大会"}) == some false
+#guard third id == some true
+#guard third (fun r => {r with cond := ["在全国人民代表大会开会期间"]}) == some false
+#guard third (fun r => {r with cond := []}) == none
+#guard third (fun r => {r with exc := []}) == none
+#guard npcLawChange npcscOrgId .supplement .established .established .established .undetermined == .undetermined
+#guard otherLaw npcscOrgId .enact .undetermined == .undetermined
+
+end NormSemanticsPilot.CommitteeLegislationFixtures
+end
+
+section
+namespace NormSemanticsPilot.CongressFixtures
+open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Constitution.Congress
+
+private def source (article : Nat) (path : String) :=
+  lookup ⟨constitution.law, constitution.edition, ⟨article, 0⟩, path⟩ constitution
+
+private def readUnit : String → Option ElectingUnit
+  | "省" => some .province
+  | "自治区" => some .autonomousRegion
+  | "直辖市" => some .municipality
+  | "特别行政区" => some .specialAdministrativeRegion
+  | "军队" => some .armedForces
+  | _ => none
+
+private def composition (rules : List Norm) : Option (List ElectingUnit) := do
+  let [r] := rules.filter (fun r => r.kind == .definition) | none
+  guard (r.who == "全国人民代表大会" && r.cond.isEmpty && r.exc.isEmpty && r.scope.isEmpty &&
+    r.when.isEmpty && r.amt.isEmpty && r.refs.isEmpty)
+  let some body := r.what.dropPrefix? "由" | none
+  let some units := body.dropSuffix? "选出的代表组成" | none
+  let names := (units.toString.splitOn "、").flatMap (fun name => name.splitOn "和")
+  let parsed ← names.mapM readUnit
+  guard (parsed.eraseDups.length == parsed.length)
+  return parsed
+
+-- Compare membership independently of presentation order. Both directions matter.
+private def compositionAgrees (edit : List Norm → List Norm) : Option Bool := do
+  let units ← (source 59 "1").decode (fun rules => composition (edit rules))
+  return units.all electingUnits.contains && electingUnits.all units.contains
+
+#guard compositionAgrees id = some true
+private def replaceUnits (text : String) (rs : List Norm) :=
+  rs.map fun r => if r.kind == .definition then {r with what := text} else r
+
+#guard compositionAgrees (replaceUnits "由自治区、省、直辖市、特别行政区和军队选出的代表组成") = some true
+#guard compositionAgrees (replaceUnits "由省、自治区、直辖市和军队选出的代表组成") = some false
+#guard compositionAgrees (fun rs => rs ++ (replaceUnits "由省选出的代表组成" rs).filter
+    (fun r => r.kind == .definition)) = none
+
+private def officer (index : Nat) (kind : NKind) (action : String) (rules : List Norm) : Option OrgId := do
+  let r ← rules[index]?
+  guard (r.kind == kind && r.what == action)
+  match r.who with
+  | "全国人民代表大会" => some npcOrgId
+  | "全国人民代表大会常务委员会" => some npcscOrgId
+  | _ => none
+
+example :
+    (source 59 "2").agreesWith (officer 0 .procedure "主持全国人民代表大会代表的选举")
+      Function.presideDeputyElection.holder = some true ∧
+    (source 61 "1").agreesWith (officer 0 .procedure "召集全国人民代表大会会议")
+      Function.conveneSession.holder = some true ∧
+    (source 62 "1").agreesWith (officer 6 .power "选举国家监察委员会主任")
+      Function.electSupervisionDirector.holder = some true ∧
+    (source 62 "1").agreesWith (officer 6 .power "选举国家监察委员会主任")
+      Function.conveneSession.holder = some false := by
+  simp only [source, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+private def termYears : List Norm → Option Nat
+  | [r] => if r.kind == .procedure && r.who == "全国人民代表大会" && r.what == "每届任期五年"
+    then some 5 else none
+  | _ => none
+
+example : (source 60 "1").agreesWith termYears ordinaryTermYears = some true ∧
+    (source 59 "2").agreesWith termYears ordinaryTermYears = none := by
+  simp only [source, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
+  exact ⟨rfl, rfl⟩
+
+private def proposalEvidence (necessary : Bool) (n total : Nat) (rules : List Norm) : Option Bool := do
+  let [r] := rules.filter (fun x => x.kind == .procedure && x.what == "临时召集全国人民代表大会会议") | none
+  guard (r.who == "全国人民代表大会常务委员会" &&
+    r.cond == ["全国人民代表大会常务委员会认为必要", "或者有五分之一以上的全国人民代表大会代表提议"])
+  guard (total > 0 && n ≤ total)
+  return necessary || n * 5 ≥ total
+
+example (necessary : Bool) (n total : Nat) (h : 0 < total) (le : n ≤ total) :
+    (source 61 "1").decode (proposalEvidence necessary n total) =
+      some (@decide (extraordinaryGround necessary n total) (by unfold extraordinaryGround; infer_instance)) := by
+  simp only [source, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
+  change (do
+    guard (total > 0 && n ≤ total)
+    pure (necessary || decide (total ≤ n * 5)) : Option Bool) = _
+  simp [h, le, Nat.mul_comm, extraordinaryGround, guard]
+
+example : extraordinaryGround false 20 100 ∧ ¬ extraordinaryGround false 19 100 ∧
+    extraordinaryGround true 0 100 := by simp [extraordinaryGround]
+
+-- Audit the connective independently of condition count. These are the two
+-- reviewed grounds of 61(1); an unreviewed expression has no projection.
+private def sessionConnective (conditions : List String) : Option (Bool → Bool → Bool) :=
+  let necessity := "全国人民代表大会常务委员会认为必要"
+  let proposal := "有五分之一以上的全国人民代表大会代表提议"
+  match conditions with
+  | [a, b] =>
+    if (a == necessity && b == "或者" ++ proposal) || (a == proposal && b == "或者" ++ necessity)
+    then some (· || ·)
+    else if (a == necessity && b == "并且" ++ proposal) || (a == proposal && b == "并且" ++ necessity)
+    then some (· && ·)
+    else none
+  | _ => none
+
+private def compareSessionGrounds (edit : List String → List String) : Option Bool :=
+  (source 61 "1").decode fun rules => do
+    let [r] := rules.filter (fun x => x.kind == .procedure &&
+      x.what == "临时召集全国人民代表大会会议") | none
+    guard (r.who == "全国人民代表大会常务委员会")
+    let op ← sessionConnective (edit r.cond)
+    return [false, true].all fun necessary => [false, true].all fun qualifies =>
+      let count := if qualifies then 1 else 0
+      op necessary qualifies == @decide (extraordinaryGround necessary count 5) (by unfold extraordinaryGround; infer_instance)
+
+#guard compareSessionGrounds id == some true
+#guard compareSessionGrounds (fun xs => xs.map (·.replace "或者" "并且")) == some false
+#guard compareSessionGrounds (fun xs => match xs with
+  | [a, b] => [(b.dropPrefix "或者").toString, "或者" ++ a]
+  | _ => xs) == some true
+#guard compareSessionGrounds (·.take 1) == none
+#guard compareSessionGrounds (· ++ ["另有条件"]) == none
+
+-- The extractor preserved the vote in the quotation but omitted it from cond/amt.
+-- Only the reviewed quotation can supply this missing component.
+private def extensionEvidence (readQuote : Bool) (rules : List Norm) : Option (OrgId × Bool × Nat × Nat) := do
+  let r ← rules[1]?
+  guard (r.kind == .procedure && r.who == "全国人民代表大会常务委员会" &&
+    r.what == "可以推迟选举，延长本届全国人民代表大会的任期" && r.cond == ["遇到不能进行选举的非常情况"] &&
+    r.amt == "")
+  guard (readQuote && r.quote == "如果遇到不能进行选举的非常情况，由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过，可以推迟选举，延长本届全国人民代表大会的任期。")
+  return (npcscOrgId, true, 2, 3)
+
+private theorem termParagraph :
+    source 60 "2" = .found CnLawNational.N.Constitution.S001.i_131.rules := by
+  simp only [source, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
+  rfl
+
+private theorem extension_at :
+    (source 60 "2").decode (extensionEvidence true) = some (npcscOrgId, true, 2, 3) ∧
+    (source 60 "2").decode (extensionEvidence false) = none := by
+  rw [termParagraph]
+  simp [Lookup.decode, CnLawNational.N.Constitution.S001.i_131, extensionEvidence, guard]
+
+example (actor : OrgId) (blocked : Bool) (yes members : Nat) :
+    ((source 60 "2").decode (extensionEvidence true)).any (fun (holder, needsEmergency, num, den) =>
+      actor == holder && blocked == needsEmergency && members > 0 && yes ≤ members &&
+        num * members ≤ den * yes) = mayExtendTerm actor blocked yes members := by
+  rw [extension_at.1]
+  cases blocked <;> rfl
+
+example : mayExtendTerm npcscOrgId true 4 6 ∧ !mayExtendTerm npcscOrgId true 3 6 ∧
+    !mayExtendTerm npcOrgId true 4 6 ∧ !mayExtendTerm npcscOrgId false 4 6 := by decide
+
+private def postEndYears (rules : List Norm) : Option Nat := do
+  let r ← rules[2]?
+  guard (r.kind == .procedure && r.who == "全国人民代表大会常务委员会" &&
+    r.what == "必须完成下届全国人民代表大会代表的选举" && r.cond == ["非常情况结束后一年内"] &&
+    r.when == "非常情况结束后一年内")
+  return 1
+
+example (ended elected : CnLaw.TimePeriod.Ymd) :
+    (do
+      let years ← (source 60 "2").decode postEndYears
+      let last ← ended.addYearsClamped? years
+      guard elected.valid
+      return ended.lt elected && elected.le last) = electionAfterEmergency ended elected := by
+  rw [termParagraph]
+  rfl
+
+example : electionAfterEmergency ⟨2024,2,29⟩ ⟨2024,2,28⟩ = some false ∧
+    electionAfterEmergency ⟨2024,2,29⟩ ⟨2024,2,29⟩ = some false ∧
+    electionAfterEmergency ⟨2024,2,29⟩ ⟨2025,2,28⟩ = some true ∧
+    electionAfterEmergency ⟨2024,2,29⟩ ⟨2025,3,1⟩ = some false ∧
+    electionAfterEmergency ⟨2024,2,29⟩ ⟨2025,2,29⟩ = none := by decide
+
+private def presidiumSelection (rules : List Norm) : Option OrgId := do
+  let [r] := rules | none
+  guard (r.cond == ["全国人民代表大会举行会议的时候"])
+  officer 0 .procedure "选举主席团主持会议" [r]
+
+example : (source 61 "2").agreesWith presidiumSelection Function.electSessionPresidium.holder =
+    some true ∧ presidiumMayChair npcOrgId true true ∧
+    !presidiumMayChair npcscOrgId true true ∧ !presidiumMayChair npcOrgId true false := by
+  simp only [source, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+private def advanceMonths (rules : List Norm) : Option Nat := do
+  let r ← rules[0]?
+  guard (r.kind == .procedure && r.who == "全国人民代表大会常务委员会" &&
+    r.what == "必须完成下届全国人民代表大会代表的选举" &&
+    r.cond == ["全国人民代表大会任期届满的两个月以前"] && r.when == "任期届满的两个月以前")
+  return 2
+
+example (expiry completed : CnLaw.TimePeriod.Ymd) :
+    (do
+      let months ← (source 60 "2").decode advanceMonths
+      let cutoff ← expiry.subMonthsClamped? months
+      guard completed.valid
+      return completed.le cutoff) = ordinaryElectionTimely expiry completed := by
+  rw [termParagraph]
+  rfl
+
+example : ordinaryElectionTimely ⟨2024,4,30⟩ ⟨2024,2,29⟩ = some true ∧
+    ordinaryElectionTimely ⟨2024,4,30⟩ ⟨2024,3,1⟩ = some false ∧
+    ordinaryElectionTimely ⟨2023,4,30⟩ ⟨2023,2,29⟩ = none := by decide
+
+private def minorityRequirement {Group : Type} (assessment : Group → FactStatus)
+    (rules : List Norm) : Option Prop := do
+  let r ← rules[1]?
+  guard (r.kind == .duty && r.who == "各少数民族" && r.what == "应当有适当名额的代表" &&
+    r.amt == "" && r.quote == "各少数民族都应当有适当名额的代表。")
+  return ∀ g, assessment g = .established
+
+example {Group : Type} (assessment : Group → FactStatus) :
+    (source 59 "1").decode (minorityRequirement assessment) =
+      some (minorityRepresentationSupported assessment) := by
+  simp only [source, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
+  rfl
+
+-- Omit the denominator from the actual rule's quotation, preserving its
+-- structured fields and the words “三分之二以上”. The evidence is now incomplete.
+example : ((source 60 "2").decode fun rules => extensionEvidence true
+    (rules.modify 1 fun r => {r with quote := "如果遇到不能进行选举的非常情况，由全国人民代表大会常务委员会以三分之二以上的多数通过，可以推迟选举，延长本届全国人民代表大会的任期。"})) = none := by
+  rw [termParagraph]
+  simp [Lookup.decode, CnLawNational.N.Constitution.S001.i_131, extensionEvidence, guard, List.modify]
+
+end NormSemanticsPilot.CongressFixtures
+end
+
+section
+namespace NormSemanticsPilot.LegislativeFixtures
+open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
+open CnLaw.Semantics.Constitution.LegislativePowers
+
+private def src (article : Nat) (paragraph := "1") :=
+  lookup ⟨constitution.law, constitution.edition, ⟨article, 0⟩, paragraph⟩ constitution
+
+private def clean (r : Norm) := r.exc.isEmpty && r.cond.isEmpty && r.scope.isEmpty &&
+  r.when.isEmpty && r.refs.isEmpty
+
+private def grant (label : String) (rs : List Norm) : Option (OrgId × List Function) := do
+  let [r] := rs.filter (fun n => n.quote.startsWith label) | none
+  guard (clean r && r.amt.isEmpty && r.kind == .power)
+  let actor ← match r.who with
+    | "全国人民代表大会" => some npcOrgId
+    | "全国人民代表大会常务委员会" => some npcscOrgId
+    | _ => none
+  let actions ← match r.what with
+    | "修改宪法" => some [.amendConstitution]
+    | "监督宪法的实施" => some [.superviseImplementation]
+    | "制定和修改刑事、民事、国家机构的和其他的基本法律" => some [.enactBasicLaw, .amendBasicLaw]
+    | _ => none
+  return (actor, actions)
+
+private def agrees (label : String) (actions : List Function) : Bool := Id.run do
+  let some (actor, extracted) := (src 62).decode (grant label) | return false
+  return decide (actions = extracted) && actions.all (fun f => holder f == some actor)
+
+#guard agrees "（一）" [.amendConstitution] && agrees "（二）" [.superviseImplementation] &&
+  agrees "（三）" [.enactBasicLaw, .amendBasicLaw]
+#guard !agrees "（二）" [.amendConstitution]
+#guard !agrees "（三）" [.enactBasicLaw]
+
+private def proposal (byCommittee : Bool) (n total : Nat) : List Norm → Option Bool
+  | [r] => do
+    guard (clean r && r.kind == .procedure && r.what == "提议修改宪法" &&
+      r.who == "全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表" &&
+      r.amt == "五分之一以上")
+    return byCommittee || (total > 0 && n ≤ total && total ≤ n * 5)
+  | _ => none
+
+example (committee : Bool) (n total : Nat) :
+    (src 64).decode (proposal committee n total) = some (amendmentProposal committee n total) := by
+  simp only [src, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
+  unfold amendmentProposal
+  rw [Nat.mul_comm 5 n]
+  rfl
+
+private def vote (readQuote : Bool) (yes total : Nat) : List Norm → Option Bool
+  | [r] => do
+    guard (clean r && r.kind == .procedure)
+    let valid := total > 0 && yes ≤ total
+    if r.who == "全国人民代表大会" && r.what == "以全体代表的过半数通过法律和其他议案" &&
+        r.amt == "过半数" then return valid && 2 * yes > total
+    guard (readQuote && r.quote == "宪法的修改，由全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表提议，并由全国人民代表大会以全体代表的三分之二以上的多数通过。")
+    return valid && 3 * yes ≥ 2 * total
+  | _ => none
+
+#guard (src 64).decode (vote false 4 6) = none
+#guard (src 64).agreesWith (vote true 4 6) (adoptedByVote .constitutionalAmendment npcOrgId 4 6) = some true
+#guard (src 64).decode (vote true 3 6) = some false
+#guard (src 64 "2").agreesWith (vote false 3 6) (adoptedByVote .lawOrOtherBill npcOrgId 3 6) = some true
+#guard (src 64 "2").decode (vote false 4 6) = some true
+#guard adoptedByVote .constitutionalAmendment npcscOrgId 4 6 = false
+
+private def articleLines (heading nextHeading : String) : Option (List String) := do
+  let text := include_str "../corpus/constitution-history/edition-2018.txt"
+  let [_, tail] := text.splitOn heading | none
+  let [body, _] := tail.splitOn nextHeading | none
+  return (body.trimAscii.toString.splitOn "\n").filter (!·.isEmpty)
+
+private def grantQuote (label : String) : Option Bool := do
+  let lines ← articleLines "第六十二条" "第六十三条"
+  let [line] := lines.filter (·.startsWith label) | none
+  let rules ← (src 62).decode some
+  let [r] := rules.filter (fun n => n.quote.startsWith label) | none
+  return r.quote == line
+
+#guard ["（一）", "（二）", "（三）"].all (fun label => grantQuote label == some true)
+#guard (do
+  let lines ← articleLines "第六十四条　" "第六十五条"
+  let [a] ← (src 64).decode some | none
+  let [b] ← (src 64 "2").decode some | none
+  return lines == [a.quote, b.quote]) = some true
+
+namespace Listed
+open CnLaw.Semantics.Constitution.ListedPowers
+
+private def record (label : String) (rules : List Norm) : Option Norm := do
+  let [r] := rules.filter (fun n => n.quote.startsWith label) | none
+  guard (clean r && r.amt.isEmpty && r.kind == .power && r.who == "全国人民代表大会")
+  return r
+
+private def subjects : String → Option (List Subject)
+  | "国民经济和社会发展计划和计划执行情况的报告" => some [.developmentPlan, .planExecutionReport]
+  | "国家的预算和预算执行情况的报告" => some [.stateBudget, .budgetExecutionReport]
+  | "全国人民代表大会常务委员会不适当的决定" => some [.standingCommitteeDecision]
+  | "省、自治区和直辖市的建置" => some [.provinceEstablishment, .autonomousRegionEstablishment, .municipalityEstablishment]
+  | "特别行政区的设立及其制度" => some [.sarEstablishment, .sarSystem]
+  | "战争和和平的问题" => some [.warAndPeace]
+  | _ => none
+
+private def decodeListed (label : String) (rs : List Norm) : Option (List Action × List Subject) := do
+  let r ← record label rs
+  let verbs : List (String × List Action) :=
+    [("审查和批准", [.examine, .approve]), ("改变或者撤销", [.change, .revoke]),
+     ("批准", [.approve]), ("决定", [.decide])]
+  let [(actions, rest)] := verbs.filterMap (fun (verb, actions) =>
+    (r.what.dropPrefix? verb).map fun rest => (actions, rest.toString)) | none
+  return (actions, ← subjects rest)
+
+private def rows : List (String × List Action × List Subject) :=
+  [("（十）", [.examine,.approve], [.developmentPlan,.planExecutionReport]),
+   ("（十一）", [.examine,.approve], [.stateBudget,.budgetExecutionReport]),
+   ("（十二）", [.change,.revoke], [.standingCommitteeDecision]),
+   ("（十三）", [.approve], [.provinceEstablishment,.autonomousRegionEstablishment,.municipalityEstablishment]),
+   ("（十四）", [.decide], [.sarEstablishment,.sarSystem]),
+   ("（十五）", [.decide], [.warAndPeace])]
+
+#guard rows.all fun (label, actions, objects) =>
+  (src 62).agreesWith (decodeListed label) (actions, objects) == some true &&
+  actions.all (fun a => objects.all (fun o => listed npcOrgId a o .established == .established))
+#guard (src 62).agreesWith (decodeListed "（十）")
+    ([.examine,.approve], [.stateBudget,.budgetExecutionReport]) = some false
+#guard listed npcOrgId .approve .sarEstablishment .established = .negated
+#guard listed npcOrgId .change .standingCommitteeDecision .undetermined = .undetermined
+#guard listed npcscOrgId .revoke .standingCommitteeDecision .established = .negated
+
+private def completeQuotes (edit : List Norm → List Norm) : Option Bool := do
+  let _ :: items ← articleLines "第六十二条" "第六十三条" | none
+  let rs ← (src 62).decode some
+  return (edit rs).map Norm.quote == items
+
+#guard completeQuotes id = some true
+#guard completeQuotes (fun rs => rs.filter (fun r => !r.quote.startsWith "（十三）")) = some false
+#guard completeQuotes (fun rs => rs ++ rs.filter (fun r => r.quote.startsWith "（十三）")) = some false
+
+#guard (src 62).decode (fun rs => (record "（十六）" rs).map Norm.what) =
+    some "应当由最高国家权力机关行使的其他职权"
+-- Synthetic assessment applies to one named matter only; the residual text grants
+-- no answer about either test matter on its own.
+private def assessed (m : String) : FactStatus :=
+  if m == "fixture-A" then .established else .undetermined
+#guard otherPower npcOrgId "fixture-A" none = .undetermined
+#guard otherPower npcOrgId "fixture-A" (some assessed) = .established
+#guard otherPower npcOrgId "fixture-B" (some assessed) = .undetermined
+#guard otherPower npcscOrgId "fixture-A" (some assessed) = .negated
+
+end Listed
+end NormSemanticsPilot.LegislativeFixtures
+end
+
+section
+/-! Reviewed 2018 personnel clauses. Item labels in the source quotation identify the
+record independently of generated list order. Decode the extracted fields separately. -/
+namespace NormSemanticsPilot.PersonnelFixtures
+open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
+open CnLaw.Semantics.Constitution.Personnel
+
+private def actorId : String → Option OrgId
+  | "全国人民代表大会" => some npcOrgId
+  | "全国人民代表大会常务委员会" => some npcscOrgId
+  | _ => none
+
+private def nominator : String → Option Nominator
+  | "中华人民共和国主席" => some .president
+  | "国务院总理" => some .premier
+  | "中央军事委员会主席" => some .militaryChair
+  | _ => none
+
+private def readOffice : String → Option Office
+  | "中华人民共和国主席" => some .president
+  | "副主席" => some .vicePresident
+  | "国务院总理" => some .premier
+  | "国务院副总理" | "副总理" => some .vicePremier
+  | "国务委员" => some .stateCouncillor
+  | "各部部长" => some .minister
+  | "各委员会主任" => some .commissionDirector
+  | "审计长" => some .auditorGeneral
+  | "秘书长" => some .secretaryGeneral
+  | "中央军事委员会主席" => some .militaryChair
+  | "中央军事委员会其他组成人员" => some .militaryMember
+  | "国家监察委员会主任" => some .supervisionDirector
+  | "最高人民法院院长" => some .courtPresident
+  | "最高人民检察院检察长" => some .procuratorGeneral
+  | _ => none
+
+private def officeList (actor : OrgId) (action : Action) (who : Option Nominator)
+    (text : String) : Option (List Power) := do
+  -- Prefer a complete office name (including the 和 in 中华人民共和国).
+  -- Interpret a conjunction only if each member is itself a recognized office.
+  let groups ← (text.splitOn "、").mapM fun name => do
+    if let some office := readOffice name then return [office]
+    (name.splitOn "和").mapM readOffice
+  let offices := groups.flatten
+  return offices.map (fun office => ⟨actor, action, office, who⟩)
+
+private def clause (actor : OrgId) (s : String) : Option (List Power) := do
+  if let some offices := s.dropPrefix? "选举" then return ← officeList actor .elect none offices.toString
+  if let some offices := s.dropPrefix? "罢免" then return ← officeList actor .remove none offices.toString
+  let some rest := s.dropPrefix? "根据" | none
+  let [who, object] := rest.toString.splitOn "的提名，决定" | none
+  let some offices := object.dropSuffix? "的人选" | none
+  officeList actor .decideNominee (some (← nominator who)) offices.toString
+
+private def powers (label : String) (rules : List Norm) : Option (List Power) := do
+  let [r] := rules.filter (fun r => r.quote.startsWith label) | none
+  guard (r.kind == .power && r.cond.isEmpty && r.exc.isEmpty && r.scope.isEmpty &&
+    r.when.isEmpty && r.amt.isEmpty && r.refs.isEmpty)
+  let actor ← actorId r.who
+  return (← (r.what.splitOn "；").mapM (clause actor)).flatten
+
+private def project (label : String) (office : Office) (rules : List Norm) : Option Power := do
+  let [p] := (← powers label rules).filter (fun p => decide (p.office = office)) | none
+  return p
+
+private def source (article : Nat) :=
+  lookup ⟨constitution.law, constitution.edition, ⟨article, 0⟩, "1"⟩ constitution
+
+-- The complete lists are checked, so losing or adding any office changes the result.
+private def families : List (String × String × List Office) :=
+  [("（四）", "（一）", [.president, .vicePresident]),
+   ("（五）", "（二）", [.premier, .vicePremier, .stateCouncillor, .minister,
+     .commissionDirector, .auditorGeneral, .secretaryGeneral]),
+   ("（六）", "（三）", [.militaryChair, .militaryMember]),
+   ("（七）", "（四）", [.supervisionDirector]),
+   ("（八）", "（五）", [.courtPresident]),
+   ("（九）", "（六）", [.procuratorGeneral])]
+
+#guard families.all fun (pick, dismiss, offices) =>
+  (source 62).agreesWith (powers pick) (offices.map selection) == some true &&
+  (source 63).agreesWith (powers dismiss) (offices.map removal) == some true
+
+#guard (source 62).agreesWith (project "（五）" .premier) (selection .premier) = some true ∧
+    (source 62).agreesWith (project "（七）" .supervisionDirector) (selection .supervisionDirector) = some true ∧
+    (source 63).agreesWith (project "（二）" .premier) (removal .premier) = some true ∧
+    (source 63).agreesWith (project "（四）" .supervisionDirector) (removal .supervisionDirector) = some true
+
+#guard (source 62).agreesWith (project "（五）" .premier)
+    {selection .premier with nomination := some .premier} = some false ∧
+    (source 62).agreesWith (project "（五）" .premier) {selection .premier with action := .elect} = some false ∧
+    (source 63).agreesWith (project "（四）" .supervisionDirector)
+      {removal .supervisionDirector with actor := npcscOrgId} = some false ∧
+    (source 62).agreesWith (project "（七）" .premier) (selection .premier) = none
+
+-- Item 5 retains the nomination inside what. Its separate condition list is empty.
+#guard (source 62).decode (fun rules => do
+  let [r] := rules.filter (fun r => r.quote.startsWith "（五）") | none
+  return r.cond) = some []
+
+-- Change only the data under test. The common verifier must follow the new
+-- nominator and refuse an unqualified decision when the nomination is omitted.
+private def withDecisionText (text : String) (rules : List Norm) :=
+  rules.map (fun r => if r.quote.startsWith "（五）" then { r with what := text } else r)
+
+#guard (source 62).decode (fun rs => project "（五）" .premier
+    (withDecisionText "根据国务院总理的提名，决定国务院总理的人选" rs)) =
+      some {selection .premier with nomination := some .premier}
+#guard (source 62).decode (fun rs => project "（五）" .premier
+    (withDecisionText "决定国务院总理的人选" rs)) = none
+
+private def changedPremierAgrees (edit : Norm → Norm) : Option Bool := do
+  let actual ← (source 62).decode fun rules => project "（五）" .premier
+    (rules.map fun r => if r.quote.startsWith "（五）" then edit r else r)
+  return decide (actual = selection .premier)
+
+#guard changedPremierAgrees id = some true
+#guard changedPremierAgrees (fun r => {r with cond := ["新增前提"]}) = none
+#guard changedPremierAgrees (fun r => {r with exc := ["新增例外"]}) = none
+#guard changedPremierAgrees (fun r => {r with scope := "新增范围"}) = none
+
+private def wrongEdition := lookup ⟨constitution.law, "2004-03-14", ⟨62, 0⟩, "1"⟩ constitution
+example : wrongEdition = .unavailableEdition := rfl
+example : wrongEdition.agreesWith (project "（五）" .premier) (selection .premier) = none := rfl
+
+example : (selection .premier).nominationEvidence (fun _ => .undetermined) = .undetermined := rfl
+
+#guard (source 62).decode (fun rs => powers "（五）"
+    (withDecisionText "根据中华人民共和国主席的提名，决定国务院总理的人选；未解析的另一项职权" rs)) = none
+#guard (source 63).decode (powers "（七）") = none
+
+-- Independent source channel: use article boundaries and the item label to
+-- read each edition's actual line from the digest-checked corpus.
+private def seventh (text : String) : Option String := do
+  let [_, rest] := text.splitOn "第六十二条" | none
+  let [body, _] := rest.splitOn "第六十三条" | none
+  let [line] := (body.splitOn "\n").filter (·.startsWith "（七）") | none
+  return line
+
+private def oldLine := seventh (include_str "../corpus/constitution-history/edition-2004.txt")
+private def currentLine := seventh (include_str "../corpus/constitution-history/edition-2018.txt")
+
+private def quoteTrial (replacement : Option String) : Option (Bool × Bool) := do
+  let expected ← currentLine
+  let rules ← (source 62).decode some
+  let updated := rules.map fun r =>
+    if r.quote.startsWith "（七）" then {r with quote := replacement.getD r.quote} else r
+  let [r] := updated.filter (fun n => n.quote.startsWith "（七）") | none
+  let p ← project "（七）" .supervisionDirector updated
+  return (decide (p = selection .supervisionDirector), r.quote == expected)
+
+#guard oldLine = some "（七）选举最高人民法院院长；"
+#guard currentLine = some "（七）选举国家监察委员会主任；"
+#guard quoteTrial none = some (true, true)
+#guard quoteTrial oldLine = some (true, false)
+
+end NormSemanticsPilot.PersonnelFixtures
+end
+
+section
+/-! Dated evidence audit. The 2018 Constitution and the Electoral Law as amended
+on 2020-10-17 are examined together on 2020-10-18, its first effective day. -/
+namespace NormSemanticsPilot.RepresentationEvidence
+open CnLaw CnLaw.Organization CnLaw.Semantics.Constitution.Congress
+open CnLaw.Interpretation
+
+private def representation := lookup ⟨constitution.law, constitution.edition, ⟨59,0⟩, "1"⟩ constitution
+#guard representation.decode (fun rules => do
+  let [r] := rules.filter (fun r => r.kind == .duty && r.who == "各少数民族") | none
+  return (r.what, r.amt, r.quote)) =
+    some ("应当有适当名额的代表", "", "各少数民族都应当有适当名额的代表。")
+
+private def minimum (rules : List Norm) : Option Nat := do
+  let [r] := rules.filter (fun r => r.who == "人口特少的民族") | none
+  guard (r.kind == .right && r.what == "至少应有代表一人" && r.amt == "至少一人" &&
+    r.quote == "人口特少的民族，至少应有代表一人。" &&
+    r.cond.isEmpty && r.exc.isEmpty && r.scope.isEmpty)
+  return 1
+
+private def floorOnReviewedDay (day : Nat) : Option Nat := do
+  guard (day == 20201018)
+  (lookup ⟨electoral.law, electoral.edition, ⟨18,0⟩, "1"⟩ electoral).decode minimum
+
+-- This predicate evaluates only the applicable statutory floor. Qualification
+-- as a very small population is externally established, as is the seat count.
+private def meetsFloor (floor : Option Nat) (qualifies : FactStatus) (seats : Option Nat) : FactStatus :=
+  match floor, qualifies, seats with
+  | some n, .established, some k => FactStatus.ofBool (n ≤ k)
+  | _, _, _ => .undetermined
+
+#guard floorOnReviewedDay 20201018 = some 1
+#guard meetsFloor (floorOnReviewedDay 20201017) .established (some 1) = .undetermined
+#guard meetsFloor (floorOnReviewedDay 20201018) .undetermined (some 1) = .undetermined
+#guard meetsFloor (floorOnReviewedDay 20201018) .established none = .undetermined
+#guard meetsFloor (floorOnReviewedDay 20201018) .established (some 0) = .negated
+#guard meetsFloor (floorOnReviewedDay 20201018) .established (some 1) = .established
+#guard meetsFloor (floorOnReviewedDay 20201018) .established (some 2) = .established
+
+-- Reverse audit of the actual public Art. 59 model. An established floor alone
+-- supplies no all-things-considered assessment of appropriateness for every group.
+example : ¬ minorityRepresentationSupported (fun _ : Unit => .undetermined) := by
+  intro h
+  cases h ()
+example : minorityRepresentationSupported (fun _ : Unit => .established) := fun _ => rfl
+
+-- The National People's Congress is the institution receiving the deputies.
+-- Its Standing Committee distributes seats. The qualification for the floor
+-- remains an external fact. Read the two sentences together.
+open CnLaw.Semantics.OrganizationAuthority in
+private def scopedFloor (edition : String) (target : Option OrgId)
+    (edit : List Norm → List Norm) : Option Bool := do
+  let recipient ← target
+  let organ ← representation.decode fun rs => do
+    let [r] := rs.filter (fun r => r.kind == .definition) | none
+    guard (r.who == "全国人民代表大会" && r.what == "由省、自治区、直辖市、特别行政区和军队选出的代表组成")
+    return npcOrgId
+  let rules ← (lookup ⟨electoral.law, edition, ⟨18,0⟩, "1"⟩ electoral).decode (some ∘ edit)
+  let [allocation] := rules.filter (fun r => r.kind == .duty) | none
+  guard (rules.length == 2 && allocation.scope == "全国少数民族" &&
+    allocation.who == "全国人民代表大会常务委员会" && allocation.exc.isEmpty &&
+    allocation.cond.isEmpty && allocation.refs.isEmpty && allocation.when.isEmpty && allocation.amt.isEmpty &&
+    allocation.what == "参照各少数民族的人口数和分布等情况，分配给各省、自治区、直辖市的人民代表大会选出全国少数民族应选全国人民代表大会代表" &&
+    allocation.quote == "全国少数民族应选全国人民代表大会代表，由全国人民代表大会常务委员会参照各少数民族的人口数和分布等情况，分配给各省、自治区、直辖市的人民代表大会选出。")
+  let bound ← minimum rules
+  guard (bound == 1)
+  return organ == recipient
+
+open CnLaw.Semantics.OrganizationAuthority in
+#guard scopedFloor electoral.edition (some npcOrgId) id == some true
+open CnLaw.Semantics.OrganizationAuthority in
+#guard scopedFloor electoral.edition (some npcOrgId) List.reverse == some true
+open CnLaw.Semantics.OrganizationAuthority in
+#guard scopedFloor electoral.edition (some npcscOrgId) id == some false
+open CnLaw.Semantics.OrganizationAuthority in
+#guard scopedFloor "" (some npcOrgId) id == none
+#guard scopedFloor electoral.edition none id == none
+open CnLaw.Semantics.OrganizationAuthority in
+#guard scopedFloor electoral.edition (some npcOrgId) (List.filter (fun r => r.kind != .duty)) == none
+
+-- Art. 59(2) supplies a second actor anchor. Presiding over elections
+-- and allocating seats are different functions of the same committee.
+private def presiding := lookup ⟨constitution.law, constitution.edition, ⟨59,0⟩, "2"⟩ constitution
+
+private def sameCommittee (edit : Norm → Norm) : Option Bool := do
+  let [chair] ← presiding.decode some | none
+  guard (chair.kind == .procedure && chair.what == "主持全国人民代表大会代表的选举" &&
+    chair.quote == "全国人民代表大会代表的选举由全国人民代表大会常务委员会主持。")
+  let rules ← (lookup ⟨electoral.law, electoral.edition, ⟨18,0⟩, "1"⟩ electoral).decode some
+  let [alloc] := rules.filter (fun r => r.kind == .duty) | none
+  let identify := fun name =>
+    if name == "全国人民代表大会常务委员会" then some CnLaw.Semantics.OrganizationAuthority.npcscOrgId
+    else if name == "全国人民代表大会" then some CnLaw.Semantics.OrganizationAuthority.npcOrgId
+    else none
+  let presidingActor ← identify chair.who
+  let allocatingActor ← identify (edit alloc).who
+  return presidingActor == Function.presideDeputyElection.holder && allocatingActor == presidingActor
+
+#guard sameCommittee id == some true
+#guard sameCommittee (fun r => {r with who := "全国人民代表大会"}) == some false
+#guard sameCommittee (fun r => {r with who := ""}) == none
+
+-- Combined projection, with the identical edited allocation record used by
+-- both checks. Unreviewed duties and scope strings have no supported decoding.
+open CnLaw.Semantics.OrganizationAuthority in
+private def allocationRole (edition : String) (target : Option OrgId)
+    (edit : Norm → Norm) : Option Bool := do
+  let scopeMatches ← scopedFloor edition target (List.map (fun r => if r.kind == .duty then edit r else r))
+  let sharedActor ← sameCommittee edit
+  return scopeMatches && sharedActor
+
+open CnLaw.Semantics.OrganizationAuthority in
+#guard allocationRole electoral.edition (some npcOrgId) id == some true
+open CnLaw.Semantics.OrganizationAuthority in
+#guard allocationRole electoral.edition (some npcOrgId)
+  (fun r => {r with what := "全国人民代表大会常务委员会组成人员的名额"}) == none
+open CnLaw.Semantics.OrganizationAuthority in
+#guard allocationRole electoral.edition (some npcOrgId)
+  (fun r => {r with scope := "全国人民代表大会常务委员会"}) == none
+open CnLaw.Semantics.OrganizationAuthority in
+#guard allocationRole electoral.edition (some npcOrgId)
+  (fun r => {r with what := "全国人民代表大会常务委员会组成人员的名额", scope := "全国人民代表大会常务委员会"}) == none
+open CnLaw.Semantics.OrganizationAuthority in
+#guard allocationRole "" (some npcOrgId) id == none
+open CnLaw.Semantics.OrganizationAuthority in
+#guard allocationRole electoral.edition (some npcscOrgId) id == some false
+
+-- Synthetic only: two expressly stipulated, equally admissible readings, with
+-- distinct fixture source tags. Neither is asserted as an interpretation of Art. 59.
+private def reading (tag : String) (threshold : Nat) : Candidate Nat :=
+  { id := tag, provisionId := "fixture:threshold", methods := [.literal],
+    basis := {kind := .doctrinalOpinion, sourceTitle := tag, effectiveDate := some 20200101,
+              scopeNote := "synthetic only"}, status := .admissibleOpen,
+    applies := fun _ => True, holds := fun seats => threshold ≤ seats }
+
+private def loose := reading "synthetic-source-A" 1
+private def strict := reading "synthetic-source-B" 2
+
+private theorem diverge : loose.holds 1 ∧ ¬ strict.holds 1 := by
+  simp [loose, strict, reading]
+example (outcome : Prop) : ¬ ConclusionAt [loose, strict] 20201018 1 outcome := by
+  intro h
+  have a := h.2 loose (by simp) (by exact ⟨rfl, rfl, trivial⟩)
+  have b := h.2 strict (by simp) (by exact ⟨rfl, rfl, trivial⟩)
+  exact diverge.2 (b.mpr (a.mp diverge.1))
+
+-- Separate synthetic statute, not authority for constitutional representation quotas.
+open CnLaw.InterpretiveAuthority
+private def instrument : InterpretiveAuthorization :=
+  { basis := {kind := .legislativeInterpretation, sourceTitle := "synthetic statute instrument",
+              documentNumber := "fixture-A", effectiveDate := some 20201018}
+    issuer := .npcStanding, matter := .statuteMeaning
+    procedure := {publishedAsOfficialGazette := true, formIsRecognized := true, documentNumber := "fixture-A", documentNumberIssuer := some .npcStanding, numberMatchesForm := true}
+    publication := ⟨20201018, 20201018, 20201018, none⟩
+    issuerVerified := .established, textVerified := .established, factsVerified := .established }
+
+private def bindingChoices (proof : Option InterpretiveAuthorization) (day : Nat) : List String := Id.run do
+  let some a := proof | return []
+  let bound := {loose with basis := instrument.basis}
+  return ([bound, strict].filter fun c =>
+    (AuthorizedCandidate.mk a c).authorizedForConclusion day).map Candidate.id
+
+#guard bindingChoices (some instrument) 20201018 = [loose.id]
+#guard bindingChoices none 20201018 = []
+#guard bindingChoices (some {instrument with issuerVerified := .undetermined}) 20201018 = []
+#guard bindingChoices (some instrument) 20201017 = []
+
+private def boundReading : AuthorizedCandidate Nat :=
+  ⟨instrument, {loose with basis := instrument.basis}⟩
+private def otherReading : AuthorizedCandidate Nat := ⟨instrument, strict⟩
+
+-- The authorized-conclusion API also checks eligibility in this case.
+example : AuthorizedConclusionAt [boundReading, otherReading] 20201018 1 True := by
+  constructor
+  · exact ⟨boundReading, by simp, rfl, ⟨rfl, rfl, trivial⟩⟩
+  · intro ac hmem hbinding _
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
+    rcases hmem with rfl | rfl
+    · exact ⟨fun _ => trivial, fun _ => diverge.1⟩
+    · contradiction
+
+end NormSemanticsPilot.RepresentationEvidence
+end
+
+section
+namespace NormSemanticsPilot.CommitteeTermFixtures
+open CnLaw CnLaw.Organization CnLaw.Semantics.Constitution.StandingCommitteeTerm
+
+private def src (article : Nat) (path : String) :=
+  lookup ⟨constitution.law, constitution.edition, ⟨article, 0⟩, path⟩ constitution
+
+private def title : String → Option Office
+  | "委员长" => some .chair
+  | "副委员长" => some .viceChair
+  | "秘书长" => some .secretaryGeneral
+  | "委员" => some .member
+  | _ => none
+
+-- The snapshot separates each Art. 65 office onto its own path.
+private def officeAt (path : String) : Option Office := (src 65 path).decode fun rs => do
+  let [r] := rs | none
+  guard (r.kind == .definition && r.who == "全国人民代表大会常务委员会" &&
+    r.cond.isEmpty && r.exc.isEmpty && r.scope.isEmpty)
+  let some office := r.what.dropPrefix? "组成人员包括" | none
+  title ((office.dropSuffix? "若干人").getD office).toString
+
+#guard ["2","3","4","5"].mapM officeAt =
+    some [.chair,.viceChair,.secretaryGeneral,.member]
+#guard officeAt "6" = none
+
+private def termLimit (o : Office) (n : Nat) : List Norm → Option Bool
+  | [r] => do
+    guard (r.kind == .prohibition && r.what == "连续任职不得超过两届" &&
+      r.when == "连续任职" && r.amt == "两届" && r.cond.isEmpty && r.exc.isEmpty && r.scope.isEmpty)
+    let covered ← (r.who.splitOn "、").mapM title
+    guard (covered.contains o)
+    return n ≤ 2
+  | _ => none
+
+#guard [Office.chair,.viceChair,.secretaryGeneral,.member].all fun o =>
+  [2,3].all fun n => (src 66 "2").decode (termLimit o n) == withinConsecutiveLimit o n
+
+private def continuation (elected : FactStatus) (committee congress : Nat) : List Norm → Option (Bool × FactStatus)
+  | [r] => do
+    guard (r.kind == .procedure && r.who == "全国人民代表大会常务委员会" &&
+      r.what == "每届任期同全国人民代表大会每届任期相同，行使职权到下届全国人民代表大会选出新的常务委员会为止" &&
+      r.when == "每届" && r.exc.isEmpty && r.cond.isEmpty && r.scope.isEmpty)
+    return (committee == congress, elected.not)
+  | _ => none
+
+private theorem termAnchor : src 66 "1" = .found CnLawNational.N.Constitution.S001.i_146.rules := by
+  simp only [src, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
+  rfl
+
+example (e : FactStatus) (a b : Nat) : (src 66 "1").decode (continuation e a b) =
+    some (sameTerm a b, outgoingContinues e) := by
+  rw [termAnchor]
+  simp [Lookup.decode, CnLawNational.N.Constitution.S001.i_146, continuation, guard,
+    sameTerm, outgoingContinues]
+
+#guard outgoingContinues .undetermined = .undetermined
+#guard outgoingContinues .established = .negated
+#guard outgoingContinues .negated = .established
+
+-- Only the duty, actor, allocation criterion and absence of qualifications
+-- are projected. Neither a seat count nor an assessment is extracted here.
+private def allocationDuty (edit : Norm → Norm) : Option Bool :=
+  (src 65 "6").decode fun rs => do
+    let [n] := rs | none
+    let r := edit n
+    guard (r.who == "全国人民代表大会常务委员会" &&
+      r.what == "组成人员中应当有适当名额的少数民族代表" && r.amt == "适当名额" &&
+      r.cond.isEmpty && r.exc.isEmpty && r.scope.isEmpty && r.refs.isEmpty && r.when.isEmpty)
+    return r.kind == .duty
+
+#guard allocationDuty id == some true
+#guard allocationDuty (fun r => {r with kind := .prohibition}) == some false
+#guard allocationDuty (fun r => {r with amt := "一名"}) == none
+#guard minorityAllocationCompliance .undetermined == .undetermined
+#guard minorityAllocationCompliance .established == .established
+#guard minorityAllocationCompliance .negated == .negated
+
+open CnLaw.Semantics.OrganizationAuthority in
+private def memberPower (edit : Norm → Norm) : Option Bool := (src 65 "7").decode fun rs => do
+  let [n] := rs | none
+  let r := edit n
+  guard (r.kind == .power && r.what == "选举并有权罢免全国人民代表大会常务委员会的组成人员" &&
+    r.exc.isEmpty && r.cond.isEmpty && r.scope.isEmpty && r.when.isEmpty && r.amt.isEmpty && r.refs.isEmpty)
+  let who ← if r.who == "全国人民代表大会" then some npcOrgId
+    else if r.who == "全国人民代表大会常务委员会" then some npcscOrgId else none
+  return electsOrMayRemoveMembers who npcscOrgId
+
+#guard memberPower id == some true
+#guard memberPower (fun r => {r with who := "全国人民代表大会常务委员会"}) == some false
+#guard memberPower (fun r => {r with who := ""}) == none
+
+end NormSemanticsPilot.CommitteeTermFixtures
+end
+
+section
+/-! 2018年宪法修正案第52条的局部条号沿革。旧版以外部版本地址标注；
+2018年版另从全国抽取数据回读。法源、手工核对范围及未决问题见专题说明。 -/
+namespace NormSemanticsPilot.SupervisionCommissionHistory
+
+open CnLaw CnLaw.Semantics.Constitution.SupervisionCommissions
+
+-- An empty predecessor lookup also succeeds when the addition record is missing.
+example : ⟨[], [firstParagraph after2018 124]⟩ ∈ amendment.changes := by decide
+
+private def sourceText (article : Nat) (path : String) : Option String :=
+  match lookup ⟨"cn_01_001", "2018-03-11", ⟨article, 0⟩, path⟩ constitution with
+  | .found [r] => some r.quote
+  | _ => none
+
+-- 路径 "7" 是全国数据的定位键，包含逐项拆分的列表行。
+example : sourceText 124 "1" = some "中华人民共和国设立国家监察委员会和地方各级监察委员会。" ∧
+    sourceText 124 "7" = some "监察委员会的组织和职权由法律规定。" ∧
+    sourceText 129 "1" = some "中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。" := by
+  simp only [sourceText, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
+  exact ⟨rfl, rfl, rfl⟩
+
+example : sourceText 124 "6" = some
+    "监察委员会主任每届任期同本级人民代表大会每届任期相同。国家监察委员会主任连续任职不得超过两届。" := by
+  simp only [sourceText, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
+  rfl
+
+example : ¬ directorTermWithinArt124 .national 5 5 3 ∧ directorTermWithinArt124 .local 5 5 3 := by
+  rw [nationalTerm_iff, localTerm_iff]
+  decide
+
+end NormSemanticsPilot.SupervisionCommissionHistory
+end
+
+section
+/-! 2023年《立法法》第105条第1款。全国性法律就同一事项的新一般规定与旧特别规定不一致且
+不能确定如何适用时的裁决权限。此为法定职权，无委托或地方辖区要件。
+固定核查日为本版施行日；个案事实由调用者提供。 -/
+namespace NormSemanticsPilot.OrganizationAuthority
+
+open CnLaw CnLaw.Organization CnLaw.Semantics.Legislation CnLaw.Semantics.OrganizationAuthority
+
+private def provision : Provision := ⟨"cn_02_035", "2023-03-13", ⟨105, 0⟩, "1"⟩
+
+private def extractedWho : Option String :=
+  match lookup provision legislation2023 with
+  | .found [r] => if r.kind == .power then some r.who else none
+  | _ => none
+
+private theorem source_actor : extractedWho = some "全国人民代表大会常务委员会" := by
+  simp only [extractedWho, lookup, provision, legislation2023, CnLawNational.N.Constitutional.S035.items,
+    List.filter_append]
+  decide
+
+-- The source-side identification is specific to this reviewed paragraph and edition.
+-- Require the exact actor on the active official record; no alias or substring search.
+private def sourceActor : Option OrgId :=
+  match resolveOrgAt empiricalOrgs npcscOrgId legislationEffectiveDay, extractedWho with
+  | .active rec, some who => if rec.name == who then some rec.org else none
+  | _, _ => none
+
+private theorem source_identified : sourceActor = some npcscOrgId := by
+  unfold sourceActor
+  rw [source_actor]
+  decide
+
+private def modelActor (route : Outcome) : Option OrgId :=
+  match route with
+  | .refer a => orgIdOfConflictAuthority a
+  | _ => none
+
+private def expectedActor := modelActor (referral (some .oldSpecialNewGeneralLaws))
+
+private inductive Finding where
+  | supported | authorityUnresolved | differentActors | actorUnresolved
+  deriving DecidableEq
+
+-- Identity compares the two identified actors. Authority evidence comes independently
+-- from the existing referral model on supplied facts; missing facts remain open.
+private def compareActors (source modeled : Option OrgId) (evidence : Outcome) : Finding :=
+  match source, modeled with
+  | some a, some b =>
+    if a != b then .differentActors
+    else if modelActor evidence == some b then .supported else .authorityUnresolved
+  | _, _ => .actorUnresolved
+
+private def establishedRoute :=
+  art105Laws true true true ⟨some .left, some .right⟩
+
+example : compareActors sourceActor expectedActor establishedRoute = .supported := by
+  rw [source_identified]
+  decide
+
+example : compareActors sourceActor expectedActor (referral none) = .authorityUnresolved := by
+  rw [source_identified]
+  decide
+
+-- Negative control: substitute the State Council from the existing administrative-regulation
+-- route for the actor of paragraph 1. This tests distinct IDs, not a reported extraction error.
+example : compareActors sourceActor (modelActor (referral (some .oldSpecialNewGeneralAdmin)))
+    establishedRoute = .differentActors := by
+  rw [source_identified]
+  decide
+
+end NormSemanticsPilot.OrganizationAuthority
+end
