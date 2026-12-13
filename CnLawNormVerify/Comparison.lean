@@ -50,3 +50,8 @@ theorem unavailableEdition_agreesWith [DecidableEq α] (review : List Norm → O
     (modeled : α) : Lookup.unavailableEdition.agreesWith review modeled = none := rfl
 
 end NormSemanticsPilot
+
+-- Public imports for law adapters. The historical pilot names remain usable.
+namespace CnLawNormVerify
+export NormSemanticsPilot (Provision Snapshot Lookup lookup)
+end CnLawNormVerify
