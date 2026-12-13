@@ -141,6 +141,93 @@ example : judicialAuthority .amended2018 .courtPresident .remove none .establish
 example : approvalEvidence .procuratorGeneral .remove (fun s => if s == .upperProcuratorSubmission then .established else .undetermined) = .undetermined := by decide
 
 
+/-! ## 第101条第二款：从按日机构记录核对本级 -/
+
+/-- 分类是本条适用的机构职能，不是机构名称或真实任职人的身份。 -/
+@[legal_model] inductive InstitutionalRole where
+  | localCongress | localSupervisionCommission | localCourt | localProcuratorate | other
+  deriving DecidableEq, Repr
+
+/-- 法定职务所属的机构类别；机构类别本身不证明本级。 -/
+@[legal_model] def officeInstitutionRole : JudicialOffice → InstitutionalRole
+  | .supervisionDirector => .localSupervisionCommission
+  | .courtPresident => .localCourt
+  | .procuratorGeneral => .localProcuratorate
+
+/-- 已复核的机构类型、行政区分类：不能从名称猜类型或从同名区县猜地域。
+没有可采分类时返回 none；已知不属于本条的机关标记为 other。 -/
+@[legal_auxiliary "接入既有带日期的机构与辖区记录，由经核定的分类字典提供类型投影"]
+structure InstitutionalClassification where
+  roleOf : OrgType → Option InstitutionalRole
+  levelOf : TerritoryRecord → Option LocalOrgans.Level
+
+/-- 通过共用宪法版本记录按日选版；不补造未纳入本专题的历史版本。 -/
+@[legal_model] def judicialEditionAt (day : CnLaw.DatedReference.Day) : Option Edition :=
+  match CnLaw.Edition.lookup [CnLaw.Semantics.Constitution.edition2004,
+      CnLaw.Semantics.Constitution.edition2018] "cn_01_001" day with
+  | .unique v =>
+    if v == CnLaw.Semantics.Constitution.edition2004 then some .amended2004
+    else if v == CnLaw.Semantics.Constitution.edition2018 then some .amended2018 else none
+  | _ => none
+
+/-- 对提出选举或罢免的人大与职务所属机关，解析同一日期的有效记录。
+同级行政区的抽象层级相同仍不够：须是同一行政区身份，并且机关类别适当。
+不认定真实人事行为或检察长追加批准已经完成。 -/
+@[legal_model] def judicialAuthorityFromOrganizations
+    (classify : InstitutionalClassification) (orgs : List OrgRecord)
+    (territories : List TerritoryRecord) (day : CnLaw.DatedReference.Day)
+    (congress target : OrgId) (office : JudicialOffice) (action : Action) : FactStatus :=
+  match judicialEditionAt day, resolveOrgAt orgs congress day, resolveOrgAt orgs target day with
+  | some edition, .active actor, .active institution =>
+    let actorRole := (classify.roleOf actor.orgType).map
+      (fun role => FactStatus.ofBool (role == .localCongress))
+    let targetRole := (classify.roleOf institution.orgType).map
+      (fun role => FactStatus.ofBool (role == officeInstitutionRole office))
+    match resolveTerritoryAt territories actor.territory day,
+        resolveTerritoryAt territories institution.territory day with
+    | .active actorArea, .active institutionArea =>
+      let sameTerritory := FactStatus.ofBool (actorArea.territory == institutionArea.territory)
+      judicialAuthority edition office action (classify.levelOf actorArea)
+        (actorRole.getD .undetermined) (sameTerritory.and (targetRole.getD .undetermined))
+    | _, _ => .undetermined
+  | none, _, _ => .undetermined
+  | _, .unknown, _ | _, .conflict, _ | _, _, .unknown | _, _, .conflict => .undetermined
+  | _, _, _ => .negated
+
+@[legal_model] def judicialInstitutionBinding :=
+  LegalModel.mk
+    { source := source2018Art101p2, methods := [.literal,.systematic]
+      conclusion := "本级的职权须同时核对县级以上的地方人大、目标机关类别及同一行政区身份。"
+      scopeNote := "不以抽象行政层级相同代替同一辖区；不将修正前后机关身份混同，不判断具体人事行为。"
+      supporting := [⟨source2004Art101p2,.relatedProvision,"2004版保留本级限制但尚未列入监察委员会主任。"⟩]
+      externalFacts := ["已复核的机构类型和行政区分类、查询日期与两个机关的机构记录。"] }
+    (officeInstitutionRole, judicialEditionAt, judicialAuthorityFromOrganizations)
+
+/-- With two resolved institutions and jurisdictions, established authority
+forces equal jurisdiction identities, not simply a matching rank. -/
+theorem jurisdiction_eq_of_judicialAuthority_established
+    {classify : InstitutionalClassification} {orgs : List OrgRecord}
+    {territories : List TerritoryRecord} {day : CnLaw.DatedReference.Day}
+    {congress target : OrgId} {edition : Edition} {office : JudicialOffice} {action : Action}
+    {actor institution : OrgRecord} {actorArea institutionArea : TerritoryRecord}
+    (hv : judicialEditionAt day = some edition)
+    (ha : resolveOrgAt orgs congress day = .active actor)
+    (hi : resolveOrgAt orgs target day = .active institution)
+    (hta : resolveTerritoryAt territories actor.territory day = .active actorArea)
+    (hti : resolveTerritoryAt territories institution.territory day = .active institutionArea)
+    (h : judicialAuthorityFromOrganizations classify orgs territories day congress target office action =
+      .established) : actorArea.territory = institutionArea.territory := by
+  simp only [judicialAuthorityFromOrganizations, hv, ha, hi, hta, hti, judicialAuthority] at h
+  rw [FactStatus.all_eq_established_iff] at h
+  let targetFact := ((classify.roleOf institution.orgType).map
+    (fun role => FactStatus.ofBool (role == officeInstitutionRole office))).getD .undetermined
+  have pair := h ((FactStatus.ofBool (actorArea.territory == institutionArea.territory)).and
+    targetFact) (by simp [targetFact])
+  have same := (FactStatus.and_eq_established_iff _ _).mp pair |>.1
+  cases hEq : actorArea.territory == institutionArea.territory
+  · simp [hEq, FactStatus.ofBool] at same
+  · exact beq_iff_eq.mp hEq
+
 /-! ## 第101条的术语解释：只映射本条核对过的表达，不解释 Norm 字段 -/
 
 /-- 所列同级政府正副职的成对表述对应两个独立职务，不扩展到其他职务。 -/
