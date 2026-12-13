@@ -1,0 +1,81 @@
+import CnLawNormVerify.Pilot
+import CnLaw.Semantics.Constitutional.Constitution.Presidency
+
+namespace NormSemanticsPilot.PresidencyFixtures
+open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Presidency
+
+private def src (edition : String) (a : Nat) (p : String) :=
+  lookup ⟨constitution.law,edition,⟨a,0⟩,p⟩ constitution
+
+private def row (a : Nat) (p : String) (edit : Norm → Norm) : Option Norm := do
+  let [n] ← (src constitution.edition a p).decode some | none
+  let r := edit n
+  guard (r.quote == n.quote && r.scope.isEmpty && r.exc.isEmpty && r.when.isEmpty && r.refs.isEmpty)
+  return r
+
+private def term := "中华人民共和国主席、副主席每届任期同全国人民代表大会每届任期相同"
+private def previous := term ++ "，连续任职不得超过两届。"
+private def termLine (text : String) :=
+  (((text.splitOn "\n").dropWhile (!·.startsWith "第七十九条"))[2]?)
+#guard termLine (include_str "../corpus/constitution-history/edition-1982.txt") == some previous
+#guard termLine (include_str "../corpus/constitution-history/edition-2004.txt") == some previous
+#guard termLine (include_str "../corpus/constitution-history/edition-2018.txt") == some (term ++ "。")
+#guard (include_str "../corpus/constitution-history/amendment-2018.txt").contains
+  ("宪法第七十九条第三款“" ++ previous ++ "”修改为：“" ++ term ++ "。”")
+#guard satisfiesExpressCeiling .enacted1982 2 == some true
+#guard satisfiesExpressCeiling .amended2004 3 == some false
+#guard satisfiesExpressCeiling .amended2018 3 == none
+#guard src "2004-03-14" 79 "3" == .unavailableEdition
+
+private def eligibility (edit : Norm → Norm) : Option Bool := do
+  let r ← row 79 "2" edit
+  guard (r.kind == .permission && r.who == "有选举权和被选举权的年满四十五周岁的中华人民共和国公民" &&
+    r.what == "可以被选为中华人民共和国主席、副主席" && r.amt == "年满四十五周岁")
+  let conditions := ["有选举权和被选举权","年满四十五周岁","中华人民共和国公民"]
+  let alternatives ← if decide (r.cond.Perm conditions) then some false
+    else if decide (r.cond.Perm ["有选举权或者被选举权","年满四十五周岁","中华人民共和国公民"]) then some true else none
+  return [true,false].all fun citizen => [true,false].all fun vote => [true,false].all fun stand =>
+    [44,45,46].all fun age => candidate (.ofBool citizen) (.ofBool vote) (.ofBool stand) (some age) ==
+      .ofBool (citizen && (if alternatives then vote || stand else vote && stand) && age ≥ 45)
+#guard eligibility id == some true
+#guard eligibility (fun r => {r with cond := r.cond.reverse}) == some true
+#guard eligibility (fun r => {r with cond := r.cond.map (·.replace "权和被" "权或者被")}) == some false
+#guard eligibility (fun r => {r with cond := r.cond.take 2}) == none
+#guard candidate .established .established .established none == .undetermined
+
+private def actText := "公布法律，任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长，授予国家的勋章和荣誉称号，发布特赦令，宣布进入紧急状态，宣布战争状态，发布动员令"
+private def basis := "根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定"
+private def promulgation (edit : Norm → Norm) : Option Bool := do
+  let r ← row 80 "1" edit
+  guard (r.kind == .power && r.who == "中华人民共和国主席" && r.what == actText && r.amt.isEmpty)
+  let independent ← if r.cond == [basis] then some false else if r.cond == ["主席自行决定"] then some true else none
+  return [npcOrgId,npcscOrgId].all fun org => [false,true].all fun evidence =>
+    exercise .president .promulgate org (fun _ _ => .ofBool evidence) == .ofBool (independent || evidence)
+
+#guard promulgation id == some true
+#guard promulgation (fun r => {r with cond := ["主席自行决定"]}) == some false
+#guard promulgation (fun r => {r with cond := []}) == none
+#guard exercise .president .promulgate npcOrgId (fun _ _ => .undetermined) == .undetermined
+#guard exercise .president .promulgate npcOrgId (fun _ a => if a == .issuePardon then .established else .undetermined) == .undetermined
+#guard exercise .vicePresident .promulgate npcOrgId (fun _ _ => .established) == .negated
+
+private def historical (text sep third : String) := Id.run do
+  let ls := ((text.splitOn "\n").dropWhile (!·.startsWith "第七十九条")).take 4
+  return ls == ["第七十九条" ++ sep ++ "中华人民共和国主席、副主席由全国人民代表大会选举。",
+    "有选举权和被选举权的年满四十五周岁的中华人民共和国公民可以被选为中华人民共和国主席、副主席。",
+    third, "第八十条" ++ sep ++ "中华人民共和国主席" ++ basis ++ "，" ++ actText ++ "。"]
+#guard historical (include_str "../corpus/constitution-history/edition-2004.txt") " " previous
+#guard historical (include_str "../corpus/constitution-history/edition-2018.txt") "　" (term ++ "。")
+
+private def institutional : Option Bool := do
+  let e ← row 79 "1" id
+  let t ← row 79 "3" id
+  guard (e.kind == .procedure && e.what == "选举中华人民共和国主席、副主席" && e.cond.isEmpty &&
+    t.kind == .other && t.who == "中华人民共和国主席、副主席" && t.cond.isEmpty &&
+    t.what == "每届任期同全国人民代表大会每届任期相同" && t.quote == term ++ "。")
+  return e.who == "全国人民代表大会" && [Personnel.Office.president,.vicePresident].all fun o =>
+    (Personnel.selection o).actor == npcOrgId && (Personnel.selection o).action == .elect
+#guard institutional == some true
+#guard sameTerm 5 5 && !sameTerm 4 5
+end NormSemanticsPilot.PresidencyFixtures
