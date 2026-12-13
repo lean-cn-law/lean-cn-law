@@ -75,6 +75,19 @@ private def historical (edition : Edition) (text : String) : Option Bool := do
 
 private def oldText := include_str "../corpus/constitution-history/edition-2004.txt"
 private def newText := include_str "../corpus/constitution-history/edition-2018.txt"
+-- Control for the neighboring provision retained between the two editions.
+-- Normalize only the separator following the article number.
+private def termParagraphs (text : String) : List String :=
+  let lines := (text.splitOn "\n").dropWhile (!·.startsWith "第六十六条")
+  (lines.takeWhile (!·.startsWith "第六十七条")).map fun s =>
+    ((s.dropPrefix "第六十六条").toString.replace "　" " ").trimAscii.toString
+
+private def termText := ["全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同，它行使职权到下届全国人民代表大会选出新的常务委员会为止。",
+  "委员长、副委员长连续任职不得超过两届。"]
+#guard termParagraphs oldText == termText
+#guard termParagraphs newText == termText
+#guard termParagraphs (oldText.replace "委员长、副委员长连续任职" "委员长连续任职") != termText
+
 #guard historical .amended2004 oldText == some true
 #guard historical .amended2018 newText == some true
 #guard historical .amended2018 oldText == some false
