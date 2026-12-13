@@ -32,6 +32,19 @@ private def units (autonomous : Bool) (edit : Norm → Norm) : Option Bool := do
 #guard units false (fun r => {r with who := "待核地域"}) == none
 #guard requiredByArt95 .ethnicTownship .government && !requiredByArt95 .ethnicTownship .autonomousOrgan
 
+private def referencedPrinciples (edit : Norm → Norm) : Option Bool := do
+  let base ← row 95 "3"
+  let r := edit base
+  guard (r == {base with what := r.what} && r.kind == .other)
+  let sections ← match r.what with
+    | "设立自治机关；自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定" => some [5,6]
+    | "设立自治机关；自治机关的组织和工作根据宪法第三章第五节规定的基本原则由法律规定" => some [5]
+    | _ => none
+  return decide (sections.Perm autonomousPrincipleSections)
+#guard referencedPrinciples id == some true
+#guard referencedPrinciples (fun r => {r with what := r.what.replace "、第六节" ""}) == some false
+#guard referencedPrinciples (fun r => {r with what := ""}) == none
+
 private def standing (edit : Norm → Norm) : Option Bool := do
   let base ← row 96 "2"
   let r := edit base

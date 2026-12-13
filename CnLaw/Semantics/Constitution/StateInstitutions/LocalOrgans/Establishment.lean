@@ -37,4 +37,6 @@ def statutoryMatters : Organ → List Matter
   | .congress | .government => [.organization]
   | .autonomousOrgan => [.organization,.work]
   | .standingCommittee => []
+/-- 第三章中自治机关组织和工作立法须遵循基本原则的两节。 -/
+def autonomousPrincipleSections : List Nat := [5,6]
 end CnLaw.Semantics.Constitution.LocalOrgans
