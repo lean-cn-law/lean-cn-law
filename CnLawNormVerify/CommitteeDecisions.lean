@@ -103,4 +103,9 @@ private def request : AuthorityRequest :=
   | .authorized .. => true | _ => false
 #guard assessOtherPower [grant] empiricalOrgs grant.grantId {request with matter := "other"} ==
   some (.denied .outsideMatterScope)
+#guard assessOtherPower [grant,grant] empiricalOrgs grant.grantId request == none
+#guard (assessOtherPower [grant] empiricalOrgs grant.grantId {request with inTerritory := .undetermined}).any fun
+  | .undetermined .. => true | _ => false
+#guard authority npcscOrgId .declarationOfWarState .negated .established .established == .negated
+#guard authority npcscOrgId .declarationOfWarState .established .undetermined .established == .established
 end NormSemanticsPilot.CommitteeDecisionsFixtures
