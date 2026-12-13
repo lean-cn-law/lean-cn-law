@@ -1,0 +1,110 @@
+[
+  {
+    "law_id": "cn_04_062",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
+    "theorem": "CnLaw.Semantics.FilmIndustry.art47_tier_iff"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
+    "theorem": "CnLaw.Semantics.FilmIndustry.art47_edges"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
+    "theorem": "CnLaw.Semantics.FilmIndustry.art49_tier_iff"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
+    "theorem": "CnLaw.Semantics.FilmIndustry.art49_edges"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
+    "theorem": "CnLaw.Semantics.FilmIndustry.art50_tier_iff"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
+    "theorem": "CnLaw.Semantics.FilmIndustry.art50_edges"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
+    "theorem": "CnLaw.Semantics.FilmIndustry.art51_tier_iff"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
+    "theorem": "CnLaw.Semantics.FilmIndustry.art51_edges"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
+    "theorem": "CnLaw.Semantics.FilmIndustry.art51_overlap_at_threshold"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
+    "theorem": "CnLaw.Semantics.FilmIndustry.art51_overlap_unique"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
+    "theorem": "CnLaw.Semantics.FilmIndustry.art51_readings_diverge"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
+    "theorem": "CnLaw.Semantics.FilmIndustry.art51_cumulative_unsatisfiable"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
+    "theorem": "CnLaw.Semantics.FilmIndustry.ad_warning_iff"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
+    "theorem": "CnLaw.Semantics.FilmIndustry.ad_fine_iff"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.FixedFines.Administrative",
+    "theorem": "CnLaw.Semantics.FixedFine.CinemaAds.admissible_iff"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.FixedFines.Administrative",
+    "theorem": "CnLaw.Semantics.FixedFine.CinemaAds.edges1"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
+    "theorem": "CnLaw.Semantics.FilmIndustry.art49_art52_multiplier_touch"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
+    "theorem": "CnLaw.Semantics.FilmIndustry.art49_art52_flat_nested"
+  }
+]
