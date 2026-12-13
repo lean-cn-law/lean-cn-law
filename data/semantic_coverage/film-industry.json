@@ -7,21 +7,9 @@
   },
   {
     "law_id": "cn_04_062",
-    "article": "47",
-    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
-    "theorem": "CnLaw.Semantics.FilmIndustry.art47_edges"
-  },
-  {
-    "law_id": "cn_04_062",
     "article": "49",
     "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
     "theorem": "CnLaw.Semantics.FilmIndustry.art49_tier_iff"
-  },
-  {
-    "law_id": "cn_04_062",
-    "article": "49",
-    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
-    "theorem": "CnLaw.Semantics.FilmIndustry.art49_edges"
   },
   {
     "law_id": "cn_04_062",
@@ -31,21 +19,9 @@
   },
   {
     "law_id": "cn_04_062",
-    "article": "50",
-    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
-    "theorem": "CnLaw.Semantics.FilmIndustry.art50_edges"
-  },
-  {
-    "law_id": "cn_04_062",
     "article": "51",
     "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
     "theorem": "CnLaw.Semantics.FilmIndustry.art51_tier_iff"
-  },
-  {
-    "law_id": "cn_04_062",
-    "article": "51",
-    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
-    "theorem": "CnLaw.Semantics.FilmIndustry.art51_edges"
   },
   {
     "law_id": "cn_04_062",
