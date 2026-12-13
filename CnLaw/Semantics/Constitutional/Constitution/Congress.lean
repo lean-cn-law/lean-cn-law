@@ -2,7 +2,7 @@ import CnLaw.Kernel.TimePeriod
 import CnLaw.Semantics.Shared.NumericBounds
 import CnLaw.Semantics.Constitutional.Constitution.InstitutionalPowers
 
-/-! 1982年宪法（2018年修正文本）第59条第一、二款、第60条第一、二款、第61条第一款、
+/-! 1982年宪法（2018年修正文本）第59条第一、二款、第60条第一、二款、第61条第一、二款、
 第62条第七项。法源：https://www.cac.gov.cn/2018-03/22/c_1122572643.htm -/
 namespace CnLaw.Semantics.Constitution.Congress
 
@@ -18,17 +18,21 @@ def electingUnits : List ElectingUnit :=
 
 /-- 主持全国人大代表选举、召集会议、选举国家监察委员会主任的机关。 -/
 inductive Function where
-  | presideDeputyElection | conveneSession | electSupervisionDirector
+  | presideDeputyElection | conveneSession | electSessionPresidium | electSupervisionDirector
   deriving DecidableEq, Repr
 
 def Function.holder : Function → OrgId
   | .presideDeputyElection | .conveneSession => npcscOrgId
-  | .electSupervisionDirector => npcOrgId
+  | .electSessionPresidium | .electSupervisionDirector => npcOrgId
 
-/-- 第60条第一、二款的通常届期，以年计。第二款的非常情况延任另行核定。 -/
+/-- 第61条第二款。主席团须由正在举行会议的全国人大选出，主持本次会议。 -/
+def presidiumMayChair (elector : OrgId) (inSession electedForSession : Bool) : Bool :=
+  elector == Function.electSessionPresidium.holder && inSession && electedForSession
+
+/-- 第60条第一、二款的通常届期，以年计。第二款的非常情况延任见下文。 -/
 def ordinaryTermYears : Nat := 5
 
-/-- 第61条第一款的两条临时召集路径。输入人数为已核定的全体代表数及提议人数。
+/-- 第61条第一、二款的两条临时召集路径。输入人数为已核定的全体代表数及提议人数。
 本谓词只确认召集条件，不断言会议已经召开。 -/
 def extraordinaryGround (committeeDeemsNecessary : Bool) (proposers total : Nat) : Prop :=
   committeeDeemsNecessary = true ∨ (0 < total ∧ proposers ≤ total ∧ total ≤ 5 * proposers)

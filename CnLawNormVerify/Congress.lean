@@ -116,4 +116,15 @@ example : electionAfterEmergency ⟨2024,2,29⟩ ⟨2024,2,28⟩ = some false �
     electionAfterEmergency ⟨2024,2,29⟩ ⟨2025,3,1⟩ = some false ∧
     electionAfterEmergency ⟨2024,2,29⟩ ⟨2025,2,29⟩ = none := by decide
 
+private def presidiumSelection (rules : List Norm) : Option OrgId := do
+  let [r] := rules | none
+  guard (r.cond == ["全国人民代表大会举行会议的时候"])
+  officer 0 .procedure "选举主席团主持会议" [r]
+
+example : (source 61 "2").agreesWith presidiumSelection Function.electSessionPresidium.holder =
+    some true ∧ presidiumMayChair npcOrgId true true ∧
+    !presidiumMayChair npcscOrgId true true ∧ !presidiumMayChair npcOrgId true false := by
+  simp only [source, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
 end NormSemanticsPilot.CongressFixtures
