@@ -38,7 +38,7 @@ inductive Instrument where
   deriving DecidableEq, Repr
 
 /-- 第67条第7、8项分别限定制定机关与文件类型。省级国家权力机关包括省、自治区、直辖市的国家权力机关。 -/
-def grounds : Issuer → Instrument → List Kind
+@[legal_model] def grounds : Issuer → Instrument → List Kind
   | .stateCouncil, .regulation .administrativeRegulation
   | .stateCouncil, .decision | .stateCouncil, .order => [.constitution,.law]
   | .provincialLevelStatePowerOrgan, .regulation .localRegulation
@@ -61,5 +61,8 @@ def grounds : Issuer → Instrument → List Kind
 
 @[law_binding] def provincialRevocationBinding : CnLaw.LawSource.ValueBinding (OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus) :=
   .ofSource provincialRevocationSource revocation
+
+@[law_binding] def revocationGroundsBinding :=
+  CnLaw.LawSource.ValueBinding.ofSources councilRevocationSource [provincialRevocationSource] grounds
 
 end CnLaw.Semantics.Constitution.CommitteeReview

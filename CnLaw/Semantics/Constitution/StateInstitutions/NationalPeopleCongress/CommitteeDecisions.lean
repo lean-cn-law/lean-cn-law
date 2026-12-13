@@ -3,6 +3,21 @@ import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
 /-! 2018年宪法第67条第18至22项对应2004年第17至21项。本模块核验全国人大常委会就所列事项作出决定的职权。 -/
 namespace CnLaw.Semantics.Constitution.CommitteeDecisions
+
+/-! ## 已核对法源 -/
+
+@[legal_source] def source2018Art67p1Item18 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
+  quotation := "（十八）决定特赦；"
+
+@[legal_source] def source2018Art67p1Item20 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
+  quotation := "（二十）决定全国总动员或者局部动员；"
+
+@[legal_source] def source2018Art67p1Item21 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
+  quotation := "（二十一）决定全国或者个别省、自治区、直辖市进入紧急状态；"
+
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 法源声明 -/
@@ -48,5 +63,11 @@ inductive Decision where
 
 @[law_binding] def otherPowerBinding : CnLaw.LawSource.ValueBinding (List AuthorityGrant → List OrgRecord → String → AuthorityRequest → Option AuthorityDecision) :=
   .ofSource otherPowerSource assessOtherPower
+
+
+/-! ## 法源与实质模型绑定 -/
+
+@[law_binding] def otherListedDecisionsModelBinding :=
+  CnLaw.LawSource.ValueBinding.ofSources source2018Art67p1Item18 [source2018Art67p1Item20, source2018Art67p1Item21] (authority)
 
 end CnLaw.Semantics.Constitution.CommitteeDecisions

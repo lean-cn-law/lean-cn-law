@@ -212,12 +212,14 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
     groups = {g["module"]: g for g in registrations["groups"]}
     checks: dict[str, list[dict]] = {}
     reviewed = {regression_key(c) for c in json.loads(REQUIRED_REGRESSIONS.read_text(encoding="utf-8"))}
-    seen = set()
+    seen: dict[tuple, list[set[str]]] = {}
     for b in bindings:
         key = tuple(b[k] for k in ("registration", "law", "title", "edition", "article", "suffix", "paragraph", "kind", "quotation"))
-        if key in seen:
-            raise ValueError(f"Duplicate discovered binding: {b['declaration']}")
-        seen.add(key)
+        models = set(b.get("models", []))
+        for prior in seen.get(key, []):
+            if not models or not prior or models & prior:
+                raise ValueError(f"Duplicate or overlapping discovered binding: {b['declaration']}")
+        seen.setdefault(key, []).append(models)
         resolved = []
         for claim in [b, *b.get("supporting", [])]:
             if claim["registration"] == "pending":

@@ -75,3 +75,16 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()) as report:
                 self.assertEqual(resolve_discovered([dict(claim, registration="registered")], registered_sources(regs), regs), {})
             self.assertIn("Norm unavailable", report.getvalue())
+
+    def test_same_source_requires_distinct_explicit_model_associations(self):
+        regs = json.loads(REGISTRATIONS.read_text(encoding="utf-8"))
+        anchor = {"registration": "pending", "law": "fixture", "title": "测试法",
+                  "edition": "2000-01-01", "article": 1, "suffix": 0,
+                  "paragraph": "1", "quotation": "fixture", "kind": "value"}
+        first = dict(anchor, declaration="Fixture.first", models=["Fixture.ruleA"])
+        second = dict(anchor, declaration="Fixture.second", models=["Fixture.ruleB"])
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(resolve_discovered([first, second], registered_sources(regs), regs), {})
+            for models in (["Fixture.ruleA"], ["Fixture.ruleA", "Fixture.ruleB"], []):
+                with self.subTest(models=models), self.assertRaisesRegex(ValueError, "Duplicate or overlapping"):
+                    resolve_discovered([first, dict(second, models=models)], registered_sources(regs), regs)

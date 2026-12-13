@@ -3,6 +3,25 @@ import CnLaw.Kernel.LawSource.Attributes
 
 /-! 宪法第95、96条。分别核对地方人大和政府、自治机关、地方人大常委会的设置依据。 -/
 namespace CnLaw.Semantics.Constitution.LocalOrgans
+
+/-! ## 已核对法源 -/
+
+@[legal_source] def source2018Art95p1 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨95,0⟩,"1"⟩
+  quotation := "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。"
+
+@[legal_source] def source2018Art95p3 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨95,0⟩,"3"⟩
+  quotation := "自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。"
+
+@[legal_source] def source2018Art95p2 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨95,0⟩,"2"⟩
+  quotation := "地方各级人民代表大会和地方各级人民政府的组织由法律规定。"
+
+@[legal_source] def source2018Art96p1 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨96,0⟩,"1"⟩
+  quotation := "地方各级人民代表大会是地方国家权力机关。"
+
 open CnLaw.Organization
 
 /-! ## 法源声明 -/
@@ -19,21 +38,21 @@ inductive Unit where
   | autonomousRegion | autonomousPrefecture | autonomousCounty
   deriving DecidableEq, Repr
 
-def unitsInFirstParagraph : List Unit :=
+@[legal_model] def unitsInFirstParagraph : List Unit :=
   [.province,.municipality,.county,.city,.municipalDistrict,.township,.ethnicTownship,.town]
 
-def autonomousUnits : List Unit := [.autonomousRegion,.autonomousPrefecture,.autonomousCounty]
+@[legal_model] def autonomousUnits : List Unit := [.autonomousRegion,.autonomousPrefecture,.autonomousCounty]
 
 inductive Organ where | congress | government | autonomousOrgan | standingCommittee deriving DecidableEq
 
 /-- 第95条逐款明列的设置要求。自治机关的具体组成另见第六节。 -/
-def requiredByArt95 (unit : Unit) (organ : Organ) :=
+@[legal_model] def requiredByArt95 (unit : Unit) (organ : Organ) :=
   match organ with
   | .congress | .government => unitsInFirstParagraph.contains unit
   | .autonomousOrgan => autonomousUnits.contains unit
   | .standingCommittee => false
 
-def organOfLocalStatePower : Organ := .congress
+@[legal_model] def organOfLocalStatePower : Organ := .congress
 
 /-- 第96条第二款以县级为包含端点。输入须对应同一地方人大及其实际层级。 -/
 inductive Level where | belowCounty | county | aboveCounty deriving DecidableEq
@@ -43,12 +62,12 @@ inductive Level where | belowCounty | county | aboveCounty deriving DecidableEq
 
 inductive Matter where | organization | work deriving DecidableEq
 /-- 第95条第二、三款转引法律的范围。自治机关还须遵循第三章第五、六节的基本原则。 -/
-def statutoryMatters : Organ → List Matter
+@[legal_model] def statutoryMatters : Organ → List Matter
   | .congress | .government => [.organization]
   | .autonomousOrgan => [.organization,.work]
   | .standingCommittee => []
 /-- 第三章中自治机关组织和工作立法须遵循基本原则的两节。 -/
-def autonomousPrincipleSections : List Nat := [5,6]
+@[legal_model] def autonomousPrincipleSections : List Nat := [5,6]
 /-! ## 原文术语映射 -/
 
 def unitFromText : String → Option Unit
@@ -78,5 +97,17 @@ example : requiresStandingCommittee .congress (some .county) = .established := b
 example : requiresStandingCommittee .congress (some .belowCounty) = .negated := by decide
 example : requiresStandingCommittee .congress none = .undetermined := by decide
 example : unitFromText "民族乡" = some .ethnicTownship := by decide
+
+
+/-! ## 法源与实质模型绑定 -/
+
+@[law_binding] def localEstablishmentModelBinding :=
+  CnLaw.LawSource.ValueBinding.ofSources source2018Art95p1 [source2018Art95p3] ((requiredByArt95, unitsInFirstParagraph, autonomousUnits))
+
+@[law_binding] def localOrganizationModelBinding :=
+  CnLaw.LawSource.ValueBinding.ofSources source2018Art95p2 [source2018Art95p3] ((statutoryMatters, autonomousPrincipleSections))
+
+@[law_binding] def localStatePowerModelBinding :=
+  CnLaw.LawSource.ValueBinding.ofSource source2018Art96p1 (organOfLocalStatePower)
 
 end CnLaw.Semantics.Constitution.LocalOrgans

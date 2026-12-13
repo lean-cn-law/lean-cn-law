@@ -1,8 +1,31 @@
+import CnLaw.Kernel.LawSource.Attributes
 import CnLaw.Semantics.Constitutional.Organization.Authority
 
 /-! 1982年宪法的2004年、2018年修正版本，第124条与2018年修正案第52条。
 原版、修正案与现行版的出处分别登记在版本及沿革事件中。 -/
 namespace CnLaw.Semantics.Constitution.SupervisionCommissions
+
+/-! ## 已核对法源 -/
+
+@[legal_source] def source2018Art124p6 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨124,0⟩,"6"⟩
+  quotation := "监察委员会主任每届任期同本级人民代表大会每届任期相同。国家监察委员会主任连续任职不得超过两届。"
+
+@[legal_source] def source2018Art124p1 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨124,0⟩,"1"⟩
+  quotation := "中华人民共和国设立国家监察委员会和地方各级监察委员会。"
+
+@[legal_source] def source2018Art129p1 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨129,0⟩,"1"⟩
+  quotation := "中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。"
+
+@[legal_source] def source2004Art124p1 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2004-03-14",⟨124,0⟩,"1"⟩
+  quotation := "中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。"
+
+@[legal_source] def source2018Amendment52 : CnLaw.LawSource.SourceText where
+  provision := ⟨.pending "constitution-amendment-2018" "中华人民共和国宪法修正案","2018-03-11",⟨52,0⟩,"1"⟩
+  quotation := "宪法第三章“国家机构”中增加一节，作为第七节“监察委员会”；增加五条，分别作为第一百二十三条至第一百二十七条。内容如下："
 
 open CnLaw CnLaw.DatedReference CnLaw.Semantics.OrganizationAuthority
 
@@ -17,7 +40,7 @@ def after2018 : ExternalEdition :=
 def firstParagraph (edition : ExternalEdition) (article : Nat) : ProvisionAddr :=
   ⟨edition.editionId, ⟨article, 0⟩, [1]⟩
 
-def amendment : ExternalAmendmentEvent :=
+@[legal_model] def amendment : ExternalAmendmentEvent :=
   { id := "constitution-2018-amendment-52", decided := 20180311, effective := 20180311
     source := "https://www.cac.gov.cn/2018-03/11/c_1122521245.htm"
     oldEdition := before2018.editionId, newEdition := after2018.editionId
@@ -36,7 +59,7 @@ inductive Level where
   | national | local
   deriving DecidableEq, Repr
 
-def directorTermWithinArt124 (level : Level) (directorTerm congressTerm consecutiveTerms : Nat) : Prop :=
+@[legal_model] def directorTermWithinArt124 (level : Level) (directorTerm congressTerm consecutiveTerms : Nat) : Prop :=
   directorTerm = congressTerm ∧ (level = .national → consecutiveTerms ≤ 2)
 
 theorem nationalTerm_iff (d c n : Nat) :
@@ -46,5 +69,14 @@ theorem nationalTerm_iff (d c n : Nat) :
 theorem localTerm_iff (d c n : Nat) :
     directorTermWithinArt124 .local d c n ↔ d = c := by
   simp [directorTermWithinArt124]
+
+
+/-! ## 法源与实质模型绑定 -/
+
+@[law_binding] def supervisionDirectorTermModelBinding :=
+  CnLaw.LawSource.ValueBinding.ofSource source2018Art124p6 (directorTermWithinArt124)
+
+@[law_binding] def supervisionEnactmentModelBinding :=
+  CnLaw.LawSource.ValueBinding.ofSources source2018Art124p1 [source2004Art124p1, source2018Art129p1, source2018Amendment52] (amendment)
 
 end CnLaw.Semantics.Constitution.SupervisionCommissions
