@@ -50,3 +50,12 @@ class TheoremInventoryTests(unittest.TestCase):
             "end Local\nend Outer\n",
             {"Outer.visible", "Outer.other"},
         )
+
+    def test_escaped_namespace_does_not_leak(self):
+        self.check_names(
+            "namespace «two words»\n"
+            "theorem visible : True := trivial\n"
+            "end «two words»\n"
+            "theorem outside : True := trivial\n",
+            {"«two words».visible", "outside"},
+        )
