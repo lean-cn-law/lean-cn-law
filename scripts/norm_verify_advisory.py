@@ -55,7 +55,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="norm-verify-") as w:
         tmp = pathlib.Path(w)
         contents = f"""import {SHARED.replace('/', '.')}
-import CnLawNormVerifyTests.Pilot
+import CnLawNormVerifyTests.CivilCode.Limitation
 import CnLaw.Semantics.Social.LaborContract.Basic
 open {NS}
 open CnLaw.Semantics.PrescriptionSuspensionWindow (sixMonthsDays)
