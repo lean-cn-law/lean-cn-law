@@ -34,9 +34,9 @@ private def protection (edit : Norm → Norm) : Option Bool := do
 #guard protection (fun r => {r with cond := []}) == none
 #guard meetingProtection .established .established .other == .negated
 
-private def duties (readQuote : Bool) (edit : Norm → Norm) : Option Bool := do
+private def duties (readQuote : Bool) (edit : Norm → Norm) (editPublic : Norm → Norm := id) : Option Bool := do
   let r ← row 76 "1" 0 edit
-  let publicWork ← row 76 "2" 0 id
+  let publicWork ← row 76 "2" 0 editPublic
   guard (r.kind == .duty && publicWork.kind == .duty && r.who == "全国人民代表大会代表" &&
     publicWork.who == r.who && publicWork.cond.isEmpty &&
     publicWork.what == "同原选举单位和人民保持密切的联系，听取和反映人民的意见和要求，努力为人民服务" &&
@@ -51,6 +51,12 @@ private def duties (readQuote : Bool) (edit : Norm → Norm) : Option Bool := do
 #guard duties true id == some true
 #guard duties false id == none
 #guard duties true (fun r => {r with what := r.what.replace "保守国家秘密，" ""}) == none
+
+#guard duties true id (fun r => {r with what := r.what.replace "听取和反映" "听取"}) == none
+#guard duties true id (fun r => {r with cond := ["仅在会议期间"]}) == none
+#guard protection (fun r => {r with exc := ["另有例外"]}) == none
+#guard dutyApplies .assistImplementation .established .undetermined == .undetermined
+#guard dutyApplies .preserveStateSecrets .established .undetermined == .established
 
 private def recallScope (edit : Norm → Norm) : Option Bool := do
   let s ← row 77 "1" 0 id
