@@ -58,9 +58,9 @@ def unitFromText : String → Option Unit
   | _ => none
 
 /-! ## 模型回归 -/
-#guard requiresStandingCommittee .congress (some .county) == .established
-#guard requiresStandingCommittee .congress (some .belowCounty) == .negated
-#guard requiresStandingCommittee .congress none == .undetermined
-#guard unitFromText "民族乡" == some .ethnicTownship
+example : requiresStandingCommittee .congress (some .county) = .established := by decide
+example : requiresStandingCommittee .congress (some .belowCounty) = .negated := by decide
+example : requiresStandingCommittee .congress none = .undetermined := by decide
+example : unitFromText "民族乡" = some .ethnicTownship := by decide
 
 end CnLaw.Semantics.Constitution.LocalOrgans
