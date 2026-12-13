@@ -29,4 +29,13 @@ def listed (actor : OrgId) (action : Action) (subject : Subject)
     FactStatus.ofBool (action == .approve)
   | .sarEstablishment | .sarSystem | .warAndPeace => FactStatus.ofBool (action == .decide)
 
+/-- Item 16. The caller supplies a competent, case-specific assessment of whether
+the particular other matter belongs to the highest organ of state power.
+An absent assessment supplies no positive authority. -/
+def otherPower {Matter : Type} (actor : OrgId) (matter : Matter)
+    (basis : Option (Matter → FactStatus)) : FactStatus :=
+  let other : ComparisonConditions.Residual Matter :=
+    .explicit (fun m => (basis.map (fun assess => assess m)).getD .undetermined)
+  (FactStatus.ofBool (some actor == orgIdOfBody .npc)).and (other.assess .negated matter)
+
 end CnLaw.Semantics.Constitution.ListedPowers
