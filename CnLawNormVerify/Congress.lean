@@ -1,0 +1,70 @@
+import CnLawNormVerify.Pilot
+import CnLaw.Semantics.Constitutional.Constitution.Congress
+
+namespace NormSemanticsPilot.CongressFixtures
+open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Constitution.Congress
+
+private def source (article : Nat) (path : String) :=
+  lookup ⟨constitution.law, constitution.edition, ⟨article, 0⟩, path⟩ constitution
+
+private def composition : List Norm → Option (List ElectingUnit)
+  | r :: _ => do
+    guard (r.kind == .definition && r.who == "全国人民代表大会" &&
+      r.what == "由省、自治区、直辖市、特别行政区和军队选出的代表组成")
+    return [.province, .autonomousRegion, .municipality, .specialAdministrativeRegion, .armedForces]
+  | [] => none
+
+example : (source 59 "1").agreesWith composition electingUnits = some true := by
+  simp only [source, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
+  rfl
+
+private def officer (index : Nat) (kind : NKind) (action : String) (rules : List Norm) : Option OrgId := do
+  let r ← rules[index]?
+  guard (r.kind == kind && r.what == action)
+  match r.who with
+  | "全国人民代表大会" => some npcOrgId
+  | "全国人民代表大会常务委员会" => some npcscOrgId
+  | _ => none
+
+example :
+    (source 59 "2").agreesWith (officer 0 .procedure "主持全国人民代表大会代表的选举")
+      Function.presideDeputyElection.holder = some true ∧
+    (source 61 "1").agreesWith (officer 0 .procedure "召集全国人民代表大会会议")
+      Function.conveneSession.holder = some true ∧
+    (source 62 "1").agreesWith (officer 6 .power "选举国家监察委员会主任")
+      Function.electSupervisionDirector.holder = some true ∧
+    (source 62 "1").agreesWith (officer 6 .power "选举国家监察委员会主任")
+      Function.conveneSession.holder = some false := by
+  simp only [source, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+private def termYears : List Norm → Option Nat
+  | [r] => if r.kind == .procedure && r.who == "全国人民代表大会" && r.what == "每届任期五年"
+    then some 5 else none
+  | _ => none
+
+example : (source 60 "1").agreesWith termYears ordinaryTermYears = some true ∧
+    (source 59 "2").agreesWith termYears ordinaryTermYears = none := by
+  simp only [source, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
+  exact ⟨rfl, rfl⟩
+
+private def proposalEvidence (necessary : Bool) (n total : Nat) (rules : List Norm) : Option Bool := do
+  let [r] := rules.filter (fun x => x.kind == .procedure && x.what == "临时召集全国人民代表大会会议") | none
+  guard (r.who == "全国人民代表大会常务委员会" &&
+    r.cond == ["全国人民代表大会常务委员会认为必要", "或者有五分之一以上的全国人民代表大会代表提议"])
+  guard (total > 0 && n ≤ total)
+  return necessary || n * 5 ≥ total
+
+example (necessary : Bool) (n total : Nat) (h : 0 < total) (le : n ≤ total) :
+    (source 61 "1").decode (proposalEvidence necessary n total) =
+      some (@decide (extraordinaryGround necessary n total) (by unfold extraordinaryGround; infer_instance)) := by
+  simp only [source, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
+  change (do
+    guard (total > 0 && n ≤ total)
+    pure (necessary || decide (total ≤ n * 5)) : Option Bool) = _
+  simp [h, le, Nat.mul_comm, extraordinaryGround, guard]
+
+example : extraordinaryGround false 20 100 ∧ ¬ extraordinaryGround false 19 100 ∧
+    extraordinaryGround true 0 100 := by simp [extraordinaryGround]
+
+end NormSemanticsPilot.CongressFixtures

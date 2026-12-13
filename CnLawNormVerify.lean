@@ -1,3 +1,4 @@
+import CnLawNormVerify.Congress
 import CnLaw.Semantics.Shared.ComparisonConditions
 import CnLawNormVerify.ConstitutionSemantics
 import CnLawNormVerify.SupervisionCommissionHistory
