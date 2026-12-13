@@ -82,8 +82,8 @@ private def heads (edit : Norm → Norm) : Option Bool := do
     | "国务院各部部长" => some .minister
     | "各委员会主任" => some .commissionDirector
     | _ => none
-  let actors ← (r.who.splitOn "、").mapM decode
-  return decide (actors.Perm ([StateCouncil.Body.ministry,.commission].map StateCouncil.responsibleOffice))
+  CnLawNormVerify.compareEnumeration (r.who.splitOn "、") decode
+    ([StateCouncil.Body.ministry,.commission].map StateCouncil.responsibleOffice)
 #guard heads id == some true
 #guard heads (fun r => {r with who := "国务院各部部长"}) == some false
 

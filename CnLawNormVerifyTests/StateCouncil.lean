@@ -43,8 +43,7 @@ private def members (executive : Bool) (edit : Norm → Norm) : Option Bool := d
     r.who == (if executive then "国务院常务会议" else "国务院") &&
     r.what.startsWith "由" && r.what.endsWith "组成")
   let names := (((r.what.drop 1).dropEnd 2).toString).splitOn "、"
-  let offices ← names.mapM office
-  return decide (offices.Perm (if executive then executiveMeetingOffices else councilOffices))
+  CnLawNormVerify.compareEnumeration names office (if executive then executiveMeetingOffices else councilOffices)
 
 #guard members false id == some true && members true id == some true
 #guard members true (fun r => {r with what := "由秘书长、国务委员、副总理、总理组成"}) == some true

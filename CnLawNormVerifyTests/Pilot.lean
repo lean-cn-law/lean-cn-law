@@ -1,4 +1,4 @@
-import CnLawNormVerify.Comparison
+import CnLawNormVerify
 import CnLawNational.N.CivilCommercial.S001
 import CnLawNational.N.Constitution.S001
 import CnLaw.Semantics.CivilCommercial.GeneralProvisions.CivilTimeLimits
@@ -28,13 +28,14 @@ def kinds : Lookup → Option (List NKind)
   | .found rs => some (rs.map Norm.kind)
   | _ => none
 
-private def decodeBaselineDefense : List Norm → Option Bool
-  | [r] => do
-    guard (r.who == "义务人" && r.what == "可以提出不履行义务的抗辩" && r.cond == ["诉讼时效期间届满"])
-    match r.kind with
-    | .right => some true
-    | _ => none
-  | _ => none
+private def defenseEvidence : CnLawNormVerify.EvidenceRow Bool :=
+  ⟨{kind := .right, who := "义务人", what := "可以提出不履行义务的抗辩", cond := ["诉讼时效期间届满"],
+    quote := "诉讼时效期间届满的，义务人可以提出不履行义务的抗辩。"}, true⟩
+
+private def decodeBaselineDefense := CnLawNormVerify.decodeReviewed [defenseEvidence]
+
+#guard CnLawNormVerify.decodeReviewed [defenseEvidence,defenseEvidence] [defenseEvidence.record] == none
+#guard decodeBaselineDefense [{defenseEvidence.record with exc := ["待核例外"]}] == none
 
 example : (lookup art192p1 civilCode).agreesWith decodeBaselineDefense
     (decide (CnLaw.Semantics.CivilTimeLimits.afterExpiry false false = .defenseAvailable)) = some true := by

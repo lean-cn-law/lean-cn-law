@@ -17,31 +17,26 @@ private def itemPower (article : Nat) (index : Nat) : Option (String × String �
     pure (r.who, r.what, r.quote)
   | _ => none
 
--- Art. 57 is a definition; Art. 58 has one jointly worded actor field.
-private def decodeLegislature (article : Nat) : List Norm → Option (OrgId × OrgId)
-  | [r] => do
-    -- Reviewed mappings for these exact source fields; no general name splitting.
-    match article with
-    | 57 =>
-      guard (r.kind == .definition && r.who == "中华人民共和国全国人民代表大会" &&
-        r.what == "是最高国家权力机关；它的常设机关是全国人民代表大会常务委员会")
-      return (npcscOrgId, npcOrgId)
-    | 58 =>
-      guard (r.kind == .power && r.who == "全国人民代表大会和全国人民代表大会常务委员会" &&
-        r.what == "行使国家立法权")
-      return (npcOrgId, npcscOrgId)
-    | _ => none
-  | _ => none
+/-- 第57、58条的不同记录与有方向的机关关系。通用适配器负责选取唯一吻合的证据。 -/
+private def legislatureRecords : List (CnLawNormVerify.EvidenceRow (OrgId × OrgId)) :=
+  [⟨{kind := .definition, who := "中华人民共和国全国人民代表大会",
+      what := "是最高国家权力机关；它的常设机关是全国人民代表大会常务委员会",
+      quote := "中华人民共和国全国人民代表大会是最高国家权力机关。它的常设机关是全国人民代表大会常务委员会。"},
+    (npcscOrgId, npcOrgId)⟩,
+   ⟨{kind := .power, who := "全国人民代表大会和全国人民代表大会常务委员会", what := "行使国家立法权",
+      quote := "全国人民代表大会和全国人民代表大会常务委员会行使国家立法权。"}, (npcOrgId, npcscOrgId)⟩]
+
+private def decodeLegislature := CnLawNormVerify.decodeReviewed legislatureRecords
 
 private def legislatureSource (article : Nat) :=
   lookup ⟨constitution.law, constitution.edition, ⟨article, 0⟩, "1"⟩ constitution
 
 private def legislatureEvidence (article : Nat) :=
-  (legislatureSource article).decode (decodeLegislature article)
+  (legislatureSource article).decode decodeLegislature
 
-example : (legislatureSource 57).agreesWith (decodeLegislature 57)
+example : (legislatureSource 57).agreesWith decodeLegislature
     (npcOrgId, npcscOrgId) = some false ∧
-    (legislatureSource 58).agreesWith (decodeLegislature 58)
+    (legislatureSource 58).agreesWith decodeLegislature
     (npcOrgId, npcscOrgId) = some true := by
   simp only [legislatureSource, lookup, constitution, CnLawNational.N.Constitution.S001.items,
     List.filter_append]

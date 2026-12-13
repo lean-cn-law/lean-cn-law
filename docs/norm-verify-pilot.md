@@ -4,9 +4,12 @@ See [Discussion #1023](https://github.com/lean-cn-law/lean-cn-law/discussions/10
 and [#1641](https://github.com/lean-cn-law/lean-cn-law/issues/1641).
 
 ```sh
+lake build CnLawNormVerify
 lake build CnLawNormVerifyTests
 python3 -B scripts/norm_verify_advisory.py
 ```
+
+`CnLawNormVerify` builds the law-independent library. `CnLawNormVerifyTests` runs the law-specific fixtures. A new legal source supplies a dated snapshot and reviewed evidence with a typed meaning. `decodeReviewed` handles unique exact records and `compareEnumeration` compares decoded lists with multiplicity. Both leave unknown input unresolved. The strict record decoder is shared by Civil Code art. 192 and Constitution arts. 57–58. More complex projections still require separately tested legal mappings.
 
 This is an opt-in pilot, not a required CI check. Neither Semantics nor
 CnLawNational imports this target. It demonstrates explicit edition and
