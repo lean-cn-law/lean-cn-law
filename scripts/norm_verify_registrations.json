@@ -1,7 +1,7 @@
 {
   "groups": [
     {
-      "module": "CnLaw.Generated.Constitution.Verification",
+      "module": "CnLaw.Generated.Constitution.NormVerify",
       "imports": [
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation",
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers",
@@ -288,7 +288,7 @@
       ]
     },
     {
-      "module": "CnLaw.Generated.CivilCommercial.CivilCodeVerification",
+      "module": "CnLaw.Generated.CivilCommercial.NormVerify",
       "imports": [
         "CnLaw.Semantics.CivilCommercial.GeneralProvisions.LimitationNormSource",
         "CnLaw.Semantics.CivilCommercial.GeneralProvisions.CivilTimeLimits",
@@ -304,22 +304,12 @@
       ]
     },
     {
-      "module": "CnLaw.Generated.Constitutional.LegislationLawVerification",
+      "module": "CnLaw.Generated.Constitutional.NormVerify",
       "imports": [
         "CnLaw.Semantics.Constitutional.Legislation.NormSource2023",
-        "CnLaw.Semantics.Constitutional.Organization.Authority"
-      ],
-      "checks": [],
-      "witnesses": [
-        "NormSemanticsPilot.OrganizationAuthority"
-      ]
-    },
-    {
-      "module": "CnLaw.Generated.Constitutional.ConstitutionRelatedVerification",
-      "imports": [
+        "CnLaw.Semantics.Constitutional.Organization.Authority",
         "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork",
         "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions",
-        "CnLaw.Semantics.Constitutional.Legislation.NormSource2023",
         "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization",
         "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.OrganicLawNormSource2024",
         "CnLaw.Semantics.Constitutional.Election.NormSource2020",
@@ -394,6 +384,7 @@
         }
       ],
       "witnesses": [
+        "NormSemanticsPilot.OrganizationAuthority",
         "NormSemanticsPilot.RepresentationEvidence"
       ]
     }

@@ -15,6 +15,6 @@
 | 第89条第18项 | `assessArt89Grant` 按决定编号、授予者、受领者和请求机关核验并保留内核理由；`art89AdjustmentEvidence` 接受内核针对特定事项、地域和日期核定的调整或暂停结果，核对授予机关与国务院身份。`art89OtherPower_established_iff` 刻画正面证据条件。 | 输入的授权决定和适用事实须有依据；缺证时保留待定。可用其他经核定的授权路径提供证据。 |
 | 第124条 | `amendmentDateBoundary`、`courtRenumbering` 核对两版首款地址；`nationalTerm_iff`、`localTerm_iff` 将主任每届任期与本级人大届期相联。国家主任另受连续两届上限约束。 | 任职记录、连续届数、人大任期及具体监察措施的法源。通过本条任期条件只说明符合这一项条件。 |
 
-公开模块为 `CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers` 和 `CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions`。抽取对照单独运行 `lake build CnLaw.Generated.NormChecks`。
+公开模块为 `CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers` 和 `CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions`。抽取对照单独运行 `lake build CnLaw.Generated.NormVerify`。
 
-第59–62条使用 `CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress`。对照模块 `CnLaw.Generated.NormChecks` 使用通用接口 `CnLawNormVerify.Comparison`。运行 `lake build CnLaw.Generated.NormChecks` 核验全部用例。[版本与章节覆盖表](../../../corpus/constitution-history/COVERAGE.md)
+第59–62条使用 `CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress`。对照模块 `CnLaw.Generated.NormVerify` 使用通用接口 `CnLawNormVerify.Comparison`。运行 `lake build CnLaw.Generated.NormVerify` 核验全部用例。[版本与章节覆盖表](../../../corpus/constitution-history/COVERAGE.md)

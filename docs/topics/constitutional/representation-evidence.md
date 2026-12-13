@@ -9,6 +9,6 @@
 | 建模假设 | 宪法公开模型由调用者提供完整群体及逐族评估。“一名即适当”缺少上述法源支持。达到下限后，仍须对适当性另行判断。 |
 | 解释分歧 | 本例没有证据确认两种相反的真实法律解释。独立的合成用例给两种读法各自的来源标签，固定同一事实，复用 Interpretation.ConclusionAt 证明两种均适用且相反的结论不能形成一致判断。 |
 
-运行 `lake build CnLaw.Generated.NormChecks`。仅运行本专题可用 `lake build CnLaw.Generated.NormChecks`。将合成候选的 `holds` 改为恒真或恒假，重新运行应失败。另运行 `lake build CnLaw.Generated.NormChecks`：以2004年真实第62条第七项替换2018年同项引句，结构化职权仍一致，独立的版本原文对照报告不一致。来源定位、字段一致及法律论点支持范围分别记录。
+运行 `lake build CnLaw.Generated.NormVerify`。仅运行本专题可用 `lake build CnLaw.Generated.NormVerify`。将合成候选的 `holds` 改为恒真或恒假，重新运行应失败。另运行 `lake build CnLaw.Generated.NormVerify`：以2004年真实第62条第七项替换2018年同项引句，结构化职权仍一致，独立的版本原文对照报告不一致。来源定位、字段一致及法律论点支持范围分别记录。
 
 另一个纯合成对照把来源与候选匹配，核验有权机关、形式和生效日。已生效且证据齐备的模拟法律解释只给匹配读法以拘束力；缺少授权、机关证据未核实或尚未生效均不能选定读法。它不扩展第59条实证样例的日期范围。

@@ -41,7 +41,7 @@ def typed(t: Token, basis: str) -> str:
 
 def main() -> None:
     subprocess.run(["python3", "scripts/build_norm_verify.py", "--check"], cwd=ROOT, check=True)
-    subprocess.run(["lake", "build", "CnLaw.Generated.NormChecks",
+    subprocess.run(["lake", "build", "CnLaw.Generated.NormVerify",
                     "CnLaw.Semantics.Social.LaborContract.Basic"], cwd=ROOT, check=True)
     art = LAW.read_text().split("第一百九十四条 ", 1)[1].split("第一百九十五条 ", 1)[0]
     clause = next(p for p in art.splitlines() if p.startswith("自中止时效"))
@@ -56,7 +56,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="norm-verify-") as w:
         tmp = pathlib.Path(w)
         contents = f"""import {SHARED.replace('/', '.')}
-import CnLaw.Generated.NormChecks
+import CnLaw.Generated.NormVerify
 import CnLaw.Semantics.Social.LaborContract.Basic
 open {NS}
 open CnLaw.Semantics.PrescriptionSuspensionWindow (sixMonthsDays)
