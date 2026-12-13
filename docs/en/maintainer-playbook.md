@@ -70,21 +70,18 @@ To keep fast-moving community PRs flowing without compromising rigor, each subst
 
 ## 4. Local Verification, Releases & Status Page Maintenance
 
-1. **No concurrent `lake build` in WSL**: Always run `python scripts/verify.py` sequentially to avoid Lake lock contention.
+1. **No concurrent `lake build` in WSL**: Run the full verification below as one process to avoid Lake lock contention.
 2. **Protect untracked local folders**: Run `git status -sb` before staging and **never use `git add -A` or `git add .`**; always pass explicit file paths (`git add -- <paths...>`) so local untracked folders (such as `xhs_promo/`) are never staged.
 3. **LF line endings & GFM HTML-block blank line**:
    - Normalize edited files to LF (`\n`) and assert zero CRLF bytes before committing.
    - Always keep a blank line immediately after raw HTML blocks (`</table>` or `<!-- contributors:end -->`) in Markdown files so following Markdown lists render properly in GitHub Flavored Markdown.
 4. **PowerShell Python tip**: Pipe single-quoted here-strings (`@' ... '@ | python -`) instead of multi-line double-quoted `python -c "..."` strings to avoid quote stripping.
-5. **Standard local verification sequence**:
+5. **Standard full verification**. Run from the repository root and replace `<base-ref>` with the local commit or ref you want to compare the topic PR against.
    ```sh
-   python scripts/build_skeleton.py --check
-   python scripts/sync_registry.py --check-topic
-   python scripts/build_site.py --check-topic
-   python scripts/sync_contributors.py --check
-   python scripts/check_department_builds.py
-   python scripts/verify.py
+   python -m pip install -r scripts/search-requirements.txt
+   python scripts/verify_all.py --base "<base-ref>"
    ```
+   On `main`, use `python scripts/verify_all.py --no-base` to verify without a comparison base. The `verify` and `verify-national` CI gates call stages of the same entry point. For PR checks, CI uses the checked-out merge commit's first parent (`HEAD^1`) as the comparison base.
 6. **Post-merge production checks**: After pushing or merging to `main`, confirm all three workflows complete with `success`:
    - `Verify Lean 4 Formalization & Corpus Sync` (`.github/workflows/ci.yml`)
    - `Sync Contributors Wall` (`.github/workflows/contributors.yml`)

@@ -69,21 +69,18 @@ python scripts/preview_merge.py branch-a branch-b
 
 ## 四、本地核验、版本发布与状态页维护
 
-1. **禁止并发运行 `lake build`**：在 Windows/WSL 环境下切勿同时启动两个 Lake 构建进程，防止触发 Lake 文件锁冲突；统一顺序运行 `python scripts/verify.py`。
+1. **禁止并发运行 `lake build`**：在 Windows/WSL 环境下切勿同时启动两个 Lake 构建进程，防止触发 Lake 文件锁冲突；请顺序运行下方的全量核验。
 2. **保护本地未追踪工作目录**：每次执行 Git 暂存前先运行 `git status -sb`，**严禁使用 `git add -A` 或 `git add .`**；务必使用显式路径列表 `git add -- <paths...>`，避免误把本地未追踪目录（如 `xhs_promo/`）带入暂存区。
 3. **换行符与 GFM 渲染**：
    - Windows 上落盘后运行 LF 规范化并确认已暂存文件 `CRLF 计数 = 0`。
    - GitHub Flavored Markdown（GFM）中原始 HTML 块（如 `<table>...</table>` 及其末尾注释标记 `<!-- contributors:end -->`）后**必须保留至少一行空行**，否则后续的 Markdown 列表（`- **开源协议**：...`）会被吞入 HTML 块而无法正常渲染。
 4. **PowerShell 内联 Python 注意事项**：在 PowerShell 中避免使用双引号包裹多行 `python -c "..."`（引号易被吞并）；请统一使用单引号 Here-String 管道 `@' ... '@ | python -`。
-5. **标准核验命令顺序**：
+5. **标准全量核验**。在仓库根目录运行以下命令，并将 `<base-ref>` 替换为专题 PR 要比较的本地基线提交或引用。
    ```sh
-   python scripts/build_skeleton.py --check
-   python scripts/sync_registry.py --check-topic
-   python scripts/build_site.py --check-topic
-   python scripts/sync_contributors.py --check
-   python scripts/check_department_builds.py
-   python scripts/verify.py
+   python -m pip install -r scripts/search-requirements.txt
+   python scripts/verify_all.py --base "<base-ref>"
    ```
+   主干无基线核验使用 `python scripts/verify_all.py --no-base`。CI 的 `verify` 和 `verify-national` 门禁调用同一入口的各阶段。PR 的比较基线取实际检出的合并提交的第一父提交 `HEAD^1`。
 6. **合入后线上巡检**：合入或推送至 `main` 后，必须跟踪确认三条线上工作流全部 `success`：
    - `Verify Lean 4 Formalization & Corpus Sync`（`.github/workflows/ci.yml`）
    - `Sync Contributors Wall`（`.github/workflows/contributors.yml`）
