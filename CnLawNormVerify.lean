@@ -1,3 +1,4 @@
+import CnLawNormVerify.RepresentationEvidence
 import CnLawNormVerify.Personnel
 import CnLawNormVerify.Congress
 import CnLaw.Semantics.Shared.ComparisonConditions
