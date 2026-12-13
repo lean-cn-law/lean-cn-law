@@ -95,8 +95,9 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
       let c ← getConstInfo decl
       let mappingType ← Meta.whnf c.type
       if mappingType.isAppOf ``LegalModel.EnumerationProjection then
-        if let some n := mappingType.getAppArgs.back?.bind Expr.constName? then
-          if roots.contains n && moduleOf env n == m then roots := roots.push decl
+        if modules.contains m then
+          incomplete := incomplete.insert m ((incomplete.getD m #[]).push
+            s!"{decl}: review projection is auxiliary, not a legal model")
         continue
       unless mappingType.isAppOf ``LegalModel.EnumerationMapping do continue
       let target := mappingType.getAppArgs.back?.bind Expr.constName?
@@ -114,6 +115,21 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
             incomplete := incomplete.insert m ((incomplete.getD m #[]).push s!"{decl}: canonical terms missing from model quotation")
         else if modules.contains m then
           incomplete := incomplete.insert m ((incomplete.getD m #[]).push s!"{decl}: enumeration mapping must reference a complete model in the same topic")
+  -- Review/test descriptors are auxiliary, but their dependent target must
+  -- still be the exact complete legal model in the same topic.
+  for i in [:env.header.moduleNames.size] do
+    let m := env.header.moduleNames[i]!.toString
+    if !ordinary m then continue
+    for (decl, _) in auxiliaryTag.ext.getModuleEntries env i do
+      let ty ← Meta.whnf (← getConstInfo decl).type
+      unless ty.isAppOf ``LegalModel.EnumerationProjection do continue
+      if let some n := ty.getAppArgs.back?.bind Expr.constName? then
+        if roots.contains n && moduleOf env n == m then
+          roots := roots.push decl
+          continue
+      if modules.contains m then
+        incomplete := incomplete.insert m ((incomplete.getD m #[]).push
+          s!"{decl}: review projection must name a complete model in the same topic")
   for decl in roots do
     let c ← getConstInfo decl
     let m := moduleOf env decl

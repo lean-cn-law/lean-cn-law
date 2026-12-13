@@ -172,7 +172,7 @@ def discover_bindings(registrations: dict, all_models: bool = False) -> list[dic
     for binding in bindings:
         if key(binding) not in source_keys and not binding.get("directModel"):
             print(f"REVIEW [source declaration] {binding['declaration']}: binding lacks separately marked source")
-    referenced_models = {m for binding in bindings for m in binding.get("models", [])}
+    referenced_models = {m for binding in bindings for m in binding.get("models", []) + binding.get("coveredModels", [])}
     for model in models:
         if model["declaration"] not in referenced_models:
             print(f"REVIEW [unbound legal model] {model['declaration']}: no discovered binding references this model; not accepted as source-anchored")

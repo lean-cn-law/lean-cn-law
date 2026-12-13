@@ -246,6 +246,32 @@ namespace Probe
         alias = next(r for r in rows if r["declaration"] == "innerAlias" and r["kind"] == "scope")
         self.assertEqual(alias["meaningType"], row["meaningType"])
 
+    def test_review_projection_is_auxiliary_and_still_bound(self):
+        body = """
+@[legal_model] def binding : LegalModel (List Nat) :=
+  ⟨{ source := ⟨⟨.pending "fixture" "Fixture only", "2020-01-01", ⟨1,0⟩, "1"⟩, "one"⟩
+     methods := [.literal], conclusion := "one", scopeNote := "synthetic" }, [1]⟩
+@[legal_model] def mapping : LegalModel.EnumerationMapping binding :=
+  { entries := [("one", [1])], termsPresent := by decide, distinctTerms := by decide
+    distinctValues := by decide, complete := by decide }
+@[legal_auxiliary "review data and negative inputs, not statutory"]
+def projection : LegalModel.EnumerationProjection binding :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "actor", prerequisites := []
+    decode := fun _ => some [1] }
+"""
+        good = self.audit(body)
+        self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        discovered = self.audit(body, discover=True)
+        self.assertEqual(discovered.returncode, 0, discovered.stdout + discovered.stderr)
+        import json
+        rows = [json.loads(line) for line in discovered.stdout.splitlines()]
+        row = next(row for row in rows if row["declaration"] == "binding" and row["kind"] == "scope")
+        self.assertEqual(row["enumerationProjections"], ["projection"])
+        wrong = self.audit(body.replace('@[legal_auxiliary "review data and negative inputs, not statutory"]',
+                                       '@[legal_model]'))
+        self.assertNotEqual(wrong.returncode, 0)
+        self.assertIn("review projection is auxiliary, not a legal model", wrong.stdout)
+
     def test_projection_equivalence_requires_real_mutation(self):
         source = """
 import CnLawNormVerify.Adapter
@@ -268,6 +294,18 @@ def projection : LegalModel.EnumerationProjection model :=
 def wrongQuoteSnapshot : Snapshot :=
   { probeSnapshot with items := [{probeItem with rules := probeItem.rules.map (fun r => {r with quote := "wrong quote"})}] }
 #guard !(enumerationProjectionRegressions model projection wrongQuoteSnapshot).all id
+-- Generic synthetic relationship case: changing pair alignment preserves both
+-- marginal sets, but actual changed Norm expression disagrees with the paired model.
+def pairModel : LegalModel (List (Nat × Nat)) := ⟨model.reading, [(1,1),(2,2)]⟩
+def pairProjection : LegalModel.EnumerationProjection pairModel :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "actor", prerequisites := []
+    decode := fun s => if s == "one and two" then some [(1,1),(2,2)]
+      else if s == "swapped attributes" then some [(1,2),(2,1)] else none
+    variants := [(fun _ => "swapped attributes", some false)] }
+#guard (enumerationProjectionRegressions pairModel pairProjection probeSnapshot).all id
+#guard decide (([(1,1),(2,2)] : List (Nat × Nat)).map Prod.fst |>.Perm ([(1,2),(2,1)].map Prod.fst))
+#guard decide (([(1,1),(2,2)] : List (Nat × Nat)).map Prod.snd |>.Perm ([(1,2),(2,1)].map Prod.snd))
+
 """
         with tempfile.TemporaryDirectory() as tmp:
             file = Path(tmp) / "Projection.lean"

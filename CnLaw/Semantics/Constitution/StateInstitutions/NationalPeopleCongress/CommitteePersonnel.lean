@@ -145,13 +145,13 @@ example : (route .amended2018 .provincialProcuratorHead).map Route.item = some 1
 /-! ## 完整人事路线逐版映射
 同一职务的决定、提名/提请、闭会限制和项号一起核验，不分别比较边缘集合。 -/
 
-@[legal_model] def candidateOfficeUniverse : List Office :=
+@[legal_auxiliary "有限表示类型的穷尽输入，包含非本项授权职务，不是法律判断"] def candidateOfficeUniverse : List Office :=
   (Personnel.officeUniverse.map Office.cabinet) ++
    [.militaryOtherMember,.supervisionDeputy,.supervisionMember,.courtDeputy,.judge,.judicialCommittee,
    .militaryCourtHead,.procuratorDeputy,.procurator,.procuratorialCommittee,.militaryProcuratorHead,.provincialProcuratorHead]
 
 /-- 证明候选全集覆盖所有有限职务载荷；若 route 扩张人选，过滤结果即会改变。 -/
-theorem candidateOfficeUniverse_complete (office : Office) : office ∈ candidateOfficeUniverse := by
+@[legal_auxiliary "有限输入全集完备性证明，不是法定人事路线"] theorem candidateOfficeUniverse_complete (office : Office) : office ∈ candidateOfficeUniverse := by
   cases office <;> try decide
   case cabinet o => cases o <;> decide
 

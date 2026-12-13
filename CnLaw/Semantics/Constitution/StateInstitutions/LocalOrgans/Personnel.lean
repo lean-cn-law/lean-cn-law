@@ -374,14 +374,14 @@ theorem jurisdiction_eq_of_judicialAuthority_established
 /-! ## 术语对照的纯接口与模型回归
 仅声明本条解释所识别的原文主体、前提及语句改写，不读取抽取数据。 -/
 
-@[legal_model] def governmentProjection : LegalModel.EnumerationProjection governmentOfficeBinding :=
+@[legal_auxiliary "真实抽取对照的有限回归，不是新增法律判断"] def governmentProjection : LegalModel.EnumerationProjection governmentOfficeBinding :=
   { relation := .authority, paragraphRelations := [.authority], actor := localCongressPhrase, prerequisites := []
     decode := governmentOfficeWords
     variants := [(fun s => s.replace "省长和副省长、市长和副市长" "市长和副市长、省长和副省长", some true),
       (fun s => s.replace "、镇长和副镇长" "", some false)]
     wrongActors := ["全国人民代表大会"] }
 
-@[legal_model] def judicialProjection : LegalModel.EnumerationProjection judicialOfficeBinding :=
+@[legal_auxiliary "真实抽取对照的有限回归，不是新增法律判断"] def judicialProjection : LegalModel.EnumerationProjection judicialOfficeBinding :=
   { relation := .authority, paragraphRelations := [.authority,.procedure], actor := countyOrHigherCongressPhrase, prerequisites := []
     decode := judicialOfficeWords
     variants := [(fun s => s.replace "本级监察委员会主任、" "", some false),
@@ -389,7 +389,7 @@ theorem jurisdiction_eq_of_judicialAuthority_established
       (fun s => s.replace "本级人民法院院长" "本级人民法院副院长", none)]
     wrongActors := ["地方各级人民代表大会"] }
 
-@[legal_model] def approvalProjection : LegalModel.EnumerationProjection procuratorStagesBinding :=
+@[legal_auxiliary "真实抽取对照的有限回归，不是新增法律判断"] def approvalProjection : LegalModel.EnumerationProjection procuratorStagesBinding :=
   { relation := .procedure, paragraphRelations := [.authority,.procedure], actor := countyOrHigherCongressPhrase
     prerequisites := [approvalTriggerPhrase]
     decode := approvalStagesForPhrase

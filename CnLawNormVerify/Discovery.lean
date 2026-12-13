@@ -24,14 +24,16 @@ unsafe def discoverNormVerify : MetaM Unit := do
         if let some target := ty.getAppArgs.back?.bind Expr.constName? then
           mappings := mappings.push (target, decl)
         continue
-      if ty.isAppOf ``LegalModel.EnumerationProjection then
-        if let some target := ty.getAppArgs.back?.bind Expr.constName? then
-          projections := projections.push (target, decl)
-        continue
+
       let kind := match info with | .inductInfo _ => "model_type" | _ => "model"
       let row := Json.mkObj [("module", toJson env.header.moduleNames[i]!.toString),
         ("declaration", toJson decl.toString), ("kind", toJson kind)]
       IO.println row.compress
+    for (decl, _) in auxiliaryTag.ext.getModuleEntries env i do
+      let ty ← Meta.whnf (← getConstInfo decl).type
+      if ty.isAppOf ``LegalModel.EnumerationProjection then
+        if let some target := ty.getAppArgs.back?.bind Expr.constName? then
+          projections := projections.push (target, decl)
     for decl in sourceTag.ext.getModuleEntries env i do
       let source ← Meta.evalExpr SourceText (mkConst ``SourceText) (mkConst decl)
       let p := source.provision
@@ -83,7 +85,7 @@ unsafe def discoverNormVerify : MetaM Unit := do
       while pi < projectionDeps.size do
         let ref := projectionDeps[pi]!
         pi := pi + 1
-        if visited.contains ref || !modelTag.hasTag env ref then continue
+        if visited.contains ref || !(modelTag.hasTag env ref || (auxiliaryTag.getParam? env ref).isSome) then continue
         visited := visited.insert ref
         if let some j := env.getModuleIdxFor? ref then
           if env.header.moduleNames[j]! == env.header.moduleNames[i]! then
@@ -128,7 +130,18 @@ unsafe def discoverNormVerify : MetaM Unit := do
         modelRefs := #[decl]
         IO.println (Json.mkObj [("module", toJson env.header.moduleNames[i]!.toString),
           ("declaration", toJson decl.toString), ("kind", toJson "model")]).compress
-      let row := Json.mkObj (identityFields p.law ++ [("directModel", toJson direct), ("meaningType", toJson meaningType), ("reading", toJson readingState), ("models", toJson (modelRefs.map Name.toString)), ("enumerationMappings", toJson ((mappings.filter (fun m => m.1 == decl)).map (fun m => m.2.toString))), ("enumerationProjections", toJson ((projections.filter (fun m => m.1 == decl)).map (fun m => m.2.toString))), ("modelTypes", toJson (typeRefs.map Name.toString)), ("supporting", toJson supportingJson), ("module", toJson env.header.moduleNames[i]!.toString),
+      let mut coveredRefs := modelRefs
+      let mut ci := 0
+      while ci < coveredRefs.size do
+        let ref := coveredRefs[ci]!
+        ci := ci + 1
+        if let some d := env.find? ref then
+          for r in d.value?.map (·.getUsedConstants) |>.getD #[] do
+            if modelTag.hasTag env r && !coveredRefs.contains r then
+              if let some j := env.getModuleIdxFor? r then
+                if env.header.moduleNames[j]! == env.header.moduleNames[i]! then
+                  coveredRefs := coveredRefs.push r
+      let row := Json.mkObj (identityFields p.law ++ [("coveredModels", toJson (coveredRefs.map Name.toString)), ("directModel", toJson direct), ("meaningType", toJson meaningType), ("reading", toJson readingState), ("models", toJson (modelRefs.map Name.toString)), ("enumerationMappings", toJson ((mappings.filter (fun m => m.1 == decl)).map (fun m => m.2.toString))), ("enumerationProjections", toJson ((projections.filter (fun m => m.1 == decl)).map (fun m => m.2.toString))), ("modelTypes", toJson (typeRefs.map Name.toString)), ("supporting", toJson supportingJson), ("module", toJson env.header.moduleNames[i]!.toString),
         ("declaration", toJson decl.toString), ("kind", toJson (if listModel then "scope" else "value")),
         ("edition", toJson p.edition), ("article", toJson p.article.base),
         ("suffix", toJson p.article.suffix), ("paragraph", toJson p.paragraph), ("quotation", toJson q)])

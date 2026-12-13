@@ -70,32 +70,32 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
     distinctValues := by decide
     complete := by decide }
 
-/-- 原文词组对应完整的职务—人数对。抽取可能省去主席后的逗号，仍保留原文的单数读法。
-另识别明确表达的反例人数（不属于本条法定组成）；完全缺少副主席或委员人数表述仍待定。 -/
+/-- 原文词组对应完整的职务—人数对；抽取可省去主席后的逗号。
+单数职务解释来自同一 compositionMapping，不虚构“一人”的原文。 -/
 @[legal_model] def compositionTerm (text : String) : Option (Seat × NumberSpecified) := do
   let canonical := if text == "主席" then "主席，" else text
-  match compositionMapping.decode canonical with
-  | some [value] => return value
-  | _ =>
-    match text with
-    | "主席若干人" => some (.chair,.several)
-    | "副主席一人" => some (.viceChair,.one)
-    | _ => none
+  let [value] ← compositionMapping.decode canonical | none
+  return value
 
-@[legal_model] def compositionWords (text : String) : Option (List (Seat × NumberSpecified)) := do
+/-- 仅用于既有独立核验的明确错误人数词项，不是本条明列法律规则。 -/
+@[legal_auxiliary "核验错误人数变异的识别，不扩展第93条原文映射"]
+def compositionReviewTerm (text : String) : Option (Seat × NumberSpecified) :=
+  compositionTerm text <|> if text == "副主席一人" then some (.viceChair,.one) else none
+
+@[legal_auxiliary "真实抽取句式的核验分词，不增添法定组成"]
+def compositionWords (text : String) : Option (List (Seat × NumberSpecified)) := do
   guard (text.startsWith "由" && text.endsWith "组成")
-  ((text.drop 1 |>.dropEnd 2).toString.splitOn "、").mapM compositionTerm
+  ((text.drop 1 |>.dropEnd 2).toString.splitOn "、").mapM compositionReviewTerm
 
-/-- 原文对应关系是完整的职务—人数对，不检查两个互相独立的名单。
-调换主席及副主席人数标签、漏掉人数、等数重复职务，分别产生不一致或待定。 -/
-@[legal_model] def compositionProjection : CnLaw.LegalModel.EnumerationProjection compositionBinding :=
+/-- 保留原有真实抽取的必要回归。组合互换的通用负例在通用核验测试中复用，不另造本条错配词形。 -/
+@[legal_auxiliary "第93条核验投影与有限必要回归，不是法律模型"]
+def compositionProjection : CnLaw.LegalModel.EnumerationProjection compositionBinding :=
   { relation := .composition, paragraphRelations := [.composition], actor := "中央军事委员会",
     prerequisites := [], decode := compositionWords
     variants := [(fun _ => "由委员若干人、副主席若干人、主席组成", some true),
       (fun s => s.replace "副主席若干人" "副主席一人", some false),
       (fun s => s.replace "副主席若干人" "委员若干人", some false),
       (fun _ => "", none),
-      (fun _ => "由主席若干人、副主席一人、委员若干人组成", some false),
       (fun s => s.replace "副主席若干人" "副主席", none)] }
 
 /-! ## 第93条第6款：主席负责制 -/
