@@ -494,5 +494,41 @@
         "declaration": "NormSemanticsPilot.constitution"
       }
     ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.StateCouncil.councilCompositionBindingReview",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.StateCouncil.councilCompositionBinding"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding8Review",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding8"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.CouncilFunctions.firstItemBasisBindingReview",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.CouncilFunctions.firstItemBasisBinding"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      },
+      {
+        "declaration": "NormSemanticsPilot.legislation2023"
+      }
+    ]
   }
 ]

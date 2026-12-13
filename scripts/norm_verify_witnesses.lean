@@ -2215,6 +2215,37 @@ def organizationNormRegressions (constitution organic : CnLawNormVerify.Snapshot
    plenary constitution organic "2024-03-11" == some true,
    plenary constitution organic "2004-03-14" == none]
 
+
+/-- 真实第86条的标题与七段内联来源独立核对，不把 Office 类型全集当组成。 -/
+def councilCompositionBindingReview (model : CnLaw.LegalModel (List Personnel.Office))
+    (constitution : CnLawNormVerify.Snapshot) : List Bool :=
+  let fromSource (source : CnLaw.LawSource.SourceText) (snap : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Personnel.Office := do
+    (lookup source.provision snap).decode fun rs => do
+      let [r] := rs | none
+      let r := edit r
+      guard (r.quote == source.quotation && r.kind == .definition && r.who == "国务院组成人员" &&
+        r.cond.isEmpty && r.exc.isEmpty && r.scope.isEmpty && r.when.isEmpty && r.amt.isEmpty && r.refs.isEmpty)
+      officeFromText r.what
+  let compare (sources : List CnLaw.LawSource.SourceText) (snap : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Bool := do
+    let [r] ← (lookup model.provision snap).decode some | none
+    guard (r.quote == model.quotation && r.kind == .definition && r.who == "国务院" &&
+      r.what.startsWith "由" && r.what.endsWith "组成")
+    let categories ← (((r.what.drop 1).dropEnd 2).toString.splitOn "、").mapM officeFromText
+    let individual ← sources.mapM (fun source => fromSource source snap edit)
+    return decide (categories.Perm model.expected) && decide (individual.Perm model.expected)
+  [model.readingCompleteness == some true,
+   model.supporting.length == 7,
+   compare model.supporting constitution id == some true,
+   compare model.supporting.reverse constitution id == some true,
+   compare (model.supporting.drop 1) constitution id == some false,
+   compare (model.supporting ++ model.supporting.take 1) constitution id == some false,
+   compare model.supporting constitution (fun r => if r.what == "秘书长" then {r with what := "审计长"} else r) == some false,
+   compare model.supporting constitution (fun r => {r with who := "全国人民代表大会"}) == none,
+   compare model.supporting {constitution with items := []} id == none,
+   compare model.supporting {constitution with edition := "2004-03-14"} id == none,
+   !model.expected.contains .president,
+   model.expected.contains .auditorGeneral]
+
 end CnLaw.Semantics.Constitution.StateCouncil
 end
 
@@ -2338,6 +2369,56 @@ def councilFunctionRegressions (constitution legislation2023 : CnLawNormVerify.S
    corroborates "2023-03-13" == some true,
    corroborates "2023-03-15" == none,
    corroborates "2004-03-14" == none]
+
+
+/-- 同一 Function 建模全集按版本及条文解释过滤；真实2018抽取不得读入旧版监察。 -/
+def functionBinding8Review (model : CnLaw.LegalModel (List Function))
+    (constitution : CnLawNormVerify.Snapshot) : List Bool :=
+  let compare (snapshot : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Bool :=
+    (lookup model.provision snapshot).decode fun rs => do
+      let [base] := rs.filter (·.quote == model.quotation) | none
+      let r := edit base
+      guard (r == {base with who := r.who, what := r.what} && r.kind == .power)
+      guard (["国务院","全国人民代表大会"].contains r.who)
+      if r.who != "国务院" then return false
+      let actions ← readActions r.what
+      return decide (actions.Perm model.expected)
+  [model.readingCompleteness == some true,
+   compare constitution id == some true,
+   compare constitution (fun r => {r with what := r.what.replace "司法行政等" "司法行政和监察等"}) == some false,
+   compare constitution (fun r => {r with who := "全国人民代表大会"}) == some false,
+   compare {constitution with edition := "2004-03-14"} id == none,
+   compare {constitution with items := []} id == none,
+   !model.expected.contains .leadManageSupervision,
+   functionUniverse.contains .leadManageSupervision,
+   historicFunctions2004.expected.1 stateCouncilOrgId .leadManageSupervision == some 8,
+   historicFunctions1982.expected.1 stateCouncilOrgId .leadManageSupervision == some 8,
+   lookup historicFunctions2004.provision constitution == .unavailableEdition,
+   eighthItemScopeBinding.expected .leadManageSupervision (fun _ _ => .undetermined) == .undetermined]
+
+/-- 同一第一项原文的职权与具体依据是独立方面；配套法内联来源实际核对。 -/
+def firstItemBasisBindingReview (model : CnLaw.LegalModel (OrgId → Function → FactStatus → FactStatus))
+    (constitution legislation : CnLawNormVerify.Snapshot) : List Bool :=
+  let compare (snapshot : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Bool := do
+    let [support] := model.supporting | none
+    let [l] ← (lookup support.provision snapshot).decode some | none
+    let l := edit l
+    guard (l.quote == support.quotation && l.kind == .power && l.who == "国务院" &&
+      l.what == "根据宪法和法律，制定行政法规")
+    let [r] ← (lookup model.provision constitution).decode (fun rs =>
+      some (rs.filter (·.quote == model.quotation))) | none
+    guard (r.kind == .power && r.who == "国务院" &&
+      r.what == "根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令")
+    return [FactStatus.established,.negated,.undetermined].all fun basis =>
+      model.expected stateCouncilOrgId .makeAdministrativeRegulations basis == basis
+  [model.readingCompleteness == some true,
+   model.provision == functionBinding1.provision && model.quotation == functionBinding1.quotation,
+   compare legislation id == some true,
+   compare legislation (fun r => {r with what := "制定行政法规"}) == none,
+   compare {legislation with edition := "wrong-edition"} id == none,
+   compare {legislation with items := []} id == none,
+   model.expected stateCouncilOrgId .makeAdministrativeRegulations .undetermined == .undetermined,
+   model.expected npcOrgId .makeAdministrativeRegulations .established == .negated]
 
 end CnLaw.Semantics.Constitution.CouncilFunctions
 end

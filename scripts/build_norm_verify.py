@@ -158,8 +158,17 @@ def discover_bindings(registrations: dict, all_models: bool = False) -> list[dic
             if declaration["registration"] == "pending":
                 print_registration_candidates(declaration, load_national_index(), declaration["declaration"])
     source_keys = {key(s) for s in declarations}
+    # Direct LegalModel contains its SourceText structurally. Single-use sources
+    # may be inline; reusable source declarations still have their own identity.
+    def anchor_key(r):
+        return key(r)[1:]
+    named_anchors = {anchor_key(s) for s in declarations}
+    direct_anchors = {anchor_key(s) for b in bindings if b.get("directModel")
+                      for s in [b, *b.get("supporting", [])]}
+    inline_anchors = direct_anchors - named_anchors
+    print(f"Direct model source anchors: {len(inline_anchors)} inline/unmarked anchor(s), counted separately from named legal sources (not source verification).")
     for binding in bindings:
-        if key(binding) not in source_keys:
+        if key(binding) not in source_keys and not binding.get("directModel"):
             print(f"REVIEW [source declaration] {binding['declaration']}: binding lacks separately marked source")
     referenced_models = {m for binding in bindings for m in binding.get("models", [])}
     for model in models:
