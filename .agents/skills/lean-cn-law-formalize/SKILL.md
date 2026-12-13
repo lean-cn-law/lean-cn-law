@@ -32,6 +32,10 @@ description: "Autonomous roadmap delivery for lean-cn-law. Choose an unblocked b
 - **按法、按条限定作用域**：除非制定法明文规定转致适用另一部法律的定义，**严禁将异义术语强行抽象为单一全局共享类型或全局谓词**；应将定义限定在所属法律与专题命名空间下（如区分物权法上的善意与票据法上的善意），并在映射文档注明定义条文与版本锚点。
 - **共享原语的边界**：仅将真正与具体法律无关的通用原语（精确金额、正分母有理数、公历期间、效力时间窗、层级权限、多解释框架）放入 `CnLaw/Kernel/` 或 `CnLaw/Semantics/Shared/`。
 
+### 法源—解释—模型关联（适用于新建或迁移的实质法律模型）
+
+按[开发指南的作者规范](../../../docs/developer-guide.md#法源解释与模型关联)编写：使用直接 LegalModel 关联经核对的版本化原文和实质解释；法条规定的类型及判断均须可追溯。文件按条款组织，法源在首次实际绑定附近声明，后续复用，不维护平行作者索引。仅用中文自然语言描述不等于形式化解释关联；普通文义也要说明其法律含义与适用边界。参考宪法 `LegislativePowers.lean` 的组织与 `BillLimitationPeriods.lean` 的注释风格。普通模型不得导入全国 Norm 或核验入口；没有抽取的真实法源允许先建模，待核验。执行独立核验及仓库全量验证，区分真实 Norm、合成反例、历史原文见证及法律解释待审状态。既有未迁移模型按专题逐步处理，不为此次改动要求无关文件重写。
+
 ### 3. 纯内核与精确算术
 - **纯 Lean 4.36.0**（严格对齐 [`lean-toolchain`](../../../lean-toolchain)）：零 Mathlib、零 `sorry`、零 `admit`、零 `native_decide`、零自定义 `axiom`、零模块顶层 `set_option maxRecDepth`、零编译告警。
 - 全部公开定理的公理依赖必须严格限于 `{propext, Classical.choice, Quot.sound}`。
