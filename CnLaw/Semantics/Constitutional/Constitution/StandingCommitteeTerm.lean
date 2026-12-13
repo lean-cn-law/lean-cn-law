@@ -7,6 +7,12 @@ inductive Office where
   | chair | viceChair | secretaryGeneral | member
   deriving DecidableEq, Repr
 
+/-- Art. 65, minority representation in the Standing Committee. The input
+assesses the actual allocation against the statutory appropriateness criterion.
+The provision supplies neither a fixed minimum nor a formula. -/
+def minorityAllocationCompliance (assessment : CnLaw.Organization.FactStatus) :=
+  assessment
+
 /-- Art. 66(1). The congress term is a supplied fact, potentially extended under Art. 60. -/
 def sameTerm (committeeTerm congressTerm : Nat) : Bool := committeeTerm == congressTerm
 

@@ -60,4 +60,22 @@ example (e : FactStatus) (a b : Nat) : (src 66 "1").decode (continuation e a b) 
 #guard outgoingContinues .established = .negated
 #guard outgoingContinues .negated = .established
 
+-- Only the duty, actor, allocation criterion and absence of qualifications
+-- are projected. Neither a seat count nor an assessment is extracted here.
+private def allocationDuty (edit : Norm → Norm) : Option Bool :=
+  (src 65 "6").decode fun rs => do
+    let [n] := rs | none
+    let r := edit n
+    guard (r.who == "全国人民代表大会常务委员会" &&
+      r.what == "组成人员中应当有适当名额的少数民族代表" && r.amt == "适当名额" &&
+      r.cond.isEmpty && r.exc.isEmpty && r.scope.isEmpty && r.refs.isEmpty && r.when.isEmpty)
+    return r.kind == .duty
+
+#guard allocationDuty id == some true
+#guard allocationDuty (fun r => {r with kind := .prohibition}) == some false
+#guard allocationDuty (fun r => {r with amt := "一名"}) == none
+#guard minorityAllocationCompliance .undetermined == .undetermined
+#guard minorityAllocationCompliance .established == .established
+#guard minorityAllocationCompliance .negated == .negated
+
 end NormSemanticsPilot.CommitteeTermFixtures
