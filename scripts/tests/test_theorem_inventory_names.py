@@ -7,8 +7,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
+from build_national_skeleton import render_root_and_audit  # noqa: E402
 from sync_registry import scan_public_theorems_in_source  # noqa: E402
-from verification.verify_national import collect_declared_theorems  # noqa: E402
+from verification.verify_national import collect_declared_theorems, parse_audit_file  # noqa: E402
 
 
 class TheoremInventoryTests(unittest.TestCase):
@@ -19,7 +20,12 @@ class TheoremInventoryTests(unittest.TestCase):
             with self.subTest(scanner="registry"):
                 self.assertCountEqual(scan_public_theorems_in_source(source), expected)
             with self.subTest(scanner="national"):
-                self.assertEqual(collect_declared_theorems([path]), expected)
+                names = collect_declared_theorems([path])
+                self.assertEqual(names, expected)
+                _, audit = render_root_and_audit(sorted(names), n_laws=1, n_arts=1, n_paras=1)
+                audit_path = path.with_name("AxiomAudit.lean")
+                audit_path.write_text(audit, encoding="utf-8")
+                self.assertTrue(expected.issubset(parse_audit_file(audit_path)))
 
     def test_attribute_spacing(self):
         for gap in (" ", "", "\t", "\n"):

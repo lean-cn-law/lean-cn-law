@@ -25,7 +25,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from sync_registry import scan_public_theorems_in_source  # noqa: E402
+from sync_registry import AUDIT_DIRECTIVE_RE, scan_public_theorems_in_source  # noqa: E402
 from verify import (  # noqa: E402
     lean_cmd,
     lean_file_path,
@@ -84,11 +84,10 @@ def collect_declared_theorems(files: list[pathlib.Path]) -> set[str]:
 
 def parse_audit_file(audit_path: pathlib.Path) -> set[str]:
     """Parse active `#print axioms` directives after stripping comments and string literals."""
-    pat = re.compile(r"^\s*#print\s+axioms\s+([A-Za-z0-9_.']+)\s*$")
     cleaned = strip_lean_comments_and_strings(audit_path.read_text(encoding="utf-8"))
     audited: set[str] = set()
     for line in cleaned.splitlines():
-        m = pat.match(line)
+        m = AUDIT_DIRECTIVE_RE.match(line)
         if m:
             audited.add(m.group(1))
     return audited
