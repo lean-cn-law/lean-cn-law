@@ -91,4 +91,18 @@ private def bindingChoices (proof : Option InterpretiveAuthorization) (day : Nat
 #guard bindingChoices (some {instrument with issuerVerified := .undetermined}) 20201018 = []
 #guard bindingChoices (some instrument) 20201017 = []
 
+private def boundReading : AuthorizedCandidate Nat :=
+  ⟨instrument, {loose with basis := instrument.basis}⟩
+private def otherReading : AuthorizedCandidate Nat := ⟨instrument, strict⟩
+
+-- The authorized-conclusion API also checks eligibility in this case.
+example : AuthorizedConclusionAt [boundReading, otherReading] 20201018 1 True := by
+  constructor
+  · exact ⟨boundReading, by simp, rfl, ⟨rfl, rfl, trivial⟩⟩
+  · intro ac hmem hbinding _
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
+    rcases hmem with rfl | rfl
+    · exact ⟨fun _ => trivial, fun _ => diverge.1⟩
+    · contradiction
+
 end NormSemanticsPilot.RepresentationEvidence
