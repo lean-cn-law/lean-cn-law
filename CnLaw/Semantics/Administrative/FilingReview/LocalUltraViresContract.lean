@@ -22,7 +22,7 @@ import CnLaw.Semantics.Administrative.VehicleRegistration.WheelchairRegistration
    - 第 9 条、第 12 条：地方性法规不得设定限制人身自由、吊销营业执照的行政处罚；上位法已有规定时须在行为、种类和幅度范围内具体化；补充设定处罚须履行听证/论证、书面说明与备案说明程序；
    - 第 13 条（国务院部门规章）与第 14 条（地方政府规章）：上位法未规定时仅可设定警告、通报批评或限额内罚款（地方政府规章罚款限额由省级人大常委会规定）。
 3. **《中华人民共和国行政许可法》**（2019 年 4 月 23 日修正施行，见 `CnLawNational/S/Administrative/S043.lean`）：
-   - 第 15 条：设区的市级政府规章不得创设行政许可；省级政府规章仅可设定最长 1 年（12 个月）临时性许可；地方性法规和省级政府规章一律不得设定国家统一确定的资格资质许可、企业设立登记及其前置许可，不得限制外地个人/企业本地经营服务或外地商品进入本地市场。
+   - 第 15、17 条：设区的市级政府规章、国务院部门规章及其他规范性文件一律不得创设行政许可；省级政府规章仅可在尚无上位法律、行政法规和地方性法规时设定最长 1 年（12 个月）临时性许可；地方性法规和省级政府规章一律不得设定国家统一确定的资格资质许可、企业设立登记及其前置许可，不得限制外地个人/企业本地经营服务或外地商品进入本地市场。
 4. **全国法定最低底线与户籍准入门槛核验（衔接议题 `#245`）**：
    - 核验地方规定是否压低上位法强制性最低保障底线（如《女职工劳动保护特别规定》第 7 条 98 天国家产假底线）；
    - 接入 `CnLaw.Semantics.WheelchairRegistration` 核验北京公开办事指南的“本市户籍”筛选条件与杭州 2026 年修订后“住所地 + 居住凭证”路径，将“合法地方政策差异（`constructiveLeave`）”“事实/依据待核（`interpretiveGap`）”与“疑似越权冲突触发备案审查（`legislativeDefect`）”严格三分。
@@ -165,7 +165,7 @@ inductive UltraViresDefect where
   | missingSupplementalPenaltyProc  -- 《行政处罚法》第 12 条第 3 款：补充设定处罚未履行听证论证及说明程序
   | prohibitedRulePenaltyKind       -- 《行政处罚法》第 13–14 条：规章在无上位法时创设警告/通报批评/罚款以外处罚
   | exceedsRuleFineCap              -- 《行政处罚法》第 13–14 条：规章罚款超出国务院或省级人大常委会限额
-  | unauthorizedCityRuleLicense     -- 《行政许可法》第 15 条第 1 款：设区的市规章或规范性文件创设行政许可
+  | unauthorizedLicenseCreator      -- 《行政许可法》第 15、17 条：无创设权载体（市级规章/部门规章/规范性文件）创设行政许可
   | temporaryLicenseExceedsOneYear  -- 《行政许可法》第 15 条第 1 款：省级规章临时性许可实施满一年未提请立法
   | prohibitedLocalLicenseScope     -- 《行政许可法》第 15 条第 2 款：国家统一资格资质/企业设立前置/地方保护许可
   | loweredNationalFloor            -- 《立法法》第 99、107 条：下位法压低上位法强制最低权益底线
@@ -247,7 +247,7 @@ def checkLicensingClause (inst : ReviewedInstrument) (c : LocalLicensingClause) 
         let dTemp := if 12 < c.temporaryMonthsElapsed then [.temporaryLicenseExceedsOneYear] else []
         dUpper ++ dTemp ++ dScope
     | .cityGovRule | .departmentalRule | .localNormativeOrGuide =>
-        [.unauthorizedCityRuleLicense] ++ dScope
+        [.unauthorizedLicenseCreator] ++ dScope
 
 /-- 检查是否压低全国法定最低底线（《立法法》第 99 条、第 107 条第 2 项）。 -/
 def checkFloorClause (c : StatutoryFloorClause) : List UltraViresDefect :=
@@ -439,8 +439,8 @@ theorem licensing_art15_prohibited_scope_always_flagged
   · simp [checkLicensingClause, hp, hNew]
   · cases inst <;> simp [checkLicensingClause, hp, hNew]
 
-/-- 《行政许可法》第 15 条第 1 款：省级政府规章临时性许可须在尚无上位法律、行政法规及地方性法规时设立，
-满一年（12 个月）为精确边界；设区的市规章无权创设行政许可。 -/
+/-- 《行政许可法》第 15 条第 1 款、第 17 条：省级政府规章临时性许可须在尚无上位法律、行政法规及地方性法规时设立，
+满一年（12 个月）为精确边界；设区的市规章与部门规章均无权创设行政许可。 -/
 theorem licensing_temporary_one_year_and_city_rule_boundary :
     let base : LocalLicensingClause :=
       { createsNewLicense := true
@@ -457,7 +457,9 @@ theorem licensing_temporary_one_year_and_city_rule_boundary :
     checkLicensingClause .provincialGovRule { base with upperLocalRegExists := true } =
       [.exceedsLocalCompetence] ∧
     checkLicensingClause .cityGovRule { base with temporaryMonthsElapsed := 1 } =
-      [.unauthorizedCityRuleLicense] := by
+      [.unauthorizedLicenseCreator] ∧
+    checkLicensingClause .departmentalRule { base with temporaryMonthsElapsed := 1 } =
+      [.unauthorizedLicenseCreator] := by
   decide
 
 /-- 《立法法》第 99、107 条：地方标准低于全国法定最低底线的充要条件。 -/
@@ -533,9 +535,9 @@ theorem unapproved_city_regulation_flagged (input : LocalReviewInput)
   · simp [LocalLegislation.announcement, hUnapproved]
   · simp [collectDefects, hCity, hUnapproved, LocalLegislation.announcement]
 
-/-- 备案审查结论与三类定性（`LegalTaxonomy`）的严格三分与 Fail-Closed 不变式：
-事实未核实绝不判为 `lawfulLocalDiversity`，检出任意瑕疵必归 `legislativeDefect`，
-零瑕疵且已核实归 `constructiveLeave`。 -/
+/-- 备案审查结论与三类定性（`LegalTaxonomy`）的严格三分与 Fail-Closed 不变式
+（契约架构守恒性质，不作为新增全国漏洞入库）：
+事实未核实绝不放行，检出任意瑕疵归入越权瑕疵分类，零瑕疵且已核实归入合法地方政策差异分类。 -/
 theorem assessment_taxonomy_partition (input : LocalReviewInput) :
     (input.factsVerified = false →
       evaluateFilingReview input = ⟨.pendingVerification, .interpretiveGap, none⟩) ∧
@@ -609,11 +611,11 @@ def wheelchairFilingReviewInput (inst : ReviewedInstrument)
         addsHukouOnlyBarrier := excludesByHukou
         hukouExplicitlyAuthorizedByUpperLaw := false } }
 
-/-- 议题 `#245` 核心对照定理：
+/-- 议题 `#245` 实证基准对照定理（对接既有议题 `#245` 复核记录，不作为新增全国漏洞入库）：
 1. 同一组已核实本地常住申请人下，北京公开指南的 `hukouRequired` 路径对非京籍申请人返回 `some false`，
-   触发 `unbackedRightsRestriction` 与 `hukouAccessBarrier` 双项备案审查警示（归类 `legislativeDefect` 待核）；
-2. 杭州 2026 年修订后的 `residenceDocumentAlternative` 路径对京籍/非京籍同类申请人均返回 `some true`，
-   消除户籍排除障碍并通过备案审查契约（归类 `constructiveLeave`）；
+   触发 `unbackedRightsRestriction` 与 `hukouAccessBarrier` 双项备案审查警示；
+2. 杭州 2026 年修订后的 `residenceDocumentAlternative` 路径对本地/非本地户籍同类申请人均返回 `some true`，
+   消除户籍排除障碍并通过备案审查契约；
 3. 若该户籍门槛系直接由地方性法规（而非办事指南）设定，则同步命中全国人大常委会第 108 条第 2 项撤销监督路径。 -/
 theorem beijing_vs_hangzhou_wheelchair_filing_review_benchmark :
     let bjGuide := wheelchairFilingReviewInput .localNormativeOrGuide .hukouRequired false

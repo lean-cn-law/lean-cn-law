@@ -18,16 +18,16 @@ import CnLaw.Semantics.Administrative.FilingReview.LocalUltraViresContract
    - 《女职工劳动保护特别规定》（国务院令第 619 号，2012-04-28）第 7 条第 1 款：生育 98 天，难产 +15 天，多胞胎每多 1 婴 +15 天（直接复用 `MaternityLeave.totalDays`）；
    - 《中华人民共和国人口与计划生育法》（2021-08-20 修正）第 25 条：符合法律法规生育可获延长生育假奖励或其他福利待遇；国家支持有条件的地方设立父母育儿假；
    - 原国家劳动总局、财政部《关于国营企业职工请婚丧假和路程假问题的通知》（〔80〕劳总薪字 29 号，1980-02-20）第 1 条：1–3 天婚假（各省加假均以 3 天为基准叠加）。
-2. **北京**：《北京市人口与计划生育条例》（2021-11-26 修正施行）第 16 条（婚假 3 + 7 = 10 日）、第 19 条（延长生育假 60 日，陪产假 15 日，子女满 3 周岁前父母每人每年 5 个**工作日**育儿假；经单位同意另增 1–3 个月及配偶间调配属协商裁量，单列不混入法定底线）。
-3. **上海**：《上海市人口与计划生育条例》（2021-11-25 第三次修正施行）第 31 条（婚假 3 + 7 = 10 天，生育假 60 天，配偶陪产假 10 天，子女年满 3 周岁前双方每年各 5 天育儿假）。
-4. **广东**：《广东省人口与计划生育条例》（2021-12-01 第九次修正施行）第 30 条（奖励假 80 日，陪产假 15 日，子女 3 周岁以内父母每年各 10 日育儿假）；《广东省实施〈女职工劳动保护特别规定〉办法》（粤府令第 227 号，2017-02-01 施行）第 11 条（难产增加 **30 天**，即在国家 15 天基础上再加 15 天）；《广东省职工假期待遇和死亡抚恤待遇规定》（粤人社规〔2023〕17 号，2023-07-01 施行）第 3 条（婚假 3 天）。
-5. **深圳**：原《深圳经济特区人口与计划生育条例》已于 2017-03-21 废止，原《深圳市计划生育若干规定》已由深圳市人民政府令第 348 号于 2023-04-06 废止；现行直接统一适用广东省上述人口与计划生育条例、女职工劳动保护实施办法及职工假期待遇规定（婚假 3 天、奖励假 80 日、难产共加 30 天、陪产假 15 日、育儿假每年各 10 日）。
-6. **浙江**：《浙江省人口与计划生育条例》（2021-11-25 修正施行）第 22 条（一孩延长产假 60 天、二孩/三孩延长产假 90 天；男方护理假 15 天；子女 3 周岁内双方每年各 10 天育儿假；四孩及以上条文未明文列举天数，依反隐藏铁律返回 `none`）；《浙江省婚假规定》（浙江省十四届人大常委会公告第 24 号，2024-09-27 施行）第 3 条（婚假 13 天，国家法定休假日、休息日不计入）；《浙江省女职工劳动保护办法》（省政府令第 402 号，2023-12-29 修正）第 14 条（难产 +15 天）。
-7. **江苏**：《江苏省人口与计划生育条例》（2021-09-29 第四次修正施行）第 24 条（婚假 3 + 10 = 13 天；延长产假**不少于 30 天**，男方护理假不少于 15 天；育儿假具体办法授权省政府制定；国家法定休假日不计入前两款假期）；《江苏省关于优化生育政策促进人口长期均衡发展实施方案》（苏发〔2022〕8 号，2022-02-10 印发）第 13 项（延长产假 60 天达 158 天，子女 3 周岁前双方每年各 10 天育儿假）；《江苏省女职工劳动保护特别规定》（省政府令第 122 号，2018-07-01 施行）第 12 条（难产 +15 天）。
+2. **北京**：《北京市人口与计划生育条例》（2021-11-26 修正施行）第 16 条（婚假 3 + 7 = 10 日；北京市人社局官方答复明确为工作日）、第 19 条（延长生育假 60 日，陪产假 15 日［条文写“日”未明载自然日/工作日换算］，子女满 3 周岁前父母每人每年 5 个**工作日**育儿假；经单位同意另增 1–3 个月及配偶间调配属协商裁量，单列不混入法定底线）。
+3. **上海**：《上海市人口与计划生育条例》（2021-11-25 第三次修正施行）第 31 条及上海市人民政府《上海市计划生育奖励与补助若干规定》（沪府规〔2022〕18 号，2022-11-01 施行）第 2–3 条（婚假 3 + 7 = 10 天、生育假 60 天、配偶陪产假 10 天，其中增加的婚假、生育假、配偶陪产假**遇法定节假日顺延**；子女年满 3 周岁前双方每年各 5 天育儿假，正文写“各 5 天”未标明自然日，实务多按工作日计）。
+4. **广东**：《广东省人口与计划生育条例》（2021-12-01 第九次修正施行）第 30 条（奖励假 80 日，陪产假 15 日，子女 3 周岁以内父母每年各 10 日育儿假）；《广东省实施〈女职工劳动保护特别规定〉办法》（粤府令第 227 号，2017-02-01 施行）第 11 条（难产增加 **30 天**，即在国家 15 天基础上再加 15 天）；《广东省职工假期待遇和死亡抚恤待遇规定》（粤人社规〔2023〕17 号，2023-07-01 施行）第 3 条（婚假 3 天）与第 9 条（明文规定婚假、产假、奖励假、陪产假、育儿假遇法定休假日、休息日**均不另加假期天数**，即全部为自然日）。
+5. **深圳**：原《深圳经济特区人口与计划生育条例》已于 2017-03-21 废止，原《深圳市计划生育若干规定》已由深圳市人民政府令第 348 号于 2023-04-06 废止；现行直接统一适用广东省上述人口与计划生育条例、女职工劳动保护实施办法及职工假期待遇规定（婚假 3 天、奖励假 80 日、难产共加 30 天、陪产假 15 日、育儿假每年各 10 日，均按自然日计）。
+6. **浙江**：《浙江省人口与计划生育条例》（2021-11-25 修正施行）第 22 条（一孩延长产假 60 天、二孩/三孩延长产假 90 天，“自生育之日起按照自然日计算”；男方护理假 15 天、子女 3 周岁内双方每年各 10 天育儿假，浙江省卫健委官方实施口径明确均**不包含国家法定节假日、休息日和职业假**；四孩及以上条文未明文列举天数，依反隐藏铁律返回 `none`）；《浙江省婚假规定》（浙江省十四届人大常委会公告第 24 号，2024-09-27 施行）第 3 条（婚假 13 天，国家法定休假日、休息日不计入）与第 9 条（施行前登记结婚未满一年者，未休按新规执行、已休可按新规补足）；《浙江省女职工劳动保护办法》（省政府令第 402 号，2023-12-29 修正）第 14 条（难产 +15 天）。
+7. **江苏**：《江苏省人口与计划生育条例》（2021-09-29 第四次修正施行）第 24 条（婚假 3 + 10 = 13 天；延长产假**不少于 30 天**，男方护理假不少于 15 天；育儿假具体办法授权省政府制定；国家法定休假日不计入前两款假期）；《江苏省关于优化生育政策促进人口长期均衡发展实施方案》（苏发〔2022〕8 号，2022-02-10 印发）第 13 项及省官方配套口径（延长产假 60 天达 158 天，子女 3 周岁前双方每年各 10 天育儿假，**国家法定休假日不计入育儿假**）；《江苏省女职工劳动保护特别规定》（省政府令第 122 号，2018-07-01 施行）第 12 条（难产 +15 天）。
 
 ## 法律术语相对性与反隐藏冲突说明
 
-- 各省假期天数口径并不等同：北京育儿假为**工作日**（`workingDays`），浙江 2024 年婚假剔除**法定休假日与休息日**（`daysExcludingStatutoryHolidaysAndRestDays`），江苏第 24 条假期剔除**国家法定休假日**（`calendarDaysExcludingStatutoryHolidays`），其余多按自然日（`calendarDays`）计。本模型显性携带 `LeaveUnit`，拒绝将异质日口径混为一谈。
+- 各省假期天数口径并不等同：广东/深圳经粤人社规〔2023〕17 号第 9 条明文为**自然日**（`calendarDays`）；浙江产假明文按自然日计算，而浙江婚假（2024 规定第 3 条）、护理假与育儿假（省卫健委口径）均**不含法定节假日与休息日**（`daysExcludingStatutoryHolidaysAndRestDays`）；上海经沪府规〔2022〕18 号第 2 条明文规定增加的婚假、生育假、配偶陪产假**遇法定节假日顺延**（组合假期记为 `baseCalendarPlusLocalHolidayExcluded`，单列陪产假记为 `calendarDaysExcludingStatutoryHolidays`），而育儿假仅写“各 5 天”（`statutoryDaysUnspecified`）；江苏第 24 条第 3 款及育儿假口径剔除**国家法定休假日**（`calendarDaysExcludingStatutoryHolidays` / 产假组合 `baseCalendarPlusLocalHolidayExcluded`）；北京育儿假第 19 条第 3 款明文为**工作日**（`workingDays`），婚假经市人社局口径亦为工作日，延长生育假与陪产假条文仅写“日”未载自然日/工作日换算（`statutoryDaysUnspecified`）。本模型显性携带 `LeaveUnit`，拒绝将异质日口径混为一谈。
 - 浙江第 22 条第 1 款字面仅列“一孩”“二孩、三孩”，对依法生育四孩及以上情形未明示延长天数；江苏条例第 24 条与《实施方案》（苏发〔2022〕8 号）存在“法规底线（+30 天、育儿假未定天数）vs 政策实施方案（+60 天、育儿假 10 天）”两层规范落差。本模型按反隐藏冲突铁律如实保留这两处 `interpretiveGap`，不作私自补写。
 -/
 
@@ -49,15 +49,21 @@ inductive Jurisdiction where
   | jiangsu
   deriving DecidableEq, Repr, Inhabited
 
-/-- 假期天数法定计算口径（法律术语相对性：严禁将工作日、自然日与剔除节假日口径混同）。
-其中 `baseCalendarPlusLocalHolidayExcluded` 专指江苏产假组合口径：国家第 7 条基础产假按自然日计算，
-而《江苏省人口与计划生育条例》第 24 条第 2–3 款延长产假不计入国家法定休假日。 -/
+/-- 假期天数法定计算口径（法律术语相对性：严禁将工作日、自然日、遇法定节假日顺延、
+不含法定节假日与休息日以及正文未明示换算口径混为一谈）。
+- `calendarDays`：明文按自然日计（不因法定休假日或休息日顺延，如粤深粤人社规〔2023〕17 号第 9 条、浙江产假第 22 条第 1 款）；
+- `workingDays`：明文或官方口径按工作日计（如北京育儿假第 19 条第 3 款、北京婚假市人社局官方答复）；
+- `calendarDaysExcludingStatutoryHolidays`：遇法定节假日顺延或不计国家法定休假日（如上海配偶陪产假沪府规〔2022〕18 号第 2 条、江苏婚假/护理假/育儿假）；
+- `baseCalendarPlusLocalHolidayExcluded`：国家基础部分按自然日、地方延长/增加部分遇法定节假日顺延或不计国家法定休假日（如上海婚假与产假沪府规〔2022〕18 号第 2 条、江苏产假第 24 条第 2–3 款）；
+- `daysExcludingStatutoryHolidaysAndRestDays`：不含国家法定休假日与休息日（如浙江 2024 婚假第 3 条、浙江护理假与育儿假省卫健委实施口径）；
+- `statutoryDaysUnspecified`：条文仅写“日/天”未在规范性文本中明载自然日或工作日换算口径（如北京延长生育假/陪产假、上海育儿假正文“各 5 天”）。 -/
 inductive LeaveUnit where
   | calendarDays
   | workingDays
   | calendarDaysExcludingStatutoryHolidays
   | baseCalendarPlusLocalHolidayExcluded
   | daysExcludingStatutoryHolidaysAndRestDays
+  | statutoryDaysUnspecified
   deriving DecidableEq, Repr, Inhabited
 
 /-- 规范层级标识（区分地方性法规、地方政府规章/人社规范性文件、特区旧规废止后适用省条例、省级实施方案）。 -/
@@ -101,11 +107,13 @@ structure FamilyLeaveFacts where
 
 /-! ## 二、生效日期边界与四类假期可执行规则 -/
 
-/-- 各省现行人口与计划生育条例（及深圳 2023-04-06 废止旧规转入省条例）对产假/陪产假/育儿假的生效日。 -/
+/-- 各省现行人口与计划生育条例及配套规范对产假/陪产假/育儿假的统一生效基准日
+（上海取《上海市计划生育奖励与补助若干规定》沪府规〔2022〕18 号 2022-11-01 施行日，
+深圳取市政府令第 348 号 2023-04-06 废止旧规日）。 -/
 def fertilityRuleEffectiveDay (j : Jurisdiction) (jsLayer : JiangsuLayer) : Nat :=
   match j with
   | .beijing => 20211126
-  | .shanghai => 20211125
+  | .shanghai => 20221101
   | .guangdong => 20211201
   | .shenzhen => 20230406
   | .zhejiang => 20211125
@@ -114,10 +122,11 @@ def fertilityRuleEffectiveDay (j : Jurisdiction) (jsLayer : JiangsuLayer) : Nat 
       | .statuteOnly => 20210929
       | .activeImplementingPlan => 20220210
 
-/-- 各省现行婚假规则生效日（浙江为 2024-09-27《浙江省婚假规定》，广东/深圳为 2023-07-01 粤人社规〔2023〕17 号）。 -/
+/-- 各省现行婚假规则生效日（上海为 2022-11-01 沪府规〔2022〕18 号，广东/深圳为 2023-07-01 粤人社规〔2023〕17 号，
+浙江为 2024-09-27《浙江省婚假规定》）。 -/
 def marriageRuleEffectiveDay : Jurisdiction → Nat
   | .beijing => 20211126
-  | .shanghai => 20211125
+  | .shanghai => 20221101
   | .guangdong => 20230701
   | .shenzhen => 20230701
   | .zhejiang => 20240927
@@ -157,21 +166,35 @@ def localExtendedMaternityDays (j : Jurisdiction) (jsLayer : JiangsuLayer)
         | .statuteOnly => some 30
         | .activeImplementingPlan => some 60
 
-/-- 地方总产假计算口径（江苏单列混合口径，不将国家 98 天自然日底线与地方排除法定节假日延长假混同）。 -/
+/-- 地方总产假计算口径：
+- 广东/深圳（粤人社规〔2023〕17 号第 9 条）与浙江（第 22 条第 1 款）明文按自然日计；
+- 上海（沪府规〔2022〕18 号第 2 条）与江苏（第 24 条第 2–3 款）国家基础产假按自然日、地方延长部分遇法定节假日顺延/不计入法定休假日；
+- 北京第 19 条第 1 款仅写“六十日”，未在条文中明载自然日或工作日换算口径，诚实记为 `statutoryDaysUnspecified`。 -/
 def maternityLeaveUnit : Jurisdiction → LeaveUnit
-  | .jiangsu => .baseCalendarPlusLocalHolidayExcluded
-  | _ => .calendarDays
+  | .guangdong | .shenzhen | .zhejiang => .calendarDays
+  | .shanghai | .jiangsu => .baseCalendarPlusLocalHolidayExcluded
+  | .beijing => .statutoryDaysUnspecified
 
-/-- 男方陪产假/护理假计算口径（江苏第 24 条第 3 款明确国家法定休假日不计入护理假）。 -/
+/-- 男方陪产假/护理假计算口径。 -/
 def paternityLeaveUnit : Jurisdiction → LeaveUnit
+  | .guangdong | .shenzhen => .calendarDays
+  | .shanghai | .jiangsu => .calendarDaysExcludingStatutoryHolidays
+  | .zhejiang => .daysExcludingStatutoryHolidaysAndRestDays
+  | .beijing => .statutoryDaysUnspecified
+
+/-- 父母育儿假计算口径。 -/
+def parentalLeaveUnit : Jurisdiction → LeaveUnit
+  | .beijing => .workingDays
+  | .shanghai => .statutoryDaysUnspecified
+  | .guangdong | .shenzhen => .calendarDays
+  | .zhejiang => .daysExcludingStatutoryHolidaysAndRestDays
   | .jiangsu => .calendarDaysExcludingStatutoryHolidays
-  | _ => .calendarDays
 
 /-- 地方规范层级标注。 -/
 def fertilitySourceLayer (j : Jurisdiction) (jsLayer : JiangsuLayer) : NormSourceLayer :=
   match j with
-  | .beijing | .shanghai | .zhejiang => .provincialLocalRegulation
-  | .guangdong => .provincialRuleAndRegulation
+  | .beijing | .zhejiang => .provincialLocalRegulation
+  | .shanghai | .guangdong => .provincialRuleAndRegulation
   | .shenzhen => .provincialRegulationAfterSezRepeal
   | .jiangsu =>
       match jsLayer with
@@ -197,8 +220,8 @@ def marriageEntitlement (j : Jurisdiction) (f : FamilyLeaveFacts) : Option Leave
     some ⟨0, .calendarDays, .provincialLocalRegulation⟩
   else
     match j with
-    | .beijing => some ⟨10, .calendarDays, .provincialLocalRegulation⟩
-    | .shanghai => some ⟨10, .calendarDays, .provincialLocalRegulation⟩
+    | .beijing => some ⟨10, .workingDays, .provincialLocalRegulation⟩
+    | .shanghai => some ⟨10, .baseCalendarPlusLocalHolidayExcluded, .provincialRuleAndRegulation⟩
     | .guangdong => some ⟨3, .calendarDays, .provincialRuleAndRegulation⟩
     | .shenzhen => some ⟨3, .calendarDays, .provincialRegulationAfterSezRepeal⟩
     | .zhejiang => some ⟨13, .daysExcludingStatutoryHolidaysAndRestDays, .provincialLocalRegulation⟩
@@ -212,11 +235,11 @@ def paternityEntitlement (j : Jurisdiction) (jsLayer : JiangsuLayer)
     some ⟨0, paternityLeaveUnit j, fertilitySourceLayer j jsLayer⟩
   else
     match j with
-    | .beijing => some ⟨15, .calendarDays, .provincialLocalRegulation⟩
-    | .shanghai => some ⟨10, .calendarDays, .provincialLocalRegulation⟩
-    | .guangdong => some ⟨15, .calendarDays, .provincialLocalRegulation⟩
+    | .beijing => some ⟨15, .statutoryDaysUnspecified, .provincialLocalRegulation⟩
+    | .shanghai => some ⟨10, .calendarDaysExcludingStatutoryHolidays, .provincialRuleAndRegulation⟩
+    | .guangdong => some ⟨15, .calendarDays, .provincialRuleAndRegulation⟩
     | .shenzhen => some ⟨15, .calendarDays, .provincialRegulationAfterSezRepeal⟩
-    | .zhejiang => some ⟨15, .calendarDays, .provincialLocalRegulation⟩
+    | .zhejiang => some ⟨15, .daysExcludingStatutoryHolidaysAndRestDays, .provincialLocalRegulation⟩
     | .jiangsu => some ⟨15, .calendarDaysExcludingStatutoryHolidays, fertilitySourceLayer .jiangsu jsLayer⟩
 
 /-- 父母育儿假（单方每年额度，子女未满 3 周岁即 `childAgeYears < 3` 时适用）。
@@ -226,16 +249,24 @@ def parentalEntitlementPerParentPerYear (j : Jurisdiction) (jsLayer : JiangsuLay
   if f.asOfDay < fertilityRuleEffectiveDay j jsLayer then none
   else if j == .jiangsu && jsLayer == .statuteOnly then none
   else if !f.compliantBirth || 3 ≤ f.childAgeYears then
-    let unit := if j == .beijing then LeaveUnit.workingDays else LeaveUnit.calendarDays
-    some ⟨0, unit, fertilitySourceLayer j jsLayer⟩
+    some ⟨0, parentalLeaveUnit j, fertilitySourceLayer j jsLayer⟩
   else
     match j with
     | .beijing => some ⟨5, .workingDays, .provincialLocalRegulation⟩
-    | .shanghai => some ⟨5, .calendarDays, .provincialLocalRegulation⟩
-    | .guangdong => some ⟨10, .calendarDays, .provincialLocalRegulation⟩
+    | .shanghai => some ⟨5, .statutoryDaysUnspecified, .provincialRuleAndRegulation⟩
+    | .guangdong => some ⟨10, .calendarDays, .provincialRuleAndRegulation⟩
     | .shenzhen => some ⟨10, .calendarDays, .provincialRegulationAfterSezRepeal⟩
-    | .zhejiang => some ⟨10, .calendarDays, .provincialLocalRegulation⟩
-    | .jiangsu => some ⟨10, .calendarDays, .provincialImplementingPlan⟩
+    | .zhejiang => some ⟨10, .daysExcludingStatutoryHolidaysAndRestDays, .provincialLocalRegulation⟩
+    | .jiangsu => some ⟨10, .calendarDaysExcludingStatutoryHolidays, .provincialImplementingPlan⟩
+
+/-- 《浙江省婚假规定》（2024-09-27 施行）第 9 条第 2 款过渡补足规则：
+“职工在本规定施行之日前登记结婚未满一年，未休婚假的，按照本规定执行；已休婚假的，可以按照本规定补足婚假假期。”
+仅在 `20240927 ≤ asOfDay` 且结婚登记未满一年时适用；返回尚可享受/补足天数（不超过 13 天）。 -/
+def zhejiangArt9TransitionalTopUpDays (asOfDay : Nat) (registeredWithinOneYearBeforeEffective : Bool)
+    (daysAlreadyTaken : Nat) : Option Nat :=
+  if asOfDay < 20240927 then none
+  else if !registeredWithinOneYearBeforeEffective then none
+  else some (13 - daysAlreadyTaken)
 
 /-- 将六省市产假总天数直接接入 `LocalUltraViresContract` 国家底线备案审查契约。 -/
 def maternityFloorReviewAssessment (j : Jurisdiction) (jsLayer : JiangsuLayer)
@@ -425,43 +456,49 @@ theorem same_fact_difficult_birth_guangdong_shenzhen_advantage :
   decide
 
 /-- 同事实婚假六地分化与口径差异见证：
-广东/深圳 3 天（自然日）、北京/上海 10 天（自然日）、江苏 13 天（不计国家法定休假日）、
-浙江 2024 年新规 13 天（同时不计国家法定休假日与休息日），同一婚假名目存在 10 天名义落差与三种计算口径。 -/
+广东/深圳 3 天（自然日）、北京 10 日（工作日）、上海 10 天（国家基础 + 7 天增加婚假遇法定节假日顺延）、
+江苏 13 天（不计国家法定休假日）、浙江 2024 年新规 13 天（同时不计国家法定休假日与休息日）。 -/
 theorem same_fact_marriage_leave_divergence :
     marriageEntitlement .guangdong standardFirstChildFacts =
       some ⟨3, .calendarDays, .provincialRuleAndRegulation⟩ ∧
     marriageEntitlement .shenzhen standardFirstChildFacts =
       some ⟨3, .calendarDays, .provincialRegulationAfterSezRepeal⟩ ∧
     marriageEntitlement .beijing standardFirstChildFacts =
-      some ⟨10, .calendarDays, .provincialLocalRegulation⟩ ∧
+      some ⟨10, .workingDays, .provincialLocalRegulation⟩ ∧
     marriageEntitlement .shanghai standardFirstChildFacts =
-      some ⟨10, .calendarDays, .provincialLocalRegulation⟩ ∧
+      some ⟨10, .baseCalendarPlusLocalHolidayExcluded, .provincialRuleAndRegulation⟩ ∧
     marriageEntitlement .jiangsu standardFirstChildFacts =
       some ⟨13, .calendarDaysExcludingStatutoryHolidays, .provincialLocalRegulation⟩ ∧
     marriageEntitlement .zhejiang standardFirstChildFacts =
       some ⟨13, .daysExcludingStatutoryHolidaysAndRestDays, .provincialLocalRegulation⟩ := by
   decide
 
-/-- 同事实陪产假与育儿假六地分化见证（显性区分北京“5 个工作日”与上海“5 天”及粤深浙苏“10 天”）。 -/
+/-- 同事实陪产假与育儿假六地分化见证（显性携带各省核验后的法定计算口径）。 -/
 theorem same_fact_paternity_and_parental_divergence :
-    (paternityEntitlement .shanghai .activeImplementingPlan standardFirstChildFacts).map (·.days) = some 10 ∧
-    (paternityEntitlement .beijing .activeImplementingPlan standardFirstChildFacts).map (·.days) = some 15 ∧
-    (paternityEntitlement .guangdong .activeImplementingPlan standardFirstChildFacts).map (·.days) = some 15 ∧
-    (paternityEntitlement .shenzhen .activeImplementingPlan standardFirstChildFacts).map (·.days) = some 15 ∧
-    (paternityEntitlement .zhejiang .activeImplementingPlan standardFirstChildFacts).map (·.days) = some 15 ∧
-    (paternityEntitlement .jiangsu .activeImplementingPlan standardFirstChildFacts).map (·.days) = some 15 ∧
+    paternityEntitlement .shanghai .activeImplementingPlan standardFirstChildFacts =
+      some ⟨10, .calendarDaysExcludingStatutoryHolidays, .provincialRuleAndRegulation⟩ ∧
+    paternityEntitlement .beijing .activeImplementingPlan standardFirstChildFacts =
+      some ⟨15, .statutoryDaysUnspecified, .provincialLocalRegulation⟩ ∧
+    paternityEntitlement .guangdong .activeImplementingPlan standardFirstChildFacts =
+      some ⟨15, .calendarDays, .provincialRuleAndRegulation⟩ ∧
+    paternityEntitlement .shenzhen .activeImplementingPlan standardFirstChildFacts =
+      some ⟨15, .calendarDays, .provincialRegulationAfterSezRepeal⟩ ∧
+    paternityEntitlement .zhejiang .activeImplementingPlan standardFirstChildFacts =
+      some ⟨15, .daysExcludingStatutoryHolidaysAndRestDays, .provincialLocalRegulation⟩ ∧
+    paternityEntitlement .jiangsu .activeImplementingPlan standardFirstChildFacts =
+      some ⟨15, .calendarDaysExcludingStatutoryHolidays, .provincialImplementingPlan⟩ ∧
     parentalEntitlementPerParentPerYear .beijing .activeImplementingPlan standardFirstChildFacts =
       some ⟨5, .workingDays, .provincialLocalRegulation⟩ ∧
     parentalEntitlementPerParentPerYear .shanghai .activeImplementingPlan standardFirstChildFacts =
-      some ⟨5, .calendarDays, .provincialLocalRegulation⟩ ∧
+      some ⟨5, .statutoryDaysUnspecified, .provincialRuleAndRegulation⟩ ∧
     parentalEntitlementPerParentPerYear .guangdong .activeImplementingPlan standardFirstChildFacts =
-      some ⟨10, .calendarDays, .provincialLocalRegulation⟩ ∧
+      some ⟨10, .calendarDays, .provincialRuleAndRegulation⟩ ∧
     parentalEntitlementPerParentPerYear .shenzhen .activeImplementingPlan standardFirstChildFacts =
       some ⟨10, .calendarDays, .provincialRegulationAfterSezRepeal⟩ ∧
     parentalEntitlementPerParentPerYear .zhejiang .activeImplementingPlan standardFirstChildFacts =
-      some ⟨10, .calendarDays, .provincialLocalRegulation⟩ ∧
+      some ⟨10, .daysExcludingStatutoryHolidaysAndRestDays, .provincialLocalRegulation⟩ ∧
     parentalEntitlementPerParentPerYear .jiangsu .activeImplementingPlan standardFirstChildFacts =
-      some ⟨10, .calendarDays, .provincialImplementingPlan⟩ := by
+      some ⟨10, .calendarDaysExcludingStatutoryHolidays, .provincialImplementingPlan⟩ := by
   decide
 
 /-- 育儿假三周岁精确边界定理：子女 2 周岁时六地现行口径均享法定育儿假，满 3 周岁当日归零。 -/
@@ -499,12 +536,11 @@ theorem shenzhen_aligns_with_guangdong_after_repeal (f : FamilyLeaveFacts)
   · by_cases hInf : f.infants = 0 <;> cases hc : f.compliantBirth <;>
       simp [paternityEntitlement, fertilityRuleEffectiveDay, hGd, hSz, paternityLeaveUnit, hInf, hc]
   · cases hc : f.compliantBirth <;> by_cases hAge : 3 ≤ f.childAgeYears <;>
-      simp [parentalEntitlementPerParentPerYear, fertilityRuleEffectiveDay, hGd, hSz, hc, hAge]
+      simp [parentalEntitlementPerParentPerYear, fertilityRuleEffectiveDay, parentalLeaveUnit, hGd, hSz, hc, hAge]
 
-/-- 反隐藏留白定理 A（浙江第 22 条第 1 款四孩及以上枚举空白）：
+/-- 反隐藏留白定理 A（浙江第 22 条第 1 款四孩及以上枚举空白；属省级地方条例待明示口径，不作为新增全国漏洞入库）：
 浙江条例仅字面列举一孩（60 天）与二孩/三孩（90 天），对 `birthOrder ≥ 4` 的合法生育，
-地方延长假与地方总产假诚实返回 `none`（归类为待省人大/省卫健委明确口径的 `interpretiveGap`），
-但国家第 7 条 98 天基础产假底线仍无条件成立。 -/
+地方延长假与地方总产假诚实返回 `none`，同时国家第 7 条 98 天基础产假底线仍无条件成立。 -/
 theorem zhejiang_fourth_child_extension_gap (f : FamilyLeaveFacts)
     (hInf : 1 ≤ f.infants) (hComp : f.compliantBirth = true) (hOrder : 4 ≤ f.birthOrder) :
     localExtendedMaternityDays .zhejiang .activeImplementingPlan f.compliantBirth f.birthOrder = none ∧
@@ -532,14 +568,26 @@ theorem jiangsu_statute_vs_implementing_plan_gap :
     (parentalEntitlementPerParentPerYear .jiangsu .activeImplementingPlan standardFirstChildFacts).map (·.days) = some 10 := by
   decide
 
-/-- 浙江 2024 年婚假新规时际生效边界：《浙江省婚假规定》自 2024-09-27 施行，
-前一日（2024-09-26）不溯及适用 13 天新规（Fail-Closed 返回 `none`），生效当日即时适用。 -/
+/-- 浙江 2024 年婚假新规生效前适用闸门：《浙江省婚假规定》自 2024-09-27 公布施行，
+施行前一日（2024-09-26）该规定尚未生效（Fail-Closed 返回 `none`），生效当日（2024-09-27）即时适用；
+施行前登记结婚未满一年者在 2024-09-27 及之后的过渡补足规则另见第 9 条 `zhejiang_marriage_art9_transitional_catchup`。 -/
 theorem zhejiang_marriage_leave_2024_effective_boundary :
     let beforeDay : FamilyLeaveFacts := { standardFirstChildFacts with asOfDay := 20240926 }
     let onDay : FamilyLeaveFacts := { standardFirstChildFacts with asOfDay := 20240927 }
     marriageEntitlement .zhejiang beforeDay = none ∧
     marriageEntitlement .zhejiang onDay =
       some ⟨13, .daysExcludingStatutoryHolidaysAndRestDays, .provincialLocalRegulation⟩ := by
+  decide
+
+/-- 《浙江省婚假规定》第 9 条第 2 款过渡补足定理：
+在 2024-09-27 及之后，对施行前登记结婚未满一年的职工，未休婚假享全额 13 天，
+已按旧 3 天标准休假的可补足 10 天，已休满 13 天则补足 0 天。 -/
+theorem zhejiang_marriage_art9_transitional_catchup :
+    zhejiangArt9TransitionalTopUpDays 20240926 true 0 = none ∧
+    zhejiangArt9TransitionalTopUpDays 20240927 true 0 = some 13 ∧
+    zhejiangArt9TransitionalTopUpDays 20240927 true 3 = some 10 ∧
+    zhejiangArt9TransitionalTopUpDays 20240927 true 13 = some 0 ∧
+    zhejiangArt9TransitionalTopUpDays 20240927 false 0 = none := by
   decide
 
 /-- 六省市全部接入备案审查契约总检：对标准一孩事实，六地（含江苏纯条例底线与实施方案双口径）
