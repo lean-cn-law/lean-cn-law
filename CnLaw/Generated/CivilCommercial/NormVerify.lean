@@ -31,10 +31,10 @@ def defenseEvidence : CnLawNormVerify.EvidenceRow Bool :=
 
 #guard civilCode.edition == "2020-05-28"
 
-def art192p1 : Provision := ⟨civilCode.law, civilCode.edition, ⟨192, 0⟩, "1"⟩
-def art192p2 : Provision := ⟨civilCode.law, civilCode.edition, ⟨192, 0⟩, "2"⟩
-def art194p1 : Provision := ⟨civilCode.law, civilCode.edition, ⟨194, 0⟩, "1"⟩
-def art194p2 : Provision := ⟨civilCode.law, civilCode.edition, ⟨194, 0⟩, "2"⟩
+def art192p1 : CnLaw.LawSource.Provision := ⟨civilCode.law, civilCode.edition, ⟨192, 0⟩, "1"⟩
+def art192p2 : CnLaw.LawSource.Provision := ⟨civilCode.law, civilCode.edition, ⟨192, 0⟩, "2"⟩
+def art194p1 : CnLaw.LawSource.Provision := ⟨civilCode.law, civilCode.edition, ⟨194, 0⟩, "1"⟩
+def art194p2 : CnLaw.LawSource.Provision := ⟨civilCode.law, civilCode.edition, ⟨194, 0⟩, "2"⟩
 def kinds : Lookup → Option (List NKind)
   | .found rs => some (rs.map Norm.kind)
   | _ => none
@@ -114,7 +114,7 @@ inductive Facet where
   deriving DecidableEq, Repr
 
 structure ReviewedScope where
-  anchor : Provision
+  anchor : CnLaw.LawSource.Provision
   covered : List Facet
   outsideProof : List Facet
 

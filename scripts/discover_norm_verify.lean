@@ -1,8 +1,8 @@
-import CnLawNormVerify.Discovery
+import CnLaw.Semantics.Shared.LawSourceAttributes
 import Lean
 
 /-! 仅供生成器使用：从已编译的模型环境取得标记声明，不分析 Lean 源文件。 -/
-open Lean CnLawNormVerify
+open Lean CnLaw.LawSource
 
 unsafe def discoverNormVerify : MetaM Unit := do
   let env ← getEnv

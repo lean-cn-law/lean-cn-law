@@ -19,7 +19,6 @@ import CnLaw.Semantics.Shared.ComparisonConditions
 import CnLaw.Kernel.InterpretiveAuthority
 import CnLaw.Semantics.Constitutional.Organization.Authority
 import CnLaw.Semantics.Shared.OpenEnumeration
-import CnLaw.Semantics.Constitution.StateInstitutions.LegislatureNormMapping
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLegislation
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
@@ -49,7 +48,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.ComparisonConditions (Residual)
 
 private def itemPower (article : Nat) (index : Nat) : Option (String × String × String) :=
-  let p : Provision := ⟨"cn_01_001", "2018-03-11", ⟨article, 0⟩, "1"⟩
+  let p : CnLaw.LawSource.Provision := ⟨"cn_01_001", "2018-03-11", ⟨article, 0⟩, "1"⟩
   match lookup p constitution with
   | .found rules => do
     let r ← rules[index]?
@@ -131,18 +130,28 @@ namespace NormSemanticsPilot.ConstitutionSemantics
 open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.Constitution
 
-def art34 : Provision := ⟨constitution.law, constitution.edition, ⟨34, 0⟩, "1"⟩
+def art34 : CnLaw.LawSource.Provision := ⟨constitution.law, constitution.edition, ⟨34, 0⟩, "1"⟩
 
 #guard (lookup art34 constitution).decode (fun rs => some (rs.map Norm.kind)) == some [.right]
 
 private def itemPower (article : Nat) (index : Nat) : Option (String × String × String) :=
-  let p : Provision := ⟨"cn_01_001", "2018-03-11", ⟨article, 0⟩, "1"⟩
+  let p : CnLaw.LawSource.Provision := ⟨"cn_01_001", "2018-03-11", ⟨article, 0⟩, "1"⟩
   match lookup p constitution with
   | .found rules => do
     let r ← rules[index]?
     guard (r.kind == .power)
     pure (r.who, r.what, r.quote)
   | _ => none
+
+/-- 第57、58条的不同记录与有方向的机关关系。通用适配器负责选取唯一吻合的证据。 -/
+def legislatureRecords : List (CnLawNormVerify.EvidenceRow (OrgId × OrgId)) :=
+  [⟨{kind := .definition, who := "中华人民共和国全国人民代表大会",
+      what := "是最高国家权力机关；它的常设机关是全国人民代表大会常务委员会",
+      quote := "中华人民共和国全国人民代表大会是最高国家权力机关。它的常设机关是全国人民代表大会常务委员会。"},
+    (npcscOrgId, npcOrgId)⟩,
+   ⟨{kind := .power, who := "全国人民代表大会和全国人民代表大会常务委员会", what := "行使国家立法权",
+      quote := "全国人民代表大会和全国人民代表大会常务委员会行使国家立法权。"}, (npcOrgId, npcscOrgId)⟩]
+
 
 private def decodeLegislature := CnLawNormVerify.decodeReviewed legislatureRecords
 
@@ -585,7 +594,7 @@ example : ((source 60 "2").decode fun rules => extensionEvidence true
 
 /-- 实际抽取保留开放用语“适当”，未规定数额。单一抽象组只用于模型反向审计。 -/
 def _root_.CnLaw.Semantics.Constitution.Congress.minorityRepresentationBindingReview
-    (binding : CnLawNormVerify.ValueBinding (FactStatus → Prop)) (snapshot : CnLawNormVerify.Snapshot) : List Bool :=
+    (binding : CnLaw.LawSource.ValueBinding (FactStatus → Prop)) (snapshot : CnLawNormVerify.Snapshot) : List Bool :=
   let compare (input : CnLawNormVerify.Lookup) (edit : Norm → Norm) : Option Bool := input.decode fun rs => do
     let [original] := rs.filter (fun r => r.quote == binding.quotation) | none
     let r := edit original
@@ -608,7 +617,7 @@ example (status : FactStatus) : minorityRepresentationBinding.expected status �
 
 /-- 独立从真实结构化期间字段解码；同数而单位不同不能通过模型对照。 -/
 def _root_.CnLaw.Semantics.Constitution.Congress.ordinaryElectionBindingReview
-    (binding : CnLawNormVerify.ValueBinding (CnLaw.TimePeriod.Ymd → CnLaw.TimePeriod.Ymd → Option Bool))
+    (binding : CnLaw.LawSource.ValueBinding (CnLaw.TimePeriod.Ymd → CnLaw.TimePeriod.Ymd → Option Bool))
     (snapshot : CnLawNormVerify.Snapshot) : List Bool :=
   let compare (input : CnLawNormVerify.Lookup) (edit : Norm → Norm) : Option Bool := input.decode fun rs => do
     let [base] := rs.filter (·.quote == binding.quotation) | none
@@ -1110,7 +1119,7 @@ private def standingPhrases : List (String × List Level) :=
    ("地方各级人民代表大会", [.belowCounty,.county,.aboveCounty])]
 
 /-- 审核侧，仅对已核定表述比较，不把抽取结构交给模型作者。 -/
-def standingCommitteeScopeReview (binding : CnLawNormVerify.ScopeBinding Level)
+def standingCommitteeScopeReview (binding : CnLaw.LawSource.ScopeBinding Level)
     (source : CnLawNormVerify.Snapshot) : List Bool :=
   let compare := CnLawNormVerify.compareReviewedScope binding standingTemplate standingPhrases
   let input := CnLawNormVerify.lookup binding.provision source
@@ -1223,7 +1232,7 @@ private def termTemplate : Norm :=
     when := "每届任期五年", amt := "五年", quote := "地方各级人民代表大会每届任期五年。"}
 
 /-- 届期对照：独立核定的数量和法定期间表述。 -/
-def currentTermBindingReview (binding : CnLawNormVerify.ValueBinding Nat)
+def currentTermBindingReview (binding : CnLaw.LawSource.ValueBinding Nat)
     (source : CnLawNormVerify.Snapshot) : List Bool :=
   let input := CnLawNormVerify.lookup binding.provision source
   let compare (r : Norm) : Option Bool := do
@@ -1785,7 +1794,7 @@ private def same {α : Type} [DecidableEq α] (a b : List α) := decide (a.Perm 
 private def clean (r : Norm) := r.cond.isEmpty && r.exc.isEmpty && r.scope.isEmpty &&
   r.when.isEmpty && r.amt.isEmpty && r.refs.isEmpty
 
-def incompatibilityBindingReview (binding : CnLawNormVerify.ScopeBinding OfficeClass)
+def incompatibilityBindingReview (binding : CnLaw.LawSource.ScopeBinding OfficeClass)
     (constitution : CnLawNormVerify.Snapshot) : List Bool :=
   let compare (source : CnLawNormVerify.Lookup) (edit : Norm → Norm) : Option Bool :=
     source.decode fun rs => do
@@ -1810,7 +1819,7 @@ def incompatibilityBindingReview (binding : CnLawNormVerify.ScopeBinding OfficeC
    expressIncompatibility .amended2018 (some .supervision) .established .undetermined == .undetermined,
    expressIncompatibility .amended2004 (some .supervision) .established .established == .negated]
 
-def oversightBindingReview (binding : CnLawNormVerify.ScopeBinding OversightTarget)
+def oversightBindingReview (binding : CnLaw.LawSource.ScopeBinding OversightTarget)
     (constitution : CnLawNormVerify.Snapshot) : List Bool :=
   let compare (source : CnLawNormVerify.Lookup) (edit : Norm → Norm) : Option Bool :=
     source.decode fun rs => do
@@ -1919,7 +1928,7 @@ private def comparePersonnelRoute (i : Nat) (offices : List Office) (quote : Str
       if provincial then .provincialAppointmentOrRemoval else basis, hasRecess⟩ &&
     r.what.startsWith (recess ++ "，") == hasRecess
 
-def cabinetRouteBindingReview (binding : CnLawNormVerify.ValueBinding (Office → Option Route))
+def cabinetRouteBindingReview (binding : CnLaw.LawSource.ValueBinding (Office → Option Route))
     (constitution : CnLawNormVerify.Snapshot) : List Bool :=
   let offices : List Office := [.cabinet .minister,.cabinet .commissionDirector,.cabinet .auditorGeneral,.cabinet .secretaryGeneral]
   let check (source : CnLawNormVerify.Lookup) (edit : Norm → Norm) : Option Bool := do
@@ -1990,7 +1999,7 @@ private def actor (s : String) : Option OrgId :=
   if s == "全国人民代表大会常务委员会" then some npcscOrgId
   else if s == "全国人民代表大会" then some npcOrgId else none
 
-private def readDecisionRow {α : Type} (binding : CnLawNormVerify.ValueBinding α)
+private def readDecisionRow {α : Type} (binding : CnLaw.LawSource.ValueBinding α)
     (source : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Norm := do
   let rs ← (lookup binding.provision source).decode some
   let [n] := rs.filter (·.quote == binding.quotation) | none
@@ -1999,7 +2008,7 @@ private def readDecisionRow {α : Type} (binding : CnLawNormVerify.ValueBinding 
     r.when.isEmpty && r.exc.isEmpty && r.refs.isEmpty)
   return r
 
-def warDecisionBindingReview (binding : CnLawNormVerify.ValueBinding (OrgId → Decision → FactStatus → FactStatus → FactStatus → FactStatus))
+def warDecisionBindingReview (binding : CnLaw.LawSource.ValueBinding (OrgId → Decision → FactStatus → FactStatus → FactStatus → FactStatus))
     (source : CnLawNormVerify.Snapshot) : List Bool :=
   let recess := "在全国人民代表大会闭会期间"
   let invasion := "国家遭受武装侵犯"
@@ -2028,7 +2037,7 @@ def warDecisionBindingReview (binding : CnLawNormVerify.ValueBinding (OrgId → 
    binding.expected npcscOrgId .declarationOfWarState .negated .established .established == .negated,
    binding.expected npcscOrgId .declarationOfWarState .established .undetermined .established == .established]
 
-def otherPowerBindingReview (binding : CnLawNormVerify.ValueBinding (List AuthorityGrant → List OrgRecord → String → AuthorityRequest → Option AuthorityDecision))
+def otherPowerBindingReview (binding : CnLaw.LawSource.ValueBinding (List AuthorityGrant → List OrgRecord → String → AuthorityRequest → Option AuthorityDecision))
     (source : CnLawNormVerify.Snapshot) : List Bool :=
   let residual (edit : Norm → Norm) : Option Bool := do
     let r ← readDecisionRow binding source edit
@@ -2491,7 +2500,7 @@ open NormSemanticsPilot (lookup)
 -- Incorrect scope: either body's permission defeats the protection in both phases.
 -- Incorrect polarity: treat the positive permission fields as the immunity trigger.
 
-def protectionBindingReview (binding : CnLawNormVerify.ValueBinding (Session → FactStatus → FactStatus → FactStatus))
+def protectionBindingReview (binding : CnLaw.LawSource.ValueBinding (Session → FactStatus → FactStatus → FactStatus))
     (constitution : CnLawNormVerify.Snapshot) : List Bool :=
   let src := lookup binding.provision constitution
   let sitting := "经全国人民代表大会会议主席团许可（开会期间）"

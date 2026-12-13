@@ -79,7 +79,6 @@
         "CnLaw.Kernel.InterpretiveAuthority",
         "CnLaw.Semantics.Constitutional.Organization.Authority",
         "CnLaw.Semantics.Shared.OpenEnumeration",
-        "CnLaw.Semantics.Constitution.StateInstitutions.LegislatureNormMapping",
         "CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers",
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLegislation",
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress",

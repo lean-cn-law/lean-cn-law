@@ -1,4 +1,4 @@
-import CnLawNormVerify.Adapter
+import CnLaw.Kernel.LawSource
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions
 
@@ -54,7 +54,7 @@ def personnel (actor : OrgId) (action : PersonnelAction) (administrativePersonne
   FactStatus.all [.ofBool (actor == stateCouncilOrgId),administrativePersonnel,applicableBasis action]
 
 /-! ## 原文及模型期望 -/
-def provincialDivisionBinding : CnLawNormVerify.ScopeBinding Division where
+def provincialDivisionBinding : CnLaw.LawSource.ScopeBinding Division where
   provision := ⟨"cn_01_001","2018-03-11",⟨89,0⟩,"1"⟩
   quotation := "（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；"
   expected := [Division.province,.autonomousRegion,.municipality,.autonomousPrefecture,.county,.autonomousCounty,.city].filter

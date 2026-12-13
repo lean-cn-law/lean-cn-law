@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Organization
-import CnLawNormVerify.Discovery
+import CnLaw.Semantics.Shared.LawSourceAttributes
 
 /-! 宪法第95、96条。分别核对地方人大和政府、自治机关、地方人大常委会的设置依据。 -/
 namespace CnLaw.Semantics.Constitution.LocalOrgans
@@ -8,7 +8,7 @@ open CnLaw.Organization
 /-! ## 法源声明 -/
 
 /-- 2018年宪法第96条第二款原文。声明不依赖抽取层。 -/
-@[legal_source] def standingCommitteeSource : CnLawNormVerify.SourceText where
+@[legal_source] def standingCommitteeSource : CnLaw.LawSource.SourceText where
   provision := ⟨"cn_01_001", "2018-03-11", ⟨96,0⟩, "2"⟩
   quotation := "县级以上的地方各级人民代表大会设立常务委员会。"
 
@@ -68,7 +68,7 @@ def unitFromText : String → Option Unit
 /-! ## 原文及适用范围声明 -/
 
 /-- 第96条第二款：由模型计算所覆盖的行政层级。 -/
-@[norm_verify] def standingCommitteeScope : CnLawNormVerify.ScopeBinding Level :=
+@[norm_verify] def standingCommitteeScope : CnLaw.LawSource.ScopeBinding Level :=
   .ofSource standingCommitteeSource <|
     [Level.belowCounty,.county,.aboveCounty].filter fun level =>
       requiresStandingCommittee .congress (some level) == .established

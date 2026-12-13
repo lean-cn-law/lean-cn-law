@@ -1,4 +1,4 @@
-import CnLawNormVerify.Adapter
+import CnLaw.Kernel.LawSource
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
 /-! 宪法第75至78条。各谓词核对明文规定的范围；个人身份、实际事件及适用的法定程序须有外部认定。 -/
@@ -31,7 +31,7 @@ def statutoryBasis (organ : OrgId) (s : StatutorySubject) (applicableLaw : FactS
 
 /-! ## 原文及模型期望 -/
 
-def speechVoteBinding : CnLawNormVerify.ValueBinding (FactStatus → FactStatus → Conduct → FactStatus) where
+def speechVoteBinding : CnLaw.LawSource.ValueBinding (FactStatus → FactStatus → Conduct → FactStatus) where
   provision := ⟨"cn_01_001","2018-03-11",⟨75,0⟩,"1"⟩
   quotation := "全国人民代表大会代表在全国人民代表大会各种会议上的发言和表决，不受法律追究。"
   expected := meetingProtection

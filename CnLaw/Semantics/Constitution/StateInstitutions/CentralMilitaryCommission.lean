@@ -1,4 +1,4 @@
-import CnLawNormVerify.Adapter
+import CnLaw.Kernel.LawSource
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
@@ -31,12 +31,12 @@ def expressDuties (office : Personnel.Office) (recipient : OrgId) : List Duty :=
 
 /-! ## 原文及模型期望 -/
 
-def compositionBinding : CnLawNormVerify.ScopeBinding (Seat × NumberSpecified) where
+def compositionBinding : CnLaw.LawSource.ScopeBinding (Seat × NumberSpecified) where
   provision := ⟨"cn_01_001","2018-03-11",⟨93,0⟩,"2"⟩
   quotation := "中央军事委员会由下列人员组成："
   expected := composition
 
-def responsibilityBinding : CnLawNormVerify.ScopeBinding OrgId where
+def responsibilityBinding : CnLaw.LawSource.ScopeBinding OrgId where
   provision := ⟨"cn_01_001","2018-03-11",⟨94,0⟩,"1"⟩
   quotation := "中央军事委员会主席对全国人民代表大会和全国人民代表大会常务委员会负责。"
   expected := answerableTo responsibleOffice

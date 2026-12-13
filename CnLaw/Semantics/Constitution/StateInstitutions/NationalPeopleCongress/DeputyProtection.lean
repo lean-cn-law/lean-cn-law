@@ -1,4 +1,4 @@
-import CnLawNormVerify.Discovery
+import CnLaw.Semantics.Shared.LawSourceAttributes
 import CnLaw.Kernel.Organization
 
 /-! 2018年修正宪法第74条。代表身份及逮捕或刑事审判事实由调用方核定；此处只判断本条所规定的保障。 法源：https://www.cac.gov.cn/2018-03/22/c_1122572643.htm -/
@@ -8,7 +8,7 @@ open CnLaw.Organization
 
 /-! ## 法源声明 -/
 
-@[legal_source] def protectionSource : CnLawNormVerify.SourceText where
+@[legal_source] def protectionSource : CnLaw.LawSource.SourceText where
   provision := ⟨"cn_01_001","2018-03-11",⟨74,0⟩,"1"⟩
   quotation := "全国人民代表大会代表，非经全国人民代表大会会议主席团许可，在全国人民代表大会闭会期间非经全国人民代表大会常务委员会许可，不受逮捕或者刑事审判。"
 
@@ -26,7 +26,7 @@ def protectionApplies (session : Session) (presidium standingCommittee : FactSta
 
 /-! ## 原文及模型期望 -/
 
-@[norm_verify] def protectionBinding : CnLawNormVerify.ValueBinding (Session → FactStatus → FactStatus → FactStatus) :=
+@[norm_verify] def protectionBinding : CnLaw.LawSource.ValueBinding (Session → FactStatus → FactStatus → FactStatus) :=
   .ofSource protectionSource (protectionApplies)
 
 end CnLaw.Semantics.Constitution.DeputyProtection

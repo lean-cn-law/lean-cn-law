@@ -1,16 +1,10 @@
 import CnLaw.Kernel.Norm
+import CnLaw.Kernel.LawSource
 
 /-! Law-independent advisory comparison of versioned extracted Norms with a reviewed
 projection of a public Semantics model. A decoder must return none outside its scope. -/
 namespace NormSemanticsPilot
-open CnLaw
-
-structure Provision where
-  law : String
-  edition : String
-  article : ArticleId
-  paragraph : String
-  deriving DecidableEq, Repr
+open CnLaw CnLaw.LawSource
 
 structure Snapshot where
   law : String
@@ -59,5 +53,5 @@ end NormSemanticsPilot
 
 -- Public imports for law adapters. The historical pilot names remain usable.
 namespace CnLawNormVerify
-export NormSemanticsPilot (Provision Snapshot Lookup lookup snapshotMatchesSource)
+export NormSemanticsPilot (Snapshot Lookup lookup snapshotMatchesSource)
 end CnLawNormVerify

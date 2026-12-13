@@ -1,4 +1,4 @@
-import CnLawNormVerify.Discovery
+import CnLaw.Semantics.Shared.LawSourceAttributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
 
@@ -8,7 +8,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 法源声明 -/
 
-@[legal_source] def cabinetRouteSource : CnLawNormVerify.SourceText where
+@[legal_source] def cabinetRouteSource : CnLaw.LawSource.SourceText where
   provision := ⟨"cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
   quotation := "（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；"
 
@@ -59,7 +59,7 @@ def supported (edition : CommitteeLists.Edition) (actor : OrgId) (office : Offic
 
 /-! ## 原文及模型期望 -/
 
-@[norm_verify] def cabinetRouteBinding : CnLawNormVerify.ValueBinding (Office → Option Route) :=
+@[norm_verify] def cabinetRouteBinding : CnLaw.LawSource.ValueBinding (Office → Option Route) :=
   .ofSource cabinetRouteSource (route .amended2018)
 
 end CnLaw.Semantics.Constitution.CommitteePersonnel

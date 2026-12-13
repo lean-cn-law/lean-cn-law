@@ -43,7 +43,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.Legislation CnLaw.Semantics.Organi
 
 private def legislationEffectiveDay : Nat := 20230315
 
-private def provision : Provision := ⟨"cn_02_035", "2023-03-13", ⟨105, 0⟩, "1"⟩
+private def provision : CnLaw.LawSource.Provision := ⟨"cn_02_035", "2023-03-13", ⟨105, 0⟩, "1"⟩
 
 #guard !CnLawNormVerify.snapshotMatchesSource {legislation2023 with items := []}
   CnLawNational.S.Constitutional.S035.statute "2023-03-15"
@@ -573,7 +573,7 @@ open NormSemanticsPilot (lookup)
 -- 2023年立法法第91条列有更多制定规章的主体。仅就各部、委员会和两项限制交叉核对。
 
 /-- 两法的重合范围，而非把立法法所有规章主体归入宪法明列的部门。 -/
-def departmentIssuingBindingReview (binding : CnLawNormVerify.ValueBinding (StateCouncil.Body → CouncilAdministration.Instrument → FactStatus → FactStatus → FactStatus))
+def departmentIssuingBindingReview (binding : CnLaw.LawSource.ValueBinding (StateCouncil.Body → CouncilAdministration.Instrument → FactStatus → FactStatus → FactStatus))
     (constitution legislation2023 : CnLawNormVerify.Snapshot) : List Bool :=
   let basis := "根据法律和国务院的行政法规、决定、命令"
   let within := "在本部门的权限内"

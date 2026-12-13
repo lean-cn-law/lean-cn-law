@@ -1,8 +1,8 @@
-import CnLawNormVerify.Adapter
+import CnLaw.Kernel.LawSource
 import Lean.Attributes
 
 /-! 模型作者声明的核验属性。仅标记已有类型化绑定，不加载抽取数据。 -/
-namespace CnLawNormVerify
+namespace CnLaw.LawSource
 open Lean
 
 /-- 明确声明待形式化的法源；此标记不要求已有 Norm 或已完成模型。 -/
@@ -18,4 +18,4 @@ initialize bindingTag : TagAttribute ←
     unless info.type.isAppOf ``ScopeBinding || info.type.isAppOf ``ValueBinding do
       throwError "@[norm_verify] requires ScopeBinding or ValueBinding: {decl}"
 
-end CnLawNormVerify
+end CnLaw.LawSource

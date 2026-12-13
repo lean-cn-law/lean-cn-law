@@ -1,4 +1,4 @@
-import CnLawNormVerify.Adapter
+import CnLaw.Kernel.LawSource
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
 /-! 宪法第89条第1至12项。按指定版本核对明列职权；个案措施的效力另行判断。第18项的另行授权由 `assessArt89Grant` 核验。 -/
@@ -74,7 +74,7 @@ def functionUniverse : List Function :=
     .protectReturneeLawfulInterests,.protectRelativesLawfulInterests]
 
 /-- 第89条第1至12项的原文位置及由模型导出的明列职权。 -/
-def councilFunctionBinding (i : Nat) : Option (CnLawNormVerify.ScopeBinding Function) := do
+def councilFunctionBinding (i : Nat) : Option (CnLaw.LawSource.ScopeBinding Function) := do
   let quotation ← ["（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；",
     "（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；",
     "（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；",

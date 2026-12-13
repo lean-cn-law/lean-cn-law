@@ -3,7 +3,7 @@ import CnLawNormVerify.Comparison
 /-! 经人工核对的抽取记录与语义值之间的有限映射。法源、版本及释义由调用方提供。
 完全相同的证据记录有多种映射时返回待定，不选取第一条。 -/
 namespace CnLawNormVerify
-open CnLaw
+open CnLaw CnLaw.LawSource
 
 structure EvidenceRow (α : Type) where
   record : Norm
@@ -22,22 +22,6 @@ def compareEnumeration [DecidableEq α] (tokens : List String) (decode : String 
   let actual ← tokens.mapM decode
   return decide (actual.Perm expected)
 
-/-- 先于法律模型声明的法源对象。此对象只定位原文，不要求已有抽取 Norm。 -/
-structure SourceText where
-  provision : Provision
-  quotation : String
-
-/-- 面向模型作者的适用范围声明：版本条款、原文及由法律模型导出的类型化范围。
-此接口不要求填写抽取字段。 -/
-structure ScopeBinding (α : Type) where
-  provision : Provision
-  quotation : String
-  expected : List α
-
-/-- 将已声明的原文与模型导出的类型化范围关联。 -/
-def ScopeBinding.ofSource (source : SourceText) (expected : List α) : ScopeBinding α :=
-  ⟨source.provision, source.quotation, expected⟩
-
 /-- 由审核方提供已辨认的主体范围表达；其他字段须与审核记录完整一致。
 未知表达、引句偏差、未读或非唯一记录返回待定。 -/
 def compareReviewedScope [DecidableEq α] (binding : ScopeBinding α)
@@ -46,22 +30,6 @@ def compareReviewedScope [DecidableEq α] (binding : ScopeBinding α)
   let actual ← source.decode (decodeReviewed (phrases.map fun (phrase, meaning) =>
     ⟨{template with who := phrase}, meaning⟩))
   return decide (actual.Perm binding.expected)
-
-/-- 面向作者的单值声明，如法定届期。比较配置由审核方提供。 -/
-structure ValueBinding (α : Type) where
-  provision : Provision
-  quotation : String
-  expected : α
-  /-- 明确列出的配套法源；关联并不自动证明适用。 -/
-  supporting : List SourceText := []
-
-/-- 将已声明的原文与模型导出的单值关联。 -/
-def ValueBinding.ofSource (source : SourceText) (expected : α) : ValueBinding α :=
-  ⟨source.provision, source.quotation, expected, []⟩
-
-/-- 声明待核对的配套法源，不能代替适用范围判断。 -/
-def ValueBinding.ofSources (source : SourceText) (supporting : List SourceText) (expected : α) : ValueBinding α :=
-  ⟨source.provision, source.quotation, expected, supporting⟩
 
 def compareReviewedValue [DecidableEq α] (binding : ValueBinding α)
     (evidence : List (EvidenceRow α)) (source : Lookup) : Option Bool := do
