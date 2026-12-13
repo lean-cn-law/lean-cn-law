@@ -4,16 +4,23 @@
 
 [**Online Portal (EN)**](https://lean-cn-law.com/en/) | [**Progress Dashboard**](https://lean-cn-law.com/en/docs/dashboard.html) | [**Defect Review Center**](https://lean-cn-law.com/en/defects/index.html) | [**About Lean**](https://lean-cn-law.com/en/docs/about-lean.html) | [**Public Reports**](https://lean-cn-law.com/en/public/index.html) | [**Research Reports**](https://lean-cn-law.com/en/research/index.html) | [**Roadmap**](https://lean-cn-law.com/en/docs/roadmap.html) | [**简体中文**](README.md)
 
-[![CI](https://img.shields.io/github/actions/workflow/status/lean-cn-law/lean-cn-law/ci.yml?branch=main&label=CI)](https://github.com/lean-cn-law/lean-cn-law/actions/workflows/ci.yml)
-[![Pages](https://img.shields.io/github/actions/workflow/status/lean-cn-law/lean-cn-law.github.io/pages.yml?branch=main&label=Pages)](https://lean-cn-law.com/en/)
-[![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-181830.svg)](lean-toolchain)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-1854C0.svg)](LICENSE)
-[![Awesome Formal Law: #1 CN](https://img.shields.io/badge/awesome--formal--law-Listed_%231_CN-2e7d32.svg)](https://github.com/lexifina/awesome-formal-law)
-[![GitHub Stars](https://img.shields.io/github/stars/lean-cn-law/lean-cn-law?style=flat&color=f59e0b)](https://github.com/lean-cn-law/lean-cn-law/stargazers)
+[![CI](https://img.shields.io/github/actions/workflow/status/lean-cn-law/lean-cn-law/ci.yml?branch=main&label=CI&labelColor=181830)](https://github.com/lean-cn-law/lean-cn-law/actions/workflows/ci.yml)
+[![Pages](https://img.shields.io/github/actions/workflow/status/lean-cn-law/lean-cn-law.github.io/pages.yml?branch=main&label=Pages&labelColor=181830)](https://lean-cn-law.com/en/)
+[![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-1854C0?labelColor=181830)](lean-toolchain)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-1B8CA8?labelColor=181830)](LICENSE)
+[![GitHub Stars](https://img.shields.io/github/stars/lean-cn-law/lean-cn-law?style=flat&label=Stars&labelColor=181830&color=B49060&logo=github&logoColor=DFBD7E)](https://github.com/lean-cn-law/lean-cn-law/stargazers)
+
+<p>
+  <a href="https://github.com/ricfulop/mit-cba-gigalean/blob/e2924f08b482809704762bbb94ac5f6febfc31e2/api/trending.json#L1-L107"><picture><source media="(prefers-color-scheme: dark)" srcset="site/assets/badges/gigalean-en-dark.svg"><img alt="MIT Global Lean Index: #3 Overall, #2 Growth, behind Google and DeepMind" src="site/assets/badges/gigalean-en-light.svg" height="70"></picture></a>
+  <a href="https://github.com/lexifina/awesome-formal-law/blob/f88b18defd6b95698b382dc8893073a682d01215/README.md#L225-L236"><picture><source media="(prefers-color-scheme: dark)" srcset="site/assets/badges/awesome-formal-law-en-dark.svg"><img alt="Global Formal Law Directory: #1 China, #4 Worldwide, #2 Asia-Pacific" src="site/assets/badges/awesome-formal-law-en-light.svg" height="70"></picture></a>
+  <a href="#rankings-research-citations-and-international-listings"><picture><source media="(prefers-color-scheme: dark)" srcset="site/assets/badges/momentum-en-dark.svg"><img alt="100 Stars in Under 61 Hours, 9 Straight Top-4s, Cited in Research Papers" src="site/assets/badges/momentum-en-light.svg" height="70"></picture></a>
+</p>
 
 LEAN-CHINA-LAW is **China's first open-source initiative to formalize statutory law in Lean 4 with machine-checked verification**, progressively building executable logical and mathematical models across PRC statutes, administrative regulations, and judicial interpretations to uncover hidden arithmetic cliffs, textual blind spots, and unintended traps, and to test legislative amendments before they take effect.
 
-Following the completed Phase-1 pilot (`v0.1`) and Stage II (`v0.2`: all 1,260 articles of the *Civil Code* plus commercial and criminal pillars), Stage III is now running system-wide diagnostics across all 300 active PRC national statutes alongside four deep formalization tracks—ranked #1 in China on [`lexifina/awesome-formal-law`](https://github.com/lexifina/awesome-formal-law):
+> LEAN-CHINA-LAW crossed **100 GitHub stars in under 61 hours**. On December 11, 2026, on MIT's [GigaLean leaderboard](https://github.com/ricfulop/mit-cba-gigalean/blob/e2924f08b482809704762bbb94ac5f6febfc31e2/api/trending.json#L1-L107) tracking 1,468 Lean projects worldwide, it ranked **[#2 in 24-hour star growth](https://github.com/ricfulop/mit-cba-gigalean/blob/e2924f08b482809704762bbb94ac5f6febfc31e2/api/trending.json#L827-L893)** and **[#3 overall](https://github.com/ricfulop/mit-cba-gigalean/blob/e2924f08b482809704762bbb94ac5f6febfc31e2/api/trending.json#L77)**—trailing only **Google** and **Google DeepMind**, ahead of **Lean 4 itself**, and holding a Top-4 global spot across nine consecutive updates. [See full rankings, research citations, and international listings →](#rankings-research-citations-and-international-listings)
+
+Following the completed Phase-1 pilot (`v0.1`) and Stage II (`v0.2`: all 1,260 articles of the *Civil Code* plus commercial and criminal pillars), Stage III pairs full-network diagnostics across all 300 active PRC national statutes with deep topic-level verification:
 
 <!-- status-summary:start -->
 | Public Question | Progress | Live Verified Ledger (Auto-Synced on Merge) |
@@ -118,7 +125,24 @@ The [six official skills](.agents/skills/README.md) adapt automatically to your 
 
 ---
 
-## 5. Related Open-Source Projects
+## 5. Global Recognition & Open-Source Ecosystem
+
+### Rankings, Research Citations, and International Listings
+
+Within its opening week, LEAN-CHINA-LAW drew rapid attention across the global formal-verification and computational-law communities:
+
+| Platform / Leaderboard | Highlights | Public Record |
+|---|---|---|
+| **MIT GigaLean Global Leaderboard**<br>Maintained at MIT CBA, tracking 1,400+ Lean projects worldwide | On December 11, 2026 (1,468 repos scored), ranked **#2 in 24-hour star growth** and **#3 overall**—right behind `google/anneal` and `google-deepmind/formal-papers`, ahead of `leanprover/lean4`—holding Top 4 across nine consecutive updates | [Overall](https://github.com/ricfulop/mit-cba-gigalean/blob/e2924f08b482809704762bbb94ac5f6febfc31e2/api/trending.json#L1-L107) · [24h Growth](https://github.com/ricfulop/mit-cba-gigalean/blob/e2924f08b482809704762bbb94ac5f6febfc31e2/api/trending.json#L827-L893) |
+| **Awesome Formal Law**<br>Leading international directory of formal-law projects | Ranked **#1 in China**, **#2 in Asia-Pacific**, and **#4 worldwide** among 265 jurisdiction-specific legal projects by stars (Dec 12, 2026 snapshot) | [China Listing](https://github.com/lexifina/awesome-formal-law/blob/f88b18defd6b95698b382dc8893073a682d01215/README.md#L225-L236) · [Directory](https://github.com/lexifina/awesome-formal-law/blob/f88b18defd6b95698b382dc8893073a682d01215/README.md#L25-L36) |
+| **Lean Law Map & Legalese**<br>Global interactive map & international resource hub | Featured on Lean Law Map (265 entries across 66 countries, covering both statutory skeletons and executable rule models with passing CI) and listed by Legalese | [Lean Law Map](https://lszoszk.github.io/lean-law-map/#china-lean-cn-law) · [Legalese](https://github.com/legalese/legal-formalization-resources/blob/c149c7c3c97c1d41d878adbc611ddb72700d9fe5/README.md#L252) |
+| **GitHub Velocity & Topics** | Passed **100 stars in under 61 hours**; ranked **#3 by stars** and **#2 by forks** among new Lean repos that week, **#1** in `prc-law`, and **#2** in `computational-law` | [Star Curve](#8-star-history) · [`computational-law`](https://github.com/topics/computational-law) |
+
+Beyond early momentum, independent researchers and downstream tooling already cite and build on the project:
+
+- **Formal Academic Citations**: The [StatuteCert-CN paper](https://github.com/ctf714/lean-china-law/blob/8ce02708b19bd0d7880c9816132bcf13def2f9bf/paper/main.tex#L92) formally [cites LEAN-CHINA-LAW](https://github.com/ctf714/lean-china-law/blob/8ce02708b19bd0d7880c9816132bcf13def2f9bf/paper/references.bib#L152-L157) in its Related Work section, noting that it **pioneered** curated Lean 4 statutory formalization for Chinese law focused on exact arithmetic cliffs and judicial-discretion boundaries. [LawDiff](https://github.com/hhr2449/LawDiff/blob/3cbf5af80f3e3ff55642ab511a5b22e5061baba8/docs/RELATED_WORK.md#L11) also cites the project as related work.
+- **Downstream Verification Reference**: [Policy-Comparison](https://github.com/sgly2004/Policy-Comparison/issues/5) directly cites our probationary-wage example and multi-interpretation divergence theorems in its verification design.
+- **International Test Suites & Corpora**: [vjeux/slean](https://github.com/vjeux/slean/blob/e6cd606c6cc641dc4dd9d3c0602bbb2c3cdc92ef/corpus/v4.36-law.json#L120-L126) includes the repository in its Lean 4.36 legal test suite, and MIT's [GigaLean Corpus](https://github.com/ricfulop/mit-cba-gigalean-corpus/blob/5c0af5f5b0053352d030cfb19441e225066561ce/README.md#L186-L187) archives 1,939 of its formalization files.
 
 ### Direct Comparison with `lexifina/lean-us-law`
 
@@ -471,5 +495,7 @@ One commit, a single comment, a Discussion reply or a public project draft count
 - **Disclaimer**: This repository is strictly for legislative research, legal scholarship, and educational purposes; it does not constitute formal legal, tax, or HR advice for any specific case.
 
 ## 8. Star History
+
+LEAN-CHINA-LAW crossed 100 GitHub stars in under 61 hours and held a **Top-4 overall spot** across nine consecutive MIT GigaLean global updates from December 11 to 13, 2026 ([peak snapshot #3](https://github.com/ricfulop/mit-cba-gigalean/blob/e2924f08b482809704762bbb94ac5f6febfc31e2/api/trending.json#L77) · [9th snapshot #4](https://github.com/ricfulop/mit-cba-gigalean/blob/dccd0b6da5880a7f5821c3a069e99ec82403513b/api/trending.json#L109)).
 
 [![GitHub stars over time](https://api.star-history.com/svg?repos=lean-cn-law/lean-cn-law&type=Date)](https://www.star-history.com/#lean-cn-law/lean-cn-law&Date)
