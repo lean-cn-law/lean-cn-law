@@ -1,329 +1,400 @@
 {
-  "imports": [
-    "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation",
-    "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers",
-    "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment",
-    "CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission",
-    "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork",
-    "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration",
-    "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions",
-    "CnLaw.Semantics.Constitutional.Legislation.NormSource2023",
-    "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization",
-    "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.OrganicLawNormSource2024",
-    "CnLaw.Semantics.Constitution.StateInstitutions.Presidency",
-    "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate",
-    "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork",
-    "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.MotionsAndQuestions",
-    "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions",
-    "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDistinctions",
-    "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel",
-    "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeReview",
-    "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists",
-    "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyProtection",
-    "CnLaw.Semantics.Shared.ComparisonConditions"
-  ],
-  "checks": [
+  "groups": [
     {
-      "function": "CnLaw.Semantics.Constitution.StateCouncil.organizationNormRegressions",
-      "arguments": [
+      "module": "CnLaw.Generated.Constitution.Verification",
+      "imports": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation",
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers",
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment",
+        "CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission",
+        "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration",
+        "CnLaw.Semantics.Constitution.StateInstitutions.Presidency",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.MotionsAndQuestions",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDistinctions",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeReview",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyProtection",
+        "CnLaw.Semantics.Shared.ComparisonConditions",
+        "CnLaw.Semantics.Constitution.NormSource2018",
+        "CnLaw.Kernel.InterpretiveAuthority",
+        "CnLaw.Semantics.Constitutional.Organization.Authority",
+        "CnLaw.Semantics.Shared.OpenEnumeration",
+        "CnLaw.Semantics.Constitution.StateInstitutions.LegislatureNormMapping",
+        "CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLegislation",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.LegislativePowers",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel",
+        "CnLaw.Kernel.Interpretation",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm",
+        "CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions"
+      ],
+      "checks": [
         {
-          "declaration": "NormSemanticsPilot.constitution"
+          "function": "CnLaw.Semantics.Constitution.LocalOrgans.establishmentRegressions",
+          "arguments": [
+            {
+              "declaration": "NormSemanticsPilot.constitution"
+            },
+            {
+              "text": "corpus/constitution-history/edition-1982.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2004.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2018.txt"
+            }
+          ]
         },
         {
-          "declaration": "NormSemanticsPilot.organic"
+          "function": "CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.deputiesRegressions",
+          "arguments": [
+            {
+              "declaration": "NormSemanticsPilot.constitution"
+            },
+            {
+              "text": "corpus/constitution-history/edition-1982.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2004.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2018.txt"
+            },
+            {
+              "text": "corpus/constitution-history/amendment-1993.txt"
+            },
+            {
+              "text": "corpus/constitution-history/amendment-2004.txt"
+            }
+          ]
         },
         {
-          "text": "corpus/constitution-history/edition-1982.txt"
+          "function": "CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation.localLegislationRegressions",
+          "arguments": [
+            {
+              "declaration": "NormSemanticsPilot.constitution"
+            },
+            {
+              "text": "corpus/constitution-history/edition-1982.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2004.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2018.txt"
+            },
+            {
+              "text": "corpus/constitution-history/amendment-2018.txt"
+            }
+          ]
         },
         {
-          "text": "corpus/constitution-history/edition-2004.txt"
+          "function": "CnLaw.Semantics.Constitution.CentralMilitaryCommission.centralMilitaryCommissionNormRegressions",
+          "arguments": [
+            {
+              "declaration": "NormSemanticsPilot.constitution"
+            },
+            {
+              "text": "corpus/constitution-history/edition-1982.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2004.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2018.txt"
+            }
+          ]
         },
         {
-          "text": "corpus/constitution-history/edition-2018.txt"
+          "function": "CnLaw.Semantics.Constitution.CouncilAdministration.councilAdministrationNormRegressions",
+          "arguments": [
+            {
+              "declaration": "NormSemanticsPilot.constitution"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2018.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2004.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-1982.txt"
+            },
+            {
+              "text": "corpus/constitution-history/amendment-2004.txt"
+            }
+          ]
+        },
+        {
+          "function": "CnLaw.Semantics.Constitution.Presidency.presidencyNormRegressions",
+          "arguments": [
+            {
+              "declaration": "NormSemanticsPilot.constitution"
+            },
+            {
+              "text": "corpus/constitution-history/edition-1982.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2004.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2018.txt"
+            },
+            {
+              "text": "corpus/constitution-history/amendment-2018.txt"
+            }
+          ]
+        },
+        {
+          "function": "CnLaw.Semantics.Constitution.DeputyProtection.deputyProtectionNormRegressions",
+          "arguments": [
+            {
+              "declaration": "NormSemanticsPilot.constitution"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2018.txt"
+            }
+          ]
+        },
+        {
+          "function": "CnLaw.Semantics.Constitution.DeputyMandate.deputyMandateNormRegressions",
+          "arguments": [
+            {
+              "declaration": "NormSemanticsPilot.constitution"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2018.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2004.txt"
+            }
+          ]
+        },
+        {
+          "function": "CnLaw.Semantics.Constitution.CommitteeDecisions.committeeDecisionsNormRegressions",
+          "arguments": [
+            {
+              "declaration": "NormSemanticsPilot.constitution"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2018.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2004.txt"
+            }
+          ]
+        },
+        {
+          "function": "CnLaw.Semantics.Constitution.CommitteeDistinctions.committeeDistinctionsNormRegressions",
+          "arguments": [
+            {
+              "declaration": "NormSemanticsPilot.constitution"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2004.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2018.txt"
+            }
+          ]
+        },
+        {
+          "function": "CnLaw.Semantics.Constitution.CommitteeLists.committeeListsNormRegressions",
+          "arguments": [
+            {
+              "declaration": "NormSemanticsPilot.constitution"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2004.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2018.txt"
+            }
+          ]
+        },
+        {
+          "function": "CnLaw.Semantics.Constitution.CommitteePersonnel.committeePersonnelNormRegressions",
+          "arguments": [
+            {
+              "declaration": "NormSemanticsPilot.constitution"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2018.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2004.txt"
+            }
+          ]
+        },
+        {
+          "function": "CnLaw.Semantics.Constitution.CommitteeReview.committeeReviewNormRegressions",
+          "arguments": [
+            {
+              "declaration": "NormSemanticsPilot.constitution"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2004.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2018.txt"
+            }
+          ]
+        },
+        {
+          "function": "CnLaw.Semantics.Constitution.CommitteeWork.committeeWorkNormRegressions",
+          "arguments": [
+            {
+              "declaration": "NormSemanticsPilot.constitution"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2018.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2004.txt"
+            }
+          ]
+        },
+        {
+          "function": "CnLaw.Semantics.Constitution.MotionsAndQuestions.motionsAndQuestionsNormRegressions",
+          "arguments": [
+            {
+              "declaration": "NormSemanticsPilot.constitution"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2004.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2018.txt"
+            }
+          ]
         }
+      ],
+      "witnesses": [
+        "NormSemanticsPilot.ConstitutionAuthority",
+        "NormSemanticsPilot.ConstitutionSemantics",
+        "NormSemanticsPilot.CommitteeLegislationFixtures",
+        "NormSemanticsPilot.CongressFixtures",
+        "NormSemanticsPilot.LegislativeFixtures",
+        "NormSemanticsPilot.PersonnelFixtures",
+        "NormSemanticsPilot.CommitteeTermFixtures",
+        "NormSemanticsPilot.SupervisionCommissionHistory"
       ]
     },
     {
-      "function": "CnLaw.Semantics.Constitution.CouncilFunctions.councilFunctionRegressions",
-      "arguments": [
-        {
-          "declaration": "NormSemanticsPilot.constitution"
-        },
-        {
-          "declaration": "NormSemanticsPilot.legislation2023"
-        },
-        {
-          "text": "corpus/constitution-history/edition-1982.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2004.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2018.txt"
-        },
-        {
-          "text": "corpus/constitution-history/amendment-2018.txt"
-        }
+      "module": "CnLaw.Generated.CivilCommercial.CivilCodeVerification",
+      "imports": [
+        "CnLaw.Semantics.CivilCommercial.GeneralProvisions.LimitationNormSource",
+        "CnLaw.Semantics.CivilCommercial.GeneralProvisions.CivilTimeLimits",
+        "CnLaw.Semantics.CivilCommercial.GeneralProvisions.PrescriptionSuspensionWindow",
+        "CnLaw.Semantics.Shared.StatutoryTimePeriodBridge",
+        "CnLaw.Semantics.Shared.ComparisonConditions"
+      ],
+      "checks": [],
+      "witnesses": [
+        "NormSemanticsPilot",
+        "NormSemanticsPilot.CrossProvision",
+        "NormSemanticsPilot.ExactTimePeriod"
       ]
     },
     {
-      "function": "CnLaw.Semantics.Constitution.LocalOrgans.establishmentRegressions",
-      "arguments": [
-        {
-          "declaration": "NormSemanticsPilot.constitution"
-        },
-        {
-          "text": "corpus/constitution-history/edition-1982.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2004.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2018.txt"
-        }
+      "module": "CnLaw.Generated.Constitutional.LegislationLawVerification",
+      "imports": [
+        "CnLaw.Semantics.Constitutional.Legislation.NormSource2023",
+        "CnLaw.Semantics.Constitutional.Organization.Authority"
+      ],
+      "checks": [],
+      "witnesses": [
+        "NormSemanticsPilot.OrganizationAuthority"
       ]
     },
     {
-      "function": "CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.deputiesRegressions",
-      "arguments": [
+      "module": "CnLaw.Generated.Constitutional.ConstitutionRelatedVerification",
+      "imports": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork",
+        "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions",
+        "CnLaw.Semantics.Constitutional.Legislation.NormSource2023",
+        "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization",
+        "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.OrganicLawNormSource2024",
+        "CnLaw.Semantics.Constitutional.Election.NormSource2020",
+        "CnLaw.Semantics.Constitution.NormSource2018",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress",
+        "CnLaw.Kernel.Interpretation",
+        "CnLaw.Kernel.InterpretiveAuthority"
+      ],
+      "checks": [
         {
-          "declaration": "NormSemanticsPilot.constitution"
+          "function": "CnLaw.Semantics.Constitution.StateCouncil.organizationNormRegressions",
+          "arguments": [
+            {
+              "declaration": "NormSemanticsPilot.constitution"
+            },
+            {
+              "declaration": "NormSemanticsPilot.organic"
+            },
+            {
+              "text": "corpus/constitution-history/edition-1982.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2004.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2018.txt"
+            }
+          ]
         },
         {
-          "text": "corpus/constitution-history/edition-1982.txt"
+          "function": "CnLaw.Semantics.Constitution.CouncilFunctions.councilFunctionRegressions",
+          "arguments": [
+            {
+              "declaration": "NormSemanticsPilot.constitution"
+            },
+            {
+              "declaration": "NormSemanticsPilot.legislation2023"
+            },
+            {
+              "text": "corpus/constitution-history/edition-1982.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2004.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2018.txt"
+            },
+            {
+              "text": "corpus/constitution-history/amendment-2018.txt"
+            }
+          ]
         },
         {
-          "text": "corpus/constitution-history/edition-2004.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2018.txt"
-        },
-        {
-          "text": "corpus/constitution-history/amendment-1993.txt"
-        },
-        {
-          "text": "corpus/constitution-history/amendment-2004.txt"
+          "function": "CnLaw.Semantics.Constitution.DepartmentalWork.departmentalWorkNormRegressions",
+          "arguments": [
+            {
+              "declaration": "NormSemanticsPilot.constitution"
+            },
+            {
+              "declaration": "NormSemanticsPilot.legislation2023"
+            },
+            {
+              "text": "corpus/constitution-history/edition-1982.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2004.txt"
+            },
+            {
+              "text": "corpus/constitution-history/edition-2018.txt"
+            }
+          ]
         }
-      ]
-    },
-    {
-      "function": "CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation.localLegislationRegressions",
-      "arguments": [
-        {
-          "declaration": "NormSemanticsPilot.constitution"
-        },
-        {
-          "text": "corpus/constitution-history/edition-1982.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2004.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2018.txt"
-        },
-        {
-          "text": "corpus/constitution-history/amendment-2018.txt"
-        }
-      ]
-    },
-    {
-      "function": "CnLaw.Semantics.Constitution.CentralMilitaryCommission.centralMilitaryCommissionNormRegressions",
-      "arguments": [
-        {
-          "declaration": "NormSemanticsPilot.constitution"
-        },
-        {
-          "text": "corpus/constitution-history/edition-1982.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2004.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2018.txt"
-        }
-      ]
-    },
-    {
-      "function": "CnLaw.Semantics.Constitution.CouncilAdministration.councilAdministrationNormRegressions",
-      "arguments": [
-        {
-          "declaration": "NormSemanticsPilot.constitution"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2018.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2004.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-1982.txt"
-        },
-        {
-          "text": "corpus/constitution-history/amendment-2004.txt"
-        }
-      ]
-    },
-    {
-      "function": "CnLaw.Semantics.Constitution.DepartmentalWork.departmentalWorkNormRegressions",
-      "arguments": [
-        {
-          "declaration": "NormSemanticsPilot.constitution"
-        },
-        {
-          "declaration": "NormSemanticsPilot.legislation2023"
-        },
-        {
-          "text": "corpus/constitution-history/edition-1982.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2004.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2018.txt"
-        }
-      ]
-    },
-    {
-      "function": "CnLaw.Semantics.Constitution.Presidency.presidencyNormRegressions",
-      "arguments": [
-        {
-          "declaration": "NormSemanticsPilot.constitution"
-        },
-        {
-          "text": "corpus/constitution-history/edition-1982.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2004.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2018.txt"
-        },
-        {
-          "text": "corpus/constitution-history/amendment-2018.txt"
-        }
-      ]
-    },
-    {
-      "function": "CnLaw.Semantics.Constitution.DeputyProtection.deputyProtectionNormRegressions",
-      "arguments": [
-        {
-          "declaration": "NormSemanticsPilot.constitution"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2018.txt"
-        }
-      ]
-    },
-    {
-      "function": "CnLaw.Semantics.Constitution.DeputyMandate.deputyMandateNormRegressions",
-      "arguments": [
-        {
-          "declaration": "NormSemanticsPilot.constitution"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2018.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2004.txt"
-        }
-      ]
-    },
-    {
-      "function": "CnLaw.Semantics.Constitution.CommitteeDecisions.committeeDecisionsNormRegressions",
-      "arguments": [
-        {
-          "declaration": "NormSemanticsPilot.constitution"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2018.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2004.txt"
-        }
-      ]
-    },
-    {
-      "function": "CnLaw.Semantics.Constitution.CommitteeDistinctions.committeeDistinctionsNormRegressions",
-      "arguments": [
-        {
-          "declaration": "NormSemanticsPilot.constitution"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2004.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2018.txt"
-        }
-      ]
-    },
-    {
-      "function": "CnLaw.Semantics.Constitution.CommitteeLists.committeeListsNormRegressions",
-      "arguments": [
-        {
-          "declaration": "NormSemanticsPilot.constitution"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2004.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2018.txt"
-        }
-      ]
-    },
-    {
-      "function": "CnLaw.Semantics.Constitution.CommitteePersonnel.committeePersonnelNormRegressions",
-      "arguments": [
-        {
-          "declaration": "NormSemanticsPilot.constitution"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2018.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2004.txt"
-        }
-      ]
-    },
-    {
-      "function": "CnLaw.Semantics.Constitution.CommitteeReview.committeeReviewNormRegressions",
-      "arguments": [
-        {
-          "declaration": "NormSemanticsPilot.constitution"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2004.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2018.txt"
-        }
-      ]
-    },
-    {
-      "function": "CnLaw.Semantics.Constitution.CommitteeWork.committeeWorkNormRegressions",
-      "arguments": [
-        {
-          "declaration": "NormSemanticsPilot.constitution"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2018.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2004.txt"
-        }
-      ]
-    },
-    {
-      "function": "CnLaw.Semantics.Constitution.MotionsAndQuestions.motionsAndQuestionsNormRegressions",
-      "arguments": [
-        {
-          "declaration": "NormSemanticsPilot.constitution"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2004.txt"
-        },
-        {
-          "text": "corpus/constitution-history/edition-2018.txt"
-        }
+      ],
+      "witnesses": [
+        "NormSemanticsPilot.RepresentationEvidence"
       ]
     }
   ]

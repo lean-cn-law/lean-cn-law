@@ -117,4 +117,13 @@ Art. 89(7–12): `lake build CnLaw.Generated.NormChecks` checks the six 2018 sou
 
 ## 生成式核验入口
 
-`scripts/norm_verify_registrations.json` 显式登记模型回归函数及其真实数据参数。调用装配由 `scripts/build_norm_verify.py` 生成到 `CnLaw/Generated/NormChecks.lean`；原先仍需针对实际 Norm 常量完成的人工核验定理和试验集中在 `scripts/norm_verify_witnesses.lean`，保留独立的已审核含义和证明。普通模型无需为生成入口写新的手工模块。更新命令为 `python3 scripts/build_norm_verify.py`，`python3 scripts/build_norm_verify.py --check` 检验可重复性，`lake build CnLaw.Generated.NormChecks` 执行全部核验。advisory 脚本检查生成结果，默认生产入口及必需 CI 维持原边界。
+`scripts/norm_verify_registrations.json` 显式登记模型回归函数及其真实数据参数。调用装配由 `scripts/build_norm_verify.py` 按法律归属生成到各专题 Verification 模块，`CnLaw/Generated/NormChecks.lean` 只汇集导入；原先仍需针对实际 Norm 常量完成的人工核验定理和试验集中在 `scripts/norm_verify_witnesses.lean`，保留独立的已审核含义和证明。普通模型无需为生成入口写新的手工模块。更新命令为 `python3 scripts/build_norm_verify.py`，`python3 scripts/build_norm_verify.py --check` 检验可重复性，`lake build CnLaw.Generated.NormChecks` 执行全部核验。advisory 脚本检查生成结果，默认生产入口及必需 CI 维持原边界。
+
+生成核验叶模块的归属：
+
+- `CnLaw/Generated/Constitution/Verification.lean`：宪法本典。
+- `CnLaw/Generated/CivilCommercial/CivilCodeVerification.lean`：民法典。
+- `CnLaw/Generated/Constitutional/LegislationLawVerification.lean`：立法法。
+- `CnLaw/Generated/Constitutional/ConstitutionRelatedVerification.lean`：宪法与选举法、国务院组织法和立法法的跨法核验。
+
+现有立法法等生成法条模块位于模型的上游（例如 Semantics/Constitutional/Legislation/Authority 导入 Generated/Constitutional/LegislationLaw）。核验叶模块位于模型下游，因此单独生成以避免循环导入。每个回归调用及审查过的证明段在登记中有唯一归属。
