@@ -52,31 +52,49 @@ abbrev sameTerm := StandingCommitteeTerm.sameTerm
 @[legal_model] def expressDuties (office : Personnel.Office) (recipient : OrgId) : List Duty :=
   if (answerableTo office).contains recipient then [.responsibility] else []
 
-/-! ## 原文及模型期望 -/
+/-! ## 各款解释与模型绑定 -/
 
-@[law_binding] def compositionBinding : CnLaw.LegalModel.ScopeBinding (Seat × NumberSpecified) :=
-  .ofSource compositionBindingSource (composition)
+@[legal_model] def compositionBinding : CnLaw.LegalModel (List (Seat × NumberSpecified)) :=
+  ⟨{ source := compositionBindingSource, methods := [.literal]
+     conclusion := "条文列主席、副主席若干人、委员若干人；模型将单数主席解释为一席。"
+     scopeNote := "职务类别和人数表述，不推定实际人数。"
+     supporting := [⟨⟨⟨.registered "cn_01_001","2018-03-11",⟨93,0⟩,"3"⟩,"主席，"⟩,.relatedProvision,"主席的单数职务表述。"⟩,
+       ⟨⟨⟨.registered "cn_01_001","2018-03-11",⟨93,0⟩,"4"⟩,"副主席若干人，"⟩,.relatedProvision,"副主席人数。"⟩,
+       ⟨⟨⟨.registered "cn_01_001","2018-03-11",⟨93,0⟩,"5"⟩,"委员若干人。"⟩,.relatedProvision,"委员人数。"⟩] },
+   composition⟩
 
-@[law_binding] def responsibilityBinding : CnLaw.LegalModel.ScopeBinding OrgId :=
-  .ofSource responsibilityBindingSource (answerableTo responsibleOffice)
+@[legal_model] def responsibilityBinding : CnLaw.LegalModel (List OrgId) :=
+  ⟨{ source := responsibilityBindingSource, methods := [.literal]
+     conclusion := "主席对全国人大和常委会负责。"
+     scopeNote := "仅第94条明列负责对象。" },
+   answerableTo responsibleOffice⟩
+
+@[legal_model] def militaryLeadershipModelBinding : CnLaw.LegalModel (CommitteeLists.OversightTarget) :=
+  ⟨{ source := source2018Art93p1, methods := [.literal]
+     conclusion := "中央军委是该条规定的领导机关。"
+     scopeNote := "仅机关识别，不推定具体行动权限。" },
+   leadershipHolder⟩
+
+@[legal_model] def militaryChairResponsibilityModelBinding : CnLaw.LegalModel (Personnel.Office) :=
+  ⟨{ source := source2018Art93p6, methods := [.literal]
+     conclusion := "中央军委实行主席负责制。"
+     scopeNote := "仅负责职务，不等同于所有具体授权。" },
+   responsibleOffice⟩
+
+@[legal_model] def militaryTermModelBinding : CnLaw.LegalModel (Nat → Nat → Bool) :=
+  ⟨{ source := source2018Art93p7, methods := [.literal]
+     conclusion := "中央军委每届任期同全国人大每届任期相同。"
+     scopeNote := "任期相等，不推定个案任期起止。" },
+   StandingCommitteeTerm.sameTerm⟩
+
+@[legal_model] def militaryAccountabilityModelBinding : CnLaw.LegalModel (Personnel.Office → OrgId → List Duty) :=
+  ⟨{ source := responsibilityBindingSource, methods := [.literal]
+     conclusion := "主席对两个机关负责，本条未明列报告义务。"
+     scopeNote := "本条明列义务；其他法源另查。" },
+   expressDuties⟩
 
 /-! ## 模型回归 -/
 example : expressDuties .militaryChair npcOrgId = [.responsibility] := by decide
 example : expressDuties .premier npcOrgId = [] := by decide
-
-
-/-! ## 法源与实质模型绑定 -/
-
-@[law_binding] def militaryLeadershipModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art93p1 (leadershipHolder)
-
-@[law_binding] def militaryChairResponsibilityModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art93p6 (responsibleOffice)
-
-@[law_binding] def militaryTermModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art93p7 (StandingCommitteeTerm.sameTerm)
-
-@[law_binding] def militaryAccountabilityModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource responsibilityBindingSource (expressDuties)
 
 end CnLaw.Semantics.Constitution.CentralMilitaryCommission

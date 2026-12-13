@@ -1958,6 +1958,34 @@ def centralMilitaryCommissionNormRegressions (constitution : CnLawNormVerify.Sna
    accountable (fun r => {r with what := "对全国人民代表大会负责"}) == some false,
    accountable (fun r => {r with what := r.what ++ "并报告工作"}) == some false,
    accountable (fun r => {r with what := "对某机关负责"}) == none]
+/-- 第94条明列对象及义务的独立检查，核对直接模型而不是机关名称字符串的相等。 -/
+def responsibilityBindingReview (model : CnLaw.LegalModel (List CnLaw.Organization.OrgId))
+    (snapshot : CnLawNormVerify.Snapshot) : List Bool :=
+  let duties := militaryAccountabilityModelBinding
+  let compare (data : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Bool := do
+    let rs ← (lookup model.provision data).decode some
+    let [n] := rs.filter (·.quote == model.quotation) | none
+    let r := edit n
+    guard (r == {n with what := r.what} && r.kind == .duty && r.who == "中央军事委员会主席")
+    guard (r.what.startsWith "对")
+    let (reporting, suffix) ← if r.what.endsWith "负责并报告工作" then some (true, "负责并报告工作")
+      else if r.what.endsWith "负责" then some (false, "负责") else none
+    let names := ((r.what.drop 1 |>.dropEnd suffix.length).toString).splitOn "和"
+    let same ← CnLawNormVerify.compareEnumeration names (fun name =>
+      if name == "全国人民代表大会" then some npcOrgId
+      else if name == "全国人民代表大会常务委员会" then some npcscOrgId else none) model.expected
+    let expected := if reporting then [Duty.responsibility,.reporting] else [.responsibility]
+    return same && model.provision == duties.provision && model.quotation == duties.quotation &&
+      model.expected.all (fun recipient => decide (expected.Perm (duties.expected .militaryChair recipient)))
+  [compare snapshot id == some true,
+   compare snapshot (fun r => {r with what := "对全国人民代表大会常务委员会和全国人民代表大会负责"}) == some true,
+   compare snapshot (fun r => {r with what := "对全国人民代表大会负责"}) == some false,
+   compare snapshot (fun r => {r with what := "对全国人民代表大会和全国人民代表大会负责"}) == some false,
+   compare snapshot (fun r => {r with what := r.what ++ "并报告工作"}) == some false,
+   compare snapshot (fun r => {r with what := "对某机关负责"}) == none,
+   compare {snapshot with items := []} id == none,
+   compare {snapshot with edition := "2004-03-14"} id == none]
+
 end CnLaw.Semantics.Constitution.CentralMilitaryCommission
 end
 
@@ -3045,6 +3073,11 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeTermModelBindingReview
     CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeTermModelBinding
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.CentralMilitaryCommission.responsibilityBindingReview
+    CnLaw.Semantics.Constitution.CentralMilitaryCommission.responsibilityBinding
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)

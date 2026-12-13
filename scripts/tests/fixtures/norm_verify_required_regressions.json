@@ -552,5 +552,16 @@
         "declaration": "NormSemanticsPilot.constitution"
       }
     ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.CentralMilitaryCommission.responsibilityBindingReview",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.CentralMilitaryCommission.responsibilityBinding"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
   }
 ]

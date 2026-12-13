@@ -125,53 +125,92 @@ abbrev sameTerm := StandingCommitteeTerm.sameTerm
   | .electBoth => presidentVacant.and viceVacant
   | .chairActsTemporarily => FactStatus.all [presidentVacant,viceVacant,electionPending]
 
-/-! ## 原文及模型期望 -/
+/-! ## 各款解释与模型绑定 -/
 
-@[law_binding] def eligibilityBinding : CnLaw.LegalModel.ValueBinding Bound :=
-  .ofSource eligibilityBindingSource (minimumAge)
+@[legal_model] def eligibilityBinding : CnLaw.LegalModel (Bound) :=
+  ⟨{ source := eligibilityBindingSource, methods := [.literal]
+     conclusion := "年满四十五周岁，包含四十五周岁。"
+     scopeNote := "仅年龄门槛，其他资格须独立判断。" },
+   minimumAge⟩
 
-@[law_binding] def termCeilingBinding : CnLaw.LegalModel.ValueBinding (Option Nat) :=
-  .ofSource termCeilingBindingSource (consecutiveCeiling .amended2018)
+@[legal_model] def presidentEligibilityModelBinding : CnLaw.LegalModel (FactStatus → FactStatus → FactStatus → Option Nat → FactStatus) :=
+  ⟨{ source := eligibilityBindingSource, methods := [.literal]
+     conclusion := "中国公民、有选举权和被选举权、年满四十五周岁四项合取。"
+     scopeNote := "实际公民身份、选举权、被选举权和年龄均须认定。" },
+   candidate⟩
+
+@[legal_model] def termCeilingBinding : CnLaw.LegalModel (Option Nat) :=
+  ⟨{ source := termCeilingBindingSource, methods := [.literal]
+     conclusion := "2018年本款未明列连续任职届数上限。"
+     scopeNote := "不等于无条件可以连任，也不删除每届任期。" },
+   consecutiveCeiling .amended2018⟩
+
+@[legal_model] def presidentTermLimitModelBinding : CnLaw.LegalModel (Edition → Nat → Option Bool) :=
+  ⟨{ source := termCeilingBindingSource, methods := [.literal]
+     conclusion := "各版明示连续任职限制分别适用；2018年本款未明列上限。"
+     scopeNote := "仅所列版本与条文，不判断实际任职资格。"
+     supporting := [⟨source1982Art79p3,.relatedProvision,"1982年明定两届。"⟩,⟨source2004Art79p3,.relatedProvision,"2004年保留两届。"⟩] },
+   satisfiesExpressCeiling⟩
+
+@[legal_model] def presidentialTermCorrespondenceModelBinding : CnLaw.LegalModel (Nat → Nat → Bool) :=
+  ⟨{ source := termCeilingBindingSource, methods := [.literal]
+     conclusion := "主席和副主席的每届任期同全国人大每届任期相同。"
+     scopeNote := "任期相等，不推定实际起止。" },
+   StandingCommitteeTerm.sameTerm⟩
+
+@[legal_model] def originalPresidentTermBinding : CnLaw.LegalModel (Option Nat) :=
+  ⟨{ source := source1982Art79p3, methods := [.literal]
+     conclusion := "1982年连续任职不得超过两届。"
+     scopeNote := "仅1982年正文上限。" },
+   consecutiveCeiling .enacted1982⟩
+
+@[legal_model] def historicPresidentTermBinding : CnLaw.LegalModel (Option Nat) :=
+  ⟨{ source := source2004Art79p3, methods := [.literal]
+     conclusion := "2004年连续任职不得超过两届。"
+     scopeNote := "仅2004年正文上限。" },
+   consecutiveCeiling .amended2004⟩
+
+@[legal_model] def presidentialActionsModelBinding : CnLaw.LegalModel (Personnel.Office → Act → OrgId → (OrgId → Act → FactStatus) → FactStatus) :=
+  ⟨{ source := source2018Art80p1, methods := [.literal]
+     conclusion := "主席根据全国人大或常委会的适用决定实施明列行为。"
+     scopeNote := "列出决定机关不等于两机关均有各项决定权；须核对具体事项。"
+     externalFacts := ["针对行为及对象的适用决定。"] },
+   exercise⟩
+
+@[legal_model] def foreignPresidentialActionsModelBinding : CnLaw.LegalModel (Personnel.Office → ForeignAct → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := source2018Art81p1, methods := [.literal]
+     conclusion := "代表、国事活动和接受使节与须常委会决定的派遣召回、条约协定事项分列。"
+     scopeNote := "全权代表、外国缔约方、协定重要性和决定须针对具体对象认定。" },
+   foreignPower⟩
+
+@[legal_model] def viceAssistanceModelBinding : CnLaw.LegalModel (Personnel.Office → Personnel.Office → Bool) :=
+  ⟨{ source := source2018Art82p1, methods := [.literal]
+     conclusion := "副主席协助主席工作。"
+     scopeNote := "协助并非自动代行职权。" },
+   assistsPresident⟩
+
+@[legal_model] def delegatedPresidentPowerModelBinding : CnLaw.LegalModel (Personnel.Office → Personnel.Office → FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := source2018Art82p2, methods := [.literal]
+     conclusion := "副主席受主席委托可代行部分职权。"
+     scopeNote := "委托及范围须另有证据。" },
+   entrustedExercise⟩
+
+@[legal_model] def presidentContinuanceModelBinding : CnLaw.LegalModel (FactStatus → FactStatus) :=
+  ⟨{ source := source2018Art83p1, methods := [.literal]
+     conclusion := "下届人大选出的主席、副主席就职为继续行权终点。"
+     scopeNote := "继任者选出且就职须核定。" },
+   continuesUntilInauguration⟩
+
+@[legal_model] def presidentialVacancyModelBinding : CnLaw.LegalModel (VacancyStep → FactStatus → FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := source2018Art84p1, methods := [.literal]
+     conclusion := "区分主席缺位、副主席缺位与两者缺位时的继任、补选、暂时代理。"
+     scopeNote := "具体缺位与补选是否已完成为外部事实。"
+     supporting := [⟨source2018Art84p2,.relatedProvision,"副主席缺位。"⟩,⟨source2018Art84p3,.relatedProvision,"两者均缺位及暂时代理。"⟩] },
+   vacancyStep⟩
 
 /-! ## 模型回归 -/
 example : candidate .established .established .established (some 45) = .established := by decide
 example : candidate .established .negated .established (some 45) = .negated := by decide
 example : consecutiveCeiling .amended2018 = none := by decide
-
-
-/-! ## 法源与实质模型绑定 -/
-
-@[law_binding] def presidentEligibilityModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource eligibilityBindingSource (candidate)
-
-@[law_binding] def presidentTermLimitModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource termCeilingBindingSource (satisfiesExpressCeiling)
-
-@[law_binding] def presidentialActionsModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art80p1 (exercise)
-
-@[law_binding] def foreignPresidentialActionsModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art81p1 (foreignPower)
-
-@[law_binding] def viceAssistanceModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art82p1 (assistsPresident)
-
-@[law_binding] def delegatedPresidentPowerModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art82p2 (entrustedExercise)
-
-@[law_binding] def presidentContinuanceModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2018Art83p1 (continuesUntilInauguration)
-
-@[law_binding] def presidentialVacancyModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSources source2018Art84p1 [source2018Art84p2, source2018Art84p3] (vacancyStep)
-
-@[law_binding] def presidentialTermCorrespondenceModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource termCeilingBindingSource (StandingCommitteeTerm.sameTerm)
-
-@[law_binding] def originalPresidentTermBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source1982Art79p3 (consecutiveCeiling .enacted1982)
-
-@[law_binding] def historicPresidentTermBinding :=
-  CnLaw.LegalModel.ValueBinding.ofSource source2004Art79p3 (consecutiveCeiling .amended2004)
 
 end CnLaw.Semantics.Constitution.Presidency
