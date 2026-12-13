@@ -447,5 +447,19 @@
         "declaration": "NormSemanticsPilot.constitution"
       }
     ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation.ordinaryLocalLawBridgeModelBindingReview",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation.ordinaryLocalLawBridgeModelBinding"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      },
+      {
+        "declaration": "NormSemanticsPilot.legislation2023"
+      }
+    ]
   }
 ]

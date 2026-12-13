@@ -7,6 +7,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
 import CnLaw.Kernel.Interpretation
 import CnLaw.Kernel.InterpretiveAuthority
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation
 import CnLawNormVerify.Adapter
 import CnLaw.Generated.Constitution.NormVerify
 import CnLawNational.N.Constitutional.S007
@@ -726,6 +727,12 @@ end
     CnLaw.Semantics.Constitution.Congress.minorityRepresentationBinding
     NormSemanticsPilot.constitution
     NormSemanticsPilot.electoral)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation.ordinaryLocalLawBridgeModelBindingReview
+    CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation.ordinaryLocalLawBridgeModelBinding
+    NormSemanticsPilot.constitution
+    NormSemanticsPilot.legislation2023)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.DepartmentalWork.departmentIssuingBindingReview

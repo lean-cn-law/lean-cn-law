@@ -206,3 +206,11 @@ def standingCommitteeScope : CnLaw.LawSource.ScopeBinding Level where
 第96条第二款的独立回归保留原10项范围测试，另查解释存在、删除解释、锚点不符、解释说明空白。第59条的独立回归除原6项外，直接核对该绑定引用的真实2020选举法第18条记录：主体替换、最低线变更、版本错配和缺记录都不能支持最低线推断。最低线并非适当性充分条件，现有反向等价证明要求单独的外部适当性认定；并存候选及授权选择使用原有独立合成回归，不称真实争议。全部作者状态仍为未复核；匹配源和说明并不证明法律解释获确认。命令：`python3 scripts/build_norm_verify.py --check`、`lake build CnLaw.Generated.NormVerify CnLawNormVerify`、`python3 scripts/norm_verify_advisory.py`。
 
 对标：上游 [lean-us-law 的 Norm](https://github.com/lexifina/lean-us-law/blob/main/UsLaw/Kernel/Norm.lean) 已有结构化规则、引用和覆盖证明；其 README 区分数学证明、机械检查、复核读法。该公开内核目录未见本项目这样的独立解释—手写模型必需关联。 [legal-math-modeling 的 LegalModelV2](https://github.com/laubeing-droid/legal-math-modeling/blob/main/proofs/lean/juris_lean/JurisLean/LegalModelV2.lean) 有来源/准入和推理类型、`InterpretationRef` 注册名称、带版本的规则/快照记录；[InterpretationChoice](https://github.com/laubeing-droid/legal-math-modeling/blob/main/proofs/lean/juris_lean/JurisLean/RemainingClosure/InterpretationChoice.lean) 保留解释索引而不隐式择一；[Evidence.Provenance](https://github.com/laubeing-droid/legal-math-modeling/blob/main/proofs/lean/juris_lean/JurisLean/FullMath/Evidence/Provenance.lean) 有来源与实际假设依赖树。这些体现相关思想，但尚不能据此认定对方所有法律模型都逐条实施同一三层绑定。本项目沿用本地公理审计和独立人工解释审核边界。
+
+### 解释绑定迁移第2批：宪法第97–100条及按款阅读结构
+
+新增19个已声明且锚点匹配的解释绑定（其中四个把各版五年届期的明列范围作为实质模型单独绑定）。累计32/143个绑定、32/129个标记实质模型已完成解释声明，173个法源声明；111个绑定待解释。第98条各版仍共享 `termYears`，但 `termReading` 选择独立版本原文。1982、1993、2004历史结构化Norm缺口不改变，正文/修正案回归继续存在。第100条的普通地方立法布尔桥单独绑定2023年立法法第11条标题及80、81(1,3)、82(1–3)的真实引句；该桥只消费已核定的布尔事实，未知授权仍由原三态宪法模型保留。
+
+发现式审核新增 `ordinaryLocalLawBridgeModelBindingReview`（17项），读取两法真实快照，核验明示主体、事项、条件、配套另有规定及支持引句，包含删例外、删条件、错版、缺记录，以及合成事实的法定保留、权限启动及兼容性控制。真实第100条引句和条件均匹配时，缺少依法权限仍须 `.undetermined`；实际删除这一前提的模型变异导致生成核验失败，恢复后通过。此并非认证个案授权。第98条发现式审核新增4项，另7项历史范围/解释状态控制在原历史回归中执行；累计15组发现式审核190项，既有旧组仍保留。发现仅为结构关联，未认证解释。
+
+**作者文件的可读性：** 文件开头注明具体条、款、版本与未覆盖边界；正文按款（共用模型时按明确的小组）组织：法源 → 独立具名解释 → 形式化模型 → 绑定 → 紧随的模型回归。共用纯类型可前置；跨款、跨版本的模型只定义一次，每款/版的法源和解释分别记录，不因排版而复制模型。真实 Norm 回归由独立入口执行，不将全国抽取导入普通模型。已将第59–62、95–100条涉及的四个专题文件按此结构重排，原110个命名声明均保留，忽略空白、注释和标记后仅26项绑定构造改变，原模型、类型及命名定理正文未改。

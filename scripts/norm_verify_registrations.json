@@ -373,7 +373,8 @@
         "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization",
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress",
         "CnLaw.Kernel.Interpretation",
-        "CnLaw.Kernel.InterpretiveAuthority"
+        "CnLaw.Kernel.InterpretiveAuthority",
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation"
       ],
       "checks": [
         {

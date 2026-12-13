@@ -1775,7 +1775,11 @@ def currentTermBindingReview (binding : CnLaw.LawSource.ValueBinding Nat)
    edit (fun r => {r with what := "每届任期三年", when := "每届任期三年", amt := "三年"}) == some false,
    edit (fun r => {r with amt := ""}) == none,
    CnLawNormVerify.compareReviewedValue binding [⟨termTemplate,5⟩]
-     (CnLawNormVerify.lookup binding.provision {source with edition := "missing-edition"}) == none]
+     (CnLawNormVerify.lookup binding.provision {source with edition := "missing-edition"}) == none,
+   binding.readingStatus == some true,
+   ({binding with reading := none}).readingStatus == none,
+   ({binding with provision := {binding.provision with edition := "2004-03-14"}}).readingStatus == some false,
+   decide (currentTermScope.expected.Perm [.province,.municipality,.dividedCity,.county,.undividedCity,.municipalDistrict,.township,.ethnicTownship,.town])]
 
 /-- 第99条第二款的审查批准权限。以各层级、地域输入核验范围。 -/
 private def compareBudgetScope (r : Norm) : Option Bool := do
@@ -1884,6 +1888,14 @@ def deputiesRegressions (constitution : CnLawNormVerify.Snapshot)
    [District.township,.ethnicTownship,.town].all (fun d => enactedTermBinding.expected d == 3 && amended1993TermBinding.expected d == 3),
    [District.province,.municipality,.dividedCity,.county,.undividedCity,.municipalDistrict,.township,.ethnicTownship,.town].all
      (fun d => amended2004TermBinding.expected d == 5 && termYears .amended2018 d == 5),
+   decide (enactedTermScope.expected.Perm [.province,.municipality,.dividedCity]),
+   decide (amended1993TermScope.expected.Perm [.province,.municipality,.dividedCity,.county,.undividedCity,.municipalDistrict]),
+   decide (amended2004TermScope.expected.Perm [.province,.municipality,.dividedCity,.county,.undividedCity,.municipalDistrict,.township,.ethnicTownship,.town]),
+   enactedTermScope.provision.edition == "1982-12-04",
+   amended1993TermScope.provision.edition == "1993-03-29",
+   amended2004TermScope.provision.edition == "2004-03-14",
+   enactedTermScope.readingStatus == some true && amended1993TermScope.readingStatus == some true &&
+     amended2004TermScope.readingStatus == some true,
    lookup enactedTermBinding.provision constitution == .unavailableEdition,
    lookup amended1993TermBinding.provision constitution == .unavailableEdition,
    lookup amended2004TermBinding.provision constitution == .unavailableEdition,
@@ -1964,6 +1976,55 @@ def localLegislationRegressions (constitution : CnLawNormVerify.Snapshot)
    ((lines edition_2018)[1]?) == secondQuote,
    secondQuote.any (fun q => amendment_2018.contains q),
    ((lines edition_2004)[1]?).any (·.startsWith "第一百零一条")]
+
+
+/-- 真实两法证据，与已核定的布尔事实输入分离。仅核验命名的立法权限方面，不认定实际授权。 -/
+def ordinaryLocalLawBridgeModelBindingReview
+    (binding : CnLaw.LawSource.ValueBinding (Region → CnLaw.Semantics.Legislation.LocalLegislation.LocalFacts → Bool))
+    (constitution legislation : CnLawNormVerify.Snapshot) : List Bool :=
+  let find (source : CnLaw.LawSource.SourceText) (snapshot : CnLawNormVerify.Snapshot) : Option Norm := do
+    let rs ← (lookup source.provision snapshot).decode some
+    let [r] := rs.filter (fun r => r.quote == source.quotation) | none
+    return r
+  let combined (edit : Norm → Norm) (snapshot : CnLawNormVerify.Snapshot) : Option Bool := do
+    let c ← find cityLegislationScopeSource constitution
+    let p ← find provincialLegislationScopeSource constitution
+    let l ← find legislationCityCompetence snapshot
+    let l := edit l
+    let first ← compare .fileWithNationalSC p
+    let second ← compare .provincialApprovalBeforeEffect c
+    guard (l.kind == .power && l.quote == legislationCityCompetence.quotation &&
+      l.who == "设区的市的人民代表大会及其常务委员会" &&
+      l.what == "对城乡建设与管理、生态文明建设、历史文化保护、基层治理等方面的事项制定地方性法规" &&
+      l.cond == ["根据本市的具体情况和实际需要","在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下"] &&
+      l.exc == ["法律对设区的市制定地方性法规的事项另有规定的，从其规定"])
+    return first && second
+  let facts : CnLaw.Semantics.Legislation.LocalLegislation.LocalFacts :=
+    { actualLocalNeed := true, compatibleWithConstitutionLawAdmin := true,
+      compatibleWithProvincialLegislation := true, cityMatter := true, specialStatute := none,
+      startAuthorized := true, implementsNationalNormForLocalConditions := false,
+      localAffairRequiringLegislation := true, art11Reserved := false,
+      nationalLawOrAdminAlreadyMade := true }
+  [binding.readingStatus == some true,
+   ({binding with supporting := []}).readingStatus == some false,
+   binding.supporting.length == 8,
+   binding.supporting.all (fun source => (find source
+     (if source.provision.law == .registered constitution.law then constitution else legislation)).isSome),
+   combined id legislation == some true,
+   combined (fun r => {r with exc := []}) legislation == none,
+   combined (fun r => {r with cond := r.cond.take 1}) legislation == none,
+   combined id {legislation with items := []} == none,
+   combined id {legislation with edition := "wrong-edition"} == none,
+   binding.expected .dividedCity facts,
+   !(binding.expected .dividedCity {facts with startAuthorized := false}),
+   !(binding.expected .dividedCity {facts with specialStatute := some false}),
+   !(binding.expected .dividedCity {facts with art11Reserved := true}),
+   !(binding.expected .dividedCity {facts with compatibleWithProvincialLegislation := false}),
+   -- 已确定机关及全部兼容条件，并不能填补未知的依法权限。
+   (combined id legislation == some true &&
+    competence .amended2018 .dividedCity .congress (fun _ => .established) .undetermined == .undetermined),
+   competence .amended2018 .dividedCity .congress (fun _ => .established) .negated == .negated,
+   competence .amended2018 .dividedCity .congress (fun _ => .established) .established == .established]
 
 end CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation
 end
