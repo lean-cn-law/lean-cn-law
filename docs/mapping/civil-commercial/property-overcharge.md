@@ -4,7 +4,7 @@
 
 ### 规范依据
 
-- 法律标识：`property_service_interp`
+- 语料键／待登记法源键：`property_service_interp`（非全国库已登记标识）。
 - 条款：第2条，两款。
 - 规范名称：《最高人民法院关于审理物业服务纠纷案件
   适用法律若干问题的解释》。
@@ -231,6 +231,60 @@ Lean 模块：
 - `art944_non_use_iff`
 - `art944_compatible_with_article2`
 
+### 版本化法源及架构关联（#1864）
+
+- `art2DefenseSource`、`art2RefundSource`：统一使用
+  `.pending "property_service_interp" "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释"`，
+  版别 `2020-12-23`（修改决定法释〔2020〕17号），2021-01-01 施行，
+  第2条第1、2款分别定位。`corpus/manifest.json` 有此语料键不代表全国库已登记；
+  当前仅待登记，不新增司法解释或覆盖编号，不改变原 `provisionId`。
+- `art278MajorSource`、`art278VotingSource`、`art944PaymentSource`：
+  民法典 `.registered "cn_03_001"`，版别 `2020-05-28`，2021-01-01 施行，分别锚定
+  第278条第1款第9项、第2款及第944条第1款，作为相关或配套规范，
+  不重新登记其覆盖。第278条第1款第9项并未逐字规定物业费调价，
+  两种调价解释仍需法学复核。
+
+第2条第1款的两个明列集合分别由实际 `LegalModel` 与
+`EnumerationMapping` 绑定：
+
+| 原文词项 | 类型化值 |
+| --- | --- |
+| 擅自扩大收费范围 | `ChargeKind.scopeExpansion` |
+| 提高收费标准 | `ChargeKind.rateIncrease` |
+| 重复收费 | `ChargeKind.duplicate` |
+| 物业服务合同约定 | `ViolationBasis.contract` |
+| 法律 | `ViolationBasis.law` |
+| 法规 | `ViolationBasis.regulation` |
+| 部门规章 | `ViolationBasis.departmentalRule` |
+
+前3项是收费动作，后4项是违反依据（非动作）。`chargeKindMapping`
+与 `violationBasisMapping` 分别精确覆盖所列值；普通收费、未知状态和
+两种解释标签不是法定明列项。共享动作适配 `chargingActionBinding`
+仅表达抽象改变及收费的请求/收取词义成分，不把两者视为均已发生，
+也不改变行为类别或推定权限。`basisEvidenceBinding` 对应原有四个
+证据字段，`listed_bases_reconstruct_breach` 将明列依据还原为原有
+三值违反判断（包括未知与否定）。
+
+`breachBinding`、`adjustmentAuthorityBinding`、`validAdjustmentBinding`、
+`illegalChargeBinding`、`defenseBinding`、`refundBinding`、`refundFenBinding`
+和 `normalFeeBinding` 的 `expected` 均为原有可执行函数。
+`remediesStatementBinding` 绑定 `article2_remedies_iff` 的实际命题；
+`rateCandidateBinding` 绑定原候选函数；同一候选的分歧与状态审查
+由一个实质 `rateReviewBinding : LegalModel RateReview` 承载，不再分别
+登记共享候选模型的两个 `LegalModel Prop`。
+`RateReview.disagreement` 是原共同提价事实域上的分歧命题，
+`RateReview.candidateNotCurrent` 是逐解释核验是否未进入现行规则集的命题，
+两者为独立可检查的结果字段，而非类型别名或仅用于避开重复检查的标签。
+`rate_review_disagreement_projection` 保证原分歧命题完全相同；
+`rate_review_status_projection` 对任意解释逐一证明状态命题等于原判断，
+`rate_review_all_status_projection` 恢复原全称状态命题。
+原 `rate_disagreement`、`rate_candidates_unverified` 分别直接证明两项投影，
+并以原既有合法条款实施的合成反例验证严格口径成立、既有条款口径不成立，
+且两个候选仍未进入现行规则集。分歧不推定候选被采纳或排除。
+保留 `property_service_interp:2`、`property-rate-strict`、
+`property-rate-existing-term` 原编号。绑定记录不代表法律解释已采纳。
+原定理、匿名例子的实质断言、前提及法律效果不变。
+
 ### 官方案例校准
 
 最高人民法院第二批涉物业纠纷典型案例，案例一：
@@ -252,7 +306,12 @@ https://www.court.gov.cn/zixun/xiangqing/519391.html
 
 独立案例回放：
 
-`scripts/judgments/PropertyOvercharge.lean`
+`Tests/Judgments/PropertyOvercharge.lean`
+
+```bash
+lake build CnLaw.Semantics.CivilCommercial.Contracts.PropertyOvercharge
+lake env lean --run Tests/Judgments/PropertyOvercharge.lean
+```
 
 157440分是裁判公开确认的金额输入，不是模型从
 面积、月份及总缴费额重新推导出的结果。

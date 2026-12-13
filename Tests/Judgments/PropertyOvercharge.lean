@@ -28,7 +28,7 @@ findings.
 
 Run from repository root after compiling the module:
 
-lake env lean --run scripts/judgments/PropertyOvercharge.lean
+lake env lean --run Tests/Judgments/PropertyOvercharge.lean
 -/
 
 namespace CnLaw.Judgments.PropertyOvercharge

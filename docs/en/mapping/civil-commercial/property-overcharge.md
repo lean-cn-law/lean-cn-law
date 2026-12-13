@@ -4,7 +4,7 @@
 
 ### Normative sources
 
-- Law identifier: `property_service_interp`.
+- Corpus key / pending law identity: `property_service_interp` (not a registered national-library ID).
 - Article: 2, both paragraphs.
 - Instrument: Interpretation of the Supreme People's Court
   on Several Issues Concerning the Application of Law in
@@ -270,6 +270,75 @@ rules can coexist for distinct components of an invoice.
 - `art944_non_use_iff`
 - `art944_compatible_with_article2`
 
+### Versioned sources and architecture associations (#1864)
+
+- `art2DefenseSource` and `art2RefundSource`: both use
+  `.pending "property_service_interp" "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释"`,
+  edition `2020-12-23` (amending decision Fa Shi [2020] No. 17),
+  effective 2021-01-01, Article 2 paragraphs 1 and 2, respectively.
+  A corpus key in `corpus/manifest.json` does not establish national-library
+  registration. The identity remains pending registration; no new
+  interpretation or duplicate coverage identifier is introduced, and the
+  original `provisionId` is unchanged.
+- `art278MajorSource`, `art278VotingSource`, and `art944PaymentSource`:
+  Civil Code `.registered "cn_03_001"`, edition `2020-05-28`, effective 2021-01-01;
+  Article 278(1)(9), Article 278(2), and Article 944(1), respectively.
+  They are related or companion provisions, not additional coverage
+  registrations. Article 278(1)(9) does not expressly mention fee
+  adjustments; both readings still require legal review.
+
+The two express lists in Article 2(1) are associated with actual typed
+`LegalModel` values and `EnumerationMapping` witnesses:
+
+| Source term | Typed value |
+| --- | --- |
+| 擅自扩大收费范围 | `ChargeKind.scopeExpansion` |
+| 提高收费标准 | `ChargeKind.rateIncrease` |
+| 重复收费 | `ChargeKind.duplicate` |
+| 物业服务合同约定 | `ViolationBasis.contract` |
+| 法律 | `ViolationBasis.law` |
+| 法规 | `ViolationBasis.regulation` |
+| 部门规章 | `ViolationBasis.departmentalRule` |
+
+The first three are charging actions; the remaining four are normative
+violation grounds (non-actions). `chargeKindMapping` and
+`violationBasisMapping` cover the respective listed values exactly.
+Ordinary charges, unknown evidence and the two interpretation labels
+are not express statutory items. `chargingActionBinding` maps abstract
+change and charging demand/collection concepts without asserting that
+both occurred, changing the local classification, or conferring power.
+`basisEvidenceBinding` projects the four original evidence fields;
+`listed_bases_reconstruct_breach` connects the complete listed grounds
+to the original three-valued test, including negative and unknown evidence.
+
+The `expected` values of `breachBinding`, `adjustmentAuthorityBinding`,
+`validAdjustmentBinding`, `illegalChargeBinding`, `defenseBinding`,
+`refundBinding`, `refundFenBinding`, and `normalFeeBinding` are the
+original executable functions. `remediesStatementBinding` carries the
+actual proposition of `article2_remedies_iff`. `rateCandidateBinding`
+binds the original candidate function. One substantive
+`rateReviewBinding : LegalModel RateReview` now groups the divergence and
+status assessments of those same candidates instead of two overlapping
+`LegalModel Prop` bindings. `RateReview.disagreement` is the original
+proposition of disagreement on the common rate-increase domain;
+`RateReview.candidateNotCurrent` is the proposition of exclusion from the
+current rule set for each reading. These are independently inspectable
+result fields, not type aliases or labels introduced solely to bypass
+duplicate detection. `rate_review_disagreement_projection` preserves the
+entire original disagreement proposition; `rate_review_status_projection`
+proves pointwise equality of the status proposition for every reading;
+`rate_review_all_status_projection` recovers the original universally
+quantified status proposition. The original `rate_disagreement` and
+`rate_candidates_unverified` directly prove the two projected judgments.
+The original synthetic existing-term witness still supports the strict
+classification and refutes the existing-term classification, while both
+candidates remain outside the current rule set. Disagreement does not
+establish adoption or exclusion. The original identifiers
+`property_service_interp:2`, `property-rate-strict`, and
+`property-rate-existing-term` are retained. Association does not constitute
+legal adoption. Original theorems, substantive example assertions,
+preconditions and legal effects remain unchanged.
+
 ### Official case calibration
 
 Supreme People's Court, second batch of typical
@@ -293,7 +362,12 @@ Published facts:
 
 Independent replay:
 
-`scripts/judgments/PropertyOvercharge.lean`
+`Tests/Judgments/PropertyOvercharge.lean`
+
+```bash
+lake build CnLaw.Semantics.CivilCommercial.Contracts.PropertyOvercharge
+lake env lean --run Tests/Judgments/PropertyOvercharge.lean
+```
 
 The value of 157440 fen is a published judicial
 finding, not an amount reconstructed from the floor
