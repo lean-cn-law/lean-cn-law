@@ -11,7 +11,7 @@ private def src (edition : String) (a : Nat) (p : String) :=
 private def row (a : Nat) (p : String) (edit : Norm → Norm) : Option Norm := do
   let [n] ← (src constitution.edition a p).decode some | none
   let r := edit n
-  guard (r.quote == n.quote && r.scope.isEmpty && r.exc.isEmpty && r.when.isEmpty && r.refs.isEmpty)
+  guard (r.quote == n.quote && r.scope.isEmpty && r.exc.isEmpty && (a == 83 || r.when.isEmpty) && r.refs.isEmpty)
   return r
 
 private def term := "中华人民共和国主席、副主席每届任期同全国人民代表大会每届任期相同"
@@ -78,4 +78,68 @@ private def institutional : Option Bool := do
     (Personnel.selection o).actor == npcOrgId && (Personnel.selection o).action == .elect
 #guard institutional == some true
 #guard sameTerm 5 5 && !sameTerm 4 5
+private def continuingText (text sep : String) := Id.run do
+  let paths := [(81,"1","第八十一条"),(82,"1","第八十二条"),(82,"2",""),(83,"1","第八十三条"),
+    (84,"1","第八十四条"),(84,"2",""),(84,"3","")]
+  let ls := ((text.splitOn "\n").dropWhile (!·.startsWith "第八十一条")).take paths.length
+  return ls.length == paths.length && (ls.zip paths).all fun (line,(a,p,h)) =>
+    ((src constitution.edition a p).decode fun rs =>
+      if a == 84 && p == "3" then (rs.head?).map Norm.quote else some (String.join (rs.map Norm.quote))).any fun q =>
+      line == (if h.isEmpty then "" else h ++ sep) ++ q
+#guard continuingText (include_str "../corpus/constitution-history/edition-2004.txt") " "
+#guard continuingText (include_str "../corpus/constitution-history/edition-2018.txt") "　"
+
+private def foreignScope (edit : Norm → Norm) : Option Bool := do
+  let r ← row 81 "1" edit
+  guard (r.kind == .power && r.who == "中华人民共和国主席" &&
+    r.what == "代表中华人民共和国，进行国事活动，接受外国使节；派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定")
+  let whole ← if r.cond == ["根据全国人民代表大会常务委员会的决定（派遣和召回驻外全权代表、批准和废除条约和重要协定）"] then some false
+    else if r.cond == ["所有行为均须根据全国人民代表大会常务委员会的决定"] then some true else none
+  return [true,false].all fun d =>
+    foreignPower .president .receiveEnvoy (.ofBool d) .established .established .established == .ofBool (!whole || d) &&
+    foreignPower .president .dispatchEnvoy (.ofBool d) .established .established .established == .ofBool d
+#guard foreignScope id == some true
+#guard foreignScope (fun r => {r with cond := ["所有行为均须根据全国人民代表大会常务委员会的决定"]}) == some false
+#guard foreignPower .president .ratifyAgreement .established .established .established .undetermined == .undetermined
+
+private def deputy (edit : Norm → Norm) : Option Bool := do
+  let assistance ← row 82 "1" id
+  let r ← row 82 "2" edit
+  guard (assistance.kind == .duty && assistance.what == "协助主席工作" && assistance.cond.isEmpty &&
+    r.kind == .permission && r.who == assistance.who && r.who == "中华人民共和国副主席" && r.cond == ["受主席的委托"])
+  let limited ← if r.what == "代行主席的部分职权" then some true else if r.what == "代行主席的全部职权" then some false else none
+  return [true,false].all fun inside => entrustedExercise .vicePresident .president .established (.ofBool inside) ==
+    .ofBool (!limited || inside)
+#guard deputy id == some true
+#guard deputy (fun r => {r with what := "代行主席的全部职权"}) == some false
+#guard deputy (fun r => {r with cond := []}) == none
+
+private def continuity (edit : Norm → Norm) : Option Bool := do
+  let r ← row 83 "1" edit
+  guard (r.kind == .other && r.who == "中华人民共和国主席、副主席" && r.cond.isEmpty &&
+    r.what == "行使职权到下届全国人民代表大会选出的主席、副主席就职为止")
+  let inauguration ← if r.when == "到下届全国人民代表大会选出的主席、副主席就职为止" then some true
+    else if r.when == "到选出继任者时为止" then some false else none
+  return [true,false].all fun sworn => continuesUntilInauguration (.ofBool sworn) == .ofBool (inauguration && !sworn)
+#guard continuity id == some true
+#guard continuity (fun r => {r with when := "到选出继任者时为止"}) == some false
+
+private def vacancies (editChair : Norm → Norm) : Option Bool := do
+  let v ← row 84 "1" id
+  let n ← row 84 "2" id
+  let [both,original] ← (src constitution.edition 84 "3").decode some | none
+  let chair := editChair original
+  guard ([v,n,both,chair].all (·.kind == .procedure) && v.who == "中华人民共和国副主席" &&
+    v.what == "继任主席的职位" && v.cond == ["中华人民共和国主席缺位"] &&
+    n.who == "全国人民代表大会" && n.what == "补选副主席" && n.cond == ["中华人民共和国副主席缺位"] &&
+    both.who == n.who && both.what == "补选主席、副主席" && both.cond == ["中华人民共和国主席、副主席都缺位"] &&
+    chair.who == "全国人民代表大会常务委员会委员长" && chair.what == "暂时代理主席职位" &&
+    chair.cond == ["主席、副主席都缺位","在补选以前"] && chair.when == "在补选以前")
+  return vacancyStep .viceSucceeds .established .negated .undetermined == .established &&
+    vacancyStep .electVice .negated .established .undetermined == .established &&
+    vacancyStep .electBoth .established .established .negated == .established &&
+    vacancyStep .chairActsTemporarily .established .established .negated == .negated
+#guard vacancies id == some true
+#guard vacancies (fun r => {r with cond := r.cond.take 1}) == none
+#guard vacancyStep .chairActsTemporarily .established .undetermined .established == .undetermined
 end NormSemanticsPilot.PresidencyFixtures

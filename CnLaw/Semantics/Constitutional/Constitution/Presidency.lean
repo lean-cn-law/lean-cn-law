@@ -40,4 +40,39 @@ def exercise (office : Personnel.Office) (act : Act) (issuer : OrgId)
     | _ => true
   (FactStatus.ofBool (office == .president && listed && (issuer == npcOrgId || issuer == npcscOrgId))).and
     (applicableDecision issuer act)
+inductive ForeignAct where
+  | representState | conductStateAffairs | receiveEnvoy | dispatchEnvoy | recallEnvoy
+  | ratifyTreaty | abrogateTreaty | ratifyAgreement | abrogateAgreement
+  deriving DecidableEq, Repr
+
+/-- Art. 81. Representative capacity, foreign counterparty and importance must
+be assessed for the particular object; the decision must relate to this act. -/
+def foreignPower (office : Personnel.Office) (act : ForeignAct)
+    (committeeDecision plenipotentiary concludedWithForeignState important : FactStatus) :=
+  (FactStatus.ofBool (office == .president)).and <| match act with
+    | .representState | .conductStateAffairs | .receiveEnvoy => .established
+    | .dispatchEnvoy | .recallEnvoy => committeeDecision.and plenipotentiary
+    | .ratifyTreaty | .abrogateTreaty => committeeDecision.and concludedWithForeignState
+    | .ratifyAgreement | .abrogateAgreement => FactStatus.all [committeeDecision,concludedWithForeignState,important]
+
+/-- Art. 82 distinguishes assistance from exercise of specific entrusted powers. -/
+def entrustedExercise (office entrustingOffice : Personnel.Office) (entrusted withinPartialScope : FactStatus) :=
+  FactStatus.all [.ofBool (office == .vicePresident && entrustingOffice == .president), entrusted, withinPartialScope]
+
+/-- Art. 83 ties continuity to taking office, following election by the next NPC. -/
+def continuesUntilInauguration (successorElectedByNextNpcAndInOffice : FactStatus) :=
+  successorElectedByNextNpcAndInOffice.not
+
+inductive VacancyStep where | viceSucceeds | electVice | electBoth | chairActsTemporarily
+  deriving DecidableEq, Repr
+
+/-- Art. 84. The temporary chair is the NPC Standing Committee chair.
+The final input concerns the supplementary election for the joint vacancy. -/
+def vacancyStep (step : VacancyStep) (presidentVacant viceVacant electionPending : FactStatus) :=
+  match step with
+  | .viceSucceeds => presidentVacant.and viceVacant.not
+  | .electVice => viceVacant.and presidentVacant.not
+  | .electBoth => presidentVacant.and viceVacant
+  | .chairActsTemporarily => FactStatus.all [presidentVacant,viceVacant,electionPending]
+
 end CnLaw.Semantics.Constitution.Presidency
