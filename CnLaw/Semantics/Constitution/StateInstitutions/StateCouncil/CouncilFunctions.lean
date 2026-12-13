@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Norm
+import CnLawNormVerify.Comparison
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
 /-! 宪法第89条第1至12项。按指定版本核对明列职权；个案措施的效力另行判断。第18项的另行授权由 `assessArt89Grant` 核验。 -/
@@ -131,5 +131,63 @@ def compareExtracted (edition : Edition) (i : Nat) (base r : Norm) : Option Bool
 /-! ## 模型回归 -/
 example : item .amended2004 stateCouncilOrgId .leadManageSupervision = some 8 := by decide
 example : item .amended2018 stateCouncilOrgId .leadManageSupervision = none := by decide
+
+/-! ## 真实抽取回归（参数化） -/
+open NormSemanticsPilot (lookup)
+
+def councilFunctionRegressions (constitution legislation2023 : CnLawNormVerify.Snapshot)
+    (text1982 text2004 text2018 amendment2018 : String) : List Bool :=
+  let art := lookup ⟨constitution.law,constitution.edition,⟨89,0⟩,"1"⟩ constitution
+  let lines89 (text : String) :=
+    (((text.splitOn "\n").dropWhile (!·.startsWith "第八十九条")).drop 1).take 12
+  let current := lines89 text2018
+  let history (text : String) :=
+    (lines89 text).take 6 == current.take 5 ++ ["（六）领导和管理经济工作和城乡建设；"]
+  let oldMiddle (text : String) :=
+    (lines89 text).drop 6 == (current.drop 6).set 1 "（八）领导和管理民政、公安、司法行政和监察等工作；"
+  let selected (i : Nat) : Option Norm := do
+    let q ← current[i]?
+    let [r] ← art.decode (fun rs => some (rs.filter (·.quote == q))) | none
+    return r
+  let comparison (i : Nat) (edit : Norm → Norm) : Option Bool := do
+    let base ← selected i
+    compareExtracted .amended2018 i base (edit base)
+  let corroborates (edition : String) : Option Bool := do
+    let [r] ← (lookup ⟨legislation2023.law,edition,⟨72,0⟩,"1"⟩ legislation2023).decode some | none
+    return r.kind == .power && r.who == "国务院" && r.what == "根据宪法和法律，制定行政法规" &&
+      r.quote == "国务院根据宪法和法律，制定行政法规。" && comparison 0 id == some true
+  [history text1982,
+   history text2004,
+   current[5]? == some "（六）领导和管理经济工作和城乡建设、生态文明建设；",
+   amendment2018.contains "中第六项“（六）领导和管理经济工作和城乡建设”修改为“（六）领导和管理经济工作和城乡建设、生态文明建设”",
+   oldMiddle text1982,
+   oldMiddle text2004,
+   amendment2018.contains "第八项“（八）领导和管理民政、公安、司法行政和监察等工作”修改为“（八）领导和管理民政、公安、司法行政等工作”",
+   (List.range 12).all (fun i => comparison i id == some true),
+   comparison 1 (fun r => {r with what := "向全国人民代表大会常务委员会或者全国人民代表大会提出议案"}) == some true,
+   comparison 1 (fun r => {r with what := "最终制定法律"}) == some false,
+   comparison 1 (fun r => {r with who := "中华人民共和国主席"}) == some false,
+   comparison 0 (fun r => {r with who := "全国人民代表大会"}) == some false,
+   comparison 3 (fun r => {r with what := "统一领导全国地方各级国家行政机关的工作"}) == some false,
+   comparison 5 (fun r => {r with what := "领导和管理经济工作和城乡建设"}) == some false,
+   comparison 0 (fun r => {r with cond := ["未经核验的依据"]}) == none,
+   comparison 1 (fun r => {r with who := ""}) == none,
+   item .amended2004 stateCouncilOrgId .leadAndManageEcologicalCivilization == none,
+   item .amended2018 npcOrgId .makeAdministrativeRegulations == none,
+   item .amended2018 stateCouncilOrgId (.submitBill stateCouncilOrgId) == none,
+   firstItemBasis stateCouncilOrgId .makeAdministrativeRegulations .undetermined == .undetermined,
+   comparison 7 (fun r => {r with what := r.what.replace "司法行政等" "司法行政和监察等"}) == some false,
+   comparison 8 (fun r => {r with what := "同外国缔结条约和协定，管理对外事务"}) == some true,
+   comparison 8 (fun r => {r with what := "管理对外事务，批准同外国缔结的条约和重要协定"}) == some false,
+   comparison 9 (fun r => {r with what := "领导全国武装力量"}) == some false,
+   comparison 11 (fun r => {r with what := r.what.replace "归侨和侨眷" "归侨"}) == some false,
+   comparison 7 (fun r => {r with what := "领导和管理其他工作"}) == none,
+   eighthItemScope .amended2004 .leadManageSupervision (fun _ _ => .undetermined) == .established,
+   eighthItemScope .amended2018 .leadManageSupervision (fun _ _ => .undetermined) == .undetermined,
+   eighthItemScope .amended2018 .leadManageEducation (fun _ _ => .undetermined) == .undetermined,
+   lookup ⟨constitution.law,"2004-03-14",⟨89,0⟩,"1"⟩ constitution == .unavailableEdition,
+   corroborates "2023-03-13" == some true,
+   corroborates "2023-03-15" == none,
+   corroborates "2004-03-14" == none]
 
 end CnLaw.Semantics.Constitution.CouncilFunctions

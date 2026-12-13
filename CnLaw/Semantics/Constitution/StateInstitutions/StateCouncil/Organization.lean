@@ -103,4 +103,79 @@ example : consecutiveTermsAllowed .premier 3 = some false := by decide
 example : consecutiveTermsAllowed .minister 3 = none := by decide
 example : assistsPremier .vicePremier = true := by decide
 
+/-! ## 真实抽取回归（参数化） -/
+open NormSemanticsPilot (lookup)
+
+private def rows (constitution : CnLawNormVerify.Snapshot) (a : Nat) (p : String) :=
+  lookup ⟨constitution.law, constitution.edition, ⟨a,0⟩, p⟩ constitution
+
+private def one (constitution : CnLawNormVerify.Snapshot) (a : Nat) (p : String) : Option Norm := do
+  let [r] ← (rows constitution a p).decode some | none
+  return r
+
+private def unchangedQuote (constitution : CnLawNormVerify.Snapshot) (text sep : String) := Id.run do
+  let mut expected := []
+  for (a,h,count) in [(85,"第八十五条",1),(86,"第八十六条",10),(87,"第八十七条",2),(88,"第八十八条",3)] do
+    for i in List.range count do
+      let some q := (rows constitution a (toString (i+1))).decode (fun rs => some (String.join (rs.map Norm.quote))) | return false
+      expected := expected ++ [(if i == 0 then h ++ sep else "") ++ q]
+  return ((text.splitOn "\n").dropWhile (!·.startsWith "第八十五条")).take expected.length == expected
+
+
+/-- 真实版本数据注入；名单数量和身份比较由公开模型提供。 -/
+private def members (constitution : CnLawNormVerify.Snapshot) (executive : Bool) (edit : Norm → Norm) : Option Bool := do
+  let original ← if executive then one constitution 88 "2" else one constitution 86 "1"
+  compareMembers executive original (edit original)
+
+private def responsibility (constitution : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Bool := do
+  let base ← one constitution 86 "9"
+  compareResponsibility base (edit base)
+
+private def termCheck (constitution : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Bool := do
+  let t ← one constitution 87 "1"
+  let base ← one constitution 87 "2"
+  compareTerm t base (edit base)
+
+private def meetingCheck (constitution : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Bool := do
+  let [leader,base] ← (rows constitution 88 "1").decode some | none
+  let meeting ← one constitution 88 "3"
+  compareMeeting leader base (edit base) meeting
+
+/-- 第86条援引法律；2024年组织法的全体会议规则须按版别核验。 -/
+
+private def plenary (constitution : CnLawNormVerify.Snapshot) (organic : CnLawNormVerify.Snapshot) (edition : String) : Option Bool := do
+  let r ← one constitution 86 "10"
+  guard (r.who == "国务院" && r.what == "组织由法律规定")
+  let [s] ← (lookup ⟨organic.law,edition,⟨7,0⟩,"1"⟩ organic).decode some | none
+  return (s.quote.splitOn "。").contains "国务院全体会议由国务院全体成员组成" &&
+    (s.what.splitOn "。").contains "国务院全体会议由国务院全体成员组成"
+/-- 每项返回独立的布尔结果；统一核验入口传入真实快照与版本正文。 -/
+def organizationNormRegressions (constitution organic : CnLawNormVerify.Snapshot)
+    (text1982 text2004 text2018 : String) : List Bool :=
+  [unchangedQuote constitution text1982 "　",
+   unchangedQuote constitution text2004 " ",
+   unchangedQuote constitution text2018 "　",
+   lookup ⟨constitution.law,"2004-03-14",⟨86,0⟩,"9"⟩ constitution == .unavailableEdition,
+   members constitution false id == some true && members constitution true id == some true,
+   members constitution true (fun r => {r with what := "由秘书长、国务委员、副总理、总理组成"}) == some true,
+   members constitution false (fun r => {r with what := r.what.replace "审计长、" ""}) == some false,
+   members constitution true (fun r => {r with what := r.what.replace "秘书长" "审计长"}) == some false,
+   members constitution true (fun r => {r with scope := "国务院全体会议"}) == none,
+   responsibility constitution id == some true,
+   responsibility constitution (fun r => {r with kind := .power}) == some false,
+   responsibility constitution (fun r => {r with what := r.what.replace "部长、主任" "主任、部长"}) == some false,
+   responsibility constitution (fun r => {r with what := ""}) == none,
+   termCheck constitution id == some true,
+   termCheck constitution (fun r => {r with who := "国务委员、总理、副总理"}) == some true,
+   termCheck constitution (fun r => {r with who := "总理、副总理"}) == some false,
+   termCheck constitution (fun r => {r with who := "总理、副总理、副总理"}) == some false,
+   termCheck constitution (fun r => {r with who := "待核身份"}) == none,
+   meetingCheck constitution id == some true,
+   meetingCheck constitution (fun r => {r with who := "国务委员、副总理"}) == some true,
+   meetingCheck constitution (fun r => {r with who := "国务委员"}) == some false,
+   meetingCheck constitution (fun r => {r with who := "国务委员、国务委员"}) == some false,
+   meetingCheck constitution (fun r => {r with who := "待核身份"}) == none,
+   plenary constitution organic "2024-03-11" == some true,
+   plenary constitution organic "2004-03-14" == none]
+
 end CnLaw.Semantics.Constitution.StateCouncil
