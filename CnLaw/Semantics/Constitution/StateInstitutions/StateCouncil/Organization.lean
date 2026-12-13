@@ -82,7 +82,7 @@ example : councilOffices.contains .president = false := by decide
 /-! ## 第86条第九款：各类机关负责制 -/
 
 
-@[legal_model] inductive Body where | council | ministry | commission deriving DecidableEq, Repr
+@[legal_model, legal_non_action] inductive Body where | council | ministry | commission deriving DecidableEq, Repr
 
 /-- 第86条列举组成后，分别规定国务院、各部、各委员会的负责制。
 国务院实行总理负责制，各部、各委员会各自实行部长、主任负责制。不同负责制度不可互相替代。 -/
@@ -254,7 +254,7 @@ example : executiveMeetingOffices.contains .auditorGeneral = false := by decide
 /-! ## 第88条第三款：召集和主持会议 -/
 
 
-@[legal_model] inductive Meeting where | executive | plenary deriving DecidableEq, Repr
+@[legal_model, legal_non_action] inductive Meeting where | executive | plenary deriving DecidableEq, Repr
 
 /-- 第88条第三款规定，总理召集和主持国务院常务会议和全体会议。
 总理召集并主持全体会议与常务会议，本函数不核定本次会议是否实际召集或主持。 -/

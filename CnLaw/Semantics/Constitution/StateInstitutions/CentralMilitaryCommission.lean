@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
@@ -39,10 +40,10 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-! ## 第93条第2—5款：组成人员与人数表述 -/
 
 /-- 第93条第二至五款所列的三个职务类别：主席、副主席、委员。类型不含实际任职人，人数另由数量表述记录。 -/
-@[legal_model] inductive Seat where | chair | viceChair | member deriving DecidableEq
+@[legal_model, legal_non_action] inductive Seat where | chair | viceChair | member deriving DecidableEq
 
 /-- 第93条第3—5款的数量表述：一席为单数职务的模型读法，若干不设定具体人数。 -/
-@[legal_model] inductive NumberSpecified where | one | several deriving DecidableEq
+@[legal_model, legal_non_action] inductive NumberSpecified where | one | several deriving DecidableEq
 
 /-- 第93条明列主席、副主席和委员三类职务；列表表达组成类型，并非实际在任人员名册。 -/
 @[legal_model] def composition : List (Seat × NumberSpecified) :=
@@ -120,7 +121,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   if office == responsibleOffice then [npcOrgId,npcscOrgId] else []
 
 /-- 负责与报告工作是可区分的义务类型；第94条只明列前者。 -/
-@[legal_model] inductive Duty where | responsibility | reporting deriving DecidableEq
+@[legal_model, legal_action] inductive Duty where | responsibility | reporting deriving DecidableEq
 
 /- 报告工作为比较用的非本条义务类型，不以第94条的沉默否定其他法源。 -/
 attribute [legal_auxiliary "用于区别本条未列的报告工作义务，不是第94条明列"] Duty.reporting
@@ -170,5 +171,15 @@ example : expressDuties .militaryChair npcOrgId = [.responsibility] := by decide
 
 -- 相同相对机关但职务换为总理，不能适用第94条；这不否定总理依其他条款承担责任。
 example : expressDuties .premier npcOrgId = [] := by decide
+
+/-! ## 共享动作概念的本条解释适配
+只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
+
+@[legal_model] def militaryDutyActionConcepts : CnLaw.LegalModel (Duty → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk militaryAccountabilityModelBinding.reading
+    (fun
+      | .responsibility => [.beResponsible]
+      | .reporting => [])
+
 
 end CnLaw.Semantics.Constitution.CentralMilitaryCommission

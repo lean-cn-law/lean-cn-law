@@ -57,7 +57,16 @@ def enumerationProjectionRegressions [DecidableEq α] (model : LegalModel (List 
     | .procedure => .procedure
     | .composition => .definition
   let kind := relationKind projection.relation
-  let rows := (lookup model.provision snapshot).decode (fun rs => do
+  -- One paragraph may contain several independently sourced numbered
+  -- items. A unique exact excerpt can locate its record without requiring a
+  -- statute-specific item parser. Whole-paragraph comparisons stay separate.
+  let scopedRows := (lookup model.provision snapshot).decode (fun rs =>
+    if rs.length == 1 || String.join (rs.map Norm.quote) == model.quotation then some rs
+    else
+      match rs.filter (·.quote == model.quotation) with
+      | [r] => some [r]
+      | _ => none)
+  let rows := scopedRows.bind (fun rs => do
     guard (decide ((rs.map Norm.kind).Perm (projection.paragraphRelations.map relationKind)))
     let [r] := rs.filter (fun r => r.kind == kind) | none
     return r)
@@ -67,8 +76,7 @@ def enumerationProjectionRegressions [DecidableEq α] (model : LegalModel (List 
       projection.decode model.expected
   -- Exact quotation evidence is an independent first result, distinct from
   -- the typed structured comparison and its mutations.
-  let quoteMatches := (lookup model.provision snapshot).decode
-    (fun rs => some (String.join (rs.map Norm.quote))) == some model.quotation
+  let quoteMatches := scopedRows.map (fun rs => String.join (rs.map Norm.quote)) == some model.quotation
   [quoteMatches, compare id == some true,
     compare (fun r => {r with scope := "synthetic-unsupported-scope"}) == none,
     (lookup model.provision {snapshot with items := []}).decode some == none] ++

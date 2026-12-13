@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Semantics.Shared.ActionVocabulary
 import Lean
 
 open Lean CnLaw CnLaw.LawSource CnLaw.LegalModel
@@ -43,18 +44,18 @@ private def enumerationConstructors (n : Name) : MetaM (List Name) := do
 /-- Follow the values inside constructor fields (including products), not
 type parameters or mere mentions in source. This preserves role/value pairing
 in a single legal mapping while exposing its nested enum constructors. -/
-private partial def valueConstructorNames (e : Expr) : MetaM (List Name) := do
+private partial def valueConstructorNames (e : Expr) : MetaM (List (Name × Expr)) := do
   if ← Meta.isProof e then return []
   let e ← Meta.whnf e
   let some name := e.getAppFn.constName? | return []
   let some (.ctorInfo ctor) := (← getEnv).find? name | return []
   let own := if modelTag.hasTag (← getEnv) ctor.induct &&
-      !(← enumerationConstructors ctor.induct).isEmpty then [name] else []
+      !(← enumerationConstructors ctor.induct).isEmpty then [(name,e)] else []
   let fields := e.getAppArgs.extract ctor.numParams (ctor.numParams + ctor.numFields)
   return own ++ (← fields.toList.mapM valueConstructorNames).flatten
 
 /-- Reduce the actual modeled slice, not the string table or an all-constructors default. -/
-private partial def listConstructorValues (e : Expr) : MetaM (List Name) := do
+private partial def listConstructorValues (e : Expr) : MetaM (List (Name × Expr)) := do
   let e ← Meta.whnf e
   if e.isAppOf ``List.nil then return []
   unless e.isAppOf ``List.cons do throwError "cannot reduce enumeration slice: {e}"
@@ -83,6 +84,22 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
         roots := roots.push decl
       else if modules.contains m then
         incomplete := incomplete.insert m ((incomplete.getD m #[]).push s!"{decl}: incomplete interpretation/source")
+  -- Find source/interpretation-bound, typed adapters from local action types
+  -- to the common abstraction. Merely importing Shared is not evidence.
+  let mut actionAdapters : Std.HashMap Name (Array Name) := {}
+  for decl in roots do
+    let modelType ← Meta.whnf (← getConstInfo decl).type
+    let target ← Meta.forallTelescope modelType.getAppArgs[0]! fun xs result => do
+      if xs.size != 1 then return none
+      let result ← Meta.whnf result
+      unless result.isAppOf ``List do return none
+      let element ← Meta.whnf result.getAppArgs[0]!
+      unless element.isConstOf ``CnLaw.Semantics.Shared.ActionVocabulary.Action do return none
+      let type ← Meta.whnf (← Meta.inferType xs[0]!)
+      return type.constName?
+    if let some n := target then
+      if actionTypeTag.hasTag env n && moduleOf env n == moduleOf env decl then
+        actionAdapters := actionAdapters.insert n ((actionAdapters.getD n #[]).push decl)
   -- A proof-indexed mapping must name the exact list-valued LegalModel in the
   -- same topic module. Neither a second interpretation nor a nonempty table for
   -- some unrelated list can satisfy this requirement.
@@ -110,7 +127,31 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
             roots := roots.push decl
             if modules.contains m then
               let values ← listConstructorValues (← Meta.mkAppM ``LegalModel.expected #[mkConst n])
-              for c in values do mappedConstructors := mappedConstructors.insert c
+              for (c, value) in values do
+                mappedConstructors := mappedConstructors.insert c
+                let ctor ← getConstInfoCtor c
+                if actionTypeTag.hasTag env ctor.induct then
+                  if let #[adapter] := actionAdapters.getD ctor.induct #[] then
+                    let ap ← Meta.evalExpr Provision (mkConst ``Provision)
+                      (← Meta.mkAppM ``LegalModel.provision #[mkConst adapter])
+                    let aq ← Meta.evalExpr String (mkConst ``String)
+                      (← Meta.mkAppM ``LegalModel.quotation #[mkConst adapter])
+                    let support ← Meta.evalExpr (List SourceText) (mkApp (mkConst ``List [0]) (mkConst ``SourceText))
+                      (← Meta.mkAppM ``LegalModel.supporting #[mkConst adapter])
+                    let p ← Meta.evalExpr Provision (mkConst ``Provision)
+                      (← Meta.mkAppM ``LegalModel.provision #[mkConst n])
+                    let q ← Meta.evalExpr String (mkConst ``String)
+                      (← Meta.mkAppM ``LegalModel.quotation #[mkConst n])
+                    unless (⟨ap, aq⟩ :: support).contains (⟨p, q⟩ : SourceText) do
+                      incomplete := incomplete.insert m ((incomplete.getD m #[]).push
+                        s!"{decl}: shared action adapter {adapter} lacks exact source for {n}")
+                    let f ← Meta.mkAppM ``LegalModel.expected #[mkConst adapter]
+                    let sharedType := mkApp (mkConst ``List [0]) (mkConst ``CnLaw.Semantics.Shared.ActionVocabulary.Action)
+                    let shared ← Meta.evalExpr (List CnLaw.Semantics.Shared.ActionVocabulary.Action) sharedType (mkApp f value)
+                    if shared.isEmpty then
+                      incomplete := incomplete.insert m ((incomplete.getD m #[]).push s!"{decl}: unmapped shared action value {c}")
+                  else
+                    incomplete := incomplete.insert m ((incomplete.getD m #[]).push s!"{decl}: action value {c} has no unique source-bound Shared action adapter")
           else if modules.contains m then
             incomplete := incomplete.insert m ((incomplete.getD m #[]).push s!"{decl}: canonical terms missing from model quotation")
         else if modules.contains m then
@@ -199,12 +240,21 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
       let projection := projectionTag.hasTag env n
       let result ← Meta.forallTelescope c.type fun _ t => Meta.whnf t
       let reading := result.isAppOf ``Interpretation.Reading
-      if (model && (source || auxiliary || projection)) || (source && (auxiliary || projection)) ||
+      if (!model && (actionTypeTag.hasTag env n || nonActionTypeTag.hasTag env n)) ||
+          (model && (source || auxiliary || projection)) || (source && (auxiliary || projection)) ||
           (auxiliary && (projection || reading || result.isAppOf ``LegalModel ||
             result.isAppOf ``LegalModel.EnumerationProjection || result.isConstOf ``SourceText)) then
         errors := errors.push s!"{n}: incompatible classification"
       else if model then
-        for ctor in ← enumerationConstructors n do
+        let ctors ← enumerationConstructors n
+        unless ctors.isEmpty do
+          let action := actionTypeTag.hasTag env n
+          let nonAction := nonActionTypeTag.hasTag env n
+          if action == nonAction then
+            errors := errors.push s!"{n}: choose exactly one legal_action or legal_non_action representation role"
+          else if action && (actionAdapters.getD n #[]).size != 1 then
+            errors := errors.push s!"{n}: missing unique source-bound Shared action adapter"
+        for ctor in ctors do
           if let some reason := auxiliaryTag.getParam? env ctor then
             if mappedConstructors.contains ctor then
               errors := errors.push s!"{ctor}: mapped statutory constructor cannot be auxiliary"

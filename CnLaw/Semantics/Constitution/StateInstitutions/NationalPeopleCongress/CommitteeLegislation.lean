@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 import CnLaw.Semantics.Constitutional.Legislation.Authority
@@ -24,7 +25,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semant
 
 /-! ## 共用立法动作类型 -/
 
-@[legal_model] inductive Action where | enact | amend | supplement deriving DecidableEq, Repr
+@[legal_model, legal_action] inductive Action where | enact | amend | supplement deriving DecidableEq, Repr
 
 /-! ## 第2项：制定、修改其他法律 -/
 
@@ -96,5 +97,16 @@ private theorem known_partial_bridge (r conflict : Bool) :
 
 -- 第3项即使制定主体、部分变更与闭会均已成立，基本原则抵触未知仍返回待定。
 example : npcLawChange npcscOrgId .amend .established .established .established .undetermined = .undetermined := by decide
+
+/-! ## 共享动作概念的本条解释适配
+只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
+
+@[legal_model] def legislativeActionConcepts : CnLaw.LegalModel (Action → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk { otherLawsModelBinding.reading with supporting := [⟨source2018Art67p1Item3,.relatedProvision,"部分补充和修改。"⟩] }
+    (fun
+      | .enact => [.enact]
+      | .amend => [.amend]
+      | .supplement => [.supplement])
+
 
 end CnLaw.Semantics.Constitution.CommitteeLegislation

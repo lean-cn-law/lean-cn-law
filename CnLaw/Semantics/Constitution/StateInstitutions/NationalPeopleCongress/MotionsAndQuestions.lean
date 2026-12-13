@@ -21,7 +21,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-! ## 第72条：依权限与程序提出议案 -/
 
 /-- 第72、73条按人大代表或常委会组成人员区分提出动作的身份，不代表同一人拥有两种资格。 -/
-@[legal_model] inductive Capacity where | deputy | committeeMember deriving DecidableEq, Repr
+@[legal_model, legal_non_action] inductive Capacity where | deputy | committeeMember deriving DecidableEq, Repr
 
 /-- 把提出者身份映射到相应机关，仅供核验提出范围与会期条件，不从机关直接推断现实身份。 -/
 @[legal_model] def Capacity.body : Capacity → OrgId
@@ -59,7 +59,7 @@ withinCompetence 和 procedure 分别表示议案在该机关职权范围内及�
 /-! ## 第73条：质询与答复义务 -/
 
 /-- 第73条明列国务院及各部、各委员会，用 other 保留未在本条范围的比较对象。 -/
-@[legal_model] inductive Respondent where
+@[legal_model, legal_non_action] inductive Respondent where
   | stateCouncil | councilMinistry | councilCommission | other
   deriving DecidableEq, Repr
 

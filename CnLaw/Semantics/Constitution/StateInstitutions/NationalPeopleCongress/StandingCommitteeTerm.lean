@@ -49,7 +49,7 @@ def committeeOfficeReading : CnLaw.Interpretation.Reading SourceText where
   externalFacts := ["具体人员的实际职务、身份与人数。"]
 
 /-- 第65条所列常委会组成职务类别，与具体机构人员数量和任职资格区分。 -/
-@[legal_model] inductive Office where
+@[legal_model, legal_non_action] inductive Office where
   | chair | viceChair | secretaryGeneral | member
   deriving DecidableEq, Repr
 

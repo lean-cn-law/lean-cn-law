@@ -751,5 +751,103 @@
         "declaration": "NormSemanticsPilot.constitution"
       }
     ]
+  },
+  {
+    "function": "CnLawNormVerify.enumerationProjectionRegressions",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem10"
+      },
+      {
+        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedItem10Projection"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
+  },
+  {
+    "function": "CnLawNormVerify.enumerationProjectionRegressions",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem11"
+      },
+      {
+        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedItem11Projection"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
+  },
+  {
+    "function": "CnLawNormVerify.enumerationProjectionRegressions",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem12"
+      },
+      {
+        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedItem12Projection"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
+  },
+  {
+    "function": "CnLawNormVerify.enumerationProjectionRegressions",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem13"
+      },
+      {
+        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedItem13Projection"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
+  },
+  {
+    "function": "CnLawNormVerify.enumerationProjectionRegressions",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem14"
+      },
+      {
+        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedItem14Projection"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
+  },
+  {
+    "function": "CnLawNormVerify.enumerationProjectionRegressions",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem15"
+      },
+      {
+        "declaration": "CnLaw.Semantics.Constitution.ListedPowers.listedItem15Projection"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
+  },
+  {
+    "function": "CnLawNormVerify.enumerationProjectionRegressions",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.CommitteeDistinctions.treatyPairs"
+      },
+      {
+        "declaration": "CnLaw.Semantics.Constitution.CommitteeDistinctions.treatyActionProjection"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
   }
 ]

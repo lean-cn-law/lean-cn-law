@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
 
@@ -30,7 +31,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-! ## 第62条第1—3项：立法及监督职权 -/
 
 /-- 第62条第1—3项明列的行为类别。立法与监督分别建模，不把监督等同制定法律。 -/
-@[legal_model] inductive Function where
+@[legal_model, legal_action] inductive Function where
   | amendConstitution | superviseImplementation | enactBasicLaw | amendBasicLaw
   deriving DecidableEq, Repr
 
@@ -93,7 +94,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-! ### 表决通过 -/
 
 /-- 第64条两种表决事项的分类，其通过门槛不同。 -/
-@[legal_model] inductive Motion where
+@[legal_model, legal_non_action] inductive Motion where
   | constitutionalAmendment | lawOrOtherBill
   deriving DecidableEq, Repr
 
@@ -128,6 +129,18 @@ motion 决定严格或包含等号的门槛；actor 须为全国人大，yes 不
     distinctValues := by decide
     complete := by decide }
 
+
+
+/-! ## 共享动作概念的本条解释适配
+只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
+
+@[legal_model] def legislativeFunctionConcepts : CnLaw.LegalModel (Function → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk legislativeFunctionsModelBinding.reading
+    (fun
+      | .amendConstitution => [.amend]
+      | .superviseImplementation => [.supervise,.implement]
+      | .enactBasicLaw => [.enact]
+      | .amendBasicLaw => [.amend])
 
 
 end CnLaw.Semantics.Constitution.LegislativePowers

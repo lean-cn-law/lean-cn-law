@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers
 import CnLaw.Semantics.Constitutional.Legislation.LocalLegislation
@@ -26,17 +27,17 @@ abbrev Edition := CnLaw.Semantics.Constitution.ScopedEdition [.amended2004, .ame
 /-! ## 共用类型（非独立法律判断） -/
 
 /-- 按第100条明列的省级相关范围及设区的市区分输入；省类用语的具体行政区事实须另核。 -/
-@[legal_model] inductive Region where | province | municipality | dividedCity deriving DecidableEq
+@[legal_model, legal_non_action] inductive Region where | province | municipality | dividedCity deriving DecidableEq
 
 /-- 第100条地方性法规的制定主体类别，具体授权须依相应法律。 -/
-@[legal_model] inductive Body where | congress | standingCommittee deriving DecidableEq
+@[legal_model, legal_non_action] inductive Body where | congress | standingCommittee deriving DecidableEq
 
 /-- 第100条不抵触要求所指规范种类；实际位阶和冲突另行证明。 -/
-@[legal_model] inductive HigherSource where | constitution | statute | administrativeRegulation | provincialRegulation
+@[legal_model, legal_non_action] inductive HigherSource where | constitution | statute | administrativeRegulation | provincialRegulation
   deriving DecidableEq
 
 /-- 备案与批准是不同程序，不以完成备案代替法定批准。 -/
-@[legal_model] inductive Procedure where | fileWithNationalSC | provincialApprovalBeforeEffect deriving DecidableEq
+@[legal_model, legal_action] inductive Procedure where | fileWithNationalSC | provincialApprovalBeforeEffect deriving DecidableEq
 
 /-! ## 第100条第一、二款：地方立法权限及历史版本（共用三态模型） -/
 
@@ -288,5 +289,15 @@ def ordinaryLocalLawBridgeReading : CnLaw.Interpretation.Reading CnLaw.LawSource
 example (facts : Legislation.LocalLegislation.LocalFacts) :
     statutoryCompetence .dividedCity {facts with art11Reserved := true} = false := by
   exact Legislation.LocalLegislation.reserved_matter_excluded .city facts
+
+/-! ## 共享动作概念的本条解释适配
+只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
+
+@[legal_model] def localLegislationActionConcepts : CnLaw.LegalModel (Procedure → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk ordinaryLocalPowersModelBinding.reading
+    (fun
+      | .fileWithNationalSC => [.file]
+      | .provincialApprovalBeforeEffect => [.approve])
+
 
 end CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation

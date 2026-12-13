@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
@@ -18,13 +19,13 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-! ## 第14至17项共用类型与条件模型 -/
 
 /-- 第67条明列的规定或决定以及对应任免、批准废除行为，类型差异具有法律意义。 -/
-@[legal_model] inductive Action where
+@[legal_model, legal_action] inductive Action where
   | decideAppointment | decideRemoval | decideRatification | decideAbrogation
   | prescribeSystem | prescribeAward | decideAward
   deriving DecidableEq, Repr
 
 /-- 第67条第14—17项法定对象，条约及重要协定须另有性质认定。 -/
-@[legal_model] inductive Subject where
+@[legal_model, legal_non_action] inductive Subject where
   | representativeAbroad | treaty | agreement | militaryRanks | diplomaticRanks | otherSpecialRanks
   | nationalMedal | nationalHonor
   deriving DecidableEq, Repr
@@ -155,5 +156,57 @@ theorem actionUniverse_complete (a : Action) : a ∈ actionUniverse := by cases 
     distinctTerms := by decide
     distinctValues := by decide
     complete := by decide }
+
+/-! ## 共享动作概念的本条解释适配
+只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
+
+@[legal_model] def committeeDistinctionConcepts : CnLaw.LegalModel (Action → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk { representativeBinding.reading with supporting := [⟨source2018Art67p1Item15,.relatedProvision,"批准与废除。"⟩,⟨source2018Art67p1Item16,.relatedProvision,"衔级制度。"⟩,⟨source2018Art67p1Item17,.relatedProvision,"规定与决定授予。"⟩] }
+    (fun
+      | .decideAppointment => [.decide,.appoint]
+      | .decideRemoval => [.decide,.remove]
+      | .decideRatification => [.decide,.approve]
+      | .decideAbrogation => [.decide,.abrogate]
+      | .prescribeSystem => [.prescribe]
+      | .prescribeAward => [.prescribe,.award]
+      | .decideAward => [.decide,.award])
+
+
+/-! ## 共享动作词项的本条解释
+“决定批准”按词义层次保留决定和批准两个成分，不将决定机关与实施批准机关混同。 -/
+@[legal_model] def committeeVerbTerms : CnLaw.LegalModel (List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk committeeDistinctionConcepts.reading
+    ((actionUniverse.flatMap committeeDistinctionConcepts.expected).eraseDups)
+
+@[legal_model] def committeeVerbMapping : CnLaw.LegalModel.EnumerationMapping committeeVerbTerms :=
+  { entries := [("决定",[.decide]), ("任免",[.appoint,.remove]), ("批准",[.approve]),
+      ("废除",[.abrogate]), ("规定",[.prescribe]), ("授予",[.award])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+/-- 第15项仅解释已核对的决定—批准或废除句式；未知其他语句不作法律推断。 -/
+@[legal_model] def treatySentencePairs (text : String) : Option (List (Action × Subject)) := do
+  let (outerWords, rest) ← CnLaw.Semantics.Shared.ActionVocabulary.leadingWords
+    [("决定",["决定"])] text
+  let rest ← rest.dropPrefix? "同外国缔结的条约和重要协定的"
+  let (suffix, leftover) ← CnLaw.Semantics.Shared.ActionVocabulary.leadingWords
+    [("批准和废除",["批准","废除"]), ("批准",["批准"]), ("废除",["废除"])] rest.toString
+  guard leftover.isEmpty
+  let outer ← outerWords.mapM committeeVerbMapping.decode
+  let inner ← suffix.mapM committeeVerbMapping.decode
+  let acts ← inner.flatten.mapM (fun verb => actionUniverse.find? (fun a =>
+    committeeDistinctionConcepts.expected a == outer.flatten ++ [verb]))
+  return ([Subject.treaty,.agreement].flatMap (fun subject => acts.map (fun action => (action,subject))))
+
+@[legal_model] def treatySentenceModel :=
+  CnLaw.LegalModel.mk treatyPairs.reading treatySentencePairs
+
+@[norm_projection] def treatyActionProjection : CnLaw.LegalModel.EnumerationProjection treatyPairs :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "全国人民代表大会常务委员会"
+    prerequisites := [], decode := treatySentencePairs
+    variants := [(fun s => s.replace "批准和废除" "批准", some false),
+      (fun s => s.replace "决定同外国" "同外国", none)] }
 
 end CnLaw.Semantics.Constitution.CommitteeDistinctions

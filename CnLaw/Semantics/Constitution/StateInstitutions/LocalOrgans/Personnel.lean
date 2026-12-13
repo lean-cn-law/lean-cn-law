@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment
@@ -15,13 +16,13 @@ open CnLaw CnLaw.Organization
 /-! ## 第101条第一款：政府职务 -/
 
 /-- 仅表示本款列举的职务；具体人员是否处于本级政府及相应层级是外部事实。 -/
-@[legal_model] inductive GovernmentOffice where
+@[legal_model, legal_non_action] inductive GovernmentOffice where
   | governor | deputyGovernor | mayor | deputyMayor | countyHead | deputyCountyHead
   | districtHead | deputyDistrictHead | townshipHead | deputyTownshipHead | townHead | deputyTownHead
   deriving DecidableEq, Repr
 
 /-- 两种行为虽属同一机关的职权，但仍分别表示；不判断具体表决是否已完成。 -/
-@[legal_model] inductive Action where | elect | remove deriving DecidableEq, Repr
+@[legal_model, legal_action] inductive Action where | elect | remove deriving DecidableEq, Repr
 
 @[legal_model] def governmentOffices : List GovernmentOffice :=
   [.governor,.deputyGovernor,.mayor,.deputyMayor,.countyHead,.deputyCountyHead,
@@ -97,7 +98,7 @@ theorem governmentAuthority_iff (o : GovernmentOffice) (a : Action) (c l : FactS
 @[legal_auxiliary "使用统一宪法版本身份，限制在已核对的2004、2018版"]
 abbrev Edition := CnLaw.Semantics.Constitution.ScopedEdition [.amended2004,.amended2018]
 
-@[legal_model] inductive JudicialOffice where
+@[legal_model, legal_non_action] inductive JudicialOffice where
   | supervisionDirector | courtPresident | procuratorGeneral
   deriving DecidableEq, Repr
 
@@ -115,7 +116,7 @@ abbrev Edition := CnLaw.Semantics.Constitution.ScopedEdition [.amended2004,.amen
     localCongress, sameLevel]
 
 /-- 上级检察院检察长提请，与该级人大常委会批准，是两个独立程序角色。 -/
-@[legal_model] inductive ApprovalStage where | upperProcuratorSubmission | correspondingCommitteeApproval
+@[legal_model, legal_action] inductive ApprovalStage where | upperProcuratorSubmission | correspondingCommitteeApproval
   deriving DecidableEq, Repr
 
 /-- 只对本条明列的检察长选举和罢免返回追加程序；空列表不排除其他法源程序。 -/
@@ -204,7 +205,7 @@ example : approvalEvidence .procuratorGeneral .remove (fun s => if s == .upperPr
 /-! ## 第101条第二款：从按日机构记录核对本级 -/
 
 /-- 分类是本条适用的机构职能，不是机构名称或真实任职人的身份。 -/
-@[legal_model] inductive InstitutionalRole where
+@[legal_model, legal_non_action] inductive InstitutionalRole where
   | localCongress | localSupervisionCommission | localCourt | localProcuratorate | other
   deriving DecidableEq, Repr
 
@@ -438,5 +439,21 @@ example :
        check [congress, commission] [a, b] 20180310 == .negated,
        check [congress, commission] [a, b] 20040313 == .undetermined]
      results.length == 10 && results.all id) = true := by decide
+
+/-! ## 共享动作概念的本条解释适配
+只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
+
+@[legal_model] def localPersonnelActionConcepts : CnLaw.LegalModel (Action → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk governmentActionBinding.reading
+    (fun
+      | .elect => [.elect]
+      | .remove => [.remove])
+
+@[legal_model] def approvalStageConcepts : CnLaw.LegalModel (ApprovalStage → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk procuratorStagesBinding.reading
+    (fun
+      | .upperProcuratorSubmission => [.request]
+      | .correspondingCommitteeApproval => [.approve])
+
 
 end CnLaw.Semantics.Constitution.LocalOrgans.Personnel

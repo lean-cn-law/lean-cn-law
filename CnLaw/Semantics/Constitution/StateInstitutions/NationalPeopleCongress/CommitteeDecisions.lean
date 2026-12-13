@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
@@ -18,12 +19,12 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-! ## 第18至21项共同决定权表示与模型 -/
 
 /-- 紧急状态地域类型区分全国、个别省级地区和其范围内部分地区，以避免混淆常委会与国务院的地域权限。 -/
-@[legal_model] inductive Area where
+@[legal_model, legal_non_action] inductive Area where
   | nationwide | individualProvince | individualAutonomousRegion | individualMunicipality | subprovincial
   deriving DecidableEq, Repr
 
 /-- 第67条第18—22项的决定事项类别；有关触发事实、权限和地域范围均须另核。 -/
-@[legal_model] inductive Decision where
+@[legal_model, legal_action] inductive Decision where
   | specialPardon | generalMobilization | partialMobilization | emergency (area : Area)
   | declarationOfWarState
   deriving DecidableEq, Repr
@@ -175,5 +176,18 @@ example : authority npcscOrgId .declarationOfWarState .established .undetermined
      conclusion := "其他职权须全国人大另行授权，常委会不能由兜底条款自行取得未授权事项。"
      scopeNote := "仅真实匹配授权决定且符合适用范围时进入原权限内核，不自动确认个案授权。"
      externalFacts := ["授权档案真实性、日期、事项、地域与条件。"] }, assessOtherPower⟩
+
+/-! ## 共享动作概念的本条解释适配
+只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
+
+@[legal_model] def committeeDecisionConcepts : CnLaw.LegalModel (Decision → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk { otherListedDecisionsModelBinding.reading with supporting := otherListedDecisionsModelBinding.reading.supporting ++ [⟨warDecisionSource,.relatedProvision,"战争状态宣布决定。"⟩] }
+    (fun
+      | .specialPardon => [.decide,.pardon]
+      | .generalMobilization => [.decide,.mobilize]
+      | .partialMobilization => [.decide,.mobilize]
+      | .emergency _ => [.decide]
+      | .declarationOfWarState => [.decide,.announce])
+
 
 end CnLaw.Semantics.Constitution.CommitteeDecisions

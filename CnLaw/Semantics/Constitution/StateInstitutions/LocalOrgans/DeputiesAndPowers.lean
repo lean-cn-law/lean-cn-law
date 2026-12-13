@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment
@@ -24,23 +25,23 @@ open CnLaw CnLaw.Organization
 /-! ## 共用类型（非独立法律判断） -/
 
 /-- 第97、98条共享的九类行政层级。设区市与不设区市、乡与民族乡分为不同构造子，供选择方法和历史届期使用。 -/
-@[legal_model] inductive District where
+@[legal_model, legal_non_action] inductive District where
   | province | municipality | dividedCity | county | undividedCity | municipalDistrict
   | township | ethnicTownship | town
   deriving DecidableEq
 
 /-- 第97条区分间接选举和直接选举，具体选举办法由法律另行规定。 -/
-@[legal_model] inductive Election where | direct | lowerCongress deriving DecidableEq
+@[legal_model, legal_non_action] inductive Election where | direct | lowerCongress deriving DecidableEq
 
 /-- 代表名额及产生办法是法律规定的事项，不据此确定一地具体名额。 -/
-@[legal_model] inductive ElectionMatter where | allocation | method deriving DecidableEq
+@[legal_model, legal_non_action] inductive ElectionMatter where | allocation | method deriving DecidableEq
 
 /-- 第98条各版届期的计算共用此版本参数，版本须由已核对法源确定。 -/
 @[legal_auxiliary "复用统一宪法版别身份；不另定义版本或扩大本专题已核对范围"]
 abbrev Edition := CnLaw.Semantics.Constitution.ScopedEdition [.enacted1982, .amended1993, .amended2004, .amended2018]
 
 /-- 第99条列举的地方人大职能；具体行权的地域、事实及依据分别作为条件。 -/
-@[legal_model] inductive Function where
+@[legal_model, legal_action] inductive Function where
   | ensureCompliance | publishResolution | passResolution | reviewLocalPlan | decideLocalPlan
   | reviewDevelopmentPlan | approveDevelopmentPlan | reviewBudget | approveBudget
   | reviewExecutionReport | approveExecutionReport | alterCommitteeDecision | revokeCommitteeDecision
@@ -430,5 +431,27 @@ example : competence .revokeCommitteeDecision (some .county) none .undetermined 
 example : competence .passResolution (some .county) none .established .undetermined .undetermined .undetermined .undetermined = .undetermined := by decide
 -- 预算审查批准须对应本行政区域；未知地域不自动成立。
 example : competence .approveBudget (some .county) none .undetermined .undetermined .undetermined .undetermined .undetermined = .undetermined := by decide
+
+/-! ## 共享动作概念的本条解释适配
+只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
+
+@[legal_model] def localCongressActionConcepts : CnLaw.LegalModel (Function → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk localPowersModelBinding.reading
+    (fun
+      | .ensureCompliance => [.guarantee,.comply,.implement]
+      | .publishResolution => [.publish]
+      | .passResolution => [.pass]
+      | .reviewLocalPlan => [.examine]
+      | .decideLocalPlan => [.decide]
+      | .reviewDevelopmentPlan => [.examine]
+      | .approveDevelopmentPlan => [.approve]
+      | .reviewBudget => [.examine]
+      | .approveBudget => [.approve]
+      | .reviewExecutionReport => [.examine]
+      | .approveExecutionReport => [.approve]
+      | .alterCommitteeDecision => [.change]
+      | .revokeCommitteeDecision => [.revoke]
+      | .ethnicMeasure => [.takeMeasure])
+
 
 end CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers

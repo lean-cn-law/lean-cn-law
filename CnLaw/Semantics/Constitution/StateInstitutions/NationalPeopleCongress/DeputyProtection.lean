@@ -20,7 +20,7 @@ open CnLaw.Organization
 /-! ## 第74条：代表的逮捕和刑事审判保障 -/
 
 /-- 代表人身措施保障的会期条件只有开会和闭会；输入须先由事实证明选择哪一类，而不是由许可机关倒推。 -/
-@[legal_model] inductive Session where
+@[legal_model, legal_non_action] inductive Session where
   | sitting | recess
   deriving DecidableEq, Repr
 

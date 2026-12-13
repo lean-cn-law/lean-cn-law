@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.TimePeriod
 import CnLaw.Semantics.Shared.NumericBounds
@@ -26,12 +27,12 @@ open CnLaw.Semantics.ComparisonConditions CnLaw.TimePeriod
 /-! ## 共用类型（非独立法律判断） -/
 
 /-- 第59条第一款列举的代表选出单位。代表具体名额、选举资格与程序另依法律确定。 -/
-@[legal_model] inductive ElectingUnit where
+@[legal_model, legal_non_action] inductive ElectingUnit where
   | province | autonomousRegion | municipality | specialAdministrativeRegion | armedForces
   deriving DecidableEq, Repr
 
 /-- 主持全国人大代表选举、召集会议、选举国家监察委员会主任的机关。 -/
-@[legal_model] inductive Function where
+@[legal_model, legal_action] inductive Function where
   | presideDeputyElection | conveneSession | electSessionPresidium | electSupervisionDirector
   deriving DecidableEq, Repr
 
@@ -316,5 +317,17 @@ def presidiumReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText w
 example : presidiumMayChair npcOrgId true true = true := by decide
 -- 没有本次开会事实，即使选举条件输入为真也不能认定该次主持符合条文。
 example : presidiumMayChair npcOrgId false true = false := by decide
+
+/-! ## 共享动作概念的本条解释适配
+只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
+
+@[legal_model] def congressFunctionConcepts : CnLaw.LegalModel (Function → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk institutionFunctionsReading
+    (fun
+      | .presideDeputyElection => [.preside,.elect]
+      | .conveneSession => [.convene]
+      | .electSessionPresidium => [.elect]
+      | .electSupervisionDirector => [.elect])
+
 
 end CnLaw.Semantics.Constitution.Congress

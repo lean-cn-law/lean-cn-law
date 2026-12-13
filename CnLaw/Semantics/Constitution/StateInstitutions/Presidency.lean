@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
@@ -112,7 +113,7 @@ abbrev Edition := CnLaw.Semantics.Constitution.ScopedEdition [.enacted1982, .ame
 /-! ## 第80条：根据有权机关决定实施明列行为 -/
 
 /-- 第80条列举主席按有权机关决定实施的行为；人事任免带有职位参数，不能扩张为任意人员。 -/
-@[legal_model] inductive Act where
+@[legal_model, legal_action] inductive Act where
   | promulgate | appointOrRemove (office : Personnel.Office) | awardHonor | issuePardon
   | announceEmergency | announceWarState | issueMobilization
   deriving DecidableEq, Repr
@@ -158,7 +159,7 @@ applicableDecision 是针对实际决定机关、行为和对象的适用证据�
 /-! ## 第81条：对外职权及相应决定 -/
 
 /-- 区分代表国家、国事活动、接受使节和须常委会决定的代表、条约与重要协定事项。 -/
-@[legal_model] inductive ForeignAct where
+@[legal_model, legal_action] inductive ForeignAct where
   | representState | conductStateAffairs | receiveEnvoy | dispatchEnvoy | recallEnvoy
   | ratifyTreaty | abrogateTreaty | ratifyAgreement | abrogateAgreement
   deriving DecidableEq, Repr
@@ -246,7 +247,7 @@ successorElectedByNextNpcAndInOffice 表示继任者由下届人大选出并已�
 /-! ## 第84条：缺位、继任、补选及代理 -/
 
 /-- 区分副主席继任、补选副主席、同时补选两者及常委会委员长暂时代理。类别不能以单纯主席缺位代替两个职位均缺位。 -/
-@[legal_model] inductive VacancyStep where | viceSucceeds | electVice | electBoth | chairActsTemporarily
+@[legal_model, legal_action] inductive VacancyStep where | viceSucceeds | electVice | electBoth | chairActsTemporarily
   deriving DecidableEq, Repr
 
 /-- 第84条临时代行主席职位者为全国人大常委会委员长；末项输入指主席、副主席均缺位时的补选。
@@ -299,5 +300,41 @@ example : candidate .established .negated .established (some 45) = .negated := b
 
 -- 2018版删除明示连续上限，不表示所有任职事实与程序已合法。
 example : consecutiveCeiling .amended2018 = none := by decide
+
+/-! ## 共享动作概念的本条解释适配
+只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
+
+@[legal_model] def presidentialActionConcepts : CnLaw.LegalModel (Act → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk presidentialActionsModelBinding.reading
+    (fun
+      | .promulgate => [.publish]
+      | .appointOrRemove _ => [.appoint,.remove]
+      | .awardHonor => [.award]
+      | .issuePardon => [.issue,.pardon]
+      | .announceEmergency => [.announce]
+      | .announceWarState => [.announce]
+      | .issueMobilization => [.issue,.mobilize])
+
+@[legal_model] def foreignActionConcepts : CnLaw.LegalModel (ForeignAct → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk foreignPresidentialActionsModelBinding.reading
+    (fun
+      | .representState => [.represent]
+      | .conductStateAffairs => [.conduct]
+      | .receiveEnvoy => [.receive]
+      | .dispatchEnvoy => [.dispatch]
+      | .recallEnvoy => [.recall]
+      | .ratifyTreaty => [.approve]
+      | .abrogateTreaty => [.abrogate]
+      | .ratifyAgreement => [.approve]
+      | .abrogateAgreement => [.abrogate])
+
+@[legal_model] def vacancyActionConcepts : CnLaw.LegalModel (VacancyStep → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk presidentialVacancyModelBinding.reading
+    (fun
+      | .viceSucceeds => [.succeed]
+      | .electVice => [.elect]
+      | .electBoth => [.elect]
+      | .chairActsTemporarily => [.actTemporarily])
+
 
 end CnLaw.Semantics.Constitution.Presidency

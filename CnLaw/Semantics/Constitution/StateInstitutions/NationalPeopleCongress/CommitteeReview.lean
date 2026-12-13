@@ -43,12 +43,12 @@ example : adjustment npcscOrgId .approve .stateBudget .established .established 
 /-! ## 第7、8项：撤销权（共用模型、分别限定制定机关和上位法） -/
 
 
-@[legal_model] inductive Issuer where
+@[legal_model, legal_non_action] inductive Issuer where
   | stateCouncil | provincialLevelStatePowerOrgan | other
   deriving DecidableEq, Repr
 
 /-- 第67条第7、8项不同制定机关的规范性文件类型；是否抵触上位法另有事实依据。 -/
-@[legal_model] inductive Instrument where
+@[legal_model, legal_non_action] inductive Instrument where
   | regulation (kind : Kind) | decision | order | resolution
   deriving DecidableEq, Repr
 

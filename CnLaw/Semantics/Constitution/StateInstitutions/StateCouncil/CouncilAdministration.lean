@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions
@@ -23,13 +24,13 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-! ## 第89条第13、14项：改变与撤销权限 -/
 
 /-- 文件发布机关区分国务院各部、各委员会与地方各级国家行政机关，两个条款对象不能交叉。 -/
-@[legal_model] inductive Issuer where | ministry | commission | localAdministrativeOrgan deriving DecidableEq
+@[legal_model, legal_non_action] inductive Issuer where | ministry | commission | localAdministrativeOrgan deriving DecidableEq
 
 /-- 第89条第13、14项列举的文件种类，须与相应发布机关匹配。 -/
-@[legal_model] inductive Instrument where | order | instruction | rule | decision deriving DecidableEq
+@[legal_model, legal_non_action] inductive Instrument where | order | instruction | rule | decision deriving DecidableEq
 
 /-- 改变与撤销是明列动作；实际对象不适当须先依法认定。 -/
-@[legal_model] inductive ReviewAction where | alter | revoke deriving DecidableEq
+@[legal_model, legal_action] inductive ReviewAction where | alter | revoke deriving DecidableEq
 
 /-- 改变和撤销均以该发布机关的同一文件被认定为不适当为条件。
 第13、14项都有改变或撤销动作，但须按发布机关和文件类型匹配，并核定文件不适当；未知不适当事实不自动成立。 -/
@@ -117,12 +118,12 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-! ## 第89条第15项：行政区划及建置 -/
 
 /-- 第15项区分省、自治区、直辖市与自治州、县、自治县、市等行政单位；只有后四类另列建置。 -/
-@[legal_model] inductive Division where
+@[legal_model, legal_non_action] inductive Division where
   | province | autonomousRegion | municipality | autonomousPrefecture | county | autonomousCounty | city
   deriving DecidableEq
 
 /-- 第89条第15项分别规定区域划分和建置，不把省级区域划分扩张为其建置权限。 -/
-@[legal_model] inductive Approval where | establishment | territorialDivision deriving DecidableEq
+@[legal_model, legal_action] inductive Approval where | establishment | territorialDivision deriving DecidableEq
 
 /-- 第15项分两组列举。对省级三类单位，本项明列的是批准区域划分。
 仅国务院且行为对象属于第15项相应组时判定明列权限。不能将区域划分解释为对同一单位拥有建置权。 -/
@@ -179,7 +180,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 第89条第16项：各版本名称与地域范围 -/
 
-@[legal_model] inductive Regime where | martialLaw | emergency deriving DecidableEq
+@[legal_model, legal_non_action] inductive Regime where | martialLaw | emergency deriving DecidableEq
 
 /-- 第89条第16项版本术语：1982年戒严，2004及2018年紧急状态。 -/
 @[legal_model] def namedRegime : CouncilFunctions.Edition → Regime
@@ -258,7 +259,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-! ## 第89条第17项：编制及行政人事 -/
 
 /-- 第17项列任免、培训、考核、奖惩，均与行政人员及依法前提相联系，区别于编制审定。 -/
-@[legal_model] inductive PersonnelAction where | appoint | remove | train | assess | reward | discipline deriving DecidableEq
+@[legal_model, legal_action] inductive PersonnelAction where | appoint | remove | train | assess | reward | discipline deriving DecidableEq
 
 /-- 第17项前段的审定编制与后段的依法管理行政人员分列。
 检查国务院及行政机构性质，仅核验编制审定的本条权限，不判断某编制已获批准。 -/
@@ -289,6 +290,32 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
     distinctTerms := by decide
     distinctValues := by decide
     complete := by decide }
+
+
+/-! ## 共享动作概念的本条解释适配
+只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
+
+@[legal_model] def reviewActionConcepts : CnLaw.LegalModel (ReviewAction → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk administrativeReviewModelBinding.reading
+    (fun
+      | .alter => [.change]
+      | .revoke => [.revoke])
+
+@[legal_model] def approvalActionConcepts : CnLaw.LegalModel (Approval → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk provincialDivisionBinding.reading
+    (fun
+      | .establishment => [.approve,.establish]
+      | .territorialDivision => [.approve,.divide])
+
+@[legal_model] def personnelActionConcepts : CnLaw.LegalModel (PersonnelAction → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk staffingAndPersonnelModelBinding.reading
+    (fun
+      | .appoint => [.appoint]
+      | .remove => [.remove]
+      | .train => [.train]
+      | .assess => [.assess]
+      | .reward => [.reward]
+      | .discipline => [.discipline])
 
 
 end CnLaw.Semantics.Constitution.CouncilAdministration

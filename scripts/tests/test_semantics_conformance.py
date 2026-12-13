@@ -22,7 +22,9 @@ class ConformanceTest(unittest.TestCase):
             for entry in (ROOT / ".lake/build/lib/lean/CnLaw").iterdir():
                 if entry.name != "Semantics":
                     (root / "CnLaw" / entry.name).symlink_to(entry)
-            source.write_text("import CnLaw.Kernel.LegalModel.Attributes\nopen CnLaw\n" + body)
+            (source.parent / "ActionVocabulary.olean").symlink_to(
+                ROOT / ".lake/build/lib/lean/CnLaw/Semantics/Shared/ActionVocabulary.olean")
+            source.write_text("import CnLaw.Kernel.LegalModel.Attributes\nimport CnLaw.Semantics.Shared.ActionVocabulary\nopen CnLaw\n" + body)
             subprocess.run(["lake", "env", "lean", "--root=" + tmp, "-o", str(source.with_suffix(".olean")), str(source)],
                            cwd=ROOT, check=True, capture_output=True, text=True)
             driver = root / "Audit.lean"
@@ -148,7 +150,7 @@ namespace Probe
     def test_inductive_constructors_require_source_bound_slices(self):
         body = """
 namespace Probe
-@[legal_model] inductive Office where | first | second | outside
+@[legal_model, legal_non_action] inductive Office where | first | second | outside
   deriving DecidableEq
 @[legal_model] def binding : LegalModel (List Office) :=
   ⟨{ source := ⟨⟨.pending "fixture" "Fixture only", "2020-01-01", ⟨1,0⟩, "1"⟩, "first and second"⟩
@@ -175,10 +177,54 @@ namespace Probe
         self.assertNotEqual(bad.returncode, 0)
         self.assertIn("Office.first: mapped statutory constructor cannot be auxiliary", bad.stdout)
 
+    def test_action_roles_require_interpretation_bound_shared_adapter(self):
+        body = """
+@[legal_model, legal_action] inductive Verb where | decide | approve deriving DecidableEq
+@[legal_model] def binding : LegalModel (List Verb) :=
+  ⟨{ source := ⟨⟨.pending "fixture" "Fixture only", "2020-01-01", ⟨1,0⟩, "1"⟩, "decide and approve"⟩
+     methods := [.literal], conclusion := "Two distinct actions", scopeNote := "Synthetic scope" }, [.decide,.approve]⟩
+@[legal_model] def mapping : LegalModel.EnumerationMapping binding :=
+  { entries := [("decide", [.decide]), ("approve", [.approve])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+"""
+        adapter = """
+@[legal_model] def concepts : LegalModel (Verb → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  ⟨binding.reading, fun | .decide => [.decide] | .approve => [.approve]⟩
+"""
+        good = self.audit(body + adapter)
+        self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        missing = self.audit(body)
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("missing unique source-bound Shared action adapter", missing.stdout)
+        empty = self.audit(body + adapter.replace("| .approve => [.approve]", "| .approve => []"))
+        self.assertNotEqual(empty.returncode, 0)
+        self.assertIn("unmapped shared action value", empty.stdout)
+        wrong_law_adapter = adapter.replace("binding.reading,", """{ binding.reading with
+    source := ⟨⟨.pending "other" "Other law", "2030-01-01", ⟨2,0⟩, "1"⟩, "unrelated"⟩ },""")
+        wrong_law = self.audit(body + wrong_law_adapter)
+        self.assertNotEqual(wrong_law.returncode, 0)
+        self.assertIn("lacks exact source", wrong_law.stdout)
+        wrong_version_adapter = adapter.replace("binding.reading,", """{ binding.reading with
+    source := { binding.reading.source with
+      provision := { binding.reading.source.provision with edition := "2030-01-01" } } },""")
+        wrong_version = self.audit(body + wrong_version_adapter)
+        self.assertNotEqual(wrong_version.returncode, 0)
+        self.assertIn("lacks exact source", wrong_version.stdout)
+        with_history = wrong_version_adapter.replace('edition := "2030-01-01" } } },',
+          'edition := "2030-01-01" } }, supporting := [⟨binding.reading.source, .historicalText, "retained action"⟩] },')
+        good_history = self.audit(body + with_history)
+        self.assertEqual(good_history.returncode, 0, good_history.stdout + good_history.stderr)
+        unclassified = self.audit(body.replace(", legal_action", ""))
+        self.assertNotEqual(unclassified.returncode, 0)
+        self.assertIn("choose exactly one legal_action or legal_non_action", unclassified.stdout)
+
     def test_nested_enum_pair_mapping_must_preserve_association(self):
         body = """
-@[legal_model] inductive Seat where | chair | deputy deriving DecidableEq
-@[legal_model] inductive Count where | one | several deriving DecidableEq
+@[legal_model, legal_non_action] inductive Seat where | chair | deputy deriving DecidableEq
+@[legal_model, legal_non_action] inductive Count where | one | several deriving DecidableEq
 @[legal_model] def binding : LegalModel (List (Seat × Count)) :=
   ⟨{ source := ⟨⟨.pending "fixture" "Fixture only", "2020-01-01", ⟨1,0⟩, "1"⟩, "chair and deputies"⟩
      methods := [.literal], conclusion := "paired values", scopeNote := "synthetic" }, [(.chair,.one),(.deputy,.several)]⟩
@@ -200,7 +246,7 @@ namespace Probe
 
     def test_payload_constructor_heads_require_explicit_slice(self):
         body = """
-@[legal_model] inductive Office where | appointed (level : Nat) | elected
+@[legal_model, legal_non_action] inductive Office where | appointed (level : Nat) | elected
   deriving DecidableEq
 @[legal_model] def binding : LegalModel (List Office) :=
   ⟨{ source := ⟨⟨.pending "fixture" "Fixture only", "2020-01-01", ⟨1,0⟩, "1"⟩, "appointed and elected"⟩

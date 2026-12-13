@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
 
@@ -20,7 +21,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-! ## 第62条第4—9项：选举与决定人选 -/
 
 /-- 第62、63条人事事项的职务全集，用类型保存不同职务，避免由相同机关名称合并主席、总理等职位。 -/
-@[legal_model] inductive Office where
+@[legal_model, legal_non_action] inductive Office where
   | president | vicePresident | premier | vicePremier | stateCouncillor | minister
   | commissionDirector | auditorGeneral | secretaryGeneral | militaryChair | militaryMember
   | supervisionDirector | courtPresident | procuratorGeneral
@@ -38,12 +39,12 @@ theorem officeUniverse_complete (office : Office) : office ∈ officeUniverse :=
   cases office <;> decide
 
 /-- 第62条选举、决定人选与第63条罢免的动作不同，即使职务相同也不合并。 -/
-@[legal_model] inductive Action where
+@[legal_model, legal_action] inductive Action where
   | elect | decideNominee | remove
   deriving DecidableEq, Repr
 
 /-- 第62条明列的提名职务，不能从机关身份推定本次提名已经作出。 -/
-@[legal_model] inductive Nominator where
+@[legal_model, legal_non_action] inductive Nominator where
   | president | premier | militaryChair
   deriving DecidableEq, Repr
 
@@ -180,5 +181,16 @@ theorem officeUniverse_complete (office : Office) : office ∈ officeUniverse :=
     distinctTerms := by decide
     distinctValues := by decide
     complete := by decide }
+
+/-! ## 共享动作概念的本条解释适配
+只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
+
+@[legal_model] def congressPersonnelActionConcepts : CnLaw.LegalModel (Action → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk { selectionRouteModelBinding.reading with supporting := selectionRouteModelBinding.reading.supporting ++ [⟨source2018Art63Heading,.relatedProvision,"罢免的共同动作。"⟩] }
+    (fun
+      | .elect => [.elect]
+      | .decideNominee => [.decide]
+      | .remove => [.remove])
+
 
 end CnLaw.Semantics.Constitution.Personnel

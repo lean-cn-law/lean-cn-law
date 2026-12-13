@@ -24,6 +24,20 @@ initialize modelTag : TagAttribute ←
     unless (match info with | .defnInfo _ | .inductInfo _ => true | _ => false) do
       throwError "@[legal_model] requires a model definition or inductive model type: {decl}"
 
+/-- 作者声明明列归纳类型是法律行为类别，用于共享动作适配核验。 -/
+initialize actionTypeTag : TagAttribute ←
+  registerTagAttribute `legal_action "标记实质法律动作表示类型" fun decl => do
+    let info ← getConstInfo decl
+    unless (match info with | .inductInfo _ => true | _ => false) do
+      throwError "@[legal_action] requires an inductive type: {decl}"
+
+/-- 明列归纳类型不是行为类别（如机关、对象、数量、条件）；不免除法源绑定。 -/
+initialize nonActionTypeTag : TagAttribute ←
+  registerTagAttribute `legal_non_action "标记非动作的实质法律表示类型" fun decl => do
+    let info ← getConstInfo decl
+    unless (match info with | .inductInfo _ => true | _ => false) do
+      throwError "@[legal_non_action] requires an inductive type: {decl}"
+
 /-- 标记由生成入口注入真实抽取的核验描述，不是法律模型或法律辅助判断。
 具体类型及其确切模型关联由架构核验验证。 -/
 initialize projectionTag : TagAttribute ←

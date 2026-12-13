@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
@@ -20,21 +21,21 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 2004/2018共用表示与程序模型；项号、适用人员、依据及闭会条件各版分别核对。 -/
 
 /-- 第67条第9—13项所涉人员类别，包括国务院有关职务、军委其他成员、监察、司法和检察职务。将省级检察长单列以表达批准任免。 -/
-@[legal_model] inductive Office where
+@[legal_model, legal_non_action] inductive Office where
   | cabinet (office : Personnel.Office) | militaryOtherMember
   | supervisionDeputy | supervisionMember | courtDeputy | judge | judicialCommittee | militaryCourtHead
   | procuratorDeputy | procurator | procuratorialCommittee | militaryProcuratorHead | provincialProcuratorHead
   deriving DecidableEq, Repr
 
 /-- 区分提名、提请与待批准人事事项；具体凭据须与本次职务匹配。 -/
-@[legal_model] inductive Basis where
+@[legal_model, legal_non_action] inductive Basis where
   | nomination (byWhom : Personnel.Nominator)
   | submission (byWhom : Personnel.Office)
   | provincialAppointmentOrRemoval
   deriving DecidableEq, Repr
 
 /-- 决定人选、任免及批准任免是不同动作，不以同一人事事项混同三者。 -/
-@[legal_model] inductive Action where | decideCandidate | appointOrRemove | approveAppointmentOrRemoval
+@[legal_model, legal_action] inductive Action where | decideCandidate | appointOrRemove | approveAppointmentOrRemoval
   deriving DecidableEq, Repr
 
 /-- 记录版别对应项号、行为、依据及是否附闭会条件；不是个案事实。 -/
@@ -288,5 +289,20 @@ example : (route .amended2018 .provincialProcuratorHead).map Route.item = some 1
     distinctTerms := by decide
     distinctValues := by decide
     complete := by decide }
+
+/-! ## 共享动作概念的本条解释适配
+只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
+
+@[legal_model] def committeePersonnelActionConcepts : CnLaw.LegalModel (Action → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk { remainingAppointmentRoutesModelBinding.reading with supporting := remainingAppointmentRoutesModelBinding.reading.supporting ++ [⟨cabinetRouteSource,.relatedProvision,"闭会决定有关人选。"⟩,
+      ⟨item2004_9Routes.reading.source,.historicalText,"2004版决定国务院有关人选的动作。"⟩,
+      ⟨item2004_10Routes.reading.source,.historicalText,"2004版决定军委其他人选的动作。"⟩,
+      ⟨item2004_11Routes.reading.source,.historicalText,"2004版法院任免的动作。"⟩,
+      ⟨item2004_12Routes.reading.source,.historicalText,"2004版检察机关任免、批准的动作。"⟩] }
+    (fun
+      | .decideCandidate => [.decide]
+      | .appointOrRemove => [.appoint,.remove]
+      | .approveAppointmentOrRemoval => [.approve,.appoint,.remove])
+
 
 end CnLaw.Semantics.Constitution.CommitteePersonnel

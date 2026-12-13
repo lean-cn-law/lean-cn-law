@@ -21,20 +21,20 @@ open CnLaw.Organization
 /-! ## 共用类型（非独立法律判断） -/
 
 /-- 第95条列举的行政单位类型，包括普通设立范围和自治地方；类型不表示机关实际存在。 -/
-@[legal_model] inductive Unit where
+@[legal_model, legal_non_action] inductive Unit where
   | province | municipality | county | city | municipalDistrict | township | ethnicTownship | town
   | autonomousRegion | autonomousPrefecture | autonomousCounty
   deriving DecidableEq, Repr
 
 /-- 第95—96条所涉地方人大、政府和自治机关；类别不等于个案机关身份。 -/
-@[legal_model] inductive Organ where | congress | government | autonomousOrgan | standingCommittee deriving DecidableEq
+@[legal_model, legal_non_action] inductive Organ where | congress | government | autonomousOrgan | standingCommittee deriving DecidableEq
 
 /-- 第96条第二款以县级为包含端点。输入须对应同一地方人大及其实际层级。
 第96条的县级分界划为低于、等于和高于；不使用整数暗示这些级别可任意相加。 -/
-@[legal_model] inductive Level where | belowCounty | county | aboveCounty deriving DecidableEq
+@[legal_model, legal_non_action] inductive Level where | belowCounty | county | aboveCounty deriving DecidableEq
 
 /-- 第95条由法律规定的组织、工作事项，具体法律内容需要另查。 -/
-@[legal_model] inductive Matter where | organization | work deriving DecidableEq
+@[legal_model, legal_non_action] inductive Matter where | organization | work deriving DecidableEq
 
 /-! ## 第95条第一至三款：地方机关设置与法定组织（第三款与前两款共用分类） -/
 

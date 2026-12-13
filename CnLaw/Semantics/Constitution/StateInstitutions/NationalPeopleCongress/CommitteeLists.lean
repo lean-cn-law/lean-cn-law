@@ -26,12 +26,12 @@ open CnLaw.LawSource (SourceText)
 abbrev Edition := CnLaw.Semantics.Constitution.ScopedEdition [.amended2004, .amended2018]
 
 /-- 第65条末款的机关职务类别；跨版全集包含后版新增监察机关，具体版别另行筛选。 -/
-@[legal_model] inductive OfficeClass where
+@[legal_model, legal_non_action] inductive OfficeClass where
   | administration | supervision | adjudication | prosecution
   deriving DecidableEq, Repr
 
 /-- 第67条第6项逐版列举的监督机关，不将机关职务类别当作具体监督对象。 -/
-@[legal_model] inductive OversightTarget where
+@[legal_model, legal_non_action] inductive OversightTarget where
   | stateCouncil | militaryCommission | supervisionCommission | supremeCourt | supremeProcuratorate
   deriving DecidableEq, Repr
 

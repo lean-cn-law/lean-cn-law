@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
@@ -23,7 +24,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
 /-! ## 第68条第1款：主持、召集与协助 -/
 
 /-- 区分主持工作、召集会议和协助工作三种动作；不是委员长会议组成的职位列表。 -/
-@[legal_model] inductive OfficerTask where | preside | convene | assist deriving DecidableEq, Repr
+@[legal_model, legal_action] inductive OfficerTask where | preside | convene | assist deriving DecidableEq, Repr
 
 /-- 第68条第1款将主持、召集和协助分别关联职务；不认定实际履职情况。 -/
 @[legal_model] def officerTask (o : Office) : OfficerTask → Bool
@@ -91,7 +92,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
 /-! ## 第69条：向全国人大负责及报告 -/
 
 /-- 第69条规定常委会向全国人大负责并报告工作，两项义务的相对机关相同。 -/
-@[legal_model] inductive Accountability where | beResponsible | reportWork deriving DecidableEq, Repr
+@[legal_model, legal_action] inductive Accountability where | beResponsible | reportWork deriving DecidableEq, Repr
 
 /-- 第69条承担负责和报告义务的相对主体相同，义务并不是权限授予。 -/
 @[legal_model] def owes (actor recipient : OrgId) (_ : Accountability) :=
@@ -123,7 +124,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
 /-! ## 第70条第1款：专门委员会与领导关系（2004、2018版） -/
 
 /-- 跨版并存法律委员会和宪法和法律委员会；由版别确定各自的明列性。other 表示其他需要设立的专门委员会，必须有需要的依据。 -/
-@[legal_model] inductive Specialty where
+@[legal_model, legal_non_action] inductive Specialty where
   | ethnic | law | constitutionAndLaw | finance | educationScienceCultureHealth | foreignAffairs | overseasChinese | other
   deriving DecidableEq, Repr
 
@@ -189,7 +190,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
 /-! ## 第70条第2款：研究、审议及拟订议案 -/
 
 /-- 研究、审议、拟订是第70条第二款的三项独立动作，不证明通过议案的权限。 -/
-@[legal_model] inductive ProposalTask where | research | deliberate | draft deriving DecidableEq, Repr
+@[legal_model, legal_action] inductive ProposalTask where | research | deliberate | draft deriving DecidableEq, Repr
 
 /-- underLeadership 表示第70条所定全国人大及其常委会的领导关系，不能据此推定需要两份签署。
 related 和 underLeadership 只核实议案相关性及法定领导关系，不把人大和常委会的共同领导解释为两份逐案授权。 -/
@@ -243,7 +244,7 @@ related 和 underLeadership 只核实议案相关性及法定领导关系，不�
 /-! ## 第71条第2款：必要材料供给义务 -/
 
 /-- 第71条明列相关国家机关、社会团体、公民；other 用于类别反例，不因调查存在而自动负担材料义务。 -/
-@[legal_model] inductive Supplier where | stateOrgan | socialGroup | citizen | other deriving DecidableEq, Repr
+@[legal_model, legal_non_action] inductive Supplier where | stateOrgan | socialGroup | citizen | other deriving DecidableEq, Repr
 
 /-- 第71条第2款限定主体、调查事实及必要材料，所有前提均须与该委员会相对应。 -/
 @[legal_model] def owesMaterial (supplier : Supplier) (investigating related necessary forThisCommission : FactStatus) :=
@@ -273,6 +274,30 @@ attribute [legal_auxiliary "不是本条明列提供材料义务主体"] Supplie
     distinctValues := by decide
     complete := by decide }
 
+
+
+/-! ## 共享动作概念的本条解释适配
+只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
+
+@[legal_model] def officerTaskConcepts : CnLaw.LegalModel (OfficerTask → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk committeeOfficersModelBinding.reading
+    (fun
+      | .preside => [.preside]
+      | .convene => [.convene]
+      | .assist => [.assist])
+
+@[legal_model] def committeeReportingConcepts : CnLaw.LegalModel (Accountability → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk committeeAccountabilityModelBinding.reading
+    (fun
+      | .beResponsible => [.beResponsible]
+      | .reportWork => [.report])
+
+@[legal_model] def proposalTaskConcepts : CnLaw.LegalModel (ProposalTask → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk committeeProposalModelBinding.reading
+    (fun
+      | .research => [.research]
+      | .deliberate => [.deliberate]
+      | .draft => [.draft])
 
 
 end CnLaw.Semantics.Constitution.CommitteeWork

@@ -898,37 +898,6 @@ private def record (label : String) (rules : List Norm) : Option Norm := do
   guard (clean r && r.amt.isEmpty && r.kind == .power && r.who == "全国人民代表大会")
   return r
 
-private def subjects : String → Option (List Subject)
-  | "国民经济和社会发展计划和计划执行情况的报告" => some [.developmentPlan, .planExecutionReport]
-  | "国家的预算和预算执行情况的报告" => some [.stateBudget, .budgetExecutionReport]
-  | "全国人民代表大会常务委员会不适当的决定" => some [.standingCommitteeDecision]
-  | "省、自治区和直辖市的建置" => some [.provinceEstablishment, .autonomousRegionEstablishment, .municipalityEstablishment]
-  | "特别行政区的设立及其制度" => some [.sarEstablishment, .sarSystem]
-  | "战争和和平的问题" => some [.warAndPeace]
-  | _ => none
-
-private def decodeListed (label : String) (rs : List Norm) : Option (List Action × List Subject) := do
-  let r ← record label rs
-  let verbs : List (String × List Action) :=
-    [("审查和批准", [.examine, .approve]), ("改变或者撤销", [.change, .revoke]),
-     ("批准", [.approve]), ("决定", [.decide])]
-  let [(actions, rest)] := verbs.filterMap (fun (verb, actions) =>
-    (r.what.dropPrefix? verb).map fun rest => (actions, rest.toString)) | none
-  return (actions, ← subjects rest)
-
-private def rows : List (String × List Action × List Subject) :=
-  [("（十）", [.examine,.approve], [.developmentPlan,.planExecutionReport]),
-   ("（十一）", [.examine,.approve], [.stateBudget,.budgetExecutionReport]),
-   ("（十二）", [.change,.revoke], [.standingCommitteeDecision]),
-   ("（十三）", [.approve], [.provinceEstablishment,.autonomousRegionEstablishment,.municipalityEstablishment]),
-   ("（十四）", [.decide], [.sarEstablishment,.sarSystem]),
-   ("（十五）", [.decide], [.warAndPeace])]
-
-#guard rows.all fun (label, actions, objects) =>
-  (src 62).agreesWith (decodeListed label) (actions, objects) == some true &&
-  actions.all (fun a => objects.all (fun o => listed npcOrgId a o .established == .established))
-#guard (src 62).agreesWith (decodeListed "（十）")
-    ([.examine,.approve], [.stateBudget,.budgetExecutionReport]) = some false
 #guard listed npcOrgId .approve .sarEstablishment .established = .negated
 #guard listed npcOrgId .change .standingCommitteeDecision .undetermined = .undetermined
 #guard listed npcscOrgId .revoke .standingCommitteeDecision .established = .negated
@@ -3341,6 +3310,12 @@ end
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteeDistinctions.treatyPairs
+    CnLaw.Semantics.Constitution.CommitteeDistinctions.treatyActionProjection
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CommitteeLegislation.partialNpcLawAmendmentModelBindingReview
     CnLaw.Semantics.Constitution.CommitteeLegislation.partialNpcLawAmendmentModelBinding
     NormSemanticsPilot.constitution)
@@ -3353,6 +3328,42 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CommitteePersonnel.cabinetRouteBindingReview
     CnLaw.Semantics.Constitution.CommitteePersonnel.cabinetRouteBinding
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem15
+    CnLaw.Semantics.Constitution.ListedPowers.listedItem15Projection
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem14
+    CnLaw.Semantics.Constitution.ListedPowers.listedItem14Projection
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem11
+    CnLaw.Semantics.Constitution.ListedPowers.listedItem11Projection
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem12
+    CnLaw.Semantics.Constitution.ListedPowers.listedItem12Projection
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem10
+    CnLaw.Semantics.Constitution.ListedPowers.listedItem10Projection
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem13
+    CnLaw.Semantics.Constitution.ListedPowers.listedItem13Projection
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)

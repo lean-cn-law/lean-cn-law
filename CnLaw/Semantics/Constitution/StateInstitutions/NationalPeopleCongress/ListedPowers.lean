@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
@@ -22,12 +23,12 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-! ## 第62条第10—15项：明列职权及行为对象 -/
 
 /-- 第62条第10—15项中的审查、批准、改变、撤销和决定为不同法定动作，不能仅凭同一事项认定所有动作都属于职权。 -/
-@[legal_model] inductive Action where
+@[legal_model, legal_action] inductive Action where
   | examine | approve | change | revoke | decide
   deriving DecidableEq, Repr
 
 /-- 第62条第10—15项按计划、预算、常委会决定、区划、特别行政区及战争和平区分对象。 -/
-@[legal_model] inductive Subject where
+@[legal_model, legal_non_action] inductive Subject where
   | developmentPlan | planExecutionReport | stateBudget | budgetExecutionReport
   | standingCommitteeDecision | provinceEstablishment | autonomousRegionEstablishment
   | municipalityEstablishment | sarEstablishment | sarSystem | warAndPeace
@@ -182,5 +183,88 @@ basis 是针对具体 matter 的外部依据评估；即使机关为人大，缺
       conclusion := "全国人大行使应当由最高国家权力机关行使的其他职权。"
       scopeNote := "其他事项是否应属最高国家权力机关须有依据，缺证待定。" }
     (((fun actor matter basis => otherPower (Matter := _root_.Unit) actor matter basis)))
+
+/-! ## 共享动作概念的本条解释适配
+只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
+
+@[legal_model] def listedActionConcepts : CnLaw.LegalModel (Action → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk listedFunctionsModelBinding.reading
+    (fun
+      | .examine => [.examine]
+      | .approve => [.approve]
+      | .change => [.change]
+      | .revoke => [.revoke]
+      | .decide => [.decide])
+
+
+/-! ## 第62条第10—15项的原子动作术语
+复用法域无关的动作概念；具体词项仅在本条解释内有效。逐字核验词项及对象，
+不将一个动词的出现视为对任意事项拥有该动作权限。 -/
+
+@[legal_model] def listedVerbTerms : CnLaw.LegalModel (List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk listedFunctionsModelBinding.reading
+    (actionUniverse.flatMap listedActionConcepts.expected)
+
+@[legal_model] def listedVerbMapping : CnLaw.LegalModel.EnumerationMapping listedVerbTerms :=
+  { entries := [("审查",[.examine]), ("批准",[.approve]), ("改变",[.change]), ("撤销",[.revoke]), ("决定",[.decide])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def listedSubjectTerms : CnLaw.LegalModel (List Subject) :=
+  CnLaw.LegalModel.mk listedFunctionsModelBinding.reading
+    [.developmentPlan,.planExecutionReport,.stateBudget,.budgetExecutionReport,.standingCommitteeDecision,
+     .provinceEstablishment,.autonomousRegionEstablishment,.municipalityEstablishment,.sarEstablishment,.sarSystem,.warAndPeace]
+
+@[legal_model] def listedSubjectMapping : CnLaw.LegalModel.EnumerationMapping listedSubjectTerms :=
+  { entries := [("国民经济和社会发展计划和计划执行情况的报告",[.developmentPlan,.planExecutionReport]),
+      ("国家的预算和预算执行情况的报告",[.stateBudget,.budgetExecutionReport]),
+      ("全国人民代表大会常务委员会不适当的决定",[.standingCommitteeDecision]),
+      ("省、自治区和直辖市的建置",[.provinceEstablishment,.autonomousRegionEstablishment,.municipalityEstablishment]),
+      ("特别行政区的设立及其制度",[.sarEstablishment,.sarSystem]), ("战争和和平的问题",[.warAndPeace])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+/-- 本条明确核对的动作组合。分词通用，许可范围仍由 listed 决定。 -/
+@[legal_model] def listedSentencePairs (text : String) : Option (List (Action × Subject)) := do
+  let (words, rest) ← CnLaw.Semantics.Shared.ActionVocabulary.leadingWords
+    [("审查和批准",["审查","批准"]), ("改变或者撤销",["改变","撤销"]),
+     ("审查",["审查"]), ("批准",["批准"]), ("改变",["改变"]), ("撤销",["撤销"]), ("决定",["决定"])] text
+  let atoms ← words.mapM listedVerbMapping.decode
+  let actions ← atoms.flatten.mapM (fun verb => actionUniverse.find? (fun a => listedActionConcepts.expected a == [verb]))
+  let subjects ← listedSubjectMapping.decode rest
+  return subjects.flatMap (fun subject => actions.map (fun action => (action,subject)))
+
+@[legal_model] def listedSentenceModel :=
+  CnLaw.LegalModel.mk listedFunctionsModelBinding.reading listedSentencePairs
+
+@[norm_projection] def listedItem10Projection : CnLaw.LegalModel.EnumerationProjection listedPairsItem10 :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "全国人民代表大会"
+    prerequisites := [], decode := listedSentencePairs
+    variants := [(fun s => s.replace "国民经济和社会发展计划和计划执行情况的报告" "国家的预算和预算执行情况的报告", some false)] }
+
+@[norm_projection] def listedItem11Projection : CnLaw.LegalModel.EnumerationProjection listedPairsItem11 :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "全国人民代表大会"
+    prerequisites := [], decode := listedSentencePairs }
+
+@[norm_projection] def listedItem12Projection : CnLaw.LegalModel.EnumerationProjection listedPairsItem12 :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "全国人民代表大会"
+    prerequisites := [], decode := listedSentencePairs }
+
+@[norm_projection] def listedItem13Projection : CnLaw.LegalModel.EnumerationProjection listedPairsItem13 :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "全国人民代表大会"
+    prerequisites := [], decode := listedSentencePairs }
+
+@[norm_projection] def listedItem14Projection : CnLaw.LegalModel.EnumerationProjection listedPairsItem14 :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "全国人民代表大会"
+    prerequisites := [], decode := listedSentencePairs
+    variants := [(fun s => s.replace "决定" "批准", some false)] }
+
+@[norm_projection] def listedItem15Projection : CnLaw.LegalModel.EnumerationProjection listedPairsItem15 :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "全国人民代表大会"
+    prerequisites := [], decode := listedSentencePairs }
 
 end CnLaw.Semantics.Constitution.ListedPowers

@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
@@ -30,7 +31,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 abbrev Edition := CnLaw.Semantics.Constitution.ScopedEdition [.enacted1982, .amended2004, .amended2018]
 
 /-- 国务院第89条明列动作和事项的共用表示；跨版构造子全集不是某一版的授权全集。 -/
-@[legal_model] inductive Function where
+@[legal_model, legal_action] inductive Function where
   | prescribeMeasures | makeAdministrativeRegulations | issueDecisions | issueOrders
   | submitBill (recipient : OrgId)
   | assignMinistryAndCommissionDuties | leadMinistriesAndCommissions
@@ -439,5 +440,53 @@ example : eighthItemScope .amended2018 .leadManageSupervision (fun _ _ => .undet
 @[legal_auxiliary "按零基索引读取已经独立绑定的职权清单，供审核入口使用，不新增权限判断"]
 def councilFunctionBinding (i : Nat) : Option (CnLaw.LegalModel (List Function)) :=
   [functionBinding1, functionBinding2, functionBinding3, functionBinding4, functionBinding5, functionBinding6, functionBinding7, functionBinding8, functionBinding9, functionBinding10, functionBinding11, functionBinding12][i]?
+
+/-! ## 共享动作概念的本条解释适配
+只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
+
+@[legal_model] def councilActionConcepts : CnLaw.LegalModel (Function → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  CnLaw.LegalModel.mk { functionBinding1.reading with supporting := [⟨functionSource2,.relatedProvision,"本版明列职能。"⟩, ⟨functionSource3,.relatedProvision,"本版明列职能。"⟩, ⟨functionSource4,.relatedProvision,"本版明列职能。"⟩, ⟨functionSource5,.relatedProvision,"本版明列职能。"⟩, ⟨functionSource6,.relatedProvision,"本版明列职能。"⟩, ⟨functionSource7,.relatedProvision,"本版明列职能。"⟩, ⟨functionSource8,.relatedProvision,"本版明列职能。"⟩, ⟨functionSource9,.relatedProvision,"本版明列职能。"⟩, ⟨functionSource10,.relatedProvision,"本版明列职能。"⟩, ⟨functionSource11,.relatedProvision,"本版明列职能。"⟩, ⟨functionSource12,.relatedProvision,"本版明列职能。"⟩, ⟨source2004Item8,.historicalText,"2004版监察工作。"⟩,
+      ⟨historicalFunctions1982Item6.reading.source,.historicalText,"1982版经济、城乡建设职能的动作。"⟩,
+      ⟨historicalFunctions1982Item8.reading.source,.historicalText,"1982版民政、公安、司法行政和监察职能的动作。"⟩,
+      ⟨historicalFunctions2004Item6.reading.source,.historicalText,"2004版经济、城乡建设职能的动作。"⟩] }
+    (fun
+      | .prescribeMeasures => [.prescribe]
+      | .makeAdministrativeRegulations => [.enact]
+      | .issueDecisions => [.issue]
+      | .issueOrders => [.issue]
+      | .submitBill _ => [.submit]
+      | .assignMinistryAndCommissionDuties => [.prescribe]
+      | .leadMinistriesAndCommissions => [.lead]
+      | .leadNationalAdministrationOutsideDepartments => [.lead]
+      | .leadLocalAdministrativeOrgans => [.lead]
+      | .divideCentralAndProvincialAdministrativePowers => [.prescribe,.divide]
+      | .prepareDevelopmentPlan => [.prepare]
+      | .implementDevelopmentPlan => [.execute]
+      | .prepareBudget => [.prepare]
+      | .executeBudget => [.execute]
+      | .leadAndManageEconomy => [.lead,.manage]
+      | .leadAndManageUrbanRuralConstruction => [.lead,.manage]
+      | .leadAndManageEcologicalCivilization => [.lead,.manage]
+      | .leadManageEducation => [.lead,.manage]
+      | .leadManageScience => [.lead,.manage]
+      | .leadManageCulture => [.lead,.manage]
+      | .leadManageHealth => [.lead,.manage]
+      | .leadManageSports => [.lead,.manage]
+      | .leadManageFamilyPlanning => [.lead,.manage]
+      | .leadManageCivilAffairs => [.lead,.manage]
+      | .leadManagePublicSecurity => [.lead,.manage]
+      | .leadManageJudicialAdministration => [.lead,.manage]
+      | .leadManageSupervision => [.lead,.manage]
+      | .manageForeignAffairs => [.manage]
+      | .concludeTreatiesWithForeignStates => [.conclude]
+      | .concludeAgreementsWithForeignStates => [.conclude]
+      | .leadManageDefenseConstruction => [.lead,.manage]
+      | .leadManageEthnicAffairs => [.lead,.manage]
+      | .safeguardMinorityEquality => [.guarantee]
+      | .safeguardRegionalAutonomy => [.guarantee]
+      | .protectOverseasChineseLegitimateInterests => [.protect]
+      | .protectReturneeLawfulInterests => [.protect]
+      | .protectRelativesLawfulInterests => [.protect])
+
 
 end CnLaw.Semantics.Constitution.CouncilFunctions
