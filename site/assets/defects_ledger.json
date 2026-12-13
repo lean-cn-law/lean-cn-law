@@ -11,35 +11,35 @@
     }
   },
   "summary": {
-    "total_deduplicated": 726,
+    "total_deduplicated": 728,
     "confirmed_total": 16,
     "confirmed_by_taxonomy": {
       "legislativeDefect": 4,
       "interpretiveGap": 7,
       "constructiveLeave": 5
     },
-    "candidate_to_review_total": 710,
-    "candidate_with_lean_proof": 500,
+    "candidate_to_review_total": 712,
+    "candidate_with_lean_proof": 502,
     "candidate_doctrinal_only": 210,
-    "total_with_lean_proof": 516,
+    "total_with_lean_proof": 518,
     "review_progress_pct": 2.2,
     "raw_channel_counts": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 36,
       "national_static_300": 137,
-      "deep_semantics_exposed": 37,
+      "deep_semantics_exposed": 39,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
-    "raw_total_before_dedup": 800,
+    "raw_total_before_dedup": 802,
     "deduplicated_merged_count": 74,
     "channel_dedup_presence": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 32,
       "national_static_300": 134,
-      "deep_semantics_exposed": 31,
+      "deep_semantics_exposed": 33,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
@@ -49,8 +49,8 @@
     "admin_regs_z3_proved_raw": 95,
     "ji_static_proved_raw": 71,
     "ji_static_mechanical_raw": 9,
-    "deep_semantics_exposed_scanned": 37,
-    "deep_semantics_exposed_new_unique": 10
+    "deep_semantics_exposed_scanned": 39,
+    "deep_semantics_exposed_new_unique": 12
   },
   "by_department": [
     {
@@ -119,10 +119,10 @@
       "slug": "social",
       "issue_number": 446,
       "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/446",
-      "total": 37,
+      "total": 39,
       "confirmed": 3,
-      "candidate_to_review": 34,
-      "candidate_with_lean_proof": 25,
+      "candidate_to_review": 36,
+      "candidate_with_lean_proof": 27,
       "candidate_doctrinal_only": 9
     },
     {
@@ -15906,6 +15906,94 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/446",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%8A%B3%E5%8A%A8%E5%90%88%E5%90%8C%E6%B3%95%E3%80%8B%E7%AC%AC92%E6%9D%A1%20%2869c40fd583d9%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Social/LaborContract/LaborDispatchFine.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:37d894b281bc",
+      "primary_id": "37d894b281bc",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "劳动合同法",
+      "articles": [
+        84
+      ],
+      "citation_zh": "《劳动合同法》第84条",
+      "department": "社会法",
+      "department_en": "Social Law",
+      "topic_class": "arithmetic_or_penalty_inversion",
+      "topic_label_zh": "罚则/税费/量刑数值倒挂或断崖",
+      "topic_label_en": "Arithmetic / Penalty Inversion or Cliff",
+      "priority": "high",
+      "title_zh": "核心缺陷定理 2（第 84 条扣押居民身份证 vs 扣押普通档案/财物跨法轻重倒挂，legislativeDefect / crossStatuteMismatch）： …",
+      "summary_zh": "核心缺陷定理 2（第 84 条扣押居民身份证 vs 扣押普通档案/财物跨法轻重倒挂，legislativeDefect / crossStatuteMismatch）： 1. 自 2008-01-01 起（涵盖 [2008-01-01, 2011-12-31] 与 2012 年修法后全时期），对任意受侵害人数 n ≥ 1 及全部两种计罚口径： 扣押居民身份证的最高罚款恒严格低于同条扣押普通档案或担保财物最低罚款的一半（2 * idMax < band.loFen）； 2. 该结论在 CnLaw.Interpretation.RobustPropertyOn 与按日生效核验 CnLaw.Interpretation.ConclusionAt 下均跨解释稳健成立； 3. 在 2008-01-01 前，evalArt84DepositOrFileFineBand 拒绝返回 none；在 2004-01-01 前，evalIdCardLawArt16MaxFineFen 拒绝返回 none。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "责令限期改正；逾期不改正的",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/Social/LaborContract/LegalLiabilityPenalties.lean",
+      "lean_files": [
+        "CnLaw/Semantics/Social/LaborContract/LegalLiabilityPenalties.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.LaborContractLiability.art84_id_card_ceiling_strictly_below_half_deposit_floor_robust"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "37d894b281bc"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/446",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/446",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%8A%B3%E5%8A%A8%E5%90%88%E5%90%8C%E6%B3%95%E3%80%8B%E7%AC%AC84%E6%9D%A1%20%2837d894b281bc%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Social/LaborContract/LegalLiabilityPenalties.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:126fcd58058a",
+      "primary_id": "126fcd58058a",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "劳动合同法",
+      "articles": [
+        85
+      ],
+      "citation_zh": "《劳动合同法》第85条",
+      "department": "社会法",
+      "department_en": "Social Law",
+      "topic_class": "threshold_or_boundary_gap",
+      "topic_label_zh": "临界点真空或边界重叠",
+      "topic_label_en": "Threshold Gap or Overlap",
+      "priority": "high",
+      "title_zh": "第 85 条逾期加付赔偿金精确比例区间、部分清偿两读法一致充要条件与 DisagreeOn 解释张力定理： 1. 在限期届满且 paidFen < dueFen 时，两读…",
+      "summary_zh": "第 85 条逾期加付赔偿金精确比例区间、部分清偿两读法一致充要条件与 DisagreeOn 解释张力定理： 1. 在限期届满且 paidFen < dueFen 时，两读法分别按 rem = dueFen - paidFen 与 dueFen 计付精确 [50% base, 100% base]（余欠读法下连同余欠本金合计 [150% rem, 200% rem]）； 2. 两读法结论一致当且仅当限期内分文未付（paidFen = 0）； 3. 当限期内存在部分支付（0 < paidFen < dueFen）时，两读法关于加付下限是否按原应付总额 50% 计付存在严格 CnLaw.Interpretation.DisagreeOn 解释张力（interpretiveGap）。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "责令限期改正；逾期不改正的",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/Social/LaborContract/LegalLiabilityPenalties.lean",
+      "lean_files": [
+        "CnLaw/Semantics/Social/LaborContract/LegalLiabilityPenalties.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.LaborContractLiability.art85_overdue_bounds_and_partial_payment_split"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "126fcd58058a"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/446",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/446",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%8A%B3%E5%8A%A8%E5%90%88%E5%90%8C%E6%B3%95%E3%80%8B%E7%AC%AC85%E6%9D%A1%20%28126fcd58058a%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Social/LaborContract/LegalLiabilityPenalties.lean"
     },
     {
       "id": "national_semantic_300:896a74238945",
