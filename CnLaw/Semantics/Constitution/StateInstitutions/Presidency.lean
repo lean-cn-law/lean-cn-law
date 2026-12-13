@@ -7,6 +7,14 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Sta
 
 第79条选举资格与各版届期；第80、81条行权及适用决定；第82条协助与委托；第83条履职终点；第84条缺位处理。
 现行2018年来源与1982、2004年任职限制分别保留，缺少具体决定或事实不能推定成立。
+
+## 职权来源、任期与缺位的解释
+第79条第2款资格为中国公民、选举权、被选举权和年满四十五周岁四项合取；年龄缺失不归零。
+1982及2004年第79条第3款明列连续任职不超过两届；2018删除这部分文字但保留每届任期同全国人大相同。
+第80条所列国家主席行为须对应全国人大或常委会的适用决定；不由条文名单推定主席自行决定事项。
+第81条部分对外行为附常委会决定条件，并区分全权代表、缔约方及重要协定等外部认定。
+第82—84条区分副主席协助、受委托部分代行、履职终点与三种缺位场景；不自动产生普遍代理授权。
+回归验证年龄四十五岁边界、缺少选举权以及2018明示上限删除；具体选举、就职、授权与补选事实由调用方核定。
 -/
 
 namespace CnLaw.Semantics.Constitution.Presidency
@@ -15,6 +23,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Co
 
 /-! ## 第79条第2款：选举资格与年龄条件 -/
 
+/-- 法定下限为已满45周岁，以整数计量，比较符为包含等号。出生日期及周岁计算须另有经核实的事实。 -/
 @[legal_model] def minimumAge : Bound := ⟨.ge,45,.count,⟨"candidate","completed years of age"⟩⟩
 
 /-- 第79条第2款的四项资格取合取；年龄为已满周岁，缺少年龄或其他资格不能默认为满足。 -/
@@ -99,12 +108,14 @@ abbrev sameTerm := StandingCommitteeTerm.sameTerm
 
 /-! ## 第80条：根据有权机关决定实施明列行为 -/
 
+/-- 第80条列举主席按有权机关决定实施的行为；人事任免带有职位参数，不能扩张为任意人员。 -/
 @[legal_model] inductive Act where
   | promulgate | appointOrRemove (office : Personnel.Office) | awardHonor | issuePardon
   | announceEmergency | announceWarState | issueMobilization
   deriving DecidableEq, Repr
 
-/-- 证据须针对该行为及其对象，并证明有权机关作出了适用的决定。第80条列出决定机关，具体事项上的权限须另查依据。 -/
+/-- 证据须针对该行为及其对象，并证明有权机关作出了适用的决定。第80条列出决定机关，具体事项上的权限须另查依据。
+applicableDecision 是针对实际决定机关、行为和对象的适用证据。机关虽在明列范围内，仍不能凭机关名称代替实际决定。 -/
 @[legal_model] def exercise (office : Personnel.Office) (act : Act) (issuer : OrgId)
     (applicableDecision : OrgId → Act → FactStatus) : FactStatus :=
   let listed := match act with
@@ -127,12 +138,14 @@ abbrev sameTerm := StandingCommitteeTerm.sameTerm
 
 /-! ## 第81条：对外职权及相应决定 -/
 
+/-- 区分代表国家、国事活动、接受使节和须常委会决定的代表、条约与重要协定事项。 -/
 @[legal_model] inductive ForeignAct where
   | representState | conductStateAffairs | receiveEnvoy | dispatchEnvoy | recallEnvoy
   | ratifyTreaty | abrogateTreaty | ratifyAgreement | abrogateAgreement
   deriving DecidableEq, Repr
 
-/-- 第81条的代表身份、外国相对方及协定重要性均须针对具体对象核定，决定也须适用于该行为。 -/
+/-- 第81条的代表身份、外国相对方及协定重要性均须针对具体对象核定，决定也须适用于该行为。
+committeeDecision、plenipotentiary、concludedWithForeignState、important 分别核验常委会决定、代表资格、外国缔约和协定重要性，各条件只用于相应动作。 -/
 @[legal_model] def foreignPower (office : Personnel.Office) (act : ForeignAct)
     (committeeDecision plenipotentiary concludedWithForeignState important : FactStatus) :=
   (FactStatus.ofBool (office == .president)).and <| match act with
@@ -168,6 +181,7 @@ abbrev sameTerm := StandingCommitteeTerm.sameTerm
 
 /-! ## 第82条第2款：受委托代行部分职权 -/
 
+/-- 要求副主席受主席委托且在部分授权范围内；缺委托或范围事实不自动转为一般代行权。 -/
 @[legal_model] def entrustedExercise (office entrustingOffice : Personnel.Office) (entrusted withinPartialScope : FactStatus) :=
   FactStatus.all [.ofBool (office == .vicePresident && entrustingOffice == .president), entrusted, withinPartialScope]
 
@@ -183,7 +197,8 @@ abbrev sameTerm := StandingCommitteeTerm.sameTerm
 
 /-! ## 第83条：履职延续终点 -/
 
-/-- 第83条以新一届全国人大选出的主席、副主席就职作为上一届继续行使职权的终点。 -/
+/-- 第83条以新一届全国人大选出的主席、副主席就职作为上一届继续行使职权的终点。
+successorElectedByNextNpcAndInOffice 表示继任者由下届人大选出并已就职两个事实的共同认定，否定时才得到延续判断。 -/
 @[legal_model] def continuesUntilInauguration (successorElectedByNextNpcAndInOffice : FactStatus) :=
   successorElectedByNextNpcAndInOffice.not
 
@@ -199,10 +214,12 @@ abbrev sameTerm := StandingCommitteeTerm.sameTerm
 
 /-! ## 第84条：缺位、继任、补选及代理 -/
 
+/-- 区分副主席继任、补选副主席、同时补选两者及常委会委员长暂时代理。类别不能以单纯主席缺位代替两个职位均缺位。 -/
 @[legal_model] inductive VacancyStep where | viceSucceeds | electVice | electBoth | chairActsTemporarily
   deriving DecidableEq, Repr
 
-/-- 第84条临时代行主席职位者为全国人大常委会委员长；末项输入指主席、副主席均缺位时的补选。 -/
+/-- 第84条临时代行主席职位者为全国人大常委会委员长；末项输入指主席、副主席均缺位时的补选。
+presidentVacant、viceVacant 分别描述两个职务是否缺位，electionPending 仅限制两者缺位时的临时代理；未知具体缺位事实保留未定。 -/
 @[legal_model] def vacancyStep (step : VacancyStep) (presidentVacant viceVacant electionPending : FactStatus) :=
   match step with
   | .viceSucceeds => presidentVacant.and viceVacant.not
@@ -231,10 +248,13 @@ abbrev sameTerm := StandingCommitteeTerm.sameTerm
 
 /-! ## 模型回归 -/
 
+-- 四项资格皆已成立且年龄45足岁，包含法定边界。
 example : candidate .established .established .established (some 45) = .established := by decide
 
+-- 年龄达到门槛但选举权已被否定，不满足合取资格。
 example : candidate .established .negated .established (some 45) = .negated := by decide
 
+-- 2018版删除明示连续上限，不表示所有任职事实与程序已合法。
 example : consecutiveCeiling .amended2018 = none := by decide
 
 end CnLaw.Semantics.Constitution.Presidency

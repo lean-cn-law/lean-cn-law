@@ -16,6 +16,12 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Con
 通过整数乘法表示法定比例，避免整数除法截断。模型拒绝零分母及超过总人数的票数。
 不判断会议出席门槛、具体基本法律性质、代表资格、票数真实性、程序其他要求或议案生效。
 原文与解释绑定是可追溯的建模依据，不代表已取得法定有权解释。
+
+## 计算及可核验的结论
+第64条第一款的提议是机关提出与代表比例条件的析取，通过则是另一法律条件；分母均按该条所定全体代表而非出席者。
+第二款的过半数为严格不等式，不能改作半数以上。计数口径只有在总数非零且赞成票合法范围时才成立。
+当前第一款修宪通过门槛在真实 Norm 的完整引句中保留，但并未成为该记录的结构化通过字段，因此独立对照明确区分引句见证和结构字段。
+普通议案的半数边界实际模型变异已由核验发现；不由这些计算得出会议已达到出席要求或议案已经生效。
 -/
 namespace CnLaw.Semantics.Constitution.LegislativePowers
 
@@ -56,7 +62,8 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ### 修宪提议 -/
 
-/-- 第64条的修宪提议与临时会议提议虽可复用比例计算，法律事件各异。首项输入指常委会实际提出修宪提议。 -/
+/-- 第64条的修宪提议与临时会议提议虽可复用比例计算，法律事件各异。首项输入指常委会实际提出修宪提议。
+常委会提出修宪可满足提议条件，独立代表路径要求总人数正、提议人数合法且五倍提议人数不小于总数；不要求两个路径同时满足。 -/
 @[legal_model] def amendmentProposal (committeeProposes : Bool) (deputies total : Nat) : Bool :=
   committeeProposes || (total > 0 && deputies ≤ total && 5 * deputies ≥ total)
 
@@ -79,7 +86,8 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   deriving DecidableEq, Repr
 
 /-- 只核对人大赞成票门槛。修宪允许恰好三分之二；普通议案须严格超过一半。
-机关、票数计数及分母的真实性由调用方核定。 -/
+机关、票数计数及分母的真实性由调用方核定。
+motion 决定严格或包含等号的门槛；actor 须为全国人大，yes 不超过正的 total。模型只核验赞成票规则，不含会议法定人数。 -/
 @[legal_model] def adoptedByVote (motion : Motion) (actor : OrgId) (yes total : Nat) : Bool :=
   some actor == orgIdOfBody .npc && total > 0 && yes ≤ total &&
     match motion with

@@ -7,6 +7,13 @@ import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFuncti
 
 第13、14项区分两类文件改变撤销权限，第15项区划与建置，第16项各版名称及地域限制，第17项编制和依法行政人事。
 不适当、地域、适用依据及人员身份须另核；第18项的个别授权另由相关模型处理。
+
+## 明列文件和行政层级的区别
+第89条第13、14项均可改变或撤销不适当文件，但部委文件与地方行政机关文件的类型不同。
+第15项仅明列省级单位区域划分、其他所列单位的建置及区域划分；不能将省级建置纳入本项。
+第16项1982为戒严、2004和2018为依法决定部分地区紧急状态；历史名称变化不等于自动获得现实授权。
+第17项编制审定及依法任免、培训、考核、奖惩行政人员分列；真实身份和具体法律依据仍须查证。
+模型是本条授权条件范围的抽象核验，非现实治理措施的合法性或操作指导。
 -/
 
 namespace CnLaw.Semantics.Constitution.CouncilAdministration
@@ -15,6 +22,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 第89条第13、14项：改变与撤销权限 -/
 
+/-- 文件发布机关区分国务院各部、各委员会与地方各级国家行政机关，两个条款对象不能交叉。 -/
 @[legal_model] inductive Issuer where | ministry | commission | localAdministrativeOrgan deriving DecidableEq
 
 /-- 第89条第13、14项列举的文件种类，须与相应发布机关匹配。 -/
@@ -23,7 +31,8 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-- 改变与撤销是明列动作；实际对象不适当须先依法认定。 -/
 @[legal_model] inductive ReviewAction where | alter | revoke deriving DecidableEq
 
-/-- 改变和撤销均以该发布机关的同一文件被认定为不适当为条件。 -/
+/-- 改变和撤销均以该发布机关的同一文件被认定为不适当为条件。
+第13、14项都有改变或撤销动作，但须按发布机关和文件类型匹配，并核定文件不适当；未知不适当事实不自动成立。 -/
 @[legal_model] def review (actor : OrgId) (_ : ReviewAction) (issuer : Issuer) (document : Instrument)
     (inappropriate : FactStatus) : FactStatus :=
   let listed := match issuer with
@@ -48,6 +57,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 第89条第15项：行政区划及建置 -/
 
+/-- 第15项区分省、自治区、直辖市与自治州、县、自治县、市等行政单位；只有后四类另列建置。 -/
 @[legal_model] inductive Division where
   | province | autonomousRegion | municipality | autonomousPrefecture | county | autonomousCounty | city
   deriving DecidableEq
@@ -55,7 +65,8 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-- 第89条第15项分别规定区域划分和建置，不把省级区域划分扩张为其建置权限。 -/
 @[legal_model] inductive Approval where | establishment | territorialDivision deriving DecidableEq
 
-/-- 第15项分两组列举。对省级三类单位，本项明列的是批准区域划分。 -/
+/-- 第15项分两组列举。对省级三类单位，本项明列的是批准区域划分。
+仅国务院且行为对象属于第15项相应组时判定明列权限。不能将区域划分解释为对同一单位拥有建置权。 -/
 @[legal_model] def approves (actor : OrgId) (action : Approval) (unit : Division) :=
   actor == stateCouncilOrgId && (action == .territorialDivision ||
     [Division.autonomousPrefecture,.county,.autonomousCounty,.city].contains unit)
@@ -82,7 +93,8 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   | .amended2004 | .amended2018 => .emergency
 
 /-- 第16项（2004、2018文本）。地域须经核定为省、自治区、直辖市范围内的部分地区；
-适用法律依据另查。1982年的戒严条文仅在 namedRegime 中作历史定位。 -/
+适用法律依据另查。1982年的戒严条文仅在 namedRegime 中作历史定位。
+第16项依法决定省级行政单位范围内部分地区进入紧急状态，实际地域和适用法律须外部提供；不是认定紧急状态已经发生。 -/
 @[legal_model] def emergency (actor : OrgId) (area : Option CommitteeDecisions.Area) (basis : FactStatus) :=
   FactStatus.all [.ofBool (actor == stateCouncilOrgId),
     (area.map (fun a => FactStatus.ofBool (a == .subprovincial))).getD .undetermined,basis]
@@ -120,9 +132,11 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 第89条第17项：编制及行政人事 -/
 
+/-- 第17项列任免、培训、考核、奖惩，均与行政人员及依法前提相联系，区别于编制审定。 -/
 @[legal_model] inductive PersonnelAction where | appoint | remove | train | assess | reward | discipline deriving DecidableEq
 
-/-- 第17项前段的审定编制与后段的依法管理行政人员分列。 -/
+/-- 第17项前段的审定编制与后段的依法管理行政人员分列。
+检查国务院及行政机构性质，仅核验编制审定的本条权限，不判断某编制已获批准。 -/
 @[legal_model] def approvesStaffing (actor : OrgId) (administrativeInstitution : FactStatus) :=
   (FactStatus.ofBool (actor == stateCouncilOrgId)).and administrativeInstitution
 

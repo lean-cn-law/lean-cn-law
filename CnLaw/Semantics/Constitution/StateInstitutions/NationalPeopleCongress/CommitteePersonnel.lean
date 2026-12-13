@@ -4,6 +4,13 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Com
 
 /-!
 # 形式化范围：宪法第67条第9至13项（2018年），2004年对应第9、10、11、12项。人事路线与外部提名、提请及待批准事实。
+
+## 人事路线和证据口径
+第67条第9、10项为闭会期间决定人选，分别依据国务院总理、中央军委主席提名。
+第11—13项为监察、法院、检察机关相关任免或批准任免；法定提请者、待批准事项和具体职务必须匹配。
+“决定人选”不同于“任免”，省级检察长为批准任免的独立路线；不把第9、10项的闭会限制扩张到后续各项。
+2004版没有国家监察委员会路线，法院及检察条文项号较2018少一。以相同计算和各版不同路线表达沿革，不复制整套模型。
+回归验证缺提名保持待定、旧版监察职位无路线和省级检察长项号变化；未证明个案资格和所有其他任免手续。
 -/
 namespace CnLaw.Semantics.Constitution.CommitteePersonnel
 
@@ -12,6 +19,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-! ## 第9至13项共用人事路线
 2004/2018共用表示与程序模型；项号、适用人员、依据及闭会条件各版分别核对。 -/
 
+/-- 第67条第9—13项所涉人员类别，包括国务院有关职务、军委其他成员、监察、司法和检察职务。将省级检察长单列以表达批准任免。 -/
 @[legal_model] inductive Office where
   | cabinet (office : Personnel.Office) | militaryOtherMember
   | supervisionDeputy | supervisionMember | courtDeputy | judge | judicialCommittee | militaryCourtHead
@@ -52,7 +60,8 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   | .provincialProcuratorHead =>
     some ⟨if edition == .amended2018 then 13 else 12,.approveAppointmentOrRemoval,.provincialAppointmentOrRemoval,false⟩
 
-/-- 依据须对应本次人事事项和职务。省级检察长的批准任免须有待批准的任免事项；其他报请程序与个人资格另查法源。 -/
+/-- 依据须对应本次人事事项和职务。省级检察长的批准任免须有待批准的任免事项；其他报请程序与个人资格另查法源。
+route 给出版本化的法定行为、是否闭会及依据类型。若无路线返回 none；有路线但依据缺证则得到待定，不把无路线与事实未知混为一谈。 -/
 @[legal_model] def supported (edition : CommitteeLists.Edition) (actor : OrgId) (office : Office)
     (requested : Action) (recess : FactStatus) (evidence : Basis → FactStatus) : Option FactStatus := do
   let r ← route edition office
@@ -72,6 +81,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
      scopeNote := "仅2018第9项列举的人选；共用route不把其他职务纳入本项。"
      externalFacts := ["闭会及本次人选的总理提名证据。"] }, (route .amended2018)⟩
 
+-- 部长人选路线虽存在且闭会已核定，但总理提名缺证，结果待定。
 example : supported .amended2018 npcscOrgId (.cabinet .minister) .decideCandidate .established (fun _ => .undetermined) = some .undetermined := by decide
 
 /-! ## 第10至13项：其他具体人事路线及历史版 -/
@@ -125,8 +135,11 @@ example : supported .amended2018 npcscOrgId (.cabinet .minister) .decideCandidat
      supporting := [⟨source2004Art67p1Item10,.relatedProvision,"军委人事。"⟩,⟨source2004Art67p1Item11,.relatedProvision,"法院人事。"⟩,
        ⟨source2004Art67p1Item12,.relatedProvision,"检察机关人事。"⟩] }, (route .amended2004)⟩
 
+-- 旧版没有新增的监察委员会副主任任免路线。
 example : route .amended2004 .supervisionDeputy = none := by decide
+-- 2004版省级检察长批准任免位于第12项。
 example : (route .amended2004 .provincialProcuratorHead).map Route.item = some 12 := by decide
+-- 2018新增监察机关项后同一权限移至第13项，不由相同项号确定同一规则。
 example : (route .amended2018 .provincialProcuratorHead).map Route.item = some 13 := by decide
 
 end CnLaw.Semantics.Constitution.CommitteePersonnel

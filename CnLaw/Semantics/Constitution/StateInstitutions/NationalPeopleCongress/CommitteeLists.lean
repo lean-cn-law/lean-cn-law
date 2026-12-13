@@ -6,6 +6,12 @@ import CnLaw.Semantics.Constitutional.Organization.Authority
 - 第65条末款：常委会成员兼职限制。
 - 第67条第6项：监督工作的具体机关；2018年两处均增列监察机关，但类别与具体组织不同。
 只核验各版明列范围，不认定外部任职事实或具体监督行为。
+
+## 版本化名单与不同法律效果
+第65条末款是常委会组成人员兼任机关职务的禁止；第67条第6项是常委会监督工作的明列对象。
+两个名单均在2018年增加监察机关，但一个是职务类别，一个是具体监督机关；不能共用为同一法律后果。
+枚举类型可以覆盖两版全集，按版筛选才是具体条文的范围。兼职前提包含成员及实际任职事实，未知不等于没有兼任。
+回归用2004版与2018版监察类别差异、错误监督机关及缺失任职事实区分范围；名单等价比较允许换序但保留完整成员数。
 -/
 namespace CnLaw.Semantics.Constitution.CommitteeLists
 
@@ -14,6 +20,7 @@ open CnLaw.LawSource (SourceText)
 
 /-! ## 共用类型 -/
 
+/-- 模型只选择2004及2018两个已锚定版本，不能拿旧版名称或现代类别自动推断未建模版本条文。 -/
 @[legal_model] inductive Edition where | amended2004 | amended2018 deriving DecidableEq, Repr
 
 /-- 第65条末款的机关职务类别；跨版全集包含后版新增监察机关，具体版别另行筛选。 -/
@@ -55,7 +62,8 @@ def incompatibilityReading (edition : Edition) : CnLaw.Interpretation.Reading So
   | .amended2004 => [.administration, .adjudication, .prosecution]
   | .amended2018 => [.administration, .supervision, .adjudication, .prosecution]
 
-/-- 常委会成员身份和在相应机关任职须属于同一人在同一时间的事实；此处仅核验第65条明文规定的兼职限制。 -/
+/-- 常委会成员身份和在相应机关任职须属于同一人在同一时间的事实；此处仅核验第65条明文规定的兼职限制。
+检查常委会成员实际兼任某机关职务的前提，并按版本确认类别是否明列禁止。未知职务或事实不能自动形成违法判断。 -/
 @[legal_model] def expressIncompatibility (edition : Edition) (office : Option OfficeClass)
     (member holdsOffice : FactStatus) : FactStatus :=
   let listed := match office with
@@ -78,7 +86,9 @@ def incompatibilityReading (edition : Edition) : CnLaw.Interpretation.Reading So
   ⟨incompatibilityReading .amended2004, expressIncompatibility .amended2004⟩
 
 /-! ### 模型回归 -/
+-- 2018版监察类别列入禁止范围，但实际兼任事实缺失，不能认定违反禁止。
 example : expressIncompatibility .amended2018 (some .supervision) .established .undetermined = .undetermined := by decide
+-- 2004版不含2018年新增监察机关类别，不能以新名单回溯。
 example : expressIncompatibility .amended2004 (some .supervision) .established .established = .negated := by decide
 
 /-! ## 第67条第6项：明列受监督机关（各版共用模型） -/
@@ -105,7 +115,8 @@ def oversightReading (edition : Edition) : CnLaw.Interpretation.Reading SourceTe
     assumptions := ["OversightTarget 表示两版具体受监督机关的并集，不等同于第65条的机关类别。"]
     externalFacts := ["实际行为机关及受监督机关身份。"] }
 
-/-- 按版本给出监督机关名单，2004年不含2018年新增的监察机关。 -/
+/-- 按版本给出监督机关名单，2004年不含2018年新增的监察机关。
+给出对应版别明列监督的机关列表，不是所有依法可受监督组织的全集。 -/
 @[legal_model] def oversightTargets : Edition → List OversightTarget
   | .amended2004 => [.stateCouncil, .militaryCommission, .supremeCourt, .supremeProcuratorate]
   | .amended2018 => [.stateCouncil, .militaryCommission, .supervisionCommission, .supremeCourt,
@@ -128,8 +139,11 @@ def oversightReading (edition : Edition) : CnLaw.Interpretation.Reading SourceTe
   ⟨oversightReading .amended2004, hasListedOversight .amended2004⟩
 
 /-! ### 模型回归 -/
+-- 2018版对应常委会监督国家监察委员会。
 example : hasListedOversight .amended2018 npcscOrgId .supervisionCommission = true := by decide
+-- 2004版在本项没有国家监察委员会，保持历史明列范围。
 example : hasListedOversight .amended2004 npcscOrgId .supervisionCommission = false := by decide
+-- 机关换成全国人大即不属于第67条第6项常委会的模型判断。
 example : hasListedOversight .amended2018 npcOrgId .supervisionCommission = false := by decide
 
 end CnLaw.Semantics.Constitution.CommitteeLists

@@ -7,6 +7,13 @@ import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 - 1982、2004年文本第六、八项与2018年的变化共用一个版本化模型。
 - 第一项依法依据、第八项明文开放范围分别判断；对应其他权力/授权在其他专题。
 不推定具体措施的合法性。
+
+## 国务院职能与版本化范围
+第89条第一至十二项每项有独立的法定动作及对象，执行法律、提案、领导管理、计划预算、外交及其他工作不混同。
+同一 Function 类型包含跨版代表性情形，具体版别 item 才决定明列项号；1990年代等未建模版本不由近似版自动补齐。
+第一项“根据宪法和法律”保留依据参数，缺依据不得认定实际行政措施合法。
+第八项2018年范围改变，不能把2004年“监察”直接保留在2018年国务院名列事项；另行开放授权有独立证据路径。
+回归检验错议案相对机关、生态文明建设的版本变化及监察的删移；历史正文核对不能替代历史 Norm。
 -/
 namespace CnLaw.Semantics.Constitution.CouncilFunctions
 
@@ -17,6 +24,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 不是某一版法条赋予全部职权的结论。
 -/
 
+/-- 只建模1982、2004及2018的明列字样；版本选择由相关法源确定，其他历史版本不在此默认外推。 -/
 @[legal_model] inductive Edition where | enacted1982 | amended2004 | amended2018 deriving DecidableEq, Repr
 
 /-- 国务院第89条明列动作和事项的共用表示；跨版构造子全集不是某一版的授权全集。 -/
@@ -35,7 +43,8 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   | protectOverseasChineseLegitimateInterests | protectReturneeLawfulInterests | protectRelativesLawfulInterests
   deriving DecidableEq, Repr
 
-/-- 核对该版本为指定机关明列的职权；提出议案时还核对受案机关。 -/
+/-- 核对该版本为指定机关明列的职权；提出议案时还核对受案机关。
+结合版别、国务院主体及动作映射到明列第1—12项；none 表示本次输入不属于所引用明列模型范围，不否定其它法源授权。 -/
 @[legal_model] def item (edition : Edition) (actor : OrgId) (action : Function) : Option Nat := do
   guard (actor == stateCouncilOrgId)
   match action with
@@ -87,7 +96,8 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
      conclusion := "行政措施、行政法规、决定、命令四类动作均以宪法和法律为依据。"
      scopeNote := "明列动作不意味着具体措施已有合法依据。" }, functionUniverse.filter (fun a => item .amended2018 stateCouncilOrgId a == some 1)⟩
 
-/-- 第89条第1项规定“根据宪法和法律”。具体行为的依据由调用方提供，机关职权归属不能单独证明个案合法。 -/
+/-- 第89条第1项规定“根据宪法和法律”。具体行为的依据由调用方提供，机关职权归属不能单独证明个案合法。
+只有第一项的动作才参与相应依据事实核验；不由行政措施或行政法规名称推断其已取得宪法法律依据。 -/
 @[legal_model] def firstItemBasis (actor : OrgId) (action : Function) (basis : FactStatus) :=
   (FactStatus.ofBool (item .amended2018 actor action == some 1)).and basis
 

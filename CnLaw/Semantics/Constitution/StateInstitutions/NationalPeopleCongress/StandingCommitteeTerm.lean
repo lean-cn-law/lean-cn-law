@@ -6,6 +6,13 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Con
 - 第65条第二至五款：常委会职务类别（已有真实对照的类型模型）；第六、七款：少数民族适当名额、全国人大选举及罢免权限。
 - 第66条：届期相同、履职延续、委员长和副委员长连续任职限制。
 配套第60条非常情况延任规则；适当性、具体选举事实及连续任职届数另核。
+
+## 组成、任期与个人任职期限
+第65条四类组成职务来自明列原文，不根据类别列表推定实际人数；少数民族适当名额是外部认定的开放条件。
+全国人大选举并有权罢免常委会组成人员，不向常委会自身转移该权限。
+第66条每届任期与全国人大相同，上一届继续履职至下届选出新常委会；
+委员长、副委员长的连续任职不得超过两届与普通委员不同。普通委员不适用本条明确两届上限，不意味其他法律无任何限制。
+回归验证任期相等与不等、未知选举事实、两届临界、三届超限以及普通委员不属于本款限制。
 -/
 namespace CnLaw.Semantics.Constitution.StandingCommitteeTerm
 
@@ -46,10 +53,12 @@ def committeeOfficeReading : CnLaw.Interpretation.Reading SourceText where
   | chair | viceChair | secretaryGeneral | member
   deriving DecidableEq, Repr
 
+/-- 直接绑定四款职务名单并保留逐款来源，使四类职务完整性可以独立核对；不能把四个类别当作四名实际组成人员。 -/
 @[legal_model] def committeeOfficeTypeModel : CnLaw.LegalModel (List Office) :=
   ⟨committeeOfficeReading, [.chair,.viceChair,.secretaryGeneral,.member]⟩
 
 /-! ### 模型回归 -/
+-- 四款明列职务类型的数量为四，不是人员实有总数。
 example : committeeOfficeTypeModel.expected.length = 4 := rfl
 
 /-! ## 第65条第六款：少数民族名额 -/
@@ -65,7 +74,8 @@ def committeeMinorityReading : CnLaw.Interpretation.Reading SourceText where
   scopeNote := "该常委会的代表名额，不直接沿用全国人大代表最低名额。"
   externalFacts := ["常委会实际组成及名额是否适当的核定。"]
 
-/-- 第65条的少数民族代表名额须结合实际分配认定是否适当，条文未给出固定下限或公式。 -/
+/-- 第65条的少数民族代表名额须结合实际分配认定是否适当，条文未给出固定下限或公式。
+只消费已核定的适当性认定，不凭人数或部门最低线自行确定适当。 -/
 @[legal_model] def minorityAllocationCompliance (assessment : CnLaw.Organization.FactStatus) :=
   assessment
 
@@ -73,6 +83,7 @@ def committeeMinorityReading : CnLaw.Interpretation.Reading SourceText where
   ⟨committeeMinorityReading, minorityAllocationCompliance⟩
 
 /-! ### 模型回归 -/
+-- 少数民族适当性未认定，不自动确立满足法定适当名额。
 example : minorityAllocationCompliance .undetermined = .undetermined := by decide
 
 /-! ## 第65条第七款：选举及罢免常委会组成人员 -/
@@ -88,7 +99,8 @@ def committeeElectionReading : CnLaw.Interpretation.Reading SourceText where
   scopeNote := "机关与人员关系，不确认个人资格、投票或个案罢免是否有效。"
   externalFacts := ["选举机关、目标及实际行为。"]
 
-/-- 第65条规定全国人大选举常委会组成人员并有权罢免。此处核对机关关系，投票结果另查。 -/
+/-- 第65条规定全国人大选举常委会组成人员并有权罢免。此处核对机关关系，投票结果另查。
+第65条第七款限定全国人大对其常委会成员的选举及罢免关系，不由常委会自身作相同决定。 -/
 @[legal_model] def electsOrMayRemoveMembers (elector target : CnLaw.Organization.OrgId) : Bool :=
   elector == CnLaw.Semantics.OrganizationAuthority.npcOrgId &&
     target == CnLaw.Semantics.OrganizationAuthority.npcscOrgId
@@ -97,7 +109,9 @@ def committeeElectionReading : CnLaw.Interpretation.Reading SourceText where
   ⟨committeeElectionReading, electsOrMayRemoveMembers⟩
 
 /-! ### 模型回归 -/
+-- 全国人大与其常委会符合选举罢免的相对机关关系。
 example : electsOrMayRemoveMembers npcOrgId npcscOrgId = true := by decide
+-- 将选举罢免者替换为常委会自身不符合本款的机关关系。
 example : electsOrMayRemoveMembers npcscOrgId npcscOrgId = false := by decide
 
 /-! ## 第66条第一款：届期与履职延续 -/
@@ -114,10 +128,12 @@ def committeeTermReading : CnLaw.Interpretation.Reading SourceText where
   supporting := [⟨Congress.source2018Art60p2,.relatedProvision,"非常情况可依法延长本届全国人大届期；实际是否延长须核定。"⟩]
   externalFacts := ["对应两机关实际届期、下届人大是否已经选出新常委会。"]
 
-/-- 第66条第一款以相应全国人大的届期为输入；届期可能依第60条延长。 -/
+/-- 第66条第一款以相应全国人大的届期为输入；届期可能依第60条延长。
+两届长度用同一已核定数值口径比较。相等并不意味着起止日期已得到证明。 -/
 @[legal_model] def sameTerm (committeeTerm congressTerm : Nat) : Bool := committeeTerm == congressTerm
 
-/-- 上一届常委会行使职权至下届全国人大选出新的常委会为止；证据须对应该次选举。 -/
+/-- 上一届常委会行使职权至下届全国人大选出新的常委会为止；证据须对应该次选举。
+下一届全国人大尚未选出新常委会时，原常委会继续行权；选举事实未知则延续判断也未知。 -/
 @[legal_model] def outgoingContinues (nextCongressElectedNewCommittee : CnLaw.Organization.FactStatus) :=
   nextCongressElectedNewCommittee.not
 
@@ -125,8 +141,11 @@ def committeeTermReading : CnLaw.Interpretation.Reading SourceText where
   ⟨committeeTermReading, (sameTerm, outgoingContinues)⟩
 
 /-! ### 模型回归 -/
+-- 两个同口径届期长度相等；未证明实际日期。
 example : sameTerm 6 6 = true := rfl
+-- 五年和六年的不同届期不符合相等条件。
 example : sameTerm 5 6 = false := rfl
+-- 新常委会是否选出未知，上一届履职延续判断保持未知。
 example : outgoingContinues .undetermined = .undetermined := by decide
 
 /-! ## 第66条第二款：委员长、副委员长不得连续任职超过两届 -/
@@ -142,7 +161,8 @@ def committeeTermLimitReading : CnLaw.Interpretation.Reading SourceText where
   scopeNote := "仅该款两类职务和连续任职届数，不推定其他法源无限制。"
   externalFacts := ["实际职务及已经核定的连续任职届数。"]
 
-/-- 第66条第二款的连续任职限制适用于委员长、副委员长。 -/
+/-- 第66条第二款的连续任职限制适用于委员长、副委员长。
+对委员长、副委员长比较连续任职届数是否不超过二；其它职务返回 none 表示本款无明示限制，而非另一种许可。 -/
 @[legal_model] def withinConsecutiveLimit (office : Office) (terms : Nat) : Option Bool :=
   match office with
   | .chair | .viceChair => some (terms ≤ 2)
@@ -152,8 +172,11 @@ def committeeTermLimitReading : CnLaw.Interpretation.Reading SourceText where
   ⟨committeeTermLimitReading, withinConsecutiveLimit⟩
 
 /-! ### 模型回归 -/
+-- 委员长连续两届在该条明示上限内。
 example : withinConsecutiveLimit .chair 2 = some true := by decide
+-- 副委员长三届超过明示上限。
 example : withinConsecutiveLimit .viceChair 3 = some false := by decide
+-- 普通委员没有本款明示两届限制；none 不是无条件连任许可。
 example : withinConsecutiveLimit .member 3 = none := by decide
 
 end CnLaw.Semantics.Constitution.StandingCommitteeTerm

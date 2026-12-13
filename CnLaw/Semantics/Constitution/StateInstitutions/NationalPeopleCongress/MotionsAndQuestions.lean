@@ -6,6 +6,12 @@ import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
 2004及2018年文本按身份、程序、会议及相对机关区分议案与质询。
 不推定某次质询实际提出或相关程序完成。
+
+## 提案权与质询权的范围
+第72条分别规定人大代表及常委会组成人员依法在各自机关职权范围内提出议案。
+第73条限定在全国人大会议期间或常委会会议期间依法律程序提出质询；国务院及各部委是明列受质询机关，
+受质询者须答复。提出行为与答复义务的法律方向不同，不把受质询机关也作为提出权主体。
+会议、身份、程序、实际质询相对机关均须外部核定；形式化不预测答复内容、期限或具体程序。
 -/
 
 namespace CnLaw.Semantics.Constitution.MotionsAndQuestions
@@ -14,13 +20,16 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 第72条：依权限与程序提出议案 -/
 
+/-- 第72、73条按人大代表或常委会组成人员区分提出动作的身份，不代表同一人拥有两种资格。 -/
 @[legal_model] inductive Capacity where | deputy | committeeMember deriving DecidableEq, Repr
 
+/-- 把提出者身份映射到相应机关，仅供核验提出范围与会期条件，不从机关直接推断现实身份。 -/
 def Capacity.body : Capacity → OrgId
   | .deputy => npcOrgId
   | .committeeMember => npcscOrgId
 
-/-- 本议案是否属于相应机关职权范围、是否符合法定程序，由调用方核验。 -/
+/-- 本议案是否属于相应机关职权范围、是否符合法定程序，由调用方核验。
+withinCompetence 和 procedure 分别表示议案在该机关职权范围内及依照法律程序提出；同时要求输入机关与提出者身份对应。 -/
 @[legal_model] def mayPropose (capacity : Capacity) (body : OrgId) (withinCompetence procedure : FactStatus) :=
   FactStatus.all [.ofBool (capacity.body == body), withinCompetence, procedure]
 
@@ -37,6 +46,7 @@ def Capacity.body : Capacity → OrgId
 
 /-! ## 第73条：质询与答复义务 -/
 
+/-- 第73条明列国务院及各部、各委员会，用 other 保留未在本条范围的比较对象。 -/
 @[legal_model] inductive Respondent where
   | stateCouncil | councilMinistry | councilCommission | other
   deriving DecidableEq, Repr
@@ -46,7 +56,8 @@ def Capacity.body : Capacity → OrgId
     (procedure : FactStatus) :=
   FactStatus.all [sitting capacity.body, .ofBool (target != .other), procedure]
 
-/-- 受质询机关负有答复义务。须查明该机关身份以及本质询案实际向其提出的事实。 -/
+/-- 受质询机关负有答复义务。须查明该机关身份以及本质询案实际向其提出的事实。
+实际向哪一机关提出质询是外部事实；只有被质询者与应答者匹配且 addressed 成立，才核验本条对应答义务。 -/
 @[legal_model] def mustAnswer (queried respondent : OrgId) (addressed : FactStatus) :=
   (FactStatus.ofBool (queried == respondent)).and addressed
 

@@ -6,6 +6,13 @@ import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
 2018年文本：计划预算、改变或撤销不适当决定、区划及特别行政区、战争和平与其他职权。
 开放职权的实际依据须外部核对，不由条文兜底自动产生权限。
+
+## 明列职权和剩余事项
+第62条第10、11项审查及批准计划、预算和执行报告；第12项改变或者撤销常委会不适当决定；
+第13、14项批准省级单位建置及决定特别行政区设立制度，第15项决定战争和平问题。
+行为与事项的对应关系为封闭明列，不把“其他职权”混入上述集合。
+第16项的额外权力属于应由最高国家权力机关行使的其他职权，具体事项仍须有相应依据；空证据返回待定而非授权。
+实际计划预算内容、决定不适当的认定、特别行政区制度及决议是否生效不由本模型作出。
 -/
 
 namespace CnLaw.Semantics.Constitution.ListedPowers
@@ -14,6 +21,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 第62条第10—15项：明列职权及行为对象 -/
 
+/-- 第62条第10—15项中的审查、批准、改变、撤销和决定为不同法定动作，不能仅凭同一事项认定所有动作都属于职权。 -/
 @[legal_model] inductive Action where
   | examine | approve | change | revoke | decide
   deriving DecidableEq, Repr
@@ -25,7 +33,8 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   | municipalityEstablishment | sarEstablishment | sarSystem | warAndPeace
   deriving DecidableEq, Repr
 
-/-- 第10至15项明列职权。第12项要求对象确为常委会的决定，其是否不适当另行认定。 -/
+/-- 第10至15项明列职权。第12项要求对象确为常委会的决定，其是否不适当另行认定。
+对 actor、action、subject 联合匹配；仅对常委会决定这个对象行使改变或撤销权时才使用不适当事实，其它明列事项按各自行为判断。 -/
 @[legal_model] def listed (actor : OrgId) (action : Action) (subject : Subject)
     (impropriety : FactStatus) : FactStatus :=
   if some actor != orgIdOfBody .npc then .negated else
@@ -72,7 +81,8 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 第62条第16项：其他职权的依据 -/
 
-/-- 第16项要求有权主体就该具体事项是否应由最高国家权力机关行使作出认定；缺少认定时职权依据待定。 -/
+/-- 第16项要求有权主体就该具体事项是否应由最高国家权力机关行使作出认定；缺少认定时职权依据待定。
+basis 是针对具体 matter 的外部依据评估；即使机关为人大，缺少依据仍不会从第16项自动产生具体权力。 -/
 @[legal_model] def otherPower {Matter : Type} (actor : OrgId) (matter : Matter)
     (basis : Option (Matter → FactStatus)) : FactStatus :=
   let other : ComparisonConditions.Residual Matter :=

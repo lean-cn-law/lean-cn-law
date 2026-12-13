@@ -7,6 +7,14 @@ import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment
 - 第98条：1982、1993、2004、2018版本的地方人大届期。
 - 第99条第一至三款：地方人大职权及各款的地域、主体、依法等条件。
 第100条的不抵触条件在 LocalLegislation 中另行建模；个案事实及有关授权须另核。
+
+## 法定分类、版本与外部事实
+第97条按条文明列的九类地方行政单位区分直接与下一级人大选举；设区的市和不设区的市必须区分。
+第98条不复用选举方式推导届期：1982年县为三年、1993年改为五年，乡镇仍三年，2004年统一五年；
+2018年保留。1993年“市”映射至现有两类市为已说明的建模读法，不宣称独立历史抽取已覆盖。
+第99条的三款分别处理本行政区域、依法权限、县级以上审查批准、同级常委会不适当决定以及民族乡具体措施。
+输入中的地域、法定权限、同级、不适当和适合民族特点均针对同一实际事项，未知必须保留待定。
+局部例子证明县届期跨版变化、两类市选举方式不同，以及审查预算、改变决定在条件缺失时不自动成立。
 -/
 namespace CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers
 
@@ -14,6 +22,7 @@ open CnLaw CnLaw.Organization
 
 /-! ## 共用类型（非独立法律判断） -/
 
+/-- 第97、98条共享的九类行政层级。设区市与不设区市、乡与民族乡分为不同构造子，供选择方法和历史届期使用。 -/
 @[legal_model] inductive District where
   | province | municipality | dividedCity | county | undividedCity | municipalDistrict
   | township | ethnicTownship | town
@@ -39,6 +48,7 @@ open CnLaw CnLaw.Organization
 /-! ## 第97条第一款：代表选举方式 -/
 
 
+/-- 按第97条后半句保留六类直接选举单位，不能把设区市加入；选民资格由选举法及具体事实另外认定。 -/
 @[legal_model] def directDistricts : List District := [.county,.undividedCity,.municipalDistrict,.township,.ethnicTownship,.town]
 
 /-- 第97条第一款明列由下一级人大选举代表的地方层级，仅列举该条所称类别。 -/
@@ -90,12 +100,15 @@ def electionMethodReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceT
 
 /-! ### 模型回归 -/
 
+-- 设置区的市走下一级人大选举路径，避免把所有市视为直接选举。
 example : electionMethod .dividedCity = .lowerCongress := by decide
+-- 不设区的市走直接选举路径；共同的“市”后缀不足以确定方式。
 example : electionMethod .undividedCity = .direct := by decide
 
 /-! ## 第97条第二款：名额与产生办法 -/
 
 
+/-- 第97条第二款把名额和产生办法两个事项转交法律规定，类型列表不包含名额数字或选举程序细节。 -/
 @[legal_model] def statutoryElectionMatters : List ElectionMatter := [.allocation,.method]
 
 @[legal_source] def electionMattersScopeSource : CnLaw.LawSource.SourceText where
@@ -113,6 +126,7 @@ def electionMattersReading : CnLaw.Interpretation.Reading CnLaw.LawSource.Source
 
 /-! ### 模型回归 -/
 
+-- 第二款恰好列出名额与产生办法两个依法规定事项。
 example : statutoryElectionMatters = [.allocation,.method] := by decide
 
 /-! ## 第98条：各版届期（共用计算、不共用版别法源） -/
@@ -193,15 +207,19 @@ def termReading (e : Edition) : CnLaw.Interpretation.Reading CnLaw.LawSource.Sou
 
 /-! ### 模型回归 -/
 
+-- 1982年县届期三年，不能将现行五年规则倒投旧版。
 example : termYears .enacted1982 .county = 3 := by decide
+-- 1993修正后县届期五年，而非仍按1982年间接或直接选举推导。
 example : termYears .amended1993 .county = 5 := by decide
+-- 2004统一五年后乡人大同样五年。
 example : termYears .amended2004 .township = 5 := by decide
 
 /-! ## 第99条第一至三款：分别限定的地方人大职权（共用三态模型） -/
 
 
 /-- 各事实对应同一拟议行为。第99条的条件按各款分别规定；
-不适当、同级、行政区域、依法权限以及适合民族特点均须外部核定。 -/
+不适当、同级、行政区域、依法权限以及适合民族特点均须外部核定。
+inRegion 表示行为涉及本行政区域，legalPower 表示对应行为具备法定权限，sameLevel 与 inappropriate 是本级常委会决定监督的两个前提，suitable 限民族乡具体措施。模型按不同行为使用相应参数，而不是把所有前提套用每款。 -/
 @[legal_model] def competence (f : Function) (level : Option Level) (district : Option District)
     (inRegion legalPower sameLevel inappropriate suitable : FactStatus) : FactStatus :=
   let countyPlus := requiresStandingCommittee .congress level
@@ -257,8 +275,11 @@ def budgetReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText wher
 
 /-! ### 模型回归 -/
 
+-- 县级、同级等部分事实已知时，仍缺乏不适当认定，本项不能默认为可撤销。
 example : competence .revokeCommitteeDecision (some .county) none .undetermined .undetermined .established .undetermined .undetermined = .undetermined := by decide
+-- 即便层级和地域适当，依法权限未经认定，不自动满足通过决议的条件。
 example : competence .passResolution (some .county) none .established .undetermined .undetermined .undetermined .undetermined = .undetermined := by decide
+-- 预算审查批准须对应本行政区域；未知地域不自动成立。
 example : competence .approveBudget (some .county) none .undetermined .undetermined .undetermined .undetermined .undetermined = .undetermined := by decide
 
 end CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers

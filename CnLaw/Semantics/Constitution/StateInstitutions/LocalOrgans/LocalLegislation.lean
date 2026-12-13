@@ -7,6 +7,14 @@ import CnLaw.Semantics.Constitutional.Legislation.LocalLegislation
 - 2004年文本第一款及2018年文本第一、二款：地方性法规制定权、不抵触条件、备案与批准。
 - 2018年修正案第47条增列设区的市地方性法规制定权。
 - 配套来源：2023年立法法第11、80、81、82条中的普通地方立法权限；复用既有模型，不覆盖该法全部程序。
+
+## 法律版本、权限和程序分层
+2004年第100条与2018年第一款的省级地方立法规则分别留存；2018年新增第二款设区的市规则。
+模型仅核对所引条文中的主体和不抵触范围：省级与设区的市所需比较的上位法不完全相同。
+备案和批准不是相互替代的程序，设区的市须由省级人大常委会批准后施行；事实未知时不得推断程序已完成。
+普通地方立法的事项、权限及“法律另有规定”由2023年立法法规则补充，桥接复用原有计算而非复制规则；
+适用法律的版本与具体地方需要、抵触认定及程序状态均需外部核实。回归区分旧版未明列、新版依法可能成立和程序缺证。
+本模块不判断历史上全部地方立法授权，也不否定其他法律规定的特定权限。
 -/
 namespace CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation
 
@@ -15,6 +23,7 @@ open DeputiesAndPowers (Edition)
 
 /-! ## 共用类型（非独立法律判断） -/
 
+/-- 按第100条明列的省级相关范围及设区的市区分输入；省类用语的具体行政区事实须另核。 -/
 @[legal_model] inductive Region where | province | municipality | dividedCity deriving DecidableEq
 
 /-- 第100条地方性法规的制定主体类别，具体授权须依相应法律。 -/
@@ -45,14 +54,16 @@ open DeputiesAndPowers (Edition)
 @[legal_model] def requiredProcedure (region : Region) : Procedure :=
   if region == .dividedCity then .provincialApprovalBeforeEffect else .fileWithNationalSC
 
-/-- 仅核验本条明列制定权限及不抵触条件。相应法源的抵触认定须由外部证据提供。 -/
+/-- 仅核验本条明列制定权限及不抵触条件。相应法源的抵触认定须由外部证据提供。
+先按版本与主体判断条文明列范围，再要求各项不抵触证据；设区的市的依法条件单独输入。不抵触事实未知不推出合法。 -/
 @[legal_model] def competence (edition : Edition) (region : Region) (body : Body)
     (compatible : HigherSource → FactStatus) (statutoryScope : FactStatus) : FactStatus :=
   FactStatus.all ([.ofBool ((expressRegions edition).contains region && expressBodies.contains body),
     if region == .dividedCity then statutoryScope else .established] ++
     (superiorSources region).map compatible)
 
-/-- 第2款生效前的批准由本省、自治区常委会作出；第1款备案另行核查。 -/
+/-- 第2款生效前的批准由本省、自治区常委会作出；第1款备案另行核查。
+按第100条区分省级备案及市级批准后施行。两个输入都描述本次法规的事实；非相关程序不能替代应满足的程序。 -/
 @[legal_model] def proceduralCompliance (region : Region) (filedWithNationalSC approvedByOwnProvincialSCBeforeEffect : FactStatus) :=
   match requiredProcedure region with
   | .fileWithNationalSC => filedWithNationalSC
@@ -114,17 +125,22 @@ def historicLocalRegionsReading : CnLaw.Interpretation.Reading CnLaw.LawSource.S
 
 /-! ### 模型回归 -/
 
+-- 2004年该条未明列设区的市权限，不能自动套用2018新增第二款。
 example : competence .amended2004 .dividedCity .congress (fun _ => .established) .established = .negated := by decide
+-- 2018年设区的市虽已纳入条文范围，但本省地方性法规的不抵触事实未经认定，结果仍待定。
 example : competence .amended2018 .dividedCity .congress
   (fun s => if s == .provincialRegulation then .undetermined else .established) .established = .undetermined := by decide
+-- 已备案不等于省级常委会已经批准，批准未知就不能认定市级法规程序完成。
 example : proceduralCompliance .dividedCity .established .undetermined = .undetermined := by decide
+-- 主体和版本符合时仍缺依法权限，模型保持未定。
 example : competence .amended2018 .dividedCity .congress (fun _ => .established) .undetermined = .undetermined := by decide
 
 /-! ## 第100条与2023年立法法：普通地方立法权限的配套解释 -/
 
 
 /-- 2023年立法法的普通地方立法模型同时包含更多法定条件。
-这里仅说明在该法已核定具备普通立法权限时，可满足本条相应兼容条件的布尔部分。 -/
+这里仅说明在该法已核定具备普通立法权限时，可满足本条相应兼容条件的布尔部分。
+使用配套立法法模型核对普通地方立法权限；LocalFacts 含需要、规范相容及特别规定等，不从宪法条文直接猜测其值。 -/
 @[legal_model] def statutoryCompetence (region : Region) (facts : Legislation.LocalLegislation.LocalFacts) :=
   Legislation.LocalLegislation.ordinaryLocalCompetence
     (if region == .dividedCity then .city else .province) facts
@@ -179,6 +195,7 @@ def ordinaryLocalLawBridgeReading : CnLaw.Interpretation.Reading CnLaw.LawSource
 
 /-! ### 模型回归 -/
 
+-- 对任意给定地方事实，将立法法第11条保留事项设为真时，设区的市普通立法权限必为否；直接复用既有排除定理。
 example (facts : Legislation.LocalLegislation.LocalFacts) :
     statutoryCompetence .dividedCity {facts with art11Reserved := true} = false := by
   exact Legislation.LocalLegislation.reserved_matter_excluded .city facts

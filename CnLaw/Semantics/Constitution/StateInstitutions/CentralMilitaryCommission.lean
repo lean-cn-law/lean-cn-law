@@ -8,6 +8,13 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Sta
 
 第93条分别涉及机关定位、职务组成、主席负责制与届期；第94条明列负责对象。
 1982、2004及2018年正文相同；历史正文见证不等于历史抽取核验。
+
+## 法律含义与核验边界
+第93条中的领导全国武装力量、主席负责制、委员会组成及届期属于不同规范命题。
+组成名单的“主席”是单数职务表述，本模型采用一席的普通文义解释；“若干”只表达未确定数量，不补写人数。
+第94条明示主席向全国人大和常委会负责。与国务院第92条明列“负责并报告工作”相比，这里没有把报告义务纳入本条模型；
+不据此否定其他法源可能规定报告义务。有关真实人员、人数、任职及具体职权均需外部证据。
+回归以主席对人大负责和总理不属于本条责任主体为对照；1982、2004、2018正文见证不等同于旧版结构化数据审核。
 -/
 
 namespace CnLaw.Semantics.Constitution.CentralMilitaryCommission
@@ -16,6 +23,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 第93条第1款：机关定位 -/
 
+/-- 第93条第一款只把领导全国武装力量的机关确定为中央军委；此识别不是对任何具体命令、个人职权或行动条件的授权。 -/
 @[legal_model] def leadershipHolder : CommitteeLists.OversightTarget := .militaryCommission
 
 @[legal_source] def source2018Art93p1 : CnLaw.LawSource.SourceText where
@@ -30,6 +38,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 第93条第2—5款：组成人员与人数表述 -/
 
+/-- 第93条第二至五款所列的三个职务类别：主席、副主席、委员。类型不含实际任职人，人数另由数量表述记录。 -/
 @[legal_model] inductive Seat where | chair | viceChair | member deriving DecidableEq
 
 /-- 第93条第3—5款的数量表述：一席为单数职务的模型读法，若干不设定具体人数。 -/
@@ -54,6 +63,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 第93条第6款：主席负责制 -/
 
+/-- 主席负责制中的负责职务是中央军委主席；不要与国务院总理负责制混用。 -/
 @[legal_model] def responsibleOffice : Personnel.Office := .militaryChair
 
 @[legal_source] def source2018Art93p6 : CnLaw.LawSource.SourceText where
@@ -82,14 +92,16 @@ abbrev sameTerm := StandingCommitteeTerm.sameTerm
 
 /-! ## 第94条：负责对象与义务范围 -/
 
-/-- 第94条明列两个负责对象；本条未规定报告工作的义务，其他法源另查。 -/
+/-- 第94条明列两个负责对象；本条未规定报告工作的义务，其他法源另查。
+仅当输入职务为军委主席时返回第94条两项负责对象；其它职务的空名单只表示不由本条明列。 -/
 @[legal_model] def answerableTo (office : Personnel.Office) : List OrgId :=
   if office == responsibleOffice then [npcOrgId,npcscOrgId] else []
 
 /-- 负责与报告工作是可区分的义务类型；第94条只明列前者。 -/
 @[legal_model] inductive Duty where | responsibility | reporting deriving DecidableEq
 
-/-- 限定为第94条明文的义务类型。其他法源中的义务另行核对。 -/
+/-- 限定为第94条明文的义务类型。其他法源中的义务另行核对。
+在本条列明的负责对象中仅返回负责义务，不返回报告工作义务；受任职、相对机关的实际事实约束。 -/
 @[legal_model] def expressDuties (office : Personnel.Office) (recipient : OrgId) : List Duty :=
   if (answerableTo office).contains recipient then [.responsibility] else []
 
@@ -111,8 +123,10 @@ abbrev sameTerm := StandingCommitteeTerm.sameTerm
 
 /-! ## 模型回归 -/
 
+-- 第94条第一正例：军委主席对全国人大承担本条明示负责义务，不增加报告义务。
 example : expressDuties .militaryChair npcOrgId = [.responsibility] := by decide
 
+-- 相同相对机关但职务换为总理，不能适用第94条；这不否定总理依其他条款承担责任。
 example : expressDuties .premier npcOrgId = [] := by decide
 
 end CnLaw.Semantics.Constitution.CentralMilitaryCommission

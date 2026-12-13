@@ -8,6 +8,14 @@ import CnLaw.Semantics.Shared.OpenEnumeration
 机关性质、国家立法权、宪法解释与实施监督及法律解释，以及国务院另行授予的职权。
 有权解释的程序、生效与具体授权另查；不把明列职权当作个案事实。
 法源：https://www.cac.gov.cn/2018-03/22/c_1122572643.htm
+
+## 阅读导航与解释层次
+第57、58条分别处理机关性质、常设关系和国家立法权归属；组织标识来自既有立法机关模型，
+不能由机关相同推定第67条各项具体职权相同。第67条第一项同时含解释宪法和监督实施，第四项只列解释法律。
+解释事项的类型化投影与既有有权解释组件相衔接；关于主体的定理不证明某一文件已经依法通过且生效。
+第89条第18项的“其他职权”以全国人大或常委会实际另行授予为依据。模型先核对具名授权、授予人和受授人，
+再交既有权限内核判断事项、期限及地域。授权记录缺失、重号或请求机关错误时，不凭兜底产生权力。
+本文件证明三类区分：立法机关范围、同机关不同解释事项以及缺授权不得认定。
 -/
 namespace CnLaw.Semantics.Constitution
 
@@ -16,7 +24,8 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-! ## 第57条：最高权力机关及其常设机关 -/
 
 
-/-- 2018年修正文本第57条的两个组织定位，复用立法机关与组织标识的既有映射。 -/
+/-- 2018年修正文本第57条的两个组织定位，复用立法机关与组织标识的既有映射。
+第57条“最高国家权力机关”以全国人大机关标识判定；常委会虽是其常设机关，但在此不与全国人大相等。 -/
 @[legal_model] def highestOrganOfStatePower (actor : OrgId) : Prop := some actor = orgIdOfBody .npc
 
 /-- 第57条所定常设关系，区分全国人大与其常委会；不从常设地位推导全部职权。 -/
@@ -49,6 +58,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
      conclusion := "全国人大与常委会均行使国家立法权。"
      scopeNote := "机关归属；制定修改具体法律的范围及程序由相关法源另行判断。" }, exercisesStateLegislativePower⟩
 
+/-- 双向刻画第58条模型中的国家立法权主体恰为人大或常委会。它不证明一类法律的制定权必然归于某个机关。 -/
 theorem stateLegislativePower_iff (actor : OrgId) :
     exercisesStateLegislativePower actor ↔ actor = npcOrgId ∨ actor = npcscOrgId := by
   simp [exercisesStateLegislativePower, highestOrganOfStatePower, orgIdOfBody]
@@ -106,12 +116,15 @@ theorem stateLegislativePower_iff (actor : OrgId) :
    ([.interpretConstitution,.superviseImplementation,.interpretStatute] : List StandingCommitteeFunction).filter
      (fun f => f.item == 4)⟩
 
+/-- 对每一个建模内的三项职能，机关判定等价于常委会标识；职权对象及行权条件由其他模型限定。 -/
 theorem holdsArt67Function_iff (actor : OrgId) (f : StandingCommitteeFunction) :
     holdsArt67Function actor f ↔ actor = npcscOrgId := by simp [holdsArt67Function, orgIdOfBody]
 
+/-- 第四项法律解释与第一项宪法解释和实施监督的类型投影不同；该等价只 涉及本文件三种职能。 -/
 theorem statutoryInterpretation_iff (f : StandingCommitteeFunction) :
     f.interpretiveMatter = some .statuteMeaning ↔ f.item = 4 := by cases f <;> decide
 
+/-- 把输入解释授权的机关和事项替换为常委会及制定法含义，内核主体能力判定成立；不证明原输入授权有效。 -/
 theorem statutoryInterpretation_competent (a : InterpretiveAuthority.InterpretiveAuthorization) :
     StandingCommitteeFunction.interpretStatute.interpretiveMatter.map (fun m =>
       InterpretiveAuthority.competentOn { a with issuer := .npcStanding, matter := m }) =
@@ -158,16 +171,19 @@ theorem statutoryInterpretation_competent (a : InterpretiveAuthority.Interpretiv
      externalFacts := ["具体授权档案及外部事实依据。"] },
    (assessArt89Grant, art89AdjustmentEvidence, art89OtherPower)⟩
 
+/-- 空授权档案不能解析具名决定；因此即便有请求及机关表也不产生权限结论。 -/
 theorem art89Grant_missing (orgs : List OrgRecord) (id : String) (request : AuthorityRequest) :
     assessArt89Grant [] orgs id request = none := by
   unfold assessArt89Grant
   split <;> rfl
 
+/-- 若实际请求主体并非国务院，本条路径失败，不能把国务院授权授予另一个机关。 -/
 theorem art89Grant_wrongActor (archive : List AuthorityGrant) (orgs : List OrgRecord)
     (id : String) (request : AuthorityRequest) (h : request.actor ≠ stateCouncilOrgId) :
     assessArt89Grant archive orgs id request = none := by
   simp [assessArt89Grant, h]
 
+/-- 兜底评价为成立当且仅当外部认定明确成立；此定理没有建立取得该项认定的事实。 -/
 theorem art89OtherPower_established_iff (e : Option FactStatus) :
     art89OtherPower e = .established ↔ e = some .established := by
   cases e with

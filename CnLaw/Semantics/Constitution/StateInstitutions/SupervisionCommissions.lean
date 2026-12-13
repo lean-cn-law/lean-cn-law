@@ -18,6 +18,13 @@ import CnLaw.Semantics.Constitutional.Organization.Authority
 建模边界：条文沿革只表示已核实的两个变动，不声称完整编码第52条的全部修正动作。
 设立机关不能自行推出具体监察权限；权限事项、地域、行权程序及适用法律需另有法源。
 历史正文已用于版本见证，但未取得经审核的历史结构化 Norm，不将文本见证写成完整对照。
+
+## 版本选择和证明的精确范围
+2018年修正案第52条的增加章节动作与旧法院条款被移至第129条须分别记录；
+同一条号在新版含义已经变化，不能仅凭数字相同建立继受关系。与旧法院条款区分的新增第124条首款不具有该旧前驱。
+版本定理在3月10日与11日边界核对旧新版本，非关于每个历史版本的选择完备性定理。
+第124条主任届期模型以实际已核定的层级和届数为输入，国家监察委员会主任还受连续两届限制；
+地方主任未在本款获得同样明文限制，不表示其他法律均无此类规定。具体监察权限须另查普通法律。
 -/
 namespace CnLaw.Semantics.Constitution.SupervisionCommissions
 
@@ -25,18 +32,22 @@ open CnLaw CnLaw.DatedReference CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 第124条第1款：监察机关设立与旧法院条款移位 -/
 
+/-- 以2004年修正文本为此前版本见证，失效边界为2018年修正案施行日期；不声称这是此前全部历史版本。 -/
 def before2018 : ExternalEdition :=
   ⟨"constitution", "constitution_2004", 20040314, some (20180311, .superseded),
     "https://www.gjxfj.gov.cn/gjxfj/fgwj/flfg/webinfo/2004/03/1601761496924922.htm"⟩
 
+/-- 2018年3月11日修正文本是所核验的新版本。此来源和具体普通法律的生效日期分别处理。 -/
 def after2018 : ExternalEdition :=
   ⟨"constitution", "constitution_2018", 20180311, none,
     "https://www.cac.gov.cn/2018-03/22/c_1122572643.htm"⟩
 
+/-- 条款地址由具体版本、条号及第一款路径组成；2004第124条与2018第124条由不同版本区分。 -/
 def firstParagraph (edition : ExternalEdition) (article : Nat) : ProvisionAddr :=
   ⟨edition.editionId, ⟨article, 0⟩, [1]⟩
 
-/-- 第52条的两项可追踪变动：原法院条文移位（保留其后继），以及监察机关设立条文新增。 -/
+/-- 第52条的两项可追踪变动：原法院条文移位（保留其后继），以及监察机关设立条文新增。
+事件仅记录旧法院条款移至129和新监察条款首款增设这两个已核实变化，非整个修正案的完整动作列表。 -/
 @[legal_model] def amendment : ExternalAmendmentEvent :=
   { id := "constitution-2018-amendment-52", decided := 20180311, effective := 20180311
     source := "https://www.cac.gov.cn/2018-03/11/c_1122521245.htm"
@@ -85,7 +96,8 @@ theorem courtRenumbering : amendment.successors (firstParagraph before2018 124) 
   | national | local
   deriving DecidableEq, Repr
 
-/-- 第124条主任任期与本级人大相同，国家监察委员会主任连续任职另受两届限制。 -/
+/-- 第124条主任任期与本级人大相同，国家监察委员会主任连续任职另受两届限制。
+level 确定国家或地方层级，directorTerm、congressTerm 采用同一届期长度口径，consecutiveTerms 表示已核定的连续届数。只有国家层级附两届限制。 -/
 @[legal_model] def directorTermWithinArt124 (level : Level) (directorTerm congressTerm consecutiveTerms : Nat) : Prop :=
   directorTerm = congressTerm ∧ (level = .national → consecutiveTerms ≤ 2)
 
