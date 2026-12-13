@@ -29,27 +29,68 @@ private theorem identifiedPowers :
     CnLawNational.N.Constitution.S001.items, List.filter_append]
   exact ⟨rfl, rfl, rfl⟩
 
+-- Exact date-specific organization record for a reviewed candidate; an unrecognized name
+-- requires review. The source alone supplies neither the legal grant nor the case facts.
+private def actorEvidence (power : Option (String × String × String)) (candidate : OrgId)
+    (day : Nat) : FactStatus :=
+  match power, resolveOrgAt empiricalOrgs candidate day with
+  | some (who, _, _), .active record => FactStatus.ofBool (who == record.name)
+  | _, _ => .undetermined
+
+private def compareArt67 (power : Option (String × String × String)) (actor : OrgId)
+    (f : StandingCommitteeFunction) : FactStatus :=
+  let scope := match power with
+    | some (_, what, _) => FactStatus.ofBool (what == match f with
+      | .interpretStatute => "解释法律"
+      | .interpretConstitution | .superviseImplementation => "解释宪法，监督宪法的实施")
+    | none => .undetermined
+  letI : Decidable (holdsArt67Function actor f) := by unfold holdsArt67Function; infer_instance
+  (actorEvidence power actor 20180311).and
+    ((FactStatus.ofBool (decide (holdsArt67Function actor f))).and scope)
+
+example : compareArt67 statutePower npcscOrgId .interpretStatute = .established ∧
+    compareArt67 constitutionPower npcscOrgId .interpretConstitution = .established ∧
+    compareArt67 constitutionPower npcscOrgId .superviseImplementation = .established ∧
+    compareArt67 constitutionPower npcscOrgId .interpretStatute = .negated ∧
+    compareArt67 statutePower stateCouncilOrgId .interpretStatute = .negated ∧
+    compareArt67 none npcscOrgId .interpretStatute = .undetermined := by
+  rw [identifiedPowers.1, identifiedPowers.2.1]
+  decide
+
 example : holdsArt67Function npcscOrgId .interpretStatute ∧
     ¬ holdsArt67Function stateCouncilOrgId .interpretStatute := by
   simp only [holdsArt67Function_iff]
   decide
 
-private def caseResult (inZone : FactStatus) : CaseApplicability :=
+private def caseResult (inZone : FactStatus) (matter := "bookkeeping_agency_approval") : CaseApplicability :=
   evaluateProvisionWithAdjustments (fun _ => false) [] accountingLawEmpiricalWindows
       empiricalOrgs empiricalTerritories empiricalTerritoryRelations
-      [(ftzAccounting2017Adj, ⟨20220501, "bookkeeping_agency_approval", inZone, []⟩)]
+      [(ftzAccounting2017Adj, ⟨20220501, matter, inZone, []⟩)]
       "accounting_law_2017" ⟨36, 0⟩ [1] 20220501
 
-example : art89OtherPower (some (art89AdjustmentEvidence (caseResult .established))) = .established := by
+private def compareArt89 (power : Option (String × String × String))
+    (evidence : Option FactStatus) : FactStatus :=
+  (actorEvidence power stateCouncilOrgId 20220501).and (art89OtherPower evidence)
+
+example : compareArt89 additionalPower (some (art89AdjustmentEvidence (caseResult .established))) =
+    .established := by
+  rw [identifiedPowers.2.2]
   unfold caseResult
   rw [ftz_2021_empirical_accounting_two_editions_and_isolation.2.2.2.2.2.1]
   rfl
 
-example : art89OtherPower (some (art89AdjustmentEvidence (caseResult .undetermined))) = .undetermined := by
+example : compareArt89 additionalPower (some (art89AdjustmentEvidence (caseResult .undetermined))) =
+    .undetermined := by
+  rw [identifiedPowers.2.2]
   unfold caseResult
   rw [ftz_2021_empirical_accounting_two_editions_and_isolation.2.2.2.2.2.2.2.1]
   rfl
 
-example : art89OtherPower none = .undetermined := rfl
+example : compareArt89 additionalPower none = .undetermined ∧
+    compareArt89 additionalPower (some (art89AdjustmentEvidence (caseResult .established "other"))) =
+      .undetermined ∧
+    compareArt89 statutePower (some .established) = .negated := by
+  rw [identifiedPowers.2.2, identifiedPowers.2.1]
+  decide
 
 end NormSemanticsPilot.ConstitutionSemantics
