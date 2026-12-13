@@ -87,7 +87,7 @@ theorem uav_approved_or_outside_not_violation (n o c : FactStatus) :
 /-! ## 第40条：陆地国界附近永久性建筑物 -/
 
 @[legal_source] def constructionSource : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_050", "2022-01-01", ⟨40, 0⟩, "0"⟩
+  provision := ⟨.registered "cn_02_050", "2022-01-01", ⟨40, 0⟩, "1"⟩
   quotation := "任何组织或者个人未经有关主管部门批准不得在陆地国界附近修建永久性建筑物。"
 
 /-- 未经批准在陆地国界附近修建永久性建筑物即构成本条违规。 -/

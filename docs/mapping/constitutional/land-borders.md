@@ -10,10 +10,10 @@
 | --- | --- | --- |
 | 第34条第2款 | 进入界河（江、湖）活动须同时满足批准或备案、向公安机关报告、接受查验；进入成立而任一必经步骤被否定即构成本款违规，步骤未核定时合规与违规均未定。 | `boundaryRiverEntryCompliant_iff`、`boundaryRiverEntryViolation_iff`、`boundaryRiverEntry_boundary` |
 | 第39条第2款 | 陆地国界附近操控无人驾驶航空器或参照管理飞行器须经有关主管机关批准；无批准操控构成本款违规，已批准或不在附近不构成本款违规。 | `uavOperationViolation_iff`、`uav_approved_or_outside_not_violation` |
-| 第40条 | 未经有关主管部门批准在陆地国界附近修建永久性建筑物构成本条违规；已批准不构成本条违规。 | `unauthorizedConstruction_iff`、`construction_approved_not_violation` |
+| 第40条第1款 | 未经有关主管部门批准在陆地国界附近修建永久性建筑物构成本条违规；已批准不构成本条违规。 | `unauthorizedConstruction_iff`、`construction_approved_not_violation` |
 | 第41条第1-2款 | 第1款禁止在陆地国界附近以列举或类似方式从事危害国家安全或影响我国与邻国友好关系的活动。第2款要求个人将打捞/捡拾的可疑漂流物、空飘物等及时上交，不得擅自处理；未及时上交或擅自处理之一成立即违规。 | `harmfulBorderActivity_iff`、`suspiciousItemViolation_iff`、`suspiciousItem_boundary` |
 | 第57条第2款 | 违反第34条第2款或第41条规定之一触发本款。一般情形为警告或2000元以下罚款；情节严重为5日以下拘留或2000元以上1万元以下罚款。情节严重未核定时两档均不确定。 | `art57_2_trigger_iff`、`art57_2_tier_iff`、`art57_2_tier_exclusive`、`art57_2_amount_boundaries`、`art57_2_serious_undetermined` |
-| 第58条第2款 | 违反第40条触发责令停止违法行为、恢复原状。个人/非单位一般档5000元以上2万元以下，严重档2万元以上5万元以下；单位档5万元以上20万元以下。 | `art58_2_stopRestore_iff`、`art58_2_tier_iff`、`art58_2_tiers_exclusive`、`art58_2_amount_boundaries` |
+| 第58条第2款 | 违反第40条第1款触发责令停止违法行为、恢复原状。个人/非单位一般档5000元以上2万元以下，严重档2万元以上5万元以下；单位档5万元以上20万元以下。 | `art58_2_stopRestore_iff`、`art58_2_tier_iff`、`art58_2_tiers_exclusive`、`art58_2_amount_boundaries` |
 | 第58条第3款 | 违反第34条第2款、第39条第2款或第41条之一，且工具用于实施该违规行为的，可以收缴工具；“还可以”为裁量权限，不等于必须收缴。 | `art58_3_trigger_iff`、`toolConfiscationMayApply_iff`、`toolConfiscation_boundary` |
 
 **合成对照。** 未经批准/备案进入界河活动但已向公安机关报告并接受查验：构成第34条第2款违规，可触发第57条第2款；工具用于实施该违规时可触发第58条第3款收缴权限，工具事实未核定则权限待定（`riverEntry_synthesis`）。未经批准在陆地国界附近修建永久性建筑物，责任主体为个人且情节非严重：触发责令停止/恢复原状与第58条第2款一般罚款档，不触发第57条第2款（`construction_synthesis`）。
