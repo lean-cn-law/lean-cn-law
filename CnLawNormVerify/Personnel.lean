@@ -1,5 +1,5 @@
 import CnLawNormVerify.Pilot
-import CnLaw.Semantics.Constitution.Personnel
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 
 /-! Reviewed 2018 personnel clauses. Item labels in the source quotation identify the
 record independently of generated list order. Decode the extracted fields separately. -/

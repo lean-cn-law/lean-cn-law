@@ -1,6 +1,6 @@
-import CnLaw.Semantics.Constitution.ListedPowers
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers
 import CnLawNormVerify.Pilot
-import CnLaw.Semantics.Constitution.LegislativePowers
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.LegislativePowers
 
 namespace NormSemanticsPilot.LegislativeFixtures
 open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority

@@ -1,5 +1,5 @@
-import CnLaw.Semantics.Constitution.CommitteeDecisions
-import CnLaw.Semantics.Constitution.CouncilFunctions
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions
+import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions
 
 /-! 宪法第89条第13至17项。依次核验文件监督、行政区划、局部紧急状态和行政人事。
 第18项的个别授权另见 `assessArt89Grant`。 -/

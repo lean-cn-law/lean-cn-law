@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Constitution.InstitutionalPowers
+import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
 /-! 2018年第67条第14至17项对应2004年第13至16项。此处建模作出决定、规定制度的职权，具体授勋或任命及事项分类另需证据。 -/
 namespace CnLaw.Semantics.Constitution.CommitteeDistinctions

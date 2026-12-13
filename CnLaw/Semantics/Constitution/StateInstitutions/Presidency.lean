@@ -1,5 +1,5 @@
-import CnLaw.Semantics.Constitution.Personnel
-import CnLaw.Semantics.Constitution.StandingCommitteeTerm
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
 
 /-! 宪法第79至84条。第79条分别规定选举资格和任期；第80条所列行为须有相应机关的决定。 -/
 namespace CnLaw.Semantics.Constitution.Presidency

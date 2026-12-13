@@ -1,5 +1,5 @@
 import CnLawNormVerify.Pilot
-import CnLaw.Semantics.Constitution.StandingCommitteeTerm
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
 
 namespace NormSemanticsPilot.CommitteeTermFixtures
 open CnLaw CnLaw.Organization CnLaw.Semantics.Constitution.StandingCommitteeTerm

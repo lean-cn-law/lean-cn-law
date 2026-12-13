@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Constitution.InstitutionalPowers
+import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
 /-! 宪法第89条第1至12项。按指定版本核对明列职权；个案措施的效力另行判断。第18项的另行授权由 `assessArt89Grant` 核验。 -/
 namespace CnLaw.Semantics.Constitution.CouncilFunctions

@@ -1,5 +1,5 @@
-import CnLaw.Semantics.Constitution.Personnel
-import CnLaw.Semantics.Constitution.StandingCommitteeTerm
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
 
 /-! 宪法第85至88条（1982、2004及2018年正文）。组成按职务列举；具体任职以及副总理、国务委员的人数另查。 -/
 namespace CnLaw.Semantics.Constitution.StateCouncil

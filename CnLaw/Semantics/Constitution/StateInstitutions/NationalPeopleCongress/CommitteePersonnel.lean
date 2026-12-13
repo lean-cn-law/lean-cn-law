@@ -1,5 +1,5 @@
-import CnLaw.Semantics.Constitution.Personnel
-import CnLaw.Semantics.Constitution.CommitteeLists
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
 
 /-! 2018年第67条第9至13项。法院、检察院人事条款在2004年为第11、12项。此处核验明列职权，具体任免结果另查。 -/
 namespace CnLaw.Semantics.Constitution.CommitteePersonnel

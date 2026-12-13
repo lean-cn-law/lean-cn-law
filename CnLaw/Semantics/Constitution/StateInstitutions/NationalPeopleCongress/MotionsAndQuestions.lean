@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Constitution.InstitutionalPowers
+import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
 /-! 2004及2018年宪法第72、73条。质询指法定质询案；判断须区分行为人提出议案或质询案时的身份。 -/
 namespace CnLaw.Semantics.Constitution.MotionsAndQuestions

@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Constitution.Congress
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
 
 /-! 2018年修正宪法第65、66条。 法源：https://www.cac.gov.cn/2018-03/22/c_1122572643.htm -/
 namespace CnLaw.Semantics.Constitution.StandingCommitteeTerm

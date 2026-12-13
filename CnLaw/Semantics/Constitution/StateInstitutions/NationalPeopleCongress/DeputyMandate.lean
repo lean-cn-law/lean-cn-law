@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Constitution.InstitutionalPowers
+import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
 /-! 宪法第75至78条。各谓词核对明文规定的范围；个人身份、实际事件及适用的法定程序须有外部认定。 -/
 namespace CnLaw.Semantics.Constitution.DeputyMandate

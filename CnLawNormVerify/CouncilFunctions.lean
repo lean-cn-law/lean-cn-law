@@ -1,5 +1,5 @@
 import CnLawNormVerify.Pilot
-import CnLaw.Semantics.Constitution.CouncilFunctions
+import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions
 import CnLawNational.N.Constitutional.S035
 
 namespace NormSemanticsPilot.CouncilFunctionFixtures

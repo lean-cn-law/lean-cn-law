@@ -1,6 +1,6 @@
 import CnLaw.Kernel.TimePeriod
 import CnLaw.Semantics.Shared.NumericBounds
-import CnLaw.Semantics.Constitution.InstitutionalPowers
+import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
 /-! 1982年宪法（2018年修正文本）第59条、第60条第一、二款、第61条第一、二款、
 第62条第七项。法源：https://www.cac.gov.cn/2018-03/22/c_1122572643.htm -/

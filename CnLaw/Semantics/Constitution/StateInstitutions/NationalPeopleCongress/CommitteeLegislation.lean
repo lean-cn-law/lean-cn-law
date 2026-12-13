@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Constitution.InstitutionalPowers
+import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 import CnLaw.Semantics.Constitutional.Legislation.Authority
 
 /-! 第67条第2、3项在2004及2018年正文中相同。法律的类别以及是否抵触其基本原则须有外部依据。 -/

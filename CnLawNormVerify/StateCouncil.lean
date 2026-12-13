@@ -1,6 +1,6 @@
 import CnLawNormVerify.Pilot
 import CnLawNational.N.Constitutional.S007
-import CnLaw.Semantics.Constitution.StateCouncil
+import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization
 
 namespace NormSemanticsPilot.StateCouncilFixtures
 open CnLaw CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateCouncil

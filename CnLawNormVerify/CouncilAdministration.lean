@@ -1,5 +1,5 @@
 import CnLawNormVerify.Pilot
-import CnLaw.Semantics.Constitution.CouncilAdministration
+import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration
 
 /-! 宪法第89条第13至17项：按版本、条、款和项的原文选取2018年真实 Norm。 -/
 namespace NormSemanticsPilot.CouncilAdministrationFixtures

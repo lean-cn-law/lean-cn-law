@@ -1,5 +1,5 @@
-import CnLaw.Semantics.Constitution.StandingCommitteeTerm
-import CnLaw.Semantics.Constitution.CommitteeLists
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
 
 /-! 2004及2018年宪法第68至71条，各项证据分别对应特定议案、调查、报告或材料。 -/
 namespace CnLaw.Semantics.Constitution.CommitteeWork

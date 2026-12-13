@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Constitution.ListedPowers
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers
 import CnLaw.Semantics.Constitutional.Legislation.Conflict
 
 /-! 第67条第5、7、8项在2004及2018年修正文本中保留。 -/
