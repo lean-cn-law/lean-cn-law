@@ -44,9 +44,9 @@ grounds for interruption are not proved by this theorem. The fixture checks
 candidate retrieval and a concrete capped restart with a synthetic calendar;
 it does not rank the extracted rules or claim to cover either article in full.
 
-## Acceptance matrix, revision 2
+## Acceptance matrix, revision 3
 
-The baseline is `bdfecb13`; revision 2 adds the Art. 74 checks from `4921fa90`. Run `lake build CnLawNormVerify` to check all Lean fixtures below. Lean checks execute at build time. The table names individual declarations so a reviewer can change the input and rebuild the affected module. A passed witness establishes only the fields and cases named. The [version-by-chapter inventory](../corpus/constitution-history/COVERAGE.md) separately records historical text availability and substantive Constitution coverage.
+The baseline is `bdfecb13`; revision 2 adds Art. 74 (`4921fa90`), and revision 3 adds electoral allocation scope (`48d35012`). Run `lake build CnLawNormVerify` to check all Lean fixtures below. Lean checks execute at build time. The table names individual declarations so a reviewer can change the input and rebuild the affected module. A passed witness establishes only the fields and cases named. The [version-by-chapter inventory](../corpus/constitution-history/COVERAGE.md) separately records historical text availability and substantive Constitution coverage.
 
 | Family | Edition and position | Model and runnable comparison | Result and outstanding evidence |
 |---|---|---|---|
@@ -59,3 +59,9 @@ The baseline is `bdfecb13`; revision 2 adds the Art. 74 checks from `4921fa90`. 
 | Interpretation | Constitution 2018-03-11, 59 path 1; Electoral Law 2020-10-18, 18 | RepresentationEvidence `floorOnReviewedDay`, `meetsFloor`, `diverge` and `bindingChoices` | Passed for a conditional statutory floor and missing facts on the reviewed day. Overall appropriateness is unresolved. Opposing readings and selection by a separately supplied authority are synthetic controls. No conflict of actual legal interpretations is claimed. |
 
 Independent reproduction of a checkpoint should report the exact revision, changed input, expected and observed verdict, and whether the tested aspect was the source binding, quotation, structured comparison or factual conclusion.
+
+### Institutional scope across two laws
+
+Run `lake build CnLawNormVerify.RepresentationEvidence CnLawNormVerify.StandingCommitteeTerm`. Constitution 59(1), 2018-03-11, establishes NPC composition and appropriate minority representation. Electoral Law 18, amended 2020-10-17, says “全国少数民族应选全国人民代表大会代表，由全国人民代表大会常务委员会参照各少数民族的人口数和分布等情况，分配给各省、自治区、直辖市的人民代表大会选出。” Its next sentence grants “人口特少的民族，至少应有代表一人。” The reviewed companion rule concerns NPC deputies, even though the allocation authority is the Standing Committee. The two institutional identifiers and their role bindings are reviewed mappings. Whether a particular group qualifies, its seat count, and whether the allocation overall is appropriate are separate external inputs.
+
+`scopedFloor` returns `some true` for the NPC and for the same two extracted records supplied in reversed order; `some false` for an attempted transfer of this floor to Standing Committee membership; and `none` for missing target, missing edition or deletion of the scope-bearing allocation sentence. This tests identity across roles and institutions. It supplies no universal definition of “适当” or “人口特少”. The dated application in `floorOnReviewedDay` remains confined to 2020-10-18.
