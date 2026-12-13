@@ -99,3 +99,5 @@ Art. 89(7–12): `lake build CnLawNormVerifyTests.Constitution.StateCouncil.Coun
 第89条第13–17项运行 `lake build CnLawNormVerifyTests.Constitution.StateCouncil.CouncilAdministration`。核对2018年真实 Norm 的原文、主体、行为、文书对象、地域及依法条件。将省级区域划分扩大到建置、局部紧急状态扩大到全国，均检出分歧；缺少具体人事行为的依据则待定。第17项的扁平条件字段不能独立表示限定所修饰的动作，须结合行为字段。1982年适用的戒严程序尚无个案模型。
 
 第90–92条运行 `lake build CnLawNormVerifyTests.Constitution.StateCouncil.DepartmentalWork`。第90条第二款的条件列表漏项只判该字段与模型有差异，原引句和 what 仍保留限定。立法法（2023）第91条的部门规章制定主体更多，只比对两法重合的部门及其依据、权限范围。第91条核对独立行使与逐案批准、财政与财务收支；第92条用真实输入调换闭会条件的修饰对象。具体审计行为、其他机关或个人是否实际干涉及会议事实均需外证。
+
+第93、94条运行 `lake build CnLawNormVerifyTests.Constitution.CentralMilitaryCommission`。完整对照由 `python3 -B scripts/norm_verify_advisory.py` 显式构建 `CnLawNormVerifyTests`；默认 CI 中的 `scripts/verify.py` 构建 Semantics，对照用例须另跑。第79条的正式修正回归见 `CnLawNormVerifyTests.Constitution.Presidency`，以同一届数比较两版，并检验沿用旧限额的模型会失配。草案模拟不能证明已经生效。
