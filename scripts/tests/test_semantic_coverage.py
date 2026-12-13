@@ -65,6 +65,30 @@ class CoverageTests(unittest.TestCase):
     def write_records(self, *rows):
         self.shard.write_text(json.dumps(rows), encoding="utf-8")
 
+    def test_article_evidence_requires_active_import_and_declaration(self):
+        module = self.root / "CnLawNational/S/Economic/S001.lean"
+        folder = module.with_suffix("")
+        part = folder / "Part001.lean"
+        source = part.read_text(encoding="utf-8")
+        active = module.read_text(encoding="utf-8")
+        for filename, imports, content in (
+            ("PartBackup.lean", active, source),
+            ("Part002.lean", active, source),
+            ("Part001.lean", f"/-\n{active}-/\n", source),
+            ("Part001.lean", active, f"/- /- nested -/\n{source}-/\n"),
+            ("Part001.lean", active, f'r#"\n{source}"#\n'),
+        ):
+            with self.subTest(filename=filename, imports=imports, content=content):
+                module.write_text(imports, encoding="utf-8")
+                part.write_text("", encoding="utf-8")
+                candidate = folder / filename
+                candidate.write_text(content, encoding="utf-8")
+                try:
+                    with self.assertRaisesRegex(ValueError, "unknown live article"):
+                        sc.collect_coverage(self.root)
+                finally:
+                    candidate.unlink()
+
     def test_distinct_laws_and_article_insertions(self):
         self.write_records(self.first, self.second)
         result = sc.collect_coverage(self.root)
