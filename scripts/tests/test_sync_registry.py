@@ -554,7 +554,8 @@ class SemanticsReachabilityGuardTests(unittest.TestCase):
             module.write_text("def probe : Nat := 1\n", encoding="utf-8")
             entry = root / "CnLaw.lean"
             name = "CnLaw.Semantics.Shared.Probe"
-            for text in (f"/- /- nested -/\nimport {name}\n-/\n",
+            for text in ("import CnLaw.Semantics.Shared.Pr/- split -/obe\n",
+                         f"/- /- nested -/\nimport {name}\n-/\n",
                          f'def note := "\nimport {name}\n"\n'):
                 with self.subTest(text=text):
                     entry.write_text(text, encoding="utf-8")

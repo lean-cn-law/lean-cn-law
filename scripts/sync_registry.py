@@ -263,10 +263,16 @@ def validate_semantics_reachability(
         cnlaw_path = root / "CnLaw.lean"
         if not cnlaw_path.exists():
             raise FileNotFoundError("Missing generated target: CnLaw.lean")
+        cnlaw_text = cnlaw_path.read_text(encoding="utf-8")
         on_disk_imports = {
             line[len("import "):].strip()
-            for line in cnlaw_path.read_text(encoding="utf-8").splitlines()
+            for raw_line, line in zip(
+                cnlaw_text.split("\n"),
+                strip_lean_comments_and_strings(cnlaw_text).split("\n"),
+            )
             if line.startswith("import ")
+            # Removing a block comment must not join fragments of a module name.
+            and raw_line.split("--", 1)[0].rstrip() == line.rstrip()
         }
         missing_on_disk = [m for m in expected_mods if m not in on_disk_imports]
         if missing_on_disk:
