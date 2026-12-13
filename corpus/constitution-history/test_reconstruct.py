@@ -39,6 +39,20 @@ class HistoricalTexts(unittest.TestCase):
         self.assertEqual(article(self.texts[1980], "四十五"),
                          ["公民有言论、通信、出版、集会、结社、游行、示威、罢工的自由。"])
 
+    def test_1999_against_independent_2004_consolidation(self):
+        old, later = self.texts[1999], source("edition", 2004)
+        headings = r"^第([〇零一二三四五六七八九十百]+)条"
+        numbers = re.findall(headings, old, re.M)
+        self.assertEqual(numbers, re.findall(headings, later, re.M))
+        def body(text, number):
+            return re.sub(r"\s+", "", "".join(article(text, number)))
+        changes = [n for n in numbers if body(old, n) != body(later, n)]
+        # The 2004 amendment, items 20–31. Preamble and chapter headings are separate.
+        self.assertEqual(changes, "十 十一 十三 十四 三十三 五十九 六十七 八十 八十一 八十九 九十八 一百三十六".split())
+        amendment = source("amendment", 2004)
+        for text in (old, later):
+            self.assertIn(article(text, "五十九")[0], amendment)
+
     def test_later_independent_sources(self):
         consolidated = source("edition", 2004)
         self.assertEqual(article(self.texts[1988], "十")[3], article(consolidated, "十")[3])
