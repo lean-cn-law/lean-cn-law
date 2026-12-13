@@ -15,7 +15,7 @@ import CnLaw.Kernel.Interpretation
 学习使用国家通用语言文字的法律责任。
 
 建模口径：未核实的情形保留 `undetermined`；「可以给予警告」是执法裁量，不升格为强制；
-第二十九条与第二十九/三十条的竞合，制定法未规定优先规则，按多解释内核并列呈现并
+第二十九条与第三十条的竞合，制定法未规定优先规则，按多解释内核并列呈现并
 证明真实分歧，不擅自添设前置条件消解。本模块不判断具体用字是否符合规范与标准，
 也不整体评价合法性。
 -/
@@ -23,6 +23,7 @@ import CnLaw.Kernel.Interpretation
 namespace CnLaw.Semantics.CommonLanguage
 open CnLaw CnLaw.Organization
 
+@[legal_auxiliary "三值析取的成立条件，仅用于分解逐项核定结果，与具体法律无关"]
 private theorem or_established_iff (a b : FactStatus) :
     a.or b = .established ↔ a = .established ∨ b = .established := by
   cases a <;> cases b <;> decide
@@ -39,16 +40,60 @@ private theorem or_established_iff (a b : FactStatus) :
   goodsNamePackageDescription : FactStatus
   otherByLawOrRegulation : FactStatus
 
-/-- 各项可重叠，任一项成立即产生基本用语用字义务。 -/
-@[legal_model] def basicUsageRequired (c : UsageContext) : FactStatus :=
-  c.broadcastFilmTv.or (c.onlineAudiovisualOrPublication.or
-    (c.publicPlaceFacility.or (c.signOrAdvertisement.or
-      (c.enterpriseOrInstitutionName.or
-        (c.goodsNamePackageDescription.or c.otherByLawOrRegulation)))))
-
 @[legal_source] def art15 : LawSource.SourceText where
   provision := ⟨.registered "cn_02_036", "2026-01-01", ⟨15, 0⟩, "1"⟩
   quotation := "下列情形，应当以国家通用语言文字为基本的用语用字：\n（一）广播、电影、电视用语用字；\n（二）网络文艺节目、网络剧、网络电影等网络视听节目以及网络游戏等网络出版物用语用字；\n（三）公共场所的设施用字；\n（四）招牌、广告用字；\n（五）企业事业组织名称；\n（六）在境内销售的商品的名称、包装、说明；\n（七）法律、行政法规规定的其他情形。"
+
+/-- 第15条按项核定的基本用语用字义务条件。各项可同时成立。 -/
+@[legal_model, legal_non_action] inductive UsageCondition where
+  | broadcastFilmTv
+  | onlineAudiovisualOrPublication
+  | publicPlaceFacility
+  | signOrAdvertisement
+  | enterpriseOrInstitutionName
+  | goodsNamePackageDescription
+  | otherByLawOrRegulation
+  deriving DecidableEq
+
+@[legal_model] def art15Conditions : LegalModel (List UsageCondition) :=
+  ⟨{ source := art15
+     methods := [.literal]
+     conclusion := "按原文项号区分基本用语用字义务的独立条件，同一项内的表述合并核定。"
+     scopeNote := "仅列条件类别，具体事实及依据需另行核定。第七项须有适用的法律、行政法规规定。" },
+   [.broadcastFilmTv,
+    .onlineAudiovisualOrPublication,
+    .publicPlaceFacility,
+    .signOrAdvertisement,
+    .enterpriseOrInstitutionName,
+    .goodsNamePackageDescription,
+    .otherByLawOrRegulation]⟩
+
+@[legal_model] def art15Mapping : LegalModel.EnumerationMapping art15Conditions where
+  entries :=
+    [("广播、电影、电视用语用字", [.broadcastFilmTv]),
+     ("网络文艺节目、网络剧、网络电影等网络视听节目以及网络游戏等网络出版物用语用字", [.onlineAudiovisualOrPublication]),
+     ("公共场所的设施用字", [.publicPlaceFacility]),
+     ("招牌、广告用字", [.signOrAdvertisement]),
+     ("企业事业组织名称", [.enterpriseOrInstitutionName]),
+     ("在境内销售的商品的名称、包装、说明", [.goodsNamePackageDescription]),
+     ("法律、行政法规规定的其他情形", [.otherByLawOrRegulation])]
+  termsPresent := by decide
+  distinctTerms := by decide
+  distinctValues := by decide
+  complete := by decide
+
+/-- 各项可重叠，任一项成立即产生基本用语用字义务。 -/
+@[legal_model] def basicUsageRequired (c : UsageContext) : FactStatus :=
+  art15Conditions.expected.foldr (fun item rest =>
+    let fact := match item with
+      | .broadcastFilmTv => c.broadcastFilmTv
+      | .onlineAudiovisualOrPublication => c.onlineAudiovisualOrPublication
+      | .publicPlaceFacility => c.publicPlaceFacility
+      | .signOrAdvertisement => c.signOrAdvertisement
+      | .enterpriseOrInstitutionName => c.enterpriseOrInstitutionName
+      | .goodsNamePackageDescription => c.goodsNamePackageDescription
+      | .otherByLawOrRegulation => c.otherByLawOrRegulation
+    fact.or rest) .negated
 
 @[legal_model] def art15Binding : LegalModel (UsageContext → FactStatus) :=
   LegalModel.mk
@@ -69,7 +114,7 @@ theorem basicUsageRequired_iff (c : UsageContext) :
       c.enterpriseOrInstitutionName = .established ∨
       c.goodsNamePackageDescription = .established ∨
       c.otherByLawOrRegulation = .established := by
-  simp only [basicUsageRequired, or_established_iff]
+  simp [basicUsageRequired, art15Conditions, or_established_iff]
 
 /-! ## 第十六条：国际展览、国际会议等的外文标识并用义务 -/
 
@@ -96,14 +141,49 @@ theorem concurrentRequired_iff (d f : FactStatus) :
 
 /-! ## 第十八条、第十九条：方言与繁体字、异体字的许可 -/
 
-/-- 第十八条四项许可，任一项成立即可使用方言。 -/
-@[legal_model] def dialectPermitted (officialDutyNeed approvedBroadcast artsNeed
-    publishingTeachingResearchNeed : FactStatus) : FactStatus :=
-  officialDutyNeed.or (approvedBroadcast.or (artsNeed.or publishingTeachingResearchNeed))
-
 @[legal_source] def art18 : LawSource.SourceText where
   provision := ⟨.registered "cn_02_036", "2026-01-01", ⟨18, 0⟩, "1"⟩
   quotation := "本章有关规定中，有下列情形的，可以使用方言：\n（一）国家机关工作人员执行公务时确需使用的；\n（二）经国务院广播电视主管部门或者省级人民政府广播电视主管部门批准的播音用语；\n（三）戏曲、影视等艺术形式中需要使用的；\n（四）出版、教学、研究中确需使用的。"
+
+/-- 第18条按项核定的方言许可条件。各项可同时成立。 -/
+@[legal_model, legal_non_action] inductive DialectCondition where
+  | officialDutyNeed
+  | approvedBroadcast
+  | artsNeed
+  | publishingTeachingResearchNeed
+  deriving DecidableEq
+
+@[legal_model] def art18Conditions : LegalModel (List DialectCondition) :=
+  ⟨{ source := art18
+     methods := [.literal]
+     conclusion := "按原文项号区分方言许可的独立条件，同一项内的表述合并核定。"
+     scopeNote := "仅列条件类别，具体事实及依据需另行核定。" },
+   [.officialDutyNeed,
+    .approvedBroadcast,
+    .artsNeed,
+    .publishingTeachingResearchNeed]⟩
+
+@[legal_model] def art18Mapping : LegalModel.EnumerationMapping art18Conditions where
+  entries :=
+    [("国家机关工作人员执行公务时确需使用的", [.officialDutyNeed]),
+     ("经国务院广播电视主管部门或者省级人民政府广播电视主管部门批准的播音用语", [.approvedBroadcast]),
+     ("戏曲、影视等艺术形式中需要使用的", [.artsNeed]),
+     ("出版、教学、研究中确需使用的", [.publishingTeachingResearchNeed])]
+  termsPresent := by decide
+  distinctTerms := by decide
+  distinctValues := by decide
+  complete := by decide
+
+/-- 第十八条四项许可，任一项成立即可使用方言。 -/
+@[legal_model] def dialectPermitted (officialDutyNeed approvedBroadcast artsNeed
+    publishingTeachingResearchNeed : FactStatus) : FactStatus :=
+  art18Conditions.expected.foldr (fun item rest =>
+    let fact := match item with
+      | .officialDutyNeed => officialDutyNeed
+      | .approvedBroadcast => approvedBroadcast
+      | .artsNeed => artsNeed
+      | .publishingTeachingResearchNeed => publishingTeachingResearchNeed
+    fact.or rest) .negated
 
 @[legal_model] def art18Binding : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   LegalModel.mk
@@ -117,17 +197,59 @@ theorem concurrentRequired_iff (d f : FactStatus) :
 theorem dialectPermitted_iff (a b c d : FactStatus) :
     dialectPermitted a b c d = .established ↔
       a = .established ∨ b = .established ∨ c = .established ∨ d = .established := by
-  simp only [dialectPermitted, or_established_iff]
-
-/-- 第十九条六项许可，任一项成立即可保留或使用繁体字、异体字。 -/
-@[legal_model] def variantPermitted (culturalRelic surnameVariant calligraphySealArt
-    handwrittenInscriptionSign publishingTeachingResearchNeed approvedSpecial : FactStatus) : FactStatus :=
-  culturalRelic.or (surnameVariant.or (calligraphySealArt.or
-    (handwrittenInscriptionSign.or (publishingTeachingResearchNeed.or approvedSpecial))))
+  simp [dialectPermitted, art18Conditions, or_established_iff]
 
 @[legal_source] def art19 : LawSource.SourceText where
   provision := ⟨.registered "cn_02_036", "2026-01-01", ⟨19, 0⟩, "1"⟩
   quotation := "本章有关规定中，有下列情形的，可以保留或者使用繁体字、异体字：\n（一）文物古迹；\n（二）姓氏中的异体字；\n（三）书法、篆刻等艺术作品；\n（四）题词和招牌的手书字；\n（五）出版、教学、研究中需要使用的；\n（六）经国务院有关部门批准的特殊情形。"
+
+/-- 第19条按项核定的繁体字、异体字许可条件。各项可同时成立。 -/
+@[legal_model, legal_non_action] inductive VariantCondition where
+  | culturalRelic
+  | surnameVariant
+  | calligraphySealArt
+  | handwrittenInscriptionSign
+  | publishingTeachingResearchNeed
+  | approvedSpecial
+  deriving DecidableEq
+
+@[legal_model] def art19Conditions : LegalModel (List VariantCondition) :=
+  ⟨{ source := art19
+     methods := [.literal]
+     conclusion := "按原文项号区分繁体字、异体字许可的独立条件，同一项内的表述合并核定。"
+     scopeNote := "仅列条件类别，具体事实及依据需另行核定。" },
+   [.culturalRelic,
+    .surnameVariant,
+    .calligraphySealArt,
+    .handwrittenInscriptionSign,
+    .publishingTeachingResearchNeed,
+    .approvedSpecial]⟩
+
+@[legal_model] def art19Mapping : LegalModel.EnumerationMapping art19Conditions where
+  entries :=
+    [("文物古迹", [.culturalRelic]),
+     ("姓氏中的异体字", [.surnameVariant]),
+     ("书法、篆刻等艺术作品", [.calligraphySealArt]),
+     ("题词和招牌的手书字", [.handwrittenInscriptionSign]),
+     ("出版、教学、研究中需要使用的", [.publishingTeachingResearchNeed]),
+     ("经国务院有关部门批准的特殊情形", [.approvedSpecial])]
+  termsPresent := by decide
+  distinctTerms := by decide
+  distinctValues := by decide
+  complete := by decide
+
+/-- 第十九条六项许可，任一项成立即可保留或使用繁体字、异体字。 -/
+@[legal_model] def variantPermitted (culturalRelic surnameVariant calligraphySealArt
+    handwrittenInscriptionSign publishingTeachingResearchNeed approvedSpecial : FactStatus) : FactStatus :=
+  art19Conditions.expected.foldr (fun item rest =>
+    let fact := match item with
+      | .culturalRelic => culturalRelic
+      | .surnameVariant => surnameVariant
+      | .calligraphySealArt => calligraphySealArt
+      | .handwrittenInscriptionSign => handwrittenInscriptionSign
+      | .publishingTeachingResearchNeed => publishingTeachingResearchNeed
+      | .approvedSpecial => approvedSpecial
+    fact.or rest) .negated
 
 @[legal_model] def art19Binding :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
@@ -143,7 +265,7 @@ theorem variantPermitted_iff (a b c d e f : FactStatus) :
     variantPermitted a b c d e f = .established ↔
       a = .established ∨ b = .established ∨ c = .established ∨
       d = .established ∨ e = .established ∨ f = .established := by
-  simp only [variantPermitted, or_established_iff]
+  simp [variantPermitted, art19Conditions, or_established_iff]
 
 /-! ## 第二十九条：第二十一条第二款人员的特别处理 -/
 
@@ -255,7 +377,7 @@ theorem art31PublicSecurity_iff (i o : FactStatus) :
     art31PublicSecurity i o = .established ↔ i = .established ∧ o = .established := by
   exact FactStatus.and_eq_established_iff i o
 
-/-! ## 反隐藏冲突：第二十九条与第二十/三十条竞合的解释分歧
+/-! ## 反隐藏冲突：第二十九条与第三十条竞合的解释分歧
 
 第二十九条对第二十一条第二款人员设专门处理，第三十条对一切违反第二章者设行政罚则。
 制定法未规定二者何者优先，第三十条末句「法律、行政法规另有规定的，从其规定」
@@ -309,8 +431,7 @@ private def concurrenceDomain (c : ConcurrenceCase) : Prop :=
       externalFacts := ["主体身份、竞合事实及有无排斥并用的规范依据。"] }
     art30UnderCumulative
 
-@[legal_auxiliary "多解释比较脚手架：并列两种均未获有权确认的竞合读法，供分歧检测，非模型采纳结论"]
-private def lexSpecialisCandidate : CnLaw.Interpretation.Candidate ConcurrenceCase :=
+@[legal_model] private def lexSpecialisCandidate : CnLaw.Interpretation.Candidate ConcurrenceCase :=
   { id := "common-language-art29-30-lex-specialis"
     provisionId := "cn_02_036:29/30"
     methods := [.systematic]
@@ -322,8 +443,11 @@ private def lexSpecialisCandidate : CnLaw.Interpretation.Candidate ConcurrenceCa
     applies := concurrenceDomain
     holds := fun c => art30UnderLexSpecialis c = .established }
 
-@[legal_auxiliary "多解释比较脚手架：并列两种均未获有权确认的竞合读法，供分歧检测，非模型采纳结论"]
-private def cumulativeCandidate : CnLaw.Interpretation.Candidate ConcurrenceCase :=
+@[legal_model] private def lexSpecialisCandidateBinding :
+    LegalModel (CnLaw.Interpretation.Candidate ConcurrenceCase) :=
+  ⟨lexSpecialisBinding.reading, lexSpecialisCandidate⟩
+
+@[legal_model] private def cumulativeCandidate : CnLaw.Interpretation.Candidate ConcurrenceCase :=
   { id := "common-language-art29-30-cumulative"
     provisionId := "cn_02_036:29/30"
     methods := [.systematic]
@@ -334,6 +458,10 @@ private def cumulativeCandidate : CnLaw.Interpretation.Candidate ConcurrenceCase
     status := .admissibleOpen
     applies := concurrenceDomain
     holds := fun c => art30UnderCumulative c = .established }
+
+@[legal_model] private def cumulativeCandidateBinding :
+    LegalModel (CnLaw.Interpretation.Candidate ConcurrenceCase) :=
+  ⟨cumulativeBinding.reading, cumulativeCandidate⟩
 
 theorem art29_30_concurrence_disagreement :
     CnLaw.Interpretation.DisagreeOn concurrenceDomain
