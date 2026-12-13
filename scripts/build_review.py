@@ -334,8 +334,11 @@ def render(root, data, lang, pilot, portable=False):
 """
 
 
-def build(root=ROOT, destination=None, check=False):
+def build(root=ROOT, destination=None, check=False, *, cross_source=None):
+    import build_cross_review
+
     data = collect(root)
+    build_cross_review.build(root, data, destination, check, cross_source)
     data["revision"] = digest(canonical(data))
     if not check and not destination:
         (root / "site/review-version.json").write_bytes((canonical(data["revision"]) + "\n").encode())
@@ -352,4 +355,10 @@ def build(root=ROOT, destination=None, check=False):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--portable", type=Path, help="Write self-contained pages outside the site")
-    build(destination=cli.parse_args().portable)
+    cli.add_argument("--cross-source", help="Portable cross-review replay source as OWNER/REPO@COMMIT")
+    cli.add_argument("--check", action="store_true", help="Validate without writing pages")
+    args = cli.parse_args()
+    try:
+        build(destination=args.portable, check=args.check, cross_source=args.cross_source)
+    except ValueError as exc:
+        cli.error(str(exc))
