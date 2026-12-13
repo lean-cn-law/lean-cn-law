@@ -7,6 +7,7 @@
 | 第57–58条 | `isStandingOrganOf` 核对常设机关关系，`stateLegislativePower_iff` 核对国家立法权的两个行使机关。 | 具体行权程序。 |
 | 第59–60条 | `electingUnits`、`minorityRepresentationSupported`、`ordinaryElectionTimely`、`mayExtendTerm_iff` 和 `electionAfterEmergency` 核对组成、代表名额证据、选举时点及三分之二表决。 | 逐族评估名额，核定日期、非常情况致选举不能及常委会全体组成人员票数。表决门槛仅见于原文引句。 |
 | 第61–62条 | `proposalGround_iff` 核对五分之一代表提议；`presidiumMayChair` 核对本次会议主席团的选举；`Function.holder` 对应第62条第七项全国人大选举国家监察委员会主任。 | 核定代表总数、提议人数及当次会议的选举事实。第62条其余职权另核。 |
+| 第62条第一至三项、第64条 | `LegislativePowers.holder`、`amendmentProposal`、`adoptedByVote` 核验修宪、监督实施与基本法律制定修改的主体、修宪提议及两类表决。 | 基本法律分类、提议事实、全体代表人数及实际票数另核。 |
 | 第62条第四至九项、第63条第一至六项 | `Personnel.selection`、`Personnel.removal` 核验14类职务的选举、依提名决定人选及罢免。总理、其他所列国务院职务、中央军委其他组成人员分别由国家主席、总理、军委主席提名。 | 候选人、实际提名、表决及后续任免程序另核。 |
 | 第67条第1、4项 | `holdsArt67Function_iff` 核对行使机关；`statutoryInterpretation_iff` 区分解释法律与解释宪法、监督宪法实施。 | 具体文件的程序、施行日期与法律效力。 |
 | 第89条第18项 | `assessArt89Grant` 按决定编号、授予者、受领者和请求机关核验并保留内核理由；`art89AdjustmentEvidence` 接受内核针对特定事项、地域和日期核定的调整或暂停结果，核对授予机关与国务院身份。`art89OtherPower_established_iff` 刻画正面证据条件。 | 输入的授权决定和适用事实须有依据；缺证时保留待定。可用其他经核定的授权路径提供证据。 |
