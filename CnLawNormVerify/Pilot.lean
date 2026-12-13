@@ -1,3 +1,4 @@
+import CnLawNormVerify.Comparison
 import CnLawNational.N.CivilCommercial.S001
 import CnLawNational.N.Constitution.S001
 import CnLaw.Semantics.CivilCommercial.GeneralProvisions.CivilTimeLimits
@@ -10,36 +11,6 @@ from Sec.id. A shared position retrieves candidates; it never asserts equivalent
 namespace NormSemanticsPilot
 
 open CnLaw
-
-structure Provision where
-  law : String
-  edition : String
-  article : ArticleId
-  paragraph : String
-  deriving DecidableEq, Repr
-
-structure Snapshot where
-  law : String
-  edition : String
-  items : List Item
-
-inductive Lookup where
-  | unavailableEdition
-  | missingPosition
-  | ambiguousPosition
-  | unreadPosition
-  | found (rules : List Norm)
-  deriving DecidableEq, Repr
-
-def lookup (p : Provision) (s : Snapshot) : Lookup :=
-  if p.law != s.law || p.edition != s.edition then .unavailableEdition
-  else
-    match s.items.filter (fun i =>
-      i.loc.valid && i.loc.sec.lawId == p.law &&
-      i.loc.sec.articleId == p.article && i.loc.path == p.paragraph) with
-    | [] => .missingPosition
-    | [i] => if i.read then .found i.rules else .unreadPosition
-    | _ => .ambiguousPosition
 
 def civilCode : Snapshot :=
   ⟨"cn_03_001", "2020-05-28", CnLawNational.N.CivilCommercial.S001.items⟩
@@ -77,6 +48,19 @@ example : (match lookup art194p1 civilCode with
 
 -- Use the actual after-expiry model directly; do not define a second general Rule.
 open CnLaw.Semantics.CivilTimeLimits (afterExpiry)
+
+private def decodeBaselineDefense : List Norm → Option Bool
+  | [r] => do
+    guard (r.who == "义务人" && r.what == "可以提出不履行义务的抗辩" && r.cond == ["诉讼时效期间届满"])
+    match r.kind with
+    | .right => some true
+    | _ => none
+  | _ => none
+
+example : (lookup art192p1 civilCode).agreesWith decodeBaselineDefense
+    (decide (afterExpiry false false = .defenseAvailable)) = some true := by
+  simp only [art192p1, lookup, civilCode, CnLawNational.N.CivilCommercial.S001.items, List.filter_append]
+  rfl
 
 theorem baselineDefense_certified : afterExpiry false false = .defenseAvailable :=
   rfl

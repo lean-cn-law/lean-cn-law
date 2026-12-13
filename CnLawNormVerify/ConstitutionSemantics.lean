@@ -18,9 +18,8 @@ private def itemPower (article : Nat) (index : Nat) : Option (String × String �
   | _ => none
 
 -- Art. 57 is a definition; Art. 58 has one jointly worded actor field.
-private def legislatureEvidence (article : Nat) : Option (OrgId × OrgId) :=
-  match lookup ⟨"cn_01_001", "2018-03-11", ⟨article, 0⟩, "1"⟩ constitution with
-  | .found [r] => do
+private def decodeLegislature (article : Nat) : List Norm → Option (OrgId × OrgId)
+  | [r] => do
     -- Reviewed mappings for these exact source fields; no general name splitting.
     match article with
     | 57 =>
@@ -34,10 +33,24 @@ private def legislatureEvidence (article : Nat) : Option (OrgId × OrgId) :=
     | _ => none
   | _ => none
 
+private def legislatureSource (article : Nat) :=
+  lookup ⟨constitution.law, constitution.edition, ⟨article, 0⟩, "1"⟩ constitution
+
+private def legislatureEvidence (article : Nat) :=
+  (legislatureSource article).decode (decodeLegislature article)
+
+example : (legislatureSource 57).agreesWith (decodeLegislature 57)
+    (npcOrgId, npcscOrgId) = some false ∧
+    (legislatureSource 58).agreesWith (decodeLegislature 58)
+    (npcOrgId, npcscOrgId) = some true := by
+  simp only [legislatureSource, lookup, constitution, CnLawNational.N.Constitution.S001.items,
+    List.filter_append]
+  exact ⟨rfl, rfl⟩
+
 private theorem legislatureEvidence_at :
     legislatureEvidence 57 = some (npcscOrgId, npcOrgId) ∧
     legislatureEvidence 58 = some (npcOrgId, npcscOrgId) := by
-  simp only [legislatureEvidence, lookup, constitution, CnLawNational.N.Constitution.S001.items,
+  simp only [legislatureEvidence, legislatureSource, lookup, constitution, CnLawNational.N.Constitution.S001.items,
     List.filter_append]
   exact ⟨rfl, rfl⟩
 

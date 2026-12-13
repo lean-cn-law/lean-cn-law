@@ -1,0 +1,52 @@
+import CnLaw.Kernel.Norm
+
+/-! Law-independent advisory comparison of versioned extracted Norms with a reviewed
+projection of a public Semantics model. A decoder must return none outside its scope. -/
+namespace NormSemanticsPilot
+open CnLaw
+
+structure Provision where
+  law : String
+  edition : String
+  article : ArticleId
+  paragraph : String
+  deriving DecidableEq, Repr
+
+structure Snapshot where
+  law : String
+  edition : String
+  items : List Item
+
+inductive Lookup where
+  | unavailableEdition
+  | missingPosition
+  | ambiguousPosition
+  | unreadPosition
+  | found (rules : List Norm)
+  deriving DecidableEq, Repr
+
+def lookup (p : Provision) (s : Snapshot) : Lookup :=
+  if p.law != s.law || p.edition != s.edition then .unavailableEdition
+  else
+    match s.items.filter (fun i =>
+      i.loc.valid && i.loc.sec.lawId == p.law &&
+      i.loc.sec.articleId == p.article && i.loc.path == p.paragraph) with
+    | [] => .missingPosition
+    | [i] => if i.read then .found i.rules else .unreadPosition
+    | _ => .ambiguousPosition
+
+def Lookup.decode (result : Lookup) (review : List Norm → Option α) : Option α :=
+  match result with
+  | .found rules => review rules
+  | _ => none
+
+/-- Some true/false records agreement/disagreement on the reviewed projection only.
+Unavailable source positions and unsupported extractions yield no comparison. -/
+def Lookup.agreesWith [DecidableEq α] (result : Lookup) (review : List Norm → Option α)
+    (modeled : α) : Option Bool :=
+  (result.decode review).map (fun extracted => decide (extracted = modeled))
+
+theorem unavailableEdition_agreesWith [DecidableEq α] (review : List Norm → Option α)
+    (modeled : α) : Lookup.unavailableEdition.agreesWith review modeled = none := rfl
+
+end NormSemanticsPilot
