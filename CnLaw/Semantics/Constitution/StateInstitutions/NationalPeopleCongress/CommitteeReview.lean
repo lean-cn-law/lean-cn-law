@@ -7,9 +7,9 @@ namespace CnLaw.Semantics.Constitution.CommitteeReview
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.Constitution.ListedPowers CnLaw.Semantics.Legislation
 
-/-- 各项事实须对应同一份计划或预算调整方案。实际审查、批准及其法律效果另行核验。 -/
 /-! ## 形式化模型 -/
 
+/-- 各项事实须对应同一份计划或预算调整方案。实际审查、批准及其法律效果另行核验。 -/
 def adjustment (actor : OrgId) (action : Action) (subject : Subject)
     (recess duringExecution necessary partialChange : FactStatus) : FactStatus :=
   FactStatus.all [.ofBool (actor == npcscOrgId && (action == .examine || action == .approve) &&
