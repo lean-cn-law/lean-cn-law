@@ -810,6 +810,59 @@ example : ((source 60 "2").decode fun rules => extensionEvidence true
   rw [termParagraph]
   simp [Lookup.decode, CnLawNational.N.Constitution.S001.i_131, extensionEvidence, guard, List.modify]
 
+/-- 实际抽取保留开放用语“适当”，未规定数额。单一抽象组只用于模型反向审计。 -/
+def _root_.CnLaw.Semantics.Constitution.Congress.minorityRepresentationBindingReview
+    (binding : CnLawNormVerify.ValueBinding (FactStatus → Prop)) (snapshot : CnLawNormVerify.Snapshot) : List Bool :=
+  let compare (input : CnLawNormVerify.Lookup) (edit : Norm → Norm) : Option Bool := input.decode fun rs => do
+    let [original] := rs.filter (fun r => r.quote == binding.quotation) | none
+    let r := edit original
+    guard (r.kind == .duty && r.who == "各少数民族" && r.what == "应当有适当名额的代表" &&
+      r.quote == binding.quotation && r.cond.isEmpty && r.exc.isEmpty && r.refs.isEmpty && r.scope.isEmpty)
+    if r.amt == "" then return true
+    else if r.amt == "一名" then return false else none
+  let input := lookup binding.provision snapshot
+  [compare input id == some true,
+   compare input (fun r => {r with amt := "一名"}) == some false,
+   compare input (fun r => {r with amt := "待核数额"}) == none,
+   compare input (fun r => {r with quote := ""}) == none,
+   compare (lookup binding.provision {snapshot with items := []}) id == none,
+   compare (lookup binding.provision {snapshot with edition := "missing-edition"}) id == none]
+
+-- 独立的审计证明：未认定或否定不能自动支持合规；充分认定才支持。
+-- 若作者将绑定换成常量 true / false，这个等价性即无法通过。
+example (status : FactStatus) : minorityRepresentationBinding.expected status ↔ status = .established :=
+  ⟨fun h => h (), fun h _ => h⟩
+
+/-- 独立从真实结构化期间字段解码；同数而单位不同不能通过模型对照。 -/
+def _root_.CnLaw.Semantics.Constitution.Congress.ordinaryElectionBindingReview
+    (binding : CnLawNormVerify.ValueBinding (CnLaw.TimePeriod.Ymd → CnLaw.TimePeriod.Ymd → Option Bool))
+    (snapshot : CnLawNormVerify.Snapshot) : List Bool :=
+  let compare (input : CnLawNormVerify.Lookup) (edit : Norm → Norm) : Option Bool := input.decode fun rs => do
+    let [base] := rs.filter (·.quote == binding.quotation) | none
+    let r := edit base
+    guard (r.quote == binding.quotation && r.kind == .procedure && r.who == "全国人民代表大会常务委员会" &&
+      r.what == "必须完成下届全国人民代表大会代表的选举" && r.exc.isEmpty && r.refs.isEmpty && r.scope.isEmpty && r.amt.isEmpty)
+    let period ← if r.cond == ["全国人民代表大会任期届满的两个月以前"] && r.when == "任期届满的两个月以前" then some true
+      else if r.cond == ["全国人民代表大会任期届满的两日以前"] && r.when == "任期届满的两日以前" then some false else none
+    let dates : List (CnLaw.TimePeriod.Ymd × CnLaw.TimePeriod.Ymd) :=
+      [(⟨2024,4,30⟩,⟨2024,2,29⟩),(⟨2024,4,30⟩,⟨2024,3,1⟩),(⟨2023,4,30⟩,⟨2023,2,29⟩)]
+    return dates.all fun (expiry, completed) =>
+      binding.expected expiry completed == (do
+        let cutoff ← if period then expiry.subMonthsClamped? 2 else expiry.subDays? 2
+        guard completed.valid
+        return completed.le cutoff)
+  let input := lookup binding.provision snapshot
+  [compare input id == some true,
+   compare input (fun r => {r with cond := ["全国人民代表大会任期届满的两日以前"], when := "任期届满的两日以前"}) == some false,
+   compare input (fun r => {r with cond := ["非常情况结束后两个月以前"], when := "非常情况结束后两个月以前"}) == none,
+   compare input (fun r => {r with cond := ["全国人民代表大会任期届满的两个工作日以前"], when := "任期届满的两个工作日以前"}) == none,
+   compare input (fun r => {r with when := ""}) == none,
+   compare (lookup binding.provision {snapshot with items := []}) id == none,
+   compare (lookup binding.provision {snapshot with edition := "missing-edition"}) id == none,
+   binding.expected ⟨2024,4,30⟩ ⟨2024,2,29⟩ == some true,
+   binding.expected ⟨2024,4,30⟩ ⟨2024,3,1⟩ == some false,
+   binding.expected ⟨2023,4,30⟩ ⟨2023,2,29⟩ == none]
+
 end NormSemanticsPilot.CongressFixtures
 end
 
@@ -2231,7 +2284,51 @@ open DepartmentalWork
 open NormSemanticsPilot (lookup)
 -- 2023年立法法第91条列有更多制定规章的主体。仅就各部、委员会和两项限制交叉核对。
 
-def departmentalWorkNormRegressions (constitution legislation2023 : CnLawNormVerify.Snapshot)
+/-- 两法的重合范围，而非把立法法所有规章主体归入宪法明列的部门。 -/
+def departmentIssuingBindingReview (binding : CnLawNormVerify.ValueBinding (StateCouncil.Body → CouncilAdministration.Instrument → FactStatus → FactStatus → FactStatus))
+    (constitution legislation2023 : CnLawNormVerify.Snapshot) : List Bool :=
+  let basis := "根据法律和国务院的行政法规、决定、命令"
+  let within := "在本部门的权限内"
+  let issuing (edit : Norm → Norm) : Option Bool := do
+    let [base] ← (lookup binding.provision constitution).decode some | none
+    let r := edit base
+    guard (r == {base with cond := r.cond} && r.quote == binding.quotation && r.kind == .power && r.who == "各部、各委员会" &&
+      r.what == basis ++ "，" ++ within ++ "，发布命令、指示和规章")
+    guard (decide (r.cond.Perm [basis,within]) || r.cond == [basis] || r.cond == [within])
+    return [true,false].all fun b => [true,false].all fun w =>
+      binding.expected .ministry .rule (.ofBool b) (.ofBool w) == .ofBool ((!r.cond.contains basis || b) && (!r.cond.contains within || w))
+  let companion (snapshot : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Bool := do
+    let [support] := binding.supporting | none
+    let [base] ← (lookup support.provision snapshot).decode some | none
+    let r := edit base
+    guard (r.quote == support.quotation && r.kind == .power && r.exc.isEmpty && r.refs.isEmpty &&
+      r.when.isEmpty && r.amt.isEmpty && r.scope == "本部门权限范围内")
+    let rest := "中国人民银行、审计署和具有行政管理职能的直属机构以及法律规定的机构"
+    let overlap ← if r.who == "国务院各部、委员会、" ++ rest || r.who == "国务院委员会、各部、" ++ rest then some true
+      else if r.who == "国务院" then some false else none
+    let rule ← if r.what == "制定规章" then some true else if r.what == "制定行政法规" then some false else none
+    guard (decide (r.cond.Perm [basis,"在本部门的权限范围内"]))
+    return overlap && rule && (issuing id == some true) &&
+      [StateCouncil.Body.ministry,.commission].all fun body =>
+        [true,false].all fun b => [true,false].all fun w =>
+          binding.expected body .rule (.ofBool b) (.ofBool w) == .ofBool (b && w)
+  [issuing id == some true,
+   issuing (fun r => {r with cond := r.cond.reverse}) == some true,
+   issuing (fun r => {r with cond := [basis]}) == some false,
+   issuing (fun r => {r with cond := []}) == none,
+   binding.expected .commission .order .established .undetermined == .undetermined,
+   binding.expected .council .rule .established .established == .negated,
+   companion legislation2023 id == some true,
+   companion {legislation2023 with edition := "2023-03-15"} id == none,
+   companion {legislation2023 with edition := "2004-03-14"} id == none,
+   companion legislation2023 (fun r => {r with who := r.who.replace "各部、委员会" "委员会、各部"}) == some true,
+   companion legislation2023 (fun r => {r with who := "国务院"}) == some false,
+   companion legislation2023 (fun r => {r with what := "制定行政法规"}) == some false,
+   companion legislation2023 (fun r => {r with scope := ""}) == none,
+   companion legislation2023 (fun r => {r with quote := ""}) == none,
+   companion {legislation2023 with items := []} id == none]
+
+def departmentalWorkNormRegressions (constitution _legislation2023 : CnLawNormVerify.Snapshot)
     (edition_1982 edition_2004 edition_2018 : String) : List Bool :=
   let row (a : Nat) (p : String) : Option Norm := do
     let [r] ← (lookup ⟨constitution.law,constitution.edition,⟨a,0⟩,p⟩ constitution).decode some | none
@@ -2242,16 +2339,6 @@ def departmentalWorkNormRegressions (constitution legislation2023 : CnLawNormVer
       let some r := row a p | return false
       expected := expected ++ [(if h.isEmpty then "" else h ++ sep) ++ r.quote]
     return ((text.splitOn "\n").dropWhile (!·.startsWith "第九十条")).take 5 == expected
-  let basis := "根据法律和国务院的行政法规、决定、命令"
-  let within := "在本部门的权限内"
-  let issuing (edit : Norm → Norm) : Option Bool := do
-    let base ← row 90 "2"
-    let r := edit base
-    guard (r == {base with cond := r.cond} && r.kind == .power && r.who == "各部、各委员会" &&
-      r.what == basis ++ "，" ++ within ++ "，发布命令、指示和规章")
-    guard (decide (r.cond.Perm [basis,within]) || r.cond == [basis] || r.cond == [within])
-    return [true,false].all fun b => [true,false].all fun w =>
-      issue .ministry .rule (.ofBool b) (.ofBool w) == .ofBool ((!r.cond.contains basis || b) && (!r.cond.contains within || w))
   let auditing (edit : Norm → Norm) : Option Bool := do
     let base ← row 91 "2"
     let r := edit base
@@ -2299,19 +2386,9 @@ def departmentalWorkNormRegressions (constitution legislation2023 : CnLawNormVer
     return [Accountability.beResponsible,.reportWork].all fun duty => [true,false].all fun recess =>
       owes stateCouncilOrgId npcOrgId duty (.ofBool recess) == .ofBool (!appliesToFirst || recess) &&
       owes stateCouncilOrgId npcscOrgId duty (.ofBool recess) == .ofBool (appliesToFirst || recess)
-  let companion (edition : String) : Option Bool := do
-    let [r] ← (lookup ⟨legislation2023.law,edition,⟨91,0⟩,"1"⟩ legislation2023).decode some | none
-    return r.kind == .power && r.what == "制定规章" && r.who.startsWith "国务院各部、委员会、" &&
-      r.scope == "本部门权限范围内" && decide (r.cond.Perm [basis,"在本部门的权限范围内"]) && issuing id == some true
   [anchored edition_1982 "　",
    anchored edition_2004 " ",
    anchored edition_2018 "　",
-   issuing id == some true,
-   issuing (fun r => {r with cond := r.cond.reverse}) == some true,
-   issuing (fun r => {r with cond := [basis]}) == some false,
-   issuing (fun r => {r with cond := []}) == none,
-   issue .commission .order .established .undetermined == .undetermined,
-   issue .council .rule .established .established == .negated,
    departmentMeeting .ministry .minister .ministry .established == .established,
    departmentMeeting .commission .minister .commission .established == .negated,
    auditing id == some true,
@@ -2326,10 +2403,7 @@ def departmentalWorkNormRegressions (constitution legislation2023 : CnLawNormVer
    heads (fun r => {r with who := "国务院各部部长"}) == some false,
    reporting id == some true,
    reporting (fun r => {r with what := "在全国人民代表大会闭会期间，对全国人民代表大会负责并报告工作；对全国人民代表大会常务委员会负责并报告工作"}) == some false,
-   owes stateCouncilOrgId npcscOrgId .reportWork .undetermined == .undetermined,
-   companion "2023-03-13" == some true,
-   companion "2023-03-15" == none,
-   companion "2004-03-14" == none]
+   owes stateCouncilOrgId npcscOrgId .reportWork .undetermined == .undetermined]
 
 end CnLaw.Semantics.Constitution.DepartmentalWork
 end
@@ -2688,6 +2762,71 @@ open NormSemanticsPilot (lookup)
 -- A submission for a different path supplies no evidence of the underlying
 -- provincial appointment/removal. The clause does not specify personal qualifications.
 
+private def decodeBasis (name : String) : Option Basis :=
+  match name with
+  | "国务院总理的提名" => some (.nomination .premier)
+  | "中央军事委员会主席的提名" => some (.nomination .militaryChair)
+  | "国家监察委员会主任的提请" => some (.submission .supervisionDirector)
+  | "最高人民法院院长的提请" => some (.submission .courtPresident)
+  | "最高人民检察院检察长的提请" => some (.submission .procuratorGeneral)
+  | _ => none
+private def officeNames (i : Nat) : List String :=
+  match i with
+  | 0 => ["部长","委员会主任","审计长","秘书长"]
+  | 1 => ["中央军事委员会其他组成人员"]
+  | 2 => ["国家监察委员会副主任","委员"]
+  | 3 => ["最高人民法院副院长","审判员","审判委员会委员","军事法院院长"]
+  | 4 => ["最高人民检察院副检察长","检察员","检察委员会委员","军事检察院检察长"]
+  | _ => []
+private def comparePersonnelRoute (i : Nat) (offices : List Office) (quote : String)
+    (expectedRoute : Office → Option Route) (r : Norm) : Option Bool := do
+  let recess := "在全国人民代表大会闭会期间"
+  guard (r.kind == .power && r.who == "全国人民代表大会常务委员会" && r.quote == quote &&
+    r.exc.isEmpty && r.amt.isEmpty && r.when.isEmpty && r.refs.isEmpty && r.scope.isEmpty)
+  let hasRecess ← if r.cond == [recess] then some true else if r.cond.isEmpty then some false else none
+  let clause := r.what.dropPrefix (recess ++ "，")
+  guard (clause.startsWith "根据")
+  let stem := (clause.dropPrefix "根据").toString
+  let name :: tail := stem.splitOn "，" | none
+  let content := String.intercalate "，" tail
+  let basis ← decodeBasis name
+  let verb ← if content.startsWith "决定" then some Action.decideCandidate
+    else if content.startsWith "任免" then some .appointOrRemove else none
+  let limbs := (content.drop 2).toString.splitOn "，并且"
+  let main ← limbs.head?
+  let names ← if i < 2 then do
+      guard (main.endsWith "的人选")
+      pure (main.dropSuffix "的人选").toString
+    else pure main
+  guard (if i == 4 then limbs.tail == ["批准省、自治区、直辖市的人民检察院检察长的任免"] else limbs.tail.isEmpty)
+  let decoded ← ((names.replace "和" "、").splitOn "、").mapM fun n =>
+    ((officeNames i).zip offices).lookup n
+  let expectedOffices := if i == 4 then offices.filter (· != .provincialProcuratorHead) else offices
+  if !(decide (decoded.Perm expectedOffices)) then return false
+  return offices.all fun o =>
+    let provincial := o == .provincialProcuratorHead
+    expectedRoute o == some ⟨i + 9, if provincial then .approveAppointmentOrRemoval else verb,
+      if provincial then .provincialAppointmentOrRemoval else basis, hasRecess⟩ &&
+    r.what.startsWith (recess ++ "，") == hasRecess
+
+def cabinetRouteBindingReview (binding : CnLawNormVerify.ValueBinding (Office → Option Route))
+    (constitution : CnLawNormVerify.Snapshot) : List Bool :=
+  let offices : List Office := [.cabinet .minister,.cabinet .commissionDirector,.cabinet .auditorGeneral,.cabinet .secretaryGeneral]
+  let check (source : CnLawNormVerify.Lookup) (edit : Norm → Norm) : Option Bool := do
+    let rs ← source.decode some
+    let [r] := rs.filter (·.quote == binding.quotation) | none
+    comparePersonnelRoute 0 offices binding.quotation binding.expected (edit r)
+  let input := lookup binding.provision constitution
+  [check input id == some true,
+   check input (fun r => {r with what := r.what.replace "部长、委员会主任" "委员会主任、部长"}) == some true,
+   check input (fun r => {r with what := r.what.replace "国务院总理" "中央军事委员会主席"}) == some false,
+   check input (fun r => {r with what := r.what.replace "部长、" ""}) == some false,
+   check input (fun r => {r with who := "全国人民代表大会"}) == none,
+   check input (fun r => {r with what := r.what.replace "国务院总理的提名" "提名"}) == none,
+   check (lookup binding.provision {constitution with items := []}) id == none,
+   supported .amended2018 npcscOrgId (.cabinet .minister) .decideCandidate .negated (fun _ => .established) == some .negated,
+   supported .amended2018 npcscOrgId (.cabinet .minister) .decideCandidate .established (fun _ => .undetermined) == some .undetermined]
+
 def committeePersonnelNormRegressions (constitution : CnLawNormVerify.Snapshot)
     (edition_2018 edition_2004 : String) : List Bool :=
   let recess := "在全国人民代表大会闭会期间"
@@ -2703,69 +2842,24 @@ def committeePersonnelNormRegressions (constitution : CnLawNormVerify.Snapshot)
     [.procuratorDeputy,.procurator,.procuratorialCommittee,.militaryProcuratorHead,.provincialProcuratorHead]]
   let passage (text : String) := (((text.splitOn "\n").dropWhile (!·.startsWith "第六十七条")).drop 9).take 5
   let numbered (xs : List String) := labels.zipWith (fun n body => n ++ body ++ "；") xs
-  let decodeBasis (name : String) : Option Basis :=
-    match name with
-    | "国务院总理的提名" => some (.nomination .premier)
-    | "中央军事委员会主席的提名" => some (.nomination .militaryChair)
-    | "国家监察委员会主任的提请" => some (.submission .supervisionDirector)
-    | "最高人民法院院长的提请" => some (.submission .courtPresident)
-    | "最高人民检察院检察长的提请" => some (.submission .procuratorGeneral)
-    | _ => none
-  let officeNames (i : Nat) : List String :=
-    match i with
-    | 0 => ["部长","委员会主任","审计长","秘书长"]
-    | 1 => ["中央军事委员会其他组成人员"]
-    | 2 => ["国家监察委员会副主任","委员"]
-    | 3 => ["最高人民法院副院长","审判员","审判委员会委员","军事法院院长"]
-    | 4 => ["最高人民检察院副检察长","检察员","检察委员会委员","军事检察院检察长"]
-    | _ => []
   let agrees (i : Nat) (edit : Norm → Norm) : Option Bool := do
     let quote ← (numbered texts)[i]?
     let offices ← groups[i]?
     let rs ← (lookup cabinetRouteBinding.provision constitution).decode some
     let [n] := rs.filter (·.quote == quote) | none
     let r := edit n
-    guard (r.kind == .power && r.who == "全国人民代表大会常务委员会" && r.quote == quote && (i != 0 || r.quote == cabinetRouteBinding.quotation) &&
-      r.exc.isEmpty && r.amt.isEmpty && r.when.isEmpty && r.refs.isEmpty && r.scope.isEmpty)
-    let hasRecess ← if r.cond == [recess] then some true else if r.cond.isEmpty then some false else none
-    let clause := r.what.dropPrefix (recess ++ "，")
-    guard (clause.startsWith "根据")
-    let stem := (clause.dropPrefix "根据").toString
-    let name :: tail := stem.splitOn "，" | none
-    let content := String.intercalate "，" tail
-    let basis ← decodeBasis name
-    let verb ← if content.startsWith "决定" then some Action.decideCandidate
-      else if content.startsWith "任免" then some .appointOrRemove else none
-    let limbs := (content.drop 2).toString.splitOn "，并且"
-    let main ← limbs.head?
-    let names ← if i < 2 then do
-        guard (main.endsWith "的人选")
-        pure (main.dropSuffix "的人选").toString
-      else pure main
-    guard (if i == 4 then limbs.tail == ["批准省、自治区、直辖市的人民检察院检察长的任免"] else limbs.tail.isEmpty)
-    let decoded ← ((names.replace "和" "、").splitOn "、").mapM fun n =>
-      ((officeNames i).zip offices).lookup n
-    let expectedOffices := if i == 4 then offices.filter (· != .provincialProcuratorHead) else offices
-    if !(decide (decoded.Perm expectedOffices)) then return false
-    return offices.all fun o =>
-      let provincial := o == .provincialProcuratorHead
-      cabinetRouteBinding.expected o == some ⟨i + 9, if provincial then .approveAppointmentOrRemoval else verb,
-        if provincial then .provincialAppointmentOrRemoval else basis, hasRecess⟩ &&
-      r.what.startsWith (recess ++ "，") == hasRecess
+    comparePersonnelRoute i offices quote (route .amended2018) r
   [passage edition_2018 == numbered texts,
    passage edition_2004 == numbered ([recess ++ "，" ++ cabinetText,recess ++ "，" ++ chairText,court,prosecution,"决定驻外全权代表的任免"]),
    route .amended2004 .supervisionDeputy == none,
    ((route .amended2004 .judge).map Route.item, (route .amended2004 .procurator).map Route.item) == (some 11,some 12),
-   [0,1,2,3,4].all fun i => agrees i id == some true,
-   agrees 0 (fun r => {r with what := r.what.replace "部长、委员会主任" "委员会主任、部长"}) == some true,
+   [1,2,3,4].all fun i => agrees i id == some true,
    agrees 3 (fun r => {r with what := r.what.replace "审判员、" ""}) == some false,
-   agrees 0 (fun r => {r with what := r.what.replace "国务院总理" "中央军事委员会主席"}) == some false,
    agrees 2 (fun r => {r with cond := [recess]}) == some false,
    agrees 2 (fun r => {r with what := r.what.replace "任免" "决定"}) == some false,
    agrees 3 (fun r => {r with what := r.what.replace "最高人民法院院长的提请" "提请"}) == none,
    agrees 4 (fun r => {r with what := r.what.replace "并且批准" "并且任免"}) == none,
    supported .amended2018 npcscOrgId .judge .appointOrRemove .negated (fun _ => .undetermined) == some .undetermined,
-   supported .amended2018 npcscOrgId (.cabinet .minister) .decideCandidate .negated (fun _ => .established) == some .negated,
    supported .amended2018 npcscOrgId .supervisionMember .appointOrRemove .negated (fun _ => .established) == some .established,
    supported .amended2018 npcscOrgId .provincialProcuratorHead .appointOrRemove .established (fun _ => .established) == some .negated,
    supported .amended2018 npcscOrgId .provincialProcuratorHead .approveAppointmentOrRemoval .negated (fun b => if b == .submission .procuratorGeneral then .established else .undetermined) == some .undetermined,

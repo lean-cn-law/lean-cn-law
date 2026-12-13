@@ -572,7 +572,51 @@ open DepartmentalWork
 open NormSemanticsPilot (lookup)
 -- 2023年立法法第91条列有更多制定规章的主体。仅就各部、委员会和两项限制交叉核对。
 
-def departmentalWorkNormRegressions (constitution legislation2023 : CnLawNormVerify.Snapshot)
+/-- 两法的重合范围，而非把立法法所有规章主体归入宪法明列的部门。 -/
+def departmentIssuingBindingReview (binding : CnLawNormVerify.ValueBinding (StateCouncil.Body → CouncilAdministration.Instrument → FactStatus → FactStatus → FactStatus))
+    (constitution legislation2023 : CnLawNormVerify.Snapshot) : List Bool :=
+  let basis := "根据法律和国务院的行政法规、决定、命令"
+  let within := "在本部门的权限内"
+  let issuing (edit : Norm → Norm) : Option Bool := do
+    let [base] ← (lookup binding.provision constitution).decode some | none
+    let r := edit base
+    guard (r == {base with cond := r.cond} && r.quote == binding.quotation && r.kind == .power && r.who == "各部、各委员会" &&
+      r.what == basis ++ "，" ++ within ++ "，发布命令、指示和规章")
+    guard (decide (r.cond.Perm [basis,within]) || r.cond == [basis] || r.cond == [within])
+    return [true,false].all fun b => [true,false].all fun w =>
+      binding.expected .ministry .rule (.ofBool b) (.ofBool w) == .ofBool ((!r.cond.contains basis || b) && (!r.cond.contains within || w))
+  let companion (snapshot : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Bool := do
+    let [support] := binding.supporting | none
+    let [base] ← (lookup support.provision snapshot).decode some | none
+    let r := edit base
+    guard (r.quote == support.quotation && r.kind == .power && r.exc.isEmpty && r.refs.isEmpty &&
+      r.when.isEmpty && r.amt.isEmpty && r.scope == "本部门权限范围内")
+    let rest := "中国人民银行、审计署和具有行政管理职能的直属机构以及法律规定的机构"
+    let overlap ← if r.who == "国务院各部、委员会、" ++ rest || r.who == "国务院委员会、各部、" ++ rest then some true
+      else if r.who == "国务院" then some false else none
+    let rule ← if r.what == "制定规章" then some true else if r.what == "制定行政法规" then some false else none
+    guard (decide (r.cond.Perm [basis,"在本部门的权限范围内"]))
+    return overlap && rule && (issuing id == some true) &&
+      [StateCouncil.Body.ministry,.commission].all fun body =>
+        [true,false].all fun b => [true,false].all fun w =>
+          binding.expected body .rule (.ofBool b) (.ofBool w) == .ofBool (b && w)
+  [issuing id == some true,
+   issuing (fun r => {r with cond := r.cond.reverse}) == some true,
+   issuing (fun r => {r with cond := [basis]}) == some false,
+   issuing (fun r => {r with cond := []}) == none,
+   binding.expected .commission .order .established .undetermined == .undetermined,
+   binding.expected .council .rule .established .established == .negated,
+   companion legislation2023 id == some true,
+   companion {legislation2023 with edition := "2023-03-15"} id == none,
+   companion {legislation2023 with edition := "2004-03-14"} id == none,
+   companion legislation2023 (fun r => {r with who := r.who.replace "各部、委员会" "委员会、各部"}) == some true,
+   companion legislation2023 (fun r => {r with who := "国务院"}) == some false,
+   companion legislation2023 (fun r => {r with what := "制定行政法规"}) == some false,
+   companion legislation2023 (fun r => {r with scope := ""}) == none,
+   companion legislation2023 (fun r => {r with quote := ""}) == none,
+   companion {legislation2023 with items := []} id == none]
+
+def departmentalWorkNormRegressions (constitution _legislation2023 : CnLawNormVerify.Snapshot)
     (edition_1982 edition_2004 edition_2018 : String) : List Bool :=
   let row (a : Nat) (p : String) : Option Norm := do
     let [r] ← (lookup ⟨constitution.law,constitution.edition,⟨a,0⟩,p⟩ constitution).decode some | none
@@ -583,16 +627,6 @@ def departmentalWorkNormRegressions (constitution legislation2023 : CnLawNormVer
       let some r := row a p | return false
       expected := expected ++ [(if h.isEmpty then "" else h ++ sep) ++ r.quote]
     return ((text.splitOn "\n").dropWhile (!·.startsWith "第九十条")).take 5 == expected
-  let basis := "根据法律和国务院的行政法规、决定、命令"
-  let within := "在本部门的权限内"
-  let issuing (edit : Norm → Norm) : Option Bool := do
-    let base ← row 90 "2"
-    let r := edit base
-    guard (r == {base with cond := r.cond} && r.kind == .power && r.who == "各部、各委员会" &&
-      r.what == basis ++ "，" ++ within ++ "，发布命令、指示和规章")
-    guard (decide (r.cond.Perm [basis,within]) || r.cond == [basis] || r.cond == [within])
-    return [true,false].all fun b => [true,false].all fun w =>
-      issue .ministry .rule (.ofBool b) (.ofBool w) == .ofBool ((!r.cond.contains basis || b) && (!r.cond.contains within || w))
   let auditing (edit : Norm → Norm) : Option Bool := do
     let base ← row 91 "2"
     let r := edit base
@@ -640,19 +674,9 @@ def departmentalWorkNormRegressions (constitution legislation2023 : CnLawNormVer
     return [Accountability.beResponsible,.reportWork].all fun duty => [true,false].all fun recess =>
       owes stateCouncilOrgId npcOrgId duty (.ofBool recess) == .ofBool (!appliesToFirst || recess) &&
       owes stateCouncilOrgId npcscOrgId duty (.ofBool recess) == .ofBool (appliesToFirst || recess)
-  let companion (edition : String) : Option Bool := do
-    let [r] ← (lookup ⟨legislation2023.law,edition,⟨91,0⟩,"1"⟩ legislation2023).decode some | none
-    return r.kind == .power && r.what == "制定规章" && r.who.startsWith "国务院各部、委员会、" &&
-      r.scope == "本部门权限范围内" && decide (r.cond.Perm [basis,"在本部门的权限范围内"]) && issuing id == some true
   [anchored edition_1982 "　",
    anchored edition_2004 " ",
    anchored edition_2018 "　",
-   issuing id == some true,
-   issuing (fun r => {r with cond := r.cond.reverse}) == some true,
-   issuing (fun r => {r with cond := [basis]}) == some false,
-   issuing (fun r => {r with cond := []}) == none,
-   issue .commission .order .established .undetermined == .undetermined,
-   issue .council .rule .established .established == .negated,
    departmentMeeting .ministry .minister .ministry .established == .established,
    departmentMeeting .commission .minister .commission .established == .negated,
    auditing id == some true,
@@ -667,10 +691,7 @@ def departmentalWorkNormRegressions (constitution legislation2023 : CnLawNormVer
    heads (fun r => {r with who := "国务院各部部长"}) == some false,
    reporting id == some true,
    reporting (fun r => {r with what := "在全国人民代表大会闭会期间，对全国人民代表大会负责并报告工作；对全国人民代表大会常务委员会负责并报告工作"}) == some false,
-   owes stateCouncilOrgId npcscOrgId .reportWork .undetermined == .undetermined,
-   companion "2023-03-13" == some true,
-   companion "2023-03-15" == none,
-   companion "2004-03-14" == none]
+   owes stateCouncilOrgId npcscOrgId .reportWork .undetermined == .undetermined]
 
 end CnLaw.Semantics.Constitution.DepartmentalWork
 end
@@ -699,3 +720,9 @@ end
     (include_str "../../../corpus/constitution-history/edition-1982.txt")
     (include_str "../../../corpus/constitution-history/edition-2004.txt")
     (include_str "../../../corpus/constitution-history/edition-2018.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.DepartmentalWork.departmentIssuingBindingReview
+    CnLaw.Semantics.Constitution.DepartmentalWork.departmentIssuingBinding
+    NormSemanticsPilot.constitution
+    NormSemanticsPilot.legislation2023)

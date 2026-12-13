@@ -1,10 +1,20 @@
-import CnLawNormVerify.Adapter
+import CnLawNormVerify.Discovery
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration
 
 /-! 宪法第90至92条。主管机关、发文依据、审计对象及负责与报告的相对机关分别判断。 -/
 namespace CnLaw.Semantics.Constitution.DepartmentalWork
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
+
+/-! ## 法源声明 -/
+
+@[legal_source] def departmentIssuingSource : CnLawNormVerify.SourceText where
+  provision := ⟨"cn_01_001","2018-03-11",⟨90,0⟩,"2"⟩
+  quotation := "各部、各委员会根据法律和国务院的行政法规、决定、命令，在本部门的权限内，发布命令、指示和规章。"
+
+@[legal_source] def departmentRuleCompanion : CnLawNormVerify.SourceText where
+  provision := ⟨"cn_02_035","2023-03-13",⟨91,0⟩,"1"⟩
+  quotation := "国务院各部、委员会、中国人民银行、审计署和具有行政管理职能的直属机构以及法律规定的机构，可以根据法律和国务院的行政法规、决定、命令，在本部门的权限范围内，制定规章。"
 
 /-! ## 形式化模型 -/
 
@@ -55,5 +65,9 @@ def departmentalHeadsBinding : CnLawNormVerify.ScopeBinding Personnel.Office whe
   provision := ⟨"cn_01_001","2018-03-11",⟨90,0⟩,"1"⟩
   quotation := "国务院各部部长、各委员会主任负责本部门的工作；召集和主持部务会议或者委员会会议、委务会议，讨论决定本部门工作的重大问题。"
   expected := [StateCouncil.Body.ministry,.commission].map StateCouncil.responsibleOffice
+
+/-- 配套立法法的主体范围较广，此绑定仅针对两法重合的部门规章制定。 -/
+@[norm_verify] def departmentIssuingBinding : CnLawNormVerify.ValueBinding (StateCouncil.Body → CouncilAdministration.Instrument → FactStatus → FactStatus → FactStatus) :=
+  .ofSources departmentIssuingSource [departmentRuleCompanion] issue
 
 end CnLaw.Semantics.Constitution.DepartmentalWork

@@ -52,10 +52,16 @@ structure ValueBinding (α : Type) where
   provision : Provision
   quotation : String
   expected : α
+  /-- 明确列出的配套法源；关联并不自动证明适用。 -/
+  supporting : List SourceText := []
 
 /-- 将已声明的原文与模型导出的单值关联。 -/
 def ValueBinding.ofSource (source : SourceText) (expected : α) : ValueBinding α :=
-  ⟨source.provision, source.quotation, expected⟩
+  ⟨source.provision, source.quotation, expected, []⟩
+
+/-- 声明待核对的配套法源，不能代替适用范围判断。 -/
+def ValueBinding.ofSources (source : SourceText) (supporting : List SourceText) (expected : α) : ValueBinding α :=
+  ⟨source.provision, source.quotation, expected, supporting⟩
 
 def compareReviewedValue [DecidableEq α] (binding : ValueBinding α)
     (evidence : List (EvidenceRow α)) (source : Lookup) : Option Bool := do

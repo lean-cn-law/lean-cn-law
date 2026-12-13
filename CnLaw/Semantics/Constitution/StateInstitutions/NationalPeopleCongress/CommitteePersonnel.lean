@@ -1,10 +1,16 @@
-import CnLawNormVerify.Adapter
+import CnLawNormVerify.Discovery
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
 
 /-! 2018年第67条第9至13项。法院、检察院人事条款在2004年为第11、12项。此处核验明列职权，具体任免结果另查。 -/
 namespace CnLaw.Semantics.Constitution.CommitteePersonnel
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
+
+/-! ## 法源声明 -/
+
+@[legal_source] def cabinetRouteSource : CnLawNormVerify.SourceText where
+  provision := ⟨"cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
+  quotation := "（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；"
 
 /-! ## 形式化模型 -/
 
@@ -53,9 +59,7 @@ def supported (edition : CommitteeLists.Edition) (actor : OrgId) (office : Offic
 
 /-! ## 原文及模型期望 -/
 
-def cabinetRouteBinding : CnLawNormVerify.ValueBinding (Office → Option Route) where
-  provision := ⟨"cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
-  quotation := "（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；"
-  expected := route .amended2018
+@[norm_verify] def cabinetRouteBinding : CnLawNormVerify.ValueBinding (Office → Option Route) :=
+  .ofSource cabinetRouteSource (route .amended2018)
 
 end CnLaw.Semantics.Constitution.CommitteePersonnel

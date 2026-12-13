@@ -7,6 +7,14 @@ open Lean CnLawNormVerify
 unsafe def discoverNormVerify : MetaM Unit := do
   let env ← getEnv
   for i in [:env.header.moduleNames.size] do
+    for decl in sourceTag.ext.getModuleEntries env i do
+      let source ← Meta.evalExpr SourceText (mkConst ``SourceText) (mkConst decl)
+      let p := source.provision
+      let row := Json.mkObj [("module", toJson env.header.moduleNames[i]!.toString),
+        ("declaration", toJson decl.toString), ("kind", toJson "source"),
+        ("law", toJson p.law), ("edition", toJson p.edition), ("article", toJson p.article.base),
+        ("suffix", toJson p.article.suffix), ("paragraph", toJson p.paragraph), ("quotation", toJson source.quotation)]
+      IO.println row.compress
     for decl in bindingTag.ext.getModuleEntries env i do
       let info ← getConstInfo decl
       let scope := info.type.isAppOf ``ScopeBinding
@@ -14,7 +22,15 @@ unsafe def discoverNormVerify : MetaM Unit := do
       let quotationProjection := if scope then ``ScopeBinding.quotation else ``ValueBinding.quotation
       let p ← Meta.evalExpr Provision (mkConst ``Provision) (← Meta.mkAppM provisionProjection #[mkConst decl])
       let q ← Meta.evalExpr String (mkConst ``String) (← Meta.mkAppM quotationProjection #[mkConst decl])
-      let row := Json.mkObj [("module", toJson env.header.moduleNames[i]!.toString),
+      let supporting ← if scope then pure ([] : List SourceText) else
+        Meta.evalExpr (List SourceText) (mkApp (mkConst ``List [0]) (mkConst ``SourceText))
+          (← Meta.mkAppM ``ValueBinding.supporting #[mkConst decl])
+      let supportingJson := supporting.map fun source =>
+        let p := source.provision
+        Json.mkObj [("module", toJson env.header.moduleNames[i]!.toString), ("law", toJson p.law),
+          ("edition", toJson p.edition), ("article", toJson p.article.base), ("suffix", toJson p.article.suffix),
+          ("paragraph", toJson p.paragraph), ("quotation", toJson source.quotation)]
+      let row := Json.mkObj [("supporting", toJson supportingJson), ("module", toJson env.header.moduleNames[i]!.toString),
         ("declaration", toJson decl.toString), ("kind", toJson (if scope then "scope" else "value")),
         ("law", toJson p.law), ("edition", toJson p.edition), ("article", toJson p.article.base),
         ("suffix", toJson p.article.suffix), ("paragraph", toJson p.paragraph), ("quotation", toJson q)]

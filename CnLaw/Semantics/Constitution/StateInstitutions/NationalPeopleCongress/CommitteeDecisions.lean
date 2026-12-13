@@ -7,11 +7,11 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 法源声明 -/
 
-def warDecisionSource : CnLawNormVerify.SourceText where
+@[legal_source] def warDecisionSource : CnLawNormVerify.SourceText where
   provision := ⟨"cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
   quotation := "（十九）在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；"
 
-def otherPowerSource : CnLawNormVerify.SourceText where
+@[legal_source] def otherPowerSource : CnLawNormVerify.SourceText where
   provision := ⟨"cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
   quotation := "（二十二）全国人民代表大会授予的其他职权。"
 

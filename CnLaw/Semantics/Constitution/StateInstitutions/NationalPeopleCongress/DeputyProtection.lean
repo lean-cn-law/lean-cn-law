@@ -8,7 +8,7 @@ open CnLaw.Organization
 
 /-! ## 法源声明 -/
 
-def protectionSource : CnLawNormVerify.SourceText where
+@[legal_source] def protectionSource : CnLawNormVerify.SourceText where
   provision := ⟨"cn_01_001","2018-03-11",⟨74,0⟩,"1"⟩
   quotation := "全国人民代表大会代表，非经全国人民代表大会会议主席团许可，在全国人民代表大会闭会期间非经全国人民代表大会常务委员会许可，不受逮捕或者刑事审判。"
 

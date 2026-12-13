@@ -6,7 +6,7 @@ open CnLaw CnLaw.Organization
 
 /-! ## 法源声明 -/
 
-def currentTermSource : CnLawNormVerify.SourceText where
+@[legal_source] def currentTermSource : CnLawNormVerify.SourceText where
   provision := ⟨"cn_01_001","2018-03-11",⟨98,0⟩,"1"⟩
   quotation := "地方各级人民代表大会每届任期五年。"
 

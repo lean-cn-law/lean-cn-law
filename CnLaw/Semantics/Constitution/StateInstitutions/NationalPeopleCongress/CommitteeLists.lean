@@ -8,11 +8,11 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 法源声明 -/
 
-def incompatibilitySource : CnLawNormVerify.SourceText where
+@[legal_source] def incompatibilitySource : CnLawNormVerify.SourceText where
   provision := ⟨"cn_01_001","2018-03-11",⟨65,0⟩,"8"⟩
   quotation := "全国人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。"
 
-def oversightSource : CnLawNormVerify.SourceText where
+@[legal_source] def oversightSource : CnLawNormVerify.SourceText where
   provision := ⟨"cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
   quotation := "（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；"
 

@@ -8,7 +8,7 @@ open CnLaw.Organization
 /-! ## 法源声明 -/
 
 /-- 2018年宪法第96条第二款原文。声明不依赖抽取层。 -/
-def standingCommitteeSource : CnLawNormVerify.SourceText where
+@[legal_source] def standingCommitteeSource : CnLawNormVerify.SourceText where
   provision := ⟨"cn_01_001", "2018-03-11", ⟨96,0⟩, "2"⟩
   quotation := "县级以上的地方各级人民代表大会设立常务委员会。"
 

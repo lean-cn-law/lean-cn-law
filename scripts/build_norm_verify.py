@@ -138,11 +138,24 @@ def discover_bindings(registrations: dict) -> list[dict]:
         driver.write_text("".join(f"import {m}\n" for m in model_modules) + scanner, encoding="utf-8")
         result = subprocess.run(["lake", "env", "lean", str(driver)], cwd=ROOT, check=True,
                                 text=True, capture_output=True)
-    bindings = [json.loads(line) for line in result.stdout.splitlines()]
-    marked = {b["module"] for b in bindings}
-    # Candidate inventory only: a file without a marker might be shared or reference-only.
-    print(f"NormVerify discovery: {len(bindings)} binding(s) in {len(marked)} module(s); "
-          f"{len(set(model_modules) - marked)} consulted model/import candidates have no marker (informational).")
+    records = [json.loads(line) for line in result.stdout.splitlines()]
+    bindings = [r for r in records if r["kind"] != "source"]
+    declarations = [r for r in records if r["kind"] == "source"]
+    def key(r):
+        return tuple(r[k] for k in ("module", "law", "edition", "article", "suffix", "paragraph", "quotation"))
+    resolved_keys = {key(b) for b in bindings} | {key(s) for b in bindings for s in b.get("supporting", [])}
+    for declaration in declarations:
+        if key(declaration) not in resolved_keys:
+            print(f"PENDING [model binding] {declaration['declaration']}: declared legal source without matching model binding")
+    source_keys = {key(s) for s in declarations}
+    for binding in bindings:
+        if key(binding) not in source_keys:
+            print(f"REVIEW [source declaration] {binding['declaration']}: binding lacks separately marked source")
+    marked = {r["module"] for r in records}
+    # Unclassified includes both auxiliary modules and legal models not yet marked.
+    print(f"NormVerify discovery: {len(bindings)} binding(s), {len(declarations)} declared legal source(s) in "
+          f"{len(marked)} module(s); {len(set(model_modules) - marked)} consulted model/import candidates unclassified "
+          "(informational, not a coverage denominator).")
     return bindings
 
 
@@ -158,30 +171,38 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
         if key in seen:
             raise ValueError(f"Duplicate discovered binding: {b['declaration']}")
         seen.add(key)
-        candidates = [s for s in sources.values() if (s["law"], s["edition"]) == (b["law"], b["edition"])]
-        metadata = [s for s in index if s["law_id"] == b["law"]]
-        if len(candidates) != 1 or len(metadata) != 1:
-            print(f"PENDING [source/version] {b['declaration']}: no unique reviewed snapshot (no semantic verdict)")
-            continue
-        source, meta = candidates[0], metadata[0]
-        owner = f"CnLaw.Generated.{meta['department_en']}.NormVerify"
-        if (source["statute"], source["sha256"], source["effective"], source["owner"]) != (
-                meta["module"] + ".statute", meta["sha256"], meta["effective_date"], owner):
-            raise ValueError(f"Reviewed source does not match national metadata: {b['declaration']}")
-        if owner not in groups or b["module"] not in groups[owner]["imports"]:
-            raise ValueError(f"Discovered binding has no owning model import: {b['declaration']}")
-        # Pilot convention: reviewed functions live in the existing witness source,
-        # use the binding's name plus Review, and receive the typed binding and snapshot.
-        name = lean_name(b["declaration"])
-        check = {"function": name + "Review", "arguments": [
-            {"declaration": name}, {"declaration": source["declaration"]}]}
-        # Newly authored bindings may have neither extraction nor an independent reviewed
-        # decoder. For the pilot, only previously audited review calls run; the baseline
-        # protects those calls, not the number of new unreviewed model declarations.
-        if regression_key(check) not in reviewed:
-            print(f"PENDING [review] {name}: no audited comparison yet")
-            continue
-        checks.setdefault(owner, []).append(check)
+        resolved = []
+        for claim in [b, *b.get("supporting", [])]:
+            candidates = [s for s in sources.values() if (s["law"], s["edition"]) == (claim["law"], claim["edition"])]
+            metadata = [s for s in index if s["law_id"] == claim["law"]]
+            if len(candidates) != 1 or len(metadata) != 1:
+                print(f"PENDING [source/version] {b['declaration']}: no unique reviewed snapshot for {claim['law']} {claim['edition']} (no semantic verdict)")
+                break
+            source, meta = candidates[0], metadata[0]
+            owner = f"CnLaw.Generated.{meta['department_en']}.NormVerify"
+            if (source["statute"], source["sha256"], source["effective"], source["owner"]) != (
+                    meta["module"] + ".statute", meta["sha256"], meta["effective_date"], owner):
+                raise ValueError(f"Reviewed source does not match national metadata: {b['declaration']}")
+            resolved.append(source)
+        else:
+            # The existing generated groups specify available snapshots. Choose a group that
+            # already imports the model and every snapshot; never manufacture a cycle.
+            source_names = list(dict.fromkeys(s["declaration"] for s in resolved))
+            candidates = [g for g in groups.values() if b["module"] in g["imports"] and set(source_names) <= set(g.get("sources", []))]
+            primary_owner = resolved[0]["owner"]
+            primary = [g for g in candidates if g["module"] == primary_owner]
+            if primary:
+                candidates = primary
+            if len(candidates) != 1:
+                print(f"PENDING [ownership] {b['declaration']}: no unique downstream group with all reviewed sources")
+                continue
+            owner = candidates[0]["module"]
+            name = lean_name(b["declaration"])
+            check = {"function": name + "Review", "arguments": [{"declaration": name}, *[{"declaration": s} for s in source_names]]}
+            if regression_key(check) not in reviewed:
+                print(f"PENDING [review] {name}: no audited comparison yet")
+                continue
+            checks.setdefault(owner, []).append(check)
     return checks
 
 

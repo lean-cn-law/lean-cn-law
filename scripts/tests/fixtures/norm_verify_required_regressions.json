@@ -378,5 +378,52 @@
         "declaration": "NormSemanticsPilot.constitution"
       }
     ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.Congress.minorityRepresentationBindingReview",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.Congress.minorityRepresentationBinding"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.CommitteePersonnel.cabinetRouteBindingReview",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.CommitteePersonnel.cabinetRouteBinding"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.DepartmentalWork.departmentIssuingBindingReview",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.DepartmentalWork.departmentIssuingBinding"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      },
+      {
+        "declaration": "NormSemanticsPilot.legislation2023"
+      }
+    ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.Congress.ordinaryElectionBindingReview",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.Congress.ordinaryElectionBinding"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
   }
 ]
