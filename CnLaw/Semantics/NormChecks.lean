@@ -1,4 +1,5 @@
 -- @norm-verify-advisory
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislationNormCheck
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowersNormCheck
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.EstablishmentNormCheck
 import CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommissionNormCheck
