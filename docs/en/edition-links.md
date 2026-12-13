@@ -1,23 +1,25 @@
-# Historical article numbers in judicial interpretations
+# Cross-Edition Article Alignment for Judicial Interpretations
 
-[中文](../edition-links.md) · [Changes](../../reports/edition_links.md) · [Alignments](../../results/edition_links/alignments.jsonl) · [Citation index](judicial-links.md)
+[Alignment report](../../reports/edition_links.md) · [Machine alignments](../../results/edition_links/alignments.jsonl) · [Citation index](judicial-links.md) · [中文](../edition-links.md)
 
-## Why historical text matters
+When a national statute is amended and its articles are renumbered, earlier judicial interpretations often continue printing the pre-amendment article numbers. Matching solely on printed numbers can attach an interpretation to an unrelated article in the current law. This tool looks up the historical statute text in force on the interpretation's edition date and searches for a unique verbatim match in the current pinned statute, keeping printed numbers and suggested modern locations clearly separated for reviewers.
 
-[Article 351 of the 2022 Civil Procedure Interpretation](https://ipc.court.gov.cn/zh-cn/news/view-6228.html) cites Article 201 of the Civil Procedure Law on judicial confirmation of mediation agreements. Compare the [2021 amending decision, item 15](https://nx.jcy.gov.cn/hyxy/ajjj/202112/t20211227_606906.html) with the [2023 amendment](https://ipc.court.gov.cn/zh-cn/news/view-6231.html). The old text matches Article 205. The new Article 201 addresses civil capacity.
+## Why historical text matching matters
 
-The report counts citation locations. A candidate retains a link if it covers both article numbers, loses a number match if it covers only the old one and gains a text match if it covers only the new one. Both the original citation and candidate remain available. The draft tool shows the printed number and suggested text location separately.
+Consider [Article 351 of the 2022 *Civil Procedure Interpretation*](https://ipc.court.gov.cn/zh-cn/news/view-6228.html), which governs judicial confirmation of mediation agreements and cites Article 201 of the *Civil Procedure Law*. Comparing [Item 15 of the 2021 amending decision](https://nx.jcy.gov.cn/hyxy/ajjj/202112/t20211227_606906.html) with the [2023 amended text](https://ipc.court.gov.cn/zh-cn/news/view-6231.html) shows that the historical Article 201 corresponds verbatim to current Article 205, whereas current Article 201 now addresses civil capacity proceedings. Relying on raw article numbers alone would pair that interpretation with the wrong legal issue.
 
-## Method
+The [alignment report](../../reports/edition_links.md) tracks changes per citation location: a candidate keeps a match ("retained") if it includes both the old and new numbers, drops a spurious number match ("removed") if it covers only the old number, and gains a verbatim match ("added") if it covers only the new number. Original citations and candidate records remain intact, and downstream draft tools display printed numbers alongside suggested text locations.
 
-1. Select explicit references in the pinned tree labelled active by the mirror whose event date predates the statute edition. Other trees, title mentions, table entries and inferred range members remain in the citation index. A particular sentence may predate the interpretation’s version label.
-2. Use full-text backfills with dated bounds. For pinyin directories before the [layout change](https://github.com/lexifina/china-law/commit/2b03041460d20bbafdfcc1c49c8e31916047fcc1), use the path map and consecutive ordinary `In-force` events. Each interval ends the day before the next event. Require a unique narrowest interval. Git timestamps do not establish commencement. The index records the file at the given commit. Later file-level corrections, transition rules, partial repeals and applicability require review.
-3. Preserve article suffixes. Strip the heading and whitespace, retain punctuation and skip deletion markers and texts under eight characters. A unique SHA-256 match in the same statute suggests a location. Report multiple matches, changed text and missing windows separately. Text identity alone cannot resolve the legal question.
-4. Each group contains a statute, historical interval and original article number. The `citations` array holds zero-based [citation indices](../../results/judicial_links/citations.jsonl). Retrieve a historical text via `commit:old_path/old_file` and the matching `new_file` via the national skeleton’s path at the pinned commit.
+## Method and conservative safeguards
+
+1. **Select predated explicit references**: Take explicit references from the pinned tree marked active in the mirror whose event date predates the current statute edition label. Other trees, title-only mentions, table entries, and range-expanded citations stay in the base citation index. Note that an individual sentence in an interpretation may predate the document's latest revision date.
+2. **Reconstruct historical validity windows**: Use full-text backfills with explicit start and end dates; for pinyin-named directories predating the [repository layout migration](https://github.com/lexifina/china-law/commit/2b03041460d20bbafdfcc1c49c8e31916047fcc1), pair the path map with consecutive ordinary `In-force` events so each window runs through the day before the next event. Only a uniquely determined narrowest window is accepted, and Git commit timestamps are never treated as effective dates. Recorded files reflect the listed commits; later errata, transition rules, partial repeals, and applicability across editions still require human review.
+3. **Exact SHA-256 text fingerprinting**: Preserve insertion suffixes (such as `-1`), strip article headings and whitespace while keeping punctuation intact, and skip deletion placeholders or texts shorter than eight characters. A location is suggested only when a unique SHA-256 match exists within the current pinned edition of the same statute; ambiguous matches, altered texts, and missing historical windows are reported separately. Even verbatim identity supplies only a review signpost, not a doctrinal conclusion.
+4. **Index layout**: Each JSONL group is keyed by statute, historical window, and original article number, with `citations` holding zero-based indices into [citations.jsonl](../../results/judicial_links/citations.jsonl). Rows with historical commits let you inspect the historical text at `commit:old_path/old_file` and the matched current text via `new_file` in the national skeleton's pinned directory.
 
 ## Reproduce
 
-Use the [full mirror history](judicial-links.md). After changing extraction, regenerate citations first, then edition links and draft results.
+Run these commands from the repository root using the [full upstream mirror history](judicial-links.md). Whenever citation extraction changes, regenerate base citations first, then edition alignments and downstream draft outputs:
 
 ```sh
 python scripts/judicial_links.py --mirror /path/to/china-law --check
@@ -25,4 +27,4 @@ python scripts/edition_links.py --mirror /path/to/china-law --check
 python scripts/edition_links.py --check
 ```
 
-The last command checks internal consistency offline. Substitute `--write` for `--check` in the first two commands to regenerate.
+The final command verifies internal consistency offline; replace `--check` with `--write` in the first two commands to regenerate committed artifacts.

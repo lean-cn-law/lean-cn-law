@@ -233,18 +233,19 @@ def report(rows):
     delta = candidate_changes(mapping, jl.read_rows(jl.LINKS))
     counts = Counter(r["outcome"] for r in mapping.values())
     lines = ["# 司法解释所引主法的跨版本条号核对", "",
-             f"固定镜像中标为有效且早于主法版本日期的明引共 {len(mapping)} 处。"
-             "按解释版本日期查询主法历史版本，忽略条号标题和正文空白后逐条比较。"
-             "只有在新版找到唯一相同正文才建议定位。无对应版本、正文不同和多重匹配均留待复核。",
-             "", "|判定|引文数|", "|---|---:|"]
+             "主法修订并重排条文序号后，早期司法解释中保留的旧条号往往不再指向同一条文。"
+             f"本表针对固定镜像中标为现行有效、且事件日期早于主法版本标签的 {len(mapping):,} 处明引，"
+             "按解释日期回查主法历史正文，并在忽略条号标题与正文空白后与现行主法逐条比对。"
+             "只有在新版中找到唯一完全相同的正文时才给出定位建议；历史窗口缺失、正文发生改动或存在多重匹配的情况均留待人工复核。",
+             "", "|对齐判定|引文数|", "|---|---:|"]
     for k, name in [("same_number", "同号同文"), ("renumbered", "异号同文"),
                     ("no_window", "历史窗口缺失或交叠不明"), ("missing_text", "原条缺失或过短"),
                     ("text_changed", "没有完全相同的正文"), ("ambiguous", "同文多处")]:
-        lines.append(f"|{name}|{counts[k]}|")
+        lines.append(f"|{name}|{counts[k]:,}|")
     lines += ["", "## 与全国候选交叉后的定位变化", "",
-              "同一解释可能在多个位置引用同一条。保留原始链接，由复核者检查时际适用、转引目的和款项。"
-              "表中移出、移入只涉及同条匹配，不改变候选的法学定性。",
-              "", "|候选|所引原条|同文新条|定位变化|引文|", "|---|---|---|---|---|"]
+              "同一部司法解释可能在多处引用同一条文。下表完整保留原始引文链接，便于复核者核对时际适用、转引目的与具体款项；"
+              "“移出”“移入”“保留”仅反映同条号匹配位置的变化，不改变任何候选的法学定性。",
+              "", "|候选|所引原条|同文新条|定位变化|引文来源|", "|---|---|---|---|---|"]
     for ident, i, was, now in delta:
         row, hit = mapping[i], hits[i]
         ev = jl.expand(hit, sources[hit["source"]])
@@ -253,7 +254,7 @@ def report(rows):
         lines.append(f"|{ident}|{fmt(row['original'])}|{fmt(row['current'])}|{label}|"
                      f"[{ev['source_title']} {hit['file'][:-3]}]({ev['url']})|")
     lines += ["", "[机器明细](../results/edition_links/alignments.jsonl) · "
-              "[版本定位说明](../docs/edition-links.md)", ""]
+              "[跨版本定位说明](../docs/edition-links.md)", ""]
     return "\n".join(lines)
 
 

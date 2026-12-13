@@ -428,31 +428,33 @@ def render_report(stats, rows, sources, citations):
     q, s = stats["candidate_queue"], stats["status"]
     lines = [
         "# 两高司法解释与全国法律候选的条号对照", "",
-        f"固定镜像 [`{PINNED_COMMIT[:12]}`]({REPO}/tree/{PINNED_COMMIT}/司法解释) 的 "
-        f"{stats['directories']} 个目录，最高法 681 个、最高检 46 个，含 {s['repeal_notice']} 个仅存废止公告的目录。"
-        f"另查 {s['historical']} 个与固定树不同的历史目录版本。"
-        "上游 [859 条归档记录](" + REPO + "/blob/" + PINNED_COMMIT + "/COVERAGE.md) 按数据库记录计数，"
-        "与按路径和 Git 树去重的版本数不能直接换算。", "",
-        f"固定树读取 {stats['snapshot_files']:,} 个正文、序言和附件文件，得 {stats['snapshot_article_links']:,} 处条号关联。"
-        f"历史版本读取 {stats['past_files']:,} 个文件，得 {stats['past_article_links']:,} 处关联。"
-        f"共 {stats['missing_targets']} 个目标在当前骨架中找不到对应编号。"
-        f"镜像标有效的文本有 {stats['retired_title_in_active']} 处提到已废止规范，需先查过渡条款与时际适用。", "",
-        "|393 项候选的复核顺序|项数|", "|---|---:|",
-        f"|同条明引，镜像标有效，解释日期不早于主法版本标签|{q['direct']}|",
-        f"|仅有旧版、日期待核、区间展开或其他需先核实的关联|{q['other']}|",
-        f"|未发现唯一可定位的同条关联|{q['no_article_link']}|", "",
-        "优先组也要核实修法后的款项、主体、例外及解释效力。无条号命中可能源于未明引、改号或解析局限。"
-        "所有候选均保留复核状态。"
-        "[核查方法](../docs/judicial-links.md) · [逐项数据](../results/judicial_links/candidates.jsonl) · "
-        "[统计与摘要](../results/judicial_links/summary.json)", "",
+        "法学复核全国性法律疑似漏洞时，首要步骤是查明最高人民法院、最高人民检察院是否已有配套司法解释。"
+        "本报告自动抽取两高司法解释对全国性法律的条号明引，并与 393 项全国语义扫雷留存候选逐一对接，为人工复核提供优先阅读路标。", "",
+        f"本次扫描基于固定镜像 [`{PINNED_COMMIT[:12]}`]({REPO}/tree/{PINNED_COMMIT}/司法解释) 的 "
+        f"{stats['directories']} 个目录（最高法 681 个、最高检 46 个，含 {s['repeal_notice']} 个仅存废止公告的目录），"
+        f"并额外纳入 {s['historical']} 个与固定树不同的历史目录版本。"
+        "上游 [859 条归档记录](" + REPO + "/blob/" + PINNED_COMMIT + "/COVERAGE.md) 按数据库条目计数，"
+        "与按路径和 Git 树去重的版本统计不可直接换算。", "",
+        f"固定树共读取 {stats['snapshot_files']:,} 个正文、序言与附件文件，抽取 {stats['snapshot_article_links']:,} 处条号关联；"
+        f"历史目录版本另读 {stats['past_files']:,} 个文件，抽取 {stats['past_article_links']:,} 处关联。"
+        f"其中共 {stats['missing_targets']} 个目标在当前全国骨架中找不到对应条号；"
+        f"镜像标为现行有效的文本中有 {stats['retired_title_in_active']} 处提及已废止规范，复核时请先查过渡条款与时际适用。", "",
+        "|393 项候选的复核优先级|项数|", "|---|---:|",
+        f"|优先核对（`direct`）：同条明引、镜像标有效且解释日期不早于主法版本标签|{q['direct']}|",
+        f"|次级线索（`other`）：仅有旧版、日期待核、区间展开或其他待核实关联|{q['other']}|",
+        f"|暂未命中（`no_article_link`）：未发现可唯一定位的同条关联|{q['no_article_link']}|", "",
+        "说明：即使进入优先组，也须逐项核查修法后的具体款项、主体、例外与解释权限；未命中同条关联可能源于默示转引、条号变动或解析局限，"
+        "所有 393 项候选均保留开放复核状态。"
+        "[检索与方法说明](../docs/judicial-links.md) · [24 项逐项初读](../docs/judicial-triage.md) · "
+        "[逐项数据](../results/judicial_links/candidates.jsonl) · [统计与摘要](../results/judicial_links/summary.json)", "",
         "## 版本标签另需核对", "",
-        "候选与主法骨架日期不同的条目单列，保留在 393 项中，均不进入优先组。", "",
-        *(f"- {r['id']} 候选 {r['candidate_edition']}，骨架 {r['law_edition']}"
+        "以下候选记录的法规版本日期与当前全国法律骨架标签不一致，仍保留在 393 项中，暂不进入优先组：", "",
+        *(f"- `{r['id']}`：候选日期 `{r['candidate_edition']}`，骨架日期 `{r['law_edition']}`"
           for r in rows if r["edition_mismatch"]), "",
-        "## 有条号关联的候选", "",
-        f"罪名补充规定表格恢复 {stats['by_kind']['offence_table']} 处刑法条号，单列为 offence_table，仅入其他组。"
-        "每行展示一条来源。按候选编号查询可见完整列表，两个数字列按引文位置计数。", "",
-        "|候选|主法及待核条号|优先|其他|一处来源|", "|---|---|---:|---:|---|",
+        "## 有条号关联的候选清单（38 项）", "",
+        f"《确定罪名的补充规定》表格另恢复 {stats['by_kind']['offence_table']} 处刑法条号，单标为 `offence_table` 且仅入次级线索组。"
+        "下表每行展示一条代表性来源，运行 `python scripts/judicial_links.py --candidate <ID>` 可查看完整引文列表；“优先”“其他”两列均按引文位置计数。", "",
+        "|候选|主法及待核条号|优先|其他|代表性来源|", "|---|---|---:|---:|---|",
     ]
     titles = {law["law_id"]: law["short_title"] for law in laws()[1]}
     for r in sorted(rows, key=lambda row: (row["queue"], row["id"])):

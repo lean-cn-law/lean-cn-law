@@ -1,10 +1,12 @@
-# Judicial interpretations and national article references
+# Linking SPC/SPP Judicial Interpretations to National Statute Articles
 
-[Review table](../../reports/judicial_links.md) · [Data](../../results/judicial_links/) · [中文](../judicial-links.md) · [24 initial readings](judicial-triage.md) · [Historical numbers](edition-links.md)
+[Scan report & review table](../../reports/judicial_links.md) · [Machine index](../../results/judicial_links/) · [24 priority triage questions](judicial-triage.md) · [Cross-edition article alignments](edition-links.md) · [中文](../judicial-links.md)
+
+Whenever automated screening flags a potential statutory gap or boundary conflict in a national law, the first question any legal reviewer asks is whether the Supreme People's Court (SPC) or Supreme People's Procuratorate (SPP) has already clarified the point in an active judicial interpretation. Scanning 727 SPC/SPP directories and 180 distinct historical directory editions from the pinned upstream mirror, this tool indexes article-level citations to national statutes and links all 393 retained semantic-audit candidates to the exact interpretive provisions worth reading first.
 
 ## Look up a candidate or statute
 
-Run these commands at the repository root. A candidate query includes the national edition label and both evidence groups with links to the cited files. A statute query accepts a Chinese full title, short title or national ID. It returns only citations in the pinned tree, including records marked repealed.
+Run the following commands from the repository root. A candidate query prints the statute's edition label, both evidence tiers, and direct links to the pinned mirror files. A statute query accepts a Chinese full title, short title, or national ID (such as `cn_09_003`), returning pinned-tree citations while retaining repeal tags so transitional references are never silently lost:
 
 ```sh
 python scripts/judicial_links.py --candidate 18e8d539d02d
@@ -12,23 +14,26 @@ python scripts/judicial_links.py --law cn_09_003
 python scripts/judicial_links.py --check
 ```
 
-Candidate `18e8d539d02d` concerns Article 201 of the Civil Procedure Law. [Comparing editions](edition-links.md) places the text cited in Article 351 of the interpretation at Article 205 in the newer law. A matching number cannot establish that the interpretation resolves the issue.
+For example, candidate `18e8d539d02d` concerns Article 201 of the *Civil Procedure Law*. Checking [cross-edition alignments](edition-links.md) shows that the historical Article 201 cited in Article 351 of the 2022 *Civil Procedure Interpretation* actually corresponds to Article 205 in the current law. Matching an article number is therefore only the starting point for legal review—never proof on its own that an interpretation resolves the underlying issue.
 
-## Review order
+## How candidates are prioritized for review
 
-Each `article_keys` pair records the base article and insertion suffix. Candidate `7787f7ed5987` retains only 37 in its numeric array. Its headline and quote identify Criminal Law Article 37-1, encoded as `[37, 1]` separately from Article 37. The parser follows alternatives as well as lists. A candidate date differing from the national skeleton receives an `edition_mismatch` flag and stays out of the first group.
+Each candidate's `article_keys` records `[base_article, insertion_suffix]` pairs so inserted articles stay distinct from base articles—for instance, candidate `7787f7ed5987` stored only `37` in its numeric array, whereas its headline and verbatim quote identify *Criminal Law* Article 37-1 (`[37, 1]`). The parser follows both enumerated lists and alternatives ("or"). Whenever a candidate's edition date disagrees with the national skeleton, it is flagged `edition_mismatch` and held out of the priority tier pending manual verification.
 
-1. `direct` requires an explicit article match, an active mirror label and an interpretation date at least as recent as the statute edition label. Printed numbers come from the [national skeleton](../../CnLawNational/S/). Inserted articles retain a distinct suffix. Reviewers still need to check paragraphs, actors, conditions, exceptions, temporal scope and interpretive authority.
-2. `other` retains older, uncertain, historical, version-qualified and range-derived references. A candidate can have both types of evidence and is then counted in the first group.
-3. `no_article_link` records no detected same-article citation. Implicit references, cross-sentence citations, abbreviations, splits, mergers and renumbering may escape detection. All candidates remain open to legal review.
+All 393 retained candidates are sorted into three review buckets:
 
-## Reproduce
+1. **`direct` (24 priority items)**: Explicit same-article references from interpretations marked active in the mirror whose event date is at least as recent as the statute's edition label. Valid article keys come from the [national skeleton](../../CnLawNational/S/), keeping inserted suffixes separate. Even within this tier, human reviewers must check exact paragraphs, actors, conditions, exceptions, effective status, and interpretive authority—see the [24 priority triage questions](judicial-triage.md) for a curated starting point.
+2. **`other` (14 secondary items)**: Same-article matches that predate the current statute edition, have uncertain status, come from historical directory trees, carry explicit old-edition qualifiers, or arise from expanded article ranges. A candidate with links in both tiers is counted in `direct` first.
+3. **`no_article_link` (355 items)**: No uniquely locatable same-article citation was detected. Implicit cross-references, multi-sentence citations, informal abbreviations, article splits/mergers, and renumbering can all escape surface matching; absence of a match neither rules out interpretive guidance nor proves a statutory defect.
 
-Two labor dispute interpretations list the full title of the Labor Dispute Mediation and Arbitration Law in their prefaces. They use the shorter “调解仲裁法” before article numbers at 14 locations without an explicit abbreviation declaration. Those locations remain for manual review and are linked to neither that law nor the Arbitration Law.
+## Conservative edge rules and reproduction
 
-Supplements one through seven on criminal offence names have columns for Criminal Law articles and offence names. Only a matching document path and both column labels enable reading article numbers from row starts and Markdown headings. Insertions retain their suffixes. Parenthesized amendment numbers are excluded. The 127 recovered positions carry `offence_table` and enter secondary review only. The eighth supplement uses a direct citation in prose.
+Two document families use intentionally conservative rules to avoid false links:
 
-The full check reads pinned Git objects directly. No checkout is required. Replace `--check` with `--write` to regenerate after changing the generator.
+- **Undeclared short titles**: Two labor-dispute interpretations cite the full title of the *Labor Dispute Mediation and Arbitration Law* in their prefaces, then refer to "调解仲裁法" before article numbers in 14 body passages without defining the abbreviation. Those 14 passages are left for manual inspection rather than being linked automatically to either that statute or the *Arbitration Law*.
+- **Criminal offence-name tables**: Supplements 1 through 7 on criminal offence names contain two-column tables headed "刑法条文" and "罪名" in their prefaces. Only when both the directory path and both column headers match does the scanner extract *Criminal Law* article numbers from row starts and Markdown headings (retaining insertion suffixes and skipping parenthesized amendment numbers). The 127 recovered entries are tagged `offence_table` and placed exclusively in secondary review; Supplement 8 cites articles directly in prose and follows standard extraction.
+
+To run the full check against the pinned Git mirror (a `--no-checkout` clone works without touching any working tree), execute the commands below. Replace `--check` with `--write` after modifying the extractor:
 
 ```sh
 git clone --no-checkout https://github.com/lexifina/china-law.git /path/to/china-law
@@ -36,7 +41,9 @@ python scripts/judicial_links.py --mirror /path/to/china-law --check
 python -m unittest discover -s scripts/tests -p test_judicial_links.py
 ```
 
-- `sources.jsonl` deduplicates by directory path and Git tree. Each changed directory is read after its commit. A removed directory contributes no new text. Repeal notices are counted separately. The event date comes from the mirror's `In-force` field. Corrections at the tip use the latest non-correction label. Conflicting dates trigger review. The cutoff label is 2026-12-12. Check official texts and partial repeals independently.
-- `citations.jsonl` covers articles, full texts, prefaces and attachments, excluding README files, tables of contents and ordinary Markdown headings. The offence tables use the separate rule above. The scanner recognizes bracketed names and selected contextual bare names followed by article numbers on the same line. It separates lists and expands unambiguous ranges in skeleton order. Paragraphs and items remain in the quote. Duplicate source, file, line, quote and target combinations count once. `target_exists` checks numbering only. `retired_title` records a mention from the repository's repeal register, including possible transitional or historical usage.
-- `candidates.jsonl` covers all [393 retained candidates](../../reports/national_300_semantic_audit/survived_candidates.jsonl). Entries in `direct` and `other` are zero-based citation indices. Each citation's `source` is a zero-based source index. Text line numbers start at one.
-- Offline `--check` replays retained quotes, article numbers, candidate groups, hashes and the report. Use `--mirror` to verify completeness and source locations. This index supports candidate review and downstream impact analysis. Authority, formal registration and substantive interpretation require separate checks.
+### Artifact schema
+
+- `sources.jsonl`: Deduplicated by repository path and Git tree object, scanning every commit that modified a judicial-interpretation directory (preserving both the pinned tree and distinct historical trees; deleted directories produce no text and repeal-only notices are counted separately). Event dates come from the mirror's `In-force` field, tip-level corrections inherit the latest non-correction label, and conflicting dates route to review (cutoff label `2026-12-12`). Always verify active status and partial repeals against official gazettes.
+- `citations.jsonl`: Scans articles, full texts, prefaces, and attachments (skipping `README`, tables of contents, and ordinary Markdown headings, with offence tables handled as above), recognizing bracketed titles and selected contextual bare titles followed by same-line article numbers. Lists are split, unambiguous ranges are expanded in skeleton order, paragraphs/items remain in the verbatim quote, and entries are deduplicated by source, file, line, quote, and target. `target_exists` checks numbering only; `retired_title` flags titles in the repository's repeal register (including transitional or historical citations).
+- `candidates.jsonl`: Covers all [393 retained candidates](../../reports/national_300_semantic_audit/survived_candidates.jsonl). Entries in `direct` and `other` are zero-based indices into `citations.jsonl`; each citation's `source` is a zero-based index into `sources.jsonl`; source text line numbers start at 1.
+- Offline `--check` replays retained quotes, article keys, candidate tiers, SHA-256 digests, and the Markdown report; use `--mirror` to re-verify source completeness and exact file positions. This index supports candidate triage and downstream draft-impact lookups, while interpretive authority and substantive doctrine require independent legal review.
