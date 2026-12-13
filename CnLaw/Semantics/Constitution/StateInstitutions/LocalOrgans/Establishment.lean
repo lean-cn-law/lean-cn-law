@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Organization
+import CnLawNormVerify.Adapter
 
 /-! 宪法第95、96条。分别核对地方人大和政府、自治机关、地方人大常委会的设置依据。 -/
 namespace CnLaw.Semantics.Constitution.LocalOrgans
@@ -56,6 +57,40 @@ def unitFromText : String → Option Unit
   | "自治州" => some .autonomousPrefecture
   | "自治县" => some .autonomousCounty
   | _ => none
+
+/-! ## Norm–Semantics 对照接口
+输入为调用方按版本、条款定位的记录；这里仅核验其字段及语义。 -/
+
+def compareUnits (autonomous : Bool) (base r : CnLaw.Norm) : Option Bool := do
+  guard (r == {base with who := r.who} && r.kind == .other &&
+    r.what == (if autonomous then "设立自治机关；自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定"
+      else "设立人民代表大会和人民政府"))
+  CnLawNormVerify.compareEnumeration (r.who.splitOn "、") unitFromText
+    (if autonomous then autonomousUnits else unitsInFirstParagraph)
+
+def compareReferencedPrinciples (base r : CnLaw.Norm) : Option Bool := do
+  guard (r == {base with what := r.what} && r.kind == .other)
+  let sections ← match r.what with
+    | "设立自治机关；自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定" => some [5,6]
+    | "设立自治机关；自治机关的组织和工作根据宪法第三章第五节规定的基本原则由法律规定" => some [5]
+    | _ => none
+  return decide (sections.Perm autonomousPrincipleSections)
+
+def compareStanding (base r : CnLaw.Norm) : Option Bool := do
+  guard (r == {base with who := r.who} && r.kind == .other && r.what == "设立常务委员会")
+  let levels ← match r.who with
+    | "县级以上的地方各级人民代表大会" => some [Level.county,.aboveCounty]
+    | "高于县级的地方各级人民代表大会" => some [.aboveCounty]
+    | "地方各级人民代表大会" => some [.belowCounty,.county,.aboveCounty]
+    | _ => none
+  return [Level.belowCounty,.county,.aboveCounty].all fun l =>
+    requiresStandingCommittee .congress (some l) == .ofBool (levels.contains l)
+
+def compareRoles (r p : CnLaw.Norm) : Option Bool := do
+  guard (r.what == "组织由法律规定" && r.who == "地方各级人民代表大会和地方各级人民政府" &&
+    p.kind == .definition && p.who == "地方各级人民代表大会" && p.what == "是地方国家权力机关")
+  return organOfLocalStatePower == .congress && statutoryMatters .congress == [.organization] &&
+    statutoryMatters .government == [.organization] && statutoryMatters .autonomousOrgan == [.organization,.work]
 
 /-! ## 模型回归 -/
 example : requiresStandingCommittee .congress (some .county) = .established := by decide

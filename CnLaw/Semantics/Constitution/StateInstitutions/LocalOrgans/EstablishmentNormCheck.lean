@@ -21,12 +21,7 @@ private def anchored (text sep : String) := Id.run do
 
 private def units (autonomous : Bool) (edit : Norm → Norm) : Option Bool := do
   let base ← row 95 (if autonomous then "3" else "1")
-  let r := edit base
-  guard (r == {base with who := r.who} && r.kind == .other &&
-    r.what == (if autonomous then "设立自治机关；自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定"
-      else "设立人民代表大会和人民政府"))
-  CnLawNormVerify.compareEnumeration (r.who.splitOn "、") unitFromText
-    (if autonomous then autonomousUnits else unitsInFirstParagraph)
+  compareUnits autonomous base (edit base)
 #guard units false id == some true && units true id == some true
 #guard units true (fun r => {r with who := "自治县、自治区、自治州"}) == some true
 #guard units true (fun r => {r with who := "自治区、自治州、民族乡"}) == some false
@@ -36,28 +31,14 @@ private def units (autonomous : Bool) (edit : Norm → Norm) : Option Bool := do
 
 private def referencedPrinciples (edit : Norm → Norm) : Option Bool := do
   let base ← row 95 "3"
-  let r := edit base
-  guard (r == {base with what := r.what} && r.kind == .other)
-  let sections ← match r.what with
-    | "设立自治机关；自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定" => some [5,6]
-    | "设立自治机关；自治机关的组织和工作根据宪法第三章第五节规定的基本原则由法律规定" => some [5]
-    | _ => none
-  return decide (sections.Perm autonomousPrincipleSections)
+  compareReferencedPrinciples base (edit base)
 #guard referencedPrinciples id == some true
 #guard referencedPrinciples (fun r => {r with what := r.what.replace "、第六节" ""}) == some false
 #guard referencedPrinciples (fun r => {r with what := ""}) == none
 
 private def standing (edit : Norm → Norm) : Option Bool := do
   let base ← row 96 "2"
-  let r := edit base
-  guard (r == {base with who := r.who} && r.kind == .other && r.what == "设立常务委员会")
-  let levels ← match r.who with
-    | "县级以上的地方各级人民代表大会" => some [Level.county,.aboveCounty]
-    | "高于县级的地方各级人民代表大会" => some [.aboveCounty]
-    | "地方各级人民代表大会" => some [.belowCounty,.county,.aboveCounty]
-    | _ => none
-  return [Level.belowCounty,.county,.aboveCounty].all fun l =>
-    requiresStandingCommittee .congress (some l) == .ofBool (levels.contains l)
+  compareStanding base (edit base)
 #guard standing id == some true
 #guard standing (fun r => {r with who := "高于县级的地方各级人民代表大会"}) == some false
 #guard standing (fun r => {r with who := "地方各级人民代表大会"}) == some false
@@ -67,10 +48,7 @@ private def standing (edit : Norm → Norm) : Option Bool := do
 private def roles : Option Bool := do
   let r ← row 95 "2"
   let p ← row 96 "1"
-  guard (r.what == "组织由法律规定" && r.who == "地方各级人民代表大会和地方各级人民政府" &&
-    p.kind == .definition && p.who == "地方各级人民代表大会" && p.what == "是地方国家权力机关")
-  return organOfLocalStatePower == .congress && statutoryMatters .congress == [.organization] &&
-    statutoryMatters .government == [.organization] && statutoryMatters .autonomousOrgan == [.organization,.work]
+  compareRoles r p
 #guard roles == some true
 #guard lookup ⟨constitution.law,"2004-03-14",⟨96,0⟩,"2"⟩ constitution == .unavailableEdition
 end NormSemanticsPilot.LocalEstablishmentFixtures
