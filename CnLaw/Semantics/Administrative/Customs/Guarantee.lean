@@ -12,13 +12,16 @@ https://gss.mof.gov.cn/gszhs/falvlagui/202603/t20260313_3985268.htm
 namespace CnLaw.Semantics.Customs.Guarantee
 open CnLaw CnLaw.Organization
 
+@[legal_auxiliary "三值逻辑中否定成立的等价条件，不涉及具体法律判断"]
 private theorem no_iff (a : FactStatus) :
     a.not = .established ↔ a = .negated := by cases a <;> decide
 
+@[legal_auxiliary "三值逻辑中析取成立的等价条件，不涉及具体法律判断"]
 private theorem either_iff (a b : FactStatus) :
     a.or b = .established ↔ a = .established ∨ b = .established := by
   cases a <;> cases b <;> decide
 
+@[legal_auxiliary "三值逻辑中合取被否定的等价条件，不涉及具体法律判断"]
 private theorem failed_iff (a b : FactStatus) :
     a.and b = .negated ↔ a = .negated ∨ b = .negated := by
   cases a <;> cases b <;> decide
@@ -93,8 +96,8 @@ theorem ordinaryDuty_iff (q : Request) :
 theorem bar_blocks (q : Request) (h : barred q.restrictions = .established) :
     ordinaryDuty q = .negated := by rw [ordinaryDuty, h]; rfl
 
-/-- 只改变能否提供许可证件，分别得到应放行、禁止及待核。 -/
-theorem licence_edges :
+/- 只改变能否提供许可证件，分别得到应放行、禁止及待核。 -/
+example :
     let q := fun u => Request.mk ⟨.established, .established, u, .negated⟩
       .established .established .established .negated .negated
     ordinaryDuty (q .negated) = .established ∧
@@ -103,9 +106,12 @@ theorem licence_edges :
     ordinaryDuty (q .undetermined) = .undetermined := by decide
 
 /-- 第67条只判法定资格，不判具体担保是否成立。 -/
-@[legal_model] inductive Applicant where
+@[legal_model, legal_non_action] inductive Applicant where
   | legalPerson | otherOrganization | citizen | outside | unknown
   deriving DecidableEq
+
+attribute [legal_auxiliary "已核定不属于第67条三类主体的范围外标记"] Applicant.outside
+attribute [legal_auxiliary "主体类别尚未核定的输入状态"] Applicant.unknown
 
 @[legal_model] def eligible (a : Applicant) (capable prohibited : FactStatus) : FactStatus :=
   let listed : FactStatus := match a with
@@ -124,6 +130,16 @@ theorem licence_edges :
      scopeNote := "仅适用于海关事务担保人，不判断其他担保的效力。"
      externalFacts := ["主体类别、履行能力、法律规定的资格禁止。"] }, eligible⟩
 
+@[legal_model] def applicantTypes : LegalModel (List Applicant) :=
+  ⟨eligibilityRule.reading, [.legalPerson, .otherOrganization, .citizen]⟩
+
+@[legal_model] def applicantMapping : LegalModel.EnumerationMapping applicantTypes :=
+  { entries := [("法人", [.legalPerson]), ("其他组织", [.otherOrganization]), ("公民", [.citizen])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
 theorem eligible_iff (a : Applicant) (c p : FactStatus) :
     eligible a c p = .established ↔
       (a = .legalPerson ∨ a = .otherOrganization ∨ a = .citizen) ∧
@@ -134,13 +150,15 @@ theorem prohibition_controls (a : Applicant) (c : FactStatus) :
     eligible a c .established = .negated := by cases a <;> cases c <;> rfl
 
 /-- 第68条逐种判断。其他财产、权利保留海关依法认可的入口。 -/
-@[legal_model] inductive Security where
+@[legal_model, legal_non_action] inductive Security where
   | renminbi | freelyConvertibleCurrency
   | billOfExchange | promissoryNote | cheque | bond | depositCertificate
   | bankGuarantee | nonbankFinancialGuarantee
   | other (lawfullyRecognized : FactStatus)
   | unknown
   deriving DecidableEq
+
+attribute [legal_auxiliary "财产或权利类别尚未核定的输入状态"] Security.unknown
 
 @[legal_model] def permittedForm : Security → FactStatus
   | .other recognized => recognized
@@ -174,6 +192,23 @@ theorem prohibition_controls (a : Applicant) (c : FactStatus) :
      conclusion := "前三项明列形式可以提供，其他财产或权利取决于海关依法认可。"
      scopeNote := "以担保人提供的单项财产或权利为对象，不判断额度、凭证效力或接受决定。"
      externalFacts := ["财产或权利类别、出函主体及海关依法认可情况。"] }, permittedForm⟩
+
+/-- 第（三）项共用“的保函”。第（四）项仅列依法认可的情形，不推定具体财产获认可。 -/
+@[legal_model] def securityForms : LegalModel (List Security) :=
+  ⟨formRule.reading, [.renminbi, .freelyConvertibleCurrency, .billOfExchange, .promissoryNote,
+    .cheque, .bond, .depositCertificate, .bankGuarantee, .nonbankFinancialGuarantee,
+    .other .established]⟩
+
+@[legal_model] def securityMapping : LegalModel.EnumerationMapping securityForms :=
+  { entries := [("人民币", [.renminbi]), ("可自由兑换货币", [.freelyConvertibleCurrency]),
+      ("汇票", [.billOfExchange]), ("本票", [.promissoryNote]), ("支票", [.cheque]),
+      ("债券", [.bond]), ("存单", [.depositCertificate]),
+      ("银行或者非银行金融机构的保函", [.bankGuarantee, .nonbankFinancialGuarantee]),
+      ("海关依法认可的其他财产、权利", [.other .established])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
 
 theorem form_iff (s : Security) :
     permittedForm s = .established ↔
