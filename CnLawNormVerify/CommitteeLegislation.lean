@@ -28,6 +28,24 @@ private def actor (s : String) : Option OrgId :=
   if s == "全国人民代表大会常务委员会" then some npcscOrgId
   else if s == "全国人民代表大会" then some npcOrgId else none
 
+open CnLaw.Semantics.Constitution in
+private def interpreted (index : Nat) (edit : Norm → Norm) : Option Bool := do
+  let r ← record index edit
+  let who ← actor r.who
+  guard (r.exc.isEmpty && r.cond.isEmpty)
+  let fs : List StandingCommitteeFunction ←
+    if r.what == "解释宪法，监督宪法的实施" || r.what == "监督宪法的实施，解释宪法"
+    then some [.interpretConstitution,.superviseImplementation]
+    else if r.what == "解释法律" then some [.interpretStatute]
+    else none
+  return fs.all fun f => who == npcscOrgId && f.item == index + 1
+
+#guard interpreted 0 id == some true
+#guard interpreted 3 id == some true
+#guard interpreted 0 (fun r => {r with what := "监督宪法的实施，解释宪法"}) == some true
+#guard interpreted 3 (fun r => {r with what := "解释宪法，监督宪法的实施"}) == some false
+#guard interpreted 0 (fun r => {r with who := ""}) == none
+
 private def second (edit : Norm → Norm) : Option Bool := do
   let r ← record 1 edit
   let who ← actor r.who
