@@ -736,6 +736,10 @@ def extract_fixed_fines(text: str) -> list[tuple[int, int, int, int, str]]:
 PERSONAL_ACTOR_RE = re.compile(
     r"(?:直接负责的主管人员|其他直接责任人员|法定代表人|主要负责人|个人责任|对个人处)"
 )
+# A low-amount branch must start at its comparison word, never inside an
+# externally negated comparison such as 不低于、不得低于 or 未低于.
+STRICT_LOW_AMOUNT_RE = re.compile(rf"(?<!不)(?<!未)(?<!不得)(?:不足|不满|低于|未达到){AMT_RE}")
+UNMODELED_MINIMUM_AMOUNT_RE = re.compile(rf"(?:不得低于|不低于|未低于|不得少于|不少于){AMT_RE}")
 
 
 def _light_tier_label(fix_clause: str) -> str:
@@ -814,14 +818,20 @@ def scan_class_a_sentence(sent: str) -> tuple[list[dict[str, Any]], int, int]:
 
     # Check whether each proportional fine already has its own adjacent `不足X` fallback
     prop_has_own_threshold: dict[int, bool] = {}
+    prop_has_unmodeled_minimum: dict[int, bool] = {}
     for idx, (_, _, ps, pe, p_raw) in enumerate(props):
         pc = _clause_context(sent, ps, p_raw)
         # Look at immediate next clause after this prop fine
         after = sent[pe : min(len(sent), pe + 100)]
         prop_has_own_threshold[idx] = bool(
-            re.search(rf"(?:不足|不满|低于){AMT_RE}", after)
+            STRICT_LOW_AMOUNT_RE.search(after)
             or re.search(rf"{AMT_RE}以上", pc)
         )
+        # Preserve the conservative severity gate for a following minimum,
+        # including 罚款不得低于X. It is not a low-base fallback; without
+        # modeling it, the unconstrained proportional band proves no severity
+        # inversion or monotonicity. Keep the existing lookahead scope.
+        prop_has_unmodeled_minimum[idx] = bool(UNMODELED_MINIMUM_AMOUNT_RE.search(after))
 
     for f_lo, f_hi, fs, fe, f_raw in fixes:
         fc = _clause_context(sent, fs, f_raw)
@@ -838,8 +848,7 @@ def scan_class_a_sentence(sent: str) -> tuple[list[dict[str, Any]], int, int]:
             continue
         p_idx, (p_lo, p_hi, ps, pe, p_raw) = min(unit_props, key=lambda ip: abs(ip[1][2] - fs))
         pc = _clause_context(sent, ps, p_raw)
-
-        m_lt = re.search(rf"(?:不足|不满|低于|未达到){AMT_RE}", fc)
+        m_lt = STRICT_LOW_AMOUNT_RE.search(fc)
         m_le_candidates = [
             m
             for pattern in (
@@ -891,6 +900,7 @@ def scan_class_a_sentence(sent: str) -> tuple[list[dict[str, Any]], int, int]:
                 re.search(r"情节严重|已经发行|具有或者可能具有", pc)
                 and not re.search(r"情节严重|情节特别严重", fc)
                 and not prop_has_own_threshold[p_idx]
+                and not prop_has_unmodeled_minimum[p_idx]
             )
         ):
             thr_fen = 0

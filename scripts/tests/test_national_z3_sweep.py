@@ -21,6 +21,21 @@ HAS_Z3 = importlib.util.find_spec("z3") is not None
 class PureParserAndArtifactTests(unittest.TestCase):
     """Tests that run unconditionally (with or without z3-solver installed)."""
 
+    def test_strict_low_amount_matches_whole_operator_and_preserves_groups(self) -> None:
+        for prefix in ("不足", "不满", "低于", "未达到"):
+            with self.subTest(prefix=prefix):
+                text = f"违法所得{prefix}五万元的"
+                match = z3s.STRICT_LOW_AMOUNT_RE.search(text)
+                self.assertIsNotNone(match)
+                self.assertEqual(match.group(0), prefix + "五万元")
+                self.assertEqual(z3s.parse_yuan_fen(*match.groups()), 5_000_000)
+        for prefix in ("不低于", "不得低于", "未低于", "不少于", "不得少于"):
+            with self.subTest(prefix=prefix):
+                text = f"违法所得{prefix}五万元的"
+                self.assertIsNone(z3s.STRICT_LOW_AMOUNT_RE.search(text))
+                match = z3s.STRICT_LOW_AMOUNT_RE.search(text + "；货值不足一万元的")
+                self.assertEqual(match.group(0), "不足一万元")
+
     def test_grouped_fines_preserve_exact_values_and_source_offsets(self) -> None:
         for extract, clause, bounds in (
             (z3s.extract_fixed_fines, "1,000.01元以上2,500元以下罚款", (100001, 250000)),
@@ -192,6 +207,87 @@ class PureParserAndArtifactTests(unittest.TestCase):
 @unittest.skipUnless(HAS_Z3, "install scripts/search-requirements.txt")
 class Z3SolverEngineTests(unittest.TestCase):
     """Exact Z3 solver tests covering all 4 defect classes and anti-false-positive gates."""
+
+    def test_class_a_negated_low_threshold_is_not_a_low_tier(self) -> None:
+        # Synthetic monotone schedule: below 50,000 the cap is x; at/above it
+        # the cap is 100,000. Matching inside the negation reverses these tiers.
+        for prefix in ("不低于", "不得低于", "未低于", "不少于", "不得少于"):
+            clauses = ("违法所得低于五万元的，处违法所得一倍以下罚款",
+                       f"违法所得{prefix}五万元的，处十万元以下罚款")
+            for order in (clauses, clauses[::-1]):
+                with self.subTest(prefix=prefix, order=order):
+                    # Unsupported direction is not a verified monotone result.
+                    self.assertEqual(z3s.scan_class_a_sentence("；".join(order) + "。"), ([], 0, 0))
+
+    def test_class_a_strict_low_thresholds_keep_inversions_and_monotone_controls(self) -> None:
+        for prefix in ("不足", "不满", "低于", "未达到"):
+            for cap, count in (("十万元", 1), ("一万元", 0)):
+                with self.subTest(prefix=prefix, cap=cap):
+                    sentence = (
+                        "违法所得五万元以上的，处违法所得一倍以下罚款；"
+                        f"违法所得{prefix}五万元的，处{cap}以下罚款。"
+                    )
+                    findings, monotone, clamped = z3s.scan_class_a_sentence(sentence)
+                    self.assertEqual((len(findings), monotone, clamped), (count, 1 - count, 0))
+                    if findings:
+                        self.assertEqual(findings[0]["mode"], "threshold_lt")
+                        self.assertEqual(findings[0]["z3"]["witness_x_fen"], 5_000_000)
+
+    def test_class_a_own_threshold_uses_the_same_strict_vocabulary(self) -> None:
+        for prefix in ("不足", "不满", "低于", "未达到"):
+            with self.subTest(prefix=prefix):
+                sentence = (
+                    "处十万元以下罚款；情节严重的，处违法所得一倍以下罚款，"
+                    f"违法所得{prefix}五万元的，处十万元以下罚款。"
+                )
+                findings, monotone, clamped = z3s.scan_class_a_sentence(sentence)
+                # The severe branch has its own fixed fallback; do not also
+                # compare the unconstrained proportional fine to the first tier.
+                self.assertEqual((len(findings), monotone, clamped), (1, 0, 0))
+                self.assertEqual(findings[0]["mode"], "threshold_lt")
+                self.assertEqual(findings[0]["z3"]["witness_x_fen"], 5_000_000)
+
+    def test_class_a_unmodeled_fine_floor_stays_unverified(self) -> None:
+        for prefix in ("不低于", "不得低于", "未低于", "不少于", "不得少于"):
+            for continuation in ("，但罚款", "；但罚款", "；罚款", "；其罚款", "，但"):
+                with self.subTest(prefix=prefix, continuation=continuation):
+                    sentence = (
+                        "处十万元以下罚款；情节严重的，处违法所得一倍以下罚款"
+                        f"{continuation}{prefix}十万元。"
+                    )
+                    # The floor prevents the putative inversion. This scanner
+                    # does not model it, so no inversion or monotonicity proof.
+                    self.assertEqual(z3s.scan_class_a_sentence(sentence), ([], 0, 0))
+
+    def test_class_a_later_fine_floor_does_not_hide_an_independent_inversion(self) -> None:
+        for separator in ("；", "，"):
+            with self.subTest(separator=separator):
+                sentence = (
+                    "违法所得五万元以上的，处违法所得一倍以下罚款；"
+                    "违法所得不足五万元的，处十万元以下罚款；"
+                    "另一行为处十万元以下罚款；情节严重的，处货值金额一倍以下罚款"
+                    f"{separator}但罚款不得低于十万元。"
+                )
+                findings, monotone, clamped = z3s.scan_class_a_sentence(sentence)
+                self.assertEqual((len(findings), monotone, clamped), (1, 0, 0))
+                self.assertEqual(findings[0]["mode"], "threshold_lt")
+                self.assertEqual(findings[0]["z3"]["witness_x_fen"], 5_000_000)
+
+    def test_admin_class_a_keeps_the_shared_negation_boundary(self) -> None:
+        from admin_regs_z3_sweep import scan_admin_class_a_sentence
+
+        for scan in (z3s.scan_class_a_sentence, scan_admin_class_a_sentence):
+            with self.subTest(scan=scan.__name__):
+                self.assertEqual(scan(
+                    "违法所得低于五万元的，处违法所得一倍以下罚款；"
+                    "违法所得不低于五万元的，处十万元以下罚款。"
+                ), ([], 0, 0))
+                findings, monotone, clamped = scan(
+                    "违法所得五万元以上的，处违法所得一倍以下罚款；"
+                    "违法所得不足五万元的，处十万元以下罚款。"
+                )
+                self.assertEqual((len(findings), monotone, clamped), (1, 0, 0))
+                self.assertEqual(findings[0]["z3"]["witness_x_fen"], 5_000_000)
 
     def test_class_a_threshold_ceiling_inversion_and_monotone_filter(self) -> None:
         # Commercial Bank Law Art. 73(2): <5w -> [5w, 50w], >=5w -> 1-5x => inversion at 50,000 RMB
