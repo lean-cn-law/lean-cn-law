@@ -65,7 +65,11 @@ def enumerationProjectionRegressions [DecidableEq α] (model : LegalModel (List 
     let r ← rows
     compareEnumeratedRecord (edit r) kind projection.actor projection.prerequisites
       projection.decode model.expected
-  [compare id == some true,
+  -- Exact quotation evidence is an independent first result, distinct from
+  -- the typed structured comparison and its mutations.
+  let quoteMatches := (lookup model.provision snapshot).decode
+    (fun rs => some (String.join (rs.map Norm.quote))) == some model.quotation
+  [quoteMatches, compare id == some true,
     compare (fun r => {r with scope := "synthetic-unsupported-scope"}) == none,
     (lookup model.provision {snapshot with items := []}).decode some == none] ++
   (if projection.prerequisites.isEmpty then [] else

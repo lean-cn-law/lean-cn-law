@@ -73,6 +73,15 @@ def indirectElectionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.Sourc
 @[legal_model] def indirectElectionScope : CnLaw.LegalModel (List District) :=
   ⟨indirectElectionReading, indirectDistricts⟩
 
+@[legal_model] def indirectElectionMapping : CnLaw.LegalModel.EnumerationMapping indirectElectionScope :=
+  { entries := [("省",[.province]), ("直辖市",[.municipality]), ("设区的市",[.dividedCity])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
+
 @[legal_source] def directElectionScopeSource : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨97,0⟩,"1"⟩
   quotation := "县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表由选民直接选举。"
@@ -85,6 +94,15 @@ def directElectionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceT
 
 @[legal_model] def directElectionScope : CnLaw.LegalModel (List District) :=
   ⟨directElectionReading, directDistricts⟩
+
+@[legal_model] def directElectionMapping : CnLaw.LegalModel.EnumerationMapping directElectionScope :=
+  { entries := [("县",[.county]), ("不设区的市",[.undividedCity]), ("市辖区",[.municipalDistrict]), ("乡",[.township]), ("民族乡",[.ethnicTownship]), ("镇",[.town])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
 
 @[legal_source] def source2018Art97p1 : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨97,0⟩,"1"⟩
@@ -99,6 +117,19 @@ def electionMethodReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceT
 
 @[legal_model] def electionMethodModelBinding :=
   CnLaw.LegalModel.mk electionMethodReading (electionMethod)
+
+/-- 层级与选举方式的关联必须完整保留；不分别比较九个层级和两个选举方式。 -/
+@[legal_model] def electionMethodPairs : CnLaw.LegalModel (List (District × Election)) :=
+  CnLaw.LegalModel.mk electionMethodReading
+    ((indirectDistricts ++ directDistricts).map (fun district => (district,electionMethod district)))
+
+@[legal_model] def electionMethodPairMapping : CnLaw.LegalModel.EnumerationMapping electionMethodPairs :=
+  { entries := [("由下一级的人民代表大会选举",[(.province,.lowerCongress),(.municipality,.lowerCongress),(.dividedCity,.lowerCongress)]),
+      ("由选民直接选举",[(.county,.direct),(.undividedCity,.direct),(.municipalDistrict,.direct),(.township,.direct),(.ethnicTownship,.direct),(.town,.direct)])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
 
 /-! ### 模型回归 -/
 
@@ -125,6 +156,15 @@ def electionMattersReading : CnLaw.Interpretation.Reading CnLaw.LawSource.Source
 
 @[legal_model] def electionMattersScope : CnLaw.LegalModel (List ElectionMatter) :=
   ⟨electionMattersReading, statutoryElectionMatters⟩
+
+@[legal_model] def electionMattersMapping : CnLaw.LegalModel.EnumerationMapping electionMattersScope :=
+  { entries := [("代表名额",[.allocation]), ("代表产生办法",[.method])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
 
 /-! ### 模型回归 -/
 
@@ -188,11 +228,53 @@ def termReading (e : Edition) : CnLaw.Interpretation.Reading CnLaw.LawSource.Sou
 @[legal_model] def enactedTermScope : CnLaw.LegalModel (List District) :=
   ⟨termReading .enacted1982, fiveYearDistricts .enacted1982⟩
 
+@[legal_model] def enactedTermScopeMapping : CnLaw.LegalModel.EnumerationMapping enactedTermScope :=
+  { entries := [("省",[.province]), ("直辖市",[.municipality]), ("设区的市",[.dividedCity])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def enactedThreeYearScope : CnLaw.LegalModel (List District) :=
+  ⟨{ (termReading .enacted1982) with source := ⟨(termSource .enacted1982).provision,
+       "县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会每届任期三年。"⟩ },
+   (indirectDistricts ++ directDistricts).filter (fun district => termYears .enacted1982 district == 3)⟩
+
+@[legal_model] def enactedThreeYearMapping : CnLaw.LegalModel.EnumerationMapping enactedThreeYearScope :=
+  { entries := [("县",[.county]), ("不设区的市",[.undividedCity]), ("市辖区",[.municipalDistrict]), ("乡",[.township]), ("民族乡",[.ethnicTownship]), ("镇",[.town])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
+
 @[legal_model] def amended1993TermBinding : CnLaw.LegalModel (District → Nat) :=
   ⟨termReading .amended1993, termYears .amended1993⟩
 
 @[legal_model] def amended1993TermScope : CnLaw.LegalModel (List District) :=
   ⟨termReading .amended1993, fiveYearDistricts .amended1993⟩
+
+@[legal_model] def amended1993TermScopeMapping : CnLaw.LegalModel.EnumerationMapping amended1993TermScope :=
+  { entries := [("省",[.province]), ("直辖市",[.municipality]), ("县",[.county]), ("市",[.dividedCity,.undividedCity]), ("市辖区",[.municipalDistrict])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def amended1993ThreeYearScope : CnLaw.LegalModel (List District) :=
+  ⟨{ (termReading .amended1993) with source := ⟨(termSource .amended1993).provision,
+       "乡、民族乡、镇的人民代表大会每届任期三年。"⟩ },
+   (indirectDistricts ++ directDistricts).filter (fun district => termYears .amended1993 district == 3)⟩
+
+@[legal_model] def amended1993ThreeYearMapping : CnLaw.LegalModel.EnumerationMapping amended1993ThreeYearScope :=
+  { entries := [("乡",[.township]), ("民族乡",[.ethnicTownship]), ("镇",[.town])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
 
 @[legal_model] def amended2004TermBinding : CnLaw.LegalModel (District → Nat) :=
   ⟨termReading .amended2004, termYears .amended2004⟩
@@ -200,12 +282,30 @@ def termReading (e : Edition) : CnLaw.Interpretation.Reading CnLaw.LawSource.Sou
 @[legal_model] def amended2004TermScope : CnLaw.LegalModel (List District) :=
   ⟨termReading .amended2004, fiveYearDistricts .amended2004⟩
 
+@[legal_model] def amended2004TermScopeMapping : CnLaw.LegalModel.EnumerationMapping amended2004TermScope :=
+  { entries := [("地方各级人民代表大会",[.province,.municipality,.dividedCity,.county,.undividedCity,.municipalDistrict,.township,.ethnicTownship,.town])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
+
 /-- 2018年各类地方人大届期均以同一法定值核验。 -/
 @[legal_model] def currentTermBinding : CnLaw.LegalModel (Nat) :=
   ⟨termReading .amended2018, termYears .amended2018 .county⟩
 
 @[legal_model] def currentTermScope : CnLaw.LegalModel (List District) :=
   ⟨termReading .amended2018, fiveYearDistricts .amended2018⟩
+
+@[legal_model] def currentTermScopeMapping : CnLaw.LegalModel.EnumerationMapping currentTermScope :=
+  { entries := [("地方各级人民代表大会",[.province,.municipality,.dividedCity,.county,.undividedCity,.municipalDistrict,.township,.ethnicTownship,.town])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
 
 /-! ### 模型回归 -/
 
@@ -259,6 +359,44 @@ def localPowersReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText
 @[legal_model] def localPowersModelBinding :=
   CnLaw.LegalModel.mk localPowersReading (competence)
 
+@[legal_model] def ordinaryLocalFunctions : CnLaw.LegalModel (List Function) :=
+  ⟨{ source := source2018Art99p1, methods := [.literal]
+     conclusion := "本款保证遵守执行、通过发布决议及审查决定地方建设计划。"
+     scopeNote := "各前提与对应行为独立核验。" }, [.ensureCompliance,.publishResolution,.passResolution,.reviewLocalPlan,.decideLocalPlan]⟩
+
+@[legal_model] def ordinaryLocalFunctionMapping : CnLaw.LegalModel.EnumerationMapping ordinaryLocalFunctions :=
+  { entries := [("保证宪法、法律、行政法规的遵守和执行",[.ensureCompliance]), ("通过和发布决议",[.passResolution,.publishResolution]), ("审查和决定地方的经济建设、文化建设和公共事业建设的计划",[.reviewLocalPlan,.decideLocalPlan])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def countyPlusFunctions : CnLaw.LegalModel (List Function) :=
+  ⟨{ source := source2018Art99p2, methods := [.literal]
+     conclusion := "县级以上审查批准计划、预算及执行报告，改变或撤销本级常委会不适当决定。"
+     scopeNote := "地域、层级、同级及不适当事实按各项分别核定。" }, [.reviewDevelopmentPlan,.approveDevelopmentPlan,.reviewBudget,.approveBudget,.reviewExecutionReport,.approveExecutionReport,.alterCommitteeDecision,.revokeCommitteeDecision]⟩
+
+@[legal_model] def countyPlusFunctionMapping : CnLaw.LegalModel.EnumerationMapping countyPlusFunctions :=
+  { entries := [("审查和批准本行政区域内的国民经济和社会发展计划、预算以及它们的执行情况的报告",[.reviewDevelopmentPlan,.approveDevelopmentPlan,.reviewBudget,.approveBudget,.reviewExecutionReport,.approveExecutionReport]), ("改变或者撤销本级人民代表大会常务委员会不适当的决定",[.alterCommitteeDecision,.revokeCommitteeDecision])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def ethnicTownshipFunctions : CnLaw.LegalModel (List Function) :=
+  ⟨{ source := source2018Art99p3, methods := [.literal]
+     conclusion := "民族乡人大可依法采取适合民族特点的具体措施。"
+     scopeNote := "依法权限与具体措施的适合性另查。" }, [.ethnicMeasure]⟩
+
+@[legal_model] def ethnicTownshipFunctionMapping : CnLaw.LegalModel.EnumerationMapping ethnicTownshipFunctions :=
+  { entries := [("采取适合民族特点的具体措施",[.ethnicMeasure])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
+
 @[legal_source] def budgetScopeSource : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨99,0⟩,"2"⟩
   quotation := "县级以上的地方各级人民代表大会审查和批准本行政区域内的国民经济和社会发展计划、预算以及它们的执行情况的报告；"
@@ -274,6 +412,15 @@ def budgetReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText wher
 @[legal_model] def budgetScope : CnLaw.LegalModel (List Level) :=
   ⟨budgetReading, [Level.belowCounty,.county,.aboveCounty].filter fun level =>
     competence .approveBudget (some level) none .established .undetermined .undetermined .undetermined .undetermined == .established⟩
+
+@[legal_model] def budgetScopeMapping : CnLaw.LegalModel.EnumerationMapping budgetScope :=
+  { entries := [("县级以上",[.county,.aboveCounty])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
 
 /-! ### 模型回归 -/
 

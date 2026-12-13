@@ -142,261 +142,148 @@ example : (route .amended2004 .provincialProcuratorHead).map Route.item = some 1
 -- 2018新增监察机关项后同一权限移至第13项，不由相同项号确定同一规则。
 example : (route .amended2018 .provincialProcuratorHead).map Route.item = some 13 := by decide
 
-/-! ## 人事行为类别的原文映射
-第9项决定人选不同于第13项的任免与批准任免，后两者也须相互区别。 -/
-@[legal_model] def cabinetActions : CnLaw.LegalModel (List Action) :=
-  CnLaw.LegalModel.mk cabinetRouteBinding.reading [.decideCandidate]
-
-@[legal_model] def cabinetActionMapping : CnLaw.LegalModel.EnumerationMapping cabinetActions :=
-  { entries := [("决定",[.decideCandidate])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
-
-@[legal_model] def procuratorialActions : CnLaw.LegalModel (List Action) :=
-  ⟨{ source := source2018Art67p1Item13, methods := [.literal]
-     conclusion := "第13项的任免及批准任免是不同人事行为。"
-     scopeNote := "批准任免对象限本项列明的省级检察长。" }, [.appointOrRemove,.approveAppointmentOrRemoval]⟩
-
-@[legal_model] def procuratorialActionMapping : CnLaw.LegalModel.EnumerationMapping procuratorialActions :=
-  { entries := [("任免",[.appointOrRemove]), ("批准",[.approveAppointmentOrRemoval])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
-
-/-! ## 具体职务与人事依据的逐版明列
-带载荷的类型也不能把构造子全集当作法定对象：例如 cabinet 只接受第9项四个职务，
-提名、提请的机关职务随实际人事路线分别核定。 -/
+/-! ## 完整人事路线逐版映射
+同一职务的决定、提名/提请、闭会限制和项号一起核验，不分别比较边缘集合。 -/
 
 @[legal_model] def candidateOfficeUniverse : List Office :=
   (Personnel.officeUniverse.map Office.cabinet) ++
    [.militaryOtherMember,.supervisionDeputy,.supervisionMember,.courtDeputy,.judge,.judicialCommittee,
    .militaryCourtHead,.procuratorDeputy,.procurator,.procuratorialCommittee,.militaryProcuratorHead,.provincialProcuratorHead]
 
-/-- 证明候选全集覆盖所有有限职务载荷；若 route 将来扩张内阁人选，过滤结果即会改变。 -/
+/-- 证明候选全集覆盖所有有限职务载荷；若 route 扩张人选，过滤结果即会改变。 -/
 theorem candidateOfficeUniverse_complete (office : Office) : office ∈ candidateOfficeUniverse := by
   cases office <;> try decide
   case cabinet o => cases o <;> decide
 
-@[legal_model] def officeRoutesAtItem (edition : CommitteeLists.Edition) (i : Nat) : List Office :=
-  candidateOfficeUniverse.filter (fun office => (route edition office).any (fun r => r.item == i))
+@[legal_model] def routesAtItem (edition : CommitteeLists.Edition) (i : Nat) : List (Office × Route) :=
+  candidateOfficeUniverse.filterMap (fun office => do
+    let r ← route edition office
+    if r.item == i then some (office,r) else none)
 
-@[legal_model] def basisAtItem (edition : CommitteeLists.Edition) (i : Nat) : List Basis :=
-  ((officeRoutesAtItem edition i).filterMap (fun office => (route edition office).map Route.basis)).eraseDups
-
-@[legal_model] def item2018_9Office : CnLaw.LegalModel (List Office) :=
+@[legal_model] def item2018_9Routes : CnLaw.LegalModel (List (Office × Route)) :=
   ⟨{ source := cabinetRouteSource, methods := [.literal,.historical]
-     conclusion := "2018版第9项明列的人事职务。"
-     scopeNote := "限本项已列类型化范围，不推定个案事实。" }, officeRoutesAtItem .amended2018 9⟩
+     conclusion := "2018版第9项职务与相应人事路线。"
+     scopeNote := "明确动作、提名或提请依据及闭会条件，不推定个案事实。" }, routesAtItem .amended2018 9⟩
 
-@[legal_model] def item2018_9OfficeMapping : CnLaw.LegalModel.EnumerationMapping item2018_9Office :=
-  { entries := [("部长",[.cabinet .minister]), ("委员会主任",[.cabinet .commissionDirector]), ("审计长",[.cabinet .auditorGeneral]), ("秘书长",[.cabinet .secretaryGeneral])]
+@[legal_model] def item2018_9RoutesMapping : CnLaw.LegalModel.EnumerationMapping item2018_9Routes :=
+  { entries := [("部长",[(.cabinet .minister,⟨9,.decideCandidate,.nomination .premier,true⟩)]),
+      ("委员会主任",[(.cabinet .commissionDirector,⟨9,.decideCandidate,.nomination .premier,true⟩)]),
+      ("审计长",[(.cabinet .auditorGeneral,⟨9,.decideCandidate,.nomination .premier,true⟩)]),
+      ("秘书长",[(.cabinet .secretaryGeneral,⟨9,.decideCandidate,.nomination .premier,true⟩)])]
     termsPresent := by decide
     distinctTerms := by decide
     distinctValues := by decide
     complete := by decide }
 
-@[legal_model] def item2018_9Basis : CnLaw.LegalModel (List Basis) :=
-  ⟨{ source := cabinetRouteSource, methods := [.literal,.historical]
-     conclusion := "2018版第9项明列的人事依据类别。"
-     scopeNote := "限本项已列类型化范围，不推定个案事实。" }, basisAtItem .amended2018 9⟩
-
-@[legal_model] def item2018_9BasisMapping : CnLaw.LegalModel.EnumerationMapping item2018_9Basis :=
-  { entries := [("国务院总理的提名",[.nomination .premier])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
-
-@[legal_model] def item2018_10Office : CnLaw.LegalModel (List Office) :=
+@[legal_model] def item2018_10Routes : CnLaw.LegalModel (List (Office × Route)) :=
   ⟨{ source := source2018Art67p1Item10, methods := [.literal,.historical]
-     conclusion := "2018版第10项明列的人事职务。"
-     scopeNote := "限本项已列类型化范围，不推定个案事实。" }, officeRoutesAtItem .amended2018 10⟩
+     conclusion := "2018版第10项职务与相应人事路线。"
+     scopeNote := "明确动作、提名或提请依据及闭会条件，不推定个案事实。" }, routesAtItem .amended2018 10⟩
 
-@[legal_model] def item2018_10OfficeMapping : CnLaw.LegalModel.EnumerationMapping item2018_10Office :=
-  { entries := [("中央军事委员会其他组成人员",[.militaryOtherMember])]
+@[legal_model] def item2018_10RoutesMapping : CnLaw.LegalModel.EnumerationMapping item2018_10Routes :=
+  { entries := [("中央军事委员会其他组成人员",[(.militaryOtherMember,⟨10,.decideCandidate,.nomination .militaryChair,true⟩)])]
     termsPresent := by decide
     distinctTerms := by decide
     distinctValues := by decide
     complete := by decide }
 
-@[legal_model] def item2018_10Basis : CnLaw.LegalModel (List Basis) :=
-  ⟨{ source := source2018Art67p1Item10, methods := [.literal,.historical]
-     conclusion := "2018版第10项明列的人事依据类别。"
-     scopeNote := "限本项已列类型化范围，不推定个案事实。" }, basisAtItem .amended2018 10⟩
-
-@[legal_model] def item2018_10BasisMapping : CnLaw.LegalModel.EnumerationMapping item2018_10Basis :=
-  { entries := [("中央军事委员会主席的提名",[.nomination .militaryChair])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
-
-@[legal_model] def item2018_11Office : CnLaw.LegalModel (List Office) :=
+@[legal_model] def item2018_11Routes : CnLaw.LegalModel (List (Office × Route)) :=
   ⟨{ source := source2018Art67p1Item11, methods := [.literal,.historical]
-     conclusion := "2018版第11项明列的人事职务。"
-     scopeNote := "限本项已列类型化范围，不推定个案事实。" }, officeRoutesAtItem .amended2018 11⟩
+     conclusion := "2018版第11项职务与相应人事路线。"
+     scopeNote := "明确动作、提名或提请依据及闭会条件，不推定个案事实。" }, routesAtItem .amended2018 11⟩
 
-@[legal_model] def item2018_11OfficeMapping : CnLaw.LegalModel.EnumerationMapping item2018_11Office :=
-  { entries := [("国家监察委员会副主任",[.supervisionDeputy]), ("委员",[.supervisionMember])]
+@[legal_model] def item2018_11RoutesMapping : CnLaw.LegalModel.EnumerationMapping item2018_11Routes :=
+  { entries := [("国家监察委员会副主任",[(.supervisionDeputy,⟨11,.appointOrRemove,.submission .supervisionDirector,false⟩)]),
+      ("委员",[(.supervisionMember,⟨11,.appointOrRemove,.submission .supervisionDirector,false⟩)])]
     termsPresent := by decide
     distinctTerms := by decide
     distinctValues := by decide
     complete := by decide }
 
-@[legal_model] def item2018_11Basis : CnLaw.LegalModel (List Basis) :=
-  ⟨{ source := source2018Art67p1Item11, methods := [.literal,.historical]
-     conclusion := "2018版第11项明列的人事依据类别。"
-     scopeNote := "限本项已列类型化范围，不推定个案事实。" }, basisAtItem .amended2018 11⟩
-
-@[legal_model] def item2018_11BasisMapping : CnLaw.LegalModel.EnumerationMapping item2018_11Basis :=
-  { entries := [("国家监察委员会主任的提请",[.submission .supervisionDirector])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
-
-@[legal_model] def item2018_12Office : CnLaw.LegalModel (List Office) :=
+@[legal_model] def item2018_12Routes : CnLaw.LegalModel (List (Office × Route)) :=
   ⟨{ source := source2018Art67p1Item12, methods := [.literal,.historical]
-     conclusion := "2018版第12项明列的人事职务。"
-     scopeNote := "限本项已列类型化范围，不推定个案事实。" }, officeRoutesAtItem .amended2018 12⟩
+     conclusion := "2018版第12项职务与相应人事路线。"
+     scopeNote := "明确动作、提名或提请依据及闭会条件，不推定个案事实。" }, routesAtItem .amended2018 12⟩
 
-@[legal_model] def item2018_12OfficeMapping : CnLaw.LegalModel.EnumerationMapping item2018_12Office :=
-  { entries := [("最高人民法院副院长",[.courtDeputy]), ("审判员",[.judge]), ("审判委员会委员",[.judicialCommittee]), ("军事法院院长",[.militaryCourtHead])]
+@[legal_model] def item2018_12RoutesMapping : CnLaw.LegalModel.EnumerationMapping item2018_12Routes :=
+  { entries := [("最高人民法院副院长",[(.courtDeputy,⟨12,.appointOrRemove,.submission .courtPresident,false⟩)]),
+      ("审判员",[(.judge,⟨12,.appointOrRemove,.submission .courtPresident,false⟩)]),
+      ("审判委员会委员",[(.judicialCommittee,⟨12,.appointOrRemove,.submission .courtPresident,false⟩)]),
+      ("军事法院院长",[(.militaryCourtHead,⟨12,.appointOrRemove,.submission .courtPresident,false⟩)])]
     termsPresent := by decide
     distinctTerms := by decide
     distinctValues := by decide
     complete := by decide }
 
-@[legal_model] def item2018_12Basis : CnLaw.LegalModel (List Basis) :=
-  ⟨{ source := source2018Art67p1Item12, methods := [.literal,.historical]
-     conclusion := "2018版第12项明列的人事依据类别。"
-     scopeNote := "限本项已列类型化范围，不推定个案事实。" }, basisAtItem .amended2018 12⟩
-
-@[legal_model] def item2018_12BasisMapping : CnLaw.LegalModel.EnumerationMapping item2018_12Basis :=
-  { entries := [("最高人民法院院长的提请",[.submission .courtPresident])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
-
-@[legal_model] def item2018_13Office : CnLaw.LegalModel (List Office) :=
+@[legal_model] def item2018_13Routes : CnLaw.LegalModel (List (Office × Route)) :=
   ⟨{ source := source2018Art67p1Item13, methods := [.literal,.historical]
-     conclusion := "2018版第13项明列的人事职务。"
-     scopeNote := "限本项已列类型化范围，不推定个案事实。" }, officeRoutesAtItem .amended2018 13⟩
+     conclusion := "2018版第13项职务与相应人事路线。"
+     scopeNote := "明确动作、提名或提请依据及闭会条件，不推定个案事实。" }, routesAtItem .amended2018 13⟩
 
-@[legal_model] def item2018_13OfficeMapping : CnLaw.LegalModel.EnumerationMapping item2018_13Office :=
-  { entries := [("最高人民检察院副检察长",[.procuratorDeputy]), ("检察员",[.procurator]), ("检察委员会委员",[.procuratorialCommittee]), ("军事检察院检察长",[.militaryProcuratorHead]), ("省、自治区、直辖市的人民检察院检察长",[.provincialProcuratorHead])]
+@[legal_model] def item2018_13RoutesMapping : CnLaw.LegalModel.EnumerationMapping item2018_13Routes :=
+  { entries := [("最高人民检察院副检察长",[(.procuratorDeputy,⟨13,.appointOrRemove,.submission .procuratorGeneral,false⟩)]),
+      ("检察员",[(.procurator,⟨13,.appointOrRemove,.submission .procuratorGeneral,false⟩)]),
+      ("检察委员会委员",[(.procuratorialCommittee,⟨13,.appointOrRemove,.submission .procuratorGeneral,false⟩)]),
+      ("军事检察院检察长",[(.militaryProcuratorHead,⟨13,.appointOrRemove,.submission .procuratorGeneral,false⟩)]),
+      ("省、自治区、直辖市的人民检察院检察长",[(.provincialProcuratorHead,⟨13,.approveAppointmentOrRemoval,.provincialAppointmentOrRemoval,false⟩)])]
     termsPresent := by decide
     distinctTerms := by decide
     distinctValues := by decide
     complete := by decide }
 
-@[legal_model] def item2018_13Basis : CnLaw.LegalModel (List Basis) :=
-  ⟨{ source := source2018Art67p1Item13, methods := [.literal,.historical]
-     conclusion := "2018版第13项明列的人事依据类别。"
-     scopeNote := "限本项已列类型化范围，不推定个案事实。" }, basisAtItem .amended2018 13⟩
-
-@[legal_model] def item2018_13BasisMapping : CnLaw.LegalModel.EnumerationMapping item2018_13Basis :=
-  { entries := [("最高人民检察院检察长的提请",[.submission .procuratorGeneral]), ("人民检察院检察长的任免",[.provincialAppointmentOrRemoval])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
-
-@[legal_model] def item2004_9Office : CnLaw.LegalModel (List Office) :=
+@[legal_model] def item2004_9Routes : CnLaw.LegalModel (List (Office × Route)) :=
   ⟨{ source := source2004Art67p1Item9, methods := [.literal,.historical]
-     conclusion := "2004版第9项明列的人事职务。"
-     scopeNote := "限本项已列类型化范围，不推定个案事实。" }, officeRoutesAtItem .amended2004 9⟩
+     conclusion := "2004版第9项职务与相应人事路线。"
+     scopeNote := "明确动作、提名或提请依据及闭会条件，不推定个案事实。" }, routesAtItem .amended2004 9⟩
 
-@[legal_model] def item2004_9OfficeMapping : CnLaw.LegalModel.EnumerationMapping item2004_9Office :=
-  { entries := [("部长",[.cabinet .minister]), ("委员会主任",[.cabinet .commissionDirector]), ("审计长",[.cabinet .auditorGeneral]), ("秘书长",[.cabinet .secretaryGeneral])]
+@[legal_model] def item2004_9RoutesMapping : CnLaw.LegalModel.EnumerationMapping item2004_9Routes :=
+  { entries := [("部长",[(.cabinet .minister,⟨9,.decideCandidate,.nomination .premier,true⟩)]),
+      ("委员会主任",[(.cabinet .commissionDirector,⟨9,.decideCandidate,.nomination .premier,true⟩)]),
+      ("审计长",[(.cabinet .auditorGeneral,⟨9,.decideCandidate,.nomination .premier,true⟩)]),
+      ("秘书长",[(.cabinet .secretaryGeneral,⟨9,.decideCandidate,.nomination .premier,true⟩)])]
     termsPresent := by decide
     distinctTerms := by decide
     distinctValues := by decide
     complete := by decide }
 
-@[legal_model] def item2004_9Basis : CnLaw.LegalModel (List Basis) :=
-  ⟨{ source := source2004Art67p1Item9, methods := [.literal,.historical]
-     conclusion := "2004版第9项明列的人事依据类别。"
-     scopeNote := "限本项已列类型化范围，不推定个案事实。" }, basisAtItem .amended2004 9⟩
-
-@[legal_model] def item2004_9BasisMapping : CnLaw.LegalModel.EnumerationMapping item2004_9Basis :=
-  { entries := [("国务院总理的提名",[.nomination .premier])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
-
-@[legal_model] def item2004_10Office : CnLaw.LegalModel (List Office) :=
+@[legal_model] def item2004_10Routes : CnLaw.LegalModel (List (Office × Route)) :=
   ⟨{ source := source2004Art67p1Item10, methods := [.literal,.historical]
-     conclusion := "2004版第10项明列的人事职务。"
-     scopeNote := "限本项已列类型化范围，不推定个案事实。" }, officeRoutesAtItem .amended2004 10⟩
+     conclusion := "2004版第10项职务与相应人事路线。"
+     scopeNote := "明确动作、提名或提请依据及闭会条件，不推定个案事实。" }, routesAtItem .amended2004 10⟩
 
-@[legal_model] def item2004_10OfficeMapping : CnLaw.LegalModel.EnumerationMapping item2004_10Office :=
-  { entries := [("中央军事委员会其他组成人员",[.militaryOtherMember])]
+@[legal_model] def item2004_10RoutesMapping : CnLaw.LegalModel.EnumerationMapping item2004_10Routes :=
+  { entries := [("中央军事委员会其他组成人员",[(.militaryOtherMember,⟨10,.decideCandidate,.nomination .militaryChair,true⟩)])]
     termsPresent := by decide
     distinctTerms := by decide
     distinctValues := by decide
     complete := by decide }
 
-@[legal_model] def item2004_10Basis : CnLaw.LegalModel (List Basis) :=
-  ⟨{ source := source2004Art67p1Item10, methods := [.literal,.historical]
-     conclusion := "2004版第10项明列的人事依据类别。"
-     scopeNote := "限本项已列类型化范围，不推定个案事实。" }, basisAtItem .amended2004 10⟩
-
-@[legal_model] def item2004_10BasisMapping : CnLaw.LegalModel.EnumerationMapping item2004_10Basis :=
-  { entries := [("中央军事委员会主席的提名",[.nomination .militaryChair])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
-
-@[legal_model] def item2004_11Office : CnLaw.LegalModel (List Office) :=
+@[legal_model] def item2004_11Routes : CnLaw.LegalModel (List (Office × Route)) :=
   ⟨{ source := source2004Art67p1Item11, methods := [.literal,.historical]
-     conclusion := "2004版第11项明列的人事职务。"
-     scopeNote := "限本项已列类型化范围，不推定个案事实。" }, officeRoutesAtItem .amended2004 11⟩
+     conclusion := "2004版第11项职务与相应人事路线。"
+     scopeNote := "明确动作、提名或提请依据及闭会条件，不推定个案事实。" }, routesAtItem .amended2004 11⟩
 
-@[legal_model] def item2004_11OfficeMapping : CnLaw.LegalModel.EnumerationMapping item2004_11Office :=
-  { entries := [("最高人民法院副院长",[.courtDeputy]), ("审判员",[.judge]), ("审判委员会委员",[.judicialCommittee]), ("军事法院院长",[.militaryCourtHead])]
+@[legal_model] def item2004_11RoutesMapping : CnLaw.LegalModel.EnumerationMapping item2004_11Routes :=
+  { entries := [("最高人民法院副院长",[(.courtDeputy,⟨11,.appointOrRemove,.submission .courtPresident,false⟩)]),
+      ("审判员",[(.judge,⟨11,.appointOrRemove,.submission .courtPresident,false⟩)]),
+      ("审判委员会委员",[(.judicialCommittee,⟨11,.appointOrRemove,.submission .courtPresident,false⟩)]),
+      ("军事法院院长",[(.militaryCourtHead,⟨11,.appointOrRemove,.submission .courtPresident,false⟩)])]
     termsPresent := by decide
     distinctTerms := by decide
     distinctValues := by decide
     complete := by decide }
 
-@[legal_model] def item2004_11Basis : CnLaw.LegalModel (List Basis) :=
-  ⟨{ source := source2004Art67p1Item11, methods := [.literal,.historical]
-     conclusion := "2004版第11项明列的人事依据类别。"
-     scopeNote := "限本项已列类型化范围，不推定个案事实。" }, basisAtItem .amended2004 11⟩
-
-@[legal_model] def item2004_11BasisMapping : CnLaw.LegalModel.EnumerationMapping item2004_11Basis :=
-  { entries := [("最高人民法院院长的提请",[.submission .courtPresident])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
-
-@[legal_model] def item2004_12Office : CnLaw.LegalModel (List Office) :=
+@[legal_model] def item2004_12Routes : CnLaw.LegalModel (List (Office × Route)) :=
   ⟨{ source := source2004Art67p1Item12, methods := [.literal,.historical]
-     conclusion := "2004版第12项明列的人事职务。"
-     scopeNote := "限本项已列类型化范围，不推定个案事实。" }, officeRoutesAtItem .amended2004 12⟩
+     conclusion := "2004版第12项职务与相应人事路线。"
+     scopeNote := "明确动作、提名或提请依据及闭会条件，不推定个案事实。" }, routesAtItem .amended2004 12⟩
 
-@[legal_model] def item2004_12OfficeMapping : CnLaw.LegalModel.EnumerationMapping item2004_12Office :=
-  { entries := [("最高人民检察院副检察长",[.procuratorDeputy]), ("检察员",[.procurator]), ("检察委员会委员",[.procuratorialCommittee]), ("军事检察院检察长",[.militaryProcuratorHead]), ("省、自治区、直辖市的人民检察院检察长",[.provincialProcuratorHead])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
-
-@[legal_model] def item2004_12Basis : CnLaw.LegalModel (List Basis) :=
-  ⟨{ source := source2004Art67p1Item12, methods := [.literal,.historical]
-     conclusion := "2004版第12项明列的人事依据类别。"
-     scopeNote := "限本项已列类型化范围，不推定个案事实。" }, basisAtItem .amended2004 12⟩
-
-@[legal_model] def item2004_12BasisMapping : CnLaw.LegalModel.EnumerationMapping item2004_12Basis :=
-  { entries := [("最高人民检察院检察长的提请",[.submission .procuratorGeneral]), ("人民检察院检察长的任免",[.provincialAppointmentOrRemoval])]
+@[legal_model] def item2004_12RoutesMapping : CnLaw.LegalModel.EnumerationMapping item2004_12Routes :=
+  { entries := [("最高人民检察院副检察长",[(.procuratorDeputy,⟨12,.appointOrRemove,.submission .procuratorGeneral,false⟩)]),
+      ("检察员",[(.procurator,⟨12,.appointOrRemove,.submission .procuratorGeneral,false⟩)]),
+      ("检察委员会委员",[(.procuratorialCommittee,⟨12,.appointOrRemove,.submission .procuratorGeneral,false⟩)]),
+      ("军事检察院检察长",[(.militaryProcuratorHead,⟨12,.appointOrRemove,.submission .procuratorGeneral,false⟩)]),
+      ("省、自治区、直辖市的人民检察院检察长",[(.provincialProcuratorHead,⟨12,.approveAppointmentOrRemoval,.provincialAppointmentOrRemoval,false⟩)])]
     termsPresent := by decide
     distinctTerms := by decide
     distinctValues := by decide

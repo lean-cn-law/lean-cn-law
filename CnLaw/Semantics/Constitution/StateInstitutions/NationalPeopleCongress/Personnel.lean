@@ -104,35 +104,19 @@ theorem officeUniverse_complete (office : Office) : office ∈ officeUniverse :=
       supporting := [⟨source2018Art62p1Item5,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item6,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item7,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item8,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item9,.relatedProvision,"同一判断所涉独立条文。"⟩] }
     (((selection, Power.nominationEvidence)))
 
-/-- 实际选任函数的职务、动作与提名投影分别核对，不从类型名字猜原文。 -/
-@[legal_model] def selectionOffices : CnLaw.LegalModel (List Office) :=
-  CnLaw.LegalModel.mk selectionRouteModelBinding.reading (officeUniverse.map (fun o => (selection o).office))
+/-- 保留完整职务—动作—提名人记录；交换不同职务的提名或决定方式会改变这份名单。 -/
+@[legal_model] def selectionPowers : CnLaw.LegalModel (List Power) :=
+  CnLaw.LegalModel.mk selectionRouteModelBinding.reading (officeUniverse.map selection)
 
-@[legal_model] def selectionOfficeMapping : CnLaw.LegalModel.EnumerationMapping selectionOffices :=
-  { entries := [("中华人民共和国主席、副主席",[.president,.vicePresident]), ("国务院总理的人选",[.premier]),
-      ("国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选",[.vicePremier,.stateCouncillor,.minister,.commissionDirector,.auditorGeneral,.secretaryGeneral]),
-      ("中央军事委员会主席",[.militaryChair]), ("中央军事委员会其他组成人员",[.militaryMember]),
-      ("国家监察委员会主任",[.supervisionDirector]), ("最高人民法院院长",[.courtPresident]), ("最高人民检察院检察长",[.procuratorGeneral])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
-
-@[legal_model] def selectionActions : CnLaw.LegalModel (List Action) :=
-  CnLaw.LegalModel.mk selectionRouteModelBinding.reading ((officeUniverse.map (fun o => (selection o).action)).eraseDups)
-
-@[legal_model] def selectionActionMapping : CnLaw.LegalModel.EnumerationMapping selectionActions :=
-  { entries := [("选举",[.elect]), ("决定",[.decideNominee])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
-
-@[legal_model] def selectionNominators : CnLaw.LegalModel (List Nominator) :=
-  CnLaw.LegalModel.mk selectionRouteModelBinding.reading ((officeUniverse.filterMap (fun o => (selection o).nomination)).eraseDups)
-
-@[legal_model] def selectionNominatorMapping : CnLaw.LegalModel.EnumerationMapping selectionNominators :=
-  { entries := [("中华人民共和国主席的提名",[.president]), ("国务院总理的提名",[.premier]), ("中央军事委员会主席的提名",[.militaryChair])]
+@[legal_model] def selectionPowerMapping : CnLaw.LegalModel.EnumerationMapping selectionPowers :=
+  { entries := [("中华人民共和国主席、副主席",[⟨npcOrgId,.elect,.president,none⟩,⟨npcOrgId,.elect,.vicePresident,none⟩]),
+      ("国务院总理的人选",[⟨npcOrgId,.decideNominee,.premier,some .president⟩]),
+      ("副总理、国务委员、各部部长、各委员会主任、审计长、秘书长",[⟨npcOrgId,.decideNominee,.vicePremier,some .premier⟩,⟨npcOrgId,.decideNominee,.stateCouncillor,some .premier⟩,⟨npcOrgId,.decideNominee,.minister,some .premier⟩,⟨npcOrgId,.decideNominee,.commissionDirector,some .premier⟩,⟨npcOrgId,.decideNominee,.auditorGeneral,some .premier⟩,⟨npcOrgId,.decideNominee,.secretaryGeneral,some .premier⟩]),
+      ("选举中央军事委员会主席",[⟨npcOrgId,.elect,.militaryChair,none⟩]),
+      ("中央军事委员会其他组成人员",[⟨npcOrgId,.decideNominee,.militaryMember,some .militaryChair⟩]),
+      ("选举国家监察委员会主任",[⟨npcOrgId,.elect,.supervisionDirector,none⟩]),
+      ("选举最高人民法院院长",[⟨npcOrgId,.elect,.courtPresident,none⟩]),
+      ("选举最高人民检察院检察长",[⟨npcOrgId,.elect,.procuratorGeneral,none⟩])]
     termsPresent := by decide
     distinctTerms := by decide
     distinctValues := by decide
@@ -175,28 +159,23 @@ theorem officeUniverse_complete (office : Office) : office ∈ officeUniverse :=
       supporting := [⟨source2018Art63p1Item2,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art63p1Item3,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art63p1Item4,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art63p1Item5,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art63p1Item6,.relatedProvision,"同一判断所涉独立条文。"⟩] }
     ((removal))
 
-@[legal_model] def removalOffices : CnLaw.LegalModel (List Office) :=
-  CnLaw.LegalModel.mk removalRouteModelBinding.reading (officeUniverse.map (fun o => (removal o).office))
-
-@[legal_model] def removalOfficeMapping : CnLaw.LegalModel.EnumerationMapping removalOffices :=
-  { entries := [("中华人民共和国主席、副主席",[.president,.vicePresident]), ("国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长",[.premier,.vicePremier,.stateCouncillor,.minister,.commissionDirector,.auditorGeneral,.secretaryGeneral]),
-      ("中央军事委员会主席和中央军事委员会其他组成人员",[.militaryChair,.militaryMember]), ("国家监察委员会主任",[.supervisionDirector]), ("最高人民法院院长",[.courtPresident]), ("最高人民检察院检察长",[.procuratorGeneral])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
-
 @[legal_source] def source2018Art63Heading : CnLaw.LawSource.SourceText :=
   ⟨source2018Art63p1Item1.provision,"全国人民代表大会有权罢免下列人员："⟩
 
-@[legal_model] def removalActions : CnLaw.LegalModel (List Action) :=
-  ⟨{ source := source2018Art63Heading, methods := [.literal]
-     conclusion := "第63条共同动作是罢免。"
-     scopeNote := "仅区分人事行为类别，不推断其他程序已满足。" },
-   (officeUniverse.map (fun o => (removal o).action)).eraseDups⟩
+/-- 第63条总句的罢免行为与各项对象共同作为解释依据，不把提名路线移入罢免。 -/
+@[legal_model] def removalPowers : CnLaw.LegalModel (List Power) :=
+  ⟨{ removalRouteModelBinding.reading with
+      source := source2018Art63Heading
+      supporting := ⟨source2018Art63p1Item1,.relatedProvision,"首项明列职务。"⟩ :: removalRouteModelBinding.reading.supporting },
+   officeUniverse.map removal⟩
 
-@[legal_model] def removalActionMapping : CnLaw.LegalModel.EnumerationMapping removalActions :=
-  { entries := [("罢免",[.remove])]
+@[legal_model] def removalPowerMapping : CnLaw.LegalModel.EnumerationMapping removalPowers :=
+  { entries := [("中华人民共和国主席、副主席",[⟨npcOrgId,.remove,.president,none⟩,⟨npcOrgId,.remove,.vicePresident,none⟩]),
+      ("国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长",[⟨npcOrgId,.remove,.premier,none⟩,⟨npcOrgId,.remove,.vicePremier,none⟩,⟨npcOrgId,.remove,.stateCouncillor,none⟩,⟨npcOrgId,.remove,.minister,none⟩,⟨npcOrgId,.remove,.commissionDirector,none⟩,⟨npcOrgId,.remove,.auditorGeneral,none⟩,⟨npcOrgId,.remove,.secretaryGeneral,none⟩]),
+      ("中央军事委员会主席和中央军事委员会其他组成人员",[⟨npcOrgId,.remove,.militaryChair,none⟩,⟨npcOrgId,.remove,.militaryMember,none⟩]),
+      ("国家监察委员会主任",[⟨npcOrgId,.remove,.supervisionDirector,none⟩]),
+      ("最高人民法院院长",[⟨npcOrgId,.remove,.courtPresident,none⟩]),
+      ("最高人民检察院检察长",[⟨npcOrgId,.remove,.procuratorGeneral,none⟩])]
     termsPresent := by decide
     distinctTerms := by decide
     distinctValues := by decide

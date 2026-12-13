@@ -38,6 +38,21 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
       scopeNote := "仅所列行为和会议范围，不扩展到会外行为。" }
     ((meetingProtection))
 
+/- other 表示会外或其他未明列行为的比较类别。 -/
+attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Conduct.other
+
+@[legal_model] def protectedConduct : CnLaw.LegalModel (List Conduct) :=
+  CnLaw.LegalModel.mk speechVoteBinding.reading [.speech,.vote]
+
+@[legal_model] def protectedConductMapping : CnLaw.LegalModel.EnumerationMapping protectedConduct :=
+  { entries := [("发言",[.speech]), ("表决",[.vote])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
+
 /-! ## 第76条：代表的法定义务 -/
 
 /-- 第76条把遵法、秘密保护、协助实施、联系选举单位和群众、听取反映意见、服务各项义务分别记录。 -/
@@ -65,6 +80,32 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
       scopeNote := "活动范围限定协助实施一项；个案代表身份须核实。"
       supporting := [⟨source2018Art76p2,.relatedProvision,"同一判断所涉独立条文。"⟩] }
     ((dutyApplies))
+
+@[legal_model] def deputyDutiesFirst : CnLaw.LegalModel (List Duty) :=
+  ⟨{ source := source2018Art76p1, methods := [.literal]
+     conclusion := "第76条第一款列遵法、保密、协助实施。"
+     scopeNote := "协助实施的活动场合须另核。" }, [.observeConstitutionAndLaw,.preserveStateSecrets,.assistImplementation]⟩
+
+@[legal_model] def deputyDutiesFirstMapping : CnLaw.LegalModel.EnumerationMapping deputyDutiesFirst :=
+  { entries := [("模范地遵守宪法和法律",[.observeConstitutionAndLaw]), ("保守国家秘密",[.preserveStateSecrets]), ("协助宪法和法律的实施",[.assistImplementation])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def deputyDutiesSecond : CnLaw.LegalModel (List Duty) :=
+  ⟨{ source := source2018Art76p2, methods := [.literal]
+     conclusion := "第76条第二款列联系、听取反映和服务义务。"
+     scopeNote := "针对代表身份及具体义务，不能移入第一款活动范围限制。" }, [.contactElectingUnit,.contactPeople,.hearViewsAndRequests,.conveyViewsAndRequests,.striveToServe]⟩
+
+@[legal_model] def deputyDutiesSecondMapping : CnLaw.LegalModel.EnumerationMapping deputyDutiesSecond :=
+  { entries := [("同原选举单位和人民保持密切的联系",[.contactElectingUnit,.contactPeople]), ("听取和反映人民的意见和要求",[.hearViewsAndRequests,.conveyViewsAndRequests]), ("努力为人民服务",[.striveToServe])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
 
 /-! ## 第77条：原选举单位监督及依法罢免 -/
 
@@ -105,5 +146,20 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
       conclusion := "全国人大和常委会组织与工作程序由法律规定。"
       scopeNote := "具体适用法律须另行确认。" }
     ((statutoryBasis))
+
+/- other 为不属于本条组织/工作程序的比较事项。 -/
+attribute [legal_auxiliary "不属于第78条两个明列法定事项"] StatutorySubject.other
+
+@[legal_model] def statutorySubjects : CnLaw.LegalModel (List StatutorySubject) :=
+  CnLaw.LegalModel.mk statutoryOrganizationModelBinding.reading [.organization,.workingProcedure]
+
+@[legal_model] def statutorySubjectMapping : CnLaw.LegalModel.EnumerationMapping statutorySubjects :=
+  { entries := [("组织",[.organization]), ("工作程序",[.workingProcedure])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
 
 end CnLaw.Semantics.Constitution.DeputyMandate

@@ -92,4 +92,68 @@ example : authority npcscOrgId .decideRemoval .representativeAbroad {} = .undete
 -- 仅有与外国缔结的事实，不足以证明协定属于第15项重要协定。
 example : authority npcscOrgId .decideRatification .agreement {concludedWithForeignState := .established} = .undetermined := by decide
 
+/-! ## 动作与对象的完整对应表
+以已核实身份、性质的抽象情境过滤已有 authority，配对保留适用关系；不确认个案证据。 -/
+
+@[legal_auxiliary "穷尽表示类型中的候选动作，不是每项法定权限全集"]
+def actionUniverse : List Action :=
+  [.decideAppointment,.decideRemoval,.decideRatification,.decideAbrogation,
+   .prescribeSystem,.prescribeAward,.decideAward]
+
+@[legal_auxiliary "有限动作表示的穷尽性，不是法律判断"]
+theorem actionUniverse_complete (a : Action) : a ∈ actionUniverse := by cases a <;> decide
+
+@[legal_model] def authorizedPairs (subjects : List Subject) : List (Action × Subject) :=
+  subjects.flatMap (fun subject => (actionUniverse.filter (fun action =>
+    authority npcscOrgId action subject ⟨.established,.established,.established,.established⟩ == .established)).map
+      (fun action => (action,subject)))
+
+@[legal_model] def representativePairs : CnLaw.LegalModel (List (Action × Subject)) :=
+  ⟨{ source := representativeBindingSource, methods := [.literal]
+     conclusion := "本项的明列行为及相对应的对象。"
+     scopeNote := "仅在外部资格和性质事实已核实的抽象情境核对表示，不推定个案事实。" }, (authorizedPairs [.representativeAbroad])⟩
+
+@[legal_model] def representativePairsMapping : CnLaw.LegalModel.EnumerationMapping representativePairs :=
+  { entries := [("驻外全权代表的任免",[(.decideAppointment,.representativeAbroad),(.decideRemoval,.representativeAbroad)])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def treatyPairs : CnLaw.LegalModel (List (Action × Subject)) :=
+  ⟨{ source := source2018Art67p1Item15, methods := [.literal]
+     conclusion := "本项的明列行为及相对应的对象。"
+     scopeNote := "仅在外部资格和性质事实已核实的抽象情境核对表示，不推定个案事实。" }, (authorizedPairs [.treaty,.agreement])⟩
+
+@[legal_model] def treatyPairsMapping : CnLaw.LegalModel.EnumerationMapping treatyPairs :=
+  { entries := [("条约和重要协定的批准和废除",[(.decideRatification,.treaty),(.decideAbrogation,.treaty),(.decideRatification,.agreement),(.decideAbrogation,.agreement)])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def rankPairs : CnLaw.LegalModel (List (Action × Subject)) :=
+  ⟨{ source := source2018Art67p1Item16, methods := [.literal]
+     conclusion := "本项的明列行为及相对应的对象。"
+     scopeNote := "仅在外部资格和性质事实已核实的抽象情境核对表示，不推定个案事实。" }, (authorizedPairs [.militaryRanks,.diplomaticRanks,.otherSpecialRanks])⟩
+
+@[legal_model] def rankPairsMapping : CnLaw.LegalModel.EnumerationMapping rankPairs :=
+  { entries := [("军人和外交人员的衔级制度",[(.prescribeSystem,.militaryRanks),(.prescribeSystem,.diplomaticRanks)]), ("其他专门衔级制度",[(.prescribeSystem,.otherSpecialRanks)])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def awardPairs : CnLaw.LegalModel (List (Action × Subject)) :=
+  ⟨{ source := source2018Art67p1Item17, methods := [.literal]
+     conclusion := "本项的明列行为及相对应的对象。"
+     scopeNote := "仅在外部资格和性质事实已核实的抽象情境核对表示，不推定个案事实。" }, (authorizedPairs [.nationalMedal,.nationalHonor])⟩
+
+@[legal_model] def awardPairsMapping : CnLaw.LegalModel.EnumerationMapping awardPairs :=
+  { entries := [("规定和决定授予国家的勋章和荣誉称号",[(.prescribeAward,.nationalMedal),(.decideAward,.nationalMedal),(.prescribeAward,.nationalHonor),(.decideAward,.nationalHonor)])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
 end CnLaw.Semantics.Constitution.CommitteeDistinctions

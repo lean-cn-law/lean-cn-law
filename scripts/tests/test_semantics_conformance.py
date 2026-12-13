@@ -265,6 +265,9 @@ def projection : LegalModel.EnumerationProjection model :=
     variants := [(fun s => s.replace "one and two" "two and one", some true)] }
 #guard (enumerationProjectionRegressions model projection probeSnapshot).all id
 #guard !(enumerationProjectionRegressions model {projection with variants := [(id, some true)]} probeSnapshot).all id
+def wrongQuoteSnapshot : Snapshot :=
+  { probeSnapshot with items := [{probeItem with rules := probeItem.rules.map (fun r => {r with quote := "wrong quote"})}] }
+#guard !(enumerationProjectionRegressions model projection wrongQuoteSnapshot).all id
 """
         with tempfile.TemporaryDirectory() as tmp:
             file = Path(tmp) / "Projection.lean"

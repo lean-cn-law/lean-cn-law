@@ -41,6 +41,18 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
       scopeNote := "主持、召集及协助不是同一职权。" }
     ((officerTask))
 
+@[legal_model] def officerTaskPairs : CnLaw.LegalModel (List (Office × OfficerTask)) :=
+  CnLaw.LegalModel.mk committeeOfficersModelBinding.reading (committeeOfficeTypeModel.expected.flatMap (fun o => ([OfficerTask.preside,.convene,.assist].filter (officerTask o)).map (fun t => (o,t))))
+
+@[legal_model] def officerTaskPairMapping : CnLaw.LegalModel.EnumerationMapping officerTaskPairs :=
+  { entries := [("委员长主持全国人民代表大会常务委员会的工作",[(.chair,.preside)]), ("召集全国人民代表大会常务委员会会议",[(.chair,.convene)]), ("副委员长、秘书长协助委员长工作",[(.viceChair,.assist),(.secretaryGeneral,.assist)])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
+
 /-! ## 第68条第2款：委员长会议 -/
 
 /-- 第68条第二款名单为委员长、副委员长、秘书长，不含普通委员。名单描述职务类别而非人员数。 -/
@@ -59,6 +71,15 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
       conclusion := "委员长、副委员长、秘书长组成委员长会议。"
       scopeNote := "仅明列职务类别，不推定人数或具体权限。" }
     ((chairMeetingOffices))
+
+@[legal_model] def chairMeetingMapping : CnLaw.LegalModel.EnumerationMapping chairMeetingBinding :=
+  { entries := [("委员长",[.chair]), ("副委员长",[.viceChair]), ("秘书长",[.secretaryGeneral])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
 
 @[legal_model] def chairMeetingWorkModelBinding :=
   CnLaw.LegalModel.mk
@@ -86,6 +107,18 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
       conclusion := "常委会向全国人大负责并报告工作。"
       scopeNote := "两项义务相对主体相同，不等于授权。" }
     ((owes))
+
+@[legal_model] def committeeAccountabilities : CnLaw.LegalModel (List Accountability) :=
+  CnLaw.LegalModel.mk committeeAccountabilityModelBinding.reading [.beResponsible,.reportWork]
+
+@[legal_model] def committeeAccountabilityMapping : CnLaw.LegalModel.EnumerationMapping committeeAccountabilities :=
+  { entries := [("负责",[.beResponsible]), ("报告工作",[.reportWork])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
 
 /-! ## 第70条第1款：专门委员会与领导关系（2004、2018版） -/
 
@@ -130,6 +163,29 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
       scopeNote := "不把后版宪法和法律委员会名称反投历史版本。" }
     ((establish .amended2004))
 
+/-- other 仅是条文明确的开放列举表示，须另查设立需要；不得从该构造子生成一个具体委员会。 -/
+@[legal_model] def specialtyTypes2018 : CnLaw.LegalModel (List Specialty) :=
+  CnLaw.LegalModel.mk specialCommitteeEstablishmentModelBinding.reading (([.ethnic,.law,.constitutionAndLaw,.finance,.educationScienceCultureHealth,.foreignAffairs,.overseasChinese,.other] : List Specialty).filter (fun s => establish .amended2018 npcOrgId s .established == .established))
+
+@[legal_model] def specialtyMapping2018 : CnLaw.LegalModel.EnumerationMapping specialtyTypes2018 :=
+  { entries := [("民族委员会",[.ethnic]), ("宪法和法律委员会",[.constitutionAndLaw]), ("财政经济委员会",[.finance]), ("教育科学文化卫生委员会",[.educationScienceCultureHealth]), ("外事委员会",[.foreignAffairs]), ("华侨委员会",[.overseasChinese]), ("其他需要设立的专门委员会",[.other])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def specialtyTypes2004 : CnLaw.LegalModel (List Specialty) :=
+  CnLaw.LegalModel.mk historicSpecialCommitteeBinding.reading (([.ethnic,.law,.constitutionAndLaw,.finance,.educationScienceCultureHealth,.foreignAffairs,.overseasChinese,.other] : List Specialty).filter (fun s => establish .amended2004 npcOrgId s .established == .established))
+
+@[legal_model] def specialtyMapping2004 : CnLaw.LegalModel.EnumerationMapping specialtyTypes2004 :=
+  { entries := [("民族委员会",[.ethnic]), ("法律委员会",[.law]), ("财政经济委员会",[.finance]), ("教育科学文化卫生委员会",[.educationScienceCultureHealth]), ("外事委员会",[.foreignAffairs]), ("华侨委员会",[.overseasChinese]), ("其他需要设立的专门委员会",[.other])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
+
 /-! ## 第70条第2款：研究、审议及拟订议案 -/
 
 /-- 研究、审议、拟订是第70条第二款的三项独立动作，不证明通过议案的权限。 -/
@@ -150,6 +206,18 @@ related 和 underLeadership 只核实议案相关性及法定领导关系，不�
       conclusion := "专门委员会在领导关系下研究、审议和拟订有关议案。"
       scopeNote := "有关事项与领导关系须核实，不推定两份签署。" }
     ((committeeProposalTask))
+
+@[legal_model] def proposalTasks : CnLaw.LegalModel (List ProposalTask) :=
+  CnLaw.LegalModel.mk committeeProposalModelBinding.reading [.research,.deliberate,.draft]
+
+@[legal_model] def proposalTaskMapping : CnLaw.LegalModel.EnumerationMapping proposalTasks :=
+  { entries := [("研究",[.research]), ("审议",[.deliberate]), ("拟订",[.draft])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
 
 /-! ## 第71条第1款：特定问题调查及决议 -/
 
@@ -191,5 +259,20 @@ related 和 underLeadership 只核实议案相关性及法定领导关系，不�
       conclusion := "有关国家机关、社会团体和公民有义务向调查委员会供给必要材料。"
       scopeNote := "须确认调查、关联性、必要性及具体委员会。" }
     ((owesMaterial))
+
+/- 范围外比较标签，不属于第71条明列有关主体。 -/
+attribute [legal_auxiliary "不是本条明列提供材料义务主体"] Supplier.other
+
+@[legal_model] def materialSuppliers : CnLaw.LegalModel (List Supplier) :=
+  CnLaw.LegalModel.mk inquiryMaterialsModelBinding.reading [.stateOrgan,.socialGroup,.citizen]
+
+@[legal_model] def materialSupplierMapping : CnLaw.LegalModel.EnumerationMapping materialSuppliers :=
+  { entries := [("国家机关",[.stateOrgan]), ("社会团体",[.socialGroup]), ("公民",[.citizen])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+
 
 end CnLaw.Semantics.Constitution.CommitteeWork
