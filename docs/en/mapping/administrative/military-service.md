@@ -7,10 +7,10 @@
 - Law: Military Service Law of the People's Republic of China (revised 2021-08-20).
 - Law identifier: `cn_04_006`.
 - Scope: Article 5(2)–(3), Article 15(1), Article 20, Article 23, Article 24,
-  Article 27(2), Article 54(2)–(6).
+  Article 27(2), Article 54(2)–(6). Article 27(3) provides interpretive context only.
 - Effective: 2021-10-01.
 - Corpus anchor: `lexifina/china-law@8cfb75cfc5`, path `法律/兵役法/`.
-- Source verification date: 2026-12-13.
+- Source verification date: 2026-12-13. Provisions discussed in section 6 were revisited on 2026-12-14.
 - Official source:
   http://www.npc.gov.cn/npc/c2/c30834/202108/t20210820_313076.html
 
@@ -84,7 +84,7 @@ All theorems are in `CnLaw.Semantics.MilitaryService`.
 | `over_max_cap_ineligible` | Art. 20(1) | Age 27 or above is outside the window under every reading and education class |
 | `age_witnesses` | Art. 20 | Boundary witnesses at 17/18, 21/22/23, 24/25, 26/27 and for the female and age-17 conditions |
 | `conclusion_at_twenty` | Art. 20(1) | At age 20 both candidate readings agree and yield a definite conclusion |
-| `no_conclusion_at_cap` | Art. 20(1) | For a standard male aged 22 the two eligible readings conflict, so no definite conclusion |
+| `no_conclusion_at_cap` | Art. 20(1) | For a standard male aged 22 the two open readings give opposite results, so no definite conclusion |
 | `cap_readings_disagree` | Art. 20(1) | The two readings genuinely disagree on the standard male domain |
 | `conscriptable_iff` | Arts. 5, 24 | Full characterisation of conscriptability |
 | `each_exclusion_blocks` | Arts. 5, 24 | Each of the four grounds independently blocks conscription |
@@ -93,17 +93,17 @@ All theorems are in `CnLaw.Semantics.MilitaryService`.
 | `assigned_equivalent` | Art. 54(3); Reg. Art. 25 | The Law and the Regulation agree on assigned employment for all inputs |
 | `regRetire_implies_lawRetire` | Art. 54(4); Reg. Art. 36 | The Regulation's retirement condition never exceeds the Law's |
 | `retire_agree_intermediate` | Art. 54(4); Reg. Art. 36 | For intermediate-or-above NCOs the two retirement conditions coincide |
-| `retire_diverge_iff` | Art. 54(4); Reg. Art. 36 | They diverge exactly for junior NCOs without other retirement conditions who have 30 years or are aged 55 |
+| `retire_grade_specialization_iff` | Art. 54(4); Reg. Art. 36 | The grade requirement changes the result exactly for junior NCOs who have no other retirement grounds and meet either threshold (30 years of service or age 55) |
 | `law_cap_reaches_retirement` | Arts. 27(2), 54(4) | Every NCO at the general service ceiling meets the Law's retirement condition |
 | `reg_junior_cap_not_retirement` | Reg. Art. 36 | A junior NCO at the same ceiling is not retired by years or age under the Regulation |
 | `law_conditions_overlap` | Art. 54(3)–(4) | With 30 years both assigned employment and retirement apply; the Law sets no priority |
 | `nco_boundary_witnesses` | Art. 54 | Boundary witnesses at 11/12 years, 29/30 years, 54/55 years of age, and the monthly-pay and disability routes |
-| `junior_thirty_years_witness` | Art. 54(4); Reg. Arts. 25, 36 | Junior NCO, 30 years, age 48: Law retires; Regulation assigns employment |
-| `junior_age_fiftyfive_witness` | Art. 54(4), (6); Reg. Arts. 20, 36 | Junior NCO, 3 years, age 55: Law retires; Regulation self-employment |
+| `junior_thirty_years_witness` | Art. 54(4); Reg. Arts. 25, 36 | Junior NCO, 30 years, age 48: meets the general retirement condition and qualifies for assigned employment under the Regulation |
+| `junior_age_fiftyfive_witness` | Art. 54(4), (6); Reg. Arts. 20, 36 | Junior NCO, 3 years, age 55: meets the general retirement condition and qualifies for self-employment under the Regulation |
 | `selfEmployed_agree_if_retire_agree` | Art. 54(6); Reg. Art. 20 | Any fallback difference comes only from the retirement condition |
 
 Representative theorem:
-`CnLaw.Semantics.MilitaryService.retire_diverge_iff`.
+`CnLaw.Semantics.MilitaryService.retire_grade_specialization_iff`.
 
 ### 5. Boundaries and non-vacuous witnesses
 
@@ -132,34 +132,38 @@ Representative theorem:
 | Junior, 30 years, aged 48 | Retired | Not retired; 12 years met, assigned employment |
 | Junior, 3 years, aged 55 | Retired | Not retired, not assigned; self-employment |
 
-### 6. Findings awaiting legal review
+### 6. Legal review conclusions
 
-**Finding 1 (proposed classification: `interpretiveGap`) — counting rule for "before age 22" in Article 20.**
-Neither the Law nor the Regulation on Conscription Work says whether the ceiling age is included.
-Civil Code Article 1259 ("'above', 'below', 'within' and 'expiry' as used in civil law include
-the stated number …") does not list "以前" and speaks of "civil law", so its use for the
-Military Service Law needs a separate determination.
-"Relaxed to age 24" and "relaxed to age 26" in the same paragraph follow the same structure.
-`withinCap_inclusive_iff` and `readings_agree_off_cap` prove the two readings differ only at the
-ceiling ages themselves (22, 24, 26) and agree on every fact combination elsewhere;
-`no_conclusion_at_cap` shows, for a standard male aged 22, that the two eligible readings
-cannot yield a definite conclusion.
-The counting used in annual conscription orders is not in the repository corpus, so the module
-adopts neither reading; reviewers are asked for an authoritative rule or practice evidence.
+**Article 20(1) — “二十二周岁以前” (`interpretiveGap`)**
 
-**Finding 2 (proposed classification: `interpretiveGap`, possibly `constructiveLeave`) —
-grade restriction on NCO retirement.**
-Article 54(4) of the Law does not distinguish NCO grades; Regulation Article 36 limits
-"aged 55" and "30 years of service" to "intermediate-grade and above NCOs".
-`retire_diverge_iff` proves the divergence arises exactly when a junior NCO reaches that
-service length or age, and `junior_age_fiftyfive_witness` gives a concrete case where the Law
-retires the NCO while the Regulation leads to self-employment.
-Whether this narrows the superior law depends on an external fact: whether the graded-service
-rules authorised by Article 27(3) make it impossible in practice for a junior NCO to reach
-30 years or age 55 (including the entry age and grade of NCOs recruited directly from civilian
-sectors). If those rules exclude the case, this is institutional design and no divergence
-arises; otherwise the restriction must be assessed under the Legislation Law. Those rules are
-not in the repository corpus and the module makes no classification.
+Neither the Law nor Article 11 of the Regulation on Conscription Work specifies whether age 22 is included.
+[Civil Code Article 1259](https://fjca.miit.gov.cn/zwgk/zcwj/wjfb/art/2020/art_9f0ef44677164c5eb3a5585bf82a07cb.html-2) applies only to terms used in civil law (“民法所称”) and omits “以前”.
+It serves only as a drafting reference and does not apply directly to the Military Service Law.
+The wording must be read in context and in light of the provision’s purpose. Annual conscription orders
+are outside the corpus. Both `Interpretation.Candidate` readings remain `admissibleOpen`.
+At age 22, a standard male applicant meets the inclusive test and fails the exclusive test
+(`no_conclusion_at_cap`). The model applies the same comparison to the relaxed ceilings of 24 and 26.
+Away from each ceiling the readings agree (`withinCap_inclusive_iff`, `readings_agree_off_cap`).
+
+**NCO retirement — general rule and implementation by grade (`constructiveLeave`)**
+
+[Military Service Law, Article 27 (2021 revision)](https://www.gfbzb.gov.cn/zbbm/zcfg/byfg/202108/20210821/2100962138.html), paragraphs 2 and 3 in the original Chinese:
+
+> 军士实行分级服现役制度。军士服现役的期限一般不超过三十年，年龄不超过五十五周岁。
+>
+> 军士分级服现役的办法和直接从非军事部门招收军士的办法，按照国家和军队有关规定执行。
+
+Article 54(4) sets the general retirement rule for NCOs. Under the authority in Article 27(3),
+[Article 36 of the Regulation on the Resettlement of Veterans](https://www.mva.gov.cn/gongkai/zfxxgkpt/fdzdgknr/fgzc/202408/t20240815_434288.html)
+applies the service and age thresholds to intermediate-grade and higher NCOs.
+Under the graded service system, junior NCOs would ordinarily advance or leave before reaching
+the limits in Article 27(2). This is a contextual reading. The model retains hypothetical inputs
+without assuming that they occur in practice.
+
+`retire_grade_specialization_iff` identifies exactly when implementation by grade changes the result.
+The NCO must be junior, have no other retirement grounds and meet at least one threshold
+(30 years of service or age 55). The two hypothetical witnesses illustrate assigned employment
+and self-employment under the Regulation.
 
 **Observation (not a defect)**: the conditions of Article 54(3) and (4) can hold together
 (`law_conditions_overlap`) and the Law sets no priority. Regulation Article 25(2)–(3) implies,
@@ -180,8 +184,7 @@ the module does not write that implied order into the Law's model.
 5. The module does not cover the Article 17 deadlines for updating registration, Article 53
    conscript resettlement, Article 55 officer resettlement, or the penalties in Articles 57–59.
 
-These findings remain subject to legal review. No legislative defect is declared on this basis,
-and no unverified interpretation is presented as a currently authoritative one.
+These classifications reflect the project’s legal review. Neither is an authoritative interpretation.
 
 ### 8. Verification and registration
 

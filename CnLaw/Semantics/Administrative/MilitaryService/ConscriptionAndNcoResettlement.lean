@@ -22,16 +22,13 @@ import CnLaw.Kernel.Interpretation
   并与《退役军人安置条例》第二十条、第二十五条、第三十六条逐项对照。
 
 ## 阅读导航
-1. “二十二周岁以前”是否含本数，法律与《征兵工作条例》均未明定，
-   《民法典》第一千二百五十九条所列计数用语也不含“以前”。
-   本模块以两种读法并列（`CapReading`），证明二者恰在上限周岁处分歧，
-   其余年龄结论一致。
-2. 法律第五十四条第四款对全体军士规定“服现役满三十年或者年满五十五周岁”
-   作退休安置；条例第三十六条将同两项条件限于“中级以上军士”。
-   本模块不把条例限定写回法律模型，而是证明二者仅在初级军士达到
-   三十年或五十五周岁时分歧，并给出“法律退休、条例自主就业”的具体见证。
-   初级军士实际能否达到该年限或年龄，取决于军士分级服现役办法
-   （第二十七条第三款授权另定），属外部事实，交法学复核定性。
+1. 第二十条“二十二周岁以前”是否含本数属 `interpretiveGap`。
+   《民法典》第一千二百五十九条限于“民法所称”，未列“以前”，仅作立法技术参照，
+   不直接适用于兵役法。含本数与不含本数均为开放的 `Interpretation.Candidate`。
+2. 军士退休安置的规范分工属 `constructiveLeave`。第五十四条第四款规定一般条件，
+   条例第三十六条在第二十七条第三款授权范围内按等级具体化。
+   依分级服役制度，初级军士通常在达到第二十七条第二款上限前已晋级或退出。
+   这是体系解释，模型保留达到上限的假设输入，不判断个案能否实际达到。
 
 ## 模型边界
 - 年龄、服役年数一律为已核定的整周岁、整年（`Nat`）；
@@ -309,14 +306,14 @@ theorem age_witnesses :
 
 /-! ### 两种读法作为候选解释并列 -/
 
-/-- 两种读法同据第二十条第一款，均未经有权解释确认；状态为开放候选，供法学复核。 -/
+/-- 两种读法同据第二十条第一款，均未经有权解释确认；均保留为开放候选。 -/
 @[legal_auxiliary "将既有 ageEligible 判断封装为开放候选，供 ConclusionAt 比较，不另设年龄条件。"]
 def capCandidate (id : String) (r : CapReading) : Candidate Applicant where
   id := id
   provisionId := "cn_04_006#art20p1"
   methods := [.literal]
   basis := { kind := .doctrinalOpinion
-             sourceTitle := "兵役法第二十条第一款“以前”“放宽至”文义（作者整理，待法学复核）"
+             sourceTitle := "兵役法第二十条第一款“以前”“放宽至”文义（作者整理，开放候选）"
              effectiveDate := some 20211001 }
   status := .admissibleOpen
   applies := fun _ => True
@@ -458,11 +455,19 @@ theorem exclusion_witnesses :
     deferralAvailable .inclusive { baseApplicant with soleLabour := true, age := 23 } = false := by
   decide
 
-/-! ## 四、第二十七条第二款、第五十四条：军士服役上限与退役安置分流 -/
+/-! ## 四、第二十七条第二、三款与第五十四条：军士服役上限与退役安置分流
+
+[《中华人民共和国兵役法》第二十七条原文（2021年修订）](https://www.gfbzb.gov.cn/zbbm/zcfg/byfg/202108/20210821/2100962138.html)
+第三款仅作体系解释依据。
+-/
 
 @[legal_source] def art27p2 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_006", "2021-10-01", ⟨27, 0⟩, "2"⟩
   quotation := "军士实行分级服现役制度。军士服现役的期限一般不超过三十年，年龄不超过五十五周岁。"
+
+@[legal_source] def art27p3 : LawSource.SourceText where
+  provision := ⟨.registered "cn_04_006", "2021-10-01", ⟨27, 0⟩, "3"⟩
+  quotation := "军士分级服现役的办法和直接从非军事部门招收军士的办法，按照国家和军队有关规定执行。"
 
 @[legal_source] def art54p2 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_006", "2021-10-01", ⟨54, 0⟩, "2"⟩
@@ -558,24 +563,25 @@ theorem exclusion_witnesses :
 
 @[legal_model] def lawRetireModel : LegalModel (Nco → Bool) :=
   ⟨{ source := art54p4
-     methods := [.literal]
+     methods := [.literal, .systematic]
      conclusion := "军士服现役满三十年、年满五十五周岁或符合国家规定的其他条件之一，即作退休安置，法律未限定军士等级。"
      scopeNote := "仅判断退休条件是否满足；多种安置条件同时满足时的取舍法律未明定，本模型不排序。"
      supporting := [⟨art27p2, .relatedProvision, "三十年、五十五周岁同为军士一般服役上限。"⟩,
        ⟨resettlementReg36, .companionNorm,
-         "条例将三十年、五十五周岁两项限于中级以上军士，与本款文义不一致，见分歧定理。"⟩]
+         "条例按等级具体化本款一般规则，将三十年、五十五周岁两项适用于中级以上军士。"⟩]
      assumptions := ["服役年数、年龄均取整。"]
      externalFacts := ["“国家规定的其他条件”及军士等级由安置机关核定。"] },
    lawRetire⟩
 
 @[legal_model] def regRetireModel : LegalModel ((Nco → NcoGrade) × (Nco → Bool)) :=
   ⟨{ source := resettlementReg36
-     methods := [.literal]
+     methods := [.literal, .systematic]
      conclusion := "条例仅对中级以上军士适用年满五十五周岁、服现役满三十年两项退休条件。"
-     scopeNote := "作为配套行政法规对照，不据此认定法律第五十四条第四款的适用范围已被有权缩限。"
+     scopeNote := "仅计算按等级具体化后的退休条件，不判断初级军士实际能否达到服役上限。"
      supporting := [⟨resettlementReg36Item1, .companionNorm, "第一项：年满55周岁。"⟩,
        ⟨resettlementReg36Item2, .companionNorm, "第二项：服现役满30年。"⟩,
-       ⟨art54p4, .relatedProvision, "上位法对应条款，未区分等级。"⟩]
+       ⟨art54p4, .relatedProvision, "上位法规定军士退休的一般条件。"⟩,
+       ⟨art27p3, .relatedProvision, "分级服役办法的授权依据，条例在授权范围内按等级具体化退休条件。"⟩]
      externalFacts := ["军士等级（初级或中级以上）由部队核定。"] },
    (Nco.grade, regRetire)⟩
 
@@ -629,10 +635,10 @@ theorem retire_agree_intermediate (n : Nco) (hg : n.grade = .intermediateOrAbove
     cases decide (55 ≤ n.age) <;> rfl
 
 /--
-分歧的精确刻画（全称）：法律与条例的退休结论不同，
+按等级具体化的作用范围（全称）：一般规则与条例的退休条件判断结果不同，
 当且仅当初级军士、不具其他退休条件，且服现役满三十年或年满五十五周岁。
 -/
-theorem retire_diverge_iff (n : Nco) :
+theorem retire_grade_specialization_iff (n : Nco) :
     lawRetire n ≠ regRetire n ↔
       n.grade = .junior ∧ n.otherRetireCondition = false ∧
         (30 ≤ n.years ∨ 55 ≤ n.age) := by
@@ -661,7 +667,7 @@ theorem law_conditions_overlap (n : Nco) (h : 30 ≤ n.years) :
     omega
 
 /-- 基准见证：中级以上军士，服役 10 年，36 周岁，无其他条件。 -/
-@[legal_auxiliary "供安置条件边界回归和退休条件分歧证明构造军士样本。"]
+@[legal_auxiliary "供安置条件边界回归和按等级具体化的证明构造军士样本。"]
 def baseNco : Nco where
   years := 10
   age := 36
@@ -687,8 +693,8 @@ theorem nco_boundary_witnesses :
   decide
 
 /--
-分歧见证一：初级军士服现役满三十年、四十八周岁。
-法律作退休安置；条例不作退休安置，按十二年条件转入安排工作。
+分类具体化的假设见证一：初级军士服现役满三十年、四十八周岁。
+满足法律一般退休条件；条例不作退休安置，按十二年条件转入安排工作。
 -/
 theorem junior_thirty_years_witness :
     let n : Nco := { baseNco with grade := .junior, years := 30, age := 48 }
@@ -696,8 +702,8 @@ theorem junior_thirty_years_witness :
   decide
 
 /--
-分歧见证二：初级军士年满五十五周岁、服现役三年（如直接从非军事部门招收的军士）。
-法律作退休安置、不落入自主就业兜底；条例既不作退休也不安排工作，落入自主就业。
+分类具体化的假设见证二：初级军士年满五十五周岁、服现役三年。
+满足法律一般退休条件、不落入自主就业兜底；条例既不作退休也不安排工作，落入自主就业。
 -/
 theorem junior_age_fiftyfive_witness :
     let n : Nco := { baseNco with grade := .junior, years := 3, age := 55 }
@@ -705,7 +711,7 @@ theorem junior_age_fiftyfive_witness :
       regRetire n = false ∧ regAssigned n = false ∧ regSelfEmployed n = true := by
   decide
 
-/-- 兜底分流的分歧同样只来自退休条件：其余条件相同则两者兜底结论相同。 -/
+/-- 按等级具体化对兜底分流的影响：退休判断相同则兜底结论相同。 -/
 theorem selfEmployed_agree_if_retire_agree (n : Nco) (h : lawRetire n = regRetire n) :
     lawSelfEmployed n = regSelfEmployed n := by
   simp [lawSelfEmployed, regSelfEmployed, assigned_equivalent, h]
