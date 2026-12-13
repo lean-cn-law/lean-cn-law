@@ -132,3 +132,11 @@ python scripts/verify.py
 ```
 
 其中金额临界点算例使用规范目录中已校验的整句原文与罚款提取器，两则劳动法算例均显式声明适用前提与固定法源版本；新增专题须逐项核对事实前提与计量单位，不得仅凭字面相似推定规范互斥。
+
+### 推送区间的复查验收
+
+用三个连续提交 A、B、C 检查一次从 A 到 C 的推送。可先运行 `python -m unittest discover -s scripts/tests -p test_review_queue.py`，对照其中的 `test_dependency_only_change_preserves_path_and_may_keep_the_key`。
+
+1. A 中题目关联 `Example.main`，它引用 `Example.helper`。B 只改变该定义的值，C 只改注释。对比 B 与 C 应无新增题目，对比 A 与 C 则须保留主编号和 `Example.main → Example.helper`，即使材料标识相同。只比较末次提交会漏掉这条提示。
+2. 用 A、C 的完整提交号重放，核对受影响编号、路径和排除原因。已确认或仍在认领中的题只提示人工复查，移除项单列。重复运行不得新增认领或改写原意见。
+3. 分别让 A 无法检出、C 缺少根声明。前者应报告比较未完成，后者应列明无法解析的范围。两者都不能作为“未发现变化”的证据。
