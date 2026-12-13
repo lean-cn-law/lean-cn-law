@@ -81,7 +81,7 @@ For more machine-verified findings and draft proposals, see the [Phase-2 Researc
   - [Phase 2 Research Report (v0.2): *The Civil Code, Commercial and Criminal Law, and Judicial Interpretations*](https://lean-cn-law.com/en/research/phase-2.html) (the seven Civil Code books and supplementary provisions, company capital, reorganization, Criminal Law General Provisions, labor and civil judicial interpretations, and reproducible boundary searches)
   - [Phase-1 Research Report: *Formal Verification and Legislative Proposals for Three Everyday PRC Statutes*](https://lean-cn-law.com/en/research/phase-1.html) ([Whitepaper MD](docs/en/findings-for-public.md) | [Amendment Proposals MD](docs/en/amendment-proposals.md) | [Legal Mapping MD](docs/en/legal-mapping.md))
 - **Live Progress & Interactive Review**:
-  - [Progress Dashboard](https://lean-cn-law.com/en/docs/dashboard.html) (8-department coverage matrix, Baseline vs. Deep Formalization breakdown, and 5-channel deduplication funnel)
+  - [Progress Dashboard](https://lean-cn-law.com/en/docs/dashboard.html) (8-department coverage matrix, Baseline vs. Topic-level Semantic Modeling breakdown, and 7-channel deduplication funnel)
   - [Defect Review Center](https://lean-cn-law.com/en/defects/index.html) (zero-code filterable workbench by 2-bucket review status, 8 departments, Lean 4 proof coverage, and live search)
 - **Roadmap & Collaboration**:
   - [Evolution Roadmap & Claimable Queue](https://lean-cn-law.com/en/docs/roadmap.html) ([Markdown](docs/en/ROADMAP.md))

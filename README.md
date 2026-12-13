@@ -81,7 +81,7 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
   - [第二期研究报告（v0.2）：《民法典全编、商事与刑法总则专题及司法解释核验》](https://lean-cn-law.com/research/phase-2.html)（涵盖《民法典》七编及附则、公司资本、破产重整、刑法总则、劳动与民事司法解释，以及可复现的边界搜索）
   - [第一期研究报告：《劳动合同法、个人所得税法与民法典继承编的形式化验证与立法建议》](https://lean-cn-law.com/research/phase-1.html)（含[白皮书原稿](docs/findings-for-public.md)、[修法草案对照表](docs/amendment-proposals.md)、[法条映射索引](docs/legal-mapping.md)）
 - **实时进度与互动复核**：
-  - [详细进度仪表盘](https://lean-cn-law.com/docs/dashboard.html)（八大法律部门覆盖矩阵、基础形式化 vs 逐条深度形式化拆解、五通道去重漏斗）
+  - [详细进度仪表盘](https://lean-cn-law.com/docs/dashboard.html)（八大法律部门覆盖矩阵、基础形式化 vs 深度语义建模拆解、七通道去重漏斗）
   - [疑似漏洞复核中心](https://lean-cn-law.com/defects/index.html)（按双桶复核状态、八大部门、是否附带 Lean 4 证明与关键词即时筛选，一键直达复核）
 - **路线图与参与共建**：
   - [演进路线图与优先认领队列](https://lean-cn-law.com/docs/roadmap.html)（[Markdown 原稿](docs/ROADMAP.md)）
