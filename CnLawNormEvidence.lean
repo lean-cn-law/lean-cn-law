@@ -1,3 +1,4 @@
+import CnLawNormEvidence.Constitution.LocalOrgans2018
 import CnLawNormEvidence.Constitution.Amended2018
 import CnLawNormEvidence.Constitution.Legislature2018
 import CnLawNormEvidence.CivilCode.Enacted2020

@@ -1,3 +1,4 @@
+import CnLawNormVerifyTests.Constitution.LocalOrgans.Establishment
 import CnLawNormVerifyTests.Constitution.CentralMilitaryCommission
 import CnLawNormVerifyTests.Constitution.StateCouncil.DepartmentalWork
 import CnLawNormVerifyTests.Constitution.StateCouncil.CouncilAdministration
