@@ -140,4 +140,62 @@ example : judicialAuthority .amended2018 .courtPresident .remove (some .belowCou
 example : judicialAuthority .amended2018 .courtPresident .remove none .established .established = .undetermined := by decide
 example : approvalEvidence .procuratorGeneral .remove (fun s => if s == .upperProcuratorSubmission then .established else .undetermined) = .undetermined := by decide
 
+
+/-! ## 第101条的术语解释：只映射本条核对过的表达，不解释 Norm 字段 -/
+
+/-- 所列同级政府正副职的成对表述对应两个独立职务，不扩展到其他职务。 -/
+@[legal_model] def governmentPair : String → Option (List GovernmentOffice)
+  | "省长和副省长" => some [.governor,.deputyGovernor]
+  | "市长和副市长" => some [.mayor,.deputyMayor]
+  | "县长和副县长" => some [.countyHead,.deputyCountyHead]
+  | "区长和副区长" => some [.districtHead,.deputyDistrictHead]
+  | "乡长和副乡长" => some [.townshipHead,.deputyTownshipHead]
+  | "镇长和副镇长" => some [.townHead,.deputyTownHead]
+  | _ => none
+
+/-- 本条用语分别表达地方人大主体及本级政府职务的选任和罢免。 -/
+@[legal_model] def localCongressPhrase : String := "地方各级人民代表大会"
+@[legal_model] def governmentActionPhrase : String := "选举并且有权罢免本级人民政府的"
+
+@[legal_model] def governmentTerminologyBinding :=
+  LegalModel.mk
+    { source := source2018Art101p1, methods := [.literal]
+      conclusion := "将本级政府职务的成对列举逐一识别为不同的正职、副职。"
+      scopeNote := "只识别本款核对过的主体、行为和职务词项，不认定个案的同级关系。" }
+    (governmentPair, localCongressPhrase, governmentActionPhrase)
+
+/-- 明列职务词项只识别职务；具体是否本级仍由司法职务模型核对。 -/
+@[legal_model] def judicialOffice : String → Option JudicialOffice
+  | "本级监察委员会主任" => some .supervisionDirector
+  | "本级人民法院院长" => some .courtPresident
+  | "本级人民检察院检察长" => some .procuratorGeneral
+  | _ => none
+
+@[legal_model] def countyOrHigherCongressPhrase : String := "县级以上的地方各级人民代表大会"
+@[legal_model] def judicialActionPhrase : String := "选举并且有权罢免"
+
+@[legal_model] def judicialTerminologyBinding :=
+  LegalModel.mk
+    { source := source2018Art101p2, methods := [.literal]
+      conclusion := "县级以上地方人大及三个本级司法监察职务的术语分别识别。"
+      scopeNote := "按2018版解释；不能从词项识别推出真实身份、同级关系或个案权限。" }
+    (judicialOffice, countyOrHigherCongressPhrase, judicialActionPhrase)
+
+/-- 只识别已核对的提请、批准阶段；识别到提请不等于已含批准。 -/
+@[legal_model] def approvalStagesForPhrase : String → Option (List ApprovalStage)
+  | "选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请该级人民代表大会常务委员会批准" =>
+    some [ApprovalStage.upperProcuratorSubmission,.correspondingCommitteeApproval]
+  | "选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请" =>
+    some [.upperProcuratorSubmission]
+  | _ => none
+
+@[legal_model] def approvalTriggerPhrase : String := "选出或者罢免人民检察院检察长"
+
+@[legal_model] def approvalTerminologyBinding :=
+  LegalModel.mk
+    { source := source2018Art101p2, methods := [.literal]
+      conclusion := "提请与批准是不同程序阶段；仅识别到提请不等于已含批准。"
+      scopeNote := "限定于本款检察长选任、罢免和明列阶段；不推定实际完成。" }
+    (approvalStagesForPhrase, approvalTriggerPhrase)
+
 end CnLaw.Semantics.Constitution.LocalOrgans.Personnel
