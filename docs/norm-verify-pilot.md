@@ -102,3 +102,5 @@ Art. 89(7–12): `lake build CnLaw.Semantics.Constitution.StateInstitutions.Stat
 第93、94条运行 `lake build CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommissionNormCheck`。完整对照由 `python3 -B scripts/norm_verify_advisory.py` 显式构建 `CnLaw.Semantics.NormChecks`；默认 CI 中的 `scripts/verify.py` 构建 Semantics，对照用例须另跑。第79条的正式修正回归见 `CnLaw.Semantics.Constitution.StateInstitutions.PresidencyNormCheck`，以同一届数比较两版，并检验沿用旧限额的模型会失配。草案模拟不能证明已经生效。
 
 第95、96条运行 `lake build CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.EstablishmentNormCheck`。地域术语映射位于 Establishment.unitFromText；通用名单比较检出错项、漏项并接受调序。抽取主体中的“县级以上”对照模型的县级以下、县级、县级以上三个取值；地域层级欠缺时保留待定。第95条第3款的转引尚未延伸为配套法的适用结论。
+
+第97–99条使用 `lake build CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowersNormCheck` 或统一 NormChecks。接口在 DeputiesAndPowers 模型文件，真实记录由核验入口注入。核对1993、2004修正案及三版正文；2018结构化字段变异检出地域、层级、届期、缺失权限限定。本行政区域、适当与依法权限均须外证；删字段是结构化覆盖差异，不能单独判定法律冲突。第99条具体事项列表仅按已审核表达，未知改写待定。
