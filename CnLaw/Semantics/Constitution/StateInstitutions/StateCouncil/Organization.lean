@@ -26,8 +26,10 @@ def executiveMeetingOffices : List Office :=
 abbrev sameTerm := StandingCommitteeTerm.sameTerm
 
 /-- 第87条第二款对三类职务规定连续任职上限，其他职务超出本条判断范围。 -/
+def termLimitedOffices : List Office := [.premier, .vicePremier, .stateCouncillor]
+
 def consecutiveTermsAllowed (office : Office) (count : Nat) : Option Bool :=
-  if [Office.premier, .vicePremier, .stateCouncillor].contains office then some (decide (count ≤ 2))
+  if termLimitedOffices.contains office then some (decide (count ≤ 2))
   else none
 
 inductive Meeting where | executive | plenary deriving DecidableEq, Repr
@@ -35,6 +37,8 @@ inductive Meeting where | executive | plenary deriving DecidableEq, Repr
 /-- 第88条第三款规定，总理召集和主持国务院常务会议和全体会议。 -/
 def convenesAndPresides (_ : Meeting) : Office := .premier
 
-def assistsPremier (office : Office) := [Office.vicePremier, .stateCouncillor].contains office
+def assistingOffices : List Office := [.vicePremier, .stateCouncillor]
+
+def assistsPremier (office : Office) := assistingOffices.contains office
 
 end CnLaw.Semantics.Constitution.StateCouncil

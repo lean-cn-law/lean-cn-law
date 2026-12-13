@@ -72,27 +72,39 @@ private def responsibility (edit : Norm → Norm) : Option Bool := do
 #guard responsibility (fun r => {r with what := r.what.replace "部长、主任" "主任、部长"}) == some false
 #guard responsibility (fun r => {r with what := ""}) == none
 
-private def termCheck : Option Bool := do
+private def termCheck (edit : Norm → Norm) : Option Bool := do
   let t ← one 87 "1"
-  let r ← one 87 "2"
+  let base ← one 87 "2"
+  let r := edit base
+  guard (r == {base with who := r.who})
   guard (t.who == "国务院" && t.what == "每届任期同全国人民代表大会每届任期相同" &&
     r.kind == .prohibition && r.what == "连续任职不得超过两届" && r.when == "连续任职" && r.amt == "两届")
   let offices ← (r.who.splitOn "、").mapM office
-  return sameTerm 5 5 && !sameTerm 5 4 && offices.all (fun o =>
+  return decide (offices.Perm termLimitedOffices) && sameTerm 5 5 && !sameTerm 5 4 && offices.all (fun o =>
     consecutiveTermsAllowed o 2 == some true && consecutiveTermsAllowed o 3 == some false) &&
     consecutiveTermsAllowed .minister 3 == none
-#guard termCheck == some true
+#guard termCheck id == some true
+#guard termCheck (fun r => {r with who := "国务委员、总理、副总理"}) == some true
+#guard termCheck (fun r => {r with who := "总理、副总理"}) == some false
+#guard termCheck (fun r => {r with who := "总理、副总理、副总理"}) == some false
+#guard termCheck (fun r => {r with who := "待核身份"}) == none
 
-private def meetingCheck : Option Bool := do
-  let [leader,helpers] ← (rows 88 "1").decode some | none
+private def meetingCheck (edit : Norm → Norm) : Option Bool := do
+  let [leader,base] ← (rows 88 "1").decode some | none
+  let helpers := edit base
+  guard (helpers == {base with who := helpers.who})
   let meeting ← one 88 "3"
   let actors ← (helpers.who.splitOn "、").mapM office
   return leader.kind == .power && leader.who == "总理" && leader.what == "领导国务院的工作" &&
-    helpers.kind == .duty && helpers.what == "协助总理工作" && actors.all assistsPremier &&
+    helpers.kind == .duty && helpers.what == "协助总理工作" && decide (actors.Perm assistingOffices) && actors.all assistsPremier &&
     meeting.kind == .power && meeting.what == "召集和主持国务院常务会议和国务院全体会议" &&
     office meeting.who == some (convenesAndPresides .executive) &&
     office meeting.who == some (convenesAndPresides .plenary)
-#guard meetingCheck == some true
+#guard meetingCheck id == some true
+#guard meetingCheck (fun r => {r with who := "国务委员、副总理"}) == some true
+#guard meetingCheck (fun r => {r with who := "国务委员"}) == some false
+#guard meetingCheck (fun r => {r with who := "国务委员、国务委员"}) == some false
+#guard meetingCheck (fun r => {r with who := "待核身份"}) == none
 
 /-- Art. 86 refers to legislation. The separate 2024 statute supplies the
 plenary membership rule only for its own edition. -/
