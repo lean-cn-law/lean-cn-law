@@ -15,12 +15,13 @@ open CnLaw CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 第85条：国务院与中央人民政府 -/
 
-@[legal_source] def source2018Art85p1 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨85,0⟩,"1"⟩
-  quotation := "中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关。"
 
 /-- 第85条规定，中华人民共和国国务院即中央人民政府。 -/
 @[legal_model] def centralPeoplesGovernment := stateCouncilOrgId
+
+@[legal_source] def source2018Art85p1 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨85,0⟩,"1"⟩
+  quotation := "中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关。"
 
 @[legal_model] def councilIdentityModelBinding : LegalModel CnLaw.Organization.OrgId :=
   ⟨{ source := source2018Art85p1, methods := [.literal]
@@ -31,12 +32,13 @@ example : centralPeoplesGovernment = stateCouncilOrgId := rfl
 
 /-! ## 第86条第一至八款：国务院组成 -/
 
-@[legal_source] def councilCompositionBindingSource : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨86,0⟩,"1"⟩
-  quotation := "国务院由下列人员组成："
 
 @[legal_model] def councilOffices : List Office :=
   [.premier, .vicePremier, .stateCouncillor, .minister, .commissionDirector, .auditorGeneral, .secretaryGeneral]
+
+@[legal_source] def councilCompositionBindingSource : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨86,0⟩,"1"⟩
+  quotation := "国务院由下列人员组成："
 
 /-- 此处七段原文只用于本项；在同一解释中声明，不另建七个顶层名字。 -/
 @[legal_model] def councilCompositionBinding : LegalModel (List Office) :=
@@ -58,9 +60,6 @@ example : councilOffices.contains .president = false := by decide
 
 /-! ## 第86条第九款：各类机关负责制 -/
 
-@[legal_source] def source2018Art86p9 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨86,0⟩,"9"⟩
-  quotation := "国务院实行总理负责制。各部、各委员会实行部长、主任负责制。"
 
 @[legal_model] inductive Body where | council | ministry | commission deriving DecidableEq, Repr
 
@@ -69,6 +68,10 @@ example : councilOffices.contains .president = false := by decide
   | .council => .premier
   | .ministry => .minister
   | .commission => .commissionDirector
+
+@[legal_source] def source2018Art86p9 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨86,0⟩,"9"⟩
+  quotation := "国务院实行总理负责制。各部、各委员会实行部长、主任负责制。"
 
 @[legal_model] def councilResponsibilityModelBinding : LegalModel (Body → Office) :=
   ⟨{ source := source2018Art86p9, methods := [.literal]
@@ -80,11 +83,12 @@ example : responsibleOffice .commission = .commissionDirector := rfl
 
 /-! ## 第87条第一款：国务院届期 -/
 
+
+abbrev sameTerm := StandingCommitteeTerm.sameTerm
+
 @[legal_source] def source2018Art87p1 : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨87,0⟩,"1"⟩
   quotation := "国务院每届任期同全国人民代表大会每届任期相同。"
-
-abbrev sameTerm := StandingCommitteeTerm.sameTerm
 
 @[legal_model] def councilTermModelBinding : LegalModel (Nat → Nat → Bool) :=
   ⟨{ source := source2018Art87p1, methods := [.literal,.systematic]
@@ -99,16 +103,18 @@ example : sameTerm 5 6 = false := rfl
 
 /-! ## 第87条第二款：连续任职限制 -/
 
-@[legal_source] def consecutiveLimitBindingSource : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨87,0⟩,"2"⟩
-  quotation := "总理、副总理、国务委员连续任职不得超过两届。"
 
 /-- 第87条第二款对三类职务规定连续任职上限，其他职务超出本条判断范围。 -/
 @[legal_model] def termLimitedOffices : List Office := [.premier, .vicePremier, .stateCouncillor]
 
+/-- 第87条仅总理、副总理、国务委员有本条明示连续两届限制，其他职务不得据此自动加限。 -/
 @[legal_model] def consecutiveTermsAllowed (office : Office) (count : Nat) : Option Bool :=
   if termLimitedOffices.contains office then some (decide (count ≤ 2))
   else none
+
+@[legal_source] def consecutiveLimitBindingSource : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨87,0⟩,"2"⟩
+  quotation := "总理、副总理、国务委员连续任职不得超过两届。"
 
 def consecutiveLimitReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := consecutiveLimitBindingSource
@@ -128,6 +134,12 @@ example : consecutiveTermsAllowed .minister 3 = none := by decide
 
 /-! ## 第88条第一款：协助总理工作 -/
 
+
+@[legal_model] def assistingOffices : List Office := [.vicePremier, .stateCouncillor]
+
+/-- 第88条明确副总理和国务委员协助总理工作；协助不等于取得总理全部职权。 -/
+@[legal_model] def assistsPremier (office : Office) := assistingOffices.contains office
+
 @[legal_source] def source2018Art88p1 : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨88,0⟩,"1"⟩
   quotation := "总理领导国务院的工作。副总理、国务委员协助总理工作。"
@@ -135,10 +147,6 @@ example : consecutiveTermsAllowed .minister 3 = none := by decide
 @[legal_source] def assistanceBindingSource : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨88,0⟩,"1"⟩
   quotation := "副总理、国务委员协助总理工作。"
-
-@[legal_model] def assistingOffices : List Office := [.vicePremier, .stateCouncillor]
-
-@[legal_model] def assistsPremier (office : Office) := assistingOffices.contains office
 
 def premierAssistanceReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := assistanceBindingSource
@@ -158,12 +166,13 @@ example : assistsPremier .minister = false := by decide
 
 /-! ## 第88条第二款：国务院常务会议组成 -/
 
-@[legal_source] def executiveCompositionBindingSource : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨88,0⟩,"2"⟩
-  quotation := "总理、副总理、国务委员、秘书长组成国务院常务会议。"
 
 @[legal_model] def executiveMeetingOffices : List Office :=
   [.premier, .vicePremier, .stateCouncillor, .secretaryGeneral]
+
+@[legal_source] def executiveCompositionBindingSource : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨88,0⟩,"2"⟩
+  quotation := "总理、副总理、国务委员、秘书长组成国务院常务会议。"
 
 @[legal_model] def executiveCompositionBinding : LegalModel (List Office) :=
   ⟨{ source := executiveCompositionBindingSource, methods := [.literal]
@@ -174,14 +183,15 @@ example : executiveMeetingOffices.contains .auditorGeneral = false := by decide
 
 /-! ## 第88条第三款：召集和主持会议 -/
 
-@[legal_source] def source2018Art88p3 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨88,0⟩,"3"⟩
-  quotation := "总理召集和主持国务院常务会议和国务院全体会议。"
 
 @[legal_model] inductive Meeting where | executive | plenary deriving DecidableEq, Repr
 
 /-- 第88条第三款规定，总理召集和主持国务院常务会议和全体会议。 -/
 @[legal_model] def convenesAndPresides (_ : Meeting) : Office := .premier
+
+@[legal_source] def source2018Art88p3 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨88,0⟩,"3"⟩
+  quotation := "总理召集和主持国务院常务会议和国务院全体会议。"
 
 @[legal_model] def premierPresidingModelBinding : LegalModel (Meeting → Office) :=
   ⟨{ source := source2018Art88p3, methods := [.literal]

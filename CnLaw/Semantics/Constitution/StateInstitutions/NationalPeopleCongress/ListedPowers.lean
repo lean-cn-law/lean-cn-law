@@ -1,10 +1,42 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
-/-! 2018年修正宪法第62条第10至16项。 法源：https://www.cac.gov.cn/2018-03/22/c_1122572643.htm -/
+/-!
+# 全国人大其他明列及开放职权（第62条第10—16项）
+
+2018年文本：计划预算、改变或撤销不适当决定、区划及特别行政区、战争和平与其他职权。
+开放职权的实际依据须外部核对，不由条文兜底自动产生权限。
+-/
+
 namespace CnLaw.Semantics.Constitution.ListedPowers
 
-/-! ## 已核对法源 -/
+open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
+
+/-! ## 第62条第10—15项：明列职权及行为对象 -/
+
+@[legal_model] inductive Action where
+  | examine | approve | change | revoke | decide
+  deriving DecidableEq, Repr
+
+/-- 第62条第10—15项按计划、预算、常委会决定、区划、特别行政区及战争和平区分对象。 -/
+@[legal_model] inductive Subject where
+  | developmentPlan | planExecutionReport | stateBudget | budgetExecutionReport
+  | standingCommitteeDecision | provinceEstablishment | autonomousRegionEstablishment
+  | municipalityEstablishment | sarEstablishment | sarSystem | warAndPeace
+  deriving DecidableEq, Repr
+
+/-- 第10至15项明列职权。第12项要求对象确为常委会的决定，其是否不适当另行认定。 -/
+@[legal_model] def listed (actor : OrgId) (action : Action) (subject : Subject)
+    (impropriety : FactStatus) : FactStatus :=
+  if some actor != orgIdOfBody .npc then .negated else
+  match subject with
+  | .developmentPlan | .planExecutionReport | .stateBudget | .budgetExecutionReport =>
+    FactStatus.ofBool (action == .examine || action == .approve)
+  | .standingCommitteeDecision =>
+    (FactStatus.ofBool (action == .change || action == .revoke)).and impropriety
+  | .provinceEstablishment | .autonomousRegionEstablishment | .municipalityEstablishment =>
+    FactStatus.ofBool (action == .approve)
+  | .sarEstablishment | .sarSystem | .warAndPeace => FactStatus.ofBool (action == .decide)
 
 @[legal_source] def source2018Art62p1Item10 : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨62,0⟩,"1"⟩
@@ -30,34 +62,15 @@ namespace CnLaw.Semantics.Constitution.ListedPowers
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨62,0⟩,"1"⟩
   quotation := "（十五）决定战争和和平的问题；"
 
-@[legal_source] def source2018Art62p1Item16 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨62,0⟩,"1"⟩
-  quotation := "（十六）应当由最高国家权力机关行使的其他职权。"
+@[legal_model] def listedFunctionsModelBinding :=
+  CnLaw.LegalModel.mk
+    { source := source2018Art62p1Item10, methods := [.literal]
+      conclusion := "计划预算审查批准、常委会不适当决定的改变撤销、行政区建置及特别行政区制度、战争和平决定分列。"
+      scopeNote := "各项行为与对象分别核对；不适当为外部认定。"
+      supporting := [⟨source2018Art62p1Item11,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item12,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item13,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item14,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item15,.relatedProvision,"同一判断所涉独立条文。"⟩] }
+    ((listed))
 
-open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
-
-@[legal_model] inductive Action where
-  | examine | approve | change | revoke | decide
-  deriving DecidableEq, Repr
-
-@[legal_model] inductive Subject where
-  | developmentPlan | planExecutionReport | stateBudget | budgetExecutionReport
-  | standingCommitteeDecision | provinceEstablishment | autonomousRegionEstablishment
-  | municipalityEstablishment | sarEstablishment | sarSystem | warAndPeace
-  deriving DecidableEq, Repr
-
-/-- 第10至15项明列职权。第12项要求对象确为常委会的决定，其是否不适当另行认定。 -/
-@[legal_model] def listed (actor : OrgId) (action : Action) (subject : Subject)
-    (impropriety : FactStatus) : FactStatus :=
-  if some actor != orgIdOfBody .npc then .negated else
-  match subject with
-  | .developmentPlan | .planExecutionReport | .stateBudget | .budgetExecutionReport =>
-    FactStatus.ofBool (action == .examine || action == .approve)
-  | .standingCommitteeDecision =>
-    (FactStatus.ofBool (action == .change || action == .revoke)).and impropriety
-  | .provinceEstablishment | .autonomousRegionEstablishment | .municipalityEstablishment =>
-    FactStatus.ofBool (action == .approve)
-  | .sarEstablishment | .sarSystem | .warAndPeace => FactStatus.ofBool (action == .decide)
+/-! ## 第62条第16项：其他职权的依据 -/
 
 /-- 第16项要求有权主体就该具体事项是否应由最高国家权力机关行使作出认定；缺少认定时职权依据待定。 -/
 @[legal_model] def otherPower {Matter : Type} (actor : OrgId) (matter : Matter)
@@ -66,16 +79,9 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
     .explicit (fun m => (basis.map (fun assess => assess m)).getD .undetermined)
   (FactStatus.ofBool (some actor == orgIdOfBody .npc)).and (other.assess .negated matter)
 
-
-/-! ## 法源与实质模型绑定 -/
-
-@[legal_model] def listedFunctionsModelBinding :=
-  CnLaw.LegalModel.mk
-    { source := source2018Art62p1Item10, methods := [.literal]
-      conclusion := "计划预算审查批准、常委会不适当决定的改变撤销、行政区建置及特别行政区制度、战争和平决定分列。"
-      scopeNote := "各项行为与对象分别核对；不适当为外部认定。"
-      supporting := [⟨source2018Art62p1Item11,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item12,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item13,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item14,.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨source2018Art62p1Item15,.relatedProvision,"同一判断所涉独立条文。"⟩] }
-    ((listed))
+@[legal_source] def source2018Art62p1Item16 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨62,0⟩,"1"⟩
+  quotation := "（十六）应当由最高国家权力机关行使的其他职权。"
 
 @[legal_model] def residualPowerModelBinding :=
   CnLaw.LegalModel.mk

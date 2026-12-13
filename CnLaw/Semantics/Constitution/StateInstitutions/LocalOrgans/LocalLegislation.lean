@@ -17,65 +17,31 @@ open DeputiesAndPowers (Edition)
 
 @[legal_model] inductive Region where | province | municipality | dividedCity deriving DecidableEq
 
+/-- 第100条地方性法规的制定主体类别，具体授权须依相应法律。 -/
 @[legal_model] inductive Body where | congress | standingCommittee deriving DecidableEq
 
+/-- 第100条不抵触要求所指规范种类；实际位阶和冲突另行证明。 -/
 @[legal_model] inductive HigherSource where | constitution | statute | administrativeRegulation | provincialRegulation
   deriving DecidableEq
 
+/-- 备案与批准是不同程序，不以完成备案代替法定批准。 -/
 @[legal_model] inductive Procedure where | fileWithNationalSC | provincialApprovalBeforeEffect deriving DecidableEq
 
 /-! ## 第100条第一、二款：地方立法权限及历史版本（共用三态模型） -/
 
-@[legal_source] def provincialLegislationScopeSource : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨100,0⟩,"1"⟩
-  quotation := "省、直辖市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规相抵触的前提下，可以制定地方性法规，报全国人民代表大会常务委员会备案。"
-
-@[legal_source] def cityLegislationScopeSource : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨100,0⟩,"2"⟩
-  quotation := "设区的市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下，可以依照法律规定制定地方性法规，报本省、自治区人民代表大会常务委员会批准后施行。"
-
-@[legal_source] def source2004Art100p1 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2004-03-14",⟨100,0⟩,"1"⟩
-  quotation := "省、直辖市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规相抵触的前提下，可以制定地方性法规，报全国人民代表大会常务委员会备案。"
-
-def provincialLegislationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
-  source := provincialLegislationScopeSource
-  methods := [.literal]
-  conclusion := "省、直辖市人大及常委会在不抵触三类上位法的前提下可制定地方性法规，报全国人大常委会备案。"
-  scopeNote := "宪法第100条第一款明示的主体，并非所有其他法源的主体名录。"
-  externalFacts := ["不抵触的事实判断及实际备案情况。"]
-
-def cityLegislationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
-  source := cityLegislationScopeSource
-  methods := [.literal]
-  conclusion := "设区市人大及常委会依法制定地方性法规，须不抵触四类上位法，并经本省、自治区常委会批准后施行。"
-  scopeNote := "宪法第100条第二款，不将备案等同于批准。"
-  externalFacts := ["权限依据、四类规范抵触认定、批准机关及批准时间。"]
-
-def ordinaryLocalPowersReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
-  source := provincialLegislationScopeSource
-  methods := [.literal,.systematic,.historical]
-  conclusion := "分别检查制定机关、抵触范围和程序：设区市另受依法权限与本省、自治区地方性法规限制，批准后施行。"
-  scopeNote := "现行两款与2004年第一款对照；不把未核定的兼容或权限当成已建立，也不宣称实际批准。"
-  supporting := [⟨cityLegislationScopeSource,.relatedProvision,"2018年增列设区市路径。"⟩,
-    ⟨source2004Art100p1,.historicalText,"2004年文本未明列设区市；不据此否定其他法源的权限。"⟩]
-  externalFacts := ["适用版本、机关与地域、各上位法抵触认定、设区市法定权限、实际备案或批准。"]
-
-def historicLocalRegionsReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
-  source := source2004Art100p1
-  methods := [.literal,.historical]
-  conclusion := "2004年宪法第100条仅明列省、直辖市人大及常委会；现行第二款系后来增列。"
-  scopeNote := "2004年宪法条文的明列范围，不推定设区市在其他法源下无任何权限。"
 
 @[legal_model] def expressRegions (edition : Edition) : List Region :=
   [.province,.municipality] ++ (if edition == .amended2018 then [.dividedCity] else [])
 
+/-- 依第100条列明的主体范围确定机关类别，不判断具体人员或措施。 -/
 @[legal_model] def expressBodies : List Body := [.congress,.standingCommittee]
 
+/-- 依主体及地区区分不抵触的规范范围，是否抵触由外部核定。 -/
 @[legal_model] def superiorSources (region : Region) : List HigherSource :=
   [.constitution,.statute,.administrativeRegulation] ++
     (if region == .dividedCity then [.provincialRegulation] else [])
 
+/-- 省级与设区的市的不同法定程序，不作具体程序完成推定。 -/
 @[legal_model] def requiredProcedure (region : Region) : Procedure :=
   if region == .dividedCity then .provincialApprovalBeforeEffect else .fileWithNationalSC
 
@@ -92,18 +58,59 @@ def historicLocalRegionsReading : CnLaw.Interpretation.Reading CnLaw.LawSource.S
   | .fileWithNationalSC => filedWithNationalSC
   | .provincialApprovalBeforeEffect => approvedByOwnProvincialSCBeforeEffect
 
+@[legal_source] def provincialLegislationScopeSource : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨100,0⟩,"1"⟩
+  quotation := "省、直辖市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规相抵触的前提下，可以制定地方性法规，报全国人民代表大会常务委员会备案。"
+
+def provincialLegislationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
+  source := provincialLegislationScopeSource
+  methods := [.literal]
+  conclusion := "省、直辖市人大及常委会在不抵触三类上位法的前提下可制定地方性法规，报全国人大常委会备案。"
+  scopeNote := "宪法第100条第一款明示的主体，并非所有其他法源的主体名录。"
+  externalFacts := ["不抵触的事实判断及实际备案情况。"]
+
 /-- 按法定程序分别声明各款的明列范围和上位法清单。 -/
-@[law_binding] def provincialLegislationScope : CnLaw.LegalModel.ScopeBinding Region :=
-  .ofModel ⟨provincialLegislationReading, (expressRegions .amended2018).filter (fun region => requiredProcedure region == .fileWithNationalSC)⟩
+@[legal_model] def provincialLegislationScope : CnLaw.LegalModel (List Region) :=
+  ⟨provincialLegislationReading, (expressRegions .amended2018).filter (fun region => requiredProcedure region == .fileWithNationalSC)⟩
 
-@[law_binding] def cityLegislationScope : CnLaw.LegalModel.ScopeBinding Region :=
-  .ofModel ⟨cityLegislationReading, (expressRegions .amended2018).filter (fun region => requiredProcedure region == .provincialApprovalBeforeEffect)⟩
+@[legal_source] def cityLegislationScopeSource : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨100,0⟩,"2"⟩
+  quotation := "设区的市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下，可以依照法律规定制定地方性法规，报本省、自治区人民代表大会常务委员会批准后施行。"
 
-@[law_binding] def ordinaryLocalPowersModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofModel ⟨ordinaryLocalPowersReading, (competence, expressRegions, expressBodies, superiorSources, requiredProcedure, proceduralCompliance)⟩
+def cityLegislationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
+  source := cityLegislationScopeSource
+  methods := [.literal]
+  conclusion := "设区市人大及常委会依法制定地方性法规，须不抵触四类上位法，并经本省、自治区常委会批准后施行。"
+  scopeNote := "宪法第100条第二款，不将备案等同于批准。"
+  externalFacts := ["权限依据、四类规范抵触认定、批准机关及批准时间。"]
 
-@[law_binding] def historicLocalRegionsBinding :=
-  CnLaw.LegalModel.ValueBinding.ofModel ⟨historicLocalRegionsReading, expressRegions .amended2004⟩
+@[legal_model] def cityLegislationScope : CnLaw.LegalModel (List Region) :=
+  ⟨cityLegislationReading, (expressRegions .amended2018).filter (fun region => requiredProcedure region == .provincialApprovalBeforeEffect)⟩
+
+@[legal_source] def source2004Art100p1 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2004-03-14",⟨100,0⟩,"1"⟩
+  quotation := "省、直辖市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规相抵触的前提下，可以制定地方性法规，报全国人民代表大会常务委员会备案。"
+
+def ordinaryLocalPowersReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
+  source := provincialLegislationScopeSource
+  methods := [.literal,.systematic,.historical]
+  conclusion := "分别检查制定机关、抵触范围和程序：设区市另受依法权限与本省、自治区地方性法规限制，批准后施行。"
+  scopeNote := "现行两款与2004年第一款对照；不把未核定的兼容或权限当成已建立，也不宣称实际批准。"
+  supporting := [⟨cityLegislationScopeSource,.relatedProvision,"2018年增列设区市路径。"⟩,
+    ⟨source2004Art100p1,.historicalText,"2004年文本未明列设区市；不据此否定其他法源的权限。"⟩]
+  externalFacts := ["适用版本、机关与地域、各上位法抵触认定、设区市法定权限、实际备案或批准。"]
+
+@[legal_model] def ordinaryLocalPowersModelBinding :=
+  CnLaw.LegalModel.mk ordinaryLocalPowersReading ((competence, expressRegions, expressBodies, superiorSources, requiredProcedure, proceduralCompliance))
+
+def historicLocalRegionsReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
+  source := source2004Art100p1
+  methods := [.literal,.historical]
+  conclusion := "2004年宪法第100条仅明列省、直辖市人大及常委会；现行第二款系后来增列。"
+  scopeNote := "2004年宪法条文的明列范围，不推定设区市在其他法源下无任何权限。"
+
+@[legal_model] def historicLocalRegionsBinding :=
+  CnLaw.LegalModel.mk historicLocalRegionsReading (expressRegions .amended2004)
 
 /-! ### 模型回归 -/
 
@@ -114,6 +121,13 @@ example : proceduralCompliance .dividedCity .established .undetermined = .undete
 example : competence .amended2018 .dividedCity .congress (fun _ => .established) .undetermined = .undetermined := by decide
 
 /-! ## 第100条与2023年立法法：普通地方立法权限的配套解释 -/
+
+
+/-- 2023年立法法的普通地方立法模型同时包含更多法定条件。
+这里仅说明在该法已核定具备普通立法权限时，可满足本条相应兼容条件的布尔部分。 -/
+@[legal_model] def statutoryCompetence (region : Region) (facts : Legislation.LocalLegislation.LocalFacts) :=
+  Legislation.LocalLegislation.ordinaryLocalCompetence
+    (if region == .dividedCity then .city else .province) facts
 
 @[legal_source] def legislationReservedHeading : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_02_035","2023-03-13",⟨11,0⟩,"1"⟩
@@ -159,14 +173,8 @@ def ordinaryLocalLawBridgeReading : CnLaw.Interpretation.Reading CnLaw.LawSource
   assumptions := ["布尔输入均是外部已经核定的前提；未核定不能直接选择布尔值，本绑定不代替三态宪法权限判断。"]
   externalFacts := ["实际需要、兼容性、事项分类、特别法适用及启动依据、国家规范是否已经制定。"]
 
-/-- 2023年立法法的普通地方立法模型同时包含更多法定条件。
-这里仅说明在该法已核定具备普通立法权限时，可满足本条相应兼容条件的布尔部分。 -/
-@[legal_model] def statutoryCompetence (region : Region) (facts : Legislation.LocalLegislation.LocalFacts) :=
-  Legislation.LocalLegislation.ordinaryLocalCompetence
-    (if region == .dividedCity then .city else .province) facts
-
-@[law_binding] def ordinaryLocalLawBridgeModelBinding :=
-  CnLaw.LegalModel.ValueBinding.ofModel ⟨ordinaryLocalLawBridgeReading, statutoryCompetence⟩
+@[legal_model] def ordinaryLocalLawBridgeModelBinding :=
+  CnLaw.LegalModel.mk ordinaryLocalLawBridgeReading (statutoryCompetence)
 
 
 /-! ### 模型回归 -/

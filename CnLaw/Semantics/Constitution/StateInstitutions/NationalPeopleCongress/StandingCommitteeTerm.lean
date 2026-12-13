@@ -41,6 +41,7 @@ def committeeOfficeReading : CnLaw.Interpretation.Reading SourceText where
   assumptions := ["模型用构造子表示职务类别，不将每个构造子当作一个人员。"]
   externalFacts := ["具体人员的实际职务、身份与人数。"]
 
+/-- 第65条所列常委会组成职务类别，与具体机构人员数量和任职资格区分。 -/
 @[legal_model] inductive Office where
   | chair | viceChair | secretaryGeneral | member
   deriving DecidableEq, Repr

@@ -16,15 +16,18 @@ open CnLaw.LawSource (SourceText)
 
 @[legal_model] inductive Edition where | amended2004 | amended2018 deriving DecidableEq, Repr
 
+/-- 第65条末款的机关职务类别；跨版全集包含后版新增监察机关，具体版别另行筛选。 -/
 @[legal_model] inductive OfficeClass where
   | administration | supervision | adjudication | prosecution
   deriving DecidableEq, Repr
 
+/-- 第67条第6项逐版列举的监督机关，不将机关职务类别当作具体监督对象。 -/
 @[legal_model] inductive OversightTarget where
   | stateCouncil | militaryCommission | supervisionCommission | supremeCourt | supremeProcuratorate
   deriving DecidableEq, Repr
 
 /-! ## 第65条末款：常委会成员兼职限制（各版共用模型） -/
+
 
 @[legal_source] def source2004Art65p8 : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2004-03-14",⟨65,0⟩,"8"⟩
@@ -47,6 +50,7 @@ def incompatibilityReading (edition : Edition) : CnLaw.Interpretation.Reading So
     assumptions := ["OfficeClass 表示2004和2018所列机关类别的并集；构造子存在不代表某版已明列。"]
     externalFacts := ["同一人在同一期间的常委会成员身份、实际任职及机关类别。"] }
 
+/-- 按版本给出兼职禁止的完整明列范围。 -/
 @[legal_model] def incompatibleOffices : Edition → List OfficeClass
   | .amended2004 => [.administration, .adjudication, .prosecution]
   | .amended2018 => [.administration, .supervision, .adjudication, .prosecution]
@@ -79,6 +83,7 @@ example : expressIncompatibility .amended2004 (some .supervision) .established .
 
 /-! ## 第67条第6项：明列受监督机关（各版共用模型） -/
 
+
 @[legal_source] def source2004Art67p1Item6 : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2004-03-14",⟨67,0⟩,"1"⟩
   quotation := "（六）监督国务院、中央军事委员会、最高人民法院和最高人民检察院的工作；"
@@ -100,11 +105,13 @@ def oversightReading (edition : Edition) : CnLaw.Interpretation.Reading SourceTe
     assumptions := ["OversightTarget 表示两版具体受监督机关的并集，不等同于第65条的机关类别。"]
     externalFacts := ["实际行为机关及受监督机关身份。"] }
 
+/-- 按版本给出监督机关名单，2004年不含2018年新增的监察机关。 -/
 @[legal_model] def oversightTargets : Edition → List OversightTarget
   | .amended2004 => [.stateCouncil, .militaryCommission, .supremeCourt, .supremeProcuratorate]
   | .amended2018 => [.stateCouncil, .militaryCommission, .supervisionCommission, .supremeCourt,
       .supremeProcuratorate]
 
+/-- 核验该机关是否属于本项明列的监督对象，并非个案监督行为授权。 -/
 @[legal_model] def hasListedOversight (edition : Edition) (actor : OrgId) (target : OversightTarget) : Bool :=
   actor == npcscOrgId && (oversightTargets edition).contains target
 

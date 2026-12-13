@@ -14,6 +14,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   | nationwide | individualProvince | individualAutonomousRegion | individualMunicipality | subprovincial
   deriving DecidableEq, Repr
 
+/-- 第67条第18—22项的决定事项类别；有关触发事实、权限和地域范围均须另核。 -/
 @[legal_model] inductive Decision where
   | specialPardon | generalMobilization | partialMobilization | emergency (area : Area)
   | declarationOfWarState
@@ -28,6 +29,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   | _ => .established
 
 /-! ## 第18、20、21项：特赦、总或局部动员、紧急状态 -/
+
 
 @[legal_source] def source2018Art67p1Item18 : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
@@ -65,9 +67,6 @@ example : authority npcscOrgId .declarationOfWarState .established .undetermined
 
 /-! ## 第22项：其他授予职权 -/
 
-@[legal_source] def otherPowerSource : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
-  quotation := "（二十二）全国人民代表大会授予的其他职权。"
 
 /-- 其他职权须有全国人大另行授予的依据。授权档案缺失或不匹配时结论待定；匹配后由内核核验时间、事项、地域和条件。 -/
 @[legal_model] def assessOtherPower (archive : List AuthorityGrant) (orgs : List OrgRecord)
@@ -75,6 +74,10 @@ example : authority npcscOrgId .declarationOfWarState .established .undetermined
   let g ← resolveGrantById archive id
   guard (request.actor == npcscOrgId && g.grantee == npcscOrgId && g.grantor == some npcOrgId)
   return evaluateAuthority orgs g request
+
+@[legal_source] def otherPowerSource : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
+  quotation := "（二十二）全国人民代表大会授予的其他职权。"
 
 @[legal_model] def otherPowerBinding : LegalModel (List AuthorityGrant → List OrgRecord → String → AuthorityRequest → Option AuthorityDecision) :=
   ⟨{ source := otherPowerSource, methods := [.literal]

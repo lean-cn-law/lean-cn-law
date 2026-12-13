@@ -24,10 +24,4 @@ initialize modelTag : TagAttribute ←
     unless (match info with | .defnInfo _ | .inductInfo _ => true | _ => false) do
       throwError "@[legal_model] requires a model definition or inductive model type: {decl}"
 
-initialize bindingTag : TagAttribute ←
-  registerTagAttribute `law_binding "标记与法源关联的类型化法律模型" fun decl => do
-    let info ← getConstInfo decl
-    unless info.type.isAppOf ``ScopeBinding || info.type.isAppOf ``ValueBinding do
-      throwError "@[law_binding] requires ScopeBinding or ValueBinding (migration only; use @[legal_model] for LegalModel): {decl}"
-
 end CnLaw.LegalModel

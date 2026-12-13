@@ -25,14 +25,14 @@ def compareEnumeration [DecidableEq α] (tokens : List String) (decode : String 
 
 /-- 由审核方提供已辨认的主体范围表达；其他字段须与审核记录完整一致。
 未知表达、引句偏差、未读或非唯一记录返回待定。 -/
-def compareReviewedScope [DecidableEq α] (binding : ScopeBinding α)
+def compareReviewedScope [DecidableEq α] (binding : LegalModel (List α))
     (template : Norm) (phrases : List (String × List α)) (source : Lookup) : Option Bool := do
   guard (template.quote == binding.quotation)
   let actual ← source.decode (decodeReviewed (phrases.map fun (phrase, meaning) =>
     ⟨{template with who := phrase}, meaning⟩))
   return decide (actual.Perm binding.expected)
 
-def compareReviewedValue [DecidableEq α] (binding : ValueBinding α)
+def compareReviewedValue [DecidableEq α] (binding : LegalModel α)
     (evidence : List (EvidenceRow α)) (source : Lookup) : Option Bool := do
   let actual ← source.decode (decodeReviewed (evidence.filter (fun e => e.record.quote == binding.quotation)))
   return decide (actual = binding.expected)

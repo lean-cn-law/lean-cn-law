@@ -31,6 +31,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-- 此处识别本条明列的职权主体。第67条另行规定常委会的监督权；议案是否属于基本法律须另行认定。 -/
 @[legal_model] def holder (_ : Function) := orgIdOfBody .npc
 
+
 @[legal_source] def source2018Art62p1Item1 : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨62,0⟩,"1"⟩
   quotation := "（一）修改宪法；"

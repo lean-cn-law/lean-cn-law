@@ -44,6 +44,7 @@ def firstParagraph (edition : ExternalEdition) (article : Nat) : ProvisionAddr :
     changes := [⟨[firstParagraph before2018 124], [firstParagraph after2018 129]⟩,
                 ⟨[], [firstParagraph after2018 124]⟩] }
 
+
 @[legal_source] def source2018Art124p1 : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨124,0⟩,"1"⟩
   quotation := "中华人民共和国设立国家监察委员会和地方各级监察委员会。"
@@ -84,6 +85,7 @@ theorem courtRenumbering : amendment.successors (firstParagraph before2018 124) 
   | national | local
   deriving DecidableEq, Repr
 
+/-- 第124条主任任期与本级人大相同，国家监察委员会主任连续任职另受两届限制。 -/
 @[legal_model] def directorTermWithinArt124 (level : Level) (directorTerm congressTerm consecutiveTerms : Nat) : Prop :=
   directorTerm = congressTerm ∧ (level = .national → consecutiveTerms ≤ 2)
 

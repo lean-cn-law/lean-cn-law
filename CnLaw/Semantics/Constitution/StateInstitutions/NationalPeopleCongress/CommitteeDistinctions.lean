@@ -15,6 +15,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   | prescribeSystem | prescribeAward | decideAward
   deriving DecidableEq, Repr
 
+/-- 第67条第14—17项法定对象，条约及重要协定须另有性质认定。 -/
 @[legal_model] inductive Subject where
   | representativeAbroad | treaty | agreement | militaryRanks | diplomaticRanks | otherSpecialRanks
   | nationalMedal | nationalHonor
@@ -27,6 +28,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   importantAgreement : FactStatus := .undetermined
   specialRankSystem : FactStatus := .undetermined
 
+/-- 只识别常委会及相符动作、事项，外部资格或性质未核定时保留待定。 -/
 @[legal_model] def authority (actor : OrgId) (action : Action) (subject : Subject) (e : Evidence) : FactStatus :=
   if actor != npcscOrgId then .negated else
   match subject, action with
@@ -55,6 +57,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 example : authority npcscOrgId .decideRemoval .representativeAbroad {} = .undetermined := by decide
 
 /-! ## 第15至17项：批准废除、衔级制度及国家荣誉 -/
+
 
 @[legal_source] def source2018Art67p1Item15 : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩

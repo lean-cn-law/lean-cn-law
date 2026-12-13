@@ -18,15 +18,18 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   | procuratorDeputy | procurator | procuratorialCommittee | militaryProcuratorHead | provincialProcuratorHead
   deriving DecidableEq, Repr
 
+/-- 区分提名、提请与待批准人事事项；具体凭据须与本次职务匹配。 -/
 @[legal_model] inductive Basis where
   | nomination (byWhom : Personnel.Nominator)
   | submission (byWhom : Personnel.Office)
   | provincialAppointmentOrRemoval
   deriving DecidableEq, Repr
 
+/-- 决定人选、任免及批准任免是不同动作，不以同一人事事项混同三者。 -/
 @[legal_model] inductive Action where | decideCandidate | appointOrRemove | approveAppointmentOrRemoval
   deriving DecidableEq, Repr
 
+/-- 记录版别对应项号、行为、依据及是否附闭会条件；不是个案事实。 -/
 @[legal_model] structure Route where
   item : Nat
   action : Action
@@ -34,6 +37,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   recessRequired : Bool
   deriving DecidableEq, Repr
 
+/-- 按各版明列职务确定人事依据和闭会要求，2004年不会产生国家监察委员会路线。 -/
 @[legal_model] def route (edition : CommitteeLists.Edition) : Office → Option Route
   | .cabinet o =>
     if [Personnel.Office.minister,.commissionDirector,.auditorGeneral,.secretaryGeneral].contains o
@@ -57,12 +61,9 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 第9项：闭会期间决定国务院有关人选 -/
 
+
 @[legal_source] def cabinetRouteSource : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
-  quotation := "（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；"
-
-@[legal_source] def source2004Art67p1Item9 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2004-03-14",⟨67,0⟩,"1"⟩
   quotation := "（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；"
 
 @[legal_model] def cabinetRouteBinding : LegalModel (Office → Option Route) :=
@@ -75,12 +76,9 @@ example : supported .amended2018 npcscOrgId (.cabinet .minister) .decideCandidat
 
 /-! ## 第10至13项：其他具体人事路线及历史版 -/
 
+
 @[legal_source] def source2018Art67p1Item10 : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
-  quotation := "（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；"
-
-@[legal_source] def source2004Art67p1Item10 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2004-03-14",⟨67,0⟩,"1"⟩
   quotation := "（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；"
 
 @[legal_source] def source2018Art67p1Item11 : CnLaw.LawSource.SourceText where
@@ -91,17 +89,9 @@ example : supported .amended2018 npcscOrgId (.cabinet .minister) .decideCandidat
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
   quotation := "（十二）根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；"
 
-@[legal_source] def source2004Art67p1Item11 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2004-03-14",⟨67,0⟩,"1"⟩
-  quotation := "（十一）根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；"
-
 @[legal_source] def source2018Art67p1Item13 : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
   quotation := "（十三）根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；"
-
-@[legal_source] def source2004Art67p1Item12 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2004-03-14",⟨67,0⟩,"1"⟩
-  quotation := "（十二）根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；"
 
 @[legal_model] def remainingAppointmentRoutesModelBinding : LegalModel ((CommitteeLists.Edition → Office → Option Route) × (CommitteeLists.Edition → OrgId → Office → Action → FactStatus → (Basis → FactStatus) → Option FactStatus)) :=
   ⟨{ source := source2018Art67p1Item10, methods := [.literal]
@@ -111,6 +101,22 @@ example : supported .amended2018 npcscOrgId (.cabinet .minister) .decideCandidat
        ⟨source2018Art67p1Item12,.relatedProvision,"法院人事。"⟩,
        ⟨source2018Art67p1Item13,.relatedProvision,"检察机关及批准省级检察长。"⟩]
      externalFacts := ["提名、提请、待批准事项及需要闭会的具体路线。"] }, (route, supported)⟩
+
+@[legal_source] def source2004Art67p1Item9 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2004-03-14",⟨67,0⟩,"1"⟩
+  quotation := "（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；"
+
+@[legal_source] def source2004Art67p1Item10 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2004-03-14",⟨67,0⟩,"1"⟩
+  quotation := "（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；"
+
+@[legal_source] def source2004Art67p1Item11 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2004-03-14",⟨67,0⟩,"1"⟩
+  quotation := "（十一）根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；"
+
+@[legal_source] def source2004Art67p1Item12 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2004-03-14",⟨67,0⟩,"1"⟩
+  quotation := "（十二）根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；"
 
 @[legal_model] def historicAppointmentsBinding : LegalModel (Office → Option Route) :=
   ⟨{ source := source2004Art67p1Item9, methods := [.literal,.historical]

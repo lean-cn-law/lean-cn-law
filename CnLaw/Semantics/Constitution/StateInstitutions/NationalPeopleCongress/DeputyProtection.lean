@@ -1,18 +1,17 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
 
-/-! 2018年修正宪法第74条。代表身份及逮捕或刑事审判事实由调用方核定；此处只判断本条所规定的保障。 法源：https://www.cac.gov.cn/2018-03/22/c_1122572643.htm -/
+/-!
+# 全国人大代表人身措施保障（第74条）
+
+2018年文本区分开会与闭会两种许可主体。代表身份及具体逮捕或刑事审判事实须由调用方核定。
+-/
+
 namespace CnLaw.Semantics.Constitution.DeputyProtection
 
 open CnLaw.Organization
 
-/-! ## 法源声明 -/
-
-@[legal_source] def protectionSource : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨74,0⟩,"1"⟩
-  quotation := "全国人民代表大会代表，非经全国人民代表大会会议主席团许可，在全国人民代表大会闭会期间非经全国人民代表大会常务委员会许可，不受逮捕或者刑事审判。"
-
-/-! ## 形式化模型 -/
+/-! ## 第74条：代表的逮捕和刑事审判保障 -/
 
 @[legal_model] inductive Session where
   | sitting | recess
@@ -24,7 +23,9 @@ open CnLaw.Organization
   | .sitting => presidium.not
   | .recess => standingCommittee.not
 
-/-! ## 原文及模型期望 -/
+@[legal_source] def protectionSource : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨74,0⟩,"1"⟩
+  quotation := "全国人民代表大会代表，非经全国人民代表大会会议主席团许可，在全国人民代表大会闭会期间非经全国人民代表大会常务委员会许可，不受逮捕或者刑事审判。"
 
 @[legal_model] def protectionBinding :=
   CnLaw.LegalModel.mk

@@ -19,6 +19,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 @[legal_model] inductive Edition where | enacted1982 | amended2004 | amended2018 deriving DecidableEq, Repr
 
+/-- 国务院第89条明列动作和事项的共用表示；跨版构造子全集不是某一版的授权全集。 -/
 @[legal_model] inductive Function where
   | prescribeMeasures | makeAdministrativeRegulations | issueDecisions | issueOrders
   | submitBill (recipient : OrgId)
@@ -62,6 +63,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   | .leadManageEthnicAffairs | .safeguardMinorityEquality | .safeguardRegionalAutonomy => return 11
   | .protectOverseasChineseLegitimateInterests | .protectReturneeLawfulInterests | .protectRelativesLawfulInterests => return 12
 
+/-- 供逐项逐版比较的有限代表输入全集，具体行权及另行授予须额外依据。 -/
 @[legal_model] def functionUniverse : List Function :=
   [.prescribeMeasures,.makeAdministrativeRegulations,.issueDecisions,.issueOrders,
     .submitBill npcOrgId,.submitBill npcscOrgId,.assignMinistryAndCommissionDuties,.leadMinistriesAndCommissions,
@@ -147,17 +149,10 @@ example : item .amended2018 stateCouncilOrgId (.submitBill stateCouncilOrgId) = 
 
 /-! ## 第89条第6项：经济、城乡及生态文明 -/
 
+
 @[legal_source] def functionSource6 : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨89,0⟩,"1"⟩
   quotation := "（六）领导和管理经济工作和城乡建设、生态文明建设；"
-
-@[legal_source] def source1982Item6 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","1982-12-04",⟨89,0⟩,"1"⟩
-  quotation := "（六）领导和管理经济工作和城乡建设；"
-
-@[legal_source] def source2004Item6 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2004-03-14",⟨89,0⟩,"1"⟩
-  quotation := "（六）领导和管理经济工作和城乡建设；"
 
 @[legal_model] def functionBinding6 : LegalModel (List Function) :=
   ⟨{ source := functionSource6, methods := [.literal,.historical]
@@ -180,17 +175,10 @@ example : item .amended2018 stateCouncilOrgId .leadAndManageEcologicalCivilizati
 
 /-! ## 第89条第8项：民政、公安与司法行政等 -/
 
+
 @[legal_source] def functionSource8 : CnLaw.LawSource.SourceText where
   provision := ⟨.registered "cn_01_001","2018-03-11",⟨89,0⟩,"1"⟩
   quotation := "（八）领导和管理民政、公安、司法行政等工作；"
-
-@[legal_source] def source1982Item8 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","1982-12-04",⟨89,0⟩,"1"⟩
-  quotation := "（八）领导和管理民政、公安、司法行政和监察等工作；"
-
-@[legal_source] def source2004Item8 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2004-03-14",⟨89,0⟩,"1"⟩
-  quotation := "（八）领导和管理民政、公安、司法行政和监察等工作；"
 
 @[legal_model] def functionBinding8 : LegalModel (List Function) :=
   ⟨{ source := functionSource8, methods := [.literal,.historical]
@@ -209,6 +197,14 @@ example : item .amended2018 stateCouncilOrgId .leadAndManageEcologicalCivilizati
      scopeNote := "2018版第八项，不能由等字作无范围的自授权。"
      externalFacts := ["是否另有适用于该版本与具体事项的依据。"] }, eighthItemScope .amended2018⟩
 
+@[legal_source] def source1982Item6 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","1982-12-04",⟨89,0⟩,"1"⟩
+  quotation := "（六）领导和管理经济工作和城乡建设；"
+
+@[legal_source] def source1982Item8 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","1982-12-04",⟨89,0⟩,"1"⟩
+  quotation := "（八）领导和管理民政、公安、司法行政和监察等工作；"
+
 /-- 两个历史版本保留同一计算与各自第六、八项法源。 -/
 @[legal_model] def historicFunctions1982 : LegalModel
     ((OrgId → Function → Option Nat) × (Function → (Edition → Function → FactStatus) → FactStatus)) :=
@@ -217,6 +213,14 @@ example : item .amended2018 stateCouncilOrgId .leadAndManageEcologicalCivilizati
      scopeNote := "仅核对两处变动，对其他项的历史证明仍依既有正文回归。"
      supporting := [⟨source1982Item8,.relatedProvision,"本版第八项。"⟩] },
    (item .enacted1982, eighthItemScope .enacted1982)⟩
+
+@[legal_source] def source2004Item6 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2004-03-14",⟨89,0⟩,"1"⟩
+  quotation := "（六）领导和管理经济工作和城乡建设；"
+
+@[legal_source] def source2004Item8 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2004-03-14",⟨89,0⟩,"1"⟩
+  quotation := "（八）领导和管理民政、公安、司法行政和监察等工作；"
 
 @[legal_model] def historicFunctions2004 : LegalModel
     ((OrgId → Function → Option Nat) × (Function → (Edition → Function → FactStatus) → FactStatus)) :=

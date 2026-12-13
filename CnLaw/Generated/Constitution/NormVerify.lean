@@ -731,7 +731,7 @@ example : ((source 60 "2").decode fun rules => extensionEvidence true
 
 /-- 实际抽取保留开放用语“适当”，未规定数额。单一抽象组只用于模型反向审计。 -/
 def _root_.CnLaw.Semantics.Constitution.Congress.minorityRepresentationBindingReview
-    (binding : CnLaw.LegalModel.ValueBinding (FactStatus → Prop)) (snapshot electoralSnapshot : CnLawNormVerify.Snapshot) : List Bool :=
+    (binding : CnLaw.LegalModel (FactStatus → Prop)) (snapshot electoralSnapshot : CnLawNormVerify.Snapshot) : List Bool :=
   let compare (input : CnLawNormVerify.Lookup) (edit : Norm → Norm) : Option Bool := input.decode fun rs => do
     let [original] := rs.filter (fun r => r.quote == binding.quotation) | none
     let r := edit original
@@ -740,8 +740,8 @@ def _root_.CnLaw.Semantics.Constitution.Congress.minorityRepresentationBindingRe
     if r.amt == "" then return true
     else if r.amt == "一名" then return false else none
   let input := lookup binding.provision snapshot
-  let floor (s : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Nat := do
-    let [support] := binding.supporting | none
+  let floor (model : CnLaw.LegalModel (FactStatus → Prop)) (s : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Nat := do
+    let [support] := model.supporting | none
     (lookup support.provision s).decode fun rs => do
       let [original] := rs.filter (fun r => r.quote == support.quotation) | none
       let r := edit original
@@ -757,13 +757,13 @@ def _root_.CnLaw.Semantics.Constitution.Congress.minorityRepresentationBindingRe
    compare (lookup binding.provision {snapshot with items := []}) id == none,
    compare (lookup binding.provision {snapshot with edition := "missing-edition"}) id == none,
    binding.readingCompleteness == some true,
-   ({binding with reading := none}).readingCompleteness == none,
-   ({binding with supporting := []}).readingCompleteness == some false,
-   floor electoralSnapshot id == some 1,
-   floor electoralSnapshot (fun r => {r with who := "各少数民族"}) == none,
-   floor electoralSnapshot (fun r => {r with amt := "两人"}) == none,
-   floor {electoralSnapshot with edition := "other"} id == none,
-   floor {electoralSnapshot with items := []} id == none]
+   ({binding with reading := {binding.reading with methods := []}}).readingCompleteness == some false,
+   floor {binding with reading := {binding.reading with supporting := []}} electoralSnapshot id == none,
+   floor binding electoralSnapshot id == some 1,
+   floor binding electoralSnapshot (fun r => {r with who := "各少数民族"}) == none,
+   floor binding electoralSnapshot (fun r => {r with amt := "两人"}) == none,
+   floor binding {electoralSnapshot with edition := "other"} id == none,
+   floor binding {electoralSnapshot with items := []} id == none]
 
 -- 独立的审计证明：未认定或否定不能自动支持合规；充分认定才支持。
 -- 若作者将绑定换成常量 true / false，这个等价性即无法通过。
@@ -772,7 +772,7 @@ example (status : FactStatus) : minorityRepresentationBinding.expected status �
 
 /-- 独立从真实结构化期间字段解码；同数而单位不同不能通过模型对照。 -/
 def _root_.CnLaw.Semantics.Constitution.Congress.ordinaryElectionBindingReview
-    (binding : CnLaw.LegalModel.ValueBinding (CnLaw.TimePeriod.Ymd → CnLaw.TimePeriod.Ymd → Option Bool))
+    (binding : CnLaw.LegalModel (CnLaw.TimePeriod.Ymd → CnLaw.TimePeriod.Ymd → Option Bool))
     (snapshot : CnLawNormVerify.Snapshot) : List Bool :=
   let compare (input : CnLawNormVerify.Lookup) (edit : Norm → Norm) : Option Bool := input.decode fun rs => do
     let [base] := rs.filter (·.quote == binding.quotation) | none
@@ -1390,8 +1390,9 @@ private def standingPhrases : List (String × List Level) :=
    ("地方各级人民代表大会", [.belowCounty,.county,.aboveCounty])]
 
 /-- 审核侧，仅对已核定表述比较，不把抽取结构交给模型作者。 -/
-def standingCommitteeScopeReview (binding : CnLaw.LegalModel.ScopeBinding Level)
+def standingCommitteeScopeReview (model : CnLaw.LegalModel (List Level))
     (source : CnLawNormVerify.Snapshot) : List Bool :=
+  let binding := model
   let compare := CnLawNormVerify.compareReviewedScope binding standingTemplate standingPhrases
   let input := CnLawNormVerify.lookup binding.provision source
   let edit (f : Norm → Norm) : Option Bool := do
@@ -1408,9 +1409,9 @@ def standingCommitteeScopeReview (binding : CnLaw.LegalModel.ScopeBinding Level)
    compare .unreadPosition == none,
    compare (CnLawNormVerify.lookup binding.provision {source with edition := "missing-edition"}) == none,
    binding.readingCompleteness == some true,
-   ({binding with reading := none}).readingCompleteness == none,
-   ({binding with quotation := ""}).readingCompleteness == some false,
-   ({binding with reading := binding.reading.map (fun (r : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText) => {r with conclusion := ""})}).readingCompleteness == some false]
+   ({binding with reading := {binding.reading with methods := []}}).readingCompleteness == some false,
+   ({binding with reading := {binding.reading with source := {binding.reading.source with quotation := ""}}}).readingCompleteness == some false,
+   ({binding with reading := {binding.reading with conclusion := ""}}).readingCompleteness == some false]
 
 def compareRoles (r p : CnLaw.Norm) : Option Bool := do
   guard (r.what == "组织由法律规定" && r.who == "地方各级人民代表大会和地方各级人民政府" &&
@@ -1507,8 +1508,9 @@ private def termTemplate : Norm :=
     when := "每届任期五年", amt := "五年", quote := "地方各级人民代表大会每届任期五年。"}
 
 /-- 届期对照：独立核定的数量和法定期间表述。 -/
-def currentTermBindingReview (binding : CnLaw.LegalModel.ValueBinding Nat)
+def currentTermBindingReview (model : CnLaw.LegalModel Nat)
     (source : CnLawNormVerify.Snapshot) : List Bool :=
+  let binding := model
   let input := CnLawNormVerify.lookup binding.provision source
   let compare (r : Norm) : Option Bool := do
     let comparison ← CnLawNormVerify.compareReviewedValue binding
@@ -1530,8 +1532,9 @@ def currentTermBindingReview (binding : CnLaw.LegalModel.ValueBinding Nat)
    CnLawNormVerify.compareReviewedValue binding [⟨termTemplate,5⟩]
      (CnLawNormVerify.lookup binding.provision {source with edition := "missing-edition"}) == none,
    binding.readingCompleteness == some true,
-   ({binding with reading := none}).readingCompleteness == none,
-   ({binding with provision := {binding.provision with edition := "2004-03-14"}}).readingCompleteness == some false,
+   ({binding with reading := {binding.reading with methods := []}}).readingCompleteness == some false,
+   CnLawNormVerify.compareReviewedValue binding [⟨termTemplate,5⟩]
+     (CnLawNormVerify.lookup {binding.provision with edition := "2004-03-14"} source) == none,
    decide (currentTermScope.expected.Perm [.province,.municipality,.dividedCity,.county,.undividedCity,.municipalDistrict,.township,.ethnicTownship,.town])]
 
 /-- 第99条第二款的审查批准权限。以各层级、地域输入核验范围。 -/
@@ -1733,7 +1736,7 @@ def localLegislationRegressions (constitution : CnLawNormVerify.Snapshot)
 
 /-- 真实两法证据，与已核定的布尔事实输入分离。仅核验命名的立法权限方面，不认定实际授权。 -/
 def ordinaryLocalLawBridgeModelBindingReview
-    (binding : CnLaw.LegalModel.ValueBinding (Region → CnLaw.Semantics.Legislation.LocalLegislation.LocalFacts → Bool))
+    (binding : CnLaw.LegalModel (Region → CnLaw.Semantics.Legislation.LocalLegislation.LocalFacts → Bool))
     (constitution legislation : CnLawNormVerify.Snapshot) : List Bool :=
   let find (source : CnLaw.LawSource.SourceText) (snapshot : CnLawNormVerify.Snapshot) : Option Norm := do
     let rs ← (lookup source.provision snapshot).decode some
@@ -1758,11 +1761,13 @@ def ordinaryLocalLawBridgeModelBindingReview
       startAuthorized := true, implementsNationalNormForLocalConditions := false,
       localAffairRequiringLegislation := true, art11Reserved := false,
       nationalLawOrAdminAlreadyMade := true }
+  let supports (m : CnLaw.LegalModel (Region → CnLaw.Semantics.Legislation.LocalLegislation.LocalFacts → Bool)) :=
+    m.supporting.length == 8 && m.supporting.all (fun source => (find source
+      (if source.provision.law == .registered constitution.law then constitution else legislation)).isSome)
   [binding.readingCompleteness == some true,
-   ({binding with supporting := []}).readingCompleteness == some false,
+   !supports {binding with reading := {binding.reading with supporting := []}},
    binding.supporting.length == 8,
-   binding.supporting.all (fun source => (find source
-     (if source.provision.law == .registered constitution.law then constitution else legislation)).isSome),
+   supports binding,
    combined id legislation == some true,
    combined (fun r => {r with exc := []}) legislation == none,
    combined (fun r => {r with cond := r.cond.take 1}) legislation == none,

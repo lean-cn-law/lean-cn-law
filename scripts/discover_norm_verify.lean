@@ -29,18 +29,20 @@ unsafe def discoverNormVerify : MetaM Unit := do
         ("edition", toJson p.edition), ("article", toJson p.article.base),
         ("suffix", toJson p.article.suffix), ("paragraph", toJson p.paragraph), ("quotation", toJson source.quotation)])
       IO.println row.compress
-    for decl in (bindingTag.ext.getModuleEntries env i) ++ directModels do
+    for decl in directModels do
       let info ← getConstInfo decl
-      let scope := info.type.isAppOf ``ScopeBinding
-      let direct := info.type.isAppOf ``LegalModel
-      let provisionProjection := if direct then ``LegalModel.provision else if scope then ``ScopeBinding.provision else ``ValueBinding.provision
-      let quotationProjection := if direct then ``LegalModel.quotation else if scope then ``ScopeBinding.quotation else ``ValueBinding.quotation
+      let direct := true
+      -- A direct list-valued model has the same comparison shape as a former scope binding.
+      -- Classify by inferred type, not its declaration name or legal domain.
+      let listModel := direct && info.type.getAppArgs[0]!.isAppOf ``List
+      let provisionProjection := ``LegalModel.provision
+      let quotationProjection := ``LegalModel.quotation
       let p ← Meta.evalExpr Provision (mkConst ``Provision) (← Meta.mkAppM provisionProjection #[mkConst decl])
       let q ← Meta.evalExpr String (mkConst ``String) (← Meta.mkAppM quotationProjection #[mkConst decl])
-      let supportingProjection := if direct then ``LegalModel.supporting else if scope then ``ScopeBinding.supporting else ``ValueBinding.supporting
+      let supportingProjection := ``LegalModel.supporting
       let supporting ← Meta.evalExpr (List SourceText) (mkApp (mkConst ``List [0]) (mkConst ``SourceText))
           (← Meta.mkAppM supportingProjection #[mkConst decl])
-      let completenessProjection := if direct then ``LegalModel.readingCompleteness else if scope then ``ScopeBinding.readingCompleteness else ``ValueBinding.readingCompleteness
+      let completenessProjection := ``LegalModel.readingCompleteness
       let completeness ← Meta.evalExpr (Option Bool) (mkApp (mkConst ``Option [0]) (mkConst ``Bool))
           (← Meta.mkAppM completenessProjection #[mkConst decl])
       let readingState := match completeness with
@@ -92,7 +94,7 @@ unsafe def discoverNormVerify : MetaM Unit := do
         IO.println (Json.mkObj [("module", toJson env.header.moduleNames[i]!.toString),
           ("declaration", toJson decl.toString), ("kind", toJson "model")]).compress
       let row := Json.mkObj (identityFields p.law ++ [("directModel", toJson direct), ("reading", toJson readingState), ("models", toJson (modelRefs.map Name.toString)), ("modelTypes", toJson (typeRefs.map Name.toString)), ("supporting", toJson supportingJson), ("module", toJson env.header.moduleNames[i]!.toString),
-        ("declaration", toJson decl.toString), ("kind", toJson (if scope then "scope" else "value")),
+        ("declaration", toJson decl.toString), ("kind", toJson (if listModel then "scope" else "value")),
         ("edition", toJson p.edition), ("article", toJson p.article.base),
         ("suffix", toJson p.article.suffix), ("paragraph", toJson p.paragraph), ("quotation", toJson q)])
       IO.println row.compress

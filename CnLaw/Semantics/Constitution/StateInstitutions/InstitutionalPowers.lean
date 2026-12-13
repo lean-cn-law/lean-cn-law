@@ -15,15 +15,17 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 第57条：最高权力机关及其常设机关 -/
 
-@[legal_source] def source2018Art57p1 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨57,0⟩,"1"⟩
-  quotation := "中华人民共和国全国人民代表大会是最高国家权力机关。它的常设机关是全国人民代表大会常务委员会。"
 
 /-- 2018年修正文本第57条的两个组织定位，复用立法机关与组织标识的既有映射。 -/
 @[legal_model] def highestOrganOfStatePower (actor : OrgId) : Prop := some actor = orgIdOfBody .npc
 
+/-- 第57条所定常设关系，区分全国人大与其常委会；不从常设地位推导全部职权。 -/
 @[legal_model] def isStandingOrganOf (standing principal : OrgId) : Prop :=
   some standing = orgIdOfBody .standingCommittee ∧ highestOrganOfStatePower principal
+
+@[legal_source] def source2018Art57p1 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨57,0⟩,"1"⟩
+  quotation := "中华人民共和国全国人民代表大会是最高国家权力机关。它的常设机关是全国人民代表大会常务委员会。"
 
 @[legal_model] def statePowerStatusModelBinding : LegalModel ((OrgId → Prop) × (OrgId → OrgId → Prop)) :=
   ⟨{ source := source2018Art57p1, methods := [.literal]
@@ -33,13 +35,14 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 第58条：国家立法权机关 -/
 
-@[legal_source] def source2018Art58p1 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨58,0⟩,"1"⟩
-  quotation := "全国人民代表大会和全国人民代表大会常务委员会行使国家立法权。"
 
 /-- 第58条列明国家立法权的两个行使机关；具体法律的制定、修改程序另行判断。 -/
 @[legal_model] def exercisesStateLegislativePower (actor : OrgId) : Prop :=
   highestOrganOfStatePower actor ∨ some actor = orgIdOfBody .standingCommittee
+
+@[legal_source] def source2018Art58p1 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨58,0⟩,"1"⟩
+  quotation := "全国人民代表大会和全国人民代表大会常务委员会行使国家立法权。"
 
 @[legal_model] def legislativePowerModelBinding : LegalModel (OrgId → Prop) :=
   ⟨{ source := source2018Art58p1, methods := [.literal]
@@ -52,19 +55,13 @@ theorem stateLegislativePower_iff (actor : OrgId) :
 
 /-! ## 第67条第一、四项：共同机关，三项明列职能 -/
 
-@[legal_source] def source2018Art67p1Item1 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
-  quotation := "（一）解释宪法，监督宪法的实施；"
-
-@[legal_source] def source2018Art67p1Item4 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
-  quotation := "（四）解释法律；"
 
 /-- 第67条第1项包含两项职能，第4项单列解释法律。 -/
 @[legal_model] inductive StandingCommitteeFunction where
   | interpretConstitution | superviseImplementation | interpretStatute
   deriving DecidableEq, Repr
 
+/-- 第67条第一项含宪法解释和实施监督两项职能，第四项另列法律解释。 -/
 @[legal_model] def StandingCommitteeFunction.item : StandingCommitteeFunction → Nat
   | .interpretConstitution | .superviseImplementation => 1
   | .interpretStatute => 4
@@ -73,10 +70,19 @@ theorem stateLegislativePower_iff (actor : OrgId) :
 @[legal_model] def holdsArt67Function (actor : OrgId) (_ : StandingCommitteeFunction) : Prop :=
   some actor = orgIdOfBody .standingCommittee
 
+/-- 将法律解释接入既有有权解释事项类型；其他两个职能不据此转化为法律解释。 -/
 @[legal_model] def StandingCommitteeFunction.interpretiveMatter :
     StandingCommitteeFunction → Option InterpretiveAuthority.InterpretiveMatter
   | .interpretStatute => some .statuteMeaning
   | _ => none
+
+@[legal_source] def source2018Art67p1Item1 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
+  quotation := "（一）解释宪法，监督宪法的实施；"
+
+@[legal_source] def source2018Art67p1Item4 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
+  quotation := "（四）解释法律；"
 
 @[legal_model] def standingFunctionsModelBinding : LegalModel
     ((OrgId → StandingCommitteeFunction → Prop) × (StandingCommitteeFunction → Option InterpretiveAuthority.InterpretiveMatter)) :=
@@ -113,9 +119,6 @@ theorem statutoryInterpretation_competent (a : InterpretiveAuthority.Interpretiv
 
 /-! ## 第89条第18项：国务院另外获授的职权 -/
 
-@[legal_source] def source2018Art89p1Item18 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨89,0⟩,"1"⟩
-  quotation := "（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。"
 
 /-- 第89条第18项：就一份具名授权决定核验国务院自身的行权请求。档案的来源真实性、
 地域归属与个案条件由调用者查证。缺失、重号或当事机关不符时，该凭据不能证明此项职权。
@@ -141,6 +144,10 @@ theorem statutoryInterpretation_competent (a : InterpretiveAuthority.Interpretiv
   let residual : ComparisonConditions.Residual (Option FactStatus) :=
     .explicit (fun e => e.getD .undetermined)
   residual.assess .negated assessment
+
+@[legal_source] def source2018Art89p1Item18 : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨89,0⟩,"1"⟩
+  quotation := "（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。"
 
 @[legal_model] def councilOtherPowerModelBinding : LegalModel
     ((List AuthorityGrant → List OrgRecord → String → AuthorityRequest → Option AuthorityDecision) ×

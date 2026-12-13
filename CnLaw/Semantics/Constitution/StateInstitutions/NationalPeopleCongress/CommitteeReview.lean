@@ -12,15 +12,16 @@ open CnLaw.Semantics.Constitution.ListedPowers CnLaw.Semantics.Legislation
 
 /-! ## 第5项：执行中必要的调整方案 -/
 
-@[legal_source] def adjustmentSource : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
-  quotation := "（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；"
 
 /-- 各项事实须对应同一份计划或预算调整方案。实际审查、批准及其法律效果另行核验。 -/
 @[legal_model] def adjustment (actor : OrgId) (action : Action) (subject : Subject)
     (recess duringExecution necessary partialChange : FactStatus) : FactStatus :=
   FactStatus.all [.ofBool (actor == npcscOrgId && (action == .examine || action == .approve) &&
     (subject == .developmentPlan || subject == .stateBudget)), recess, duringExecution, necessary, partialChange]
+
+@[legal_source] def adjustmentSource : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
+  quotation := "（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；"
 
 @[legal_model] def adjustmentBinding : LegalModel (OrgId → Action → Subject → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := adjustmentSource, methods := [.literal]
@@ -32,18 +33,12 @@ example : adjustment npcscOrgId .approve .stateBudget .established .established 
 
 /-! ## 第7、8项：撤销权（共用模型、分别限定制定机关和上位法） -/
 
-@[legal_source] def councilRevocationSource : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
-  quotation := "（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；"
-
-@[legal_source] def provincialRevocationSource : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
-  quotation := "（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；"
 
 @[legal_model] inductive Issuer where
   | stateCouncil | provincialLevelStatePowerOrgan | other
   deriving DecidableEq, Repr
 
+/-- 第67条第7、8项不同制定机关的规范性文件类型；是否抵触上位法另有事实依据。 -/
 @[legal_model] inductive Instrument where
   | regulation (kind : Kind) | decision | order | resolution
   deriving DecidableEq, Repr
@@ -62,11 +57,19 @@ example : adjustment npcscOrgId .approve .stateBudget .established .established 
   (FactStatus.ofBool (actor == npcscOrgId)).and
     ((grounds issuer instrument).foldl (fun found k => found.or (conflict k)) .negated)
 
+@[legal_source] def councilRevocationSource : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
+  quotation := "（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；"
+
 @[legal_model] def councilRevocationBinding : LegalModel (OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus) :=
   ⟨{ source := councilRevocationSource, methods := [.literal]
      conclusion := "国务院的行政法规、决定、命令同宪法或法律抵触时，属于本项撤销事由。"
      scopeNote := "仅国务院文种；不混入第八项地方性法规或决议。"
      externalFacts := ["同一文件及适用宪法、法律的抵触认定。"] }, revocation⟩
+
+@[legal_source] def provincialRevocationSource : CnLaw.LawSource.SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
+  quotation := "（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；"
 
 @[legal_model] def provincialRevocationBinding : LegalModel (OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus) :=
   ⟨{ source := provincialRevocationSource, methods := [.literal]
