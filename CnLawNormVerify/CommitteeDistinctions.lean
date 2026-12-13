@@ -57,4 +57,12 @@ private def agrees (i : Nat) (edit : Norm → Norm) : Option Bool := do
 #guard authority npcscOrgId .decideRatification .treaty {concludedWithForeignState := .established} == .established
 #guard authority npcscOrgId .prescribeSystem .otherSpecialRanks {} == .undetermined
 #guard authority npcscOrgId .decideRemoval .representativeAbroad {} == .undetermined
+private def findings := [FactStatus.established,.negated,.undetermined]
+#guard findings.all fun foreignState => findings.all fun important =>
+  let e : Evidence := {concludedWithForeignState := foreignState, importantAgreement := important}
+  [Action.decideRatification,.decideAbrogation].all fun a =>
+    authority npcscOrgId a .treaty e == foreignState &&
+    authority npcscOrgId a .agreement e == foreignState.and important
+#guard agrees 0 (fun r => {r with what := r.what.replace "全权" ""}) == none
+#guard agrees 2 (fun r => {r with what := r.what.replace "专门" ""}) == none
 end NormSemanticsPilot.CommitteeDistinctionsFixtures
