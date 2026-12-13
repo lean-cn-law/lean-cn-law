@@ -55,7 +55,8 @@ private def clause (actor : OrgId) (s : String) : Option (List Power) := do
 
 private def powers (label : String) (rules : List Norm) : Option (List Power) := do
   let [r] := rules.filter (fun r => r.quote.startsWith label) | none
-  guard (r.kind == .power)
+  guard (r.kind == .power && r.cond.isEmpty && r.exc.isEmpty && r.scope.isEmpty &&
+    r.when.isEmpty && r.amt.isEmpty && r.refs.isEmpty)
   let actor ← actorId r.who
   return (← (r.what.splitOn "；").mapM (clause actor)).flatten
 
@@ -107,6 +108,20 @@ private def withDecisionText (text : String) (rules : List Norm) :=
       some {selection .premier with nomination := some .premier}
 #guard (source 62).decode (fun rs => project "（五）" .premier
     (withDecisionText "决定国务院总理的人选" rs)) = none
+
+private def changedPremierAgrees (edit : Norm → Norm) : Option Bool := do
+  let actual ← (source 62).decode fun rules => project "（五）" .premier
+    (rules.map fun r => if r.quote.startsWith "（五）" then edit r else r)
+  return decide (actual = selection .premier)
+
+#guard changedPremierAgrees id = some true
+#guard changedPremierAgrees (fun r => {r with cond := ["新增前提"]}) = none
+#guard changedPremierAgrees (fun r => {r with exc := ["新增例外"]}) = none
+#guard changedPremierAgrees (fun r => {r with scope := "新增范围"}) = none
+
+private def wrongEdition := lookup ⟨constitution.law, "2004-03-14", ⟨62, 0⟩, "1"⟩ constitution
+example : wrongEdition = .unavailableEdition := rfl
+example : wrongEdition.agreesWith (project "（五）" .premier) (selection .premier) = none := rfl
 
 example : (selection .premier).nominationEvidence (fun _ => .undetermined) = .undetermined := rfl
 

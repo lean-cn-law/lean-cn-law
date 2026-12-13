@@ -7,16 +7,38 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semant
 private def source (article : Nat) (path : String) :=
   lookup ⟨constitution.law, constitution.edition, ⟨article, 0⟩, path⟩ constitution
 
-private def composition : List Norm → Option (List ElectingUnit)
-  | r :: _ => do
-    guard (r.kind == .definition && r.who == "全国人民代表大会" &&
-      r.what == "由省、自治区、直辖市、特别行政区和军队选出的代表组成")
-    return [.province, .autonomousRegion, .municipality, .specialAdministrativeRegion, .armedForces]
-  | [] => none
+private def readUnit : String → Option ElectingUnit
+  | "省" => some .province
+  | "自治区" => some .autonomousRegion
+  | "直辖市" => some .municipality
+  | "特别行政区" => some .specialAdministrativeRegion
+  | "军队" => some .armedForces
+  | _ => none
 
-example : (source 59 "1").agreesWith composition electingUnits = some true := by
-  simp only [source, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
-  rfl
+private def composition (rules : List Norm) : Option (List ElectingUnit) := do
+  let [r] := rules.filter (fun r => r.kind == .definition) | none
+  guard (r.who == "全国人民代表大会" && r.cond.isEmpty && r.exc.isEmpty && r.scope.isEmpty &&
+    r.when.isEmpty && r.amt.isEmpty && r.refs.isEmpty)
+  let some body := r.what.dropPrefix? "由" | none
+  let some units := body.dropSuffix? "选出的代表组成" | none
+  let names := (units.toString.splitOn "、").flatMap (fun name => name.splitOn "和")
+  let parsed ← names.mapM readUnit
+  guard (parsed.eraseDups.length == parsed.length)
+  return parsed
+
+-- Compare membership independently of presentation order. Both directions matter.
+private def compositionAgrees (edit : List Norm → List Norm) : Option Bool := do
+  let units ← (source 59 "1").decode (fun rules => composition (edit rules))
+  return units.all electingUnits.contains && electingUnits.all units.contains
+
+#guard compositionAgrees id = some true
+private def replaceUnits (text : String) (rs : List Norm) :=
+  rs.map fun r => if r.kind == .definition then {r with what := text} else r
+
+#guard compositionAgrees (replaceUnits "由自治区、省、直辖市、特别行政区和军队选出的代表组成") = some true
+#guard compositionAgrees (replaceUnits "由省、自治区、直辖市和军队选出的代表组成") = some false
+#guard compositionAgrees (fun rs => rs ++ (replaceUnits "由省选出的代表组成" rs).filter
+    (fun r => r.kind == .definition)) = none
 
 private def officer (index : Nat) (kind : NKind) (action : String) (rules : List Norm) : Option OrgId := do
   let r ← rules[index]?
