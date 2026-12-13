@@ -1,6 +1,6 @@
 import CnLaw.Semantics.Constitutional.Constitution.InstitutionalPowers
 
-/-! Constitution art. 89(1–6). Express attribution in the specified edition.
+/-! Constitution art. 89(1–12). Express attribution in the specified edition.
 This classification does not decide the validity of an individual measure.
 Item 18 has its own grant-evidence entry point, `assessArt89Grant`. -/
 namespace CnLaw.Semantics.Constitution.CouncilFunctions
@@ -15,6 +15,11 @@ inductive Function where
   | leadLocalAdministrativeOrgans | divideCentralAndProvincialAdministrativePowers
   | prepareDevelopmentPlan | implementDevelopmentPlan | prepareBudget | executeBudget
   | leadAndManageEconomy | leadAndManageUrbanRuralConstruction | leadAndManageEcologicalCivilization
+  | leadManageEducation | leadManageScience | leadManageCulture | leadManageHealth | leadManageSports | leadManageFamilyPlanning
+  | leadManageCivilAffairs | leadManagePublicSecurity | leadManageJudicialAdministration | leadManageSupervision
+  | manageForeignAffairs | concludeTreatiesWithForeignStates | concludeAgreementsWithForeignStates
+  | leadManageDefenseConstruction | leadManageEthnicAffairs | safeguardMinorityEquality | safeguardRegionalAutonomy
+  | protectOverseasChineseLegitimateInterests | protectReturneeLawfulInterests | protectRelativesLawfulInterests
   deriving DecidableEq, Repr
 
 /-- Only expressly listed functions of the specified organ, recipient and edition. -/
@@ -33,6 +38,23 @@ def item (edition : Edition) (actor : OrgId) (action : Function) : Option Nat :=
   | .leadAndManageEcologicalCivilization =>
     guard (edition == .amended2018)
     return 6
+
+  | .leadManageEducation | .leadManageScience | .leadManageCulture | .leadManageHealth
+  | .leadManageSports | .leadManageFamilyPlanning => return 7
+  | .leadManageCivilAffairs | .leadManagePublicSecurity | .leadManageJudicialAdministration => return 8
+  | .leadManageSupervision =>
+    guard (edition != .amended2018)
+    return 8
+  | .manageForeignAffairs | .concludeTreatiesWithForeignStates | .concludeAgreementsWithForeignStates => return 9
+  | .leadManageDefenseConstruction => return 10
+  | .leadManageEthnicAffairs | .safeguardMinorityEquality | .safeguardRegionalAutonomy => return 11
+  | .protectOverseasChineseLegitimateInterests | .protectReturneeLawfulInterests | .protectRelativesLawfulInterests => return 12
+
+/-- Art. 89(8): expressly named functions suffice. For a further matter the
+caller must establish its inclusion on an applicable legal basis. -/
+def eighthItemScope (edition : Edition) (action : Option Function) (applicableBasis : FactStatus) :=
+  if action.any (fun f => item edition stateCouncilOrgId f == some 8) then FactStatus.established
+  else applicableBasis
 
 /-- Art. 89(1) requires a constitutional and statutory basis. The caller
 supplies evidence applicable to the particular act; attribution alone is insufficient. -/
