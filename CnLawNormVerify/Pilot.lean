@@ -28,6 +28,19 @@ def kinds : Lookup → Option (List NKind)
   | .found rs => some (rs.map Norm.kind)
   | _ => none
 
+private def decodeBaselineDefense : List Norm → Option Bool
+  | [r] => do
+    guard (r.who == "义务人" && r.what == "可以提出不履行义务的抗辩" && r.cond == ["诉讼时效期间届满"])
+    match r.kind with
+    | .right => some true
+    | _ => none
+  | _ => none
+
+example : (lookup art192p1 civilCode).agreesWith decodeBaselineDefense
+    (decide (CnLaw.Semantics.CivilTimeLimits.afterExpiry false false = .defenseAvailable)) = some true := by
+  simp only [art192p1, lookup, civilCode, CnLawNational.N.CivilCommercial.S001.items, List.filter_append]
+  rfl
+
 set_option maxRecDepth 8192
 set_option maxHeartbeats 3000000
 
@@ -48,19 +61,6 @@ example : (match lookup art194p1 civilCode with
 
 -- Use the actual after-expiry model directly; do not define a second general Rule.
 open CnLaw.Semantics.CivilTimeLimits (afterExpiry)
-
-private def decodeBaselineDefense : List Norm → Option Bool
-  | [r] => do
-    guard (r.who == "义务人" && r.what == "可以提出不履行义务的抗辩" && r.cond == ["诉讼时效期间届满"])
-    match r.kind with
-    | .right => some true
-    | _ => none
-  | _ => none
-
-example : (lookup art192p1 civilCode).agreesWith decodeBaselineDefense
-    (decide (afterExpiry false false = .defenseAvailable)) = some true := by
-  simp only [art192p1, lookup, civilCode, CnLawNational.N.CivilCommercial.S001.items, List.filter_append]
-  rfl
 
 theorem baselineDefense_certified : afterExpiry false false = .defenseAvailable :=
   rfl
