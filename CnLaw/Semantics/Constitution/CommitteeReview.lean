@@ -1,13 +1,12 @@
 import CnLaw.Semantics.Constitution.ListedPowers
 import CnLaw.Semantics.Constitutional.Legislation.Conflict
 
-/-! Constitution 67(5,7,8), retained in the 2004 and 2018 amended texts. -/
+/-! 第67条第5、7、8项在2004及2018年修正文本中保留。 -/
 namespace CnLaw.Semantics.Constitution.CommitteeReview
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.Constitution.ListedPowers CnLaw.Semantics.Legislation
 
-/-- A proposed adjustment to the specified plan or budget. Each status concerns
-that same proposal. Actual review, approval and their legal effects are separate. -/
+/-- 各项事实须对应同一份计划或预算调整方案。实际审查、批准及其法律效果另行核验。 -/
 def adjustment (actor : OrgId) (action : Action) (subject : Subject)
     (recess duringExecution necessary partialChange : FactStatus) : FactStatus :=
   FactStatus.all [.ofBool (actor == npcscOrgId && (action == .examine || action == .approve) &&
@@ -21,9 +20,7 @@ inductive Instrument where
   | regulation (kind : Kind) | decision | order | resolution
   deriving DecidableEq, Repr
 
-/-- Express comparator classes for the issuing authority and instrument in
-67(7–8). The provincial class covers organs of state power of provinces,
-autonomous regions and municipalities directly under the central government. -/
+/-- 第67条第7、8项分别限定制定机关与文件类型。省级国家权力机关包括省、自治区、直辖市的国家权力机关。 -/
 def grounds : Issuer → Instrument → List Kind
   | .stateCouncil, .regulation .administrativeRegulation
   | .stateCouncil, .decision | .stateCouncil, .order => [.constitution,.law]
@@ -31,8 +28,7 @@ def grounds : Issuer → Instrument → List Kind
   | .provincialLevelStatePowerOrgan, .resolution => [.constitution,.law,.administrativeRegulation]
   | _, _ => []
 
-/-- Conflict evidence concerns the same issued instrument and an applicable
-source of each listed class. One established conflict suffices for this ground. -/
+/-- 抵触证据须关联同一文件与相应类别的适用上位法；任一项抵触成立即可满足该项事由。 -/
 def revocation (actor : OrgId) (issuer : Issuer) (instrument : Instrument)
     (conflict : Kind → FactStatus) : FactStatus :=
   (FactStatus.ofBool (actor == npcscOrgId)).and

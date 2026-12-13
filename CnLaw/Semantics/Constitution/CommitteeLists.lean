@@ -1,8 +1,6 @@
 import CnLaw.Semantics.Constitutional.Organization.Authority
 
-/-! Constitution, Art. 65 final paragraph and Art. 67(6), in the 2004
-and 2018 amended texts. The organ classes in 65 are broader than the
-individual institutions named in 67(6). -/
+/-! 2004及2018年宪法第65条末款与第67条第6项。前者列举机关类别，后者列举受监督的具体机关，两处范围不同。 -/
 namespace CnLaw.Semantics.Constitution.CommitteeLists
 
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
@@ -19,8 +17,7 @@ def incompatibleOffices : Edition → List OfficeClass
   | .amended2004 => [.administration, .adjudication, .prosecution]
   | .amended2018 => [.administration, .supervision, .adjudication, .prosecution]
 
-/-- Membership and holding the classified office are facts about the same
-person at the same time. Only the express incompatibility in Art. 65 is tested. -/
+/-- 常委会成员身份和在相应机关任职须属于同一人在同一时间的事实；此处仅核验第65条明文规定的兼职限制。 -/
 def expressIncompatibility (edition : Edition) (office : Option OfficeClass)
     (member holdsOffice : FactStatus) : FactStatus :=
   let listed := match office with

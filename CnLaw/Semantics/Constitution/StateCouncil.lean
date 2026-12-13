@@ -1,19 +1,17 @@
 import CnLaw.Semantics.Constitution.Personnel
 import CnLaw.Semantics.Constitution.StandingCommitteeTerm
 
-/-! State Council, Constitution arts. 85–88 (1982, 2004 and 2018 texts).
-Membership describes offices, leaving individual appointments and the number of
-vice-premiers and state councillors to separate evidence. -/
+/-! 宪法第85至88条（1982、2004及2018年正文）。组成按职务列举；具体任职以及副总理、国务委员的人数另查。 -/
 namespace CnLaw.Semantics.Constitution.StateCouncil
 open Personnel (Office)
 open CnLaw.Semantics.OrganizationAuthority
 
-/-- Article 85 identifies the Central People's Government with the State Council. -/
+/-- 第85条规定，中华人民共和国国务院即中央人民政府。 -/
 def centralPeoplesGovernment := stateCouncilOrgId
 
 inductive Body where | council | ministry | commission deriving DecidableEq, Repr
 
-/-- Art. 86(9). The office bearing responsibility in each body. -/
+/-- 第86条列举组成后，分别规定国务院、各部、各委员会的负责制。 -/
 def responsibleOffice : Body → Office
   | .council => .premier
   | .ministry => .minister
@@ -27,14 +25,14 @@ def executiveMeetingOffices : List Office :=
 
 abbrev sameTerm := StandingCommitteeTerm.sameTerm
 
-/-- Art. 87(2) states a ceiling for three offices. Other offices are outside this test. -/
+/-- 第87条第二款对三类职务规定连续任职上限，其他职务超出本条判断范围。 -/
 def consecutiveTermsAllowed (office : Office) (count : Nat) : Option Bool :=
   if [Office.premier, .vicePremier, .stateCouncillor].contains office then some (decide (count ≤ 2))
   else none
 
 inductive Meeting where | executive | plenary deriving DecidableEq, Repr
 
-/-- Art. 88(3) assigns both meetings to the premier for convening and presiding. -/
+/-- 第88条第三款规定，总理召集和主持国务院常务会议和全体会议。 -/
 def convenesAndPresides (_ : Meeting) : Office := .premier
 
 def assistsPremier (office : Office) := [Office.vicePremier, .stateCouncillor].contains office

@@ -1,8 +1,6 @@
 import CnLaw.Semantics.Constitution.InstitutionalPowers
 
-/-! Constitution, Arts. 75–78. These predicates concern the scope of each
-express provision. Personal status, events and applicable statutory procedures
-are external findings. -/
+/-! 宪法第75至78条。各谓词核对明文规定的范围；个人身份、实际事件及适用的法定程序须有外部认定。 -/
 namespace CnLaw.Semantics.Constitution.DeputyMandate
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
@@ -15,7 +13,7 @@ inductive Duty where
   | contactElectingUnit | contactPeople | hearViewsAndRequests | conveyViewsAndRequests | striveToServe
   deriving DecidableEq, Repr
 
-/-- Art. 76's activity qualifier attaches to assistance with implementation. -/
+/-- 第76条“在生产、工作和社会活动中”的限定对应协助宪法和法律实施。 -/
 def dutyApplies (d : Duty) (deputy inOwnProductionWorkOrSocialActivity : FactStatus) :=
   if d == .assistImplementation then deputy.and inOwnProductionWorkOrSocialActivity else deputy
 
@@ -24,8 +22,7 @@ def mayRecall (isDeputy electedByThisUnit applicableProcedureSatisfied : FactSta
   (supervision isDeputy electedByThisUnit).and applicableProcedureSatisfied
 
 inductive StatutorySubject where | organization | workingProcedure | other deriving DecidableEq, Repr
-/-- Art. 78 refers to legislation. Evidence must concern an applicable statutory
-provision governing the particular institutional arrangement or procedure. -/
+/-- 第78条指向法律规定，须核对适用于具体组织安排或工作程序的法律条款。 -/
 def statutoryBasis (organ : OrgId) (s : StatutorySubject) (applicableLaw : FactStatus) :=
   (FactStatus.ofBool ((organ == npcOrgId || organ == npcscOrgId) && s != .other)).and applicableLaw
 

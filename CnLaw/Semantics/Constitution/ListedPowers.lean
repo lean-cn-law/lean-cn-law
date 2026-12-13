@@ -1,7 +1,6 @@
 import CnLaw.Semantics.Constitution.InstitutionalPowers
 
-/-! Arts. 62(10–16), Constitution as amended 2018-03-11.
-https://www.cac.gov.cn/2018-03/22/c_1122572643.htm -/
+/-! 2018年修正宪法第62条第10至16项。 法源：https://www.cac.gov.cn/2018-03/22/c_1122572643.htm -/
 namespace CnLaw.Semantics.Constitution.ListedPowers
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
@@ -15,8 +14,7 @@ inductive Subject where
   | municipalityEstablishment | sarEstablishment | sarSystem | warAndPeace
   deriving DecidableEq, Repr
 
-/-- Competence under items 10–15 only. For item 12 the subject must actually
-be a Standing Committee decision, and its impropriety must be assessed separately. -/
+/-- 第10至15项明列职权。第12项要求对象确为常委会的决定，其是否不适当另行认定。 -/
 def listed (actor : OrgId) (action : Action) (subject : Subject)
     (impropriety : FactStatus) : FactStatus :=
   if some actor != orgIdOfBody .npc then .negated else
@@ -29,9 +27,7 @@ def listed (actor : OrgId) (action : Action) (subject : Subject)
     FactStatus.ofBool (action == .approve)
   | .sarEstablishment | .sarSystem | .warAndPeace => FactStatus.ofBool (action == .decide)
 
-/-- Item 16. The caller supplies a competent, case-specific assessment of whether
-the particular other matter belongs to the highest organ of state power.
-An absent assessment supplies no positive authority. -/
+/-- 第16项要求有权主体就该具体事项是否应由最高国家权力机关行使作出认定；缺少认定时职权依据待定。 -/
 def otherPower {Matter : Type} (actor : OrgId) (matter : Matter)
     (basis : Option (Matter → FactStatus)) : FactStatus :=
   let other : ComparisonConditions.Residual Matter :=

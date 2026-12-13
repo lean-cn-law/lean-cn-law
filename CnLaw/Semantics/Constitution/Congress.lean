@@ -44,12 +44,11 @@ theorem proposalGround_iff (proposers total : Nat) :
 
 open CnLaw.Semantics.ComparisonConditions CnLaw.TimePeriod
 
-/-- Votes are counted against the entire Standing Committee, including absent members. -/
+/-- 赞成票以全体常委会组成人员为分母，包括未出席者。 -/
 def extensionVoteBound (members : Nat) : Bound :=
   ⟨.ge, 2 * members, .count, ⟨"常委会全体组成人员", "赞成票乘三与全体人数乘二比较"⟩⟩
 
-/-- Permission to defer the election and extend the present term. The factual input
-means that exceptional circumstances actually prevent the election. -/
+/-- 推迟选举并延长本届任期的事实条件是非常情况确实导致选举无法进行。 -/
 def mayExtendTerm (actor : OrgId) (exceptionPreventsElection : Bool) (yes members : Nat) : Bool :=
   actor == npcscOrgId && exceptionPreventsElection && members > 0 && yes ≤ members &&
     (extensionVoteBound members).holds (3 * yes)
@@ -60,21 +59,17 @@ theorem mayExtendTerm_iff (actor : OrgId) (blocked : Bool) (yes members : Nat) :
   simp [mayExtendTerm, extensionVoteBound, Bound.holds, and_assoc]
   intros; exact decide_eq_true_iff
 
-/-- Calendar-day model assumption: exclude the end day and include the clamped
-first anniversary. No holiday adjustment or finding that the emergency ended. -/
+/-- 日期计算约定：不计非常情况结束当天，一年期限末日计入，遇月末按日历截取。节假日顺延与非常情况何时结束另行判断。 -/
 def electionAfterEmergency (ended elected : Ymd) : Option Bool := do
   let deadline ← ended.addYearsClamped? 1
   guard elected.valid
   return ended.lt elected && elected.le deadline
 
-/-- Article 59(1), second sentence. The caller supplies the domain of all minority
-groups and an external assessment for each. Missing evidence stays undetermined. -/
+/-- 第59条第一款第二句。调用方提供全部少数民族及对每一民族的外部认定；缺证时保留待定。 -/
 def minorityRepresentationSupported {Group : Type} (assessment : Group → FactStatus) : Prop :=
   ∀ group, assessment group = .established
 
-/-- Article 60(2), ordinary election. The date of term expiry and the date the
-next deputy election was completed are supplied by the caller. This date model
-counts back two calendar months, clamps at month end, and includes the cutoff. -/
+/-- 第60条第二款通常选举。届满日和选举完成日由调用方提供。模型从届满日倒推两个日历月，遇月末截取，含截止日。 -/
 def ordinaryElectionTimely (expiry completed : Ymd) : Option Bool := do
   let cutoff ← expiry.subMonthsClamped? 2
   guard completed.valid

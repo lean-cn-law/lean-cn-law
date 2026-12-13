@@ -1,8 +1,6 @@
 import CnLaw.Semantics.Constitution.InstitutionalPowers
 
-/-! Constitution Art. 67(14–17) in 2018, corresponding to 67(13–16) in 2004.
-These powers concern decisions and systems; no individual award or appointment
-is inferred. Classifications are supplied for the particular matter. -/
+/-! 2018年第67条第14至17项对应2004年第13至16项。此处建模作出决定、规定制度的职权，具体授勋或任命及事项分类另需证据。 -/
 namespace CnLaw.Semantics.Constitution.CommitteeDistinctions
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
@@ -16,8 +14,7 @@ inductive Subject where
   | nationalMedal | nationalHonor
   deriving DecidableEq, Repr
 
-/-- Inputs are findings about the same proposed exercise. Only relevant
-qualifiers are consulted. No rule here decides which agreements are important. -/
+/-- 各事实须指向同一拟议行为；仅核验该行为所需条件。协定是否重要由外部认定。 -/
 structure Evidence where
   plenipotentiary : FactStatus := .undetermined
   concludedWithForeignState : FactStatus := .undetermined

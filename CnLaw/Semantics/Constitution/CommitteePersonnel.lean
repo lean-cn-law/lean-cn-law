@@ -1,8 +1,7 @@
 import CnLaw.Semantics.Constitution.Personnel
 import CnLaw.Semantics.Constitution.CommitteeLists
 
-/-! Constitution 67(9–13), 2018 text; judicial and procuratorial clauses
-were 67(11–12) in 2004. This models express competence, not a completed appointment. -/
+/-! 2018年第67条第9至13项。法院、检察院人事条款在2004年为第11、12项。此处核验明列职权，具体任免结果另查。 -/
 namespace CnLaw.Semantics.Constitution.CommitteePersonnel
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
@@ -42,9 +41,7 @@ def route (edition : CommitteeLists.Edition) : Office → Option Route
   | .provincialProcuratorHead =>
     some ⟨if edition == .amended2018 then 13 else 12,.approveAppointmentOrRemoval,.provincialAppointmentOrRemoval,false⟩
 
-/-- Evidence concerns the specified transaction and office. The provincial
-approval limb requires an underlying appointment/removal for approval; any
-further submission procedures or personal qualifications require separate sources. -/
+/-- 依据须对应本次人事事项和职务。省级检察长的批准任免须有待批准的任免事项；其他报请程序与个人资格另查法源。 -/
 def supported (edition : CommitteeLists.Edition) (actor : OrgId) (office : Office)
     (requested : Action) (recess : FactStatus) (evidence : Basis → FactStatus) : Option FactStatus := do
   let r ← route edition office

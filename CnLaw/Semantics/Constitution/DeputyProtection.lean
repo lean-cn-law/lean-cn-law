@@ -1,10 +1,6 @@
 import CnLaw.Kernel.Organization
 
-/-! Constitution, 2018-03-11 edition, Art. 74.
-https://www.cac.gov.cn/2018-03/22/c_1122572643.htm
-The caller establishes NPC deputy status and an arrest or criminal trial.
-This predicate reports only the protection asserted by this article.
--/
+/-! 2018年修正宪法第74条。代表身份及逮捕或刑事审判事实由调用方核定；此处只判断本条所规定的保障。 法源：https://www.cac.gov.cn/2018-03/22/c_1122572643.htm -/
 namespace CnLaw.Semantics.Constitution.DeputyProtection
 
 open CnLaw.Organization
@@ -13,7 +9,7 @@ inductive Session where
   | sitting | recess
   deriving DecidableEq, Repr
 
-/-- Evidence concerns permission for this particular deputy and measure. -/
+/-- 许可证据须针对本次措施及该名代表。 -/
 def protectionApplies (session : Session) (presidium standingCommittee : FactStatus) : FactStatus :=
   match session with
   | .sitting => presidium.not

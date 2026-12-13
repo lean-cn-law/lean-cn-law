@@ -1,8 +1,7 @@
 import CnLaw.Semantics.Constitution.StandingCommitteeTerm
 import CnLaw.Semantics.Constitution.CommitteeLists
 
-/-! Constitution 68–71, as amended in 2004 and 2018. Evidence refers to the
-specified proposal, inquiry, report or material, as appropriate. -/
+/-! 2004及2018年宪法第68至71条，各项证据分别对应特定议案、调查、报告或材料。 -/
 namespace CnLaw.Semantics.Constitution.CommitteeWork
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeTerm
 
@@ -14,7 +13,7 @@ def officerTask (o : Office) : OfficerTask → Bool
 def chairMeetingOffices : List Office := [.chair,.viceChair,.secretaryGeneral]
 def chairMeetingWork (important daily : FactStatus) := important.and daily
 
-/-- Article 69's two duties run from the Standing Committee to the NPC. -/
+/-- 第69条规定常委会向全国人大负责并报告工作，两项义务的相对机关相同。 -/
 inductive Accountability where | beResponsible | reportWork deriving DecidableEq, Repr
 def owes (actor recipient : OrgId) (_ : Accountability) :=
   actor == npcscOrgId && recipient == npcOrgId
@@ -35,8 +34,7 @@ def recessLeadership (leader : OrgId) (recess : FactStatus) :=
   (FactStatus.ofBool (leader == npcscOrgId)).and recess
 
 inductive ProposalTask where | research | deliberate | draft deriving DecidableEq, Repr
-/-- underLeadership concerns the regime of NPC and Standing Committee leadership
-in Art. 70. No requirement for two separate signatures is inferred. -/
+/-- underLeadership 表示第70条所定全国人大及其常委会的领导关系，不能据此推定需要两份签署。 -/
 def committeeProposalTask (_ : ProposalTask) (related underLeadership : FactStatus) :=
   related.and underLeadership
 

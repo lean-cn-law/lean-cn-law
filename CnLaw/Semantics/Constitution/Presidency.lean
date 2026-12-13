@@ -1,8 +1,7 @@
 import CnLaw.Semantics.Constitution.Personnel
 import CnLaw.Semantics.Constitution.StandingCommitteeTerm
 
-/-! Constitution 79–84. Article 79's electoral qualifications and term rule
-are distinct. Article 80 predicates exercise on the applicable body's decision. -/
+/-! 宪法第79至84条。第79条分别规定选举资格和任期；第80条所列行为须有相应机关的决定。 -/
 namespace CnLaw.Semantics.Constitution.Presidency
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.ComparisonConditions
 
@@ -12,8 +11,7 @@ def candidate (prcCitizen voteRight standRight : FactStatus) (age : Option Nat) 
   FactStatus.all [prcCitizen,voteRight,standRight,
     (age.map (fun a => FactStatus.ofBool (minimumAge.holds a))).getD .undetermined]
 
-/-- Only the ceiling explicitly stated in Art. 79(3) of these anchored texts.
-Absence of a ceiling in this paragraph supplies no blanket eligibility finding. -/
+/-- 这里只核对所引版本第79条第三款明定的连续任职届数；某版未列上限，仍须另查个案资格。 -/
 inductive Edition where | enacted1982 | amended2004 | amended2018 deriving DecidableEq, Repr
 def consecutiveCeiling : Edition → Option Nat
   | .enacted1982 | .amended2004 => some 2
@@ -29,9 +27,7 @@ inductive Act where
   | announceEmergency | announceWarState | issueMobilization
   deriving DecidableEq, Repr
 
-/-- The evidence function concerns a competent, applicable decision *for this
-act*, including its target. Art. 80 identifies possible decision-making organs;
-competence for a particular decision must be established under the relevant provision. -/
+/-- 证据须针对该行为及其对象，并证明有权机关作出了适用的决定。第80条列出决定机关，具体事项上的权限须另查依据。 -/
 def exercise (office : Personnel.Office) (act : Act) (issuer : OrgId)
     (applicableDecision : OrgId → Act → FactStatus) : FactStatus :=
   let listed := match act with
@@ -45,8 +41,7 @@ inductive ForeignAct where
   | ratifyTreaty | abrogateTreaty | ratifyAgreement | abrogateAgreement
   deriving DecidableEq, Repr
 
-/-- Art. 81. Representative capacity, foreign counterparty and importance must
-be assessed for the particular object; the decision must relate to this act. -/
+/-- 第81条的代表身份、外国相对方及协定重要性均须针对具体对象核定，决定也须适用于该行为。 -/
 def foreignPower (office : Personnel.Office) (act : ForeignAct)
     (committeeDecision plenipotentiary concludedWithForeignState important : FactStatus) :=
   (FactStatus.ofBool (office == .president)).and <| match act with
@@ -55,21 +50,20 @@ def foreignPower (office : Personnel.Office) (act : ForeignAct)
     | .ratifyTreaty | .abrogateTreaty => committeeDecision.and concludedWithForeignState
     | .ratifyAgreement | .abrogateAgreement => FactStatus.all [committeeDecision,concludedWithForeignState,important]
 
-/-- Art. 82 distinguishes assistance from exercise of specific entrusted powers. -/
+/-- 第82条区分协助主席工作与受委托代行主席的部分职权。 -/
 def assistsPresident (helper recipient : Personnel.Office) := helper == .vicePresident && recipient == .president
 
 def entrustedExercise (office entrustingOffice : Personnel.Office) (entrusted withinPartialScope : FactStatus) :=
   FactStatus.all [.ofBool (office == .vicePresident && entrustingOffice == .president), entrusted, withinPartialScope]
 
-/-- Art. 83 ties continuity to taking office, following election by the next NPC. -/
+/-- 第83条以新一届全国人大选出的主席、副主席就职作为上一届继续行使职权的终点。 -/
 def continuesUntilInauguration (successorElectedByNextNpcAndInOffice : FactStatus) :=
   successorElectedByNextNpcAndInOffice.not
 
 inductive VacancyStep where | viceSucceeds | electVice | electBoth | chairActsTemporarily
   deriving DecidableEq, Repr
 
-/-- Art. 84. The temporary chair is the NPC Standing Committee chair.
-The final input concerns the supplementary election for the joint vacancy. -/
+/-- 第84条临时代行主席职位者为全国人大常委会委员长；末项输入指主席、副主席均缺位时的补选。 -/
 def vacancyStep (step : VacancyStep) (presidentVacant viceVacant electionPending : FactStatus) :=
   match step with
   | .viceSucceeds => presidentVacant.and viceVacant.not

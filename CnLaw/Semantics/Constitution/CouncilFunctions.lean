@@ -1,8 +1,6 @@
 import CnLaw.Semantics.Constitution.InstitutionalPowers
 
-/-! Constitution art. 89(1–12). Express attribution in the specified edition.
-This classification does not decide the validity of an individual measure.
-Item 18 has its own grant-evidence entry point, `assessArt89Grant`. -/
+/-! 宪法第89条第1至12项。按指定版本核对明列职权；个案措施的效力另行判断。第18项的另行授权由 `assessArt89Grant` 核验。 -/
 namespace CnLaw.Semantics.Constitution.CouncilFunctions
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
@@ -22,7 +20,7 @@ inductive Function where
   | protectOverseasChineseLegitimateInterests | protectReturneeLawfulInterests | protectRelativesLawfulInterests
   deriving DecidableEq, Repr
 
-/-- Only expressly listed functions of the specified organ, recipient and edition. -/
+/-- 核对该版本为指定机关明列的职权；提出议案时还核对受案机关。 -/
 def item (edition : Edition) (actor : OrgId) (action : Function) : Option Nat := do
   guard (actor == stateCouncilOrgId)
   match action with
@@ -50,15 +48,13 @@ def item (edition : Edition) (actor : OrgId) (action : Function) : Option Nat :=
   | .leadManageEthnicAffairs | .safeguardMinorityEquality | .safeguardRegionalAutonomy => return 11
   | .protectOverseasChineseLegitimateInterests | .protectReturneeLawfulInterests | .protectRelativesLawfulInterests => return 12
 
-/-- Art. 89(8): expressly named functions suffice. For a further matter the
-caller must establish its inclusion on an applicable legal basis. -/
+/-- 第89条第8项明列的工作可直接核对。其他事项须有适用于该版本及事项的依据。 -/
 def eighthItemScope (edition : Edition) (action : Function)
     (applicableBasis : Edition → Function → FactStatus) : FactStatus :=
   if item edition stateCouncilOrgId action == some 8 then .established
   else applicableBasis edition action
 
-/-- Art. 89(1) requires a constitutional and statutory basis. The caller
-supplies evidence applicable to the particular act; attribution alone is insufficient. -/
+/-- 第89条第1项规定“根据宪法和法律”。具体行为的依据由调用方提供，机关职权归属不能单独证明个案合法。 -/
 def firstItemBasis (actor : OrgId) (action : Function) (basis : FactStatus) :=
   (FactStatus.ofBool (item .amended2018 actor action == some 1)).and basis
 end CnLaw.Semantics.Constitution.CouncilFunctions

@@ -1,7 +1,6 @@
 import CnLaw.Semantics.Constitution.InstitutionalPowers
 
-/-! Arts. 72–73 of the 2004 and 2018 texts. Questions are formal
-interpellations. Each query concerns the capacity in which a person acts. -/
+/-! 2004及2018年宪法第72、73条。质询指法定质询案；判断须区分行为人提出议案或质询案时的身份。 -/
 namespace CnLaw.Semantics.Constitution.MotionsAndQuestions
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
@@ -11,8 +10,7 @@ def Capacity.body : Capacity → OrgId
   | .deputy => npcOrgId
   | .committeeMember => npcscOrgId
 
-/-- The caller assesses this proposal against the identified body's competence
-and the applicable statutory procedure. -/
+/-- 本议案是否属于相应机关职权范围、是否符合法定程序，由调用方核验。 -/
 def mayPropose (capacity : Capacity) (body : OrgId) (withinCompetence procedure : FactStatus) :=
   FactStatus.all [.ofBool (capacity.body == body), withinCompetence, procedure]
 
@@ -24,8 +22,7 @@ def mayInterpellate (capacity : Capacity) (sitting : OrgId → FactStatus) (targ
     (procedure : FactStatus) :=
   FactStatus.all [sitting capacity.body, .ofBool (target != .other), procedure]
 
-/-- The queried organ must answer. Identity and the fact of being addressed
-in the particular interpellation are supplied, not inferred from organ type. -/
+/-- 受质询机关负有答复义务。须查明该机关身份以及本质询案实际向其提出的事实。 -/
 def mustAnswer (queried respondent : OrgId) (addressed : FactStatus) :=
   (FactStatus.ofBool (queried == respondent)).and addressed
 

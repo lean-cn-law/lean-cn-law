@@ -19,8 +19,7 @@ inductive Nominator where
   | president | premier | militaryChair
   deriving DecidableEq, Repr
 
-/-- Scope of the cited grant only. Election and removal here impose no nomination
-premise from these clauses. Other procedural requirements remain external. -/
+/-- 这里只核验所引条款的权限范围。其中选举与罢免条款未列提名条件；其他法源中的程序要求另查。 -/
 structure Power where
   actor : OrgId
   action : Action
@@ -40,8 +39,7 @@ def selection (office : Office) : Power :=
 
 def removal (office : Office) : Power := ⟨npcOrgId, .remove, office, none⟩
 
-/-- External assessment concerns this candidate's nomination by the specified officer.
-This evaluates the nomination premise, not the validity of a completed appointment. -/
+/-- 外部认定须对应指定提名人及本次人选。此处核验提名条件，任命最终效力另行判断。 -/
 def Power.nominationEvidence (power : Power) (assessment : Nominator → FactStatus) : FactStatus :=
   power.nomination.elim .established assessment
 

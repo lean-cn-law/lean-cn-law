@@ -1,7 +1,6 @@
 import CnLaw.Semantics.Constitution.InstitutionalPowers
 
-/-! Art. 67(18–22) in 2018, formerly (17–21) in 2004.
-Only the Standing Committee's constitutional competence to decide is modeled. -/
+/-! 2018年宪法第67条第18至22项对应2004年第17至21项。本模块核验全国人大常委会就所列事项作出决定的职权。 -/
 namespace CnLaw.Semantics.Constitution.CommitteeDecisions
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
@@ -14,8 +13,7 @@ inductive Decision where
   | declarationOfWarState
   deriving DecidableEq, Repr
 
-/-- The treaty input is the externally established necessity of fulfilling
-the particular international treaty for mutual prevention of aggression. -/
+/-- 条约条件由外部证据确定，须核实为履行国际间共同防止侵略的特定条约所必需。 -/
 def authority (actor : OrgId) (d : Decision) (recess armedInfringement treatyNecessity : FactStatus) :=
   if actor != npcscOrgId then .negated else
   match d with
@@ -23,9 +21,7 @@ def authority (actor : OrgId) (d : Decision) (recess armedInfringement treatyNec
   | .emergency .subprovincial => .negated
   | _ => .established
 
-/-- Art. 67's residual refers to a separate NPC grant. The caller supplies
-a verified archive. A missing or nonmatching instrument supplies no conclusion;
-the kernel evaluates matching evidence against time, matter, territory and conditions. -/
+/-- 其他职权须有全国人大另行授予的依据。授权档案缺失或不匹配时结论待定；匹配后由内核核验时间、事项、地域和条件。 -/
 def assessOtherPower (archive : List AuthorityGrant) (orgs : List OrgRecord)
     (id : String) (request : AuthorityRequest) : Option AuthorityDecision := do
   let g ← resolveGrantById archive id
