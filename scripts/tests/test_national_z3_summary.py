@@ -100,3 +100,8 @@ class SummaryIntegrityTests(unittest.TestCase):
                 "citation_zh": citation + citation_suffix,
             }):
                 self.check_modified_artifacts("benchmark_recall", "provision_id", "citation_zh")
+
+    def test_null_witness_is_invalid(self):
+        finding = next(f for f in self.findings if f["id"] == "5ae7d687730c")
+        finding["z3_witness"] = "null"
+        self.check_modified_artifacts("z3_witness")
