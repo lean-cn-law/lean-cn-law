@@ -99,10 +99,28 @@ class ElementTests(unittest.TestCase):
             for name, s in summary["groups"][group]["fields"].items():
                 self.assertEqual(s["n"] - s["exact"], actual[group, name])
 
-    def test_unknown_reference_article(self):
+        core = next(row for row in rows if row["split"] == "core")
+        unpredicted, _ = e.evaluate([core], {}, laws)
+        self.assertEqual(unpredicted["core"]["uncovered_paragraphs"], 1)
+
+    def test_reference_location_must_exist_and_match_source_path(self):
         laws = {r["law_id"]: r for r in json.loads(e.INDEX.read_bytes())["statutes"]}
         rows = [json.loads(line) for line in e.REF.read_bytes().splitlines()]
-        next(r for r in rows if r["split"] == "core")["article"] = "999999"
-        source = "\n".join(map(json.dumps, rows)).encode()
-        with self.assertRaisesRegex(ValueError, "999999"):
-            e.load_reference(source, laws)
+        core = next(i for i, row in enumerate(rows) if row["split"] == "core")
+        supplement = next(i for i, row in enumerate(rows) if row["split"] == "supplement")
+        self.assertEqual(e.location(rows[core]), ("cn_03_001", "1221", 1))
+        target = e.read_sections(e.ROOT, laws["cn_03_001"])["1222"]
+        self.assertIn(1, target[0])
+        for i, change, error in (
+            (core, {"article": "999999"}, "unknown reference article or paragraph.*999999"),
+            (core, {"article": "1221-999999"}, "unknown reference article or paragraph.*1221-999999"),
+            (core, {"para": 999999}, "unknown reference article or paragraph.*999999"),
+            (supplement, {"para": 999999}, "unknown reference article or paragraph.*999999"),
+            (core, {"article": "1222"}, "reference source path mismatch.*1222"),
+        ):
+            with self.subTest(split=rows[i]["split"], change=change):
+                mutated = rows.copy()
+                mutated[i] = {**rows[i], **change}
+                source = "\n".join(map(json.dumps, mutated)).encode()
+                with self.assertRaisesRegex(ValueError, error):
+                    e.load_reference(source, laws)
