@@ -20,9 +20,22 @@ open CnLaw CnLaw.Organization
   quotation := "国家秘密的密级分为绝密、机密、秘密三级。"
 
 /-- 已核定的绝密、机密、秘密三级，不从损害事实自动评定。 -/
-@[legal_model] inductive Grade where
+@[legal_model, legal_non_action] inductive Grade where
   | top | confidential | secret
   deriving DecidableEq
+
+@[legal_model] def listedGrades : LegalModel (List Grade) :=
+  ⟨{ source := grades, methods := [.literal]
+     conclusion := "按第14条第1款逐项列出三个密级。"
+     scopeNote := "只列类别，不判断具体事项应定的密级。" },
+    [.top, .confidential, .secret]⟩
+
+@[legal_model] def gradeMapping : LegalModel.EnumerationMapping listedGrades where
+  entries := [("绝密", [.top]), ("机密", [.confidential]), ("秘密", [.secret])]
+  termsPresent := by decide
+  distinctTerms := by decide
+  distinctValues := by decide
+  complete := by decide
 
 @[legal_source] def limits : LawSource.SourceText where
   provision := ⟨.registered "cn_04_013", "2024-05-01", ⟨20, 0⟩, "2"⟩
@@ -32,6 +45,21 @@ open CnLaw CnLaw.Organization
   | .top => 30
   | .confidential => 20
   | .secret => 10
+
+@[legal_model] def listedCaps : LegalModel (List (Grade × Nat)) :=
+  ⟨{ source := limits, methods := [.literal, .systematic]
+     supporting := [⟨grades, .relatedProvision, "密级取第14条第1款所列三级。"⟩]
+     conclusion := "逐级配对一般上限，单位为年，含本数。"
+     scopeNote := "仅列一般上限，另有规定时不据此判断。" },
+    listedGrades.expected.map (fun g => (g, years g))⟩
+
+@[legal_model] def capMapping : LegalModel.EnumerationMapping listedCaps where
+  entries := [("绝密级不超过三十年", [(.top, 30)]),
+    ("机密级不超过二十年", [(.confidential, 20)]), ("秘密级不超过十年", [(.secret, 10)])]
+  termsPresent := by decide
+  distinctTerms := by decide
+  distinctValues := by decide
+  complete := by decide
 
 /-- 仅问是否违反本款一般上限。整年数之外有正余期时，恰满上限再多一天也超限。 -/
 @[legal_model] def exceeds (g : Grade) (whole : Nat) (extra : Bool) (special : FactStatus) :
@@ -59,7 +87,7 @@ theorem exceeds_iff (g : Grade) (n : Nat) (e : Bool) (s : FactStatus) :
 theorem exception_blocks (g : Grade) (n : Nat) (e : Bool) :
     exceeds g n e .established = .negated := rfl
 
-theorem cap_edges :
+example :
     exceeds .top 30 false .negated = .negated ∧ exceeds .top 30 true .negated = .established ∧
     exceeds .confidential 20 false .negated = .negated ∧
     exceeds .confidential 21 false .negated = .established ∧
@@ -86,7 +114,7 @@ theorem deemed_iff (p d a : FactStatus) :
     deemed p d a = .established ↔ p = .established ∧ d = .established ∧ a = .established := by
   simp only [deemed, FactStatus.and_eq_established_iff]
 
-theorem publication_edges :
+example :
     deemed .established .established .negated = .negated ∧
     deemed .established .established .undetermined = .undetermined ∧
     deemed .established .established .established = .established := by decide
@@ -106,6 +134,7 @@ theorem publication_edges :
      scopeNote := "不判定通知是否及时送达或变更本身是否合法。"
      externalFacts := ["三项各自有无变更、机关单位或人员是否属于应通知的知悉范围。"] }, noticeDue⟩
 
+@[legal_auxiliary "对三值事实的析取作真值表分解，供通知和延长证明复用，不判断法律要件。"]
 private theorem eitherFact (a b : FactStatus) :
     a.or b = .established ↔ a = .established ∨ b = .established := by
   cases a <;> cases b <;> decide
@@ -150,7 +179,7 @@ theorem extension_iff (o u g t s : FactStatus) (c : Option Ordering) :
 theorem unknown_completion (o u g t s : FactStatus) :
     extension o u g t s none ≠ .established := by simp [extension_iff]
 
-theorem extension_edges :
+example :
     extension .negated .established .established .established .established (some .lt) = .established ∧
     extension .established .negated .established .established .established (some .eq) = .negated ∧
     extension .established .negated .established .established .established (some .gt) = .negated ∧
@@ -170,10 +199,30 @@ theorem extension_edges :
   quotation := "明确标注具体保密期限的国家秘密事项，保密期限已满，经原定密机关、单位审核未延长保密期限的，自行解密。解密时间已到或者符合解密条件的，自行解密。"
 
 /-- 三条证据路径各自携带必要事实，避免将审核要件误加到日期和条件上。 -/
-@[legal_model] inductive Trigger where
+@[legal_model, legal_non_action] inductive Trigger where
   | markedTerm (expired reviewedWithoutExtension : FactStatus)
   | date (reached : FactStatus)
   | condition (met : FactStatus)
+  deriving DecidableEq
+
+/-- 只列规章所述触发事实均成立的完整组合。否定、待定仍是可输入的证据状态。 -/
+@[legal_model] def listedTriggers : LegalModel (List Trigger) :=
+  ⟨{ source := management, methods := [.literal, .systematic]
+     supporting := [⟨forms, .relatedProvision, "第20条第3款区分期限、时间、条件。"⟩,
+       ⟨expiry, .relatedProvision, "第24条第2款规定期满自行解密。"⟩]
+     conclusion := "明标期限路径要求期满且审核未延长，时间已到与条件符合分别独立成项。"
+     scopeNote := "限2025年5月1日起规章第43条第1款的肯定情形，不据缺证推定继续保密。"
+     externalFacts := ["标注方式及各项触发事实须由外部核定。"] },
+    [.markedTerm .established .established, .date .established, .condition .established]⟩
+
+@[legal_model] def triggerMapping : LegalModel.EnumerationMapping listedTriggers where
+  entries := [("保密期限已满，经原定密机关、单位审核未延长保密期限的",
+      [.markedTerm .established .established]),
+    ("解密时间已到", [.date .established]), ("符合解密条件", [.condition .established])]
+  termsPresent := by decide
+  distinctTerms := by decide
+  distinctValues := by decide
+  complete := by decide
 
 /-- 只判断第43条第1款所列自行解密路径是否得到证实。 -/
 @[legal_model] def automatic : Trigger → FactStatus
@@ -190,6 +239,13 @@ theorem extension_edges :
      externalFacts := ["适用的标注方式、是否届满、原定密机关单位审核未延长的事实、时间到达或条件成就。"] },
     automatic⟩
 
+/-- 对全部证据组合，规章路径得到证实恰好对应明列的肯定情形。 -/
+theorem automatic_iff_listed (t : Trigger) :
+    automatic t = .established ↔ t ∈ listedTriggers.expected := by
+  cases t with
+  | markedTerm e r => cases e <;> cases r <;> decide
+  | date f | condition f => cases f <;> decide
+
 theorem marked_iff (e r : FactStatus) :
     automatic (.markedTerm e r) = .established ↔ e = .established ∧ r = .established :=
   FactStatus.and_eq_established_iff e r
@@ -198,7 +254,7 @@ theorem date_and_condition (f : FactStatus) :
     automatic (.date f) = f ∧ automatic (.condition f) = f := by cases f <;> decide
 
 /-- 规章第二句的两条正例，与首句期满但审核情况不明的证据状态不同。 -/
-theorem trigger_edges :
+example :
     automatic (.markedTerm .established .undetermined) = .undetermined ∧
     automatic (.markedTerm .established .established) = .established ∧
     automatic (.date .established) = .established ∧
