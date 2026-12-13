@@ -47,7 +47,7 @@ theorem boundaryRiverEntryViolation_iff (e a r i : FactStatus) :
       e = .established ∧ (a = .negated ∨ r = .negated ∨ i = .negated) := by
   cases e <;> cases a <;> cases r <;> cases i <;> decide
 
- /-- 未进入活动不构成本款违规；进入但任一步骤未核定时，合规与违规均未定。 -/
+ /-- 未进入活动不构成本款违规；进入且前两项已满足、查验未核定时，合规与违规均未定。 -/
 theorem boundaryRiverEntry_boundary (a r i : FactStatus) :
     boundaryRiverEntryViolation .negated a r i = .negated ∧
     boundaryRiverEntryCompliant .established .established .established .undetermined = .undetermined ∧
@@ -127,7 +127,7 @@ theorem construction_approved_not_violation (n b : FactStatus) :
     (nearBorder usedListedMeans harmsSecurityOrFriendship : FactStatus) : FactStatus :=
   nearBorder.and (usedListedMeans.and harmsSecurityOrFriendship)
 
-/-- 第2款违规：个人在陆地国界及其附近打捞/捡拾可疑物品后未及时上交且擅自处理。 -/
+/-- 第2款违规：个人在陆地国界及其附近打捞/捡拾可疑物品后未及时上交或擅自处理。 -/
 @[legal_model] def suspiciousItemViolation
     (personal pickedSuspiciousItem timelyHandedOver disposedWithoutAuthority : FactStatus) : FactStatus :=
   personal.and (pickedSuspiciousItem.and (timelyHandedOver.not.or disposedWithoutAuthority))
@@ -188,14 +188,14 @@ theorem suspiciousItem_boundary (p s : FactStatus) :
   trigger.and serious
 
 /-- 一般情形罚款额上限（元）：两千元以下。 -/
-@[legal_auxiliary "第57条第2款法定数额/期限阈值"] def art57_2_normalFineMaxYuan : Nat := 2000
+@[legal_model] def art57_2_normalFineMaxYuan : Nat := 2000
 
 /-- 情节严重拘留上限（日）：五日以下。 -/
-@[legal_auxiliary "第57条第2款法定数额/期限阈值"] def art57_2_seriousDetentionMaxDays : Nat := 5
+@[legal_model] def art57_2_seriousDetentionMaxDays : Nat := 5
 
 /-- 情节严重罚款额区间（元）：二千元以上一万元以下。 -/
-@[legal_auxiliary "第57条第2款法定数额/期限阈值"] def art57_2_seriousFineMinYuan : Nat := 2000
-@[legal_auxiliary "第57条第2款法定数额/期限阈值"] def art57_2_seriousFineMaxYuan : Nat := 10000
+@[legal_model] def art57_2_seriousFineMinYuan : Nat := 2000
+@[legal_model] def art57_2_seriousFineMaxYuan : Nat := 10000
 
 @[legal_model] def art57_2_normalFineInRange (yuan : Nat) : Bool :=
   decide (yuan <= art57_2_normalFineMaxYuan)
@@ -210,13 +210,18 @@ theorem suspiciousItem_boundary (p s : FactStatus) :
   { source := art57_2_Source
     methods := [.literal, .systematic]
     supporting := [⟨boundaryRiverSource, .relatedProvision, "第34条第2款是本款处罚触发事由之一。"⟩,
-                   ⟨harmfulActivitySource, .relatedProvision, "第41条规定是本款处罚触发事由之一。"⟩]
+                   ⟨harmfulActivitySource, .relatedProvision, "第41条第1款禁止有害活动。"⟩,
+                   ⟨suspiciousItemSource, .relatedProvision, "第41条第2款规定上交及禁止擅自处理义务。"⟩]
     conclusion := "违反第34条第2款或第41条规定之一的，由公安机关处警告或者二千元以下罚款；情节严重的，处五日以下拘留或者二千元以上一万元以下罚款。"
     scopeNote := "仅刻画本款法定档次与触发条件；警告为非金额处分选项，不以金额范围表达。是否并处、具体裁量由执法机关依法决定。"
     assumptions := ["违规与情节严重指向同一行为。"]
     externalFacts := ["第34条第2款或第41条违规是否成立", "情节是否严重"] }
   (art41Violation, art57_2_trigger, art57_2_normalApplies, art57_2_seriousApplies,
    art57_2_normalFineInRange, art57_2_seriousDetentionInRange, art57_2_seriousFineInRange)
+
+@[legal_model] def art57_2_thresholds := LegalModel.mk art57_2_Rule.reading
+  (art57_2_normalFineMaxYuan, art57_2_seriousDetentionMaxDays,
+   art57_2_seriousFineMinYuan, art57_2_seriousFineMaxYuan)
 
 theorem art57_2_trigger_iff (v34 v41 : FactStatus) :
     art57_2_trigger v34 v41 = .established ↔ v34 = .established ∨ v41 = .established := by
@@ -235,7 +240,14 @@ theorem art57_2_tier_iff (trigger serious : FactStatus) :
   cases trigger <;> cases serious <;> decide
 
 /-- 档次边界：2000元在一般情形罚款上限内，也在严重情形罚款下限内；数额重叠不消除情节分档。 -/
-theorem art57_2_amount_boundaries :
+theorem art57_2_amount_boundaries (yuan days : Nat) :
+    (art57_2_normalFineInRange yuan = true ↔ yuan ≤ 2000) ∧
+    (art57_2_seriousFineInRange yuan = true ↔ 2000 ≤ yuan ∧ yuan ≤ 10000) ∧
+    (art57_2_seriousDetentionInRange days = true ↔ days ≤ 5) := by
+  simp [art57_2_normalFineInRange, art57_2_seriousFineInRange, art57_2_seriousDetentionInRange]
+  exact ⟨Iff.rfl, Iff.rfl, Iff.rfl⟩
+
+example :
     art57_2_normalFineInRange 2000 = true ∧
     art57_2_normalFineInRange 2001 = false ∧
     art57_2_seriousFineInRange 1999 = false ∧
@@ -275,12 +287,12 @@ theorem art57_2_serious_undetermined (t : FactStatus) :
 @[legal_model] def art58_2_unitApplies (violation40 isUnit : FactStatus) : FactStatus :=
   violation40.and isUnit
 
-@[legal_auxiliary "第58条第2款法定罚款数额阈值"] def art58_2_individualNormalFineMinYuan : Nat := 5000
-@[legal_auxiliary "第58条第2款法定罚款数额阈值"] def art58_2_individualNormalFineMaxYuan : Nat := 20000
-@[legal_auxiliary "第58条第2款法定罚款数额阈值"] def art58_2_individualSeriousFineMinYuan : Nat := 20000
-@[legal_auxiliary "第58条第2款法定罚款数额阈值"] def art58_2_individualSeriousFineMaxYuan : Nat := 50000
-@[legal_auxiliary "第58条第2款法定罚款数额阈值"] def art58_2_unitFineMinYuan : Nat := 50000
-@[legal_auxiliary "第58条第2款法定罚款数额阈值"] def art58_2_unitFineMaxYuan : Nat := 200000
+@[legal_model] def art58_2_individualNormalFineMinYuan : Nat := 5000
+@[legal_model] def art58_2_individualNormalFineMaxYuan : Nat := 20000
+@[legal_model] def art58_2_individualSeriousFineMinYuan : Nat := 20000
+@[legal_model] def art58_2_individualSeriousFineMaxYuan : Nat := 50000
+@[legal_model] def art58_2_unitFineMinYuan : Nat := 50000
+@[legal_model] def art58_2_unitFineMaxYuan : Nat := 200000
 
 @[legal_model] def art58_2_individualNormalFineInRange (yuan : Nat) : Bool :=
   decide (art58_2_individualNormalFineMinYuan <= yuan && yuan <= art58_2_individualNormalFineMaxYuan)
@@ -302,6 +314,11 @@ theorem art57_2_serious_undetermined (t : FactStatus) :
   (art58_2_stopRestoreApplies, art58_2_individualNormalApplies, art58_2_individualSeriousApplies, art58_2_unitApplies,
    art58_2_individualNormalFineInRange, art58_2_individualSeriousFineInRange, art58_2_unitFineInRange)
 
+@[legal_model] def art58_2_thresholds := LegalModel.mk art58_2_Rule.reading
+  (art58_2_individualNormalFineMinYuan, art58_2_individualNormalFineMaxYuan,
+   art58_2_individualSeriousFineMinYuan, art58_2_individualSeriousFineMaxYuan,
+   art58_2_unitFineMinYuan, art58_2_unitFineMaxYuan)
+
 theorem art58_2_tier_iff (v u s : FactStatus) :
     (art58_2_individualNormalApplies v u s = .established ↔
       v = .established ∧ u = .negated ∧ s = .negated) ∧
@@ -322,7 +339,15 @@ theorem art58_2_tiers_exclusive (v u s : FactStatus) :
   cases v <;> cases u <;> cases s <;> decide
 
 /-- 金额边界：个人一般与严重档在20000元重叠，单位档下限50000元与个人严重档上限相接。 -/
-theorem art58_2_amount_boundaries :
+theorem art58_2_amount_boundaries (yuan : Nat) :
+    (art58_2_individualNormalFineInRange yuan = true ↔ 5000 ≤ yuan ∧ yuan ≤ 20000) ∧
+    (art58_2_individualSeriousFineInRange yuan = true ↔ 20000 ≤ yuan ∧ yuan ≤ 50000) ∧
+    (art58_2_unitFineInRange yuan = true ↔ 50000 ≤ yuan ∧ yuan ≤ 200000) := by
+  simp [art58_2_individualNormalFineInRange, art58_2_individualSeriousFineInRange,
+    art58_2_unitFineInRange]
+  exact ⟨Iff.rfl, Iff.rfl, Iff.rfl⟩
+
+example :
     art58_2_individualNormalFineInRange 4999 = false ∧
     art58_2_individualNormalFineInRange 5000 = true ∧
     art58_2_individualNormalFineInRange 20000 = true ∧
@@ -384,8 +409,19 @@ theorem toolConfiscation_boundary (tool : FactStatus) :
     toolConfiscationMayApply .established .undetermined = .undetermined := by
   cases tool <;> decide
 
-/-- 合成对照：同一未经批准的界河进入行为可同时触发第57条第2款与第58条第3款；收缴仍取决于工具事实。 -/
-theorem riverEntry_synthesis :
+/-- 界河违规成立时，其他违规事实不影响两款触发，权限状态随工具事实变化。 -/
+theorem riverEntry_synthesis (e a r i v39 v41 tool : FactStatus)
+    (h : boundaryRiverEntryViolation e a r i = .established) :
+    let v34 := boundaryRiverEntryViolation e a r i
+    art57_2_trigger v34 v41 = .established ∧
+    art58_3_trigger v34 v39 v41 = .established ∧
+    toolConfiscationMayApply (art58_3_trigger v34 v39 v41) tool = tool := by
+  dsimp only
+  rw [h]
+  cases tool <;> exact ⟨rfl, rfl, rfl⟩
+
+-- 合成对照：同一未经批准的界河进入行为可同时触发第57条第2款与第58条第3款；收缴仍取决于工具事实。
+example :
     let v34 := boundaryRiverEntryViolation .established .negated .established .established
     let v41 := (FactStatus.negated)
     art57_2_trigger v34 v41 = .established ∧
@@ -394,8 +430,21 @@ theorem riverEntry_synthesis :
     toolConfiscationMayApply (art58_3_trigger v34 .negated v41) .negated = .negated := by
   decide
 
-/-- 合成对照：近边无批永久性建筑（个人、非严重）触发责令停止/恢复原状与一般罚款档，不触发第57条第2款。 -/
-theorem construction_synthesis :
+/-- 第40条违规触发停止与恢复，罚款档取决于主体与情节；第57条第2款另查其触发事实。 -/
+theorem construction_synthesis (n b a u s v34 v41 : FactStatus)
+    (h : unauthorizedConstruction n b a = .established) :
+    let v40 := unauthorizedConstruction n b a
+    art58_2_stopRestoreApplies v40 = .established ∧
+    art58_2_individualNormalApplies v40 u s = u.not.and s.not ∧
+    art58_2_individualSeriousApplies v40 u s = u.not.and s ∧
+    art58_2_unitApplies v40 u = u ∧
+    art57_2_trigger v34 v41 = v34.or v41 := by
+  dsimp only
+  rw [h]
+  cases u <;> cases s <;> exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+-- 合成对照：近边无批永久性建筑（个人、非严重）触发责令停止/恢复原状与一般罚款档，第34条第2款与第41条违规均否定时不触发第57条第2款。
+example :
     let v40 := unauthorizedConstruction .established .established .negated
     art58_2_stopRestoreApplies v40 = .established ∧
     art58_2_individualNormalApplies v40 .negated .negated = .established ∧
