@@ -1,0 +1,21 @@
+---
+
+## 陆地国界附近禁止行为与行政处罚档次
+
+[《中华人民共和国陆地国界法》](http://www.npc.gov.cn/npc/c2/c30834/202110/t20211023_314278.html)（`cn_02_050`，2021-10-23 通过、公布，依第六十二条自 2022-01-01 施行）。
+模块 `CnLaw.Semantics.Constitutional.LandBorders.BorderViolations`，定理前缀 `CnLaw.Semantics.LandBorders.BorderViolations`。
+同一次行为分别核定进入/操控/建设/有害活动事实、批准或备案、报告与查验、情节严重、主体类型及工具事实。三值中，未核定不等于否定，否定仅针对该条所列要件。
+
+| 条款 | 可执行判断与边界 | 公开定理 |
+| --- | --- | --- |
+| 第34条第2款 | 进入界河（江、湖）活动须同时满足批准或备案、向公安机关报告、接受查验；进入成立而任一必经步骤被否定即构成本款违规，步骤未核定时合规与违规均未定。 | `boundaryRiverEntryCompliant_iff`、`boundaryRiverEntryViolation_iff`、`boundaryRiverEntry_boundary` |
+| 第39条第2款 | 陆地国界附近操控无人驾驶航空器或参照管理飞行器须经有关主管机关批准；无批准操控构成本款违规，已批准或不在附近不构成本款违规。 | `uavOperationViolation_iff`、`uav_approved_or_outside_not_violation` |
+| 第40条 | 未经有关主管部门批准在陆地国界附近修建永久性建筑物构成本条违规；已批准不构成本条违规。 | `unauthorizedConstruction_iff`、`construction_approved_not_violation` |
+| 第41条第1-2款 | 第1款禁止在陆地国界附近以列举或类似方式从事危害国家安全或影响我国与邻国友好关系的活动。第2款要求个人将打捞/捡拾的可疑漂流物、空飘物等及时上交，不得擅自处理；未及时上交或擅自处理之一成立即违规。 | `harmfulBorderActivity_iff`、`suspiciousItemViolation_iff`、`suspiciousItem_boundary` |
+| 第57条第2款 | 违反第34条第2款或第41条规定之一触发本款。一般情形为警告或2000元以下罚款；情节严重为5日以下拘留或2000元以上1万元以下罚款。情节严重未核定时两档均不确定。 | `art57_2_trigger_iff`、`art57_2_tier_iff`、`art57_2_tier_exclusive`、`art57_2_amount_boundaries`、`art57_2_serious_undetermined` |
+| 第58条第2款 | 违反第40条触发责令停止违法行为、恢复原状。个人/非单位一般档5000元以上2万元以下，严重档2万元以上5万元以下；单位档5万元以上20万元以下。 | `art58_2_stopRestore_iff`、`art58_2_tier_iff`、`art58_2_tiers_exclusive`、`art58_2_amount_boundaries` |
+| 第58条第3款 | 违反第34条第2款、第39条第2款或第41条之一，且工具用于实施该违规行为的，可以收缴工具；“还可以”为裁量权限，不等于必须收缴。 | `art58_3_trigger_iff`、`toolConfiscationMayApply_iff`、`toolConfiscation_boundary` |
+
+**合成对照。** 未经批准/备案进入界河活动但已向公安机关报告并接受查验：构成第34条第2款违规，可触发第57条第2款；工具用于实施该违规时可触发第58条第3款收缴权限，工具事实未核定则权限待定（`riverEntry_synthesis`）。未经批准在陆地国界附近修建永久性建筑物，责任主体为个人且情节非严重：触发责令停止/恢复原状与第58条第2款一般罚款档，不触发第57条第2款（`construction_synthesis`）。
+
+**边界与待复核。** 第57条第2款一般档“二千元以下”与严重档“二千元以上一万元以下”在2000元处数值重叠，属金额边界重合，档次选择仍取决于情节严重认定而非数额本身。第58条第2款个人一般档与严重档在20000元处重叠，单位档下限50000元与个人严重档上限相接。第58条第2款未对单位单列“情节严重”分档，也未在单位句重复“责令停止违法行为、恢复原状”，本模型按字面分列并保留解释空间。第39条第2款“模型航空器、三角翼、无人驾驶自由气球等的飞行活动，参照无人驾驶航空器管理”中的“等”及参照管理边界需结合主管部门规定外核。第41条第1款“等”方式与“危害国家安全或者影响我国与邻国友好关系”的认定需事实与执法认定。全国人大官网官方文本与 lexifina 镜像（`lexifina/china-law@8cfb75cf`）对所引条文逐字核对，正文文字一致；镜像文件在段落间有额外空行（格式差异），不构成异文。待独立法学复核。
