@@ -38,6 +38,10 @@ private def adjustmentAgrees (edit : Norm → Norm) : Option Bool := do
         .ofBool (closed == recess && executing && necessary && part)
 
 #guard adjustmentAgrees id == some true
+#guard adjustmentAgrees (fun r => {r with cond := []}) == none
+#guard adjustmentAgrees (fun r => {r with who := "全国人民代表大会"}) == none
+#guard adjustment npcOrgId .approve .stateBudget .established .established .established .established == .negated
+#guard adjustment npcscOrgId .change .stateBudget .established .established .established .established == .negated
 #guard adjustmentAgrees (fun r => {r with cond := ["在全国人民代表大会开会期间"]}) == some false
 #guard ["在执行过程中","必须","部分"].all fun word =>
   adjustmentAgrees (fun r => {r with what := r.what.replace word ""}) == none
@@ -85,4 +89,13 @@ private def revokeAgrees (quote : String) (expectedIssuer : Issuer) (edit : Norm
   (fun k => if k == .administrativeRegulation then .established else .undetermined) == .established
 #guard revocation npcscOrgId .stateCouncil .order
   (fun k => if k == .administrativeRegulation then .established else .negated) == .negated
+-- An independently evaluated OR over every admissible comparator, with
+-- inapplicable ranks set to established to expose accidental rank leakage.
+private def statuses := [FactStatus.established,.negated,.undetermined]
+#guard statuses.all fun c => statuses.all fun l => statuses.all fun a =>
+  let evidence := fun (k : Kind) => match k with
+    | .constitution => c | .law => l | .administrativeRegulation => a | _ => .established
+  revocation npcscOrgId .stateCouncil .decision evidence == c.or l &&
+    revocation npcscOrgId .provincialLevelStatePowerOrgan .resolution evidence == (c.or l).or a
+#guard revocation npcOrgId .stateCouncil .order (fun _ => .established) == .negated
 end NormSemanticsPilot.CommitteeReviewFixtures
