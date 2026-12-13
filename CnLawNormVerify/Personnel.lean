@@ -15,32 +15,70 @@ private def actorId : String → Option OrgId
 private def nominator : String → Option Nominator
   | "中华人民共和国主席" => some .president
   | "国务院总理" => some .premier
+  | "中央军事委员会主席" => some .militaryChair
   | _ => none
 
-private def officeName : Office → String
-  | .premier => "国务院总理"
-  | .supervisionDirector => "国家监察委员会主任"
+private def readOffice : String → Option Office
+  | "中华人民共和国主席" => some .president
+  | "副主席" => some .vicePresident
+  | "国务院总理" => some .premier
+  | "国务院副总理" | "副总理" => some .vicePremier
+  | "国务委员" => some .stateCouncillor
+  | "各部部长" => some .minister
+  | "各委员会主任" => some .commissionDirector
+  | "审计长" => some .auditorGeneral
+  | "秘书长" => some .secretaryGeneral
+  | "中央军事委员会主席" => some .militaryChair
+  | "中央军事委员会其他组成人员" => some .militaryMember
+  | "国家监察委员会主任" => some .supervisionDirector
+  | "最高人民法院院长" => some .courtPresident
+  | "最高人民检察院检察长" => some .procuratorGeneral
+  | _ => none
 
-private def clause (actor : OrgId) (office : Office) (s : String) : Option Power := do
-  let target := officeName office
-  if s == "选举" ++ target then return ⟨actor, .elect, office, none⟩
-  if let some offices := s.dropPrefix? "罢免" then
-    guard ((offices.toString.splitOn "、").contains target)
-    return ⟨actor, .remove, office, none⟩
+private def officeList (actor : OrgId) (action : Action) (who : Option Nominator)
+    (text : String) : Option (List Power) := do
+  -- Prefer a complete office name (including the 和 in 中华人民共和国).
+  -- Interpret a conjunction only if each member is itself a recognized office.
+  let groups ← (text.splitOn "、").mapM fun name => do
+    if let some office := readOffice name then return [office]
+    (name.splitOn "和").mapM readOffice
+  let offices := groups.flatten
+  return offices.map (fun office => ⟨actor, action, office, who⟩)
+
+private def clause (actor : OrgId) (s : String) : Option (List Power) := do
+  if let some offices := s.dropPrefix? "选举" then return ← officeList actor .elect none offices.toString
+  if let some offices := s.dropPrefix? "罢免" then return ← officeList actor .remove none offices.toString
   let some rest := s.dropPrefix? "根据" | none
   let [who, object] := rest.toString.splitOn "的提名，决定" | none
-  guard (object == target ++ "的人选")
-  return ⟨actor, .decideNominee, office, some (← nominator who)⟩
+  let some offices := object.dropSuffix? "的人选" | none
+  officeList actor .decideNominee (some (← nominator who)) offices.toString
 
-private def project (label : String) (office : Office) (rules : List Norm) : Option Power := do
+private def powers (label : String) (rules : List Norm) : Option (List Power) := do
   let [r] := rules.filter (fun r => r.quote.startsWith label) | none
   guard (r.kind == .power)
   let actor ← actorId r.who
-  let [p] := (r.what.splitOn "；").filterMap (clause actor office) | none
+  return (← (r.what.splitOn "；").mapM (clause actor)).flatten
+
+private def project (label : String) (office : Office) (rules : List Norm) : Option Power := do
+  let [p] := (← powers label rules).filter (fun p => decide (p.office = office)) | none
   return p
 
 private def source (article : Nat) :=
   lookup ⟨constitution.law, constitution.edition, ⟨article, 0⟩, "1"⟩ constitution
+
+-- The complete lists are checked, so losing or adding any office changes the result.
+private def families : List (String × String × List Office) :=
+  [("（四）", "（一）", [.president, .vicePresident]),
+   ("（五）", "（二）", [.premier, .vicePremier, .stateCouncillor, .minister,
+     .commissionDirector, .auditorGeneral, .secretaryGeneral]),
+   ("（六）", "（三）", [.militaryChair, .militaryMember]),
+   ("（七）", "（四）", [.supervisionDirector]),
+   ("（八）", "（五）", [.courtPresident]),
+   ("（九）", "（六）", [.procuratorGeneral])]
+
+#guard families.all fun (pick, dismiss, offices) =>
+  (source 62).agreesWith (powers pick) (offices.map selection) == some true &&
+  (source 63).agreesWith (powers dismiss) (offices.map removal) == some true
 
 #guard (source 62).agreesWith (project "（五）" .premier) (selection .premier) = some true ∧
     (source 62).agreesWith (project "（七）" .supervisionDirector) (selection .supervisionDirector) = some true ∧
@@ -71,5 +109,9 @@ private def withDecisionText (text : String) (rules : List Norm) :=
     (withDecisionText "决定国务院总理的人选" rs)) = none
 
 example : (selection .premier).nominationEvidence (fun _ => .undetermined) = .undetermined := rfl
+
+#guard (source 62).decode (fun rs => powers "（五）"
+    (withDecisionText "根据中华人民共和国主席的提名，决定国务院总理的人选；未解析的另一项职权" rs)) = none
+#guard (source 63).decode (powers "（七）") = none
 
 end NormSemanticsPilot.PersonnelFixtures
