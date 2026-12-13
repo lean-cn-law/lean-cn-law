@@ -51,6 +51,40 @@ example : ¬ minorityRepresentationSupported (fun _ : Unit => .undetermined) := 
   cases h ()
 example : minorityRepresentationSupported (fun _ : Unit => .established) := fun _ => rfl
 
+-- The National People's Congress is the institution receiving the deputies.
+-- Its Standing Committee distributes seats. The qualification for the floor
+-- remains an external fact. Read the two sentences together.
+open CnLaw.Semantics.OrganizationAuthority in
+private def scopedFloor (edition : String) (target : Option OrgId)
+    (edit : List Norm → List Norm) : Option Bool := do
+  let recipient ← target
+  let organ ← representation.decode fun rs => do
+    let [r] := rs.filter (fun r => r.kind == .definition) | none
+    guard (r.who == "全国人民代表大会" && r.what == "由省、自治区、直辖市、特别行政区和军队选出的代表组成")
+    return npcOrgId
+  let rules ← (lookup ⟨electoral.law, edition, ⟨18,0⟩, "1"⟩ electoral).decode (some ∘ edit)
+  let [allocation] := rules.filter (fun r => r.kind == .duty) | none
+  guard (rules.length == 2 && allocation.scope == "全国少数民族" &&
+    allocation.who == "全国人民代表大会常务委员会" && allocation.exc.isEmpty &&
+    allocation.cond.isEmpty && allocation.refs.isEmpty && allocation.when.isEmpty && allocation.amt.isEmpty &&
+    allocation.what == "参照各少数民族的人口数和分布等情况，分配给各省、自治区、直辖市的人民代表大会选出全国少数民族应选全国人民代表大会代表" &&
+    allocation.quote == "全国少数民族应选全国人民代表大会代表，由全国人民代表大会常务委员会参照各少数民族的人口数和分布等情况，分配给各省、自治区、直辖市的人民代表大会选出。")
+  let bound ← minimum rules
+  guard (bound == 1)
+  return organ == recipient
+
+open CnLaw.Semantics.OrganizationAuthority in
+#guard scopedFloor electoral.edition (some npcOrgId) id == some true
+open CnLaw.Semantics.OrganizationAuthority in
+#guard scopedFloor electoral.edition (some npcOrgId) List.reverse == some true
+open CnLaw.Semantics.OrganizationAuthority in
+#guard scopedFloor electoral.edition (some npcscOrgId) id == some false
+open CnLaw.Semantics.OrganizationAuthority in
+#guard scopedFloor "" (some npcOrgId) id == none
+#guard scopedFloor electoral.edition none id == none
+open CnLaw.Semantics.OrganizationAuthority in
+#guard scopedFloor electoral.edition (some npcOrgId) (List.filter (fun r => r.kind != .duty)) == none
+
 -- Synthetic only: two expressly stipulated, equally admissible readings, with
 -- distinct fixture source tags. Neither is asserted as an interpretation of Art. 59.
 private def reading (tag : String) (threshold : Nat) : Candidate Nat :=
