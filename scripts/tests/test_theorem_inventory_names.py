@@ -22,7 +22,7 @@ class TheoremInventoryTests(unittest.TestCase):
                 self.assertEqual(collect_declared_theorems([path]), expected)
 
     def test_attribute_spacing(self):
-        for gap in (" ", ""):
+        for gap in (" ", "", "\t", "\n"):
             with self.subTest(gap=gap):
                 self.check_names(f"@[simp]{gap}theorem probe : (1 : Nat) = 1 := rfl\n", {"probe"})
 
@@ -36,4 +36,17 @@ class TheoremInventoryTests(unittest.TestCase):
             "theorem Outer.qualified : True := trivial\n"
             "theorem valid₂ : True := trivial\ntheorem «two words» : True := trivial\n",
             {"Outer.Inner.nested", "Outer.qualified", "valid₂", "«two words»"},
+        )
+
+    def test_scoped_visibility_and_token_boundaries(self):
+        self.check_names(
+            "namespace/- gap -/Outer\n"
+            "section Local\n"
+            "@[simp]private theorem hidden : True := trivial\n"
+            "private/- gap -/theorem hidden' : True := trivial\n"
+            "/- @[simp]theorem fake : True := trivial -/\n"
+            "theorem/- gap -/visible : True := trivial\n"
+            "@[simp]protected theorem other : True := trivial\n"
+            "end Local\nend Outer\n",
+            {"Outer.visible", "Outer.other"},
         )

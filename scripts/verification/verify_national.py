@@ -25,6 +25,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from sync_registry import scan_public_theorems_in_source  # noqa: E402
 from verify import (  # noqa: E402
     lean_cmd,
     lean_file_path,
@@ -73,29 +74,11 @@ def check_purity(files: list[pathlib.Path]) -> None:
 
 def collect_declared_theorems(files: list[pathlib.Path]) -> set[str]:
     """Fast offline helper for generator/unit-test use; live verification uses Lean's native inventory."""
-    ns_re = re.compile(r"^\s*namespace\s+([A-Za-z0-9_.]+)\s*$")
-    end_re = re.compile(r"^\s*end\s+([A-Za-z0-9_.]+)\s*$")
-    thm_re = re.compile(r"^\s*(?:(?:protected|noncomputable|@\[[^\]]*\])\s+)*theorem\s+([A-Za-z_][A-Za-z0-9_']*)\b")
     found: set[str] = set()
     for path in files:
         if path.name == "AxiomAudit.lean":
             continue
-        cleaned = strip_lean_comments_and_strings(path.read_text(encoding="utf-8"))
-        ns_stack: list[str] = []
-        for line in cleaned.splitlines():
-            m_ns = ns_re.match(line)
-            if m_ns:
-                ns_stack.append(m_ns.group(1))
-                continue
-            m_end = end_re.match(line)
-            if m_end and ns_stack and m_end.group(1) == ns_stack[-1]:
-                ns_stack.pop()
-                continue
-            m_thm = thm_re.match(line)
-            if m_thm:
-                prefix = ".".join(ns_stack)
-                name = f"{prefix}.{m_thm.group(1)}" if prefix else m_thm.group(1)
-                found.add(name)
+        found.update(scan_public_theorems_in_source(path.read_text(encoding="utf-8")))
     return found
 
 
