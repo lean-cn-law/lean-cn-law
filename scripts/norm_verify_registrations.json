@@ -288,7 +288,9 @@
         "CnLaw.Semantics.Constitution.LocalOrgans",
         "CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers",
         "CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation",
-        "CnLaw.Semantics.Constitution.CouncilAdministration"
+        "CnLaw.Semantics.Constitution.CouncilAdministration",
+        "CnLaw.Semantics.Constitution.Presidency",
+        "CnLaw.Semantics.Constitution.CentralMilitaryCommission"
       ]
     },
     {

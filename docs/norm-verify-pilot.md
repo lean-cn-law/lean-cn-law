@@ -145,4 +145,4 @@ def standingCommitteeScope : CnLawNormVerify.ScopeBinding Level where
 
 旧作者接口迁移（第97–100条）：地方机关三个正式专题文件均已移除 Norm 字段及 Snapshot 操作，原有核验转入审核来源且生成入口仍调用原有登记。新声明 `indirectElectionScope`、`directElectionScope`、`electionMattersScope`、`currentTermBinding`、`budgetScope`、`provincialLegislationScope`、`cityLegislationScope` 提供原条文和类型化期望。`ValueBinding` 与 `compareReviewedValue` 可核验经审查的单值（本例届期），缺字段或缺记录待定。第99条各合取条件原有行为回归继续运行，具体事实与个案合法性仍需相应证据。这是地方机关组的迁移，不代表全仓旧接口已清理。
 
-经检查仍在宪法正式模型操作 Norm 的11个文件：CentralMilitaryCommission、Presidency；全国人大 CommitteeDecisions、CommitteeDistinctions、CommitteeLists、CommitteePersonnel、CommitteeReview、CommitteeWork、DeputyMandate、DeputyProtection、MotionsAndQuestions。国务院四个正式模型的旧接口已迁往审核侧，名单、明列职权、行政区划和部门负责人等期望以 ScopeBinding 表达；旧回归登记及其实际正反输入保留。逐批移除剩余旧作者接口时保留审核侧回归。
+经检查仍在宪法正式模型操作 Norm 的9个文件：全国人大 CommitteeDecisions、CommitteeDistinctions、CommitteeLists、CommitteePersonnel、CommitteeReview、CommitteeWork、DeputyMandate、DeputyProtection、MotionsAndQuestions。国务院四个正式模型、国家主席及中央军委的旧接口已迁往审核侧，名单、明列职权、行政区划和部门负责人等期望以 ScopeBinding 表达；旧回归登记及其实际正反输入保留。逐批移除剩余旧作者接口时保留审核侧回归。
