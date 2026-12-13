@@ -89,6 +89,38 @@ example (necessary : Bool) (n total : Nat) (h : 0 < total) (le : n ≤ total) :
 example : extraordinaryGround false 20 100 ∧ ¬ extraordinaryGround false 19 100 ∧
     extraordinaryGround true 0 100 := by simp [extraordinaryGround]
 
+-- Audit the connective independently of condition count. These are the two
+-- reviewed grounds of 61(1); an unreviewed expression has no projection.
+private def sessionConnective (conditions : List String) : Option (Bool → Bool → Bool) :=
+  let necessity := "全国人民代表大会常务委员会认为必要"
+  let proposal := "有五分之一以上的全国人民代表大会代表提议"
+  match conditions with
+  | [a, b] =>
+    if (a == necessity && b == "或者" ++ proposal) || (a == proposal && b == "或者" ++ necessity)
+    then some (· || ·)
+    else if (a == necessity && b == "并且" ++ proposal) || (a == proposal && b == "并且" ++ necessity)
+    then some (· && ·)
+    else none
+  | _ => none
+
+private def compareSessionGrounds (edit : List String → List String) : Option Bool :=
+  (source 61 "1").decode fun rules => do
+    let [r] := rules.filter (fun x => x.kind == .procedure &&
+      x.what == "临时召集全国人民代表大会会议") | none
+    guard (r.who == "全国人民代表大会常务委员会")
+    let op ← sessionConnective (edit r.cond)
+    return [false, true].all fun necessary => [false, true].all fun qualifies =>
+      let count := if qualifies then 1 else 0
+      op necessary qualifies == @decide (extraordinaryGround necessary count 5) (by unfold extraordinaryGround; infer_instance)
+
+#guard compareSessionGrounds id == some true
+#guard compareSessionGrounds (fun xs => xs.map (·.replace "或者" "并且")) == some false
+#guard compareSessionGrounds (fun xs => match xs with
+  | [a, b] => [(b.dropPrefix "或者").toString, "或者" ++ a]
+  | _ => xs) == some true
+#guard compareSessionGrounds (·.take 1) == none
+#guard compareSessionGrounds (· ++ ["另有条件"]) == none
+
 -- The extractor preserved the vote in the quotation but omitted it from cond/amt.
 -- Only the reviewed quotation can supply this missing component.
 private def extensionEvidence (readQuote : Bool) (rules : List Norm) : Option (OrgId × Bool × Nat × Nat) := do
