@@ -135,7 +135,7 @@ The generator verifies that the registered evidence can be located in the origin
 ## 2. Development Environment & Verification Pipeline
 
 - **Pinned Lean Toolchain**: See [`lean-toolchain`](../../lean-toolchain) (pure Lean 4 `v4.36.0`, no Mathlib; must stay UTF-8 without BOM and LF `\n`).
-- **Python**: Python 3.10+ (all core scripts use the Python standard library only).
+- **Python**: Python 3.10+ (CI uses 3.12).
 - **Windows / WSL Note**: On Windows development machines where Lean runs inside WSL (`~/.elan/bin`), run the full verification below as one process to avoid Lake lock contention. **Never run concurrent `lake build` processes.**
 
 Before committing on a topic branch or marking its PR ready, install the pinned Z3 dependency and run full verification from the repository root. Replace `<base-ref>` with the local commit or ref you want to compare the changes against.
@@ -394,10 +394,29 @@ Call `Coverage.readComplete` on its own to check read coverage. It requires `ok`
 
 ### 1. Official Agent Skills Suite (`.agents/skills/`)
 
-The repository hosts six modular `SKILL.md` specifications under [`.agents/skills/`](../../.agents/skills/README.md) (`lean-cn-law-start`, `lean-cn-law-legal-review`, `lean-cn-law-formalize`, `lean-cn-law-domain-lead`, `lean-cn-law-pr-review`, and `lean-cn-law-governance-rsi`). They encode our verification pipeline, Project #1 claiming rules, zero-conflict topic-PR layout, and 3-track audit checklist directly into agent-executable workflows:
+Use the [three-sentence prompt](../../CONTRIBUTING_EN.md) or run the [entry skill](../../.agents/skills/lean-cn-law-start/SKILL.md). Keep its [replay cases](../../.agents/skills/README.md) current when commands, paths or rules change.
 
-- Any contributor can paste the 3-sentence prompt from [`CONTRIBUTING_EN.md`](../../CONTRIBUTING_EN.md) into Claude Code, Codex, Cursor, Antigravity, OpenCode, WorkBuddy, or Qianwen to enter the triage flow immediately.
-- Whenever directory conventions, verification scripts, or review policies evolve, update the affected `.agents/skills/*/SKILL.md` files in the same change or follow-up PR so AI workflows never drift from repository reality.
+- `python scripts/contribution_brief.py` uses local roadmap checkboxes and the review portal's deduplicated inputs. It returns up to three examples per selected statute and question type. It skips closed and claimed records unless reopened. Check prior objections first. `--focus 劳动` filters local examples by department, title or ID. Reuse the reported `--seed` to repeat tie-breaking with identical data.
+- Add `--live` to read open issues, PRs (including drafts), Discussions and Project #1 using the current GitHub credentials. Each feed reports its scan count and active entries or `unavailable`. Offline or missing data leaves ownership unknown. The tool writes nothing. Check full threads, replies, project descriptions, active diffs and recent merges before claiming work.
+- Turn a question into a test. For premises, contrast two sets of assumptions. For pairs, compare the actor, trigger and exception. For amounts, test equality and adjacent values. For references, check the source and target editions. Verify the source text and the model separately. Reuse a related PR or thread if it already covers the task.
+- `--focus` also narrows the displayed GitHub titles. Use `--json` for all active entries and metadata. A past request for changes can already be addressed. Check merged reviews too, e.g. `gh pr view 1730 -R lean-cn-law/lean-cn-law --json reviews,comments,files`.
+
+#### Batch preparation with legal AI, MCP or a knowledge base
+
+Ask an assistant to run these commands. Between them use an authorized retrieval tool to prepare `build/results.jsonl`. The script works offline. Select a field, statute or ID using `--focus`. Use `--kind premises|pairs|arithmetic|references` to select one group and `--offset 3` for the next batch on the same checkout.
+
+```sh
+python scripts/review_exchange.py export --focus 劳动合同法 --limit 3 -o build/questions.jsonl
+python scripts/review_exchange.py import build/questions.jsonl build/results.jsonl --tool "示例工具 2026-12-13" -o build/notes.json
+```
+
+Return one UTF-8 JSON object per question, copying its exact `id` and `key`. Choose an `assessment` from that question’s `choices` keys. In `reason`, explain a premise that changes the outcome or ask a specific question. Each string in `sources` should identify a public provision, edition and official source. With no supporting source, use `unknown` and an empty list. Keep private facts and proprietary text out of the exchange.
+
+```json
+{"id":"<id>","key":"<key>","assessment":"unknown","reason":"请核对例外条款在该日期是否生效。","sources":[]}
+```
+
+Use a fresh output path and the actual tool name and retrieval date. Missing, duplicate, changed or unavailable questions invalidate the batch. Results can arrive in any order. Import `notes.json` in the [pilot](https://lean-cn-law.com/en/pilot.html). Check the cited sources, editions and exceptions yourself. Machine notes appear separately and leave your answers blank. Export before leaving. See the [review guide](../review/README.md) for public feedback and attribution.
 
 ### 2. The No-Hiding Rule
 
@@ -537,7 +556,7 @@ gh project item-edit --id "$draft" --title "[PR #$pr] $original" --body "$(cat u
 check_card
 ```
 
-Recheck the PR and card on follow-up. Verify the number, links in both directions and latest commit. Run `set_choice Status 'Legal Review / 待法学复核'` once awaiting doctrinal review, or keep `In Progress / 进行中` during engineering review. After merge, run `set_choice Status 'Done / 已完成'` and verify with `check_card`. Investigate a closed, unmerged PR before changing status.
+Recheck the PR and card on follow-up. Verify the number, links in both directions and latest commit. Run `set_choice Status 'Legal Review / 待法学复核'` once awaiting doctrinal review, or keep `In Progress / 进行中` during engineering review. Keep unresolved legal questions in Legal Review even after merge. Once the change is merged and all acceptance and review items are settled, run `set_choice Status 'Done / 已完成'` and verify with `check_card`. Investigate a closed, unmerged PR before changing status.
 
 ### Exact Rationals, Pro-Rata Distribution, and Priority Waterfalls (Issue #1313)
 
