@@ -6,6 +6,9 @@ abbrev Day := DatedReference.Day
 
 abbrev EndReason := DatedReference.EndReason
 
+/-- 限定规则已经核验的版本集合；不会创建新的法律版本身份。 -/
+abbrev Selection {α : Type} (editions : List α) := { e : α // e ∈ editions }
+
 structure Version where
   instrument : String
   corpusId : String
@@ -13,6 +16,10 @@ structure Version where
   firstDay : Day
   ending : Option (Day × EndReason)
   deriving Repr, DecidableEq
+
+/-- 组合已固定版本的摘要与条款地址；地址存在性仍须核验相应正文。 -/
+def Version.position (v : Version) (article : ArticleId) (path : StructuralPath) : TextPosition :=
+  ⟨v.corpusId, v.sha256, article, path⟩
 
 inductive State where
   | notYetInForce | inForce | ended (reason : EndReason)

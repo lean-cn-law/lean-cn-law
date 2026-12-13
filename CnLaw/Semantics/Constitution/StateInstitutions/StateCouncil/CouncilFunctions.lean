@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 
@@ -25,7 +26,8 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 -/
 
 /-- 只建模1982、2004及2018的明列字样；版本选择由相关法源确定，其他历史版本不在此默认外推。 -/
-@[legal_model] inductive Edition where | enacted1982 | amended2004 | amended2018 deriving DecidableEq, Repr
+@[legal_auxiliary "复用统一宪法版别身份；不另定义版本或扩大本专题已核对范围"]
+abbrev Edition := CnLaw.Semantics.Constitution.ScopedEdition [.enacted1982, .amended2004, .amended2018]
 
 /-- 国务院第89条明列动作和事项的共用表示；跨版构造子全集不是某一版的授权全集。 -/
 @[legal_model] inductive Function where

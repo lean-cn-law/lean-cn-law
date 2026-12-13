@@ -56,6 +56,8 @@ description: "Autonomous roadmap delivery for lean-cn-law. Choose an unblocked b
 4. 不同版条号或内容变化时，分别保留各版原文及定位，必要时关联修正案。若模式相同应共用计算而非复制模型；类型全集不等于每版实际适用范围。历史正文或修正案重构不能冒充该版本真实结构化 Norm。
 5. 无 Norm 或登记未完成是待核验状态，不阻止依法先建模。不要编造编号、日期、引句或假的快照以取得通过。
 
+跨版本建模先复用 `Kernel.Edition` 的版本、已核实范围（`Selection`）及修正事件结构。同一法律的版别身份和正文元数据集中供各专题引用；同一条文读法共用模型，仅变更经核实的参数。缺少版本证据时限制输入或保留待定，不能把未核验版本套入现行模型。条款沿革区分明确新增/删除与未记录；有正文摘要时用内核已固定的文本地址，不另建专题版别对象。
+
 #### C. 每项法律模型要经解释层关联
 
 使用 `CnLaw.Kernel.LegalModel.Attributes`，以直接 `@[legal_model] def … : LegalModel α`（或 `LegalModel.mk`）把实际模型值与 `Interpretation.Reading LawSource.SourceText` 关联。不得只在注释写条号、单独登记无关期望值或使用已经移除的旧绑定包装/属性；实质类型和辅助判断应被直接关联所引用。
