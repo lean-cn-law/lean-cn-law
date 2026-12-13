@@ -2,12 +2,13 @@
 
 ### 1. Legal sources and versions
 
-- Law ID: `property_service_interp`.
+- Corpus key / pending source key: `property_service_interp` (not a registered national-catalog ID).
 - Title: SPC Interpretation on the Application of Law
   in Property Service Disputes.
 - Coverage: Article 5, paragraphs 1 and 2.
-- Original interpretation: Fa Shi [2009] No. 8,
-  adopted on 2009-04-20, effective on 2009-10-01,
+- Original interpretation: SPC Interpretation on the Specific Application of Law
+  in Property Service Disputes (最高人民法院关于审理物业服务纠纷案件具体应用法律若干问题的解释),
+  Fa Shi [2009] No. 8, adopted on 2009-04-20, effective on 2009-10-01,
   formerly Article 13.
 - Amendment: Fa Shi [2020] No. 17,
   adopted on 2020-12-23, promulgated on 2020-12-29,
@@ -20,14 +21,14 @@
 Official sources:
 
 1. Original interpretation:
-   https://www.court.gov.cn/fabu/xiangqing/67.html
+   https://www.court.gov.cn/zixun/xiangqing/67.html
 2. Amendment decision:
    https://www.court.gov.cn/zixun/xiangqing/282621.html
 3. Civil Code of the People's Republic of China:
    https://www.court.gov.cn/zixun/xiangqing/233181.html
 4. SPC Provisions on the Temporal Effect of the Civil Code,
    Fa Shi [2020] No. 15:
-   https://www.court.gov.cn/zixun/xiangqing/282051.html
+   https://www.court.gov.cn/shenpan/xiangqing/282051.html
 
 The corpus records 2021-01-01 as
 the effective date of the amended version.
@@ -350,3 +351,103 @@ are not used to infer finality or retrial dates.
 
 All boundary examples in this module are synthetic
 normative tests, not actual judgment replays.
+
+### 9. Versioned sources, readings and actual model bindings (architecture revision)
+
+This revision changes source and model associations only. Existing exclusion
+results, evidence branches, theorems, comparison domain and candidate statuses
+are retained. The current provision is Article 5; the historical one is Article 13.
+
+| Source object | Edition locator (version date, not effective date) | Text location |
+|---|---|---|
+| `art5CommencementSource` | Pending `property_service_interp` / 2020-12-23 | Article 5(1) |
+| `art5ExclusionSource` | Pending `property_service_interp` / 2020-12-23 | Article 5(2) |
+| `formerArt13CommencementSource` | Pending `property_service_interp` / 2009-04-20 | Former Article 13(1) |
+| `formerArt13ExclusionSource` | Pending `property_service_interp` / 2009-04-20 | Former Article 13(2) |
+| `amendmentCommencementSource` | Pending `spc_2020_amendment_17` / 2020-12-23 | Final unnumbered commencement sentence of the amending decision |
+| `codeFinalitySource` | Pending `civil_code_time_effect` / 2020-12-14 | Article 5(1) |
+| `codeCommencementSource` | Registered `cn_03_001` / 2020-05-28 | First sentence of Article 1260(1) |
+
+A corpus key in `corpus/manifest.json` is not a national extraction-catalog
+registration. `scripts/generation/build_norm_verify.py` uses
+`reports/national_300_skeleton_index.json`. The property interpretation is not
+registered in that national index. All four property interpretation sources use
+`.pending "property_service_interp" "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释"`.
+The shared identity and revised official title do not merge the editions:
+revised Article 5 is dated 2020-12-23, whereas former Article 13 is dated
+2009-04-20 and its original official title included 具体应用 (specific application).
+Pending registration does not mean that the norm is ineffective, and does not
+alter the original candidate IDs, scope, status or exclusion results.
+
+The amending decision is a separate instrument, using pending identity
+`spc_2020_amendment_17` and its actual title rather than inventing a registered ID.
+Base 0 of `ArticleId` and paragraph locator `body` locate its unnumbered commencement
+sentence; this is not an assertion of an Article 0. Former Article 13 is historical
+support, not a replacement for the current Article 5 number. Both editions and
+the amendment commencement sentence were checked verbatim. The consolidated revised
+text is also reproduced by the Shandong courts:
+https://www.sdcourt.gov.cn/bzzhfy/373858/373864/6722096/index.html .
+Article 5(1) of the Civil Code temporal-effect provisions (Fa Shi [2020] No. 15)
+retains its separate 2020-12-14 edition and uses the pending corpus key
+`civil_code_time_effect` with its official title, without asserting national-catalog
+registration in the absence of evidence. The Civil Code uses the national key
+`.registered "cn_03_001"`, edition 2020-05-28; `codeCommencementSource` quotes only
+the first sentence of Article 1260(1), not its subsequent enumeration of repealed laws.
+The corpus shard key for supplementary provisions is not a national law ID.
+
+| Actual `LegalModel` binding | Reading and boundary |
+|---|---|
+| `originalCommencementModel` → `originalEffective` | Article 5(1) retains the 2009 threshold, supported by former Article 13 |
+| `textPeriodModel` → `revisedEffective`, `textPeriodAt` | Amendment commences in 2021; calendar observation periods only |
+| `routeConditionsModel` → `qualifies`, `routeAt` | Two temporal conditions and verified dates; unknown or inconsistent evidence retained |
+| `art5Model` → `art5`, `retrialActionScreen` | Either procedural route suffices; actual `merge` is unchanged |
+| `mainLawFinalityModel` → `preCodeFinalFlag` | Independent 2021 main-law finality premise, not retrial eligibility |
+| `meritsGateModel` → `meritsGate` | Non-trigger does not imply applicability; external legal basis checked separately |
+| `inclusiveReadingModel` → `inclusiveCandidate` | Existing unverified candidate including commencement day |
+| `strictAfterReadingModel` → `routeStrictAfter`, `strictAfterDiagnostic`, `strictAfterCandidate` | Existing unverified strict-after comparison |
+| `resetReadingModel` → `amendmentResetDiagnostic`, `resetCandidate` | Existing counterfactual, not a current reading |
+| `retrialActionsModel`, `retrialActionAdapter` | Two expressly named actions and shared abstractions, not a grant of procedural authority |
+| `exclusionEffectModel` | Corresponding values for the express exclusion at both screening layers |
+
+Each `expected` carries an actual judgment function, candidate, date or typed
+source slice, not a parallel string-based rule. `RetrialRecord`, `comparisonDomain`
+and the candidate constructor are associated through the actual candidates. The
+substantive date, evidence, screening and downstream representations and intermediate
+functions retain `legal_model` classification. The original theorem statements still
+refer to the actual functions or typed candidates; proof-body-only references do not
+substitute for statement-level associations.
+
+#### 9.1 Express statutory actions and non-actions
+
+| Exact Article 5(2) phrase | `RetrialAction` | Shared action |
+|---|---|---|
+| 当事人申请再审 (party applies for retrial) | `partyApplication` | `request` |
+| 按照审判监督程序决定再审 (decision to retry under adjudication supervision) | `supervisoryDecision` | `decide` |
+
+`retrialActionsMapping` maps each item to `retrialActionsModel.expected`;
+`retrialActionAdapter` uses the identical Article 5(2) source. Adjudication supervision
+is the procedural context of the latter action, not an additional independent power
+to supervise. `retrialActionScreen` uses the existing `routeAt`; the universal theorem
+`retrial_action_screen_aggregate` establishes equality of the two typed routes'
+aggregation with the original `art5`, without a parallel rule engine.
+
+`DayEvidence`, `Screen`, `TextPeriod` and `MeritsGate` are substantive non-action
+types. `exclusionEffectMapping` maps 不适用本解释 (the interpretation does not apply)
+to the same exclusion effect at `Screen.excluded` and `MeritsGate.blockedByArt5`,
+not an invented statutory enumeration. The remaining constructors are evidence
+states, derived calendar periods or review workflow states, with individual
+`legal_auxiliary` reasons; no entire substantive type, rule function or original
+proof is marked auxiliary.
+
+#### 9.2 Original counterexamples and interpretive disagreements preserved
+
+S1: with application on 2009-10-02 and no supervisory decision, finality on
+2009-09-30 triggers exclusion, whereas finality on 2009-10-01 does not; the same
+contrast is checked through `art5Model.expected.1`. S2: each retrial action on
+2009-10-01 triggers exclusion, checked separately through the typed routes of
+`art5Model.expected.2`. The separate main-law premise is checked for 2020-12-31
+and 2021-01-01. The original `commencement_day_disagreement`,
+`amendment_reset_disagreement`, `comparison_candidates_not_current` and candidate
+IDs `property-temporal-inclusive`, `property-temporal-strict-after`,
+`property-temporal-reset` are retained. This revision changes no legal adoption
+status and does not present synthetic tests as actual judgments.

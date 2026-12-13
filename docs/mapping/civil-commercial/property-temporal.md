@@ -2,11 +2,11 @@
 
 ### 1. 法源与版本
 
-- 法源 ID：`property_service_interp`
+- 语料键／待登记法源键：`property_service_interp`（非全国库已登记 ID）
 - 法律名称：《最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释》
 - 覆盖条文：第5条第1、2款。
-- 原解释：法释〔2009〕8号，2009-04-20通过，
-  2009-10-01施行，原第13条。
+- 原解释：《最高人民法院关于审理物业服务纠纷案件具体应用法律若干问题的解释》，
+  法释〔2009〕8号，2009-04-20通过，2009-10-01施行，原第13条。
 - 修改决定：法释〔2020〕17号，2020-12-23通过，
   2020-12-29公布，2021-01-01施行。
 - 固定语料：`corpus/property_service_interp.md`。
@@ -17,14 +17,14 @@
 官方来源：
 
 1. 原司法解释：
-   https://www.court.gov.cn/fabu/xiangqing/67.html
+   https://www.court.gov.cn/zixun/xiangqing/67.html
 2. 2020年修改决定：
    https://www.court.gov.cn/zixun/xiangqing/282621.html
 3. 《中华人民共和国民法典》：
    https://www.court.gov.cn/zixun/xiangqing/233181.html
 4. 法释〔2020〕15号《最高人民法院关于适用
    〈中华人民共和国民法典〉时间效力的若干规定》：
-   https://www.court.gov.cn/zixun/xiangqing/282051.html
+   https://www.court.gov.cn/shenpan/xiangqing/282051.html
 
 语料清单将2020修正版本标记为2021-01-01生效。
 原第13条经条文顺序调整成为第5条，保留2009-10-01
@@ -310,3 +310,87 @@
 
 本模块的边界算例均为合成规范测试，
 不标记为真实案例回放。
+
+### 9. 版本化法源、解释和实际模型绑定（架构返修）
+
+本节仅迁移法源与模型的关联，不改变既有排除结果、证据分支、定理、
+比较域或解释候选状态。现行条号为第5条，历史条号为第13条。
+
+| 法源对象 | 版本定位（版本日，不是生效日） | 原文位置 |
+|---|---|---|
+| `art5CommencementSource` | 待登记 `property_service_interp` / 2020-12-23 | 第5条第1款 |
+| `art5ExclusionSource` | 待登记 `property_service_interp` / 2020-12-23 | 第5条第2款 |
+| `formerArt13CommencementSource` | 待登记 `property_service_interp` / 2009-04-20 | 原第13条第1款 |
+| `formerArt13ExclusionSource` | 待登记 `property_service_interp` / 2009-04-20 | 原第13条第2款 |
+| `amendmentCommencementSource` | 待登记 `spc_2020_amendment_17` / 2020-12-23 | 修改决定末尾无条号施行句 |
+| `codeFinalitySource` | 待登记 `civil_code_time_effect` / 2020-12-14 | 第5条第1款 |
+| `codeCommencementSource` | 已登记 `cn_03_001` / 2020-05-28 | 第1260条第1款首句 |
+
+全国抽取登记与 `corpus/manifest.json` 的语料键不是同一概念；
+`scripts/generation/build_norm_verify.py` 使用 `reports/national_300_skeleton_index.json`。
+本解释尚未在该全国索引登记，四个物业解释法源统一使用
+`.pending "property_service_interp" "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释"`。
+此共同身份键与修正后的正式法名不合并版别：修正第5条为2020-12-23，
+原第13条为2009-04-20，后者原正式法名含“具体应用”。待登记不代表规范失效，
+也不改变解释候选的原 ID、适用域、状态或排除效果。
+
+修改决定是独立法源，使用待登记身份 `spc_2020_amendment_17` 与真实法名，
+不假造已登记编号；无条号施行句采用 `ArticleId` 基号0、款定位 `body`，
+这不是“第0条”。原第13条仅作为历史依据，不参与现行第5条的条号替换。
+两版条文与修改决定施行句逐字核对；修正文本亦见山东法院转载的官方修正文本：
+https://www.sdcourt.gov.cn/bzzhfy/373858/373864/6722096/index.html 。
+民法典时间效力规定（法释〔2020〕15号）第5条第1款保留独立版别2020-12-14，
+使用待登记语料键 `civil_code_time_effect` 与真实法名；没有全国索引登记证据时
+不声称其已登记。民法典以全国库键 `.registered "cn_03_001"`、版别2020-05-28
+定位第1260条第1款首句，不使用附则分片语料键冒充全国库法源 ID，
+也不把后续废止法律名单纳入本模块。
+
+| `LegalModel` 实际绑定 | 主要解释及边界 |
+|---|---|
+| `originalCommencementModel` → `originalEffective` | 第5条第1款保留2009年界限，原第13条佐证 |
+| `textPeriodModel` → `revisedEffective`, `textPeriodAt` | 修正决定2021年施行；只划分文本观察区间 |
+| `routeConditionsModel` → `qualifies`, `routeAt` | 两个时间条件与已核实日期；未知、矛盾证据保留 |
+| `art5Model` → `art5`, `retrialActionScreen` | 两条路径择一；实际 `merge` 聚合不变 |
+| `mainLawFinalityModel` → `preCodeFinalFlag` | 主法独立2021年终审前提，不判再审资格 |
+| `meritsGateModel` → `meritsGate` | 不触发不等于当然适用；外部依据独立审查 |
+| `inclusiveReadingModel` → `inclusiveCandidate` | 原未核验候选，施行当日纳入 |
+| `strictAfterReadingModel` → `routeStrictAfter`, `strictAfterDiagnostic`, `strictAfterCandidate` | 原未核验候选，施行当日严格晚于对照 |
+| `resetReadingModel` → `amendmentResetDiagnostic`, `resetCandidate` | 原反事实候选，2021年重置并非现行解释 |
+| `retrialActionsModel`, `retrialActionAdapter` | 两种明列动作及共享抽象动作，不授予程序权限 |
+| `exclusionEffectModel` | 明文排除效果在筛查与下游入口的对应值 |
+
+所有绑定的 `expected` 是实际判断函数、候选解释、日期或类型化原文切片，
+不是字符串版的平行判断。`RetrialRecord`、`comparisonDomain`、候选构造函数
+经上述真实候选解释关联；日期、证据、筛查和下游入口类型及中间函数保留
+`legal_model` 分类。原定理的命题仍直接引用实际函数或类型化候选，未以证明体
+中加入无关绑定代替命题关联。
+
+#### 9.1 法定动作明列与非动作
+
+| 第5条第2款原文词组 | `RetrialAction` | 共享动作 |
+|---|---|---|
+| 当事人申请再审 | `partyApplication` | `request` |
+| 按照审判监督程序决定再审 | `supervisoryDecision` | `decide` |
+
+`retrialActionsMapping` 逐项对应 `retrialActionsModel.expected`；
+`retrialActionAdapter` 引用完全相同的第5条第2款法源。审判监督程序是后者的
+程序语境，不额外解释为独立监督权。`retrialActionScreen` 使用原有 `routeAt`；
+全称定理 `retrial_action_screen_aggregate` 证明两条类型化路径的聚合等于
+原 `art5`，未新增平行规则引擎。
+
+`DayEvidence`、`Screen`、`TextPeriod`、`MeritsGate` 为非动作实质类型。
+`exclusionEffectMapping` 将“不适用本解释”对应到 `Screen.excluded` 和
+`MeritsGate.blockedByArt5` 的同一排除效果；并非另造法定列举。
+其余构造子仅为证据状态、计算派生的时间区间及复核流程状态，逐项说明
+`legal_auxiliary` 分类理由；不把整个实质类型、规则函数或原证明标为辅助。
+
+#### 9.2 原反例及解释分歧保持
+
+S1：固定2009-10-02申请再审、无审监决定，2009-09-30终审为排除，
+2009-10-01终审为不触发；通过绑定 `art5Model.expected.1` 再检查同一对照。
+S2：两类再审行为分别在2009-10-01触发排除；通过 `art5Model.expected.2`
+分别检查两个类型化路径。主法日期前提单独检查2020-12-31及2021-01-01。
+原 `commencement_day_disagreement`、`amendment_reset_disagreement`、
+`comparison_candidates_not_current` 以及原候选 ID `property-temporal-inclusive`、
+`property-temporal-strict-after`、`property-temporal-reset` 均保留。
+本次不变更法学采纳状态，不将合成测试标作真实案例。
