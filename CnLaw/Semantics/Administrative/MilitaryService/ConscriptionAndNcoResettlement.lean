@@ -87,8 +87,8 @@ theorem registration_year_unique (b y₁ y₂ : Nat)
   simp [mustRegisterIn] at h₁ h₂
   omega
 
-/-- 临界见证：2008 年出生（含 12 月 31 日出生）的男性于 2026 年登记，2025、2027 年不是初次登记年度。 -/
-theorem registration_witnesses :
+/- 临界见证：2008 年出生（含 12 月 31 日出生）的男性于 2026 年登记，2025、2027 年不是初次登记年度。 -/
+example :
     mustRegisterIn true 2008 2026 = true ∧
     mustRegisterIn true 2008 2025 = false ∧
     mustRegisterIn true 2008 2027 = false ∧
@@ -110,7 +110,7 @@ theorem registration_witnesses :
   quotation := "根据军队需要和本人自愿，可以征集年满十七周岁未满十八周岁的公民服现役。"
 
 /-- 第二十条第一款的学历放宽类别。类别归属（如在读研究生是否属于“研究生”）为外部核定。 -/
-@[legal_model] inductive Education where
+@[legal_model, legal_non_action] inductive Education where
   /-- 不适用学历放宽。 -/
   | standard
   /-- 普通高等学校毕业生。 -/
@@ -118,6 +118,8 @@ theorem registration_witnesses :
   /-- 研究生。 -/
   | postgraduate
   deriving DecidableEq, Repr
+
+attribute [legal_auxiliary "未适用学历放宽时的默认分支，第20条未另列一种学历。"] Education.standard
 
 /-- 法律允许的征集年龄上限周岁：一般为二十二，学历放宽最高至二十四、二十六。 -/
 @[legal_model] def Education.cap : Education → Nat
@@ -133,10 +135,13 @@ theorem registration_witnesses :
 
 “放宽至”与“以前”同处一款、替换同一上限，两种读法对三档上限一体适用。
 -/
-@[legal_model] inductive CapReading where
+@[legal_model, legal_non_action] inductive CapReading where
   | inclusive
   | exclusive
   deriving DecidableEq, Repr
+
+attribute [legal_auxiliary "含本数是解释参数，条文未明列该读法。"] CapReading.inclusive
+attribute [legal_auxiliary "不含本数是解释参数，条文未明列该读法。"] CapReading.exclusive
 
 /-- 按读法判断整周岁年龄是否未超过上限。 -/
 @[legal_model] def withinCap : CapReading → Nat → Nat → Bool
@@ -189,6 +194,22 @@ theorem registration_witnesses :
      assumptions := ["年龄以征集时整周岁计；周岁于生日当日届满。"]
      externalFacts := ["军队需要、本人自愿及学历类别由征集工作机构核定。"] },
    (Education.cap, withinCap, adultWindow, ageEligible)⟩
+
+/-- 只列第20条第1款授权放宽的两档，年限直接取自窗口计算。 -/
+@[legal_model] def educationCaps : LegalModel (List (Education × Nat)) :=
+  ⟨{ source := art20p1
+     methods := [.literal]
+     conclusion := "普通高等学校毕业生、研究生的征集年龄分别可以放宽至二十四、二十六周岁。"
+     scopeNote := "仅列学历与授权上限的配对，不确定当年实际放宽幅度或是否含本数。" },
+   [(.collegeGraduate, Education.collegeGraduate.cap), (.postgraduate, Education.postgraduate.cap)]⟩
+
+@[legal_model] def educationCapsMapping : LegalModel.EnumerationMapping educationCaps :=
+  { entries := [("普通高等学校毕业生的征集年龄可以放宽至二十四周岁", [(.collegeGraduate, 24)]),
+      ("研究生的征集年龄可以放宽至二十六周岁", [(.postgraduate, 26)])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
 
 /-- 含本数读法的布尔判断与 `age ≤ cap` 等价。 -/
 theorem withinCap_inclusive (cap age : Nat) :
@@ -256,23 +277,20 @@ theorem over_max_cap_ineligible (r : CapReading) (a : Applicant) (h : 27 ≤ a.a
     omega
   simp [ageEligible, adultWindow, hw, h2]
 
-/-- 基准见证：高中毕业男性，无排除事由。 -/
-@[legal_auxiliary "供征集边界回归和两种上限读法的对照证明构造申请人样本。"]
-def baseApplicant : Applicant where
-  age := 20
-  male := true
-  education := .standard
-  volunteers := false
-  armyNeedFemale := false
-  armyNeedMinor := false
-  seriousDisabilityUnfit := false
-  deprivedPoliticalRights := false
-  underCriminalProcess := false
-  servingSentence := false
-  soleLabour := false
-
-/-- 年龄临界见证：17/18、21/22/23、24/25、26/27 及女性与十七周岁通道的条件组合。 -/
-theorem age_witnesses :
+/- 年龄临界见证：17/18、21/22/23、24/25、26/27 及女性与十七周岁通道的条件组合。 -/
+example :
+    let baseApplicant : Applicant :=
+      { age := 20
+        male := true
+        education := .standard
+        volunteers := false
+        armyNeedFemale := false
+        armyNeedMinor := false
+        seriousDisabilityUnfit := false
+        deprivedPoliticalRights := false
+        underCriminalProcess := false
+        servingSentence := false
+        soleLabour := false }
     ageEligible .inclusive baseApplicant = true ∧
     ageEligible .inclusive { baseApplicant with age := 17 } = false ∧
     ageEligible .inclusive { baseApplicant with age := 17, armyNeedMinor := true } = false ∧
@@ -307,8 +325,7 @@ theorem age_witnesses :
 /-! ### 两种读法作为候选解释并列 -/
 
 /-- 两种读法同据第二十条第一款，均未经有权解释确认；均保留为开放候选。 -/
-@[legal_auxiliary "将既有 ageEligible 判断封装为开放候选，供 ConclusionAt 比较，不另设年龄条件。"]
-def capCandidate (id : String) (r : CapReading) : Candidate Applicant where
+@[legal_model] def capCandidate (id : String) (r : CapReading) : Candidate Applicant where
   id := id
   provisionId := "cn_04_006#art20p1"
   methods := [.literal]
@@ -319,13 +336,33 @@ def capCandidate (id : String) (r : CapReading) : Candidate Applicant where
   applies := fun _ => True
   holds := fun a => ageEligible r a = true
 
-@[legal_auxiliary "并列收集含本数与不含本数两个候选，供一致与分歧证明使用。"]
-def capCandidates : List (Candidate Applicant) :=
+@[legal_model] def capCandidates : List (Candidate Applicant) :=
   [capCandidate "inclusive" .inclusive, capCandidate "exclusive" .exclusive]
 
-/-- 二十周岁时两种读法一致，可得确定结论（非空：至少一个候选适格）。 -/
-theorem conclusion_at_twenty :
+/-- 候选以第20条第1款的同一窗口为基础，两种读法均保持开放。 -/
+@[legal_model] def capCandidatesModel :
+    LegalModel ((String → CapReading → Candidate Applicant) × List (Candidate Applicant)) :=
+  ⟨{ ageEligibilityModel.reading with
+     conclusion := "对“以前”和“放宽至”并列含本数与不含本数两种文义读法，分别调用同一年龄判断。"
+     scopeNote := "仅比较候选读法，不将任一候选视为有权解释。" },
+   (capCandidate, capCandidates)⟩
+
+/- 二十周岁时两种读法一致，可得确定结论（非空：至少一个候选适格）。 -/
+example :
+    let baseApplicant : Applicant :=
+      { age := 20
+        male := true
+        education := .standard
+        volunteers := false
+        armyNeedFemale := false
+        armyNeedMinor := false
+        seriousDisabilityUnfit := false
+        deprivedPoliticalRights := false
+        underCriminalProcess := false
+        servingSentence := false
+        soleLabour := false }
     ConclusionAt capCandidates 20261213 baseApplicant True := by
+  dsimp only
   refine ⟨⟨capCandidate "inclusive" .inclusive, by simp [capCandidates], ?_⟩, ?_⟩
   · simp [Candidate.eligibleAt, Candidate.isCurrent, CandidateStatus.inCurrentRuleSet,
       AuthorityBasis.activeOn, capCandidate]
@@ -335,8 +372,20 @@ theorem conclusion_at_twenty :
 
 /-- 二十二周岁的一般应征男性：两种适格读法结论相反，不能形成确定结论（分歧定理）。 -/
 theorem no_conclusion_at_cap (outcome : Prop) :
+    let baseApplicant : Applicant :=
+      { age := 20
+        male := true
+        education := .standard
+        volunteers := false
+        armyNeedFemale := false
+        armyNeedMinor := false
+        seriousDisabilityUnfit := false
+        deprivedPoliticalRights := false
+        underCriminalProcess := false
+        servingSentence := false
+        soleLabour := false }
     ¬ ConclusionAt capCandidates 20261213 { baseApplicant with age := 22 } outcome := by
-  intro h
+  intro baseApplicant h
   have hi := h.2 (capCandidate "inclusive" .inclusive) (by simp [capCandidates])
     (by simp [Candidate.eligibleAt, Candidate.isCurrent, CandidateStatus.inCurrentRuleSet,
       AuthorityBasis.activeOn, capCandidate])
@@ -355,8 +404,20 @@ theorem no_conclusion_at_cap (outcome : Prop) :
 theorem cap_readings_disagree :
     DisagreeOn (fun a : Applicant => a.education = .standard ∧ a.male = true)
       (fun a => ageEligible .inclusive a = true)
-      (fun a => ageEligible .exclusive a = true) :=
-  ⟨{ baseApplicant with age := 22 }, ⟨rfl, rfl⟩, Or.inl ⟨by decide, by decide⟩⟩
+      (fun a => ageEligible .exclusive a = true) := by
+    let baseApplicant : Applicant :=
+      { age := 22
+        male := true
+        education := .standard
+        volunteers := false
+        armyNeedFemale := false
+        armyNeedMinor := false
+        seriousDisabilityUnfit := false
+        deprivedPoliticalRights := false
+        underCriminalProcess := false
+        servingSentence := false
+        soleLabour := false }
+    exact ⟨baseApplicant, ⟨rfl, rfl⟩, Or.inl ⟨by decide, by decide⟩⟩
 
 /-! ## 三、第五条、第二十三条、第二十四条：免服、不得服、不征集与缓征 -/
 
@@ -443,8 +504,20 @@ theorem deferral_presupposes_conscriptable (r : CapReading) (a : Applicant)
   simp [deferralAvailable] at h
   exact h.1
 
-/-- 排除与缓征见证：各事由单独翻转即改变结论；唯一劳动力不改变可被征集。 -/
-theorem exclusion_witnesses :
+/- 排除与缓征见证：各事由单独翻转即改变结论；唯一劳动力不改变可被征集。 -/
+example :
+    let baseApplicant : Applicant :=
+      { age := 20
+        male := true
+        education := .standard
+        volunteers := false
+        armyNeedFemale := false
+        armyNeedMinor := false
+        seriousDisabilityUnfit := false
+        deprivedPoliticalRights := false
+        underCriminalProcess := false
+        servingSentence := false
+        soleLabour := false }
     conscriptable .inclusive baseApplicant = true ∧
     conscriptable .inclusive { baseApplicant with deprivedPoliticalRights := true } = false ∧
     conscriptable .inclusive { baseApplicant with seriousDisabilityUnfit := true } = false ∧
@@ -506,10 +579,26 @@ theorem exclusion_witnesses :
   quotation := "(二)服现役满30年的；"
 
 /-- 军士等级。法律第五十四条不区分等级；条例第三十六条以“中级以上”为退休前提。 -/
-@[legal_model] inductive NcoGrade where
+@[legal_model, legal_non_action] inductive NcoGrade where
   | junior
   | intermediateOrAbove
   deriving DecidableEq, Repr
+
+attribute [legal_auxiliary "初级表示未达条例第36条中级以上门槛的对照组，条文未明列。"] NcoGrade.junior
+
+@[legal_model] def listedRetirementGrade : LegalModel (List NcoGrade) :=
+  ⟨{ source := resettlementReg36
+     methods := [.literal]
+     conclusion := "第三十六条以中级以上军士为适用对象。"
+     scopeNote := "仅列本条主体范围，达到等级门槛本身不足以取得退休安置。" },
+   [.intermediateOrAbove]⟩
+
+@[legal_model] def retirementGradeMapping : LegalModel.EnumerationMapping listedRetirementGrade :=
+  { entries := [("中级以上军士", [.intermediateOrAbove])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
 
 /--
 退出现役军士的已核定事实。
@@ -666,19 +755,16 @@ theorem law_conditions_overlap (n : Nco) (h : 30 ≤ n.years) :
   · simp [lawRetire]
     omega
 
-/-- 基准见证：中级以上军士，服役 10 年，36 周岁，无其他条件。 -/
-@[legal_auxiliary "供安置条件边界回归和按等级具体化的证明构造军士样本。"]
-def baseNco : Nco where
-  years := 10
-  age := 36
-  grade := .intermediateOrAbove
-  meetsMonthlyTerm := false
-  otherWorkCondition := false
-  otherRetireCondition := false
-  disabled := false
-
-/-- 年限与年龄临界见证：11/12 年、29/30 年、54/55 周岁。 -/
-theorem nco_boundary_witnesses :
+/- 年限与年龄临界见证：11/12 年、29/30 年、54/55 周岁。 -/
+example :
+    let baseNco : Nco :=
+      { years := 10
+        age := 36
+        grade := .intermediateOrAbove
+        meetsMonthlyTerm := false
+        otherWorkCondition := false
+        otherRetireCondition := false
+        disabled := false }
     lawSelfEmployed baseNco = true ∧
     lawAssigned { baseNco with years := 11 } = false ∧
     lawAssigned { baseNco with years := 12 } = true ∧
@@ -692,20 +778,36 @@ theorem nco_boundary_witnesses :
     lawSelfEmployed { baseNco with disabled := true } = false := by
   decide
 
-/--
+/-
 分类具体化的假设见证一：初级军士服现役满三十年、四十八周岁。
 满足法律一般退休条件；条例不作退休安置，按十二年条件转入安排工作。
 -/
-theorem junior_thirty_years_witness :
+example :
+    let baseNco : Nco :=
+      { years := 10
+        age := 36
+        grade := .intermediateOrAbove
+        meetsMonthlyTerm := false
+        otherWorkCondition := false
+        otherRetireCondition := false
+        disabled := false }
     let n : Nco := { baseNco with grade := .junior, years := 30, age := 48 }
     lawRetire n = true ∧ regRetire n = false ∧ regAssigned n = true := by
   decide
 
-/--
+/-
 分类具体化的假设见证二：初级军士年满五十五周岁、服现役三年。
 满足法律一般退休条件、不落入自主就业兜底；条例既不作退休也不安排工作，落入自主就业。
 -/
-theorem junior_age_fiftyfive_witness :
+example :
+    let baseNco : Nco :=
+      { years := 10
+        age := 36
+        grade := .intermediateOrAbove
+        meetsMonthlyTerm := false
+        otherWorkCondition := false
+        otherRetireCondition := false
+        disabled := false }
     let n : Nco := { baseNco with grade := .junior, years := 3, age := 55 }
     lawRetire n = true ∧ lawSelfEmployed n = false ∧
       regRetire n = false ∧ regAssigned n = false ∧ regSelfEmployed n = true := by

@@ -65,15 +65,17 @@ Neither regulation has a repository identifier yet; the module marks them with
 | Regulation retirement (Art. 36) | `regRetire` | Intermediate-or-above NCO aged 55 or with 30 years, or other retirement conditions |
 | Regulation self-employment (Art. 20(1)) | `regSelfEmployed` | None of monthly pay, assigned employment, retirement or state support applies |
 
-### 4. Theorem mapping
+`educationCapsMapping` pairs the two education categories in Art. 20(1) with the ceilings computed by `Education.cap` (24 and 26). `retirementGradeMapping` covers the intermediate-or-above group in Regulation Art. 36. The default branch, both interpretive choices and the junior comparison group are outside these express lists. `capCandidatesModel` binds both open readings to Art. 20(1).
+
+### 4. Public theorems and anonymous regressions
 
 All theorems are in `CnLaw.Semantics.MilitaryService`.
 
-| Theorem | Provision | What is verified |
+| Theorem or regression | Provision | What is verified |
 |---|---|---|
 | `mustRegisterIn_iff` | Art. 15(1) | The registration duty holds exactly for men in birth year plus 18 |
 | `registration_year_unique` | Art. 15(1) | Each male citizen has a single initial registration year |
-| `registration_witnesses` | Art. 15(1) | A man born in 2008 registers in 2026, not 2025 or 2027; women bear no duty under this paragraph |
+| Anonymous `example` | Art. 15(1) | A man born in 2008 registers in 2026, not 2025 or 2027; women bear no duty under this paragraph |
 | `withinCap_inclusive` | Art. 20(1) | The inclusive reading is equivalent to `age ≤ cap` |
 | `withinCap_exclusive` | Art. 20(1) | The exclusive reading is equivalent to `age < cap` |
 | `withinCap_inclusive_iff` | Art. 20(1) | The inclusive reading adds exactly the point "age equals the ceiling" |
@@ -82,14 +84,14 @@ All theorems are in `CnLaw.Semantics.MilitaryService`.
 | `minor_channel_adjacent` | Art. 20(1), (3) | The age-17 channel adjoins the age-18 window without overlap |
 | `under_seventeen_ineligible` | Art. 20 | Age 16 or below is outside the window under both readings |
 | `over_max_cap_ineligible` | Art. 20(1) | Age 27 or above is outside the window under every reading and education class |
-| `age_witnesses` | Art. 20 | Boundary witnesses at 17/18, 21/22/23, 24/25, 26/27 and for the female and age-17 conditions |
-| `conclusion_at_twenty` | Art. 20(1) | At age 20 both candidate readings agree and yield a definite conclusion |
+| Anonymous `example` | Art. 20 | Boundary witnesses at 17/18, 21/22/23, 24/25, 26/27 and for the female and age-17 conditions |
+| Anonymous `example` | Art. 20(1) | At age 20 both candidate readings agree and yield a definite conclusion |
 | `no_conclusion_at_cap` | Art. 20(1) | For a standard male aged 22 the two open readings give opposite results, so no definite conclusion |
 | `cap_readings_disagree` | Art. 20(1) | The two readings genuinely disagree on the standard male domain |
 | `conscriptable_iff` | Arts. 5, 24 | Full characterisation of conscriptability |
 | `each_exclusion_blocks` | Arts. 5, 24 | Each of the four grounds independently blocks conscription |
 | `deferral_presupposes_conscriptable` | Art. 23 | Deferral availability implies conscriptability; deferral is not an exclusion |
-| `exclusion_witnesses` | Arts. 5, 23, 24 | Single-flip witnesses for each ground; sole-breadwinner status leaves conscriptability unchanged |
+| Anonymous `example` | Arts. 5, 23, 24 | Single-flip witnesses for each ground; sole-breadwinner status leaves conscriptability unchanged |
 | `assigned_equivalent` | Art. 54(3); Reg. Art. 25 | The Law and the Regulation agree on assigned employment for all inputs |
 | `regRetire_implies_lawRetire` | Art. 54(4); Reg. Art. 36 | The Regulation's retirement condition never exceeds the Law's |
 | `retire_agree_intermediate` | Art. 54(4); Reg. Art. 36 | For intermediate-or-above NCOs the two retirement conditions coincide |
@@ -97,9 +99,9 @@ All theorems are in `CnLaw.Semantics.MilitaryService`.
 | `law_cap_reaches_retirement` | Arts. 27(2), 54(4) | Every NCO at the general service ceiling meets the Law's retirement condition |
 | `reg_junior_cap_not_retirement` | Reg. Art. 36 | A junior NCO at the same ceiling is not retired by years or age under the Regulation |
 | `law_conditions_overlap` | Art. 54(3)–(4) | With 30 years both assigned employment and retirement apply; the Law sets no priority |
-| `nco_boundary_witnesses` | Art. 54 | Boundary witnesses at 11/12 years, 29/30 years, 54/55 years of age, and the monthly-pay and disability routes |
-| `junior_thirty_years_witness` | Art. 54(4); Reg. Arts. 25, 36 | Junior NCO, 30 years, age 48: meets the general retirement condition and qualifies for assigned employment under the Regulation |
-| `junior_age_fiftyfive_witness` | Art. 54(4), (6); Reg. Arts. 20, 36 | Junior NCO, 3 years, age 55: meets the general retirement condition and qualifies for self-employment under the Regulation |
+| Anonymous `example` | Art. 54 | Boundary witnesses at 11/12 years, 29/30 years, 54/55 years of age, and the monthly-pay and disability routes |
+| Anonymous `example` | Art. 54(4); Reg. Arts. 25, 36 | Junior NCO, 30 years, age 48: meets the general retirement condition and qualifies for assigned employment under the Regulation |
+| Anonymous `example` | Art. 54(4), (6); Reg. Arts. 20, 36 | Junior NCO, 3 years, age 55: meets the general retirement condition and qualifies for self-employment under the Regulation |
 | `selfEmployed_agree_if_retire_agree` | Art. 54(6); Reg. Art. 20 | Any fallback difference comes only from the retirement condition |
 
 Representative theorem:
@@ -107,7 +109,7 @@ Representative theorem:
 
 ### 5. Boundaries and non-vacuous witnesses
 
-`baseApplicant`: aged 20, male, standard education, no exclusion ground.
+Local fixture `baseApplicant`: aged 20, male, standard education, no exclusion ground.
 
 | Change | Inclusive reading | Exclusive reading |
 |---|---|---|
@@ -121,7 +123,7 @@ Representative theorem:
 | Female, no military need | No | No |
 | Female, military need | Conscriptable | Conscriptable |
 
-`baseNco`: intermediate-or-above NCO, 10 years of service, aged 36, no other conditions, not disabled.
+Local fixture `baseNco`: intermediate-or-above NCO, 10 years of service, aged 36, no other conditions, not disabled.
 
 | Facts | Law Art. 54 | Veterans Resettlement Regulation |
 |---|---|---|
@@ -194,7 +196,7 @@ Semantic coverage registration:
 Articles 5, 15, 20, 23, 24, 27 and 54 are registered, each with one representative theorem.
 
 Verification: the module compiles under the pinned Lean 4.36.0 with no errors or warnings;
-the axioms of all 30 public theorems are limited to `{propext, Classical.choice, Quot.sound}`;
+the axioms of all 23 public theorems are limited to `{propext, Classical.choice, Quot.sound}`;
 13 deliberate mutations (changed threshold values, removed grade restriction, changed comparison,
 removed conditions or grounds) were each injected locally, each caused a build failure, and all
 were reverted.
