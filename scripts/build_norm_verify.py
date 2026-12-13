@@ -6,6 +6,8 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRATIONS = ROOT / "scripts/norm_verify_registrations.json"
@@ -58,12 +60,13 @@ def regression_key(check: dict) -> tuple[str, tuple[str, ...]]:
             tuple(json.dumps(a, sort_keys=True) for a in check["arguments"]))
 
 
-def require_reviewed_regressions(registrations: dict) -> None:
+def require_reviewed_regressions(registrations: dict, discovered: list[dict] | None = None) -> None:
     """Keep previously reviewed function/argument registrations, independent of ownership."""
     required = json.loads(REQUIRED_REGRESSIONS.read_text(encoding="utf-8"))
     if not required:
         raise ValueError("Missing reviewed regression baseline")
     actual = {regression_key(c) for g in registrations["groups"] for c in g["checks"]}
+    actual.update(regression_key(c) for c in (discovered or []))
     missing = [c for c in required if regression_key(c) not in actual]
     if missing:
         raise ValueError(f"Missing reviewed regression registration: {json.dumps(missing, ensure_ascii=False)}")
@@ -124,9 +127,59 @@ def render_snapshot(source: dict) -> list[str]:
             f"#guard {source['fingerprint']} == {digest}"]
 
 
-def render(registrations: dict) -> dict[Path, str]:
-    require_reviewed_regressions(registrations)
+def discover_bindings(registrations: dict) -> list[dict]:
+    """Read attributes from compiled model environments, never from source tokens."""
+    model_modules = sorted({lean_name(i) for group in registrations["groups"] for i in group["imports"]
+                            if i.startswith("CnLaw.Semantics.")})
+    subprocess.run(["lake", "build", *model_modules], cwd=ROOT, check=True)
+    scanner = (ROOT / "scripts/discover_norm_verify.lean").read_text(encoding="utf-8")
+    with tempfile.TemporaryDirectory() as tmp:
+        driver = Path(tmp) / "Discovery.lean"
+        driver.write_text("".join(f"import {m}\n" for m in model_modules) + scanner, encoding="utf-8")
+        result = subprocess.run(["lake", "env", "lean", str(driver)], cwd=ROOT, check=True,
+                                text=True, capture_output=True)
+    bindings = [json.loads(line) for line in result.stdout.splitlines()]
+    marked = {b["module"] for b in bindings}
+    # Candidate inventory only: a file without a marker might be shared or reference-only.
+    print(f"NormVerify discovery: {len(bindings)} binding(s) in {len(marked)} module(s); "
+          f"{len(set(model_modules) - marked)} consulted model/import candidates have no marker (informational).")
+    return bindings
+
+
+def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrations: dict) -> dict[str, list[dict]]:
+    """Select the existing reviewed snapshot using generated national metadata and exact version."""
+    index = json.loads((ROOT / "reports/national_300_skeleton_index.json").read_text(encoding="utf-8"))["statutes"]
+    groups = {g["module"]: g for g in registrations["groups"]}
+    checks: dict[str, list[dict]] = {}
+    seen = set()
+    for b in bindings:
+        key = tuple(b[k] for k in ("law", "edition", "article", "suffix", "paragraph", "kind", "quotation"))
+        if key in seen:
+            raise ValueError(f"Duplicate discovered binding: {b['declaration']}")
+        seen.add(key)
+        candidates = [s for s in sources.values() if (s["law"], s["edition"]) == (b["law"], b["edition"])]
+        metadata = [s for s in index if s["law_id"] == b["law"]]
+        if len(candidates) != 1 or len(metadata) != 1:
+            raise ValueError(f"No unique reviewed source/version for {b['declaration']}")
+        source, meta = candidates[0], metadata[0]
+        owner = f"CnLaw.Generated.{meta['department_en']}.NormVerify"
+        if (source["statute"], source["sha256"], source["effective"], source["owner"]) != (
+                meta["module"] + ".statute", meta["sha256"], meta["effective_date"], owner):
+            raise ValueError(f"Reviewed source does not match national metadata: {b['declaration']}")
+        if owner not in groups or b["module"] not in groups[owner]["imports"]:
+            raise ValueError(f"Discovered binding has no owning model import: {b['declaration']}")
+        # Pilot convention: reviewed functions live in the existing witness source,
+        # use the binding's name plus Review, and receive the typed binding and snapshot.
+        name = lean_name(b["declaration"])
+        checks.setdefault(owner, []).append({"function": name + "Review", "arguments": [
+            {"declaration": name}, {"declaration": source["declaration"]}]})
+    return checks
+
+
+def render(registrations: dict, bindings: list[dict] | None = None) -> dict[Path, str]:
     sources = registered_sources(registrations)
+    discovered = resolve_discovered(discover_bindings(registrations) if bindings is None else bindings, sources, registrations)
+    require_reviewed_regressions(registrations, [c for checks in discovered.values() for c in checks])
     sections = reviewed_sections()
     used = set()
     seen_checks = set()
@@ -166,7 +219,7 @@ def render(registrations: dict) -> dict[Path, str]:
                 sections[name],
             )
             lines.extend(["", body])
-        for check in group["checks"]:
+        for check in group["checks"] + discovered.get(module, []):
             function = lean_name(check["function"])
             args = tuple(render_argument(a, output) for a in check["arguments"])
             key = regression_key(check)

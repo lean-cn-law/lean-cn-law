@@ -1550,8 +1550,24 @@ private def standingPhrases : List (String × List Level) :=
    ("高于县级的地方各级人民代表大会", [.aboveCounty]),
    ("地方各级人民代表大会", [.belowCounty,.county,.aboveCounty])]
 
-private def compareStanding (source : CnLawNormVerify.Lookup) : Option Bool :=
-  CnLawNormVerify.compareReviewedScope standingCommitteeScope standingTemplate standingPhrases source
+/-- 审核侧，仅对已核定表述比较，不把抽取结构交给模型作者。 -/
+def standingCommitteeScopeReview (binding : CnLawNormVerify.ScopeBinding Level)
+    (source : CnLawNormVerify.Snapshot) : List Bool :=
+  let compare := CnLawNormVerify.compareReviewedScope binding standingTemplate standingPhrases
+  let input := CnLawNormVerify.lookup binding.provision source
+  let edit (f : Norm → Norm) : Option Bool := do
+    let [r] ← input.decode some | none
+    compare (.found [f r])
+  [compare input == some true,
+   edit id == some true,
+   edit (fun r => {r with who := "高于县级的地方各级人民代表大会"}) == some false,
+   edit (fun r => {r with who := "地方各级人民代表大会"}) == some false,
+   edit (fun r => {r with who := "待核层级"}) == none,
+   edit (fun r => {r with exc := ["待核例外"]}) == none,
+   edit (fun r => {r with scope := "待核范围"}) == none,
+   compare (CnLawNormVerify.lookup binding.provision {source with items := []}) == none,
+   compare .unreadPosition == none,
+   compare (CnLawNormVerify.lookup binding.provision {source with edition := "missing-edition"}) == none]
 
 def compareRoles (r p : CnLaw.Norm) : Option Bool := do
   guard (r.what == "组织由法律规定" && r.who == "地方各级人民代表大会和地方各级人民政府" &&
@@ -1579,9 +1595,6 @@ def establishmentRegressions (constitution : CnLawNormVerify.Snapshot)
   let referencedPrinciples (edit : Norm → Norm) : Option Bool := do
     let base ← row 95 "3"
     compareReferencedPrinciples base (edit base)
-  let standing (edit : Norm → Norm) : Option Bool := do
-    let base ← row 96 "2"
-    compareStanding (.found [edit base])
   let roles : Option Bool := do
     let r ← row 95 "2"
     let p ← row 96 "1"
@@ -1598,15 +1611,6 @@ def establishmentRegressions (constitution : CnLawNormVerify.Snapshot)
    referencedPrinciples id == some true,
    referencedPrinciples (fun r => {r with what := r.what.replace "、第六节" ""}) == some false,
    referencedPrinciples (fun r => {r with what := ""}) == none,
-   compareStanding (lookup standingCommitteeScope.provision constitution) == some true,
-   standing id == some true,
-   standing (fun r => {r with who := "高于县级的地方各级人民代表大会"}) == some false,
-   standing (fun r => {r with who := "地方各级人民代表大会"}) == some false,
-   standing (fun r => {r with who := "待核层级"}) == none,
-   standing (fun r => {r with exc := ["待核例外"]}) == none,
-   standing (fun r => {r with scope := "待核范围"}) == none,
-   compareStanding (lookup standingCommitteeScope.provision {constitution with items := []}) == none,
-   compareStanding .unreadPosition == none,
    requiresStandingCommittee .congress none == .undetermined,
    requiresStandingCommittee .government (some .county) == .negated,
    roles == some true,
