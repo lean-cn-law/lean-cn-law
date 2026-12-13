@@ -197,7 +197,7 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
       let source := sourceTag.hasTag env n
       let auxiliary := (auxiliaryTag.getParam? env n).isSome
       let projection := projectionTag.hasTag env n
-      let result ← Meta.forallTelescope c.type fun _ t => pure t
+      let result ← Meta.forallTelescope c.type fun _ t => Meta.whnf t
       let reading := result.isAppOf ``Interpretation.Reading
       if (model && (source || auxiliary || projection)) || (source && (auxiliary || projection)) ||
           (auxiliary && (projection || reading || result.isAppOf ``LegalModel ||

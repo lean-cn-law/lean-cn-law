@@ -273,6 +273,13 @@ def projection : LegalModel.EnumerationProjection binding :=
         wrong_aux = self.audit(body.replace('@[norm_projection]', '@[legal_auxiliary "not a legal rule"]'))
         self.assertNotEqual(wrong_aux.returncode, 0)
         self.assertIn("incompatible classification", wrong_aux.stdout)
+        alias = body.replace('@[norm_projection]\ndef projection : LegalModel.EnumerationProjection binding',
+                             '@[legal_auxiliary "abbreviation only"] abbrev ProjectionAlias := LegalModel.EnumerationProjection binding\n@[norm_projection]\ndef projection : ProjectionAlias')
+        valid_alias = self.audit(alias)
+        self.assertEqual(valid_alias.returncode, 0, valid_alias.stdout + valid_alias.stderr)
+        wrong_alias = self.audit(alias.replace('@[norm_projection]', '@[legal_auxiliary "wrong marker"]'))
+        self.assertNotEqual(wrong_alias.returncode, 0)
+        self.assertIn("incompatible classification", wrong_alias.stdout)
         # A reference occurring only in an auxiliary mutation cannot satisfy
         # the legal-model source association requirement.
         smuggled = body.replace('@[norm_projection]', '@[legal_model] def syntheticOnly : Nat := 123\n@[norm_projection]')
