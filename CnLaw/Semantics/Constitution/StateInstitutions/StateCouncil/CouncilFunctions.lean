@@ -75,7 +75,7 @@ abbrev Edition := CnLaw.Semantics.Constitution.ScopedEdition [.enacted1982, .ame
   | .protectOverseasChineseLegitimateInterests | .protectReturneeLawfulInterests | .protectRelativesLawfulInterests => return 12
 
 /-- 供逐项逐版比较的有限代表输入全集，具体行权及另行授予须额外依据。 -/
-@[legal_auxiliary "各版明列职能核验的候选输入，实际权限由 item 判断，不是某版法定名单"] def functionUniverse : List Function :=
+@[legal_auxiliary "供 item 计算各版明列范围的有限输入全集，不是某版法定权限名单"] def functionUniverse : List Function :=
   [.prescribeMeasures,.makeAdministrativeRegulations,.issueDecisions,.issueOrders,
     .submitBill npcOrgId,.submitBill npcscOrgId,.assignMinistryAndCommissionDuties,.leadMinistriesAndCommissions,
     .leadNationalAdministrationOutsideDepartments,.leadLocalAdministrativeOrgans,.divideCentralAndProvincialAdministrativePowers,

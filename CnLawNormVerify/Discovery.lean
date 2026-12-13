@@ -29,7 +29,7 @@ unsafe def discoverNormVerify : MetaM Unit := do
       let row := Json.mkObj [("module", toJson env.header.moduleNames[i]!.toString),
         ("declaration", toJson decl.toString), ("kind", toJson kind)]
       IO.println row.compress
-    for (decl, _) in auxiliaryTag.ext.getModuleEntries env i do
+    for decl in projectionTag.ext.getModuleEntries env i do
       let ty ← Meta.whnf (← getConstInfo decl).type
       if ty.isAppOf ``LegalModel.EnumerationProjection then
         if let some target := ty.getAppArgs.back?.bind Expr.constName? then

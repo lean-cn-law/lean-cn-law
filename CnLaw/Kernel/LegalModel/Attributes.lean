@@ -24,6 +24,14 @@ initialize modelTag : TagAttribute ←
     unless (match info with | .defnInfo _ | .inductInfo _ => true | _ => false) do
       throwError "@[legal_model] requires a model definition or inductive model type: {decl}"
 
+/-- 标记由生成入口注入真实抽取的核验描述，不是法律模型或法律辅助判断。
+具体类型及其确切模型关联由架构核验验证。 -/
+initialize projectionTag : TagAttribute ←
+  registerTagAttribute `norm_projection "标记独立抽取核验的类型化专题描述" fun decl => do
+    let info ← getConstInfo decl
+    unless (match info with | .defnInfo _ => true | _ => false) do
+      throwError "@[norm_projection] requires a review descriptor definition: {decl}"
+
 /-- 明确分类不承载具体法律判断的辅助定义，并保留人工可审阅的理由。
 不能用此标记将实质法律模型排除在法源及解释关联之外。 -/
 syntax (name := legal_auxiliary) "legal_auxiliary " str : attr

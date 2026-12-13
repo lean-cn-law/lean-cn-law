@@ -351,17 +351,6 @@ theorem jurisdiction_eq_of_judicialAuthority_established
       scopeNote := "按2018版解释；不能从词项识别推出真实身份、同级关系或个案权限。" }
     (judicialOffice, countyOrHigherCongressPhrase, judicialActionPhrase, judicialOfficeWords)
 
-/-- 只识别已核对的提请、批准阶段；识别到提请不等于已含批准。 -/
-@[legal_auxiliary "提请、批准的抽取核验解码和缺项识别，实质阶段由 procuratorStagesMapping 绑定"] def approvalStagesForPhrase : String → Option (List ApprovalStage)
-  | "选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请该级人民代表大会常务委员会批准" =>
-    do
-      let submission ← procuratorStagesMapping.decode "上级人民检察院检察长提请"
-      let approval ← procuratorStagesMapping.decode "该级人民代表大会常务委员会批准"
-      return submission ++ approval
-  | "选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请" =>
-    procuratorStagesMapping.decode "上级人民检察院检察长提请"
-  | _ => none
-
 @[legal_model] def approvalTriggerPhrase : String := "选出或者罢免人民检察院检察长"
 
 @[legal_model] def approvalTerminologyBinding :=
@@ -374,14 +363,14 @@ theorem jurisdiction_eq_of_judicialAuthority_established
 /-! ## 术语对照的纯接口与模型回归
 仅声明本条解释所识别的原文主体、前提及语句改写，不读取抽取数据。 -/
 
-@[legal_auxiliary "真实抽取对照的有限回归，不是新增法律判断"] def governmentProjection : LegalModel.EnumerationProjection governmentOfficeBinding :=
+@[norm_projection] def governmentProjection : LegalModel.EnumerationProjection governmentOfficeBinding :=
   { relation := .authority, paragraphRelations := [.authority], actor := localCongressPhrase, prerequisites := []
     decode := governmentOfficeWords
     variants := [(fun s => s.replace "省长和副省长、市长和副市长" "市长和副市长、省长和副省长", some true),
       (fun s => s.replace "、镇长和副镇长" "", some false)]
     wrongActors := ["全国人民代表大会"] }
 
-@[legal_auxiliary "真实抽取对照的有限回归，不是新增法律判断"] def judicialProjection : LegalModel.EnumerationProjection judicialOfficeBinding :=
+@[norm_projection] def judicialProjection : LegalModel.EnumerationProjection judicialOfficeBinding :=
   { relation := .authority, paragraphRelations := [.authority,.procedure], actor := countyOrHigherCongressPhrase, prerequisites := []
     decode := judicialOfficeWords
     variants := [(fun s => s.replace "本级监察委员会主任、" "", some false),
@@ -389,10 +378,17 @@ theorem jurisdiction_eq_of_judicialAuthority_established
       (fun s => s.replace "本级人民法院院长" "本级人民法院副院长", none)]
     wrongActors := ["地方各级人民代表大会"] }
 
-@[legal_auxiliary "真实抽取对照的有限回归，不是新增法律判断"] def approvalProjection : LegalModel.EnumerationProjection procuratorStagesBinding :=
+@[norm_projection] def approvalProjection : LegalModel.EnumerationProjection procuratorStagesBinding :=
   { relation := .procedure, paragraphRelations := [.authority,.procedure], actor := countyOrHigherCongressPhrase
     prerequisites := [approvalTriggerPhrase]
-    decode := approvalStagesForPhrase
+    decode := fun text => match text with
+      | "选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请该级人民代表大会常务委员会批准" => do
+        let submission ← procuratorStagesMapping.decode "上级人民检察院检察长提请"
+        let approval ← procuratorStagesMapping.decode "该级人民代表大会常务委员会批准"
+        return submission ++ approval
+      | "选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请" =>
+        procuratorStagesMapping.decode "上级人民检察院检察长提请"
+      | _ => none
     variants := [(fun s => s.replace "该级人民代表大会常务委员会批准" "", some false)] }
 
 /-- 版别正文见证的原文标题只用于定位；具体法源仍由模型源对象识别。 -/
@@ -406,47 +402,41 @@ def governmentText2004 : LegalModel.HistoricalQuotation := ⟨source2004Art101p1
 def judicialText2004 : LegalModel.HistoricalQuotation := ⟨source2004Art101p2,"第一百零一条 "⟩
 
 /-! 合成机构回归。标识与日期不描述实际机关或证明实际任免。 -/
-@[legal_auxiliary "合成机构和范围回归，不是法律判断"] private def fixtureTerritory (id kind : String) : TerritoryRecord :=
-  ⟨⟨id⟩, id, kind, none, ⟨id ++ "-boundary"⟩, 20040101, none, none, "synthetic"⟩
-
-@[legal_auxiliary "合成机构和范围回归，不是法律判断"] private def fixtureOrg (id kind area : String) : OrgRecord :=
-  ⟨⟨id⟩, id, ⟨kind⟩, none, ⟨area⟩, [], 20040101, none, none, "synthetic"⟩
-
-@[legal_auxiliary "合成机构和范围回归，不是法律判断"] private def fixtureClassification : InstitutionalClassification where
-  roleOf t :=
-    match t.key with
-    | "fixture-congress" => some .localCongress
-    | "fixture-commission" => some .localSupervisionCommission
-    | "fixture-court" => some .localCourt
-    | _ => none
-  levelOf t :=
-    match t.kind with
-    | "fixture-county" => some .county
-    | "fixture-below-county" => some .belowCounty
-    | _ => none
-
-@[legal_auxiliary "合成机构和范围回归，不是法律判断"] private def institutionalScopeRegressions : List Bool :=
-  let a := fixtureTerritory "a" "fixture-county"
-  let b := fixtureTerritory "b" "fixture-county"
-  let congress := fixtureOrg "congress" "fixture-congress" "a"
-  let commission := fixtureOrg "commission" "fixture-commission" "a"
-  let foreign := { commission with territory := ⟨"b"⟩ }
-  let court := { commission with orgType := ⟨"fixture-court"⟩ }
-  let unknown := { commission with orgType := ⟨"fixture-unknown"⟩ }
-  let check (orgs : List OrgRecord) (areas : List TerritoryRecord) (day : CnLaw.DatedReference.Day) :=
-    judicialAuthorityFromOrganizations fixtureClassification orgs areas day
-      congress.org commission.org .supervisionDirector .elect
-  [check [congress, commission] [a, b] 20180311 == .established,
-   check [congress, foreign] [a, b] 20180311 == .negated,
-   check [congress, court] [a, b] 20180311 == .negated,
-   check [congress, commission] [{ a with kind := "fixture-below-county" }, b] 20180311 == .negated,
-   check [congress, unknown] [a, b] 20180311 == .undetermined,
-   check [congress, commission] [b] 20180311 == .undetermined,
-   check [congress, commission, foreign] [a, b] 20180311 == .undetermined,
-   check [congress] [a, b] 20180311 == .undetermined,
-   check [congress, commission] [a, b] 20180310 == .negated,
-   check [congress, commission] [a, b] 20040313 == .undetermined]
-
-example : (institutionalScopeRegressions.length == 10 && institutionalScopeRegressions.all id) = true := by decide
+example :
+    (let fixtureTerritory (id kind : String) : TerritoryRecord :=
+       ⟨⟨id⟩, id, kind, none, ⟨id ++ "-boundary"⟩, 20040101, none, none, "synthetic"⟩
+     let fixtureOrg (id kind area : String) : OrgRecord :=
+       ⟨⟨id⟩, id, ⟨kind⟩, none, ⟨area⟩, [], 20040101, none, none, "synthetic"⟩
+     let fixtureClassification : InstitutionalClassification :=
+       { roleOf := fun t => match t.key with
+           | "fixture-congress" => some .localCongress
+           | "fixture-commission" => some .localSupervisionCommission
+           | "fixture-court" => some .localCourt
+           | _ => none
+         levelOf := fun t => match t.kind with
+           | "fixture-county" => some .county
+           | "fixture-below-county" => some .belowCounty
+           | _ => none }
+     let a := fixtureTerritory "a" "fixture-county"
+     let b := fixtureTerritory "b" "fixture-county"
+     let congress := fixtureOrg "congress" "fixture-congress" "a"
+     let commission := fixtureOrg "commission" "fixture-commission" "a"
+     let foreign := { commission with territory := ⟨"b"⟩ }
+     let court := { commission with orgType := ⟨"fixture-court"⟩ }
+     let unknown := { commission with orgType := ⟨"fixture-unknown"⟩ }
+     let check (orgs : List OrgRecord) (areas : List TerritoryRecord) (day : CnLaw.DatedReference.Day) :=
+       judicialAuthorityFromOrganizations fixtureClassification orgs areas day
+         congress.org commission.org .supervisionDirector .elect
+     let results := [check [congress, commission] [a, b] 20180311 == .established,
+       check [congress, foreign] [a, b] 20180311 == .negated,
+       check [congress, court] [a, b] 20180311 == .negated,
+       check [congress, commission] [{ a with kind := "fixture-below-county" }, b] 20180311 == .negated,
+       check [congress, unknown] [a, b] 20180311 == .undetermined,
+       check [congress, commission] [b] 20180311 == .undetermined,
+       check [congress, commission, foreign] [a, b] 20180311 == .undetermined,
+       check [congress] [a, b] 20180311 == .undetermined,
+       check [congress, commission] [a, b] 20180310 == .negated,
+       check [congress, commission] [a, b] 20040313 == .undetermined]
+     results.length == 10 && results.all id) = true := by decide
 
 end CnLaw.Semantics.Constitution.LocalOrgans.Personnel

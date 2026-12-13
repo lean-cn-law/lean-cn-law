@@ -246,7 +246,7 @@ namespace Probe
         alias = next(r for r in rows if r["declaration"] == "innerAlias" and r["kind"] == "scope")
         self.assertEqual(alias["meaningType"], row["meaningType"])
 
-    def test_review_projection_is_auxiliary_and_still_bound(self):
+    def test_review_projection_has_distinct_classification_and_still_bound(self):
         body = """
 @[legal_model] def binding : LegalModel (List Nat) :=
   ⟨{ source := ⟨⟨.pending "fixture" "Fixture only", "2020-01-01", ⟨1,0⟩, "1"⟩, "one"⟩
@@ -254,7 +254,7 @@ namespace Probe
 @[legal_model] def mapping : LegalModel.EnumerationMapping binding :=
   { entries := [("one", [1])], termsPresent := by decide, distinctTerms := by decide
     distinctValues := by decide, complete := by decide }
-@[legal_auxiliary "review data and negative inputs, not statutory"]
+@[norm_projection]
 def projection : LegalModel.EnumerationProjection binding :=
   { relation := .authority, paragraphRelations := [.authority], actor := "actor", prerequisites := []
     decode := fun _ => some [1] }
@@ -267,14 +267,15 @@ def projection : LegalModel.EnumerationProjection binding :=
         rows = [json.loads(line) for line in discovered.stdout.splitlines()]
         row = next(row for row in rows if row["declaration"] == "binding" and row["kind"] == "scope")
         self.assertEqual(row["enumerationProjections"], ["projection"])
-        wrong = self.audit(body.replace('@[legal_auxiliary "review data and negative inputs, not statutory"]',
-                                       '@[legal_model]'))
+        wrong = self.audit(body.replace('@[norm_projection]', '@[legal_model]'))
         self.assertNotEqual(wrong.returncode, 0)
-        self.assertIn("review projection is auxiliary, not a legal model", wrong.stdout)
+        self.assertIn("review projection must use norm_projection, not legal_model", wrong.stdout)
+        wrong_aux = self.audit(body.replace('@[norm_projection]', '@[legal_auxiliary "not a legal rule"]'))
+        self.assertNotEqual(wrong_aux.returncode, 0)
+        self.assertIn("incompatible classification", wrong_aux.stdout)
         # A reference occurring only in an auxiliary mutation cannot satisfy
         # the legal-model source association requirement.
-        smuggled = body.replace('@[legal_auxiliary "review data and negative inputs, not statutory"]',
-            '@[legal_model] def syntheticOnly : Nat := 123\n@[legal_auxiliary "review data and negative inputs, not statutory"]')
+        smuggled = body.replace('@[norm_projection]', '@[legal_model] def syntheticOnly : Nat := 123\n@[norm_projection]')
         smuggled = smuggled.replace('decode := fun _ => some [1] }',
             'decode := fun _ => some [1]\n    variants := [(fun s => if syntheticOnly == 123 then s else "wrong", some true)] }')
         rejected = self.audit(smuggled)

@@ -27,7 +27,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   deriving DecidableEq, Repr
 
 /-- 有限表示类型的全部构造子，用于穷尽输入而非法定范围假设。 -/
-@[legal_auxiliary "穷尽表示类型的测试输入，不作为任何版本的法定职务名单"]
+@[legal_auxiliary "穷尽表示类型供选任与罢免模型计算，不作为任何版本的法定职务名单"]
 def officeUniverse : List Office :=
   [.president,.vicePresident,.premier,.vicePremier,.stateCouncillor,.minister,
    .commissionDirector,.auditorGeneral,.secretaryGeneral,.militaryChair,.militaryMember,

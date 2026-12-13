@@ -97,7 +97,7 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
       if mappingType.isAppOf ``LegalModel.EnumerationProjection then
         if modules.contains m then
           incomplete := incomplete.insert m ((incomplete.getD m #[]).push
-            s!"{decl}: review projection is auxiliary, not a legal model")
+            s!"{decl}: review projection must use norm_projection, not legal_model")
         continue
       unless mappingType.isAppOf ``LegalModel.EnumerationMapping do continue
       let target := mappingType.getAppArgs.back?.bind Expr.constName?
@@ -115,14 +115,18 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
             incomplete := incomplete.insert m ((incomplete.getD m #[]).push s!"{decl}: canonical terms missing from model quotation")
         else if modules.contains m then
           incomplete := incomplete.insert m ((incomplete.getD m #[]).push s!"{decl}: enumeration mapping must reference a complete model in the same topic")
-  -- Review/test descriptors are auxiliary, but their dependent target must
-  -- still be the exact complete legal model in the same topic.
+  -- Independent review descriptors have their own classification, and their
+  -- dependent target must be the exact complete legal model in the same topic.
   for i in [:env.header.moduleNames.size] do
     let m := env.header.moduleNames[i]!.toString
     if !ordinary m then continue
-    for (decl, _) in auxiliaryTag.ext.getModuleEntries env i do
+    for decl in projectionTag.ext.getModuleEntries env i do
       let ty ← Meta.whnf (← getConstInfo decl).type
-      unless ty.isAppOf ``LegalModel.EnumerationProjection do continue
+      unless ty.isAppOf ``LegalModel.EnumerationProjection do
+        if modules.contains m then
+          incomplete := incomplete.insert m ((incomplete.getD m #[]).push
+            s!"{decl}: norm_projection requires an EnumerationProjection")
+        continue
       if let some n := ty.getAppArgs.back?.bind Expr.constName? then
         if roots.contains n && moduleOf env n == m then
           -- Validate association but never mark arbitrary test dependencies as
@@ -192,10 +196,12 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
       let model := modelTag.hasTag env n
       let source := sourceTag.hasTag env n
       let auxiliary := (auxiliaryTag.getParam? env n).isSome
+      let projection := projectionTag.hasTag env n
       let result ← Meta.forallTelescope c.type fun _ t => pure t
       let reading := result.isAppOf ``Interpretation.Reading
-      if (model && (source || auxiliary)) || (source && auxiliary) ||
-          (auxiliary && (reading || result.isAppOf ``LegalModel || result.isConstOf ``SourceText)) then
+      if (model && (source || auxiliary || projection)) || (source && (auxiliary || projection)) ||
+          (auxiliary && (projection || reading || result.isAppOf ``LegalModel ||
+            result.isAppOf ``LegalModel.EnumerationProjection || result.isConstOf ``SourceText)) then
         errors := errors.push s!"{n}: incompatible classification"
       else if model then
         for ctor in ← enumerationConstructors n do
@@ -212,6 +218,8 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
         let s ← Meta.evalExpr SourceText (mkConst ``SourceText) (mkConst n)
         unless validAnchor s.provision s.quotation do
           errors := errors.push s!"{n}: incomplete source anchor"
+      else if projection then
+        pure () -- exact model association already checked, never a coverage root
       else if auxiliary then
         IO.println s!"REVIEW auxiliary {n}: {(auxiliaryTag.getParam? env n).getD ""}"
       else if reading && covered.contains n then pure ()
