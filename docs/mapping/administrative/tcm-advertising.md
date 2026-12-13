@@ -16,7 +16,7 @@
 
 **待法学复核**：按行为区分两款是否适当，尤其是同一广告兼有不同违法行为时。参照[广告法第 46 条](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_5474cf75173c45d6a0379730fb4e8d97.html)、[医疗广告管理办法第 13、17、21 条](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/ggjgs/art/2023/art_6584dc1c94c2408db7c73f0b5e3d225a.html)与[医疗广告监管工作指南第 4 项](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/ggjgs/art/2025/art_cd56662cf13b4ad59eabfe31cb1122e1.html)。证明有效期与不受理期分开。转致不决定处罚、并罚或不予处罚。尚无独立 Norm 对照，未认定新缺陷。
 
-### 同法存量补登记
+### 同法既有证明的交叉引用与补登记
 
-- 第 28 条，[#1716](https://github.com/lean-cn-law/lean-cn-law/pull/1716) 的 `tcm_art28_and_firearms_art30_prefecture_city_gap` 仅证明模型中两类区划无设区的市级政府（线索 `0b92a912c319`），不推断现实无备案机关。
+- 第 28 条（仅交叉引用，由 [#1862](https://github.com/lean-cn-law/lean-cn-law/pull/1862) 登记，此处不重复登记），[#1716](https://github.com/lean-cn-law/lean-cn-law/pull/1716) 的 `tcm_art28_and_firearms_art30_prefecture_city_gap` 仅证明模型中两类区划无设区的市级政府（线索 `0b92a912c319`），不推断现实无备案机关。
 - 第 54 条第 1 款，[#1771](https://github.com/lean-cn-law/lean-cn-law/pull/1771) 的 `ClinicScope.admissible_iff`、`ClinicScope.edges1` 核验中医诊所超备案范围开展医疗活动的必处罚款闭区间 1,000,000–3,000,000 分。

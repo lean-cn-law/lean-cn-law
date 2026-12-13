@@ -16,7 +16,7 @@ Ad classification, institution, valid approval, publication, content comparison,
 
 **Pending legal review** covers the distinction by conduct when one ad involves different violations. Compare [Advertising Law Art. 46](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_5474cf75173c45d6a0379730fb4e8d97.html), [Measures for Medical Advertising Arts. 13, 17 and 21](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/ggjgs/art/2023/art_6584dc1c94c2408db7c73f0b5e3d225a.html) and [Medical Advertising Supervision Guidelines item 4](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/ggjgs/art/2025/art_cd56662cf13b4ad59eabfe31cb1122e1.html). Certificate validity and the application bar are separate. Referral leaves penalties, cumulation and non-penalization open. Independent Norm comparison is pending. No new defect is asserted.
 
-### Previously proved results registered here
+### Cross-reference and registration of existing proofs
 
-- Article 28, [#1716](https://github.com/lean-cn-law/lean-cn-law/pull/1716). `tcm_art28_and_firearms_art30_prefecture_city_gap` shows only the absence of a city government with districts in two modeled divisions (lead `0b92a912c319`). It does not establish the absence of a filing authority in practice.
+- Article 28 (cross-reference only). The proof from [#1716](https://github.com/lean-cn-law/lean-cn-law/pull/1716) is registered only in [#1862](https://github.com/lean-cn-law/lean-cn-law/pull/1862). `tcm_art28_and_firearms_art30_prefecture_city_gap` shows only the absence of a city government with districts in two modeled divisions (lead `0b92a912c319`). It does not establish the absence of a filing authority in practice.
 - Article 54(1), [#1771](https://github.com/lean-cn-law/lean-cn-law/pull/1771). `ClinicScope.admissible_iff` and `ClinicScope.edges1` verify the mandatory fine of 1,000,000–3,000,000 fen inclusive for TCM clinics conducting medical activities beyond their filed scope.

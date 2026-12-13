@@ -55,12 +55,6 @@
   },
   {
     "law_id": "cn_04_063",
-    "article": "28",
-    "module": "CnLaw.Findings.NationalAudit.Administrative",
-    "theorem": "CnLaw.Findings.NationalAudit.Administrative.tcm_art28_and_firearms_art30_prefecture_city_gap"
-  },
-  {
-    "law_id": "cn_04_063",
     "article": "54",
     "module": "CnLaw.Semantics.Administrative.FixedFines.Administrative",
     "theorem": "CnLaw.Semantics.FixedFine.ClinicScope.admissible_iff"
