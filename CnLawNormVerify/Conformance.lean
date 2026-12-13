@@ -157,7 +157,11 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
       if let .thmInfo _ := c then
         if let some reason := auxiliaryTag.getParam? env n then
           IO.println s!"REVIEW auxiliary theorem {n}: {reason}"
-        else if !(c.type.getUsedConstants.any (fun d => covered.contains d)) then
+        else if !(c.type.getUsedConstants.any (fun d =>
+            (covered.contains d && modelTag.hasTag env d) ||
+            (match env.find? d with
+             | some (.ctorInfo ctor) => covered.contains ctor.induct && modelTag.hasTag env ctor.induct
+             | _ => false))) then
           errors := errors.push s!"{n}: theorem statement has no bound legal model (classify a pure helper or bind its legal judgment)"
         continue
       let model := modelTag.hasTag env n

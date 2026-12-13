@@ -447,6 +447,6 @@ def judicialText2004 : LegalModel.HistoricalQuotation := ⟨source2004Art101p2,"
    check [congress, commission] [a, b] 20180310 == .negated,
    check [congress, commission] [a, b] 20040313 == .undetermined]
 
-#guard institutionalScopeRegressions.length == 10 && institutionalScopeRegressions.all id
+example : (institutionalScopeRegressions.length == 10 && institutionalScopeRegressions.all id) = true := by decide
 
 end CnLaw.Semantics.Constitution.LocalOrgans.Personnel

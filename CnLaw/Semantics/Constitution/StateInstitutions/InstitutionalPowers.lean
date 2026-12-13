@@ -116,6 +116,20 @@ theorem stateLegislativePower_iff (actor : OrgId) :
    ([.interpretConstitution,.superviseImplementation,.interpretStatute] : List StandingCommitteeFunction).filter
      (fun f => f.item == 4)⟩
 
+@[legal_model] def standingItem1Mapping : CnLaw.LegalModel.EnumerationMapping standingItem1Binding :=
+  { entries := [("解释宪法",[.interpretConstitution]), ("监督宪法的实施",[.superviseImplementation])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def standingItem4Mapping : CnLaw.LegalModel.EnumerationMapping standingItem4Binding :=
+  { entries := [("解释法律",[.interpretStatute])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
 /-- 对每一个建模内的三项职能，机关判定等价于常委会标识；职权对象及行权条件由其他模型限定。 -/
 theorem holdsArt67Function_iff (actor : OrgId) (f : StandingCommitteeFunction) :
     holdsArt67Function actor f ↔ actor = npcscOrgId := by simp [holdsArt67Function, orgIdOfBody]

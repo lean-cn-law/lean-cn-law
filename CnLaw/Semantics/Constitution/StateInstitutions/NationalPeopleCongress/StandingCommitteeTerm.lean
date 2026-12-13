@@ -57,6 +57,14 @@ def committeeOfficeReading : CnLaw.Interpretation.Reading SourceText where
 @[legal_model] def committeeOfficeTypeModel : CnLaw.LegalModel (List Office) :=
   ⟨committeeOfficeReading, [.chair,.viceChair,.secretaryGeneral,.member]⟩
 
+@[legal_model] def committeeOfficeTypeMapping : CnLaw.LegalModel.EnumerationMapping committeeOfficeTypeModel :=
+  { entries := [("委员长，",[.chair]), ("副委员长若干人",[.viceChair]),
+      ("秘书长",[.secretaryGeneral]), ("委员若干人",[.member])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
 /-! ### 模型回归 -/
 -- 四款明列职务类型的数量为四，不是人员实有总数。
 example : committeeOfficeTypeModel.expected.length = 4 := rfl

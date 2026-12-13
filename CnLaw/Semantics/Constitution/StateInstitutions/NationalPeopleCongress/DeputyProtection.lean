@@ -42,4 +42,16 @@ open CnLaw.Organization
       scopeNote := "许可须针对该代表及措施；未知许可不作否定认定。" }
     ((protectionApplies))
 
+/-- 普通文义结合闭会特别规定区分会期；“会议主席团”是开会许可路径的原文见证，
+并非条文另写“开会期间”。实际会期仍需事实核定。 -/
+@[legal_model] def sessionBinding : CnLaw.LegalModel (List Session) :=
+  CnLaw.LegalModel.mk protectionBinding.reading [.sitting,.recess]
+
+@[legal_model] def sessionMapping : CnLaw.LegalModel.EnumerationMapping sessionBinding :=
+  { entries := [("全国人民代表大会会议主席团",[.sitting]), ("在全国人民代表大会闭会期间",[.recess])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
 end CnLaw.Semantics.Constitution.DeputyProtection

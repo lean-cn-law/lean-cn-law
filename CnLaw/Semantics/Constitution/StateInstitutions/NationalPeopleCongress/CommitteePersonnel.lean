@@ -142,4 +142,28 @@ example : (route .amended2004 .provincialProcuratorHead).map Route.item = some 1
 -- 2018新增监察机关项后同一权限移至第13项，不由相同项号确定同一规则。
 example : (route .amended2018 .provincialProcuratorHead).map Route.item = some 13 := by decide
 
+/-! ## 人事行为类别的原文映射
+第9项决定人选不同于第13项的任免与批准任免，后两者也须相互区别。 -/
+@[legal_model] def cabinetActions : CnLaw.LegalModel (List Action) :=
+  CnLaw.LegalModel.mk cabinetRouteBinding.reading [.decideCandidate]
+
+@[legal_model] def cabinetActionMapping : CnLaw.LegalModel.EnumerationMapping cabinetActions :=
+  { entries := [("决定",[.decideCandidate])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def procuratorialActions : CnLaw.LegalModel (List Action) :=
+  ⟨{ source := source2018Art67p1Item13, methods := [.literal]
+     conclusion := "第13项的任免及批准任免是不同人事行为。"
+     scopeNote := "批准任免对象限本项列明的省级检察长。" }, [.appointOrRemove,.approveAppointmentOrRemoval]⟩
+
+@[legal_model] def procuratorialActionMapping : CnLaw.LegalModel.EnumerationMapping procuratorialActions :=
+  { entries := [("任免",[.appointOrRemove]), ("批准",[.approveAppointmentOrRemoval])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
 end CnLaw.Semantics.Constitution.CommitteePersonnel

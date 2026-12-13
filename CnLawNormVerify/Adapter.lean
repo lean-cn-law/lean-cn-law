@@ -69,7 +69,9 @@ def enumerationProjectionRegressions [DecidableEq α] (model : LegalModel (List 
     (lookup model.provision {snapshot with items := []}).decode some == none] ++
   (if projection.prerequisites.isEmpty then [] else
     [compare (fun r => {r with cond := []}) == none]) ++
-  (projection.variants.map fun (edit, expected) => compare (fun r => {r with what := edit r.what}) == expected) ++
+  (projection.variants.map fun (edit, expected) =>
+    let changed := rows.any (fun r => edit r.what != r.what)
+    changed && compare (fun r => {r with what := edit r.what}) == expected) ++
   (projection.wrongActors.map fun actor => compare (fun r => {r with who := actor}) == some false)
 
 /-- Exact quote of a uniquely located compiled item, independent of projection. -/
@@ -80,8 +82,10 @@ def quotationRegressions (source : SourceText) (snapshot : Snapshot) : List Bool
 /-- Historical raw-text witness: exact paragraph under explicit article heading.
 This is deliberately not a historical Norm comparison. -/
 def historicalQuotationRegressions (witness : HistoricalQuotation) (text : String) : List Bool :=
-  let lines := (text.splitOn "\n").dropWhile (!·.startsWith witness.heading)
+  let allLines := text.splitOn "\n"
+  let lines := allLines.dropWhile (!·.startsWith witness.heading)
   let result : Option String := do
+    guard ((allLines.filter (·.startsWith witness.heading)).length == 1)
     let paragraph ← witness.source.provision.paragraph.toNat?
     if paragraph == 0 then none
     else if paragraph == 1 then lines.head?.map (fun s => (s.drop witness.heading.length).toString)

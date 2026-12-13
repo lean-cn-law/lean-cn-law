@@ -48,7 +48,10 @@ unsafe def discoverNormVerify : MetaM Unit := do
       let ty ← Meta.whnf info.type
       let meaning ← Meta.whnf ty.getAppArgs[0]!
       let listModel := meaning.isAppOf ``List
-      let meaningType := (← Meta.ppExpr meaning).pretty
+      -- Normalize type aliases even under List and qualify names so duplicate
+      -- detection cannot be bypassed by a new spelling of the same type.
+      let normalized ← Meta.reduceAll meaning
+      let meaningType := (← withOptions (fun o => o.setBool `pp.fullNames true) (Meta.ppExpr normalized)).pretty
       let provisionProjection := ``LegalModel.provision
       let quotationProjection := ``LegalModel.quotation
       let p ← Meta.evalExpr Provision (mkConst ``Provision) (← Meta.mkAppM provisionProjection #[mkConst decl])

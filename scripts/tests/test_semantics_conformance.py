@@ -12,7 +12,7 @@ MODULE = "CnLaw.Semantics.Shared.ArchitectureTestFixture"
 class ConformanceTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        subprocess.run(["lake", "build", "CnLawNormVerify.Conformance", "CnLawNormVerify.Discovery", "CnLaw.Kernel.LegalModel.Attributes"], cwd=ROOT, check=True)
+        subprocess.run(["lake", "build", "CnLawNormVerify.Conformance", "CnLawNormVerify.Discovery", "CnLawNormVerify.Adapter", "CnLaw.Kernel.LegalModel.Attributes"], cwd=ROOT, check=True)
 
     def audit(self, body, discover=False):
         with tempfile.TemporaryDirectory() as tmp:
@@ -184,6 +184,8 @@ namespace Probe
      methods := [.literal]
      conclusion := "One value"
      scopeNote := "Synthetic scope" }, [1]⟩
+@[legal_auxiliary "inner type alias"] abbrev MyNat := Nat
+@[legal_model] def innerAlias : LegalModel (List MyNat) := ⟨binding.reading, binding.expected⟩
 @[legal_auxiliary "mapping alias"] abbrev Mapping := LegalModel.EnumerationMapping binding
 @[legal_model] def mapping : Mapping :=
   { entries := [("one", [1])]
@@ -198,6 +200,32 @@ namespace Probe
         rows = [json.loads(line) for line in result.stdout.splitlines()]
         row = next(row for row in rows if row["declaration"] == "binding" and row["kind"] == "scope")
         self.assertEqual(row["enumerationMappings"], ["mapping"])
+        alias = next(r for r in rows if r["declaration"] == "innerAlias" and r["kind"] == "scope")
+        self.assertEqual(alias["meaningType"], row["meaningType"])
+
+    def test_projection_equivalence_requires_real_mutation(self):
+        source = """
+import CnLawNormVerify.Adapter
+open CnLaw CnLawNormVerify
+def model : LegalModel (List Nat) :=
+  ⟨{ source := ⟨⟨.registered "fixture", "2020-01-01", ⟨1,0⟩, "1"⟩, "one and two"⟩
+     methods := [.literal], conclusion := "synthetic", scopeNote := "synthetic" }, [1,2]⟩
+def probeSnapshot : Snapshot :=
+  ⟨"fixture", "2020-01-01", [⟨⟨⟨"fixture1", "fixture", 1, .inForce, [("1",.inForce)]⟩, "1", some 0⟩,
+    [{ kind := .power, who := "actor", what := "one and two", quote := "one and two" }]⟩]⟩
+def projection : LegalModel.EnumerationProjection model :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "actor", prerequisites := []
+    decode := fun s => if s == "one and two" then some [1,2] else if s == "two and one" then some [2,1] else none
+    variants := [(fun s => s.replace "one and two" "two and one", some true)] }
+#guard (enumerationProjectionRegressions model projection probeSnapshot).all id
+#guard !(enumerationProjectionRegressions model {projection with variants := [(id, some true)]} probeSnapshot).all id
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            file = Path(tmp) / "Projection.lean"
+            file.write_text(source, encoding="utf-8")
+            result = subprocess.run(["lake", "env", "lean", str(file)], cwd=ROOT,
+                                    capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_theorem_statement_must_trace_to_model_or_auxiliary_reason(self):
         orphan = self.audit("theorem orphan : (1 : Nat) = 1 := rfl")
@@ -215,6 +243,15 @@ namespace Probe
 theorem boundProperty : threshold = 3 := rfl
 """)
         self.assertEqual(model.returncode, 0, model.stdout + model.stderr)
+        source_only = self.audit("""
+@[legal_source] def source : LawSource.SourceText :=
+  ⟨⟨.pending "fixture" "Fixture only", "2020-01-01", ⟨1,0⟩, "1"⟩, "one"⟩
+@[legal_model] def binding : LegalModel Nat :=
+  ⟨{ source := source, methods := [.literal], conclusion := "one", scopeNote := "fixture" }, 1⟩
+theorem notModel : source.quotation = "one" := rfl
+""")
+        self.assertNotEqual(source_only.returncode, 0)
+        self.assertIn("theorem statement has no bound legal model", source_only.stdout)
 
     def test_incomplete_source(self):
         result = self.audit('''
