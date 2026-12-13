@@ -98,4 +98,51 @@ example : requiresStandingCommittee .congress (some .belowCounty) = .negated := 
 example : requiresStandingCommittee .congress none = .undetermined := by decide
 example : unitFromText "民族乡" = some .ethnicTownship := by decide
 
+/-! ## 真实抽取回归（参数化） -/
+open NormSemanticsPilot (lookup)
+
+def establishmentRegressions (constitution : CnLawNormVerify.Snapshot)
+    (edition_1982 edition_2004 edition_2018 : String) : List Bool :=
+  let row (a : Nat) (p : String) : Option Norm := do
+    let [r] ← (lookup ⟨constitution.law,constitution.edition,⟨a,0⟩,p⟩ constitution).decode some | none
+    return r
+  let anchored (text sep : String) := Id.run do
+    let mut expected := []
+    for (a,p,h) in [(95,"1","第九十五条"),(95,"2",""),(95,"3",""),(96,"1","第九十六条"),(96,"2","")] do
+      let some r := row a p | return false
+      expected := expected ++ [(if h.isEmpty then "" else h ++ sep) ++ r.quote]
+    return ((text.splitOn "\n").dropWhile (!·.startsWith "第九十五条")).take 5 == expected
+  let units (autonomous : Bool) (edit : Norm → Norm) : Option Bool := do
+    let base ← row 95 (if autonomous then "3" else "1")
+    compareUnits autonomous base (edit base)
+  let referencedPrinciples (edit : Norm → Norm) : Option Bool := do
+    let base ← row 95 "3"
+    compareReferencedPrinciples base (edit base)
+  let standing (edit : Norm → Norm) : Option Bool := do
+    let base ← row 96 "2"
+    compareStanding base (edit base)
+  let roles : Option Bool := do
+    let r ← row 95 "2"
+    let p ← row 96 "1"
+    compareRoles r p
+  [anchored edition_1982 "　",
+   anchored edition_2004 " ",
+   anchored edition_2018 "　",
+   units false id == some true && units true id == some true,
+   units true (fun r => {r with who := "自治县、自治区、自治州"}) == some true,
+   units true (fun r => {r with who := "自治区、自治州、民族乡"}) == some false,
+   units false (fun r => {r with who := r.who.replace "民族乡、" ""}) == some false,
+   units false (fun r => {r with who := "待核地域"}) == none,
+   requiredByArt95 .ethnicTownship .government && !requiredByArt95 .ethnicTownship .autonomousOrgan,
+   referencedPrinciples id == some true,
+   referencedPrinciples (fun r => {r with what := r.what.replace "、第六节" ""}) == some false,
+   referencedPrinciples (fun r => {r with what := ""}) == none,
+   standing id == some true,
+   standing (fun r => {r with who := "高于县级的地方各级人民代表大会"}) == some false,
+   standing (fun r => {r with who := "地方各级人民代表大会"}) == some false,
+   requiresStandingCommittee .congress none == .undetermined,
+   requiresStandingCommittee .government (some .county) == .negated,
+   roles == some true,
+   lookup ⟨constitution.law,"2004-03-14",⟨96,0⟩,"2"⟩ constitution == .unavailableEdition]
+
 end CnLaw.Semantics.Constitution.LocalOrgans

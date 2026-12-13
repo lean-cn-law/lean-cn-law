@@ -80,4 +80,34 @@ example : competence .amended2004 .dividedCity .congress (fun _ => .established)
 example : competence .amended2018 .dividedCity .congress
   (fun s => if s == .provincialRegulation then .undetermined else .established) .established = .undetermined := by decide
 example : proceduralCompliance .dividedCity .established .undetermined = .undetermined := by decide
+/-! ## 真实抽取回归（参数化） -/
+open NormSemanticsPilot (lookup)
+
+def localLegislationRegressions (constitution : CnLawNormVerify.Snapshot)
+    (edition_1982 edition_2004 edition_2018 amendment_2018 : String) : List Bool :=
+  let lookupRow (p : String) :=
+    (lookup ⟨constitution.law,constitution.edition,⟨100,0⟩,p⟩ constitution).decode some
+  let trial (p : String) (expected : Procedure) (edit : Norm → Norm) : Option Bool := do
+    let [r] ← lookupRow p | none
+    let changed := edit r
+    guard (changed.quote == r.quote)
+    compare expected changed
+  let firstQuote := (lookupRow "1").bind fun rs => (rs.head?).map Norm.quote
+  let secondQuote := (lookupRow "2").bind fun rs => (rs.head?).map Norm.quote
+  let lines (text : String) :=
+    (text.splitOn "\n").dropWhile (!·.startsWith "第一百条")
+  [trial "1" .fileWithNationalSC id == some true,
+   trial "2" .provincialApprovalBeforeEffect id == some true,
+   trial "2" .provincialApprovalBeforeEffect (fun r => {r with cond := ["在不同法律、宪法、行政法规和本省、自治区的地方性法规相抵触的前提下"]}) == some true,
+   trial "2" .provincialApprovalBeforeEffect (fun r => {r with who := "设区的市的人民代表大会"}) == some false,
+   trial "2" .provincialApprovalBeforeEffect (fun r => {r with cond := ["在不同宪法、法律、行政法规相抵触的前提下"]}) == some false,
+   trial "2" .provincialApprovalBeforeEffect (fun r => {r with what := "制定地方性法规，报全国人民代表大会常务委员会备案"}) == some false,
+   trial "2" .provincialApprovalBeforeEffect (fun r => {r with cond := []}) == none,
+   competence .amended2018 .dividedCity .congress (fun s => if s == .provincialRegulation then .negated else .established) .established == .negated,
+   ((lines edition_1982).head?).map (fun s => (s.drop "第一百条　".length).toString) == firstQuote,
+   ((lines edition_2004).head?).map (fun s => (s.drop "第一百条 ".length).toString) == firstQuote,
+   ((lines edition_2018)[1]?) == secondQuote,
+   secondQuote.any (fun q => amendment_2018.contains q),
+   ((lines edition_2004)[1]?).any (·.startsWith "第一百零一条")]
+
 end CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation

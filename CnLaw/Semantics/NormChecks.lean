@@ -1,26 +1,26 @@
 -- @norm-verify-advisory
 import CnLaw.Semantics.CivilCommercial.GeneralProvisions.ExactTimePeriodNormCheck
-import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislationNormCheck
-import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowersNormCheck
-import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.EstablishmentNormCheck
-import CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommissionNormCheck
-import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWorkNormCheck
-import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministrationNormCheck
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment
+import CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission
+import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork
+import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions
 import CnLaw.Semantics.Constitutional.Legislation.NormSource2023
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.OrganicLawNormSource2024
-import CnLaw.Semantics.Constitution.StateInstitutions.PresidencyNormCheck
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandateNormCheck
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWorkNormCheck
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.MotionsAndQuestionsNormCheck
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisionsNormCheck
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDistinctionsNormCheck
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnelNormCheck
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeReviewNormCheck
+import CnLaw.Semantics.Constitution.StateInstitutions.Presidency
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.MotionsAndQuestions
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDistinctions
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeReview
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLegislationNormCheck
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeListsNormCheck
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyProtectionNormCheck
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyProtection
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTermNormCheck
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.LegislativePowersNormCheck
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.RepresentationEvidenceNormCheck
@@ -48,3 +48,94 @@ import CnLaw.Semantics.Constitution.StateInstitutions.ConstitutionAuthorityNormC
   (include_str "../../corpus/constitution-history/edition-2004.txt")
   (include_str "../../corpus/constitution-history/edition-2018.txt")
   (include_str "../../corpus/constitution-history/amendment-2018.txt")).all id
+
+#guard (CnLaw.Semantics.Constitution.LocalOrgans.establishmentRegressions
+  NormSemanticsPilot.constitution
+  (include_str "../../corpus/constitution-history/edition-1982.txt")
+  (include_str "../../corpus/constitution-history/edition-2004.txt")
+  (include_str "../../corpus/constitution-history/edition-2018.txt")).all id
+
+#guard (CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.deputiesRegressions
+  NormSemanticsPilot.constitution
+  (include_str "../../corpus/constitution-history/edition-1982.txt")
+  (include_str "../../corpus/constitution-history/edition-2004.txt")
+  (include_str "../../corpus/constitution-history/edition-2018.txt")
+  (include_str "../../corpus/constitution-history/amendment-1993.txt")
+  (include_str "../../corpus/constitution-history/amendment-2004.txt")).all id
+
+#guard (CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation.localLegislationRegressions
+  NormSemanticsPilot.constitution
+  (include_str "../../corpus/constitution-history/edition-1982.txt")
+  (include_str "../../corpus/constitution-history/edition-2004.txt")
+  (include_str "../../corpus/constitution-history/edition-2018.txt")
+  (include_str "../../corpus/constitution-history/amendment-2018.txt")).all id
+
+#guard (CnLaw.Semantics.Constitution.CentralMilitaryCommission.centralMilitaryCommissionNormRegressions
+  NormSemanticsPilot.constitution
+  (include_str "../../corpus/constitution-history/edition-1982.txt")
+  (include_str "../../corpus/constitution-history/edition-2004.txt")
+  (include_str "../../corpus/constitution-history/edition-2018.txt")).all id
+
+#guard (CnLaw.Semantics.Constitution.CouncilAdministration.councilAdministrationNormRegressions
+  NormSemanticsPilot.constitution
+  (include_str "../../corpus/constitution-history/edition-2018.txt")
+  (include_str "../../corpus/constitution-history/edition-2004.txt")
+  (include_str "../../corpus/constitution-history/edition-1982.txt")
+  (include_str "../../corpus/constitution-history/amendment-2004.txt")).all id
+
+#guard (CnLaw.Semantics.Constitution.DepartmentalWork.departmentalWorkNormRegressions
+  NormSemanticsPilot.constitution NormSemanticsPilot.legislation2023
+  (include_str "../../corpus/constitution-history/edition-1982.txt")
+  (include_str "../../corpus/constitution-history/edition-2004.txt")
+  (include_str "../../corpus/constitution-history/edition-2018.txt")).all id
+
+#guard (CnLaw.Semantics.Constitution.Presidency.presidencyNormRegressions
+  NormSemanticsPilot.constitution
+  (include_str "../../corpus/constitution-history/edition-1982.txt")
+  (include_str "../../corpus/constitution-history/edition-2004.txt")
+  (include_str "../../corpus/constitution-history/edition-2018.txt")
+  (include_str "../../corpus/constitution-history/amendment-2018.txt")).all id
+
+#guard (CnLaw.Semantics.Constitution.DeputyProtection.deputyProtectionNormRegressions
+  NormSemanticsPilot.constitution
+  (include_str "../../corpus/constitution-history/edition-2018.txt")).all id
+
+#guard (CnLaw.Semantics.Constitution.DeputyMandate.deputyMandateNormRegressions
+  NormSemanticsPilot.constitution
+  (include_str "../../corpus/constitution-history/edition-2018.txt")
+  (include_str "../../corpus/constitution-history/edition-2004.txt")).all id
+
+#guard (CnLaw.Semantics.Constitution.CommitteeDecisions.committeeDecisionsNormRegressions
+  NormSemanticsPilot.constitution
+  (include_str "../../corpus/constitution-history/edition-2018.txt")
+  (include_str "../../corpus/constitution-history/edition-2004.txt")).all id
+
+#guard (CnLaw.Semantics.Constitution.CommitteeDistinctions.committeeDistinctionsNormRegressions
+  NormSemanticsPilot.constitution
+  (include_str "../../corpus/constitution-history/edition-2004.txt")
+  (include_str "../../corpus/constitution-history/edition-2018.txt")).all id
+
+#guard (CnLaw.Semantics.Constitution.CommitteeLists.committeeListsNormRegressions
+  NormSemanticsPilot.constitution
+  (include_str "../../corpus/constitution-history/edition-2004.txt")
+  (include_str "../../corpus/constitution-history/edition-2018.txt")).all id
+
+#guard (CnLaw.Semantics.Constitution.CommitteePersonnel.committeePersonnelNormRegressions
+  NormSemanticsPilot.constitution
+  (include_str "../../corpus/constitution-history/edition-2018.txt")
+  (include_str "../../corpus/constitution-history/edition-2004.txt")).all id
+
+#guard (CnLaw.Semantics.Constitution.CommitteeReview.committeeReviewNormRegressions
+  NormSemanticsPilot.constitution
+  (include_str "../../corpus/constitution-history/edition-2004.txt")
+  (include_str "../../corpus/constitution-history/edition-2018.txt")).all id
+
+#guard (CnLaw.Semantics.Constitution.CommitteeWork.committeeWorkNormRegressions
+  NormSemanticsPilot.constitution
+  (include_str "../../corpus/constitution-history/edition-2018.txt")
+  (include_str "../../corpus/constitution-history/edition-2004.txt")).all id
+
+#guard (CnLaw.Semantics.Constitution.MotionsAndQuestions.motionsAndQuestionsNormRegressions
+  NormSemanticsPilot.constitution
+  (include_str "../../corpus/constitution-history/edition-2004.txt")
+  (include_str "../../corpus/constitution-history/edition-2018.txt")).all id
