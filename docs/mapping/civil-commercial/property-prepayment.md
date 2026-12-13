@@ -272,3 +272,84 @@ https://www.court.gov.cn/zixun/xiangqing/519391.html
 
 预收金额以整数分输入，不推算日费率，不量化赔偿，
 不判断终止程序、诉讼时效、费用减免或抵销请求。
+
+### 八、版本化法源及实质模型绑定（#1864）
+
+司法解释的真实语料键为 `property_service_interp`（`corpus/manifest.json`），
+2020-12-23 修正、2021-01-01 施行。`art3Source` 采用
+`.pending "property_service_interp"` 和完整正式法名：尚未核实该解释的国家库
+登记编号，不把语料键冒充国家库编号。民法典使用已登记 `cn_03_001`、
+2020-05-28 版，2021-01-01 施行。下表均保存所指款的逐字正文。
+
+| 法源对象 | 条款 | 用途 |
+|---|---|---|
+| `art3Source` | 司法解释第3条第1款 | 终止、请求、预收、未服务的直接返还 |
+| `art944Source` | 民法典第944条第1款 | 提供服务不等于业主个人使用 |
+| `art948Source` | 民法典第948条第1款 | 届满不当然等于终止 |
+| `art949DutySource` | 民法典第949条第1款 | 外部认定的退出移交义务 |
+| `art949BarSource` | 民法典第949条第2款 | 收费阻却，不直接创设预收返还依据 |
+| `art950Source` | 民法典第950条第1款 | 接管前正常继续服务的外部收费资格 |
+
+`Reading` 分别说明解释方法、结论、范围、配套法源及其用途、建模约定与外部事实。
+`LegalModel.expected` 指向原计算函数、候选解释实际值或可由原定理证明的命题，
+不以说明文字、类型名名单或独立重写的计算替代原模型。
+
+| 绑定 | 实际模型及证明关系 |
+|---|---|
+| `phaseBinding` | `classify`、`Phase`；`phase_before`、`phase_after`、`phase_crossing`、`phase_invalid` |
+| `postPhaseBinding`、`postPhaseMapping` | 第3条明示时间词“终止后”对应 `Phase.after` |
+| `evidenceGateBinding`、`refundRunBinding` | `gate`、`run`、`Context`、`Segment`、`SegmentRule`；终止、请求及预收证据分支 |
+| `sliceAlternativesBinding` | 同一 `Phase`、`Segment` 的三项实际结果 `SliceOutcomes.literal`、`.integrated`、`.prospective`；分别调用三种原 `Slice` 函数 |
+| `literalRefundBinding` | `literalRefund`；未服务返还与已服务、零预收、缺证对照 |
+| `integratedRefundBinding` | 原949条体系解释路径 |
+| `prospectiveRefundBinding` | 原终止前范围限缩路径 |
+| `transitionBinding` | `netTransitionEligibility`；949条阻却与950条初步资格的联动 |
+| `combineBinding`、`splitRefundBinding` | `combine`、`splitRefund`；金额相加、分段核对与未知传递 |
+| `refundQuestionBinding` | `phaseDomain`、`positiveRefund`、`Case`；共同适用域内的正额返还问题 |
+| `refundCandidatesBinding` | `RefundCandidates.literalPost`、`.integratedPost`、`.literalEarlier`、`.prospectiveEarlier` 分别保存原四个完整 `Candidate` 值 |
+| `refundBoundaryJudgments` | `RefundBoundaryJudgments.unservedRefund` 为 `art3_unserved_refund` 的完整全称命题；`.terminationBoundary` 为原四个边界定理的终止当日合取 |
+| `splitRefundJudgment` | `split_reconciled` 的完整全称命题 |
+| `refundDisagreementJudgments` | `RefundDisagreementJudgments.post`、`.earlier` 分别是原 `post_refund_witness`、`earlier_refund_witness` 的完整命题，使用四候选的实际投影 |
+
+#### 同一法源的成组判断与投影（发现器重叠返修）
+
+发现器对同一法源、规范化判断类型及相交的实质模型引用报告重叠，故不再对
+同一比较的各解释分别登记同类型 `LegalModel`。四个原候选合并为带时间范围和解释
+标签的候选组；三种原区间判断合并为同一输入的并列结果；直接返还与终止边界、
+两项解释分歧分别作为两组成组命题。字段标识模型比较的不同问题或解释，
+不是新造法定枚举，也不是以不同版别或类型别名规避判重。原独立的三种完整退款
+函数绑定、证据门控、分段清算及主法资格联动仍保留。
+
+| 投影证明 | 原模型一致性 |
+|---|---|
+| `slice_literal_projection`、`slice_integrated_projection`、`slice_prospective_projection` | 任意 `Phase`、`Segment` 上每个结果与相应原函数完全相等（含未知） |
+| `slice_refund_projections`、`slice_split_projections` | 任意原证据门控或分段输入上，将各投影代入原接口，等于使用原解释函数的结果 |
+| `candidate_literal_post_projection`、`candidate_integrated_post_projection`、`candidate_literal_earlier_projection`、`candidate_prospective_earlier_projection` | 每个完整候选值定义相等，保留 ID、法源依据、方法、状态、适用域和判断 |
+| `candidate_projections_on_case` | 任意 `Case` 上四个候选的适用域及正额返还命题逐项等价 |
+| `unserved_refund_judgment_projection`、`termination_boundary_judgment_projection` | 逐项等价于原完整全称命题，仍由原定理及原边界合取证明 |
+| `post_disagreement_judgment_projection`、`earlier_disagreement_judgment_projection` | 逐项等价于原两个 `DisagreeOn` 命题，仍由原见证定理证明 |
+
+合成对照直接读取成组结果：终止后未服务的6000分三种路径均返还6000分；已服务且
+949条阻却成立的三项结果依次为0、6000、0分；终止前未服务4000分的广义文义结果
+为4000分、限缩结果为未知；阻却证据缺失和预收金额缺失仍保留未知。原解释候选的
+`unverified` 状态均通过实际投影保留。终止边界和分段总额差1分的原回归继续运行
+实际绑定，不把比较组折叠为单一裁判结论。
+
+`Phase` 为非动作时间类别（`legal_non_action`）。`postPhaseMapping` 的正面词项仅
+为原文“终止后”；其值恰好覆盖 `postPhaseBinding.expected`，不构造不存在的
+二项法定枚举。“终止前”是原半开区间划分的互补技术状态，因此仅该非明列构造子
+说明辅助分类理由，仍保留两个终止前法律解释的完整模型与分歧。第3条未列举独立
+动作类别；第949条义务列表及第950条接管主体只作为配套法源，不在此重新建模。
+其他辅助分类仅限原法源元数据、合成输入与演示输出，证据门控、清算函数和所有
+原证明命题均不以辅助分类规避绑定。
+
+四个原解释 ID 与 `unverified` 状态均不变：
+`property-prepayment-literal-post`、`property-prepayment-systematic-949`、
+`property-prepayment-earlier-literal`、`property-prepayment-earlier-prospective`。
+绑定不增加解释采纳结论，不改变原模型的法律效果。
+
+终止当日回归采用同一个已确认终止边界10：`[9,10)` 为终止前、`[10,11)` 为
+终止后、`[9,11)` 为跨界待拆分、`[10,10)` 为无效空段。终止日从已确认的模型边界
+起计，不推定自然日内的具体时刻；若日内实际终止时点有争议，仍须先核定区间边界。
+通过绑定直接复测终止后未服务的6000分预收款、零预收、未终止、4000+6000分分段
+及总额差1分、正常过渡与收费阻却的对照。原合成事实、原定理及原分歧证明全部保留。
