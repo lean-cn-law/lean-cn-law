@@ -106,3 +106,9 @@ Art. 89(7–12): `lake build CnLaw.Semantics.Constitution.StateInstitutions.Stat
 第97–99条使用 `lake build CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowersNormCheck` 或统一 NormChecks。接口在 DeputiesAndPowers 模型文件，真实记录由核验入口注入。核对1993、2004修正案及三版正文；2018结构化字段变异检出地域、层级、届期、缺失权限限定。本行政区域、适当与依法权限均须外证；删字段是结构化覆盖差异，不能单独判定法律冲突。第99条具体事项列表仅按已审核表达，未知改写待定。
 
 第100条运行 `lake build CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislationNormCheck`。纯模型同文件接口核验2018 Norm 明列主体、条件和程序；调序等价、漏省级法规、漏常委会及以备案代批准均有回归；缺证待定。第100条的明列范围与具体法律授权分别核验，普通地方立法的更多条件复用既有立法法模型。
+
+### 宪法专题同文件接口迁移账
+
+已归位的正式模型：LocalOrgans 的 Establishment、DeputiesAndPowers、LocalLegislation；StateCouncil 的 Organization、CouncilFunctions。上述5个文件以中文分节提供形式化、原文映射、参数化对照及模型回归。真实数据注入仍由统一 NormChecks 汇集。国务院第85–88条既有名单、重复、漏项、换序和缺证回归及第89条第一至十二项对照均继续执行。
+
+其余正式模型仍需整理：全国人大15个专题（CommitteeDecisions、CommitteeDistinctions、CommitteeLegislation、CommitteeLists、CommitteePersonnel、CommitteeReview、CommitteeWork、Congress、DeputyMandate、DeputyProtection、LegislativePowers、ListedPowers、MotionsAndQuestions、Personnel、StandingCommitteeTerm，共15个）；国务院 CouncilAdministration、DepartmentalWork；跨机构 InstitutionalPowers、Presidency、CentralMilitaryCommission、SupervisionCommissions。这里只记结构迁移状态，法律覆盖另见历史覆盖账。
