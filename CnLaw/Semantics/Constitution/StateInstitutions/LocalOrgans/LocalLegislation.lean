@@ -15,14 +15,14 @@ open DeputiesAndPowers (Edition)
 
 /-! ## 共用类型（非独立法律判断） -/
 
-inductive Region where | province | municipality | dividedCity deriving DecidableEq
+@[legal_model] inductive Region where | province | municipality | dividedCity deriving DecidableEq
 
-inductive Body where | congress | standingCommittee deriving DecidableEq
+@[legal_model] inductive Body where | congress | standingCommittee deriving DecidableEq
 
-inductive HigherSource where | constitution | statute | administrativeRegulation | provincialRegulation
+@[legal_model] inductive HigherSource where | constitution | statute | administrativeRegulation | provincialRegulation
   deriving DecidableEq
 
-inductive Procedure where | fileWithNationalSC | provincialApprovalBeforeEffect deriving DecidableEq
+@[legal_model] inductive Procedure where | fileWithNationalSC | provincialApprovalBeforeEffect deriving DecidableEq
 
 /-! ## 第100条第一、二款：地方立法权限及历史版本（共用三态模型） -/
 
@@ -41,7 +41,6 @@ inductive Procedure where | fileWithNationalSC | provincialApprovalBeforeEffect 
 def provincialLegislationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := provincialLegislationScopeSource
   methods := [.literal]
-  status := .unverified
   conclusion := "省、直辖市人大及常委会在不抵触三类上位法的前提下可制定地方性法规，报全国人大常委会备案。"
   scopeNote := "宪法第100条第一款明示的主体，并非所有其他法源的主体名录。"
   externalFacts := ["不抵触的事实判断及实际备案情况。"]
@@ -49,7 +48,6 @@ def provincialLegislationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.
 def cityLegislationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := cityLegislationScopeSource
   methods := [.literal]
-  status := .unverified
   conclusion := "设区市人大及常委会依法制定地方性法规，须不抵触四类上位法，并经本省、自治区常委会批准后施行。"
   scopeNote := "宪法第100条第二款，不将备案等同于批准。"
   externalFacts := ["权限依据、四类规范抵触认定、批准机关及批准时间。"]
@@ -57,7 +55,6 @@ def cityLegislationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.Source
 def ordinaryLocalPowersReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := provincialLegislationScopeSource
   methods := [.literal,.systematic,.historical]
-  status := .unverified
   conclusion := "分别检查制定机关、抵触范围和程序：设区市另受依法权限与本省、自治区地方性法规限制，批准后施行。"
   scopeNote := "现行两款与2004年第一款对照；不把未核定的兼容或权限当成已建立，也不宣称实际批准。"
   supporting := [⟨cityLegislationScopeSource,.relatedProvision,"2018年增列设区市路径。"⟩,
@@ -67,7 +64,6 @@ def ordinaryLocalPowersReading : CnLaw.Interpretation.Reading CnLaw.LawSource.So
 def historicLocalRegionsReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2004Art100p1
   methods := [.literal,.historical]
-  status := .unverified
   conclusion := "2004年宪法第100条仅明列省、直辖市人大及常委会；现行第二款系后来增列。"
   scopeNote := "2004年宪法条文的明列范围，不推定设区市在其他法源下无任何权限。"
 
@@ -150,7 +146,6 @@ example : competence .amended2018 .dividedCity .congress (fun _ => .established)
 def ordinaryLocalLawBridgeReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := cityLegislationScopeSource
   methods := [.systematic,.literal]
-  status := .unverified
   conclusion := "普通地方立法权限还取决于立法法明示的实际需要、事项范围、启动权限、法定保留及三类立法路径；不得仅据宪法机关名称推出权限。"
   scopeNote := "2023年立法法规范与2018年宪法的省、直辖市、设区市普通立法权限交集；此处仅处理已核定布尔前提，不判断自治州独立授权、批准、生效或个案事实。"
   supporting := [⟨provincialLegislationScopeSource,.relatedProvision,"宪法第100条第一款的制定权。"⟩,

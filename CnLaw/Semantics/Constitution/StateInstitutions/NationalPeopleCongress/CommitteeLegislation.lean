@@ -17,7 +17,7 @@ namespace CnLaw.Semantics.Constitution.CommitteeLegislation
 
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Legislation
 
-inductive Action where | enact | amend | supplement deriving DecidableEq, Repr
+@[legal_model] inductive Action where | enact | amend | supplement deriving DecidableEq, Repr
 
 /-- 第二项规定制定和修改应当由全国人大制定的法律以外的其他法律。 -/
 @[legal_model] def otherLaw (actor : OrgId) (action : Action) (reservedToNpc : FactStatus) : FactStatus :=

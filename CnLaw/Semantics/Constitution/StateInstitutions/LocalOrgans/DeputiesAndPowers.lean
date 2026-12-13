@@ -14,18 +14,18 @@ open CnLaw CnLaw.Organization
 
 /-! ## 共用类型（非独立法律判断） -/
 
-inductive District where
+@[legal_model] inductive District where
   | province | municipality | dividedCity | county | undividedCity | municipalDistrict
   | township | ethnicTownship | town
   deriving DecidableEq
 
-inductive Election where | direct | lowerCongress deriving DecidableEq
+@[legal_model] inductive Election where | direct | lowerCongress deriving DecidableEq
 
-inductive ElectionMatter where | allocation | method deriving DecidableEq
+@[legal_model] inductive ElectionMatter where | allocation | method deriving DecidableEq
 
-inductive Edition where | enacted1982 | amended1993 | amended2004 | amended2018 deriving DecidableEq
+@[legal_model] inductive Edition where | enacted1982 | amended1993 | amended2004 | amended2018 deriving DecidableEq
 
-inductive Function where
+@[legal_model] inductive Function where
   | ensureCompliance | publishResolution | passResolution | reviewLocalPlan | decideLocalPlan
   | reviewDevelopmentPlan | approveDevelopmentPlan | reviewBudget | approveBudget
   | reviewExecutionReport | approveExecutionReport | alterCommitteeDecision | revokeCommitteeDecision
@@ -49,21 +49,18 @@ inductive Function where
 def indirectElectionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := indirectElectionScopeSource
   methods := [.literal]
-  status := .unverified
   conclusion := "省、直辖市和设区的市的人大代表由下一级人大选举。"
   scopeNote := "第97条第一款前段；不把间接选举泛化到未列举的单位。"
 
 def directElectionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := directElectionScopeSource
   methods := [.literal]
-  status := .unverified
   conclusion := "县、不设区的市、市辖区、乡、民族乡和镇的人大代表由选民直接选举。"
   scopeNote := "第97条第一款后段；实际选民资格另行核定。"
 
 def electionMethodReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2018Art97p1
   methods := [.literal]
-  status := .unverified
   conclusion := "两段列举互相区分下一级人大选举与选民直接选举。"
   scopeNote := "按第97条第一款明列的九类行政单位；不推定未建模类别的规则。"
   externalFacts := ["具体人大所属行政单位。"]
@@ -98,7 +95,6 @@ example : electionMethod .undividedCity = .direct := by decide
 def electionMattersReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := electionMattersScopeSource
   methods := [.literal]
-  status := .unverified
   conclusion := "地方人大代表名额、代表产生办法两项均由法律规定。"
   scopeNote := "仅规定法定事项，不直接推定名额或具体程序。"
 
@@ -141,7 +137,7 @@ def termSource : Edition → CnLaw.LawSource.SourceText
 
 /-- 同一届期模型的版本化解释；即使2004、2018内容相同，也各自绑定独立原文。 -/
 def termReading (e : Edition) : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText :=
-  { source := termSource e, methods := [.literal,.historical], status := .unverified
+  { source := termSource e, methods := [.literal,.historical]
     conclusion := match e with
       | .enacted1982 => "省、直辖市、设区的市五年；其余明列地方人大三年。"
       | .amended1993 => "省、直辖市、县、市、市辖区五年；乡、民族乡、镇三年。"
@@ -213,7 +209,6 @@ example : termYears .amended2004 .township = 5 := by decide
 def localPowersReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2018Art99p1
   methods := [.literal,.systematic]
-  status := .unverified
   conclusion := "三款分别限定本区域遵守执行、依法决定事项、县级以上审查批准及改变撤销本级常委会不适当决定、民族乡依法采取适合民族特点措施。"
   scopeNote := "第99条三个独立适用范围，不能把同级或地域限制任意扩张至别款。"
   supporting := [⟨source2018Art99p2,.relatedProvision,"审查批准与同级常委会决定的监督条件。"⟩,
@@ -223,7 +218,6 @@ def localPowersReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText
 def budgetReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := budgetScopeSource
   methods := [.literal]
-  status := .unverified
   conclusion := "县级以上含县级；审查批准预算、发展计划及执行情况报告限本行政区域。"
   scopeNote := "第99条第二款前段，仅所列审查批准事项。"
   externalFacts := ["地方人大实际层级及事项是否属于本行政区域。"]

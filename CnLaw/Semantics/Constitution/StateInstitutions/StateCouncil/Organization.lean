@@ -51,7 +51,7 @@ open CnLaw CnLaw.Semantics.OrganizationAuthority
 /-- 第85条规定，中华人民共和国国务院即中央人民政府。 -/
 @[legal_model] def centralPeoplesGovernment := stateCouncilOrgId
 
-inductive Body where | council | ministry | commission deriving DecidableEq, Repr
+@[legal_model] inductive Body where | council | ministry | commission deriving DecidableEq, Repr
 
 /-- 第86条列举组成后，分别规定国务院、各部、各委员会的负责制。 -/
 @[legal_model] def responsibleOffice : Body → Office
@@ -74,7 +74,7 @@ abbrev sameTerm := StandingCommitteeTerm.sameTerm
   if termLimitedOffices.contains office then some (decide (count ≤ 2))
   else none
 
-inductive Meeting where | executive | plenary deriving DecidableEq, Repr
+@[legal_model] inductive Meeting where | executive | plenary deriving DecidableEq, Repr
 
 /-- 第88条第三款规定，总理召集和主持国务院常务会议和全体会议。 -/
 @[legal_model] def convenesAndPresides (_ : Meeting) : Office := .premier

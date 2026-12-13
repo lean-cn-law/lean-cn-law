@@ -87,12 +87,12 @@ structure InterpretiveSupport (Source : Type) where
 
 /-- 作者对从原文到形式化判断的溯源说明，法源类型由调用方给定。
 本记录不实现候选解释的适用、权威或冲突判断；这些仍由 Candidate 及 InterpretiveAuthority 处理。
-状态及方法仅为声明，不是法律审核结论。
+方法仅为溯源；不保存采纳状态，避免与 Candidate.status 平行。
+该说明不构成法律审核结论。
 建模约定与需要外部认定的事实分别列明，不伪装成法条明文。 -/
 structure Reading (Source : Type) where
   source : Source
   methods : List Method
-  status : CandidateStatus
   conclusion : String
   scopeNote : String
   supporting : List (InterpretiveSupport Source) := []

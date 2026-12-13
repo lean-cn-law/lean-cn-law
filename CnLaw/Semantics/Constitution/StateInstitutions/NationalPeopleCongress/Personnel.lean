@@ -57,22 +57,22 @@ namespace CnLaw.Semantics.Constitution.Personnel
 
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
-inductive Office where
+@[legal_model] inductive Office where
   | president | vicePresident | premier | vicePremier | stateCouncillor | minister
   | commissionDirector | auditorGeneral | secretaryGeneral | militaryChair | militaryMember
   | supervisionDirector | courtPresident | procuratorGeneral
   deriving DecidableEq, Repr
 
-inductive Action where
+@[legal_model] inductive Action where
   | elect | decideNominee | remove
   deriving DecidableEq, Repr
 
-inductive Nominator where
+@[legal_model] inductive Nominator where
   | president | premier | militaryChair
   deriving DecidableEq, Repr
 
 /-- 这里只核验所引条款的权限范围。其中选举与罢免条款未列提名条件；其他法源中的程序要求另查。 -/
-structure Power where
+@[legal_model] structure Power where
   actor : OrgId
   action : Action
   office : Office

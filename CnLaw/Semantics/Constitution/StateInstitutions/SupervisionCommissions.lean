@@ -55,7 +55,7 @@ theorem courtRenumbering : amendment.successors (firstParagraph before2018 124) 
 
 /-- 第124条：国家和地方各级主任的每届任期与本级人大届期相同；仅国家监察委员会
 主任在本条有连续两届的上限。参数为已经核定的连续届数，不判断个案选举或任命效力。 -/
-inductive Level where
+@[legal_model] inductive Level where
   | national | local
   deriving DecidableEq, Repr
 

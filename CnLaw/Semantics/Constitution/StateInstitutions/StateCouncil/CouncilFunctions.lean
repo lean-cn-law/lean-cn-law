@@ -74,8 +74,8 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 形式化模型 -/
 
-inductive Edition where | enacted1982 | amended2004 | amended2018 deriving DecidableEq, Repr
-inductive Function where
+@[legal_model] inductive Edition where | enacted1982 | amended2004 | amended2018 deriving DecidableEq, Repr
+@[legal_model] inductive Function where
   | prescribeMeasures | makeAdministrativeRegulations | issueDecisions | issueOrders
   | submitBill (recipient : OrgId)
   | assignMinistryAndCommissionDuties | leadMinistriesAndCommissions

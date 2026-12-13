@@ -2,8 +2,8 @@ import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
 
 /-!
-# 形式化范围：中华人民共和国宪法第65条第六、七款及第66条第一、二款（2018年文本）
-- 第65条：常委会少数民族适当名额、全国人大选举及罢免权限。
+# 形式化范围：中华人民共和国宪法第65条第二至七款及第66条第一、二款（2018年文本）
+- 第65条第二至五款：常委会职务类别（已有真实对照的类型模型）；第六、七款：少数民族适当名额、全国人大选举及罢免权限。
 - 第66条：届期相同、履职延续、委员长和副委员长连续任职限制。
 配套第60条非常情况延任规则；适当性、具体选举事实及连续任职届数另核。
 -/
@@ -11,6 +11,45 @@ namespace CnLaw.Semantics.Constitution.StandingCommitteeTerm
 
 open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 open CnLaw.LawSource (SourceText)
+
+/-! ## 第65条第二至五款：常委会组成人员的职务类别 -/
+
+@[legal_source] def committeeChairSource : SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨65,0⟩,"2"⟩
+  quotation := "委员长，"
+
+@[legal_source] def committeeViceChairSource : SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨65,0⟩,"3"⟩
+  quotation := "副委员长若干人，"
+
+@[legal_source] def committeeSecretarySource : SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨65,0⟩,"4"⟩
+  quotation := "秘书长，"
+
+@[legal_source] def committeeMemberSource : SourceText where
+  provision := ⟨.registered "cn_01_001","2018-03-11",⟨65,0⟩,"5"⟩
+  quotation := "委员若干人。"
+
+def committeeOfficeReading : CnLaw.Interpretation.Reading SourceText where
+  source := committeeChairSource
+  methods := [.literal,.systematic]
+  conclusion := "委员长、副委员长、秘书长、委员为常委会所列职务类别；若干人未指定数值。"
+  scopeNote := "将明列职务表示为四个类型构造子，不据此推定任职人数或人员身份。"
+  supporting := [⟨committeeViceChairSource,.relatedProvision,"副委员长若干人。"⟩,
+    ⟨committeeSecretarySource,.relatedProvision,"秘书长。"⟩,
+    ⟨committeeMemberSource,.relatedProvision,"委员若干人。"⟩]
+  assumptions := ["模型用构造子表示职务类别，不将每个构造子当作一个人员。"]
+  externalFacts := ["具体人员的实际职务、身份与人数。"]
+
+@[legal_model] inductive Office where
+  | chair | viceChair | secretaryGeneral | member
+  deriving DecidableEq, Repr
+
+@[legal_model] def committeeOfficeTypeModel : CnLaw.LegalModel (List Office) :=
+  ⟨committeeOfficeReading, [.chair,.viceChair,.secretaryGeneral,.member]⟩
+
+/-! ### 模型回归 -/
+example : committeeOfficeTypeModel.expected.length = 4 := rfl
 
 /-! ## 第65条第六款：少数民族名额 -/
 
@@ -21,7 +60,6 @@ open CnLaw.LawSource (SourceText)
 def committeeMinorityReading : CnLaw.Interpretation.Reading SourceText where
   source := source2018Art65p6
   methods := [.literal]
-  status := .unverified
   conclusion := "常委会组成人员中应有适当名额的少数民族代表，条文未指定数值。"
   scopeNote := "该常委会的代表名额，不直接沿用全国人大代表最低名额。"
   externalFacts := ["常委会实际组成及名额是否适当的核定。"]
@@ -45,7 +83,6 @@ example : minorityAllocationCompliance .undetermined = .undetermined := by decid
 def committeeElectionReading : CnLaw.Interpretation.Reading SourceText where
   source := source2018Art65p7
   methods := [.literal]
-  status := .unverified
   conclusion := "全国人大选举并有权罢免常委会组成人员。"
   scopeNote := "机关与人员关系，不确认个人资格、投票或个案罢免是否有效。"
   externalFacts := ["选举机关、目标及实际行为。"]
@@ -71,7 +108,6 @@ example : electsOrMayRemoveMembers npcscOrgId npcscOrgId = false := by decide
 def committeeTermReading : CnLaw.Interpretation.Reading SourceText where
   source := source2018Art66p1
   methods := [.literal,.systematic]
-  status := .unverified
   conclusion := "常委会届期同本届全国人大相同，行权延续至下届人大选出新常委会为止。"
   scopeNote := "届期相等与继续履职为不同判断；不能把届期届满自动当作新常委会已选出。"
   supporting := [⟨Congress.source2018Art60p2,.relatedProvision,"非常情况可依法延长本届全国人大届期；实际是否延长须核定。"⟩]
@@ -101,14 +137,9 @@ example : outgoingContinues .undetermined = .undetermined := by decide
 def committeeTermLimitReading : CnLaw.Interpretation.Reading SourceText where
   source := source2018Art66p2
   methods := [.literal]
-  status := .unverified
   conclusion := "委员长、副委员长连续任职至多两届，含第二届；本款未明定其余常委会职务的届数上限。"
   scopeNote := "仅该款两类职务和连续任职届数，不推定其他法源无限制。"
   externalFacts := ["实际职务及已经核定的连续任职届数。"]
-
-inductive Office where
-  | chair | viceChair | secretaryGeneral | member
-  deriving DecidableEq, Repr
 
 /-- 第66条第二款的连续任职限制适用于委员长、副委员长。 -/
 @[legal_model] def withinConsecutiveLimit (office : Office) (terms : Nat) : Option Bool :=

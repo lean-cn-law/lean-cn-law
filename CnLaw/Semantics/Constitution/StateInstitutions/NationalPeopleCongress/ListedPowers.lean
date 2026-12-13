@@ -36,11 +36,11 @@ namespace CnLaw.Semantics.Constitution.ListedPowers
 
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
-inductive Action where
+@[legal_model] inductive Action where
   | examine | approve | change | revoke | decide
   deriving DecidableEq, Repr
 
-inductive Subject where
+@[legal_model] inductive Subject where
   | developmentPlan | planExecutionReport | stateBudget | budgetExecutionReport
   | standingCommitteeDecision | provinceEstablishment | autonomousRegionEstablishment
   | municipalityEstablishment | sarEstablishment | sarSystem | warAndPeace

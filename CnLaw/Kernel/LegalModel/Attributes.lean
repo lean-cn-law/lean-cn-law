@@ -17,12 +17,12 @@ end CnLaw.LawSource
 namespace CnLaw.LegalModel
 open Lean
 
-/-- 实质法律模型的作者声明。LegalModel 类型直接携带解释和法源，发现器自动识别关联；其他实质定义仍供覆盖审计。 -/
+/-- 实质法律模型的作者声明。LegalModel 类型直接携带解释和法源，发现器自动识别关联；实际参与法律表述或对照的归纳类型及其他实质定义同样供覆盖审计。 -/
 initialize modelTag : TagAttribute ←
   registerTagAttribute `legal_model "标记待绑定法源的实质法律模型" fun decl => do
     let info ← getConstInfo decl
-    unless (match info with | .defnInfo _ => true | _ => false) do
-      throwError "@[legal_model] requires a model definition: {decl}"
+    unless (match info with | .defnInfo _ | .inductInfo _ => true | _ => false) do
+      throwError "@[legal_model] requires a model definition or inductive model type: {decl}"
 
 initialize bindingTag : TagAttribute ←
   registerTagAttribute `law_binding "标记与法源关联的类型化法律模型" fun decl => do

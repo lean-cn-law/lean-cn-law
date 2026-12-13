@@ -43,7 +43,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
 
 /-! ## 形式化模型 -/
 
-inductive OfficerTask where | preside | convene | assist deriving DecidableEq, Repr
+@[legal_model] inductive OfficerTask where | preside | convene | assist deriving DecidableEq, Repr
 @[legal_model] def officerTask (o : Office) : OfficerTask → Bool
   | .preside | .convene => o == .chair
   | .assist => o == .viceChair || o == .secretaryGeneral
@@ -52,11 +52,11 @@ inductive OfficerTask where | preside | convene | assist deriving DecidableEq, R
 @[legal_model] def chairMeetingWork (important daily : FactStatus) := important.and daily
 
 /-- 第69条规定常委会向全国人大负责并报告工作，两项义务的相对机关相同。 -/
-inductive Accountability where | beResponsible | reportWork deriving DecidableEq, Repr
+@[legal_model] inductive Accountability where | beResponsible | reportWork deriving DecidableEq, Repr
 @[legal_model] def owes (actor recipient : OrgId) (_ : Accountability) :=
   actor == npcscOrgId && recipient == npcOrgId
 
-inductive Specialty where
+@[legal_model] inductive Specialty where
   | ethnic | law | constitutionAndLaw | finance | educationScienceCultureHealth | foreignAffairs | overseasChinese | other
   deriving DecidableEq, Repr
 @[legal_model] def establish (edition : CommitteeLists.Edition) (actor : OrgId) (s : Specialty)
@@ -71,7 +71,7 @@ inductive Specialty where
 @[legal_model] def recessLeadership (leader : OrgId) (recess : FactStatus) :=
   (FactStatus.ofBool (leader == npcscOrgId)).and recess
 
-inductive ProposalTask where | research | deliberate | draft deriving DecidableEq, Repr
+@[legal_model] inductive ProposalTask where | research | deliberate | draft deriving DecidableEq, Repr
 /-- underLeadership 表示第70条所定全国人大及其常委会的领导关系，不能据此推定需要两份签署。 -/
 @[legal_model] def committeeProposalTask (_ : ProposalTask) (related underLeadership : FactStatus) :=
   related.and underLeadership
@@ -82,7 +82,7 @@ inductive ProposalTask where | research | deliberate | draft deriving DecidableE
 @[legal_model] def inquiryResolution (actor : OrgId) (onThisCommissionReport corresponding : FactStatus) :=
   FactStatus.all [.ofBool (actor == npcOrgId || actor == npcscOrgId), onThisCommissionReport, corresponding]
 
-inductive Supplier where | stateOrgan | socialGroup | citizen | other deriving DecidableEq, Repr
+@[legal_model] inductive Supplier where | stateOrgan | socialGroup | citizen | other deriving DecidableEq, Repr
 @[legal_model] def owesMaterial (supplier : Supplier) (investigating related necessary forThisCommission : FactStatus) :=
   FactStatus.all [.ofBool (supplier != .other), investigating, related, necessary, forThisCommission]
 

@@ -22,7 +22,7 @@ private def readingMatches (r : CnLaw.Interpretation.Reading SourceText) (p : Pr
 def provision (m : LegalModel α) : Provision := m.reading.source.provision
 def quotation (m : LegalModel α) : String := m.reading.source.quotation
 def supporting (m : LegalModel α) : List SourceText := m.reading.supporting.map (·.source)
-def readingStatus (m : LegalModel α) : Option Bool := some m.reading.described
+def readingCompleteness (m : LegalModel α) : Option Bool := some m.reading.described
 
 /-- 旧范围核验的迁移适配。新作者直接用 LegalModel (List α)，比较方式由审核方选择。 -/
 structure ScopeBinding (α : Type) where
@@ -67,10 +67,10 @@ def ValueBinding.ofModel (model : LegalModel α) : ValueBinding α :=
 
 
 /-- 三态只表示解释是否已声明且锚点一致，不是法律解释正确性。 -/
-def ScopeBinding.readingStatus (b : ScopeBinding α) : Option Bool :=
+def ScopeBinding.readingCompleteness (b : ScopeBinding α) : Option Bool :=
   b.reading.map fun r => readingMatches r b.provision b.quotation b.supporting
 
-def ValueBinding.readingStatus (b : ValueBinding α) : Option Bool :=
+def ValueBinding.readingCompleteness (b : ValueBinding α) : Option Bool :=
   b.reading.map fun r => readingMatches r b.provision b.quotation b.supporting
 
 

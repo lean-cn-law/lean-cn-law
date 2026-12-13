@@ -483,5 +483,16 @@
         "declaration": "NormSemanticsPilot.constitution"
       }
     ]
+  },
+  {
+    "function": "CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeOfficeTypeModelReview",
+    "arguments": [
+      {
+        "declaration": "CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeOfficeTypeModel"
+      },
+      {
+        "declaration": "NormSemanticsPilot.constitution"
+      }
+    ]
   }
 ]

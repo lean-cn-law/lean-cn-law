@@ -17,8 +17,9 @@ unsafe def discoverNormVerify : MetaM Unit := do
       if info.type.isAppOf ``LegalModel then
         directModels := directModels.push decl
         continue
+      let kind := match info with | .inductInfo _ => "model_type" | _ => "model"
       let row := Json.mkObj [("module", toJson env.header.moduleNames[i]!.toString),
-        ("declaration", toJson decl.toString), ("kind", toJson "model")]
+        ("declaration", toJson decl.toString), ("kind", toJson kind)]
       IO.println row.compress
     for decl in sourceTag.ext.getModuleEntries env i do
       let source ← Meta.evalExpr SourceText (mkConst ``SourceText) (mkConst decl)
@@ -39,10 +40,10 @@ unsafe def discoverNormVerify : MetaM Unit := do
       let supportingProjection := if direct then ``LegalModel.supporting else if scope then ``ScopeBinding.supporting else ``ValueBinding.supporting
       let supporting ← Meta.evalExpr (List SourceText) (mkApp (mkConst ``List [0]) (mkConst ``SourceText))
           (← Meta.mkAppM supportingProjection #[mkConst decl])
-      let statusProjection := if direct then ``LegalModel.readingStatus else if scope then ``ScopeBinding.readingStatus else ``ValueBinding.readingStatus
-      let status ← Meta.evalExpr (Option Bool) (mkApp (mkConst ``Option [0]) (mkConst ``Bool))
-          (← Meta.mkAppM statusProjection #[mkConst decl])
-      let readingState := match status with
+      let completenessProjection := if direct then ``LegalModel.readingCompleteness else if scope then ``ScopeBinding.readingCompleteness else ``ValueBinding.readingCompleteness
+      let completeness ← Meta.evalExpr (Option Bool) (mkApp (mkConst ``Option [0]) (mkConst ``Bool))
+          (← Meta.mkAppM completenessProjection #[mkConst decl])
+      let readingState := match completeness with
         | none => "missing"
         | some false => "incomplete"
         | some true => "declared"
@@ -51,8 +52,46 @@ unsafe def discoverNormVerify : MetaM Unit := do
         Json.mkObj (identityFields p.law ++ [("module", toJson env.header.moduleNames[i]!.toString),
           ("edition", toJson p.edition), ("article", toJson p.article.base), ("suffix", toJson p.article.suffix),
           ("paragraph", toJson p.paragraph), ("quotation", toJson source.quotation)])
-      let modelRefs := (info.value?.map (·.getUsedConstants) |>.getD #[]).filter (modelTag.hasTag env)
-      let row := Json.mkObj (identityFields p.law ++ [("directModel", toJson direct), ("reading", toJson readingState), ("models", toJson (modelRefs.map Name.toString)), ("supporting", toJson supportingJson), ("module", toJson env.header.moduleNames[i]!.toString),
+      let used := (info.value?.map (·.getUsedConstants) |>.getD #[]) ++ info.type.getUsedConstants
+      let mut modelRefs : Array Name := #[]
+      let mut typeRefs : Array Name := #[]
+      for ref in used do
+        match env.find? ref with
+        | some (.inductInfo _) =>
+          if modelTag.hasTag env ref && !typeRefs.contains ref then
+            typeRefs := typeRefs.push ref
+        | some (.ctorInfo c) =>
+          if modelTag.hasTag env c.induct && !typeRefs.contains c.induct then
+            typeRefs := typeRefs.push c.induct
+        | some (.defnInfo d) =>
+          if modelTag.hasTag env ref && !modelRefs.contains ref then
+            modelRefs := modelRefs.push ref
+            for t in d.type.getUsedConstants do
+              if modelTag.hasTag env t &&
+                  (match env.find? t with | some (.inductInfo _) => true | _ => false) &&
+                  !typeRefs.contains t then
+                typeRefs := typeRefs.push t
+        | _ => pure ()
+      -- Marked record/inductive fields are part of the representation too.
+      -- Follow only marked types, never treat a shared type as a duplicate judgment.
+      let mut typeIndex := 0
+      while typeIndex < typeRefs.size do
+        let name := typeRefs[typeIndex]!
+        if let some (.inductInfo induct) := env.find? name then
+          for ctor in induct.ctors do
+            if let some (.ctorInfo c) := env.find? ctor then
+              for t in c.type.getUsedConstants do
+                if modelTag.hasTag env t &&
+                    (match env.find? t with | some (.inductInfo _) => true | _ => false) &&
+                    !typeRefs.contains t then
+                  typeRefs := typeRefs.push t
+        typeIndex := typeIndex + 1
+      -- A direct model may define its judgment inline, without a separately named function.
+      if direct && modelRefs.isEmpty then
+        modelRefs := #[decl]
+        IO.println (Json.mkObj [("module", toJson env.header.moduleNames[i]!.toString),
+          ("declaration", toJson decl.toString), ("kind", toJson "model")]).compress
+      let row := Json.mkObj (identityFields p.law ++ [("directModel", toJson direct), ("reading", toJson readingState), ("models", toJson (modelRefs.map Name.toString)), ("modelTypes", toJson (typeRefs.map Name.toString)), ("supporting", toJson supportingJson), ("module", toJson env.header.moduleNames[i]!.toString),
         ("declaration", toJson decl.toString), ("kind", toJson (if scope then "scope" else "value")),
         ("edition", toJson p.edition), ("article", toJson p.article.base),
         ("suffix", toJson p.article.suffix), ("paragraph", toJson p.paragraph), ("quotation", toJson q)])

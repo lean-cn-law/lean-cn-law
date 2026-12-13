@@ -14,7 +14,7 @@ open CnLaw.Organization
 
 /-! ## 形式化模型 -/
 
-inductive Session where
+@[legal_model] inductive Session where
   | sitting | recess
   deriving DecidableEq, Repr
 

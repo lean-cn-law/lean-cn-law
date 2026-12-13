@@ -147,6 +147,7 @@ def discover_bindings(registrations: dict, all_models: bool = False) -> list[dic
     records = [json.loads(line) for line in result.stdout.splitlines()]
     bindings = [r for r in records if r["kind"] in {"scope", "value"}]
     models = [r for r in records if r["kind"] == "model"]
+    model_types = [r for r in records if r["kind"] == "model_type"]
     declarations = [r for r in records if r["kind"] == "source"]
     def key(r):
         return tuple(r[k] for k in ("module", "registration", "law", "title", "edition", "article", "suffix", "paragraph", "quotation"))
@@ -164,11 +165,21 @@ def discover_bindings(registrations: dict, all_models: bool = False) -> list[dic
     for model in models:
         if model["declaration"] not in referenced_models:
             print(f"REVIEW [unbound legal model] {model['declaration']}: no discovered binding references this model; not accepted as source-anchored")
+    referenced_types = {m for binding in bindings for m in binding.get("modelTypes", [])}
+    for model_type in model_types:
+        if model_type["declaration"] not in referenced_types:
+            print(f"REVIEW [unbound legal model type] {model_type['declaration']}: no model binding references this representation")
     for binding in bindings:
         if not binding.get("models"):
             print(f"REVIEW [model identity] {binding['declaration']}: no direct reference to a marked legal model (may need review)")
     reading_bindings = [b for b in bindings if b.get("reading") == "declared"]
     reading_models = {m for b in reading_bindings for m in b.get("models", [])}
+    reading_types = {m for b in reading_bindings for m in b.get("modelTypes", [])}
+    for model_type in model_types:
+        if model_type["declaration"] in referenced_types and model_type["declaration"] not in reading_types:
+            print(f"PENDING [model type interpretation] {model_type['declaration']}: associated model lacks described interpretation")
+    print(f"Legal model types: {len(referenced_types)} of {len(model_types)} explicitly marked inductive/record representation(s) referenced; "
+          f"{len(reading_types)} of {len(model_types)} associated with described interpretations (not legal confirmation).")
     print(f"Direct LegalModel associations: {sum(bool(b.get('directModel')) for b in bindings)} of {len(bindings)} (no separate author wrapper).")
     for binding in bindings:
         if binding.get("reading") != "declared":

@@ -18,12 +18,12 @@ open CnLaw.Semantics.ComparisonConditions CnLaw.TimePeriod
 /-! ## 共用类型（非独立法律判断） -/
 
 /-- 第59条第一款列举的代表选出单位。代表具体名额、选举资格与程序另依法律确定。 -/
-inductive ElectingUnit where
+@[legal_model] inductive ElectingUnit where
   | province | autonomousRegion | municipality | specialAdministrativeRegion | armedForces
   deriving DecidableEq, Repr
 
 /-- 主持全国人大代表选举、召集会议、选举国家监察委员会主任的机关。 -/
-inductive Function where
+@[legal_model] inductive Function where
   | presideDeputyElection | conveneSession | electSessionPresidium | electSupervisionDirector
   deriving DecidableEq, Repr
 
@@ -44,7 +44,6 @@ inductive Function where
 def electingUnitsReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2018Art59p1
   methods := [.literal]
-  status := .unverified
   conclusion := "列举的单位分别为省、自治区、直辖市、特别行政区和军队。"
   scopeNote := "仅确定代表选出单位种类，不决定详细名额、资格和选举程序。"
 
@@ -52,7 +51,6 @@ def electingUnitsReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceTe
 def minorityRepresentationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := minorityRepresentationSource
   methods := [.literal,.systematic]
-  status := .unverified
   conclusion := "适当名额是开放要求；配套法的有条件最低线不能单独推出总体适当。"
   scopeNote := "全国人大代表；配套法仅在相应版本适用且人口特少资格成立时提供最低线。"
   supporting := [⟨electoralMinimumSource, .companionNorm,
@@ -102,7 +100,6 @@ example : ¬ minorityRepresentationSupported (fun _ : _root_.Unit => .undetermin
 def institutionFunctionsReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2018Art59p2
   methods := [.literal]
-  status := .unverified
   conclusion := "常委会主持代表选举、召集全国人大会议；全国人大选举主席团和国家监察委员会主任。"
   scopeNote := "分别限于各条明列的行为和机关，不推定相同机关拥有其他职权。"
   supporting := [⟨source2018Art61p1,.relatedProvision,"会议召集主体。"⟩, ⟨source2018Art61p2,.relatedProvision,"主席团选举。"⟩, ⟨source2018Art62p1Item7,.relatedProvision,"国家监察委员会主任选举。"⟩]
@@ -128,7 +125,6 @@ example : Function.electSupervisionDirector.holder = npcOrgId := rfl
 def congressTermReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2018Art60p1
   methods := [.literal]
-  status := .unverified
   conclusion := "全国人大通常每届任期五年。"
   scopeNote := "届期长度，不断言实际起止日或排除法定延长。"
 
@@ -155,7 +151,6 @@ example : ordinaryTermYears = 5 := rfl
 def ordinaryElectionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := ordinaryElectionSource
   methods := [.literal]
-  status := .unverified
   conclusion := "下届代表选举须在本届届满两个月以前完成；期限含截止日，按日历月而非固定天数。"
   scopeNote := "通常情形，非第二款非常情况的延任路径。"
   assumptions := ["由届满日倒推两个月，月末截取；其他日历调整未作判断。"]
@@ -164,7 +159,6 @@ def ordinaryElectionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.Sourc
 def extensionVoteReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2018Art60p2
   methods := [.literal]
-  status := .unverified
   conclusion := "非常情况导致选举不能进行、常委会全体成员三分之二以上通过时，才可推迟选举并延长届期。"
   scopeNote := "分母为全体组成人员，门槛包含恰好三分之二；不混入会议出席门槛。"
   externalFacts := ["非常情况确实阻止选举；全体成员数及实际赞成票。"]
@@ -173,7 +167,6 @@ def extensionVoteReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceTe
 def electionAfterEmergencyReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2018Art60p2
   methods := [.literal]
-  status := .unverified
   conclusion := "在非常情况结束后一年内必须完成下届代表选举。"
   scopeNote := "非常情况结束后至一年期限，非通常两个月截止日。"
   assumptions := ["不计结束当天，一年期限末日计入，月末截取；未判断节假日顺延。"]
@@ -225,7 +218,6 @@ example : mayExtendTerm npcscOrgId false 3 3 = false := by decide
 def extraordinarySessionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2018Art61p1
   methods := [.literal]
-  status := .unverified
   conclusion := "常委会认为必要或五分之一以上代表提议，任一路径均可触发临时召集。"
   scopeNote := "仅临时会议的召集依据。"
   assumptions := ["代表数为正数，提议人数不超过全体人数；用整数乘法表达五分之一以上。"]
@@ -254,7 +246,6 @@ example : ¬ extraordinaryGround false 1 10 := by rw [proposalGround_iff]; decid
 def presidiumReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2018Art61p2
   methods := [.literal]
-  status := .unverified
   conclusion := "举行会议时，由全国人大选举主席团主持该次会议。"
   scopeNote := "该次全国人大会议，不能外推到其他会议。"
   externalFacts := ["正在举行会议及主席团为本次会议而选出。"]

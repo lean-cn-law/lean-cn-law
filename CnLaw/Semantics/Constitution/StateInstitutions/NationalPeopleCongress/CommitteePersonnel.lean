@@ -49,22 +49,22 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 形式化模型 -/
 
-inductive Office where
+@[legal_model] inductive Office where
   | cabinet (office : Personnel.Office) | militaryOtherMember
   | supervisionDeputy | supervisionMember | courtDeputy | judge | judicialCommittee | militaryCourtHead
   | procuratorDeputy | procurator | procuratorialCommittee | militaryProcuratorHead | provincialProcuratorHead
   deriving DecidableEq, Repr
 
-inductive Basis where
+@[legal_model] inductive Basis where
   | nomination (byWhom : Personnel.Nominator)
   | submission (byWhom : Personnel.Office)
   | provincialAppointmentOrRemoval
   deriving DecidableEq, Repr
 
-inductive Action where | decideCandidate | appointOrRemove | approveAppointmentOrRemoval
+@[legal_model] inductive Action where | decideCandidate | appointOrRemove | approveAppointmentOrRemoval
   deriving DecidableEq, Repr
 
-structure Route where
+@[legal_model] structure Route where
   item : Nat
   action : Action
   basis : Basis

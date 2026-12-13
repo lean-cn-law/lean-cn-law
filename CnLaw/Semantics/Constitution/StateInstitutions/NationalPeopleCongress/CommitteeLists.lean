@@ -14,13 +14,13 @@ open CnLaw.LawSource (SourceText)
 
 /-! ## 共用类型 -/
 
-inductive Edition where | amended2004 | amended2018 deriving DecidableEq, Repr
+@[legal_model] inductive Edition where | amended2004 | amended2018 deriving DecidableEq, Repr
 
-inductive OfficeClass where
+@[legal_model] inductive OfficeClass where
   | administration | supervision | adjudication | prosecution
   deriving DecidableEq, Repr
 
-inductive OversightTarget where
+@[legal_model] inductive OversightTarget where
   | stateCouncil | militaryCommission | supervisionCommission | supremeCourt | supremeProcuratorate
   deriving DecidableEq, Repr
 
@@ -39,11 +39,12 @@ def incompatibilityReading (edition : Edition) : CnLaw.Interpretation.Reading So
       | .amended2004 => source2004Art65p8
       | .amended2018 => incompatibilitySource
     methods := [.literal,.historical]
-    status := .unverified
+
     conclusion := match edition with
       | .amended2004 => "常委会组成人员不得担任行政、审判、检察机关职务。"
       | .amended2018 => "常委会组成人员不得担任行政、监察、审判、检察机关职务。"
     scopeNote := "仅各版第65条明列的兼职限制，不把没有明列解释为其他法律允许兼职。"
+    assumptions := ["OfficeClass 表示2004和2018所列机关类别的并集；构造子存在不代表某版已明列。"]
     externalFacts := ["同一人在同一期间的常委会成员身份、实际任职及机关类别。"] }
 
 @[legal_model] def incompatibleOffices : Edition → List OfficeClass
@@ -91,11 +92,12 @@ def oversightReading (edition : Edition) : CnLaw.Interpretation.Reading SourceTe
       | .amended2004 => source2004Art67p1Item6
       | .amended2018 => oversightSource
     methods := [.literal,.historical]
-    status := .unverified
+
     conclusion := match edition with
       | .amended2004 => "常委会监督国务院、中央军委、最高法、最高检的工作。"
       | .amended2018 => "常委会监督国务院、中央军委、国家监察委、最高法、最高检的工作。"
     scopeNote := "本项明列机关与监督工作的职权，不推定其他授权或已经监督。"
+    assumptions := ["OversightTarget 表示两版具体受监督机关的并集，不等同于第65条的机关类别。"]
     externalFacts := ["实际行为机关及受监督机关身份。"] }
 
 @[legal_model] def oversightTargets : Edition → List OversightTarget

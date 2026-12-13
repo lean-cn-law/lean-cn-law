@@ -29,11 +29,11 @@ open CnLaw.Semantics.Constitution.ListedPowers CnLaw.Semantics.Legislation
   FactStatus.all [.ofBool (actor == npcscOrgId && (action == .examine || action == .approve) &&
     (subject == .developmentPlan || subject == .stateBudget)), recess, duringExecution, necessary, partialChange]
 
-inductive Issuer where
+@[legal_model] inductive Issuer where
   | stateCouncil | provincialLevelStatePowerOrgan | other
   deriving DecidableEq, Repr
 
-inductive Instrument where
+@[legal_model] inductive Instrument where
   | regulation (kind : Kind) | decision | order | resolution
   deriving DecidableEq, Repr
 

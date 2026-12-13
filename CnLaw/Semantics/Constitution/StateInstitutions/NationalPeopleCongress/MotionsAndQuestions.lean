@@ -18,7 +18,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 形式化模型 -/
 
-inductive Capacity where | deputy | committeeMember deriving DecidableEq, Repr
+@[legal_model] inductive Capacity where | deputy | committeeMember deriving DecidableEq, Repr
 
 def Capacity.body : Capacity → OrgId
   | .deputy => npcOrgId
@@ -28,7 +28,7 @@ def Capacity.body : Capacity → OrgId
 @[legal_model] def mayPropose (capacity : Capacity) (body : OrgId) (withinCompetence procedure : FactStatus) :=
   FactStatus.all [.ofBool (capacity.body == body), withinCompetence, procedure]
 
-inductive Respondent where
+@[legal_model] inductive Respondent where
   | stateCouncil | councilMinistry | councilCommission | other
   deriving DecidableEq, Repr
 

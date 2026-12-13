@@ -37,7 +37,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 形式化模型 -/
 
-inductive DepartmentMeeting where | ministry | commission | commissionAffairs deriving DecidableEq
+@[legal_model] inductive DepartmentMeeting where | ministry | commission | commissionAffairs deriving DecidableEq
 
 /-- 第90条第一款。部长或主任召集并主持所属部门的相应会议，讨论决定本部门工作的重大问题。 -/
 @[legal_model] def departmentMeeting (body : StateCouncil.Body) (head : Personnel.Office) (meeting : DepartmentMeeting)
@@ -52,9 +52,9 @@ inductive DepartmentMeeting where | ministry | commission | commissionAffairs de
     (applicableBasis withinDepartment : FactStatus) :=
   FactStatus.all [.ofBool (body != .council && document != .decision),applicableBasis,withinDepartment]
 
-inductive AuditSubject where | councilDepartment | localGovernment | stateFinancialInstitution | enterpriseOrInstitution
+@[legal_model] inductive AuditSubject where | councilDepartment | localGovernment | stateFinancialInstitution | enterpriseOrInstitution
   deriving DecidableEq
-inductive Accounts where | budgetary | financial deriving DecidableEq
+@[legal_model] inductive Accounts where | budgetary | financial deriving DecidableEq
 
 /-- 第91条第一款按对象分别列举财政收支、财务收支。个案对象性质由调用者核定。 -/
 @[legal_model] def auditedAccounts : AuditSubject → Accounts
@@ -67,10 +67,10 @@ inductive Accounts where | budgetary | financial deriving DecidableEq
 @[legal_model] def independentExercise (actor : OrgId) (lawfulBasis : FactStatus) :=
   (FactStatus.ofBool (actor == naoOrgId)).and lawfulBasis
 
-inductive Interferer where | otherAdministrativeOrgan | socialGroup | person deriving DecidableEq
+@[legal_model] inductive Interferer where | otherAdministrativeOrgan | socialGroup | person deriving DecidableEq
 @[legal_model] def protectedFrom : List Interferer := [.otherAdministrativeOrgan,.socialGroup,.person]
 
-inductive Accountability where | beResponsible | reportWork deriving DecidableEq
+@[legal_model] inductive Accountability where | beResponsible | reportWork deriving DecidableEq
 
 /-- 第92条首句对全国人大的义务未附闭会条件；后句向常委会负责并报告工作以闭会为条件。 -/
 @[legal_model] def owes (actor recipient : OrgId) (_ : Accountability) (recess : FactStatus) : FactStatus :=

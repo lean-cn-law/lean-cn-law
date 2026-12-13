@@ -32,11 +32,11 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 形式化模型 -/
 
-inductive Area where
+@[legal_model] inductive Area where
   | nationwide | individualProvince | individualAutonomousRegion | individualMunicipality | subprovincial
   deriving DecidableEq, Repr
 
-inductive Decision where
+@[legal_model] inductive Decision where
   | specialPardon | generalMobilization | partialMobilization | emergency (area : Area)
   | declarationOfWarState
   deriving DecidableEq, Repr

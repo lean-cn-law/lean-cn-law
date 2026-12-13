@@ -13,17 +13,17 @@ open CnLaw.Organization
 
 /-! ## 共用类型（非独立法律判断） -/
 
-inductive Unit where
+@[legal_model] inductive Unit where
   | province | municipality | county | city | municipalDistrict | township | ethnicTownship | town
   | autonomousRegion | autonomousPrefecture | autonomousCounty
   deriving DecidableEq, Repr
 
-inductive Organ where | congress | government | autonomousOrgan | standingCommittee deriving DecidableEq
+@[legal_model] inductive Organ where | congress | government | autonomousOrgan | standingCommittee deriving DecidableEq
 
 /-- 第96条第二款以县级为包含端点。输入须对应同一地方人大及其实际层级。 -/
-inductive Level where | belowCounty | county | aboveCounty deriving DecidableEq
+@[legal_model] inductive Level where | belowCounty | county | aboveCounty deriving DecidableEq
 
-inductive Matter where | organization | work deriving DecidableEq
+@[legal_model] inductive Matter where | organization | work deriving DecidableEq
 
 /-! ## 第95条第一至三款：地方机关设置与法定组织（第三款与前两款共用分类） -/
 
@@ -42,7 +42,6 @@ inductive Matter where | organization | work deriving DecidableEq
 def localEstablishmentReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2018Art95p1
   methods := [.literal,.systematic]
-  status := .unverified
   conclusion := "第一款逐一确定设置人大和政府的单位；第三款另列自治机关。未列入本款不等于其他法源禁止设置。"
   scopeNote := "仅按两款明列单位及机关比较。"
   supporting := [⟨source2018Art95p3,.relatedProvision,"自治机关的三个明列单位。"⟩]
@@ -51,7 +50,6 @@ def localEstablishmentReading : CnLaw.Interpretation.Reading CnLaw.LawSource.Sou
 def localOrganizationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2018Art95p2
   methods := [.literal,.systematic]
-  status := .unverified
   conclusion := "地方人大和政府的组织由法律规定；自治机关的组织和工作均由法律规定并遵循两节原则。"
   scopeNote := "仅区分本条明示的组织、工作及所引宪法章节，不代替具体组织法。"
   supporting := [⟨source2018Art95p3,.relatedProvision,"自治机关的工作及组织、第五六节引用。"⟩]
@@ -112,7 +110,6 @@ example : statutoryMatters .autonomousOrgan = [.organization,.work] := by decide
 def localStatePowerReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := source2018Art96p1
   methods := [.literal]
-  status := .unverified
   conclusion := "地方各级人民代表大会是地方国家权力机关。"
   scopeNote := "机关性质，不推出所有具体职权或其实际行使。"
 
@@ -136,7 +133,6 @@ example : organOfLocalStatePower = .congress := rfl
 def standingCommitteeReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := standingCommitteeSource
   methods := [.literal]
-  status := .unverified
   conclusion := "县级以上包含县级；地方人大属于该层级时适用设置常委会的要求。"
   scopeNote := "2018年宪法第96条第二款；地方人民代表大会，不扩及其他机关。"
   externalFacts := ["该具体机关是地方人大及其实际行政层级。"]

@@ -66,7 +66,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Co
     (age.map (fun a => FactStatus.ofBool (minimumAge.holds a))).getD .undetermined]
 
 /-- 这里只核对所引版本第79条第三款明定的连续任职届数；某版未列上限，仍须另查个案资格。 -/
-inductive Edition where | enacted1982 | amended2004 | amended2018 deriving DecidableEq, Repr
+@[legal_model] inductive Edition where | enacted1982 | amended2004 | amended2018 deriving DecidableEq, Repr
 @[legal_model] def consecutiveCeiling : Edition → Option Nat
   | .enacted1982 | .amended2004 => some 2
   | .amended2018 => none
@@ -76,7 +76,7 @@ inductive Edition where | enacted1982 | amended2004 | amended2018 deriving Decid
 
 abbrev sameTerm := StandingCommitteeTerm.sameTerm
 
-inductive Act where
+@[legal_model] inductive Act where
   | promulgate | appointOrRemove (office : Personnel.Office) | awardHonor | issuePardon
   | announceEmergency | announceWarState | issueMobilization
   deriving DecidableEq, Repr
@@ -90,7 +90,7 @@ inductive Act where
     | _ => true
   (FactStatus.ofBool (office == .president && listed && (issuer == npcOrgId || issuer == npcscOrgId))).and
     (applicableDecision issuer act)
-inductive ForeignAct where
+@[legal_model] inductive ForeignAct where
   | representState | conductStateAffairs | receiveEnvoy | dispatchEnvoy | recallEnvoy
   | ratifyTreaty | abrogateTreaty | ratifyAgreement | abrogateAgreement
   deriving DecidableEq, Repr
@@ -114,7 +114,7 @@ inductive ForeignAct where
 @[legal_model] def continuesUntilInauguration (successorElectedByNextNpcAndInOffice : FactStatus) :=
   successorElectedByNextNpcAndInOffice.not
 
-inductive VacancyStep where | viceSucceeds | electVice | electBoth | chairActsTemporarily
+@[legal_model] inductive VacancyStep where | viceSucceeds | electVice | electBoth | chairActsTemporarily
   deriving DecidableEq, Repr
 
 /-- 第84条临时代行主席职位者为全国人大常委会委员长；末项输入指主席、副主席均缺位时的补选。 -/

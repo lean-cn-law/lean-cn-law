@@ -48,7 +48,7 @@ theorem stateLegislativePower_iff (actor : OrgId) :
   simp [exercisesStateLegislativePower, highestOrganOfStatePower, orgIdOfBody]
 
 /-- 第67条第1项包含两项职能，第4项单列解释法律。 -/
-inductive StandingCommitteeFunction where
+@[legal_model] inductive StandingCommitteeFunction where
   | interpretConstitution | superviseImplementation | interpretStatute
   deriving DecidableEq, Repr
 

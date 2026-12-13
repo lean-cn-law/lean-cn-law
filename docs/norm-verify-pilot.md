@@ -199,11 +199,11 @@ def standingCommitteeScope : CnLaw.LegalModel.ScopeBinding Level where
 
 ### 解释绑定层（现有宪法模型迁移，第1批）
 
-纯 Kernel 的 `Interpretation.Reading SourceText` 固定主法源、解释方法和作者声明的审查状态、结论与适用范围；配套条文、配套规范、有权解释和历史文本为不同用途的来源，建模假设、外部事实另列。方法/状态复用 `Kernel.Interpretation`。有权性以及冲突解释的适用、优先和效力仍依原 `InterpretiveAuthority` / `Interpretation.Candidate` 证据，绝不从作者标记推定。 `LegalModel α` 由该解释及真实类型化模型组成；`ScopeBinding.ofModel` / `ValueBinding.ofModel` 将它接到现有独立核验。这里的解释说明是可审查的溯源记录，而非机器证明解释法律正确。
+纯 Kernel 的 `Interpretation.Reading SourceText` 固定主法源、解释方法、结论与适用范围；配套条文、配套规范、有权解释和历史文本为不同用途的来源，建模假设、外部事实另列。解释方法复用 `Kernel.Interpretation`；采纳状态只在 Candidate 中维护。有权性以及冲突解释的适用、优先和效力仍依原 `InterpretiveAuthority` / `Interpretation.Candidate` 证据，绝不从作者标记推定。 `LegalModel α` 由该解释及真实类型化模型组成；`ScopeBinding.ofModel` / `ValueBinding.ofModel` 将它接到现有独立核验。这里的解释说明是可审查的溯源记录，而非机器证明解释法律正确。
 
 第一批全国人大 `Congress` 与地方机关 `Establishment` 两个普通模型模块全部13个绑定（18个实质模型，含实际单位术语映射）完成解释声明。其余126个旧绑定在编译发现报告明确列为待解释迁移；保留旧真实核验，不能计作已有解释。逐模块迁完后移除旧作者构造，不把缺解释作为永久兼容模式。新模型应使用显式解释绑定；纯计算/通用参数化法律概念（例如开放列举、比较阈值、期间口径）可直接复用，同一通用模型在某条法上的实际法律判断必须关联对应解释。Shared 中不得藏具体某法某版未经绑定的适用规则。
 
-第96条第二款的独立回归保留原10项范围测试，另查解释存在、删除解释、锚点不符、解释说明空白。第59条的独立回归除原6项外，直接核对该绑定引用的真实2020选举法第18条记录：主体替换、最低线变更、版本错配和缺记录都不能支持最低线推断。最低线并非适当性充分条件，现有反向等价证明要求单独的外部适当性认定；并存候选及授权选择使用原有独立合成回归，不称真实争议。全部作者状态仍为未复核；匹配源和说明并不证明法律解释获确认。命令：`python3 scripts/build_norm_verify.py --check`、`lake build CnLaw.Generated.NormVerify CnLawNormVerify`、`python3 scripts/norm_verify_advisory.py`。
+第96条第二款的独立回归保留原10项范围测试，另查解释存在、删除解释、锚点不符、解释说明空白。第59条的独立回归除原6项外，直接核对该绑定引用的真实2020选举法第18条记录：主体替换、最低线变更、版本错配和缺记录都不能支持最低线推断。最低线并非适当性充分条件，现有反向等价证明要求单独的外部适当性认定；并存候选及授权选择使用原有独立合成回归，不称真实争议。作者解释声明未获确认；匹配源和说明并不证明法律解释获确认。命令：`python3 scripts/build_norm_verify.py --check`、`lake build CnLaw.Generated.NormVerify CnLawNormVerify`、`python3 scripts/norm_verify_advisory.py`。
 
 对标：上游 [lean-us-law 的 Norm](https://github.com/lexifina/lean-us-law/blob/main/UsLaw/Kernel/Norm.lean) 已有结构化规则、引用和覆盖证明；其 README 区分数学证明、机械检查、复核读法。该公开内核目录未见本项目这样的独立解释—手写模型必需关联。 [legal-math-modeling 的 LegalModelV2](https://github.com/laubeing-droid/legal-math-modeling/blob/main/proofs/lean/juris_lean/JurisLean/LegalModelV2.lean) 有来源/准入和推理类型、`InterpretationRef` 注册名称、带版本的规则/快照记录；[InterpretationChoice](https://github.com/laubeing-droid/legal-math-modeling/blob/main/proofs/lean/juris_lean/JurisLean/RemainingClosure/InterpretationChoice.lean) 保留解释索引而不隐式择一；[Evidence.Provenance](https://github.com/laubeing-droid/legal-math-modeling/blob/main/proofs/lean/juris_lean/JurisLean/FullMath/Evidence/Provenance.lean) 有来源与实际假设依赖树。这些体现相关思想，但尚不能据此认定对方所有法律模型都逐条实施同一三层绑定。本项目沿用本地公理审计和独立人工解释审核边界。
 
@@ -217,7 +217,7 @@ def standingCommitteeScope : CnLaw.LegalModel.ScopeBinding Level where
 
 ### 命名空间审计及单声明模型（第3批，第65—67条相关既有模型）
 
-`CnLaw.LawSource` 只保留法律身份、条款定位及原文；`Reading Source` 与其来源用途元数据归入既有 `CnLaw.Interpretation`，复用原 Method、CandidateStatus，**不**另建解释权威、资格或优先机制（这些仍由 Candidate / InterpretiveAuthority 判断）。`CnLaw.LegalModel α` 及旧核验适配类型归入独立纯 Kernel 模块，旧命名空间不保留兼容别名。元属性注册集中在 `CnLaw.Kernel.LegalModel.Attributes`，法源标记属于 LawSource 命名空间，模型与迁移绑定标记属于 LegalModel；正式定理清单仍仅允许这一元属性模块使用 initialize，且不允许产生定理或公理。普通模型无全国 Norm 依赖。
+`CnLaw.LawSource` 只保留法律身份、条款定位及原文；`Reading Source` 与其来源用途元数据归入既有 `CnLaw.Interpretation`，复用原 Method；不另存 CandidateStatus，**不**另建解释权威、资格或优先机制（这些仍由 Candidate / InterpretiveAuthority 判断）。`CnLaw.LegalModel α` 及旧核验适配类型归入独立纯 Kernel 模块，旧命名空间不保留兼容别名。元属性注册集中在 `CnLaw.Kernel.LegalModel.Attributes`，法源标记属于 LawSource 命名空间，模型与迁移绑定标记属于 LegalModel；正式定理清单仍仅允许这一元属性模块使用 initialize，且不允许产生定理或公理。普通模型无全国 Norm 依赖。
 
 新作者只须声明一次关联，例如：
 
@@ -227,3 +227,13 @@ def standingCommitteeScope : CnLaw.LegalModel.ScopeBinding Level where
 独立法源只写一次，解释引用它；从已编译的 `LegalModel` 自动发现来源、模型引用及解释。范围或单值的核验方式由审核端决定，作者不需要额外 `@[law_binding]` 或 ScopeBinding / ValueBinding 包装。旧包装仅供尚未迁移的已有声明继续运行其审核用例，最终移除，不是新的平行入口。直接声明与旧声明共用同一发现、定位和回归保全机制。
 
 第65条末款及67(6)的2004/2018版本分别声明各版来源与解释，同一模型处理监察机关增列；第65条第6、7款、66条两款按款组织。12个直接模型声明（其中两项为历史版条件及机关职权的显式关联），累计44/145个解释绑定、41/129个标记实质定义被解释关联，101个绑定待解释迁移。第65条同一2018原文支持清单和三态条件两个真实核验，各自模型引用明确；实际另加完全重复的直接模型声明被生成器拒绝。真实第66条届期和履职延续的直接模型审核包含三态选举事实及错版/缺记录；将其来源实际换成2004年版后，既有审核基线拒绝静默失跑（该历史版只有文本没有已审核 Norm 快照），恢复后生成一致。没有新法律判断或新条文。
+
+### 类型模型与解释状态单一化
+
+具体宪法专题的归纳类型和记录亦承载对象分类、术语、范围、版本选择或程序输入；即使类型本身不作法律判断，也须纳入解释关联审计。现有72个归纳类型及3个记录全部标记 `@[legal_model]`。编译发现分别收集实际判断函数与表示类型，检查绑定的类型、模型定义类型以及已标记记录的字段类型依赖。共用类型不是两个判断相同的证据，因此重复判断检查仍使用判断模型引用，不因共用 OfficeClass 等类型误拒。直接 LegalModel 亦可在本声明内给出模型值，无需为了登记再命名一份纯函数。
+
+当前75/75个标记表示类型有模型关联，其中19个有已声明的解释关联；56个仍待解释迁移。这些都是结构关联，不是类型指称范围的法律确认。跨版类型是建模全集，版本化列举或判断才给出各版实际明列范围；`OfficeClass` 的监察类别不自动属于2004版兼职限制。第65条第二至五款的既有真实抽取类别回归现在直接绑定到 `committeeOfficeTypeModel`，四个法源各自定位；构造子仅代表职务类别，不推定人数。新增10项真实核验含换序、漏项、重复、错主体、错版和缺证。实际将委员类别替换为第二个委员长而保持同样长度时，普通模型构建通过，独立核验失败；恢复后通过。
+
+`Reading` 不再存储 `CandidateStatus`，避免与既有 `Interpretation.Candidate.status` 平行。已声明的32处冗余 `.unverified` 字段同步删除，不更改既有判断。其方法、原文、解释理由、范围、配套依据、假设和事实为溯源描述；`LegalModel.readingCompleteness` 只检查结构描述完整性（旧包装兼容期间还查锚点一致），不是解释采纳状态。Candidate 及 InterpretiveAuthority 仍是适用、权威、冲突与审查状态的唯一现有机制，未建立另一个解释状态机。
+
+本批累计45/146个解释绑定、42/130个实质判断定义有解释关联，13个直接 LegalModel，18组发现式核验220项；101个关联仍缺解释、56个表示类型缺解释。现有声明未被视为经法律独立确认。

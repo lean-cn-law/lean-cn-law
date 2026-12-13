@@ -28,7 +28,7 @@ namespace CnLaw.Semantics.Constitution.LegislativePowers
 
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
-inductive Function where
+@[legal_model] inductive Function where
   | amendConstitution | superviseImplementation | enactBasicLaw | amendBasicLaw
   deriving DecidableEq, Repr
 
@@ -39,7 +39,7 @@ inductive Function where
 @[legal_model] def amendmentProposal (committeeProposes : Bool) (deputies total : Nat) : Bool :=
   committeeProposes || (total > 0 && deputies ≤ total && 5 * deputies ≥ total)
 
-inductive Motion where
+@[legal_model] inductive Motion where
   | constitutionalAmendment | lawOrOtherBill
   deriving DecidableEq, Repr
 

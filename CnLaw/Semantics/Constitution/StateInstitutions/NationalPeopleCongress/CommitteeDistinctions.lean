@@ -26,18 +26,18 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 形式化模型 -/
 
-inductive Action where
+@[legal_model] inductive Action where
   | decideAppointment | decideRemoval | decideRatification | decideAbrogation
   | prescribeSystem | prescribeAward | decideAward
   deriving DecidableEq, Repr
 
-inductive Subject where
+@[legal_model] inductive Subject where
   | representativeAbroad | treaty | agreement | militaryRanks | diplomaticRanks | otherSpecialRanks
   | nationalMedal | nationalHonor
   deriving DecidableEq, Repr
 
 /-- 各事实须指向同一拟议行为；仅核验该行为所需条件。协定是否重要由外部认定。 -/
-structure Evidence where
+@[legal_model] structure Evidence where
   plenipotentiary : FactStatus := .undetermined
   concludedWithForeignState : FactStatus := .undetermined
   importantAgreement : FactStatus := .undetermined

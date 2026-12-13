@@ -34,8 +34,8 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 @[legal_model] def leadershipHolder : CommitteeLists.OversightTarget := .militaryCommission
 
-inductive Seat where | chair | viceChair | member deriving DecidableEq
-inductive NumberSpecified where | one | several deriving DecidableEq
+@[legal_model] inductive Seat where | chair | viceChair | member deriving DecidableEq
+@[legal_model] inductive NumberSpecified where | one | several deriving DecidableEq
 
 @[legal_model] def composition : List (Seat × NumberSpecified) :=
   [(.chair,.one),(.viceChair,.several),(.member,.several)]
@@ -46,7 +46,7 @@ abbrev sameTerm := StandingCommitteeTerm.sameTerm
 /-- 第94条明列两个负责对象；本条未规定报告工作的义务，其他法源另查。 -/
 @[legal_model] def answerableTo (office : Personnel.Office) : List OrgId :=
   if office == responsibleOffice then [npcOrgId,npcscOrgId] else []
-inductive Duty where | responsibility | reporting deriving DecidableEq
+@[legal_model] inductive Duty where | responsibility | reporting deriving DecidableEq
 
 /-- 限定为第94条明文的义务类型。其他法源中的义务另行核对。 -/
 @[legal_model] def expressDuties (office : Personnel.Office) (recipient : OrgId) : List Duty :=

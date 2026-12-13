@@ -30,11 +30,11 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 形式化模型 -/
 
-inductive Conduct where | speech | vote | other deriving DecidableEq, Repr
+@[legal_model] inductive Conduct where | speech | vote | other deriving DecidableEq, Repr
 @[legal_model] def meetingProtection (deputy atNpcMeeting : FactStatus) (act : Conduct) :=
   FactStatus.all [deputy, atNpcMeeting, .ofBool (act != .other)]
 
-inductive Duty where
+@[legal_model] inductive Duty where
   | observeConstitutionAndLaw | preserveStateSecrets | assistImplementation
   | contactElectingUnit | contactPeople | hearViewsAndRequests | conveyViewsAndRequests | striveToServe
   deriving DecidableEq, Repr
@@ -47,7 +47,7 @@ inductive Duty where
 @[legal_model] def mayRecall (isDeputy electedByThisUnit applicableProcedureSatisfied : FactStatus) :=
   (supervision isDeputy electedByThisUnit).and applicableProcedureSatisfied
 
-inductive StatutorySubject where | organization | workingProcedure | other deriving DecidableEq, Repr
+@[legal_model] inductive StatutorySubject where | organization | workingProcedure | other deriving DecidableEq, Repr
 /-- 第78条指向法律规定，须核对适用于具体组织安排或工作程序的法律条款。 -/
 @[legal_model] def statutoryBasis (organ : OrgId) (s : StatutorySubject) (applicableLaw : FactStatus) :=
   (FactStatus.ofBool ((organ == npcOrgId || organ == npcscOrgId) && s != .other)).and applicableLaw

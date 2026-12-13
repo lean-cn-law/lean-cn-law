@@ -625,9 +625,9 @@ def _root_.CnLaw.Semantics.Constitution.Congress.minorityRepresentationBindingRe
    compare input (fun r => {r with quote := ""}) == none,
    compare (lookup binding.provision {snapshot with items := []}) id == none,
    compare (lookup binding.provision {snapshot with edition := "missing-edition"}) id == none,
-   binding.readingStatus == some true,
-   ({binding with reading := none}).readingStatus == none,
-   ({binding with supporting := []}).readingStatus == some false,
+   binding.readingCompleteness == some true,
+   ({binding with reading := none}).readingCompleteness == none,
+   ({binding with supporting := []}).readingCompleteness == some false,
    floor electoralSnapshot id == some 1,
    floor electoralSnapshot (fun r => {r with who := "各少数民族"}) == none,
    floor electoralSnapshot (fun r => {r with amt := "两人"}) == none,
@@ -1086,7 +1086,7 @@ def _root_.CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeTermModel
       let r := edit original
       guard (r.quote == model.quotation)
       continuation elected a b [r]
-  [model.readingStatus == some true,
+  [model.readingCompleteness == some true,
    [FactStatus.established,.negated,.undetermined].all (fun e =>
      [(5,5),(5,6),(6,6)].all fun (a,b) => check snapshot id e a b ==
        some (model.expected.1 a b, model.expected.2 e)),
@@ -1094,6 +1094,35 @@ def _root_.CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeTermModel
    check snapshot (fun r => {r with what := r.what.replace "选出新的常务委员会为止" "届满为止"}) .undetermined 5 5 == none,
    check {snapshot with edition := "wrong-edition"} id .undetermined 5 5 == none,
    check {snapshot with items := []} id .undetermined 5 5 == none]
+
+
+/-- 类型建模本身也给出真实明列类别的独立对照；不由构造子数推断人员数量。 -/
+def _root_.CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeOfficeTypeModelReview
+    (model : CnLaw.LegalModel (List Office)) (snapshot : CnLawNormVerify.Snapshot) : List Bool :=
+  let sources := model.reading.source :: model.supporting
+  let decode (source : CnLaw.LawSource.SourceText) (s : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Office :=
+    (lookup source.provision s).decode fun rs => do
+      let [original] := rs | none
+      let r := edit original
+      guard (r.quote == source.quotation && r.kind == .definition &&
+        r.who == "全国人民代表大会常务委员会" && r.cond.isEmpty && r.exc.isEmpty &&
+        r.scope.isEmpty && r.when.isEmpty && r.amt.isEmpty && r.refs.isEmpty)
+      let text ← r.what.dropPrefix? "组成人员包括"
+      title ((text.dropSuffix? "若干人").getD text).toString
+  let compare (ss : List CnLaw.LawSource.SourceText) (s : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Bool := do
+    let actual ← ss.mapM (fun source => decode source s edit)
+    return decide (actual.Perm model.expected)
+  [model.readingCompleteness == some true,
+   sources.length == 4,
+   compare sources snapshot id == some true,
+   compare sources.reverse snapshot id == some true,
+   compare (sources.drop 1) snapshot id == some false,
+   compare (sources ++ [model.reading.source]) snapshot id == some false,
+   compare sources snapshot (fun r => {r with who := "全国人民代表大会"}) == none,
+   compare sources {snapshot with edition := "wrong-edition"} id == none,
+   compare sources {snapshot with items := []} id == none,
+   compare sources snapshot (fun r => if r.what == "组成人员包括秘书长" then
+     {r with what := "组成人员包括委员长"} else r) == some false]
 
 end NormSemanticsPilot.CommitteeTermFixtures
 end
@@ -1181,10 +1210,10 @@ def standingCommitteeScopeReview (binding : CnLaw.LegalModel.ScopeBinding Level)
    compare (CnLawNormVerify.lookup binding.provision {source with items := []}) == none,
    compare .unreadPosition == none,
    compare (CnLawNormVerify.lookup binding.provision {source with edition := "missing-edition"}) == none,
-   binding.readingStatus == some true,
-   ({binding with reading := none}).readingStatus == none,
-   ({binding with quotation := ""}).readingStatus == some false,
-   ({binding with reading := binding.reading.map (fun (r : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText) => {r with conclusion := ""})}).readingStatus == some false]
+   binding.readingCompleteness == some true,
+   ({binding with reading := none}).readingCompleteness == none,
+   ({binding with quotation := ""}).readingCompleteness == some false,
+   ({binding with reading := binding.reading.map (fun (r : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText) => {r with conclusion := ""})}).readingCompleteness == some false]
 
 def compareRoles (r p : CnLaw.Norm) : Option Bool := do
   guard (r.what == "组织由法律规定" && r.who == "地方各级人民代表大会和地方各级人民政府" &&
@@ -1303,9 +1332,9 @@ def currentTermBindingReview (binding : CnLaw.LegalModel.ValueBinding Nat)
    edit (fun r => {r with amt := ""}) == none,
    CnLawNormVerify.compareReviewedValue binding [⟨termTemplate,5⟩]
      (CnLawNormVerify.lookup binding.provision {source with edition := "missing-edition"}) == none,
-   binding.readingStatus == some true,
-   ({binding with reading := none}).readingStatus == none,
-   ({binding with provision := {binding.provision with edition := "2004-03-14"}}).readingStatus == some false,
+   binding.readingCompleteness == some true,
+   ({binding with reading := none}).readingCompleteness == none,
+   ({binding with provision := {binding.provision with edition := "2004-03-14"}}).readingCompleteness == some false,
    decide (currentTermScope.expected.Perm [.province,.municipality,.dividedCity,.county,.undividedCity,.municipalDistrict,.township,.ethnicTownship,.town])]
 
 /-- 第99条第二款的审查批准权限。以各层级、地域输入核验范围。 -/
@@ -1421,8 +1450,8 @@ def deputiesRegressions (constitution : CnLawNormVerify.Snapshot)
    enactedTermScope.provision.edition == "1982-12-04",
    amended1993TermScope.provision.edition == "1993-03-29",
    amended2004TermScope.provision.edition == "2004-03-14",
-   enactedTermScope.readingStatus == some true && amended1993TermScope.readingStatus == some true &&
-     amended2004TermScope.readingStatus == some true,
+   enactedTermScope.readingCompleteness == some true && amended1993TermScope.readingCompleteness == some true &&
+     amended2004TermScope.readingCompleteness == some true,
    lookup enactedTermBinding.provision constitution == .unavailableEdition,
    lookup amended1993TermBinding.provision constitution == .unavailableEdition,
    lookup amended2004TermBinding.provision constitution == .unavailableEdition,
@@ -1532,8 +1561,8 @@ def ordinaryLocalLawBridgeModelBindingReview
       startAuthorized := true, implementsNationalNormForLocalConditions := false,
       localAffairRequiringLegislation := true, art11Reserved := false,
       nationalLawOrAdminAlreadyMade := true }
-  [binding.readingStatus == some true,
-   ({binding with supporting := []}).readingStatus == some false,
+  [binding.readingCompleteness == some true,
+   ({binding with supporting := []}).readingCompleteness == some false,
    binding.supporting.length == 8,
    binding.supporting.all (fun source => (find source
      (if source.provision.law == .registered constitution.law then constitution else legislation)).isSome),
@@ -1961,7 +1990,7 @@ def incompatibilityConditionsModelBindingReview
   let agrees := (decoded constitution id).map fun xs =>
     [OfficeClass.administration,.supervision,.adjudication,.prosecution].all fun office =>
       model.expected (some office) .established .established == .ofBool (xs.contains office)
-  [model.readingStatus == some true,
+  [model.readingCompleteness == some true,
    model.provision == incompatibilityBinding.provision && model.quotation == incompatibilityBinding.quotation,
    agrees == some true,
    decoded constitution (fun r => {r with what := "不得担任国家行政机关、审判机关和检察机关的职务"}) ==
@@ -2951,6 +2980,11 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.Congress.ordinaryElectionBindingReview
     CnLaw.Semantics.Constitution.Congress.ordinaryElectionBinding
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeOfficeTypeModelReview
+    CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeOfficeTypeModel
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)

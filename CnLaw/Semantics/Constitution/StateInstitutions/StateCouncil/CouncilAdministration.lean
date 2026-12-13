@@ -40,9 +40,9 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 形式化模型 -/
 
-inductive Issuer where | ministry | commission | localAdministrativeOrgan deriving DecidableEq
-inductive Instrument where | order | instruction | rule | decision deriving DecidableEq
-inductive ReviewAction where | alter | revoke deriving DecidableEq
+@[legal_model] inductive Issuer where | ministry | commission | localAdministrativeOrgan deriving DecidableEq
+@[legal_model] inductive Instrument where | order | instruction | rule | decision deriving DecidableEq
+@[legal_model] inductive ReviewAction where | alter | revoke deriving DecidableEq
 
 /-- 改变和撤销均以该发布机关的同一文件被认定为不适当为条件。 -/
 @[legal_model] def review (actor : OrgId) (_ : ReviewAction) (issuer : Issuer) (document : Instrument)
@@ -52,17 +52,17 @@ inductive ReviewAction where | alter | revoke deriving DecidableEq
     | .localAdministrativeOrgan => [Instrument.decision,.order].contains document
   (FactStatus.ofBool (actor == stateCouncilOrgId && listed)).and inappropriate
 
-inductive Division where
+@[legal_model] inductive Division where
   | province | autonomousRegion | municipality | autonomousPrefecture | county | autonomousCounty | city
   deriving DecidableEq
-inductive Approval where | establishment | territorialDivision deriving DecidableEq
+@[legal_model] inductive Approval where | establishment | territorialDivision deriving DecidableEq
 
 /-- 第15项分两组列举。对省级三类单位，本项明列的是批准区域划分。 -/
 @[legal_model] def approves (actor : OrgId) (action : Approval) (unit : Division) :=
   actor == stateCouncilOrgId && (action == .territorialDivision ||
     [Division.autonomousPrefecture,.county,.autonomousCounty,.city].contains unit)
 
-inductive Regime where | martialLaw | emergency deriving DecidableEq
+@[legal_model] inductive Regime where | martialLaw | emergency deriving DecidableEq
 
 @[legal_model] def namedRegime : CouncilFunctions.Edition → Regime
   | .enacted1982 => .martialLaw
@@ -74,7 +74,7 @@ inductive Regime where | martialLaw | emergency deriving DecidableEq
   FactStatus.all [.ofBool (actor == stateCouncilOrgId),
     (area.map (fun a => FactStatus.ofBool (a == .subprovincial))).getD .undetermined,basis]
 
-inductive PersonnelAction where | appoint | remove | train | assess | reward | discipline deriving DecidableEq
+@[legal_model] inductive PersonnelAction where | appoint | remove | train | assess | reward | discipline deriving DecidableEq
 
 /-- 第17项前段的审定编制与后段的依法管理行政人员分列。 -/
 @[legal_model] def approvesStaffing (actor : OrgId) (administrativeInstitution : FactStatus) :=
