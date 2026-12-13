@@ -142,3 +142,7 @@ def standingCommitteeScope : CnLawNormVerify.ScopeBinding Level where
 ```
 
 撰写者不填写 Norm 字段。审核来源中的 `standingTemplate` 和 `standingPhrases` 独立记录抽取表达与类型化含义；通用 `compareReviewedScope` 精确核对引句及审核记录的其他字段，比较明列范围。Generated 入口装配实际2018年 Norm，运行原有19项回归和新增范围/缺证反例。范围未知或意外字段、版本或位置欠缺均待定。其他 Norm 比较方面仍逐步迁移；此接口只核验审核过的主体范围，不推断自然语言的新解释。
+
+旧作者接口迁移（第97–100条）：地方机关三个正式专题文件均已移除 Norm 字段及 Snapshot 操作，原有核验转入审核来源且生成入口仍调用原有登记。新声明 `indirectElectionScope`、`directElectionScope`、`electionMattersScope`、`currentTermBinding`、`budgetScope`、`provincialLegislationScope`、`cityLegislationScope` 提供原条文和类型化期望。`ValueBinding` 与 `compareReviewedValue` 可核验经审查的单值（本例届期），缺字段或缺记录待定。第99条各合取条件原有行为回归继续运行，具体事实与个案合法性仍需相应证据。这是地方机关组的迁移，不代表全仓旧接口已清理。
+
+其余经检查仍在宪法正式模型操作 Norm 的15个文件：CentralMilitaryCommission、Presidency；全国人大 CommitteeDecisions、CommitteeDistinctions、CommitteeLists、CommitteePersonnel、CommitteeReview、CommitteeWork、DeputyMandate、DeputyProtection、MotionsAndQuestions；国务院 CouncilAdministration、CouncilFunctions、DepartmentalWork、Organization。逐批移除这些旧作者接口时保留审核侧回归。

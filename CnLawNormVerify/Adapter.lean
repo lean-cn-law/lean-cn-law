@@ -38,4 +38,15 @@ def compareReviewedScope [DecidableEq α] (binding : ScopeBinding α)
     ⟨{template with who := phrase}, meaning⟩))
   return decide (actual.Perm binding.expected)
 
+/-- 面向作者的单值声明，如法定届期。比较配置由审核方提供。 -/
+structure ValueBinding (α : Type) where
+  provision : Provision
+  quotation : String
+  expected : α
+
+def compareReviewedValue [DecidableEq α] (binding : ValueBinding α)
+    (evidence : List (EvidenceRow α)) (source : Lookup) : Option Bool := do
+  let actual ← source.decode (decodeReviewed (evidence.filter (fun e => e.record.quote == binding.quotation)))
+  return decide (actual = binding.expected)
+
 end CnLawNormVerify

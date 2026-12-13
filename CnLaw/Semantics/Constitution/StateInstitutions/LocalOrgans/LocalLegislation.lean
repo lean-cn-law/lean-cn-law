@@ -43,71 +43,21 @@ def statutoryCompetence (region : Region) (facts : Legislation.LocalLegislation.
   Legislation.LocalLegislation.ordinaryLocalCompetence
     (if region == .dividedCity then .city else .province) facts
 
-/-! ## 原文术语映射 -/
-def sourceFromText : String → Option HigherSource
-  | "宪法" => some .constitution
-  | "法律" => some .statute
-  | "行政法规" => some .administrativeRegulation
-  | "本省、自治区的地方性法规" => some .provincialRegulation
-  | _ => none
+/-! ## 原文及模型期望 -/
+/-- 按法定程序分别声明各款的明列范围和上位法清单。 -/
+def provincialLegislationScope : CnLawNormVerify.ScopeBinding Region where
+  provision := ⟨"cn_01_001","2018-03-11",⟨100,0⟩,"1"⟩
+  quotation := "省、直辖市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规相抵触的前提下，可以制定地方性法规，报全国人民代表大会常务委员会备案。"
+  expected := (expressRegions .amended2018).filter (fun region => requiredProcedure region == .fileWithNationalSC)
 
-/-! ## Norm–Semantics 对照接口 -/
-def compare (expected : Procedure) (r : Norm) : Option Bool := do
-  guard (r.kind == .permission && r.exc.isEmpty && r.when.isEmpty && r.amt.isEmpty &&
-    r.scope.isEmpty && r.refs.isEmpty)
-  let (regions,bodies) ← match r.who with
-    | "省、直辖市的人民代表大会和它们的常务委员会" => some ([Region.province,.municipality],[Body.congress,.standingCommittee])
-    | "设区的市的人民代表大会和它们的常务委员会" => some ([Region.dividedCity],[Body.congress,.standingCommittee])
-    | "设区的市的人民代表大会" => some ([Region.dividedCity],[Body.congress])
-    | _ => none
-  let procedure ← match r.what with
-    | "制定地方性法规，报全国人民代表大会常务委员会备案" => some Procedure.fileWithNationalSC
-    | "依照法律规定制定地方性法规，报本省、自治区人民代表大会常务委员会批准后施行" => some .provincialApprovalBeforeEffect
-    | _ => none
-  let sources ← match r.cond with
-    | ["在不同宪法、法律、行政法规相抵触的前提下"] => ["宪法","法律","行政法规"].mapM sourceFromText
-    | ["在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下"] =>
-      ["宪法","法律","行政法规","本省、自治区的地方性法规"].mapM sourceFromText
-    | ["在不同法律、宪法、行政法规和本省、自治区的地方性法规相抵触的前提下"] =>
-      ["法律","宪法","行政法规","本省、自治区的地方性法规"].mapM sourceFromText
-    | _ => none
-  let expectedRegions := (expressRegions .amended2018).filter (fun a => requiredProcedure a == expected)
-  return procedure == expected && decide (regions.Perm expectedRegions) && decide (bodies.Perm expressBodies) &&
-    regions.all (fun a => decide (sources.Perm (superiorSources a)))
+def cityLegislationScope : CnLawNormVerify.ScopeBinding Region where
+  provision := ⟨"cn_01_001","2018-03-11",⟨100,0⟩,"2"⟩
+  quotation := "设区的市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下，可以依照法律规定制定地方性法规，报本省、自治区人民代表大会常务委员会批准后施行。"
+  expected := (expressRegions .amended2018).filter (fun region => requiredProcedure region == .provincialApprovalBeforeEffect)
 
 /-! ## 模型回归 -/
 example : competence .amended2004 .dividedCity .congress (fun _ => .established) .established = .negated := by decide
 example : competence .amended2018 .dividedCity .congress
   (fun s => if s == .provincialRegulation then .undetermined else .established) .established = .undetermined := by decide
 example : proceduralCompliance .dividedCity .established .undetermined = .undetermined := by decide
-/-! ## 真实抽取回归（参数化） -/
-open NormSemanticsPilot (lookup)
-
-def localLegislationRegressions (constitution : CnLawNormVerify.Snapshot)
-    (edition_1982 edition_2004 edition_2018 amendment_2018 : String) : List Bool :=
-  let lookupRow (p : String) :=
-    (lookup ⟨constitution.law,constitution.edition,⟨100,0⟩,p⟩ constitution).decode some
-  let trial (p : String) (expected : Procedure) (edit : Norm → Norm) : Option Bool := do
-    let [r] ← lookupRow p | none
-    let changed := edit r
-    guard (changed.quote == r.quote)
-    compare expected changed
-  let firstQuote := (lookupRow "1").bind fun rs => (rs.head?).map Norm.quote
-  let secondQuote := (lookupRow "2").bind fun rs => (rs.head?).map Norm.quote
-  let lines (text : String) :=
-    (text.splitOn "\n").dropWhile (!·.startsWith "第一百条")
-  [trial "1" .fileWithNationalSC id == some true,
-   trial "2" .provincialApprovalBeforeEffect id == some true,
-   trial "2" .provincialApprovalBeforeEffect (fun r => {r with cond := ["在不同法律、宪法、行政法规和本省、自治区的地方性法规相抵触的前提下"]}) == some true,
-   trial "2" .provincialApprovalBeforeEffect (fun r => {r with who := "设区的市的人民代表大会"}) == some false,
-   trial "2" .provincialApprovalBeforeEffect (fun r => {r with cond := ["在不同宪法、法律、行政法规相抵触的前提下"]}) == some false,
-   trial "2" .provincialApprovalBeforeEffect (fun r => {r with what := "制定地方性法规，报全国人民代表大会常务委员会备案"}) == some false,
-   trial "2" .provincialApprovalBeforeEffect (fun r => {r with cond := []}) == none,
-   competence .amended2018 .dividedCity .congress (fun s => if s == .provincialRegulation then .negated else .established) .established == .negated,
-   ((lines edition_1982).head?).map (fun s => (s.drop "第一百条　".length).toString) == firstQuote,
-   ((lines edition_2004).head?).map (fun s => (s.drop "第一百条 ".length).toString) == firstQuote,
-   ((lines edition_2018)[1]?) == secondQuote,
-   secondQuote.any (fun q => amendment_2018.contains q),
-   ((lines edition_2004)[1]?).any (·.startsWith "第一百零一条")]
-
 end CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation

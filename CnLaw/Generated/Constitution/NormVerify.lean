@@ -1114,6 +1114,239 @@ def establishmentRegressions (constitution : CnLawNormVerify.Snapshot)
 end CnLaw.Semantics.Constitution.LocalOrgans
 end
 
+section
+namespace CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers
+open CnLaw CnLaw.Organization
+/-! ## 原文术语映射 -/
+private def districtFromText : String → Option District
+  | "省" => some .province
+  | "直辖市" => some .municipality
+  | "设区的市" => some .dividedCity
+  | "县" => some .county
+  | "不设区的市" => some .undividedCity
+  | "市辖区" => some .municipalDistrict
+  | "乡" => some .township
+  | "民族乡" => some .ethnicTownship
+  | "镇" => some .town
+  | _ => none
+
+/-! ## Norm–Semantics 对照接口 -/
+private def compareElection (r : Norm) : Option Bool := do
+  guard (r.kind == .procedure && r.cond.isEmpty && r.exc.isEmpty && r.scope.isEmpty &&
+    r.when.isEmpty && r.amt.isEmpty && r.refs.isEmpty && r.who.endsWith "的人民代表大会代表")
+  let method ← match r.what with
+    | "由下一级的人民代表大会选举" => some Election.lowerCongress
+    | "由选民直接选举" => some .direct
+    | _ => none
+  let tokens := (r.who.dropEnd "的人民代表大会代表".length).toString.splitOn "、"
+  let binding ← if r.quote == indirectElectionScope.quotation then some (indirectElectionScope, Election.lowerCongress)
+    else if r.quote == directElectionScope.quotation then some (directElectionScope, Election.direct) else none
+  let agrees ← CnLawNormVerify.compareEnumeration tokens districtFromText binding.1.expected
+  return method == binding.2 && agrees
+
+private def compareElectionMatters (r : Norm) : Option Bool := do
+  guard (r.kind == .other && r.who == "地方各级人民代表大会代表" && r.cond.isEmpty &&
+    r.exc.isEmpty && r.scope.isEmpty && r.when.isEmpty && r.amt.isEmpty && r.refs.isEmpty)
+  let matters ← match r.what with
+    | "代表名额和代表产生办法由法律规定" => some [ElectionMatter.allocation,.method]
+    | "代表名额由法律规定" => some [.allocation]
+    | _ => none
+  guard (r.quote == electionMattersScope.quotation)
+  return decide (matters.Perm electionMattersScope.expected)
+
+private def termTemplate : Norm :=
+  {kind := .other, who := "地方各级人民代表大会", what := "每届任期五年",
+    when := "每届任期五年", amt := "五年", quote := "地方各级人民代表大会每届任期五年。"}
+
+private def compareTerm (r : Norm) : Option Bool := do
+  let comparison ← CnLawNormVerify.compareReviewedValue currentTermBinding
+    [⟨termTemplate,5⟩,
+     ⟨{termTemplate with what := "每届任期三年", when := "每届任期三年", amt := "三年"},3⟩]
+    (.found [r])
+  return comparison && (directDistricts ++ indirectDistricts).all fun d =>
+    termYears .amended2018 d == currentTermBinding.expected
+
+/-- 第99条第二款的审查批准权限。以各层级、地域输入核验范围。 -/
+private def compareBudgetScope (r : Norm) : Option Bool := do
+  guard (r.quote == budgetScope.quotation && r.kind == .power && r.what == "审查和批准本行政区域内的国民经济和社会发展计划、预算以及它们的执行情况的报告" &&
+    r.cond.isEmpty && r.exc.isEmpty && r.when.isEmpty && r.amt.isEmpty && r.refs.isEmpty)
+  let levels ← match r.who with
+    | "县级以上的地方各级人民代表大会" => some [Level.county,.aboveCounty]
+    | "地方各级人民代表大会" => some [.belowCounty,.county,.aboveCounty]
+    | "高于县级的地方各级人民代表大会" => some [.aboveCounty]
+    | _ => none
+  let regional ← match r.scope with
+    | "本行政区域内" => some true
+    | "" => some false
+    | _ => none
+  return decide (levels.Perm budgetScope.expected) && [Level.belowCounty,.county,.aboveCounty].all fun l => [true,false].all fun inside =>
+    [Function.reviewDevelopmentPlan,.approveDevelopmentPlan,.reviewBudget,.approveBudget,.reviewExecutionReport,.approveExecutionReport].all fun f =>
+      competence f (some l) none (.ofBool inside) .undetermined .undetermined .undetermined .undetermined ==
+        .ofBool (levels.contains l && (!regional || inside))
+
+/-- 第99条第一款和第三款的限定，按实际被修饰的权限核验。 -/
+private def compareConditionalPower (r : Norm) : Option Bool := do
+  guard (r.exc.isEmpty && r.when.isEmpty && r.amt.isEmpty && r.refs.isEmpty)
+  let (functions, district, condition, fact) ←
+    match r.kind,r.who,r.what with
+    | .duty,"地方各级人民代表大会","保证宪法、法律、行政法规的遵守和执行" =>
+      some ([Function.ensureCompliance],none,"在本行政区域内",true)
+    | .power,"地方各级人民代表大会","通过和发布决议，审查和决定地方的经济建设、文化建设和公共事业建设的计划" =>
+      some ([Function.passResolution,.publishResolution,.reviewLocalPlan,.decideLocalPlan],none,"依照法律规定的权限",false)
+    | .permission,"民族乡的人民代表大会","采取适合民族特点的具体措施" =>
+      some ([Function.ethnicMeasure],some District.ethnicTownship,"依照法律规定的权限",false)
+    | _,_,_ => none
+  guard (r.scope == (if fact then "本行政区域内" else "") && (r.cond == [condition] || r.cond.isEmpty))
+  return [true,false].all fun b => functions.all fun f =>
+    competence f (some .county) district (.ofBool b) (.ofBool b) .undetermined .undetermined .established ==
+      .ofBool (r.cond.isEmpty || b)
+
+/-- 本级与不适当两项事实须分别具备。 -/
+private def compareCommitteeReview (r : Norm) : Option Bool := do
+  guard (r.kind == .power && r.who == "县级以上的地方各级人民代表大会" &&
+    r.cond.isEmpty && r.exc.isEmpty && r.when.isEmpty && r.amt.isEmpty && r.scope.isEmpty && r.refs.isEmpty)
+  let same ← match r.what with
+    | "改变或者撤销本级人民代表大会常务委员会不适当的决定" => some true
+    | "改变或者撤销人民代表大会常务委员会不适当的决定" => some false
+    | _ => none
+  return [true,false].all fun sameLevel => [true,false].all fun bad =>
+    [Function.alterCommitteeDecision,.revokeCommitteeDecision].all fun f =>
+      competence f (some .county) none .undetermined .undetermined (.ofBool sameLevel) (.ofBool bad) .undetermined ==
+        .ofBool ((!same || sameLevel) && bad)
+
+/-! ## 真实抽取回归（参数化） -/
+open NormSemanticsPilot (lookup)
+
+def deputiesRegressions (constitution : CnLawNormVerify.Snapshot)
+    (edition_1982 edition_2004 edition_2018 amendment_1993 amendment_2004 : String) : List Bool :=
+  let rows (a : Nat) (p : String) :=
+    (lookup ⟨constitution.law,constitution.edition,⟨a,0⟩,p⟩ constitution).decode some
+  let check (a : Nat) (p : String) (i : Nat) (f : Norm → Option Bool) (edit : Norm → Norm) : Option Bool := do
+    let rs ← rows a p
+    let r ← rs[i]?
+    f (edit r)
+  let anchored (text sep term : String) := Id.run do
+    let mut expected := []
+    for (a,p,h) in [(97,"1","第九十七条"),(97,"2",""),(98,"1","第九十八条"),(99,"1","第九十九条"),(99,"2",""),(99,"3","")] do
+      let some rs := rows a p | return false
+      expected := expected ++ [(if h.isEmpty then "" else h ++ sep) ++ (if a == 98 then term else String.join (rs.map Norm.quote))]
+    return ((text.splitOn "\n").dropWhile (!·.startsWith "第九十七条")).take 6 == expected
+  let original := "省、直辖市、设区的市的人民代表大会每届任期五年。县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会每届任期三年。"
+  let middle := "省、直辖市、县、市、市辖区的人民代表大会每届任期五年。乡、民族乡、镇的人民代表大会每届任期三年。"
+  let current := "地方各级人民代表大会每届任期五年。"
+  [(rows 97 "1").map List.length == some 2,
+   check 97 "1" 0 compareElection id == some true,
+   check 97 "1" 1 compareElection id == some true,
+   check 97 "1" 0 compareElection (fun r => {r with who := "设区的市、省、直辖市的人民代表大会代表"}) == some true,
+   check 97 "1" 0 compareElection (fun r => {r with who := r.who.replace "设区的市" "不设区的市"}) == some false,
+   check 97 "1" 0 compareElection (fun r => {r with what := "由选民直接选举"}) == some false,
+   check 97 "1" 1 compareElection (fun r => {r with who := r.who.replace "民族乡、" ""}) == some false,
+   check 97 "1" 1 compareElection (fun r => {r with who := "待核层级的人民代表大会代表"}) == none,
+   check 97 "2" 0 compareElectionMatters id == some true,
+   check 97 "2" 0 compareElectionMatters (fun r => {r with what := "代表名额由法律规定"}) == some false,
+   check 98 "1" 0 compareTerm id == some true,
+   CnLawNormVerify.compareReviewedValue currentTermBinding [⟨termTemplate,5⟩]
+     (lookup currentTermBinding.provision constitution) == some true,
+   CnLawNormVerify.compareReviewedValue currentTermBinding [⟨termTemplate,5⟩]
+     (lookup currentTermBinding.provision {constitution with items := []}) == none,
+   check 98 "1" 0 compareTerm (fun r => {r with what := "每届任期三年", when := "每届任期三年", amt := "三年"}) == some false,
+   check 98 "1" 0 compareTerm (fun r => {r with amt := ""}) == none,
+   (rows 99 "1").map List.length == some 2 && (rows 99 "2").map List.length == some 2,
+   check 99 "1" 0 compareConditionalPower id == some true,
+   check 99 "1" 1 compareConditionalPower id == some true,
+   check 99 "1" 1 compareConditionalPower (fun r => {r with cond := []}) == some false,
+   check 99 "2" 0 compareBudgetScope id == some true,
+   check 99 "2" 0 compareBudgetScope (fun r => {r with who := "地方各级人民代表大会"}) == some false,
+   check 99 "2" 0 compareBudgetScope (fun r => {r with who := "高于县级的地方各级人民代表大会"}) == some false,
+   check 99 "2" 0 compareBudgetScope (fun r => {r with scope := ""}) == some false,
+   check 99 "2" 1 compareCommitteeReview id == some true,
+   check 99 "2" 1 compareCommitteeReview (fun r => {r with what := r.what.replace "本级" ""}) == some false,
+   check 99 "3" 0 compareConditionalPower id == some true,
+   check 99 "3" 0 compareConditionalPower (fun r => {r with cond := []}) == some false,
+   anchored edition_1982 "　" original,
+   anchored edition_2004 " " current,
+   anchored edition_2018 "　" current,
+   amendment_1993.contains (original ++ "\"修改为：\"" ++ middle),
+   amendment_2004.contains (middle ++ "\"修改为：\"" ++ current),
+   lookup ⟨constitution.law,"2004-03-14",⟨98,0⟩,"1"⟩ constitution == .unavailableEdition]
+
+end CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers
+end
+
+section
+namespace CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation
+open CnLaw CnLaw.Organization
+open DeputiesAndPowers (Edition)
+/-! ## 原文术语映射 -/
+private def sourceFromText : String → Option HigherSource
+  | "宪法" => some .constitution
+  | "法律" => some .statute
+  | "行政法规" => some .administrativeRegulation
+  | "本省、自治区的地方性法规" => some .provincialRegulation
+  | _ => none
+
+/-! ## Norm–Semantics 对照接口 -/
+private def compare (expected : Procedure) (r : Norm) : Option Bool := do
+  guard (r.kind == .permission && r.exc.isEmpty && r.when.isEmpty && r.amt.isEmpty &&
+    r.scope.isEmpty && r.refs.isEmpty)
+  let (regions,bodies) ← match r.who with
+    | "省、直辖市的人民代表大会和它们的常务委员会" => some ([Region.province,.municipality],[Body.congress,.standingCommittee])
+    | "设区的市的人民代表大会和它们的常务委员会" => some ([Region.dividedCity],[Body.congress,.standingCommittee])
+    | "设区的市的人民代表大会" => some ([Region.dividedCity],[Body.congress])
+    | _ => none
+  let procedure ← match r.what with
+    | "制定地方性法规，报全国人民代表大会常务委员会备案" => some Procedure.fileWithNationalSC
+    | "依照法律规定制定地方性法规，报本省、自治区人民代表大会常务委员会批准后施行" => some .provincialApprovalBeforeEffect
+    | _ => none
+  let sources ← match r.cond with
+    | ["在不同宪法、法律、行政法规相抵触的前提下"] => ["宪法","法律","行政法规"].mapM sourceFromText
+    | ["在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下"] =>
+      ["宪法","法律","行政法规","本省、自治区的地方性法规"].mapM sourceFromText
+    | ["在不同法律、宪法、行政法规和本省、自治区的地方性法规相抵触的前提下"] =>
+      ["法律","宪法","行政法规","本省、自治区的地方性法规"].mapM sourceFromText
+    | _ => none
+  let binding := if expected == .fileWithNationalSC then provincialLegislationScope else cityLegislationScope
+  guard (r.quote == binding.quotation)
+  let expectedRegions := binding.expected
+  return procedure == expected && decide (regions.Perm expectedRegions) && decide (bodies.Perm expressBodies) &&
+    regions.all (fun a => decide (sources.Perm (superiorSources a)))
+
+/-! ## 真实抽取回归（参数化） -/
+open NormSemanticsPilot (lookup)
+
+def localLegislationRegressions (constitution : CnLawNormVerify.Snapshot)
+    (edition_1982 edition_2004 edition_2018 amendment_2018 : String) : List Bool :=
+  let lookupRow (p : String) :=
+    (lookup ⟨constitution.law,constitution.edition,⟨100,0⟩,p⟩ constitution).decode some
+  let trial (p : String) (expected : Procedure) (edit : Norm → Norm) : Option Bool := do
+    let [r] ← lookupRow p | none
+    let changed := edit r
+    guard (changed.quote == r.quote)
+    compare expected changed
+  let firstQuote := (lookupRow "1").bind fun rs => (rs.head?).map Norm.quote
+  let secondQuote := (lookupRow "2").bind fun rs => (rs.head?).map Norm.quote
+  let lines (text : String) :=
+    (text.splitOn "\n").dropWhile (!·.startsWith "第一百条")
+  [trial "1" .fileWithNationalSC id == some true,
+   trial "2" .provincialApprovalBeforeEffect id == some true,
+   trial "2" .provincialApprovalBeforeEffect (fun r => {r with cond := ["在不同法律、宪法、行政法规和本省、自治区的地方性法规相抵触的前提下"]}) == some true,
+   trial "2" .provincialApprovalBeforeEffect (fun r => {r with who := "设区的市的人民代表大会"}) == some false,
+   trial "2" .provincialApprovalBeforeEffect (fun r => {r with cond := ["在不同宪法、法律、行政法规相抵触的前提下"]}) == some false,
+   trial "2" .provincialApprovalBeforeEffect (fun r => {r with what := "制定地方性法规，报全国人民代表大会常务委员会备案"}) == some false,
+   trial "2" .provincialApprovalBeforeEffect (fun r => {r with cond := []}) == none,
+   (lookup cityLegislationScope.provision {constitution with items := []}).decode (fun rs => do
+     let [r] := rs | none
+     compare .provincialApprovalBeforeEffect r) == none,
+   competence .amended2018 .dividedCity .congress (fun s => if s == .provincialRegulation then .negated else .established) .established == .negated,
+   ((lines edition_1982).head?).map (fun s => (s.drop "第一百条　".length).toString) == firstQuote,
+   ((lines edition_2004).head?).map (fun s => (s.drop "第一百条 ".length).toString) == firstQuote,
+   ((lines edition_2018)[1]?) == secondQuote,
+   secondQuote.any (fun q => amendment_2018.contains q),
+   ((lines edition_2004)[1]?).any (·.startsWith "第一百零一条")]
+
+end CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation
+end
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.LocalOrgans.establishmentRegressions
     NormSemanticsPilot.constitution
