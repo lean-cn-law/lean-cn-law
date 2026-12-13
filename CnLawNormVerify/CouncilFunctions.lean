@@ -8,15 +8,22 @@ open CnLaw.Semantics.Constitution.CouncilFunctions
 
 private def art := lookup ⟨constitution.law,constitution.edition,⟨89,0⟩,"1"⟩ constitution
 private def lines89 (text : String) :=
-  (((text.splitOn "\n").dropWhile (!·.startsWith "第八十九条")).drop 1).take 6
+  (((text.splitOn "\n").dropWhile (!·.startsWith "第八十九条")).drop 1).take 12
 private def current := lines89 (include_str "../corpus/constitution-history/edition-2018.txt")
 private def history (text : String) :=
-  lines89 text == current.take 5 ++ ["（六）领导和管理经济工作和城乡建设；"]
+  (lines89 text).take 6 == current.take 5 ++ ["（六）领导和管理经济工作和城乡建设；"]
 #guard history (include_str "../corpus/constitution-history/edition-1982.txt")
 #guard history (include_str "../corpus/constitution-history/edition-2004.txt")
 #guard current[5]? == some "（六）领导和管理经济工作和城乡建设、生态文明建设；"
 #guard (include_str "../corpus/constitution-history/amendment-2018.txt").contains
   "中第六项“（六）领导和管理经济工作和城乡建设”修改为“（六）领导和管理经济工作和城乡建设、生态文明建设”"
+
+private def oldMiddle (text : String) :=
+  (lines89 text).drop 6 == (current.drop 6).set 1 "（八）领导和管理民政、公安、司法行政和监察等工作；"
+#guard oldMiddle (include_str "../corpus/constitution-history/edition-1982.txt")
+#guard oldMiddle (include_str "../corpus/constitution-history/edition-2004.txt")
+#guard (include_str "../corpus/constitution-history/amendment-2018.txt").contains
+  "第八项“（八）领导和管理民政、公安、司法行政和监察等工作”修改为“（八）领导和管理民政、公安、司法行政等工作”"
 
 private def selected (i : Nat) : Option Norm := do
   let q ← current[i]?
@@ -40,6 +47,20 @@ private def readActions : String → Option (List Function)
     some [.leadAndManageEconomy,.leadAndManageUrbanRuralConstruction,.leadAndManageEcologicalCivilization]
   | "统一领导全国地方各级国家行政机关的工作" => some [.leadLocalAdministrativeOrgans]
   | "领导和管理经济工作和城乡建设" => some [.leadAndManageEconomy,.leadAndManageUrbanRuralConstruction]
+  | "领导和管理教育、科学、文化、卫生、体育和计划生育工作" =>
+    some [.leadManageEducation,.leadManageScience,.leadManageCulture,.leadManageHealth,.leadManageSports,.leadManageFamilyPlanning]
+  | "领导和管理民政、公安、司法行政等工作" => some [.leadManageCivilAffairs,.leadManagePublicSecurity,.leadManageJudicialAdministration]
+  | "领导和管理民政、公安、司法行政和监察等工作" =>
+    some [.leadManageCivilAffairs,.leadManagePublicSecurity,.leadManageJudicialAdministration,.leadManageSupervision]
+  | "管理对外事务，同外国缔结条约和协定" => some [.manageForeignAffairs,.concludeTreatiesWithForeignStates,.concludeAgreementsWithForeignStates]
+  | "同外国缔结条约和协定，管理对外事务" => some [.concludeTreatiesWithForeignStates,.concludeAgreementsWithForeignStates,.manageForeignAffairs]
+  | "领导和管理国防建设事业" => some [.leadManageDefenseConstruction]
+  | "领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利" =>
+    some [.leadManageEthnicAffairs,.safeguardMinorityEquality,.safeguardRegionalAutonomy]
+  | "保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益" =>
+    some [.protectOverseasChineseLegitimateInterests,.protectReturneeLawfulInterests,.protectRelativesLawfulInterests]
+  | "保护华侨的正当的权利和利益，保护归侨的合法的权利和利益" =>
+    some [.protectOverseasChineseLegitimateInterests,.protectReturneeLawfulInterests]
   | _ => none
 
 private def comparison (i : Nat) (edit : Norm → Norm) : Option Bool := do
@@ -49,16 +70,23 @@ private def comparison (i : Nat) (edit : Norm → Norm) : Option Bool := do
   guard (["国务院","中华人民共和国主席","全国人民代表大会"].contains r.who)
   if r.who != "国务院" then return false
   if i == 1 && r.what == "最终制定法律" then return false
+  if i == 8 && r.what == "管理对外事务，批准同外国缔结的条约和重要协定" then return false
+  if i == 9 && r.what == "领导全国武装力量" then return false
   let actions ← readActions r.what
   let queries : List Function := [.prescribeMeasures,.makeAdministrativeRegulations,.issueDecisions,.issueOrders,
     .submitBill npcOrgId,.submitBill npcscOrgId,.assignMinistryAndCommissionDuties,.leadMinistriesAndCommissions,
     .leadNationalAdministrationOutsideDepartments,.leadLocalAdministrativeOrgans,.divideCentralAndProvincialAdministrativePowers,
     .prepareDevelopmentPlan,.implementDevelopmentPlan,.prepareBudget,.executeBudget,.leadAndManageEconomy,
-    .leadAndManageUrbanRuralConstruction,.leadAndManageEcologicalCivilization]
+    .leadAndManageUrbanRuralConstruction,.leadAndManageEcologicalCivilization,
+    .leadManageEducation,.leadManageScience,.leadManageCulture,.leadManageHealth,.leadManageSports,.leadManageFamilyPlanning,
+    .leadManageCivilAffairs,.leadManagePublicSecurity,.leadManageJudicialAdministration,.leadManageSupervision,
+    .manageForeignAffairs,.concludeTreatiesWithForeignStates,.concludeAgreementsWithForeignStates,.leadManageDefenseConstruction,
+    .leadManageEthnicAffairs,.safeguardMinorityEquality,.safeguardRegionalAutonomy,.protectOverseasChineseLegitimateInterests,
+    .protectReturneeLawfulInterests,.protectRelativesLawfulInterests]
   let expected := queries.filter fun a => item .amended2018 stateCouncilOrgId a == some (i+1)
   return decide (actions.Perm expected)
 
-#guard (List.range 6).all (fun i => comparison i id == some true)
+#guard (List.range 12).all (fun i => comparison i id == some true)
 #guard comparison 1 (fun r => {r with what := "向全国人民代表大会常务委员会或者全国人民代表大会提出议案"}) == some true
 #guard comparison 1 (fun r => {r with what := "最终制定法律"}) == some false
 #guard comparison 1 (fun r => {r with who := "中华人民共和国主席"}) == some false
@@ -71,6 +99,17 @@ private def comparison (i : Nat) (edit : Norm → Norm) : Option Bool := do
 #guard item .amended2018 npcOrgId .makeAdministrativeRegulations == none
 #guard item .amended2018 stateCouncilOrgId (.submitBill stateCouncilOrgId) == none
 #guard firstItemBasis stateCouncilOrgId .makeAdministrativeRegulations .undetermined == .undetermined
+
+#guard comparison 7 (fun r => {r with what := r.what.replace "司法行政等" "司法行政和监察等"}) == some false
+#guard comparison 8 (fun r => {r with what := "同外国缔结条约和协定，管理对外事务"}) == some true
+#guard comparison 8 (fun r => {r with what := "管理对外事务，批准同外国缔结的条约和重要协定"}) == some false
+#guard comparison 9 (fun r => {r with what := "领导全国武装力量"}) == some false
+#guard comparison 11 (fun r => {r with what := r.what.replace "归侨和侨眷" "归侨"}) == some false
+#guard comparison 7 (fun r => {r with what := "领导和管理其他工作"}) == none
+#guard eighthItemScope .amended2004 (some .leadManageSupervision) .undetermined == .established
+#guard eighthItemScope .amended2018 (some .leadManageSupervision) .undetermined == .undetermined
+#guard eighthItemScope .amended2018 (some .leadManageEducation) .undetermined == .undetermined
+#guard lookup ⟨constitution.law,"2004-03-14",⟨89,0⟩,"1"⟩ constitution == .unavailableEdition
 
 private def legislation : Snapshot := ⟨"cn_02_035","2023-03-15",CnLawNational.N.Constitutional.S035.items⟩
 private def corroborates (edition : String) : Option Bool := do
