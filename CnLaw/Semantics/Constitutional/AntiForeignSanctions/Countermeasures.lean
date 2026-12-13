@@ -17,7 +17,7 @@ import CnLaw.Kernel.Organization
 
 配套规范：《实施〈中华人民共和国反外国制裁法〉的规定》（国务院令第803号，
 2025-03-23 公布施行），司法部法规库 https://xzfg.moj.gov.cn/front/law/detail?LawID=1763 。
-该规定第三条将第五条危害行为一并纳入列单决定范围，第九条列举第六条第四项
+该规定第三条将本法第十五条所述危害行为一并纳入列单决定范围，第九条列举本法第六条第四项
 “其他必要措施”包括处以罚款，第十三条列明不执行反制措施的处理方式，
 第十四、十五条另开申请与评估后暂停/变更/取消的路径，第十六条规定特殊情形
 经同意可进行被禁止或限制的相关活动。本模块以法律文本为模型法源，
@@ -52,14 +52,14 @@ open CnLaw CnLaw.Organization
   quotation := "外国国家违反国际法和国际关系基本准则，以各种借口或者依据其本国法律对我国进行遏制、打压，对我国公民、组织采取歧视性限制措施，干涉我国内政的，我国有权采取相应反制措施。"
 
 @[legal_source] def implArt3 : LawSource.SourceText where
-  provision := ⟨.pending "impl-anti-foreign-sanctions-2025" "实施《中华人民共和国反外国制裁法》的规定》", "2025-03-23", ⟨3, 0⟩, "1"⟩
+  provision := ⟨.pending "impl-anti-foreign-sanctions-2025" "实施《中华人民共和国反外国制裁法》的规定", "2025-03-23", ⟨3, 0⟩, "1"⟩
   quotation := "或者外国国家、组织、个人实施、协助、支持危害我国主权、安全、发展利益的行为的，国务院有关部门根据反外国制裁法和本规定，有权决定将有关组织、个人及与其相关的组织、个人列入反制清单、采取反制措施。"
 
 @[legal_model] def discriminatoryModel : LegalModel (DiscriminatorySituation → FactStatus) :=
   ⟨{ source := art3p2, methods := [.literal]
      conclusion := "外国国家行为、违反国际法和国际关系基本准则、遏制打压、针对我国公民或组织的歧视性限制措施、干涉内政五要素同时成立，方落入第三条第二款情形。"
      scopeNote := "只刻画触发情形，不判断国际法违反本身（外部认定），也不直接授权对特定个人或组织列单。"
-     supporting := [⟨implArt3, .companionNorm, "配套规定第三条另将危害行为纳入列单决定范围；本模型第四条路径不含该事由，第十五条参照路径待复核。"⟩]
+     supporting := [⟨implArt3, .companionNorm, "配套规定第三条另将危害行为纳入列单决定范围；本模型第四条路径不含该事由，本法第十五条参照路径待复核。"⟩]
      assumptions := ["“以各种借口或者依据其本国法律”按方式描述处理，不设为独立成立要件。"]
      externalFacts := ["行为归属外国国家、国际法违反、遏制打压及歧视性限制措施的认定。"] },
    discriminatorySituation⟩
@@ -314,14 +314,14 @@ theorem otherNecessaryMeasureWithin_iff (subject necessary : FactStatus) :
   quotation := "采取反制措施所依据的情形发生变化的，国务院有关部门可以暂停、变更或者取消有关反制措施。"
 
 @[legal_source] def implArt15 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_048", "2021-06-10", ⟨15, 0⟩, "2"⟩
+  provision := ⟨.pending "impl-anti-foreign-sanctions-2025" "实施《中华人民共和国反外国制裁法》的规定", "2025-03-23", ⟨15, 0⟩, "2"⟩
   quotation := "作出采取反制措施决定的国务院有关部门根据评估结果或者根据对被采取反制措施的组织、个人申请事实和理由的审查情况，可以暂停、变更或者取消有关反制措施。"
 
 @[legal_model] def dispositionModel : LegalModel (DispositionFacts → FactStatus) :=
   ⟨{ source := art8, methods := [.literal]
      conclusion := "所依据的情形发生变化时，暂停、变更、取消三种处置均落入第八条授权范围；情形未变化则三者皆不由此条进入。"
      scopeNote := "“可以”属裁量；本模型不判断情形是否实际变化。配套规定第十四、十五条另允许经申请审查或执行评估后暂停、变更、取消，路径宽于本条字面，待复核。"
-     supporting := [⟨implArt15, .companionNorm, "配套规定第十五条第二款的申请审查与评估路径。"⟩]
+     supporting := [⟨implArt15, .companionNorm, "配套规定第十五条第二款以评估结果或申请审查情况为依据，不纳入本法第八条的判断。"⟩]
      externalFacts := ["所依据情形是否变化、拟采取的处置种类。"] },
    dispositionWithinArt8⟩
 
@@ -379,7 +379,7 @@ theorem disposition_iff (r : DispositionFacts) :
         ⟨art12p1, .relatedProvision, "第十二条第一款禁止执行或协助执行。"⟩,
         ⟨art12p2, .relatedProvision, "第十二条第二款私人诉讼与停止侵害、赔偿损失。"⟩]
       conclusion := "境内组织或个人在反制措施已采取后不执行，构成第十一条第二款处理与限制、禁止的对象；执行或协助执行外国歧视性限制措施构成第十二条第一款禁止行为，并侵害我国公民、组织合法权益时产生第二款停止侵害、赔偿损失的诉讼请求范围。"
-      scopeNote := "第十一条主体限我国境内组织和个人，第十二条第一款为任何组织和个人，范围不同。处理方式与程序、罚款等后果由配套规定第十三条等另定，本模型不设数额。"
+      scopeNote := "第十一条主体限我国境内组织和个人，第十二条第一款为任何组织和个人，范围不同。配套规定第十三条列举不执行反制措施的处理方式，第九条将罚款列为本法第六条第四项的其他必要措施，本模型不设数额。"
       externalFacts := ["行为人所在地与身份、反制措施是否已采取、未执行或执行协助的事实、外国措施的歧视性、被侵害人身份与权益受侵害事实。"] }
     (art11Exposure, art12ProhibitedConduct, art12PrivateClaim)
 
