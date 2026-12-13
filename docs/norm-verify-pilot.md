@@ -128,3 +128,17 @@ Art. 89(7–12): `lake build CnLaw.Generated.NormVerify` checks the six 2018 sou
 现有立法法等生成法条模块位于模型的上游（例如 Semantics/Constitutional/Legislation/Authority 导入 Generated/Constitutional/LegislationLaw）。核验叶模块位于模型下游，因此单独生成以避免循环导入。每个回归调用及审查过的证明段在登记中有唯一归属。
 
 核验生成入口的保留性：`scripts/tests/fixtures/norm_verify_required_regressions.json` 保存已审查的函数及完整参数登记基线，生成器逐项检查其仍在当前登记中（允许按法律重新归属，也允许新增核验）。移除或改变已审查调用须同步审查基线；不能仅凭生成文件新鲜度通过。生成的每组回归要求结果列表非空且每项为真。仍由独立 advisory 构建执行。
+
+### 模型作者接口试点：宪法第96条第二款
+
+地方机关 Establishment 模型文件只需声明法律规则、原条文与类型化范围：
+
+```lean
+def standingCommitteeScope : CnLawNormVerify.ScopeBinding Level where
+  provision := ⟨"cn_01_001", "2018-03-11", ⟨96,0⟩, "2"⟩
+  quotation := "县级以上的地方各级人民代表大会设立常务委员会。"
+  expected := [Level.belowCounty,.county,.aboveCounty].filter fun level =>
+    requiresStandingCommittee .congress (some level) == .established
+```
+
+撰写者不填写 Norm 字段。审核来源中的 `standingTemplate` 和 `standingPhrases` 独立记录抽取表达与类型化含义；通用 `compareReviewedScope` 精确核对引句及审核记录的其他字段，比较明列范围。Generated 入口装配实际2018年 Norm，运行原有19项回归和新增范围/缺证反例。范围未知或意外字段、版本或位置欠缺均待定。其他 Norm 比较方面仍逐步迁移；此接口只核验审核过的主体范围，不推断自然语言的新解释。

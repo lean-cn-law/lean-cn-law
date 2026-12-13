@@ -58,91 +58,19 @@ def unitFromText : String → Option Unit
   | "自治县" => some .autonomousCounty
   | _ => none
 
-/-! ## Norm–Semantics 对照接口
-输入为调用方按版本、条款定位的记录；这里仅核验其字段及语义。 -/
+/-! ## 原文及适用范围声明 -/
 
-def compareUnits (autonomous : Bool) (base r : CnLaw.Norm) : Option Bool := do
-  guard (r == {base with who := r.who} && r.kind == .other &&
-    r.what == (if autonomous then "设立自治机关；自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定"
-      else "设立人民代表大会和人民政府"))
-  CnLawNormVerify.compareEnumeration (r.who.splitOn "、") unitFromText
-    (if autonomous then autonomousUnits else unitsInFirstParagraph)
-
-def compareReferencedPrinciples (base r : CnLaw.Norm) : Option Bool := do
-  guard (r == {base with what := r.what} && r.kind == .other)
-  let sections ← match r.what with
-    | "设立自治机关；自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定" => some [5,6]
-    | "设立自治机关；自治机关的组织和工作根据宪法第三章第五节规定的基本原则由法律规定" => some [5]
-    | _ => none
-  return decide (sections.Perm autonomousPrincipleSections)
-
-def compareStanding (base r : CnLaw.Norm) : Option Bool := do
-  guard (r == {base with who := r.who} && r.kind == .other && r.what == "设立常务委员会")
-  let levels ← match r.who with
-    | "县级以上的地方各级人民代表大会" => some [Level.county,.aboveCounty]
-    | "高于县级的地方各级人民代表大会" => some [.aboveCounty]
-    | "地方各级人民代表大会" => some [.belowCounty,.county,.aboveCounty]
-    | _ => none
-  return [Level.belowCounty,.county,.aboveCounty].all fun l =>
-    requiresStandingCommittee .congress (some l) == .ofBool (levels.contains l)
-
-def compareRoles (r p : CnLaw.Norm) : Option Bool := do
-  guard (r.what == "组织由法律规定" && r.who == "地方各级人民代表大会和地方各级人民政府" &&
-    p.kind == .definition && p.who == "地方各级人民代表大会" && p.what == "是地方国家权力机关")
-  return organOfLocalStatePower == .congress && statutoryMatters .congress == [.organization] &&
-    statutoryMatters .government == [.organization] && statutoryMatters .autonomousOrgan == [.organization,.work]
+/-- 第96条第二款：由模型计算所覆盖的行政层级。 -/
+def standingCommitteeScope : CnLawNormVerify.ScopeBinding Level where
+  provision := ⟨"cn_01_001", "2018-03-11", ⟨96,0⟩, "2"⟩
+  quotation := "县级以上的地方各级人民代表大会设立常务委员会。"
+  expected := [Level.belowCounty,.county,.aboveCounty].filter fun level =>
+    requiresStandingCommittee .congress (some level) == .established
 
 /-! ## 模型回归 -/
 example : requiresStandingCommittee .congress (some .county) = .established := by decide
 example : requiresStandingCommittee .congress (some .belowCounty) = .negated := by decide
 example : requiresStandingCommittee .congress none = .undetermined := by decide
 example : unitFromText "民族乡" = some .ethnicTownship := by decide
-
-/-! ## 真实抽取回归（参数化） -/
-open NormSemanticsPilot (lookup)
-
-def establishmentRegressions (constitution : CnLawNormVerify.Snapshot)
-    (edition_1982 edition_2004 edition_2018 : String) : List Bool :=
-  let row (a : Nat) (p : String) : Option Norm := do
-    let [r] ← (lookup ⟨constitution.law,constitution.edition,⟨a,0⟩,p⟩ constitution).decode some | none
-    return r
-  let anchored (text sep : String) := Id.run do
-    let mut expected := []
-    for (a,p,h) in [(95,"1","第九十五条"),(95,"2",""),(95,"3",""),(96,"1","第九十六条"),(96,"2","")] do
-      let some r := row a p | return false
-      expected := expected ++ [(if h.isEmpty then "" else h ++ sep) ++ r.quote]
-    return ((text.splitOn "\n").dropWhile (!·.startsWith "第九十五条")).take 5 == expected
-  let units (autonomous : Bool) (edit : Norm → Norm) : Option Bool := do
-    let base ← row 95 (if autonomous then "3" else "1")
-    compareUnits autonomous base (edit base)
-  let referencedPrinciples (edit : Norm → Norm) : Option Bool := do
-    let base ← row 95 "3"
-    compareReferencedPrinciples base (edit base)
-  let standing (edit : Norm → Norm) : Option Bool := do
-    let base ← row 96 "2"
-    compareStanding base (edit base)
-  let roles : Option Bool := do
-    let r ← row 95 "2"
-    let p ← row 96 "1"
-    compareRoles r p
-  [anchored edition_1982 "　",
-   anchored edition_2004 " ",
-   anchored edition_2018 "　",
-   units false id == some true && units true id == some true,
-   units true (fun r => {r with who := "自治县、自治区、自治州"}) == some true,
-   units true (fun r => {r with who := "自治区、自治州、民族乡"}) == some false,
-   units false (fun r => {r with who := r.who.replace "民族乡、" ""}) == some false,
-   units false (fun r => {r with who := "待核地域"}) == none,
-   requiredByArt95 .ethnicTownship .government && !requiredByArt95 .ethnicTownship .autonomousOrgan,
-   referencedPrinciples id == some true,
-   referencedPrinciples (fun r => {r with what := r.what.replace "、第六节" ""}) == some false,
-   referencedPrinciples (fun r => {r with what := ""}) == none,
-   standing id == some true,
-   standing (fun r => {r with who := "高于县级的地方各级人民代表大会"}) == some false,
-   standing (fun r => {r with who := "地方各级人民代表大会"}) == some false,
-   requiresStandingCommittee .congress none == .undetermined,
-   requiresStandingCommittee .government (some .county) == .negated,
-   roles == some true,
-   lookup ⟨constitution.law,"2004-03-14",⟨96,0⟩,"2"⟩ constitution == .unavailableEdition]
 
 end CnLaw.Semantics.Constitution.LocalOrgans

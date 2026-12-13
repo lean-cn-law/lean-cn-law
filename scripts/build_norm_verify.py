@@ -89,15 +89,6 @@ def render(registrations: dict) -> dict[Path, str]:
             raise ValueError(f"Duplicate imports in {module}")
         lines = HEADER + [f"import {lean_name(i)}" for i in imports]
         lines.extend(["", "/-! 按法律归属生成的独立核验入口。 -/"])
-        for check in group["checks"]:
-            function = lean_name(check["function"])
-            args = tuple(render_argument(a, output) for a in check["arguments"])
-            key = regression_key(check)
-            if not args or key in seen_checks:
-                raise ValueError(f"Missing arguments or repeated regression: {function}")
-            seen_checks.add(key)
-            lines.extend(["", "#guard (fun results : List Bool => !results.isEmpty && results.all id)",
-                          f"  ({function}", *[f"    {a}" for a in args[:-1]], f"    {args[-1]})"])
         for name in group["witnesses"]:
             if name not in sections or name in used:
                 raise ValueError(f"Unknown or repeated witness: {name}")
@@ -108,6 +99,15 @@ def render(registrations: dict) -> dict[Path, str]:
                 sections[name],
             )
             lines.extend(["", body])
+        for check in group["checks"]:
+            function = lean_name(check["function"])
+            args = tuple(render_argument(a, output) for a in check["arguments"])
+            key = regression_key(check)
+            if not args or key in seen_checks:
+                raise ValueError(f"Missing arguments or repeated regression: {function}")
+            seen_checks.add(key)
+            lines.extend(["", "#guard (fun results : List Bool => !results.isEmpty && results.all id)",
+                          f"  ({function}", *[f"    {a}" for a in args[:-1]], f"    {args[-1]})"])
         output_files[output] = "\n".join(lines) + "\n"
     if used != sections.keys():
         raise ValueError(f"Missing witness ownership: {sorted(sections.keys() - used)}")

@@ -33,106 +33,6 @@ import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions
 
 /-! 按法律归属生成的独立核验入口。 -/
 
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.LocalOrgans.establishmentRegressions
-    NormSemanticsPilot.constitution
-    (include_str "../../../corpus/constitution-history/edition-1982.txt")
-    (include_str "../../../corpus/constitution-history/edition-2004.txt")
-    (include_str "../../../corpus/constitution-history/edition-2018.txt"))
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.deputiesRegressions
-    NormSemanticsPilot.constitution
-    (include_str "../../../corpus/constitution-history/edition-1982.txt")
-    (include_str "../../../corpus/constitution-history/edition-2004.txt")
-    (include_str "../../../corpus/constitution-history/edition-2018.txt")
-    (include_str "../../../corpus/constitution-history/amendment-1993.txt")
-    (include_str "../../../corpus/constitution-history/amendment-2004.txt"))
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation.localLegislationRegressions
-    NormSemanticsPilot.constitution
-    (include_str "../../../corpus/constitution-history/edition-1982.txt")
-    (include_str "../../../corpus/constitution-history/edition-2004.txt")
-    (include_str "../../../corpus/constitution-history/edition-2018.txt")
-    (include_str "../../../corpus/constitution-history/amendment-2018.txt"))
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.CentralMilitaryCommission.centralMilitaryCommissionNormRegressions
-    NormSemanticsPilot.constitution
-    (include_str "../../../corpus/constitution-history/edition-1982.txt")
-    (include_str "../../../corpus/constitution-history/edition-2004.txt")
-    (include_str "../../../corpus/constitution-history/edition-2018.txt"))
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.CouncilAdministration.councilAdministrationNormRegressions
-    NormSemanticsPilot.constitution
-    (include_str "../../../corpus/constitution-history/edition-2018.txt")
-    (include_str "../../../corpus/constitution-history/edition-2004.txt")
-    (include_str "../../../corpus/constitution-history/edition-1982.txt")
-    (include_str "../../../corpus/constitution-history/amendment-2004.txt"))
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.Presidency.presidencyNormRegressions
-    NormSemanticsPilot.constitution
-    (include_str "../../../corpus/constitution-history/edition-1982.txt")
-    (include_str "../../../corpus/constitution-history/edition-2004.txt")
-    (include_str "../../../corpus/constitution-history/edition-2018.txt")
-    (include_str "../../../corpus/constitution-history/amendment-2018.txt"))
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.DeputyProtection.deputyProtectionNormRegressions
-    NormSemanticsPilot.constitution
-    (include_str "../../../corpus/constitution-history/edition-2018.txt"))
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.DeputyMandate.deputyMandateNormRegressions
-    NormSemanticsPilot.constitution
-    (include_str "../../../corpus/constitution-history/edition-2018.txt")
-    (include_str "../../../corpus/constitution-history/edition-2004.txt"))
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.CommitteeDecisions.committeeDecisionsNormRegressions
-    NormSemanticsPilot.constitution
-    (include_str "../../../corpus/constitution-history/edition-2018.txt")
-    (include_str "../../../corpus/constitution-history/edition-2004.txt"))
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.CommitteeDistinctions.committeeDistinctionsNormRegressions
-    NormSemanticsPilot.constitution
-    (include_str "../../../corpus/constitution-history/edition-2004.txt")
-    (include_str "../../../corpus/constitution-history/edition-2018.txt"))
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.CommitteeLists.committeeListsNormRegressions
-    NormSemanticsPilot.constitution
-    (include_str "../../../corpus/constitution-history/edition-2004.txt")
-    (include_str "../../../corpus/constitution-history/edition-2018.txt"))
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.CommitteePersonnel.committeePersonnelNormRegressions
-    NormSemanticsPilot.constitution
-    (include_str "../../../corpus/constitution-history/edition-2018.txt")
-    (include_str "../../../corpus/constitution-history/edition-2004.txt"))
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.CommitteeReview.committeeReviewNormRegressions
-    NormSemanticsPilot.constitution
-    (include_str "../../../corpus/constitution-history/edition-2004.txt")
-    (include_str "../../../corpus/constitution-history/edition-2018.txt"))
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.CommitteeWork.committeeWorkNormRegressions
-    NormSemanticsPilot.constitution
-    (include_str "../../../corpus/constitution-history/edition-2018.txt")
-    (include_str "../../../corpus/constitution-history/edition-2004.txt"))
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.MotionsAndQuestions.motionsAndQuestionsNormRegressions
-    NormSemanticsPilot.constitution
-    (include_str "../../../corpus/constitution-history/edition-2004.txt")
-    (include_str "../../../corpus/constitution-history/edition-2018.txt"))
-
 section
 /-! Advisory witnesses for the Constitution as amended on 2018-03-11. The snapshot stores
 enumerated powers in one paragraph; each reviewed item's full quotation identifies it. -/
@@ -1117,3 +1017,199 @@ example : ¬ directorTermWithinArt124 .national 5 5 3 ∧ directorTermWithinArt1
 
 end NormSemanticsPilot.SupervisionCommissionHistory
 end
+
+section
+/-! 第95条原有核验及第96条第二款的审核词项。模型作者不操作 Norm 字段。 -/
+namespace CnLaw.Semantics.Constitution.LocalOrgans
+open CnLaw CnLaw.Organization
+/-! ## Norm–Semantics 对照接口
+输入为调用方按版本、条款定位的记录；这里仅核验其字段及语义。 -/
+
+def compareUnits (autonomous : Bool) (base r : CnLaw.Norm) : Option Bool := do
+  guard (r == {base with who := r.who} && r.kind == .other &&
+    r.what == (if autonomous then "设立自治机关；自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定"
+      else "设立人民代表大会和人民政府"))
+  CnLawNormVerify.compareEnumeration (r.who.splitOn "、") unitFromText
+    (if autonomous then autonomousUnits else unitsInFirstParagraph)
+
+def compareReferencedPrinciples (base r : CnLaw.Norm) : Option Bool := do
+  guard (r == {base with what := r.what} && r.kind == .other)
+  let sections ← match r.what with
+    | "设立自治机关；自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定" => some [5,6]
+    | "设立自治机关；自治机关的组织和工作根据宪法第三章第五节规定的基本原则由法律规定" => some [5]
+    | _ => none
+  return decide (sections.Perm autonomousPrincipleSections)
+
+private def standingTemplate : Norm :=
+  {kind := .other, who := "县级以上的地方各级人民代表大会", what := "设立常务委员会",
+    quote := "县级以上的地方各级人民代表大会设立常务委员会。"}
+
+private def standingPhrases : List (String × List Level) :=
+  [("县级以上的地方各级人民代表大会", [.county,.aboveCounty]),
+   ("高于县级的地方各级人民代表大会", [.aboveCounty]),
+   ("地方各级人民代表大会", [.belowCounty,.county,.aboveCounty])]
+
+private def compareStanding (source : CnLawNormVerify.Lookup) : Option Bool :=
+  CnLawNormVerify.compareReviewedScope standingCommitteeScope standingTemplate standingPhrases source
+
+def compareRoles (r p : CnLaw.Norm) : Option Bool := do
+  guard (r.what == "组织由法律规定" && r.who == "地方各级人民代表大会和地方各级人民政府" &&
+    p.kind == .definition && p.who == "地方各级人民代表大会" && p.what == "是地方国家权力机关")
+  return organOfLocalStatePower == .congress && statutoryMatters .congress == [.organization] &&
+    statutoryMatters .government == [.organization] && statutoryMatters .autonomousOrgan == [.organization,.work]
+
+/-! ## 真实抽取回归（参数化） -/
+open NormSemanticsPilot (lookup)
+
+def establishmentRegressions (constitution : CnLawNormVerify.Snapshot)
+    (edition_1982 edition_2004 edition_2018 : String) : List Bool :=
+  let row (a : Nat) (p : String) : Option Norm := do
+    let [r] ← (lookup ⟨constitution.law,constitution.edition,⟨a,0⟩,p⟩ constitution).decode some | none
+    return r
+  let anchored (text sep : String) := Id.run do
+    let mut expected := []
+    for (a,p,h) in [(95,"1","第九十五条"),(95,"2",""),(95,"3",""),(96,"1","第九十六条"),(96,"2","")] do
+      let some r := row a p | return false
+      expected := expected ++ [(if h.isEmpty then "" else h ++ sep) ++ r.quote]
+    return ((text.splitOn "\n").dropWhile (!·.startsWith "第九十五条")).take 5 == expected
+  let units (autonomous : Bool) (edit : Norm → Norm) : Option Bool := do
+    let base ← row 95 (if autonomous then "3" else "1")
+    compareUnits autonomous base (edit base)
+  let referencedPrinciples (edit : Norm → Norm) : Option Bool := do
+    let base ← row 95 "3"
+    compareReferencedPrinciples base (edit base)
+  let standing (edit : Norm → Norm) : Option Bool := do
+    let base ← row 96 "2"
+    compareStanding (.found [edit base])
+  let roles : Option Bool := do
+    let r ← row 95 "2"
+    let p ← row 96 "1"
+    compareRoles r p
+  [anchored edition_1982 "　",
+   anchored edition_2004 " ",
+   anchored edition_2018 "　",
+   units false id == some true && units true id == some true,
+   units true (fun r => {r with who := "自治县、自治区、自治州"}) == some true,
+   units true (fun r => {r with who := "自治区、自治州、民族乡"}) == some false,
+   units false (fun r => {r with who := r.who.replace "民族乡、" ""}) == some false,
+   units false (fun r => {r with who := "待核地域"}) == none,
+   requiredByArt95 .ethnicTownship .government && !requiredByArt95 .ethnicTownship .autonomousOrgan,
+   referencedPrinciples id == some true,
+   referencedPrinciples (fun r => {r with what := r.what.replace "、第六节" ""}) == some false,
+   referencedPrinciples (fun r => {r with what := ""}) == none,
+   compareStanding (lookup standingCommitteeScope.provision constitution) == some true,
+   standing id == some true,
+   standing (fun r => {r with who := "高于县级的地方各级人民代表大会"}) == some false,
+   standing (fun r => {r with who := "地方各级人民代表大会"}) == some false,
+   standing (fun r => {r with who := "待核层级"}) == none,
+   standing (fun r => {r with exc := ["待核例外"]}) == none,
+   standing (fun r => {r with scope := "待核范围"}) == none,
+   compareStanding (lookup standingCommitteeScope.provision {constitution with items := []}) == none,
+   compareStanding .unreadPosition == none,
+   requiresStandingCommittee .congress none == .undetermined,
+   requiresStandingCommittee .government (some .county) == .negated,
+   roles == some true,
+   lookup ⟨constitution.law,"2004-03-14",⟨96,0⟩,"2"⟩ constitution == .unavailableEdition]
+
+end CnLaw.Semantics.Constitution.LocalOrgans
+end
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.LocalOrgans.establishmentRegressions
+    NormSemanticsPilot.constitution
+    (include_str "../../../corpus/constitution-history/edition-1982.txt")
+    (include_str "../../../corpus/constitution-history/edition-2004.txt")
+    (include_str "../../../corpus/constitution-history/edition-2018.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.deputiesRegressions
+    NormSemanticsPilot.constitution
+    (include_str "../../../corpus/constitution-history/edition-1982.txt")
+    (include_str "../../../corpus/constitution-history/edition-2004.txt")
+    (include_str "../../../corpus/constitution-history/edition-2018.txt")
+    (include_str "../../../corpus/constitution-history/amendment-1993.txt")
+    (include_str "../../../corpus/constitution-history/amendment-2004.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation.localLegislationRegressions
+    NormSemanticsPilot.constitution
+    (include_str "../../../corpus/constitution-history/edition-1982.txt")
+    (include_str "../../../corpus/constitution-history/edition-2004.txt")
+    (include_str "../../../corpus/constitution-history/edition-2018.txt")
+    (include_str "../../../corpus/constitution-history/amendment-2018.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.CentralMilitaryCommission.centralMilitaryCommissionNormRegressions
+    NormSemanticsPilot.constitution
+    (include_str "../../../corpus/constitution-history/edition-1982.txt")
+    (include_str "../../../corpus/constitution-history/edition-2004.txt")
+    (include_str "../../../corpus/constitution-history/edition-2018.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.CouncilAdministration.councilAdministrationNormRegressions
+    NormSemanticsPilot.constitution
+    (include_str "../../../corpus/constitution-history/edition-2018.txt")
+    (include_str "../../../corpus/constitution-history/edition-2004.txt")
+    (include_str "../../../corpus/constitution-history/edition-1982.txt")
+    (include_str "../../../corpus/constitution-history/amendment-2004.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.Presidency.presidencyNormRegressions
+    NormSemanticsPilot.constitution
+    (include_str "../../../corpus/constitution-history/edition-1982.txt")
+    (include_str "../../../corpus/constitution-history/edition-2004.txt")
+    (include_str "../../../corpus/constitution-history/edition-2018.txt")
+    (include_str "../../../corpus/constitution-history/amendment-2018.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.DeputyProtection.deputyProtectionNormRegressions
+    NormSemanticsPilot.constitution
+    (include_str "../../../corpus/constitution-history/edition-2018.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.DeputyMandate.deputyMandateNormRegressions
+    NormSemanticsPilot.constitution
+    (include_str "../../../corpus/constitution-history/edition-2018.txt")
+    (include_str "../../../corpus/constitution-history/edition-2004.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.CommitteeDecisions.committeeDecisionsNormRegressions
+    NormSemanticsPilot.constitution
+    (include_str "../../../corpus/constitution-history/edition-2018.txt")
+    (include_str "../../../corpus/constitution-history/edition-2004.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.CommitteeDistinctions.committeeDistinctionsNormRegressions
+    NormSemanticsPilot.constitution
+    (include_str "../../../corpus/constitution-history/edition-2004.txt")
+    (include_str "../../../corpus/constitution-history/edition-2018.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.CommitteeLists.committeeListsNormRegressions
+    NormSemanticsPilot.constitution
+    (include_str "../../../corpus/constitution-history/edition-2004.txt")
+    (include_str "../../../corpus/constitution-history/edition-2018.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.CommitteePersonnel.committeePersonnelNormRegressions
+    NormSemanticsPilot.constitution
+    (include_str "../../../corpus/constitution-history/edition-2018.txt")
+    (include_str "../../../corpus/constitution-history/edition-2004.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.CommitteeReview.committeeReviewNormRegressions
+    NormSemanticsPilot.constitution
+    (include_str "../../../corpus/constitution-history/edition-2004.txt")
+    (include_str "../../../corpus/constitution-history/edition-2018.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.CommitteeWork.committeeWorkNormRegressions
+    NormSemanticsPilot.constitution
+    (include_str "../../../corpus/constitution-history/edition-2018.txt")
+    (include_str "../../../corpus/constitution-history/edition-2004.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.MotionsAndQuestions.motionsAndQuestionsNormRegressions
+    NormSemanticsPilot.constitution
+    (include_str "../../../corpus/constitution-history/edition-2004.txt")
+    (include_str "../../../corpus/constitution-history/edition-2018.txt"))

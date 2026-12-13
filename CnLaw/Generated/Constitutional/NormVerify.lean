@@ -14,31 +14,6 @@ import CnLaw.Kernel.InterpretiveAuthority
 
 /-! 按法律归属生成的独立核验入口。 -/
 
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.StateCouncil.organizationNormRegressions
-    NormSemanticsPilot.constitution
-    NormSemanticsPilot.organic
-    (include_str "../../../corpus/constitution-history/edition-1982.txt")
-    (include_str "../../../corpus/constitution-history/edition-2004.txt")
-    (include_str "../../../corpus/constitution-history/edition-2018.txt"))
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.CouncilFunctions.councilFunctionRegressions
-    NormSemanticsPilot.constitution
-    NormSemanticsPilot.legislation2023
-    (include_str "../../../corpus/constitution-history/edition-1982.txt")
-    (include_str "../../../corpus/constitution-history/edition-2004.txt")
-    (include_str "../../../corpus/constitution-history/edition-2018.txt")
-    (include_str "../../../corpus/constitution-history/amendment-2018.txt"))
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.DepartmentalWork.departmentalWorkNormRegressions
-    NormSemanticsPilot.constitution
-    NormSemanticsPilot.legislation2023
-    (include_str "../../../corpus/constitution-history/edition-1982.txt")
-    (include_str "../../../corpus/constitution-history/edition-2004.txt")
-    (include_str "../../../corpus/constitution-history/edition-2018.txt"))
-
 section
 /-! 2023年《立法法》第105条第1款。全国性法律就同一事项的新一般规定与旧特别规定不一致且
 不能确定如何适用时的裁决权限。此为法定职权，无委托或地方辖区要件。
@@ -295,3 +270,28 @@ example : AuthorizedConclusionAt [boundReading, otherReading] 20201018 1 True :=
 
 end NormSemanticsPilot.RepresentationEvidence
 end
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.StateCouncil.organizationNormRegressions
+    NormSemanticsPilot.constitution
+    NormSemanticsPilot.organic
+    (include_str "../../../corpus/constitution-history/edition-1982.txt")
+    (include_str "../../../corpus/constitution-history/edition-2004.txt")
+    (include_str "../../../corpus/constitution-history/edition-2018.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.CouncilFunctions.councilFunctionRegressions
+    NormSemanticsPilot.constitution
+    NormSemanticsPilot.legislation2023
+    (include_str "../../../corpus/constitution-history/edition-1982.txt")
+    (include_str "../../../corpus/constitution-history/edition-2004.txt")
+    (include_str "../../../corpus/constitution-history/edition-2018.txt")
+    (include_str "../../../corpus/constitution-history/amendment-2018.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.DepartmentalWork.departmentalWorkNormRegressions
+    NormSemanticsPilot.constitution
+    NormSemanticsPilot.legislation2023
+    (include_str "../../../corpus/constitution-history/edition-1982.txt")
+    (include_str "../../../corpus/constitution-history/edition-2004.txt")
+    (include_str "../../../corpus/constitution-history/edition-2018.txt"))

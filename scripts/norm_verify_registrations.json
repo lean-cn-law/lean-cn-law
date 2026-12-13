@@ -284,7 +284,8 @@
         "NormSemanticsPilot.LegislativeFixtures",
         "NormSemanticsPilot.PersonnelFixtures",
         "NormSemanticsPilot.CommitteeTermFixtures",
-        "NormSemanticsPilot.SupervisionCommissionHistory"
+        "NormSemanticsPilot.SupervisionCommissionHistory",
+        "CnLaw.Semantics.Constitution.LocalOrgans"
       ]
     },
     {
