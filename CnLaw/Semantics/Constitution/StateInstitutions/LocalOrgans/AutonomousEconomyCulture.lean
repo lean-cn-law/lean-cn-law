@@ -30,7 +30,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans
   ] (namedProjections := [(.amended2018,"fiscalBinding")])
 
 @[legal_model, legal_versioned_mapping fiscalVersions] def fiscalMapping : LegalModel.EnumerationMapping fiscalBinding :=
-  { entries := [("管理地方财政的自治权",[.fiscalManagement])] }
+  { entries := [("民族自治地方的自治机关有管理地方财政的自治权",[.fiscalManagement])] }
 
 @[norm_projection] def fiscalHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels fiscalVersions.rules
@@ -48,7 +48,8 @@ open CnLaw.Semantics.Constitution.LocalOrgans
   ] (namedProjections := [(.amended2018,"revenueBinding")])
 
 @[legal_model, legal_versioned_mapping revenueVersions] def revenueMapping : LegalModel.EnumerationMapping revenueBinding :=
-  { entries := [("自主地安排使用",[.localRevenueUse])] }
+  { entries := [("凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用",[.localRevenueUse])]
+    termsPresent := by simp }
 
 @[norm_projection] def revenueHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels revenueVersions.rules
@@ -66,7 +67,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans
   ] (namedProjections := [(.amended2018,"economyBinding")])
 
 @[legal_model, legal_versioned_mapping economyVersions] def economyMapping : LegalModel.EnumerationMapping economyBinding :=
-  { entries := [("自主地安排和管理地方性的经济建设事业",[.localEconomicConstruction])] }
+  { entries := [("民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业",[.localEconomicConstruction])] }
 
 @[norm_projection] def economyHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels economyVersions.rules
@@ -84,7 +85,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans
   ] (namedProjections := [(.amended2018,"interestBinding")])
 
 @[legal_model, legal_versioned_mapping interestVersions] def interestMapping : LegalModel.EnumerationMapping interestBinding :=
-  { entries := [("照顾民族自治地方的利益",[.considerLocalInterest])] }
+  { entries := [("国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益",[.considerLocalInterest])] }
 
 @[norm_projection] def interestHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels interestVersions.rules
@@ -110,7 +111,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans
 @[norm_projection] def fiscalProjection : LegalModel.EnumerationProjection fiscalBinding :=
   { relation := .authority, paragraphRelations := [.authority,.duty]
     actor := "民族自治地方的自治机关", prerequisites := []
-    decode := fiscalMapping.decode }
+    decode := fun text => fiscalMapping.decode ("民族自治地方的自治机关有" ++ text) }
 
 @[norm_projection] def revenueProjection : LegalModel.EnumerationProjection revenueBinding :=
   { relation := .duty, paragraphRelations := [.authority,.duty]
@@ -118,17 +119,17 @@ open CnLaw.Semantics.Constitution.LocalOrgans
     prerequisites := ["依照国家财政体制属于民族自治地方的财政收入"]
     decode := fun text => do
       let leading ← text.dropSuffix? "属于民族自治地方的财政收入"
-      revenueMapping.decode leading.toString }
+      revenueMapping.decode ("凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关" ++ leading.toString) }
 
 @[norm_projection] def economyProjection : LegalModel.EnumerationProjection economyBinding :=
   { relation := .authority
     actor := "民族自治地方的自治机关", prerequisites := ["在国家计划的指导下"]
-    decode := economyMapping.decode }
+    decode := fun text => economyMapping.decode ("民族自治地方的自治机关在国家计划的指导下，" ++ text) }
 
 @[norm_projection] def interestProjection : LegalModel.EnumerationProjection interestBinding :=
   { relation := .duty
     actor := "国家", prerequisites := ["在民族自治地方开发资源、建设企业的时候"]
-    decode := interestMapping.decode }
+    decode := fun text => interestMapping.decode ("国家在民族自治地方开发资源、建设企业的时候，应当" ++ text) }
 
 @[norm_projection] def cultureProjection : LegalModel.EnumerationProjection cultureBinding :=
   { relation := .authority
