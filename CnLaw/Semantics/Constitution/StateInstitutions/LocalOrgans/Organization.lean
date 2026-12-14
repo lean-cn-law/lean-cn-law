@@ -804,6 +804,38 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
      scopeNote := "不同机关关系须分别核定，负责关系不自动决定具体审计命令。" },
     [(.beResponsible,.governmentAtSameLevel),(.beResponsible,.upperAuditOrgan)]⟩
 
+/-- 负责关系不以机关类别相同代替具体组织层级。target 指本条两类责任对象；
+related 是经外部证据核实的本级政府或上一级审计机关关系。确认本级政府关系，
+不能自动确认另一机关是上一级审计机关；每个目标须分别调用并保留待定。
+本判断只识别法定负责关系，不证明已履行职责，也不产生具体审计指令权限。 -/
+@[legal_model] def localAuditAccountabilityApplies (actor : OrgType)
+    (target : AuditAccountabilityTarget) (related : FactStatus) : FactStatus :=
+  FactStatus.all [.ofBool (actor == localAuditType),
+    .ofBool (localAuditAccountability.expected.contains (.beResponsible,target)),related]
+
+@[legal_model] def localAuditAccountabilityAppliesBinding :
+    LegalModel (OrgType → AuditAccountabilityTarget → FactStatus → FactStatus) :=
+  ⟨{ localAuditAccountability.reading with
+      externalFacts := ["该对象确为本级人民政府或上一级审计机关的组织关系；两条关系分别核实。"] },
+    localAuditAccountabilityApplies⟩
+
+/-- 对两类目标分别传播全部三态关系证据；缺上级证据不使本级关系失效，
+也不得据此把上级关系判为成立或否定。 -/
+example : ∀ (target : AuditAccountabilityTarget) (related : FactStatus),
+    localAuditAccountabilityApplies localAuditType target related = related := by
+  intro target related
+  cases target <;> cases related <;> decide
+
+example : localAuditAccountabilityApplies localAuditType .governmentAtSameLevel .established = .established ∧
+    localAuditAccountabilityApplies localAuditType .upperAuditOrgan .undetermined = .undetermined ∧
+    localAuditAccountabilityApplies localGovernmentType .upperAuditOrgan .established = .negated := by decide
+
+/-- 依法且独立两项须同时成立；依法事实缺失不能被“独立”这一描述自动补足。 -/
+example : ∀ (lawful independent : FactStatus),
+    localAuditIndependentExercise localAuditType lawful independent = lawful.and independent := by
+  intro lawful independent
+  cases lawful <;> cases independent <;> decide
+
 @[legal_model] def localAuditAccountabilityMapping : EnumerationMapping localAuditAccountability :=
   { entries := [("对本级人民政府和上一级审计机关负责",[(.beResponsible,.governmentAtSameLevel),(.beResponsible,.upperAuditOrgan)])] }
 

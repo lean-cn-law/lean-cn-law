@@ -143,6 +143,17 @@ body、head 与 meeting 必须匹配，实际事项还须为本部门重大问�
      supporting := [⟨CnLaw.Semantics.Economic.Audit.nationalAuditIdentity.reading.source,.relatedProvision,"适用审计法第7条的中央审计机关身份。"⟩] },
    (auditLeader, independentExercise, protectedFrom)⟩
 
+/-- 总理领导这一组织关系不提供“依法行使”的事实证据。
+对已确认的国家审计机关，依法依据的肯定、否定、未定逐一保留；
+对国务院本身则不能套用审计机关的独立行权入口。这个结论不认定具体审计措施合法。 -/
+example : ∀ (basis : FactStatus),
+    independentExercise CnLaw.Semantics.Economic.Audit.nationalAuditIdentity.expected basis = basis := by
+  intro basis
+  cases basis <;> decide
+
+example : independentExercise stateCouncilOrgId .established = .negated ∧
+    auditLeader = .premier := by decide
+
 @[legal_model] def auditInterferers : CnLaw.LegalModel (List Interferer) :=
   CnLaw.LegalModel.mk auditIndependenceModelBinding.reading protectedFrom
 

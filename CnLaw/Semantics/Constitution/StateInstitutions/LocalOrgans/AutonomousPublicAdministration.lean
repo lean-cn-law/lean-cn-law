@@ -92,6 +92,22 @@ example (military need publicOrder approved : FactStatus) :
                        scopeNote := "不能仅凭一种语言当地通用推出条例授权；现行抽取结构的条件字段未单列自治条例。" }) ()
   ] (namedProjections := [(.amended2018,"languageUseBinding")])
 
+/-- 穷尽执行职务、当地通用和自治条例允许三类证据，共二十七种组合。
+本地通用与条例允许不能互相代替，前者确定而后者未知仍保持待定。
+选取自治区人大这个已登记自治机关作主体；是否属于实际具体机关仍须核实。 -/
+example : ∀ (duty common ordinance : FactStatus),
+    languageUse .autonomousRegion localCongressType 1 duty common ordinance =
+      FactStatus.all [duty,common,ordinance] := by
+  intro duty common ordinance
+  cases duty <;> cases common <;> cases ordinance <;> decide
+
+/-- 一种与多种都可；零种不能满足“一种或者几种”，地域或机关超出法定范围
+则本条不作许可结论。这里的未定不是对其他法律可能存在的许可作否定。 -/
+example : languageUse .autonomousRegion localCongressType 2 .established .established .established = .established ∧
+    languageUse .autonomousRegion localCongressType 0 .established .established .established = .negated ∧
+    languageUse .province localCongressType 1 .established .established .established = .undetermined ∧
+    languageUse .autonomousRegion localAuditType 1 .established .established .established = .undetermined := by decide
+
 @[norm_projection] def languageUseHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels languageUseVersions.rules
 

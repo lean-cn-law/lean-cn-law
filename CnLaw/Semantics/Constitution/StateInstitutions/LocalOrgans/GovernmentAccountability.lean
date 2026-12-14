@@ -178,4 +178,23 @@ open CnLaw.Semantics.Shared.ActionVocabulary
 example : accountabilityAt localGovernmentType (some .county) (.report,.sameLevelStandingCommittee)
     .established .established .undetermined = .undetermined := by decide
 
+/-- 对县级政府的所有三态本级、上级、闭会事实，分别验证两条责任路径。
+本级人大路径不以闭会为条件；常委会路径须同时核实本级关系与闭会，
+向上级行政机关的责任则取上级关系，不与前两条合并成任一对象即可。 -/
+example : ∀ (same upper recess : FactStatus),
+    accountabilityAt localGovernmentType (some .county) (.report,.sameLevelCongress) same upper recess = same ∧
+    accountabilityAt localGovernmentType (some .county) (.report,.sameLevelStandingCommittee) same upper recess = same.and recess ∧
+    accountabilityAt localGovernmentType (some .county) (.report,.upperAdministration) same upper recess = upper := by
+  intro same upper recess
+  cases same <;> cases upper <;> cases recess <;> decide
+
+/-- 本条不给县级以下政府设置同级常委会责任路径；层级未核定则待定。
+负责或报告不等于对国务院的“服从”，不能因对象相同而互换动作。 -/
+example : accountabilityAt localGovernmentType (some .belowCounty) (.report,.sameLevelStandingCommittee)
+      .established .established .established = .negated ∧
+    accountabilityAt localGovernmentType none (.report,.sameLevelStandingCommittee)
+      .established .established .established = .undetermined ∧
+    accountabilityAt localGovernmentType (some .county) (.report,.stateCouncil)
+      .established .established .established = .undetermined := by decide
+
 end CnLaw.Semantics.Constitution.LocalOrgans.GovernmentAccountability
