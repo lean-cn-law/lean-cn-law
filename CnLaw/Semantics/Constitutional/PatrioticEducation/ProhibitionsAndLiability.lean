@@ -28,7 +28,7 @@ open CnLaw CnLaw.Organization CnLaw.DatedReference
 /-! ## 第40条：施行日期与时间边界 -/
 
 @[legal_source] def art40Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_053", "2024-01-01", ⟨40, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_053", "2024-01-01", 40, "1"⟩
   quotation := "本法自2024年1月1日起施行。"
 
 /-- 本法第40条规定的施行日（YYYYMMDD 格式：20240101）。 -/
@@ -58,11 +58,11 @@ example : inForceOn 20240101 = true := by decide
 /-! ## 第30条：重大活动与公开宣誓仪式的国旗国歌要求 -/
 
 @[legal_source] def art30p1Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_053", "2024-01-01", ⟨30, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_053", "2024-01-01", 30, "1"⟩
   quotation := "组织举办重大庆祝、纪念活动和大型文化体育活动、展览会，应当依法举行庄严、隆重的升挂国旗、奏唱国歌仪式。"
 
 @[legal_source] def art30p2Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_053", "2024-01-01", ⟨30, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_053", "2024-01-01", 30, "2"⟩
   quotation := "依法公开举行宪法宣誓、军人和预备役人员服役宣誓等仪式时，应当在宣誓场所悬挂国旗、奏唱国歌，誓词应当体现爱国主义精神。"
 
 /-- 第30条第一款明列的四类活动。是否达到“重大”“大型”须外部认定。 -/
@@ -248,27 +248,27 @@ example : oathCeremonyRequirementDue .established .undetermined .playAndSingAnth
 /-! ## 第37条：禁止行为清单与兜底条款的法源层级边界 -/
 
 @[legal_source] def art37LeadSource : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_053", "2024-01-01", ⟨37, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_053", "2024-01-01", 37, "1"⟩
   quotation := "任何公民和组织都应当弘扬爱国主义精神，自觉维护国家安全、荣誉和利益，不得有下列行为："
 
 @[legal_source] def art37Item1Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_053", "2024-01-01", ⟨37, 0⟩, "1.1"⟩
+  provision := ⟨.registered "cn_02_053", "2024-01-01", 37, "1.1"⟩
   quotation := "（一）侮辱国旗、国歌、国徽或者其他有损国旗、国歌、国徽尊严的行为；"
 
 @[legal_source] def art37Item2Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_053", "2024-01-01", ⟨37, 0⟩, "1.2"⟩
+  provision := ⟨.registered "cn_02_053", "2024-01-01", 37, "1.2"⟩
   quotation := "（二）歪曲、丑化、亵渎、否定英雄烈士事迹和精神；"
 
 @[legal_source] def art37Item3Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_053", "2024-01-01", ⟨37, 0⟩, "1.3"⟩
+  provision := ⟨.registered "cn_02_053", "2024-01-01", 37, "1.3"⟩
   quotation := "（三）宣扬、美化、否认侵略战争、侵略行为和屠杀惨案；"
 
 @[legal_source] def art37Item4Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_053", "2024-01-01", ⟨37, 0⟩, "1.4"⟩
+  provision := ⟨.registered "cn_02_053", "2024-01-01", 37, "1.4"⟩
   quotation := "（四）侵占、破坏、污损爱国主义教育设施；"
 
 @[legal_source] def art37Item5Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_053", "2024-01-01", ⟨37, 0⟩, "1.5"⟩
+  provision := ⟨.registered "cn_02_053", "2024-01-01", 37, "1.5"⟩
   quotation := "（五）法律、行政法规禁止的其他行为。"
 
 /-- 第37条明列的五类禁止行为。适用主体为“任何公民和组织”。 -/
@@ -420,7 +420,7 @@ example : violatesArt37 { nationalSymbolsViolation := .undetermined } = .undeter
 /-! ## 第38条：执法部门、分级处置与转致处罚解释分歧 -/
 
 @[legal_source] def art38Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_053", "2024-01-01", ⟨38, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_053", "2024-01-01", 38, "1"⟩
   quotation := "教育、文化和旅游、退役军人事务、新闻出版、广播电视、电影、网信、文物等部门应当按照法定职责，对违反本法第三十七条规定的行为及时予以制止，造成不良社会影响的，应当责令及时消除影响，并依照有关法律、行政法规的规定予以处罚。构成违反治安管理行为的，依法给予治安管理处罚；构成犯罪的，依法追究刑事责任。"
 
 /-- 第38条明列的八类执法部门；条文含“等部门”，且均须“按照法定职责”履职。 -/
@@ -686,7 +686,7 @@ example :
 /-! ## 第39条：负有职责部门与单位不履职的处分责任边界 -/
 
 @[legal_source] def art39Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_053", "2024-01-01", ⟨39, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_053", "2024-01-01", 39, "1"⟩
   quotation := "负有爱国主义教育职责的部门、单位不依法履行爱国主义教育职责的，对负有责任的领导人员和直接责任人员，依法给予处分。"
 
 /-- 第39条处分对象的人员角色分类。 -/
