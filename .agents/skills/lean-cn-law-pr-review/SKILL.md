@@ -74,3 +74,4 @@ description: "Independent read-only 3-track PR audit workflow for lean-cn-law/le
 
 - 仅当所有阻塞项均已解决并复核最新提交哈希后，方可给出 `VERDICT: CONVERGED`。
 - 若发现实质法学争议超出工程审查范围，保持只读并在结论中建议添加 `needs-legal-review`（法学分歧）或 `needs-owner-decision`（公开定性/方向变更），不越权替法学专家或 Owner 拍板。
+- **审查礼仪与正向反馈**：公开 PR Review 正文保持客观、专业、就事论事；对首次贡献者或高质量改动可简洁肯定其扎实工作并给出清晰可执行的整改路径（不把电子证书或招新文案写进 GitHub Review 正文）。在回复**审查者本人**的对话收尾中，按 [`../lean-cn-law-start/contributor-feedback-loop.md`](../lean-cn-law-start/contributor-feedback-loop.md) 简明总结本次独立审查具体守住了什么质量底线，鼓励其继续在社区讨论与 Maintainer 协作中发挥作用。

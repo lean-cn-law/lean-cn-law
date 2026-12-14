@@ -211,3 +211,9 @@ python scripts/verify_national.py
 - **维度一（法条忠实 + 反隐藏 + 术语相对性）**：逐字对照原文与生效日期；未用人工前置条件隐藏真实冲突；同名异义术语已限定法律作用域；已列明核查过的配套司法解释/规章与来源日期；零商业书原文。
 - **维度二（纯内核 + 隔离 + CI）**：零 `sorry`/`admit`/`native_decide`/自定义公理/顶层 `maxRecDepth`；无空真与假定理；未手改全局热点文件；写清实际执行的验证结果。
 - **维度三（双语映射 + 看板关联）**：`docs/mapping/` 与 `docs/en/mapping/` 成对同步、算例数字完全一致、链接无断裂；在 PR 正文贴回 Project #1 卡片链接并在建 PR 后按需同步草稿卡状态。
+
+### 3. 交付后的贡献价值回执与接续邀请（面向对话中的贡献者本人）
+PR 提交或本地核验交付完成后，**不要只输出文件路径、定理数量和终端日志就收尾**。请严格按[`../lean-cn-law-start/contributor-feedback-loop.md`](../lean-cn-law-start/contributor-feedback-loop.md)向贡献者本人交付清晰的中文或英文「贡献价值回执」：
+- 用平实语言把刚刚写出的 Lean 定理、反例或工具修复翻译成现实法律与公共基础设施价值，让只粘贴了示例提示词、不懂 Lean 的贡献者也能清晰理解自己做出了什么重要推进；
+- 真诚肯定对方投入算力、时间或工程把关的独特意义，同步告知首页**平等贡献者名单**永久署名、[`hello@lean-cn-law.com`](mailto:hello@lean-cn-law.com) **电子证书**申领与社区微信群入口 [`https://lean-cn-law.com/wechat/`](https://lean-cn-law.com/wechat/)；
+- 鼓励对方不要顾虑资历，随时在 [GitHub Discussions](https://github.com/lean-cn-law/lean-cn-law/discussions) 对路线图、工具体验与建模标准建言献策，顺手给出 2–3 个同专题顺路下一步，并温和点亮加入 **Maintainer** 审查团队或致信 [`join@lean-cn-law.com`](mailto:join@lean-cn-law.com) 担任**单部法律 / 部门法 / 技术 / 社区负责人**的长期成长路径（回执只发给用户本人，不写入代码注释、PR 正文或 PR 差异）。
