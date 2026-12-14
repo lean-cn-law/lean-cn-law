@@ -137,6 +137,12 @@ attribute [legal_auxiliary "两项法定制定机关范围外的分类"] Issuer.
     distinctValues := by decide
     complete := by decide }
 
+/-- 第67条所监督的国务院身份复用宪法统一机关定义。 -/
+@[legal_model, legal_organization_use] def councilIssuerRefs : OrganizationReferences councilIssuerMapping :=
+  ⟨fun
+    | .stateCouncil => some (.organization stateCouncilOrgId)
+    | _ => none⟩
+
 @[legal_model] def provincialIssuerBinding : CnLaw.LegalModel (List Issuer) :=
   CnLaw.LegalModel.mk provincialRevocationBinding.reading [.provincialLevelStatePowerOrgan]
 
