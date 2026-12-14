@@ -10,6 +10,7 @@ import CnLaw.Kernel.InterpretiveAuthority
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation
 import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Constitutional.EthnicUnity.Editions
+import CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations
 import CnLawNormVerify.TemporalValidity
 import CnLaw.Generated.Constitution.NormVerify
 import CnLawNational.N.Constitutional.S007
@@ -18,6 +19,10 @@ import CnLawNational.N.Constitutional.S002
 import CnLawNational.S.Constitutional.S002
 import CnLawNational.N.Constitutional.S035
 import CnLawNational.S.Constitutional.S035
+import CnLawNational.N.Constitutional.S016
+import CnLawNational.S.Constitutional.S016
+import CnLawNational.N.Constitutional.S033
+import CnLawNational.S.Constitutional.S033
 import CnLawNational.N.Constitutional.S055
 import CnLawNational.S.Constitutional.S055
 
@@ -37,6 +42,16 @@ def NormSemanticsPilot.legislation2023 : CnLawNormVerify.Snapshot :=
   ⟨"cn_02_035", "2023-03-13", CnLawNational.N.Constitutional.S035.items⟩
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.legislation2023 CnLawNational.S.Constitutional.S035.statute "2023-03-15"
 #guard CnLawNational.S.Constitutional.S035.sha256 == "60f2a776f5c42086fc97155ffdfe1aa9db15a06e4db9acd79a73ba42116d2fd4"
+
+def NormSemanticsPilot.snapshot_cn_02_016 : CnLawNormVerify.Snapshot :=
+  ⟨"cn_02_016", "2025-10-28", CnLawNational.N.Constitutional.S016.items⟩
+#guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_02_016 CnLawNational.S.Constitutional.S016.statute "2026-01-01"
+#guard CnLawNational.S.Constitutional.S016.sha256 == "b1a7f0954972e7f84660a847aac91f7e9a1332808d27e8de1e3574a8d4d0fe5b"
+
+def NormSemanticsPilot.snapshot_cn_02_033 : CnLawNormVerify.Snapshot :=
+  ⟨"cn_02_033", "2025-10-28", CnLawNational.N.Constitutional.S033.items⟩
+#guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_02_033 CnLawNational.S.Constitutional.S033.statute "2026-01-01"
+#guard CnLawNational.S.Constitutional.S033.sha256 == "0b239e7cc312e813535ea57741412c91d630cdece9b0f0bf9bb19c196420e1e9"
 
 def CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12 : CnLawNormVerify.Snapshot :=
   ⟨"cn_02_055", "2026-03-12", CnLawNational.N.Constitutional.S055.items⟩
@@ -798,7 +813,31 @@ end
     CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.GrassrootsAutonomy.villagersList
+    CnLaw.Semantics.GrassrootsAutonomy.villagersProjection
+    NormSemanticsPilot.snapshot_cn_02_033)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.GrassrootsAutonomy.residentsList
+    CnLaw.Semantics.GrassrootsAutonomy.residentsProjection
+    NormSemanticsPilot.snapshot_cn_02_016)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.editionNameRegressions
     CnLaw.Semantics.Constitutional.EthnicUnity.Editions.ethnicUnityFamily
     CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12
     CnLawNational.S.Constitutional.S055.statute)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.editionNameRegressions
+    CnLaw.Semantics.GrassrootsAutonomy.villagersFamily
+    NormSemanticsPilot.snapshot_cn_02_033
+    CnLawNational.S.Constitutional.S033.statute)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.editionNameRegressions
+    CnLaw.Semantics.GrassrootsAutonomy.residentsFamily
+    NormSemanticsPilot.snapshot_cn_02_016
+    CnLawNational.S.Constitutional.S016.statute)

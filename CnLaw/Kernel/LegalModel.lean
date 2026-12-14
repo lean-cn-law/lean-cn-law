@@ -350,8 +350,43 @@ def EnumerationMapping.sourceTermsPresent {α : Type} {model : LegalModel (List 
 def EnumerationMapping.decode {α : Type} {model : LegalModel (List α)} (mapping : EnumerationMapping model) (text : String) : Option (List α) :=
   (mapping.entries.find? (fun e => e.1 == text)).map Prod.snd
 
+/-- 由专题提供经解释确认的明列项语法。开放尾标不是普通枚举项：
+它出现则独立映射为残余语义，缺失时不偷偷补回。全部词项必须能解码。
+内核不认定任何具体法律词汇，也不推断哪个标记在法律上意味着开放。 -/
+structure EnumerationSyntax (α : Type) where
+  leading : String
+  trailing : String
+  separator : String
+  residualMarker : String
+  residualValue : α
+
+def EnumerationSyntax.decode {α : Type} (form : EnumerationSyntax α)
+    (decodeItem : String → Option (List α)) (text : String) : Option (List α) := do
+  guard (!form.separator.isEmpty && !form.residualMarker.isEmpty)
+  let prefixed ← text.dropPrefix? form.leading
+  let body ← prefixed.toString.dropSuffix? form.trailing
+  let body := body.toString
+  let hasResidual := body.endsWith form.residualMarker
+  let explicit := if hasResidual then (body.dropEnd form.residualMarker.length).toString else body
+  let items ← (explicit.splitOn form.separator).mapM fun token => do
+    let values ← decodeItem token
+    guard (!values.isEmpty)
+    return values
+  return items.flatten ++ if hasResidual then [form.residualValue] else []
+
+/-- 每个实际分句都留下对应的解码结果；未知分句可单独报告。
+全量解码不会将未知分句或空结果从原始输入默默过滤掉。 -/
+def decodeCoveredClauses {α : Type} (separator : String) (decode : String → Option (List α))
+    (text : String) : Option (List α) := do
+  guard (!separator.isEmpty)
+  let pieces ← (text.splitOn separator).mapM fun clause => do
+    let values ← decode clause
+    guard (!values.isEmpty)
+    return values
+  return pieces.flatten
+
 /-- 对照的法律行为类别；不暴露抽取记录的内部结构。 -/
-inductive EnumerationRelation where | authority | procedure | composition
+inductive EnumerationRelation where | authority | procedure | composition | duty | permission | other
   deriving DecidableEq
 
 /-- 专题作者只声明所解释的主体、前提、原文语句及类型化解码。
@@ -361,12 +396,15 @@ structure EnumerationProjection (model : LegalModel (List α)) where
   paragraphRelations : List EnumerationRelation
   actor : String
   prerequisites : List String
+  exceptions : List String := []
   decode : String → Option (List α)
   variants : List ((String → String) × Option Bool) := []
   wrongActors : List String := []
   /-- 固定原文中的印刷换行在抽取记录中被连接时，显式选择这一格式表示。
   不删除空格、标点或文字；模型仍保存固定原文的完整换行。 -/
   joinPrintedLines : Bool := false
+  /-- 检验从期望模型删除实际已解码项时是否产生分歧；适用于完全覆盖投影。 -/
+  auditModelOmissions : Bool := false
 
 /-- 正文版别见证使用已核对的条号标题（包含原文分隔空格）。 -/
 structure HistoricalQuotation where

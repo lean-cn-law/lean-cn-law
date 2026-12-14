@@ -1,5 +1,7 @@
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment
 import CnLaw.Kernel.OrganizationIdentity
+import CnLaw.Semantics.Shared.OpenEnumeration
+import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-!
 # 地方国家机关及自治组织的类别（第95、96、103、105、109、111、112条）
@@ -130,10 +132,26 @@ example : grassrootsAutonomyMembership residentCommitteeType grassrootsAutonomyT
 
 example : grassrootsAutonomyMembership localGovernmentType grassrootsAutonomyType = .undetermined := by decide
 
+/-- 归类对照独立检查定义记录的两个主体、被归入的法定类别及
+按居民居住地区设立这一限定。另两条职务选举、组织关系记录不当成已核验内容。 -/
+@[legal_model] def grassrootsSuperclasses : LegalModel (List OrgType) :=
+  ⟨grassrootsAutonomyClass.reading,[grassrootsAutonomyType]⟩
+
+@[legal_model] def grassrootsSuperclassesMapping : LegalModel.EnumerationMapping grassrootsSuperclasses :=
+  ⟨[("基层群众性自治组织",[grassrootsAutonomyType])], by decide, by decide, by decide, by decide⟩
+
+@[norm_projection] def grassrootsClassProjection : LegalModel.EnumerationProjection grassrootsSuperclasses :=
+  { relation := .composition, paragraphRelations := [.composition,.procedure,.other]
+    actor := "居民委员会、村民委员会"
+    prerequisites := ["城市和农村按居民居住地区设立"]
+    decode := fun text => (text.dropPrefix? "是").bind (fun term => grassrootsSuperclassesMapping.decode term.toString)
+    variants := [(fun t => t.replace "基层群众性自治组织" "地方国家行政机关",none)]
+    wrongActors := ["居民委员会"], auditModelOmissions := true }
+
 /-! ## 第111条：人民调解委员会 -/
 
 /-- 机关或组织类别，不等同于任何地域的具体实际组织。 -/
-@[legal_model] def mediationCommitteeType : OrgType := ⟨"prc.grassroots_mediation_committee"⟩
+@[legal_model] def mediationCommitteeType : OrgType := ⟨"prc.people_mediation_committee"⟩
 
 @[legal_model] def mediationCommitteeClass : LegalModel OrgType :=
   ⟨{ source := constitutionFamily.source .amended2018 111 "2" "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。"
@@ -171,6 +189,88 @@ example : grassrootsAutonomyMembership localGovernmentType grassrootsAutonomyTyp
 
 @[legal_model, legal_organization] def healthCommitteeNames : IdentityNames healthCommitteeClass :=
   ⟨["公共卫生委员会"], by decide, by decide, by decide, false, [("公共卫生委员会",["公共卫生","委员会"])]⟩
+
+/-! ## 第111条第二款：设立下属委员会以及自治组织的职责 -/
+
+/-- 宪法明列的委员会类别与后续各项事务分别记录。原文的“等委员会”
+是开放的设立范围，不是一个可运转的具体机关，也不自动授予无名机构职权。
+后半款表述的是居民委员会和村民委员会的整体职责；具体由哪个下属委员会
+承担，需结合组织法、专项法或依法确定的分工。 -/
+@[legal_model] inductive GrassrootsDuty where
+  | establish (kind : OrgType)
+  | otherCommittees
+  | handlePublicAffairs | handlePublicWelfare | mediateDisputes
+  | assistPublicOrder | conveyOpinions | conveyRequests | submitSuggestions
+  deriving DecidableEq, Repr
+
+@[legal_model] def grassrootsDuties : List GrassrootsDuty :=
+  [.establish mediationCommitteeType, .establish securityCommitteeType,
+   .establish healthCommitteeType, .otherCommittees, .handlePublicAffairs,
+   .handlePublicWelfare, .mediateDisputes, .assistPublicOrder,
+   .conveyOpinions, .conveyRequests, .submitSuggestions]
+
+@[legal_model] def grassrootsDutiesBinding : LegalModel (List GrassrootsDuty) :=
+  ⟨{ source := constitutionFamily.source .amended2018 111 "2" "居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。"
+     methods := [.literal,.systematic]
+     conclusion := "居民委员会、村民委员会明列三类下属委员会及开放设立范围；公共事务、公益事业、民间纠纷、协助治安、反映意见、要求和提出建议均为整体职责。"
+     scopeNote := "各项职责的具体实施主体和分工并非由本款逐一分配。公共事务和公益事业限本居住地区；向人民政府反映、建议并不意味着政府决定权。" }, grassrootsDuties⟩
+
+@[legal_model] def grassrootsDutiesMapping : LegalModel.EnumerationMapping grassrootsDutiesBinding :=
+  ⟨[("人民调解",[.establish mediationCommitteeType]),
+     ("治安保卫",[.establish securityCommitteeType]),
+     ("公共卫生",[.establish healthCommitteeType]),
+     ("等委员会",[.otherCommittees]),
+     ("办理本居住地区的公共事务和公益事业",[.handlePublicAffairs,.handlePublicWelfare]),
+     ("调解民间纠纷",[.mediateDisputes]),
+     ("协助维护社会治安",[.assistPublicOrder]),
+     ("并且向人民政府反映群众的意见、要求和提出建议",[.conveyOpinions,.conveyRequests,.submitSuggestions])],
+    by decide, by decide, by decide, by decide⟩
+
+/-- 比较端只能从完整已审定的分句识别具体事项。非明列的委员会不由
+自然语言自动构造；尚未核定的分句保留未知，漏掉整句则减少对应的模型值。 -/
+@[legal_auxiliary "完整分句解码；不添加法律权限"]
+def decodeGrassrootsDuties (text : String) : Option (List GrassrootsDuty) :=
+  let form : LegalModel.EnumerationSyntax GrassrootsDuty :=
+    ⟨"设","委员会","、","等",.otherCommittees⟩
+  LegalModel.decodeCoveredClauses "，" (fun clause =>
+    if clause.startsWith form.leading then form.decode grassrootsDutiesMapping.decode clause
+    else grassrootsDutiesMapping.decode clause) text
+
+@[norm_projection] def grassrootsDutiesProjection : LegalModel.EnumerationProjection grassrootsDutiesBinding :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "居民委员会、村民委员会"
+    prerequisites := [], decode := decodeGrassrootsDuties
+    variants := [(fun t => t.replace "等委员会" "委员会", some false),
+                 (fun t => t.replace "，调解民间纠纷" "", some false),
+                 (fun t => t.replace "人民调解、治安保卫" "治安保卫、人民调解", some true),
+                 (fun t => t.replace "人民调解、治安保卫" "人民调解、人民调解", some false),
+                 (fun t => t.replace "协助维护社会治安" "直接维护社会治安", none),
+                 (fun t => t ++ "，未知事项", none)]
+    wrongActors := ["人民调解委员会"], auditModelOmissions := true }
+
+/-- 动作词使用共同的抽象词汇；具体法定对象、地域、接受者及实施分工
+仍由本款及相关法律约束。协助并非独立的治安执法权。 -/
+@[legal_model] def grassrootsActionConcepts : LegalModel (GrassrootsDuty → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  ⟨grassrootsDutiesBinding.reading, fun
+    | .establish _ | .otherCommittees => [.establish]
+    | .handlePublicAffairs | .handlePublicWelfare => [.conduct]
+    | .mediateDisputes => [.mediate]
+    | .assistPublicOrder => [.assist,.protect]
+    | .conveyOpinions | .conveyRequests => [.convey]
+    | .submitSuggestions => [.submit]⟩
+
+/-- 开放列举的具体适用另须有依据。例如现行居民委员会组织法、村民委员会
+组织法分别细化下设机构；仅本款不能确定陌生机构的设立与具体事项权限。
+对其他类型的申请以外部经核实的依据为输入，不把未知记作否定。 -/
+@[legal_model] def grassrootsCommitteeScope (kind : OrgType) (basis : Option FactStatus) : FactStatus :=
+  let residual : CnLaw.Semantics.ComparisonConditions.Residual _root_.Unit :=
+    .explicit (fun _ => basis.getD .undetermined)
+  residual.assess (FactStatus.ofBool (grassrootsDuties.contains (.establish kind))) ()
+
+@[legal_model] def grassrootsCommitteeScopeBinding : LegalModel (OrgType → Option FactStatus → FactStatus) :=
+  ⟨grassrootsDutiesBinding.reading, grassrootsCommitteeScope⟩
+
+example : grassrootsCommitteeScope securityCommitteeType none = .established := by decide
+example : grassrootsCommitteeScope localGovernmentType none = .undetermined := by decide
 
 /-! ## 第95、96条：复用设置关系中的机关类别 -/
 

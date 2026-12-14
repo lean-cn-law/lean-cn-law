@@ -614,6 +614,7 @@ import CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Immunity
 import CnLaw.Semantics.Constitutional.EEZContinentalShelf.Approval
 import CnLaw.Semantics.Constitutional.Election.SingleSeat
 import CnLaw.Semantics.Constitutional.EthnicUnity.Editions
+import CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations
 import CnLaw.Semantics.Constitutional.HeroesMartyrs.OnlineProtection
 import CnLaw.Semantics.Constitutional.Immunity.StateProperty
 import CnLaw.Semantics.Constitutional.Legislation.AdministrativeRegulations
@@ -851,6 +852,7 @@ import CnLaw.Semantics.Procedural.LaborArbitration.Reply
 import CnLaw.Semantics.Procedural.LaborArbitration.SetAsideReview
 import CnLaw.Semantics.Procedural.Maritime.MaritimeEligibility
 import CnLaw.Semantics.Procedural.PeopleMediation.Agreement
+import CnLaw.Semantics.Procedural.PeopleMediation.Organization
 import CnLaw.Semantics.Procedural.StatutoryPeriods.DayCount
 import CnLaw.Semantics.Procedural.StatutoryPeriods.Fiscal
 import CnLaw.Semantics.Procedural.StatutoryPeriods.Institutions

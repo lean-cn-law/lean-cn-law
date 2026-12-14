@@ -28,9 +28,9 @@ def compareEnumeration [DecidableEq α] (tokens : List String) (decode : String 
 未审阅的其他结构字段返回待定，不把表面相同当作整个规范一致。
 引文及版本由调用方独立检查。 -/
 def compareEnumeratedRecord [DecidableEq α] (r : Norm) (kind : NKind) (actor : String)
-    (conditions : List String) (decode : String → Option (List α))
+    (conditions exceptions : List String) (decode : String → Option (List α))
     (expected : List α) : Option Bool := do
-  guard (r.cond == conditions && r.exc.isEmpty && r.when.isEmpty &&
+  guard (r.cond == conditions && r.exc == exceptions && r.when.isEmpty &&
     r.amt.isEmpty && r.scope.isEmpty && r.refs.isEmpty)
   let actual ← decode r.what
   return r.kind == kind && r.who == actor && decide (actual.Perm expected)
@@ -57,6 +57,9 @@ def enumerationProjectionRegressions [DecidableEq α] (model : LegalModel (List 
     | .authority => .power
     | .procedure => .procedure
     | .composition => .definition
+    | .duty => .duty
+    | .permission => .permission
+    | .other => .other
   let kind := relationKind projection.relation
   let sourceQuote := if projection.joinPrintedLines then String.join (model.quotation.splitOn "\n")
     else model.quotation
@@ -75,7 +78,7 @@ def enumerationProjectionRegressions [DecidableEq α] (model : LegalModel (List 
     return r)
   let compare (edit : Norm → Norm) : Option Bool := do
     let r ← rows
-    compareEnumeratedRecord (edit r) kind projection.actor projection.prerequisites
+    compareEnumeratedRecord (edit r) kind projection.actor projection.prerequisites projection.exceptions
       projection.decode model.expected
   -- Exact quotation evidence is an independent first result, distinct from
   -- the typed structured comparison and its mutations.
@@ -90,6 +93,14 @@ def enumerationProjectionRegressions [DecidableEq α] (model : LegalModel (List 
     else []) ++
   (if projection.prerequisites.isEmpty then [] else
     [compare (fun r => {r with cond := []}) == none]) ++
+  (if projection.exceptions.isEmpty then [] else
+    [compare (fun r => {r with exc := []}) == none]) ++
+  (if projection.auditModelOmissions then
+    model.expected.map fun value =>
+      let omitted := model.expected.filter (fun x => decide (x ≠ value))
+      (rows.bind fun record => compareEnumeratedRecord record kind projection.actor
+        projection.prerequisites projection.exceptions projection.decode omitted) == some false
+    else []) ++
   (projection.variants.map fun (edit, expected) =>
     let changed := rows.any (fun r => edit r.what != r.what)
     changed && compare (fun r => {r with what := edit r.what}) == expected) ++

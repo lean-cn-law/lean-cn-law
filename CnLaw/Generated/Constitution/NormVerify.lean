@@ -3289,6 +3289,18 @@ end
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSuperclasses
+    CnLaw.Semantics.Constitution.LocalOrgans.grassrootsClassProjection
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDutiesBinding
+    CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDutiesProjection
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.organizationActorRegressions
     CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeClass
     CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeNames
