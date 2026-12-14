@@ -21,21 +21,12 @@ namespace CnLaw.Semantics.Constitution.StateCouncil
 open Personnel (Office)
 open CnLaw CnLaw.Semantics.OrganizationAuthority
 
-/-! ## 第85条：国务院与中央人民政府 -/
+/-! ## 第85条：国务院身份
 
-
-/-- 第85条规定，中华人民共和国国务院即中央人民政府。
-第85条的中央人民政府即国务院；此组织标识不替代对国务院全部权力来源逐项核对。 -/
-@[legal_model] def centralPeoplesGovernment := stateCouncilOrgId
-
-
-@[legal_model] def councilIdentityModelBinding : LegalModel CnLaw.Organization.OrgId :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨85,0⟩ "1" "中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关。"), methods := [.literal]
-     conclusion := "国务院即中央人民政府，两个称谓指同一机关。"
-     scopeNote := "仅机关身份，不由此推出具体职权。" }, centralPeoplesGovernment⟩
-
--- 第85条中央人民政府机关标识与国务院相同。
-example : centralPeoplesGovernment = stateCouncilOrgId := rfl
+国务院即中央人民政府的身份和名称映射由
+`CnLaw.Semantics.Constitution.StateInstitutions.Organizations` 的
+`stateCouncilIdentity`、`stateCouncilNames` 统一声明。此处直接复用，不再登记第二个身份模型。
+-/
 
 /-! ## 第86条第一至八款：国务院组成 -/
 
@@ -47,17 +38,17 @@ example : centralPeoplesGovernment = stateCouncilOrgId := rfl
 
 /-- 此处七段原文只用于本项；在同一解释中声明，不另建七个顶层名字。 -/
 @[legal_model] def councilCompositionBinding : LegalModel (List Office) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨86,0⟩ "1" "国务院由下列人员组成："), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 86) "1" "国务院由下列人员组成："), methods := [.literal]
      conclusion := "国务院组成由七类明列职务构成；若干人不指定人数。"
      scopeNote := "Office 是跨机关职务的建模全集，本条只限定国务院七类。"
      supporting := [
-       ⟨(constitutionFamily.source .amended2018 ⟨86,0⟩ "2" "总理，"),.relatedProvision,"总理。"⟩,
-       ⟨(constitutionFamily.source .amended2018 ⟨86,0⟩ "3" "副总理若干人，"),.relatedProvision,"副总理。"⟩,
-       ⟨(constitutionFamily.source .amended2018 ⟨86,0⟩ "4" "国务委员若干人，"),.relatedProvision,"国务委员。"⟩,
-       ⟨(constitutionFamily.source .amended2018 ⟨86,0⟩ "5" "各部部长，"),.relatedProvision,"各部部长。"⟩,
-       ⟨(constitutionFamily.source .amended2018 ⟨86,0⟩ "6" "各委员会主任，"),.relatedProvision,"各委员会主任。"⟩,
-       ⟨(constitutionFamily.source .amended2018 ⟨86,0⟩ "7" "审计长，"),.relatedProvision,"审计长。"⟩,
-       ⟨(constitutionFamily.source .amended2018 ⟨86,0⟩ "8" "秘书长。"),.relatedProvision,"秘书长。"⟩]
+       ⟨(constitutionFamily.source .amended2018 (.ordinary 86) "2" "总理，"),.relatedProvision,"总理。"⟩,
+       ⟨(constitutionFamily.source .amended2018 (.ordinary 86) "3" "副总理若干人，"),.relatedProvision,"副总理。"⟩,
+       ⟨(constitutionFamily.source .amended2018 (.ordinary 86) "4" "国务委员若干人，"),.relatedProvision,"国务委员。"⟩,
+       ⟨(constitutionFamily.source .amended2018 (.ordinary 86) "5" "各部部长，"),.relatedProvision,"各部部长。"⟩,
+       ⟨(constitutionFamily.source .amended2018 (.ordinary 86) "6" "各委员会主任，"),.relatedProvision,"各委员会主任。"⟩,
+       ⟨(constitutionFamily.source .amended2018 (.ordinary 86) "7" "审计长，"),.relatedProvision,"审计长。"⟩,
+       ⟨(constitutionFamily.source .amended2018 (.ordinary 86) "8" "秘书长。"),.relatedProvision,"秘书长。"⟩]
      externalFacts := ["具体人选是否任职及人数。"] }, councilOffices⟩
 
 @[legal_model] def councilCompositionMapping : CnLaw.LegalModel.EnumerationMapping councilCompositionBinding :=
@@ -88,7 +79,7 @@ example : councilOffices.contains .president = false := by decide
 
 
 @[legal_model] def councilResponsibilityModelBinding : LegalModel (Body → Office) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨86,0⟩ "9" "国务院实行总理负责制。各部、各委员会实行部长、主任负责制。"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 86) "9" "国务院实行总理负责制。各部、各委员会实行部长、主任负责制。"), methods := [.literal]
      conclusion := "国务院、各部、各委员会分别实行总理、部长、主任负责制。"
      scopeNote := "区分机关类别及对应职务；负责制不是一项任意授权。" }, responsibleOffice⟩
 
@@ -108,6 +99,48 @@ example : responsibleOffice .ministry = .minister := rfl
 -- 各委员会实行主任负责制。
 example : responsibleOffice .commission = .commissionDirector := rfl
 
+/-- 第86条国务院各部和各委员会的法定组织类别，不是两个具体部委的身份。 -/
+@[legal_model] def ministryType : CnLaw.Organization.OrgType := ⟨"prc.sc_ministry"⟩
+
+@[legal_model] def ministryIdentity : LegalModel CnLaw.Organization.OrgType :=
+  ⟨{ source := councilResponsibilityModelBinding.reading.source
+     methods := [.literal]
+     conclusion := "国务院各部是一类机关，实行部长负责制。"
+     scopeNote := "具体哪个部、实际职权及成员另核。" }, ministryType⟩
+
+@[legal_model, legal_organization] def ministryNames : CnLaw.Organization.IdentityNames ministryIdentity :=
+  ⟨["各部"], by decide, by decide, by decide, false, []⟩
+
+@[legal_model] def commissionType : CnLaw.Organization.OrgType := ⟨"prc.sc_commission"⟩
+
+@[legal_model] def commissionIdentity : LegalModel CnLaw.Organization.OrgType :=
+  ⟨{ source := councilResponsibilityModelBinding.reading.source
+     methods := [.literal]
+     conclusion := "国务院各委员会是一类机关，实行主任负责制。"
+     scopeNote := "不将委员会名称自动等同国家监察委员会等其他机关。" }, commissionType⟩
+
+@[legal_model, legal_organization] def commissionNames : CnLaw.Organization.IdentityNames commissionIdentity :=
+  ⟨["各委员会"], by decide, by decide, by decide, false, []⟩
+
+/-- 明列的组织负责制引用共同组织标识和法定类别；类别不冒充具名机关。 -/
+@[legal_model, legal_organization_use] def responsibilityRefs : CnLaw.Organization.OrganizationReferences responsibleBodiesMapping :=
+  ⟨fun
+    | .council => some (.organization stateCouncilOrgId)
+    | .ministry => some (.organizationType ministryType)
+    | .commission => some (.organizationType commissionType)⟩
+
+/-- 第91条国务院各部门的审计对象类别不等于某个具名部委，也不限制为各部、各委员会两类。 -/
+@[legal_model] def councilDepartmentType : CnLaw.Organization.OrgType := ⟨"prc.sc_department"⟩
+
+@[legal_model] def councilDepartmentIdentity : LegalModel CnLaw.Organization.OrgType :=
+  ⟨{ source := constitutionFamily.source .amended2018 91 "1" "国务院设立审计机关，对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督。"
+     methods := [.literal]
+     conclusion := "国务院各部门是本条财政收支审计对象类别之一。"
+     scopeNote := "部门的具体身份、职责和是否属于此范围须依法另核。" }, councilDepartmentType⟩
+
+@[legal_model, legal_organization] def councilDepartmentNames : CnLaw.Organization.IdentityNames councilDepartmentIdentity :=
+  ⟨["国务院各部门"], by decide, by decide, by decide, false, []⟩
+
 /-! ## 第87条第一款：国务院届期 -/
 
 
@@ -116,11 +149,11 @@ example : responsibleOffice .commission = .commissionDirector := rfl
 
 
 @[legal_model] def councilTermModelBinding : LegalModel (Nat → Nat → Bool) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨87,0⟩ "1" "国务院每届任期同全国人民代表大会每届任期相同。"), methods := [.literal,.systematic]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 87) "1" "国务院每届任期同全国人民代表大会每届任期相同。"), methods := [.literal,.systematic]
      conclusion := "国务院每届任期同对应全国人大每届任期相等，不先假定一律实际五年。"
      scopeNote := "届期关系；全国人大通常届期和非常情况延任据第60条另核。"
-     supporting := [⟨(constitutionFamily.source .amended2018 ⟨60,0⟩ "1" "全国人民代表大会每届任期五年。"),.relatedProvision,"全国人大通常届期。"⟩,
-       ⟨(constitutionFamily.source .amended2018 ⟨60,0⟩ "2" "全国人民代表大会任期届满的两个月以前，全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举。如果遇到不能进行选举的非常情况，由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过，可以推迟选举，延长本届全国人民代表大会的任期。在非常情况结束后一年内，必须完成下届全国人民代表大会代表的选举。"),.relatedProvision,"非常情况延任条件。"⟩]
+     supporting := [⟨(constitutionFamily.source .amended2018 (.ordinary 60) "1" "全国人民代表大会每届任期五年。"),.relatedProvision,"全国人大通常届期。"⟩,
+       ⟨(constitutionFamily.source .amended2018 (.ordinary 60) "2" "全国人民代表大会任期届满的两个月以前，全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举。如果遇到不能进行选举的非常情况，由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过，可以推迟选举，延长本届全国人民代表大会的任期。在非常情况结束后一年内，必须完成下届全国人民代表大会代表的选举。"),.relatedProvision,"非常情况延任条件。"⟩]
      externalFacts := ["对应两机关实际届期。"] }, sameTerm⟩
 
 -- 同一计数口径下国务院与人大的届期长度相等。
@@ -142,7 +175,7 @@ example : sameTerm 5 6 = false := rfl
 
 
 def consecutiveLimitReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
-  source := (constitutionFamily.source .amended2018 ⟨87,0⟩ "2" "总理、副总理、国务委员连续任职不得超过两届。")
+  source := (constitutionFamily.source .amended2018 (.ordinary 87) "2" "总理、副总理、国务委员连续任职不得超过两届。")
   methods := [.literal]
   conclusion := "总理、副总理、国务委员连续任职至多两届，含第二届。"
   scopeNote := "仅三类明列职务；其他职务未由本款确定，不代表无限制。"
@@ -178,11 +211,11 @@ example : consecutiveTermsAllowed .minister 3 = none := by decide
 
 
 def premierAssistanceReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
-  source := (constitutionFamily.source .amended2018 ⟨88,0⟩ "1" "副总理、国务委员协助总理工作。")
+  source := (constitutionFamily.source .amended2018 (.ordinary 88) "1" "副总理、国务委员协助总理工作。")
   methods := [.literal]
   conclusion := "副总理、国务委员协助总理工作；并非全部国务院职务均为本款明列协助者。"
   scopeNote := "第88条第一款明列的协助角色，不把协助当作独立授权。"
-  supporting := [⟨(constitutionFamily.source .amended2018 ⟨88,0⟩ "1" "总理领导国务院的工作。副总理、国务委员协助总理工作。"),.relatedProvision,"总理领导国务院工作的完整上下文。"⟩]
+  supporting := [⟨(constitutionFamily.source .amended2018 (.ordinary 88) "1" "总理领导国务院的工作。副总理、国务委员协助总理工作。"),.relatedProvision,"总理领导国务院工作的完整上下文。"⟩]
 
 @[legal_model] def assistanceBinding : LegalModel (List Office) :=
   ⟨premierAssistanceReading, assistingOffices⟩
@@ -212,7 +245,7 @@ example : assistsPremier .minister = false := by decide
 
 
 @[legal_model] def executiveCompositionBinding : LegalModel (List Office) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨88,0⟩ "2" "总理、副总理、国务委员、秘书长组成国务院常务会议。"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 88) "2" "总理、副总理、国务委员、秘书长组成国务院常务会议。"), methods := [.literal]
      conclusion := "常务会议由总理、副总理、国务委员和秘书长组成。"
      scopeNote := "常务会议的四类职务，不等同国务院全体成员；不推出会议已经举行。" }, executiveMeetingOffices⟩
 
@@ -238,7 +271,7 @@ example : executiveMeetingOffices.contains .auditorGeneral = false := by decide
 
 
 @[legal_model] def premierPresidingModelBinding : LegalModel (Meeting → Office) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨88,0⟩ "3" "总理召集和主持国务院常务会议和国务院全体会议。"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 88) "3" "总理召集和主持国务院常务会议和国务院全体会议。"), methods := [.literal]
      conclusion := "总理召集和主持国务院常务会议及全体会议。"
      scopeNote := "Meeting 表示本款两类会议；实际召集主持情况另核。" }, convenesAndPresides⟩
 

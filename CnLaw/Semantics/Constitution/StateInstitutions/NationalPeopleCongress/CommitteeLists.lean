@@ -1,5 +1,6 @@
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitutional.Organization.Authority
 
 /-!
@@ -46,10 +47,10 @@ def incompatibilityReadingFor (source : SourceText) (conclusion : String) :
 @[legal_versioned_model]
 def incompatibilityModel :=
   CnLaw.LegalModel.Versioned.fromEditions constitutionFamily (fun (offices : List OfficeClass) => offices) [
-    .at .amended2004 ⟨65,0⟩ "8" "全国人民代表大会常务委员会的组成人员不得担任国家行政机关、审判机关和检察机关的职务。"
+    .at .amended2004 (.ordinary 65) "8" "全国人民代表大会常务委员会的组成人员不得担任国家行政机关、审判机关和检察机关的职务。"
       (fun source => incompatibilityReadingFor source "常委会组成人员不得担任行政、审判、检察机关职务。")
       [.administration,.adjudication,.prosecution],
-    .at .amended2018 ⟨65,0⟩ "8" "全国人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。"
+    .at .amended2018 (.ordinary 65) "8" "全国人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。"
       (fun source => incompatibilityReadingFor source "常委会组成人员不得担任行政、监察、审判、检察机关职务。")
       [.administration,.supervision,.adjudication,.prosecution]
   ] (projectionNames := ["historicIncompatibilityBinding","incompatibilityBinding"])
@@ -102,6 +103,19 @@ def incompatibilityReading (edition : Edition) : CnLaw.Interpretation.Reading So
     (Option OfficeClass → FactStatus → FactStatus → FactStatus) :=
   ⟨incompatibilityReading (CnLaw.Edition.select .amended2004), expressIncompatibility (CnLaw.Edition.select .amended2004)⟩
 
+/-- 原文中的职务类别与共同机关类别关联；不把类别当作特定机关身份。 -/
+@[legal_model] def officeClassRef : OfficeClass → Option OrgRef
+  | .administration => some (.organizationType stateAdministrativeType)
+  | .supervision => some (.organizationType supervisionType)
+  | .adjudication => some (.organizationType peopleCourtType)
+  | .prosecution => some (.organizationType peopleProcuratorateType)
+
+@[legal_model, legal_organization_use] def incompatibilityOrganizationRefs : OrganizationReferences incompatibilityBindingMapping :=
+  ⟨officeClassRef⟩
+
+@[legal_model, legal_organization_use] def historicIncompatibilityOrganizationRefs : OrganizationReferences historicIncompatibilityBindingMapping :=
+  ⟨officeClassRef⟩
+
 /-! ### 模型回归 -/
 -- 2018版监察类别列入禁止范围，但实际兼任事实缺失，不能认定违反禁止。
 example : expressIncompatibility (CnLaw.Edition.select .amended2018) (some .supervision) .established .undetermined = .undetermined := by decide
@@ -122,10 +136,10 @@ def oversightReadingFor (source : SourceText) (conclusion : String) :
 @[legal_versioned_model]
 def oversightModel :=
   CnLaw.LegalModel.Versioned.fromEditions constitutionFamily (fun (organs : List OversightTarget) => organs) [
-    .at .amended2004 ⟨67,0⟩ "1.6" "（六）监督国务院、中央军事委员会、最高人民法院和最高人民检察院的工作；"
+    .at .amended2004 (.ordinary 67) "1.6" "（六）监督国务院、中央军事委员会、最高人民法院和最高人民检察院的工作；"
       (fun source => oversightReadingFor source "常委会监督国务院、中央军委、最高法、最高检的工作。")
       [.stateCouncil,.militaryCommission,.supremeCourt,.supremeProcuratorate],
-    .at .amended2018 ⟨67,0⟩ "1.6" "（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；"
+    .at .amended2018 (.ordinary 67) "1.6" "（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；"
       (fun source => oversightReadingFor source "常委会监督国务院、中央军委、国家监察委、最高法、最高检的工作。")
       [.stateCouncil,.militaryCommission,.supervisionCommission,.supremeCourt,.supremeProcuratorate]
   ] (projectionNames := ["historicOversightBinding","oversightBinding"])
@@ -175,6 +189,20 @@ example : CnLaw.LegalModel.supportedEditions CnLaw.Semantics.Constitution.consti
 
 @[legal_model] def historicOversightActorModelBinding : CnLaw.LegalModel (OrgId → OversightTarget → Bool) :=
   ⟨oversightReading (CnLaw.Edition.select .amended2004), hasListedOversight (CnLaw.Edition.select .amended2004)⟩
+
+/-- 监督名单中的具名机关复用稳定组织标识；所属版本的名单仍由第67条各版决定。 -/
+@[legal_model] def oversightTargetRef : OversightTarget → Option OrgRef
+  | .stateCouncil => some (.organization stateCouncilOrgId)
+  | .militaryCommission => some (.organization centralMilitaryCommissionOrgId)
+  | .supervisionCommission => some (.organization nationalSupervisionCommissionOrgId)
+  | .supremeCourt => some (.organization supremeCourtOrgId)
+  | .supremeProcuratorate => some (.organization supremeProcuratorateOrgId)
+
+@[legal_model, legal_organization_use] def oversightOrganizationRefs : OrganizationReferences oversightBindingMapping :=
+  ⟨oversightTargetRef⟩
+
+@[legal_model, legal_organization_use] def historicOversightOrganizationRefs : OrganizationReferences historicOversightBindingMapping :=
+  ⟨oversightTargetRef⟩
 
 /-! ### 模型回归 -/
 -- 2018版对应常委会监督国家监察委员会。

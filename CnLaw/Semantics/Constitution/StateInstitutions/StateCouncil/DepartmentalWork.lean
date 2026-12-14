@@ -1,3 +1,5 @@
+import CnLaw.Semantics.Economic.Audit.Organization
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
@@ -38,7 +40,7 @@ body、head 与 meeting 必须匹配，实际事项还须为本部门重大问�
 
 
 @[legal_model] def departmentalHeadsBinding : CnLaw.LegalModel (List Personnel.Office) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨90,0⟩ "1" "国务院各部部长、各委员会主任负责本部门的工作；召集和主持部务会议或者委员会会议、委务会议，讨论决定本部门工作的重大问题。"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 90) "1" "国务院各部部长、各委员会主任负责本部门的工作；召集和主持部务会议或者委员会会议、委务会议，讨论决定本部门工作的重大问题。"), methods := [.literal]
      conclusion := "各部部长与各委员会主任负责本部门工作。"
      scopeNote := "仅两类主管职务，不推定个案负责者。" },
    [StateCouncil.Body.ministry,.commission].map StateCouncil.responsibleOffice⟩
@@ -78,10 +80,10 @@ body、head 与 meeting 必须匹配，实际事项还须为本部门重大问�
 
 
 @[legal_model] def departmentIssuingBinding : CnLaw.LegalModel (StateCouncil.Body → CouncilAdministration.Instrument → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨90,0⟩ "2" "各部、各委员会根据法律和国务院的行政法规、决定、命令，在本部门的权限内，发布命令、指示和规章。"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 90) "2" "各部、各委员会根据法律和国务院的行政法规、决定、命令，在本部门的权限内，发布命令、指示和规章。"), methods := [.literal]
      conclusion := "各部委在本部门权限内依适用法律或国务院文件发布命令、指示与规章。"
      scopeNote := "配套立法法主体更广；只比较重合的部委规章权限。"
-     supporting := [⟨({ provision := ⟨.registered "cn_02_035","2023-03-13",⟨91,0⟩,"1"⟩, quotation := "国务院各部、委员会、中国人民银行、审计署和具有行政管理职能的直属机构以及法律规定的机构，可以根据法律和国务院的行政法规、决定、命令，在本部门的权限范围内，制定规章。" } : CnLaw.LawSource.SourceText),.relatedProvision,"2023年立法法第91条第1款的规章依据。"⟩] },
+     supporting := [⟨({ provision := ⟨.registered "cn_02_035","2023-03-13",(.ordinary 91),"1"⟩, quotation := "国务院各部、委员会、中国人民银行、审计署和具有行政管理职能的直属机构以及法律规定的机构，可以根据法律和国务院的行政法规、决定、命令，在本部门的权限范围内，制定规章。" } : CnLaw.LawSource.SourceText),.relatedProvision,"2023年立法法第91条第1款的规章依据。"⟩] },
    issue⟩
 
 /-! ## 第91条第1款：设立审计机关及审计对象 -/
@@ -105,7 +107,7 @@ body、head 与 meeting 必须匹配，实际事项还须为本部门重大问�
 
 
 @[legal_model] def auditObjectsModelBinding : CnLaw.LegalModel (OrgId × (AuditSubject → Accounts)) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨91,0⟩ "1" "国务院设立审计机关，对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督。"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 91) "1" "国务院设立审计机关，对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督。"), methods := [.literal]
      conclusion := "国务院设立审计机关，财政收支与财务收支对应不同审计对象。"
      scopeNote := "个案对象所属类别须核实，不以称谓自动认定。" },
    (auditFounder, auditedAccounts)⟩
@@ -119,6 +121,13 @@ body、head 与 meeting 必须匹配，实际事项还须为本部门重大问�
     distinctTerms := by decide
     distinctValues := by decide
     complete := by decide }
+
+/-- 复用已正式绑定的组织类别；其余审计对象仍是本条领域分类，不凭词语生成具体机关。 -/
+@[legal_model, legal_organization_use] def auditSubjectOrganizationRefs : CnLaw.Organization.OrganizationReferences auditSubjectsMapping :=
+  ⟨fun
+    | .councilDepartment => some (.organizationType StateCouncil.councilDepartmentType)
+    | .localGovernment => some (.organizationType CnLaw.Semantics.Constitution.LocalOrgans.localGovernmentType)
+    | _ => none⟩
 
 @[legal_model] def auditedAccountTypes : CnLaw.LegalModel (List Accounts) :=
   CnLaw.LegalModel.mk auditObjectsModelBinding.reading [.budgetary,.financial]
@@ -138,7 +147,7 @@ body、head 与 meeting 必须匹配，实际事项还须为本部门重大问�
 
 /-- 第91条第2款在总理领导下依法独立行使审计监督权，具体依法依据须另核。 -/
 @[legal_model] def independentExercise (actor : OrgId) (lawfulBasis : FactStatus) :=
-  (FactStatus.ofBool (actor == naoOrgId)).and lawfulBasis
+  (FactStatus.ofBool (actor == CnLaw.Semantics.Economic.Audit.nationalAuditIdentity.expected)).and lawfulBasis
 
 /-- 第91条第2款明确免受干涉的主体种类，与法定领导关系不同。 -/
 @[legal_model, legal_non_action] inductive Interferer where | otherAdministrativeOrgan | socialGroup | person deriving DecidableEq
@@ -148,9 +157,10 @@ body、head 与 meeting 必须匹配，实际事项还须为本部门重大问�
 
 
 @[legal_model] def auditIndependenceModelBinding : CnLaw.LegalModel (Personnel.Office × (OrgId → FactStatus → FactStatus) × List Interferer) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨91,0⟩ "2" "审计机关在国务院总理领导下，依照法律规定独立行使审计监督权，不受其他行政机关、社会团体和个人的干涉。"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 91) "2" "审计机关在国务院总理领导下，依照法律规定独立行使审计监督权，不受其他行政机关、社会团体和个人的干涉。"), methods := [.literal]
      conclusion := "总理领导与审计机关依法独立行使审计监督权并存，不受三类主体干涉。"
-     scopeNote := "领导不是具体外部干涉权限；依法行使的依据须核实。" },
+     scopeNote := "领导不是具体外部干涉权限；具体审计署身份依据2021年修正审计法，依法行使及适用版别须核实。"
+     supporting := [⟨CnLaw.Semantics.Economic.Audit.nationalAuditIdentity.reading.source,.relatedProvision,"适用审计法第7条的中央审计机关身份。"⟩] },
    (auditLeader, independentExercise, protectedFrom)⟩
 
 @[legal_model] def auditInterferers : CnLaw.LegalModel (List Interferer) :=
@@ -178,7 +188,7 @@ body、head 与 meeting 必须匹配，实际事项还须为本部门重大问�
 
 
 @[legal_model] def councilReportingModelBinding : CnLaw.LegalModel (OrgId → OrgId → Accountability → FactStatus → FactStatus) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨92,0⟩ "1" "国务院对全国人民代表大会负责并报告工作；在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作。"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 92) "1" "国务院对全国人民代表大会负责并报告工作；在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作。"), methods := [.literal]
      conclusion := "国务院向人大负责并报告工作；向常委会两项义务均以闭会期间为条件。"
      scopeNote := "闭会是后句条件，不扩至首句。" },
    owes⟩

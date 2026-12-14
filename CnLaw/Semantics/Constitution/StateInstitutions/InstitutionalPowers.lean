@@ -138,7 +138,7 @@ theorem statutoryInterpretation_iff (f : StandingCommitteeFunction) :
     npcscOrgId⟩
 
 @[legal_model, legal_organization] def npcscStatutoryActorNames : IdentityNames npcscStatutoryActor :=
-  ⟨["全国人民代表大会常务委员会"], by decide, by decide, by decide, true⟩
+  ⟨["全国人民代表大会常务委员会"], by decide, by decide, by decide, true, []⟩
 
 /-- 把输入解释授权的机关和事项替换为常委会及制定法含义，内核主体能力判定成立；不证明原输入授权有效。 -/
 theorem statutoryInterpretation_competent (a : InterpretiveAuthority.InterpretiveAuthorization) :

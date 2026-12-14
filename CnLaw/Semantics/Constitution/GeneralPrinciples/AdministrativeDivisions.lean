@@ -1,0 +1,146 @@
+import CnLaw.Semantics.Constitution.Editions
+import CnLaw.Kernel.Organization
+
+/-!
+# 中华人民共和国宪法第30、31条：行政区划与特别行政区
+
+行政区划的法定类别来自具体宪法正文，不在内核中列举。
+第30条规定行政区划类型和若干直接划分关系，并不枚举实际的行政区划名称或证明现实隶属关系。
+“较大的市”的身份另需适用法律和外部证据；同一个“市”字不能自动推出层级。
+第31条另规定特别行政区制度的法律依据，不能推定适用第30条的每一普通地方规则。
+-/
+namespace CnLaw.Semantics.Constitution.LocalOrgans
+
+open CnLaw CnLaw.Organization
+
+/-- 宪法第30条、第95条所用行政区划类别的统一类型。
+保留原地方机关专题的名称以便调用方复用同一类型。 -/
+@[legal_model, legal_non_action] inductive Unit where
+  | province | municipality | county | city | municipalDistrict | township | ethnicTownship | town
+  | autonomousRegion | autonomousPrefecture | autonomousCounty
+  deriving DecidableEq, Repr
+
+/-! ## 第30条第一款：三个明列的分层关系 -/
+
+/-- 全国直接划分的三类；不是所有地域名称的全集。 -/
+@[legal_model] def firstLevelUnits : List Unit := [.province,.autonomousRegion,.municipality]
+
+@[legal_model] def firstLevelBinding : LegalModel (List Unit) :=
+  ⟨{ source := constitutionFamily.source .amended2018 30 "1.1" "（一）全国分为省、自治区、直辖市；"
+     methods := [.literal]
+     conclusion := "第30条第一项列明三种全国直接划分的普通行政区划。"
+     scopeNote := "不将本项未列明的特别行政区误判为不存在；另见第31条。" }, firstLevelUnits⟩
+
+@[legal_model] def firstLevelMapping : LegalModel.EnumerationMapping firstLevelBinding :=
+  ⟨[("省",[.province]),("自治区",[.autonomousRegion]),("直辖市",[.municipality])],
+    by decide, by decide, by decide, by decide⟩
+
+/-- 省、自治区下的四类单位。直接层级关系的具体地域身份另查。 -/
+@[legal_model] def provincialChildren : List Unit := [.autonomousPrefecture,.county,.autonomousCounty,.city]
+
+@[legal_model] def provincialChildrenBinding : LegalModel (List Unit) :=
+  ⟨{ source := constitutionFamily.source .amended2018 30 "1.2" "（二）省、自治区分为自治州、县、自治县、市；"
+     methods := [.literal]
+     conclusion := "本项列明省、自治区划分的四类行政单位。"
+     scopeNote := "不认定某个实际市与其他行政区域的隶属关系。" }, provincialChildren⟩
+
+@[legal_model] def provincialChildrenMapping : LegalModel.EnumerationMapping provincialChildrenBinding :=
+  ⟨[("自治州",[.autonomousPrefecture]),("县",[.county]),("自治县",[.autonomousCounty]),("市",[.city])],
+    by decide, by decide, by decide, by decide⟩
+
+@[legal_model] def countyChildren : List Unit := [.township,.ethnicTownship,.town]
+
+@[legal_model] def countyChildrenBinding : LegalModel (List Unit) :=
+  ⟨{ source := constitutionFamily.source .amended2018 30 "1.3" "（三）县、自治县分为乡、民族乡、镇。"
+     methods := [.literal]
+     conclusion := "县、自治县下明列乡、民族乡、镇。"
+     scopeNote := "本项仅明确行政区域的划分类型。" }, countyChildren⟩
+
+@[legal_model] def countyChildrenMapping : LegalModel.EnumerationMapping countyChildrenBinding :=
+  ⟨[("乡",[.township]),("民族乡",[.ethnicTownship]),("镇",[.town])],
+    by decide, by decide, by decide, by decide⟩
+
+/-! ## 第30条第二款：直辖市、较大的市及自治州 -/
+
+/-- “区”在本款直辖市及较大的市的上下文表达市辖区；不是无条件将所有“区”或“市”归为同一层级。 -/
+@[legal_model] def cityChildren : List Unit := [.municipalDistrict,.county]
+
+@[legal_model] def cityChildrenBinding : LegalModel (List Unit) :=
+  ⟨{ source := constitutionFamily.source .amended2018 30 "2" "直辖市和较大的市分为区、县。自治州分为县、自治县、市。"
+     methods := [.literal,.systematic]
+     conclusion := "直辖市与较大的市下明列区、县；本处的区按市辖区解释。"
+     scopeNote := "较大的市需另有法律及事实依据。"
+     supporting := [⟨constitutionFamily.source .amended2018 95 "1" "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。",.relatedProvision,"市辖区的宪法表述。 "⟩] }, cityChildren⟩
+
+@[legal_model] def cityChildrenMapping : LegalModel.EnumerationMapping cityChildrenBinding :=
+  ⟨[("区",[.municipalDistrict]),("县",[.county])], by decide, by decide, by decide, by decide⟩
+
+@[legal_model] def prefectureChildren : List Unit := [.county,.autonomousCounty,.city]
+
+@[legal_model] def prefectureChildrenBinding : LegalModel (List Unit) :=
+  ⟨{ source := constitutionFamily.source .amended2018 30 "2" "直辖市和较大的市分为区、县。自治州分为县、自治县、市。"
+     methods := [.literal]
+     conclusion := "自治州下明列县、自治县、市。"
+     scopeNote := "不将自治州与省、自治区的直接下级清单混同。" }, prefectureChildren⟩
+
+@[legal_model] def prefectureChildrenMapping : LegalModel.EnumerationMapping prefectureChildrenBinding :=
+  ⟨[("县",[.county]),("自治县",[.autonomousCounty]),("市",[.city])],
+    by decide, by decide, by decide, by decide⟩
+
+/-- 按实际条文明列的类型关系判断。对较大的市须先获得其法律分类证据；
+明文未覆盖的其他情形保持待定，不推定真实隶属。 -/
+@[legal_model] def directSubdivision (parent child : Unit) (largerCity : FactStatus) : FactStatus :=
+  match parent with
+  | .province | .autonomousRegion => .ofBool (provincialChildren.contains child)
+  | .county | .autonomousCounty => .ofBool (countyChildren.contains child)
+  | .municipality => .ofBool (cityChildren.contains child)
+  | .city => if cityChildren.contains child then largerCity else .undetermined
+  | .autonomousPrefecture => .ofBool (prefectureChildren.contains child)
+  | _ => .undetermined
+
+@[legal_model] def directSubdivisionBinding : LegalModel (Unit → Unit → FactStatus → FactStatus) :=
+  ⟨{ source := cityChildrenBinding.reading.source
+     methods := [.literal,.systematic]
+     conclusion := "按第30条各项分别确定明列的上下级行政区域类别。"
+     scopeNote := "类型关系不等于实际地域隶属。较大的市不能由同名或人口阈值自行确定。"
+     supporting := [⟨provincialChildrenBinding.reading.source,.relatedProvision,"省、自治区。 "⟩,
+      ⟨countyChildrenBinding.reading.source,.relatedProvision,"县、自治县。 "⟩] }, directSubdivision⟩
+
+/-! ## 第30条第三款：民族自治地方 -/
+
+@[legal_model] def ethnicAutonomousAreas : List Unit := [.autonomousRegion,.autonomousPrefecture,.autonomousCounty]
+
+@[legal_model] def ethnicAutonomousAreasBinding : LegalModel (List Unit) :=
+  ⟨{ source := constitutionFamily.source .amended2018 30 "3" "自治区、自治州、自治县都是民族自治地方。"
+     methods := [.literal]
+     conclusion := "本款三类属于民族自治地方；民族乡不在本款清单。"
+     scopeNote := "不否定民族乡依其他条文取得相应职权。" }, ethnicAutonomousAreas⟩
+
+@[legal_model] def ethnicAutonomousAreasMapping : LegalModel.EnumerationMapping ethnicAutonomousAreasBinding :=
+  ⟨[("自治区",[.autonomousRegion]),("自治州",[.autonomousPrefecture]),("自治县",[.autonomousCounty])],
+    by decide, by decide, by decide, by decide⟩
+
+/-! ## 第31条：特别行政区与普通行政区划的区别 -/
+
+/-- 普通行政区划使用第30条统一类型；特别行政区是另外有法律制度的类别。 -/
+@[legal_model, legal_non_action] inductive TerritorialRegime where
+  | ordinary (unit : Unit)
+  | specialAdministrativeRegion
+  deriving DecidableEq
+
+@[legal_model] def specialRegion : LegalModel (List TerritorialRegime) :=
+  ⟨{ source := constitutionFamily.source .amended2018 31 "1" "国家在必要时得设立特别行政区。在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定。"
+     methods := [.literal]
+     conclusion := "可在必要时设立特别行政区，区内制度由全国人大以法律规定。"
+     scopeNote := "不将普通行政区的层级和权限默认适用于特别行政区。" }, [.specialAdministrativeRegion]⟩
+
+@[legal_model] def specialRegionMapping : LegalModel.EnumerationMapping specialRegion :=
+  ⟨[("特别行政区",[.specialAdministrativeRegion])], by decide, by decide, by decide, by decide⟩
+
+/-- 同为市，若未证实为较大的市，则本条的区县划分判断待定。 -/
+example : directSubdivision .city .municipalDistrict .undetermined = .undetermined := by decide
+example : directSubdivision .city .municipalDistrict .established = .established := by decide
+example : directSubdivision .autonomousPrefecture .autonomousPrefecture .established = .negated := by decide
+example : ethnicAutonomousAreas.contains .ethnicTownship = false := by decide
+
+end CnLaw.Semantics.Constitution.LocalOrgans

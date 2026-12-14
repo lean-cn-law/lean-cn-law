@@ -35,7 +35,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
 
 @[legal_model] def committeeOfficersModelBinding :=
   CnLaw.LegalModel.mk
-    { source := (constitutionFamily.source .amended2018 ⟨68,0⟩ "1" "全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作，召集全国人民代表大会常务委员会会议。副委员长、秘书长协助委员长工作。"), methods := [.literal]
+    { source := (constitutionFamily.source .amended2018 (.ordinary 68) "1" "全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作，召集全国人民代表大会常务委员会会议。副委员长、秘书长协助委员长工作。"), methods := [.literal]
       conclusion := "委员长主持常委会工作、召集常委会会议；副委员长和秘书长协助。"
       scopeNote := "主持、召集及协助不是同一职权。" }
     ((officerTask))
@@ -62,7 +62,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
 
 @[legal_model] def chairMeetingBinding :=
   CnLaw.LegalModel.mk
-    { source := (constitutionFamily.source .amended2018 ⟨68,0⟩ "2" "委员长、副委员长、秘书长组成委员长会议，处理全国人民代表大会常务委员会的重要日常工作。"), methods := [.literal]
+    { source := (constitutionFamily.source .amended2018 (.ordinary 68) "2" "委员长、副委员长、秘书长组成委员长会议，处理全国人民代表大会常务委员会的重要日常工作。"), methods := [.literal]
       conclusion := "委员长、副委员长、秘书长组成委员长会议。"
       scopeNote := "仅明列职务类别，不推定人数或具体权限。" }
     ((chairMeetingOffices))
@@ -82,6 +82,18 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
       scopeNote := "事项的重要性及日常工作归属须核实。" }
     ((chairMeetingWork))
 
+/-- 第68条的委员长会议为法定组织类别；具体成员以及本次会议另查。 -/
+@[legal_model] def chairMeetingType : OrgType := ⟨"prc.npcsc.chair_meeting"⟩
+
+@[legal_model] def chairMeetingClass : CnLaw.LegalModel OrgType :=
+  ⟨{ source := chairMeetingBinding.reading.source
+     methods := [.literal]
+     conclusion := "委员长、副委员长、秘书长组成委员长会议。"
+     scopeNote := "类别不预设具体会议、成员及事项。" }, chairMeetingType⟩
+
+@[legal_model, legal_organization] def chairMeetingNames : IdentityNames chairMeetingClass :=
+  ⟨["委员长会议"], by decide, by decide, by decide, false, []⟩
+
 /-! ## 第69条：向全国人大负责及报告 -/
 
 /-- 第69条规定常委会向全国人大负责并报告工作，两项义务的相对机关相同。 -/
@@ -94,7 +106,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
 
 @[legal_model] def committeeAccountabilityModelBinding :=
   CnLaw.LegalModel.mk
-    { source := (constitutionFamily.source .amended2018 ⟨69,0⟩ "1" "全国人民代表大会常务委员会对全国人民代表大会负责并报告工作。"), methods := [.literal]
+    { source := (constitutionFamily.source .amended2018 (.ordinary 69) "1" "全国人民代表大会常务委员会对全国人民代表大会负责并报告工作。"), methods := [.literal]
       conclusion := "常委会向全国人大负责并报告工作。"
       scopeNote := "两项义务相对主体相同，不等于授权。" }
     ((owes))
@@ -135,10 +147,10 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
 /-- 两版共享设立判断，法律委员会和宪法和法律委员会的明列范围由真实版别绑定区分。 -/
 @[legal_versioned_model] def specialCommitteeModel :=
   CnLaw.LegalModel.Versioned.ofCases constitutionFamily establishFor [
-    ({ source := (constitutionFamily.source .amended2004 ⟨70,0⟩ "1" "全国人民代表大会设立民族委员会、法律委员会、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会和其他需要设立的专门委员会。在全国人民代表大会闭会期间，各专门委员会受全国人民代表大会常务委员会的领导。"), methods := [.literal,.historical]
+    ({ source := (constitutionFamily.source .amended2004 (.ordinary 70) "1" "全国人民代表大会设立民族委员会、法律委员会、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会和其他需要设立的专门委员会。在全国人民代表大会闭会期间，各专门委员会受全国人民代表大会常务委员会的领导。"), methods := [.literal,.historical]
        conclusion := "2004年本款明列法律委员会；其他委员会须有需要。"
        scopeNote := "不把后版宪法和法律委员会名称反投历史版本。" }, false),
-    ({ source := (constitutionFamily.source .amended2018 ⟨70,0⟩ "1" "全国人民代表大会设立民族委员会、宪法和法律委员会、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会和其他需要设立的专门委员会。在全国人民代表大会闭会期间，各专门委员会受全国人民代表大会常务委员会的领导。"), methods := [.literal,.historical]
+    ({ source := (constitutionFamily.source .amended2018 (.ordinary 70) "1" "全国人民代表大会设立民族委员会、宪法和法律委员会、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会和其他需要设立的专门委员会。在全国人民代表大会闭会期间，各专门委员会受全国人民代表大会常务委员会的领导。"), methods := [.literal,.historical]
        conclusion := "人大设立明列专门委员会；其他专门委员会取决于需要，闭会时受常委会领导。"
        scopeNote := "委员会类型按版本区分；需要及闭会为事实。" }, true)
   ] (projectionNames := ["historicSpecialCommitteeBinding","specialCommitteeEstablishmentModelBinding"])
@@ -177,6 +189,107 @@ abbrev Edition := CnLaw.Edition.Selection specialCommitteeModel.supported
     complete := by decide }
 
 
+/-! ### 第70条：专门委员会的统一机关标识
+
+本条的具体委员会名称不同于条文中“其他需要设立的专门委员会”这一开放范围。
+法律委员会和宪法和法律委员会分别锚定2004和2018文本；此处不从名称变化推定实际机关继承或撤销。
+其余同名机关用一个身份对象，由各版本已经绑定的名单决定是否明列。
+-/
+
+@[legal_model] def ethnicCommitteeId : OrgId := ⟨"cn-npc-ethnic-committee"⟩
+
+@[legal_model] def ethnicCommitteeIdentity : CnLaw.LegalModel OrgId :=
+  ⟨{ source := specialCommitteeEstablishmentModelBinding.reading.source
+     methods := [.literal]
+     conclusion := "第70条明列民族委员会。"
+     scopeNote := "组织标识不证明某项具体权限、任职或连续存在。" }, ethnicCommitteeId⟩
+
+@[legal_model, legal_organization] def ethnicCommitteeNames : IdentityNames ethnicCommitteeIdentity :=
+  ⟨["民族委员会"], by decide, by decide, by decide, false, []⟩
+
+@[legal_model] def lawCommitteeHistoricId : OrgId := ⟨"cn-npc-law-committee-historic"⟩
+
+@[legal_model] def lawCommitteeHistoricIdentity : CnLaw.LegalModel OrgId :=
+  ⟨{ source := historicSpecialCommitteeBinding.reading.source
+     methods := [.literal]
+     conclusion := "第70条明列法律委员会。"
+     scopeNote := "组织标识不证明某项具体权限、任职或连续存在。" }, lawCommitteeHistoricId⟩
+
+@[legal_model, legal_organization] def lawCommitteeHistoricNames : IdentityNames lawCommitteeHistoricIdentity :=
+  ⟨["法律委员会"], by decide, by decide, by decide, false, []⟩
+
+@[legal_model] def constitutionLawCommitteeId : OrgId := ⟨"cn-npc-constitution-law-committee"⟩
+
+@[legal_model] def constitutionLawCommitteeIdentity : CnLaw.LegalModel OrgId :=
+  ⟨{ source := specialCommitteeEstablishmentModelBinding.reading.source
+     methods := [.literal]
+     conclusion := "第70条明列宪法和法律委员会。"
+     scopeNote := "组织标识不证明某项具体权限、任职或连续存在。" }, constitutionLawCommitteeId⟩
+
+@[legal_model, legal_organization] def constitutionLawCommitteeNames : IdentityNames constitutionLawCommitteeIdentity :=
+  ⟨["宪法和法律委员会"], by decide, by decide, by decide, false, []⟩
+
+@[legal_model] def financeCommitteeId : OrgId := ⟨"cn-npc-finance-economy-committee"⟩
+
+@[legal_model] def financeCommitteeIdentity : CnLaw.LegalModel OrgId :=
+  ⟨{ source := specialCommitteeEstablishmentModelBinding.reading.source
+     methods := [.literal]
+     conclusion := "第70条明列财政经济委员会。"
+     scopeNote := "组织标识不证明某项具体权限、任职或连续存在。" }, financeCommitteeId⟩
+
+@[legal_model, legal_organization] def financeCommitteeNames : IdentityNames financeCommitteeIdentity :=
+  ⟨["财政经济委员会"], by decide, by decide, by decide, false, []⟩
+
+@[legal_model] def educationCommitteeId : OrgId := ⟨"cn-npc-education-science-culture-health-committee"⟩
+
+@[legal_model] def educationCommitteeIdentity : CnLaw.LegalModel OrgId :=
+  ⟨{ source := specialCommitteeEstablishmentModelBinding.reading.source
+     methods := [.literal]
+     conclusion := "第70条明列教育科学文化卫生委员会。"
+     scopeNote := "组织标识不证明某项具体权限、任职或连续存在。" }, educationCommitteeId⟩
+
+@[legal_model, legal_organization] def educationCommitteeNames : IdentityNames educationCommitteeIdentity :=
+  ⟨["教育科学文化卫生委员会"], by decide, by decide, by decide, false, []⟩
+
+@[legal_model] def foreignAffairsCommitteeId : OrgId := ⟨"cn-npc-foreign-affairs-committee"⟩
+
+@[legal_model] def foreignAffairsCommitteeIdentity : CnLaw.LegalModel OrgId :=
+  ⟨{ source := specialCommitteeEstablishmentModelBinding.reading.source
+     methods := [.literal]
+     conclusion := "第70条明列外事委员会。"
+     scopeNote := "组织标识不证明某项具体权限、任职或连续存在。" }, foreignAffairsCommitteeId⟩
+
+@[legal_model, legal_organization] def foreignAffairsCommitteeNames : IdentityNames foreignAffairsCommitteeIdentity :=
+  ⟨["外事委员会"], by decide, by decide, by decide, false, []⟩
+
+@[legal_model] def overseasChineseCommitteeId : OrgId := ⟨"cn-npc-overseas-chinese-committee"⟩
+
+@[legal_model] def overseasChineseCommitteeIdentity : CnLaw.LegalModel OrgId :=
+  ⟨{ source := specialCommitteeEstablishmentModelBinding.reading.source
+     methods := [.literal]
+     conclusion := "第70条明列华侨委员会。"
+     scopeNote := "组织标识不证明某项具体权限、任职或连续存在。" }, overseasChineseCommitteeId⟩
+
+@[legal_model, legal_organization] def overseasChineseCommitteeNames : IdentityNames overseasChineseCommitteeIdentity :=
+  ⟨["华侨委员会"], by decide, by decide, by decide, false, []⟩
+
+/-- 复用本条的各版名单；其他需要设立的机构需要另外证据，不生成一个残余具名机关。 -/
+@[legal_model] def specialtyRef : Specialty → Option OrgRef
+  | .ethnic => some (.organization ethnicCommitteeId)
+  | .law => some (.organization lawCommitteeHistoricId)
+  | .constitutionAndLaw => some (.organization constitutionLawCommitteeId)
+  | .finance => some (.organization financeCommitteeId)
+  | .educationScienceCultureHealth => some (.organization educationCommitteeId)
+  | .foreignAffairs => some (.organization foreignAffairsCommitteeId)
+  | .overseasChinese => some (.organization overseasChineseCommitteeId)
+  | .other => none
+
+@[legal_model, legal_organization_use] def specialtyRefs2018 : OrganizationReferences specialtyMapping2018 :=
+  ⟨specialtyRef⟩
+
+@[legal_model, legal_organization_use] def specialtyRefs2004 : OrganizationReferences specialtyMapping2004 :=
+  ⟨specialtyRef⟩
+
 /-! ## 第70条第2款：研究、审议及拟订议案 -/
 
 /-- 研究、审议、拟订是第70条第二款的三项独立动作，不证明通过议案的权限。 -/
@@ -190,7 +303,7 @@ related 和 underLeadership 只核实议案相关性及法定领导关系，不�
 
 @[legal_model] def committeeProposalModelBinding :=
   CnLaw.LegalModel.mk
-    { source := (constitutionFamily.source .amended2018 ⟨70,0⟩ "2" "各专门委员会在全国人民代表大会和全国人民代表大会常务委员会领导下，研究、审议和拟订有关议案。"), methods := [.literal]
+    { source := (constitutionFamily.source .amended2018 (.ordinary 70) "2" "各专门委员会在全国人民代表大会和全国人民代表大会常务委员会领导下，研究、审议和拟订有关议案。"), methods := [.literal]
       conclusion := "专门委员会在领导关系下研究、审议和拟订有关议案。"
       scopeNote := "有关事项与领导关系须核实，不推定两份签署。" }
     ((committeeProposalTask))
@@ -219,7 +332,7 @@ related 和 underLeadership 只核实议案相关性及法定领导关系，不�
 
 @[legal_model] def inquiryModelBinding :=
   CnLaw.LegalModel.mk
-    { source := (constitutionFamily.source .amended2018 ⟨71,0⟩ "1" "全国人民代表大会和全国人民代表大会常务委员会认为必要的时候，可以组织关于特定问题的调查委员会，并且根据调查委员会的报告，作出相应的决议。"), methods := [.literal]
+    { source := (constitutionFamily.source .amended2018 (.ordinary 71) "1" "全国人民代表大会和全国人民代表大会常务委员会认为必要的时候，可以组织关于特定问题的调查委员会，并且根据调查委员会的报告，作出相应的决议。"), methods := [.literal]
       conclusion := "全国人大或常委会在认为必要时组织特定问题调查委员会，并据其报告作相应决议。"
       scopeNote := "必要、特定问题、报告及相应性均须核实。" }
     (((mayOrganizeInquiry, inquiryResolution)))
@@ -236,7 +349,7 @@ related 和 underLeadership 只核实议案相关性及法定领导关系，不�
 
 @[legal_model] def inquiryMaterialsModelBinding :=
   CnLaw.LegalModel.mk
-    { source := (constitutionFamily.source .amended2018 ⟨71,0⟩ "2" "调查委员会进行调查的时候，一切有关的国家机关、社会团体和公民都有义务向它提供必要的材料。"), methods := [.literal]
+    { source := (constitutionFamily.source .amended2018 (.ordinary 71) "2" "调查委员会进行调查的时候，一切有关的国家机关、社会团体和公民都有义务向它提供必要的材料。"), methods := [.literal]
       conclusion := "有关国家机关、社会团体和公民有义务向调查委员会供给必要材料。"
       scopeNote := "须确认调查、关联性、必要性及具体委员会。" }
     ((owesMaterial))
@@ -254,6 +367,18 @@ attribute [legal_auxiliary "不是本条明列提供材料义务主体"] Supplie
     distinctValues := by decide
     complete := by decide }
 
+
+/-- 第71条的调查委员会依特定问题组织，不能给所有调查委员会预设同一个具名机关身份。 -/
+@[legal_model] def investigationCommitteeType : OrgType := ⟨"prc.npc.investigation_committee"⟩
+
+@[legal_model] def investigationCommitteeClass : CnLaw.LegalModel OrgType :=
+  ⟨{ source := constitutionFamily.source .amended2018 71 "1" "全国人民代表大会和全国人民代表大会常务委员会认为必要的时候，可以组织关于特定问题的调查委员会，并且根据调查委员会的报告，作出相应的决议。"
+     methods := [.literal]
+     conclusion := "调查委员会是关于特定问题组织的委员会。"
+     scopeNote := "是否组织、调查事项、具体委员会，均另有事实依据。" }, investigationCommitteeType⟩
+
+@[legal_model, legal_organization] def investigationCommitteeNames : IdentityNames investigationCommitteeClass :=
+  ⟨["调查委员会"], by decide, by decide, by decide, false, []⟩
 
 /-! ## 共享动作概念的本条解释适配
 只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/

@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.LegalModel.Attributes
@@ -21,12 +22,6 @@ open CnLaw.Organization
 
 /-! ## 共用类型（非独立法律判断） -/
 
-/-- 第95条列举的行政单位类型，包括普通设立范围和自治地方；类型不表示机关实际存在。 -/
-@[legal_model, legal_non_action] inductive Unit where
-  | province | municipality | county | city | municipalDistrict | township | ethnicTownship | town
-  | autonomousRegion | autonomousPrefecture | autonomousCounty
-  deriving DecidableEq, Repr
-
 /-- 第95—96条所涉地方人大、政府和自治机关；类别不等于个案机关身份。 -/
 @[legal_model, legal_non_action] inductive Organ where | congress | government | autonomousOrgan | standingCommittee deriving DecidableEq
 
@@ -44,7 +39,7 @@ open CnLaw.Organization
   [.province,.municipality,.county,.city,.municipalDistrict,.township,.ethnicTownship,.town]
 
 /-- 第95条第三款明确民族自治地方的自治机关适用范围。 -/
-@[legal_model] def autonomousUnits : List Unit := [.autonomousRegion,.autonomousPrefecture,.autonomousCounty]
+@[legal_model] def autonomousUnits : List Unit := ethnicAutonomousAreas
 
 /-- 第95条逐款明列的设置要求。自治机关的具体组成另见第六节。
 普通单位设置人大和政府，民族自治地方另设置自治机关。该布尔值核对条文设立要求，不是组织登记事实。 -/
