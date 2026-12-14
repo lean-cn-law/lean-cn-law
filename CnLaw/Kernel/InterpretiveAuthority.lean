@@ -18,13 +18,8 @@ namespace CnLaw.InterpretiveAuthority
 
 open CnLaw.Interpretation
 
-/-- 解释主体的身份输入。具体机关与机关类别分开；
-未识别主体不因名称、类别或此类型本身取得解释权。 -/
-inductive IssuerRef where
-  | organization (identity : CnLaw.Organization.OrgId)
-  | organizationType (category : CnLaw.Organization.OrgType)
-  | unidentified
-  deriving DecidableEq, Repr, Inhabited
+/-- 解释主体复用通用组织身份或类别引用。 -/
+abbrev IssuerRef := CnLaw.Organization.OrgRef
 
 /-- 解释事项 -/
 inductive InterpretiveMatter where

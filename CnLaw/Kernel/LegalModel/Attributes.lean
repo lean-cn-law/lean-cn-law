@@ -34,6 +34,20 @@ initialize organizationTag : TagAttribute ←
     unless info.type.isAppOf ``CnLaw.Organization.IdentityNames do
       throwError "@[legal_organization] requires an IdentityNames declaration: {decl}"
 
+/-- 有限法律角色的机关引用投影；与既有原文列举映射绑定。 -/
+initialize organizationUseTag : TagAttribute ←
+  registerTagAttribute `legal_organization_use "标记原文映射对共同机关定义的复用" fun decl => do
+    let info ← getConstInfo decl
+    unless info.type.isAppOf ``CnLaw.Organization.OrganizationReferences do
+      throwError "@[legal_organization_use] requires OrganizationReferences: {decl}"
+
+/-- 只在确有独立法源区别两个同名实体时登记。 -/
+initialize organizationDistinctionTag : TagAttribute ←
+  registerTagAttribute `legal_organization_distinction "标记同名不同机关的法源区别" fun decl => do
+    let info ← getConstInfo decl
+    unless info.type.isAppOf ``CnLaw.Organization.IdentityDistinction do
+      throwError "@[legal_organization_distinction] requires IdentityDistinction: {decl}"
+
 /-- 作者声明明列归纳类型是法律行为类别，用于共享动作适配核验。 -/
 initialize actionTypeTag : TagAttribute ←
   registerTagAttribute `legal_action "标记实质法律动作表示类型" fun decl => do

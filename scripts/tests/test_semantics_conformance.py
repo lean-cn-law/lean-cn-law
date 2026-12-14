@@ -115,7 +115,7 @@ open CnLaw.Organization
   ⟨{ source := ⟨⟨.pending "fixture" "Fixture", "v1", 1, "1"⟩, "Fixture organ, also called A."⟩,
      methods := [.literal], conclusion := "one identity", scopeNote := "fixture only" }, organ⟩
 @[legal_model, legal_organization] def names : IdentityNames identity :=
-  ⟨["Fixture organ", "A"], by decide, by decide, by decide, false⟩
+  ⟨["Fixture organ", "A"], by decide, by decide, by decide, false, []⟩
 @[legal_model] def matchesActor (actor : OrgId) := actor == organ
 @[legal_model] def matchesBinding : LegalModel (OrgId → Bool) :=
   ⟨identity.reading, matchesActor⟩
@@ -140,7 +140,7 @@ end OrganizationFixture"""), "raw organization identity/category construction"),
 @[legal_model] def copy : OrgId := ⟨"fixture-organ"⟩
 @[legal_model] def copyIdentity : LegalModel OrgId := ⟨identity.reading, copy⟩
 @[legal_model, legal_organization] def copyNames : IdentityNames copyIdentity :=
-  ⟨["Fixture organ"], by decide, by decide, by decide, false⟩
+  ⟨["Fixture organ"], by decide, by decide, by decide, false, []⟩
 end OrganizationFixture""")
         result = self.audit(duplicate)
         self.assertNotEqual(result.returncode, 0)
@@ -156,7 +156,7 @@ namespace {namespace}
   ⟨{{ source := ⟨⟨.pending "fixture" "Fixture", "v1", 1, "1"⟩, "Organ"⟩,
       methods := [.literal], conclusion := "identity", scopeNote := "fixture" }}, organ⟩
 @[legal_model, legal_organization] def names : IdentityNames identity :=
-  ⟨["Organ"], by decide, by decide, by decide, false⟩
+  ⟨["Organ"], by decide, by decide, by decide, false, []⟩
 end {namespace}
 """
         left, right = "CnLaw.Semantics.Shared.OrgOwnerA", "CnLaw.Semantics.Shared.OrgOwnerB"
@@ -165,6 +165,63 @@ end {namespace}
         for result in results:
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("duplicate organization key", result.stdout + result.stderr)
+
+    def test_registered_organization_names_require_reused_typed_roles(self):
+        owner = "CnLaw.Semantics.Shared.KnownOrganization"
+        consumer = "CnLaw.Semantics.Shared.OrganizationConsumer"
+        owner_body = """import CnLaw.Kernel.LegalModel.Attributes
+open CnLaw CnLaw.Organization
+namespace KnownOrganization
+@[legal_model] def organ : OrgId := ⟨"canonical-identity"⟩
+@[legal_model] def identity : LegalModel OrgId :=
+  ⟨{ source := ⟨⟨.pending "a" "Fixture A", "v1", 1, "1"⟩, "Named institution"⟩,
+     methods := [.literal], conclusion := "identity", scopeNote := "fixture" }, organ⟩
+@[legal_model, legal_organization] def names : IdentityNames identity :=
+  ⟨["Named institution"], by decide, by decide, by decide, false, []⟩
+end KnownOrganization
+"""
+        consumer_body = f"""import {owner}
+open CnLaw CnLaw.Organization
+namespace OrganizationConsumer
+@[legal_model, legal_non_action] inductive Actor where | named deriving DecidableEq
+@[legal_model] def actors : LegalModel (List Actor) :=
+  ⟨{{ source := ⟨⟨.pending "b" "Fixture B", "v2", 2, "1"⟩, "Named institution"⟩,
+     methods := [.literal], conclusion := "actor", scopeNote := "fixture" }}, [.named]⟩
+@[legal_model] def labels : LegalModel.EnumerationMapping actors :=
+  ⟨[("Named institution",[.named])], by decide, by decide, by decide, by decide⟩
+"""
+        good = """@[legal_model, legal_organization_use] def uses : OrganizationReferences labels :=
+  ⟨fun | .named => some (.organization KnownOrganization.organ)⟩
+"""
+        for adapter, passes in [("",False),(good,True),
+                                (good.replace("some (.organization KnownOrganization.organ)","none"),False)]:
+            with self.subTest(adapter=adapter):
+                result = self.audit_edition_modules([(owner,owner_body),(consumer,consumer_body+adapter+"end OrganizationConsumer")],[consumer])
+                if passes:
+                    self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+                else:
+                    self.assertNotEqual(result.returncode,0)
+                    self.assertIn("requires a source-bound legal_organization_use",result.stdout+result.stderr)
+        # A new key cannot evade the existing concrete name registration.
+        duplicate = consumer_body[:consumer_body.index("@[legal_model, legal_non_action]")]+"""
+@[legal_model] def duplicate : OrgId := ⟨"different-key"⟩
+@[legal_model] def duplicateIdentity : LegalModel OrgId :=
+  ⟨{ source := ⟨⟨.pending "b" "Fixture B", "v2", 2, "1"⟩, "Named institution"⟩,
+     methods := [.literal], conclusion := "identity", scopeNote := "fixture" }, duplicate⟩
+@[legal_model, legal_organization] def duplicateNames : IdentityNames duplicateIdentity :=
+  ⟨["Named institution"], by decide, by decide, by decide, false, []⟩
+"""
+        result = self.audit_edition_modules([(owner,owner_body),(consumer,duplicate+"end OrganizationConsumer")],[consumer])
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn("registered organization name",result.stdout+result.stderr)
+        distinction = """@[legal_model] def distinction : LegalModel (OrgId × OrgId) :=
+  ⟨{ source := ⟨⟨.pending "b" "Fixture B", "v2", 3, "1"⟩, "Two distinct same-named institutions in separate jurisdictions"⟩,
+     methods := [.literal], conclusion := "distinct identities", scopeNote := "synthetic separate territories" },
+    (KnownOrganization.organ,duplicate)⟩
+@[legal_model, legal_organization_distinction] def difference : IdentityDistinction distinction := ⟨by decide⟩
+"""
+        result = self.audit_edition_modules([(owner,owner_body),(consumer,duplicate+distinction+"end OrganizationConsumer")],[consumer])
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
 
     def test_shared_requires_classification_and_bound_models(self):
         result = self.audit('''

@@ -99,6 +99,25 @@ private partial def listConstructorValues (e : Expr) : MetaM (List (Name × Expr
   let args := e.getAppArgs
   return (← valueConstructorNames args[1]!) ++ (← listConstructorValues args[2]!)
 
+/-- Read explicit source mapping entries from the compiled declaration.
+The audit does not scan legal strings or infer roles from constructor names. -/
+private partial def enumerationEntries (e : Expr) : MetaM (List (Expr × Expr)) := do
+  let e ← Meta.whnf e
+  if e.isAppOf ``List.nil then return []
+  unless e.isAppOf ``List.cons do throwError "cannot reduce source mapping entries"
+  let args := e.getAppArgs
+  let pair ← Meta.whnf args[1]!
+  unless pair.isAppOf ``Prod.mk do throwError "cannot reduce mapping entry"
+  let fields := pair.getAppArgs
+  return (fields[2]!,fields[3]!) :: (← enumerationEntries args[2]!)
+
+private partial def listValues (e : Expr) : MetaM (List Expr) := do
+  let e ← Meta.whnf e
+  if e.isAppOf ``List.nil then return []
+  unless e.isAppOf ``List.cons do throwError "cannot reduce mapped organization values"
+  let fields := e.getAppArgs
+  return fields[1]! :: (← listValues fields[2]!)
+
 /-- Inspect the actual type arguments of the common scoped edition mechanism.
 A type name, a year in a constructor name, or a date constant alone is not a
 legal-version identity. -/
@@ -527,6 +546,35 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
   let mut organizationModels : Std.HashSet Name := {}
   let mut organizationDefinitions : Std.HashSet Name := {}
   let mut organizationKeys : Std.HashMap (Name × String) (Name × Name) := {}
+  let mut organizationNames : Std.HashMap String (Array (CnLaw.Organization.OrgRef × Name)) := {}
+  let mut distinctions : List (CnLaw.Organization.OrgId × CnLaw.Organization.OrgId) := []
+  let mut organizationUses : Std.HashMap Name (Array Name) := {}
+  for i in [:env.header.moduleNames.size] do
+    let m := env.header.moduleNames[i]!.toString
+    if !ordinary m then continue
+    for decl in organizationDistinctionTag.ext.getModuleEntries env i do
+      let ty ← Meta.whnf (← getConstInfo decl).type
+      if let some target := ty.getAppArgs.back?.bind Expr.constName? then
+        if roots.contains target && moduleOf env target == m then
+          let pair ← Meta.evalExpr (CnLaw.Organization.OrgId × CnLaw.Organization.OrgId)
+            (mkApp2 (mkConst ``Prod [0,0]) (mkConst ``CnLaw.Organization.OrgId) (mkConst ``CnLaw.Organization.OrgId))
+            (← Meta.mkAppM ``LegalModel.expected #[mkConst target])
+          distinctions := pair :: distinctions
+          roots := roots.push decl
+          continue
+      if modules.contains m then
+        validityIncomplete := validityIncomplete.insert m ((validityIncomplete.getD m #[]).push
+          s!"{decl}: organization distinction requires a complete source-bound identity distinction")
+    for decl in organizationUseTag.ext.getModuleEntries env i do
+      let ty ← Meta.whnf (← getConstInfo decl).type
+      if let some mapping := ty.getAppArgs.back?.bind Expr.constName? then
+        if roots.contains mapping && moduleOf env mapping == m then
+          organizationUses := organizationUses.insert mapping ((organizationUses.getD mapping #[]).push decl)
+          roots := roots.push decl
+          continue
+      if modules.contains m then
+        validityIncomplete := validityIncomplete.insert m ((validityIncomplete.getD m #[]).push
+          s!"{decl}: organization use must reference a complete local EnumerationMapping")
   for i in [:env.header.moduleNames.size] do
     let m := env.header.moduleNames[i]!.toString
     if !ordinary m then continue
@@ -563,11 +611,60 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
                 organizationKeys := organizationKeys.insert (kind,key) (owner,decl)
                 organizationModels := organizationModels.insert n
                 organizationDefinitions := organizationDefinitions.insert owner
+                let names ← Meta.evalExpr (List String)
+                  (mkApp (mkConst ``List [0]) (mkConst ``String))
+                  (← Meta.mkAppM ``CnLaw.Organization.IdentityNames.names #[mkConst decl])
+                let ref : CnLaw.Organization.OrgRef :=
+                  if kind == ``CnLaw.Organization.OrgId then .organization ⟨key⟩ else .organizationType ⟨key⟩
+                for name in names do
+                  let previousNames := organizationNames.getD name #[]
+                  if let .organization current := ref then
+                    for (prior, oldDecl) in previousNames do
+                      if let .organization other := prior then
+                        if other != current && !distinctions.contains (other,current) && !distinctions.contains (current,other) then
+                          let message := s!"{decl}: registered organization name {name} already identifies {oldDecl}; reuse the definition or bind distinct identity evidence"
+                          for affected in [m, moduleOf env oldDecl].eraseDups do
+                            if modules.contains affected then
+                              validityIncomplete := validityIncomplete.insert affected
+                                ((validityIncomplete.getD affected #[]).push message)
+                  organizationNames := organizationNames.insert name (previousNames.push (ref,decl))
                 roots := roots.push decl
                 continue
       if modules.contains m then
         incomplete := incomplete.insert m ((incomplete.getD m #[]).push
           s!"{decl}: organization mapping requires one source-bound identity and nonconflicting canonical name evidence")
+  -- When a reviewed mapping explicitly uses the exact registered organization
+  -- label, its typed meaning must reference the defined organ/category. A local
+  -- enum is permitted, but it must project to the common organization reference.
+  -- Other words are not guessed to be legal organization names.
+  for i in [:env.header.moduleNames.size] do
+    let m := env.header.moduleNames[i]!.toString
+    unless modules.contains m do continue
+    for decl in modelTag.ext.getModuleEntries env i do
+      let ty ← Meta.whnf (← getConstInfo decl).type
+      unless ty.isAppOf ``LegalModel.EnumerationMapping do continue
+      unless roots.contains decl do continue
+      let entries ← enumerationEntries (← Meta.mkAppM ``LegalModel.EnumerationMapping.entries #[mkConst decl])
+      for (term, values) in entries do
+        let name ← Meta.evalExpr String (mkConst ``String) term
+        let known := (organizationNames.getD name #[]).map Prod.fst
+        if known.isEmpty then continue
+        let α ← Meta.whnf ty.getAppArgs[0]!
+        for value in ← listValues values do
+          let resolved ← if α.isConstOf ``CnLaw.Organization.OrgId then do
+              pure (some (.organization (← Meta.evalExpr CnLaw.Organization.OrgId (mkConst ``CnLaw.Organization.OrgId) value)))
+            else if α.isConstOf ``CnLaw.Organization.OrgType then do
+              pure (some (.organizationType (← Meta.evalExpr CnLaw.Organization.OrgType (mkConst ``CnLaw.Organization.OrgType) value)))
+            else if α.isConstOf ``CnLaw.Organization.OrgRef then do
+              pure (some (← Meta.evalExpr CnLaw.Organization.OrgRef (mkConst ``CnLaw.Organization.OrgRef) value))
+            else if let #[adapter] := organizationUses.getD decl #[] then
+              let ref ← Meta.mkAppM ``CnLaw.Organization.OrganizationReferences.referent #[mkConst adapter, value]
+              Meta.evalExpr (Option CnLaw.Organization.OrgRef)
+                (mkApp (mkConst ``Option [0]) (mkConst ``CnLaw.Organization.OrgRef)) ref
+            else pure none
+          if !(resolved.any known.contains) then
+            validityIncomplete := validityIncomplete.insert m ((validityIncomplete.getD m #[]).push
+              s!"{decl}: mapped organization name {name} requires a source-bound legal_organization_use reference to the registered definition")
   for decl in roots do
     let c ← getConstInfo decl
     let m := moduleOf env decl

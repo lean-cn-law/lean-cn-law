@@ -515,6 +515,14 @@ structure OrgType where
   key : String
   deriving DecidableEq, Repr, Inhabited
 
+/-- An organization reference may identify an actual named institution or a
+statutory category. A category is never a concrete institutional identity. -/
+inductive OrgRef where
+  | organization (identity : OrgId)
+  | organizationType (category : OrgType)
+  | unidentified
+  deriving DecidableEq, Repr, Inhabited
+
 /-- Lifecycle and institutional-reform events for an organization. -/
 inductive OrgEventKind where
   | established
