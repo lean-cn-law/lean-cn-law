@@ -22,8 +22,8 @@ open CnLaw.Semantics.Shared.ActionVocabulary
    [peopleCourtType,peopleProcuratorateType,lawEnforcementType]⟩
 
 @[legal_model] def supervisionPartnersMapping : LegalModel.EnumerationMapping supervisionPartners :=
-  ⟨[("审判机关",[peopleCourtType]),("检察机关",[peopleProcuratorateType]),
-    ("执法部门",[lawEnforcementType])],by decide,by decide,by decide,by decide⟩
+  { entries := [("审判机关",[peopleCourtType]),("检察机关",[peopleProcuratorateType]),
+    ("执法部门",[lawEnforcementType])] }
 
 @[legal_model, legal_organization_use] def supervisionPartnersRefs :
     OrganizationReferences supervisionPartnersMapping := ⟨fun kind => some (.organizationType kind)⟩
@@ -41,7 +41,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨supervisionPartners.reading,[.cooperate,.constrain]⟩
 
 @[legal_model] def supervisionDutiesMapping : LegalModel.EnumerationMapping supervisionDuties :=
-  ⟨[("互相配合",[.cooperate]),("互相制约",[.constrain])],by decide,by decide,by decide,by decide⟩
+  { entries := [("互相配合",[.cooperate]),("互相制约",[.constrain])] }
 
 @[norm_projection] def supervisionDutiesProjection : LegalModel.EnumerationProjection supervisionDuties :=
   { relation := .duty, actor := "监察机关"
@@ -67,7 +67,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨supervisionPartners.reading,[supervisionType]⟩
 
 @[legal_model] def supervisionCaseActorMapping : LegalModel.EnumerationMapping supervisionCaseActor :=
-  ⟨[("监察机关",[supervisionType])],by decide,by decide,by decide,by decide⟩
+  { entries := [("监察机关",[supervisionType])] }
 
 @[legal_model, legal_organization_use] def supervisionCaseActorRefs : OrganizationReferences supervisionCaseActorMapping :=
   ⟨fun id => some (.organizationType id)⟩
@@ -84,7 +84,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨supervisionPartners.reading,[.dutyViolation,.dutyCrime]⟩
 
 @[legal_model] def supervisionCaseScopeMapping : LegalModel.EnumerationMapping supervisionCaseScope :=
-  ⟨[("办理职务违法和职务犯罪案件",[.dutyViolation,.dutyCrime])],by decide,by decide,by decide,by decide⟩
+  { entries := [("办理职务违法和职务犯罪案件",[.dutyViolation,.dutyCrime])] }
 
 @[norm_projection] def supervisionCaseScopeProjection : LegalModel.EnumerationProjection supervisionCaseScope :=
   { relation := .duty, actor := "监察机关",
@@ -97,8 +97,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨supervisionPartners.reading,supervisionPartners.expected⟩
 
 @[legal_model] def supervisionRequiredPartnersMapping : LegalModel.EnumerationMapping supervisionRequiredPartners :=
-  ⟨[("应当与审判机关、检察机关、执法部门",[peopleCourtType,peopleProcuratorateType,lawEnforcementType])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("应当与审判机关、检察机关、执法部门",[peopleCourtType,peopleProcuratorateType,lawEnforcementType])] }
 
 @[norm_projection] def supervisionRequiredPartnersProjection : LegalModel.EnumerationProjection supervisionRequiredPartners :=
   { relation := .duty, actor := "监察机关"
@@ -118,8 +117,8 @@ open CnLaw.Semantics.Shared.ActionVocabulary
    [peopleCourtType,peopleProcuratorateType,publicSecurityType]⟩
 
 @[legal_model] def criminalCaseActorsMapping : LegalModel.EnumerationMapping criminalCaseActors :=
-  ⟨[("人民法院",[peopleCourtType]),("人民检察院",[peopleProcuratorateType]),
-    ("公安机关",[publicSecurityType])],by decide,by decide,by decide,by decide⟩
+  { entries := [("人民法院",[peopleCourtType]),("人民检察院",[peopleProcuratorateType]),
+    ("公安机关",[publicSecurityType])] }
 
 @[legal_model, legal_organization_use] def criminalCaseActorsRefs :
     OrganizationReferences criminalCaseActorsMapping := ⟨fun kind => some (.organizationType kind)⟩
@@ -128,8 +127,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨criminalCaseActors.reading,[.divideResponsibility,.cooperate,.constrain]⟩
 
 @[legal_model] def criminalCaseDutiesMapping : LegalModel.EnumerationMapping criminalCaseDuties :=
-  ⟨[("分工负责",[.divideResponsibility]),("互相配合",[.cooperate]),("互相制约",[.constrain])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("分工负责",[.divideResponsibility]),("互相配合",[.cooperate]),("互相制约",[.constrain])] }
 
 /-- “以保证……”说明规范目的，不是据此任意扩大措施权限。 -/
 @[legal_model] def enforcementPurpose : LegalModel Action :=
@@ -158,8 +156,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     criminalCaseActors.expected⟩
 
 @[legal_model] def divisionActorsMapping : LegalModel.EnumerationMapping divisionActors :=
-  ⟨[("人民法院、人民检察院和公安机关",[peopleCourtType,peopleProcuratorateType,publicSecurityType])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("人民法院、人民检察院和公安机关",[peopleCourtType,peopleProcuratorateType,publicSecurityType])] }
 
 @[legal_model, legal_organization_use] def divisionActorsRefs :
     OrganizationReferences divisionActorsMapping := ⟨fun id => some (.organizationType id)⟩
@@ -176,7 +173,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨divisionActors.reading,[.divideResponsibility]⟩
 
 @[legal_model] def divisionActionMapping : LegalModel.EnumerationMapping divisionAction :=
-  ⟨[("应当分工负责",[.divideResponsibility])],by decide,by decide,by decide,by decide⟩
+  { entries := [("应当分工负责",[.divideResponsibility])] }
 
 @[norm_projection] def divisionActionProjection : LegalModel.EnumerationProjection divisionAction :=
   { relation := .duty, actor := "人民法院、人民检察院和公安机关"
@@ -193,7 +190,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨divisionActors.reading,[.criminalCase]⟩
 
 @[legal_model] def coordinationScopeMapping : LegalModel.EnumerationMapping coordinationScope :=
-  ⟨[("办理刑事案件",[.criminalCase])],by decide,by decide,by decide,by decide⟩
+  { entries := [("办理刑事案件",[.criminalCase])] }
 
 @[norm_projection] def coordinationScopeProjection : LegalModel.EnumerationProjection coordinationScope :=
   { relation := .duty, actor := "人民法院、人民检察院和公安机关"
@@ -209,7 +206,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     [.cooperate]⟩
 
 @[legal_model] def cooperateActionMapping : LegalModel.EnumerationMapping cooperateAction :=
-  ⟨[("互相配合",[.cooperate])],by decide,by decide,by decide,by decide⟩
+  { entries := [("互相配合",[.cooperate])] }
 
 @[norm_projection] def cooperateActionProjection : LegalModel.EnumerationProjection cooperateAction :=
   { relation := .duty, actor := "人民法院、人民检察院和公安机关"
@@ -224,7 +221,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     [.constrain]⟩
 
 @[legal_model] def constrainActionMapping : LegalModel.EnumerationMapping constrainAction :=
-  ⟨[("互相制约",[.constrain])],by decide,by decide,by decide,by decide⟩
+  { entries := [("互相制约",[.constrain])] }
 
 @[norm_projection] def constrainActionProjection : LegalModel.EnumerationProjection constrainAction :=
   { relation := .duty, actor := "人民法院、人民检察院和公安机关"
@@ -244,7 +241,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     [.accurate,.effective]⟩
 
 @[legal_model] def executionGoalsMapping : LegalModel.EnumerationMapping executionGoals :=
-  ⟨[("以保证准确有效地执行法律",[.accurate,.effective])],by decide,by decide,by decide,by decide⟩
+  { entries := [("以保证准确有效地执行法律",[.accurate,.effective])] }
 
 @[norm_projection] def executionGoalsProjection : LegalModel.EnumerationProjection executionGoals :=
   { relation := .purpose, actor := "人民法院、人民检察院和公安机关"

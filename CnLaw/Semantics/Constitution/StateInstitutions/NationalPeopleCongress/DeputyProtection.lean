@@ -46,10 +46,6 @@ open CnLaw.Organization
   CnLaw.LegalModel.mk protectionBinding.reading [.sitting,.recess]
 
 @[legal_model] def sessionMapping : CnLaw.LegalModel.EnumerationMapping sessionBinding :=
-  { entries := [("全国人民代表大会会议主席团",[.sitting]), ("在全国人民代表大会闭会期间",[.recess])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("全国人民代表大会会议主席团",[.sitting]), ("在全国人民代表大会闭会期间",[.recess])] }
 
 end CnLaw.Semantics.Constitution.DeputyProtection

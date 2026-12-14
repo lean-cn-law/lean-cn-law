@@ -36,8 +36,8 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   ⟨socialGroupClass.reading,protectedParties⟩
 
 @[legal_model] def supervisionInterferenceMapping : LegalModel.EnumerationMapping supervisionInterference :=
-  ⟨[("行政机关",[.organization stateAdministrativeType]),("社会团体",[.organization socialGroupType]),
-    ("个人",[.individual])],by decide,by decide,by decide,by decide⟩
+  { entries := [("行政机关",[.organization stateAdministrativeType]),("社会团体",[.organization socialGroupType]),
+    ("个人",[.individual])] }
 
 @[legal_model] def interfererRef : Interferer → Option OrgRef
   | .organization kind => some (.organizationType kind)
@@ -153,8 +153,8 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   ⟨supervisionInterference.reading,[.lawfulIndependentExercise supervisionType .supervisoryWork,.protectionFromInterference]⟩
 
 @[legal_model] def supervisionIndependentAspectsMapping : LegalModel.EnumerationMapping supervisionIndependentAspects :=
-  ⟨[("监察委员会依照法律规定独立行使监察权",[.lawfulIndependentExercise supervisionType .supervisoryWork]),
-    ("不受行政机关、社会团体和个人的干涉",[.protectionFromInterference])],by decide,by decide,by decide,by decide⟩
+  { entries := [("监察委员会依照法律规定独立行使监察权",[.lawfulIndependentExercise supervisionType .supervisoryWork]),
+    ("不受行政机关、社会团体和个人的干涉",[.protectionFromInterference])] }
 
 @[norm_projection] def supervisionIndependentAspectsProjection : LegalModel.EnumerationProjection supervisionIndependentAspects :=
   { relation := .authority, actor := "监察委员会"
@@ -166,8 +166,8 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   ⟨courtInterference.reading,[.lawfulIndependentExercise peopleCourtType .trialWork,.protectionFromInterference]⟩
 
 @[legal_model] def courtIndependentAspectsMapping : LegalModel.EnumerationMapping courtIndependentAspects :=
-  ⟨[("人民法院依照法律规定独立行使审判权",[.lawfulIndependentExercise peopleCourtType .trialWork]),
-    ("不受行政机关、社会团体和个人的干涉",[.protectionFromInterference])],by decide,by decide,by decide,by decide⟩
+  { entries := [("人民法院依照法律规定独立行使审判权",[.lawfulIndependentExercise peopleCourtType .trialWork]),
+    ("不受行政机关、社会团体和个人的干涉",[.protectionFromInterference])] }
 
 @[norm_projection] def courtIndependentAspectsProjection : LegalModel.EnumerationProjection courtIndependentAspects :=
   { relation := .authority, actor := "人民法院"
@@ -181,7 +181,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
       supporting := [] },[.lawfulIndependentExercise peopleProcuratorateType .procuratorialWork]⟩
 
 @[legal_model] def prosecutionExerciseMapping : LegalModel.EnumerationMapping prosecutionExercise :=
-  ⟨[("人民检察院依照法律规定独立行使检察权",[.lawfulIndependentExercise peopleProcuratorateType .procuratorialWork])],by decide,by decide,by decide,by decide⟩
+  { entries := [("人民检察院依照法律规定独立行使检察权",[.lawfulIndependentExercise peopleProcuratorateType .procuratorialWork])] }
 
 @[norm_projection] def prosecutionExerciseProjection : LegalModel.EnumerationProjection prosecutionExercise :=
   { relation := .authority, actor := "人民检察院"
@@ -195,7 +195,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
     [.protectionFromInterference]⟩
 
 @[legal_model] def prosecutionProtectionMapping : LegalModel.EnumerationMapping prosecutionProtection :=
-  ⟨[("不受行政机关、社会团体和个人的干涉",[.protectionFromInterference])],by decide,by decide,by decide,by decide⟩
+  { entries := [("不受行政机关、社会团体和个人的干涉",[.protectionFromInterference])] }
 
 @[norm_projection] def prosecutionProtectionProjection : LegalModel.EnumerationProjection prosecutionProtection :=
   { relation := .prohibition, actor := "行政机关、社会团体和个人"

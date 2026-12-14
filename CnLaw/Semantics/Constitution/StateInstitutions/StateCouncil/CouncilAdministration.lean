@@ -56,11 +56,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
      scopeNote := "不同于第14项地方国家行政机关。" }, [.ministry,.commission]⟩
 
 @[legal_model] def departmentIssuerMapping : CnLaw.LegalModel.EnumerationMapping departmentIssuers :=
-  { entries := [("各部",[.ministry]), ("各委员会",[.commission])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("各部",[.ministry]), ("各委员会",[.commission])] }
 
 /-- 部委类别采用已声明的宪法第86条组织模型，不另造同名主体。 -/
 @[legal_model, legal_organization_use] def departmentIssuerRefs :
@@ -76,11 +72,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
      scopeNote := "不据此扩大部委文件范围。" }, [.localAdministrativeOrgan]⟩
 
 @[legal_model] def localIssuerMapping : CnLaw.LegalModel.EnumerationMapping localIssuers :=
-  { entries := [("地方各级国家行政机关",[.localAdministrativeOrgan])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("地方各级国家行政机关",[.localAdministrativeOrgan])] }
 
 @[legal_model] def departmentInstruments : CnLaw.LegalModel (List Instrument) :=
   ⟨{ source := administrativeReviewModelBinding.reading.source, methods := [.literal]
@@ -88,11 +80,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
      scopeNote := "仍须有不适当的事实。" }, [.order,.instruction,.rule]⟩
 
 @[legal_model] def departmentInstrumentMapping : CnLaw.LegalModel.EnumerationMapping departmentInstruments :=
-  { entries := [("命令",[.order]), ("指示",[.instruction]), ("规章",[.rule])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("命令",[.order]), ("指示",[.instruction]), ("规章",[.rule])] }
 
 @[legal_model] def localInstruments : CnLaw.LegalModel (List Instrument) :=
   ⟨{ source := localIssuers.reading.source, methods := [.literal]
@@ -100,21 +88,13 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
      scopeNote := "仍须有不适当的事实。" }, [.decision,.order]⟩
 
 @[legal_model] def localInstrumentMapping : CnLaw.LegalModel.EnumerationMapping localInstruments :=
-  { entries := [("决定",[.decision]), ("命令",[.order])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("决定",[.decision]), ("命令",[.order])] }
 
 @[legal_model] def reviewActions : CnLaw.LegalModel (List ReviewAction) :=
   CnLaw.LegalModel.mk administrativeReviewModelBinding.reading [.alter,.revoke]
 
 @[legal_model] def reviewActionMapping : CnLaw.LegalModel.EnumerationMapping reviewActions :=
-  { entries := [("改变",[.alter]), ("撤销",[.revoke])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("改变",[.alter]), ("撤销",[.revoke])] }
 
 
 /-! ## 第89条第15项：行政区划及建置 -/
@@ -146,21 +126,13 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   CnLaw.LegalModel.mk provincialDivisionBinding.reading provincialDivisionBinding.expected.1
 
 @[legal_model] def territorialDivisionMapping : CnLaw.LegalModel.EnumerationMapping territorialDivisions :=
-  { entries := [("省、自治区、直辖市",[.province,.autonomousRegion,.municipality]), ("自治州、县、自治县、市",[.autonomousPrefecture,.county,.autonomousCounty,.city])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("省、自治区、直辖市",[.province,.autonomousRegion,.municipality]), ("自治州、县、自治县、市",[.autonomousPrefecture,.county,.autonomousCounty,.city])] }
 
 @[legal_model] def approvalActions : CnLaw.LegalModel (List Approval) :=
   CnLaw.LegalModel.mk provincialDivisionBinding.reading [.establishment,.territorialDivision]
 
 @[legal_model] def approvalActionMapping : CnLaw.LegalModel.EnumerationMapping approvalActions :=
-  { entries := [("建置",[.establishment]), ("区域划分",[.territorialDivision])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("建置",[.establishment]), ("区域划分",[.territorialDivision])] }
 
 @[legal_model] def establishmentDivisions : CnLaw.LegalModel (List Division) :=
   ⟨{ source := ⟨provincialDivisionBinding.reading.source.provision,
@@ -170,11 +142,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
    provincialDivisionBinding.expected.1.filter (approves stateCouncilOrgId .establishment)⟩
 
 @[legal_model] def establishmentDivisionMapping : CnLaw.LegalModel.EnumerationMapping establishmentDivisions :=
-  { entries := [("自治州、县、自治县、市",[.autonomousPrefecture,.county,.autonomousCounty,.city])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("自治州、县、自治县、市",[.autonomousPrefecture,.county,.autonomousCounty,.city])] }
 
 
 /-! ## 第89条第16项：各版本名称与地域范围 -/
@@ -235,31 +203,19 @@ abbrev RegimeEdition := CnLaw.Edition.Selection regimeModel.supported
   CnLaw.LegalModel.mk originalRegimeBinding.reading [originalRegimeBinding.expected]
 
 @[legal_model] def originalRegimeMapping : CnLaw.LegalModel.EnumerationMapping originalRegimes :=
-  { entries := [("戒严",[.martialLaw])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("戒严",[.martialLaw])] }
 
 @[legal_model] def historicRegimes : CnLaw.LegalModel (List Regime) :=
   CnLaw.LegalModel.mk historicRegimeBinding.reading [historicRegimeBinding.expected]
 
 @[legal_model] def historicRegimeMapping : CnLaw.LegalModel.EnumerationMapping historicRegimes :=
-  { entries := [("紧急状态",[.emergency])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("紧急状态",[.emergency])] }
 
 @[legal_model] def currentRegimes : CnLaw.LegalModel (List Regime) :=
   CnLaw.LegalModel.mk administrativeEmergencyModelBinding.reading [namedRegime (CnLaw.Edition.select .amended2018)]
 
 @[legal_model] def currentRegimeMapping : CnLaw.LegalModel.EnumerationMapping currentRegimes :=
-  { entries := [("紧急状态",[.emergency])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("紧急状态",[.emergency])] }
 
 
 /-! ## 第89条第17项：编制及行政人事 -/
@@ -288,11 +244,7 @@ abbrev RegimeEdition := CnLaw.Edition.Selection regimeModel.supported
   CnLaw.LegalModel.mk staffingAndPersonnelModelBinding.reading [.appoint,.remove,.train,.assess,.reward,.discipline]
 
 @[legal_model] def personnelActionsMapping : CnLaw.LegalModel.EnumerationMapping personnelActions :=
-  { entries := [("任免",[.appoint,.remove]), ("培训",[.train]), ("考核",[.assess]), ("奖惩",[.reward,.discipline])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("任免",[.appoint,.remove]), ("培训",[.train]), ("考核",[.assess]), ("奖惩",[.reward,.discipline])] }
 
 
 /-! ## 共享动作概念的本条解释适配
@@ -332,7 +284,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨departmentIssuers.reading,([.ministry,.commission] : List Issuer).flatMap (fun issuer => [.order,.instruction,.rule].flatMap (fun doc => [ReviewAction.alter,.revoke].filterMap (fun act => if review stateCouncilOrgId act issuer doc .established == .established then some ((if act == .alter then Action.change else Action.revoke),issuer,doc) else none)))⟩
 
 @[legal_model] def departmentReviewRulesMapping : CnLaw.LegalModel.EnumerationMapping departmentReviewRules :=
-  ⟨[("改变或者撤销各部、各委员会发布的不适当的命令、指示和规章",[(.change,.ministry,.order),(.change,.ministry,.instruction),(.change,.ministry,.rule),(.change,.commission,.order),(.change,.commission,.instruction),(.change,.commission,.rule),(.revoke,.ministry,.order),(.revoke,.ministry,.instruction),(.revoke,.ministry,.rule),(.revoke,.commission,.order),(.revoke,.commission,.instruction),(.revoke,.commission,.rule)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("改变或者撤销各部、各委员会发布的不适当的命令、指示和规章",[(.change,.ministry,.order),(.change,.ministry,.instruction),(.change,.ministry,.rule),(.change,.commission,.order),(.change,.commission,.instruction),(.change,.commission,.rule),(.revoke,.ministry,.order),(.revoke,.ministry,.instruction),(.revoke,.ministry,.rule),(.revoke,.commission,.order),(.revoke,.commission,.instruction),(.revoke,.commission,.rule)])] }
 
 @[norm_projection] def departmentReviewRulesProjection : CnLaw.LegalModel.EnumerationProjection departmentReviewRules :=
   { relation := .authority, actor := "国务院"
@@ -342,7 +294,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨departmentIssuers.reading,[.inappropriate]⟩
 
 @[legal_model] def departmentReviewRequirementMapping : CnLaw.LegalModel.EnumerationMapping departmentReviewRequirement :=
-  ⟨[("不适当",[.inappropriate])],by decide,by decide,by decide,by decide⟩
+  { entries := [("不适当",[.inappropriate])] }
 
 @[norm_projection] def departmentReviewRequirementProjection : CnLaw.LegalModel.EnumerationProjection departmentReviewRequirement :=
   { relation := .authority, actor := "国务院"
@@ -354,7 +306,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨localIssuers.reading,([.localAdministrativeOrgan] : List Issuer).flatMap (fun issuer => [.decision,.order].flatMap (fun doc => [ReviewAction.alter,.revoke].filterMap (fun act => if review stateCouncilOrgId act issuer doc .established == .established then some ((if act == .alter then Action.change else Action.revoke),issuer,doc) else none)))⟩
 
 @[legal_model] def localReviewRulesMapping : CnLaw.LegalModel.EnumerationMapping localReviewRules :=
-  ⟨[("改变或者撤销地方各级国家行政机关的不适当的决定和命令",[(.change,.localAdministrativeOrgan,.decision),(.change,.localAdministrativeOrgan,.order),(.revoke,.localAdministrativeOrgan,.decision),(.revoke,.localAdministrativeOrgan,.order)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("改变或者撤销地方各级国家行政机关的不适当的决定和命令",[(.change,.localAdministrativeOrgan,.decision),(.change,.localAdministrativeOrgan,.order),(.revoke,.localAdministrativeOrgan,.decision),(.revoke,.localAdministrativeOrgan,.order)])] }
 
 @[norm_projection] def localReviewRulesProjection : CnLaw.LegalModel.EnumerationProjection localReviewRules :=
   { relation := .authority, actor := "国务院"
@@ -364,7 +316,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨localIssuers.reading,[.inappropriate]⟩
 
 @[legal_model] def localReviewRequirementMapping : CnLaw.LegalModel.EnumerationMapping localReviewRequirement :=
-  ⟨[("不适当",[.inappropriate])],by decide,by decide,by decide,by decide⟩
+  { entries := [("不适当",[.inappropriate])] }
 
 @[norm_projection] def localReviewRequirementProjection : CnLaw.LegalModel.EnumerationProjection localReviewRequirement :=
   { relation := .authority, actor := "国务院"
@@ -379,12 +331,11 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
       if approves stateCouncilOrgId a d then some (a,d) else none))⟩
 
 @[legal_model] def territorialApprovalRulesMapping : CnLaw.LegalModel.EnumerationMapping territorialApprovalRules :=
-  ⟨[("批准省、自治区、直辖市的区域划分",[(.territorialDivision,.province),(.territorialDivision,.autonomousRegion),(.territorialDivision,.municipality)]),
+  { entries := [("批准省、自治区、直辖市的区域划分",[(.territorialDivision,.province),(.territorialDivision,.autonomousRegion),(.territorialDivision,.municipality)]),
     ("批准自治州、县、自治县、市的建置和区域划分",
       [(.territorialDivision,.autonomousPrefecture),(.establishment,.autonomousPrefecture),
        (.territorialDivision,.county),(.establishment,.county),(.territorialDivision,.autonomousCounty),
-       (.establishment,.autonomousCounty),(.territorialDivision,.city),(.establishment,.city)])],
-    by decide,by decide,by decide,by decide⟩
+       (.establishment,.autonomousCounty),(.territorialDivision,.city),(.establishment,.city)])] }
 
 @[norm_projection] def territorialApprovalRulesProjection : CnLaw.LegalModel.EnumerationProjection territorialApprovalRules :=
   { relation := .authority, actor := "国务院"
@@ -401,8 +352,8 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨currentRegimes.reading,[.statutoryBasis,.declaredRegime .emergency .subprovincial]⟩
 
 @[legal_model] def emergencyScopeRulesMapping : CnLaw.LegalModel.EnumerationMapping emergencyScopeRules :=
-  ⟨[("依照法律规定",[.statutoryBasis]),("决定省、自治区、直辖市的范围内部分地区进入紧急状态",
-    [.declaredRegime .emergency .subprovincial])],by decide,by decide,by decide,by decide⟩
+  { entries := [("依照法律规定",[.statutoryBasis]),("决定省、自治区、直辖市的范围内部分地区进入紧急状态",
+    [.declaredRegime .emergency .subprovincial])] }
 
 @[norm_projection] def emergencyScopeRulesProjection : CnLaw.LegalModel.EnumerationProjection emergencyScopeRules :=
   { relation := .authority, actor := "国务院"
@@ -419,9 +370,8 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨staffingAndPersonnelModelBinding.reading,[.administrativeStaffing,.statutoryPersonnelManagement]⟩
 
 @[legal_model] def staffingPersonnelScopesMapping : CnLaw.LegalModel.EnumerationMapping staffingPersonnelScopes :=
-  ⟨[("审定行政机构的编制",[.administrativeStaffing]),
-    ("依照法律规定任免、培训、考核和奖惩行政人员",[.statutoryPersonnelManagement])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("审定行政机构的编制",[.administrativeStaffing]),
+    ("依照法律规定任免、培训、考核和奖惩行政人员",[.statutoryPersonnelManagement])] }
 
 @[norm_projection] def staffingPersonnelScopesProjection : CnLaw.LegalModel.EnumerationProjection staffingPersonnelScopes :=
   { relation := .authority, actor := "国务院"
@@ -432,8 +382,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨staffingAndPersonnelModelBinding.reading,[.approve] ++ personnelActions.expected.flatMap personnelActionConcepts.expected⟩
 
 @[legal_model] def staffingPersonnelActionsMapping : CnLaw.LegalModel.EnumerationMapping staffingPersonnelActions :=
-  ⟨[("审定行政机构的编制",[.approve]),("任免、培训、考核和奖惩行政人员",[.appoint,.remove,.train,.assess,.reward,.discipline])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("审定行政机构的编制",[.approve]),("任免、培训、考核和奖惩行政人员",[.appoint,.remove,.train,.assess,.reward,.discipline])] }
 
 @[norm_projection] def staffingPersonnelActionsProjection : CnLaw.LegalModel.EnumerationProjection staffingPersonnelActions :=
   { relation := .authority, actor := "国务院"

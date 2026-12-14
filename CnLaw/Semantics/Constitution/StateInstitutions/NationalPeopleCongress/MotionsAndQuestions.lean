@@ -46,11 +46,7 @@ withinCompetence 和 procedure 分别表示议案在该机关职权范围内及�
   CnLaw.LegalModel.mk proposalBinding.reading [.deputy,.committeeMember]
 
 @[legal_model] def proposalCapacityMapping : CnLaw.LegalModel.EnumerationMapping proposalCapacities :=
-  { entries := [("全国人民代表大会代表",[.deputy]), ("全国人民代表大会常务委员会组成人员",[.committeeMember])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("全国人民代表大会代表",[.deputy]), ("全国人民代表大会常务委员会组成人员",[.committeeMember])] }
 
 
 /-! ## 第73条：质询与答复义务 -/
@@ -85,11 +81,7 @@ attribute [legal_auxiliary "不属于本条明列受质询机关的比较标签"
   CnLaw.LegalModel.mk interpellationModelBinding.reading [.stateCouncil,.councilMinistry,.councilCommission]
 
 @[legal_model] def interpellationTargetMapping : CnLaw.LegalModel.EnumerationMapping interpellationTargets :=
-  { entries := [("国务院或者",[.stateCouncil]), ("国务院各部",[.councilMinistry]), ("各委员会",[.councilCommission])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("国务院或者",[.stateCouncil]), ("国务院各部",[.councilMinistry]), ("各委员会",[.councilCommission])] }
 
 
 end CnLaw.Semantics.Constitution.MotionsAndQuestions

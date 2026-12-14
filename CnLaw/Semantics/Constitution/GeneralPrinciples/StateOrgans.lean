@@ -67,8 +67,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans
       ⟨localCongressClass.reading.source,.relatedProvision,"地方人大类别。 "⟩] }, statePowerOrganRefs⟩
 
 @[legal_model] def statePowerOrganRefsMapping : LegalModel.EnumerationMapping statePowerOrganRefsBinding :=
-  ⟨[("全国人民代表大会",[.organization npcOrgId]),("地方各级人民代表大会",[.organizationType localCongressType])],
-    by decide, by decide, by decide, by decide⟩
+  { entries := [("全国人民代表大会",[.organization npcOrgId]),("地方各级人民代表大会",[.organizationType localCongressType])] }
 
 /-! ## 第3条第3款：由人大产生、负责和受监督的机关类别 -/
 
@@ -82,9 +81,8 @@ open CnLaw.Semantics.Constitution.LocalOrgans
      scopeNote := "不将负责、监督和具体任免权限混同；具体对应层级由有关条文及组织法律确定。" }, congressAccountableClasses⟩
 
 @[legal_model] def congressAccountableClassesMapping : LegalModel.EnumerationMapping congressAccountableClassesBinding :=
-  ⟨[("国家行政机关",[stateAdministrativeType]),("监察机关",[supervisionType]),
-    ("审判机关",[peopleCourtType]),("检察机关",[peopleProcuratorateType])],
-    by decide, by decide, by decide, by decide⟩
+  { entries := [("国家行政机关",[stateAdministrativeType]),("监察机关",[supervisionType]),
+    ("审判机关",[peopleCourtType]),("检察机关",[peopleProcuratorateType])] }
 
 /-! ## 第29条：国家的武装力量类别 -/
 

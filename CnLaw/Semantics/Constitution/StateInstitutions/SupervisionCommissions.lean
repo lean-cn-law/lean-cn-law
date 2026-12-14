@@ -103,8 +103,8 @@ example : amendment.successors? (edition2018.position (.ordinary 124) [1]) = non
    [(.director,some 1),(.deputyDirector,none),(.member,none)]⟩
 
 @[legal_model] def commissionCompositionMapping : LegalModel.EnumerationMapping commissionComposition :=
-  ⟨[("主任，",[(.director,some 1)]),("副主任若干人",[(.deputyDirector,none)]),
-    ("委员若干人",[(.member,none)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("主任，",[(.director,some 1)]),("副主任若干人",[(.deputyDirector,none)]),
+    ("委员若干人",[(.member,none)])] }
 
 @[norm_projection] def commissionCompositionProjection : LegalModel.EnumerationProjection commissionComposition :=
   { relation := .procedure, actor := "监察委员会", prerequisites := []
@@ -120,7 +120,7 @@ example : amendment.successors? (edition2018.position (.ordinary 124) [1]) = non
    [(.director,some 1)]⟩
 
 @[legal_model] def directorSeatMapping : LegalModel.EnumerationMapping directorSeat :=
-  ⟨[("主任，",[(.director,some 1)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("主任，",[(.director,some 1)])] }
 
 @[norm_projection] def directorSeatProjection : LegalModel.EnumerationProjection directorSeat :=
   { relation := .procedure, actor := "监察委员会", prerequisites := []
@@ -133,7 +133,7 @@ example : amendment.successors? (edition2018.position (.ordinary 124) [1]) = non
    [(.deputyDirector,none)]⟩
 
 @[legal_model] def deputySeatMapping : LegalModel.EnumerationMapping deputySeat :=
-  ⟨[("副主任若干人",[(.deputyDirector,none)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("副主任若干人",[(.deputyDirector,none)])] }
 
 @[norm_projection] def deputySeatProjection : LegalModel.EnumerationProjection deputySeat :=
   { relation := .procedure, actor := "监察委员会", prerequisites := []
@@ -146,7 +146,7 @@ example : amendment.successors? (edition2018.position (.ordinary 124) [1]) = non
    [(.member,none)]⟩
 
 @[legal_model] def memberSeatMapping : LegalModel.EnumerationMapping memberSeat :=
-  ⟨[("委员若干人",[(.member,none)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("委员若干人",[(.member,none)])] }
 
 @[norm_projection] def memberSeatProjection : LegalModel.EnumerationProjection memberSeat :=
   { relation := .procedure, actor := "监察委员会", prerequisites := []
@@ -181,11 +181,7 @@ level 确定国家或地方层级，directorTerm、congressTerm 采用同一届�
      conclusion := "宪法明列国家及地方各级监察委员会两类层级。"
      scopeNote := "地方层级内具体机关及主任身份仍需核定。" }, [.national,.local]⟩
 @[legal_model] def supervisionLevelMapping : CnLaw.LegalModel.EnumerationMapping supervisionLevels :=
-  { entries := [("国家监察委员会",[.national]), ("地方各级监察委员会",[.local])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("国家监察委员会",[.national]), ("地方各级监察委员会",[.local])] }
 
 /-- 国家监察委员会主任：每届任期相等与连续届数上限为合取条件。 -/
 theorem nationalTerm_iff (d c n : Nat) :
@@ -210,7 +206,7 @@ theorem localTerm_iff (d c n : Nat) :
 open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 
 @[legal_model] def supervisionEstablishmentLevelsMapping : CnLaw.LegalModel.EnumerationMapping supervisionLevels :=
-  ⟨[("国家监察委员会和地方各级监察委员会",[.national,.local])],by decide,by decide,by decide,by decide⟩
+  { entries := [("国家监察委员会和地方各级监察委员会",[.national,.local])] }
 
 @[norm_projection] def supervisionEstablishmentLevelsProjection : CnLaw.LegalModel.EnumerationProjection supervisionLevels :=
   { relation := .authority, actor := "中华人民共和国", prerequisites := []
@@ -223,7 +219,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨supervisionLevels.reading,[.establish]⟩
 
 @[legal_model] def supervisionEstablishmentActionMapping : CnLaw.LegalModel.EnumerationMapping supervisionEstablishmentAction :=
-  ⟨[("中华人民共和国设立",[.establish])],by decide,by decide,by decide,by decide⟩
+  { entries := [("中华人民共和国设立",[.establish])] }
 
 @[norm_projection] def supervisionEstablishmentActionProjection : CnLaw.LegalModel.EnumerationProjection supervisionEstablishmentAction :=
   { relation := .authority, focus := .subject "设立国家监察委员会和地方各级监察委员会"
@@ -232,8 +228,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 /-- 组成标题的“下列”指向随后三款；实际抽取已将三席类别写入事项字段。
 标题及各款分别见证；不把标题本身当作人数值的独立来源。 -/
 @[legal_model] def commissionCompositionHeadingMapping : CnLaw.LegalModel.EnumerationMapping commissionComposition :=
-  ⟨[("监察委员会由下列人员组成",[(.director,some 1),(.deputyDirector,none),(.member,none)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("监察委员会由下列人员组成",[(.director,some 1),(.deputyDirector,none),(.member,none)])] }
 
 @[norm_projection] def commissionCompositionHeadingProjection : CnLaw.LegalModel.EnumerationProjection commissionComposition :=
   { relation := .procedure, actor := "监察委员会", prerequisites := []
@@ -255,9 +250,8 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨supervisionDirectorTermModelBinding.reading,[.equalSameLevelCongressTerm,.consecutiveLimit .national .le 2 .count]⟩
 
 @[legal_model] def directorTermRulesMapping : CnLaw.LegalModel.EnumerationMapping directorTermRules :=
-  ⟨[("监察委员会主任每届任期同本级人民代表大会每届任期相同",[.equalSameLevelCongressTerm]),
-    ("国家监察委员会主任连续任职不得超过两届",[.consecutiveLimit .national .le 2 .count])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("监察委员会主任每届任期同本级人民代表大会每届任期相同",[.equalSameLevelCongressTerm]),
+    ("国家监察委员会主任连续任职不得超过两届",[.consecutiveLimit .national .le 2 .count])] }
 
 @[norm_projection] def directorTermRulesProjection : CnLaw.LegalModel.EnumerationProjection directorTermRules :=
   { relation := .procedure, actor := "监察委员会主任"

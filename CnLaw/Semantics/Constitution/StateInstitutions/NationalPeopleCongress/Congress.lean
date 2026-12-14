@@ -60,11 +60,7 @@ def electingUnitsReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceTe
   CnLaw.LegalModel.mk electingUnitsReading (electingUnits)
 
 @[legal_model] def electingUnitMapping : CnLaw.LegalModel.EnumerationMapping electingUnitsModelBinding :=
-  { entries := [("省",[.province]), ("自治区",[.autonomousRegion]), ("直辖市",[.municipality]), ("特别行政区",[.specialAdministrativeRegion]), ("军队",[.armedForces])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("省",[.province]), ("自治区",[.autonomousRegion]), ("直辖市",[.municipality]), ("特别行政区",[.specialAdministrativeRegion]), ("军队",[.armedForces])] }
 
 
 /-- 文义与体系解释：法定最低线不等同于开放的适当性判断。 -/
@@ -114,11 +110,7 @@ def institutionFunctionsReading : CnLaw.Interpretation.Reading CnLaw.LawSource.S
   CnLaw.LegalModel.mk institutionFunctionsReading [.presideDeputyElection,.conveneSession,.electSessionPresidium,.electSupervisionDirector]
 
 @[legal_model] def institutionFunctionMapping : CnLaw.LegalModel.EnumerationMapping institutionFunctions :=
-  { entries := [("代表的选举由全国人民代表大会常务委员会主持",[.presideDeputyElection]), ("全国人民代表大会常务委员会召集",[.conveneSession]), ("选举主席团主持会议",[.electSessionPresidium]), ("选举国家监察委员会主任",[.electSupervisionDirector])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("代表的选举由全国人民代表大会常务委员会主持",[.presideDeputyElection]), ("全国人民代表大会常务委员会召集",[.conveneSession]), ("选举主席团主持会议",[.electSessionPresidium]), ("选举国家监察委员会主任",[.electSupervisionDirector])] }
 
 
 /-! ### 模型回归 -/
@@ -334,8 +326,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨minorityRepresentationBinding.reading,[.eachMinority,.appropriateness]⟩
 
 @[legal_model] def minorityStandardsMapping : EnumerationMapping minorityStandards :=
-  ⟨[("各少数民族都",[.eachMinority]),("应当有适当名额的代表",[.appropriateness])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("各少数民族都",[.eachMinority]),("应当有适当名额的代表",[.appropriateness])] }
 
 @[norm_projection] def minoritySubjectProjection : EnumerationProjection minorityStandards :=
   { relation := .duty, focus := .subject "应当有适当名额的代表"
@@ -349,8 +340,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨institutionFunctionsModelBinding.reading,[.preside,.elect]⟩
 
 @[legal_model] def deputyElectionPresiderMapping : EnumerationMapping deputyElectionPresider :=
-  ⟨[("代表的选举由全国人民代表大会常务委员会主持",[.preside,.elect])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("代表的选举由全国人民代表大会常务委员会主持",[.preside,.elect])] }
 
 @[norm_projection] def deputyElectionPresiderProjection : EnumerationProjection deputyElectionPresider :=
   { relation := .procedure,actor := "全国人民代表大会常务委员会"
@@ -373,8 +363,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     [.deputyNumbers,.selectionMethod]⟩
 
 @[legal_model] def reservedElectionMattersMapping : EnumerationMapping reservedElectionMatters :=
-  ⟨[("代表名额",[.deputyNumbers]),("代表产生办法",[.selectionMethod])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("代表名额",[.deputyNumbers]),("代表产生办法",[.selectionMethod])] }
 
 @[norm_projection] def reservedElectionMattersProjection : EnumerationProjection reservedElectionMatters :=
   { relation := .other, actor := "法律"
@@ -390,10 +379,9 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨electingUnitsModelBinding.reading,electingUnitsModelBinding.expected.map (fun u => (npcOrgId,u))⟩
 
 @[legal_model] def deputyCompositionMapping : EnumerationMapping deputyComposition :=
-  ⟨[("全国人民代表大会由省、自治区、直辖市、特别行政区和军队选出的代表组成",
+  { entries := [("全国人民代表大会由省、自治区、直辖市、特别行政区和军队选出的代表组成",
       [(npcOrgId,.province),(npcOrgId,.autonomousRegion),(npcOrgId,.municipality),
-       (npcOrgId,.specialAdministrativeRegion),(npcOrgId,.armedForces)])],
-    by decide,by decide,by decide,by decide⟩
+       (npcOrgId,.specialAdministrativeRegion),(npcOrgId,.armedForces)])] }
 
 @[legal_model, legal_organization_use] def deputyCompositionRefs :
     OrganizationReferences deputyCompositionMapping := ⟨fun (org,_) => some (.organization org)⟩
@@ -411,8 +399,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨institutionFunctionsModelBinding.reading,[(Function.presideDeputyElection.holder,.preside)]⟩
 
 @[legal_model] def electionPresidingActorMapping : EnumerationMapping electionPresidingActor :=
-  ⟨[("全国人民代表大会代表的选举由全国人民代表大会常务委员会主持",[(npcscOrgId,.preside)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("全国人民代表大会代表的选举由全国人民代表大会常务委员会主持",[(npcscOrgId,.preside)])] }
 
 @[legal_model, legal_organization_use] def electionPresidingActorRefs :
     OrganizationReferences electionPresidingActorMapping := ⟨fun (org,_) => some (.organization org)⟩
@@ -426,8 +413,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 
 /-- 第三款中的法律保留统一作用于两个明列事项。 -/
 @[legal_model] def reservedElectionRuleMapping : EnumerationMapping reservedElectionMatters :=
-  ⟨[("全国人民代表大会代表名额和代表产生办法由法律规定",[.deputyNumbers,.selectionMethod])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("全国人民代表大会代表名额和代表产生办法由法律规定",[.deputyNumbers,.selectionMethod])] }
 
 
 /-! ## 第60条：期限和表决条件的结构化证据分别核对
@@ -439,7 +425,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨congressTermModelBinding.reading,[(ordinaryTermYears,.calendarYear)]⟩
 
 @[legal_model] def congressTermQuantityMapping : EnumerationMapping congressTermQuantity :=
-  ⟨[("每届任期五年",[(5,.calendarYear)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("每届任期五年",[(5,.calendarYear)])] }
 
 @[norm_projection] def congressTermQuantityProjection : EnumerationProjection congressTermQuantity :=
   { relation := .procedure, actor := "全国人民代表大会"
@@ -450,7 +436,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨congressTermModelBinding.reading,[npcOrgId]⟩
 
 @[legal_model] def congressTermOrganMapping : EnumerationMapping congressTermOrgan :=
-  ⟨[("全国人民代表大会",[npcOrgId])],by decide,by decide,by decide,by decide⟩
+  { entries := [("全国人民代表大会",[npcOrgId])] }
 
 @[legal_model, legal_organization_use] def congressTermOrganRefs :
     OrganizationReferences congressTermOrganMapping := ⟨fun org => some (.organization org)⟩
@@ -470,8 +456,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     [(Function.conveneSession.holder,1,.calendarYear)]⟩
 
 @[legal_model] def annualSessionMapping : EnumerationMapping annualSessionRule :=
-  ⟨[("全国人民代表大会会议每年举行一次，由全国人民代表大会常务委员会召集",[(npcscOrgId,1,.calendarYear)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("全国人民代表大会会议每年举行一次，由全国人民代表大会常务委员会召集",[(npcscOrgId,1,.calendarYear)])] }
 
 @[legal_model, legal_organization_use] def annualSessionRefs :
     OrganizationReferences annualSessionMapping := ⟨fun (org,_,_) => some (.organization org)⟩
@@ -495,9 +480,8 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     [.committeeNecessity,.deputyRatio 1 5]⟩
 
 @[legal_model] def extraordinaryTriggerMapping : EnumerationMapping extraordinaryTriggers :=
-  ⟨[("全国人民代表大会常务委员会认为必要",[.committeeNecessity]),
-     ("五分之一以上的全国人民代表大会代表提议",[.deputyRatio 1 5])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("全国人民代表大会常务委员会认为必要",[.committeeNecessity]),
+     ("五分之一以上的全国人民代表大会代表提议",[.deputyRatio 1 5])] }
 
 @[norm_projection] def extraordinaryTriggersProjection : EnumerationProjection extraordinaryTriggers :=
   { relation := .procedure, actor := "全国人民代表大会常务委员会"
@@ -514,7 +498,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨extraordinaryTriggers.reading,[.convene]⟩
 
 @[legal_model] def extraordinaryConveningMapping : EnumerationMapping extraordinaryConvening :=
-  ⟨[("可以临时召集全国人民代表大会会议",[.convene])],by decide,by decide,by decide,by decide⟩
+  { entries := [("可以临时召集全国人民代表大会会议",[.convene])] }
 
 @[norm_projection] def extraordinaryConveningProjection : EnumerationProjection extraordinaryConvening :=
   { relation := .procedure,actor := "全国人民代表大会常务委员会"
@@ -526,8 +510,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨presidiumModelBinding.reading,[(Function.electSessionPresidium.holder,.elect,presidiumType)]⟩
 
 @[legal_model] def presidiumAppointmentMapping : EnumerationMapping presidiumAppointment :=
-  ⟨[("全国人民代表大会举行会议的时候，选举主席团主持会议",[(npcOrgId,.elect,presidiumType)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("全国人民代表大会举行会议的时候，选举主席团主持会议",[(npcOrgId,.elect,presidiumType)])] }
 
 @[legal_model, legal_organization_use] def presidiumAppointmentRefs :
     OrganizationReferences presidiumAppointmentMapping := ⟨fun (_,_,org) => some (.organizationType org)⟩
@@ -579,8 +562,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 /-- 句尾未重复书写常委会，主体来自同款此前明示的完成选举义务机关。
 期限与义务来自句尾，不视为表决通过。 -/
 @[legal_model] def emergencyElectionDeadlineMapping : EnumerationMapping emergencyElectionDeadline :=
-  ⟨[("在非常情况结束后一年内，必须完成下届全国人民代表大会代表的选举",[(npcscOrgId,.afterEmergency 1)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("在非常情况结束后一年内，必须完成下届全国人民代表大会代表的选举",[(npcscOrgId,.afterEmergency 1)])] }
 
 @[legal_model, legal_organization_use] def emergencyElectionDeadlineRefs :
     OrganizationReferences emergencyElectionDeadlineMapping := ⟨fun (org,_) => some (.organization org)⟩
@@ -604,9 +586,8 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     [.impossibleElection,.qualifiedVote npcscOrgId 2 3]⟩
 
 @[legal_model] def extensionRequirementsMapping : EnumerationMapping extensionRequirements :=
-  ⟨[("如果遇到不能进行选举的非常情况",[.impossibleElection]),
-     ("由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过",[.qualifiedVote npcscOrgId 2 3])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("如果遇到不能进行选举的非常情况",[.impossibleElection]),
+     ("由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过",[.qualifiedVote npcscOrgId 2 3])] }
 
 @[legal_model, legal_organization_use] def extensionRequirementsRefs :
     OrganizationReferences extensionRequirementsMapping := ⟨fun requirement => match requirement with
@@ -619,7 +600,6 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨extensionRequirements.reading,[.postpone,.extend]⟩
 
 @[legal_model] def extensionConsequencesMapping : EnumerationMapping extensionConsequences :=
-  ⟨[("可以推迟选举",[.postpone]),("延长本届全国人民代表大会的任期",[.extend])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("可以推迟选举",[.postpone]),("延长本届全国人民代表大会的任期",[.extend])] }
 
 end CnLaw.Semantics.Constitution.Congress

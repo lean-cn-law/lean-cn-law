@@ -32,8 +32,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     [(.deliberate,.majorLocalMatter),(.decide,.majorLocalMatter)]⟩
 
 @[legal_model] def majorMatterMapping : LegalModel.EnumerationMapping majorMatterPowers :=
-  ⟨[("讨论、决定本行政区域内各方面工作的重大事项",[(.deliberate,.majorLocalMatter),(.decide,.majorLocalMatter)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("讨论、决定本行政区域内各方面工作的重大事项",[(.deliberate,.majorLocalMatter),(.decide,.majorLocalMatter)])] }
 
 @[norm_projection] def majorMatterProjection : LegalModel.EnumerationProjection majorMatterPowers :=
   { relation := .authority,
@@ -46,9 +45,8 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨majorMatterPowers.reading,standingCommitteeScope.expected.map (fun level => (level,localStandingCommitteeType))⟩
 
 @[legal_model] def committeeScopeMapping : LegalModel.EnumerationMapping committeeScope :=
-  ⟨[("县级以上的地方各级人民代表大会常务委员会",
-    [(.county,localStandingCommitteeType),(.aboveCounty,localStandingCommitteeType)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("县级以上的地方各级人民代表大会常务委员会",
+    [(.county,localStandingCommitteeType),(.aboveCounty,localStandingCommitteeType)])] }
 
 @[legal_model, legal_organization_use] def committeeScopeRefs :
     OrganizationReferences committeeScopeMapping := ⟨fun pair => some (.organizationType pair.2)⟩
@@ -78,10 +76,9 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ] (namedProjections := [(.enacted1982,"historicSupervisionPowers"),(.amended2018,"supervisionPowers")])
 
 @[legal_model] def supervisionMapping : LegalModel.EnumerationMapping supervisionPowers :=
-  ⟨[("监督本级人民政府、监察委员会、人民法院和人民检察院的工作",
+  { entries := [("监督本级人民政府、监察委员会、人民法院和人民检察院的工作",
     [(.supervise,.supervised localGovernmentType),(.supervise,.supervised localSupervisionType),
-     (.supervise,.supervised localCourtType),(.supervise,.supervised localProcuratorateType)])],
-    by decide,by decide,by decide,by decide⟩
+     (.supervise,.supervised localCourtType),(.supervise,.supervised localProcuratorateType)])] }
 
 @[legal_model] def supervisedOrgRef (value : Action × Target) : Option OrgRef :=
   match value.2 with
@@ -92,9 +89,9 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     OrganizationReferences supervisionMapping := ⟨supervisedOrgRef⟩
 
 @[legal_model] def historicSupervisionMapping : LegalModel.EnumerationMapping historicSupervisionPowers :=
-  ⟨[("监督本级人民政府、人民法院和人民检察院的工作",
+  { entries := [("监督本级人民政府、人民法院和人民检察院的工作",
     [(.supervise,.supervised localGovernmentType),(.supervise,.supervised localCourtType),
-    (.supervise,.supervised localProcuratorateType)])],by decide,by decide,by decide,by decide⟩
+    (.supervise,.supervised localProcuratorateType)])] }
 
 @[legal_model, legal_organization_use, legal_versioned_mapping supervisedOrganVersions] def historicSupervisionRefs :
     OrganizationReferences historicSupervisionMapping := ⟨supervisedOrgRef⟩
@@ -118,8 +115,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     [(.revoke,.governmentDecision),(.revoke,.governmentOrder)]⟩
 
 @[legal_model] def governmentRevocationMapping : LegalModel.EnumerationMapping governmentRevocation :=
-  ⟨[("撤销本级人民政府的不适当的决定和命令",[(.revoke,.governmentDecision),(.revoke,.governmentOrder)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("撤销本级人民政府的不适当的决定和命令",[(.revoke,.governmentDecision),(.revoke,.governmentOrder)])] }
 
 @[norm_projection] def governmentRevocationProjection : LegalModel.EnumerationProjection governmentRevocation :=
   { relation := .authority,
@@ -135,8 +131,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     [(.revoke,.lowerCongressResolution)]⟩
 
 @[legal_model] def congressRevocationMapping : LegalModel.EnumerationMapping congressRevocation :=
-  ⟨[("撤销下一级人民代表大会的不适当的决议",[(.revoke,.lowerCongressResolution)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("撤销下一级人民代表大会的不适当的决议",[(.revoke,.lowerCongressResolution)])] }
 
 @[norm_projection] def congressRevocationProjection : LegalModel.EnumerationProjection congressRevocation :=
   { relation := .authority,
@@ -154,8 +149,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     [(.decide,.appointment),(.decide,.removal)]⟩
 
 @[legal_model] def personnelMapping : LegalModel.EnumerationMapping personnelPowers :=
-  ⟨[("依照法律规定的权限决定国家机关工作人员的任免",[(.decide,.appointment),(.decide,.removal)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("依照法律规定的权限决定国家机关工作人员的任免",[(.decide,.appointment),(.decide,.removal)])] }
 
 @[norm_projection] def personnelProjection : LegalModel.EnumerationProjection personnelPowers :=
   { relation := .authority,
@@ -171,8 +165,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     [(.remove,.upperDeputy),(.electReplacement,.upperDeputy)]⟩
 
 @[legal_model] def upperDeputyMapping : LegalModel.EnumerationMapping upperDeputyPowers :=
-  ⟨[("在本级人民代表大会闭会期间，罢免和补选上一级人民代表大会的个别代表",[(.remove,.upperDeputy),(.electReplacement,.upperDeputy)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("在本级人民代表大会闭会期间，罢免和补选上一级人民代表大会的个别代表",[(.remove,.upperDeputy),(.electReplacement,.upperDeputy)])] }
 
 @[norm_projection] def upperDeputyProjection : LegalModel.EnumerationProjection upperDeputyPowers :=
   { relation := .authority,

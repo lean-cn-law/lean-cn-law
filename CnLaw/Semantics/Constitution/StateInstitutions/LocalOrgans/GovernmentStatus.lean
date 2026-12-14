@@ -23,8 +23,8 @@ open CnLaw.Semantics.Constitution.LocalOrgans.Personnel
   ⟨localGovernmentClass.reading,[.executiveOfLocalCongress,.localAdministration]⟩
 
 @[legal_model] def governmentStatusMapping : LegalModel.EnumerationMapping governmentStatus :=
-  ⟨[("是地方各级国家权力机关的执行机关",[.executiveOfLocalCongress]),
-    ("是地方各级国家行政机关",[.localAdministration])],by decide,by decide,by decide,by decide⟩
+  { entries := [("是地方各级国家权力机关的执行机关",[.executiveOfLocalCongress]),
+    ("是地方各级国家行政机关",[.localAdministration])] }
 
 @[norm_projection] def governmentStatusProjection : LegalModel.EnumerationProjection governmentStatus :=
   { relation := .composition, actor := "地方各级人民政府"
@@ -51,9 +51,8 @@ open CnLaw.Semantics.Constitution.LocalOrgans.Personnel
    [.governor,.mayor,.countyHead,.districtHead,.townshipHead,.townHead]⟩
 
 @[legal_model] def responsibleOfficesMapping : LegalModel.EnumerationMapping responsibleOffices :=
-  ⟨[("实行省长",[.governor]),("市长",[.mayor]),("县长",[.countyHead]),
-    ("区长",[.districtHead]),("乡长",[.townshipHead]),("镇长负责制",[.townHead])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("实行省长",[.governor]),("市长",[.mayor]),("县长",[.countyHead]),
+    ("区长",[.districtHead]),("乡长",[.townshipHead]),("镇长负责制",[.townHead])] }
 
 @[norm_projection] def responsibleOfficesProjection : LegalModel.EnumerationProjection responsibleOffices :=
   { relation := .other, actor := "地方各级人民政府", prerequisites := []
@@ -63,7 +62,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans.Personnel
   ⟨responsibleOffices.reading,[localGovernmentType]⟩
 
 @[legal_model] def responsibilityActorMapping : LegalModel.EnumerationMapping responsibilityActor :=
-  ⟨[("地方各级人民政府",[localGovernmentType])],by decide,by decide,by decide,by decide⟩
+  { entries := [("地方各级人民政府",[localGovernmentType])] }
 
 @[legal_model, legal_organization_use] def responsibilityActorRefs :
     OrganizationReferences responsibilityActorMapping := ⟨fun kind => some (.organizationType kind)⟩
@@ -89,8 +88,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans.Personnel
     [.sameLevelCongress]⟩
 
 @[legal_model] def termCorrespondenceMapping : LegalModel.EnumerationMapping termCorrespondence :=
-  ⟨[("每届任期同本级人民代表大会每届任期相同",[.sameLevelCongress])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("每届任期同本级人民代表大会每届任期相同",[.sameLevelCongress])] }
 
 @[norm_projection] def termCorrespondenceProjection : LegalModel.EnumerationProjection termCorrespondence :=
   { relation := .other, actor := "地方各级人民政府"
@@ -100,7 +98,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans.Personnel
   ⟨termCorrespondence.reading,[localGovernmentType]⟩
 
 @[legal_model] def termActorMapping : LegalModel.EnumerationMapping termActor :=
-  ⟨[("地方各级人民政府",[localGovernmentType])],by decide,by decide,by decide,by decide⟩
+  { entries := [("地方各级人民政府",[localGovernmentType])] }
 
 @[legal_model, legal_organization_use] def termActorRefs :
     OrganizationReferences termActorMapping := ⟨fun kind => some (.organizationType kind)⟩

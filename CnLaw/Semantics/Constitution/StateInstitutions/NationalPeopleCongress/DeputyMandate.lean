@@ -44,11 +44,7 @@ attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Condu
   CnLaw.LegalModel.mk speechVoteBinding.reading [.speech,.vote]
 
 @[legal_model] def protectedConductMapping : CnLaw.LegalModel.EnumerationMapping protectedConduct :=
-  { entries := [("发言",[.speech]), ("表决",[.vote])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("发言",[.speech]), ("表决",[.vote])] }
 
 
 /-! ## 第76条：代表的法定义务 -/
@@ -78,11 +74,7 @@ attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Condu
      scopeNote := "协助实施的活动场合须另核。" }, [.observeConstitutionAndLaw,.preserveStateSecrets,.assistImplementation]⟩
 
 @[legal_model] def deputyDutiesFirstMapping : CnLaw.LegalModel.EnumerationMapping deputyDutiesFirst :=
-  { entries := [("模范地遵守宪法和法律",[.observeConstitutionAndLaw]), ("保守国家秘密",[.preserveStateSecrets]), ("协助宪法和法律的实施",[.assistImplementation])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("模范地遵守宪法和法律",[.observeConstitutionAndLaw]), ("保守国家秘密",[.preserveStateSecrets]), ("协助宪法和法律的实施",[.assistImplementation])] }
 
 @[legal_model] def deputyDutiesSecond : CnLaw.LegalModel (List Duty) :=
   ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 76) "2" "全国人民代表大会代表应当同原选举单位和人民保持密切的联系，听取和反映人民的意见和要求，努力为人民服务。"), methods := [.literal]
@@ -90,11 +82,7 @@ attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Condu
      scopeNote := "针对代表身份及具体义务，不能移入第一款活动范围限制。" }, [.contactElectingUnit,.contactPeople,.hearViewsAndRequests,.conveyViewsAndRequests,.striveToServe]⟩
 
 @[legal_model] def deputyDutiesSecondMapping : CnLaw.LegalModel.EnumerationMapping deputyDutiesSecond :=
-  { entries := [("同原选举单位和人民保持密切的联系",[.contactElectingUnit,.contactPeople]), ("听取和反映人民的意见和要求",[.hearViewsAndRequests,.conveyViewsAndRequests]), ("努力为人民服务",[.striveToServe])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("同原选举单位和人民保持密切的联系",[.contactElectingUnit,.contactPeople]), ("听取和反映人民的意见和要求",[.hearViewsAndRequests,.conveyViewsAndRequests]), ("努力为人民服务",[.striveToServe])] }
 
 
 /-! ## 第77条：原选举单位监督及依法罢免 -/
@@ -126,7 +114,7 @@ attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Condu
     [.deputy]⟩
 
 @[legal_model] def supervisedPartyMapping : CnLaw.LegalModel.EnumerationMapping supervisedParty :=
-  ⟨[("全国人民代表大会代表",[.deputy])],by decide,by decide,by decide,by decide⟩
+  { entries := [("全国人民代表大会代表",[.deputy])] }
 
 @[norm_projection] def supervisedPartyProjection : CnLaw.LegalModel.EnumerationProjection supervisedParty :=
   { relation := .duty, focus := .subject "受原选举单位的监督"
@@ -137,7 +125,7 @@ attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Condu
   ⟨supervisedParty.reading,[(.supervise,.originalElectingUnit)]⟩
 
 @[legal_model] def supervisionRelationMapping : CnLaw.LegalModel.EnumerationMapping supervisionRelation :=
-  ⟨[("受原选举单位的监督",[(.supervise,.originalElectingUnit)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("受原选举单位的监督",[(.supervise,.originalElectingUnit)])] }
 
 @[norm_projection] def supervisionRelationProjection : CnLaw.LegalModel.EnumerationProjection supervisionRelation :=
   { relation := .duty, actor := "全国人民代表大会代表"
@@ -151,7 +139,7 @@ attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Condu
     [.originalElectingUnit]⟩
 
 @[legal_model] def recallPartyMapping : CnLaw.LegalModel.EnumerationMapping recallParty :=
-  ⟨[("原选举单位",[.originalElectingUnit])],by decide,by decide,by decide,by decide⟩
+  { entries := [("原选举单位",[.originalElectingUnit])] }
 
 @[norm_projection] def recallPartyProjection : CnLaw.LegalModel.EnumerationProjection recallParty :=
   { relation := .authority,
@@ -165,8 +153,7 @@ attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Condu
   ⟨recallParty.reading,[.lawfulProcedure,.electedByUnit]⟩
 
 @[legal_model] def recallRequirementsMapping : CnLaw.LegalModel.EnumerationMapping recallRequirements :=
-  ⟨[("有权依照法律规定的程序",[.lawfulProcedure]),("罢免本单位选出的代表",[.electedByUnit])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("有权依照法律规定的程序",[.lawfulProcedure]),("罢免本单位选出的代表",[.electedByUnit])] }
 
 @[norm_projection] def recallRequirementsProjection : CnLaw.LegalModel.EnumerationProjection recallRequirements :=
   { relation := .authority, actor := "原选举单位"
@@ -182,7 +169,7 @@ attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Condu
   ⟨recallParty.reading,[(.recall,.deputy)]⟩
 
 @[legal_model] def recallActionMapping : CnLaw.LegalModel.EnumerationMapping recallAction :=
-  ⟨[("罢免本单位选出的代表",[(.recall,.deputy)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("罢免本单位选出的代表",[(.recall,.deputy)])] }
 
 @[norm_projection] def recallActionProjection : CnLaw.LegalModel.EnumerationProjection recallAction :=
   { relation := .authority, actor := "原选举单位"
@@ -218,11 +205,7 @@ attribute [legal_auxiliary "不属于第78条两个明列法定事项"] Statutor
   CnLaw.LegalModel.mk statutoryOrganizationModelBinding.reading [.organization,.workingProcedure]
 
 @[legal_model] def statutorySubjectMapping : CnLaw.LegalModel.EnumerationMapping statutorySubjects :=
-  { entries := [("组织",[.organization]), ("工作程序",[.workingProcedure])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("组织",[.organization]), ("工作程序",[.workingProcedure])] }
 
 
 /-- 同一法定保留覆盖两个主体与两项事项，语法所属“的”明确作用于
@@ -231,8 +214,7 @@ attribute [legal_auxiliary "不属于第78条两个明列法定事项"] Statutor
   ⟨statutoryOrganizationModelBinding.reading,[npcOrgId,npcscOrgId]⟩
 
 @[legal_model] def statutoryActorsMapping : CnLaw.LegalModel.EnumerationMapping statutoryActors :=
-  ⟨[("全国人民代表大会和全国人民代表大会常务委员会的",[npcOrgId,npcscOrgId])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("全国人民代表大会和全国人民代表大会常务委员会的",[npcOrgId,npcscOrgId])] }
 
 @[legal_model, legal_organization_use] def statutoryActorsRefs :
     OrganizationReferences statutoryActorsMapping := ⟨fun id => some (.organization id)⟩
@@ -243,8 +225,7 @@ attribute [legal_auxiliary "不属于第78条两个明列法定事项"] Statutor
     decode := fun text => statutoryActorsMapping.decode (text ++ "的"), auditModelOmissions := true }
 
 @[legal_model] def statutoryReservationMapping : CnLaw.LegalModel.EnumerationMapping statutorySubjects :=
-  ⟨[("组织和工作程序由法律规定",[.organization,.workingProcedure])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("组织和工作程序由法律规定",[.organization,.workingProcedure])] }
 
 @[norm_projection] def statutoryReservationProjection : CnLaw.LegalModel.EnumerationProjection statutorySubjects :=
   { relation := .other

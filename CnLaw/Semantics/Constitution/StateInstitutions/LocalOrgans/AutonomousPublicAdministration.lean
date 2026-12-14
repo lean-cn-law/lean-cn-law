@@ -39,7 +39,7 @@ open CnLaw.Semantics.OrganizationAuthority
   ] (namedProjections := [(.amended2018,"publicSecurityForceBinding")])
 
 @[legal_model, legal_versioned_mapping publicSecurityForceVersions] def publicSecurityForceMapping : LegalModel.EnumerationMapping publicSecurityForceBinding :=
-  ⟨[("公安部队",[autonomousPublicSecurityForceType])],by decide,by decide,by decide,by decide⟩
+  { entries := [("公安部队",[autonomousPublicSecurityForceType])] }
 
 @[norm_projection] def publicSecurityForceHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels publicSecurityForceVersions.rules
@@ -102,8 +102,7 @@ open CnLaw.Semantics.OrganizationAuthority
   ] (namedProjections := [(.amended2018,"supportMeansBinding")])
 
 @[legal_model, legal_versioned_mapping supportMeansVersions] def supportMeansMapping : LegalModel.EnumerationMapping supportMeansBinding :=
-  ⟨[("财政",[.finance]),("物资",[.materials]),("技术",[.technology]),("等方面",[.otherBasis])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("财政",[.finance]),("物资",[.materials]),("技术",[.technology]),("等方面",[.otherBasis])] }
 
 @[norm_projection] def supportMeansHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels supportMeansVersions.rules
@@ -145,8 +144,7 @@ open CnLaw.Semantics.OrganizationAuthority
   ] (namedProjections := [(.amended2018,"traineesBinding")])
 
 @[legal_model, legal_versioned_mapping traineesVersions] def traineesMapping : LegalModel.EnumerationMapping traineesBinding :=
-  ⟨[("各级干部",[.cadre]),("各种专业人才",[.professional]),("技术工人",[.skilledWorker])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("各级干部",[.cadre]),("各种专业人才",[.professional]),("技术工人",[.skilledWorker])] }
 
 @[norm_projection] def traineesHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels traineesVersions.rules

@@ -79,11 +79,7 @@ def localEstablishmentReading : CnLaw.Interpretation.Reading CnLaw.LawSource.Sou
      scopeNote := "仅本款所列单位与机关。" }, (establishmentPairs unitsInFirstParagraph)⟩
 
 @[legal_model] def ordinaryEstablishmentMapping : CnLaw.LegalModel.EnumerationMapping ordinaryEstablishmentPairs :=
-  { entries := [("省",[(.province,.congress),(.province,.government)]), ("直辖市",[(.municipality,.congress),(.municipality,.government)]), ("县",[(.county,.congress),(.county,.government)]), ("市",[(.city,.congress),(.city,.government)]), ("市辖区",[(.municipalDistrict,.congress),(.municipalDistrict,.government)]), ("乡",[(.township,.congress),(.township,.government)]), ("民族乡",[(.ethnicTownship,.congress),(.ethnicTownship,.government)]), ("镇",[(.town,.congress),(.town,.government)])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("省",[(.province,.congress),(.province,.government)]), ("直辖市",[(.municipality,.congress),(.municipality,.government)]), ("县",[(.county,.congress),(.county,.government)]), ("市",[(.city,.congress),(.city,.government)]), ("市辖区",[(.municipalDistrict,.congress),(.municipalDistrict,.government)]), ("乡",[(.township,.congress),(.township,.government)]), ("民族乡",[(.ethnicTownship,.congress),(.ethnicTownship,.government)]), ("镇",[(.town,.congress),(.town,.government)])] }
 
 @[legal_model] def autonomousEstablishmentPairs : CnLaw.LegalModel (List (Unit × Organ)) :=
   ⟨{ source := (constitutionFamily.source .amended2018 95 "3" "自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。"), methods := [.literal]
@@ -91,11 +87,7 @@ def localEstablishmentReading : CnLaw.Interpretation.Reading CnLaw.LawSource.Sou
      scopeNote := "具体自治机关的法律性质及组成另查。" }, (establishmentPairs autonomousUnits)⟩
 
 @[legal_model] def autonomousEstablishmentMapping : CnLaw.LegalModel.EnumerationMapping autonomousEstablishmentPairs :=
-  { entries := [("自治区",[(.autonomousRegion,.autonomousOrgan)]), ("自治州",[(.autonomousPrefecture,.autonomousOrgan)]), ("自治县",[(.autonomousCounty,.autonomousOrgan)])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("自治区",[(.autonomousRegion,.autonomousOrgan)]), ("自治州",[(.autonomousPrefecture,.autonomousOrgan)]), ("自治县",[(.autonomousCounty,.autonomousOrgan)])] }
 
 
 /-- 从已绑定的单位—机关配对解码原文单位，不另维护硬编码名称表。 -/
@@ -124,11 +116,7 @@ def localOrganizationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.Sour
      scopeNote := "不推定其他法律事项。" }, ([Organ.congress,.government].flatMap (fun o => (statutoryMatters o).map (fun m => (o,m))))⟩
 
 @[legal_model] def ordinaryMattersMapping : CnLaw.LegalModel.EnumerationMapping ordinaryStatutoryMatters :=
-  { entries := [("地方各级人民代表大会和地方各级人民政府的组织",[(.congress,.organization),(.government,.organization)])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("地方各级人民代表大会和地方各级人民政府的组织",[(.congress,.organization),(.government,.organization)])] }
 
 @[legal_model] def autonomousStatutoryMatters : CnLaw.LegalModel (List (Organ × Matter)) :=
   ⟨{ source := autonomousEstablishmentPairs.reading.source, methods := [.literal]
@@ -136,11 +124,7 @@ def localOrganizationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.Sour
      scopeNote := "不推定具体制度内容。" }, ((statutoryMatters .autonomousOrgan).map (fun m => (.autonomousOrgan,m)))⟩
 
 @[legal_model] def autonomousMattersMapping : CnLaw.LegalModel.EnumerationMapping autonomousStatutoryMatters :=
-  { entries := [("自治机关的组织和工作",[(.autonomousOrgan,.organization),(.autonomousOrgan,.work)])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("自治机关的组织和工作",[(.autonomousOrgan,.organization),(.autonomousOrgan,.work)])] }
 
 @[legal_model] def autonomousPrincipleSectionBinding : CnLaw.LegalModel (List Nat) :=
   ⟨{ source := autonomousEstablishmentPairs.reading.source, methods := [.literal]
@@ -148,11 +132,7 @@ def localOrganizationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.Sour
      scopeNote := "仅表示所引节号，不推定权限。" }, autonomousPrincipleSections⟩
 
 @[legal_model] def autonomousPrincipleSectionMapping : CnLaw.LegalModel.EnumerationMapping autonomousPrincipleSectionBinding :=
-  { entries := [("第三章第五节、第六节",[5,6])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("第三章第五节、第六节",[5,6])] }
 
 
 /-! ### 模型回归 -/
@@ -212,11 +192,7 @@ def standingCommitteeReading : CnLaw.Interpretation.Reading CnLaw.LawSource.Sour
 attribute [legal_auxiliary "县级以下不在第96条县级以上的明列层级范围内"] Level.belowCounty
 
 @[legal_model] def standingCommitteeScopeMapping : CnLaw.LegalModel.EnumerationMapping standingCommitteeScope :=
-  { entries := [("县级以上",[.county,.aboveCounty])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("县级以上",[.county,.aboveCounty])] }
 
 @[legal_model] def standingCommitteeOrganBinding : CnLaw.LegalModel (List Organ) :=
   ⟨{ source := standingCommitteeReading.source, methods := [.literal]
@@ -224,11 +200,7 @@ attribute [legal_auxiliary "县级以下不在第96条县级以上的明列层�
      scopeNote := "目标机关类别不证明已设立。" }, [.standingCommittee]⟩
 
 @[legal_model] def standingCommitteeOrganMapping : CnLaw.LegalModel.EnumerationMapping standingCommitteeOrganBinding :=
-  { entries := [("设立常务委员会",[.standingCommittee])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("设立常务委员会",[.standingCommittee])] }
 
 
 /-! ### 模型回归 -/

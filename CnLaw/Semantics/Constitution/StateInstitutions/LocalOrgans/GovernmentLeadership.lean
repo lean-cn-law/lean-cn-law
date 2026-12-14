@@ -40,12 +40,11 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     (.revoke,.unsuitableDecision localGovernmentDepartmentType),(.revoke,.unsuitableDecision localGovernmentType)]⟩
 
 @[legal_model] def leadershipPowersMapping : LegalModel.EnumerationMapping leadershipPowers :=
-  ⟨[("领导所属各工作部门和下级人民政府的工作",
+  { entries := [("领导所属各工作部门和下级人民政府的工作",
     [(.lead,.work localGovernmentDepartmentType),(.lead,.work localGovernmentType)]),
     ("有权改变或者撤销所属各工作部门和下级人民政府的不适当的决定",
      [(.change,.unsuitableDecision localGovernmentDepartmentType),(.change,.unsuitableDecision localGovernmentType),
-      (.revoke,.unsuitableDecision localGovernmentDepartmentType),(.revoke,.unsuitableDecision localGovernmentType)])],
-    by decide,by decide,by decide,by decide⟩
+      (.revoke,.unsuitableDecision localGovernmentDepartmentType),(.revoke,.unsuitableDecision localGovernmentType)])] }
 
 @[legal_model] def targetRef (value : Action × Target) : Option OrgRef :=
   match value.2 with
@@ -64,8 +63,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨localGovernmentDepartment.reading,standingCommitteeScope.expected.map (fun l => (l,localGovernmentType))⟩
 
 @[legal_model] def governmentScopeMapping : LegalModel.EnumerationMapping governmentScope :=
-  ⟨[("县级以上的地方各级人民政府",[(.county,localGovernmentType),(.aboveCounty,localGovernmentType)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("县级以上的地方各级人民政府",[(.county,localGovernmentType),(.aboveCounty,localGovernmentType)])] }
 
 @[legal_model, legal_organization_use] def governmentScopeRefs :
     OrganizationReferences governmentScopeMapping := ⟨fun pair => some (.organizationType pair.2)⟩

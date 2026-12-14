@@ -61,11 +61,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-- 明列三类职务及其数量读法以各子款原文为依据；单数主席不是补写“一人”。 -/
 @[legal_model] def compositionMapping : CnLaw.LegalModel.EnumerationMapping compositionBinding :=
   { entries := [("主席，",[(.chair,.one)]), ("副主席若干人",[(.viceChair,.several)]),
-      ("委员若干人",[(.member,.several)])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+      ("委员若干人",[(.member,.several)])] }
 
 /-- 真实组成核验只声明本条实际词义；抽取可省去主席后的逗号。
 漏项、错配、换序等一般行为由通用核验回归覆盖，不为本条另造反例。 -/
@@ -135,28 +131,20 @@ attribute [legal_auxiliary "用于区别本条未列的报告工作义务，不�
    expressDuties⟩
 
 @[legal_model] def responsibilityMapping : CnLaw.LegalModel.EnumerationMapping responsibilityBinding :=
-  { entries := [("全国人民代表大会和", [npcOrgId]), ("全国人民代表大会常务委员会", [npcscOrgId])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("全国人民代表大会和", [npcOrgId]), ("全国人民代表大会常务委员会", [npcscOrgId])] }
 
 @[legal_model] def dutyBinding : CnLaw.LegalModel (List Duty) :=
   CnLaw.LegalModel.mk militaryAccountabilityModelBinding.reading
     (expressDuties .militaryChair npcOrgId)
 @[legal_model] def dutyMapping : CnLaw.LegalModel.EnumerationMapping dutyBinding :=
-  { entries := [("负责", [.responsibility])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("负责", [.responsibility])] }
 
 /-- 负责主体为中央军委主席这一具体职务，不是中央军委整体。 -/
 @[legal_model] def accountabilityOffice : LegalModel (List Personnel.Office) :=
   ⟨responsibilityBinding.reading,[responsibleOffice]⟩
 
 @[legal_model] def accountabilityOfficeMapping : LegalModel.EnumerationMapping accountabilityOffice :=
-  ⟨[("中央军事委员会主席",[.militaryChair])],by decide,by decide,by decide,by decide⟩
+  { entries := [("中央军事委员会主席",[.militaryChair])] }
 
 @[norm_projection] def accountabilityOfficeProjection : LegalModel.EnumerationProjection accountabilityOffice :=
   { relation := .duty
@@ -173,9 +161,8 @@ attribute [legal_auxiliary "用于区别本条未列的报告工作义务，不�
    (answerableTo responsibleOffice).flatMap (fun id => (expressDuties responsibleOffice id).map (fun duty => (id,duty)))⟩
 
 @[legal_model] def accountabilityRelationsMapping : LegalModel.EnumerationMapping accountabilityRelations :=
-  ⟨[("对全国人民代表大会和全国人民代表大会常务委员会负责",
-    [(npcOrgId,.responsibility),(npcscOrgId,.responsibility)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("对全国人民代表大会和全国人民代表大会常务委员会负责",
+    [(npcOrgId,.responsibility),(npcscOrgId,.responsibility)])] }
 
 @[legal_model, legal_organization_use] def accountabilityRelationRefs :
     CnLaw.Organization.OrganizationReferences accountabilityRelationsMapping := ⟨fun pair => some (.organization pair.1)⟩
@@ -209,8 +196,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨militaryLeadershipModelBinding.reading,[(.lead,StateInstitutions.armedForcesType)]⟩
 
 @[legal_model] def militaryLeadershipRelationMapping : CnLaw.LegalModel.EnumerationMapping militaryLeadershipRelation :=
-  ⟨[("领导全国武装力量",[(.lead,StateInstitutions.armedForcesType)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("领导全国武装力量",[(.lead,StateInstitutions.armedForcesType)])] }
 
 @[norm_projection] def militaryLeadershipRelationProjection : CnLaw.LegalModel.EnumerationProjection militaryLeadershipRelation :=
   { relation := .authority, actor := "中华人民共和国中央军事委员会"
@@ -221,8 +207,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨militaryLeadershipModelBinding.reading,[centralMilitaryCommissionOrgId]⟩
 
 @[legal_model] def militaryLeadershipActorMapping : CnLaw.LegalModel.EnumerationMapping militaryLeadershipActor :=
-  ⟨[("中华人民共和国中央军事委员会",[centralMilitaryCommissionOrgId])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("中华人民共和国中央军事委员会",[centralMilitaryCommissionOrgId])] }
 
 @[norm_projection] def militaryLeadershipActorProjection : CnLaw.LegalModel.EnumerationProjection militaryLeadershipActor :=
   { relation := .authority, focus := .subject "领导全国武装力量"
@@ -230,8 +215,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     decode := militaryLeadershipActorMapping.decode }
 
 @[legal_model] def militaryCompositionHeadingMapping : LegalModel.EnumerationMapping compositionBinding :=
-  ⟨[("中央军事委员会由下列人员组成",[(.chair,.one),(.viceChair,.several),(.member,.several)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("中央军事委员会由下列人员组成",[(.chair,.one),(.viceChair,.several),(.member,.several)])] }
 
 @[legal_model] def militarySeatChair : CnLaw.LegalModel (List  (Seat × NumberSpecified)) :=
   ⟨{ source := constitutionFamily.source .amended2018 93 "3" "主席，", methods := [.literal]
@@ -239,8 +223,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
      scopeNote := "不推定实际任职或具体人数。" },[(.chair,.one)]⟩
 
 @[legal_model] def militarySeatChairMapping : CnLaw.LegalModel.EnumerationMapping militarySeatChair :=
-  ⟨[("主席",[(.chair,.one)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("主席",[(.chair,.one)])] }
 
 @[norm_projection] def militarySeatChairProjection : CnLaw.LegalModel.EnumerationProjection militarySeatChair :=
   { relation := .composition, actor := "中央军事委员会组成人员"
@@ -253,8 +236,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
      scopeNote := "不推定实际任职或具体人数。" },[(.viceChair,.several)]⟩
 
 @[legal_model] def militarySeatViceChairMapping : CnLaw.LegalModel.EnumerationMapping militarySeatViceChair :=
-  ⟨[("副主席若干人",[(.viceChair,.several)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("副主席若干人",[(.viceChair,.several)])] }
 
 @[norm_projection] def militarySeatViceChairProjection : CnLaw.LegalModel.EnumerationProjection militarySeatViceChair :=
   { relation := .composition, actor := "中央军事委员会组成人员"
@@ -267,8 +249,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
      scopeNote := "不推定实际任职或具体人数。" },[(.member,.several)]⟩
 
 @[legal_model] def militarySeatMemberMapping : CnLaw.LegalModel.EnumerationMapping militarySeatMember :=
-  ⟨[("委员若干人",[(.member,.several)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("委员若干人",[(.member,.several)])] }
 
 @[norm_projection] def militarySeatMemberProjection : CnLaw.LegalModel.EnumerationProjection militarySeatMember :=
   { relation := .composition, actor := "中央军事委员会组成人员"
@@ -279,8 +260,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨militaryChairResponsibilityModelBinding.reading,[(centralMilitaryCommissionOrgId,responsibleOffice)]⟩
 
 @[legal_model] def militaryChairResponsibilityMapping : CnLaw.LegalModel.EnumerationMapping militaryChairResponsibility :=
-  ⟨[("中央军事委员会实行主席负责制",[(centralMilitaryCommissionOrgId,.militaryChair)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("中央军事委员会实行主席负责制",[(centralMilitaryCommissionOrgId,.militaryChair)])] }
 
 @[norm_projection] def militaryChairResponsibilityProjection : CnLaw.LegalModel.EnumerationProjection militaryChairResponsibility :=
   { relation := .other, actor := "中央军事委员会"
@@ -294,8 +274,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨militaryTermModelBinding.reading,[(npcOrgId,.equalCongressTerm)]⟩
 
 @[legal_model] def militaryTermEqualityMapping : CnLaw.LegalModel.EnumerationMapping militaryTermEquality :=
-  ⟨[("中央军事委员会每届任期同全国人民代表大会每届任期相同",[(npcOrgId,.equalCongressTerm)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("中央军事委员会每届任期同全国人民代表大会每届任期相同",[(npcOrgId,.equalCongressTerm)])] }
 
 @[norm_projection] def militaryTermEqualityProjection : CnLaw.LegalModel.EnumerationProjection militaryTermEquality :=
   { relation := .other, actor := "中央军事委员会"

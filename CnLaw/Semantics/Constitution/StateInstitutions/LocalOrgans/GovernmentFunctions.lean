@@ -43,7 +43,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
      (.train,.administrativeStaff),(.assess,.administrativeStaff),(.reward,.administrativeStaff),(.discipline,.administrativeStaff)]⟩
 
 @[legal_model] def countyPowersMapping : LegalModel.EnumerationMapping countyPowers :=
-  ⟨[("管理本行政区域内的经济",[(.manage,.sector .economy)]),("教育",[(.manage,.sector .education)]),
+  { entries := [("管理本行政区域内的经济",[(.manage,.sector .economy)]),("教育",[(.manage,.sector .education)]),
     ("科学",[(.manage,.sector .science)]),("文化",[(.manage,.sector .culture)]),
     ("卫生",[(.manage,.sector .health)]),("体育事业",[(.manage,.sector .sports)]),
     ("城乡建设事业和财政",[(.manage,.sector .urbanRuralConstruction),(.manage,.sector .finance)]),
@@ -53,8 +53,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     ("发布决定和命令",[(.issue,.decision),(.issue,.order)]),
     ("任免",[(.appoint,.administrativeStaff),(.remove,.administrativeStaff)]),
     ("培训",[(.train,.administrativeStaff)]),
-    ("考核和奖惩行政工作人员",[(.assess,.administrativeStaff),(.reward,.administrativeStaff),(.discipline,.administrativeStaff)])],
-    by decide,by decide,by decide,by decide⟩
+    ("考核和奖惩行政工作人员",[(.assess,.administrativeStaff),(.reward,.administrativeStaff),(.discipline,.administrativeStaff)])] }
 
 @[norm_projection] def countyPowersProjection : LegalModel.EnumerationProjection countyPowers :=
   { relation := .authority, actor := "县级以上地方各级人民政府"
@@ -71,9 +70,8 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨countyPowers.reading,standingCommitteeScope.expected.map (fun level => (level,localGovernmentType))⟩
 
 @[legal_model] def countyActorsMapping : LegalModel.EnumerationMapping countyActors :=
-  ⟨[("县级以上地方各级人民政府依照法律规定的权限",
-    [(.county,localGovernmentType),(.aboveCounty,localGovernmentType)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("县级以上地方各级人民政府依照法律规定的权限",
+    [(.county,localGovernmentType),(.aboveCounty,localGovernmentType)])] }
 
 @[legal_model, legal_organization_use] def countyActorRefs :
     OrganizationReferences countyActorsMapping := ⟨fun pair => some (.organizationType pair.2)⟩
@@ -122,10 +120,9 @@ open CnLaw.Semantics.Shared.ActionVocabulary
      (.execute,.upperAdministrativeOrder),(.manage,.localAdministration)]⟩
 
 @[legal_model] def townshipPowersMapping : LegalModel.EnumerationMapping townshipPowers :=
-  ⟨[("执行本级人民代表大会的决议和上级国家行政机关的决定和命令",
+  { entries := [("执行本级人民代表大会的决议和上级国家行政机关的决定和命令",
        [(.execute,.localCongressResolution),(.execute,.upperAdministrativeDecision),(.execute,.upperAdministrativeOrder)]),
-    ("管理本行政区域内的行政工作",[(.manage,.localAdministration)])],
-    by decide,by decide,by decide,by decide⟩
+    ("管理本行政区域内的行政工作",[(.manage,.localAdministration)])] }
 
 @[norm_projection] def townshipPowersProjection : LegalModel.EnumerationProjection townshipPowers :=
   { relation := .duty, actor := "乡、民族乡、镇的人民政府"
@@ -137,7 +134,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨townshipPowers.reading,[.township,.ethnicTownship,.town]⟩
 
 @[legal_model] def townshipActorsMapping : LegalModel.EnumerationMapping townshipActors :=
-  ⟨[("乡、民族乡、镇的人民政府",[.township,.ethnicTownship,.town])],by decide,by decide,by decide,by decide⟩
+  { entries := [("乡、民族乡、镇的人民政府",[.township,.ethnicTownship,.town])] }
 
 @[norm_projection] def townshipActorsProjection : LegalModel.EnumerationProjection townshipActors :=
   { relation := .duty
@@ -172,10 +169,9 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     townshipActors.expected.flatMap (fun u => [(u,.establishment),(u,.territorialDivision)])⟩
 
 @[legal_model] def districtDecisionsMapping : LegalModel.EnumerationMapping districtDecisions :=
-  ⟨[("决定乡、民族乡、镇的建置和区域划分",
+  { entries := [("决定乡、民族乡、镇的建置和区域划分",
     [(.township,.establishment),(.township,.territorialDivision),(.ethnicTownship,.establishment),
-     (.ethnicTownship,.territorialDivision),(.town,.establishment),(.town,.territorialDivision)])],
-    by decide,by decide,by decide,by decide⟩
+     (.ethnicTownship,.territorialDivision),(.town,.establishment),(.town,.territorialDivision)])] }
 
 @[norm_projection] def districtDecisionsProjection : LegalModel.EnumerationProjection districtDecisions :=
   { relation := .authority, actor := "省、直辖市的人民政府"
@@ -185,7 +181,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨districtDecisions.reading,[.province,.municipality]⟩
 
 @[legal_model] def districtDecisionActorsMapping : LegalModel.EnumerationMapping districtDecisionActors :=
-  ⟨[("省、直辖市的人民政府",[.province,.municipality])],by decide,by decide,by decide,by decide⟩
+  { entries := [("省、直辖市的人民政府",[.province,.municipality])] }
 
 @[norm_projection] def districtDecisionActorsProjection : LegalModel.EnumerationProjection districtDecisionActors :=
   { relation := .authority

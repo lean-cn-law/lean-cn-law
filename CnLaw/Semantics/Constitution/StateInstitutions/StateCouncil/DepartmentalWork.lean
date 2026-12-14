@@ -47,11 +47,7 @@ body、head 与 meeting 必须匹配，实际事项还须为本部门重大问�
    [StateCouncil.Body.ministry,.commission].map StateCouncil.responsibleOffice⟩
 
 @[legal_model] def departmentalHeadsMapping : CnLaw.LegalModel.EnumerationMapping departmentalHeadsBinding :=
-  { entries := [("各部部长",[.minister]), ("各委员会主任",[.commissionDirector])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("各部部长",[.minister]), ("各委员会主任",[.commissionDirector])] }
 
 
 @[legal_model] def departmentMeetingsModelBinding : CnLaw.LegalModel (StateCouncil.Body → Personnel.Office → DepartmentMeeting → FactStatus → FactStatus) :=
@@ -64,11 +60,7 @@ body、head 与 meeting 必须匹配，实际事项还须为本部门重大问�
   CnLaw.LegalModel.mk departmentMeetingsModelBinding.reading [.ministry,.commission,.commissionAffairs]
 
 @[legal_model] def departmentMeetingMapping : CnLaw.LegalModel.EnumerationMapping departmentMeetingTypes :=
-  { entries := [("部务会议",[.ministry]), ("委员会会议",[.commission]), ("委务会议",[.commissionAffairs])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("部务会议",[.ministry]), ("委员会会议",[.commission]), ("委务会议",[.commissionAffairs])] }
 
 
 /-! ## 第90条第2款：部门发文权限与依据 -/
@@ -112,11 +104,7 @@ body、head 与 meeting 必须匹配，实际事项还须为本部门重大问�
   CnLaw.LegalModel.mk auditObjectsModelBinding.reading [.councilDepartment,.localGovernment,.stateFinancialInstitution,.enterpriseOrInstitution]
 
 @[legal_model] def auditSubjectsMapping : CnLaw.LegalModel.EnumerationMapping auditSubjects :=
-  { entries := [("国务院各部门",[.councilDepartment]), ("地方各级政府",[.localGovernment]), ("国家的财政金融机构",[.stateFinancialInstitution]), ("企业事业组织",[.enterpriseOrInstitution])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("国务院各部门",[.councilDepartment]), ("地方各级政府",[.localGovernment]), ("国家的财政金融机构",[.stateFinancialInstitution]), ("企业事业组织",[.enterpriseOrInstitution])] }
 
 /-- 复用已正式绑定的组织类别；其余审计对象仍是本条领域分类，不凭词语生成具体机关。 -/
 @[legal_model, legal_organization_use] def auditSubjectOrganizationRefs : CnLaw.Organization.OrganizationReferences auditSubjectsMapping :=
@@ -129,11 +117,7 @@ body、head 与 meeting 必须匹配，实际事项还须为本部门重大问�
   CnLaw.LegalModel.mk auditObjectsModelBinding.reading [.budgetary,.financial]
 
 @[legal_model] def auditedAccountTypesMapping : CnLaw.LegalModel.EnumerationMapping auditedAccountTypes :=
-  { entries := [("财政收支",[.budgetary]), ("财务收支",[.financial])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("财政收支",[.budgetary]), ("财务收支",[.financial])] }
 
 
 /-! ## 第91条第2款：领导、依法独立与免受干涉 -/
@@ -163,11 +147,7 @@ body、head 与 meeting 必须匹配，实际事项还须为本部门重大问�
   CnLaw.LegalModel.mk auditIndependenceModelBinding.reading protectedFrom
 
 @[legal_model] def auditInterferersMapping : CnLaw.LegalModel.EnumerationMapping auditInterferers :=
-  { entries := [("其他行政机关",[.otherAdministrativeOrgan]), ("社会团体",[.socialGroup]), ("个人",[.person])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("其他行政机关",[.otherAdministrativeOrgan]), ("社会团体",[.socialGroup]), ("个人",[.person])] }
 
 
 /-- 社会团体身份复用宪法既有法源；其他行政机关须与本款的实际审计机关区分。 -/
@@ -199,11 +179,7 @@ body、head 与 meeting 必须匹配，实际事项还须为本部门重大问�
   CnLaw.LegalModel.mk councilReportingModelBinding.reading [.beResponsible,.reportWork]
 
 @[legal_model] def councilAccountabilitiesMapping : CnLaw.LegalModel.EnumerationMapping councilAccountabilities :=
-  { entries := [("负责",[.beResponsible]), ("报告工作",[.reportWork])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("负责",[.beResponsible]), ("报告工作",[.reportWork])] }
 
 
 /-! ## 共享动作概念的本条解释适配
@@ -221,8 +197,7 @@ body、head 与 meeting 必须匹配，实际事项还须为本部门重大问�
 open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 
 @[legal_model] def departmentHeadActorsMapping : CnLaw.LegalModel.EnumerationMapping departmentalHeadsBinding :=
-  ⟨[("国务院各部部长、各委员会主任",[.minister,.commissionDirector])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("国务院各部部长、各委员会主任",[.minister,.commissionDirector])] }
 
 @[norm_projection] def departmentHeadActorsProjection : CnLaw.LegalModel.EnumerationProjection departmentalHeadsBinding :=
   { relation := .duty, focus := .subject "负责本部门的工作；召集和主持部务会议或者委员会会议、委务会议，讨论决定本部门工作的重大问题"
@@ -230,8 +205,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     decode := departmentHeadActorsMapping.decode }
 
 @[legal_model] def departmentMeetingScopeMapping : CnLaw.LegalModel.EnumerationMapping departmentMeetingTypes :=
-  ⟨[("部务会议或者委员会会议、委务会议",[.ministry,.commission,.commissionAffairs])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("部务会议或者委员会会议、委务会议",[.ministry,.commission,.commissionAffairs])] }
 
 @[norm_projection] def departmentMeetingScopeProjection : CnLaw.LegalModel.EnumerationProjection departmentMeetingTypes :=
   { relation := .duty, actor := "国务院各部部长、各委员会主任"
@@ -245,8 +219,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨departmentMeetingsModelBinding.reading,[.beResponsible,.convene,.preside,.deliberate,.decide]⟩
 
 @[legal_model] def departmentWorkActionsMapping : CnLaw.LegalModel.EnumerationMapping departmentWorkActions :=
-  ⟨[("负责本部门的工作",[.beResponsible]), ("召集和主持",[.convene,.preside]), ("讨论决定本部门工作的重大问题",[.deliberate,.decide])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("负责本部门的工作",[.beResponsible]), ("召集和主持",[.convene,.preside]), ("讨论决定本部门工作的重大问题",[.deliberate,.decide])] }
 
 @[norm_projection] def departmentWorkActionsProjection : CnLaw.LegalModel.EnumerationProjection departmentWorkActions :=
   { relation := .duty, actor := "国务院各部部长、各委员会主任"
@@ -262,8 +235,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨departmentIssuingBinding.reading,[.ministry,.commission]⟩
 
 @[legal_model] def departmentIssuingActorsMapping : CnLaw.LegalModel.EnumerationMapping departmentIssuingActors :=
-  ⟨[("各部、各委员会",[.ministry,.commission])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("各部、各委员会",[.ministry,.commission])] }
 
 @[norm_projection] def departmentIssuingActorsProjection : CnLaw.LegalModel.EnumerationProjection departmentIssuingActors :=
   { relation := .authority, focus := .subject "根据法律和国务院的行政法规、决定、命令，在本部门的权限内，发布命令、指示和规章"
@@ -278,8 +250,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨departmentIssuingBinding.reading,[.statute,.councilRegulation,.councilDecision,.councilOrder,.withinDepartment]⟩
 
 @[legal_model] def issuingConditionsMapping : CnLaw.LegalModel.EnumerationMapping issuingConditions :=
-  ⟨[("根据法律和国务院的行政法规、决定、命令",[.statute,.councilRegulation,.councilDecision,.councilOrder]), ("在本部门的权限内",[.withinDepartment])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("根据法律和国务院的行政法规、决定、命令",[.statute,.councilRegulation,.councilDecision,.councilOrder]), ("在本部门的权限内",[.withinDepartment])] }
 
 @[norm_projection] def issuingConditionsProjection : CnLaw.LegalModel.EnumerationProjection issuingConditions :=
   { relation := .authority, actor := "各部、各委员会"
@@ -294,8 +265,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨departmentIssuingBinding.reading,[CouncilAdministration.Instrument.order,.instruction,.rule].map (fun doc => (.publish,doc))⟩
 
 @[legal_model] def departmentIssuedInstrumentsMapping : CnLaw.LegalModel.EnumerationMapping departmentIssuedInstruments :=
-  ⟨[("发布命令、指示和规章",[(.publish,.order),(.publish,.instruction),(.publish,.rule)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("发布命令、指示和规章",[(.publish,.order),(.publish,.instruction),(.publish,.rule)])] }
 
 @[norm_projection] def departmentIssuedInstrumentsProjection : CnLaw.LegalModel.EnumerationProjection departmentIssuedInstruments :=
   { relation := .authority, actor := "各部、各委员会"
@@ -310,14 +280,13 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨auditObjectsModelBinding.reading,[(stateCouncilOrgId,.establish,nationalAuditType)]⟩
 
 @[legal_model] def auditEstablishmentMapping : CnLaw.LegalModel.EnumerationMapping auditEstablishment :=
-  ⟨[("国务院设立审计机关",[(stateCouncilOrgId,.establish,nationalAuditType)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("国务院设立审计机关",[(stateCouncilOrgId,.establish,nationalAuditType)])] }
 
 @[legal_model] def auditedAccountPairs : CnLaw.LegalModel (List (AuditSubject × Accounts)) :=
   ⟨auditObjectsModelBinding.reading,auditSubjects.expected.map (fun subject => (subject,auditedAccounts subject))⟩
 
 @[legal_model] def auditedAccountPairsMapping : CnLaw.LegalModel.EnumerationMapping auditedAccountPairs :=
-  ⟨[("对国务院各部门和地方各级政府的财政收支",[(.councilDepartment,.budgetary),(.localGovernment,.budgetary)]), ("对国家的财政金融机构和企业事业组织的财务收支",[(.stateFinancialInstitution,.financial),(.enterpriseOrInstitution,.financial)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("对国务院各部门和地方各级政府的财政收支",[(.councilDepartment,.budgetary),(.localGovernment,.budgetary)]), ("对国家的财政金融机构和企业事业组织的财务收支",[(.stateFinancialInstitution,.financial),(.enterpriseOrInstitution,.financial)])] }
 
 @[norm_projection] def auditedAccountPairsProjection : CnLaw.LegalModel.EnumerationProjection auditedAccountPairs :=
   { relation := .authority, actor := "国务院审计机关"
@@ -330,8 +299,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨auditObjectsModelBinding.reading,[.supervise]⟩
 
 @[legal_model] def auditSupervisionActionMapping : CnLaw.LegalModel.EnumerationMapping auditSupervisionAction :=
-  ⟨[("进行审计监督",[.supervise])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("进行审计监督",[.supervise])] }
 
 @[norm_projection] def auditSupervisionActionProjection : CnLaw.LegalModel.EnumerationProjection auditSupervisionAction :=
   { relation := .authority, actor := "国务院审计机关"
@@ -350,8 +318,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨auditIndependenceModelBinding.reading,[.underLeadership auditLeader,.lawfulIndependentExercise] ++ protectedFrom.map AuditIndependenceAspect.protectedFrom⟩
 
 @[legal_model] def auditIndependentAspectsMapping : CnLaw.LegalModel.EnumerationMapping auditIndependentAspects :=
-  ⟨[("审计机关在国务院总理领导下",[.underLeadership .premier]), ("依照法律规定独立行使审计监督权",[.lawfulIndependentExercise]), ("不受其他行政机关、社会团体和个人的干涉",[.protectedFrom .otherAdministrativeOrgan,.protectedFrom .socialGroup,.protectedFrom .person])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("审计机关在国务院总理领导下",[.underLeadership .premier]), ("依照法律规定独立行使审计监督权",[.lawfulIndependentExercise]), ("不受其他行政机关、社会团体和个人的干涉",[.protectedFrom .otherAdministrativeOrgan,.protectedFrom .socialGroup,.protectedFrom .person])] }
 
 @[norm_projection] def auditIndependentAspectsProjection : CnLaw.LegalModel.EnumerationProjection auditIndependentAspects :=
   { relation := .authority, actor := "审计机关"
@@ -365,8 +332,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨councilReportingModelBinding.reading,[(.beResponsible,npcOrgId,.unconditional),(.report,npcOrgId,.unconditional),(.beResponsible,npcscOrgId,.duringCongressRecess),(.report,npcscOrgId,.duringCongressRecess)]⟩
 
 @[legal_model] def councilReportingRelationsMapping : CnLaw.LegalModel.EnumerationMapping councilReportingRelations :=
-  ⟨[("国务院对全国人民代表大会负责并报告工作",[(.beResponsible,npcOrgId,.unconditional),(.report,npcOrgId,.unconditional)]), ("在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作",[(.beResponsible,npcscOrgId,.duringCongressRecess),(.report,npcscOrgId,.duringCongressRecess)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("国务院对全国人民代表大会负责并报告工作",[(.beResponsible,npcOrgId,.unconditional),(.report,npcOrgId,.unconditional)]), ("在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作",[(.beResponsible,npcscOrgId,.duringCongressRecess),(.report,npcscOrgId,.duringCongressRecess)])] }
 
 @[norm_projection] def councilReportingRelationsProjection : CnLaw.LegalModel.EnumerationProjection councilReportingRelations :=
   { relation := .duty, actor := "国务院"

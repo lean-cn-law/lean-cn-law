@@ -34,7 +34,7 @@ namespace History
      scopeNote := "不将地区、人民公社的历史政权体制与现行区划混同。" }, [.region,.peopleCommune]⟩
 
 @[legal_model] def historicalTerritoriesMapping : LegalModel.EnumerationMapping historicalTerritories :=
-  ⟨[("地区",[.region]),("农村人民公社",[.peopleCommune])], by decide, by decide, by decide, by decide⟩
+  { entries := [("地区",[.region]),("农村人民公社",[.peopleCommune])] }
 
 end History
 
@@ -50,8 +50,7 @@ end History
      scopeNote := "不将本项未列明的特别行政区误判为不存在；另见第31条。" }, firstLevelUnits⟩
 
 @[legal_model] def firstLevelMapping : LegalModel.EnumerationMapping firstLevelBinding :=
-  ⟨[("省",[.province]),("自治区",[.autonomousRegion]),("直辖市",[.municipality])],
-    by decide, by decide, by decide, by decide⟩
+  { entries := [("省",[.province]),("自治区",[.autonomousRegion]),("直辖市",[.municipality])] }
 
 /-- 省、自治区下的四类单位。直接层级关系的具体地域身份另查。 -/
 @[legal_model] def provincialChildren : List Unit := [.autonomousPrefecture,.county,.autonomousCounty,.city]
@@ -63,8 +62,7 @@ end History
      scopeNote := "不认定某个实际市与其他行政区域的隶属关系。" }, provincialChildren⟩
 
 @[legal_model] def provincialChildrenMapping : LegalModel.EnumerationMapping provincialChildrenBinding :=
-  ⟨[("自治州",[.autonomousPrefecture]),("县",[.county]),("自治县",[.autonomousCounty]),("市",[.city])],
-    by decide, by decide, by decide, by decide⟩
+  { entries := [("自治州",[.autonomousPrefecture]),("县",[.county]),("自治县",[.autonomousCounty]),("市",[.city])] }
 
 @[legal_model] def countyChildren : List Unit := [.township,.ethnicTownship,.town]
 
@@ -75,8 +73,7 @@ end History
      scopeNote := "本项仅明确行政区域的划分类型。" }, countyChildren⟩
 
 @[legal_model] def countyChildrenMapping : LegalModel.EnumerationMapping countyChildrenBinding :=
-  ⟨[("乡",[.township]),("民族乡",[.ethnicTownship]),("镇",[.town])],
-    by decide, by decide, by decide, by decide⟩
+  { entries := [("乡",[.township]),("民族乡",[.ethnicTownship]),("镇",[.town])] }
 
 /-! ### 第30条第一款的完整结构对照
 
@@ -101,12 +98,11 @@ end History
        ⟨countyChildrenBinding.reading.source,.relatedProvision,"第三项。 "⟩] }, firstParagraphEdges⟩
 
 @[legal_model] def firstParagraphEdgesMapping : LegalModel.EnumerationMapping firstParagraphEdgesBinding :=
-  ⟨[("全国分为省、自治区、直辖市",firstLevelUnits.map (fun child => (none,child))),
+  { entries := [("全国分为省、自治区、直辖市",firstLevelUnits.map (fun child => (none,child))),
     ("省、自治区分为自治州、县、自治县、市",[Unit.province,.autonomousRegion].flatMap (fun parent =>
       provincialChildren.map (fun child => (some parent,child)))),
     ("县、自治县分为乡、民族乡、镇",[Unit.county,.autonomousCounty].flatMap (fun parent =>
-      countyChildren.map (fun child => (some parent,child))))],
-    by decide, by decide, by decide, by decide⟩
+      countyChildren.map (fun child => (some parent,child))))] }
 
 /-- 主语、下级类别均解码到已经绑定的区划对象；未知用语保持待定。 -/
 @[legal_auxiliary "仅为首款已绑定区划名称的有限解码工具"]
@@ -153,7 +149,7 @@ def decodeFirstParagraph (text : String) : Option (List (Option Unit × Unit)) :
      supporting := [⟨constitutionFamily.source .amended2018 95 "1" "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。",.relatedProvision,"市辖区的宪法表述。 "⟩] }, cityChildren⟩
 
 @[legal_model] def cityChildrenMapping : LegalModel.EnumerationMapping cityChildrenBinding :=
-  ⟨[("区",[.municipalDistrict]),("县",[.county])], by decide, by decide, by decide, by decide⟩
+  { entries := [("区",[.municipalDistrict]),("县",[.county])] }
 
 @[legal_model] def prefectureChildren : List Unit := [.county,.autonomousCounty,.city]
 
@@ -164,8 +160,7 @@ def decodeFirstParagraph (text : String) : Option (List (Option Unit × Unit)) :
      scopeNote := "不将自治州与省、自治区的直接下级清单混同。" }, prefectureChildren⟩
 
 @[legal_model] def prefectureChildrenMapping : LegalModel.EnumerationMapping prefectureChildrenBinding :=
-  ⟨[("县",[.county]),("自治县",[.autonomousCounty]),("市",[.city])],
-    by decide, by decide, by decide, by decide⟩
+  { entries := [("县",[.county]),("自治县",[.autonomousCounty]),("市",[.city])] }
 
 /-- 按实际条文明列的类型关系判断。对较大的市须先获得其法律分类证据；
 明文未覆盖的其他情形保持待定，不推定真实隶属。 -/
@@ -197,8 +192,7 @@ def decodeFirstParagraph (text : String) : Option (List (Option Unit × Unit)) :
      scopeNote := "不否定民族乡依其他条文取得相应职权。" }, ethnicAutonomousAreas⟩
 
 @[legal_model] def ethnicAutonomousAreasMapping : LegalModel.EnumerationMapping ethnicAutonomousAreasBinding :=
-  ⟨[("自治区",[.autonomousRegion]),("自治州",[.autonomousPrefecture]),("自治县",[.autonomousCounty])],
-    by decide, by decide, by decide, by decide⟩
+  { entries := [("自治区",[.autonomousRegion]),("自治州",[.autonomousPrefecture]),("自治县",[.autonomousCounty])] }
 
 /-! ## 第31条：特别行政区与普通行政区划的区别 -/
 
@@ -209,7 +203,7 @@ def decodeFirstParagraph (text : String) : Option (List (Option Unit × Unit)) :
      scopeNote := "不将普通行政区的层级和权限默认适用于特别行政区。" }, [.specialAdministrativeRegion]⟩
 
 @[legal_model] def specialRegionMapping : LegalModel.EnumerationMapping specialRegion :=
-  ⟨[("特别行政区",[.specialAdministrativeRegion])], by decide, by decide, by decide, by decide⟩
+  { entries := [("特别行政区",[.specialAdministrativeRegion])] }
 
 /-- 同为市，若未证实为较大的市，则本条的区县划分判断待定。 -/
 example : directSubdivision .city .municipalDistrict .undetermined = .undetermined := by decide

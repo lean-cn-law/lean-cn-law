@@ -79,11 +79,7 @@ def incompatibilityReading (edition : Edition) : CnLaw.Interpretation.Reading So
 
 
 @[legal_model] def incompatibilityBindingMapping : CnLaw.LegalModel.EnumerationMapping incompatibilityBinding :=
-  { entries := [("国家行政机关",[.administration]), ("监察机关",[.supervision]), ("审判机关",[.adjudication]), ("检察机关",[.prosecution])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("国家行政机关",[.administration]), ("监察机关",[.supervision]), ("审判机关",[.adjudication]), ("检察机关",[.prosecution])] }
 
 
 @[legal_model] def incompatibilityConditionsModelBinding : CnLaw.LegalModel
@@ -92,11 +88,7 @@ def incompatibilityReading (edition : Edition) : CnLaw.Interpretation.Reading So
 
 
 @[legal_model] def historicIncompatibilityBindingMapping : CnLaw.LegalModel.EnumerationMapping historicIncompatibilityBinding :=
-  { entries := [("国家行政机关",[.administration]), ("审判机关",[.adjudication]), ("检察机关",[.prosecution])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("国家行政机关",[.administration]), ("审判机关",[.adjudication]), ("检察机关",[.prosecution])] }
 
 
 @[legal_model] def historicIncompatibilityConditionsModelBinding : CnLaw.LegalModel
@@ -188,11 +180,7 @@ example : CnLaw.LegalModel.supportedEditions CnLaw.Semantics.Constitution.consti
 
 
 @[legal_model] def oversightBindingMapping : CnLaw.LegalModel.EnumerationMapping oversightBinding :=
-  { entries := [("国务院",[.stateCouncil]), ("中央军事委员会",[.militaryCommission]), ("国家监察委员会",[.supervisionCommission]), ("最高人民法院",[.supremeCourt]), ("最高人民检察院",[.supremeProcuratorate])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("国务院",[.stateCouncil]), ("中央军事委员会",[.militaryCommission]), ("国家监察委员会",[.supervisionCommission]), ("最高人民法院",[.supremeCourt]), ("最高人民检察院",[.supremeProcuratorate])] }
 
 
 @[legal_model] def oversightActorModelBinding : CnLaw.LegalModel (OrgId → OversightTarget → Bool) :=
@@ -200,11 +188,7 @@ example : CnLaw.LegalModel.supportedEditions CnLaw.Semantics.Constitution.consti
 
 
 @[legal_model] def historicOversightBindingMapping : CnLaw.LegalModel.EnumerationMapping historicOversightBinding :=
-  { entries := [("国务院",[.stateCouncil]), ("中央军事委员会",[.militaryCommission]), ("最高人民法院",[.supremeCourt]), ("最高人民检察院",[.supremeProcuratorate])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("国务院",[.stateCouncil]), ("中央军事委员会",[.militaryCommission]), ("最高人民法院",[.supremeCourt]), ("最高人民检察院",[.supremeProcuratorate])] }
 
 
 @[legal_model] def historicOversightActorModelBinding : CnLaw.LegalModel (OrgId → OversightTarget → Bool) :=

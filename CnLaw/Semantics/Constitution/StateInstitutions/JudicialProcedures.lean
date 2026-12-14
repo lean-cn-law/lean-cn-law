@@ -25,8 +25,8 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     [.adjudicatingCase,.statutorySpecialException,.publicByDefault]⟩
 
 @[legal_model] def hearingAspectsMapping : LegalModel.EnumerationMapping hearingAspects :=
-  ⟨[("审理案件",[.adjudicatingCase]),("除法律规定的特别情况外",[.statutorySpecialException]),
-    ("一律公开进行",[.publicByDefault])],by decide,by decide,by decide,by decide⟩
+  { entries := [("审理案件",[.adjudicatingCase]),("除法律规定的特别情况外",[.statutorySpecialException]),
+    ("一律公开进行",[.publicByDefault])] }
 
 /-- 原文先写例外，实际结构表达后置例外；两部分都须完整解码。
 关系类型和 exc 字段由通用核验核对，不因语序不同而误判。 -/
@@ -47,7 +47,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨hearingAspects.reading,[peopleCourtType]⟩
 
 @[legal_model] def hearingActorMapping : LegalModel.EnumerationMapping hearingActor :=
-  ⟨[("人民法院",[peopleCourtType])],by decide,by decide,by decide,by decide⟩
+  { entries := [("人民法院",[peopleCourtType])] }
 
 @[legal_model, legal_organization_use] def hearingActorRefs :
     OrganizationReferences hearingActorMapping := ⟨fun org => some (.organizationType org)⟩
@@ -78,7 +78,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
      scopeNote := "不从该权利推定具体律师费用、指定辩护的全部条件或案件结果。" },[.defendant]⟩
 
 @[legal_model] def defenseBeneficiaryMapping : LegalModel.EnumerationMapping defenseBeneficiary :=
-  ⟨[("被告人",[.defendant])],by decide,by decide,by decide,by decide⟩
+  { entries := [("被告人",[.defendant])] }
 
 @[norm_projection] def defenseBeneficiaryProjection : LegalModel.EnumerationProjection defenseBeneficiary :=
   { relation := .right,
@@ -88,7 +88,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨defenseBeneficiary.reading,[.receiveDefense]⟩
 
 @[legal_model] def defenseRightMapping : LegalModel.EnumerationMapping defenseRight :=
-  ⟨[("有权获得辩护",[.receiveDefense])],by decide,by decide,by decide,by decide⟩
+  { entries := [("有权获得辩护",[.receiveDefense])] }
 
 @[norm_projection] def defenseRightProjection : LegalModel.EnumerationProjection defenseRight :=
   { relation := .right, actor := "被告人",
@@ -116,7 +116,7 @@ example :
      scopeNote := "具体公民身份和所使用语言须核实。" },[.citizenOfAnyEthnicity]⟩
 
 @[legal_model] def languageRightsHoldersMapping : LegalModel.EnumerationMapping languageRightsHolders :=
-  ⟨[("各民族公民",[.citizenOfAnyEthnicity])],by decide,by decide,by decide,by decide⟩
+  { entries := [("各民族公民",[.citizenOfAnyEthnicity])] }
 
 @[norm_projection] def languageRightsHoldersProjection : LegalModel.EnumerationProjection languageRightsHolders :=
   { relation := .right
@@ -127,7 +127,7 @@ example :
   ⟨languageRightsHolders.reading,[.useLanguageInProceedings]⟩
 
 @[legal_model] def languageRightMapping : LegalModel.EnumerationMapping languageRight :=
-  ⟨[("都有用本民族语言文字进行诉讼的权利",[.useLanguageInProceedings])],by decide,by decide,by decide,by decide⟩
+  { entries := [("都有用本民族语言文字进行诉讼的权利",[.useLanguageInProceedings])] }
 
 @[norm_projection] def languageRightProjection : LegalModel.EnumerationProjection languageRight :=
   { relation := .right, actor := "各民族公民", prerequisites := []
@@ -149,7 +149,7 @@ example :
     [peopleCourtType,peopleProcuratorateType]⟩
 
 @[legal_model] def translationActorsMapping : LegalModel.EnumerationMapping translationActors :=
-  ⟨[("人民法院和人民检察院",[peopleCourtType,peopleProcuratorateType])],by decide,by decide,by decide,by decide⟩
+  { entries := [("人民法院和人民检察院",[peopleCourtType,peopleProcuratorateType])] }
 
 @[legal_model, legal_organization_use] def translationActorRefs :
     OrganizationReferences translationActorsMapping := ⟨fun org => some (.organizationType org)⟩
@@ -167,8 +167,8 @@ example :
   ⟨translationActors.reading,[.participantCannotUnderstandLocalLanguage,.translationDuty]⟩
 
 @[legal_model] def translationAspectsMapping : LegalModel.EnumerationMapping translationAspects :=
-  ⟨[("对于不通晓当地通用的语言文字的诉讼参与人",[.participantCannotUnderstandLocalLanguage]),
-    ("应当为他们翻译",[.translationDuty])],by decide,by decide,by decide,by decide⟩
+  { entries := [("对于不通晓当地通用的语言文字的诉讼参与人",[.participantCannotUnderstandLocalLanguage]),
+    ("应当为他们翻译",[.translationDuty])] }
 
 @[norm_projection] def translationAspectsProjection : LegalModel.EnumerationProjection translationAspects :=
   { relation := .duty, actor := "人民法院和人民检察院"
@@ -200,9 +200,8 @@ example :
     [(.minorityConcentrated,.hear),(.multipleEthnicGroups,.hear)]⟩
 
 @[legal_model] def hearingLanguagesMapping : LegalModel.EnumerationMapping hearingLanguages :=
-  ⟨[("在少数民族聚居或者多民族共同居住的地区，应当用当地通用的语言进行审理",
-    [(.minorityConcentrated,.hear),(.multipleEthnicGroups,.hear)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("在少数民族聚居或者多民族共同居住的地区，应当用当地通用的语言进行审理",
+    [(.minorityConcentrated,.hear),(.multipleEthnicGroups,.hear)])] }
 
 @[norm_projection] def hearingLanguagesProjection : LegalModel.EnumerationProjection hearingLanguages :=
   { relation := .duty, actor := "审理案件的机关"
@@ -231,8 +230,8 @@ example :
     [.indictment,.judgment,.publicNotice,.otherDocument]⟩
 
 @[legal_model] def documentLangKindsMapping : LegalModel.EnumerationMapping documentLangKinds :=
-  ⟨[("起诉书",[.indictment]),("判决书",[.judgment]),("布告",[.publicNotice]),
-    ("其他文书",[.otherDocument])],by decide,by decide,by decide,by decide⟩
+  { entries := [("起诉书",[.indictment]),("判决书",[.judgment]),("布告",[.publicNotice]),
+    ("其他文书",[.otherDocument])] }
 
 @[legal_model] def documentLanguageRequirement (kind : JudicialDocument) (quantity : Nat)
     (minorityConcentrated multipleEthnicGroups need locallyCommon otherBasis : FactStatus) : FactStatus :=

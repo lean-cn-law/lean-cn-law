@@ -53,11 +53,7 @@ def provincialLegislationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.
   ⟨provincialLegislationReading, [.province,.municipality]⟩
 
 @[legal_model] def provincialRegionMapping : CnLaw.LegalModel.EnumerationMapping provincialLegislationScope :=
-  { entries := [("省",[.province]), ("直辖市",[.municipality])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("省",[.province]), ("直辖市",[.municipality])] }
 
 def cityLegislationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := (constitutionFamily.source .amended2018 (.ordinary 100) "2" "设区的市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下，可以依照法律规定制定地方性法规，报本省、自治区人民代表大会常务委员会批准后施行。")
@@ -70,11 +66,7 @@ def cityLegislationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.Source
   ⟨cityLegislationReading, [.dividedCity]⟩
 
 @[legal_model] def cityRegionMapping : CnLaw.LegalModel.EnumerationMapping cityLegislationScope :=
-  { entries := [("设区的市",[.dividedCity])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("设区的市",[.dividedCity])] }
 
 def historicLocalRegionsReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := (constitutionFamily.source .amended2004 (.ordinary 100) "1" "省、直辖市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规相抵触的前提下，可以制定地方性法规，报全国人民代表大会常务委员会备案。")
@@ -148,73 +140,45 @@ example : CnLaw.LegalModel.expectedAtEdition? CnLaw.Semantics.Constitution.const
   CnLaw.LegalModel.mk provincialLegislationReading expressBodies
 
 @[legal_model] def provincialBodyMapping : CnLaw.LegalModel.EnumerationMapping provincialBodies :=
-  { entries := [("人民代表大会",[.congress]), ("它们的常务委员会",[.standingCommittee])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("人民代表大会",[.congress]), ("它们的常务委员会",[.standingCommittee])] }
 
 @[legal_model] def provincialHigherSources : CnLaw.LegalModel (List HigherSource) :=
   CnLaw.LegalModel.mk provincialLegislationReading (superiorSources .province)
 
 @[legal_model] def provincialHigherSourceMapping : CnLaw.LegalModel.EnumerationMapping provincialHigherSources :=
-  { entries := [("宪法",[.constitution]), ("法律",[.statute]), ("行政法规",[.administrativeRegulation])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("宪法",[.constitution]), ("法律",[.statute]), ("行政法规",[.administrativeRegulation])] }
 
 @[legal_model] def provincialProcedures : CnLaw.LegalModel (List Procedure) :=
   CnLaw.LegalModel.mk provincialLegislationReading [requiredProcedure .province]
 
 @[legal_model] def provincialProcedureMapping : CnLaw.LegalModel.EnumerationMapping provincialProcedures :=
-  { entries := [("报全国人民代表大会常务委员会备案",[.fileWithNationalSC])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("报全国人民代表大会常务委员会备案",[.fileWithNationalSC])] }
 
 
 @[legal_model] def cityBodies : CnLaw.LegalModel (List Body) :=
   CnLaw.LegalModel.mk cityLegislationReading expressBodies
 
 @[legal_model] def cityBodyMapping : CnLaw.LegalModel.EnumerationMapping cityBodies :=
-  { entries := [("人民代表大会",[.congress]), ("它们的常务委员会",[.standingCommittee])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("人民代表大会",[.congress]), ("它们的常务委员会",[.standingCommittee])] }
 
 @[legal_model] def cityHigherSources : CnLaw.LegalModel (List HigherSource) :=
   CnLaw.LegalModel.mk cityLegislationReading (superiorSources .dividedCity)
 
 @[legal_model] def cityHigherSourceMapping : CnLaw.LegalModel.EnumerationMapping cityHigherSources :=
-  { entries := [("宪法",[.constitution]), ("法律",[.statute]), ("行政法规",[.administrativeRegulation]), ("本省、自治区的地方性法规",[.provincialRegulation])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("宪法",[.constitution]), ("法律",[.statute]), ("行政法规",[.administrativeRegulation]), ("本省、自治区的地方性法规",[.provincialRegulation])] }
 
 @[legal_model] def cityProcedures : CnLaw.LegalModel (List Procedure) :=
   CnLaw.LegalModel.mk cityLegislationReading [requiredProcedure .dividedCity]
 
 @[legal_model] def cityProcedureMapping : CnLaw.LegalModel.EnumerationMapping cityProcedures :=
-  { entries := [("报本省、自治区人民代表大会常务委员会批准后施行",[.provincialApprovalBeforeEffect])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("报本省、自治区人民代表大会常务委员会批准后施行",[.provincialApprovalBeforeEffect])] }
 
 
 @[legal_model] def ordinaryLocalPowersModelBinding :=
   CnLaw.LegalModel.mk ordinaryLocalPowersReading ((competence, expressRegions, expressBodies, superiorSources, requiredProcedure, proceduralCompliance))
 
 @[legal_model] def historicRegionMapping : CnLaw.LegalModel.EnumerationMapping historicLocalRegionsBinding :=
-  { entries := [("省",[.province]), ("直辖市",[.municipality])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("省",[.province]), ("直辖市",[.municipality])] }
 
 
 /-! ### 模型回归 -/

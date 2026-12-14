@@ -45,11 +45,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
   CnLaw.LegalModel.mk committeeOfficersModelBinding.reading (committeeOfficeTypeModel.expected.flatMap (fun o => ([OfficerTask.preside,.convene,.assist].filter (officerTask o)).map (fun t => (o,t))))
 
 @[legal_model] def officerTaskPairMapping : CnLaw.LegalModel.EnumerationMapping officerTaskPairs :=
-  { entries := [("委员长主持全国人民代表大会常务委员会的工作",[(.chair,.preside)]), ("召集全国人民代表大会常务委员会会议",[(.chair,.convene)]), ("副委员长、秘书长协助委员长工作",[(.viceChair,.assist),(.secretaryGeneral,.assist)])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("委员长主持全国人民代表大会常务委员会的工作",[(.chair,.preside)]), ("召集全国人民代表大会常务委员会会议",[(.chair,.convene)]), ("副委员长、秘书长协助委员长工作",[(.viceChair,.assist),(.secretaryGeneral,.assist)])] }
 
 
 /-! ## 第68条第2款：委员长会议 -/
@@ -69,11 +65,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
     ((chairMeetingOffices))
 
 @[legal_model] def chairMeetingMapping : CnLaw.LegalModel.EnumerationMapping chairMeetingBinding :=
-  { entries := [("委员长",[.chair]), ("副委员长",[.viceChair]), ("秘书长",[.secretaryGeneral])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("委员长",[.chair]), ("副委员长",[.viceChair]), ("秘书长",[.secretaryGeneral])] }
 
 
 @[legal_model] def chairMeetingWorkModelBinding :=
@@ -116,11 +108,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
   CnLaw.LegalModel.mk committeeAccountabilityModelBinding.reading [.beResponsible,.reportWork]
 
 @[legal_model] def committeeAccountabilityMapping : CnLaw.LegalModel.EnumerationMapping committeeAccountabilities :=
-  { entries := [("负责",[.beResponsible]), ("报告工作",[.reportWork])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("负责",[.beResponsible]), ("报告工作",[.reportWork])] }
 
 
 /-- 第69条实际抽取将两项义务合在一个记录中，义务主体和相对机关分别核验。
@@ -132,8 +120,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
       (fun a => (match a with | .beResponsible => .beResponsible | .reportWork => .report,npcOrgId))⟩
 
 @[legal_model] def reportingRelationsMapping : CnLaw.LegalModel.EnumerationMapping reportingRelations :=
-  ⟨[("对全国人民代表大会负责并报告工作",[(.beResponsible,npcOrgId),(.report,npcOrgId)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("对全国人民代表大会负责并报告工作",[(.beResponsible,npcOrgId),(.report,npcOrgId)])] }
 
 @[norm_projection] def reportingRelationsProjection : CnLaw.LegalModel.EnumerationProjection reportingRelations :=
   { relation := .duty, actor := "全国人民代表大会常务委员会"
@@ -144,7 +131,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
   ⟨committeeAccountabilityModelBinding.reading,[npcscOrgId]⟩
 
 @[legal_model] def reportingActorMapping : CnLaw.LegalModel.EnumerationMapping reportingActor :=
-  ⟨[("全国人民代表大会常务委员会",[npcscOrgId])],by decide,by decide,by decide,by decide⟩
+  { entries := [("全国人民代表大会常务委员会",[npcscOrgId])] }
 
 @[legal_model, legal_organization_use] def reportingActorRefs : OrganizationReferences reportingActorMapping :=
   ⟨fun id => some (.organization id)⟩
@@ -203,21 +190,13 @@ abbrev Edition := CnLaw.Edition.Selection specialCommitteeModel.supported
   CnLaw.LegalModel.mk specialCommitteeEstablishmentModelBinding.reading (([.ethnic,.law,.constitutionAndLaw,.finance,.educationScienceCultureHealth,.foreignAffairs,.overseasChinese,.other] : List Specialty).filter (fun s => establish (CnLaw.Edition.select .amended2018) npcOrgId s .established == .established))
 
 @[legal_model] def specialtyMapping2018 : CnLaw.LegalModel.EnumerationMapping specialtyTypes2018 :=
-  { entries := [("民族委员会",[.ethnic]), ("宪法和法律委员会",[.constitutionAndLaw]), ("财政经济委员会",[.finance]), ("教育科学文化卫生委员会",[.educationScienceCultureHealth]), ("外事委员会",[.foreignAffairs]), ("华侨委员会",[.overseasChinese]), ("其他需要设立的专门委员会",[.other])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("民族委员会",[.ethnic]), ("宪法和法律委员会",[.constitutionAndLaw]), ("财政经济委员会",[.finance]), ("教育科学文化卫生委员会",[.educationScienceCultureHealth]), ("外事委员会",[.foreignAffairs]), ("华侨委员会",[.overseasChinese]), ("其他需要设立的专门委员会",[.other])] }
 
 @[legal_model] def specialtyTypes2004 : CnLaw.LegalModel (List Specialty) :=
   CnLaw.LegalModel.mk historicSpecialCommitteeBinding.reading (([.ethnic,.law,.constitutionAndLaw,.finance,.educationScienceCultureHealth,.foreignAffairs,.overseasChinese,.other] : List Specialty).filter (fun s => establish (CnLaw.Edition.select .amended2004) npcOrgId s .established == .established))
 
 @[legal_model] def specialtyMapping2004 : CnLaw.LegalModel.EnumerationMapping specialtyTypes2004 :=
-  { entries := [("民族委员会",[.ethnic]), ("法律委员会",[.law]), ("财政经济委员会",[.finance]), ("教育科学文化卫生委员会",[.educationScienceCultureHealth]), ("外事委员会",[.foreignAffairs]), ("华侨委员会",[.overseasChinese]), ("其他需要设立的专门委员会",[.other])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("民族委员会",[.ethnic]), ("法律委员会",[.law]), ("财政经济委员会",[.finance]), ("教育科学文化卫生委员会",[.educationScienceCultureHealth]), ("外事委员会",[.foreignAffairs]), ("华侨委员会",[.overseasChinese]), ("其他需要设立的专门委员会",[.other])] }
 
 
 /-! ### 第70条：专门委员会的统一机关标识
@@ -330,10 +309,9 @@ abbrev Edition := CnLaw.Edition.Selection specialCommitteeModel.supported
     specialtyTypes2018.expected⟩
 
 @[legal_model] def establishedCommitteeTypesMapping : CnLaw.LegalModel.EnumerationMapping establishedCommitteeTypes :=
-  ⟨[("民族委员会",[.ethnic]),("宪法和法律委员会",[.constitutionAndLaw]),
+  { entries := [("民族委员会",[.ethnic]),("宪法和法律委员会",[.constitutionAndLaw]),
     ("财政经济委员会",[.finance]),("教育科学文化卫生委员会",[.educationScienceCultureHealth]),
-    ("外事委员会",[.foreignAffairs]),("华侨委员会和其他需要设立的专门委员会",[.overseasChinese,.other])],
-    by decide,by decide,by decide,by decide⟩
+    ("外事委员会",[.foreignAffairs]),("华侨委员会和其他需要设立的专门委员会",[.overseasChinese,.other])] }
 
 @[legal_model, legal_organization_use] def establishedCommitteeRefs : OrganizationReferences establishedCommitteeTypesMapping :=
   ⟨specialtyRef⟩
@@ -349,7 +327,7 @@ abbrev Edition := CnLaw.Edition.Selection specialCommitteeModel.supported
   ⟨establishedCommitteeTypes.reading,[(.establish,npcOrgId)]⟩
 
 @[legal_model] def committeeEstablishingAuthorityMapping : CnLaw.LegalModel.EnumerationMapping committeeEstablishingAuthority :=
-  ⟨[("全国人民代表大会设立",[(.establish,npcOrgId)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("全国人民代表大会设立",[(.establish,npcOrgId)])] }
 
 @[norm_projection] def committeeEstablishingAuthorityProjection : CnLaw.LegalModel.EnumerationProjection committeeEstablishingAuthority :=
   { relation := .authority,
@@ -368,8 +346,7 @@ abbrev Edition := CnLaw.Edition.Selection specialCommitteeModel.supported
       (fun p => recessLeadership p.2 .established == .established)⟩
 
 @[legal_model] def recessCommitteeLeadershipMapping : CnLaw.LegalModel.EnumerationMapping recessCommitteeLeadership :=
-  ⟨[("受全国人民代表大会常务委员会的领导",[(.lead,npcscOrgId)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("受全国人民代表大会常务委员会的领导",[(.lead,npcscOrgId)])] }
 
 @[norm_projection] def recessCommitteeLeadershipProjection : CnLaw.LegalModel.EnumerationProjection recessCommitteeLeadership :=
   { relation := .procedure, actor := "各专门委员会"
@@ -379,8 +356,7 @@ abbrev Edition := CnLaw.Edition.Selection specialCommitteeModel.supported
   ⟨recessCommitteeLeadership.reading,specialtyTypes2018.expected⟩
 
 @[legal_model] def recessCommitteeSubjectsMapping : CnLaw.LegalModel.EnumerationMapping recessCommitteeSubjects :=
-  ⟨[("各专门委员会",[.ethnic,.constitutionAndLaw,.finance,.educationScienceCultureHealth,.foreignAffairs,.overseasChinese,.other])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("各专门委员会",[.ethnic,.constitutionAndLaw,.finance,.educationScienceCultureHealth,.foreignAffairs,.overseasChinese,.other])] }
 
 @[norm_projection] def recessCommitteeSubjectsProjection : CnLaw.LegalModel.EnumerationProjection recessCommitteeSubjects :=
   { relation := .procedure, focus := .subject "受全国人民代表大会常务委员会的领导"
@@ -393,7 +369,7 @@ abbrev Edition := CnLaw.Edition.Selection specialCommitteeModel.supported
   ⟨recessCommitteeLeadership.reading,[.congressNotInSession]⟩
 
 @[legal_model] def recessCommitteeConditionMapping : CnLaw.LegalModel.EnumerationMapping recessCommitteeCondition :=
-  ⟨[("在全国人民代表大会闭会期间",[.congressNotInSession])],by decide,by decide,by decide,by decide⟩
+  { entries := [("在全国人民代表大会闭会期间",[.congressNotInSession])] }
 
 @[norm_projection] def recessCommitteeConditionProjection : CnLaw.LegalModel.EnumerationProjection recessCommitteeCondition :=
   { relation := .procedure, actor := "各专门委员会"
@@ -423,16 +399,12 @@ related 和 underLeadership 只核实议案相关性及法定领导关系，不�
   CnLaw.LegalModel.mk committeeProposalModelBinding.reading [.research,.deliberate,.draft]
 
 @[legal_model] def proposalTaskMapping : CnLaw.LegalModel.EnumerationMapping proposalTasks :=
-  { entries := [("研究",[.research]), ("审议",[.deliberate]), ("拟订",[.draft])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("研究",[.research]), ("审议",[.deliberate]), ("拟订",[.draft])] }
 
 
 /-- 三项议案任务分别保留，范围为有关议案，不把研究审议等同最终通过。 -/
 @[legal_model] def proposalWorkMapping : CnLaw.LegalModel.EnumerationMapping proposalTasks :=
-  ⟨[("研究、审议和拟订有关议案",[.research,.deliberate,.draft])],by decide,by decide,by decide,by decide⟩
+  { entries := [("研究、审议和拟订有关议案",[.research,.deliberate,.draft])] }
 
 @[norm_projection] def proposalWorkProjection : CnLaw.LegalModel.EnumerationProjection proposalTasks :=
   { relation := .duty, actor := "各专门委员会",
@@ -443,8 +415,7 @@ related 和 underLeadership 只核实议案相关性及法定领导关系，不�
   ⟨committeeProposalModelBinding.reading,specialtyTypes2018.expected⟩
 
 @[legal_model] def proposalCommitteeSubjectsMapping : CnLaw.LegalModel.EnumerationMapping proposalCommitteeSubjects :=
-  ⟨[("各专门委员会",[.ethnic,.constitutionAndLaw,.finance,.educationScienceCultureHealth,.foreignAffairs,.overseasChinese,.other])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("各专门委员会",[.ethnic,.constitutionAndLaw,.finance,.educationScienceCultureHealth,.foreignAffairs,.overseasChinese,.other])] }
 
 @[norm_projection] def proposalCommitteeSubjectsProjection : CnLaw.LegalModel.EnumerationProjection proposalCommitteeSubjects :=
   { relation := .duty, focus := .subject "研究、审议和拟订有关议案"
@@ -455,8 +426,7 @@ related 和 underLeadership 只核实议案相关性及法定领导关系，不�
   ⟨committeeProposalModelBinding.reading,[npcOrgId,npcscOrgId]⟩
 
 @[legal_model] def proposalCommitteeLeadersMapping : CnLaw.LegalModel.EnumerationMapping proposalCommitteeLeaders :=
-  ⟨[("在全国人民代表大会和全国人民代表大会常务委员会领导下",[npcOrgId,npcscOrgId])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("在全国人民代表大会和全国人民代表大会常务委员会领导下",[npcOrgId,npcscOrgId])] }
 
 @[norm_projection] def proposalCommitteeLeadersProjection : CnLaw.LegalModel.EnumerationProjection proposalCommitteeLeaders :=
   { relation := .duty, actor := "各专门委员会"
@@ -508,11 +478,7 @@ attribute [legal_auxiliary "不是本条明列提供材料义务主体"] Supplie
   CnLaw.LegalModel.mk inquiryMaterialsModelBinding.reading [.stateOrgan,.socialGroup,.citizen]
 
 @[legal_model] def materialSupplierMapping : CnLaw.LegalModel.EnumerationMapping materialSuppliers :=
-  { entries := [("国家机关",[.stateOrgan]), ("社会团体",[.socialGroup]), ("公民",[.citizen])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("国家机关",[.stateOrgan]), ("社会团体",[.socialGroup]), ("公民",[.citizen])] }
 
 
 /-- 本条复用既有宪法社会团体类别；有关性及材料义务仍由本条判断。 -/

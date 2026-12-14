@@ -35,7 +35,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Co
      scopeNote := "实际选举事实、资格及程序另核。" },[(.elect,npcOrgId)]⟩
 
 @[legal_model] def presidentialElectionMapping : CnLaw.LegalModel.EnumerationMapping presidentialElection :=
-  ⟨[("由全国人民代表大会选举",[(.elect,npcOrgId)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("由全国人民代表大会选举",[(.elect,npcOrgId)])] }
 
 @[norm_projection] def presidentialElectionProjection : CnLaw.LegalModel.EnumerationProjection presidentialElection :=
   { relation := .procedure, focus := .subject "选举中华人民共和国主席、副主席"
@@ -45,7 +45,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Co
   ⟨presidentialElection.reading,[.president,.vicePresident]⟩
 
 @[legal_model] def presidentialElectionOfficesMapping : CnLaw.LegalModel.EnumerationMapping presidentialElectionOffices :=
-  ⟨[("中华人民共和国主席、副主席",[.president,.vicePresident])],by decide,by decide,by decide,by decide⟩
+  { entries := [("中华人民共和国主席、副主席",[.president,.vicePresident])] }
 
 @[norm_projection] def presidentialElectionOfficesProjection : CnLaw.LegalModel.EnumerationProjection presidentialElectionOffices :=
   { relation := .procedure, actor := "全国人民代表大会"
@@ -85,9 +85,8 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Co
   ⟨presidentEligibilityModelBinding.reading,[.voter,.eligibleForElection,.ageThreshold minimumAge.value,.citizen]⟩
 
 @[legal_model] def presidentialQualificationsMapping : CnLaw.LegalModel.EnumerationMapping presidentialQualifications :=
-  ⟨[("有选举权和被选举权的",[.voter,.eligibleForElection]),
-    ("年满四十五周岁的",[.ageThreshold 45]),("中华人民共和国公民",[.citizen])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("有选举权和被选举权的",[.voter,.eligibleForElection]),
+    ("年满四十五周岁的",[.ageThreshold 45]),("中华人民共和国公民",[.citizen])] }
 
 @[norm_projection] def presidentialQualificationsProjection : CnLaw.LegalModel.EnumerationProjection presidentialQualifications :=
   { relation := .permission, focus := .subject "可以被选为中华人民共和国主席、副主席"
@@ -107,8 +106,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Co
   ⟨presidentEligibilityModelBinding.reading,[(.elect,.president),(.elect,.vicePresident)]⟩
 
 @[legal_model] def qualifiedElectionOfficesMapping : CnLaw.LegalModel.EnumerationMapping qualifiedElectionOffices :=
-  ⟨[("可以被选为中华人民共和国主席、副主席",[(.elect,.president),(.elect,.vicePresident)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("可以被选为中华人民共和国主席、副主席",[(.elect,.president),(.elect,.vicePresident)])] }
 
 @[norm_projection] def qualifiedElectionOfficesProjection : CnLaw.LegalModel.EnumerationProjection qualifiedElectionOffices :=
   { relation := .permission,
@@ -179,7 +177,7 @@ abbrev Edition := CnLaw.Edition.Selection
   ⟨presidentialTermCorrespondenceModelBinding.reading,[.president,.vicePresident]⟩
 
 @[legal_model] def correspondingTermOfficesMapping : CnLaw.LegalModel.EnumerationMapping correspondingTermOffices :=
-  ⟨[("中华人民共和国主席、副主席",[.president,.vicePresident])],by decide,by decide,by decide,by decide⟩
+  { entries := [("中华人民共和国主席、副主席",[.president,.vicePresident])] }
 
 @[norm_projection] def correspondingTermOfficesProjection : CnLaw.LegalModel.EnumerationProjection correspondingTermOffices :=
   { relation := .other,
@@ -193,8 +191,7 @@ abbrev Edition := CnLaw.Edition.Selection
   ⟨presidentialTermCorrespondenceModelBinding.reading,[(npcOrgId,.equalDuration)]⟩
 
 @[legal_model] def correspondingTermCriterionMapping : CnLaw.LegalModel.EnumerationMapping correspondingTermCriterion :=
-  ⟨[("每届任期同全国人民代表大会每届任期相同",[(npcOrgId,.equalDuration)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("每届任期同全国人民代表大会每届任期相同",[(npcOrgId,.equalDuration)])] }
 
 @[norm_projection] def correspondingTermCriterionProjection : CnLaw.LegalModel.EnumerationProjection correspondingTermCriterion :=
   { relation := .other, actor := "中华人民共和国主席、副主席"
@@ -264,11 +261,7 @@ applicableDecision 是针对实际决定机关、行为和对象的适用证据�
 
 @[legal_model] def presidentialActMapping : CnLaw.LegalModel.EnumerationMapping presidentialActs :=
   { entries := [("公布法律",[.promulgate]), ("任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长",[.appointOrRemove .premier,.appointOrRemove .vicePremier,.appointOrRemove .stateCouncillor,.appointOrRemove .minister,.appointOrRemove .commissionDirector,.appointOrRemove .auditorGeneral,.appointOrRemove .secretaryGeneral]),
-      ("授予国家的勋章和荣誉称号",[.awardHonor]), ("发布特赦令",[.issuePardon]), ("宣布进入紧急状态",[.announceEmergency]), ("宣布战争状态",[.announceWarState]), ("发布动员令",[.issueMobilization])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+      ("授予国家的勋章和荣誉称号",[.awardHonor]), ("发布特赦令",[.issuePardon]), ("宣布进入紧急状态",[.announceEmergency]), ("宣布战争状态",[.announceWarState]), ("发布动员令",[.issueMobilization])] }
 
 
 /-! ## 第81条：对外职权及相应决定 -/
@@ -300,11 +293,7 @@ committeeDecision、plenipotentiary、concludedWithForeignState、important 分�
   CnLaw.LegalModel.mk foreignPresidentialActionsModelBinding.reading [.representState,.conductStateAffairs,.receiveEnvoy,.dispatchEnvoy,.recallEnvoy,.ratifyTreaty,.abrogateTreaty,.ratifyAgreement,.abrogateAgreement]
 
 @[legal_model] def foreignActMapping : CnLaw.LegalModel.EnumerationMapping foreignActs :=
-  { entries := [("代表中华人民共和国",[.representState]), ("进行国事活动",[.conductStateAffairs]), ("接受外国使节",[.receiveEnvoy]), ("派遣和召回驻外全权代表",[.dispatchEnvoy,.recallEnvoy]), ("批准和废除同外国缔结的条约和重要协定",[.ratifyTreaty,.abrogateTreaty,.ratifyAgreement,.abrogateAgreement])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("代表中华人民共和国",[.representState]), ("进行国事活动",[.conductStateAffairs]), ("接受外国使节",[.receiveEnvoy]), ("派遣和召回驻外全权代表",[.dispatchEnvoy,.recallEnvoy]), ("批准和废除同外国缔结的条约和重要协定",[.ratifyTreaty,.abrogateTreaty,.ratifyAgreement,.abrogateAgreement])] }
 
 
 /-! ## 第82条第1款：副主席协助 -/
@@ -324,7 +313,7 @@ committeeDecision、plenipotentiary、concludedWithForeignState、important 分�
   ⟨viceAssistanceModelBinding.reading,[.vicePresident]⟩
 
 @[legal_model] def assistantOfficeMapping : CnLaw.LegalModel.EnumerationMapping assistantOffice :=
-  ⟨[("中华人民共和国副主席",[.vicePresident])],by decide,by decide,by decide,by decide⟩
+  { entries := [("中华人民共和国副主席",[.vicePresident])] }
 
 @[norm_projection] def assistantOfficeProjection : CnLaw.LegalModel.EnumerationProjection assistantOffice :=
   { relation := .duty, focus := .subject "协助主席工作"
@@ -336,7 +325,7 @@ committeeDecision、plenipotentiary、concludedWithForeignState、important 分�
     ([Personnel.Office.president].filter (assistsPresident .vicePresident)).map (fun o => (.assist,o))⟩
 
 @[legal_model] def assistantDutyMapping : CnLaw.LegalModel.EnumerationMapping assistantDuty :=
-  ⟨[("协助主席工作",[(.assist,.president)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("协助主席工作",[(.assist,.president)])] }
 
 @[norm_projection] def assistantDutyProjection : CnLaw.LegalModel.EnumerationProjection assistantDuty :=
   { relation := .duty, actor := "中华人民共和国副主席"
@@ -365,7 +354,7 @@ committeeDecision、plenipotentiary、concludedWithForeignState、important 分�
   ⟨delegatedPresidentPowerModelBinding.reading,[.vicePresident]⟩
 
 @[legal_model] def delegatedOfficeMapping : CnLaw.LegalModel.EnumerationMapping delegatedOffice :=
-  ⟨[("中华人民共和国副主席",[.vicePresident])],by decide,by decide,by decide,by decide⟩
+  { entries := [("中华人民共和国副主席",[.vicePresident])] }
 
 @[norm_projection] def delegatedOfficeProjection : CnLaw.LegalModel.EnumerationProjection delegatedOffice :=
   { relation := .permission, focus := .subject "代行主席的部分职权"
@@ -375,8 +364,7 @@ committeeDecision、plenipotentiary、concludedWithForeignState、important 分�
   ⟨delegatedPresidentPowerModelBinding.reading,[.entrustingOffice .president,.partialScope]⟩
 
 @[legal_model] def delegationElementsMapping : CnLaw.LegalModel.EnumerationMapping delegationElements :=
-  ⟨[("受主席的委托",[.entrustingOffice .president]),("可以代行主席的部分职权",[.partialScope])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("受主席的委托",[.entrustingOffice .president]),("可以代行主席的部分职权",[.partialScope])] }
 
 @[norm_projection] def delegationElementsProjection : CnLaw.LegalModel.EnumerationProjection delegationElements :=
   { relation := .permission, actor := "中华人民共和国副主席"
@@ -391,7 +379,7 @@ committeeDecision、plenipotentiary、concludedWithForeignState、important 分�
   ⟨delegatedPresidentPowerModelBinding.reading,[(.exerciseDelegatedAuthority,.president)]⟩
 
 @[legal_model] def delegationActionMapping : CnLaw.LegalModel.EnumerationMapping delegationAction :=
-  ⟨[("代行主席的部分职权",[(.exerciseDelegatedAuthority,.president)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("代行主席的部分职权",[(.exerciseDelegatedAuthority,.president)])] }
 
 @[norm_projection] def delegationActionProjection : CnLaw.LegalModel.EnumerationProjection delegationAction :=
   { relation := .permission, actor := "中华人民共和国副主席"
@@ -420,7 +408,7 @@ successorElectedByNextNpcAndInOffice 表示继任者由下届人大选出并已�
   ⟨presidentContinuanceModelBinding.reading,[.president,.vicePresident]⟩
 
 @[legal_model] def continuingOfficesMapping : CnLaw.LegalModel.EnumerationMapping continuingOffices :=
-  ⟨[("中华人民共和国主席、副主席",[.president,.vicePresident])],by decide,by decide,by decide,by decide⟩
+  { entries := [("中华人民共和国主席、副主席",[.president,.vicePresident])] }
 
 @[norm_projection] def continuingOfficesProjection : CnLaw.LegalModel.EnumerationProjection continuingOffices :=
   { relation := .other
@@ -438,8 +426,8 @@ successorElectedByNextNpcAndInOffice 表示继任者由下届人大选出并已�
     [.continuingAuthority,.electionByNextCongress,.successorsInOffice]⟩
 
 @[legal_model] def continuanceElementsMapping : CnLaw.LegalModel.EnumerationMapping continuanceElements :=
-  ⟨[("行使职权",[.continuingAuthority]),("到下届全国人民代表大会选出的",[.electionByNextCongress]),
-    ("主席、副主席就职为止",[.successorsInOffice])],by decide,by decide,by decide,by decide⟩
+  { entries := [("行使职权",[.continuingAuthority]),("到下届全国人民代表大会选出的",[.electionByNextCongress]),
+    ("主席、副主席就职为止",[.successorsInOffice])] }
 
 @[norm_projection] def continuanceElementsProjection : CnLaw.LegalModel.EnumerationProjection continuanceElements :=
   { relation := .other, actor := "中华人民共和国主席、副主席"
@@ -458,8 +446,8 @@ successorElectedByNextNpcAndInOffice 表示继任者由下届人大选出并已�
   ⟨presidentContinuanceModelBinding.reading,[.exerciseAuthority,.elect,.takeOffice]⟩
 
 @[legal_model] def continuanceActionsMapping : CnLaw.LegalModel.EnumerationMapping continuanceActions :=
-  ⟨[("行使职权到下届全国人民代表大会选出的主席、副主席就职为止",
-    [.exerciseAuthority,.elect,.takeOffice])],by decide,by decide,by decide,by decide⟩
+  { entries := [("行使职权到下届全国人民代表大会选出的主席、副主席就职为止",
+    [.exerciseAuthority,.elect,.takeOffice])] }
 
 @[norm_projection] def continuanceActionsProjection : CnLaw.LegalModel.EnumerationProjection continuanceActions :=
   { relation := .other, actor := "中华人民共和国主席、副主席"
@@ -493,11 +481,7 @@ presidentVacant、viceVacant 分别描述两个职务是否缺位，electionPend
   CnLaw.LegalModel.mk presidentialVacancyModelBinding.reading [.viceSucceeds,.electVice,.electBoth,.chairActsTemporarily]
 
 @[legal_model] def vacancyStepMapping : CnLaw.LegalModel.EnumerationMapping vacancySteps :=
-  { entries := [("由副主席继任主席的职位",[.viceSucceeds]), ("由全国人民代表大会补选",[.electVice,.electBoth]), ("由全国人民代表大会常务委员会委员长暂时代理主席职位",[.chairActsTemporarily])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("由副主席继任主席的职位",[.viceSucceeds]), ("由全国人民代表大会补选",[.electVice,.electBoth]), ("由全国人民代表大会常务委员会委员长暂时代理主席职位",[.chairActsTemporarily])] }
 
 
 /-- 主席缺位时的继任不同于补选和临时代理；原文指副主席继任主席职位。 -/
@@ -505,7 +489,7 @@ presidentVacant、viceVacant 分别描述两个职务是否缺位，electionPend
   ⟨presidentialVacancyModelBinding.reading,[.viceSucceeds]⟩
 
 @[legal_model] def successionStepMapping : CnLaw.LegalModel.EnumerationMapping successionStep :=
-  ⟨[("由副主席继任主席的职位",[.viceSucceeds])],by decide,by decide,by decide,by decide⟩
+  { entries := [("由副主席继任主席的职位",[.viceSucceeds])] }
 
 @[norm_projection] def successionStepProjection : CnLaw.LegalModel.EnumerationProjection successionStep :=
   { relation := .procedure, actor := "中华人民共和国副主席"
@@ -521,7 +505,7 @@ presidentVacant、viceVacant 分别描述两个职务是否缺位，electionPend
       supporting := [], conclusion := "副主席缺位时由全国人大补选。" },[(.electVice,npcOrgId)]⟩
 
 @[legal_model] def viceVacancyElectionMapping : CnLaw.LegalModel.EnumerationMapping viceVacancyElection :=
-  ⟨[("由全国人民代表大会补选",[(.electVice,npcOrgId)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("由全国人民代表大会补选",[(.electVice,npcOrgId)])] }
 
 @[norm_projection] def viceVacancyElectionProjection : CnLaw.LegalModel.EnumerationProjection viceVacancyElection :=
   { relation := .procedure, focus := .subject "补选副主席"
@@ -536,7 +520,7 @@ presidentVacant、viceVacant 分别描述两个职务是否缺位，electionPend
   ⟨successionStep.reading,[.officeVacant .president]⟩
 
 @[legal_model] def successionRequirementsMapping : CnLaw.LegalModel.EnumerationMapping successionRequirements :=
-  ⟨[("中华人民共和国主席缺位的时候",[.officeVacant .president])],by decide,by decide,by decide,by decide⟩
+  { entries := [("中华人民共和国主席缺位的时候",[.officeVacant .president])] }
 
 @[norm_projection] def successionRequirementsProjection : CnLaw.LegalModel.EnumerationProjection successionRequirements :=
   { relation := .procedure, actor := "中华人民共和国副主席"
@@ -548,8 +532,7 @@ presidentVacant、viceVacant 分别描述两个职务是否缺位，electionPend
   ⟨viceVacancyElection.reading,[.officeVacant .vicePresident]⟩
 
 @[legal_model] def viceVacancyRequirementsMapping : CnLaw.LegalModel.EnumerationMapping viceVacancyRequirements :=
-  ⟨[("中华人民共和国副主席缺位的时候",[.officeVacant .vicePresident])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("中华人民共和国副主席缺位的时候",[.officeVacant .vicePresident])] }
 
 @[norm_projection] def viceVacancyRequirementsProjection : CnLaw.LegalModel.EnumerationProjection viceVacancyRequirements :=
   { relation := .procedure, actor := "全国人民代表大会"
@@ -564,7 +547,7 @@ presidentVacant、viceVacant 分别描述两个职务是否缺位，electionPend
       supporting := [], conclusion := "主席、副主席都缺位时由全国人大补选。" },[(.electBoth,npcOrgId)]⟩
 
 @[legal_model] def jointVacancyElectionMapping : CnLaw.LegalModel.EnumerationMapping jointVacancyElection :=
-  ⟨[("由全国人民代表大会补选",[(.electBoth,npcOrgId)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("由全国人民代表大会补选",[(.electBoth,npcOrgId)])] }
 
 @[norm_projection] def jointVacancyElectionProjection : CnLaw.LegalModel.EnumerationProjection jointVacancyElection :=
   { relation := .procedure, focus := .subject "补选主席、副主席"
@@ -575,8 +558,7 @@ presidentVacant、viceVacant 分别描述两个职务是否缺位，electionPend
   ⟨jointVacancyElection.reading,[.officeVacant .president,.officeVacant .vicePresident]⟩
 
 @[legal_model] def jointVacancyRequirementsMapping : CnLaw.LegalModel.EnumerationMapping jointVacancyRequirements :=
-  ⟨[("中华人民共和国主席、副主席都缺位的时候",[.officeVacant .president,.officeVacant .vicePresident])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("中华人民共和国主席、副主席都缺位的时候",[.officeVacant .president,.officeVacant .vicePresident])] }
 
 @[norm_projection] def jointVacancyRequirementsProjection : CnLaw.LegalModel.EnumerationProjection jointVacancyRequirements :=
   { relation := .procedure, actor := "全国人民代表大会"
@@ -597,8 +579,7 @@ presidentVacant、viceVacant 分别描述两个职务是否缺位，electionPend
     [(.actTemporarily,.president)]⟩
 
 @[legal_model] def temporaryPresidencyMapping : CnLaw.LegalModel.EnumerationMapping temporaryPresidency :=
-  ⟨[("由全国人民代表大会常务委员会委员长暂时代理主席职位",[(.actTemporarily,.president)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("由全国人民代表大会常务委员会委员长暂时代理主席职位",[(.actTemporarily,.president)])] }
 
 @[norm_projection] def temporaryPresidencyProjection : CnLaw.LegalModel.EnumerationProjection temporaryPresidency :=
   { relation := .procedure, focus := .subject "暂时代理主席职位"
@@ -609,7 +590,7 @@ presidentVacant、viceVacant 分别描述两个职务是否缺位，electionPend
   ⟨temporaryPresidency.reading,[.beforeReplacementElection]⟩
 
 @[legal_model] def temporaryPresidencyTimingMapping : CnLaw.LegalModel.EnumerationMapping temporaryPresidencyTiming :=
-  ⟨[("在补选以前",[.beforeReplacementElection])],by decide,by decide,by decide,by decide⟩
+  { entries := [("在补选以前",[.beforeReplacementElection])] }
 
 @[norm_projection] def temporaryPresidencyTimingProjection : CnLaw.LegalModel.EnumerationProjection temporaryPresidencyTiming :=
   { relation := .procedure, actor := "全国人民代表大会常务委员会委员长"

@@ -47,11 +47,7 @@ reservedToNpc 表示该法律是否依法属于人大保留；否定该事实才
   CnLaw.LegalModel.mk otherLawsModelBinding.reading [.enact,.amend]
 
 @[legal_model] def otherLawActionMapping : CnLaw.LegalModel.EnumerationMapping otherLawActions :=
-  { entries := [("制定和修改",[.enact,.amend])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("制定和修改",[.enact,.amend])] }
 
 -- 第2项保留类别未知，就不能确认属于常委会的“其他法律”。
 example : otherLaw npcscOrgId .enact .undetermined = .undetermined := by decide
@@ -78,11 +74,7 @@ npcEnacted、partialChange、recess 对应制定机关、部分变更、闭会�
   CnLaw.LegalModel.mk partialNpcLawAmendmentModelBinding.reading [.supplement,.amend]
 
 @[legal_model] def partialChangeActionMapping : CnLaw.LegalModel.EnumerationMapping partialChangeActions :=
-  { entries := [("部分补充和修改",[.supplement,.amend])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("部分补充和修改",[.supplement,.amend])] }
 
 /-- 对两个已知布尔输入复用立法法的计算。这里只证明计算一致，2023年立法法的时间效力另行判断。 -/
 private theorem known_partial_bridge (r conflict : Bool) :

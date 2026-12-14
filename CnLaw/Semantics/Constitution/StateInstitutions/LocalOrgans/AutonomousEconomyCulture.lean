@@ -30,7 +30,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans
   ] (namedProjections := [(.amended2018,"fiscalBinding")])
 
 @[legal_model, legal_versioned_mapping fiscalVersions] def fiscalMapping : LegalModel.EnumerationMapping fiscalBinding :=
-  ⟨[("管理地方财政的自治权",[.fiscalManagement])],by decide,by decide,by decide,by decide⟩
+  { entries := [("管理地方财政的自治权",[.fiscalManagement])] }
 
 @[norm_projection] def fiscalHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels fiscalVersions.rules
@@ -48,7 +48,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans
   ] (namedProjections := [(.amended2018,"revenueBinding")])
 
 @[legal_model, legal_versioned_mapping revenueVersions] def revenueMapping : LegalModel.EnumerationMapping revenueBinding :=
-  ⟨[("自主地安排使用",[.localRevenueUse])],by decide,by decide,by decide,by decide⟩
+  { entries := [("自主地安排使用",[.localRevenueUse])] }
 
 @[norm_projection] def revenueHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels revenueVersions.rules
@@ -66,7 +66,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans
   ] (namedProjections := [(.amended2018,"economyBinding")])
 
 @[legal_model, legal_versioned_mapping economyVersions] def economyMapping : LegalModel.EnumerationMapping economyBinding :=
-  ⟨[("自主地安排和管理地方性的经济建设事业",[.localEconomicConstruction])],by decide,by decide,by decide,by decide⟩
+  { entries := [("自主地安排和管理地方性的经济建设事业",[.localEconomicConstruction])] }
 
 @[norm_projection] def economyHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels economyVersions.rules
@@ -84,7 +84,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans
   ] (namedProjections := [(.amended2018,"interestBinding")])
 
 @[legal_model, legal_versioned_mapping interestVersions] def interestMapping : LegalModel.EnumerationMapping interestBinding :=
-  ⟨[("照顾民族自治地方的利益",[.considerLocalInterest])],by decide,by decide,by decide,by decide⟩
+  { entries := [("照顾民族自治地方的利益",[.considerLocalInterest])] }
 
 @[norm_projection] def interestHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels interestVersions.rules
@@ -102,7 +102,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans
   ] (namedProjections := [(.amended2018,"cultureBinding")])
 
 @[legal_model, legal_versioned_mapping cultureVersions] def cultureMapping : LegalModel.EnumerationMapping cultureBinding :=
-  ⟨[("教育",[.education]),("科学",[.science]),("文化",[.culture]),("卫生",[.health]),("体育事业",[.sports]),("保护和整理民族的文化遗产",[.culturalHeritage]),("发展和繁荣民族文化",[.culturalDevelopment])],by decide,by decide,by decide,by decide⟩
+  { entries := [("教育",[.education]),("科学",[.science]),("文化",[.culture]),("卫生",[.health]),("体育事业",[.sports]),("保护和整理民族的文化遗产",[.culturalHeritage]),("发展和繁荣民族文化",[.culturalDevelopment])] }
 
 @[norm_projection] def cultureHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels cultureVersions.rules
@@ -149,7 +149,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans
   ⟨cultureBinding.reading,[autonomousOrganRoleType]⟩
 
 @[legal_model] def cultureActorMapping : LegalModel.EnumerationMapping cultureActor :=
-  ⟨[("民族自治地方的自治机关",[autonomousOrganRoleType])],by decide,by decide,by decide,by decide⟩
+  { entries := [("民族自治地方的自治机关",[autonomousOrganRoleType])] }
 
 @[legal_model, legal_organization_use] def cultureActorRefs :
     OrganizationReferences cultureActorMapping := ⟨fun kind => some (.organizationType kind)⟩
@@ -167,7 +167,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans
   ⟨cultureBinding.reading,[.autonomousLocalManagement]⟩
 
 @[legal_model] def cultureScopeMapping : LegalModel.EnumerationMapping cultureScope :=
-  ⟨[("自主地管理本地方的",[.autonomousLocalManagement])],by decide,by decide,by decide,by decide⟩
+  { entries := [("自主地管理本地方的",[.autonomousLocalManagement])] }
 
 @[norm_projection] def cultureScopeProjection : LegalModel.EnumerationProjection cultureScope :=
   { relation := .authority,

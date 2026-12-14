@@ -101,11 +101,7 @@ theorem actionUniverse_complete (a : Action) : a ∈ actionUniverse := by cases 
      scopeNote := "仅在外部资格和性质事实已核实的抽象情境核对表示，不推定个案事实。" }, (authorizedPairs [.representativeAbroad])⟩
 
 @[legal_model] def representativePairsMapping : CnLaw.LegalModel.EnumerationMapping representativePairs :=
-  { entries := [("驻外全权代表的任免",[(.decideAppointment,.representativeAbroad),(.decideRemoval,.representativeAbroad)])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("驻外全权代表的任免",[(.decideAppointment,.representativeAbroad),(.decideRemoval,.representativeAbroad)])] }
 
 @[legal_model] def treatyPairs : CnLaw.LegalModel (List (Action × Subject)) :=
   ⟨{ source := otherCommitteeDistinctionsModelBinding.reading.source, methods := [.literal]
@@ -113,11 +109,7 @@ theorem actionUniverse_complete (a : Action) : a ∈ actionUniverse := by cases 
      scopeNote := "仅在外部资格和性质事实已核实的抽象情境核对表示，不推定个案事实。" }, (authorizedPairs [.treaty,.agreement])⟩
 
 @[legal_model] def treatyPairsMapping : CnLaw.LegalModel.EnumerationMapping treatyPairs :=
-  { entries := [("条约和重要协定的批准和废除",[(.decideRatification,.treaty),(.decideAbrogation,.treaty),(.decideRatification,.agreement),(.decideAbrogation,.agreement)])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("条约和重要协定的批准和废除",[(.decideRatification,.treaty),(.decideAbrogation,.treaty),(.decideRatification,.agreement),(.decideAbrogation,.agreement)])] }
 
 @[legal_model] def rankPairs : CnLaw.LegalModel (List (Action × Subject)) :=
   ⟨{ source := (constitutionFamily.source .amended2018 67 "1.16" "（十六）规定军人和外交人员的衔级制度和其他专门衔级制度；"), methods := [.literal]
@@ -125,11 +117,7 @@ theorem actionUniverse_complete (a : Action) : a ∈ actionUniverse := by cases 
      scopeNote := "仅在外部资格和性质事实已核实的抽象情境核对表示，不推定个案事实。" }, (authorizedPairs [.militaryRanks,.diplomaticRanks,.otherSpecialRanks])⟩
 
 @[legal_model] def rankPairsMapping : CnLaw.LegalModel.EnumerationMapping rankPairs :=
-  { entries := [("军人和外交人员的衔级制度",[(.prescribeSystem,.militaryRanks),(.prescribeSystem,.diplomaticRanks)]), ("其他专门衔级制度",[(.prescribeSystem,.otherSpecialRanks)])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("军人和外交人员的衔级制度",[(.prescribeSystem,.militaryRanks),(.prescribeSystem,.diplomaticRanks)]), ("其他专门衔级制度",[(.prescribeSystem,.otherSpecialRanks)])] }
 
 @[legal_model] def awardPairs : CnLaw.LegalModel (List (Action × Subject)) :=
   ⟨{ source := (constitutionFamily.source .amended2018 67 "1.17" "（十七）规定和决定授予国家的勋章和荣誉称号；"), methods := [.literal]
@@ -137,11 +125,7 @@ theorem actionUniverse_complete (a : Action) : a ∈ actionUniverse := by cases 
      scopeNote := "仅在外部资格和性质事实已核实的抽象情境核对表示，不推定个案事实。" }, (authorizedPairs [.nationalMedal,.nationalHonor])⟩
 
 @[legal_model] def awardPairsMapping : CnLaw.LegalModel.EnumerationMapping awardPairs :=
-  { entries := [("规定和决定授予国家的勋章和荣誉称号",[(.prescribeAward,.nationalMedal),(.decideAward,.nationalMedal),(.prescribeAward,.nationalHonor),(.decideAward,.nationalHonor)])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("规定和决定授予国家的勋章和荣誉称号",[(.prescribeAward,.nationalMedal),(.decideAward,.nationalMedal),(.prescribeAward,.nationalHonor),(.decideAward,.nationalHonor)])] }
 
 /-! ## 共享动作概念的本条解释适配
 只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
@@ -166,11 +150,7 @@ theorem actionUniverse_complete (a : Action) : a ∈ actionUniverse := by cases 
 
 @[legal_model] def committeeVerbMapping : CnLaw.LegalModel.EnumerationMapping committeeVerbTerms :=
   { entries := [("决定",[.decide]), ("任免",[.appoint,.remove]), ("批准",[.approve]),
-      ("废除",[.abrogate]), ("规定",[.prescribe]), ("授予",[.award])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+      ("废除",[.abrogate]), ("规定",[.prescribe]), ("授予",[.award])] }
 
 /-- 第15项仅解释已核对的决定—批准或废除句式；未知其他语句不作法律推断。 -/
 @[legal_model] def treatySentencePairs (text : String) : Option (List (Action × Subject)) := do

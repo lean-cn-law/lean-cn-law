@@ -29,8 +29,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     [(.beResponsible,.sameLevelCongress),(.report,.sameLevelCongress)]⟩
 
 @[legal_model] def congressDutiesMapping : LegalModel.EnumerationMapping congressDuties :=
-  ⟨[("对本级人民代表大会负责并报告工作",[(.beResponsible,.sameLevelCongress),(.report,.sameLevelCongress)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("对本级人民代表大会负责并报告工作",[(.beResponsible,.sameLevelCongress),(.report,.sameLevelCongress)])] }
 
 @[norm_projection] def congressDutiesProjection : LegalModel.EnumerationProjection congressDuties :=
   { relation := .duty, actor := "地方各级人民政府"
@@ -40,7 +39,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨congressDuties.reading,[localGovernmentType]⟩
 
 @[legal_model] def congressDutyActorsMapping : LegalModel.EnumerationMapping congressDutyActors :=
-  ⟨[("地方各级人民政府",[localGovernmentType])],by decide,by decide,by decide,by decide⟩
+  { entries := [("地方各级人民政府",[localGovernmentType])] }
 
 @[legal_model, legal_organization_use] def congressDutyActorsRefs :
     OrganizationReferences congressDutyActorsMapping := ⟨fun kind => some (.organizationType kind)⟩
@@ -58,9 +57,8 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     [(.beResponsible,.sameLevelStandingCommittee),(.report,.sameLevelStandingCommittee)]⟩
 
 @[legal_model] def recessDutiesMapping : LegalModel.EnumerationMapping recessDuties :=
-  ⟨[("在本级人民代表大会闭会期间，对本级人民代表大会常务委员会负责并报告工作",
-    [(.beResponsible,.sameLevelStandingCommittee),(.report,.sameLevelStandingCommittee)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("在本级人民代表大会闭会期间，对本级人民代表大会常务委员会负责并报告工作",
+    [(.beResponsible,.sameLevelStandingCommittee),(.report,.sameLevelStandingCommittee)])] }
 
 @[norm_projection] def recessDutiesProjection : LegalModel.EnumerationProjection recessDuties :=
   { relation := .duty,actor := "县级以上的地方各级人民政府"
@@ -71,8 +69,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨recessDuties.reading,standingCommitteeScope.expected.map (fun l => (l,localGovernmentType))⟩
 
 @[legal_model] def recessActorsMapping : LegalModel.EnumerationMapping recessActors :=
-  ⟨[("县级以上的地方各级人民政府",[(.county,localGovernmentType),(.aboveCounty,localGovernmentType)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("县级以上的地方各级人民政府",[(.county,localGovernmentType),(.aboveCounty,localGovernmentType)])] }
 
 @[legal_model, legal_organization_use] def recessActorsRefs :
     OrganizationReferences recessActorsMapping := ⟨fun pair => some (.organizationType pair.2)⟩
@@ -94,8 +91,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     [(.beResponsible,.upperAdministration),(.report,.upperAdministration)]⟩
 
 @[legal_model] def upperDutiesMapping : LegalModel.EnumerationMapping upperDuties :=
-  ⟨[("对上一级国家行政机关负责并报告工作",[(.beResponsible,.upperAdministration),(.report,.upperAdministration)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("对上一级国家行政机关负责并报告工作",[(.beResponsible,.upperAdministration),(.report,.upperAdministration)])] }
 
 @[norm_projection] def upperDutiesProjection : LegalModel.EnumerationProjection upperDuties :=
   { relation := .duty,actor := "地方各级人民政府"
@@ -105,7 +101,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨upperDuties.reading,[localGovernmentType]⟩
 
 @[legal_model] def upperDutyActorsMapping : LegalModel.EnumerationMapping upperDutyActors :=
-  ⟨[("地方各级人民政府",[localGovernmentType])],by decide,by decide,by decide,by decide⟩
+  { entries := [("地方各级人民政府",[localGovernmentType])] }
 
 @[legal_model, legal_organization_use] def upperDutyActorsRefs :
     OrganizationReferences upperDutyActorsMapping := ⟨fun kind => some (.organizationType kind)⟩
@@ -123,7 +119,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     [(.comply,.stateCouncil)]⟩
 
 @[legal_model] def stateCouncilComplianceMapping : LegalModel.EnumerationMapping stateCouncilCompliance :=
-  ⟨[("都服从国务院",[(.comply,.stateCouncil)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("都服从国务院",[(.comply,.stateCouncil)])] }
 
 @[legal_model, legal_organization_use] def stateCouncilComplianceRefs :
     OrganizationReferences stateCouncilComplianceMapping := ⟨fun pair => if pair.2 == .stateCouncil then some (.organization stateCouncilOrgId) else none⟩
@@ -136,7 +132,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨stateCouncilCompliance.reading,[localGovernmentType]⟩
 
 @[legal_model] def stateCouncilComplianceActorsMapping : LegalModel.EnumerationMapping stateCouncilComplianceActors :=
-  ⟨[("全国地方各级人民政府",[localGovernmentType])],by decide,by decide,by decide,by decide⟩
+  { entries := [("全国地方各级人民政府",[localGovernmentType])] }
 
 @[legal_model, legal_organization_use] def stateCouncilComplianceActorsRefs :
     OrganizationReferences stateCouncilComplianceActorsMapping := ⟨fun kind => some (.organizationType kind)⟩

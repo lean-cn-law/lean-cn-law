@@ -140,7 +140,7 @@ example : grassrootsAutonomyMembership localGovernmentType grassrootsAutonomyTyp
   ⟨grassrootsAutonomyClass.reading,[grassrootsAutonomyType]⟩
 
 @[legal_model] def grassrootsSuperclassesMapping : LegalModel.EnumerationMapping grassrootsSuperclasses :=
-  ⟨[("基层群众性自治组织",[grassrootsAutonomyType])], by decide, by decide, by decide, by decide⟩
+  { entries := [("基层群众性自治组织",[grassrootsAutonomyType])] }
 
 @[norm_projection] def grassrootsClassProjection : LegalModel.EnumerationProjection grassrootsSuperclasses :=
   { relation := .composition, paragraphRelations := [.composition,.procedure,.other]
@@ -165,8 +165,7 @@ example : grassrootsAutonomyMembership localGovernmentType grassrootsAutonomyTyp
    [.chair,.deputyChair,.member]⟩
 
 @[legal_model] def grassrootsSeatsMapping : LegalModel.EnumerationMapping grassrootsSeats :=
-  ⟨[("主任",[.chair]),("副主任",[.deputyChair]),("委员",[.member])],
-    by decide, by decide, by decide, by decide⟩
+  { entries := [("主任",[.chair]),("副主任",[.deputyChair]),("委员",[.member])] }
 
 /-- 只评价本款明示的产生方式与主体资格，不替代具体选举法定条件。
 实际是否为该居民共同体的居民，以及是否完成有效程序，须另行查证。 -/
@@ -225,7 +224,7 @@ def decodeGrassrootsSeats (text : String) : Option (List GrassrootsSeat) := do
 @[legal_model] def grassrootsRelationCounterparts : LegalModel (List OrgType) :=
   ⟨grassrootsStatePowerClass.reading, [grassrootsStatePowerType]⟩
 @[legal_model] def grassrootsRelationMapping : LegalModel.EnumerationMapping grassrootsRelationCounterparts :=
-  ⟨[("基层政权",[grassrootsStatePowerType])], by decide, by decide, by decide, by decide⟩
+  { entries := [("基层政权",[grassrootsStatePowerType])] }
 
 @[norm_projection] def grassrootsRelationProjection : LegalModel.EnumerationProjection grassrootsRelationCounterparts :=
   { relation := .other, paragraphRelations := [.composition,.procedure,.other]
@@ -306,15 +305,14 @@ example : grassrootsRelationRequiresLaw villageCommitteeType grassrootsStatePowe
      scopeNote := "各项职责的具体实施主体和分工并非由本款逐一分配。公共事务和公益事业限本居住地区；向人民政府反映、建议并不意味着政府决定权。" }, grassrootsDuties⟩
 
 @[legal_model] def grassrootsDutiesMapping : LegalModel.EnumerationMapping grassrootsDutiesBinding :=
-  ⟨[("人民调解",[.establish mediationCommitteeType]),
+  { entries := [("人民调解",[.establish mediationCommitteeType]),
      ("治安保卫",[.establish securityCommitteeType]),
      ("公共卫生",[.establish healthCommitteeType]),
      ("等委员会",[.otherCommittees]),
      ("办理本居住地区的公共事务和公益事业",[.handlePublicAffairs,.handlePublicWelfare]),
      ("调解民间纠纷",[.mediateDisputes]),
      ("协助维护社会治安",[.assistPublicOrder]),
-     ("并且向人民政府反映群众的意见、要求和提出建议",[.conveyOpinions,.conveyRequests,.submitSuggestions])],
-    by decide, by decide, by decide, by decide⟩
+     ("并且向人民政府反映群众的意见、要求和提出建议",[.conveyOpinions,.conveyRequests,.submitSuggestions])] }
 
 /-- 比较端只能从完整已审定的分句识别具体事项。非明列的委员会不由
 自然语言自动构造；尚未核定的分句保留未知，漏掉整句则减少对应的模型值。 -/
@@ -403,7 +401,7 @@ example : grassrootsCommitteeScope localGovernmentType none = .undetermined := b
   ⟨localStatePowerModelBinding.reading,[organOfLocalStatePower]⟩
 
 @[legal_model] def localPowerRoleMapping : LegalModel.EnumerationMapping localPowerRole :=
-  ⟨[("是地方国家权力机关",[.congress])],by decide,by decide,by decide,by decide⟩
+  { entries := [("是地方国家权力机关",[.congress])] }
 
 @[norm_projection] def localPowerRoleProjection : LegalModel.EnumerationProjection localPowerRole :=
   { relation := .composition, actor := "地方各级人民代表大会"
@@ -413,8 +411,7 @@ example : grassrootsCommitteeScope localGovernmentType none = .undetermined := b
   ⟨standingCommitteeReading,standingCommitteeScope.expected.map (fun level => (level,localCongressType))⟩
 
 @[legal_model] def standingScopeActorsMapping : LegalModel.EnumerationMapping standingScopeActors :=
-  ⟨[("县级以上的地方各级人民代表大会",[(.county,localCongressType),(.aboveCounty,localCongressType)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("县级以上的地方各级人民代表大会",[(.county,localCongressType),(.aboveCounty,localCongressType)])] }
 
 @[legal_model, legal_organization_use] def standingScopeActorRefs :
     OrganizationReferences standingScopeActorsMapping := ⟨fun pair => some (.organizationType pair.2)⟩
@@ -427,7 +424,7 @@ example : grassrootsCommitteeScope localGovernmentType none = .undetermined := b
   ⟨standingCommitteeReading,[(.establish,localStandingCommitteeType)]⟩
 
 @[legal_model] def standingEstablishmentMapping : LegalModel.EnumerationMapping standingEstablishment :=
-  ⟨[("设立常务委员会",[(.establish,localStandingCommitteeType)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("设立常务委员会",[(.establish,localStandingCommitteeType)])] }
 
 @[norm_projection] def standingEstablishmentProjection : LegalModel.EnumerationProjection standingEstablishment :=
   { relation := .other, actor := "县级以上的地方各级人民代表大会"
@@ -465,8 +462,7 @@ example : grassrootsCommitteeScope localGovernmentType none = .undetermined := b
   ⟨autonomousOrganTypesBinding.reading,ethnicAutonomousAreas⟩
 
 @[legal_model] def autonomousOrganAreasMapping : LegalModel.EnumerationMapping autonomousOrganAreas :=
-  ⟨[("是自治区、自治州、自治县的",[.autonomousRegion,.autonomousPrefecture,.autonomousCounty])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("是自治区、自治州、自治县的",[.autonomousRegion,.autonomousPrefecture,.autonomousCounty])] }
 
 @[norm_projection] def autonomousOrganAreasProjection : LegalModel.EnumerationProjection autonomousOrganAreas :=
   { relation := .composition
@@ -482,8 +478,7 @@ example : grassrootsCommitteeScope localGovernmentType none = .undetermined := b
 /-- “和”在这里要求两类机关都属于组成范围；不是二选一。
 地域、主体与完整定义原文均已有独立对照，不将整段引文当作单个语义词。 -/
 @[legal_model] def autonomousOrganMembersMapping : LegalModel.EnumerationMapping autonomousOrganMembers :=
-  ⟨[("人民代表大会和人民政府",[localCongressType,localGovernmentType])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("人民代表大会和人民政府",[localCongressType,localGovernmentType])] }
 
 @[legal_model, legal_organization_use] def autonomousOrganMemberRefs :
     OrganizationReferences autonomousOrganMembersMapping := ⟨fun kind => some (.organizationType kind)⟩

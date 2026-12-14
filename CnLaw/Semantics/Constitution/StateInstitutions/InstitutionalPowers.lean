@@ -53,9 +53,8 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
    [.highest npcOrgId,.standingOf npcscOrgId npcOrgId]⟩
 
 @[legal_model] def statePowerRelationsMapping : LegalModel.EnumerationMapping statePowerRelations :=
-  ⟨[("是最高国家权力机关",[.highest npcOrgId]),
-    ("它的常设机关是全国人民代表大会常务委员会",[.standingOf npcscOrgId npcOrgId])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("是最高国家权力机关",[.highest npcOrgId]),
+    ("它的常设机关是全国人民代表大会常务委员会",[.standingOf npcscOrgId npcOrgId])] }
 
 @[legal_model] def statePowerRelationRef : StatePowerRelation → Option OrgRef
   | .highest id => some (.organization id)
@@ -94,8 +93,7 @@ theorem stateLegislativePower_iff (actor : OrgId) :
   ⟨legislativePowerModelBinding.reading,[npcOrgId,npcscOrgId]⟩
 
 @[legal_model] def legislativePowerActorsMapping : LegalModel.EnumerationMapping legislativePowerActors :=
-  ⟨[("全国人民代表大会和全国人民代表大会常务委员会",[npcOrgId,npcscOrgId])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("全国人民代表大会和全国人民代表大会常务委员会",[npcOrgId,npcscOrgId])] }
 
 @[legal_model, legal_organization_use] def legislativePowerActorRefs :
     OrganizationReferences legislativePowerActorsMapping := ⟨fun id => some (.organization id)⟩
@@ -109,7 +107,7 @@ theorem stateLegislativePower_iff (actor : OrgId) :
   ⟨legislativePowerModelBinding.reading,[.exerciseLegislativePower]⟩
 
 @[legal_model] def legislativePowerActionMapping : LegalModel.EnumerationMapping legislativePowerAction :=
-  ⟨[("行使国家立法权",[.exerciseLegislativePower])],by decide,by decide,by decide,by decide⟩
+  { entries := [("行使国家立法权",[.exerciseLegislativePower])] }
 
 @[norm_projection] def legislativePowerActionProjection : LegalModel.EnumerationProjection legislativePowerAction :=
   { relation := .authority
@@ -163,18 +161,10 @@ theorem stateLegislativePower_iff (actor : OrgId) :
      (fun f => f.item == 4)⟩
 
 @[legal_model] def standingItem1Mapping : CnLaw.LegalModel.EnumerationMapping standingItem1Binding :=
-  { entries := [("解释宪法",[.interpretConstitution]), ("监督宪法的实施",[.superviseImplementation])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("解释宪法",[.interpretConstitution]), ("监督宪法的实施",[.superviseImplementation])] }
 
 @[legal_model] def standingItem4Mapping : CnLaw.LegalModel.EnumerationMapping standingItem4Binding :=
-  { entries := [("解释法律",[.interpretStatute])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("解释法律",[.interpretStatute])] }
 
 /-- 对每一个建模内的三项职能，机关判定等价于常委会标识；职权对象及行权条件由其他模型限定。 -/
 theorem holdsArt67Function_iff (actor : OrgId) (f : StandingCommitteeFunction) :
@@ -247,8 +237,7 @@ theorem statutoryInterpretation_competent (a : InterpretiveAuthority.Interpretiv
   ⟨councilOtherPowerModelBinding.reading,[npcOrgId,npcscOrgId]⟩
 
 @[legal_model] def councilOtherPowerGrantorsMapping : LegalModel.EnumerationMapping councilOtherPowerGrantors :=
-  ⟨[("全国人民代表大会和全国人民代表大会常务委员会授予的其他职权",[npcOrgId,npcscOrgId])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("全国人民代表大会和全国人民代表大会常务委员会授予的其他职权",[npcOrgId,npcscOrgId])] }
 
 @[norm_projection] def councilOtherPowerGrantorsProjection : LegalModel.EnumerationProjection councilOtherPowerGrantors :=
   { relation := .authority, actor := "国务院"

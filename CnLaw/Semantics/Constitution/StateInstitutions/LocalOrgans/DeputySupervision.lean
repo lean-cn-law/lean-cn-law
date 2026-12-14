@@ -26,8 +26,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers
      scopeNote := "监督主体及具体选举关系另核，不将监督等同罢免。" },indirectDistricts⟩
 
 @[legal_model] def indirectSupervisionMapping : LegalModel.EnumerationMapping indirectSupervision :=
-  ⟨[("省、直辖市、设区的市的人民代表大会代表",[.province,.municipality,.dividedCity])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("省、直辖市、设区的市的人民代表大会代表",[.province,.municipality,.dividedCity])] }
 
 @[norm_projection] def indirectSupervisionProjection : LegalModel.EnumerationProjection indirectSupervision :=
   { relation := .duty
@@ -38,7 +37,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers
   ⟨indirectSupervision.reading,[supervisionBy .province]⟩
 
 @[legal_model] def indirectSupervisorMapping : LegalModel.EnumerationMapping indirectSupervisor :=
-  ⟨[("受原选举单位的监督",[.originalElectingUnit])],by decide,by decide,by decide,by decide⟩
+  { entries := [("受原选举单位的监督",[.originalElectingUnit])] }
 
 @[norm_projection] def indirectSupervisorProjection : LegalModel.EnumerationProjection indirectSupervisor :=
   { relation := .duty
@@ -52,9 +51,8 @@ open CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers
      conclusion := "直接选举层级的代表受选民监督。" },directDistricts⟩
 
 @[legal_model] def directSupervisionMapping : LegalModel.EnumerationMapping directSupervision :=
-  ⟨[("县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表",
-    [.county,.undividedCity,.municipalDistrict,.township,.ethnicTownship,.town])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表",
+    [.county,.undividedCity,.municipalDistrict,.township,.ethnicTownship,.town])] }
 
 @[norm_projection] def directSupervisionProjection : LegalModel.EnumerationProjection directSupervision :=
   { relation := .duty
@@ -65,7 +63,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers
   ⟨directSupervision.reading,[supervisionBy .county]⟩
 
 @[legal_model] def directSupervisorMapping : LegalModel.EnumerationMapping directSupervisor :=
-  ⟨[("受选民的监督",[.electors])],by decide,by decide,by decide,by decide⟩
+  { entries := [("受选民的监督",[.electors])] }
 
 @[norm_projection] def directSupervisorProjection : LegalModel.EnumerationProjection directSupervisor :=
   { relation := .duty
@@ -86,8 +84,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers
      scopeNote := "实际选举关系及合法罢免程序均须查证。" },[.originalElectingUnit,.electors]⟩
 
 @[legal_model] def removalActorsMapping : LegalModel.EnumerationMapping removalActors :=
-  ⟨[("地方各级人民代表大会代表的选举单位和选民",[.originalElectingUnit,.electors])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("地方各级人民代表大会代表的选举单位和选民",[.originalElectingUnit,.electors])] }
 
 @[norm_projection] def removalActorsProjection : LegalModel.EnumerationProjection removalActors :=
   { relation := .authority
@@ -102,8 +99,8 @@ open CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers
   ⟨removalActors.reading,[.statutoryProcedure,.ownElectedDeputy]⟩
 
 @[legal_model] def removalConditionsMapping : LegalModel.EnumerationMapping removalConditions :=
-  ⟨[("有权依照法律规定的程序",[.statutoryProcedure]),
-    ("罢免由他们选出的代表",[.ownElectedDeputy])],by decide,by decide,by decide,by decide⟩
+  { entries := [("有权依照法律规定的程序",[.statutoryProcedure]),
+    ("罢免由他们选出的代表",[.ownElectedDeputy])] }
 
 @[norm_projection] def removalConditionsProjection : LegalModel.EnumerationProjection removalConditions :=
   { relation := .authority

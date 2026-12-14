@@ -46,11 +46,7 @@ def committeeOfficeReading : CnLaw.Interpretation.Reading SourceText where
 
 @[legal_model] def committeeOfficeTypeMapping : CnLaw.LegalModel.EnumerationMapping committeeOfficeTypeModel :=
   { entries := [("委员长，",[.chair]), ("副委员长若干人",[.viceChair]),
-      ("秘书长",[.secretaryGeneral]), ("委员若干人",[.member])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+      ("秘书长",[.secretaryGeneral]), ("委员若干人",[.member])] }
 
 /-! ### 模型回归 -/
 -- 四款明列职务类型的数量为四，不是人员实有总数。
@@ -181,7 +177,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
      scopeNote := "统领句只确定组成机关；职务和人数见各款。" },[npcscOrgId]⟩
 
 @[legal_model] def committeeCompositionMapping : EnumerationMapping committeeComposition :=
-  ⟨[("全国人民代表大会常务委员会由下列人员组成",[npcscOrgId])],by decide,by decide,by decide,by decide⟩
+  { entries := [("全国人民代表大会常务委员会由下列人员组成",[npcscOrgId])] }
 
 @[legal_model, legal_organization_use] def committeeCompositionRefs : OrganizationReferences committeeCompositionMapping :=
   ⟨fun org => some (.organization org)⟩
@@ -205,7 +201,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
      scopeNote := "单数或若干人并非实际任职人数。" },[(.chair,seatCount .chair)]⟩
 
 @[legal_model] def chairSeatMapping : EnumerationMapping chairSeat :=
-  ⟨[("委员长",[(.chair,some 1)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("委员长",[(.chair,some 1)])] }
 
 @[norm_projection] def chairSeatProjection : EnumerationProjection chairSeat :=
   { relation := .composition, actor := "全国人民代表大会常务委员会", prerequisites := []
@@ -219,7 +215,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
      scopeNote := "单数或若干人并非实际任职人数。" },[(.viceChair,seatCount .viceChair)]⟩
 
 @[legal_model] def viceChairSeatMapping : EnumerationMapping viceChairSeat :=
-  ⟨[("副委员长若干人",[(.viceChair,none)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("副委员长若干人",[(.viceChair,none)])] }
 
 @[norm_projection] def viceChairSeatProjection : EnumerationProjection viceChairSeat :=
   { relation := .composition, actor := "全国人民代表大会常务委员会", prerequisites := []
@@ -233,7 +229,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
      scopeNote := "单数或若干人并非实际任职人数。" },[(.secretaryGeneral,seatCount .secretaryGeneral)]⟩
 
 @[legal_model] def secretaryGeneralSeatMapping : EnumerationMapping secretaryGeneralSeat :=
-  ⟨[("秘书长",[(.secretaryGeneral,some 1)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("秘书长",[(.secretaryGeneral,some 1)])] }
 
 @[norm_projection] def secretaryGeneralSeatProjection : EnumerationProjection secretaryGeneralSeat :=
   { relation := .composition, actor := "全国人民代表大会常务委员会", prerequisites := []
@@ -247,7 +243,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
      scopeNote := "单数或若干人并非实际任职人数。" },[(.member,seatCount .member)]⟩
 
 @[legal_model] def memberSeatMapping : EnumerationMapping memberSeat :=
-  ⟨[("委员若干人",[(.member,none)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("委员若干人",[(.member,none)])] }
 
 @[norm_projection] def memberSeatProjection : EnumerationProjection memberSeat :=
   { relation := .composition, actor := "全国人民代表大会常务委员会", prerequisites := []
@@ -260,8 +256,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨committeeMinorityModelBinding.reading,[(npcscOrgId,.appropriateness)]⟩
 
 @[legal_model] def minorityRepresentationMapping : EnumerationMapping minorityRepresentation :=
-  ⟨[("全国人民代表大会常务委员会组成人员中，应当有适当名额的少数民族代表",[(npcscOrgId,.appropriateness)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("全国人民代表大会常务委员会组成人员中，应当有适当名额的少数民族代表",[(npcscOrgId,.appropriateness)])] }
 
 @[legal_model, legal_organization_use] def minorityRepresentationRefs : OrganizationReferences minorityRepresentationMapping :=
   ⟨fun (org,_) => some (.organization org)⟩
@@ -277,8 +272,8 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨committeeElectionModelBinding.reading,[(npcOrgId,.elect,npcscOrgId),(npcOrgId,.remove,npcscOrgId)]⟩
 
 @[legal_model] def committeeElectionRelationMapping : EnumerationMapping committeeElectionRelation :=
-  ⟨[("全国人民代表大会选举并有权罢免全国人民代表大会常务委员会的组成人员",
-     [(npcOrgId,.elect,npcscOrgId),(npcOrgId,.remove,npcscOrgId)])],by decide,by decide,by decide,by decide⟩
+  { entries := [("全国人民代表大会选举并有权罢免全国人民代表大会常务委员会的组成人员",
+     [(npcOrgId,.elect,npcscOrgId),(npcOrgId,.remove,npcscOrgId)])] }
 
 @[legal_model, legal_organization_use] def committeeElectionRelationRefs : OrganizationReferences committeeElectionRelationMapping :=
   ⟨fun (_,_,org) => some (.organization org)⟩
@@ -299,9 +294,8 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨committeeTermModelBinding.reading,[.sameLength npcOrgId,.untilReplacementElected npcOrgId]⟩
 
 @[legal_model] def committeeTermRulesMapping : EnumerationMapping committeeTermRules :=
-  ⟨[("全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同",[.sameLength npcOrgId]),
-    ("它行使职权到下届全国人民代表大会选出新的常务委员会为止",[.untilReplacementElected npcOrgId])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同",[.sameLength npcOrgId]),
+    ("它行使职权到下届全国人民代表大会选出新的常务委员会为止",[.untilReplacementElected npcOrgId])] }
 
 @[legal_model, legal_organization_use] def committeeTermRulesRefs : OrganizationReferences committeeTermRulesMapping :=
   ⟨fun rule => match rule with | .sameLength org | .untilReplacementElected org => some (.organization org)⟩
@@ -320,8 +314,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨committeeTermLimitModelBinding.reading,committeeOfficeTypeModel.expected.filterMap (fun office => (consecutiveTermCeiling office).map (fun ceiling => (office,ceiling)))⟩
 
 @[legal_model] def committeeTermLimitMapping : EnumerationMapping committeeTermLimit :=
-  ⟨[("委员长、副委员长连续任职不得超过两届",[(.chair,2),(.viceChair,2)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("委员长、副委员长连续任职不得超过两届",[(.chair,2),(.viceChair,2)])] }
 
 @[norm_projection] def committeeTermLimitProjection : EnumerationProjection committeeTermLimit :=
   { relation := .prohibition,focus := .subject "连续任职不得超过两届",prerequisites := []

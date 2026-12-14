@@ -93,7 +93,7 @@ example : courtTenureBinding.expected 5 5 2 = true ∧
      scopeNote := "没有具体法定授权证据不自行推出权限。" },[.organization,.competence]⟩
 
 @[legal_model] def supervisionReservedMapping : LegalModel.EnumerationMapping supervisionReserved :=
-  ⟨[("组织",[.organization]),("职权",[.competence])],by decide,by decide,by decide,by decide⟩
+  { entries := [("组织",[.organization]),("职权",[.competence])] }
 
 @[norm_projection] def supervisionReservedProjection : LegalModel.EnumerationProjection supervisionReserved :=
   { relation := .other, actor := "监察委员会", prerequisites := []
@@ -109,7 +109,7 @@ example : courtTenureBinding.expected 5 5 2 = true ∧
      scopeNote := "本款本身没有列出法院所有具体权限。" },[.organization]⟩
 
 @[legal_model] def courtReservedMapping : LegalModel.EnumerationMapping courtReserved :=
-  ⟨[("组织",[.organization])],by decide,by decide,by decide,by decide⟩
+  { entries := [("组织",[.organization])] }
 
 @[norm_projection] def courtReservedProjection : LegalModel.EnumerationProjection courtReserved :=
   { relation := .other, actor := "人民法院", prerequisites := []
@@ -124,7 +124,7 @@ example : courtTenureBinding.expected 5 5 2 = true ∧
      scopeNote := "本款不能推定任何具体检察权。" },[.organization]⟩
 
 @[legal_model] def procuratorReservedMapping : LegalModel.EnumerationMapping procuratorReserved :=
-  ⟨[("组织",[.organization])],by decide,by decide,by decide,by decide⟩
+  { entries := [("组织",[.organization])] }
 
 @[norm_projection] def procuratorReservedProjection : LegalModel.EnumerationProjection procuratorReserved :=
   { relation := .other, actor := "人民检察院", prerequisites := []
@@ -150,9 +150,8 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
    [.organization supremeCourtOrgId,.organizationType localCourtType,.organizationType militaryCourtType,.organizationType specialCourtType]⟩
 
 @[legal_model] def courtEstablishedOrgansMapping : LegalModel.EnumerationMapping courtEstablishedOrgans :=
-  ⟨[("最高人民法院",[.organization supremeCourtOrgId]),("地方各级人民法院和军事法院等专门人民法院",
-    [.organizationType localCourtType,.organizationType militaryCourtType,.organizationType specialCourtType])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("最高人民法院",[.organization supremeCourtOrgId]),("地方各级人民法院和军事法院等专门人民法院",
+    [.organizationType localCourtType,.organizationType militaryCourtType,.organizationType specialCourtType])] }
 
 @[norm_projection] def courtEstablishedOrgansProjection : LegalModel.EnumerationProjection courtEstablishedOrgans :=
   { relation := .authority, actor := "中华人民共和国", prerequisites := []
@@ -165,7 +164,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨courtEstablishedOrgans.reading,[.establish]⟩
 
 @[legal_model] def courtEstablishmentActionMapping : LegalModel.EnumerationMapping courtEstablishmentAction :=
-  ⟨[("中华人民共和国设立",[.establish])],by decide,by decide,by decide,by decide⟩
+  { entries := [("中华人民共和国设立",[.establish])] }
 
 @[norm_projection] def courtEstablishmentActionProjection : LegalModel.EnumerationProjection courtEstablishmentAction :=
   { relation := .authority, focus := .subject "设立最高人民法院、地方各级人民法院和军事法院等专门人民法院"
@@ -175,8 +174,8 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨courtTerm.reading,[.equalCongressTerm .courtPresident,.consecutiveLimit .courtPresident courtTerm.expected.op courtTerm.expected.value courtTerm.expected.unit]⟩
 
 @[legal_model] def courtTenureRulesMapping : LegalModel.EnumerationMapping courtTenureRules :=
-  ⟨[("最高人民法院院长每届任期同全国人民代表大会每届任期相同",[.equalCongressTerm .courtPresident]),
-    ("连续任职不得超过两届",[.consecutiveLimit .courtPresident .le 2 .count])],by decide,by decide,by decide,by decide⟩
+  { entries := [("最高人民法院院长每届任期同全国人民代表大会每届任期相同",[.equalCongressTerm .courtPresident]),
+    ("连续任职不得超过两届",[.consecutiveLimit .courtPresident .le 2 .count])] }
 
 @[norm_projection] def courtTenureRulesProjection : LegalModel.EnumerationProjection courtTenureRules :=
   { relation := .procedure, actor := "最高人民法院院长",
@@ -193,9 +192,8 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
    [.organization supremeProcuratorateOrgId,.organizationType localProcuratorateType,.organizationType militaryProcuratorateType,.organizationType specialProcuratorateType]⟩
 
 @[legal_model] def procuratorEstablishedOrgansMapping : LegalModel.EnumerationMapping procuratorEstablishedOrgans :=
-  ⟨[("最高人民检察院",[.organization supremeProcuratorateOrgId]),("地方各级人民检察院和军事检察院等专门人民检察院",
-    [.organizationType localProcuratorateType,.organizationType militaryProcuratorateType,.organizationType specialProcuratorateType])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("最高人民检察院",[.organization supremeProcuratorateOrgId]),("地方各级人民检察院和军事检察院等专门人民检察院",
+    [.organizationType localProcuratorateType,.organizationType militaryProcuratorateType,.organizationType specialProcuratorateType])] }
 
 @[norm_projection] def procuratorEstablishedOrgansProjection : LegalModel.EnumerationProjection procuratorEstablishedOrgans :=
   { relation := .authority, actor := "中华人民共和国", prerequisites := []
@@ -208,7 +206,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨procuratorEstablishedOrgans.reading,[.establish]⟩
 
 @[legal_model] def procuratorEstablishmentActionMapping : LegalModel.EnumerationMapping procuratorEstablishmentAction :=
-  ⟨[("中华人民共和国设立",[.establish])],by decide,by decide,by decide,by decide⟩
+  { entries := [("中华人民共和国设立",[.establish])] }
 
 @[norm_projection] def procuratorEstablishmentActionProjection : LegalModel.EnumerationProjection procuratorEstablishmentAction :=
   { relation := .authority, focus := .subject "设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院"
@@ -222,8 +220,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     [.equalCongressTerm .procuratorGeneral]⟩
 
 @[legal_model] def procuratorTermEqualityMapping : LegalModel.EnumerationMapping procuratorTermEquality :=
-  ⟨[("最高人民检察院检察长每届任期同全国人民代表大会每届任期相同",[.equalCongressTerm .procuratorGeneral])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("最高人民检察院检察长每届任期同全国人民代表大会每届任期相同",[.equalCongressTerm .procuratorGeneral])] }
 
 @[norm_projection] def procuratorTermEqualityProjection : LegalModel.EnumerationProjection procuratorTermEquality :=
   { relation := .other, actor := "最高人民检察院检察长"
@@ -237,7 +234,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     [.consecutiveLimit .procuratorGeneral procuratorTerm.expected.op procuratorTerm.expected.value procuratorTerm.expected.unit]⟩
 
 @[legal_model] def procuratorConsecutiveLimitMapping : LegalModel.EnumerationMapping procuratorConsecutiveLimit :=
-  ⟨[("连续任职不得超过两届",[.consecutiveLimit .procuratorGeneral .le 2 .count])],by decide,by decide,by decide,by decide⟩
+  { entries := [("连续任职不得超过两届",[.consecutiveLimit .procuratorGeneral .le 2 .count])] }
 
 @[norm_projection] def procuratorConsecutiveLimitProjection : LegalModel.EnumerationProjection procuratorConsecutiveLimit :=
   { relation := .prohibition, actor := "最高人民检察院检察长"
@@ -248,14 +245,14 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨courtReserved.reading,[peopleCourtType]⟩
 
 @[legal_model] def courtReservationActorMapping : LegalModel.EnumerationMapping courtReservationActor :=
-  ⟨[("人民法院的",[peopleCourtType])],by decide,by decide,by decide,by decide⟩
+  { entries := [("人民法院的",[peopleCourtType])] }
 
 @[norm_projection] def courtReservationActorProjection : LegalModel.EnumerationProjection courtReservationActor :=
   { relation := .other, focus := .subject "组织由法律规定"
     prerequisites := [], decode := fun text => courtReservationActorMapping.decode (text ++ "的") }
 
 @[legal_model] def courtReservationRuleMapping : LegalModel.EnumerationMapping courtReserved :=
-  ⟨[("组织由法律规定",[.organization])],by decide,by decide,by decide,by decide⟩
+  { entries := [("组织由法律规定",[.organization])] }
 
 @[norm_projection] def courtReservationRuleProjection : LegalModel.EnumerationProjection courtReserved :=
   { relation := .other, actor := "人民法院"
@@ -265,14 +262,14 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨procuratorReserved.reading,[peopleProcuratorateType]⟩
 
 @[legal_model] def procuratorReservationActorMapping : LegalModel.EnumerationMapping procuratorReservationActor :=
-  ⟨[("人民检察院的",[peopleProcuratorateType])],by decide,by decide,by decide,by decide⟩
+  { entries := [("人民检察院的",[peopleProcuratorateType])] }
 
 @[norm_projection] def procuratorReservationActorProjection : LegalModel.EnumerationProjection procuratorReservationActor :=
   { relation := .other, focus := .subject "组织由法律规定"
     prerequisites := [], decode := fun text => procuratorReservationActorMapping.decode (text ++ "的") }
 
 @[legal_model] def procuratorReservationRuleMapping : LegalModel.EnumerationMapping procuratorReserved :=
-  ⟨[("组织由法律规定",[.organization])],by decide,by decide,by decide,by decide⟩
+  { entries := [("组织由法律规定",[.organization])] }
 
 @[norm_projection] def procuratorReservationRuleProjection : LegalModel.EnumerationProjection procuratorReserved :=
   { relation := .other, actor := "人民检察院"
@@ -282,14 +279,14 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨supervisionReserved.reading,[supervisionType]⟩
 
 @[legal_model] def supervisionReservationActorMapping : LegalModel.EnumerationMapping supervisionReservationActor :=
-  ⟨[("监察委员会的",[supervisionType])],by decide,by decide,by decide,by decide⟩
+  { entries := [("监察委员会的",[supervisionType])] }
 
 @[norm_projection] def supervisionReservationActorProjection : LegalModel.EnumerationProjection supervisionReservationActor :=
   { relation := .other, focus := .subject "组织和职权由法律规定"
     prerequisites := [], decode := fun text => supervisionReservationActorMapping.decode (text ++ "的") }
 
 @[legal_model] def supervisionReservationRuleMapping : LegalModel.EnumerationMapping supervisionReserved :=
-  ⟨[("组织和职权由法律规定",[.organization,.competence])],by decide,by decide,by decide,by decide⟩
+  { entries := [("组织和职权由法律规定",[.organization,.competence])] }
 
 @[norm_projection] def supervisionReservationRuleProjection : LegalModel.EnumerationProjection supervisionReserved :=
   { relation := .other, actor := "监察委员会"

@@ -95,11 +95,7 @@ theorem officeUniverse_complete (office : Office) : office ∈ officeUniverse :=
       ("中央军事委员会其他组成人员",[⟨npcOrgId,.decideNominee,.militaryMember,some .militaryChair⟩]),
       ("选举国家监察委员会主任",[⟨npcOrgId,.elect,.supervisionDirector,none⟩]),
       ("选举最高人民法院院长",[⟨npcOrgId,.elect,.courtPresident,none⟩]),
-      ("选举最高人民检察院检察长",[⟨npcOrgId,.elect,.procuratorGeneral,none⟩])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+      ("选举最高人民检察院检察长",[⟨npcOrgId,.elect,.procuratorGeneral,none⟩])] }
 
 /-! ## 第63条第1—6项：罢免职务 -/
 
@@ -129,11 +125,7 @@ theorem officeUniverse_complete (office : Office) : office ∈ officeUniverse :=
       ("中央军事委员会主席和中央军事委员会其他组成人员",[⟨npcOrgId,.remove,.militaryChair,none⟩,⟨npcOrgId,.remove,.militaryMember,none⟩]),
       ("国家监察委员会主任",[⟨npcOrgId,.remove,.supervisionDirector,none⟩]),
       ("最高人民法院院长",[⟨npcOrgId,.remove,.courtPresident,none⟩]),
-      ("最高人民检察院检察长",[⟨npcOrgId,.remove,.procuratorGeneral,none⟩])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+      ("最高人民检察院检察长",[⟨npcOrgId,.remove,.procuratorGeneral,none⟩])] }
 
 /-! ## 共享动作概念的本条解释适配
 只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/

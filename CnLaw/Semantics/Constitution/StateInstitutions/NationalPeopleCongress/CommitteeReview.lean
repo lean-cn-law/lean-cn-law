@@ -43,9 +43,8 @@ recess、duringExecution、necessary、partialChange 是四个独立前提，分
     (.examine,.stateBudget),(.approve,.stateBudget)]⟩
 
 @[legal_model] def adjustmentPowersMapping : LegalModel.EnumerationMapping adjustmentPowers :=
-  ⟨[("审查和批准国民经济和社会发展计划、国家预算",
-    [(.examine,.developmentPlan),(.approve,.developmentPlan),(.examine,.stateBudget),(.approve,.stateBudget)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("审查和批准国民经济和社会发展计划、国家预算",
+    [(.examine,.developmentPlan),(.approve,.developmentPlan),(.examine,.stateBudget),(.approve,.stateBudget)])] }
 
 @[norm_projection] def adjustmentPowersProjection : LegalModel.EnumerationProjection adjustmentPowers :=
   { relation := .authority, actor := "全国人民代表大会常务委员会"
@@ -61,8 +60,8 @@ recess、duringExecution、necessary、partialChange 是四个独立前提，分
   ⟨adjustmentBinding.reading,[.congressRecess,.duringExecution,.necessary,.partialChange]⟩
 
 @[legal_model] def adjustmentRequirementsMapping : LegalModel.EnumerationMapping adjustmentRequirements :=
-  ⟨[("在全国人民代表大会闭会期间",[.congressRecess]),("在执行过程中所必须作的部分调整方案",
-    [.duringExecution,.necessary,.partialChange])],by decide,by decide,by decide,by decide⟩
+  { entries := [("在全国人民代表大会闭会期间",[.congressRecess]),("在执行过程中所必须作的部分调整方案",
+    [.duringExecution,.necessary,.partialChange])] }
 
 @[norm_projection] def adjustmentRequirementsProjection : LegalModel.EnumerationProjection adjustmentRequirements :=
   { relation := .authority, actor := "全国人民代表大会常务委员会"
@@ -131,11 +130,7 @@ attribute [legal_auxiliary "两项法定制定机关范围外的分类"] Issuer.
   CnLaw.LegalModel.mk councilRevocationBinding.reading [.stateCouncil]
 
 @[legal_model] def councilIssuerMapping : CnLaw.LegalModel.EnumerationMapping councilIssuerBinding :=
-  { entries := [("国务院",[.stateCouncil])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("国务院",[.stateCouncil])] }
 
 /-- 第67条所监督的国务院身份复用宪法统一机关定义。 -/
 @[legal_model, legal_organization_use] def councilIssuerRefs : OrganizationReferences councilIssuerMapping :=
@@ -147,31 +142,19 @@ attribute [legal_auxiliary "两项法定制定机关范围外的分类"] Issuer.
   CnLaw.LegalModel.mk provincialRevocationBinding.reading [.provincialLevelStatePowerOrgan]
 
 @[legal_model] def provincialIssuerMapping : CnLaw.LegalModel.EnumerationMapping provincialIssuerBinding :=
-  { entries := [("省、自治区、直辖市国家权力机关",[.provincialLevelStatePowerOrgan])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("省、自治区、直辖市国家权力机关",[.provincialLevelStatePowerOrgan])] }
 
 @[legal_model] def councilInstrumentBinding : CnLaw.LegalModel (List Instrument) :=
   CnLaw.LegalModel.mk councilRevocationBinding.reading [.regulation .administrativeRegulation,.decision,.order]
 
 @[legal_model] def councilInstrumentMapping : CnLaw.LegalModel.EnumerationMapping councilInstrumentBinding :=
-  { entries := [("行政法规",[.regulation .administrativeRegulation]), ("决定",[.decision]), ("命令",[.order])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("行政法规",[.regulation .administrativeRegulation]), ("决定",[.decision]), ("命令",[.order])] }
 
 @[legal_model] def provincialInstrumentBinding : CnLaw.LegalModel (List Instrument) :=
   CnLaw.LegalModel.mk provincialRevocationBinding.reading [.regulation .localRegulation,.resolution]
 
 @[legal_model] def provincialInstrumentMapping : CnLaw.LegalModel.EnumerationMapping provincialInstrumentBinding :=
-  { entries := [("地方性法规",[.regulation .localRegulation]), ("决议",[.resolution])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("地方性法规",[.regulation .localRegulation]), ("决议",[.resolution])] }
 
 -- 撤销国务院命令须有与适用上位法抵触的事由，未知抵触不等于无抵触。
 example : revocation npcscOrgId .stateCouncil .order (fun _ => .undetermined) = .undetermined := by decide

@@ -46,9 +46,8 @@ example : otherEthnicRepresentation .autonomousCounty .established .undetermined
    [.additionalToAutonomousRepresentation,.residentOtherEthnicities,.appropriateAllocation]⟩
 
 @[legal_model] def representationAspectsMapping : LegalModel.EnumerationMapping representationAspects :=
-  ⟨[("除实行区域自治的民族的代表外",[.additionalToAutonomousRepresentation]),
-    ("其他居住在本行政区域内的民族也应当有适当名额的代表",[.residentOtherEthnicities,.appropriateAllocation])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("除实行区域自治的民族的代表外",[.additionalToAutonomousRepresentation]),
+    ("其他居住在本行政区域内的民族也应当有适当名额的代表",[.residentOtherEthnicities,.appropriateAllocation])] }
 
 @[norm_projection] def representationAspectsProjection : LegalModel.EnumerationProjection representationAspects :=
   { relation := .duty, actor := "自治区、自治州、自治县的人民代表大会"
@@ -63,9 +62,8 @@ example : otherEthnicRepresentation .autonomousCounty .established .undetermined
   ⟨representationAspects.reading,ethnicAutonomousAreas.map (fun area => (area,localCongressType))⟩
 
 @[legal_model] def representationActorsMapping : LegalModel.EnumerationMapping representationActors :=
-  ⟨[("自治区、自治州、自治县的人民代表大会中",
-    [(.autonomousRegion,localCongressType),(.autonomousPrefecture,localCongressType),(.autonomousCounty,localCongressType)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("自治区、自治州、自治县的人民代表大会中",
+    [(.autonomousRegion,localCongressType),(.autonomousPrefecture,localCongressType),(.autonomousCounty,localCongressType)])] }
 
 @[legal_model, legal_organization_use] def representationActorsRefs :
     OrganizationReferences representationActorsMapping := ⟨fun pair => some (.organizationType pair.2)⟩
@@ -94,7 +92,7 @@ example : otherEthnicRepresentation .autonomousCounty .established .undetermined
   ] (namedProjections := [(.amended2018,"standingOfficesBinding")])
 
 @[legal_model, legal_versioned_mapping standingOfficesVersions] def standingOfficesMapping : LegalModel.EnumerationMapping standingOfficesBinding :=
-  ⟨[("主任",[.director]),("副主任",[.deputyDirector])],by decide,by decide,by decide,by decide⟩
+  { entries := [("主任",[.director]),("副主任",[.deputyDirector])] }
 
 @[norm_projection] def standingOfficesProjection : LegalModel.EnumerationProjection standingOfficesBinding :=
   { relation := .duty, prerequisites := []
@@ -123,10 +121,9 @@ example : satisfiesStandingOffice .autonomousRegion .negated .established = .est
   ⟨standingOfficesBinding.reading,ethnicAutonomousAreas.map (fun area => (area,localStandingCommitteeType))⟩
 
 @[legal_model] def standingActorsMapping : LegalModel.EnumerationMapping standingActors :=
-  ⟨[("自治区、自治州、自治县的人民代表大会常务委员会中",
+  { entries := [("自治区、自治州、自治县的人民代表大会常务委员会中",
     [(.autonomousRegion,localStandingCommitteeType),(.autonomousPrefecture,localStandingCommitteeType),
-     (.autonomousCounty,localStandingCommitteeType)])],
-    by decide,by decide,by decide,by decide⟩
+     (.autonomousCounty,localStandingCommitteeType)])] }
 
 @[legal_model, legal_organization_use] def standingActorsRefs :
     OrganizationReferences standingActorsMapping := ⟨fun pair => some (.organizationType pair.2)⟩
@@ -144,8 +141,7 @@ example : satisfiesStandingOffice .autonomousRegion .negated .established = .est
   ⟨standingOfficeRequirement.reading,[.atLeastOneOfficeHeldByAutonomousEthnicity]⟩
 
 @[legal_model] def standingRequirementMapping : LegalModel.EnumerationMapping standingRequirement :=
-  ⟨[("应当有实行区域自治的民族的公民担任主任或者副主任",[.atLeastOneOfficeHeldByAutonomousEthnicity])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("应当有实行区域自治的民族的公民担任主任或者副主任",[.atLeastOneOfficeHeldByAutonomousEthnicity])] }
 
 @[norm_projection] def standingRequirementProjection : LegalModel.EnumerationProjection standingRequirement :=
   { relation := .duty,
@@ -167,8 +163,8 @@ example : satisfiesStandingOffice .autonomousRegion .negated .established = .est
   ] (namedProjections := [(.amended2018,"executiveAreasBinding")])
 
 @[legal_model, legal_versioned_mapping executiveAreasVersions] def executiveAreasMapping : LegalModel.EnumerationMapping executiveAreasBinding :=
-  ⟨[("自治区主席",[.autonomousRegion]),("自治州州长",[.autonomousPrefecture]),
-    ("自治县县长",[.autonomousCounty])],by decide,by decide,by decide,by decide⟩
+  { entries := [("自治区主席",[.autonomousRegion]),("自治州州长",[.autonomousPrefecture]),
+    ("自治县县长",[.autonomousCounty])] }
 
 @[norm_projection] def executiveAreasProjection : LegalModel.EnumerationProjection executiveAreasBinding :=
   { relation := .duty, prerequisites := []
@@ -185,8 +181,7 @@ example : satisfiesStandingOffice .autonomousRegion .negated .established = .est
   ⟨executiveAreasBinding.reading,[.citizenOfAutonomousEthnicity]⟩
 
 @[legal_model] def executiveCriterionMapping : LegalModel.EnumerationMapping executiveCriterion :=
-  ⟨[("由实行区域自治的民族的公民担任",[.citizenOfAutonomousEthnicity])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("由实行区域自治的民族的公民担任",[.citizenOfAutonomousEthnicity])] }
 
 @[norm_projection] def executiveCriterionProjection : LegalModel.EnumerationProjection executiveCriterion :=
   { relation := .duty,

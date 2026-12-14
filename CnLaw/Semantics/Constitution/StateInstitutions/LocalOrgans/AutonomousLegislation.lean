@@ -30,8 +30,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ] (namedProjections := [(.amended2018,"ordinanceBinding")])
 
 @[legal_model, legal_versioned_mapping ordinanceVersions] def ordinanceMapping : LegalModel.EnumerationMapping ordinanceBinding :=
-  ⟨[("自治条例",[.autonomousOrdinance]),("单行条例",[.separateOrdinance])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("自治条例",[.autonomousOrdinance]),("单行条例",[.separateOrdinance])] }
 
 @[norm_projection] def ordinanceProjection : LegalModel.EnumerationProjection ordinanceBinding :=
   { relation := .authority, paragraphRelations := [.authority,.procedure,.procedure]
@@ -60,8 +59,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨ordinanceBinding.reading,[(.organization npcscOrgId,.approve)]⟩
 
 @[legal_model] def regionalProcedureMapping : LegalModel.EnumerationMapping regionalProcedure :=
-  ⟨[("报全国人民代表大会常务委员会批准后生效",[(.organization npcscOrgId,.approve)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("报全国人民代表大会常务委员会批准后生效",[(.organization npcscOrgId,.approve)])] }
 
 @[norm_projection] def regionalProcedureProjection : LegalModel.EnumerationProjection regionalProcedure :=
   { relation := .procedure, paragraphRelations := [.authority,.procedure,.procedure]
@@ -77,9 +75,8 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     (.organization npcscOrgId,.file)]⟩
 
 @[legal_model] def lowerProcedureMapping : LegalModel.EnumerationMapping lowerProcedure :=
-  ⟨[("报省或者自治区的人民代表大会常务委员会批准后生效",[(.organizationType localStandingCommitteeType,.approve)]),
-    ("并报全国人民代表大会常务委员会备案",[(.organization npcscOrgId,.file)])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("报省或者自治区的人民代表大会常务委员会批准后生效",[(.organizationType localStandingCommitteeType,.approve)]),
+    ("并报全国人民代表大会常务委员会备案",[(.organization npcscOrgId,.file)])] }
 
 @[norm_projection] def lowerProcedureProjection : LegalModel.EnumerationProjection lowerProcedure :=
   { relation := .procedure, paragraphRelations := [.authority,.procedure,.procedure]

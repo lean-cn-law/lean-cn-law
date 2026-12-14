@@ -56,11 +56,7 @@ open CnLaw CnLaw.Organization
   { entries := [("省长和副省长",[.governor,.deputyGovernor]),
       ("市长和副市长",[.mayor,.deputyMayor]), ("县长和副县长",[.countyHead,.deputyCountyHead]),
       ("区长和副区长",[.districtHead,.deputyDistrictHead]),
-      ("乡长和副乡长",[.townshipHead,.deputyTownshipHead]), ("镇长和副镇长",[.townHead,.deputyTownHead])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+      ("乡长和副乡长",[.townshipHead,.deputyTownshipHead]), ("镇长和副镇长",[.townHead,.deputyTownHead])] }
 
 /-- 同款旧版词组不变，共用映射资料但保留独立版别覆盖证明。 -/
 @[legal_model] def historicGovernmentOfficeMapping : LegalModel.EnumerationMapping historicGovernmentOfficeBinding :=
@@ -74,11 +70,7 @@ open CnLaw CnLaw.Organization
   LegalModel.mk governmentOfficeBinding.reading governmentActions
 
 @[legal_model] def governmentActionMapping : LegalModel.EnumerationMapping governmentActionBinding :=
-  { entries := [("选举",[.elect]), ("罢免",[.remove])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("选举",[.elect]), ("罢免",[.remove])] }
 
 @[legal_model] def governmentAuthorityBinding :=
   LegalModel.mk governmentOfficeBinding.reading (governmentAuthority, governmentActions)
@@ -147,18 +139,10 @@ example : LegalModel.expectedAtEdition? CnLaw.Semantics.Constitution.constitutio
 /-- 两版按各自正文和同一类型区分明列范围，而非从现行类型全集推断旧版权限。 -/
 @[legal_model] def judicialOfficeMapping : LegalModel.EnumerationMapping judicialOfficeBinding :=
   { entries := [("本级监察委员会主任",[.supervisionDirector]), ("本级人民法院院长",[.courtPresident]),
-      ("本级人民检察院检察长",[.procuratorGeneral])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+      ("本级人民检察院检察长",[.procuratorGeneral])] }
 
 @[legal_model] def historicJudicialOfficeMapping : LegalModel.EnumerationMapping historicJudicialOfficeBinding :=
-  { entries := judicialOfficeMapping.entries.drop 1
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := judicialOfficeMapping.entries.drop 1 }
 
 @[legal_model] def judicialAuthorityBinding := LegalModel.mk judicialOfficeBinding.reading judicialAuthority
 
@@ -175,11 +159,7 @@ example : LegalModel.expectedAtEdition? CnLaw.Semantics.Constitution.constitutio
 
 @[legal_model] def procuratorStagesMapping : LegalModel.EnumerationMapping procuratorStagesBinding :=
   { entries := [("上级人民检察院检察长提请",[.upperProcuratorSubmission]),
-      ("该级人民代表大会常务委员会批准",[.correspondingCommitteeApproval])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+      ("该级人民代表大会常务委员会批准",[.correspondingCommitteeApproval])] }
 
 theorem sameProcuratorStages : procuratorStagesBinding.expected =
     procuratorApprovalBinding.expected .procuratorGeneral .remove := rfl
@@ -218,11 +198,7 @@ attribute [legal_auxiliary "本条机关范围外的已核定分类，不是宪�
 @[legal_model] def institutionRoleMapping : LegalModel.EnumerationMapping institutionRoleBinding :=
   { entries := [("地方各级人民代表大会",[.localCongress]),
       ("本级监察委员会",[.localSupervisionCommission]), ("本级人民法院",[.localCourt]),
-      ("本级人民检察院",[.localProcuratorate])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+      ("本级人民检察院",[.localProcuratorate])] }
 
 /-- 引用已有国家机关类别；同级关系及实际机关仍由本条事实判断。 -/
 @[legal_model, legal_organization_use] def institutionRoleRefs : OrganizationReferences institutionRoleMapping :=

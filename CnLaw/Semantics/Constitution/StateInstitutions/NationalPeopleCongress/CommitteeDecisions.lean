@@ -54,11 +54,7 @@ actor 必须为常委会。战争状态分支额外要求闭会与两个法定�
      scopeNote := "只作抽象法律权限识别。" }, [.specialPardon]⟩
 
 @[legal_model] def pardonDecisionMapping : CnLaw.LegalModel.EnumerationMapping pardonDecisions :=
-  { entries := [("特赦",[.specialPardon])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("特赦",[.specialPardon])] }
 
 @[legal_model] def mobilizationDecisions : CnLaw.LegalModel (List Decision) :=
   ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 67) "1.20" "（二十）决定全国总动员或者局部动员；"), methods := [.literal]
@@ -66,11 +62,7 @@ actor 必须为常委会。战争状态分支额外要求闭会与两个法定�
      scopeNote := "只作抽象法定事项识别。" }, [.generalMobilization,.partialMobilization]⟩
 
 @[legal_model] def mobilizationDecisionMapping : CnLaw.LegalModel.EnumerationMapping mobilizationDecisions :=
-  { entries := [("全国总动员",[.generalMobilization]), ("局部动员",[.partialMobilization])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("全国总动员",[.generalMobilization]), ("局部动员",[.partialMobilization])] }
 
 @[legal_model] def emergencyAreas : CnLaw.LegalModel (List Area) :=
   ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 67) "1.21" "（二十一）决定全国或者个别省、自治区、直辖市进入紧急状态；"), methods := [.literal]
@@ -78,11 +70,7 @@ actor 必须为常委会。战争状态分支额外要求闭会与两个法定�
      scopeNote := "不包括省级行政区内部分地区。" }, [.nationwide,.individualProvince,.individualAutonomousRegion,.individualMunicipality]⟩
 
 @[legal_model] def emergencyAreaMapping : CnLaw.LegalModel.EnumerationMapping emergencyAreas :=
-  { entries := [("全国",[.nationwide]), ("个别省、自治区、直辖市",[.individualProvince,.individualAutonomousRegion,.individualMunicipality])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("全国",[.nationwide]), ("个别省、自治区、直辖市",[.individualProvince,.individualAutonomousRegion,.individualMunicipality])] }
 
 @[legal_model] def emergencyDecisions : CnLaw.LegalModel (List Decision) :=
   ⟨{ source := emergencyAreas.reading.source, methods := [.literal]
@@ -90,11 +78,7 @@ actor 必须为常委会。战争状态分支额外要求闭会与两个法定�
      scopeNote := "不推定个案紧急状态。" }, (emergencyAreas.expected.map Decision.emergency)⟩
 
 @[legal_model] def emergencyDecisionMapping : CnLaw.LegalModel.EnumerationMapping emergencyDecisions :=
-  { entries := [("全国",[.emergency .nationwide]), ("个别省、自治区、直辖市",[.emergency .individualProvince,.emergency .individualAutonomousRegion,.emergency .individualMunicipality])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("全国",[.emergency .nationwide]), ("个别省、自治区、直辖市",[.emergency .individualProvince,.emergency .individualAutonomousRegion,.emergency .individualMunicipality])] }
 
 /-- 地域类型另含第89条国务院权限所用的部分地区，不能当作第67条明列。 -/
 
@@ -104,11 +88,7 @@ actor 必须为常委会。战争状态分支额外要求闭会与两个法定�
      scopeNote := "仅为地域类别比较，国务院具体授权及条件由相应专题另行核验。" }, [.subprovincial]⟩
 
 @[legal_model] def subprovincialAreaMapping : CnLaw.LegalModel.EnumerationMapping subprovincialAreas :=
-  { entries := [("省、自治区、直辖市的范围内部分地区",[.subprovincial])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("省、自治区、直辖市的范围内部分地区",[.subprovincial])] }
 
 
 -- 省级区域内部分地区不属第21项常委会的明列紧急状态地域，区别于国务院第89条。
@@ -127,11 +107,7 @@ example : authority npcscOrgId (.emergency .subprovincial) .undetermined .undete
   CnLaw.LegalModel.mk warDecisionBinding.reading [.declarationOfWarState]
 
 @[legal_model] def warDecisionMapping : CnLaw.LegalModel.EnumerationMapping warDecisions :=
-  { entries := [("决定战争状态的宣布",[.declarationOfWarState])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+  { entries := [("决定战争状态的宣布",[.declarationOfWarState])] }
 
 
 -- 即使闭会已成立，两个法定事由之一尚未核定、另一已否定，不能推导战争状态宣布条件成立。
@@ -160,7 +136,7 @@ example : authority npcscOrgId .declarationOfWarState .established .undetermined
   ⟨otherPowerBinding.reading,[npcOrgId]⟩
 
 @[legal_model] def committeeOtherGrantorMapping : LegalModel.EnumerationMapping committeeOtherGrantor :=
-  ⟨[("全国人民代表大会授予的其他职权",[npcOrgId])],by decide,by decide,by decide,by decide⟩
+  { entries := [("全国人民代表大会授予的其他职权",[npcOrgId])] }
 
 @[norm_projection] def committeeOtherGrantorProjection : LegalModel.EnumerationProjection committeeOtherGrantor :=
   { relation := .authority, actor := "全国人民代表大会常务委员会"

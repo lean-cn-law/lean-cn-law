@@ -27,10 +27,9 @@ open CnLaw.Semantics.Constitution.LocalOrgans
   ] (namedProjections := [(.amended2018,"functionsBinding")])
 
 @[legal_model, legal_versioned_mapping functionsVersions] def functionsMapping : LegalModel.EnumerationMapping functionsBinding :=
-  ⟨[("行使宪法第三章第五节规定的地方国家机关的职权",[.ordinaryLocalPowers]),
+  { entries := [("行使宪法第三章第五节规定的地方国家机关的职权",[.ordinaryLocalPowers]),
     ("同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权",[.statutoryAutonomy]),
-    ("根据本地方实际情况贯彻执行国家的法律、政策",[.localImplementation])],
-    by decide,by decide,by decide,by decide⟩
+    ("根据本地方实际情况贯彻执行国家的法律、政策",[.localImplementation])] }
 
 /-- 三分句的实际抽取结构与模型中的三类事项比较；内部列举不使用逗号分隔。 -/
 @[norm_projection] def functionsProjection : LegalModel.EnumerationProjection functionsBinding :=
@@ -48,11 +47,10 @@ open CnLaw.Semantics.Constitution.LocalOrgans
     (autonomousOrganTypes unit).map (fun kind => (unit,kind)))⟩
 
 @[legal_model] def functionActorsMapping : LegalModel.EnumerationMapping functionActors :=
-  ⟨[("自治区、自治州、自治县的自治机关",
+  { entries := [("自治区、自治州、自治县的自治机关",
     [(.autonomousRegion,localCongressType),(.autonomousRegion,localGovernmentType),
      (.autonomousPrefecture,localCongressType),(.autonomousPrefecture,localGovernmentType),
-     (.autonomousCounty,localCongressType),(.autonomousCounty,localGovernmentType)])],
-    by decide,by decide,by decide,by decide⟩
+     (.autonomousCounty,localCongressType),(.autonomousCounty,localGovernmentType)])] }
 
 @[legal_model, legal_organization_use] def functionActorsRefs :
     OrganizationReferences functionActorsMapping := ⟨fun pair => some (.organizationType pair.2)⟩

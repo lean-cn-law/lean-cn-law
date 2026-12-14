@@ -159,7 +159,7 @@ def envoyReceiverRules : List (LegalModel (CentralRole)) :=
   ⟨militarySubject1954.reading,[.presidentOffice]⟩
 
 @[legal_model] def presidentRoleMapping : LegalModel.EnumerationMapping presidentRole :=
-  ⟨[("中华人民共和国主席",[.presidentOffice])], by decide, by decide, by decide, by decide⟩
+  { entries := [("中华人民共和国主席",[.presidentOffice])] }
 
 @[legal_model, legal_organization_use] def presidentRoleReference : OrganizationReferences presidentRoleMapping :=
   ⟨fun | .presidentOffice => some (.organization presidencyOrgId) | _ => none⟩
@@ -168,13 +168,13 @@ def envoyReceiverRules : List (LegalModel (CentralRole)) :=
   ⟨militarySubject1975.reading,[.partyCentralChair]⟩
 
 @[legal_model] def partyChairRoleMapping : LegalModel.EnumerationMapping partyChairRole :=
-  ⟨[("中国共产党中央委员会主席",[.partyCentralChair])], by decide, by decide, by decide, by decide⟩
+  { entries := [("中国共产党中央委员会主席",[.partyCentralChair])] }
 
 @[legal_model] def standingRole : LegalModel (List CentralRole) :=
   ⟨envoyReceiver1975.reading,[.standingCommittee]⟩
 
 @[legal_model] def standingRoleMapping : LegalModel.EnumerationMapping standingRole :=
-  ⟨[("全国人民代表大会常务委员会",[.standingCommittee])], by decide, by decide, by decide, by decide⟩
+  { entries := [("全国人民代表大会常务委员会",[.standingCommittee])] }
 
 @[legal_model, legal_organization_use] def standingRoleReference : OrganizationReferences standingRoleMapping :=
   ⟨fun | .standingCommittee => some (.organization npcscOrgId) | _ => none⟩
@@ -183,13 +183,13 @@ def envoyReceiverRules : List (LegalModel (CentralRole)) :=
   ⟨envoyReceiver1978.reading,[.standingCommitteeChair]⟩
 
 @[legal_model] def standingChairRoleMapping : LegalModel.EnumerationMapping standingChairRole :=
-  ⟨[("全国人民代表大会常务委员会委员长",[.standingCommitteeChair])], by decide, by decide, by decide, by decide⟩
+  { entries := [("全国人民代表大会常务委员会委员长",[.standingCommitteeChair])] }
 
 @[legal_model] def militaryRole : LegalModel (List CentralRole) :=
   ⟨militarySubject1982.reading,[.militaryCommission]⟩
 
 @[legal_model] def militaryRoleMapping : LegalModel.EnumerationMapping militaryRole :=
-  ⟨[("中华人民共和国中央军事委员会",[.militaryCommission])], by decide, by decide, by decide, by decide⟩
+  { entries := [("中华人民共和国中央军事委员会",[.militaryCommission])] }
 
 @[legal_model, legal_organization_use] def militaryRoleReference : OrganizationReferences militaryRoleMapping :=
   ⟨fun | .militaryCommission => some (.organization centralMilitaryCommissionOrgId) | _ => none⟩
