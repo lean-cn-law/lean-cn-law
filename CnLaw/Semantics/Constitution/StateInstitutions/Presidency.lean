@@ -260,9 +260,23 @@ applicableDecision 是针对实际决定机关、行为和对象的适用证据�
       (fun act => exercise .president act npcOrgId (fun _ _ => .established) == .established))
 
 @[legal_model] def presidentialActMapping : CnLaw.LegalModel.EnumerationMapping presidentialActs :=
-  { entries := [("公布法律",[.promulgate]), ("任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长",[.appointOrRemove .premier,.appointOrRemove .vicePremier,.appointOrRemove .stateCouncillor,.appointOrRemove .minister,.appointOrRemove .commissionDirector,.appointOrRemove .auditorGeneral,.appointOrRemove .secretaryGeneral]),
-      ("授予国家的勋章和荣誉称号",[.awardHonor]), ("发布特赦令",[.issuePardon]), ("宣布进入紧急状态",[.announceEmergency]), ("宣布战争状态",[.announceWarState]), ("发布动员令",[.issueMobilization])] }
+  { entries := [("中华人民共和国主席根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定，公布法律",[.promulgate]), ("任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长",[.appointOrRemove .premier,.appointOrRemove .vicePremier,.appointOrRemove .stateCouncillor,.appointOrRemove .minister,.appointOrRemove .commissionDirector,.appointOrRemove .auditorGeneral,.appointOrRemove .secretaryGeneral]),
+      ("授予国家的勋章和荣誉称号",[.awardHonor]), ("发布特赦令",[.issuePardon]), ("宣布进入紧急状态",[.announceEmergency]), ("宣布战争状态",[.announceWarState]), ("发布动员令",[.issueMobilization])]
+    termsPresent := by simp
+    distinctTerms := by simp }
 
+
+/-- 真实抽取的决定机关短语作为独立条件核验，事项逐项解码。
+所列机关不是每项职权的当然决定者；实际决定权限及证据由 exercise 核验。 -/
+@[norm_projection] def presidentialActProjection : CnLaw.LegalModel.EnumerationProjection presidentialActs :=
+  { relation := .authority,actor := "中华人民共和国主席"
+    prerequisites := ["根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定"]
+    decode := fun text => do
+      let first :: rest := text.splitOn "，" | none
+      let firstValues ← presidentialActMapping.decode ("中华人民共和国主席根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定，" ++ first)
+      let others ← rest.mapM presidentialActMapping.decode
+      return firstValues ++ others.flatten
+    auditModelOmissions := true }
 
 /-! ## 第81条：对外职权及相应决定 -/
 
@@ -293,8 +307,30 @@ committeeDecision、plenipotentiary、concludedWithForeignState、important 分�
   CnLaw.LegalModel.mk foreignPresidentialActionsModelBinding.reading [.representState,.conductStateAffairs,.receiveEnvoy,.dispatchEnvoy,.recallEnvoy,.ratifyTreaty,.abrogateTreaty,.ratifyAgreement,.abrogateAgreement]
 
 @[legal_model] def foreignActMapping : CnLaw.LegalModel.EnumerationMapping foreignActs :=
-  { entries := [("代表中华人民共和国",[.representState]), ("进行国事活动",[.conductStateAffairs]), ("接受外国使节",[.receiveEnvoy]), ("派遣和召回驻外全权代表",[.dispatchEnvoy,.recallEnvoy]), ("批准和废除同外国缔结的条约和重要协定",[.ratifyTreaty,.abrogateTreaty,.ratifyAgreement,.abrogateAgreement])] }
+  { entries := [("中华人民共和国主席代表中华人民共和国",[.representState]), ("进行国事活动",[.conductStateAffairs]), ("接受外国使节",[.receiveEnvoy]), ("根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表",[.dispatchEnvoy,.recallEnvoy]), ("批准和废除同外国缔结的条约和重要协定",[.ratifyTreaty,.abrogateTreaty,.ratifyAgreement,.abrogateAgreement])] }
 
+
+/-- 真实抽取显式限定常委会决定仅及后半句的派遣、召回、批准及废除；
+分别切分两个分句，不把条件扩张到代表国家和接受外国使节。 -/
+@[norm_projection] def foreignActProjection : CnLaw.LegalModel.EnumerationProjection foreignActs :=
+  { relation := .authority,actor := "中华人民共和国主席"
+    prerequisites := ["根据全国人民代表大会常务委员会的决定（派遣和召回驻外全权代表、批准和废除条约和重要协定）"]
+    decode := fun text => do
+      let [independent, dependent] := text.splitOn "；" | none
+      let first :: others := independent.splitOn "，" | none
+      let firstValues ← foreignActMapping.decode ("中华人民共和国主席" ++ first)
+      let middle ← others.mapM foreignActMapping.decode
+      let dispatch :: treaties := dependent.splitOn "，" | none
+      let dispatchValues ← foreignActMapping.decode ("根据全国人民代表大会常务委员会的决定，" ++ dispatch)
+      let remaining ← treaties.mapM foreignActMapping.decode
+      return firstValues ++ middle.flatten ++ dispatchValues ++ remaining.flatten
+    auditModelOmissions := true }
+
+/-- 缺少常委会决定并不影响第一分句的代表国家权限；缺少实际外部证据，
+不能认定以常委会决定为前提的派遣及批准已经具备条件。 -/
+example : foreignPower .president .representState .undetermined .undetermined .undetermined .undetermined = .established ∧
+    foreignPower .president .dispatchEnvoy .undetermined .established .established .established = .undetermined ∧
+    foreignPower .president .ratifyAgreement .established .established .established .undetermined = .undetermined := by decide
 
 /-! ## 第82条第1款：副主席协助 -/
 
