@@ -209,7 +209,9 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",114,0,"1","自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation"],"spans":[[0,5],[6,11],[12,32]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",113,0,"2","自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation"],"spans":[[41,43],[45,48]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",113,0,"1","自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation"],"spans":[[0,19],[20,34],[35,60]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",113,0,"2","自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation"],"spans":[[0,48]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",115,0,"1","自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPowers"],"spans":[[0,38],[39,68],[69,90]],"unmappedClauses":[]}
 
@@ -4124,6 +4126,14 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.executiveCriterionProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation","key":["cn_01_001","2018-03-11",113,0,"2","自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。","List CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.StandingRequirement","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingRequirement
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingRequirementProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation","key":["cn_01_001","2018-03-11",114,0,"1","自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。","List CnLaw.Semantics.Constitution.LocalOrgans.Unit","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -4132,12 +4142,36 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.executiveAreasProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation","key":["cn_01_001","2018-03-11",113,0,"2","自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。","List (CnLaw.Semantics.Constitution.LocalOrgans.Unit × CnLaw.Organization.OrgType)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingActors
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingActorsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation","key":["cn_01_001","2018-03-11",113,0,"1","自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。","List (CnLaw.Semantics.Constitution.LocalOrgans.Unit × CnLaw.Organization.OrgType)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.representationActors
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.representationActorsProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation","key":["cn_01_001","2018-03-11",113,0,"2","自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。","List CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.StandingOffice","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingOfficesBinding
     CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingOfficesProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation","key":["cn_01_001","2018-03-11",113,0,"1","自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。","List CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.RepresentationAspect","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.representationAspects
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.representationAspectsProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPowers","key":["cn_01_001","2018-03-11",115,0,"1","自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。","List CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.Function","enumeration"]}

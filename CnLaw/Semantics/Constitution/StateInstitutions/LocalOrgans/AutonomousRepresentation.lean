@@ -35,6 +35,47 @@ open CnLaw.Semantics.Constitution.LocalOrgans
 
 example : otherEthnicRepresentation .autonomousCounty .established .undetermined = .undetermined := by decide
 
+/-- 第一款的“除…外…也”表示增加其他居民民族的代表保障，
+不是排除实行区域自治民族的代表。适当名额仍为外部认定。 -/
+@[legal_model, legal_non_action] inductive RepresentationAspect where
+  | additionalToAutonomousRepresentation | residentOtherEthnicities | appropriateAllocation
+  deriving DecidableEq, Repr
+
+@[legal_model] def representationAspects : LegalModel (List RepresentationAspect) :=
+  ⟨otherEthnicRepresentationBinding.reading,
+   [.additionalToAutonomousRepresentation,.residentOtherEthnicities,.appropriateAllocation]⟩
+
+@[legal_model] def representationAspectsMapping : LegalModel.EnumerationMapping representationAspects :=
+  ⟨[("除实行区域自治的民族的代表外",[.additionalToAutonomousRepresentation]),
+    ("其他居住在本行政区域内的民族也应当有适当名额的代表",[.residentOtherEthnicities,.appropriateAllocation])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def representationAspectsProjection : LegalModel.EnumerationProjection representationAspects :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "自治区、自治州、自治县的人民代表大会"
+    prerequisites := ["除实行区域自治的民族的代表外"]
+    decode := fun text => do
+      let a ← representationAspectsMapping.decode "除实行区域自治的民族的代表外"
+      let b ← representationAspectsMapping.decode text
+      return a ++ b
+    auditModelOmissions := true }
+
+@[legal_model] def representationActors : LegalModel (List (Unit × OrgType)) :=
+  ⟨representationAspects.reading,ethnicAutonomousAreas.map (fun area => (area,localCongressType))⟩
+
+@[legal_model] def representationActorsMapping : LegalModel.EnumerationMapping representationActors :=
+  ⟨[("自治区、自治州、自治县的人民代表大会中",
+    [(.autonomousRegion,localCongressType),(.autonomousPrefecture,localCongressType),(.autonomousCounty,localCongressType)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def representationActorsRefs :
+    OrganizationReferences representationActorsMapping := ⟨fun pair => some (.organizationType pair.2)⟩
+
+@[norm_projection] def representationActorsProjection : LegalModel.EnumerationProjection representationActors :=
+  { relation := .duty, paragraphRelations := [.duty]
+    focus := .subject "其他居住在本行政区域内的民族也应当有适当名额的代表"
+    prerequisites := ["除实行区域自治的民族的代表外"]
+    decode := fun text => representationActorsMapping.decode (text ++ "中"),auditModelOmissions := true }
+
 /-! ## 第113条第二款：人大常委会主任或者副主任 -/
 
 /-- 主任与副主任为可选择满足法定要求的两个职务类别。
@@ -91,6 +132,40 @@ example : otherEthnicRepresentation .autonomousCounty .established .undetermined
 
 example : satisfiesStandingOffice .autonomousRegion .negated .established = .established ∧
     satisfiesStandingOffice .autonomousRegion .negated .undetermined = .undetermined := by decide
+
+/-- 第二款的常委会主体与第一款的人大主体不同。 -/
+@[legal_model] def standingActors : LegalModel (List (Unit × OrgType)) :=
+  ⟨standingOfficesBinding.reading,ethnicAutonomousAreas.map (fun area => (area,localStandingCommitteeType))⟩
+
+@[legal_model] def standingActorsMapping : LegalModel.EnumerationMapping standingActors :=
+  ⟨[("自治区、自治州、自治县的人民代表大会常务委员会中",
+    [(.autonomousRegion,localStandingCommitteeType),(.autonomousPrefecture,localStandingCommitteeType),
+     (.autonomousCounty,localStandingCommitteeType)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def standingActorsRefs :
+    OrganizationReferences standingActorsMapping := ⟨fun pair => some (.organizationType pair.2)⟩
+
+@[norm_projection] def standingActorsProjection : LegalModel.EnumerationProjection standingActors :=
+  { relation := .duty, paragraphRelations := [.duty]
+    focus := .subject "应当有实行区域自治的民族的公民担任主任或者副主任",prerequisites := []
+    decode := fun text => standingActorsMapping.decode (text ++ "中"),auditModelOmissions := true }
+
+/-- 资格与析取组合：不是要求主任、副主任都达到资格，也不是把副主任排除。 -/
+@[legal_model, legal_non_action] inductive StandingRequirement where
+  | atLeastOneOfficeHeldByAutonomousEthnicity deriving DecidableEq, Repr
+
+@[legal_model] def standingRequirement : LegalModel (List StandingRequirement) :=
+  ⟨standingOfficeRequirement.reading,[.atLeastOneOfficeHeldByAutonomousEthnicity]⟩
+
+@[legal_model] def standingRequirementMapping : LegalModel.EnumerationMapping standingRequirement :=
+  ⟨[("应当有实行区域自治的民族的公民担任主任或者副主任",[.atLeastOneOfficeHeldByAutonomousEthnicity])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def standingRequirementProjection : LegalModel.EnumerationProjection standingRequirement :=
+  { relation := .duty, paragraphRelations := [.duty],
+    actor := "自治区、自治州、自治县的人民代表大会常务委员会",prerequisites := [],
+    decode := standingRequirementMapping.decode }
 
 /-! ## 第114条：行政首长的资格 -/
 
