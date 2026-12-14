@@ -5,6 +5,7 @@ import CnLaw.Kernel.Edition
 import CnLaw.Kernel.Fault
 import CnLaw.Kernel.Index
 import CnLaw.Kernel.Interpretation
+import CnLaw.Kernel.InterpretationReview
 import CnLaw.Kernel.InterpretiveAuthority
 import CnLaw.Kernel.LawSource
 import CnLaw.Kernel.LegalModel
