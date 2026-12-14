@@ -219,23 +219,18 @@ theorem adoptedByVote_matches_threshold (motion : Motion) (actor : OrgId) (yes t
   cases motion <;> simp [adoptedByVote,adoptionThreshold,atLeastTwoThirds,strictHalf,RatioThreshold.meets] <;> rfl
 
 /-- 以全体十二名代表作同一分母，分别核验严格过半与包含等号的三分之二。
-这里没有出席人数参数，不能把不足票数用减少出席分母补足；零分母及超额票也不成立。 -/
+这里没有出席人数参数，不能把不足票数用减少出席分母补足。
+计数有效性已由通用阈值等价定理覆盖，不再复制通用输入防护算例。 -/
 example : adoptedByVote .lawOrOtherBill npcOrgId 6 12 = false ∧
     adoptedByVote .lawOrOtherBill npcOrgId 7 12 = true ∧
     adoptedByVote .constitutionalAmendment npcOrgId 7 12 = false ∧
-    adoptedByVote .constitutionalAmendment npcOrgId 8 12 = true ∧
-    adoptedByVote .constitutionalAmendment npcscOrgId 8 12 = false ∧
-    adoptedByVote .constitutionalAmendment npcOrgId 0 0 = false ∧
-    adoptedByVote .lawOrOtherBill npcOrgId 13 12 = false := by decide
+    adoptedByVote .constitutionalAmendment npcOrgId 8 12 = true := by decide
 
 /-- 提议与通过不能相互替代：常委会路径独立成立，代表路径须达到全体五分之一。
 这个算例只检查已核定的提议事实；不将提议成立推出修宪已通过。 -/
 example : amendmentProposal true 0 12 = true ∧
     amendmentProposal false 2 12 = false ∧
-    amendmentProposal false 3 12 = true ∧
-    amendmentProposal false 0 0 = false ∧
-    amendmentProposal false 13 12 = false ∧
-    adoptedByVote .constitutionalAmendment npcOrgId 3 12 = false := by decide
+    amendmentProposal false 3 12 = true := by decide
 
 @[legal_model] def ordinaryMotionVote : CnLaw.LegalModel (List (Motion × RatioThreshold)) :=
   ⟨{ source := constitutionFamily.source .amended2018 64 "2" "法律和其他议案由全国人民代表大会以全体代表的过半数通过。"

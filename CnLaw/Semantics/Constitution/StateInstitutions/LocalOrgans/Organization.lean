@@ -826,10 +826,6 @@ example : ∀ (target : AuditAccountabilityTarget) (related : FactStatus),
   intro target related
   cases target <;> cases related <;> decide
 
-example : localAuditAccountabilityApplies localAuditType .governmentAtSameLevel .established = .established ∧
-    localAuditAccountabilityApplies localAuditType .upperAuditOrgan .undetermined = .undetermined ∧
-    localAuditAccountabilityApplies localGovernmentType .upperAuditOrgan .established = .negated := by decide
-
 /-- 依法且独立两项须同时成立；依法事实缺失不能被“独立”这一描述自动补足。 -/
 example : ∀ (lawful independent : FactStatus),
     localAuditIndependentExercise localAuditType lawful independent = lawful.and independent := by

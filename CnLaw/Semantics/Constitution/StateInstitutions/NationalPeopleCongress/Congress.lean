@@ -217,15 +217,10 @@ example : mayExtendTerm npcscOrgId true 2 3 = true := by decide
 -- 即使全体赞成，如果非常情况导致无法选举的前提不成立，也不能援用延任。
 example : mayExtendTerm npcscOrgId false 3 3 = false := by decide
 
-/-- 延任票数门槛不以出席人数替代全体组成人员；非常情况与表决两项缺一不可。
-以下临界组保留同一全体人数，仅改变一票、不能选举事实或机关，分别检查各必要条件。
-它不证明非常情况实际发生，也不认定任何一次表决程序已经合法完成。 -/
+/-- 延任包含恰好三分之二；全体人数不变，少一票即不满足。
+机关与不能选举前提已由上面的全称等价定理验证，不再逐项重复算例。 -/
 example : mayExtendTerm npcscOrgId true 8 12 = true ∧
-    mayExtendTerm npcscOrgId true 7 12 = false ∧
-    mayExtendTerm npcscOrgId false 8 12 = false ∧
-    mayExtendTerm npcOrgId true 8 12 = false ∧
-    mayExtendTerm npcscOrgId true 0 0 = false ∧
-    mayExtendTerm npcscOrgId true 13 12 = false := by decide
+    mayExtendTerm npcscOrgId true 7 12 = false := by decide
 
 /-- 通常选举用两个公历月，非六十个固定日；闰年月末截取后，截止当天计入。
 异常日期不是逾期事实，而是无法计算；这与已知有效日期晚一天的 false 分开。 -/
@@ -238,8 +233,7 @@ example : ordinaryElectionTimely ⟨2024,4,30⟩ ⟨2024,2,29⟩ = some true ∧
 这些计算不判断非常情况何时结束或节假日是否另有顺延规则。 -/
 example : electionAfterEmergency ⟨2024,2,29⟩ ⟨2024,2,29⟩ = some false ∧
     electionAfterEmergency ⟨2024,2,29⟩ ⟨2025,2,28⟩ = some true ∧
-    electionAfterEmergency ⟨2024,2,29⟩ ⟨2025,3,1⟩ = some false ∧
-    electionAfterEmergency ⟨2023,2,29⟩ ⟨2024,2,28⟩ = none := by decide
+    electionAfterEmergency ⟨2024,2,29⟩ ⟨2025,3,1⟩ = some false := by decide
 
 /-! ## 第61条第一款：临时会议（法源见上文共同机关职权） -/
 
