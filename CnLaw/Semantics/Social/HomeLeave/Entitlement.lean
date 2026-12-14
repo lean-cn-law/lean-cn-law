@@ -27,47 +27,47 @@ open CnLaw CnLaw.Interpretation
 - 被批准《国务院关于职工探亲待遇的规定》（`sourceArt2` 至 `sourceArt9`）所有条文引文逐字以北京市人民政府门户网站转发的国发〔1981〕36号官方全文为准（`https://www.beijing.gov.cn/zhengce/zfwj/zfwj/szfwj/201905/t20190523_70552.html`）。 -/
 
 @[legal_source] def sourceResolution1981 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_002", "1981-03-06", ⟨0, 0⟩, "body"⟩
+  provision := ⟨.registered "cn_06_002", "1981-03-06", ArticleId.body, "body"⟩
   quotation := "第五届全国人民代表大会常务委员会第十七次会议决定：批准《国务院关于职工探亲待遇的规定》，由国务院公布施行。"
 
 @[legal_source] def sourceArt2 : LawSource.SourceText where
-  provision := ⟨.pending "state_council_home_leave_1981" "国务院关于职工探亲待遇的规定", "1981-03-14", ⟨2, 0⟩, "1"⟩
+  provision := ⟨.pending "state_council_home_leave_1981" "国务院关于职工探亲待遇的规定", "1981-03-14", 2, "1"⟩
   quotation := "凡在国家机关、人民团体和全民所有制企业、事业单位工作满一年的固定职工，与配偶不住在一起，又不能在公休假日团聚的，可以享受本规定探望配偶的待遇；与父亲、母亲都不住在一起，又不能在公休假日团聚的，可以享受本规定探望父母的待遇。但是，职工与父亲或与母亲一方能够在公休假日团聚的，不能享受本规定探望父母的待遇。"
 
 @[legal_source] def sourceArt3p1 : LawSource.SourceText where
-  provision := ⟨.pending "state_council_home_leave_1981" "国务院关于职工探亲待遇的规定", "1981-03-14", ⟨3, 0⟩, "1"⟩
+  provision := ⟨.pending "state_council_home_leave_1981" "国务院关于职工探亲待遇的规定", "1981-03-14", 3, "1"⟩
   quotation := "职工探亲假期:\n(一)职工探望配偶的，每年给予一方探亲假一次，假期为三十天。\n(二)未婚职工探望父母，原则上每年给假一次，假期为二十天。如果因为工作需要，本单位当年不能给予假期，或者职工自愿两年探亲一次的，可以两年给假一次，假期为四十五天。\n(三)已婚职工探望父母的，每四年给假一次，假期为二十天。"
 
 @[legal_source] def sourceArt3p2 : LawSource.SourceText where
-  provision := ⟨.pending "state_council_home_leave_1981" "国务院关于职工探亲待遇的规定", "1981-03-14", ⟨3, 0⟩, "2"⟩
+  provision := ⟨.pending "state_council_home_leave_1981" "国务院关于职工探亲待遇的规定", "1981-03-14", 3, "2"⟩
   quotation := "探亲假期是指职工与配偶、父、母团聚的时间，另外，根据实际需要给予路程假。上述假期均包括公休假日和法定节日在内。"
 
 @[legal_source] def sourceArt4 : LawSource.SourceText where
-  provision := ⟨.pending "state_council_home_leave_1981" "国务院关于职工探亲待遇的规定", "1981-03-14", ⟨4, 0⟩, "1"⟩
+  provision := ⟨.pending "state_council_home_leave_1981" "国务院关于职工探亲待遇的规定", "1981-03-14", 4, "1"⟩
   quotation := "凡实行休假制度的职工(例如学校的教职工)，应该在休假期间探亲；如果休假期较短，可由本单位适当安排，补足其探亲假的天数。"
 
 @[legal_source] def sourceArt5 : LawSource.SourceText where
-  provision := ⟨.pending "state_council_home_leave_1981" "国务院关于职工探亲待遇的规定", "1981-03-14", ⟨5, 0⟩, "1"⟩
+  provision := ⟨.pending "state_council_home_leave_1981" "国务院关于职工探亲待遇的规定", "1981-03-14", 5, "1"⟩
   quotation := "职工在规定的探亲假期和路程假期内，按照本人的标准工资发给工资。"
 
 @[legal_source] def sourceArt6 : LawSource.SourceText where
-  provision := ⟨.pending "state_council_home_leave_1981" "国务院关于职工探亲待遇的规定", "1981-03-14", ⟨6, 0⟩, "1"⟩
+  provision := ⟨.pending "state_council_home_leave_1981" "国务院关于职工探亲待遇的规定", "1981-03-14", 6, "1"⟩
   quotation := "职工探望配偶和未婚职工探望父母的往返路费，由所在单位负担。已婚职工探望父母的往返路费，在本人月标准工资百分之三十以内的，由本人自理，超过部分由所在单位负担。"
 
 @[legal_source] def sourceArt7p1 : LawSource.SourceText where
-  provision := ⟨.pending "state_council_home_leave_1981" "国务院关于职工探亲待遇的规定", "1981-03-14", ⟨7, 0⟩, "1"⟩
+  provision := ⟨.pending "state_council_home_leave_1981" "国务院关于职工探亲待遇的规定", "1981-03-14", 7, "1"⟩
   quotation := "各省、直辖市人民政府可以根据本规定制定实施细则，并抄送国家劳动总局备案。"
 
 @[legal_source] def sourceArt7p2 : LawSource.SourceText where
-  provision := ⟨.pending "state_council_home_leave_1981" "国务院关于职工探亲待遇的规定", "1981-03-14", ⟨7, 0⟩, "2"⟩
+  provision := ⟨.pending "state_council_home_leave_1981" "国务院关于职工探亲待遇的规定", "1981-03-14", 7, "2"⟩
   quotation := "自治区可以根据本规定的精神制定探亲规定，报国务院批准执行。"
 
 @[legal_source] def sourceArt8 : LawSource.SourceText where
-  provision := ⟨.pending "state_council_home_leave_1981" "国务院关于职工探亲待遇的规定", "1981-03-14", ⟨8, 0⟩, "1"⟩
+  provision := ⟨.pending "state_council_home_leave_1981" "国务院关于职工探亲待遇的规定", "1981-03-14", 8, "1"⟩
   quotation := "集体所有制企业、事业单位职工的探亲待遇，由各省、自治区、直辖市人民政府根据本地区的实际情况自行规定。"
 
 @[legal_source] def sourceArt9 : LawSource.SourceText where
-  provision := ⟨.pending "state_council_home_leave_1981" "国务院关于职工探亲待遇的规定", "1981-03-14", ⟨9, 0⟩, "1"⟩
+  provision := ⟨.pending "state_council_home_leave_1981" "国务院关于职工探亲待遇的规定", "1981-03-14", 9, "1"⟩
   quotation := "本规定自发布之日起施行。一九五八年二月九日《国务院关于工人、职员回家探亲的假期和工资待遇的暂行规定》同时废止。"
 
 /-! ## 二、决议批准、公布施行与地方立法动作（决议正文、第 7 条、第 9 条） -/
