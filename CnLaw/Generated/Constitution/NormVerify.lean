@@ -41,6 +41,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPowe
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousLegislation
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentStatus
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization
 import CnLaw.Semantics.Constitution.Editions
@@ -220,6 +221,12 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",99,0,"2","县级以上的地方各级人民代表大会审查和批准本行政区域内的国民经济和社会发展计划、预算以及它们的执行情况的报告；有权改变或者撤销本级人民代表大会常务委员会不适当的决定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"],"spans":[[15,53],[56,81]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",97,0,"1","省、直辖市、设区的市的人民代表大会代表由下一级的人民代表大会选举；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"],"spans":[[0,1],[2,5],[6,10]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",102,0,"1","省、直辖市、设区的市的人民代表大会代表受原选举单位的监督；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision"],"spans":[[0,28]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",102,0,"1","县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表受选民的监督。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision"],"spans":[[0,34]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",102,0,"2","地方各级人民代表大会代表的选举单位和选民有权依照法律规定的程序罢免由他们选出的代表。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision"],"spans":[[0,41]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",101,0,"1","地方各级人民代表大会分别选举并且有权罢免本级人民政府的省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel"],"spans":[[12,14],[18,20],[27,33],[34,40],[41,47],[48,54],[55,61],[62,68]],"unmappedClauses":[]}
 
@@ -4035,6 +4042,54 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.currentTermBindingReview
     CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.currentTermBinding
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision","key":["cn_01_001","2018-03-11",102,0,"1","省、直辖市、设区的市的人民代表大会代表受原选举单位的监督；","List CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.District","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.indirectSupervision
+    CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.indirectSupervisionProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision","key":["cn_01_001","2018-03-11",102,0,"1","县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表受选民的监督。","List CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.Supervisor","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.directSupervisor
+    CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.directSupervisorProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision","key":["cn_01_001","2018-03-11",102,0,"1","县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表受选民的监督。","List CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.District","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.directSupervision
+    CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.directSupervisionProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision","key":["cn_01_001","2018-03-11",102,0,"2","地方各级人民代表大会代表的选举单位和选民有权依照法律规定的程序罢免由他们选出的代表。","List CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.RemovalCondition","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.removalConditions
+    CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.removalConditionsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision","key":["cn_01_001","2018-03-11",102,0,"1","省、直辖市、设区的市的人民代表大会代表受原选举单位的监督；","List CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.Supervisor","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.indirectSupervisor
+    CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.indirectSupervisorProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision","key":["cn_01_001","2018-03-11",102,0,"2","地方各级人民代表大会代表的选举单位和选民有权依照法律规定的程序罢免由他们选出的代表。","List CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.Supervisor","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.removalActors
+    CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.removalActorsProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel","key":["cn_01_001","2018-03-11",101,0,"1","地方各级人民代表大会分别选举并且有权罢免本级人民政府的省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长。","List CnLaw.Semantics.Constitution.LocalOrgans.Personnel.GovernmentOffice","enumeration"]}

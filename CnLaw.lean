@@ -590,6 +590,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPowe
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentStatus
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.HistoricalOrganization

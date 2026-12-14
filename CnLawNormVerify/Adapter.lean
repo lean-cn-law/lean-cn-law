@@ -104,8 +104,10 @@ private def projectionRecord (model : LegalModel (List α))
   match sameKind with
   | [r] => some r
   | _ =>
-    guard (!projection.actor.isEmpty)
-    let [r] := sameKind.filter (fun r => r.who == projection.actor) | none
+    let candidates := match projection.focus with
+      | .statement => if projection.actor.isEmpty then [] else sameKind.filter (fun r => r.who == projection.actor)
+      | .subject statement => if statement.isEmpty then [] else sameKind.filter (fun r => r.what == statement)
+    let [r] := candidates | none
     return r
 
 /-- 独立抽取回归。语句改写和主体反例由类型化专题描述供给；
