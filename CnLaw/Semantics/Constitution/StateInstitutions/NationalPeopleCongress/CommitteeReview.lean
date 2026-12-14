@@ -159,4 +159,41 @@ attribute [legal_auxiliary "两项法定制定机关范围外的分类"] Issuer.
 -- 撤销国务院命令须有与适用上位法抵触的事由，未知抵触不等于无抵触。
 example : revocation npcscOrgId .stateCouncil .order (fun _ => .undetermined) = .undetermined := by decide
 
+/-! ## 第7、8项实际撤销对象与抵触依据对照 -/
+
+/-- 国务院三类文件与宪法、法律的抵触是本项事由。
+上位法列表从 grounds 取得；实际是否抵触继续需要独立事实证据。 -/
+@[legal_model] def councilRevocationScope : LegalModel (List (Instrument × List Kind)) :=
+  ⟨councilRevocationBinding.reading,councilInstrumentBinding.expected.map (fun i => (i,grounds .stateCouncil i))⟩
+
+@[legal_model] def councilRevocationScopeMapping : LegalModel.EnumerationMapping councilRevocationScope :=
+  { entries := [("撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令",
+    [(.regulation .administrativeRegulation,[.constitution,.law]),(.decision,[.constitution,.law]),(.order,[.constitution,.law])])] }
+
+@[norm_projection] def councilRevocationScopeProjection : LegalModel.EnumerationProjection councilRevocationScope :=
+  { relation := .authority,actor := "全国人民代表大会常务委员会",prerequisites := []
+    decode := councilRevocationScopeMapping.decode,auditModelOmissions := true }
+
+/-- 省级国家权力机关的地方性法规与决议，还包括同适用行政法规抵触的事由；
+不得把国务院文种或不同制定机关混入。 -/
+@[legal_model] def provincialRevocationScope : LegalModel (List (Instrument × List Kind)) :=
+  ⟨provincialRevocationBinding.reading,provincialInstrumentBinding.expected.map
+    (fun i => (i,grounds .provincialLevelStatePowerOrgan i))⟩
+
+@[legal_model] def provincialRevocationScopeMapping : LegalModel.EnumerationMapping provincialRevocationScope :=
+  { entries := [("撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议",
+    [(.regulation .localRegulation,[.constitution,.law,.administrativeRegulation]),(.resolution,[.constitution,.law,.administrativeRegulation])])]
+    termsPresent := by simp }
+
+@[norm_projection] def provincialRevocationScopeProjection : LegalModel.EnumerationProjection provincialRevocationScope :=
+  { relation := .authority,actor := "全国人民代表大会常务委员会",prerequisites := []
+    decode := provincialRevocationScopeMapping.decode,auditModelOmissions := true }
+
+/-- 任一适用上位法的抵触即可满足事由；两者均缺证不能视作无抵触。 -/
+example (constitutionConflict lawConflict : FactStatus) :
+    revocation npcscOrgId .stateCouncil .order
+      (fun k => if k == .constitution then constitutionConflict else lawConflict) =
+      constitutionConflict.or lawConflict := by
+  cases constitutionConflict <;> cases lawConflict <;> decide
+
 end CnLaw.Semantics.Constitution.CommitteeReview

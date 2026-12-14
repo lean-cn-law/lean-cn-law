@@ -47,7 +47,7 @@ reservedToNpc 表示该法律是否依法属于人大保留；否定该事实才
   CnLaw.LegalModel.mk otherLawsModelBinding.reading [.enact,.amend]
 
 @[legal_model] def otherLawActionMapping : CnLaw.LegalModel.EnumerationMapping otherLawActions :=
-  { entries := [("制定和修改",[.enact,.amend])] }
+  { entries := [("制定和修改除应当由全国人民代表大会制定的法律以外的其他法律",[.enact,.amend])] }
 
 -- 第2项保留类别未知，就不能确认属于常委会的“其他法律”。
 example : otherLaw npcscOrgId .enact .undetermined = .undetermined := by decide
@@ -74,7 +74,8 @@ npcEnacted、partialChange、recess 对应制定机关、部分变更、闭会�
   CnLaw.LegalModel.mk partialNpcLawAmendmentModelBinding.reading [.supplement,.amend]
 
 @[legal_model] def partialChangeActionMapping : CnLaw.LegalModel.EnumerationMapping partialChangeActions :=
-  { entries := [("部分补充和修改",[.supplement,.amend])] }
+  { entries := [("在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触",[.supplement,.amend])]
+    termsPresent := by simp }
 
 /-- 对两个已知布尔输入复用立法法的计算。这里只证明计算一致，2023年立法法的时间效力另行判断。 -/
 private theorem known_partial_bridge (r conflict : Bool) :
@@ -95,5 +96,17 @@ example : npcLawChange npcscOrgId .amend .established .established .established 
       | .amend => [.amend]
       | .supplement => [.supplement])
 
+
+/-- 两项立法权限分别保留保留事项排除和闭会部分变更路径。
+条件和禁止抵触基本原则的例外字段由实际抽取逐项核对。 -/
+@[norm_projection] def otherLawActionProjection : CnLaw.LegalModel.EnumerationProjection otherLawActions :=
+  { relation := .authority,actor := "全国人民代表大会常务委员会",prerequisites := []
+    decode := otherLawActionMapping.decode,auditModelOmissions := true }
+
+@[norm_projection] def partialChangeActionProjection : CnLaw.LegalModel.EnumerationProjection partialChangeActions :=
+  { relation := .authority,actor := "全国人民代表大会常务委员会",prerequisites := ["在全国人民代表大会闭会期间"]
+    exceptions := ["不得同该法律的基本原则相抵触"]
+    decode := fun text => partialChangeActionMapping.decode (text ++ "，但是不得同该法律的基本原则相抵触")
+    auditModelOmissions := true }
 
 end CnLaw.Semantics.Constitution.CommitteeLegislation

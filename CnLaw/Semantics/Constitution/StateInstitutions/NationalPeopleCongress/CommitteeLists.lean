@@ -183,6 +183,19 @@ example : CnLaw.LegalModel.supportedEditions CnLaw.Semantics.Constitution.consti
   { entries := [("国务院",[.stateCouncil]), ("中央军事委员会",[.militaryCommission]), ("国家监察委员会",[.supervisionCommission]), ("最高人民法院",[.supremeCourt]), ("最高人民检察院",[.supremeProcuratorate])] }
 
 
+/-- 全部明列监督机关按现行版别核对，不能从机关类型全集推导名单。 -/
+@[norm_projection] def oversightProjection : CnLaw.LegalModel.EnumerationProjection oversightBinding :=
+  { relation := .authority,actor := "全国人民代表大会常务委员会",prerequisites := []
+    decode := fun text => do
+      let body ← text.dropPrefix? "监督"
+      let body ← body.toString.dropSuffix? "的工作"
+      CnLaw.LegalModel.decodeCoveredClauses "、" oversightBindingMapping.decode (body.toString.replace "和" "、")
+    auditModelOmissions := true }
+
+@[legal_model] def oversightSentenceMapping : CnLaw.LegalModel.EnumerationMapping oversightBinding :=
+  { entries := [("监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作",
+    [.stateCouncil,.militaryCommission,.supervisionCommission,.supremeCourt,.supremeProcuratorate])] }
+
 @[legal_model] def oversightActorModelBinding : CnLaw.LegalModel (OrgId → OversightTarget → Bool) :=
   ⟨oversightReading (CnLaw.Edition.select .amended2018), hasListedOversight (CnLaw.Edition.select .amended2018)⟩
 

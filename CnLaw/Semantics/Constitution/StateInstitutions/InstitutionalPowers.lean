@@ -166,6 +166,31 @@ theorem stateLegislativePower_iff (actor : OrgId) :
 @[legal_model] def standingItem4Mapping : CnLaw.LegalModel.EnumerationMapping standingItem4Binding :=
   { entries := [("解释法律",[.interpretStatute])] }
 
+@[norm_projection] def standingItem1Projection : LegalModel.EnumerationProjection standingItem1Binding :=
+  { relation := .authority,actor := "全国人民代表大会常务委员会",prerequisites := []
+    decode := LegalModel.decodeCoveredClauses "，" standingItem1Mapping.decode,auditModelOmissions := true }
+
+@[norm_projection] def standingItem4Projection : LegalModel.EnumerationProjection standingItem4Binding :=
+  { relation := .authority,actor := "全国人民代表大会常务委员会",prerequisites := []
+    decode := standingItem4Mapping.decode }
+
+@[legal_model] def standingPowerIntroduction : LegalModel (List OrgId) :=
+  ⟨{ source := constitutionFamily.source .amended2018 67 "1" "全国人民代表大会常务委员会行使下列职权："
+     methods := [.literal],conclusion := "编号项的共同主体为全国人大常委会。"
+     scopeNote := "各项对象和条件分别核验。" },[npcscOrgId]⟩
+
+@[legal_model] def standingPowerIntroductionMapping : LegalModel.EnumerationMapping standingPowerIntroduction :=
+  { entries := [("全国人民代表大会常务委员会行使下列职权",[npcscOrgId])] }
+
+@[legal_model, legal_organization_use] def standingPowerIntroductionRefs : OrganizationReferences standingPowerIntroductionMapping :=
+  ⟨fun organ => some (.organization organ)⟩
+
+@[norm_projection] def standingPowerIntroductionProjection : LegalModel.EnumerationProjection standingPowerIntroduction :=
+  { relation := .authority,actor := "全国人民代表大会常务委员会",prerequisites := [],introductionSuffix := some "行使下列职权："
+    decode := fun text => do
+      let phrase ← text.dropSuffix? "："
+      standingPowerIntroductionMapping.decode phrase.toString }
+
 /-- 对每一个建模内的三项职能，机关判定等价于常委会标识；职权对象及行权条件由其他模型限定。 -/
 theorem holdsArt67Function_iff (actor : OrgId) (f : StandingCommitteeFunction) :
     holdsArt67Function actor f ↔ actor = npcscOrgId := by simp [holdsArt67Function, npcscIdentity]
