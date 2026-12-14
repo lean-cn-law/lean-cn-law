@@ -41,10 +41,23 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Conduct.other
 
 @[legal_model] def protectedConduct : CnLaw.LegalModel (List Conduct) :=
-  CnLaw.LegalModel.mk speechVoteBinding.reading [.speech,.vote]
+  CnLaw.LegalModel.mk speechVoteBinding.reading
+    ([Conduct.speech,.vote,.other].filter fun act => meetingProtection .established .established act == .established)
 
 @[legal_model] def protectedConductMapping : CnLaw.LegalModel.EnumerationMapping protectedConduct :=
-  { entries := [("发言",[.speech]), ("表决",[.vote])] }
+  { entries := [("全国人民代表大会代表在全国人民代表大会各种会议上的发言",[.speech]), ("表决，不受法律追究",[.vote])] }
+
+/-- 真实抽取的法律效果为免于追究，不是一般发言或表决许可；
+会期条件单独比较，不能把会外行为算作本条保障。 -/
+@[norm_projection] def protectedConductProjection : CnLaw.LegalModel.EnumerationProjection protectedConduct :=
+  { relation := .exemption,actor := "全国人民代表大会代表",prerequisites := ["在全国人民代表大会各种会议上"]
+    decode := fun text => do
+      let conduct ← text.dropSuffix? "不受法律追究"
+      let [first, second] := conduct.toString.splitOn "和" | none
+      let a ← protectedConductMapping.decode ("全国人民代表大会代表在全国人民代表大会各种会议上的" ++ first)
+      let b ← protectedConductMapping.decode (second ++ "，不受法律追究")
+      return a ++ b
+    auditModelOmissions := true }
 
 
 /-! ## 第76条：代表的法定义务 -/
@@ -82,7 +95,19 @@ attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Condu
      scopeNote := "针对代表身份及具体义务，不能移入第一款活动范围限制。" }, [.contactElectingUnit,.contactPeople,.hearViewsAndRequests,.conveyViewsAndRequests,.striveToServe]⟩
 
 @[legal_model] def deputyDutiesSecondMapping : CnLaw.LegalModel.EnumerationMapping deputyDutiesSecond :=
-  { entries := [("同原选举单位和人民保持密切的联系",[.contactElectingUnit,.contactPeople]), ("听取和反映人民的意见和要求",[.hearViewsAndRequests,.conveyViewsAndRequests]), ("努力为人民服务",[.striveToServe])] }
+  { entries := [("全国人民代表大会代表应当同原选举单位和人民保持密切的联系",[.contactElectingUnit,.contactPeople]), ("听取和反映人民的意见和要求",[.hearViewsAndRequests,.conveyViewsAndRequests]), ("努力为人民服务",[.striveToServe])] }
+
+@[norm_projection] def deputyDutiesSecondProjection : CnLaw.LegalModel.EnumerationProjection deputyDutiesSecond :=
+  { relation := .duty,actor := "全国人民代表大会代表",prerequisites := []
+    decode := fun text => CnLaw.LegalModel.decodeCoveredClauses "，" deputyDutiesSecondMapping.decode ("全国人民代表大会代表应当" ++ text)
+    auditModelOmissions := true }
+
+/-- 第一款抽取将三个动作并为一条并在 cond 记录活动范围，
+未单独标明该条件仅限制协助实施。保留真实模型的区分，
+不将一个条款级条件静默解释为三个动作的共同前提。 -/
+example : dutyApplies .observeConstitutionAndLaw .established .undetermined = .established ∧
+    dutyApplies .preserveStateSecrets .established .undetermined = .established ∧
+    dutyApplies .assistImplementation .established .undetermined = .undetermined := by decide
 
 
 /-! ## 第77条：原选举单位监督及依法罢免 -/

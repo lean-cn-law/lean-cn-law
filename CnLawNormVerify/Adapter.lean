@@ -63,6 +63,7 @@ private def relationKind : EnumerationRelation → NKind
   | .prohibition => .prohibition
   | .purpose => .purpose
   | .right => .right
+  | .exemption => .exemption
   | .other => .other
 
 private def projectionQuote (model : LegalModel (List α))
