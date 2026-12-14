@@ -35,11 +35,11 @@ private theorem either_iff (a b : FactStatus) :
   approved : FactStatus
 
 @[legal_source] def art20p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_003", "2009-08-27", ⟨20, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_06_003", "2009-08-27", 20, "1"⟩
   quotation := "归侨、侨眷可以按照国家有关规定申请出境定居，经批准出境定居的，任何组织或者个人不得损害其合法权益。"
 
 @[legal_source] def art20p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_003", "2009-08-27", ⟨20, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_06_003", "2009-08-27", 20, "2"⟩
   quotation := "离休、退休、退职的归侨、侨眷职工出境定居的，其离休金、退休金、退职金、养老金照发。"
 
 @[legal_model, legal_non_action] inductive Identity where
@@ -178,7 +178,7 @@ example (a b : FactStatus) :
   cases a <;> cases b <;> decide
 
 @[legal_source] def art28 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_003", "2009-08-27", ⟨28, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_06_003", "2009-08-27", 28, "1"⟩
   quotation := "违反本法第二十条第二款规定，停发、扣发、侵占或者挪用出境定居的归侨、侨眷的离休金、退休金、退职金、养老金的，有关单位或者有关主管部门应当责令补发，并依法给予赔偿；对直接负责的主管人员和其他直接责任人员，依法给予行政处分；构成犯罪的，依法追究刑事责任。"
 
 @[legal_model, legal_action] inductive Interference where
