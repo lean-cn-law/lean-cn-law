@@ -311,7 +311,7 @@ example : grassrootsRelationRequiresLaw villageCommitteeType grassrootsStatePowe
      scopeNote := "各项职责的具体实施主体和分工并非由本款逐一分配。公共事务和公益事业限本居住地区；向人民政府反映、建议并不意味着政府决定权。" }, grassrootsDuties⟩
 
 @[legal_model] def grassrootsDutiesMapping : LegalModel.EnumerationMapping grassrootsDutiesBinding :=
-  { entries := [("人民调解",[.establish mediationCommitteeType]),
+  { entries := [("居民委员会、村民委员会设人民调解",[.establish mediationCommitteeType]),
      ("治安保卫",[.establish securityCommitteeType]),
      ("公共卫生",[.establish healthCommitteeType]),
      ("等委员会",[.otherCommittees]),
@@ -327,27 +327,9 @@ def decodeGrassrootsDuties (text : String) : Option (List GrassrootsDuty) :=
   let form : LegalModel.EnumerationSyntax GrassrootsDuty :=
     ⟨"设","委员会","、","等",.otherCommittees⟩
   LegalModel.decodeCoveredClauses "，" (fun clause =>
-    if clause.startsWith form.leading then form.decode grassrootsDutiesMapping.decode clause
+    if clause.startsWith form.leading then form.decode (fun term =>
+      grassrootsDutiesMapping.decode (if term == "人民调解" then "居民委员会、村民委员会设" ++ term else term)) clause
     else grassrootsDutiesMapping.decode clause) text
-
-/-- 开放列举的设立行为由居民委员会、村民委员会承担。
-这里补齐设立主体和动作的语句；三个明列委员会、开放尾项和各项职责
-仍由实际语句解码分别核验，不分派为各下属委员会的固有职权。 -/
-@[legal_model] def grassrootsEstablishmentSentence : LegalModel (List GrassrootsDuty) :=
-  ⟨grassrootsDutiesBinding.reading,grassrootsDuties.filter fun duty =>
-    match duty with | .establish _ | .otherCommittees => true | _ => false⟩
-
-@[legal_model] def grassrootsEstablishmentSentenceMapping : LegalModel.EnumerationMapping grassrootsEstablishmentSentence :=
-  { entries := [("居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会",
-    [.establish mediationCommitteeType,.establish securityCommitteeType,.establish healthCommitteeType,.otherCommittees])] }
-
-@[norm_projection] def grassrootsEstablishmentSentenceProjection : LegalModel.EnumerationProjection grassrootsEstablishmentSentence :=
-  { relation := .duty,actor := "居民委员会、村民委员会",prerequisites := []
-    decode := fun text => do
-      let first :: _ := text.splitOn "，" | none
-      decodeGrassrootsDuties first
-    variants := [(fun t => t.replace "等委员会" "委员会",some false)]
-    auditModelOmissions := true }
 
 @[norm_projection] def grassrootsDutiesProjection : LegalModel.EnumerationProjection grassrootsDutiesBinding :=
   { relation := .duty, actor := "居民委员会、村民委员会"
