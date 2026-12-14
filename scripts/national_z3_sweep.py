@@ -742,10 +742,40 @@ def extract_fixed_fines(text: str) -> list[tuple[int, int, int, int, str]]:
 PERSONAL_ACTOR_RE = re.compile(
     r"(?:直接负责的主管人员|其他直接责任人员|法定代表人|主要负责人|个人责任|对个人处)"
 )
+# Lookahead stops before an explicit switch to a separate penalty actor so a
+# personal-actor minimum or threshold cannot be attributed to a unit fine.
+LOOKAHEAD_ACTOR_SWITCH_RE = re.compile(
+    rf"{PERSONAL_ACTOR_RE.pattern}"
+    r"|负有直接责任的主管人员|直接责任人员|直接负责的高级管理人员|有关责任人员|实际控制人"
+    r"|对个人(?:可以)?(?:并)?处"
+)
 # A low-amount branch must start at its comparison word, never inside an
 # externally negated comparison such as 不低于、不得低于 or 未低于.
 STRICT_LOW_AMOUNT_RE = re.compile(rf"(?<!不)(?<!未)(?<!不得)(?:不足|不满|低于|未达到){AMT_RE}")
 UNMODELED_MINIMUM_AMOUNT_RE = re.compile(rf"(?:不得低于|不低于|未低于|不得少于|不少于){AMT_RE}")
+
+
+def _same_actor_lookahead(
+    sent: str,
+    start: int,
+    *,
+    next_prop_start: int | None = None,
+    lookahead: int = 100,
+) -> str:
+    """Return up to `lookahead` chars after `start`, stopping at sentence end,
+    the next proportional fine, or an explicit switch to another penalty actor."""
+    end = min(len(sent), start + lookahead)
+    if next_prop_start is not None:
+        end = min(end, next_prop_start)
+    after = sent[start:end]
+    stop = len(after)
+    period = after.find("。")
+    if period != -1:
+        stop = min(stop, period)
+    m_actor = LOOKAHEAD_ACTOR_SWITCH_RE.search(after, 0, stop)
+    if m_actor:
+        stop = m_actor.start()
+    return after[:stop]
 
 
 def _light_tier_label(fix_clause: str) -> str:
@@ -827,16 +857,17 @@ def scan_class_a_sentence(sent: str) -> tuple[list[dict[str, Any]], int, int]:
     prop_has_unmodeled_minimum: dict[int, bool] = {}
     for idx, (_, _, ps, pe, p_raw) in enumerate(props):
         pc = _clause_context(sent, ps, p_raw)
-        # Look at immediate next clause after this prop fine
-        after = sent[pe : min(len(sent), pe + 100)]
+        next_ps = min((other_ps for _, _, other_ps, _, _ in props if other_ps >= pe), default=None)
+        # Look only within the same actor's immediate continuation after this prop fine
+        after = _same_actor_lookahead(sent, pe, next_prop_start=next_ps)
         prop_has_own_threshold[idx] = bool(
             STRICT_LOW_AMOUNT_RE.search(after)
             or re.search(rf"{AMT_RE}以上", pc)
         )
-        # Preserve the conservative severity gate for a following minimum,
-        # including 罚款不得低于X. It is not a low-base fallback; without
-        # modeling it, the unconstrained proportional band proves no severity
-        # inversion or monotonicity. Keep the existing lookahead scope.
+        # Preserve the conservative severity gate for a following minimum on the
+        # same actor, including 罚款不得低于X. It is not a low-base fallback;
+        # without modeling it, the unconstrained proportional band proves no
+        # severity inversion or monotonicity.
         prop_has_unmodeled_minimum[idx] = bool(UNMODELED_MINIMUM_AMOUNT_RE.search(after))
 
     for f_lo, f_hi, fs, fe, f_raw in fixes:

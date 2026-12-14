@@ -289,6 +289,69 @@ class Z3SolverEngineTests(unittest.TestCase):
                 self.assertEqual((len(findings), monotone, clamped), (1, 0, 0))
                 self.assertEqual(findings[0]["z3"]["witness_x_fen"], 5_000_000)
 
+    def test_class_a_cross_actor_minimum_does_not_mask_unit_severity_inversion(self) -> None:
+        from admin_regs_z3_sweep import scan_admin_class_a_sentence
+
+        # Synthetic regression controls: a separate personal-actor fine floor
+        # does not alter the unit's penalty range, whereas an immediate floor
+        # on the unit's own proportional fine stays conservatively unverified.
+        base = "对单位处十万元以下罚款；情节严重的，处违法所得一倍以下罚款"
+        actor_tails = (
+            "；对直接负责的主管人员处不少于五万元的罚款。",
+            "，对直接负责的主管人员处不少于五万元的罚款。",
+            "；对其他直接责任人员处不得低于五万元的罚款。",
+            "；对直接责任人员处不少于五万元的罚款。",
+            "；对法定代表人、主要负责人处不少于五万元的罚款。",
+            "；对个人处不少于五万元的罚款。",
+            "；对个人可以处不少于五万元的罚款。",
+        )
+        for scan in (z3s.scan_class_a_sentence, scan_admin_class_a_sentence):
+            with self.subTest(scan=scan.__name__, case="unit_only"):
+                findings, monotone, clamped = scan(base + "。")
+                self.assertEqual((len(findings), monotone, clamped), (1, 0, 0))
+                self.assertEqual(findings[0]["mode"], "severity_prop_vs_fixed")
+                self.assertEqual(findings[0]["z3"]["witness_x_fen"], 100)
+
+            for tail in actor_tails:
+                with self.subTest(scan=scan.__name__, tail=tail):
+                    findings, monotone, clamped = scan(base + tail)
+                    self.assertEqual((len(findings), monotone, clamped), (1, 0, 0))
+                    self.assertEqual(findings[0]["mode"], "severity_prop_vs_fixed")
+                    self.assertEqual(findings[0]["z3"]["witness_x_fen"], 100)
+
+            for same_actor_tail in (
+                "，但罚款不得少于十万元。",
+                "，但罚款不得少于十万元；对直接负责的主管人员处不少于五万元的罚款。",
+                "，对个人信息造成损害的，罚款不得少于十万元。",
+            ):
+                with self.subTest(scan=scan.__name__, same_actor_tail=same_actor_tail):
+                    self.assertEqual(scan(base + same_actor_tail), ([], 0, 0))
+
+    def test_class_a_lookahead_stops_at_actor_switch_and_next_prop_fine(self) -> None:
+        from admin_regs_z3_sweep import scan_admin_class_a_sentence
+
+        # Synthetic controls: neither a personal actor's low threshold nor a
+        # subsequent proportional fine's floor masks the earlier unit tier.
+        cases = (
+            (
+                "personal_low_threshold",
+                "对单位处十万元以下罚款；情节严重的，处违法所得一倍以下罚款；"
+                "对直接负责的主管人员，违法所得不足五万元的，处五万元以下罚款。",
+            ),
+            (
+                "next_prop_floor",
+                "对单位处十万元以下罚款；情节严重的，处违法所得一倍以下罚款；"
+                "另一行为处货值金额一倍以上三倍以下罚款，但罚款不得少于十万元。",
+            ),
+        )
+        for scan in (z3s.scan_class_a_sentence, scan_admin_class_a_sentence):
+            for label, sentence in cases:
+                with self.subTest(scan=scan.__name__, case=label):
+                    findings, monotone, clamped = scan(sentence)
+                    self.assertEqual((len(findings), monotone, clamped), (1, 0, 0))
+                    self.assertEqual(findings[0]["mode"], "severity_prop_vs_fixed")
+                    self.assertEqual(findings[0]["z3"]["witness_x_fen"], 100)
+
     def test_class_a_threshold_ceiling_inversion_and_monotone_filter(self) -> None:
         # Commercial Bank Law Art. 73(2): <5w -> [5w, 50w], >=5w -> 1-5x => inversion at 50,000 RMB
         sent_bad = (
