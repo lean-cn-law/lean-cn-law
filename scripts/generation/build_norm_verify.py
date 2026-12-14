@@ -815,7 +815,7 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
                        "  IO.println (reprStr rows)"])
         if revision:
             encoded_revision = json.dumps(revision, ensure_ascii=False)
-            report.extend([f"  let targets := rows.filterMap (fun row => row.reviewTarget? {name}",
+            report.extend([f"  let targets := rows.filterMap (fun row => CnLawNormVerify.RecordCoverageRow.reviewTarget? row {name}",
                            f"    ({lean_name(rows[0]['declaration'])}.provision.article) {encoded_revision})",
                            '  unless targets.isEmpty do IO.println ("REVIEW TARGETS " ++ reprStr targets)'])
             for diagnosis, model, prop in diagnoses:

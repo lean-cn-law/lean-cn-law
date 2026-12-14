@@ -41,7 +41,7 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         driver, modules, count = render_article_coverage([a,same,other], {}, {"Fixture.snapshot":source},
                                                         {a["module"]}, "code-revision")
         self.assertEqual(count,1)
-        self.assertIn("row.reviewTarget?", driver)
+        self.assertIn("RecordCoverageRow.reviewTarget?", driver)
         self.assertIn("code-revision", driver)
         self.assertIn("Fixture.rule.reading.source", driver)
         self.assertIn("Fixture.second.reading.source", driver)
