@@ -138,6 +138,14 @@ description: "Autonomous roadmap delivery for lean-cn-law. Choose an unblocked b
 
 实际审核用例遵循现有生成流程：在现有专题声明纯映射或核验描述；通用比较在 `CnLawNormVerify/`，生成入口注入真实快照。历史 `scripts/norm_verify_witnesses.lean` 只允许保全回归的删除式迁出，禁止新增或改写该文件来接入新核验。普通作者不维护集中法源配对表；现有生成注册仍负责审核快照及专题导入范围，不能把自动发现误称为已经覆盖整个仓库。审核侧基线不得删改以使退化静默通过。生成叶置于既有 `CnLaw/Generated/<专题>/NormVerify.lean`，由统一入口汇集；不得手改生成文件。尚无独立对照或证据不足的模型应报告待审核；独立审阅者必须明确处理差异和缺证，不能删除回归换取通过。新增/修改文件已有精确版别、审核快照和显式类型化枚举或主体投影时，由 `--required-base` 重跑确定性对照，失败阻塞 CI；其他历史见证、未覆盖方面及解释待定仍作 advisory。架构、确定性对照与法律解释审阅分开。完整分句须保留每个实际元素，开放标记由专题解释为独立值，不可丢弃未知分句或把整条引文计为完整建模。 使用 `python scripts/build_norm_verify.py --report --coverage-base <base>` 逐条核对实际抽取记录的枚举投影、仅主体、仅引文、无已发现证据、未读或空抽取；它不证明原文完整。主法源的其他款项或记录必须显式记账，辅引法源不自动算作主条完整建模。已生成的确定性投影基线按精确法源、类型和对照方面检查，重命名允许保留同一覆盖；删除或退化不得静默通过。
 
+#### E.1. 如何通过 NormVerify 的整条核验
+
+1. **先读全条与实际抽取。** 确定正式版别、精确条款项及完整正文；逐款、逐实际记录列出主体、行为、对象、条件、例外、范围、数量与法律效果。不要从一个标题、引文或已有定理推断整条已完成。
+2. **写可核验的法律模型。** 动作优先直接使用 `Shared.ActionVocabulary.Action`；专题复合动作须绑定其解释并映射共享概念。机关引用已有法定组织模型；列举及实际对象组合用 `LegalModel.EnumerationMapping` 绑定真实模型值，条件和效果也明确表达。例如“主席、副主席”分别映射，人数不能只用两个词项代替配对；“等”须依原文和解释保留开放范围而非默认授权。
+3. **逐实际记录声明对照。** 在专题加 `@[norm_projection]` 并用类型化解码核对实际主体、事项及前提。若一款拆成多个抽取记录，允许在同一精确款内就近绑定实际记录的原文片段，分别核验；原文有合法语序变化时比较类型化集合而非顺序。只在已核印刷分隔符遗漏时使用 `recordSeparators`，绝不补实质文字；地域和时间限定使用 `territorialScope`、`proceduralTiming` 复核，不能为迎合抽取错字段把数量假装成时间。
+4. **读取核验结果，不猜通过。** 先生成并独立构建，再运行下面的增量命令。整条结论由独立固定全文、实际可读 Norm 和编译后的词义映射共同计算；只有实际通过的类型化投影所支持的映射才计入完整。长词优先解析包含的短词，独立重复位置尚未定位时仍待核；标点和连接词不是任意豁免，“或、但、除外、等”的逻辑必须实际保留。看具体未映射位置和未核记录，补模型或说明证据缺失，不通过扩大引文、空映射、屏蔽记录来抬高覆盖率。
+5. **处理门禁与审核。** 已有实际类型化对照失配、已登记映射或完整覆盖退化、唯一定位的实际记录完全无语义映射，均阻塞 CI。无法确定位置、抽取错误或未决解释产生独立复核发现，不计完整；未改历史存量不一刀切。最终分别汇报条文模型、实际记录对照、整条完整结论及历史正文见证。普通 PR 不为全仓统计重编译；全国覆盖快照由可信的机器运行定期刷新，作者不维护覆盖 JSON。
+
 #### F. 存量迁移及提交验收
 
 新增或修改的整个 Semantics Lean 文件（包括 Shared）必须通过架构门禁；未修改的历史文件允许逐步迁移。明确标记实质定义和表示类型为 `@[legal_model]`，并由含完整 Reading 的直接 LegalModel 关联覆盖；必要的完整独立原文才用 `@[legal_source]`，纯辅助定义或抽象工具用 `@[legal_auxiliary "具体理由"]`，不得以此规避法律解释绑定。仅有原文的文件不强造模型。Shared 中的具体法律判断也必须绑定，不应以目录豁免。CI 根据编译声明和依赖检查，不能代替审阅者判断分类或法律含义是否正确。用 `python scripts/check_semantics_conformance.py --base <base-commit>` 检查已提交的改动；法源版本必须明确，技能自身的修订由 Git 提交追踪。
@@ -150,6 +158,8 @@ description: "Autonomous roadmap delivery for lean-cn-law. Choose an unblocked b
 python scripts/build_norm_verify.py
 python scripts/build_norm_verify.py --check
 python scripts/build_norm_verify.py --required-base "<base-ref>"
+python scripts/build_norm_verify.py --require-complete-base "<base-ref>"
+python scripts/build_norm_verify.py --report --coverage-base "<base-ref>" --conclusions-output /tmp/normverify-article-conclusions.json
 lake build CnLaw.Generated.NormVerify CnLawNormVerify
 python scripts/norm_verify_advisory.py
 python scripts/verify_all.py --base "<base-ref>"
@@ -216,6 +226,7 @@ python scripts/verify_national.py
 - **维度二（纯内核 + 隔离 + CI）**：零 `sorry`/`admit`/`native_decide`/自定义公理/顶层 `maxRecDepth`；无空真与假定理；未手改全局热点文件；写清实际执行的验证结果。
 - **维度三（双语映射 + 看板关联）**：`docs/mapping/` 与 `docs/en/mapping/` 成对同步、算例数字完全一致、链接无断裂；在 PR 正文贴回 Project #1 卡片链接并在建 PR 后按需同步草稿卡状态。
 
-原文覆盖核验还比较实际语义映射与绑定引文的唯一文字位置，合并重叠位置；既有已映射范围退化、基线建立后新增的明确整句或分号分句完全未映射阻塞增量 CI。标点与常见连接词仅用于分句候选，不视为法律意义已经建模；尤其保留「或」「但」「除外」「等」的逻辑。多义、重复位置、部分分句或旧欠缺提交为独立人工审核发现，不能将百分比等同于法律正确性。绑定节录并不证明该条全文覆盖。
-
-新增或修改专题的主条文若有独立完整法源及可读真实 Norm，须运行 `python3 scripts/build_norm_verify.py --require-complete-base <base>` 的整条覆盖增量门禁；实际记录原文在法源中唯一定位、实质文字完全没有映射且无位置歧义时，明确覆盖缺失阻塞。部分覆盖或等价表达尚待定位时转人工审核，不计完整；既有确认完整条文不得退化。没有源或抽取证据的单独提交待核，不以部分映射冒充完整。
+### 3. 交付后的分阶段贡献价值回执（面向对话中的贡献者本人）
+PR 提交或本地核验交付完成后，**不要只输出文件路径、定理数量和终端日志就收尾**。请严格按[`../lean-cn-law-start/contributor-feedback-loop.md`](../lean-cn-law-start/contributor-feedback-loop.md)按贡献者经验分阶段交付清晰的「贡献价值回执」：
+- **首次贡献者 / 贴提示词起步的新伙伴**：用平实语言把刚刚写出的 Lean 定理、反例或工具修复翻译成现实法律与公共基础设施价值，真诚肯定其算力与时间投入，重点说明首页**平等贡献者名单**署名、[`hello@lean-cn-law.com`](mailto:hello@lean-cn-law.com) **电子证书**申领、微信群 [`https://lean-cn-law.com/wechat/`](https://lean-cn-law.com/wechat/) 与 1–2 个轻量顺路下一步；
+- **持续 / 有经验的开发者**：不再重复播报电子证书与入群入门项，转而点出本次工作的系统杠杆，主动挑出 1–2 个与本次建模或工程直接相关的社区活跃 [Discussions](https://github.com/lean-cn-law/lean-cn-law/discussions) 真实未决问题讲清背景并诚恳征询其意见，同时温和鼓励其参与 **Maintainer** 独立审查或致信 [`join@lean-cn-law.com`](mailto:join@lean-cn-law.com) 担任**单部法律 / 部门法 / 技术 / 社区负责人**（回执只发给用户本人，不写入代码注释、PR 正文或 PR 差异）。
