@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "ff0d4e42d45acca485faffe1ff5b55b98c39fd64",
-  "inputFingerprint": "293d7ab08a8928c64104b27e7cf46ea5563f5df0972d557c0466f9c4cff93a7f",
+  "revision": "b542a714b56bbeb2de33831741d70bf0efda9774",
+  "inputFingerprint": "218d498c5dd2cf85780b5b640dd74f601f1cfb5d0cfdc73ab06bb4cb864e834f",
   "selection": "discovered",
   "articles": [
     {
@@ -54,176 +54,19 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 150,
-      "mapped": 99,
-      "extracted": 0,
+      "mapped": 150,
+      "extracted": 150,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 5,
-          "end": 6,
-          "text": "的"
-        },
-        {
-          "start": 12,
-          "end": 13,
-          "text": "和"
-        },
-        {
-          "start": 22,
-          "end": 25,
-          "text": "在不同"
-        },
-        {
-          "start": 35,
-          "end": 42,
-          "text": "相抵触的前提下"
-        },
-        {
-          "start": 43,
-          "end": 52,
-          "text": "可以制定地方性法规"
-        },
-        {
-          "start": 75,
-          "end": 76,
-          "text": "的"
-        },
-        {
-          "start": 82,
-          "end": 83,
-          "text": "和"
-        },
-        {
-          "start": 92,
-          "end": 95,
-          "text": "在不同"
-        },
-        {
-          "start": 98,
-          "end": 100,
-          "text": "法律"
-        },
-        {
-          "start": 105,
-          "end": 106,
-          "text": "和"
-        },
-        {
-          "start": 118,
-          "end": 125,
-          "text": "相抵触的前提下"
-        },
-        {
-          "start": 126,
-          "end": 141,
-          "text": "可以依照法律规定制定地方性法规"
-        }
-      ],
-      "ambiguousSourceSpans": [
-        {
-          "start": 98,
-          "end": 100,
-          "text": "法律"
-        },
-        {
-          "start": 130,
-          "end": 132,
-          "text": "法律"
-        }
-      ],
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 1,
-          "text": "省"
-        },
-        {
-          "start": 2,
-          "end": 21,
-          "text": "直辖市的人民代表大会和它们的常务委员会"
-        },
-        {
-          "start": 22,
-          "end": 27,
-          "text": "在不同宪法"
-        },
-        {
-          "start": 28,
-          "end": 30,
-          "text": "法律"
-        },
-        {
-          "start": 31,
-          "end": 42,
-          "text": "行政法规相抵触的前提下"
-        },
-        {
-          "start": 43,
-          "end": 52,
-          "text": "可以制定地方性法规"
-        },
-        {
-          "start": 53,
-          "end": 69,
-          "text": "报全国人民代表大会常务委员会备案"
-        },
-        {
-          "start": 71,
-          "end": 91,
-          "text": "设区的市的人民代表大会和它们的常务委员会"
-        },
-        {
-          "start": 92,
-          "end": 97,
-          "text": "在不同宪法"
-        },
-        {
-          "start": 98,
-          "end": 100,
-          "text": "法律"
-        },
-        {
-          "start": 101,
-          "end": 108,
-          "text": "行政法规和本省"
-        },
-        {
-          "start": 109,
-          "end": 125,
-          "text": "自治区的地方性法规相抵触的前提下"
-        },
-        {
-          "start": 126,
-          "end": 141,
-          "text": "可以依照法律规定制定地方性法规"
-        },
-        {
-          "start": 142,
-          "end": 145,
-          "text": "报本省"
-        },
-        {
-          "start": 146,
-          "end": 165,
-          "text": "自治区人民代表大会常务委员会批准后施行"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 13,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "省、直辖市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规相抵触的前提下，可以制定地方性法规，报全国人民代表大会常务委员会备案。"
-        },
-        {
-          "path": "2",
-          "quote": "设区的市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下，可以依照法律规定制定地方性法规，报本省、自治区人民代表大会常务委员会批准后施行。"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -235,85 +78,18 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 157,
-      "mapped": 104,
-      "extracted": 90,
+      "mapped": 157,
+      "extracted": 157,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 12,
-          "text": "地方各级人民代表大会分别"
-        },
-        {
-          "start": 14,
-          "end": 18,
-          "text": "并且有权"
-        },
-        {
-          "start": 20,
-          "end": 27,
-          "text": "本级人民政府的"
-        },
-        {
-          "start": 70,
-          "end": 75,
-          "text": "县级以上的"
-        },
-        {
-          "start": 85,
-          "end": 93,
-          "text": "选举并且有权罢免"
-        },
-        {
-          "start": 111,
-          "end": 112,
-          "text": "和"
-        },
-        {
-          "start": 123,
-          "end": 137,
-          "text": "选出或者罢免人民检察院检察长"
-        },
-        {
-          "start": 138,
-          "end": 140,
-          "text": "须报"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 27,
-          "text": "地方各级人民代表大会分别选举并且有权罢免本级人民政府的"
-        },
-        {
-          "start": 70,
-          "end": 93,
-          "text": "县级以上的地方各级人民代表大会选举并且有权罢免"
-        },
-        {
-          "start": 111,
-          "end": 112,
-          "text": "和"
-        },
-        {
-          "start": 123,
-          "end": 137,
-          "text": "选出或者罢免人民检察院检察长"
-        },
-        {
-          "start": 138,
-          "end": 140,
-          "text": "须报"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 3,
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -601,154 +377,16 @@
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
         "CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 165,
-      "mapped": 86,
-      "extracted": 86,
+      "mapped": 165,
+      "extracted": 165,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 28,
-          "text": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是"
-        },
-        {
-          "start": 38,
-          "end": 43,
-          "text": "居民委员会"
-        },
-        {
-          "start": 44,
-          "end": 50,
-          "text": "村民委员会的"
-        },
-        {
-          "start": 56,
-          "end": 64,
-          "text": "和委员由居民选举"
-        },
-        {
-          "start": 65,
-          "end": 70,
-          "text": "居民委员会"
-        },
-        {
-          "start": 71,
-          "end": 77,
-          "text": "村民委员会同"
-        },
-        {
-          "start": 81,
-          "end": 91,
-          "text": "的相互关系由法律规定"
-        },
-        {
-          "start": 93,
-          "end": 98,
-          "text": "居民委员会"
-        },
-        {
-          "start": 99,
-          "end": 105,
-          "text": "村民委员会设"
-        }
-      ],
-      "ambiguousSourceSpans": [
-        {
-          "start": 15,
-          "end": 20,
-          "text": "居民委员会"
-        },
-        {
-          "start": 22,
-          "end": 27,
-          "text": "村民委员会"
-        },
-        {
-          "start": 38,
-          "end": 43,
-          "text": "居民委员会"
-        },
-        {
-          "start": 44,
-          "end": 49,
-          "text": "村民委员会"
-        },
-        {
-          "start": 57,
-          "end": 59,
-          "text": "委员"
-        },
-        {
-          "start": 65,
-          "end": 70,
-          "text": "居民委员会"
-        },
-        {
-          "start": 71,
-          "end": 76,
-          "text": "村民委员会"
-        },
-        {
-          "start": 95,
-          "end": 98,
-          "text": "委员会"
-        },
-        {
-          "start": 101,
-          "end": 104,
-          "text": "委员会"
-        }
-      ],
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 28,
-          "text": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是"
-        },
-        {
-          "start": 38,
-          "end": 43,
-          "text": "居民委员会"
-        },
-        {
-          "start": 44,
-          "end": 50,
-          "text": "村民委员会的"
-        },
-        {
-          "start": 56,
-          "end": 64,
-          "text": "和委员由居民选举"
-        },
-        {
-          "start": 65,
-          "end": 70,
-          "text": "居民委员会"
-        },
-        {
-          "start": 71,
-          "end": 77,
-          "text": "村民委员会同"
-        },
-        {
-          "start": 81,
-          "end": 91,
-          "text": "的相互关系由法律规定"
-        },
-        {
-          "start": 93,
-          "end": 98,
-          "text": "居民委员会"
-        },
-        {
-          "start": 99,
-          "end": 105,
-          "text": "村民委员会设"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
       "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
@@ -976,48 +614,16 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 67,
-      "mapped": 17,
-      "extracted": 17,
+      "mapped": 67,
+      "extracted": 67,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 12,
-          "text": "民族自治地方的自治机关有"
-        },
-        {
-          "start": 23,
-          "end": 46,
-          "text": "凡是依照国家财政体制属于民族自治地方的财政收入"
-        },
-        {
-          "start": 47,
-          "end": 62,
-          "text": "都应当由民族自治地方的自治机关"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 12,
-          "text": "民族自治地方的自治机关有"
-        },
-        {
-          "start": 23,
-          "end": 46,
-          "text": "凡是依照国家财政体制属于民族自治地方的财政收入"
-        },
-        {
-          "start": 47,
-          "end": 62,
-          "text": "都应当由民族自治地方的自治机关"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
       "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
@@ -1032,58 +638,16 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 71,
-      "mapped": 29,
-      "extracted": 29,
+      "mapped": 71,
+      "extracted": 71,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 20,
-          "text": "民族自治地方的自治机关在国家计划的指导下"
-        },
-        {
-          "start": 41,
-          "end": 54,
-          "text": "国家在民族自治地方开发资源"
-        },
-        {
-          "start": 55,
-          "end": 62,
-          "text": "建设企业的时候"
-        },
-        {
-          "start": 63,
-          "end": 65,
-          "text": "应当"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 20,
-          "text": "民族自治地方的自治机关在国家计划的指导下"
-        },
-        {
-          "start": 41,
-          "end": 54,
-          "text": "国家在民族自治地方开发资源"
-        },
-        {
-          "start": 55,
-          "end": 62,
-          "text": "建设企业的时候"
-        },
-        {
-          "start": 63,
-          "end": 65,
-          "text": "应当"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
       "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
@@ -3905,150 +3469,19 @@
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment",
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 104,
-      "mapped": 64,
-      "extracted": 0,
+      "mapped": 104,
+      "extracted": 104,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 21,
-          "end": 34,
-          "text": "设立人民代表大会和人民政府"
-        },
-        {
-          "start": 58,
-          "end": 63,
-          "text": "由法律规定"
-        },
-        {
-          "start": 76,
-          "end": 82,
-          "text": "设立自治机关"
-        },
-        {
-          "start": 93,
-          "end": 97,
-          "text": "根据宪法"
-        },
-        {
-          "start": 107,
-          "end": 119,
-          "text": "规定的基本原则由法律规定"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 1,
-          "text": "省"
-        },
-        {
-          "start": 2,
-          "end": 5,
-          "text": "直辖市"
-        },
-        {
-          "start": 6,
-          "end": 7,
-          "text": "县"
-        },
-        {
-          "start": 8,
-          "end": 9,
-          "text": "市"
-        },
-        {
-          "start": 10,
-          "end": 13,
-          "text": "市辖区"
-        },
-        {
-          "start": 14,
-          "end": 15,
-          "text": "乡"
-        },
-        {
-          "start": 16,
-          "end": 19,
-          "text": "民族乡"
-        },
-        {
-          "start": 20,
-          "end": 34,
-          "text": "镇设立人民代表大会和人民政府"
-        },
-        {
-          "start": 36,
-          "end": 63,
-          "text": "地方各级人民代表大会和地方各级人民政府的组织由法律规定"
-        },
-        {
-          "start": 65,
-          "end": 68,
-          "text": "自治区"
-        },
-        {
-          "start": 69,
-          "end": 72,
-          "text": "自治州"
-        },
-        {
-          "start": 73,
-          "end": 82,
-          "text": "自治县设立自治机关"
-        },
-        {
-          "start": 83,
-          "end": 103,
-          "text": "自治机关的组织和工作根据宪法第三章第五节"
-        },
-        {
-          "start": 104,
-          "end": 119,
-          "text": "第六节规定的基本原则由法律规定"
-        }
-      ],
-      "normExtractionReview": [
-        {
-          "path": "2",
-          "sourceTerm": "地方各级人民代表大会和地方各级人民政府的组织",
-          "start": 36,
-          "end": 58,
-          "quote": "地方各级人民代表大会和地方各级人民政府的组织由法律规定。",
-          "structuredFields": {
-            "amt": "",
-            "cond": [],
-            "exc": [],
-            "kind": "CnLaw.NKind.other",
-            "refs": [],
-            "scope": "",
-            "what": "组织由法律规定",
-            "when": "",
-            "who": "地方各级人民代表大会和地方各级人民政府"
-          },
-          "category": "normExtractionOmissionCandidate",
-          "status": "requiresIndependentReview"
-        }
-      ],
-      "mappedTermsPresentButUnchecked": 11,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。"
-        },
-        {
-          "path": "2",
-          "quote": "地方各级人民代表大会和地方各级人民政府的组织由法律规定。"
-        },
-        {
-          "path": "3",
-          "quote": "自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。"
-        }
-      ]
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -4085,109 +3518,19 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 86,
-      "mapped": 52,
-      "extracted": 0,
+      "mapped": 86,
+      "extracted": 86,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 10,
-          "end": 19,
-          "text": "的人民代表大会代表"
-        },
-        {
-          "start": 52,
-          "end": 61,
-          "text": "的人民代表大会代表"
-        },
-        {
-          "start": 70,
-          "end": 80,
-          "text": "地方各级人民代表大会"
-        },
-        {
-          "start": 84,
-          "end": 85,
-          "text": "和"
-        },
-        {
-          "start": 91,
-          "end": 96,
-          "text": "由法律规定"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 1,
-          "text": "省"
-        },
-        {
-          "start": 2,
-          "end": 5,
-          "text": "直辖市"
-        },
-        {
-          "start": 6,
-          "end": 32,
-          "text": "设区的市的人民代表大会代表由下一级的人民代表大会选举"
-        },
-        {
-          "start": 33,
-          "end": 34,
-          "text": "县"
-        },
-        {
-          "start": 35,
-          "end": 40,
-          "text": "不设区的市"
-        },
-        {
-          "start": 41,
-          "end": 44,
-          "text": "市辖区"
-        },
-        {
-          "start": 45,
-          "end": 46,
-          "text": "乡"
-        },
-        {
-          "start": 47,
-          "end": 50,
-          "text": "民族乡"
-        },
-        {
-          "start": 51,
-          "end": 68,
-          "text": "镇的人民代表大会代表由选民直接选举"
-        },
-        {
-          "start": 70,
-          "end": 96,
-          "text": "地方各级人民代表大会代表名额和代表产生办法由法律规定"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 12,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "省、直辖市、设区的市的人民代表大会代表由下一级的人民代表大会选举；"
-        },
-        {
-          "path": "1",
-          "quote": "县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表由选民直接选举。"
-        },
-        {
-          "path": "2",
-          "quote": "地方各级人民代表大会代表名额和代表产生办法由法律规定。"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -4223,127 +3566,19 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 188,
-      "mapped": 128,
-      "extracted": 0,
+      "mapped": 188,
+      "extracted": 188,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 17,
-          "text": "地方各级人民代表大会在本行政区域内"
-        },
-        {
-          "start": 37,
-          "end": 46,
-          "text": "依照法律规定的权限"
-        },
-        {
-          "start": 88,
-          "end": 99,
-          "text": "的地方各级人民代表大会"
-        },
-        {
-          "start": 138,
-          "end": 140,
-          "text": "有权"
-        },
-        {
-          "start": 167,
-          "end": 188,
-          "text": "民族乡的人民代表大会可以依照法律规定的权限"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 17,
-          "text": "地方各级人民代表大会在本行政区域内"
-        },
-        {
-          "start": 18,
-          "end": 22,
-          "text": "保证宪法"
-        },
-        {
-          "start": 23,
-          "end": 25,
-          "text": "法律"
-        },
-        {
-          "start": 26,
-          "end": 36,
-          "text": "行政法规的遵守和执行"
-        },
-        {
-          "start": 37,
-          "end": 46,
-          "text": "依照法律规定的权限"
-        },
-        {
-          "start": 47,
-          "end": 54,
-          "text": "通过和发布决议"
-        },
-        {
-          "start": 55,
-          "end": 67,
-          "text": "审查和决定地方的经济建设"
-        },
-        {
-          "start": 68,
-          "end": 82,
-          "text": "文化建设和公共事业建设的计划"
-        },
-        {
-          "start": 84,
-          "end": 122,
-          "text": "县级以上的地方各级人民代表大会审查和批准本行政区域内的国民经济和社会发展计划"
-        },
-        {
-          "start": 123,
-          "end": 137,
-          "text": "预算以及它们的执行情况的报告"
-        },
-        {
-          "start": 138,
-          "end": 165,
-          "text": "有权改变或者撤销本级人民代表大会常务委员会不适当的决定"
-        },
-        {
-          "start": 167,
-          "end": 201,
-          "text": "民族乡的人民代表大会可以依照法律规定的权限采取适合民族特点的具体措施"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 7,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "地方各级人民代表大会在本行政区域内，保证宪法、法律、行政法规的遵守和执行；"
-        },
-        {
-          "path": "1",
-          "quote": "依照法律规定的权限，通过和发布决议，审查和决定地方的经济建设、文化建设和公共事业建设的计划。"
-        },
-        {
-          "path": "2",
-          "quote": "县级以上的地方各级人民代表大会审查和批准本行政区域内的国民经济和社会发展计划、预算以及它们的执行情况的报告；"
-        },
-        {
-          "path": "2",
-          "quote": "有权改变或者撤销本级人民代表大会常务委员会不适当的决定。"
-        },
-        {
-          "path": "3",
-          "quote": "民族乡的人民代表大会可以依照法律规定的权限采取适合民族特点的具体措施。"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_02_001",
@@ -4427,7 +3662,7 @@
     }
   ],
   "summary": {
-    "covered": 67,
+    "covered": 75,
     "total": 23249,
     "observedConclusions": 96
   }
