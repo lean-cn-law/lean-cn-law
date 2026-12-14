@@ -5,6 +5,7 @@ import io
 import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -29,6 +30,22 @@ class NumericRuleTraceTests(unittest.TestCase):
             out.buffer = io.BytesIO()
             self.assertEqual(trace.main(args), status)
             return json.loads(out.buffer.getvalue())
+
+    def test_block_comment_cannot_replace_live_section_source_line(self):
+        meta = next(m for m in self.index["statutes"] if m["law_id"] == "cn_02_001")
+        rel = Path(*meta["module"].split(".")).with_suffix(".lean")
+        source = (trace.ROOT / rel).read_text(encoding="utf-8")
+        live = next(line for line in source.splitlines() if line.startswith("def s_82 "))
+        stale = live.replace('.md", 1, 0,', '.md", 99, 0,')
+        self.assertNotEqual(stale, live)
+        with tempfile.TemporaryDirectory() as tmp:
+            module = Path(tmp) / rel
+            module.parent.mkdir(parents=True)
+            for separator in (" ", "\n"):
+                with self.subTest(separator=separator):
+                    replacement = f"/-\n{stale}\n-/{separator}{live}"
+                    module.write_text(source.replace(live, replacement), encoding="utf-8")
+                    self.assertEqual(trace.read_sections(Path(tmp), meta)["82"], self.sources["cn_02_001"][3]["82"])
 
     def test_entire_catalog_matches_original_lines_in_either_order(self):
         forward, errors = trace.trace(self.lines, self.sources)
