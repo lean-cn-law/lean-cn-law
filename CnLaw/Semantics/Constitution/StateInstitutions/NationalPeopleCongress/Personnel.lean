@@ -135,7 +135,7 @@ theorem officeUniverse_complete (office : Office) : office ∈ officeUniverse :=
 只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
 
 @[legal_model] def congressPersonnelActionConcepts : CnLaw.LegalModel (Action → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
-  CnLaw.LegalModel.mk { selectionRouteModelBinding.reading with supporting := selectionRouteModelBinding.reading.supporting ++ [⟨removalPowers.reading.source,.relatedProvision,"罢免的共同动作。"⟩] ++ removalPowers.reading.supporting }
+  CnLaw.LegalModel.mk { selectionRouteModelBinding.reading with supporting := selectionRouteModelBinding.reading.supporting ++ [⟨removalPowers.reading.source,.relatedProvision,"罢免的共同动作。"⟩] ++ removalPowers.reading.supporting ++ [⟨selectionPowers.reading.source,.relatedProvision,"全国人大职权总句。"⟩] }
     (fun
       | .elect => [.elect]
       | .decideNominee => [.decide]
