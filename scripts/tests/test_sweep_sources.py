@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
 import admin_regs_z3_sweep as admin  # noqa: E402
 import national_z3_sweep as national  # noqa: E402
+import numeric_rule_trace as trace  # noqa: E402
 
 
 class SweepSourceTests(unittest.TestCase):
@@ -141,6 +142,33 @@ class SweepSourceTests(unittest.TestCase):
                 self.write_payload(sweep, payload)
                 self.check_cli(sweep, 1, "summary.as_of")
 
+    def test_rerendered_same_law_article_and_citation_drift(self):
+        company = "/cn/law/cn_03_007/art252/p1"
+        for sweep in (national, admin):
+            with self.subTest(sweep=sweep.__name__), self.copied_outputs(sweep) as raw:
+                rows = json.loads(raw)["findings"]
+                i = 0
+                if sweep is national:
+                    i = next(i for i, row in enumerate(rows) if row["provision_id"] == company)
+                row = rows[i]
+                citation = row["citation_zh"]
+                date = citation.split("（", 1)[1].split("）", 1)[0]
+                cases = [("citation_zh", citation.replace(date, "1900-01-01", 1))]
+                if sweep is national:
+                    cases.extend([
+                        ("citation_zh", citation.replace("《公司法》", "《商业银行法》", 1)),
+                        ("official_url", row["official_url"].replace("第252条.md", "第265条.md")),
+                        ("provision_id", company.replace("art252", "art999999")),
+                        ("provision_id", company.replace("/p1", "/p999")),
+                    ])
+                for field, value in cases:
+                    with self.subTest(field=field, value=value):
+                        self.assertNotEqual(row[field], value)
+                        payload = json.loads(raw)
+                        payload["findings"][i][field] = value
+                        self.write_payload(sweep, payload)
+                        self.check_cli(sweep, 1, field)
+
 
 class SourceScopeTests(unittest.TestCase):
     def test_source_scope_preserves_loaded_names_and_line_anchors(self):
@@ -170,6 +198,9 @@ class SourceScopeTests(unittest.TestCase):
             base + source + "//第001条.md",
             base + source + "/\\其他法/第001条.md",
             base + source + "/第001条.md?path=其他法",
+            base + source + "/第001条%00.md",
+            base + source + "/第001条%0A.md",
+            base + source + "/第001条%7F.md",
             national.GITHUB_MIRROR_BLOB_BASE + "extra/" + source + "/第001条.md",
             base.replace(national.PINNED_COMMIT, "0" * 40) + source + "/第001条.md",
             None,
@@ -182,22 +213,28 @@ class SourceScopeTests(unittest.TestCase):
 
     @contextlib.contextmanager
     def source_fixture(self, sweep, source):
+        title, effective = "名称与路径不同的规范", "2024-01-01"
+        citation = f"《{title}》（{effective}）第133条之一第2款"
         if sweep is national:
-            record = {"law_id": "fixture", "mirror_path": source}
+            record = {"law_id": "fixture", "mirror_path": source,
+                      "short_title": title, "effective_date": effective}
             authority = {"pinned_mirror_commit": sweep.PINNED_COMMIT,
                          "as_of_date": sweep.AS_OF_DATE, "statutes": [record]}
-            row = {"law_id": "fixture", "provision_id": "/cn/law/fixture/art133_1/p2"}
+            row = {"law_id": "fixture", "provision_id": "/cn/law/fixture/art133_1/p2", "citation_zh": citation}
             with tempfile.TemporaryDirectory() as td:
                 path = Path(td) / "source-index.json"
                 path.write_text(json.dumps(authority), encoding="utf-8")
-                with patch.object(sweep, "SKELETON_INDEX_PATH", path):
+                body = source if source.endswith(".md") else source + "/全文.md"
+                sections = {"133_1": ({2}, source + "/第133条之一.md", 1), "0": ({1}, body, 1)}
+                with patch.object(sweep, "SKELETON_INDEX_PATH", path), \
+                        patch.object(trace, "read_sections", return_value=sections):
                     yield authority, record, row, path
         else:
-            record = {"short_title": "名称与路径不同的规范", "effective": "2024-01-01",
+            record = {"short_title": title, "effective": effective,
                       "status": "in_force", "path": source}
             authority = {"mirror": {"commit": sweep.PINNED_COMMIT},
                          "as_of": sweep.AS_OF_DATE, "instruments": [record]}
-            row = {"reg_short_title": record["short_title"], "effective_date": record["effective"],
+            row = {"reg_short_title": title, "effective_date": effective, "citation_zh": citation,
                    "provision_id": f"/cn/admin_reg/{admin._reg_slug(source)}/art133_1/p2"}
             with patch.object(admin.arc, "verify_committed_artifacts", return_value=authority):
                 yield authority, record, row, None
@@ -214,11 +251,20 @@ class SourceScopeTests(unittest.TestCase):
                         if unnumbered:
                             head = row["provision_id"].split("/art", 1)[0]
                             row["provision_id"] = head + ("/art0" if sweep is national else "/full/line9")
+                            row["citation_zh"] = row["citation_zh"].split("）", 1)[0] + "）全文"
+                        row["citation_zh"] += " × 《其他法》（2020-01-01）第5条"
                         row.update(id="fixture", official_url=f"{national.GITHUB_MIRROR_BLOB_BASE}/{file}#L9")
                         self.assertEqual(sweep._check_finding_sources([row]), [])
                         row["official_url"] = f"{national.GITHUB_MIRROR_BLOB_BASE}/其他目录/别的规范/全文.md"
                         errors = sweep._check_finding_sources([row])
                         self.assertTrue(any("official_url" in error for error in errors), errors)
+
+    def test_missing_national_section_evidence_rejects_matching_directory(self):
+        with self.source_fixture(national, "法律/示例法") as (_, _, row, _):
+            row["official_url"] = national.GITHUB_MIRROR_BLOB_BASE + "/法律/示例法/第133条之一.md"
+            with patch.object(trace, "read_sections", side_effect=OSError("missing section shard")):
+                errors = national._check_finding_sources([row])
+            self.assertTrue(any("missing section shard" in error for error in errors), errors)
 
     def test_source_metadata_is_required_current_and_unambiguous(self):
         for sweep in (national, admin):
