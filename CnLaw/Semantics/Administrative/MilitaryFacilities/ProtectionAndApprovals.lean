@@ -40,7 +40,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   decide (effectiveDate ≤ ymd)
 
 @[legal_source] def sourceArt72 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_016", "2021-08-01", ⟨72, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_016", "2021-08-01", 72, "1"⟩
   quotation := "本法自2021年8月1日起施行。"
 
 @[legal_model] def effectiveDateBinding : LegalModel (Nat × (Nat → Bool)) :=
@@ -84,11 +84,11 @@ theorem art72_effective_cliff_concrete :
   | .defenseTechKeyWeaponFacility => .referenceApplication
 
 @[legal_source] def sourceArt69 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_016", "2021-08-01", ⟨69, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_016", "2021-08-01", 69, "1"⟩
   quotation := "中国人民武装警察部队所属军事设施的保护，适用本法。"
 
 @[legal_source] def sourceArt70 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_016", "2021-08-01", ⟨70, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_016", "2021-08-01", 70, "1"⟩
   quotation := "国防科技工业重要武器装备的科研、生产、试验、存储等设施的保护，参照本法有关规定执行。具体办法和设施目录由国务院和中央军事委员会规定。"
 
 @[legal_model] def specialSubjectScope : LegalModel (List SpecialFacilitySubject) :=
@@ -207,15 +207,15 @@ theorem art69_art70_application_mode_split :
   | _, _ => false
 
 @[legal_source] def sourceArt11p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_016", "2021-08-01", ⟨11, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_016", "2021-08-01", 11, "1"⟩
   quotation := "陆地和水域的军事禁区、军事管理区的范围，由省、自治区、直辖市人民政府和有关军级以上军事机关共同划定，或者由省、自治区、直辖市人民政府、国务院有关部门和有关军级以上军事机关共同划定。空中军事禁区和特别重要的陆地、水域军事禁区的范围，由国务院和中央军事委员会划定。"
 
 @[legal_source] def sourceArt15p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_016", "2021-08-01", ⟨15, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_016", "2021-08-01", 15, "1"⟩
   quotation := "军队为执行任务设置的临时军事设施需要划定陆地、水域临时军事禁区、临时军事管理区范围的，由县级以上地方人民政府和有关团级以上军事机关共同划定，并各自向上一级机关备案。其中，涉及有关海事管理机构职权的，应当在划定前征求其意见。划定之后，由县级以上地方人民政府或者有关海事管理机构予以公告。"
 
 @[legal_source] def sourceArt19p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_016", "2021-08-01", ⟨19, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_016", "2021-08-01", 19, "1"⟩
   quotation := "在陆地、水域军事禁区内采取的防护措施不足以保证军事设施安全保密和使用效能，或者陆地、水域军事禁区内的军事设施具有重大危险因素的，省、自治区、直辖市人民政府和有关军事机关，或者省、自治区、直辖市人民政府、国务院有关部门和有关军事机关根据军事设施性质、地形和当地经济建设、社会发展情况，可以在共同划定陆地、水域军事禁区范围的同时，在禁区外围共同划定安全控制范围，并在其外沿设置安全警戒标志。"
 
 @[legal_model] def zoneDelineationScope : LegalModel (List ZoneDelineationKind) :=
@@ -384,27 +384,27 @@ def approvalRankMeets (required actual : MilitaryApprovalRank) : Bool :=
   | _, _ => .undetermined
 
 @[legal_source] def sourceArt18p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_016", "2021-08-01", ⟨18, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_016", "2021-08-01", 18, "1"⟩
   quotation := "在陆地军事禁区内，禁止建造、设置非军事设施，禁止开发利用地下空间。但是，经战区级以上军事机关批准的除外。"
 
 @[legal_source] def sourceArt18p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_016", "2021-08-01", ⟨18, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_016", "2021-08-01", 18, "2"⟩
   quotation := "在水域军事禁区内，禁止建造、设置非军事设施，禁止从事水产养殖、捕捞以及其他妨碍军用舰船行动、危害军事设施安全和使用效能的活动。"
 
 @[legal_source] def sourceArt23p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_016", "2021-08-01", ⟨23, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_016", "2021-08-01", 23, "1"⟩
   quotation := "在陆地军事管理区内，禁止建造、设置非军事设施，禁止开发利用地下空间。但是，经军级以上军事机关批准的除外。"
 
 @[legal_source] def sourceArt23p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_016", "2021-08-01", ⟨23, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_016", "2021-08-01", 23, "2"⟩
   quotation := "在水域军事管理区内，禁止从事水产养殖；未经军级以上军事机关批准，不得建造、设置非军事设施；从事捕捞或者其他活动，不得影响军用舰船的战备、训练、执勤等行动。"
 
 @[legal_source] def sourceArt24p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_016", "2021-08-01", ⟨24, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_016", "2021-08-01", 24, "1"⟩
   quotation := "划为军事管理区的军民合用港口的水域，实行军地分区管理；在地方管理的水域内需要新建非军事设施的，必须事先征得军事设施管理单位的同意。"
 
 @[legal_source] def sourceArt28p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_016", "2021-08-01", ⟨28, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_04_016", "2021-08-01", 28, "3"⟩
   quotation := "禁止私自开启封闭的作战工程，禁止破坏作战工程的伪装，禁止阻断进出作战工程的通道。未经作战工程管理单位师级以上的上级主管军事机关批准，不得对作战工程进行摄影、摄像、录音、勘察、测量、定位、描绘和记述，不得在作战工程内存放非军用物资器材或者从事种植、养殖等生产活动。"
 
 @[legal_model] def militaryApprovalRankScope : LegalModel (List MilitaryApprovalRank) :=
@@ -549,11 +549,11 @@ theorem art24p1_dual_use_port_lower_threshold (n : FactStatus) :
     FactStatus.all [consulted, changeGate]
 
 @[legal_source] def sourceArt36p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_016", "2021-08-01", ⟨36, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_016", "2021-08-01", 36, "2"⟩
   quotation := "国务院有关部门或者县级以上地方人民政府有关部门审批前款规定的建设项目，应当审查征求军事机关意见的情况；对未按规定征求军事机关意见的，应当要求补充征求意见；建设项目内容在审批过程中发生的改变可能影响军事设施保护的，应当再次征求有关军事机关的意见。"
 
 @[legal_source] def sourceArt36p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_016", "2021-08-01", ⟨36, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_04_016", "2021-08-01", 36, "3"⟩
   quotation := "有关军事机关应当自收到征求意见函之日起三十日内提出书面答复意见；需要请示上级军事机关或者需要勘察、测量、测试的，答复时间可以适当延长，但通常不得超过九十日。"
 
 @[legal_model] def art36Binding :
@@ -663,11 +663,11 @@ theorem art36_cliffs_concrete :
   | .militaryDock => .provincialOrDeptWithTheaterCommand
 
 @[legal_source] def sourceArt38p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_016", "2021-08-01", ⟨38, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_016", "2021-08-01", 38, "1"⟩
   quotation := "县级以上地方人民政府安排建设项目或者开辟旅游景点，应当避开军事设施。确实不能避开，需要将军事设施拆除、迁建或者改作民用的，由省、自治区、直辖市人民政府或者国务院有关部门和战区级军事机关商定，并报国务院和中央军事委员会批准或者国务院和中央军事委员会授权的机关批准；需要将军事设施改建的，由有关军事机关批准。"
 
 @[legal_source] def sourceArt40 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_016", "2021-08-01", ⟨40, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_016", "2021-08-01", 40, "1"⟩
   quotation := "军用机场、港口实行军民合用的，需经国务院和中央军事委员会批准。军用码头实行军民合用的，需经省、自治区、直辖市人民政府或者国务院有关部门会同战区级军事机关批准。"
 
 /-- 第 38 条第 1 款军事设施处置动作向共享抽象动作词汇的适配映射。 -/
@@ -840,15 +840,15 @@ attribute [legal_auxiliary "第 55 条文义未明列对应罚则的技术状态
   | .surveyOrRecord => false
 
 @[legal_source] def sourceArt28p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_016", "2021-08-01", ⟨28, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_016", "2021-08-01", 28, "1"⟩
   quotation := "划定作战工程安全保护范围，不改变原土地及土地附着物的所有权。在作战工程安全保护范围内，当地居民可以照常生产生活，但是不得进行开山采石、采矿、爆破；从事修筑建筑物、构筑物、道路和进行农田水利基本建设、采伐林木等活动，不得危害作战工程安全和使用效能。"
 
 @[legal_source] def sourceArt55 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_016", "2021-08-01", ⟨55, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_016", "2021-08-01", 55, "1"⟩
   quotation := "违反本法第二十八条第一款规定，在作战工程安全保护范围内开山采石、采矿、爆破的，由自然资源、生态环境等主管部门以及公安机关责令停止违法行为，没收采出的产品和违法所得；修筑建筑物、构筑物、道路或者进行农田水利基本建设影响作战工程安全和使用效能的，由自然资源、生态环境、交通运输、农业农村、住房和城乡建设等主管部门给予警告，责令限期改正。"
 
 @[legal_source] def sourceArt56 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_016", "2021-08-01", ⟨56, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_016", "2021-08-01", 56, "1"⟩
   quotation := "违反本法第二十八条第三款规定，私自开启封闭的作战工程，破坏作战工程伪装，阻断作战工程通道，将作战工程用于存放非军用物资器材或者种植、养殖等生产活动的，由公安机关以及自然资源等主管部门责令停止违法行为，限期恢复原状。"
 
 @[legal_model] def combatZoneActivityScope : LegalModel (List CombatZoneActivity) :=
