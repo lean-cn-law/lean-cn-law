@@ -46,7 +46,9 @@ actor 必须为常委会。战争状态分支额外要求闭会与两个法定�
   ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 67) "1.18" "（十八）决定特赦；"), methods := [.literal]
      conclusion := "常委会决定特赦、总或局部动员，以及全国或个别省级地区进入紧急状态。"
      scopeNote := "仅核定抽象法定机关及明列地域，不能推定事实发生或具体决定已作出。"
-     supporting := [⟨(constitutionFamily.source .amended2018 (.ordinary 67) "1.20" "（二十）决定全国总动员或者局部动员；"),.relatedProvision,"总动员或局部动员。"⟩,⟨(constitutionFamily.source .amended2018 (.ordinary 67) "1.21" "（二十一）决定全国或者个别省、自治区、直辖市进入紧急状态；"),.relatedProvision,"全国或个别省级紧急状态。"⟩] }, authority⟩
+     supporting := [⟨(constitutionFamily.source .amended2018 (.ordinary 67) "1.20" "（二十）决定全国总动员或者局部动员；"),.relatedProvision,"总动员或局部动员。"⟩,⟨(constitutionFamily.source .amended2018 (.ordinary 67) "1.21" "（二十一）决定全国或者个别省、自治区、直辖市进入紧急状态；"),.relatedProvision,"全国或个别省级紧急状态。"⟩] }, (fun actor decision recess armed treaty =>
+      if decision == .declarationOfWarState then .undetermined
+      else authority actor decision recess armed treaty)⟩
 
 @[legal_model] def pardonDecisions : CnLaw.LegalModel (List Decision) :=
   ⟨{ source := otherListedDecisionsModelBinding.reading.source, methods := [.literal]
@@ -101,7 +103,9 @@ example : authority npcscOrgId (.emergency .subprovincial) .undetermined .undete
   ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 67) "1.19" "（十九）在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；"), methods := [.literal]
      conclusion := "闭会且发生武装侵犯或必须履行国际共同防止侵略条约之一，方满足本项法定行权条件。"
      scopeNote := "仅法定决定权限及抽象外部事实；不是实际军事、外交措施判断。"
-     externalFacts := ["全国人大闭会、武装侵犯事实或特定条约履行必要性。"] }, authority⟩
+     externalFacts := ["全国人大闭会、武装侵犯事实或特定条约履行必要性。"] },
+    (fun actor decision recess armed treaty =>
+      if decision == .declarationOfWarState then authority actor decision recess armed treaty else .undetermined)⟩
 
 @[legal_model] def warDecisions : CnLaw.LegalModel (List Decision) :=
   CnLaw.LegalModel.mk warDecisionBinding.reading [.declarationOfWarState]
@@ -113,6 +117,12 @@ example : authority npcscOrgId (.emergency .subprovincial) .undetermined .undete
 
 -- 即使闭会已成立，两个法定事由之一尚未核定、另一已否定，不能推导战争状态宣布条件成立。
 example : authority npcscOrgId .declarationOfWarState .established .undetermined .negated = .undetermined := by decide
+
+/-- 每个绑定只在其实际法源范围内回答。无该项依据的其他事项保持待定，
+不从战争状态条款推出特赦权限，也不从其他列举推出战争状态权限。 -/
+example :
+    warDecisionBinding.expected npcscOrgId .specialPardon .established .established .established = .undetermined ∧
+    otherListedDecisionsModelBinding.expected npcscOrgId .declarationOfWarState .established .established .established = .undetermined := by decide
 
 /-! ## 第22项：其他授予职权 -/
 

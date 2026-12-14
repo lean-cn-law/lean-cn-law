@@ -196,4 +196,16 @@ example (constitutionConflict lawConflict : FactStatus) :
       constitutionConflict.or lawConflict := by
   cases constitutionConflict <;> cases lawConflict <;> decide
 
+/-- 第5项四个事实分别必要；第8项三个抵触事由则为析取。 -/
+example (recess executing necessary partialFact : FactStatus) :
+    adjustment npcscOrgId .approve .stateBudget recess executing necessary partialFact =
+      FactStatus.all [recess,executing,necessary,partialFact] := by
+  cases recess <;> cases executing <;> cases necessary <;> cases partialFact <;> decide
+
+example (constitutionConflict lawConflict regulationConflict : FactStatus) :
+    revocation npcscOrgId .provincialLevelStatePowerOrgan .resolution
+      (fun k => if k == .constitution then constitutionConflict else if k == .law then lawConflict else regulationConflict) =
+      (constitutionConflict.or lawConflict).or regulationConflict := by
+  cases constitutionConflict <;> cases lawConflict <;> cases regulationConflict <;> decide
+
 end CnLaw.Semantics.Constitution.CommitteeReview

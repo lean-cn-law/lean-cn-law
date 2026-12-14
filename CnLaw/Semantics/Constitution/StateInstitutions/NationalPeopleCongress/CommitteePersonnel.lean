@@ -114,7 +114,17 @@ route 给出版本化的法定行为、是否闭会及依据类型。若无路�
   ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 67) "1.9" "（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；"), methods := [.literal]
      conclusion := "闭会期间按国务院总理提名决定部长、委员会主任、审计长、秘书长人选。"
      scopeNote := "仅2018第9项列举的人选；共用route不把其他职务纳入本项。"
-     externalFacts := ["闭会及本次人选的总理提名证据。"] }, (route (CnLaw.Edition.select .amended2018))⟩
+     externalFacts := ["闭会及本次人选的总理提名证据。"] },
+    (fun office => do
+      let found ← route (CnLaw.Edition.select .amended2018) office
+      if found.item == 9 then some found else none)⟩
+
+/-- 第9项绑定不冒充第10项军委或第12项法院的人事依据；
+四项明列内阁职务仍保留同一提名和闭会路线。 -/
+example :
+    cabinetRouteBinding.expected .militaryOtherMember = none ∧
+    cabinetRouteBinding.expected .judge = none ∧
+    (cabinetRouteBinding.expected (.cabinet .minister)).map Route.item = some 9 := by decide
 
 -- 部长人选路线虽存在且闭会已核定，但总理提名缺证，结果待定。
 example : supported (CnLaw.Edition.select .amended2018) npcscOrgId (.cabinet .minister) .decideCandidate .established (fun _ => .undetermined) = some .undetermined := by decide

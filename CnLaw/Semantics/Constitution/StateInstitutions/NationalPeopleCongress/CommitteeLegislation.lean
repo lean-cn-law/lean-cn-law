@@ -86,6 +86,13 @@ private theorem known_partial_bridge (r conflict : Bool) :
 -- 第3项即使制定主体、部分变更与闭会均已成立，基本原则抵触未知仍返回待定。
 example : npcLawChange npcscOrgId .amend .established .established .established .undetermined = .undetermined := by decide
 
+/-- 第3项的四项外部事实共同参与判断。缺失任一必要事实不能由其他
+已知事实代替；基本原则抵触取否定后参与合取。 -/
+example (npc partialFact recess conflict : FactStatus) :
+    npcLawChange npcscOrgId .amend npc partialFact recess conflict =
+      FactStatus.all [npc,partialFact,recess,conflict.not] := by
+  cases npc <;> cases partialFact <;> cases recess <;> cases conflict <;> decide
+
 /-! ## 共享动作概念的本条解释适配
 只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
 
