@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "47fde7f8e5a20a277680f80f020e386af38ec514",
-  "inputFingerprint": "970086b0f9a63c7d0529718c6ef40412e341480c78cb116943491f0b2f1472c8",
+  "revision": "b957f4704d302763f33f26eb27d89a22cff1c6bd",
+  "inputFingerprint": "44dd433b3072ddb42b784fc2b5584e5f8af6810dacb1cc3708c0edcdeeb10d4c",
   "selection": "discovered",
   "articles": [
     {
@@ -108,6 +108,8 @@
           "text": "禁止任何组织或者个人破坏社会主义制度"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 1,
       "uncheckedRecords": [
         {
           "path": "1",
@@ -295,6 +297,8 @@
           "text": "自治区人民代表大会常务委员会批准后施行"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 13,
       "uncheckedRecords": [
         {
           "path": "1",
@@ -393,6 +397,8 @@
           "text": "须报"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 3,
       "uncheckedRecords": []
     },
     {
@@ -415,6 +421,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -437,6 +445,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -459,6 +469,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -483,6 +495,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -505,6 +519,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -527,6 +543,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -549,6 +567,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -577,6 +597,31 @@
           "text": "对本级人民政府和上一级审计机关负责"
         }
       ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "对本级人民政府和上一级审计机关负责",
+          "start": 44,
+          "end": 61,
+          "quote": "地方各级审计机关依照法律规定独立行使审计监督权，对本级人民政府和上一级审计机关负责。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "依照法律规定"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.power",
+            "refs": [],
+            "scope": "",
+            "what": "依照法律规定独立行使审计监督权",
+            "when": "",
+            "who": "地方各级审计机关"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -605,6 +650,29 @@
           "text": "都是国务院统一领导下的国家行政机关"
         }
       ],
+      "normExtractionReview": [
+        {
+          "path": "2",
+          "sourceTerm": "都是国务院统一领导下的国家行政机关",
+          "start": 111,
+          "end": 128,
+          "quote": "全国地方各级人民政府都是国务院统一领导下的国家行政机关，都服从国务院。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "服从国务院",
+            "when": "",
+            "who": "全国地方各级人民政府"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -766,6 +834,8 @@
           "text": "村民委员会设"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -788,6 +858,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -810,6 +882,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -832,6 +906,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -854,6 +930,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -969,6 +1047,8 @@
           "text": "自治县的自治条例和单行条例"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1023,6 +1103,8 @@
           "text": "都应当由民族自治地方的自治机关"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1087,6 +1169,8 @@
           "text": "应当"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1109,6 +1193,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1163,6 +1249,8 @@
           "text": "可以组织本地方维护社会治安的"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1191,6 +1279,31 @@
           "text": "依照本民族自治地方自治条例的规定"
         }
       ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "依照本民族自治地方自治条例的规定",
+          "start": 20,
+          "end": 36,
+          "quote": "民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "在执行职务的时候"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.permission",
+            "refs": [],
+            "scope": "",
+            "what": "使用当地通用的一种或者几种语言文字执行职务",
+            "when": "",
+            "who": "民族自治地方的自治机关"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1255,6 +1368,8 @@
           "text": "和"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1277,6 +1392,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1301,6 +1418,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1324,6 +1443,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1346,6 +1467,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1370,6 +1493,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1392,6 +1517,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1415,6 +1542,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1437,6 +1566,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1459,6 +1590,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1482,6 +1615,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1504,6 +1639,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1526,6 +1663,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1549,6 +1688,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1571,6 +1712,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1595,6 +1738,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1617,6 +1762,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1666,6 +1813,8 @@
           "text": "布告和其他文书应当根据实际需要使用当地通用的一种或者几种文字"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 4,
       "uncheckedRecords": [
         {
           "path": "2",
@@ -1694,6 +1843,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -1804,6 +1955,8 @@
           "text": "管理社会事务"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 2,
       "uncheckedRecords": [
         {
           "path": "1",
@@ -1957,6 +2110,8 @@
           "text": "增强国防力量"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 2,
       "uncheckedRecords": [
         {
           "path": "1",
@@ -2131,6 +2286,8 @@
           "text": "积极性的原则"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 4,
       "uncheckedRecords": [
         {
           "path": "1",
@@ -2334,6 +2491,8 @@
           "text": "自治县都是民族自治地方"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 5,
       "uncheckedRecords": [
         {
           "path": "2",
@@ -2398,6 +2557,8 @@
           "text": "在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": [
         {
           "path": "1",
@@ -2426,6 +2587,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -2448,6 +2611,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -2470,6 +2635,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -2513,6 +2680,53 @@
           "text": "延长本届全国人民代表大会的任期"
         }
       ],
+      "normExtractionReview": [
+        {
+          "path": "2",
+          "sourceTerm": "如果遇到不能进行选举的非常情况",
+          "start": 68,
+          "end": 83,
+          "quote": "如果遇到不能进行选举的非常情况，由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过，可以推迟选举，延长本届全国人民代表大会的任期。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "遇到不能进行选举的非常情况"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.procedure",
+            "refs": [],
+            "scope": "",
+            "what": "可以推迟选举，延长本届全国人民代表大会的任期",
+            "when": "",
+            "who": "全国人民代表大会常务委员会"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        },
+        {
+          "path": "2",
+          "sourceTerm": "由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过",
+          "start": 84,
+          "end": 117,
+          "quote": "如果遇到不能进行选举的非常情况，由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过，可以推迟选举，延长本届全国人民代表大会的任期。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "遇到不能进行选举的非常情况"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.procedure",
+            "refs": [],
+            "scope": "",
+            "what": "可以推迟选举，延长本届全国人民代表大会的任期",
+            "when": "",
+            "who": "全国人民代表大会常务委员会"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 2,
       "uncheckedRecords": [
         {
           "path": "2",
@@ -2540,6 +2754,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -2838,6 +3054,8 @@
           "text": "应当由最高国家权力机关行使的其他职权"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 2,
       "uncheckedRecords": [
         {
           "path": "1",
@@ -3079,6 +3297,8 @@
           "text": "最高人民检察院检察长"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": [
         {
           "path": "1",
@@ -3173,6 +3393,29 @@
           "text": "法律和其他议案由全国人民代表大会以全体代表的过半数通过"
         }
       ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "宪法的修改",
+          "start": 0,
+          "end": 5,
+          "quote": "宪法的修改，由全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表提议，并由全国人民代表大会以全体代表的三分之二以上的多数通过。",
+          "structuredFields": {
+            "amt": "五分之一以上",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.procedure",
+            "refs": [],
+            "scope": "",
+            "what": "提议修改宪法",
+            "when": "",
+            "who": "全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": [
         {
           "path": "1",
@@ -3205,6 +3448,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -3227,6 +3472,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -3769,6 +4016,8 @@
           "text": "直辖市进入紧急状态"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 46,
       "uncheckedRecords": [
         {
           "path": "1",
@@ -3925,6 +4174,49 @@
           "text": "处理全国人民代表大会常务委员会的重要日常工作"
         }
       ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "副委员长、秘书长协助委员长工作",
+          "start": 53,
+          "end": 68,
+          "quote": "副委员长、秘书长协助委员长工作。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "协助委员长工作",
+            "when": "",
+            "who": "副委员长、秘书长"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        },
+        {
+          "path": "1",
+          "sourceTerm": "委员长主持全国人民代表大会常务委员会的工作",
+          "start": 13,
+          "end": 34,
+          "quote": "全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作，召集全国人民代表大会常务委员会会议。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.power",
+            "refs": [],
+            "scope": "",
+            "what": "主持全国人民代表大会常务委员会的工作，召集全国人民代表大会常务委员会会议",
+            "when": "",
+            "who": "全国人民代表大会常务委员会委员长"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 4,
       "uncheckedRecords": [
         {
           "path": "1",
@@ -3960,6 +4252,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -3982,6 +4276,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -4092,6 +4388,8 @@
           "text": "社会团体和公民都有义务向它提供必要的材料"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 3,
       "uncheckedRecords": [
         {
           "path": "1",
@@ -4145,6 +4443,8 @@
           "text": "有权依照法律规定的程序分别提出属于全国人民代表大会和全国人民代表大会常务委员会职权范围内的议案"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 2,
       "uncheckedRecords": [
         {
           "path": "1",
@@ -4230,6 +4530,8 @@
           "text": "受质询的机关必须负责答复"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 3,
       "uncheckedRecords": [
         {
           "path": "1",
@@ -4308,6 +4610,32 @@
           "text": "不受逮捕或者刑事审判"
         }
       ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "在全国人民代表大会闭会期间",
+          "start": 29,
+          "end": 42,
+          "quote": "全国人民代表大会代表，非经全国人民代表大会会议主席团许可，在全国人民代表大会闭会期间非经全国人民代表大会常务委员会许可，不受逮捕或者刑事审判。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "经全国人民代表大会会议主席团许可（开会期间）",
+              "经全国人民代表大会常务委员会许可（闭会期间）"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.exemption",
+            "refs": [],
+            "scope": "",
+            "what": "不受逮捕或者刑事审判",
+            "when": "",
+            "who": "全国人民代表大会代表"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 1,
       "uncheckedRecords": [
         {
           "path": "1",
@@ -4362,6 +4690,8 @@
           "text": "不受法律追究"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 2,
       "uncheckedRecords": [
         {
           "path": "1",
@@ -4451,6 +4781,8 @@
           "text": "努力为人民服务"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 6,
       "uncheckedRecords": [
         {
           "path": "1",
@@ -4482,6 +4814,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -4504,6 +4838,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -4527,6 +4863,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -4626,6 +4964,8 @@
           "text": "发布动员令"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 7,
       "uncheckedRecords": [
         {
           "path": "1",
@@ -4696,6 +5036,8 @@
           "text": "批准和废除同外国缔结的条约和重要协定"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 5,
       "uncheckedRecords": [
         {
           "path": "1",
@@ -4723,6 +5065,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -4745,6 +5089,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -4767,6 +5113,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -4790,6 +5138,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -4812,6 +5162,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -4834,6 +5186,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -4856,6 +5210,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -4881,6 +5237,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -4903,6 +5261,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -4933,6 +5293,29 @@
           "text": "国务院设立审计机关"
         }
       ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "国务院设立审计机关",
+          "start": 0,
+          "end": 9,
+          "quote": "国务院设立审计机关，对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.power",
+            "refs": [],
+            "scope": "",
+            "what": "对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督",
+            "when": "",
+            "who": "国务院审计机关"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 1,
       "uncheckedRecords": []
     },
     {
@@ -4955,6 +5338,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -4979,6 +5364,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -5001,6 +5388,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -5121,6 +5510,29 @@
           "text": "第六节规定的基本原则由法律规定"
         }
       ],
+      "normExtractionReview": [
+        {
+          "path": "2",
+          "sourceTerm": "地方各级人民代表大会和地方各级人民政府的组织",
+          "start": 36,
+          "end": 58,
+          "quote": "地方各级人民代表大会和地方各级人民政府的组织由法律规定。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.other",
+            "refs": [],
+            "scope": "",
+            "what": "组织由法律规定",
+            "when": "",
+            "who": "地方各级人民代表大会和地方各级人民政府"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 11,
       "uncheckedRecords": [
         {
           "path": "1",
@@ -5157,6 +5569,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -5256,6 +5670,8 @@
           "text": "地方各级人民代表大会代表名额和代表产生办法由法律规定"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 12,
       "uncheckedRecords": [
         {
           "path": "1",
@@ -5291,6 +5707,8 @@
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
     },
     {
@@ -5400,6 +5818,8 @@
           "text": "民族乡的人民代表大会可以依照法律规定的权限采取适合民族特点的具体措施"
         }
       ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 7,
       "uncheckedRecords": [
         {
           "path": "1",
