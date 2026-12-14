@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "1cbcd89a6d69b99b666ed3d45b5de0403e53d3fb",
-  "inputFingerprint": "e308dfe1b952e0693392b4f5bd2758cbeb35c129e93dbc7cd592f73fef2a35b3",
+  "revision": "3ac4059305053305272c0b0007802e22f32d2674",
+  "inputFingerprint": "977f9c9d91f5ce344eb692123f8e7e9bd1da9bd8b33ce6161b552245a500770c",
   "selection": "discovered",
   "articles": [
     {
@@ -9160,34 +9160,17 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 16,
-      "mapped": 10,
-      "extracted": 0,
+      "mapped": 16,
+      "extracted": 16,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 10,
-          "end": 16,
-          "text": "每届任期五年"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 16,
-          "text": "地方各级人民代表大会每届任期五年"
-        }
-      ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "地方各级人民代表大会每届任期五年。"
-        }
-      ]
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -9401,7 +9384,7 @@
     }
   ],
   "summary": {
-    "covered": 22,
+    "covered": 23,
     "total": 23249,
     "observedConclusions": 96
   }
