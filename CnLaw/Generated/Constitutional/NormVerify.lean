@@ -11,6 +11,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislati
 import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Constitutional.EthnicUnity.Editions
 import CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations
+import CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans
 import CnLawNormVerify.TemporalValidity
 import CnLaw.Generated.Constitution.NormVerify
 import CnLawNational.N.Constitutional.S007
@@ -23,6 +24,8 @@ import CnLawNational.N.Constitutional.S016
 import CnLawNational.S.Constitutional.S016
 import CnLawNational.N.Constitutional.S033
 import CnLawNational.S.Constitutional.S033
+import CnLawNational.N.Constitutional.S001
+import CnLawNational.S.Constitutional.S001
 import CnLawNational.N.Constitutional.S055
 import CnLawNational.S.Constitutional.S055
 
@@ -53,10 +56,25 @@ def NormSemanticsPilot.snapshot_cn_02_033 : CnLawNormVerify.Snapshot :=
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_02_033 CnLawNational.S.Constitutional.S033.statute "2026-01-01"
 #guard CnLawNational.S.Constitutional.S033.sha256 == "0b239e7cc312e813535ea57741412c91d630cdece9b0f0bf9bb19c196420e1e9"
 
+def NormSemanticsPilot.snapshot_cn_02_001 : CnLawNormVerify.Snapshot :=
+  ⟨"cn_02_001", "2022-03-11", CnLawNational.N.Constitutional.S001.items⟩
+#guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_02_001 CnLawNational.S.Constitutional.S001.statute "2022-03-12"
+#guard CnLawNational.S.Constitutional.S001.sha256 == "3e40ec12ec1b0bdd4f388728f42efd1489b76fbba35ca149e217ccb378928bc2"
+
 def CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12 : CnLawNormVerify.Snapshot :=
   ⟨"cn_02_055", "2026-03-12", CnLawNational.N.Constitutional.S055.items⟩
 #guard CnLawNormVerify.snapshotMatchesSource CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12 CnLawNational.S.Constitutional.S055.statute "2026-07-01"
 #guard CnLawNational.S.Constitutional.S055.sha256 == "74b54ce64f52e540a1d684998aaf25ceb81d5a2ea650d97faccd7b2fbc0a45fd"
+
+-- @norm-verify-text-mapping {"key":["cn_02_033","2025-10-28",9,0,"1","村民委员会根据需要设人民调解、治安保卫、公共卫生、人居环境、老年人和妇女儿童工作等委员会。村民委员会成员可以兼任下属委员会的成员。人口少的村的村民委员会可以不设下属委员会，由村民委员会成员分工负责有关工作。"],"owners":["CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations"],"spans":[[10,14],[15,19],[20,24],[25,29],[30,44],[45,64],[65,102]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_016","2025-10-28",9,0,"1","居民委员会根据需要设人民调解、治安保卫、公共卫生、环境和物业管理、老年人和妇女儿童工作等委员会。"],"owners":["CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations"],"spans":[[10,14],[15,19],[20,24],[25,32],[33,47]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_001","2022-03-11",85,0,"1","省、自治区的人民政府在必要的时候，经国务院批准，可以设立若干派出机关。"],"owners":["CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans"],"spans":[[0,1],[2,5],[30,34]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_001","2022-03-11",85,0,"2","县、自治县的人民政府在必要的时候，经省、自治区、直辖市的人民政府批准，可以设立若干区公所，作为它的派出机关。"],"owners":["CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans"],"spans":[[2,5],[41,44]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_02_001","2022-03-11",85,0,"3","市辖区、不设区的市的人民政府，经上一级人民政府批准，可以设立若干街道办事处，作为它的派出机关。"],"owners":["CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans"],"spans":[[0,3],[4,9],[32,37]],"unmappedClauses":[]}
 
 section
 /-! 2023年《立法法》第105条第1款。全国性法律就同一事项的新一般规定与旧特别规定不一致且
@@ -828,6 +846,54 @@ end
     CnLaw.Semantics.GrassrootsAutonomy.residentsProjection
     NormSemanticsPilot.snapshot_cn_02_016)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans","key":["cn_02_001","2022-03-11",85,0,"3","市辖区、不设区的市的人民政府，经上一级人民政府批准，可以设立若干街道办事处，作为它的派出机关。","List (CnLaw.Semantics.Constitution.LocalOrgans.Unit × Bool)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.LocalOrganization.streetFounders
+    CnLaw.Semantics.LocalOrganization.streetDispatchProjection
+    NormSemanticsPilot.snapshot_cn_02_001)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans","key":["cn_02_001","2022-03-11",85,0,"3","市辖区、不设区的市的人民政府，经上一级人民政府批准，可以设立若干街道办事处，作为它的派出机关。","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.LocalOrganization.streetTarget
+    CnLaw.Semantics.LocalOrganization.streetTargetProjection
+    NormSemanticsPilot.snapshot_cn_02_001)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans","key":["cn_02_001","2022-03-11",85,0,"1","省、自治区的人民政府在必要的时候，经国务院批准，可以设立若干派出机关。","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.LocalOrganization.provincialTarget
+    CnLaw.Semantics.LocalOrganization.provincialTargetProjection
+    NormSemanticsPilot.snapshot_cn_02_001)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans","key":["cn_02_001","2022-03-11",85,0,"2","县、自治县的人民政府在必要的时候，经省、自治区、直辖市的人民政府批准，可以设立若干区公所，作为它的派出机关。","List (CnLaw.Semantics.Constitution.LocalOrgans.Unit × Bool)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.LocalOrganization.countyFounders
+    CnLaw.Semantics.LocalOrganization.countyDispatchProjection
+    NormSemanticsPilot.snapshot_cn_02_001)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans","key":["cn_02_001","2022-03-11",85,0,"1","省、自治区的人民政府在必要的时候，经国务院批准，可以设立若干派出机关。","List (CnLaw.Semantics.Constitution.LocalOrgans.Unit × Bool)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.LocalOrganization.provincialFounders
+    CnLaw.Semantics.LocalOrganization.provincialDispatchProjection
+    NormSemanticsPilot.snapshot_cn_02_001)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans","key":["cn_02_001","2022-03-11",85,0,"2","县、自治县的人民政府在必要的时候，经省、自治区、直辖市的人民政府批准，可以设立若干区公所，作为它的派出机关。","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.LocalOrganization.countyTarget
+    CnLaw.Semantics.LocalOrganization.countyTargetProjection
+    NormSemanticsPilot.snapshot_cn_02_001)
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.editionNameRegressions
     CnLaw.Semantics.Constitutional.EthnicUnity.Editions.ethnicUnityFamily
@@ -845,3 +911,9 @@ end
     CnLaw.Semantics.GrassrootsAutonomy.residentsFamily
     NormSemanticsPilot.snapshot_cn_02_016
     CnLawNational.S.Constitutional.S016.statute)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.editionNameRegressions
+    CnLaw.Semantics.LocalOrganization.localOrganizationFamily
+    NormSemanticsPilot.snapshot_cn_02_001
+    CnLawNational.S.Constitutional.S001.statute)

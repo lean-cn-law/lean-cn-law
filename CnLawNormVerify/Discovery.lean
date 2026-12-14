@@ -92,6 +92,7 @@ unsafe def discoverNormVerify : MetaM Unit := do
     let mut mappings : Array (Name × Name) := #[]
     let mut projections : Array (Name × Name) := #[]
     let mut organizationActors : Array (Name × Name) := #[]
+    let mut mappedText : Array (Name × Json) := #[]
     for decl in modelTag.ext.getModuleEntries env i do
       let info ← getConstInfo decl
       let ty ← Meta.whnf info.type
@@ -117,6 +118,10 @@ unsafe def discoverNormVerify : MetaM Unit := do
       if ty.isAppOf ``LegalModel.EnumerationMapping then
         if let some target := ty.getAppArgs.back?.bind Expr.constName? then
           mappings := mappings.push (target, decl)
+          let terms ← Meta.evalExpr (List String) (mkApp (mkConst ``List [0]) (mkConst ``String))
+            (← Meta.mkAppM ``LegalModel.EnumerationMapping.terms #[mkConst decl])
+          mappedText := mappedText.push (target, Json.mkObj [("mapping",toJson decl.toString),
+            ("kind",toJson "enumeration"),("terms",toJson terms)])
         continue
 
       if ty.isAppOf ``CnLaw.Organization.IdentityNames ||
@@ -126,6 +131,12 @@ unsafe def discoverNormVerify : MetaM Unit := do
           else if ty.isAppOf ``CnLaw.Organization.OrganizationReferences then "organization_reference"
           else "organization_distinction"
         let target := ty.getAppArgs.back?.bind Expr.constName?
+        if ty.isAppOf ``CnLaw.Organization.IdentityNames then
+          if let some name := target then
+            let terms ← Meta.evalExpr (List String) (mkApp (mkConst ``List [0]) (mkConst ``String))
+              (← Meta.mkAppM ``CnLaw.Organization.IdentityNames.textTerms #[mkConst decl])
+            mappedText := mappedText.push (name, Json.mkObj [("mapping",toJson decl.toString),
+              ("kind",toJson "organization"),("terms",toJson terms)])
         IO.println (Json.mkObj [("module",toJson env.header.moduleNames[i]!.toString),
           ("declaration",toJson decl.toString),("kind",toJson kind),
           ("target",toJson (target.map Name.toString))]).compress
@@ -251,7 +262,7 @@ unsafe def discoverNormVerify : MetaM Unit := do
               if let some j := env.getModuleIdxFor? r then
                 if env.header.moduleNames[j]! == env.header.moduleNames[i]! then
                   coveredRefs := coveredRefs.push r
-      let row := Json.mkObj (identityFields p.law ++ [("coveredModels", toJson (coveredRefs.map Name.toString)), ("directModel", toJson direct), ("validityEvent", toJson (validityEventTag.hasTag env decl)), ("meaningType", toJson meaningType), ("reading", toJson readingState), ("models", toJson (modelRefs.map Name.toString)), ("enumerationMappings", toJson ((mappings.filter (fun m => m.1 == decl)).map (fun m => m.2.toString))), ("enumerationProjections", toJson ((projections.filter (fun m => m.1 == decl)).map (fun m => m.2.toString))), ("organizationActorProjections", toJson ((organizationActors.filter (fun m => m.1 == decl)).map (fun m => m.2.toString))), ("modelTypes", toJson (typeRefs.map Name.toString)), ("supporting", toJson supportingJson), ("module", toJson env.header.moduleNames[i]!.toString),
+      let row := Json.mkObj (identityFields p.law ++ [("coveredModels", toJson (coveredRefs.map Name.toString)), ("directModel", toJson direct), ("mappedText", toJson ((mappedText.filter (fun m => m.1 == decl)).map Prod.snd)), ("validityEvent", toJson (validityEventTag.hasTag env decl)), ("meaningType", toJson meaningType), ("reading", toJson readingState), ("models", toJson (modelRefs.map Name.toString)), ("enumerationMappings", toJson ((mappings.filter (fun m => m.1 == decl)).map (fun m => m.2.toString))), ("enumerationProjections", toJson ((projections.filter (fun m => m.1 == decl)).map (fun m => m.2.toString))), ("organizationActorProjections", toJson ((organizationActors.filter (fun m => m.1 == decl)).map (fun m => m.2.toString))), ("modelTypes", toJson (typeRefs.map Name.toString)), ("supporting", toJson supportingJson), ("module", toJson env.header.moduleNames[i]!.toString),
         ("declaration", toJson decl.toString), ("kind", toJson (if listModel then "scope" else "value")),
         ("edition", toJson p.edition), ("article", articleJson p.article),
         ("suffix", articleSuffixJson p.article), ("paragraph", toJson p.paragraph), ("quotation", toJson q)])

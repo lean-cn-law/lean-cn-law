@@ -635,6 +635,7 @@ import CnLaw.Semantics.Constitutional.Legislation.RecordReview
 import CnLaw.Semantics.Constitutional.Legislation.Rules
 import CnLaw.Semantics.Constitutional.Legislation.StatutoryInterpretation
 import CnLaw.Semantics.Constitutional.Legislation.Supervision
+import CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans
 import CnLaw.Semantics.Constitutional.MartialLaw.Lifting
 import CnLaw.Semantics.Constitutional.NationalAnthem.Performance
 import CnLaw.Semantics.Constitutional.NationalEmblem.Display

@@ -361,6 +361,11 @@ def EnumerationMapping.sourceTermsPresent {α : Type} {model : LegalModel (List 
         decide (source.provision.law = model.provision.law ∧
           source.provision.edition = model.provision.edition) && source.quotation.contains e.1)))
 
+/-- 用于审阅文本覆盖的实际已登记词项，而非对法律文字的自动词性识别。 -/
+def EnumerationMapping.terms {α : Type} {model : LegalModel (List α)}
+    (mapping : EnumerationMapping model) : List String :=
+  mapping.entries.map Prod.fst
+
 /-- 仅解码该版本已声明的明列词组；未知词组不猜测。 -/
 def EnumerationMapping.decode {α : Type} {model : LegalModel (List α)} (mapping : EnumerationMapping model) (text : String) : Option (List α) :=
   (mapping.entries.find? (fun e => e.1 == text)).map Prod.snd

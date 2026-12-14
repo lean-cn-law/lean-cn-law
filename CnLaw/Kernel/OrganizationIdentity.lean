@@ -36,6 +36,12 @@ def IdentityNames.sourceTermsPresent {α : Type} {model : CnLaw.LegalModel α}
         full == name && parts.length > 1 && String.join parts == name &&
           parts.all (fun part => !(part == "") && quote.contains part)
 
+/-- 文本覆盖审阅既保留明示名称，也保留经登记的并列省略组成片段。
+这些词项可能来自同版辅助法源；核验端不得把它们默认为主引文中的覆盖。 -/
+def IdentityNames.textTerms {α : Type} {model : CnLaw.LegalModel α}
+    (mapping : IdentityNames model) : List String :=
+  (mapping.names ++ mapping.composedNames.flatMap Prod.snd).eraseDups
+
 /-- 仅做显式名称解码；没有映射的名称保持未知，不猜测同名机构的权限。 -/
 def IdentityNames.decode {α : Type} {model : CnLaw.LegalModel α}
     (mapping : IdentityNames model) (name : String) : Option α :=

@@ -17,6 +17,61 @@ from norm_verify_advisory import anchor, parse_diagnostic_span
 
 
 class NormVerifyAdvisoryTest(unittest.TestCase):
+    def test_mapped_text_coverage_uses_unique_offsets_and_union(self):
+        from generation.build_norm_verify import mapped_text_coverage, missing_text_mapping_spans
+        quote = "甲及乙；乙。"
+        coverage = mapped_text_coverage(quote, ["甲","及乙","乙","未出现"])
+        self.assertEqual(coverage["covered"], 3)
+        self.assertEqual(coverage["total"], len(quote))
+        self.assertEqual(coverage["spans"], [[0, 3]])
+        self.assertEqual(coverage["ambiguous"], [{"term":"乙","starts":[2,4]}])
+        self.assertEqual(coverage["outsidePrimaryQuote"], ["未出现"])
+        self.assertEqual(coverage["gaps"], [{"start":3,"end":6,"text":"；乙。"}])
+        old = {"owners":["Fixture.A"],"key":["fixture","v1",1,0,"1",quote],"spans":[[0,3]]}
+        new = dict(old,spans=[[0,1]])
+        self.assertEqual(len(missing_text_mapping_spans([old],[new],{"Fixture.A"})[0]["lost"]),2)
+        self.assertEqual(missing_text_mapping_spans([old],[dict(old,spans=[[0,5]])],{"Fixture.A"}),[])
+        self.assertEqual(missing_text_mapping_spans([old],[new],{"Fixture.Other"}),[])
+
+    def test_clause_coverage_flags_omitted_sentence_but_not_connector_alone(self):
+        from generation.build_norm_verify import (mapped_text_coverage, clause_mapping_coverage,
+                                                    newly_unmapped_clauses)
+        quote = "甲决定事项；乙负责监督。丙可以申请。"
+        def row(terms):
+            coverage = mapped_text_coverage(quote,terms)
+            return {"key":["fixture","v1",1,0,"1",quote],"owners":["Fixture.A"],
+                    **coverage,**clause_mapping_coverage(quote,coverage)}
+        complete = row(["甲决定事项","乙负责监督","丙可以申请"])
+        partial = row(["甲决定事项"])
+        self.assertEqual([r["text"] for r in partial["unmappedClauses"]],["乙负责监督","丙可以申请"])
+        self.assertEqual(len(newly_unmapped_clauses([complete],[partial],{"Fixture.A"})),2)
+        self.assertEqual(newly_unmapped_clauses([partial],[partial],{"Fixture.A"}),[])
+        self.assertEqual(newly_unmapped_clauses([complete],[partial],{"Fixture.B"}),[])
+        quote2 = "甲或者乙，但丙除外。"
+        c = mapped_text_coverage(quote2,["甲","乙"])
+        report = clause_mapping_coverage(quote2,c)
+        self.assertEqual(report["unmappedClauses"],[])
+        self.assertTrue(any(r["text"]=="丙" and not r["mapped"] for r in report["subclauses"]))
+        self.assertTrue(any("除外" in r["text"] for r in c["gaps"]))
+
+    def test_text_gap_has_review_target_and_exact_quotation_offsets(self):
+        from generation.build_norm_verify import report_text_mappings
+        binding = {"directModel":True,"registration":"registered","law":"fixture","edition":"v1",
+                   "article":1,"suffix":0,"paragraph":"1","quotation":"甲决定；乙监督。",
+                   "module":"Fixture.A","declaration":"Fixture.rule",
+                   "mappedText":[{"terms":["甲决定"]}]}
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            report_text_mappings([binding],{"Fixture.A"},"revision-a")
+        data = json.loads(next(l.removeprefix("TEXT REVIEW ") for l in output.getvalue().splitlines()
+                               if l.startswith("TEXT REVIEW ")))
+        self.assertEqual(data["reviewTarget"]["revision"],"revision-a")
+        self.assertEqual(data["reviewTarget"]["provision"]["article"]["base"],1)
+        self.assertIn("verificationFinding", data["reviewTarget"]["subject"])
+        gap = data["unmappedClauses"][0]
+        self.assertEqual(data["quotation"][gap["start"]:gap["end"]],"乙监督")
+        self.assertEqual(data["models"],["Fixture.rule"])
+
     def test_projection_inventory_detects_removal_without_hardcoded_law(self):
         from generation.build_norm_verify import missing_projection_inventory
         a = {"owner":"Fixture.A", "key":["fixture","v1",1,0,"1","text","T","enumeration"]}

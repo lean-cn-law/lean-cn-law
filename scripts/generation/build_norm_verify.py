@@ -411,6 +411,154 @@ def historical_article(text: str, article: int) -> tuple[str, str]:
     return headings[i][0], segment.rstrip("\n")
 
 
+TEXT_MAPPING_INVENTORY_PREFIX = "-- @norm-verify-text-mapping "
+
+
+def mapped_text_coverage(quotation: str, terms: list[str]) -> dict:
+    """Only literal, uniquely located terms from compiled semantic mappings.
+    Use Unicode character offsets. Repeated occurrences are not all credited,
+    overlapping spans are counted once, and no punctuation/keywords are guessed."""
+    covered = set()
+    ambiguous = []
+    outside = []
+    for term in sorted(set(terms)):
+        if not term:
+            continue
+        starts = []
+        start = quotation.find(term)
+        while start >= 0:
+            starts.append(start)
+            start = quotation.find(term, start + 1)
+        if len(starts) == 1:
+            covered.update(range(starts[0], starts[0]+len(term)))
+        elif starts:
+            ambiguous.append({"term":term,"starts":starts})
+        else:
+            outside.append(term)
+    def runs(positions):
+        result = []
+        for i in sorted(positions):
+            if result and result[-1][1] == i:
+                result[-1][1] += 1
+            else:
+                result.append([i,i+1])
+        return result
+    spans = runs(covered)
+    gaps = [{"start":a,"end":b,"text":quotation[a:b]}
+            for a,b in runs(set(range(len(quotation))) - covered)]
+    return {"covered":len(covered),"total":len(quotation),"spans":spans,
+            "gaps":gaps,"ambiguous":ambiguous,"outsidePrimaryQuote":outside}
+
+
+# Boundary tokens are generic typography, not legal semantics. A comma or
+# conjunction can split an actor list, a condition, or a distinct obligation.
+# They contribute diagnostic boundaries but never independently prove omission.
+HARD_CLAUSE_BOUNDARIES = re.compile(r"[；;。！？!?\n]+")
+SOFT_CLAUSE_BOUNDARIES = re.compile(r"[，,、：:]|并且|或者|以及|但是|除外|并|且|或|及|但|等")
+
+
+def clause_mapping_coverage(quotation: str, coverage: dict) -> dict:
+    covered = {i for a,b in coverage["spans"] for i in range(a,b)}
+    uncertain = {i for row in coverage["ambiguous"] for a in row["starts"]
+                 for i in range(a,a+len(row["term"]))}
+    def parts(boundaries):
+        start = 0
+        for match in boundaries.finditer(quotation):
+            yield start, match.start()
+            start = match.end()
+        yield start, len(quotation)
+    def rows(boundaries):
+        result = []
+        for a,b in parts(boundaries):
+            material = {i for i in range(a,b) if quotation[i].isalnum()}
+            if not material:
+                continue
+            result.append({"start":a,"end":b,"text":quotation[a:b],
+                           "mapped":len(material & covered),
+                           "total":len(material),"ambiguous":bool(material & uncertain)})
+        return result
+    hard = rows(HARD_CLAUSE_BOUNDARIES)
+    soft = rows(re.compile(HARD_CLAUSE_BOUNDARIES.pattern + "|" + SOFT_CLAUSE_BOUNDARIES.pattern))
+    # A wholly unmapped, unambiguous sentence/semicolon unit next to an
+    # actually mapped unit is strong evidence of partial lexical coverage.
+    omitted = [r for r in hard if not r["mapped"] and not r["ambiguous"]]
+    return {"clauses":hard,"subclauses":soft,
+            "unmappedClauses":omitted if any(r["mapped"] for r in hard) else []}
+
+
+def newly_unmapped_clauses(previous: list[dict], current: list[dict],
+                           affected: set[str]) -> list[dict]:
+    old = {tuple(row["key"]):{(r["start"],r["end"])
+                            for r in row.get("unmappedClauses",[])}
+           for row in previous}
+    result = []
+    for row in current:
+        if not (set(row["owners"]) & affected):
+            continue
+        for r in row["unmappedClauses"]:
+            if (r["start"],r["end"]) not in old.get(tuple(row["key"]),set()):
+                result.append({"key":row["key"][:-1],**r})
+    return result
+
+
+def text_mapping_inventory(bindings: list[dict]) -> list[dict]:
+    groups = {}
+    for b in bindings:
+        if not b.get("directModel") or b["registration"] != "registered":
+            continue
+        key = tuple(b[k] for k in ("law","edition","article","suffix","paragraph","quotation"))
+        group = groups.setdefault(key, {"owners":set(),"terms":[],"models":[]})
+        group["owners"].add(b["module"])
+        group["models"].append(b["declaration"])
+        for mapping in b.get("mappedText", []):
+            group["terms"].extend(mapping["terms"])
+    result = []
+    for key, group in groups.items():
+        coverage = mapped_text_coverage(key[-1], group["terms"])
+        result.append({"key":list(key),"owners":sorted(group["owners"]),
+                       "models":sorted(set(group["models"])),**coverage,**clause_mapping_coverage(key[-1],coverage)})
+    return result
+
+
+def missing_text_mapping_spans(previous: list[dict], current: list[dict],
+                               affected: set[str]) -> list[dict]:
+    def coordinates(row):
+        return {i for a,b in row["spans"] for i in range(a,b)}
+    current_by_key = {tuple(row["key"]):coordinates(row) for row in current}
+    result = []
+    for row in previous:
+        if not (set(row["owners"]) & affected):
+            continue
+        lost = coordinates(row) - current_by_key.get(tuple(row["key"]), set())
+        if lost:
+            result.append({"key":row["key"][:-1],"lost":[{"offset":i,"char":row["key"][-1][i]}
+                                                          for i in sorted(lost)]})
+    return result
+
+
+def report_text_mappings(bindings: list[dict], changed: set[str], revision: str = "") -> None:
+    for row in text_mapping_inventory(bindings):
+        if not (set(row["owners"]) & changed):
+            continue
+        print(f"TEXT COVERAGE {row['key'][:-1]} mapped={row['covered']}/{row['total']} "
+              f"gaps={len(row['gaps'])}; unmapped clauses={len(row['unmappedClauses'])}; ambiguous={len(row['ambiguous'])}; "
+              f"mapped terms outside primary={len(row['outsidePrimaryQuote'])} (not a legal completeness verdict)")
+        if row["gaps"] or row["ambiguous"]:
+            evidence = {"source":row["key"][:-1],"quotation":row["key"][-1],
+                "models":row["models"],"gaps":row["gaps"],
+                "ambiguous":row["ambiguous"],"outsidePrimaryQuote":row["outsidePrimaryQuote"],
+                "clauses":row["clauses"],"subclauses":row["subclauses"],"unmappedClauses":row["unmappedClauses"]}
+            law,edition,article,suffix,paragraph,_ = row["key"]
+            finding_id = "text-mapping-coverage:" + hashlib.sha256(
+                json.dumps(row["key"],ensure_ascii=False).encode()).hexdigest()
+            target = {"provision":{"law":{"registered":law},"edition":edition,
+                                   "article":{"base":article,"extension":suffix},"paragraph":paragraph},
+                      "revision":revision,
+                      "subject":{"verificationFinding":{"findingId":finding_id,
+                                                        "relatedReadingId":None}}}
+            print("TEXT REVIEW " + json.dumps({"reviewTarget":target,**evidence},ensure_ascii=False))
+
+
 PROJECTION_INVENTORY_PREFIX = "-- @norm-verify-typed-projection "
 
 
@@ -436,7 +584,7 @@ def missing_projection_inventory(previous: list[dict], current: list[dict],
     return sorted((old - retained).elements())
 
 
-def baseline_projection_inventory(base: str) -> list[dict]:
+def baseline_projection_inventory(base: str, prefix: str = PROJECTION_INVENTORY_PREFIX) -> list[dict]:
     files = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", "-z", base, "--",
                                      "CnLaw/Generated"], cwd=ROOT).decode().split("\0")
     result = []
@@ -445,8 +593,8 @@ def baseline_projection_inventory(base: str) -> list[dict]:
             continue
         raw = subprocess.check_output(["git", "show", f"{base}:{path}"], cwd=ROOT, text=True)
         for line in raw.splitlines():
-            if line.startswith(PROJECTION_INVENTORY_PREFIX):
-                result.append(json.loads(line[len(PROJECTION_INVENTORY_PREFIX):]))
+            if line.startswith(prefix):
+                result.append(json.loads(line[len(prefix):]))
     return result
 
 
@@ -598,7 +746,16 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
 def render(registrations: dict, bindings: list[dict] | None = None) -> dict[Path, str]:
     registrations = with_validity_snapshots(registrations)
     sources = registered_sources(registrations)
-    discovered = resolve_discovered(discover_bindings(registrations) if bindings is None else bindings, sources, registrations)
+    bindings = discover_bindings(registrations) if bindings is None else bindings
+    discovered = resolve_discovered(bindings, sources, registrations)
+    mapped_by_owner = {}
+    for row in text_mapping_inventory(bindings):
+        # Only previously reviewed exact snapshots form a blocking baseline.
+        candidates = [source for source in sources.values()
+                      if (source["law"],source["edition"]) == tuple(row["key"][:2])]
+        if row["spans"] and len(candidates) == 1:
+            mapped_by_owner.setdefault(candidates[0]["owner"], []).append(
+                {k:row[k] for k in ("key","owners","spans","unmappedClauses")})
     require_reviewed_regressions(registrations, [c for checks in discovered.values() for c in checks])
     sections = reviewed_sections()
     used = set()
@@ -634,6 +791,9 @@ def render(registrations: dict, bindings: list[dict] | None = None) -> dict[Path
         lines.extend(["", "/-! 按法律归属生成的独立核验入口。 -/"])
         for source in owned:
             lines.extend(render_snapshot(source))
+        for row in mapped_by_owner.get(module, []):
+            lines.extend(["", TEXT_MAPPING_INVENTORY_PREFIX +
+                          json.dumps(row,ensure_ascii=False,separators=(",",":"))])
         parent_evidence = set(group.get("parent_evidence_witnesses", []))
         if not parent_evidence.issubset(group["witnesses"]):
             raise ValueError(f"Parent evidence must name an owned reviewed witness in {module}")
@@ -721,11 +881,14 @@ def verify_required_projections(registrations: dict, base: str) -> None:
     affected = {p[:-5].replace("/", ".") for p in changed_paths
                 if p.startswith("CnLaw/Semantics/") and p.endswith(".lean")}
     verifier_changed = bool(changed_paths & {
-        "CnLawNormVerify/Adapter.lean", "CnLaw/Kernel/LegalModel.lean",
+        "CnLawNormVerify/Adapter.lean", "CnLawNormVerify/Discovery.lean",
+        "CnLaw/Kernel/OrganizationIdentity.lean", "CnLaw/Kernel/LegalModel.lean",
         "scripts/generation/build_norm_verify.py", "scripts/norm_verify_registrations.json"})
     previous = baseline_projection_inventory(base)
+    previous_text = baseline_projection_inventory(base, TEXT_MAPPING_INVENTORY_PREFIX)
     if verifier_changed:
         affected |= {row["owner"] for row in previous}
+        affected |= {owner for row in previous_text for owner in row["owners"]}
     if not modules and not affected and not verifier_changed:
         print("Required NormVerify: no changed projection owners or verifier infrastructure (skipped)")
         return
@@ -733,6 +896,21 @@ def verify_required_projections(registrations: dict, base: str) -> None:
     sources = registered_sources(registrations)
     bindings = discover_bindings(registrations, extra_modules=modules)
     discovered = resolve_discovered(bindings, sources, registrations)
+    current_text = [row for row in text_mapping_inventory(bindings)
+                    if sum((source["law"],source["edition"]) == tuple(row["key"][:2])
+                           for source in sources.values()) == 1]
+    # The initial rollout has no baseline; report its existing debt first.
+    # Thereafter, newly omitted hard clauses in changed owners block.
+    omitted = newly_unmapped_clauses(previous_text,current_text,affected) if previous_text else []
+    if omitted:
+        for row in omitted:
+            print("ERROR [unmapped source clause] " + json.dumps(row,ensure_ascii=False))
+        raise SystemExit("New wholly unmapped source clauses require modeling or explicit review")
+    lost_text = missing_text_mapping_spans(previous_text,current_text,affected)
+    if lost_text:
+        for row in lost_text:
+            print("ERROR [lost mapped source span] " + json.dumps(row,ensure_ascii=False))
+        raise SystemExit("Previously mapped source text disappeared without equivalent mapped coverage")
     current = [row for checks in discovered.values() for check in checks
                if (row := projection_inventory(check)) is not None]
     missing = missing_projection_inventory(previous, current, affected)
@@ -874,6 +1052,9 @@ def main() -> None:
         bindings = discover_bindings(registrations, all_models=True)
         discovered = resolve_discovered(bindings, sources, registrations)
         if args.coverage_base:
+            from verification.check_semantics_conformance import changed_modules
+            report_text_mappings(bindings,set(changed_modules(args.coverage_base)),
+                                 subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip())
             report_article_coverage(bindings, discovered, sources, args.coverage_base)
         return
     outputs = render(registrations)

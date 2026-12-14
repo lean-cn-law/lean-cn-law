@@ -12,6 +12,8 @@ def NormSemanticsPilot.snapshot_cn_09_009 : CnLawNormVerify.Snapshot :=
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_09_009 CnLawNational.S.Procedural.S009.statute "2011-01-01"
 #guard CnLawNational.S.Procedural.S009.sha256 == "2173d9c8edce2ac733646105ba9745162f9dae22f5ae36afcede97b50d817c23"
 
+-- @norm-verify-text-mapping {"key":["cn_09_009","2010-08-28",7,0,"1","人民调解委员会是依法设立的调解民间纠纷的群众性组织。"],"owners":["CnLaw.Semantics.Procedural.PeopleMediation.Organization"],"spans":[[0,7],[13,19]],"unmappedClauses":[]}
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Procedural.PeopleMediation.Organization","key":["cn_09_009","2010-08-28",7,0,"1","人民调解委员会是依法设立的调解民间纠纷的群众性组织。","CnLaw.Organization.OrgType","subject"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)

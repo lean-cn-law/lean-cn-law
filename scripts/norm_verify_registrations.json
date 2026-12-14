@@ -91,6 +91,17 @@
       "statute": "CnLawNational.S.Constitutional.S033.statute",
       "fingerprint": "CnLawNational.S.Constitutional.S033.sha256",
       "sha256": "0b239e7cc312e813535ea57741412c91d630cdece9b0f0bf9bb19c196420e1e9"
+    },
+    {
+      "declaration": "NormSemanticsPilot.snapshot_cn_02_001",
+      "owner": "CnLaw.Generated.Constitutional.NormVerify",
+      "law": "cn_02_001",
+      "edition": "2022-03-11",
+      "effective": "2022-03-12",
+      "items": "CnLawNational.N.Constitutional.S001.items",
+      "statute": "CnLawNational.S.Constitutional.S001.statute",
+      "fingerprint": "CnLawNational.S.Constitutional.S001.sha256",
+      "sha256": "3e40ec12ec1b0bdd4f388728f42efd1489b76fbba35ca149e217ccb378928bc2"
     }
   ],
   "groups": [
@@ -594,7 +605,8 @@
         "NormSemanticsPilot.electoral",
         "NormSemanticsPilot.legislation2023",
         "NormSemanticsPilot.snapshot_cn_02_016",
-        "NormSemanticsPilot.snapshot_cn_02_033"
+        "NormSemanticsPilot.snapshot_cn_02_033",
+        "NormSemanticsPilot.snapshot_cn_02_001"
       ]
     },
     {
