@@ -364,6 +364,9 @@ structure EnumerationProjection (model : LegalModel (List α)) where
   decode : String → Option (List α)
   variants : List ((String → String) × Option Bool) := []
   wrongActors : List String := []
+  /-- 固定原文中的印刷换行在抽取记录中被连接时，显式选择这一格式表示。
+  不删除空格、标点或文字；模型仍保存固定原文的完整换行。 -/
+  joinPrintedLines : Bool := false
 
 /-- 正文版别见证使用已核对的条号标题（包含原文分隔空格）。 -/
 structure HistoricalQuotation where

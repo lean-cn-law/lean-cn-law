@@ -58,13 +58,15 @@ def enumerationProjectionRegressions [DecidableEq α] (model : LegalModel (List 
     | .procedure => .procedure
     | .composition => .definition
   let kind := relationKind projection.relation
+  let sourceQuote := if projection.joinPrintedLines then String.join (model.quotation.splitOn "\n")
+    else model.quotation
   -- One paragraph may contain several independently sourced numbered
   -- items. A unique exact excerpt can locate its record without requiring a
   -- statute-specific item parser. Whole-paragraph comparisons stay separate.
   let scopedRows := (lookup model.provision snapshot).decode (fun rs =>
-    if rs.length == 1 || String.join (rs.map Norm.quote) == model.quotation then some rs
+    if rs.length == 1 || String.join (rs.map Norm.quote) == sourceQuote then some rs
     else
-      match rs.filter (·.quote == model.quotation) with
+      match rs.filter (·.quote == sourceQuote) with
       | [r] => some [r]
       | _ => none)
   let rows := scopedRows.bind (fun rs => do
@@ -77,10 +79,15 @@ def enumerationProjectionRegressions [DecidableEq α] (model : LegalModel (List 
       projection.decode model.expected
   -- Exact quotation evidence is an independent first result, distinct from
   -- the typed structured comparison and its mutations.
-  let quoteMatches := scopedRows.map (fun rs => String.join (rs.map Norm.quote)) == some model.quotation
-  [quoteMatches, compare id == some true,
+  let quoteMatches (edit : Norm → Norm) :=
+    scopedRows.map (fun rs => String.join (rs.map (fun r => (edit r).quote))) == some sourceQuote
+  [quoteMatches id, compare id == some true,
     compare (fun r => {r with scope := "synthetic-unsupported-scope"}) == none,
     (lookup model.provision {snapshot with items := []}).decode some == none] ++
+  (if projection.joinPrintedLines then
+    [model.quotation != sourceQuote,
+      !quoteMatches (fun r => {r with quote := r.quote ++ "。" })]
+    else []) ++
   (if projection.prerequisites.isEmpty then [] else
     [compare (fun r => {r with cond := []}) == none]) ++
   (projection.variants.map fun (edit, expected) =>

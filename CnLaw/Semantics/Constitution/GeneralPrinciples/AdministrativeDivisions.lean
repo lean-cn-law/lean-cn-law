@@ -74,7 +74,7 @@ open CnLaw CnLaw.Organization
     countyChildren.map (fun child => (some parent,child))))
 
 @[legal_model] def firstParagraphEdgesBinding : LegalModel (List (Option Unit × Unit)) :=
-  ⟨{ source := constitutionFamily.source .amended2018 30 "1" "中华人民共和国的行政区域划分如下：（一）全国分为省、自治区、直辖市；（二）省、自治区分为自治州、县、自治县、市；（三）县、自治县分为乡、民族乡、镇。"
+  ⟨{ source := constitutionFamily.source .amended2018 30 "1" "中华人民共和国的行政区域划分如下：\n（一）全国分为省、自治区、直辖市；\n（二）省、自治区分为自治州、县、自治县、市；\n（三）县、自治县分为乡、民族乡、镇。"
      methods := [.literal,.systematic]
      conclusion := "第30条首款的三个分层列举形成完整的父子类别配对。"
      scopeNote := "无编号全国父节点只表示本款的全国范围，不生成具体地域标识。"
@@ -120,7 +120,7 @@ def decodeFirstParagraph (text : String) : Option (List (Option Unit × Unit)) :
     variants := [(fun text => text.replace "自治州、县、自治县、市" "县、自治州、自治县、市", some true),
                  (fun text => text.replace "省、自治区分为" "县、自治区分为", some false),
                  (fun text => text.replace "民族乡" "未知地区", none)]
-    wrongActors := ["国务院"] }
+    wrongActors := ["国务院"], joinPrintedLines := true }
 
 /-! ## 第30条第二款：直辖市、较大的市及自治州 -/
 
