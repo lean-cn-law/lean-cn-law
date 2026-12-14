@@ -114,19 +114,19 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   { relation := .duty, paragraphRelations := [.duty],focus := .subject "对上一级国家行政机关负责并报告工作"
     prerequisites := [],decode := upperDutyActorsMapping.decode }
 
-@[legal_model] def stateCouncilCompliance : LegalModel (List (Action × OrgId)) :=
+@[legal_model] def stateCouncilCompliance : LegalModel (List (Action × Recipient)) :=
   ⟨{ source := constitutionFamily.source .amended2018 110 "2"
       "全国地方各级人民政府都是国务院统一领导下的国家行政机关，都服从国务院。"
      methods := [.literal,.systematic]
      conclusion := "地方各级人民政府服从国务院，另有其直属国家行政性质及统一领导关系。"
      scopeNote := "不把服从推定为某个具体指令已经合法发出或生效。" },
-    [(.comply,stateCouncilOrgId)]⟩
+    [(.comply,.stateCouncil)]⟩
 
 @[legal_model] def stateCouncilComplianceMapping : LegalModel.EnumerationMapping stateCouncilCompliance :=
-  ⟨[("都服从国务院",[(.comply,stateCouncilOrgId)])],by decide,by decide,by decide,by decide⟩
+  ⟨[("都服从国务院",[(.comply,.stateCouncil)])],by decide,by decide,by decide,by decide⟩
 
 @[legal_model, legal_organization_use] def stateCouncilComplianceRefs :
-    OrganizationReferences stateCouncilComplianceMapping := ⟨fun pair => some (.organization pair.2)⟩
+    OrganizationReferences stateCouncilComplianceMapping := ⟨fun pair => if pair.2 == .stateCouncil then some (.organization stateCouncilOrgId) else none⟩
 
 @[norm_projection] def stateCouncilComplianceProjection : LegalModel.EnumerationProjection stateCouncilCompliance :=
   { relation := .duty, paragraphRelations := [.duty],actor := "全国地方各级人民政府"

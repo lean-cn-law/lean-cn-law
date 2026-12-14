@@ -4321,7 +4321,7 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.GovernmentAccountability.congressDutyActorsProjection
     NormSemanticsPilot.constitution)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentAccountability","key":["cn_01_001","2018-03-11",110,0,"2","全国地方各级人民政府都是国务院统一领导下的国家行政机关，都服从国务院。","List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgId)","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentAccountability","key":["cn_01_001","2018-03-11",110,0,"2","全国地方各级人民政府都是国务院统一领导下的国家行政机关，都服从国务院。","List\n  (CnLaw.Semantics.Shared.ActionVocabulary.Action ×\n    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentAccountability.Recipient)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
