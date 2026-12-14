@@ -1,16 +1,59 @@
 """Selection checks belong to the advisory bridge, not the shared parser."""
 
+import contextlib
+import io
+import json
 import pathlib
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
+from build_norm_verify import (REGISTRATIONS, load_national_index, registered_sources,
+                               registration_candidates, resolve_discovered, render, with_validity_snapshots, national_validity_anchors)
 from legal_numeric_parse import parse_at
 from norm_verify_advisory import anchor, parse_diagnostic_span
 
 
 class NormVerifyAdvisoryTest(unittest.TestCase):
+    def test_reviewed_source_projections_do_not_require_raw_source_declarations(self):
+        from generation.build_norm_verify import render_witness_sources, render_argument, OUTPUT
+        primary = {"model_source": "Fixture.binding"}
+        support = {"supporting_model_source": {"model": "Fixture.bridge", "law": "fixture",
+                    "edition": "v1", "article": 2, "suffix": 0, "path": "1.3"}}
+        body = 'def x := source.quotation\n-- source\ndef y := "source"\ndef z := companion\n'
+        rendered = render_witness_sources(body, {"source": primary, "companion": support}, OUTPUT)
+        self.assertIn("(Fixture.binding.reading.source).quotation", rendered)
+        self.assertIn("CnLaw.LegalModel.supportingSource Fixture.bridge", rendered)
+        self.assertIn("-- source", rendered)
+        self.assertIn('def y := "source"', rendered)
+        self.assertIn('"1.3"', render_argument(support, OUTPUT))
+        with self.assertRaisesRegex(ValueError, "Unused bound source projection"):
+            render_witness_sources(body, {"missing": primary}, OUTPUT)
+
+    def test_dotted_supporting_source_preserves_full_identity(self):
+        from generation.build_norm_verify import render_argument, OUTPUT
+        row = {"model": "Fixture.bridge", "law": "fixture", "edition": "v1",
+               "article": "91.03", "suffix": 0, "path": "1"}
+        self.assertIn('(.dotted 91 "03")', render_argument({"supporting_model_source": row}, OUTPUT))
+        for malformed in (dict(row, suffix=3), dict(row, article="91.3.1"), dict(row, article="91.")):
+            with self.assertRaises(ValueError):
+                render_argument({"supporting_model_source": malformed}, OUTPUT)
+
+    def test_reviewed_parent_scope_is_explicit_and_lexical(self):
+        from generation.build_norm_verify import render_review_scope
+        body = 'open NormSemanticsPilot (lookup)\n-- lookup\ndef x := lookup p snapshot\ndef y := xs.lookup key\ndef z := "lookup"\n'
+        self.assertEqual(render_review_scope(body, False), body)
+        rendered = render_review_scope(body, True)
+        self.assertIn("open NormSemanticsPilot (lookupRecordedParent)", rendered)
+        self.assertIn("def x := lookupRecordedParent p snapshot", rendered)
+        self.assertIn("-- lookup", rendered)
+        self.assertIn("def y := xs.lookup key", rendered)
+        self.assertIn('def z := "lookup"', rendered)
+        with self.assertRaisesRegex(ValueError, "does not call lookup"):
+            render_review_scope('-- lookup\ndef y := xs.lookup key\n', True)
+
     def test_negation_boundaries(self):
         cases = [
             ("不", "满十日", "lt", "ge"),
@@ -33,3 +76,70 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                     anchor(text, positive)
                 independent = f"期限：{positive}。"
                 self.assertEqual(anchor(independent, positive).op, pos_op)
+
+    def test_snapshot_registration_uses_actual_skeleton_dependency(self):
+        regs = json.loads(REGISTRATIONS.read_text(encoding="utf-8"))
+        source, other, *_ = regs["sources"]
+        source["items"] = other["items"]
+        with self.assertRaisesRegex(ValueError, "does not import the registered skeleton"):
+            render(regs)
+
+    def test_snapshot_registration_requires_owner_binding(self):
+        regs = json.loads(REGISTRATIONS.read_text(encoding="utf-8"))
+        source = regs["sources"][0]
+        owner = next(g for g in regs["groups"] if g["module"] == source["owner"])
+        owner["sources"].remove(source["declaration"])
+        with self.assertRaisesRegex(ValueError, "Snapshot not registered by its owning module"):
+            render(regs)
+
+    def test_validity_snapshot_comes_from_pinned_catalogue(self):
+        regs = json.loads(REGISTRATIONS.read_text(encoding="utf-8"))
+        anchor = national_validity_anchors()[0]
+        expanded = with_validity_snapshots(regs)
+        source = next(s for s in expanded["sources"] if s["law"] == anchor["law_id"])
+        self.assertEqual(source["edition"], anchor["edition"])
+        self.assertNotIn(source, regs["sources"])
+        self.assertIn(source["declaration"], registered_sources(expanded))
+        with patch("build_norm_verify.norm_data_module", return_value=None):
+            self.assertEqual(with_validity_snapshots(regs), regs)
+
+    def test_unregistered_candidate_does_not_confirm_even_identical_key(self):
+        regs = json.loads(REGISTRATIONS.read_text(encoding="utf-8"))
+        index = load_national_index()
+        source = next(s for s in regs["sources"] if s["law"] == "cn_01_001")
+        meta = next(m for m in index if m["law_id"] == source["law"])
+        claim = {"declaration": "Fixture.provisional", "registration": "pending", "law": source["law"],
+                 "title": meta["title_zh"], "edition": source["edition"], "article": 34, "suffix": 0,
+                 "paragraph": "1", "quotation": "fixture", "kind": "value"}
+        found = registration_candidates(claim, index)
+        self.assertEqual([r["law_id"] for r in found], [source["law"]])
+        self.assertTrue(found[0]["norm_module"])
+        with contextlib.redirect_stdout(io.StringIO()) as report:
+            self.assertEqual(resolve_discovered([claim], registered_sources(regs), regs), {})
+        self.assertIn("human confirmation required", report.getvalue())
+        self.assertNotIn("MATCHED", report.getvalue())
+        self.assertEqual(registration_candidates(dict(claim, title="未登记测试法"), index), [])
+        with patch("build_norm_verify.norm_data_module", return_value=None):
+            with contextlib.redirect_stdout(io.StringIO()) as report:
+                self.assertEqual(resolve_discovered([dict(claim, registration="registered")], registered_sources(regs), regs), {})
+            self.assertIn("Norm unavailable", report.getvalue())
+
+    def test_same_source_requires_distinct_explicit_model_associations(self):
+        regs = json.loads(REGISTRATIONS.read_text(encoding="utf-8"))
+        anchor = {"registration": "pending", "law": "fixture", "title": "测试法",
+                  "edition": "2000-01-01", "article": 1, "suffix": 0,
+                  "paragraph": "1", "quotation": "fixture", "kind": "value"}
+        first = dict(anchor, declaration="Fixture.first", models=["Fixture.ruleA"])
+        second = dict(anchor, declaration="Fixture.second", models=["Fixture.ruleB"])
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(resolve_discovered([first, second], registered_sources(regs), regs), {})
+            for models in (["Fixture.ruleA"], ["Fixture.ruleA", "Fixture.ruleB"], []):
+                with self.subTest(models=models), self.assertRaisesRegex(ValueError, "Duplicate or overlapping"):
+                    resolve_discovered([first, dict(second, models=models)], registered_sources(regs), regs)
+            # Two different typed aspects may legitimately derive from one
+            # legal model; same typed aspect still rejects overlap.
+            a = dict(first, meaningType="List Seat")
+            b = dict(second, meaningType="List NumberSpecified", models=["Fixture.ruleA"])
+            self.assertEqual(resolve_discovered([a, b], registered_sources(regs), regs), {})
+            with self.assertRaisesRegex(ValueError, "Duplicate or overlapping"):
+                resolve_discovered([a, dict(b, meaningType="List Seat")], registered_sources(regs), regs)

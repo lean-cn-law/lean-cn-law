@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic unified 2-bucket defect ledger engine for LEAN-CHINA-LAW.
 
-Ingests and deduplicates all 5 defect discovery channels into exactly two
+Ingests and deduplicates all 7 defect discovery channels into exactly two
 public review buckets:
   1. `confirmed`            (已人工复核实锤 — doctrinally adjudicated items)
   2. `candidate_to_review`  (机器筛出待人工复核 — deduplicated machine-screened
@@ -9,7 +9,7 @@ public review buckets:
                              with `has_lean_proof`, exact Lean module/theorems,
                              department, verbatim quote, and review links)
 
-The 5 ingested channels are:
+The 7 ingested channels are:
   1. `core_deep_audit`        — results/faults.json (results/summary.json)
   2. `national_static_300`    — results/national_310/faults.jsonl
   3. `national_semantic_300`  — reports/national_300_semantic_audit/survived_candidates.jsonl
@@ -19,6 +19,10 @@ The 5 ingested channels are:
   5. `deep_semantics_exposed` — deterministic AST/docstring scanner over CnLaw/Semantics/**/*.lean
                                 enforcing the No-Hiding Rule for conflicts exposed during
                                 positive deep semantic formalization
+  6. `admin_regs_z3`          — results/admin_regs_z3/z3_findings.json (584 State Council admin
+                                regulations Z3 sweep linked to CnLaw/Findings/AdminRegsZ3Discoveries.lean)
+  7. `ji_static_audit`        — results/ji_static_audit/faults.jsonl (727 SPC/SPP judicial
+                                interpretations static audit linked to CnLaw/Generated/JudicialInterpAudit.lean)
 
 Usage:
   python scripts/build_defect_ledger.py
@@ -41,6 +45,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import sync_registry  # noqa: E402
+from national_batch_audit import (  # noqa: E402
+    STATIC_CERTIFICATE, STATIC_DECLS, require_static_witness, static_witness_ids,
+)
 from topic_base import TopicBaseError, read_base_file  # noqa: E402
 
 SCHEMA_VERSION = "cnlaw.unified_defect_ledger.v1"
@@ -126,6 +133,8 @@ CHANNEL_ORDER: tuple[str, ...] = (
     "national_z3_300",
     "national_static_300",
     "deep_semantics_exposed",
+    "admin_regs_z3",
+    "ji_static_audit",
 )
 
 CHANNEL_LABELS: dict[str, dict[str, str]] = {
@@ -134,6 +143,8 @@ CHANNEL_LABELS: dict[str, dict[str, str]] = {
     "national_z3_300": {"zh": "300部法律Z3数值求解", "en": "300-Law Z3 Solver"},
     "national_static_300": {"zh": "300部法律静态体检", "en": "300-Law Static Audit"},
     "deep_semantics_exposed": {"zh": "深度语义建模暴露冲突", "en": "Deep-Semantics Exposed Conflict"},
+    "admin_regs_z3": {"zh": "584部行政法规Z3求解", "en": "584-Admin-Reg Z3 Solver"},
+    "ji_static_audit": {"zh": "727件司法解释静态体检", "en": "727-JI Static Audit"},
 }
 
 TOPIC_LABELS: dict[str, dict[str, str]] = {
@@ -154,7 +165,16 @@ SHARED_GENERIC_THEOREMS: frozenset[str] = frozenset(
     {
         "CnLaw.Generated.NationalAudit310.all_repealed_citations_verified",
         "CnLaw.Generated.NationalAudit310.all_punctuation_imbalances_verified",
+        "CnLaw.Generated.JudicialInterpAudit.all_dangling_para_verified",
+        "CnLaw.Generated.JudicialInterpAudit.all_repealed_citations_verified",
+        "CnLaw.Generated.JudicialInterpAudit.all_punctuation_imbalances_verified",
         "CnLaw.Semantics.NationalZ3Discoveries.reconsideration_15day_clashes_with_art20",
+        "CnLaw.Findings.AdminRegsZ3Discoveries.adminReg_reconsideration_15day_clashes_with_art20",
+        "CnLaw.Findings.AdminRegsZ3Discoveries.adminReg_direct_litigation_15day_clashes_with_art46",
+        "CnLaw.Findings.AdminRegsZ3Discoveries.financialPenalty_zero_fallback_complete_inversion",
+        "CnLaw.Findings.AdminRegsZ3Discoveries.wildlifeReg_zero_catch_inversion",
+        "CnLaw.Findings.AdminRegsZ3Discoveries.internetInfo_art19_telecom_art69_ceiling_inversion",
+        "CnLaw.Findings.AdminRegsZ3Discoveries.copyrightReg_art36_networkReg_art18_art19_floor_overlap_at_50k",
         "CnLaw.Findings.NationalAudit.Ecological.zeroFallback_inversion_band",
         "CnLaw.Findings.NationalAudit.Ecological.zeroFallback_patched_monotone",
         "CnLaw.Semantics.MovableSecurityPriority.k_cycle_waterfall_impossibility",
@@ -177,12 +197,15 @@ _CN_DIGITS: dict[str, int] = {
     "九": 9,
 }
 
-# Patterns for deterministic Deep-Semantics Exposed Conflicts Scanner (`CnLaw/Semantics/**/*.lean`)
-_THM_WITH_DOC_RE = re.compile(
-    r"(?:/--(?P<doc>(?:(?!--/).)*?)-/\s*)?"
-    r"(?:(?:@\[[^\]]*\]|protected|noncomputable)\s+)*theorem\s+(?P<name>[A-Za-z0-9_.'«»]+)",
-    re.S,
+# Other declarations consume an immediate docstring even if the registry does
+# not return them as public theorems.
+_DOC_CONSUMER_RE = re.compile(
+    r"^(?:(?:open|set_option|attribute|variable|universe)\b[^\n]*?\bin\s+)*"
+    r"(?:@\[[^\]]*\]\s*|(?:protected|noncomputable|unsafe|partial)\s+)*"
+    r"(?:private|def|abbrev|structure|inductive|class|instance|example|lemma|axiom|opaque|"
+    r"namespace|section|end)\b"
 )
+_BLOCK_COMMENT_DELIMITER = re.compile(r"/-|-/")
 
 # Positive / conservation / patch / safety theorem name filters (strictly excluded)
 _SEM_SAFE_NAME_RE = re.compile(
@@ -332,6 +355,95 @@ def canonical_department(raw: str, *, lean_file: str = "", law: str = "") -> str
     return "行政法"
 
 
+def _classify_admin_reg_department(domain: str, reg_short_title: str) -> str:
+    """Map an active State Council administrative regulation into the official 8-department taxonomy."""
+    title = normalize_law_name(reg_short_title)
+    dom = (domain or "").strip()
+    if any(k in title for k in ("证券", "著作权", "信息网络传播权", "特殊标志", "世界博览会标志")):
+        return "民法商法"
+    if any(k in title for k in ("野生动物", "野生药材", "海洋倾废", "污染环境", "危险废物", "风景名胜区")):
+        return "生态环境法"
+    if any(k in title for k in ("尘肺病", "劳动", "社会保险", "工伤")):
+        return "社会法"
+    if dom in {"金融与货币监管", "出口管制与宏观经济", "市场秩序与价格监管"}:
+        return "经济法"
+    return "行政法"
+
+
+def _classify_ji_department(citation: str, target_citation: str, words: str = "") -> str:
+    """Map an SPC/SPP judicial interpretation finding into the official 8-department taxonomy."""
+    m = re.match(r"^《([^》]+)》", citation)
+    title = m.group(1) if m else citation
+    target = target_citation or ""
+    if any(k in title for k in ("劳动争议",)):
+        return "社会法"
+    if any(k in title for k in ("环境侵权", "生态环境", "矿业权")):
+        return "生态环境法"
+    if any(k in title for k in ("农村集体土地行政", "国际贸易行政", "行政审判庭")):
+        return "行政法"
+    if any(
+        k in title
+        for k in (
+            "民事诉讼",
+            "刑事诉讼",
+            "行政诉讼",
+            "仲裁",
+            "执行异议",
+            "执行案件",
+            "债权文书执行",
+            "案件管辖",
+            "审查起诉期间",
+            "综合治理类司法建议",
+        )
+    ):
+        return "诉讼与非诉讼程序法"
+    if any(k in title for k in ("毒品", "嫖宿", "拐卖", "刑法")):
+        return "刑法"
+    if any(k in title for k in ("反不正当竞争", "商业秘密")):
+        return "经济法"
+    if any(
+        k in title
+        for k in (
+            "公司法",
+            "企业破产",
+            "专利",
+            "知识产权",
+            "房屋登记",
+            "会计师事务所",
+            "船舶碰撞",
+            "财产保全错误",
+            "脱钩企业",
+            "民事",
+        )
+    ):
+        return "民法商法"
+    if any(k in target for k in ("民事诉讼法", "刑事诉讼法", "行政诉讼法", "仲裁法")):
+        return "诉讼与非诉讼程序法"
+    if "刑法" in target:
+        return "刑法"
+    if any(k in target for k in ("生态环境法典", "环境保护法", "污染防治法")):
+        return "生态环境法"
+    if any(k in target for k in ("民法典", "民法通则", "物权法", "公司法", "专利法", "海商法")):
+        return "民法商法"
+    if any(k in target for k in ("反不正当竞争法",)):
+        return "经济法"
+    return "行政法"
+
+
+def _parse_ji_citation(citation: str) -> tuple[str, list[int]]:
+    """Extract (normalized_title, article_numbers) from a JI citation without capturing numbers inside the title."""
+    m = re.match(r"^《([^》]+)》(.*)$", citation.strip())
+    if m:
+        law = normalize_law_name(m.group(1))
+        suffix = m.group(2)
+        arts = [
+            cn_to_int(x)
+            for x in re.findall(r"第\s*([0-9一二三四五六七八九十百千零〇两]+)\s*条", suffix)
+        ]
+        return law, sorted({a for a in arts if a > 0})
+    return parse_primary_law_and_articles(citation)
+
+
 def map_topic_class(raw_kind: str) -> str:
     k = (raw_kind or "").strip()
     if k in {
@@ -371,6 +483,7 @@ def map_topic_class(raw_kind: str) -> str:
     if k in {
         "procedure_or_limitation_clash",
         "period-limitation-clash",
+        "litigation-limitation-clash",
         "deadline-ordering-gap",
         "deadline-unsat",
     }:
@@ -431,98 +544,62 @@ def _clean_doc_text(raw: str) -> str:
     return text
 
 
+def _read_block_comment(lines: list[str], index: int, part: str) -> tuple[int, str, str]:
+    """Return the block text and the remaining code on its closing line."""
+    depth = 1
+    body = []
+    while True:
+        for token in _BLOCK_COMMENT_DELIMITER.finditer(part):
+            depth += 1 if token[0] == "/-" else -1
+            if depth == 0:
+                body.append(part[:token.start()])
+                return index, "\n".join(body).strip(), part[token.end():].lstrip()
+        body.append(part)
+        if index + 1 == len(lines):
+            return index, "\n".join(body).strip(), ""
+        index += 1
+        part = lines[index]
+
+
 def _extract_theorem_blocks(source: str) -> list[tuple[str, str, str, str]]:
     """Return list of (canonical_name, short_name, immediate_docstring, nearest_section_doc) for public theorems."""
     normalized = source.replace("\r\n", "\n")
-    public_names = sync_registry.scan_public_theorems_in_source(normalized)
-    if not public_names:
+    declarations: dict[str, int] = {}
+    continued_lines: dict[int, int | None] = {}
+    sync_registry.scan_public_theorems_in_source(normalized, lines=declarations, continued_lines=continued_lines)
+    if not declarations:
         return []
-    short_to_full_queue: dict[str, list[str]] = {}
-    for full in public_names:
-        short = full.rsplit(".", 1)[-1]
-        short_to_full_queue.setdefault(short, []).append(full)
+    names_by_line = {line: name for name, line in declarations.items()}
 
-    results: list[tuple[str, str, str, str]] = []
-    lines = normalized.splitlines()
+    documents: dict[str, tuple[str, str]] = {}
+    lines = normalized.split("\n")
     i = 0
     pending_doc: str = ""
     current_section: str = ""
-    in_plain_block = 0
     while i < len(lines):
-        line = lines[i]
-        s = line.strip()
-        if in_plain_block > 0:
-            in_plain_block += s.count("/-") - s.count("-/")
-            if in_plain_block < 0:
-                in_plain_block = 0
+        code_start = continued_lines.get(i + 1, 0)
+        if code_start is None:
             i += 1
             continue
-        if s.startswith("/-!"):
+        s = lines[i][code_start:].strip()
+        blank = code_start == 0 and not s
+        while s.startswith("/-"):
+            marker = s[:3]
+            i, text, s = _read_block_comment(lines, i, s[3:] if marker in ("/-!", "/--") else s[2:])
+            pending_doc = text if marker == "/--" else ""
+            if marker == "/-!" and text:
+                current_section = text
+        full = names_by_line.get(i + 1)
+        if full is not None:
+            documents[full] = (pending_doc, current_section)
             pending_doc = ""
-            sec_lines = [s[3:]]
-            if "-/" in s[3:]:
-                sec_text = s[3 : s.index("-/", 3)].strip()
-            else:
-                i += 1
-                while i < len(lines):
-                    cur = lines[i]
-                    if "-/" in cur:
-                        sec_lines.append(cur[: cur.index("-/")])
-                        break
-                    sec_lines.append(cur)
-                    i += 1
-                sec_text = "\n".join(sec_lines).strip()
-            if sec_text:
-                current_section = sec_text
-            i += 1
-            continue
-        if s.startswith("/--"):
-            doc_lines = [s[3:]]
-            if "-/" in s[3:]:
-                pending_doc = s[3 : s.index("-/", 3)].strip()
-            else:
-                i += 1
-                while i < len(lines):
-                    cur = lines[i]
-                    if "-/" in cur:
-                        doc_lines.append(cur[: cur.index("-/")])
-                        break
-                    doc_lines.append(cur)
-                    i += 1
-                pending_doc = "\n".join(doc_lines).strip()
-            i += 1
-            continue
-        if s.startswith("/-"):
-            pending_doc = ""
-            if "-/" not in s[2:]:
-                in_plain_block = 1
-            i += 1
-            continue
-        if not s or s.startswith("--") or s.startswith("@[") or s.startswith("attribute "):
-            if not s and pending_doc:
-                pending_doc = ""
-            i += 1
-            continue
-        m = re.match(
-            r"^(?:(?:open|set_option|variable|universe)\b[^\n]*?\bin\s+)*"
-            r"(?P<prefix>(?:(?:@\[[^\]]*\]|private|protected|noncomputable|unsafe|partial)\s+)*theorem)\s+"
-            r"(?P<name>(?:«[^»\n]+»|[^\s:({\[⦃.]+)(?:\.(?:«[^»\n]+»|[^\s:({\[⦃.]+))*)",
-            s,
-        )
-        if m:
-            if not re.search(r"\bprivate\b", m.group("prefix")):
-                raw_name = m.group("name")
-                short = raw_name.rsplit(".", 1)[-1]
-                q = short_to_full_queue.get(short)
-                full = q.pop(0) if q else raw_name
-                results.append((full, short, pending_doc, current_section))
-            pending_doc = ""
-            i += 1
-            continue
-        if re.match(r"^(?:def|abbrev|structure|inductive|class|instance|example|lemma|axiom|opaque|namespace|section|end)\b", s):
+        elif blank or _DOC_CONSUMER_RE.match(s):
             pending_doc = ""
         i += 1
-    return results
+    return [
+        (name, name.rsplit(".", 1)[-1], *documents.get(name, ("", "")))
+        for name in declarations
+    ]
 
 
 def _deep_semantics_topic_group(
@@ -868,7 +945,7 @@ def _make_entry(inc: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def build_ledger(root: Path = ROOT) -> dict[str, Any]:
+def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> dict[str, Any]:
     """Build the complete deduplicated 2-bucket defect ledger deterministically."""
     from review_ledger import apply_proof_scopes
 
@@ -878,6 +955,20 @@ def build_ledger(root: Path = ROOT) -> dict[str, Any]:
     # Raw channel counters for funnel transparency
     channel_raw_counts: dict[str, int] = {ch: 0 for ch in CHANNEL_ORDER}
     entries: list[dict[str, Any]] = []
+
+    def add_source(inc: dict[str, Any], matched: dict[str, Any] | None = None) -> dict[str, Any]:
+        if matched is None:
+            matched = _make_entry(inc)
+            entries.append(matched)
+        else:
+            _merge_into(matched, inc)
+        if include_source_proofs:
+            # The public unions lose which source supplied a shared reference.
+            matched.setdefault("_source_proofs", {})[inc["source_id"]] = {
+                "lean_file": inc["lean_file"],
+                "lean_theorems": sorted(set(inc["lean_theorems"])),
+            }
+        return matched
 
     # ------------------------------------------------------------------
     # Channel 1: Core deep audit (results/faults.json)
@@ -921,7 +1012,7 @@ def build_ledger(root: Path = ROOT) -> dict[str, Any]:
                 "review_bucket": bucket,
                 "taxonomy": str(row.get("taxonomy", "")).strip() if bucket == "confirmed" else None,
             }
-            entries.append(_make_entry(inc))
+            add_source(inc)
 
     # ------------------------------------------------------------------
     # Channel 3: National 300-statute dual-LLM semantic audit + Part A/B proofs
@@ -1008,13 +1099,7 @@ def build_ledger(root: Path = ROOT) -> dict[str, Any]:
                 ):
                     matched = existing
                     break
-            if matched is not None:
-                _merge_into(matched, inc)
-                sem_entry_by_cand_id[cid] = matched
-            else:
-                new_e = _make_entry(inc)
-                entries.append(new_e)
-                sem_entry_by_cand_id[cid] = new_e
+            sem_entry_by_cand_id[cid] = add_source(inc, matched)
 
     # ------------------------------------------------------------------
     # Channel 4: National 300-statute M3.4 Z3 solver (results/national_300_z3/z3_findings.json)
@@ -1121,10 +1206,7 @@ def build_ledger(root: Path = ROOT) -> dict[str, Any]:
                     ):
                         matched = existing
                         break
-            if matched is not None:
-                _merge_into(matched, inc)
-            else:
-                entries.append(_make_entry(inc))
+            add_source(inc, matched)
 
     # ------------------------------------------------------------------
     # Channel 2: National 300-statute static audit (results/national_310/faults.jsonl)
@@ -1137,10 +1219,9 @@ def build_ledger(root: Path = ROOT) -> dict[str, Any]:
             if line.strip()
         ]
         channel_raw_counts["national_static_300"] = len(static_rows)
-        static_lean_file = "CnLaw/Generated/NationalAudit310.lean"
-        if not (root / static_lean_file).exists():
-            # Fallback to CnLawNational if relocated
-            static_lean_file = "CnLawNational/AxiomAudit.lean"
+        static_lean_file = STATIC_CERTIFICATE
+        static_theorems = None
+        static_witnesses = {}
         for row in static_rows:
             sid = str(row.get("id", "")).strip()
             cit = str(row.get("citation", "")).strip()
@@ -1148,8 +1229,25 @@ def build_ledger(root: Path = ROOT) -> dict[str, Any]:
             dept = canonical_department(str(row.get("department", "")), law=law)
             raw_kind = str(row.get("kind", "")).strip()
             tcls = map_topic_class(raw_kind)
-            is_proved = str(row.get("basis", "")).strip() == "proved" and bool(row.get("lean_decl"))
-            lean_decl = str(row.get("lean_decl", "")).strip() if is_proved else ""
+            is_proved = str(row.get("basis", "")).strip() == "proved"
+            raw_decl = row.get("lean_decl")
+            lean_decl = "" if raw_decl is None else str(raw_decl).strip()
+            label = f"national_static_300 {sid}"
+            if is_proved:
+                if lean_decl != STATIC_DECLS.get(raw_kind):
+                    raise ValueError(f"{label}: invalid {raw_kind} declaration: {lean_decl!r}")
+                if static_theorems is None:
+                    lean_abs = root / static_lean_file
+                    if not lean_abs.is_file():
+                        raise ValueError(f"{label}: missing {static_lean_file}")
+                    source = lean_abs.read_text(encoding="utf-8")
+                    static_theorems = set(sync_registry.scan_public_theorems_in_source(source))
+                    static_witnesses = static_witness_ids(source)
+                if lean_decl not in static_theorems:
+                    raise ValueError(f"{label}: missing theorem {lean_decl}")
+                require_static_witness(static_witnesses, raw_kind, row.get("id"))
+            elif lean_decl:
+                raise ValueError(f"{label}: non-proved declaration")
             expl_zh = str(row.get("explanation", "")).strip()
             title_zh = expl_zh.split("。")[0].strip() if expl_zh else cit
             if len(title_zh) > 88:
@@ -1189,10 +1287,206 @@ def build_ledger(root: Path = ROOT) -> dict[str, Any]:
                     ):
                         matched = existing
                         break
-            if matched is not None:
-                _merge_into(matched, inc)
+            add_source(inc, matched)
+
+    # ------------------------------------------------------------------
+    # Channel 6: State Council 584 Admin-Reg M3.4 Z3 Sweep (results/admin_regs_z3/z3_findings.json)
+    # ------------------------------------------------------------------
+    admin_z3_path = root / "results" / "admin_regs_z3" / "z3_findings.json"
+    admin_z3_proved_raw = 0
+    if admin_z3_path.exists():
+        admin_z3_obj = json.loads(admin_z3_path.read_text(encoding="utf-8"))
+        admin_z3_rows = admin_z3_obj.get("findings", [])
+        channel_raw_counts["admin_regs_z3"] = len(admin_z3_rows)
+        verified_file_theorems: dict[str, set[str]] = {}
+        seen_admin_z3_ids: set[str] = set()
+        for row in admin_z3_rows:
+            azid = str(row.get("id", "")).strip()
+            if not azid or azid in seen_admin_z3_ids:
+                raise ValueError(f"Missing or duplicate admin_regs_z3 id: {azid!r}")
+            seen_admin_z3_ids.add(azid)
+
+            cit = str(row.get("citation_zh", "")).strip()
+            parsed_law, arts = parse_primary_law_and_articles(cit)
+            law = normalize_law_name(str(row.get("reg_short_title") or "")) or parsed_law or cit
+            dept = _classify_admin_reg_department(str(row.get("domain", "")), law)
+            raw_kind = str(row.get("kind", "")).strip()
+            tcls = map_topic_class(raw_kind)
+
+            is_proved = str(row.get("basis", "")).strip() == "proved"
+            lean_file = str(row.get("lean_file", "")).strip() if is_proved else ""
+            lean_decl = str(row.get("lean_decl", "")).strip() if is_proved else ""
+            if is_proved:
+                if not lean_file or not lean_decl:
+                    raise ValueError(f"admin_regs_z3 proved finding {azid} missing lean_file or lean_decl")
+                lean_abs = root / lean_file
+                if not lean_abs.is_file():
+                    raise ValueError(f"admin_regs_z3 finding {azid} points to missing Lean file: {lean_file}")
+                if lean_file not in verified_file_theorems:
+                    verified_file_theorems[lean_file] = set(
+                        sync_registry.scan_public_theorems_in_source(lean_abs.read_text(encoding="utf-8"))
+                    )
+                if lean_decl not in verified_file_theorems[lean_file]:
+                    raise ValueError(
+                        f"admin_regs_z3 finding {azid} references unverified Lean theorem {lean_decl} in {lean_file}"
+                    )
+                admin_z3_proved_raw += 1
+
+            expl_zh = str(row.get("explanation_zh", "")).strip()
+            title_zh = expl_zh.split("。")[0].strip() if expl_zh else cit
+            if len(title_zh) > 88:
+                title_zh = title_zh[:85].rstrip("，、：；") + "…"
+
+            witness_raw = row.get("z3_witness")
+            witness_obj: Any = None
+            if isinstance(witness_raw, str) and witness_raw.strip():
+                try:
+                    witness_obj = json.loads(witness_raw)
+                except json.JSONDecodeError:
+                    witness_obj = witness_raw.strip()
+            elif isinstance(witness_raw, dict) and witness_raw:
+                witness_obj = witness_raw
+            counter_zh = ""
+            if isinstance(witness_obj, dict) and witness_obj:
+                counter_zh = f"Z3 边界见证：{json.dumps(witness_obj, ensure_ascii=False)}"
+            elif isinstance(witness_obj, str) and witness_obj:
+                counter_zh = f"Z3 边界见证：{witness_obj}"
+
+            inc = {
+                "source_channel": "admin_regs_z3",
+                "source_id": azid,
+                "law": law,
+                "articles": arts,
+                "citation_zh": cit,
+                "department": dept,
+                "topic_class": tcls,
+                "raw_kind": raw_kind,
+                "priority": "high" if is_proved else "standard",
+                "title_zh": title_zh,
+                "summary_zh": expl_zh,
+                "summary_en": str(row.get("explanation_en", "")).strip(),
+                "counterexample_zh": counter_zh,
+                "quote": str(row.get("words", "")).strip(),
+                "official_url": str(row.get("official_url", "")).strip(),
+                "has_lean_proof": is_proved,
+                "lean_file": lean_file,
+                "lean_theorems": [lean_decl] if lean_decl else [],
+                "review_bucket": "candidate_to_review",
+                "taxonomy": None,
+            }
+
+            inc_spec = _specific_theorems(inc["lean_theorems"])
+            matched = None
+            for existing in entries:
+                if existing["source_channels"] == ["admin_regs_z3"]:
+                    continue
+                if existing["law"] != inc["law"]:
+                    continue
+                if inc_spec and (inc_spec & _specific_theorems(existing["lean_theorems"])):
+                    matched = existing
+                    break
+                if (set(inc["articles"]) & set(existing["articles"])) and _topics_compatible_for_merge(
+                    existing["source_channels"][0],
+                    existing["topic_class"],
+                    "admin_regs_z3",
+                    inc["topic_class"],
+                    existing.get("_raw_kind", ""),
+                    raw_kind,
+                ):
+                    matched = existing
+                    break
+            add_source(inc, matched)
+
+    # ------------------------------------------------------------------
+    # Channel 7: 727 SPC/SPP Judicial Interpretations Static Audit (results/ji_static_audit/faults.jsonl)
+    # ------------------------------------------------------------------
+    ji_static_path = root / "results" / "ji_static_audit" / "faults.jsonl"
+    ji_static_proved_raw = 0
+    ji_static_mechanical_raw = 0
+    if ji_static_path.exists():
+        ji_rows = [
+            json.loads(line)
+            for line in ji_static_path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        channel_raw_counts["ji_static_audit"] = len(ji_rows)
+        ji_lean_file = "CnLaw/Generated/JudicialInterpAudit.lean"
+        ji_lean_abs = root / ji_lean_file
+        ji_verified_thms: set[str] = set()
+        if ji_lean_abs.is_file():
+            ji_verified_thms = set(
+                sync_registry.scan_public_theorems_in_source(ji_lean_abs.read_text(encoding="utf-8"))
+            )
+        seen_ji_ids: set[str] = set()
+        for row in ji_rows:
+            jid = str(row.get("id", "")).strip()
+            if not jid or jid in seen_ji_ids:
+                raise ValueError(f"Missing or duplicate ji_static_audit id: {jid!r}")
+            seen_ji_ids.add(jid)
+
+            cit = str(row.get("citation", "")).strip()
+            law, arts = _parse_ji_citation(cit)
+            target_cit = str(row.get("target_citation", "")).strip()
+            words = str(row.get("words", "")).strip()
+            dept = _classify_ji_department(cit, target_cit, words)
+            raw_kind = str(row.get("kind", "")).strip()
+            tcls = map_topic_class(raw_kind)
+
+            basis = str(row.get("basis", "")).strip()
+            is_proved = basis == "proved"
+            lean_decl = str(row.get("lean_decl", "")).strip() if is_proved else ""
+            if is_proved:
+                if not ji_lean_abs.is_file():
+                    raise ValueError(f"ji_static_audit proved finding {jid} missing Lean file: {ji_lean_file}")
+                if not lean_decl or lean_decl not in ji_verified_thms:
+                    raise ValueError(
+                        f"ji_static_audit proved finding {jid} references unverified Lean theorem {lean_decl!r} in {ji_lean_file}"
+                    )
+                ji_static_proved_raw += 1
             else:
-                entries.append(_make_entry(inc))
+                ji_static_mechanical_raw += 1
+
+            expl_zh = str(row.get("explanation", "")).strip()
+            title_zh = expl_zh.split("。")[0].strip() if expl_zh else cit
+            if len(title_zh) > 88:
+                title_zh = title_zh[:85].rstrip("，、：；") + "…"
+
+            inc = {
+                "source_channel": "ji_static_audit",
+                "source_id": jid,
+                "law": law or cit,
+                "articles": arts,
+                "citation_zh": cit,
+                "department": dept,
+                "topic_class": tcls,
+                "raw_kind": raw_kind,
+                "priority": "high" if is_proved else "standard",
+                "title_zh": title_zh,
+                "summary_zh": expl_zh,
+                "summary_en": "",
+                "counterexample_zh": "",
+                "quote": words,
+                "official_url": str(row.get("official_url", "")).strip(),
+                "has_lean_proof": is_proved,
+                "lean_file": ji_lean_file if is_proved else "",
+                "lean_theorems": [lean_decl] if lean_decl else [],
+                "review_bucket": "candidate_to_review",
+                "taxonomy": None,
+            }
+
+            matched = None
+            if tcls == "stale_or_broken_ref" and arts:
+                for existing in entries:
+                    if existing["source_channels"] == ["ji_static_audit"]:
+                        continue
+                    if (
+                        existing["law"] == inc["law"]
+                        and existing["topic_class"] == "stale_or_broken_ref"
+                        and (set(existing["articles"]) & set(arts))
+                    ):
+                        matched = existing
+                        break
+            add_source(inc, matched)
 
     # ------------------------------------------------------------------
     # Channel 5: Deep-Semantics Exposed Conflicts Scanner (CnLaw/Semantics/**/*.lean)
@@ -1232,10 +1526,8 @@ def build_ledger(root: Path = ROOT) -> dict[str, Any]:
                     continue
                 matched = existing
                 break
-        if matched is not None:
-            _merge_into(matched, inc)
-        else:
-            entries.append(_make_entry(inc))
+        add_source(inc, matched)
+        if matched is None:
             deep_exposed_new_unique += 1
 
     # ------------------------------------------------------------------
@@ -1331,6 +1623,9 @@ def build_ledger(root: Path = ROOT) -> dict[str, Any]:
             "semantic_300_proved_raw": sem_proved_raw,
             "semantic_300_doctrinal_only_raw": sem_doctrinal_raw,
             "z3_300_proved_raw": z3_proved_raw,
+            "admin_regs_z3_proved_raw": admin_z3_proved_raw,
+            "ji_static_proved_raw": ji_static_proved_raw,
+            "ji_static_mechanical_raw": ji_static_mechanical_raw,
             "deep_semantics_exposed_scanned": channel_raw_counts["deep_semantics_exposed"],
             "deep_semantics_exposed_new_unique": deep_exposed_new_unique,
         },

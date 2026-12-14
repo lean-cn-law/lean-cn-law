@@ -35,10 +35,12 @@ def canonical(obj):
 
 def source_locations(root):
     """Use actual paths from S, never guess mirror names from article numbers."""
+    from numeric_rule_trace import source_lines
+
     locations = {}
     pattern = re.compile(r'^def s_([\d_]+) : Sec := ⟨"[^"]+", "(cn_\d+_\d+)", .*?, "([^"]+)", (\d+), \d+, \[')
     for path in (root / "CnLawNational/S").rglob("*.lean"):
-        for line in read(path).splitlines():
+        for line in source_lines(path):
             if match := pattern.match(line):
                 article, law, file, number = match.groups()
                 key = law, article
@@ -208,7 +210,7 @@ def questions(root, semantic, pairs, numeric, texts):
     sources = {r["id"]: r for r in semantic + numeric + texts}
     if len(sources) != len(semantic + numeric + texts):
         raise ValueError("Duplicate scan ID")
-    for item in build_ledger(root)["items"]:
+    for item in build_ledger(root, include_source_proofs=True)["items"]:
         ids = [s["id"] for s in item["source_ids"]]
         primary = item["primary_id"]
         if primary not in ids or item["review_bucket"] not in {"confirmed", "candidate_to_review"}:
@@ -216,16 +218,41 @@ def questions(root, semantic, pairs, numeric, texts):
         parts = [sources.pop(rid) for rid in ids if rid in sources]
         # Put each question in one place even if it appears in several scans.
         channels = item["source_channels"]
-        group = 2 if "national_z3_300" in channels else (
-            3 if item["id"].startswith("national_static_300:") else 0)
+        group = 2 if ("national_z3_300" in channels or "admin_regs_z3" in channels) else (
+            3 if (item["id"].startswith("national_static_300:") or item["id"].startswith("ji_static_audit:")) else 0)
         row = next((r.copy() for r in parts if r["id"] == primary), None)
         if not row:
             row = dict(title=item["citation_zh"], headline=item["title_zh"],
                        quote=item["quote"], example=item["counterexample_zh"],
-                       summary=item["summary_zh"], url=item["official_url"], proof=item["lean_file"])
+                       summary=item["summary_zh"], url=item["official_url"],
+                       proof=item["_source_proofs"][primary]["lean_file"])
         row.update(id=primary, aliases=[rid for rid in ids if rid != primary],
                    dep=item["department"], high=item["priority"] == "high",
                    other=[r for r in parts if r["id"] != primary])
+        # Preserve source associations before the public unions hide shared proofs.
+        # Semantic cards already carry the ordered, scope-corrected proof index.
+        cards = {r["id"]: r for r in [row, *row["other"]]}
+        extra = []
+        for source in item["source_ids"]:
+            if source["channel"] == "national_semantic_300":
+                continue
+            rid = source["id"]
+            binding = item["_source_proofs"][rid]
+            card = cards.get(rid)
+            if card is None:
+                # Evidence only. Do not invent a separate display card.
+                card = dict(id=rid)
+                extra.append(card)
+            if not card.get("proof") and binding["lean_file"]:
+                card["supportFile"] = binding["lean_file"]
+            support = sorted(set(binding["lean_theorems"]) - set(card.get("theorems", [])))
+            if support:
+                card["support"] = support
+        row["evidence"] = dict(files=sorted(set(item["lean_files"])),
+                               theorems=sorted(set(item["lean_theorems"])),
+                               sources=sorted([s["channel"], s["id"]] for s in item["source_ids"]))
+        if extra:
+            row["evidence"]["extra"] = extra
         if item["review_bucket"] == "confirmed":
             row["status"] = "confirmed"
         groups[group].append(row)
@@ -236,18 +263,88 @@ def questions(root, semantic, pairs, numeric, texts):
     return groups
 
 
+def source_material(source):
+    """Keep the proof selected by review_ledger first. Other references form a set."""
+    names = source.get("theorems", [])
+    first = names[0] if names else None
+    # Numbered entries link to the report. Other links identify the legal source.
+    url = "" if "number" in source else source.get("url") or ""
+    base, _, fragment = url.partition("#")
+    if re.fullmatch(r"L\d+(?:-L?\d+)?", fragment):
+        url = base
+    fields = ("id", "date", "title", "headline", "quote", "example", "summary", "objection", "kind", "proof")
+    material = {k: source.get(k) for k in fields}
+    if not material["proof"] and source.get("supportFile"):
+        material["proof"] = source["supportFile"]
+    # The ledger prints a JSON witness in the example. Key order is not evidence.
+    prefix = "Z3 边界见证："
+    example = material["example"] or ""
+    if example.startswith(prefix + "{"):
+        try:
+            material["example"] = prefix + canonical(json.loads(example[len(prefix):]))
+        except json.JSONDecodeError:
+            pass  # The ledger also accepts free-form witness text.
+    return dict(material, url=url, related=sorted(set(source.get("related", []))),
+                theorem=first, support=sorted((set(names) - {first}) | set(source.get("support", []))))
+
+
+def review_changes(row):
+    return [x for x in row.get("links", []) if x["kind"] in {"reopened", "revision"}]
+
+
+def evidence_material(row):
+    """Canonical evidence for one unified ledger question, independent of navigation and display."""
+    evidence = row["evidence"]
+    # Preserve the sequence of review requests, not the order of IDs in a batch.
+    changes = [dict(x, ids=sorted(x["ids"])) if "ids" in x else x for x in review_changes(row)]
+    other = [*row["other"], *evidence.get("extra", [])]
+    return dict(edition=row["edition"], sources=sorted(evidence["sources"]),
+                files=sorted(set(evidence["files"])), theorems=sorted(set(evidence["theorems"])),
+                primary=source_material(row), aliases=sorted(row["aliases"]),
+                other=sorted(map(source_material, other), key=lambda source: source["id"]),
+                changes=changes)
+
+
+def question_key(row):
+    if "evidence" in row:
+        material = evidence_material(row)
+    else:
+        # Preserve the existing key format for pairs and non-ledger static questions.
+        fields = ("id", "edition", "title", "headline", "actor", "sides", "quote", "example",
+                  "summary", "objection", "other")
+        material = [[row.get(k) for k in fields], review_changes(row)]
+    return digest(canonical(material))[:24]
+
+
+def scan_inputs(root, edition):
+    """Keep the one edition advertised by the page and the offline exchange consistent."""
+    results = root / "results"
+    for folder in ("national_310", "ji_static_audit", "admin_regs"):
+        if json.loads(read(results / folder / "summary.json"))["pinned_mirror_commit"] != edition:
+            raise ValueError(f"Review the {folder} scan edition")
+    scans = {}
+    for folder in ("national_300_z3", "admin_regs_z3"):
+        doc = json.loads(read(results / folder / "z3_findings.json"))
+        if doc["summary"]["pinned_mirror_commit"] != edition:
+            raise ValueError(f"Review the {folder} scan edition")
+        scans[folder] = doc["findings"]
+    return scans
+
+
 def collect(root=ROOT):
     skeleton = json.loads(read(root / "reports/national_300_skeleton_index.json"))
     edition = skeleton["pinned_mirror_commit"]
     pairs = pair_records(root, skeleton)
     semantic, zlinks, events = semantic_records(root, edition)
-    numeric = json.loads(read(root / "results/national_300_z3/z3_findings.json"))
-    if numeric["summary"]["pinned_mirror_commit"] != edition:
-        raise ValueError("Review the numeric scan edition")
+    scans = scan_inputs(root, edition)
+    dates = {x["law_id"]: x["effective_date"] for x in skeleton["statutes"]}
+    admin_dates = {x["id"]: x["effective_date"] for x in scans["admin_regs_z3"]}
+    # An explicit declaration can be shared by multiple sources in the same ledger item.
     z3 = [dict(id=x["id"], dep=x["department"], title=x["citation_zh"], quote=x["words"],
+               date=dates[x["law_id"]], theorems=[x["lean_decl"]] if x["lean_decl"] else [],
                headline=x["inversion_or_conflict_band"], example=x["explanation_zh"], url=x["official_url"],
                proof=x["lean_file"], related=zlinks.get(x["id"], []), overlap=x["in_semantic_audit"])
-          for x in numeric["findings"]]
+          for x in scans["national_300_z3"]]
     if set(zlinks) - {x["id"] for x in z3}:
         raise ValueError("Stale numeric links")
     static = [dict(id=x["id"], dep=x["department"], title=x["citation"], quote=x["words"],
@@ -256,17 +353,16 @@ def collect(root=ROOT):
     groups = questions(root, semantic, pairs, z3, static)
     records = [r for group in groups for r in group]
     for r in records:
+        for part in [r, *r.get("other", [])]:
+            if part["id"] in admin_dates:
+                part["date"] = admin_dates[part["id"]]
         r["edition"] = edition
         r["issue"] = ISSUE.get(r["dep"], 1599)
         if r.get("proof") and not (root / r["proof"]).is_file():
             raise ValueError(f"Missing proof file {r['proof']}")
     evidence(root, records, events)
     for row in records:
-        # A new source version or a request for another review invalidates local completion.
-        changes = [x for x in row.get("links", []) if x["kind"] in {"reopened", "revision"}]
-        material = [row.get(k) for k in ("id", "edition", "title", "headline", "actor", "sides",
-                                          "quote", "example", "summary", "objection", "other")]
-        row["key"] = digest(canonical([material, changes]))[:24]
+        row["key"] = question_key(row)
     return dict(groups=groups, pilot=sample(pairs), date=skeleton["as_of_date"], repo=REPO, edition=edition)
 
 
@@ -334,19 +430,28 @@ def render(root, data, lang, pilot, portable=False):
 """
 
 
-def build(root=ROOT, destination=None, check=False):
+def render_outputs(root=ROOT, destination=None):
+    """Yield the four pages and, for the live site, their shared revision last."""
     data = collect(root)
     data["revision"] = digest(canonical(data))
-    if not check and not destination:
-        (root / "site/review-version.json").write_bytes((canonical(data["revision"]) + "\n").encode())
     for lang in ("zh", "en"):
         directory = (destination or root / "site") / ("en" if lang == "en" else "")
         for pilot in (False, True):
             page = render(root, data, lang, pilot, portable=destination is not None)
+            yield directory / ("pilot.html" if pilot else "review.html"), page
+    if destination is None:
+        yield root / "site/review-version.json", canonical(data["revision"]) + "\n"
+
+
+def build(root=ROOT, destination=None, check=False):
+    from generation.site_output import write_if_changed
+    from sync_registry import reuse_theorem_scans
+
+    # The community website and portable exports run this entry point directly.
+    with reuse_theorem_scans():
+        for path, content in render_outputs(root, destination):
             if not check:
-                directory.mkdir(exist_ok=True, parents=True)
-                (directory / ("pilot.html" if pilot else "review.html")).write_text(
-                    page, encoding="utf-8", newline="\n")
+                write_if_changed(path, content)
 
 
 if __name__ == "__main__":
