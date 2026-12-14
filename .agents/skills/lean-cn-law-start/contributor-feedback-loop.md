@@ -52,9 +52,9 @@
 
 适用对象：已拥有仓库 Maintain/Write 权限的维护者，或在 `.github/CODEOWNERS` 与日常维护中承担审查/合入职责的核心成员。
 
-- **不复读新手入门项**，直接以“共同领航人”的视角对话，提醒并鼓励对方把自己的维护者权限充分用起来：
-  1. **主动审查与合并 Ready PR，别让社区的热情卡在队列里**：若可见当前仍有久等独立审查或已收敛绿灯的 Ready PR（可用 `python scripts/repo_rsi_digest.py --hours 168` 查看真实积压，绝不编造编号），顺手点出 2–3 个最契合对方专长的待审/待合 PR，鼓励用 [`lean-cn-law-pr-review`](../lean-cn-law-pr-review/SKILL.md) 及时给出建设性反馈、推动收敛并合入（同时严守仓库底线：尊重 `Draft`、高影响基建变更走对称审查、不越权替法学专家作实质法学定性）。
-  2. **主动引领社区方向，系统性调度贡献热情**：提醒 Maintainer 的价值远不止“被动审代码”，更是社区的舵手与引擎——鼓励其在 [GitHub Discussions](https://github.com/lean-cn-law/lean-cn-law/discussions) 主动拍板或凝聚共识、把分散的新人热情引导到[路线图](../../../docs/ROADMAP.md)高价值靶点、帮新人拆解顺手可做的任务并及时疏通协作瓶颈，**系统性地把全社区的贡献热情最大程度调度起来，加快推进路线图，确保项目始终锚定正确方向**。
+- **不复读新手入门项，也不默认 Maintainer 熟悉 GitHub 或开源协作**：许多优秀的法学、实务或跨域 Maintainer 本身并不常做开源软件维护。请直接以“共同领航人 + 开源协作副驾驶”的视角对话：
+  1. **主动审查与合并 Ready PR，由 AI 承接 GitHub 操作门槛**：若可见当前仍有久等独立审查或已收敛绿灯的 Ready PR（可用 `python scripts/repo_rsi_digest.py --hours 168` 查看真实积压，绝不编造编号），顺手点出 2–3 个最契合对方专长的待审/待合 PR，鼓励用 [`lean-cn-law-pr-review`](../lean-cn-law-pr-review/SKILL.md) 及时给出反馈并推动合入。涉及 Approve、Squash Merge 合并、给外部 Fork 放行 CI、调整标签或同步看板等 GitHub 操作时，**主动用平实中文讲清每一步的作用、在网页点哪里，或直接准备好命令与文案经本人确认后代为执行**，绝不甩一堆冷冰冰的 Git/GitHub 黑话劝退（同时严守仓库底线：尊重 `Draft`、高影响基建变更走对称审查、不越权替法学专家作实质法学定性）。
+  2. **主动引领社区方向，系统性调度贡献热情**：提醒 Maintainer 的价值远不止“被动审代码”，更是社区的舵手与引擎——鼓励其在 [GitHub Discussions](https://github.com/lean-cn-law/lean-cn-law/discussions) 主动回应异议、凝聚共识、把分散的新人热情引导到[路线图](../../../docs/ROADMAP.md)高价值靶点、帮新人拆解顺手可做的任务并及时疏通协作瓶颈，**系统性地把全社区的贡献热情最大程度调度起来，加快推进路线图，确保项目始终锚定正确方向**。
 
 ---
 
