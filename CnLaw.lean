@@ -597,6 +597,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.HistoricalOrga
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.StandingCommitteePowers
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDistinctions
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLegislation

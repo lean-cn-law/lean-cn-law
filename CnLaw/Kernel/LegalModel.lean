@@ -425,6 +425,10 @@ structure EnumerationProjection (model : LegalModel (List α)) where
   focus : EnumerationFocus := .statement
   prerequisites : List String
   exceptions : List String := []
+  /-- 本专题已核实的法律地域范围及时间／程序状态限定。无声明时不接受
+  抽取中出现的额外结构字段；声明时精确核验，不将地域词猜作权力范围。 -/
+  territorialScope : Option String := none
+  proceduralTiming : Option String := none
   decode : String → Option (List α)
   variants : List ((String → String) × Option Bool) := []
   wrongActors : List String := []

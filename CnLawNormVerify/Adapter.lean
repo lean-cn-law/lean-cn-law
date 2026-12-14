@@ -30,9 +30,10 @@ def compareEnumeration [DecidableEq α] (tokens : List String) (decode : String 
 引文及版本由调用方独立检查。 -/
 def compareEnumeratedRecord [DecidableEq α] (r : Norm) (kind : NKind) (actor : String)
     (conditions exceptions : List String) (decode : String → Option (List α))
-    (expected : List α) (focus : EnumerationFocus := .statement) : Option Bool := do
-  guard (r.cond == conditions && r.exc == exceptions && r.when.isEmpty &&
-    r.amt.isEmpty && r.scope.isEmpty && r.refs.isEmpty)
+    (expected : List α) (focus : EnumerationFocus := .statement)
+    (territory timing : Option String := none) : Option Bool := do
+  guard (r.cond == conditions && r.exc == exceptions && r.when == timing.getD "" &&
+    r.amt.isEmpty && r.scope == territory.getD "" && r.refs.isEmpty)
   let (actualText, fixedMatches) := match focus with
     | .statement => (r.what,r.who == actor)
     | .subject statement => (r.who,r.what == statement)
@@ -122,7 +123,7 @@ def enumerationProjectionRegressions [DecidableEq α] (model : LegalModel (List 
   let compare (edit : Norm → Norm) : Option Bool := do
     let r ← rows
     compareEnumeratedRecord (edit r) kind projection.actor projection.prerequisites projection.exceptions
-      projection.decode model.expected projection.focus
+      projection.decode model.expected projection.focus projection.territorialScope projection.proceduralTiming
   -- Exact quotation evidence is an independent first result, distinct from
   -- the typed structured comparison and its mutations.
   let quoteMatches (edit : Norm → Norm) :=
@@ -138,11 +139,15 @@ def enumerationProjectionRegressions [DecidableEq α] (model : LegalModel (List 
     [compare (fun r => {r with cond := []}) == none]) ++
   (if projection.exceptions.isEmpty then [] else
     [compare (fun r => {r with exc := []}) == none]) ++
+  (if projection.territorialScope.isSome then
+    [compare (fun r => {r with scope := ""}) == none] else []) ++
+  (if projection.proceduralTiming.isSome then
+    [compare (fun r => {r with when := ""}) == none] else []) ++
   (if projection.auditModelOmissions then
     model.expected.map fun value =>
       let omitted := model.expected.filter (fun x => decide (x ≠ value))
       (rows.bind fun record => compareEnumeratedRecord record kind projection.actor
-        projection.prerequisites projection.exceptions projection.decode omitted projection.focus) == some false
+        projection.prerequisites projection.exceptions projection.decode omitted projection.focus projection.territorialScope projection.proceduralTiming) == some false
     else []) ++
   (projection.variants.map fun (edit, expected) =>
     let editRecord (r : Norm) := match projection.focus with
@@ -237,7 +242,7 @@ def enumerationDiagnosis [DecidableEq α] (model : LegalModel (List α))
         | none => .recordSelectionUnresolved
         | some record =>
           match compareEnumeratedRecord record (relationKind projection.relation) projection.actor
-              projection.prerequisites projection.exceptions projection.decode model.expected projection.focus with
+              projection.prerequisites projection.exceptions projection.decode model.expected projection.focus projection.territorialScope projection.proceduralTiming with
           | some true => .agrees
           | some false => .structuredDivergence
           | none => .structuredUndetermined
@@ -296,7 +301,7 @@ def enumerationEvidence [DecidableEq α] (model : LegalModel (List α))
     guard (projectionCombinedQuote projection (rows.map Norm.quote) == some (projectionQuote model projection))
     let r ← projectionRecord model projection snapshot
     guard (compareEnumeratedRecord r (relationKind projection.relation) projection.actor
-      projection.prerequisites projection.exceptions projection.decode model.expected projection.focus == some true)
+      projection.prerequisites projection.exceptions projection.decode model.expected projection.focus projection.territorialScope projection.proceduralTiming == some true)
     return (⟨model.provision,r,.enumeration⟩ : RecordEvidence)
   checked.toList
 
