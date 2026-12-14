@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "a347b4b4aa5ec06c0ffb57c12cffa1ed503a2e6d",
-  "inputFingerprint": "a09b41ffa5fac8a858a672b296baab444ec373b0d3bc864904c6dadddb4a78da",
+  "revision": "a8790ccb821cecefc551b17e5d47fc47844b124d",
+  "inputFingerprint": "4f056c380f43f2d73411c2956f30a4eec051b8e4d67c647b8c11eb49b4c9d57f",
   "selection": "discovered",
   "articles": [
     {
@@ -1210,191 +1210,19 @@
         "CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions",
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 91,
-      "mapped": 49,
-      "extracted": 0,
+      "mapped": 91,
+      "extracted": 91,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 16,
-          "text": "中华人民共和国的行政区域划分如下"
-        },
-        {
-          "start": 78,
-          "end": 88,
-          "text": "直辖市和较大的市分为"
-        },
-        {
-          "start": 90,
-          "end": 91,
-          "text": "县"
-        },
-        {
-          "start": 92,
-          "end": 98,
-          "text": "自治州分为县"
-        },
-        {
-          "start": 103,
-          "end": 104,
-          "text": "市"
-        },
-        {
-          "start": 117,
-          "end": 125,
-          "text": "都是民族自治地方"
-        }
-      ],
-      "ambiguousSourceSpans": [
-        {
-          "start": 80,
-          "end": 81,
-          "text": "市"
-        },
-        {
-          "start": 85,
-          "end": 86,
-          "text": "市"
-        },
-        {
-          "start": 90,
-          "end": 91,
-          "text": "县"
-        },
-        {
-          "start": 97,
-          "end": 98,
-          "text": "县"
-        },
-        {
-          "start": 103,
-          "end": 104,
-          "text": "市"
-        }
-      ],
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 16,
-          "text": "中华人民共和国的行政区域划分如下"
-        },
-        {
-          "start": 21,
-          "end": 26,
-          "text": "全国分为省"
-        },
-        {
-          "start": 27,
-          "end": 30,
-          "text": "自治区"
-        },
-        {
-          "start": 31,
-          "end": 34,
-          "text": "直辖市"
-        },
-        {
-          "start": 39,
-          "end": 40,
-          "text": "省"
-        },
-        {
-          "start": 41,
-          "end": 49,
-          "text": "自治区分为自治州"
-        },
-        {
-          "start": 50,
-          "end": 51,
-          "text": "县"
-        },
-        {
-          "start": 52,
-          "end": 55,
-          "text": "自治县"
-        },
-        {
-          "start": 56,
-          "end": 57,
-          "text": "市"
-        },
-        {
-          "start": 62,
-          "end": 63,
-          "text": "县"
-        },
-        {
-          "start": 64,
-          "end": 70,
-          "text": "自治县分为乡"
-        },
-        {
-          "start": 71,
-          "end": 74,
-          "text": "民族乡"
-        },
-        {
-          "start": 75,
-          "end": 76,
-          "text": "镇"
-        },
-        {
-          "start": 78,
-          "end": 89,
-          "text": "直辖市和较大的市分为区"
-        },
-        {
-          "start": 90,
-          "end": 91,
-          "text": "县"
-        },
-        {
-          "start": 92,
-          "end": 98,
-          "text": "自治州分为县"
-        },
-        {
-          "start": 99,
-          "end": 102,
-          "text": "自治县"
-        },
-        {
-          "start": 103,
-          "end": 104,
-          "text": "市"
-        },
-        {
-          "start": 106,
-          "end": 109,
-          "text": "自治区"
-        },
-        {
-          "start": 110,
-          "end": 113,
-          "text": "自治州"
-        },
-        {
-          "start": 114,
-          "end": 125,
-          "text": "自治县都是民族自治地方"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 5,
-      "uncheckedRecords": [
-        {
-          "path": "2",
-          "quote": "直辖市和较大的市分为区、县。自治州分为县、自治县、市。"
-        },
-        {
-          "path": "3",
-          "quote": "自治区、自治州、自治县都是民族自治地方。"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -1404,59 +1232,22 @@
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
       "owners": [
-        "CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions"
+        "CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions",
+        "CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 46,
-      "mapped": 0,
-      "extracted": 0,
+      "mapped": 46,
+      "extracted": 46,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 14,
-          "text": "国家在必要时得设立特别行政区"
-        },
-        {
-          "start": 15,
-          "end": 47,
-          "text": "在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定"
-        }
-      ],
-      "ambiguousSourceSpans": [
-        {
-          "start": 9,
-          "end": 14,
-          "text": "特别行政区"
-        },
-        {
-          "start": 16,
-          "end": 21,
-          "text": "特别行政区"
-        }
-      ],
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 14,
-          "text": "国家在必要时得设立特别行政区"
-        },
-        {
-          "start": 15,
-          "end": 47,
-          "text": "在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
       "mappedTermsPresentButUnchecked": 0,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "国家在必要时得设立特别行政区。在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定。"
-        }
-      ]
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -2870,7 +2661,7 @@
     }
   ],
   "summary": {
-    "covered": 80,
+    "covered": 82,
     "total": 23249,
     "observedConclusions": 96
   }
