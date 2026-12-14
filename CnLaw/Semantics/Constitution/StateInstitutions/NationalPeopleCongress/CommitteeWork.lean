@@ -321,6 +321,86 @@ abbrev Edition := CnLaw.Edition.Selection specialCommitteeModel.supported
 @[legal_model, legal_organization_use] def specialtyRefs2004 : OrganizationReferences specialtyMapping2004 :=
   ⟨specialtyRef⟩
 
+/-- 第70条第一款设立句：保留全部类型并包括按需要设立的开放项；
+长句映射用于验证原文中“和”的连接，不把未登记委员会当成已存在。 -/
+@[legal_model] def establishedCommitteeTypes : CnLaw.LegalModel (List Specialty) :=
+  ⟨{ specialtyTypes2018.reading with
+      source := constitutionFamily.source .amended2018 70 "1"
+        "全国人民代表大会设立民族委员会、宪法和法律委员会、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会和其他需要设立的专门委员会。" },
+    specialtyTypes2018.expected⟩
+
+@[legal_model] def establishedCommitteeTypesMapping : CnLaw.LegalModel.EnumerationMapping establishedCommitteeTypes :=
+  ⟨[("民族委员会",[.ethnic]),("宪法和法律委员会",[.constitutionAndLaw]),
+    ("财政经济委员会",[.finance]),("教育科学文化卫生委员会",[.educationScienceCultureHealth]),
+    ("外事委员会",[.foreignAffairs]),("华侨委员会和其他需要设立的专门委员会",[.overseasChinese,.other])],
+    by decide,by decide,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def establishedCommitteeRefs : OrganizationReferences establishedCommitteeTypesMapping :=
+  ⟨specialtyRef⟩
+
+@[norm_projection] def establishedCommitteeTypesProjection : CnLaw.LegalModel.EnumerationProjection establishedCommitteeTypes :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "全国人民代表大会",
+    prerequisites := [], decode := fun text => do
+      let names ← text.dropPrefix? "设立"
+      CnLaw.LegalModel.decodeCoveredClauses "、" establishedCommitteeTypesMapping.decode names.toString, auditModelOmissions := true }
+
+@[legal_model] def committeeEstablishingAuthority : CnLaw.LegalModel
+    (List (CnLaw.Semantics.Shared.ActionVocabulary.Action × OrgId)) :=
+  ⟨establishedCommitteeTypes.reading,[(.establish,npcOrgId)]⟩
+
+@[legal_model] def committeeEstablishingAuthorityMapping : CnLaw.LegalModel.EnumerationMapping committeeEstablishingAuthority :=
+  ⟨[("全国人民代表大会设立",[(.establish,npcOrgId)])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def committeeEstablishingAuthorityProjection : CnLaw.LegalModel.EnumerationProjection committeeEstablishingAuthority :=
+  { relation := .authority, paragraphRelations := [.authority],
+    focus := .subject "设立民族委员会、宪法和法律委员会、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会和其他需要设立的专门委员会"
+    prerequisites := [], decode := fun text => committeeEstablishingAuthorityMapping.decode (text ++ "设立") }
+
+/-- 第70条第一款第二句独立规定闭会期间的领导关系；
+各专门委员会并不因闭会成为常委会的独立职权主体。 -/
+@[legal_model] def recessCommitteeLeadership : CnLaw.LegalModel
+    (List (CnLaw.Semantics.Shared.ActionVocabulary.Action × OrgId)) :=
+  ⟨{ specialCommitteeLeadershipBinding.reading with
+      source := constitutionFamily.source .amended2018 70 "1"
+        "在全国人民代表大会闭会期间，各专门委员会受全国人民代表大会常务委员会的领导。"
+      conclusion := "闭会期间专门委员会受常委会领导。" },
+    [(CnLaw.Semantics.Shared.ActionVocabulary.Action.lead,npcscOrgId)].filter
+      (fun p => recessLeadership p.2 .established == .established)⟩
+
+@[legal_model] def recessCommitteeLeadershipMapping : CnLaw.LegalModel.EnumerationMapping recessCommitteeLeadership :=
+  ⟨[("受全国人民代表大会常务委员会的领导",[(.lead,npcscOrgId)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def recessCommitteeLeadershipProjection : CnLaw.LegalModel.EnumerationProjection recessCommitteeLeadership :=
+  { relation := .procedure, paragraphRelations := [.procedure], actor := "各专门委员会"
+    prerequisites := ["在全国人民代表大会闭会期间"], decode := recessCommitteeLeadershipMapping.decode }
+
+@[legal_model] def recessCommitteeSubjects : CnLaw.LegalModel (List Specialty) :=
+  ⟨recessCommitteeLeadership.reading,specialtyTypes2018.expected⟩
+
+@[legal_model] def recessCommitteeSubjectsMapping : CnLaw.LegalModel.EnumerationMapping recessCommitteeSubjects :=
+  ⟨[("各专门委员会",[.ethnic,.constitutionAndLaw,.finance,.educationScienceCultureHealth,.foreignAffairs,.overseasChinese,.other])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def recessCommitteeSubjectsProjection : CnLaw.LegalModel.EnumerationProjection recessCommitteeSubjects :=
+  { relation := .procedure, paragraphRelations := [.procedure], focus := .subject "受全国人民代表大会常务委员会的领导"
+    prerequisites := ["在全国人民代表大会闭会期间"], decode := recessCommitteeSubjectsMapping.decode }
+
+@[legal_model, legal_non_action] inductive RecessCondition where
+  | congressNotInSession deriving DecidableEq, Repr
+
+@[legal_model] def recessCommitteeCondition : CnLaw.LegalModel (List RecessCondition) :=
+  ⟨recessCommitteeLeadership.reading,[.congressNotInSession]⟩
+
+@[legal_model] def recessCommitteeConditionMapping : CnLaw.LegalModel.EnumerationMapping recessCommitteeCondition :=
+  ⟨[("在全国人民代表大会闭会期间",[.congressNotInSession])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def recessCommitteeConditionProjection : CnLaw.LegalModel.EnumerationProjection recessCommitteeCondition :=
+  { relation := .procedure, paragraphRelations := [.procedure], actor := "各专门委员会"
+    prerequisites := ["在全国人民代表大会闭会期间"], decode := fun text => do
+      guard (text == "受全国人民代表大会常务委员会的领导")
+      recessCommitteeConditionMapping.decode "在全国人民代表大会闭会期间" }
+
 /-! ## 第70条第2款：研究、审议及拟订议案 -/
 
 /-- 研究、审议、拟订是第70条第二款的三项独立动作，不证明通过议案的权限。 -/
@@ -349,6 +429,42 @@ related 和 underLeadership 只核实议案相关性及法定领导关系，不�
     distinctValues := by decide
     complete := by decide }
 
+
+/-- 三项议案任务分别保留，范围为有关议案，不把研究审议等同最终通过。 -/
+@[legal_model] def proposalWorkMapping : CnLaw.LegalModel.EnumerationMapping proposalTasks :=
+  ⟨[("研究、审议和拟订有关议案",[.research,.deliberate,.draft])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def proposalWorkProjection : CnLaw.LegalModel.EnumerationProjection proposalTasks :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "各专门委员会",
+    prerequisites := ["在全国人民代表大会和全国人民代表大会常务委员会领导下"],
+    decode := proposalWorkMapping.decode, auditModelOmissions := true }
+
+@[legal_model] def proposalCommitteeSubjects : CnLaw.LegalModel (List Specialty) :=
+  ⟨committeeProposalModelBinding.reading,specialtyTypes2018.expected⟩
+
+@[legal_model] def proposalCommitteeSubjectsMapping : CnLaw.LegalModel.EnumerationMapping proposalCommitteeSubjects :=
+  ⟨[("各专门委员会",[.ethnic,.constitutionAndLaw,.finance,.educationScienceCultureHealth,.foreignAffairs,.overseasChinese,.other])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def proposalCommitteeSubjectsProjection : CnLaw.LegalModel.EnumerationProjection proposalCommitteeSubjects :=
+  { relation := .duty, paragraphRelations := [.duty], focus := .subject "研究、审议和拟订有关议案"
+    prerequisites := ["在全国人民代表大会和全国人民代表大会常务委员会领导下"],
+    decode := proposalCommitteeSubjectsMapping.decode }
+
+@[legal_model] def proposalCommitteeLeaders : CnLaw.LegalModel (List OrgId) :=
+  ⟨committeeProposalModelBinding.reading,[npcOrgId,npcscOrgId]⟩
+
+@[legal_model] def proposalCommitteeLeadersMapping : CnLaw.LegalModel.EnumerationMapping proposalCommitteeLeaders :=
+  ⟨[("在全国人民代表大会和全国人民代表大会常务委员会领导下",[npcOrgId,npcscOrgId])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def proposalCommitteeLeadersProjection : CnLaw.LegalModel.EnumerationProjection proposalCommitteeLeaders :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "各专门委员会"
+    prerequisites := ["在全国人民代表大会和全国人民代表大会常务委员会领导下"],
+    decode := fun text => do
+      guard (text == "研究、审议和拟订有关议案")
+      proposalCommitteeLeadersMapping.decode "在全国人民代表大会和全国人民代表大会常务委员会领导下"
+    auditModelOmissions := true }
 
 /-! ## 第71条第1款：特定问题调查及决议 -/
 

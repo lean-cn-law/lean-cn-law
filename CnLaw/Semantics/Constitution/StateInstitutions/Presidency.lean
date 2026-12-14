@@ -23,6 +23,36 @@ namespace CnLaw.Semantics.Constitution.Presidency
 
 open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.ComparisonConditions
 
+/-! ## 第79条第1款：由全国人大选举主席、副主席 -/
+
+/-- 选举机关与两职务分别保留；不是主席本人任命副主席。 -/
+@[legal_model] def presidentialElection : CnLaw.LegalModel
+    (List (CnLaw.Semantics.Shared.ActionVocabulary.Action × OrgId)) :=
+  ⟨{ source := constitutionFamily.source .amended2018 79 "1"
+        "中华人民共和国主席、副主席由全国人民代表大会选举。"
+     methods := [.literal]
+     conclusion := "全国人大选举主席、副主席。"
+     scopeNote := "实际选举事实、资格及程序另核。" },[(.elect,npcOrgId)]⟩
+
+@[legal_model] def presidentialElectionMapping : CnLaw.LegalModel.EnumerationMapping presidentialElection :=
+  ⟨[("由全国人民代表大会选举",[(.elect,npcOrgId)])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def presidentialElectionProjection : CnLaw.LegalModel.EnumerationProjection presidentialElection :=
+  { relation := .procedure, paragraphRelations := [.procedure], focus := .subject "选举中华人民共和国主席、副主席"
+    prerequisites := [], decode := fun text => presidentialElectionMapping.decode ("由" ++ text ++ "选举") }
+
+@[legal_model] def presidentialElectionOffices : CnLaw.LegalModel (List Personnel.Office) :=
+  ⟨presidentialElection.reading,[.president,.vicePresident]⟩
+
+@[legal_model] def presidentialElectionOfficesMapping : CnLaw.LegalModel.EnumerationMapping presidentialElectionOffices :=
+  ⟨[("中华人民共和国主席、副主席",[.president,.vicePresident])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def presidentialElectionOfficesProjection : CnLaw.LegalModel.EnumerationProjection presidentialElectionOffices :=
+  { relation := .procedure, paragraphRelations := [.procedure], actor := "全国人民代表大会"
+    prerequisites := [], decode := fun text => do
+      let offices ← text.dropPrefix? "选举"
+      presidentialElectionOfficesMapping.decode offices.toString, auditModelOmissions := true }
+
 /-! ## 第79条第2款：选举资格与年龄条件 -/
 
 /-- 法定下限为已满45周岁，以整数计量，比较符为包含等号。出生日期及周岁计算须另有经核实的事实。 -/
@@ -45,6 +75,47 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Co
      conclusion := "中国公民、有选举权和被选举权、年满四十五周岁四项合取。"
      scopeNote := "实际公民身份、选举权、被选举权和年龄均须认定。" },
    candidate⟩
+
+/-- 四项资格不能以年龄这一项代替；同一结构化抽取将年龄同时列为数量。 -/
+@[legal_model, legal_non_action] inductive Qualification where
+  | voter | eligibleForElection | ageThreshold (threshold : Nat) | citizen
+  deriving DecidableEq, Repr
+
+@[legal_model] def presidentialQualifications : CnLaw.LegalModel (List Qualification) :=
+  ⟨presidentEligibilityModelBinding.reading,[.voter,.eligibleForElection,.ageThreshold minimumAge.value,.citizen]⟩
+
+@[legal_model] def presidentialQualificationsMapping : CnLaw.LegalModel.EnumerationMapping presidentialQualifications :=
+  ⟨[("有选举权和被选举权的",[.voter,.eligibleForElection]),
+    ("年满四十五周岁的",[.ageThreshold 45]),("中华人民共和国公民",[.citizen])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def presidentialQualificationsProjection : CnLaw.LegalModel.EnumerationProjection presidentialQualifications :=
+  { relation := .permission, paragraphRelations := [.permission], focus := .subject "可以被选为中华人民共和国主席、副主席"
+    prerequisites := ["有选举权和被选举权","年满四十五周岁","中华人民共和国公民"]
+    quantityConstraint := some "年满四十五周岁"
+    decode := fun text => do
+      let rest ← text.dropPrefix? "有选举权和被选举权的"
+      let citizenship ← rest.toString.dropPrefix? "年满四十五周岁的"
+      let rights ← presidentialQualificationsMapping.decode "有选举权和被选举权的"
+      let age ← presidentialQualificationsMapping.decode "年满四十五周岁的"
+      let citizen ← presidentialQualificationsMapping.decode citizenship.toString
+      return rights ++ age ++ citizen
+    auditModelOmissions := true }
+
+@[legal_model] def qualifiedElectionOffices : CnLaw.LegalModel
+    (List (CnLaw.Semantics.Shared.ActionVocabulary.Action × Personnel.Office)) :=
+  ⟨presidentEligibilityModelBinding.reading,[(.elect,.president),(.elect,.vicePresident)]⟩
+
+@[legal_model] def qualifiedElectionOfficesMapping : CnLaw.LegalModel.EnumerationMapping qualifiedElectionOffices :=
+  ⟨[("可以被选为中华人民共和国主席、副主席",[(.elect,.president),(.elect,.vicePresident)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def qualifiedElectionOfficesProjection : CnLaw.LegalModel.EnumerationProjection qualifiedElectionOffices :=
+  { relation := .permission, paragraphRelations := [.permission],
+    actor := "有选举权和被选举权的年满四十五周岁的中华人民共和国公民"
+    prerequisites := ["有选举权和被选举权","年满四十五周岁","中华人民共和国公民"]
+    quantityConstraint := some "年满四十五周岁", decode := qualifiedElectionOfficesMapping.decode,
+    auditModelOmissions := true }
 
 /-! ## 第79条第3款：各版届期及连任限制 -/
 
@@ -102,6 +173,32 @@ abbrev Edition := CnLaw.Edition.Selection
      conclusion := "主席和副主席的每届任期同全国人大每届任期相同。"
      scopeNote := "任期相等，不推定实际起止。" },
    sameTerm⟩
+
+/-- 现行届期相等的对象为主席和副主席；与历史连任上限并非同一数量。 -/
+@[legal_model] def correspondingTermOffices : CnLaw.LegalModel (List Personnel.Office) :=
+  ⟨presidentialTermCorrespondenceModelBinding.reading,[.president,.vicePresident]⟩
+
+@[legal_model] def correspondingTermOfficesMapping : CnLaw.LegalModel.EnumerationMapping correspondingTermOffices :=
+  ⟨[("中华人民共和国主席、副主席",[.president,.vicePresident])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def correspondingTermOfficesProjection : CnLaw.LegalModel.EnumerationProjection correspondingTermOffices :=
+  { relation := .other, paragraphRelations := [.other],
+    focus := .subject "每届任期同全国人民代表大会每届任期相同", prerequisites := [],
+    decode := correspondingTermOfficesMapping.decode, auditModelOmissions := true }
+
+@[legal_model, legal_non_action] inductive TermCorrespondence where
+  | equalDuration deriving DecidableEq, Repr
+
+@[legal_model] def correspondingTermCriterion : CnLaw.LegalModel (List (OrgId × TermCorrespondence)) :=
+  ⟨presidentialTermCorrespondenceModelBinding.reading,[(npcOrgId,.equalDuration)]⟩
+
+@[legal_model] def correspondingTermCriterionMapping : CnLaw.LegalModel.EnumerationMapping correspondingTermCriterion :=
+  ⟨[("每届任期同全国人民代表大会每届任期相同",[(npcOrgId,.equalDuration)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def correspondingTermCriterionProjection : CnLaw.LegalModel.EnumerationProjection correspondingTermCriterion :=
+  { relation := .other, paragraphRelations := [.other], actor := "中华人民共和国主席、副主席"
+    prerequisites := [], decode := correspondingTermCriterionMapping.decode }
 
 /-! ### 版别与规则绑定的边界回归 -/
 
@@ -402,6 +499,123 @@ presidentVacant、viceVacant 分别描述两个职务是否缺位，electionPend
     distinctValues := by decide
     complete := by decide }
 
+
+/-- 主席缺位时的继任不同于补选和临时代理；原文指副主席继任主席职位。 -/
+@[legal_model] def successionStep : CnLaw.LegalModel (List VacancyStep) :=
+  ⟨presidentialVacancyModelBinding.reading,[.viceSucceeds]⟩
+
+@[legal_model] def successionStepMapping : CnLaw.LegalModel.EnumerationMapping successionStep :=
+  ⟨[("由副主席继任主席的职位",[.viceSucceeds])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def successionStepProjection : CnLaw.LegalModel.EnumerationProjection successionStep :=
+  { relation := .procedure, paragraphRelations := [.procedure], actor := "中华人民共和国副主席"
+    prerequisites := ["中华人民共和国主席缺位"], decode := fun text =>
+      successionStepMapping.decode ("由副主席" ++ text) }
+
+/-- 副主席缺位的补选由全国人大进行；本条语义既确定补选职务，
+也确定能够补选的机关，不能用单一缺位替代两职务均缺位。 -/
+@[legal_model] def viceVacancyElection : CnLaw.LegalModel (List (VacancyStep × OrgId)) :=
+  ⟨{ presidentialVacancyModelBinding.reading with
+      source := constitutionFamily.source .amended2018 84 "2"
+        "中华人民共和国副主席缺位的时候，由全国人民代表大会补选。"
+      supporting := [], conclusion := "副主席缺位时由全国人大补选。" },[(.electVice,npcOrgId)]⟩
+
+@[legal_model] def viceVacancyElectionMapping : CnLaw.LegalModel.EnumerationMapping viceVacancyElection :=
+  ⟨[("由全国人民代表大会补选",[(.electVice,npcOrgId)])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def viceVacancyElectionProjection : CnLaw.LegalModel.EnumerationProjection viceVacancyElection :=
+  { relation := .procedure, paragraphRelations := [.procedure], focus := .subject "补选副主席"
+    prerequisites := ["中华人民共和国副主席缺位"], decode := fun text =>
+      viceVacancyElectionMapping.decode ("由" ++ text ++ "补选") }
+
+@[legal_model, legal_non_action] inductive VacancyCondition where
+  | officeVacant (office : Personnel.Office) | beforeReplacementElection
+  deriving DecidableEq, Repr
+
+@[legal_model] def successionRequirements : CnLaw.LegalModel (List VacancyCondition) :=
+  ⟨successionStep.reading,[.officeVacant .president]⟩
+
+@[legal_model] def successionRequirementsMapping : CnLaw.LegalModel.EnumerationMapping successionRequirements :=
+  ⟨[("中华人民共和国主席缺位的时候",[.officeVacant .president])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def successionRequirementsProjection : CnLaw.LegalModel.EnumerationProjection successionRequirements :=
+  { relation := .procedure, paragraphRelations := [.procedure], actor := "中华人民共和国副主席"
+    prerequisites := ["中华人民共和国主席缺位"], decode := fun text => do
+      guard (text == "继任主席的职位")
+      successionRequirementsMapping.decode "中华人民共和国主席缺位的时候" }
+
+@[legal_model] def viceVacancyRequirements : CnLaw.LegalModel (List VacancyCondition) :=
+  ⟨viceVacancyElection.reading,[.officeVacant .vicePresident]⟩
+
+@[legal_model] def viceVacancyRequirementsMapping : CnLaw.LegalModel.EnumerationMapping viceVacancyRequirements :=
+  ⟨[("中华人民共和国副主席缺位的时候",[.officeVacant .vicePresident])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def viceVacancyRequirementsProjection : CnLaw.LegalModel.EnumerationProjection viceVacancyRequirements :=
+  { relation := .procedure, paragraphRelations := [.procedure], actor := "全国人民代表大会"
+    prerequisites := ["中华人民共和国副主席缺位"], decode := fun text => do
+      guard (text == "补选副主席")
+      viceVacancyRequirementsMapping.decode "中华人民共和国副主席缺位的时候" }
+
+@[legal_model] def jointVacancyElection : CnLaw.LegalModel (List (VacancyStep × OrgId)) :=
+  ⟨{ presidentialVacancyModelBinding.reading with
+      source := constitutionFamily.source .amended2018 84 "3"
+        "中华人民共和国主席、副主席都缺位的时候，由全国人民代表大会补选；在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。"
+      supporting := [], conclusion := "主席、副主席都缺位时由全国人大补选。" },[(.electBoth,npcOrgId)]⟩
+
+@[legal_model] def jointVacancyElectionMapping : CnLaw.LegalModel.EnumerationMapping jointVacancyElection :=
+  ⟨[("由全国人民代表大会补选",[(.electBoth,npcOrgId)])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def jointVacancyElectionProjection : CnLaw.LegalModel.EnumerationProjection jointVacancyElection :=
+  { relation := .procedure, paragraphRelations := [.procedure], focus := .subject "补选主席、副主席"
+    prerequisites := ["中华人民共和国主席、副主席都缺位"], decode := fun text =>
+      jointVacancyElectionMapping.decode ("由" ++ text ++ "补选") }
+
+@[legal_model] def jointVacancyRequirements : CnLaw.LegalModel (List VacancyCondition) :=
+  ⟨jointVacancyElection.reading,[.officeVacant .president,.officeVacant .vicePresident]⟩
+
+@[legal_model] def jointVacancyRequirementsMapping : CnLaw.LegalModel.EnumerationMapping jointVacancyRequirements :=
+  ⟨[("中华人民共和国主席、副主席都缺位的时候",[.officeVacant .president,.officeVacant .vicePresident])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def jointVacancyRequirementsProjection : CnLaw.LegalModel.EnumerationProjection jointVacancyRequirements :=
+  { relation := .procedure, paragraphRelations := [.procedure], actor := "全国人民代表大会"
+    prerequisites := ["中华人民共和国主席、副主席都缺位"], decode := fun text => do
+      guard (text == "补选主席、副主席")
+      jointVacancyRequirementsMapping.decode "中华人民共和国主席、副主席都缺位的时候"
+    auditModelOmissions := true }
+
+/-- 临时代行者为委员长职务而非常委会集体。第二项实际抽取引文节录仅含
+补选以前的临时代行句；两职务均缺位来自该款前句，仍明确核验结构化先决条件。 -/
+@[legal_model] def temporaryPresidency : CnLaw.LegalModel (List VacancyStep) :=
+  ⟨{ jointVacancyElection.reading with
+      source := constitutionFamily.source .amended2018 84 "3"
+        "在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。"
+      conclusion := "两职务均缺位且补选前，由常委会委员长暂时代理主席职位。"
+      supporting := [⟨jointVacancyElection.reading.source,.relatedProvision,"同款两职务缺位条件。 "⟩] },
+    [.chairActsTemporarily]⟩
+
+@[legal_model] def temporaryPresidencyMapping : CnLaw.LegalModel.EnumerationMapping temporaryPresidency :=
+  ⟨[("由全国人民代表大会常务委员会委员长暂时代理主席职位",[.chairActsTemporarily])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def temporaryPresidencyProjection : CnLaw.LegalModel.EnumerationProjection temporaryPresidency :=
+  { relation := .procedure, paragraphRelations := [.procedure], focus := .subject "暂时代理主席职位"
+    prerequisites := ["主席、副主席都缺位","在补选以前"], proceduralTiming := some "在补选以前"
+    decode := fun text => temporaryPresidencyMapping.decode ("由" ++ text ++ "暂时代理主席职位") }
+
+@[legal_model] def temporaryPresidencyTiming : CnLaw.LegalModel (List VacancyCondition) :=
+  ⟨temporaryPresidency.reading,[.beforeReplacementElection]⟩
+
+@[legal_model] def temporaryPresidencyTimingMapping : CnLaw.LegalModel.EnumerationMapping temporaryPresidencyTiming :=
+  ⟨[("在补选以前",[.beforeReplacementElection])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def temporaryPresidencyTimingProjection : CnLaw.LegalModel.EnumerationProjection temporaryPresidencyTiming :=
+  { relation := .procedure, paragraphRelations := [.procedure], actor := "全国人民代表大会常务委员会委员长"
+    prerequisites := ["主席、副主席都缺位","在补选以前"], proceduralTiming := some "在补选以前"
+    decode := fun text => do
+      guard (text == "暂时代理主席职位")
+      temporaryPresidencyTimingMapping.decode "在补选以前" }
 
 /-! ## 模型回归 -/
 
