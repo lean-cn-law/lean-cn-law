@@ -52,10 +52,10 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 @[legal_model] def listedFunctionsModelBinding :=
   CnLaw.LegalModel.mk
-    { source := (constitutionFamily.source .amended2018 ⟨62,0⟩ "1.10" "（十）审查和批准国民经济和社会发展计划和计划执行情况的报告；"), methods := [.literal]
+    { source := (constitutionFamily.source .amended2018 62 "1.10" "（十）审查和批准国民经济和社会发展计划和计划执行情况的报告；"), methods := [.literal]
       conclusion := "计划预算审查批准、常委会不适当决定的改变撤销、行政区建置及特别行政区制度、战争和平决定分列。"
       scopeNote := "各项行为与对象分别核对；不适当为外部认定。"
-      supporting := [⟨(constitutionFamily.source .amended2018 ⟨62,0⟩ "1.11" "（十一）审查和批准国家的预算和预算执行情况的报告；"),.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨(constitutionFamily.source .amended2018 ⟨62,0⟩ "1.12" "（十二）改变或者撤销全国人民代表大会常务委员会不适当的决定；"),.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨(constitutionFamily.source .amended2018 ⟨62,0⟩ "1.13" "（十三）批准省、自治区和直辖市的建置；"),.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨(constitutionFamily.source .amended2018 ⟨62,0⟩ "1.14" "（十四）决定特别行政区的设立及其制度；"),.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨(constitutionFamily.source .amended2018 ⟨62,0⟩ "1.15" "（十五）决定战争和和平的问题；"),.relatedProvision,"同一判断所涉独立条文。"⟩] }
+      supporting := [⟨(constitutionFamily.source .amended2018 62 "1.11" "（十一）审查和批准国家的预算和预算执行情况的报告；"),.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨(constitutionFamily.source .amended2018 62 "1.12" "（十二）改变或者撤销全国人民代表大会常务委员会不适当的决定；"),.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨(constitutionFamily.source .amended2018 62 "1.13" "（十三）批准省、自治区和直辖市的建置；"),.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨(constitutionFamily.source .amended2018 62 "1.14" "（十四）决定特别行政区的设立及其制度；"),.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨(constitutionFamily.source .amended2018 62 "1.15" "（十五）决定战争和和平的问题；"),.relatedProvision,"同一判断所涉独立条文。"⟩] }
     ((listed))
 
 /-! ## 明列行为与对象的配对
@@ -82,7 +82,7 @@ theorem actionUniverse_complete (a : Action) : a ∈ actionUniverse := by cases 
     complete := by decide }
 
 @[legal_model] def listedPairsItem11 : CnLaw.LegalModel (List (Action × Subject)) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨62,0⟩ "1.11" "（十一）审查和批准国家的预算和预算执行情况的报告；"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 62 "1.11" "（十一）审查和批准国家的预算和预算执行情况的报告；"), methods := [.literal]
      conclusion := "第11项行为和对象的法定配对。"
      scopeNote := "仅明列范围；本项外部事实仍应单独核验。" }, (allowedPairs [.stateBudget,.budgetExecutionReport])⟩
 
@@ -94,7 +94,7 @@ theorem actionUniverse_complete (a : Action) : a ∈ actionUniverse := by cases 
     complete := by decide }
 
 @[legal_model] def listedPairsItem12 : CnLaw.LegalModel (List (Action × Subject)) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨62,0⟩ "1.12" "（十二）改变或者撤销全国人民代表大会常务委员会不适当的决定；"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 62 "1.12" "（十二）改变或者撤销全国人民代表大会常务委员会不适当的决定；"), methods := [.literal]
      conclusion := "第12项行为和对象的法定配对。"
      scopeNote := "仅明列范围；本项外部事实仍应单独核验。" }, (allowedPairs [.standingCommitteeDecision])⟩
 
@@ -106,7 +106,7 @@ theorem actionUniverse_complete (a : Action) : a ∈ actionUniverse := by cases 
     complete := by decide }
 
 @[legal_model] def listedPairsItem13 : CnLaw.LegalModel (List (Action × Subject)) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨62,0⟩ "1.13" "（十三）批准省、自治区和直辖市的建置；"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 62 "1.13" "（十三）批准省、自治区和直辖市的建置；"), methods := [.literal]
      conclusion := "第13项行为和对象的法定配对。"
      scopeNote := "仅明列范围；本项外部事实仍应单独核验。" }, (allowedPairs [.provinceEstablishment,.autonomousRegionEstablishment,.municipalityEstablishment])⟩
 
@@ -118,7 +118,7 @@ theorem actionUniverse_complete (a : Action) : a ∈ actionUniverse := by cases 
     complete := by decide }
 
 @[legal_model] def listedPairsItem14 : CnLaw.LegalModel (List (Action × Subject)) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨62,0⟩ "1.14" "（十四）决定特别行政区的设立及其制度；"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 62 "1.14" "（十四）决定特别行政区的设立及其制度；"), methods := [.literal]
      conclusion := "第14项行为和对象的法定配对。"
      scopeNote := "仅明列范围；本项外部事实仍应单独核验。" }, (allowedPairs [.sarEstablishment,.sarSystem])⟩
 
@@ -130,7 +130,7 @@ theorem actionUniverse_complete (a : Action) : a ∈ actionUniverse := by cases 
     complete := by decide }
 
 @[legal_model] def listedPairsItem15 : CnLaw.LegalModel (List (Action × Subject)) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨62,0⟩ "1.15" "（十五）决定战争和和平的问题；"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 62 "1.15" "（十五）决定战争和和平的问题；"), methods := [.literal]
      conclusion := "第15项行为和对象的法定配对。"
      scopeNote := "仅明列范围；本项外部事实仍应单独核验。" }, (allowedPairs [.warAndPeace])⟩
 
@@ -154,7 +154,7 @@ basis 是针对具体 matter 的外部依据评估；即使机关为人大，缺
 
 @[legal_model] def residualPowerModelBinding :=
   CnLaw.LegalModel.mk
-    { source := (constitutionFamily.source .amended2018 ⟨62,0⟩ "1.16" "（十六）应当由最高国家权力机关行使的其他职权。"), methods := [.literal]
+    { source := (constitutionFamily.source .amended2018 62 "1.16" "（十六）应当由最高国家权力机关行使的其他职权。"), methods := [.literal]
       conclusion := "全国人大行使应当由最高国家权力机关行使的其他职权。"
       scopeNote := "其他事项是否应属最高国家权力机关须有依据，缺证待定。" }
     (((fun actor matter basis => otherPower (Matter := _root_.Unit) actor matter basis)))

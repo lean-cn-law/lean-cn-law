@@ -63,17 +63,6 @@ open CnLaw.Semantics.Constitution (constitutionFamily Edition)
 @[legal_model, legal_organization] def administrativeOfficeNames : IdentityNames administrativeOfficeIdentity :=
   ⟨["行政公署"], by decide, by decide, by decide, false, []⟩
 
-/-- 1975年条文中明列地区及农村人民公社的地方人大任期类别。
-旧区划类别仍用共同 Unit 表示，但从未进入2018年各款的当前单位名单。 -/
-@[legal_model] def historicalTerritories : LegalModel (List Unit) :=
-  ⟨{ source := constitutionFamily.source .enacted1975 21 "2" "省、直辖市的人民代表大会每届任期五年。地区、市、县的人民代表大会每届任期三年。农村人民公社、镇的人民代表大会每届任期两年。"
-     methods := [.literal,.historical]
-     conclusion := "地区和农村人民公社是该版明列的历史行政组织单位。"
-     scopeNote := "不将地区、人民公社的历史政权体制与现行区划混同。" }, [.region,.peopleCommune]⟩
-
-@[legal_model] def historicalTerritoriesMapping : LegalModel.EnumerationMapping historicalTerritories :=
-  ⟨[("地区",[.region]),("农村人民公社",[.peopleCommune])], by decide, by decide, by decide, by decide⟩
-
 /-! ## 行政公署：派出机关的设立主体发生变化 -/
 
 /-- 同一种派出机构名称不表示设立机关的职权来源不变。1979年修正

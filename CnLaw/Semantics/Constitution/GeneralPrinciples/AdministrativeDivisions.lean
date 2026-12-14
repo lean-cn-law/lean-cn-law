@@ -2,7 +2,7 @@ import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.Organization
 
 /-!
-# 中华人民共和国宪法第30、31条：行政区划与特别行政区
+# 中华人民共和国宪法第30、31条及1975年第21条第二款：行政区划与特别行政区
 
 行政区划的法定类别来自具体宪法正文，不在内核中列举。
 第30条规定行政区划类型和若干直接划分关系，并不枚举实际的行政区划名称或证明现实隶属关系。
@@ -20,6 +20,23 @@ open CnLaw CnLaw.Organization
   | autonomousRegion | autonomousPrefecture | autonomousCounty | specialAdministrativeRegion
   | region | peopleCommune
   deriving DecidableEq, Repr
+
+/-! ## 历史行政区划类别（1975年宪法第21条第二款） -/
+
+namespace History
+
+/-- 1975年条文中明列地区及农村人民公社的地方人大任期类别。
+旧区划类别仍用共同 Unit 表示，但从未进入2018年各款的当前单位名单。 -/
+@[legal_model] def historicalTerritories : LegalModel (List Unit) :=
+  ⟨{ source := constitutionFamily.source .enacted1975 21 "2" "省、直辖市的人民代表大会每届任期五年。地区、市、县的人民代表大会每届任期三年。农村人民公社、镇的人民代表大会每届任期两年。"
+     methods := [.literal,.historical]
+     conclusion := "地区和农村人民公社是该版明列的历史行政组织单位。"
+     scopeNote := "不将地区、人民公社的历史政权体制与现行区划混同。" }, [.region,.peopleCommune]⟩
+
+@[legal_model] def historicalTerritoriesMapping : LegalModel.EnumerationMapping historicalTerritories :=
+  ⟨[("地区",[.region]),("农村人民公社",[.peopleCommune])], by decide, by decide, by decide, by decide⟩
+
+end History
 
 /-! ## 第30条第一款：三个明列的分层关系 -/
 
