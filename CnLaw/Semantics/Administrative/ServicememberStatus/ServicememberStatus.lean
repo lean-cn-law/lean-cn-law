@@ -40,7 +40,7 @@ open CnLaw CnLaw.Organization
   decide (effectiveDate ≤ ymd)
 
 @[legal_source] def sourceArt71p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨71, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 71, "1"⟩
   quotation := "本法自2021年8月1日起施行。"
 
 @[legal_model] def effectiveDateBinding : LegalModel (Nat × (Nat → Bool)) :=
@@ -102,15 +102,15 @@ example : inForceOn 20210731 = false ∧ inForceOn 20210801 = true := by decide
   lawfullyDischarged
 
 @[legal_source] def sourceArt2p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨2, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 2, "1"⟩
   quotation := "本法所称军人，是指在中国人民解放军服现役的军官、军士、义务兵等人员。"
 
 @[legal_source] def sourceArt44p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨44, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 44, "1"⟩
   quotation := "国家对依法退出现役的军人，依照退役军人保障法律法规的有关规定，给予妥善安置和相应优待保障。"
 
 @[legal_source] def sourceArt69p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨69, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 69, "1"⟩
   quotation := "中国人民武装警察部队服现役的警官、警士和义务兵等人员，适用本法。"
 
 @[legal_model] def activePersonnelBinding :
@@ -231,11 +231,11 @@ attribute [legal_auxiliary "非由军人承担抚养义务的兄弟姐妹不在�
   | .independentSibling => false
 
 @[legal_source] def sourceArt68p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨68, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 68, "1"⟩
   quotation := "本法所称军人家属，是指军人的配偶、父母（扶养人）、未成年子女、不能独立生活的成年子女。"
 
 @[legal_source] def sourceArt68p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨68, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 68, "2"⟩
   quotation := "本法所称烈士、因公牺牲军人、病故军人的遗属，是指烈士、因公牺牲军人、病故军人的配偶、父母（扶养人）、子女，以及由其承担抚养义务的兄弟姐妹。"
 
 @[legal_model] def art68RelativeBinding :
@@ -313,7 +313,7 @@ theorem art68_family_vs_bereaved_asymmetry :
   FactStatus.all [statutoryGround, statutoryProcedure]
 
 @[legal_source] def sourceArt32p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨32, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 32, "2"⟩
   quotation := "军人获得的荣誉由其终身享有，非因法定事由、非经法定程序不得撤销。"
 
 @[legal_model] def art32p2Binding : LegalModel (FactStatus → FactStatus → FactStatus) :=
@@ -353,7 +353,7 @@ theorem art32p2_missing_ground_or_procedure_prohibited (f : FactStatus) :
   | .conscript => .supplyLivingSystem
 
 @[legal_source] def sourceArt34p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨34, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 34, "1"⟩
   quotation := "国家建立相对独立、特色鲜明、具有比较优势的军人工资待遇制度。军官和军士实行工资制度，义务兵实行供给制生活待遇制度。军人享受个人所得税优惠政策。"
 
 @[legal_model] def art34p1Binding : LegalModel (RankCategory → PayRegime) :=
@@ -410,11 +410,11 @@ theorem art34p1_supply_system_iff_conscript (r : RankCategory) :
   FactStatus.and (FactStatus.ofBool (visitTravelExpenseRelativeEligible rel)) meetsConditions
 
 @[legal_source] def sourceArt38p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨38, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 38, "1"⟩
   quotation := "军人享有年休假、探亲假等休息休假的权利。对确因工作需要未休假或者未休满假的，给予经济补偿。"
 
 @[legal_source] def sourceArt38p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨38, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 38, "2"⟩
   quotation := "军人配偶、子女与军人两地分居的，可以前往军人所在部队探亲。军人配偶前往部队探亲的，其所在单位应当按照规定安排假期并保障相应的薪酬待遇，不得因其享受探亲假期而辞退、解聘或者解除劳动关系。符合规定条件的军人配偶、未成年子女和不能独立生活的成年子女的探亲路费，由军人所在部队保障。"
 
 @[legal_model] def art38LeaveAndVisitBinding :
@@ -467,7 +467,7 @@ theorem art38p2_parent_excluded_from_visit_travel_expense (cond : FactStatus) :
   | _ => .negated
 
 @[legal_source] def sourceArt42p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨42, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 42, "1"⟩
   quotation := "军官和符合规定条件的军士，其配偶、未成年子女和不能独立生活的成年子女可以办理随军落户；符合规定条件的军人父母可以按照规定办理随子女落户。夫妻双方均为军人的，其子女可以选择父母中的一方随军落户。"
 
 @[legal_model] def art42p1Binding :
@@ -536,11 +536,11 @@ theorem art42p1_parent_follow_child_hukou_iff (rel : RelativeKind) (cond : FactS
         pensionAndOtherBenefits := true }
 
 @[legal_source] def sourceArt48p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨48, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 48, "2"⟩
   quotation := "军人死亡后被评定为烈士的，国家向烈士遗属颁发烈士证书，保障烈士遗属享受规定的烈士褒扬金、抚恤金和其他待遇。"
 
 @[legal_source] def sourceArt48p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨48, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 48, "3"⟩
   quotation := "军人因公牺牲、病故的，国家向其遗属颁发证书，保障其遗属享受规定的抚恤金和其他待遇。"
 
 @[legal_model] def art48Binding : LegalModel (DeathPensionCategory → DeathPensionSpec) :=
@@ -617,11 +617,11 @@ theorem art48_martyr_commendation_exclusive (c : DeathPensionCategory) :
     preferentialDiscount := FactStatus.and (FactStatus.ofBool eligibleForDiscount) needCondition }
 
 @[legal_source] def sourceArt50p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨50, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 50, "2"⟩
   quotation := "军人家属和烈士、因公牺牲军人、病故军人的遗属，符合规定条件申请保障性住房的，或者居住农村且住房困难的，由当地人民政府优先解决。"
 
 @[legal_source] def sourceArt50p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨50, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 50, "3"⟩
   quotation := "烈士、因公牺牲军人、病故军人的遗属符合前款规定情形的，当地人民政府给予优惠。"
 
 @[legal_model] def art50Binding :
@@ -676,7 +676,7 @@ theorem art50_family_vs_bereaved_housing_split (aff rural : FactStatus) :
   | .bereavedIllness | .servicemember | .disabledServicemember => .negated
 
 @[legal_source] def sourceArt52p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨52, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 52, "2"⟩
   quotation := "军人配偶随军前在机关或者事业单位工作的，由安置地人民政府按照有关规定安排到相应的工作单位；在其他单位工作或者无工作单位的，由安置地人民政府提供就业指导和就业培训，优先协助就业。烈士、因公牺牲军人的遗属和符合规定条件的军人配偶，当地人民政府应当优先安排就业。"
 
 @[legal_model] def art52p2Binding :
@@ -773,7 +773,7 @@ attribute [legal_auxiliary "不具备条件的民营企业不在第53条‘有�
       | none => none
 
 @[legal_source] def sourceArt53p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨53, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 53, "1"⟩
   quotation := "国家鼓励有用工需求的用人单位优先安排随军家属就业。国有企业在新招录职工时，应当按照用工需求的适当比例聘用随军家属；有条件的民营企业在新招录职工时，可以按照用工需求的适当比例聘用随军家属。"
 
 @[legal_model] def art53Binding :
@@ -858,11 +858,11 @@ theorem art53_soe_mandatory_vs_private_non_mandatory (q : Option Bool) :
         fareDiscount := false }
 
 @[legal_source] def sourceArt57p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨57, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 57, "1"⟩
   quotation := "军人、军人家属和烈士、因公牺牲军人、病故军人的遗属，享受参观游览公园、博物馆、纪念馆、展览馆、名胜古迹以及文化和旅游等方面的优先、优惠服务。"
 
 @[legal_source] def sourceArt57p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨57, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 57, "2"⟩
   quotation := "军人免费乘坐市内公共汽车、电车、轮渡和轨道交通工具。军人和烈士、因公牺牲军人、病故军人的遗属，以及与其随同出行的家属，乘坐境内运行的火车、轮船、长途公共汽车以及民航班机享受优先购票、优先乘车（船、机）等服务，残疾军人享受票价优惠。"
 
 @[legal_model] def art57p2Binding :
@@ -952,27 +952,27 @@ theorem art57p2_three_track_split (s : PreferentialSubject) (acc : FactStatus) :
   violatesLawAndCausesHarm
 
 @[legal_source] def sourceArt60p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨60, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 60, "1"⟩
   quotation := "军人、军人家属和烈士、因公牺牲军人、病故军人遗属的合法权益受到侵害的，有权向有关国家机关和军队单位提出申诉、控告。负责受理的国家机关和军队单位，应当依法及时处理，不得推诿、拖延。依法向人民法院提起诉讼的，人民法院应当优先立案、审理和执行，人民检察院可以支持起诉。"
 
 @[legal_source] def sourceArt61p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨61, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 61, "1"⟩
   quotation := "军人、军人家属和烈士、因公牺牲军人、病故军人的遗属维护合法权益遇到困难的，法律援助机构应当依法优先提供法律援助，司法机关应当依法优先提供司法救助。"
 
 @[legal_source] def sourceArt62p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨62, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 62, "1"⟩
   quotation := "侵害军人荣誉、名誉和其他相关合法权益，严重影响军人有效履行职责使命，致使社会公共利益受到损害的，人民检察院可以根据民事诉讼法、行政诉讼法的相关规定提起公益诉讼。"
 
 @[legal_source] def sourceArt66p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨66, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 66, "1"⟩
   quotation := "冒领或者以欺诈、伪造证明材料等手段骗取本法规定的相关荣誉、待遇或者抚恤优待的，由有关部门予以取消，依法给予没收违法所得等行政处罚。"
 
 @[legal_source] def sourceArt67p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨67, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 67, "1"⟩
   quotation := "违反本法规定，侵害军人的合法权益，造成财产损失或者其他损害的，依法承担民事责任。"
 
 @[legal_source] def sourceArt67p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_075", "2021-08-01", ⟨67, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_075", "2021-08-01", 67, "2"⟩
   quotation := "违反本法规定，构成违反治安管理行为的，依法给予治安管理处罚；构成犯罪的，依法追究刑事责任。"
 
 @[legal_model] def art60To67RemediesAndLiabilityBinding :
