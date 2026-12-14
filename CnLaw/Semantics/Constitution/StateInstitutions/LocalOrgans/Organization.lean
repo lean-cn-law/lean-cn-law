@@ -409,6 +409,53 @@ example : grassrootsCommitteeScope localGovernmentType none = .undetermined := b
       ⟨localCongressClass.reading.source,.relatedProvision,"统一人大类别。 "⟩,
       ⟨localGovernmentClass.reading.source,.relatedProvision,"统一政府类别。 "⟩] }, autonomousOrganTypes⟩
 
+/-- “自治机关”是本条赋予相应人大、政府的法定组织角色类别，
+不是当地另行设立的第三个机关。具体角色成员由上面的函数生成。 -/
+@[legal_model] def autonomousOrganRoleType : OrgType := ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩
+
+@[legal_model] def autonomousOrganRole : LegalModel OrgType :=
+  ⟨autonomousOrganTypesBinding.reading,autonomousOrganRoleType⟩
+
+@[legal_model, legal_organization] def autonomousOrganRoleNames : IdentityNames autonomousOrganRole :=
+  ⟨["民族自治地方的自治机关"],by decide,by decide,by decide,true,[]⟩
+
+/-- 组成定义中的地域条件与机关类别分别形成独立投影。完整地域短语
+包含定义关系及所属限制；三种地域共同纳入，不能凭一个类别名称代替。 -/
+@[legal_model] def autonomousOrganAreas : LegalModel (List Unit) :=
+  ⟨autonomousOrganTypesBinding.reading,ethnicAutonomousAreas⟩
+
+@[legal_model] def autonomousOrganAreasMapping : LegalModel.EnumerationMapping autonomousOrganAreas :=
+  ⟨[("是自治区、自治州、自治县的",[.autonomousRegion,.autonomousPrefecture,.autonomousCounty])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def autonomousOrganAreasProjection : LegalModel.EnumerationProjection autonomousOrganAreas :=
+  { relation := .composition, paragraphRelations := [.composition]
+    actor := "民族自治地方的自治机关", prerequisites := []
+    decode := fun text => do
+      let scope ← text.dropSuffix? "人民代表大会和人民政府"
+      autonomousOrganAreasMapping.decode scope.toString
+    auditModelOmissions := true }
+
+@[legal_model] def autonomousOrganMembers : LegalModel (List OrgType) :=
+  ⟨autonomousOrganTypesBinding.reading,autonomousOrganTypes .autonomousRegion⟩
+
+/-- “和”在这里要求两类机关都属于组成范围；不是二选一。
+地域、主体与完整定义原文均已有独立对照，不将整段引文当作单个语义词。 -/
+@[legal_model] def autonomousOrganMembersMapping : LegalModel.EnumerationMapping autonomousOrganMembers :=
+  ⟨[("人民代表大会和人民政府",[localCongressType,localGovernmentType])],
+    by decide,by decide,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def autonomousOrganMemberRefs :
+    OrganizationReferences autonomousOrganMembersMapping := ⟨fun kind => some (.organizationType kind)⟩
+
+@[norm_projection] def autonomousOrganMembersProjection : LegalModel.EnumerationProjection autonomousOrganMembers :=
+  { relation := .composition, paragraphRelations := [.composition]
+    actor := "民族自治地方的自治机关", prerequisites := []
+    decode := fun text => do
+      let members ← text.dropPrefix? "是自治区、自治州、自治县的"
+      autonomousOrganMembersMapping.decode members.toString
+    auditModelOmissions := true }
+
 /-! ## 第30条与第96条：行政区划类别和人大常委会设置边界 -/
 
 /-- 只用第30条明确的相对层级。市、区的具体层级另需有权行政区划证据，

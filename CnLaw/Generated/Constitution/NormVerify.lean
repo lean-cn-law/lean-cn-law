@@ -113,6 +113,8 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",96,0,"1","地方各级人民代表大会是地方国家权力机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[0,10]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",112,0,"1","民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[0,35]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",109,0,"1","县级以上的地方各级人民政府设立审计机关。地方各级审计机关依照法律规定独立行使审计监督权，对本级人民政府和上一级审计机关负责。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[20,28]],"unmappedClauses":[{"start":0,"end":19,"text":"县级以上的地方各级人民政府设立审计机关","mapped":0,"total":19,"ambiguous":false}]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",111,0,"1","城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[28,37],[53,56],[77,81]],"unmappedClauses":[]}
@@ -3617,6 +3619,14 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeScope
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","key":["cn_01_001","2018-03-11",112,0,"1","民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。","List CnLaw.Semantics.Constitution.LocalOrgans.Unit","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganAreas
+    CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganAreasProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","key":["cn_01_001","2018-03-11",111,0,"1","城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。","List CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsSeat","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -3633,12 +3643,28 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.grassrootsClassProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","key":["cn_01_001","2018-03-11",112,0,"1","民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。","CnLaw.Organization.OrgType","subject"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.organizationActorRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganRole
+    CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganRoleNames
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","key":["cn_01_001","2018-03-11",111,0,"1","城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。","List CnLaw.Organization.OrgType","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.LocalOrgans.grassrootsRelationCounterparts
     CnLaw.Semantics.Constitution.LocalOrgans.grassrootsRelationProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","key":["cn_01_001","2018-03-11",112,0,"1","民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganMembers
+    CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganMembersProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","key":["cn_01_001","2018-03-11",111,0,"2","居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。","List CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty","enumeration"]}
