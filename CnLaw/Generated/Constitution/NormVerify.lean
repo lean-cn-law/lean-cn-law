@@ -328,6 +328,12 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",90,0,"1","国务院各部部长、各委员会主任负责本部门的工作；召集和主持部务会议或者委员会会议、委务会议，讨论决定本部门工作的重大问题。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork"],"spans":[[3,7],[8,14],[28,32],[34,39],[40,44]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",124,0,"4","副主任若干人，"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions"],"spans":[[0,6]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",124,0,"5","委员若干人。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions"],"spans":[[0,5]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",124,0,"3","主任，"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions"],"spans":[[0,3]],"unmappedClauses":[]}
+
 section
 /-! Advisory witnesses for the Constitution as amended on 2018-03-11. The snapshot stores
 enumerated powers in one paragraph; each reviewed item's full quotation identifies it. -/
@@ -3962,6 +3968,38 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CouncilAdministration.provincialDivisionBindingReview
     CnLaw.Semantics.Constitution.CouncilAdministration.provincialDivisionBinding
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions","key":["cn_01_001","2018-03-11",124,0,"4","副主任若干人，","List (CnLaw.Semantics.Constitution.SupervisionCommissions.Seat × Option Nat)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionCommissions.deputySeat
+    CnLaw.Semantics.Constitution.SupervisionCommissions.deputySeatProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions","key":["cn_01_001","2018-03-11",124,0,"2","监察委员会由下列人员组成：","List (CnLaw.Semantics.Constitution.SupervisionCommissions.Seat × Option Nat)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionCommissions.commissionComposition
+    CnLaw.Semantics.Constitution.SupervisionCommissions.commissionCompositionProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions","key":["cn_01_001","2018-03-11",124,0,"5","委员若干人。","List (CnLaw.Semantics.Constitution.SupervisionCommissions.Seat × Option Nat)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionCommissions.memberSeat
+    CnLaw.Semantics.Constitution.SupervisionCommissions.memberSeatProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions","key":["cn_01_001","2018-03-11",124,0,"3","主任，","List (CnLaw.Semantics.Constitution.SupervisionCommissions.Seat × Option Nat)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionCommissions.directorSeat
+    CnLaw.Semantics.Constitution.SupervisionCommissions.directorSeatProjection
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)

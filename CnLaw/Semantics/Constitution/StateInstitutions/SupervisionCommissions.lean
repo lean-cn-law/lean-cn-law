@@ -80,6 +80,78 @@ example : amendment.origins? (edition2018.position ⟨124,0⟩ [1]) = some [] �
 example : amendment.successors? (edition2018.position ⟨124,0⟩ [1]) = none ∧
     amendment.successors? { (edition2004.position ⟨124,0⟩ [1]) with sha256 := "wrong" } = none := by decide
 
+/-! ## 第124条第2—5款：监察委员会职务组成
+
+单数“主任”按一席理解；“若干人”未给出确定人数。数量与职务合并映射，
+不能仅核对三个职务名而丢失人数表述。
+-/
+
+@[legal_model, legal_non_action] inductive Seat where
+  | director | deputyDirector | member deriving DecidableEq, Repr
+
+@[legal_model] def commissionComposition : LegalModel (List (Seat × Option Nat)) :=
+  ⟨{ source := constitutionFamily.source .amended2018 124 "2" "监察委员会由下列人员组成："
+     methods := [.literal,.systematic]
+     conclusion := "主任按单数职务读为一席；副主任、委员人数未确定。"
+     scopeNote := "不是实际在任名单，也不从若干推出具体人数。"
+     supporting := [
+       ⟨constitutionFamily.source .amended2018 124 "3" "主任，",.relatedProvision,"主任职务。 "⟩,
+       ⟨constitutionFamily.source .amended2018 124 "4" "副主任若干人，",.relatedProvision,"副主任人数。 "⟩,
+       ⟨constitutionFamily.source .amended2018 124 "5" "委员若干人。",.relatedProvision,"委员人数。 "⟩] },
+   [(.director,some 1),(.deputyDirector,none),(.member,none)]⟩
+
+@[legal_model] def commissionCompositionMapping : LegalModel.EnumerationMapping commissionComposition :=
+  ⟨[("主任，",[(.director,some 1)]),("副主任若干人",[(.deputyDirector,none)]),
+    ("委员若干人",[(.member,none)])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def commissionCompositionProjection : LegalModel.EnumerationProjection commissionComposition :=
+  { relation := .procedure, paragraphRelations := [.procedure], actor := "监察委员会", prerequisites := []
+    decode := fun text => do
+      let initial ← text.dropPrefix? "由"
+      let terms ← initial.toString.dropSuffix? "组成"
+      LegalModel.decodeCoveredClauses "、" (fun token =>
+        commissionCompositionMapping.decode (if token == "主任" then "主任，" else token)) terms.toString
+    auditModelOmissions := true }
+
+@[legal_model] def directorSeat : LegalModel (List (Seat × Option Nat)) :=
+  ⟨{ commissionComposition.reading with source := constitutionFamily.source .amended2018 124 "3" "主任，" },
+   [(.director,some 1)]⟩
+
+@[legal_model] def directorSeatMapping : LegalModel.EnumerationMapping directorSeat :=
+  ⟨[("主任，",[(.director,some 1)])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def directorSeatProjection : LegalModel.EnumerationProjection directorSeat :=
+  { relation := .procedure, paragraphRelations := [.procedure], actor := "监察委员会", prerequisites := []
+    decode := fun text => do
+      let term ← text.dropPrefix? "组成人员包括"
+      directorSeatMapping.decode (if term.toString == "主任" then "主任，" else term.toString) }
+
+@[legal_model] def deputySeat : LegalModel (List (Seat × Option Nat)) :=
+  ⟨{ commissionComposition.reading with source := constitutionFamily.source .amended2018 124 "4" "副主任若干人，" },
+   [(.deputyDirector,none)]⟩
+
+@[legal_model] def deputySeatMapping : LegalModel.EnumerationMapping deputySeat :=
+  ⟨[("副主任若干人",[(.deputyDirector,none)])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def deputySeatProjection : LegalModel.EnumerationProjection deputySeat :=
+  { relation := .procedure, paragraphRelations := [.procedure], actor := "监察委员会", prerequisites := []
+    decode := fun text => do
+      let term ← text.dropPrefix? "组成人员包括"
+      deputySeatMapping.decode (term.toString) }
+
+@[legal_model] def memberSeat : LegalModel (List (Seat × Option Nat)) :=
+  ⟨{ commissionComposition.reading with source := constitutionFamily.source .amended2018 124 "5" "委员若干人。" },
+   [(.member,none)]⟩
+
+@[legal_model] def memberSeatMapping : LegalModel.EnumerationMapping memberSeat :=
+  ⟨[("委员若干人",[(.member,none)])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def memberSeatProjection : LegalModel.EnumerationProjection memberSeat :=
+  { relation := .procedure, paragraphRelations := [.procedure], actor := "监察委员会", prerequisites := []
+    decode := fun text => do
+      let term ← text.dropPrefix? "组成人员包括"
+      memberSeatMapping.decode (term.toString) }
+
 /-! ## 第124条第6款：主任届期及连任限制 -/
 
 /-- 第124条：国家和地方各级主任的每届任期与本级人大届期相同；仅国家监察委员会
