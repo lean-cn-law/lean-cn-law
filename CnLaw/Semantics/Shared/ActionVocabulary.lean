@@ -15,7 +15,7 @@ namespace CnLaw.Semantics.Shared.ActionVocabulary
 inductive Action where
   | examine | approve | change | revoke | decide | prescribe
   | elect | appoint | remove | nominate | submit | file | enact | amend | supplement
-  | publish | issue | interpret | supervise | implement | lead | manage | assign
+  | publish | sign | issue | interpret | supervise | implement | lead | manage | assign
   | divide | prepare | execute | protect | guarantee | represent | conduct
   | receive | dispatch | recall | announce | mobilize | pardon | succeed | actTemporarily
   | preside | convene | assist | beResponsible | report | research | deliberate | draft
