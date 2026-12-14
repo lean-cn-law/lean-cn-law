@@ -25,11 +25,11 @@ open CnLaw CnLaw.Organization
 /-! ## 一、地域适用范围（第2条第2款、第61条） -/
 
 @[legal_source] def srcArt2p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_023", "2023-04-26", ⟨2, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_07_023", "2023-04-26", 2, "2"⟩
   quotation := "本法所称青藏高原，是指西藏自治区、青海省的全部行政区域和新疆维吾尔自治区、四川省、甘肃省、云南省的相关县级行政区域。"
 
 @[legal_source] def srcArt61 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_023", "2023-04-26", ⟨61, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_023", "2023-04-26", 61, "1"⟩
   quotation := "本法第二条第二款规定的相关县级行政区域，由国务院授权的部门确定。"
 
 /-- 《青藏高原生态保护法》第2条第2款列举的六省区与范围外省级行政区分类。 -/
@@ -103,11 +103,11 @@ theorem outside_province_negated (d : FactStatus) :
 /-! ## 二、河道、湖泊水域和岸线违法利用、占用与逾期代履行（第21条第2款、第55条） -/
 
 @[legal_source] def srcArt21p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_023", "2023-04-26", ⟨21, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_07_023", "2023-04-26", 21, "2"⟩
   quotation := "青藏高原河道、湖泊管理范围由有关县级以上地方人民政府依法科学划定并公布。禁止违法利用、占用青藏高原河道、湖泊水域和岸线。"
 
 @[legal_source] def srcArt55 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_023", "2023-04-26", ⟨55, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_023", "2023-04-26", 55, "1"⟩
   quotation := "违反本法规定，利用、占用青藏高原河道、湖泊水域和岸线的，由县级以上人民政府水行政主管部门责令停止违法行为，限期拆除并恢复原状，处五万元以上五十万元以下罚款；逾期不拆除或者不恢复原状的，强制拆除或者代为恢复原状，所需费用由违法者承担。"
 
 /-- 第55条法定罚款区间：5万元（`5_000_000` 分）以上 50万元（`50_000_000` 分）以下（含本数）。 -/
@@ -157,11 +157,11 @@ theorem art55_demolished_without_restore_triggers :
 /-! ## 三、新建小水电项目禁令、双法定例外与总投资额比例罚款（第45条第2款、第57条） -/
 
 @[legal_source] def srcArt45p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_023", "2023-04-26", ⟨45, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_07_023", "2023-04-26", 45, "2"⟩
   quotation := "除保障居民用电和巩固边防需要外，禁止在青藏高原新建小水电项目。"
 
 @[legal_source] def srcArt57 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_023", "2023-04-26", ⟨57, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_023", "2023-04-26", 57, "1"⟩
   quotation := "违反本法规定，建设单位新建小水电项目的，由县级以上地方人民政府责令停止建设，根据违法情节和危害后果，责令恢复原状，处建设项目总投资额百分之一以上百分之五以下罚款。"
 
 /-- 第45条第2款新建小水电项目禁令判定：
@@ -228,11 +228,11 @@ theorem art57_sub20_fen_no_positive_fine (inv fine : Nat) (hInv : inv < 20) (hPo
 /-! ## 四、旅游与山地户外运动随意倾倒、抛撒生活垃圾（第46条第4款、第58条） -/
 
 @[legal_source] def srcArt46p4 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_023", "2023-04-26", ⟨46, 0⟩, "4"⟩
+  provision := ⟨.registered "cn_07_023", "2023-04-26", 46, "4"⟩
   quotation := "组织或者参加青藏高原旅游、山地户外运动等活动，应当自行带走产生的垃圾或者在指定地点投放；禁止随意倾倒、抛撒生活垃圾。"
 
 @[legal_source] def srcArt58 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_023", "2023-04-26", ⟨58, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_023", "2023-04-26", 58, "1"⟩
   quotation := "违反本法规定，在旅游、山地户外运动中随意倾倒、抛撒生活垃圾的，由环境卫生主管部门或者县级以上地方人民政府指定的部门责令改正，对个人处一百元以上五百元以下罚款，情节严重的，处五百元以上一万元以下罚款；对单位处五万元以上五十万元以下罚款。"
 
 /-- 第58条区分的两类违法行为主体：个人与单位。 -/
@@ -307,7 +307,7 @@ theorem art58_unit_min_strictly_above_individual_max (s1 s2 : Bool) (fInd fUnit 
 /-! ## 五、七类法定从重处罚情形（第54条） -/
 
 @[legal_source] def srcArt54 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_023", "2023-04-26", ⟨54, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_023", "2023-04-26", 54, "1"⟩
   quotation := "违反本法规定，在青藏高原有下列行为之一的，依照有关法律法规的规定从重处罚：（一）在国家公园内从事资源开发利用活动造成生态破坏；（二）在星宿海、扎陵湖、鄂陵湖、若尔盖等泥炭沼泽湿地开采泥炭或者开（围）垦、排干自然湿地；（三）在水土流失严重、生态脆弱的区域开展可能造成水土流失的生产建设活动；（四）采集或者采伐国家重点保护的天然种质资源；（五）擅自引进、释放或者丢弃外来物种；（六）破坏自然景观或者草原植被；（七）猎捕、采集国家或者地方重点保护野生动植物。"
 
 /-- 第54条明列的七项从重处罚违法情形。 -/
