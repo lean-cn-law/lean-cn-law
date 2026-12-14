@@ -1,5 +1,6 @@
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Shared.ActionVocabulary
+import CnLaw.Kernel.VotingThreshold
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
 
@@ -115,5 +116,129 @@ motion 决定严格或包含等号的门槛；actor 须为全国人大，yes 不
       | .enactBasicLaw => [.enact]
       | .amendBasicLaw => [.amend])
 
+
+/-! ## 第62条第1—3项的实际职权记录与第64条两种表决范围 -/
+open CnLaw.LegalModel
+open CnLaw.VotingThreshold
+
+@[legal_model] def constitutionalAmendmentPower : CnLaw.LegalModel (List Function) :=
+  ⟨legislativeFunctionsModelBinding.reading,[.amendConstitution]⟩
+
+@[legal_model] def constitutionalAmendmentPowerMapping : EnumerationMapping constitutionalAmendmentPower :=
+  { entries := [("修改宪法",[.amendConstitution])] }
+
+@[norm_projection] def constitutionalAmendmentPowerProjection : EnumerationProjection constitutionalAmendmentPower :=
+  { relation := .authority,actor := "全国人民代表大会",prerequisites := []
+    decode := constitutionalAmendmentPowerMapping.decode }
+
+@[legal_model] def superviseConstitutionImplementation : CnLaw.LegalModel (List Function) :=
+  ⟨{ source := constitutionFamily.source .amended2018 62 "1.2" "（二）监督宪法的实施；"
+     methods := [.literal],conclusion := "全国人大监督宪法实施。"
+     scopeNote := "不排除第67条另授予常委会的监督权。" },[.superviseImplementation]⟩
+
+@[legal_model] def superviseConstitutionImplementationMapping : EnumerationMapping superviseConstitutionImplementation :=
+  { entries := [("监督宪法的实施",[.superviseImplementation])] }
+
+@[norm_projection] def superviseConstitutionImplementationProjection : EnumerationProjection superviseConstitutionImplementation :=
+  { relation := .authority,actor := "全国人民代表大会",prerequisites := []
+    decode := superviseConstitutionImplementationMapping.decode }
+
+/-- 其他基本法律仍须属于基本法律；不由兜底词自动认定某一普通法律应
+由全国人大制定。实际基本法律性质可能须独立认定。 -/
+@[legal_model, legal_non_action] inductive BasicLawClass where
+  | criminal | civil | stateInstitutions | otherBasicLaw
+  deriving DecidableEq
+
+@[legal_model] def basicLegislationPowers : CnLaw.LegalModel (List (Function × BasicLawClass)) :=
+  ⟨{ source := constitutionFamily.source .amended2018 62 "1.3" "（三）制定和修改刑事、民事、国家机构的和其他的基本法律；"
+     methods := [.literal],conclusion := "全国人大制定及修改所列基本法律，其他基本法律保留其法定范围。"
+     scopeNote := "基本法律性质另查，不把兜底等同于任何法律。" },
+    ([BasicLawClass.criminal,.civil,.stateInstitutions,.otherBasicLaw]).flatMap
+      (fun target => [(Function.enactBasicLaw,target),(.amendBasicLaw,target)])⟩
+
+@[legal_model] def basicLegislationMapping : EnumerationMapping basicLegislationPowers :=
+  { entries := [("制定和修改刑事、民事、国家机构的和其他的基本法律",
+    [(.enactBasicLaw,.criminal),(.amendBasicLaw,.criminal),(.enactBasicLaw,.civil),(.amendBasicLaw,.civil),
+     (.enactBasicLaw,.stateInstitutions),(.amendBasicLaw,.stateInstitutions),(.enactBasicLaw,.otherBasicLaw),(.amendBasicLaw,.otherBasicLaw)])] }
+
+@[norm_projection] def basicLegislationProjection : EnumerationProjection basicLegislationPowers :=
+  { relation := .authority,actor := "全国人民代表大会",prerequisites := [],auditModelOmissions := true
+    decode := basicLegislationMapping.decode }
+
+/-- 第62条的统领句确定各项共同机关及职权性质，子项须分别核验。 -/
+@[legal_model] def congressPowerIntroduction : CnLaw.LegalModel (List OrgId) :=
+  ⟨{ source := constitutionFamily.source .amended2018 62 "1" "全国人民代表大会行使下列职权："
+     methods := [.literal],conclusion := "各编号项共同的权能行使主体为全国人大。"
+     scopeNote := "具体职权及条件来自各项，不由总句推出其他权限。" },[npcOrgId]⟩
+
+@[legal_model] def congressPowerIntroductionMapping : EnumerationMapping congressPowerIntroduction :=
+  { entries := [("全国人民代表大会行使下列职权",[npcOrgId])] }
+
+@[legal_model, legal_organization_use] def congressPowerIntroductionRefs : OrganizationReferences congressPowerIntroductionMapping :=
+  ⟨fun organ => some (.organization organ)⟩
+
+@[norm_projection] def congressPowerIntroductionProjection : EnumerationProjection congressPowerIntroduction :=
+  { relation := .authority,actor := "全国人民代表大会",prerequisites := [],introductionSuffix := some "行使下列职权："
+    decode := fun text => do
+      let phrase ← text.dropSuffix? "："
+      congressPowerIntroductionMapping.decode phrase.toString }
+
+/-! ### 第64条：分别核验修宪提议、普通议案赞成票及真实 Norm 漏抽
+使用共享比例值表达法定门槛，现有 adoptedByVote 仍为独立的全体代表
+赞成票判断，不引入出席门槛或任何人数扣减。 -/
+
+@[legal_model, legal_non_action] inductive AmendmentProposer where
+  | standingCommittee | deputies (ratio : RatioThreshold)
+  deriving DecidableEq
+
+@[legal_model] def amendmentProposerAlternatives : CnLaw.LegalModel (List AmendmentProposer) :=
+  ⟨amendmentProposalModelBinding.reading,[.standingCommittee,.deputies ⟨1,5,.atLeast⟩]⟩
+
+@[legal_model] def amendmentProposerMapping : EnumerationMapping amendmentProposerAlternatives :=
+  { entries := [("宪法的修改，由全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表提议",
+    [.standingCommittee,.deputies ⟨1,5,.atLeast⟩])]
+    termsPresent := by simp }
+
+@[norm_projection] def amendmentProposerProjection : EnumerationProjection amendmentProposerAlternatives :=
+  { relation := .procedure,focus := .subject "提议修改宪法",prerequisites := [],quantityConstraint := some "五分之一以上"
+    auditModelOmissions := true,decode := fun text => amendmentProposerMapping.decode ("宪法的修改，由" ++ text ++ "提议") }
+
+/-- 第64条赞成票的法定比例，基数为全体代表。共享计算本身没有法律
+分母；这里约定基数恰为全体法定代表数，不能扣减或换成出席人数。 -/
+@[legal_model] def adoptionThreshold : Motion → RatioThreshold
+  | .constitutionalAmendment => atLeastTwoThirds
+  | .lawOrOtherBill => strictHalf
+
+@[legal_model] def adoptionThresholdBinding : CnLaw.LegalModel (Motion → RatioThreshold) :=
+  ⟨adoptionVoteModelBinding.reading,adoptionThreshold⟩
+
+theorem adoptedByVote_matches_threshold (motion : Motion) (actor : OrgId) (yes total : Nat) :
+    adoptedByVote motion actor yes total =
+      (some actor == orgIdOfBody .npc && total > 0 && yes ≤ total &&
+        (adoptionThreshold motion).meets yes total) := by
+  cases motion <;> simp [adoptedByVote,adoptionThreshold,atLeastTwoThirds,strictHalf,RatioThreshold.meets] <;> rfl
+
+@[legal_model] def ordinaryMotionVote : CnLaw.LegalModel (List (Motion × RatioThreshold)) :=
+  ⟨{ source := constitutionFamily.source .amended2018 64 "2" "法律和其他议案由全国人民代表大会以全体代表的过半数通过。"
+     methods := [.literal],conclusion := "法律和其他议案须全体代表过半数通过。"
+     scopeNote := "严格超过一半，不含出席人数门槛，不以实到人数替代全体。" },
+    [(.lawOrOtherBill,adoptionThreshold .lawOrOtherBill)]⟩
+
+@[legal_model] def ordinaryMotionVoteMapping : EnumerationMapping ordinaryMotionVote :=
+  { entries := [("法律和其他议案由全国人民代表大会以全体代表的过半数通过",[(.lawOrOtherBill,⟨1,2,.strictlyMore⟩)])] }
+
+@[norm_projection] def ordinaryMotionVoteProjection : EnumerationProjection ordinaryMotionVote :=
+  { relation := .procedure,actor := "全国人民代表大会",prerequisites := [],quantityConstraint := some "过半数"
+    decode := fun text => do
+      guard (text == "以全体代表的过半数通过法律和其他议案")
+      ordinaryMotionVoteMapping.decode "法律和其他议案由全国人民代表大会以全体代表的过半数通过" }
+
+/-- 修宪通过门槛虽在真实引句中明示，当前实际抽取只给出提议路径。
+保留独立法源与比例映射，不能用提议投影替代表决通过核验。 -/
+@[legal_model] def constitutionalAmendmentVote : CnLaw.LegalModel (List (Motion × RatioThreshold)) :=
+  ⟨adoptionThresholdBinding.reading,[(.constitutionalAmendment,adoptionThreshold .constitutionalAmendment)]⟩
+
+@[legal_model] def constitutionalAmendmentVoteMapping : EnumerationMapping constitutionalAmendmentVote :=
+  { entries := [("并由全国人民代表大会以全体代表的三分之二以上的多数通过",[(.constitutionalAmendment,⟨2,3,.atLeast⟩)])] }
 
 end CnLaw.Semantics.Constitution.LegislativePowers

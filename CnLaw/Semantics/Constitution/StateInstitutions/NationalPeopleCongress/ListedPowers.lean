@@ -210,4 +210,19 @@ basis 是针对具体 matter 的外部依据评估；即使机关为人大，缺
   { relation := .authority, actor := "全国人民代表大会"
     prerequisites := [], decode := listedSentencePairs }
 
+/-- 第16项是真正开放的其他职权依据：某事项是否应由最高国家权力机关
+行使须独立确认，不将本项当作自授权或任意决定权。 -/
+@[legal_model, legal_non_action] inductive ResidualPowerBasis where
+  | highestStatePowerOrganMatter deriving DecidableEq
+
+@[legal_model] def residualPowerScope : CnLaw.LegalModel (List ResidualPowerBasis) :=
+  ⟨residualPowerModelBinding.reading,[.highestStatePowerOrganMatter]⟩
+
+@[legal_model] def residualPowerScopeMapping : CnLaw.LegalModel.EnumerationMapping residualPowerScope :=
+  { entries := [("应当由最高国家权力机关行使的其他职权",[.highestStatePowerOrganMatter])] }
+
+@[norm_projection] def residualPowerScopeProjection : CnLaw.LegalModel.EnumerationProjection residualPowerScope :=
+  { relation := .authority,actor := "全国人民代表大会",prerequisites := []
+    decode := residualPowerScopeMapping.decode }
+
 end CnLaw.Semantics.Constitution.ListedPowers
