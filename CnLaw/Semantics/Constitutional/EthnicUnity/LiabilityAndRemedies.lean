@@ -1,4 +1,4 @@
-import CnLaw.Kernel.DatedReference
+import CnLaw.Generated.ValidityEvents
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Shared.ActionVocabulary
 
@@ -25,52 +25,52 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 -/
 namespace CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies
 
-open CnLaw CnLaw.DatedReference
+open CnLaw CnLaw.TemporalValidity
 open CnLaw.LawSource (SourceText)
 
 /-! ## 一、第65条：施行日期边界（2026年7月1日） -/
 
 @[legal_source] def art65Source : SourceText where
-  provision := ⟨.registered "cn_02_055", "2026-03-12", ⟨65, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_055", "2026-03-12", 65, "1"⟩
   quotation := "本法自2026年7月1日起施行。"
 
-/-- 第65条规定的施行日期（`YYYYMMDD` 格式：`20260701`）。 -/
-@[legal_model] def effectiveDay : Day := 20260701
+@[legal_model, legal_validity_event] def art65EffectiveModel : LegalModel Directive := LegalModel.validity
+  { source := art65Source, methods := [.literal]
+    conclusion := "本法自2026年7月1日起施行，施行日当日及之后落入本法时间效力范围，施行日前不适用本法。"
+    scopeNote := "仅判定公历日期与施行日的先后关系，不涉及跨法溯及力或过渡安排。"
+    assumptions := ["输入日期为已校验合法的 YYYYMMDD 编码自然数。"]
+    externalFacts := ["案涉行为或事项发生的实际公历日期。"] }
+  Generated.ValidityEvents.review_cn_02_055_2026_03_12_65_1 rfl
 
+/-- 第65条规定的施行日期（`YYYYMMDD` 格式：`20260701`）。 -/
+@[legal_auxiliary "投影已登记的唯一施行事件日期"] def effectiveDay : Day :=
+  (art65EffectiveModel.expected.effects[0]'(by decide)).day
 /-- 判定某一公历日期是否已进入本法施行期间（含施行当日 `2026-07-01`）。 -/
-@[legal_model] def inForceOn (day : Day) : Bool :=
+@[legal_auxiliary "仅比较登记事件日期与输入日历键，供边界回归使用"] def inForceOn (day : Day) : Bool :=
   decide (effectiveDay ≤ day)
 
-@[legal_model] def art65EffectiveModel : LegalModel (Day → Bool) :=
-  ⟨{ source := art65Source
-     methods := [.literal]
-     conclusion := "本法自2026年7月1日起施行，施行日当日及之后落入本法时间效力范围，施行日前不适用本法。"
-     scopeNote := "仅判定公历日期与施行日的先后关系，不涉及跨法溯及力或过渡安排。"
-     assumptions := ["输入日期为已校验合法的 YYYYMMDD 编码自然数。"]
-     externalFacts := ["案涉行为或事项发生的实际公历日期。"] }, inForceOn⟩
-
 /-- 全称边界：行为日落入本法施行期间，当且仅当日历键不早于 `20260701`。 -/
-theorem art65_inForce_iff (day : Day) :
+@[legal_auxiliary "验证登记日期投影的布尔比较与自然数次序等价"] theorem art65_inForce_iff (day : Day) :
     inForceOn day = true ↔ 20260701 ≤ day := by
   simp [inForceOn, effectiveDay]
   exact decide_eq_true_iff
 
 /-- 临界日检验：施行前一日 `2026-06-30` 尚未施行，施行当日 `2026-07-01` 已施行。 -/
-theorem art65_eve_not_inForce :
+@[legal_auxiliary "核对登记事件日期投影在相邻两日的计算结果"] theorem art65_eve_not_inForce :
     inForceOn 20260630 = false ∧ inForceOn 20260701 = true := by
   decide
 
-example : art65EffectiveModel.expected 20260630 = false := by decide
-example : art65EffectiveModel.expected 20260701 = true := by decide
+example : inForceOn 20260630 = false := by decide
+example : inForceOn 20260701 = true := by decide
 
 /-! ## 二、第31条第2款与第61条：网络运营者管理义务及法律责任 -/
 
 @[legal_source] def art31p1Source : SourceText where
-  provision := ⟨.registered "cn_02_055", "2026-03-12", ⟨31, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_055", "2026-03-12", 31, "1"⟩
   quotation := "国家支持利用互联网、大数据、人工智能等现代技术手段开展交流活动，鼓励和引导网络产品、服务的提供者制作、传播体现中华民族大团结的作品和信息，营造有利于铸牢中华民族共同体意识的和谐网络环境。任何组织和个人不得以文字、图片和音视频等方式，制作和传播含有民族仇恨、民族歧视等破坏民族团结进步内容的信息。"
 
 @[legal_source] def art31p2Source : SourceText where
-  provision := ⟨.registered "cn_02_055", "2026-03-12", ⟨31, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_055", "2026-03-12", 31, "2"⟩
   quotation := "网络运营者应当加强对其用户发布的信息的管理，发现含有前款规定的破坏民族团结进步内容的信息的，应当依法立即停止传输该信息，采取消除等处置措施，防止信息扩散，保存有关记录，并向有关主管部门报告。"
 
 /-- 第31条第2款明列的网络运营者发现违法信息后的五项处置义务类别。 -/
@@ -147,7 +147,7 @@ example : art31DutyComplianceModel.expected ⟨true, true, true, true, true, fal
 example : art31DutyComplianceModel.expected ⟨false, false, false, false, false, false⟩ = true := by decide
 
 @[legal_source] def art61Source : SourceText where
-  provision := ⟨.registered "cn_02_055", "2026-03-12", ⟨61, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_055", "2026-03-12", 61, "1"⟩
   quotation := "网络运营者违反本法规定，未履行管理责任的，由网信、电信、公安、国家安全、新闻出版、广播电视等有关主管部门按照职责责令改正；拒不改正或者情节严重的，依法给予处罚。"
 
 /-- 第61条明列的六类网络管理有关主管部门（条文另含“等有关主管部门”开放兜底）。 -/
@@ -238,11 +238,11 @@ example : art61Model.expected ⟨⟨true, true, true, true, true, false⟩, fals
 /-! ## 三、第54条：公民投诉举报检举权与检察公益诉讼 -/
 
 @[legal_source] def art54p1Source : SourceText where
-  provision := ⟨.registered "cn_02_055", "2026-03-12", ⟨54, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_055", "2026-03-12", 54, "1"⟩
   quotation := "公民对破坏民族团结进步的行为有权进行投诉和举报，对国家机关及其工作人员不履行或者不正确履行铸牢中华民族共同体意识、促进民族团结进步法定职责的行为有权进行检举。"
 
 @[legal_source] def art54p2Source : SourceText where
-  provision := ⟨.registered "cn_02_055", "2026-03-12", ⟨54, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_055", "2026-03-12", 54, "2"⟩
   quotation := "违反本法规定，破坏民族团结进步，损害国家利益或者社会公共利益的，人民检察院可以依法提起公益诉讼。"
 
 /-- 第54条第1款区分的两类公民监督渠道。 -/
@@ -326,7 +326,7 @@ example : art54PilModel.expected ⟨true, true, false, false⟩ = false := by de
 /-! ## 四、第57条：国家机关及其工作人员法律责任 -/
 
 @[legal_source] def art57Source : SourceText where
-  provision := ⟨.registered "cn_02_055", "2026-03-12", ⟨57, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_055", "2026-03-12", 57, "1"⟩
   quotation := "国家机关及其工作人员不履行或者不正确履行本法规定职责的，或者对本法第五十八条、第五十九条、第六十条、第六十一条规定的违法行为未及时予以制止并依法予以处理的，由其主管部门或者有关机关责令改正；造成不良后果或者影响的，对负有责任的领导人员和直接责任人员依法给予处分；构成犯罪的，依法追究刑事责任。"
 
 /-- 第57条第二分支明列转致的四个违法行为条款，另设辅助构造子用于刻画未明列条款（如第62、63条）的文本边界。 -/
@@ -419,7 +419,7 @@ example : art57Model.expected ⟨true, false, .otherArticle, true, true⟩ = som
 /-! ## 五、第58条：破坏民族团结进步的一般法律责任 -/
 
 @[legal_source] def art58Source : SourceText where
-  provision := ⟨.registered "cn_02_055", "2026-03-12", ⟨58, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_055", "2026-03-12", 58, "1"⟩
   quotation := "任何组织和个人违反本法有关规定，破坏民族团结进步的，由县级以上人民政府有关部门按照职责及时予以制止、责令改正，并依法给予处罚。构成违反治安管理行为的，由公安机关依法给予治安管理处罚；构成犯罪的，依法追究刑事责任。"
 
 /-- 第58条责任评估事实。 -/
@@ -475,7 +475,7 @@ example : art58Model.expected ⟨true, true, false, true, false⟩ = some ⟨fal
 /-! ## 六、第59条：以民族身份为由实施歧视的法律责任与特别法优先 -/
 
 @[legal_source] def art59Source : SourceText where
-  provision := ⟨.registered "cn_02_055", "2026-03-12", ⟨59, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_055", "2026-03-12", 59, "1"⟩
   quotation := "任何组织和个人以民族身份为由实施就业歧视、拒绝提供商品或者服务，或者实施法律法规禁止的其他歧视行为的，由县级以上民族工作、人力资源和社会保障、市场监管等有关部门按照职责责令改正；造成不良后果或者影响的，予以警告或者通报批评。法律法规另有处罚规定的，从其规定。"
 
 /-- 第59条明列的以民族身份为由实施的歧视行为类型。 -/
@@ -586,7 +586,7 @@ example : art59Model.expected ⟨false, .employmentDiscrimination, true, true, f
 /-! ## 七、第60条：社会组织未及时制止本单位内破坏行为的责任及不对称边界 -/
 
 @[legal_source] def art60Source : SourceText where
-  provision := ⟨.registered "cn_02_055", "2026-03-12", ⟨60, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_055", "2026-03-12", 60, "1"⟩
   quotation := "社会团体、企业事业组织和其他社会组织对在本单位内发生的破坏民族团结进步的行为，应当及时予以制止；未及时制止，造成不良后果或者影响的，由上级机关或者有关主管部门予以警告或者通报批评，并对直接负责的主管人员和其他直接责任人员依法追究法律责任。"
 
 /-- 第60条明列的单位主体类别。 -/
@@ -667,11 +667,11 @@ example : art60Model.expected ⟨.socialGroup, true, true, false⟩ = none := by
 /-! ## 八、第62条：暴恐、民族分裂、宗教极端活动刑事责任及非罪衔接边界 -/
 
 @[legal_source] def art62p1Source : SourceText where
-  provision := ⟨.registered "cn_02_055", "2026-03-12", ⟨62, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_055", "2026-03-12", 62, "1"⟩
   quotation := "组织、策划、实施暴力恐怖活动、民族分裂活动或者宗教极端活动，构成犯罪的，依法追究刑事责任。"
 
 @[legal_source] def art62p2Source : SourceText where
-  provision := ⟨.registered "cn_02_055", "2026-03-12", ⟨62, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_055", "2026-03-12", 62, "2"⟩
   quotation := "煽动或者资助实施前款行为，构成犯罪的，依法追究刑事责任。"
 
 /-- 第62条第1款明列的三类严重违法犯罪活动类别。 -/
@@ -780,7 +780,7 @@ example : art62Model.expected ⟨.finance, .violentTerrorism, false⟩ = false :
 /-! ## 九、第63条：境外组织和个人的域外法律责任 -/
 
 @[legal_source] def art63Source : SourceText where
-  provision := ⟨.registered "cn_02_055", "2026-03-12", ⟨63, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_055", "2026-03-12", 63, "1"⟩
   quotation := "中华人民共和国境外的组织和个人，针对中华人民共和国实施破坏民族团结进步、制造民族分裂行为的，依法追究法律责任。"
 
 /-- 第63条域外追责事实输入。 -/
@@ -816,7 +816,7 @@ example : art63Model.expected ⟨true, false, true, true⟩ = false := by decide
 /-! ## 十、第64条：促进民族团结进步的地方性法规制定权 -/
 
 @[legal_source] def art64Source : SourceText where
-  provision := ⟨.registered "cn_02_055", "2026-03-12", ⟨64, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_055", "2026-03-12", 64, "1"⟩
   quotation := "省、自治区、直辖市和设区的市、自治州人民代表大会及其常务委员会，可以结合当地实际情况，制定促进民族团结进步的地方性法规。"
 
 /-- 第64条明列有权制定促进民族团结进步地方性法规的地方层级，另设辅助构造子用于对比未授权层级。 -/
