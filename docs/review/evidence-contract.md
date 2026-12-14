@@ -1,10 +1,10 @@
 # 共享证据对接规格与验收样例
 
-[T02.1](https://github.com/lean-cn-law/lean-cn-law/issues/1966) 约定如何从证明或机器发现找到争点，以及如何从一句批注回到当时的依据。下文区分已有校验与拟议验收，自动导入和影响分析仍待实现。
+[T02.1](https://github.com/lean-cn-law/lean-cn-law/issues/1966) 约定如何从证明或机器发现找到争点，以及如何从一句批注回到当时的依据。下文区分已有校验与拟议验收，自动导入与跨专题影响反查不在本规格的实现范围内。
 
 ## 一、共用证据与字段责任
 
-共用证据是保留原材料并建立双向引用。证明成立、法源与模型对照、人工解释意见分别记录。同一审阅目标可对应多份证据；题号不是总身份，`ReviewVote` 汇总不能反推个人意见。
+共用证据是保留原材料并建立双向引用。证明成立、法源与模型对照、人工解释意见分别记录。同一审阅目标可对应多份证据；题号只定位题包，`ReviewVote` 汇总不能反推个人意见。
 
 复用[审阅接口](../../CnLaw/Kernel/InterpretationReview.lean)、[适配器](../../CnLawNormVerify/Adapter.lean)与[T01校验器](../../scripts/review_points.py)，不另造 schema。
 
@@ -55,7 +55,7 @@ T01 严格检查字段集合，不接受额外的审阅目标、证明或授权�
 
 偏移从零起按 Unicode 码点计算。选区匹配只证明题内定位正确。
 
-在原题仍唯一可领且题包同版的前提下，运行：
+在原题仍能唯一定位且题包同版的前提下，运行：
 
     python scripts/review_points.py scripts/tests/fixtures/review_points/points.json scripts/tests/fixtures/review_points/records.jsonl --allow-demo
 
@@ -71,18 +71,18 @@ T01 严格检查字段集合，不接受额外的审阅目标、证明或授权�
 | 把第二条人工修订的 `revision` 从2改为3 | T01 拒绝修订断号 |
 | 保持题号、题键、语料版和争点内容不变，只改变定理依赖的模型前提 | 原记录仍可按原证据回放；不得计入新证据版本的已审统计 |
 
-最后一行是对接层预期，T01 不读取模型前提，不能独立保证。修订链按 `(point_id,kind,actor,round)` 区分；覆盖两争点不等于两争点均经人工复核。若同时改动争点标识与摘要使格式自洽，T01 也不能证明批注归因正确，仍须核对原话及关联。
+最后一行是对接层预期，T01 不读取模型前提，不能独立保证。修订链按 `(point_id,kind,actor,round)` 区分；覆盖两争点不等于两争点均经人工复核。将两条人工修订的标识与摘要一起换成第二争点的合法值，保持原话不动，T01 仍可通过。对接时必须返回原始批注核对归属，不能把格式校验当作内容确认。
 
 ## 四、宪法第 111 条：构造场景与真实诊断分开
 
 “遗漏‘等’”与“职责归属”是两个待核问题。本例未绑定真实快照、抽取记录和诊断产物，也未匹配可信题包。
 
-下表仅构造接口输入。设测试者提供合成快照 `S`、条号 `a`、路径 `p`，审核版本 `r` 非空；`P` 是由这些值组成的合成法源位置。它们不冒充第 111 条真实材料。
+下表仅构造接口输入。设测试者提供合成快照 `S`、条号 `a`、路径 `p`，审核版本 `r` 非空；合成法源位置 `P = ⟨.registered S.law, S.edition, a, p⟩`，审核版本另传。它们不冒充第 111 条真实材料。
 
 | 构造输入 | 按代码预期 |
 | --- | --- |
 | 覆盖缺口示例：行的 `path=p`、`quote="synthetic"`、`coverage=.quotationOnly`；调用 `RecordCoverageRow.reviewTarget?`，传入 `S,a,r` | 返回 `some`；发现标识为 `norm-coverage:quotation-only:synthetic`，无关联 Reading |
-| 投影分歧示例：`.structuredDivergence`、`P`、`readingId="fixture-reading"`、`projectionId="fixture-duties"`、`r` | 返回 `some`；发现标识为 `"norm-projection:fixture-duties:" ++ reprStr diagnosis`，关联所传 readingId |
+| 调用 `ProjectionDiagnosis.reviewTarget?`：`.structuredDivergence`、`P`、`readingId="fixture-reading"`、`projectionId="fixture-duties"`、`r` | 返回 `some`；发现标识为 `"norm-projection:fixture-duties:" ++ reprStr diagnosis`，关联所传 readingId |
 | 投影改为 `.agrees`；覆盖改为 `.enumerationProjection`；或任一审核版本为空 | 分别返回 `none`，须区分“本接口不产发现”和“缺审核版本” |
 
 只有引句不等于已检出漏字，投影分歧也不能直接定性为职责误归。发现标识可能重复，例如同一路径存在两条相同引句，须保留原始行定位，不能单独用标识去重。覆盖构造器没有调用 `structuredEvidence?` 核实行的来源；后者也仅在同条、同路径、已读且引句唯一时返回 Norm。`some` 不保证标识或来源有效，`none` 不代表原文完整覆盖。
