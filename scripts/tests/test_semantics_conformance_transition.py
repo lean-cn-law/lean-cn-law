@@ -14,6 +14,18 @@ import check_semantics_conformance as conformance
 
 
 class SemanticsConformanceTransitionTests(unittest.TestCase):
+    def test_module_build_batches_preserve_all_imports_and_platform_budget(self):
+        modules = [f"CnLaw.Semantics.Economic.Fixture{i}" for i in range(900)]
+        self.assertEqual(conformance.module_build_batches(modules, platform="posix"), [modules])
+        windows = conformance.module_build_batches(modules, platform="nt")
+        self.assertEqual([m for batch in windows for m in batch], modules)
+        self.assertTrue(all(len(batch) <= 140 for batch in windows))
+        long_modules = [f"CnLaw.Semantics.{('X' * 300)}{i}" for i in range(500)]
+        posix = conformance.module_build_batches(long_modules, platform="posix")
+        self.assertGreater(len(posix), 1)
+        self.assertEqual([m for batch in posix for m in batch], long_modules)
+        self.assertTrue(all(sum(len(m.encode()) + 1 for m in batch) <= 60_000 for batch in posix))
+
     def _write_manifest(self, root: Path, payload: dict) -> Path:
         path = root / "transition.json"
         path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
@@ -173,6 +185,9 @@ class SemanticsConformanceTransitionTests(unittest.TestCase):
             captured_drivers: list[str] = []
 
             def fake_run(cmd, **kwargs):
+                if cmd[:2] == ["git", "show"]:
+                    # Demo is a new module absent from the baseline.
+                    return subprocess.CompletedProcess(cmd, 128, stdout=b"")
                 if cmd[:3] == ["lake", "env", "lean"]:
                     captured_drivers.append(Path(cmd[3]).read_text(encoding="utf-8"))
                     if kwargs.get("stdout") == subprocess.PIPE:
@@ -210,7 +225,7 @@ class SemanticsConformanceTransitionTests(unittest.TestCase):
             self.assertEqual(rc_grandfathered, 0)
             self.assertEqual(rc_strict, 0)
             self.assertEqual(len(captured_drivers), 2)
-            self.assertIn('#eval auditSemantics ["CnLaw.Semantics.Demo"] "." true', captured_drivers[0])
+            self.assertIn('#eval auditSemantics ["CnLaw.Semantics.Demo"] "." true true', captured_drivers[0])
             self.assertNotIn('"." true', captured_drivers[1])
             self.assertIn("::warning::Pre-#1864 grandfathered PR #1868: 2 Semantics conformance", buf.getvalue())
             self.assertIn("PR #1868", summary_file.read_text(encoding="utf-8"))
@@ -227,6 +242,9 @@ class SemanticsConformanceTransitionTests(unittest.TestCase):
             )
 
             def fake_run(cmd, **kwargs):
+                if cmd[:2] == ["git", "show"]:
+                    # Demo is a new module absent from the baseline.
+                    return subprocess.CompletedProcess(cmd, 128, stdout=b"")
                 if cmd[:3] == ["lake", "env", "lean"]:
                     return subprocess.CompletedProcess(cmd, 1, stdout="fatal type error\n")
                 return subprocess.CompletedProcess(cmd, 0)
