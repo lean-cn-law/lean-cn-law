@@ -320,7 +320,7 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",130,0,"1","人民法院审理案件，除法律规定的特别情况外，一律公开进行。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures"],"spans":[[0,8],[9,20],[21,27]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",139,0,"2","起诉书、判决书、布告和其他文书应当根据实际需要使用当地通用的一种或者几种文字。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures"],"spans":[[0,3],[4,7],[8,10],[11,15]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",139,0,"2","起诉书、判决书、布告和其他文书应当根据实际需要使用当地通用的一种或者几种文字。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures"],"spans":[[0,38]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",139,0,"2","在少数民族聚居或者多民族共同居住的地区，应当用当地通用的语言进行审理"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures"],"spans":[[0,34]],"unmappedClauses":[]}
 
@@ -5013,6 +5013,14 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.JudicialProcedures.defenseRight
     CnLaw.Semantics.Constitution.JudicialProcedures.defenseRightProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures","key":["cn_01_001","2018-03-11",139,0,"2","起诉书、判决书、布告和其他文书应当根据实际需要使用当地通用的一种或者几种文字。","List (CnLaw.Semantics.Constitution.JudicialProcedures.JudicialDocument × Bool)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudicialProcedures.documentLanguageScope
+    CnLaw.Semantics.Constitution.JudicialProcedures.documentLanguageScopeProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures","key":["cn_01_001","2018-03-11",139,0,"1","人民法院和人民检察院对于不通晓当地通用的语言文字的诉讼参与人，应当为他们翻译。","List CnLaw.Semantics.Shared.ActionVocabulary.Action","enumeration"]}

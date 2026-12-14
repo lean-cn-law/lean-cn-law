@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "5cbb16032754a8f0bb3963c8d6c84d47c5d708be",
-  "inputFingerprint": "a7ea3f175404ab1841a136dfc0654dfa457032d51491b8d839aabaaae80fb084",
+  "revision": "7ba675b6fb26edb0b2d82621a956380a9dd4f1f2",
+  "inputFingerprint": "aca4b014e1808824b58806b9e04ba2e84c2a6b3cbda56be20a94f3352c7ca839",
   "selection": "discovered",
   "articles": [
     {
@@ -1088,51 +1088,19 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 128,
-      "mapped": 104,
-      "extracted": 92,
+      "mapped": 128,
+      "extracted": 128,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 108,
-          "end": 109,
-          "text": "和"
-        },
-        {
-          "start": 113,
-          "end": 136,
-          "text": "应当根据实际需要使用当地通用的一种或者几种文字"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 98,
-          "end": 101,
-          "text": "起诉书"
-        },
-        {
-          "start": 102,
-          "end": 105,
-          "text": "判决书"
-        },
-        {
-          "start": 106,
-          "end": 136,
-          "text": "布告和其他文书应当根据实际需要使用当地通用的一种或者几种文字"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 4,
-      "uncheckedRecords": [
-        {
-          "path": "2",
-          "quote": "起诉书、判决书、布告和其他文书应当根据实际需要使用当地通用的一种或者几种文字。"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -3495,7 +3463,7 @@
     }
   ],
   "summary": {
-    "covered": 78,
+    "covered": 79,
     "total": 23249,
     "observedConclusions": 96
   }
