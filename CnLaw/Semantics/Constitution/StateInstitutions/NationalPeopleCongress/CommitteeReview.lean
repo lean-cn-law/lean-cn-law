@@ -48,7 +48,7 @@ recess、duringExecution、necessary、partialChange 是四个独立前提，分
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def adjustmentPowersProjection : LegalModel.EnumerationProjection adjustmentPowers :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "全国人民代表大会常务委员会"
+  { relation := .authority, actor := "全国人民代表大会常务委员会"
     prerequisites := ["在全国人民代表大会闭会期间"], decode := fun text => do
       let rest ← text.dropPrefix? "在全国人民代表大会闭会期间，"
       let powers ← rest.toString.dropSuffix? "在执行过程中所必须作的部分调整方案"
@@ -65,7 +65,7 @@ recess、duringExecution、necessary、partialChange 是四个独立前提，分
     [.duringExecution,.necessary,.partialChange])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def adjustmentRequirementsProjection : LegalModel.EnumerationProjection adjustmentRequirements :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "全国人民代表大会常务委员会"
+  { relation := .authority, actor := "全国人民代表大会常务委员会"
     prerequisites := ["在全国人民代表大会闭会期间"], decode := fun text => do
       guard (text == "在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案")
       let recess ← adjustmentRequirementsMapping.decode "在全国人民代表大会闭会期间"

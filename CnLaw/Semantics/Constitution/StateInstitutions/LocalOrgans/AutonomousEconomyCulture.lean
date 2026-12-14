@@ -121,17 +121,17 @@ open CnLaw.Semantics.Constitution.LocalOrgans
       revenueMapping.decode leading.toString }
 
 @[norm_projection] def economyProjection : LegalModel.EnumerationProjection economyBinding :=
-  { relation := .authority, paragraphRelations := [.authority]
+  { relation := .authority
     actor := "民族自治地方的自治机关", prerequisites := ["在国家计划的指导下"]
     decode := economyMapping.decode }
 
 @[norm_projection] def interestProjection : LegalModel.EnumerationProjection interestBinding :=
-  { relation := .duty, paragraphRelations := [.duty]
+  { relation := .duty
     actor := "国家", prerequisites := ["在民族自治地方开发资源、建设企业的时候"]
     decode := interestMapping.decode }
 
 @[norm_projection] def cultureProjection : LegalModel.EnumerationProjection cultureBinding :=
-  { relation := .authority, paragraphRelations := [.authority]
+  { relation := .authority
     actor := "民族自治地方的自治机关", prerequisites := []
     decode := fun text => do
       let rest ← text.dropPrefix? "自主地管理本地方的"
@@ -155,7 +155,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans
     OrganizationReferences cultureActorMapping := ⟨fun kind => some (.organizationType kind)⟩
 
 @[norm_projection] def cultureActorProjection : LegalModel.EnumerationProjection cultureActor :=
-  { relation := .authority, paragraphRelations := [.authority]
+  { relation := .authority
     focus := .subject "自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化"
     prerequisites := [],decode := cultureActorMapping.decode }
 
@@ -170,7 +170,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans
   ⟨[("自主地管理本地方的",[.autonomousLocalManagement])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def cultureScopeProjection : LegalModel.EnumerationProjection cultureScope :=
-  { relation := .authority, paragraphRelations := [.authority],
+  { relation := .authority,
     actor := "民族自治地方的自治机关",prerequisites := []
     decode := fun text => do
       let _ ← cultureProjection.decode text

@@ -34,7 +34,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans
 
 /-- 三分句的实际抽取结构与模型中的三类事项比较；内部列举不使用逗号分隔。 -/
 @[norm_projection] def functionsProjection : LegalModel.EnumerationProjection functionsBinding :=
-  { relation := .authority, paragraphRelations := [.authority]
+  { relation := .authority
     actor := "自治区、自治州、自治县的自治机关"
     prerequisites := ["依照宪法、民族区域自治法和其他法律规定的权限"]
     decode := LegalModel.decodeCoveredClauses "，" functionsMapping.decode
@@ -58,7 +58,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans
     OrganizationReferences functionActorsMapping := ⟨fun pair => some (.organizationType pair.2)⟩
 
 @[norm_projection] def functionActorsProjection : LegalModel.EnumerationProjection functionActors :=
-  { relation := .authority, paragraphRelations := [.authority]
+  { relation := .authority
     focus := .subject "行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策"
     prerequisites := ["依照宪法、民族区域自治法和其他法律规定的权限"],
     decode := functionActorsMapping.decode,auditModelOmissions := true }

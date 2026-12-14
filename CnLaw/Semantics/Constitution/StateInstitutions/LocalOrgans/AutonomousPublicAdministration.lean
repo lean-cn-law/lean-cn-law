@@ -45,7 +45,7 @@ open CnLaw.Semantics.OrganizationAuthority
   LegalModel.HistoricalQuotationProjection.ofModels publicSecurityForceVersions.rules
 
 @[norm_projection] def publicSecurityForceProjection : LegalModel.EnumerationProjection publicSecurityForceBinding :=
-  { relation := .permission, paragraphRelations := [.permission]
+  { relation := .permission
     actor := "民族自治地方的自治机关"
     prerequisites := ["依照国家的军事制度和当地的实际需要","经国务院批准"]
     decode := fun text => do
@@ -109,7 +109,7 @@ open CnLaw.Semantics.OrganizationAuthority
   LegalModel.HistoricalQuotationProjection.ofModels supportMeansVersions.rules
 
 @[norm_projection] def supportMeansProjection : LegalModel.EnumerationProjection supportMeansBinding :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "国家", prerequisites := []
+  { relation := .duty, actor := "国家", prerequisites := []
     decode := fun text => do
       let body ← text.dropPrefix? "从"
       let means ← body.toString.dropSuffix? "帮助各少数民族加速发展经济建设和文化建设事业"
@@ -152,7 +152,7 @@ open CnLaw.Semantics.OrganizationAuthority
   LegalModel.HistoricalQuotationProjection.ofModels traineesVersions.rules
 
 @[norm_projection] def traineesProjection : LegalModel.EnumerationProjection traineesBinding :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "国家", prerequisites := []
+  { relation := .duty, actor := "国家", prerequisites := []
     decode := fun text => do
       let roles ← text.dropPrefix? "帮助民族自治地方从当地民族中大量培养"
       LegalModel.decodeCoveredClauses "、" traineesMapping.decode (roles.toString.replace "和" "、")

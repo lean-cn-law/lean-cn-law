@@ -31,7 +31,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
 /-- 原文先写例外，实际结构表达后置例外；两部分都须完整解码。
 关系类型和 exc 字段由通用核验核对，不因语序不同而误判。 -/
 @[norm_projection] def hearingAspectsProjection : LegalModel.EnumerationProjection hearingAspects :=
-  { relation := .procedure, paragraphRelations := [.procedure], actor := "人民法院"
+  { relation := .procedure, actor := "人民法院"
     prerequisites := [], exceptions := ["法律规定的特别情况"]
     decode := fun text => do
       let rest ← text.dropPrefix? "审理案件"
@@ -53,7 +53,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     OrganizationReferences hearingActorMapping := ⟨fun org => some (.organizationType org)⟩
 
 @[norm_projection] def hearingActorProjection : LegalModel.EnumerationProjection hearingActor :=
-  { relation := .procedure, paragraphRelations := [.procedure]
+  { relation := .procedure
     focus := .subject "审理案件一律公开进行，但法律规定的特别情况除外"
     prerequisites := [], exceptions := ["法律规定的特别情况"], decode := hearingActorMapping.decode }
 
@@ -81,7 +81,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨[("被告人",[.defendant])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def defenseBeneficiaryProjection : LegalModel.EnumerationProjection defenseBeneficiary :=
-  { relation := .right, paragraphRelations := [.right],
+  { relation := .right,
     focus := .subject "有权获得辩护", prerequisites := [], decode := defenseBeneficiaryMapping.decode }
 
 @[legal_model] def defenseRight : LegalModel (List Action) :=
@@ -91,7 +91,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨[("有权获得辩护",[.receiveDefense])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def defenseRightProjection : LegalModel.EnumerationProjection defenseRight :=
-  { relation := .right, paragraphRelations := [.right], actor := "被告人",
+  { relation := .right, actor := "被告人",
     prerequisites := [], decode := defenseRightMapping.decode }
 
 example :
@@ -119,7 +119,7 @@ example :
   ⟨[("各民族公民",[.citizenOfAnyEthnicity])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def languageRightsHoldersProjection : LegalModel.EnumerationProjection languageRightsHolders :=
-  { relation := .right, paragraphRelations := [.right]
+  { relation := .right
     focus := .subject "用本民族语言文字进行诉讼", prerequisites := []
     decode := languageRightsHoldersMapping.decode }
 
@@ -130,7 +130,7 @@ example :
   ⟨[("都有用本民族语言文字进行诉讼的权利",[.useLanguageInProceedings])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def languageRightProjection : LegalModel.EnumerationProjection languageRight :=
-  { relation := .right, paragraphRelations := [.right], actor := "各民族公民", prerequisites := []
+  { relation := .right, actor := "各民族公民", prerequisites := []
     decode := fun text => languageRightMapping.decode ("都有" ++ text ++ "的权利") }
 
 @[legal_model] def languageRightApplies (citizen ownEthnicLanguage : FactStatus) : FactStatus :=
@@ -155,7 +155,7 @@ example :
     OrganizationReferences translationActorsMapping := ⟨fun org => some (.organizationType org)⟩
 
 @[norm_projection] def translationActorsProjection : LegalModel.EnumerationProjection translationActors :=
-  { relation := .duty, paragraphRelations := [.duty]
+  { relation := .duty
     focus := .subject "为不通晓当地通用的语言文字的诉讼参与人翻译"
     prerequisites := ["诉讼参与人不通晓当地通用的语言文字"],
     decode := translationActorsMapping.decode, auditModelOmissions := true }
@@ -171,7 +171,7 @@ example :
     ("应当为他们翻译",[.translationDuty])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def translationAspectsProjection : LegalModel.EnumerationProjection translationAspects :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "人民法院和人民检察院"
+  { relation := .duty, actor := "人民法院和人民检察院"
     prerequisites := ["诉讼参与人不通晓当地通用的语言文字"]
     decode := fun text => do
       let body ← text.dropPrefix? "为"
@@ -205,7 +205,7 @@ example :
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def hearingLanguagesProjection : LegalModel.EnumerationProjection hearingLanguages :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "审理案件的机关"
+  { relation := .duty, actor := "审理案件的机关"
     prerequisites := ["在少数民族聚居或者多民族共同居住的地区"]
     decode := fun text => hearingLanguagesMapping.decode
       ("在少数民族聚居或者多民族共同居住的地区，应当" ++ text),
@@ -259,7 +259,7 @@ example :
 @[legal_model] def hearingActionMapping : LegalModel.EnumerationMapping hearingAction :=
   ⟨[("审理案件",[.hear])],by decide,by decide,by decide,by decide⟩
 @[norm_projection] def hearingActionProjection : LegalModel.EnumerationProjection hearingAction :=
-  { relation := .procedure, paragraphRelations := [.procedure],actor := "人民法院",
+  { relation := .procedure,actor := "人民法院",
     prerequisites := [],exceptions := ["法律规定的特别情况"]
     decode := fun text => do
       let action ← text.dropSuffix? "一律公开进行，但法律规定的特别情况除外"
@@ -271,7 +271,7 @@ example :
 @[legal_model] def translationActionMapping : LegalModel.EnumerationMapping translationAction :=
   ⟨[("应当为他们翻译",[.translate])],by decide,by decide,by decide,by decide⟩
 @[norm_projection] def translationActionProjection : LegalModel.EnumerationProjection translationAction :=
-  { relation := .duty, paragraphRelations := [.duty],actor := "人民法院和人民检察院",
+  { relation := .duty,actor := "人民法院和人民检察院",
     prerequisites := ["诉讼参与人不通晓当地通用的语言文字"]
     decode := fun text => do
       let action ← text.dropPrefix? "为不通晓当地通用的语言文字的诉讼参与人"

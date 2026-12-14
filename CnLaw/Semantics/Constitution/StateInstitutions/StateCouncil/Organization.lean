@@ -55,7 +55,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
     CnLaw.Organization.OrganizationReferences councilStatusMapping := ⟨councilStatusRef⟩
 
 @[norm_projection] def councilStatusProjection : LegalModel.EnumerationProjection councilStatus :=
-  { relation := .composition, paragraphRelations := [.composition]
+  { relation := .composition
     actor := "中华人民共和国国务院", prerequisites := []
     decode := LegalModel.decodeCoveredClauses "，" councilStatusMapping.decode,
     auditModelOmissions := true }
@@ -350,7 +350,7 @@ open CnLaw.Semantics.ComparisonConditions (Comparison)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def councilSeatQuantitiesProjection : CnLaw.LegalModel.EnumerationProjection councilSeatQuantities :=
-  { relation := .composition, paragraphRelations := [.composition], actor := "国务院"
+  { relation := .composition, actor := "国务院"
     prerequisites := [], 
     decode := fun text => do
       let tail ← text.dropPrefix? "由"
@@ -370,7 +370,7 @@ open CnLaw.Semantics.ComparisonConditions (Comparison)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def councilSeatPremierProjection : CnLaw.LegalModel.EnumerationProjection councilSeatPremier :=
-  { relation := .composition, paragraphRelations := [.composition], actor := "国务院组成人员"
+  { relation := .composition, actor := "国务院组成人员"
     prerequisites := [], 
     decode := councilSeatPremierMapping.decode }
 
@@ -384,7 +384,7 @@ open CnLaw.Semantics.ComparisonConditions (Comparison)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def councilSeatVicePremierProjection : CnLaw.LegalModel.EnumerationProjection councilSeatVicePremier :=
-  { relation := .composition, paragraphRelations := [.composition], actor := "国务院组成人员"
+  { relation := .composition, actor := "国务院组成人员"
     prerequisites := [], 
     decode := councilSeatVicePremierMapping.decode }
 
@@ -398,7 +398,7 @@ open CnLaw.Semantics.ComparisonConditions (Comparison)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def councilSeatStateCouncillorProjection : CnLaw.LegalModel.EnumerationProjection councilSeatStateCouncillor :=
-  { relation := .composition, paragraphRelations := [.composition], actor := "国务院组成人员"
+  { relation := .composition, actor := "国务院组成人员"
     prerequisites := [], 
     decode := councilSeatStateCouncillorMapping.decode }
 
@@ -412,7 +412,7 @@ open CnLaw.Semantics.ComparisonConditions (Comparison)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def councilSeatMinisterProjection : CnLaw.LegalModel.EnumerationProjection councilSeatMinister :=
-  { relation := .composition, paragraphRelations := [.composition], actor := "国务院组成人员"
+  { relation := .composition, actor := "国务院组成人员"
     prerequisites := [], 
     decode := councilSeatMinisterMapping.decode }
 
@@ -426,7 +426,7 @@ open CnLaw.Semantics.ComparisonConditions (Comparison)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def councilSeatCommissionDirectorProjection : CnLaw.LegalModel.EnumerationProjection councilSeatCommissionDirector :=
-  { relation := .composition, paragraphRelations := [.composition], actor := "国务院组成人员"
+  { relation := .composition, actor := "国务院组成人员"
     prerequisites := [], 
     decode := councilSeatCommissionDirectorMapping.decode }
 
@@ -440,7 +440,7 @@ open CnLaw.Semantics.ComparisonConditions (Comparison)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def councilSeatAuditorGeneralProjection : CnLaw.LegalModel.EnumerationProjection councilSeatAuditorGeneral :=
-  { relation := .composition, paragraphRelations := [.composition], actor := "国务院组成人员"
+  { relation := .composition, actor := "国务院组成人员"
     prerequisites := [], 
     decode := councilSeatAuditorGeneralMapping.decode }
 
@@ -454,7 +454,7 @@ open CnLaw.Semantics.ComparisonConditions (Comparison)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def councilSeatSecretaryGeneralProjection : CnLaw.LegalModel.EnumerationProjection councilSeatSecretaryGeneral :=
-  { relation := .composition, paragraphRelations := [.composition], actor := "国务院组成人员"
+  { relation := .composition, actor := "国务院组成人员"
     prerequisites := [], 
     decode := councilSeatSecretaryGeneralMapping.decode }
 
@@ -466,7 +466,7 @@ open CnLaw.Semantics.ComparisonConditions (Comparison)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def councilResponsiblePairsProjection : CnLaw.LegalModel.EnumerationProjection councilResponsiblePairs :=
-  { relation := .other, paragraphRelations := [.other], actor := "国务院"
+  { relation := .other, actor := "国务院"
     prerequisites := [], 
     decode := fun text => LegalModel.decodeCoveredClauses "；" councilResponsiblePairsMapping.decode ("国务院" ++ text) }
 
@@ -491,7 +491,7 @@ open CnLaw.Semantics.ComparisonConditions (Comparison)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def councilOrganizationReservationProjection : CnLaw.LegalModel.EnumerationProjection councilOrganizationReservation :=
-  { relation := .other, paragraphRelations := [.other], actor := "国务院"
+  { relation := .other, actor := "国务院"
     prerequisites := [], 
     decode := fun text => councilOrganizationReservationMapping.decode ("国务院的" ++ text) }
 
@@ -508,7 +508,7 @@ open CnLaw.Semantics.ComparisonConditions (Comparison)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def councilTermEqualityProjection : CnLaw.LegalModel.EnumerationProjection councilTermEquality :=
-  { relation := .other, paragraphRelations := [.other], actor := "国务院"
+  { relation := .other, actor := "国务院"
     prerequisites := [], 
     decode := fun text => councilTermEqualityMapping.decode ("国务院" ++ text) }
 
@@ -517,7 +517,7 @@ open CnLaw.Semantics.ComparisonConditions (Comparison)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def councilLimitedOfficeSetProjection : CnLaw.LegalModel.EnumerationProjection consecutiveLimitBinding :=
-  { relation := .prohibition, paragraphRelations := [.prohibition], focus := .subject "连续任职不得超过两届"
+  { relation := .prohibition, focus := .subject "连续任职不得超过两届"
     prerequisites := [], proceduralTiming := some "连续任职", quantityConstraint := some "两届",
     decode := councilLimitedOfficeSetMapping.decode }
 
@@ -529,7 +529,7 @@ open CnLaw.Semantics.ComparisonConditions (Comparison)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def councilTermCeilingProjection : CnLaw.LegalModel.EnumerationProjection councilTermCeiling :=
-  { relation := .prohibition, paragraphRelations := [.prohibition], actor := "总理、副总理、国务委员"
+  { relation := .prohibition, actor := "总理、副总理、国务委员"
     prerequisites := [], proceduralTiming := some "连续任职", quantityConstraint := some "两届",
     decode := councilTermCeilingMapping.decode }
 
@@ -543,7 +543,7 @@ open CnLaw.Semantics.ComparisonConditions (Comparison)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def premierLeadershipProjection : CnLaw.LegalModel.EnumerationProjection premierLeadership :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "总理"
+  { relation := .authority, actor := "总理"
     prerequisites := [], 
     decode := fun text => premierLeadershipMapping.decode ("总理" ++ text) }
 
@@ -552,7 +552,7 @@ open CnLaw.Semantics.ComparisonConditions (Comparison)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def premierAssistanceActorsProjection : CnLaw.LegalModel.EnumerationProjection assistanceBinding :=
-  { relation := .duty, paragraphRelations := [.duty], focus := .subject "协助总理工作"
+  { relation := .duty, focus := .subject "协助总理工作"
     prerequisites := [], 
     decode := premierAssistanceActorsMapping.decode }
 
@@ -564,7 +564,7 @@ open CnLaw.Semantics.ComparisonConditions (Comparison)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def premierAssistanceRelationProjection : CnLaw.LegalModel.EnumerationProjection premierAssistanceRelation :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "副总理、国务委员"
+  { relation := .duty, actor := "副总理、国务委员"
     prerequisites := [], 
     decode := premierAssistanceRelationMapping.decode }
 
@@ -573,7 +573,7 @@ open CnLaw.Semantics.ComparisonConditions (Comparison)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def executiveMeetingMembershipProjection : CnLaw.LegalModel.EnumerationProjection executiveCompositionBinding :=
-  { relation := .composition, paragraphRelations := [.composition], actor := "国务院常务会议"
+  { relation := .composition, actor := "国务院常务会议"
     prerequisites := [], 
     decode := fun text => do
       let words ← text.dropPrefix? "由"
@@ -587,7 +587,7 @@ open CnLaw.Semantics.ComparisonConditions (Comparison)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def executiveMeetingSubjectProjection : CnLaw.LegalModel.EnumerationProjection executiveMeetingSubject :=
-  { relation := .composition, paragraphRelations := [.composition], focus := .subject "由总理、副总理、国务委员、秘书长组成"
+  { relation := .composition, focus := .subject "由总理、副总理、国务委员、秘书长组成"
     prerequisites := [], 
     decode := executiveMeetingSubjectMapping.decode }
 
@@ -596,7 +596,7 @@ open CnLaw.Semantics.ComparisonConditions (Comparison)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def premierMeetingScopeProjection : CnLaw.LegalModel.EnumerationProjection presidedMeetings :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "总理"
+  { relation := .authority, actor := "总理"
     prerequisites := [], 
     decode := fun text => do
       let scope ← text.dropPrefix? "召集和主持"
@@ -610,7 +610,7 @@ open CnLaw.Semantics.ComparisonConditions (Comparison)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def premierMeetingActionsProjection : CnLaw.LegalModel.EnumerationProjection premierMeetingActions :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "总理"
+  { relation := .authority, actor := "总理"
     prerequisites := [], 
     decode := fun text => do
       guard (text == "召集和主持国务院常务会议和国务院全体会议")

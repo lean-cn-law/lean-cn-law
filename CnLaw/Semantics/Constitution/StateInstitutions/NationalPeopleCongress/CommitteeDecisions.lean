@@ -163,7 +163,7 @@ example : authority npcscOrgId .declarationOfWarState .established .undetermined
   ⟨[("全国人民代表大会授予的其他职权",[npcOrgId])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def committeeOtherGrantorProjection : LegalModel.EnumerationProjection committeeOtherGrantor :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "全国人民代表大会常务委员会"
+  { relation := .authority, actor := "全国人民代表大会常务委员会"
     prerequisites := [], decode := committeeOtherGrantorMapping.decode }
 
 /-! ## 共享动作概念的本条解释适配

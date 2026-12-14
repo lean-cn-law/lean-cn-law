@@ -162,7 +162,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def supervisionHighestRoleProjection : LegalModel.EnumerationProjection supervisionHighestRole :=
-  { relation := .composition, paragraphRelations := [.composition], actor := "中华人民共和国国家监察委员会"
+  { relation := .composition, actor := "中华人民共和国国家监察委员会"
     prerequisites := [], decode := supervisionHighestRoleMapping.decode }
 
 @[legal_model] def supervisionHighestActor : LegalModel (List OrgId) :=
@@ -176,7 +176,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨fun id => some (.organization id)⟩
 
 @[norm_projection] def supervisionHighestActorProjection : LegalModel.EnumerationProjection supervisionHighestActor :=
-  { relation := .composition, paragraphRelations := [.composition], focus := .subject "是最高监察机关"
+  { relation := .composition, focus := .subject "是最高监察机关"
     prerequisites := [], decode := supervisionHighestActorMapping.decode }
 
 @[legal_model] def courtHighestRole : LegalModel (List HighestInstitution) :=
@@ -187,7 +187,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def courtHighestRoleProjection : LegalModel.EnumerationProjection courtHighestRole :=
-  { relation := .composition, paragraphRelations := [.composition], actor := "最高人民法院"
+  { relation := .composition, actor := "最高人民法院"
     prerequisites := [], decode := courtHighestRoleMapping.decode }
 
 @[legal_model] def courtHighestActor : LegalModel (List OrgId) :=
@@ -201,7 +201,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨fun id => some (.organization id)⟩
 
 @[norm_projection] def courtHighestActorProjection : LegalModel.EnumerationProjection courtHighestActor :=
-  { relation := .composition, paragraphRelations := [.composition], focus := .subject "是最高审判机关"
+  { relation := .composition, focus := .subject "是最高审判机关"
     prerequisites := [], decode := courtHighestActorMapping.decode }
 
 @[legal_model] def procuratorateHighestRole : LegalModel (List HighestInstitution) :=
@@ -212,7 +212,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def procuratorateHighestRoleProjection : LegalModel.EnumerationProjection procuratorateHighestRole :=
-  { relation := .composition, paragraphRelations := [.composition], actor := "最高人民检察院"
+  { relation := .composition, actor := "最高人民检察院"
     prerequisites := [], decode := fun text => procuratorateHighestRoleMapping.decode ("是" ++ text) }
 
 @[legal_model] def procuratorateHighestActor : LegalModel (List OrgId) :=
@@ -226,7 +226,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨fun id => some (.organization id)⟩
 
 @[norm_projection] def procuratorateHighestActorProjection : LegalModel.EnumerationProjection procuratorateHighestActor :=
-  { relation := .composition, paragraphRelations := [.composition], focus := .subject "最高检察机关"
+  { relation := .composition, focus := .subject "最高检察机关"
     prerequisites := [], decode := procuratorateHighestActorMapping.decode }
 
 @[legal_model] def supervisionLeadership : LegalModel (List InstitutionalRelation) :=
@@ -239,7 +239,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def supervisionLeadershipProjection : LegalModel.EnumerationProjection supervisionLeadership :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "国家监察委员会、上级监察委员会"
+  { relation := .authority, actor := "国家监察委员会、上级监察委员会"
     prerequisites := [], decode := LegalModel.decodeCoveredClauses "，" supervisionLeadershipMapping.decode, auditModelOmissions := true }
 
 @[legal_model] def courtLeadership : LegalModel (List InstitutionalRelation) :=
@@ -252,7 +252,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def courtLeadershipProjection : LegalModel.EnumerationProjection courtLeadership :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "最高人民法院、上级人民法院"
+  { relation := .authority, actor := "最高人民法院、上级人民法院"
     prerequisites := [], decode := LegalModel.decodeCoveredClauses "，" courtLeadershipMapping.decode, auditModelOmissions := true }
 
 @[legal_model] def procuratorateNationalLeadership : LegalModel (List InstitutionalRelation) :=
@@ -265,7 +265,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def procuratorateNationalLeadershipProjection : LegalModel.EnumerationProjection procuratorateNationalLeadership :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "最高人民检察院"
+  { relation := .authority, actor := "最高人民检察院"
     prerequisites := [], decode := fun text => procuratorateNationalLeadershipMapping.decode ("最高人民检察院" ++ text), auditModelOmissions := true }
 
 @[legal_model] def procuratorateUpperLeadership : LegalModel (List InstitutionalRelation) :=
@@ -278,7 +278,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def procuratorateUpperLeadershipProjection : LegalModel.EnumerationProjection procuratorateUpperLeadership :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "上级人民检察院"
+  { relation := .authority, actor := "上级人民检察院"
     prerequisites := [], decode := fun text => procuratorateUpperLeadershipMapping.decode ("上级人民检察院" ++ text), auditModelOmissions := true }
 
 /-- 负责关系与领导、监督关系分开，地方的产生机关及上一级机关需另核。 -/
@@ -297,7 +297,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def supervisionResponsibleRelationsProjection : LegalModel.EnumerationProjection supervisionResponsibleRelations :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "国家监察委员会、地方各级监察委员会"
+  { relation := .duty, actor := "国家监察委员会、地方各级监察委员会"
     prerequisites := [], decode := LegalModel.decodeCoveredClauses "；" supervisionResponsibleRelationsMapping.decode, auditModelOmissions := true }
 
 @[legal_model] def courtNationalResponsible : LegalModel (List AccountabilityRelation) :=
@@ -310,7 +310,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def courtNationalResponsibleProjection : LegalModel.EnumerationProjection courtNationalResponsible :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "最高人民法院"
+  { relation := .duty, actor := "最高人民法院"
     prerequisites := [], decode := fun text => courtNationalResponsibleMapping.decode ("最高人民法院" ++ text), auditModelOmissions := true }
 
 @[legal_model] def courtLocalResponsible : LegalModel (List AccountabilityRelation) :=
@@ -323,7 +323,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def courtLocalResponsibleProjection : LegalModel.EnumerationProjection courtLocalResponsible :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "地方各级人民法院"
+  { relation := .duty, actor := "地方各级人民法院"
     prerequisites := [], decode := fun text => courtLocalResponsibleMapping.decode ("地方各级人民法院" ++ text), auditModelOmissions := true }
 
 @[legal_model] def procuratorateNationalResponsible : LegalModel (List AccountabilityRelation) :=
@@ -336,7 +336,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def procuratorateNationalResponsibleProjection : LegalModel.EnumerationProjection procuratorateNationalResponsible :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "最高人民检察院"
+  { relation := .duty, actor := "最高人民检察院"
     prerequisites := [], decode := fun text => procuratorateNationalResponsibleMapping.decode ("最高人民检察院" ++ text), auditModelOmissions := true }
 
 @[legal_model] def procuratorateLocalResponsible : LegalModel (List AccountabilityRelation) :=
@@ -349,7 +349,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def procuratorateLocalResponsibleProjection : LegalModel.EnumerationProjection procuratorateLocalResponsible :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "地方各级人民检察院"
+  { relation := .duty, actor := "地方各级人民检察院"
     prerequisites := [], decode := fun text => procuratorateLocalResponsibleMapping.decode ("地方各级人民检察院" ++ text), auditModelOmissions := true }
 
 example : hierarchicalRelation peopleCourtType .trialWork .undetermined = none ∧

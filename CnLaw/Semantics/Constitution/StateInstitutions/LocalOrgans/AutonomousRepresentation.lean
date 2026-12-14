@@ -51,7 +51,7 @@ example : otherEthnicRepresentation .autonomousCounty .established .undetermined
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def representationAspectsProjection : LegalModel.EnumerationProjection representationAspects :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "自治区、自治州、自治县的人民代表大会"
+  { relation := .duty, actor := "自治区、自治州、自治县的人民代表大会"
     prerequisites := ["除实行区域自治的民族的代表外"]
     decode := fun text => do
       let a ← representationAspectsMapping.decode "除实行区域自治的民族的代表外"
@@ -71,7 +71,7 @@ example : otherEthnicRepresentation .autonomousCounty .established .undetermined
     OrganizationReferences representationActorsMapping := ⟨fun pair => some (.organizationType pair.2)⟩
 
 @[norm_projection] def representationActorsProjection : LegalModel.EnumerationProjection representationActors :=
-  { relation := .duty, paragraphRelations := [.duty]
+  { relation := .duty
     focus := .subject "其他居住在本行政区域内的民族也应当有适当名额的代表"
     prerequisites := ["除实行区域自治的民族的代表外"]
     decode := fun text => representationActorsMapping.decode (text ++ "中"),auditModelOmissions := true }
@@ -97,7 +97,7 @@ example : otherEthnicRepresentation .autonomousCounty .established .undetermined
   ⟨[("主任",[.director]),("副主任",[.deputyDirector])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def standingOfficesProjection : LegalModel.EnumerationProjection standingOfficesBinding :=
-  { relation := .duty, paragraphRelations := [.duty], prerequisites := []
+  { relation := .duty, prerequisites := []
     actor := "自治区、自治州、自治县的人民代表大会常务委员会"
     decode := fun text => do
       let tail ← text.dropPrefix? "应当有实行区域自治的民族的公民担任"
@@ -132,7 +132,7 @@ example : satisfiesStandingOffice .autonomousRegion .negated .established = .est
     OrganizationReferences standingActorsMapping := ⟨fun pair => some (.organizationType pair.2)⟩
 
 @[norm_projection] def standingActorsProjection : LegalModel.EnumerationProjection standingActors :=
-  { relation := .duty, paragraphRelations := [.duty]
+  { relation := .duty
     focus := .subject "应当有实行区域自治的民族的公民担任主任或者副主任",prerequisites := []
     decode := fun text => standingActorsMapping.decode (text ++ "中"),auditModelOmissions := true }
 
@@ -148,7 +148,7 @@ example : satisfiesStandingOffice .autonomousRegion .negated .established = .est
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def standingRequirementProjection : LegalModel.EnumerationProjection standingRequirement :=
-  { relation := .duty, paragraphRelations := [.duty],
+  { relation := .duty,
     actor := "自治区、自治州、自治县的人民代表大会常务委员会",prerequisites := [],
     decode := standingRequirementMapping.decode }
 
@@ -171,7 +171,7 @@ example : satisfiesStandingOffice .autonomousRegion .negated .established = .est
     ("自治县县长",[.autonomousCounty])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def executiveAreasProjection : LegalModel.EnumerationProjection executiveAreasBinding :=
-  { relation := .duty, paragraphRelations := [.duty], prerequisites := []
+  { relation := .duty, prerequisites := []
     focus := .subject "由实行区域自治的民族的公民担任"
     decode := LegalModel.decodeCoveredClauses "、" executiveAreasMapping.decode
     variants := [(fun s => s.replace "自治区主席、自治州州长" "自治州州长、自治区主席",some true),
@@ -189,7 +189,7 @@ example : satisfiesStandingOffice .autonomousRegion .negated .established = .est
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def executiveCriterionProjection : LegalModel.EnumerationProjection executiveCriterion :=
-  { relation := .duty, paragraphRelations := [.duty],
+  { relation := .duty,
     actor := "自治区主席、自治州州长、自治县县长",prerequisites := [],
     decode := executiveCriterionMapping.decode }
 

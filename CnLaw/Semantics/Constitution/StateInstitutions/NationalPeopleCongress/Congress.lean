@@ -338,7 +338,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def minoritySubjectProjection : EnumerationProjection minorityStandards :=
-  { relation := .duty, paragraphRelations := [.duty], focus := .subject "应当有适当名额的代表"
+  { relation := .duty, focus := .subject "应当有适当名额的代表"
     prerequisites := []
     decode := fun text => do
       let subject ← minorityStandardsMapping.decode (text ++ "都")
@@ -353,7 +353,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def deputyElectionPresiderProjection : EnumerationProjection deputyElectionPresider :=
-  { relation := .procedure, paragraphRelations := [.procedure],actor := "全国人民代表大会常务委员会"
+  { relation := .procedure,actor := "全国人民代表大会常务委员会"
     prerequisites := []
     decode := fun text => do
       guard (text == "主持全国人民代表大会代表的选举")
@@ -377,7 +377,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def reservedElectionMattersProjection : EnumerationProjection reservedElectionMatters :=
-  { relation := .other, paragraphRelations := [.other], actor := "法律"
+  { relation := .other, actor := "法律"
     prerequisites := [], auditModelOmissions := true
     decode := fun text => do
       let body ← text.dropPrefix? "规定全国人民代表大会"
@@ -418,7 +418,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     OrganizationReferences electionPresidingActorMapping := ⟨fun (org,_) => some (.organization org)⟩
 
 @[norm_projection] def electionPresidingActorProjection : EnumerationProjection electionPresidingActor :=
-  { relation := .procedure, paragraphRelations := [.procedure], actor := "全国人民代表大会常务委员会"
+  { relation := .procedure, actor := "全国人民代表大会常务委员会"
     prerequisites := []
     decode := fun text => do
       guard (text == "主持全国人民代表大会代表的选举")
@@ -442,7 +442,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨[("每届任期五年",[(5,.calendarYear)])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def congressTermQuantityProjection : EnumerationProjection congressTermQuantity :=
-  { relation := .procedure, paragraphRelations := [.procedure], actor := "全国人民代表大会"
+  { relation := .procedure, actor := "全国人民代表大会"
     prerequisites := [], proceduralTiming := some "每届", quantityConstraint := some "五年"
     decode := congressTermQuantityMapping.decode }
 
@@ -456,7 +456,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     OrganizationReferences congressTermOrganMapping := ⟨fun org => some (.organization org)⟩
 
 @[norm_projection] def congressTermOrganProjection : EnumerationProjection congressTermOrgan :=
-  { relation := .procedure, paragraphRelations := [.procedure], focus := .subject "每届任期五年"
+  { relation := .procedure, focus := .subject "每届任期五年"
     prerequisites := [], proceduralTiming := some "每届", quantityConstraint := some "五年"
     decode := congressTermOrganMapping.decode }
 
@@ -477,7 +477,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     OrganizationReferences annualSessionMapping := ⟨fun (org,_,_) => some (.organization org)⟩
 
 @[norm_projection] def annualSessionProjection : EnumerationProjection annualSessionRule :=
-  { relation := .procedure, paragraphRelations := [.procedure],actor := "全国人民代表大会常务委员会"
+  { relation := .procedure,actor := "全国人民代表大会常务委员会"
     prerequisites := ["全国人民代表大会会议每年举行一次"], proceduralTiming := some "每年"
     decode := fun text => do
       guard (text == "召集全国人民代表大会会议")
@@ -500,7 +500,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def extraordinaryTriggersProjection : EnumerationProjection extraordinaryTriggers :=
-  { relation := .procedure, paragraphRelations := [.procedure], actor := "全国人民代表大会常务委员会"
+  { relation := .procedure, actor := "全国人民代表大会常务委员会"
     prerequisites := ["全国人民代表大会常务委员会认为必要","或者有五分之一以上的全国人民代表大会代表提议"]
     quantityConstraint := some "五分之一以上", auditModelOmissions := true
     decode := fun text => do
@@ -517,7 +517,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨[("可以临时召集全国人民代表大会会议",[.convene])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def extraordinaryConveningProjection : EnumerationProjection extraordinaryConvening :=
-  { relation := .procedure, paragraphRelations := [.procedure],actor := "全国人民代表大会常务委员会"
+  { relation := .procedure,actor := "全国人民代表大会常务委员会"
     prerequisites := ["全国人民代表大会常务委员会认为必要","或者有五分之一以上的全国人民代表大会代表提议"]
     quantityConstraint := some "五分之一以上"
     decode := fun text => extraordinaryConveningMapping.decode ("可以" ++ text) }
@@ -533,7 +533,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     OrganizationReferences presidiumAppointmentMapping := ⟨fun (_,_,org) => some (.organizationType org)⟩
 
 @[norm_projection] def presidiumAppointmentProjection : EnumerationProjection presidiumAppointment :=
-  { relation := .procedure, paragraphRelations := [.procedure], actor := "全国人民代表大会"
+  { relation := .procedure, actor := "全国人民代表大会"
     prerequisites := ["全国人民代表大会举行会议的时候"]
     decode := fun text => do
       guard (text == "选举主席团主持会议")
@@ -565,7 +565,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     OrganizationReferences ordinaryElectionDeadlineMapping := ⟨fun (org,_) => some (.organization org)⟩
 
 @[norm_projection] def ordinaryElectionDeadlineProjection : EnumerationProjection ordinaryElectionDeadline :=
-  { relation := .procedure, paragraphRelations := [.procedure],actor := "全国人民代表大会常务委员会"
+  { relation := .procedure,actor := "全国人民代表大会常务委员会"
     prerequisites := ["全国人民代表大会任期届满的两个月以前"], proceduralTiming := some "任期届满的两个月以前"
     decode := fun text => do
       guard (text == "必须完成下届全国人民代表大会代表的选举")
@@ -586,7 +586,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     OrganizationReferences emergencyElectionDeadlineMapping := ⟨fun (org,_) => some (.organization org)⟩
 
 @[norm_projection] def emergencyElectionDeadlineProjection : EnumerationProjection emergencyElectionDeadline :=
-  { relation := .procedure, paragraphRelations := [.procedure], actor := "全国人民代表大会常务委员会"
+  { relation := .procedure, actor := "全国人民代表大会常务委员会"
     prerequisites := ["非常情况结束后一年内"], proceduralTiming := some "非常情况结束后一年内"
     decode := fun text => do
       guard (text == "必须完成下届全国人民代表大会代表的选举")

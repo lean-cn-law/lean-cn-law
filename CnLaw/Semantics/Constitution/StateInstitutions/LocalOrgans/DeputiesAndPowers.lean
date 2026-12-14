@@ -297,12 +297,12 @@ example : currentTermScope.provision =
   ⟨[("每届任期五年",[(5,.calendarYear)])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def currentTermQuantityProjection : CnLaw.LegalModel.EnumerationProjection currentTermQuantity :=
-  { relation := .other, paragraphRelations := [.other],actor := "地方各级人民代表大会"
+  { relation := .other,actor := "地方各级人民代表大会"
     prerequisites := [],proceduralTiming := some "每届任期五年", quantityConstraint := some "五年",
     decode := currentTermQuantityMapping.decode }
 
 @[norm_projection] def currentTermScopeProjection : CnLaw.LegalModel.EnumerationProjection currentTermScope :=
-  { relation := .other, paragraphRelations := [.other],focus := .subject "每届任期五年"
+  { relation := .other,focus := .subject "每届任期五年"
     prerequisites := [],proceduralTiming := some "每届任期五年", quantityConstraint := some "五年",
     decode := currentTermScopeMapping.decode,auditModelOmissions := true }
 

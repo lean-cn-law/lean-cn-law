@@ -327,7 +327,7 @@ def decodeGrassrootsDuties (text : String) : Option (List GrassrootsDuty) :=
     else grassrootsDutiesMapping.decode clause) text
 
 @[norm_projection] def grassrootsDutiesProjection : LegalModel.EnumerationProjection grassrootsDutiesBinding :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "居民委员会、村民委员会"
+  { relation := .duty, actor := "居民委员会、村民委员会"
     prerequisites := [], decode := decodeGrassrootsDuties
     variants := [(fun t => t.replace "等委员会" "委员会", some false),
                  (fun t => t.replace "，调解民间纠纷" "", some false),
@@ -406,7 +406,7 @@ example : grassrootsCommitteeScope localGovernmentType none = .undetermined := b
   ⟨[("是地方国家权力机关",[.congress])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def localPowerRoleProjection : LegalModel.EnumerationProjection localPowerRole :=
-  { relation := .composition, paragraphRelations := [.composition], actor := "地方各级人民代表大会"
+  { relation := .composition, actor := "地方各级人民代表大会"
     prerequisites := [], decode := localPowerRoleMapping.decode }
 
 @[legal_model] def standingScopeActors : LegalModel (List (Level × OrgType)) :=
@@ -420,7 +420,7 @@ example : grassrootsCommitteeScope localGovernmentType none = .undetermined := b
     OrganizationReferences standingScopeActorsMapping := ⟨fun pair => some (.organizationType pair.2)⟩
 
 @[norm_projection] def standingScopeActorsProjection : LegalModel.EnumerationProjection standingScopeActors :=
-  { relation := .other, paragraphRelations := [.other], focus := .subject "设立常务委员会"
+  { relation := .other, focus := .subject "设立常务委员会"
     prerequisites := [], decode := standingScopeActorsMapping.decode, auditModelOmissions := true }
 
 @[legal_model] def standingEstablishment : LegalModel (List (CnLaw.Semantics.Shared.ActionVocabulary.Action × OrgType)) :=
@@ -430,7 +430,7 @@ example : grassrootsCommitteeScope localGovernmentType none = .undetermined := b
   ⟨[("设立常务委员会",[(.establish,localStandingCommitteeType)])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def standingEstablishmentProjection : LegalModel.EnumerationProjection standingEstablishment :=
-  { relation := .other, paragraphRelations := [.other], actor := "县级以上的地方各级人民代表大会"
+  { relation := .other, actor := "县级以上的地方各级人民代表大会"
     prerequisites := [], decode := standingEstablishmentMapping.decode }
 
 /-! ## 第112条：民族自治地方的自治机关 -/
@@ -469,7 +469,7 @@ example : grassrootsCommitteeScope localGovernmentType none = .undetermined := b
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def autonomousOrganAreasProjection : LegalModel.EnumerationProjection autonomousOrganAreas :=
-  { relation := .composition, paragraphRelations := [.composition]
+  { relation := .composition
     actor := "民族自治地方的自治机关", prerequisites := []
     decode := fun text => do
       let scope ← text.dropSuffix? "人民代表大会和人民政府"
@@ -489,7 +489,7 @@ example : grassrootsCommitteeScope localGovernmentType none = .undetermined := b
     OrganizationReferences autonomousOrganMembersMapping := ⟨fun kind => some (.organizationType kind)⟩
 
 @[norm_projection] def autonomousOrganMembersProjection : LegalModel.EnumerationProjection autonomousOrganMembers :=
-  { relation := .composition, paragraphRelations := [.composition]
+  { relation := .composition
     actor := "民族自治地方的自治机关", prerequisites := []
     decode := fun text => do
       let members ← text.dropPrefix? "是自治区、自治州、自治县的"

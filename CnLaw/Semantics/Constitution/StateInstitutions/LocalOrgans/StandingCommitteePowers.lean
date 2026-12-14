@@ -36,7 +36,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def majorMatterProjection : LegalModel.EnumerationProjection majorMatterPowers :=
-  { relation := .authority, paragraphRelations := [.authority],
+  { relation := .authority,
     actor := "县级以上的地方各级人民代表大会常务委员会", prerequisites := []
     territorialScope := some "本行政区域内", decode := majorMatterMapping.decode,
     auditModelOmissions := true }
@@ -54,7 +54,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     OrganizationReferences committeeScopeMapping := ⟨fun pair => some (.organizationType pair.2)⟩
 
 @[norm_projection] def committeeScopeProjection : LegalModel.EnumerationProjection committeeScope :=
-  { relation := .authority, paragraphRelations := [.authority]
+  { relation := .authority
     focus := .subject "讨论、决定本行政区域内各方面工作的重大事项"
     prerequisites := [], territorialScope := some "本行政区域内",
     decode := committeeScopeMapping.decode, auditModelOmissions := true }
@@ -103,7 +103,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   LegalModel.HistoricalQuotationProjection.ofModels supervisedOrganVersions.rules
 
 @[norm_projection] def supervisionProjection : LegalModel.EnumerationProjection supervisionPowers :=
-  { relation := .authority, paragraphRelations := [.authority],
+  { relation := .authority,
     actor := "县级以上的地方各级人民代表大会常务委员会", prerequisites := []
     decode := supervisionMapping.decode, auditModelOmissions := true }
 
@@ -122,7 +122,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def governmentRevocationProjection : LegalModel.EnumerationProjection governmentRevocation :=
-  { relation := .authority, paragraphRelations := [.authority],
+  { relation := .authority,
     actor := "县级以上的地方各级人民代表大会常务委员会", prerequisites := []
     decode := governmentRevocationMapping.decode, auditModelOmissions := true }
 
@@ -139,7 +139,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def congressRevocationProjection : LegalModel.EnumerationProjection congressRevocation :=
-  { relation := .authority, paragraphRelations := [.authority],
+  { relation := .authority,
     actor := "县级以上的地方各级人民代表大会常务委员会", prerequisites := []
     decode := congressRevocationMapping.decode }
 
@@ -158,7 +158,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def personnelProjection : LegalModel.EnumerationProjection personnelPowers :=
-  { relation := .authority, paragraphRelations := [.authority],
+  { relation := .authority,
     actor := "县级以上的地方各级人民代表大会常务委员会", prerequisites := ["依照法律规定的权限"]
     decode := personnelMapping.decode, auditModelOmissions := true }
 
@@ -175,7 +175,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def upperDeputyProjection : LegalModel.EnumerationProjection upperDeputyPowers :=
-  { relation := .authority, paragraphRelations := [.authority],
+  { relation := .authority,
     actor := "县级以上的地方各级人民代表大会常务委员会"
     prerequisites := ["在本级人民代表大会闭会期间"],
     proceduralTiming := some "本级人民代表大会闭会期间",

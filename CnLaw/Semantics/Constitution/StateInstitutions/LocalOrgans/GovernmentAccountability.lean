@@ -33,7 +33,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def congressDutiesProjection : LegalModel.EnumerationProjection congressDuties :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "地方各级人民政府"
+  { relation := .duty, actor := "地方各级人民政府"
     prerequisites := [],decode := congressDutiesMapping.decode,auditModelOmissions := true }
 
 @[legal_model] def congressDutyActors : LegalModel (List OrgType) :=
@@ -46,7 +46,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     OrganizationReferences congressDutyActorsMapping := ⟨fun kind => some (.organizationType kind)⟩
 
 @[norm_projection] def congressDutyActorsProjection : LegalModel.EnumerationProjection congressDutyActors :=
-  { relation := .duty, paragraphRelations := [.duty],focus := .subject "对本级人民代表大会负责并报告工作"
+  { relation := .duty,focus := .subject "对本级人民代表大会负责并报告工作"
     prerequisites := [],decode := congressDutyActorsMapping.decode }
 
 @[legal_model] def recessDuties : LegalModel (List (Action × Recipient)) :=
@@ -63,7 +63,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def recessDutiesProjection : LegalModel.EnumerationProjection recessDuties :=
-  { relation := .duty, paragraphRelations := [.duty],actor := "县级以上的地方各级人民政府"
+  { relation := .duty,actor := "县级以上的地方各级人民政府"
     prerequisites := ["本级人民代表大会闭会期间"],decode := recessDutiesMapping.decode,
     auditModelOmissions := true }
 
@@ -78,7 +78,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     OrganizationReferences recessActorsMapping := ⟨fun pair => some (.organizationType pair.2)⟩
 
 @[norm_projection] def recessActorsProjection : LegalModel.EnumerationProjection recessActors :=
-  { relation := .duty, paragraphRelations := [.duty]
+  { relation := .duty
     focus := .subject "在本级人民代表大会闭会期间，对本级人民代表大会常务委员会负责并报告工作"
     prerequisites := ["本级人民代表大会闭会期间"],decode := recessActorsMapping.decode,
     auditModelOmissions := true }
@@ -98,7 +98,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def upperDutiesProjection : LegalModel.EnumerationProjection upperDuties :=
-  { relation := .duty, paragraphRelations := [.duty],actor := "地方各级人民政府"
+  { relation := .duty,actor := "地方各级人民政府"
     prerequisites := [],decode := upperDutiesMapping.decode,auditModelOmissions := true }
 
 @[legal_model] def upperDutyActors : LegalModel (List OrgType) :=
@@ -111,7 +111,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     OrganizationReferences upperDutyActorsMapping := ⟨fun kind => some (.organizationType kind)⟩
 
 @[norm_projection] def upperDutyActorsProjection : LegalModel.EnumerationProjection upperDutyActors :=
-  { relation := .duty, paragraphRelations := [.duty],focus := .subject "对上一级国家行政机关负责并报告工作"
+  { relation := .duty,focus := .subject "对上一级国家行政机关负责并报告工作"
     prerequisites := [],decode := upperDutyActorsMapping.decode }
 
 @[legal_model] def stateCouncilCompliance : LegalModel (List (Action × Recipient)) :=
@@ -129,7 +129,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     OrganizationReferences stateCouncilComplianceMapping := ⟨fun pair => if pair.2 == .stateCouncil then some (.organization stateCouncilOrgId) else none⟩
 
 @[norm_projection] def stateCouncilComplianceProjection : LegalModel.EnumerationProjection stateCouncilCompliance :=
-  { relation := .duty, paragraphRelations := [.duty],actor := "全国地方各级人民政府"
+  { relation := .duty,actor := "全国地方各级人民政府"
     prerequisites := [],decode := fun text => stateCouncilComplianceMapping.decode ("都" ++ text) }
 
 @[legal_model] def stateCouncilComplianceActors : LegalModel (List OrgType) :=
@@ -142,7 +142,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     OrganizationReferences stateCouncilComplianceActorsMapping := ⟨fun kind => some (.organizationType kind)⟩
 
 @[norm_projection] def stateCouncilComplianceActorsProjection : LegalModel.EnumerationProjection stateCouncilComplianceActors :=
-  { relation := .duty, paragraphRelations := [.duty],focus := .subject "服从国务院"
+  { relation := .duty,focus := .subject "服从国务院"
     prerequisites := [],decode := stateCouncilComplianceActorsMapping.decode }
 
 /-- 统一领导和国家行政机关性质在原文明示。实际抽取 what 仅有服从国务院，

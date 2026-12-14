@@ -29,7 +29,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     OrganizationReferences supervisionPartnersMapping := ⟨fun kind => some (.organizationType kind)⟩
 
 @[norm_projection] def supervisionPartnersProjection : LegalModel.EnumerationProjection supervisionPartners :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "监察机关"
+  { relation := .duty, actor := "监察机关"
     prerequisites := ["办理职务违法和职务犯罪案件"]
     decode := fun text => do
       let tail ← text.dropPrefix? "办理职务违法和职务犯罪案件，应当与"
@@ -44,7 +44,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨[("互相配合",[.cooperate]),("互相制约",[.constrain])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def supervisionDutiesProjection : LegalModel.EnumerationProjection supervisionDuties :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "监察机关"
+  { relation := .duty, actor := "监察机关"
     prerequisites := ["办理职务违法和职务犯罪案件"]
     decode := fun text => do
       let actions ← text.dropPrefix? "办理职务违法和职务犯罪案件，应当与审判机关、检察机关、执法部门"
@@ -73,7 +73,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨fun id => some (.organizationType id)⟩
 
 @[norm_projection] def supervisionCaseActorProjection : LegalModel.EnumerationProjection supervisionCaseActor :=
-  { relation := .duty, paragraphRelations := [.duty],
+  { relation := .duty,
     focus := .subject "办理职务违法和职务犯罪案件，应当与审判机关、检察机关、执法部门互相配合，互相制约"
     prerequisites := ["办理职务违法和职务犯罪案件"], decode := supervisionCaseActorMapping.decode }
 
@@ -87,7 +87,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨[("办理职务违法和职务犯罪案件",[.dutyViolation,.dutyCrime])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def supervisionCaseScopeProjection : LegalModel.EnumerationProjection supervisionCaseScope :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "监察机关",
+  { relation := .duty, actor := "监察机关",
     prerequisites := ["办理职务违法和职务犯罪案件"], decode := fun text => do
       let scope ← text.dropSuffix? "，应当与审判机关、检察机关、执法部门互相配合，互相制约"
       supervisionCaseScopeMapping.decode scope.toString, auditModelOmissions := true }
@@ -101,7 +101,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def supervisionRequiredPartnersProjection : LegalModel.EnumerationProjection supervisionRequiredPartners :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "监察机关"
+  { relation := .duty, actor := "监察机关"
     prerequisites := ["办理职务违法和职务犯罪案件"], decode := fun text => do
       let tail ← text.dropPrefix? "办理职务违法和职务犯罪案件，"
       let targets ← tail.toString.dropSuffix? "互相配合，互相制约"
@@ -165,7 +165,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     OrganizationReferences divisionActorsMapping := ⟨fun id => some (.organizationType id)⟩
 
 @[norm_projection] def divisionActorsProjection : LegalModel.EnumerationProjection divisionActors :=
-  { relation := .duty, paragraphRelations := [.duty]
+  { relation := .duty
     focus := .subject "办理刑事案件时分工负责"
     prerequisites := ["办理刑事案件"]
     decode := divisionActorsMapping.decode, auditModelOmissions := true }
@@ -179,7 +179,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨[("应当分工负责",[.divideResponsibility])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def divisionActionProjection : LegalModel.EnumerationProjection divisionAction :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "人民法院、人民检察院和公安机关"
+  { relation := .duty, actor := "人民法院、人民检察院和公安机关"
     prerequisites := ["办理刑事案件"]
     decode := fun text => do
       let action ← text.dropPrefix? "办理刑事案件时"
@@ -196,7 +196,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨[("办理刑事案件",[.criminalCase])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def coordinationScopeProjection : LegalModel.EnumerationProjection coordinationScope :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "人民法院、人民检察院和公安机关"
+  { relation := .duty, actor := "人民法院、人民检察院和公安机关"
     prerequisites := ["办理刑事案件"]
     decode := fun text => do
       let caseText ← text.dropSuffix? "时分工负责"
@@ -212,7 +212,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨[("互相配合",[.cooperate])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def cooperateActionProjection : LegalModel.EnumerationProjection cooperateAction :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "人民法院、人民检察院和公安机关"
+  { relation := .duty, actor := "人民法院、人民检察院和公安机关"
     prerequisites := ["办理刑事案件"], decode := fun text => do
       let action ← text.dropPrefix? "办理刑事案件时"
       cooperateActionMapping.decode action.toString }
@@ -227,7 +227,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨[("互相制约",[.constrain])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def constrainActionProjection : LegalModel.EnumerationProjection constrainAction :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "人民法院、人民检察院和公安机关"
+  { relation := .duty, actor := "人民法院、人民检察院和公安机关"
     prerequisites := ["办理刑事案件"], decode := fun text => do
       let action ← text.dropPrefix? "办理刑事案件时"
       constrainActionMapping.decode action.toString }
@@ -247,7 +247,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨[("以保证准确有效地执行法律",[.accurate,.effective])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def executionGoalsProjection : LegalModel.EnumerationProjection executionGoals :=
-  { relation := .purpose, paragraphRelations := [.purpose], actor := "人民法院、人民检察院和公安机关"
+  { relation := .purpose, actor := "人民法院、人民检察院和公安机关"
     prerequisites := ["办理刑事案件"], decode := fun text => executionGoalsMapping.decode ("以" ++ text),
     auditModelOmissions := true }
 

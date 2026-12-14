@@ -47,7 +47,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
     OrganizationReferences supervisionInterferenceMapping := ⟨interfererRef⟩
 
 @[norm_projection] def supervisionInterferenceProjection : LegalModel.EnumerationProjection supervisionInterference :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "监察委员会"
+  { relation := .authority, actor := "监察委员会"
     prerequisites := ["依照法律规定"]
     decode := fun text => do
       let tail ← text.dropPrefix? "依照法律规定独立行使监察权，不受"
@@ -112,7 +112,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   LegalModel.HistoricalQuotationProjection.ofModels prosecutionInterferenceVersions.rules
 
 @[norm_projection] def courtInterferenceProjection : LegalModel.EnumerationProjection courtInterference :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "人民法院"
+  { relation := .authority, actor := "人民法院"
     prerequisites := ["依照法律规定"]
     decode := fun text => do
       let tail ← text.dropPrefix? "依照法律规定独立行使审判权，不受"
@@ -157,7 +157,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
     ("不受行政机关、社会团体和个人的干涉",[.protectionFromInterference])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def supervisionIndependentAspectsProjection : LegalModel.EnumerationProjection supervisionIndependentAspects :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "监察委员会"
+  { relation := .authority, actor := "监察委员会"
     prerequisites := ["依照法律规定"], decode := fun text =>
       LegalModel.decodeCoveredClauses "，" supervisionIndependentAspectsMapping.decode ("监察委员会" ++ text),
     auditModelOmissions := true }
@@ -170,7 +170,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
     ("不受行政机关、社会团体和个人的干涉",[.protectionFromInterference])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def courtIndependentAspectsProjection : LegalModel.EnumerationProjection courtIndependentAspects :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "人民法院"
+  { relation := .authority, actor := "人民法院"
     prerequisites := ["依照法律规定"], decode := fun text =>
       LegalModel.decodeCoveredClauses "，" courtIndependentAspectsMapping.decode ("人民法院" ++ text),
     auditModelOmissions := true }
@@ -184,7 +184,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   ⟨[("人民检察院依照法律规定独立行使检察权",[.lawfulIndependentExercise peopleProcuratorateType .procuratorialWork])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def prosecutionExerciseProjection : LegalModel.EnumerationProjection prosecutionExercise :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "人民检察院"
+  { relation := .authority, actor := "人民检察院"
     prerequisites := ["依照法律规定"], decode := fun text =>
       prosecutionExerciseMapping.decode ("人民检察院" ++ text) }
 
@@ -198,7 +198,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   ⟨[("不受行政机关、社会团体和个人的干涉",[.protectionFromInterference])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def prosecutionProtectionProjection : LegalModel.EnumerationProjection prosecutionProtection :=
-  { relation := .prohibition, paragraphRelations := [.prohibition], actor := "行政机关、社会团体和个人"
+  { relation := .prohibition, actor := "行政机关、社会团体和个人"
     prerequisites := ["人民检察院依照法律规定独立行使检察权"], decode := fun text => do
       guard (text == "不得干涉人民检察院依照法律规定独立行使检察权")
       prosecutionProtectionMapping.decode "不受行政机关、社会团体和个人的干涉" }

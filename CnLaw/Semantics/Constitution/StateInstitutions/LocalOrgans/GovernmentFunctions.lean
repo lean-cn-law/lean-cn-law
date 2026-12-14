@@ -57,7 +57,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def countyPowersProjection : LegalModel.EnumerationProjection countyPowers :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "县级以上地方各级人民政府"
+  { relation := .authority, actor := "县级以上地方各级人民政府"
     prerequisites := ["依照法律规定的权限"], territorialScope := some "本行政区域内",
     decode := fun text => do
       let [management,issuance,personnel] := text.splitOn "，" | none
@@ -79,7 +79,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     OrganizationReferences countyActorsMapping := ⟨fun pair => some (.organizationType pair.2)⟩
 
 @[norm_projection] def countyActorsProjection : LegalModel.EnumerationProjection countyActors :=
-  { relation := .authority, paragraphRelations := [.authority]
+  { relation := .authority
     focus := .subject "管理本行政区域内的经济、教育、科学、文化、卫生、体育事业、城乡建设事业和财政、民政、公安、民族事务、司法行政、计划生育等行政工作，发布决定和命令，任免、培训、考核和奖惩行政工作人员"
     prerequisites := ["依照法律规定的权限"], territorialScope := some "本行政区域内",
     decode := fun text => countyActorsMapping.decode (text ++ "依照法律规定的权限"),
@@ -128,7 +128,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def townshipPowersProjection : LegalModel.EnumerationProjection townshipPowers :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "乡、民族乡、镇的人民政府"
+  { relation := .duty, actor := "乡、民族乡、镇的人民政府"
     prerequisites := [], territorialScope := some "本行政区域内",
     decode := LegalModel.decodeCoveredClauses "，" townshipPowersMapping.decode,
     auditModelOmissions := true }
@@ -140,7 +140,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨[("乡、民族乡、镇的人民政府",[.township,.ethnicTownship,.town])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def townshipActorsProjection : LegalModel.EnumerationProjection townshipActors :=
-  { relation := .duty, paragraphRelations := [.duty]
+  { relation := .duty
     focus := .subject "执行本级人民代表大会的决议和上级国家行政机关的决定和命令，管理本行政区域内的行政工作"
     prerequisites := [], territorialScope := some "本行政区域内",
     decode := townshipActorsMapping.decode, auditModelOmissions := true }
@@ -178,7 +178,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def districtDecisionsProjection : LegalModel.EnumerationProjection districtDecisions :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "省、直辖市的人民政府"
+  { relation := .authority, actor := "省、直辖市的人民政府"
     prerequisites := [], decode := districtDecisionsMapping.decode, auditModelOmissions := true }
 
 @[legal_model] def districtDecisionActors : LegalModel (List Unit) :=
@@ -188,7 +188,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨[("省、直辖市的人民政府",[.province,.municipality])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def districtDecisionActorsProjection : LegalModel.EnumerationProjection districtDecisionActors :=
-  { relation := .authority, paragraphRelations := [.authority]
+  { relation := .authority
     focus := .subject "决定乡、民族乡、镇的建置和区域划分", prerequisites := [],
     decode := districtDecisionActorsMapping.decode, auditModelOmissions := true }
 

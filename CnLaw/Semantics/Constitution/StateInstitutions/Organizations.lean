@@ -342,7 +342,7 @@ example : supremeCourtNames.decode "最高人民检察院" = none := by decide
   ⟨[("是国家的监察机关",[supervisionType])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def supervisionNatureProjection : LegalModel.EnumerationProjection supervisionNature :=
-  { relation := .composition, paragraphRelations := [.composition], actor := "中华人民共和国各级监察委员会"
+  { relation := .composition, actor := "中华人民共和国各级监察委员会"
     prerequisites := [], decode := supervisionNatureMapping.decode }
 
 
@@ -353,7 +353,7 @@ example : supremeCourtNames.decode "最高人民检察院" = none := by decide
   ⟨[("是国家的审判机关",[peopleCourtType])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def courtNatureProjection : LegalModel.EnumerationProjection courtNature :=
-  { relation := .composition, paragraphRelations := [.composition], actor := "中华人民共和国人民法院"
+  { relation := .composition, actor := "中华人民共和国人民法院"
     prerequisites := [], decode := courtNatureMapping.decode }
 
 
@@ -364,7 +364,7 @@ example : supremeCourtNames.decode "最高人民检察院" = none := by decide
   ⟨[("是国家的法律监督机关",[peopleProcuratorateType])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def procuratorNatureProjection : LegalModel.EnumerationProjection procuratorNature :=
-  { relation := .composition, paragraphRelations := [.composition], actor := "中华人民共和国人民检察院"
+  { relation := .composition, actor := "中华人民共和国人民检察院"
     prerequisites := [], decode := fun text => procuratorNatureMapping.decode (if text.startsWith "是" then text else "是" ++ text) }
 
 end CnLaw.Semantics.OrganizationAuthority

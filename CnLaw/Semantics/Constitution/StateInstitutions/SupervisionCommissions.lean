@@ -107,7 +107,7 @@ example : amendment.successors? (edition2018.position (.ordinary 124) [1]) = non
     ("委员若干人",[(.member,none)])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def commissionCompositionProjection : LegalModel.EnumerationProjection commissionComposition :=
-  { relation := .procedure, paragraphRelations := [.procedure], actor := "监察委员会", prerequisites := []
+  { relation := .procedure, actor := "监察委员会", prerequisites := []
     decode := fun text => do
       let initial ← text.dropPrefix? "由"
       let terms ← initial.toString.dropSuffix? "组成"
@@ -123,7 +123,7 @@ example : amendment.successors? (edition2018.position (.ordinary 124) [1]) = non
   ⟨[("主任，",[(.director,some 1)])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def directorSeatProjection : LegalModel.EnumerationProjection directorSeat :=
-  { relation := .procedure, paragraphRelations := [.procedure], actor := "监察委员会", prerequisites := []
+  { relation := .procedure, actor := "监察委员会", prerequisites := []
     decode := fun text => do
       let term ← text.dropPrefix? "组成人员包括"
       directorSeatMapping.decode (if term.toString == "主任" then "主任，" else term.toString) }
@@ -136,7 +136,7 @@ example : amendment.successors? (edition2018.position (.ordinary 124) [1]) = non
   ⟨[("副主任若干人",[(.deputyDirector,none)])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def deputySeatProjection : LegalModel.EnumerationProjection deputySeat :=
-  { relation := .procedure, paragraphRelations := [.procedure], actor := "监察委员会", prerequisites := []
+  { relation := .procedure, actor := "监察委员会", prerequisites := []
     decode := fun text => do
       let term ← text.dropPrefix? "组成人员包括"
       deputySeatMapping.decode (term.toString) }
@@ -149,7 +149,7 @@ example : amendment.successors? (edition2018.position (.ordinary 124) [1]) = non
   ⟨[("委员若干人",[(.member,none)])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def memberSeatProjection : LegalModel.EnumerationProjection memberSeat :=
-  { relation := .procedure, paragraphRelations := [.procedure], actor := "监察委员会", prerequisites := []
+  { relation := .procedure, actor := "监察委员会", prerequisites := []
     decode := fun text => do
       let term ← text.dropPrefix? "组成人员包括"
       memberSeatMapping.decode (term.toString) }
@@ -213,7 +213,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨[("国家监察委员会和地方各级监察委员会",[.national,.local])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def supervisionEstablishmentLevelsProjection : CnLaw.LegalModel.EnumerationProjection supervisionLevels :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "中华人民共和国", prerequisites := []
+  { relation := .authority, actor := "中华人民共和国", prerequisites := []
     decode := fun text => do
       let levels ← text.dropPrefix? "设立"
       supervisionEstablishmentLevelsMapping.decode levels.toString,
@@ -226,7 +226,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨[("中华人民共和国设立",[.establish])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def supervisionEstablishmentActionProjection : CnLaw.LegalModel.EnumerationProjection supervisionEstablishmentAction :=
-  { relation := .authority, paragraphRelations := [.authority], focus := .subject "设立国家监察委员会和地方各级监察委员会"
+  { relation := .authority, focus := .subject "设立国家监察委员会和地方各级监察委员会"
     prerequisites := [], decode := fun text => supervisionEstablishmentActionMapping.decode (text ++ "设立") }
 
 /-- 组成标题的“下列”指向随后三款；实际抽取已将三席类别写入事项字段。
@@ -236,7 +236,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def commissionCompositionHeadingProjection : CnLaw.LegalModel.EnumerationProjection commissionComposition :=
-  { relation := .procedure, paragraphRelations := [.procedure], actor := "监察委员会", prerequisites := []
+  { relation := .procedure, actor := "监察委员会", prerequisites := []
     decode := fun text => do
       let initial ← text.dropPrefix? "由"
       let terms ← initial.toString.dropSuffix? "组成"
@@ -260,7 +260,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def directorTermRulesProjection : CnLaw.LegalModel.EnumerationProjection directorTermRules :=
-  { relation := .procedure, paragraphRelations := [.procedure], actor := "监察委员会主任"
+  { relation := .procedure, actor := "监察委员会主任"
     prerequisites := [], proceduralTiming := some "每届任期同本级人民代表大会每届任期相同",
     quantityConstraint := some "连续任职不得超过两届",
     decode := fun text => CnLaw.LegalModel.decodeCoveredClauses "；" directorTermRulesMapping.decode ("监察委员会主任" ++ text),

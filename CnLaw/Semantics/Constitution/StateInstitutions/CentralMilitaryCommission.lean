@@ -70,7 +70,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-- 真实组成核验只声明本条实际词义；抽取可省去主席后的逗号。
 漏项、错配、换序等一般行为由通用核验回归覆盖，不为本条另造反例。 -/
 @[norm_projection] def compositionProjection : CnLaw.LegalModel.EnumerationProjection compositionBinding :=
-  { relation := .composition, paragraphRelations := [.composition], actor := "中央军事委员会",
+  { relation := .composition, actor := "中央军事委员会",
     prerequisites := []
     decode := fun text => do
       guard (text.startsWith "由" && text.endsWith "组成")
@@ -159,7 +159,7 @@ attribute [legal_auxiliary "用于区别本条未列的报告工作义务，不�
   ⟨[("中央军事委员会主席",[.militaryChair])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def accountabilityOfficeProjection : LegalModel.EnumerationProjection accountabilityOffice :=
-  { relation := .duty, paragraphRelations := [.duty]
+  { relation := .duty
     focus := .subject "对全国人民代表大会和全国人民代表大会常务委员会负责"
     prerequisites := [], decode := accountabilityOfficeMapping.decode }
 
@@ -181,7 +181,7 @@ attribute [legal_auxiliary "用于区别本条未列的报告工作义务，不�
     CnLaw.Organization.OrganizationReferences accountabilityRelationsMapping := ⟨fun pair => some (.organization pair.1)⟩
 
 @[norm_projection] def accountabilityRelationsProjection : LegalModel.EnumerationProjection accountabilityRelations :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "中央军事委员会主席",
+  { relation := .duty, actor := "中央军事委员会主席",
     prerequisites := [], decode := accountabilityRelationsMapping.decode, auditModelOmissions := true }
 
 /-! ## 模型回归 -/
@@ -213,7 +213,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def militaryLeadershipRelationProjection : CnLaw.LegalModel.EnumerationProjection militaryLeadershipRelation :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "中华人民共和国中央军事委员会"
+  { relation := .authority, actor := "中华人民共和国中央军事委员会"
     prerequisites := [], 
     decode := militaryLeadershipRelationMapping.decode }
 
@@ -225,7 +225,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def militaryLeadershipActorProjection : CnLaw.LegalModel.EnumerationProjection militaryLeadershipActor :=
-  { relation := .authority, paragraphRelations := [.authority], focus := .subject "领导全国武装力量"
+  { relation := .authority, focus := .subject "领导全国武装力量"
     prerequisites := [], 
     decode := militaryLeadershipActorMapping.decode }
 
@@ -243,7 +243,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def militarySeatChairProjection : CnLaw.LegalModel.EnumerationProjection militarySeatChair :=
-  { relation := .composition, paragraphRelations := [.composition], actor := "中央军事委员会组成人员"
+  { relation := .composition, actor := "中央军事委员会组成人员"
     prerequisites := [], 
     decode := militarySeatChairMapping.decode }
 
@@ -257,7 +257,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def militarySeatViceChairProjection : CnLaw.LegalModel.EnumerationProjection militarySeatViceChair :=
-  { relation := .composition, paragraphRelations := [.composition], actor := "中央军事委员会组成人员"
+  { relation := .composition, actor := "中央军事委员会组成人员"
     prerequisites := [], 
     decode := militarySeatViceChairMapping.decode }
 
@@ -271,7 +271,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def militarySeatMemberProjection : CnLaw.LegalModel.EnumerationProjection militarySeatMember :=
-  { relation := .composition, paragraphRelations := [.composition], actor := "中央军事委员会组成人员"
+  { relation := .composition, actor := "中央军事委员会组成人员"
     prerequisites := [], 
     decode := militarySeatMemberMapping.decode }
 
@@ -283,7 +283,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def militaryChairResponsibilityProjection : CnLaw.LegalModel.EnumerationProjection militaryChairResponsibility :=
-  { relation := .other, paragraphRelations := [.other], actor := "中央军事委员会"
+  { relation := .other, actor := "中央军事委员会"
     prerequisites := [], 
     decode := fun text => militaryChairResponsibilityMapping.decode ("中央军事委员会" ++ text) }
 
@@ -298,7 +298,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def militaryTermEqualityProjection : CnLaw.LegalModel.EnumerationProjection militaryTermEquality :=
-  { relation := .other, paragraphRelations := [.other], actor := "中央军事委员会"
+  { relation := .other, actor := "中央军事委员会"
     prerequisites := [], 
     decode := fun text => militaryTermEqualityMapping.decode ("中央军事委员会" ++ text) }
 

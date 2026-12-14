@@ -225,7 +225,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def departmentHeadActorsProjection : CnLaw.LegalModel.EnumerationProjection departmentalHeadsBinding :=
-  { relation := .duty, paragraphRelations := [.duty], focus := .subject "负责本部门的工作；召集和主持部务会议或者委员会会议、委务会议，讨论决定本部门工作的重大问题"
+  { relation := .duty, focus := .subject "负责本部门的工作；召集和主持部务会议或者委员会会议、委务会议，讨论决定本部门工作的重大问题"
     prerequisites := [], 
     decode := departmentHeadActorsMapping.decode }
 
@@ -234,7 +234,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def departmentMeetingScopeProjection : CnLaw.LegalModel.EnumerationProjection departmentMeetingTypes :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "国务院各部部长、各委员会主任"
+  { relation := .duty, actor := "国务院各部部长、各委员会主任"
     prerequisites := [], 
     decode := fun text => do
       let rest ← text.dropPrefix? "负责本部门的工作；召集和主持"
@@ -249,7 +249,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def departmentWorkActionsProjection : CnLaw.LegalModel.EnumerationProjection departmentWorkActions :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "国务院各部部长、各委员会主任"
+  { relation := .duty, actor := "国务院各部部长、各委员会主任"
     prerequisites := [], 
     decode := fun text => do
       guard (text == "负责本部门的工作；召集和主持部务会议或者委员会会议、委务会议，讨论决定本部门工作的重大问题")
@@ -266,7 +266,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def departmentIssuingActorsProjection : CnLaw.LegalModel.EnumerationProjection departmentIssuingActors :=
-  { relation := .authority, paragraphRelations := [.authority], focus := .subject "根据法律和国务院的行政法规、决定、命令，在本部门的权限内，发布命令、指示和规章"
+  { relation := .authority, focus := .subject "根据法律和国务院的行政法规、决定、命令，在本部门的权限内，发布命令、指示和规章"
     prerequisites := ["根据法律和国务院的行政法规、决定、命令","在本部门的权限内"], 
     decode := departmentIssuingActorsMapping.decode }
 
@@ -282,7 +282,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def issuingConditionsProjection : CnLaw.LegalModel.EnumerationProjection issuingConditions :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "各部、各委员会"
+  { relation := .authority, actor := "各部、各委员会"
     prerequisites := ["根据法律和国务院的行政法规、决定、命令","在本部门的权限内"], 
     decode := fun text => do
       guard (text == "根据法律和国务院的行政法规、决定、命令，在本部门的权限内，发布命令、指示和规章")
@@ -298,7 +298,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def departmentIssuedInstrumentsProjection : CnLaw.LegalModel.EnumerationProjection departmentIssuedInstruments :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "各部、各委员会"
+  { relation := .authority, actor := "各部、各委员会"
     prerequisites := ["根据法律和国务院的行政法规、决定、命令","在本部门的权限内"], 
     decode := fun text => do
       let instruments ← text.dropPrefix? "根据法律和国务院的行政法规、决定、命令，在本部门的权限内，"
@@ -320,7 +320,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def auditedAccountPairsProjection : CnLaw.LegalModel.EnumerationProjection auditedAccountPairs :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "国务院审计机关"
+  { relation := .authority, actor := "国务院审计机关"
     prerequisites := [], 
     decode := fun text => do
       let accounts ← text.dropSuffix? "，进行审计监督"
@@ -334,7 +334,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def auditSupervisionActionProjection : CnLaw.LegalModel.EnumerationProjection auditSupervisionAction :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "国务院审计机关"
+  { relation := .authority, actor := "国务院审计机关"
     prerequisites := [], 
     decode := fun text => do
       guard (text == "对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督")
@@ -354,7 +354,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def auditIndependentAspectsProjection : CnLaw.LegalModel.EnumerationProjection auditIndependentAspects :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "审计机关"
+  { relation := .authority, actor := "审计机关"
     prerequisites := ["在国务院总理领导下","依照法律规定"], 
     decode := fun text => CnLaw.LegalModel.decodeCoveredClauses "，" auditIndependentAspectsMapping.decode ("审计机关" ++ text) }
 
@@ -369,7 +369,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def councilReportingRelationsProjection : CnLaw.LegalModel.EnumerationProjection councilReportingRelations :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "国务院"
+  { relation := .duty, actor := "国务院"
     prerequisites := [], proceduralTiming := some "全国人民代表大会闭会期间",
     decode := fun text => CnLaw.LegalModel.decodeCoveredClauses "；" councilReportingRelationsMapping.decode ("国务院" ++ text) }
 

@@ -65,7 +65,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
     OrganizationReferences statePowerRelationsMapping := ⟨statePowerRelationRef⟩
 
 @[norm_projection] def statePowerRelationProjection : LegalModel.EnumerationProjection statePowerRelations :=
-  { relation := .composition, paragraphRelations := [.composition]
+  { relation := .composition
     actor := "中华人民共和国全国人民代表大会", prerequisites := []
     decode := LegalModel.decodeCoveredClauses "；" statePowerRelationsMapping.decode
     auditModelOmissions := true }
@@ -101,7 +101,7 @@ theorem stateLegislativePower_iff (actor : OrgId) :
     OrganizationReferences legislativePowerActorsMapping := ⟨fun id => some (.organization id)⟩
 
 @[norm_projection] def legislativePowerActorsProjection : LegalModel.EnumerationProjection legislativePowerActors :=
-  { relation := .authority, paragraphRelations := [.authority]
+  { relation := .authority
     focus := .subject "行使国家立法权", prerequisites := []
     decode := legislativePowerActorsMapping.decode, auditModelOmissions := true }
 
@@ -112,7 +112,7 @@ theorem stateLegislativePower_iff (actor : OrgId) :
   ⟨[("行使国家立法权",[.exerciseLegislativePower])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def legislativePowerActionProjection : LegalModel.EnumerationProjection legislativePowerAction :=
-  { relation := .authority, paragraphRelations := [.authority]
+  { relation := .authority
     actor := "全国人民代表大会和全国人民代表大会常务委员会", prerequisites := []
     decode := legislativePowerActionMapping.decode }
 
@@ -251,7 +251,7 @@ theorem statutoryInterpretation_competent (a : InterpretiveAuthority.Interpretiv
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def councilOtherPowerGrantorsProjection : LegalModel.EnumerationProjection councilOtherPowerGrantors :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+  { relation := .authority, actor := "国务院"
     prerequisites := [], decode := councilOtherPowerGrantorsMapping.decode, auditModelOmissions := true }
 
 /-- 空授权档案不能解析具名决定；因此即便有请求及机关表也不产生权限结论。 -/

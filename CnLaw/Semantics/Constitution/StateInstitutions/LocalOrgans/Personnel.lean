@@ -369,7 +369,7 @@ theorem jurisdiction_eq_of_judicialAuthority_established
 仅声明本条解释所识别的原文主体、前提及语句改写，不读取抽取数据。 -/
 
 @[norm_projection] def governmentProjection : LegalModel.EnumerationProjection governmentOfficeBinding :=
-  { relation := .authority, paragraphRelations := [.authority], actor := localCongressPhrase, prerequisites := []
+  { relation := .authority, actor := localCongressPhrase, prerequisites := []
     decode := governmentOfficeWords
     variants := [(fun s => s.replace "省长和副省长、市长和副市长" "市长和副市长、省长和副省长", some true),
       (fun s => s.replace "、镇长和副镇长" "", some false)]

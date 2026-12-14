@@ -458,7 +458,8 @@ inductive EnumerationFocus where
 正反语句改写为可审查的例子，不直接操作 Norm。 -/
 structure EnumerationProjection (model : LegalModel (List α)) where
   relation : EnumerationRelation
-  paragraphRelations : List EnumerationRelation
+  /-- 单一记录默认沿用该关系；只有多记录组成才需明确登记完整关系列表。 -/
+  paragraphRelations : List EnumerationRelation := [relation]
   actor : String := ""
   focus : EnumerationFocus := .statement
   prerequisites : List String
@@ -486,6 +487,17 @@ structure EnumerationProjection (model : LegalModel (List α)) where
   recordSeparators : List String := []
   /-- 检验从期望模型删除实际已解码项时是否产生分歧；适用于完全覆盖投影。 -/
   auditModelOmissions : Bool := false
+
+-- 单记录默认值和旧显式写法定义等价；多记录不得折叠为单记录。
+example (model : LegalModel (List α)) (decode : String → Option (List α)) :
+    ({ relation := .procedure, paragraphRelations := [.procedure], prerequisites := [], decode := decode } :
+      EnumerationProjection model) =
+      { relation := .procedure, prerequisites := [], decode := decode } := rfl
+
+example (model : LegalModel (List α)) (decode : String → Option (List α)) :
+    ({ relation := .procedure, paragraphRelations := [.procedure,.duty],
+       prerequisites := [], decode := decode } : EnumerationProjection model).paragraphRelations =
+      [.procedure,.duty] := rfl
 
 /-- 正文版别见证使用已核对的条号标题（包含原文分隔空格）。 -/
 structure HistoricalQuotation where

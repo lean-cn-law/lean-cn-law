@@ -116,7 +116,7 @@ def decodeFirstParagraph (text : String) : Option (List (Option Unit × Unit)) :
   return decoded.flatten
 
 @[norm_projection] def firstParagraphProjection : LegalModel.EnumerationProjection firstParagraphEdgesBinding :=
-  { relation := .composition, paragraphRelations := [.composition], actor := "中华人民共和国"
+  { relation := .composition, actor := "中华人民共和国"
     prerequisites := [], decode := decodeFirstParagraph
     variants := [(fun text => text.replace "自治州、县、自治县、市" "县、自治州、自治县、市", some true),
                  (fun text => text.replace "省、自治区分为" "县、自治区分为", some false),

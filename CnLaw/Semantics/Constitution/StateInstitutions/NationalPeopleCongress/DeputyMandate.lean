@@ -129,7 +129,7 @@ attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Condu
   ⟨[("全国人民代表大会代表",[.deputy])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def supervisedPartyProjection : CnLaw.LegalModel.EnumerationProjection supervisedParty :=
-  { relation := .duty, paragraphRelations := [.duty], focus := .subject "受原选举单位的监督"
+  { relation := .duty, focus := .subject "受原选举单位的监督"
     prerequisites := [], decode := supervisedPartyMapping.decode }
 
 @[legal_model] def supervisionRelation : CnLaw.LegalModel
@@ -140,7 +140,7 @@ attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Condu
   ⟨[("受原选举单位的监督",[(.supervise,.originalElectingUnit)])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def supervisionRelationProjection : CnLaw.LegalModel.EnumerationProjection supervisionRelation :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "全国人民代表大会代表"
+  { relation := .duty, actor := "全国人民代表大会代表"
     prerequisites := [], decode := supervisionRelationMapping.decode }
 
 /-- 罢免句独立核验其有权主体及法定程序、选出代表两个明示条件。 -/
@@ -154,7 +154,7 @@ attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Condu
   ⟨[("原选举单位",[.originalElectingUnit])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def recallPartyProjection : CnLaw.LegalModel.EnumerationProjection recallParty :=
-  { relation := .authority, paragraphRelations := [.authority],
+  { relation := .authority,
     focus := .subject "依照法律规定的程序罢免本单位选出的代表"
     prerequisites := [], decode := recallPartyMapping.decode }
 
@@ -169,7 +169,7 @@ attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Condu
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def recallRequirementsProjection : CnLaw.LegalModel.EnumerationProjection recallRequirements :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "原选举单位"
+  { relation := .authority, actor := "原选举单位"
     prerequisites := [], decode := fun text => do
       let suffix ← text.dropPrefix? "依照法律规定的程序"
       let procedure ← recallRequirementsMapping.decode "有权依照法律规定的程序"
@@ -185,7 +185,7 @@ attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Condu
   ⟨[("罢免本单位选出的代表",[(.recall,.deputy)])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def recallActionProjection : CnLaw.LegalModel.EnumerationProjection recallAction :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "原选举单位"
+  { relation := .authority, actor := "原选举单位"
     prerequisites := [], decode := fun text => do
       let suffix ← text.dropPrefix? "依照法律规定的程序"
       recallActionMapping.decode suffix.toString }
@@ -238,7 +238,7 @@ attribute [legal_auxiliary "不属于第78条两个明列法定事项"] Statutor
     OrganizationReferences statutoryActorsMapping := ⟨fun id => some (.organization id)⟩
 
 @[norm_projection] def statutoryActorsProjection : CnLaw.LegalModel.EnumerationProjection statutoryActors :=
-  { relation := .other, paragraphRelations := [.other]
+  { relation := .other
     focus := .subject "组织和工作程序由法律规定", prerequisites := []
     decode := fun text => statutoryActorsMapping.decode (text ++ "的"), auditModelOmissions := true }
 
@@ -247,7 +247,7 @@ attribute [legal_auxiliary "不属于第78条两个明列法定事项"] Statutor
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def statutoryReservationProjection : CnLaw.LegalModel.EnumerationProjection statutorySubjects :=
-  { relation := .other, paragraphRelations := [.other]
+  { relation := .other
     actor := "全国人民代表大会和全国人民代表大会常务委员会", prerequisites := []
     decode := statutoryReservationMapping.decode, auditModelOmissions := true }
 

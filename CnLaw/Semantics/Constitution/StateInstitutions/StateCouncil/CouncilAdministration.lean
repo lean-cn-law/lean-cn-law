@@ -337,7 +337,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨[("改变或者撤销各部、各委员会发布的不适当的命令、指示和规章",[(.change,.ministry,.order),(.change,.ministry,.instruction),(.change,.ministry,.rule),(.change,.commission,.order),(.change,.commission,.instruction),(.change,.commission,.rule),(.revoke,.ministry,.order),(.revoke,.ministry,.instruction),(.revoke,.ministry,.rule),(.revoke,.commission,.order),(.revoke,.commission,.instruction),(.revoke,.commission,.rule)])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def departmentReviewRulesProjection : CnLaw.LegalModel.EnumerationProjection departmentReviewRules :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+  { relation := .authority, actor := "国务院"
     prerequisites := [], decode := departmentReviewRulesMapping.decode, auditModelOmissions := true }
 
 @[legal_model] def departmentReviewRequirement : CnLaw.LegalModel (List ReviewRequirement) :=
@@ -347,7 +347,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨[("不适当",[.inappropriate])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def departmentReviewRequirementProjection : CnLaw.LegalModel.EnumerationProjection departmentReviewRequirement :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+  { relation := .authority, actor := "国务院"
     prerequisites := [], decode := fun text => do
       guard (text == "改变或者撤销各部、各委员会发布的不适当的命令、指示和规章")
       departmentReviewRequirementMapping.decode "不适当" }
@@ -359,7 +359,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨[("改变或者撤销地方各级国家行政机关的不适当的决定和命令",[(.change,.localAdministrativeOrgan,.decision),(.change,.localAdministrativeOrgan,.order),(.revoke,.localAdministrativeOrgan,.decision),(.revoke,.localAdministrativeOrgan,.order)])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def localReviewRulesProjection : CnLaw.LegalModel.EnumerationProjection localReviewRules :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+  { relation := .authority, actor := "国务院"
     prerequisites := [], decode := localReviewRulesMapping.decode, auditModelOmissions := true }
 
 @[legal_model] def localReviewRequirement : CnLaw.LegalModel (List ReviewRequirement) :=
@@ -369,7 +369,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨[("不适当",[.inappropriate])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def localReviewRequirementProjection : CnLaw.LegalModel.EnumerationProjection localReviewRequirement :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+  { relation := .authority, actor := "国务院"
     prerequisites := [], decode := fun text => do
       guard (text == "改变或者撤销地方各级国家行政机关的不适当的决定和命令")
       localReviewRequirementMapping.decode "不适当" }
@@ -389,7 +389,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def territorialApprovalRulesProjection : CnLaw.LegalModel.EnumerationProjection territorialApprovalRules :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+  { relation := .authority, actor := "国务院"
     prerequisites := [], decode := CnLaw.LegalModel.decodeCoveredClauses "，" territorialApprovalRulesMapping.decode,
     auditModelOmissions := true }
 
@@ -407,7 +407,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     [.declaredRegime .emergency .subprovincial])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def emergencyScopeRulesProjection : CnLaw.LegalModel.EnumerationProjection emergencyScopeRules :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+  { relation := .authority, actor := "国务院"
     prerequisites := ["依照法律规定"], decode := fun text => do
       let rest ← text.dropPrefix? "依照法律规定"
       let basis ← emergencyScopeRulesMapping.decode "依照法律规定"
@@ -426,7 +426,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def staffingPersonnelScopesProjection : CnLaw.LegalModel.EnumerationProjection staffingPersonnelScopes :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+  { relation := .authority, actor := "国务院"
     prerequisites := ["依照法律规定"],
     decode := CnLaw.LegalModel.decodeCoveredClauses "，" staffingPersonnelScopesMapping.decode }
 
@@ -438,7 +438,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def staffingPersonnelActionsProjection : CnLaw.LegalModel.EnumerationProjection staffingPersonnelActions :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+  { relation := .authority, actor := "国务院"
     prerequisites := ["依照法律规定"], decode := fun text => do
       let rest ← text.dropPrefix? "审定行政机构的编制，依照法律规定"
       let staffing ← staffingPersonnelActionsMapping.decode "审定行政机构的编制"

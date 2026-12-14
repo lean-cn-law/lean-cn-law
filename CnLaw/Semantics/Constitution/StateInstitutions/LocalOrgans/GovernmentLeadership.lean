@@ -55,7 +55,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     OrganizationReferences leadershipPowersMapping := ⟨targetRef⟩
 
 @[norm_projection] def leadershipPowersProjection : LegalModel.EnumerationProjection leadershipPowers :=
-  { relation := .authority, paragraphRelations := [.authority],
+  { relation := .authority,
     actor := "县级以上的地方各级人民政府", prerequisites := []
     decode := LegalModel.decodeCoveredClauses "，" leadershipPowersMapping.decode,
     auditModelOmissions := true }
@@ -71,7 +71,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     OrganizationReferences governmentScopeMapping := ⟨fun pair => some (.organizationType pair.2)⟩
 
 @[norm_projection] def governmentScopeProjection : LegalModel.EnumerationProjection governmentScope :=
-  { relation := .authority, paragraphRelations := [.authority]
+  { relation := .authority
     focus := .subject "领导所属各工作部门和下级人民政府的工作，有权改变或者撤销所属各工作部门和下级人民政府的不适当的决定"
     prerequisites := [], decode := governmentScopeMapping.decode, auditModelOmissions := true }
 

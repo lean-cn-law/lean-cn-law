@@ -217,29 +217,29 @@ basis 是针对具体 matter 的外部依据评估；即使机关为人大，缺
   CnLaw.LegalModel.mk listedFunctionsModelBinding.reading listedSentencePairs
 
 @[norm_projection] def listedItem10Projection : CnLaw.LegalModel.EnumerationProjection listedPairsItem10 :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "全国人民代表大会"
+  { relation := .authority, actor := "全国人民代表大会"
     prerequisites := [], decode := listedSentencePairs
     variants := [(fun s => s.replace "国民经济和社会发展计划和计划执行情况的报告" "国家的预算和预算执行情况的报告", some false)] }
 
 @[norm_projection] def listedItem11Projection : CnLaw.LegalModel.EnumerationProjection listedPairsItem11 :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "全国人民代表大会"
+  { relation := .authority, actor := "全国人民代表大会"
     prerequisites := [], decode := listedSentencePairs }
 
 @[norm_projection] def listedItem12Projection : CnLaw.LegalModel.EnumerationProjection listedPairsItem12 :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "全国人民代表大会"
+  { relation := .authority, actor := "全国人民代表大会"
     prerequisites := [], decode := listedSentencePairs }
 
 @[norm_projection] def listedItem13Projection : CnLaw.LegalModel.EnumerationProjection listedPairsItem13 :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "全国人民代表大会"
+  { relation := .authority, actor := "全国人民代表大会"
     prerequisites := [], decode := listedSentencePairs }
 
 @[norm_projection] def listedItem14Projection : CnLaw.LegalModel.EnumerationProjection listedPairsItem14 :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "全国人民代表大会"
+  { relation := .authority, actor := "全国人民代表大会"
     prerequisites := [], decode := listedSentencePairs
     variants := [(fun s => s.replace "决定" "批准", some false)] }
 
 @[norm_projection] def listedItem15Projection : CnLaw.LegalModel.EnumerationProjection listedPairsItem15 :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "全国人民代表大会"
+  { relation := .authority, actor := "全国人民代表大会"
     prerequisites := [], decode := listedSentencePairs }
 
 end CnLaw.Semantics.Constitution.ListedPowers

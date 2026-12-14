@@ -38,7 +38,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Co
   ⟨[("由全国人民代表大会选举",[(.elect,npcOrgId)])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def presidentialElectionProjection : CnLaw.LegalModel.EnumerationProjection presidentialElection :=
-  { relation := .procedure, paragraphRelations := [.procedure], focus := .subject "选举中华人民共和国主席、副主席"
+  { relation := .procedure, focus := .subject "选举中华人民共和国主席、副主席"
     prerequisites := [], decode := fun text => presidentialElectionMapping.decode ("由" ++ text ++ "选举") }
 
 @[legal_model] def presidentialElectionOffices : CnLaw.LegalModel (List Personnel.Office) :=
@@ -48,7 +48,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Co
   ⟨[("中华人民共和国主席、副主席",[.president,.vicePresident])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def presidentialElectionOfficesProjection : CnLaw.LegalModel.EnumerationProjection presidentialElectionOffices :=
-  { relation := .procedure, paragraphRelations := [.procedure], actor := "全国人民代表大会"
+  { relation := .procedure, actor := "全国人民代表大会"
     prerequisites := [], decode := fun text => do
       let offices ← text.dropPrefix? "选举"
       presidentialElectionOfficesMapping.decode offices.toString, auditModelOmissions := true }
@@ -90,7 +90,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Co
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def presidentialQualificationsProjection : CnLaw.LegalModel.EnumerationProjection presidentialQualifications :=
-  { relation := .permission, paragraphRelations := [.permission], focus := .subject "可以被选为中华人民共和国主席、副主席"
+  { relation := .permission, focus := .subject "可以被选为中华人民共和国主席、副主席"
     prerequisites := ["有选举权和被选举权","年满四十五周岁","中华人民共和国公民"]
     quantityConstraint := some "年满四十五周岁"
     decode := fun text => do
@@ -111,7 +111,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Co
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def qualifiedElectionOfficesProjection : CnLaw.LegalModel.EnumerationProjection qualifiedElectionOffices :=
-  { relation := .permission, paragraphRelations := [.permission],
+  { relation := .permission,
     actor := "有选举权和被选举权的年满四十五周岁的中华人民共和国公民"
     prerequisites := ["有选举权和被选举权","年满四十五周岁","中华人民共和国公民"]
     quantityConstraint := some "年满四十五周岁", decode := qualifiedElectionOfficesMapping.decode,
@@ -182,7 +182,7 @@ abbrev Edition := CnLaw.Edition.Selection
   ⟨[("中华人民共和国主席、副主席",[.president,.vicePresident])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def correspondingTermOfficesProjection : CnLaw.LegalModel.EnumerationProjection correspondingTermOffices :=
-  { relation := .other, paragraphRelations := [.other],
+  { relation := .other,
     focus := .subject "每届任期同全国人民代表大会每届任期相同", prerequisites := [],
     decode := correspondingTermOfficesMapping.decode, auditModelOmissions := true }
 
@@ -197,7 +197,7 @@ abbrev Edition := CnLaw.Edition.Selection
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def correspondingTermCriterionProjection : CnLaw.LegalModel.EnumerationProjection correspondingTermCriterion :=
-  { relation := .other, paragraphRelations := [.other], actor := "中华人民共和国主席、副主席"
+  { relation := .other, actor := "中华人民共和国主席、副主席"
     prerequisites := [], decode := correspondingTermCriterionMapping.decode }
 
 /-! ### 版别与规则绑定的边界回归 -/
@@ -327,7 +327,7 @@ committeeDecision、plenipotentiary、concludedWithForeignState、important 分�
   ⟨[("中华人民共和国副主席",[.vicePresident])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def assistantOfficeProjection : CnLaw.LegalModel.EnumerationProjection assistantOffice :=
-  { relation := .duty, paragraphRelations := [.duty], focus := .subject "协助主席工作"
+  { relation := .duty, focus := .subject "协助主席工作"
     prerequisites := [], decode := assistantOfficeMapping.decode }
 
 @[legal_model] def assistantDuty : CnLaw.LegalModel
@@ -339,7 +339,7 @@ committeeDecision、plenipotentiary、concludedWithForeignState、important 分�
   ⟨[("协助主席工作",[(.assist,.president)])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def assistantDutyProjection : CnLaw.LegalModel.EnumerationProjection assistantDuty :=
-  { relation := .duty, paragraphRelations := [.duty], actor := "中华人民共和国副主席"
+  { relation := .duty, actor := "中华人民共和国副主席"
     prerequisites := [], decode := assistantDutyMapping.decode,
     wrongActors := ["中华人民共和国主席"] }
 
@@ -368,7 +368,7 @@ committeeDecision、plenipotentiary、concludedWithForeignState、important 分�
   ⟨[("中华人民共和国副主席",[.vicePresident])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def delegatedOfficeProjection : CnLaw.LegalModel.EnumerationProjection delegatedOffice :=
-  { relation := .permission, paragraphRelations := [.permission], focus := .subject "代行主席的部分职权"
+  { relation := .permission, focus := .subject "代行主席的部分职权"
     prerequisites := ["受主席的委托"], decode := delegatedOfficeMapping.decode }
 
 @[legal_model] def delegationElements : CnLaw.LegalModel (List DelegationElement) :=
@@ -379,7 +379,7 @@ committeeDecision、plenipotentiary、concludedWithForeignState、important 分�
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def delegationElementsProjection : CnLaw.LegalModel.EnumerationProjection delegationElements :=
-  { relation := .permission, paragraphRelations := [.permission], actor := "中华人民共和国副主席"
+  { relation := .permission, actor := "中华人民共和国副主席"
     prerequisites := ["受主席的委托"], decode := fun text => do
       let entruster ← delegationElementsMapping.decode "受主席的委托"
       let scope ← delegationElementsMapping.decode ("可以" ++ text)
@@ -394,7 +394,7 @@ committeeDecision、plenipotentiary、concludedWithForeignState、important 分�
   ⟨[("代行主席的部分职权",[(.exerciseDelegatedAuthority,.president)])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def delegationActionProjection : CnLaw.LegalModel.EnumerationProjection delegationAction :=
-  { relation := .permission, paragraphRelations := [.permission], actor := "中华人民共和国副主席"
+  { relation := .permission, actor := "中华人民共和国副主席"
     prerequisites := ["受主席的委托"], decode := delegationActionMapping.decode }
 
 example : entrustedExercise .vicePresident .president .established .undetermined = .undetermined ∧
@@ -423,7 +423,7 @@ successorElectedByNextNpcAndInOffice 表示继任者由下届人大选出并已�
   ⟨[("中华人民共和国主席、副主席",[.president,.vicePresident])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def continuingOfficesProjection : CnLaw.LegalModel.EnumerationProjection continuingOffices :=
-  { relation := .other, paragraphRelations := [.other]
+  { relation := .other
     focus := .subject "行使职权到下届全国人民代表大会选出的主席、副主席就职为止"
     prerequisites := [], proceduralTiming := some "到下届全国人民代表大会选出的主席、副主席就职为止",
     decode := continuingOfficesMapping.decode, auditModelOmissions := true }
@@ -442,7 +442,7 @@ successorElectedByNextNpcAndInOffice 表示继任者由下届人大选出并已�
     ("主席、副主席就职为止",[.successorsInOffice])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def continuanceElementsProjection : CnLaw.LegalModel.EnumerationProjection continuanceElements :=
-  { relation := .other, paragraphRelations := [.other], actor := "中华人民共和国主席、副主席"
+  { relation := .other, actor := "中华人民共和国主席、副主席"
     prerequisites := [], proceduralTiming := some "到下届全国人民代表大会选出的主席、副主席就职为止",
     decode := fun text => do
       let rest ← text.dropPrefix? "行使职权"
@@ -462,7 +462,7 @@ successorElectedByNextNpcAndInOffice 表示继任者由下届人大选出并已�
     [.exerciseAuthority,.elect,.takeOffice])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def continuanceActionsProjection : CnLaw.LegalModel.EnumerationProjection continuanceActions :=
-  { relation := .other, paragraphRelations := [.other], actor := "中华人民共和国主席、副主席"
+  { relation := .other, actor := "中华人民共和国主席、副主席"
     prerequisites := [], proceduralTiming := some "到下届全国人民代表大会选出的主席、副主席就职为止",
     decode := continuanceActionsMapping.decode }
 
@@ -508,7 +508,7 @@ presidentVacant、viceVacant 分别描述两个职务是否缺位，electionPend
   ⟨[("由副主席继任主席的职位",[.viceSucceeds])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def successionStepProjection : CnLaw.LegalModel.EnumerationProjection successionStep :=
-  { relation := .procedure, paragraphRelations := [.procedure], actor := "中华人民共和国副主席"
+  { relation := .procedure, actor := "中华人民共和国副主席"
     prerequisites := ["中华人民共和国主席缺位"], decode := fun text =>
       successionStepMapping.decode ("由副主席" ++ text) }
 
@@ -524,7 +524,7 @@ presidentVacant、viceVacant 分别描述两个职务是否缺位，electionPend
   ⟨[("由全国人民代表大会补选",[(.electVice,npcOrgId)])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def viceVacancyElectionProjection : CnLaw.LegalModel.EnumerationProjection viceVacancyElection :=
-  { relation := .procedure, paragraphRelations := [.procedure], focus := .subject "补选副主席"
+  { relation := .procedure, focus := .subject "补选副主席"
     prerequisites := ["中华人民共和国副主席缺位"], decode := fun text =>
       viceVacancyElectionMapping.decode ("由" ++ text ++ "补选") }
 
@@ -539,7 +539,7 @@ presidentVacant、viceVacant 分别描述两个职务是否缺位，electionPend
   ⟨[("中华人民共和国主席缺位的时候",[.officeVacant .president])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def successionRequirementsProjection : CnLaw.LegalModel.EnumerationProjection successionRequirements :=
-  { relation := .procedure, paragraphRelations := [.procedure], actor := "中华人民共和国副主席"
+  { relation := .procedure, actor := "中华人民共和国副主席"
     prerequisites := ["中华人民共和国主席缺位"], decode := fun text => do
       guard (text == "继任主席的职位")
       successionRequirementsMapping.decode "中华人民共和国主席缺位的时候" }
@@ -552,7 +552,7 @@ presidentVacant、viceVacant 分别描述两个职务是否缺位，electionPend
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def viceVacancyRequirementsProjection : CnLaw.LegalModel.EnumerationProjection viceVacancyRequirements :=
-  { relation := .procedure, paragraphRelations := [.procedure], actor := "全国人民代表大会"
+  { relation := .procedure, actor := "全国人民代表大会"
     prerequisites := ["中华人民共和国副主席缺位"], decode := fun text => do
       guard (text == "补选副主席")
       viceVacancyRequirementsMapping.decode "中华人民共和国副主席缺位的时候" }
@@ -567,7 +567,7 @@ presidentVacant、viceVacant 分别描述两个职务是否缺位，electionPend
   ⟨[("由全国人民代表大会补选",[(.electBoth,npcOrgId)])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def jointVacancyElectionProjection : CnLaw.LegalModel.EnumerationProjection jointVacancyElection :=
-  { relation := .procedure, paragraphRelations := [.procedure], focus := .subject "补选主席、副主席"
+  { relation := .procedure, focus := .subject "补选主席、副主席"
     prerequisites := ["中华人民共和国主席、副主席都缺位"], decode := fun text =>
       jointVacancyElectionMapping.decode ("由" ++ text ++ "补选") }
 
@@ -579,7 +579,7 @@ presidentVacant、viceVacant 分别描述两个职务是否缺位，electionPend
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def jointVacancyRequirementsProjection : CnLaw.LegalModel.EnumerationProjection jointVacancyRequirements :=
-  { relation := .procedure, paragraphRelations := [.procedure], actor := "全国人民代表大会"
+  { relation := .procedure, actor := "全国人民代表大会"
     prerequisites := ["中华人民共和国主席、副主席都缺位"], decode := fun text => do
       guard (text == "补选主席、副主席")
       jointVacancyRequirementsMapping.decode "中华人民共和国主席、副主席都缺位的时候"
@@ -601,7 +601,7 @@ presidentVacant、viceVacant 分别描述两个职务是否缺位，electionPend
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def temporaryPresidencyProjection : CnLaw.LegalModel.EnumerationProjection temporaryPresidency :=
-  { relation := .procedure, paragraphRelations := [.procedure], focus := .subject "暂时代理主席职位"
+  { relation := .procedure, focus := .subject "暂时代理主席职位"
     prerequisites := ["主席、副主席都缺位","在补选以前"], proceduralTiming := some "在补选以前"
     decode := fun text => temporaryPresidencyMapping.decode ("由" ++ text ++ "暂时代理主席职位") }
 
@@ -612,7 +612,7 @@ presidentVacant、viceVacant 分别描述两个职务是否缺位，electionPend
   ⟨[("在补选以前",[.beforeReplacementElection])],by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def temporaryPresidencyTimingProjection : CnLaw.LegalModel.EnumerationProjection temporaryPresidencyTiming :=
-  { relation := .procedure, paragraphRelations := [.procedure], actor := "全国人民代表大会常务委员会委员长"
+  { relation := .procedure, actor := "全国人民代表大会常务委员会委员长"
     prerequisites := ["主席、副主席都缺位","在补选以前"], proceduralTiming := some "在补选以前"
     decode := fun text => do
       guard (text == "暂时代理主席职位")

@@ -190,7 +190,7 @@ theorem actionUniverse_complete (a : Action) : a ∈ actionUniverse := by cases 
   CnLaw.LegalModel.mk treatyPairs.reading treatySentencePairs
 
 @[norm_projection] def treatyActionProjection : CnLaw.LegalModel.EnumerationProjection treatyPairs :=
-  { relation := .authority, paragraphRelations := [.authority], actor := "全国人民代表大会常务委员会"
+  { relation := .authority, actor := "全国人民代表大会常务委员会"
     prerequisites := [], decode := treatySentencePairs
     variants := [(fun s => s.replace "批准和废除" "批准", some false),
       (fun s => s.replace "决定同外国" "同外国", none)] }
