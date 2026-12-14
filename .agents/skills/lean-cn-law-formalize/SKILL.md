@@ -134,7 +134,7 @@ description: "Autonomous roadmap delivery for lean-cn-law. Choose an unblocked b
 
 每个适用方面至少安排真实原始输入、等价表示（适用时）、真实差异或明确标注的合成反例、证据不足，区别哪些字段已经覆盖、哪些仍待审核。比较结果 `some true` 仅表示此比较范围通过，`some false` 仅表示可比较输入下有差异，`none` 表示无法比较或证据不足；不能据此自动定性法律漏洞或宣布解释获采纳。
 
-实际审核用例遵循现有生成流程：在现有专题声明纯映射或核验描述；通用比较在 `CnLawNormVerify/`，生成入口注入真实快照。历史 `scripts/norm_verify_witnesses.lean` 只允许保全回归的删除式迁出，禁止新增或改写该文件来接入新核验。普通作者不维护集中法源配对表；现有生成注册仍负责审核快照及专题导入范围，不能把自动发现误称为已经覆盖整个仓库。审核侧基线不得删改以使退化静默通过。生成叶置于既有 `CnLaw/Generated/<专题>/NormVerify.lean`，由统一入口汇集；不得手改生成文件。尚无独立对照或对照失败的模型应报告待审核；NormVerify 结果暂不阻塞 CI，但独立审阅者必须明确处理差异和缺证，不能删除回归换取通过。架构门禁与语义核验分开。
+实际审核用例遵循现有生成流程：在现有专题声明纯映射或核验描述；通用比较在 `CnLawNormVerify/`，生成入口注入真实快照。历史 `scripts/norm_verify_witnesses.lean` 只允许保全回归的删除式迁出，禁止新增或改写该文件来接入新核验。普通作者不维护集中法源配对表；现有生成注册仍负责审核快照及专题导入范围，不能把自动发现误称为已经覆盖整个仓库。审核侧基线不得删改以使退化静默通过。生成叶置于既有 `CnLaw/Generated/<专题>/NormVerify.lean`，由统一入口汇集；不得手改生成文件。尚无独立对照或证据不足的模型应报告待审核；独立审阅者必须明确处理差异和缺证，不能删除回归换取通过。新增/修改文件已有精确版别、审核快照和显式类型化枚举或主体投影时，由 `--required-base` 重跑确定性对照，失败阻塞 CI；其他历史见证、未覆盖方面及解释待定仍作 advisory。架构、确定性对照与法律解释审阅分开。完整分句须保留每个实际元素，开放标记由专题解释为独立值，不可丢弃未知分句或把整条引文计为完整建模。
 
 #### F. 存量迁移及提交验收
 
@@ -147,6 +147,7 @@ description: "Autonomous roadmap delivery for lean-cn-law. Choose an unblocked b
 ```sh
 python scripts/build_norm_verify.py
 python scripts/build_norm_verify.py --check
+python scripts/build_norm_verify.py --required-base "<base-ref>"
 lake build CnLaw.Generated.NormVerify CnLawNormVerify
 python scripts/norm_verify_advisory.py
 python scripts/verify_all.py --base "<base-ref>"

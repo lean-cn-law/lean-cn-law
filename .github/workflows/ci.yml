@@ -237,8 +237,13 @@ jobs:
             echo 'See this step log for each module and declaration.'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Report Norm–Semantics verification (advisory; independent review required)
+      - name: Require resolved typed Norm–Semantics projections in changed modules
         if: github.event_name == 'pull_request'
+        shell: bash
+        run: python3 scripts/build_norm_verify.py --required-base "$(git rev-parse HEAD^1)"
+
+      - name: Report Norm–Semantics verification (advisory; independent review required)
+        if: always() && github.event_name == 'pull_request'
         continue-on-error: true
         shell: bash
         run: |

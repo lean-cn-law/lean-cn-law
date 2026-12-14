@@ -202,7 +202,8 @@ def render_snapshot(source: dict) -> list[str]:
             f"#guard {source['fingerprint']} == {digest}"]
 
 
-def discover_bindings(registrations: dict, all_models: bool = False) -> list[dict]:
+def discover_bindings(registrations: dict, all_models: bool = False,
+                      extra_modules: list[str] | None = None) -> list[dict]:
     """Read attributes from compiled model environments, never from source tokens."""
     if all_models:
         # Reuse the repository's ordinary-model inventory, including new files not yet
@@ -215,7 +216,8 @@ def discover_bindings(registrations: dict, all_models: bool = False) -> list[dic
     # Edition owners are independent model metadata; discover them even
     # when no article-specific review imports the common module yet.
     from verification.check_semantics_conformance import edition_owner_candidates, organization_owner_candidates
-    model_modules = sorted(set(model_modules) | edition_owner_candidates(ROOT) | organization_owner_candidates(ROOT))
+    model_modules = sorted(set(model_modules) | edition_owner_candidates(ROOT) | organization_owner_candidates(ROOT)
+                           | set(extra_modules or []))
     subprocess.run(["lake", "build", "CnLawNormVerify.Discovery", *model_modules], cwd=ROOT, check=True)
     scanner = "import CnLawNormVerify.Discovery\n#eval discoverNormVerify\n"
     with tempfile.TemporaryDirectory() as tmp:
@@ -624,9 +626,77 @@ def render(registrations: dict, bindings: list[dict] | None = None) -> dict[Path
     return output_files
 
 
+# Explicit typed projections with a resolved, reviewed snapshot. This is not a
+# list of statutes, semantic declarations or presumed legal interpretations.
+REQUIRED_PROJECTION_FUNCTIONS = {
+    "CnLawNormVerify.enumerationProjectionRegressions",
+    "CnLawNormVerify.organizationActorRegressions",
+}
+
+
+def select_required_projections(discovered: dict[str, list[dict]], changed: set[str]) -> list[dict]:
+    """Changed Semantic modules only. Unknown/missing snapshots never enter
+    discovered checks; historical quotes, standalone reviewed legal judgments
+    and unconfirmed candidates remain advisory."""
+    return [check for checks in discovered.values() for check in checks
+            if check["function"] in REQUIRED_PROJECTION_FUNCTIONS
+            and check.get("ownerImport") in changed]
+
+
+def render_required_projections(checks: list[dict], sources: dict[str, dict]) -> str:
+    """Assemble a temporary small Lean driver using exact registered snapshots.
+    Never import the full advisory leaves or duplicate their law-specific body."""
+    imports = ["CnLawNormVerify.Adapter"]
+    snapshots = {}
+    for check in checks:
+        if check["function"] not in REQUIRED_PROJECTION_FUNCTIONS:
+            raise ValueError("Non-deterministic projection cannot enter required driver")
+        imports.append(lean_name(check["ownerImport"]))
+        source = sources[check["arguments"][-1]["declaration"]]
+        snapshots[source["declaration"]] = source
+        imports.extend(source[key].rsplit(".", 1)[0] for key in ("items", "statute", "fingerprint"))
+    lines = [f"import {lean_name(module)}" for module in dict.fromkeys(imports)]
+    for source in snapshots.values():
+        lines.extend(render_snapshot(source))
+    for check in checks:
+        args = [render_argument(argument, OUTPUT) for argument in check["arguments"]]
+        lines.extend(["", "#guard (fun results : List Bool => !results.isEmpty && results.all id)",
+                      f"  ({lean_name(check['function'])}", *[f"    {arg}" for arg in args[:-1]],
+                      f"    {args[-1]})"])
+    return "\n".join(lines) + "\n"
+
+
+def verify_required_projections(registrations: dict, base: str) -> None:
+    from verification.check_semantics_conformance import changed_modules
+
+    modules = changed_modules(base)
+    if not modules:
+        print("Required NormVerify: no added/modified Semantics modules (skipped)")
+        return
+    registrations = with_validity_snapshots(registrations)
+    sources = registered_sources(registrations)
+    bindings = discover_bindings(registrations, extra_modules=modules)
+    discovered = resolve_discovered(bindings, sources, registrations)
+    required = select_required_projections(discovered, set(modules))
+    if not required:
+        print("Required NormVerify: no resolved explicit typed projections; missing review remains advisory")
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        driver = Path(tmp) / "RequiredNormProjections.lean"
+        driver.write_text(render_required_projections(required, sources), encoding="utf-8")
+        source_modules = {sources[c["arguments"][-1]["declaration"]][key].rsplit(".", 1)[0]
+                          for c in required for key in ("items", "statute", "fingerprint")}
+        subprocess.run(["lake", "build", "CnLawNormVerify.Adapter", *sorted(source_modules)],
+                       cwd=ROOT, check=True)
+        subprocess.run(["lake", "env", "lean", str(driver)], cwd=ROOT, check=True)
+    print(f"Required NormVerify: {len(required)} resolved typed projection(s) passed "
+          f"for {len(modules)} changed module(s); not a whole-article legal verdict")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="check generated files without writing")
+    parser.add_argument("--required-base", help="require resolved typed projections of changed Semantics modules only")
     parser.add_argument("--report", action="store_true", help="advisory-only discovery across ordinary Semantics; do not generate files")
     parser.add_argument("--prune", action="store_true", help="remove obsolete files owned by this generator")
 
@@ -634,6 +704,11 @@ def main() -> None:
     if args.check and args.prune:
         parser.error("--check and --prune are mutually exclusive")
     registrations = json.loads(REGISTRATIONS.read_text(encoding="utf-8"))
+    if args.required_base:
+        if args.report or args.check or args.prune:
+            parser.error("--required-base is a separate verification mode")
+        verify_required_projections(registrations, args.required_base)
+        return
     if args.report:
         if args.check or args.prune:
             parser.error("--report cannot write or check generated files")

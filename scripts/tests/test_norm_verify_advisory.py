@@ -17,6 +17,31 @@ from norm_verify_advisory import anchor, parse_diagnostic_span
 
 
 class NormVerifyAdvisoryTest(unittest.TestCase):
+    def test_required_projection_selection_is_incremental_and_not_a_legal_verdict(self):
+        from generation.build_norm_verify import select_required_projections, render_required_projections
+        a = {"function": "CnLawNormVerify.enumerationProjectionRegressions",
+             "ownerImport": "CnLaw.Semantics.Shared.FixtureA",
+             "arguments": [{"declaration": "Fixture.rule"}, {"declaration": "Fixture.projection"},
+                           {"declaration": "Fixture.snapshot"}]}
+        b = dict(a, ownerImport="CnLaw.Semantics.Shared.FixtureB")
+        history = dict(a, function="CnLawNormVerify.historicalQuotationRegressions")
+        selected = select_required_projections({"Fixture.Group": [a, b, history]},
+                                               {a["ownerImport"]})
+        self.assertEqual(selected, [a])
+        self.assertEqual(select_required_projections({"Fixture.Group": [a]}, set()), [])
+        source = {"declaration": "Fixture.snapshot", "law": "fixture", "edition": "v1",
+                  "effective": "2000-01-01", "sha256": "1" * 64,
+                  "items": "Fixture.N.items", "statute": "Fixture.S.statute",
+                  "fingerprint": "Fixture.S.sha256"}
+        driver = render_required_projections(selected, {"Fixture.snapshot": source})
+        self.assertIn("import Fixture.N", driver)
+        self.assertIn("snapshotMatchesSource Fixture.snapshot", driver)
+        self.assertIn("#guard (fun results : List Bool => !results.isEmpty && results.all id)", driver)
+        self.assertNotIn("FixtureB", driver)
+        self.assertNotIn("historicalQuotationRegressions", driver)
+        with self.assertRaisesRegex(ValueError, "Non-deterministic"):
+            render_required_projections([history], {"Fixture.snapshot": source})
+
     def test_historical_text_exact_edition_digest_and_unique_registration(self):
         import hashlib
         import tempfile
