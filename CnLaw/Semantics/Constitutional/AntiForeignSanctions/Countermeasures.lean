@@ -49,11 +49,11 @@ open CnLaw CnLaw.Organization
       s.interferesInternalAffairs)))
 
 @[legal_source] def art3p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_048", "2021-06-10", ⟨3, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_048", "2021-06-10", 3, "2"⟩
   quotation := "外国国家违反国际法和国际关系基本准则，以各种借口或者依据其本国法律对我国进行遏制、打压，对我国公民、组织采取歧视性限制措施，干涉我国内政的，我国有权采取相应反制措施。"
 
 @[legal_source] def implArt3 : LawSource.SourceText where
-  provision := ⟨.pending "impl-anti-foreign-sanctions-2025" "实施《中华人民共和国反外国制裁法》的规定", "2025-03-23", ⟨3, 0⟩, "1"⟩
+  provision := ⟨.pending "impl-anti-foreign-sanctions-2025" "实施《中华人民共和国反外国制裁法》的规定", "2025-03-23", 3, "1"⟩
   quotation := "或者外国国家、组织、个人实施、协助、支持危害我国主权、安全、发展利益的行为的，国务院有关部门根据反外国制裁法和本规定，有权决定将有关组织、个人及与其相关的组织、个人列入反制清单、采取反制措施。"
 
 @[legal_model] def discriminatoryModel : LegalModel (DiscriminatorySituation → FactStatus) :=
@@ -81,7 +81,7 @@ open CnLaw CnLaw.Organization
       (c.formulated.or (c.decided.or c.implemented)))))
 
 @[legal_source] def art4 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_048", "2021-06-10", ⟨4, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_048", "2021-06-10", 4, "1"⟩
   quotation := "国务院有关部门可以决定将直接或者间接参与制定、决定、实施本法第三条规定的歧视性限制措施的个人、组织列入反制清单。"
 
 @[legal_model] def listingModel :=
@@ -163,23 +163,23 @@ theorem listing_unknown_participation (s : DiscriminatorySituation) (c : Listing
               e.listedActorParticipatesInCandidateOperation)))))))
 
 @[legal_source] def art5Lead : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_048", "2021-06-10", ⟨5, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_048", "2021-06-10", 5, "1"⟩
   quotation := "除根据本法第四条规定列入反制清单的个人、组织以外，国务院有关部门还可以决定对下列个人、组织采取反制措施："
 
 @[legal_source] def art5Item1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_048", "2021-06-10", ⟨5, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_048", "2021-06-10", 5, "1"⟩
   quotation := "（一）列入反制清单个人的配偶和直系亲属；"
 
 @[legal_source] def art5Item2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_048", "2021-06-10", ⟨5, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_048", "2021-06-10", 5, "1"⟩
   quotation := "（二）列入反制清单组织的高级管理人员或者实际控制人；"
 
 @[legal_source] def art5Item3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_048", "2021-06-10", ⟨5, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_048", "2021-06-10", 5, "1"⟩
   quotation := "（三）由列入反制清单个人担任高级管理人员的组织；"
 
 @[legal_source] def art5Item4 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_048", "2021-06-10", ⟨5, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_048", "2021-06-10", 5, "1"⟩
   quotation := "（四）由列入反制清单个人和组织实际控制或者参与设立、运营的组织。"
 
 @[legal_model] def extendedModel : LegalModel (ExtendedCandidate → FactStatus) :=
@@ -234,23 +234,23 @@ theorem extended_excludes_already_listed (e : ExtendedCandidate)
   subject.and necessary
 
 @[legal_source] def art6Lead : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_048", "2021-06-10", ⟨6, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_048", "2021-06-10", 6, "1"⟩
   quotation := "国务院有关部门可以按照各自职责和任务分工，对本法第四条、第五条规定的个人、组织，根据实际情况决定采取下列一种或者几种措施："
 
 @[legal_source] def art6Item1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_048", "2021-06-10", ⟨6, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_048", "2021-06-10", 6, "1"⟩
   quotation := "（一）不予签发签证、不准入境、注销签证或者驱逐出境；"
 
 @[legal_source] def art6Item2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_048", "2021-06-10", ⟨6, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_048", "2021-06-10", 6, "1"⟩
   quotation := "（二）查封、扣押、冻结在我国境内的动产、不动产和其他各类财产；"
 
 @[legal_source] def art6Item3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_048", "2021-06-10", ⟨6, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_048", "2021-06-10", 6, "1"⟩
   quotation := "（三）禁止或者限制我国境内的组织、个人与其进行有关交易、合作等活动；"
 
 @[legal_source] def art6Item4 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_048", "2021-06-10", ⟨6, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_048", "2021-06-10", 6, "1"⟩
   quotation := "（四）其他必要措施。"
 
 @[legal_model] def measureModel :=
@@ -314,7 +314,7 @@ theorem otherNecessaryMeasureWithin_iff (subject necessary : FactStatus) :
   | .cancel => r.basisSituationChanged
 
 @[legal_source] def art8 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_048", "2021-06-10", ⟨8, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_048", "2021-06-10", 8, "1"⟩
   quotation := "采取反制措施所依据的情形发生变化的，国务院有关部门可以暂停、变更或者取消有关反制措施。"
 
 @[legal_model] def dispositionActions : LegalModel (List DispositionAction) :=
@@ -342,7 +342,7 @@ theorem otherNecessaryMeasureWithin_iff (subject necessary : FactStatus) :
      | .cancel => [.revoke]⟩
 
 @[legal_source] def implArt15 : LawSource.SourceText where
-  provision := ⟨.pending "impl-anti-foreign-sanctions-2025" "实施《中华人民共和国反外国制裁法》的规定", "2025-03-23", ⟨15, 0⟩, "2"⟩
+  provision := ⟨.pending "impl-anti-foreign-sanctions-2025" "实施《中华人民共和国反外国制裁法》的规定", "2025-03-23", 15, "2"⟩
   quotation := "作出采取反制措施决定的国务院有关部门根据评估结果或者根据对被采取反制措施的组织、个人申请事实和理由的审查情况，可以暂停、变更或者取消有关反制措施。"
 
 @[legal_model] def dispositionModel : LegalModel (DispositionFacts → FactStatus) :=
@@ -385,19 +385,19 @@ theorem disposition_iff (r : DispositionFacts) :
     (f.claimantIsChineseCitizenOrOrganization.and f.lawfulRightsInfringed)
 
 @[legal_source] def art11p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_048", "2021-06-10", ⟨11, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_048", "2021-06-10", 11, "1"⟩
   quotation := "我国境内的组织和个人应当执行国务院有关部门采取的反制措施。"
 
 @[legal_source] def art11p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_048", "2021-06-10", ⟨11, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_048", "2021-06-10", 11, "2"⟩
   quotation := "对违反前款规定的组织和个人，国务院有关部门依法予以处理，限制或者禁止其从事相关活动。"
 
 @[legal_source] def art12p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_048", "2021-06-10", ⟨12, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_048", "2021-06-10", 12, "1"⟩
   quotation := "任何组织和个人均不得执行或者协助执行外国国家对我国公民、组织采取的歧视性限制措施。"
 
 @[legal_source] def art12p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_048", "2021-06-10", ⟨12, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_048", "2021-06-10", 12, "2"⟩
   quotation := "组织和个人违反前款规定，侵害我国公民、组织合法权益的，我国公民、组织可以依法向人民法院提起诉讼，要求其停止侵害、赔偿损失。"
 
 @[legal_model] def domesticModel :=
