@@ -51,7 +51,7 @@ Group 由调用者表示需要考察的少数民族群体；全称要求每个�
 
 
 def electingUnitsReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
-  source := (constitutionFamily.source .amended2018 (.ordinary 59) "1" "全国人民代表大会由省、自治区、直辖市、特别行政区和军队选出的代表组成。各少数民族都应当有适当名额的代表。")
+  source := (constitutionFamily.source .amended2018 (.ordinary 59) "1" "全国人民代表大会由省、自治区、直辖市、特别行政区和军队选出的代表组成。")
   methods := [.literal]
   conclusion := "列举的单位分别为省、自治区、直辖市、特别行政区和军队。"
   scopeNote := "仅确定代表选出单位种类，不决定详细名额、资格和选举程序。"
@@ -305,5 +305,82 @@ example : presidiumMayChair npcOrgId false true = false := by decide
       | .electSessionPresidium => [.elect]
       | .electSupervisionDirector => [.elect])
 
+
+/-! ## 第59条：代表组成、开放名额及法律保留的结构化对照
+代表来源为封闭的五类明列来源；少数民族适当名额则是普遍要求，
+其实际满足须由外部事实和适用解释证明。两者不使用同一数值模型。 -/
+
+open CnLaw.LegalModel
+open CnLaw.Semantics.Shared.ActionVocabulary (Action)
+
+@[norm_projection] def electingUnitsProjection : EnumerationProjection electingUnitsModelBinding :=
+  { relation := .composition, paragraphRelations := [.composition], actor := "全国人民代表大会"
+    prerequisites := [], auditModelOmissions := true
+    decode := fun text => do
+      let body ← text.dropPrefix? "由"
+      let units ← body.toString.dropSuffix? "选出的代表组成"
+      let parts := units.toString.splitOn "和"
+      let [listed, final] := parts | none
+      let first ← decodeCoveredClauses "、" electingUnitMapping.decode listed
+      let last ← electingUnitMapping.decode final
+      return first ++ last }
+
+/-- 适当名额要求不是明确数量；每一少数民族均受要求约束。 -/
+@[legal_model, legal_non_action] inductive RepresentationStandard where
+  | eachMinority | appropriateness
+  deriving DecidableEq
+
+@[legal_model] def minorityStandards : CnLaw.LegalModel (List RepresentationStandard) :=
+  ⟨minorityRepresentationBinding.reading,[.eachMinority,.appropriateness]⟩
+
+@[legal_model] def minorityStandardsMapping : EnumerationMapping minorityStandards :=
+  ⟨[("各少数民族",[.eachMinority]),("应当有适当名额的代表",[.appropriateness])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def minoritySubjectProjection : EnumerationProjection minorityStandards :=
+  { relation := .duty, paragraphRelations := [.duty], focus := .subject "应当有适当名额的代表"
+    prerequisites := []
+    decode := fun text => do
+      let subject ← minorityStandardsMapping.decode text
+      let standard ← minorityStandardsMapping.decode "应当有适当名额的代表"
+      return subject ++ standard }
+
+@[legal_model] def deputyElectionPresider : CnLaw.LegalModel (List Action) :=
+  ⟨institutionFunctionsModelBinding.reading,[.preside,.elect]⟩
+
+@[legal_model] def deputyElectionPresiderMapping : EnumerationMapping deputyElectionPresider :=
+  ⟨[("代表的选举由全国人民代表大会常务委员会主持",[.preside,.elect])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def deputyElectionPresiderProjection : EnumerationProjection deputyElectionPresider :=
+  { relation := .procedure, paragraphRelations := [.procedure],actor := "全国人民代表大会常务委员会"
+    prerequisites := []
+    decode := fun text => do
+      guard (text == "主持全国人民代表大会代表的选举")
+      deputyElectionPresiderMapping.decode "代表的选举由全国人民代表大会常务委员会主持" }
+
+/-- 第59条第三款的法律保留是两个事项：代表名额与代表产生办法。
+不把法律保留本身当作已经给出人数、选举规则或机关的授权。 -/
+@[legal_model, legal_non_action] inductive ReservedElectionMatter where
+  | deputyNumbers | selectionMethod
+  deriving DecidableEq
+
+@[legal_model] def reservedElectionMatters : CnLaw.LegalModel (List ReservedElectionMatter) :=
+  ⟨{ source := constitutionFamily.source .amended2018 (.ordinary 59) "3" "全国人民代表大会代表名额和代表产生办法由法律规定。"
+     methods := [.literal]
+     conclusion := "代表名额和代表产生办法均由法律规定。"
+     scopeNote := "具体人数和产生方式另依适用法律，不由本条决定。" },
+    [.deputyNumbers,.selectionMethod]⟩
+
+@[legal_model] def reservedElectionMattersMapping : EnumerationMapping reservedElectionMatters :=
+  ⟨[("代表名额",[.deputyNumbers]),("代表产生办法",[.selectionMethod])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def reservedElectionMattersProjection : EnumerationProjection reservedElectionMatters :=
+  { relation := .other, paragraphRelations := [.other], actor := "法律"
+    prerequisites := [], auditModelOmissions := true
+    decode := fun text => do
+      let body ← text.dropPrefix? "规定全国人民代表大会"
+      decodeCoveredClauses "和" reservedElectionMattersMapping.decode body.toString }
 
 end CnLaw.Semantics.Constitution.Congress
