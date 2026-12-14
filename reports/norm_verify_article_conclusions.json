@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "3ac4059305053305272c0b0007802e22f32d2674",
-  "inputFingerprint": "977f9c9d91f5ce344eb692123f8e7e9bd1da9bd8b33ce6161b552245a500770c",
+  "revision": "37b6673cac8bcbd8ea721e8ec5c6cae9ee8a7f7b",
+  "inputFingerprint": "ddfe400e8c0e00aedbf0d93a360a14a87d1d99a4329a629c725848e97c415498",
   "selection": "discovered",
   "articles": [
     {
@@ -5902,39 +5902,17 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 29,
-      "mapped": 6,
-      "extracted": 0,
+      "mapped": 29,
+      "extracted": 29,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 22,
-          "text": "全国人民代表大会常务委员会对全国人民代表大会"
-        },
-        {
-          "start": 24,
-          "end": 25,
-          "text": "并"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 29,
-          "text": "全国人民代表大会常务委员会对全国人民代表大会负责并报告工作"
-        }
-      ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "全国人民代表大会常务委员会对全国人民代表大会负责并报告工作。"
-        }
-      ]
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -5946,128 +5924,17 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 143,
-      "mapped": 59,
-      "extracted": 0,
+      "mapped": 143,
+      "extracted": 143,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 10,
-          "text": "全国人民代表大会设立"
-        },
-        {
-          "start": 56,
-          "end": 57,
-          "text": "和"
-        },
-        {
-          "start": 70,
-          "end": 83,
-          "text": "在全国人民代表大会闭会期间"
-        },
-        {
-          "start": 84,
-          "end": 107,
-          "text": "各专门委员会受全国人民代表大会常务委员会的领导"
-        },
-        {
-          "start": 109,
-          "end": 141,
-          "text": "各专门委员会在全国人民代表大会和全国人民代表大会常务委员会领导下"
-        },
-        {
-          "start": 147,
-          "end": 148,
-          "text": "和"
-        },
-        {
-          "start": 150,
-          "end": 154,
-          "text": "有关议案"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "在全国人民代表大会闭会期间，各专门委员会受全国人民代表大会常务委员会的领导。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 15,
-          "text": "全国人民代表大会设立民族委员会"
-        },
-        {
-          "start": 16,
-          "end": 24,
-          "text": "宪法和法律委员会"
-        },
-        {
-          "start": 25,
-          "end": 32,
-          "text": "财政经济委员会"
-        },
-        {
-          "start": 33,
-          "end": 44,
-          "text": "教育科学文化卫生委员会"
-        },
-        {
-          "start": 45,
-          "end": 50,
-          "text": "外事委员会"
-        },
-        {
-          "start": 51,
-          "end": 69,
-          "text": "华侨委员会和其他需要设立的专门委员会"
-        },
-        {
-          "start": 70,
-          "end": 83,
-          "text": "在全国人民代表大会闭会期间"
-        },
-        {
-          "start": 84,
-          "end": 107,
-          "text": "各专门委员会受全国人民代表大会常务委员会的领导"
-        },
-        {
-          "start": 109,
-          "end": 141,
-          "text": "各专门委员会在全国人民代表大会和全国人民代表大会常务委员会领导下"
-        },
-        {
-          "start": 142,
-          "end": 144,
-          "text": "研究"
-        },
-        {
-          "start": 145,
-          "end": 154,
-          "text": "审议和拟订有关议案"
-        }
-      ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "全国人民代表大会设立民族委员会、宪法和法律委员会、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会和其他需要设立的专门委员会。"
-        },
-        {
-          "path": "1",
-          "quote": "在全国人民代表大会闭会期间，各专门委员会受全国人民代表大会常务委员会的领导。"
-        },
-        {
-          "path": "2",
-          "quote": "各专门委员会在全国人民代表大会和全国人民代表大会常务委员会领导下，研究、审议和拟订有关议案。"
-        }
-      ]
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -6557,59 +6424,17 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 45,
-      "mapped": 0,
-      "extracted": 0,
+      "mapped": 45,
+      "extracted": 45,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 19,
-          "text": "全国人民代表大会代表受原选举单位的监督"
-        },
-        {
-          "start": 20,
-          "end": 46,
-          "text": "原选举单位有权依照法律规定的程序罢免本单位选出的代表"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "全国人民代表大会代表受原选举单位的监督。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "1",
-          "quote": "原选举单位有权依照法律规定的程序罢免本单位选出的代表。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 19,
-          "text": "全国人民代表大会代表受原选举单位的监督"
-        },
-        {
-          "start": 20,
-          "end": 46,
-          "text": "原选举单位有权依照法律规定的程序罢免本单位选出的代表"
-        }
-      ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "全国人民代表大会代表受原选举单位的监督。"
-        },
-        {
-          "path": "1",
-          "quote": "原选举单位有权依照法律规定的程序罢免本单位选出的代表。"
-        }
-      ]
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -6644,98 +6469,17 @@
         "CnLaw.Semantics.Constitution.StateInstitutions.Organizations",
         "CnLaw.Semantics.Constitution.StateInstitutions.Presidency"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 98,
-      "mapped": 9,
-      "extracted": 0,
+      "mapped": 98,
+      "extracted": 98,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 10,
-          "end": 24,
-          "text": "副主席由全国人民代表大会选举"
-        },
-        {
-          "start": 26,
-          "end": 67,
-          "text": "有选举权和被选举权的年满四十五周岁的中华人民共和国公民可以被选为中华人民共和国主席"
-        },
-        {
-          "start": 68,
-          "end": 71,
-          "text": "副主席"
-        },
-        {
-          "start": 73,
-          "end": 82,
-          "text": "中华人民共和国主席"
-        },
-        {
-          "start": 83,
-          "end": 105,
-          "text": "副主席每届任期同全国人民代表大会每届任期相同"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "2",
-          "quote": "有选举权和被选举权的年满四十五周岁的中华人民共和国公民可以被选为中华人民共和国主席、副主席。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "3",
-          "quote": "中华人民共和国主席、副主席每届任期同全国人民代表大会每届任期相同。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 9,
-          "text": "中华人民共和国主席"
-        },
-        {
-          "start": 10,
-          "end": 24,
-          "text": "副主席由全国人民代表大会选举"
-        },
-        {
-          "start": 26,
-          "end": 67,
-          "text": "有选举权和被选举权的年满四十五周岁的中华人民共和国公民可以被选为中华人民共和国主席"
-        },
-        {
-          "start": 68,
-          "end": 71,
-          "text": "副主席"
-        },
-        {
-          "start": 73,
-          "end": 82,
-          "text": "中华人民共和国主席"
-        },
-        {
-          "start": 83,
-          "end": 105,
-          "text": "副主席每届任期同全国人民代表大会每届任期相同"
-        }
-      ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "中华人民共和国主席、副主席由全国人民代表大会选举。"
-        },
-        {
-          "path": "2",
-          "quote": "有选举权和被选举权的年满四十五周岁的中华人民共和国公民可以被选为中华人民共和国主席、副主席。"
-        },
-        {
-          "path": "3",
-          "quote": "中华人民共和国主席、副主席每届任期同全国人民代表大会每届任期相同。"
-        }
-      ]
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -6921,69 +6665,17 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.Presidency"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 43,
-      "mapped": 0,
-      "extracted": 0,
+      "mapped": 43,
+      "extracted": 43,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 16,
-          "text": "中华人民共和国副主席协助主席工作"
-        },
-        {
-          "start": 18,
-          "end": 34,
-          "text": "中华人民共和国副主席受主席的委托"
-        },
-        {
-          "start": 35,
-          "end": 46,
-          "text": "可以代行主席的部分职权"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "中华人民共和国副主席协助主席工作。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "2",
-          "quote": "中华人民共和国副主席受主席的委托，可以代行主席的部分职权。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 16,
-          "text": "中华人民共和国副主席协助主席工作"
-        },
-        {
-          "start": 18,
-          "end": 34,
-          "text": "中华人民共和国副主席受主席的委托"
-        },
-        {
-          "start": 35,
-          "end": 46,
-          "text": "可以代行主席的部分职权"
-        }
-      ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "中华人民共和国副主席协助主席工作。"
-        },
-        {
-          "path": "2",
-          "quote": "中华人民共和国副主席受主席的委托，可以代行主席的部分职权。"
-        }
-      ]
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -6995,60 +6687,17 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.Presidency"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 39,
-      "mapped": 0,
-      "extracted": 0,
+      "mapped": 39,
+      "extracted": 39,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 9,
-          "text": "中华人民共和国主席"
-        },
-        {
-          "start": 10,
-          "end": 33,
-          "text": "副主席行使职权到下届全国人民代表大会选出的主席"
-        },
-        {
-          "start": 34,
-          "end": 41,
-          "text": "副主席就职为止"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "中华人民共和国主席、副主席行使职权到下届全国人民代表大会选出的主席、副主席就职为止。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 9,
-          "text": "中华人民共和国主席"
-        },
-        {
-          "start": 10,
-          "end": 33,
-          "text": "副主席行使职权到下届全国人民代表大会选出的主席"
-        },
-        {
-          "start": 34,
-          "end": 41,
-          "text": "副主席就职为止"
-        }
-      ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "中华人民共和国主席、副主席行使职权到下届全国人民代表大会选出的主席、副主席就职为止。"
-        }
-      ]
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -7060,137 +6709,17 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.Presidency"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 110,
-      "mapped": 11,
-      "extracted": 0,
+      "mapped": 110,
+      "extracted": 110,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 14,
-          "text": "中华人民共和国主席缺位的时候"
-        },
-        {
-          "start": 28,
-          "end": 43,
-          "text": "中华人民共和国副主席缺位的时候"
-        },
-        {
-          "start": 44,
-          "end": 55,
-          "text": "由全国人民代表大会补选"
-        },
-        {
-          "start": 57,
-          "end": 66,
-          "text": "中华人民共和国主席"
-        },
-        {
-          "start": 67,
-          "end": 76,
-          "text": "副主席都缺位的时候"
-        },
-        {
-          "start": 77,
-          "end": 88,
-          "text": "由全国人民代表大会补选"
-        },
-        {
-          "start": 89,
-          "end": 94,
-          "text": "在补选以前"
-        },
-        {
-          "start": 95,
-          "end": 120,
-          "text": "由全国人民代表大会常务委员会委员长暂时代理主席职位"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "2",
-          "quote": "中华人民共和国副主席缺位的时候，由全国人民代表大会补选。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "3",
-          "quote": "中华人民共和国主席、副主席都缺位的时候，由全国人民代表大会补选；在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "3",
-          "quote": "在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 14,
-          "text": "中华人民共和国主席缺位的时候"
-        },
-        {
-          "start": 15,
-          "end": 26,
-          "text": "由副主席继任主席的职位"
-        },
-        {
-          "start": 28,
-          "end": 43,
-          "text": "中华人民共和国副主席缺位的时候"
-        },
-        {
-          "start": 44,
-          "end": 55,
-          "text": "由全国人民代表大会补选"
-        },
-        {
-          "start": 57,
-          "end": 66,
-          "text": "中华人民共和国主席"
-        },
-        {
-          "start": 67,
-          "end": 76,
-          "text": "副主席都缺位的时候"
-        },
-        {
-          "start": 77,
-          "end": 88,
-          "text": "由全国人民代表大会补选"
-        },
-        {
-          "start": 89,
-          "end": 94,
-          "text": "在补选以前"
-        },
-        {
-          "start": 95,
-          "end": 120,
-          "text": "由全国人民代表大会常务委员会委员长暂时代理主席职位"
-        }
-      ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "中华人民共和国主席缺位的时候，由副主席继任主席的职位。"
-        },
-        {
-          "path": "2",
-          "quote": "中华人民共和国副主席缺位的时候，由全国人民代表大会补选。"
-        },
-        {
-          "path": "3",
-          "quote": "中华人民共和国主席、副主席都缺位的时候，由全国人民代表大会补选；在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。"
-        },
-        {
-          "path": "3",
-          "quote": "在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。"
-        }
-      ]
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -9384,7 +8913,7 @@
     }
   ],
   "summary": {
-    "covered": 23,
+    "covered": 30,
     "total": 23249,
     "observedConclusions": 96
   }
