@@ -523,4 +523,72 @@ attribute [legal_auxiliary "不是本条明列提供材料义务主体"] Supplie
       | .draft => [.draft])
 
 
+/-! ## 第68条及第71条：既有机关职权的独立实际原文对照 -/
+open CnLaw.LegalModel CnLaw.Semantics.Shared.ActionVocabulary
+
+/-- 主持与召集的共同主体是委员长，协助义务另列。 -/
+@[legal_model] def chairTasks : CnLaw.LegalModel (List Action) :=
+  ⟨{ source := constitutionFamily.source .amended2018 68 "1" "全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作，召集全国人民代表大会常务委员会会议。"
+     methods := [.literal],conclusion := "委员长主持常委会的工作并召集会议。"
+     scopeNote := "不认定某次会议已经合法召集。" },
+     ([OfficerTask.preside,.convene].filter (officerTask .chair)).flatMap officerTaskConcepts.expected⟩
+
+@[legal_model] def chairTaskMapping : EnumerationMapping chairTasks :=
+  { entries := [("主持全国人民代表大会常务委员会的工作",[.preside]),("召集全国人民代表大会常务委员会会议",[.convene])] }
+
+@[norm_projection] def chairTaskProjection : EnumerationProjection chairTasks :=
+  { relation := .authority,actor := "全国人民代表大会常务委员会委员长",prerequisites := []
+    decode := decodeCoveredClauses "，" chairTaskMapping.decode,auditModelOmissions := true }
+
+@[legal_model] def assistantOffices : CnLaw.LegalModel (List Office) :=
+  ⟨{ source := constitutionFamily.source .amended2018 68 "1" "副委员长、秘书长协助委员长工作。"
+     methods := [.literal],conclusion := "副委员长及秘书长协助委员长工作。"
+     scopeNote := "不把协助解释为主持或召集。" },
+     committeeOfficeTypeModel.expected.filter (fun o => officerTask o .assist)⟩
+
+@[legal_model] def assistantOfficeMapping : EnumerationMapping assistantOffices :=
+  { entries := [("副委员长",[.viceChair]),("秘书长",[.secretaryGeneral])] }
+
+@[norm_projection] def assistantOfficeProjection : EnumerationProjection assistantOffices :=
+  { relation := .duty,focus := .subject "协助委员长工作",prerequisites := []
+    decode := decodeCoveredClauses "、" assistantOfficeMapping.decode,auditModelOmissions := true }
+
+/-- 第二款同时规定组成和处理重要日常工作的职责。仅明列成员，不能推出委员长会议已成立。 -/
+@[norm_projection] def chairMeetingCompositionProjection : EnumerationProjection chairMeetingBinding :=
+  { relation := .procedure,focus := .subject "组成委员长会议，处理全国人民代表大会常务委员会的重要日常工作",
+    prerequisites := [],decode := decodeCoveredClauses "、" chairMeetingMapping.decode,auditModelOmissions := true }
+
+@[legal_model] def chairMeetingActions : CnLaw.LegalModel (List Action) :=
+  ⟨chairMeetingWorkModelBinding.reading,
+    [.organize] ++ if chairMeetingWork .established .established == .established then [.manage] else []⟩
+
+@[legal_model] def chairMeetingActionMapping : EnumerationMapping chairMeetingActions :=
+  { entries := [("组成委员长会议",[.organize]),("处理全国人民代表大会常务委员会的重要日常工作",[.manage])] }
+
+@[norm_projection] def chairMeetingActionProjection : EnumerationProjection chairMeetingActions :=
+  { relation := .procedure,actor := "委员长、副委员长、秘书长",prerequisites := []
+    decode := decodeCoveredClauses "，" chairMeetingActionMapping.decode,auditModelOmissions := true }
+
+/-- 组织调查委员会与依据其报告作决议不是同一动作；报告的实际存在与相应性由具体事实支持。 -/
+@[legal_model] def inquiryActions : CnLaw.LegalModel (List Action) :=
+  ⟨inquiryModelBinding.reading,
+    (if mayOrganizeInquiry npcOrgId .established .established == .established then [.organize] else []) ++
+    (if inquiryResolution npcOrgId .established .established == .established then [.decide] else [])⟩
+
+@[legal_model] def inquiryActionMapping : EnumerationMapping inquiryActions :=
+  { entries := [("组织关于特定问题的调查委员会",[.organize]),("根据调查委员会的报告，作出相应的决议",[.decide])] }
+
+@[norm_projection] def inquiryActionProjection : EnumerationProjection inquiryActions :=
+  { relation := .authority,actor := "全国人民代表大会和全国人民代表大会常务委员会",prerequisites := ["认为必要的时候"]
+    decode := fun text => decodeCoveredClauses "，并且" inquiryActionMapping.decode text,auditModelOmissions := true }
+
+/-- 明列材料供给者及条件；实际抽取以「调查委员会」说明原文代词「它」的指称。 -/
+@[norm_projection] def materialSupplierProjection : EnumerationProjection materialSuppliers :=
+  { relation := .duty,focus := .subject "有义务向调查委员会提供必要的材料",prerequisites := ["调查委员会进行调查的时候"]
+    decode := fun text => do
+      let body ← text.dropPrefix? "一切有关的"
+      let body := body.toString.replace "和" "、"
+      decodeCoveredClauses "、" materialSupplierMapping.decode body
+    auditModelOmissions := true }
+
 end CnLaw.Semantics.Constitution.CommitteeWork
