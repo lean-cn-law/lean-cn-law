@@ -819,12 +819,15 @@ related 是经外部证据核实的本级政府或上一级审计机关关系。
       externalFacts := ["该对象确为本级人民政府或上一级审计机关的组织关系；两条关系分别核实。"] },
     localAuditAccountabilityApplies⟩
 
-/-- 对两类目标分别传播全部三态关系证据；缺上级证据不使本级关系失效，
-也不得据此把上级关系判为成立或否定。 -/
-example : ∀ (target : AuditAccountabilityTarget) (related : FactStatus),
-    localAuditAccountabilityApplies localAuditType target related = related := by
-  intro target related
-  cases target <;> cases related <;> decide
+/-- 对任意机关、两类目标和全部三态关系证据刻画适用边界。
+缺上级证据不使本级关系失效；其他机关不能套用地方审计机关的负责规则。
+用一项全称性质覆盖主体及关系条件，不为每种组合堆叠固定反例。 -/
+example : ∀ (actor : OrgType) (target : AuditAccountabilityTarget) (related : FactStatus),
+    localAuditAccountabilityApplies actor target related =
+      if actor == localAuditType then related else .negated := by
+  intro actor target related
+  cases h : (actor == localAuditType) <;> cases target <;> cases related <;>
+    simp [localAuditAccountabilityApplies,h,localAuditAccountability,FactStatus.all,FactStatus.ofBool,FactStatus.and]
 
 /-- 依法且独立两项须同时成立；依法事实缺失不能被“独立”这一描述自动补足。 -/
 example : ∀ (lawful independent : FactStatus),
