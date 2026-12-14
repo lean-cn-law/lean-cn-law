@@ -60,11 +60,11 @@ attribute [legal_auxiliary "第67、73、74、98条所列受保护主体范围�
   ProtectedSubject.otherParty
 
 @[legal_source] def art98Text : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_015", "2012-12-28", ⟨98, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_015", "2012-12-28", 98, "1"⟩
   quotation := "本法有关农民的规定，适用于国有农场、牧场、林场、渔场等企业事业单位实行承包经营的职工。"
 
 @[legal_source] def art67p1Text : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_015", "2012-12-28", ⟨67, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_015", "2012-12-28", 67, "1"⟩
   quotation := "任何机关或者单位向农民或者农业生产经营组织收取行政、事业性费用必须依据法律、法规的规定。收费的项目、范围和标准应当公布。没有法律、法规依据的收费，农民和农业生产经营组织有权拒绝。"
 
 /-- 判断主体是否落入本法“有关农民的规定”的适用范围（含第 98 条扩张对象）。 -/
@@ -147,11 +147,11 @@ attribute [legal_auxiliary "第67条所列法律、法规、规章之外的无�
   NormBasis.none
 
 @[legal_source] def art67p2Text : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_015", "2012-12-28", ⟨67, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_05_015", "2012-12-28", 67, "2"⟩
   quotation := "任何机关或者单位对农民或者农业生产经营组织进行罚款处罚必须依据法律、法规、规章的规定。没有法律、法规、规章依据的罚款，农民和农业生产经营组织有权拒绝。"
 
 @[legal_source] def art67p3Text : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_015", "2012-12-28", ⟨67, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_05_015", "2012-12-28", 67, "3"⟩
   quotation := "任何机关或者单位不得以任何方式向农民或者农业生产经营组织进行摊派。除法律、法规另有规定外，任何机关或者单位以任何方式要求农民或者农业生产经营组织提供人力、财力、物力的，属于摊派。农民和农业生产经营组织有权拒绝任何方式的摊派。"
 
 @[legal_model] def art67BurdenKindsModel : LegalModel (List BurdenKind) :=
@@ -310,7 +310,7 @@ theorem art67_unpub_fee_refusal_divergence (s : ProtectedSubject) (b : NormBasis
   deriving DecidableEq, Repr
 
 @[legal_source] def art93Text : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_015", "2012-12-28", ⟨93, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_015", "2012-12-28", 93, "1"⟩
   quotation := "违反本法第六十七条规定，向农民或者农业生产经营组织违法收费、罚款、摊派的，上级主管机关应当予以制止，并予公告；已经收取钱款或者已经使用人力、物力的，由上级主管机关责令限期归还已经收取的钱款或者折价偿还已经使用的人力、物力，并由上级主管机关或者所在单位给予直接负责的主管人员和其他直接责任人员行政处分；情节严重，构成犯罪的，依法追究刑事责任。"
 
 @[legal_model] def art93ActionsModel : LegalModel (List EnforcementAction) :=
@@ -451,15 +451,15 @@ attribute [legal_auxiliary "第73条第1款所列筹资筹劳法定目的之外�
   CollectivePurpose.otherPurpose
 
 @[legal_source] def art73p1Text : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_015", "2012-12-28", ⟨73, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_015", "2012-12-28", 73, "1"⟩
   quotation := "农村集体经济组织或者村民委员会为发展生产或者兴办公益事业，需要向其成员（村民）筹资筹劳的，应当经成员（村民）会议或者成员（村民）代表会议过半数通过后，方可进行。"
 
 @[legal_source] def art73p2Text : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_015", "2012-12-28", ⟨73, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_05_015", "2012-12-28", 73, "2"⟩
   quotation := "农村集体经济组织或者村民委员会依照前款规定筹资筹劳的，不得超过省级以上人民政府规定的上限控制标准，禁止强行以资代劳。"
 
 @[legal_source] def art95Text : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_015", "2012-12-28", ⟨95, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_015", "2012-12-28", 95, "1"⟩
   quotation := "违反本法第七十三条第二款规定，强迫农民以资代劳的，由乡（镇）人民政府责令改正，并退还违法收取的资金。"
 
 @[legal_model] def art73ActorsModel : LegalModel (List CollectiveActor) :=
@@ -667,11 +667,11 @@ attribute [legal_auxiliary "第74条“等有偿服务”开放兜底项的对�
   PaidServiceKind.otherService
 
 @[legal_source] def art74Text : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_015", "2012-12-28", ⟨74, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_015", "2012-12-28", 74, "1"⟩
   quotation := "任何单位和个人向农民或者农业生产经营组织提供生产、技术、信息、文化、保险等有偿服务，必须坚持自愿原则，不得强迫农民和农业生产经营组织接受服务。"
 
 @[legal_source] def art96Text : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_015", "2012-12-28", ⟨96, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_015", "2012-12-28", 96, "1"⟩
   quotation := "违反本法第七十四条规定，强迫农民和农业生产经营组织接受有偿服务的，由有关人民政府责令改正，并返还其违法收取的费用；情节严重的，给予直接负责的主管人员和其他直接责任人员行政处分；造成农民和农业生产经营组织损失的，依法承担赔偿责任。"
 
 @[legal_model] def art74ListedServicesModel : LegalModel (List PaidServiceKind) :=
