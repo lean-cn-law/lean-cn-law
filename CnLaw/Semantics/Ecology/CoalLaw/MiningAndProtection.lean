@@ -39,15 +39,15 @@ open CnLaw CnLaw.Organization CnLaw.Allocation
 /-! ## 一、煤炭资源回采率与逾期停产责任（第 22 条第 1、2 款 × 第 57 条） -/
 
 @[legal_source] def art22p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_010", "2016-11-07", ⟨22, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_010", "2016-11-07", 22, "1"⟩
   quotation := "开采煤炭资源必须符合煤矿开采规程，遵守合理的开采顺序，达到规定的煤炭资源回采率。"
 
 @[legal_source] def art22p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_010", "2016-11-07", ⟨22, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_07_010", "2016-11-07", 22, "2"⟩
   quotation := "煤炭资源回采率由国务院煤炭管理部门根据不同的资源和开采条件确定。"
 
 @[legal_source] def art57 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_010", "2016-11-07", ⟨57, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_010", "2016-11-07", 57, "1"⟩
   quotation := "违反本法第二十二条的规定，开采煤炭资源未达到国务院煤炭管理部门规定的煤炭资源回采率的，由煤炭管理部门责令限期改正；逾期仍达不到规定的回采率的，责令停止生产。"
 
 /-- 第 57 条两阶段行政处置结果：第一阶段由煤炭管理部门责令限期改正，
@@ -165,15 +165,15 @@ example :
 /-! ## 二、越界越层、保安煤柱与危险采矿作业责任（第 24 条第 1、2 款 × 第 58 条） -/
 
 @[legal_source] def art24p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_010", "2016-11-07", ⟨24, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_010", "2016-11-07", 24, "1"⟩
   quotation := "煤炭生产应当依法在批准的开采范围内进行，不得超越批准的开采范围越界、越层开采。"
 
 @[legal_source] def art24p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_010", "2016-11-07", ⟨24, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_07_010", "2016-11-07", 24, "2"⟩
   quotation := "采矿作业不得擅自开采保安煤柱，不得采用可能危及相邻煤矿生产安全的决水、爆破、贯通巷道等危险方法。"
 
 @[legal_source] def art58 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_010", "2016-11-07", ⟨58, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_010", "2016-11-07", 58, "1"⟩
   quotation := "违反本法第二十四条的规定，擅自开采保安煤柱或者采用危及相邻煤矿生产安全的危险方法进行采矿作业的，由劳动行政主管部门会同煤炭管理部门责令停止作业；由煤炭管理部门没收违法所得，并处违法所得一倍以上五倍以下的罚款；构成犯罪的，由司法机关依法追究刑事责任；造成损失的，依法承担赔偿责任。"
 
 /-- 第 24 条第 2 款明列的三类危险采矿方法及“等”字开放兜底项。
@@ -371,11 +371,11 @@ example :
 /-! ## 三、煤矿土地使用权保护与两阶段拆除（第 50 条 × 第 60 条） -/
 
 @[legal_source] def art50 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_010", "2016-11-07", ⟨50, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_010", "2016-11-07", 50, "1"⟩
   quotation := "未经煤矿企业同意，任何单位或者个人不得在煤矿企业依法取得土地使用权的有效期间内在该土地上种植、养殖、取土或者修建建筑物、构筑物。"
 
 @[legal_source] def art60 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_010", "2016-11-07", ⟨60, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_010", "2016-11-07", 60, "1"⟩
   quotation := "违反本法第五十条的规定，未经煤矿企业同意，在煤矿企业依法取得土地使用权的有效期间内在该土地上修建建筑物、构筑物的，由当地人民政府动员拆除；拒不拆除的，责令拆除。"
 
 /-- 第 50 条与第 60 条土地使用权保护事实输入。
@@ -495,11 +495,11 @@ example :
 /-! ## 四、煤矿六类专用设施保护与限期改正—强制清除—并处罚款（第 51 条 × 第 61 条） -/
 
 @[legal_source] def art51 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_010", "2016-11-07", ⟨51, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_010", "2016-11-07", 51, "1"⟩
   quotation := "未经煤矿企业同意，任何单位或者个人不得占用煤矿企业的铁路专用线、专用道路、专用航道、专用码头、电力专用线、专用供水管路。"
 
 @[legal_source] def art61 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_010", "2016-11-07", ⟨61, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_010", "2016-11-07", 61, "1"⟩
   quotation := "违反本法第五十一条的规定，未经煤矿企业同意，占用煤矿企业的铁路专用线、专用道路、专用航道、专用码头、电力专用线、专用供水管路的，由县级以上地方人民政府责令限期改正；逾期不改正的，强制清除，可以并处五万元以下的罚款；造成损失的，依法承担赔偿责任。"
 
 /-- 第 51 条与第 61 条封闭明列的煤矿企业六类专用设施。 -/
