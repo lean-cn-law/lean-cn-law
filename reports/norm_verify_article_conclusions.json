@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "f586de9b5a97eee48e90ed2a34c0364048572f8d",
-  "inputFingerprint": "9dc8a8abea925dace89a6627b2587ca018c6ab6a629bffed6d70258d84b4a91b",
+  "revision": "1cbcd89a6d69b99b666ed3d45b5de0403e53d3fb",
+  "inputFingerprint": "e308dfe1b952e0693392b4f5bd2758cbeb35c129e93dbc7cd592f73fef2a35b3",
   "selection": "discovered",
   "articles": [
     {
@@ -937,120 +937,17 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 102,
-      "mapped": 5,
-      "extracted": 5,
+      "mapped": 102,
+      "extracted": 102,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 3,
-          "text": "自治区"
-        },
-        {
-          "start": 4,
-          "end": 7,
-          "text": "自治州"
-        },
-        {
-          "start": 8,
-          "end": 19,
-          "text": "自治县的人民代表大会中"
-        },
-        {
-          "start": 20,
-          "end": 34,
-          "text": "除实行区域自治的民族的代表外"
-        },
-        {
-          "start": 35,
-          "end": 60,
-          "text": "其他居住在本行政区域内的民族也应当有适当名额的代表"
-        },
-        {
-          "start": 62,
-          "end": 65,
-          "text": "自治区"
-        },
-        {
-          "start": 66,
-          "end": 69,
-          "text": "自治州"
-        },
-        {
-          "start": 70,
-          "end": 103,
-          "text": "自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任"
-        },
-        {
-          "start": 105,
-          "end": 107,
-          "text": "或者"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 3,
-          "text": "自治区"
-        },
-        {
-          "start": 4,
-          "end": 7,
-          "text": "自治州"
-        },
-        {
-          "start": 8,
-          "end": 19,
-          "text": "自治县的人民代表大会中"
-        },
-        {
-          "start": 20,
-          "end": 34,
-          "text": "除实行区域自治的民族的代表外"
-        },
-        {
-          "start": 35,
-          "end": 60,
-          "text": "其他居住在本行政区域内的民族也应当有适当名额的代表"
-        },
-        {
-          "start": 62,
-          "end": 65,
-          "text": "自治区"
-        },
-        {
-          "start": 66,
-          "end": 69,
-          "text": "自治州"
-        },
-        {
-          "start": 70,
-          "end": 103,
-          "text": "自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任"
-        },
-        {
-          "start": 105,
-          "end": 107,
-          "text": "或者"
-        }
-      ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。"
-        }
-      ]
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -1062,28 +959,16 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 30,
-      "mapped": 15,
-      "extracted": 15,
+      "mapped": 30,
+      "extracted": 30,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 17,
-          "end": 32,
-          "text": "由实行区域自治的民族的公民担任"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 17,
-          "end": 32,
-          "text": "由实行区域自治的民族的公民担任"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
     {
@@ -1096,48 +981,16 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPowers"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 84,
-      "mapped": 70,
-      "extracted": 70,
+      "mapped": 84,
+      "extracted": 84,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 3,
-          "text": "自治区"
-        },
-        {
-          "start": 4,
-          "end": 7,
-          "text": "自治州"
-        },
-        {
-          "start": 8,
-          "end": 16,
-          "text": "自治县的自治机关"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 3,
-          "text": "自治区"
-        },
-        {
-          "start": 4,
-          "end": 7,
-          "text": "自治州"
-        },
-        {
-          "start": 8,
-          "end": 16,
-          "text": "自治县的自治机关"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
     {
@@ -1383,28 +1236,16 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 53,
-      "mapped": 33,
-      "extracted": 33,
+      "mapped": 53,
+      "extracted": 53,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 20,
-          "text": "民族自治地方的自治机关自主地管理本地方的"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 20,
-          "text": "民族自治地方的自治机关自主地管理本地方的"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
     {
@@ -9560,7 +9401,7 @@
     }
   ],
   "summary": {
-    "covered": 18,
+    "covered": 22,
     "total": 23249,
     "observedConclusions": 96
   }
