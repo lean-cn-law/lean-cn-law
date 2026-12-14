@@ -1,4 +1,4 @@
-"""Explicit proof-aware generation; ordinary Pages keeps its unverified draft gate.
+"""Explicit proof-aware generation; ordinary Pages retains material review progress.
 
 Does not modify the ordinary generator, workbench archives or CI executor.
 """
@@ -16,6 +16,7 @@ def build(*, root=review.ROOT, destination=None, evidence_path=None, data=None, 
     raw = review.collect(root) if data is None else data
     evidence = proof.read_evidence(evidence_path, root=root) if evidence_path is not None else None
     decorated = proof.attach(raw, evidence)
+    decorated["proofReview"] = proof.SCHEMA  # Opt in even when no graph is supplied.
     rows = [r for group in decorated["groups"] for r in group if proof.required(r)]
     counts = {state: sum(proof.basis(row)["state"] == state for row in rows) for state in ("known", "unknown")}
     if require_known and counts["unknown"]:
@@ -37,6 +38,7 @@ def build(*, root=review.ROOT, destination=None, evidence_path=None, data=None, 
                 raise ValueError("checkout changed during generation; no pages written")
             evidence.gaps = tuple(changed)
             decorated = proof.attach(raw, evidence)
+            decorated["proofReview"] = proof.SCHEMA
             decorated["revision"] = review.digest(review.canonical(decorated))
             pages = {(lang, pilot): review.render(review.ROOT, decorated, lang, pilot, portable=True)
                      for lang in ("zh", "en") for pilot in (False, True)}

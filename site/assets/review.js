@@ -57,6 +57,14 @@
   const proof = r => parts(r).some(x=>x.proof);
   const needsProof = r => !!(r.evidence?.files?.length || r.evidence?.theorems?.length ||
     [...parts(r),...(r.evidence?.extra || [])].some(x=>x.proof || x.supportFile || x.theorems?.length || x.support?.length));
+  // Default Pages tracks material reviews. Explicit or partial proof metadata
+  // opts the page into strict proof handling, including missing/malformed rows.
+  const proofReview = Object.prototype.hasOwnProperty.call(data,"proofReview") ||
+    records.some(r=>Object.prototype.hasOwnProperty.call(r,"proofVersion"));
+  const tracksProof = r => proofReview && needsProof(r);
+  const materialReview = t("本页未启用逐题证明版本核验。保存、回查和进度仅代表材料判断，不代表当期证明已核验。",
+    "Proof-version checking is not enabled on this page. Saved answers, revisits and progress concern the material only; they do not verify the current proof.");
+  const modeNotice = !proofReview && records.some(needsProof)?'<p class="rv-scope-note">'+materialReview+'</p>':"";
   const hex = (value,n) => typeof value==="string" && new RegExp("^[0-9a-f]{"+n+"}$").test(value);
   function basis(r){
     const v=r.proofVersion;
@@ -91,10 +99,11 @@
   }
   function reusable(x,r,edition){
     if(closed(r) || x.id!==r.id || x.key!==r.key || edition!==r.edition)return false;
-    // Missing historical metadata is not evidence that the old proof is current.
-    return x.basis ? sameBasis(x.basis,basis(r)) : !needsProof(r);
+    // Missing historical metadata cannot establish a current proof. Default
+    // material-only reuse carries no proof association.
+    return x.basis ? sameBasis(x.basis,basis(r)) : !tracksProof(r);
   }
-  const completionKey = r => !needsProof(r)?r.key:basis(r).state==="known"?
+  const completionKey = r => !tracksProof(r)?r.key:basis(r).state==="known"?
     JSON.stringify([r.id,r.key,r.edition,basis(r).proof]):null;
   const opinion = r => r.links?.some(x=>["opinion","self","objection"].includes(x.kind));
   const byHash = () => ids.get(location.hash.slice(1));
@@ -138,7 +147,7 @@
     const legacy=new Set(stored(storageKey).filter(x=>typeof x==="string"));
     const saved=new Set(stored(proofStorageKey).filter(x=>validBasis(x)&&x.state==="known")
       .map(x=>JSON.stringify([x.id,x.key,x.edition,x.proof])));
-    return new Set(records.filter(r=>needsProof(r)?saved.has(completionKey(r)):legacy.has(r.key))
+    return new Set(records.filter(r=>tracksProof(r)?saved.has(completionKey(r)):legacy.has(r.key))
       .map(completionKey).filter(x=>x!==null));
   }
   let done = completed();
@@ -148,12 +157,15 @@
     if(key===null)return;
     if(value) done.add(key); else done.delete(key);
     try {
-      if(needsProof(row)){
-        // Keep independently associated historical versions for an exact rollback.
-        const saved=stored(proofStorageKey).filter(x=>validBasis(x) && x.state==="known" && !sameBasis(x,basis(row)));
-        if(value)saved.push(basis(row));
-        localStorage.setItem(proofStorageKey,JSON.stringify(saved));
-      } else localStorage.setItem(storageKey,JSON.stringify(records.filter(r=>!needsProof(r)&&done.has(r.key)).map(r=>r.key)));
+      // Edit only this receipt in the latest store. The page's recognized rows
+      // are not an inventory of history; retain opaque entries and other versions.
+      const store=tracksProof(row)?proofStorageKey:storageKey;
+      const raw=localStorage.getItem(store), saved=raw===null?[]:JSON.parse(raw);
+      if(!Array.isArray(saved))return; // Preserve an unreadable/future container.
+      const receipt=tracksProof(row)?basis(row):key;
+      const matches=x=>tracksProof(row)?sameBasis(x,receipt):x===key;
+      if(saved.some(matches)===value)return;
+      localStorage.setItem(store,JSON.stringify(value?[...saved,receipt]:saved.filter(x=>!matches(x))));
     }
     catch { /* Storage can be disabled. */ }
   }
@@ -202,7 +214,7 @@
     const work=(r.links || []).map(l=>link(data.repo+l.source,kinds[l.kind]+" #"+l.source.split("/")[1].split("#")[0])+
       (l.pr ? "　"+link(data.repo+"pull/"+l.pr,"PR #"+l.pr) : "")+
       (l.note ? '<p>'+esc(l.note)+'</p>' : "")+(l.reason ? '<p>'+esc(l.reviewer)+" · "+esc(l.reason)+'</p>' : "")).join("　");
-    const version=needsProof(r)?'<p class="rv-proof-version">'+(basis(r).state==="known"?
+    const version=needsProof(r)?'<p class="rv-proof-version">'+(!proofReview?materialReview:basis(r).state==="known"?
       t("本题证明依据版本：","Proof evidence version: ")+esc(basis(r).proof.slice(0,16)):
       t("证明依据版本未核实：本页尚无可验证的完整依据。请先备料，点击“导出我的记录”保存未核草稿，之后可“导入记录”只读回查；不计完成，也不会自动保存笔记。",
         "Proof evidence version unverified: this page has no fully verifiable evidence. Prepare notes, then use Export notes to save an unverified draft file and Import notes for read-only history. It is not complete; personal notes are not saved automatically."))+'</p>':"";
@@ -226,6 +238,7 @@
     root.innerHTML=heading(t("按问题复核法条","Review Provisions by Question"),t("抽三题试试","Try 3 questions"),"pilot.html")+
       '<p class="rv-lead">'+t("点「进入核对」，写一句您发现的问题即可。您可以复制给协作者，也可以自行在 GitHub 留言。草稿留在当前页面，离开前可导出。",
         "Open an item and write even one sentence. Copy it for a collaborator or post on GitHub yourself. Export drafts before leaving this page.")+'</p>'+
+      modeNotice+
       '<nav class="rv-tabs" aria-label="'+t("问题分类","Question categories")+'">'+questions.map((q,i)=>'<button><strong>'+q+'</strong><small class="rv-tab-sub">'+tabSubs[i]+'</small><span></span></button>').join("")+'</nav>'+
       scopeNote+'<p class="rv-tab-hint" id="tabHint"></p>'+
       '<div class="rv-bar rv-search"><input id="q" type="search" aria-label="'+t("搜索","Search")+
@@ -326,8 +339,9 @@
     const maxImportBytes=5000000+records.length*(2*noteLimit*6+10000);
     let batch=[], i=0, dirty=false, imported=false;
     root.innerHTML=heading(t("三题一轮 · 法条复核试点","Three-Question Review Pilot"),t("返回问题列表","All questions"),"review.html")+
-      '<p class="rv-lead">'+t("只说一句也可以。是否转交、公开及署名由您决定，无需 GitHub。笔记不会自动保存或读回，请主动导出文件；导入的未核意见只供回查，不计完成。",
-        "One sentence is enough. You choose whom to send it to, whether to publish and how to be credited. No GitHub account needed. Notes are not saved or loaded automatically: export a file yourself. Imported unverified opinions are read-only and do not count as complete.")+'</p>'+
+      '<p class="rv-lead">'+t("只说一句也可以。是否转交、公开及署名由您决定，无需 GitHub。笔记不会自动保存或读回，请主动导出文件；导入的历史意见只供回查，不计完成。",
+        "One sentence is enough. You choose whom to send it to, whether to publish and how to be credited. No GitHub account needed. Notes are not saved or loaded automatically: export a file yourself. Imported historical opinions are read-only and do not count as complete.")+'</p>'+
+      modeNotice+
       '<div class="rv-bar rv-travel">'+filters(pool)+'<span id="position"></span><button id="resume" hidden>'+t("返回抽题","Back to sampling")+'</button>'+
       '<button id="prev">'+t("上一题","Previous")+'</button>'+
       '<button id="next">'+t("换一题","Skip")+'</button><div id="done" role="status"></div></div>'+
@@ -364,12 +378,13 @@
         (x.sourceClaims===undefined || Array.isArray(x.sourceClaims) && x.sourceClaims.every(validClaim)) &&
         (!x.finished || valid(x));
     }
-    function unverified(r){return needsProof(r) && basis(r).state!=="known";}
+    function unverified(r){return tracksProof(r) && basis(r).state!=="known";}
     function unverifiedNotice(){
       $("draftStorageStatus").textContent=t("未核草稿仅在本页，请点击“导出我的记录”保存文件；不计完成。",
         "This unverified draft is only on this page. Use Export notes to save a file; it does not count as complete.");
     }
     function association(row){
+      if(needsProof(row) && !proofReview)return {edition:row.edition};
       return {edition:row.edition,basis:basis(row),...(validSource(row.proofSource)?
         {proofSource:row.proofSource,proofFiles:row.evidence?.files || parts(row).map(x=>x.proof).filter(Boolean)}:{})};
     }
@@ -549,7 +564,8 @@
         "https://lean-cn-law.com/"+(en?"en/":"")+"review.html#"+r.id,
         r.date && t("所列版本施行日 ","Listed edition effective ")+r.date,
         t("语料版本 ","Corpus revision ")+r.edition,
-        needsProof(r) && t("证明依据版本 ","Proof evidence version ")+(basis(r).proof || t("未知","Unknown")),
+        needsProof(r) && (proofReview?t("证明依据版本 ","Proof evidence version ")+
+          (basis(r).proof || t("未知","Unknown")):materialReview),
         t("核对材料","Source material"),...new Set(links)].filter(Boolean);
     }
     $("prepare").onclick=()=>{
@@ -604,7 +620,7 @@
           // A legacy unfinished preparation may be used as unverified research,
           // never as a human answer and never stamped with the current proof.
           const preparationOnly=!closed(r) && x.key===r.key && edition===r.edition && !x.finished && !!x.preparation &&
-            ((!x.basis || x.basis.state==="unknown") || (!x.choice && !x.reason && canReuse));
+            ((!canReuse && (!x.basis || x.basis.state==="unknown")) || (!x.choice && !x.reason && canReuse));
           if(preparationOnly){
             research.set(x.id,{...active,basis:canReuse?x.basis:undefined,choice:"",reason:"",finished:false});
             if(x.choice || x.reason)older.set(x.id,record);

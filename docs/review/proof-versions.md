@@ -1,6 +1,8 @@
-# 逐题证明版本与意见沿用（v4）
+# 逐题证明版本与意见沿用（v5）
 
 本功能只判断个人记录是否仍与同题的可核实编译依据对应，不更改正式复核事件，不作法律判断或作者身份认证。
+
+v5 是相对 `ad01cd9b425f30fc3bfe62472091f32500fc7005` 的限定增量，修复本机凭据写入和默认页面兼容；此前 v3/v4 的安装关系见下文。默认 `build` / `render_outputs` 兼容对照锁定上游 `3ba66d0d29f6d04df1a7f740c4efb9d10f079d52`（#1995、#2097、#1852），不修改前件、争点键或来源锚点。
 
 ## 两个补丁与默认兼容
 
@@ -36,9 +38,10 @@ python3 scripts/build_review_proof.py --proof-evidence /outside/bindings.json --
 
 ## 正常 Pages 与未知版草稿
 
-正常 Pages 调用不增加隐式 Lean 构建，也不假装存在编译图。有证明题若无可核实版本，页面明确门控为“保存未核草稿”，不计完成。
-这类草稿仅保留在当前页面，用户须主动点击“导出我的记录”保存文件；刷新后通过“导入记录”只读回查，不能变成已完成意见，也不会从新的页面补签。
-旧完成凭据不因这种降级被删除。其他版本的完成凭据仍在原存储中。
+默认 Pages 的 `build` / `render_outputs` 不增加隐式 Lean 构建。整个页面没有 `proofReview` 标记、所有题目都没有 `proofVersion` 字段时，保持原有按材料标识保存、回查和交换的流程。页面和复制材料明确提示未启用证明版本核验：记录数量和本机进度只代表材料判断，不能当作当期证明已核验。此模式的有证明题导出不生成 proof basis；同 id、key、edition 的原无版本材料意见可由用户主动导入恢复，导入带 known/unknown proof basis 的旧意见仍须核对依据，不能降格冒充当前材料判断。
+显式 `build_review_proof.py` 总是输出 `proofReview: "review-proof/2"`，包括未传编译图的情况。页面只要有该标记或任一题目的 `proofVersion` 字段，就按显式模式处理全部有证明题；部分行缺版本、字段为 null、模式标记异常等不能退回宽松模式。只有同题、同材料、同版别且可核实的同一证明版本才能恢复证明完成状态；缺证时只能“保存未核草稿”，不计完成。
+这类未核草稿仅保留在当前页面，用户须主动点击“导出我的记录”保存文件；刷新后通过“导入记录”只读回查，不会从新的页面补签。默认材料模式生成的无版本意见进入显式证明模式时同样只能历史回查。
+保存或取消只增删目标材料键，或目标 id/key/edition/proof 凭据；不以当前页面的可识别题目重建存储列表。其它题、历史键、不同证明版本及未识别格式的数组成员保持原状。不可解析或非数组的既有存储不覆盖；禁用、损坏或写入失败时可主动导出当前文件，不能承诺刷新后仍有新进度。缺图或换版不会删除旧凭据，也不会把旧材料键补签成证明凭据。
 输入、记下答案和加载页面都不会自动保存或读回个人笔记。旧 v2 页面可能留下明文草稿，只有用户点击“读取旧版草稿（只读）”才读回，也可直接点击清除；完成凭据不受影响。
 无证明题保留原完成与导入流程。自动本机状态仍只有原有题目已见标识和完成关联，不含个人意见文本。
 
@@ -69,8 +72,7 @@ python3 scripts/build_review_proof.py --proof-evidence /outside/bindings.json --
 
 ## 意见和历史
 
-题目版本与意见关联分开保存。恢复当前完成意见需要同 id、key、edition 和可核实证明版本。
-旧格式或 unknown 的 choice/reason/finished 不会自动恢复。
+题目版本与意见关联分开保存。显式证明模式恢复当前完成意见需要同 id、key、edition 和可核实证明版本；该模式下旧格式或 unknown 的 choice/reason/finished 不会自动恢复。默认未启用模式只沿用材料判断，不能生成当期证明已核的结论。
 同题、同材料、同 edition 的无版本未完成 AI 备料可以作为未核备料打开，只取 preparation；不补签，也不恢复旧人工判断。
 同一记录里的旧人工草稿仍可在历史中回查。导入这种备料不会删除已有的完成凭据。
 同版带 known basis 的纯 AI 备料也只更新 preparation，不替换 choice/reason/finished，不撤销已完成凭据。混合导入时保留仍未导出的人工内容及离页提醒。
@@ -98,6 +100,17 @@ python3 scripts/review_proof_sample.py --root /clean/checkout --proof-evidence /
 正向例子不能代替真实账本的覆盖统计。
 
 ## 定向测试
+
+v5 的独立真实 Chromium 回归不接入自动执行器，也不编译 Lean。题目和摘要是合成测试输入；生产 JS、文件导入导出、刷新、历史展开及 localStorage 使用真实浏览器执行。上游入口测试只以合成题库替代 collect 输入，实际运行锁定前件的 build、render_outputs 和写入器；不代替全账本采集。
+
+```bash
+REVIEW_CHROMIUM=/absolute/path/to/chrome \
+  python3 scripts/tests/review_progress_e2e.py BrowserProgress -v
+REVIEW_CHROMIUM=/absolute/path/to/chrome REVIEW_UPSTREAM_ROOT=/clean/3ba66d0-checkout \
+  python3 scripts/tests/review_progress_e2e.py UpstreamDefaults -v
+```
+
+以下为补充定向测试，交付仍按仓库门禁执行。
 
 ```bash
 python3 -m unittest discover -s scripts/tests -p test_review_proof_version.py -v
