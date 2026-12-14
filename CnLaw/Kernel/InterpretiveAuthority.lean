@@ -64,7 +64,7 @@ structure ProcedureMarks where
   passedJudicialCommittee : Bool := false
   publishedAsOfficialGazette : Bool := false
   documentNumber : String := ""
-  documentNumberIssuer : Option IssuerRef := none
+  documentNumberIssuer : Option CnLaw.Organization.OrgId := none
   numberMatchesForm : Bool := false
   formIsRecognized : Bool := false
   deriving DecidableEq, Repr, Inhabited
@@ -120,12 +120,16 @@ def carrierConsistent (a : InterpretiveAuthorization) : Finding :=
   | .guidingCase, .guidingPoint => .established
   | _, _ => .negated
 
-/-- 文号归属机关须与实际发布机关一致，且文号与 basis 登记一致（反例：最高法样本填最高检文号 → 被拦截） -/
+/-- 文号归属必须核对具体发布机关和登记文号。机关类别相同不能证明同一机关；
+缺少具体机关证据为待定，已识别的不同机关为否定。 -/
 def documentNumberConsistent (a : InterpretiveAuthorization) : Finding :=
-  if a.procedure.documentNumberIssuer != some a.issuer then .negated
-  else if a.procedure.documentNumber != a.basis.documentNumber then .negated
-  else if !a.procedure.numberMatchesForm then .negated
-  else .established
+  match a.issuer, a.procedure.documentNumberIssuer with
+  | .organization issuer, some numberedIssuer =>
+      if issuer != numberedIssuer then .negated
+      else if a.procedure.documentNumber != a.basis.documentNumber then .negated
+      else if !a.procedure.numberMatchesForm then .negated
+      else .established
+  | _, _ => .undetermined
 
 /-- 机关—事项权限由适用的专题法源提供，内核不得预先列举机关或授予职权。 -/
 abbrev CompetencePolicy := IssuerRef → InterpretiveMatter → Finding

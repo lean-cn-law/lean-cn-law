@@ -105,7 +105,8 @@ example : True := by
   let localCourt : IssuerRef := .organizationType localCourtIdentity.expected
   -- This is a synthetic input to test the procedure outside the verified authority
   -- sources of Articles 48/119. It is not a registry entry for a real named organ.
-  let adminFixture : IssuerRef := .organization ⟨"synthetic-registration-authority"⟩
+  let adminFixtureId : CnLaw.Organization.OrgId := ⟨"synthetic-registration-authority"⟩
+  let adminFixture : IssuerRef := .organization adminFixtureId
 
   let supplementedPolicy : CompetencePolicy := fun issuer matter =>
     if (issuer == adminFixture && matter == .otherLawApplication) ||
@@ -124,7 +125,7 @@ example : True := by
       documentNumber := "法释〔2025〕12号", effectiveDate := some 20250901 }
   let spcProc : ProcedureMarks :=
     { passedJudicialCommittee := true, publishedAsOfficialGazette := true
-      documentNumber := "法释〔2025〕12号", documentNumberIssuer := some spc,
+      documentNumber := "法释〔2025〕12号", documentNumberIssuer := some supremeCourtIdentity.expected,
       numberMatchesForm := true, formIsRecognized := true }
   let spcPubWith (e : Option Nat) : PublicationRecord :=
     { publishedOn := 20250801, effectiveOn := 20250901, filingDeadlineOn := 20250831, evidenceKnownOn := e }
@@ -132,6 +133,15 @@ example : True := by
   -- 场景 1：三轴分离 —— 9/2 已过发布后 30 日窗口，不能仍按期内
   let scJudgment := verified spcBasis spc .trialApplication spcProc (spcPubWith (some 20250820)) {}
   have : authorize supplementedPolicy scJudgment 20250902 = .authorized := by decide
+  -- 类别不是具体发文机关；即便合成权限策略明示成立，也不能证明具体授权。
+  let categoryOnly := {scJudgment with issuer := localCourt}
+  have : authorize (fun _ _ => .established) categoryOnly 20250902 = .pendingVerification := by decide
+  let issuerMissing := {scJudgment with procedure := {spcProc with documentNumberIssuer := none}}
+  have : authorize supplementedPolicy issuerMissing 20250902 = .pendingVerification := by decide
+  let wrongIssuer := {scJudgment with procedure :=
+    {spcProc with documentNumberIssuer := some supremeProcuratorateIdentity.expected}}
+  have : authorize supplementedPolicy wrongIssuer 20250902 = .unauthorized .documentNumberMismatch := by decide
+
   have : filingStateAt scJudgment 20250902 = .evidenceFiled := by decide
   have : authorize supplementedPolicy scJudgment 20250815 = .unauthorized .beforeEffective := by decide
 
@@ -170,7 +180,7 @@ example : True := by
       documentNumber := "高检发释字〔2021〕1号", effectiveDate := some 20210801 }
   let sppProc : ProcedureMarks :=
     { passedJudicialCommittee := true, publishedAsOfficialGazette := true
-      documentNumber := "高检发释字〔2021〕1号", documentNumberIssuer := some spp,
+      documentNumber := "高检发释字〔2021〕1号", documentNumberIssuer := some supremeProcuratorateIdentity.expected,
       numberMatchesForm := true, formIsRecognized := true }
   let sppJudgment := verified sppBasis spp .procuratorateApplication sppProc
     { publishedOn := 20210626, effectiveOn := 20210801, filingDeadlineOn := 20210726, evidenceKnownOn := none } {}
@@ -182,7 +192,7 @@ example : True := by
       documentNumber := "国市监注发〔2026〕5号", effectiveDate := some 20260501
       scopeNote := "市场监管登记程序" }
   let samrProc : ProcedureMarks :=
-    { documentNumber := "国市监注发〔2026〕5号", documentNumberIssuer := some adminFixture,
+    { documentNumber := "国市监注发〔2026〕5号", documentNumberIssuer := some adminFixtureId,
       numberMatchesForm := true }
   let samrPub : PublicationRecord :=
     { publishedOn := 20260106, effectiveOn := 20260501, filingDeadlineOn := 20260205, evidenceKnownOn := none }
@@ -199,7 +209,7 @@ example : True := by
     { kind := .guidingCase, sourceTitle := "指导案例24号", documentNumber := "指导案例24号", effectiveDate := some 20140101 }
   let guideProc : ProcedureMarks :=
     { passedJudicialCommittee := true, publishedAsOfficialGazette := true
-      documentNumber := "指导案例24号", documentNumberIssuer := some spc
+      documentNumber := "指导案例24号", documentNumberIssuer := some supremeCourtIdentity.expected
       numberMatchesForm := true }
   let guidePub : PublicationRecord :=
     { publishedOn := 20140101, effectiveOn := 20140101, filingDeadlineOn := 20140131, evidenceKnownOn := none }
@@ -304,14 +314,15 @@ example : True := by
     exact diverge.2 (b.mpr (a.mp diverge.1))
 
   -- Separate synthetic statute, not authority for constitutional representation quotas.
-  let fixtureIssuer : IssuerRef := .organization ⟨"synthetic-interpretation-issuer"⟩
+  let fixtureIssuerId : CnLaw.Organization.OrgId := ⟨"synthetic-interpretation-issuer"⟩
+  let fixtureIssuer : IssuerRef := .organization fixtureIssuerId
   let fixturePolicy : CompetencePolicy := fun issuer matter =>
     if issuer == fixtureIssuer && matter == .statuteMeaning then .established else .undetermined
   let instrument : InterpretiveAuthorization :=
     { basis := {kind := .legislativeInterpretation, sourceTitle := "synthetic statute instrument",
                 documentNumber := "fixture-A", effectiveDate := some 20201018}
       issuer := fixtureIssuer, matter := .statuteMeaning
-      procedure := {publishedAsOfficialGazette := true, formIsRecognized := true, documentNumber := "fixture-A", documentNumberIssuer := some fixtureIssuer, numberMatchesForm := true}
+      procedure := {publishedAsOfficialGazette := true, formIsRecognized := true, documentNumber := "fixture-A", documentNumberIssuer := some fixtureIssuerId, numberMatchesForm := true}
       publication := ⟨20201018, 20201018, 20201018, none⟩
       issuerVerified := .established, textVerified := .established, factsVerified := .established }
 
