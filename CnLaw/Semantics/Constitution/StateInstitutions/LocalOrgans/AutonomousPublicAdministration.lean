@@ -117,10 +117,12 @@ open CnLaw.Semantics.OrganizationAuthority
 
 /-- 自治机关的法定类别由第112条统一给出；本条语言许可不能外推到非自治机关。 -/
 @[legal_model] def languageUseActors : LegalModel (List OrgType) :=
-  ⟨languageUseBinding.reading,autonomousOrganTypes .autonomousRegion⟩
+  ⟨{ (languageUseBinding.reading) with
+      conclusion := "本条适用自治机关这一法定角色；第112条另给出各地域内的组成人大、政府类别。",
+      scopeNote := "角色类别不冒充其组成人大或政府；实际是否属于该角色由法律模型另核。" },[autonomousOrganRoleType]⟩
 
 @[legal_model] def languageUseActorsMapping : LegalModel.EnumerationMapping languageUseActors :=
-  { entries := [("民族自治地方的自治机关",[localCongressType,localGovernmentType])] }
+  { entries := [("民族自治地方的自治机关",[autonomousOrganRoleType])] }
 
 @[legal_model, legal_organization_use] def languageUseActorsRefs : OrganizationReferences languageUseActorsMapping :=
   ⟨fun org => some (.organizationType org)⟩
