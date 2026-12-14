@@ -1,6 +1,7 @@
 import CnLawNormVerify.Comparison
 import CnLaw.Kernel.LegalModel
 import CnLaw.Kernel.OrganizationIdentity
+import CnLaw.Kernel.InterpretationReview
 
 /-! 经人工核对的抽取记录与语义值之间的有限映射。法源、版本及释义由调用方提供。
 完全相同的证据记录有多种映射时返回待定，不选取第一条。 -/
@@ -29,11 +30,14 @@ def compareEnumeration [DecidableEq α] (tokens : List String) (decode : String 
 引文及版本由调用方独立检查。 -/
 def compareEnumeratedRecord [DecidableEq α] (r : Norm) (kind : NKind) (actor : String)
     (conditions exceptions : List String) (decode : String → Option (List α))
-    (expected : List α) : Option Bool := do
+    (expected : List α) (focus : EnumerationFocus := .statement) : Option Bool := do
   guard (r.cond == conditions && r.exc == exceptions && r.when.isEmpty &&
     r.amt.isEmpty && r.scope.isEmpty && r.refs.isEmpty)
-  let actual ← decode r.what
-  return r.kind == kind && r.who == actor && decide (actual.Perm expected)
+  let (actualText, fixedMatches) := match focus with
+    | .statement => (r.what,r.who == actor)
+    | .subject statement => (r.who,r.what == statement)
+  let actual ← decode actualText
+  return r.kind == kind && fixedMatches && decide (actual.Perm expected)
 
 /-- 由审核方提供已辨认的主体范围表达；其他字段须与审核记录完整一致。
 未知表达、引句偏差、未读或非唯一记录返回待定。 -/
@@ -89,7 +93,7 @@ def enumerationProjectionRegressions [DecidableEq α] (model : LegalModel (List 
   let compare (edit : Norm → Norm) : Option Bool := do
     let r ← rows
     compareEnumeratedRecord (edit r) kind projection.actor projection.prerequisites projection.exceptions
-      projection.decode model.expected
+      projection.decode model.expected projection.focus
   -- Exact quotation evidence is an independent first result, distinct from
   -- the typed structured comparison and its mutations.
   let quoteMatches (edit : Norm → Norm) :=
@@ -109,12 +113,16 @@ def enumerationProjectionRegressions [DecidableEq α] (model : LegalModel (List 
     model.expected.map fun value =>
       let omitted := model.expected.filter (fun x => decide (x ≠ value))
       (rows.bind fun record => compareEnumeratedRecord record kind projection.actor
-        projection.prerequisites projection.exceptions projection.decode omitted) == some false
+        projection.prerequisites projection.exceptions projection.decode omitted projection.focus) == some false
     else []) ++
   (projection.variants.map fun (edit, expected) =>
-    let changed := rows.any (fun r => edit r.what != r.what)
-    changed && compare (fun r => {r with what := edit r.what}) == expected) ++
-  (projection.wrongActors.map fun actor => compare (fun r => {r with who := actor}) == some false)
+    let editRecord (r : Norm) := match projection.focus with
+      | .statement => {r with what := edit r.what}
+      | .subject _ => {r with who := edit r.who}
+    let changed := rows.any (fun r => editRecord r != r)
+    changed && compare editRecord == expected) ++
+  (projection.wrongActors.map fun actor => compare (fun r => {r with who := actor}) == some false) ++
+  (projection.wrongStatements.map fun text => compare (fun r => {r with what := text}) == some false)
 
 /-- 只比较经核实的主体名称；多个不同的已知身份或未知名称均保留待定。
 完整规范的行为、条件、效力和授权需另行核验。 -/
@@ -176,6 +184,57 @@ def historicalQuotationRegressions (witness : HistoricalQuotation) (text : Strin
 def unavailableExtractionRegressions (source : SourceText) (snapshot : Snapshot) : List Bool :=
   [(lookup source.provision snapshot).decode some == none]
 
+/-! ## 对照发现的可复核状态
+
+原始输入的差异与故意改写的回归失败不是同一判断。以下只诊断实际原始
+输入；无法识别或缺证不宣称为语义冲突。 -/
+inductive ProjectionDiagnosis where
+  | sourceUnavailable
+  | quotationMismatchOrAmbiguous
+  | recordSelectionUnresolved
+  | structuredDivergence
+  | structuredUndetermined
+  | agrees
+  deriving DecidableEq, Repr
+
+def enumerationDiagnosis [DecidableEq α] (model : LegalModel (List α))
+    (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot) : ProjectionDiagnosis :=
+  if ((lookup model.provision snapshot).decode some).isNone then .sourceUnavailable
+  else match projectionRows model projection snapshot with
+    | none => .quotationMismatchOrAmbiguous
+    | some rows =>
+      if String.join (rows.map Norm.quote) != projectionQuote model projection then .quotationMismatchOrAmbiguous
+      else match projectionRecord model projection snapshot with
+        | none => .recordSelectionUnresolved
+        | some record =>
+          match compareEnumeratedRecord record (relationKind projection.relation) projection.actor
+              projection.prerequisites projection.exceptions projection.decode model.expected projection.focus with
+          | some true => .agrees
+          | some false => .structuredDivergence
+          | none => .structuredUndetermined
+
+def subjectDiagnosis [DecidableEq α] (model : LegalModel α)
+    (mapping : CnLaw.Organization.IdentityNames model) (snapshot : Snapshot) : ProjectionDiagnosis :=
+  match (lookup model.provision snapshot).decode some with
+  | none => .sourceUnavailable
+  | some rows =>
+    match rows.filter (·.quote == model.quotation) with
+    | [record] =>
+      match compareOrganizationActor model.expected (mapping.names.map (fun name => (name,model.expected)))
+          model.quotation record with
+      | some true => if mapping.sourceSubject then .agrees else .structuredUndetermined
+      | some false => .structuredDivergence
+      | none => .structuredUndetermined
+    | _ => .quotationMismatchOrAmbiguous
+
+/-- 工具诊断成为独立审阅对象，原始模型/解释标识仅为关联。
+是否具有实质法律意义，由后续复核而非该构造器决定。 -/
+def ProjectionDiagnosis.reviewTarget? (diagnosis : ProjectionDiagnosis) (source : Provision)
+    (readingId projectionId revision : String) : Option CnLaw.Interpretation.ReviewTarget :=
+  if diagnosis == .agrees || revision.isEmpty then none
+  else some (CnLaw.Interpretation.ReviewTarget.ofFinding source
+    ("norm-projection:" ++ projectionId ++ ":" ++ reprStr diagnosis) revision (some readingId))
+
 /-! ## 实际抽取记录的范围账本
 
 标引引句、主体对照及结构化枚举是不同范围。即使整条所有实际抽取记录
@@ -208,7 +267,7 @@ def enumerationEvidence [DecidableEq α] (model : LegalModel (List α))
     guard (String.join (rows.map Norm.quote) == projectionQuote model projection)
     let r ← projectionRecord model projection snapshot
     guard (compareEnumeratedRecord r (relationKind projection.relation) projection.actor
-      projection.prerequisites projection.exceptions projection.decode model.expected == some true)
+      projection.prerequisites projection.exceptions projection.decode model.expected projection.focus == some true)
     return (⟨model.provision,r,.enumeration⟩ : RecordEvidence)
   checked.toList
 
@@ -258,6 +317,23 @@ def articleRecordCoverage (snapshot : Snapshot) (article : ArticleId)
           else .noDiscoveredEvidence
         ⟨item.loc.path,record.quote,status⟩
 
+/-- 将真实记录的覆盖缺口交给一般复核目标。它只是工程发现，
+不是已采纳的法律解释。已核枚举不由此自动创建发现；其他核验类型可用同一目标接口。
+记录版本由审核侧提供，不能根据模型名称猜测。 -/
+def RecordCoverageRow.reviewTarget? (row : RecordCoverageRow) (snapshot : Snapshot)
+    (article : ArticleId) (revision : String) : Option CnLaw.Interpretation.ReviewTarget := do
+  guard (!revision.isEmpty)
+  let label ← match row.coverage with
+    | .unread => some "unread"
+    | .emptyExtraction => some "empty-extraction"
+    | .noDiscoveredEvidence => some "no-discovered-evidence"
+    | .quotationOnly => some "quotation-only"
+    | .subjectOnly => some "subject-only"
+    | .enumerationProjection => none
+  return CnLaw.Interpretation.ReviewTarget.ofFinding
+    ⟨.registered snapshot.law,snapshot.edition,article,row.path⟩
+    ("norm-coverage:" ++ label ++ ":" ++ row.quote) revision
+
 /-- 统计范围明确为实际抽取记录，不给整条原文打完整覆盖率。 -/
 def recordCoverageSummary (rows : List RecordCoverageRow) : String :=
   let count (status : RecordCoverage) := (rows.filter (fun r => r.coverage == status)).length
@@ -279,5 +355,14 @@ example :
        ⟨⟨.registered "fixture","v2",1,"1"⟩,coverageRecordB,.enumeration⟩]
     (articleRecordCoverage snap 1 claims).map RecordCoverageRow.coverage =
       [.subjectOnly,.noDiscoveredEvidence] := by decide
+
+/-- 合成缺口保留实际版别和位置，无关联解释仍可接受复核；
+已通过枚举投影的记录不由这个缺口入口生成审阅任务。 -/
+example :
+    let snapshot : Snapshot := ⟨"fixture","v1",[]⟩
+    let row : RecordCoverageRow := ⟨"1","uncovered",.quotationOnly⟩
+    (row.reviewTarget? snapshot 1 "code-revision").map (·.provision) =
+      some ⟨.registered "fixture","v1",1,"1"⟩ ∧
+    ({row with coverage := .enumerationProjection}).reviewTarget? snapshot 1 "code-revision" = none := by decide
 
 end CnLawNormVerify

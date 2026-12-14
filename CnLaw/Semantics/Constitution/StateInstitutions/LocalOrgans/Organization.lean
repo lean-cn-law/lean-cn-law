@@ -121,11 +121,13 @@ open CnLaw CnLaw.Organization
   if parent == grassrootsAutonomyType && (kind == residentCommitteeType || kind == villageCommitteeType) then .established
   else .undetermined
 
-@[legal_model] def grassrootsAutonomyMembershipBinding : LegalModel (OrgType → OrgType → FactStatus) :=
-  ⟨{ source := grassrootsAutonomyClass.reading.source
-     methods := [.literal]
-     conclusion := "居民委员会或村民委员会属于基层群众性自治组织。"
-     scopeNote := "仅归类，不推断其他组织的地位、具体成员身份或行政权限。" }, grassrootsAutonomyMembership⟩
+@[legal_versioned_model] def grassrootsAutonomyMembershipVersions :=
+  LegalModel.Versioned.fromEditions constitutionFamily (fun (_ : _root_.Unit) => grassrootsAutonomyMembership) [
+    .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] 111 "1" grassrootsAutonomyClass.quotation
+      (fun source => { source := source, methods := [.literal,.historical]
+                       conclusion := "各核引版的居民委员会或村民委员会属于基层群众性自治组织。"
+                       scopeNote := "逐版核对正文；仅归类，不推断其他组织的地位、个案成员身份或行政权限。" }) ()
+  ] (projectionNames := ["","","","","","grassrootsAutonomyMembershipBinding"])
 
 example : grassrootsAutonomyMembership residentCommitteeType grassrootsAutonomyType = .established ∧
     grassrootsAutonomyMembership villageCommitteeType grassrootsAutonomyType = .established := by decide
@@ -147,6 +149,94 @@ example : grassrootsAutonomyMembership localGovernmentType grassrootsAutonomyTyp
     decode := fun text => (text.dropPrefix? "是").bind (fun term => grassrootsSuperclassesMapping.decode term.toString)
     variants := [(fun t => t.replace "基层群众性自治组织" "地方国家行政机关",none)]
     wrongActors := ["居民委员会"], auditModelOmissions := true }
+
+/-! ## 第111条第一款：自治组织职务的选举与基层政权关系 -/
+
+/-- 三种明列职务，不从职务名称推定人数、资格或具体选举程序。 -/
+@[legal_model, legal_non_action] inductive GrassrootsSeat where
+  | chair | deputyChair | member
+  deriving DecidableEq, Repr
+
+@[legal_model] def grassrootsSeats : LegalModel (List GrassrootsSeat) :=
+  ⟨{ source := grassrootsAutonomyClass.reading.source
+     methods := [.literal]
+     conclusion := "居民委员会、村民委员会的主任、副主任和委员均由居民选举。"
+     scopeNote := "本款不设人数、任期、选举程序或个案投票有效性；具体规则另依各组织法。" },
+   [.chair,.deputyChair,.member]⟩
+
+@[legal_model] def grassrootsSeatsMapping : LegalModel.EnumerationMapping grassrootsSeats :=
+  ⟨[("主任",[.chair]),("副主任",[.deputyChair]),("委员",[.member])],
+    by decide, by decide, by decide, by decide⟩
+
+/-- 只评价本款明示的产生方式与主体资格，不替代具体选举法定条件。
+实际是否为该居民共同体的居民，以及是否完成有效程序，须另行查证。 -/
+@[legal_model] def grassrootsElectionByResidents (kind : OrgType) (seat : GrassrootsSeat)
+    (resident : FactStatus) : FactStatus :=
+  if (kind == residentCommitteeType || kind == villageCommitteeType) &&
+      grassrootsSeats.expected.contains seat then resident else .undetermined
+
+@[legal_versioned_model] def grassrootsElectionVersions :=
+  LegalModel.Versioned.fromEditions constitutionFamily (fun (_ : _root_.Unit) => grassrootsElectionByResidents) [
+    .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] 111 "1" grassrootsSeats.quotation
+      (fun source => {grassrootsSeats.reading with source := source}) ()
+  ] (projectionNames := ["","","","","","grassrootsElectionBinding"])
+
+@[legal_model] def grassrootsElectionAction :
+    LegalModel CnLaw.Semantics.Shared.ActionVocabulary.Action :=
+  ⟨grassrootsSeats.reading, .elect⟩
+
+@[legal_auxiliary "完整主体分句的已核定职务词项语法，未知词项不猜测"]
+def decodeGrassrootsSeats (text : String) : Option (List GrassrootsSeat) := do
+  let roles ← text.dropPrefix? "居民委员会、村民委员会的"
+  LegalModel.decodeCoveredClauses "、" grassrootsSeatsMapping.decode
+    (roles.toString.replace "和" "、")
+
+@[norm_projection] def grassrootsSeatProjection : LegalModel.EnumerationProjection grassrootsSeats :=
+  { relation := .procedure, paragraphRelations := [.composition,.procedure,.other]
+    focus := .subject "由居民选举", prerequisites := [], decode := decodeGrassrootsSeats
+    variants := [(fun t => t.replace "主任、副主任和委员" "主任和委员",some false),
+                 (fun t => t.replace "主任、副主任和委员" "委员、副主任和主任",some true),
+                 (fun t => t.replace "居民委员会、村民委员会" "人民调解委员会",none)]
+    wrongStatements := ["由人民政府任命"], auditModelOmissions := true }
+
+/-- 基层政权是本款同自治组织发生法定关系的组织类别/角色。
+并不把居民委员会或村民委员会归作基层国家政权，也不据此判断具体上下级关系。 -/
+@[legal_model] def grassrootsStatePowerType : OrgType := ⟨"prc.grassroots_state_power"⟩
+@[legal_model] def grassrootsStatePowerClass : LegalModel OrgType :=
+  ⟨{ source := grassrootsAutonomyClass.reading.source
+     methods := [.literal,.systematic]
+     conclusion := "本款区分基层群众性自治组织与基层政权，二者相互关系由法律规定。"
+     scopeNote := "具体机关的地域层级、组织身份、职权及关系由适用组织法及实际档案确定。" }, grassrootsStatePowerType⟩
+@[legal_model, legal_organization] def grassrootsStatePowerNames : IdentityNames grassrootsStatePowerClass :=
+  ⟨["基层政权"], by decide, by decide, by decide, false, []⟩
+
+/-- 表示本款明确的法源保留：相互关系由法律规定。不能从本款自动推断
+领导、监督、委托、协助等具体关系或权力；那是配套法律的独立模型。 -/
+@[legal_model] def grassrootsRelationRequiresLaw (organ counterpart : OrgType) : FactStatus :=
+  if (organ == residentCommitteeType || organ == villageCommitteeType) &&
+      counterpart == grassrootsStatePowerType then .established else .undetermined
+
+@[legal_versioned_model] def grassrootsRelationVersions :=
+  LegalModel.Versioned.fromEditions constitutionFamily (fun (_ : _root_.Unit) => grassrootsRelationRequiresLaw) [
+    .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] 111 "1" grassrootsStatePowerClass.quotation
+      (fun source => {grassrootsStatePowerClass.reading with source := source}) ()
+  ] (projectionNames := ["","","","","","grassrootsRelationBinding"])
+
+@[legal_model] def grassrootsRelationCounterparts : LegalModel (List OrgType) :=
+  ⟨grassrootsStatePowerClass.reading, [grassrootsStatePowerType]⟩
+@[legal_model] def grassrootsRelationMapping : LegalModel.EnumerationMapping grassrootsRelationCounterparts :=
+  ⟨[("基层政权",[grassrootsStatePowerType])], by decide, by decide, by decide, by decide⟩
+
+@[norm_projection] def grassrootsRelationProjection : LegalModel.EnumerationProjection grassrootsRelationCounterparts :=
+  { relation := .other, paragraphRelations := [.composition,.procedure,.other]
+    focus := .subject "相互关系由法律规定", prerequisites := []
+    decode := fun text => (text.dropPrefix? "居民委员会、村民委员会同").bind
+      (fun term => grassrootsRelationMapping.decode term.toString)
+    variants := [(fun t => t.replace "基层政权" "人民调解委员会",none)]
+    wrongStatements := ["由基层政权自行决定"], auditModelOmissions := true }
+
+example : grassrootsElectionByResidents residentCommitteeType .chair .undetermined = .undetermined := by decide
+example : grassrootsRelationRequiresLaw villageCommitteeType grassrootsStatePowerType = .established := by decide
 
 /-! ## 第111条：人民调解委员会 -/
 
@@ -266,8 +356,18 @@ def decodeGrassrootsDuties (text : String) : Option (List GrassrootsDuty) :=
     .explicit (fun _ => basis.getD .undetermined)
   residual.assess (FactStatus.ofBool (grassrootsDuties.contains (.establish kind))) ()
 
-@[legal_model] def grassrootsCommitteeScopeBinding : LegalModel (OrgType → Option FactStatus → FactStatus) :=
-  ⟨grassrootsDutiesBinding.reading, grassrootsCommitteeScope⟩
+@[legal_versioned_model] def grassrootsCommitteeScopeVersions :=
+  LegalModel.Versioned.fromEditions constitutionFamily (fun (_ : _root_.Unit) => grassrootsCommitteeScope) [
+    .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] 111 "2" grassrootsDutiesBinding.quotation
+      (fun source => {grassrootsDutiesBinding.reading with source := source}) ()
+  ] (projectionNames := ["","","","","","grassrootsCommitteeScopeBinding"])
+
+/-- 1982以后各版两款的独立正文见证；五个非现行版不冒充已接入结构化 Norm。 -/
+@[norm_projection] def grassrootsFirstParagraphHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
+  LegalModel.HistoricalQuotationProjection.ofModels grassrootsElectionVersions.rules
+
+@[norm_projection] def grassrootsSecondParagraphHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
+  LegalModel.HistoricalQuotationProjection.ofModels grassrootsCommitteeScopeVersions.rules
 
 example : grassrootsCommitteeScope securityCommitteeType none = .established := by decide
 example : grassrootsCommitteeScope localGovernmentType none = .undetermined := by decide

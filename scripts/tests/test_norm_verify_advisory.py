@@ -39,8 +39,10 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                   "effective":"2000-01-01","sha256":"1"*64,"items":"Fixture.N.items",
                   "statute":"Fixture.S.statute","fingerprint":"Fixture.S.sha256"}
         driver, modules, count = render_article_coverage([a,same,other], {}, {"Fixture.snapshot":source},
-                                                        {a["module"]})
+                                                        {a["module"]}, "code-revision")
         self.assertEqual(count,1)
+        self.assertIn("row.reviewTarget?", driver)
+        self.assertIn("code-revision", driver)
         self.assertIn("Fixture.rule.reading.source", driver)
         self.assertIn("Fixture.second.reading.source", driver)
         self.assertNotIn("Fixture.other.reading.source", driver)

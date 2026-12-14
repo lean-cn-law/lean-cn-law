@@ -136,4 +136,104 @@ def decodeVillageProvision (text : String) : Option (List VillageProvision) :=
 
 example : villageOmitPermission .established .undetermined = .undetermined := by decide
 
+/-! ## 第111条开放范围的跨法解释候选
+
+不是在这里虚构真实有权解释冲突。封闭三项的读法保留为待核证假设；
+2025年两部组织法实际新增明列类别，给出具体反证/补充依据。
+在适用的2025版及实际需要已核定的范围内，不能继续采用“仅三种”的理解。
+这不证明1982—2025年之间的其他配套法、任一未列委员会或具体机构自动获授权。
+-/
+
+/-- 两种委员会各自的补充法明列范围，从已经绑定的真实列表取得，
+不因两个组织名称近似而相互扩张。 -/
+@[legal_model] def companionCommitteeListed (parent child : OrgType) : Bool :=
+  if parent == residentCommitteeType then residentsList.expected.contains (.establish child)
+  else if parent == villageCommitteeType then villagersList.expected.contains (.committee child)
+  else false
+
+/-- 明示外部适用证据纳入候选状态和作用域。未知证据不选择任何解释。
+封闭假设不是实存学理意见或正式解释；补充法只在其具体范围内排除此假设。 -/
+@[legal_model] def committeeInterpretationCandidates (parent : OrgType) (versionApplicable : FactStatus) :
+    List (CnLaw.Interpretation.Candidate (OrgType × FactStatus)) :=
+  let supported := (parent == residentCommitteeType || parent == villageCommitteeType) &&
+    versionApplicable == .established
+  let sourceTitle := if parent == residentCommitteeType then (residentsFamily.namedReferences.head?.map (·.title)).getD ""
+    else if parent == villageCommitteeType then (villagersFamily.namedReferences.head?.map (·.title)).getD ""
+    else "未核定适用法源"
+  [ { id := "art111-closed-list-hypothesis"
+      provisionId := "cn_01_001:2018-03-11:111.2"
+      methods := [.literal]
+      basis := { kind := .counterfactualOrDraft
+                 sourceTitle := "待核证的封闭列举假设"
+                 scopeNote := "非真实有权解释，未证实其他年代或个案适用。"}
+      status := if supported then .supersededByAuthority else .unverified
+      applies := fun (child,needed) => supported = true ∧ needed = .established ∧
+        companionCommitteeListed parent child = true
+      holds := fun (child,_) => grassrootsDutiesBinding.expected.contains (.establish child) = true },
+    { id := "art111-source-backed-open-list"
+      provisionId := "cn_01_001:2018-03-11:111.2"
+      methods := [.literal,.systematic]
+      basis := { kind := .statutoryText
+                 sourceTitle := sourceTitle
+                 scopeNote := "只在已核定适用的2025年版组织法明列类别内解释；非明列类别不否定，非正式宪法解释。"}
+      status := if supported then .admissibleOpen else .unverified
+      applies := fun (child,needed) => supported = true ∧ needed = .established ∧
+        companionCommitteeListed parent child = true
+      holds := fun (child,_) => companionCommitteeListed parent child = true } ]
+
+@[legal_model] def committeeInterpretationBinding :
+    LegalModel (OrgType → FactStatus → List (CnLaw.Interpretation.Candidate (OrgType × FactStatus))) :=
+  ⟨{ source := grassrootsDutiesBinding.reading.source
+     methods := [.literal,.systematic,.historical]
+     conclusion := "2025年组织法补充明列类别证实本款不能解释为永久封闭三项；具体额外对象须分别具备依据。"
+     scopeNote := "候选状态只评价所给版别及相应组织的解释范围；不虚构权威解释或个案机构事实上已设立。"
+     supporting := [⟨residentsList.reading.source,.companionNorm,"居民委员会组织法第9条第一款新增明列类别。 "⟩,
+       ⟨villagersList.reading.source,.companionNorm,"村民委员会组织法第9条新增明列类别及例外。 "⟩]
+     externalFacts := ["对应2025年版在所问时间和组织上是否适用", "设立某一委员会是否确有需要"] },
+   committeeInterpretationCandidates⟩
+
+open CnLaw.Interpretation in
+example : (committeeInterpretationCandidates residentCommitteeType .undetermined).all
+    (fun c => !c.isCurrent) = true := by decide
+
+open CnLaw.Interpretation in
+example : (committeeInterpretationCandidates residentCommitteeType .established).map (·.status) =
+    [.supersededByAuthority,.admissibleOpen] := by decide
+
+/-- 同一实际额外类别在封闭假设中不明列，而适用配套法明确支持；
+这不是两个同时有权的法律解释冲突，应排除封闭假设而保留其审阅记录。 -/
+example : grassrootsDutiesBinding.expected.contains (.establish environmentPropertyType) = false ∧
+    companionCommitteeListed residentCommitteeType environmentPropertyType = true ∧
+    companionCommitteeListed residentCommitteeType ruralEnvironmentType = false := by decide
+
+example :
+    let cases := committeeInterpretationCandidates residentCommitteeType .established
+    ∀ c ∈ cases, ¬ c.applies (environmentPropertyType,.undetermined) := by
+  simp [committeeInterpretationCandidates]
+
+
+open CnLaw.Interpretation in
+example (day : Nat) :
+    ¬ ConclusionAt (committeeInterpretationCandidates residentCommitteeType .undetermined)
+      day (environmentPropertyType,.established) True := by
+  simp [ConclusionAt,committeeInterpretationCandidates,Candidate.eligibleAt,Candidate.isCurrent,
+        CandidateStatus.inCurrentRuleSet]
+
+open CnLaw.Interpretation in
+example (day : Nat) :
+    ConclusionAt (committeeInterpretationCandidates residentCommitteeType .established)
+      day (environmentPropertyType,.established) True := by
+  simp [ConclusionAt,committeeInterpretationCandidates,Candidate.eligibleAt,Candidate.isCurrent,
+        CandidateStatus.inCurrentRuleSet,AuthorityBasis.activeOn,companionCommitteeListed,
+        residentsList,residentCommitteeType,environmentPropertyType,mediationCommitteeType,
+        securityCommitteeType,healthCommitteeType,elderlyWomenChildrenType]
+
+-- 非明列类型不进入本次解释的肯定或否定范围。
+example :
+    let cases := committeeInterpretationCandidates residentCommitteeType .established
+    ∀ c ∈ cases, ¬ c.applies (ruralEnvironmentType,.established) := by
+  simp [committeeInterpretationCandidates,companionCommitteeListed,residentsList,
+        residentCommitteeType, ruralEnvironmentType, mediationCommitteeType,securityCommitteeType,
+        healthCommitteeType,environmentPropertyType,elderlyWomenChildrenType]
+
 end CnLaw.Semantics.GrassrootsAutonomy

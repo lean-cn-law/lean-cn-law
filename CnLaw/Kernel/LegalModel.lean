@@ -404,17 +404,26 @@ def decodeCoveredClauses {α : Type} (separator : String) (decode : String → O
 inductive EnumerationRelation where | authority | procedure | composition | duty | permission | other
   deriving DecidableEq
 
+/-- 类型化枚举可见于行为事项，也可见于被规定的主体/职务。
+后者明确保留实际行为语句，不把主体词表塞进事项解码。 -/
+inductive EnumerationFocus where
+  | statement
+  | subject (statement : String)
+  deriving DecidableEq
+
 /-- 专题作者只声明所解释的主体、前提、原文语句及类型化解码。
 正反语句改写为可审查的例子，不直接操作 Norm。 -/
 structure EnumerationProjection (model : LegalModel (List α)) where
   relation : EnumerationRelation
   paragraphRelations : List EnumerationRelation
-  actor : String
+  actor : String := ""
+  focus : EnumerationFocus := .statement
   prerequisites : List String
   exceptions : List String := []
   decode : String → Option (List α)
   variants : List ((String → String) × Option Bool) := []
   wrongActors : List String := []
+  wrongStatements : List String := []
   /-- 固定原文中的印刷换行在抽取记录中被连接时，显式选择这一格式表示。
   不删除空格、标点或文字；模型仍保存固定原文的完整换行。 -/
   joinPrintedLines : Bool := false

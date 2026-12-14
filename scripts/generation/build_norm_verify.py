@@ -759,7 +759,7 @@ def verify_required_projections(registrations: dict, base: str) -> None:
 
 
 def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dict]],
-                            sources: dict[str, dict], changed: set[str]) -> tuple[str, list[str], int]:
+                            sources: dict[str, dict], changed: set[str], revision: str = "") -> tuple[str, list[str], int]:
     """Actual extracted-record coverage, not official-text completeness or a
     verdict on legal interpretation. Primary direct models alone select articles;
     supporting sources are not silently promoted to separately modeled articles."""
@@ -792,6 +792,7 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
         imports.extend(source[k].rsplit(".", 1)[0] for k in ("items", "statute", "fingerprint"))
         rows = [b for b in models if article_key(b) == key]
         claims = []
+        diagnoses = []
         for b in rows:
             model = lean_name(b["declaration"])
             imports.append(lean_name(b["module"]))
@@ -803,6 +804,8 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
                             else "subjectEvidence")
                 prop = lean_name(check["arguments"][1]["declaration"])
                 claims.append(f"(CnLawNormVerify.{function} {model} {prop} {name})")
+                diagnosis = "enumerationDiagnosis" if function == "enumerationEvidence" else "subjectDiagnosis"
+                diagnoses.append((diagnosis, model, prop))
         count += 1
         title = json.dumps(f"COVERAGE [actual records] {key}: ", ensure_ascii=False)
         expr = f'CnLawNormVerify.articleRecordCoverage {name} ({lean_name(rows[0]["declaration"])}.provision.article)'
@@ -810,6 +813,17 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
                        "    (" + " ++\n     ".join(claims) + ")",
                        f"  IO.println ({title} ++ CnLawNormVerify.recordCoverageSummary rows)",
                        "  IO.println (reprStr rows)"])
+        if revision:
+            encoded_revision = json.dumps(revision, ensure_ascii=False)
+            report.extend([f"  let targets := rows.filterMap (fun row => row.reviewTarget? {name}",
+                           f"    ({lean_name(rows[0]['declaration'])}.provision.article) {encoded_revision})",
+                           '  unless targets.isEmpty do IO.println ("REVIEW TARGETS " ++ reprStr targets)'])
+            for diagnosis, model, prop in diagnoses:
+                reading_id = json.dumps(model, ensure_ascii=False)
+                projection_id = json.dumps(prop, ensure_ascii=False)
+                report.extend([f"  if let some target := (CnLawNormVerify.{diagnosis} {model} {prop} {name}).reviewTarget?",
+                               f"      {model}.provision {reading_id} {projection_id} {encoded_revision} then",
+                               '    IO.println ("REVIEW PROJECTION " ++ reprStr target)'])
     modules = list(dict.fromkeys(imports))
     lines = [f"import {lean_name(m)}" for m in modules]
     for source in snapshots.values():
@@ -819,7 +833,9 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
 
 def report_article_coverage(bindings, discovered, sources, base):
     from verification.check_semantics_conformance import changed_modules
-    driver, modules, count = render_article_coverage(bindings, discovered, sources, set(changed_modules(base)))
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    driver, modules, count = render_article_coverage(bindings, discovered, sources,
+                                                    set(changed_modules(base)), revision)
     if not count:
         print("COVERAGE: no uniquely reviewed snapshots for changed primary articles")
         return
