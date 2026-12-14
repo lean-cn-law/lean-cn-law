@@ -53,6 +53,7 @@ except ImportError:  # pragma: no cover - guarded for environments without z3
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import numeric_rule_trace as trace  # noqa: E402
 from legal_numeric_parse import (  # noqa: E402
     CN_DIG,
     CN_INT_N,
@@ -2283,24 +2284,22 @@ def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
-def _source_url_matches(official_url: Any, mirror_path: str) -> bool:
-    """Check the pinned source's owner, not the existence or contents of an article.
+_URL_CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 
-    The offline index records files or directories, not article filenames. Keep
-    actual loaded filenames (including full texts and inserted articles), and
-    ignore line fragments when comparing the recorded source scope.
-    """
+
+def _source_url_matches(official_url: Any, mirror_path: str) -> bool:
+    """Match the recorded file or regulation directory, ignoring line fragments."""
     prefix = GITHUB_MIRROR_BLOB_BASE + "/"
     if not isinstance(official_url, str) or not official_url.startswith(prefix):
         return False
-    if any(ord(char) < 32 or ord(char) == 127 for char in official_url):
+    if _URL_CONTROL.search(official_url):
         return False
     try:
         url = urlsplit(official_url)
         path = unquote(url.path[len(urlsplit(prefix).path):], errors="strict")
     except ValueError:
         return False
-    if url.query:
+    if url.query or _URL_CONTROL.search(path):
         return False
     for candidate in (path, mirror_path):
         if not isinstance(candidate, str) or "\\" in candidate:
@@ -2312,35 +2311,59 @@ def _source_url_matches(official_url: Any, mirror_path: str) -> bool:
     return path.startswith(mirror_path + "/")
 
 
+def _citation_matches_edition(citation: Any, title: str, effective: str) -> bool:
+    """Only the first citation identifies the source of a cross-law finding."""
+    return isinstance(citation, str) and citation.startswith(f"《{title}》（{effective}）")
+
+
 def _check_finding_sources(findings: list[dict[str, Any]]) -> list[str]:
-    """Bind law identities to the existing offline index without filename guesses."""
+    """Resolve each national provision to the file recorded in its Lean Sec."""
     try:
         index = json.loads(
             SKELETON_INDEX_PATH.read_text(encoding="utf-8"), object_pairs_hook=_unique_json_object
         )
         if index["pinned_mirror_commit"] != PINNED_COMMIT or index["as_of_date"] != AS_OF_DATE:
             raise ValueError("national source index has a different pinned commit or as_of_date")
-        sources: dict[str, str] = {}
+        sources: dict[str, dict[str, Any]] = {}
         for statute in index["statutes"]:
-            law_id, source = statute["law_id"], statute["mirror_path"]
-            if not isinstance(law_id, str) or not law_id or not isinstance(source, str) or not source:
-                raise ValueError("national source index requires non-empty law_id and mirror_path")
+            for field in ("law_id", "mirror_path", "short_title", "effective_date"):
+                if not isinstance(statute[field], str) or not statute[field].strip():
+                    raise ValueError(f"national source index requires non-empty {field}")
+            law_id = statute["law_id"]
             if law_id in sources:
                 raise ValueError(f"ambiguous national source identity: {law_id}")
-            sources[law_id] = source
+            sources[law_id] = statute
+        # Read each cited statute once, including any sharded sections.
+        cited = {f["law_id"] for f in findings if isinstance(f.get("law_id"), str)}
+        sections = {
+            law_id: trace.read_sections(ROOT, statute)
+            for law_id, statute in sources.items() if law_id in cited
+        }
     except (OSError, KeyError, TypeError, ValueError, RecursionError) as exc:
         return [f"Cannot validate national finding sources: {exc}"]
 
     errors: list[str] = []
     for finding in findings:
         fid, law_id = finding.get("id"), finding.get("law_id")
-        source = sources.get(law_id) if isinstance(law_id, str) else None
-        if source is None:
+        statute = sources.get(law_id) if isinstance(law_id, str) else None
+        if statute is None:
             errors.append(f"Unknown national source law_id for {fid}: {law_id!r}")
             continue
+        if not _citation_matches_edition(
+            finding.get("citation_zh"), statute["short_title"], statute["effective_date"]
+        ):
+            errors.append(f"citation_zh does not match source edition for {fid}")
         provision_id = finding.get("provision_id")
-        if not isinstance(provision_id, str) or not provision_id.startswith(f"/cn/law/{law_id}/"):
-            errors.append(f"provision_id does not match source law_id for {fid}")
+        provision = re.fullmatch(
+            r"/cn/law/([^/]+)/art([0-9_]+)(?:/p([1-9][0-9]*))?",
+            provision_id if isinstance(provision_id, str) else "",
+        )
+        if not provision or provision[1] != law_id or provision[2] not in sections[law_id]:
+            errors.append(f"provision_id does not match source article for {fid}")
+            continue
+        paragraphs, source, _ = sections[law_id][provision[2]]
+        if provision[3] is not None and provision[3] not in map(str, paragraphs):
+            errors.append(f"provision_id does not match source paragraph for {fid}")
         if not _source_url_matches(finding.get("official_url"), source):
             errors.append(f"official_url does not match pinned source {source!r} for {fid}")
     return errors

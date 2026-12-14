@@ -2122,6 +2122,8 @@ def _check_finding_sources(findings: list[dict[str, Any]]) -> list[str]:
         if source is None:
             errors.append(f"Unknown in-force admin source edition for {fid}: {key!r}")
             continue
+        if not z3s._citation_matches_edition(finding.get("citation_zh"), *key):
+            errors.append(f"citation_zh does not match source edition for {fid}")
         provision_id = finding.get("provision_id")
         prefix = f"/cn/admin_reg/{_reg_slug(source)}/"
         if not isinstance(provision_id, str) or not provision_id.startswith(prefix):
