@@ -60,7 +60,7 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"1.1","（一）全国分为省、自治区、直辖市；"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions"],"spans":[[7,8],[9,12],[13,16]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"1.2","（二）省、自治区分为自治州、县、自治县、市；"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions"],"spans":[[10,13],[16,19],[20,21]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"1.2","（二）省、自治区分为自治州、县、自治县、市；"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions"],"spans":[[10,13],[14,15],[16,19],[20,21]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"1","中华人民共和国的行政区域划分如下：\n（一）全国分为省、自治区、直辖市；\n（二）省、自治区分为自治州、县、自治县、市；\n（三）县、自治县分为乡、民族乡、镇。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions"],"spans":[[21,34],[39,57],[62,76]],"unmappedClauses":[{"start":0,"end":17,"text":"中华人民共和国的行政区域划分如下：","mapped":0,"total":16,"ambiguous":false}]}
 
@@ -68,7 +68,7 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"2","直辖市和较大的市分为区、县。自治州分为县、自治县、市。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions"],"spans":[[10,11],[21,24]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"1.3","（三）县、自治县分为乡、民族乡、镇。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[12,15],[16,17]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"1.3","（三）县、自治县分为乡、民族乡、镇。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[10,11],[12,15],[16,17]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",85,0,"1","中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations","CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"],"spans":[[0,10],[11,18],[19,33],[34,43]],"unmappedClauses":[]}
 
@@ -106,7 +106,7 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",124,0,"1","中华人民共和国设立国家监察委员会和地方各级监察委员会。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations","CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions"],"spans":[[9,16],[17,26]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",95,0,"1","省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[0,1],[2,5],[6,7],[10,13],[16,19],[20,21]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",95,0,"1","省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[0,1],[2,5],[6,7],[8,9],[10,13],[14,15],[16,19],[20,21]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",95,0,"3","自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment"],"spans":[[0,3],[4,7],[8,11],[18,28],[32,42]],"unmappedClauses":[]}
 
@@ -120,7 +120,7 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",109,0,"1","县级以上的地方各级人民政府设立审计机关。地方各级审计机关依照法律规定独立行使审计监督权，对本级人民政府和上一级审计机关负责。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[20,28]],"unmappedClauses":[{"start":0,"end":19,"text":"县级以上的地方各级人民政府设立审计机关","mapped":0,"total":19,"ambiguous":false}]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",111,0,"1","城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[28,37],[53,56],[77,81]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",111,0,"1","城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[28,37],[50,52],[53,56],[77,81]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",111,0,"2","居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations"],"spans":[[12,16],[17,21],[22,30],[31,48],[49,55],[56,64],[65,87]],"unmappedClauses":[]}
 
@@ -164,17 +164,25 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",81,0,"1","中华人民共和国主席代表中华人民共和国，进行国事活动，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions","CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[9,18],[19,25],[26,32],[52,63],[64,82]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",126,0,"1","国家监察委员会对全国人民代表大会和全国人民代表大会常务委员会负责。地方各级监察委员会对产生它的国家权力机关和上一级监察委员会负责。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[17,30],[43,53],[54,62]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",126,0,"1","国家监察委员会对全国人民代表大会和全国人民代表大会常务委员会负责。地方各级监察委员会对产生它的国家权力机关和上一级监察委员会负责。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[8,16],[17,30],[43,53],[54,62]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",138,0,"1","最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责。地方各级人民检察院对产生它的国家权力机关和上级人民检察院负责。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[17,30]],"unmappedClauses":[{"start":33,"end":63,"text":"地方各级人民检察院对产生它的国家权力机关和上级人民检察院负责","mapped":0,"total":30,"ambiguous":false}]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",138,0,"1","最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责。地方各级人民检察院对产生它的国家权力机关和上级人民检察院负责。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[8,16],[17,30]],"unmappedClauses":[{"start":33,"end":63,"text":"地方各级人民检察院对产生它的国家权力机关和上级人民检察院负责","mapped":0,"total":30,"ambiguous":false}]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",133,0,"1","最高人民法院对全国人民代表大会和全国人民代表大会常务委员会负责。地方各级人民法院对产生它的国家权力机关负责。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[16,29]],"unmappedClauses":[{"start":32,"end":53,"text":"地方各级人民法院对产生它的国家权力机关负责","mapped":0,"total":21,"ambiguous":false}]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",133,0,"1","最高人民法院对全国人民代表大会和全国人民代表大会常务委员会负责。地方各级人民法院对产生它的国家权力机关负责。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[7,15],[16,29]],"unmappedClauses":[{"start":32,"end":53,"text":"地方各级人民法院对产生它的国家权力机关负责","mapped":0,"total":21,"ambiguous":false}]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",127,0,"1","监察委员会依照法律规定独立行使监察权，不受行政机关、社会团体和个人的干涉。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers"],"spans":[[21,25],[26,30],[31,33]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",131,0,"1","人民法院依照法律规定独立行使审判权，不受行政机关、社会团体和个人的干涉。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers"],"spans":[[20,24],[25,29],[30,32]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",136,0,"1","人民检察院依照法律规定独立行使检察权，不受行政机关、社会团体和个人的干涉。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers"],"spans":[[21,25],[26,30],[31,33]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",140,0,"1","互相配合，互相制约"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination"],"spans":[[0,4]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",140,0,"1","人民法院、人民检察院和公安机关办理刑事案件，应当分工负责"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination"],"spans":[[0,21],[22,28]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",140,0,"1","以保证准确有效地执行法律"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination"],"spans":[[0,12]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",140,0,"1","互相制约，以保证准确有效地执行法律"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination"],"spans":[[0,4]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",124,0,"7","监察委员会的组织和职权由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure"],"spans":[[6,8],[9,11]],"unmappedClauses":[]}
 
@@ -184,13 +192,13 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",114,0,"1","自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation"],"spans":[[0,5],[6,11],[12,17]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",113,0,"2","自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation"],"spans":[[45,48]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",113,0,"2","自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation"],"spans":[[41,43],[45,48]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",115,0,"1","自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPowers"],"spans":[[16,38],[39,68],[69,90]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",118,0,"1","民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"],"spans":[[21,39]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",119,0,"1","民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"],"spans":[[20,22],[23,25],[29,31],[32,36],[37,49],[50,59]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",119,0,"1","民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"],"spans":[[20,22],[23,25],[26,28],[29,31],[32,36],[37,49],[50,59]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",117,0,"1","民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"],"spans":[[12,22],[62,69]],"unmappedClauses":[]}
 
@@ -216,7 +224,7 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",97,0,"2","地方各级人民代表大会代表名额和代表产生办法由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"],"spans":[[10,14],[15,21]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",97,0,"1","县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表由选民直接选举。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"],"spans":[[0,1],[2,7],[8,11],[14,17],[18,19]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",97,0,"1","县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表由选民直接选举。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"],"spans":[[0,1],[2,7],[8,11],[12,13],[14,17],[18,19]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",99,0,"2","县级以上的地方各级人民代表大会审查和批准本行政区域内的国民经济和社会发展计划、预算以及它们的执行情况的报告；有权改变或者撤销本级人民代表大会常务委员会不适当的决定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"],"spans":[[15,53],[56,81]],"unmappedClauses":[]}
 
@@ -236,9 +244,9 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",106,0,"1","地方各级人民政府每届任期同本级人民代表大会每届任期相同。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentStatus"],"spans":[[0,27]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",100,0,"2","设区的市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下，可以依照法律规定制定地方性法规，报本省、自治区人民代表大会常务委员会批准后施行。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation"],"spans":[[0,4],[12,20],[24,26],[30,34],[35,47],[71,94]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",100,0,"2","设区的市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下，可以依照法律规定制定地方性法规，报本省、自治区人民代表大会常务委员会批准后施行。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation"],"spans":[[0,4],[5,11],[12,20],[24,26],[30,34],[35,47],[71,94]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",100,0,"1","省、直辖市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规相抵触的前提下，可以制定地方性法规，报全国人民代表大会常务委员会备案。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation"],"spans":[[0,1],[2,5],[13,21],[25,27],[28,30],[31,35],[53,69]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",100,0,"1","省、直辖市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规相抵触的前提下，可以制定地方性法规，报全国人民代表大会常务委员会备案。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation"],"spans":[[0,1],[2,5],[6,12],[13,21],[25,27],[28,30],[31,35],[53,69]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.19","（十九）在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions"],"spans":[[52,61]],"unmappedClauses":[]}
 
@@ -290,7 +298,7 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",69,0,"1","全国人民代表大会常务委员会对全国人民代表大会负责并报告工作。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork"],"spans":[[22,24],[25,29]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",68,0,"2","委员长、副委员长、秘书长组成委员长会议，处理全国人民代表大会常务委员会的重要日常工作。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork"],"spans":[[4,8],[9,12],[14,19]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",68,0,"2","委员长、副委员长、秘书长组成委员长会议，处理全国人民代表大会常务委员会的重要日常工作。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork"],"spans":[[0,3],[4,8],[9,12],[14,19]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",71,0,"2","调查委员会进行调查的时候，一切有关的国家机关、社会团体和公民都有义务向它提供必要的材料。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork"],"spans":[[18,22],[23,27],[28,30]],"unmappedClauses":[]}
 
@@ -356,11 +364,11 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",88,0,"3","总理召集和主持国务院常务会议和国务院全体会议。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"],"spans":[[7,14],[15,22]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",88,0,"2","总理、副总理、国务委员、秘书长组成国务院常务会议。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"],"spans":[[3,6],[7,11],[12,15]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",88,0,"2","总理、副总理、国务委员、秘书长组成国务院常务会议。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"],"spans":[[0,2],[3,6],[7,11],[12,15]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",86,0,"9","国务院实行总理负责制。各部、各委员会实行部长、主任负责制。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"],"spans":[[0,3],[11,13],[14,18]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",87,0,"2","总理、副总理、国务委员连续任职不得超过两届。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"],"spans":[[3,6],[7,11]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",87,0,"2","总理、副总理、国务委员连续任职不得超过两届。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"],"spans":[[0,2],[3,6],[7,11]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",91,0,"2","审计机关在国务院总理领导下，依照法律规定独立行使审计监督权，不受其他行政机关、社会团体和个人的干涉。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork"],"spans":[[32,38],[39,43],[44,46]],"unmappedClauses":[]}
 
@@ -3887,6 +3895,22 @@ end
     CnLaw.Semantics.Constitution.IndependentPowers.prosecutionInterferenceProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination","key":["cn_01_001","2018-03-11",140,0,"1","互相配合，互相制约","List CnLaw.Semantics.Shared.ActionVocabulary.Action","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.cooperateAction
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.cooperateActionProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination","key":["cn_01_001","2018-03-11",140,0,"1","人民法院、人民检察院和公安机关办理刑事案件，应当分工负责","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.divisionActors
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.divisionActorsProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination","key":["cn_01_001","2018-03-11",127,0,"2","监察机关办理职务违法和职务犯罪案件，应当与审判机关、检察机关、执法部门互相配合，互相制约。","List CnLaw.Organization.OrgType","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -3901,6 +3925,38 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.InstitutionalCoordination.supervisionDuties
     CnLaw.Semantics.Constitution.InstitutionalCoordination.supervisionDutiesProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination","key":["cn_01_001","2018-03-11",140,0,"1","以保证准确有效地执行法律","List CnLaw.Semantics.Constitution.InstitutionalCoordination.ExecutionGoal","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.executionGoals
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.executionGoalsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination","key":["cn_01_001","2018-03-11",140,0,"1","人民法院、人民检察院和公安机关办理刑事案件，应当分工负责","List CnLaw.Semantics.Constitution.InstitutionalCoordination.CaseScope","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.coordinationScope
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.coordinationScopeProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination","key":["cn_01_001","2018-03-11",140,0,"1","互相制约，以保证准确有效地执行法律","List CnLaw.Semantics.Shared.ActionVocabulary.Action","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.constrainAction
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.constrainActionProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination","key":["cn_01_001","2018-03-11",140,0,"1","人民法院、人民检察院和公安机关办理刑事案件，应当分工负责","List CnLaw.Semantics.Shared.ActionVocabulary.Action","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.divisionAction
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.divisionActionProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",124,0,"7","监察委员会的组织和职权由法律规定。","List CnLaw.Semantics.Constitution.JudiciaryTenure.ReservedMatter","enumeration"]}

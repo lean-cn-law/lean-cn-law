@@ -100,8 +100,112 @@ open CnLaw.Semantics.Shared.ActionVocabulary
 @[legal_model] def criminalCoordinationBinding : LegalModel (OrgType → OrgType → Action → FactStatus → FactStatus) :=
   ⟨criminalCaseDuties.reading,criminalCoordination⟩
 
--- 现行抽取将同一引文交叠拆成三个 duty 及一个 purpose 记录；
--- 暂不将其拼接为完整结构化对照，保留为实际核验缺口。
+/-! ### 各个实际抽取片段分别核验
+
+第140条的抽取将四个义务或目的记录的引文交叠拆分。下列模型分别绑定
+真实片段；机关、案件条件及法律目的保留，不能拼成一条虚构的抽取记录。
+-/
+
+@[legal_model] def divisionActors : LegalModel (List OrgType) :=
+  ⟨{ criminalCaseActors.reading with
+    source := constitutionFamily.source .amended2018 140 "1"
+      "人民法院、人民检察院和公安机关办理刑事案件，应当分工负责" },
+    criminalCaseActors.expected⟩
+
+@[legal_model] def divisionActorsMapping : LegalModel.EnumerationMapping divisionActors :=
+  ⟨[("人民法院、人民检察院和公安机关",[peopleCourtType,peopleProcuratorateType,publicSecurityType])],
+    by decide,by decide,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def divisionActorsRefs :
+    OrganizationReferences divisionActorsMapping := ⟨fun id => some (.organizationType id)⟩
+
+@[norm_projection] def divisionActorsProjection : LegalModel.EnumerationProjection divisionActors :=
+  { relation := .duty, paragraphRelations := [.duty]
+    focus := .subject "办理刑事案件时分工负责"
+    prerequisites := ["办理刑事案件"]
+    decode := divisionActorsMapping.decode, auditModelOmissions := true }
+
+/-- 既有刑事案件配合义务区分分工、配合与制约；同一机关名单不意味着
+三种义务可互换。 -/
+@[legal_model] def divisionAction : LegalModel (List Action) :=
+  ⟨divisionActors.reading,[.divideResponsibility]⟩
+
+@[legal_model] def divisionActionMapping : LegalModel.EnumerationMapping divisionAction :=
+  ⟨[("应当分工负责",[.divideResponsibility])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def divisionActionProjection : LegalModel.EnumerationProjection divisionAction :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "人民法院、人民检察院和公安机关"
+    prerequisites := ["办理刑事案件"]
+    decode := fun text => do
+      let action ← text.dropPrefix? "办理刑事案件时"
+      divisionActionMapping.decode ("应当" ++ action.toString) }
+
+/-- 办案条件采用已有法律条件概念，不能当作无条件职责。 -/
+@[legal_model, legal_non_action] inductive CaseScope where
+  | criminalCase deriving DecidableEq, Repr
+
+@[legal_model] def coordinationScope : LegalModel (List CaseScope) :=
+  ⟨divisionActors.reading,[.criminalCase]⟩
+
+@[legal_model] def coordinationScopeMapping : LegalModel.EnumerationMapping coordinationScope :=
+  ⟨[("办理刑事案件",[.criminalCase])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def coordinationScopeProjection : LegalModel.EnumerationProjection coordinationScope :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "人民法院、人民检察院和公安机关"
+    prerequisites := ["办理刑事案件"]
+    decode := fun text => do
+      let caseText ← text.dropSuffix? "时分工负责"
+      coordinationScopeMapping.decode caseText.toString }
+
+@[legal_model] def cooperateAction : LegalModel (List Action) :=
+  ⟨{ criminalCaseDuties.reading with
+     source := constitutionFamily.source .amended2018 140 "1" "互相配合，互相制约"
+     supporting := [⟨criminalCaseActors.reading.source,.relatedProvision,"本款的完整机关范围与条件。 "⟩] },
+    [.cooperate]⟩
+
+@[legal_model] def cooperateActionMapping : LegalModel.EnumerationMapping cooperateAction :=
+  ⟨[("互相配合",[.cooperate])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def cooperateActionProjection : LegalModel.EnumerationProjection cooperateAction :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "人民法院、人民检察院和公安机关"
+    prerequisites := ["办理刑事案件"], decode := fun text => do
+      let action ← text.dropPrefix? "办理刑事案件时"
+      cooperateActionMapping.decode action.toString }
+
+@[legal_model] def constrainAction : LegalModel (List Action) :=
+  ⟨{ criminalCaseDuties.reading with
+     source := constitutionFamily.source .amended2018 140 "1" "互相制约，以保证准确有效地执行法律"
+     supporting := [⟨criminalCaseActors.reading.source,.relatedProvision,"本款的完整机关范围与条件。 "⟩] },
+    [.constrain]⟩
+
+@[legal_model] def constrainActionMapping : LegalModel.EnumerationMapping constrainAction :=
+  ⟨[("互相制约",[.constrain])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def constrainActionProjection : LegalModel.EnumerationProjection constrainAction :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "人民法院、人民检察院和公安机关"
+    prerequisites := ["办理刑事案件"], decode := fun text => do
+      let action ← text.dropPrefix? "办理刑事案件时"
+      constrainActionMapping.decode action.toString }
+
+/-- 准确性与有效性属于执行法律的两个同时存在的规范目的，不是实际案件结果。 -/
+@[legal_model, legal_non_action] inductive ExecutionGoal where
+  | accurate | effective deriving DecidableEq, Repr
+
+@[legal_model] def executionGoals : LegalModel (List ExecutionGoal) :=
+  ⟨{ criminalCaseActors.reading with
+     source := constitutionFamily.source .amended2018 140 "1" "以保证准确有效地执行法律"
+     conclusion := "分工、配合和制约的目的是准确、有效执行法律。"
+     scopeNote := "目的不等于判定具体行为合法或授予新职权。" },
+    [.accurate,.effective]⟩
+
+@[legal_model] def executionGoalsMapping : LegalModel.EnumerationMapping executionGoals :=
+  ⟨[("以保证准确有效地执行法律",[.accurate,.effective])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def executionGoalsProjection : LegalModel.EnumerationProjection executionGoals :=
+  { relation := .purpose, paragraphRelations := [.purpose], actor := "人民法院、人民检察院和公安机关"
+    prerequisites := ["办理刑事案件"], decode := fun text => executionGoalsMapping.decode ("以" ++ text),
+    auditModelOmissions := true }
+
 example : criminalCoordination peopleCourtType peopleProcuratorateType .constrain .established = .established ∧
     criminalCoordination peopleCourtType supervisionType .cooperate .established = .undetermined ∧
     supervisionCoordination supervisionType peopleCourtType .cooperate .established .negated = .established := by decide

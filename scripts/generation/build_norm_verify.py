@@ -422,25 +422,39 @@ TEXT_MAPPING_INVENTORY_PREFIX = "-- @norm-verify-text-mapping "
 
 def mapped_text_coverage(quotation: str, terms: list[str]) -> dict:
     """Only literal, uniquely located terms from compiled semantic mappings.
-    Use Unicode character offsets. Repeated occurrences are not all credited,
-    overlapping spans are counted once, and no punctuation/keywords are guessed."""
+    Use Unicode character offsets. Nested short terms are disambiguated by independently located longer terms;
+    remaining repeated occurrences are not all credited, overlapping spans are counted once, and no punctuation/keywords are guessed."""
     covered = set()
     ambiguous = []
     outside = []
-    for term in sorted(set(terms)):
+    # Match the longest independently registered expression first. A shorter
+    # expression occurring inside an already located longer term does not
+    # create a second occurrence of the shorter legal object; uncovered
+    # independent sites are considered separately.
+    anchors = []
+    for term in sorted(set(terms),key=lambda value:(-len(value),value)):
         if not term:
             continue
         starts = []
         start = quotation.find(term)
         while start >= 0:
             starts.append(start)
-            start = quotation.find(term, start + 1)
-        if len(starts) == 1:
-            covered.update(range(starts[0], starts[0]+len(term)))
-        elif starts:
-            ambiguous.append({"term":term,"starts":starts})
-        else:
+            start = quotation.find(term,start+1)
+        if not starts:
             outside.append(term)
+            continue
+        independent = [i for i in starts if not any(a <= i and i+len(term) <= b and
+                       b-a > len(term) for a,b in anchors)]
+        if not independent:
+            # Every occurrence is already within a longer confirmed term.
+            continue
+        if len(independent) == 1:
+            i = independent[0]
+            covered.update(range(i,i+len(term)))
+            anchors.append((i,i+len(term)))
+        else:
+            ambiguous.append({"term":term,"starts":independent})
+    outside.sort()
     def runs(positions):
         result = []
         for i in sorted(positions):

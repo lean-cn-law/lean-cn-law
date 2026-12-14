@@ -21,12 +21,12 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         from generation.build_norm_verify import mapped_text_coverage, missing_text_mapping_spans
         quote = "甲及乙；乙。"
         coverage = mapped_text_coverage(quote, ["甲","及乙","乙","未出现"])
-        self.assertEqual(coverage["covered"], 3)
+        self.assertEqual(coverage["covered"], 4)
         self.assertEqual(coverage["total"], len(quote))
-        self.assertEqual(coverage["spans"], [[0, 3]])
-        self.assertEqual(coverage["ambiguous"], [{"term":"乙","starts":[2,4]}])
+        self.assertEqual(coverage["spans"], [[0, 3],[4,5]])
+        self.assertEqual(coverage["ambiguous"], [])
         self.assertEqual(coverage["outsidePrimaryQuote"], ["未出现"])
-        self.assertEqual(coverage["gaps"], [{"start":3,"end":6,"text":"；乙。"}])
+        self.assertEqual(coverage["gaps"], [{"start":3,"end":4,"text":"；"},{"start":5,"end":6,"text":"。"}])
         old = {"owners":["Fixture.A"],"key":["fixture","v1",1,0,"1",quote],"spans":[[0,3]]}
         new = dict(old,spans=[[0,1]])
         self.assertEqual(len(missing_text_mapping_spans([old],[new],{"Fixture.A"})[0]["lost"]),2)
@@ -142,6 +142,17 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         self.assertEqual(ambiguous["status"],"partial")
         self.assertEqual(ambiguous["definiteOmissions"],[])
         self.assertEqual(len(ambiguous["ambiguousSourceSpans"]),2)
+
+    def test_nested_role_terms_disambiguate_without_crediting_repeated_independent_sites(self):
+        from generation.build_norm_verify import mapped_text_coverage
+        one = mapped_text_coverage("主任、副主任",["主任","副主任"])
+        self.assertEqual(one["spans"],[[0,2],[3,6]])
+        self.assertEqual(one["ambiguous"],[])
+        repeated = mapped_text_coverage("主任、副主任、主任",["主任","副主任"])
+        self.assertEqual(repeated["spans"],[[3,6]])
+        self.assertEqual(repeated["ambiguous"],[{"term":"主任","starts":[0,7]}])
+        # Longer term must be registered; don't infer it from the printed word.
+        self.assertTrue(mapped_text_coverage("主任、副主任",["主任"])["ambiguous"])
 
     def test_projection_inventory_detects_removal_without_hardcoded_law(self):
         from generation.build_norm_verify import missing_projection_inventory
