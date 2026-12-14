@@ -449,7 +449,7 @@ example :
 只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
 
 @[legal_model] def localPersonnelActionConcepts : CnLaw.LegalModel (Action → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
-  CnLaw.LegalModel.mk governmentActionBinding.reading
+  CnLaw.LegalModel.mk { governmentActionBinding.reading with supporting := [⟨judicialActionBinding.reading.source,.relatedProvision,"本级监察司法职务的同一选择及罢免动作。"⟩] }
     (fun
       | .elect => [.elect]
       | .remove => [.remove])
