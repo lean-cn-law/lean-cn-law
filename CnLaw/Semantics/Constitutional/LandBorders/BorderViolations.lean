@@ -15,7 +15,7 @@ open CnLaw CnLaw.Organization
 /-! ## 第34条第2款：进入界河（江、湖）活动 -/
 
 @[legal_source] def boundaryRiverSource : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_050", "2022-01-01", ⟨34, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_050", "2022-01-01", 34, "2"⟩
   quotation := "船舶和人员需要进入界河（江、湖）活动的，应当由有关主管部门批准或者备案，向公安机关报告，并接受查验。"
 
 /-- 批准或者备案满足任一即可；报告公安机关与接受查验为并列义务。 -/
@@ -57,7 +57,7 @@ theorem boundaryRiverEntry_boundary (a r i : FactStatus) :
 /-! ## 第39条第2款：陆地国界附近无人驾驶航空器 -/
 
 @[legal_source] def uavSource : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_050", "2022-01-01", ⟨39, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_050", "2022-01-01", 39, "2"⟩
   quotation := "任何组织或者个人未经有关主管机关批准不得在陆地国界附近操控无人驾驶航空器飞行。模型航空器、三角翼、无人驾驶自由气球等的飞行活动，参照无人驾驶航空器管理。"
 
 /-- 模型航空器、三角翼、无人驾驶自由气球等参照管理，纳入受管飞行器事实。 -/
@@ -87,7 +87,7 @@ theorem uav_approved_or_outside_not_violation (n o c : FactStatus) :
 /-! ## 第40条：陆地国界附近永久性建筑物 -/
 
 @[legal_source] def constructionSource : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_050", "2022-01-01", ⟨40, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_050", "2022-01-01", 40, "1"⟩
   quotation := "任何组织或者个人未经有关主管部门批准不得在陆地国界附近修建永久性建筑物。"
 
 /-- 未经批准在陆地国界附近修建永久性建筑物即构成本条违规。 -/
@@ -115,11 +115,11 @@ theorem construction_approved_not_violation (n b : FactStatus) :
 /-! ## 第41条：陆地国界附近有害活动与可疑物品 -/
 
 @[legal_source] def harmfulActivitySource : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_050", "2022-01-01", ⟨41, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_050", "2022-01-01", 41, "1"⟩
   quotation := "任何组织或者个人不得在陆地国界附近通过声音、光照、展示标示物、投掷或者传递物品、放置漂流物或者空飘物等方式从事危害国家安全或者影响我国与邻国友好关系的活动。"
 
 @[legal_source] def suspiciousItemSource : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_050", "2022-01-01", ⟨41, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_050", "2022-01-01", 41, "2"⟩
   quotation := "个人在陆地国界及其附近打捞或者捡拾的漂流物、空飘物等可疑物品，应当及时交当地人民政府或者有关军事机关，不得擅自处理。"
 
 /-- 第1款禁止的有害活动：在陆地国界附近以列举方式从事危害国家安全或影响我国与邻国友好关系的活动。 -/
@@ -169,7 +169,7 @@ theorem suspiciousItem_boundary (p s : FactStatus) :
 /-! ## 第57条第2款：第34条第2款或第41条违规的行政处罚 -/
 
 @[legal_source] def art57_2_Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_050", "2022-01-01", ⟨57, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_050", "2022-01-01", 57, "2"⟩
   quotation := "有违反本法第三十四条第二款或者第四十一条规定行为之一的，由公安机关处警告或者两千元以下罚款；情节严重的，处五日以下拘留或者两千元以上一万元以下罚款。"
 
 @[legal_model] def art41Violation (harmfulActivity suspiciousItem : FactStatus) : FactStatus :=
@@ -268,7 +268,7 @@ theorem art57_2_serious_undetermined (t : FactStatus) :
 /-! ## 第58条第2款：违反第40条的行政处罚 -/
 
 @[legal_source] def art58_2_Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_050", "2022-01-01", ⟨58, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_050", "2022-01-01", 58, "2"⟩
   quotation := "有违反本法第四十条规定行为的，由有关主管部门责令停止违法行为、恢复原状，处五千元以上两万元以下罚款；情节严重的，处两万元以上五万元以下罚款。单位有违反该条规定行为的，处五万元以上二十万元以下罚款。"
 
 /-- 第1句对违规行为规定责令停止违法行为、恢复原状；该义务以违规成立为触发。 -/
@@ -370,7 +370,7 @@ theorem art58_2_stopRestore_iff (v : FactStatus) :
 /-! ## 第58条第3款：工具收缴 -/
 
 @[legal_source] def art58_3_Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_050", "2022-01-01", ⟨58, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_02_050", "2022-01-01", 58, "3"⟩
   quotation := "有违反本法第三十四条第二款、第三十九条第二款或者第四十一条规定行为之一的，还可以收缴用于实施违反陆地国界及边境管理行为的工具。"
 
 /-- 本款适用于第34条第2款、第39条第2款或第41条任一违规。 -/
