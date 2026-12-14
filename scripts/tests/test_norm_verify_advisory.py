@@ -218,6 +218,26 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         self.assertEqual(complete_article_errors([row], [partial], {"Fixture.A"},set())[0]["reason"],
                          "confirmed coverage regressed")
 
+    def test_incremental_source_gap_blocks_but_norm_defect_does_not_fake_coverage(self):
+        from generation.build_norm_verify import complete_article_errors
+        row = dict(law="fixture",edition="v1",article=1,suffix=0,owners=["Fixture.A"],
+                   status="partial",material=10,mapped=7,extracted=7,readableRecords=True,
+                   unmappedSourceSpans=[dict(start=7,end=10,text="necessary")],
+                   ambiguousSourceSpans=[],unresolvedMappingLocation=False)
+        self.assertEqual(complete_article_errors([], [row], {"Fixture.A"})[0]["reason"],
+                         "definite source mapping gap")
+        # An actual extraction omission does not excuse missing model mapping.
+        self.assertTrue(complete_article_errors([], [dict(row,normExtractionReview=[{"status":"requiresIndependentReview"}])],{"Fixture.A"}))
+        # All source words are mapped, but an extraction defect prevents
+        # corroboration: report partial without pretending it is a model gap.
+        defect = dict(row,mapped=10,unmappedSourceSpans=[])
+        self.assertEqual(complete_article_errors([], [defect], {"Fixture.A"}),[])
+        ambiguous = dict(row,ambiguousSourceSpans=[dict(start=7,end=10,text="necessary")])
+        self.assertEqual(complete_article_errors([], [ambiguous], {"Fixture.A"}),[])
+        partly_clear = dict(row,ambiguousSourceSpans=[dict(start=7,end=8,text="n")])
+        self.assertTrue(complete_article_errors([], [partly_clear], {"Fixture.A"}))
+        self.assertEqual(complete_article_errors([], [row], {"Fixture.A"}, set()),[])
+
     def test_article_gap_distinguishes_definite_omission_from_ambiguous_repeat(self):
         from generation.build_norm_verify import full_article_conclusion
         def mapping(quote,spans,ambiguous=()):

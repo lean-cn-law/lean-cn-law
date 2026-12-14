@@ -1421,6 +1421,22 @@ def complete_article_errors(previous: list[dict], current: list[dict], affected:
             failures[key(row)] = {"key":key(row),"reason":"definite omission",
                                   "mapped":row["mapped"],"material":row["material"],
                                   "extracted":row["extracted"],"omissions":omissions}
+        # Once a pinned source span is uniquely located, even a partial
+        # sentence's missing substantive mapping is a model omission. A Norm
+        # extraction defect may explain absent structured evidence, but never
+        # silently excuses unmapped source words. Ambiguous placement remains
+        # a separate review finding, with no claim of complete coverage.
+        if (row["status"] == "partial" and row.get("readableRecords")
+                and not row.get("unresolvedMappingLocation")):
+            gaps = row.get("unmappedSourceSpans", [])
+            ambiguous = {i for span in row.get("ambiguousSourceSpans", [])
+                         for i in range(span["start"], span["end"])}
+            certain = [span for span in gaps if any(i not in ambiguous
+                       for i in range(span["start"], span["end"]))]
+            if certain and key(row) not in failures:
+                failures[key(row)] = {"key": key(row), "reason": "definite source mapping gap",
+                                      "mapped": row["mapped"], "material": row["material"],
+                                      "extracted": row["extracted"], "sourceGaps": certain}
     for row in previous:
         if (row.get("status") == "complete" or row.get("preDeferralStatus") == "complete") and set(row.get("owners",[])) & affected:
             if (by_key.get(key(row),{}).get("status") != "complete"
