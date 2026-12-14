@@ -1366,6 +1366,12 @@ def render_portal_progress_html(m: dict[str, Any], *, lang: str) -> str:
             )
         )
 
+    snapshot = m.get("normverify_article_coverage")
+    width = 100 * snapshot["covered"] / snapshot["total"] if snapshot and snapshot["total"] else 0.0
+    rows.insert(2,("NormVerify 条文覆盖率" if lang == "zh" else "NormVerify Article Coverage",
+                   normverify_article_rate(m,lang),width,"is-teal",
+                   normverify_article_detail(m,lang).replace("**","")))
+
     out = ['      <div class="progress-ledger">']
     for label, pct_label, width_num, cls, detail in rows:
         fill_cls = f"progress-ledger-fill {cls}".strip()
