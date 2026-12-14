@@ -64,10 +64,10 @@ private partial def theoremSpans (cmd : Syntax) (replay : Bool := false) (attrib
   -- downstream simplifier's original names rather than inserting reducible wrappers.
   if compatibilityMetadata && kind == ``Parser.Command.export then return #[]
   -- The designated metadata module may declare the argument grammar of its
-  -- auxiliary classification and versioned-mapping attributes, not new
+  -- auxiliary classification, versioned-mapping and deferral request attributes, not new
   -- theorem/command elaborators.
   if attributeMetadata && kind == ``Parser.Command.syntax &&
-      #[`legal_auxiliary, `legal_versioned_mapping].contains cmd[5][0][3].getId &&
+      #[`legal_auxiliary, `legal_versioned_mapping, `norm_verify_defer].contains cmd[5][0][3].getId &&
       cmd[9].getId == `attr then return #[]
   if kind == ``Parser.Command.declaration then
     let decl := cmd[1]
