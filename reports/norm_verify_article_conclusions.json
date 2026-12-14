@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "ca4889a513d56f385b1d10bf4eade2802d0b9712",
-  "inputFingerprint": "acc705c6d7fc6f47935f6157e7049cf4078675f2e43bbdf10f1ce9687a40be74",
+  "revision": "7aa707aa74b3c008bad404b9a2786b4874711d39",
+  "inputFingerprint": "baf2e59732dc3d26bd6c0c88f12e20f37fab3d114e26761294b48b5ec38d5044",
   "selection": "discovered",
   "articles": [
     {
@@ -2336,7 +2336,7 @@
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"
       ],
       "status": "partial",
-      "material": 94,
+      "material": 91,
       "mapped": 49,
       "extracted": 0,
       "readableRecords": true,
@@ -2345,21 +2345,6 @@
           "start": 0,
           "end": 16,
           "text": "中华人民共和国的行政区域划分如下"
-        },
-        {
-          "start": 19,
-          "end": 20,
-          "text": "一"
-        },
-        {
-          "start": 37,
-          "end": 38,
-          "text": "二"
-        },
-        {
-          "start": 60,
-          "end": 61,
-          "text": "三"
         },
         {
           "start": 78,
@@ -2423,11 +2408,6 @@
           "text": "中华人民共和国的行政区域划分如下"
         },
         {
-          "start": 19,
-          "end": 20,
-          "text": "一"
-        },
-        {
           "start": 21,
           "end": 26,
           "text": "全国分为省"
@@ -2441,11 +2421,6 @@
           "start": 31,
           "end": 34,
           "text": "直辖市"
-        },
-        {
-          "start": 37,
-          "end": 38,
-          "text": "二"
         },
         {
           "start": 39,
@@ -2471,11 +2446,6 @@
           "start": 56,
           "end": 57,
           "text": "市"
-        },
-        {
-          "start": 60,
-          "end": 61,
-          "text": "三"
         },
         {
           "start": 62,
@@ -3060,7 +3030,7 @@
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel"
       ],
       "status": "partial",
-      "material": 350,
+      "material": 328,
       "mapped": 124,
       "extracted": 108,
       "readableRecords": true,
@@ -3071,24 +3041,9 @@
           "text": "全国人民代表大会行使下列职权"
         },
         {
-          "start": 17,
-          "end": 18,
-          "text": "一"
-        },
-        {
-          "start": 26,
-          "end": 27,
-          "text": "二"
-        },
-        {
           "start": 28,
           "end": 35,
           "text": "监督宪法的实施"
-        },
-        {
-          "start": 38,
-          "end": 39,
-          "text": "三"
         },
         {
           "start": 40,
@@ -3106,19 +3061,9 @@
           "text": "国家机构的和其他的基本法律"
         },
         {
-          "start": 67,
-          "end": 68,
-          "text": "四"
-        },
-        {
           "start": 69,
           "end": 71,
           "text": "选举"
-        },
-        {
-          "start": 87,
-          "end": 88,
-          "text": "五"
         },
         {
           "start": 89,
@@ -3166,11 +3111,6 @@
           "text": "秘书长的人选"
         },
         {
-          "start": 165,
-          "end": 166,
-          "text": "六"
-        },
-        {
           "start": 167,
           "end": 178,
           "text": "选举中央军事委员会主席"
@@ -3186,19 +3126,9 @@
           "text": "决定中央军事委员会其他组成人员的人选"
         },
         {
-          "start": 215,
-          "end": 216,
-          "text": "七"
-        },
-        {
           "start": 217,
           "end": 228,
           "text": "选举国家监察委员会主任"
-        },
-        {
-          "start": 231,
-          "end": 232,
-          "text": "八"
         },
         {
           "start": 233,
@@ -3206,49 +3136,9 @@
           "text": "选举最高人民法院院长"
         },
         {
-          "start": 246,
-          "end": 247,
-          "text": "九"
-        },
-        {
           "start": 248,
           "end": 260,
           "text": "选举最高人民检察院检察长"
-        },
-        {
-          "start": 263,
-          "end": 264,
-          "text": "十"
-        },
-        {
-          "start": 294,
-          "end": 296,
-          "text": "十一"
-        },
-        {
-          "start": 320,
-          "end": 322,
-          "text": "十二"
-        },
-        {
-          "start": 351,
-          "end": 353,
-          "text": "十三"
-        },
-        {
-          "start": 371,
-          "end": 373,
-          "text": "十四"
-        },
-        {
-          "start": 391,
-          "end": 393,
-          "text": "十五"
-        },
-        {
-          "start": 407,
-          "end": 409,
-          "text": "十六"
         },
         {
           "start": 410,
@@ -3307,29 +3197,14 @@
           "text": "全国人民代表大会行使下列职权"
         },
         {
-          "start": 17,
-          "end": 18,
-          "text": "一"
-        },
-        {
           "start": 19,
           "end": 23,
           "text": "修改宪法"
         },
         {
-          "start": 26,
-          "end": 27,
-          "text": "二"
-        },
-        {
           "start": 28,
           "end": 35,
           "text": "监督宪法的实施"
-        },
-        {
-          "start": 38,
-          "end": 39,
-          "text": "三"
         },
         {
           "start": 40,
@@ -3347,11 +3222,6 @@
           "text": "国家机构的和其他的基本法律"
         },
         {
-          "start": 67,
-          "end": 68,
-          "text": "四"
-        },
-        {
           "start": 69,
           "end": 80,
           "text": "选举中华人民共和国主席"
@@ -3360,11 +3230,6 @@
           "start": 81,
           "end": 84,
           "text": "副主席"
-        },
-        {
-          "start": 87,
-          "end": 88,
-          "text": "五"
         },
         {
           "start": 89,
@@ -3412,11 +3277,6 @@
           "text": "秘书长的人选"
         },
         {
-          "start": 165,
-          "end": 166,
-          "text": "六"
-        },
-        {
           "start": 167,
           "end": 178,
           "text": "选举中央军事委员会主席"
@@ -3432,19 +3292,9 @@
           "text": "决定中央军事委员会其他组成人员的人选"
         },
         {
-          "start": 215,
-          "end": 216,
-          "text": "七"
-        },
-        {
           "start": 217,
           "end": 228,
           "text": "选举国家监察委员会主任"
-        },
-        {
-          "start": 231,
-          "end": 232,
-          "text": "八"
         },
         {
           "start": 233,
@@ -3452,49 +3302,9 @@
           "text": "选举最高人民法院院长"
         },
         {
-          "start": 246,
-          "end": 247,
-          "text": "九"
-        },
-        {
           "start": 248,
           "end": 260,
           "text": "选举最高人民检察院检察长"
-        },
-        {
-          "start": 263,
-          "end": 264,
-          "text": "十"
-        },
-        {
-          "start": 294,
-          "end": 296,
-          "text": "十一"
-        },
-        {
-          "start": 320,
-          "end": 322,
-          "text": "十二"
-        },
-        {
-          "start": 351,
-          "end": 353,
-          "text": "十三"
-        },
-        {
-          "start": 371,
-          "end": 373,
-          "text": "十四"
-        },
-        {
-          "start": 391,
-          "end": 393,
-          "text": "十五"
-        },
-        {
-          "start": 407,
-          "end": 409,
-          "text": "十六"
         },
         {
           "start": 410,
@@ -3556,7 +3366,7 @@
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel"
       ],
       "status": "partial",
-      "material": 112,
+      "material": 106,
       "mapped": 0,
       "extracted": 0,
       "readableRecords": true,
@@ -3567,11 +3377,6 @@
           "text": "全国人民代表大会有权罢免下列人员"
         },
         {
-          "start": 19,
-          "end": 20,
-          "text": "一"
-        },
-        {
           "start": 21,
           "end": 30,
           "text": "中华人民共和国主席"
@@ -3580,11 +3385,6 @@
           "start": 31,
           "end": 34,
           "text": "副主席"
-        },
-        {
-          "start": 37,
-          "end": 38,
-          "text": "二"
         },
         {
           "start": 39,
@@ -3622,19 +3422,9 @@
           "text": "秘书长"
         },
         {
-          "start": 76,
-          "end": 77,
-          "text": "三"
-        },
-        {
           "start": 78,
           "end": 101,
           "text": "中央军事委员会主席和中央军事委员会其他组成人员"
-        },
-        {
-          "start": 104,
-          "end": 105,
-          "text": "四"
         },
         {
           "start": 106,
@@ -3642,19 +3432,9 @@
           "text": "国家监察委员会主任"
         },
         {
-          "start": 118,
-          "end": 119,
-          "text": "五"
-        },
-        {
           "start": 120,
           "end": 128,
           "text": "最高人民法院院长"
-        },
-        {
-          "start": 131,
-          "end": 132,
-          "text": "六"
         },
         {
           "start": 133,
@@ -3708,11 +3488,6 @@
           "text": "全国人民代表大会有权罢免下列人员"
         },
         {
-          "start": 19,
-          "end": 20,
-          "text": "一"
-        },
-        {
           "start": 21,
           "end": 30,
           "text": "中华人民共和国主席"
@@ -3721,11 +3496,6 @@
           "start": 31,
           "end": 34,
           "text": "副主席"
-        },
-        {
-          "start": 37,
-          "end": 38,
-          "text": "二"
         },
         {
           "start": 39,
@@ -3763,19 +3533,9 @@
           "text": "秘书长"
         },
         {
-          "start": 76,
-          "end": 77,
-          "text": "三"
-        },
-        {
           "start": 78,
           "end": 101,
           "text": "中央军事委员会主席和中央军事委员会其他组成人员"
-        },
-        {
-          "start": 104,
-          "end": 105,
-          "text": "四"
         },
         {
           "start": 106,
@@ -3783,19 +3543,9 @@
           "text": "国家监察委员会主任"
         },
         {
-          "start": 118,
-          "end": 119,
-          "text": "五"
-        },
-        {
           "start": 120,
           "end": 128,
           "text": "最高人民法院院长"
-        },
-        {
-          "start": 131,
-          "end": 132,
-          "text": "六"
         },
         {
           "start": 133,
@@ -4204,9 +3954,9 @@
         "CnLaw.Semantics.Constitution.StateInstitutions.Organizations"
       ],
       "status": "partial",
-      "material": 708,
-      "mapped": 286,
-      "extracted": 13,
+      "material": 672,
+      "mapped": 351,
+      "extracted": 78,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
@@ -4215,24 +3965,9 @@
           "text": "全国人民代表大会常务委员会行使下列职权"
         },
         {
-          "start": 22,
-          "end": 23,
-          "text": "一"
-        },
-        {
-          "start": 39,
-          "end": 40,
-          "text": "二"
-        },
-        {
           "start": 46,
           "end": 70,
           "text": "除应当由全国人民代表大会制定的法律以外的其他法律"
-        },
-        {
-          "start": 73,
-          "end": 74,
-          "text": "三"
         },
         {
           "start": 75,
@@ -4250,36 +3985,6 @@
           "text": "但是不得同该法律的基本原则相抵触"
         },
         {
-          "start": 132,
-          "end": 133,
-          "text": "四"
-        },
-        {
-          "start": 141,
-          "end": 142,
-          "text": "五"
-        },
-        {
-          "start": 143,
-          "end": 156,
-          "text": "在全国人民代表大会闭会期间"
-        },
-        {
-          "start": 157,
-          "end": 173,
-          "text": "审查和批准国民经济和社会发展计划"
-        },
-        {
-          "start": 174,
-          "end": 195,
-          "text": "国家预算在执行过程中所必须作的部分调整方案"
-        },
-        {
-          "start": 198,
-          "end": 199,
-          "text": "六"
-        },
-        {
           "start": 200,
           "end": 202,
           "text": "监督"
@@ -4293,11 +3998,6 @@
           "start": 236,
           "end": 239,
           "text": "的工作"
-        },
-        {
-          "start": 242,
-          "end": 243,
-          "text": "七"
         },
         {
           "start": 244,
@@ -4320,11 +4020,6 @@
           "text": "和"
         },
         {
-          "start": 275,
-          "end": 276,
-          "text": "八"
-        },
-        {
           "start": 277,
           "end": 279,
           "text": "撤销"
@@ -4343,11 +4038,6 @@
           "start": 317,
           "end": 318,
           "text": "和"
-        },
-        {
-          "start": 323,
-          "end": 324,
-          "text": "九"
         },
         {
           "start": 325,
@@ -4370,11 +4060,6 @@
           "text": "的人选"
         },
         {
-          "start": 374,
-          "end": 375,
-          "text": "十"
-        },
-        {
           "start": 376,
           "end": 389,
           "text": "在全国人民代表大会闭会期间"
@@ -4395,11 +4080,6 @@
           "text": "的人选"
         },
         {
-          "start": 426,
-          "end": 428,
-          "text": "十一"
-        },
-        {
           "start": 429,
           "end": 443,
           "text": "根据国家监察委员会主任的提请"
@@ -4415,11 +4095,6 @@
           "text": "委员"
         },
         {
-          "start": 462,
-          "end": 464,
-          "text": "十二"
-        },
-        {
           "start": 465,
           "end": 478,
           "text": "根据最高人民法院院长的提请"
@@ -4433,11 +4108,6 @@
           "start": 502,
           "end": 503,
           "text": "和"
-        },
-        {
-          "start": 512,
-          "end": 514,
-          "text": "十三"
         },
         {
           "start": 515,
@@ -4465,24 +4135,9 @@
           "text": "的任免"
         },
         {
-          "start": 594,
-          "end": 596,
-          "text": "十四"
-        },
-        {
-          "start": 611,
-          "end": 613,
-          "text": "十五"
-        },
-        {
           "start": 614,
           "end": 622,
           "text": "决定同外国缔结的"
-        },
-        {
-          "start": 638,
-          "end": 640,
-          "text": "十六"
         },
         {
           "start": 641,
@@ -4495,24 +4150,9 @@
           "text": "和"
         },
         {
-          "start": 667,
-          "end": 669,
-          "text": "十七"
-        },
-        {
-          "start": 690,
-          "end": 692,
-          "text": "十八"
-        },
-        {
           "start": 693,
           "end": 695,
           "text": "决定"
-        },
-        {
-          "start": 700,
-          "end": 702,
-          "text": "十九"
         },
         {
           "start": 703,
@@ -4525,11 +4165,6 @@
           "text": "如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况"
         },
         {
-          "start": 763,
-          "end": 765,
-          "text": "二十"
-        },
-        {
           "start": 766,
           "end": 768,
           "text": "决定"
@@ -4538,11 +4173,6 @@
           "start": 773,
           "end": 775,
           "text": "或者"
-        },
-        {
-          "start": 782,
-          "end": 785,
-          "text": "二十一"
         },
         {
           "start": 786,
@@ -4558,16 +4188,6 @@
           "start": 803,
           "end": 809,
           "text": "进入紧急状态"
-        },
-        {
-          "start": 812,
-          "end": 815,
-          "text": "二十二"
-        },
-        {
-          "start": 816,
-          "end": 831,
-          "text": "全国人民代表大会授予的其他职权"
         }
       ],
       "ambiguousSourceSpans": [
@@ -4583,28 +4203,12 @@
         }
       ],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "1",
-          "quote": "（二十二）全国人民代表大会授予的其他职权。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
         {
           "start": 0,
           "end": 19,
           "text": "全国人民代表大会常务委员会行使下列职权"
-        },
-        {
-          "start": 22,
-          "end": 23,
-          "text": "一"
         },
         {
           "start": 24,
@@ -4617,19 +4221,9 @@
           "text": "监督宪法的实施"
         },
         {
-          "start": 39,
-          "end": 40,
-          "text": "二"
-        },
-        {
           "start": 41,
           "end": 70,
           "text": "制定和修改除应当由全国人民代表大会制定的法律以外的其他法律"
-        },
-        {
-          "start": 73,
-          "end": 74,
-          "text": "三"
         },
         {
           "start": 75,
@@ -4647,39 +4241,9 @@
           "text": "但是不得同该法律的基本原则相抵触"
         },
         {
-          "start": 132,
-          "end": 133,
-          "text": "四"
-        },
-        {
           "start": 134,
           "end": 138,
           "text": "解释法律"
-        },
-        {
-          "start": 141,
-          "end": 142,
-          "text": "五"
-        },
-        {
-          "start": 143,
-          "end": 156,
-          "text": "在全国人民代表大会闭会期间"
-        },
-        {
-          "start": 157,
-          "end": 173,
-          "text": "审查和批准国民经济和社会发展计划"
-        },
-        {
-          "start": 174,
-          "end": 195,
-          "text": "国家预算在执行过程中所必须作的部分调整方案"
-        },
-        {
-          "start": 198,
-          "end": 199,
-          "text": "六"
         },
         {
           "start": 200,
@@ -4702,11 +4266,6 @@
           "text": "最高人民法院和最高人民检察院的工作"
         },
         {
-          "start": 242,
-          "end": 243,
-          "text": "七"
-        },
-        {
           "start": 244,
           "end": 255,
           "text": "撤销国务院制定的同宪法"
@@ -4720,11 +4279,6 @@
           "start": 267,
           "end": 272,
           "text": "决定和命令"
-        },
-        {
-          "start": 275,
-          "end": 276,
-          "text": "八"
         },
         {
           "start": 277,
@@ -4745,11 +4299,6 @@
           "start": 301,
           "end": 320,
           "text": "法律和行政法规相抵触的地方性法规和决议"
-        },
-        {
-          "start": 323,
-          "end": 324,
-          "text": "九"
         },
         {
           "start": 325,
@@ -4782,11 +4331,6 @@
           "text": "秘书长的人选"
         },
         {
-          "start": 374,
-          "end": 375,
-          "text": "十"
-        },
-        {
           "start": 376,
           "end": 389,
           "text": "在全国人民代表大会闭会期间"
@@ -4802,11 +4346,6 @@
           "text": "决定中央军事委员会其他组成人员的人选"
         },
         {
-          "start": 426,
-          "end": 428,
-          "text": "十一"
-        },
-        {
           "start": 429,
           "end": 443,
           "text": "根据国家监察委员会主任的提请"
@@ -4820,11 +4359,6 @@
           "start": 457,
           "end": 459,
           "text": "委员"
-        },
-        {
-          "start": 462,
-          "end": 464,
-          "text": "十二"
         },
         {
           "start": 465,
@@ -4845,11 +4379,6 @@
           "start": 495,
           "end": 509,
           "text": "审判委员会委员和军事法院院长"
-        },
-        {
-          "start": 512,
-          "end": 514,
-          "text": "十三"
         },
         {
           "start": 515,
@@ -4887,19 +4416,9 @@
           "text": "直辖市的人民检察院检察长的任免"
         },
         {
-          "start": 594,
-          "end": 596,
-          "text": "十四"
-        },
-        {
           "start": 597,
           "end": 608,
           "text": "决定驻外全权代表的任免"
-        },
-        {
-          "start": 611,
-          "end": 613,
-          "text": "十五"
         },
         {
           "start": 614,
@@ -4907,19 +4426,9 @@
           "text": "决定同外国缔结的"
         },
         {
-          "start": 638,
-          "end": 640,
-          "text": "十六"
-        },
-        {
           "start": 641,
           "end": 664,
           "text": "规定军人和外交人员的衔级制度和其他专门衔级制度"
-        },
-        {
-          "start": 667,
-          "end": 669,
-          "text": "十七"
         },
         {
           "start": 670,
@@ -4927,19 +4436,9 @@
           "text": "规定和决定授予国家的勋章和荣誉称号"
         },
         {
-          "start": 690,
-          "end": 692,
-          "text": "十八"
-        },
-        {
           "start": 693,
           "end": 697,
           "text": "决定特赦"
-        },
-        {
-          "start": 700,
-          "end": 702,
-          "text": "十九"
         },
         {
           "start": 703,
@@ -4957,19 +4456,9 @@
           "text": "决定战争状态的宣布"
         },
         {
-          "start": 763,
-          "end": 765,
-          "text": "二十"
-        },
-        {
           "start": 766,
           "end": 779,
           "text": "决定全国总动员或者局部动员"
-        },
-        {
-          "start": 782,
-          "end": 785,
-          "text": "二十一"
         },
         {
           "start": 786,
@@ -4985,16 +4474,6 @@
           "start": 800,
           "end": 809,
           "text": "直辖市进入紧急状态"
-        },
-        {
-          "start": 812,
-          "end": 815,
-          "text": "二十二"
-        },
-        {
-          "start": 816,
-          "end": 831,
-          "text": "全国人民代表大会授予的其他职权"
         }
       ],
       "uncheckedRecords": [
@@ -5013,10 +4492,6 @@
         {
           "path": "1",
           "quote": "（四）解释法律；"
-        },
-        {
-          "path": "1",
-          "quote": "（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；"
         },
         {
           "path": "1",
@@ -5077,10 +4552,6 @@
         {
           "path": "1",
           "quote": "（二十一）决定全国或者个别省、自治区、直辖市进入紧急状态；"
-        },
-        {
-          "path": "1",
-          "quote": "（二十二）全国人民代表大会授予的其他职权。"
         }
       ]
     },
@@ -6038,231 +5509,17 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 77,
-      "mapped": 9,
-      "extracted": 0,
+      "mapped": 77,
+      "extracted": 77,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 10,
-          "text": "国务院由下列人员组成"
-        },
-        {
-          "start": 12,
-          "end": 14,
-          "text": "总理"
-        },
-        {
-          "start": 16,
-          "end": 22,
-          "text": "副总理若干人"
-        },
-        {
-          "start": 24,
-          "end": 31,
-          "text": "国务委员若干人"
-        },
-        {
-          "start": 33,
-          "end": 37,
-          "text": "各部部长"
-        },
-        {
-          "start": 39,
-          "end": 45,
-          "text": "各委员会主任"
-        },
-        {
-          "start": 47,
-          "end": 50,
-          "text": "审计长"
-        },
-        {
-          "start": 52,
-          "end": 55,
-          "text": "秘书长"
-        },
-        {
-          "start": 60,
-          "end": 67,
-          "text": "实行总理负责制"
-        },
-        {
-          "start": 75,
-          "end": 79,
-          "text": "实行部长"
-        },
-        {
-          "start": 80,
-          "end": 85,
-          "text": "主任负责制"
-        },
-        {
-          "start": 87,
-          "end": 98,
-          "text": "国务院的组织由法律规定"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "国务院由下列人员组成：",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "2",
-          "quote": "总理，",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "3",
-          "quote": "副总理若干人，",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "4",
-          "quote": "国务委员若干人，",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "5",
-          "quote": "各部部长，",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "6",
-          "quote": "各委员会主任，",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "7",
-          "quote": "审计长，",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "8",
-          "quote": "秘书长。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "10",
-          "quote": "国务院的组织由法律规定。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 10,
-          "text": "国务院由下列人员组成"
-        },
-        {
-          "start": 12,
-          "end": 14,
-          "text": "总理"
-        },
-        {
-          "start": 16,
-          "end": 22,
-          "text": "副总理若干人"
-        },
-        {
-          "start": 24,
-          "end": 31,
-          "text": "国务委员若干人"
-        },
-        {
-          "start": 33,
-          "end": 37,
-          "text": "各部部长"
-        },
-        {
-          "start": 39,
-          "end": 45,
-          "text": "各委员会主任"
-        },
-        {
-          "start": 47,
-          "end": 50,
-          "text": "审计长"
-        },
-        {
-          "start": 52,
-          "end": 55,
-          "text": "秘书长"
-        },
-        {
-          "start": 57,
-          "end": 67,
-          "text": "国务院实行总理负责制"
-        },
-        {
-          "start": 68,
-          "end": 70,
-          "text": "各部"
-        },
-        {
-          "start": 71,
-          "end": 79,
-          "text": "各委员会实行部长"
-        },
-        {
-          "start": 80,
-          "end": 85,
-          "text": "主任负责制"
-        },
-        {
-          "start": 87,
-          "end": 98,
-          "text": "国务院的组织由法律规定"
-        }
-      ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "国务院由下列人员组成："
-        },
-        {
-          "path": "2",
-          "quote": "总理，"
-        },
-        {
-          "path": "3",
-          "quote": "副总理若干人，"
-        },
-        {
-          "path": "4",
-          "quote": "国务委员若干人，"
-        },
-        {
-          "path": "5",
-          "quote": "各部部长，"
-        },
-        {
-          "path": "6",
-          "quote": "各委员会主任，"
-        },
-        {
-          "path": "7",
-          "quote": "审计长，"
-        },
-        {
-          "path": "8",
-          "quote": "秘书长。"
-        },
-        {
-          "path": "9",
-          "quote": "国务院实行总理负责制。各部、各委员会实行部长、主任负责制。"
-        },
-        {
-          "path": "10",
-          "quote": "国务院的组织由法律规定。"
-        }
-      ]
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -6274,64 +5531,17 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 41,
-      "mapped": 9,
-      "extracted": 0,
+      "mapped": 41,
+      "extracted": 41,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 22,
-          "text": "国务院每届任期同全国人民代表大会每届任期相同"
-        },
-        {
-          "start": 35,
-          "end": 45,
-          "text": "连续任职不得超过两届"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "国务院每届任期同全国人民代表大会每届任期相同。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 22,
-          "text": "国务院每届任期同全国人民代表大会每届任期相同"
-        },
-        {
-          "start": 24,
-          "end": 26,
-          "text": "总理"
-        },
-        {
-          "start": 27,
-          "end": 30,
-          "text": "副总理"
-        },
-        {
-          "start": 31,
-          "end": 45,
-          "text": "国务委员连续任职不得超过两届"
-        }
-      ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "国务院每届任期同全国人民代表大会每届任期相同。"
-        },
-        {
-          "path": "2",
-          "quote": "总理、副总理、国务委员连续任职不得超过两届。"
-        }
-      ]
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -6343,107 +5553,17 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 66,
-      "mapped": 33,
-      "extracted": 0,
+      "mapped": 66,
+      "extracted": 66,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 10,
-          "text": "总理领导国务院的工作"
-        },
-        {
-          "start": 19,
-          "end": 25,
-          "text": "协助总理工作"
-        },
-        {
-          "start": 42,
-          "end": 51,
-          "text": "组成国务院常务会议"
-        },
-        {
-          "start": 53,
-          "end": 60,
-          "text": "总理召集和主持"
-        },
-        {
-          "start": 67,
-          "end": 68,
-          "text": "和"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "总理领导国务院的工作。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 10,
-          "text": "总理领导国务院的工作"
-        },
-        {
-          "start": 11,
-          "end": 14,
-          "text": "副总理"
-        },
-        {
-          "start": 15,
-          "end": 25,
-          "text": "国务委员协助总理工作"
-        },
-        {
-          "start": 27,
-          "end": 29,
-          "text": "总理"
-        },
-        {
-          "start": 30,
-          "end": 33,
-          "text": "副总理"
-        },
-        {
-          "start": 34,
-          "end": 38,
-          "text": "国务委员"
-        },
-        {
-          "start": 39,
-          "end": 51,
-          "text": "秘书长组成国务院常务会议"
-        },
-        {
-          "start": 53,
-          "end": 75,
-          "text": "总理召集和主持国务院常务会议和国务院全体会议"
-        }
-      ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "总理领导国务院的工作。"
-        },
-        {
-          "path": "1",
-          "quote": "副总理、国务委员协助总理工作。"
-        },
-        {
-          "path": "2",
-          "quote": "总理、副总理、国务委员、秘书长组成国务院常务会议。"
-        },
-        {
-          "path": "3",
-          "quote": "总理召集和主持国务院常务会议和国务院全体会议。"
-        }
-      ]
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -6458,694 +5578,17 @@
         "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration",
         "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"
       ],
-      "status": "partial",
-      "material": 524,
-      "mapped": 357,
-      "extracted": 0,
+      "status": "complete",
+      "material": 498,
+      "mapped": 498,
+      "extracted": 498,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 9,
-          "text": "国务院行使下列职权"
-        },
-        {
-          "start": 12,
-          "end": 13,
-          "text": "一"
-        },
-        {
-          "start": 14,
-          "end": 21,
-          "text": "根据宪法和法律"
-        },
-        {
-          "start": 46,
-          "end": 47,
-          "text": "二"
-        },
-        {
-          "start": 79,
-          "end": 80,
-          "text": "三"
-        },
-        {
-          "start": 112,
-          "end": 114,
-          "text": "并且"
-        },
-        {
-          "start": 138,
-          "end": 139,
-          "text": "四"
-        },
-        {
-          "start": 192,
-          "end": 193,
-          "text": "五"
-        },
-        {
-          "start": 218,
-          "end": 219,
-          "text": "六"
-        },
-        {
-          "start": 220,
-          "end": 225,
-          "text": "领导和管理"
-        },
-        {
-          "start": 229,
-          "end": 230,
-          "text": "和"
-        },
-        {
-          "start": 244,
-          "end": 245,
-          "text": "七"
-        },
-        {
-          "start": 246,
-          "end": 251,
-          "text": "领导和管理"
-        },
-        {
-          "start": 265,
-          "end": 266,
-          "text": "和"
-        },
-        {
-          "start": 270,
-          "end": 272,
-          "text": "工作"
-        },
-        {
-          "start": 275,
-          "end": 276,
-          "text": "八"
-        },
-        {
-          "start": 277,
-          "end": 282,
-          "text": "领导和管理"
-        },
-        {
-          "start": 292,
-          "end": 295,
-          "text": "等工作"
-        },
-        {
-          "start": 298,
-          "end": 299,
-          "text": "九"
-        },
-        {
-          "start": 320,
-          "end": 321,
-          "text": "十"
-        },
-        {
-          "start": 336,
-          "end": 338,
-          "text": "十一"
-        },
-        {
-          "start": 360,
-          "end": 361,
-          "text": "和"
-        },
-        {
-          "start": 375,
-          "end": 377,
-          "text": "十二"
-        },
-        {
-          "start": 378,
-          "end": 380,
-          "text": "保护"
-        },
-        {
-          "start": 392,
-          "end": 394,
-          "text": "保护"
-        },
-        {
-          "start": 411,
-          "end": 413,
-          "text": "十三"
-        },
-        {
-          "start": 416,
-          "end": 418,
-          "text": "或者"
-        },
-        {
-          "start": 427,
-          "end": 434,
-          "text": "发布的不适当的"
-        },
-        {
-          "start": 439,
-          "end": 440,
-          "text": "和"
-        },
-        {
-          "start": 445,
-          "end": 447,
-          "text": "十四"
-        },
-        {
-          "start": 448,
-          "end": 454,
-          "text": "改变或者撤销"
-        },
-        {
-          "start": 464,
-          "end": 469,
-          "text": "的不适当的"
-        },
-        {
-          "start": 471,
-          "end": 472,
-          "text": "和"
-        },
-        {
-          "start": 477,
-          "end": 479,
-          "text": "十五"
-        },
-        {
-          "start": 480,
-          "end": 482,
-          "text": "批准"
-        },
-        {
-          "start": 491,
-          "end": 496,
-          "text": "的区域划分"
-        },
-        {
-          "start": 497,
-          "end": 499,
-          "text": "批准"
-        },
-        {
-          "start": 510,
-          "end": 511,
-          "text": "的"
-        },
-        {
-          "start": 513,
-          "end": 518,
-          "text": "和区域划分"
-        },
-        {
-          "start": 521,
-          "end": 523,
-          "text": "十六"
-        },
-        {
-          "start": 524,
-          "end": 532,
-          "text": "依照法律规定决定"
-        },
-        {
-          "start": 549,
-          "end": 551,
-          "text": "进入"
-        },
-        {
-          "start": 558,
-          "end": 560,
-          "text": "十七"
-        },
-        {
-          "start": 561,
-          "end": 570,
-          "text": "审定行政机构的编制"
-        },
-        {
-          "start": 571,
-          "end": 577,
-          "text": "依照法律规定"
-        },
-        {
-          "start": 585,
-          "end": 586,
-          "text": "和"
-        },
-        {
-          "start": 588,
-          "end": 592,
-          "text": "行政人员"
-        },
-        {
-          "start": 595,
-          "end": 597,
-          "text": "十八"
-        },
-        {
-          "start": 598,
-          "end": 627,
-          "text": "全国人民代表大会和全国人民代表大会常务委员会授予的其他职权"
-        }
-      ],
-      "ambiguousSourceSpans": [
-        {
-          "start": 492,
-          "end": 496,
-          "text": "区域划分"
-        },
-        {
-          "start": 514,
-          "end": 518,
-          "text": "区域划分"
-        }
-      ],
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 9,
-          "text": "国务院行使下列职权"
-        },
-        {
-          "start": 12,
-          "end": 13,
-          "text": "一"
-        },
-        {
-          "start": 14,
-          "end": 21,
-          "text": "根据宪法和法律"
-        },
-        {
-          "start": 22,
-          "end": 28,
-          "text": "规定行政措施"
-        },
-        {
-          "start": 29,
-          "end": 35,
-          "text": "制定行政法规"
-        },
-        {
-          "start": 36,
-          "end": 43,
-          "text": "发布决定和命令"
-        },
-        {
-          "start": 46,
-          "end": 47,
-          "text": "二"
-        },
-        {
-          "start": 48,
-          "end": 76,
-          "text": "向全国人民代表大会或者全国人民代表大会常务委员会提出议案"
-        },
-        {
-          "start": 79,
-          "end": 80,
-          "text": "三"
-        },
-        {
-          "start": 81,
-          "end": 96,
-          "text": "规定各部和各委员会的任务和职责"
-        },
-        {
-          "start": 97,
-          "end": 111,
-          "text": "统一领导各部和各委员会的工作"
-        },
-        {
-          "start": 112,
-          "end": 135,
-          "text": "并且领导不属于各部和各委员会的全国性的行政工作"
-        },
-        {
-          "start": 138,
-          "end": 139,
-          "text": "四"
-        },
-        {
-          "start": 140,
-          "end": 159,
-          "text": "统一领导全国地方各级国家行政机关的工作"
-        },
-        {
-          "start": 160,
-          "end": 166,
-          "text": "规定中央和省"
-        },
-        {
-          "start": 167,
-          "end": 170,
-          "text": "自治区"
-        },
-        {
-          "start": 171,
-          "end": 189,
-          "text": "直辖市的国家行政机关的职权的具体划分"
-        },
-        {
-          "start": 192,
-          "end": 193,
-          "text": "五"
-        },
-        {
-          "start": 194,
-          "end": 215,
-          "text": "编制和执行国民经济和社会发展计划和国家预算"
-        },
-        {
-          "start": 218,
-          "end": 219,
-          "text": "六"
-        },
-        {
-          "start": 220,
-          "end": 234,
-          "text": "领导和管理经济工作和城乡建设"
-        },
-        {
-          "start": 235,
-          "end": 241,
-          "text": "生态文明建设"
-        },
-        {
-          "start": 244,
-          "end": 245,
-          "text": "七"
-        },
-        {
-          "start": 246,
-          "end": 253,
-          "text": "领导和管理教育"
-        },
-        {
-          "start": 254,
-          "end": 256,
-          "text": "科学"
-        },
-        {
-          "start": 257,
-          "end": 259,
-          "text": "文化"
-        },
-        {
-          "start": 260,
-          "end": 262,
-          "text": "卫生"
-        },
-        {
-          "start": 263,
-          "end": 272,
-          "text": "体育和计划生育工作"
-        },
-        {
-          "start": 275,
-          "end": 276,
-          "text": "八"
-        },
-        {
-          "start": 277,
-          "end": 284,
-          "text": "领导和管理民政"
-        },
-        {
-          "start": 285,
-          "end": 287,
-          "text": "公安"
-        },
-        {
-          "start": 288,
-          "end": 295,
-          "text": "司法行政等工作"
-        },
-        {
-          "start": 298,
-          "end": 299,
-          "text": "九"
-        },
-        {
-          "start": 300,
-          "end": 306,
-          "text": "管理对外事务"
-        },
-        {
-          "start": 307,
-          "end": 317,
-          "text": "同外国缔结条约和协定"
-        },
-        {
-          "start": 320,
-          "end": 321,
-          "text": "十"
-        },
-        {
-          "start": 322,
-          "end": 333,
-          "text": "领导和管理国防建设事业"
-        },
-        {
-          "start": 336,
-          "end": 338,
-          "text": "十一"
-        },
-        {
-          "start": 339,
-          "end": 348,
-          "text": "领导和管理民族事务"
-        },
-        {
-          "start": 349,
-          "end": 372,
-          "text": "保障少数民族的平等权利和民族自治地方的自治权利"
-        },
-        {
-          "start": 375,
-          "end": 377,
-          "text": "十二"
-        },
-        {
-          "start": 378,
-          "end": 391,
-          "text": "保护华侨的正当的权利和利益"
-        },
-        {
-          "start": 392,
-          "end": 408,
-          "text": "保护归侨和侨眷的合法的权利和利益"
-        },
-        {
-          "start": 411,
-          "end": 413,
-          "text": "十三"
-        },
-        {
-          "start": 414,
-          "end": 422,
-          "text": "改变或者撤销各部"
-        },
-        {
-          "start": 423,
-          "end": 436,
-          "text": "各委员会发布的不适当的命令"
-        },
-        {
-          "start": 437,
-          "end": 442,
-          "text": "指示和规章"
-        },
-        {
-          "start": 445,
-          "end": 447,
-          "text": "十四"
-        },
-        {
-          "start": 448,
-          "end": 474,
-          "text": "改变或者撤销地方各级国家行政机关的不适当的决定和命令"
-        },
-        {
-          "start": 477,
-          "end": 479,
-          "text": "十五"
-        },
-        {
-          "start": 480,
-          "end": 483,
-          "text": "批准省"
-        },
-        {
-          "start": 484,
-          "end": 487,
-          "text": "自治区"
-        },
-        {
-          "start": 488,
-          "end": 496,
-          "text": "直辖市的区域划分"
-        },
-        {
-          "start": 497,
-          "end": 502,
-          "text": "批准自治州"
-        },
-        {
-          "start": 503,
-          "end": 504,
-          "text": "县"
-        },
-        {
-          "start": 505,
-          "end": 508,
-          "text": "自治县"
-        },
-        {
-          "start": 509,
-          "end": 518,
-          "text": "市的建置和区域划分"
-        },
-        {
-          "start": 521,
-          "end": 523,
-          "text": "十六"
-        },
-        {
-          "start": 524,
-          "end": 533,
-          "text": "依照法律规定决定省"
-        },
-        {
-          "start": 534,
-          "end": 537,
-          "text": "自治区"
-        },
-        {
-          "start": 538,
-          "end": 555,
-          "text": "直辖市的范围内部分地区进入紧急状态"
-        },
-        {
-          "start": 558,
-          "end": 560,
-          "text": "十七"
-        },
-        {
-          "start": 561,
-          "end": 570,
-          "text": "审定行政机构的编制"
-        },
-        {
-          "start": 571,
-          "end": 579,
-          "text": "依照法律规定任免"
-        },
-        {
-          "start": 580,
-          "end": 582,
-          "text": "培训"
-        },
-        {
-          "start": 583,
-          "end": 592,
-          "text": "考核和奖惩行政人员"
-        },
-        {
-          "start": 595,
-          "end": 597,
-          "text": "十八"
-        },
-        {
-          "start": 598,
-          "end": 627,
-          "text": "全国人民代表大会和全国人民代表大会常务委员会授予的其他职权"
-        }
-      ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；"
-        },
-        {
-          "path": "1",
-          "quote": "（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；"
-        },
-        {
-          "path": "1",
-          "quote": "（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；"
-        },
-        {
-          "path": "1",
-          "quote": "（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；"
-        },
-        {
-          "path": "1",
-          "quote": "（五）编制和执行国民经济和社会发展计划和国家预算；"
-        },
-        {
-          "path": "1",
-          "quote": "（六）领导和管理经济工作和城乡建设、生态文明建设；"
-        },
-        {
-          "path": "1",
-          "quote": "（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；"
-        },
-        {
-          "path": "1",
-          "quote": "（八）领导和管理民政、公安、司法行政等工作；"
-        },
-        {
-          "path": "1",
-          "quote": "（九）管理对外事务，同外国缔结条约和协定；"
-        },
-        {
-          "path": "1",
-          "quote": "（十）领导和管理国防建设事业；"
-        },
-        {
-          "path": "1",
-          "quote": "（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；"
-        },
-        {
-          "path": "1",
-          "quote": "（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；"
-        },
-        {
-          "path": "1",
-          "quote": "（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；"
-        },
-        {
-          "path": "1",
-          "quote": "（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；"
-        },
-        {
-          "path": "1",
-          "quote": "（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；"
-        },
-        {
-          "path": "1",
-          "quote": "（十六）依照法律规定决定省、自治区、直辖市的范围内部分地区进入紧急状态；"
-        },
-        {
-          "path": "1",
-          "quote": "（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；"
-        },
-        {
-          "path": "1",
-          "quote": "（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。"
-        }
-      ]
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -7157,154 +5600,17 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 95,
-      "mapped": 23,
-      "extracted": 0,
+      "mapped": 95,
+      "extracted": 95,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 3,
-          "text": "国务院"
-        },
-        {
-          "start": 14,
-          "end": 22,
-          "text": "负责本部门的工作"
-        },
-        {
-          "start": 23,
-          "end": 28,
-          "text": "召集和主持"
-        },
-        {
-          "start": 32,
-          "end": 34,
-          "text": "或者"
-        },
-        {
-          "start": 45,
-          "end": 59,
-          "text": "讨论决定本部门工作的重大问题"
-        },
-        {
-          "start": 61,
-          "end": 63,
-          "text": "各部"
-        },
-        {
-          "start": 64,
-          "end": 81,
-          "text": "各委员会根据法律和国务院的行政法规"
-        },
-        {
-          "start": 82,
-          "end": 84,
-          "text": "决定"
-        },
-        {
-          "start": 85,
-          "end": 87,
-          "text": "命令"
-        },
-        {
-          "start": 88,
-          "end": 96,
-          "text": "在本部门的权限内"
-        },
-        {
-          "start": 97,
-          "end": 101,
-          "text": "发布命令"
-        },
-        {
-          "start": 102,
-          "end": 107,
-          "text": "指示和规章"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "2",
-          "quote": "各部、各委员会根据法律和国务院的行政法规、决定、命令，在本部门的权限内，发布命令、指示和规章。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 7,
-          "text": "国务院各部部长"
-        },
-        {
-          "start": 8,
-          "end": 22,
-          "text": "各委员会主任负责本部门的工作"
-        },
-        {
-          "start": 23,
-          "end": 39,
-          "text": "召集和主持部务会议或者委员会会议"
-        },
-        {
-          "start": 40,
-          "end": 44,
-          "text": "委务会议"
-        },
-        {
-          "start": 45,
-          "end": 59,
-          "text": "讨论决定本部门工作的重大问题"
-        },
-        {
-          "start": 61,
-          "end": 63,
-          "text": "各部"
-        },
-        {
-          "start": 64,
-          "end": 81,
-          "text": "各委员会根据法律和国务院的行政法规"
-        },
-        {
-          "start": 82,
-          "end": 84,
-          "text": "决定"
-        },
-        {
-          "start": 85,
-          "end": 87,
-          "text": "命令"
-        },
-        {
-          "start": 88,
-          "end": 96,
-          "text": "在本部门的权限内"
-        },
-        {
-          "start": 97,
-          "end": 101,
-          "text": "发布命令"
-        },
-        {
-          "start": 102,
-          "end": 107,
-          "text": "指示和规章"
-        }
-      ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "国务院各部部长、各委员会主任负责本部门的工作；召集和主持部务会议或者委员会会议、委务会议，讨论决定本部门工作的重大问题。"
-        },
-        {
-          "path": "2",
-          "quote": "各部、各委员会根据法律和国务院的行政法规、决定、命令，在本部门的权限内，发布命令、指示和规章。"
-        }
-      ]
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -7320,76 +5626,10 @@
       ],
       "status": "partial",
       "material": 102,
-      "mapped": 51,
-      "extracted": 0,
+      "mapped": 102,
+      "extracted": 93,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 5,
-          "text": "国务院设立"
-        },
-        {
-          "start": 10,
-          "end": 11,
-          "text": "对"
-        },
-        {
-          "start": 17,
-          "end": 18,
-          "text": "和"
-        },
-        {
-          "start": 24,
-          "end": 25,
-          "text": "的"
-        },
-        {
-          "start": 30,
-          "end": 31,
-          "text": "对"
-        },
-        {
-          "start": 40,
-          "end": 41,
-          "text": "和"
-        },
-        {
-          "start": 47,
-          "end": 48,
-          "text": "的"
-        },
-        {
-          "start": 53,
-          "end": 59,
-          "text": "进行审计监督"
-        },
-        {
-          "start": 61,
-          "end": 74,
-          "text": "审计机关在国务院总理领导下"
-        },
-        {
-          "start": 75,
-          "end": 90,
-          "text": "依照法律规定独立行使审计监督权"
-        },
-        {
-          "start": 91,
-          "end": 93,
-          "text": "不受"
-        },
-        {
-          "start": 104,
-          "end": 105,
-          "text": "和"
-        },
-        {
-          "start": 107,
-          "end": 110,
-          "text": "的干涉"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
@@ -7398,53 +5638,9 @@
           "start": 0,
           "end": 9,
           "text": "国务院设立审计机关"
-        },
-        {
-          "start": 10,
-          "end": 29,
-          "text": "对国务院各部门和地方各级政府的财政收支"
-        },
-        {
-          "start": 30,
-          "end": 52,
-          "text": "对国家的财政金融机构和企业事业组织的财务收支"
-        },
-        {
-          "start": 53,
-          "end": 59,
-          "text": "进行审计监督"
-        },
-        {
-          "start": 61,
-          "end": 74,
-          "text": "审计机关在国务院总理领导下"
-        },
-        {
-          "start": 75,
-          "end": 90,
-          "text": "依照法律规定独立行使审计监督权"
-        },
-        {
-          "start": 91,
-          "end": 99,
-          "text": "不受其他行政机关"
-        },
-        {
-          "start": 100,
-          "end": 110,
-          "text": "社会团体和个人的干涉"
         }
       ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "国务院设立审计机关，对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督。"
-        },
-        {
-          "path": "2",
-          "quote": "审计机关在国务院总理领导下，依照法律规定独立行使审计监督权，不受其他行政机关、社会团体和个人的干涉。"
-        }
-      ]
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -7456,75 +5652,17 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 53,
-      "mapped": 0,
-      "extracted": 0,
+      "mapped": 53,
+      "extracted": 53,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 19,
-          "text": "国务院对全国人民代表大会负责并报告工作"
-        },
-        {
-          "start": 20,
-          "end": 33,
-          "text": "在全国人民代表大会闭会期间"
-        },
-        {
-          "start": 34,
-          "end": 55,
-          "text": "对全国人民代表大会常务委员会负责并报告工作"
-        }
-      ],
-      "ambiguousSourceSpans": [
-        {
-          "start": 12,
-          "end": 14,
-          "text": "负责"
-        },
-        {
-          "start": 15,
-          "end": 19,
-          "text": "报告工作"
-        },
-        {
-          "start": 48,
-          "end": 50,
-          "text": "负责"
-        },
-        {
-          "start": 51,
-          "end": 55,
-          "text": "报告工作"
-        }
-      ],
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 19,
-          "text": "国务院对全国人民代表大会负责并报告工作"
-        },
-        {
-          "start": 20,
-          "end": 33,
-          "text": "在全国人民代表大会闭会期间"
-        },
-        {
-          "start": 34,
-          "end": 55,
-          "text": "对全国人民代表大会常务委员会负责并报告工作"
-        }
-      ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "国务院对全国人民代表大会负责并报告工作；在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作。"
-        }
-      ]
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -7538,140 +5676,17 @@
         "CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions",
         "CnLaw.Semantics.Constitution.StateInstitutions.Organizations"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 89,
-      "mapped": 14,
-      "extracted": 0,
+      "mapped": 89,
+      "extracted": 89,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 14,
-          "end": 22,
-          "text": "领导全国武装力量"
-        },
-        {
-          "start": 24,
-          "end": 38,
-          "text": "中央军事委员会由下列人员组成"
-        },
-        {
-          "start": 40,
-          "end": 42,
-          "text": "主席"
-        },
-        {
-          "start": 44,
-          "end": 50,
-          "text": "副主席若干人"
-        },
-        {
-          "start": 52,
-          "end": 57,
-          "text": "委员若干人"
-        },
-        {
-          "start": 59,
-          "end": 73,
-          "text": "中央军事委员会实行主席负责制"
-        },
-        {
-          "start": 75,
-          "end": 101,
-          "text": "中央军事委员会每届任期同全国人民代表大会每届任期相同"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "3",
-          "quote": "主席，",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "4",
-          "quote": "副主席若干人，",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "5",
-          "quote": "委员若干人。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "6",
-          "quote": "中央军事委员会实行主席负责制。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "7",
-          "quote": "中央军事委员会每届任期同全国人民代表大会每届任期相同。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 22,
-          "text": "中华人民共和国中央军事委员会领导全国武装力量"
-        },
-        {
-          "start": 24,
-          "end": 38,
-          "text": "中央军事委员会由下列人员组成"
-        },
-        {
-          "start": 40,
-          "end": 42,
-          "text": "主席"
-        },
-        {
-          "start": 44,
-          "end": 50,
-          "text": "副主席若干人"
-        },
-        {
-          "start": 52,
-          "end": 57,
-          "text": "委员若干人"
-        },
-        {
-          "start": 59,
-          "end": 73,
-          "text": "中央军事委员会实行主席负责制"
-        },
-        {
-          "start": 75,
-          "end": 101,
-          "text": "中央军事委员会每届任期同全国人民代表大会每届任期相同"
-        }
-      ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "中华人民共和国中央军事委员会领导全国武装力量。"
-        },
-        {
-          "path": "3",
-          "quote": "主席，"
-        },
-        {
-          "path": "4",
-          "quote": "副主席若干人，"
-        },
-        {
-          "path": "5",
-          "quote": "委员若干人。"
-        },
-        {
-          "path": "6",
-          "quote": "中央军事委员会实行主席负责制。"
-        },
-        {
-          "path": "7",
-          "quote": "中央军事委员会每届任期同全国人民代表大会每届任期相同。"
-        }
-      ]
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -8197,7 +6212,7 @@
     }
   ],
   "summary": {
-    "covered": 42,
+    "covered": 49,
     "total": 23249,
     "observedConclusions": 96
   }
