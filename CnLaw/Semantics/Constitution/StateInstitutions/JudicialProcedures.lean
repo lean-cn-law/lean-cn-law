@@ -197,11 +197,11 @@ example :
      methods := [.literal]
      conclusion := "少数民族聚居或多民族共同居住地区，应当用当地通用语言审理。"
      scopeNote := "两个地域情形为析取；语言通用性另核。" },
-    [(.minorityConcentrated,.conduct),(.multipleEthnicGroups,.conduct)]⟩
+    [(.minorityConcentrated,.hear),(.multipleEthnicGroups,.hear)]⟩
 
 @[legal_model] def hearingLanguagesMapping : LegalModel.EnumerationMapping hearingLanguages :=
   ⟨[("在少数民族聚居或者多民族共同居住的地区，应当用当地通用的语言进行审理",
-    [(.minorityConcentrated,.conduct),(.multipleEthnicGroups,.conduct)])],
+    [(.minorityConcentrated,.hear),(.multipleEthnicGroups,.hear)])],
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def hearingLanguagesProjection : LegalModel.EnumerationProjection hearingLanguages :=
@@ -250,5 +250,31 @@ example :
     hearingLanguageRequired .established .negated .established = .established ∧
     documentLanguageRequirement .otherDocument 1 .established .negated .established
       .established .undetermined = .undetermined := by decide
+
+/-! ## 动作与法律效果的独立语义映射 -/
+
+/-- 审理是行为，公开义务及例外是法律效果和条件，三者不可混用。 -/
+@[legal_model] def hearingAction : LegalModel (List Action) :=
+  ⟨hearingAspects.reading,[.hear]⟩
+@[legal_model] def hearingActionMapping : LegalModel.EnumerationMapping hearingAction :=
+  ⟨[("审理案件",[.hear])],by decide,by decide,by decide,by decide⟩
+@[norm_projection] def hearingActionProjection : LegalModel.EnumerationProjection hearingAction :=
+  { relation := .procedure, paragraphRelations := [.procedure],actor := "人民法院",
+    prerequisites := [],exceptions := ["法律规定的特别情况"]
+    decode := fun text => do
+      let action ← text.dropSuffix? "一律公开进行，但法律规定的特别情况除外"
+      hearingActionMapping.decode action.toString }
+
+/-- 翻译动作独立于语言障碍条件和被服务人员的角色。 -/
+@[legal_model] def translationAction : LegalModel (List Action) :=
+  ⟨translationAspects.reading,[.translate]⟩
+@[legal_model] def translationActionMapping : LegalModel.EnumerationMapping translationAction :=
+  ⟨[("应当为他们翻译",[.translate])],by decide,by decide,by decide,by decide⟩
+@[norm_projection] def translationActionProjection : LegalModel.EnumerationProjection translationAction :=
+  { relation := .duty, paragraphRelations := [.duty],actor := "人民法院和人民检察院",
+    prerequisites := ["诉讼参与人不通晓当地通用的语言文字"]
+    decode := fun text => do
+      let action ← text.dropPrefix? "为不通晓当地通用的语言文字的诉讼参与人"
+      translationActionMapping.decode ("应当为他们" ++ action.toString) }
 
 end CnLaw.Semantics.Constitution.JudicialProcedures

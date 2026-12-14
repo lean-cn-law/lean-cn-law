@@ -4028,6 +4028,14 @@ end
     CnLaw.Semantics.Constitution.JudicialProcedures.defenseRightProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures","key":["cn_01_001","2018-03-11",139,0,"1","人民法院和人民检察院对于不通晓当地通用的语言文字的诉讼参与人，应当为他们翻译。","List CnLaw.Semantics.Shared.ActionVocabulary.Action","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudicialProcedures.translationAction
+    CnLaw.Semantics.Constitution.JudicialProcedures.translationActionProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures","key":["cn_01_001","2018-03-11",130,0,"1","人民法院审理案件，除法律规定的特别情况外，一律公开进行。","List CnLaw.Organization.OrgType","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -4066,6 +4074,14 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.JudicialProcedures.hearingAspects
     CnLaw.Semantics.Constitution.JudicialProcedures.hearingAspectsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures","key":["cn_01_001","2018-03-11",130,0,"1","人民法院审理案件，除法律规定的特别情况外，一律公开进行。","List CnLaw.Semantics.Shared.ActionVocabulary.Action","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudicialProcedures.hearingAction
+    CnLaw.Semantics.Constitution.JudicialProcedures.hearingActionProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures","key":["cn_01_001","2018-03-11",130,0,"1","被告人有权获得辩护。","List CnLaw.Semantics.Constitution.JudicialProcedures.DefenseBeneficiary","enumeration"]}
@@ -4225,6 +4241,14 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.indirectSupervisionProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision","key":["cn_01_001","2018-03-11",102,0,"1","省、直辖市、设区的市的人民代表大会代表受原选举单位的监督；","List CnLaw.Semantics.Shared.ActionVocabulary.Action","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.indirectSupervisionAction
+    CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.indirectSupervisionActionProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision","key":["cn_01_001","2018-03-11",102,0,"1","县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表受选民的监督。","List CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.Supervisor","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -4241,6 +4265,14 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.directSupervisionProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision","key":["cn_01_001","2018-03-11",102,0,"2","地方各级人民代表大会代表的选举单位和选民有权依照法律规定的程序罢免由他们选出的代表。","List CnLaw.Semantics.Shared.ActionVocabulary.Action","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.removalAction
+    CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.removalActionProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision","key":["cn_01_001","2018-03-11",102,0,"2","地方各级人民代表大会代表的选举单位和选民有权依照法律规定的程序罢免由他们选出的代表。","List CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.RemovalCondition","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -4255,6 +4287,14 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.indirectSupervisor
     CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.indirectSupervisorProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision","key":["cn_01_001","2018-03-11",102,0,"1","县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表受选民的监督。","List CnLaw.Semantics.Shared.ActionVocabulary.Action","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.directSupervisionAction
+    CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.directSupervisionActionProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision","key":["cn_01_001","2018-03-11",102,0,"2","地方各级人民代表大会代表的选举单位和选民有权依照法律规定的程序罢免由他们选出的代表。","List CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.Supervisor","enumeration"]}

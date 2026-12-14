@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers
 
 /-!
@@ -124,5 +125,39 @@ open CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers
 example :
     removalAuthority .county .originalElectingUnit .established .established = .undetermined ∧
     removalAuthority .county .electors .established .undetermined = .undetermined := by decide
+
+/-! ## 动作语义的显式共享映射
+
+监督的行为方为原选举单位或选民，代表是被监督方；上面的监督对象模型
+不代替动作语义。罢免是另一行为，须核其独立程序。
+-/
+open CnLaw.Semantics.Shared.ActionVocabulary (Action)
+
+@[legal_model] def indirectSupervisionAction : LegalModel (List Action) :=
+  ⟨indirectSupervisor.reading,[.supervise]⟩
+@[legal_model] def indirectSupervisionActionMapping : LegalModel.EnumerationMapping indirectSupervisionAction :=
+  ⟨[("受原选举单位的监督",[.supervise])],by decide,by decide,by decide,by decide⟩
+@[norm_projection] def indirectSupervisionActionProjection : LegalModel.EnumerationProjection indirectSupervisionAction :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "省、直辖市、设区的市的人民代表大会代表"
+    prerequisites := [],decode := indirectSupervisionActionMapping.decode }
+
+@[legal_model] def directSupervisionAction : LegalModel (List Action) :=
+  ⟨directSupervisor.reading,[.supervise]⟩
+@[legal_model] def directSupervisionActionMapping : LegalModel.EnumerationMapping directSupervisionAction :=
+  ⟨[("受选民的监督",[.supervise])],by decide,by decide,by decide,by decide⟩
+@[norm_projection] def directSupervisionActionProjection : LegalModel.EnumerationProjection directSupervisionAction :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表"
+    prerequisites := [],decode := directSupervisionActionMapping.decode }
+
+@[legal_model] def removalAction : LegalModel (List Action) :=
+  ⟨removalConditions.reading,[.remove]⟩
+@[legal_model] def removalActionMapping : LegalModel.EnumerationMapping removalAction :=
+  ⟨[("罢免由他们选出的代表",[.remove])],by decide,by decide,by decide,by decide⟩
+@[norm_projection] def removalActionProjection : LegalModel.EnumerationProjection removalAction :=
+  { relation := .authority, paragraphRelations := [.authority],
+    actor := "地方各级人民代表大会代表的选举单位和选民", prerequisites := []
+    decode := fun text => do
+      let rest ← text.dropPrefix? "依照法律规定的程序"
+      removalActionMapping.decode rest.toString }
 
 end CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision
