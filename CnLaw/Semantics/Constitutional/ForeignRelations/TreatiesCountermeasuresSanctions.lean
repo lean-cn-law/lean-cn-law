@@ -38,7 +38,7 @@ open CnLaw.Organization
   decide (effectiveDay ≤ queryDay)
 
 @[legal_source] def art45p1 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_02_051", "2023-07-01", ⟨45, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_051", "2023-07-01", 45, "1"⟩
   quotation := "本法自2023年7月1日起施行。"
 
 @[legal_model] def effectiveDateModelBinding : CnLaw.LegalModel (Nat → Bool) :=
@@ -60,11 +60,11 @@ theorem not_in_force_before_effective_day (queryDay : Nat) (h : queryDay < 20230
 /-! ## 第30条、第31条：条约和协定的缔结、参加与实施适用底线 -/
 
 @[legal_source] def art30p1 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_02_051", "2023-07-01", ⟨30, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_051", "2023-07-01", 30, "1"⟩
   quotation := "国家依照宪法和法律缔结或者参加条约和协定，善意履行有关条约和协定规定的义务。"
 
 @[legal_source] def art30p2 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_02_051", "2023-07-01", ⟨30, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_051", "2023-07-01", 30, "2"⟩
   quotation := "国家缔结或者参加的条约和协定不得同宪法相抵触。"
 
 /-- 第30条缔结或参加条约和协定的合法与合宪边界：须依照宪法和法律且不同宪法相抵触。 -/
@@ -90,11 +90,11 @@ theorem not_in_force_before_effective_day (queryDay : Nat) (h : queryDay < 20230
   deriving DecidableEq, Repr
 
 @[legal_source] def art31p1 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_02_051", "2023-07-01", ⟨31, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_051", "2023-07-01", 31, "1"⟩
   quotation := "国家采取适当措施实施和适用条约和协定。"
 
 @[legal_source] def art31p2 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_02_051", "2023-07-01", ⟨31, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_051", "2023-07-01", 31, "2"⟩
   quotation := "条约和协定的实施和适用不得损害国家主权、安全和社会公共利益。"
 
 /-- 第31条第2款明列的三项保护利益列表。 -/
@@ -168,15 +168,15 @@ theorem treaty_valid_conclusion_still_barred_by_implementation_harm
 /-! ## 第33条：反制和限制措施及其最终决定效力 -/
 
 @[legal_source] def art33p1 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_02_051", "2023-07-01", ⟨33, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_051", "2023-07-01", 33, "1"⟩
   quotation := "对于违反国际法和国际关系基本准则，危害中华人民共和国主权、安全、发展利益的行为，中华人民共和国有权采取相应反制和限制措施。"
 
 @[legal_source] def art33p2 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_02_051", "2023-07-01", ⟨33, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_051", "2023-07-01", 33, "2"⟩
   quotation := "国务院及其部门制定必要的行政法规、部门规章，建立相应工作制度和机制，加强部门协同配合，确定和实施有关反制和限制措施。"
 
 @[legal_source] def art33p3 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_02_051", "2023-07-01", ⟨33, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_02_051", "2023-07-01", 33, "3"⟩
   quotation := "依据本条第一款、第二款作出的决定为最终决定。"
 
 /-- 第33条第1款明列受危害的三类国家核心利益。 -/
@@ -367,15 +367,15 @@ theorem unauthorized_body_not_final (trigger pursuant : FactStatus) :
 /-! ## 第35条：联合国安全理事会第七章制裁决议的国内执行 -/
 
 @[legal_source] def art35p1 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_02_051", "2023-07-01", ⟨35, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_051", "2023-07-01", 35, "1"⟩
   quotation := "国家采取措施执行联合国安全理事会根据联合国宪章第七章作出的具有约束力的制裁决议和相关措施。"
 
 @[legal_source] def art35p2 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_02_051", "2023-07-01", ⟨35, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_051", "2023-07-01", 35, "2"⟩
   quotation := "对前款所述制裁决议和措施的执行，由外交部发出通知并予公告。国家有关部门和省、自治区、直辖市人民政府在各自职权范围内采取措施予以执行。"
 
 @[legal_source] def art35p3 : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_02_051", "2023-07-01", ⟨35, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_02_051", "2023-07-01", 35, "3"⟩
   quotation := "在中国境内的组织和个人应当遵守外交部公告内容和各部门、各地区有关措施，不得从事违反上述制裁决议和措施的行为。"
 
 /-- 第35条第1款启动国内执行机制的三项合取前提：安理会作出、依据联合国宪章第七章、具有约束力的制裁决议或相关措施。 -/
