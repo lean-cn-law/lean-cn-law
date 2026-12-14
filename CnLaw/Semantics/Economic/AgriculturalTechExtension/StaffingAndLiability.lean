@@ -49,7 +49,7 @@ private theorem fact_or_eq_established_iff (a b : FactStatus) :
   deriving DecidableEq, Repr
 
 @[legal_source] def art13p2Text : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_014", "2024-04-26", ⟨13, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_05_014", "2024-04-26", 13, "2"⟩
   quotation := "国家农业技术推广机构的岗位设置应当以专业技术岗位为主。乡镇国家农业技术推广机构的岗位应当全部为专业技术岗位，县级国家农业技术推广机构的专业技术岗位不得低于机构岗位总量的百分之八十，其他国家农业技术推广机构的专业技术岗位不得低于机构岗位总量的百分之七十。"
 
 /-- 第13条第2款明列的三类机构层级清单。 -/
@@ -174,7 +174,7 @@ example :
   deriving DecidableEq, Repr
 
 @[legal_source] def art14p2Text : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_014", "2024-04-26", ⟨14, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_05_014", "2024-04-26", 14, "2"⟩
   quotation := "国家农业技术推广机构聘用的新进专业技术人员，应当具有大专以上有关专业学历，并通过县级以上人民政府有关部门组织的专业技术水平考核。自治县、民族乡和国家确定的连片特困地区，经省、自治区、直辖市人民政府有关部门批准，可以聘用具有中专有关专业学历的人员或者其他具有相应专业技术水平的人员。"
 
 /-- 第14条第2款明列的三类特殊地区清单。 -/
@@ -284,11 +284,11 @@ example :
 /-! ## 三、第21条、第36条、第22条第3款、第37条：三性试验、自愿原则与赔偿责任 -/
 
 @[legal_source] def art21Text : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_014", "2024-04-26", ⟨21, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_014", "2024-04-26", 21, "1"⟩
   quotation := "向农业劳动者和农业生产经营组织推广的农业技术，必须在推广地区经过试验证明具有先进性、适用性和安全性。"
 
 @[legal_source] def art36Text : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_014", "2024-04-26", ⟨36, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_014", "2024-04-26", 36, "1"⟩
   quotation := "违反本法规定，向农业劳动者、农业生产经营组织推广未经试验证明具有先进性、适用性或者安全性的农业技术，造成损失的，应当承担赔偿责任。"
 
 /-- 第21条：推广农业技术前在推广地区经试验证明同时具备先进性、适用性与安全性。 -/
@@ -337,11 +337,11 @@ theorem missing_safety_alone_triggers_compensation :
   decide
 
 @[legal_source] def art22p3Text : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_014", "2024-04-26", ⟨22, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_05_014", "2024-04-26", 22, "3"⟩
   quotation := "农业劳动者和农业生产经营组织根据自愿的原则应用农业技术，任何单位或者个人不得强迫。"
 
 @[legal_source] def art37Text : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_014", "2024-04-26", ⟨37, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_014", "2024-04-26", 37, "1"⟩
   quotation := "违反本法规定，强迫农业劳动者、农业生产经营组织应用农业技术，造成损失的，依法承担赔偿责任。"
 
 /-- 第22条第3款、第37条：强迫农业劳动者或农业生产经营组织应用农业技术致损的赔偿责任。 -/
@@ -395,11 +395,11 @@ example :
   deriving DecidableEq, Repr
 
 @[legal_source] def art24p1Text : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_014", "2024-04-26", ⟨24, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_014", "2024-04-26", 24, "1"⟩
   quotation := "各级国家农业技术推广机构应当认真履行本法第十一条规定的公益性职责，向农业劳动者和农业生产经营组织推广农业技术，实行无偿服务。"
 
 @[legal_source] def art24p2Text : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_014", "2024-04-26", ⟨24, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_05_014", "2024-04-26", 24, "2"⟩
   quotation := "国家农业技术推广机构以外的单位及科技人员以技术转让、技术服务、技术承包、技术咨询和技术入股等形式提供农业技术的，可以实行有偿服务，其合法收入和植物新品种、农业技术专利等知识产权受法律保护。进行农业技术转让、技术服务、技术承包、技术咨询和技术入股，当事人各方应当订立合同，约定各自的权利和义务。"
 
 /-- 第24条第2款明列的五类有偿服务形式清单。 -/
@@ -462,11 +462,11 @@ theorem non_state_listed_form_may_charge_and_must_contract (f : PaidServiceForm)
 /-! ## 五、第28条第4款、第38条：截留或挪用推广资金的禁止与非公职人员责任衔接空白 -/
 
 @[legal_source] def art28p4Text : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_014", "2024-04-26", ⟨28, 0⟩, "4"⟩
+  provision := ⟨.registered "cn_05_014", "2024-04-26", 28, "4"⟩
   quotation := "任何单位或者个人不得截留或者挪用用于农业技术推广的资金。"
 
 @[legal_source] def art38Text : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_014", "2024-04-26", ⟨38, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_014", "2024-04-26", 38, "1"⟩
   quotation := "违反本法规定，截留或者挪用用于农业技术推广的资金的，对直接负责的主管人员和其他直接责任人员依法给予处分；构成犯罪的，依法追究刑事责任。"
 
 /-- 第28条第4款：是否违反禁止截留、挪用农业技术推广资金的义务（义务主体为任何单位或个人）。 -/
