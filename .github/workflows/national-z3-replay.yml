@@ -11,19 +11,22 @@ permissions:
 jobs:
   replay:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Prepare diagnostics
+        timeout-minutes: 1
         run: mkdir -p "$RUNNER_TEMP/national-z3-replay"
 
       - name: Checkout repository
         id: checkout
+        timeout-minutes: 5
         uses: actions/checkout@v5
         with:
           persist-credentials: false
 
       - name: Set up Python
         id: python
+        timeout-minutes: 5
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -65,6 +68,7 @@ jobs:
 
       - name: Summarize replay
         if: ${{ always() }}
+        timeout-minutes: 1
         shell: bash
         env:
           CHECKOUT: ${{ steps.checkout.outcome }}
@@ -91,6 +95,7 @@ jobs:
 
       - name: Upload failure diagnostics
         if: ${{ failure() }}
+        timeout-minutes: 5
         uses: actions/upload-artifact@v6
         with:
           name: national-z3-replay-diagnostics
