@@ -14,7 +14,7 @@ namespace CnLaw.Semantics.TCM.Advertising
 open CnLaw CnLaw.Organization
 
 @[legal_source] def art19 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_063", "2017-07-01", ⟨19, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_063", "2017-07-01", 19, "1"⟩
   quotation := "医疗机构发布中医医疗广告，应当经所在地省、自治区、直辖市人民政府中医药主管部门审查批准；未经审查批准，不得发布。发布的中医医疗广告内容应当与经审查批准的内容相符合，并符合《中华人民共和国广告法》的有关规定。"
 
 /-- 核验的是所在地省级中医药主管部门的批准。只有已批准才比较内容。 -/
@@ -58,7 +58,7 @@ example :
     compliant .unknown .negated = .negated := by decide
 
 @[legal_source] def art57p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_063", "2017-07-01", ⟨57, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_063", "2017-07-01", 57, "1"⟩
   quotation := "违反本法规定，发布的中医医疗广告内容与经审查批准的内容不相符的，由原审查部门撤销该广告的审查批准文件，一年内不受理该医疗机构的广告审查申请。"
 
 /-- 两条明示的批准与内容比对情形。已获批但比对未定仍可输入，不列作法定词项。 -/
@@ -136,7 +136,7 @@ theorem missing_period (p : FactStatus) (r : Review) (s : FactStatus) :
   cases revoke p r <;> cases s <;> decide
 
 @[legal_source] def art57p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_063", "2017-07-01", ⟨57, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_063", "2017-07-01", 57, "2"⟩
   quotation := "违反本法规定，发布中医医疗广告有前款规定以外违法行为的，依照《中华人民共和国广告法》的规定给予处罚。"
 
 /-- other 指除未获批和内容不符之外另经核定的违法行为。 -/
