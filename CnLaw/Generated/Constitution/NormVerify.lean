@@ -35,7 +35,9 @@ import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPowers
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousLegislation
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.HistoricalOrganization
@@ -158,7 +160,21 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",115,0,"1","自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPowers"],"spans":[[16,38],[39,68],[69,90]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",118,0,"1","民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"],"spans":[[21,39]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",119,0,"1","民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"],"spans":[[20,22],[23,25],[29,31],[32,36],[37,49],[50,59]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",117,0,"1","民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"],"spans":[[12,22],[62,69]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",118,0,"2","国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"],"spans":[[24,35]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",116,0,"1","民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousLegislation"],"spans":[[60,79],[98,122],[123,140]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",120,0,"1","民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration"],"spans":[[50,54]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",122,0,"1","国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration"],"spans":[[3,5],[6,8],[9,14]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",122,0,"2","国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration"],"spans":[[20,24],[25,31],[32,36]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",99,0,"1","地方各级人民代表大会在本行政区域内，保证宪法、法律、行政法规的遵守和执行；依照法律规定的权限，通过和发布决议，审查和决定地方的经济建设、文化建设和公共事业建设的计划。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"],"spans":[[18,36],[47,54],[55,82]],"unmappedClauses":[]}
 
@@ -3715,6 +3731,46 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.functionsProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture","key":["cn_01_001","2018-03-11",118,0,"1","民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。","List CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyBinding
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture","key":["cn_01_001","2018-03-11",119,0,"1","民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。","List CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureBinding
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture","key":["cn_01_001","2018-03-11",117,0,"1","民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。","List CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueBinding
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture","key":["cn_01_001","2018-03-11",118,0,"2","国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。","List CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestBinding
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture","key":["cn_01_001","2018-03-11",117,0,"1","民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。","List CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalBinding
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousLegislation","key":["cn_01_001","2018-03-11",116,0,"1","民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。","List (CnLaw.Organization.OrgRef × CnLaw.Semantics.Shared.ActionVocabulary.Action)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -3737,6 +3793,30 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.regionalProcedure
     CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.regionalProcedureProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration","key":["cn_01_001","2018-03-11",120,0,"1","民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队。","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.publicSecurityForceBinding
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.publicSecurityForceProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration","key":["cn_01_001","2018-03-11",122,0,"2","国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。","List CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.Trainee","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.traineesBinding
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.traineesProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration","key":["cn_01_001","2018-03-11",122,0,"1","国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。","List CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.SupportMeans","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.supportMeansBinding
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.supportMeansProjection
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -4357,6 +4437,156 @@ end
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyHistoricalTexts 0 "第一百一十八条　")
+    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyHistoricalTexts 1 "第一百一十八条　")
+    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyHistoricalTexts 2 "第一百一十八条　")
+    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyHistoricalTexts 3 "第一百一十八条　")
+    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyHistoricalTexts 4 "第一百一十八条 ")
+    "第一百一十八条 民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyHistoricalTexts 5 "第一百一十八条　")
+    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalHistoricalTexts 0 "第一百一十七条　")
+    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalHistoricalTexts 1 "第一百一十七条　")
+    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalHistoricalTexts 2 "第一百一十七条　")
+    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalHistoricalTexts 3 "第一百一十七条　")
+    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalHistoricalTexts 4 "第一百一十七条 ")
+    "第一百一十七条 民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalHistoricalTexts 5 "第一百一十七条　")
+    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureHistoricalTexts 0 "第一百一十九条　")
+    "第一百一十九条　民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureHistoricalTexts 1 "第一百一十九条　")
+    "第一百一十九条　民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureHistoricalTexts 2 "第一百一十九条　")
+    "第一百一十九条　民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureHistoricalTexts 3 "第一百一十九条　")
+    "第一百一十九条　民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureHistoricalTexts 4 "第一百一十九条 ")
+    "第一百一十九条 民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureHistoricalTexts 5 "第一百一十九条　")
+    "第一百一十九条　民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestHistoricalTexts 0 "第一百一十八条　")
+    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestHistoricalTexts 1 "第一百一十八条　")
+    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestHistoricalTexts 2 "第一百一十八条　")
+    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestHistoricalTexts 3 "第一百一十八条　")
+    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestHistoricalTexts 4 "第一百一十八条 ")
+    "第一百一十八条 民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestHistoricalTexts 5 "第一百一十八条　")
+    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueHistoricalTexts 0 "第一百一十七条　")
+    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueHistoricalTexts 1 "第一百一十七条　")
+    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueHistoricalTexts 2 "第一百一十七条　")
+    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueHistoricalTexts 3 "第一百一十七条　")
+    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueHistoricalTexts 4 "第一百一十七条 ")
+    "第一百一十七条 民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueHistoricalTexts 5 "第一百一十七条　")
+    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
     (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.ordinanceVersionsHistoricalTexts 0 "第一百一十六条　")
     "第一百一十六条　民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。")
 
@@ -4384,6 +4614,126 @@ end
   (CnLawNormVerify.historicalQuotationRegressions
     (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.ordinanceVersionsHistoricalTexts 5 "第一百一十六条　")
     "第一百一十六条　民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.languageUseHistoricalTexts 0 "第一百二十一条　")
+    "第一百二十一条　民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.languageUseHistoricalTexts 1 "第一百二十一条　")
+    "第一百二十一条　民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.languageUseHistoricalTexts 2 "第一百二十一条　")
+    "第一百二十一条　民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.languageUseHistoricalTexts 3 "第一百二十一条　")
+    "第一百二十一条　民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.languageUseHistoricalTexts 4 "第一百二十一条 ")
+    "第一百二十一条 民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.languageUseHistoricalTexts 5 "第一百二十一条　")
+    "第一百二十一条　民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.publicSecurityForceHistoricalTexts 0 "第一百二十条　")
+    "第一百二十条　民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.publicSecurityForceHistoricalTexts 1 "第一百二十条　")
+    "第一百二十条　民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.publicSecurityForceHistoricalTexts 2 "第一百二十条　")
+    "第一百二十条　民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.publicSecurityForceHistoricalTexts 3 "第一百二十条　")
+    "第一百二十条　民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.publicSecurityForceHistoricalTexts 4 "第一百二十条 ")
+    "第一百二十条 民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.publicSecurityForceHistoricalTexts 5 "第一百二十条　")
+    "第一百二十条　民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.supportMeansHistoricalTexts 0 "第一百二十二条　")
+    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.supportMeansHistoricalTexts 1 "第一百二十二条　")
+    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.supportMeansHistoricalTexts 2 "第一百二十二条　")
+    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.supportMeansHistoricalTexts 3 "第一百二十二条　")
+    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.supportMeansHistoricalTexts 4 "第一百二十二条 ")
+    "第一百二十二条 国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.supportMeansHistoricalTexts 5 "第一百二十二条　")
+    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.traineesHistoricalTexts 0 "第一百二十二条　")
+    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.traineesHistoricalTexts 1 "第一百二十二条　")
+    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.traineesHistoricalTexts 2 "第一百二十二条　")
+    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.traineesHistoricalTexts 3 "第一百二十二条　")
+    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.traineesHistoricalTexts 4 "第一百二十二条 ")
+    "第一百二十二条 国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.traineesHistoricalTexts 5 "第一百二十二条　")
+    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.historicalQuotationRegressions
