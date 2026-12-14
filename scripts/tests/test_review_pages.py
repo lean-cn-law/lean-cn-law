@@ -17,6 +17,22 @@ class ReviewTests(unittest.TestCase):
     def setUpClass(cls):
         cls.data = review.collect()
 
+    def test_source_link_uses_live_section_after_block_comment(self):
+        rel = Path("CnLawNational/S/Economic/S038.lean")
+        source = (review.ROOT / rel).read_text(encoding="utf-8")
+        live = next(line for line in source.splitlines() if line.startswith("def s_35 "))
+        stale = live.replace('.md", 1, 0,', '.md", 99, 0,')
+        self.assertNotEqual(stale, live)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / rel
+            path.parent.mkdir(parents=True)
+            path.write_text(source, encoding="utf-8")
+            expected = review.source_locations(root)
+            self.assertTrue(expected["cn_05_038", "35"].endswith("#L1"))
+            path.write_text(source.replace(live, f"/-\n{stale}\n-/ {live}"), encoding="utf-8")
+            self.assertEqual(review.source_locations(root), expected)
+
     def test_every_endpoint_and_sample(self):
         pairs = self.data["groups"][1]
         self.assertGreaterEqual(len(pairs), 2079)
