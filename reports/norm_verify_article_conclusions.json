@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "a534e9e7255466bcb94c1ffec0fee0cdd903e9b8",
-  "inputFingerprint": "a0eabc3287bda85be47ccf0208b1b762a6ac45b8b1574528863f01a613764611",
+  "revision": "827adec5f5cc7e0bcc08319dd5d1d9f252dfba85",
+  "inputFingerprint": "075002f3a2cb0f1b2589d583980749a8bfdb9c7eb67946f2d9858b9b3c5ac7ab",
   "selection": "discovered",
   "articles": [
     {
@@ -11,10 +11,14 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"
+      ],
       "status": "sourceUnavailable",
       "material": 0,
       "mapped": 0,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": false
     },
     {
       "law": "cn_01_001",
@@ -23,10 +27,86 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"
+      ],
       "status": "partial",
       "material": 96,
       "mapped": 5,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 15,
+          "text": "中华人民共和国是工人阶级领导的"
+        },
+        {
+          "start": 16,
+          "end": 38,
+          "text": "以工农联盟为基础的人民民主专政的社会主义国家"
+        },
+        {
+          "start": 40,
+          "end": 59,
+          "text": "社会主义制度是中华人民共和国的根本制度"
+        },
+        {
+          "start": 65,
+          "end": 82,
+          "text": "领导是中国特色社会主义最本质的特征"
+        },
+        {
+          "start": 83,
+          "end": 101,
+          "text": "禁止任何组织或者个人破坏社会主义制度"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 15,
+          "text": "中华人民共和国是工人阶级领导的"
+        },
+        {
+          "start": 16,
+          "end": 38,
+          "text": "以工农联盟为基础的人民民主专政的社会主义国家"
+        },
+        {
+          "start": 40,
+          "end": 59,
+          "text": "社会主义制度是中华人民共和国的根本制度"
+        },
+        {
+          "start": 60,
+          "end": 82,
+          "text": "中国共产党领导是中国特色社会主义最本质的特征"
+        },
+        {
+          "start": 83,
+          "end": 101,
+          "text": "禁止任何组织或者个人破坏社会主义制度"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。"
+        },
+        {
+          "path": "2",
+          "quote": "社会主义制度是中华人民共和国的根本制度。"
+        },
+        {
+          "path": "2",
+          "quote": "中国共产党领导是中国特色社会主义最本质的特征。"
+        },
+        {
+          "path": "2",
+          "quote": "禁止任何组织或者个人破坏社会主义制度。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -35,10 +115,153 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation"
+      ],
       "status": "partial",
       "material": 150,
       "mapped": 87,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 5,
+          "end": 13,
+          "text": "的人民代表大会和"
+        },
+        {
+          "start": 22,
+          "end": 25,
+          "text": "在不同"
+        },
+        {
+          "start": 35,
+          "end": 42,
+          "text": "相抵触的前提下"
+        },
+        {
+          "start": 43,
+          "end": 52,
+          "text": "可以制定地方性法规"
+        },
+        {
+          "start": 75,
+          "end": 83,
+          "text": "的人民代表大会和"
+        },
+        {
+          "start": 92,
+          "end": 95,
+          "text": "在不同"
+        },
+        {
+          "start": 98,
+          "end": 100,
+          "text": "法律"
+        },
+        {
+          "start": 105,
+          "end": 106,
+          "text": "和"
+        },
+        {
+          "start": 118,
+          "end": 125,
+          "text": "相抵触的前提下"
+        },
+        {
+          "start": 126,
+          "end": 141,
+          "text": "可以依照法律规定制定地方性法规"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 1,
+          "text": "省"
+        },
+        {
+          "start": 2,
+          "end": 21,
+          "text": "直辖市的人民代表大会和它们的常务委员会"
+        },
+        {
+          "start": 22,
+          "end": 27,
+          "text": "在不同宪法"
+        },
+        {
+          "start": 28,
+          "end": 30,
+          "text": "法律"
+        },
+        {
+          "start": 31,
+          "end": 42,
+          "text": "行政法规相抵触的前提下"
+        },
+        {
+          "start": 43,
+          "end": 52,
+          "text": "可以制定地方性法规"
+        },
+        {
+          "start": 53,
+          "end": 69,
+          "text": "报全国人民代表大会常务委员会备案"
+        },
+        {
+          "start": 71,
+          "end": 91,
+          "text": "设区的市的人民代表大会和它们的常务委员会"
+        },
+        {
+          "start": 92,
+          "end": 97,
+          "text": "在不同宪法"
+        },
+        {
+          "start": 98,
+          "end": 100,
+          "text": "法律"
+        },
+        {
+          "start": 101,
+          "end": 108,
+          "text": "行政法规和本省"
+        },
+        {
+          "start": 109,
+          "end": 125,
+          "text": "自治区的地方性法规相抵触的前提下"
+        },
+        {
+          "start": 126,
+          "end": 141,
+          "text": "可以依照法律规定制定地方性法规"
+        },
+        {
+          "start": 142,
+          "end": 145,
+          "text": "报本省"
+        },
+        {
+          "start": 146,
+          "end": 165,
+          "text": "自治区人民代表大会常务委员会批准后施行"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "省、直辖市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规相抵触的前提下，可以制定地方性法规，报全国人民代表大会常务委员会备案。"
+        },
+        {
+          "path": "2",
+          "quote": "设区的市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下，可以依照法律规定制定地方性法规，报本省、自治区人民代表大会常务委员会批准后施行。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -47,10 +270,58 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel"
+      ],
       "status": "partial",
       "material": 157,
       "mapped": 104,
-      "extracted": 157
+      "extracted": 157,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 12,
+          "text": "地方各级人民代表大会分别"
+        },
+        {
+          "start": 14,
+          "end": 18,
+          "text": "并且有权"
+        },
+        {
+          "start": 20,
+          "end": 27,
+          "text": "本级人民政府的"
+        },
+        {
+          "start": 70,
+          "end": 75,
+          "text": "县级以上的"
+        },
+        {
+          "start": 85,
+          "end": 93,
+          "text": "选举并且有权罢免"
+        },
+        {
+          "start": 111,
+          "end": 112,
+          "text": "和"
+        },
+        {
+          "start": 123,
+          "end": 137,
+          "text": "选出或者罢免人民检察院检察长"
+        },
+        {
+          "start": 138,
+          "end": 140,
+          "text": "须报"
+        }
+      ],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -59,10 +330,102 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"
+      ],
       "status": "partial",
       "material": 144,
       "mapped": 20,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 20,
+          "end": 23,
+          "text": "由主任"
+        },
+        {
+          "start": 24,
+          "end": 38,
+          "text": "副主任若干人和委员若干人组成"
+        },
+        {
+          "start": 39,
+          "end": 55,
+          "text": "对本级人民代表大会负责并报告工作"
+        },
+        {
+          "start": 57,
+          "end": 97,
+          "text": "县级以上的地方各级人民代表大会选举并有权罢免本级人民代表大会常务委员会的组成人员"
+        },
+        {
+          "start": 99,
+          "end": 134,
+          "text": "县级以上的地方各级人民代表大会常务委员会的组成人员不得担任国家行政机关"
+        },
+        {
+          "start": 135,
+          "end": 139,
+          "text": "监察机关"
+        },
+        {
+          "start": 140,
+          "end": 152,
+          "text": "审判机关和检察机关的职务"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 23,
+          "text": "县级以上的地方各级人民代表大会常务委员会由主任"
+        },
+        {
+          "start": 24,
+          "end": 38,
+          "text": "副主任若干人和委员若干人组成"
+        },
+        {
+          "start": 39,
+          "end": 55,
+          "text": "对本级人民代表大会负责并报告工作"
+        },
+        {
+          "start": 57,
+          "end": 97,
+          "text": "县级以上的地方各级人民代表大会选举并有权罢免本级人民代表大会常务委员会的组成人员"
+        },
+        {
+          "start": 99,
+          "end": 134,
+          "text": "县级以上的地方各级人民代表大会常务委员会的组成人员不得担任国家行政机关"
+        },
+        {
+          "start": 135,
+          "end": 139,
+          "text": "监察机关"
+        },
+        {
+          "start": 140,
+          "end": 152,
+          "text": "审判机关和检察机关的职务"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。"
+        },
+        {
+          "path": "2",
+          "quote": "县级以上的地方各级人民代表大会选举并有权罢免本级人民代表大会常务委员会的组成人员。"
+        },
+        {
+          "path": "3",
+          "quote": "县级以上的地方各级人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -71,10 +434,38 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
-      "status": "partial",
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentStatus",
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.HistoricalOrganization",
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"
+      ],
+      "status": "complete",
       "material": 60,
-      "mapped": 8,
-      "extracted": 0
+      "mapped": 60,
+      "extracted": 60,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_01_001",
+      "edition": "2018-03-11",
+      "article": 106,
+      "suffix": 0,
+      "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentStatus"
+      ],
+      "status": "complete",
+      "material": 27,
+      "mapped": 27,
+      "extracted": 27,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -83,10 +474,58 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"
+      ],
       "status": "partial",
       "material": 59,
       "mapped": 8,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 19,
+          "text": "县级以上的地方各级人民政府设立审计机关"
+        },
+        {
+          "start": 28,
+          "end": 43,
+          "text": "依照法律规定独立行使审计监督权"
+        },
+        {
+          "start": 44,
+          "end": 61,
+          "text": "对本级人民政府和上一级审计机关负责"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 19,
+          "text": "县级以上的地方各级人民政府设立审计机关"
+        },
+        {
+          "start": 20,
+          "end": 43,
+          "text": "地方各级审计机关依照法律规定独立行使审计监督权"
+        },
+        {
+          "start": 44,
+          "end": 61,
+          "text": "对本级人民政府和上一级审计机关负责"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "县级以上的地方各级人民政府设立审计机关。"
+        },
+        {
+          "path": "1",
+          "quote": "地方各级审计机关依照法律规定独立行使审计监督权，对本级人民政府和上一级审计机关负责。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -95,10 +534,64 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization",
+        "CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations"
+      ],
       "status": "partial",
-      "material": 179,
+      "material": 165,
       "mapped": 84,
-      "extracted": 165
+      "extracted": 165,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 28,
+          "text": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是"
+        },
+        {
+          "start": 38,
+          "end": 43,
+          "text": "居民委员会"
+        },
+        {
+          "start": 44,
+          "end": 52,
+          "text": "村民委员会的主任"
+        },
+        {
+          "start": 56,
+          "end": 64,
+          "text": "和委员由居民选举"
+        },
+        {
+          "start": 65,
+          "end": 70,
+          "text": "居民委员会"
+        },
+        {
+          "start": 71,
+          "end": 77,
+          "text": "村民委员会同"
+        },
+        {
+          "start": 81,
+          "end": 91,
+          "text": "的相互关系由法律规定"
+        },
+        {
+          "start": 93,
+          "end": 98,
+          "text": "居民委员会"
+        },
+        {
+          "start": 99,
+          "end": 105,
+          "text": "村民委员会设"
+        }
+      ],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -107,10 +600,17 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
-      "status": "partial",
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"
+      ],
+      "status": "complete",
       "material": 33,
-      "mapped": 0,
-      "extracted": 0
+      "mapped": 33,
+      "extracted": 33,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -119,10 +619,89 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation"
+      ],
       "status": "partial",
       "material": 102,
       "mapped": 3,
-      "extracted": 46
+      "extracted": 46,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 3,
+          "text": "自治区"
+        },
+        {
+          "start": 4,
+          "end": 7,
+          "text": "自治州"
+        },
+        {
+          "start": 8,
+          "end": 19,
+          "text": "自治县的人民代表大会中"
+        },
+        {
+          "start": 20,
+          "end": 34,
+          "text": "除实行区域自治的民族的代表外"
+        },
+        {
+          "start": 35,
+          "end": 60,
+          "text": "其他居住在本行政区域内的民族也应当有适当名额的代表"
+        },
+        {
+          "start": 62,
+          "end": 65,
+          "text": "自治区"
+        },
+        {
+          "start": 66,
+          "end": 69,
+          "text": "自治州"
+        },
+        {
+          "start": 70,
+          "end": 107,
+          "text": "自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 3,
+          "text": "自治区"
+        },
+        {
+          "start": 4,
+          "end": 7,
+          "text": "自治州"
+        },
+        {
+          "start": 8,
+          "end": 19,
+          "text": "自治县的人民代表大会中"
+        },
+        {
+          "start": 20,
+          "end": 34,
+          "text": "除实行区域自治的民族的代表外"
+        },
+        {
+          "start": 35,
+          "end": 60,
+          "text": "其他居住在本行政区域内的民族也应当有适当名额的代表"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -131,10 +710,23 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation"
+      ],
       "status": "partial",
       "material": 30,
       "mapped": 15,
-      "extracted": 30
+      "extracted": 30,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 17,
+          "end": 32,
+          "text": "由实行区域自治的民族的公民担任"
+        }
+      ],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -143,10 +735,33 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPowers"
+      ],
       "status": "partial",
       "material": 84,
       "mapped": 70,
-      "extracted": 84
+      "extracted": 84,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 3,
+          "text": "自治区"
+        },
+        {
+          "start": 4,
+          "end": 7,
+          "text": "自治州"
+        },
+        {
+          "start": 8,
+          "end": 16,
+          "text": "自治县的自治机关"
+        }
+      ],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -155,10 +770,48 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousLegislation"
+      ],
       "status": "partial",
       "material": 132,
       "mapped": 60,
-      "extracted": 132
+      "extracted": 132,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 24,
+          "text": "民族自治地方的人民代表大会有权依照当地民族的政治"
+        },
+        {
+          "start": 25,
+          "end": 33,
+          "text": "经济和文化的特点"
+        },
+        {
+          "start": 34,
+          "end": 45,
+          "text": "制定自治条例和单行条例"
+        },
+        {
+          "start": 46,
+          "end": 59,
+          "text": "自治区的自治条例和单行条例"
+        },
+        {
+          "start": 80,
+          "end": 83,
+          "text": "自治州"
+        },
+        {
+          "start": 84,
+          "end": 97,
+          "text": "自治县的自治条例和单行条例"
+        }
+      ],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -167,10 +820,33 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"
+      ],
       "status": "partial",
       "material": 67,
       "mapped": 17,
-      "extracted": 67
+      "extracted": 67,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 12,
+          "text": "民族自治地方的自治机关有"
+        },
+        {
+          "start": 23,
+          "end": 46,
+          "text": "凡是依照国家财政体制属于民族自治地方的财政收入"
+        },
+        {
+          "start": 47,
+          "end": 62,
+          "text": "都应当由民族自治地方的自治机关"
+        }
+      ],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -179,10 +855,38 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"
+      ],
       "status": "partial",
       "material": 71,
       "mapped": 29,
-      "extracted": 71
+      "extracted": 71,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 20,
+          "text": "民族自治地方的自治机关在国家计划的指导下"
+        },
+        {
+          "start": 41,
+          "end": 54,
+          "text": "国家在民族自治地方开发资源"
+        },
+        {
+          "start": 55,
+          "end": 62,
+          "text": "建设企业的时候"
+        },
+        {
+          "start": 63,
+          "end": 65,
+          "text": "应当"
+        }
+      ],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -191,10 +895,28 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"
+      ],
       "status": "partial",
       "material": 53,
       "mapped": 31,
-      "extracted": 53
+      "extracted": 53,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 20,
+          "text": "民族自治地方的自治机关自主地管理本地方的"
+        },
+        {
+          "start": 26,
+          "end": 28,
+          "text": "文化"
+        }
+      ],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -203,10 +925,33 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration"
+      ],
       "status": "partial",
       "material": 52,
       "mapped": 4,
-      "extracted": 52
+      "extracted": 52,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 28,
+          "text": "民族自治地方的自治机关依照国家的军事制度和当地的实际需要"
+        },
+        {
+          "start": 29,
+          "end": 35,
+          "text": "经国务院批准"
+        },
+        {
+          "start": 36,
+          "end": 50,
+          "text": "可以组织本地方维护社会治安的"
+        }
+      ],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -215,10 +960,54 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration"
+      ],
       "status": "partial",
       "material": 52,
       "mapped": 0,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 19,
+          "text": "民族自治地方的自治机关在执行职务的时候"
+        },
+        {
+          "start": 20,
+          "end": 36,
+          "text": "依照本民族自治地方自治条例的规定"
+        },
+        {
+          "start": 37,
+          "end": 54,
+          "text": "使用当地通用的一种或者几种语言文字"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 19,
+          "text": "民族自治地方的自治机关在执行职务的时候"
+        },
+        {
+          "start": 20,
+          "end": 36,
+          "text": "依照本民族自治地方自治条例的规定"
+        },
+        {
+          "start": 37,
+          "end": 54,
+          "text": "使用当地通用的一种或者几种语言文字"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -227,10 +1016,38 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration"
+      ],
       "status": "partial",
-      "material": 77,
+      "material": 69,
       "mapped": 23,
-      "extracted": 69
+      "extracted": 69,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 3,
+          "text": "国家从"
+        },
+        {
+          "start": 14,
+          "end": 36,
+          "text": "帮助各少数民族加速发展经济建设和文化建设事业"
+        },
+        {
+          "start": 38,
+          "end": 58,
+          "text": "国家帮助民族自治地方从当地民族中大量培养"
+        },
+        {
+          "start": 69,
+          "end": 70,
+          "text": "和"
+        }
+      ],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -239,10 +1056,17 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
-      "status": "partial",
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.Organizations"
+      ],
+      "status": "complete",
       "material": 22,
-      "mapped": 18,
-      "extracted": 0
+      "mapped": 22,
+      "extracted": 22,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -251,10 +1075,85 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure",
+        "CnLaw.Semantics.Constitution.StateInstitutions.Organizations",
+        "CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions"
+      ],
       "status": "partial",
       "material": 112,
-      "mapped": 29,
-      "extracted": 25
+      "mapped": 33,
+      "extracted": 41,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 9,
+          "text": "中华人民共和国设立"
+        },
+        {
+          "start": 16,
+          "end": 17,
+          "text": "和"
+        },
+        {
+          "start": 28,
+          "end": 40,
+          "text": "监察委员会由下列人员组成"
+        },
+        {
+          "start": 61,
+          "end": 87,
+          "text": "监察委员会主任每届任期同本级人民代表大会每届任期相同"
+        },
+        {
+          "start": 88,
+          "end": 107,
+          "text": "国家监察委员会主任连续任职不得超过两届"
+        },
+        {
+          "start": 109,
+          "end": 115,
+          "text": "监察委员会的"
+        },
+        {
+          "start": 117,
+          "end": 118,
+          "text": "和"
+        },
+        {
+          "start": 120,
+          "end": 125,
+          "text": "由法律规定"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 26,
+          "text": "中华人民共和国设立国家监察委员会和地方各级监察委员会"
+        },
+        {
+          "start": 61,
+          "end": 87,
+          "text": "监察委员会主任每届任期同本级人民代表大会每届任期相同"
+        },
+        {
+          "start": 88,
+          "end": 107,
+          "text": "国家监察委员会主任连续任职不得超过两届"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "中华人民共和国设立国家监察委员会和地方各级监察委员会。"
+        },
+        {
+          "path": "6",
+          "quote": "监察委员会主任每届任期同本级人民代表大会每届任期相同。国家监察委员会主任连续任职不得超过两届。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -263,10 +1162,120 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.Organizations",
+        "CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"
+      ],
       "status": "partial",
       "material": 61,
       "mapped": 14,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 14,
+          "end": 21,
+          "text": "是最高监察机关"
+        },
+        {
+          "start": 23,
+          "end": 44,
+          "text": "国家监察委员会领导地方各级监察委员会的工作"
+        },
+        {
+          "start": 45,
+          "end": 64,
+          "text": "上级监察委员会领导下级监察委员会的工作"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 21,
+          "text": "中华人民共和国国家监察委员会是最高监察机关"
+        },
+        {
+          "start": 23,
+          "end": 44,
+          "text": "国家监察委员会领导地方各级监察委员会的工作"
+        },
+        {
+          "start": 45,
+          "end": 64,
+          "text": "上级监察委员会领导下级监察委员会的工作"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "中华人民共和国国家监察委员会是最高监察机关。"
+        },
+        {
+          "path": "2",
+          "quote": "国家监察委员会领导地方各级监察委员会的工作，上级监察委员会领导下级监察委员会的工作。"
+        }
+      ]
+    },
+    {
+      "law": "cn_01_001",
+      "edition": "2018-03-11",
+      "article": 126,
+      "suffix": 0,
+      "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"
+      ],
+      "status": "partial",
+      "material": 63,
+      "mapped": 31,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 17,
+          "text": "国家监察委员会对全国人民代表大会和"
+        },
+        {
+          "start": 30,
+          "end": 32,
+          "text": "负责"
+        },
+        {
+          "start": 33,
+          "end": 43,
+          "text": "地方各级监察委员会对"
+        },
+        {
+          "start": 53,
+          "end": 54,
+          "text": "和"
+        },
+        {
+          "start": 62,
+          "end": 64,
+          "text": "负责"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 32,
+          "text": "国家监察委员会对全国人民代表大会和全国人民代表大会常务委员会负责"
+        },
+        {
+          "start": 33,
+          "end": 64,
+          "text": "地方各级监察委员会对产生它的国家权力机关和上一级监察委员会负责"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家监察委员会对全国人民代表大会和全国人民代表大会常务委员会负责。地方各级监察委员会对产生它的国家权力机关和上一级监察委员会负责。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -275,10 +1284,50 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers",
+        "CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination",
+        "CnLaw.Semantics.Constitution.StateInstitutions.Organizations"
+      ],
       "status": "partial",
-      "material": 87,
-      "mapped": 4,
-      "extracted": 0
+      "material": 74,
+      "mapped": 30,
+      "extracted": 74,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 18,
+          "text": "监察委员会依照法律规定独立行使监察权"
+        },
+        {
+          "start": 19,
+          "end": 21,
+          "text": "不受"
+        },
+        {
+          "start": 30,
+          "end": 31,
+          "text": "和"
+        },
+        {
+          "start": 33,
+          "end": 36,
+          "text": "的干涉"
+        },
+        {
+          "start": 38,
+          "end": 55,
+          "text": "监察机关办理职务违法和职务犯罪案件"
+        },
+        {
+          "start": 56,
+          "end": 59,
+          "text": "应当与"
+        }
+      ],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -287,10 +1336,17 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
-      "status": "partial",
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.Organizations"
+      ],
+      "status": "complete",
       "material": 19,
-      "mapped": 15,
-      "extracted": 0
+      "mapped": 19,
+      "extracted": 19,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -299,10 +1355,124 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure",
+        "CnLaw.Semantics.Constitution.StateInstitutions.Organizations"
+      ],
       "status": "partial",
       "material": 84,
-      "mapped": 18,
-      "extracted": 0
+      "mapped": 20,
+      "extracted": 12,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 15,
+          "text": "中华人民共和国设立最高人民法院"
+        },
+        {
+          "start": 24,
+          "end": 25,
+          "text": "和"
+        },
+        {
+          "start": 29,
+          "end": 30,
+          "text": "等"
+        },
+        {
+          "start": 38,
+          "end": 65,
+          "text": "最高人民法院院长每届任期同全国人民代表大会每届任期相同"
+        },
+        {
+          "start": 66,
+          "end": 76,
+          "text": "连续任职不得超过两届"
+        },
+        {
+          "start": 78,
+          "end": 83,
+          "text": "人民法院的"
+        },
+        {
+          "start": 85,
+          "end": 90,
+          "text": "由法律规定"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 15,
+          "text": "中华人民共和国设立最高人民法院"
+        },
+        {
+          "start": 16,
+          "end": 36,
+          "text": "地方各级人民法院和军事法院等专门人民法院"
+        },
+        {
+          "start": 38,
+          "end": 65,
+          "text": "最高人民法院院长每届任期同全国人民代表大会每届任期相同"
+        },
+        {
+          "start": 66,
+          "end": 76,
+          "text": "连续任职不得超过两届"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。"
+        },
+        {
+          "path": "2",
+          "quote": "最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。"
+        }
+      ]
+    },
+    {
+      "law": "cn_01_001",
+      "edition": "2018-03-11",
+      "article": 131,
+      "suffix": 0,
+      "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers"
+      ],
+      "status": "partial",
+      "material": 33,
+      "mapped": 10,
+      "extracted": 33,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 17,
+          "text": "人民法院依照法律规定独立行使审判权"
+        },
+        {
+          "start": 18,
+          "end": 20,
+          "text": "不受"
+        },
+        {
+          "start": 29,
+          "end": 30,
+          "text": "和"
+        },
+        {
+          "start": 32,
+          "end": 35,
+          "text": "的干涉"
+        }
+      ],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -311,10 +1481,113 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.Organizations"
+      ],
       "status": "partial",
       "material": 60,
       "mapped": 6,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 6,
+          "end": 13,
+          "text": "是最高审判机关"
+        },
+        {
+          "start": 15,
+          "end": 43,
+          "text": "最高人民法院监督地方各级人民法院和专门人民法院的审判工作"
+        },
+        {
+          "start": 44,
+          "end": 63,
+          "text": "上级人民法院监督下级人民法院的审判工作"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 13,
+          "text": "最高人民法院是最高审判机关"
+        },
+        {
+          "start": 15,
+          "end": 43,
+          "text": "最高人民法院监督地方各级人民法院和专门人民法院的审判工作"
+        },
+        {
+          "start": 44,
+          "end": 63,
+          "text": "上级人民法院监督下级人民法院的审判工作"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "最高人民法院是最高审判机关。"
+        },
+        {
+          "path": "2",
+          "quote": "最高人民法院监督地方各级人民法院和专门人民法院的审判工作，上级人民法院监督下级人民法院的审判工作。"
+        }
+      ]
+    },
+    {
+      "law": "cn_01_001",
+      "edition": "2018-03-11",
+      "article": 133,
+      "suffix": 0,
+      "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"
+      ],
+      "status": "partial",
+      "material": 52,
+      "mapped": 13,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 16,
+          "text": "最高人民法院对全国人民代表大会和"
+        },
+        {
+          "start": 29,
+          "end": 31,
+          "text": "负责"
+        },
+        {
+          "start": 32,
+          "end": 53,
+          "text": "地方各级人民法院对产生它的国家权力机关负责"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 31,
+          "text": "最高人民法院对全国人民代表大会和全国人民代表大会常务委员会负责"
+        },
+        {
+          "start": 32,
+          "end": 53,
+          "text": "地方各级人民法院对产生它的国家权力机关负责"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "最高人民法院对全国人民代表大会和全国人民代表大会常务委员会负责。"
+        },
+        {
+          "path": "1",
+          "quote": "地方各级人民法院对产生它的国家权力机关负责。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -323,10 +1596,17 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
-      "status": "partial",
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.Organizations"
+      ],
+      "status": "complete",
       "material": 22,
-      "mapped": 12,
-      "extracted": 0
+      "mapped": 22,
+      "extracted": 22,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -335,10 +1615,139 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure",
+        "CnLaw.Semantics.Constitution.StateInstitutions.Organizations"
+      ],
       "status": "partial",
       "material": 91,
-      "mapped": 21,
-      "extracted": 0
+      "mapped": 23,
+      "extracted": 13,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 16,
+          "text": "中华人民共和国设立最高人民检察院"
+        },
+        {
+          "start": 26,
+          "end": 27,
+          "text": "和"
+        },
+        {
+          "start": 32,
+          "end": 33,
+          "text": "等"
+        },
+        {
+          "start": 42,
+          "end": 71,
+          "text": "最高人民检察院检察长每届任期同全国人民代表大会每届任期相同"
+        },
+        {
+          "start": 72,
+          "end": 82,
+          "text": "连续任职不得超过两届"
+        },
+        {
+          "start": 84,
+          "end": 90,
+          "text": "人民检察院的"
+        },
+        {
+          "start": 92,
+          "end": 97,
+          "text": "由法律规定"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 16,
+          "text": "中华人民共和国设立最高人民检察院"
+        },
+        {
+          "start": 17,
+          "end": 40,
+          "text": "地方各级人民检察院和军事检察院等专门人民检察院"
+        },
+        {
+          "start": 42,
+          "end": 71,
+          "text": "最高人民检察院检察长每届任期同全国人民代表大会每届任期相同"
+        },
+        {
+          "start": 72,
+          "end": 82,
+          "text": "连续任职不得超过两届"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。"
+        },
+        {
+          "path": "2",
+          "quote": "最高人民检察院检察长每届任期同全国人民代表大会每届任期相同"
+        },
+        {
+          "path": "2",
+          "quote": "连续任职不得超过两届。"
+        }
+      ]
+    },
+    {
+      "law": "cn_01_001",
+      "edition": "2018-03-11",
+      "article": 136,
+      "suffix": 0,
+      "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers"
+      ],
+      "status": "partial",
+      "material": 34,
+      "mapped": 10,
+      "extracted": 16,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 18,
+          "text": "人民检察院依照法律规定独立行使检察权"
+        },
+        {
+          "start": 19,
+          "end": 21,
+          "text": "不受"
+        },
+        {
+          "start": 30,
+          "end": 31,
+          "text": "和"
+        },
+        {
+          "start": 33,
+          "end": 36,
+          "text": "的干涉"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 18,
+          "text": "人民检察院依照法律规定独立行使检察权"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "人民检察院依照法律规定独立行使检察权"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -347,10 +1756,118 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions",
+        "CnLaw.Semantics.Constitution.StateInstitutions.Organizations"
+      ],
       "status": "partial",
       "material": 62,
       "mapped": 7,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 7,
+          "end": 14,
+          "text": "是最高检察机关"
+        },
+        {
+          "start": 16,
+          "end": 45,
+          "text": "最高人民检察院领导地方各级人民检察院和专门人民检察院的工作"
+        },
+        {
+          "start": 46,
+          "end": 65,
+          "text": "上级人民检察院领导下级人民检察院的工作"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 14,
+          "text": "最高人民检察院是最高检察机关"
+        },
+        {
+          "start": 16,
+          "end": 45,
+          "text": "最高人民检察院领导地方各级人民检察院和专门人民检察院的工作"
+        },
+        {
+          "start": 46,
+          "end": 65,
+          "text": "上级人民检察院领导下级人民检察院的工作"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "最高人民检察院是最高检察机关。"
+        },
+        {
+          "path": "2",
+          "quote": "最高人民检察院领导地方各级人民检察院和专门人民检察院的工作"
+        },
+        {
+          "path": "2",
+          "quote": "上级人民检察院领导下级人民检察院的工作"
+        }
+      ]
+    },
+    {
+      "law": "cn_01_001",
+      "edition": "2018-03-11",
+      "article": 138,
+      "suffix": 0,
+      "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"
+      ],
+      "status": "partial",
+      "material": 62,
+      "mapped": 13,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 17,
+          "text": "最高人民检察院对全国人民代表大会和"
+        },
+        {
+          "start": 30,
+          "end": 32,
+          "text": "负责"
+        },
+        {
+          "start": 33,
+          "end": 63,
+          "text": "地方各级人民检察院对产生它的国家权力机关和上级人民检察院负责"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 32,
+          "text": "最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责"
+        },
+        {
+          "start": 33,
+          "end": 63,
+          "text": "地方各级人民检察院对产生它的国家权力机关和上级人民检察院负责"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责。"
+        },
+        {
+          "path": "1",
+          "quote": "地方各级人民检察院对产生它的国家权力机关和上级人民检察院负责。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -359,10 +1876,87 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination",
+        "CnLaw.Semantics.Constitution.StateInstitutions.Organizations"
+      ],
       "status": "partial",
-      "material": 57,
-      "mapped": 4,
-      "extracted": 0
+      "material": 46,
+      "mapped": 25,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 10,
+          "end": 11,
+          "text": "和"
+        },
+        {
+          "start": 15,
+          "end": 21,
+          "text": "办理刑事案件"
+        },
+        {
+          "start": 22,
+          "end": 24,
+          "text": "应当"
+        },
+        {
+          "start": 39,
+          "end": 51,
+          "text": "以保证准确有效地执行法律"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 4,
+          "text": "人民法院"
+        },
+        {
+          "start": 5,
+          "end": 21,
+          "text": "人民检察院和公安机关办理刑事案件"
+        },
+        {
+          "start": 22,
+          "end": 28,
+          "text": "应当分工负责"
+        },
+        {
+          "start": 29,
+          "end": 33,
+          "text": "互相配合"
+        },
+        {
+          "start": 34,
+          "end": 38,
+          "text": "互相制约"
+        },
+        {
+          "start": 39,
+          "end": 51,
+          "text": "以保证准确有效地执行法律"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "人民法院、人民检察院和公安机关办理刑事案件，应当分工负责"
+        },
+        {
+          "path": "1",
+          "quote": "互相配合，互相制约"
+        },
+        {
+          "path": "1",
+          "quote": "互相制约，以保证准确有效地执行法律"
+        },
+        {
+          "path": "1",
+          "quote": "以保证准确有效地执行法律"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -371,10 +1965,107 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"
+      ],
       "status": "partial",
       "material": 85,
       "mapped": 18,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 16,
+          "text": "中华人民共和国的一切权力属于人民"
+        },
+        {
+          "start": 18,
+          "end": 30,
+          "text": "人民行使国家权力的机关是"
+        },
+        {
+          "start": 38,
+          "end": 39,
+          "text": "和"
+        },
+        {
+          "start": 51,
+          "end": 59,
+          "text": "人民依照法律规定"
+        },
+        {
+          "start": 60,
+          "end": 69,
+          "text": "通过各种途径和形式"
+        },
+        {
+          "start": 70,
+          "end": 76,
+          "text": "管理国家事务"
+        },
+        {
+          "start": 77,
+          "end": 86,
+          "text": "管理经济和文化事业"
+        },
+        {
+          "start": 87,
+          "end": 93,
+          "text": "管理社会事务"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 16,
+          "text": "中华人民共和国的一切权力属于人民"
+        },
+        {
+          "start": 18,
+          "end": 49,
+          "text": "人民行使国家权力的机关是全国人民代表大会和地方各级人民代表大会"
+        },
+        {
+          "start": 51,
+          "end": 59,
+          "text": "人民依照法律规定"
+        },
+        {
+          "start": 60,
+          "end": 69,
+          "text": "通过各种途径和形式"
+        },
+        {
+          "start": 70,
+          "end": 76,
+          "text": "管理国家事务"
+        },
+        {
+          "start": 77,
+          "end": 86,
+          "text": "管理经济和文化事业"
+        },
+        {
+          "start": 87,
+          "end": 93,
+          "text": "管理社会事务"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "中华人民共和国的一切权力属于人民。"
+        },
+        {
+          "path": "2",
+          "quote": "人民行使国家权力的机关是全国人民代表大会和地方各级人民代表大会。"
+        },
+        {
+          "path": "3",
+          "quote": "人民依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -383,10 +2074,138 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"
+      ],
       "status": "partial",
       "material": 84,
       "mapped": 12,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 12,
+          "end": 16,
+          "text": "属于人民"
+        },
+        {
+          "start": 17,
+          "end": 26,
+          "text": "它的任务是巩固国防"
+        },
+        {
+          "start": 27,
+          "end": 31,
+          "text": "抵抗侵略"
+        },
+        {
+          "start": 32,
+          "end": 36,
+          "text": "保卫祖国"
+        },
+        {
+          "start": 37,
+          "end": 46,
+          "text": "保卫人民的和平劳动"
+        },
+        {
+          "start": 47,
+          "end": 55,
+          "text": "参加国家建设事业"
+        },
+        {
+          "start": 56,
+          "end": 63,
+          "text": "努力为人民服务"
+        },
+        {
+          "start": 65,
+          "end": 77,
+          "text": "国家加强武装力量的革命化"
+        },
+        {
+          "start": 78,
+          "end": 81,
+          "text": "现代化"
+        },
+        {
+          "start": 82,
+          "end": 88,
+          "text": "正规化的建设"
+        },
+        {
+          "start": 89,
+          "end": 95,
+          "text": "增强国防力量"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 16,
+          "text": "中华人民共和国的武装力量属于人民"
+        },
+        {
+          "start": 17,
+          "end": 26,
+          "text": "它的任务是巩固国防"
+        },
+        {
+          "start": 27,
+          "end": 31,
+          "text": "抵抗侵略"
+        },
+        {
+          "start": 32,
+          "end": 36,
+          "text": "保卫祖国"
+        },
+        {
+          "start": 37,
+          "end": 46,
+          "text": "保卫人民的和平劳动"
+        },
+        {
+          "start": 47,
+          "end": 55,
+          "text": "参加国家建设事业"
+        },
+        {
+          "start": 56,
+          "end": 63,
+          "text": "努力为人民服务"
+        },
+        {
+          "start": 65,
+          "end": 77,
+          "text": "国家加强武装力量的革命化"
+        },
+        {
+          "start": 78,
+          "end": 81,
+          "text": "现代化"
+        },
+        {
+          "start": 82,
+          "end": 88,
+          "text": "正规化的建设"
+        },
+        {
+          "start": 89,
+          "end": 95,
+          "text": "增强国防力量"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "中华人民共和国的武装力量属于人民。它的任务是巩固国防，抵抗侵略，保卫祖国，保卫人民的和平劳动，参加国家建设事业，努力为人民服务。"
+        },
+        {
+          "path": "2",
+          "quote": "国家加强武装力量的革命化、现代化、正规化的建设，增强国防力量。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -395,10 +2214,161 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"
+      ],
       "status": "partial",
       "material": 137,
       "mapped": 18,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 22,
+          "text": "中华人民共和国的国家机构实行民主集中制的原则"
+        },
+        {
+          "start": 24,
+          "end": 51,
+          "text": "全国人民代表大会和地方各级人民代表大会都由民主选举产生"
+        },
+        {
+          "start": 52,
+          "end": 57,
+          "text": "对人民负责"
+        },
+        {
+          "start": 58,
+          "end": 63,
+          "text": "受人民监督"
+        },
+        {
+          "start": 86,
+          "end": 96,
+          "text": "都由人民代表大会产生"
+        },
+        {
+          "start": 97,
+          "end": 101,
+          "text": "对它负责"
+        },
+        {
+          "start": 102,
+          "end": 106,
+          "text": "受它监督"
+        },
+        {
+          "start": 108,
+          "end": 123,
+          "text": "中央和地方的国家机构职权的划分"
+        },
+        {
+          "start": 124,
+          "end": 135,
+          "text": "遵循在中央的统一领导下"
+        },
+        {
+          "start": 136,
+          "end": 146,
+          "text": "充分发挥地方的主动性"
+        },
+        {
+          "start": 147,
+          "end": 153,
+          "text": "积极性的原则"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 22,
+          "text": "中华人民共和国的国家机构实行民主集中制的原则"
+        },
+        {
+          "start": 24,
+          "end": 51,
+          "text": "全国人民代表大会和地方各级人民代表大会都由民主选举产生"
+        },
+        {
+          "start": 52,
+          "end": 57,
+          "text": "对人民负责"
+        },
+        {
+          "start": 58,
+          "end": 63,
+          "text": "受人民监督"
+        },
+        {
+          "start": 65,
+          "end": 71,
+          "text": "国家行政机关"
+        },
+        {
+          "start": 72,
+          "end": 76,
+          "text": "监察机关"
+        },
+        {
+          "start": 77,
+          "end": 81,
+          "text": "审判机关"
+        },
+        {
+          "start": 82,
+          "end": 96,
+          "text": "检察机关都由人民代表大会产生"
+        },
+        {
+          "start": 97,
+          "end": 101,
+          "text": "对它负责"
+        },
+        {
+          "start": 102,
+          "end": 106,
+          "text": "受它监督"
+        },
+        {
+          "start": 108,
+          "end": 123,
+          "text": "中央和地方的国家机构职权的划分"
+        },
+        {
+          "start": 124,
+          "end": 135,
+          "text": "遵循在中央的统一领导下"
+        },
+        {
+          "start": 136,
+          "end": 146,
+          "text": "充分发挥地方的主动性"
+        },
+        {
+          "start": 147,
+          "end": 153,
+          "text": "积极性的原则"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "中华人民共和国的国家机构实行民主集中制的原则。"
+        },
+        {
+          "path": "2",
+          "quote": "全国人民代表大会和地方各级人民代表大会都由民主选举产生，对人民负责，受人民监督。"
+        },
+        {
+          "path": "3",
+          "quote": "国家行政机关、监察机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。"
+        },
+        {
+          "path": "4",
+          "quote": "中央和地方的国家机构职权的划分，遵循在中央的统一领导下，充分发挥地方的主动性、积极性的原则。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -407,10 +2377,194 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions",
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"
+      ],
       "status": "partial",
       "material": 94,
       "mapped": 49,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 16,
+          "text": "中华人民共和国的行政区域划分如下"
+        },
+        {
+          "start": 19,
+          "end": 20,
+          "text": "一"
+        },
+        {
+          "start": 37,
+          "end": 38,
+          "text": "二"
+        },
+        {
+          "start": 60,
+          "end": 61,
+          "text": "三"
+        },
+        {
+          "start": 78,
+          "end": 88,
+          "text": "直辖市和较大的市分为"
+        },
+        {
+          "start": 90,
+          "end": 91,
+          "text": "县"
+        },
+        {
+          "start": 92,
+          "end": 98,
+          "text": "自治州分为县"
+        },
+        {
+          "start": 103,
+          "end": 104,
+          "text": "市"
+        },
+        {
+          "start": 117,
+          "end": 125,
+          "text": "都是民族自治地方"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 16,
+          "text": "中华人民共和国的行政区域划分如下"
+        },
+        {
+          "start": 19,
+          "end": 20,
+          "text": "一"
+        },
+        {
+          "start": 21,
+          "end": 26,
+          "text": "全国分为省"
+        },
+        {
+          "start": 27,
+          "end": 30,
+          "text": "自治区"
+        },
+        {
+          "start": 31,
+          "end": 34,
+          "text": "直辖市"
+        },
+        {
+          "start": 37,
+          "end": 38,
+          "text": "二"
+        },
+        {
+          "start": 39,
+          "end": 40,
+          "text": "省"
+        },
+        {
+          "start": 41,
+          "end": 49,
+          "text": "自治区分为自治州"
+        },
+        {
+          "start": 50,
+          "end": 51,
+          "text": "县"
+        },
+        {
+          "start": 52,
+          "end": 55,
+          "text": "自治县"
+        },
+        {
+          "start": 56,
+          "end": 57,
+          "text": "市"
+        },
+        {
+          "start": 60,
+          "end": 61,
+          "text": "三"
+        },
+        {
+          "start": 62,
+          "end": 63,
+          "text": "县"
+        },
+        {
+          "start": 64,
+          "end": 70,
+          "text": "自治县分为乡"
+        },
+        {
+          "start": 71,
+          "end": 74,
+          "text": "民族乡"
+        },
+        {
+          "start": 75,
+          "end": 76,
+          "text": "镇"
+        },
+        {
+          "start": 78,
+          "end": 89,
+          "text": "直辖市和较大的市分为区"
+        },
+        {
+          "start": 90,
+          "end": 91,
+          "text": "县"
+        },
+        {
+          "start": 92,
+          "end": 98,
+          "text": "自治州分为县"
+        },
+        {
+          "start": 99,
+          "end": 102,
+          "text": "自治县"
+        },
+        {
+          "start": 103,
+          "end": 104,
+          "text": "市"
+        },
+        {
+          "start": 106,
+          "end": 109,
+          "text": "自治区"
+        },
+        {
+          "start": 110,
+          "end": 113,
+          "text": "自治州"
+        },
+        {
+          "start": 114,
+          "end": 125,
+          "text": "自治县都是民族自治地方"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "2",
+          "quote": "直辖市和较大的市分为区、县。自治州分为县、自治县、市。"
+        },
+        {
+          "path": "3",
+          "quote": "自治区、自治州、自治县都是民族自治地方。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -419,10 +2573,44 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions"
+      ],
       "status": "partial",
       "material": 46,
       "mapped": 0,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 14,
+          "text": "国家在必要时得设立特别行政区"
+        },
+        {
+          "start": 15,
+          "end": 47,
+          "text": "在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 14,
+          "text": "国家在必要时得设立特别行政区"
+        },
+        {
+          "start": 15,
+          "end": 47,
+          "text": "在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家在必要时得设立特别行政区。在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -431,10 +2619,18 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
-      "status": "partial",
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers",
+        "CnLaw.Semantics.Constitution.StateInstitutions.Organizations"
+      ],
+      "status": "complete",
       "material": 44,
-      "mapped": 28,
-      "extracted": 0
+      "mapped": 44,
+      "extracted": 44,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -443,10 +2639,17 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
-      "status": "partial",
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers"
+      ],
+      "status": "complete",
       "material": 29,
-      "mapped": 0,
-      "extracted": 0
+      "mapped": 29,
+      "extracted": 29,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -455,10 +2658,101 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress"
+      ],
       "status": "partial",
       "material": 100,
       "mapped": 35,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 9,
+          "text": "全国人民代表大会由"
+        },
+        {
+          "start": 24,
+          "end": 25,
+          "text": "和"
+        },
+        {
+          "start": 27,
+          "end": 34,
+          "text": "选出的代表组成"
+        },
+        {
+          "start": 35,
+          "end": 51,
+          "text": "各少数民族都应当有适当名额的代表"
+        },
+        {
+          "start": 53,
+          "end": 61,
+          "text": "全国人民代表大会"
+        },
+        {
+          "start": 84,
+          "end": 108,
+          "text": "全国人民代表大会代表名额和代表产生办法由法律规定"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 10,
+          "text": "全国人民代表大会由省"
+        },
+        {
+          "start": 11,
+          "end": 14,
+          "text": "自治区"
+        },
+        {
+          "start": 15,
+          "end": 18,
+          "text": "直辖市"
+        },
+        {
+          "start": 19,
+          "end": 34,
+          "text": "特别行政区和军队选出的代表组成"
+        },
+        {
+          "start": 35,
+          "end": 51,
+          "text": "各少数民族都应当有适当名额的代表"
+        },
+        {
+          "start": 53,
+          "end": 82,
+          "text": "全国人民代表大会代表的选举由全国人民代表大会常务委员会主持"
+        },
+        {
+          "start": 84,
+          "end": 108,
+          "text": "全国人民代表大会代表名额和代表产生办法由法律规定"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "全国人民代表大会由省、自治区、直辖市、特别行政区和军队选出的代表组成。"
+        },
+        {
+          "path": "1",
+          "quote": "各少数民族都应当有适当名额的代表。"
+        },
+        {
+          "path": "2",
+          "quote": "全国人民代表大会代表的选举由全国人民代表大会常务委员会主持。"
+        },
+        {
+          "path": "3",
+          "quote": "全国人民代表大会代表名额和代表产生办法由法律规定。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -467,10 +2761,126 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress"
+      ],
       "status": "partial",
       "material": 163,
       "mapped": 0,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 14,
+          "text": "全国人民代表大会每届任期五年"
+        },
+        {
+          "start": 16,
+          "end": 34,
+          "text": "全国人民代表大会任期届满的两个月以前"
+        },
+        {
+          "start": 35,
+          "end": 67,
+          "text": "全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举"
+        },
+        {
+          "start": 68,
+          "end": 83,
+          "text": "如果遇到不能进行选举的非常情况"
+        },
+        {
+          "start": 84,
+          "end": 117,
+          "text": "由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过"
+        },
+        {
+          "start": 118,
+          "end": 124,
+          "text": "可以推迟选举"
+        },
+        {
+          "start": 125,
+          "end": 140,
+          "text": "延长本届全国人民代表大会的任期"
+        },
+        {
+          "start": 141,
+          "end": 152,
+          "text": "在非常情况结束后一年内"
+        },
+        {
+          "start": 153,
+          "end": 172,
+          "text": "必须完成下届全国人民代表大会代表的选举"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 14,
+          "text": "全国人民代表大会每届任期五年"
+        },
+        {
+          "start": 16,
+          "end": 34,
+          "text": "全国人民代表大会任期届满的两个月以前"
+        },
+        {
+          "start": 35,
+          "end": 67,
+          "text": "全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举"
+        },
+        {
+          "start": 68,
+          "end": 83,
+          "text": "如果遇到不能进行选举的非常情况"
+        },
+        {
+          "start": 84,
+          "end": 117,
+          "text": "由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过"
+        },
+        {
+          "start": 118,
+          "end": 124,
+          "text": "可以推迟选举"
+        },
+        {
+          "start": 125,
+          "end": 140,
+          "text": "延长本届全国人民代表大会的任期"
+        },
+        {
+          "start": 141,
+          "end": 152,
+          "text": "在非常情况结束后一年内"
+        },
+        {
+          "start": 153,
+          "end": 172,
+          "text": "必须完成下届全国人民代表大会代表的选举"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "全国人民代表大会每届任期五年。"
+        },
+        {
+          "path": "2",
+          "quote": "全国人民代表大会任期届满的两个月以前，全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举。"
+        },
+        {
+          "path": "2",
+          "quote": "如果遇到不能进行选举的非常情况，由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过，可以推迟选举，延长本届全国人民代表大会的任期。"
+        },
+        {
+          "path": "2",
+          "quote": "在非常情况结束后一年内，必须完成下届全国人民代表大会代表的选举。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -479,10 +2889,107 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress"
+      ],
       "status": "partial",
       "material": 113,
       "mapped": 3,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 16,
+          "text": "全国人民代表大会会议每年举行一次"
+        },
+        {
+          "start": 17,
+          "end": 33,
+          "text": "由全国人民代表大会常务委员会召集"
+        },
+        {
+          "start": 34,
+          "end": 53,
+          "text": "如果全国人民代表大会常务委员会认为必要"
+        },
+        {
+          "start": 54,
+          "end": 76,
+          "text": "或者有五分之一以上的全国人民代表大会代表提议"
+        },
+        {
+          "start": 77,
+          "end": 93,
+          "text": "可以临时召集全国人民代表大会会议"
+        },
+        {
+          "start": 95,
+          "end": 110,
+          "text": "全国人民代表大会举行会议的时候"
+        },
+        {
+          "start": 111,
+          "end": 113,
+          "text": "选举"
+        },
+        {
+          "start": 116,
+          "end": 120,
+          "text": "主持会议"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 16,
+          "text": "全国人民代表大会会议每年举行一次"
+        },
+        {
+          "start": 17,
+          "end": 33,
+          "text": "由全国人民代表大会常务委员会召集"
+        },
+        {
+          "start": 34,
+          "end": 53,
+          "text": "如果全国人民代表大会常务委员会认为必要"
+        },
+        {
+          "start": 54,
+          "end": 76,
+          "text": "或者有五分之一以上的全国人民代表大会代表提议"
+        },
+        {
+          "start": 77,
+          "end": 93,
+          "text": "可以临时召集全国人民代表大会会议"
+        },
+        {
+          "start": 95,
+          "end": 110,
+          "text": "全国人民代表大会举行会议的时候"
+        },
+        {
+          "start": 111,
+          "end": 120,
+          "text": "选举主席团主持会议"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "全国人民代表大会会议每年举行一次，由全国人民代表大会常务委员会召集。"
+        },
+        {
+          "path": "1",
+          "quote": "如果全国人民代表大会常务委员会认为必要，或者有五分之一以上的全国人民代表大会代表提议，可以临时召集全国人民代表大会会议。"
+        },
+        {
+          "path": "2",
+          "quote": "全国人民代表大会举行会议的时候，选举主席团主持会议。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -491,10 +2998,423 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.LegislativePowers",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel"
+      ],
       "status": "partial",
       "material": 350,
       "mapped": 124,
-      "extracted": 119
+      "extracted": 119,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 14,
+          "text": "全国人民代表大会行使下列职权"
+        },
+        {
+          "start": 17,
+          "end": 18,
+          "text": "一"
+        },
+        {
+          "start": 26,
+          "end": 27,
+          "text": "二"
+        },
+        {
+          "start": 28,
+          "end": 35,
+          "text": "监督宪法的实施"
+        },
+        {
+          "start": 38,
+          "end": 39,
+          "text": "三"
+        },
+        {
+          "start": 40,
+          "end": 47,
+          "text": "制定和修改刑事"
+        },
+        {
+          "start": 48,
+          "end": 50,
+          "text": "民事"
+        },
+        {
+          "start": 51,
+          "end": 64,
+          "text": "国家机构的和其他的基本法律"
+        },
+        {
+          "start": 67,
+          "end": 68,
+          "text": "四"
+        },
+        {
+          "start": 69,
+          "end": 71,
+          "text": "选举"
+        },
+        {
+          "start": 87,
+          "end": 88,
+          "text": "五"
+        },
+        {
+          "start": 89,
+          "end": 103,
+          "text": "根据中华人民共和国主席的提名"
+        },
+        {
+          "start": 104,
+          "end": 114,
+          "text": "决定国务院总理的人选"
+        },
+        {
+          "start": 115,
+          "end": 125,
+          "text": "根据国务院总理的提名"
+        },
+        {
+          "start": 126,
+          "end": 134,
+          "text": "决定国务院副总理"
+        },
+        {
+          "start": 135,
+          "end": 139,
+          "text": "国务委员"
+        },
+        {
+          "start": 140,
+          "end": 144,
+          "text": "各部部长"
+        },
+        {
+          "start": 145,
+          "end": 151,
+          "text": "各委员会主任"
+        },
+        {
+          "start": 152,
+          "end": 155,
+          "text": "审计长"
+        },
+        {
+          "start": 156,
+          "end": 162,
+          "text": "秘书长的人选"
+        },
+        {
+          "start": 165,
+          "end": 166,
+          "text": "六"
+        },
+        {
+          "start": 167,
+          "end": 178,
+          "text": "选举中央军事委员会主席"
+        },
+        {
+          "start": 179,
+          "end": 193,
+          "text": "根据中央军事委员会主席的提名"
+        },
+        {
+          "start": 194,
+          "end": 212,
+          "text": "决定中央军事委员会其他组成人员的人选"
+        },
+        {
+          "start": 215,
+          "end": 216,
+          "text": "七"
+        },
+        {
+          "start": 217,
+          "end": 228,
+          "text": "选举国家监察委员会主任"
+        },
+        {
+          "start": 231,
+          "end": 232,
+          "text": "八"
+        },
+        {
+          "start": 233,
+          "end": 243,
+          "text": "选举最高人民法院院长"
+        },
+        {
+          "start": 246,
+          "end": 247,
+          "text": "九"
+        },
+        {
+          "start": 248,
+          "end": 260,
+          "text": "选举最高人民检察院检察长"
+        },
+        {
+          "start": 263,
+          "end": 264,
+          "text": "十"
+        },
+        {
+          "start": 294,
+          "end": 296,
+          "text": "十一"
+        },
+        {
+          "start": 320,
+          "end": 322,
+          "text": "十二"
+        },
+        {
+          "start": 351,
+          "end": 353,
+          "text": "十三"
+        },
+        {
+          "start": 371,
+          "end": 373,
+          "text": "十四"
+        },
+        {
+          "start": 391,
+          "end": 393,
+          "text": "十五"
+        },
+        {
+          "start": 407,
+          "end": 409,
+          "text": "十六"
+        },
+        {
+          "start": 410,
+          "end": 428,
+          "text": "应当由最高国家权力机关行使的其他职权"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 14,
+          "text": "全国人民代表大会行使下列职权"
+        },
+        {
+          "start": 17,
+          "end": 18,
+          "text": "一"
+        },
+        {
+          "start": 19,
+          "end": 23,
+          "text": "修改宪法"
+        },
+        {
+          "start": 26,
+          "end": 27,
+          "text": "二"
+        },
+        {
+          "start": 28,
+          "end": 35,
+          "text": "监督宪法的实施"
+        },
+        {
+          "start": 38,
+          "end": 39,
+          "text": "三"
+        },
+        {
+          "start": 40,
+          "end": 47,
+          "text": "制定和修改刑事"
+        },
+        {
+          "start": 48,
+          "end": 50,
+          "text": "民事"
+        },
+        {
+          "start": 51,
+          "end": 64,
+          "text": "国家机构的和其他的基本法律"
+        },
+        {
+          "start": 67,
+          "end": 68,
+          "text": "四"
+        },
+        {
+          "start": 69,
+          "end": 80,
+          "text": "选举中华人民共和国主席"
+        },
+        {
+          "start": 81,
+          "end": 84,
+          "text": "副主席"
+        },
+        {
+          "start": 87,
+          "end": 88,
+          "text": "五"
+        },
+        {
+          "start": 89,
+          "end": 103,
+          "text": "根据中华人民共和国主席的提名"
+        },
+        {
+          "start": 104,
+          "end": 114,
+          "text": "决定国务院总理的人选"
+        },
+        {
+          "start": 115,
+          "end": 125,
+          "text": "根据国务院总理的提名"
+        },
+        {
+          "start": 126,
+          "end": 134,
+          "text": "决定国务院副总理"
+        },
+        {
+          "start": 135,
+          "end": 139,
+          "text": "国务委员"
+        },
+        {
+          "start": 140,
+          "end": 144,
+          "text": "各部部长"
+        },
+        {
+          "start": 145,
+          "end": 151,
+          "text": "各委员会主任"
+        },
+        {
+          "start": 152,
+          "end": 155,
+          "text": "审计长"
+        },
+        {
+          "start": 156,
+          "end": 162,
+          "text": "秘书长的人选"
+        },
+        {
+          "start": 165,
+          "end": 166,
+          "text": "六"
+        },
+        {
+          "start": 167,
+          "end": 178,
+          "text": "选举中央军事委员会主席"
+        },
+        {
+          "start": 179,
+          "end": 193,
+          "text": "根据中央军事委员会主席的提名"
+        },
+        {
+          "start": 194,
+          "end": 212,
+          "text": "决定中央军事委员会其他组成人员的人选"
+        },
+        {
+          "start": 215,
+          "end": 216,
+          "text": "七"
+        },
+        {
+          "start": 217,
+          "end": 228,
+          "text": "选举国家监察委员会主任"
+        },
+        {
+          "start": 231,
+          "end": 232,
+          "text": "八"
+        },
+        {
+          "start": 233,
+          "end": 243,
+          "text": "选举最高人民法院院长"
+        },
+        {
+          "start": 246,
+          "end": 247,
+          "text": "九"
+        },
+        {
+          "start": 248,
+          "end": 260,
+          "text": "选举最高人民检察院检察长"
+        },
+        {
+          "start": 407,
+          "end": 409,
+          "text": "十六"
+        },
+        {
+          "start": 410,
+          "end": 428,
+          "text": "应当由最高国家权力机关行使的其他职权"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "（一）修改宪法；"
+        },
+        {
+          "path": "1",
+          "quote": "（二）监督宪法的实施；"
+        },
+        {
+          "path": "1",
+          "quote": "（三）制定和修改刑事、民事、国家机构的和其他的基本法律；"
+        },
+        {
+          "path": "1",
+          "quote": "（四）选举中华人民共和国主席、副主席；"
+        },
+        {
+          "path": "1",
+          "quote": "（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；"
+        },
+        {
+          "path": "1",
+          "quote": "（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；"
+        },
+        {
+          "path": "1",
+          "quote": "（七）选举国家监察委员会主任；"
+        },
+        {
+          "path": "1",
+          "quote": "（八）选举最高人民法院院长；"
+        },
+        {
+          "path": "1",
+          "quote": "（九）选举最高人民检察院检察长；"
+        },
+        {
+          "path": "1",
+          "quote": "（十六）应当由最高国家权力机关行使的其他职权。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -503,10 +3423,248 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel"
+      ],
       "status": "partial",
       "material": 112,
       "mapped": 0,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 16,
+          "text": "全国人民代表大会有权罢免下列人员"
+        },
+        {
+          "start": 19,
+          "end": 20,
+          "text": "一"
+        },
+        {
+          "start": 21,
+          "end": 30,
+          "text": "中华人民共和国主席"
+        },
+        {
+          "start": 31,
+          "end": 34,
+          "text": "副主席"
+        },
+        {
+          "start": 37,
+          "end": 38,
+          "text": "二"
+        },
+        {
+          "start": 39,
+          "end": 44,
+          "text": "国务院总理"
+        },
+        {
+          "start": 45,
+          "end": 48,
+          "text": "副总理"
+        },
+        {
+          "start": 49,
+          "end": 53,
+          "text": "国务委员"
+        },
+        {
+          "start": 54,
+          "end": 58,
+          "text": "各部部长"
+        },
+        {
+          "start": 59,
+          "end": 65,
+          "text": "各委员会主任"
+        },
+        {
+          "start": 66,
+          "end": 69,
+          "text": "审计长"
+        },
+        {
+          "start": 70,
+          "end": 73,
+          "text": "秘书长"
+        },
+        {
+          "start": 76,
+          "end": 77,
+          "text": "三"
+        },
+        {
+          "start": 78,
+          "end": 101,
+          "text": "中央军事委员会主席和中央军事委员会其他组成人员"
+        },
+        {
+          "start": 104,
+          "end": 105,
+          "text": "四"
+        },
+        {
+          "start": 106,
+          "end": 115,
+          "text": "国家监察委员会主任"
+        },
+        {
+          "start": 118,
+          "end": 119,
+          "text": "五"
+        },
+        {
+          "start": 120,
+          "end": 128,
+          "text": "最高人民法院院长"
+        },
+        {
+          "start": 131,
+          "end": 132,
+          "text": "六"
+        },
+        {
+          "start": 133,
+          "end": 143,
+          "text": "最高人民检察院检察长"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 16,
+          "text": "全国人民代表大会有权罢免下列人员"
+        },
+        {
+          "start": 19,
+          "end": 20,
+          "text": "一"
+        },
+        {
+          "start": 21,
+          "end": 30,
+          "text": "中华人民共和国主席"
+        },
+        {
+          "start": 31,
+          "end": 34,
+          "text": "副主席"
+        },
+        {
+          "start": 37,
+          "end": 38,
+          "text": "二"
+        },
+        {
+          "start": 39,
+          "end": 44,
+          "text": "国务院总理"
+        },
+        {
+          "start": 45,
+          "end": 48,
+          "text": "副总理"
+        },
+        {
+          "start": 49,
+          "end": 53,
+          "text": "国务委员"
+        },
+        {
+          "start": 54,
+          "end": 58,
+          "text": "各部部长"
+        },
+        {
+          "start": 59,
+          "end": 65,
+          "text": "各委员会主任"
+        },
+        {
+          "start": 66,
+          "end": 69,
+          "text": "审计长"
+        },
+        {
+          "start": 70,
+          "end": 73,
+          "text": "秘书长"
+        },
+        {
+          "start": 76,
+          "end": 77,
+          "text": "三"
+        },
+        {
+          "start": 78,
+          "end": 101,
+          "text": "中央军事委员会主席和中央军事委员会其他组成人员"
+        },
+        {
+          "start": 104,
+          "end": 105,
+          "text": "四"
+        },
+        {
+          "start": 106,
+          "end": 115,
+          "text": "国家监察委员会主任"
+        },
+        {
+          "start": 118,
+          "end": 119,
+          "text": "五"
+        },
+        {
+          "start": 120,
+          "end": 128,
+          "text": "最高人民法院院长"
+        },
+        {
+          "start": 131,
+          "end": 132,
+          "text": "六"
+        },
+        {
+          "start": 133,
+          "end": 143,
+          "text": "最高人民检察院检察长"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "全国人民代表大会有权罢免下列人员："
+        },
+        {
+          "path": "1",
+          "quote": "（一）中华人民共和国主席、副主席；"
+        },
+        {
+          "path": "1",
+          "quote": "（二）国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长；"
+        },
+        {
+          "path": "1",
+          "quote": "（三）中央军事委员会主席和中央军事委员会其他组成人员；"
+        },
+        {
+          "path": "1",
+          "quote": "（四）国家监察委员会主任；"
+        },
+        {
+          "path": "1",
+          "quote": "（五）最高人民法院院长；"
+        },
+        {
+          "path": "1",
+          "quote": "（六）最高人民检察院检察长。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -515,10 +3673,63 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.LegislativePowers"
+      ],
       "status": "partial",
       "material": 94,
       "mapped": 5,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 6,
+          "end": 41,
+          "text": "由全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表提议"
+        },
+        {
+          "start": 42,
+          "end": 69,
+          "text": "并由全国人民代表大会以全体代表的三分之二以上的多数通过"
+        },
+        {
+          "start": 71,
+          "end": 98,
+          "text": "法律和其他议案由全国人民代表大会以全体代表的过半数通过"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 5,
+          "text": "宪法的修改"
+        },
+        {
+          "start": 6,
+          "end": 41,
+          "text": "由全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表提议"
+        },
+        {
+          "start": 42,
+          "end": 69,
+          "text": "并由全国人民代表大会以全体代表的三分之二以上的多数通过"
+        },
+        {
+          "start": 71,
+          "end": 98,
+          "text": "法律和其他议案由全国人民代表大会以全体代表的过半数通过"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "宪法的修改，由全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表提议，并由全国人民代表大会以全体代表的三分之二以上的多数通过。"
+        },
+        {
+          "path": "2",
+          "quote": "法律和其他议案由全国人民代表大会以全体代表的过半数通过。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -527,10 +3738,158 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm"
+      ],
       "status": "partial",
       "material": 147,
       "mapped": 21,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 20,
+          "text": "全国人民代表大会常务委员会由下列人员组成"
+        },
+        {
+          "start": 27,
+          "end": 34,
+          "text": "副委员长若干人"
+        },
+        {
+          "start": 36,
+          "end": 39,
+          "text": "秘书长"
+        },
+        {
+          "start": 41,
+          "end": 46,
+          "text": "委员若干人"
+        },
+        {
+          "start": 48,
+          "end": 66,
+          "text": "全国人民代表大会常务委员会组成人员中"
+        },
+        {
+          "start": 67,
+          "end": 81,
+          "text": "应当有适当名额的少数民族代表"
+        },
+        {
+          "start": 83,
+          "end": 116,
+          "text": "全国人民代表大会选举并有权罢免全国人民代表大会常务委员会的组成人员"
+        },
+        {
+          "start": 118,
+          "end": 140,
+          "text": "全国人民代表大会常务委员会的组成人员不得担任"
+        },
+        {
+          "start": 156,
+          "end": 157,
+          "text": "和"
+        },
+        {
+          "start": 161,
+          "end": 164,
+          "text": "的职务"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 20,
+          "text": "全国人民代表大会常务委员会由下列人员组成"
+        },
+        {
+          "start": 22,
+          "end": 25,
+          "text": "委员长"
+        },
+        {
+          "start": 27,
+          "end": 34,
+          "text": "副委员长若干人"
+        },
+        {
+          "start": 36,
+          "end": 39,
+          "text": "秘书长"
+        },
+        {
+          "start": 41,
+          "end": 46,
+          "text": "委员若干人"
+        },
+        {
+          "start": 48,
+          "end": 66,
+          "text": "全国人民代表大会常务委员会组成人员中"
+        },
+        {
+          "start": 67,
+          "end": 81,
+          "text": "应当有适当名额的少数民族代表"
+        },
+        {
+          "start": 83,
+          "end": 116,
+          "text": "全国人民代表大会选举并有权罢免全国人民代表大会常务委员会的组成人员"
+        },
+        {
+          "start": 118,
+          "end": 146,
+          "text": "全国人民代表大会常务委员会的组成人员不得担任国家行政机关"
+        },
+        {
+          "start": 147,
+          "end": 151,
+          "text": "监察机关"
+        },
+        {
+          "start": 152,
+          "end": 164,
+          "text": "审判机关和检察机关的职务"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "全国人民代表大会常务委员会由下列人员组成："
+        },
+        {
+          "path": "2",
+          "quote": "委员长，"
+        },
+        {
+          "path": "3",
+          "quote": "副委员长若干人，"
+        },
+        {
+          "path": "4",
+          "quote": "秘书长，"
+        },
+        {
+          "path": "5",
+          "quote": "委员若干人。"
+        },
+        {
+          "path": "6",
+          "quote": "全国人民代表大会常务委员会组成人员中，应当有适当名额的少数民族代表。"
+        },
+        {
+          "path": "7",
+          "quote": "全国人民代表大会选举并有权罢免全国人民代表大会常务委员会的组成人员。"
+        },
+        {
+          "path": "8",
+          "quote": "全国人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -539,10 +3898,68 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm"
+      ],
       "status": "partial",
       "material": 76,
       "mapped": 0,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 32,
+          "text": "全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同"
+        },
+        {
+          "start": 33,
+          "end": 60,
+          "text": "它行使职权到下届全国人民代表大会选出新的常务委员会为止"
+        },
+        {
+          "start": 62,
+          "end": 65,
+          "text": "委员长"
+        },
+        {
+          "start": 66,
+          "end": 80,
+          "text": "副委员长连续任职不得超过两届"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 32,
+          "text": "全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同"
+        },
+        {
+          "start": 33,
+          "end": 60,
+          "text": "它行使职权到下届全国人民代表大会选出新的常务委员会为止"
+        },
+        {
+          "start": 62,
+          "end": 65,
+          "text": "委员长"
+        },
+        {
+          "start": 66,
+          "end": 80,
+          "text": "副委员长连续任职不得超过两届"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同，它行使职权到下届全国人民代表大会选出新的常务委员会为止。"
+        },
+        {
+          "path": "2",
+          "quote": "委员长、副委员长连续任职不得超过两届。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -551,10 +3968,861 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDistinctions",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLegislation",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeReview",
+        "CnLaw.Semantics.Constitution.StateInstitutions.Organizations"
+      ],
       "status": "partial",
       "material": 708,
       "mapped": 286,
-      "extracted": 23
+      "extracted": 23,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 19,
+          "text": "全国人民代表大会常务委员会行使下列职权"
+        },
+        {
+          "start": 22,
+          "end": 23,
+          "text": "一"
+        },
+        {
+          "start": 39,
+          "end": 40,
+          "text": "二"
+        },
+        {
+          "start": 46,
+          "end": 70,
+          "text": "除应当由全国人民代表大会制定的法律以外的其他法律"
+        },
+        {
+          "start": 73,
+          "end": 74,
+          "text": "三"
+        },
+        {
+          "start": 75,
+          "end": 88,
+          "text": "在全国人民代表大会闭会期间"
+        },
+        {
+          "start": 89,
+          "end": 105,
+          "text": "对全国人民代表大会制定的法律进行"
+        },
+        {
+          "start": 113,
+          "end": 129,
+          "text": "但是不得同该法律的基本原则相抵触"
+        },
+        {
+          "start": 132,
+          "end": 133,
+          "text": "四"
+        },
+        {
+          "start": 141,
+          "end": 142,
+          "text": "五"
+        },
+        {
+          "start": 143,
+          "end": 156,
+          "text": "在全国人民代表大会闭会期间"
+        },
+        {
+          "start": 157,
+          "end": 173,
+          "text": "审查和批准国民经济和社会发展计划"
+        },
+        {
+          "start": 174,
+          "end": 195,
+          "text": "国家预算在执行过程中所必须作的部分调整方案"
+        },
+        {
+          "start": 198,
+          "end": 199,
+          "text": "六"
+        },
+        {
+          "start": 200,
+          "end": 202,
+          "text": "监督"
+        },
+        {
+          "start": 228,
+          "end": 229,
+          "text": "和"
+        },
+        {
+          "start": 236,
+          "end": 239,
+          "text": "的工作"
+        },
+        {
+          "start": 242,
+          "end": 243,
+          "text": "七"
+        },
+        {
+          "start": 244,
+          "end": 246,
+          "text": "撤销"
+        },
+        {
+          "start": 249,
+          "end": 255,
+          "text": "制定的同宪法"
+        },
+        {
+          "start": 256,
+          "end": 262,
+          "text": "法律相抵触的"
+        },
+        {
+          "start": 269,
+          "end": 270,
+          "text": "和"
+        },
+        {
+          "start": 275,
+          "end": 276,
+          "text": "八"
+        },
+        {
+          "start": 277,
+          "end": 279,
+          "text": "撤销"
+        },
+        {
+          "start": 294,
+          "end": 300,
+          "text": "制定的同宪法"
+        },
+        {
+          "start": 301,
+          "end": 312,
+          "text": "法律和行政法规相抵触的"
+        },
+        {
+          "start": 317,
+          "end": 318,
+          "text": "和"
+        },
+        {
+          "start": 323,
+          "end": 324,
+          "text": "九"
+        },
+        {
+          "start": 325,
+          "end": 338,
+          "text": "在全国人民代表大会闭会期间"
+        },
+        {
+          "start": 339,
+          "end": 349,
+          "text": "根据国务院总理的提名"
+        },
+        {
+          "start": 350,
+          "end": 352,
+          "text": "决定"
+        },
+        {
+          "start": 368,
+          "end": 371,
+          "text": "的人选"
+        },
+        {
+          "start": 374,
+          "end": 375,
+          "text": "十"
+        },
+        {
+          "start": 376,
+          "end": 389,
+          "text": "在全国人民代表大会闭会期间"
+        },
+        {
+          "start": 390,
+          "end": 404,
+          "text": "根据中央军事委员会主席的提名"
+        },
+        {
+          "start": 405,
+          "end": 407,
+          "text": "决定"
+        },
+        {
+          "start": 420,
+          "end": 423,
+          "text": "的人选"
+        },
+        {
+          "start": 426,
+          "end": 428,
+          "text": "十一"
+        },
+        {
+          "start": 429,
+          "end": 443,
+          "text": "根据国家监察委员会主任的提请"
+        },
+        {
+          "start": 444,
+          "end": 446,
+          "text": "任免"
+        },
+        {
+          "start": 457,
+          "end": 459,
+          "text": "委员"
+        },
+        {
+          "start": 462,
+          "end": 464,
+          "text": "十二"
+        },
+        {
+          "start": 465,
+          "end": 478,
+          "text": "根据最高人民法院院长的提请"
+        },
+        {
+          "start": 479,
+          "end": 481,
+          "text": "任免"
+        },
+        {
+          "start": 502,
+          "end": 503,
+          "text": "和"
+        },
+        {
+          "start": 512,
+          "end": 514,
+          "text": "十三"
+        },
+        {
+          "start": 515,
+          "end": 530,
+          "text": "根据最高人民检察院检察长的提请"
+        },
+        {
+          "start": 531,
+          "end": 533,
+          "text": "任免"
+        },
+        {
+          "start": 556,
+          "end": 557,
+          "text": "和"
+        },
+        {
+          "start": 566,
+          "end": 570,
+          "text": "并且批准"
+        },
+        {
+          "start": 588,
+          "end": 591,
+          "text": "的任免"
+        },
+        {
+          "start": 594,
+          "end": 596,
+          "text": "十四"
+        },
+        {
+          "start": 611,
+          "end": 613,
+          "text": "十五"
+        },
+        {
+          "start": 614,
+          "end": 622,
+          "text": "决定同外国缔结的"
+        },
+        {
+          "start": 638,
+          "end": 640,
+          "text": "十六"
+        },
+        {
+          "start": 641,
+          "end": 643,
+          "text": "规定"
+        },
+        {
+          "start": 655,
+          "end": 656,
+          "text": "和"
+        },
+        {
+          "start": 667,
+          "end": 669,
+          "text": "十七"
+        },
+        {
+          "start": 690,
+          "end": 692,
+          "text": "十八"
+        },
+        {
+          "start": 693,
+          "end": 695,
+          "text": "决定"
+        },
+        {
+          "start": 700,
+          "end": 702,
+          "text": "十九"
+        },
+        {
+          "start": 703,
+          "end": 716,
+          "text": "在全国人民代表大会闭会期间"
+        },
+        {
+          "start": 717,
+          "end": 750,
+          "text": "如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况"
+        },
+        {
+          "start": 763,
+          "end": 765,
+          "text": "二十"
+        },
+        {
+          "start": 766,
+          "end": 768,
+          "text": "决定"
+        },
+        {
+          "start": 773,
+          "end": 775,
+          "text": "或者"
+        },
+        {
+          "start": 782,
+          "end": 785,
+          "text": "二十一"
+        },
+        {
+          "start": 786,
+          "end": 788,
+          "text": "决定"
+        },
+        {
+          "start": 790,
+          "end": 792,
+          "text": "或者"
+        },
+        {
+          "start": 803,
+          "end": 809,
+          "text": "进入紧急状态"
+        },
+        {
+          "start": 812,
+          "end": 815,
+          "text": "二十二"
+        },
+        {
+          "start": 816,
+          "end": 831,
+          "text": "全国人民代表大会授予的其他职权"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 19,
+          "text": "全国人民代表大会常务委员会行使下列职权"
+        },
+        {
+          "start": 22,
+          "end": 23,
+          "text": "一"
+        },
+        {
+          "start": 24,
+          "end": 28,
+          "text": "解释宪法"
+        },
+        {
+          "start": 29,
+          "end": 36,
+          "text": "监督宪法的实施"
+        },
+        {
+          "start": 39,
+          "end": 40,
+          "text": "二"
+        },
+        {
+          "start": 41,
+          "end": 70,
+          "text": "制定和修改除应当由全国人民代表大会制定的法律以外的其他法律"
+        },
+        {
+          "start": 73,
+          "end": 74,
+          "text": "三"
+        },
+        {
+          "start": 75,
+          "end": 88,
+          "text": "在全国人民代表大会闭会期间"
+        },
+        {
+          "start": 89,
+          "end": 112,
+          "text": "对全国人民代表大会制定的法律进行部分补充和修改"
+        },
+        {
+          "start": 113,
+          "end": 129,
+          "text": "但是不得同该法律的基本原则相抵触"
+        },
+        {
+          "start": 132,
+          "end": 133,
+          "text": "四"
+        },
+        {
+          "start": 134,
+          "end": 138,
+          "text": "解释法律"
+        },
+        {
+          "start": 141,
+          "end": 142,
+          "text": "五"
+        },
+        {
+          "start": 143,
+          "end": 156,
+          "text": "在全国人民代表大会闭会期间"
+        },
+        {
+          "start": 157,
+          "end": 173,
+          "text": "审查和批准国民经济和社会发展计划"
+        },
+        {
+          "start": 174,
+          "end": 195,
+          "text": "国家预算在执行过程中所必须作的部分调整方案"
+        },
+        {
+          "start": 198,
+          "end": 199,
+          "text": "六"
+        },
+        {
+          "start": 200,
+          "end": 205,
+          "text": "监督国务院"
+        },
+        {
+          "start": 206,
+          "end": 213,
+          "text": "中央军事委员会"
+        },
+        {
+          "start": 214,
+          "end": 221,
+          "text": "国家监察委员会"
+        },
+        {
+          "start": 222,
+          "end": 239,
+          "text": "最高人民法院和最高人民检察院的工作"
+        },
+        {
+          "start": 242,
+          "end": 243,
+          "text": "七"
+        },
+        {
+          "start": 244,
+          "end": 255,
+          "text": "撤销国务院制定的同宪法"
+        },
+        {
+          "start": 256,
+          "end": 266,
+          "text": "法律相抵触的行政法规"
+        },
+        {
+          "start": 267,
+          "end": 272,
+          "text": "决定和命令"
+        },
+        {
+          "start": 275,
+          "end": 276,
+          "text": "八"
+        },
+        {
+          "start": 277,
+          "end": 280,
+          "text": "撤销省"
+        },
+        {
+          "start": 281,
+          "end": 284,
+          "text": "自治区"
+        },
+        {
+          "start": 285,
+          "end": 300,
+          "text": "直辖市国家权力机关制定的同宪法"
+        },
+        {
+          "start": 301,
+          "end": 320,
+          "text": "法律和行政法规相抵触的地方性法规和决议"
+        },
+        {
+          "start": 323,
+          "end": 324,
+          "text": "九"
+        },
+        {
+          "start": 325,
+          "end": 338,
+          "text": "在全国人民代表大会闭会期间"
+        },
+        {
+          "start": 339,
+          "end": 349,
+          "text": "根据国务院总理的提名"
+        },
+        {
+          "start": 350,
+          "end": 354,
+          "text": "决定部长"
+        },
+        {
+          "start": 355,
+          "end": 360,
+          "text": "委员会主任"
+        },
+        {
+          "start": 361,
+          "end": 364,
+          "text": "审计长"
+        },
+        {
+          "start": 365,
+          "end": 371,
+          "text": "秘书长的人选"
+        },
+        {
+          "start": 374,
+          "end": 375,
+          "text": "十"
+        },
+        {
+          "start": 376,
+          "end": 389,
+          "text": "在全国人民代表大会闭会期间"
+        },
+        {
+          "start": 390,
+          "end": 404,
+          "text": "根据中央军事委员会主席的提名"
+        },
+        {
+          "start": 405,
+          "end": 423,
+          "text": "决定中央军事委员会其他组成人员的人选"
+        },
+        {
+          "start": 426,
+          "end": 428,
+          "text": "十一"
+        },
+        {
+          "start": 429,
+          "end": 443,
+          "text": "根据国家监察委员会主任的提请"
+        },
+        {
+          "start": 444,
+          "end": 456,
+          "text": "任免国家监察委员会副主任"
+        },
+        {
+          "start": 457,
+          "end": 459,
+          "text": "委员"
+        },
+        {
+          "start": 462,
+          "end": 464,
+          "text": "十二"
+        },
+        {
+          "start": 465,
+          "end": 478,
+          "text": "根据最高人民法院院长的提请"
+        },
+        {
+          "start": 479,
+          "end": 490,
+          "text": "任免最高人民法院副院长"
+        },
+        {
+          "start": 491,
+          "end": 494,
+          "text": "审判员"
+        },
+        {
+          "start": 495,
+          "end": 509,
+          "text": "审判委员会委员和军事法院院长"
+        },
+        {
+          "start": 512,
+          "end": 514,
+          "text": "十三"
+        },
+        {
+          "start": 515,
+          "end": 530,
+          "text": "根据最高人民检察院检察长的提请"
+        },
+        {
+          "start": 531,
+          "end": 544,
+          "text": "任免最高人民检察院副检察长"
+        },
+        {
+          "start": 545,
+          "end": 548,
+          "text": "检察员"
+        },
+        {
+          "start": 549,
+          "end": 565,
+          "text": "检察委员会委员和军事检察院检察长"
+        },
+        {
+          "start": 566,
+          "end": 571,
+          "text": "并且批准省"
+        },
+        {
+          "start": 572,
+          "end": 575,
+          "text": "自治区"
+        },
+        {
+          "start": 576,
+          "end": 591,
+          "text": "直辖市的人民检察院检察长的任免"
+        },
+        {
+          "start": 594,
+          "end": 596,
+          "text": "十四"
+        },
+        {
+          "start": 597,
+          "end": 608,
+          "text": "决定驻外全权代表的任免"
+        },
+        {
+          "start": 638,
+          "end": 640,
+          "text": "十六"
+        },
+        {
+          "start": 641,
+          "end": 664,
+          "text": "规定军人和外交人员的衔级制度和其他专门衔级制度"
+        },
+        {
+          "start": 667,
+          "end": 669,
+          "text": "十七"
+        },
+        {
+          "start": 670,
+          "end": 687,
+          "text": "规定和决定授予国家的勋章和荣誉称号"
+        },
+        {
+          "start": 690,
+          "end": 692,
+          "text": "十八"
+        },
+        {
+          "start": 693,
+          "end": 697,
+          "text": "决定特赦"
+        },
+        {
+          "start": 700,
+          "end": 702,
+          "text": "十九"
+        },
+        {
+          "start": 703,
+          "end": 716,
+          "text": "在全国人民代表大会闭会期间"
+        },
+        {
+          "start": 717,
+          "end": 750,
+          "text": "如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况"
+        },
+        {
+          "start": 751,
+          "end": 760,
+          "text": "决定战争状态的宣布"
+        },
+        {
+          "start": 763,
+          "end": 765,
+          "text": "二十"
+        },
+        {
+          "start": 766,
+          "end": 779,
+          "text": "决定全国总动员或者局部动员"
+        },
+        {
+          "start": 782,
+          "end": 785,
+          "text": "二十一"
+        },
+        {
+          "start": 786,
+          "end": 795,
+          "text": "决定全国或者个别省"
+        },
+        {
+          "start": 796,
+          "end": 799,
+          "text": "自治区"
+        },
+        {
+          "start": 800,
+          "end": 809,
+          "text": "直辖市进入紧急状态"
+        },
+        {
+          "start": 812,
+          "end": 815,
+          "text": "二十二"
+        },
+        {
+          "start": 816,
+          "end": 831,
+          "text": "全国人民代表大会授予的其他职权"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "（一）解释宪法，监督宪法的实施；"
+        },
+        {
+          "path": "1",
+          "quote": "（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；"
+        },
+        {
+          "path": "1",
+          "quote": "（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；"
+        },
+        {
+          "path": "1",
+          "quote": "（四）解释法律；"
+        },
+        {
+          "path": "1",
+          "quote": "（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；"
+        },
+        {
+          "path": "1",
+          "quote": "（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；"
+        },
+        {
+          "path": "1",
+          "quote": "（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；"
+        },
+        {
+          "path": "1",
+          "quote": "（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；"
+        },
+        {
+          "path": "1",
+          "quote": "（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；"
+        },
+        {
+          "path": "1",
+          "quote": "（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；"
+        },
+        {
+          "path": "1",
+          "quote": "（十一）根据国家监察委员会主任的提请，任免国家监察委员会副主任、委员；"
+        },
+        {
+          "path": "1",
+          "quote": "（十二）根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；"
+        },
+        {
+          "path": "1",
+          "quote": "（十三）根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；"
+        },
+        {
+          "path": "1",
+          "quote": "（十四）决定驻外全权代表的任免；"
+        },
+        {
+          "path": "1",
+          "quote": "（十六）规定军人和外交人员的衔级制度和其他专门衔级制度；"
+        },
+        {
+          "path": "1",
+          "quote": "（十七）规定和决定授予国家的勋章和荣誉称号；"
+        },
+        {
+          "path": "1",
+          "quote": "（十八）决定特赦；"
+        },
+        {
+          "path": "1",
+          "quote": "（十九）在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；"
+        },
+        {
+          "path": "1",
+          "quote": "（二十）决定全国总动员或者局部动员；"
+        },
+        {
+          "path": "1",
+          "quote": "（二十一）决定全国或者个别省、自治区、直辖市进入紧急状态；"
+        },
+        {
+          "path": "1",
+          "quote": "（二十二）全国人民代表大会授予的其他职权。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -563,10 +4831,92 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork"
+      ],
       "status": "partial",
       "material": 104,
       "mapped": 64,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 13,
+          "text": "全国人民代表大会常务委员会"
+        },
+        {
+          "start": 70,
+          "end": 73,
+          "text": "委员长"
+        },
+        {
+          "start": 82,
+          "end": 84,
+          "text": "组成"
+        },
+        {
+          "start": 90,
+          "end": 112,
+          "text": "处理全国人民代表大会常务委员会的重要日常工作"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 34,
+          "text": "全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作"
+        },
+        {
+          "start": 35,
+          "end": 52,
+          "text": "召集全国人民代表大会常务委员会会议"
+        },
+        {
+          "start": 53,
+          "end": 57,
+          "text": "副委员长"
+        },
+        {
+          "start": 58,
+          "end": 68,
+          "text": "秘书长协助委员长工作"
+        },
+        {
+          "start": 70,
+          "end": 73,
+          "text": "委员长"
+        },
+        {
+          "start": 74,
+          "end": 78,
+          "text": "副委员长"
+        },
+        {
+          "start": 79,
+          "end": 89,
+          "text": "秘书长组成委员长会议"
+        },
+        {
+          "start": 90,
+          "end": 112,
+          "text": "处理全国人民代表大会常务委员会的重要日常工作"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作，召集全国人民代表大会常务委员会会议。"
+        },
+        {
+          "path": "1",
+          "quote": "副委员长、秘书长协助委员长工作。"
+        },
+        {
+          "path": "2",
+          "quote": "委员长、副委员长、秘书长组成委员长会议，处理全国人民代表大会常务委员会的重要日常工作。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -575,10 +4925,39 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork"
+      ],
       "status": "partial",
       "material": 29,
       "mapped": 6,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 22,
+          "text": "全国人民代表大会常务委员会对全国人民代表大会"
+        },
+        {
+          "start": 24,
+          "end": 25,
+          "text": "并"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 29,
+          "text": "全国人民代表大会常务委员会对全国人民代表大会负责并报告工作"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "全国人民代表大会常务委员会对全国人民代表大会负责并报告工作。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -587,10 +4966,122 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork"
+      ],
       "status": "partial",
       "material": 143,
       "mapped": 59,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 10,
+          "text": "全国人民代表大会设立"
+        },
+        {
+          "start": 56,
+          "end": 57,
+          "text": "和"
+        },
+        {
+          "start": 70,
+          "end": 83,
+          "text": "在全国人民代表大会闭会期间"
+        },
+        {
+          "start": 84,
+          "end": 107,
+          "text": "各专门委员会受全国人民代表大会常务委员会的领导"
+        },
+        {
+          "start": 109,
+          "end": 141,
+          "text": "各专门委员会在全国人民代表大会和全国人民代表大会常务委员会领导下"
+        },
+        {
+          "start": 147,
+          "end": 148,
+          "text": "和"
+        },
+        {
+          "start": 150,
+          "end": 154,
+          "text": "有关议案"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 15,
+          "text": "全国人民代表大会设立民族委员会"
+        },
+        {
+          "start": 16,
+          "end": 24,
+          "text": "宪法和法律委员会"
+        },
+        {
+          "start": 25,
+          "end": 32,
+          "text": "财政经济委员会"
+        },
+        {
+          "start": 33,
+          "end": 44,
+          "text": "教育科学文化卫生委员会"
+        },
+        {
+          "start": 45,
+          "end": 50,
+          "text": "外事委员会"
+        },
+        {
+          "start": 51,
+          "end": 69,
+          "text": "华侨委员会和其他需要设立的专门委员会"
+        },
+        {
+          "start": 70,
+          "end": 83,
+          "text": "在全国人民代表大会闭会期间"
+        },
+        {
+          "start": 84,
+          "end": 107,
+          "text": "各专门委员会受全国人民代表大会常务委员会的领导"
+        },
+        {
+          "start": 109,
+          "end": 141,
+          "text": "各专门委员会在全国人民代表大会和全国人民代表大会常务委员会领导下"
+        },
+        {
+          "start": 142,
+          "end": 144,
+          "text": "研究"
+        },
+        {
+          "start": 145,
+          "end": 154,
+          "text": "审议和拟订有关议案"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "全国人民代表大会设立民族委员会、宪法和法律委员会、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会和其他需要设立的专门委员会。"
+        },
+        {
+          "path": "1",
+          "quote": "在全国人民代表大会闭会期间，各专门委员会受全国人民代表大会常务委员会的领导。"
+        },
+        {
+          "path": "2",
+          "quote": "各专门委员会在全国人民代表大会和全国人民代表大会常务委员会领导下，研究、审议和拟订有关议案。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -599,10 +5090,103 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork"
+      ],
       "status": "partial",
       "material": 105,
       "mapped": 10,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 29,
+          "text": "全国人民代表大会和全国人民代表大会常务委员会认为必要的时候"
+        },
+        {
+          "start": 30,
+          "end": 46,
+          "text": "可以组织关于特定问题的调查委员会"
+        },
+        {
+          "start": 47,
+          "end": 59,
+          "text": "并且根据调查委员会的报告"
+        },
+        {
+          "start": 60,
+          "end": 67,
+          "text": "作出相应的决议"
+        },
+        {
+          "start": 69,
+          "end": 81,
+          "text": "调查委员会进行调查的时候"
+        },
+        {
+          "start": 82,
+          "end": 87,
+          "text": "一切有关的"
+        },
+        {
+          "start": 96,
+          "end": 97,
+          "text": "和"
+        },
+        {
+          "start": 99,
+          "end": 112,
+          "text": "都有义务向它提供必要的材料"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 29,
+          "text": "全国人民代表大会和全国人民代表大会常务委员会认为必要的时候"
+        },
+        {
+          "start": 30,
+          "end": 46,
+          "text": "可以组织关于特定问题的调查委员会"
+        },
+        {
+          "start": 47,
+          "end": 59,
+          "text": "并且根据调查委员会的报告"
+        },
+        {
+          "start": 60,
+          "end": 67,
+          "text": "作出相应的决议"
+        },
+        {
+          "start": 69,
+          "end": 81,
+          "text": "调查委员会进行调查的时候"
+        },
+        {
+          "start": 82,
+          "end": 91,
+          "text": "一切有关的国家机关"
+        },
+        {
+          "start": 92,
+          "end": 112,
+          "text": "社会团体和公民都有义务向它提供必要的材料"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "全国人民代表大会和全国人民代表大会常务委员会认为必要的时候，可以组织关于特定问题的调查委员会，并且根据调查委员会的报告，作出相应的决议。"
+        },
+        {
+          "path": "2",
+          "quote": "调查委员会进行调查的时候，一切有关的国家机关、社会团体和公民都有义务向它提供必要的材料。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -611,10 +5195,44 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.MotionsAndQuestions"
+      ],
       "status": "partial",
       "material": 75,
       "mapped": 27,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 10,
+          "end": 11,
+          "text": "和"
+        },
+        {
+          "start": 29,
+          "end": 76,
+          "text": "有权依照法律规定的程序分别提出属于全国人民代表大会和全国人民代表大会常务委员会职权范围内的议案"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 28,
+          "text": "全国人民代表大会代表和全国人民代表大会常务委员会组成人员"
+        },
+        {
+          "start": 29,
+          "end": 76,
+          "text": "有权依照法律规定的程序分别提出属于全国人民代表大会和全国人民代表大会常务委员会职权范围内的议案"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "全国人民代表大会代表和全国人民代表大会常务委员会组成人员，有权依照法律规定的程序分别提出属于全国人民代表大会和全国人民代表大会常务委员会职权范围内的议案。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -623,10 +5241,78 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.MotionsAndQuestions"
+      ],
       "status": "partial",
       "material": 94,
       "mapped": 14,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 23,
+          "text": "全国人民代表大会代表在全国人民代表大会开会期间"
+        },
+        {
+          "start": 24,
+          "end": 51,
+          "text": "全国人民代表大会常务委员会组成人员在常务委员会开会期间"
+        },
+        {
+          "start": 52,
+          "end": 66,
+          "text": "有权依照法律规定的程序提出对"
+        },
+        {
+          "start": 81,
+          "end": 85,
+          "text": "的质询案"
+        },
+        {
+          "start": 86,
+          "end": 98,
+          "text": "受质询的机关必须负责答复"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 23,
+          "text": "全国人民代表大会代表在全国人民代表大会开会期间"
+        },
+        {
+          "start": 24,
+          "end": 51,
+          "text": "全国人民代表大会常务委员会组成人员在常务委员会开会期间"
+        },
+        {
+          "start": 52,
+          "end": 76,
+          "text": "有权依照法律规定的程序提出对国务院或者国务院各部"
+        },
+        {
+          "start": 77,
+          "end": 85,
+          "text": "各委员会的质询案"
+        },
+        {
+          "start": 86,
+          "end": 98,
+          "text": "受质询的机关必须负责答复"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "全国人民代表大会代表在全国人民代表大会开会期间，全国人民代表大会常务委员会组成人员在常务委员会开会期间，有权依照法律规定的程序提出对国务院或者国务院各部、各委员会的质询案。"
+        },
+        {
+          "path": "1",
+          "quote": "受质询的机关必须负责答复。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -635,10 +5321,69 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyProtection"
+      ],
       "status": "partial",
       "material": 67,
       "mapped": 26,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 10,
+          "text": "全国人民代表大会代表"
+        },
+        {
+          "start": 11,
+          "end": 13,
+          "text": "非经"
+        },
+        {
+          "start": 26,
+          "end": 28,
+          "text": "许可"
+        },
+        {
+          "start": 42,
+          "end": 59,
+          "text": "非经全国人民代表大会常务委员会许可"
+        },
+        {
+          "start": 60,
+          "end": 70,
+          "text": "不受逮捕或者刑事审判"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 10,
+          "text": "全国人民代表大会代表"
+        },
+        {
+          "start": 11,
+          "end": 28,
+          "text": "非经全国人民代表大会会议主席团许可"
+        },
+        {
+          "start": 29,
+          "end": 59,
+          "text": "在全国人民代表大会闭会期间非经全国人民代表大会常务委员会许可"
+        },
+        {
+          "start": 60,
+          "end": 70,
+          "text": "不受逮捕或者刑事审判"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "全国人民代表大会代表，非经全国人民代表大会会议主席团许可，在全国人民代表大会闭会期间非经全国人民代表大会常务委员会许可，不受逮捕或者刑事审判。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -647,10 +5392,49 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate"
+      ],
       "status": "partial",
       "material": 36,
       "mapped": 4,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 25,
+          "text": "全国人民代表大会代表在全国人民代表大会各种会议上的"
+        },
+        {
+          "start": 27,
+          "end": 28,
+          "text": "和"
+        },
+        {
+          "start": 31,
+          "end": 37,
+          "text": "不受法律追究"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 30,
+          "text": "全国人民代表大会代表在全国人民代表大会各种会议上的发言和表决"
+        },
+        {
+          "start": 31,
+          "end": 37,
+          "text": "不受法律追究"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "全国人民代表大会代表在全国人民代表大会各种会议上的发言和表决，不受法律追究。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -659,10 +5443,88 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate"
+      ],
       "status": "partial",
       "material": 104,
       "mapped": 62,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 12,
+          "text": "全国人民代表大会代表必须"
+        },
+        {
+          "start": 30,
+          "end": 40,
+          "text": "并且在自己参加的生产"
+        },
+        {
+          "start": 41,
+          "end": 49,
+          "text": "工作和社会活动中"
+        },
+        {
+          "start": 62,
+          "end": 74,
+          "text": "全国人民代表大会代表应当"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 22,
+          "text": "全国人民代表大会代表必须模范地遵守宪法和法律"
+        },
+        {
+          "start": 23,
+          "end": 29,
+          "text": "保守国家秘密"
+        },
+        {
+          "start": 30,
+          "end": 40,
+          "text": "并且在自己参加的生产"
+        },
+        {
+          "start": 41,
+          "end": 49,
+          "text": "工作和社会活动中"
+        },
+        {
+          "start": 50,
+          "end": 60,
+          "text": "协助宪法和法律的实施"
+        },
+        {
+          "start": 62,
+          "end": 90,
+          "text": "全国人民代表大会代表应当同原选举单位和人民保持密切的联系"
+        },
+        {
+          "start": 91,
+          "end": 104,
+          "text": "听取和反映人民的意见和要求"
+        },
+        {
+          "start": 105,
+          "end": 112,
+          "text": "努力为人民服务"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "全国人民代表大会代表必须模范地遵守宪法和法律，保守国家秘密，并且在自己参加的生产、工作和社会活动中，协助宪法和法律的实施。"
+        },
+        {
+          "path": "2",
+          "quote": "全国人民代表大会代表应当同原选举单位和人民保持密切的联系，听取和反映人民的意见和要求，努力为人民服务。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -671,10 +5533,48 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate"
+      ],
       "status": "partial",
       "material": 45,
       "mapped": 0,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 19,
+          "text": "全国人民代表大会代表受原选举单位的监督"
+        },
+        {
+          "start": 20,
+          "end": 46,
+          "text": "原选举单位有权依照法律规定的程序罢免本单位选出的代表"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 19,
+          "text": "全国人民代表大会代表受原选举单位的监督"
+        },
+        {
+          "start": 20,
+          "end": 46,
+          "text": "原选举单位有权依照法律规定的程序罢免本单位选出的代表"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "全国人民代表大会代表受原选举单位的监督。"
+        },
+        {
+          "path": "1",
+          "quote": "原选举单位有权依照法律规定的程序罢免本单位选出的代表。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -683,10 +5583,17 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
-      "status": "partial",
-      "material": 47,
-      "mapped": 6,
-      "extracted": 0
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate"
+      ],
+      "status": "complete",
+      "material": 35,
+      "mapped": 35,
+      "extracted": 35,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -695,10 +5602,88 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.Organizations",
+        "CnLaw.Semantics.Constitution.StateInstitutions.Presidency"
+      ],
       "status": "partial",
       "material": 98,
       "mapped": 9,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 10,
+          "end": 24,
+          "text": "副主席由全国人民代表大会选举"
+        },
+        {
+          "start": 26,
+          "end": 67,
+          "text": "有选举权和被选举权的年满四十五周岁的中华人民共和国公民可以被选为中华人民共和国主席"
+        },
+        {
+          "start": 68,
+          "end": 71,
+          "text": "副主席"
+        },
+        {
+          "start": 73,
+          "end": 82,
+          "text": "中华人民共和国主席"
+        },
+        {
+          "start": 83,
+          "end": 105,
+          "text": "副主席每届任期同全国人民代表大会每届任期相同"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 9,
+          "text": "中华人民共和国主席"
+        },
+        {
+          "start": 10,
+          "end": 24,
+          "text": "副主席由全国人民代表大会选举"
+        },
+        {
+          "start": 26,
+          "end": 67,
+          "text": "有选举权和被选举权的年满四十五周岁的中华人民共和国公民可以被选为中华人民共和国主席"
+        },
+        {
+          "start": 68,
+          "end": 71,
+          "text": "副主席"
+        },
+        {
+          "start": 73,
+          "end": 82,
+          "text": "中华人民共和国主席"
+        },
+        {
+          "start": 83,
+          "end": 105,
+          "text": "副主席每届任期同全国人民代表大会每届任期相同"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "中华人民共和国主席、副主席由全国人民代表大会选举。"
+        },
+        {
+          "path": "2",
+          "quote": "有选举权和被选举权的年满四十五周岁的中华人民共和国公民可以被选为中华人民共和国主席、副主席。"
+        },
+        {
+          "path": "3",
+          "quote": "中华人民共和国主席、副主席每届任期同全国人民代表大会每届任期相同。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -707,10 +5692,99 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.Presidency"
+      ],
       "status": "partial",
       "material": 109,
       "mapped": 70,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 39,
+          "text": "中华人民共和国主席根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 39,
+          "text": "中华人民共和国主席根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定"
+        },
+        {
+          "start": 40,
+          "end": 44,
+          "text": "公布法律"
+        },
+        {
+          "start": 45,
+          "end": 52,
+          "text": "任免国务院总理"
+        },
+        {
+          "start": 53,
+          "end": 56,
+          "text": "副总理"
+        },
+        {
+          "start": 57,
+          "end": 61,
+          "text": "国务委员"
+        },
+        {
+          "start": 62,
+          "end": 66,
+          "text": "各部部长"
+        },
+        {
+          "start": 67,
+          "end": 73,
+          "text": "各委员会主任"
+        },
+        {
+          "start": 74,
+          "end": 77,
+          "text": "审计长"
+        },
+        {
+          "start": 78,
+          "end": 81,
+          "text": "秘书长"
+        },
+        {
+          "start": 82,
+          "end": 94,
+          "text": "授予国家的勋章和荣誉称号"
+        },
+        {
+          "start": 95,
+          "end": 100,
+          "text": "发布特赦令"
+        },
+        {
+          "start": 101,
+          "end": 109,
+          "text": "宣布进入紧急状态"
+        },
+        {
+          "start": 110,
+          "end": 116,
+          "text": "宣布战争状态"
+        },
+        {
+          "start": 117,
+          "end": 122,
+          "text": "发布动员令"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "中华人民共和国主席根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定，公布法律，任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长，授予国家的勋章和荣誉称号，发布特赦令，宣布进入紧急状态，宣布战争状态，发布动员令。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -719,10 +5793,65 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions",
+        "CnLaw.Semantics.Constitution.StateInstitutions.Presidency"
+      ],
       "status": "partial",
       "material": 77,
       "mapped": 50,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 9,
+          "text": "中华人民共和国主席"
+        },
+        {
+          "start": 33,
+          "end": 51,
+          "text": "根据全国人民代表大会常务委员会的决定"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 18,
+          "text": "中华人民共和国主席代表中华人民共和国"
+        },
+        {
+          "start": 19,
+          "end": 25,
+          "text": "进行国事活动"
+        },
+        {
+          "start": 26,
+          "end": 32,
+          "text": "接受外国使节"
+        },
+        {
+          "start": 33,
+          "end": 51,
+          "text": "根据全国人民代表大会常务委员会的决定"
+        },
+        {
+          "start": 52,
+          "end": 63,
+          "text": "派遣和召回驻外全权代表"
+        },
+        {
+          "start": 64,
+          "end": 82,
+          "text": "批准和废除同外国缔结的条约和重要协定"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "中华人民共和国主席代表中华人民共和国，进行国事活动，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -731,10 +5860,58 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.Presidency"
+      ],
       "status": "partial",
       "material": 43,
       "mapped": 0,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 16,
+          "text": "中华人民共和国副主席协助主席工作"
+        },
+        {
+          "start": 18,
+          "end": 34,
+          "text": "中华人民共和国副主席受主席的委托"
+        },
+        {
+          "start": 35,
+          "end": 46,
+          "text": "可以代行主席的部分职权"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 16,
+          "text": "中华人民共和国副主席协助主席工作"
+        },
+        {
+          "start": 18,
+          "end": 34,
+          "text": "中华人民共和国副主席受主席的委托"
+        },
+        {
+          "start": 35,
+          "end": 46,
+          "text": "可以代行主席的部分职权"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "中华人民共和国副主席协助主席工作。"
+        },
+        {
+          "path": "2",
+          "quote": "中华人民共和国副主席受主席的委托，可以代行主席的部分职权。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -743,10 +5920,54 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.Presidency"
+      ],
       "status": "partial",
       "material": 39,
       "mapped": 0,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 9,
+          "text": "中华人民共和国主席"
+        },
+        {
+          "start": 10,
+          "end": 33,
+          "text": "副主席行使职权到下届全国人民代表大会选出的主席"
+        },
+        {
+          "start": 34,
+          "end": 41,
+          "text": "副主席就职为止"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 9,
+          "text": "中华人民共和国主席"
+        },
+        {
+          "start": 10,
+          "end": 33,
+          "text": "副主席行使职权到下届全国人民代表大会选出的主席"
+        },
+        {
+          "start": 34,
+          "end": 41,
+          "text": "副主席就职为止"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "中华人民共和国主席、副主席行使职权到下届全国人民代表大会选出的主席、副主席就职为止。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -755,10 +5976,121 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.Presidency"
+      ],
       "status": "partial",
-      "material": 116,
+      "material": 110,
       "mapped": 11,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 14,
+          "text": "中华人民共和国主席缺位的时候"
+        },
+        {
+          "start": 28,
+          "end": 43,
+          "text": "中华人民共和国副主席缺位的时候"
+        },
+        {
+          "start": 44,
+          "end": 55,
+          "text": "由全国人民代表大会补选"
+        },
+        {
+          "start": 57,
+          "end": 66,
+          "text": "中华人民共和国主席"
+        },
+        {
+          "start": 67,
+          "end": 76,
+          "text": "副主席都缺位的时候"
+        },
+        {
+          "start": 77,
+          "end": 88,
+          "text": "由全国人民代表大会补选"
+        },
+        {
+          "start": 89,
+          "end": 94,
+          "text": "在补选以前"
+        },
+        {
+          "start": 95,
+          "end": 120,
+          "text": "由全国人民代表大会常务委员会委员长暂时代理主席职位"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 14,
+          "text": "中华人民共和国主席缺位的时候"
+        },
+        {
+          "start": 15,
+          "end": 26,
+          "text": "由副主席继任主席的职位"
+        },
+        {
+          "start": 28,
+          "end": 43,
+          "text": "中华人民共和国副主席缺位的时候"
+        },
+        {
+          "start": 44,
+          "end": 55,
+          "text": "由全国人民代表大会补选"
+        },
+        {
+          "start": 57,
+          "end": 66,
+          "text": "中华人民共和国主席"
+        },
+        {
+          "start": 67,
+          "end": 76,
+          "text": "副主席都缺位的时候"
+        },
+        {
+          "start": 77,
+          "end": 88,
+          "text": "由全国人民代表大会补选"
+        },
+        {
+          "start": 89,
+          "end": 94,
+          "text": "在补选以前"
+        },
+        {
+          "start": 95,
+          "end": 120,
+          "text": "由全国人民代表大会常务委员会委员长暂时代理主席职位"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "中华人民共和国主席缺位的时候，由副主席继任主席的职位。"
+        },
+        {
+          "path": "2",
+          "quote": "中华人民共和国副主席缺位的时候，由全国人民代表大会补选。"
+        },
+        {
+          "path": "3",
+          "quote": "中华人民共和国主席、副主席都缺位的时候，由全国人民代表大会补选；在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。"
+        },
+        {
+          "path": "3",
+          "quote": "在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -767,10 +6099,18 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
-      "status": "partial",
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.Organizations",
+        "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"
+      ],
+      "status": "complete",
       "material": 40,
-      "mapped": 22,
-      "extracted": 0
+      "mapped": 40,
+      "extracted": 40,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -779,10 +6119,185 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"
+      ],
       "status": "partial",
       "material": 77,
       "mapped": 9,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 10,
+          "text": "国务院由下列人员组成"
+        },
+        {
+          "start": 12,
+          "end": 14,
+          "text": "总理"
+        },
+        {
+          "start": 16,
+          "end": 22,
+          "text": "副总理若干人"
+        },
+        {
+          "start": 24,
+          "end": 31,
+          "text": "国务委员若干人"
+        },
+        {
+          "start": 33,
+          "end": 37,
+          "text": "各部部长"
+        },
+        {
+          "start": 39,
+          "end": 45,
+          "text": "各委员会主任"
+        },
+        {
+          "start": 47,
+          "end": 50,
+          "text": "审计长"
+        },
+        {
+          "start": 52,
+          "end": 55,
+          "text": "秘书长"
+        },
+        {
+          "start": 60,
+          "end": 67,
+          "text": "实行总理负责制"
+        },
+        {
+          "start": 75,
+          "end": 79,
+          "text": "实行部长"
+        },
+        {
+          "start": 80,
+          "end": 85,
+          "text": "主任负责制"
+        },
+        {
+          "start": 87,
+          "end": 98,
+          "text": "国务院的组织由法律规定"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 10,
+          "text": "国务院由下列人员组成"
+        },
+        {
+          "start": 12,
+          "end": 14,
+          "text": "总理"
+        },
+        {
+          "start": 16,
+          "end": 22,
+          "text": "副总理若干人"
+        },
+        {
+          "start": 24,
+          "end": 31,
+          "text": "国务委员若干人"
+        },
+        {
+          "start": 33,
+          "end": 37,
+          "text": "各部部长"
+        },
+        {
+          "start": 39,
+          "end": 45,
+          "text": "各委员会主任"
+        },
+        {
+          "start": 47,
+          "end": 50,
+          "text": "审计长"
+        },
+        {
+          "start": 52,
+          "end": 55,
+          "text": "秘书长"
+        },
+        {
+          "start": 57,
+          "end": 67,
+          "text": "国务院实行总理负责制"
+        },
+        {
+          "start": 68,
+          "end": 70,
+          "text": "各部"
+        },
+        {
+          "start": 71,
+          "end": 79,
+          "text": "各委员会实行部长"
+        },
+        {
+          "start": 80,
+          "end": 85,
+          "text": "主任负责制"
+        },
+        {
+          "start": 87,
+          "end": 98,
+          "text": "国务院的组织由法律规定"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国务院由下列人员组成："
+        },
+        {
+          "path": "2",
+          "quote": "总理，"
+        },
+        {
+          "path": "3",
+          "quote": "副总理若干人，"
+        },
+        {
+          "path": "4",
+          "quote": "国务委员若干人，"
+        },
+        {
+          "path": "5",
+          "quote": "各部部长，"
+        },
+        {
+          "path": "6",
+          "quote": "各委员会主任，"
+        },
+        {
+          "path": "7",
+          "quote": "审计长，"
+        },
+        {
+          "path": "8",
+          "quote": "秘书长。"
+        },
+        {
+          "path": "9",
+          "quote": "国务院实行总理负责制。各部、各委员会实行部长、主任负责制。"
+        },
+        {
+          "path": "10",
+          "quote": "国务院的组织由法律规定。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -791,10 +6306,63 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"
+      ],
       "status": "partial",
       "material": 41,
       "mapped": 7,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 22,
+          "text": "国务院每届任期同全国人民代表大会每届任期相同"
+        },
+        {
+          "start": 24,
+          "end": 26,
+          "text": "总理"
+        },
+        {
+          "start": 35,
+          "end": 45,
+          "text": "连续任职不得超过两届"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 22,
+          "text": "国务院每届任期同全国人民代表大会每届任期相同"
+        },
+        {
+          "start": 24,
+          "end": 26,
+          "text": "总理"
+        },
+        {
+          "start": 27,
+          "end": 30,
+          "text": "副总理"
+        },
+        {
+          "start": 31,
+          "end": 45,
+          "text": "国务委员连续任职不得超过两届"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国务院每届任期同全国人民代表大会每届任期相同。"
+        },
+        {
+          "path": "2",
+          "quote": "总理、副总理、国务委员连续任职不得超过两届。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -803,10 +6371,106 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"
+      ],
       "status": "partial",
       "material": 66,
       "mapped": 31,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 10,
+          "text": "总理领导国务院的工作"
+        },
+        {
+          "start": 19,
+          "end": 25,
+          "text": "协助总理工作"
+        },
+        {
+          "start": 27,
+          "end": 29,
+          "text": "总理"
+        },
+        {
+          "start": 42,
+          "end": 51,
+          "text": "组成国务院常务会议"
+        },
+        {
+          "start": 53,
+          "end": 60,
+          "text": "总理召集和主持"
+        },
+        {
+          "start": 67,
+          "end": 68,
+          "text": "和"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 10,
+          "text": "总理领导国务院的工作"
+        },
+        {
+          "start": 11,
+          "end": 14,
+          "text": "副总理"
+        },
+        {
+          "start": 15,
+          "end": 25,
+          "text": "国务委员协助总理工作"
+        },
+        {
+          "start": 27,
+          "end": 29,
+          "text": "总理"
+        },
+        {
+          "start": 30,
+          "end": 33,
+          "text": "副总理"
+        },
+        {
+          "start": 34,
+          "end": 38,
+          "text": "国务委员"
+        },
+        {
+          "start": 39,
+          "end": 51,
+          "text": "秘书长组成国务院常务会议"
+        },
+        {
+          "start": 53,
+          "end": 75,
+          "text": "总理召集和主持国务院常务会议和国务院全体会议"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "总理领导国务院的工作。"
+        },
+        {
+          "path": "1",
+          "quote": "副总理、国务委员协助总理工作。"
+        },
+        {
+          "path": "2",
+          "quote": "总理、副总理、国务委员、秘书长组成国务院常务会议。"
+        },
+        {
+          "path": "3",
+          "quote": "总理召集和主持国务院常务会议和国务院全体会议。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -815,10 +6479,680 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers",
+        "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions",
+        "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration",
+        "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"
+      ],
       "status": "partial",
       "material": 524,
       "mapped": 357,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 9,
+          "text": "国务院行使下列职权"
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "text": "一"
+        },
+        {
+          "start": 14,
+          "end": 21,
+          "text": "根据宪法和法律"
+        },
+        {
+          "start": 46,
+          "end": 47,
+          "text": "二"
+        },
+        {
+          "start": 79,
+          "end": 80,
+          "text": "三"
+        },
+        {
+          "start": 112,
+          "end": 114,
+          "text": "并且"
+        },
+        {
+          "start": 138,
+          "end": 139,
+          "text": "四"
+        },
+        {
+          "start": 192,
+          "end": 193,
+          "text": "五"
+        },
+        {
+          "start": 218,
+          "end": 219,
+          "text": "六"
+        },
+        {
+          "start": 220,
+          "end": 225,
+          "text": "领导和管理"
+        },
+        {
+          "start": 229,
+          "end": 230,
+          "text": "和"
+        },
+        {
+          "start": 244,
+          "end": 245,
+          "text": "七"
+        },
+        {
+          "start": 246,
+          "end": 251,
+          "text": "领导和管理"
+        },
+        {
+          "start": 265,
+          "end": 266,
+          "text": "和"
+        },
+        {
+          "start": 270,
+          "end": 272,
+          "text": "工作"
+        },
+        {
+          "start": 275,
+          "end": 276,
+          "text": "八"
+        },
+        {
+          "start": 277,
+          "end": 282,
+          "text": "领导和管理"
+        },
+        {
+          "start": 292,
+          "end": 295,
+          "text": "等工作"
+        },
+        {
+          "start": 298,
+          "end": 299,
+          "text": "九"
+        },
+        {
+          "start": 320,
+          "end": 321,
+          "text": "十"
+        },
+        {
+          "start": 336,
+          "end": 338,
+          "text": "十一"
+        },
+        {
+          "start": 360,
+          "end": 361,
+          "text": "和"
+        },
+        {
+          "start": 375,
+          "end": 377,
+          "text": "十二"
+        },
+        {
+          "start": 378,
+          "end": 380,
+          "text": "保护"
+        },
+        {
+          "start": 392,
+          "end": 394,
+          "text": "保护"
+        },
+        {
+          "start": 411,
+          "end": 413,
+          "text": "十三"
+        },
+        {
+          "start": 416,
+          "end": 418,
+          "text": "或者"
+        },
+        {
+          "start": 427,
+          "end": 434,
+          "text": "发布的不适当的"
+        },
+        {
+          "start": 439,
+          "end": 440,
+          "text": "和"
+        },
+        {
+          "start": 445,
+          "end": 447,
+          "text": "十四"
+        },
+        {
+          "start": 448,
+          "end": 454,
+          "text": "改变或者撤销"
+        },
+        {
+          "start": 464,
+          "end": 469,
+          "text": "的不适当的"
+        },
+        {
+          "start": 471,
+          "end": 472,
+          "text": "和"
+        },
+        {
+          "start": 477,
+          "end": 479,
+          "text": "十五"
+        },
+        {
+          "start": 480,
+          "end": 482,
+          "text": "批准"
+        },
+        {
+          "start": 491,
+          "end": 496,
+          "text": "的区域划分"
+        },
+        {
+          "start": 497,
+          "end": 499,
+          "text": "批准"
+        },
+        {
+          "start": 510,
+          "end": 511,
+          "text": "的"
+        },
+        {
+          "start": 513,
+          "end": 518,
+          "text": "和区域划分"
+        },
+        {
+          "start": 521,
+          "end": 523,
+          "text": "十六"
+        },
+        {
+          "start": 524,
+          "end": 532,
+          "text": "依照法律规定决定"
+        },
+        {
+          "start": 549,
+          "end": 551,
+          "text": "进入"
+        },
+        {
+          "start": 558,
+          "end": 560,
+          "text": "十七"
+        },
+        {
+          "start": 561,
+          "end": 570,
+          "text": "审定行政机构的编制"
+        },
+        {
+          "start": 571,
+          "end": 577,
+          "text": "依照法律规定"
+        },
+        {
+          "start": 585,
+          "end": 586,
+          "text": "和"
+        },
+        {
+          "start": 588,
+          "end": 592,
+          "text": "行政人员"
+        },
+        {
+          "start": 595,
+          "end": 597,
+          "text": "十八"
+        },
+        {
+          "start": 598,
+          "end": 627,
+          "text": "全国人民代表大会和全国人民代表大会常务委员会授予的其他职权"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 9,
+          "text": "国务院行使下列职权"
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "text": "一"
+        },
+        {
+          "start": 14,
+          "end": 21,
+          "text": "根据宪法和法律"
+        },
+        {
+          "start": 22,
+          "end": 28,
+          "text": "规定行政措施"
+        },
+        {
+          "start": 29,
+          "end": 35,
+          "text": "制定行政法规"
+        },
+        {
+          "start": 36,
+          "end": 43,
+          "text": "发布决定和命令"
+        },
+        {
+          "start": 46,
+          "end": 47,
+          "text": "二"
+        },
+        {
+          "start": 48,
+          "end": 76,
+          "text": "向全国人民代表大会或者全国人民代表大会常务委员会提出议案"
+        },
+        {
+          "start": 79,
+          "end": 80,
+          "text": "三"
+        },
+        {
+          "start": 81,
+          "end": 96,
+          "text": "规定各部和各委员会的任务和职责"
+        },
+        {
+          "start": 97,
+          "end": 111,
+          "text": "统一领导各部和各委员会的工作"
+        },
+        {
+          "start": 112,
+          "end": 135,
+          "text": "并且领导不属于各部和各委员会的全国性的行政工作"
+        },
+        {
+          "start": 138,
+          "end": 139,
+          "text": "四"
+        },
+        {
+          "start": 140,
+          "end": 159,
+          "text": "统一领导全国地方各级国家行政机关的工作"
+        },
+        {
+          "start": 160,
+          "end": 166,
+          "text": "规定中央和省"
+        },
+        {
+          "start": 167,
+          "end": 170,
+          "text": "自治区"
+        },
+        {
+          "start": 171,
+          "end": 189,
+          "text": "直辖市的国家行政机关的职权的具体划分"
+        },
+        {
+          "start": 192,
+          "end": 193,
+          "text": "五"
+        },
+        {
+          "start": 194,
+          "end": 215,
+          "text": "编制和执行国民经济和社会发展计划和国家预算"
+        },
+        {
+          "start": 218,
+          "end": 219,
+          "text": "六"
+        },
+        {
+          "start": 220,
+          "end": 234,
+          "text": "领导和管理经济工作和城乡建设"
+        },
+        {
+          "start": 235,
+          "end": 241,
+          "text": "生态文明建设"
+        },
+        {
+          "start": 244,
+          "end": 245,
+          "text": "七"
+        },
+        {
+          "start": 246,
+          "end": 253,
+          "text": "领导和管理教育"
+        },
+        {
+          "start": 254,
+          "end": 256,
+          "text": "科学"
+        },
+        {
+          "start": 257,
+          "end": 259,
+          "text": "文化"
+        },
+        {
+          "start": 260,
+          "end": 262,
+          "text": "卫生"
+        },
+        {
+          "start": 263,
+          "end": 272,
+          "text": "体育和计划生育工作"
+        },
+        {
+          "start": 275,
+          "end": 276,
+          "text": "八"
+        },
+        {
+          "start": 277,
+          "end": 284,
+          "text": "领导和管理民政"
+        },
+        {
+          "start": 285,
+          "end": 287,
+          "text": "公安"
+        },
+        {
+          "start": 288,
+          "end": 295,
+          "text": "司法行政等工作"
+        },
+        {
+          "start": 298,
+          "end": 299,
+          "text": "九"
+        },
+        {
+          "start": 300,
+          "end": 306,
+          "text": "管理对外事务"
+        },
+        {
+          "start": 307,
+          "end": 317,
+          "text": "同外国缔结条约和协定"
+        },
+        {
+          "start": 320,
+          "end": 321,
+          "text": "十"
+        },
+        {
+          "start": 322,
+          "end": 333,
+          "text": "领导和管理国防建设事业"
+        },
+        {
+          "start": 336,
+          "end": 338,
+          "text": "十一"
+        },
+        {
+          "start": 339,
+          "end": 348,
+          "text": "领导和管理民族事务"
+        },
+        {
+          "start": 349,
+          "end": 372,
+          "text": "保障少数民族的平等权利和民族自治地方的自治权利"
+        },
+        {
+          "start": 375,
+          "end": 377,
+          "text": "十二"
+        },
+        {
+          "start": 378,
+          "end": 391,
+          "text": "保护华侨的正当的权利和利益"
+        },
+        {
+          "start": 392,
+          "end": 408,
+          "text": "保护归侨和侨眷的合法的权利和利益"
+        },
+        {
+          "start": 411,
+          "end": 413,
+          "text": "十三"
+        },
+        {
+          "start": 414,
+          "end": 422,
+          "text": "改变或者撤销各部"
+        },
+        {
+          "start": 423,
+          "end": 436,
+          "text": "各委员会发布的不适当的命令"
+        },
+        {
+          "start": 437,
+          "end": 442,
+          "text": "指示和规章"
+        },
+        {
+          "start": 445,
+          "end": 447,
+          "text": "十四"
+        },
+        {
+          "start": 448,
+          "end": 474,
+          "text": "改变或者撤销地方各级国家行政机关的不适当的决定和命令"
+        },
+        {
+          "start": 477,
+          "end": 479,
+          "text": "十五"
+        },
+        {
+          "start": 480,
+          "end": 483,
+          "text": "批准省"
+        },
+        {
+          "start": 484,
+          "end": 487,
+          "text": "自治区"
+        },
+        {
+          "start": 488,
+          "end": 496,
+          "text": "直辖市的区域划分"
+        },
+        {
+          "start": 497,
+          "end": 502,
+          "text": "批准自治州"
+        },
+        {
+          "start": 503,
+          "end": 504,
+          "text": "县"
+        },
+        {
+          "start": 505,
+          "end": 508,
+          "text": "自治县"
+        },
+        {
+          "start": 509,
+          "end": 518,
+          "text": "市的建置和区域划分"
+        },
+        {
+          "start": 521,
+          "end": 523,
+          "text": "十六"
+        },
+        {
+          "start": 524,
+          "end": 533,
+          "text": "依照法律规定决定省"
+        },
+        {
+          "start": 534,
+          "end": 537,
+          "text": "自治区"
+        },
+        {
+          "start": 538,
+          "end": 555,
+          "text": "直辖市的范围内部分地区进入紧急状态"
+        },
+        {
+          "start": 558,
+          "end": 560,
+          "text": "十七"
+        },
+        {
+          "start": 561,
+          "end": 570,
+          "text": "审定行政机构的编制"
+        },
+        {
+          "start": 571,
+          "end": 579,
+          "text": "依照法律规定任免"
+        },
+        {
+          "start": 580,
+          "end": 582,
+          "text": "培训"
+        },
+        {
+          "start": 583,
+          "end": 592,
+          "text": "考核和奖惩行政人员"
+        },
+        {
+          "start": 595,
+          "end": 597,
+          "text": "十八"
+        },
+        {
+          "start": 598,
+          "end": 627,
+          "text": "全国人民代表大会和全国人民代表大会常务委员会授予的其他职权"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；"
+        },
+        {
+          "path": "1",
+          "quote": "（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；"
+        },
+        {
+          "path": "1",
+          "quote": "（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；"
+        },
+        {
+          "path": "1",
+          "quote": "（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；"
+        },
+        {
+          "path": "1",
+          "quote": "（五）编制和执行国民经济和社会发展计划和国家预算；"
+        },
+        {
+          "path": "1",
+          "quote": "（六）领导和管理经济工作和城乡建设、生态文明建设；"
+        },
+        {
+          "path": "1",
+          "quote": "（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；"
+        },
+        {
+          "path": "1",
+          "quote": "（八）领导和管理民政、公安、司法行政等工作；"
+        },
+        {
+          "path": "1",
+          "quote": "（九）管理对外事务，同外国缔结条约和协定；"
+        },
+        {
+          "path": "1",
+          "quote": "（十）领导和管理国防建设事业；"
+        },
+        {
+          "path": "1",
+          "quote": "（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；"
+        },
+        {
+          "path": "1",
+          "quote": "（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；"
+        },
+        {
+          "path": "1",
+          "quote": "（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；"
+        },
+        {
+          "path": "1",
+          "quote": "（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；"
+        },
+        {
+          "path": "1",
+          "quote": "（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；"
+        },
+        {
+          "path": "1",
+          "quote": "（十六）依照法律规定决定省、自治区、直辖市的范围内部分地区进入紧急状态；"
+        },
+        {
+          "path": "1",
+          "quote": "（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；"
+        },
+        {
+          "path": "1",
+          "quote": "（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -827,10 +7161,148 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork"
+      ],
       "status": "partial",
       "material": 95,
       "mapped": 23,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 3,
+          "text": "国务院"
+        },
+        {
+          "start": 14,
+          "end": 22,
+          "text": "负责本部门的工作"
+        },
+        {
+          "start": 23,
+          "end": 28,
+          "text": "召集和主持"
+        },
+        {
+          "start": 32,
+          "end": 34,
+          "text": "或者"
+        },
+        {
+          "start": 45,
+          "end": 59,
+          "text": "讨论决定本部门工作的重大问题"
+        },
+        {
+          "start": 61,
+          "end": 63,
+          "text": "各部"
+        },
+        {
+          "start": 64,
+          "end": 81,
+          "text": "各委员会根据法律和国务院的行政法规"
+        },
+        {
+          "start": 82,
+          "end": 84,
+          "text": "决定"
+        },
+        {
+          "start": 85,
+          "end": 87,
+          "text": "命令"
+        },
+        {
+          "start": 88,
+          "end": 96,
+          "text": "在本部门的权限内"
+        },
+        {
+          "start": 97,
+          "end": 101,
+          "text": "发布命令"
+        },
+        {
+          "start": 102,
+          "end": 107,
+          "text": "指示和规章"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 7,
+          "text": "国务院各部部长"
+        },
+        {
+          "start": 8,
+          "end": 22,
+          "text": "各委员会主任负责本部门的工作"
+        },
+        {
+          "start": 23,
+          "end": 39,
+          "text": "召集和主持部务会议或者委员会会议"
+        },
+        {
+          "start": 40,
+          "end": 44,
+          "text": "委务会议"
+        },
+        {
+          "start": 45,
+          "end": 59,
+          "text": "讨论决定本部门工作的重大问题"
+        },
+        {
+          "start": 61,
+          "end": 63,
+          "text": "各部"
+        },
+        {
+          "start": 64,
+          "end": 81,
+          "text": "各委员会根据法律和国务院的行政法规"
+        },
+        {
+          "start": 82,
+          "end": 84,
+          "text": "决定"
+        },
+        {
+          "start": 85,
+          "end": 87,
+          "text": "命令"
+        },
+        {
+          "start": 88,
+          "end": 96,
+          "text": "在本部门的权限内"
+        },
+        {
+          "start": 97,
+          "end": 101,
+          "text": "发布命令"
+        },
+        {
+          "start": 102,
+          "end": 107,
+          "text": "指示和规章"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国务院各部部长、各委员会主任负责本部门的工作；召集和主持部务会议或者委员会会议、委务会议，讨论决定本部门工作的重大问题。"
+        },
+        {
+          "path": "2",
+          "quote": "各部、各委员会根据法律和国务院的行政法规、决定、命令，在本部门的权限内，发布命令、指示和规章。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -839,10 +7311,135 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.Organizations",
+        "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork",
+        "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"
+      ],
       "status": "partial",
       "material": 102,
       "mapped": 51,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 5,
+          "text": "国务院设立"
+        },
+        {
+          "start": 10,
+          "end": 11,
+          "text": "对"
+        },
+        {
+          "start": 17,
+          "end": 18,
+          "text": "和"
+        },
+        {
+          "start": 24,
+          "end": 25,
+          "text": "的"
+        },
+        {
+          "start": 30,
+          "end": 31,
+          "text": "对"
+        },
+        {
+          "start": 40,
+          "end": 41,
+          "text": "和"
+        },
+        {
+          "start": 47,
+          "end": 48,
+          "text": "的"
+        },
+        {
+          "start": 53,
+          "end": 59,
+          "text": "进行审计监督"
+        },
+        {
+          "start": 61,
+          "end": 74,
+          "text": "审计机关在国务院总理领导下"
+        },
+        {
+          "start": 75,
+          "end": 90,
+          "text": "依照法律规定独立行使审计监督权"
+        },
+        {
+          "start": 91,
+          "end": 93,
+          "text": "不受"
+        },
+        {
+          "start": 104,
+          "end": 105,
+          "text": "和"
+        },
+        {
+          "start": 107,
+          "end": 110,
+          "text": "的干涉"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 9,
+          "text": "国务院设立审计机关"
+        },
+        {
+          "start": 10,
+          "end": 29,
+          "text": "对国务院各部门和地方各级政府的财政收支"
+        },
+        {
+          "start": 30,
+          "end": 52,
+          "text": "对国家的财政金融机构和企业事业组织的财务收支"
+        },
+        {
+          "start": 53,
+          "end": 59,
+          "text": "进行审计监督"
+        },
+        {
+          "start": 61,
+          "end": 74,
+          "text": "审计机关在国务院总理领导下"
+        },
+        {
+          "start": 75,
+          "end": 90,
+          "text": "依照法律规定独立行使审计监督权"
+        },
+        {
+          "start": 91,
+          "end": 99,
+          "text": "不受其他行政机关"
+        },
+        {
+          "start": 100,
+          "end": 110,
+          "text": "社会团体和个人的干涉"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国务院设立审计机关，对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督。"
+        },
+        {
+          "path": "2",
+          "quote": "审计机关在国务院总理领导下，依照法律规定独立行使审计监督权，不受其他行政机关、社会团体和个人的干涉。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -851,10 +7448,54 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork"
+      ],
       "status": "partial",
-      "material": 63,
+      "material": 53,
       "mapped": 0,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 19,
+          "text": "国务院对全国人民代表大会负责并报告工作"
+        },
+        {
+          "start": 20,
+          "end": 33,
+          "text": "在全国人民代表大会闭会期间"
+        },
+        {
+          "start": 34,
+          "end": 55,
+          "text": "对全国人民代表大会常务委员会负责并报告工作"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 19,
+          "text": "国务院对全国人民代表大会负责并报告工作"
+        },
+        {
+          "start": 20,
+          "end": 33,
+          "text": "在全国人民代表大会闭会期间"
+        },
+        {
+          "start": 34,
+          "end": 55,
+          "text": "对全国人民代表大会常务委员会负责并报告工作"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国务院对全国人民代表大会负责并报告工作；在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -863,10 +7504,111 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission",
+        "CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions",
+        "CnLaw.Semantics.Constitution.StateInstitutions.Organizations"
+      ],
       "status": "partial",
       "material": 89,
       "mapped": 14,
-      "extracted": 14
+      "extracted": 14,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 14,
+          "end": 22,
+          "text": "领导全国武装力量"
+        },
+        {
+          "start": 24,
+          "end": 38,
+          "text": "中央军事委员会由下列人员组成"
+        },
+        {
+          "start": 40,
+          "end": 42,
+          "text": "主席"
+        },
+        {
+          "start": 44,
+          "end": 50,
+          "text": "副主席若干人"
+        },
+        {
+          "start": 52,
+          "end": 57,
+          "text": "委员若干人"
+        },
+        {
+          "start": 59,
+          "end": 73,
+          "text": "中央军事委员会实行主席负责制"
+        },
+        {
+          "start": 75,
+          "end": 101,
+          "text": "中央军事委员会每届任期同全国人民代表大会每届任期相同"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 22,
+          "text": "中华人民共和国中央军事委员会领导全国武装力量"
+        },
+        {
+          "start": 40,
+          "end": 42,
+          "text": "主席"
+        },
+        {
+          "start": 44,
+          "end": 50,
+          "text": "副主席若干人"
+        },
+        {
+          "start": 52,
+          "end": 57,
+          "text": "委员若干人"
+        },
+        {
+          "start": 59,
+          "end": 73,
+          "text": "中央军事委员会实行主席负责制"
+        },
+        {
+          "start": 75,
+          "end": 101,
+          "text": "中央军事委员会每届任期同全国人民代表大会每届任期相同"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "中华人民共和国中央军事委员会领导全国武装力量。"
+        },
+        {
+          "path": "3",
+          "quote": "主席，"
+        },
+        {
+          "path": "4",
+          "quote": "副主席若干人，"
+        },
+        {
+          "path": "5",
+          "quote": "委员若干人。"
+        },
+        {
+          "path": "6",
+          "quote": "中央军事委员会实行主席负责制。"
+        },
+        {
+          "path": "7",
+          "quote": "中央军事委员会每届任期同全国人民代表大会每届任期相同。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -875,10 +7617,17 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
-      "status": "partial",
-      "material": 56,
-      "mapped": 24,
-      "extracted": 0
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission"
+      ],
+      "status": "complete",
+      "material": 34,
+      "mapped": 34,
+      "extracted": 34,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -887,10 +7636,138 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment",
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"
+      ],
       "status": "partial",
       "material": 104,
       "mapped": 62,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 8,
+          "end": 9,
+          "text": "市"
+        },
+        {
+          "start": 14,
+          "end": 15,
+          "text": "乡"
+        },
+        {
+          "start": 21,
+          "end": 34,
+          "text": "设立人民代表大会和人民政府"
+        },
+        {
+          "start": 58,
+          "end": 63,
+          "text": "由法律规定"
+        },
+        {
+          "start": 76,
+          "end": 82,
+          "text": "设立自治机关"
+        },
+        {
+          "start": 93,
+          "end": 97,
+          "text": "根据宪法"
+        },
+        {
+          "start": 107,
+          "end": 119,
+          "text": "规定的基本原则由法律规定"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 1,
+          "text": "省"
+        },
+        {
+          "start": 2,
+          "end": 5,
+          "text": "直辖市"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "text": "县"
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "text": "市"
+        },
+        {
+          "start": 10,
+          "end": 13,
+          "text": "市辖区"
+        },
+        {
+          "start": 14,
+          "end": 15,
+          "text": "乡"
+        },
+        {
+          "start": 16,
+          "end": 19,
+          "text": "民族乡"
+        },
+        {
+          "start": 20,
+          "end": 34,
+          "text": "镇设立人民代表大会和人民政府"
+        },
+        {
+          "start": 36,
+          "end": 63,
+          "text": "地方各级人民代表大会和地方各级人民政府的组织由法律规定"
+        },
+        {
+          "start": 65,
+          "end": 68,
+          "text": "自治区"
+        },
+        {
+          "start": 69,
+          "end": 72,
+          "text": "自治州"
+        },
+        {
+          "start": 73,
+          "end": 82,
+          "text": "自治县设立自治机关"
+        },
+        {
+          "start": 83,
+          "end": 103,
+          "text": "自治机关的组织和工作根据宪法第三章第五节"
+        },
+        {
+          "start": 104,
+          "end": 119,
+          "text": "第六节规定的基本原则由法律规定"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。"
+        },
+        {
+          "path": "2",
+          "quote": "地方各级人民代表大会和地方各级人民政府的组织由法律规定。"
+        },
+        {
+          "path": "3",
+          "quote": "自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -899,10 +7776,18 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
-      "status": "partial",
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment",
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"
+      ],
+      "status": "complete",
       "material": 41,
-      "mapped": 21,
-      "extracted": 0
+      "mapped": 41,
+      "extracted": 41,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -911,10 +7796,112 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"
+      ],
       "status": "partial",
       "material": 86,
       "mapped": 51,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 10,
+          "end": 19,
+          "text": "的人民代表大会代表"
+        },
+        {
+          "start": 45,
+          "end": 46,
+          "text": "乡"
+        },
+        {
+          "start": 52,
+          "end": 61,
+          "text": "的人民代表大会代表"
+        },
+        {
+          "start": 70,
+          "end": 80,
+          "text": "地方各级人民代表大会"
+        },
+        {
+          "start": 84,
+          "end": 85,
+          "text": "和"
+        },
+        {
+          "start": 91,
+          "end": 96,
+          "text": "由法律规定"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 1,
+          "text": "省"
+        },
+        {
+          "start": 2,
+          "end": 5,
+          "text": "直辖市"
+        },
+        {
+          "start": 6,
+          "end": 32,
+          "text": "设区的市的人民代表大会代表由下一级的人民代表大会选举"
+        },
+        {
+          "start": 33,
+          "end": 34,
+          "text": "县"
+        },
+        {
+          "start": 35,
+          "end": 40,
+          "text": "不设区的市"
+        },
+        {
+          "start": 41,
+          "end": 44,
+          "text": "市辖区"
+        },
+        {
+          "start": 45,
+          "end": 46,
+          "text": "乡"
+        },
+        {
+          "start": 47,
+          "end": 50,
+          "text": "民族乡"
+        },
+        {
+          "start": 51,
+          "end": 68,
+          "text": "镇的人民代表大会代表由选民直接选举"
+        },
+        {
+          "start": 70,
+          "end": 96,
+          "text": "地方各级人民代表大会代表名额和代表产生办法由法律规定"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "省、直辖市、设区的市的人民代表大会代表由下一级的人民代表大会选举；"
+        },
+        {
+          "path": "1",
+          "quote": "县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表由选民直接选举。"
+        },
+        {
+          "path": "2",
+          "quote": "地方各级人民代表大会代表名额和代表产生办法由法律规定。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -923,10 +7910,34 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"
+      ],
       "status": "partial",
       "material": 16,
       "mapped": 10,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 10,
+          "end": 16,
+          "text": "每届任期五年"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 16,
+          "text": "地方各级人民代表大会每届任期五年"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "地方各级人民代表大会每届任期五年。"
+        }
+      ]
     },
     {
       "law": "cn_01_001",
@@ -935,10 +7946,125 @@
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"
+      ],
       "status": "partial",
       "material": 188,
       "mapped": 128,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 17,
+          "text": "地方各级人民代表大会在本行政区域内"
+        },
+        {
+          "start": 37,
+          "end": 46,
+          "text": "依照法律规定的权限"
+        },
+        {
+          "start": 88,
+          "end": 99,
+          "text": "的地方各级人民代表大会"
+        },
+        {
+          "start": 138,
+          "end": 140,
+          "text": "有权"
+        },
+        {
+          "start": 167,
+          "end": 188,
+          "text": "民族乡的人民代表大会可以依照法律规定的权限"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 17,
+          "text": "地方各级人民代表大会在本行政区域内"
+        },
+        {
+          "start": 18,
+          "end": 22,
+          "text": "保证宪法"
+        },
+        {
+          "start": 23,
+          "end": 25,
+          "text": "法律"
+        },
+        {
+          "start": 26,
+          "end": 36,
+          "text": "行政法规的遵守和执行"
+        },
+        {
+          "start": 37,
+          "end": 46,
+          "text": "依照法律规定的权限"
+        },
+        {
+          "start": 47,
+          "end": 54,
+          "text": "通过和发布决议"
+        },
+        {
+          "start": 55,
+          "end": 67,
+          "text": "审查和决定地方的经济建设"
+        },
+        {
+          "start": 68,
+          "end": 82,
+          "text": "文化建设和公共事业建设的计划"
+        },
+        {
+          "start": 84,
+          "end": 122,
+          "text": "县级以上的地方各级人民代表大会审查和批准本行政区域内的国民经济和社会发展计划"
+        },
+        {
+          "start": 123,
+          "end": 137,
+          "text": "预算以及它们的执行情况的报告"
+        },
+        {
+          "start": 138,
+          "end": 165,
+          "text": "有权改变或者撤销本级人民代表大会常务委员会不适当的决定"
+        },
+        {
+          "start": 167,
+          "end": 201,
+          "text": "民族乡的人民代表大会可以依照法律规定的权限采取适合民族特点的具体措施"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "地方各级人民代表大会在本行政区域内，保证宪法、法律、行政法规的遵守和执行；"
+        },
+        {
+          "path": "1",
+          "quote": "依照法律规定的权限，通过和发布决议，审查和决定地方的经济建设、文化建设和公共事业建设的计划。"
+        },
+        {
+          "path": "2",
+          "quote": "县级以上的地方各级人民代表大会审查和批准本行政区域内的国民经济和社会发展计划、预算以及它们的执行情况的报告；"
+        },
+        {
+          "path": "2",
+          "quote": "有权改变或者撤销本级人民代表大会常务委员会不适当的决定。"
+        },
+        {
+          "path": "3",
+          "quote": "民族乡的人民代表大会可以依照法律规定的权限采取适合民族特点的具体措施。"
+        }
+      ]
     },
     {
       "law": "cn_02_001",
@@ -947,10 +8073,14 @@
       "suffix": 0,
       "snapshotSha256": "3e40ec12ec1b0bdd4f388728f42efd1489b76fbba35ca149e217ccb378928bc2",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans"
+      ],
       "status": "sourceUnavailable",
       "material": 0,
       "mapped": 0,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true
     },
     {
       "law": "cn_02_016",
@@ -959,10 +8089,14 @@
       "suffix": 0,
       "snapshotSha256": "b1a7f0954972e7f84660a847aac91f7e9a1332808d27e8de1e3574a8d4d0fe5b",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations"
+      ],
       "status": "sourceUnavailable",
       "material": 0,
       "mapped": 0,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true
     },
     {
       "law": "cn_02_033",
@@ -971,10 +8105,14 @@
       "suffix": 0,
       "snapshotSha256": "0b239e7cc312e813535ea57741412c91d630cdece9b0f0bf9bb19c196420e1e9",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations"
+      ],
       "status": "sourceUnavailable",
       "material": 0,
       "mapped": 0,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true
     },
     {
       "law": "cn_02_055",
@@ -983,10 +8121,14 @@
       "suffix": 0,
       "snapshotSha256": "74b54ce64f52e540a1d684998aaf25ceb81d5a2ea650d97faccd7b2fbc0a45fd",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitutional.EthnicUnity.Editions"
+      ],
       "status": "sourceUnavailable",
       "material": 0,
       "mapped": 0,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true
     },
     {
       "law": "cn_09_009",
@@ -995,15 +8137,19 @@
       "suffix": 0,
       "snapshotSha256": "2173d9c8edce2ac733646105ba9745162f9dae22f5ae36afcede97b50d817c23",
       "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Procedural.PeopleMediation.Organization"
+      ],
       "status": "sourceUnavailable",
       "material": 0,
       "mapped": 0,
-      "extracted": 0
+      "extracted": 0,
+      "readableRecords": true
     }
   ],
   "summary": {
-    "covered": 0,
+    "covered": 12,
     "total": 23249,
-    "observedConclusions": 83
+    "observedConclusions": 89
   }
 }
