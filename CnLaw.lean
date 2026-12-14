@@ -606,6 +606,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFuncti
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization
 import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions
+import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization
 import CnLaw.Semantics.Constitutional.ConsularPrivileges.Jurisdiction
 import CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Immunity
 import CnLaw.Semantics.Constitutional.EEZContinentalShelf.Approval

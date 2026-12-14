@@ -185,7 +185,7 @@ open CnLaw CnLaw.Organization
   | .province | .autonomousRegion | .municipality | .autonomousPrefecture => some .aboveCounty
   | .county | .autonomousCounty => some .county
   | .township | .ethnicTownship | .town => some .belowCounty
-  | .city | .municipalDistrict => none
+  | .city | .municipalDistrict | .specialAdministrativeRegion => none
 
 @[legal_model] def constitutionalLevelBinding : LegalModel (Unit → Option Level) :=
   ⟨{ source := countyChildrenBinding.reading.source
@@ -195,6 +195,7 @@ open CnLaw CnLaw.Organization
      supporting := [⟨firstLevelBinding.reading.source,.relatedProvision,"全国直接划分。 "⟩,
       ⟨provincialChildrenBinding.reading.source,.relatedProvision,"省级与自治州、县级相对划分。 "⟩,
       ⟨prefectureChildrenBinding.reading.source,.relatedProvision,"自治州下辖县、自治县、市。 "⟩,
+      ⟨specialRegion.reading.source,.relatedProvision,"特别行政区制度另行规定。 "⟩,
       ⟨standingCommitteeReading.source,.relatedProvision,"县级门槛。 "⟩] }, constitutionalLevel?⟩
 
 /-- 复用第96条设立条件，不另硬编码一个县级门槛。 -/
@@ -216,7 +217,8 @@ open CnLaw CnLaw.Organization
 /-- 仅合并第95、96、109、112条对地方机关明示的设置要求。
 未有本批法源的司法、监察机关具体设立层级不推定。 -/
 @[legal_model] def requiredLocalClass (unit : Unit) (category : OrgType) : FactStatus :=
-  if category == localCongressType then
+  if unit == .specialAdministrativeRegion then .undetermined
+  else if category == localCongressType then
     FactStatus.ofBool (requiredByArt95 unit .congress || (autonomousOrganTypes unit).contains category)
   else if category == localGovernmentType then
     FactStatus.ofBool (requiredByArt95 unit .government || (autonomousOrganTypes unit).contains category)
@@ -233,6 +235,7 @@ open CnLaw CnLaw.Organization
      supporting := [⟨standingCommitteeReading.source,.relatedProvision,"常委会。 "⟩,
        ⟨localAuditClass.reading.source,.relatedProvision,"审计机关。 "⟩,
        ⟨autonomousOrganTypesBinding.reading.source,.relatedProvision,"民族自治地方。 "⟩,
+       ⟨specialRegion.reading.source,.relatedProvision,"特别行政区制度另行规定。 "⟩,
        ⟨countyChildrenBinding.reading.source,.relatedProvision,"行政区划层级。 "⟩,
        ⟨firstLevelBinding.reading.source,.relatedProvision,"直接划分。 "⟩,
        ⟨prefectureChildrenBinding.reading.source,.relatedProvision,"自治州。 "⟩] }, requiredLocalClass⟩

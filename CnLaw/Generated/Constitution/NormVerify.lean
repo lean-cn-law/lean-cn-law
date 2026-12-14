@@ -31,6 +31,8 @@ import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel
 import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
+import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Constitution.Editions
 import CnLawNational.N.Constitution.S001
 import CnLawNational.S.Constitution.S001
@@ -3220,21 +3222,6 @@ end
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityBindingReview
-    CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityBinding
-    NormSemanticsPilot.constitution)
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityConditionsModelBindingReview
-    CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityConditionsModelBinding
-    NormSemanticsPilot.constitution)
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.CommitteeLists.oversightBindingReview
-    CnLaw.Semantics.Constitution.CommitteeLists.oversightBinding
-    NormSemanticsPilot.constitution)
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.organizationActorRegressions
     CnLaw.Semantics.OrganizationAuthority.stateCouncilIdentity
     CnLaw.Semantics.OrganizationAuthority.stateCouncilNames
@@ -3262,6 +3249,74 @@ end
   (CnLawNormVerify.organizationActorRegressions
     CnLaw.Semantics.OrganizationAuthority.npcIdentity
     CnLaw.Semantics.OrganizationAuthority.npcNames
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.organizationActorRegressions
+    CnLaw.Semantics.OrganizationAuthority.supervisionClass
+    CnLaw.Semantics.OrganizationAuthority.supervisionNames
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.organizationActorRegressions
+    CnLaw.Semantics.OrganizationAuthority.peopleCourtClass
+    CnLaw.Semantics.OrganizationAuthority.peopleCourtNames
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.organizationActorRegressions
+    CnLaw.Semantics.OrganizationAuthority.nationalSupervisionCommissionIdentity
+    CnLaw.Semantics.OrganizationAuthority.nationalSupervisionCommissionNames
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.organizationActorRegressions
+    CnLaw.Semantics.OrganizationAuthority.peopleProcuratorateClass
+    CnLaw.Semantics.OrganizationAuthority.peopleProcuratorateNames
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.firstParagraphEdgesBinding
+    CnLaw.Semantics.Constitution.LocalOrgans.firstParagraphProjection
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeScopeReview
+    CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeScope
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.organizationActorRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeClass
+    CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeNames
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.organizationActorRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.localGovernmentClass
+    CnLaw.Semantics.Constitution.LocalOrgans.localGovernmentNames
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.organizationActorRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.localCongressClass
+    CnLaw.Semantics.Constitution.LocalOrgans.localCongressNames
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityBindingReview
+    CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityBinding
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityConditionsModelBindingReview
+    CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityConditionsModelBinding
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.CommitteeLists.oversightBindingReview
+    CnLaw.Semantics.Constitution.CommitteeLists.oversightBinding
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -3304,11 +3359,6 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.CentralMilitaryCommission.compositionBinding
     CnLaw.Semantics.Constitution.CentralMilitaryCommission.compositionProjection
-    NormSemanticsPilot.constitution)
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeScopeReview
-    CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeScope
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)

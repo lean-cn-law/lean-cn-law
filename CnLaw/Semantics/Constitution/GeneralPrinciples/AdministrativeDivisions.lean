@@ -13,11 +13,11 @@ namespace CnLaw.Semantics.Constitution.LocalOrgans
 
 open CnLaw CnLaw.Organization
 
-/-- 宪法第30条、第95条所用行政区划类别的统一类型。
+/-- 宪法第30、31、95条所用行政区划类别的统一类型。
 保留原地方机关专题的名称以便调用方复用同一类型。 -/
 @[legal_model, legal_non_action] inductive Unit where
   | province | municipality | county | city | municipalDistrict | township | ethnicTownship | town
-  | autonomousRegion | autonomousPrefecture | autonomousCounty
+  | autonomousRegion | autonomousPrefecture | autonomousCounty | specialAdministrativeRegion
   deriving DecidableEq, Repr
 
 /-! ## 第30条第一款：三个明列的分层关系 -/
@@ -59,6 +59,68 @@ open CnLaw CnLaw.Organization
 @[legal_model] def countyChildrenMapping : LegalModel.EnumerationMapping countyChildrenBinding :=
   ⟨[("乡",[.township]),("民族乡",[.ethnicTownship]),("镇",[.town])],
     by decide, by decide, by decide, by decide⟩
+
+/-! ### 第30条第一款的完整结构对照
+
+将已绑定的三个子项合成父子关系集合。实际全国 Norm 把三项存为一个父款记录，
+本投影按父款原文对照，不以抽取列表位置推定缺少的项号。
+-/
+
+@[legal_model] def firstParagraphEdges : List (Option Unit × Unit) :=
+  firstLevelUnits.map (fun child => (none,child)) ++
+  ([Unit.province,.autonomousRegion].flatMap (fun parent =>
+    provincialChildren.map (fun child => (some parent,child)))) ++
+  ([Unit.county,.autonomousCounty].flatMap (fun parent =>
+    countyChildren.map (fun child => (some parent,child))))
+
+@[legal_model] def firstParagraphEdgesBinding : LegalModel (List (Option Unit × Unit)) :=
+  ⟨{ source := constitutionFamily.source .amended2018 30 "1" "中华人民共和国的行政区域划分如下：（一）全国分为省、自治区、直辖市；（二）省、自治区分为自治州、县、自治县、市；（三）县、自治县分为乡、民族乡、镇。"
+     methods := [.literal,.systematic]
+     conclusion := "第30条首款的三个分层列举形成完整的父子类别配对。"
+     scopeNote := "无编号全国父节点只表示本款的全国范围，不生成具体地域标识。"
+     supporting := [⟨firstLevelBinding.reading.source,.relatedProvision,"第一项。 "⟩,
+       ⟨provincialChildrenBinding.reading.source,.relatedProvision,"第二项。 "⟩,
+       ⟨countyChildrenBinding.reading.source,.relatedProvision,"第三项。 "⟩] }, firstParagraphEdges⟩
+
+@[legal_model] def firstParagraphEdgesMapping : LegalModel.EnumerationMapping firstParagraphEdgesBinding :=
+  ⟨[("全国分为省、自治区、直辖市",firstLevelUnits.map (fun child => (none,child))),
+    ("省、自治区分为自治州、县、自治县、市",[Unit.province,.autonomousRegion].flatMap (fun parent =>
+      provincialChildren.map (fun child => (some parent,child)))),
+    ("县、自治县分为乡、民族乡、镇",[Unit.county,.autonomousCounty].flatMap (fun parent =>
+      countyChildren.map (fun child => (some parent,child))))],
+    by decide, by decide, by decide, by decide⟩
+
+/-- 主语、下级类别均解码到已经绑定的区划对象；未知用语保持待定。 -/
+@[legal_auxiliary "仅为首款已绑定区划名称的有限解码工具"]
+def firstParagraphUnit? (word : String) : Option Unit := do
+  let [unit] ← firstLevelMapping.decode word <|> provincialChildrenMapping.decode word <|> countyChildrenMapping.decode word | none
+  return unit
+
+/-- 仅处理本条三个带明确印刷编号的分层表达，不把一般中文解析当法律判断。 -/
+@[legal_auxiliary "本款结构对照的有限分组工具"]
+def decodeFirstParagraph (text : String) : Option (List (Option Unit × Unit)) := do
+  let body ← text.dropPrefix? "行政区域划分如下："
+  let groups := body.toString.splitOn "；"
+  let marker := fun (group : String) =>
+    ["（一）","（二）","（三）"].find? (fun mark => group.startsWith mark)
+  let marks ← groups.mapM marker
+  guard (decide (marks.Perm ["（一）","（二）","（三）"]))
+  let decoded ← groups.mapM fun group => do
+    let mark ← marker group
+    let [rawParents,rawChildren] := (group.drop mark.length).toString.splitOn "分为" | none
+    let parents ← if rawParents == "全国" then some [none]
+      else (rawParents.splitOn "、").mapM (fun word => (firstParagraphUnit? word).map some)
+    let children ← (rawChildren.splitOn "、").mapM firstParagraphUnit?
+    return parents.flatMap (fun parent => children.map (fun child => (parent,child)))
+  return decoded.flatten
+
+@[norm_projection] def firstParagraphProjection : LegalModel.EnumerationProjection firstParagraphEdgesBinding :=
+  { relation := .composition, paragraphRelations := [.composition], actor := "中华人民共和国"
+    prerequisites := [], decode := decodeFirstParagraph
+    variants := [(fun text => text.replace "自治州、县、自治县、市" "县、自治州、自治县、市", some true),
+                 (fun text => text.replace "省、自治区分为" "县、自治区分为", some false),
+                 (fun text => text.replace "民族乡" "未知地区", none)]
+    wrongActors := ["国务院"] }
 
 /-! ## 第30条第二款：直辖市、较大的市及自治州 -/
 
@@ -122,13 +184,7 @@ open CnLaw CnLaw.Organization
 
 /-! ## 第31条：特别行政区与普通行政区划的区别 -/
 
-/-- 普通行政区划使用第30条统一类型；特别行政区是另外有法律制度的类别。 -/
-@[legal_model, legal_non_action] inductive TerritorialRegime where
-  | ordinary (unit : Unit)
-  | specialAdministrativeRegion
-  deriving DecidableEq
-
-@[legal_model] def specialRegion : LegalModel (List TerritorialRegime) :=
+@[legal_model] def specialRegion : LegalModel (List Unit) :=
   ⟨{ source := constitutionFamily.source .amended2018 31 "1" "国家在必要时得设立特别行政区。在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定。"
      methods := [.literal]
      conclusion := "可在必要时设立特别行政区，区内制度由全国人大以法律规定。"

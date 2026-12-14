@@ -296,6 +296,32 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.Constitution
 
 @[legal_model, legal_organization] def nationalAuditNames : IdentityNames nationalAuditClass :=
   ⟨["审计机关"], by decide, by decide, by decide, false, []⟩
+/-! ## 第67条第12、13项：法院、检察院内部委员会
+
+本条只明示委员会委员的任免，具体组织及职权另依人民法院组织法、人民检察院组织法。
+-/
+
+@[legal_model] def judicialCommitteeType : OrgType := ⟨"prc.judicial_committee"⟩
+
+@[legal_model] def judicialCommitteeClass : LegalModel OrgType :=
+  ⟨{ source := constitutionFamily.source .amended2018 67 "1.12" "（十二）根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；"
+     methods := [.literal]
+     conclusion := "本项所称审判委员会委员属于相应组织的职务。"
+     scopeNote := "只识别本项所涉组织类别，不由任免条文推定其完整组织或职权。" }, judicialCommitteeType⟩
+
+@[legal_model, legal_organization] def judicialCommitteeNames : IdentityNames judicialCommitteeClass :=
+  ⟨["审判委员会"], by decide, by decide, by decide, false, []⟩
+
+@[legal_model] def procuratorialCommitteeType : OrgType := ⟨"prc.procuratorial_committee"⟩
+
+@[legal_model] def procuratorialCommitteeClass : LegalModel OrgType :=
+  ⟨{ source := constitutionFamily.source .amended2018 67 "1.13" "（十三）根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；"
+     methods := [.literal]
+     conclusion := "本项所称检察委员会委员属于相应组织的职务。"
+     scopeNote := "只识别本项所涉组织类别，不由任免条文推定其完整组织或职权。" }, procuratorialCommitteeType⟩
+
+@[legal_model, legal_organization] def procuratorialCommitteeNames : IdentityNames procuratorialCommitteeClass :=
+  ⟨["检察委员会"], by decide, by decide, by decide, false, []⟩
 -- 同一机关的法定全称和原文明示别称相同，但相邻机关不因此相同。
 example : stateCouncilNames.decode "中央人民政府" = some stateCouncilOrgId := by decide
 example : npcNames.decode "全国人民代表大会常务委员会" = none := by decide

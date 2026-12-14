@@ -101,16 +101,11 @@ body、head 与 meeting 必须匹配，实际事项还须为本部门重大问�
   | .councilDepartment | .localGovernment => .budgetary
   | .stateFinancialInstitution | .enterpriseOrInstitution => .financial
 
-/-- 国务院设立审计机关；总理领导与依法独立行使审计监督权同时成立。
-本条设立审计机关的组织主体是国务院，与审计监督权本身的行使主体分离。 -/
-@[legal_model] def auditFounder := stateCouncilOrgId
-
-
 @[legal_model] def auditObjectsModelBinding : CnLaw.LegalModel (OrgId × (AuditSubject → Accounts)) :=
   ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 91) "1" "国务院设立审计机关，对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督。"), methods := [.literal]
      conclusion := "国务院设立审计机关，财政收支与财务收支对应不同审计对象。"
      scopeNote := "个案对象所属类别须核实，不以称谓自动认定。" },
-   (auditFounder, auditedAccounts)⟩
+   (stateCouncilOrgId, auditedAccounts)⟩
 
 @[legal_model] def auditSubjects : CnLaw.LegalModel (List AuditSubject) :=
   CnLaw.LegalModel.mk auditObjectsModelBinding.reading [.councilDepartment,.localGovernment,.stateFinancialInstitution,.enterpriseOrInstitution]
