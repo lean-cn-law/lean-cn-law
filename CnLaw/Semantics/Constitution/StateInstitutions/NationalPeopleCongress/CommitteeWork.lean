@@ -123,6 +123,36 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
     complete := by decide }
 
 
+/-- 第69条实际抽取将两项义务合在一个记录中，义务主体和相对机关分别核验。
+从既有 owes 取出确实成立的两项关系，不能把负责改成报告或倒转关系。 -/
+@[legal_model] def reportingRelations : CnLaw.LegalModel
+    (List (CnLaw.Semantics.Shared.ActionVocabulary.Action × OrgId)) :=
+  ⟨committeeAccountabilityModelBinding.reading,
+    ([Accountability.beResponsible,.reportWork].filter (owes npcscOrgId npcOrgId)).map
+      (fun a => (match a with | .beResponsible => .beResponsible | .reportWork => .report,npcOrgId))⟩
+
+@[legal_model] def reportingRelationsMapping : CnLaw.LegalModel.EnumerationMapping reportingRelations :=
+  ⟨[("对全国人民代表大会负责并报告工作",[(.beResponsible,npcOrgId),(.report,npcOrgId)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def reportingRelationsProjection : CnLaw.LegalModel.EnumerationProjection reportingRelations :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "全国人民代表大会常务委员会"
+    prerequisites := [], decode := reportingRelationsMapping.decode, auditModelOmissions := true,
+    wrongActors := ["全国人民代表大会"] }
+
+@[legal_model] def reportingActor : CnLaw.LegalModel (List OrgId) :=
+  ⟨committeeAccountabilityModelBinding.reading,[npcscOrgId]⟩
+
+@[legal_model] def reportingActorMapping : CnLaw.LegalModel.EnumerationMapping reportingActor :=
+  ⟨[("全国人民代表大会常务委员会",[npcscOrgId])],by decide,by decide,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def reportingActorRefs : OrganizationReferences reportingActorMapping :=
+  ⟨fun id => some (.organization id)⟩
+
+@[norm_projection] def reportingActorProjection : CnLaw.LegalModel.EnumerationProjection reportingActor :=
+  { relation := .duty, paragraphRelations := [.duty], focus := .subject "对全国人民代表大会负责并报告工作"
+    prerequisites := [], decode := reportingActorMapping.decode }
+
 /-! ## 第70条第1款：专门委员会与领导关系（2004、2018版） -/
 
 /-- 跨版并存法律委员会和宪法和法律委员会；由版别确定各自的明列性。other 表示其他需要设立的专门委员会，必须有需要的依据。 -/

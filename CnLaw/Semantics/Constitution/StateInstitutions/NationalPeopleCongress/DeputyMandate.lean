@@ -115,6 +115,86 @@ attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Condu
       scopeNote := "监督不自动证明罢免程序已满足。" }
     (((supervision, mayRecall)))
 
+/-- 第77条两句的主体不同。原选举单位表示真实选举关系中的单位，
+不是一个全国固定具名机关，也不是代表现所在单位。 -/
+@[legal_model, legal_non_action] inductive ElectionParty where
+  | deputy | originalElectingUnit deriving DecidableEq, Repr
+
+@[legal_model] def supervisedParty : CnLaw.LegalModel (List ElectionParty) :=
+  ⟨{ deputySupervisionModelBinding.reading with
+      source := constitutionFamily.source .amended2018 77 "1" "全国人民代表大会代表受原选举单位的监督。" },
+    [.deputy]⟩
+
+@[legal_model] def supervisedPartyMapping : CnLaw.LegalModel.EnumerationMapping supervisedParty :=
+  ⟨[("全国人民代表大会代表",[.deputy])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def supervisedPartyProjection : CnLaw.LegalModel.EnumerationProjection supervisedParty :=
+  { relation := .duty, paragraphRelations := [.duty], focus := .subject "受原选举单位的监督"
+    prerequisites := [], decode := supervisedPartyMapping.decode }
+
+@[legal_model] def supervisionRelation : CnLaw.LegalModel
+    (List (CnLaw.Semantics.Shared.ActionVocabulary.Action × ElectionParty)) :=
+  ⟨supervisedParty.reading,[(.supervise,.originalElectingUnit)]⟩
+
+@[legal_model] def supervisionRelationMapping : CnLaw.LegalModel.EnumerationMapping supervisionRelation :=
+  ⟨[("受原选举单位的监督",[(.supervise,.originalElectingUnit)])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def supervisionRelationProjection : CnLaw.LegalModel.EnumerationProjection supervisionRelation :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "全国人民代表大会代表"
+    prerequisites := [], decode := supervisionRelationMapping.decode }
+
+/-- 罢免句独立核验其有权主体及法定程序、选出代表两个明示条件。 -/
+@[legal_model] def recallParty : CnLaw.LegalModel (List ElectionParty) :=
+  ⟨{ deputySupervisionModelBinding.reading with
+      source := constitutionFamily.source .amended2018 77 "1"
+        "原选举单位有权依照法律规定的程序罢免本单位选出的代表。" },
+    [.originalElectingUnit]⟩
+
+@[legal_model] def recallPartyMapping : CnLaw.LegalModel.EnumerationMapping recallParty :=
+  ⟨[("原选举单位",[.originalElectingUnit])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def recallPartyProjection : CnLaw.LegalModel.EnumerationProjection recallParty :=
+  { relation := .authority, paragraphRelations := [.authority],
+    focus := .subject "依照法律规定的程序罢免本单位选出的代表"
+    prerequisites := [], decode := recallPartyMapping.decode }
+
+@[legal_model, legal_non_action] inductive RecallRequirement where
+  | lawfulProcedure | electedByUnit deriving DecidableEq, Repr
+
+@[legal_model] def recallRequirements : CnLaw.LegalModel (List RecallRequirement) :=
+  ⟨recallParty.reading,[.lawfulProcedure,.electedByUnit]⟩
+
+@[legal_model] def recallRequirementsMapping : CnLaw.LegalModel.EnumerationMapping recallRequirements :=
+  ⟨[("有权依照法律规定的程序",[.lawfulProcedure]),("罢免本单位选出的代表",[.electedByUnit])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def recallRequirementsProjection : CnLaw.LegalModel.EnumerationProjection recallRequirements :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "原选举单位"
+    prerequisites := [], decode := fun text => do
+      let suffix ← text.dropPrefix? "依照法律规定的程序"
+      let procedure ← recallRequirementsMapping.decode "有权依照法律规定的程序"
+      let election ← recallRequirementsMapping.decode suffix.toString
+      return procedure ++ election
+    auditModelOmissions := true }
+
+@[legal_model] def recallAction : CnLaw.LegalModel
+    (List (CnLaw.Semantics.Shared.ActionVocabulary.Action × ElectionParty)) :=
+  ⟨recallParty.reading,[(.recall,.deputy)]⟩
+
+@[legal_model] def recallActionMapping : CnLaw.LegalModel.EnumerationMapping recallAction :=
+  ⟨[("罢免本单位选出的代表",[(.recall,.deputy)])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def recallActionProjection : CnLaw.LegalModel.EnumerationProjection recallAction :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "原选举单位"
+    prerequisites := [], decode := fun text => do
+      let suffix ← text.dropPrefix? "依照法律规定的程序"
+      recallActionMapping.decode suffix.toString }
+
+-- 原选举单位的监督事实不能单独确定本次依法罢免的权力。
+example : supervision .established .established = .established ∧
+    mayRecall .established .established .undetermined = .undetermined ∧
+    mayRecall .established .negated .established = .negated := by decide
+
 /-! ## 第78条：组织与工作程序的法定依据 -/
 
 @[legal_model, legal_non_action] inductive StatutorySubject where | organization | workingProcedure | other deriving DecidableEq, Repr

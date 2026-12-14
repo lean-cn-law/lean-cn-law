@@ -343,7 +343,7 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",70,0,"1","全国人民代表大会设立民族委员会、宪法和法律委员会、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会和其他需要设立的专门委员会。在全国人民代表大会闭会期间，各专门委员会受全国人民代表大会常务委员会的领导。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork"],"spans":[[10,15],[16,24],[25,32],[33,44],[45,50],[51,56],[57,69]],"unmappedClauses":[{"start":70,"end":107,"text":"在全国人民代表大会闭会期间，各专门委员会受全国人民代表大会常务委员会的领导","mapped":0,"total":36,"ambiguous":false}]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",69,0,"1","全国人民代表大会常务委员会对全国人民代表大会负责并报告工作。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork"],"spans":[[22,24],[25,29]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",69,0,"1","全国人民代表大会常务委员会对全国人民代表大会负责并报告工作。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork"],"spans":[[0,29]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",68,0,"2","委员长、副委员长、秘书长组成委员长会议，处理全国人民代表大会常务委员会的重要日常工作。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork"],"spans":[[0,3],[4,8],[9,12],[14,19]],"unmappedClauses":[]}
 
@@ -353,9 +353,13 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",75,0,"1","全国人民代表大会代表在全国人民代表大会各种会议上的发言和表决，不受法律追究。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate"],"spans":[[25,27],[28,30]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",77,0,"1","原选举单位有权依照法律规定的程序罢免本单位选出的代表。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate"],"spans":[[0,26]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",78,0,"1","全国人民代表大会和全国人民代表大会常务委员会的组织和工作程序由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate"],"spans":[[0,35]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",76,0,"1","全国人民代表大会代表必须模范地遵守宪法和法律，保守国家秘密，并且在自己参加的生产、工作和社会活动中，协助宪法和法律的实施。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate"],"spans":[[12,22],[23,29],[50,60]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",77,0,"1","全国人民代表大会代表受原选举单位的监督。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate"],"spans":[[0,19]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",76,0,"2","全国人民代表大会代表应当同原选举单位和人民保持密切的联系，听取和反映人民的意见和要求，努力为人民服务。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate"],"spans":[[12,28],[29,42],[43,50]],"unmappedClauses":[]}
 
@@ -372,6 +376,12 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",80,0,"1","中华人民共和国主席根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定，公布法律，任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长，授予国家的勋章和荣誉称号，发布特赦令，宣布进入紧急状态，宣布战争状态，发布动员令。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[40,44],[45,81],[82,94],[95,100],[101,109],[110,116],[117,122]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",84,0,"1","中华人民共和国主席缺位的时候，由副主席继任主席的职位。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[15,26]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",82,0,"2","中华人民共和国副主席受主席的委托，可以代行主席的部分职权。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[0,16],[17,28]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",83,0,"1","中华人民共和国主席、副主席行使职权到下届全国人民代表大会选出的主席、副主席就职为止。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[0,41]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",82,0,"1","中华人民共和国副主席协助主席工作。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[0,16]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.13","（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration"],"spans":[[4,6],[8,12],[13,17],[24,26],[27,29],[30,32]],"unmappedClauses":[]}
 
@@ -4731,6 +4741,30 @@ end
     CnLaw.Semantics.Constitution.CommitteeReview.adjustmentBinding
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork","key":["cn_01_001","2018-03-11",69,0,"1","全国人民代表大会常务委员会对全国人民代表大会负责并报告工作。","List CnLaw.Organization.OrgId","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteeWork.reportingActor
+    CnLaw.Semantics.Constitution.CommitteeWork.reportingActorProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork","key":["cn_01_001","2018-03-11",69,0,"1","全国人民代表大会常务委员会对全国人民代表大会负责并报告工作。","List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgId)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteeWork.reportingRelations
+    CnLaw.Semantics.Constitution.CommitteeWork.reportingRelationsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate","key":["cn_01_001","2018-03-11",77,0,"1","原选举单位有权依照法律规定的程序罢免本单位选出的代表。","List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Semantics.Constitution.DeputyMandate.ElectionParty)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.DeputyMandate.recallAction
+    CnLaw.Semantics.Constitution.DeputyMandate.recallActionProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate","key":["cn_01_001","2018-03-11",78,0,"1","全国人民代表大会和全国人民代表大会常务委员会的组织和工作程序由法律规定。","List CnLaw.Organization.OrgId","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -4739,12 +4773,44 @@ end
     CnLaw.Semantics.Constitution.DeputyMandate.statutoryActorsProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate","key":["cn_01_001","2018-03-11",77,0,"1","原选举单位有权依照法律规定的程序罢免本单位选出的代表。","List CnLaw.Semantics.Constitution.DeputyMandate.ElectionParty","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.DeputyMandate.recallParty
+    CnLaw.Semantics.Constitution.DeputyMandate.recallPartyProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate","key":["cn_01_001","2018-03-11",78,0,"1","全国人民代表大会和全国人民代表大会常务委员会的组织和工作程序由法律规定。","List CnLaw.Semantics.Constitution.DeputyMandate.StatutorySubject","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.DeputyMandate.statutorySubjects
     CnLaw.Semantics.Constitution.DeputyMandate.statutoryReservationProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate","key":["cn_01_001","2018-03-11",77,0,"1","全国人民代表大会代表受原选举单位的监督。","List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Semantics.Constitution.DeputyMandate.ElectionParty)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.DeputyMandate.supervisionRelation
+    CnLaw.Semantics.Constitution.DeputyMandate.supervisionRelationProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate","key":["cn_01_001","2018-03-11",77,0,"1","原选举单位有权依照法律规定的程序罢免本单位选出的代表。","List CnLaw.Semantics.Constitution.DeputyMandate.RecallRequirement","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.DeputyMandate.recallRequirements
+    CnLaw.Semantics.Constitution.DeputyMandate.recallRequirementsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate","key":["cn_01_001","2018-03-11",77,0,"1","全国人民代表大会代表受原选举单位的监督。","List CnLaw.Semantics.Constitution.DeputyMandate.ElectionParty","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.DeputyMandate.supervisedParty
+    CnLaw.Semantics.Constitution.DeputyMandate.supervisedPartyProjection
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -4760,6 +4826,70 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.LegislativePowers.adoptionVoteModelBindingReview
     CnLaw.Semantics.Constitution.LegislativePowers.adoptionVoteModelBinding
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Presidency","key":["cn_01_001","2018-03-11",83,0,"1","中华人民共和国主席、副主席行使职权到下届全国人民代表大会选出的主席、副主席就职为止。","List CnLaw.Semantics.Constitution.Presidency.ContinuanceElement","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.Presidency.continuanceElements
+    CnLaw.Semantics.Constitution.Presidency.continuanceElementsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Presidency","key":["cn_01_001","2018-03-11",83,0,"1","中华人民共和国主席、副主席行使职权到下届全国人民代表大会选出的主席、副主席就职为止。","List CnLaw.Semantics.Shared.ActionVocabulary.Action","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.Presidency.continuanceActions
+    CnLaw.Semantics.Constitution.Presidency.continuanceActionsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Presidency","key":["cn_01_001","2018-03-11",82,0,"2","中华人民共和国副主席受主席的委托，可以代行主席的部分职权。","List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Semantics.Constitution.Personnel.Office)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.Presidency.delegationAction
+    CnLaw.Semantics.Constitution.Presidency.delegationActionProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Presidency","key":["cn_01_001","2018-03-11",82,0,"1","中华人民共和国副主席协助主席工作。","List CnLaw.Semantics.Constitution.Personnel.Office","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.Presidency.assistantOffice
+    CnLaw.Semantics.Constitution.Presidency.assistantOfficeProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Presidency","key":["cn_01_001","2018-03-11",82,0,"2","中华人民共和国副主席受主席的委托，可以代行主席的部分职权。","List CnLaw.Semantics.Constitution.Presidency.DelegationElement","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.Presidency.delegationElements
+    CnLaw.Semantics.Constitution.Presidency.delegationElementsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Presidency","key":["cn_01_001","2018-03-11",82,0,"2","中华人民共和国副主席受主席的委托，可以代行主席的部分职权。","List CnLaw.Semantics.Constitution.Personnel.Office","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.Presidency.delegatedOffice
+    CnLaw.Semantics.Constitution.Presidency.delegatedOfficeProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Presidency","key":["cn_01_001","2018-03-11",83,0,"1","中华人民共和国主席、副主席行使职权到下届全国人民代表大会选出的主席、副主席就职为止。","List CnLaw.Semantics.Constitution.Personnel.Office","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.Presidency.continuingOffices
+    CnLaw.Semantics.Constitution.Presidency.continuingOfficesProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Presidency","key":["cn_01_001","2018-03-11",82,0,"1","中华人民共和国副主席协助主席工作。","List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Semantics.Constitution.Personnel.Office)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.Presidency.assistantDuty
+    CnLaw.Semantics.Constitution.Presidency.assistantDutyProjection
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)

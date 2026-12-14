@@ -35,7 +35,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Co
 
 
 @[legal_model] def eligibilityBinding : CnLaw.LegalModel (Bound) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨79,0⟩ "2" "有选举权和被选举权的年满四十五周岁的中华人民共和国公民可以被选为中华人民共和国主席、副主席。"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 79) "2" "有选举权和被选举权的年满四十五周岁的中华人民共和国公民可以被选为中华人民共和国主席、副主席。"), methods := [.literal]
      conclusion := "年满四十五周岁，包含四十五周岁。"
      scopeNote := "仅年龄门槛，其他资格须独立判断。" },
    minimumAge⟩
@@ -54,19 +54,19 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Co
 @[legal_versioned_model]
 def termCeilingModel :=
   CnLaw.LegalModel.Versioned.fromEditions constitutionFamily (fun (ceiling : Option Nat) => ceiling) [
-    .at .enacted1982 ⟨79,0⟩ "3"
+    .at .enacted1982 (.ordinary 79) "3"
       "中华人民共和国主席、副主席每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。"
       (fun source =>
         { source := source, methods := [.literal]
           conclusion := "1982年连续任职不得超过两届。"
           scopeNote := "仅1982年正文上限。" }) (some 2),
-    .at .amended2004 ⟨79,0⟩ "3"
+    .at .amended2004 (.ordinary 79) "3"
       "中华人民共和国主席、副主席每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。"
       (fun source =>
         { source := source, methods := [.literal]
           conclusion := "2004年连续任职不得超过两届。"
           scopeNote := "仅2004年正文上限。" }) (some 2),
-    .at .amended2018 ⟨79,0⟩ "3"
+    .at .amended2018 (.ordinary 79) "3"
       "中华人民共和国主席、副主席每届任期同全国人民代表大会每届任期相同。"
       (fun source =>
         { source := source, methods := [.literal]
@@ -153,7 +153,7 @@ applicableDecision 是针对实际决定机关、行为和对象的适用证据�
 
 
 @[legal_model] def presidentialActionsModelBinding : CnLaw.LegalModel (Personnel.Office → Act → OrgId → (OrgId → Act → FactStatus) → FactStatus) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨80,0⟩ "1" "中华人民共和国主席根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定，公布法律，任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长，授予国家的勋章和荣誉称号，发布特赦令，宣布进入紧急状态，宣布战争状态，发布动员令。"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 80) "1" "中华人民共和国主席根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定，公布法律，任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长，授予国家的勋章和荣誉称号，发布特赦令，宣布进入紧急状态，宣布战争状态，发布动员令。"), methods := [.literal]
      conclusion := "主席根据全国人大或常委会的适用决定实施明列行为。"
      scopeNote := "列出决定机关不等于两机关均有各项决定权；须核对具体事项。"
      externalFacts := ["针对行为及对象的适用决定。"] },
@@ -194,7 +194,7 @@ committeeDecision、plenipotentiary、concludedWithForeignState、important 分�
 
 
 @[legal_model] def foreignPresidentialActionsModelBinding : CnLaw.LegalModel (Personnel.Office → ForeignAct → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨81,0⟩ "1" "中华人民共和国主席代表中华人民共和国，进行国事活动，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 81) "1" "中华人民共和国主席代表中华人民共和国，进行国事活动，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。"), methods := [.literal]
      conclusion := "代表、国事活动和接受使节与须常委会决定的派遣召回、条约协定事项分列。"
      scopeNote := "全权代表、外国缔约方、协定重要性和决定须针对具体对象认定。" },
    foreignPower⟩
@@ -217,10 +217,34 @@ committeeDecision、plenipotentiary、concludedWithForeignState、important 分�
 
 
 @[legal_model] def viceAssistanceModelBinding : CnLaw.LegalModel (Personnel.Office → Personnel.Office → Bool) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨82,0⟩ "1" "中华人民共和国副主席协助主席工作。"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 82) "1" "中华人民共和国副主席协助主席工作。"), methods := [.literal]
      conclusion := "副主席协助主席工作。"
      scopeNote := "协助并非自动代行职权。" },
    assistsPresident⟩
+
+/-- 协助义务的职务双方分别核验；不能从协助推定有独立代行权。 -/
+@[legal_model] def assistantOffice : CnLaw.LegalModel (List Personnel.Office) :=
+  ⟨viceAssistanceModelBinding.reading,[.vicePresident]⟩
+
+@[legal_model] def assistantOfficeMapping : CnLaw.LegalModel.EnumerationMapping assistantOffice :=
+  ⟨[("中华人民共和国副主席",[.vicePresident])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def assistantOfficeProjection : CnLaw.LegalModel.EnumerationProjection assistantOffice :=
+  { relation := .duty, paragraphRelations := [.duty], focus := .subject "协助主席工作"
+    prerequisites := [], decode := assistantOfficeMapping.decode }
+
+@[legal_model] def assistantDuty : CnLaw.LegalModel
+    (List (CnLaw.Semantics.Shared.ActionVocabulary.Action × Personnel.Office)) :=
+  ⟨viceAssistanceModelBinding.reading,
+    ([Personnel.Office.president].filter (assistsPresident .vicePresident)).map (fun o => (.assist,o))⟩
+
+@[legal_model] def assistantDutyMapping : CnLaw.LegalModel.EnumerationMapping assistantDuty :=
+  ⟨[("协助主席工作",[(.assist,.president)])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def assistantDutyProjection : CnLaw.LegalModel.EnumerationProjection assistantDuty :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "中华人民共和国副主席"
+    prerequisites := [], decode := assistantDutyMapping.decode,
+    wrongActors := ["中华人民共和国主席"] }
 
 /-! ## 第82条第2款：受委托代行部分职权 -/
 
@@ -230,10 +254,54 @@ committeeDecision、plenipotentiary、concludedWithForeignState、important 分�
 
 
 @[legal_model] def delegatedPresidentPowerModelBinding : CnLaw.LegalModel (Personnel.Office → Personnel.Office → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨82,0⟩ "2" "中华人民共和国副主席受主席的委托，可以代行主席的部分职权。"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 82) "2" "中华人民共和国副主席受主席的委托，可以代行主席的部分职权。"), methods := [.literal]
      conclusion := "副主席受主席委托可代行部分职权。"
      scopeNote := "委托及范围须另有证据。" },
    entrustedExercise⟩
+
+/-- 代行权限不是独立或全面的权力。委托的职务与部分职权范围
+分别建模，即使有委托也不能推定超越范围的行为合法。 -/
+@[legal_model, legal_non_action] inductive DelegationElement where
+  | entrustingOffice (office : Personnel.Office) | partialScope deriving DecidableEq, Repr
+
+@[legal_model] def delegatedOffice : CnLaw.LegalModel (List Personnel.Office) :=
+  ⟨delegatedPresidentPowerModelBinding.reading,[.vicePresident]⟩
+
+@[legal_model] def delegatedOfficeMapping : CnLaw.LegalModel.EnumerationMapping delegatedOffice :=
+  ⟨[("中华人民共和国副主席",[.vicePresident])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def delegatedOfficeProjection : CnLaw.LegalModel.EnumerationProjection delegatedOffice :=
+  { relation := .permission, paragraphRelations := [.permission], focus := .subject "代行主席的部分职权"
+    prerequisites := ["受主席的委托"], decode := delegatedOfficeMapping.decode }
+
+@[legal_model] def delegationElements : CnLaw.LegalModel (List DelegationElement) :=
+  ⟨delegatedPresidentPowerModelBinding.reading,[.entrustingOffice .president,.partialScope]⟩
+
+@[legal_model] def delegationElementsMapping : CnLaw.LegalModel.EnumerationMapping delegationElements :=
+  ⟨[("受主席的委托",[.entrustingOffice .president]),("可以代行主席的部分职权",[.partialScope])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def delegationElementsProjection : CnLaw.LegalModel.EnumerationProjection delegationElements :=
+  { relation := .permission, paragraphRelations := [.permission], actor := "中华人民共和国副主席"
+    prerequisites := ["受主席的委托"], decode := fun text => do
+      let entruster ← delegationElementsMapping.decode "受主席的委托"
+      let scope ← delegationElementsMapping.decode ("可以" ++ text)
+      return entruster ++ scope
+    auditModelOmissions := true }
+
+@[legal_model] def delegationAction : CnLaw.LegalModel
+    (List (CnLaw.Semantics.Shared.ActionVocabulary.Action × Personnel.Office)) :=
+  ⟨delegatedPresidentPowerModelBinding.reading,[(.exerciseDelegatedAuthority,.president)]⟩
+
+@[legal_model] def delegationActionMapping : CnLaw.LegalModel.EnumerationMapping delegationAction :=
+  ⟨[("代行主席的部分职权",[(.exerciseDelegatedAuthority,.president)])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def delegationActionProjection : CnLaw.LegalModel.EnumerationProjection delegationAction :=
+  { relation := .permission, paragraphRelations := [.permission], actor := "中华人民共和国副主席"
+    prerequisites := ["受主席的委托"], decode := delegationActionMapping.decode }
+
+example : entrustedExercise .vicePresident .president .established .undetermined = .undetermined ∧
+    entrustedExercise .vicePresident .president .established .negated = .negated := by decide
 
 /-! ## 第83条：履职延续终点 -/
 
@@ -244,10 +312,62 @@ successorElectedByNextNpcAndInOffice 表示继任者由下届人大选出并已�
 
 
 @[legal_model] def presidentContinuanceModelBinding : CnLaw.LegalModel (FactStatus → FactStatus) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨83,0⟩ "1" "中华人民共和国主席、副主席行使职权到下届全国人民代表大会选出的主席、副主席就职为止。"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 83) "1" "中华人民共和国主席、副主席行使职权到下届全国人民代表大会选出的主席、副主席就职为止。"), methods := [.literal]
      conclusion := "下届人大选出的主席、副主席就职为继续行权终点。"
      scopeNote := "继任者选出且就职须核定。" },
    continuesUntilInauguration⟩
+
+/-- 第83条两职务共同受延续终点限制。主席与副主席是职务，
+其中主席职位机关复用已有身份，不在此新造机关。 -/
+@[legal_model] def continuingOffices : CnLaw.LegalModel (List Personnel.Office) :=
+  ⟨presidentContinuanceModelBinding.reading,[.president,.vicePresident]⟩
+
+@[legal_model] def continuingOfficesMapping : CnLaw.LegalModel.EnumerationMapping continuingOffices :=
+  ⟨[("中华人民共和国主席、副主席",[.president,.vicePresident])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def continuingOfficesProjection : CnLaw.LegalModel.EnumerationProjection continuingOffices :=
+  { relation := .other, paragraphRelations := [.other]
+    focus := .subject "行使职权到下届全国人民代表大会选出的主席、副主席就职为止"
+    prerequisites := [], proceduralTiming := some "到下届全国人民代表大会选出的主席、副主席就职为止",
+    decode := continuingOfficesMapping.decode, auditModelOmissions := true }
+
+/-- 终点包含选举主体、下届届别及两职务就职；该事件是否真实独立判断。 -/
+@[legal_model, legal_non_action] inductive ContinuanceElement where
+  | continuingAuthority | electionByNextCongress | successorsInOffice
+  deriving DecidableEq, Repr
+
+@[legal_model] def continuanceElements : CnLaw.LegalModel (List ContinuanceElement) :=
+  ⟨presidentContinuanceModelBinding.reading,
+    [.continuingAuthority,.electionByNextCongress,.successorsInOffice]⟩
+
+@[legal_model] def continuanceElementsMapping : CnLaw.LegalModel.EnumerationMapping continuanceElements :=
+  ⟨[("行使职权",[.continuingAuthority]),("到下届全国人民代表大会选出的",[.electionByNextCongress]),
+    ("主席、副主席就职为止",[.successorsInOffice])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def continuanceElementsProjection : CnLaw.LegalModel.EnumerationProjection continuanceElements :=
+  { relation := .other, paragraphRelations := [.other], actor := "中华人民共和国主席、副主席"
+    prerequisites := [], proceduralTiming := some "到下届全国人民代表大会选出的主席、副主席就职为止",
+    decode := fun text => do
+      let rest ← text.dropPrefix? "行使职权"
+      let last ← rest.toString.dropPrefix? "到下届全国人民代表大会选出的"
+      let exercise ← continuanceElementsMapping.decode "行使职权"
+      let election ← continuanceElementsMapping.decode "到下届全国人民代表大会选出的"
+      let offices ← continuanceElementsMapping.decode last.toString
+      return exercise ++ election ++ offices
+    auditModelOmissions := true }
+
+@[legal_model] def continuanceActions : CnLaw.LegalModel
+    (List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  ⟨presidentContinuanceModelBinding.reading,[.exerciseAuthority,.elect,.takeOffice]⟩
+
+@[legal_model] def continuanceActionsMapping : CnLaw.LegalModel.EnumerationMapping continuanceActions :=
+  ⟨[("行使职权到下届全国人民代表大会选出的主席、副主席就职为止",
+    [.exerciseAuthority,.elect,.takeOffice])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def continuanceActionsProjection : CnLaw.LegalModel.EnumerationProjection continuanceActions :=
+  { relation := .other, paragraphRelations := [.other], actor := "中华人民共和国主席、副主席"
+    prerequisites := [], proceduralTiming := some "到下届全国人民代表大会选出的主席、副主席就职为止",
+    decode := continuanceActionsMapping.decode }
 
 /-! ## 第84条：缺位、继任、补选及代理 -/
 
@@ -266,10 +386,10 @@ presidentVacant、viceVacant 分别描述两个职务是否缺位，electionPend
 
 
 @[legal_model] def presidentialVacancyModelBinding : CnLaw.LegalModel (VacancyStep → FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨84,0⟩ "1" "中华人民共和国主席缺位的时候，由副主席继任主席的职位。"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 84) "1" "中华人民共和国主席缺位的时候，由副主席继任主席的职位。"), methods := [.literal]
      conclusion := "区分主席缺位、副主席缺位与两者缺位时的继任、补选、暂时代理。"
      scopeNote := "具体缺位与补选是否已完成为外部事实。"
-     supporting := [⟨(constitutionFamily.source .amended2018 ⟨84,0⟩ "2" "中华人民共和国副主席缺位的时候，由全国人民代表大会补选。"),.relatedProvision,"副主席缺位。"⟩,⟨(constitutionFamily.source .amended2018 ⟨84,0⟩ "3" "中华人民共和国主席、副主席都缺位的时候，由全国人民代表大会补选；在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。"),.relatedProvision,"两者均缺位及暂时代理。"⟩] },
+     supporting := [⟨(constitutionFamily.source .amended2018 (.ordinary 84) "2" "中华人民共和国副主席缺位的时候，由全国人民代表大会补选。"),.relatedProvision,"副主席缺位。"⟩,⟨(constitutionFamily.source .amended2018 (.ordinary 84) "3" "中华人民共和国主席、副主席都缺位的时候，由全国人民代表大会补选；在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。"),.relatedProvision,"两者均缺位及暂时代理。"⟩] },
    vacancyStep⟩
 
 @[legal_model] def vacancySteps : CnLaw.LegalModel (List VacancyStep) :=
