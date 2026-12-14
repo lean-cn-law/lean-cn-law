@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "827adec5f5cc7e0bcc08319dd5d1d9f252dfba85",
-  "inputFingerprint": "075002f3a2cb0f1b2589d583980749a8bfdb9c7eb67946f2d9858b9b3c5ac7ab",
+  "revision": "5d20a66caae1a1609f1044340dfb9a68d3e3e54b",
+  "inputFingerprint": "ed2d15ac4ea3df3ea9796f69e8de4cd36b8a1ff3a272afd5864c499278b96abf",
   "selection": "discovered",
   "articles": [
     {
@@ -62,6 +62,25 @@
           "text": "禁止任何组织或者个人破坏社会主义制度"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "社会主义制度是中华人民共和国的根本制度。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "禁止任何组织或者个人破坏社会主义制度。",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -120,14 +139,19 @@
       ],
       "status": "partial",
       "material": 150,
-      "mapped": 87,
+      "mapped": 99,
       "extracted": 0,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
           "start": 5,
+          "end": 6,
+          "text": "的"
+        },
+        {
+          "start": 12,
           "end": 13,
-          "text": "的人民代表大会和"
+          "text": "和"
         },
         {
           "start": 22,
@@ -146,8 +170,13 @@
         },
         {
           "start": 75,
+          "end": 76,
+          "text": "的"
+        },
+        {
+          "start": 82,
           "end": 83,
-          "text": "的人民代表大会和"
+          "text": "和"
         },
         {
           "start": 92,
@@ -175,6 +204,20 @@
           "text": "可以依照法律规定制定地方性法规"
         }
       ],
+      "ambiguousSourceSpans": [
+        {
+          "start": 98,
+          "end": 100,
+          "text": "法律"
+        },
+        {
+          "start": 130,
+          "end": 132,
+          "text": "法律"
+        }
+      ],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -320,6 +363,31 @@
           "text": "须报"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_01_001",
+      "edition": "2018-03-11",
+      "article": 102,
+      "suffix": 0,
+      "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision"
+      ],
+      "status": "complete",
+      "material": 96,
+      "mapped": 96,
+      "extracted": 96,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -373,6 +441,20 @@
           "start": 140,
           "end": 152,
           "text": "审判机关和检察机关的职务"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "2",
+          "quote": "县级以上的地方各级人民代表大会选举并有权罢免本级人民代表大会常务委员会的组成人员。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "3",
+          "quote": "县级以上的地方各级人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -445,6 +527,9 @@
       "extracted": 60,
       "readableRecords": true,
       "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -464,6 +549,9 @@
       "extracted": 27,
       "readableRecords": true,
       "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -497,6 +585,15 @@
           "start": 44,
           "end": 61,
           "text": "对本级人民政府和上一级审计机关负责"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "县级以上的地方各级人民政府设立审计机关。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -540,7 +637,7 @@
       ],
       "status": "partial",
       "material": 165,
-      "mapped": 84,
+      "mapped": 86,
       "extracted": 165,
       "readableRecords": true,
       "unmappedSourceSpans": [
@@ -556,8 +653,8 @@
         },
         {
           "start": 44,
-          "end": 52,
-          "text": "村民委员会的主任"
+          "end": 50,
+          "text": "村民委员会的"
         },
         {
           "start": 56,
@@ -590,6 +687,55 @@
           "text": "村民委员会设"
         }
       ],
+      "ambiguousSourceSpans": [
+        {
+          "start": 15,
+          "end": 20,
+          "text": "居民委员会"
+        },
+        {
+          "start": 22,
+          "end": 27,
+          "text": "村民委员会"
+        },
+        {
+          "start": 38,
+          "end": 43,
+          "text": "居民委员会"
+        },
+        {
+          "start": 44,
+          "end": 49,
+          "text": "村民委员会"
+        },
+        {
+          "start": 57,
+          "end": 59,
+          "text": "委员"
+        },
+        {
+          "start": 65,
+          "end": 70,
+          "text": "居民委员会"
+        },
+        {
+          "start": 71,
+          "end": 76,
+          "text": "村民委员会"
+        },
+        {
+          "start": 95,
+          "end": 98,
+          "text": "委员会"
+        },
+        {
+          "start": 101,
+          "end": 104,
+          "text": "委员会"
+        }
+      ],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -609,6 +755,9 @@
       "extracted": 33,
       "readableRecords": true,
       "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -624,7 +773,7 @@
       ],
       "status": "partial",
       "material": 102,
-      "mapped": 3,
+      "mapped": 5,
       "extracted": 46,
       "readableRecords": true,
       "unmappedSourceSpans": [
@@ -665,8 +814,22 @@
         },
         {
           "start": 70,
+          "end": 103,
+          "text": "自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任"
+        },
+        {
+          "start": 105,
           "end": 107,
-          "text": "自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者"
+          "text": "或者"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -725,6 +888,9 @@
           "text": "由实行区域自治的民族的公民担任"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -760,6 +926,9 @@
           "text": "自治县的自治机关"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -810,6 +979,40 @@
           "text": "自治县的自治条例和单行条例"
         }
       ],
+      "ambiguousSourceSpans": [
+        {
+          "start": 36,
+          "end": 40,
+          "text": "自治条例"
+        },
+        {
+          "start": 41,
+          "end": 45,
+          "text": "单行条例"
+        },
+        {
+          "start": 50,
+          "end": 54,
+          "text": "自治条例"
+        },
+        {
+          "start": 55,
+          "end": 59,
+          "text": "单行条例"
+        },
+        {
+          "start": 88,
+          "end": 92,
+          "text": "自治条例"
+        },
+        {
+          "start": 93,
+          "end": 97,
+          "text": "单行条例"
+        }
+      ],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -845,6 +1048,9 @@
           "text": "都应当由民族自治地方的自治机关"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -885,6 +1091,9 @@
           "text": "应当"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -900,7 +1109,7 @@
       ],
       "status": "partial",
       "material": 53,
-      "mapped": 31,
+      "mapped": 33,
       "extracted": 53,
       "readableRecords": true,
       "unmappedSourceSpans": [
@@ -908,13 +1117,11 @@
           "start": 0,
           "end": 20,
           "text": "民族自治地方的自治机关自主地管理本地方的"
-        },
-        {
-          "start": 26,
-          "end": 28,
-          "text": "文化"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -950,6 +1157,9 @@
           "text": "可以组织本地方维护社会治安的"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -983,6 +1193,15 @@
           "start": 37,
           "end": 54,
           "text": "使用当地通用的一种或者几种语言文字"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -1046,6 +1265,9 @@
           "text": "和"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -1065,6 +1287,9 @@
       "extracted": 22,
       "readableRecords": true,
       "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -1125,6 +1350,15 @@
           "start": 120,
           "end": 125,
           "text": "由法律规定"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "6",
+          "quote": "监察委员会主任每届任期同本级人民代表大会每届任期相同。国家监察委员会主任连续任职不得超过两届。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -1188,6 +1422,20 @@
           "text": "上级监察委员会领导下级监察委员会的工作"
         }
       ],
+      "ambiguousSourceSpans": [
+        {
+          "start": 36,
+          "end": 44,
+          "text": "监察委员会的工作"
+        },
+        {
+          "start": 56,
+          "end": 64,
+          "text": "监察委员会的工作"
+        }
+      ],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -1228,14 +1476,19 @@
       ],
       "status": "partial",
       "material": 63,
-      "mapped": 31,
+      "mapped": 39,
       "extracted": 0,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
           "start": 0,
+          "end": 8,
+          "text": "国家监察委员会对"
+        },
+        {
+          "start": 16,
           "end": 17,
-          "text": "国家监察委员会对全国人民代表大会和"
+          "text": "和"
         },
         {
           "start": 30,
@@ -1258,6 +1511,9 @@
           "text": "负责"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -1326,6 +1582,9 @@
           "text": "应当与"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -1345,6 +1604,9 @@
       "extracted": 19,
       "readableRecords": true,
       "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -1399,6 +1661,15 @@
           "start": 85,
           "end": 90,
           "text": "由法律规定"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "2",
+          "quote": "最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -1471,6 +1742,9 @@
           "text": "的干涉"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -1504,6 +1778,15 @@
           "start": 44,
           "end": 63,
           "text": "上级人民法院监督下级人民法院的审判工作"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "2",
+          "quote": "最高人民法院监督地方各级人民法院和专门人民法院的审判工作，上级人民法院监督下级人民法院的审判工作。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -1546,14 +1829,19 @@
       ],
       "status": "partial",
       "material": 52,
-      "mapped": 13,
+      "mapped": 21,
       "extracted": 0,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
           "start": 0,
+          "end": 7,
+          "text": "最高人民法院对"
+        },
+        {
+          "start": 15,
           "end": 16,
-          "text": "最高人民法院对全国人民代表大会和"
+          "text": "和"
         },
         {
           "start": 29,
@@ -1564,6 +1852,15 @@
           "start": 32,
           "end": 53,
           "text": "地方各级人民法院对产生它的国家权力机关负责"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "地方各级人民法院对产生它的国家权力机关负责。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -1605,6 +1902,9 @@
       "extracted": 22,
       "readableRecords": true,
       "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -1659,6 +1959,20 @@
           "start": 92,
           "end": 97,
           "text": "由法律规定"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "2",
+          "quote": "最高人民检察院检察长每届任期同全国人民代表大会每届任期相同",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "连续任职不得超过两届。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -1735,6 +2049,15 @@
           "text": "的干涉"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "人民检察院依照法律规定独立行使检察权",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -1782,6 +2105,20 @@
           "text": "上级人民检察院领导下级人民检察院的工作"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "2",
+          "quote": "最高人民检察院领导地方各级人民检察院和专门人民检察院的工作",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "上级人民检察院领导下级人民检察院的工作",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -1826,14 +2163,19 @@
       ],
       "status": "partial",
       "material": 62,
-      "mapped": 13,
+      "mapped": 21,
       "extracted": 0,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
           "start": 0,
+          "end": 8,
+          "text": "最高人民检察院对"
+        },
+        {
+          "start": 16,
           "end": 17,
-          "text": "最高人民检察院对全国人民代表大会和"
+          "text": "和"
         },
         {
           "start": 30,
@@ -1844,6 +2186,15 @@
           "start": 33,
           "end": 63,
           "text": "地方各级人民检察院对产生它的国家权力机关和上级人民检察院负责"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "地方各级人民检察院对产生它的国家权力机关和上级人民检察院负责。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -1880,83 +2231,17 @@
         "CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination",
         "CnLaw.Semantics.Constitution.StateInstitutions.Organizations"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 46,
-      "mapped": 25,
-      "extracted": 0,
+      "mapped": 46,
+      "extracted": 46,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 10,
-          "end": 11,
-          "text": "和"
-        },
-        {
-          "start": 15,
-          "end": 21,
-          "text": "办理刑事案件"
-        },
-        {
-          "start": 22,
-          "end": 24,
-          "text": "应当"
-        },
-        {
-          "start": 39,
-          "end": 51,
-          "text": "以保证准确有效地执行法律"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 4,
-          "text": "人民法院"
-        },
-        {
-          "start": 5,
-          "end": 21,
-          "text": "人民检察院和公安机关办理刑事案件"
-        },
-        {
-          "start": 22,
-          "end": 28,
-          "text": "应当分工负责"
-        },
-        {
-          "start": 29,
-          "end": 33,
-          "text": "互相配合"
-        },
-        {
-          "start": 34,
-          "end": 38,
-          "text": "互相制约"
-        },
-        {
-          "start": 39,
-          "end": 51,
-          "text": "以保证准确有效地执行法律"
-        }
-      ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "人民法院、人民检察院和公安机关办理刑事案件，应当分工负责"
-        },
-        {
-          "path": "1",
-          "quote": "互相配合，互相制约"
-        },
-        {
-          "path": "1",
-          "quote": "互相制约，以保证准确有效地执行法律"
-        },
-        {
-          "path": "1",
-          "quote": "以保证准确有效地执行法律"
-        }
-      ]
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -2013,6 +2298,20 @@
           "start": 87,
           "end": 93,
           "text": "管理社会事务"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "中华人民共和国的一切权力属于人民。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "3",
+          "quote": "人民依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -2137,6 +2436,15 @@
           "start": 89,
           "end": 95,
           "text": "增强国防力量"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "2",
+          "quote": "国家加强武装力量的革命化、现代化、正规化的建设，增强国防力量。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -2277,6 +2585,25 @@
           "start": 147,
           "end": 153,
           "text": "积极性的原则"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "中华人民共和国的国家机构实行民主集中制的原则。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "全国人民代表大会和地方各级人民代表大会都由民主选举产生，对人民负责，受人民监督。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "4",
+          "quote": "中央和地方的国家机构职权的划分，遵循在中央的统一领导下，充分发挥地方的主动性、积极性的原则。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -2433,6 +2760,35 @@
           "text": "都是民族自治地方"
         }
       ],
+      "ambiguousSourceSpans": [
+        {
+          "start": 80,
+          "end": 81,
+          "text": "市"
+        },
+        {
+          "start": 85,
+          "end": 86,
+          "text": "市"
+        },
+        {
+          "start": 90,
+          "end": 91,
+          "text": "县"
+        },
+        {
+          "start": 97,
+          "end": 98,
+          "text": "县"
+        },
+        {
+          "start": 103,
+          "end": 104,
+          "text": "市"
+        }
+      ],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -2593,6 +2949,20 @@
           "text": "在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定"
         }
       ],
+      "ambiguousSourceSpans": [
+        {
+          "start": 9,
+          "end": 14,
+          "text": "特别行政区"
+        },
+        {
+          "start": 16,
+          "end": 21,
+          "text": "特别行政区"
+        }
+      ],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -2629,6 +2999,9 @@
       "extracted": 44,
       "readableRecords": true,
       "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -2648,6 +3021,9 @@
       "extracted": 29,
       "readableRecords": true,
       "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -2696,6 +3072,20 @@
           "start": 84,
           "end": 108,
           "text": "全国人民代表大会代表名额和代表产生办法由法律规定"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "各少数民族都应当有适当名额的代表。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "3",
+          "quote": "全国人民代表大会代表名额和代表产生办法由法律规定。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -2814,6 +3204,30 @@
           "start": 153,
           "end": 172,
           "text": "必须完成下届全国人民代表大会代表的选举"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "全国人民代表大会每届任期五年。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "全国人民代表大会任期届满的两个月以前，全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "如果遇到不能进行选举的非常情况，由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过，可以推迟选举，延长本届全国人民代表大会的任期。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "在非常情况结束后一年内，必须完成下届全国人民代表大会代表的选举。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -2937,6 +3351,20 @@
           "start": 116,
           "end": 120,
           "text": "主持会议"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "全国人民代表大会会议每年举行一次，由全国人民代表大会常务委员会召集。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "如果全国人民代表大会常务委员会认为必要，或者有五分之一以上的全国人民代表大会代表提议，可以临时召集全国人民代表大会会议。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -3199,6 +3627,50 @@
           "start": 410,
           "end": 428,
           "text": "应当由最高国家权力机关行使的其他职权"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "（二）监督宪法的实施；",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "（三）制定和修改刑事、民事、国家机构的和其他的基本法律；",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "（七）选举国家监察委员会主任；",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "（八）选举最高人民法院院长；",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "（九）选举最高人民检察院检察长；",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "（十六）应当由最高国家权力机关行使的其他职权。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -3533,6 +4005,45 @@
           "text": "最高人民检察院检察长"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "全国人民代表大会有权罢免下列人员：",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "（一）中华人民共和国主席、副主席；",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "（二）国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长；",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "（三）中央军事委员会主席和中央军事委员会其他组成人员；",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "（四）国家监察委员会主任；",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "（五）最高人民法院院长；",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "（六）最高人民检察院检察长。",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -3698,6 +4209,15 @@
           "text": "法律和其他议案由全国人民代表大会以全体代表的过半数通过"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "2",
+          "quote": "法律和其他议案由全国人民代表大会以全体代表的过半数通过。",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -3797,6 +4317,40 @@
           "start": 161,
           "end": 164,
           "text": "的职务"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "全国人民代表大会常务委员会由下列人员组成：",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "3",
+          "quote": "副委员长若干人，",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "4",
+          "quote": "秘书长，",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "5",
+          "quote": "委员若干人。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "6",
+          "quote": "全国人民代表大会常务委员会组成人员中，应当有适当名额的少数民族代表。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "7",
+          "quote": "全国人民代表大会选举并有权罢免全国人民代表大会常务委员会的组成人员。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -3926,6 +4480,20 @@
           "start": 66,
           "end": 80,
           "text": "副委员长连续任职不得超过两届"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同，它行使职权到下届全国人民代表大会选出新的常务委员会为止。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "委员长、副委员长连续任职不得超过两届。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -4343,6 +4911,31 @@
           "start": 816,
           "end": 831,
           "text": "全国人民代表大会授予的其他职权"
+        }
+      ],
+      "ambiguousSourceSpans": [
+        {
+          "start": 435,
+          "end": 437,
+          "text": "委员"
+        },
+        {
+          "start": 457,
+          "end": 459,
+          "text": "委员"
+        }
+      ],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "（二十二）全国人民代表大会授予的其他职权。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -4836,7 +5429,7 @@
       ],
       "status": "partial",
       "material": 104,
-      "mapped": 64,
+      "mapped": 67,
       "extracted": 0,
       "readableRecords": true,
       "unmappedSourceSpans": [
@@ -4844,11 +5437,6 @@
           "start": 0,
           "end": 13,
           "text": "全国人民代表大会常务委员会"
-        },
-        {
-          "start": 70,
-          "end": 73,
-          "text": "委员长"
         },
         {
           "start": 82,
@@ -4861,6 +5449,9 @@
           "text": "处理全国人民代表大会常务委员会的重要日常工作"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -4945,6 +5536,9 @@
           "text": "并"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -5009,6 +5603,15 @@
           "start": 150,
           "end": 154,
           "text": "有关议案"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "在全国人民代表大会闭会期间，各专门委员会受全国人民代表大会常务委员会的领导。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -5140,6 +5743,20 @@
           "text": "都有义务向它提供必要的材料"
         }
       ],
+      "ambiguousSourceSpans": [
+        {
+          "start": 41,
+          "end": 46,
+          "text": "调查委员会"
+        },
+        {
+          "start": 51,
+          "end": 56,
+          "text": "调查委员会"
+        }
+      ],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -5215,6 +5832,9 @@
           "text": "有权依照法律规定的程序分别提出属于全国人民代表大会和全国人民代表大会常务委员会职权范围内的议案"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -5274,6 +5894,15 @@
           "start": 86,
           "end": 98,
           "text": "受质询的机关必须负责答复"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "受质询的机关必须负责答复。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -5356,6 +5985,9 @@
           "text": "不受逮捕或者刑事审判"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -5417,6 +6049,9 @@
           "text": "不受法律追究"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -5473,6 +6108,9 @@
           "text": "全国人民代表大会代表应当"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -5553,6 +6191,20 @@
           "text": "原选举单位有权依照法律规定的程序罢免本单位选出的代表"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "全国人民代表大会代表受原选举单位的监督。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "原选举单位有权依照法律规定的程序罢免本单位选出的代表。",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -5592,6 +6244,9 @@
       "extracted": 35,
       "readableRecords": true,
       "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -5636,6 +6291,20 @@
           "start": 83,
           "end": 105,
           "text": "副主席每届任期同全国人民代表大会每届任期相同"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "2",
+          "quote": "有选举权和被选举权的年满四十五周岁的中华人民共和国公民可以被选为中华人民共和国主席、副主席。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "3",
+          "quote": "中华人民共和国主席、副主席每届任期同全国人民代表大会每届任期相同。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -5707,6 +6376,9 @@
           "text": "中华人民共和国主席根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -5814,6 +6486,9 @@
           "text": "根据全国人民代表大会常务委员会的决定"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -5885,6 +6560,20 @@
           "text": "可以代行主席的部分职权"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "中华人民共和国副主席协助主席工作。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "中华人民共和国副主席受主席的委托，可以代行主席的部分职权。",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -5943,6 +6632,15 @@
           "start": 34,
           "end": 41,
           "text": "副主席就职为止"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "中华人民共和国主席、副主席行使职权到下届全国人民代表大会选出的主席、副主席就职为止。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -6024,6 +6722,25 @@
           "start": 95,
           "end": 120,
           "text": "由全国人民代表大会常务委员会委员长暂时代理主席职位"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "2",
+          "quote": "中华人民共和国副主席缺位的时候，由全国人民代表大会补选。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "3",
+          "quote": "中华人民共和国主席、副主席都缺位的时候，由全国人民代表大会补选；在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "3",
+          "quote": "在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -6109,6 +6826,9 @@
       "extracted": 40,
       "readableRecords": true,
       "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -6187,6 +6907,55 @@
           "start": 87,
           "end": 98,
           "text": "国务院的组织由法律规定"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "国务院由下列人员组成：",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "总理，",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "3",
+          "quote": "副总理若干人，",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "4",
+          "quote": "国务委员若干人，",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "5",
+          "quote": "各部部长，",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "6",
+          "quote": "各委员会主任，",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "7",
+          "quote": "审计长，",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "8",
+          "quote": "秘书长。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "10",
+          "quote": "国务院的组织由法律规定。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -6311,7 +7080,7 @@
       ],
       "status": "partial",
       "material": 41,
-      "mapped": 7,
+      "mapped": 9,
       "extracted": 0,
       "readableRecords": true,
       "unmappedSourceSpans": [
@@ -6321,14 +7090,18 @@
           "text": "国务院每届任期同全国人民代表大会每届任期相同"
         },
         {
-          "start": 24,
-          "end": 26,
-          "text": "总理"
-        },
-        {
           "start": 35,
           "end": 45,
           "text": "连续任职不得超过两届"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "国务院每届任期同全国人民代表大会每届任期相同。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -6376,7 +7149,7 @@
       ],
       "status": "partial",
       "material": 66,
-      "mapped": 31,
+      "mapped": 33,
       "extracted": 0,
       "readableRecords": true,
       "unmappedSourceSpans": [
@@ -6389,11 +7162,6 @@
           "start": 19,
           "end": 25,
           "text": "协助总理工作"
-        },
-        {
-          "start": 27,
-          "end": 29,
-          "text": "总理"
         },
         {
           "start": 42,
@@ -6409,6 +7177,15 @@
           "start": 67,
           "end": 68,
           "text": "和"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "总理领导国务院的工作。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -6735,6 +7512,26 @@
           "start": 598,
           "end": 627,
           "text": "全国人民代表大会和全国人民代表大会常务委员会授予的其他职权"
+        }
+      ],
+      "ambiguousSourceSpans": [
+        {
+          "start": 492,
+          "end": 496,
+          "text": "区域划分"
+        },
+        {
+          "start": 514,
+          "end": 518,
+          "text": "区域划分"
+        }
+      ],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。",
+          "reason": "whole actual record lacks mapped material"
         }
       ],
       "unverifiedSourceSpans": [
@@ -7231,6 +8028,15 @@
           "text": "指示和规章"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "2",
+          "quote": "各部、各委员会根据法律和国务院的行政法规、决定、命令，在本部门的权限内，发布命令、指示和规章。",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -7388,6 +8194,9 @@
           "text": "的干涉"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -7473,6 +8282,30 @@
           "text": "对全国人民代表大会常务委员会负责并报告工作"
         }
       ],
+      "ambiguousSourceSpans": [
+        {
+          "start": 12,
+          "end": 14,
+          "text": "负责"
+        },
+        {
+          "start": 15,
+          "end": 19,
+          "text": "报告工作"
+        },
+        {
+          "start": 48,
+          "end": 50,
+          "text": "负责"
+        },
+        {
+          "start": 51,
+          "end": 55,
+          "text": "报告工作"
+        }
+      ],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -7551,6 +8384,35 @@
           "text": "中央军事委员会每届任期同全国人民代表大会每届任期相同"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [
+        {
+          "path": "3",
+          "quote": "主席，",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "4",
+          "quote": "副主席若干人，",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "5",
+          "quote": "委员若干人。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "6",
+          "quote": "中央军事委员会实行主席负责制。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "7",
+          "quote": "中央军事委员会每届任期同全国人民代表大会每届任期相同。",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -7626,6 +8488,9 @@
       "extracted": 34,
       "readableRecords": true,
       "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -7642,20 +8507,10 @@
       ],
       "status": "partial",
       "material": 104,
-      "mapped": 62,
+      "mapped": 64,
       "extracted": 0,
       "readableRecords": true,
       "unmappedSourceSpans": [
-        {
-          "start": 8,
-          "end": 9,
-          "text": "市"
-        },
-        {
-          "start": 14,
-          "end": 15,
-          "text": "乡"
-        },
         {
           "start": 21,
           "end": 34,
@@ -7682,6 +8537,9 @@
           "text": "规定的基本原则由法律规定"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -7786,6 +8644,9 @@
       "extracted": 41,
       "readableRecords": true,
       "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [],
       "uncheckedRecords": []
     },
@@ -7801,7 +8662,7 @@
       ],
       "status": "partial",
       "material": 86,
-      "mapped": 51,
+      "mapped": 52,
       "extracted": 0,
       "readableRecords": true,
       "unmappedSourceSpans": [
@@ -7809,11 +8670,6 @@
           "start": 10,
           "end": 19,
           "text": "的人民代表大会代表"
-        },
-        {
-          "start": 45,
-          "end": 46,
-          "text": "乡"
         },
         {
           "start": 52,
@@ -7836,6 +8692,9 @@
           "text": "由法律规定"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -7925,6 +8784,9 @@
           "text": "每届任期五年"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -7981,6 +8843,9 @@
           "text": "民族乡的人民代表大会可以依照法律规定的权限"
         }
       ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
         {
           "start": 0,
@@ -8148,8 +9013,8 @@
     }
   ],
   "summary": {
-    "covered": 12,
+    "covered": 14,
     "total": 23249,
-    "observedConclusions": 89
+    "observedConclusions": 90
   }
 }
