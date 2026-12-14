@@ -62,6 +62,7 @@ from legal_numeric_parse import (  # noqa: E402
     comparison_patterns,
     parse_cn_number,
 )
+from parsers import ARTICLE_LABEL, NUMERAL, parse_article_label, parse_cn_numeral  # noqa: E402
 
 
 PINNED_COMMIT = "8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f"
@@ -2316,6 +2317,32 @@ def _citation_matches_edition(citation: Any, title: str, effective: str) -> bool
     return isinstance(citation, str) and citation.startswith(f"《{title}》（{effective}）")
 
 
+def _citation_matches_location(citation: str, article: str, paragraph: str | None) -> bool:
+    """Match the first location after its checked edition prefix, without inferring a paragraph."""
+    location = re.fullmatch(
+        rf"({ARTICLE_LABEL}|第[1-9][0-9]*_[1-9][0-9]*条|第0条|全文)"
+        rf"(?:第({NUMERAL})(?:\([1-9][0-9]*\))?款)?(?:〔[^〕]*〕)?",
+        citation.split(" × ", 1)[0],
+    )
+    if location is None:
+        return False
+    label = location[1]
+    try:
+        if label in ("全文", "第0条"):
+            cited_article = "0"
+        elif "_" in label:
+            # The sweep prints str(ArticleId), e.g. 第133_1条.
+            cited_article = label[1:-1]
+        else:
+            cited_article = str(parse_article_label(label))
+        # Class A prints p(item) as 第2(3)款; the item is not a paragraph number.
+        return cited_article == article and (
+            location[2] is None or str(parse_cn_numeral(location[2])) == paragraph
+        )
+    except ValueError:
+        return False
+
+
 def _check_finding_sources(findings: list[dict[str, Any]]) -> list[str]:
     """Resolve each national provision to the file recorded in its Lean Sec."""
     try:
@@ -2349,9 +2376,10 @@ def _check_finding_sources(findings: list[dict[str, Any]]) -> list[str]:
         if statute is None:
             errors.append(f"Unknown national source law_id for {fid}: {law_id!r}")
             continue
-        if not _citation_matches_edition(
+        matches_edition = _citation_matches_edition(
             finding.get("citation_zh"), statute["short_title"], statute["effective_date"]
-        ):
+        )
+        if not matches_edition:
             errors.append(f"citation_zh does not match source edition for {fid}")
         provision_id = finding.get("provision_id")
         provision = re.fullmatch(
@@ -2364,6 +2392,11 @@ def _check_finding_sources(findings: list[dict[str, Any]]) -> list[str]:
         paragraphs, source, _ = sections[law_id][provision[2]]
         if provision[3] is not None and provision[3] not in map(str, paragraphs):
             errors.append(f"provision_id does not match source paragraph for {fid}")
+        prefix = f"《{statute['short_title']}》（{statute['effective_date']}）"
+        if matches_edition and not _citation_matches_location(
+            finding["citation_zh"][len(prefix):], provision[2], provision[3]
+        ):
+            errors.append(f"citation_zh does not match provision_id for {fid}")
         if not _source_url_matches(finding.get("official_url"), source):
             errors.append(f"official_url does not match pinned source {source!r} for {fid}")
     return errors

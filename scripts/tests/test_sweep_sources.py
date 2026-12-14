@@ -157,6 +157,8 @@ class SweepSourceTests(unittest.TestCase):
                 if sweep is national:
                     cases.extend([
                         ("citation_zh", citation.replace("《公司法》", "《商业银行法》", 1)),
+                        ("citation_zh", citation.replace("第252条", "第265条", 1)),
+                        ("citation_zh", citation.replace("第1款", "第2款", 1)),
                         ("official_url", row["official_url"].replace("第252条.md", "第265条.md")),
                         ("provision_id", company.replace("art252", "art999999")),
                         ("provision_id", company.replace("/p1", "/p999")),
@@ -258,6 +260,48 @@ class SourceScopeTests(unittest.TestCase):
                         row["official_url"] = f"{national.GITHUB_MIRROR_BLOB_BASE}/其他目录/别的规范/全文.md"
                         errors = sweep._check_finding_sources([row])
                         self.assertTrue(any("official_url" in error for error in errors), errors)
+
+    def test_national_first_citation_matches_explicit_location(self):
+        source = "其他目录/规范"
+        with self.source_fixture(national, source) as (authority, record, row, path):
+            record["short_title"] = "关于《示例法》的决定"
+            path.write_text(json.dumps(authority), encoding="utf-8")
+            prefix = f"《{record['short_title']}》（{record['effective_date']}）"
+            for location, citation, valid in (
+                ("art133_1/p2", "第133条之一第2款", True),
+                ("art133_1/p2", "第一百三十三条之一第二款", True),
+                ("art133_1/p2", "第133条之1第2款", True),
+                ("art133_1/p2", "第133_1条第2款", True),
+                ("art133_1/p2", "第133_1条第2(3)款〔扫描说明〕", True),
+                ("art133_1/p2", "第133条之一", True),
+                ("art133_1", "第133_1条 × 第5条第9款", True),
+                ("art133_1/p2", "第133条之一 × 《其他法》（2020-01-01）第5条第9款", True),
+                ("art0", "全文", True),
+                ("art0", "第0条 × 第5条第9款", True),
+                ("art0/p1", "第0条第1款", True),
+                ("art133_1/p2", "第133条第2款", False),
+                ("art133_1/p2", "第133条之二第2款", False),
+                ("art133_1/p2", "第133_2条第2款", False),
+                ("art133_1/p2", "第133条之一第1款", False),
+                ("art133_1/p2", "第133_1条第1(2)款", False),
+                ("art133_1/p2", "第133条之零第2款", False),
+                ("art133_1/p2", "第133条之一第" + "1" * 5000 + "款", False),
+                ("art133_1/p2", "第133条第2款 × 第133条之一第2款", False),
+                ("art133_1/p2", "未标条号 × 第133条之一第2款", False),
+                ("art133_1", "第133条之一第2款", False),
+                ("art133_1/p2", "全文", False),
+                ("art0", "第133条之一", False),
+            ):
+                with self.subTest(location=location, citation=citation):
+                    file = "全文.md" if location.startswith("art0") else "第133条之一.md"
+                    row.update(
+                        id="fixture", provision_id=f"/cn/law/fixture/{location}",
+                        citation_zh=prefix + citation,
+                        official_url=f"{national.GITHUB_MIRROR_BLOB_BASE}/{source}/{file}#L9",
+                    )
+                    errors = national._check_finding_sources([row])
+                    expected = [] if valid else ["citation_zh does not match provision_id for fixture"]
+                    self.assertEqual(errors, expected)
 
     def test_missing_national_section_evidence_rejects_matching_directory(self):
         with self.source_fixture(national, "法律/示例法") as (_, _, row, _):
