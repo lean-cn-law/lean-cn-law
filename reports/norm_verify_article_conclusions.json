@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "3b0c515d36dc004acd8b0dd17711a4089b86e510",
-  "inputFingerprint": "95479323779c25667d0cc9710a8b8eae04b102404d06e206c1cbfbbb36466c14",
+  "revision": "c6c6caf9f7944586d36a00ec8e157cc7b129f0f8",
+  "inputFingerprint": "6ae43183e88b3bd5f9aa2a11e10986ab57e4b89b2b6439a52df2dac653636268",
   "selection": "discovered",
   "articles": [
     {
@@ -2634,112 +2634,17 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 100,
-      "mapped": 35,
-      "extracted": 0,
+      "mapped": 100,
+      "extracted": 100,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 9,
-          "text": "全国人民代表大会由"
-        },
-        {
-          "start": 24,
-          "end": 25,
-          "text": "和"
-        },
-        {
-          "start": 27,
-          "end": 34,
-          "text": "选出的代表组成"
-        },
-        {
-          "start": 35,
-          "end": 51,
-          "text": "各少数民族都应当有适当名额的代表"
-        },
-        {
-          "start": 53,
-          "end": 61,
-          "text": "全国人民代表大会"
-        },
-        {
-          "start": 84,
-          "end": 108,
-          "text": "全国人民代表大会代表名额和代表产生办法由法律规定"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "各少数民族都应当有适当名额的代表。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "3",
-          "quote": "全国人民代表大会代表名额和代表产生办法由法律规定。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 10,
-          "text": "全国人民代表大会由省"
-        },
-        {
-          "start": 11,
-          "end": 14,
-          "text": "自治区"
-        },
-        {
-          "start": 15,
-          "end": 18,
-          "text": "直辖市"
-        },
-        {
-          "start": 19,
-          "end": 34,
-          "text": "特别行政区和军队选出的代表组成"
-        },
-        {
-          "start": 35,
-          "end": 51,
-          "text": "各少数民族都应当有适当名额的代表"
-        },
-        {
-          "start": 53,
-          "end": 82,
-          "text": "全国人民代表大会代表的选举由全国人民代表大会常务委员会主持"
-        },
-        {
-          "start": 84,
-          "end": 108,
-          "text": "全国人民代表大会代表名额和代表产生办法由法律规定"
-        }
-      ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "全国人民代表大会由省、自治区、直辖市、特别行政区和军队选出的代表组成。"
-        },
-        {
-          "path": "1",
-          "quote": "各少数民族都应当有适当名额的代表。"
-        },
-        {
-          "path": "2",
-          "quote": "全国人民代表大会代表的选举由全国人民代表大会常务委员会主持。"
-        },
-        {
-          "path": "3",
-          "quote": "全国人民代表大会代表名额和代表产生办法由法律规定。"
-        }
-      ]
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -2753,96 +2658,14 @@
       ],
       "status": "partial",
       "material": 163,
-      "mapped": 0,
-      "extracted": 0,
+      "mapped": 163,
+      "extracted": 94,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 14,
-          "text": "全国人民代表大会每届任期五年"
-        },
-        {
-          "start": 16,
-          "end": 34,
-          "text": "全国人民代表大会任期届满的两个月以前"
-        },
-        {
-          "start": 35,
-          "end": 67,
-          "text": "全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举"
-        },
-        {
-          "start": 68,
-          "end": 83,
-          "text": "如果遇到不能进行选举的非常情况"
-        },
-        {
-          "start": 84,
-          "end": 117,
-          "text": "由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过"
-        },
-        {
-          "start": 118,
-          "end": 124,
-          "text": "可以推迟选举"
-        },
-        {
-          "start": 125,
-          "end": 140,
-          "text": "延长本届全国人民代表大会的任期"
-        },
-        {
-          "start": 141,
-          "end": 152,
-          "text": "在非常情况结束后一年内"
-        },
-        {
-          "start": 153,
-          "end": 172,
-          "text": "必须完成下届全国人民代表大会代表的选举"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "全国人民代表大会每届任期五年。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "2",
-          "quote": "全国人民代表大会任期届满的两个月以前，全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "2",
-          "quote": "如果遇到不能进行选举的非常情况，由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过，可以推迟选举，延长本届全国人民代表大会的任期。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "2",
-          "quote": "在非常情况结束后一年内，必须完成下届全国人民代表大会代表的选举。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 14,
-          "text": "全国人民代表大会每届任期五年"
-        },
-        {
-          "start": 16,
-          "end": 34,
-          "text": "全国人民代表大会任期届满的两个月以前"
-        },
-        {
-          "start": 35,
-          "end": 67,
-          "text": "全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举"
-        },
         {
           "start": 68,
           "end": 83,
@@ -2862,34 +2685,12 @@
           "start": 125,
           "end": 140,
           "text": "延长本届全国人民代表大会的任期"
-        },
-        {
-          "start": 141,
-          "end": 152,
-          "text": "在非常情况结束后一年内"
-        },
-        {
-          "start": 153,
-          "end": 172,
-          "text": "必须完成下届全国人民代表大会代表的选举"
         }
       ],
       "uncheckedRecords": [
         {
-          "path": "1",
-          "quote": "全国人民代表大会每届任期五年。"
-        },
-        {
-          "path": "2",
-          "quote": "全国人民代表大会任期届满的两个月以前，全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举。"
-        },
-        {
           "path": "2",
           "quote": "如果遇到不能进行选举的非常情况，由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过，可以推迟选举，延长本届全国人民代表大会的任期。"
-        },
-        {
-          "path": "2",
-          "quote": "在非常情况结束后一年内，必须完成下届全国人民代表大会代表的选举。"
         }
       ]
     },
@@ -2903,118 +2704,17 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 113,
-      "mapped": 3,
-      "extracted": 0,
+      "mapped": 113,
+      "extracted": 113,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 16,
-          "text": "全国人民代表大会会议每年举行一次"
-        },
-        {
-          "start": 17,
-          "end": 33,
-          "text": "由全国人民代表大会常务委员会召集"
-        },
-        {
-          "start": 34,
-          "end": 53,
-          "text": "如果全国人民代表大会常务委员会认为必要"
-        },
-        {
-          "start": 54,
-          "end": 76,
-          "text": "或者有五分之一以上的全国人民代表大会代表提议"
-        },
-        {
-          "start": 77,
-          "end": 93,
-          "text": "可以临时召集全国人民代表大会会议"
-        },
-        {
-          "start": 95,
-          "end": 110,
-          "text": "全国人民代表大会举行会议的时候"
-        },
-        {
-          "start": 111,
-          "end": 113,
-          "text": "选举"
-        },
-        {
-          "start": 116,
-          "end": 120,
-          "text": "主持会议"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "全国人民代表大会会议每年举行一次，由全国人民代表大会常务委员会召集。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "1",
-          "quote": "如果全国人民代表大会常务委员会认为必要，或者有五分之一以上的全国人民代表大会代表提议，可以临时召集全国人民代表大会会议。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 16,
-          "text": "全国人民代表大会会议每年举行一次"
-        },
-        {
-          "start": 17,
-          "end": 33,
-          "text": "由全国人民代表大会常务委员会召集"
-        },
-        {
-          "start": 34,
-          "end": 53,
-          "text": "如果全国人民代表大会常务委员会认为必要"
-        },
-        {
-          "start": 54,
-          "end": 76,
-          "text": "或者有五分之一以上的全国人民代表大会代表提议"
-        },
-        {
-          "start": 77,
-          "end": 93,
-          "text": "可以临时召集全国人民代表大会会议"
-        },
-        {
-          "start": 95,
-          "end": 110,
-          "text": "全国人民代表大会举行会议的时候"
-        },
-        {
-          "start": 111,
-          "end": 120,
-          "text": "选举主席团主持会议"
-        }
-      ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "全国人民代表大会会议每年举行一次，由全国人民代表大会常务委员会召集。"
-        },
-        {
-          "path": "1",
-          "quote": "如果全国人民代表大会常务委员会认为必要，或者有五分之一以上的全国人民代表大会代表提议，可以临时召集全国人民代表大会会议。"
-        },
-        {
-          "path": "2",
-          "quote": "全国人民代表大会举行会议的时候，选举主席团主持会议。"
-        }
-      ]
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -6212,7 +5912,7 @@
     }
   ],
   "summary": {
-    "covered": 49,
+    "covered": 51,
     "total": 23249,
     "observedConclusions": 96
   }
