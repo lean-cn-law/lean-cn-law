@@ -31,14 +31,14 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 -/
 
 namespace CnLaw.Semantics.Constitutional.LegalPublicity
-
-open CnLaw CnLaw.Edition CnLaw.Organization
-open CnLaw.Semantics.Shared.ActionVocabulary
-
+open CnLaw CnLaw.Edition CnLaw.Organization CnLaw.Semantics.Shared.ActionVocabulary
 /-! ## 一、版本与施行时间（第 65 条） -/
-
+inductive PublicityEdition where | enacted2025 deriving DecidableEq
+@[legal_edition_family] def publicityFamily : Edition.Family PublicityEdition :=
+  { instrument := "cn_02_054", registered := [(.enacted2025, ⟨⟨"cn_02_054", "2025-11-01"⟩, "中华人民共和国法治宣传教育法"⟩)]
+    nonempty := by decide, sameInstrument := by decide, uniqueKeys := by decide, uniqueValues := by decide }
 @[legal_source] def source2025Art65 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_054", "2025-11-01", ⟨65, 0⟩, "1"⟩
+  provision := LawSource.Provision.fromFamily publicityFamily .enacted2025 65 "1"
   quotation := "本法自2025年11月1日起施行。"
 
 /-- 《中华人民共和国法治宣传教育法》2025 年首次颁行版本（2025 年 9 月 12 日通过，2025 年 11 月 1 日施行）。 -/
@@ -80,11 +80,11 @@ example : lookupEdition 20251101 = .unique legalPublicity2025 := by decide
 /-! ## 二、主管机关层级划分（第 7 条） -/
 
 @[legal_source] def source2025Art7p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_054", "2025-11-01", ⟨7, 0⟩, "1"⟩
+  provision := LawSource.Provision.fromFamily publicityFamily .enacted2025 7 "1"
   quotation := "国务院司法行政部门主管全国法治宣传教育工作。县级以上地方人民政府司法行政部门主管本行政区域的法治宣传教育工作。"
 
 @[legal_source] def source2025Art7p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_054", "2025-11-01", ⟨7, 0⟩, "2"⟩
+  provision := LawSource.Provision.fromFamily publicityFamily .enacted2025 7 "2"
   quotation := "中央和国家机关各部门应当将法治宣传教育工作纳入本部门、本系统法治建设总体部署并组织落实。"
 
 /-- 本法第 7、57、58、59 条所涉行政层级划分。 -/
@@ -173,7 +173,7 @@ example : hasJusticeCompetence (some .countyOrAboveLocal) .nationwide = .negated
 /-! ## 三、普法提示与双项义务（第 57 条） -/
 
 @[legal_source] def source2025Art57 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_054", "2025-11-01", ⟨57, 0⟩, "1"⟩
+  provision := LawSource.Provision.fromFamily publicityFamily .enacted2025 57 "1"
   quotation := "县级以上人民政府司法行政部门发现同级负有法治宣传教育职责的部门、单位，未依法履行法治宣传教育职责的，应当及时发出普法提示。有关部门、单位收到普法提示后，应当及时采取改进措施并反馈相关情况。"
 
 /-- 判断县级以上人民政府司法行政部门发出普法提示的法定前提是否齐备（第 57 条前句）。
@@ -272,11 +272,11 @@ example : shouldIssuePublicityPrompt (some .belowCounty) .established .establish
 /-! ## 四、人大常委会监督方式与政府报告（第 58 条） -/
 
 @[legal_source] def source2025Art58p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_054", "2025-11-01", ⟨58, 0⟩, "1"⟩
+  provision := LawSource.Provision.fromFamily publicityFamily .enacted2025 58 "1"
   quotation := "各级人民代表大会常务委员会应当通过听取和审议专项工作报告、执法检查、专题询问、专题调研等方式，加强对法治宣传教育工作的监督。"
 
 @[legal_source] def source2025Art58p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_054", "2025-11-01", ⟨58, 0⟩, "2"⟩
+  provision := LawSource.Provision.fromFamily publicityFamily .enacted2025 58 "2"
   quotation := "县级以上人民政府应当向本级人民代表大会常务委员会报告法治宣传教育工作情况，依法接受监督。"
 
 /-- 第 58 条第 1 款明列的各级人大常委会四种法定监督方式。 -/
@@ -339,23 +339,23 @@ theorem art58_gov_report_established_iff (govLevel : Option AdminLevel) :
 /-! ## 五、法律责任阶梯、处置主体与规范留白（第 59—62 条） -/
 
 @[legal_source] def source2025Art59p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_054", "2025-11-01", ⟨59, 0⟩, "1"⟩
+  provision := LawSource.Provision.fromFamily publicityFamily .enacted2025 59 "1"
   quotation := "县级以上人民政府司法行政部门未依法履行法治宣传教育工作职责的，由本级人民政府或者上级司法行政部门责令限期改正；逾期未改正的，予以通报批评；情节严重的，对负有责任的领导人员和直接责任人员依法给予处分。"
 
 @[legal_source] def source2025Art59p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_054", "2025-11-01", ⟨59, 0⟩, "2"⟩
+  provision := LawSource.Provision.fromFamily publicityFamily .enacted2025 59 "2"
   quotation := "有关部门、单位收到普法提示后，未及时采取改进措施的，予以通报批评；情节严重的，对负有责任的领导人员和直接责任人员依法给予处分。"
 
 @[legal_source] def source2025Art60 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_054", "2025-11-01", ⟨60, 0⟩, "1"⟩
+  provision := LawSource.Provision.fromFamily publicityFamily .enacted2025 60 "1"
   quotation := "违反法治宣传教育经费管理规定的，由有关主管部门责令限期改正；情节严重的，对负有责任的领导人员和直接责任人员依法给予处分。"
 
 @[legal_source] def source2025Art61 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_054", "2025-11-01", ⟨61, 0⟩, "1"⟩
+  provision := LawSource.Provision.fromFamily publicityFamily .enacted2025 61 "1"
   quotation := "侵占、破坏法治宣传教育设施，损毁展品、器材的，由有关主管部门责令限期改正，并给予批评教育。"
 
 @[legal_source] def source2025Art62 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_054", "2025-11-01", ⟨62, 0⟩, "1"⟩
+  provision := LawSource.Provision.fromFamily publicityFamily .enacted2025 62 "1"
   quotation := "违反本法规定开展法治宣传教育，造成不良社会影响的，由有关主管部门予以制止，并给予批评教育。"
 
 /-- 第 59—62 条明列的五类行政与纪律处置措施。 -/
@@ -611,7 +611,7 @@ example : evalArt61 false true = [.orderRectification, .criticismEducation] := b
 /-! ## 六、民/行/刑三轨责任衔接与军队武警特别适用（第 63、64 条） -/
 
 @[legal_source] def source2025Art63 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_054", "2025-11-01", ⟨63, 0⟩, "1"⟩
+  provision := LawSource.Provision.fromFamily publicityFamily .enacted2025 63 "1"
   quotation := "违反本法规定，造成他人损害的，依法承担民事责任；构成违反治安管理行为的，依法给予治安管理处罚；构成犯罪的，依法追究刑事责任。"
 
 /-- 第 63 条明列的三类外部法律责任轨道。 -/
@@ -666,7 +666,7 @@ theorem art63_tracks_independent_and_cumulative
   cases violatedLaw <;> cases causedHarm <;> cases publicSecurityOffense <;> cases crime <;> decide
 
 @[legal_source] def source2025Art64 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_054", "2025-11-01", ⟨64, 0⟩, "1"⟩
+  provision := LawSource.Provision.fromFamily publicityFamily .enacted2025 64 "1"
   quotation := "中国人民解放军、中国人民武装警察部队依照本法和中央军事委员会的有关规定开展法治宣传教育工作。"
 
 /-- 第 64 条明列的两类武装力量适用主体。 -/
