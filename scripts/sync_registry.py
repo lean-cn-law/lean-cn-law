@@ -714,14 +714,14 @@ def normverify_article_progress(metrics: dict, lang: str) -> str:
 def normverify_article_detail(metrics: dict, lang: str) -> str:
     result = metrics.get("normverify_article_coverage")
     if not result:
-        return ("待首次完整核验；仅计已确认完整覆盖的编号条文。" if lang == "zh" else
-                "Awaiting the first full run; only confirmed complete numbered articles count.")
+        return ("待首次完整核验；仅计原文映射与已选结构化投影完整覆盖的编号条文。" if lang == "zh" else
+                "Awaiting the first full run; count only numbered articles with complete text mapping and selected structured projections.")
     n,t,rev,observed = (result[k] for k in ("covered","total","revision","observedConclusions"))
     if lang == "zh":
-        return (f"上次机器核验快照 {rev[:8]}：**{n:,} / {t:,}** 条完整覆盖，"
-                f"已检查 {observed:,} 个条文/版别组；部分或证据不足不计。")
+        return (f"上次机器核验快照 {rev[:8]}：**{n:,} / {t:,}** 条原文映射与已选结构化投影完整覆盖，"
+                f"已检查 {observed:,} 个条文/版别组；部分或证据不足不计，不代表全部法律判断已核验。")
     return (f"Last machine verification snapshot {rev[:8]}: **{n:,} / {t:,}** numbered articles "
-            f"confirmed complete; {observed:,} article/edition groups examined; partial or uncertain excluded.")
+            f"with complete text mapping and selected structured projections; {observed:,} article/edition groups examined; partial or uncertain excluded. This does not verify every legal judgment.")
 
 
 def collect_live_metrics(root: Path = ROOT) -> dict[str, Any]:

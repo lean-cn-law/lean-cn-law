@@ -233,6 +233,9 @@ example :
   { entries := [("起诉书",[.indictment]),("判决书",[.judgment]),("布告",[.publicNotice]),
     ("其他文书",[.otherDocument])] }
 
+/-- otherBasis 表示已查明具体文书属于本条开放列举的同类范围；
+不是额外要求另有成文法授予文书身份。need 和 locallyCommon 分别表示
+实际需要及所用文字的当地通用性，不能互相代替。 -/
 @[legal_model] def documentLanguageRequirement (kind : JudicialDocument) (quantity : Nat)
     (minorityConcentrated multipleEthnicGroups need locallyCommon otherBasis : FactStatus) : FactStatus :=
   if FactStatus.or minorityConcentrated multipleEthnicGroups != .established then .undetermined
@@ -277,6 +280,12 @@ example :
     documentLanguageRequirement .judgment 1 .negated .established .undetermined .established .established = .undetermined ∧
     documentLanguageRequirement .judgment 1 .negated .established .established .established .established = .established ∧
     documentLanguageRequirement .otherDocument 2 .established .negated .established .established .undetermined = .undetermined := by decide
+
+/-- 当地通用性缺证或被否定时不由实际需要代替；一种以上同样允许。 -/
+example :
+    documentLanguageRequirement .judgment 1 .established .negated .established .undetermined .established = .undetermined ∧
+    documentLanguageRequirement .judgment 1 .established .negated .established .negated .established = .negated ∧
+    documentLanguageRequirement .judgment 2 .established .negated .established .established .established = .established := by decide
 
 /-! ## 动作与法律效果的独立语义映射 -/
 
