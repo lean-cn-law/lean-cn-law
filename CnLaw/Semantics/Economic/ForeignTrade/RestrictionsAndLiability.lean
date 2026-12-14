@@ -27,7 +27,7 @@ open CnLaw CnLaw.Organization
 /-! ## 第一节：第82条 — 单独关税区不适用本法 -/
 
 @[legal_source] def art82 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_020", "2025-12-27", ⟨82, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_020", "2025-12-27", 82, "1"⟩
   quotation := "中华人民共和国的单独关税区不适用本法。"
 
 /-- 仅在已核定不属于中华人民共和国单独关税区时排除第82条阻却；单独关税区归属未查明时保持未定。 -/
@@ -56,15 +56,15 @@ theorem art82_separate_customs_boundary :
 /-! ## 第二节：第13条第1、3款与第71条 — 国营贸易管理货物与擅自进出口责任 -/
 
 @[legal_source] def art13p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_020", "2025-12-27", ⟨13, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_020", "2025-12-27", 13, "1"⟩
   quotation := "国家可以对部分货物的进出口实行国营贸易管理。实行国营贸易管理货物的进出口业务只能由经授权的企业经营；但是，国家允许部分数量的国营贸易管理货物的进出口业务由非授权企业经营的除外。"
 
 @[legal_source] def art13p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_020", "2025-12-27", ⟨13, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_05_020", "2025-12-27", 13, "3"⟩
   quotation := "违反本条第一款规定，擅自进出口实行国营贸易管理的货物的，海关不予放行。"
 
 @[legal_source] def art71 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_020", "2025-12-27", ⟨71, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_020", "2025-12-27", 71, "1"⟩
   quotation := "违反本法第十三条规定，未经授权擅自进出口实行国营贸易管理的货物的，国务院对外贸易主管部门或者国务院其他有关部门可以处五十万元以下罚款；情节严重的，可以自行政处罚决定生效之日起三年内，不受理违法行为人从事国营贸易管理货物进出口业务的申请，或者撤销已给予其从事其他国营贸易管理货物进出口的授权。"
 
 /-- 核定是否违反第13条第1款：须同时核定本法适用、货物属国营贸易管理、实施进出口、未经授权，且不属于国家允许非授权企业经营部分数量的但书例外。 -/
@@ -219,11 +219,11 @@ theorem art71_seriousMeasure_months_boundary :
 /-! ## 第三节：第40条第1、2款 — 涉外反制/管控措施与反规避协助禁令 -/
 
 @[legal_source] def art40p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_020", "2025-12-27", ⟨40, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_020", "2025-12-27", 40, "1"⟩
   quotation := "国务院对外贸易主管部门可以对有下列情形之一的境外个人、组织，采取禁止或者限制其与中华人民共和国有关的货物、技术进出口以及国际服务贸易等措施：\n（一）危害中华人民共和国主权、安全、发展利益；\n（二）违反正常的市场交易原则，中断与中华人民共和国个人、组织的正常交易，严重损害中华人民共和国个人、组织合法权益；\n（三）对中华人民共和国个人、组织采取歧视性措施，严重损害中华人民共和国个人、组织合法权益。"
 
 @[legal_source] def art40p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_020", "2025-12-27", ⟨40, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_05_020", "2025-12-27", 40, "2"⟩
   quotation := "任何个人、组织不得为规避前款规定措施的行为，提供代理、货运、寄递、报关、仓储、第三方交易平台服务等支持、协助、便利。"
 
 /-- 第40条第1款明列的三项触发情形。 -/
@@ -393,39 +393,39 @@ theorem art40p2_requires_measure_and_evasion
 /-! ## 第四节：第73、74、75、76条 — 转致位阶差异、共同兜底罚款档次与禁业期限分档 -/
 
 @[legal_source] def art73p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_020", "2025-12-27", ⟨73, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_020", "2025-12-27", 73, "1"⟩
   quotation := "进出口属于禁止进出口的货物的，或者未经许可擅自进出口属于限制进出口的货物的，由海关依照有关法律、行政法规的规定处理、处罚；构成犯罪的，依法追究刑事责任。"
 
 @[legal_source] def art73p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_020", "2025-12-27", ⟨73, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_05_020", "2025-12-27", 73, "2"⟩
   quotation := "进出口属于禁止进出口的技术的，或者未经许可擅自进出口属于限制进出口的技术的，或者未执行本法第十八条、第十九条规定的必要措施的，依照有关法律、行政法规的规定处理、处罚；法律、行政法规没有规定的，由国务院对外贸易主管部门责令改正，没收违法所得，违法所得五十万元以上的，处违法所得一倍以上五倍以下罚款，没有违法所得或者违法所得不足五十万元的，处五十万元以下罚款；构成犯罪的，依法追究刑事责任。"
 
 @[legal_source] def art73p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_020", "2025-12-27", ⟨73, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_05_020", "2025-12-27", 73, "3"⟩
   quotation := "自前两款规定的行政处罚决定生效之日或者刑事处罚判决生效之日起，国务院对外贸易主管部门或者国务院其他有关部门可以在三年内不受理违法行为人提出的进出口配额或者许可证的申请，或者禁止违法行为人在一年以上三年以下的期限内从事有关货物或者技术进出口活动。"
 
 @[legal_source] def art74p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_020", "2025-12-27", ⟨74, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_020", "2025-12-27", 74, "1"⟩
   quotation := "从事属于禁止的国际服务贸易的，或者未经许可擅自从事属于限制的国际服务贸易的，或者未执行本法第二十九条、第三十条规定的必要措施的，依照有关法律、行政法规的规定处理、处罚；法律、行政法规没有规定的，由国务院对外贸易主管部门责令改正，没收违法所得，违法所得五十万元以上的，处违法所得一倍以上五倍以下罚款，没有违法所得或者违法所得不足五十万元的，处五十万元以下罚款；构成犯罪的，依法追究刑事责任。"
 
 @[legal_source] def art74p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_020", "2025-12-27", ⟨74, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_05_020", "2025-12-27", 74, "2"⟩
   quotation := "国务院对外贸易主管部门可以禁止违法行为人自前款规定的行政处罚决定生效之日或者刑事处罚判决生效之日起一年以上三年以下的期限内从事有关国际服务贸易活动。"
 
 @[legal_source] def art75p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_020", "2025-12-27", ⟨75, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_020", "2025-12-27", 75, "1"⟩
   quotation := "违反本法第三十七条规定，依照有关法律、行政法规的规定处罚；构成犯罪的，依法追究刑事责任。"
 
 @[legal_source] def art75p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_020", "2025-12-27", ⟨75, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_05_020", "2025-12-27", 75, "2"⟩
   quotation := "国务院对外贸易主管部门可以禁止违法行为人自前款规定的行政处罚决定生效之日或者刑事处罚判决生效之日起一年以上三年以下的期限内从事有关对外贸易活动。"
 
 @[legal_source] def art76p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_020", "2025-12-27", ⟨76, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_020", "2025-12-27", 76, "1"⟩
   quotation := "违反本法第四十条规定，与相关境外个人、组织进行对外贸易活动或者提供代理、货运、寄递、报关、仓储、第三方交易平台服务等支持、协助、便利的，依照有关法律、行政法规、部门规章的规定处理、处罚；法律、行政法规、部门规章没有规定的，由国务院对外贸易主管部门责令改正，没收违法所得，违法所得五十万元以上的，处违法所得一倍以上五倍以下罚款，没有违法所得或者违法所得不足五十万元的，处五十万元以下罚款；构成犯罪的，依法追究刑事责任。"
 
 @[legal_source] def art76p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_020", "2025-12-27", ⟨76, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_05_020", "2025-12-27", 76, "2"⟩
   quotation := "国务院对外贸易主管部门可以禁止违法行为人自前款规定的行政处罚决定生效之日或者刑事处罚判决生效之日起一年以上五年以下的期限内从事有关对外贸易活动。"
 
 /-- 第73条第1款、第73条第2款、第74条第1款、第76条第1款所涉四类违法通道，用于对比转致位阶与本法兜底罚款触发边界。 -/
@@ -762,7 +762,7 @@ theorem art73_quota_refusal_iff (a adm crim : FactStatus) (m : Nat) :
 /-! ## 第五节：第77条 — 海关与金融联合执行阻断 -/
 
 @[legal_source] def art77 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_020", "2025-12-27", ⟨77, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_020", "2025-12-27", 77, "1"⟩
   quotation := "依照本法第四十条第一款、第七十三条至第七十六条规定被禁止从事有关对外贸易活动的，在禁止期限内，海关根据有关禁止决定不予办理有关进出口货物报关验放手续，中国人民银行、外汇管理部门、金融机构根据有关禁止决定不予办理有关结汇、售汇手续和收汇、付汇、跨境人民币结算等资金收付手续。"
 
 /-- 第77条明列的五项禁止依据条款（第40条第1款及第73至76条），不包含第71条。 -/
