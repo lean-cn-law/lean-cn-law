@@ -13,28 +13,44 @@ namespace CnLaw.Interpretation
 
 open CnLaw.LawSource CnLaw.VotingThreshold
 
-/-- 审阅面向精确法源、已绑定解释及其审阅的内容版本。
-一般解释无需虚构 Candidate；竞争解释可另关联既有候选的两个标识。
-revision 是审阅方核验的记录版本或摘要，不从声明名称推定内容没有变化。 -/
+/-- 一般解释、可选竞争候选或独立核验发现均可接受复核。
+发现标识和关联解释由审核侧提供；缺失模型的发现不必虚构一个 Reading。 -/
+inductive ReviewSubject where
+  | reading (readingId : String) (candidate : Option (String × String) := none)
+  | verificationFinding (findingId : String) (relatedReadingId : Option String := none)
+  deriving DecidableEq, Repr
+
+/-- 审阅面向精确法源、所问争点及其内容版本。
+revision 是审阅方核验的记录版本或摘要，不从声明名称推定内容没有变化。
+本类型不依赖抽取 Norm 或核验工具。 -/
 structure ReviewTarget where
   provision : Provision
-  readingId : String
   revision : String
-  candidate : Option (String × String) := none
+  subject : ReviewSubject
   deriving DecidableEq, Repr
 
 /-- 从实际解释法源取得版别及位置。支持尚待登记的真实法源，
 不将它自动转换为已登记法律。 -/
 def ReviewTarget.ofReading (reading : Reading SourceText) (readingId revision : String) :
     ReviewTarget :=
-  ⟨reading.source.provision,readingId,revision,none⟩
+  ⟨reading.source.provision,revision,.reading readingId⟩
 
 /-- 竞争候选明确关联具体解释。旧候选的字符串条文标识不替代精确法源；
 候选内容与解释的关联仍由审阅方证实。 -/
 def ReviewTarget.ofCandidate (reading : Reading SourceText) (readingId revision : String)
     (candidate : Candidate C) : ReviewTarget :=
   { ofReading reading readingId revision with
-    candidate := some (candidate.provisionId,candidate.id) }
+    subject := .reading readingId (some (candidate.provisionId,candidate.id)) }
+
+/-- 核验发现独立作为争点；即使没有模型/解释，也能提交精确法源的缺口。 -/
+def ReviewTarget.ofFinding (provision : Provision) (findingId revision : String)
+    (relatedReadingId : Option String := none) : ReviewTarget :=
+  ⟨provision,revision,.verificationFinding findingId relatedReadingId⟩
+
+def ReviewSubject.valid : ReviewSubject → Bool
+  | .reading id candidate => !id.isEmpty &&
+      candidate.all (fun ids => !ids.1.isEmpty && !ids.2.isEmpty)
+  | .verificationFinding id related => !id.isEmpty && related.all (!·.isEmpty)
 
 /-- 同一解释的某次审阅记录。轮次、日期及出处区分各次独立审阅，不跨轮次
 自动合并。审阅方负责确认参与者资格、去重及原始计数；本结构不把计数当成已确认事实。 -/
@@ -54,8 +70,8 @@ def ReviewVote.matches (vote : ReviewVote) (expected : ReviewTarget) : Bool :=
 /-- 计数结构、记录标识、出处及所选分母均须有效。
 不在缺证时默认为零支持，也不把零分母当作零比例。 -/
 def ReviewVote.valid (vote : ReviewVote) : Bool :=
-  !vote.target.readingId.isEmpty && !vote.target.revision.isEmpty &&
-  (vote.target.candidate.all (fun ids => !ids.1.isEmpty && !ids.2.isEmpty)) &&
+  vote.target.subject.valid && !vote.target.revision.isEmpty &&
+  !vote.target.provision.edition.isEmpty && !vote.target.provision.paragraph.isEmpty &&
   !vote.roundId.isEmpty && !vote.evidenceRef.isEmpty &&
   vote.tally.valid && decide (0 < vote.tally.denominator vote.denominatorBase)
 
@@ -105,7 +121,7 @@ example : ({exampleVote with denominatorBase := .totalEligible}).supportRatio?
 example : exampleVote.meetsSupport? exampleTarget atLeastThreeQuarters = some true ∧
     ({exampleVote with denominatorBase := .totalEligible}).meetsSupport?
       exampleTarget atLeastThreeQuarters = some false := by decide
-example : exampleVote.supportRatio? {exampleTarget with candidate := some ("fixture:v1:1","candidate-b")} = none := by decide
+example : exampleVote.supportRatio? {exampleTarget with subject := .reading "fixture-reading" (some ("fixture:v1:1","candidate-b"))} = none := by decide
 example : exampleVote.supportRatio?
     {exampleTarget with provision := {exampleTarget.provision with edition := "v2"}} = none := by decide
 example : exampleVote.supportRatio? {exampleTarget with revision := "rev-2"} = none := by decide
@@ -119,6 +135,13 @@ example : ({exampleVote with evidenceRef := ""}).supportRatio?
 /-- 一般解释也能复核；普通解释与候选解释的记录不混计。 -/
 example : ({exampleVote with target := ordinaryTarget}).supportRatio? ordinaryTarget = some (8,10) ∧
     exampleVote.supportRatio? ordinaryTarget = none := by decide
+
+private def exampleFinding : ReviewTarget :=
+  ReviewTarget.ofFinding exampleReading.source.provision "uncovered-record" "rev-1"
+
+-- 不存在关联 Reading 的核验发现也能独立审阅，且不能误用解释的票数。
+example : ({exampleVote with target := exampleFinding}).supportRatio? exampleFinding = some (8,10) ∧
+    exampleVote.supportRatio? exampleFinding = none := by decide
 
 /-- 即使合成审阅票全数支持，未核验的法律解释依旧不得作为现行规则。 -/
 example : ({exampleVote with tally := ⟨10,0,10,10⟩}).meetsSupport?
