@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "b542a714b56bbeb2de33831741d70bf0efda9774",
-  "inputFingerprint": "218d498c5dd2cf85780b5b640dd74f601f1cfb5d0cfdc73ab06bb4cb864e834f",
+  "revision": "5cbb16032754a8f0bb3963c8d6c84d47c5d708be",
+  "inputFingerprint": "a7ea3f175404ab1841a136dfc0654dfa457032d51491b8d839aabaaae80fb084",
   "selection": "discovered",
   "articles": [
     {
@@ -497,109 +497,16 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousLegislation"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 132,
-      "mapped": 60,
-      "extracted": 60,
+      "mapped": 132,
+      "extracted": 132,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 24,
-          "text": "民族自治地方的人民代表大会有权依照当地民族的政治"
-        },
-        {
-          "start": 25,
-          "end": 33,
-          "text": "经济和文化的特点"
-        },
-        {
-          "start": 34,
-          "end": 45,
-          "text": "制定自治条例和单行条例"
-        },
-        {
-          "start": 46,
-          "end": 59,
-          "text": "自治区的自治条例和单行条例"
-        },
-        {
-          "start": 80,
-          "end": 83,
-          "text": "自治州"
-        },
-        {
-          "start": 84,
-          "end": 97,
-          "text": "自治县的自治条例和单行条例"
-        }
-      ],
-      "ambiguousSourceSpans": [
-        {
-          "start": 36,
-          "end": 40,
-          "text": "自治条例"
-        },
-        {
-          "start": 41,
-          "end": 45,
-          "text": "单行条例"
-        },
-        {
-          "start": 50,
-          "end": 54,
-          "text": "自治条例"
-        },
-        {
-          "start": 55,
-          "end": 59,
-          "text": "单行条例"
-        },
-        {
-          "start": 88,
-          "end": 92,
-          "text": "自治条例"
-        },
-        {
-          "start": 93,
-          "end": 97,
-          "text": "单行条例"
-        }
-      ],
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 24,
-          "text": "民族自治地方的人民代表大会有权依照当地民族的政治"
-        },
-        {
-          "start": 25,
-          "end": 33,
-          "text": "经济和文化的特点"
-        },
-        {
-          "start": 34,
-          "end": 45,
-          "text": "制定自治条例和单行条例"
-        },
-        {
-          "start": 46,
-          "end": 59,
-          "text": "自治区的自治条例和单行条例"
-        },
-        {
-          "start": 80,
-          "end": 83,
-          "text": "自治州"
-        },
-        {
-          "start": 84,
-          "end": 97,
-          "text": "自治县的自治条例和单行条例"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
       "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
@@ -686,48 +593,16 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 52,
-      "mapped": 4,
-      "extracted": 4,
+      "mapped": 52,
+      "extracted": 52,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 28,
-          "text": "民族自治地方的自治机关依照国家的军事制度和当地的实际需要"
-        },
-        {
-          "start": 29,
-          "end": 35,
-          "text": "经国务院批准"
-        },
-        {
-          "start": 36,
-          "end": 50,
-          "text": "可以组织本地方维护社会治安的"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 28,
-          "text": "民族自治地方的自治机关依照国家的军事制度和当地的实际需要"
-        },
-        {
-          "start": 29,
-          "end": 35,
-          "text": "经国务院批准"
-        },
-        {
-          "start": 36,
-          "end": 50,
-          "text": "可以组织本地方维护社会治安的"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
       "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
@@ -795,58 +670,16 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 69,
-      "mapped": 23,
-      "extracted": 23,
+      "mapped": 69,
+      "extracted": 69,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 3,
-          "text": "国家从"
-        },
-        {
-          "start": 14,
-          "end": 36,
-          "text": "帮助各少数民族加速发展经济建设和文化建设事业"
-        },
-        {
-          "start": 38,
-          "end": 58,
-          "text": "国家帮助民族自治地方从当地民族中大量培养"
-        },
-        {
-          "start": 69,
-          "end": 70,
-          "text": "和"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 3,
-          "text": "国家从"
-        },
-        {
-          "start": 14,
-          "end": 36,
-          "text": "帮助各少数民族加速发展经济建设和文化建设事业"
-        },
-        {
-          "start": 38,
-          "end": 58,
-          "text": "国家帮助民族自治地方从当地民族中大量培养"
-        },
-        {
-          "start": 69,
-          "end": 70,
-          "text": "和"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
       "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
@@ -3662,7 +3495,7 @@
     }
   ],
   "summary": {
-    "covered": 75,
+    "covered": 78,
     "total": 23249,
     "observedConclusions": 96
   }
