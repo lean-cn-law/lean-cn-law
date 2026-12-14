@@ -176,7 +176,7 @@ def render(root, raw, lang, portable=False):
 """
 
 
-def build(root, data, destination=None, check=False, source=None):
+def render_outputs(root, data, destination=None, source=None):
     portable = destination is not None
     if source is not None and not portable:
         raise ValueError("--cross-source requires --portable")
@@ -192,9 +192,7 @@ def build(root, data, destination=None, check=False, source=None):
     output = destination if portable else root / "site"
     for lang in ("zh", "en"):
         page = render(root, raw, lang, portable)
-        if not check:
-            directory = output / "en" if lang == "en" else output
-            directory.mkdir(exist_ok=True, parents=True)
-            (directory / "cross-review.html").write_text(page, encoding="utf-8", newline="\n")
-    if not portable and not check:
-        (output / "cross-review-index.json").write_text(raw + "\n", encoding="utf-8", newline="\n")
+        directory = output / "en" if lang == "en" else output
+        yield directory / "cross-review.html", page
+    if not portable:
+        yield output / "cross-review-index.json", raw + "\n"

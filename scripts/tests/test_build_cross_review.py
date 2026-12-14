@@ -186,6 +186,10 @@ class CrossReviewBuildTests(unittest.TestCase):
         with patch.object(cross, "BATCH_LIMIT", 4), self.assertRaisesRegex(ValueError, "exceed"):
             cross.collect_batches(self.root, self.data)
 
+    def build_pages(self, **kwargs):
+        with patch.object(review, "collect", return_value=dict(self.data)), patch.object(review, "render", return_value=""):
+            review.build(self.root, **kwargs)
+
     def test_assets_and_snapshot_in_normal_check_and_portable_builds(self):
         assets = self.root / "site/assets"
         assets.mkdir(parents=True)
@@ -201,18 +205,18 @@ class CrossReviewBuildTests(unittest.TestCase):
         prompt_probe = "</script>这份题面导读可安全读取？"
         self.prompts.write_bytes(cross.jsonl_bytes([{question_key: prompt_probe}]))
         index = self.root / "site/cross-review-index.json"
-        cross.build(self.root, self.data, check=True)
+        self.build_pages(check=True)
         self.assertFalse(index.exists())
         with patch.object(cross, "INDEX_LIMIT", 4), self.assertRaisesRegex(ValueError, "index exceeds"):
-            cross.build(self.root, self.data, check=True)
-        cross.build(self.root, self.data)
+            self.build_pages(check=True)
+        self.build_pages()
         expected = json.loads(index.read_bytes())
         destination = self.root / "portable"
         source = "owner/lean-cn-law@" + "A" * 40
-        cross.build(self.root, self.data, destination=destination, source=source)
+        self.build_pages(destination=destination, cross_source=source)
         self.assertFalse((destination / index.name).exists())
         with self.assertRaisesRegex(ValueError, "requires --portable"):
-            cross.build(self.root, self.data, check=True, source=source)
+            self.build_pages(check=True, cross_source=source)
         for prefix, lang, links in (("", "zh-CN", ""), ("en/", "en", "../")):
             relative = prefix + "cross-review.html"
             for portable, directory in ((False, self.root / "site"), (True, destination)):
@@ -239,7 +243,7 @@ class CrossReviewBuildTests(unittest.TestCase):
         for check in (True, False):
             warning = StringIO()
             with redirect_stderr(warning):
-                cross.build(self.root, self.data, check=check)
+                self.build_pages(check=check)
             self.assertIn("stale cross-review batches: demo-labor", warning.getvalue())
         self.assertEqual(json.loads(index.read_bytes())["stale"], ["demo-labor"])
 
