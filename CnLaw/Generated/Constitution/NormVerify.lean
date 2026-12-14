@@ -43,7 +43,9 @@ import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEcon
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousLegislation
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentAccountability
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentLeadership
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentFunctions
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentStatus
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.StandingCommitteePowers
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization
@@ -251,7 +253,21 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",102,0,"2","地方各级人民代表大会代表的选举单位和选民有权依照法律规定的程序罢免由他们选出的代表。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision"],"spans":[[0,41]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",110,0,"1","地方各级人民政府对本级人民代表大会负责并报告工作。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentAccountability"],"spans":[[0,24]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",110,0,"2","地方各级人民政府对上一级国家行政机关负责并报告工作。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentAccountability"],"spans":[[0,25]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",110,0,"2","全国地方各级人民政府都是国务院统一领导下的国家行政机关，都服从国务院。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentAccountability"],"spans":[[0,27],[28,34]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",110,0,"1","县级以上的地方各级人民政府在本级人民代表大会闭会期间，对本级人民代表大会常务委员会负责并报告工作。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentAccountability"],"spans":[[0,48]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",108,0,"1","县级以上的地方各级人民政府领导所属各工作部门和下级人民政府的工作，有权改变或者撤销所属各工作部门和下级人民政府的不适当的决定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentLeadership"],"spans":[[0,32],[33,62]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",107,0,"2","乡、民族乡、镇的人民政府执行本级人民代表大会的决议和上级国家行政机关的决定和命令，管理本行政区域内的行政工作。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentFunctions"],"spans":[[0,40],[41,54]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",107,0,"1","县级以上地方各级人民政府依照法律规定的权限，管理本行政区域内的经济、教育、科学、文化、卫生、体育事业、城乡建设事业和财政、民政、公安、民族事务、司法行政、计划生育等行政工作，发布决定和命令，任免、培训、考核和奖惩行政工作人员。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentFunctions"],"spans":[[0,21],[22,33],[34,36],[37,39],[40,42],[43,45],[46,50],[51,60],[61,63],[64,66],[67,71],[72,76],[77,86],[87,94],[95,97],[98,100],[101,112]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",107,0,"3","省、直辖市的人民政府决定乡、民族乡、镇的建置和区域划分。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentFunctions"],"spans":[[0,27]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",101,0,"1","地方各级人民代表大会分别选举并且有权罢免本级人民政府的省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel"],"spans":[[12,14],[18,20],[27,33],[34,40],[41,47],[48,54],[55,61],[62,68]],"unmappedClauses":[]}
 
@@ -4249,6 +4265,70 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.DeputySupervision.removalActorsProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentAccountability","key":["cn_01_001","2018-03-11",110,0,"1","地方各级人民政府对本级人民代表大会负责并报告工作。","List\n  (CnLaw.Semantics.Shared.ActionVocabulary.Action ×\n    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentAccountability.Recipient)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentAccountability.congressDuties
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentAccountability.congressDutiesProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentAccountability","key":["cn_01_001","2018-03-11",110,0,"2","地方各级人民政府对上一级国家行政机关负责并报告工作。","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentAccountability.upperDutyActors
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentAccountability.upperDutyActorsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentAccountability","key":["cn_01_001","2018-03-11",110,0,"2","全国地方各级人民政府都是国务院统一领导下的国家行政机关，都服从国务院。","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentAccountability.stateCouncilComplianceActors
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentAccountability.stateCouncilComplianceActorsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentAccountability","key":["cn_01_001","2018-03-11",110,0,"1","县级以上的地方各级人民政府在本级人民代表大会闭会期间，对本级人民代表大会常务委员会负责并报告工作。","List\n  (CnLaw.Semantics.Shared.ActionVocabulary.Action ×\n    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentAccountability.Recipient)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentAccountability.recessDuties
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentAccountability.recessDutiesProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentAccountability","key":["cn_01_001","2018-03-11",110,0,"2","地方各级人民政府对上一级国家行政机关负责并报告工作。","List\n  (CnLaw.Semantics.Shared.ActionVocabulary.Action ×\n    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentAccountability.Recipient)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentAccountability.upperDuties
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentAccountability.upperDutiesProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentAccountability","key":["cn_01_001","2018-03-11",110,0,"1","县级以上的地方各级人民政府在本级人民代表大会闭会期间，对本级人民代表大会常务委员会负责并报告工作。","List (CnLaw.Semantics.Constitution.LocalOrgans.Level × CnLaw.Organization.OrgType)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentAccountability.recessActors
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentAccountability.recessActorsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentAccountability","key":["cn_01_001","2018-03-11",110,0,"1","地方各级人民政府对本级人民代表大会负责并报告工作。","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentAccountability.congressDutyActors
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentAccountability.congressDutyActorsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentAccountability","key":["cn_01_001","2018-03-11",110,0,"2","全国地方各级人民政府都是国务院统一领导下的国家行政机关，都服从国务院。","List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgId)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentAccountability.stateCouncilCompliance
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentAccountability.stateCouncilComplianceProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentLeadership","key":["cn_01_001","2018-03-11",108,0,"1","县级以上的地方各级人民政府领导所属各工作部门和下级人民政府的工作，有权改变或者撤销所属各工作部门和下级人民政府的不适当的决定。","List\n  (CnLaw.Semantics.Shared.ActionVocabulary.Action ×\n    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentLeadership.Target)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -4263,6 +4343,54 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.LocalOrgans.GovernmentLeadership.governmentScope
     CnLaw.Semantics.Constitution.LocalOrgans.GovernmentLeadership.governmentScopeProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentFunctions","key":["cn_01_001","2018-03-11",107,0,"2","乡、民族乡、镇的人民政府执行本级人民代表大会的决议和上级国家行政机关的决定和命令，管理本行政区域内的行政工作。","List CnLaw.Semantics.Constitution.LocalOrgans.Unit","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentFunctions.townshipActors
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentFunctions.townshipActorsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentFunctions","key":["cn_01_001","2018-03-11",107,0,"1","县级以上地方各级人民政府依照法律规定的权限，管理本行政区域内的经济、教育、科学、文化、卫生、体育事业、城乡建设事业和财政、民政、公安、民族事务、司法行政、计划生育等行政工作，发布决定和命令，任免、培训、考核和奖惩行政工作人员。","List\n  (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Semantics.Constitution.LocalOrgans.GovernmentFunctions.Target)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentFunctions.countyPowers
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentFunctions.countyPowersProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentFunctions","key":["cn_01_001","2018-03-11",107,0,"2","乡、民族乡、镇的人民政府执行本级人民代表大会的决议和上级国家行政机关的决定和命令，管理本行政区域内的行政工作。","List\n  (CnLaw.Semantics.Shared.ActionVocabulary.Action ×\n    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentFunctions.TownshipTarget)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentFunctions.townshipPowers
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentFunctions.townshipPowersProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentFunctions","key":["cn_01_001","2018-03-11",107,0,"3","省、直辖市的人民政府决定乡、民族乡、镇的建置和区域划分。","List CnLaw.Semantics.Constitution.LocalOrgans.Unit","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentFunctions.districtDecisionActors
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentFunctions.districtDecisionActorsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentFunctions","key":["cn_01_001","2018-03-11",107,0,"3","省、直辖市的人民政府决定乡、民族乡、镇的建置和区域划分。","List\n  (CnLaw.Semantics.Constitution.LocalOrgans.Unit ×\n    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentFunctions.DistrictMatter)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentFunctions.districtDecisions
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentFunctions.districtDecisionsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentFunctions","key":["cn_01_001","2018-03-11",107,0,"1","县级以上地方各级人民政府依照法律规定的权限，管理本行政区域内的经济、教育、科学、文化、卫生、体育事业、城乡建设事业和财政、民政、公安、民族事务、司法行政、计划生育等行政工作，发布决定和命令，任免、培训、考核和奖惩行政工作人员。","List (CnLaw.Semantics.Constitution.LocalOrgans.Level × CnLaw.Organization.OrgType)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentFunctions.countyActors
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentFunctions.countyActorsProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel","key":["cn_01_001","2018-03-11",101,0,"1","地方各级人民代表大会分别选举并且有权罢免本级人民政府的省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长。","List CnLaw.Semantics.Constitution.LocalOrgans.Personnel.GovernmentOffice","enumeration"]}

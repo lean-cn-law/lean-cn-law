@@ -593,6 +593,8 @@ import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepr
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentAccountability
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentFunctions
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentLeadership
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentStatus
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.HistoricalOrganization
