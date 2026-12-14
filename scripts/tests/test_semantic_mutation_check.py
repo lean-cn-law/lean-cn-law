@@ -281,6 +281,75 @@ class ScopeIsolationAndMaskingTests(unittest.TestCase):
                      for replacement in ("41", "43")},
                 )
 
+class RunCmdBoundaryTests(unittest.TestCase):
+    def test_local_and_downstream_command_vs_proof(self) -> None:
+        model = ("import Lean\nopen Lean Elab Command\nnamespace Toy\n"
+                 "def below (n : Nat) := decide (n < 7)\n")
+        for command, body in (
+            (True, 'theorem Anchor : True := True.intro\n'
+                   '  run_cmd if below 7 then throwError "gate failed"\n'),
+            (False, "theorem Anchor : below 7 = false := by\n  decide\n"),
+        ):
+            decls, mutants = smc.generate_mutants_for_source(model + body + "end Toy\n", "Toy.lean")
+            mutant = next(m for m in mutants if m.operator == "comparison_flip")
+            self.assertEqual((mutant.original, mutant.replacement), ("<", "≤"))
+            downstream = smc.parse_declarations("import Toy\nopen Lean Elab Command Toy\n" + body)
+            message = "gate failed" if command else "tactic 'decide' proved that the proposition is false"
+            with self.subTest(command=command, stage="local"):
+                result = smc.classify_compile_result(
+                    1, f"/tmp/Mutant.lean:6:3: error: {message}", mutant, decls,
+                )
+                self.assertEqual(result[:4], (
+                    ("INVALID", "none", "other_def_elaboration_error", []) if command
+                    else ("KILLED", "local", "proof_rejected", ["Anchor"])
+                ))
+            with self.subTest(command=command, stage="downstream"):
+                result = smc.classify_compile_result(
+                    0, "", mutant, decls, killed_downstream_rel="Consumer.lean",
+                    downstream_output=f"Consumer.lean:4:3: error: {message}",
+                    downstream_declarations=downstream,
+                )
+                self.assertEqual(result[:4], (
+                    ("INVALID", "none", "downstream_syntax_or_elab_error", []) if command
+                    else ("KILLED", "downstream", "downstream_proof_rejected", ["Anchor"])
+                ))
+
+    def test_run_cmd_identifier_prefixes_are_not_boundaries(self) -> None:
+        for name in ("run_cmd'", "run_cmd.foo", "run_cmd?", "run_cmd!", "run_cmd₂", "run_cmd℘"):
+            with self.subTest(name=name):
+                decls = smc.parse_declarations(f"theorem Anchor : True :=\n  {name}\n")
+                self.assertEqual([(d.name, d.end_line) for d in decls], [("Anchor", 2)])
+
+
+class ArrayLiteralBoundaryTests(unittest.TestCase):
+    def test_array_proof_rejection_is_killed(self) -> None:
+        for prefix, column in (("#[", 28), ("#v[", 29)):
+            with self.subTest(prefix=prefix):
+                source = ("namespace Toy\n"
+                          "def below (n : Nat) := decide (n < 7)\n"
+                          f"theorem OnLine : {prefix}below 7][0]! = false :=\n"
+                          f"  {prefix}below 7] |> fun _ => by decide\nend Toy\n")
+                decls, mutants = smc.generate_mutants_for_source(source, "Toy.lean")
+                mutant = next(m for m in mutants if m.operator == "comparison_flip")
+                result = smc.classify_compile_result(
+                    1, f"/tmp/Mutant.lean:4:{column}: error: Tactic `decide` proved that the proposition is false",
+                    mutant, decls,
+                )
+                self.assertEqual(result[:4], ("KILLED", "local", "proof_rejected", ["OnLine"]))
+
+    def test_array_def_keeps_mutations_and_hash_commands_remain_barriers(self) -> None:
+        for prefix in ("#[", "#v["):
+            for command in ("#guard true", "#customCheck"):
+                with self.subTest(prefix=prefix, command=command):
+                    source = ("def below (n : Nat) : Bool :=\n"
+                              f"  {prefix}decide (n < 7)][0]!\n"
+                              f"  {command}\n")
+                    decls, mutants = smc.generate_mutants_for_source(source, "Toy.lean")
+                    self.assertEqual([(d.name, d.end_line) for d in decls], [("below", 2)])
+                    self.assertIn(("below", "<", "≤"),
+                                  {(m.decl_name, m.original, m.replacement) for m in mutants})
+
+
 class MutationOperatorTests(unittest.TestCase):
     def test_all_four_operator_families_generated_on_sample(self) -> None:
         _, mutants = smc.generate_mutants_for_source(SAMPLE_LEAN, "CnLaw/Demo.lean")
@@ -444,6 +513,72 @@ class ClassificationTests(unittest.TestCase):
         self.assertEqual(reason, "proof_rejected")
         self.assertEqual(decls, ["rate_anchor"])
         self.assertIn("decide", excerpt)
+
+    def test_stdin_proof_rejection_and_existing_invalid_boundaries(self) -> None:
+        source = "namespace Toy\ndef below (n : Nat) := decide (n < 7)\ntheorem Seven : below 7 = false := by decide\nend Toy\n"
+        decls, mutants = smc.generate_mutants_for_source(source, "CnLaw/Toy.lean")
+        mutant = next(m for m in mutants if m.original == "<" and m.replacement == "≤")
+        proof = "<stdin>:3:38: error: Tactic `decide` proved that the proposition is false"
+        tagged = proof.replace("error:", "error(lean.typeMismatch):")
+        for output in (proof, tagged, proof + "\n" + tagged):
+            with self.subTest(output=output):
+                result = smc.classify_compile_result(1, output, mutant, decls)
+                self.assertEqual(result[:4], ("KILLED", "local", "proof_rejected", ["Seven"]))
+        cases = (
+            (1, proof.replace(":3:38:", ":2:38:"), "def_elaboration_or_syntax_error"),
+            (1, proof.replace(":3:38:", ":99:38:"), "other_def_elaboration_error"),
+            (1, proof + "\n<stdin>:2:5: error: type mismatch", "def_elaboration_or_syntax_error"),
+            (1, proof + "\n<stdin>:3:5: error: expected token", "def_elaboration_or_syntax_error"),
+            (1, proof + "\nobject file does not exist", "environment_error"),
+            (1, proof + "\nmaximum recursion depth has been reached", "resource_limit"),
+            (124, proof, "timeout"),
+            (137, proof, "environment_error"),
+        )
+        for rc, output, reason in cases:
+            with self.subTest(rc=rc, output=output):
+                self.assertEqual(smc.classify_compile_result(rc, output, mutant, decls)[:4],
+                                 ("INVALID", "none", reason, []))
+        shifted = proof.replace(":3:38:", ":4:38:")
+        self.assertEqual(smc.classify_compile_result(1, shifted, mutant, decls, line_delta=1)[:4],
+                         ("KILLED", "local", "proof_rejected", ["Seven"]))
+
+    def test_stdin_source_must_be_exact_and_unmixed(self) -> None:
+        proof = f"<stdin>:{self.thm_line}:2: error: type mismatch"
+        for path in ("stdin", "./<stdin>", "/tmp/<stdin>", "<stdin>.lean",
+                     "<stdin>/Mutant.lean", "<other>/CnLaw/Demo.lean", "CnLaw/Unrelated.lean",
+                     "/tmp/Mutant.lean", "CnLaw/Demo.lean"):
+            other = proof.replace("<stdin>", path)
+            outputs = [proof + "\n" + other, other + "\n" + proof]
+            if path not in ("/tmp/Mutant.lean", "CnLaw/Demo.lean"):
+                outputs.append(other)
+            for output in outputs:
+                with self.subTest(output=output):
+                    self.assertEqual(smc.classify_compile_result(1, output, self.rate_mut, self.decls)[:4],
+                                     ("INVALID", "none", "unknown_compile_failure", []))
+        downstream = proof.replace("<stdin>", "CnLaw/Downstream.lean")
+        for output in (proof, proof.replace("<stdin>", "<stdin>/CnLaw/Downstream.lean"),
+                       proof + "\n" + downstream, downstream + "\n" + proof):
+            with self.subTest(downstream=output):
+                result = smc.classify_compile_result(
+                    0, "", self.rate_mut, self.decls, killed_downstream_rel="CnLaw/Downstream.lean",
+                    downstream_output=output, downstream_declarations=self.decls,
+                )
+                self.assertEqual(result[:4], ("INVALID", "none", "downstream_unknown_compile_failure", []))
+
+    def test_file_compilation_never_accepts_stdin_diagnostics(self) -> None:
+        for path, expected in (("<stdin>", "INVALID"), ("/tmp/Mutant.lean", "KILLED"),
+                               ("CnLaw/Demo.lean", "KILLED")):
+            output = f"{path}:{self.thm_line}:2: error: type mismatch"
+            with self.subTest(path=path), patch.object(
+                smc, "_run_isolated_lean_compile", return_value=(1, output, None, "", []),
+            ):
+                record = smc._evaluate_one_mutant(
+                    SAMPLE_LEAN, self.rate_mut, self.decls, root=ROOT, timeout_sec=90, downstream_rels=[],
+                )
+                self.assertEqual(record["status"], expected)
+                if expected == "INVALID":
+                    self.assertEqual(record["reason_category"], "unknown_compile_failure")
+                    self.assertEqual(record["killed_by_declarations"], [])
 
     def test_classify_killed_downstream(self) -> None:
         status, stage, reason, decls, excerpt = smc.classify_compile_result(

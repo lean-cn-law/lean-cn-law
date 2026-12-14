@@ -98,7 +98,7 @@ _DECL_HEADER_RE = re.compile(
 )
 
 _DIRECTIVE_RE = re.compile(
-    r"^(namespace|end|section|open|import|variable|universe|set_option|attribute|run_cmd"
+    r"^(namespace|end|section|open|import|variable|universe|set_option|attribute"
     r"|#eval|#check|#print|#guard_msgs)\b"
 )
 
@@ -421,7 +421,8 @@ def parse_declarations(source: str, masked: str | None = None) -> list[Declarati
             raw_boundaries.append((offset, line_idx, kind, name))
         elif (
             (m and re.match(r"[\s:({\[⦃«]|$", header[m.end(1):]))
-            or header.startswith("#")
+            or (header.startswith("#") and not header.startswith(("#[", "#v[")))
+            or re.match(r"run_cmd(?=$|[\s:({\[⦃«])", header)
             or (column_zero and _DIRECTIVE_RE.match(header))
             or _STANDALONE_ATTR_RE.match(header)
         ):
@@ -1353,8 +1354,14 @@ def classify_compile_result(
     killed_downstream_rel: str | None = None,
     downstream_output: str = "",
     downstream_declarations: list[Declaration] | None = None,
+    *,
+    allow_stdin: bool = True,
 ) -> tuple[str, str, str, list[str], str]:
-    """Classify Lean compile output into (status, kill_stage, reason_category, killed_by_decls, excerpt)."""
+    """Classify Lean compile output into (status, kill_stage, reason_category, killed_by_decls, excerpt).
+
+    Standalone callers also compile the mutant via lean --stdin. File-compiling
+    callers must disable that source; downstream diagnostics are always file-only.
+    """
     if returncode == 124:
         return "INVALID", "none", "timeout", [], "timeout"
     if returncode not in (0, 1):
@@ -1379,7 +1386,8 @@ def classify_compile_result(
             killed_by: list[str] = []
             for diagnostic in diagnostics:
                 path = diagnostic.group("file").replace("\\", "/")
-                if path != killed_downstream_rel and not path.endswith("/" + killed_downstream_rel):
+                if ("<" in path or ">" in path or
+                        (path != killed_downstream_rel and not path.endswith("/" + killed_downstream_rel))):
                     return "INVALID", "none", "downstream_unknown_compile_failure", [], excerpt
                 owner = _find_decl_for_line(downstream_declarations, int(diagnostic.group("line")))
                 if owner is None or owner.kind not in PROOF_DECL_KINDS:
@@ -1391,12 +1399,21 @@ def classify_compile_result(
 
     # Parse all structured `<file>:<line>:<col>: error: <msg>` diagnostics.
     errors: list[tuple[int, str]] = []
+    stdin_source: bool | None = None
     for raw_line in output.splitlines():
         m = _LEAN_ERROR_RE.match(raw_line.strip())
         if m:
             path = m.group("file").replace("\\", "/")
-            if not any(path == rel or path.endswith("/" + rel) for rel in (mutant.module_rel, "Mutant.lean")):
+            is_stdin = path == "<stdin>"
+            if is_stdin:
+                valid_source = allow_stdin
+            else:
+                valid_source = "<" not in path and ">" not in path and any(
+                    path == rel or path.endswith("/" + rel) for rel in (mutant.module_rel, "Mutant.lean")
+                )
+            if not valid_source or (stdin_source is not None and stdin_source != is_stdin):
                 return "INVALID", "none", "unknown_compile_failure", [], _first_error_excerpt(output)
+            stdin_source = is_stdin
             errors.append((int(m.group("line")), m.group("message").strip()))
 
     excerpt = errors[0][1] if errors else _first_error_excerpt(output)
@@ -1494,6 +1511,7 @@ def _evaluate_one_mutant(
         killed_downstream_rel=ds_killed_rel,
         downstream_output=ds_out,
         downstream_declarations=ds_declarations,
+        allow_stdin=False,
     )
     if status == "SURVIVED" and ds_checked != downstream_rels:
         status, reason_cat = "INVALID", "downstream_incomplete"
