@@ -1,6 +1,6 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
-import CnLaw.Kernel.DatedReference
+import CnLaw.Kernel.TemporalValidity
 import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-!
@@ -31,7 +31,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
 /-! ## 一、批准决定权责分工（`cn_02_013` 正文） -/
 
 @[legal_source] def approvalDecisionSource : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_013", "1988-07-01", ⟨0, 0⟩, "body"⟩
+  provision := ⟨.registered "cn_02_013", "1988-07-01", ArticleId.body, "body"⟩
   quotation := "第七届全国人民代表大会常务委员会第二次会议决定：批准中央军事委员会《关于授予军队离休干部中国人民解放军功勋荣誉章的规定》，由中央军事委员会公布施行。"
 
 /-- 批准决定正文涉及的两类国家机关主体。 -/
@@ -91,23 +91,23 @@ theorem approval_organ_separation :
 /-! ## 二、功勋荣誉章种类与入伍时间窗（第一条至第五条） -/
 
 @[legal_source] def art1Source : LawSource.SourceText where
-  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", ⟨1, 0⟩, "1"⟩
+  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", 1, "1"⟩
   quotation := "第一条　中国人民解放军功勋荣誉章分为三种：中国人民解放军红星功勋荣誉章(分为两级)、中国人民解放军独立功勋荣誉章、中国人民解放军胜利功勋荣誉章。"
 
 @[legal_source] def art2Source : LawSource.SourceText where
-  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", ⟨2, 0⟩, "1"⟩
+  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", 2, "1"⟩
   quotation := "第二条　中国人民解放军一级红星功勋荣誉章，授予下列人员：\n(一)1937年7月6日以前入伍或者参加革命工作，并在1965年5月21日以前曾被授予少将以上军衔的军队离休干部；\n(二)1937年7月6日以前入伍或者参加革命工作，并在1965年5月21日以前曾任省、部级以上领导职务的军队离休干部。"
 
 @[legal_source] def art3Source : LawSource.SourceText where
-  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", ⟨3, 0⟩, "1"⟩
+  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", 3, "1"⟩
   quotation := "第三条　中国人民解放军二级红星功勋荣誉章，授予下列人员：\n(一)1937年7月6日以前入伍或者参加革命工作，并在1965年5月21日以前曾被授予大校以下军衔或者未被授予军衔的军队离休干部；\n(二)1937年7月6日以前入伍或者参加革命工作，并在1965年5月21日以前曾被授予少将以上军衔，但是1965年5月22日以后受降职、降级或者撤职处分的军队离休干部；\n(三)1937年7月6日以前入伍或者参加革命工作，并在1965年5月21日以前曾任省、部级以上领导职务，但是1965年5月22日以后受降职、降级或者撤职处分的军队离休干部。"
 
 @[legal_source] def art4Source : LawSource.SourceText where
-  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", ⟨4, 0⟩, "1"⟩
+  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", 4, "1"⟩
   quotation := "第四条　中国人民解放军独立功勋荣誉章，授予1937年7月7日至1945年9月2日期间入伍或者参加革命工作的军队离休干部。"
 
 @[legal_source] def art5Source : LawSource.SourceText where
-  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", ⟨5, 0⟩, "1"⟩
+  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", 5, "1"⟩
   quotation := "第五条　中国人民解放军胜利功勋荣誉章，授予1945年9月3日至1949年9月30日期间入伍或者参加革命工作的军队离休干部。"
 
 /-- 第一条至第五条规定的四种功勋荣誉章（红星章分一级、二级，加独立章、胜利章）。 -/
@@ -396,19 +396,19 @@ example :
 /-! ## 四、授予资格综合判定、暂缓、排除与第十二条延伸主体（第六、七、八、十二条） -/
 
 @[legal_source] def art6Source : LawSource.SourceText where
-  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", ⟨6, 0⟩, "1"⟩
+  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", 6, "1"⟩
   quotation := "第六条　犯有严重错误，尚未作出结论和处理的军队离休干部，待作出结论和处理后，再依照本规定确定是否授予功勋荣誉章。"
 
 @[legal_source] def art7Source : LawSource.SourceText where
-  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", ⟨7, 0⟩, "1"⟩
+  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", 7, "1"⟩
   quotation := "第七条　1949年9月30日以前入伍或者参加革命工作，因犯有严重错误，不按照军队离休干部对待的，不授予功勋荣誉章。"
 
 @[legal_source] def art8Source : LawSource.SourceText where
-  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", ⟨8, 0⟩, "1"⟩
+  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", 8, "1"⟩
   quotation := "第八条　授予军队离休干部中国人民解放军功勋荣誉章，由中央军事委员会决定，中央军事委员会主席颁布命令。"
 
 @[legal_source] def art12Source : LawSource.SourceText where
-  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", ⟨12, 0⟩, "1"⟩
+  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", 12, "1"⟩
   quotation := "第十二条　在中国共产党各级顾问委员会、各级人民代表大会常务委员会、各级政治协商会议等组织担任职务而不在军队继续担任职务的军队干部，依照本规定授予中国人民解放军功勋荣誉章。"
 
 /-- 第十二条列明的军队外部任职组织类型；`otherQualifyingOrg` 对应“等组织”开放兜底，须外部认定。 -/
@@ -568,15 +568,15 @@ example :
 /-! ## 五、军内优待、判刑后剥夺与禁止行为及遗失补发边界（第九条至第十一条） -/
 
 @[legal_source] def art9Source : LawSource.SourceText where
-  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", ⟨9, 0⟩, "1"⟩
+  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", 9, "1"⟩
   quotation := "第九条　对授予中国人民解放军功勋荣誉章的人员，在军内给予下列优待：\n(一)根据实际情况，安排他们参加重大节日集会和阅兵活动，有的可以安排上主席台、观礼台、检阅台；\n(二)根据实际情况，邀请他们观看所在地区部队的军事演习；\n(三)根据实际情况，优先聘请在某方面有专长或者有建树的人员担任荣誉职务；\n(四)发给定额荣誉金。"
 
 @[legal_source] def art10Source : LawSource.SourceText where
-  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", ⟨10, 0⟩, "1"⟩
+  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", 10, "1"⟩
   quotation := "第十条　授予中国人民解放军功勋荣誉章的人员，触犯刑律被判刑的，是否剥夺其功勋荣誉章，由中央军事委员会决定。被剥夺功勋荣誉章的人员，不再享受本规定第九条所列各项优待。"
 
 @[legal_source] def art11Source : LawSource.SourceText where
-  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", ⟨11, 0⟩, "1"⟩
+  provision := ⟨.pending "cmc_merit_medal_1988" "中华人民共和国中央军事委员会关于授予军队离休干部中国人民解放军功勋荣誉章的规定", "1988-07-01", 11, "1"⟩
   quotation := "第十一条　中国人民解放军功勋荣誉章及其证书，不得伪造、冒领、出卖，违者予以惩处。功勋荣誉章遗失的，不予补发。"
 
 /-- 第九条列明的四项军内优待。 -/
