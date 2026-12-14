@@ -45,7 +45,7 @@ open CnLaw CnLaw.Organization
   decide (effectiveDate ≤ ymd)
 
 @[legal_source] def sourceArt51p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_053", "2020-06-21", ⟨51, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_053", "2020-06-21", 51, "1"⟩
   quotation := "本法自2020年6月21日起施行。"
 
 @[legal_model] def effectiveDateBinding : LegalModel (Nat × (Nat → Bool)) :=
@@ -114,19 +114,19 @@ attribute [legal_auxiliary "地方人民政府不在第10条组织指挥主体�
       | .wartime => cmcAuthorized
 
 @[legal_source] def sourceArt2p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_053", "2020-06-21", ⟨2, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_053", "2020-06-21", 2, "1"⟩
   quotation := "人民武装警察部队是中华人民共和国武装力量的重要组成部分，由党中央、中央军事委员会集中统一领导。"
 
 @[legal_source] def sourceArt10p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_053", "2020-06-21", ⟨10, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_053", "2020-06-21", 10, "1"⟩
   quotation := "人民武装警察部队平时执行任务，由中央军事委员会或者中央军事委员会授权人民武装警察部队组织指挥。"
 
 @[legal_source] def sourceArt10p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_053", "2020-06-21", ⟨10, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_053", "2020-06-21", 10, "2"⟩
   quotation := "人民武装警察部队平时与人民解放军共同参加抢险救援、维稳处突、联合训练演习等非战争军事行动，由中央军事委员会授权战区指挥。"
 
 @[legal_source] def sourceArt10p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_053", "2020-06-21", ⟨10, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_04_053", "2020-06-21", 10, "3"⟩
   quotation := "人民武装警察部队战时执行任务，由中央军事委员会或者中央军事委员会授权战区组织指挥。"
 
 @[legal_model] def art10CommandBinding :
@@ -258,27 +258,27 @@ attribute [legal_auxiliary "县级以下地方人民政府不在第11条、第14
           .negated
 
 @[legal_source] def sourceArt11p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_053", "2020-06-21", ⟨11, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_053", "2020-06-21", 11, "1"⟩
   quotation := "中央国家机关、县级以上地方人民政府应当与人民武装警察部队建立任务需求和工作协调机制。"
 
 @[legal_source] def sourceArt11p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_053", "2020-06-21", ⟨11, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_053", "2020-06-21", 11, "2"⟩
   quotation := "中央国家机关、县级以上地方人民政府因重大活动安全保卫、处置突发社会安全事件、防范和处置恐怖活动、抢险救援等需要人民武装警察部队协助的，应当按照国家有关规定提出需求。"
 
 @[legal_source] def sourceArt11p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_053", "2020-06-21", ⟨11, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_04_053", "2020-06-21", 11, "3"⟩
   quotation := "执勤目标单位可以向负责执勤任务的人民武装警察部队提出需求。"
 
 @[legal_source] def sourceArt14p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_053", "2020-06-21", ⟨14, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_053", "2020-06-21", 14, "1"⟩
   quotation := "中央国家机关、县级以上地方人民政府对人民武装警察部队执勤、处置突发社会安全事件、防范和处置恐怖活动、抢险救援工作进行业务指导。"
 
 @[legal_source] def sourceArt14p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_053", "2020-06-21", ⟨14, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_053", "2020-06-21", 14, "2"⟩
   quotation := "人民武装警察部队执行武装警卫、武装守卫、武装守护、武装警戒、押解、押运等任务，执勤目标单位可以对在本单位担负执勤任务的人民武装警察部队进行执勤业务指导。"
 
 @[legal_source] def sourceArt15p1i2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_053", "2020-06-21", ⟨15, 0⟩, "1.2"⟩
+  provision := ⟨.registered "cn_04_053", "2020-06-21", 15, "1.2"⟩
   quotation := "（二）重大活动的安全保卫；"
 
 @[legal_model] def art11Art14Binding :
@@ -350,7 +350,7 @@ theorem art11_art14_duty_target_unit_iff (t : CoordinationTaskKind) (u : FactSta
   FactStatus.all [inArmedPatrol, commanderApproved, credentialShown, suspicionPresent]
 
 @[legal_source] def sourceArt19p1i2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_053", "2020-06-21", ⟨19, 0⟩, "1.2"⟩
+  provision := ⟨.registered "cn_04_053", "2020-06-21", 19, "1.2"⟩
   quotation := "（二）在武装巡逻中，经现场指挥员同意并出示人民武装警察证件，对有违法犯罪嫌疑的人员当场进行盘问并查验其证件，对可疑物品和交通工具进行检查；"
 
 @[legal_model] def art19p1i2Binding :
@@ -392,7 +392,7 @@ theorem art19p1i2_patrol_check_iff (p c id s : FactStatus) :
   FactStatus.all [onDuty, triggerStatus, commanderApproved]
 
 @[legal_source] def sourceArt20 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_053", "2020-06-21", ⟨20, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_053", "2020-06-21", 20, "1"⟩
   quotation := "人民武装警察执行任务时，发现有下列情形的人员，经现场指挥员同意，应当及时予以控制并移交公安机关、国家安全机关或者其他有管辖权的机关处理：（一）正在实施犯罪的；（二）通缉在案的；（三）违法携带危及公共安全物品的；（四）正在实施危害执勤目标安全行为的；（五）以暴力、威胁等方式阻碍人民武装警察执行任务的。"
 
 @[legal_model] def art20Binding :
@@ -483,11 +483,11 @@ theorem art20_control_and_transfer_iff (onDuty : FactStatus)
       mustCompensateLoss := false }
 
 @[legal_source] def sourceArt24p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_053", "2020-06-21", ⟨24, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_053", "2020-06-21", 24, "1"⟩
   quotation := "人民武装警察因执行任务的紧急需要，经出示人民武装警察证件，可以优先乘坐公共交通工具；遇交通阻碍时，优先通行。"
 
 @[legal_source] def sourceArt25p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_053", "2020-06-21", ⟨25, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_053", "2020-06-21", 25, "1"⟩
   quotation := "人民武装警察因执行任务的需要，在紧急情况下，经现场指挥员出示人民武装警察证件，可以优先使用或者依法征用个人和组织的设备、设施、场地、建筑物、交通工具以及其他物资、器材，任务完成后应当及时归还或者恢复原状，并按照国家有关规定支付费用；造成损失的，按照国家有关规定给予补偿。"
 
 @[legal_model] def art24Art25Binding :
@@ -566,15 +566,15 @@ theorem art25_post_duty_return_and_fee_independent_of_loss (lossCaused : Bool) :
   | .defenseCombat => false
 
 @[legal_source] def sourceArt4p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_053", "2020-06-21", ⟨4, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_053", "2020-06-21", 4, "1"⟩
   quotation := "人民武装警察部队担负执勤、处置突发社会安全事件、防范和处置恐怖活动、海上维权执法、抢险救援和防卫作战以及中央军事委员会赋予的其他任务。"
 
 @[legal_source] def sourceArt41p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_053", "2020-06-21", ⟨41, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_053", "2020-06-21", 41, "1"⟩
   quotation := "人民武装警察受中央军事委员会监察委员会、人民武装警察部队各级监察委员会的监督。"
 
 @[legal_source] def sourceArt41p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_053", "2020-06-21", ⟨41, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_053", "2020-06-21", 41, "2"⟩
   quotation := "人民武装警察执行执勤、处置突发社会安全事件、防范和处置恐怖活动、海上维权执法、抢险救援任务，接受人民政府及其有关部门、公民、法人和其他组织的监督。"
 
 @[legal_model] def art41SupervisionBinding :
@@ -681,15 +681,15 @@ attribute [legal_auxiliary "人民武装警察部队自身不在第45条行政�
   deriving DecidableEq, Repr
 
 @[legal_source] def sourceArt36p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_053", "2020-06-21", ⟨36, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_053", "2020-06-21", 36, "1"⟩
   quotation := "人民武装警察部队的专用标志、制式服装、警械装备、证件、印章，按照中央军事委员会有关规定监制和配备。"
 
 @[legal_source] def sourceArt45p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_053", "2020-06-21", ⟨45, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_053", "2020-06-21", 45, "1"⟩
   quotation := "非法制造、买卖、持有、使用人民武装警察部队专用标志、警械装备、证件、印章的，由公安机关处十五日以下拘留或者警告，可以并处违法所得一倍以上五倍以下的罚款。"
 
 @[legal_source] def sourceArt46p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_053", "2020-06-21", ⟨46, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_053", "2020-06-21", 46, "1"⟩
   quotation := "违反本法规定，构成犯罪的，依法追究刑事责任。"
 
 /-- 第 36 条明列的五类监制配备物品集合（含制式服装）。 -/
