@@ -194,6 +194,16 @@ def edition_owner_candidates(root=ROOT) -> set[str]:
             "legal_edition_family" in p.read_text(encoding="utf-8")}
 
 
+def organization_owner_candidates(root=ROOT) -> set[str]:
+    """Load explicit owner/adapter candidates; compiled attributes decide identity.
+
+    This does not search source for institution names or classify legal content.
+    """
+    return {".".join(p.relative_to(root).with_suffix("").parts)
+            for p in (root / "CnLaw/Semantics").rglob("*.lean")
+            if "legal_organization" in p.read_text(encoding="utf-8")}
+
+
 def changed_edition_candidates(changed: list[str], candidates: set[str],
                                base: str | None, root=ROOT) -> set[str]:
     """Also inspect previous text so deleting a family marker cannot hide its consumers."""
@@ -297,9 +307,7 @@ def main(argv: list[str] | None = None):
     # Central owners must be visible even if a parallel definition does not
     # import the pre-existing owner. The checked set remains the diff only.
     owners = edition_owner_candidates()
-    organization_owners = {".".join(p.relative_to(ROOT).with_suffix("").parts)
-                           for p in (ROOT / "CnLaw/Semantics").rglob("*.lean")
-                           if "legal_organization" in p.read_text(encoding="utf-8")}
+    organization_owners = organization_owner_candidates()
     changed_owners = changed_edition_candidates(modules, owners, args.base)
     structural_imports, structures, complete_sources = structural_snapshot_inputs()
     imports = sorted(set(modules) | owners | organization_owners | edition_reverse_dependents(changed_owners) | set(structural_imports))

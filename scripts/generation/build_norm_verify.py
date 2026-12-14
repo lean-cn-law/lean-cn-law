@@ -204,8 +204,8 @@ def discover_bindings(registrations: dict, all_models: bool = False) -> list[dic
                                 if i.startswith("CnLaw.Semantics.")})
     # Edition owners are independent model metadata; discover them even
     # when no article-specific review imports the common module yet.
-    from verification.check_semantics_conformance import edition_owner_candidates
-    model_modules = sorted(set(model_modules) | edition_owner_candidates(ROOT))
+    from verification.check_semantics_conformance import edition_owner_candidates, organization_owner_candidates
+    model_modules = sorted(set(model_modules) | edition_owner_candidates(ROOT) | organization_owner_candidates(ROOT))
     subprocess.run(["lake", "build", "CnLawNormVerify.Discovery", *model_modules], cwd=ROOT, check=True)
     scanner = "import CnLawNormVerify.Discovery\n#eval discoverNormVerify\n"
     with tempfile.TemporaryDirectory() as tmp:
@@ -429,14 +429,14 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
                     print(f"MATCHED [organization actor projection] {mapping} (subject identity only)")
                 for projection in b.get("enumerationProjections", []):
                     owner_group = groups.get(owner)
-                    if (not owner_group or b["module"] not in owner_group["imports"]
-                            or source["declaration"] not in owner_group.get("sources", [])):
+                    if (not owner_group or source["declaration"] not in owner_group.get("sources", [])):
                         print(f"PENDING [projection ownership] {projection}")
                         continue
                     check = {"function": "CnLawNormVerify.enumerationProjectionRegressions",
                              "arguments": [{"declaration": lean_name(b["declaration"])},
                                            {"declaration": lean_name(projection)},
-                                           {"declaration": source["declaration"]}]}
+                                           {"declaration": source["declaration"]}],
+                             "ownerImport": lean_name(b["module"])}
                     checks.setdefault(owner, []).append(check)
                     print(f"MATCHED [enumeration projection] {projection} (primary anchor only)")
         else:

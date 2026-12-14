@@ -99,6 +99,27 @@ private partial def listConstructorValues (e : Expr) : MetaM (List (Name × Expr
   let args := e.getAppArgs
   return (← valueConstructorNames args[1]!) ++ (← listConstructorValues args[2]!)
 
+/-- Follow genuine typed identity projections to their raw canonical definition.
+Do not identify independent raw keys just because their evaluated strings agree. -/
+private partial def organizationOrigins (kind n : Name) (visited : List Name := []) :
+    MetaM (List Name) := do
+  if visited.contains n then return []
+  let env ← getEnv
+  let some info := env.find? n | return []
+  let refs ← modelMeaningReferences info
+  let ctor := if kind == ``CnLaw.Organization.OrgId then ``CnLaw.Organization.OrgId.mk
+    else ``CnLaw.Organization.OrgType.mk
+  let mut result := if refs.contains ctor then [n] else []
+  for d in refs.toList.eraseDups do
+    if let some c := env.find? d then
+      let ty ← Meta.whnf c.type
+      let related ← if ty.isAppOf ``LegalModel then
+          pure ((← Meta.whnf ty.getAppArgs[0]!).isConstOf kind)
+        else pure (ty.isConstOf kind)
+      if related then
+        result := result ++ (← organizationOrigins kind d (n :: visited))
+  return result.eraseDups
+
 /-- Read explicit source mapping entries from the compiled declaration.
 The audit does not scan legal strings or infer roles from constructor names. -/
 private partial def enumerationEntries (e : Expr) : MetaM (List (Expr × Expr)) := do
@@ -593,10 +614,8 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
               let key ← Meta.evalExpr String (mkConst ``String)
                 (← Meta.mkAppM (if kind == ``CnLaw.Organization.OrgId then
                   ``CnLaw.Organization.OrgId.key else ``CnLaw.Organization.OrgType.key) #[expected])
-              let meaningRefs ← modelMeaningReferences (← getConstInfo n)
-              let defs := meaningRefs.filter fun d =>
-                (env.find? d).any (fun info => info.type.isConstOf kind)
-              let owner := defs[0]?.getD n
+              let defs ← organizationOrigins kind n
+              let owner := defs.head?.getD n
               let previous := organizationKeys.get? (kind,key)
               let conflict := previous.any (fun entry => entry.1 != owner)
               if conflict then
@@ -607,7 +626,7 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
                     if modules.contains affected then
                       validityIncomplete := validityIncomplete.insert affected
                         ((validityIncomplete.getD affected #[]).push message)
-              if !key.isEmpty && defs.size ≤ 1 && !conflict then
+              if !key.isEmpty && defs.length == 1 && !conflict then
                 organizationKeys := organizationKeys.insert (kind,key) (owner,decl)
                 organizationModels := organizationModels.insert n
                 organizationDefinitions := organizationDefinitions.insert owner
@@ -780,9 +799,12 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
           if let some info := env.find? dep then
             if (info.type.isConstOf ``CnLaw.Organization.OrgId || info.type.isConstOf ``CnLaw.Organization.OrgType) &&
                 !organizationDefinitions.contains dep then
-              let message := s!"{n}: organization reference {dep} lacks a source-bound legal_organization owner"
-              errors := errors.push message
-              strictErrors := strictErrors.push message
+              let kind := info.type.constName?.getD ``CnLaw.Organization.OrgId
+              let origins ← organizationOrigins kind dep
+              unless match origins with | [owner] => organizationDefinitions.contains owner | _ => false do
+                let message := s!"{n}: organization reference {dep} lacks a source-bound legal_organization owner"
+                errors := errors.push message
+                strictErrors := strictErrors.push message
       -- Public proof statements must depend on an actual bound legal model;
       -- proof-body references alone do not justify a new normative assertion.
       if let .thmInfo _ := c then

@@ -123,6 +123,18 @@ end OrganizationFixture
 """
         result = self.audit(good, strict_validity=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        discovered = self.audit(good, discover=True)
+        self.assertEqual(discovered.returncode, 0, discovered.stdout + discovered.stderr)
+        self.assertTrue(any(row.get("kind") == "organization_mapping"
+                            for row in (json.loads(line) for line in discovered.stdout.splitlines() if line.startswith("{"))))
+        coordinated = good.replace("Fixture organ, also called A.", "Fixture and another organ.")
+        coordinated = coordinated.replace('["Fixture organ", "A"]', '["Fixture organ"]')
+        coordinated = coordinated.replace("false, []⟩", 'false, [("Fixture organ",["Fixture ","organ"])]⟩')
+        result = self.audit(coordinated, strict_validity=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        result = self.audit(coordinated.replace('["Fixture ","organ"]','["Missing ","organ"]'), strict_validity=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("organization mapping requires", result.stdout + result.stderr)
         for body, expected in [
             (good.replace(", legal_organization", ""), "missing source-bound legal_organization"),
             (good.replace('"Fixture organ", "A"', '"not in quote", "A"'), "organization mapping requires"),
@@ -202,6 +214,18 @@ namespace OrganizationConsumer
                 else:
                     self.assertNotEqual(result.returncode,0)
                     self.assertIn("requires a source-bound legal_organization_use",result.stdout+result.stderr)
+        # A new edition can legitimately name the same canonical identity by
+        # explicit projection. It does not maintain another raw string key.
+        reuse = consumer_body[:consumer_body.index("@[legal_model, legal_non_action]")]+"""
+@[legal_model] def reused : LegalModel OrgId :=
+  ⟨{ source := ⟨⟨.pending "b" "Fixture B", "v2", 2, "1"⟩, "Named institution"⟩,
+     methods := [.literal], conclusion := "same legal identity", scopeNote := "fixture" }, KnownOrganization.identity.expected⟩
+@[legal_model, legal_organization] def reusedNames : IdentityNames reused :=
+  ⟨["Named institution"], by decide, by decide, by decide, false, []⟩
+end OrganizationConsumer
+"""
+        result = self.audit_edition_modules([(owner,owner_body),(consumer,reuse)],[consumer])
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
         # A new key cannot evade the existing concrete name registration.
         duplicate = consumer_body[:consumer_body.index("@[legal_model, legal_non_action]")]+"""
 @[legal_model] def duplicate : OrgId := ⟨"different-key"⟩

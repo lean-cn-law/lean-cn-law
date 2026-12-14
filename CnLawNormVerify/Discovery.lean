@@ -119,6 +119,18 @@ unsafe def discoverNormVerify : MetaM Unit := do
           mappings := mappings.push (target, decl)
         continue
 
+      if ty.isAppOf ``CnLaw.Organization.IdentityNames ||
+          ty.isAppOf ``CnLaw.Organization.OrganizationReferences ||
+          ty.isAppOf ``CnLaw.Organization.IdentityDistinction then
+        let kind := if ty.isAppOf ``CnLaw.Organization.IdentityNames then "organization_mapping"
+          else if ty.isAppOf ``CnLaw.Organization.OrganizationReferences then "organization_reference"
+          else "organization_distinction"
+        let target := ty.getAppArgs.back?.bind Expr.constName?
+        IO.println (Json.mkObj [("module",toJson env.header.moduleNames[i]!.toString),
+          ("declaration",toJson decl.toString),("kind",toJson kind),
+          ("target",toJson (target.map Name.toString))]).compress
+        continue
+
       let kind := match info with | .inductInfo _ => "model_type" | _ => "model"
       let row := Json.mkObj [("module", toJson env.header.moduleNames[i]!.toString),
         ("declaration", toJson decl.toString), ("kind", toJson kind)]
