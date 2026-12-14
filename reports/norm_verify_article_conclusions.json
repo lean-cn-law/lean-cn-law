@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "3e7b82a3ee272711f414bed89818ed6262ebadda",
-  "inputFingerprint": "1e3a7f4f48573b47d5f8ece63d657ae70cf23b4e9c6e9c1aa1b5873af1989e2b",
+  "revision": "ac7523a3ce07f92745d54dc8ed85eb2ed8732ec4",
+  "inputFingerprint": "8186bd6d3043a758942c921957bb50f6e725b91a22a3a213156d6648d6add68c",
   "selection": "discovered",
   "articles": [
     {
@@ -30,104 +30,19 @@
       "owners": [
         "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 96,
-      "mapped": 5,
-      "extracted": 0,
+      "mapped": 96,
+      "extracted": 96,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 15,
-          "text": "中华人民共和国是工人阶级领导的"
-        },
-        {
-          "start": 16,
-          "end": 38,
-          "text": "以工农联盟为基础的人民民主专政的社会主义国家"
-        },
-        {
-          "start": 40,
-          "end": 59,
-          "text": "社会主义制度是中华人民共和国的根本制度"
-        },
-        {
-          "start": 65,
-          "end": 82,
-          "text": "领导是中国特色社会主义最本质的特征"
-        },
-        {
-          "start": 83,
-          "end": 101,
-          "text": "禁止任何组织或者个人破坏社会主义制度"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "2",
-          "quote": "社会主义制度是中华人民共和国的根本制度。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "2",
-          "quote": "禁止任何组织或者个人破坏社会主义制度。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 15,
-          "text": "中华人民共和国是工人阶级领导的"
-        },
-        {
-          "start": 16,
-          "end": 38,
-          "text": "以工农联盟为基础的人民民主专政的社会主义国家"
-        },
-        {
-          "start": 40,
-          "end": 59,
-          "text": "社会主义制度是中华人民共和国的根本制度"
-        },
-        {
-          "start": 60,
-          "end": 82,
-          "text": "中国共产党领导是中国特色社会主义最本质的特征"
-        },
-        {
-          "start": 83,
-          "end": 101,
-          "text": "禁止任何组织或者个人破坏社会主义制度"
-        }
-      ],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 1,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。"
-        },
-        {
-          "path": "2",
-          "quote": "社会主义制度是中华人民共和国的根本制度。"
-        },
-        {
-          "path": "2",
-          "quote": "中国共产党领导是中国特色社会主义最本质的特征。"
-        },
-        {
-          "path": "2",
-          "quote": "禁止任何组织或者个人破坏社会主义制度。"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -1857,120 +1772,19 @@
       "owners": [
         "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 85,
-      "mapped": 18,
-      "extracted": 0,
+      "mapped": 85,
+      "extracted": 85,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 16,
-          "text": "中华人民共和国的一切权力属于人民"
-        },
-        {
-          "start": 18,
-          "end": 30,
-          "text": "人民行使国家权力的机关是"
-        },
-        {
-          "start": 38,
-          "end": 39,
-          "text": "和"
-        },
-        {
-          "start": 51,
-          "end": 59,
-          "text": "人民依照法律规定"
-        },
-        {
-          "start": 60,
-          "end": 69,
-          "text": "通过各种途径和形式"
-        },
-        {
-          "start": 70,
-          "end": 76,
-          "text": "管理国家事务"
-        },
-        {
-          "start": 77,
-          "end": 86,
-          "text": "管理经济和文化事业"
-        },
-        {
-          "start": 87,
-          "end": 93,
-          "text": "管理社会事务"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "中华人民共和国的一切权力属于人民。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "3",
-          "quote": "人民依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 16,
-          "text": "中华人民共和国的一切权力属于人民"
-        },
-        {
-          "start": 18,
-          "end": 49,
-          "text": "人民行使国家权力的机关是全国人民代表大会和地方各级人民代表大会"
-        },
-        {
-          "start": 51,
-          "end": 59,
-          "text": "人民依照法律规定"
-        },
-        {
-          "start": 60,
-          "end": 69,
-          "text": "通过各种途径和形式"
-        },
-        {
-          "start": 70,
-          "end": 76,
-          "text": "管理国家事务"
-        },
-        {
-          "start": 77,
-          "end": 86,
-          "text": "管理经济和文化事业"
-        },
-        {
-          "start": 87,
-          "end": 93,
-          "text": "管理社会事务"
-        }
-      ],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 2,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "中华人民共和国的一切权力属于人民。"
-        },
-        {
-          "path": "2",
-          "quote": "人民行使国家权力的机关是全国人民代表大会和地方各级人民代表大会。"
-        },
-        {
-          "path": "3",
-          "quote": "人民依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务。"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -1982,146 +1796,19 @@
       "owners": [
         "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 84,
-      "mapped": 12,
-      "extracted": 0,
+      "mapped": 84,
+      "extracted": 84,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 12,
-          "end": 16,
-          "text": "属于人民"
-        },
-        {
-          "start": 17,
-          "end": 26,
-          "text": "它的任务是巩固国防"
-        },
-        {
-          "start": 27,
-          "end": 31,
-          "text": "抵抗侵略"
-        },
-        {
-          "start": 32,
-          "end": 36,
-          "text": "保卫祖国"
-        },
-        {
-          "start": 37,
-          "end": 46,
-          "text": "保卫人民的和平劳动"
-        },
-        {
-          "start": 47,
-          "end": 55,
-          "text": "参加国家建设事业"
-        },
-        {
-          "start": 56,
-          "end": 63,
-          "text": "努力为人民服务"
-        },
-        {
-          "start": 65,
-          "end": 77,
-          "text": "国家加强武装力量的革命化"
-        },
-        {
-          "start": 78,
-          "end": 81,
-          "text": "现代化"
-        },
-        {
-          "start": 82,
-          "end": 88,
-          "text": "正规化的建设"
-        },
-        {
-          "start": 89,
-          "end": 95,
-          "text": "增强国防力量"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "2",
-          "quote": "国家加强武装力量的革命化、现代化、正规化的建设，增强国防力量。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 16,
-          "text": "中华人民共和国的武装力量属于人民"
-        },
-        {
-          "start": 17,
-          "end": 26,
-          "text": "它的任务是巩固国防"
-        },
-        {
-          "start": 27,
-          "end": 31,
-          "text": "抵抗侵略"
-        },
-        {
-          "start": 32,
-          "end": 36,
-          "text": "保卫祖国"
-        },
-        {
-          "start": 37,
-          "end": 46,
-          "text": "保卫人民的和平劳动"
-        },
-        {
-          "start": 47,
-          "end": 55,
-          "text": "参加国家建设事业"
-        },
-        {
-          "start": 56,
-          "end": 63,
-          "text": "努力为人民服务"
-        },
-        {
-          "start": 65,
-          "end": 77,
-          "text": "国家加强武装力量的革命化"
-        },
-        {
-          "start": 78,
-          "end": 81,
-          "text": "现代化"
-        },
-        {
-          "start": 82,
-          "end": 88,
-          "text": "正规化的建设"
-        },
-        {
-          "start": 89,
-          "end": 95,
-          "text": "增强国防力量"
-        }
-      ],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 2,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "中华人民共和国的武装力量属于人民。它的任务是巩固国防，抵抗侵略，保卫祖国，保卫人民的和平劳动，参加国家建设事业，努力为人民服务。"
-        },
-        {
-          "path": "2",
-          "quote": "国家加强武装力量的革命化、现代化、正规化的建设，增强国防力量。"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -2133,179 +1820,19 @@
       "owners": [
         "CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 137,
-      "mapped": 18,
-      "extracted": 0,
+      "mapped": 137,
+      "extracted": 137,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 22,
-          "text": "中华人民共和国的国家机构实行民主集中制的原则"
-        },
-        {
-          "start": 24,
-          "end": 51,
-          "text": "全国人民代表大会和地方各级人民代表大会都由民主选举产生"
-        },
-        {
-          "start": 52,
-          "end": 57,
-          "text": "对人民负责"
-        },
-        {
-          "start": 58,
-          "end": 63,
-          "text": "受人民监督"
-        },
-        {
-          "start": 86,
-          "end": 96,
-          "text": "都由人民代表大会产生"
-        },
-        {
-          "start": 97,
-          "end": 101,
-          "text": "对它负责"
-        },
-        {
-          "start": 102,
-          "end": 106,
-          "text": "受它监督"
-        },
-        {
-          "start": 108,
-          "end": 123,
-          "text": "中央和地方的国家机构职权的划分"
-        },
-        {
-          "start": 124,
-          "end": 135,
-          "text": "遵循在中央的统一领导下"
-        },
-        {
-          "start": 136,
-          "end": 146,
-          "text": "充分发挥地方的主动性"
-        },
-        {
-          "start": 147,
-          "end": 153,
-          "text": "积极性的原则"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "中华人民共和国的国家机构实行民主集中制的原则。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "2",
-          "quote": "全国人民代表大会和地方各级人民代表大会都由民主选举产生，对人民负责，受人民监督。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "4",
-          "quote": "中央和地方的国家机构职权的划分，遵循在中央的统一领导下，充分发挥地方的主动性、积极性的原则。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 22,
-          "text": "中华人民共和国的国家机构实行民主集中制的原则"
-        },
-        {
-          "start": 24,
-          "end": 51,
-          "text": "全国人民代表大会和地方各级人民代表大会都由民主选举产生"
-        },
-        {
-          "start": 52,
-          "end": 57,
-          "text": "对人民负责"
-        },
-        {
-          "start": 58,
-          "end": 63,
-          "text": "受人民监督"
-        },
-        {
-          "start": 65,
-          "end": 71,
-          "text": "国家行政机关"
-        },
-        {
-          "start": 72,
-          "end": 76,
-          "text": "监察机关"
-        },
-        {
-          "start": 77,
-          "end": 81,
-          "text": "审判机关"
-        },
-        {
-          "start": 82,
-          "end": 96,
-          "text": "检察机关都由人民代表大会产生"
-        },
-        {
-          "start": 97,
-          "end": 101,
-          "text": "对它负责"
-        },
-        {
-          "start": 102,
-          "end": 106,
-          "text": "受它监督"
-        },
-        {
-          "start": 108,
-          "end": 123,
-          "text": "中央和地方的国家机构职权的划分"
-        },
-        {
-          "start": 124,
-          "end": 135,
-          "text": "遵循在中央的统一领导下"
-        },
-        {
-          "start": 136,
-          "end": 146,
-          "text": "充分发挥地方的主动性"
-        },
-        {
-          "start": 147,
-          "end": 153,
-          "text": "积极性的原则"
-        }
-      ],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 4,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "中华人民共和国的国家机构实行民主集中制的原则。"
-        },
-        {
-          "path": "2",
-          "quote": "全国人民代表大会和地方各级人民代表大会都由民主选举产生，对人民负责，受人民监督。"
-        },
-        {
-          "path": "3",
-          "quote": "国家行政机关、监察机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。"
-        },
-        {
-          "path": "4",
-          "quote": "中央和地方的国家机构职权的划分，遵循在中央的统一领导下，充分发挥地方的主动性、积极性的原则。"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -2771,333 +2298,19 @@
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers",
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 328,
-      "mapped": 124,
-      "extracted": 108,
+      "mapped": 328,
+      "extracted": 328,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 14,
-          "text": "全国人民代表大会行使下列职权"
-        },
-        {
-          "start": 28,
-          "end": 35,
-          "text": "监督宪法的实施"
-        },
-        {
-          "start": 40,
-          "end": 47,
-          "text": "制定和修改刑事"
-        },
-        {
-          "start": 48,
-          "end": 50,
-          "text": "民事"
-        },
-        {
-          "start": 51,
-          "end": 64,
-          "text": "国家机构的和其他的基本法律"
-        },
-        {
-          "start": 69,
-          "end": 71,
-          "text": "选举"
-        },
-        {
-          "start": 89,
-          "end": 103,
-          "text": "根据中华人民共和国主席的提名"
-        },
-        {
-          "start": 104,
-          "end": 114,
-          "text": "决定国务院总理的人选"
-        },
-        {
-          "start": 115,
-          "end": 125,
-          "text": "根据国务院总理的提名"
-        },
-        {
-          "start": 126,
-          "end": 134,
-          "text": "决定国务院副总理"
-        },
-        {
-          "start": 135,
-          "end": 139,
-          "text": "国务委员"
-        },
-        {
-          "start": 140,
-          "end": 144,
-          "text": "各部部长"
-        },
-        {
-          "start": 145,
-          "end": 151,
-          "text": "各委员会主任"
-        },
-        {
-          "start": 152,
-          "end": 155,
-          "text": "审计长"
-        },
-        {
-          "start": 156,
-          "end": 162,
-          "text": "秘书长的人选"
-        },
-        {
-          "start": 167,
-          "end": 178,
-          "text": "选举中央军事委员会主席"
-        },
-        {
-          "start": 179,
-          "end": 193,
-          "text": "根据中央军事委员会主席的提名"
-        },
-        {
-          "start": 194,
-          "end": 212,
-          "text": "决定中央军事委员会其他组成人员的人选"
-        },
-        {
-          "start": 217,
-          "end": 228,
-          "text": "选举国家监察委员会主任"
-        },
-        {
-          "start": 233,
-          "end": 243,
-          "text": "选举最高人民法院院长"
-        },
-        {
-          "start": 248,
-          "end": 260,
-          "text": "选举最高人民检察院检察长"
-        },
-        {
-          "start": 410,
-          "end": 428,
-          "text": "应当由最高国家权力机关行使的其他职权"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "（二）监督宪法的实施；",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "1",
-          "quote": "（三）制定和修改刑事、民事、国家机构的和其他的基本法律；",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "1",
-          "quote": "（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "1",
-          "quote": "（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "1",
-          "quote": "（七）选举国家监察委员会主任；",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "1",
-          "quote": "（八）选举最高人民法院院长；",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "1",
-          "quote": "（九）选举最高人民检察院检察长；",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "1",
-          "quote": "（十六）应当由最高国家权力机关行使的其他职权。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 14,
-          "text": "全国人民代表大会行使下列职权"
-        },
-        {
-          "start": 19,
-          "end": 23,
-          "text": "修改宪法"
-        },
-        {
-          "start": 28,
-          "end": 35,
-          "text": "监督宪法的实施"
-        },
-        {
-          "start": 40,
-          "end": 47,
-          "text": "制定和修改刑事"
-        },
-        {
-          "start": 48,
-          "end": 50,
-          "text": "民事"
-        },
-        {
-          "start": 51,
-          "end": 64,
-          "text": "国家机构的和其他的基本法律"
-        },
-        {
-          "start": 69,
-          "end": 80,
-          "text": "选举中华人民共和国主席"
-        },
-        {
-          "start": 81,
-          "end": 84,
-          "text": "副主席"
-        },
-        {
-          "start": 89,
-          "end": 103,
-          "text": "根据中华人民共和国主席的提名"
-        },
-        {
-          "start": 104,
-          "end": 114,
-          "text": "决定国务院总理的人选"
-        },
-        {
-          "start": 115,
-          "end": 125,
-          "text": "根据国务院总理的提名"
-        },
-        {
-          "start": 126,
-          "end": 134,
-          "text": "决定国务院副总理"
-        },
-        {
-          "start": 135,
-          "end": 139,
-          "text": "国务委员"
-        },
-        {
-          "start": 140,
-          "end": 144,
-          "text": "各部部长"
-        },
-        {
-          "start": 145,
-          "end": 151,
-          "text": "各委员会主任"
-        },
-        {
-          "start": 152,
-          "end": 155,
-          "text": "审计长"
-        },
-        {
-          "start": 156,
-          "end": 162,
-          "text": "秘书长的人选"
-        },
-        {
-          "start": 167,
-          "end": 178,
-          "text": "选举中央军事委员会主席"
-        },
-        {
-          "start": 179,
-          "end": 193,
-          "text": "根据中央军事委员会主席的提名"
-        },
-        {
-          "start": 194,
-          "end": 212,
-          "text": "决定中央军事委员会其他组成人员的人选"
-        },
-        {
-          "start": 217,
-          "end": 228,
-          "text": "选举国家监察委员会主任"
-        },
-        {
-          "start": 233,
-          "end": 243,
-          "text": "选举最高人民法院院长"
-        },
-        {
-          "start": 248,
-          "end": 260,
-          "text": "选举最高人民检察院检察长"
-        },
-        {
-          "start": 410,
-          "end": 428,
-          "text": "应当由最高国家权力机关行使的其他职权"
-        }
-      ],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 2,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "（一）修改宪法；"
-        },
-        {
-          "path": "1",
-          "quote": "（二）监督宪法的实施；"
-        },
-        {
-          "path": "1",
-          "quote": "（三）制定和修改刑事、民事、国家机构的和其他的基本法律；"
-        },
-        {
-          "path": "1",
-          "quote": "（四）选举中华人民共和国主席、副主席；"
-        },
-        {
-          "path": "1",
-          "quote": "（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；"
-        },
-        {
-          "path": "1",
-          "quote": "（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；"
-        },
-        {
-          "path": "1",
-          "quote": "（七）选举国家监察委员会主任；"
-        },
-        {
-          "path": "1",
-          "quote": "（八）选举最高人民法院院长；"
-        },
-        {
-          "path": "1",
-          "quote": "（九）选举最高人民检察院检察长；"
-        },
-        {
-          "path": "1",
-          "quote": "（十六）应当由最高国家权力机关行使的其他职权。"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -3109,226 +2322,19 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 106,
-      "mapped": 0,
-      "extracted": 0,
+      "mapped": 106,
+      "extracted": 106,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 16,
-          "text": "全国人民代表大会有权罢免下列人员"
-        },
-        {
-          "start": 21,
-          "end": 30,
-          "text": "中华人民共和国主席"
-        },
-        {
-          "start": 31,
-          "end": 34,
-          "text": "副主席"
-        },
-        {
-          "start": 39,
-          "end": 44,
-          "text": "国务院总理"
-        },
-        {
-          "start": 45,
-          "end": 48,
-          "text": "副总理"
-        },
-        {
-          "start": 49,
-          "end": 53,
-          "text": "国务委员"
-        },
-        {
-          "start": 54,
-          "end": 58,
-          "text": "各部部长"
-        },
-        {
-          "start": 59,
-          "end": 65,
-          "text": "各委员会主任"
-        },
-        {
-          "start": 66,
-          "end": 69,
-          "text": "审计长"
-        },
-        {
-          "start": 70,
-          "end": 73,
-          "text": "秘书长"
-        },
-        {
-          "start": 78,
-          "end": 101,
-          "text": "中央军事委员会主席和中央军事委员会其他组成人员"
-        },
-        {
-          "start": 106,
-          "end": 115,
-          "text": "国家监察委员会主任"
-        },
-        {
-          "start": 120,
-          "end": 128,
-          "text": "最高人民法院院长"
-        },
-        {
-          "start": 133,
-          "end": 143,
-          "text": "最高人民检察院检察长"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "全国人民代表大会有权罢免下列人员：",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "1",
-          "quote": "（一）中华人民共和国主席、副主席；",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "1",
-          "quote": "（二）国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长；",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "1",
-          "quote": "（三）中央军事委员会主席和中央军事委员会其他组成人员；",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "1",
-          "quote": "（四）国家监察委员会主任；",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "1",
-          "quote": "（五）最高人民法院院长；",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "1",
-          "quote": "（六）最高人民检察院检察长。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 16,
-          "text": "全国人民代表大会有权罢免下列人员"
-        },
-        {
-          "start": 21,
-          "end": 30,
-          "text": "中华人民共和国主席"
-        },
-        {
-          "start": 31,
-          "end": 34,
-          "text": "副主席"
-        },
-        {
-          "start": 39,
-          "end": 44,
-          "text": "国务院总理"
-        },
-        {
-          "start": 45,
-          "end": 48,
-          "text": "副总理"
-        },
-        {
-          "start": 49,
-          "end": 53,
-          "text": "国务委员"
-        },
-        {
-          "start": 54,
-          "end": 58,
-          "text": "各部部长"
-        },
-        {
-          "start": 59,
-          "end": 65,
-          "text": "各委员会主任"
-        },
-        {
-          "start": 66,
-          "end": 69,
-          "text": "审计长"
-        },
-        {
-          "start": 70,
-          "end": 73,
-          "text": "秘书长"
-        },
-        {
-          "start": 78,
-          "end": 101,
-          "text": "中央军事委员会主席和中央军事委员会其他组成人员"
-        },
-        {
-          "start": 106,
-          "end": 115,
-          "text": "国家监察委员会主任"
-        },
-        {
-          "start": 120,
-          "end": 128,
-          "text": "最高人民法院院长"
-        },
-        {
-          "start": 133,
-          "end": 143,
-          "text": "最高人民检察院检察长"
-        }
-      ],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
       "mappedTermsPresentButUnchecked": 0,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "全国人民代表大会有权罢免下列人员："
-        },
-        {
-          "path": "1",
-          "quote": "（一）中华人民共和国主席、副主席；"
-        },
-        {
-          "path": "1",
-          "quote": "（二）国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长；"
-        },
-        {
-          "path": "1",
-          "quote": "（三）中央军事委员会主席和中央军事委员会其他组成人员；"
-        },
-        {
-          "path": "1",
-          "quote": "（四）国家监察委员会主任；"
-        },
-        {
-          "path": "1",
-          "quote": "（五）最高人民法院院长；"
-        },
-        {
-          "path": "1",
-          "quote": "（六）最高人民检察院检察长。"
-        }
-      ]
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -3342,63 +2348,26 @@
       ],
       "status": "partial",
       "material": 94,
-      "mapped": 5,
-      "extracted": 0,
+      "mapped": 94,
+      "extracted": 67,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 6,
-          "end": 41,
-          "text": "由全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表提议"
-        },
-        {
-          "start": 42,
-          "end": 69,
-          "text": "并由全国人民代表大会以全体代表的三分之二以上的多数通过"
-        },
-        {
-          "start": 71,
-          "end": 98,
-          "text": "法律和其他议案由全国人民代表大会以全体代表的过半数通过"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "2",
-          "quote": "法律和其他议案由全国人民代表大会以全体代表的过半数通过。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 5,
-          "text": "宪法的修改"
-        },
-        {
-          "start": 6,
-          "end": 41,
-          "text": "由全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表提议"
-        },
         {
           "start": 42,
           "end": 69,
           "text": "并由全国人民代表大会以全体代表的三分之二以上的多数通过"
-        },
-        {
-          "start": 71,
-          "end": 98,
-          "text": "法律和其他议案由全国人民代表大会以全体代表的过半数通过"
         }
       ],
       "normExtractionReview": [
         {
           "path": "1",
-          "sourceTerm": "宪法的修改",
-          "start": 0,
-          "end": 5,
+          "sourceTerm": "并由全国人民代表大会以全体代表的三分之二以上的多数通过",
+          "start": 42,
+          "end": 69,
           "quote": "宪法的修改，由全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表提议，并由全国人民代表大会以全体代表的三分之二以上的多数通过。",
           "structuredFields": {
             "amt": "五分之一以上",
@@ -3416,16 +2385,7 @@
         }
       ],
       "mappedTermsPresentButUnchecked": 0,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "宪法的修改，由全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表提议，并由全国人民代表大会以全体代表的三分之二以上的多数通过。"
-        },
-        {
-          "path": "2",
-          "quote": "法律和其他议案由全国人民代表大会以全体代表的过半数通过。"
-        }
-      ]
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -4411,46 +3371,19 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.MotionsAndQuestions"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 75,
-      "mapped": 27,
-      "extracted": 0,
+      "mapped": 75,
+      "extracted": 75,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 10,
-          "end": 11,
-          "text": "和"
-        },
-        {
-          "start": 29,
-          "end": 76,
-          "text": "有权依照法律规定的程序分别提出属于全国人民代表大会和全国人民代表大会常务委员会职权范围内的议案"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 28,
-          "text": "全国人民代表大会代表和全国人民代表大会常务委员会组成人员"
-        },
-        {
-          "start": 29,
-          "end": 76,
-          "text": "有权依照法律规定的程序分别提出属于全国人民代表大会和全国人民代表大会常务委员会职权范围内的议案"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 2,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "全国人民代表大会代表和全国人民代表大会常务委员会组成人员，有权依照法律规定的程序分别提出属于全国人民代表大会和全国人民代表大会常务委员会职权范围内的议案。"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -4462,86 +3395,19 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.MotionsAndQuestions"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 94,
-      "mapped": 14,
-      "extracted": 0,
+      "mapped": 94,
+      "extracted": 94,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 23,
-          "text": "全国人民代表大会代表在全国人民代表大会开会期间"
-        },
-        {
-          "start": 24,
-          "end": 51,
-          "text": "全国人民代表大会常务委员会组成人员在常务委员会开会期间"
-        },
-        {
-          "start": 52,
-          "end": 66,
-          "text": "有权依照法律规定的程序提出对"
-        },
-        {
-          "start": 81,
-          "end": 85,
-          "text": "的质询案"
-        },
-        {
-          "start": 86,
-          "end": 98,
-          "text": "受质询的机关必须负责答复"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "受质询的机关必须负责答复。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 23,
-          "text": "全国人民代表大会代表在全国人民代表大会开会期间"
-        },
-        {
-          "start": 24,
-          "end": 51,
-          "text": "全国人民代表大会常务委员会组成人员在常务委员会开会期间"
-        },
-        {
-          "start": 52,
-          "end": 76,
-          "text": "有权依照法律规定的程序提出对国务院或者国务院各部"
-        },
-        {
-          "start": 77,
-          "end": 85,
-          "text": "各委员会的质询案"
-        },
-        {
-          "start": 86,
-          "end": 98,
-          "text": "受质询的机关必须负责答复"
-        }
-      ],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 3,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "全国人民代表大会代表在全国人民代表大会开会期间，全国人民代表大会常务委员会组成人员在常务委员会开会期间，有权依照法律规定的程序提出对国务院或者国务院各部、各委员会的质询案。"
-        },
-        {
-          "path": "1",
-          "quote": "受质询的机关必须负责答复。"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -5925,7 +4791,7 @@
     }
   ],
   "summary": {
-    "covered": 54,
+    "covered": 62,
     "total": 23249,
     "observedConclusions": 96
   }

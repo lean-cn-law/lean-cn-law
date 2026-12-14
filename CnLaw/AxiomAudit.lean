@@ -7530,6 +7530,8 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
 #print axioms CnLaw.Semantics.Constitution.Congress.mayExtendTerm_iff
 #print axioms CnLaw.Semantics.Constitution.Congress.proposalGround_iff
+-- CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.LegislativePowers
+#print axioms CnLaw.Semantics.Constitution.LegislativePowers.adoptedByVote_matches_threshold
 -- CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers
 #print axioms CnLaw.Semantics.Constitution.ListedPowers.actionUniverse_complete
 -- CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
