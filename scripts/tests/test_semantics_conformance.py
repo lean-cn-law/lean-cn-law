@@ -1147,6 +1147,29 @@ end MappingReuseFixture
         self.assertEqual([x["terms"] for x in cases["v2"]["mappedText"]],[["registered name"]])
         self.assertEqual([x["terms"] for x in cases["v3"]["mappedText"]],[["new name"]])
 
+    def test_mapping_default_proofs_reject_missing_and_duplicate_terms(self):
+        fixture = """
+namespace MappingProofFixture
+@[legal_model] def model : LegalModel (List Nat) :=
+  ⟨{ source := ⟨⟨.pending "fixture" "Fixture", "v1", 1, "1"⟩, "first second"⟩,
+     methods := [.literal], conclusion := "two values", scopeNote := "fixture" }, [1,2]⟩
+@[legal_model] def mapping : LegalModel.EnumerationMapping model :=
+  { entries := [("first",[1]),("second",[2])] }
+end MappingProofFixture
+"""
+        self.assertEqual(self.audit(fixture, discover=True).returncode, 0)
+        for replacement, field in (
+            ('[("first",[1])]', "complete"),
+            ('[("first",[1]),("first",[2])]', "distinctTerms"),
+            ('[("first",[1]),("second",[1])]', "distinctValues"),
+            ('[("",[1]),("second",[2])]', "termsPresent"),
+        ):
+            with self.subTest(field=field):
+                invalid = fixture.replace('[("first",[1]),("second",[2])]', replacement)
+                with self.assertRaises(subprocess.CalledProcessError) as failed:
+                    self.audit(invalid, discover=True)
+                self.assertIn(field, failed.exception.stdout + failed.exception.stderr)
+
     def test_identical_version_cases_must_use_retained(self):
         fixture = """
 namespace RedundantCaseFixture

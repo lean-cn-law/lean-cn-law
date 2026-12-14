@@ -372,10 +372,10 @@ def Versioned.expectedAt [DecidableEq β] (v : Versioned β α)
 这不声称原文解释已经获得审定；同义词、未列项和开放列举须另有解释。 -/
 structure EnumerationMapping (model : LegalModel (List α)) where
   entries : List (String × List α)
-  termsPresent : entries.all (fun e => !(e.1 == "") && !e.2.isEmpty) = true
-  distinctTerms : (entries.map Prod.fst).Nodup
-  distinctValues : (entries.flatMap Prod.snd).Nodup
-  complete : (entries.flatMap Prod.snd).Perm model.expected
+  termsPresent : entries.all (fun e => !(e.1 == "") && !e.2.isEmpty) = true := by decide
+  distinctTerms : (entries.map Prod.fst).Nodup := by decide
+  distinctValues : (entries.flatMap Prod.snd).Nodup := by decide
+  complete : (entries.flatMap Prod.snd).Perm model.expected := by decide
 
 /-- 相同的解释集合可复用映射表；新版引句仍须独立核验词组是否存在。 -/
 def EnumerationMapping.rebind {model target : LegalModel (List α)}
