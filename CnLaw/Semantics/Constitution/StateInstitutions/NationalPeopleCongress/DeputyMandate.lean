@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Shared.ActionManners
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
@@ -121,6 +122,67 @@ example : ∀ (d : Duty) (deputy activity : FactStatus),
         .contactPeople | .hearViewsAndRequests | .conveyViewsAndRequests | .striveToServe => deputy := by
   intro d deputy activity
   cases d <;> cases deputy <;> cases activity <;> decide
+
+/-! ### 程度与方式不能由一般动作代替
+模范遵法、密切联系、努力服务分别记录。这里不为“模范”“密切”“努力”
+编造次数或效果保证。保密是否也受“模范地”修饰未在本接口裁定，需另行解释审阅。
+-/
+open CnLaw.Semantics.Shared.ActionManners
+
+@[legal_model] def secondParagraphManners : CnLaw.LegalModel (List (Duty × Manner)) :=
+  ⟨{ deputyDutiesSecond.reading with
+      conclusion := "联系选举单位及人民要求密切，服务要求努力，不从一次联系或服务结果自动推出。"
+      scopeNote := "程度认定须有具体适用依据与事实；努力不等于保证任何请求均获满足。" },
+    [(.contactElectingUnit,.closeContact),(.contactPeople,.closeContact),(.striveToServe,.effort)]⟩
+
+@[legal_model] def secondParagraphMannersMapping : CnLaw.LegalModel.EnumerationMapping secondParagraphManners :=
+  { entries := [("同原选举单位和人民保持密切的联系",[(.contactElectingUnit,.closeContact),(.contactPeople,.closeContact)]),
+      ("努力为人民服务",[(.striveToServe,.effort)])] }
+
+@[norm_projection] def secondParagraphMannersProjection : CnLaw.LegalModel.EnumerationProjection secondParagraphManners :=
+  { relation := .duty,actor := "全国人民代表大会代表",prerequisites := []
+    decode := fun text => do
+      let [contact,_,service] := text.splitOn "，" | none
+      let a ← secondParagraphMannersMapping.decode contact
+      let b ← secondParagraphMannersMapping.decode service
+      return a ++ b
+    auditModelOmissions := true }
+
+@[legal_model] def exemplaryCompliance : CnLaw.LegalModel
+    (List (CnLaw.Semantics.Shared.ActionVocabulary.Action × Manner)) :=
+  ⟨{ deputyDutiesFirst.reading with
+      conclusion := "模范地遵守具有超过仅列一般遵法动作的方式要求。"
+      scopeNote := "只记录直接修饰遵法这一共同部分；是否同时修饰保密待解释，不作否定判断。" },
+    [(.comply,.exemplary)]⟩
+
+@[legal_model] def exemplaryComplianceMapping : CnLaw.LegalModel.EnumerationMapping exemplaryCompliance :=
+  { entries := [("模范地遵守宪法和法律",[(.comply,.exemplary)])] }
+
+@[legal_model] def deputyMannerRule : CnLaw.LegalModel (Duty → Option (MannerRule CnLaw.Organization.FactStatus)) :=
+  ⟨{ deputyDutiesModelBinding.reading with
+      conclusion := "核验本接口明确登记的模范、密切及努力要求；不由动作存在推定方式认定。"
+      scopeNote := "未登记方式的义务保持未决，不表示原文没有任何限定；保密的模范作用域待审。"
+      externalFacts := ["同一代表、事项、适用标准及其模范／密切／努力程度的独立认定。"] },
+    fun
+      | .observeConstitutionAndLaw => some ⟨.comply,.exemplary,id⟩
+      | .contactElectingUnit | .contactPeople => some ⟨.contact,.closeContact,id⟩
+      | .striveToServe => some ⟨.serve,.effort,id⟩
+      | _ => none⟩
+
+@[legal_model] def deputyMannerSatisfied (duty : Duty) (deputy activity judgment : FactStatus) : FactStatus :=
+  match deputyMannerRule.expected duty with
+  | none => .undetermined
+  | some rule => qualify (some rule) rule.action rule.qualifier (dutyApplies duty deputy activity) judgment
+
+@[legal_model] def deputyMannerSatisfiedBinding :
+    CnLaw.LegalModel (Duty → FactStatus → FactStatus → FactStatus → FactStatus) :=
+  ⟨deputyMannerRule.reading,deputyMannerSatisfied⟩
+
+/-- 一项一般性质核验三类第二款义务；活动范围不被误加进来，程度缺证不自动成立。 -/
+example (duty : Duty) (selected : duty = .contactElectingUnit ∨ duty = .contactPeople ∨ duty = .striveToServe)
+    (deputy activity judgment : FactStatus) :
+    deputyMannerSatisfied duty deputy activity judgment = deputy.and judgment := by
+  rcases selected with rfl | rfl | rfl <;> cases deputy <;> cases activity <;> cases judgment <;> rfl
 
 /-! ## 第77条：原选举单位监督及依法罢免 -/
 

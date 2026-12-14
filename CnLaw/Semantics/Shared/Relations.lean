@@ -24,6 +24,7 @@ def assessRelation (direction : Direction) (relation : Actor → Actor → FactS
   | .oneWay => relation a b
   | .mutual => (relation a b).and (relation b a)
 
+@[legal_auxiliary "纯三态关系合取性质，不声明法定义务"]
 theorem mutual_established_iff (relation : Actor → Actor → FactStatus) (a b : Actor) :
     assessRelation .mutual relation a b = .established ↔
       relation a b = .established ∧ relation b a = .established :=

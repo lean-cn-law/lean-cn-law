@@ -1,5 +1,6 @@
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPowers
 import CnLaw.Semantics.Shared.PublicAffairs
+import CnLaw.Semantics.Shared.ActionManners
 
 /-!
 # 民族自治机关的财政、经济及文化事业（宪法第117—119条）
@@ -248,6 +249,99 @@ open CnLaw.Semantics.Constitution.LocalOrgans
 @[legal_model] def cultureFieldAuthorityBinding : LegalModel
     (Unit → OrgType → CnLaw.Semantics.Shared.PublicAffairs.Field → FactStatus → FactStatus) :=
   ⟨cultureFieldFunctions.reading,cultureFieldAuthority⟩
+
+/-! ### “自主地”的管理决定归属
+这是自主安排的一项必要方面，不推出不受法律约束、无需一切审批或排除监督。
+“决定归属机关”与实际承办或签字人员不同，合法代理的依据另核。
+-/
+
+@[legal_model] def autonomousManagementRule : LegalModel
+    (CnLaw.Semantics.Shared.ActionManners.MannerRule (OrgId × Option OrgId)) :=
+  ⟨{ cultureBinding.reading with
+      conclusion := "自主管理中的决定归属于该自治机关；不能从主题相同推出别的机关可代为决定。"
+      scopeNote := "只核验这一必要方面；不裁定所有监督、审批或代理规则，亦不把自主等同自由。"
+      externalFacts := ["同一案件的实际自治机关身份、事项属地与决定归属机关。"] },
+    ⟨.manage,.autonomous,CnLaw.Semantics.Shared.ActionManners.ownerMatches⟩⟩
+
+@[legal_model] def autonomousManagementManner : LegalModel
+    (List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Semantics.Shared.ActionManners.Manner)) :=
+  ⟨autonomousManagementRule.reading,[(.manage,.autonomous)]⟩
+
+@[legal_model] def autonomousManagementMannerMapping : LegalModel.EnumerationMapping autonomousManagementManner :=
+  { entries := [("自主地管理本地方的",[(.manage,.autonomous)])] }
+
+@[norm_projection] def autonomousManagementMannerProjection : LegalModel.EnumerationProjection autonomousManagementManner :=
+  { relation := .authority,actor := "民族自治地方的自治机关",prerequisites := []
+    decode := fun text => do
+      guard (text.startsWith "自主地管理本地方的")
+      autonomousManagementMannerMapping.decode "自主地管理本地方的" }
+
+@[legal_model] def cultureAutonomousManagement (area : Unit) (kind : OrgType)
+    (field : CnLaw.Semantics.Shared.PublicAffairs.Field) (localScope actualRole : FactStatus)
+    (facts : OrgId × Option OrgId) : FactStatus :=
+  CnLaw.Semantics.Shared.ActionManners.qualify (some autonomousManagementRule.expected) .manage .autonomous
+    ((cultureFieldAuthority area kind field localScope).and actualRole) facts
+
+@[legal_model] def cultureAutonomousManagementBinding : LegalModel
+    (Unit → OrgType → CnLaw.Semantics.Shared.PublicAffairs.Field → FactStatus → FactStatus →
+      (OrgId × Option OrgId) → FactStatus) :=
+  ⟨autonomousManagementRule.reading,cultureAutonomousManagement⟩
+
+/-- 第117条复用纯身份核对，但依本款自己的财政归属与自主安排解释绑定。
+本接口只查复合事项决定归属这一必要方面；`.manage` 是本地事项的粗粒度标签，
+不证明原文“安排”“使用”与“管理”同义，也不替代分别建模其行为内容。 -/
+@[legal_model] def revenueAutonomyRule : LegalModel
+    (CnLaw.Semantics.Shared.ActionManners.MannerRule (OrgId × Option OrgId)) :=
+  ⟨{ revenueBinding.reading with
+      conclusion := "本款财政管理中的自主安排，以决定归属于该自治机关为必要方面。"
+      scopeNote := "仍须依国家财政体制属于本地方；不排除其他法律上的监督或程序。"
+      externalFacts := ["同一事项的实际自治机关、财政归属及决定归属机关须另证。"] },
+    ⟨.manage,.autonomous,CnLaw.Semantics.Shared.ActionManners.ownerMatches⟩⟩
+
+@[legal_model] def revenueAutonomy (area : Unit) (kind : OrgType)
+    (belongsLocally actualRole : FactStatus) (facts : OrgId × Option OrgId) : FactStatus :=
+  CnLaw.Semantics.Shared.ActionManners.qualify (some revenueAutonomyRule.expected) .manage .autonomous
+    ((revenueUse area kind belongsLocally).and actualRole) facts
+
+@[legal_model] def revenueAutonomyBinding :
+    LegalModel (Unit → OrgType → FactStatus → FactStatus → (OrgId × Option OrgId) → FactStatus) :=
+  ⟨revenueAutonomyRule.reading,revenueAutonomy⟩
+
+/-- 第118条自己的国家计划与地方性前提不因“自主”而消失。
+这里仅复用安排和管理事项的决定归属核验，不把两种动作压成已证明的同义词。 -/
+@[legal_model] def economyAutonomyRule : LegalModel
+    (CnLaw.Semantics.Shared.ActionManners.MannerRule (OrgId × Option OrgId)) :=
+  ⟨{ economyBinding.reading with
+      conclusion := "地方性经济建设的自主安排管理，保留国家计划指导及决定归属。"
+      scopeNote := "本条不是不受国家计划约束的自由，也不判定其他审批制度。"
+      externalFacts := ["国家计划适用、本地方经济事项、实际自治机关及决定归属须另证。"] },
+    ⟨.manage,.autonomous,CnLaw.Semantics.Shared.ActionManners.ownerMatches⟩⟩
+
+@[legal_model] def economyAutonomy (area : Unit) (kind : OrgType)
+    (nationalPlan localMatter actualRole : FactStatus) (facts : OrgId × Option OrgId) : FactStatus :=
+  CnLaw.Semantics.Shared.ActionManners.qualify (some economyAutonomyRule.expected) .manage .autonomous
+    ((economyAuthority area kind nationalPlan localMatter).and actualRole) facts
+
+@[legal_model] def economyAutonomyBinding : LegalModel
+    (Unit → OrgType → FactStatus → FactStatus → FactStatus → (OrgId × Option OrgId) → FactStatus) :=
+  ⟨economyAutonomyRule.reading,economyAutonomy⟩
+
+/-- 决定归属已核实，也不能删去属地或实际机关资格条件。 -/
+example (actor : OrgId) (localScope actualRole : FactStatus) :
+    cultureAutonomousManagement .autonomousCounty localGovernmentType .health
+      localScope actualRole (actor,some actor) = localScope.and actualRole := by
+  have scopeResult : cultureFieldAuthority .autonomousCounty localGovernmentType .health localScope = localScope := by
+    cases localScope <;> decide
+  unfold cultureAutonomousManagement
+  rw [scopeResult]
+  dsimp only [autonomousManagementRule]
+  rw [CnLaw.Semantics.Shared.ActionManners.matched_rule]
+  simp [CnLaw.Semantics.Shared.ActionManners.ownerMatches,FactStatus.ofBool,FactStatus.and_established]
+
+/-- 没有决定归属证据时不能从一般管理权限推出本次自主安排已经证实。 -/
+example (actor : OrgId) :
+    cultureAutonomousManagement .autonomousCounty localGovernmentType .health
+      .established .established (actor,none) = .undetermined := rfl
 
 example : economyAuthority .autonomousCounty localGovernmentType .undetermined .established = .undetermined ∧
     considerInterests .autonomousCounty .established .negated .established .negated = .negated ∧

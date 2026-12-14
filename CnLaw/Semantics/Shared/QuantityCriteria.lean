@@ -66,23 +66,28 @@ def reportedQuantity (sample : QuantitySample) (finding : Option QuantityFinding
   | none => .undetermined
   | some assessed => if assessed.sample = sample then assessed.result else .undetermined
 
+@[legal_auxiliary "通用数量组合的性质，不选择法定标准或认定事实"]
 theorem reportedQuantity_mismatched (sample : QuantitySample) (finding : QuantityFinding)
     (different : finding.sample ≠ sample) :
     reportedQuantity sample (some finding) = .undetermined := by
   by_cases empty : sample.caseKey.isEmpty = true <;> simp [reportedQuantity,empty,different]
 
+@[legal_auxiliary "通用数量组合的性质，不选择法定标准或认定事实"]
 theorem assessQuantity_missing (sample : QuantitySample) (facts : Facts) :
     assessQuantity none sample facts = .undetermined := rfl
 
+@[legal_auxiliary "通用数量组合的性质，不选择法定标准或认定事实"]
 theorem assessQuantity_mismatch (c : QuantityCriterion Facts) (sample : QuantitySample)
     (facts : Facts) (h : sample.unit ≠ c.unit ∨ sample.basis ≠ c.basis) :
     assessQuantity (some c) sample facts = .undetermined := by
   rcases h with h | h <;> simp [assessQuantity,h]
 
+@[legal_auxiliary "通用数量组合的性质，不选择法定标准或认定事实"]
 theorem assessQuantity_exact (b : Bound) (amount : Nat) (caseKey : String) (facts : Facts) :
     assessQuantity (some (.exact b)) ⟨amount,b.unit,b.basis,caseKey⟩ facts = .ofBool (b.holds amount) := by
   simp [assessQuantity,QuantityCriterion.unit,QuantityCriterion.basis]
 
+@[legal_auxiliary "通用数量组合的性质，不选择法定标准或认定事实"]
 theorem assessQuantity_qualitative (u : Unit) (b : Basis)
     (assess : QuantitySample → Facts → FactStatus) (amount : Nat) (caseKey : String) (facts : Facts) :
     assessQuantity (some (.qualitative u b assess)) ⟨amount,u,b,caseKey⟩ facts = assess ⟨amount,u,b,caseKey⟩ facts := by
