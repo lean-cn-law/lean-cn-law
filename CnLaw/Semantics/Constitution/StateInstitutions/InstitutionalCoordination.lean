@@ -62,6 +62,51 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     LegalModel (OrgType → OrgType → Action → FactStatus → FactStatus → FactStatus) :=
   ⟨supervisionDuties.reading,supervisionCoordination⟩
 
+/-- 监察机关是法定案件协调主体；国家级与地方身份由实际档案核实。 -/
+@[legal_model] def supervisionCaseActor : LegalModel (List OrgType) :=
+  ⟨supervisionPartners.reading,[supervisionType]⟩
+
+@[legal_model] def supervisionCaseActorMapping : LegalModel.EnumerationMapping supervisionCaseActor :=
+  ⟨[("监察机关",[supervisionType])],by decide,by decide,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def supervisionCaseActorRefs : OrganizationReferences supervisionCaseActorMapping :=
+  ⟨fun id => some (.organizationType id)⟩
+
+@[norm_projection] def supervisionCaseActorProjection : LegalModel.EnumerationProjection supervisionCaseActor :=
+  { relation := .duty, paragraphRelations := [.duty],
+    focus := .subject "办理职务违法和职务犯罪案件，应当与审判机关、检察机关、执法部门互相配合，互相制约"
+    prerequisites := ["办理职务违法和职务犯罪案件"], decode := supervisionCaseActorMapping.decode }
+
+@[legal_model, legal_non_action] inductive SupervisionCaseScope where
+  | dutyViolation | dutyCrime deriving DecidableEq
+
+@[legal_model] def supervisionCaseScope : LegalModel (List SupervisionCaseScope) :=
+  ⟨supervisionPartners.reading,[.dutyViolation,.dutyCrime]⟩
+
+@[legal_model] def supervisionCaseScopeMapping : LegalModel.EnumerationMapping supervisionCaseScope :=
+  ⟨[("办理职务违法和职务犯罪案件",[.dutyViolation,.dutyCrime])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def supervisionCaseScopeProjection : LegalModel.EnumerationProjection supervisionCaseScope :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "监察机关",
+    prerequisites := ["办理职务违法和职务犯罪案件"], decode := fun text => do
+      let scope ← text.dropSuffix? "，应当与审判机关、检察机关、执法部门互相配合，互相制约"
+      supervisionCaseScopeMapping.decode scope.toString, auditModelOmissions := true }
+
+/-- “应当与”连接双方的配合、制约义务和三类对象，不是可自行选择履行的权能。 -/
+@[legal_model] def supervisionRequiredPartners : LegalModel (List OrgType) :=
+  ⟨supervisionPartners.reading,supervisionPartners.expected⟩
+
+@[legal_model] def supervisionRequiredPartnersMapping : LegalModel.EnumerationMapping supervisionRequiredPartners :=
+  ⟨[("应当与审判机关、检察机关、执法部门",[peopleCourtType,peopleProcuratorateType,lawEnforcementType])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def supervisionRequiredPartnersProjection : LegalModel.EnumerationProjection supervisionRequiredPartners :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "监察机关"
+    prerequisites := ["办理职务违法和职务犯罪案件"], decode := fun text => do
+      let tail ← text.dropPrefix? "办理职务违法和职务犯罪案件，"
+      let targets ← tail.toString.dropSuffix? "互相配合，互相制约"
+      supervisionRequiredPartnersMapping.decode targets.toString }
+
 /-! ## 第140条：办理刑事案件的三类机关及职责 -/
 
 @[legal_model] def criminalCaseActors : LegalModel (List OrgType) :=

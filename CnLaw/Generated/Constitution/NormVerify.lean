@@ -33,6 +33,7 @@ import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
+import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization
 import CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination
 import CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures
@@ -79,23 +80,23 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.13","（十三）根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel","CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[22,33],[34,37],[38,45],[46,54],[59,77]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",137,0,"1","最高人民检察院是最高检察机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,7]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",137,0,"1","最高人民检察院是最高检察机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations","CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[0,14]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",91,0,"1","国务院设立审计机关，对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations","CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork","CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"],"spans":[[5,9],[11,17],[18,24],[25,29],[31,40],[41,47],[48,52]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",129,0,"1","中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[16,24],[25,29],[30,36]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",129,0,"1","中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,15],[16,36]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",134,0,"1","中华人民共和国人民检察院是国家的法律监督机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,22]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",123,0,"1","中华人民共和国各级监察委员会是国家的监察机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,22]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",135,0,"1","中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[17,26],[27,32],[33,40]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",135,0,"1","中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,16],[17,40]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",132,0,"1","最高人民法院是最高审判机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,6]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",132,0,"1","最高人民法院是最高审判机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations","CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[0,13]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",93,0,"1","中华人民共和国中央军事委员会领导全国武装力量。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission","CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions","CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,14]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",127,0,"2","监察机关办理职务违法和职务犯罪案件，应当与审判机关、检察机关、执法部门互相配合，互相制约。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination","CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[21,25],[26,30],[31,39],[40,44]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",127,0,"2","监察机关办理职务违法和职务犯罪案件，应当与审判机关、检察机关、执法部门互相配合，互相制约。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination","CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,17],[18,39],[40,44]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",128,0,"1","中华人民共和国人民法院是国家的审判机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,19]],"unmappedClauses":[]}
 
@@ -107,9 +108,9 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.12","（十二）根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel","CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[20,29],[30,33],[34,41],[42,48]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",125,0,"1","中华人民共和国国家监察委员会是最高监察机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,14]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",125,0,"1","中华人民共和国国家监察委员会是最高监察机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations","CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[0,21]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",124,0,"1","中华人民共和国设立国家监察委员会和地方各级监察委员会。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations","CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions"],"spans":[[9,16],[17,26]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",124,0,"1","中华人民共和国设立国家监察委员会和地方各级监察委员会。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations","CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions"],"spans":[[0,26]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",95,0,"1","省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[0,1],[2,5],[6,7],[8,9],[10,13],[14,15],[16,19],[20,21]],"unmappedClauses":[]}
 
@@ -169,17 +170,39 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",81,0,"1","中华人民共和国主席代表中华人民共和国，进行国事活动，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions","CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[9,18],[19,25],[26,32],[52,63],[64,82]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",126,0,"1","国家监察委员会对全国人民代表大会和全国人民代表大会常务委员会负责。地方各级监察委员会对产生它的国家权力机关和上一级监察委员会负责。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[8,16],[17,30],[43,53],[54,62]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",137,0,"2","最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions","CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[0,29],[30,49]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",138,0,"1","最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责。地方各级人民检察院对产生它的国家权力机关和上级人民检察院负责。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[8,16],[17,30]],"unmappedClauses":[{"start":33,"end":63,"text":"地方各级人民检察院对产生它的国家权力机关和上级人民检察院负责","mapped":0,"total":30,"ambiguous":false}]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",126,0,"1","国家监察委员会对全国人民代表大会和全国人民代表大会常务委员会负责。地方各级监察委员会对产生它的国家权力机关和上一级监察委员会负责。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[0,32],[33,64]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",133,0,"1","最高人民法院对全国人民代表大会和全国人民代表大会常务委员会负责。地方各级人民法院对产生它的国家权力机关负责。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[7,15],[16,29]],"unmappedClauses":[{"start":32,"end":53,"text":"地方各级人民法院对产生它的国家权力机关负责","mapped":0,"total":21,"ambiguous":false}]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",125,0,"2","国家监察委员会领导地方各级监察委员会的工作，上级监察委员会领导下级监察委员会的工作。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[0,21],[22,41]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",127,0,"1","监察委员会依照法律规定独立行使监察权，不受行政机关、社会团体和个人的干涉。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers"],"spans":[[21,25],[26,30],[31,33]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",138,0,"1","最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[0,32]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",131,0,"1","人民法院依照法律规定独立行使审判权，不受行政机关、社会团体和个人的干涉。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers"],"spans":[[20,24],[25,29],[30,32]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",137,0,"2","最高人民检察院领导地方各级人民检察院和专门人民检察院的工作"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[0,29]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",136,0,"1","人民检察院依照法律规定独立行使检察权，不受行政机关、社会团体和个人的干涉。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers"],"spans":[[21,25],[26,30],[31,33]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",138,0,"1","最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责。地方各级人民检察院对产生它的国家权力机关和上级人民检察院负责。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[0,32],[33,63]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",138,0,"1","地方各级人民检察院对产生它的国家权力机关和上级人民检察院负责。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[0,30]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",137,0,"2","上级人民检察院领导下级人民检察院的工作"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[0,19]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",132,0,"2","最高人民法院监督地方各级人民法院和专门人民法院的审判工作，上级人民法院监督下级人民法院的审判工作。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[0,28],[29,48]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",133,0,"1","最高人民法院对全国人民代表大会和全国人民代表大会常务委员会负责。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[0,31]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",133,0,"1","最高人民法院对全国人民代表大会和全国人民代表大会常务委员会负责。地方各级人民法院对产生它的国家权力机关负责。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[0,31],[32,53]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",133,0,"1","地方各级人民法院对产生它的国家权力机关负责。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[0,21]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",127,0,"1","监察委员会依照法律规定独立行使监察权，不受行政机关、社会团体和个人的干涉。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers"],"spans":[[0,18],[19,36]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",131,0,"1","人民法院依照法律规定独立行使审判权，不受行政机关、社会团体和个人的干涉。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers"],"spans":[[0,17],[18,35]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",136,0,"1","不受行政机关、社会团体和个人的干涉。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers"],"spans":[[0,17]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",136,0,"1","人民检察院依照法律规定独立行使检察权，不受行政机关、社会团体和个人的干涉。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers"],"spans":[[0,18],[19,36]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",136,0,"1","人民检察院依照法律规定独立行使检察权"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers"],"spans":[[0,18]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",140,0,"1","互相配合，互相制约"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination"],"spans":[[0,4]],"unmappedClauses":[]}
 
@@ -201,11 +224,19 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",139,0,"1","人民法院和人民检察院对于不通晓当地通用的语言文字的诉讼参与人，应当为他们翻译。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures"],"spans":[[0,30],[31,38]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",124,0,"7","监察委员会的组织和职权由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure"],"spans":[[6,8],[9,11]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",124,0,"7","监察委员会的组织和职权由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure"],"spans":[[0,16]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",135,0,"3","人民检察院的组织由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure"],"spans":[[6,8]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",135,0,"2","连续任职不得超过两届。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure"],"spans":[[0,10]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",129,0,"3","人民法院的组织由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure"],"spans":[[5,7]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",135,0,"2","最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure"],"spans":[[0,29],[30,40]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",135,0,"3","人民检察院的组织由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure"],"spans":[[0,13]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",129,0,"2","最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure"],"spans":[[0,27],[28,38]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",129,0,"3","人民法院的组织由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure"],"spans":[[0,12]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",135,0,"2","最高人民检察院检察长每届任期同全国人民代表大会每届任期相同"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure"],"spans":[[0,29]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",114,0,"1","自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation"],"spans":[[0,5],[6,11],[12,32]],"unmappedClauses":[]}
 
@@ -447,7 +478,11 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",90,0,"1","国务院各部部长、各委员会主任负责本部门的工作；召集和主持部务会议或者委员会会议、委务会议，讨论决定本部门工作的重大问题。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork"],"spans":[[3,7],[8,14],[28,32],[34,39],[40,44]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",124,0,"6","监察委员会主任每届任期同本级人民代表大会每届任期相同。国家监察委员会主任连续任职不得超过两届。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions"],"spans":[[0,26],[27,46]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",124,0,"4","副主任若干人，"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions"],"spans":[[0,6]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",124,0,"2","监察委员会由下列人员组成："],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions"],"spans":[[0,12]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",124,0,"5","委员若干人。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions"],"spans":[[0,5]],"unmappedClauses":[]}
 
@@ -3944,12 +3979,164 @@ end
     CnLaw.Semantics.Constitution.CentralMilitaryCommission.compositionProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization","key":["cn_01_001","2018-03-11",137,0,"1","最高人民检察院是最高检察机关。","List CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.HighestInstitution","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.procuratorateHighestRole
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.procuratorateHighestRoleProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization","key":["cn_01_001","2018-03-11",132,0,"1","最高人民法院是最高审判机关。","List CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.HighestInstitution","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.courtHighestRole
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.courtHighestRoleProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization","key":["cn_01_001","2018-03-11",125,0,"2","国家监察委员会领导地方各级监察委员会的工作，上级监察委员会领导下级监察委员会的工作。","List CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.InstitutionalRelation","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.supervisionLeadership
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.supervisionLeadershipProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization","key":["cn_01_001","2018-03-11",138,0,"1","最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责。","List CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.AccountabilityRelation","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.procuratorateNationalResponsible
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.procuratorateNationalResponsibleProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization","key":["cn_01_001","2018-03-11",137,0,"2","最高人民检察院领导地方各级人民检察院和专门人民检察院的工作","List CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.InstitutionalRelation","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.procuratorateNationalLeadership
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.procuratorateNationalLeadershipProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization","key":["cn_01_001","2018-03-11",137,0,"1","最高人民检察院是最高检察机关。","List CnLaw.Organization.OrgId","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.procuratorateHighestActor
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.procuratorateHighestActorProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization","key":["cn_01_001","2018-03-11",132,0,"1","最高人民法院是最高审判机关。","List CnLaw.Organization.OrgId","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.courtHighestActor
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.courtHighestActorProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization","key":["cn_01_001","2018-03-11",138,0,"1","地方各级人民检察院对产生它的国家权力机关和上级人民检察院负责。","List CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.AccountabilityRelation","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.procuratorateLocalResponsible
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.procuratorateLocalResponsibleProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization","key":["cn_01_001","2018-03-11",137,0,"2","上级人民检察院领导下级人民检察院的工作","List CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.InstitutionalRelation","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.procuratorateUpperLeadership
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.procuratorateUpperLeadershipProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization","key":["cn_01_001","2018-03-11",126,0,"1","国家监察委员会对全国人民代表大会和全国人民代表大会常务委员会负责。地方各级监察委员会对产生它的国家权力机关和上一级监察委员会负责。","List CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.AccountabilityRelation","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.supervisionResponsibleRelations
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.supervisionResponsibleRelationsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization","key":["cn_01_001","2018-03-11",132,0,"2","最高人民法院监督地方各级人民法院和专门人民法院的审判工作，上级人民法院监督下级人民法院的审判工作。","List CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.InstitutionalRelation","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.courtLeadership
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.courtLeadershipProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization","key":["cn_01_001","2018-03-11",125,0,"1","中华人民共和国国家监察委员会是最高监察机关。","List CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.HighestInstitution","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.supervisionHighestRole
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.supervisionHighestRoleProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization","key":["cn_01_001","2018-03-11",133,0,"1","最高人民法院对全国人民代表大会和全国人民代表大会常务委员会负责。","List CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.AccountabilityRelation","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.courtNationalResponsible
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.courtNationalResponsibleProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization","key":["cn_01_001","2018-03-11",125,0,"1","中华人民共和国国家监察委员会是最高监察机关。","List CnLaw.Organization.OrgId","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.supervisionHighestActor
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.supervisionHighestActorProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization","key":["cn_01_001","2018-03-11",133,0,"1","地方各级人民法院对产生它的国家权力机关负责。","List CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.AccountabilityRelation","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.courtLocalResponsible
+    CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization.courtLocalResponsibleProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers","key":["cn_01_001","2018-03-11",131,0,"1","人民法院依照法律规定独立行使审判权，不受行政机关、社会团体和个人的干涉。","List CnLaw.Semantics.Constitution.IndependentPowers.IndependentAspect","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.IndependentPowers.courtIndependentAspects
+    CnLaw.Semantics.Constitution.IndependentPowers.courtIndependentAspectsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers","key":["cn_01_001","2018-03-11",127,0,"1","监察委员会依照法律规定独立行使监察权，不受行政机关、社会团体和个人的干涉。","List CnLaw.Semantics.Constitution.IndependentPowers.IndependentAspect","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.IndependentPowers.supervisionIndependentAspects
+    CnLaw.Semantics.Constitution.IndependentPowers.supervisionIndependentAspectsProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers","key":["cn_01_001","2018-03-11",127,0,"1","监察委员会依照法律规定独立行使监察权，不受行政机关、社会团体和个人的干涉。","List CnLaw.Semantics.Constitution.IndependentPowers.Interferer","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.IndependentPowers.supervisionInterference
     CnLaw.Semantics.Constitution.IndependentPowers.supervisionInterferenceProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers","key":["cn_01_001","2018-03-11",136,0,"1","不受行政机关、社会团体和个人的干涉。","List CnLaw.Semantics.Constitution.IndependentPowers.IndependentAspect","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.IndependentPowers.prosecutionProtection
+    CnLaw.Semantics.Constitution.IndependentPowers.prosecutionProtectionProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers","key":["cn_01_001","2018-03-11",136,0,"1","人民检察院依照法律规定独立行使检察权","List CnLaw.Semantics.Constitution.IndependentPowers.IndependentAspect","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.IndependentPowers.prosecutionExercise
+    CnLaw.Semantics.Constitution.IndependentPowers.prosecutionExerciseProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers","key":["cn_01_001","2018-03-11",131,0,"1","人民法院依照法律规定独立行使审判权，不受行政机关、社会团体和个人的干涉。","List CnLaw.Semantics.Constitution.IndependentPowers.Interferer","enumeration"]}
@@ -4008,6 +4195,22 @@ end
     CnLaw.Semantics.Constitution.InstitutionalCoordination.executionGoalsProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination","key":["cn_01_001","2018-03-11",127,0,"2","监察机关办理职务违法和职务犯罪案件，应当与审判机关、检察机关、执法部门互相配合，互相制约。","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.supervisionRequiredPartners
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.supervisionRequiredPartnersProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination","key":["cn_01_001","2018-03-11",127,0,"2","监察机关办理职务违法和职务犯罪案件，应当与审判机关、检察机关、执法部门互相配合，互相制约。","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.supervisionCaseActor
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.supervisionCaseActorProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination","key":["cn_01_001","2018-03-11",140,0,"1","人民法院、人民检察院和公安机关办理刑事案件，应当分工负责","List CnLaw.Semantics.Constitution.InstitutionalCoordination.CaseScope","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -4022,6 +4225,14 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.InstitutionalCoordination.constrainAction
     CnLaw.Semantics.Constitution.InstitutionalCoordination.constrainActionProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination","key":["cn_01_001","2018-03-11",127,0,"2","监察机关办理职务违法和职务犯罪案件，应当与审判机关、检察机关、执法部门互相配合，互相制约。","List CnLaw.Semantics.Constitution.InstitutionalCoordination.SupervisionCaseScope","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.supervisionCaseScope
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.supervisionCaseScopeProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination","key":["cn_01_001","2018-03-11",140,0,"1","人民法院、人民检察院和公安机关办理刑事案件，应当分工负责","List CnLaw.Semantics.Shared.ActionVocabulary.Action","enumeration"]}
@@ -4125,7 +4336,55 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.JudiciaryTenure.supervisionReserved
+    CnLaw.Semantics.Constitution.JudiciaryTenure.supervisionReservationRuleProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",124,0,"7","监察委员会的组织和职权由法律规定。","List CnLaw.Semantics.Constitution.JudiciaryTenure.ReservedMatter","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudiciaryTenure.supervisionReserved
     CnLaw.Semantics.Constitution.JudiciaryTenure.supervisionReservedProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",135,0,"2","连续任职不得超过两届。","List CnLaw.Semantics.Constitution.JudiciaryTenure.TenureRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorConsecutiveLimit
+    CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorConsecutiveLimitProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",129,0,"1","中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。","List CnLaw.Organization.OrgRef","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudiciaryTenure.courtEstablishedOrgans
+    CnLaw.Semantics.Constitution.JudiciaryTenure.courtEstablishedOrgansProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",129,0,"1","中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。","List CnLaw.Semantics.Shared.ActionVocabulary.Action","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudiciaryTenure.courtEstablishmentAction
+    CnLaw.Semantics.Constitution.JudiciaryTenure.courtEstablishmentActionProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",135,0,"1","中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。","List CnLaw.Semantics.Shared.ActionVocabulary.Action","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorEstablishmentAction
+    CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorEstablishmentActionProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",135,0,"3","人民检察院的组织由法律规定。","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorReservationActor
+    CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorReservationActorProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",135,0,"3","人民检察院的组织由法律规定。","List CnLaw.Semantics.Constitution.JudiciaryTenure.ReservedMatter","enumeration"]}
@@ -4136,12 +4395,68 @@ end
     CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorReservedProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",135,0,"3","人民检察院的组织由法律规定。","List CnLaw.Semantics.Constitution.JudiciaryTenure.ReservedMatter","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorReserved
+    CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorReservationRuleProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",124,0,"7","监察委员会的组织和职权由法律规定。","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudiciaryTenure.supervisionReservationActor
+    CnLaw.Semantics.Constitution.JudiciaryTenure.supervisionReservationActorProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",129,0,"3","人民法院的组织由法律规定。","List CnLaw.Semantics.Constitution.JudiciaryTenure.ReservedMatter","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudiciaryTenure.courtReserved
+    CnLaw.Semantics.Constitution.JudiciaryTenure.courtReservationRuleProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",129,0,"3","人民法院的组织由法律规定。","List CnLaw.Semantics.Constitution.JudiciaryTenure.ReservedMatter","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.JudiciaryTenure.courtReserved
     CnLaw.Semantics.Constitution.JudiciaryTenure.courtReservedProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",129,0,"2","最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。","List CnLaw.Semantics.Constitution.JudiciaryTenure.TenureRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudiciaryTenure.courtTenureRules
+    CnLaw.Semantics.Constitution.JudiciaryTenure.courtTenureRulesProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",129,0,"3","人民法院的组织由法律规定。","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudiciaryTenure.courtReservationActor
+    CnLaw.Semantics.Constitution.JudiciaryTenure.courtReservationActorProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",135,0,"2","最高人民检察院检察长每届任期同全国人民代表大会每届任期相同","List CnLaw.Semantics.Constitution.JudiciaryTenure.TenureRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorTermEquality
+    CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorTermEqualityProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",135,0,"1","中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。","List CnLaw.Organization.OrgRef","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorEstablishedOrgans
+    CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorEstablishedOrgansProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation","key":["cn_01_001","2018-03-11",114,0,"1","自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。","List CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.ExecutiveCriterion","enumeration"]}
@@ -5097,12 +5412,36 @@ end
     CnLaw.Semantics.Constitution.StateCouncil.councilStatusProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions","key":["cn_01_001","2018-03-11",124,0,"1","中华人民共和国设立国家监察委员会和地方各级监察委员会。","List CnLaw.Semantics.Constitution.SupervisionCommissions.Level","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionCommissions.supervisionLevels
+    CnLaw.Semantics.Constitution.SupervisionCommissions.supervisionEstablishmentLevelsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions","key":["cn_01_001","2018-03-11",124,0,"6","监察委员会主任每届任期同本级人民代表大会每届任期相同。国家监察委员会主任连续任职不得超过两届。","List CnLaw.Semantics.Constitution.SupervisionCommissions.DirectorTermRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionCommissions.directorTermRules
+    CnLaw.Semantics.Constitution.SupervisionCommissions.directorTermRulesProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions","key":["cn_01_001","2018-03-11",124,0,"4","副主任若干人，","List (CnLaw.Semantics.Constitution.SupervisionCommissions.Seat × Option Nat)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.SupervisionCommissions.deputySeat
     CnLaw.Semantics.Constitution.SupervisionCommissions.deputySeatProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions","key":["cn_01_001","2018-03-11",124,0,"2","监察委员会由下列人员组成：","List (CnLaw.Semantics.Constitution.SupervisionCommissions.Seat × Option Nat)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionCommissions.commissionComposition
+    CnLaw.Semantics.Constitution.SupervisionCommissions.commissionCompositionHeadingProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions","key":["cn_01_001","2018-03-11",124,0,"2","监察委员会由下列人员组成：","List (CnLaw.Semantics.Constitution.SupervisionCommissions.Seat × Option Nat)","enumeration"]}
@@ -5127,6 +5466,14 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.SupervisionCommissions.directorSeat
     CnLaw.Semantics.Constitution.SupervisionCommissions.directorSeatProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions","key":["cn_01_001","2018-03-11",124,0,"1","中华人民共和国设立国家监察委员会和地方各级监察委员会。","List CnLaw.Semantics.Shared.ActionVocabulary.Action","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.SupervisionCommissions.supervisionEstablishmentAction
+    CnLaw.Semantics.Constitution.SupervisionCommissions.supervisionEstablishmentActionProjection
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)

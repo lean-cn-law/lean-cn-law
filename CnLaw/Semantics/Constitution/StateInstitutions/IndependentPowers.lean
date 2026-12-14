@@ -201,6 +201,68 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 @[legal_model] def prosecutionInterferenceViolation : LegalModel (Interferer → FactStatus → FactStatus → FactStatus) :=
   ⟨prosecutionInterference.reading,interferenceViolation⟩
 
+/-! ## 依法独立行使的权力及禁止干涉的独立语义
+权力明确依照法律行使；不受干涉是对外部干涉的限制，不是脱离法律的授权。 -/
+
+@[legal_model, legal_non_action] inductive IndependentAspect where
+  | lawfulIndependentExercise (organ : OrgType) (work : SupervisionJudiciaryOrganization.Work)
+  | protectionFromInterference
+  deriving DecidableEq
+
+@[legal_model] def supervisionIndependentAspects : LegalModel (List IndependentAspect) :=
+  ⟨supervisionInterference.reading,[.lawfulIndependentExercise supervisionType .supervisoryWork,.protectionFromInterference]⟩
+
+@[legal_model] def supervisionIndependentAspectsMapping : LegalModel.EnumerationMapping supervisionIndependentAspects :=
+  ⟨[("监察委员会依照法律规定独立行使监察权",[.lawfulIndependentExercise supervisionType .supervisoryWork]),
+    ("不受行政机关、社会团体和个人的干涉",[.protectionFromInterference])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def supervisionIndependentAspectsProjection : LegalModel.EnumerationProjection supervisionIndependentAspects :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "监察委员会"
+    prerequisites := ["依照法律规定"], decode := fun text =>
+      LegalModel.decodeCoveredClauses "，" supervisionIndependentAspectsMapping.decode ("监察委员会" ++ text),
+    auditModelOmissions := true }
+
+@[legal_model] def courtIndependentAspects : LegalModel (List IndependentAspect) :=
+  ⟨courtInterference.reading,[.lawfulIndependentExercise peopleCourtType .trialWork,.protectionFromInterference]⟩
+
+@[legal_model] def courtIndependentAspectsMapping : LegalModel.EnumerationMapping courtIndependentAspects :=
+  ⟨[("人民法院依照法律规定独立行使审判权",[.lawfulIndependentExercise peopleCourtType .trialWork]),
+    ("不受行政机关、社会团体和个人的干涉",[.protectionFromInterference])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def courtIndependentAspectsProjection : LegalModel.EnumerationProjection courtIndependentAspects :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "人民法院"
+    prerequisites := ["依照法律规定"], decode := fun text =>
+      LegalModel.decodeCoveredClauses "，" courtIndependentAspectsMapping.decode ("人民法院" ++ text),
+    auditModelOmissions := true }
+
+@[legal_model] def prosecutionExercise : LegalModel (List IndependentAspect) :=
+  ⟨{ prosecutionInterference.reading with
+      source := constitutionFamily.source .amended2018 136 "1" "人民检察院依照法律规定独立行使检察权",
+      supporting := [] },[.lawfulIndependentExercise peopleProcuratorateType .procuratorialWork]⟩
+
+@[legal_model] def prosecutionExerciseMapping : LegalModel.EnumerationMapping prosecutionExercise :=
+  ⟨[("人民检察院依照法律规定独立行使检察权",[.lawfulIndependentExercise peopleProcuratorateType .procuratorialWork])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def prosecutionExerciseProjection : LegalModel.EnumerationProjection prosecutionExercise :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "人民检察院"
+    prerequisites := ["依照法律规定"], decode := fun text =>
+      prosecutionExerciseMapping.decode ("人民检察院" ++ text) }
+
+@[legal_model] def prosecutionProtection : LegalModel (List IndependentAspect) :=
+  ⟨{ prosecutionInterference.reading with
+      source := constitutionFamily.source .amended2018 136 "1" "不受行政机关、社会团体和个人的干涉。",
+      supporting := [⟨prosecutionExercise.reading.source,.relatedProvision,"独立依法行使检察权为受保护事项。 "⟩] },
+    [.protectionFromInterference]⟩
+
+@[legal_model] def prosecutionProtectionMapping : LegalModel.EnumerationMapping prosecutionProtection :=
+  ⟨[("不受行政机关、社会团体和个人的干涉",[.protectionFromInterference])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def prosecutionProtectionProjection : LegalModel.EnumerationProjection prosecutionProtection :=
+  { relation := .prohibition, paragraphRelations := [.prohibition], actor := "行政机关、社会团体和个人"
+    prerequisites := ["人民检察院依照法律规定独立行使检察权"], decode := fun text => do
+      guard (text == "不得干涉人民检察院依照法律规定独立行使检察权")
+      prosecutionProtectionMapping.decode "不受行政机关、社会团体和个人的干涉" }
+
 example : interferenceViolation .individual .established .established = .established ∧
     interferenceViolation .individual .undetermined .established = .undetermined := by decide
 

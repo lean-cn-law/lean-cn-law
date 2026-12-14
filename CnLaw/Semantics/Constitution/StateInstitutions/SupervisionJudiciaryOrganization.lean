@@ -1,4 +1,5 @@
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
+import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-!
 # 监察、审判、检察机关的组织关系（第125、126、132、133、137、138条）
@@ -125,5 +126,233 @@ example : nationalRelation supremeCourtOrgId localCourtType .procuratorialWork =
 example : nationalRelation supremeProcuratorateOrgId localProcuratorateType .procuratorialWork = some .superiorOf := by decide
 example : localAccountability localCourtType = [.creatingStatePowerOrgan] := by decide
 example : localAccountability localSupervisionType = [.creatingStatePowerOrgan,.superiorSupervision] := by decide
+
+/-! ## 现行条文具体机关地位、领导和负责关系的逐记录对照
+
+最高机关地位不等于任意行权；上、下级关系由实际机关及事项证据确认。
+国家级机关、地方机关类别与相对层级角色分别保留。 -/
+open CnLaw.Semantics.Shared.ActionVocabulary (Action)
+
+@[legal_model, legal_non_action] inductive InstitutionalRelation where
+  | national (principal : OrgId) (target : OrgType) (kind : OrgRelationKind) (work : Work)
+  | hierarchy (category : OrgType) (kind : OrgRelationKind) (work : Work)
+  deriving DecidableEq
+
+/-- 层级关系须外部确认，上级机关对下级机关的事项关系并非由名称推定。 -/
+@[legal_model] def hierarchicalRelation (category : OrgType) (work : Work) (actualHierarchy : FactStatus) :
+    Option OrgRelationKind :=
+  if actualHierarchy != .established then none else
+  match work with
+  | .supervisoryWork => if category == supervisionType then some .superiorOf else none
+  | .trialWork => if category == peopleCourtType then some .supervises else none
+  | .procuratorialWork => if category == peopleProcuratorateType then some .superiorOf else none
+
+@[legal_model] def hierarchicalRelationBinding : LegalModel (OrgType → Work → FactStatus → Option OrgRelationKind) :=
+  ⟨nationalRelationBinding.reading,hierarchicalRelation⟩
+
+@[legal_model, legal_non_action] inductive HighestInstitution where
+  | highestFor (institution : OrgId) (work : Work)
+  deriving DecidableEq
+
+@[legal_model] def supervisionHighestRole : LegalModel (List HighestInstitution) :=
+  ⟨nationalSupervisionCommissionIdentity.reading,[.highestFor nationalSupervisionCommissionOrgId .supervisoryWork]⟩
+
+@[legal_model] def supervisionHighestRoleMapping : LegalModel.EnumerationMapping supervisionHighestRole :=
+  ⟨[("是最高监察机关",[.highestFor nationalSupervisionCommissionOrgId .supervisoryWork])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def supervisionHighestRoleProjection : LegalModel.EnumerationProjection supervisionHighestRole :=
+  { relation := .composition, paragraphRelations := [.composition], actor := "中华人民共和国国家监察委员会"
+    prerequisites := [], decode := supervisionHighestRoleMapping.decode }
+
+@[legal_model] def supervisionHighestActor : LegalModel (List OrgId) :=
+  ⟨nationalSupervisionCommissionIdentity.reading,[nationalSupervisionCommissionOrgId]⟩
+
+@[legal_model] def supervisionHighestActorMapping : LegalModel.EnumerationMapping supervisionHighestActor :=
+  ⟨[("中华人民共和国国家监察委员会",[nationalSupervisionCommissionOrgId])],
+    by decide,by decide,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def supervisionHighestActorRefs : OrganizationReferences supervisionHighestActorMapping :=
+  ⟨fun id => some (.organization id)⟩
+
+@[norm_projection] def supervisionHighestActorProjection : LegalModel.EnumerationProjection supervisionHighestActor :=
+  { relation := .composition, paragraphRelations := [.composition], focus := .subject "是最高监察机关"
+    prerequisites := [], decode := supervisionHighestActorMapping.decode }
+
+@[legal_model] def courtHighestRole : LegalModel (List HighestInstitution) :=
+  ⟨supremeCourtIdentity.reading,[.highestFor supremeCourtOrgId .trialWork]⟩
+
+@[legal_model] def courtHighestRoleMapping : LegalModel.EnumerationMapping courtHighestRole :=
+  ⟨[("是最高审判机关",[.highestFor supremeCourtOrgId .trialWork])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def courtHighestRoleProjection : LegalModel.EnumerationProjection courtHighestRole :=
+  { relation := .composition, paragraphRelations := [.composition], actor := "最高人民法院"
+    prerequisites := [], decode := courtHighestRoleMapping.decode }
+
+@[legal_model] def courtHighestActor : LegalModel (List OrgId) :=
+  ⟨supremeCourtIdentity.reading,[supremeCourtOrgId]⟩
+
+@[legal_model] def courtHighestActorMapping : LegalModel.EnumerationMapping courtHighestActor :=
+  ⟨[("最高人民法院",[supremeCourtOrgId])],
+    by decide,by decide,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def courtHighestActorRefs : OrganizationReferences courtHighestActorMapping :=
+  ⟨fun id => some (.organization id)⟩
+
+@[norm_projection] def courtHighestActorProjection : LegalModel.EnumerationProjection courtHighestActor :=
+  { relation := .composition, paragraphRelations := [.composition], focus := .subject "是最高审判机关"
+    prerequisites := [], decode := courtHighestActorMapping.decode }
+
+@[legal_model] def procuratorateHighestRole : LegalModel (List HighestInstitution) :=
+  ⟨supremeProcuratorateIdentity.reading,[.highestFor supremeProcuratorateOrgId .procuratorialWork]⟩
+
+@[legal_model] def procuratorateHighestRoleMapping : LegalModel.EnumerationMapping procuratorateHighestRole :=
+  ⟨[("是最高检察机关",[.highestFor supremeProcuratorateOrgId .procuratorialWork])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def procuratorateHighestRoleProjection : LegalModel.EnumerationProjection procuratorateHighestRole :=
+  { relation := .composition, paragraphRelations := [.composition], actor := "最高人民检察院"
+    prerequisites := [], decode := fun text => procuratorateHighestRoleMapping.decode ("是" ++ text) }
+
+@[legal_model] def procuratorateHighestActor : LegalModel (List OrgId) :=
+  ⟨supremeProcuratorateIdentity.reading,[supremeProcuratorateOrgId]⟩
+
+@[legal_model] def procuratorateHighestActorMapping : LegalModel.EnumerationMapping procuratorateHighestActor :=
+  ⟨[("最高人民检察院",[supremeProcuratorateOrgId])],
+    by decide,by decide,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def procuratorateHighestActorRefs : OrganizationReferences procuratorateHighestActorMapping :=
+  ⟨fun id => some (.organization id)⟩
+
+@[norm_projection] def procuratorateHighestActorProjection : LegalModel.EnumerationProjection procuratorateHighestActor :=
+  { relation := .composition, paragraphRelations := [.composition], focus := .subject "最高检察机关"
+    prerequisites := [], decode := procuratorateHighestActorMapping.decode }
+
+@[legal_model] def supervisionLeadership : LegalModel (List InstitutionalRelation) :=
+  ⟨{ source := constitutionFamily.source .amended2018 125 "2" "国家监察委员会领导地方各级监察委员会的工作，上级监察委员会领导下级监察委员会的工作。", methods := [.literal,.systematic]
+     conclusion := "国家级和上级机关的明列工作关系。"
+     scopeNote := "只确认条文明列事项；个案层级证据另核，不由机关名称推断。" },([localSupervisionType].filterMap (fun target => (nationalRelation nationalSupervisionCommissionOrgId target .supervisoryWork).map (fun r => InstitutionalRelation.national nationalSupervisionCommissionOrgId target r .supervisoryWork))) ++ ((hierarchicalRelation supervisionType .supervisoryWork .established).toList.map (fun r => InstitutionalRelation.hierarchy supervisionType r .supervisoryWork))⟩
+
+@[legal_model] def supervisionLeadershipMapping : LegalModel.EnumerationMapping supervisionLeadership :=
+  ⟨[("国家监察委员会领导地方各级监察委员会的工作",[.national nationalSupervisionCommissionOrgId localSupervisionType .superiorOf .supervisoryWork]), ("上级监察委员会领导下级监察委员会的工作",[.hierarchy supervisionType .superiorOf .supervisoryWork])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def supervisionLeadershipProjection : LegalModel.EnumerationProjection supervisionLeadership :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "国家监察委员会、上级监察委员会"
+    prerequisites := [], decode := LegalModel.decodeCoveredClauses "，" supervisionLeadershipMapping.decode, auditModelOmissions := true }
+
+@[legal_model] def courtLeadership : LegalModel (List InstitutionalRelation) :=
+  ⟨{ source := constitutionFamily.source .amended2018 132 "2" "最高人民法院监督地方各级人民法院和专门人民法院的审判工作，上级人民法院监督下级人民法院的审判工作。", methods := [.literal,.systematic]
+     conclusion := "国家级和上级机关的明列工作关系。"
+     scopeNote := "只确认条文明列事项；个案层级证据另核，不由机关名称推断。" },([localCourtType,specialCourtType].filterMap (fun target => (nationalRelation supremeCourtOrgId target .trialWork).map (fun r => InstitutionalRelation.national supremeCourtOrgId target r .trialWork))) ++ ((hierarchicalRelation peopleCourtType .trialWork .established).toList.map (fun r => InstitutionalRelation.hierarchy peopleCourtType r .trialWork))⟩
+
+@[legal_model] def courtLeadershipMapping : LegalModel.EnumerationMapping courtLeadership :=
+  ⟨[("最高人民法院监督地方各级人民法院和专门人民法院的审判工作",[.national supremeCourtOrgId localCourtType .supervises .trialWork,.national supremeCourtOrgId specialCourtType .supervises .trialWork]), ("上级人民法院监督下级人民法院的审判工作",[.hierarchy peopleCourtType .supervises .trialWork])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def courtLeadershipProjection : LegalModel.EnumerationProjection courtLeadership :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "最高人民法院、上级人民法院"
+    prerequisites := [], decode := LegalModel.decodeCoveredClauses "，" courtLeadershipMapping.decode, auditModelOmissions := true }
+
+@[legal_model] def procuratorateNationalLeadership : LegalModel (List InstitutionalRelation) :=
+  ⟨{ source := constitutionFamily.source .amended2018 137 "2" "最高人民检察院领导地方各级人民检察院和专门人民检察院的工作", methods := [.literal,.systematic]
+     conclusion := "该句分别保留上级和国家级机关的工作关系。"
+     scopeNote := "只确认条文明列事项；个案层级证据另核，不由机关名称推断。" },([localProcuratorateType,specialProcuratorateType].filterMap (fun target => (nationalRelation supremeProcuratorateOrgId target .procuratorialWork).map (fun r => InstitutionalRelation.national supremeProcuratorateOrgId target r .procuratorialWork)))⟩
+
+@[legal_model] def procuratorateNationalLeadershipMapping : LegalModel.EnumerationMapping procuratorateNationalLeadership :=
+  ⟨[("最高人民检察院领导地方各级人民检察院和专门人民检察院的工作",[.national supremeProcuratorateOrgId localProcuratorateType .superiorOf .procuratorialWork,.national supremeProcuratorateOrgId specialProcuratorateType .superiorOf .procuratorialWork])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def procuratorateNationalLeadershipProjection : LegalModel.EnumerationProjection procuratorateNationalLeadership :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "最高人民检察院"
+    prerequisites := [], decode := fun text => procuratorateNationalLeadershipMapping.decode ("最高人民检察院" ++ text), auditModelOmissions := true }
+
+@[legal_model] def procuratorateUpperLeadership : LegalModel (List InstitutionalRelation) :=
+  ⟨{ source := constitutionFamily.source .amended2018 137 "2" "上级人民检察院领导下级人民检察院的工作", methods := [.literal,.systematic]
+     conclusion := "该句分别保留上级和国家级机关的工作关系。"
+     scopeNote := "只确认条文明列事项；个案层级证据另核，不由机关名称推断。" },((hierarchicalRelation peopleProcuratorateType .procuratorialWork .established).toList.map (fun r => InstitutionalRelation.hierarchy peopleProcuratorateType r .procuratorialWork))⟩
+
+@[legal_model] def procuratorateUpperLeadershipMapping : LegalModel.EnumerationMapping procuratorateUpperLeadership :=
+  ⟨[("上级人民检察院领导下级人民检察院的工作",[.hierarchy peopleProcuratorateType .superiorOf .procuratorialWork])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def procuratorateUpperLeadershipProjection : LegalModel.EnumerationProjection procuratorateUpperLeadership :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "上级人民检察院"
+    prerequisites := [], decode := fun text => procuratorateUpperLeadershipMapping.decode ("上级人民检察院" ++ text), auditModelOmissions := true }
+
+/-- 负责关系与领导、监督关系分开，地方的产生机关及上一级机关需另核。 -/
+@[legal_model, legal_non_action] inductive AccountabilityRelation where
+  | national (actor recipient : OrgId)
+  | local (category : OrgType) (basis : AccountabilityBasis)
+  deriving DecidableEq
+
+@[legal_model] def supervisionResponsibleRelations : LegalModel (List AccountabilityRelation) :=
+  ⟨{ source := constitutionFamily.source .amended2018 126 "1" "国家监察委员会对全国人民代表大会和全国人民代表大会常务委员会负责。地方各级监察委员会对产生它的国家权力机关和上一级监察委员会负责。", methods := [.literal,.systematic]
+     conclusion := "国家级及地方监察机关的明列负责对象。"
+     scopeNote := "只确认证明的负责对象，不增加报告义务或自动推断实际上下级关系。" },(nationalAccountability.map (AccountabilityRelation.national nationalSupervisionCommissionOrgId)) ++ ((localAccountability localSupervisionType).map (AccountabilityRelation.local localSupervisionType))⟩
+
+@[legal_model] def supervisionResponsibleRelationsMapping : LegalModel.EnumerationMapping supervisionResponsibleRelations :=
+  ⟨[("国家监察委员会对全国人民代表大会和全国人民代表大会常务委员会负责",[.national nationalSupervisionCommissionOrgId npcOrgId,.national nationalSupervisionCommissionOrgId npcscOrgId]), ("地方各级监察委员会对产生它的国家权力机关和上一级监察委员会负责",[.local localSupervisionType .creatingStatePowerOrgan,.local localSupervisionType .superiorSupervision])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def supervisionResponsibleRelationsProjection : LegalModel.EnumerationProjection supervisionResponsibleRelations :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "国家监察委员会、地方各级监察委员会"
+    prerequisites := [], decode := LegalModel.decodeCoveredClauses "；" supervisionResponsibleRelationsMapping.decode, auditModelOmissions := true }
+
+@[legal_model] def courtNationalResponsible : LegalModel (List AccountabilityRelation) :=
+  ⟨{ source := constitutionFamily.source .amended2018 133 "1" "最高人民法院对全国人民代表大会和全国人民代表大会常务委员会负责。", methods := [.literal,.systematic]
+     conclusion := "本句的负责主体及法定相对对象。"
+     scopeNote := "只确认证明的负责对象，不增加报告义务或自动推断实际上下级关系。" },(nationalAccountability.map (AccountabilityRelation.national supremeCourtOrgId))⟩
+
+@[legal_model] def courtNationalResponsibleMapping : LegalModel.EnumerationMapping courtNationalResponsible :=
+  ⟨[("最高人民法院对全国人民代表大会和全国人民代表大会常务委员会负责",[.national supremeCourtOrgId npcOrgId,.national supremeCourtOrgId npcscOrgId])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def courtNationalResponsibleProjection : LegalModel.EnumerationProjection courtNationalResponsible :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "最高人民法院"
+    prerequisites := [], decode := fun text => courtNationalResponsibleMapping.decode ("最高人民法院" ++ text), auditModelOmissions := true }
+
+@[legal_model] def courtLocalResponsible : LegalModel (List AccountabilityRelation) :=
+  ⟨{ source := constitutionFamily.source .amended2018 133 "1" "地方各级人民法院对产生它的国家权力机关负责。", methods := [.literal,.systematic]
+     conclusion := "本句的负责主体及法定相对对象。"
+     scopeNote := "只确认证明的负责对象，不增加报告义务或自动推断实际上下级关系。" },((localAccountability localCourtType).map (AccountabilityRelation.local localCourtType))⟩
+
+@[legal_model] def courtLocalResponsibleMapping : LegalModel.EnumerationMapping courtLocalResponsible :=
+  ⟨[("地方各级人民法院对产生它的国家权力机关负责",[.local localCourtType .creatingStatePowerOrgan])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def courtLocalResponsibleProjection : LegalModel.EnumerationProjection courtLocalResponsible :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "地方各级人民法院"
+    prerequisites := [], decode := fun text => courtLocalResponsibleMapping.decode ("地方各级人民法院" ++ text), auditModelOmissions := true }
+
+@[legal_model] def procuratorateNationalResponsible : LegalModel (List AccountabilityRelation) :=
+  ⟨{ source := constitutionFamily.source .amended2018 138 "1" "最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责。", methods := [.literal,.systematic]
+     conclusion := "本句的负责主体及法定相对对象。"
+     scopeNote := "只确认证明的负责对象，不增加报告义务或自动推断实际上下级关系。" },(nationalAccountability.map (AccountabilityRelation.national supremeProcuratorateOrgId))⟩
+
+@[legal_model] def procuratorateNationalResponsibleMapping : LegalModel.EnumerationMapping procuratorateNationalResponsible :=
+  ⟨[("最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责",[.national supremeProcuratorateOrgId npcOrgId,.national supremeProcuratorateOrgId npcscOrgId])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def procuratorateNationalResponsibleProjection : LegalModel.EnumerationProjection procuratorateNationalResponsible :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "最高人民检察院"
+    prerequisites := [], decode := fun text => procuratorateNationalResponsibleMapping.decode ("最高人民检察院" ++ text), auditModelOmissions := true }
+
+@[legal_model] def procuratorateLocalResponsible : LegalModel (List AccountabilityRelation) :=
+  ⟨{ source := constitutionFamily.source .amended2018 138 "1" "地方各级人民检察院对产生它的国家权力机关和上级人民检察院负责。", methods := [.literal,.systematic]
+     conclusion := "本句的负责主体及法定相对对象。"
+     scopeNote := "只确认证明的负责对象，不增加报告义务或自动推断实际上下级关系。" },((localAccountability localProcuratorateType).map (AccountabilityRelation.local localProcuratorateType))⟩
+
+@[legal_model] def procuratorateLocalResponsibleMapping : LegalModel.EnumerationMapping procuratorateLocalResponsible :=
+  ⟨[("地方各级人民检察院对产生它的国家权力机关和上级人民检察院负责",[.local localProcuratorateType .creatingStatePowerOrgan,.local localProcuratorateType .superiorProcuratorate])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def procuratorateLocalResponsibleProjection : LegalModel.EnumerationProjection procuratorateLocalResponsible :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "地方各级人民检察院"
+    prerequisites := [], decode := fun text => procuratorateLocalResponsibleMapping.decode ("地方各级人民检察院" ++ text), auditModelOmissions := true }
+
+example : hierarchicalRelation peopleCourtType .trialWork .undetermined = none ∧
+    hierarchicalRelation peopleCourtType .trialWork .established = some .supervises := by decide
 
 end CnLaw.Semantics.Constitution.SupervisionJudiciaryOrganization

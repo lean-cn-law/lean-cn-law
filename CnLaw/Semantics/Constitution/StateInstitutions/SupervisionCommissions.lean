@@ -1,6 +1,8 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
+import CnLaw.Semantics.Shared.ActionVocabulary
+import CnLaw.Semantics.Shared.NumericBounds
 
 /-!
 # 监察委员会的宪法设立、条文沿革及主任任期（第124条）
@@ -203,5 +205,65 @@ theorem localTerm_iff (d c n : Nat) :
 @[legal_model, legal_organization_use] def supervisionLevelRefs :
     CnLaw.Organization.OrganizationReferences supervisionLevelMapping :=
   ⟨supervisionLevelRef⟩
+
+/-! ## 设立、组成标题及主任届期的实际抽取对照 -/
+open CnLaw.Semantics.Shared.ActionVocabulary (Action)
+
+@[legal_model] def supervisionEstablishmentLevelsMapping : CnLaw.LegalModel.EnumerationMapping supervisionLevels :=
+  ⟨[("国家监察委员会和地方各级监察委员会",[.national,.local])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def supervisionEstablishmentLevelsProjection : CnLaw.LegalModel.EnumerationProjection supervisionLevels :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "中华人民共和国", prerequisites := []
+    decode := fun text => do
+      let levels ← text.dropPrefix? "设立"
+      supervisionEstablishmentLevelsMapping.decode levels.toString,
+    auditModelOmissions := true }
+
+@[legal_model] def supervisionEstablishmentAction : CnLaw.LegalModel (List Action) :=
+  ⟨supervisionLevels.reading,[.establish]⟩
+
+@[legal_model] def supervisionEstablishmentActionMapping : CnLaw.LegalModel.EnumerationMapping supervisionEstablishmentAction :=
+  ⟨[("中华人民共和国设立",[.establish])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def supervisionEstablishmentActionProjection : CnLaw.LegalModel.EnumerationProjection supervisionEstablishmentAction :=
+  { relation := .authority, paragraphRelations := [.authority], focus := .subject "设立国家监察委员会和地方各级监察委员会"
+    prerequisites := [], decode := fun text => supervisionEstablishmentActionMapping.decode (text ++ "设立") }
+
+/-- 组成标题的“下列”指向随后三款；实际抽取已将三席类别写入事项字段。
+标题及各款分别见证；不把标题本身当作人数值的独立来源。 -/
+@[legal_model] def commissionCompositionHeadingMapping : CnLaw.LegalModel.EnumerationMapping commissionComposition :=
+  ⟨[("监察委员会由下列人员组成",[(.director,some 1),(.deputyDirector,none),(.member,none)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def commissionCompositionHeadingProjection : CnLaw.LegalModel.EnumerationProjection commissionComposition :=
+  { relation := .procedure, paragraphRelations := [.procedure], actor := "监察委员会", prerequisites := []
+    decode := fun text => do
+      let initial ← text.dropPrefix? "由"
+      let terms ← initial.toString.dropSuffix? "组成"
+      CnLaw.LegalModel.decodeCoveredClauses "、" (fun token =>
+        commissionCompositionMapping.decode (if token == "主任" then "主任，" else token)) terms.toString,
+    auditModelOmissions := true }
+
+/-- 届期相等覆盖各级主任；两届上限只适用于国家监察委员会主任。 -/
+@[legal_model, legal_non_action] inductive DirectorTermRule where
+  | equalSameLevelCongressTerm
+  | consecutiveLimit (level : Level) (comparison : CnLaw.Semantics.ComparisonConditions.Comparison)
+      (number : Nat) (unit : CnLaw.Semantics.ComparisonConditions.Unit)
+  deriving DecidableEq
+
+@[legal_model] def directorTermRules : CnLaw.LegalModel (List DirectorTermRule) :=
+  ⟨supervisionDirectorTermModelBinding.reading,[.equalSameLevelCongressTerm,.consecutiveLimit .national .le 2 .count]⟩
+
+@[legal_model] def directorTermRulesMapping : CnLaw.LegalModel.EnumerationMapping directorTermRules :=
+  ⟨[("监察委员会主任每届任期同本级人民代表大会每届任期相同",[.equalSameLevelCongressTerm]),
+    ("国家监察委员会主任连续任职不得超过两届",[.consecutiveLimit .national .le 2 .count])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def directorTermRulesProjection : CnLaw.LegalModel.EnumerationProjection directorTermRules :=
+  { relation := .procedure, paragraphRelations := [.procedure], actor := "监察委员会主任"
+    prerequisites := [], proceduralTiming := some "每届任期同本级人民代表大会每届任期相同",
+    quantityConstraint := some "连续任职不得超过两届",
+    decode := fun text => CnLaw.LegalModel.decodeCoveredClauses "；" directorTermRulesMapping.decode ("监察委员会主任" ++ text),
+    auditModelOmissions := true }
 
 end CnLaw.Semantics.Constitution.SupervisionCommissions
