@@ -116,6 +116,26 @@ def incompatibilityReading (edition : Edition) : CnLaw.Interpretation.Reading So
 @[legal_model, legal_organization_use] def historicIncompatibilityOrganizationRefs : OrganizationReferences historicIncompatibilityBindingMapping :=
   ⟨officeClassRef⟩
 
+/-- 现行法的实际禁止关系与机关类别名单联合核验。完整语句标明
+适用主体是常委会成员而非常委会本身；外部兼任事实仍由模型调用方核实。 -/
+@[legal_model] def incompatibilityRuleMapping : CnLaw.LegalModel.EnumerationMapping incompatibilityBinding :=
+  ⟨[("全国人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务",
+    [.administration,.supervision,.adjudication,.prosecution])],by simp,by simp,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def incompatibilityRuleRefs : OrganizationReferences incompatibilityRuleMapping :=
+  ⟨officeClassRef⟩
+
+@[norm_projection] def incompatibilityProjection : CnLaw.LegalModel.EnumerationProjection incompatibilityBinding :=
+  { relation := .prohibition, actor := "全国人民代表大会常务委员会的组成人员", prerequisites := []
+    auditModelOmissions := true
+    decode := fun text => do
+      let body ← text.dropPrefix? "不得担任"
+      let categories ← body.toString.dropSuffix? "的职务"
+      let [first,last] := categories.toString.splitOn "和" | none
+      let listed ← CnLaw.LegalModel.decodeCoveredClauses "、" incompatibilityBindingMapping.decode first
+      let final ← incompatibilityBindingMapping.decode last
+      return listed ++ final }
+
 /-! ### 模型回归 -/
 -- 2018版监察类别列入禁止范围，但实际兼任事实缺失，不能认定违反禁止。
 example : expressIncompatibility (CnLaw.Edition.select .amended2018) (some .supervision) .established .undetermined = .undetermined := by decide
