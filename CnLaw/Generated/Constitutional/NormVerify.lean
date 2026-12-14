@@ -804,6 +804,11 @@ end
     NormSemanticsPilot.legislation2023)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.StateCouncil.councilCompositionBindingReview
+    CnLaw.Semantics.Constitution.StateCouncil.councilCompositionBinding
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CouncilFunctions.firstItemBasisBindingReview
     CnLaw.Semantics.Constitution.CouncilFunctions.firstItemBasisBinding
     NormSemanticsPilot.constitution
@@ -812,11 +817,6 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding8Review
     CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding8
-    NormSemanticsPilot.constitution)
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.StateCouncil.councilCompositionBindingReview
-    CnLaw.Semantics.Constitution.StateCouncil.councilCompositionBinding
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
