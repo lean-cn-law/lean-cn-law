@@ -33,7 +33,7 @@ open CnLaw CnLaw.LawSource CnLaw.Interpretation
 /-! ## 一、全国人大常委会批准决议（cn_04_002，1978-05-24） -/
 
 @[legal_source] def resolutionSource : SourceText where
-  provision := ⟨.registered "cn_04_002", "1978-05-24", ⟨0, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_002", "1978-05-24", ArticleId.body, "2"⟩
   quotation := "第五届全国人民代表大会常务委员会第二次会议决定：原则批准《国务院关于安置老弱病残干部的暂行办法》。"
 
 /-- 批准决议中的两项规范行为：作出决定、原则批准。 -/
@@ -101,11 +101,11 @@ theorem resolution_approves_measures :
 /-! ## 二、暂行办法适用范围与参照上限（第 15 条） -/
 
 @[legal_source] def art15p1Source : SourceText where
-  provision := ⟨.pending "sc_1978_resettle_cadres" "国务院关于安置老弱病残干部的暂行办法", "1978-05-24", ⟨15, 0⟩, "1"⟩
+  provision := ⟨.pending "sc_1978_resettle_cadres" "国务院关于安置老弱病残干部的暂行办法", "1978-05-24", 15, "1"⟩
   quotation := "本办法适用于党政机关、群众团体和全民所有制的企业、事业单位的干部，以及因工作需要由组织委派到集体所有制的企业、事业单位工作的国家干部。"
 
 @[legal_source] def art15p2Source : SourceText where
-  provision := ⟨.pending "sc_1978_resettle_cadres" "国务院关于安置老弱病残干部的暂行办法", "1978-05-24", ⟨15, 0⟩, "2"⟩
+  provision := ⟨.pending "sc_1978_resettle_cadres" "国务院关于安置老弱病残干部的暂行办法", "1978-05-24", 15, "2"⟩
   quotation := "集体所有制的企业、事业单位老弱病残干部的安置，各省、市、自治区革命委员会可以参照本办法作出具体规定，其各项待遇，不得高于本办法所定的标准。"
 
 /-- 第 15 条区分的五类干部来源：前四类直接适用，第五类由省级参照制定且不得高于本办法标准。 -/
@@ -181,7 +181,7 @@ theorem collectiveBenefitAllowed_iff (localFen statutoryFen : Nat) :
 /-! ## 三、离职休养条件与工资照发（第 3 条） -/
 
 @[legal_source] def art3Source : SourceText where
-  provision := ⟨.pending "sc_1978_resettle_cadres" "国务院关于安置老弱病残干部的暂行办法", "1978-05-24", ⟨3, 0⟩, "1"⟩
+  provision := ⟨.pending "sc_1978_resettle_cadres" "国务院关于安置老弱病残干部的暂行办法", "1978-05-24", 3, "1"⟩
   quotation := "对于丧失工作能力，一九四九年九月底以前参加革命工作的地委正副书记、行政公署正副专员及相当职务以上的干部；一九四二年底以前参加革命工作的县委正副书记、革命委员会正副主任及相当职务的干部；一九三七年七月七日以前参加革命工作的干部，可以离职休养，工资照发。"
 
 /-- 第 3 条明列的三类可离职休养干部群体（不含“丧失工作能力”这一共同前提）。 -/
@@ -234,15 +234,15 @@ theorem eligibleForLeave_iff (lostCapacity : Bool) (cohort : Option LeaveCohort)
 /-! ## 四、退休条件、退休费比例阶梯、保底与就高原则（第 4 条） -/
 
 @[legal_source] def art4p1Source : SourceText where
-  provision := ⟨.pending "sc_1978_resettle_cadres" "国务院关于安置老弱病残干部的暂行办法", "1978-05-24", ⟨4, 0⟩, "1"⟩
+  provision := ⟨.pending "sc_1978_resettle_cadres" "国务院关于安置老弱病残干部的暂行办法", "1978-05-24", 4, "1"⟩
   quotation := "党政机关、群众团体、企业、事业单位的干部，符合下列条件之一的，都可以退休：(一)男年满六十周岁，女年满五十五周岁，参加革命工作年限满十年的；(二)男年满五十周岁，女年满四十五周岁，参加革命工作年限满十年，经过医院证明完全丧失工作能力的；(三)因工致残，经过医院证明完全丧失工作能力的。"
 
 @[legal_source] def art4p3Source : SourceText where
-  provision := ⟨.pending "sc_1978_resettle_cadres" "国务院关于安置老弱病残干部的暂行办法", "1978-05-24", ⟨4, 0⟩, "3"⟩
+  provision := ⟨.pending "sc_1978_resettle_cadres" "国务院关于安置老弱病残干部的暂行办法", "1978-05-24", 4, "3"⟩
   quotation := "符合本条(一)项或(二)项条件，抗日战争时期参加革命工作的，按本人标准工资的百分之九十发给。解放战争时期参加革命工作的，按本人标准工资的百分之八十发给。中华人民共和国成立以后参加革命工作，工作年限满二十年的，按本人标准工资的百分之七十五发给；工作年限满十五年不满二十年的，按本人标准工资的百分之七十发给；工作年限满十年不满十五年的，按本人标准工资的百分之六十发给。退休费低于二十五元的，按二十五元发给。"
 
 @[legal_source] def art4p4Source : SourceText where
-  provision := ⟨.pending "sc_1978_resettle_cadres" "国务院关于安置老弱病残干部的暂行办法", "1978-05-24", ⟨4, 0⟩, "4"⟩
+  provision := ⟨.pending "sc_1978_resettle_cadres" "国务院关于安置老弱病残干部的暂行办法", "1978-05-24", 4, "4"⟩
   quotation := "因工致残退休，饮食起居需要人扶助的，按本人标准工资的百分之九十发给，还可以根据实际情况发给一定数额的护理费，护理费标准，一般不得超过一个普通工人的工资；饮食起居不需要人扶助的，按本人标准工资的百分之八十发给。同时具备两项以上的退休条件，应当按最高的标准发给。退休费低于三十五元的，按三十五元发给。"
 
 /-- 第 4 条第 1 款区分退休年龄门槛的性别类别。 -/
@@ -465,7 +465,7 @@ theorem dual_qualification_gap_iff (wageFen : Nat) :
 /-! ## 五、荣誉与特殊贡献加发 5%–15% 及原标准工资上限（第 5 条） -/
 
 @[legal_source] def art5Source : SourceText where
-  provision := ⟨.pending "sc_1978_resettle_cadres" "国务院关于安置老弱病残干部的暂行办法", "1978-05-24", ⟨5, 0⟩, "1"⟩
+  provision := ⟨.pending "sc_1978_resettle_cadres" "国务院关于安置老弱病残干部的暂行办法", "1978-05-24", 5, "1"⟩
   quotation := "获得全国劳动英雄、劳动模范称号，在退休时仍然保持其荣誉的干部；省、市、自治区革命委员会认为在新民主主义革命和社会主义革命、社会主义建设的各条战线上有特殊贡献的干部；部队军以上单位授予战斗英雄称号和认为对作战、军队建设有特殊贡献的转业、复员军人，在退休时仍然保持其荣誉的，其退休费可以酌情高于本办法所定标准的百分之五至百分之十五，但提高标准后的退休费，不得超过本人原标准工资。"
 
 /-- 第 5 条法定加发幅度校验：须在 5% 至 15% 之间（含端点）。 -/
@@ -528,7 +528,7 @@ theorem art5_hard_cap_reduces_below_floor :
 /-! ## 六、退职条件与生活费（第 6 条）及与第 4 条二分关系 -/
 
 @[legal_source] def art6Source : SourceText where
-  provision := ⟨.pending "sc_1978_resettle_cadres" "国务院关于安置老弱病残干部的暂行办法", "1978-05-24", ⟨6, 0⟩, "1"⟩
+  provision := ⟨.pending "sc_1978_resettle_cadres" "国务院关于安置老弱病残干部的暂行办法", "1978-05-24", 6, "1"⟩
   quotation := "经过医院证明完全丧失工作能力，又不具备退休条件的干部，应当退职。退职后，按月发给相当于本人标准工资百分之四十的生活费，低于二十元的，按二十元发给。"
 
 /-- 第 6 条退职条件：经过医院证明完全丧失工作能力，且不具备第 4 条退休条件。 -/
@@ -572,7 +572,7 @@ theorem resignation_floor_ge_2000 (p : CadreProfile) (amt : Nat)
 /-! ## 七、易地安家补助费（第 8 条） -/
 
 @[legal_source] def art8Source : SourceText where
-  provision := ⟨.pending "sc_1978_resettle_cadres" "国务院关于安置老弱病残干部的暂行办法", "1978-05-24", ⟨8, 0⟩, "1"⟩
+  provision := ⟨.pending "sc_1978_resettle_cadres" "国务院关于安置老弱病残干部的暂行办法", "1978-05-24", 8, "1"⟩
   quotation := "离休、退休干部易地安家的，一般由原工作单位一次发给一百五十元的安家补助费，由大中城市到农村安家的，发给三百元。退职干部易地安家的，可以发给本人两个月的标准工资，作为安家补助费。"
 
 /-- 第 8 条易地安家情形；就地安置不触发本条易地安家补助费。 -/
@@ -633,7 +633,7 @@ theorem resigned_resettlement_exceeds_retired_iff (wageFen : Nat) :
 /-! ## 八、过渡条款与已退休解放战争干部 75% 断崖（第 16 条） -/
 
 @[legal_source] def art16Source : SourceText where
-  provision := ⟨.pending "sc_1978_resettle_cadres" "国务院关于安置老弱病残干部的暂行办法", "1978-05-24", ⟨16, 0⟩, "1"⟩
+  provision := ⟨.pending "sc_1978_resettle_cadres" "国务院关于安置老弱病残干部的暂行办法", "1978-05-24", 16, "1"⟩
   quotation := "本办法自发布之日起实行。过去有关规定与本办法不一致的，以本办法为准。已按有关规定办理了退休的干部，符合本办法所定离职休养条件的，可以改为离职休养；退休费标准低于本办法所定标准的，可以改按本办法规定的标准发给，但解放战争时期参加革命工作，工作年限不满二十年的，只按本人标准工资的百分之七十五发给。退休改为离休以及改变退休费标准后的差额部分，一律不予补发。已经担任荣誉职务的干部，不再重新安排。已经退职的干部，不再重新处理。"
 
 /-- 第 16 条已退休干部改按本办法标准时的退休费百分比：解放战争时期且工龄不满 20 年仅按 75%，其余同第 4 条第 3 款。 -/
