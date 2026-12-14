@@ -328,12 +328,14 @@ private def itemPathMismatch (source : SourceText)
 
 unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (advisory : Bool := false) (strictValidity : Bool := false)
     (structures : List NormSemanticsPilot.SourceStructure := [])
-    (completeSources : List NormSemanticsPilot.CompleteSourceEvidence := []) : MetaM Unit := do
+    (completeSources : List NormSemanticsPilot.CompleteSourceEvidence := [])
+    (newGateAdvisory : Bool := false) : MetaM Unit := do
   let env ← getEnv
   let mut errors : Array String := #[]
   let mut roots : Array Name := #[]
   let mut incomplete : Std.HashMap String (Array String) := {}
   let mut validityIncomplete : Std.HashMap String (Array String) := {}
+  let mut newOrganizationIssues : Std.HashMap String (Array String) := {}
   let mut strictErrors : Array String := #[]
   let mut families : Array FamilyOwner := #[]
   for i in [:env.header.moduleNames.size] do
@@ -635,7 +637,7 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
           roots := roots.push decl
           continue
       if modules.contains m then
-        validityIncomplete := validityIncomplete.insert m ((validityIncomplete.getD m #[]).push
+        newOrganizationIssues := newOrganizationIssues.insert m ((newOrganizationIssues.getD m #[]).push
           s!"{decl}: organization distinction requires a complete source-bound identity distinction")
     for decl in organizationUseTag.ext.getModuleEntries env i do
       let ty ← Meta.whnf (← getConstInfo decl).type
@@ -645,7 +647,7 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
           roots := roots.push decl
           continue
       if modules.contains m then
-        validityIncomplete := validityIncomplete.insert m ((validityIncomplete.getD m #[]).push
+        newOrganizationIssues := newOrganizationIssues.insert m ((newOrganizationIssues.getD m #[]).push
           s!"{decl}: organization use must reference a complete local EnumerationMapping")
   for i in [:env.header.moduleNames.size] do
     let m := env.header.moduleNames[i]!.toString
@@ -675,8 +677,8 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
                   let message := s!"{decl}: duplicate organization key {key} with {otherMapping}; reuse {otherOwner}"
                   for affected in [m, otherModule].eraseDups do
                     if modules.contains affected then
-                      validityIncomplete := validityIncomplete.insert affected
-                        ((validityIncomplete.getD affected #[]).push message)
+                      newOrganizationIssues := newOrganizationIssues.insert affected
+                        ((newOrganizationIssues.getD affected #[]).push message)
               if !key.isEmpty && defs.length == 1 && !conflict then
                 organizationKeys := organizationKeys.insert (kind,key) (owner,decl)
                 organizationModels := organizationModels.insert n
@@ -695,13 +697,13 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
                           let message := s!"{decl}: registered organization name {name} already identifies {oldDecl}; reuse the definition or bind distinct identity evidence"
                           for affected in [m, moduleOf env oldDecl].eraseDups do
                             if modules.contains affected then
-                              validityIncomplete := validityIncomplete.insert affected
-                                ((validityIncomplete.getD affected #[]).push message)
+                              newOrganizationIssues := newOrganizationIssues.insert affected
+                                ((newOrganizationIssues.getD affected #[]).push message)
                   organizationNames := organizationNames.insert name (previousNames.push (ref,decl))
                 roots := roots.push decl
                 continue
       if modules.contains m then
-        incomplete := incomplete.insert m ((incomplete.getD m #[]).push
+        newOrganizationIssues := newOrganizationIssues.insert m ((newOrganizationIssues.getD m #[]).push
           s!"{decl}: organization mapping requires one source-bound identity and nonconflicting canonical name evidence")
   -- When a reviewed mapping explicitly uses the exact registered organization
   -- label, its typed meaning must reference the defined organ/category. A local
@@ -733,7 +735,7 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
                 (mkApp (mkConst ``Option [0]) (mkConst ``CnLaw.Organization.OrgRef)) ref
             else pure none
           if !(resolved.any known.contains) then
-            validityIncomplete := validityIncomplete.insert m ((validityIncomplete.getD m #[]).push
+            newOrganizationIssues := newOrganizationIssues.insert m ((newOrganizationIssues.getD m #[]).push
               s!"{decl}: mapped organization name {name} requires a source-bound legal_organization_use reference to the registered definition")
   for decl in roots do
     let c ← getConstInfo decl
@@ -743,7 +745,7 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
       let meaningType ← Meta.whnf modelType.getAppArgs[0]!
       if (meaningType.isConstOf ``CnLaw.Organization.OrgId ||
           meaningType.isConstOf ``CnLaw.Organization.OrgType) && !organizationModels.contains decl then
-        validityIncomplete := validityIncomplete.insert m ((validityIncomplete.getD m #[]).push
+        newOrganizationIssues := newOrganizationIssues.insert m ((newOrganizationIssues.getD m #[]).push
           s!"{decl}: missing source-bound legal_organization name mapping")
       if meaningType.isAppOf ``List && !mapped.contains decl then
         incomplete := incomplete.insert m ((incomplete.getD m #[]).push s!"{decl}: missing complete EnumerationMapping")
@@ -785,6 +787,12 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
     let independent := validityIncomplete.getD m #[]
     strictErrors := strictErrors ++ independent
     errors := errors ++ independent
+    let orgIssues := newOrganizationIssues.getD m #[]
+    if newGateAdvisory then
+      for issue in orgIssues do IO.println s!"REVIEW transition #2074: {issue}"
+    else
+      strictErrors := strictErrors ++ orgIssues
+      errors := errors ++ orgIssues
     -- Follow the actual per-module import DAG, not the union across unrelated
     -- modules in a full inventory.
     let mut imports := env.header.moduleNames.filter (fun n => n.toString == m)
@@ -843,8 +851,10 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
         refs.contains ``CnLaw.Organization.OrgType.mk
       if orgRaw && !organizationDefinitions.contains n && !organizationModels.contains n then
         let message := s!"{n}: raw organization identity/category construction requires its source-bound legal_organization owner"
-        errors := errors.push message
-        strictErrors := strictErrors.push message
+        if newGateAdvisory then IO.println s!"REVIEW transition #2074: {message}"
+        else
+          errors := errors.push message
+          strictErrors := strictErrors.push message
       for dep in refs do
         if dep != n && ordinary (moduleOf env dep) then
           if let some info := env.find? dep then
@@ -854,8 +864,10 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
               let origins ← organizationOrigins kind dep
               unless match origins with | [owner] => organizationDefinitions.contains owner | _ => false do
                 let message := s!"{n}: organization reference {dep} lacks a source-bound legal_organization owner"
-                errors := errors.push message
-                strictErrors := strictErrors.push message
+                if newGateAdvisory then IO.println s!"REVIEW transition #2074: {message}"
+                else
+                  errors := errors.push message
+                  strictErrors := strictErrors.push message
       -- Public proof statements must depend on an actual bound legal model;
       -- proof-body references alone do not justify a new normative assertion.
       if let .thmInfo _ := c then
@@ -918,8 +930,10 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
           for (firstCase,secondCase,sameReading) in ← redundantVersionCases body do
             if sameReading then
               let message := s!"{n}: versioned cases {firstCase+1} and {secondCase+1} duplicate the same source, parameters and reading; use one retained case"
-              strictErrors := strictErrors.push message
-              errors := errors.push message
+              if newGateAdvisory then IO.println s!"REVIEW transition #2074: {message}"
+              else
+                errors := errors.push message
+                strictErrors := strictErrors.push message
             else
               IO.println s!"REVIEW {n}: versioned cases {firstCase+1} and {secondCase+1} have equal text and parameters but different readings; check whether separate cases are justified"
         unless model && versionedModelTag.hasTag env n && !auxiliary do
@@ -965,8 +979,10 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
                   hasMapping := true
             unless hasMapping do
               let message := s!"{n}: versioned mapping is missing for changed or unmatched case {caseName}; declare a source-specific mapping"
-              strictErrors := strictErrors.push message
-              errors := errors.push message
+              if newGateAdvisory then IO.println s!"REVIEW transition #2074: {message}"
+              else
+                errors := errors.push message
+                strictErrors := strictErrors.push message
         let lineage ← Meta.evalExpr (List ReviewedProvisionChange)
           (mkApp (mkConst ``List [0]) (mkConst ``ReviewedProvisionChange))
           (← Meta.mkAppM ``LegalModel.Versioned.lineage #[mkConst n])

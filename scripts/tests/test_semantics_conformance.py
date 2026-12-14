@@ -23,7 +23,7 @@ class ConformanceTest(unittest.TestCase):
             ["lake", "env", sys.executable, "-c", "import os; print(os.environ['LEAN_PATH'])"],
             cwd=ROOT, text=True).strip()
 
-    def audit(self, body, discover=False, strict_validity=False, extra_modules=(), structures=None, complete_sources=None):
+    def audit(self, body, discover=False, strict_validity=False, extra_modules=(), structures=None, complete_sources=None, new_gate_advisory=False):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root / (MODULE.replace(".", "/") + ".lean")
@@ -63,7 +63,8 @@ class ConformanceTest(unittest.TestCase):
                               "import CnLawNormVerify.Conformance\n" +
                               f'\n#eval auditSemantics ["{MODULE}"] {json.dumps(str(root.as_posix()))}' + (" true true" if strict_validity else " false false" if structures is not None else "")
                               + (" " + structures if structures is not None else "")
-                              + (" " + complete_sources if complete_sources is not None else "") + "\n", encoding="utf-8")
+                              + (" " + complete_sources if complete_sources is not None else "")
+                              + (" [] [] true" if new_gate_advisory else "") + "\n", encoding="utf-8")
             env = os.environ.copy()
             env["LEAN_PATH"] = tmp + os.pathsep + self.lean_path
             return subprocess.run(["lean", str(driver)], cwd=ROOT, env=env,
@@ -148,6 +149,14 @@ end OrganizationFixture"""), "raw organization identity/category construction"),
                 result = self.audit(body, strict_validity=True)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(expected, result.stdout + result.stderr)
+        raw = good.replace("actor == organ", 'actor == (⟨"fixture-organ"⟩ : OrgId)')
+        transitional = self.audit(raw, strict_validity=True, new_gate_advisory=True)
+        self.assertEqual(transitional.returncode, 0, transitional.stdout + transitional.stderr)
+        self.assertIn("REVIEW transition #2074", transitional.stdout)
+        old_error = self.audit(raw.replace('"v1", 1, "1"', '"v1", ⟨1,0⟩, "1"'),
+                               strict_validity=True, new_gate_advisory=True)
+        self.assertNotEqual(old_error.returncode, 0)
+        self.assertIn("legacy pair constructor", old_error.stdout)
         duplicate = good.replace("end OrganizationFixture", """
 @[legal_model] def copy : OrgId := ⟨"fixture-organ"⟩
 @[legal_model] def copyIdentity : LegalModel OrgId := ⟨identity.reading, copy⟩
@@ -1188,6 +1197,9 @@ end RedundantCaseFixture
         duplicate = self.audit(fixture, strict_validity=True)
         self.assertNotEqual(duplicate.returncode, 0)
         self.assertIn("use one retained case", duplicate.stdout)
+        transitional = self.audit(fixture, strict_validity=True, new_gate_advisory=True)
+        self.assertEqual(transitional.returncode, 0, transitional.stdout + transitional.stderr)
+        self.assertIn("REVIEW transition #2074", transitional.stdout)
         retained = fixture.replace('.at .v1 1 "1" "same"', '.retained [.v1,.v2] 1 "1" "same"')
         retained = retained.replace(',\n    .at .v2 1 "1" "same"\n      (fun source => { source := source, methods := [.literal], conclusion := "same", scopeNote := "fixture" }) 1', '')
         result = self.audit(retained, strict_validity=True)

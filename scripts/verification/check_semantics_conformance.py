@@ -11,6 +11,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 TRANSITION_MANIFEST = Path(__file__).resolve().with_name("semantics_conformance_transition.json")
+NORMVERIFY_TRANSITION_MANIFEST = Path(__file__).resolve().with_name("normverify_transition.json")
 sys.path.insert(0, str(ROOT / "scripts"))
 
 
@@ -158,6 +159,34 @@ def is_grandfathered_pr(
     return (False, None)
 
 
+def new_gate_transition(pr_number: int | None, paths: set[str], *,
+                        today: date | None = None,
+                        manifest_path: Path = NORMVERIFY_TRANSITION_MANIFEST) -> tuple[bool, str | None]:
+    """Only frozen topical PR scopes receive #2074-specific transition relief."""
+    active, expires = is_grandfathered_pr(pr_number, today=today, manifest_path=manifest_path)
+    if not active:
+        return False, None
+    config = json.loads(manifest_path.read_text(encoding="utf-8"))
+    allowed = config.get("semantics_paths", {}).get(str(pr_number), [])
+    semantics = {p for p in paths if p.startswith("CnLaw/Semantics/") and p.endswith(".lean")}
+    infrastructure = ("CnLaw/Kernel/", "CnLawNormVerify/", "scripts/",
+                      ".github/workflows/", ".agents/skills/")
+    if (not isinstance(allowed, list) or not all(isinstance(p, str) for p in allowed)
+            or not semantics or not semantics <= set(allowed)
+            or any(p.startswith(infrastructure) for p in paths)):
+        return False, None
+    return True, expires
+
+
+def new_gate_transition_for_base(base: str, pr_number: int | None) -> tuple[bool, str | None]:
+    if pr_number is None:
+        return False, None
+    paths = set(subprocess.check_output(
+        ["git", "diff", "--name-only", "--no-renames", "-z", base, "HEAD"], cwd=ROOT
+    ).decode().split("\0"))
+    return new_gate_transition(pr_number, paths)
+
+
 def changed_modules(base):
     output = subprocess.check_output(
         ["git", "diff", "--name-only", "-z", "--diff-filter=ACMR", base, "HEAD", "--", "CnLaw/Semantics"],
@@ -273,6 +302,7 @@ def main(argv: list[str] | None = None):
     parser = argparse.ArgumentParser(__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--base")
+    mode.add_argument("--new-gate-transition-base", help="report the bounded #2074 transition decision for CI")
     mode.add_argument("--inventory", action="store_true", help="report all existing Semantics files; advisory")
     parser.add_argument(
         "--pr-number",
@@ -287,6 +317,20 @@ def main(argv: list[str] | None = None):
         help=argparse.SUPPRESS,
     )
     args = parser.parse_args(argv)
+    if args.new_gate_transition_base:
+        pr_number = detect_pr_number()
+        active, expires = new_gate_transition_for_base(args.new_gate_transition_base, pr_number)
+        if active:
+            print(f"::warning::PR #{pr_number}: #2074 new gates are advisory until {expires}; existing gates remain required.")
+            if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+                with open(summary, "a", encoding="utf-8") as fh:
+                    fh.write(f"\n### #2074 新门禁过渡期：PR #{pr_number}（截止 {expires}）\n"
+                             "旧门禁仍严格执行；组织与条文核验由审阅者查看 advisory 报告。\n")
+        if output := os.environ.get("GITHUB_OUTPUT"):
+            with open(output, "a", encoding="utf-8") as fh:
+                fh.write(f"advisory={str(active).lower()}\n")
+        return 0
+    new_gate_advisory = False
     advisory_transition = False
     expires_on = None
     pr_number = None
@@ -305,6 +349,10 @@ def main(argv: list[str] | None = None):
         advisory_transition, expires_on = is_grandfathered_pr(
             pr_number, manifest_path=args.transition_manifest
         )
+        # CLI-only PR overrides cannot activate the newer transition.
+        new_gate_advisory, new_expires = new_gate_transition_for_base(args.base, detect_pr_number())
+        if new_gate_advisory:
+            print(f"::warning::#2074 new architecture gates advisory until {new_expires}; other diagnostics remain strict.")
     if not modules:
         print("No added or modified Semantics modules.")
         return 0
@@ -326,7 +374,7 @@ def main(argv: list[str] | None = None):
                           + "import CnLawNormVerify.Conformance\n"
                           + "\n#eval auditSemantics [" + ", ".join(f'"{m}"' for m in modules) + "]"
                           + (' "." true true' if advisory_transition else ' "." true false' if args.inventory else ' "." false false')
-                          + ' ' + structures + ' ' + complete_sources + "\n",
+                          + ' ' + structures + ' ' + complete_sources + (" true" if new_gate_advisory else "") + "\n",
                           encoding="utf-8")
         if advisory_transition:
             proc = subprocess.run(

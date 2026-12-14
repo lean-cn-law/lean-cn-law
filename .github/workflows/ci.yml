@@ -237,12 +237,18 @@ jobs:
             echo 'See this step log for each module and declaration.'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Require resolved typed Norm–Semantics projections in changed modules
+      - name: Determine bounded transition for new NormVerify gates
+        id: normverify-transition
         if: github.event_name == 'pull_request'
+        run: python3 scripts/check_semantics_conformance.py --new-gate-transition-base "$(git rev-parse HEAD^1)"
+
+      - name: Require resolved typed Norm–Semantics projections in changed modules
+        if: github.event_name == 'pull_request' && steps.normverify-transition.outputs.advisory != 'true'
         shell: bash
         run: python3 scripts/build_norm_verify.py --required-base "$(git rev-parse HEAD^1)"
 
       - name: Require complete changed article coverage where evidence is available
+        if: steps.normverify-transition.outputs.advisory != 'true'
         run: python3 scripts/build_norm_verify.py --require-complete-base "$(git rev-parse HEAD^1)"
 
       - name: Report Norm–Semantics verification (advisory; independent review required)
