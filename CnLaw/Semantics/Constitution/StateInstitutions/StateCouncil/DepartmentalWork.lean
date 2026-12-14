@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers
 import CnLaw.Semantics.Economic.Audit.Organization
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Constitution.Editions
@@ -168,6 +169,12 @@ body、head 与 meeting 必须匹配，实际事项还须为本部门重大问�
     distinctValues := by decide
     complete := by decide }
 
+
+/-- 社会团体身份复用宪法既有法源；其他行政机关须与本款的实际审计机关区分。 -/
+@[legal_model, legal_organization_use] def auditInterfererRefs : CnLaw.Organization.OrganizationReferences auditInterferersMapping :=
+  ⟨fun
+    | .socialGroup => some (.organizationType IndependentPowers.socialGroupType)
+    | _ => none⟩
 
 /-! ## 第92条：负责及报告工作 -/
 

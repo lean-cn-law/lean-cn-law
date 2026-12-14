@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Shared.NumericBounds
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Constitution.Editions
@@ -304,6 +305,15 @@ example : currentTermScope.provision =
   { relation := .other, paragraphRelations := [.other],focus := .subject "每届任期五年"
     prerequisites := [],proceduralTiming := some "每届任期五年", quantityConstraint := some "五年",
     decode := currentTermScopeMapping.decode,auditModelOmissions := true }
+
+/-- 届期对象是同一法定地方人大类别；九类地域不各自新设机关身份。 -/
+@[legal_model, legal_organization_use] def currentTermScopeRefs :
+    CnLaw.Organization.OrganizationReferences currentTermScopeMapping :=
+  ⟨fun _ => some (.organizationType CnLaw.Semantics.Constitution.LocalOrgans.localCongressType)⟩
+
+@[legal_model, legal_organization_use] def amended2004TermScopeRefs :
+    CnLaw.Organization.OrganizationReferences amended2004TermScopeMapping :=
+  ⟨fun _ => some (.organizationType CnLaw.Semantics.Constitution.LocalOrgans.localCongressType)⟩
 
 /-! ### 模型回归 -/
 

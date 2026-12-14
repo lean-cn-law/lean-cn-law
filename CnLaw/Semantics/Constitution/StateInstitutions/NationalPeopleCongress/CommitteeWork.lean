@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
@@ -367,6 +368,12 @@ attribute [legal_auxiliary "不是本条明列提供材料义务主体"] Supplie
     distinctValues := by decide
     complete := by decide }
 
+
+/-- 本条复用既有宪法社会团体类别；有关性及材料义务仍由本条判断。 -/
+@[legal_model, legal_organization_use] def materialSupplierRefs : OrganizationReferences materialSupplierMapping :=
+  ⟨fun
+    | .socialGroup => some (.organizationType IndependentPowers.socialGroupType)
+    | _ => none⟩
 
 /-- 第71条的调查委员会依特定问题组织，不能给所有调查委员会预设同一个具名机关身份。 -/
 @[legal_model] def investigationCommitteeType : OrgType := ⟨"prc.npc.investigation_committee"⟩
