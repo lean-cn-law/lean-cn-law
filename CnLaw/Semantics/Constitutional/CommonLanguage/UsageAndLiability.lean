@@ -41,7 +41,7 @@ private theorem or_established_iff (a b : FactStatus) :
   otherByLawOrRegulation : FactStatus
 
 @[legal_source] def art15 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_036", "2026-01-01", ⟨15, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_036", "2026-01-01", 15, "1"⟩
   quotation := "下列情形，应当以国家通用语言文字为基本的用语用字：\n（一）广播、电影、电视用语用字；\n（二）网络文艺节目、网络剧、网络电影等网络视听节目以及网络游戏等网络出版物用语用字；\n（三）公共场所的设施用字；\n（四）招牌、广告用字；\n（五）企业事业组织名称；\n（六）在境内销售的商品的名称、包装、说明；\n（七）法律、行政法规规定的其他情形。"
 
 /-- 第15条按项核定的基本用语用字义务条件。各项可同时成立。 -/
@@ -123,7 +123,7 @@ theorem basicUsageRequired_iff (c : UsageContext) :
   domesticIntlEvent.and foreignLangNeeded
 
 @[legal_source] def art16 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_036", "2026-01-01", ⟨16, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_036", "2026-01-01", 16, "1"⟩
   quotation := "在境内举办的国际展览、国际会议等，其标识、标牌、宣传品等需要使用外国语言文字的，应当同时使用国家通用语言文字。"
 
 @[legal_model] def art16Binding : LegalModel (FactStatus → FactStatus → FactStatus) :=
@@ -142,7 +142,7 @@ theorem concurrentRequired_iff (d f : FactStatus) :
 /-! ## 第十八条、第十九条：方言与繁体字、异体字的许可 -/
 
 @[legal_source] def art18 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_036", "2026-01-01", ⟨18, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_036", "2026-01-01", 18, "1"⟩
   quotation := "本章有关规定中，有下列情形的，可以使用方言：\n（一）国家机关工作人员执行公务时确需使用的；\n（二）经国务院广播电视主管部门或者省级人民政府广播电视主管部门批准的播音用语；\n（三）戏曲、影视等艺术形式中需要使用的；\n（四）出版、教学、研究中确需使用的。"
 
 /-- 第18条按项核定的方言许可条件。各项可同时成立。 -/
@@ -200,7 +200,7 @@ theorem dialectPermitted_iff (a b c d : FactStatus) :
   simp [dialectPermitted, art18Conditions, or_established_iff]
 
 @[legal_source] def art19 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_036", "2026-01-01", ⟨19, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_036", "2026-01-01", 19, "1"⟩
   quotation := "本章有关规定中，有下列情形的，可以保留或者使用繁体字、异体字：\n（一）文物古迹；\n（二）姓氏中的异体字；\n（三）书法、篆刻等艺术作品；\n（四）题词和招牌的手书字；\n（五）出版、教学、研究中需要使用的；\n（六）经国务院有关部门批准的特殊情形。"
 
 /-- 第19条按项核定的繁体字、异体字许可条件。各项可同时成立。 -/
@@ -279,7 +279,7 @@ theorem variantPermitted_iff (a b c d e f : FactStatus) :
   art29CorrectiveDuty art21SecondPersonnel chapter2Violation |>.and refusesCorrection
 
 @[legal_source] def art29 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_036", "2026-01-01", ⟨29, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_036", "2026-01-01", 29, "1"⟩
   quotation := "本法第二十一条第二款规定的人员用语违反本法第二章有关规定的，有关单位应当对直接责任人员进行批评教育，责令改正；拒不改正的，由有关单位作出处理。"
 
 @[legal_model] def art29Binding :
@@ -310,7 +310,7 @@ theorem art29Disposition_iff (p v r : FactStatus) :
   | _ => .undetermined
 
 @[legal_source] def art30 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_036", "2026-01-01", ⟨30, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_036", "2026-01-01", 30, "1"⟩
   quotation := "违反本法第二章有关规定的，由教育、新闻出版、广播电视、市场监督管理、住房城乡建设、文化和旅游、电影、交通运输、民政、公安、文物、网信、工业和信息化等有关部门依据各自职责责令改正；拒不改正的，给予警告或者通报批评，对直接负责的主管人员和其他直接责任人员依法给予处分。法律、行政法规另有规定的，从其规定。"
 
 @[legal_model] def art30Binding :
@@ -350,11 +350,11 @@ theorem art30Sanction_negated_iff (v r o : FactStatus) :
   interference.and constitutesOffence
 
 @[legal_source] def art4p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_036", "2026-01-01", ⟨4, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_036", "2026-01-01", 4, "1"⟩
   quotation := "公民有学习和使用国家通用语言文字的权利。任何组织或者个人都不得妨碍公民学习和使用国家通用语言文字。"
 
 @[legal_source] def art31 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_036", "2026-01-01", ⟨31, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_036", "2026-01-01", 31, "1"⟩
   quotation := "违反本法规定，干涉他人学习和使用国家通用语言文字的，由有关部门进行批评教育，责令改正，可以给予警告；构成违反治安管理行为的，依法给予治安管理处罚。"
 
 @[legal_model] def art31Binding :
