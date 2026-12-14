@@ -406,7 +406,7 @@ def decodeCoveredClauses {α : Type} (separator : String) (decode : String → O
   return pieces.flatten
 
 /-- 对照的法律行为类别；不暴露抽取记录的内部结构。 -/
-inductive EnumerationRelation where | authority | procedure | composition | duty | permission | other
+inductive EnumerationRelation where | authority | procedure | composition | duty | permission | prohibition | other
   deriving DecidableEq
 
 /-- 类型化枚举可见于行为事项，也可见于被规定的主体/职务。
