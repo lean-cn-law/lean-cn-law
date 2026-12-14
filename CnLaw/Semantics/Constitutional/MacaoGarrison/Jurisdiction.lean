@@ -28,15 +28,15 @@ open CnLaw
 /-! ## 第 20 条：刑事管辖划分、协商移交与同案非驻军被告人 -/
 
 @[legal_source] def sourceArt20p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_034", "1999-12-20", ⟨20, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_034", "1999-12-20", 20, "1"⟩
   quotation := "澳门驻军人员犯罪的案件由军事司法机关管辖；但是，澳门驻军人员非执行职务的行为，侵犯澳门居民、澳门驻军以外的其他人的人身权、财产权以及其他违反澳门特别行政区法律构成犯罪的案件，由澳门特别行政区司法机关管辖。"
 
 @[legal_source] def sourceArt20p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_034", "1999-12-20", ⟨20, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_034", "1999-12-20", 20, "2"⟩
   quotation := "军事司法机关和澳门特别行政区司法机关对各自管辖的澳门驻军人员犯罪的案件，如果认为由对方管辖更为适宜，经双方协商一致后，可以移交对方管辖。"
 
 @[legal_source] def sourceArt20p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_034", "1999-12-20", ⟨20, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_02_034", "1999-12-20", 20, "3"⟩
   quotation := "军事司法机关管辖的澳门驻军人员犯罪的案件中，涉及的被告人中的澳门居民、澳门驻军以外的其他人，由澳门特别行政区法院审判。"
 
 /-- 第 20 条区分的两类涉案被告人身份：澳门驻军人员，以及同案中的澳门居民或澳门驻军以外的其他人。 -/
@@ -182,7 +182,7 @@ example : criminalFinalForum ⟨.macaoResidentOrOther, true, true, true⟩ = .ma
 /-! ## 第 21 条：依法拘捕后的羁押移交与后续管辖衔接 -/
 
 @[legal_source] def sourceArt21p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_034", "1999-12-20", ⟨21, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_034", "1999-12-20", 21, "1"⟩
   quotation := "澳门特别行政区执法人员依法拘捕的涉嫌犯罪的人员，查明是澳门驻军人员的，应当移交澳门驻军羁押。被羁押的人员所涉及的案件，依照本法第二十条的规定确定管辖。"
 
 /-- 第 21 条拘捕后羁押去向：查明为澳门驻军人员时必须移交澳门驻军羁押；非驻军人员不适用本条移交规则。 -/
@@ -260,7 +260,7 @@ example :
 /-! ## 第 22 条：剥夺或限制人身自由刑罚与保安处分的执行地点 -/
 
 @[legal_source] def sourceArt22p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_034", "1999-12-20", ⟨22, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_034", "1999-12-20", 22, "1"⟩
   quotation := "澳门驻军人员被澳门特别行政区法院判处剥夺或者限制人身自由的刑罚或者保安处分的，依照澳门特别行政区的法律规定送交执行；但是，澳门特别行政区有关执法机关与军事司法机关对执行的地点另行协商确定的除外。"
 
 /-- 第 22 条刑罚或保安处分执行地点的两类法定路径：依澳门特区法律默认送交执行，或依双方另行协商确定地点执行。 -/
@@ -332,7 +332,7 @@ example : sentenceExecutionLocation ⟨true, false, true⟩ = some .macaoLawDefa
 /-! ## 第 23 条：民事侵权案件的管辖分化与损害赔偿准据法 -/
 
 @[legal_source] def sourceArt23p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_034", "1999-12-20", ⟨23, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_034", "1999-12-20", 23, "1"⟩
   quotation := "澳门驻军人员违反澳门特别行政区的法律，侵害澳门居民、澳门驻军以外的其他人的民事权利的，当事人可以通过协商、调解解决；不愿通过协商、调解解决或者协商、调解不成的，被侵权人可以向法院提起诉讼。澳门驻军人员非执行职务的行为引起的民事侵权案件，由澳门特别行政区法院管辖；执行职务的行为引起的民事侵权案件，由中华人民共和国最高人民法院管辖，侵权行为的损害赔偿适用澳门特别行政区法律。"
 
 /-- 第 23 条明列的两类民事侵权诉讼管辖法院：澳门特别行政区法院与中华人民共和国最高人民法院。 -/
@@ -435,7 +435,7 @@ example : civilTortForum ⟨true, true⟩ = some .supremePeoplesCourt ∧
 /-! ## 第 24 条：驻军机关或单位合同纠纷的仲裁优先与法院管辖约定 -/
 
 @[legal_source] def sourceArt24p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_034", "1999-12-20", ⟨24, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_034", "1999-12-20", 24, "1"⟩
   quotation := "澳门驻军的机关或者单位在澳门特别行政区与澳门居民、澳门驻军以外的其他人发生合同纠纷时，当事人可以通过协商、调解解决。当事人不愿通过协商、调解解决或者协商、调解不成的，可以依据合同中的仲裁条款或者事后达成的书面仲裁协议，向仲裁机构申请仲裁。当事人没有在合同中订立仲裁条款，事后又没有达成书面仲裁协议的，可以向澳门特别行政区法院提起诉讼；但是，当事人对提起诉讼的法院另有约定的除外。"
 
 /-- 第 24 条合同纠纷进入对抗救济后的三类法定路径：仲裁机构、另有约定的法院、澳门特别行政区法院。 -/
@@ -522,7 +522,7 @@ example : contractDisputeRoute ⟨true, false, false, true, false⟩ = some .mac
 /-! ## 第 25 条：澳门驻军证明文件的证据效力与反证推翻 -/
 
 @[legal_source] def sourceArt25p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_034", "1999-12-20", ⟨25, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_034", "1999-12-20", 25, "1"⟩
   quotation := "在澳门特别行政区法院的诉讼活动中，澳门驻军对澳门驻军人员身份、执行职务的行为等事实发出的证明文件为有效证据。但是，相反证据成立的除外。"
 
 /-- 第 25 条证明文件在澳门特区法院诉讼活动中的证据效力状态。 -/
@@ -591,7 +591,7 @@ example : garrisonCertificateEffect ⟨true, false⟩ = .validEvidence ∧
 /-! ## 第 26 条：国防等国家行为不受澳门特别行政区法院管辖 -/
 
 @[legal_source] def sourceArt26p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_034", "1999-12-20", ⟨26, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_034", "1999-12-20", 26, "1"⟩
   quotation := "澳门驻军的国防等国家行为不受澳门特别行政区法院管辖。"
 
 /-- 第 26 条管辖豁免判定结果。 -/
@@ -647,7 +647,7 @@ example : actOfStateImmunity true = .exemptFromMacaoCourts ∧
 /-! ## 第 27 条：财产执行判决的必须履行义务与禁止强制执行豁免 -/
 
 @[legal_source] def sourceArt27p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_034", "1999-12-20", ⟨27, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_034", "1999-12-20", 27, "1"⟩
   quotation := "澳门特别行政区法院作出的判决、裁定涉及澳门驻军的机关或者单位的财产执行的，澳门驻军的机关或者单位必须履行；但是，澳门特别行政区法院不得对澳门驻军的武器装备、物资和其他财产实施强制执行。"
 
 /-- 第 27 条前句：澳门驻军机关或单位对涉及财产执行的法院裁判的履行义务。 -/
