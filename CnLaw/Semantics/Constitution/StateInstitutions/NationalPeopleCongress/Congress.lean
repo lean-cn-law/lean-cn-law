@@ -539,4 +539,87 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
       guard (text == "选举主席团主持会议")
       presidiumAppointmentMapping.decode "全国人民代表大会举行会议的时候，选举主席团主持会议" }
 
+
+/-- 把“如果……或者……”连同明列的两个触发路径绑定；不是把两项
+合并成必须同时满足的合取。结构字段已核对“或者”，执行谓词使用析取。 -/
+@[legal_model] def extraordinaryAlternativeMapping : EnumerationMapping extraordinaryTriggers :=
+  ⟨[("如果全国人民代表大会常务委员会认为必要，或者有五分之一以上的全国人民代表大会代表提议",
+      [.committeeNecessity,.deputyRatio 1 5])],by simp,by simp,by decide,by decide⟩
+
+/-! ### 第60条第二款：两个截止事件和延任条件
+用历月和历年区分通常期限与非常情况结束后的期限。延任票数在抽取
+条件字段缺失，保留完整法律模型及原文映射，但不登记伪通过投影。 -/
+@[legal_model, legal_non_action] inductive ElectionDeadline where
+  | beforeExpiry (months : Nat)
+  | afterEmergency (years : Nat)
+  deriving DecidableEq
+
+@[legal_model] def ordinaryElectionDeadline : CnLaw.LegalModel (List (OrgId × ElectionDeadline)) :=
+  ⟨ordinaryElectionBinding.reading,[(npcscOrgId,.beforeExpiry 2)]⟩
+
+@[legal_model] def ordinaryElectionDeadlineMapping : EnumerationMapping ordinaryElectionDeadline :=
+  ⟨[("全国人民代表大会任期届满的两个月以前，全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举",[(npcscOrgId,.beforeExpiry 2)])],
+    by simp,by simp,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def ordinaryElectionDeadlineRefs :
+    OrganizationReferences ordinaryElectionDeadlineMapping := ⟨fun (org,_) => some (.organization org)⟩
+
+@[norm_projection] def ordinaryElectionDeadlineProjection : EnumerationProjection ordinaryElectionDeadline :=
+  { relation := .procedure, paragraphRelations := [.procedure],actor := "全国人民代表大会常务委员会"
+    prerequisites := ["全国人民代表大会任期届满的两个月以前"], proceduralTiming := some "任期届满的两个月以前"
+    decode := fun text => do
+      guard (text == "必须完成下届全国人民代表大会代表的选举")
+      ordinaryElectionDeadlineMapping.decode "全国人民代表大会任期届满的两个月以前，全国人民代表大会常务委员会必须完成下届全国人民代表大会代表的选举" }
+
+@[legal_model] def emergencyElectionDeadline : CnLaw.LegalModel (List (OrgId × ElectionDeadline)) :=
+  ⟨{ (electionAfterEmergencyModelBinding.reading) with source :=
+      (constitutionFamily.source .amended2018 (.ordinary 60) "2" "在非常情况结束后一年内，必须完成下届全国人民代表大会代表的选举。") },
+    [(npcscOrgId,.afterEmergency 1)]⟩
+
+/-- 句尾未重复书写常委会，主体来自同款此前明示的完成选举义务机关。
+期限与义务来自句尾，不视为表决通过。 -/
+@[legal_model] def emergencyElectionDeadlineMapping : EnumerationMapping emergencyElectionDeadline :=
+  ⟨[("在非常情况结束后一年内，必须完成下届全国人民代表大会代表的选举",[(npcscOrgId,.afterEmergency 1)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def emergencyElectionDeadlineRefs :
+    OrganizationReferences emergencyElectionDeadlineMapping := ⟨fun (org,_) => some (.organization org)⟩
+
+@[norm_projection] def emergencyElectionDeadlineProjection : EnumerationProjection emergencyElectionDeadline :=
+  { relation := .procedure, paragraphRelations := [.procedure], actor := "全国人民代表大会常务委员会"
+    prerequisites := ["非常情况结束后一年内"], proceduralTiming := some "非常情况结束后一年内"
+    decode := fun text => do
+      guard (text == "必须完成下届全国人民代表大会代表的选举")
+      emergencyElectionDeadlineMapping.decode "在非常情况结束后一年内，必须完成下届全国人民代表大会代表的选举" }
+
+/-- 延任的前提和比例单独建模；不得从每届五年或非常情况单独推出延任。 -/
+@[legal_model, legal_non_action] inductive ExtensionRequirement where
+  | impossibleElection
+  | qualifiedVote (organ : OrgId) (numerator denominator : Nat)
+  deriving DecidableEq
+
+@[legal_model] def extensionRequirements : CnLaw.LegalModel (List ExtensionRequirement) :=
+  ⟨{ (extensionVoteModelBinding.reading) with source :=
+      (constitutionFamily.source .amended2018 (.ordinary 60) "2" "如果遇到不能进行选举的非常情况，由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过，可以推迟选举，延长本届全国人民代表大会的任期。") },
+    [.impossibleElection,.qualifiedVote npcscOrgId 2 3]⟩
+
+@[legal_model] def extensionRequirementsMapping : EnumerationMapping extensionRequirements :=
+  ⟨[("如果遇到不能进行选举的非常情况",[.impossibleElection]),
+     ("由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过",[.qualifiedVote npcscOrgId 2 3])],
+    by decide,by decide,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def extensionRequirementsRefs :
+    OrganizationReferences extensionRequirementsMapping := ⟨fun requirement => match requirement with
+    | .qualifiedVote org _ _ => some (.organization org)
+    | .impossibleElection => none⟩
+
+/-- 延任与推迟选举是两项效果；只有前述条件齐备才可行使。
+此映射不声明现有 Norm 已证明表决门槛。 -/
+@[legal_model] def extensionConsequences : CnLaw.LegalModel (List Action) :=
+  ⟨extensionRequirements.reading,[.postpone,.extend]⟩
+
+@[legal_model] def extensionConsequencesMapping : EnumerationMapping extensionConsequences :=
+  ⟨[("可以推迟选举",[.postpone]),("延长本届全国人民代表大会的任期",[.extend])],
+    by decide,by decide,by decide,by decide⟩
+
 end CnLaw.Semantics.Constitution.Congress

@@ -24,6 +24,7 @@ inductive Action where
   | conclude | takeMeasure | pass | request | mediate
   | exerciseAuthority | exerciseDelegatedAuthority | takeOffice
   | cooperate | constrain | divideResponsibility | exerciseLegislativePower | electReplacement | receiveDefense | translate | useLanguageInProceedings
+  | postpone | extend
   deriving DecidableEq, Repr
 
 /-- 只在调用者明示的有限前缀中选择唯一最长词组。复合表达的原子词项
