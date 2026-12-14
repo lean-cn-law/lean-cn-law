@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "989d573044549b675af3425e8b0b673976f8e00e",
-  "inputFingerprint": "6051e5795e30bf6f74c605b81917e8fc1387b739b1d4516165d4f0451683a59d",
+  "revision": "5ff488f5f364f67367c39b8d583ec131c19972f1",
+  "inputFingerprint": "5391aefc555ded6f39821e949451089edd6f8f5bedbac5f9175ef73d2f323100",
   "selection": "discovered",
   "articles": [
     {
@@ -1980,7 +1980,7 @@
           "status": "requiresIndependentReview"
         }
       ],
-      "mappedTermsPresentButUnchecked": 1,
+      "mappedTermsPresentButUnchecked": 2,
       "uncheckedRecords": [
         {
           "path": "1",
