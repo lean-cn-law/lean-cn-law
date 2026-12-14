@@ -39,7 +39,8 @@ open CnLaw.Semantics.OrganizationAuthority
   ] (namedProjections := [(.amended2018,"publicSecurityForceBinding")])
 
 @[legal_model, legal_versioned_mapping publicSecurityForceVersions] def publicSecurityForceMapping : LegalModel.EnumerationMapping publicSecurityForceBinding :=
-  { entries := [("公安部队",[autonomousPublicSecurityForceType])] }
+  { entries := [("民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队",[autonomousPublicSecurityForceType])]
+    termsPresent := by simp }
 
 @[norm_projection] def publicSecurityForceHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels publicSecurityForceVersions.rules
@@ -50,7 +51,7 @@ open CnLaw.Semantics.OrganizationAuthority
     prerequisites := ["依照国家的军事制度和当地的实际需要","经国务院批准"]
     decode := fun text => do
       let target ← text.dropPrefix? "组织本地方维护社会治安的"
-      publicSecurityForceMapping.decode target.toString }
+      publicSecurityForceMapping.decode ("民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的" ++ target.toString) }
 
 @[legal_model] def publicSecurityAuthorization (area : Unit) (actor : OrgType)
     (militarySystem localNeed localPublicOrder : FactStatus) (approver : Option OrgId)
@@ -147,7 +148,7 @@ open CnLaw.Semantics.OrganizationAuthority
   ] (namedProjections := [(.amended2018,"supportMeansBinding")])
 
 @[legal_model, legal_versioned_mapping supportMeansVersions] def supportMeansMapping : LegalModel.EnumerationMapping supportMeansBinding :=
-  { entries := [("财政",[.finance]),("物资",[.materials]),("技术",[.technology]),("等方面",[.otherBasis])] }
+  { entries := [("国家从财政",[.finance]),("物资",[.materials]),("技术",[.technology]),("等方面帮助各少数民族加速发展经济建设和文化建设事业",[.otherBasis])] }
 
 @[norm_projection] def supportMeansHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels supportMeansVersions.rules
@@ -158,8 +159,8 @@ open CnLaw.Semantics.OrganizationAuthority
       let body ← text.dropPrefix? "从"
       let means ← body.toString.dropSuffix? "帮助各少数民族加速发展经济建设和文化建设事业"
       let listed ← means.toString.dropSuffix? "等方面"
-      let result ← LegalModel.decodeCoveredClauses "、" supportMeansMapping.decode listed.toString
-      let residual ← supportMeansMapping.decode "等方面"
+      let result ← LegalModel.decodeCoveredClauses "、" (fun term => supportMeansMapping.decode (if term == "财政" then "国家从" ++ term else term)) listed.toString
+      let residual ← supportMeansMapping.decode "等方面帮助各少数民族加速发展经济建设和文化建设事业"
       return result ++ residual
     variants := [(fun t => t.replace "物资、" "",some false),
                  (fun t => t.replace "财政、物资" "物资、财政",some true),
@@ -189,7 +190,7 @@ open CnLaw.Semantics.OrganizationAuthority
   ] (namedProjections := [(.amended2018,"traineesBinding")])
 
 @[legal_model, legal_versioned_mapping traineesVersions] def traineesMapping : LegalModel.EnumerationMapping traineesBinding :=
-  { entries := [("各级干部",[.cadre]),("各种专业人才",[.professional]),("技术工人",[.skilledWorker])] }
+  { entries := [("国家帮助民族自治地方从当地民族中大量培养各级干部",[.cadre]),("各种专业人才",[.professional]),("和技术工人",[.skilledWorker])] }
 
 @[norm_projection] def traineesHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels traineesVersions.rules
@@ -198,7 +199,9 @@ open CnLaw.Semantics.OrganizationAuthority
   { relation := .duty, actor := "国家", prerequisites := []
     decode := fun text => do
       let roles ← text.dropPrefix? "帮助民族自治地方从当地民族中大量培养"
-      LegalModel.decodeCoveredClauses "、" traineesMapping.decode (roles.toString.replace "和" "、")
+      LegalModel.decodeCoveredClauses "、" (fun term =>
+        traineesMapping.decode (if term == "各级干部" then "国家帮助民族自治地方从当地民族中大量培养" ++ term
+          else if term == "技术工人" then "和" ++ term else term)) (roles.toString.replace "和" "、")
     variants := [(fun t => t.replace "各种专业人才和" "",some false)], auditModelOmissions := true }
 
 example : publicSecurityAuthorization .autonomousCounty localGovernmentType .established .established
