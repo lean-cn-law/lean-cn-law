@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "ac7523a3ce07f92745d54dc8ed85eb2ed8732ec4",
-  "inputFingerprint": "8186bd6d3043a758942c921957bb50f6e725b91a22a3a213156d6648d6add68c",
+  "revision": "29eff9d074440e5bba2b26313f4da0d600612900",
+  "inputFingerprint": "bd40bc74f818173316b1bcdec0c528b07b03de49ece773ea4bb20abad04ba169",
   "selection": "discovered",
   "articles": [
     {
@@ -3067,130 +3067,19 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 104,
-      "mapped": 67,
-      "extracted": 0,
+      "mapped": 104,
+      "extracted": 104,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 13,
-          "text": "全国人民代表大会常务委员会"
-        },
-        {
-          "start": 82,
-          "end": 84,
-          "text": "组成"
-        },
-        {
-          "start": 90,
-          "end": 112,
-          "text": "处理全国人民代表大会常务委员会的重要日常工作"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 34,
-          "text": "全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作"
-        },
-        {
-          "start": 35,
-          "end": 52,
-          "text": "召集全国人民代表大会常务委员会会议"
-        },
-        {
-          "start": 53,
-          "end": 57,
-          "text": "副委员长"
-        },
-        {
-          "start": 58,
-          "end": 68,
-          "text": "秘书长协助委员长工作"
-        },
-        {
-          "start": 70,
-          "end": 73,
-          "text": "委员长"
-        },
-        {
-          "start": 74,
-          "end": 78,
-          "text": "副委员长"
-        },
-        {
-          "start": 79,
-          "end": 89,
-          "text": "秘书长组成委员长会议"
-        },
-        {
-          "start": 90,
-          "end": 112,
-          "text": "处理全国人民代表大会常务委员会的重要日常工作"
-        }
-      ],
-      "normExtractionReview": [
-        {
-          "path": "1",
-          "sourceTerm": "副委员长、秘书长协助委员长工作",
-          "start": 53,
-          "end": 68,
-          "quote": "副委员长、秘书长协助委员长工作。",
-          "structuredFields": {
-            "amt": "",
-            "cond": [],
-            "exc": [],
-            "kind": "CnLaw.NKind.duty",
-            "refs": [],
-            "scope": "",
-            "what": "协助委员长工作",
-            "when": "",
-            "who": "副委员长、秘书长"
-          },
-          "category": "normExtractionOmissionCandidate",
-          "status": "requiresIndependentReview"
-        },
-        {
-          "path": "1",
-          "sourceTerm": "委员长主持全国人民代表大会常务委员会的工作",
-          "start": 13,
-          "end": 34,
-          "quote": "全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作，召集全国人民代表大会常务委员会会议。",
-          "structuredFields": {
-            "amt": "",
-            "cond": [],
-            "exc": [],
-            "kind": "CnLaw.NKind.power",
-            "refs": [],
-            "scope": "",
-            "what": "主持全国人民代表大会常务委员会的工作，召集全国人民代表大会常务委员会会议",
-            "when": "",
-            "who": "全国人民代表大会常务委员会委员长"
-          },
-          "category": "normExtractionOmissionCandidate",
-          "status": "requiresIndependentReview"
-        }
-      ],
-      "mappedTermsPresentButUnchecked": 4,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作，召集全国人民代表大会常务委员会会议。"
-        },
-        {
-          "path": "1",
-          "quote": "副委员长、秘书长协助委员长工作。"
-        },
-        {
-          "path": "2",
-          "quote": "委员长、副委员长、秘书长组成委员长会议，处理全国人民代表大会常务委员会的重要日常工作。"
-        }
-      ]
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -3250,116 +3139,19 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 105,
-      "mapped": 10,
-      "extracted": 0,
+      "mapped": 105,
+      "extracted": 105,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 29,
-          "text": "全国人民代表大会和全国人民代表大会常务委员会认为必要的时候"
-        },
-        {
-          "start": 30,
-          "end": 46,
-          "text": "可以组织关于特定问题的调查委员会"
-        },
-        {
-          "start": 47,
-          "end": 59,
-          "text": "并且根据调查委员会的报告"
-        },
-        {
-          "start": 60,
-          "end": 67,
-          "text": "作出相应的决议"
-        },
-        {
-          "start": 69,
-          "end": 81,
-          "text": "调查委员会进行调查的时候"
-        },
-        {
-          "start": 82,
-          "end": 87,
-          "text": "一切有关的"
-        },
-        {
-          "start": 96,
-          "end": 97,
-          "text": "和"
-        },
-        {
-          "start": 99,
-          "end": 112,
-          "text": "都有义务向它提供必要的材料"
-        }
-      ],
-      "ambiguousSourceSpans": [
-        {
-          "start": 41,
-          "end": 46,
-          "text": "调查委员会"
-        },
-        {
-          "start": 51,
-          "end": 56,
-          "text": "调查委员会"
-        }
-      ],
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 29,
-          "text": "全国人民代表大会和全国人民代表大会常务委员会认为必要的时候"
-        },
-        {
-          "start": 30,
-          "end": 46,
-          "text": "可以组织关于特定问题的调查委员会"
-        },
-        {
-          "start": 47,
-          "end": 59,
-          "text": "并且根据调查委员会的报告"
-        },
-        {
-          "start": 60,
-          "end": 67,
-          "text": "作出相应的决议"
-        },
-        {
-          "start": 69,
-          "end": 81,
-          "text": "调查委员会进行调查的时候"
-        },
-        {
-          "start": 82,
-          "end": 91,
-          "text": "一切有关的国家机关"
-        },
-        {
-          "start": 92,
-          "end": 112,
-          "text": "社会团体和公民都有义务向它提供必要的材料"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 3,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "全国人民代表大会和全国人民代表大会常务委员会认为必要的时候，可以组织关于特定问题的调查委员会，并且根据调查委员会的报告，作出相应的决议。"
-        },
-        {
-          "path": "2",
-          "quote": "调查委员会进行调查的时候，一切有关的国家机关、社会团体和公民都有义务向它提供必要的材料。"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -3519,51 +3311,19 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 36,
-      "mapped": 4,
-      "extracted": 0,
+      "mapped": 36,
+      "extracted": 36,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 25,
-          "text": "全国人民代表大会代表在全国人民代表大会各种会议上的"
-        },
-        {
-          "start": 27,
-          "end": 28,
-          "text": "和"
-        },
-        {
-          "start": 31,
-          "end": 37,
-          "text": "不受法律追究"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 30,
-          "text": "全国人民代表大会代表在全国人民代表大会各种会议上的发言和表决"
-        },
-        {
-          "start": 31,
-          "end": 37,
-          "text": "不受法律追究"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 2,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "全国人民代表大会代表在全国人民代表大会各种会议上的发言和表决，不受法律追究。"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -3577,31 +3337,10 @@
       ],
       "status": "partial",
       "material": 104,
-      "mapped": 62,
-      "extracted": 0,
+      "mapped": 104,
+      "extracted": 48,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 12,
-          "text": "全国人民代表大会代表必须"
-        },
-        {
-          "start": 30,
-          "end": 40,
-          "text": "并且在自己参加的生产"
-        },
-        {
-          "start": 41,
-          "end": 49,
-          "text": "工作和社会活动中"
-        },
-        {
-          "start": 62,
-          "end": 74,
-          "text": "全国人民代表大会代表应当"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
@@ -3630,33 +3369,59 @@
           "start": 50,
           "end": 60,
           "text": "协助宪法和法律的实施"
-        },
-        {
-          "start": 62,
-          "end": 90,
-          "text": "全国人民代表大会代表应当同原选举单位和人民保持密切的联系"
-        },
-        {
-          "start": 91,
-          "end": 104,
-          "text": "听取和反映人民的意见和要求"
-        },
-        {
-          "start": 105,
-          "end": 112,
-          "text": "努力为人民服务"
         }
       ],
-      "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 6,
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "全国人民代表大会代表必须模范地遵守宪法和法律",
+          "start": 0,
+          "end": 22,
+          "quote": "全国人民代表大会代表必须模范地遵守宪法和法律，保守国家秘密，并且在自己参加的生产、工作和社会活动中，协助宪法和法律的实施。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "在自己参加的生产、工作和社会活动中"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "模范地遵守宪法和法律，保守国家秘密，协助宪法和法律的实施",
+            "when": "",
+            "who": "全国人民代表大会代表"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        },
+        {
+          "path": "1",
+          "sourceTerm": "并且在自己参加的生产、工作和社会活动中，协助宪法和法律的实施",
+          "start": 30,
+          "end": 60,
+          "quote": "全国人民代表大会代表必须模范地遵守宪法和法律，保守国家秘密，并且在自己参加的生产、工作和社会活动中，协助宪法和法律的实施。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "在自己参加的生产、工作和社会活动中"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "模范地遵守宪法和法律，保守国家秘密，协助宪法和法律的实施",
+            "when": "",
+            "who": "全国人民代表大会代表"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 1,
       "uncheckedRecords": [
         {
           "path": "1",
           "quote": "全国人民代表大会代表必须模范地遵守宪法和法律，保守国家秘密，并且在自己参加的生产、工作和社会活动中，协助宪法和法律的实施。"
-        },
-        {
-          "path": "2",
-          "quote": "全国人民代表大会代表应当同原选举单位和人民保持密切的联系，听取和反映人民的意见和要求，努力为人民服务。"
         }
       ]
     },
@@ -4791,7 +4556,7 @@
     }
   ],
   "summary": {
-    "covered": 62,
+    "covered": 65,
     "total": 23249,
     "observedConclusions": 96
   }
