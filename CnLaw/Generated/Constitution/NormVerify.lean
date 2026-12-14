@@ -49,8 +49,8 @@ import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentLead
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentFunctions
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentStatus
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.StandingCommitteePowers
-import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization
+import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions
@@ -347,6 +347,8 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.16","（十六）依照法律规定决定省、自治区、直辖市的范围内部分地区进入紧急状态；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions","CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration"],"spans":[[4,35]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.22","（二十二）全国人民代表大会授予的其他职权。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions"],"spans":[[5,20]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.21","（二十一）决定全国或者个别省、自治区、直辖市进入紧急状态；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions"],"spans":[[7,9],[11,22]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.20","（二十）决定全国总动员或者局部动员；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions"],"spans":[[6,11],[13,17]],"unmappedClauses":[]}
@@ -384,6 +386,8 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.7","（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeReview"],"spans":[[5,8],[21,25],[26,28],[29,31]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.8","（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeReview"],"spans":[[5,20],[38,43],[44,46]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.5","（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeReview"],"spans":[[3,16],[17,55]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",70,0,"2","各专门委员会在全国人民代表大会和全国人民代表大会常务委员会领导下，研究、审议和拟订有关议案。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork"],"spans":[[0,32],[33,45]],"unmappedClauses":[]}
 
@@ -445,40 +449,6 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",84,0,"3","在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[0,5],[6,31]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.13","（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration"],"spans":[[4,32]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.17","（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration"],"spans":[[4,13],[14,35]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.15","（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration"],"spans":[[4,20],[21,42]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.15","批准自治州、县、自治县、市的建置和区域划分；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration"],"spans":[[2,13]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.14","（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration"],"spans":[[4,30]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.4","（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[3,22],[23,52]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.11","（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[4,13],[14,37]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.3","（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[3,18],[19,33],[34,57]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.1","（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[3,10],[11,17],[18,24],[25,32]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.7","（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[3,29]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.2","（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[3,31]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.8","（八）领导和管理民政、公安、司法行政等工作；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[3,21]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.6","（六）领导和管理经济工作和城乡建设、生态文明建设；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[3,24]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.12","（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[4,17],[18,34]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.9","（九）管理对外事务，同外国缔结条约和协定；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[3,9],[10,20]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.5","（五）编制和执行国民经济和社会发展计划和国家预算；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[3,24]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.10","（十）领导和管理国防建设事业；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[3,14]],"unmappedClauses":[]}
-
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",86,0,"1","国务院由下列人员组成："],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"],"spans":[[0,10]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",86,0,"10","国务院的组织由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"],"spans":[[0,11]],"unmappedClauses":[]}
@@ -510,6 +480,42 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",86,0,"6","各委员会主任，"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"],"spans":[[0,6]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",86,0,"7","审计长，"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"],"spans":[[0,3]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.13","（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration"],"spans":[[4,32]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.17","（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration"],"spans":[[4,13],[14,35]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.15","（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration"],"spans":[[4,20],[21,42]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.15","批准自治州、县、自治县、市的建置和区域划分；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration"],"spans":[[2,13]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.14","（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration"],"spans":[[4,30]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1","国务院行使下列职权："],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[0,10]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.4","（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[3,22],[23,52]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.11","（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[4,13],[14,37]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.3","（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[3,18],[19,33],[34,57]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.1","（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[3,10],[11,17],[18,24],[25,32]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.7","（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[3,29]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.2","（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[3,31]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.8","（八）领导和管理民政、公安、司法行政等工作；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[3,21]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.6","（六）领导和管理经济工作和城乡建设、生态文明建设；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[3,24]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.12","（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[4,17],[18,34]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.9","（九）管理对外事务，同外国缔结条约和协定；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[3,9],[10,20]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.5","（五）编制和执行国民经济和社会发展计划和国家预算；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[3,24]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.10","（十）领导和管理国防建设事业；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions"],"spans":[[3,14]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",90,0,"2","各部、各委员会根据法律和国务院的行政法规、决定、命令，在本部门的权限内，发布命令、指示和规章。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork"],"spans":[[0,26],[27,35],[36,46]],"unmappedClauses":[]}
 
@@ -5081,6 +5087,14 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.StandingCommitteePowers.personnelProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions","key":["cn_01_001","2018-03-11",67,0,"1.22","（二十二）全国人民代表大会授予的其他职权。","List CnLaw.Organization.OrgId","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteeDecisions.committeeOtherGrantor
+    CnLaw.Semantics.Constitution.CommitteeDecisions.committeeOtherGrantorProjection
+    NormSemanticsPilot.constitution)
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CommitteeDecisions.warDecisionBindingReview
     CnLaw.Semantics.Constitution.CommitteeDecisions.warDecisionBinding
@@ -5175,6 +5189,22 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CommitteeReview.adjustmentBindingReview
     CnLaw.Semantics.Constitution.CommitteeReview.adjustmentBinding
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeReview","key":["cn_01_001","2018-03-11",67,0,"1.5","（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；","List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Semantics.Constitution.ListedPowers.Subject)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteeReview.adjustmentPowers
+    CnLaw.Semantics.Constitution.CommitteeReview.adjustmentPowersProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeReview","key":["cn_01_001","2018-03-11",67,0,"1.5","（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；","List CnLaw.Semantics.Constitution.CommitteeReview.AdjustmentRequirement","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteeReview.adjustmentRequirements
+    CnLaw.Semantics.Constitution.CommitteeReview.adjustmentRequirementsProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeWork","key":["cn_01_001","2018-03-11",70,0,"2","各专门委员会在全国人民代表大会和全国人民代表大会常务委员会领导下，研究、审议和拟订有关议案。","List CnLaw.Organization.OrgId","enumeration"]}
@@ -5504,179 +5534,6 @@ end
     CnLaw.Semantics.Constitution.Presidency.presidentialElectionProjection
     NormSemanticsPilot.constitution)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration","key":["cn_01_001","2018-03-11",89,0,"1.13","（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；","List CnLaw.Semantics.Constitution.CouncilAdministration.ReviewRequirement","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.CouncilAdministration.departmentReviewRequirement
-    CnLaw.Semantics.Constitution.CouncilAdministration.departmentReviewRequirementProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration","key":["cn_01_001","2018-03-11",89,0,"1.17","（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；","List CnLaw.Semantics.Shared.ActionVocabulary.Action","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.CouncilAdministration.staffingPersonnelActions
-    CnLaw.Semantics.Constitution.CouncilAdministration.staffingPersonnelActionsProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration","key":["cn_01_001","2018-03-11",89,0,"1.16","（十六）依照法律规定决定省、自治区、直辖市的范围内部分地区进入紧急状态；","List CnLaw.Semantics.Constitution.CouncilAdministration.EmergencyScopeRule","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.CouncilAdministration.emergencyScopeRules
-    CnLaw.Semantics.Constitution.CouncilAdministration.emergencyScopeRulesProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration","key":["cn_01_001","2018-03-11",89,0,"1.17","（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；","List CnLaw.Semantics.Constitution.CouncilAdministration.PersonnelScope","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.CouncilAdministration.staffingPersonnelScopes
-    CnLaw.Semantics.Constitution.CouncilAdministration.staffingPersonnelScopesProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration","key":["cn_01_001","2018-03-11",89,0,"1.14","（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；","List\n  (CnLaw.Semantics.Shared.ActionVocabulary.Action ×\n    CnLaw.Semantics.Constitution.CouncilAdministration.Issuer ×\n      CnLaw.Semantics.Constitution.CouncilAdministration.Instrument)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.CouncilAdministration.localReviewRules
-    CnLaw.Semantics.Constitution.CouncilAdministration.localReviewRulesProjection
-    NormSemanticsPilot.constitution)
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.CouncilAdministration.provincialDivisionBindingReview
-    CnLaw.Semantics.Constitution.CouncilAdministration.provincialDivisionBinding
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration","key":["cn_01_001","2018-03-11",89,0,"1.14","（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；","List CnLaw.Semantics.Constitution.CouncilAdministration.ReviewRequirement","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.CouncilAdministration.localReviewRequirement
-    CnLaw.Semantics.Constitution.CouncilAdministration.localReviewRequirementProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration","key":["cn_01_001","2018-03-11",89,0,"1.13","（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；","List\n  (CnLaw.Semantics.Shared.ActionVocabulary.Action ×\n    CnLaw.Semantics.Constitution.CouncilAdministration.Issuer ×\n      CnLaw.Semantics.Constitution.CouncilAdministration.Instrument)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.CouncilAdministration.departmentReviewRules
-    CnLaw.Semantics.Constitution.CouncilAdministration.departmentReviewRulesProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration","key":["cn_01_001","2018-03-11",89,0,"1.15","（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；","List\n  (CnLaw.Semantics.Constitution.CouncilAdministration.Approval ×\n    CnLaw.Semantics.Constitution.CouncilAdministration.Division)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.CouncilAdministration.territorialApprovalRules
-    CnLaw.Semantics.Constitution.CouncilAdministration.territorialApprovalRulesProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.4","（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding4
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection4
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.11","（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding11
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection11
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.3","（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding3
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection3
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.1","（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding1
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection1
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.7","（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding7
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection7
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.2","（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding2
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection2
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.1","（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；","List CnLaw.Semantics.Constitution.CouncilFunctions.FirstItemBasisKind","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.CouncilFunctions.firstItemBasisKinds
-    CnLaw.Semantics.Constitution.CouncilFunctions.firstItemBasisKindsProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.6","（六）领导和管理经济工作和城乡建设、生态文明建设；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding6
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection6
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.12","（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding12
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection12
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.9","（九）管理对外事务，同外国缔结条约和协定；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding9
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection9
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.5","（五）编制和执行国民经济和社会发展计划和国家预算；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding5
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection5
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.10","（十）领导和管理国防建设事业；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding10
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection10
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.8","（八）领导和管理民政、公安、司法行政等工作；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding8
-    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection8
-    NormSemanticsPilot.constitution)
-
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",86,0,"10","国务院的组织由法律规定。","List (CnLaw.Organization.OrgId × CnLaw.Semantics.Constitution.StateCouncil.CouncilStatutoryMatter)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -5843,6 +5700,187 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.StateCouncil.councilSeatAuditorGeneral
     CnLaw.Semantics.Constitution.StateCouncil.councilSeatAuditorGeneralProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration","key":["cn_01_001","2018-03-11",89,0,"1.13","（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；","List CnLaw.Semantics.Constitution.CouncilAdministration.ReviewRequirement","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilAdministration.departmentReviewRequirement
+    CnLaw.Semantics.Constitution.CouncilAdministration.departmentReviewRequirementProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration","key":["cn_01_001","2018-03-11",89,0,"1.17","（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；","List CnLaw.Semantics.Shared.ActionVocabulary.Action","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilAdministration.staffingPersonnelActions
+    CnLaw.Semantics.Constitution.CouncilAdministration.staffingPersonnelActionsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration","key":["cn_01_001","2018-03-11",89,0,"1.16","（十六）依照法律规定决定省、自治区、直辖市的范围内部分地区进入紧急状态；","List CnLaw.Semantics.Constitution.CouncilAdministration.EmergencyScopeRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilAdministration.emergencyScopeRules
+    CnLaw.Semantics.Constitution.CouncilAdministration.emergencyScopeRulesProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration","key":["cn_01_001","2018-03-11",89,0,"1.17","（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；","List CnLaw.Semantics.Constitution.CouncilAdministration.PersonnelScope","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilAdministration.staffingPersonnelScopes
+    CnLaw.Semantics.Constitution.CouncilAdministration.staffingPersonnelScopesProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration","key":["cn_01_001","2018-03-11",89,0,"1.14","（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；","List\n  (CnLaw.Semantics.Shared.ActionVocabulary.Action ×\n    CnLaw.Semantics.Constitution.CouncilAdministration.Issuer ×\n      CnLaw.Semantics.Constitution.CouncilAdministration.Instrument)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilAdministration.localReviewRules
+    CnLaw.Semantics.Constitution.CouncilAdministration.localReviewRulesProjection
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.CouncilAdministration.provincialDivisionBindingReview
+    CnLaw.Semantics.Constitution.CouncilAdministration.provincialDivisionBinding
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration","key":["cn_01_001","2018-03-11",89,0,"1.14","（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；","List CnLaw.Semantics.Constitution.CouncilAdministration.ReviewRequirement","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilAdministration.localReviewRequirement
+    CnLaw.Semantics.Constitution.CouncilAdministration.localReviewRequirementProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration","key":["cn_01_001","2018-03-11",89,0,"1.13","（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；","List\n  (CnLaw.Semantics.Shared.ActionVocabulary.Action ×\n    CnLaw.Semantics.Constitution.CouncilAdministration.Issuer ×\n      CnLaw.Semantics.Constitution.CouncilAdministration.Instrument)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilAdministration.departmentReviewRules
+    CnLaw.Semantics.Constitution.CouncilAdministration.departmentReviewRulesProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration","key":["cn_01_001","2018-03-11",89,0,"1.15","（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；","List\n  (CnLaw.Semantics.Constitution.CouncilAdministration.Approval ×\n    CnLaw.Semantics.Constitution.CouncilAdministration.Division)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilAdministration.territorialApprovalRules
+    CnLaw.Semantics.Constitution.CouncilAdministration.territorialApprovalRulesProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1","国务院行使下列职权：","List CnLaw.Organization.OrgId","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilFunctions.councilAuthorityIntroduction
+    CnLaw.Semantics.Constitution.CouncilFunctions.councilAuthorityIntroductionProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.4","（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding4
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection4
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.11","（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding11
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection11
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.3","（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding3
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection3
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.1","（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding1
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection1
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.7","（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding7
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection7
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.2","（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding2
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection2
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.1","（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；","List CnLaw.Semantics.Constitution.CouncilFunctions.FirstItemBasisKind","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilFunctions.firstItemBasisKinds
+    CnLaw.Semantics.Constitution.CouncilFunctions.firstItemBasisKindsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.6","（六）领导和管理经济工作和城乡建设、生态文明建设；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding6
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection6
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.12","（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding12
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection12
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.9","（九）管理对外事务，同外国缔结条约和协定；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding9
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection9
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.5","（五）编制和执行国民经济和社会发展计划和国家预算；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding5
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection5
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.10","（十）领导和管理国防建设事业；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding10
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection10
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.8","（八）领导和管理民政、公安、司法行政等工作；","List CnLaw.Semantics.Constitution.CouncilFunctions.Function","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionBinding8
+    CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection8
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork","key":["cn_01_001","2018-03-11",91,0,"1","国务院设立审计机关，对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督。","List\n  (CnLaw.Semantics.Constitution.DepartmentalWork.AuditSubject × CnLaw.Semantics.Constitution.DepartmentalWork.Accounts)","enumeration"]}

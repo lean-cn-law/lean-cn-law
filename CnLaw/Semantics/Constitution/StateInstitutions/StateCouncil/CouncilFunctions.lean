@@ -803,6 +803,22 @@ example : item ⟨.amended1999, by decide⟩ stateCouncilOrgId .leadAndManageEco
 example : item ⟨.amended1988, by decide⟩ stateCouncilOrgId (.submitBill npcscOrgId) = some 2 := by decide
 example : functionModel1.expectedAt? .enacted1978 = none := by decide
 
+/-- 第89条统领句的共同机关与职权类别由各编号项实际抽取分别核实；
+统领句核验不能替代任何一项的具体权限或条件对照。 -/
+@[legal_model] def councilAuthorityIntroduction : LegalModel (List OrgId) :=
+  ⟨{ source := constitutionFamily.source .amended2018 89 "1" "国务院行使下列职权："
+     methods := [.literal]
+     conclusion := "以下明列各项的共同主体为国务院，法律行为类别为职权。"
+     scopeNote := "只确认共同主体与职权类别，不能扩大各项的事项或法定前提。" },[stateCouncilOrgId]⟩
+
+@[legal_model] def councilAuthorityIntroductionMapping : LegalModel.EnumerationMapping councilAuthorityIntroduction :=
+  ⟨[("国务院行使下列职权：",[stateCouncilOrgId])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def councilAuthorityIntroductionProjection : LegalModel.EnumerationProjection councilAuthorityIntroduction :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+    prerequisites := [], introductionSuffix := some "行使下列职权：",
+    decode := councilAuthorityIntroductionMapping.decode, auditModelOmissions := true }
+
 /-! ## 现行第89条第一至十二项的独立结构化对照
 每个投影取精确项号和版本。不把十二项合并成一条抽取；明列职能、行为范围和
 具体权力的法定依据仍由原有模型约束。 -/

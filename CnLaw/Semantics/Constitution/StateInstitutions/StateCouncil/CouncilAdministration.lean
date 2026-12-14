@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
@@ -60,6 +61,14 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
     distinctTerms := by decide
     distinctValues := by decide
     complete := by decide }
+
+/-- 部委类别采用已声明的宪法第86条组织模型，不另造同名主体。 -/
+@[legal_model, legal_organization_use] def departmentIssuerRefs :
+    CnLaw.Organization.OrganizationReferences departmentIssuerMapping :=
+  ⟨fun
+    | .ministry => some (.organizationType StateCouncil.ministryType)
+    | .commission => some (.organizationType StateCouncil.commissionType)
+    | .localAdministrativeOrgan => none⟩
 
 @[legal_model] def localIssuers : CnLaw.LegalModel (List Issuer) :=
   ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 89) "1.14" "（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；"), methods := [.literal]

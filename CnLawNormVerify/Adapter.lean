@@ -113,10 +113,52 @@ private def projectionRecord (model : LegalModel (List α))
     let [r] := candidates | none
     return r
 
+/-- 统领句只确认共同主体与法律行为类别，不产生任何子项的已核验标记。
+只取实际父款的明列项号，不用缺失或普通非编号句的记录冒充列举。 -/
+private def introductionRows (model : LegalModel (List α)) (snapshot : Snapshot) : Option (List Norm) := do
+  let .found rows := lookup model.provision snapshot | none
+  guard (!rows.isEmpty && rows.all (fun r => (NormSemanticsPilot.singlePrintedItem? r.quote).isSome))
+  return rows
+
+private def compareIntroduction [DecidableEq α] (model : LegalModel (List α))
+    (projection : LegalModel.EnumerationProjection model) (rows : List Norm) : Option Bool := do
+  let suffix ← projection.introductionSuffix
+  guard (!projection.actor.isEmpty && !rows.isEmpty && suffix.endsWith "：" &&
+    model.quotation == projection.actor ++ suffix &&
+    projection.focus == .statement && projection.paragraphRelations == [projection.relation] &&
+    projection.prerequisites.isEmpty && projection.exceptions.isEmpty &&
+    projection.territorialScope.isNone && projection.proceduralTiming.isNone &&
+    projection.quantityConstraint.isNone && !projection.joinPrintedLines &&
+    projection.recordSeparators.isEmpty &&
+    rows.all (fun r => (NormSemanticsPilot.singlePrintedItem? r.quote).isSome))
+  let values ← projection.decode (projection.actor ++ suffix)
+  return rows.all (fun r => r.who == projection.actor && r.kind == relationKind projection.relation) &&
+    decide (values.Perm model.expected)
+
+def introductionVerified [DecidableEq α] (model : LegalModel (List α))
+    (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot) : Bool :=
+  projection.introductionSuffix.isSome &&
+    (introductionRows model snapshot >>= compareIntroduction model projection) == some true
+
+private def introductionRegressions [DecidableEq α] (model : LegalModel (List α))
+    (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot) : List Bool :=
+  let rows := introductionRows model snapshot
+  let compare (edit : Norm → Norm) :=
+    rows.bind (fun records => compareIntroduction model projection (records.map edit))
+  [compare id == some true,
+    compare (fun r => {r with who := r.who ++ "synthetic-other"}) == some false,
+    compare (fun r => {r with kind := if r.kind == .power then .duty else .power}) == some false,
+    compare (fun r => {r with quote := "synthetic-no-item"}) == none,
+    !introductionVerified model projection {snapshot with items := []}] ++
+  (if projection.auditModelOmissions then model.expected.map fun value =>
+    (projection.introductionSuffix.bind (fun suffix => projection.decode (projection.actor ++ suffix))).any
+      (fun actual => !decide (actual.Perm (model.expected.filter (fun x => decide (x ≠ value))))) else [])
+
 /-- 独立抽取回归。语句改写和主体反例由类型化专题描述供给；
 额外不受支持的范围、缺失前提和缺失快照统一检查。 -/
 def enumerationProjectionRegressions [DecidableEq α] (model : LegalModel (List α))
     (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot) : List Bool :=
+  if projection.introductionSuffix.isSome then introductionRegressions model projection snapshot else
   let kind := relationKind projection.relation
   let sourceQuote := projectionQuote model projection
   let scopedRows := projectionRows model projection snapshot
@@ -238,6 +280,11 @@ inductive ProjectionDiagnosis where
 def enumerationDiagnosis [DecidableEq α] (model : LegalModel (List α))
     (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot) : ProjectionDiagnosis :=
   if ((lookup model.provision snapshot).decode some).isNone then .sourceUnavailable
+  else if projection.introductionSuffix.isSome then
+    match introductionRows model snapshot >>= compareIntroduction model projection with
+    | some true => .agrees
+    | some false => .structuredDivergence
+    | none => .structuredUndetermined
   else match projectionRows model projection snapshot with
     | none => .quotationMismatchOrAmbiguous
     | some rows =>
@@ -301,6 +348,7 @@ def quotationEvidence (source : SourceText) (snapshot : Snapshot) : List RecordE
 def enumerationEvidence [DecidableEq α] (model : LegalModel (List α))
     (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot) : List RecordEvidence :=
   let checked := do
+    guard projection.introductionSuffix.isNone
     let rows ← projectionRows model projection snapshot
     guard (projectionCombinedQuote projection (rows.map Norm.quote) == some (projectionQuote model projection))
     let r ← projectionRecord model projection snapshot

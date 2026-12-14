@@ -98,6 +98,27 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         self.assertEqual(data["quotation"][gap["start"]:gap["end"]],"乙监督")
         self.assertEqual(data["models"],["Fixture.rule"])
 
+    def test_numbered_intro_requires_exact_verified_heading_and_every_child_record(self):
+        from generation.build_norm_verify import full_article_conclusion
+        intro = "甲有下列职权："
+        one, two = "（一）决定事项；", "（二）监督事项。"
+        whole = "\n".join([intro,one,two])
+        units = {"0":whole,"1":whole,"1.1":one,"1.2":two}
+        def mapping(path,quote,start=0):
+            return {"key":["fixture","v1",1,0,path,quote],"spans":[[start,len(quote)]]}
+        parent, first, second = mapping("1",intro),mapping("1.1",one,3),mapping("1.2",two,3)
+        mappings = [parent,first,second]
+        records = [{"path":"1","quote":one,"verified":True},{"path":"1","quote":two,"verified":True}]
+        self.assertEqual(full_article_conclusion(units,mappings,records,mappings)["status"],"partial")
+        self.assertEqual(full_article_conclusion(units,mappings,records,mappings,[parent])["status"],"complete")
+        missing = [records[0],dict(records[1],verified=False)]
+        self.assertEqual(full_article_conclusion(units,mappings,missing,mappings,[parent])["status"],"partial")
+        self.assertEqual(full_article_conclusion(units,mappings,records,mappings,[mapping("1","决定事项；")])["status"],"partial")
+        # Numerals inside an actual normative phrase remain material.
+        altered = whole.replace("决定事项","决定一事项")
+        wrong = dict(units,**{"0":altered,"1":altered,"1.1":one.replace("决定事项","决定一事项")})
+        self.assertEqual(full_article_conclusion(wrong,mappings,records,mappings,[parent])["status"],"partial")
+
     def test_full_article_conclusion_requires_independent_full_source_and_verified_records(self):
         from generation.build_norm_verify import full_article_conclusion
         units = {"0":"甲或乙。\n丙。","1":"甲或乙。","2":"丙。"}

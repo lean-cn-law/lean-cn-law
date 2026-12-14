@@ -1,4 +1,5 @@
 import CnLaw.Semantics.Constitution.Editions
+import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers
 import CnLaw.Semantics.Constitutional.Legislation.Conflict
@@ -30,10 +31,46 @@ recess、duringExecution、necessary、partialChange 是四个独立前提，分
 
 
 @[legal_model] def adjustmentBinding : LegalModel (OrgId → Action → Subject → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨67,0⟩ "1.5" "（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 67) "1.5" "（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；"), methods := [.literal]
      conclusion := "闭会期间，审查和批准执行中必须进行的部分计划或预算调整。"
      scopeNote := "仅明列计划及预算，四项事实不可省略。"
      externalFacts := ["闭会、执行中、必要性与部分调整。"] }, adjustment⟩
+
+/-- 计划与预算的审查、批准分别保留，四项条件不成为任选。 -/
+@[legal_model] def adjustmentPowers : LegalModel
+    (List (CnLaw.Semantics.Shared.ActionVocabulary.Action × Subject)) :=
+  ⟨adjustmentBinding.reading,[(.examine,.developmentPlan),(.approve,.developmentPlan),
+    (.examine,.stateBudget),(.approve,.stateBudget)]⟩
+
+@[legal_model] def adjustmentPowersMapping : LegalModel.EnumerationMapping adjustmentPowers :=
+  ⟨[("审查和批准国民经济和社会发展计划、国家预算",
+    [(.examine,.developmentPlan),(.approve,.developmentPlan),(.examine,.stateBudget),(.approve,.stateBudget)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def adjustmentPowersProjection : LegalModel.EnumerationProjection adjustmentPowers :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "全国人民代表大会常务委员会"
+    prerequisites := ["在全国人民代表大会闭会期间"], decode := fun text => do
+      let rest ← text.dropPrefix? "在全国人民代表大会闭会期间，"
+      let powers ← rest.toString.dropSuffix? "在执行过程中所必须作的部分调整方案"
+      adjustmentPowersMapping.decode powers.toString, auditModelOmissions := true }
+
+@[legal_model, legal_non_action] inductive AdjustmentRequirement where
+  | congressRecess | duringExecution | necessary | partialChange deriving DecidableEq
+
+@[legal_model] def adjustmentRequirements : LegalModel (List AdjustmentRequirement) :=
+  ⟨adjustmentBinding.reading,[.congressRecess,.duringExecution,.necessary,.partialChange]⟩
+
+@[legal_model] def adjustmentRequirementsMapping : LegalModel.EnumerationMapping adjustmentRequirements :=
+  ⟨[("在全国人民代表大会闭会期间",[.congressRecess]),("在执行过程中所必须作的部分调整方案",
+    [.duringExecution,.necessary,.partialChange])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def adjustmentRequirementsProjection : LegalModel.EnumerationProjection adjustmentRequirements :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "全国人民代表大会常务委员会"
+    prerequisites := ["在全国人民代表大会闭会期间"], decode := fun text => do
+      guard (text == "在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案")
+      let recess ← adjustmentRequirementsMapping.decode "在全国人民代表大会闭会期间"
+      let requirement ← adjustmentRequirementsMapping.decode "在执行过程中所必须作的部分调整方案"
+      return recess ++ requirement, auditModelOmissions := true }
 
 -- 计划预算调整的必要性是独立前提；其它事实成立不能补足必要性证据缺失。
 example : adjustment npcscOrgId .approve .stateBudget .established .established .undetermined .established = .undetermined := by decide
@@ -68,14 +105,14 @@ conflict 逐项表示同一文件与适用上位法的抵触事实。由 foldl �
 
 
 @[legal_model] def councilRevocationBinding : LegalModel (OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨67,0⟩ "1.7" "（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 67) "1.7" "（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；"), methods := [.literal]
      conclusion := "国务院的行政法规、决定、命令同宪法或法律抵触时，属于本项撤销事由。"
      scopeNote := "仅国务院文种；不混入第八项地方性法规或决议。"
      externalFacts := ["同一文件及适用宪法、法律的抵触认定。"] }, revocation⟩
 
 
 @[legal_model] def provincialRevocationBinding : LegalModel (OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨67,0⟩ "1.8" "（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 67) "1.8" "（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；"), methods := [.literal]
      conclusion := "省级国家权力机关地方性法规、决议同宪法、法律或行政法规抵触时，属于本项撤销事由。"
      scopeNote := "仅省、自治区、直辖市国家权力机关及所列文种，任一抵触成立。"
      externalFacts := ["制定机关、文件性质及适用上位法抵触认定。"] }, revocation⟩

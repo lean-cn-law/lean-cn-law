@@ -436,6 +436,10 @@ structure EnumerationProjection (model : LegalModel (List α)) where
   variants : List ((String → String) × Option Bool) := []
   wrongActors : List String := []
   wrongStatements : List String := []
+  /-- 只用于列举的统领句：明确声明主体后面表示各项共同法律行为类别的原文字样。
+  实际抽取若仅记录子项，核验还须逐项确认其主体与行为类别，不能由此
+  核验任何子项的事项或条件。含额外条件的统领句不用此入口。 -/
+  introductionSuffix : Option String := none
   /-- 固定原文中的印刷换行在抽取记录中被连接时，显式选择这一格式表示。
   不删除空格、标点或文字；模型仍保存固定原文的完整换行。 -/
   joinPrintedLines : Bool := false

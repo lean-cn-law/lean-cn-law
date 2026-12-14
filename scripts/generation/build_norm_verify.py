@@ -1025,6 +1025,7 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
         rows = [b for b in models if article_key(b) == key]
         claims = []
         verified_bindings = []
+        verified_introductions = []
         diagnoses = []
         for b in rows:
             model = lean_name(b["declaration"])
@@ -1038,7 +1039,12 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
                 prop = lean_name(check["arguments"][1]["declaration"])
                 claim = f"(CnLawNormVerify.{function} {model} {prop} {name})"
                 claims.append(claim)
-                verified_bindings.append(f'({json.dumps(model)}, !{claim}.isEmpty)')
+                if function == "enumerationEvidence":
+                    intro = f"(CnLawNormVerify.introductionVerified {model} {prop} {name})"
+                    verified_introductions.append(f'({json.dumps(model)}, {intro})')
+                    verified_bindings.append(f'({json.dumps(model)}, !{claim}.isEmpty || {intro})')
+                else:
+                    verified_bindings.append(f'({json.dumps(model)}, !{claim}.isEmpty)')
                 diagnosis = "enumerationDiagnosis" if function == "enumerationEvidence" else "subjectDiagnosis"
                 diagnoses.append((diagnosis, model, prop))
         count += 1
@@ -1052,9 +1058,10 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
                        '  let records := rows.map fun (row : CnLawNormVerify.RecordCoverageRow) => Lean.Json.mkObj [("path",Lean.toJson row.path),',
                        '    ("quote",Lean.toJson row.quote),("verified",Lean.toJson (row.coverage == CnLawNormVerify.RecordCoverage.enumerationProjection))]',
                        f'  let verifiedModels : List (String × Bool) := [{", ".join(verified_bindings)}]',
+                       f'  let verifiedIntroductions : List (String × Bool) := [{", ".join(verified_introductions)}]',
                        '  IO.println ("ARTICLE RECORD RESULT " ++ (Lean.Json.mkObj [',
                        '    ("key",Lean.Json.parse key |>.toOption.getD Lean.Json.null),',
-                       '    ("records",Lean.toJson records),("verifiedModels",Lean.toJson verifiedModels)]).compress)'])
+                       '    ("records",Lean.toJson records),("verifiedModels",Lean.toJson verifiedModels), ("verifiedIntroductions",Lean.toJson verifiedIntroductions)]).compress)'])
         if revision:
             encoded_revision = json.dumps(revision, ensure_ascii=False)
             report.extend([f"  let targets := rows.filterMap (fun row => CnLawNormVerify.RecordCoverageRow.reviewTarget? row {name}",
@@ -1074,7 +1081,7 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
 
 
 def full_article_conclusion(units: dict[str,str], mappings: list[dict], records: list[dict],
-                            verified_mappings: list[dict]) -> dict:
+                            verified_mappings: list[dict], verified_introductions: list[dict] | None = None) -> dict:
     """Conservative exact lower bound. Punctuation alone needs no model;
     connective words remain material. A quote or enumeration pass alone
     is never full coverage. Unknown or repeated source locations do not count."""
@@ -1083,6 +1090,19 @@ def full_article_conclusion(units: dict[str,str], mappings: list[dict], records:
                 "readableRecords":bool(records and all(r["quote"] for r in records))}
     whole = units["0"]
     material = {i for i,c in enumerate(whole) if not c.isspace() and c not in "，。；：、！？（）,.!?;:"}
+    # The printed ordinal is an address, not a legal word. Only remove a
+    # prefix recognized by the pinned parser as that exact numbered child,
+    # with a unique location in the article; never strip numbers in sentences.
+    from parsers import ITEM_RE, parse_cn_numeral
+    for path, unit in units.items():
+        if "." not in path:
+            continue
+        label = ITEM_RE.match(unit)
+        if (label and str(parse_cn_numeral(label.group(1) or label.group(2))) == path.rsplit(".",1)[-1]
+                and unit in whole and whole.find(unit) == whole.rfind(unit)):
+            start = whole.index(unit)
+            material.difference_update(range(start,start+label.end()))
+
     def positions(path, quote, spans):
         unit = units.get(path)
         if (not quote or not unit or quote not in unit or unit.find(quote) != unit.rfind(quote)
@@ -1124,6 +1144,20 @@ def full_article_conclusion(units: dict[str,str], mappings: list[dict], records:
     for row in verified_mappings:
         checked_mapping_positions |= positions(row["key"][4],row["key"][-1],row["spans"])
     extracted &= checked_mapping_positions
+    # A verified introduction establishes only the common actor/relation of the
+    # listed children, not the children's detailed semantics. Credit it only
+    # when its exact source is the entire prefix before the first pinned item
+    # and each actual child record independently passed its own projection.
+    if records and all(r["verified"] for r in records):
+        for row in verified_introductions or []:
+            path, quote = row["key"][4],row["key"][-1]
+            parent = units.get(path)
+            children = [text for child,text in units.items() if child.startswith(path+".")]
+            if (not parent or not children or not quote.endswith("：") or
+                    not parent.startswith(quote+"\n") or not any(parent[len(quote)+1:].startswith(c) for c in children)):
+                continue
+            intro_positions = positions(path,quote,row["spans"])
+            extracted |= intro_positions & checked_mapping_positions
     complete = bool(material and records and all(r["verified"] for r in records)
                     and material <= mapped and material <= extracted)
     def gaps(positions):
@@ -1264,8 +1298,11 @@ def report_article_coverage(bindings, discovered, sources, base, conclusions_out
                 by_model.setdefault(model,[]).append(passed)
             verified = {model for model,passes in by_model.items() if passes and all(passes)}
             verified_mappings = text_mapping_inventory([b for b in bindings if b.get("declaration") in verified])
+            introductions = {model for model,passed in row.get("verifiedIntroductions",[]) if passed and model in verified}
+            intro_mappings = text_mapping_inventory([b for b in bindings if b.get("declaration") in introductions])
             verdict = full_article_conclusion(units,[r for r in mappings if r["key"][:4] == key],row["records"],
-                                              [r for r in verified_mappings if r["key"][:4] == key])
+                                              [r for r in verified_mappings if r["key"][:4] == key],
+                                              [r for r in intro_mappings if r["key"][:4] == key])
             meta = national.get(key[0])
             current = bool(meta and source["sha256"] == meta["sha256"] and
                            source["statute"] == meta["module"] + ".statute" and
