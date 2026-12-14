@@ -29,7 +29,7 @@ open CnLaw CnLaw.LawSource CnLaw.Interpretation
 /-! ## 第13条第1款：境外与海南自由贸易港之间（“一线”）自由进出与清单例外 -/
 
 @[legal_source] def srcArt13p1 : SourceText where
-  provision := ⟨.registered "cn_05_062", "2021-06-10", ⟨13, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_062", "2021-06-10", 13, "1"⟩
   quotation := "在境外与海南自由贸易港之间，货物、物品可以自由进出，海关依法进行监管，列入海南自由贸易港禁止、限制进出口货物、物品清单的除外。"
 
 /-- 第13条第1款明列的“一线”进出对象：货物、物品（不含运输工具）。 -/
@@ -130,11 +130,11 @@ theorem firstLine_list_blocks_free (obj : FirstLineObject) :
 /-! ## 第14条第1—2款：海南自由贸易港与内地之间（“二线”）双向监管矩阵 -/
 
 @[legal_source] def srcArt14p1 : SourceText where
-  provision := ⟨.registered "cn_05_062", "2021-06-10", ⟨14, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_062", "2021-06-10", 14, "1"⟩
   quotation := "货物由海南自由贸易港进入境内其他地区（以下简称内地），原则上按进口规定办理相关手续。物品由海南自由贸易港进入内地，按规定进行监管。对海南自由贸易港前往内地的运输工具，简化进口管理。"
 
 @[legal_source] def srcArt14p2 : SourceText where
-  provision := ⟨.registered "cn_05_062", "2021-06-10", ⟨14, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_05_062", "2021-06-10", 14, "2"⟩
   quotation := "货物、物品以及运输工具由内地进入海南自由贸易港，按国内流通规定管理。"
 
 /-- 第14条明列的“二线”进出三类对象：货物、物品、运输工具。 -/
@@ -247,7 +247,7 @@ theorem secondLine_direction_asymmetry (obj : SecondLineObject) :
 /-! ## 第16条：货物进入海南自由贸易港“径予放行”及两项法定排除 -/
 
 @[legal_source] def srcArt16 : SourceText where
-  provision := ⟨.registered "cn_05_062", "2021-06-10", ⟨16, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_062", "2021-06-10", 16, "1"⟩
   quotation := "海南自由贸易港实行通关便利化政策，简化货物流转流程和手续。除依法需要检验检疫或者实行许可证件管理的货物外，货物进入海南自由贸易港，海关按照有关规定径予放行，为市场主体提供通关便利服务。"
 
 /-- 第16条明列排除“径予放行”的两类法定情形。 -/
@@ -343,7 +343,7 @@ theorem either_exclusion_blocks_directRelease (x : EntryClearanceInput) :
 /-! ## 第26条：政府性基金自主减征、免征、缓征与生态补偿性质排除 -/
 
 @[legal_source] def srcArt26 : SourceText where
-  provision := ⟨.registered "cn_05_062", "2021-06-10", ⟨26, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_062", "2021-06-10", 26, "1"⟩
   quotation := "海南自由贸易港可以根据发展需要，自主减征、免征、缓征除具有生态补偿性质外的政府性基金。"
 
 /-- 第26条明列的三类政府性基金自主调控动作：减征、免征、缓征。 -/
@@ -430,15 +430,15 @@ theorem general_fund_all_relief_permitted (a : FundReliefAction) :
 /-! ## 第28条第1—3款：全岛封关前后“一线”进口关税与离境出口关税 -/
 
 @[legal_source] def srcArt28p1 : SourceText where
-  provision := ⟨.registered "cn_05_062", "2021-06-10", ⟨28, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_062", "2021-06-10", 28, "1"⟩
   quotation := "全岛封关运作、简并税制后，海南自由贸易港对进口征税商品实行目录管理，目录之外的货物进入海南自由贸易港，免征进口关税。进口征税商品目录由国务院财政部门会同国务院有关部门和海南省制定。"
 
 @[legal_source] def srcArt28p2 : SourceText where
-  provision := ⟨.registered "cn_05_062", "2021-06-10", ⟨28, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_05_062", "2021-06-10", 28, "2"⟩
   quotation := "全岛封关运作、简并税制前，对部分进口商品，免征进口关税、进口环节增值税和消费税。"
 
 @[legal_source] def srcArt28p3 : SourceText where
-  provision := ⟨.registered "cn_05_062", "2021-06-10", ⟨28, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_05_062", "2021-06-10", 28, "3"⟩
   quotation := "对由海南自由贸易港离境的出口应税商品，征收出口关税。"
 
 /-- 第28条与第29条共同使用的制度阶段划分：全岛封关运作、简并税制前与后。 -/
@@ -553,15 +553,15 @@ theorem export_taxable_levies_tariff_iff (taxable : Bool) :
 /-! ## 第29条第1—3款：“二线”货物税收（加工增值免关税）、内地入港退税与离岛免税 -/
 
 @[legal_source] def srcArt29p1 : SourceText where
-  provision := ⟨.registered "cn_05_062", "2021-06-10", ⟨29, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_062", "2021-06-10", 29, "1"⟩
   quotation := "货物由海南自由贸易港进入内地，原则上按照进口征税；但是，对鼓励类产业企业生产的不含进口料件或者含进口料件在海南自由贸易港加工增值达到一定比例的货物，免征关税。具体办法由国务院有关部门会同海南省制定。"
 
 @[legal_source] def srcArt29p2 : SourceText where
-  provision := ⟨.registered "cn_05_062", "2021-06-10", ⟨29, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_05_062", "2021-06-10", 29, "2"⟩
   quotation := "货物由内地进入海南自由贸易港，按照国务院有关规定退还已征收的增值税、消费税。"
 
 @[legal_source] def srcArt29p3 : SourceText where
-  provision := ⟨.registered "cn_05_062", "2021-06-10", ⟨29, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_05_062", "2021-06-10", 29, "3"⟩
   quotation := "全岛封关运作、简并税制前，对离岛旅客购买免税物品并提货离岛的，按照有关规定免征进口关税、进口环节增值税和消费税。全岛封关运作、简并税制后，物品在海南自由贸易港和内地之间进出的税收管理办法，由国务院有关部门会同海南省制定。"
 
 /-- 第29条第1、2款“二线”货物进出税收结果。 -/
