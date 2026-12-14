@@ -334,14 +334,14 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
   ⟨minorityRepresentationBinding.reading,[.eachMinority,.appropriateness]⟩
 
 @[legal_model] def minorityStandardsMapping : EnumerationMapping minorityStandards :=
-  ⟨[("各少数民族",[.eachMinority]),("应当有适当名额的代表",[.appropriateness])],
+  ⟨[("各少数民族都",[.eachMinority]),("应当有适当名额的代表",[.appropriateness])],
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def minoritySubjectProjection : EnumerationProjection minorityStandards :=
   { relation := .duty, paragraphRelations := [.duty], focus := .subject "应当有适当名额的代表"
     prerequisites := []
     decode := fun text => do
-      let subject ← minorityStandardsMapping.decode text
+      let subject ← minorityStandardsMapping.decode (text ++ "都")
       let standard ← minorityStandardsMapping.decode "应当有适当名额的代表"
       return subject ++ standard }
 
@@ -382,5 +382,161 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
     decode := fun text => do
       let body ← text.dropPrefix? "规定全国人民代表大会"
       decodeCoveredClauses "和" reservedElectionMattersMapping.decode body.toString }
+
+
+/-- 全国人大的组成关系，五类代表来源的词项逐一核对；
+整句映射记录同一组成命题，并非另加第六类来源。 -/
+@[legal_model] def deputyComposition : CnLaw.LegalModel (List (OrgId × ElectingUnit)) :=
+  ⟨electingUnitsModelBinding.reading,electingUnitsModelBinding.expected.map (fun u => (npcOrgId,u))⟩
+
+@[legal_model] def deputyCompositionMapping : EnumerationMapping deputyComposition :=
+  ⟨[("全国人民代表大会由省、自治区、直辖市、特别行政区和军队选出的代表组成",
+      [(npcOrgId,.province),(npcOrgId,.autonomousRegion),(npcOrgId,.municipality),
+       (npcOrgId,.specialAdministrativeRegion),(npcOrgId,.armedForces)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def deputyCompositionRefs :
+    OrganizationReferences deputyCompositionMapping := ⟨fun (org,_) => some (.organization org)⟩
+
+@[norm_projection] def deputyCompositionProjection : EnumerationProjection deputyComposition :=
+  { relation := .composition, paragraphRelations := [.composition,.duty], actor := "全国人民代表大会"
+    prerequisites := [], auditModelOmissions := true
+    decode := fun text => do
+      let units ← electingUnitsProjection.decode text
+      return units.map (fun u => (npcOrgId,u)) }
+
+/-- 代表选举主持机关从既有职权模型派生，而不是另造同名机关。
+整句映射绑定主持机关及选举这一具体事项。 -/
+@[legal_model] def electionPresidingActor : CnLaw.LegalModel (List (OrgId × Action)) :=
+  ⟨institutionFunctionsModelBinding.reading,[(Function.presideDeputyElection.holder,.preside)]⟩
+
+@[legal_model] def electionPresidingActorMapping : EnumerationMapping electionPresidingActor :=
+  ⟨[("全国人民代表大会代表的选举由全国人民代表大会常务委员会主持",[(npcscOrgId,.preside)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def electionPresidingActorRefs :
+    OrganizationReferences electionPresidingActorMapping := ⟨fun (org,_) => some (.organization org)⟩
+
+@[norm_projection] def electionPresidingActorProjection : EnumerationProjection electionPresidingActor :=
+  { relation := .procedure, paragraphRelations := [.procedure], actor := "全国人民代表大会常务委员会"
+    prerequisites := []
+    decode := fun text => do
+      guard (text == "主持全国人民代表大会代表的选举")
+      electionPresidingActorMapping.decode "全国人民代表大会代表的选举由全国人民代表大会常务委员会主持" }
+
+/-- 第三款中的法律保留统一作用于两个明列事项。 -/
+@[legal_model] def reservedElectionRuleMapping : EnumerationMapping reservedElectionMatters :=
+  ⟨[("全国人民代表大会代表名额和代表产生办法由法律规定",[.deputyNumbers,.selectionMethod])],
+    by decide,by decide,by decide,by decide⟩
+
+
+/-! ## 第60条：期限和表决条件的结构化证据分别核对
+通常届期、通常选举截止和非常情况结束后的截止是不同的时钟。
+非常情况延任的原文含全体组成人员三分之二以上，现有抽取未结构化该比例，
+因此这里保留正式模型及其证明，但不将延任整句标为结构化通过。 -/
+
+@[legal_model] def congressTermQuantity : CnLaw.LegalModel (List (Nat × CnLaw.Semantics.ComparisonConditions.Unit)) :=
+  ⟨congressTermModelBinding.reading,[(ordinaryTermYears,.calendarYear)]⟩
+
+@[legal_model] def congressTermQuantityMapping : EnumerationMapping congressTermQuantity :=
+  ⟨[("每届任期五年",[(5,.calendarYear)])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def congressTermQuantityProjection : EnumerationProjection congressTermQuantity :=
+  { relation := .procedure, paragraphRelations := [.procedure], actor := "全国人民代表大会"
+    prerequisites := [], proceduralTiming := some "每届", quantityConstraint := some "五年"
+    decode := congressTermQuantityMapping.decode }
+
+@[legal_model] def congressTermOrgan : CnLaw.LegalModel (List OrgId) :=
+  ⟨congressTermModelBinding.reading,[npcOrgId]⟩
+
+@[legal_model] def congressTermOrganMapping : EnumerationMapping congressTermOrgan :=
+  ⟨[("全国人民代表大会",[npcOrgId])],by decide,by decide,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def congressTermOrganRefs :
+    OrganizationReferences congressTermOrganMapping := ⟨fun org => some (.organization org)⟩
+
+@[norm_projection] def congressTermOrganProjection : EnumerationProjection congressTermOrgan :=
+  { relation := .procedure, paragraphRelations := [.procedure], focus := .subject "每届任期五年"
+    prerequisites := [], proceduralTiming := some "每届", quantityConstraint := some "五年"
+    decode := congressTermOrganMapping.decode }
+
+/-! ## 第61条：常会周期、临时召集的两条路径及本次主席团 -/
+
+/-- 常会年度一次与召集机关分别建模；临时召集不算作常会周期的改变。 -/
+@[legal_model] def annualSessionRule : CnLaw.LegalModel (List (OrgId × Nat × CnLaw.Semantics.ComparisonConditions.Unit)) :=
+  ⟨{ source := constitutionFamily.source .amended2018 (.ordinary 61) "1" "全国人民代表大会会议每年举行一次，由全国人民代表大会常务委员会召集。"
+     methods := [.literal], conclusion := "普通全国人大会议每年一次，由常委会召集。"
+     scopeNote := "非本款随后规定的临时会议；不预设实际召开日期。" },
+    [(Function.conveneSession.holder,1,.calendarYear)]⟩
+
+@[legal_model] def annualSessionMapping : EnumerationMapping annualSessionRule :=
+  ⟨[("全国人民代表大会会议每年举行一次，由全国人民代表大会常务委员会召集",[(npcscOrgId,1,.calendarYear)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def annualSessionRefs :
+    OrganizationReferences annualSessionMapping := ⟨fun (org,_,_) => some (.organization org)⟩
+
+@[norm_projection] def annualSessionProjection : EnumerationProjection annualSessionRule :=
+  { relation := .procedure, paragraphRelations := [.procedure],actor := "全国人民代表大会常务委员会"
+    prerequisites := ["全国人民代表大会会议每年举行一次"], proceduralTiming := some "每年"
+    decode := fun text => do
+      guard (text == "召集全国人民代表大会会议")
+      annualSessionMapping.decode "全国人民代表大会会议每年举行一次，由全国人民代表大会常务委员会召集" }
+
+/-- 两个触发条件是析取。比例以全国人大代表为分母而非常委会成员。 -/
+@[legal_model, legal_non_action] inductive ExtraSessionTrigger where
+  | committeeNecessity
+  | deputyRatio (numerator denominator : Nat)
+  deriving DecidableEq
+
+@[legal_model] def extraordinaryTriggers : CnLaw.LegalModel (List ExtraSessionTrigger) :=
+  ⟨{ (extraordinarySessionModelBinding.reading) with source :=
+       (constitutionFamily.source .amended2018 (.ordinary 61) "1" "如果全国人民代表大会常务委员会认为必要，或者有五分之一以上的全国人民代表大会代表提议，可以临时召集全国人民代表大会会议。") },
+    [.committeeNecessity,.deputyRatio 1 5]⟩
+
+@[legal_model] def extraordinaryTriggerMapping : EnumerationMapping extraordinaryTriggers :=
+  ⟨[("全国人民代表大会常务委员会认为必要",[.committeeNecessity]),
+     ("五分之一以上的全国人民代表大会代表提议",[.deputyRatio 1 5])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def extraordinaryTriggersProjection : EnumerationProjection extraordinaryTriggers :=
+  { relation := .procedure, paragraphRelations := [.procedure], actor := "全国人民代表大会常务委员会"
+    prerequisites := ["全国人民代表大会常务委员会认为必要","或者有五分之一以上的全国人民代表大会代表提议"]
+    quantityConstraint := some "五分之一以上", auditModelOmissions := true
+    decode := fun text => do
+      guard (text == "临时召集全国人民代表大会会议")
+      let necessity ← extraordinaryTriggerMapping.decode "全国人民代表大会常务委员会认为必要"
+      let ratio ← extraordinaryTriggerMapping.decode "五分之一以上的全国人民代表大会代表提议"
+      return necessity ++ ratio }
+
+/-- 召集临时会议的权能与触发条件分列；并不因此证明已经召开。 -/
+@[legal_model] def extraordinaryConvening : CnLaw.LegalModel (List Action) :=
+  ⟨extraordinaryTriggers.reading,[.convene]⟩
+
+@[legal_model] def extraordinaryConveningMapping : EnumerationMapping extraordinaryConvening :=
+  ⟨[("可以临时召集全国人民代表大会会议",[.convene])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def extraordinaryConveningProjection : EnumerationProjection extraordinaryConvening :=
+  { relation := .procedure, paragraphRelations := [.procedure],actor := "全国人民代表大会常务委员会"
+    prerequisites := ["全国人民代表大会常务委员会认为必要","或者有五分之一以上的全国人民代表大会代表提议"]
+    quantityConstraint := some "五分之一以上"
+    decode := fun text => extraordinaryConveningMapping.decode ("可以" ++ text) }
+
+@[legal_model] def presidiumAppointment : CnLaw.LegalModel (List (OrgId × Action × OrgType)) :=
+  ⟨presidiumModelBinding.reading,[(Function.electSessionPresidium.holder,.elect,presidiumType)]⟩
+
+@[legal_model] def presidiumAppointmentMapping : EnumerationMapping presidiumAppointment :=
+  ⟨[("全国人民代表大会举行会议的时候，选举主席团主持会议",[(npcOrgId,.elect,presidiumType)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def presidiumAppointmentRefs :
+    OrganizationReferences presidiumAppointmentMapping := ⟨fun (_,_,org) => some (.organizationType org)⟩
+
+@[norm_projection] def presidiumAppointmentProjection : EnumerationProjection presidiumAppointment :=
+  { relation := .procedure, paragraphRelations := [.procedure], actor := "全国人民代表大会"
+    prerequisites := ["全国人民代表大会举行会议的时候"]
+    decode := fun text => do
+      guard (text == "选举主席团主持会议")
+      presidiumAppointmentMapping.decode "全国人民代表大会举行会议的时候，选举主席团主持会议" }
 
 end CnLaw.Semantics.Constitution.Congress
