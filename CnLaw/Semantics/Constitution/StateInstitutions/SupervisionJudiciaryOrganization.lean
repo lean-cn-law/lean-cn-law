@@ -110,6 +110,36 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
      supporting := [⟨courtAccountability.reading.source,.relatedProvision,"地方人民法院。 "⟩,
        ⟨procuratorateAccountability.reading.source,.relatedProvision,"地方人民检察院。 "⟩] }, localAccountability⟩
 
+/-- 负责对象类别不代替具体机关关系证据。产生机关、上一级监察委员会、
+上级检察院三项分别核定；特别不能把任意上级监察机关当作“上一级”。
+未在本组三条明列的类别／对象保持待定，不据此否定其他法源的责任。 -/
+@[legal_model] def localAccountabilityApplies (category : OrgType) (basis : AccountabilityBasis)
+    (creatingOrgan immediateSupervision upperProcuratorate : FactStatus) : FactStatus :=
+  if (localAccountability category).contains basis then
+    match basis with
+    | .creatingStatePowerOrgan => creatingOrgan
+    | .superiorSupervision => immediateSupervision
+    | .superiorProcuratorate => upperProcuratorate
+  else .undetermined
+
+@[legal_model] def localAccountabilityAppliesBinding :
+    LegalModel (OrgType → AccountabilityBasis → FactStatus → FactStatus → FactStatus → FactStatus) :=
+  ⟨{ localAccountabilityBinding.reading with
+      conclusion := "按机关种类及具体产生／层级关系核验负责对象；法院本条不套用上级负责规则。"
+      externalFacts := ["具体国家权力机关是否产生该地方机关；监察对象是否恰为上一级；检察对象是否为上级，分别核实。"] },
+    localAccountabilityApplies⟩
+
+/-- 一项一般性质穷尽三类关系的三态证据：缺失产生关系不妨碍已证实的
+上级关系成立，反之亦然；法院的监督关系不能被拿来补出上级负责关系。 -/
+example (creator immediate upper : FactStatus) :
+    localAccountabilityApplies localSupervisionType .creatingStatePowerOrgan creator immediate upper = creator ∧
+    localAccountabilityApplies localSupervisionType .superiorSupervision creator immediate upper = immediate ∧
+    localAccountabilityApplies localCourtType .creatingStatePowerOrgan creator immediate upper = creator ∧
+    localAccountabilityApplies localCourtType .superiorSupervision creator immediate upper = .undetermined ∧
+    localAccountabilityApplies localProcuratorateType .creatingStatePowerOrgan creator immediate upper = creator ∧
+    localAccountabilityApplies localProcuratorateType .superiorProcuratorate creator immediate upper = upper := by
+  cases creator <;> cases immediate <;> cases upper <;> decide
+
 @[legal_model] def localAccountabilityKinds : LegalModel (List AccountabilityBasis) :=
   ⟨localAccountabilityBinding.reading,[.creatingStatePowerOrgan,.superiorSupervision,.superiorProcuratorate]⟩
 
