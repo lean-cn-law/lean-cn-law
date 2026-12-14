@@ -30,11 +30,11 @@ open CnLaw CnLaw.LawSource CnLaw.Organization CnLaw.TimePeriod
 /-! ## 第12条：全民国防教育日 -/
 
 @[legal_source] def source2024Art12 : SourceText where
-  provision := ⟨.registered "cn_04_038", "2024-09-21", ⟨12, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_038", "2024-09-21", 12, "1"⟩
   quotation := "每年九月的第三个星期六为全民国防教育日。"
 
 @[legal_source] def source2024Art42 : SourceText where
-  provision := ⟨.registered "cn_04_038", "2024-09-21", ⟨42, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_038", "2024-09-21", 42, "1"⟩
   quotation := "本法自2024年9月21日起施行。"
 
 /-- 将星期几映射为 0（周一）至 6（周日），用于由九月一日星期数计算第三个星期六。 -/
@@ -206,11 +206,11 @@ theorem isDefenseEducationDay_iff (d : Ymd) (hv : d.valid = true) :
 /-! ## 第27条第2款：国防教育基地免费开放义务 -/
 
 @[legal_source] def source2024Art27p2 : SourceText where
-  provision := ⟨.registered "cn_04_038", "2024-09-21", ⟨27, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_038", "2024-09-21", 27, "2"⟩
   quotation := "国防教育基地应当对军队人员、退役军人和学生免费开放，在全民国防教育日向社会免费开放。"
 
 @[legal_source] def source2024Art27p1 : SourceText where
-  provision := ⟨.registered "cn_04_038", "2024-09-21", ⟨27, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_038", "2024-09-21", 27, "1"⟩
   quotation := "英雄烈士纪念设施、革命旧址和其他具有国防教育功能的博物馆、纪念馆、科技馆、文化馆、青少年宫等场所，应当为公民接受国防教育提供便利，对有组织的国防教育活动实行免费或者优惠。"
 
 /-- 第27条第2款区分的四类参观主体：军队人员、退役军人、学生及一般社会公众。 -/
@@ -295,15 +295,15 @@ theorem baseFreeAdmission_unknown_base (v : VisitorCategory) (d : Ymd) :
 /-! ## 第31条第1款、第4款：国防教育基地的命名条件、权限与撤销命名 -/
 
 @[legal_source] def source2024Art31p1 : SourceText where
-  provision := ⟨.registered "cn_04_038", "2024-09-21", ⟨31, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_038", "2024-09-21", 31, "1"⟩
   quotation := "具备下列条件的场所，可以由设区的市级以上全民国防教育主管部门会同同级军事机关命名为国防教育基地："
 
 @[legal_source] def source2024Art31p4 : SourceText where
-  provision := ⟨.registered "cn_04_038", "2024-09-21", ⟨31, 0⟩, "4"⟩
+  provision := ⟨.registered "cn_04_038", "2024-09-21", 31, "4"⟩
   quotation := "被命名的国防教育基地不再具备本条第一款规定条件的，由命名机关撤销命名。"
 
 @[legal_source] def source2024Art5p2 : SourceText where
-  provision := ⟨.registered "cn_04_038", "2024-09-21", ⟨5, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_038", "2024-09-21", 5, "2"⟩
   quotation := "县级以上地方全民国防教育主管部门负责本行政区域内国防教育工作的指导、监督和统筹协调；其他有关部门在规定的职责范围内开展国防教育工作。驻地军事机关协同地方全民国防教育主管部门开展国防教育。"
 
 /-- 行政层级分类（限定于本法第31条第1款权限层级判断）。 -/
@@ -388,11 +388,11 @@ def factAnd (a b : FactStatus) : FactStatus :=
      conclusion := "具备第31条第1款全部五项条件，且由设区的市级以上全民国防教育主管部门会同同级军事机关实施，方具备法定命名资格与权限。"
      scopeNote := "法条采用“可以”表述，具备条件不推出必须命名；任一条件缺失、层级低于设区的市级或未会同同级军事机关均不具备命名权限。"
      supporting := [
-       ⟨⟨⟨.registered "cn_04_038", "2024-09-21", ⟨31, 0⟩, "1-1"⟩, "（一）有明确的国防教育主题内容；"⟩, .relatedProvision, "第一项条件。"⟩,
-       ⟨⟨⟨.registered "cn_04_038", "2024-09-21", ⟨31, 0⟩, "1-2"⟩, "（二）有健全的管理机构和规章制度；"⟩, .relatedProvision, "第二项条件。"⟩,
-       ⟨⟨⟨.registered "cn_04_038", "2024-09-21", ⟨31, 0⟩, "1-3"⟩, "（三）有相应的国防教育设施；"⟩, .relatedProvision, "第三项条件。"⟩,
-       ⟨⟨⟨.registered "cn_04_038", "2024-09-21", ⟨31, 0⟩, "1-4"⟩, "（四）有必要的经费保障；"⟩, .relatedProvision, "第四项条件。"⟩,
-       ⟨⟨⟨.registered "cn_04_038", "2024-09-21", ⟨31, 0⟩, "1-5"⟩, "（五）有显著的社会教育效果。"⟩, .relatedProvision, "第五项条件。"⟩]
+       ⟨⟨⟨.registered "cn_04_038", "2024-09-21", 31, "1-1"⟩, "（一）有明确的国防教育主题内容；"⟩, .relatedProvision, "第一项条件。"⟩,
+       ⟨⟨⟨.registered "cn_04_038", "2024-09-21", 31, "1-2"⟩, "（二）有健全的管理机构和规章制度；"⟩, .relatedProvision, "第二项条件。"⟩,
+       ⟨⟨⟨.registered "cn_04_038", "2024-09-21", 31, "1-3"⟩, "（三）有相应的国防教育设施；"⟩, .relatedProvision, "第三项条件。"⟩,
+       ⟨⟨⟨.registered "cn_04_038", "2024-09-21", 31, "1-4"⟩, "（四）有必要的经费保障；"⟩, .relatedProvision, "第四项条件。"⟩,
+       ⟨⟨⟨.registered "cn_04_038", "2024-09-21", 31, "1-5"⟩, "（五）有显著的社会教育效果。"⟩, .relatedProvision, "第五项条件。"⟩]
      externalFacts := ["五项实质条件的评估结论。", "同级军事机关是否实际会同命名。"] },
    canNameDefenseBase⟩
 
@@ -446,27 +446,27 @@ theorem mustRevokeDefenseBase_iff (named : FactStatus) (q : BaseQualification) (
 /-! ## 第五章 法律责任（第36—39条、第41条） -/
 
 @[legal_source] def source2024Art30 : SourceText where
-  provision := ⟨.registered "cn_04_038", "2024-09-21", ⟨30, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_038", "2024-09-21", 30, "1"⟩
   quotation := "国防教育经费和企业事业组织、社会组织、个人资助国防教育的财产，必须用于国防教育事业，任何单位或者个人不得侵占、挪用、克扣。"
 
 @[legal_source] def source2024Art36 : SourceText where
-  provision := ⟨.registered "cn_04_038", "2024-09-21", ⟨36, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_038", "2024-09-21", 36, "1"⟩
   quotation := "国家机关、人民团体、企业事业组织以及社会组织和其他组织违反本法规定，拒不开展国防教育活动的，由有关部门或者上级机关给予批评教育，并责令限期改正；拒不改正，造成恶劣影响的，对负有责任的领导人员和直接责任人员依法给予处分。"
 
 @[legal_source] def source2024Art37 : SourceText where
-  provision := ⟨.registered "cn_04_038", "2024-09-21", ⟨37, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_038", "2024-09-21", 37, "1"⟩
   quotation := "违反本法规定，侵占、挪用、克扣国防教育经费或者企业事业组织、社会组织、个人资助的国防教育财产的，由有关主管部门责令限期归还；对负有责任的领导人员和直接责任人员依法给予处分。不适用处分的人员，由有关主管部门依法予以处理。"
 
 @[legal_source] def source2024Art38 : SourceText where
-  provision := ⟨.registered "cn_04_038", "2024-09-21", ⟨38, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_038", "2024-09-21", 38, "1"⟩
   quotation := "侵占、破坏国防教育基地设施，损毁展品、器材的，由有关主管部门给予批评教育，并责令限期改正；有关责任人应当依法承担相应的民事责任；构成违反治安管理行为的，依法给予治安管理处罚。"
 
 @[legal_source] def source2024Art39 : SourceText where
-  provision := ⟨.registered "cn_04_038", "2024-09-21", ⟨39, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_038", "2024-09-21", 39, "1"⟩
   quotation := "寻衅滋事，扰乱国防教育工作和活动秩序的，或者盗用国防教育名义骗取钱财的，由有关主管部门给予批评教育，并予以制止；造成人身、财产或者其他损害的，应当依法承担相应的民事责任；构成违反治安管理行为的，依法给予治安管理处罚。"
 
 @[legal_source] def source2024Art41 : SourceText where
-  provision := ⟨.registered "cn_04_038", "2024-09-21", ⟨41, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_038", "2024-09-21", 41, "1"⟩
   quotation := "违反本法规定，构成犯罪的，依法追究刑事责任。"
 
 /-- 责任人员是否属于依法适用处分（行政处分/政务处分等）的范围。 -/
