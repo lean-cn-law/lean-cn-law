@@ -27,7 +27,7 @@ open CnLaw CnLaw.Organization
 /-! ## 一、第10条：施行日期边界 -/
 
 @[legal_source] def art10Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_037", "2005-03-14", ⟨10, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_037", "2005-03-14", 10, "1"⟩
   quotation := "本法自公布之日起施行。"
 
 /-- 《反分裂国家法》由中华人民共和国主席令第三十四号于2005年3月14日公布并自同日起施行。 -/
@@ -64,7 +64,7 @@ example : isStatuteInForceOn 20050313 = false ∧
 /-! ## 二、第5条第3款：和平统一后的制度安排许可前提 -/
 
 @[legal_source] def art5p3Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_037", "2005-03-14", ⟨5, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_02_037", "2005-03-14", 5, "3"⟩
   quotation := "国家和平统一后，台湾可以实行不同于大陆的制度，高度自治。"
 
 /-- 核验第5条第3款适用前提所需的两项外部事实状态：是否已实现国家统一、是否以和平方式实现。 -/
@@ -110,7 +110,7 @@ example : postPeacefulAutonomyPermitted ⟨.established, .established⟩ = .esta
 /-! ## 三、第6条第1款与第7条第2款：明列措施与协商谈判事项 -/
 
 @[legal_source] def art6p1Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_037", "2005-03-14", ⟨6, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_037", "2005-03-14", 6, "1"⟩
   quotation := "国家采取下列措施，维护台湾海峡地区和平稳定，发展两岸关系：\n\n（一）鼓励和推动两岸人员往来，增进了解，增强互信；\n\n（二）鼓励和推动两岸经济交流与合作，直接通邮通航通商，密切两岸经济关系，互利互惠；\n\n（三）鼓励和推动两岸教育、科技、文化、卫生、体育交流，共同弘扬中华文化的优秀传统；\n\n（四）鼓励和推动两岸共同打击犯罪；\n\n（五）鼓励和推动有利于维护台湾海峡地区和平稳定、发展两岸关系的其他活动。"
 
 /-- 第6条第1款明列的五类维护台海和平稳定、发展两岸关系措施（第（五）项为开放兜底）。 -/
@@ -168,7 +168,7 @@ theorem peaceful_measures_catchall_unique (m : PeacefulMeasure) :
   cases m <;> decide
 
 @[legal_source] def art7p2Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_037", "2005-03-14", ⟨7, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_037", "2005-03-14", 7, "2"⟩
   quotation := "台湾海峡两岸可以就下列事项进行协商和谈判：\n\n（一）正式结束两岸敌对状态；\n\n（二）发展两岸关系的规划；\n\n（三）和平统一的步骤和安排；\n\n（四）台湾当局的政治地位；\n\n（五）台湾地区在国际上与其地位相适应的活动空间；\n\n（六）与实现和平统一有关的其他任何问题。"
 
 /-- 第7条第2款明列的六类两岸可协商和谈判事项（第（六）项为开放兜底）。 -/
@@ -231,7 +231,7 @@ theorem negotiation_topics_catchall_unique (t : NegotiationTopic) :
 /-! ## 四、第8条：非和平方式触发条件、决定与实施权限及报告义务 -/
 
 @[legal_source] def art8p1Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_037", "2005-03-14", ⟨8, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_037", "2005-03-14", 8, "1"⟩
   quotation := "“台独”分裂势力以任何名义、任何方式造成台湾从中国分裂出去的事实，或者发生将会导致台湾从中国分裂出去的重大事变，或者和平统一的可能性完全丧失，国家得采取非和平方式及其他必要措施，捍卫国家主权和领土完整。"
 
 /-- 第8条第1款明列的三项择一法定触发情形。 -/
@@ -317,7 +317,7 @@ theorem nonpeaceful_undetermined_when_none_established_and_some_unknown (f : Tri
     simp_all [nonPeacefulAuthorized, FactStatus.or]
 
 @[legal_source] def art8p2Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_037", "2005-03-14", ⟨8, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_037", "2005-03-14", 8, "2"⟩
   quotation := "依照前款规定采取非和平方式及其他必要措施，由国务院、中央军事委员会决定和组织实施，并及时向全国人民代表大会常务委员会报告。"
 
 /-- 第8条第2款明列的国家机关：国务院、中央军事委员会、全国人民代表大会常务委员会。 -/
@@ -517,11 +517,11 @@ example :
 /-! ## 五、第6条第2款与第9条：平时与非和平方式实施期间的分类保护义务 -/
 
 @[legal_source] def art6p2Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_037", "2005-03-14", ⟨6, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_037", "2005-03-14", 6, "2"⟩
   quotation := "国家依法保护台湾同胞的权利和利益。"
 
 @[legal_source] def art9Source : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_037", "2005-03-14", ⟨9, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_037", "2005-03-14", 9, "1"⟩
   quotation := "依照本法规定采取非和平方式及其他必要措施并组织实施时，国家尽最大可能保护台湾平民和在台湾的外国人的生命财产安全和其他正当权益，减少损失；同时，国家依法保护台湾同胞在中国其他地区的权利和利益。"
 
 /-- 第9条明列的三类受保护人群与地域组合。 -/
