@@ -128,6 +128,11 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         self.assertEqual(complete_article_errors([row],[unknown],{"Fixture.A"})[0]["reason"],"confirmed coverage regressed")
         self.assertEqual(complete_article_errors([row],[],{"Fixture.A"})[0]["reason"],"confirmed coverage regressed")
         self.assertEqual(complete_article_errors([row],[],{"Fixture.B"}),[])
+        # An infrastructure-only recheck must preserve completed articles,
+        # not newly require an untouched old partial article.
+        self.assertEqual(complete_article_errors([], [definite], {"Fixture.A"},set()),[])
+        self.assertEqual(complete_article_errors([row], [partial], {"Fixture.A"},set())[0]["reason"],
+                         "confirmed coverage regressed")
 
     def test_article_gap_distinguishes_definite_omission_from_ambiguous_repeat(self):
         from generation.build_norm_verify import full_article_conclusion

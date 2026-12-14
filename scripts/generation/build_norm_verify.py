@@ -1185,10 +1185,11 @@ def summarize_article_conclusions(conclusions: list[dict], catalog: list[dict], 
             "observedConclusions":len(conclusions)}
 
 
-def report_article_coverage(bindings, discovered, sources, base, conclusions_output=None):
+def report_article_coverage(bindings, discovered, sources, base, conclusions_output=None, selected_modules=None):
     from verification.check_semantics_conformance import changed_modules
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    changed = (set(changed_modules(base)) if base else {b["module"] for b in bindings})
+    changed = (set(selected_modules) if selected_modules is not None else
+               set(changed_modules(base)) if base else {b["module"] for b in bindings})
     driver, modules, count = render_article_coverage(bindings, discovered, sources, changed, revision)
     if not count:
         print("COVERAGE: no uniquely reviewed snapshots for changed primary articles")
@@ -1249,7 +1250,8 @@ def report_article_coverage(bindings, discovered, sources, base, conclusions_out
     print(f"COVERAGE: {count} primary article/version group(s); records without projections remain visible; no full-text completeness verdict unless explicitly concluded")
 
 
-def complete_article_errors(previous: list[dict], current: list[dict], affected: set[str]) -> list[dict]:
+def complete_article_errors(previous: list[dict], current: list[dict], affected: set[str],
+                            modified: set[str] | None = None) -> list[dict]:
     """Block definite incomplete new/modified articles with independent source
     and readable extraction. Existing confirmed articles cannot silently regress,
     including deletion or loss of source. Unknown evidence is separately reported."""
@@ -1257,7 +1259,10 @@ def complete_article_errors(previous: list[dict], current: list[dict], affected:
         return tuple(row[k] for k in ("law","edition","article","suffix"))
     by_key = {key(row):row for row in current}
     failures = {}
+    modified = affected if modified is None else modified
     for row in current:
+        if not (set(row.get("owners",[])) & modified):
+            continue
         if row["status"] == "partial" and row.get("readableRecords") and row.get("definiteOmissions"):
             failures[key(row)] = {"key":key(row),"reason":"definite omission",
                                   "mapped":row["mapped"],"material":row["material"],
@@ -1274,27 +1279,38 @@ def verify_complete_articles(registrations: dict, base: str) -> None:
     changed = set(changed_modules(base))
     paths = subprocess.check_output(["git","diff","--name-only","--no-renames","-z",base,"HEAD"],
                                     cwd=ROOT).decode().split("\0")
-    affected = changed | {p[:-5].replace("/",".") for p in paths
+    modified = changed | {p[:-5].replace("/",".") for p in paths
                           if p.startswith("CnLaw/Semantics/") and p.endswith(".lean")}
-    if not affected:
-        print("Required article coverage: no changed Semantics owners (skipped)")
-        return
     baseline = subprocess.run(["git","show",f"{base}:reports/norm_verify_article_conclusions.json"],
                               cwd=ROOT,text=True,capture_output=True,check=False)
     previous = json.loads(baseline.stdout)["articles"] if baseline.returncode == 0 else []
+    affected = set(modified)
+    # A verifier/core/source change can invalidate previous confirmed
+    # conclusions even if the legal model files are untouched. Recheck their
+    # owners, but do not make unrelated old partial articles newly required.
+    if any(p.startswith(("CnLaw/Kernel/","CnLawNormVerify/","CnLawNational/","corpus/")) or
+           p in {"scripts/generation/build_norm_verify.py","scripts/verification/check_semantics_conformance.py",
+                 "scripts/norm_verify_registrations.json","reports/national_300_skeleton_index.json"}
+           for p in paths):
+        affected |= {owner for row in previous if row["status"] == "complete"
+                     for owner in row.get("owners",[])}
+    if not affected:
+        print("Required article coverage: no changed or previously confirmed affected owners (skipped)")
+        return
+    modules = {m for m in affected if ROOT.joinpath(*m.split(".")).with_suffix(".lean").is_file()}
     registrations = with_validity_snapshots(registrations)
     sources = registered_sources(registrations)
-    bindings = discover_bindings(registrations,extra_modules=sorted(changed))
+    bindings = discover_bindings(registrations,extra_modules=sorted(modules))
     discovered = resolve_discovered(bindings,sources,registrations)
     with tempfile.TemporaryDirectory() as tmp:
         output = Path(tmp)/"ArticleConclusions.json"
-        report_article_coverage(bindings,discovered,sources,base,output)
+        report_article_coverage(bindings,discovered,sources,base,output,selected_modules=modules)
         current = json.loads(output.read_text(encoding="utf-8"))["articles"]
     for row in current:
         if row["status"] != "complete" and not row.get("definiteOmissions"):
             print("PENDING [full article coverage: unresolved or partial mapping] " +
                   json.dumps({k:row[k] for k in ("law","edition","article","suffix")},ensure_ascii=False))
-    failures = complete_article_errors(previous,current,affected)
+    failures = complete_article_errors(previous,current,affected,modified)
     for row in failures:
         print("ERROR [required complete article coverage] " + json.dumps(row,ensure_ascii=False))
     if failures:
