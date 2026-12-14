@@ -98,6 +98,38 @@ open CnLaw CnLaw.Organization
 @[legal_model, legal_organization] def villageCommitteeNames : IdentityNames villageCommitteeClass :=
   ⟨["村民委员会"], by decide, by decide, by decide, false, []⟩
 
+/-! ## 第111条第一款：基层群众性自治组织 -/
+
+/-- 这是可复用的上位法定组织类别，不是全国所有居民委员会、村民委员会
+共同组成的一个具名机关，也不是基层国家政权。 -/
+@[legal_model] def grassrootsAutonomyType : OrgType := ⟨"prc.grassroots_mass_autonomy"⟩
+
+@[legal_model] def grassrootsAutonomyClass : LegalModel OrgType :=
+  ⟨{ source := constitutionFamily.source .amended2018 111 "1" "城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。"
+     methods := [.literal]
+     conclusion := "基层群众性自治组织为居民委员会、村民委员会的明示共同类别。"
+     scopeNote := "类别不等于实际机关身份或具体权限；不从此款推定其他组织必然属于或不属于该类别。" }, grassrootsAutonomyType⟩
+
+@[legal_model, legal_organization] def grassrootsAutonomyNames : IdentityNames grassrootsAutonomyClass :=
+  ⟨["基层群众性自治组织"], by decide, by decide, by decide, false, []⟩
+
+/-- 明确两种委员会的归类。其他类别不是本款明确的肯定对象，
+须另有法律依据，故保留未定；不能用这段原文作全体组织的封闭世界分类。 -/
+@[legal_model] def grassrootsAutonomyMembership (kind parent : OrgType) : FactStatus :=
+  if parent == grassrootsAutonomyType && (kind == residentCommitteeType || kind == villageCommitteeType) then .established
+  else .undetermined
+
+@[legal_model] def grassrootsAutonomyMembershipBinding : LegalModel (OrgType → OrgType → FactStatus) :=
+  ⟨{ source := grassrootsAutonomyClass.reading.source
+     methods := [.literal]
+     conclusion := "居民委员会或村民委员会属于基层群众性自治组织。"
+     scopeNote := "仅归类，不推断其他组织的地位、具体成员身份或行政权限。" }, grassrootsAutonomyMembership⟩
+
+example : grassrootsAutonomyMembership residentCommitteeType grassrootsAutonomyType = .established ∧
+    grassrootsAutonomyMembership villageCommitteeType grassrootsAutonomyType = .established := by decide
+
+example : grassrootsAutonomyMembership localGovernmentType grassrootsAutonomyType = .undetermined := by decide
+
 /-! ## 第111条：人民调解委员会 -/
 
 /-- 机关或组织类别，不等同于任何地域的具体实际组织。 -/

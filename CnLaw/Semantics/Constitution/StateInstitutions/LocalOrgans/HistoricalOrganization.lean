@@ -79,7 +79,7 @@ open CnLaw.Semantics.Constitution (constitutionFamily Edition)
 /-- 同一种派出机构名称不表示设立机关的职权来源不变。1979年修正
 将第三十四条第三款中的省革命委员会改为省人民政府；1980年未再修改。
 这是法定类别及设立权限的有限投影，不是具体行政公署的存续证明。 -/
-@[legal_model] def administrativeOfficeFounder (category : OrgType) : OrgType := category
+@[legal_model] def administrativeOfficeFounder (category : OrgType) : OrgRef := .organizationType category
 
 @[legal_versioned_model] def administrativeOfficeFounders :=
   CnLaw.LegalModel.Versioned.fromEditions constitutionFamily administrativeOfficeFounder [
