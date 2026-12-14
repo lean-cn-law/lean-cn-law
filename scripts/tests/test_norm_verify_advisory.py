@@ -99,6 +99,17 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                 dict(ok,article=2,snapshotSha256="old"),dict(ok,article=2,currentSnapshot=False)],catalog)
         self.assertEqual(result,{"covered":1,"total":2,"observedConclusions":5})
 
+    def test_complete_official_article_excludes_next_section_heading(self):
+        from generation.build_norm_verify import independently_pinned_units
+        registrations = json.loads(REGISTRATIONS.read_text(encoding="utf-8"))
+        source = next(s for s in registered_sources(registrations).values()
+                      if s["law"] == "cn_01_001" and s.get("complete_text"))
+        # The raw official file has the next printed heading immediately after art. 94.
+        units = independently_pinned_units(source,94,0)
+        self.assertEqual(set(units),{"0","1"})
+        self.assertTrue(units["0"].endswith("负责。"))
+        self.assertNotIn("第五节",units["0"])
+
     def test_projection_inventory_detects_removal_without_hardcoded_law(self):
         from generation.build_norm_verify import missing_projection_inventory
         a = {"owner":"Fixture.A", "key":["fixture","v1",1,0,"1","text","T","enumeration"]}

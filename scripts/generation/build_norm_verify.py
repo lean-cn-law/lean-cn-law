@@ -1061,8 +1061,18 @@ def independently_pinned_units(source: dict, article: int, suffix: int) -> dict[
     if len(selected) != 1 or selected[0].reserved:
         return {}
     a = selected[0]
-    units = {"0":a.full_text}
-    for p in a.paragraphs:
+    # Fixed historical raw texts sometimes print the next section heading
+    # immediately after the last paragraph. The generic parser retains it as
+    # a paragraph; it is a document division, not the article's legal content.
+    # Only remove trailing standalone headings with no sentence punctuation;
+    # do not discard internal references or normative sentences.
+    paragraphs = list(a.paragraphs)
+    while paragraphs and not paragraphs[-1].items and re.fullmatch(
+            r"第[〇零一二三四五六七八九十百千]+[章节][ \t\u00a0\u3000]+[^。！？；\n]+",
+            paragraphs[-1].text):
+        paragraphs.pop()
+    units = {"0":"\n".join(part for p in paragraphs for part in [p.text,*p.items])}
+    for p in paragraphs:
         units[str(p.para_no)] = "\n".join([p.text,*p.items])
         for item in p.items:
             label = ITEM_RE.match(item)
