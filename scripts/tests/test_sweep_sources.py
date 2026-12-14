@@ -80,6 +80,29 @@ class SweepSourceTests(unittest.TestCase):
                 sweep.OUT_JSON.write_bytes(raw.replace(marker, marker + ", " + marker, 1).encode())
                 self.check_cli(sweep, 1, "duplicate JSON key")
 
+    def test_duplicate_embedded_witness_keys_in_both_orders(self):
+        for sweep, field in (
+            (national, "complete_interval_inversion"), (admin, "floor_inversion"),
+        ):
+            with self.subTest(sweep=sweep.__name__), self.copied_outputs(sweep) as raw:
+                self.check_cli(sweep, 0)
+                for first, last in ((False, True), (True, False)):
+                    with self.subTest(first=first, last=last):
+                        payload = json.loads(raw)
+                        row = payload["findings"][0]
+                        witness = row["z3_witness"]
+                        self.assertIs(json.loads(witness)[field], True)
+                        marker = json.dumps(field) + ": true"
+                        self.assertEqual(witness.count(marker), 1)
+                        duplicate = ", ".join(
+                            f"{json.dumps(field)}: {json.dumps(value)}" for value in (first, last)
+                        )
+                        row["z3_witness"] = witness.replace(marker, duplicate, 1)
+                        self.assertIs(json.loads(row["z3_witness"])[field], last)
+                        # Keep all outputs in sync: rejection must name the duplicate.
+                        self.write_payload(sweep, payload)
+                        self.check_cli(sweep, 1, f"duplicate JSON key {field!r}")
+
     def test_rerendered_row_drift_is_rejected(self):
         for sweep in (national, admin):
             with self.subTest(sweep=sweep.__name__), self.copied_outputs(sweep) as raw:

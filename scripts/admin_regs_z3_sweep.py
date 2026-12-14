@@ -1998,7 +1998,7 @@ def _independent_replay_witness(f: dict[str, Any], errors: list[str]) -> None:
     """Independently verify exact integer/rational arithmetic of each finding's Z3 witness."""
     fid = f.get("id", "?")
     try:
-        w = json.loads(f["z3_witness"])
+        w = json.loads(f["z3_witness"], object_pairs_hook=z3s._unique_json_object)
     except Exception as exc:  # noqa: BLE001
         errors.append(f"Invalid z3_witness JSON for {fid}: {exc}")
         return

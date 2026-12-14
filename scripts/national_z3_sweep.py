@@ -2439,6 +2439,11 @@ def _check_finding_integrity(summary: dict[str, Any], findings: list[dict[str, A
     # Validate the fields used as distribution keys and the CSV boolean projection.
     finding_errors: list[str] = []
     for i, finding in enumerate(findings):
+        # Decode embedded JSON before any witness interpretation.
+        try:
+            json.loads(finding["z3_witness"], object_pairs_hook=_unique_json_object)
+        except (KeyError, TypeError, ValueError, RecursionError) as exc:
+            finding_errors.append(f"Invalid z3_witness JSON for {finding.get('id')}: {exc}")
         if finding.get("as_of") != summary.get("as_of"):
             finding_errors.append(f"findings[{i}].as_of must equal summary.as_of")
         for field in FINDING_DISTRIBUTIONS.values():
@@ -2542,10 +2547,6 @@ def check_committed_outputs() -> list[str]:
             errors.append(f"Invalid taxonomy for {fid}: {taxonomy!r}")
         if not f.get("words") or len(str(f["words"])) < 8:
             errors.append(f"Missing or too-short verbatim words for {fid}")
-        try:
-            json.loads(f["z3_witness"])
-        except Exception as exc:  # noqa: BLE001
-            errors.append(f"Invalid z3_witness JSON for {fid}: {exc}")
 
     # Verify all 4 classes present and benchmark recall == 100%
     if present_classes != valid_classes:
