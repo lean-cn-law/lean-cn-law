@@ -33,16 +33,14 @@ open CnLaw CnLaw.TemporalValidity CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 第124条第1款：监察机关设立与旧法院条款移位 -/
 
-/-- 第52条的局部可追踪变动：旧法院、检察院条文移位与监察机关设立新增。
-以下只记录已建模的沿革端点，不是整个修正案的完整动作列表。 -/
+/-- 第52条的两项可追踪变动：原法院条文移位（保留其后继），以及监察机关设立条文新增。
+事件仅记录旧法院条款移至129和新监察条款首款增设这两个已核实变化，非整个修正案的完整动作列表。 -/
 @[legal_model] def amendment : CnLaw.Edition.Event :=
   { id := "constitution-2018-amendment-52", kind := .amendment, decided := 20180311, effective := 20180311
     source := "https://www.cac.gov.cn/2018-03/11/c_1122521245.htm"
     oldEditions := [edition2004.corpusId], newEditions := [edition2018.corpusId]
     changes := [⟨[edition2004.position (.ordinary 124) [1]], [edition2018.position (.ordinary 129) [1]]⟩,
-                ⟨[], [edition2018.position (.ordinary 124) [1]]⟩,
-                ⟨[edition2004.position 126 [1]], [edition2018.position 131 [1]]⟩,
-                ⟨[edition2004.position 131 [1]], [edition2018.position 136 [1]]⟩] }
+                ⟨[], [edition2018.position (.ordinary 124) [1]]⟩] }
 
 
 @[legal_model] def supervisionEnactmentModelBinding :=

@@ -1,5 +1,4 @@
 import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization
-import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions
 
 /-!
 # 监察、审判、检察权依法独立行使（第127条第一款、第131及136条）
@@ -62,19 +61,18 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
       "人民法院依照法律规定独立行使审判权，不受行政机关、社会团体和个人的干涉。"
       (fun source => { source := source, methods := [.literal,.historical]
                        conclusion := "依法独立行使审判权，行政机关、社会团体和个人不得干涉。"
-                       scopeNote := "依法行使为前提；既有程序监督不自动等于干涉。" }) (),
-    .at .amended2018 131 "1" "人民法院依照法律规定独立行使审判权，不受行政机关、社会团体和个人的干涉。"
-      (fun source => { source := source, methods := [.literal,.historical]
-                       conclusion := "2018年同文移位，依法独立行使审判权的范围不因条号改变而变更。"
-                       scopeNote := "依法行使为前提；缺少权限和干涉事实均保持待定。" }) ()
-  ] (lineage := [
-    { event := CnLaw.Semantics.Constitution.SupervisionCommissions.amendment
-      change := ⟨[edition2004.position 126 [1]],[edition2018.position 131 [1]]⟩
-      before := [⟨edition2004.position 126 [1],constitutionFamily.source .amended2004 126 "1" "人民法院依照法律规定独立行使审判权，不受行政机关、社会团体和个人的干涉。"⟩]
-      after := [⟨edition2018.position 131 [1],constitutionFamily.source .amended2018 131 "1" "人民法院依照法律规定独立行使审判权，不受行政机关、社会团体和个人的干涉。"⟩]
-      recorded := by decide, beforeMatches := by decide, afterMatches := by decide,
-      addressesMatch := by decide, hasEndpoint := by decide }
-  ]) (projectionNames := ["","","","","","courtInterference"])
+                       scopeNote := "依法行使为前提；既有程序监督不自动等于干涉。" }) ()
+  ]
+
+/-- 2018年同文位于新条号。两组共享实际模型；现有全仓沿革注册尚不含
+宪法该变迁，故不假定跨地址的 versioned 组已通过注册门禁。 -/
+@[legal_model] def courtInterference : LegalModel (List Interferer) :=
+  ⟨{ source := constitutionFamily.source .amended2018 131 "1" "人民法院依照法律规定独立行使审判权，不受行政机关、社会团体和个人的干涉。"
+     methods := [.literal,.historical]
+     conclusion := "依法独立行使审判权，行政机关、社会团体和个人不得干涉。"
+     scopeNote := "与旧条正文同文；跨条号完整登记仍待核验，不从沿革推断个案职权。"
+     supporting := [⟨constitutionFamily.source .amended2004 126 "1" "人民法院依照法律规定独立行使审判权，不受行政机关、社会团体和个人的干涉。",
+       .historicalText,"修正前固定正文。 "⟩] },protectedParties⟩
 
 @[legal_model] def courtInterferenceMapping : LegalModel.EnumerationMapping courtInterference :=
   CnLaw.LegalModel.EnumerationMapping.rebind supervisionInterferenceMapping rfl
@@ -121,19 +119,18 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
       "人民检察院依照法律规定独立行使检察权，不受行政机关、社会团体和个人的干涉。"
       (fun source => { source := source, methods := [.literal,.historical]
                        conclusion := "依法独立行使检察权，行政机关、社会团体和个人不得干涉。"
-                       scopeNote := "依法行使为前提；既有程序监督不自动等于干涉。" }) (),
-    .at .amended2018 136 "1" "人民检察院依照法律规定独立行使检察权，不受行政机关、社会团体和个人的干涉。"
-      (fun source => { source := source, methods := [.literal,.historical]
-                       conclusion := "2018年同文移位，依法独立行使检察权的范围不因条号改变而变更。"
-                       scopeNote := "依法行使为前提；缺少权限和干涉事实均保持待定。" }) ()
-  ] (lineage := [
-    { event := CnLaw.Semantics.Constitution.SupervisionCommissions.amendment
-      change := ⟨[edition2004.position 131 [1]],[edition2018.position 136 [1]]⟩
-      before := [⟨edition2004.position 131 [1],constitutionFamily.source .amended2004 131 "1" "人民检察院依照法律规定独立行使检察权，不受行政机关、社会团体和个人的干涉。"⟩]
-      after := [⟨edition2018.position 136 [1],constitutionFamily.source .amended2018 136 "1" "人民检察院依照法律规定独立行使检察权，不受行政机关、社会团体和个人的干涉。"⟩]
-      recorded := by decide, beforeMatches := by decide, afterMatches := by decide,
-      addressesMatch := by decide, hasEndpoint := by decide }
-  ]) (projectionNames := ["","","","","","prosecutionInterference"])
+                       scopeNote := "依法行使为前提；既有程序监督不自动等于干涉。" }) ()
+  ]
+
+/-- 2018年同文位于新条号。两组共享实际模型；现有全仓沿革注册尚不含
+宪法该变迁，故不假定跨地址的 versioned 组已通过注册门禁。 -/
+@[legal_model] def prosecutionInterference : LegalModel (List Interferer) :=
+  ⟨{ source := constitutionFamily.source .amended2018 136 "1" "人民检察院依照法律规定独立行使检察权，不受行政机关、社会团体和个人的干涉。"
+     methods := [.literal,.historical]
+     conclusion := "依法独立行使检察权，行政机关、社会团体和个人不得干涉。"
+     scopeNote := "与旧条正文同文；跨条号完整登记仍待核验，不从沿革推断个案职权。"
+     supporting := [⟨constitutionFamily.source .amended2004 131 "1" "人民检察院依照法律规定独立行使检察权，不受行政机关、社会团体和个人的干涉。",
+       .historicalText,"修正前固定正文。 "⟩] },protectedParties⟩
 
 @[legal_model] def prosecutionInterferenceMapping : LegalModel.EnumerationMapping prosecutionInterference :=
   CnLaw.LegalModel.EnumerationMapping.rebind supervisionInterferenceMapping rfl
