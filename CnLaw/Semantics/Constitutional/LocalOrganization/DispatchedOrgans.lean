@@ -221,31 +221,30 @@ def decodeDispatchTarget {model : LegalModel (List OrgType)}
    dispatchedMembership⟩
 
 -- 以下事实为合成的批准情形，不声称任何实际地方机关批准过具体设立。
-private def provincialFixture : DispatchFacts :=
-  ⟨localGovernmentType,dispatchedOrganType,.province,.undetermined,.established,.established,
-    some stateCouncilOrgId,none,none,.established,.undetermined,.established⟩
-
-example : provincialPermission.expected provincialFixture = .established := by decide
-example : provincialPermission.expected {provincialFixture with approvalIdentity := none} = .undetermined := by decide
-example : provincialPermission.expected {provincialFixture with necessity := .negated} = .negated := by decide
-example : provincialPermission.expected {provincialFixture with targetKind := districtOfficeType} = .undetermined := by decide
+example :
+    let facts : DispatchFacts := ⟨localGovernmentType,dispatchedOrganType,.province,.undetermined,
+      .established,.established,some stateCouncilOrgId,none,none,.established,.undetermined,.established⟩
+    provincialPermission.expected facts = .established ∧
+    provincialPermission.expected {facts with approvalIdentity := none} = .undetermined ∧
+    provincialPermission.expected {facts with necessity := .negated} = .negated ∧
+    provincialPermission.expected {facts with targetKind := districtOfficeType} = .undetermined := by decide
 
 -- 同类别不足以证明具体地域及上一级批准机关；第三款没有必要性附加条件。
-private def streetFixture (id : OrgId) : DispatchFacts :=
-  ⟨localGovernmentType,streetOfficeType,.city,.established,.established,.undetermined,
-    some id,some localGovernmentType,none,.established,.established,.established⟩
+example (id : OrgId) :
+    let facts : DispatchFacts := ⟨localGovernmentType,streetOfficeType,.city,.established,
+      .established,.undetermined,some id,some localGovernmentType,none,.established,.established,.established⟩
+    streetPermission.expected facts = .established ∧
+    streetPermission.expected {facts with upperRelationship := .undetermined} = .undetermined ∧
+    streetPermission.expected {facts with cityWithoutDistricts := .undetermined} = .undetermined := by
+  exact ⟨rfl,rfl,rfl⟩
 
-example (id : OrgId) : streetPermission.expected (streetFixture id) = .established := by rfl
-example (id : OrgId) : streetPermission.expected {streetFixture id with upperRelationship := .undetermined} = .undetermined := by rfl
-example (id : OrgId) : streetPermission.expected {streetFixture id with cityWithoutDistricts := .undetermined} = .undetermined := by rfl
-
-private def countyFixture (id : OrgId) : DispatchFacts :=
-  ⟨localGovernmentType,districtOfficeType,.county,.undetermined,.established,.established,
-    some id,some localGovernmentType,some .province,.established,.undetermined,.established⟩
-
-example (id : OrgId) : countyPermission.expected (countyFixture id) = .established := by rfl
-example (id : OrgId) : countyPermission.expected {countyFixture id with approvalArea := none} = .undetermined := by rfl
-example (id : OrgId) : countyPermission.expected {countyFixture id with approvalArea := some .county} = .negated := by rfl
+example (id : OrgId) :
+    let facts : DispatchFacts := ⟨localGovernmentType,districtOfficeType,.county,.undetermined,
+      .established,.established,some id,some localGovernmentType,some .province,.established,.undetermined,.established⟩
+    countyPermission.expected facts = .established ∧
+    countyPermission.expected {facts with approvalArea := none} = .undetermined ∧
+    countyPermission.expected {facts with approvalArea := some .county} = .negated := by
+  exact ⟨rfl,rfl,rfl⟩
 
 /-! ## 历史条文沉默与现行配套法：解释候选
 
@@ -294,14 +293,18 @@ open CnLaw.Interpretation in
 example : (dispatchedOrganInterpretations .undetermined).all (fun c => !c.isCurrent) = true := by decide
 
 open CnLaw.Interpretation in
-example (day : Nat) : ConclusionAt (dispatchedOrganInterpretations .established)
-    day provincialFixture True := by
+example (day : Nat) :
+    let facts : DispatchFacts := ⟨localGovernmentType,dispatchedOrganType,.province,.undetermined,
+      .established,.established,some stateCouncilOrgId,none,none,.established,.undetermined,.established⟩
+    ConclusionAt (dispatchedOrganInterpretations .established) day facts True := by
   simp [ConclusionAt,dispatchedOrganInterpretations,Candidate.eligibleAt,Candidate.isCurrent,
     CandidateStatus.inCurrentRuleSet,AuthorityBasis.activeOn]
   decide
 
 -- 即使现行法已适用，也不把旧行政公署自动当作本款的一般派出机关。
 example : provincialPermission.expected
-    {provincialFixture with targetKind := administrativeOfficeType} = .undetermined := by decide
+    ⟨localGovernmentType,administrativeOfficeType,.province,.undetermined,
+      .established,.established,some stateCouncilOrgId,none,none,.established,.undetermined,.established⟩
+    = .undetermined := by decide
 
 end CnLaw.Semantics.LocalOrganization
