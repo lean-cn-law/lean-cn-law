@@ -24,11 +24,11 @@ open CnLaw CnLaw.Organization
 /-! ## 第 7 条：装备物资与持证执行职务人员、车辆免受检查、搜查和扣押 -/
 
 @[legal_source] def art7p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_030", "1997-07-01", ⟨7, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_030", "1997-07-01", 7, "1"⟩
   quotation := "香港驻军的飞行器、舰船等武器装备和物资以及持有香港驻军制发的证件或者证明文件的执行职务的人员和车辆，不受香港特别行政区执法人员检查、搜查和扣押。"
 
 @[legal_source] def art7p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_030", "1997-07-01", ⟨7, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_030", "1997-07-01", 7, "2"⟩
   quotation := "香港驻军和香港驻军人员并享有在香港特别行政区实施的法律规定的其他权利和豁免。"
 
 /-- 第 7 条第 1 款所列三类免受检查、搜查和扣押的对象类别。 -/
@@ -106,15 +106,15 @@ example : exemptFromHksarInspection (some .vehicle) .negated .established = .neg
 /-! ## 第 20 条：刑事管辖划分、双方协商移交与共同被告分案 -/
 
 @[legal_source] def art20p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_030", "1997-07-01", ⟨20, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_030", "1997-07-01", 20, "1"⟩
   quotation := "香港驻军人员犯罪的案件由军事司法机关管辖；但是，香港驻军人员非执行职务的行为，侵犯香港居民、香港驻军以外的其他人的人身权、财产权以及其他违反香港特别行政区法律构成犯罪的案件，由香港特别行政区法院以及有关的执法机关管辖。"
 
 @[legal_source] def art20p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_030", "1997-07-01", ⟨20, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_030", "1997-07-01", 20, "2"⟩
   quotation := "军事司法机关和香港特别行政区法院以及有关的执法机关对各自管辖的香港驻军人员犯罪的案件，如果认为由对方管辖更为适宜，经双方协商一致后，可以移交对方管辖。"
 
 @[legal_source] def art20p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_030", "1997-07-01", ⟨20, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_02_030", "1997-07-01", 20, "3"⟩
   quotation := "军事司法机关管辖的香港驻军人员犯罪的案件中，涉及的被告人中的香港居民、香港驻军人员以外的其他人，由香港特别行政区法院审判。"
 
 /-- 第 20 条第 1 款明列的两类刑事管辖机关。 -/
@@ -253,7 +253,7 @@ example : transferredCriminalForum (some .militaryJudicialOrgans) .established .
 /-! ## 第 21 条：拘捕后移交香港驻军羁押与第 20 条管辖衔接 -/
 
 @[legal_source] def art21p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_030", "1997-07-01", ⟨21, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_030", "1997-07-01", 21, "1"⟩
   quotation := "香港特别行政区执法人员依法拘捕的涉嫌犯罪的人员，查明是香港驻军人员的，应当移交香港驻军羁押。被羁押的人员所涉及的案件，依照本法第二十条的规定确定管辖。"
 
 /-- 第 21 条：香港特区执法人员依法拘捕的涉嫌犯罪人员，查明系香港驻军人员时应当移交香港驻军羁押。 -/
@@ -289,7 +289,7 @@ example : mustHandOverToGarrisonCustody .established .undetermined = .undetermin
 /-! ## 第 22 条：香港特区法院判处自由刑的执行地点与协商例外 -/
 
 @[legal_source] def art22p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_030", "1997-07-01", ⟨22, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_030", "1997-07-01", 22, "1"⟩
   quotation := "香港驻军人员被香港特别行政区法院判处剥夺或者限制人身自由的刑罚的，依照香港特别行政区的法律规定送交执行；但是，香港特别行政区有关执法机关与军事司法机关对执行的地点另行协商确定的除外。"
 
 /-- 第 22 条明列的两种刑罚执行地点路径。 -/
@@ -358,11 +358,11 @@ example : penaltyExecutionVenue .negated .negated = none := by decide
 /-! ## 第 23 条与第 26 条：民事侵权管辖二分、损害赔偿准据法与国家行为豁免 -/
 
 @[legal_source] def art23p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_030", "1997-07-01", ⟨23, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_030", "1997-07-01", 23, "1"⟩
   quotation := "香港驻军人员违反香港特别行政区的法律，侵害香港居民、香港驻军以外的其他人的民事权利的，当事人可以通过协商、调解解决；不愿通过协商、调解解决或者协商、调解不成的，被侵权人可以向法院提起诉讼。香港驻军人员非执行职务的行为引起的民事侵权案件，由香港特别行政区法院管辖；执行职务的行为引起的民事侵权案件，由中华人民共和国最高人民法院管辖，侵权行为的损害赔偿适用香港特别行政区法律。"
 
 @[legal_source] def art26p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_030", "1997-07-01", ⟨26, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_030", "1997-07-01", 26, "1"⟩
   quotation := "香港驻军的国防等国家行为不受香港特别行政区法院管辖。"
 
 /-- 第 23 条明列的民事侵权诉讼两类管辖法院。 -/
@@ -458,7 +458,7 @@ example : tortJurisdiction .established .established .undetermined = none := by 
 /-! ## 第 24 条：合同纠纷的协商调解、书面仲裁与法院诉讼顺序 -/
 
 @[legal_source] def art24p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_030", "1997-07-01", ⟨24, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_030", "1997-07-01", 24, "1"⟩
   quotation := "香港驻军的机关或者单位在香港特别行政区与香港居民、香港驻军以外的其他人发生合同纠纷时，当事人可以通过协商、调解解决。当事人不愿通过协商、调解解决或者协商、调解不成的，可以依据合同中的仲裁条款或者事后达成的书面仲裁协议，向仲裁机构申请仲裁。当事人没有在合同中订立仲裁条款，事后又没有达成书面仲裁协议的，可以向香港特别行政区法院提起诉讼；但是，当事人对提起诉讼的法院另有约定的除外。"
 
 /-- 第 24 条在协商、调解以外明列的三类正式争议解决路径。 -/
@@ -549,7 +549,7 @@ example : contractDisputeRoute .established .established .negated .undetermined 
 /-! ## 第 25 条：驻军证明文件的证据效力与反证推翻 -/
 
 @[legal_source] def art25p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_030", "1997-07-01", ⟨25, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_030", "1997-07-01", 25, "1"⟩
   quotation := "在香港特别行政区法院的诉讼活动中，香港驻军对香港驻军人员身份、执行职务的行为等事实发出的证明文件为有效证据。但是，相反证据成立的除外。"
 
 /-- 第 25 条：香港驻军在特区法院诉讼中就驻军人员身份、执行职务行为等事实发出的证明文件，在相反证据未成立时为有效证据。 -/
@@ -585,7 +585,7 @@ example : garrisonCertificateValid .established .established .undetermined = .un
 /-! ## 第 27 条：判决履行义务与禁止对驻军财产强制执行的非对称结构 -/
 
 @[legal_source] def art27p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_030", "1997-07-01", ⟨27, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_030", "1997-07-01", 27, "1"⟩
   quotation := "香港特别行政区法院作出的判决、裁定涉及香港驻军的机关或者单位的财产执行的，香港驻军的机关或者单位必须履行；但是，香港特别行政区法院不得对香港驻军的武器装备、物资和其他财产实施强制执行。"
 
 /-- 第 27 条前段：香港特区法院裁判涉及驻军机关或单位财产执行的，该机关或单位负有履行义务。 -/
