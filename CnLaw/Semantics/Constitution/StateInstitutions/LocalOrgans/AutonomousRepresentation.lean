@@ -55,6 +55,21 @@ example : otherEthnicRepresentation .autonomousCounty .established .undetermined
 @[legal_model] def standingOfficesMapping : LegalModel.EnumerationMapping standingOfficesBinding :=
   ⟨[("主任",[.director]),("副主任",[.deputyDirector])],by decide,by decide,by decide,by decide⟩
 
+@[legal_model] def standingHistoricalMapping0 : LegalModel.EnumerationMapping standingOfficesVersions.case0 :=
+  LegalModel.EnumerationMapping.rebind standingOfficesMapping rfl
+
+@[legal_model] def standingHistoricalMapping1 : LegalModel.EnumerationMapping standingOfficesVersions.case1 :=
+  LegalModel.EnumerationMapping.rebind standingOfficesMapping rfl
+
+@[legal_model] def standingHistoricalMapping2 : LegalModel.EnumerationMapping standingOfficesVersions.case2 :=
+  LegalModel.EnumerationMapping.rebind standingOfficesMapping rfl
+
+@[legal_model] def standingHistoricalMapping3 : LegalModel.EnumerationMapping standingOfficesVersions.case3 :=
+  LegalModel.EnumerationMapping.rebind standingOfficesMapping rfl
+
+@[legal_model] def standingHistoricalMapping4 : LegalModel.EnumerationMapping standingOfficesVersions.case4 :=
+  LegalModel.EnumerationMapping.rebind standingOfficesMapping rfl
+
 @[norm_projection] def standingOfficesProjection : LegalModel.EnumerationProjection standingOfficesBinding :=
   { relation := .duty, paragraphRelations := [.duty], prerequisites := []
     actor := "自治区、自治州、自治县的人民代表大会常务委员会"
@@ -94,6 +109,21 @@ example : satisfiesStandingOffice .autonomousRegion .negated .established = .est
 @[legal_model] def executiveAreasMapping : LegalModel.EnumerationMapping executiveAreasBinding :=
   ⟨[("自治区主席",[.autonomousRegion]),("自治州州长",[.autonomousPrefecture]),
     ("自治县县长",[.autonomousCounty])],by decide,by decide,by decide,by decide⟩
+
+@[legal_model] def executiveHistoricalMapping0 : LegalModel.EnumerationMapping executiveAreasVersions.case0 :=
+  LegalModel.EnumerationMapping.rebind executiveAreasMapping rfl
+
+@[legal_model] def executiveHistoricalMapping1 : LegalModel.EnumerationMapping executiveAreasVersions.case1 :=
+  LegalModel.EnumerationMapping.rebind executiveAreasMapping rfl
+
+@[legal_model] def executiveHistoricalMapping2 : LegalModel.EnumerationMapping executiveAreasVersions.case2 :=
+  LegalModel.EnumerationMapping.rebind executiveAreasMapping rfl
+
+@[legal_model] def executiveHistoricalMapping3 : LegalModel.EnumerationMapping executiveAreasVersions.case3 :=
+  LegalModel.EnumerationMapping.rebind executiveAreasMapping rfl
+
+@[legal_model] def executiveHistoricalMapping4 : LegalModel.EnumerationMapping executiveAreasVersions.case4 :=
+  LegalModel.EnumerationMapping.rebind executiveAreasMapping rfl
 
 @[norm_projection] def executiveAreasProjection : LegalModel.EnumerationProjection executiveAreasBinding :=
   { relation := .duty, paragraphRelations := [.duty], prerequisites := []

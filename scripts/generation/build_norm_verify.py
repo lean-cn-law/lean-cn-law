@@ -217,8 +217,14 @@ def discover_bindings(registrations: dict, all_models: bool = False,
     # Edition owners are independent model metadata; discover them even
     # when no article-specific review imports the common module yet.
     from verification.check_semantics_conformance import edition_owner_candidates, organization_owner_candidates
+    # Explicit projection metadata is an import hint only. Discovery reads the
+    # compiled attribute and source binding, so authors do not edit a manual
+    # imports list when introducing a new reviewed aspect.
+    projection_candidates = {".".join(p.relative_to(ROOT).with_suffix("").parts)
+                             for p in (ROOT / "CnLaw/Semantics").rglob("*.lean")
+                             if "norm_projection" in p.read_text(encoding="utf-8")}
     model_modules = sorted(set(model_modules) | edition_owner_candidates(ROOT) | organization_owner_candidates(ROOT)
-                           | set(extra_modules or []))
+                           | projection_candidates | set(extra_modules or []))
     subprocess.run(["lake", "build", "CnLawNormVerify.Discovery", *model_modules], cwd=ROOT, check=True)
     scanner = "import CnLawNormVerify.Discovery\n#eval discoverNormVerify\n"
     with tempfile.TemporaryDirectory() as tmp:
