@@ -375,7 +375,7 @@ def localPowersReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText
      scopeNote := "依法权限与具体措施的适合性另查。" }, [.ethnicMeasure]⟩
 
 @[legal_model] def ethnicTownshipFunctionMapping : CnLaw.LegalModel.EnumerationMapping ethnicTownshipFunctions :=
-  { entries := [("采取适合民族特点的具体措施",[.ethnicMeasure])] }
+  { entries := [("民族乡的人民代表大会可以依照法律规定的权限采取适合民族特点的具体措施",[.ethnicMeasure])] }
 
 
 def budgetReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
@@ -403,11 +403,80 @@ example : competence .passResolution (some .county) none .established .undetermi
 -- 预算审查批准须对应本行政区域；未知地域不自动成立。
 example : competence .approveBudget (some .county) none .undetermined .undetermined .undetermined .undetermined .undetermined = .undetermined := by decide
 
+/-! ## 第99条：五项实际抽取记录的独立条件和对象 -/
+open CnLaw.LegalModel
+
+/-- 保证遵守执行仅限本行政区域；抽取同时给出条件和地域字段。 -/
+@[legal_model] def localCompliance : CnLaw.LegalModel (List Function) :=
+  ⟨{ source := constitutionFamily.source .amended2018 99 "1" "地方各级人民代表大会在本行政区域内，保证宪法、法律、行政法规的遵守和执行；"
+     methods := [.literal],conclusion := "保证宪法法律行政法规的遵守执行。"
+     scopeNote := "仅本行政区域。" },ordinaryLocalFunctions.expected.filter (· == .ensureCompliance)⟩
+
+@[legal_model] def localComplianceMapping : EnumerationMapping localCompliance :=
+  { entries := [("地方各级人民代表大会在本行政区域内，保证宪法、法律、行政法规的遵守和执行",[.ensureCompliance])] }
+
+@[norm_projection] def localComplianceProjection : EnumerationProjection localCompliance :=
+  { relation := .duty,actor := "地方各级人民代表大会",prerequisites := ["在本行政区域内"]
+    territorialScope := some "本行政区域内",decode := fun text => localComplianceMapping.decode ("地方各级人民代表大会在本行政区域内，" ++ text) }
+
+/-- 依法定权限通过和发布决议，审查和决定三类建设计划。 -/
+@[legal_model] def localResolutionPlan : CnLaw.LegalModel (List Function) :=
+  ⟨{ source := constitutionFamily.source .amended2018 99 "1" "依照法律规定的权限，通过和发布决议，审查和决定地方的经济建设、文化建设和公共事业建设的计划。"
+     methods := [.literal],conclusion := "依法通过发布决议并审查决定建设计划。"
+     scopeNote := "是否具有具体法律权限需要另查。" },ordinaryLocalFunctions.expected.filter (· != .ensureCompliance)⟩
+
+@[legal_model] def localResolutionPlanMapping : EnumerationMapping localResolutionPlan :=
+  { entries := [("依照法律规定的权限，通过和发布决议",[.passResolution,.publishResolution]),("审查和决定地方的经济建设、文化建设和公共事业建设的计划",[.reviewLocalPlan,.decideLocalPlan])] }
+
+@[norm_projection] def localResolutionPlanProjection : EnumerationProjection localResolutionPlan :=
+  { relation := .authority,actor := "地方各级人民代表大会",prerequisites := ["依照法律规定的权限"]
+    decode := fun text => do
+      let [first,second] := text.splitOn "，" | none
+      let a ← localResolutionPlanMapping.decode ("依照法律规定的权限，" ++ first)
+      return a ++ (← localResolutionPlanMapping.decode second)
+    auditModelOmissions := true }
+
+/-- 县级以上人大审查批准本行政区域计划、预算、执行报告。 -/
+@[legal_model] def countyBudgetPlan : CnLaw.LegalModel (List Function) :=
+  ⟨budgetReading,countyPlusFunctions.expected.filter fun f => f != .alterCommitteeDecision && f != .revokeCommitteeDecision⟩
+
+@[legal_model] def countyBudgetPlanMapping : EnumerationMapping countyBudgetPlan :=
+  { entries := [("县级以上的地方各级人民代表大会审查和批准本行政区域内的国民经济和社会发展计划、预算以及它们的执行情况的报告",
+    [.reviewDevelopmentPlan,.approveDevelopmentPlan,.reviewBudget,.approveBudget,.reviewExecutionReport,.approveExecutionReport])]
+    termsPresent := by simp }
+
+@[norm_projection] def countyBudgetPlanProjection : EnumerationProjection countyBudgetPlan :=
+  { relation := .authority,actor := "县级以上的地方各级人民代表大会",prerequisites := []
+    territorialScope := some "本行政区域内"
+    decode := fun text => countyBudgetPlanMapping.decode ("县级以上的地方各级人民代表大会" ++ text)
+    auditModelOmissions := true }
+
+/-- 改变与撤销只及本级常委会不适当决定。主体沿前分句；不将地域条件误加到本项。 -/
+@[legal_model] def countyCommitteeReview : CnLaw.LegalModel (List Function) :=
+  ⟨{ source := constitutionFamily.source .amended2018 99 "2" "有权改变或者撤销本级人民代表大会常务委员会不适当的决定。"
+     methods := [.literal],conclusion := "县级以上人大有权改变或撤销本级常委会不适当决定。"
+     scopeNote := "是否本级及不适当分别核查。"
+     supporting := [⟨budgetReading.source,.relatedProvision,"前分句的共同主体。"⟩] },
+    countyPlusFunctions.expected.filter fun f => f == .alterCommitteeDecision || f == .revokeCommitteeDecision⟩
+
+@[legal_model] def countyCommitteeReviewMapping : EnumerationMapping countyCommitteeReview :=
+  { entries := [("有权改变或者撤销本级人民代表大会常务委员会不适当的决定",[.alterCommitteeDecision,.revokeCommitteeDecision])] }
+
+@[norm_projection] def countyCommitteeReviewProjection : EnumerationProjection countyCommitteeReview :=
+  { relation := .authority,actor := "县级以上的地方各级人民代表大会",prerequisites := []
+    decode := fun text => countyCommitteeReviewMapping.decode ("有权" ++ text),auditModelOmissions := true }
+
+@[norm_projection] def ethnicTownshipFunctionProjection : EnumerationProjection ethnicTownshipFunctions :=
+  { relation := .permission,actor := "民族乡的人民代表大会",prerequisites := ["依照法律规定的权限"]
+    decode := fun text => ethnicTownshipFunctionMapping.decode ("民族乡的人民代表大会可以依照法律规定的权限" ++ text) }
+
 /-! ## 共享动作概念的本条解释适配
 只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
 
 @[legal_model] def localCongressActionConcepts : CnLaw.LegalModel (Function → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
-  CnLaw.LegalModel.mk localPowersModelBinding.reading
+  CnLaw.LegalModel.mk { localPowersModelBinding.reading with supporting := localPowersModelBinding.reading.supporting ++
+      [⟨localCompliance.reading.source,.relatedProvision,"遵守执行职责。"⟩,⟨localResolutionPlan.reading.source,.relatedProvision,"依法通过发布与审查决定。"⟩,
+       ⟨countyBudgetPlan.reading.source,.relatedProvision,"县级审查批准。"⟩,⟨countyCommitteeReview.reading.source,.relatedProvision,"县级改变撤销。"⟩] }
     (fun
       | .ensureCompliance => [.guarantee,.comply,.implement]
       | .publishResolution => [.publish]

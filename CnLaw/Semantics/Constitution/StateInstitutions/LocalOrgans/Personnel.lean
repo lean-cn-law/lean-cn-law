@@ -70,7 +70,7 @@ open CnLaw CnLaw.Organization
   LegalModel.mk governmentOfficeBinding.reading governmentActions
 
 @[legal_model] def governmentActionMapping : LegalModel.EnumerationMapping governmentActionBinding :=
-  { entries := [("选举",[.elect]), ("罢免",[.remove])] }
+  { entries := [("地方各级人民代表大会分别选举",[.elect]), ("并且有权罢免本级人民政府的",[.remove])] }
 
 @[legal_model] def governmentAuthorityBinding :=
   LegalModel.mk governmentOfficeBinding.reading (governmentAuthority, governmentActions)
@@ -158,7 +158,7 @@ example : LegalModel.expectedAtEdition? CnLaw.Semantics.Constitution.constitutio
   LegalModel.mk procuratorApprovalBinding.reading (approvalStages .procuratorGeneral .elect)
 
 @[legal_model] def procuratorStagesMapping : LegalModel.EnumerationMapping procuratorStagesBinding :=
-  { entries := [("上级人民检察院检察长提请",[.upperProcuratorSubmission]),
+  { entries := [("选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请",[.upperProcuratorSubmission]),
       ("该级人民代表大会常务委员会批准",[.correspondingCommitteeApproval])] }
 
 theorem sameProcuratorStages : procuratorStagesBinding.expected =
@@ -351,6 +351,31 @@ theorem jurisdiction_eq_of_judicialAuthority_established
       (fun s => s.replace "、镇长和副镇长" "", some false)]
     wrongActors := ["全国人民代表大会"] }
 
+/-- 另核验本级政府职务的选举、罢免两个动作；实际职务仍由
+governmentProjection 完整比较。 -/
+@[norm_projection] def governmentActionProjection : LegalModel.EnumerationProjection governmentActionBinding :=
+  { relation := .authority,actor := localCongressPhrase,prerequisites := []
+    decode := fun text => do
+      let _ ← governmentOfficeWords text
+      let first ← governmentActionMapping.decode "地方各级人民代表大会分别选举"
+      return first ++ (← governmentActionMapping.decode "并且有权罢免本级人民政府的")
+    auditModelOmissions := true }
+
+/-- 县级以上选举及罢免的共同主体、两个动作和三类本级职务。
+明确三类职务仍经单独的实际词项投影核验。 -/
+@[legal_model] def judicialActionBinding : LegalModel (List Action) :=
+  ⟨judicialOfficeBinding.reading,governmentActions.filter fun action =>
+    judicialAuthority (CnLaw.Edition.select .amended2018) .courtPresident action (some .county) .established .established == .established⟩
+
+@[legal_model] def judicialActionMapping : LegalModel.EnumerationMapping judicialActionBinding :=
+  { entries := [("县级以上的地方各级人民代表大会选举并且有权罢免本级监察委员会主任、本级人民法院院长和本级人民检察院检察长",[.elect,.remove])]
+    termsPresent := by simp }
+
+@[norm_projection] def judicialActionProjection : LegalModel.EnumerationProjection judicialActionBinding :=
+  { relation := .authority,paragraphRelations := [.authority,.procedure],actor := countyOrHigherCongressPhrase,prerequisites := []
+    decode := fun text => judicialActionMapping.decode ("县级以上的地方各级人民代表大会" ++ text)
+    auditModelOmissions := true }
+
 @[norm_projection] def judicialProjection : LegalModel.EnumerationProjection judicialOfficeBinding :=
   { relation := .authority, paragraphRelations := [.authority,.procedure], actor := countyOrHigherCongressPhrase, prerequisites := []
     decode := judicialOfficeWords
@@ -364,11 +389,11 @@ theorem jurisdiction_eq_of_judicialAuthority_established
     prerequisites := [approvalTriggerPhrase]
     decode := fun text => match text with
       | "选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请该级人民代表大会常务委员会批准" => do
-        let submission ← procuratorStagesMapping.decode "上级人民检察院检察长提请"
+        let submission ← procuratorStagesMapping.decode "选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请"
         let approval ← procuratorStagesMapping.decode "该级人民代表大会常务委员会批准"
         return submission ++ approval
       | "选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请" =>
-        procuratorStagesMapping.decode "上级人民检察院检察长提请"
+        procuratorStagesMapping.decode "选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请"
       | _ => none
     variants := [(fun s => s.replace "该级人民代表大会常务委员会批准" "", some false)] }
 

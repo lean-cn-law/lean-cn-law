@@ -241,4 +241,46 @@ example (facts : Legislation.LocalLegislation.LocalFacts) :
       | .provincialApprovalBeforeEffect => [.approve])
 
 
+/-! ## 第100条两款：机关、上位法条件、制定事项和程序的共同对照 -/
+open CnLaw.LegalModel
+
+/-- 两款分别由统一地域规则、主体名单、上位法清单及程序派生。
+条件的「不同……相抵触」是明文不抵触前提，不自动建立任何具体兼容事实。 -/
+@[legal_model] def provincialLegislationComparison :
+    CnLaw.LegalModel (List (Region × List Body × List HigherSource × Procedure)) :=
+  ⟨provincialLegislationReading,
+    (expressRegions (CnLaw.Edition.select .amended2018)).filter (· != .dividedCity) |>.map
+      (fun r => (r,expressBodies,superiorSources r,requiredProcedure r))⟩
+
+@[legal_model] def provincialLegislationComparisonMapping : EnumerationMapping provincialLegislationComparison :=
+  { entries := [("省、直辖市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规相抵触的前提下，可以制定地方性法规，报全国人民代表大会常务委员会备案",
+    [(.province,[.congress,.standingCommittee],[.constitution,.statute,.administrativeRegulation],.fileWithNationalSC),
+     (.municipality,[.congress,.standingCommittee],[.constitution,.statute,.administrativeRegulation],.fileWithNationalSC)])]
+    termsPresent := by simp }
+
+@[norm_projection] def provincialLegislationComparisonProjection : EnumerationProjection provincialLegislationComparison :=
+  { relation := .permission,actor := "省、直辖市的人民代表大会和它们的常务委员会"
+    prerequisites := ["在不同宪法、法律、行政法规相抵触的前提下"]
+    decode := fun text => provincialLegislationComparisonMapping.decode
+      ("省、直辖市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规相抵触的前提下，可以" ++ text)
+    auditModelOmissions := true }
+
+@[legal_model] def cityLegislationComparison :
+    CnLaw.LegalModel (List (Region × List Body × List HigherSource × Procedure)) :=
+  ⟨cityLegislationReading,
+    (expressRegions (CnLaw.Edition.select .amended2018)).filter (· == .dividedCity) |>.map
+      (fun r => (r,expressBodies,superiorSources r,requiredProcedure r))⟩
+
+@[legal_model] def cityLegislationComparisonMapping : EnumerationMapping cityLegislationComparison :=
+  { entries := [("设区的市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下，可以依照法律规定制定地方性法规，报本省、自治区人民代表大会常务委员会批准后施行",
+    [(.dividedCity,[.congress,.standingCommittee],[.constitution,.statute,.administrativeRegulation,.provincialRegulation],.provincialApprovalBeforeEffect)])]
+    termsPresent := by simp }
+
+@[norm_projection] def cityLegislationComparisonProjection : EnumerationProjection cityLegislationComparison :=
+  { relation := .permission,actor := "设区的市的人民代表大会和它们的常务委员会"
+    prerequisites := ["在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下"]
+    decode := fun text => cityLegislationComparisonMapping.decode
+      ("设区的市的人民代表大会和它们的常务委员会，在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下，可以" ++ text)
+    auditModelOmissions := true }
+
 end CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation
