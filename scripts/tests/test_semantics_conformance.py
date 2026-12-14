@@ -1147,6 +1147,36 @@ end MappingReuseFixture
         self.assertEqual([x["terms"] for x in cases["v2"]["mappedText"]],[["registered name"]])
         self.assertEqual([x["terms"] for x in cases["v3"]["mappedText"]],[["new name"]])
 
+    def test_identical_version_cases_must_use_retained(self):
+        fixture = """
+namespace RedundantCaseFixture
+inductive V where | v1 | v2 deriving DecidableEq
+@[legal_edition_family] def family : Edition.Family V :=
+  ⟨"fixture", [(.v1, ⟨⟨"fixture","one"⟩,"Fixture"⟩),
+    (.v2, ⟨⟨"fixture","two"⟩,"Fixture"⟩)], by decide, by decide, by decide, by decide, []⟩
+@[legal_versioned_model] def group :=
+  LegalModel.Versioned.fromEditions family (fun (n : Nat) => n) [
+    .at .v1 1 "1" "same"
+      (fun source => { source := source, methods := [.literal], conclusion := "same", scopeNote := "fixture" }) 1,
+    .at .v2 1 "1" "same"
+      (fun source => { source := source, methods := [.literal], conclusion := "same", scopeNote := "fixture" }) 1]
+end RedundantCaseFixture
+"""
+        duplicate = self.audit(fixture, strict_validity=True)
+        self.assertNotEqual(duplicate.returncode, 0)
+        self.assertIn("use one retained case", duplicate.stdout)
+        retained = fixture.replace('.at .v1 1 "1" "same"', '.retained [.v1,.v2] 1 "1" "same"')
+        retained = retained.replace(',\n    .at .v2 1 "1" "same"\n      (fun source => { source := source, methods := [.literal], conclusion := "same", scopeNote := "fixture" }) 1', '')
+        result = self.audit(retained, strict_validity=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        changed = self.audit(fixture.replace('.at .v2 1 "1" "same"', '.at .v2 1 "1" "changed"'), strict_validity=True)
+        self.assertEqual(changed.returncode, 0, changed.stdout + changed.stderr)
+        distinct = self.audit(fixture.replace('}) 1]', '}) 2]'), strict_validity=True)
+        self.assertEqual(distinct.returncode, 0, distinct.stdout + distinct.stderr)
+        reading = self.audit(fixture.replace('scopeNote := "fixture" }) 1]', 'scopeNote := "different evidence" }) 1]'), strict_validity=True)
+        self.assertEqual(reading.returncode, 0, reading.stdout + reading.stderr)
+        self.assertIn("different readings", reading.stdout)
+
     def test_versioned_public_alias_uses_edition_key_not_case_index(self):
         fixture = """
 namespace NamedProjectionFixture

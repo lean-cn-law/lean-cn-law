@@ -29,6 +29,38 @@ private def knownEdition (p : Provision) : Bool :=
 private def unresolvedValidity (p : Provision) : Option (SourceText × String) :=
   CnLaw.Generated.ValidityEvents.unresolved.find? (fun row => row.1.provision == p)
 
+/-- Detect only repeated cases of the authored fromEditions call. Compiled
+rules alone lose the distinction between one retained case and many single
+cases; inspecting the typed case list preserves it without parsing source
+text. Different interpretation functions may be intentionally distinct. -/
+private def redundantVersionCases (body : Expr) : MetaM (Array (Nat × Nat × Bool)) := do
+  unless body.isAppOf ``LegalModel.Versioned.fromEditions do return #[]
+  let some inputs := body.getAppArgs[6]? | return #[]
+  let mut rest := inputs
+  let mut cases : Array Expr := #[]
+  repeat
+    let row ← Meta.whnf rest
+    if row.isAppOf ``List.nil then break
+    unless row.isAppOf ``List.cons do return #[]
+    let args := row.getAppArgs
+    cases := cases.push args[1]!
+    rest := args[2]!
+  let mut result := #[]
+  let sameField (field : Name) (a b : Expr) : MetaM Bool := do
+    let x ← Meta.mkAppM field #[a]
+    let y ← Meta.mkAppM field #[b]
+    Meta.withTransparency .all (Meta.isDefEq x y)
+  for i in [:cases.size] do
+    for j in [i+1:cases.size] do
+      let a := cases[i]!
+      let b := cases[j]!
+      if (← sameField ``LegalModel.Versioned.EditionCase.article a b) &&
+          (← sameField ``LegalModel.Versioned.EditionCase.paragraph a b) &&
+          (← sameField ``LegalModel.Versioned.EditionCase.quotation a b) &&
+          (← sameField ``LegalModel.Versioned.EditionCase.parameters a b) then
+        result := result.push (i,j,← sameField ``LegalModel.Versioned.EditionCase.describe a b)
+  return result
+
 private def ordinary (m : String) : Bool := m.startsWith "CnLaw.Semantics."
 
 private def moduleOf (env : Environment) (n : Name) : String :=
@@ -882,6 +914,14 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
               strictErrors := strictErrors.push message
               errors := errors.push message
       if directType.isAppOf ``LegalModel.Versioned then
+        if let some body := c.value? then
+          for (firstCase,secondCase,sameReading) in ← redundantVersionCases body do
+            if sameReading then
+              let message := s!"{n}: versioned cases {firstCase+1} and {secondCase+1} duplicate the same source, parameters and reading; use one retained case"
+              strictErrors := strictErrors.push message
+              errors := errors.push message
+            else
+              IO.println s!"REVIEW {n}: versioned cases {firstCase+1} and {secondCase+1} have equal text and parameters but different readings; check whether separate cases are justified"
         unless model && versionedModelTag.hasTag env n && !auxiliary do
           let message := s!"{n}: use legal_versioned_model for the complete versioned declaration"
           strictErrors := strictErrors.push message
