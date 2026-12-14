@@ -140,7 +140,7 @@ theorem overlap_unique (s : FineScheme) (n : Nat)
 /-! ### 第47条：擅自从事电影摄制、发行、放映 -/
 
 @[legal_source] def art47 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_062", "2017-03-01", ⟨47, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_062", "2017-03-01", 47, "1"⟩
   quotation := "违反本法规定擅自从事电影摄制、发行、放映活动的，由县级以上人民政府电影主管部门予以取缔，没收电影片和违法所得以及从事违法活动的专用工具、设备；违法所得五万元以上的，并处违法所得五倍以上十倍以下的罚款；没有违法所得或者违法所得不足五万元的，可以并处二十五万元以下的罚款。"
 
 @[legal_model] def art47Model : LegalModel (Nat → Nat → Prop) :=
@@ -177,7 +177,7 @@ example :
 /-! ### 第48条：许可证、批准或证明文件的非法取得或转让 -/
 
 @[legal_source] def art48 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_062", "2017-03-01", ⟨48, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_062", "2017-03-01", 48, "1"⟩
   quotation := "有下列情形之一的，由原发证机关吊销有关许可证、撤销有关批准或者证明文件；县级以上人民政府电影主管部门没收违法所得；违法所得五万元以上的，并处违法所得五倍以上十倍以下的罚款；没有违法所得或者违法所得不足五万元的，可以并处二十五万元以下的罚款："
 
 @[legal_model] def art48Model : LegalModel (Nat → Nat → Prop) :=
@@ -192,7 +192,7 @@ example :
 /-! ### 第49条：发行、放映无公映许可证电影等 -/
 
 @[legal_source] def art49 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_062", "2017-03-01", ⟨49, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_062", "2017-03-01", 49, "1"⟩
   quotation := "有下列情形之一的，由原发证机关吊销许可证；县级以上人民政府电影主管部门没收电影片和违法所得；违法所得五万元以上的，并处违法所得十倍以上二十倍以下的罚款；没有违法所得或者违法所得不足五万元的，可以并处五十万元以下的罚款："
 
 @[legal_model] def art49Model : LegalModel (Nat → Nat → Prop) :=
@@ -228,7 +228,7 @@ example :
 /-! ### 第50条：承接含禁止内容的境外电影洗印、加工、后期制作 -/
 
 @[legal_source] def art50 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_062", "2017-03-01", ⟨50, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_062", "2017-03-01", 50, "1"⟩
   quotation := "承接含有损害我国国家尊严、荣誉和利益，危害社会稳定，伤害民族感情等内容的境外电影的洗印、加工、后期制作等业务的，由县级以上人民政府电影主管部门责令停止违法活动，没收电影片和违法所得；违法所得五万元以上的，并处违法所得三倍以上五倍以下的罚款；没有违法所得或者违法所得不足五万元的，可以并处十五万元以下的罚款。情节严重的，由电影主管部门通报工商行政管理部门，由工商行政管理部门吊销营业执照。"
 
 @[legal_model] def art50Model : LegalModel (Nat → Nat → Prop) :=
@@ -263,7 +263,7 @@ example :
 /-! ### 第51条第1款：扰乱电影市场秩序 -/
 
 @[legal_source] def art51p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_062", "2017-03-01", ⟨51, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_062", "2017-03-01", 51, "1"⟩
   quotation := "电影发行企业、电影院等有制造虚假交易、虚报瞒报销售收入等行为，扰乱电影市场秩序的，由县级以上人民政府电影主管部门责令改正，没收违法所得，处五万元以上五十万元以下的罚款；违法所得五十万元以上的，处违法所得一倍以上五倍以下的罚款。"
 
 @[legal_model] def art51Model : LegalModel (Nat → Nat → Prop) :=
@@ -366,7 +366,7 @@ theorem art51_readings_diverge :
 /-! ### 第51条第2款：放映期间放映广告的警告与罚款 -/
 
 @[legal_source] def art51p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_062", "2017-03-01", ⟨51, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_062", "2017-03-01", 51, "2"⟩
   quotation := "电影院在向观众明示的电影开始放映时间之后至电影放映结束前放映广告的，由县级人民政府电影主管部门给予警告，责令改正；情节严重的，处一万元以上五万元以下的罚款。"
 
 /-- 第51条第2款的事实：是否放映广告、是否在明示开场后、是否在结束前、是否情节严重。 -/
@@ -428,11 +428,11 @@ example :
 /-! ### 第52条：擅自举办涉外电影节（展）或擅自送展 -/
 
 @[legal_source] def art52p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_062", "2017-03-01", ⟨52, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_062", "2017-03-01", 52, "1"⟩
   quotation := "法人或者其他组织未经许可擅自在境内举办涉外电影节（展）的，由国务院电影主管部门或者省、自治区、直辖市人民政府电影主管部门责令停止违法活动，没收参展的电影片和违法所得；违法所得五万元以上的，并处违法所得五倍以上十倍以下的罚款；没有违法所得或者违法所得不足五万元的，可以并处二十五万元以下的罚款；情节严重的，自受到处罚之日起五年内不得举办涉外电影节（展）。"
 
 @[legal_source] def art52p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_062", "2017-03-01", ⟨52, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_062", "2017-03-01", 52, "2"⟩
   quotation := "个人擅自在境内举办涉外电影节（展），或者擅自提供未取得电影公映许可证的电影参加电影节（展）的，由国务院电影主管部门或者省、自治区、直辖市人民政府电影主管部门责令停止违法活动，没收参展的电影片和违法所得；违法所得五万元以上的，并处违法所得五倍以上十倍以下的罚款；没有违法所得或者违法所得不足五万元的，可以并处二十五万元以下的罚款；情节严重的，自受到处罚之日起五年内不得从事相关电影活动。"
 
 @[legal_model] def art52Model : LegalModel (Nat → Nat → Prop) :=
