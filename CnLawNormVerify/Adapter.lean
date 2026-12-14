@@ -242,9 +242,13 @@ def quotationRegressions (source : SourceText) (snapshot : Snapshot) : List Bool
   [((lookup source.provision snapshot).decode (fun rs => some (String.join (rs.map Norm.quote)))) ==
     some source.quotation]
 
-/-- Historical raw-text witness: exact paragraph under explicit article heading.
-This is deliberately not a historical Norm comparison. -/
-def historicalQuotationRegressions (witness : HistoricalQuotation) (text : String) : List Bool :=
+/-- 固定历史原文中的引句定位结果。唯一节录不表示整款覆盖，更不是历史 Norm。 -/
+inductive HistoricalQuoteEvidence where
+  | exactParagraph | uniqueExcerpt | absentOrAmbiguous
+  deriving DecidableEq, Repr
+
+/-- 显式条号、款项定位后，再分别报告完整引句或唯一逐字节录。 -/
+def historicalQuotationEvidence (witness : HistoricalQuotation) (text : String) : HistoricalQuoteEvidence :=
   let allLines := text.splitOn "\n"
   let lines := allLines.dropWhile (!·.startsWith witness.heading)
   let result : Option String := do
@@ -260,7 +264,37 @@ def historicalQuotationRegressions (witness : HistoricalQuotation) (text : Strin
         let [line] := lines.filter (fun line => NormSemanticsPilot.printedItemOrdinal? line == some ordinal) | none
         return line
     | _ => none
-  [result == some witness.source.quotation]
+  match result with
+  | none => .absentOrAmbiguous
+  | some actual =>
+      if witness.source.quotation.isEmpty then .absentOrAmbiguous
+      else if actual == witness.source.quotation then .exactParagraph
+      else if ((List.range actual.length).filter (fun i =>
+        ((actual.drop i).toString).startsWith witness.source.quotation)).length == 1 then .uniqueExcerpt
+      else .absentOrAmbiguous
+
+/-- 旧入口维持整款精确匹配；唯一节录须经下方显式预期入口，不冒充整款。 -/
+def historicalQuotationRegressions (witness : HistoricalQuotation) (text : String) : List Bool :=
+  [historicalQuotationEvidence witness text == .exactParagraph]
+
+/-- 自动发现的安全索引入口；丢失登记或错误索引明确失败，不跳过。 -/
+def optionalHistoricalQuotationRegressions (witness : Option HistoricalQuotation)
+    (text : String) (expected : HistoricalQuoteEvidence) : List Bool :=
+  match witness with
+  | none => [false]
+  | some w => [expected != .absentOrAmbiguous && historicalQuotationEvidence w text == expected]
+
+
+/- 合成定位控制，包括重叠的重复出现；节录不能通过整款预期。 -/
+#guard
+    let source : SourceText := ⟨⟨.registered "fixture","v1",1,"1"⟩,"aa"⟩
+    historicalQuotationEvidence ⟨source,"Article 1 "⟩ "Article 1 aa" == .exactParagraph &&
+    historicalQuotationEvidence ⟨source,"Article 1 "⟩ "Article 1 aa b" == .uniqueExcerpt &&
+    historicalQuotationEvidence ⟨source,"Article 1 "⟩ "Article 1 aaa" == .absentOrAmbiguous &&
+    historicalQuotationEvidence ⟨source,"Article 1 "⟩ "Article 1 b" == .absentOrAmbiguous &&
+    historicalQuotationRegressions ⟨source,"Article 1 "⟩ "Article 1 aa b" == [false] &&
+    optionalHistoricalQuotationRegressions none "Article 1 aa" .exactParagraph == [false]
+
 
 def unavailableExtractionRegressions (source : SourceText) (snapshot : Snapshot) : List Bool :=
   [(lookup source.provision snapshot).decode some == none]
@@ -380,7 +414,9 @@ structure RecordCoverageRow where
 
 private def evidenceAt (item : Item) (record : Norm) (snapshot : Snapshot)
     (evidence : RecordEvidence) : Bool :=
-  evidence.source.law == .registered snapshot.law &&
+  (match evidence.source.law with
+    | .registered law => snapshot.acceptsLaw law
+    | .pending .. => false) &&
   evidence.source.edition == snapshot.edition &&
   evidence.source.article == item.loc.sec.articleId &&
   evidence.record == record &&
@@ -446,8 +482,8 @@ private def coverageRecordA : Norm := {kind := .definition, who := "A", what := 
 private def coverageRecordB : Norm := {kind := .duty, who := "A", what := "C", quote := "b"}
 
 example :
-    let snap : Snapshot := ⟨"fixture","v1",[⟨⟨coverageFixture,"1",some 0⟩,
-      [coverageRecordA,coverageRecordB],true⟩]⟩
+    let snap : Snapshot := { law := "fixture", edition := "v1", items := [⟨⟨coverageFixture,"1",some 0⟩,
+      [coverageRecordA,coverageRecordB],true⟩] }
     let claims : List RecordEvidence :=
       [⟨⟨.registered "fixture","v1",1,"1"⟩,coverageRecordA,.subject⟩,
        ⟨⟨.registered "fixture","v2",1,"1"⟩,coverageRecordB,.enumeration⟩]
@@ -457,7 +493,7 @@ example :
 /-- 合成缺口保留实际版别和位置，无关联解释仍可接受复核；
 已通过枚举投影的记录不由这个缺口入口生成审阅任务。 -/
 example :
-    let snapshot : Snapshot := ⟨"fixture","v1",[]⟩
+    let snapshot : Snapshot := { law := "fixture", edition := "v1", items := [] }
     let row : RecordCoverageRow := ⟨"1","uncovered",.quotationOnly⟩
     (row.reviewTarget? snapshot 1 "code-revision").map (·.provision) =
       some ⟨.registered "fixture","v1",1,"1"⟩ ∧

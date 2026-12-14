@@ -516,5 +516,11 @@ def HistoricalQuotationProjection.witnessAt (projection : HistoricalQuotationPro
     (heading : String) (valid : index < projection.sources.length := by decide) : HistoricalQuotation :=
   ⟨projection.sources[index], heading⟩
 
+/-- 安全读取已登记的历史引句；未知索引显式返回 none，
+不要求调用方对大型模型的列表长度另做递归归约证明。 -/
+def HistoricalQuotationProjection.witnessAt? (projection : HistoricalQuotationProjection)
+    (index : Nat) (heading : String) : Option HistoricalQuotation := do
+  return ⟨← projection.sources[index]?, heading⟩
+
 end LegalModel
 end CnLaw

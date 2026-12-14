@@ -589,7 +589,7 @@ def probeSec : Sec :=
 def probeItem : Item :=
   { loc := ⟨probeSec, "1", some 0⟩
     rules := [{ kind := .power, who := "actor", what := "one and two", quote := "one and two" }] }
-def probeSnapshot : Snapshot := ⟨"fixture", "2020-01-01", [probeItem]⟩
+def probeSnapshot : Snapshot := { law := "fixture", edition := "2020-01-01", items := [probeItem] }
 def projection : LegalModel.EnumerationProjection model :=
   { relation := .authority, paragraphRelations := [.authority], actor := "actor", prerequisites := []
     decode := fun s => if s == "one and two" then some [1,2] else if s == "two and one" then some [2,1] else none
@@ -1295,7 +1295,7 @@ import CnLawNormVerify.Adapter
 open CnLaw CnLawNormVerify NormSemanticsPilot
 def parent := (CnLawNational.N.Constitution.S001.items.find? (fun i =>
   i.loc.sec.articleId == (.ordinary 67))).get!
-def snap : Snapshot := ⟨"cn_01_001","2018-03-11",[parent]⟩
+def snap : Snapshot := { law := "cn_01_001", edition := "2018-03-11", items := [parent] }
 def source : LawSource.SourceText :=
   ⟨⟨.registered "cn_01_001","2018-03-11",(.ordinary 67),"1.9"⟩,
     "（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；"⟩

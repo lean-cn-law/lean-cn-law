@@ -16,45 +16,45 @@ open CnLaw.Semantics.Constitutional.Legislation.Editions
 open CnLaw.Semantics.Shared.ActionVocabulary
 open CnLaw.Semantics.Constitution
 
-@[legal_model] def plenaryStages : LegalModel (List Action) :=
+@[legal_model] def plenaryStages : LegalModel (List (Action × OrgId)) :=
   ⟨{ source := legislationFamily.source .amended2023 28 "1"
       "全国人民代表大会通过的法律由国家主席签署主席令予以公布。"
      methods := [.literal,.systematic]
      conclusion := "全国人大通过后由国家主席签署主席令公布，签署与公布分列。"
      scopeNote := "不把通过法律与签署混同；职位定义复用宪法，个案身份和适用性另核。"
      supporting := [⟨Presidency.presidentialActionsModelBinding.reading.source,.relatedProvision,
-       "2018年宪法第80条的适用决定与公布行为。"⟩] },[.sign,.publish]⟩
+       "2018年宪法第80条的适用决定与公布行为。"⟩] },[(.pass,npcOrgId),(.sign,presidencyOrgId),(.publish,presidencyOrgId)]⟩
 
 @[legal_model] def plenaryStagesMapping : LegalModel.EnumerationMapping plenaryStages :=
-  { entries := [("签署主席令",[.sign]),("予以公布",[.publish])] }
+  { entries := [("全国人民代表大会通过的法律",[(.pass,npcOrgId)]),
+      ("由国家主席签署主席令",[(.sign,presidencyOrgId)]),
+      ("予以公布",[(.publish,presidencyOrgId)])] }
 
 @[norm_projection] def plenaryStagesProjection : LegalModel.EnumerationProjection plenaryStages :=
   { relation := .procedure,actor := "国家主席",prerequisites := ["全国人民代表大会通过的法律"]
     decode := fun text => do
       let rest ← text.dropPrefix? "签署主席令"
-      let signature ← plenaryStagesMapping.decode "签署主席令"
+      let enactment ← plenaryStagesMapping.decode "全国人民代表大会通过的法律"
+      let signature ← plenaryStagesMapping.decode "由国家主席签署主席令"
       let publication ← plenaryStagesMapping.decode rest.toString
-      return signature ++ publication
+      return enactment ++ signature ++ publication
     auditModelOmissions := true }
 
-@[legal_model] def committeeStages : LegalModel (List Action) :=
+@[legal_model] def committeeStages : LegalModel (List (Action × OrgId)) :=
   ⟨{ plenaryStages.reading with
       source := legislationFamily.source .amended2023 47 "1"
         "常务委员会通过的法律由国家主席签署主席令予以公布。"
       conclusion := "常委会通过后由国家主席签署主席令公布，与人大通过路径分别定位。" },
-    [.sign,.publish]⟩
+    [(.pass,npcscOrgId),(.sign,presidencyOrgId),(.publish,presidencyOrgId)]⟩
 
 @[legal_model] def committeeStagesMapping : LegalModel.EnumerationMapping committeeStages :=
-  { entries := [("签署主席令",[.sign]),("予以公布",[.publish])] }
+  { entries := [("常务委员会通过的法律",[(.pass,npcscOrgId)]),
+      ("由国家主席签署主席令",[(.sign,presidencyOrgId)]),
+      ("予以公布",[(.publish,presidencyOrgId)])] }
 
-@[norm_projection] def committeeStagesProjection : LegalModel.EnumerationProjection committeeStages :=
-  { relation := .procedure,actor := "国家主席",prerequisites := ["常务委员会通过的法律"]
-    decode := fun text => do
-      let rest ← text.dropPrefix? "签署主席令"
-      let signature ← committeeStagesMapping.decode "签署主席令"
-      let publication ← committeeStagesMapping.decode rest.toString
-      return signature ++ publication
-    auditModelOmissions := true }
+/- 第47条暂不登记严格自动投影：全国库 S035 i_77 的 quote 缺末句号。
+模型与映射保留完整官方引句，结构字段已另用真实快照诊断；
+这不计入严格自动通过，须待抽取修复后补接。 -/
 
 /-- 凭国家主席职位签署的依据链：适用规则、有权机关的具体决定、当日
 已确认任职身份均不能省略。规则适用性由统一版本设施及个案规则提供，

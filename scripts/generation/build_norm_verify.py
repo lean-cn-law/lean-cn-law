@@ -36,8 +36,13 @@ def render_argument(argument: dict[str, str], output: Path) -> str:
         row = argument["historical_witness"]
         if set(row) != {"projection", "index", "heading"} or type(row["index"]) is not int or row["index"] < 0:
             raise ValueError("Invalid historical witness locator")
-        return (f"(CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt {lean_name(row['projection'])} "
+        return (f"(CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? {lean_name(row['projection'])} "
                 f"{row['index']} {json.dumps(row['heading'], ensure_ascii=False)})")
+    if set(argument) == {"historical_extent"}:
+        value = argument["historical_extent"]
+        if value not in {"exactParagraph", "uniqueExcerpt"}:
+            raise ValueError("Invalid historical quotation extent")
+        return "." + value
     if set(argument) == {"historical_text"}:
         return json.dumps(argument["historical_text"], ensure_ascii=False)
     if set(argument) == {"declaration"}:
@@ -191,14 +196,16 @@ def registered_sources(registrations: dict) -> dict[str, dict]:
             visit(other, ancestors | {module})
     for module in groups:
         visit(module, set())
-    return sources
+    return attach_reviewed_law_aliases(sources)
 
 
 def render_snapshot(source: dict) -> list[str]:
     name = source["declaration"]
     law, edition, effective, digest = (json.dumps(source[k], ensure_ascii=False) for k in ("law", "edition", "effective", "sha256"))
-    return ["", f"def {name} : CnLawNormVerify.Snapshot :=",
-            f"  ⟨{law}, {edition}, {source['items']}⟩",
+    value = (f"  {{ law := {law}, edition := {edition}, items := {source['items']}, "
+             f"lawAliases := {json.dumps(source.get('law_aliases', []), ensure_ascii=False)} }}"
+             if source.get("law_aliases") else f"  {{ law := {law}, edition := {edition}, items := {source['items']} }}")
+    return ["", f"def {name} : CnLawNormVerify.Snapshot :=", value,
             f"#guard CnLawNormVerify.snapshotMatchesSource {name} {source['statute']} {effective}",
             f"#guard {source['fingerprint']} == {digest}"]
 
@@ -303,6 +310,58 @@ def discover_bindings(registrations: dict, all_models: bool = False,
 
 def load_national_index() -> list[dict]:
     return json.loads((ROOT / "reports/national_300_skeleton_index.json").read_text(encoding="utf-8"))["statutes"]
+
+
+def attach_reviewed_law_aliases(sources: dict[str, dict], *, corpora=None, index=None,
+                               links=None, root=None) -> dict[str, dict]:
+    """Explicit identity links, with independent edition/date/digest checks.
+
+    This does not assert equal bodies or infer links from a similar title.
+    Preserve native snapshot identities; aliases are query identities only.
+    """
+    root = ROOT if root is None else Path(root)
+    if corpora is None:
+        corpora = json.loads((root / "corpus/manifest.json").read_text(encoding="utf-8"))["corpora"]
+    if links is None:
+        links = json.loads((root / "corpus/catalog/sources.json").read_text(encoding="utf-8")).get("law_identity_links", [])
+    index = load_national_index() if index is None else index
+    result = {name: {**row, "law_aliases": []} for name, row in sources.items()}
+    proposals = {}
+    for link in links:
+        if not link.get("source") or not link.get("corpus_id") or not link.get("national_law_id"):
+            raise ValueError("Incomplete reviewed law identity link")
+        if any(row["law_id"] == link["corpus_id"] and
+               row["law_id"] != link["national_law_id"] for row in index):
+            raise ValueError("Reviewed corpus alias collides with a different registered law")
+        texts = [row for row in corpora if row["id"] == link["corpus_id"]]
+        national = [row for row in index if row["law_id"] == link["national_law_id"]]
+        if len(texts) != 1 or len(national) != 1:
+            continue
+        text, meta = texts[0], national[0]
+        edition = text.get("amended_date") or text.get("enacted_date")
+        effective = text.get("effective_date")
+        if (not edition or not effective or effective != meta.get("effective_date") or
+                text.get("title_zh") != meta.get("title_zh")):
+            continue
+        path = (root / text["local_file"]).resolve()
+        if not path.is_relative_to((root / "corpus").resolve()) or not path.is_file():
+            raise ValueError("Invalid corpus path for reviewed law identity")
+        if hashlib.sha256(path.read_bytes()).hexdigest() != text.get("sha256"):
+            raise ValueError("Changed corpus digest for reviewed law identity")
+        for name, source in result.items():
+            if ((source["law"], source["edition"], source["effective"], source["sha256"]) ==
+                    (meta["law_id"], edition, effective, meta["sha256"])):
+                proposals.setdefault((text["id"], edition), set()).add((name,text["sha256"]))
+    for (alias, _), candidates in proposals.items():
+        if len(candidates) == 1:
+            name, _ = next(iter(candidates))
+            if alias != result[name]["law"]:
+                result[name]["law_aliases"].append(alias)
+    return result
+
+
+def source_matches(source: dict, law: str, edition: str) -> bool:
+    return source["edition"] == edition and law in [source["law"], *source.get("law_aliases", [])]
 
 
 def norm_data_module(meta: dict) -> str | None:
@@ -415,6 +474,33 @@ def historical_article(text: str, article: int) -> tuple[str, str]:
     if boundary:
         segment = segment[:boundary.start()]
     return headings[i][0], segment.rstrip("\n")
+
+
+def historical_quote_extent(claim: dict, heading: str, article: str) -> str:
+    """Exact locator and extent; excerpts stay separately named in generated checks."""
+    from parsers import ITEM_RE, parse_cn_numeral
+    lines = article.splitlines()
+    path = claim["paragraph"].split(".")
+    actual = None
+    if len(path) == 1 and path[0].isdigit() and int(path[0]) > 0:
+        n = int(path[0])
+        if n <= len(lines):
+            actual = lines[n-1][len(heading):] if n == 1 else lines[n-1]
+    elif len(path) == 2 and path[0] == "1" and path[1].isdigit():
+        found = []
+        for line in lines:
+            match = ITEM_RE.match(line)
+            if match and parse_cn_numeral(match.group(1) or match.group(2)) == int(path[1]):
+                found.append(line)
+        if len(found) == 1:
+            actual = found[0]
+    quote = claim["quotation"]
+    if actual == quote:
+        return "exactParagraph"
+    starts = [i for i in range(len(actual or "")) if actual.startswith(quote, i)] if quote else []
+    if len(starts) == 1:
+        return "uniqueExcerpt"
+    raise ValueError("Historical quotation is missing or ambiguous at the registered location")
 
 
 TEXT_MAPPING_INVENTORY_PREFIX = "-- @norm-verify-text-mapping "
@@ -680,16 +766,17 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
                 heading, article = historical_article(text, claim["article"])
                 owner = next(iter(owners))
                 checks.setdefault(owner, []).append({
-                    "function": "CnLawNormVerify.historicalQuotationRegressions",
+                    "function": "CnLawNormVerify.optionalHistoricalQuotationRegressions",
                     "arguments": [{"historical_witness": {"projection": lean_name(b["declaration"]), "index": i, "heading": heading}},
-                                  {"historical_text": article}],
+                                  {"historical_text": article},
+                                  {"historical_extent": historical_quote_extent(claim, heading, article)}],
                     "ownerImport": lean_name(b["module"])})
                 print(f"MATCHED [historical text: {provenance}] {b['declaration']} {claim['edition']} {claim['article']}.{claim['paragraph']} (not a Norm comparison)")
             continue
         if b.get("kind") == "edition_family":
             for name in b["names"]:
                 candidates = [s for s in sources.values()
-                              if (s["law"], s["edition"]) == (name["law"], name["edition"])]
+                              if source_matches(s, name["law"], name["edition"])]
                 if len(candidates) != 1:
                     print(f"PENDING [edition name evidence] {b['declaration']} {name['edition']}: no unique reviewed national snapshot")
                     continue
@@ -722,8 +809,8 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
             if len(metadata) == 1 and norm_data_module(metadata[0]) is None:
                 print(f"PENDING [Norm unavailable] {b['declaration']}: registered source has no national Norm module")
                 break
-            candidates = [s for s in sources.values() if (s["law"], s["edition"]) == (claim["law"], claim["edition"])]
-            metadata = [s for s in index if s["law_id"] == claim["law"]]
+            candidates = [s for s in sources.values() if source_matches(s, claim["law"], claim["edition"])]
+            metadata = [s for s in index if len(candidates) == 1 and s["law_id"] == candidates[0]["law"]]
             if len(candidates) != 1 or len(metadata) != 1:
                 print(f"PENDING [source/version] {b['declaration']}: no unique reviewed snapshot for {claim['law']} {claim['edition']} (no semantic verdict)")
                 break
