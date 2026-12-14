@@ -1,6 +1,6 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.Editions
-import CnLaw.Semantics.Constitutional.Organization.Authority
+import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 
 /-!
 # 监察委员会的宪法设立、条文沿革及主任任期（第124条）
@@ -39,16 +39,16 @@ open CnLaw CnLaw.TemporalValidity CnLaw.Semantics.OrganizationAuthority
   { id := "constitution-2018-amendment-52", kind := .amendment, decided := 20180311, effective := 20180311
     source := "https://www.cac.gov.cn/2018-03/11/c_1122521245.htm"
     oldEditions := [edition2004.corpusId], newEditions := [edition2018.corpusId]
-    changes := [⟨[edition2004.position ⟨124,0⟩ [1]], [edition2018.position ⟨129,0⟩ [1]]⟩,
-                ⟨[], [edition2018.position ⟨124,0⟩ [1]]⟩] }
+    changes := [⟨[edition2004.position (.ordinary 124) [1]], [edition2018.position (.ordinary 129) [1]]⟩,
+                ⟨[], [edition2018.position (.ordinary 124) [1]]⟩] }
 
 
 @[legal_model] def supervisionEnactmentModelBinding :=
   CnLaw.LegalModel.mk
-    { source := (constitutionFamily.source .amended2018 ⟨124,0⟩ "1" "中华人民共和国设立国家监察委员会和地方各级监察委员会。"), methods := [.literal]
+    { source := (constitutionFamily.source .amended2018 (.ordinary 124) "1" "中华人民共和国设立国家监察委员会和地方各级监察委员会。"), methods := [.literal]
       conclusion := "2018修正案增加监察委员会条文，原第124条法院条文移至第129条。"
       scopeNote := "只表示已核实修正动作和版本，不由机构设立推定具体权限。"
-      supporting := [⟨(constitutionFamily.source .amended2004 ⟨124,0⟩ "1" "中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。"),.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨(constitutionFamily.source .amended2018 ⟨129,0⟩ "1" "中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。"),.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨({ provision := ⟨.pending "constitution-amendment-2018" "中华人民共和国宪法修正案","2018-03-11",⟨52,0⟩,"1"⟩, quotation := "宪法第三章“国家机构”中增加一节，作为第七节“监察委员会”；增加五条，分别作为第一百二十三条至第一百二十七条。内容如下：" } : CnLaw.LawSource.SourceText),.relatedProvision,"同一判断所涉独立条文。"⟩] }
+      supporting := [⟨(constitutionFamily.source .amended2004 (.ordinary 124) "1" "中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。"),.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨(constitutionFamily.source .amended2018 (.ordinary 129) "1" "中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。"),.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨({ provision := ⟨.pending "constitution-amendment-2018" "中华人民共和国宪法修正案","2018-03-11",(.ordinary 52),"1"⟩, quotation := "宪法第三章“国家机构”中增加一节，作为第七节“监察委员会”；增加五条，分别作为第一百二十三条至第一百二十七条。内容如下：" } : CnLaw.LawSource.SourceText),.relatedProvision,"同一判断所涉独立条文。"⟩] }
     ((amendment))
 
 /-- 本专题只选择经核对的2004、2018版，不扩展到未纳入本模型的其他历史正文。 -/
@@ -57,10 +57,10 @@ open CnLaw CnLaw.TemporalValidity CnLaw.Semantics.OrganizationAuthority
 
 @[legal_model] def supervisionVersionBinding :=
   CnLaw.LegalModel.mk
-    { source := ({ provision := ⟨.pending "constitution-amendment-2018" "中华人民共和国宪法修正案","2018-03-11",⟨52,0⟩,"1"⟩, quotation := "宪法第三章“国家机构”中增加一节，作为第七节“监察委员会”；增加五条，分别作为第一百二十三条至第一百二十七条。内容如下：" } : CnLaw.LawSource.SourceText), methods := [.historical,.literal]
+    { source := ({ provision := ⟨.pending "constitution-amendment-2018" "中华人民共和国宪法修正案","2018-03-11",(.ordinary 52),"1"⟩, quotation := "宪法第三章“国家机构”中增加一节，作为第七节“监察委员会”；增加五条，分别作为第一百二十三条至第一百二十七条。内容如下：" } : CnLaw.LawSource.SourceText), methods := [.historical,.literal]
       conclusion := "据已核对的修正案通过施行日，在2004版与2018版之间选择适用版别。"
       scopeNote := "依既有版别元数据，只对本专题选入的两个版本及修正时间边界作判断。"
-      supporting := [⟨(constitutionFamily.source .amended2004 ⟨124,0⟩ "1" "中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。"),.relatedProvision,"修正前法院条文。"⟩,
+      supporting := [⟨(constitutionFamily.source .amended2004 (.ordinary 124) "1" "中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。"),.relatedProvision,"修正前法院条文。"⟩,
         ⟨supervisionEnactmentModelBinding.reading.source,.relatedProvision,"修正后新增监察条文。"⟩] }
     supervisionVersionAt
 
@@ -69,16 +69,16 @@ theorem amendmentDateBoundary : supervisionVersionAt 20180310 = .unique edition2
     supervisionVersionAt 20180311 = .unique edition2018 := by decide
 
 /-- 新增监察条款并非旧法院条款的后继；两版相同条号不能自动认定为同一条款。 -/
-theorem courtRenumbering : amendment.successors (edition2004.position ⟨124,0⟩ [1]) = [edition2018.position ⟨129,0⟩ [1]] ∧
-    amendment.predecessors (edition2018.position ⟨124,0⟩ [1]) = [] := by decide
+theorem courtRenumbering : amendment.successors (edition2004.position (.ordinary 124) [1]) = [edition2018.position (.ordinary 129) [1]] ∧
+    amendment.predecessors (edition2018.position (.ordinary 124) [1]) = [] := by decide
 
 /-- 明确新增与未记录并非同一状态：新增有记录的空前驱，其他未知条文没有沿革记录。 -/
-example : amendment.origins? (edition2018.position ⟨124,0⟩ [1]) = some [] ∧
-    amendment.origins? (edition2018.position ⟨125,0⟩ [1]) = none := by decide
+example : amendment.origins? (edition2018.position (.ordinary 124) [1]) = some [] ∧
+    amendment.origins? (edition2018.position (.ordinary 125) [1]) = none := by decide
 
 /-- 错版或错摘要的同号条款不是这条法院后继记录的有效输入。 -/
-example : amendment.successors? (edition2018.position ⟨124,0⟩ [1]) = none ∧
-    amendment.successors? { (edition2004.position ⟨124,0⟩ [1]) with sha256 := "wrong" } = none := by decide
+example : amendment.successors? (edition2018.position (.ordinary 124) [1]) = none ∧
+    amendment.successors? { (edition2004.position (.ordinary 124) [1]) with sha256 := "wrong" } = none := by decide
 
 /-! ## 第124条第2—5款：监察委员会职务组成
 
@@ -168,7 +168,7 @@ level 确定国家或地方层级，directorTerm、congressTerm 采用同一届�
 
 @[legal_model] def supervisionDirectorTermModelBinding :=
   CnLaw.LegalModel.mk
-    { source := (constitutionFamily.source .amended2018 ⟨124,0⟩ "6" "监察委员会主任每届任期同本级人民代表大会每届任期相同。国家监察委员会主任连续任职不得超过两届。"), methods := [.literal]
+    { source := (constitutionFamily.source .amended2018 (.ordinary 124) "6" "监察委员会主任每届任期同本级人民代表大会每届任期相同。国家监察委员会主任连续任职不得超过两届。"), methods := [.literal]
       conclusion := "监察委员会主任每届任期同本级人大，国家监察委员会主任连续任职不得超过两届。"
       scopeNote := "两届限制仅国家监察委员会主任；个案职位及届数另查。" }
     ((directorTermWithinArt124))
@@ -194,5 +194,14 @@ theorem nationalTerm_iff (d c n : Nat) :
 theorem localTerm_iff (d c n : Nat) :
     directorTermWithinArt124 .local d c n ↔ d = c := by
   simp [directorTermWithinArt124]
+
+/-- 两种层级映射到已登记组织身份或类别，不重复定义机关。 -/
+@[legal_model] def supervisionLevelRef : Level → Option CnLaw.Organization.OrgRef
+  | .national => some (.organization nationalSupervisionCommissionOrgId)
+  | .local => some (.organizationType localSupervisionType)
+
+@[legal_model, legal_organization_use] def supervisionLevelRefs :
+    CnLaw.Organization.OrganizationReferences supervisionLevelMapping :=
+  ⟨supervisionLevelRef⟩
 
 end CnLaw.Semantics.Constitution.SupervisionCommissions
