@@ -1185,6 +1185,7 @@ def full_article_conclusion(units: dict[str,str], mappings: list[dict], records:
     # distinguishes a possible extraction omission from a comparison gap;
     # paraphrase or segmentation may still explain it.
     extraction_reviews = []
+    mapped_terms_present_unchecked = 0
     seen_terms = set()
     def material_text(value):
         return "".join(c for c in value if not c.isspace() and c not in "，。；：、！？（）,.!?;:")
@@ -1214,10 +1215,16 @@ def full_article_conclusion(units: dict[str,str], mappings: list[dict], records:
             if not target:
                 continue
             present = any(target in material_text(value) for value in values)
+            if present:
+                # The exact expression is already present: this is a projection
+                # coverage gap, not an extraction-omission candidate. The existing
+                # unverifiedSourceSpans retain its coordinates without reprinting
+                # the same record's full fields for each term.
+                mapped_terms_present_unchecked += 1
+                continue
             extraction_reviews.append({"path":record["path"],"sourceTerm":term,"start":min(pos),"end":max(pos)+1,
                 "quote":record["quote"],"structuredFields":fields,
-                "category":"comparisonCoverageGap" if present else "normExtractionOmissionCandidate",
-                "status":"requiresIndependentReview"})
+                "category":"normExtractionOmissionCandidate","status":"requiresIndependentReview"})
     return {"status":"complete" if complete else "partial",
             "material":len(material),"mapped":len(material & mapped),
             "extracted":len(material & extracted),
@@ -1228,16 +1235,17 @@ def full_article_conclusion(units: dict[str,str], mappings: list[dict], records:
             "definiteOmissions":definite,
             "unverifiedSourceSpans":gaps(material-extracted),
             "normExtractionReview":extraction_reviews,
+            "mappedTermsPresentButUnchecked":mapped_terms_present_unchecked,
             "uncheckedRecords":[{"path":r["path"],"quote":r["quote"]}
                                 for r in records if not r["verified"]]}
 
 
-def independently_pinned_units(source: dict, article: int, suffix: int) -> dict[str,str]:
+def independently_pinned_units(source: dict, article: int, suffix: int, parsed_articles=None) -> dict[str,str]:
     from verification.check_semantics_conformance import complete_source_articles
     from parsers import ArticleId, article_parts, ITEM_RE, parse_cn_numeral
     if type(article) is not int or type(suffix) is not int:
         return {}  # exact dotted/unnumbered identities remain pending in this coverage pilot
-    selected = [a for a in complete_source_articles(source)
+    selected = [a for a in (complete_source_articles(source) if parsed_articles is None else parsed_articles)
                 if not (isinstance(a.article_no, ArticleId) and a.article_no.dot)
                 and article_parts(a.article_no) == (article,suffix)]
     if len(selected) != 1 or selected[0].reserved:
@@ -1331,6 +1339,8 @@ def report_article_coverage(bindings, discovered, sources, base, conclusions_out
             result.check_returncode()
     mappings = text_mapping_inventory(bindings, include_terms=True)
     conclusions = []
+    from verification.check_semantics_conformance import complete_source_articles
+    pinned_articles = {}  # independently check each source digest once per report
     catalog = load_national_index()
     national = {meta["law_id"]:meta for meta in catalog}
     for line in result.stdout.splitlines():
@@ -1339,7 +1349,10 @@ def report_article_coverage(bindings, discovered, sources, base, conclusions_out
         row = json.loads(line.removeprefix("ARTICLE RECORD RESULT "))
         key = row["key"]
         source = next(s for s in sources.values() if (s["law"],s["edition"]) == tuple(key[:2]))
-        units = independently_pinned_units(source,key[2],key[3])
+        identity = (source["law"],source["edition"])
+        if identity not in pinned_articles:
+            pinned_articles[identity] = complete_source_articles(source)
+        units = independently_pinned_units(source,key[2],key[3],pinned_articles[identity])
         # Only actual successful, typed projection evidence credits a
         # mapping. A model whose only witness is a quotation cannot turn
         # missing structured content into an "extracted" coverage pass.
