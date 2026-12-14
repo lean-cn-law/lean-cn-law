@@ -77,4 +77,9 @@ example :
     functionBasis .autonomousCounty localGovernmentType .statutoryAutonomy .established .undetermined .undetermined = .undetermined ∧
     functionBasis .ethnicTownship localGovernmentType .statutoryAutonomy .established .established .established = .undetermined := by decide
 
+/-! ## 独立历史正文见证：仅核引文，不声称旧版 Norm 已抽取。 -/
+
+@[norm_projection] def functionsVersionsHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
+  LegalModel.HistoricalQuotationProjection.ofModels functionsVersions.rules
+
 end CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers

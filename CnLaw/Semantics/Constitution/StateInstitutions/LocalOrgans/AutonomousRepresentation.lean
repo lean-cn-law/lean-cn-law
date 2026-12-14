@@ -146,4 +146,15 @@ example : satisfiesStandingOffice .autonomousRegion .negated .established = .est
 example : executiveEligibility .autonomousCounty .established .negated = .negated ∧
     executiveEligibility .autonomousCounty .undetermined .negated = .undetermined := by decide
 
+/-! ## 独立历史正文见证：仅核引文，不声称旧版 Norm 已抽取。 -/
+
+@[norm_projection] def otherEthnicRepresentationVersionsHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
+  LegalModel.HistoricalQuotationProjection.ofModels otherEthnicRepresentationVersions.rules
+
+@[norm_projection] def standingOfficesVersionsHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
+  LegalModel.HistoricalQuotationProjection.ofModels standingOfficesVersions.rules
+
+@[norm_projection] def executiveAreasVersionsHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
+  LegalModel.HistoricalQuotationProjection.ofModels executiveAreasVersions.rules
+
 end CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation

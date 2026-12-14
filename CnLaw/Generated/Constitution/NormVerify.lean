@@ -4237,6 +4237,156 @@ end
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.executiveAreasVersionsHistoricalTexts 0 "第一百一十四条　")
+    "第一百一十四条　自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.executiveAreasVersionsHistoricalTexts 1 "第一百一十四条　")
+    "第一百一十四条　自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.executiveAreasVersionsHistoricalTexts 2 "第一百一十四条　")
+    "第一百一十四条　自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.executiveAreasVersionsHistoricalTexts 3 "第一百一十四条　")
+    "第一百一十四条　自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.executiveAreasVersionsHistoricalTexts 4 "第一百一十四条 ")
+    "第一百一十四条 自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.executiveAreasVersionsHistoricalTexts 5 "第一百一十四条　")
+    "第一百一十四条　自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingOfficesVersionsHistoricalTexts 0 "第一百一十三条　")
+    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingOfficesVersionsHistoricalTexts 1 "第一百一十三条　")
+    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingOfficesVersionsHistoricalTexts 2 "第一百一十三条　")
+    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingOfficesVersionsHistoricalTexts 3 "第一百一十三条　")
+    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingOfficesVersionsHistoricalTexts 4 "第一百一十三条 ")
+    "第一百一十三条 自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingOfficesVersionsHistoricalTexts 5 "第一百一十三条　")
+    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.otherEthnicRepresentationVersionsHistoricalTexts 0 "第一百一十三条　")
+    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.otherEthnicRepresentationVersionsHistoricalTexts 1 "第一百一十三条　")
+    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.otherEthnicRepresentationVersionsHistoricalTexts 2 "第一百一十三条　")
+    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.otherEthnicRepresentationVersionsHistoricalTexts 3 "第一百一十三条　")
+    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.otherEthnicRepresentationVersionsHistoricalTexts 4 "第一百一十三条 ")
+    "第一百一十三条 自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.otherEthnicRepresentationVersionsHistoricalTexts 5 "第一百一十三条　")
+    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.functionsVersionsHistoricalTexts 0 "第一百一十五条　")
+    "第一百一十五条　自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.functionsVersionsHistoricalTexts 1 "第一百一十五条　")
+    "第一百一十五条　自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.functionsVersionsHistoricalTexts 2 "第一百一十五条　")
+    "第一百一十五条　自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.functionsVersionsHistoricalTexts 3 "第一百一十五条　")
+    "第一百一十五条　自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.functionsVersionsHistoricalTexts 4 "第一百一十五条 ")
+    "第一百一十五条 自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.functionsVersionsHistoricalTexts 5 "第一百一十五条　")
+    "第一百一十五条　自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.ordinanceVersionsHistoricalTexts 0 "第一百一十六条　")
+    "第一百一十六条　民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.ordinanceVersionsHistoricalTexts 1 "第一百一十六条　")
+    "第一百一十六条　民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.ordinanceVersionsHistoricalTexts 2 "第一百一十六条　")
+    "第一百一十六条　民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.ordinanceVersionsHistoricalTexts 3 "第一百一十六条　")
+    "第一百一十六条　民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.ordinanceVersionsHistoricalTexts 4 "第一百一十六条 ")
+    "第一百一十六条 民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.ordinanceVersionsHistoricalTexts 5 "第一百一十六条　")
+    "第一百一十六条　民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
     (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 0 "第六十二条 ")
     "第六十二条 地方各级人民委员会，即地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。")
 

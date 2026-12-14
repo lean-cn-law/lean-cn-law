@@ -107,6 +107,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
 批准主体所属省或自治区以及其身份；不凭机关类别相同推定。 -/
 @[legal_model] def approvalEffect (area : Unit) (approvingActor : OrgRef)
     (sameParentProvinceOrRegion validApproval : FactStatus) : FactStatus :=
+  if approvingActor == .unidentified then .undetermined else
   match area with
   | .autonomousRegion =>
       if approvingActor == .organization npcscOrgId then validApproval else .negated
@@ -121,6 +122,12 @@ open CnLaw.Semantics.Shared.ActionVocabulary
 
 example :
     approvalEffect .autonomousCounty (.organization npcscOrgId) .established .established = .negated ∧
-    approvalEffect .autonomousCounty (.organizationType localStandingCommitteeType) .undetermined .established = .undetermined := by decide
+    approvalEffect .autonomousCounty (.organizationType localStandingCommitteeType) .undetermined .established = .undetermined ∧
+    approvalEffect .autonomousCounty .unidentified .established .established = .undetermined := by decide
+
+/-! ## 独立历史正文见证：仅核引文，不声称旧版 Norm 已抽取。 -/
+
+@[norm_projection] def ordinanceVersionsHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
+  LegalModel.HistoricalQuotationProjection.ofModels ordinanceVersions.rules
 
 end CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation
