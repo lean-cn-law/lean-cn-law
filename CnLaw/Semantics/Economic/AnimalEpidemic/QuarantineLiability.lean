@@ -29,7 +29,7 @@ open CnLaw CnLaw.Organization CnLaw.Interpretation
 /-! ## 一、法源原文（2021-01-22 修订公布，2021-05-01 施行） -/
 
 @[legal_source] def sourceArt29p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_027", "2021-01-22", ⟨29, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_027", "2021-01-22", 29, "1"⟩
   quotation :=
     "禁止屠宰、经营、运输下列动物和生产、经营、加工、贮藏、运输下列动物产品：\n" ++
     "（一）封锁疫区内与所发生动物疫病有关的；\n" ++
@@ -40,27 +40,27 @@ open CnLaw CnLaw.Organization CnLaw.Interpretation
     "（六）其他不符合国务院农业农村主管部门有关动物防疫规定的。"
 
 @[legal_source] def sourceArt29p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_027", "2021-01-22", ⟨29, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_05_027", "2021-01-22", 29, "2"⟩
   quotation := "因实施集中无害化处理需要暂存、运输动物和动物产品并按照规定采取防疫措施的，不适用前款规定。"
 
 @[legal_source] def sourceArt51 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_027", "2021-01-22", ⟨51, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_027", "2021-01-22", 51, "1"⟩
   quotation := "屠宰、经营、运输的动物，以及用于科研、展示、演出和比赛等非食用性利用的动物，应当附有检疫证明；经营和运输的动物产品，应当附有检疫证明、检疫标志。"
 
 @[legal_source] def sourceArt97p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_027", "2021-01-22", ⟨97, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_027", "2021-01-22", 97, "1"⟩
   quotation := "违反本法第二十九条规定，屠宰、经营、运输动物或者生产、经营、加工、贮藏、运输动物产品的，由县级以上地方人民政府农业农村主管部门责令改正、采取补救措施，没收违法所得、动物和动物产品，并处同类检疫合格动物、动物产品货值金额十五倍以上三十倍以下罚款；同类检疫合格动物、动物产品货值金额不足一万元的，并处五万元以上十五万元以下罚款；其中依法应当检疫而未检疫的，依照本法第一百条的规定处罚。"
 
 @[legal_source] def sourceArt97p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_027", "2021-01-22", ⟨97, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_05_027", "2021-01-22", 97, "2"⟩
   quotation := "前款规定的违法行为人及其法定代表人（负责人）、直接负责的主管人员和其他直接责任人员，自处罚决定作出之日起五年内不得从事相关活动；构成犯罪的，终身不得从事屠宰、经营、运输动物或者生产、经营、加工、贮藏、运输动物产品等相关活动。"
 
 @[legal_source] def sourceArt100p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_027", "2021-01-22", ⟨100, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_027", "2021-01-22", 100, "1"⟩
   quotation := "违反本法规定，屠宰、经营、运输的动物未附有检疫证明，经营和运输的动物产品未附有检疫证明、检疫标志的，由县级以上地方人民政府农业农村主管部门责令改正，处同类检疫合格动物、动物产品货值金额一倍以下罚款；对货主以外的承运人处运输费用三倍以上五倍以下罚款，情节严重的，处五倍以上十倍以下罚款。"
 
 @[legal_source] def sourceArt100p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_027", "2021-01-22", ⟨100, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_05_027", "2021-01-22", 100, "2"⟩
   quotation := "违反本法规定，用于科研、展示、演出和比赛等非食用性利用的动物未附有检疫证明的，由县级以上地方人民政府农业农村主管部门责令改正，处三千元以上一万元以下罚款。"
 
 /-! ## 二、本法限定作用域的法定分类类型 -/
