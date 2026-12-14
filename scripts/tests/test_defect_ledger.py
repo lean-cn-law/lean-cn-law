@@ -136,6 +136,21 @@ class StaticProofTests(unittest.TestCase):
 
 
 class UnifiedDefectLedgerTests(unittest.TestCase):
+    def test_conflict_theorem_attribute_layout_preserves_candidate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            module = root / "CnLaw/Semantics/Economic/DemoLaw.lean"
+            module.parent.mkdir(parents=True)
+            name = "art12_penalty_inversion_witness"
+            for separator in ("\n", " ", ""):
+                with self.subTest(separator=separator):
+                    module.write_text(
+                        f"namespace Demo\n@[simp]{separator}theorem {name} : True := True.intro\nend Demo\n",
+                        encoding="utf-8",
+                    )
+                    rows = bdl.scan_deep_semantics_conflicts(root)
+                    self.assertEqual([row["lean_theorems"] for row in rows], [[f"Demo.{name}"]])
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.ledger = bdl.build_ledger(ROOT)
