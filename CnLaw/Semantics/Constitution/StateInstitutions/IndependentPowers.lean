@@ -183,6 +183,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-- 检察条抽取将禁止干涉独立为另一记录，不把该禁止误当作权力授予。 -/
 @[norm_projection] def prosecutionInterferenceProjection : LegalModel.EnumerationProjection prosecutionInterference :=
   { relation := .prohibition, paragraphRelations := [.authority,.prohibition]
+    recordSeparators := ["，"]
     focus := .subject "不得干涉人民检察院依照法律规定独立行使检察权"
     prerequisites := ["人民检察院依照法律规定独立行使检察权"]
     decode := fun text => LegalModel.decodeCoveredClauses "、" prosecutionInterferenceMapping.decode (text.replace "和" "、")

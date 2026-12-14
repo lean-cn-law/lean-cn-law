@@ -432,6 +432,9 @@ structure EnumerationProjection (model : LegalModel (List α)) where
   /-- 固定原文中的印刷换行在抽取记录中被连接时，显式选择这一格式表示。
   不删除空格、标点或文字；模型仍保存固定原文的完整换行。 -/
   joinPrintedLines : Bool := false
+  /-- 已核印刷标点在两个抽取记录之间未保留时，明确登记原文分隔符。
+  核验器只允许标点，不得借此补入任何实质文字。 -/
+  recordSeparators : List String := []
   /-- 检验从期望模型删除实际已解码项时是否产生分歧；适用于完全覆盖投影。 -/
   auditModelOmissions : Bool := false
 

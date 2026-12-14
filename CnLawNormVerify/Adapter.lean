@@ -66,11 +66,28 @@ private def projectionQuote (model : LegalModel (List α))
     (projection : LegalModel.EnumerationProjection model) : String :=
   if projection.joinPrintedLines then String.join (model.quotation.splitOn "\n") else model.quotation
 
+/-- Explicit reconstruction of omitted inter-record punctuation. Exact source
+text remains bound independently; arbitrary words and wrong separator count fail. -/
+private def joinRecordQuotes (separators quotes : List String) : Option String := do
+  if separators.isEmpty then return String.join quotes
+  let first :: rest := quotes | none
+  guard (rest.length == separators.length)
+  guard (separators.all (fun s =>
+    !s.isEmpty && s.toList.all (fun c => ['，','；','。','、','：',',',';'].contains c)))
+  return first ++ String.join ((separators.zip rest).map (fun (sep,quote) => sep ++ quote))
+
+private def projectionCombinedQuote (projection : LegalModel.EnumerationProjection model)
+    (quotes : List String) : Option String := joinRecordQuotes projection.recordSeparators quotes
+
+example : joinRecordQuotes ["，"] ["甲","乙。"] = some "甲，乙。" ∧
+    joinRecordQuotes ["但"] ["甲","乙。"] = none ∧
+    joinRecordQuotes ["，","；"] ["甲","乙。"] = none := by decide
+
 private def projectionRows (model : LegalModel (List α))
     (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot) : Option (List Norm) :=
   let sourceQuote := projectionQuote model projection
   (lookup model.provision snapshot).decode (fun rs =>
-    if rs.length == 1 || String.join (rs.map Norm.quote) == sourceQuote then some rs
+    if rs.length == 1 || projectionCombinedQuote projection (rs.map Norm.quote) == some sourceQuote then some rs
     else
       match rs.filter (·.quote == sourceQuote) with
       | [r] => some [r]
@@ -106,7 +123,7 @@ def enumerationProjectionRegressions [DecidableEq α] (model : LegalModel (List 
   -- Exact quotation evidence is an independent first result, distinct from
   -- the typed structured comparison and its mutations.
   let quoteMatches (edit : Norm → Norm) :=
-    scopedRows.map (fun rs => String.join (rs.map (fun r => (edit r).quote))) == some sourceQuote
+    scopedRows.bind (fun rs => projectionCombinedQuote projection (rs.map (fun r => (edit r).quote))) == some sourceQuote
   [quoteMatches id, compare id == some true,
     compare (fun r => {r with scope := "synthetic-unsupported-scope"}) == none,
     (lookup model.provision {snapshot with items := []}).decode some == none] ++
@@ -212,7 +229,7 @@ def enumerationDiagnosis [DecidableEq α] (model : LegalModel (List α))
   else match projectionRows model projection snapshot with
     | none => .quotationMismatchOrAmbiguous
     | some rows =>
-      if String.join (rows.map Norm.quote) != projectionQuote model projection then .quotationMismatchOrAmbiguous
+      if projectionCombinedQuote projection (rows.map Norm.quote) != some (projectionQuote model projection) then .quotationMismatchOrAmbiguous
       else match projectionRecord model projection snapshot with
         | none => .recordSelectionUnresolved
         | some record =>
@@ -273,7 +290,7 @@ def enumerationEvidence [DecidableEq α] (model : LegalModel (List α))
     (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot) : List RecordEvidence :=
   let checked := do
     let rows ← projectionRows model projection snapshot
-    guard (String.join (rows.map Norm.quote) == projectionQuote model projection)
+    guard (projectionCombinedQuote projection (rows.map Norm.quote) == some (projectionQuote model projection))
     let r ← projectionRecord model projection snapshot
     guard (compareEnumeratedRecord r (relationKind projection.relation) projection.actor
       projection.prerequisites projection.exceptions projection.decode model.expected projection.focus == some true)
