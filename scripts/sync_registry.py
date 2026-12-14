@@ -701,6 +701,16 @@ def normverify_article_rate(metrics: dict, lang: str) -> str:
     return f"{100 * result['covered'] / result['total']:.2f}%"
 
 
+def normverify_article_progress(metrics: dict, lang: str) -> str:
+    """Use the same Markdown progress meter as the other README rows."""
+    result = metrics.get("normverify_article_coverage")
+    rate = normverify_article_rate(metrics, lang)
+    if not result or not result["total"]:
+        return f"**{rate}**"
+    ratio = result["covered"] / result["total"]
+    return f"`{render_progress_bar(ratio)}` **{rate}**"
+
+
 def normverify_article_detail(metrics: dict, lang: str) -> str:
     result = metrics.get("normverify_article_coverage")
     if not result:
@@ -1223,7 +1233,7 @@ def render_readme_summary_zh(m: dict[str, Any]) -> str:
         "|---|---|---|",
         f"| **全国 {p['live_laws']} 部法律基础形式化** | {baseline_bar} | {baseline_detail} |",
         f"| **深度语义建模（Lean 4）** | {deep_bar} | {deep_detail} |",
-        f"| **NormVerify 条文覆盖率** | **{normverify_article_rate(m,'zh')}** | {normverify_article_detail(m,'zh')} |",
+        f"| **NormVerify 条文覆盖率** | {normverify_article_progress(m,'zh')} | {normverify_article_detail(m,'zh')} |",
         f"| **法律漏洞发现与人工复核** | {review_bar} | {review_detail} |",
     ]
     return "\n".join(rows)
@@ -1269,7 +1279,7 @@ def render_readme_summary_en(m: dict[str, Any]) -> str:
         "|---|---|---|",
         f"| **{p['live_laws']} National Laws: Baseline Formalization** | {baseline_bar} | {baseline_detail} |",
         f"| **Topic-level Semantic Modeling (Lean 4)** | {deep_bar} | {deep_detail} |",
-        f"| **NormVerify Article Coverage** | **{normverify_article_rate(m,'en')}** | {normverify_article_detail(m,'en')} |",
+        f"| **NormVerify Article Coverage** | {normverify_article_progress(m,'en')} | {normverify_article_detail(m,'en')} |",
         f"| **Defect Discovery & Human Legal Review** | {review_bar} | {review_detail} |",
     ]
     return "\n".join(rows)
