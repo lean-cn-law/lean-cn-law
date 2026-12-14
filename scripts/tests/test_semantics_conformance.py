@@ -106,6 +106,66 @@ end ArticleIdentityFixture
         with self.assertRaises(subprocess.CalledProcessError):
             self.audit(good.replace(".inserted 91 3", ".inserted 91 0"))
 
+    def test_organization_identity_requires_bound_name_owner(self):
+        good = """
+namespace OrganizationFixture
+open CnLaw.Organization
+@[legal_model] def organ : OrgId := ⟨"fixture-organ"⟩
+@[legal_model] def identity : LegalModel OrgId :=
+  ⟨{ source := ⟨⟨.pending "fixture" "Fixture", "v1", 1, "1"⟩, "Fixture organ, also called A."⟩,
+     methods := [.literal], conclusion := "one identity", scopeNote := "fixture only" }, organ⟩
+@[legal_model, legal_organization] def names : IdentityNames identity :=
+  ⟨["Fixture organ", "A"], by decide, by decide, by decide, false⟩
+@[legal_model] def matchesActor (actor : OrgId) := actor == organ
+@[legal_model] def matchesBinding : LegalModel (OrgId → Bool) :=
+  ⟨identity.reading, matchesActor⟩
+end OrganizationFixture
+"""
+        result = self.audit(good, strict_validity=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for body, expected in [
+            (good.replace(", legal_organization", ""), "missing source-bound legal_organization"),
+            (good.replace('"Fixture organ", "A"', '"not in quote", "A"'), "organization mapping requires"),
+            (good.replace("actor == organ", 'actor == (⟨"fixture-organ"⟩ : OrgId)'),
+             "raw organization identity/category construction"),
+            (good.replace("end OrganizationFixture", """
+@[legal_auxiliary "not an owner"] def raw : OrgType := ⟨"new-class"⟩
+end OrganizationFixture"""), "raw organization identity/category construction"),
+        ]:
+            with self.subTest(expected=expected):
+                result = self.audit(body, strict_validity=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(expected, result.stdout + result.stderr)
+        duplicate = good.replace("end OrganizationFixture", """
+@[legal_model] def copy : OrgId := ⟨"fixture-organ"⟩
+@[legal_model] def copyIdentity : LegalModel OrgId := ⟨identity.reading, copy⟩
+@[legal_model, legal_organization] def copyNames : IdentityNames copyIdentity :=
+  ⟨["Fixture organ"], by decide, by decide, by decide, false⟩
+end OrganizationFixture""")
+        result = self.audit(duplicate)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("organization mapping requires", result.stdout + result.stderr)
+
+    def test_organization_duplicate_across_unrelated_modules(self):
+        def owner(namespace):
+            return f"""import CnLaw.Kernel.LegalModel.Attributes
+open CnLaw CnLaw.Organization
+namespace {namespace}
+@[legal_model] def organ : OrgId := ⟨"same-identity"⟩
+@[legal_model] def identity : LegalModel OrgId :=
+  ⟨{{ source := ⟨⟨.pending "fixture" "Fixture", "v1", 1, "1"⟩, "Organ"⟩,
+      methods := [.literal], conclusion := "identity", scopeNote := "fixture" }}, organ⟩
+@[legal_model, legal_organization] def names : IdentityNames identity :=
+  ⟨["Organ"], by decide, by decide, by decide, false⟩
+end {namespace}
+"""
+        left, right = "CnLaw.Semantics.Shared.OrgOwnerA", "CnLaw.Semantics.Shared.OrgOwnerB"
+        results = self.audit_edition_cases([(left, owner("OrgOwnerA")), (right, owner("OrgOwnerB"))],
+                                            [([left], False), ([right], False)])
+        for result in results:
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("duplicate organization key", result.stdout + result.stderr)
+
     def test_shared_requires_classification_and_bound_models(self):
         result = self.audit('''
 namespace Probe

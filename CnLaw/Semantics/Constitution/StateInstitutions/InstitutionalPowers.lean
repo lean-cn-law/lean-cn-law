@@ -28,15 +28,15 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-- 2018年修正文本第57条的两个组织定位，复用立法机关与组织标识的既有映射。
 第57条“最高国家权力机关”以全国人大机关标识判定；常委会虽是其常设机关，但在此不与全国人大相等。 -/
-@[legal_model] def highestOrganOfStatePower (actor : OrgId) : Prop := some actor = orgIdOfBody .npc
+@[legal_model] def highestOrganOfStatePower (actor : OrgId) : Prop := actor = npcIdentity.expected
 
 /-- 第57条所定常设关系，区分全国人大与其常委会；不从常设地位推导全部职权。 -/
 @[legal_model] def isStandingOrganOf (standing principal : OrgId) : Prop :=
-  some standing = orgIdOfBody .standingCommittee ∧ highestOrganOfStatePower principal
+  standing = npcscIdentity.expected ∧ highestOrganOfStatePower principal
 
 
 @[legal_model] def statePowerStatusModelBinding : LegalModel ((OrgId → Prop) × (OrgId → OrgId → Prop)) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨57,0⟩ "1" "中华人民共和国全国人民代表大会是最高国家权力机关。它的常设机关是全国人民代表大会常务委员会。"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 57) "1" "中华人民共和国全国人民代表大会是最高国家权力机关。它的常设机关是全国人民代表大会常务委员会。"), methods := [.literal]
      conclusion := "全国人大是最高国家权力机关，常委会是其常设机关。"
      scopeNote := "机关性质与常设关系，不由此推定每项法律的具体职权或行权。" },
    (highestOrganOfStatePower, isStandingOrganOf)⟩
@@ -46,18 +46,18 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-- 第58条列明国家立法权的两个行使机关；具体法律的制定、修改程序另行判断。 -/
 @[legal_model] def exercisesStateLegislativePower (actor : OrgId) : Prop :=
-  highestOrganOfStatePower actor ∨ some actor = orgIdOfBody .standingCommittee
+  highestOrganOfStatePower actor ∨ actor = npcscIdentity.expected
 
 
 @[legal_model] def legislativePowerModelBinding : LegalModel (OrgId → Prop) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨58,0⟩ "1" "全国人民代表大会和全国人民代表大会常务委员会行使国家立法权。"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 58) "1" "全国人民代表大会和全国人民代表大会常务委员会行使国家立法权。"), methods := [.literal]
      conclusion := "全国人大与常委会均行使国家立法权。"
      scopeNote := "机关归属；制定修改具体法律的范围及程序由相关法源另行判断。" }, exercisesStateLegislativePower⟩
 
 /-- 双向刻画第58条模型中的国家立法权主体恰为人大或常委会。它不证明一类法律的制定权必然归于某个机关。 -/
 theorem stateLegislativePower_iff (actor : OrgId) :
     exercisesStateLegislativePower actor ↔ actor = npcOrgId ∨ actor = npcscOrgId := by
-  simp [exercisesStateLegislativePower, highestOrganOfStatePower, orgIdOfBody]
+  simp [exercisesStateLegislativePower, highestOrganOfStatePower, npcIdentity, npcscIdentity]
 
 /-! ## 第67条第一、四项：共同机关，三项明列职能 -/
 
@@ -74,7 +74,7 @@ theorem stateLegislativePower_iff (actor : OrgId) :
 
 /-- 本条所列职权的行使机关。具体解释文件的通过、公布和效力另行核验。 -/
 @[legal_model] def holdsArt67Function (actor : OrgId) (_ : StandingCommitteeFunction) : Prop :=
-  some actor = orgIdOfBody .standingCommittee
+  actor = npcscIdentity.expected
 
 /-- 将法律解释接入既有有权解释事项类型；其他两个职能不据此转化为法律解释。 -/
 @[legal_model] def StandingCommitteeFunction.interpretiveMatter :
@@ -85,10 +85,10 @@ theorem stateLegislativePower_iff (actor : OrgId) :
 
 @[legal_model] def standingFunctionsModelBinding : LegalModel
     ((OrgId → StandingCommitteeFunction → Prop) × (StandingCommitteeFunction → Option InterpretiveAuthority.InterpretiveMatter)) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨67,0⟩ "1.1" "（一）解释宪法，监督宪法的实施；"), methods := [.literal,.systematic]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 67) "1.1" "（一）解释宪法，监督宪法的实施；"), methods := [.literal,.systematic]
      conclusion := "常委会解释宪法、监督宪法实施以及解释法律；三项权力同属该机关，但解释对象与监督行为不同。"
      scopeNote := "第一项有两项职能，第四项法律解释单列；不自动认定具体解释文件有效。"
-     supporting := [⟨(constitutionFamily.source .amended2018 ⟨67,0⟩ "1.4" "（四）解释法律；"),.relatedProvision,"解释法律的独立依据。"⟩] },
+     supporting := [⟨(constitutionFamily.source .amended2018 (.ordinary 67) "1.4" "（四）解释法律；"),.relatedProvision,"解释法律的独立依据。"⟩] },
    (holdsArt67Function, StandingCommitteeFunction.interpretiveMatter)⟩
 
 @[legal_model] def standingItem1Binding : LegalModel (List StandingCommitteeFunction) :=
@@ -99,7 +99,7 @@ theorem stateLegislativePower_iff (actor : OrgId) :
      (fun f => f.item == 1)⟩
 
 @[legal_model] def standingItem4Binding : LegalModel (List StandingCommitteeFunction) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨67,0⟩ "1.4" "（四）解释法律；"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 67) "1.4" "（四）解释法律；"), methods := [.literal]
      conclusion := "第四项单列解释法律；不与解释宪法或监督宪法实施混同。"
      scopeNote := "仅核对该项明列职能。" },
    ([.interpretConstitution,.superviseImplementation,.interpretStatute] : List StandingCommitteeFunction).filter
@@ -121,16 +121,29 @@ theorem stateLegislativePower_iff (actor : OrgId) :
 
 /-- 对每一个建模内的三项职能，机关判定等价于常委会标识；职权对象及行权条件由其他模型限定。 -/
 theorem holdsArt67Function_iff (actor : OrgId) (f : StandingCommitteeFunction) :
-    holdsArt67Function actor f ↔ actor = npcscOrgId := by simp [holdsArt67Function, orgIdOfBody]
+    holdsArt67Function actor f ↔ actor = npcscOrgId := by simp [holdsArt67Function, npcscIdentity]
 
 /-- 第四项法律解释与第一项宪法解释和实施监督的类型投影不同；该等价只 涉及本文件三种职能。 -/
 theorem statutoryInterpretation_iff (f : StandingCommitteeFunction) :
     f.interpretiveMatter = some .statuteMeaning ↔ f.item = 4 := by cases f <;> decide
 
+/-- 第67条第四项继承条首明示的常委会主体；这项身份投影不重复创设新的组织键。
+与第57条的组织身份区别开来：此处明确核验实际抽取中的行权主体。 -/
+@[legal_model] def npcscStatutoryActor : LegalModel OrgId :=
+  ⟨{ source := constitutionFamily.source .amended2018 67 "1.4" "（四）解释法律；"
+     methods := [.literal,.systematic]
+     conclusion := "第四项的主体是条首所规定的全国人大常委会。"
+     scopeNote := "主体身份的核验，不代表已经满足解释的程序及效力条件。"
+     supporting := [⟨constitutionFamily.source .amended2018 67 "1" "全国人民代表大会常务委员会行使下列职权：",.relatedProvision,"第四项承接条首明示主体。 "⟩] },
+    npcscOrgId⟩
+
+@[legal_model, legal_organization] def npcscStatutoryActorNames : IdentityNames npcscStatutoryActor :=
+  ⟨["全国人民代表大会常务委员会"], by decide, by decide, by decide, true⟩
+
 /-- 把输入解释授权的机关和事项替换为常委会及制定法含义，内核主体能力判定成立；不证明原输入授权有效。 -/
 theorem statutoryInterpretation_competent (a : InterpretiveAuthority.InterpretiveAuthorization) :
     StandingCommitteeFunction.interpretStatute.interpretiveMatter.map (fun m =>
-      InterpretiveAuthority.competentOn CnLaw.Semantics.Constitutional.Legislation.InterpretiveCompetence.competence { a with issuer := .organization npcscIdentity.expected, matter := m }) =
+      InterpretiveAuthority.competentOn CnLaw.Semantics.Constitutional.Legislation.InterpretiveCompetence.competence { a with issuer := .organization npcscStatutoryActor.expected, matter := m }) =
       some .established := rfl
 
 /-! ## 第89条第18项：国务院另外获授的职权 -/
@@ -165,7 +178,7 @@ theorem statutoryInterpretation_competent (a : InterpretiveAuthority.Interpretiv
 @[legal_model] def councilOtherPowerModelBinding : LegalModel
     ((List AuthorityGrant → List OrgRecord → String → AuthorityRequest → Option AuthorityDecision) ×
       (CaseApplicability → FactStatus) × (Option FactStatus → FactStatus)) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨89,0⟩ "1.18" "（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 89) "1.18" "（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。"), methods := [.literal]
      conclusion := "国务院其他职权须全国人大或常委会另行授予，不能由兜底自行取得。"
      scopeNote := "具名授权及范围、期限、地域等条件由原权力内核审查，不自动确认实际授权。"
      externalFacts := ["具体授权档案及外部事实依据。"] },

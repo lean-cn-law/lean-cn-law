@@ -157,7 +157,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.InterpretiveAuthority.draft_carrier_not_authorized
 #print axioms CnLaw.InterpretiveAuthority.eligible_requires_basis_binding
 #print axioms CnLaw.InterpretiveAuthority.guidingPoint_not_forceOfLaw
-#print axioms CnLaw.InterpretiveAuthority.local_court_never_authorized
+#print axioms CnLaw.InterpretiveAuthority.missing_competence_not_authorized
 #print axioms CnLaw.InterpretiveAuthority.pending_filing_is_not_incompetent
 #print axioms CnLaw.InterpretiveAuthority.pending_filing_keeps_binding_effect
 #print axioms CnLaw.InterpretiveAuthority.unauthorized_has_no_binding

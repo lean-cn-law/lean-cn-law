@@ -1,5 +1,6 @@
 import CnLawNormVerify.Comparison
 import CnLaw.Kernel.LegalModel
+import CnLaw.Kernel.OrganizationIdentity
 
 /-! 经人工核对的抽取记录与语义值之间的有限映射。法源、版本及释义由调用方提供。
 完全相同的证据记录有多种映射时返回待定，不选取第一条。 -/
@@ -86,6 +87,38 @@ def enumerationProjectionRegressions [DecidableEq α] (model : LegalModel (List 
     let changed := rows.any (fun r => edit r.what != r.what)
     changed && compare (fun r => {r with what := edit r.what}) == expected) ++
   (projection.wrongActors.map fun actor => compare (fun r => {r with who := actor}) == some false)
+
+/-- 只比较经核实的主体名称；多个不同的已知身份或未知名称均保留待定。
+完整规范的行为、条件、效力和授权需另行核验。 -/
+def compareOrganizationActor [DecidableEq α] (expected : α)
+    (terms : List (String × α)) (quotation : String) (record : Norm) : Option Bool := do
+  guard (record.quote == quotation)
+  let [actual] := ((terms.filter (·.1 == record.who)).map Prod.snd).eraseDups | none
+  return actual == expected
+
+/-- 自动装配实际主法源对应的主体名称映射检查；不把被设立或提及的机关
+误作主体。真实版本和完整引句由独立 Lookup 确定。 -/
+def organizationActorRegressions [DecidableEq α] (model : LegalModel α)
+    (mapping : CnLaw.Organization.IdentityNames model) (snapshot : Snapshot) : List Bool :=
+  let terms := mapping.names.map (fun name => (name, model.expected))
+  let row := (lookup model.provision snapshot).decode fun rows =>
+    match rows.filter (·.quote == model.quotation) with
+    | [record] => some record
+    | _ => none
+  let agrees (edit : Norm → Norm) : Option Bool :=
+    row.bind (fun record => compareOrganizationActor model.expected terms model.quotation (edit record))
+  [mapping.sourceSubject, agrees id == some true,
+    agrees (fun r => {r with who := ""}) == none,
+    agrees (fun r => {r with quote := ""}) == none,
+    (lookup model.provision {snapshot with edition := ""}).decode some == none] ++
+    mapping.names.map (fun name => agrees (fun r => {r with who := name}) == some true)
+
+/-- Synthetic controls: known different identity vs unknown expression;
+no choice is made by name order when a spelling has competing meanings. -/
+example : compareOrganizationActor 1 [("a",1),("b",2)] "source"
+    ⟨.definition,"b","",[],[],"","","",[],"source"⟩ = some false := by decide
+example : compareOrganizationActor 1 [("a",1),("a",2)] "source"
+    ⟨.definition,"a","",[],[],"","","",[],"source"⟩ = none := by decide
 
 /-- Exact quote of a uniquely located compiled item, independent of projection. -/
 def quotationRegressions (source : SourceText) (snapshot : Snapshot) : List Bool :=

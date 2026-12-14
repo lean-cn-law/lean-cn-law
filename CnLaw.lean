@@ -11,6 +11,7 @@ import CnLaw.Kernel.LegalModel
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Norm
 import CnLaw.Kernel.Organization
+import CnLaw.Kernel.OrganizationIdentity
 import CnLaw.Kernel.RulePair
 import CnLaw.Kernel.StatutoryHolidayCalendar
 import CnLaw.Kernel.TemporalValidity
@@ -595,6 +596,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Lis
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.MotionsAndQuestions
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
+import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.StateInstitutions.Presidency
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions
@@ -614,6 +616,7 @@ import CnLaw.Semantics.Constitutional.Legislation.CommitteeBills
 import CnLaw.Semantics.Constitutional.Legislation.Conflict
 import CnLaw.Semantics.Constitutional.Legislation.Editions
 import CnLaw.Semantics.Constitutional.Legislation.Foundations
+import CnLaw.Semantics.Constitutional.Legislation.InterpretiveCompetence
 import CnLaw.Semantics.Constitutional.Legislation.LegislativePrinciples
 import CnLaw.Semantics.Constitutional.Legislation.LegislativeTechnicalStandards
 import CnLaw.Semantics.Constitutional.Legislation.LegislativeWork

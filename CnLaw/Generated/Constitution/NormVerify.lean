@@ -30,6 +30,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Sta
 import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel
 import CnLawNormVerify.Adapter
+import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.Editions
 import CnLawNational.N.Constitution.S001
 import CnLawNational.S.Constitution.S001
@@ -79,13 +80,6 @@ private def statutoryMatter : Option (String × String × String) → Option Int
 example : statutoryMatter constitutionPower = none ∧ statutoryMatter statutePower = some .statuteMeaning := by
   rw [identifiedPowers.1, identifiedPowers.2.1]
   decide
-
-example (a : InterpretiveAuthority.InterpretiveAuthorization) :
-    (statutoryMatter statutePower).map (fun matter =>
-      InterpretiveAuthority.competentOn { a with issuer := .npcStanding, matter := matter }) =
-      some .established := by
-  rw [identifiedPowers.2.1]
-  rfl
 
 -- Art. 89(18): the separately recorded 2021-04-29 NPCSC decision supplies the grant for this
 -- particular matter, territory and term. The constitutional clause alone supplies none of them.
@@ -3238,6 +3232,42 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CommitteeLists.oversightBindingReview
     CnLaw.Semantics.Constitution.CommitteeLists.oversightBinding
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.organizationActorRegressions
+    CnLaw.Semantics.OrganizationAuthority.stateCouncilIdentity
+    CnLaw.Semantics.OrganizationAuthority.stateCouncilNames
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.organizationActorRegressions
+    CnLaw.Semantics.OrganizationAuthority.supremeProcuratorateIdentity
+    CnLaw.Semantics.OrganizationAuthority.supremeProcuratorateNames
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.organizationActorRegressions
+    CnLaw.Semantics.OrganizationAuthority.supremeCourtIdentity
+    CnLaw.Semantics.OrganizationAuthority.supremeCourtNames
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.organizationActorRegressions
+    CnLaw.Semantics.OrganizationAuthority.centralMilitaryCommissionIdentity
+    CnLaw.Semantics.OrganizationAuthority.centralMilitaryCommissionNames
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.organizationActorRegressions
+    CnLaw.Semantics.OrganizationAuthority.npcIdentity
+    CnLaw.Semantics.OrganizationAuthority.npcNames
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.organizationActorRegressions
+    CnLaw.Semantics.Constitution.npcscStatutoryActor
+    CnLaw.Semantics.Constitution.npcscStatutoryActorNames
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)

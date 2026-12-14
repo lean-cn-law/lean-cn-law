@@ -526,7 +526,7 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
   -- substitute for importing the owning definition. Identity is not authorization.
   let mut organizationModels : Std.HashSet Name := {}
   let mut organizationDefinitions : Std.HashSet Name := {}
-  let mut organizationKeys : Std.HashMap (Name × String) Name := {}
+  let mut organizationKeys : Std.HashMap (Name × String) (Name × Name) := {}
   for i in [:env.header.moduleNames.size] do
     let m := env.header.moduleNames[i]!.toString
     if !ordinary m then continue
@@ -549,9 +549,18 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
               let defs := meaningRefs.filter fun d =>
                 (env.find? d).any (fun info => info.type.isConstOf kind)
               let owner := defs[0]?.getD n
-              let conflict := (organizationKeys.get? (kind,key)).any (· != owner)
+              let previous := organizationKeys.get? (kind,key)
+              let conflict := previous.any (fun entry => entry.1 != owner)
+              if conflict then
+                if let some (otherOwner, otherMapping) := previous then
+                  let otherModule := moduleOf env otherMapping
+                  let message := s!"{decl}: duplicate organization key {key} with {otherMapping}; reuse {otherOwner}"
+                  for affected in [m, otherModule].eraseDups do
+                    if modules.contains affected then
+                      validityIncomplete := validityIncomplete.insert affected
+                        ((validityIncomplete.getD affected #[]).push message)
               if !key.isEmpty && defs.size ≤ 1 && !conflict then
-                organizationKeys := organizationKeys.insert (kind,key) owner
+                organizationKeys := organizationKeys.insert (kind,key) (owner,decl)
                 organizationModels := organizationModels.insert n
                 organizationDefinitions := organizationDefinitions.insert owner
                 roots := roots.push decl

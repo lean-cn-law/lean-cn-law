@@ -415,6 +415,18 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
                             "ownerImport": lean_name(b["module"])})
                         matched_validity = True
                         print(f"MATCHED [commencement projection] {b['declaration']} (only exact whole-instrument date)")
+                for mapping in b.get("organizationActorProjections", []):
+                    owner_group = groups.get(owner)
+                    if not owner_group or source["declaration"] not in owner_group.get("sources", []):
+                        print(f"PENDING [organization actor projection ownership] {mapping}")
+                        continue
+                    checks.setdefault(owner, []).append({
+                        "function": "CnLawNormVerify.organizationActorRegressions",
+                        "arguments": [{"declaration": lean_name(b["declaration"])},
+                                      {"declaration": lean_name(mapping)},
+                                      {"declaration": source["declaration"]}],
+                        "ownerImport": lean_name(b["module"])})
+                    print(f"MATCHED [organization actor projection] {mapping} (subject identity only)")
                 for projection in b.get("enumerationProjections", []):
                     owner_group = groups.get(owner)
                     if (not owner_group or b["module"] not in owner_group["imports"]

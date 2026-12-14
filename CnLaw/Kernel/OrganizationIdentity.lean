@@ -17,6 +17,9 @@ structure IdentityNames {α : Type} (model : CnLaw.LegalModel α) where
   nonempty : !names.isEmpty = true
   distinct : names.Nodup
   termsPresent : names.all (fun name => !(name == "")) = true
+  /-- 主法源明示该机关为规范主体，而不只是被列举或设立的对象。
+  这一语义标记可驱动主体名称对照，不自动声明整个规范已一致。 -/
+  sourceSubject : Bool := false
 
 /-- 原文可核验性与名称解码分开，核验层对真实固定原文另行确认。 -/
 def IdentityNames.sourceTermsPresent {α : Type} {model : CnLaw.LegalModel α}
