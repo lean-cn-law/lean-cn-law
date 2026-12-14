@@ -565,8 +565,8 @@ def _extract_theorem_blocks(source: str) -> list[tuple[str, str, str, str]]:
     """Return list of (canonical_name, short_name, immediate_docstring, nearest_section_doc) for public theorems."""
     normalized = source.replace("\r\n", "\n")
     declarations: dict[str, int] = {}
-    string_lines: set[int] = set()
-    sync_registry.scan_public_theorems_in_source(normalized, lines=declarations, string_lines=string_lines)
+    continued_lines: dict[int, int | None] = {}
+    sync_registry.scan_public_theorems_in_source(normalized, lines=declarations, continued_lines=continued_lines)
     if not declarations:
         return []
     names_by_line = {line: name for name, line in declarations.items()}
@@ -577,11 +577,12 @@ def _extract_theorem_blocks(source: str) -> list[tuple[str, str, str, str]]:
     pending_doc: str = ""
     current_section: str = ""
     while i < len(lines):
-        if i + 1 in string_lines:
+        code_start = continued_lines.get(i + 1, 0)
+        if code_start is None:
             i += 1
             continue
-        s = lines[i].strip()
-        blank = not s
+        s = lines[i][code_start:].strip()
+        blank = code_start == 0 and not s
         while s.startswith("/-"):
             marker = s[:3]
             i, text, s = _read_block_comment(lines, i, s[3:] if marker in ("/-!", "/--") else s[2:])

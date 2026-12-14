@@ -190,6 +190,31 @@ end Two
             ],
         )
 
+    def test_trailing_block_comment_does_not_supply_theorem_docstring(self):
+        prefix = (
+            "namespace Demo\n"
+            "def unrelated : Nat := 0 /-\n"
+            "/-- 不作为立法缺陷入库。 -/\n"
+            "-/"
+        )
+        suffix = "\n@[simp] theorem art12_penalty_inversion_witness : True := True.intro\nend Demo\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            module = root / "CnLaw/Semantics/Economic/DemoLaw.lean"
+            module.parent.mkdir(parents=True)
+            for trailing, doc in (("", ""), (" /-- 真实说明。 -/", "真实说明。")):
+                with self.subTest(trailing=trailing):
+                    source = prefix + trailing + suffix
+                    module.write_text(source, encoding="utf-8")
+                    self.assertEqual(
+                        bdl._extract_theorem_blocks(source),
+                        [("Demo.art12_penalty_inversion_witness", "art12_penalty_inversion_witness", doc, "")],
+                    )
+                    rows = bdl.scan_deep_semantics_conflicts(root)
+                    self.assertEqual([row["lean_theorems"] for row in rows], [["Demo.art12_penalty_inversion_witness"]])
+                    if doc:
+                        self.assertEqual(rows[0]["summary_zh"], doc)
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.ledger = bdl.build_ledger(ROOT)

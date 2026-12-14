@@ -291,8 +291,14 @@ def validate_semantics_reachability(
     return expected_mods
 
 
-def strip_lean_comments_and_strings(text: str, *, string_lines: set[int] | None = None) -> str:
-    """Strip comments and strings, optionally recording 1-based lines that start inside a string."""
+def strip_lean_comments_and_strings(
+    text: str, *, continued_lines: dict[int, int | None] | None = None,
+) -> str:
+    """Strip comments and strings, optionally mapping continued lines to where source resumes.
+
+    Keys are 1-based lines that start inside a block comment or string. Values
+    are zero-based columns after its closing delimiter, or None if it stays open.
+    """
     out: list[str] = []
     n = len(text)
     i = 0
@@ -300,14 +306,16 @@ def strip_lean_comments_and_strings(text: str, *, string_lines: set[int] | None 
     in_line_comment = False
     in_string = False
     line_no = 1
+    line_start = 0
 
     while i < n:
         ch = text[i]
         nxt = text[i + 1] if i + 1 < n else ""
-        if string_lines is not None and (ch == "\n" or (in_string and ch == "\\" and nxt == "\n")):
+        if continued_lines is not None and (ch == "\n" or (in_string and ch == "\\" and nxt == "\n")):
             line_no += 1
-            if in_string:
-                string_lines.add(line_no)
+            line_start = i + (1 if ch == "\n" else 2)
+            if in_string or block_depth > 0:
+                continued_lines[line_no] = None
 
         if in_line_comment:
             if ch == "\n":
@@ -323,6 +331,8 @@ def strip_lean_comments_and_strings(text: str, *, string_lines: set[int] | None 
             elif ch == "-" and nxt == "/":
                 block_depth -= 1
                 i += 2
+                if block_depth == 0 and continued_lines is not None and continued_lines.get(line_no, 0) is None:
+                    continued_lines[line_no] = i - line_start
             else:
                 if ch == "\n":
                     out.append("\n")
@@ -338,6 +348,8 @@ def strip_lean_comments_and_strings(text: str, *, string_lines: set[int] | None 
                 in_string = False
                 out.append('"')
                 i += 1
+                if continued_lines is not None and continued_lines.get(line_no, 0) is None:
+                    continued_lines[line_no] = i - line_start
             else:
                 if ch == "\n":
                     out.append("\n")
@@ -399,10 +411,10 @@ def _canonicalize_lean_name(parts: list[str]) -> str:
 
 
 def scan_public_theorems_in_source(
-    source: str, *, lines: dict[str, int] | None = None, string_lines: set[int] | None = None,
+    source: str, *, lines: dict[str, int] | None = None, continued_lines: dict[int, int | None] | None = None,
 ) -> list[str]:
     """Extract canonical names of explicit non-private `theorem` declarations from Lean source."""
-    cleaned = strip_lean_comments_and_strings(source.replace("\r\n", "\n"), string_lines=string_lines)
+    cleaned = strip_lean_comments_and_strings(source.replace("\r\n", "\n"), continued_lines=continued_lines)
     stack: list[tuple[str, list[str]]] = []
     ns_parts: list[str] = []
     out: list[str] = []
