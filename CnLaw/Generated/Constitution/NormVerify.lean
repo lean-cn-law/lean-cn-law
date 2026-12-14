@@ -239,7 +239,7 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",97,0,"1","省、直辖市、设区的市的人民代表大会代表由下一级的人民代表大会选举；县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表由选民直接选举。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"],"spans":[[19,32],[61,68]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",98,0,"1","地方各级人民代表大会每届任期五年。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"],"spans":[[0,10]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",98,0,"1","地方各级人民代表大会每届任期五年。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"],"spans":[[0,16]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",97,0,"2","地方各级人民代表大会代表名额和代表产生办法由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"],"spans":[[10,14],[15,21]],"unmappedClauses":[]}
 
@@ -4294,9 +4294,25 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.supportMeansProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers","key":["cn_01_001","2018-03-11",98,0,"1","地方各级人民代表大会每届任期五年。","List CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.District","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.currentTermScope
+    CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.currentTermScopeProjection
+    NormSemanticsPilot.constitution)
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.currentTermBindingReview
     CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.currentTermBinding
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers","key":["cn_01_001","2018-03-11",98,0,"1","地方各级人民代表大会每届任期五年。","List (Nat × CnLaw.Semantics.ComparisonConditions.Unit)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.currentTermQuantity
+    CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.currentTermQuantityProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision","key":["cn_01_001","2018-03-11",102,0,"1","省、直辖市、设区的市的人民代表大会代表受原选举单位的监督；","List CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.District","enumeration"]}

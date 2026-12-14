@@ -4,7 +4,7 @@ import Init
 namespace CnLaw.Semantics.ComparisonConditions
 
 inductive Unit where
-  | calendarDay | workingDay | calendarMonth | count | yuan
+  | calendarDay | workingDay | calendarMonth | calendarYear | count | yuan
   deriving DecidableEq, BEq, Repr
 
 inductive Comparison where

@@ -429,6 +429,9 @@ structure EnumerationProjection (model : LegalModel (List α)) where
   抽取中出现的额外结构字段；声明时精确核验，不将地域词猜作权力范围。 -/
   territorialScope : Option String := none
   proceduralTiming : Option String := none
+  /-- 已核实数量、单位或期间比较的原文表达。实际数值/比较含义仍由
+  类型化模型和解码给出，不从此字符串单独推出法律计算。 -/
+  quantityConstraint : Option String := none
   decode : String → Option (List α)
   variants : List ((String → String) × Option Bool) := []
   wrongActors : List String := []
