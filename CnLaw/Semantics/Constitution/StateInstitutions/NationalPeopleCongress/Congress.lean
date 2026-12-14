@@ -51,7 +51,7 @@ Group 由调用者表示需要考察的少数民族群体；全称要求每个�
 
 
 def electingUnitsReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
-  source := (constitutionFamily.source .amended2018 (.ordinary 59) "1" "全国人民代表大会由省、自治区、直辖市、特别行政区和军队选出的代表组成。")
+  source := (constitutionFamily.source .amended2018 (.ordinary 59) "1" "全国人民代表大会由省、自治区、直辖市、特别行政区和军队选出的代表组成。各少数民族都应当有适当名额的代表。")
   methods := [.literal]
   conclusion := "列举的单位分别为省、自治区、直辖市、特别行政区和军队。"
   scopeNote := "仅确定代表选出单位种类，不决定详细名额、资格和选举程序。"
@@ -314,7 +314,7 @@ open CnLaw.LegalModel
 open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 
 @[norm_projection] def electingUnitsProjection : EnumerationProjection electingUnitsModelBinding :=
-  { relation := .composition, paragraphRelations := [.composition], actor := "全国人民代表大会"
+  { relation := .composition, paragraphRelations := [.composition,.duty], actor := "全国人民代表大会"
     prerequisites := [], auditModelOmissions := true
     decode := fun text => do
       let body ← text.dropPrefix? "由"
