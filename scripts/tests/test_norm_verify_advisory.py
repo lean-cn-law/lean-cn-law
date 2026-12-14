@@ -110,6 +110,19 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         self.assertTrue(units["0"].endswith("负责。"))
         self.assertNotIn("第五节",units["0"])
 
+    def test_complete_article_gate_blocks_partial_readable_and_confirmed_regression(self):
+        from generation.build_norm_verify import complete_article_errors
+        row = {"law":"fixture","edition":"v1","article":1,"suffix":0,"owners":["Fixture.A"],
+               "status":"complete","material":10,"mapped":10,"extracted":10,"readableRecords":True}
+        self.assertEqual(complete_article_errors([row],[row],{"Fixture.A"}),[])
+        partial = dict(row,status="partial",mapped=9)
+        self.assertEqual(complete_article_errors([], [partial], {"Fixture.A"})[0]["reason"],"incomplete")
+        unknown = dict(row,status="sourceUnavailable",readableRecords=False)
+        self.assertEqual(complete_article_errors([], [unknown], {"Fixture.A"}),[])
+        self.assertEqual(complete_article_errors([row],[unknown],{"Fixture.A"})[0]["reason"],"confirmed coverage regressed")
+        self.assertEqual(complete_article_errors([row],[],{"Fixture.A"})[0]["reason"],"confirmed coverage regressed")
+        self.assertEqual(complete_article_errors([row],[],{"Fixture.B"}),[])
+
     def test_projection_inventory_detects_removal_without_hardcoded_law(self):
         from generation.build_norm_verify import missing_projection_inventory
         a = {"owner":"Fixture.A", "key":["fixture","v1",1,0,"1","text","T","enumeration"]}

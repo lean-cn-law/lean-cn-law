@@ -1026,7 +1026,8 @@ def full_article_conclusion(units: dict[str,str], mappings: list[dict], records:
     connective words remain material. A quote or enumeration pass alone
     is never full coverage. Unknown or repeated source locations do not count."""
     if not units or "0" not in units:
-        return {"status":"sourceUnavailable","material":0,"mapped":0,"extracted":0}
+        return {"status":"sourceUnavailable","material":0,"mapped":0,"extracted":0,
+                "readableRecords":bool(records and all(r["quote"] for r in records))}
     whole = units["0"]
     material = {i for i,c in enumerate(whole) if not c.isspace() and c not in "，。；：、！？（）,.!?;:"}
     def positions(path, quote, spans):
@@ -1047,7 +1048,8 @@ def full_article_conclusion(units: dict[str,str], mappings: list[dict], records:
                     and material <= mapped and material <= extracted)
     return {"status":"complete" if complete else "partial",
             "material":len(material),"mapped":len(material & mapped),
-            "extracted":len(material & extracted)}
+            "extracted":len(material & extracted),
+            "readableRecords":bool(records and all(r["quote"] for r in records))}
 
 
 def independently_pinned_units(source: dict, article: int, suffix: int) -> dict[str,str]:
@@ -1129,6 +1131,12 @@ def report_article_coverage(bindings, discovered, sources, base, conclusions_out
     driver, modules, count = render_article_coverage(bindings, discovered, sources, changed, revision)
     if not count:
         print("COVERAGE: no uniquely reviewed snapshots for changed primary articles")
+        if conclusions_output:
+            Path(conclusions_output).write_text(json.dumps({"schema":1,"revision":revision,
+                "inputFingerprint":conclusions_input_fingerprint(),
+                "selection":"incremental" if base else "discovered","articles":[],
+                "summary":summarize_article_conclusions([],load_national_index())},
+                ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         return
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "ArticleRecordCoverage.lean"
@@ -1158,7 +1166,10 @@ def report_article_coverage(bindings, discovered, sources, base, conclusions_out
                            source["statute"] == meta["module"] + ".statute" and
                            source["effective"] == meta["effective_date"])
             conclusions.append({"law":key[0],"edition":key[1],"article":key[2],"suffix":key[3],
-                                "snapshotSha256":source["sha256"],"currentSnapshot":current,**verdict})
+                                "snapshotSha256":source["sha256"],"currentSnapshot":current,
+                                "owners":sorted({b["module"] for b in bindings if b.get("directModel") and
+                                    [b["law"],b["edition"],b["article"],b["suffix"]] == key}),
+                                **verdict})
         if len(conclusions) != count:
             raise ValueError("Incomplete machine conclusion output")
         Path(conclusions_output).write_text(json.dumps({"schema":1,"revision":revision,"inputFingerprint":conclusions_input_fingerprint(),
@@ -1168,10 +1179,64 @@ def report_article_coverage(bindings, discovered, sources, base, conclusions_out
     print(f"COVERAGE: {count} primary article/version group(s); records without projections remain visible; no full-text completeness verdict unless explicitly concluded")
 
 
+def complete_article_errors(previous: list[dict], current: list[dict], affected: set[str]) -> list[dict]:
+    """Block definite incomplete new/modified articles with independent source
+    and readable extraction. Existing confirmed articles cannot silently regress,
+    including deletion or loss of source. Unknown evidence is separately reported."""
+    def key(row):
+        return tuple(row[k] for k in ("law","edition","article","suffix"))
+    by_key = {key(row):row for row in current}
+    failures = {}
+    for row in current:
+        if row["status"] == "partial" and row.get("readableRecords"):
+            failures[key(row)] = {"key":key(row),"reason":"incomplete",
+                                  "mapped":row["mapped"],"material":row["material"],
+                                  "extracted":row["extracted"]}
+    for row in previous:
+        if row.get("status") == "complete" and set(row.get("owners",[])) & affected:
+            if by_key.get(key(row),{}).get("status") != "complete":
+                failures[key(row)] = {"key":key(row),"reason":"confirmed coverage regressed"}
+    return list(failures.values())
+
+
+def verify_complete_articles(registrations: dict, base: str) -> None:
+    from verification.check_semantics_conformance import changed_modules
+    changed = set(changed_modules(base))
+    paths = subprocess.check_output(["git","diff","--name-only","--no-renames","-z",base,"HEAD"],
+                                    cwd=ROOT).decode().split("\0")
+    affected = changed | {p[:-5].replace("/",".") for p in paths
+                          if p.startswith("CnLaw/Semantics/") and p.endswith(".lean")}
+    if not affected:
+        print("Required article coverage: no changed Semantics owners (skipped)")
+        return
+    baseline = subprocess.run(["git","show",f"{base}:reports/norm_verify_article_conclusions.json"],
+                              cwd=ROOT,text=True,capture_output=True,check=False)
+    previous = json.loads(baseline.stdout)["articles"] if baseline.returncode == 0 else []
+    registrations = with_validity_snapshots(registrations)
+    sources = registered_sources(registrations)
+    bindings = discover_bindings(registrations,extra_modules=sorted(changed))
+    discovered = resolve_discovered(bindings,sources,registrations)
+    with tempfile.TemporaryDirectory() as tmp:
+        output = Path(tmp)/"ArticleConclusions.json"
+        report_article_coverage(bindings,discovered,sources,base,output)
+        current = json.loads(output.read_text(encoding="utf-8"))["articles"]
+    for row in current:
+        if row["status"] == "sourceUnavailable" or not row.get("readableRecords"):
+            print("PENDING [full article coverage: missing evidence] " +
+                  json.dumps({k:row[k] for k in ("law","edition","article","suffix")},ensure_ascii=False))
+    failures = complete_article_errors(previous,current,affected)
+    for row in failures:
+        print("ERROR [required complete article coverage] " + json.dumps(row,ensure_ascii=False))
+    if failures:
+        raise SystemExit(f"Required complete article coverage: {len(failures)} definite gaps/regressions")
+    print(f"Required complete article coverage: {len(current)} examined article/version groups; no definite gaps")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="check generated files without writing")
     parser.add_argument("--required-base", help="require resolved typed projections of changed Semantics modules only")
+    parser.add_argument("--require-complete-base", help="require complete article coverage when source and readable Norm are available")
     parser.add_argument("--coverage-base", help="with --report, list actual extracted-record coverage for changed primary articles")
     parser.add_argument("--conclusions-fresh", help="check existing full conclusion artifact input fingerprint without compiling Lean")
     parser.add_argument("--conclusions-output", help="with --report, write machine-derived conservative article conclusions")
@@ -1180,7 +1245,7 @@ def main() -> None:
 
     args = parser.parse_args()
     if args.conclusions_fresh:
-        if any((args.report,args.check,args.prune,args.required_base,args.coverage_base,args.conclusions_output)):
+        if any((args.report,args.check,args.prune,args.required_base,args.require_complete_base,args.coverage_base,args.conclusions_output)):
             parser.error("--conclusions-fresh is a standalone metadata check")
         raise SystemExit(0 if conclusions_fresh(Path(args.conclusions_fresh)) else 1)
     if args.conclusions_output and not args.report:
@@ -1190,6 +1255,11 @@ def main() -> None:
     if args.check and args.prune:
         parser.error("--check and --prune are mutually exclusive")
     registrations = json.loads(REGISTRATIONS.read_text(encoding="utf-8"))
+    if args.require_complete_base:
+        if args.report or args.check or args.prune or args.required_base:
+            parser.error("--require-complete-base is a separate verification mode")
+        verify_complete_articles(registrations,args.require_complete_base)
+        return
     if args.required_base:
         if args.report or args.check or args.prune:
             parser.error("--required-base is a separate verification mode")

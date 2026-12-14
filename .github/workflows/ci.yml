@@ -242,6 +242,9 @@ jobs:
         shell: bash
         run: python3 scripts/build_norm_verify.py --required-base "$(git rev-parse HEAD^1)"
 
+      - name: Require complete changed article coverage where evidence is available
+        run: python3 scripts/build_norm_verify.py --require-complete-base "$(git rev-parse HEAD^1)"
+
       - name: Report Norm–Semantics verification (advisory; independent review required)
         if: always() && github.event_name == 'pull_request'
         continue-on-error: true
