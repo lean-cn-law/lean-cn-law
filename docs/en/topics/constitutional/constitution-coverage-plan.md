@@ -1,5 +1,7 @@
 # Constitution coverage worksheet
 
+This is a staged plan, not proof that the whole Constitution or every historical edition is complete. NormVerify generates actual article conclusions; institutional layout and historical limits are recorded below.
+
 Use the Constitution as amended on 11 March 2018. For each article, paragraph and item, record the source location, extracted Norm, hand-written model and checked proof separately. “Pending” means this worksheet has yet to assess that entry. For principles and interpretive material, retain the source and identify any judgment the reader must supply.
 
 | Scope | Source anchors | Extracted Norms | Hand-written semantics | Checked proofs |
@@ -18,3 +20,12 @@ Use the Constitution as amended on 11 March 2018. For each article, paragraph an
 4. Distinguish verified evidence, missing evidence and contrary evidence when assessing institutional continuity, authority for a measure and retrospective application.
 
 [2018 Constitution](https://www.cac.gov.cn/2018-03/22/c_1122572643.htm) · [Amendment, Art. 52](https://www.mofcom.gov.cn/xxgcxjpxsdzgtsshzysx/zywj/art/2018/art_c2bf29a9e72f4195bf3ad28870bc8a95.html) · [中文工作表](../../../topics/constitutional/constitution-coverage-plan.md)
+
+
+## Institutional layout and historical limits
+
+Keep shared cross-edition rules within one topic rather than copying year-specific modules. `Constitution/Editions.lean` owns edition identity and pinned-text access, not every provision change. `GeneralPrinciples/` contains organization principles and administrative divisions. The NPC, State Council and local-organ subdirectories contain their source-bound models; cross-institution relations remain at `StateInstitutions/`. Legislative signature rules live under `Constitutional/Legislation/Promulgation.lean` and reuse the office defined by the Constitution. Shared concepts and generic holding evidence do not define named statutory offices.
+
+The import audit found no internal Constitution cycle or direct ordinary-model import of national Norms, NormVerify or generated verification entries. The current grouping is coherent; this batch does not rename public modules merely to reorganize paths.
+
+Historical modules cover specific changes, including the 1954 National Defence Council and Supreme State Conference, selected 1975/1978 central powers, and the people's committees, revolutionary committees and 1979 local-organ changes. This is not exhaustive institutional coverage of each historical Constitution. Distinguish deterministic amendment reconstructions (including 1979, 1980, 1988, 1993 and 1999) from independently pinned consolidated texts. Source text, specific models, actual structured Norms and verified comparisons are separate coverage layers; historical text witnesses do not establish historical Norm agreement.

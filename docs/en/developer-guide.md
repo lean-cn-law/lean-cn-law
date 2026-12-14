@@ -143,6 +143,28 @@ The optional `authority_evidence` on a `ParagraphRepeal` in `scripts/fetch_corpu
 The generator verifies that the registered evidence can be located in the original corpus. It checks the evidence digest against the same bytes it parses. It also checks the registered paragraph addresses, that the paragraph cites the target once, and that the complete sentence occurs on the paragraph's first line. The supported form is a complete “同时废止。” sentence whose subject is a single paragraph citation. Matching entries in `reports/skeleton_audit.json` include `repeal_authority` under `historical_ref_details`, with the corpus path, one-based line number, original sentence, and registered effective date. If any part of the authority file changes, the entry retains its original fields. Review the context again before updating the evidence digest.
 
 
+### Shared concepts, qualifiers and office holding
+
+- `Shared.PublicAffairs.Field` provides common topic identities such as education, science, culture and health. Each caller binds its statutory action, scope and actor; a common topic does not establish identical legal meaning or authority. Technology is not silently treated as science.
+- `Shared.QuantityCriteria` reuses `NumericBounds.Bound` for exact limits and a caller-supplied assessment for open quantities. Keep the amount, unit, counting basis and case/group identifier distinct. Missing or mismatched findings remain undetermined. A vocabulary does not establish a threshold for an appropriate or substantial quantity.
+- `Shared.Relations.assessRelation` checks both directions of a mutual relation for the same pair. One direction does not prove mutual performance or delegated power. Callers bind actual institutions, cases and evidence; an institution type alone is not instance evidence.
+- `Kernel.OfficeHolding` separates people, specific positions, tenure periods, confirmed holding evidence and authority for the requested act. Named offices belong to source-specific models. Missing, conflicting or unconfirmed records cannot authorize an act. Tenure and text validity are distinct.
+
+A qualifier's target and compositional effect must enter the model. Mapping a long phrase to a value that omits those meanings does not establish faithful modeling. Keep external facts, open standards and supported interpretive disagreement separate. This human review concerns fidelity of legal formalization, rather than whether the legislation itself contains a defect.
+
+### NormVerify diagnostics, failures and false positives
+
+CI does not automatically identify every extraction or modeling defect. A pending finding is not a confirmed error, and successful location or text coverage is not legal agreement.
+
+| Situation | Response |
+|---|---|
+| Missing source/interpretation bindings, definite mapping gaps or failed reviewed comparisons | Block added/modified scope; locate the cause without deleting regressions or inflating quotations |
+| Missing Norm, edition or applicability evidence | Report pending and exclude from complete coverage; regressions in previously reviewed comparisons still require resolution |
+| Substantive model/Norm/adapter disagreement | Preserve actual inputs and diagnostics; independently inspect official text, extracted fields and the model |
+| Suspected verifier false positive | Put the edition/locator, quotation, model declaration, failing command and minimal reproduction in the PR; maintainers confirm and fix the tool or bounded adapter with regression protection |
+
+A new issue is not mandatory for every diagnostic. Link existing issues and PR evidence first. Confirmed reproducible tooling defects may use the [architecture bug form](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=architecture_bug.yml). Unresolved confirmed problems require the independent approval process below; authors cannot bypass it, findings remain visible and deferred scope is excluded from complete coverage. Formalization-fidelity and interpretation review targets in #1966 are separate from legal-defect screening.
+
 ### Time-limited, independently approved NormVerify deferrals
 
 A contributor may request a temporary deferral on an exact `LegalModel` using `@[legal_model, norm_verify_defer "specific reason"]`, even where comparison evidence exists. This is not self-authorization. In an independently approved change, maintainers record the declaration, exact module SHA-256, pinned source SHA-256, matching reason, public review reference and expiry in `scripts/verification/normverify_deferrals.json`. PR CI reads approvals from its trusted comparison base, not its own proposed changes; approval expires on the stated date or if the reviewed file, reason or source digest changes. Only the specific comparison and its explicitly mapped source spans may be deferred. The ordinary architecture, binding, mappings and unrelated comparisons remain required. Reports continue to show actual diagnostics; an article with an approved deferral is not credited as complete. Link the review to the workflow in #1966.
