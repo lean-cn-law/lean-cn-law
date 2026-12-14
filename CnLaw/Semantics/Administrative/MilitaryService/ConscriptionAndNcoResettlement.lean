@@ -47,11 +47,11 @@ open CnLaw CnLaw.Interpretation
 /-! ## 一、第十五条第一款：初次兵役登记年度 -/
 
 @[legal_source] def art15p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_006", "2021-10-01", ⟨15, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_006", "2021-10-01", 15, "1"⟩
   quotation := "每年十二月三十一日以前年满十八周岁的男性公民，都应当按照兵役机关的安排在当年进行初次兵役登记。"
 
 @[legal_source] def conscriptionReg11p1 : LawSource.SourceText where
-  provision := ⟨.pending "conscription-work-regulation" "征兵工作条例", "2023-05-01", ⟨11, 0⟩, "1"⟩
+  provision := ⟨.pending "conscription-work-regulation" "征兵工作条例", "2023-05-01", 11, "1"⟩
   quotation := "对本单位和本行政区域当年12月31日以前年满18周岁的男性公民进行初次兵役登记"
 
 /--
@@ -98,15 +98,15 @@ example :
 /-! ## 二、第二十条：征集年龄窗口 -/
 
 @[legal_source] def art20p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_006", "2021-10-01", ⟨20, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_006", "2021-10-01", 20, "1"⟩
   quotation := "年满十八周岁的男性公民，应当被征集服现役；当年未被征集的，在二十二周岁以前仍可以被征集服现役。普通高等学校毕业生的征集年龄可以放宽至二十四周岁，研究生的征集年龄可以放宽至二十六周岁。"
 
 @[legal_source] def art20p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_006", "2021-10-01", ⟨20, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_006", "2021-10-01", 20, "2"⟩
   quotation := "根据军队需要，可以按照前款规定征集女性公民服现役。"
 
 @[legal_source] def art20p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_006", "2021-10-01", ⟨20, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_04_006", "2021-10-01", 20, "3"⟩
   quotation := "根据军队需要和本人自愿，可以征集年满十七周岁未满十八周岁的公民服现役。"
 
 /-- 第二十条第一款的学历放宽类别。类别归属（如在读研究生是否属于“研究生”）为外部核定。 -/
@@ -422,19 +422,19 @@ theorem cap_readings_disagree :
 /-! ## 三、第五条、第二十三条、第二十四条：免服、不得服、不征集与缓征 -/
 
 @[legal_source] def art5p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_006", "2021-10-01", ⟨5, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_006", "2021-10-01", 5, "2"⟩
   quotation := "有严重生理缺陷或者严重残疾不适合服兵役的公民，免服兵役。"
 
 @[legal_source] def art5p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_006", "2021-10-01", ⟨5, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_04_006", "2021-10-01", 5, "3"⟩
   quotation := "依照法律被剥夺政治权利的公民，不得服兵役。"
 
 @[legal_source] def art23 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_006", "2021-10-01", ⟨23, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_006", "2021-10-01", 23, "1"⟩
   quotation := "应征公民是维持家庭生活唯一劳动力的，可以缓征。"
 
 @[legal_source] def art24 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_006", "2021-10-01", ⟨24, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_006", "2021-10-01", 24, "1"⟩
   quotation := "应征公民因涉嫌犯罪正在被依法监察调查、侦查、起诉、审判或者被判处徒刑、拘役、管制正在服刑的，不征集。"
 
 /-- 第五条第三款：不得服兵役。 -/
@@ -535,47 +535,47 @@ example :
 -/
 
 @[legal_source] def art27p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_006", "2021-10-01", ⟨27, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_006", "2021-10-01", 27, "2"⟩
   quotation := "军士实行分级服现役制度。军士服现役的期限一般不超过三十年，年龄不超过五十五周岁。"
 
 @[legal_source] def art27p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_006", "2021-10-01", ⟨27, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_04_006", "2021-10-01", 27, "3"⟩
   quotation := "军士分级服现役的办法和直接从非军事部门招收军士的办法，按照国家和军队有关规定执行。"
 
 @[legal_source] def art54p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_006", "2021-10-01", ⟨54, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_006", "2021-10-01", 54, "2"⟩
   quotation := "军士退出现役，服现役满规定年限的，采取逐月领取退役金方式予以妥善安置。"
 
 @[legal_source] def art54p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_006", "2021-10-01", ⟨54, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_04_006", "2021-10-01", 54, "3"⟩
   quotation := "军士退出现役，服现役满十二年或者符合国家规定的其他条件的，由安置地的县级以上地方人民政府安排工作；"
 
 @[legal_source] def art54p4 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_006", "2021-10-01", ⟨54, 0⟩, "4"⟩
+  provision := ⟨.registered "cn_04_006", "2021-10-01", 54, "4"⟩
   quotation := "军士服现役满三十年或者年满五十五周岁或者符合国家规定的其他条件的，作退休安置。"
 
 @[legal_source] def art54p6 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_006", "2021-10-01", ⟨54, 0⟩, "6"⟩
+  provision := ⟨.registered "cn_04_006", "2021-10-01", 54, "6"⟩
   quotation := "军士退出现役，不符合本条第二款至第五款规定条件的，依照本法第五十三条规定的自主就业方式予以妥善安置。"
 
 @[legal_source] def resettlementReg20p1 : LawSource.SourceText where
-  provision := ⟨.pending "veterans-resettlement-regulation" "退役军人安置条例", "2024-09-01", ⟨20, 0⟩, "1"⟩
+  provision := ⟨.pending "veterans-resettlement-regulation" "退役军人安置条例", "2024-09-01", 20, "1"⟩
   quotation := "退役军士不符合逐月领取退役金、安排工作、退休、供养条件的，退役义务兵不符合安排工作、供养条件的，以自主就业方式安置。"
 
 @[legal_source] def resettlementReg25p1 : LawSource.SourceText where
-  provision := ⟨.pending "veterans-resettlement-regulation" "退役军人安置条例", "2024-09-01", ⟨25, 0⟩, "1"⟩
+  provision := ⟨.pending "veterans-resettlement-regulation" "退役军人安置条例", "2024-09-01", 25, "1"⟩
   quotation := "(一)军士服现役满12年的；"
 
 @[legal_source] def resettlementReg36 : LawSource.SourceText where
-  provision := ⟨.pending "veterans-resettlement-regulation" "退役军人安置条例", "2024-09-01", ⟨36, 0⟩, "1"⟩
+  provision := ⟨.pending "veterans-resettlement-regulation" "退役军人安置条例", "2024-09-01", 36, "1"⟩
   quotation := "中级以上军士退出现役，符合下列条件之一的，作退休安置："
 
 @[legal_source] def resettlementReg36Item1 : LawSource.SourceText where
-  provision := ⟨.pending "veterans-resettlement-regulation" "退役军人安置条例", "2024-09-01", ⟨36, 0⟩, "1"⟩
+  provision := ⟨.pending "veterans-resettlement-regulation" "退役军人安置条例", "2024-09-01", 36, "1"⟩
   quotation := "(一)退出现役时年满55周岁的；"
 
 @[legal_source] def resettlementReg36Item2 : LawSource.SourceText where
-  provision := ⟨.pending "veterans-resettlement-regulation" "退役军人安置条例", "2024-09-01", ⟨36, 0⟩, "1"⟩
+  provision := ⟨.pending "veterans-resettlement-regulation" "退役军人安置条例", "2024-09-01", 36, "1"⟩
   quotation := "(二)服现役满30年的；"
 
 /-- 军士等级。法律第五十四条不区分等级；条例第三十六条以“中级以上”为退休前提。 -/
