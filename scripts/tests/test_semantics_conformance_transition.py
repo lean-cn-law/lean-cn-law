@@ -107,6 +107,13 @@ class SemanticsConformanceTransitionTests(unittest.TestCase):
                 self.assertEqual(decision(number, paths), (False, None))
             self.assertEqual(decision(123, [file], date(2026, 12, 29)), (False, None))
 
+    def test_excluded_pr_does_not_probe_git_diff(self) -> None:
+        # The actual #2074 Actions event is present even while unit tests run.
+        # Neither this PR nor an unlisted PR should run a transitional scope probe.
+        with patch.object(conformance.subprocess, "check_output", side_effect=AssertionError("unexpected diff")):
+            self.assertEqual(conformance.new_gate_transition_for_base("HEAD~1", 2074), (False, None))
+            self.assertEqual(conformance.new_gate_transition_for_base("HEAD~1", 999999), (False, None))
+
     def test_new_normverify_transition_cli_emits_checked_output(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "output"
@@ -247,7 +254,7 @@ class SemanticsConformanceTransitionTests(unittest.TestCase):
                 patch.object(conformance, "scripts_lean_violations", return_value=[]),
                 patch.object(conformance, "changed_modules", return_value=["CnLaw.Semantics.Demo"]),
                 patch.object(conformance.subprocess, "run", side_effect=fake_run),
-                patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": str(summary_file)}, clear=False),
+                patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": str(summary_file), "GITHUB_EVENT_NAME": ""}, clear=False),
                 patch.object(sys, "stdout", buf),
             ):
                 rc_grandfathered = conformance.main([
@@ -293,6 +300,7 @@ class SemanticsConformanceTransitionTests(unittest.TestCase):
                 patch.object(conformance, "scripts_lean_violations", return_value=[]),
                 patch.object(conformance, "changed_modules", return_value=["CnLaw.Semantics.Demo"]),
                 patch.object(conformance.subprocess, "run", side_effect=fake_run),
+                patch.dict("os.environ", {"GITHUB_EVENT_NAME": ""}, clear=False),
                 patch.object(sys, "stdout", buf),
                 self.assertRaises(subprocess.CalledProcessError),
             ):

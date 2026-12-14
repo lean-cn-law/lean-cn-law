@@ -179,7 +179,10 @@ def new_gate_transition(pr_number: int | None, paths: set[str], *,
 
 
 def new_gate_transition_for_base(base: str, pr_number: int | None) -> tuple[bool, str | None]:
-    if pr_number is None:
+    # No Git diff or scope probe is needed for an unlisted PR or expired window.
+    # This also prevents an unrelated CI run's PR environment from activating
+    # transition-specific probes in the existing architecture check.
+    if not is_grandfathered_pr(pr_number, manifest_path=NORMVERIFY_TRANSITION_MANIFEST)[0]:
         return False, None
     paths = set(subprocess.check_output(
         ["git", "diff", "--name-only", "--no-renames", "-z", base, "HEAD"], cwd=ROOT
