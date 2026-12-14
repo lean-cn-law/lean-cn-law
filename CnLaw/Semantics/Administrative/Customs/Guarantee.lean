@@ -37,7 +37,7 @@ private theorem failed_iff (a b : FactStatus) :
   (r.restricted.and (r.licenceRequired.and r.unableToProvide)).or r.otherStatutoryBar
 
 @[legal_source] def art66p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_010", "2021-04-29", ⟨66, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_04_010", "2021-04-29", 66, "3"⟩
   quotation := "国家对进出境货物、物品有限制性规定，应当提供许可证件而不能提供的，以及法律、行政法规规定不得担保的其他情形，海关不得办理担保放行。"
 
 @[legal_model] def barRule : LegalModel (Restrictions → FactStatus) :=
@@ -67,10 +67,10 @@ theorem barred_iff (r : Restrictions) :
       (q.exemptionApplies.not.and q.specialRuleApplies.not))))
 
 @[legal_source] def art66p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_010", "2021-04-29", ⟨66, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_010", "2021-04-29", 66, "1"⟩
   quotation := "在确定货物的商品归类、估价和提供有效报关单证或者办结其他海关手续前，收发货人要求放行货物的，海关应当在其提供与其依法应当履行的法律义务相适应的担保后放行。法律、行政法规规定可以免除担保的除外。"
 @[legal_source] def art66p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_010", "2021-04-29", ⟨66, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_010", "2021-04-29", 66, "2"⟩
   quotation := "法律、行政法规对履行海关义务的担保另有规定的，从其规定。"
 
 @[legal_model] def dutyRule : LegalModel (Request → FactStatus) :=
@@ -121,7 +121,7 @@ attribute [legal_auxiliary "主体类别尚未核定的输入状态"] Applicant.
   listed.and (capable.and prohibited.not)
 
 @[legal_source] def art67 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_010", "2021-04-29", ⟨67, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_010", "2021-04-29", 67, "1"⟩
   quotation := "具有履行海关事务担保能力的法人、其他组织或者公民，可以成为担保人。法律规定不得为担保人的除外。"
 
 @[legal_model] def eligibilityRule : LegalModel (Applicant → FactStatus → FactStatus → FactStatus) :=
@@ -168,19 +168,19 @@ attribute [legal_auxiliary "财产或权利类别尚未核定的输入状态"] S
     .established
 
 @[legal_source] def art68 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_010", "2021-04-29", ⟨68, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_010", "2021-04-29", 68, "1"⟩
   quotation := "担保人可以以下列财产、权利提供担保："
 @[legal_source] def currency : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_010", "2021-04-29", ⟨68, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_010", "2021-04-29", 68, "1"⟩
   quotation := "（一）人民币、可自由兑换货币；"
 @[legal_source] def instruments : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_010", "2021-04-29", ⟨68, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_010", "2021-04-29", 68, "1"⟩
   quotation := "（二）汇票、本票、支票、债券、存单；"
 @[legal_source] def letters : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_010", "2021-04-29", ⟨68, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_010", "2021-04-29", 68, "1"⟩
   quotation := "（三）银行或者非银行金融机构的保函；"
 @[legal_source] def otherProperty : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_010", "2021-04-29", ⟨68, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_010", "2021-04-29", 68, "1"⟩
   quotation := "（四）海关依法认可的其他财产、权利。"
 
 @[legal_model] def formRule : LegalModel (Security → FactStatus) :=
@@ -228,7 +228,7 @@ theorem form_pending_iff (s : Security) :
   (withinTerm, performed.and formalitiesOwed)
 
 @[legal_source] def art69 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_010", "2021-04-29", ⟨69, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_010", "2021-04-29", 69, "1"⟩
   quotation := "担保人应当在担保期限内承担担保责任。担保人履行担保责任的，不免除被担保人应当办理有关海关手续的义务。"
 
 @[legal_model] def effectsRule :
