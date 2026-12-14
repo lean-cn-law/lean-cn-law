@@ -65,6 +65,14 @@ open CnLaw.Semantics.OrganizationAuthority
     LegalModel (Unit → OrgType → FactStatus → FactStatus → FactStatus → Option OrgId → FactStatus → FactStatus) :=
   ⟨publicSecurityForceBinding.reading,publicSecurityAuthorization⟩
 
+/-- 已核定自治县政府及国务院这一批准机关后，军事制度、当地需要、
+本地方治安事项与批准事实仍须同时成立。对所有三态组合检查；
+删除其中任一条件都会使本断言失败。 -/
+example (military need publicOrder approved : FactStatus) :
+    publicSecurityAuthorization .autonomousCounty localGovernmentType military need publicOrder
+      (some stateCouncilOrgId) approved = FactStatus.all [military,need,publicOrder,approved] := by
+  cases military <;> cases need <;> cases publicOrder <;> cases approved <;> decide
+
 /-! ## 第121条：语言文字的适用条件 -/
 
 /-- 一种或几种语言文字均可，是否当地通用、是否依法执行职务及是否有

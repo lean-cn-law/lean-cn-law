@@ -111,6 +111,18 @@ example :
     approvalEffect .autonomousCounty (.organizationType localStandingCommitteeType) .undetermined .established = .undetermined ∧
     approvalEffect .autonomousCounty .unidentified .established .established = .undetermined := by decide
 
+/-- 两种批准路线独立保留事实依赖：自治区由全国人大常委会批准，
+自治州县还须核对本省或自治区的对应关系。穷尽三态事实，
+不因合法机关名称出现就认定批准已成立。 -/
+example (sameParent approved : FactStatus) :
+    approvalEffect .autonomousCounty (.organizationType localStandingCommitteeType) sameParent approved =
+      sameParent.and approved := by
+  cases sameParent <;> cases approved <;> decide
+
+example (sameParent approved : FactStatus) :
+    approvalEffect .autonomousRegion (.organization npcscOrgId) sameParent approved = approved := by
+  cases sameParent <;> cases approved <;> decide
+
 /-! ## 独立历史正文见证：仅核引文，不声称旧版 Norm 已抽取。 -/
 
 @[norm_projection] def ordinanceVersionsHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
