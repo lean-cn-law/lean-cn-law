@@ -944,8 +944,14 @@ class PlatformTests(unittest.TestCase):
                                 ("anonymous-hints", public["anonymous_hints"])):
                 followup.write_json(root / (name + ".json"), value)
             report = {key: public[key] for key in ("per_question", "coverage", "counts", "anonymous_hints", "removed")}
-            report.update(compare=public["comparison"], packet_count=len(public["packets"]))
+            report.update(format=followup.FORMAT, purpose="human_follow_up", status="completed", reason="compared",
+                          before="a" * 40, after="b" * 40, states=public["context"]["states"],
+                          compare=public["comparison"], packet_count=len(public["packets"]),
+                          evidence_sha256=followup.evidence_identity(
+                              public["pair"], public["context"], public["projections"], public))
             followup.write_json(root / "report.json", report)
+            followup.write_json(root / "cost.json", dict(wall_seconds=0))
+            (root / "summary.md").write_text(followup.summary(report), encoding="utf-8", newline="\n")
             followup.write_json(root / "checksums.json", {
                 p.relative_to(root).as_posix(): followup.digest(p.read_bytes())
                 for p in root.rglob("*") if p.is_file()})

@@ -13,7 +13,7 @@ from copy import deepcopy
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import posixpath
 import re
 import signal
@@ -30,11 +30,17 @@ ROOT = Path(__file__).resolve().parents[1]
 FORMAT = "cnlaw.review-followup.v2"
 PUBLIC_SNAPSHOT = "cnlaw.review-followup.comparison-witness.v1"
 SHA = re.compile(r"[0-9a-f]{40}\Z")
+SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 PROTOCOL_FILES = (
     "scripts/build_review.py", "scripts/review_impact.py",
     "scripts/review_queue.py", "scripts/review_exchange.py",
     "scripts/review_declarations.py", "CnLawNormVerify/ReviewDeclarations.lean",
     "scripts/verify.py", "scripts/verification/verify.py",
+    # Pin the synchronizer and its local import closure, including the lazy
+    # semantic_coverage import. Check Git blobs before executing either side.
+    "scripts/sync_registry.py", "scripts/law_departments.py",
+    "scripts/topic_base.py", "scripts/semantic_coverage.py",
+    "scripts/verification/__init__.py",
 )
 RUNNER_FILES = (
     "scripts/review_followup.py", "scripts/review_followup_worker.py",
@@ -51,6 +57,12 @@ PERSONAL = frozenset({
     "note", "author", "assignee", "email", "login", "user", "username",
 })
 STATUSES = {"open", "confirmed", "independent", "adopted", "decision", "reopened"}
+PUBLIC_FILES = frozenset({
+    "before.json", "after.json", "distribution-inputs.json", "comparison.json",
+    "bundle/manifest.json", "bundle/questions.jsonl", "report.json",
+    "anonymous-hints.json", "summary.md", "cost.json",
+})
+OPTIONAL_PUBLIC_FILES = frozenset({"toolchain-setup-cost.json"})
 
 
 def canonical(value):
@@ -150,6 +162,18 @@ def file_hashes(root, paths):
             raise ReplayError("required_regular_file_missing")
         result[name] = digest(path.read_bytes())
     return result
+
+
+def validate_states(snapshot, states):
+    if not isinstance(states, dict) or states.keys() != snapshot["questions"].keys():
+        raise ReplayError("invalid_state_coverage")
+    for value in states.values():
+        if (not isinstance(value, dict) or set(value) != {"status", "claimed", "available"}
+                or not isinstance(value["status"], str) or value["status"] not in STATUSES
+                or type(value["claimed"]) is not bool or type(value["available"]) is not bool):
+            raise ReplayError("invalid_public_state")
+        if value["available"] != build_review.available(value):
+            raise ReplayError("state_protocol_mismatch")
 
 
 def runner_identity():
@@ -445,17 +469,11 @@ def prepare_endpoint(repo, sha, destination, timeout):
     if snap["head"] != sha or snap["declarations"] is not None:
         raise ReplayError("invalid_material_snapshot")
     states = public["states"]
-    if (not isinstance(states, dict) or set(states) != set(snap["questions"])
-            or not isinstance(public["packets"], list)
+    validate_states(snap, states)
+    if (not isinstance(public["packets"], list)
             or any(not isinstance(p, dict) or not isinstance(p.get("id"), str)
                    for p in public["packets"])):
         raise ReplayError("invalid_state_coverage")
-    for value in states.values():
-        if (set(value) != {"status", "claimed", "available"} or value["status"] not in STATUSES
-                or type(value["claimed"]) is not bool or type(value["available"]) is not bool):
-            raise ReplayError("invalid_public_state")
-        if value["available"] != build_review.available(value):
-            raise ReplayError("state_protocol_mismatch")
     return dict(root=destination, sha=sha,
                 tree=git(destination, "rev-parse", "HEAD^{tree}").decode().strip(), clean=True,
                 protocol=dict(files=protocol, digest=identity(protocol), toolchain=toolchain),
@@ -529,9 +547,92 @@ def project_snapshot(snapshot):
     return review_impact.decode(review_impact.encode(projected)), withheld
 
 
+def validate_distribution_inputs(pair, context, projections, comparison):
+    """Validate producer inputs too: the queue intentionally ignores extra rows.
+
+    This verifies public consistency, not the authenticity of hidden originals
+    or of a state read from Git. Keep original packet keys and material intact.
+    """
+    if (not isinstance(context, dict) or set(context) != {"states", "unsafe_packet_ids", "packets"}
+            or not isinstance(context["states"], dict) or set(context["states"]) != {"before", "after"}
+            or not isinstance(projections, dict) or set(projections) != {"before", "after"}):
+        raise ReplayError("invalid_distribution_inputs")
+    for name, snap in zip(("before", "after"), pair):
+        validate_states(snap, context["states"][name])
+        withheld = projections[name]
+        if not isinstance(withheld, dict) or not withheld.keys() <= snap["questions"].keys():
+            raise ReplayError("invalid_public_projection")
+        for rid, material in snap["questions"].items():
+            if personal_metadata(material):
+                raise ReplayError("invalid_public_projection")
+            indices = []
+            for index, change in enumerate(material["changes"]):
+                if change.get("source") == "anonymous-comparison-witness" or "original_change_sha256" in change:
+                    if (set(change) != {"kind", "source", "original_change_sha256"}
+                            or change["source"] != "anonymous-comparison-witness"
+                            or not isinstance(change["original_change_sha256"], str)
+                            or not SHA256.fullmatch(change["original_change_sha256"])):
+                        raise ReplayError("invalid_public_projection")
+                    indices.append(index)
+            witness = withheld.get(rid)
+            if not indices:
+                if rid in withheld:
+                    raise ReplayError("invalid_public_projection")
+                continue
+            if (not isinstance(witness, dict) or set(witness) != {"changes", "original_material_sha256"}
+                    or not isinstance(witness["changes"], list)
+                    or any(type(i) is not int for i in witness["changes"])
+                    or witness["changes"] != indices
+                    or not isinstance(witness["original_material_sha256"], str)
+                    or not SHA256.fullmatch(witness["original_material_sha256"])):
+                raise ReplayError("invalid_public_projection")
+    after_states = context["states"]["after"]
+    unsafe = context["unsafe_packet_ids"]
+    if (not isinstance(unsafe, list) or any(not isinstance(rid, str) for rid in unsafe)
+            or unsafe != sorted(set(unsafe))
+            or any(rid not in after_states or not after_states[rid]["available"] for rid in unsafe)):
+        raise ReplayError("invalid_distribution_inputs")
+    expected = ((set(comparison["affected"]) &
+                 {rid for rid, state in after_states.items() if state["available"]})
+                - set(unsafe) - set(projections["after"]) - set(comparison["unresolved"]))
+    packets = context["packets"]
+    if not isinstance(packets, list):
+        raise ReplayError("invalid_distribution_inputs")
+    seen = set()
+    for packet in packets:
+        if (not isinstance(packet, dict) or not isinstance(packet.get("id"), str)
+                or packet["id"] not in expected or packet["id"] in seen or personal_metadata(packet)):
+            raise ReplayError("invalid_distribution_packet")
+        rid = packet["id"]
+        state = after_states[rid]
+        if (packet.get("status", "open") != state["status"]
+                or type(packet.get("claimed", False)) is not bool
+                or packet.get("claimed", False) != state["claimed"]):
+            raise ReplayError("distribution_state_mismatch")
+        try:
+            material = build_review.evidence_material(packet)
+        except (KeyError, TypeError, ValueError, AttributeError):
+            raise ReplayError("invalid_distribution_packet") from None
+        if (material != pair[1]["questions"][rid]
+                or packet.get("key") != build_review.digest(canonical(material))[:24]):
+            raise ReplayError("distribution_material_mismatch")
+        seen.add(rid)
+    if seen != expected:
+        raise ReplayError("distribution_packet_coverage_mismatch")
+
+
+def evidence_identity(pair, context, projections, public):
+    """Same commitment for production and offline recomputation; costs excluded."""
+    return identity({
+        "snapshots": pair, "manifest": public["manifest"], "packets": public["packets"],
+        "per_question": public["per_question"], "projections": projections, "context": context,
+    })
+
+
 def public_analysis(pair, context, projections):
     """All inputs here are public; recompute uses this exact same composition."""
     comparison = review_impact.compare(*pair)
+    validate_distribution_inputs(pair, context, projections, comparison)
     states = context["states"]
     unsafe_packets = set(context["unsafe_packet_ids"])
     unresolved = set(comparison["unresolved"])
@@ -792,11 +893,8 @@ def run_plan(repo, planned, output, timeout=1200):
             # All data needed to re-run #1832 without Lean or the source checkout.
             write_json(output / "distribution-inputs.json", public["context"])
             write_json(output / "anonymous-hints.json", public["anonymous_hints"])
-            report["evidence_sha256"] = identity({
-                "snapshots": public["pair"], "manifest": public["manifest"],
-                "packets": public["packets"], "per_question": public["per_question"],
-                "projections": public["projections"], "context": public["context"],
-            })
+            report["evidence_sha256"] = evidence_identity(
+                public["pair"], public["context"], public["projections"], public)
     except (RuntimeError, OSError, ValueError, TypeError, KeyError, AttributeError,
             subprocess.SubprocessError) as exc:
         error = exc.details if isinstance(exc, ReplayError) else {"code": "invalid_or_unavailable_input",
@@ -812,38 +910,90 @@ def run_plan(repo, planned, output, timeout=1200):
     return report
 
 
+def artifact_file(directory, name):
+    """Use portable relative names and reject links in every path component."""
+    relative = PurePosixPath(name)
+    if (not name or relative.is_absolute() or relative.as_posix() != name
+            or any(part in {".", ".."} for part in relative.parts)
+            or any(char in name for char in ("\\", ":", "\0"))):
+        raise ReplayError("invalid_checksum_path")
+    path = directory
+    for part in ("", *relative.parts):
+        path = path / part
+        if path.is_symlink() or getattr(path, "is_junction", lambda: False)():
+            raise ReplayError("invalid_checksum_path")
+    try:
+        if not path.resolve(strict=True).is_relative_to(directory.resolve(strict=True)) or not path.is_file():
+            raise ReplayError("invalid_checksum_path")
+    except (OSError, RuntimeError):
+        raise ReplayError("invalid_checksum_path") from None
+    return path
+
+
+def artifact_json(contents):
+    def reject_constant(_value):
+        raise ValueError("non-finite JSON number")
+
+    try:
+        return json.loads(contents.decode("utf-8"), object_pairs_hook=review_impact.unique_fields,
+                          parse_constant=reject_constant)
+    except (ValueError, UnicodeError):
+        raise ReplayError("invalid_artifact_json") from None
+
+
 def recompute(directory):
     """Reproduce the full comparison and anonymous hints, never hidden originals."""
     directory = Path(directory)
-    sums = json.loads((directory / "checksums.json").read_text(encoding="utf-8"))
-    for name, expected in sums.items():
-        relative = Path(name)
-        if relative.is_absolute() or ".." in relative.parts or (directory / relative).is_symlink():
-            raise ReplayError("invalid_checksum_path")
-        if digest((directory / relative).read_bytes()) != expected:
-            raise ReplayError("artifact_checksum_mismatch")
+    sums = artifact_json(artifact_file(directory, "checksums.json").read_bytes())
+    if (not isinstance(sums, dict) or not PUBLIC_FILES <= sums.keys()
+            or not sums.keys() <= PUBLIC_FILES | OPTIONAL_PUBLIC_FILES
+            or any(not isinstance(value, str) or not SHA256.fullmatch(value) for value in sums.values())):
+        raise ReplayError("invalid_checksum_manifest")
+    for name in OPTIONAL_PUBLIC_FILES:
+        path = directory / name
+        if (path.exists() or path.is_symlink()) and name not in sums:
+            raise ReplayError("invalid_checksum_manifest")
+    # Hash and parse the same bytes. Do not reopen an unchecked path later.
+    contents = {name: artifact_file(directory, name).read_bytes() for name in sums}
+    if any(digest(contents[name]) != expected for name, expected in sums.items()):
+        raise ReplayError("artifact_checksum_mismatch")
+    documents = {name: artifact_json(value) for name, value in contents.items() if name.endswith(".json")}
     pair, projections = [], {}
     for name in ("before", "after"):
-        doc = json.loads((directory / (name + ".json")).read_text(encoding="utf-8"),
-                         object_pairs_hook=review_impact.unique_fields)
-        if (set(doc) != {"format", "purpose", "evidence", "withheld"}
+        doc = documents[name + ".json"]
+        if (not isinstance(doc, dict) or set(doc) != {"format", "purpose", "evidence", "withheld"}
                 or doc["format"] != PUBLIC_SNAPSHOT or doc["purpose"] != "comparison_only"):
             raise ReplayError("invalid_public_witness")
         pair.append(review_impact.decode(canonical(doc["evidence"])))
         projections[name] = doc["withheld"]
-    context = json.loads((directory / "distribution-inputs.json").read_text(encoding="utf-8"))
+    context = documents["distribution-inputs.json"]
     public = public_analysis(pair, context, projections)
     cmp, manifest, questions = public["comparison"], public["manifest"], public["packets"]
-    expected = json.loads((directory / "comparison.json").read_text(encoding="utf-8"))
-    recorded = json.loads((directory / "bundle/manifest.json").read_text(encoding="utf-8"))
-    actual_packets = [json.loads(line) for line in (directory / "bundle/questions.jsonl").read_text(encoding="utf-8").splitlines()]
-    report = json.loads((directory / "report.json").read_text(encoding="utf-8"))
-    hints = json.loads((directory / "anonymous-hints.json").read_text(encoding="utf-8"))
-    if (cmp != expected or manifest != recorded or questions != actual_packets
-            or hints != public["anonymous_hints"] or report["compare"] != cmp
-            or report["packet_count"] != len(questions)
-            or any(report[key] != public[key] for key in
-                   ("per_question", "coverage", "counts", "anonymous_hints", "removed"))):
+    actual_packets = [artifact_json(line) for line in contents["bundle/questions.jsonl"].splitlines()]
+    report = documents["report.json"]
+    if not isinstance(report, dict):
+        raise ReplayError("recomputed_evidence_mismatch")
+    if report.get("evidence_sha256") != evidence_identity(pair, context, projections, public):
+        raise ReplayError("evidence_sha256_mismatch")
+    if cmp["uncompiled_sides"] and (
+            cmp["uncompiled_sides"] != ["before", "after"] or pair[0]["questions"] != pair[1]["questions"]
+            or context["states"]["before"] != context["states"]["after"]):
+        raise ReplayError("recomputed_evidence_mismatch")
+    status, reason = (("incomplete", "unresolved_roots") if cmp["unresolved"] else
+                      ("skipped", "identical_normalized_inputs") if cmp["uncompiled_sides"] else
+                      ("completed", "compared"))
+    expected_report = {key: public[key] for key in
+                       ("per_question", "coverage", "counts", "anonymous_hints", "removed")}
+    expected_report.update(format=FORMAT, purpose="human_follow_up", status=status, reason=reason,
+                           before=pair[0]["head"], after=pair[1]["head"], states=context["states"],
+                           compare=cmp, packet_count=len(questions))
+    # Canonical comparison distinguishes booleans from numeric counts as well.
+    if any(canonical(actual) != canonical(expected) for actual, expected in (
+            (documents["comparison.json"], cmp), (documents["bundle/manifest.json"], manifest),
+            (actual_packets, questions), (documents["anonymous-hints.json"], public["anonymous_hints"]),
+            ({key: report.get(key) for key in expected_report}, expected_report))):
+        raise ReplayError("recomputed_evidence_mismatch")
+    if contents["summary.md"] != summary(report).encode("utf-8"):
         raise ReplayError("recomputed_evidence_mismatch")
     return cmp
 
@@ -895,7 +1045,7 @@ def main(argv=None):
         result = recompute(args.directory)
         print(canonical(result))
         return 0
-    except (ReplayError, OSError, ValueError, KeyError) as exc:
+    except (ReplayError, OSError, ValueError, TypeError, KeyError) as exc:
         print(canonical({"status": "incomplete", "reason": exc.details["code"]
                          if isinstance(exc, ReplayError) else type(exc).__name__}), file=sys.stderr)
         return 2

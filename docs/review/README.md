@@ -5,6 +5,8 @@
 
 ---
 
+**实务检索入口** · [让自己的 Agent 认领证据检索](practice.md) · [30 条试验记录](../../reports/practice-review/README.md)
+
 ## 一、为什么做一个“按问题复核”页面？
 
 面对数百条机器筛出的法条线索，很多法律实务者和研究者第一次打开台账时，往往不知道该从哪一条入手。**按问题复核页面**（`review.html` 与 `pilot.html`）把待核对的任务按四种日常法学判断拆开，让您无需懂任何代码，三分钟就能上手核对一条规定：
@@ -49,6 +51,37 @@ python scripts/review_exchange.py import build/questions.jsonl build/results.jso
 原样复制题目的 `id` 和 `key`，从该题 `choices` 取一个键作 `assessment`。在 `reason` 写建议、相反依据或待问的问题。`sources` 是可公开的依据列表，每项写法名、条款、版本及官方出处。缺依据用 `unknown` 和空列表。商业库仅用于检索定位，返回公开原文的位置。案情、账号、密钥和付费内容留在本地。
 
 3. **第二条命令核对后生成本地备料。** 替换工具名与日期，每次使用新输出文件。允许乱序，重复、漏题、错题、材料或状态变化会报错。重新取题后只重查变动项，按同批编号配齐。单题备料上限 10,000 个 UTF-16 单元，整份文件上限 5 MB。脚本检查题目和格式，法源真伪与适用性仍需逐项核实。工具意见只进入 `preparation`，不会勾选答案、生成署名或更新台账。
+
+### 一道题有多个争点时，如何分别核对？
+
+[English](../en/review/points.md)
+
+第 97 条演示题把两个问题放在了一起。按月模型能否确定满一年节点的具体日期？补签期限能否确定二倍工资的起算日？复核者可以只答其中一个，另一项保持未答。整题判断不会拆成两份争点意见。
+
+在仓库根目录运行以下离线示例。清单标明演示用途，意见均为模拟记录，不能当作模型实测、律师意见或法律结论。
+
+```sh
+python scripts/review_points.py scripts/tests/fixtures/review_points/points.json scripts/tests/fixtures/review_points/records.jsonl --allow-demo
+```
+
+[争点清单](../../scripts/tests/fixtures/review_points/points.json)包含两个争点。[记录](../../scripts/tests/fixtures/review_points/records.jsonl)包含三条模型记录和两条人工修订，共四条修订链。其中一名模拟复核者对同一争点改判一次。两个争点都有记录，只有一个收到人工判断。校验结果只报告覆盖和修订数量，不计票、不写入台账。整题的五字段 `results.jsonl` 和试点页面保持原有用法。
+
+**准备自己的争点清单**　由出题方从当前可领取的题包复制 `id`、`key` 和 `edition`，使用 `review-points/1`，将 `demo` 设为 `false`。一份清单只对应一题，交接时由接收方保管可信版本。每个争点填写题内唯一的 `id`、问题 `prompt` 和至少一处 `anchors` 选区。争点沿用原题的选项，提问时要明确选项针对的命题。例如「原文不支持」只针对该争点中待核对的说法。
+
+- `field` 取原题的 `quote`、`headline`、`example`、`summary` 或 `objection`。从该字段第 0 个 Unicode 码点起计，`start` 指向原样截取的 `quote` 首字。浏览器中可用 `Array.from(text)` 按码点定位。题面、算例和异议各自保留来源，选区匹配只能证明题内定位正确。双侧对照题可用 `sides[0].quote` 和 `sides[1].quote` 分别定位第一侧和第二侧的引文，偏移从各自的引文开头计算。即使两侧文字相同，也要按侧标明。外部法条须另行核对。
+- 每个争点的 `point_key` 是完整争点对象经 `build_review.canonical` 序列化后的 UTF-8 SHA-256。可用以下命令列出各争点的键。改写问题或移动选区后，需要重新核对相应记录。题包换版时重新导出核对，勿仅替换旧记录的键。原题已不可领取时，校验器会拒绝该清单，历史演示请在对应提交上复现。
+
+```sh
+python scripts/review_points.py scripts/tests/fixtures/review_points/points.json --list-keys --allow-demo
+```
+
+**提交给校验器的记录**　使用 UTF-8 JSONL，每行一条 `review-point-record/1`，字段以样例为准。复制清单的题号、题版、语料版本和演示标志，填入 `point_id` 和 `point_key`。争点 ID 与参与者代号 `actor` 使用 1 至 64 个 ASCII 字母、数字、点、下划线或连字符，以字母或数字开头。
+
+- `kind` 区分 `model` 与 `human`。仅模型记录附带 `model`、`snapshot`（未知填 `null`）和 `prompt_version`。参与者与模型信息均为自报，摘要不验证身份、独立性或来源真伪。
+- `assessment` 从原题 `choices` 取值，`reason` 写可公开的依据、反例、异议或待补材料，`sources` 列出可核对的出处。缺少依据时选 `unknown`，允许空列表。不得填写私密案情、凭据或未公开推理过程。
+- `round` 为正整数。同一争点、身份类别、参与者和轮次内，`revision` 按文件顺序从 1 连续递增，不同修订链可交错。保留历次修订，不覆盖原行。
+
+校验自己的文件时去掉 `--allow-demo`。即使带此参数，清单与记录的演示标志也须一致。出现错版、错引、重复或跳号时命令以非零状态退出，按提示核对清单或记录行后重试。
 
 ---
 
@@ -151,6 +184,8 @@ python scripts/verify.py
 
 规划阶段和执行阶段重验均先只读 Git 对象：核对**两端**的完整工具链 pin、协议文件摘要与当前执行器的一致性及无外部 Lake 包约束。任何端点不兼容时，两个端点的 Python 导入、注册同步、材料收集和 Lean 都不执行。检查通过后，每端从其原提交独立检出，确认干净，再运行该端自己的 `scripts/sync_registry.py --sync-imports`。只允许在临时检出中派生 `CnLaw.lean`；不使用 `--all`，不提交派生文件。这使新增语义文件在根注册暂未同步时也进入本端构建。例如 `SecuritiesFunds/PublicOffering.lean` 不会因为随后才有一次注册同步提交而被遗漏。记录原 SHA、原根文件和派生根文件摘要，以及实际编译输入身份；不要把派生检出冒称未修改的 Git 树。
 
+预检清单包括 `sync_registry.py` 及其本地导入闭包 `law_departments.py`、`topic_base.py`、`semantic_coverage.py`（含惰性导入），也包括声明提取入口使用的 `verification/__init__.py`。任一端的文件缺失或相对受信任执行器漂移都会在执行注册同步前拒绝；两端同时换成相同但未经当前执行器核对的版本也不放行。只读 AST 回归检查同步脚本的本地依赖清单，避免新增依赖后漏登记。协议检查仍不等于任意端点代码的执行沙箱，手动重放的信任边界见下文。
+
 零构建判断须同时满足：外部输入可界定并允许复用、两端临时同步后的编译输入身份相同、实际收集的公开材料相同、实际状态投影相同。路径分类只能辅助计划，不能替代这三项相等证据。审计命令清单 `CnLaw/AxiomAudit.lean`、`CnLawNational/AxiomAudit.lean` 只有在这两个独立文件之外的 Lean 源码和构建配置均未出现 `AxiomAudit` 组件，且没有其他已识别读取或不透明输入限制时，才从编译输入身份中排除；报告在 `omitted_build_files` 记录 `unreferenced_standalone_audit_commands` 原因。组件出现即保守纳入两个候选，覆盖 `import «CnLaw».AxiomAudit`、`CnLaw.«AxiomAudit»` 等等价写法；不要求整串模块名相同。两个独立审计文件自身的生成标题不构成外部引用，因此保留纯同步优化。
 
 编译身份还纳入 Lean `include_str` 读取的受跟踪非 Lean 数据。两次检查分别读取原 Git 树和注册派生后的检出，扫描全部受跟踪 Lean 文件，因此新模块暂未注册也不会漏掉它读取的数据。扫描先屏蔽行注释、嵌套块注释及普通/raw 字符串中的示例，并保留 token 边界和原偏移；字符串里的 `include_str` 示例不形成读取。只对实际代码中的封闭 `(include_str "相对路径")` 形式确认具体依赖，路径按该 Lean 文件所在目录归一；实际内容摘要进入 `inputs.compile`，即使文件原本属于 README/政策说明白名单，也不得视为无关。缺失、越出仓库或未跟踪的字面量输入报告未完成。
@@ -162,6 +197,8 @@ python scripts/verify.py
 后续自动同步可能同时更新根注册、审计清单与状态展示。临时归一后的根注册、按上述条件排除的独立审计命令清单，以及实际材料和状态投影均未变时，可走零构建路径；任何实际材料或认领/确认状态变化都不能被“只是同步提交”的名称遮蔽。验收应覆盖根注册、审计清单、状态展示一起更新的真实同步形态，而非仅改一行 import 的简化样本。
 
 两端没有共同可写的 `.lake`、`.olean` 或构建缓存。先核对工具链、快照/比较协议及声明提取器，再复用可证明相同的结果；不能只比较定理名或证明文件名来跳过共享定义。原比较器返回的影响路径可以来自两版依赖图的并集，新增报告另外列出每端实际存在的依据路径，避免把跨版本拼出的路径当作某一侧的真实依赖。
+
+工作流仅以 `actions/cache/restore` 消费主干 CI 已有的 `~/.elan` 工具链缓存：计划须完成预检、确需 Lean、未找到同区间完整产物，且两端 pin 均与执行器的 `lean-toolchain` 一致。使用与 `ci.yml` 相同的操作系统和完整 pin 文件 key，不使用前缀回退、不保存缓存、不恢复 `.lake` 或端点编译产物。缓存未命中或恢复失败时继续安装计划中的精确 pin；命中后仍执行 pin 安装确认和原有运行版本检查。不同 pin 的可信历史端点跳过该缓存，按原流程安装。安装耗时文件记录 `cache_hit`、恢复步骤结果及 `measurement=install_after_cache_restore`；其秒数不包含缓存恢复时间，不能当作工具链准备的完整耗时。
 
 | 路径 | 构建次数与结果含义 |
 | --- | --- |
@@ -195,7 +232,11 @@ python scripts/verify.py
 python3 scripts/review_followup.py recompute <解压后的public目录>
 ```
 
-此命令核对 `checksums.json` 中列出的文件摘要，读取两端比较见证与 `distribution-inputs.json`，复用原 `review_impact.compare`、`review_queue.build_bundle` 后重新应用明确的匿名展示层，复算题包、`per_question` 两端路径、状态资格、计数和匿名提示。它不重新取得 Git 对象、证明 Git 来源，也不能恢复被隐藏的历史原文。v2 见证不与首版删题快照混用，应使用对应版本的执行器。摘要是传输完整性检查，不是来源认证。要核实完整提交及其实际构建，必须以原始完整 before/after SHA 再运行 `plan` 和 `run`。工作流附加的工具链安装耗时文件也加入已有 checksum 清单；仅有失败摘要的 fallback 没有完整快照时，不能宣称已完成离线比较复算。
+此命令首先要求 `checksums.json` 完整列出以下十个文件及各自 SHA-256：`before.json`、`after.json`、`distribution-inputs.json`、`comparison.json`、`bundle/manifest.json`、`bundle/questions.jsonl`、`report.json`、`anonymous-hints.json`、`summary.md`、`cost.json`。可选的 `toolchain-setup-cost.json` 若存在也必须列入；不接受未知清单项。清单自身及所有必需路径必须是根目录内的普通文件，逐段拒绝符号链接和可检测的 Windows junction；`bundle` 父目录即使指回包内也不能是链接。所有 JSON（含成本文件）及每行 JSONL 使用原协议的重复键拒绝规则，不能用后一个同名键覆盖前一个。
+
+读取两端比较见证与 `distribution-inputs.json` 后，先检查两端状态主编号全集及 `available` 语义、匿名投影索引与摘要形状，以及分发候选的完整性。候选必须恰好覆盖受影响、可领、已解析且允许公开原包的主编号；每包保留原 key，材料与 after 快照一致，状态与 after 状态投影一致。额外、重复、缺失、私密或矛盾的候选不能被原队列静默忽略而算作复算通过；这些输入错误明确未完成。随后原封调用 `review_impact.compare`、`review_queue.build_bundle` 并应用匿名展示层，逐项比对题包、manifest、两端路径、状态资格、计数、覆盖、移除及匿名提示，同时重算 `report.evidence_sha256` 和 `summary.md`，核对报告的端点、状态及原因。成本文件参与传输 checksum，但不进入证据身份。
+
+复算验证的是包内公开证据的一致性：它不重新取得 Git 对象、证明 Git 来源或实际构建次数，也不能恢复被隐藏的历史原文、独立证明隐私隔离名单或状态来自原端点。v2 见证不与首版删题快照混用，应使用对应版本的执行器；摘要不是来源认证。要核实完整提交及其实际构建，必须以原始完整 before/after SHA 再运行 `plan` 和 `run`。仅有失败摘要的 fallback 没有完整快照时，不能宣称已完成离线比较复算；有完整见证但含未解析根的包可复算该覆盖缺口，报告仍为 `incomplete`。
 
 #### 手动重放同一区间
 
@@ -238,9 +279,10 @@ python3 scripts/tests/review_declarations_e2e.py
 
 ```sh
 runner_repo="$(pwd -P)"
+runner_sha="$(git -C "$runner_repo" rev-parse --verify HEAD)"
 fixture_root="$(mktemp -d)"
 git clone --no-local --no-checkout "$runner_repo" "$fixture_root/repo"
-git -C "$fixture_root/repo" checkout --detach d3f8cb27fe1615457c188b341a5dfe42ee421fc2
+git -C "$fixture_root/repo" checkout --detach "$runner_sha"
 a_sha="$(git -C "$fixture_root/repo" rev-parse HEAD)"
 python3 - "$fixture_root/repo" <<'PY'
 import sys
@@ -265,7 +307,7 @@ git -C "$fixture_root/repo" -c user.name='Replay Fixture' -c user.email='replay@
 c_sha="$(git -C "$fixture_root/repo" rev-parse HEAD)"
 ```
 
-按上节方式生成 `workflow_dispatch` 事件，分别令 before/after 为 A/C 和 B/C；`--repo` 改为 `"$fixture_root/repo"`，脚本路径改为 `"$runner_repo/scripts/review_followup.py"`。两次各用新的输出目录。A/C 必须提示上述主编号及共享定义路径；B/C 不应因此新增题目。另从 A 创建独立副本，只加入前提变异，以同名声明检查根类型变化。不要把在最小库中通过的两项测试写成整个仓库双端构建已通过。
+按上节方式生成 `workflow_dispatch` 事件，分别令 before/after 为 A/C 和 B/C；`--repo` 改为 `"$fixture_root/repo"`，脚本路径改为 `"$runner_repo/scripts/review_followup.py"`。两次各用新的输出目录。A/C 必须提示上述主编号及共享定义路径；B/C 不应因此新增题目。另从 A 创建独立副本，只加入前提变异，以同名声明检查根类型变化。这里从执行器对应的受信任提交创建 A，避免新版执行器与历史 `d3f8cb27` 的协议漂移；若专门复现旧基线，必须选择协议匹配的执行器，不能绕过预检。不要把在最小库中通过的两项测试写成整个仓库双端构建已通过。
 
 成本记录同时保留：完整原提交号、执行器版本和操作系统、Lean pin、声明提取协议摘要、原/派生输入摘要、构建次数、各端准备阶段耗时、各端声明构建与提取的合并耗时、整次耗时、退出码、问题和根声明覆盖，以及公开包字节数。当前 `before_prepare` / `after_prepare` 包含检出、注册同步和材料收集，`before_declarations` / `after_declarations` 合并记录构建及声明提取；不能将这些数据宣称为独立测得的同步、编译、提取耗时。需要细分时另加计时并保存测量方法，不从总耗时反推。第一次在全新临时目录运行用于冷构建测量；重复回放用于检查确定性与去重，不能把冷构建和复用路径混成一个耗时结论。`cost.json` 与工作流安装耗时文件分别描述脚本内开销和外部工具安装，不把网络传输、排队时间或人工复核时间误计成 Lean 编译时间。
 
@@ -273,11 +315,12 @@ c_sha="$(git -C "$fixture_root/repo" rev-parse HEAD)"
 
 #### M33-R00 返修的针对性验证
 
-本轮仅运行本任务离线回归及比较/题包协议专项，不重新跑全仓。离线用例通过真实 `build_review.evidence` 加载带 `reviewer/reason/edition` 的重开记录，并附真实 claim 事件形态；分别检查可领资格、完整影响、匿名提示、永久历史后的无关区间、确认和移除，以及公开重算。
+以下为补充定向测试，交付仍按仓库门禁执行。离线用例通过真实 `build_review.evidence` 加载带 `reviewer/reason/edition` 的重开记录，并附真实 claim 事件形态；分别检查可领资格、完整影响、匿名提示、永久历史后的无关区间、确认和移除，以及公开重算。完整性回归另覆盖同步依赖在任一端或两端漂移、缺失 checksum 项、错误证据摘要、父目录链接、重复 JSON 键、分发候选与状态/材料不一致，以及只读工具链缓存的 pin 条件。
 
 ```sh
 python3 -m unittest discover -s scripts/tests -p test_review_followup.py -v
+python3 -m unittest discover -s scripts/tests -p test_review_followup_integrity.py -v
 python3 scripts/tests/review_followup_inputs_e2e.py -v
 ```
 
-第二条是显式的真实 Lean 最小库回放，不在默认离线 unittest 中隐式执行；需要已安装 pin 工具链，不自动联网安装。其公开题目收集使用夹具，但 Git 提交、隔离检出、注册派生、Lean 编译、原声明提取器和原比较器均实际运行。它覆盖被 `include_str` 读取的受跟踪 README 变化、同时改变题目材料的对照、合法注释/字符串示例，以及带引号的审计 import 下仅将 helper 从 5 改为 6。实际依据改变时要求两端各构建一次、共享定义体摘要变化而同名根类型不变；文档示例不阻塞，真实缺文件仍未完成。通过 `M33_REPLAY_RESULTS=<新目录>` 可保留每例完整公开输出，`cost.json` 记录真实构建次数、复用次数与各阶段耗时；不能把它记作第97条或全仓双端回放。
+第三条是显式的真实 Lean 最小库回放，不在默认离线 unittest 中隐式执行；需要已安装 pin 工具链，不自动联网安装。其公开题目收集使用夹具，但 Git 提交、隔离检出、注册派生、Lean 编译、原声明提取器和原比较器均实际运行。它覆盖被 `include_str` 读取的受跟踪 README 变化、同时改变题目材料的对照、合法注释/字符串示例，以及带引号的审计 import 下仅将 helper 从 5 改为 6。实际依据改变时要求两端各构建一次、共享定义体摘要变化而同名根类型不变；文档示例不阻塞，真实缺文件仍未完成。通过 `M33_REPLAY_RESULTS=<新目录>` 可保留每例完整公开输出，`cost.json` 记录真实构建次数、复用次数与各阶段耗时；不能把它记作第97条或全仓双端回放。

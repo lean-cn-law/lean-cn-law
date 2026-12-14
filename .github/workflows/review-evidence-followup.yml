@@ -99,9 +99,13 @@ jobs:
           key = plan.get("artifact_key", "")
           if not re.fullmatch(r"[0-9a-f]{32}", key):
               raise ValueError("Invalid artifact key")
+          runner_pin = Path("lean-toolchain").read_text(encoding="utf-8").strip()
+          cache_compatible = plan.get("status") == "ready" and all(
+              plan["preflight"][side]["toolchain"] == runner_pin for side in ("before", "after"))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write("artifact_key=" + key + "\n")
               out.write("needs_lean=" + str(plan.get("needs_lean") is True).lower() + "\n")
+              out.write("toolchain_cache_compatible=" + str(cache_compatible).lower() + "\n")
           PY
 
       - name: Reuse an existing complete public artifact
@@ -157,10 +161,24 @@ jobs:
                                 "本次没有再次构建、发布或改写复核状态。\n")
           PY
 
+      # Only consume the exact cache already produced by ci.yml. No cache save,
+      # prefix fallback, .lake, .olean or endpoint build products are shared.
+      - name: Restore the compatible pinned Lean toolchain
+        id: toolchain-cache
+        if: steps.plan.outputs.needs_lean == 'true' && steps.duplicate.outputs.duplicate == 'false' && steps.plan.outputs.toolchain_cache_compatible == 'true'
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}
+
       - name: Install the matching pinned Lean toolchain
         id: toolchain
         if: steps.plan.outputs.needs_lean == 'true' && steps.duplicate.outputs.duplicate == 'false'
         continue-on-error: true
+        env:
+          TOOLCHAIN_CACHE_HIT: ${{ steps.toolchain-cache.outputs.cache-hit || 'false' }}
+          TOOLCHAIN_CACHE_OUTCOME: ${{ steps.toolchain-cache.outcome }}
         run: |
           toolchain=$(python3 - <<'PY'
           import json, os, re, subprocess
@@ -187,7 +205,8 @@ jobs:
             "$HOME/.elan/bin/elan" toolchain install "$toolchain"
             setup_status=$?
           fi
-          printf '{"elapsed_seconds":%s,"exit_code":%s}\n' "$((SECONDS - setup_started))" "$setup_status" > "$RUNNER_TEMP/review-followup-setup-cost.json"
+          printf '{"elapsed_seconds":%s,"exit_code":%s,"cache_hit":%s,"cache_restore":"%s","measurement":"install_after_cache_restore"}\n' \
+            "$((SECONDS - setup_started))" "$setup_status" "$TOOLCHAIN_CACHE_HIT" "$TOOLCHAIN_CACHE_OUTCOME" > "$RUNNER_TEMP/review-followup-setup-cost.json"
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           exit "$setup_status"
 
