@@ -244,32 +244,32 @@ has not been established. It is intentionally a pending law identity. -/
 def art3Source : SourceText :=
   { provision := ⟨.pending "property_service_interp"
       "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释",
-      "2020-12-23", ⟨3, 0⟩, "1"⟩
+      "2020-12-23", .ordinary 3, "1"⟩
     quotation := "物业服务合同的权利义务终止后，业主请求物业服务人退还已经预收，但尚未提供物业服务期间的物业费的，人民法院应予支持。" }
 
 @[legal_source]
 def art944Source : SourceText :=
-  { provision := ⟨.registered "cn_03_001", "2020-05-28", ⟨944, 0⟩, "1"⟩
+  { provision := ⟨.registered "cn_03_001", "2020-05-28", .ordinary 944, "1"⟩
     quotation := "业主应当按照约定向物业服务人支付物业费。物业服务人已经按照约定和有关规定提供服务的，业主不得以未接受或者无需接受相关物业服务为由拒绝支付物业费。" }
 
 @[legal_source]
 def art948Source : SourceText :=
-  { provision := ⟨.registered "cn_03_001", "2020-05-28", ⟨948, 0⟩, "1"⟩
+  { provision := ⟨.registered "cn_03_001", "2020-05-28", .ordinary 948, "1"⟩
     quotation := "物业服务期限届满后，业主没有依法作出续聘或者另聘物业服务人的决定，物业服务人继续提供物业服务的，原物业服务合同继续有效，但是服务期限为不定期。" }
 
 @[legal_source]
 def art949DutySource : SourceText :=
-  { provision := ⟨.registered "cn_03_001", "2020-05-28", ⟨949, 0⟩, "1"⟩
+  { provision := ⟨.registered "cn_03_001", "2020-05-28", .ordinary 949, "1"⟩
     quotation := "物业服务合同终止的，原物业服务人应当在约定期限或者合理期限内退出物业服务区域，将物业服务用房、相关设施、物业服务所必需的相关资料等交还给业主委员会、决定自行管理的业主或者其指定的人，配合新物业服务人做好交接工作，并如实告知物业的使用和管理状况。" }
 
 @[legal_source]
 def art949BarSource : SourceText :=
-  { provision := ⟨.registered "cn_03_001", "2020-05-28", ⟨949, 0⟩, "2"⟩
+  { provision := ⟨.registered "cn_03_001", "2020-05-28", .ordinary 949, "2"⟩
     quotation := "原物业服务人违反前款规定的，不得请求业主支付物业服务合同终止后的物业费；造成业主损失的，应当赔偿损失。" }
 
 @[legal_source]
 def art950Source : SourceText :=
-  { provision := ⟨.registered "cn_03_001", "2020-05-28", ⟨950, 0⟩, "1"⟩
+  { provision := ⟨.registered "cn_03_001", "2020-05-28", .ordinary 950, "1"⟩
     quotation := "物业服务合同终止后，在业主或者业主大会选聘的新物业服务人或者决定自行管理的业主接管之前，原物业服务人应当继续处理物业服务事项，并可以请求业主支付该期间的物业费。" }
 
 /-- The source expressly uses the post-termination marker. Half-open intervals

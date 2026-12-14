@@ -692,32 +692,32 @@ theorem art1_candidates_not_current :
 @[legal_source]
 def art1Source : SourceText :=
   { provision := ⟨.pending "property_service_interp" "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释",
-      "2020-12-23", ⟨1, 0⟩, "1"⟩
+      "2020-12-23", .ordinary 1, "1"⟩
     quotation := "业主违反物业服务合同或者法律、法规、管理规约，实施妨碍物业服务与管理的行为，物业服务人请求业主承担停止侵害、排除妨碍、恢复原状等相应民事责任的，人民法院应予支持。" }
 
 @[legal_source]
 def art937ProviderSource : SourceText :=
-  { provision := ⟨.registered "cn_03_001", "2020-05-28", ⟨937, 0⟩, "2"⟩
+  { provision := ⟨.registered "cn_03_001", "2020-05-28", .ordinary 937, "2"⟩
     quotation := "物业服务人包括物业服务企业和其他管理人。" }
 
 @[legal_source]
 def art939BindingSource : SourceText :=
-  { provision := ⟨.registered "cn_03_001", "2020-05-28", ⟨939, 0⟩, "1"⟩
+  { provision := ⟨.registered "cn_03_001", "2020-05-28", .ordinary 939, "1"⟩
     quotation := "建设单位依法与物业服务人订立的前期物业服务合同，以及业主委员会与业主大会依法选聘的物业服务人订立的物业服务合同，对业主具有法律约束力。" }
 
 @[legal_source]
 def art179CombinationSource : SourceText :=
-  { provision := ⟨.registered "cn_03_001", "2020-05-28", ⟨179, 0⟩, "3"⟩
+  { provision := ⟨.registered "cn_03_001", "2020-05-28", .ordinary 179, "3"⟩
     quotation := "本条规定的承担民事责任的方式，可以单独适用，也可以合并适用。" }
 
 @[legal_source]
 def art942Source : SourceText :=
-  { provision := ⟨.registered "cn_03_001", "2020-05-28", ⟨942, 0⟩, "2"⟩
+  { provision := ⟨.registered "cn_03_001", "2020-05-28", .ordinary 942, "2"⟩
     quotation := "对物业服务区域内违反有关治安、环保、消防等法律法规的行为，物业服务人应当及时采取合理措施制止、向有关行政主管部门报告并协助处理。" }
 
 @[legal_source]
 def art1167Source : SourceText :=
-  { provision := ⟨.registered "cn_03_001", "2020-05-28", ⟨1167, 0⟩, "1"⟩
+  { provision := ⟨.registered "cn_03_001", "2020-05-28", .ordinary 1167, "1"⟩
     quotation := "侵权行为危及他人人身、财产安全的，被侵权人有权请求侵权人承担停止侵害、排除妨碍、消除危险等侵权责任。" }
 
 /-- S1：共同要件及违反依据的选择关系。 -/

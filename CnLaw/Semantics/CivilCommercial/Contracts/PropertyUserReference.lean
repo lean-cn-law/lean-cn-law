@@ -536,12 +536,12 @@ pending formal registration in the new law-source catalog.
 def article4Source : CnLaw.LawSource.SourceText :=
   ⟨⟨.pending "property_service_interp"
       "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释",
-    "2020-12-23", ⟨4, 0⟩, "1"⟩,
+    "2020-12-23", .ordinary 4, "1"⟩,
     "因物业的承租人、借用人或者其他物业使用人实施违反物业服务合同，以及法律、法规或者管理规约的行为引起的物业服务纠纷，人民法院可以参照关于业主的规定处理。"⟩
 
 @[legal_source]
 def article1Source : CnLaw.LawSource.SourceText :=
-  ⟨⟨article4Source.provision.law, "2020-12-23", ⟨1, 0⟩, "1"⟩,
+  ⟨⟨article4Source.provision.law, "2020-12-23", .ordinary 1, "1"⟩,
     "业主违反物业服务合同或者法律、法规、管理规约，实施妨碍物业服务与管理的行为，物业服务人请求业主承担停止侵害、排除妨碍、恢复原状等相应民事责任的，人民法院应予支持。"⟩
 
 /-- Article 4's three user categories; the owner is a separate comparator. -/

@@ -714,27 +714,27 @@ neither reading candidate is adopted by these associations.
 
 @[legal_source]
 def art2DefenseSource : SourceText where
-  provision := ⟨.pending "property_service_interp" "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释", "2020-12-23", ⟨2, 0⟩, "1"⟩
+  provision := ⟨.pending "property_service_interp" "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释", "2020-12-23", .ordinary 2, "1"⟩
   quotation := "物业服务人违反物业服务合同约定或者法律、法规、部门规章规定，擅自扩大收费范围、提高收费标准或者重复收费，业主以违规收费为由提出抗辩的，人民法院应予支持。"
 
 @[legal_source]
 def art2RefundSource : SourceText where
-  provision := ⟨.pending "property_service_interp" "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释", "2020-12-23", ⟨2, 0⟩, "2"⟩
+  provision := ⟨.pending "property_service_interp" "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释", "2020-12-23", .ordinary 2, "2"⟩
   quotation := "业主请求物业服务人退还其已经收取的违规费用的，人民法院应予支持。"
 
 @[legal_source]
 def art278MajorSource : SourceText where
-  provision := ⟨.registered "cn_03_001", "2020-05-28", ⟨278, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_03_001", "2020-05-28", .ordinary 278, "1.9"⟩
   quotation := "（九）有关共有和共同管理权利的其他重大事项。"
 
 @[legal_source]
 def art278VotingSource : SourceText where
-  provision := ⟨.registered "cn_03_001", "2020-05-28", ⟨278, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_03_001", "2020-05-28", .ordinary 278, "2"⟩
   quotation := "业主共同决定事项，应当由专有部分面积占比三分之二以上的业主且人数占比三分之二以上的业主参与表决。决定前款第六项至第八项规定的事项，应当经参与表决专有部分面积四分之三以上的业主且参与表决人数四分之三以上的业主同意。决定前款其他事项，应当经参与表决专有部分面积过半数的业主且参与表决人数过半数的业主同意。"
 
 @[legal_source]
 def art944PaymentSource : SourceText where
-  provision := ⟨.registered "cn_03_001", "2020-05-28", ⟨944, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_03_001", "2020-05-28", .ordinary 944, "1"⟩
   quotation := "业主应当按照约定向物业服务人支付物业费。物业服务人已经按照约定和有关规定提供服务的，业主不得以未接受或者无需接受相关物业服务为由拒绝支付物业费。"
 
 /-- The statutory list concerns conduct, not a finding of illegality by itself. -/

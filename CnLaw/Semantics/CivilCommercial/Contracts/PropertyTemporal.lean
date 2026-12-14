@@ -634,13 +634,13 @@ open CnLaw CnLaw.LawSource
 @[legal_source]
 def art5CommencementSource : SourceText where
   provision := ⟨.pending "property_service_interp"
-    "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释", "2020-12-23", ⟨5, 0⟩, "1"⟩
+    "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释", "2020-12-23", .ordinary 5, "1"⟩
   quotation := "本解释自2009年10月1日起施行。"
 
 @[legal_source]
 def art5ExclusionSource : SourceText where
   provision := ⟨.pending "property_service_interp"
-    "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释", "2020-12-23", ⟨5, 0⟩, "2"⟩
+    "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释", "2020-12-23", .ordinary 5, "2"⟩
   quotation := "本解释施行前已经终审，本解释施行后当事人申请再审或者按照审判监督程序决定再审的案件，不适用本解释。"
 
 -- Official 2009 text, former Article 13, not Article 5 of that edition.
@@ -649,13 +649,13 @@ def art5ExclusionSource : SourceText where
 @[legal_source]
 def formerArt13CommencementSource : SourceText where
   provision := ⟨.pending "property_service_interp"
-    "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释", "2009-04-20", ⟨13, 0⟩, "1"⟩
+    "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释", "2009-04-20", .ordinary 13, "1"⟩
   quotation := "本解释自2009年10月1日起施行。"
 
 @[legal_source]
 def formerArt13ExclusionSource : SourceText where
   provision := ⟨.pending "property_service_interp"
-    "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释", "2009-04-20", ⟨13, 0⟩, "2"⟩
+    "最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释", "2009-04-20", .ordinary 13, "2"⟩
   quotation := "本解释施行前已经终审，本解释施行后当事人申请再审或者按照审判监督程序决定再审的案件，不适用本解释。"
 
 -- The separate amending decision is identified by its real title and date.
@@ -665,7 +665,7 @@ def formerArt13ExclusionSource : SourceText where
 def amendmentCommencementSource : SourceText where
   provision := ⟨.pending "spc_2020_amendment_17"
     "最高人民法院关于修改《最高人民法院关于在民事审判工作中适用〈中华人民共和国工会法〉若干问题的解释》等二十七件民事类司法解释的决定",
-    "2020-12-23", ⟨0, 0⟩, "body"⟩
+    "2020-12-23", .ordinary 0, "body"⟩
   quotation := "本决定自2021年1月1日起施行。"
 
 -- The companion judicial interpretation has its own pending corpus key; no
@@ -673,12 +673,12 @@ def amendmentCommencementSource : SourceText where
 @[legal_source]
 def codeFinalitySource : SourceText where
   provision := ⟨.pending "civil_code_time_effect"
-    "最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定", "2020-12-14", ⟨5, 0⟩, "1"⟩
+    "最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定", "2020-12-14", .ordinary 5, "1"⟩
   quotation := "民法典施行前已经终审的案件，当事人申请再审或者按照审判监督程序决定再审的，不适用民法典的规定。"
 
 @[legal_source]
 def codeCommencementSource : SourceText where
-  provision := ⟨.registered "cn_03_001", "2020-05-28", ⟨1260, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_03_001", "2020-05-28", .ordinary 1260, "1"⟩
   quotation := "本法自2021年1月1日起施行。"
 
 -- These constructors are evidence states, derived calendar periods or review
