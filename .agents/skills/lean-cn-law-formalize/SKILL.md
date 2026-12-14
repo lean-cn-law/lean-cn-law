@@ -111,7 +111,7 @@ description: "Autonomous roadmap delivery for lean-cn-law. Choose an unblocked b
 
 #### C.2 公共主题、限定语与任职
 
-优先复用 `Shared.PublicAffairs`、`Shared.QuantityCriteria`、`Shared.Relations` 及 `Kernel.OfficeHolding`。事业主题相同不意味着权限或外延相同；大量、适当等开放数量不能自行指定阈值。记录限定修饰的对象及实际组合含义，互相关系核验双方，不把词项覆盖当作含义完整。具体职位从法源模型引用，实际任职、日期及行为授权分别核定。未决标准或事实交由法律形式化忠实度审阅，区别于法律漏洞筛查。只保留能检出实质错误的必要一般性质或回归，不按每个模型机械复制固定负例；详见开发指南的公共概念和诊断处理章节。
+优先复用 `Shared.PublicAffairs`、`Shared.QuantityCriteria`、`Shared.Relations`、`Shared.ActionManners` 及 `Kernel.OfficeHolding`。事业主题相同不意味着权限或外延相同；大量、适当等开放数量不能自行指定阈值。记录限定修饰的对象及实际组合含义，互相关系核验双方，不把词项覆盖当作含义完整。具体职位从法源模型引用，实际任职、日期及行为授权分别核定。未决标准或事实交由法律形式化忠实度审阅，区别于法律漏洞筛查。只保留能检出实质错误的必要一般性质或回归，不按每个模型机械复制固定负例；详见开发指南的公共概念和诊断处理章节。
 
 #### D. 文件组织和中文注释
 

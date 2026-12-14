@@ -150,6 +150,8 @@ The generator verifies that the registered evidence can be located in the origin
 - `Shared.Relations.assessRelation` checks both directions of a mutual relation for the same pair. One direction does not prove mutual performance or delegated power. Callers bind actual institutions, cases and evidence; an institution type alone is not instance evidence.
 - `Kernel.OfficeHolding` separates people, specific positions, tenure periods, confirmed holding evidence and authority for the requested act. Named offices belong to source-specific models. Missing, conflicting or unconfirmed records cannot authorize an act. Tenure and text validity are distinct.
 
+`Shared.ActionManners.ModifierRule` composes both degrees and manners. `DegreeRule` accepts a topic-scoped degree type and assessment; `MannerRule` represents manners. Quantitative degree criteria still use `QuantityCriteria`. An available nonnumeric-degree interface does not establish a real statutory witness for every term. Free, autonomous, independent, exemplary, close-contact and effort labels are not interchangeable. Callers supply the action-specific interpretation and assessment; missing rules do not default to freedom, and other action conditions remain in force.
+
 A qualifier's target and compositional effect must enter the model. Mapping a long phrase to a value that omits those meanings does not establish faithful modeling. Keep external facts, open standards and supported interpretive disagreement separate. This human review concerns fidelity of legal formalization, rather than whether the legislation itself contains a defect.
 
 ### NormVerify diagnostics, failures and false positives
