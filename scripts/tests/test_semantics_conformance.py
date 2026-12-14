@@ -70,6 +70,25 @@ class ConformanceTest(unittest.TestCase):
             return subprocess.run(["lean", str(driver)], cwd=ROOT, env=env,
                                   capture_output=True, text=True)
 
+    def test_normverify_deferral_is_compiled_request_not_approval(self):
+        source = """
+namespace DeferralDiscoveryFixture
+@[legal_model, norm_verify_defer "manual review required"] def requested : LegalModel Nat :=
+  ⟨{ source := ⟨⟨.registered "fixture", "v1", 96, "1"⟩, "fixture quotation"⟩,
+     methods := [.literal], conclusion := "fixture", scopeNote := "fixture" }, 1⟩
+@[legal_model] def ordinary : LegalModel Nat :=
+  ⟨{ source := ⟨⟨.registered "fixture", "v1", 97, "1"⟩, "ordinary quotation"⟩,
+     methods := [.literal], conclusion := "fixture", scopeNote := "fixture" }, 2⟩
+end DeferralDiscoveryFixture
+"""
+        result = self.audit(source, discover=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        rows = {r["declaration"].split(".")[-1]: r for r in
+                (json.loads(line) for line in result.stdout.splitlines() if line.startswith("{"))
+                if r.get("directModel")}
+        self.assertEqual(rows["requested"]["normDeferralRequest"], "manual review required")
+        self.assertIsNone(rows["ordinary"]["normDeferralRequest"])
+
     def test_article_identity_new_constructors_and_legacy_pair_gate(self):
         good = """
 namespace ArticleIdentityFixture

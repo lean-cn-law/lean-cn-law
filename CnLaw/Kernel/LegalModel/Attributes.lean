@@ -130,6 +130,27 @@ initialize projectionTag : TagAttribute ←
     unless (match info with | .defnInfo _ => true | _ => false) do
       throwError "@[norm_projection] requires a review descriptor definition: {decl}"
 
+/-- 申请暂缓独立规范对照，不修改法律模型或法源。
+仅有标记不产生豁免；核验入口须独立确认维护者已批准这个确切声明及修订。 -/
+syntax (name := norm_verify_defer) "norm_verify_defer " str : attr
+
+initialize normVerificationDeferralTag : ParametricAttribute String ←
+  registerParametricAttribute {
+    name := `norm_verify_defer
+    descr := "申请暂缓特定法律模型的 NormVerify 检查（不代表批准）"
+    getParam := fun decl stx => do
+      let info ← getConstInfo decl
+      unless (match info with | .defnInfo _ => info.type.isAppOf ``CnLaw.LegalModel | _ => false) do
+        throwError "@[norm_verify_defer] requires a direct LegalModel definition: {decl}"
+      match stx with
+      | `(attr| norm_verify_defer $reason:str) =>
+        let explanation := reason.getString
+        if explanation.trimAscii.isEmpty then
+          throwError "@[norm_verify_defer] requires a nonempty reason: {decl}"
+        return explanation
+      | _ => throwError "expected @[norm_verify_defer \"reason\"]"
+  }
+
 /-- 明确分类不承载具体法律判断的辅助定义，并保留人工可审阅的理由。
 不能用此标记将实质法律模型排除在法源及解释关联之外。 -/
 syntax (name := legal_auxiliary) "legal_auxiliary " str : attr

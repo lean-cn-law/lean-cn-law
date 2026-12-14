@@ -142,6 +142,11 @@ The optional `authority_evidence` on a `ParagraphRepeal` in `scripts/fetch_corpu
 
 The generator verifies that the registered evidence can be located in the original corpus. It checks the evidence digest against the same bytes it parses. It also checks the registered paragraph addresses, that the paragraph cites the target once, and that the complete sentence occurs on the paragraph's first line. The supported form is a complete “同时废止。” sentence whose subject is a single paragraph citation. Matching entries in `reports/skeleton_audit.json` include `repeal_authority` under `historical_ref_details`, with the corpus path, one-based line number, original sentence, and registered effective date. If any part of the authority file changes, the entry retains its original fields. Review the context again before updating the evidence digest.
 
+
+### Time-limited, independently approved NormVerify deferrals
+
+A contributor may request a temporary deferral on an exact `LegalModel` using `@[legal_model, norm_verify_defer "specific reason"]`, even where comparison evidence exists. This is not self-authorization. In an independently approved change, maintainers record the declaration, exact module SHA-256, pinned source SHA-256, matching reason, public review reference and expiry in `scripts/verification/normverify_deferrals.json`. PR CI reads approvals from its trusted comparison base, not its own proposed changes; approval expires on the stated date or if the reviewed file, reason or source digest changes. Only the specific comparison and its explicitly mapped source spans may be deferred. The ordinary architecture, binding, mappings and unrelated comparisons remain required. Reports continue to show actual diagnostics; an article with an approved deferral is not credited as complete. Link the review to the workflow in #1966.
+
 ## 2. Development Environment & Verification Pipeline
 
 - **Pinned Lean Toolchain**: See [`lean-toolchain`](../../lean-toolchain) (pure Lean 4 `v4.36.0`, no Mathlib; must stay UTF-8 without BOM and LF `\n`).

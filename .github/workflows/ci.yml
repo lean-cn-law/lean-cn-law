@@ -242,6 +242,10 @@ jobs:
         if: github.event_name == 'pull_request'
         run: python3 scripts/check_semantics_conformance.py --new-gate-transition-base "$(git rev-parse HEAD^1)"
 
+      - name: Require independent approval of explicit NormVerify deferrals on transition PRs
+        if: github.event_name == 'pull_request' && steps.normverify-transition.outputs.advisory == 'true'
+        run: python3 scripts/build_norm_verify.py --deferrals-base "$(git rev-parse HEAD^1)"
+
       - name: Require resolved typed Norm–Semantics projections in changed modules
         if: github.event_name == 'pull_request' && steps.normverify-transition.outputs.advisory != 'true'
         shell: bash

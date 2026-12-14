@@ -942,7 +942,8 @@ def verify_required_projections(registrations: dict, base: str) -> None:
     verifier_changed = bool(changed_paths & {
         "CnLawNormVerify/Adapter.lean", "CnLawNormVerify/Discovery.lean",
         "CnLaw/Kernel/OrganizationIdentity.lean", "CnLaw/Kernel/LegalModel.lean",
-        "scripts/generation/build_norm_verify.py", "scripts/norm_verify_registrations.json"})
+        "scripts/generation/build_norm_verify.py", "scripts/norm_verify_registrations.json",
+        "scripts/verification/normverify_deferrals.py", "scripts/verification/normverify_deferrals.json"})
     previous = baseline_projection_inventory(base)
     previous_text = baseline_projection_inventory(base, TEXT_MAPPING_INVENTORY_PREFIX)
     if verifier_changed:
@@ -979,7 +980,9 @@ def verify_required_projections(registrations: dict, base: str) -> None:
         raise SystemExit("Previously reviewed typed projection disappeared; preserve it or explicitly review its replacement")
     if verifier_changed:
         affected |= {row["owner"] for row in current}
-    required = select_required_projections(discovered, affected)
+    from verification.normverify_deferrals import approved_deferrals, select_non_deferred
+    approved = approved_deferrals(bindings, sources, ROOT, base, affected)
+    required = select_non_deferred(select_required_projections(discovered, affected), approved)
     if not required:
         print("Required NormVerify: no resolved explicit typed projections; missing review remains advisory")
         return
@@ -1312,11 +1315,14 @@ def summarize_article_conclusions(conclusions: list[dict], catalog: list[dict], 
             "observedConclusions":len(conclusions)}
 
 
-def report_article_coverage(bindings, discovered, sources, base, conclusions_output=None, selected_modules=None):
+def report_article_coverage(bindings, discovered, sources, base, conclusions_output=None, selected_modules=None, approved=None):
     from verification.check_semantics_conformance import changed_modules
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     changed = (set(selected_modules) if selected_modules is not None else
                set(changed_modules(base)) if base else {b["module"] for b in bindings})
+    from verification.normverify_deferrals import approved_deferrals, scoped_deferral_verdict
+    if approved is None:
+        approved = approved_deferrals(bindings, sources, ROOT, base or "HEAD")
     driver, modules, count = render_article_coverage(bindings, discovered, sources, changed, revision)
     if not count:
         print("COVERAGE: no uniquely reviewed snapshots for changed primary articles")
@@ -1375,6 +1381,9 @@ def report_article_coverage(bindings, discovered, sources, base, conclusions_out
                 "article":{"base":key[2],"extension":key[3]},"paragraph":finding["path"]},
                 "revision":revision,"subject":{"verificationFinding":{"findingId":finding_id,"relatedReadingId":None}}}
             print("REVIEW NORM EXTRACTION " + json.dumps({"reviewTarget":target,**finding},ensure_ascii=False))
+        verdict = scoped_deferral_verdict(verdict, units, [
+            (binding, approval) for binding, approval in approved.values()
+            if [binding[k] for k in ("law","edition","article","suffix")] == key])
         meta = national.get(key[0])
         current = bool(meta and source["sha256"] == meta["sha256"] and
                        source["statute"] == meta["module"] + ".statute" and
@@ -1407,13 +1416,15 @@ def complete_article_errors(previous: list[dict], current: list[dict], affected:
     for row in current:
         if not (set(row.get("owners",[])) & modified):
             continue
-        if row["status"] == "partial" and row.get("readableRecords") and row.get("definiteOmissions"):
+        omissions = [o for o in row.get("definiteOmissions", []) if o not in row.get("deferredOmissions", [])]
+        if row["status"] == "partial" and row.get("readableRecords") and omissions:
             failures[key(row)] = {"key":key(row),"reason":"definite omission",
                                   "mapped":row["mapped"],"material":row["material"],
-                                  "extracted":row["extracted"],"omissions":row["definiteOmissions"]}
+                                  "extracted":row["extracted"],"omissions":omissions}
     for row in previous:
-        if row.get("status") == "complete" and set(row.get("owners",[])) & affected:
-            if by_key.get(key(row),{}).get("status") != "complete":
+        if (row.get("status") == "complete" or row.get("preDeferralStatus") == "complete") and set(row.get("owners",[])) & affected:
+            if (by_key.get(key(row),{}).get("status") != "complete"
+                    and not by_key.get(key(row),{}).get("deferralCoversRegression")):
                 failures[key(row)] = {"key":key(row),"reason":"confirmed coverage regressed"}
     return list(failures.values())
 
@@ -1434,7 +1445,8 @@ def verify_complete_articles(registrations: dict, base: str) -> None:
     # owners, but do not make unrelated old partial articles newly required.
     if any(p.startswith(("CnLaw/Kernel/","CnLawNormVerify/","CnLawNational/","corpus/")) or
            p in {"scripts/generation/build_norm_verify.py","scripts/verification/check_semantics_conformance.py",
-                 "scripts/norm_verify_registrations.json","reports/national_300_skeleton_index.json"}
+                 "scripts/norm_verify_registrations.json","reports/national_300_skeleton_index.json",
+                 "scripts/verification/normverify_deferrals.py","scripts/verification/normverify_deferrals.json"}
            for p in paths):
         affected |= {owner for row in previous if row["status"] == "complete"
                      for owner in row.get("owners",[])}
@@ -1446,9 +1458,11 @@ def verify_complete_articles(registrations: dict, base: str) -> None:
     sources = registered_sources(registrations)
     bindings = discover_bindings(registrations,extra_modules=sorted(modules))
     discovered = resolve_discovered(bindings,sources,registrations)
+    from verification.normverify_deferrals import approved_deferrals
+    approved = approved_deferrals(bindings, sources, ROOT, base, affected)
     with tempfile.TemporaryDirectory() as tmp:
         output = Path(tmp)/"ArticleConclusions.json"
-        report_article_coverage(bindings,discovered,sources,base,output,selected_modules=modules)
+        report_article_coverage(bindings,discovered,sources,base,output,selected_modules=modules,approved=approved)
         current = json.loads(output.read_text(encoding="utf-8"))["articles"]
     for row in current:
         if row["status"] != "complete" and not row.get("definiteOmissions"):
@@ -1462,9 +1476,22 @@ def verify_complete_articles(registrations: dict, base: str) -> None:
     print(f"Required complete article coverage: {len(current)} examined article/version groups; no definite gaps")
 
 
+def verify_deferral_requests(registrations: dict, base: str) -> None:
+    """Transition PRs still require independent approval for new explicit requests."""
+    from verification.check_semantics_conformance import changed_modules
+    from verification.normverify_deferrals import approved_deferrals
+    modules = changed_modules(base)
+    if not modules:
+        return
+    registrations = with_validity_snapshots(registrations)
+    bindings = discover_bindings(registrations, extra_modules=modules)
+    approved_deferrals(bindings, registered_sources(registrations), ROOT, base, set(modules))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="check generated files without writing")
+    parser.add_argument("--deferrals-base", help="enforce explicit deferral approval on transition PRs")
     parser.add_argument("--required-base", help="require resolved typed projections of changed Semantics modules only")
     parser.add_argument("--require-complete-base", help="require complete article coverage when source and readable Norm are available")
     parser.add_argument("--coverage-base", help="with --report, list actual extracted-record coverage for changed primary articles")
@@ -1475,7 +1502,7 @@ def main() -> None:
 
     args = parser.parse_args()
     if args.conclusions_fresh:
-        if any((args.report,args.check,args.prune,args.required_base,args.require_complete_base,args.coverage_base,args.conclusions_output)):
+        if any((args.report,args.check,args.prune,args.deferrals_base,args.required_base,args.require_complete_base,args.coverage_base,args.conclusions_output)):
             parser.error("--conclusions-fresh is a standalone metadata check")
         raise SystemExit(0 if conclusions_fresh(Path(args.conclusions_fresh)) else 1)
     if args.conclusions_output and not args.report:
@@ -1485,6 +1512,11 @@ def main() -> None:
     if args.check and args.prune:
         parser.error("--check and --prune are mutually exclusive")
     registrations = json.loads(REGISTRATIONS.read_text(encoding="utf-8"))
+    if args.deferrals_base:
+        if any((args.report,args.check,args.prune,args.required_base,args.require_complete_base)):
+            parser.error("--deferrals-base is a separate verification mode")
+        verify_deferral_requests(registrations,args.deferrals_base)
+        return
     if args.require_complete_base:
         if args.report or args.check or args.prune or args.required_base:
             parser.error("--require-complete-base is a separate verification mode")
