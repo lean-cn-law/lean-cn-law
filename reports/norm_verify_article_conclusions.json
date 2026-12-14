@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "5d20a66caae1a1609f1044340dfb9a68d3e3e54b",
-  "inputFingerprint": "ed2d15ac4ea3df3ea9796f69e8de4cd36b8a1ff3a272afd5864c499278b96abf",
+  "revision": "f586de9b5a97eee48e90ed2a34c0364048572f8d",
+  "inputFingerprint": "9dc8a8abea925dace89a6627b2587ca018c6ab6a629bffed6d70258d84b4a91b",
   "selection": "discovered",
   "articles": [
     {
@@ -319,7 +319,7 @@
       "status": "partial",
       "material": 157,
       "mapped": 104,
-      "extracted": 157,
+      "extracted": 90,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
@@ -366,7 +366,33 @@
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 27,
+          "text": "地方各级人民代表大会分别选举并且有权罢免本级人民政府的"
+        },
+        {
+          "start": 70,
+          "end": 93,
+          "text": "县级以上的地方各级人民代表大会选举并且有权罢免"
+        },
+        {
+          "start": 111,
+          "end": 112,
+          "text": "和"
+        },
+        {
+          "start": 123,
+          "end": 137,
+          "text": "选出或者罢免人民检察院检察长"
+        },
+        {
+          "start": 138,
+          "end": 140,
+          "text": "须报"
+        }
+      ],
       "uncheckedRecords": []
     },
     {
@@ -512,6 +538,28 @@
     {
       "law": "cn_01_001",
       "edition": "2018-03-11",
+      "article": 104,
+      "suffix": 0,
+      "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.StandingCommitteePowers"
+      ],
+      "status": "complete",
+      "material": 156,
+      "mapped": 156,
+      "extracted": 156,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_01_001",
+      "edition": "2018-03-11",
       "article": 105,
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
@@ -547,6 +595,50 @@
       "material": 27,
       "mapped": 27,
       "extracted": 27,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_01_001",
+      "edition": "2018-03-11",
+      "article": 107,
+      "suffix": 0,
+      "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentFunctions"
+      ],
+      "status": "complete",
+      "material": 171,
+      "mapped": 171,
+      "extracted": 171,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_01_001",
+      "edition": "2018-03-11",
+      "article": 108,
+      "suffix": 0,
+      "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentLeadership"
+      ],
+      "status": "complete",
+      "material": 61,
+      "mapped": 61,
+      "extracted": 61,
       "readableRecords": true,
       "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
@@ -627,6 +719,34 @@
     {
       "law": "cn_01_001",
       "edition": "2018-03-11",
+      "article": 110,
+      "suffix": 0,
+      "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentAccountability"
+      ],
+      "status": "partial",
+      "material": 129,
+      "mapped": 129,
+      "extracted": 112,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 111,
+          "end": 128,
+          "text": "都是国务院统一领导下的国家行政机关"
+        }
+      ],
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_01_001",
+      "edition": "2018-03-11",
       "article": 111,
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
@@ -638,7 +758,7 @@
       "status": "partial",
       "material": 165,
       "mapped": 86,
-      "extracted": 165,
+      "extracted": 86,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
@@ -736,7 +856,53 @@
       ],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 28,
+          "text": "城市和农村按居民居住地区设立的居民委员会或者村民委员会是"
+        },
+        {
+          "start": 38,
+          "end": 43,
+          "text": "居民委员会"
+        },
+        {
+          "start": 44,
+          "end": 50,
+          "text": "村民委员会的"
+        },
+        {
+          "start": 56,
+          "end": 64,
+          "text": "和委员由居民选举"
+        },
+        {
+          "start": 65,
+          "end": 70,
+          "text": "居民委员会"
+        },
+        {
+          "start": 71,
+          "end": 77,
+          "text": "村民委员会同"
+        },
+        {
+          "start": 81,
+          "end": 91,
+          "text": "的相互关系由法律规定"
+        },
+        {
+          "start": 93,
+          "end": 98,
+          "text": "居民委员会"
+        },
+        {
+          "start": 99,
+          "end": 105,
+          "text": "村民委员会设"
+        }
+      ],
       "uncheckedRecords": []
     },
     {
@@ -774,7 +940,7 @@
       "status": "partial",
       "material": 102,
       "mapped": 5,
-      "extracted": 46,
+      "extracted": 5,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
@@ -857,6 +1023,26 @@
           "start": 35,
           "end": 60,
           "text": "其他居住在本行政区域内的民族也应当有适当名额的代表"
+        },
+        {
+          "start": 62,
+          "end": 65,
+          "text": "自治区"
+        },
+        {
+          "start": 66,
+          "end": 69,
+          "text": "自治州"
+        },
+        {
+          "start": 70,
+          "end": 103,
+          "text": "自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任"
+        },
+        {
+          "start": 105,
+          "end": 107,
+          "text": "或者"
         }
       ],
       "uncheckedRecords": [
@@ -879,7 +1065,7 @@
       "status": "partial",
       "material": 30,
       "mapped": 15,
-      "extracted": 30,
+      "extracted": 15,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
@@ -891,7 +1077,13 @@
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 17,
+          "end": 32,
+          "text": "由实行区域自治的民族的公民担任"
+        }
+      ],
       "uncheckedRecords": []
     },
     {
@@ -907,7 +1099,7 @@
       "status": "partial",
       "material": 84,
       "mapped": 70,
-      "extracted": 84,
+      "extracted": 70,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
@@ -929,7 +1121,23 @@
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 3,
+          "text": "自治区"
+        },
+        {
+          "start": 4,
+          "end": 7,
+          "text": "自治州"
+        },
+        {
+          "start": 8,
+          "end": 16,
+          "text": "自治县的自治机关"
+        }
+      ],
       "uncheckedRecords": []
     },
     {
@@ -945,7 +1153,7 @@
       "status": "partial",
       "material": 132,
       "mapped": 60,
-      "extracted": 132,
+      "extracted": 60,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
@@ -1013,7 +1221,38 @@
       ],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 24,
+          "text": "民族自治地方的人民代表大会有权依照当地民族的政治"
+        },
+        {
+          "start": 25,
+          "end": 33,
+          "text": "经济和文化的特点"
+        },
+        {
+          "start": 34,
+          "end": 45,
+          "text": "制定自治条例和单行条例"
+        },
+        {
+          "start": 46,
+          "end": 59,
+          "text": "自治区的自治条例和单行条例"
+        },
+        {
+          "start": 80,
+          "end": 83,
+          "text": "自治州"
+        },
+        {
+          "start": 84,
+          "end": 97,
+          "text": "自治县的自治条例和单行条例"
+        }
+      ],
       "uncheckedRecords": []
     },
     {
@@ -1029,7 +1268,7 @@
       "status": "partial",
       "material": 67,
       "mapped": 17,
-      "extracted": 67,
+      "extracted": 17,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
@@ -1051,7 +1290,23 @@
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 12,
+          "text": "民族自治地方的自治机关有"
+        },
+        {
+          "start": 23,
+          "end": 46,
+          "text": "凡是依照国家财政体制属于民族自治地方的财政收入"
+        },
+        {
+          "start": 47,
+          "end": 62,
+          "text": "都应当由民族自治地方的自治机关"
+        }
+      ],
       "uncheckedRecords": []
     },
     {
@@ -1067,7 +1322,7 @@
       "status": "partial",
       "material": 71,
       "mapped": 29,
-      "extracted": 71,
+      "extracted": 29,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
@@ -1094,7 +1349,28 @@
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 20,
+          "text": "民族自治地方的自治机关在国家计划的指导下"
+        },
+        {
+          "start": 41,
+          "end": 54,
+          "text": "国家在民族自治地方开发资源"
+        },
+        {
+          "start": 55,
+          "end": 62,
+          "text": "建设企业的时候"
+        },
+        {
+          "start": 63,
+          "end": 65,
+          "text": "应当"
+        }
+      ],
       "uncheckedRecords": []
     },
     {
@@ -1110,7 +1386,7 @@
       "status": "partial",
       "material": 53,
       "mapped": 33,
-      "extracted": 53,
+      "extracted": 33,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
@@ -1122,7 +1398,13 @@
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 20,
+          "text": "民族自治地方的自治机关自主地管理本地方的"
+        }
+      ],
       "uncheckedRecords": []
     },
     {
@@ -1138,7 +1420,7 @@
       "status": "partial",
       "material": 52,
       "mapped": 4,
-      "extracted": 52,
+      "extracted": 4,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
@@ -1160,7 +1442,23 @@
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 28,
+          "text": "民族自治地方的自治机关依照国家的军事制度和当地的实际需要"
+        },
+        {
+          "start": 29,
+          "end": 35,
+          "text": "经国务院批准"
+        },
+        {
+          "start": 36,
+          "end": 50,
+          "text": "可以组织本地方维护社会治安的"
+        }
+      ],
       "uncheckedRecords": []
     },
     {
@@ -1241,7 +1539,7 @@
       "status": "partial",
       "material": 69,
       "mapped": 23,
-      "extracted": 69,
+      "extracted": 23,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
@@ -1268,7 +1566,28 @@
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 3,
+          "text": "国家从"
+        },
+        {
+          "start": 14,
+          "end": 36,
+          "text": "帮助各少数民族加速发展经济建设和文化建设事业"
+        },
+        {
+          "start": 38,
+          "end": 58,
+          "text": "国家帮助民族自治地方从当地民族中大量培养"
+        },
+        {
+          "start": 69,
+          "end": 70,
+          "text": "和"
+        }
+      ],
       "uncheckedRecords": []
     },
     {
@@ -1308,7 +1627,7 @@
       "status": "partial",
       "material": 112,
       "mapped": 33,
-      "extracted": 41,
+      "extracted": 17,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
@@ -1368,6 +1687,11 @@
           "text": "中华人民共和国设立国家监察委员会和地方各级监察委员会"
         },
         {
+          "start": 28,
+          "end": 40,
+          "text": "监察委员会由下列人员组成"
+        },
+        {
           "start": 61,
           "end": 87,
           "text": "监察委员会主任每届任期同本级人民代表大会每届任期相同"
@@ -1376,6 +1700,21 @@
           "start": 88,
           "end": 107,
           "text": "国家监察委员会主任连续任职不得超过两届"
+        },
+        {
+          "start": 109,
+          "end": 115,
+          "text": "监察委员会的"
+        },
+        {
+          "start": 117,
+          "end": 118,
+          "text": "和"
+        },
+        {
+          "start": 120,
+          "end": 125,
+          "text": "由法律规定"
         }
       ],
       "uncheckedRecords": [
@@ -1548,7 +1887,7 @@
       "status": "partial",
       "material": 74,
       "mapped": 30,
-      "extracted": 74,
+      "extracted": 30,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
@@ -1585,7 +1924,38 @@
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 18,
+          "text": "监察委员会依照法律规定独立行使监察权"
+        },
+        {
+          "start": 19,
+          "end": 21,
+          "text": "不受"
+        },
+        {
+          "start": 30,
+          "end": 31,
+          "text": "和"
+        },
+        {
+          "start": 33,
+          "end": 36,
+          "text": "的干涉"
+        },
+        {
+          "start": 38,
+          "end": 55,
+          "text": "监察机关办理职务违法和职务犯罪案件"
+        },
+        {
+          "start": 56,
+          "end": 59,
+          "text": "应当与"
+        }
+      ],
       "uncheckedRecords": []
     },
     {
@@ -1624,7 +1994,7 @@
       "status": "partial",
       "material": 84,
       "mapped": 20,
-      "extracted": 12,
+      "extracted": 2,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
@@ -1692,6 +2062,16 @@
           "start": 66,
           "end": 76,
           "text": "连续任职不得超过两届"
+        },
+        {
+          "start": 78,
+          "end": 83,
+          "text": "人民法院的"
+        },
+        {
+          "start": 85,
+          "end": 90,
+          "text": "由法律规定"
         }
       ],
       "uncheckedRecords": [
@@ -1708,6 +2088,28 @@
     {
       "law": "cn_01_001",
       "edition": "2018-03-11",
+      "article": 130,
+      "suffix": 0,
+      "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures"
+      ],
+      "status": "complete",
+      "material": 34,
+      "mapped": 34,
+      "extracted": 34,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_01_001",
+      "edition": "2018-03-11",
       "article": 131,
       "suffix": 0,
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
@@ -1718,7 +2120,7 @@
       "status": "partial",
       "material": 33,
       "mapped": 10,
-      "extracted": 33,
+      "extracted": 10,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
@@ -1745,7 +2147,28 @@
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 17,
+          "text": "人民法院依照法律规定独立行使审判权"
+        },
+        {
+          "start": 18,
+          "end": 20,
+          "text": "不受"
+        },
+        {
+          "start": 29,
+          "end": 30,
+          "text": "和"
+        },
+        {
+          "start": 32,
+          "end": 35,
+          "text": "的干涉"
+        }
+      ],
       "uncheckedRecords": []
     },
     {
@@ -1922,7 +2345,7 @@
       "status": "partial",
       "material": 91,
       "mapped": 23,
-      "extracted": 13,
+      "extracted": 2,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
@@ -1995,6 +2418,16 @@
           "start": 72,
           "end": 82,
           "text": "连续任职不得超过两届"
+        },
+        {
+          "start": 84,
+          "end": 90,
+          "text": "人民检察院的"
+        },
+        {
+          "start": 92,
+          "end": 97,
+          "text": "由法律规定"
         }
       ],
       "uncheckedRecords": [
@@ -2025,7 +2458,7 @@
       "status": "partial",
       "material": 34,
       "mapped": 10,
-      "extracted": 16,
+      "extracted": 10,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
@@ -2063,6 +2496,21 @@
           "start": 0,
           "end": 18,
           "text": "人民检察院依照法律规定独立行使检察权"
+        },
+        {
+          "start": 19,
+          "end": 21,
+          "text": "不受"
+        },
+        {
+          "start": 30,
+          "end": 31,
+          "text": "和"
+        },
+        {
+          "start": 33,
+          "end": 36,
+          "text": "的干涉"
         }
       ],
       "uncheckedRecords": [
@@ -2217,6 +2665,60 @@
         {
           "path": "1",
           "quote": "地方各级人民检察院对产生它的国家权力机关和上级人民检察院负责。"
+        }
+      ]
+    },
+    {
+      "law": "cn_01_001",
+      "edition": "2018-03-11",
+      "article": 139,
+      "suffix": 0,
+      "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures"
+      ],
+      "status": "partial",
+      "material": 128,
+      "mapped": 104,
+      "extracted": 92,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 108,
+          "end": 109,
+          "text": "和"
+        },
+        {
+          "start": 113,
+          "end": 136,
+          "text": "应当根据实际需要使用当地通用的一种或者几种文字"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 98,
+          "end": 101,
+          "text": "起诉书"
+        },
+        {
+          "start": 102,
+          "end": 105,
+          "text": "判决书"
+        },
+        {
+          "start": 106,
+          "end": 136,
+          "text": "布告和其他文书应当根据实际需要使用当地通用的一种或者几种文字"
+        }
+      ],
+      "uncheckedRecords": [
+        {
+          "path": "2",
+          "quote": "起诉书、判决书、布告和其他文书应当根据实际需要使用当地通用的一种或者几种文字。"
         }
       ]
     },
@@ -3435,7 +3937,7 @@
       "status": "partial",
       "material": 350,
       "mapped": 124,
-      "extracted": 119,
+      "extracted": 108,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
@@ -3833,6 +4335,36 @@
           "start": 248,
           "end": 260,
           "text": "选举最高人民检察院检察长"
+        },
+        {
+          "start": 263,
+          "end": 264,
+          "text": "十"
+        },
+        {
+          "start": 294,
+          "end": 296,
+          "text": "十一"
+        },
+        {
+          "start": 320,
+          "end": 322,
+          "text": "十二"
+        },
+        {
+          "start": 351,
+          "end": 353,
+          "text": "十三"
+        },
+        {
+          "start": 371,
+          "end": 373,
+          "text": "十四"
+        },
+        {
+          "start": 391,
+          "end": 393,
+          "text": "十五"
         },
         {
           "start": 407,
@@ -4549,7 +5081,7 @@
       "status": "partial",
       "material": 708,
       "mapped": 286,
-      "extracted": 23,
+      "extracted": 13,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
@@ -5238,6 +5770,16 @@
           "start": 597,
           "end": 608,
           "text": "决定驻外全权代表的任免"
+        },
+        {
+          "start": 611,
+          "end": 613,
+          "text": "十五"
+        },
+        {
+          "start": 614,
+          "end": 622,
+          "text": "决定同外国缔结的"
         },
         {
           "start": 638,
@@ -8345,7 +8887,7 @@
       "status": "partial",
       "material": 89,
       "mapped": 14,
-      "extracted": 14,
+      "extracted": 0,
       "readableRecords": true,
       "unmappedSourceSpans": [
         {
@@ -8418,6 +8960,11 @@
           "start": 0,
           "end": 22,
           "text": "中华人民共和国中央军事委员会领导全国武装力量"
+        },
+        {
+          "start": 24,
+          "end": 38,
+          "text": "中央军事委员会由下列人员组成"
         },
         {
           "start": 40,
@@ -9013,8 +9560,8 @@
     }
   ],
   "summary": {
-    "covered": 14,
+    "covered": 18,
     "total": 23249,
-    "observedConclusions": 90
+    "observedConclusions": 96
   }
 }
