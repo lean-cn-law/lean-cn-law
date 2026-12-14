@@ -147,7 +147,7 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",3,0,"3","国家行政机关、监察机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"],"spans":[[0,6],[7,11],[12,16],[17,21]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",65,0,"8","全国人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists"],"spans":[[22,28],[29,33],[34,38],[39,43]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",65,0,"8","全国人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists"],"spans":[[0,46]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.6","（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists"],"spans":[[5,8],[9,16],[17,24],[25,31],[32,39]],"unmappedClauses":[]}
 
@@ -188,6 +188,22 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",62,0,"1.4","（四）选举中华人民共和国主席、副主席；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel"],"spans":[[5,18]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",65,0,"2","委员长，"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm"],"spans":[[0,4]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",65,0,"6","全国人民代表大会常务委员会组成人员中，应当有适当名额的少数民族代表。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm"],"spans":[[0,33]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",65,0,"1","全国人民代表大会常务委员会由下列人员组成："],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm"],"spans":[[0,20]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",65,0,"5","委员若干人。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm"],"spans":[[0,5]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",65,0,"7","全国人民代表大会选举并有权罢免全国人民代表大会常务委员会的组成人员。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm"],"spans":[[0,33]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",66,0,"2","委员长、副委员长连续任职不得超过两届。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm"],"spans":[[0,18]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",66,0,"1","全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同，它行使职权到下届全国人民代表大会选出新的常务委员会为止。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm"],"spans":[[0,32],[33,60]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",65,0,"3","副委员长若干人，"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm"],"spans":[[0,7]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",65,0,"4","秘书长，"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm"],"spans":[[0,3]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",94,0,"1","中央军事委员会主席对全国人民代表大会和全国人民代表大会常务委员会负责。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission"],"spans":[[0,34]],"unmappedClauses":[]}
 
@@ -3945,6 +3961,14 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.localCongressNames
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists","key":["cn_01_001","2018-03-11",65,0,"8","全国人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。","List CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityBinding
+    CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityProjection
+    NormSemanticsPilot.constitution)
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityBindingReview
     CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityBinding
@@ -4132,9 +4156,81 @@ end
     CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeOfficeTypeModel
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm","key":["cn_01_001","2018-03-11",65,0,"6","全国人民代表大会常务委员会组成人员中，应当有适当名额的少数民族代表。","List (CnLaw.Organization.OrgId × CnLaw.Semantics.Constitution.Congress.RepresentationStandard)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StandingCommitteeTerm.minorityRepresentation
+    CnLaw.Semantics.Constitution.StandingCommitteeTerm.minorityRepresentationProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm","key":["cn_01_001","2018-03-11",65,0,"1","全国人民代表大会常务委员会由下列人员组成：","List CnLaw.Organization.OrgId","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeComposition
+    CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeCompositionProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm","key":["cn_01_001","2018-03-11",65,0,"5","委员若干人。","List (CnLaw.Semantics.Constitution.StandingCommitteeTerm.Office × Option Nat)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StandingCommitteeTerm.memberSeat
+    CnLaw.Semantics.Constitution.StandingCommitteeTerm.memberSeatProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm","key":["cn_01_001","2018-03-11",65,0,"7","全国人民代表大会选举并有权罢免全国人民代表大会常务委员会的组成人员。","List (CnLaw.Organization.OrgId × CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgId)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeElectionRelation
+    CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeElectionRelationProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm","key":["cn_01_001","2018-03-11",65,0,"2","委员长，","List (CnLaw.Semantics.Constitution.StandingCommitteeTerm.Office × Option Nat)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StandingCommitteeTerm.chairSeat
+    CnLaw.Semantics.Constitution.StandingCommitteeTerm.chairSeatProjection
+    NormSemanticsPilot.constitution)
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeTermModelBindingReview
     CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeTermModelBinding
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm","key":["cn_01_001","2018-03-11",66,0,"1","全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同，它行使职权到下届全国人民代表大会选出新的常务委员会为止。","List CnLaw.Semantics.Constitution.StandingCommitteeTerm.TermRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeTermRules
+    CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeTermRulesProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm","key":["cn_01_001","2018-03-11",65,0,"3","副委员长若干人，","List (CnLaw.Semantics.Constitution.StandingCommitteeTerm.Office × Option Nat)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StandingCommitteeTerm.viceChairSeat
+    CnLaw.Semantics.Constitution.StandingCommitteeTerm.viceChairSeatProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm","key":["cn_01_001","2018-03-11",65,0,"4","秘书长，","List (CnLaw.Semantics.Constitution.StandingCommitteeTerm.Office × Option Nat)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StandingCommitteeTerm.secretaryGeneralSeat
+    CnLaw.Semantics.Constitution.StandingCommitteeTerm.secretaryGeneralSeatProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm","key":["cn_01_001","2018-03-11",66,0,"2","委员长、副委员长连续任职不得超过两届。","List (CnLaw.Semantics.Constitution.StandingCommitteeTerm.Office × Nat)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeTermLimit
+    CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeTermLimitProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission","key":["cn_01_001","2018-03-11",93,0,"1","中华人民共和国中央军事委员会领导全国武装力量。","List CnLaw.Organization.OrgId","enumeration"]}

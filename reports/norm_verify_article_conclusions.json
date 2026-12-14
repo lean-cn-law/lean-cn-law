@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "f1d32ea6e1989c9302a7818d65e3040f913defaf",
-  "inputFingerprint": "57adeec6b847224fdcde2f8ba9b2dafa0e126a835c5176e8e3c7b43b655f9a78",
+  "revision": "7c195da803d72df1f2aae8914b1251ec668acee8",
+  "inputFingerprint": "85972245088ef5dbe3e285110ab11cb8d22244401dfaf08cec88b255b132deda",
   "selection": "discovered",
   "articles": [
     {
@@ -3369,188 +3369,17 @@
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists",
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 147,
-      "mapped": 21,
-      "extracted": 0,
+      "mapped": 147,
+      "extracted": 147,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 20,
-          "text": "全国人民代表大会常务委员会由下列人员组成"
-        },
-        {
-          "start": 27,
-          "end": 34,
-          "text": "副委员长若干人"
-        },
-        {
-          "start": 36,
-          "end": 39,
-          "text": "秘书长"
-        },
-        {
-          "start": 41,
-          "end": 46,
-          "text": "委员若干人"
-        },
-        {
-          "start": 48,
-          "end": 66,
-          "text": "全国人民代表大会常务委员会组成人员中"
-        },
-        {
-          "start": 67,
-          "end": 81,
-          "text": "应当有适当名额的少数民族代表"
-        },
-        {
-          "start": 83,
-          "end": 116,
-          "text": "全国人民代表大会选举并有权罢免全国人民代表大会常务委员会的组成人员"
-        },
-        {
-          "start": 118,
-          "end": 140,
-          "text": "全国人民代表大会常务委员会的组成人员不得担任"
-        },
-        {
-          "start": 156,
-          "end": 157,
-          "text": "和"
-        },
-        {
-          "start": 161,
-          "end": 164,
-          "text": "的职务"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "全国人民代表大会常务委员会由下列人员组成：",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "3",
-          "quote": "副委员长若干人，",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "4",
-          "quote": "秘书长，",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "5",
-          "quote": "委员若干人。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "6",
-          "quote": "全国人民代表大会常务委员会组成人员中，应当有适当名额的少数民族代表。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "7",
-          "quote": "全国人民代表大会选举并有权罢免全国人民代表大会常务委员会的组成人员。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 20,
-          "text": "全国人民代表大会常务委员会由下列人员组成"
-        },
-        {
-          "start": 22,
-          "end": 25,
-          "text": "委员长"
-        },
-        {
-          "start": 27,
-          "end": 34,
-          "text": "副委员长若干人"
-        },
-        {
-          "start": 36,
-          "end": 39,
-          "text": "秘书长"
-        },
-        {
-          "start": 41,
-          "end": 46,
-          "text": "委员若干人"
-        },
-        {
-          "start": 48,
-          "end": 66,
-          "text": "全国人民代表大会常务委员会组成人员中"
-        },
-        {
-          "start": 67,
-          "end": 81,
-          "text": "应当有适当名额的少数民族代表"
-        },
-        {
-          "start": 83,
-          "end": 116,
-          "text": "全国人民代表大会选举并有权罢免全国人民代表大会常务委员会的组成人员"
-        },
-        {
-          "start": 118,
-          "end": 146,
-          "text": "全国人民代表大会常务委员会的组成人员不得担任国家行政机关"
-        },
-        {
-          "start": 147,
-          "end": 151,
-          "text": "监察机关"
-        },
-        {
-          "start": 152,
-          "end": 164,
-          "text": "审判机关和检察机关的职务"
-        }
-      ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "全国人民代表大会常务委员会由下列人员组成："
-        },
-        {
-          "path": "2",
-          "quote": "委员长，"
-        },
-        {
-          "path": "3",
-          "quote": "副委员长若干人，"
-        },
-        {
-          "path": "4",
-          "quote": "秘书长，"
-        },
-        {
-          "path": "5",
-          "quote": "委员若干人。"
-        },
-        {
-          "path": "6",
-          "quote": "全国人民代表大会常务委员会组成人员中，应当有适当名额的少数民族代表。"
-        },
-        {
-          "path": "7",
-          "quote": "全国人民代表大会选举并有权罢免全国人民代表大会常务委员会的组成人员。"
-        },
-        {
-          "path": "8",
-          "quote": "全国人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。"
-        }
-      ]
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -3562,79 +3391,17 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 76,
-      "mapped": 0,
-      "extracted": 0,
+      "mapped": 76,
+      "extracted": 76,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 32,
-          "text": "全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同"
-        },
-        {
-          "start": 33,
-          "end": 60,
-          "text": "它行使职权到下届全国人民代表大会选出新的常务委员会为止"
-        },
-        {
-          "start": 62,
-          "end": 65,
-          "text": "委员长"
-        },
-        {
-          "start": 66,
-          "end": 80,
-          "text": "副委员长连续任职不得超过两届"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同，它行使职权到下届全国人民代表大会选出新的常务委员会为止。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "2",
-          "quote": "委员长、副委员长连续任职不得超过两届。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 32,
-          "text": "全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同"
-        },
-        {
-          "start": 33,
-          "end": 60,
-          "text": "它行使职权到下届全国人民代表大会选出新的常务委员会为止"
-        },
-        {
-          "start": 62,
-          "end": 65,
-          "text": "委员长"
-        },
-        {
-          "start": 66,
-          "end": 80,
-          "text": "副委员长连续任职不得超过两届"
-        }
-      ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同，它行使职权到下届全国人民代表大会选出新的常务委员会为止。"
-        },
-        {
-          "path": "2",
-          "quote": "委员长、副委员长连续任职不得超过两届。"
-        }
-      ]
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -5912,7 +5679,7 @@
     }
   ],
   "summary": {
-    "covered": 51,
+    "covered": 53,
     "total": 23249,
     "observedConclusions": 96
   }
