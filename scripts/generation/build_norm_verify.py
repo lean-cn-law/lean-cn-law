@@ -1046,10 +1046,22 @@ def full_article_conclusion(units: dict[str,str], mappings: list[dict], records:
             extracted |= positions(record["path"],record["quote"],[[0,len(record["quote"])]])
     complete = bool(material and records and all(r["verified"] for r in records)
                     and material <= mapped and material <= extracted)
+    def gaps(positions):
+        runs = []
+        for i in sorted(positions):
+            if runs and runs[-1][1] == i:
+                runs[-1][1] += 1
+            else:
+                runs.append([i,i+1])
+        return [{"start":a,"end":b,"text":whole[a:b]} for a,b in runs]
     return {"status":"complete" if complete else "partial",
             "material":len(material),"mapped":len(material & mapped),
             "extracted":len(material & extracted),
-            "readableRecords":bool(records and all(r["quote"] for r in records))}
+            "readableRecords":bool(records and all(r["quote"] for r in records)),
+            "unmappedSourceSpans":gaps(material-mapped),
+            "unverifiedSourceSpans":gaps(material-extracted),
+            "uncheckedRecords":[{"path":r["path"],"quote":r["quote"]}
+                                for r in records if not r["verified"]]}
 
 
 def independently_pinned_units(source: dict, article: int, suffix: int) -> dict[str,str]:
