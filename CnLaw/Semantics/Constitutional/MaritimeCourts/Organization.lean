@@ -24,43 +24,43 @@ open CnLaw CnLaw.Organization
 /-! ## 法源声明（1984-11-14 通过并施行，逐字核对自国家法律法规数据库与仓库固定镜像） -/
 
 @[legal_source] def sourcePara3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_010", "1984-11-14", ⟨0, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_02_010", "1984-11-14", ArticleId.body, "3"⟩
   quotation := "一、根据需要在沿海一定的港口城市设立海事法院。"
 
 @[legal_source] def sourcePara4 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_010", "1984-11-14", ⟨0, 0⟩, "4"⟩
+  provision := ⟨.registered "cn_02_010", "1984-11-14", ArticleId.body, "4"⟩
   quotation := "海事法院的设置或者变更、撤销，由最高人民法院决定。"
 
 @[legal_source] def sourcePara5 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_010", "1984-11-14", ⟨0, 0⟩, "5"⟩
+  provision := ⟨.registered "cn_02_010", "1984-11-14", ArticleId.body, "5"⟩
   quotation := "海事法院的审判机构和办事机构的设置，由最高人民法院规定。"
 
 @[legal_source] def sourcePara6 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_010", "1984-11-14", ⟨0, 0⟩, "6"⟩
+  provision := ⟨.registered "cn_02_010", "1984-11-14", ArticleId.body, "6"⟩
   quotation := "二、海事法院对所在地的市人民代表大会常务委员会负责。"
 
 @[legal_source] def sourcePara7 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_010", "1984-11-14", ⟨0, 0⟩, "7"⟩
+  provision := ⟨.registered "cn_02_010", "1984-11-14", ArticleId.body, "7"⟩
   quotation := "海事法院的审判工作受所在地的高级人民法院监督。"
 
 @[legal_source] def sourcePara8 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_010", "1984-11-14", ⟨0, 0⟩, "8"⟩
+  provision := ⟨.registered "cn_02_010", "1984-11-14", ArticleId.body, "8"⟩
   quotation := "三、海事法院管辖第一审海事案件和海商案件，不受理刑事案件和其他民事案件。"
 
 @[legal_source] def sourcePara9 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_010", "1984-11-14", ⟨0, 0⟩, "9"⟩
+  provision := ⟨.registered "cn_02_010", "1984-11-14", ArticleId.body, "9"⟩
   quotation := "各海事法院管辖区域的划分，由最高人民法院规定。"
 
 @[legal_source] def sourcePara10 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_010", "1984-11-14", ⟨0, 0⟩, "10"⟩
+  provision := ⟨.registered "cn_02_010", "1984-11-14", ArticleId.body, "10"⟩
   quotation := "对海事法院的判决和裁定的上诉案件由海事法院所在地的高级人民法院管辖。"
 
 @[legal_source] def sourcePara11 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_010", "1984-11-14", ⟨0, 0⟩, "11"⟩
+  provision := ⟨.registered "cn_02_010", "1984-11-14", ArticleId.body, "11"⟩
   quotation := "四、海事法院院长由所在地的市人民代表大会常务委员会主任提请本级人民代表大会常务委员会任免。"
 
 @[legal_source] def sourcePara12 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_010", "1984-11-14", ⟨0, 0⟩, "12"⟩
+  provision := ⟨.registered "cn_02_010", "1984-11-14", ArticleId.body, "12"⟩
   quotation := "海事法院副院长、庭长、副庭长、审判员和审判委员会委员，由海事法院院长提请所在地的市人民代表大会常务委员会任免。"
 
 /-! ## 本决定所涉主体与机构角色（限定于 `cn_02_010` 作用域） -/
