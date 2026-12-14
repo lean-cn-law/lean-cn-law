@@ -90,22 +90,10 @@ open CnLaw.Semantics.Shared.ActionVocabulary
 
 @[legal_versioned_model] def militarySubjectGroup1978 :=
   LegalModel.Versioned.fromEditions constitutionFamily (fun (value : CentralRole) => value) [
-    .at .enacted1978 19 "1" "中华人民共和国武装力量由中国共产党中央委员会主席统率。"
+    .retained [.enacted1978,.amended1979,.amended1980] 19 "1" "中华人民共和国武装力量由中国共产党中央委员会主席统率。"
       (fun src => { source := src, methods := [.literal,.historical,.systematic]
                     conclusion := "由中国共产党中央委员会主席统率武装力量"
-                    scopeNote := "固定整合文本；只识别明文的统率或领导主体，不将不同法律用语、具体军事行动或个案命令混同。"
-                    supporting := [] })
-      .partyCentralChair,
-    .at .amended1979 19 "1" "中华人民共和国武装力量由中国共产党中央委员会主席统率。"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "由中国共产党中央委员会主席统率武装力量"
-                    scopeNote := "修正案确定性重建；只识别明文的统率或领导主体，不将不同法律用语、具体军事行动或个案命令混同。"
-                    supporting := [] })
-      .partyCentralChair,
-    .at .amended1980 19 "1" "中华人民共和国武装力量由中国共产党中央委员会主席统率。"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "由中国共产党中央委员会主席统率武装力量"
-                    scopeNote := "修正案确定性重建；只识别明文的统率或领导主体，不将不同法律用语、具体军事行动或个案命令混同。"
+                    scopeNote := "各版分别核引；只识别明文的统率或领导主体，不将不同法律用语、具体军事行动或个案命令混同。"
                     supporting := [] })
       .partyCentralChair
   ] (namedProjections := [(.enacted1978,"militarySubject1978"),(.amended1979,"militarySubject1979"),(.amended1980,"militarySubject1980")])
@@ -139,62 +127,26 @@ def militarySubjectRules : List (LegalModel (CentralRole)) :=
 
 @[legal_versioned_model] def envoyReceiverGroup1978 :=
   LegalModel.Versioned.fromEditions constitutionFamily (fun (value : CentralRole) => value) [
-    .at .enacted1978 26 "1" "全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作；接受外国使节；根据全国人民代表大会或者全国人民代表大会常务委员会的决定，公布法律和法令，派遣和召回驻外全权代表，批准同外国缔结的条约，授予国家的荣誉称号。"
+    .retained [.enacted1978,.amended1979,.amended1980] 26 "1" "全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作；接受外国使节；根据全国人民代表大会或者全国人民代表大会常务委员会的决定，公布法律和法令，派遣和召回驻外全权代表，批准同外国缔结的条约，授予国家的荣誉称号。"
       (fun src => { source := src, methods := [.literal,.historical,.systematic]
                     conclusion := "全国人大常委会委员长接受外国使节"
-                    scopeNote := "固定整合文本；仅核对接受外国使节的明文主体；不由此推定国家代表的其他职权或具体行为成立。"
-                    supporting := [] })
-      .standingCommitteeChair,
-    .at .amended1979 26 "1" "全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作；接受外国使节；根据全国人民代表大会或者全国人民代表大会常务委员会的决定，公布法律和法令，派遣和召回驻外全权代表，批准同外国缔结的条约，授予国家的荣誉称号。"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "全国人大常委会委员长接受外国使节"
-                    scopeNote := "修正案确定性重建；仅核对接受外国使节的明文主体；不由此推定国家代表的其他职权或具体行为成立。"
-                    supporting := [] })
-      .standingCommitteeChair,
-    .at .amended1980 26 "1" "全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作；接受外国使节；根据全国人民代表大会或者全国人民代表大会常务委员会的决定，公布法律和法令，派遣和召回驻外全权代表，批准同外国缔结的条约，授予国家的荣誉称号。"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "全国人大常委会委员长接受外国使节"
-                    scopeNote := "修正案确定性重建；仅核对接受外国使节的明文主体；不由此推定国家代表的其他职权或具体行为成立。"
+                    scopeNote := "各版分别核引；仅核对接受外国使节的明文主体；不由此推定国家代表的其他职权或具体行为成立。"
                     supporting := [] })
       .standingCommitteeChair
   ] (namedProjections := [(.enacted1978,"envoyReceiver1978"),(.amended1979,"envoyReceiver1979"),(.amended1980,"envoyReceiver1980")])
 
 @[legal_versioned_model] def envoyReceiverGroup1982 :=
   LegalModel.Versioned.fromEditions constitutionFamily (fun (value : CentralRole) => value) [
-    .at .enacted1982 81 "1" "中华人民共和国主席代表中华人民共和国，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。"
+    .retained [.enacted1982,.amended1988,.amended1993,.amended1999] 81 "1" "中华人民共和国主席代表中华人民共和国，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。"
       (fun src => { source := src, methods := [.literal,.historical,.systematic]
                     conclusion := "中华人民共和国主席接受外国使节"
-                    scopeNote := "固定整合文本；仅核对接受外国使节的明文主体；不由此推定国家代表的其他职权或具体行为成立。"
+                    scopeNote := "各版分别核引；仅核对接受外国使节的明文主体；不由此推定国家代表的其他职权或具体行为成立。"
                     supporting := [] })
       .presidentOffice,
-    .at .amended1988 81 "1" "中华人民共和国主席代表中华人民共和国，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。"
+    .retained [.amended2004,.amended2018] 81 "1" "中华人民共和国主席代表中华人民共和国，进行国事活动，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。"
       (fun src => { source := src, methods := [.literal,.historical,.systematic]
                     conclusion := "中华人民共和国主席接受外国使节"
-                    scopeNote := "修正案确定性重建；仅核对接受外国使节的明文主体；不由此推定国家代表的其他职权或具体行为成立。"
-                    supporting := [] })
-      .presidentOffice,
-    .at .amended1993 81 "1" "中华人民共和国主席代表中华人民共和国，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "中华人民共和国主席接受外国使节"
-                    scopeNote := "修正案确定性重建；仅核对接受外国使节的明文主体；不由此推定国家代表的其他职权或具体行为成立。"
-                    supporting := [] })
-      .presidentOffice,
-    .at .amended1999 81 "1" "中华人民共和国主席代表中华人民共和国，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "中华人民共和国主席接受外国使节"
-                    scopeNote := "修正案确定性重建；仅核对接受外国使节的明文主体；不由此推定国家代表的其他职权或具体行为成立。"
-                    supporting := [] })
-      .presidentOffice,
-    .at .amended2004 81 "1" "中华人民共和国主席代表中华人民共和国，进行国事活动，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "中华人民共和国主席接受外国使节"
-                    scopeNote := "固定整合文本；仅核对接受外国使节的明文主体；不由此推定国家代表的其他职权或具体行为成立。"
-                    supporting := [] })
-      .presidentOffice,
-    .at .amended2018 81 "1" "中华人民共和国主席代表中华人民共和国，进行国事活动，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "中华人民共和国主席接受外国使节"
-                    scopeNote := "固定整合文本；仅核对接受外国使节的明文主体；不由此推定国家代表的其他职权或具体行为成立。"
+                    scopeNote := "各版分别核引；仅核对接受外国使节的明文主体；不由此推定国家代表的其他职权或具体行为成立。"
                     supporting := [] })
       .presidentOffice
   ] (namedProjections := [(.enacted1982,"envoyReceiver1982"),(.amended1988,"envoyReceiver1988"),(.amended1993,"envoyReceiver1993"),(.amended1999,"envoyReceiver1999"),(.amended2004,"envoyReceiver2004"),(.amended2018,"envoyReceiver2018")])
@@ -263,62 +215,20 @@ def envoyReceiverRules : List (LegalModel (CentralRole)) :=
 
 @[legal_versioned_model] def premierInputGroup1978 :=
   LegalModel.Versioned.fromEditions constitutionFamily (fun (value : OrgRef × Action) => value) [
-    .at .enacted1978 22 "1.4" "（四）根据中国共产党中央委员会的提议，决定国务院总理的人选；"
+    .retained [.enacted1978,.amended1979,.amended1980] 22 "1.4" "（四）根据中国共产党中央委员会的提议，决定国务院总理的人选；"
       (fun src => { source := src, methods := [.literal,.historical,.systematic]
                     conclusion := "由中国共产党中央委员会提议；提议由共享提交概念表示"
-                    scopeNote := "固定整合文本；只核总理人选的提议或提名机关；具体决定及任免程序按该版宪法及外部事实另核。"
-                    supporting := [] })
-      (.organization partyCentralCommittee,.submit),
-    .at .amended1979 22 "1.4" "（四）根据中国共产党中央委员会的提议，决定国务院总理的人选；"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "由中国共产党中央委员会提议；提议由共享提交概念表示"
-                    scopeNote := "修正案确定性重建；只核总理人选的提议或提名机关；具体决定及任免程序按该版宪法及外部事实另核。"
-                    supporting := [] })
-      (.organization partyCentralCommittee,.submit),
-    .at .amended1980 22 "1.4" "（四）根据中国共产党中央委员会的提议，决定国务院总理的人选；"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "由中国共产党中央委员会提议；提议由共享提交概念表示"
-                    scopeNote := "修正案确定性重建；只核总理人选的提议或提名机关；具体决定及任免程序按该版宪法及外部事实另核。"
+                    scopeNote := "各版分别核引；只核总理人选的提议或提名机关；具体决定及任免程序按该版宪法及外部事实另核。"
                     supporting := [] })
       (.organization partyCentralCommittee,.submit)
   ] (namedProjections := [(.enacted1978,"premierInput1978"),(.amended1979,"premierInput1979"),(.amended1980,"premierInput1980")])
 
 @[legal_versioned_model] def premierInputGroup1982 :=
   LegalModel.Versioned.fromEditions constitutionFamily (fun (value : OrgRef × Action) => value) [
-    .at .enacted1982 62 "1.5" "（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；"
+    .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] 62 "1.5" "（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；"
       (fun src => { source := src, methods := [.literal,.historical,.systematic]
                     conclusion := "由中华人民共和国主席提名"
-                    scopeNote := "固定整合文本；只核总理人选的提议或提名机关；具体决定及任免程序按该版宪法及外部事实另核。"
-                    supporting := [] })
-      (.organization presidencyOrgId,.nominate),
-    .at .amended1988 62 "1.5" "（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "由中华人民共和国主席提名"
-                    scopeNote := "修正案确定性重建；只核总理人选的提议或提名机关；具体决定及任免程序按该版宪法及外部事实另核。"
-                    supporting := [] })
-      (.organization presidencyOrgId,.nominate),
-    .at .amended1993 62 "1.5" "（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "由中华人民共和国主席提名"
-                    scopeNote := "修正案确定性重建；只核总理人选的提议或提名机关；具体决定及任免程序按该版宪法及外部事实另核。"
-                    supporting := [] })
-      (.organization presidencyOrgId,.nominate),
-    .at .amended1999 62 "1.5" "（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "由中华人民共和国主席提名"
-                    scopeNote := "修正案确定性重建；只核总理人选的提议或提名机关；具体决定及任免程序按该版宪法及外部事实另核。"
-                    supporting := [] })
-      (.organization presidencyOrgId,.nominate),
-    .at .amended2004 62 "1.5" "（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "由中华人民共和国主席提名"
-                    scopeNote := "固定整合文本；只核总理人选的提议或提名机关；具体决定及任免程序按该版宪法及外部事实另核。"
-                    supporting := [] })
-      (.organization presidencyOrgId,.nominate),
-    .at .amended2018 62 "1.5" "（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "由中华人民共和国主席提名"
-                    scopeNote := "固定整合文本；只核总理人选的提议或提名机关；具体决定及任免程序按该版宪法及外部事实另核。"
+                    scopeNote := "各版分别核引；只核总理人选的提议或提名机关；具体决定及任免程序按该版宪法及外部事实另核。"
                     supporting := [] })
       (.organization presidencyOrgId,.nominate)
   ] (namedProjections := [(.enacted1982,"premierInput1982"),(.amended1988,"premierInput1988"),(.amended1993,"premierInput1993"),(.amended1999,"premierInput1999"),(.amended2004,"premierInput2004"),(.amended2018,"premierInput2018")])
@@ -358,51 +268,21 @@ none 表示本组来源未建立对应关系，不推断历史机构实际状态
                     scopeNote := "固定整合文本；仅检察职权主体和上下级关系；1975年明文转由公安机关行使检察职权，不以现代两高模式覆盖。"
                     supporting := [⟨constitutionFamily.source .enacted1978 43 "1" "最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。",.relatedProvision,"同版相关原文。 "⟩] })
       ⟨.organizationType peopleProcuratorateType,some .supervises,some supremeProcuratorateOrgId⟩,
-    .at .amended1979 43 "2" "最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。"
+    .retained [.amended1979,.amended1980] 43 "2" "最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。"
       (fun src => { source := src, methods := [.literal,.historical,.systematic]
                     conclusion := "最高检在本版的领导关系及检察机构类别明确"
-                    scopeNote := "修正案确定性重建；仅检察职权主体和上下级关系；1975年明文转由公安机关行使检察职权，不以现代两高模式覆盖。"
-                    supporting := [⟨constitutionFamily.source .amended1979 43 "1" "最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。",.relatedProvision,"同版相关原文。 "⟩] })
-      ⟨.organizationType peopleProcuratorateType,some .superiorOf,some supremeProcuratorateOrgId⟩,
-    .at .amended1980 43 "2" "最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "最高检在本版的领导关系及检察机构类别明确"
-                    scopeNote := "修正案确定性重建；仅检察职权主体和上下级关系；1975年明文转由公安机关行使检察职权，不以现代两高模式覆盖。"
-                    supporting := [⟨constitutionFamily.source .amended1980 43 "1" "最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。",.relatedProvision,"同版相关原文。 "⟩] })
+                    scopeNote := "各版分别核引；仅检察职权主体和上下级关系；1975年明文转由公安机关行使检察职权，不以现代两高模式覆盖。"
+                    supporting := [⟨src.atPosition 43 "1" "最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。",.relatedProvision,"同版相关原文。 "⟩] })
       ⟨.organizationType peopleProcuratorateType,some .superiorOf,some supremeProcuratorateOrgId⟩
   ] (namedProjections := [(.enacted1978,"procuratorial1978"),(.amended1979,"procuratorial1979"),(.amended1980,"procuratorial1980")])
 
 @[legal_versioned_model] def procuratorialGroup1982 :=
   LegalModel.Versioned.fromEditions constitutionFamily (fun (value : ProcuratorialArrangement) => value) [
-    .at .enacted1982 132 "2" "最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。"
+    .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004] 132 "2" "最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。"
       (fun src => { source := src, methods := [.literal,.historical,.systematic]
                     conclusion := "最高检在本版的领导关系及检察机构类别明确"
-                    scopeNote := "固定整合文本；仅检察职权主体和上下级关系；1975年明文转由公安机关行使检察职权，不以现代两高模式覆盖。"
-                    supporting := [⟨constitutionFamily.source .enacted1982 130 "1" "中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。",.relatedProvision,"同版相关原文。 "⟩] })
-      ⟨.organizationType peopleProcuratorateType,some .superiorOf,some supremeProcuratorateOrgId⟩,
-    .at .amended1988 132 "2" "最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "最高检在本版的领导关系及检察机构类别明确"
-                    scopeNote := "修正案确定性重建；仅检察职权主体和上下级关系；1975年明文转由公安机关行使检察职权，不以现代两高模式覆盖。"
-                    supporting := [⟨constitutionFamily.source .amended1988 130 "1" "中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。",.relatedProvision,"同版相关原文。 "⟩] })
-      ⟨.organizationType peopleProcuratorateType,some .superiorOf,some supremeProcuratorateOrgId⟩,
-    .at .amended1993 132 "2" "最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "最高检在本版的领导关系及检察机构类别明确"
-                    scopeNote := "修正案确定性重建；仅检察职权主体和上下级关系；1975年明文转由公安机关行使检察职权，不以现代两高模式覆盖。"
-                    supporting := [⟨constitutionFamily.source .amended1993 130 "1" "中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。",.relatedProvision,"同版相关原文。 "⟩] })
-      ⟨.organizationType peopleProcuratorateType,some .superiorOf,some supremeProcuratorateOrgId⟩,
-    .at .amended1999 132 "2" "最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "最高检在本版的领导关系及检察机构类别明确"
-                    scopeNote := "修正案确定性重建；仅检察职权主体和上下级关系；1975年明文转由公安机关行使检察职权，不以现代两高模式覆盖。"
-                    supporting := [⟨constitutionFamily.source .amended1999 130 "1" "中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。",.relatedProvision,"同版相关原文。 "⟩] })
-      ⟨.organizationType peopleProcuratorateType,some .superiorOf,some supremeProcuratorateOrgId⟩,
-    .at .amended2004 132 "2" "最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "最高检在本版的领导关系及检察机构类别明确"
-                    scopeNote := "固定整合文本；仅检察职权主体和上下级关系；1975年明文转由公安机关行使检察职权，不以现代两高模式覆盖。"
-                    supporting := [⟨constitutionFamily.source .amended2004 130 "1" "中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。",.relatedProvision,"同版相关原文。 "⟩] })
+                    scopeNote := "各版分别核引；仅检察职权主体和上下级关系；1975年明文转由公安机关行使检察职权，不以现代两高模式覆盖。"
+                    supporting := [⟨src.atPosition 130 "1" "中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。",.relatedProvision,"同版相关原文。 "⟩] })
       ⟨.organizationType peopleProcuratorateType,some .superiorOf,some supremeProcuratorateOrgId⟩
   ] (namedProjections := [(.enacted1982,"procuratorial1982"),(.amended1988,"procuratorial1988"),(.amended1993,"procuratorial1993"),(.amended1999,"procuratorial1999"),(.amended2004,"procuratorial2004")])
 

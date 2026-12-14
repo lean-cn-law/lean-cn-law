@@ -180,9 +180,7 @@ def termScopeModel :=
       (fun source => termReadingFor source "省、直辖市、县、市、市辖区五年；乡、民族乡、镇三年。")
       [.province,.municipality,.dividedCity,.county,.undividedCity,.municipalDistrict],
     -- 2004年修正案第30条；另有2004版正文。
-    .at .amended2004 (.ordinary 98) "1" "地方各级人民代表大会每届任期五年。"
-      (fun source => termReadingFor source "地方各级人民代表大会每届任期均为五年。") allDistricts,
-    .at .amended2018 (.ordinary 98) "1" "地方各级人民代表大会每届任期五年。"
+    .retained [.amended2004,.amended2018] (.ordinary 98) "1" "地方各级人民代表大会每届任期五年。"
       (fun source => termReadingFor source "地方各级人民代表大会每届任期均为五年。") allDistricts
   ] (namedProjections := [(.enacted1982,"enactedTermScope"),(.amended1993,"amended1993TermScope"),(.amended2004,"amended2004TermScope"),(.amended2018,"currentTermScope")])
 

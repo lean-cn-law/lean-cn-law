@@ -54,12 +54,7 @@ def functionModel1 :=
        conclusion := "行政措施、行政法规、决定、命令四类动作均以宪法和法律为依据。"
        scopeNote := "明列动作不意味着具体措施已有合法依据。" } : Interpretation.Reading LawSource.SourceText)
   CnLaw.LegalModel.Versioned.fromEditions constitutionFamily (fun (xs : List Function) => xs) [
-    .at .enacted1982 89 "1.1" text describe functions,
-    .at .amended1988 89 "1.1" text describe functions,
-    .at .amended1993 89 "1.1" text describe functions,
-    .at .amended1999 89 "1.1" text describe functions,
-    .at .amended2004 89 "1.1" text describe functions,
-    .at .amended2018 89 "1.1" text describe functions
+    .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] 89 "1.1" text describe functions
   ] (namedProjections := [(.amended2018,"functionBinding1")])
 
 /-- 第89条第2项：逐版核对原文，组内共享明列职权表示。 -/
@@ -72,12 +67,7 @@ def functionModel2 :=
        conclusion := "向全国人大或其常委会提出议案，不是最终制定法律。"
        scopeNote := "仅两类受案机关，Function.submitBill 可接收其他机关作为反例。" } : Interpretation.Reading LawSource.SourceText)
   CnLaw.LegalModel.Versioned.fromEditions constitutionFamily (fun (xs : List Function) => xs) [
-    .at .enacted1982 89 "1.2" text describe functions,
-    .at .amended1988 89 "1.2" text describe functions,
-    .at .amended1993 89 "1.2" text describe functions,
-    .at .amended1999 89 "1.2" text describe functions,
-    .at .amended2004 89 "1.2" text describe functions,
-    .at .amended2018 89 "1.2" text describe functions
+    .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] 89 "1.2" text describe functions
   ] (namedProjections := [(.amended2018,"functionBinding2")])
 
 /-- 第89条第3项：逐版核对原文，组内共享明列职权表示。 -/
@@ -90,12 +80,7 @@ def functionModel3 :=
        conclusion := "规定各部委任务职责、统一领导其工作及不属于各部委的全国性行政工作。"
        scopeNote := "分别保留部门内与部门外的行政工作范围。" } : Interpretation.Reading LawSource.SourceText)
   CnLaw.LegalModel.Versioned.fromEditions constitutionFamily (fun (xs : List Function) => xs) [
-    .at .enacted1982 89 "1.3" text describe functions,
-    .at .amended1988 89 "1.3" text describe functions,
-    .at .amended1993 89 "1.3" text describe functions,
-    .at .amended1999 89 "1.3" text describe functions,
-    .at .amended2004 89 "1.3" text describe functions,
-    .at .amended2018 89 "1.3" text describe functions
+    .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] 89 "1.3" text describe functions
   ] (namedProjections := [(.amended2018,"functionBinding3")])
 
 /-- 第89条第4项：逐版核对原文，组内共享明列职权表示。 -/
@@ -108,12 +93,7 @@ def functionModel4 :=
        conclusion := "统一领导全国地方各级国家行政机关，并规定中央与省级行政机关职权的具体划分。"
        scopeNote := "领导与划分是不同的明列动作，非任何地方事务的个案授权。" } : Interpretation.Reading LawSource.SourceText)
   CnLaw.LegalModel.Versioned.fromEditions constitutionFamily (fun (xs : List Function) => xs) [
-    .at .enacted1982 89 "1.4" text describe functions,
-    .at .amended1988 89 "1.4" text describe functions,
-    .at .amended1993 89 "1.4" text describe functions,
-    .at .amended1999 89 "1.4" text describe functions,
-    .at .amended2004 89 "1.4" text describe functions,
-    .at .amended2018 89 "1.4" text describe functions
+    .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] 89 "1.4" text describe functions
   ] (namedProjections := [(.amended2018,"functionBinding4")])
 
 /-- 第89条第5项：逐版核对原文，组内共享明列职权表示。 -/
@@ -126,12 +106,7 @@ def functionModel5 :=
        conclusion := "分别明列发展计划和国家预算的编制及执行。"
        scopeNote := "四个动作不等同于最终审批。" } : Interpretation.Reading LawSource.SourceText)
   CnLaw.LegalModel.Versioned.fromEditions constitutionFamily (fun (xs : List Function) => xs) [
-    .at .enacted1982 89 "1.5" text describe functions,
-    .at .amended1988 89 "1.5" text describe functions,
-    .at .amended1993 89 "1.5" text describe functions,
-    .at .amended1999 89 "1.5" text describe functions,
-    .at .amended2004 89 "1.5" text describe functions,
-    .at .amended2018 89 "1.5" text describe functions
+    .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] 89 "1.5" text describe functions
   ] (namedProjections := [(.amended2018,"functionBinding5")])
 
 /-- 第89条第6项：逐版核对原文，组内共享明列职权表示。 -/
@@ -182,12 +157,7 @@ def functionModel7 :=
        conclusion := "明确列举教育、科学、文化、卫生、体育和计划生育工作。"
        scopeNote := "仅比较该款明列事项。" } : Interpretation.Reading LawSource.SourceText)
   CnLaw.LegalModel.Versioned.fromEditions constitutionFamily (fun (xs : List Function) => xs) [
-    .at .enacted1982 89 "1.7" text describe functions,
-    .at .amended1988 89 "1.7" text describe functions,
-    .at .amended1993 89 "1.7" text describe functions,
-    .at .amended1999 89 "1.7" text describe functions,
-    .at .amended2004 89 "1.7" text describe functions,
-    .at .amended2018 89 "1.7" text describe functions
+    .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] 89 "1.7" text describe functions
   ] (namedProjections := [(.amended2018,"functionBinding7")])
 
 /-- 第89条第8项：逐版核对原文，组内共享明列职权表示。 -/
@@ -223,12 +193,7 @@ def functionModel9 :=
        conclusion := "管理对外事务并同外国缔结条约和协定。"
        scopeNote := "缔结不等于其他机关的批准、废除程序。" } : Interpretation.Reading LawSource.SourceText)
   CnLaw.LegalModel.Versioned.fromEditions constitutionFamily (fun (xs : List Function) => xs) [
-    .at .enacted1982 89 "1.9" text describe functions,
-    .at .amended1988 89 "1.9" text describe functions,
-    .at .amended1993 89 "1.9" text describe functions,
-    .at .amended1999 89 "1.9" text describe functions,
-    .at .amended2004 89 "1.9" text describe functions,
-    .at .amended2018 89 "1.9" text describe functions
+    .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] 89 "1.9" text describe functions
   ] (namedProjections := [(.amended2018,"functionBinding9")])
 
 /-- 第89条第10项：逐版核对原文，组内共享明列职权表示。 -/
@@ -241,12 +206,7 @@ def functionModel10 :=
        conclusion := "领导和管理国防建设事业。"
        scopeNote := "国防建设不等同于最高军事指挥。" } : Interpretation.Reading LawSource.SourceText)
   CnLaw.LegalModel.Versioned.fromEditions constitutionFamily (fun (xs : List Function) => xs) [
-    .at .enacted1982 89 "1.10" text describe functions,
-    .at .amended1988 89 "1.10" text describe functions,
-    .at .amended1993 89 "1.10" text describe functions,
-    .at .amended1999 89 "1.10" text describe functions,
-    .at .amended2004 89 "1.10" text describe functions,
-    .at .amended2018 89 "1.10" text describe functions
+    .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] 89 "1.10" text describe functions
   ] (namedProjections := [(.amended2018,"functionBinding10")])
 
 /-- 第89条第11项：逐版核对原文，组内共享明列职权表示。 -/
@@ -259,12 +219,7 @@ def functionModel11 :=
        conclusion := "领导管理民族事务，保障少数民族平等权利、民族自治地方自治权利。"
        scopeNote := "两个保障对象不同，不把形式化存在当个案权利认定。" } : Interpretation.Reading LawSource.SourceText)
   CnLaw.LegalModel.Versioned.fromEditions constitutionFamily (fun (xs : List Function) => xs) [
-    .at .enacted1982 89 "1.11" text describe functions,
-    .at .amended1988 89 "1.11" text describe functions,
-    .at .amended1993 89 "1.11" text describe functions,
-    .at .amended1999 89 "1.11" text describe functions,
-    .at .amended2004 89 "1.11" text describe functions,
-    .at .amended2018 89 "1.11" text describe functions
+    .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] 89 "1.11" text describe functions
   ] (namedProjections := [(.amended2018,"functionBinding11")])
 
 /-- 第89条第12项：逐版核对原文，组内共享明列职权表示。 -/
@@ -277,12 +232,7 @@ def functionModel12 :=
        conclusion := "分别保护华侨正当权益、归侨和侨眷合法权益。"
        scopeNote := "三类身份与权益是否正当或合法需要实际证据。" } : Interpretation.Reading LawSource.SourceText)
   CnLaw.LegalModel.Versioned.fromEditions constitutionFamily (fun (xs : List Function) => xs) [
-    .at .enacted1982 89 "1.12" text describe functions,
-    .at .amended1988 89 "1.12" text describe functions,
-    .at .amended1993 89 "1.12" text describe functions,
-    .at .amended1999 89 "1.12" text describe functions,
-    .at .amended2004 89 "1.12" text describe functions,
-    .at .amended2018 89 "1.12" text describe functions
+    .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] 89 "1.12" text describe functions
   ] (namedProjections := [(.amended2018,"functionBinding12")])
 
 

@@ -204,9 +204,7 @@ def regimeModel :=
   CnLaw.LegalModel.Versioned.fromEditions constitutionFamily (fun (name : Regime) => name) [
     .at .enacted1982 (.ordinary 89) "1.16" oldText
       (fun source => { (oldReading source) with conclusion := "1982年本项使用戒严。" }) .martialLaw,
-    .at .amended1988 (.ordinary 89) "1.16" oldText oldReading .martialLaw,
-    .at .amended1993 (.ordinary 89) "1.16" oldText oldReading .martialLaw,
-    .at .amended1999 (.ordinary 89) "1.16" oldText oldReading .martialLaw,
+    .retained [.amended1988,.amended1993,.amended1999] (.ordinary 89) "1.16" oldText oldReading .martialLaw,
     .at .amended2004 (.ordinary 89) "1.16" "（十六）依照法律规定决定省、自治区、直辖市的范围内部分地区进入紧急状态；"
       (fun source =>
         { source := source, methods := [.literal]
