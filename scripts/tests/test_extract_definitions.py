@@ -38,6 +38,32 @@ class DefinitionReportTests(unittest.TestCase):
             source = (ROOT / row["source_file"]).read_text(encoding="utf-8").splitlines()
             self.assertTrue(source[row["line"] - 1].endswith(row["quote"].splitlines()[0]), row["provision"])
 
+    def test_article_repeal_follows_scope_not_anchor_paragraph(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            corpus = root / "corpus"
+            corpus.mkdir()
+            (corpus / "sample.md").write_text(
+                "第一条 适用范围。\n\n本法所称甲，是指对象甲。\n\n本法所称乙，是指对象乙。\n\n"
+                "第二条 本法所称丙，是指对象丙。\n", encoding="utf-8",
+            )
+            entry = {
+                "id": "sample", "local_file": "corpus/sample.md", "title_zh": "测试用条文",
+                "norm_level": "nationalLaw", "amended_date": "2026-01-01",
+                "effective_date": "2026-03-01", "source_url": "https://example.invalid/test",
+            }
+            rule = dict(article=1, paragraph=1, path=[], effective_date="2026-09-01",
+                        authority_id="notice", authority_article=3)
+            for anchor in (1, 2):
+                with self.subTest(anchor=anchor):
+                    repeal = dict(rule, paragraph=anchor)
+                    manifest = {"corpora": [dict(entry, repealed_paragraphs=[repeal])]}
+                    (corpus / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+                    rows = definition_report(root)["definitions"]
+                    self.assertEqual([r["term"] for r in rows], ["甲", "乙", "丙"])
+                    self.assertEqual([r.get("repeals", []) for r in rows], [[repeal], [repeal], []])
+                    self.assertTrue(all("repeal" not in r for r in rows))
+
     def test_repeals_keep_full_scope_and_evidence_in_path_order(self) -> None:
         paragraph = {
             "article": 1, "paragraph": 1, "effective_date": "2026-09-01",
