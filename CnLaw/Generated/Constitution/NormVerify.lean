@@ -461,30 +461,6 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",62,0,"1.1","（一）修改宪法；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.LegislativePowers"],"spans":[[3,7]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",73,0,"1","全国人民代表大会代表在全国人民代表大会开会期间，全国人民代表大会常务委员会组成人员在常务委员会开会期间，有权依照法律规定的程序提出对国务院或者国务院各部、各委员会的质询案。受质询的机关必须负责答复。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.MotionsAndQuestions"],"spans":[[66,76],[77,81]],"unmappedClauses":[{"start":86,"end":98,"text":"受质询的机关必须负责答复","mapped":0,"total":12,"ambiguous":false}]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",72,0,"1","全国人民代表大会代表和全国人民代表大会常务委员会组成人员，有权依照法律规定的程序分别提出属于全国人民代表大会和全国人民代表大会常务委员会职权范围内的议案。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.MotionsAndQuestions"],"spans":[[0,10],[11,28]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",80,0,"1","中华人民共和国主席根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定，公布法律，任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长，授予国家的勋章和荣誉称号，发布特赦令，宣布进入紧急状态，宣布战争状态，发布动员令。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[40,44],[45,81],[82,94],[95,100],[101,109],[110,116],[117,122]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",79,0,"2","有选举权和被选举权的年满四十五周岁的中华人民共和国公民可以被选为中华人民共和国主席、副主席。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[0,45]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",84,0,"1","中华人民共和国主席缺位的时候，由副主席继任主席的职位。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[0,14],[15,26]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",79,0,"3","中华人民共和国主席、副主席每届任期同全国人民代表大会每届任期相同。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[0,32]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",82,0,"2","中华人民共和国副主席受主席的委托，可以代行主席的部分职权。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[0,16],[17,28]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",83,0,"1","中华人民共和国主席、副主席行使职权到下届全国人民代表大会选出的主席、副主席就职为止。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[0,41]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",84,0,"3","中华人民共和国主席、副主席都缺位的时候，由全国人民代表大会补选；在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[0,19],[20,31],[32,37],[38,63]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",84,0,"2","中华人民共和国副主席缺位的时候，由全国人民代表大会补选。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[0,15],[16,27]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",82,0,"1","中华人民共和国副主席协助主席工作。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[0,16]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",84,0,"3","在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[0,5],[6,31]],"unmappedClauses":[]}
-
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",86,0,"1","国务院由下列人员组成："],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"],"spans":[[0,10]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",86,0,"10","国务院的组织由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"],"spans":[[0,11]],"unmappedClauses":[]}
@@ -516,6 +492,30 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",86,0,"6","各委员会主任，"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"],"spans":[[0,6]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",86,0,"7","审计长，"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"],"spans":[[0,3]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",73,0,"1","全国人民代表大会代表在全国人民代表大会开会期间，全国人民代表大会常务委员会组成人员在常务委员会开会期间，有权依照法律规定的程序提出对国务院或者国务院各部、各委员会的质询案。受质询的机关必须负责答复。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.MotionsAndQuestions"],"spans":[[66,76],[77,81]],"unmappedClauses":[{"start":86,"end":98,"text":"受质询的机关必须负责答复","mapped":0,"total":12,"ambiguous":false}]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",72,0,"1","全国人民代表大会代表和全国人民代表大会常务委员会组成人员，有权依照法律规定的程序分别提出属于全国人民代表大会和全国人民代表大会常务委员会职权范围内的议案。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.MotionsAndQuestions"],"spans":[[0,10],[11,28]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",80,0,"1","中华人民共和国主席根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定，公布法律，任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长，授予国家的勋章和荣誉称号，发布特赦令，宣布进入紧急状态，宣布战争状态，发布动员令。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[40,44],[45,81],[82,94],[95,100],[101,109],[110,116],[117,122]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",79,0,"2","有选举权和被选举权的年满四十五周岁的中华人民共和国公民可以被选为中华人民共和国主席、副主席。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[0,45]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",84,0,"1","中华人民共和国主席缺位的时候，由副主席继任主席的职位。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[0,14],[15,26]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",79,0,"3","中华人民共和国主席、副主席每届任期同全国人民代表大会每届任期相同。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[0,32]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",82,0,"2","中华人民共和国副主席受主席的委托，可以代行主席的部分职权。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[0,16],[17,28]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",83,0,"1","中华人民共和国主席、副主席行使职权到下届全国人民代表大会选出的主席、副主席就职为止。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[0,41]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",84,0,"3","中华人民共和国主席、副主席都缺位的时候，由全国人民代表大会补选；在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[0,19],[20,31],[32,37],[38,63]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",84,0,"2","中华人民共和国副主席缺位的时候，由全国人民代表大会补选。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[0,15],[16,27]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",82,0,"1","中华人民共和国副主席协助主席工作。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[0,16]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",84,0,"3","在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[0,5],[6,31]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.13","（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration"],"spans":[[4,32]],"unmappedClauses":[]}
 
@@ -5586,6 +5586,174 @@ end
     CnLaw.Semantics.Constitution.LegislativePowers.adoptionVoteModelBinding
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",86,0,"10","国务院的组织由法律规定。","List (CnLaw.Organization.OrgId × CnLaw.Semantics.Constitution.StateCouncil.CouncilStatutoryMatter)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StateCouncil.councilOrganizationReservation
+    CnLaw.Semantics.Constitution.StateCouncil.councilOrganizationReservationProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",86,0,"1","国务院由下列人员组成：","List (CnLaw.Semantics.Constitution.Personnel.Office × CnLaw.Semantics.Constitution.StateCouncil.SeatMultiplicity)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StateCouncil.councilSeatQuantities
+    CnLaw.Semantics.Constitution.StateCouncil.councilSeatQuantitiesProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",85,0,"1","中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关。","List CnLaw.Semantics.Constitution.StateCouncil.CouncilStatus","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StateCouncil.councilStatus
+    CnLaw.Semantics.Constitution.StateCouncil.councilStatusProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",88,0,"1","总理领导国务院的工作。","List\n  (CnLaw.Semantics.Constitution.Personnel.Office ×\n    CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgId)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StateCouncil.premierLeadership
+    CnLaw.Semantics.Constitution.StateCouncil.premierLeadershipProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",88,0,"1","副总理、国务委员协助总理工作。","List CnLaw.Semantics.Constitution.Personnel.Office","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StateCouncil.assistanceBinding
+    CnLaw.Semantics.Constitution.StateCouncil.premierAssistanceActorsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",88,0,"3","总理召集和主持国务院常务会议和国务院全体会议。","List CnLaw.Semantics.Constitution.StateCouncil.Meeting","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StateCouncil.presidedMeetings
+    CnLaw.Semantics.Constitution.StateCouncil.premierMeetingScopeProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",86,0,"3","副总理若干人，","List (CnLaw.Semantics.Constitution.Personnel.Office × CnLaw.Semantics.Constitution.StateCouncil.SeatMultiplicity)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StateCouncil.councilSeatVicePremier
+    CnLaw.Semantics.Constitution.StateCouncil.councilSeatVicePremierProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",88,0,"2","总理、副总理、国务委员、秘书长组成国务院常务会议。","List CnLaw.Semantics.Constitution.Personnel.Office","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StateCouncil.executiveCompositionBinding
+    CnLaw.Semantics.Constitution.StateCouncil.executiveMeetingMembershipProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",86,0,"4","国务委员若干人，","List (CnLaw.Semantics.Constitution.Personnel.Office × CnLaw.Semantics.Constitution.StateCouncil.SeatMultiplicity)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StateCouncil.councilSeatStateCouncillor
+    CnLaw.Semantics.Constitution.StateCouncil.councilSeatStateCouncillorProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",86,0,"8","秘书长。","List (CnLaw.Semantics.Constitution.Personnel.Office × CnLaw.Semantics.Constitution.StateCouncil.SeatMultiplicity)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StateCouncil.councilSeatSecretaryGeneral
+    CnLaw.Semantics.Constitution.StateCouncil.councilSeatSecretaryGeneralProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",86,0,"5","各部部长，","List (CnLaw.Semantics.Constitution.Personnel.Office × CnLaw.Semantics.Constitution.StateCouncil.SeatMultiplicity)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StateCouncil.councilSeatMinister
+    CnLaw.Semantics.Constitution.StateCouncil.councilSeatMinisterProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",86,0,"2","总理，","List (CnLaw.Semantics.Constitution.Personnel.Office × CnLaw.Semantics.Constitution.StateCouncil.SeatMultiplicity)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StateCouncil.councilSeatPremier
+    CnLaw.Semantics.Constitution.StateCouncil.councilSeatPremierProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",88,0,"1","副总理、国务委员协助总理工作。","List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Semantics.Constitution.Personnel.Office)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StateCouncil.premierAssistanceRelation
+    CnLaw.Semantics.Constitution.StateCouncil.premierAssistanceRelationProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",87,0,"1","国务院每届任期同全国人民代表大会每届任期相同。","List (CnLaw.Organization.OrgId × CnLaw.Semantics.Constitution.StateCouncil.CouncilTermRule)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StateCouncil.councilTermEquality
+    CnLaw.Semantics.Constitution.StateCouncil.councilTermEqualityProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",88,0,"2","总理、副总理、国务委员、秘书长组成国务院常务会议。","List CnLaw.Semantics.Constitution.StateCouncil.Meeting","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StateCouncil.executiveMeetingSubject
+    CnLaw.Semantics.Constitution.StateCouncil.executiveMeetingSubjectProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",86,0,"9","国务院实行总理负责制。各部、各委员会实行部长、主任负责制。","List (CnLaw.Semantics.Constitution.StateCouncil.Body × CnLaw.Semantics.Constitution.Personnel.Office)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StateCouncil.councilResponsiblePairs
+    CnLaw.Semantics.Constitution.StateCouncil.councilResponsiblePairsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",86,0,"6","各委员会主任，","List (CnLaw.Semantics.Constitution.Personnel.Office × CnLaw.Semantics.Constitution.StateCouncil.SeatMultiplicity)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StateCouncil.councilSeatCommissionDirector
+    CnLaw.Semantics.Constitution.StateCouncil.councilSeatCommissionDirectorProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",87,0,"2","总理、副总理、国务委员连续任职不得超过两届。","List CnLaw.Semantics.Constitution.Personnel.Office","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StateCouncil.consecutiveLimitBinding
+    CnLaw.Semantics.Constitution.StateCouncil.councilLimitedOfficeSetProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",87,0,"2","总理、副总理、国务委员连续任职不得超过两届。","List CnLaw.Semantics.Constitution.StateCouncil.CouncilTermRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StateCouncil.councilTermCeiling
+    CnLaw.Semantics.Constitution.StateCouncil.councilTermCeilingProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",88,0,"3","总理召集和主持国务院常务会议和国务院全体会议。","List (CnLaw.Semantics.Constitution.Personnel.Office × CnLaw.Semantics.Shared.ActionVocabulary.Action)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StateCouncil.premierMeetingActions
+    CnLaw.Semantics.Constitution.StateCouncil.premierMeetingActionsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",86,0,"7","审计长，","List (CnLaw.Semantics.Constitution.Personnel.Office × CnLaw.Semantics.Constitution.StateCouncil.SeatMultiplicity)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StateCouncil.councilSeatAuditorGeneral
+    CnLaw.Semantics.Constitution.StateCouncil.councilSeatAuditorGeneralProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Presidency","key":["cn_01_001","2018-03-11",84,0,"1","中华人民共和国主席缺位的时候，由副主席继任主席的职位。","List CnLaw.Semantics.Constitution.Presidency.VacancyStep","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -5760,174 +5928,6 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.Presidency.presidentialElection
     CnLaw.Semantics.Constitution.Presidency.presidentialElectionProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",86,0,"10","国务院的组织由法律规定。","List (CnLaw.Organization.OrgId × CnLaw.Semantics.Constitution.StateCouncil.CouncilStatutoryMatter)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateCouncil.councilOrganizationReservation
-    CnLaw.Semantics.Constitution.StateCouncil.councilOrganizationReservationProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",86,0,"1","国务院由下列人员组成：","List (CnLaw.Semantics.Constitution.Personnel.Office × CnLaw.Semantics.Constitution.StateCouncil.SeatMultiplicity)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateCouncil.councilSeatQuantities
-    CnLaw.Semantics.Constitution.StateCouncil.councilSeatQuantitiesProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",85,0,"1","中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关。","List CnLaw.Semantics.Constitution.StateCouncil.CouncilStatus","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateCouncil.councilStatus
-    CnLaw.Semantics.Constitution.StateCouncil.councilStatusProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",88,0,"1","总理领导国务院的工作。","List\n  (CnLaw.Semantics.Constitution.Personnel.Office ×\n    CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgId)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateCouncil.premierLeadership
-    CnLaw.Semantics.Constitution.StateCouncil.premierLeadershipProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",88,0,"1","副总理、国务委员协助总理工作。","List CnLaw.Semantics.Constitution.Personnel.Office","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateCouncil.assistanceBinding
-    CnLaw.Semantics.Constitution.StateCouncil.premierAssistanceActorsProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",88,0,"3","总理召集和主持国务院常务会议和国务院全体会议。","List CnLaw.Semantics.Constitution.StateCouncil.Meeting","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateCouncil.presidedMeetings
-    CnLaw.Semantics.Constitution.StateCouncil.premierMeetingScopeProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",86,0,"3","副总理若干人，","List (CnLaw.Semantics.Constitution.Personnel.Office × CnLaw.Semantics.Constitution.StateCouncil.SeatMultiplicity)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateCouncil.councilSeatVicePremier
-    CnLaw.Semantics.Constitution.StateCouncil.councilSeatVicePremierProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",88,0,"2","总理、副总理、国务委员、秘书长组成国务院常务会议。","List CnLaw.Semantics.Constitution.Personnel.Office","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateCouncil.executiveCompositionBinding
-    CnLaw.Semantics.Constitution.StateCouncil.executiveMeetingMembershipProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",86,0,"4","国务委员若干人，","List (CnLaw.Semantics.Constitution.Personnel.Office × CnLaw.Semantics.Constitution.StateCouncil.SeatMultiplicity)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateCouncil.councilSeatStateCouncillor
-    CnLaw.Semantics.Constitution.StateCouncil.councilSeatStateCouncillorProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",86,0,"8","秘书长。","List (CnLaw.Semantics.Constitution.Personnel.Office × CnLaw.Semantics.Constitution.StateCouncil.SeatMultiplicity)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateCouncil.councilSeatSecretaryGeneral
-    CnLaw.Semantics.Constitution.StateCouncil.councilSeatSecretaryGeneralProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",86,0,"5","各部部长，","List (CnLaw.Semantics.Constitution.Personnel.Office × CnLaw.Semantics.Constitution.StateCouncil.SeatMultiplicity)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateCouncil.councilSeatMinister
-    CnLaw.Semantics.Constitution.StateCouncil.councilSeatMinisterProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",86,0,"2","总理，","List (CnLaw.Semantics.Constitution.Personnel.Office × CnLaw.Semantics.Constitution.StateCouncil.SeatMultiplicity)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateCouncil.councilSeatPremier
-    CnLaw.Semantics.Constitution.StateCouncil.councilSeatPremierProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",88,0,"1","副总理、国务委员协助总理工作。","List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Semantics.Constitution.Personnel.Office)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateCouncil.premierAssistanceRelation
-    CnLaw.Semantics.Constitution.StateCouncil.premierAssistanceRelationProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",87,0,"1","国务院每届任期同全国人民代表大会每届任期相同。","List (CnLaw.Organization.OrgId × CnLaw.Semantics.Constitution.StateCouncil.CouncilTermRule)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateCouncil.councilTermEquality
-    CnLaw.Semantics.Constitution.StateCouncil.councilTermEqualityProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",88,0,"2","总理、副总理、国务委员、秘书长组成国务院常务会议。","List CnLaw.Semantics.Constitution.StateCouncil.Meeting","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateCouncil.executiveMeetingSubject
-    CnLaw.Semantics.Constitution.StateCouncil.executiveMeetingSubjectProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",86,0,"9","国务院实行总理负责制。各部、各委员会实行部长、主任负责制。","List (CnLaw.Semantics.Constitution.StateCouncil.Body × CnLaw.Semantics.Constitution.Personnel.Office)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateCouncil.councilResponsiblePairs
-    CnLaw.Semantics.Constitution.StateCouncil.councilResponsiblePairsProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",86,0,"6","各委员会主任，","List (CnLaw.Semantics.Constitution.Personnel.Office × CnLaw.Semantics.Constitution.StateCouncil.SeatMultiplicity)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateCouncil.councilSeatCommissionDirector
-    CnLaw.Semantics.Constitution.StateCouncil.councilSeatCommissionDirectorProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",87,0,"2","总理、副总理、国务委员连续任职不得超过两届。","List CnLaw.Semantics.Constitution.Personnel.Office","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateCouncil.consecutiveLimitBinding
-    CnLaw.Semantics.Constitution.StateCouncil.councilLimitedOfficeSetProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",87,0,"2","总理、副总理、国务委员连续任职不得超过两届。","List CnLaw.Semantics.Constitution.StateCouncil.CouncilTermRule","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateCouncil.councilTermCeiling
-    CnLaw.Semantics.Constitution.StateCouncil.councilTermCeilingProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",88,0,"3","总理召集和主持国务院常务会议和国务院全体会议。","List (CnLaw.Semantics.Constitution.Personnel.Office × CnLaw.Semantics.Shared.ActionVocabulary.Action)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateCouncil.premierMeetingActions
-    CnLaw.Semantics.Constitution.StateCouncil.premierMeetingActionsProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",86,0,"7","审计长，","List (CnLaw.Semantics.Constitution.Personnel.Office × CnLaw.Semantics.Constitution.StateCouncil.SeatMultiplicity)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateCouncil.councilSeatAuditorGeneral
-    CnLaw.Semantics.Constitution.StateCouncil.councilSeatAuditorGeneralProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration","key":["cn_01_001","2018-03-11",89,0,"1.13","（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；","List CnLaw.Semantics.Constitution.CouncilAdministration.ReviewRequirement","enumeration"]}
