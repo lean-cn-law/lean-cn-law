@@ -79,15 +79,19 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
             return {"key":["fixture","v1",1,0,path,quote],"spans":spans}
         mappings = [mapping("1","甲或乙。",[[0,3]]),mapping("2","丙。",[[0,1]])]
         records = [{"path":"1","quote":"甲或乙。","verified":True},{"path":"2","quote":"丙。","verified":True}]
-        self.assertEqual(full_article_conclusion(units,mappings,records)["status"],"complete")
-        self.assertEqual(full_article_conclusion({},mappings,records)["status"],"sourceUnavailable")
-        self.assertEqual(full_article_conclusion(units,mappings,records[:1])["status"],"partial")
-        self.assertEqual(full_article_conclusion(units,mappings,[dict(records[0],verified=False),records[1]])["status"],"partial")
+        self.assertEqual(full_article_conclusion(units,mappings,records,mappings)["status"],"complete")
+        self.assertEqual(full_article_conclusion({},mappings,records,mappings)["status"],"sourceUnavailable")
+        self.assertEqual(full_article_conclusion(units,mappings,records[:1],mappings)["status"],"partial")
+        self.assertEqual(full_article_conclusion(units,mappings,[dict(records[0],verified=False),records[1]],mappings)["status"],"partial")
         missing_connective = [mapping("1","甲或乙。",[[0,1],[2,3]]),mappings[1]]
-        self.assertEqual(full_article_conclusion(units,missing_connective,records)["status"],"partial")
+        self.assertEqual(full_article_conclusion(units,missing_connective,records,mappings)["status"],"partial")
         wrong_path = [mapping("2","甲或乙。",[[0,3]]),mappings[1]]
-        self.assertEqual(full_article_conclusion(units,wrong_path,records)["status"],"partial")
-        self.assertEqual(full_article_conclusion(units,[],[])["status"],"partial")
+        self.assertEqual(full_article_conclusion(units,wrong_path,records,mappings)["status"],"partial")
+        self.assertEqual(full_article_conclusion(units,[],[],[])["status"],"partial")
+        # A verified record's quotation cannot lend credit to an independently
+        # modeled but structurally unchecked phrase.
+        self.assertEqual(full_article_conclusion(units,mappings,records,mappings[:1])["status"],"partial")
+
 
     def test_article_summary_never_counts_partial_old_or_duplicate_rows(self):
         from generation.build_norm_verify import summarize_article_conclusions
@@ -133,12 +137,12 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         quote = "甲；乙。"
         result = full_article_conclusion({"0":quote,"1":quote},
             [mapping(quote,[[0,1]])],
-            [{"path":"1","quote":"甲；","verified":True},{"path":"1","quote":"乙。","verified":False}])
+            [{"path":"1","quote":"甲；","verified":True},{"path":"1","quote":"乙。","verified":False}],[])
         self.assertEqual([r["quote"] for r in result["definiteOmissions"]],["乙。"])
         quote = "甲；甲。"
         ambiguous = full_article_conclusion({"0":quote,"1":quote},
             [mapping(quote,[],[{"term":"甲","starts":[0,2]}])],
-            [{"path":"1","quote":"甲；","verified":False},{"path":"1","quote":"甲。","verified":False}])
+            [{"path":"1","quote":"甲；","verified":False},{"path":"1","quote":"甲。","verified":False}],[])
         self.assertEqual(ambiguous["status"],"partial")
         self.assertEqual(ambiguous["definiteOmissions"],[])
         self.assertEqual(len(ambiguous["ambiguousSourceSpans"]),2)

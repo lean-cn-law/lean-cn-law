@@ -990,6 +990,7 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
         imports.extend(source[k].rsplit(".", 1)[0] for k in ("items", "statute", "fingerprint"))
         rows = [b for b in models if article_key(b) == key]
         claims = []
+        verified_bindings = []
         diagnoses = []
         for b in rows:
             model = lean_name(b["declaration"])
@@ -1001,7 +1002,9 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
                 function = ("enumerationEvidence" if check["function"].endswith("enumerationProjectionRegressions")
                             else "subjectEvidence")
                 prop = lean_name(check["arguments"][1]["declaration"])
-                claims.append(f"(CnLawNormVerify.{function} {model} {prop} {name})")
+                claim = f"(CnLawNormVerify.{function} {model} {prop} {name})"
+                claims.append(claim)
+                verified_bindings.append(f'({json.dumps(model)}, !{claim}.isEmpty)')
                 diagnosis = "enumerationDiagnosis" if function == "enumerationEvidence" else "subjectDiagnosis"
                 diagnoses.append((diagnosis, model, prop))
         count += 1
@@ -1014,9 +1017,10 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
                        f'  let key := {json.dumps(json.dumps(list(key),ensure_ascii=False),ensure_ascii=False)}',
                        '  let records := rows.map fun (row : CnLawNormVerify.RecordCoverageRow) => Lean.Json.mkObj [("path",Lean.toJson row.path),',
                        '    ("quote",Lean.toJson row.quote),("verified",Lean.toJson (row.coverage == CnLawNormVerify.RecordCoverage.enumerationProjection))]',
+                       f'  let verifiedModels : List (String × Bool) := [{", ".join(verified_bindings)}]',
                        '  IO.println ("ARTICLE RECORD RESULT " ++ (Lean.Json.mkObj [',
                        '    ("key",Lean.Json.parse key |>.toOption.getD Lean.Json.null),',
-                       '    ("records",Lean.toJson records)]).compress)'])
+                       '    ("records",Lean.toJson records),("verifiedModels",Lean.toJson verifiedModels)]).compress)'])
         if revision:
             encoded_revision = json.dumps(revision, ensure_ascii=False)
             report.extend([f"  let targets := rows.filterMap (fun row => CnLawNormVerify.RecordCoverageRow.reviewTarget? row {name}",
@@ -1035,7 +1039,8 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
     return "\n".join(lines + report) + "\n", modules, count
 
 
-def full_article_conclusion(units: dict[str,str], mappings: list[dict], records: list[dict]) -> dict:
+def full_article_conclusion(units: dict[str,str], mappings: list[dict], records: list[dict],
+                            verified_mappings: list[dict]) -> dict:
     """Conservative exact lower bound. Punctuation alone needs no model;
     connective words remain material. A quote or enumeration pass alone
     is never full coverage. Unknown or repeated source locations do not count."""
@@ -1081,6 +1086,10 @@ def full_article_conclusion(units: dict[str,str], mappings: list[dict], records:
                 and not (substantial & (mapped | possible))):
             definite.append({"path":record["path"],"quote":record["quote"],
                              "reason":"whole actual record lacks mapped material"})
+    checked_mapping_positions = set()
+    for row in verified_mappings:
+        checked_mapping_positions |= positions(row["key"][4],row["key"][-1],row["spans"])
+    extracted &= checked_mapping_positions
     complete = bool(material and records and all(r["verified"] for r in records)
                     and material <= mapped and material <= extracted)
     def gaps(positions):
@@ -1212,7 +1221,16 @@ def report_article_coverage(bindings, discovered, sources, base, conclusions_out
             key = row["key"]
             source = next(s for s in sources.values() if (s["law"],s["edition"]) == tuple(key[:2]))
             units = independently_pinned_units(source,key[2],key[3])
-            verdict = full_article_conclusion(units,[r for r in mappings if r["key"][:4] == key],row["records"])
+            # Only actual successful, typed projection evidence credits a
+            # mapping. A model whose only witness is a quotation cannot turn
+            # missing structured content into an "extracted" coverage pass.
+            by_model = {}
+            for model,passed in row["verifiedModels"]:
+                by_model.setdefault(model,[]).append(passed)
+            verified = {model for model,passes in by_model.items() if passes and all(passes)}
+            verified_mappings = text_mapping_inventory([b for b in bindings if b.get("declaration") in verified])
+            verdict = full_article_conclusion(units,[r for r in mappings if r["key"][:4] == key],row["records"],
+                                              [r for r in verified_mappings if r["key"][:4] == key])
             meta = national.get(key[0])
             current = bool(meta and source["sha256"] == meta["sha256"] and
                            source["statute"] == meta["module"] + ".statute" and
