@@ -133,7 +133,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 @[legal_model] def indirectSupervisionAction : LegalModel (List Action) :=
   ⟨indirectSupervisor.reading,[.supervise]⟩
 @[legal_model] def indirectSupervisionActionMapping : LegalModel.EnumerationMapping indirectSupervisionAction :=
-  ⟨[("受原选举单位的监督",[.supervise])],by decide,by decide,by decide,by decide⟩
+  { entries := [("受原选举单位的监督",[.supervise])] }
 @[norm_projection] def indirectSupervisionActionProjection : LegalModel.EnumerationProjection indirectSupervisionAction :=
   { relation := .duty, actor := "省、直辖市、设区的市的人民代表大会代表"
     prerequisites := [],decode := indirectSupervisionActionMapping.decode }
@@ -141,7 +141,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 @[legal_model] def directSupervisionAction : LegalModel (List Action) :=
   ⟨directSupervisor.reading,[.supervise]⟩
 @[legal_model] def directSupervisionActionMapping : LegalModel.EnumerationMapping directSupervisionAction :=
-  ⟨[("受选民的监督",[.supervise])],by decide,by decide,by decide,by decide⟩
+  { entries := [("受选民的监督",[.supervise])] }
 @[norm_projection] def directSupervisionActionProjection : LegalModel.EnumerationProjection directSupervisionAction :=
   { relation := .duty, actor := "县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表"
     prerequisites := [],decode := directSupervisionActionMapping.decode }
@@ -149,7 +149,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 @[legal_model] def removalAction : LegalModel (List Action) :=
   ⟨removalConditions.reading,[.remove]⟩
 @[legal_model] def removalActionMapping : LegalModel.EnumerationMapping removalAction :=
-  ⟨[("罢免由他们选出的代表",[.remove])],by decide,by decide,by decide,by decide⟩
+  { entries := [("罢免由他们选出的代表",[.remove])] }
 @[norm_projection] def removalActionProjection : LegalModel.EnumerationProjection removalAction :=
   { relation := .authority,
     actor := "地方各级人民代表大会代表的选举单位和选民", prerequisites := []

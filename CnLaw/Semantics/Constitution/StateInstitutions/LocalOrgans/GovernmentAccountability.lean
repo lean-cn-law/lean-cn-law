@@ -151,8 +151,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
 
 @[legal_model] def governmentAdministrativeStatusMapping :
     LegalModel.EnumerationMapping governmentAdministrativeStatus :=
-  ⟨[("都是国务院统一领导下的国家行政机关",[.centrallyLed,.stateAdministration])],
-    by decide,by decide,by decide,by decide⟩
+  { entries := [("都是国务院统一领导下的国家行政机关",[.centrallyLed,.stateAdministration])] }
 
 /-- 对应同级、上级及闭会事实，不因同一组织类别自动推断责任对象。 -/
 @[legal_model] def accountabilityAt (actor : OrgType) (level : Option Level) (duty : Action × Recipient)

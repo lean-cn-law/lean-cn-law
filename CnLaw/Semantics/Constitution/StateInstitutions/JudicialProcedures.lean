@@ -256,7 +256,7 @@ example :
 @[legal_model] def hearingAction : LegalModel (List Action) :=
   ⟨hearingAspects.reading,[.hear]⟩
 @[legal_model] def hearingActionMapping : LegalModel.EnumerationMapping hearingAction :=
-  ⟨[("审理案件",[.hear])],by decide,by decide,by decide,by decide⟩
+  { entries := [("审理案件",[.hear])] }
 @[norm_projection] def hearingActionProjection : LegalModel.EnumerationProjection hearingAction :=
   { relation := .procedure,actor := "人民法院",
     prerequisites := [],exceptions := ["法律规定的特别情况"]
@@ -268,7 +268,7 @@ example :
 @[legal_model] def translationAction : LegalModel (List Action) :=
   ⟨translationAspects.reading,[.translate]⟩
 @[legal_model] def translationActionMapping : LegalModel.EnumerationMapping translationAction :=
-  ⟨[("应当为他们翻译",[.translate])],by decide,by decide,by decide,by decide⟩
+  { entries := [("应当为他们翻译",[.translate])] }
 @[norm_projection] def translationActionProjection : LegalModel.EnumerationProjection translationAction :=
   { relation := .duty,actor := "人民法院和人民检察院",
     prerequisites := ["诉讼参与人不通晓当地通用的语言文字"]
