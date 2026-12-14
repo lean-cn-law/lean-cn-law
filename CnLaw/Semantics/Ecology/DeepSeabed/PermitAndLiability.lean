@@ -29,15 +29,15 @@ open CnLaw.LawSource (SourceText)
 /-! ## 一、第8条第1–3款：许可审查期限、双重前置条件与合同备案期限 -/
 
 @[legal_source] def sourceArt8p1 : SourceText where
-  provision := ⟨.registered "cn_07_017", "2016-05-01", ⟨8, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_017", "2016-05-01", 8, "1"⟩
   quotation := "国务院海洋主管部门应当对申请者提交的材料进行审查，对于符合国家利益并具备资金、技术、装备等能力条件的，应当在六十个工作日内予以许可，并出具相关文件。"
 
 @[legal_source] def sourceArt8p2 : SourceText where
-  provision := ⟨.registered "cn_07_017", "2016-05-01", ⟨8, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_07_017", "2016-05-01", 8, "2"⟩
   quotation := "获得许可的申请者在与国际海底管理局签订勘探、开发合同成为承包者后，方可从事勘探、开发活动。"
 
 @[legal_source] def sourceArt8p3 : SourceText where
-  provision := ⟨.registered "cn_07_017", "2016-05-01", ⟨8, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_07_017", "2016-05-01", 8, "3"⟩
   quotation := "承包者应当自勘探、开发合同签订之日起三十日内，将合同副本报国务院海洋主管部门备案。"
 
 /-- 第8条第1款：许可审查实质条件判定。
@@ -129,11 +129,11 @@ example :
 /-! ## 二、第10条第1–2款：合同转让、变更与终止的事前同意及事后备案不对称边界 -/
 
 @[legal_source] def sourceArt10p1 : SourceText where
-  provision := ⟨.registered "cn_07_017", "2016-05-01", ⟨10, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_017", "2016-05-01", 10, "1"⟩
   quotation := "承包者在转让勘探、开发合同的权利、义务前，或者在对勘探、开发合同作出重大变更前，应当报经国务院海洋主管部门同意。"
 
 @[legal_source] def sourceArt10p2 : SourceText where
-  provision := ⟨.registered "cn_07_017", "2016-05-01", ⟨10, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_07_017", "2016-05-01", 10, "2"⟩
   quotation := "承包者应当自勘探、开发合同转让、变更或者终止之日起三十日内，报国务院海洋主管部门备案。"
 
 /-- 第10条涉及的四类合同变动事件：
@@ -231,11 +231,11 @@ theorem art10_consent_filing_asymmetry :
 /-! ## 三、第23条第1–2款：撤销许可的三项事由与仅限第（二）项的赔偿责任 -/
 
 @[legal_source] def sourceArt23p1 : SourceText where
-  provision := ⟨.registered "cn_07_017", "2016-05-01", ⟨23, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_017", "2016-05-01", 23, "1"⟩
   quotation := "违反本法第七条、第九条第二款、第十条第一款规定，有下列行为之一的，国务院海洋主管部门可以撤销许可并撤回相关文件：（一）提交虚假材料取得许可的；（二）不履行勘探、开发合同义务或者履行合同义务不符合约定的；（三）未经同意，转让勘探、开发合同的权利、义务或者对勘探、开发合同作出重大变更的。"
 
 @[legal_source] def sourceArt23p2 : SourceText where
-  provision := ⟨.registered "cn_07_017", "2016-05-01", ⟨23, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_07_017", "2016-05-01", 23, "2"⟩
   quotation := "承包者有前款第二项行为的，还应当承担相应的赔偿责任。"
 
 /-- 第23条第1款明列的三项可撤销许可事由。 -/
@@ -304,7 +304,7 @@ theorem compensation_iff (g : RevocationGround) :
 /-! ## 四、第24条：五项程序性违法与2万元至10万元罚款区间 -/
 
 @[legal_source] def sourceArt24 : SourceText where
-  provision := ⟨.registered "cn_07_017", "2016-05-01", ⟨24, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_017", "2016-05-01", 24, "1"⟩
   quotation := "违反本法第八条第三款、第十条第二款、第十八条、第二十条、第二十二条规定，有下列行为之一的，由国务院海洋主管部门责令改正，处二万元以上十万元以下的罚款：（一）未按规定将勘探、开发合同副本报备案的；（二）转让、变更或者终止勘探、开发合同，未按规定报备案的；（三）未按规定汇交有关资料副本、实物样本或者目录的；（四）未按规定报告履行勘探、开发合同事项的；（五）不协助、配合监督检查的。"
 
 /-- 第24条明列的五项程序性/备案/汇交/报告/配合检查违法行为。 -/
@@ -376,7 +376,7 @@ example :
 /-! ## 五、第26条：环境与文物铺设物损害罚则（50万元至100万元）与档次分离 -/
 
 @[legal_source] def sourceArt26 : SourceText where
-  provision := ⟨.registered "cn_07_017", "2016-05-01", ⟨26, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_017", "2016-05-01", 26, "1"⟩
   quotation := "违反本法第九条第三款、第十一条、第十二条规定，造成海洋环境污染损害或者作业区域内文物、铺设物等损害的，由国务院海洋主管部门责令停止违法行为，处五十万元以上一百万元以下的罚款；构成犯罪的，依法追究刑事责任。"
 
 /-- 第26条引用的三项前置行为义务条文。 -/
