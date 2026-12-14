@@ -3224,11 +3224,15 @@ end
     (CnLaw.Semantics.Constitution.LocalOrgans.Personnel.historicJudicialOfficeBinding.reading.source)
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Organizations","key":["cn_01_001","2018-03-11",85,0,"1","中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关。","CnLaw.Organization.OrgId","subject"]}
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.organizationActorRegressions
     CnLaw.Semantics.OrganizationAuthority.stateCouncilIdentity
     CnLaw.Semantics.OrganizationAuthority.stateCouncilNames
     NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Organizations","key":["cn_01_001","2018-03-11",137,0,"1","最高人民检察院是最高检察机关。","CnLaw.Organization.OrgId","subject"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.organizationActorRegressions
@@ -3236,11 +3240,15 @@ end
     CnLaw.Semantics.OrganizationAuthority.supremeProcuratorateNames
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Organizations","key":["cn_01_001","2018-03-11",132,0,"1","最高人民法院是最高审判机关。","CnLaw.Organization.OrgId","subject"]}
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.organizationActorRegressions
     CnLaw.Semantics.OrganizationAuthority.supremeCourtIdentity
     CnLaw.Semantics.OrganizationAuthority.supremeCourtNames
     NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Organizations","key":["cn_01_001","2018-03-11",93,0,"1","中华人民共和国中央军事委员会领导全国武装力量。","CnLaw.Organization.OrgId","subject"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.organizationActorRegressions
@@ -3248,11 +3256,15 @@ end
     CnLaw.Semantics.OrganizationAuthority.centralMilitaryCommissionNames
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Organizations","key":["cn_01_001","2018-03-11",57,0,"1","中华人民共和国全国人民代表大会是最高国家权力机关。它的常设机关是全国人民代表大会常务委员会。","CnLaw.Organization.OrgId","subject"]}
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.organizationActorRegressions
     CnLaw.Semantics.OrganizationAuthority.npcIdentity
     CnLaw.Semantics.OrganizationAuthority.npcNames
     NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Organizations","key":["cn_01_001","2018-03-11",123,0,"1","中华人民共和国各级监察委员会是国家的监察机关。","CnLaw.Organization.OrgType","subject"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.organizationActorRegressions
@@ -3260,11 +3272,15 @@ end
     CnLaw.Semantics.OrganizationAuthority.supervisionNames
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Organizations","key":["cn_01_001","2018-03-11",128,0,"1","中华人民共和国人民法院是国家的审判机关。","CnLaw.Organization.OrgType","subject"]}
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.organizationActorRegressions
     CnLaw.Semantics.OrganizationAuthority.peopleCourtClass
     CnLaw.Semantics.OrganizationAuthority.peopleCourtNames
     NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Organizations","key":["cn_01_001","2018-03-11",125,0,"1","中华人民共和国国家监察委员会是最高监察机关。","CnLaw.Organization.OrgId","subject"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.organizationActorRegressions
@@ -3272,11 +3288,15 @@ end
     CnLaw.Semantics.OrganizationAuthority.nationalSupervisionCommissionNames
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Organizations","key":["cn_01_001","2018-03-11",134,0,"1","中华人民共和国人民检察院是国家的法律监督机关。","CnLaw.Organization.OrgType","subject"]}
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.organizationActorRegressions
     CnLaw.Semantics.OrganizationAuthority.peopleProcuratorateClass
     CnLaw.Semantics.OrganizationAuthority.peopleProcuratorateNames
     NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions","key":["cn_01_001","2018-03-11",30,0,"1","中华人民共和国的行政区域划分如下：\n（一）全国分为省、自治区、直辖市；\n（二）省、自治区分为自治州、县、自治县、市；\n（三）县、自治县分为乡、民族乡、镇。","List (Option CnLaw.Semantics.Constitution.LocalOrgans.Unit × CnLaw.Semantics.Constitution.LocalOrgans.Unit)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -3289,11 +3309,15 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeScope
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","key":["cn_01_001","2018-03-11",111,0,"1","城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。","List CnLaw.Organization.OrgType","enumeration"]}
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSuperclasses
     CnLaw.Semantics.Constitution.LocalOrgans.grassrootsClassProjection
     NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","key":["cn_01_001","2018-03-11",111,0,"2","居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。","List CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -3301,17 +3325,23 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.grassrootsDutiesProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","key":["cn_01_001","2018-03-11",103,0,"1","县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。","CnLaw.Organization.OrgType","subject"]}
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.organizationActorRegressions
     CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeClass
     CnLaw.Semantics.Constitution.LocalOrgans.localStandingCommitteeNames
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","key":["cn_01_001","2018-03-11",105,0,"1","地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。","CnLaw.Organization.OrgType","subject"]}
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.organizationActorRegressions
     CnLaw.Semantics.Constitution.LocalOrgans.localGovernmentClass
     CnLaw.Semantics.Constitution.LocalOrgans.localGovernmentNames
     NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","key":["cn_01_001","2018-03-11",96,0,"1","地方各级人民代表大会是地方国家权力机关。","CnLaw.Organization.OrgType","subject"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.organizationActorRegressions
@@ -3333,6 +3363,8 @@ end
   (CnLaw.Semantics.Constitution.CommitteeLists.oversightBindingReview
     CnLaw.Semantics.Constitution.CommitteeLists.oversightBinding
     NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers","key":["cn_01_001","2018-03-11",67,0,"1.4","（四）解释法律；","CnLaw.Organization.OrgId","subject"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.organizationActorRegressions
@@ -3370,6 +3402,8 @@ end
     CnLaw.Semantics.Constitution.CentralMilitaryCommission.responsibilityBinding
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission","key":["cn_01_001","2018-03-11",93,0,"2","中央军事委员会由下列人员组成：","List\n  (CnLaw.Semantics.Constitution.CentralMilitaryCommission.Seat ×\n    CnLaw.Semantics.Constitution.CentralMilitaryCommission.NumberSpecified)","enumeration"]}
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.CentralMilitaryCommission.compositionBinding
@@ -3381,17 +3415,23 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.currentTermBinding
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel","key":["cn_01_001","2018-03-11",101,0,"1","地方各级人民代表大会分别选举并且有权罢免本级人民政府的省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长。","List CnLaw.Semantics.Constitution.LocalOrgans.Personnel.GovernmentOffice","enumeration"]}
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.LocalOrgans.Personnel.governmentOfficeBinding
     CnLaw.Semantics.Constitution.LocalOrgans.Personnel.governmentProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel","key":["cn_01_001","2018-03-11",101,0,"2","县级以上的地方各级人民代表大会选举并且有权罢免本级监察委员会主任、本级人民法院院长和本级人民检察院检察长。选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请该级人民代表大会常务委员会批准。","List CnLaw.Semantics.Constitution.LocalOrgans.Personnel.ApprovalStage","enumeration"]}
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.LocalOrgans.Personnel.procuratorStagesBinding
     CnLaw.Semantics.Constitution.LocalOrgans.Personnel.approvalProjection
     NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel","key":["cn_01_001","2018-03-11",101,0,"2","县级以上的地方各级人民代表大会选举并且有权罢免本级监察委员会主任、本级人民法院院长和本级人民检察院检察长。选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请该级人民代表大会常务委员会批准。","List CnLaw.Semantics.Constitution.LocalOrgans.Personnel.JudicialOffice","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -3408,6 +3448,8 @@ end
   (CnLaw.Semantics.Constitution.CommitteeDecisions.otherPowerBindingReview
     CnLaw.Semantics.Constitution.CommitteeDecisions.otherPowerBinding
     NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDistinctions","key":["cn_01_001","2018-03-11",67,0,"1.15","（十五）决定同外国缔结的条约和重要协定的批准和废除；","List\n  (CnLaw.Semantics.Constitution.CommitteeDistinctions.Action ×\n    CnLaw.Semantics.Constitution.CommitteeDistinctions.Subject)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -3430,11 +3472,15 @@ end
     CnLaw.Semantics.Constitution.CommitteePersonnel.cabinetRouteBinding
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers","key":["cn_01_001","2018-03-11",62,0,"1.15","（十五）决定战争和和平的问题；","List (CnLaw.Semantics.Constitution.ListedPowers.Action × CnLaw.Semantics.Constitution.ListedPowers.Subject)","enumeration"]}
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem15
     CnLaw.Semantics.Constitution.ListedPowers.listedItem15Projection
     NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers","key":["cn_01_001","2018-03-11",62,0,"1.14","（十四）决定特别行政区的设立及其制度；","List (CnLaw.Semantics.Constitution.ListedPowers.Action × CnLaw.Semantics.Constitution.ListedPowers.Subject)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -3442,11 +3488,15 @@ end
     CnLaw.Semantics.Constitution.ListedPowers.listedItem14Projection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers","key":["cn_01_001","2018-03-11",62,0,"1.11","（十一）审查和批准国家的预算和预算执行情况的报告；","List (CnLaw.Semantics.Constitution.ListedPowers.Action × CnLaw.Semantics.Constitution.ListedPowers.Subject)","enumeration"]}
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem11
     CnLaw.Semantics.Constitution.ListedPowers.listedItem11Projection
     NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers","key":["cn_01_001","2018-03-11",62,0,"1.12","（十二）改变或者撤销全国人民代表大会常务委员会不适当的决定；","List (CnLaw.Semantics.Constitution.ListedPowers.Action × CnLaw.Semantics.Constitution.ListedPowers.Subject)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -3454,11 +3504,15 @@ end
     CnLaw.Semantics.Constitution.ListedPowers.listedItem12Projection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers","key":["cn_01_001","2018-03-11",62,0,"1.10","（十）审查和批准国民经济和社会发展计划和计划执行情况的报告；","List (CnLaw.Semantics.Constitution.ListedPowers.Action × CnLaw.Semantics.Constitution.ListedPowers.Subject)","enumeration"]}
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem10
     CnLaw.Semantics.Constitution.ListedPowers.listedItem10Projection
     NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers","key":["cn_01_001","2018-03-11",62,0,"1.13","（十三）批准省、自治区和直辖市的建置；","List (CnLaw.Semantics.Constitution.ListedPowers.Action × CnLaw.Semantics.Constitution.ListedPowers.Subject)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions

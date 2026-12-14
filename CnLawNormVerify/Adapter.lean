@@ -49,33 +49,43 @@ def compareReviewedValue [DecidableEq α] (binding : LegalModel α)
   let actual ← source.decode (decodeReviewed (evidence.filter (fun e => e.record.quote == binding.quotation)))
   return decide (actual = binding.expected)
 
-/-- 独立抽取回归。语句改写和主体反例由类型化专题描述供给；
-额外不受支持的范围、缺失前提和缺失快照统一检查。 -/
-def enumerationProjectionRegressions [DecidableEq α] (model : LegalModel (List α))
-    (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot) : List Bool :=
-  let relationKind : EnumerationRelation → NKind
-    | .authority => .power
-    | .procedure => .procedure
-    | .composition => .definition
-    | .duty => .duty
-    | .permission => .permission
-    | .other => .other
-  let kind := relationKind projection.relation
-  let sourceQuote := if projection.joinPrintedLines then String.join (model.quotation.splitOn "\n")
-    else model.quotation
-  -- One paragraph may contain several independently sourced numbered
-  -- items. A unique exact excerpt can locate its record without requiring a
-  -- statute-specific item parser. Whole-paragraph comparisons stay separate.
-  let scopedRows := (lookup model.provision snapshot).decode (fun rs =>
+private def relationKind : EnumerationRelation → NKind
+  | .authority => .power
+  | .procedure => .procedure
+  | .composition => .definition
+  | .duty => .duty
+  | .permission => .permission
+  | .other => .other
+
+private def projectionQuote (model : LegalModel (List α))
+    (projection : LegalModel.EnumerationProjection model) : String :=
+  if projection.joinPrintedLines then String.join (model.quotation.splitOn "\n") else model.quotation
+
+private def projectionRows (model : LegalModel (List α))
+    (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot) : Option (List Norm) :=
+  let sourceQuote := projectionQuote model projection
+  (lookup model.provision snapshot).decode (fun rs =>
     if rs.length == 1 || String.join (rs.map Norm.quote) == sourceQuote then some rs
     else
       match rs.filter (·.quote == sourceQuote) with
       | [r] => some [r]
       | _ => none)
-  let rows := scopedRows.bind (fun rs => do
-    guard (decide ((rs.map Norm.kind).Perm (projection.paragraphRelations.map relationKind)))
-    let [r] := rs.filter (fun r => r.kind == kind) | none
-    return r)
+
+private def projectionRecord (model : LegalModel (List α))
+    (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot) : Option Norm := do
+  let rs ← projectionRows model projection snapshot
+  guard (decide ((rs.map Norm.kind).Perm (projection.paragraphRelations.map relationKind)))
+  let [r] := rs.filter (fun r => r.kind == relationKind projection.relation) | none
+  return r
+
+/-- 独立抽取回归。语句改写和主体反例由类型化专题描述供给；
+额外不受支持的范围、缺失前提和缺失快照统一检查。 -/
+def enumerationProjectionRegressions [DecidableEq α] (model : LegalModel (List α))
+    (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot) : List Bool :=
+  let kind := relationKind projection.relation
+  let sourceQuote := projectionQuote model projection
+  let scopedRows := projectionRows model projection snapshot
+  let rows := projectionRecord model projection snapshot
   let compare (edit : Norm → Norm) : Option Bool := do
     let r ← rows
     compareEnumeratedRecord (edit r) kind projection.actor projection.prerequisites projection.exceptions
@@ -165,5 +175,109 @@ def historicalQuotationRegressions (witness : HistoricalQuotation) (text : Strin
 
 def unavailableExtractionRegressions (source : SourceText) (snapshot : Snapshot) : List Bool :=
   [(lookup source.provision snapshot).decode some == none]
+
+/-! ## 实际抽取记录的范围账本
+
+标引引句、主体对照及结构化枚举是不同范围。即使整条所有实际抽取记录
+都有投影，也不等价于原文完整或法律解释正确。未抽取的原文另行核查。
+-/
+
+inductive RecordAspect where
+  | quotation | subject | enumeration
+  deriving DecidableEq, Repr
+
+structure RecordEvidence where
+  source : Provision
+  record : Norm
+  aspect : RecordAspect
+
+/-- 仅在精确版本及位置的原文锚中确认引句。此证据不是语义对照。 -/
+def quotationEvidence (source : SourceText) (snapshot : Snapshot) : List RecordEvidence :=
+  ((lookup source.provision snapshot).decode fun rs =>
+    if String.join (rs.map Norm.quote) == source.quotation then some rs
+    else match rs.filter (·.quote == source.quotation) with
+      | [r] => some [r]
+      | _ => none).getD [] |>.map (fun r => ⟨source.provision,r,.quotation⟩)
+
+/-- 仅当真实结构化输入及引文都与声明的投影一致，才记录其实际范围。
+同款其他记录不会因为共用引文而自动取得此标记。 -/
+def enumerationEvidence [DecidableEq α] (model : LegalModel (List α))
+    (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot) : List RecordEvidence :=
+  let checked := do
+    let rows ← projectionRows model projection snapshot
+    guard (String.join (rows.map Norm.quote) == projectionQuote model projection)
+    let r ← projectionRecord model projection snapshot
+    guard (compareEnumeratedRecord r (relationKind projection.relation) projection.actor
+      projection.prerequisites projection.exceptions projection.decode model.expected == some true)
+    return (⟨model.provision,r,.enumeration⟩ : RecordEvidence)
+  checked.toList
+
+def subjectEvidence [DecidableEq α] (model : LegalModel α)
+    (mapping : CnLaw.Organization.IdentityNames model) (snapshot : Snapshot) : List RecordEvidence :=
+  let checked := do
+    guard mapping.sourceSubject
+    let [r] := (quotationEvidence model.reading.source snapshot).map RecordEvidence.record | none
+    let terms := mapping.names.map (fun name => (name,model.expected))
+    guard (compareOrganizationActor model.expected terms model.quotation r == some true)
+    return (⟨model.provision,r,.subject⟩ : RecordEvidence)
+  checked.toList
+
+inductive RecordCoverage where
+  | unread | emptyExtraction | noDiscoveredEvidence | quotationOnly | subjectOnly | enumerationProjection
+  deriving DecidableEq, Repr
+
+structure RecordCoverageRow where
+  path : String
+  quote : String
+  coverage : RecordCoverage
+  deriving DecidableEq, Repr
+
+private def evidenceAt (item : Item) (record : Norm) (snapshot : Snapshot)
+    (evidence : RecordEvidence) : Bool :=
+  evidence.source.law == .registered snapshot.law &&
+  evidence.source.edition == snapshot.edition &&
+  evidence.source.article == item.loc.sec.articleId &&
+  evidence.record == record &&
+  (evidence.source.paragraph == item.loc.path ||
+    (NormSemanticsPilot.singlePrintedItem? record.quote).any
+      (fun n => evidence.source.paragraph == item.loc.path ++ "." ++ toString n))
+
+/-- 罗列指定版别条文的实际规范记录。未读和空抽取独立列出，不能当成已覆盖；
+未知历史版不构造空通过结果。 -/
+def articleRecordCoverage (snapshot : Snapshot) (article : ArticleId)
+    (evidence : List RecordEvidence) : List RecordCoverageRow :=
+  (snapshot.items.filter (fun i => i.loc.valid && i.loc.sec.lawId == snapshot.law &&
+    i.loc.sec.articleId == article)).flatMap fun item =>
+      if !item.read then [⟨item.loc.path,"",.unread⟩]
+      else if item.rules.isEmpty then [⟨item.loc.path,"",.emptyExtraction⟩]
+      else item.rules.map fun record =>
+        let aspects := (evidence.filter (evidenceAt item record snapshot)).map (·.aspect)
+        let status := if aspects.contains .enumeration then .enumerationProjection
+          else if aspects.contains .subject then .subjectOnly
+          else if aspects.contains .quotation then .quotationOnly
+          else .noDiscoveredEvidence
+        ⟨item.loc.path,record.quote,status⟩
+
+/-- 统计范围明确为实际抽取记录，不给整条原文打完整覆盖率。 -/
+def recordCoverageSummary (rows : List RecordCoverageRow) : String :=
+  let count (status : RecordCoverage) := (rows.filter (fun r => r.coverage == status)).length
+  s!"rows={rows.length}; enumeration={count .enumerationProjection}; subject-only={count .subjectOnly}; quotation-only={count .quotationOnly}; no-evidence={count .noDiscoveredEvidence}; unread={count .unread}; empty={count .emptyExtraction}"
+
+-- 合成位置：主体投影只覆盖第一条记录；同号错版和同款其他记录不能继承状态。
+private def coverageFixture : Sec :=
+  { id := "fixture#art1", lawId := "fixture", articleNo := 1, status := .inForce,
+    subs := [("1",.inForce)] }
+
+private def coverageRecordA : Norm := {kind := .definition, who := "A", what := "B", quote := "a"}
+private def coverageRecordB : Norm := {kind := .duty, who := "A", what := "C", quote := "b"}
+
+example :
+    let snap : Snapshot := ⟨"fixture","v1",[⟨⟨coverageFixture,"1",some 0⟩,
+      [coverageRecordA,coverageRecordB],true⟩]⟩
+    let claims : List RecordEvidence :=
+      [⟨⟨.registered "fixture","v1",1,"1"⟩,coverageRecordA,.subject⟩,
+       ⟨⟨.registered "fixture","v2",1,"1"⟩,coverageRecordB,.enumeration⟩]
+    (articleRecordCoverage snap 1 claims).map RecordCoverageRow.coverage =
+      [.subjectOnly,.noDiscoveredEvidence] := by decide
 
 end CnLawNormVerify

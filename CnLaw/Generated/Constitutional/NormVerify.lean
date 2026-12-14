@@ -812,11 +812,15 @@ end
     CnLaw.Semantics.Constitutional.EthnicUnity.Editions.commencement
     CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations","key":["cn_02_033","2025-10-28",9,0,"1","村民委员会根据需要设人民调解、治安保卫、公共卫生、人居环境、老年人和妇女儿童工作等委员会。村民委员会成员可以兼任下属委员会的成员。人口少的村的村民委员会可以不设下属委员会，由村民委员会成员分工负责有关工作。","List CnLaw.Semantics.GrassrootsAutonomy.VillageProvision","enumeration"]}
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.GrassrootsAutonomy.villagersList
     CnLaw.Semantics.GrassrootsAutonomy.villagersProjection
     NormSemanticsPilot.snapshot_cn_02_033)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations","key":["cn_02_016","2025-10-28",9,0,"1","居民委员会根据需要设人民调解、治安保卫、公共卫生、环境和物业管理、老年人和妇女儿童工作等委员会。","List CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions

@@ -5,6 +5,7 @@ import argparse
 import hashlib
 from functools import lru_cache
 from copy import deepcopy
+from collections import Counter
 import json
 import os
 from pathlib import Path
@@ -410,6 +411,45 @@ def historical_article(text: str, article: int) -> tuple[str, str]:
     return headings[i][0], segment.rstrip("\n")
 
 
+PROJECTION_INVENTORY_PREFIX = "-- @norm-verify-typed-projection "
+
+
+def projection_identity(binding: dict, aspect: str) -> list:
+    # The exact source and typed aspect survive declaration renames or relocation.
+    return [binding[k] for k in ("law", "edition", "article", "suffix", "paragraph",
+                                 "quotation", "meaningType")] + [aspect]
+
+
+def projection_inventory(check: dict) -> dict | None:
+    if "projectionKey" not in check:
+        return None
+    return {"owner": check["ownerImport"], "key": check["projectionKey"]}
+
+
+def missing_projection_inventory(previous: list[dict], current: list[dict],
+                                 affected: set[str]) -> list[str]:
+    def key(row):
+        return json.dumps(row["key"], ensure_ascii=False, separators=(",", ":"))
+    affected_keys = {key(row) for row in previous if row["owner"] in affected}
+    old = Counter(key(row) for row in previous if key(row) in affected_keys)
+    retained = Counter(key(row) for row in current)
+    return sorted((old - retained).elements())
+
+
+def baseline_projection_inventory(base: str) -> list[dict]:
+    files = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", "-z", base, "--",
+                                     "CnLaw/Generated"], cwd=ROOT).decode().split("\0")
+    result = []
+    for path in files:
+        if not path.endswith("/NormVerify.lean"):
+            continue
+        raw = subprocess.check_output(["git", "show", f"{base}:{path}"], cwd=ROOT, text=True)
+        for line in raw.splitlines():
+            if line.startswith(PROJECTION_INVENTORY_PREFIX):
+                result.append(json.loads(line[len(PROJECTION_INVENTORY_PREFIX):]))
+    return result
+
+
 def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrations: dict) -> dict[str, list[dict]]:
     """Select the existing reviewed snapshot using generated national metadata and exact version."""
     index = load_national_index()
@@ -514,7 +554,8 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
                         "arguments": [{"declaration": lean_name(b["declaration"])},
                                       {"declaration": lean_name(mapping)},
                                       {"declaration": source["declaration"]}],
-                        "ownerImport": lean_name(b["module"])})
+                        "ownerImport": lean_name(b["module"]),
+                        "projectionKey": projection_identity(b, "subject")})
                     print(f"MATCHED [organization actor projection] {mapping} (subject identity only)")
                 for projection in b.get("enumerationProjections", []):
                     owner_group = groups.get(owner)
@@ -525,7 +566,8 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
                              "arguments": [{"declaration": lean_name(b["declaration"])},
                                            {"declaration": lean_name(projection)},
                                            {"declaration": source["declaration"]}],
-                             "ownerImport": lean_name(b["module"])}
+                             "ownerImport": lean_name(b["module"]),
+                             "projectionKey": projection_identity(b, "enumeration")}
                     checks.setdefault(owner, []).append(check)
                     print(f"MATCHED [enumeration projection] {projection} (primary anchor only)")
         else:
@@ -616,6 +658,10 @@ def render(registrations: dict, bindings: list[dict] | None = None) -> dict[Path
             if not args or key in seen_checks:
                 raise ValueError(f"Missing arguments or repeated regression: {function}")
             seen_checks.add(key)
+            inventory = projection_inventory(check)
+            if inventory is not None:
+                lines.extend(["", PROJECTION_INVENTORY_PREFIX + json.dumps(inventory, ensure_ascii=False,
+                                                                             separators=(",", ":"))])
             lines.extend(["", "#guard (fun results : List Bool => !results.isEmpty && results.all id)",
                           f"  ({function}", *[f"    {a}" for a in args[:-1]], f"    {args[-1]})"])
         output_files[output] = "\n".join(lines) + "\n"
@@ -670,14 +716,33 @@ def verify_required_projections(registrations: dict, base: str) -> None:
     from verification.check_semantics_conformance import changed_modules
 
     modules = changed_modules(base)
-    if not modules:
-        print("Required NormVerify: no added/modified Semantics modules (skipped)")
+    changed_paths = set(subprocess.check_output(
+        ["git", "diff", "--name-only", "--no-renames", "-z", base, "HEAD"], cwd=ROOT).decode().split("\0"))
+    affected = {p[:-5].replace("/", ".") for p in changed_paths
+                if p.startswith("CnLaw/Semantics/") and p.endswith(".lean")}
+    verifier_changed = bool(changed_paths & {
+        "CnLawNormVerify/Adapter.lean", "CnLaw/Kernel/LegalModel.lean",
+        "scripts/generation/build_norm_verify.py", "scripts/norm_verify_registrations.json"})
+    previous = baseline_projection_inventory(base)
+    if verifier_changed:
+        affected |= {row["owner"] for row in previous}
+    if not modules and not affected and not verifier_changed:
+        print("Required NormVerify: no changed projection owners or verifier infrastructure (skipped)")
         return
     registrations = with_validity_snapshots(registrations)
     sources = registered_sources(registrations)
     bindings = discover_bindings(registrations, extra_modules=modules)
     discovered = resolve_discovered(bindings, sources, registrations)
-    required = select_required_projections(discovered, set(modules))
+    current = [row for checks in discovered.values() for check in checks
+               if (row := projection_inventory(check)) is not None]
+    missing = missing_projection_inventory(previous, current, affected)
+    if missing:
+        for key in missing:
+            print(f"ERROR [retired typed projection]: {key}")
+        raise SystemExit("Previously reviewed typed projection disappeared; preserve it or explicitly review its replacement")
+    if verifier_changed:
+        affected |= {row["owner"] for row in current}
+    required = select_required_projections(discovered, affected)
     if not required:
         print("Required NormVerify: no resolved explicit typed projections; missing review remains advisory")
         return
@@ -693,14 +758,90 @@ def verify_required_projections(registrations: dict, base: str) -> None:
           f"for {len(modules)} changed module(s); not a whole-article legal verdict")
 
 
+def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dict]],
+                            sources: dict[str, dict], changed: set[str]) -> tuple[str, list[str], int]:
+    """Actual extracted-record coverage, not official-text completeness or a
+    verdict on legal interpretation. Primary direct models alone select articles;
+    supporting sources are not silently promoted to separately modeled articles."""
+    def article_key(b):
+        return (b["law"], b["edition"], b["article"], b["suffix"])
+
+    models = [b for b in bindings if b.get("directModel") and b["registration"] == "registered"]
+    touched = {article_key(b) for b in models if b["module"] in changed}
+    by_identity = {}
+    for source in sources.values():
+        by_identity.setdefault((source["law"], source["edition"]), []).append(source)
+    projections = {}
+    for checks in discovered.values():
+        for c in checks:
+            if c["function"] in REQUIRED_PROJECTION_FUNCTIONS:
+                projections.setdefault(c["arguments"][0]["declaration"], []).append(c)
+    imports = ["CnLawNormVerify.Adapter"]
+    snapshots = {}
+    report = []
+    count = 0
+    for key in sorted(touched, key=str):
+        law, edition, _, _ = key
+        candidates = by_identity.get((law, edition), [])
+        if len(candidates) != 1:
+            print(f"PENDING [article coverage] {key}: no unique reviewed snapshot")
+            continue
+        source = candidates[0]
+        name = source["declaration"]
+        snapshots[name] = source
+        imports.extend(source[k].rsplit(".", 1)[0] for k in ("items", "statute", "fingerprint"))
+        rows = [b for b in models if article_key(b) == key]
+        claims = []
+        for b in rows:
+            model = lean_name(b["declaration"])
+            imports.append(lean_name(b["module"]))
+            claims.append(f"(CnLawNormVerify.quotationEvidence ({model}.reading.source) {name})")
+            for check in projections.get(model, []):
+                if check["arguments"][-1]["declaration"] != name:
+                    continue
+                function = ("enumerationEvidence" if check["function"].endswith("enumerationProjectionRegressions")
+                            else "subjectEvidence")
+                prop = lean_name(check["arguments"][1]["declaration"])
+                claims.append(f"(CnLawNormVerify.{function} {model} {prop} {name})")
+        count += 1
+        title = json.dumps(f"COVERAGE [actual records] {key}: ", ensure_ascii=False)
+        expr = f'CnLawNormVerify.articleRecordCoverage {name} ({lean_name(rows[0]["declaration"])}.provision.article)'
+        report.extend(["", "#eval do", f"  let rows := {expr}",
+                       "    (" + " ++\n     ".join(claims) + ")",
+                       f"  IO.println ({title} ++ CnLawNormVerify.recordCoverageSummary rows)",
+                       "  IO.println (reprStr rows)"])
+    modules = list(dict.fromkeys(imports))
+    lines = [f"import {lean_name(m)}" for m in modules]
+    for source in snapshots.values():
+        lines.extend(render_snapshot(source))
+    return "\n".join(lines + report) + "\n", modules, count
+
+
+def report_article_coverage(bindings, discovered, sources, base):
+    from verification.check_semantics_conformance import changed_modules
+    driver, modules, count = render_article_coverage(bindings, discovered, sources, set(changed_modules(base)))
+    if not count:
+        print("COVERAGE: no uniquely reviewed snapshots for changed primary articles")
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "ArticleRecordCoverage.lean"
+        path.write_text(driver, encoding="utf-8")
+        subprocess.run(["lake", "build", *modules], cwd=ROOT, check=True)
+        subprocess.run(["lake", "env", "lean", str(path)], cwd=ROOT, check=True)
+    print(f"COVERAGE: {count} primary article/version group(s); records without projections remain visible; no full-text completeness verdict")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="check generated files without writing")
     parser.add_argument("--required-base", help="require resolved typed projections of changed Semantics modules only")
+    parser.add_argument("--coverage-base", help="with --report, list actual extracted-record coverage for changed primary articles")
     parser.add_argument("--report", action="store_true", help="advisory-only discovery across ordinary Semantics; do not generate files")
     parser.add_argument("--prune", action="store_true", help="remove obsolete files owned by this generator")
 
     args = parser.parse_args()
+    if args.coverage_base and not args.report:
+        parser.error("--coverage-base requires --report")
     if args.check and args.prune:
         parser.error("--check and --prune are mutually exclusive")
     registrations = json.loads(REGISTRATIONS.read_text(encoding="utf-8"))
@@ -714,7 +855,10 @@ def main() -> None:
             parser.error("--report cannot write or check generated files")
         registrations = with_validity_snapshots(registrations)
         sources = registered_sources(registrations)
-        resolve_discovered(discover_bindings(registrations, all_models=True), sources, registrations)
+        bindings = discover_bindings(registrations, all_models=True)
+        discovered = resolve_discovered(bindings, sources, registrations)
+        if args.coverage_base:
+            report_article_coverage(bindings, discovered, sources, args.coverage_base)
         return
     outputs = render(registrations)
     for path in (ROOT / "CnLaw/Generated").rglob("*.lean"):

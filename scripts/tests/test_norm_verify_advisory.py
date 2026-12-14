@@ -17,6 +17,36 @@ from norm_verify_advisory import anchor, parse_diagnostic_span
 
 
 class NormVerifyAdvisoryTest(unittest.TestCase):
+    def test_projection_inventory_detects_removal_without_hardcoded_law(self):
+        from generation.build_norm_verify import missing_projection_inventory
+        a = {"owner":"Fixture.A", "key":["fixture","v1",1,0,"1","text","T","enumeration"]}
+        b = dict(a, owner="Fixture.B")
+        renamed = dict(a, owner="Fixture.Renamed")
+        self.assertEqual(missing_projection_inventory([a], [renamed], {"Fixture.A"}), [])
+        self.assertEqual(len(missing_projection_inventory([a,b], [b], {"Fixture.A"})), 1)
+        self.assertEqual(missing_projection_inventory([a], [], {"Fixture.Unchanged"}), [])
+        wrong = dict(a,key=["fixture","v2",1,0,"1","text","T","enumeration"])
+        self.assertEqual(len(missing_projection_inventory([a], [wrong], {"Fixture.A"})), 1)
+
+    def test_article_coverage_selects_primary_changed_articles_and_exact_snapshot(self):
+        from generation.build_norm_verify import render_article_coverage
+        a = {"declaration": "Fixture.rule", "module":"CnLaw.Semantics.Shared.Fixture",
+             "directModel":True, "registration":"registered", "law":"fixture", "edition":"v1",
+             "article":1, "suffix":0, "supporting":[{"law":"fixture","edition":"v1","article":99}]}
+        same = dict(a, declaration="Fixture.second", module="CnLaw.Semantics.Shared.Other")
+        other = dict(a, declaration="Fixture.other", edition="v2")
+        source = {"declaration":"Fixture.snapshot", "law":"fixture", "edition":"v1",
+                  "effective":"2000-01-01","sha256":"1"*64,"items":"Fixture.N.items",
+                  "statute":"Fixture.S.statute","fingerprint":"Fixture.S.sha256"}
+        driver, modules, count = render_article_coverage([a,same,other], {}, {"Fixture.snapshot":source},
+                                                        {a["module"]})
+        self.assertEqual(count,1)
+        self.assertIn("Fixture.rule.reading.source", driver)
+        self.assertIn("Fixture.second.reading.source", driver)
+        self.assertNotIn("Fixture.other.reading.source", driver)
+        self.assertNotIn("99", driver)
+        self.assertIn("CnLaw.Semantics.Shared.Other", modules)
+
     def test_required_projection_selection_is_incremental_and_not_a_legal_verdict(self):
         from generation.build_norm_verify import select_required_projections, render_required_projections
         a = {"function": "CnLawNormVerify.enumerationProjectionRegressions",
