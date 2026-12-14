@@ -54,15 +54,15 @@ open CnLaw CnLaw.Organization
   deriving DecidableEq, Repr
 
 @[legal_source] def sourceItem1p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ⟨0, 0⟩, "一(1)"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "一(1)"⟩
   quotation := "一、县、自治县、不设区的市、市辖区、乡、民族乡、镇设立选举委员会。县、自治县、不设区的市、市辖区的选举委员会的组成人员由本级人民代表大会常务委员会任命。乡、民族乡、镇的选举委员会的组成人员由县、自治县、不设区的市、市辖区的人民代表大会常务委员会任命。"
 
 @[legal_source] def sourceItem2p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ⟨0, 0⟩, "二(1)"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "二(1)"⟩
   quotation := "二、选举委员会的职权是：\n（一）主持本级人民代表大会代表的选举；\n（二）进行选民登记，审查选民资格，公布选民名单；受理对于选民名单不同意见的申诉，并做出决定；\n（三）划分选举本级人民代表大会代表的选区，分配各选区应选代表的名额；\n（四）根据较多数选民的意见，确定和公布正式代表候选人的名单；\n（五）规定选举日期；\n（六）确定选举结果是否有效，公布当选代表名单。"
 
 @[legal_source] def sourceItem2p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ⟨0, 0⟩, "二(2)"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "二(2)"⟩
   quotation := "县、自治县、不设区的市、市辖区的选举委员会指导乡、民族乡、镇的选举委员会的工作。"
 
 /-- 县级四类行政单位。 -/
@@ -234,19 +234,19 @@ attribute [legal_auxiliary "确认、决定或前置事实未核定时保留未�
   deriving DecidableEq, Repr
 
 @[legal_source] def sourceItem3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ⟨0, 0⟩, "三"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "三"⟩
   quotation := "三、精神病患者不能行使选举权利的，经选举委员会确认，不行使选举权利。"
 
 @[legal_source] def sourceItem4 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ⟨0, 0⟩, "四"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "四"⟩
   quotation := "四、因反革命案或者其他严重刑事犯罪案被羁押，正在受侦查、起诉、审判的人，经人民检察院或者人民法院决定，在被羁押期间停止行使选举权利。"
 
 @[legal_source] def sourceItem5p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ⟨0, 0⟩, "五(1)"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "五(1)"⟩
   quotation := "五、下列人员准予行使选举权利：\n（一）被判处有期徒刑、拘役、管制而没有附加剥夺政治权利的；\n（二）被羁押，正在受侦查、起诉、审判，人民检察院或者人民法院没有决定停止行使选举权利的；\n（三）正在取保候审或者被监视居住的；\n（四）正在被劳动教养的；\n（五）正在受拘留处罚的。"
 
 @[legal_source] def sourceItem5p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ⟨0, 0⟩, "五(2)"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "五(2)"⟩
   quotation := "以上所列人员参加选举，由选举委员会和执行监禁、羁押、拘留或者劳动教养的机关共同决定，可以在流动票箱投票，或者委托有选举权的亲属或者其他选民代为投票。被判处拘役、受拘留处罚或者被劳动教养的人也可以在选举日回原选区参加选举。"
 
 /-- 第三项：精神病患者不能行使选举权利且经选举委员会确认时不行使选举权利；任一要件否定则不依本项排除，未核定则保持未定。 -/
@@ -442,11 +442,11 @@ attribute [legal_auxiliary "前置驻地或隶属事实否定时的不适用状�
 attribute [legal_auxiliary "前置驻地或隶属事实未核定时的未定状态，非原文明列后果"] EmployeeElectionParticipation.undetermined
 
 @[legal_source] def sourceItem6 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ⟨0, 0⟩, "六"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "六"⟩
   quotation := "六、县、自治县的人民政府驻地在市区内的，其所属机关、团体和企业事业组织的职工，参加县、自治县的人民代表大会代表的选举，不参加市、市辖区的人民代表大会代表的选举。"
 
 @[legal_source] def sourceItem7 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ⟨0, 0⟩, "七"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "七"⟩
   quotation := "七、驻在乡、民族乡、镇的不属于县级以下人民政府领导的企业事业组织的职工，可以只参加县级人民代表大会代表的选举，不参加乡、民族乡、镇的人民代表大会代表的选举。"
 
 /-- 第六项：县/自治县政府驻市区内且为所属机关团体企事业组织职工的，强制仅参加县/自治县选举、不参加市/市辖区选举。 -/
@@ -514,37 +514,37 @@ theorem employee_participation_iff (a b : FactStatus) :
 /-! ## 第八、九、十项：选区名额、外出委托/迁居投票与候选人推荐边界（含跨法冲突证明） -/
 
 @[legal_source] def sourceItem8 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ⟨0, 0⟩, "八"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "八"⟩
   quotation := "八、选区的大小，按照每一选区选一至三名代表划分。"
 
 @[legal_source] def sourceItem9p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ⟨0, 0⟩, "九(1)"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "九(1)"⟩
   quotation := "九、选民在选举期间临时在外地劳动、工作或者居住，不能回原选区参加选举的，经原居住地的选举委员会认可，可以书面委托有选举权的亲属或者其他选民在原选区代为投票。"
 
 @[legal_source] def sourceItem9p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ⟨0, 0⟩, "九(2)"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "九(2)"⟩
   quotation := "选民实际上已经迁居外地但是没有转出户口的，在取得原选区选民资格的证明后，可以在现居住地的选区参加选举。"
 
 @[legal_source] def sourceItem10p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ⟨0, 0⟩, "十(1)"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "十(1)"⟩
   quotation := "十、每一选民（三人以上附议）推荐的代表候选人的名额，不得超过本选区应选代表的名额。"
 
 @[legal_source] def sourceItem10p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ⟨0, 0⟩, "十(2)"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "十(2)"⟩
   quotation := "选民和各政党、各人民团体推荐的代表候选人都应当列入代表候选人名单，选举委员会不得调换或者增减。"
 
 @[legal_source] def sourceItem10p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_008", "1983-03-05", ⟨0, 0⟩, "十(3)"⟩
+  provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "十(3)"⟩
   quotation := "正式代表候选人名单，经过预选确定的，按得票多少的顺序排列。"
 
 /-- 对比法源：2020年修正《选举法》第30条第2款（选民十人以上联名推荐代表候选人）。 -/
 @[legal_source] def sourceElectoralLaw2020Art30p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_002", "2020-10-17", ⟨30, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_002", "2020-10-17", 30, "2"⟩
   quotation := "各政党、各人民团体，可以联合或者单独推荐代表候选人。选民或者代表，十人以上联名，也可以推荐代表候选人。"
 
 /-- 对比法源：2020年修正《选举法》第42条（每一选民接受的委托不得超过三人）。 -/
 @[legal_source] def sourceElectoralLaw2020Art42 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_002", "2020-10-17", ⟨42, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_002", "2020-10-17", 42, "1"⟩
   quotation := "每一选民接受的委托不得超过三人，并应当按照委托人的意愿代为投票。"
 
 /-- 第八项：每一选区应选代表名额须在 1 至 3 名（含端点）之间。 -/
