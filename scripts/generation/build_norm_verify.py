@@ -420,6 +420,16 @@ def historical_article(text: str, article: int) -> tuple[str, str]:
 TEXT_MAPPING_INVENTORY_PREFIX = "-- @norm-verify-text-mapping "
 
 
+def _text_runs(positions):
+    result = []
+    for i in sorted(positions):
+        if result and result[-1][1] == i:
+            result[-1][1] += 1
+        else:
+            result.append([i,i+1])
+    return result
+
+
 def mapped_text_coverage(quotation: str, terms: list[str]) -> dict:
     """Only literal, uniquely located terms from compiled semantic mappings.
     Use Unicode character offsets. Nested short terms are disambiguated by independently located longer terms;
@@ -455,17 +465,9 @@ def mapped_text_coverage(quotation: str, terms: list[str]) -> dict:
         else:
             ambiguous.append({"term":term,"starts":independent})
     outside.sort()
-    def runs(positions):
-        result = []
-        for i in sorted(positions):
-            if result and result[-1][1] == i:
-                result[-1][1] += 1
-            else:
-                result.append([i,i+1])
-        return result
-    spans = runs(covered)
+    spans = _text_runs(covered)
     gaps = [{"start":a,"end":b,"text":quotation[a:b]}
-            for a,b in runs(set(range(len(quotation))) - covered)]
+            for a,b in _text_runs(set(range(len(quotation))) - covered)]
     return {"covered":len(covered),"total":len(quotation),"spans":spans,
             "gaps":gaps,"ambiguous":ambiguous,"outsidePrimaryQuote":outside}
 
@@ -532,11 +534,43 @@ def text_mapping_inventory(bindings: list[dict]) -> list[dict]:
         group["models"].append(b["declaration"])
         for mapping in b.get("mappedText", []):
             group["terms"].extend(mapping["terms"])
+    # A paragraph model may bind the full text while other models bind exact
+    # smaller records in that same paragraph. Merge only their independently
+    # mapped coordinates when the smaller quote has one exact location.
+    # Repeated excerpts and different law/version/paragraph anchors never
+    # supply coverage to a parent. Keep both rows for regression diagnostics.
+    by_anchor = {}
+    raw = {}
+    for key, group in groups.items():
+        raw[key] = mapped_text_coverage(key[-1], group["terms"])
+        by_anchor.setdefault(key[:-1], []).append(key)
     result = []
     for key, group in groups.items():
-        coverage = mapped_text_coverage(key[-1], group["terms"])
-        result.append({"key":list(key),"owners":sorted(group["owners"]),
-                       "models":sorted(set(group["models"])),**coverage,**clause_mapping_coverage(key[-1],coverage)})
+        quotation = key[-1]
+        coverage = dict(raw[key])
+        positions = {i for a,b in coverage["spans"] for i in range(a,b)}
+        ambiguous = list(coverage["ambiguous"])
+        owners, models = set(group["owners"]), set(group["models"])
+        for child in by_anchor[key[:-1]]:
+            excerpt = child[-1]
+            if len(excerpt) >= len(quotation) or not excerpt:
+                continue
+            offset = quotation.find(excerpt)
+            if offset < 0 or quotation.find(excerpt, offset+1) >= 0:
+                continue
+            nested = raw[child]
+            if nested["spans"] or nested["ambiguous"]:
+                owners.update(groups[child]["owners"])
+                models.update(groups[child]["models"])
+            positions.update(offset+i for a,b in nested["spans"] for i in range(a,b))
+            ambiguous.extend({"term":row["term"],"starts":[offset+i for i in row["starts"]]}
+                             for row in nested["ambiguous"])
+        coverage.update(covered=len(positions), spans=_text_runs(positions),
+                        gaps=[{"start":a,"end":b,"text":quotation[a:b]}
+                              for a,b in _text_runs(set(range(len(quotation))) - positions)],
+                        ambiguous=ambiguous)
+        result.append({"key":list(key),"owners":sorted(owners),
+                       "models":sorted(models),**coverage,**clause_mapping_coverage(quotation,coverage)})
     return result
 
 

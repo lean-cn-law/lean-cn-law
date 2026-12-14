@@ -54,6 +54,32 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         self.assertTrue(any(r["text"]=="丙" and not r["mapped"] for r in report["subclauses"]))
         self.assertTrue(any("除外" in r["text"] for r in c["gaps"]))
 
+    def test_nested_excerpt_coverage_requires_unique_same_anchor_and_preserves_regression(self):
+        from generation.build_norm_verify import (text_mapping_inventory,
+                                                   missing_text_mapping_spans, newly_unmapped_clauses)
+        def binding(quote, words, edition="v1", module="Fixture.A"):
+            return {"directModel":True,"registration":"registered","law":"fixture",
+                    "edition":edition,"article":1,"suffix":0,"paragraph":"1",
+                    "quotation":quote,"module":module,"declaration":module+".rule",
+                    "mappedText":[{"terms":words}]}
+        full = binding("甲决定；乙监督。",["甲决定"])
+        sub = binding("乙监督。",["乙监督"],module="Fixture.B")
+        row = lambda rows: next(r for r in rows if r["key"][-1] == full["quotation"])
+        partial = text_mapping_inventory([full])
+        complete = text_mapping_inventory([full,sub])
+        self.assertEqual(row(complete)["unmappedClauses"],[])
+        self.assertEqual(row(complete)["owners"],["Fixture.A","Fixture.B"])
+        self.assertEqual(len(row(partial)["unmappedClauses"]),1)
+        self.assertEqual(len(newly_unmapped_clauses(complete,partial,{"Fixture.A"})),1)
+        self.assertTrue(missing_text_mapping_spans(complete,partial,{"Fixture.B"}))
+        wrong_edition = dict(sub,edition="v2")
+        self.assertEqual(row(text_mapping_inventory([full,wrong_edition]))["unmappedClauses"],
+                         row(partial)["unmappedClauses"])
+        repeated = binding("甲决定；乙监督。乙监督。",["甲决定"])
+        repeated_row = next(r for r in text_mapping_inventory([repeated,sub])
+                            if r["key"][-1] == repeated["quotation"])
+        self.assertEqual(len(repeated_row["unmappedClauses"]),2)
+
     def test_text_gap_has_review_target_and_exact_quotation_offsets(self):
         from generation.build_norm_verify import report_text_mappings
         binding = {"directModel":True,"registration":"registered","law":"fixture","edition":"v1",

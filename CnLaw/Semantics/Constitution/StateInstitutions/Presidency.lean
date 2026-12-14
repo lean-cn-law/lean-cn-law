@@ -587,16 +587,17 @@ presidentVacant、viceVacant 分别描述两个职务是否缺位，electionPend
 
 /-- 临时代行者为委员长职务而非常委会集体。第二项实际抽取引文节录仅含
 补选以前的临时代行句；两职务均缺位来自该款前句，仍明确核验结构化先决条件。 -/
-@[legal_model] def temporaryPresidency : CnLaw.LegalModel (List VacancyStep) :=
+@[legal_model] def temporaryPresidency : CnLaw.LegalModel
+    (List (CnLaw.Semantics.Shared.ActionVocabulary.Action × Personnel.Office)) :=
   ⟨{ jointVacancyElection.reading with
       source := constitutionFamily.source .amended2018 84 "3"
         "在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。"
       conclusion := "两职务均缺位且补选前，由常委会委员长暂时代理主席职位。"
       supporting := [⟨jointVacancyElection.reading.source,.relatedProvision,"同款两职务缺位条件。 "⟩] },
-    [.chairActsTemporarily]⟩
+    [(.actTemporarily,.president)]⟩
 
 @[legal_model] def temporaryPresidencyMapping : CnLaw.LegalModel.EnumerationMapping temporaryPresidency :=
-  ⟨[("由全国人民代表大会常务委员会委员长暂时代理主席职位",[.chairActsTemporarily])],
+  ⟨[("由全国人民代表大会常务委员会委员长暂时代理主席职位",[(.actTemporarily,.president)])],
     by decide,by decide,by decide,by decide⟩
 
 @[norm_projection] def temporaryPresidencyProjection : CnLaw.LegalModel.EnumerationProjection temporaryPresidency :=
