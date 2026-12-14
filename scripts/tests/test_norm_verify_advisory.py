@@ -140,6 +140,38 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         self.assertEqual(full_article_conclusion(units,mappings,records,mappings[:1])["status"],"partial")
 
 
+    def test_extraction_review_distinguishes_structured_omission_from_projection_gap(self):
+        from generation.build_norm_verify import full_article_conclusion
+        quote = "甲应当办理事项，依法核查条件。"
+        term = "依法核查条件"
+        start = quote.index(term)
+        units = {"0": quote, "1": quote}
+        key = ["fixture", "v1", 1, 0, "1", quote]
+        mappings = [{"key": key, "spans": [[0, len(quote)]], "mappedTerms": [term]}]
+        verified = [{"key": key, "spans": [[0, start]]}]
+        structured = {"kind": "duty", "who": "甲", "what": "办理事项", "cond": [],
+                      "exc": [], "when": "", "amt": "", "scope": "", "refs": []}
+        record = {"path": "1", "quote": quote, "verified": True, "structured": structured}
+        result = full_article_conclusion(units, mappings, [record], verified)
+        self.assertEqual(result["status"], "partial")
+        self.assertEqual(result["definiteOmissions"], [])
+        finding, = result["normExtractionReview"]
+        self.assertEqual(finding["category"], "normExtractionOmissionCandidate")
+        self.assertEqual(finding["sourceTerm"], term)
+        self.assertEqual(finding["status"], "requiresIndependentReview")
+        self.assertEqual(finding["structuredFields"], structured)
+        present = dict(record, structured=dict(structured, cond=[term]))
+        result = full_article_conclusion(units, mappings, [present], verified)
+        self.assertEqual(result["normExtractionReview"][0]["category"], "comparisonCoverageGap")
+        paraphrase = dict(record, structured=dict(structured, cond=["遵循法定条件审查"]))
+        result = full_article_conclusion(units, mappings, [paraphrase], verified)
+        self.assertEqual(result["normExtractionReview"][0]["status"], "requiresIndependentReview")
+        # Do not classify unmodeled text, absent structured records, wrong
+        # locations or duplicate records as a particular extraction omission.
+        for rs, ms in (([record], []), ([dict(record, structured=None)], mappings),
+                       ([dict(record, path="2")], mappings), ([record, record], mappings)):
+            self.assertEqual(full_article_conclusion(units, ms, rs, verified)["normExtractionReview"], [])
+
     def test_article_summary_never_counts_partial_old_or_duplicate_rows(self):
         from generation.build_norm_verify import summarize_article_conclusions
         catalog = [{"law_id":"fixture","sha256":"new","module":"Fixture.S"}]

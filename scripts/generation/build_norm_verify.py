@@ -523,7 +523,7 @@ def newly_unmapped_clauses(previous: list[dict], current: list[dict],
     return result
 
 
-def text_mapping_inventory(bindings: list[dict]) -> list[dict]:
+def text_mapping_inventory(bindings: list[dict], include_terms: bool = False) -> list[dict]:
     groups = {}
     for b in bindings:
         if not b.get("directModel") or b["registration"] != "registered":
@@ -569,8 +569,13 @@ def text_mapping_inventory(bindings: list[dict]) -> list[dict]:
                         gaps=[{"start":a,"end":b,"text":quotation[a:b]}
                               for a,b in _text_runs(set(range(len(quotation))) - positions)],
                         ambiguous=ambiguous)
-        result.append({"key":list(key),"owners":sorted(owners),
-                       "models":sorted(models),**coverage,**clause_mapping_coverage(quotation,coverage)})
+        row = {"key":list(key),"owners":sorted(owners),
+               "models":sorted(models),**coverage,**clause_mapping_coverage(quotation,coverage)}
+        if include_terms:
+            # Preserve only this bound quotation's actual registered mapping terms;
+            # child excerpts are independently examined with their own anchors.
+            row["mappedTerms"] = sorted(set(group["terms"]))
+        result.append(row)
     return result
 
 
@@ -1055,8 +1060,14 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
                        f"  IO.println ({title} ++ CnLawNormVerify.recordCoverageSummary rows)",
                        "  IO.println (reprStr rows)",
                        f'  let key := {json.dumps(json.dumps(list(key),ensure_ascii=False),ensure_ascii=False)}',
-                       '  let records := rows.map fun (row : CnLawNormVerify.RecordCoverageRow) => Lean.Json.mkObj [("path",Lean.toJson row.path),',
-                       '    ("quote",Lean.toJson row.quote),("verified",Lean.toJson (row.coverage == CnLawNormVerify.RecordCoverage.enumerationProjection))]',
+                       '  let records := rows.map fun (row : CnLawNormVerify.RecordCoverageRow) =>',
+                       f'    let actual := row.structuredEvidence? {name} ({lean_name(rows[0]["declaration"])}.provision.article)',
+                       '    let fields := match actual with | none => Lean.Json.null | some r => Lean.Json.mkObj [',
+                       '      ("kind",Lean.toJson (reprStr r.kind)),("who",Lean.toJson r.who),("what",Lean.toJson r.what),',
+                       '      ("cond",Lean.toJson r.cond),("exc",Lean.toJson r.exc),("when",Lean.toJson r.when),',
+                       '      ("amt",Lean.toJson r.amt),("scope",Lean.toJson r.scope),("refs",Lean.toJson (r.refs.map reprStr))]',
+                       '    Lean.Json.mkObj [("path",Lean.toJson row.path),("quote",Lean.toJson row.quote),',
+                       '      ("verified",Lean.toJson (row.coverage == CnLawNormVerify.RecordCoverage.enumerationProjection)),("structured",fields)]',
                        f'  let verifiedModels : List (String × Bool) := [{", ".join(verified_bindings)}]',
                        f'  let verifiedIntroductions : List (String × Bool) := [{", ".join(verified_introductions)}]',
                        '  IO.println ("ARTICLE RECORD RESULT " ++ (Lean.Json.mkObj [',
@@ -1168,6 +1179,45 @@ def full_article_conclusion(units: dict[str,str], mappings: list[dict], records:
             else:
                 runs.append([i,i+1])
         return [{"start":a,"end":b,"text":whole[a:b]} for a,b in runs]
+    # A mapped term with a unique pinned position and an actual quotation, but
+    # no typed corroboration, is not automatically a Norm defect. Expose the
+    # actual structured fields independently to reviewers. Exact term absence
+    # distinguishes a possible extraction omission from a comparison gap;
+    # paraphrase or segmentation may still explain it.
+    extraction_reviews = []
+    seen_terms = set()
+    def material_text(value):
+        return "".join(c for c in value if not c.isspace() and c not in "，。；：、！？（）,.!?;:")
+    for mapping in mappings:
+        path, quote = mapping["key"][4], mapping["key"][-1]
+        for term in mapping.get("mappedTerms", []):
+            offset = quote.find(term)
+            if not term or offset < 0 or offset != quote.rfind(term):
+                continue
+            pos = positions(path, quote, [[offset, offset+len(term)]]) & material
+            if not pos or not pos <= (mapped-extracted) or pos & possible:
+                continue
+            candidates = [r for r in records if isinstance(r.get("structured"), dict)
+                          and pos <= positions(r["path"],r["quote"],[[0,len(r["quote"])]])]
+            if len(candidates) != 1:
+                continue
+            record = candidates[0]
+            identity = (record["path"],min(pos),max(pos),term)
+            if identity in seen_terms:
+                continue
+            seen_terms.add(identity)
+            fields = record["structured"]
+            values = [part for name,value in fields.items() if name != "kind"
+                      for part in (value if isinstance(value,list) else [value])
+                      if isinstance(part,str)]
+            target = material_text(term)
+            if not target:
+                continue
+            present = any(target in material_text(value) for value in values)
+            extraction_reviews.append({"path":record["path"],"sourceTerm":term,"start":min(pos),"end":max(pos)+1,
+                "quote":record["quote"],"structuredFields":fields,
+                "category":"comparisonCoverageGap" if present else "normExtractionOmissionCandidate",
+                "status":"requiresIndependentReview"})
     return {"status":"complete" if complete else "partial",
             "material":len(material),"mapped":len(material & mapped),
             "extracted":len(material & extracted),
@@ -1177,6 +1227,7 @@ def full_article_conclusion(units: dict[str,str], mappings: list[dict], records:
             "unresolvedMappingLocation":unresolved_location,
             "definiteOmissions":definite,
             "unverifiedSourceSpans":gaps(material-extracted),
+            "normExtractionReview":extraction_reviews,
             "uncheckedRecords":[{"path":r["path"],"quote":r["quote"]}
                                 for r in records if not r["verified"]]}
 
@@ -1278,42 +1329,51 @@ def report_article_coverage(bindings, discovered, sources, base, conclusions_out
         if result.returncode:
             print(result.stderr, file=sys.stderr)
             result.check_returncode()
-    if conclusions_output:
-        mappings = text_mapping_inventory(bindings)
-        conclusions = []
-        catalog = load_national_index()
-        national = {meta["law_id"]:meta for meta in catalog}
-        for line in result.stdout.splitlines():
-            if not line.startswith("ARTICLE RECORD RESULT "):
+    mappings = text_mapping_inventory(bindings, include_terms=True)
+    conclusions = []
+    catalog = load_national_index()
+    national = {meta["law_id"]:meta for meta in catalog}
+    for line in result.stdout.splitlines():
+        if not line.startswith("ARTICLE RECORD RESULT "):
+            continue
+        row = json.loads(line.removeprefix("ARTICLE RECORD RESULT "))
+        key = row["key"]
+        source = next(s for s in sources.values() if (s["law"],s["edition"]) == tuple(key[:2]))
+        units = independently_pinned_units(source,key[2],key[3])
+        # Only actual successful, typed projection evidence credits a
+        # mapping. A model whose only witness is a quotation cannot turn
+        # missing structured content into an "extracted" coverage pass.
+        by_model = {}
+        for model,passed in row["verifiedModels"]:
+            by_model.setdefault(model,[]).append(passed)
+        verified = {model for model,passes in by_model.items() if passes and all(passes)}
+        verified_mappings = text_mapping_inventory([b for b in bindings if b.get("declaration") in verified])
+        introductions = {model for model,passed in row.get("verifiedIntroductions",[]) if passed and model in verified}
+        intro_mappings = text_mapping_inventory([b for b in bindings if b.get("declaration") in introductions])
+        verdict = full_article_conclusion(units,[r for r in mappings if r["key"][:4] == key],row["records"],
+                                          [r for r in verified_mappings if r["key"][:4] == key],
+                                          [r for r in intro_mappings if r["key"][:4] == key])
+        for finding in verdict.get("normExtractionReview", []):
+            if finding["category"] != "normExtractionOmissionCandidate":
                 continue
-            row = json.loads(line.removeprefix("ARTICLE RECORD RESULT "))
-            key = row["key"]
-            source = next(s for s in sources.values() if (s["law"],s["edition"]) == tuple(key[:2]))
-            units = independently_pinned_units(source,key[2],key[3])
-            # Only actual successful, typed projection evidence credits a
-            # mapping. A model whose only witness is a quotation cannot turn
-            # missing structured content into an "extracted" coverage pass.
-            by_model = {}
-            for model,passed in row["verifiedModels"]:
-                by_model.setdefault(model,[]).append(passed)
-            verified = {model for model,passes in by_model.items() if passes and all(passes)}
-            verified_mappings = text_mapping_inventory([b for b in bindings if b.get("declaration") in verified])
-            introductions = {model for model,passed in row.get("verifiedIntroductions",[]) if passed and model in verified}
-            intro_mappings = text_mapping_inventory([b for b in bindings if b.get("declaration") in introductions])
-            verdict = full_article_conclusion(units,[r for r in mappings if r["key"][:4] == key],row["records"],
-                                              [r for r in verified_mappings if r["key"][:4] == key],
-                                              [r for r in intro_mappings if r["key"][:4] == key])
-            meta = national.get(key[0])
-            current = bool(meta and source["sha256"] == meta["sha256"] and
-                           source["statute"] == meta["module"] + ".statute" and
-                           source["effective"] == meta["effective_date"])
-            conclusions.append({"law":key[0],"edition":key[1],"article":key[2],"suffix":key[3],
-                                "snapshotSha256":source["sha256"],"currentSnapshot":current,
-                                "owners":sorted({b["module"] for b in bindings if b.get("directModel") and
-                                    [b["law"],b["edition"],b["article"],b["suffix"]] == key}),
-                                **verdict})
-        if len(conclusions) != count:
-            raise ValueError("Incomplete machine conclusion output")
+            finding_id = "norm-extraction-review:" + hashlib.sha256(
+                json.dumps([key,finding["path"],finding["sourceTerm"]],ensure_ascii=False).encode()).hexdigest()
+            target = {"provision":{"law":{"registered":key[0]},"edition":key[1],
+                "article":{"base":key[2],"extension":key[3]},"paragraph":finding["path"]},
+                "revision":revision,"subject":{"verificationFinding":{"findingId":finding_id,"relatedReadingId":None}}}
+            print("REVIEW NORM EXTRACTION " + json.dumps({"reviewTarget":target,**finding},ensure_ascii=False))
+        meta = national.get(key[0])
+        current = bool(meta and source["sha256"] == meta["sha256"] and
+                       source["statute"] == meta["module"] + ".statute" and
+                       source["effective"] == meta["effective_date"])
+        conclusions.append({"law":key[0],"edition":key[1],"article":key[2],"suffix":key[3],
+                            "snapshotSha256":source["sha256"],"currentSnapshot":current,
+                            "owners":sorted({b["module"] for b in bindings if b.get("directModel") and
+                                [b["law"],b["edition"],b["article"],b["suffix"]] == key}),
+                            **verdict})
+    if len(conclusions) != count:
+        raise ValueError("Incomplete machine conclusion output")
+    if conclusions_output:
         Path(conclusions_output).write_text(json.dumps({"schema":1,"revision":revision,"inputFingerprint":conclusions_input_fingerprint(),
             "selection":"incremental" if base else "discovered","articles":conclusions,
             "summary":summarize_article_conclusions(conclusions,catalog)},

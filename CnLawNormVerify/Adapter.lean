@@ -403,6 +403,17 @@ def articleRecordCoverage (snapshot : Snapshot) (article : ArticleId)
           else .noDiscoveredEvidence
         ⟨item.loc.path,record.quote,status⟩
 
+/-- 审阅侧读取真实结构化字段；只有同版同条同款且引句唯一的已读记录才返回。
+不能从手写模型补造 Norm；不把重复记录或空抽取当作唯一证据。 -/
+def RecordCoverageRow.structuredEvidence? (row : RecordCoverageRow) (snapshot : Snapshot)
+    (article : ArticleId) : Option Norm := do
+  guard (!row.quote.isEmpty)
+  let matched := (snapshot.items.filter (fun item => item.read && item.loc.valid &&
+    item.loc.sec.lawId == snapshot.law && item.loc.sec.articleId == article &&
+    item.loc.path == row.path)).flatMap (fun item => item.rules.filter (fun r => r.quote == row.quote))
+  let [record] := matched | none
+  return record
+
 /-- 将真实记录的覆盖缺口交给一般复核目标。它只是工程发现，
 不是已采纳的法律解释。已核枚举不由此自动创建发现；其他核验类型可用同一目标接口。
 记录版本由审核侧提供，不能根据模型名称猜测。 -/
