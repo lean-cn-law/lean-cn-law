@@ -241,6 +241,19 @@ theorem statutoryInterpretation_competent (a : InterpretiveAuthority.Interpretiv
      externalFacts := ["具体授权档案及外部事实依据。"] },
    (assessArt89Grant, art89AdjustmentEvidence, art89OtherPower)⟩
 
+/-- 第89条第18项只登记可能授权机关，实际另行授予的权力需要明确授权档案。
+对应的开放列举不变，不能将抽取中的这一句理解为已取得任意权限。 -/
+@[legal_model] def councilOtherPowerGrantors : LegalModel (List OrgId) :=
+  ⟨councilOtherPowerModelBinding.reading,[npcOrgId,npcscOrgId]⟩
+
+@[legal_model] def councilOtherPowerGrantorsMapping : LegalModel.EnumerationMapping councilOtherPowerGrantors :=
+  ⟨[("全国人民代表大会和全国人民代表大会常务委员会授予的其他职权",[npcOrgId,npcscOrgId])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def councilOtherPowerGrantorsProjection : LegalModel.EnumerationProjection councilOtherPowerGrantors :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+    prerequisites := [], decode := councilOtherPowerGrantorsMapping.decode, auditModelOmissions := true }
+
 /-- 空授权档案不能解析具名决定；因此即便有请求及机关表也不产生权限结论。 -/
 theorem art89Grant_missing (orgs : List OrgRecord) (id : String) (request : AuthorityRequest) :
     assessArt89Grant [] orgs id request = none := by

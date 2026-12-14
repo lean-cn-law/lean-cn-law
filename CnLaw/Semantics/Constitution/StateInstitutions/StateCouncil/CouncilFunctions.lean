@@ -803,4 +803,93 @@ example : item ⟨.amended1999, by decide⟩ stateCouncilOrgId .leadAndManageEco
 example : item ⟨.amended1988, by decide⟩ stateCouncilOrgId (.submitBill npcscOrgId) = some 2 := by decide
 example : functionModel1.expectedAt? .enacted1978 = none := by decide
 
+/-! ## 现行第89条第一至十二项的独立结构化对照
+每个投影取精确项号和版本。不把十二项合并成一条抽取；明列职能、行为范围和
+具体权力的法定依据仍由原有模型约束。 -/
+
+@[norm_projection] def functionProjection1 : LegalModel.EnumerationProjection functionBinding1 :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+    prerequisites := [], decode := fun text => do
+      let rest ← text.dropPrefix? "根据宪法和法律，"
+      LegalModel.decodeCoveredClauses "，" functionMapping1.decode rest.toString, auditModelOmissions := true }
+
+@[norm_projection] def functionProjection2 : LegalModel.EnumerationProjection functionBinding2 :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+    prerequisites := [], decode := functionMapping2.decode, auditModelOmissions := true }
+
+@[legal_model] def functionFullMapping3 : LegalModel.EnumerationMapping functionBinding3 :=
+  ⟨[("规定各部和各委员会的任务和职责",[.assignMinistryAndCommissionDuties]), ("统一领导各部和各委员会的工作",[.leadMinistriesAndCommissions]), ("并且领导不属于各部和各委员会的全国性的行政工作",[.leadNationalAdministrationOutsideDepartments])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def functionProjection3 : LegalModel.EnumerationProjection functionBinding3 :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+    prerequisites := [], decode := LegalModel.decodeCoveredClauses "，" functionFullMapping3.decode, auditModelOmissions := true }
+
+@[norm_projection] def functionProjection4 : LegalModel.EnumerationProjection functionBinding4 :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+    prerequisites := [], decode := LegalModel.decodeCoveredClauses "，" functionMapping4.decode, auditModelOmissions := true }
+
+@[norm_projection] def functionProjection5 : LegalModel.EnumerationProjection functionBinding5 :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+    prerequisites := [], decode := functionMapping5.decode, auditModelOmissions := true }
+
+@[legal_model] def functionFullMapping6 : LegalModel.EnumerationMapping functionBinding6 :=
+  ⟨[("领导和管理经济工作和城乡建设、生态文明建设",[.leadAndManageEconomy,.leadAndManageUrbanRuralConstruction,.leadAndManageEcologicalCivilization])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def functionProjection6 : LegalModel.EnumerationProjection functionBinding6 :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+    prerequisites := [], decode := functionFullMapping6.decode, auditModelOmissions := true }
+
+@[legal_model] def functionFullMapping7 : LegalModel.EnumerationMapping functionBinding7 :=
+  ⟨[("领导和管理教育、科学、文化、卫生、体育和计划生育工作",[.leadManageEducation,.leadManageScience,.leadManageCulture,.leadManageHealth,.leadManageSports,.leadManageFamilyPlanning])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def functionProjection7 : LegalModel.EnumerationProjection functionBinding7 :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+    prerequisites := [], decode := functionFullMapping7.decode, auditModelOmissions := true }
+
+@[legal_model] def functionFullMapping8 : LegalModel.EnumerationMapping functionBinding8 :=
+  ⟨[("领导和管理民政、公安、司法行政等工作",[.leadManageCivilAffairs,.leadManagePublicSecurity,.leadManageJudicialAdministration])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def functionProjection8 : LegalModel.EnumerationProjection functionBinding8 :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+    prerequisites := [], decode := functionFullMapping8.decode, auditModelOmissions := true }
+
+@[norm_projection] def functionProjection9 : LegalModel.EnumerationProjection functionBinding9 :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+    prerequisites := [], decode := LegalModel.decodeCoveredClauses "，" functionMapping9.decode, auditModelOmissions := true }
+
+@[norm_projection] def functionProjection10 : LegalModel.EnumerationProjection functionBinding10 :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+    prerequisites := [], decode := functionMapping10.decode, auditModelOmissions := true }
+
+@[legal_model] def functionFullMapping11 : LegalModel.EnumerationMapping functionBinding11 :=
+  ⟨[("领导和管理民族事务",[.leadManageEthnicAffairs]), ("保障少数民族的平等权利和民族自治地方的自治权利",[.safeguardMinorityEquality,.safeguardRegionalAutonomy])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def functionProjection11 : LegalModel.EnumerationProjection functionBinding11 :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+    prerequisites := [], decode := LegalModel.decodeCoveredClauses "，" functionFullMapping11.decode, auditModelOmissions := true }
+
+@[legal_model] def functionFullMapping12 : LegalModel.EnumerationMapping functionBinding12 :=
+  ⟨[("保护华侨的正当的权利和利益",[.protectOverseasChineseLegitimateInterests]), ("保护归侨和侨眷的合法的权利和利益",[.protectReturneeLawfulInterests,.protectRelativesLawfulInterests])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def functionProjection12 : LegalModel.EnumerationProjection functionBinding12 :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+    prerequisites := [], decode := LegalModel.decodeCoveredClauses "，" functionFullMapping12.decode, auditModelOmissions := true }
+
+/-- 第1项的根据包含宪法和法律；这里只表示明确的法源类型，
+不认定适用的具体条文、事实或措施已经合法。 -/
+@[legal_model, legal_non_action] inductive FirstItemBasisKind where
+  | constitution | statute deriving DecidableEq
+
+@[legal_model] def firstItemBasisKinds : LegalModel (List FirstItemBasisKind) :=
+  ⟨firstItemBasisBinding.reading,[.constitution,.statute]⟩
+
+@[legal_model] def firstItemBasisKindsMapping : LegalModel.EnumerationMapping firstItemBasisKinds :=
+  ⟨[("根据宪法和法律",[.constitution,.statute])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def firstItemBasisKindsProjection : LegalModel.EnumerationProjection firstItemBasisKinds :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "国务院"
+    prerequisites := [], decode := fun text => do
+      let basis ← text.dropSuffix? "，规定行政措施，制定行政法规，发布决定和命令"
+      firstItemBasisKindsMapping.decode basis.toString, auditModelOmissions := true }
+
 end CnLaw.Semantics.Constitution.CouncilFunctions

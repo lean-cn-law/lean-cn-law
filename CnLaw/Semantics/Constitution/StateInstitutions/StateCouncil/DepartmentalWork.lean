@@ -216,4 +216,161 @@ body、head 与 meeting 必须匹配，实际事项还须为本部门重大问�
       | .reportWork => [.report])
 
 
+/-! ## 部门工作及国务院负责关系的实际记录
+部门职务、会议种类、机关类别与发文依据分别核验，不把部门职责当作国务院的任意权力。 -/
+open CnLaw.Semantics.Shared.ActionVocabulary (Action)
+
+@[legal_model] def departmentHeadActorsMapping : CnLaw.LegalModel.EnumerationMapping departmentalHeadsBinding :=
+  ⟨[("国务院各部部长、各委员会主任",[.minister,.commissionDirector])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def departmentHeadActorsProjection : CnLaw.LegalModel.EnumerationProjection departmentalHeadsBinding :=
+  { relation := .duty, paragraphRelations := [.duty], focus := .subject "负责本部门的工作；召集和主持部务会议或者委员会会议、委务会议，讨论决定本部门工作的重大问题"
+    prerequisites := [], 
+    decode := departmentHeadActorsMapping.decode }
+
+@[legal_model] def departmentMeetingScopeMapping : CnLaw.LegalModel.EnumerationMapping departmentMeetingTypes :=
+  ⟨[("部务会议或者委员会会议、委务会议",[.ministry,.commission,.commissionAffairs])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def departmentMeetingScopeProjection : CnLaw.LegalModel.EnumerationProjection departmentMeetingTypes :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "国务院各部部长、各委员会主任"
+    prerequisites := [], 
+    decode := fun text => do
+      let rest ← text.dropPrefix? "负责本部门的工作；召集和主持"
+      let scope ← rest.toString.dropSuffix? "，讨论决定本部门工作的重大问题"
+      departmentMeetingScopeMapping.decode scope.toString }
+
+@[legal_model] def departmentWorkActions : CnLaw.LegalModel (List Action) :=
+  ⟨departmentMeetingsModelBinding.reading,[.beResponsible,.convene,.preside,.deliberate,.decide]⟩
+
+@[legal_model] def departmentWorkActionsMapping : CnLaw.LegalModel.EnumerationMapping departmentWorkActions :=
+  ⟨[("负责本部门的工作",[.beResponsible]), ("召集和主持",[.convene,.preside]), ("讨论决定本部门工作的重大问题",[.deliberate,.decide])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def departmentWorkActionsProjection : CnLaw.LegalModel.EnumerationProjection departmentWorkActions :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "国务院各部部长、各委员会主任"
+    prerequisites := [], 
+    decode := fun text => do
+      guard (text == "负责本部门的工作；召集和主持部务会议或者委员会会议、委务会议，讨论决定本部门工作的重大问题")
+      let responsible ← departmentWorkActionsMapping.decode "负责本部门的工作"
+      let meeting ← departmentWorkActionsMapping.decode "召集和主持"
+      let major ← departmentWorkActionsMapping.decode "讨论决定本部门工作的重大问题"
+      return responsible ++ meeting ++ major }
+
+@[legal_model] def departmentIssuingActors : CnLaw.LegalModel (List StateCouncil.Body) :=
+  ⟨departmentIssuingBinding.reading,[.ministry,.commission]⟩
+
+@[legal_model] def departmentIssuingActorsMapping : CnLaw.LegalModel.EnumerationMapping departmentIssuingActors :=
+  ⟨[("各部、各委员会",[.ministry,.commission])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def departmentIssuingActorsProjection : CnLaw.LegalModel.EnumerationProjection departmentIssuingActors :=
+  { relation := .authority, paragraphRelations := [.authority], focus := .subject "根据法律和国务院的行政法规、决定、命令，在本部门的权限内，发布命令、指示和规章"
+    prerequisites := ["根据法律和国务院的行政法规、决定、命令","在本部门的权限内"], 
+    decode := departmentIssuingActorsMapping.decode }
+
+@[legal_model, legal_non_action] inductive IssuingCondition where
+  | statute | councilRegulation | councilDecision | councilOrder | withinDepartment
+  deriving DecidableEq
+
+@[legal_model] def issuingConditions : CnLaw.LegalModel (List IssuingCondition) :=
+  ⟨departmentIssuingBinding.reading,[.statute,.councilRegulation,.councilDecision,.councilOrder,.withinDepartment]⟩
+
+@[legal_model] def issuingConditionsMapping : CnLaw.LegalModel.EnumerationMapping issuingConditions :=
+  ⟨[("根据法律和国务院的行政法规、决定、命令",[.statute,.councilRegulation,.councilDecision,.councilOrder]), ("在本部门的权限内",[.withinDepartment])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def issuingConditionsProjection : CnLaw.LegalModel.EnumerationProjection issuingConditions :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "各部、各委员会"
+    prerequisites := ["根据法律和国务院的行政法规、决定、命令","在本部门的权限内"], 
+    decode := fun text => do
+      guard (text == "根据法律和国务院的行政法规、决定、命令，在本部门的权限内，发布命令、指示和规章")
+      let basis ← issuingConditionsMapping.decode "根据法律和国务院的行政法规、决定、命令"
+      let scope ← issuingConditionsMapping.decode "在本部门的权限内"
+      return basis ++ scope }
+
+@[legal_model] def departmentIssuedInstruments : CnLaw.LegalModel (List (Action × CouncilAdministration.Instrument)) :=
+  ⟨departmentIssuingBinding.reading,[CouncilAdministration.Instrument.order,.instruction,.rule].map (fun doc => (.publish,doc))⟩
+
+@[legal_model] def departmentIssuedInstrumentsMapping : CnLaw.LegalModel.EnumerationMapping departmentIssuedInstruments :=
+  ⟨[("发布命令、指示和规章",[(.publish,.order),(.publish,.instruction),(.publish,.rule)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def departmentIssuedInstrumentsProjection : CnLaw.LegalModel.EnumerationProjection departmentIssuedInstruments :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "各部、各委员会"
+    prerequisites := ["根据法律和国务院的行政法规、决定、命令","在本部门的权限内"], 
+    decode := fun text => do
+      let instruments ← text.dropPrefix? "根据法律和国务院的行政法规、决定、命令，在本部门的权限内，"
+      departmentIssuedInstrumentsMapping.decode instruments.toString }
+
+/-- 设立审计机关是明确的法源命题；实际第91条第一款抽取记录只有审计监督事项，
+没有单列设立动作。不能把审计对象的对照冒充设立命题已经被结构化核验。 -/
+@[legal_model] def auditEstablishment : CnLaw.LegalModel (List (OrgId × Action × OrgType)) :=
+  ⟨auditObjectsModelBinding.reading,[(stateCouncilOrgId,.establish,nationalAuditType)]⟩
+
+@[legal_model] def auditEstablishmentMapping : CnLaw.LegalModel.EnumerationMapping auditEstablishment :=
+  ⟨[("国务院设立审计机关",[(stateCouncilOrgId,.establish,nationalAuditType)])],by decide,by decide,by decide,by decide⟩
+
+@[legal_model] def auditedAccountPairs : CnLaw.LegalModel (List (AuditSubject × Accounts)) :=
+  ⟨auditObjectsModelBinding.reading,auditSubjects.expected.map (fun subject => (subject,auditedAccounts subject))⟩
+
+@[legal_model] def auditedAccountPairsMapping : CnLaw.LegalModel.EnumerationMapping auditedAccountPairs :=
+  ⟨[("对国务院各部门和地方各级政府的财政收支",[(.councilDepartment,.budgetary),(.localGovernment,.budgetary)]), ("对国家的财政金融机构和企业事业组织的财务收支",[(.stateFinancialInstitution,.financial),(.enterpriseOrInstitution,.financial)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def auditedAccountPairsProjection : CnLaw.LegalModel.EnumerationProjection auditedAccountPairs :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "国务院审计机关"
+    prerequisites := [], 
+    decode := fun text => do
+      let accounts ← text.dropSuffix? "，进行审计监督"
+      CnLaw.LegalModel.decodeCoveredClauses "，" auditedAccountPairsMapping.decode accounts.toString }
+
+@[legal_model] def auditSupervisionAction : CnLaw.LegalModel (List Action) :=
+  ⟨auditObjectsModelBinding.reading,[.supervise]⟩
+
+@[legal_model] def auditSupervisionActionMapping : CnLaw.LegalModel.EnumerationMapping auditSupervisionAction :=
+  ⟨[("进行审计监督",[.supervise])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def auditSupervisionActionProjection : CnLaw.LegalModel.EnumerationProjection auditSupervisionAction :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "国务院审计机关"
+    prerequisites := [], 
+    decode := fun text => do
+      guard (text == "对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督")
+      auditSupervisionActionMapping.decode "进行审计监督" }
+
+@[legal_model, legal_non_action] inductive AuditIndependenceAspect where
+  | underLeadership (leader : Personnel.Office)
+  | lawfulIndependentExercise
+  | protectedFrom (interferer : Interferer)
+  deriving DecidableEq
+
+@[legal_model] def auditIndependentAspects : CnLaw.LegalModel (List AuditIndependenceAspect) :=
+  ⟨auditIndependenceModelBinding.reading,[.underLeadership auditLeader,.lawfulIndependentExercise] ++ protectedFrom.map AuditIndependenceAspect.protectedFrom⟩
+
+@[legal_model] def auditIndependentAspectsMapping : CnLaw.LegalModel.EnumerationMapping auditIndependentAspects :=
+  ⟨[("审计机关在国务院总理领导下",[.underLeadership .premier]), ("依照法律规定独立行使审计监督权",[.lawfulIndependentExercise]), ("不受其他行政机关、社会团体和个人的干涉",[.protectedFrom .otherAdministrativeOrgan,.protectedFrom .socialGroup,.protectedFrom .person])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def auditIndependentAspectsProjection : CnLaw.LegalModel.EnumerationProjection auditIndependentAspects :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "审计机关"
+    prerequisites := ["在国务院总理领导下","依照法律规定"], 
+    decode := fun text => CnLaw.LegalModel.decodeCoveredClauses "，" auditIndependentAspectsMapping.decode ("审计机关" ++ text) }
+
+@[legal_model, legal_non_action] inductive ReportingScope where
+  | unconditional | duringCongressRecess deriving DecidableEq
+
+@[legal_model] def councilReportingRelations : CnLaw.LegalModel (List (Action × OrgId × ReportingScope)) :=
+  ⟨councilReportingModelBinding.reading,[(.beResponsible,npcOrgId,.unconditional),(.report,npcOrgId,.unconditional),(.beResponsible,npcscOrgId,.duringCongressRecess),(.report,npcscOrgId,.duringCongressRecess)]⟩
+
+@[legal_model] def councilReportingRelationsMapping : CnLaw.LegalModel.EnumerationMapping councilReportingRelations :=
+  ⟨[("国务院对全国人民代表大会负责并报告工作",[(.beResponsible,npcOrgId,.unconditional),(.report,npcOrgId,.unconditional)]), ("在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作",[(.beResponsible,npcscOrgId,.duringCongressRecess),(.report,npcscOrgId,.duringCongressRecess)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def councilReportingRelationsProjection : CnLaw.LegalModel.EnumerationProjection councilReportingRelations :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "国务院"
+    prerequisites := [], proceduralTiming := some "全国人民代表大会闭会期间",
+    decode := fun text => CnLaw.LegalModel.decodeCoveredClauses "；" councilReportingRelationsMapping.decode ("国务院" ++ text) }
+
 end CnLaw.Semantics.Constitution.DepartmentalWork

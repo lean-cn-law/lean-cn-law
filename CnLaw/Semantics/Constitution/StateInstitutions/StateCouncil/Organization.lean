@@ -2,6 +2,8 @@ import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
+import CnLaw.Semantics.Shared.NumericBounds
+import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-!
 # 形式化范围：中华人民共和国宪法第85—88条（1982、2004、2018年正文核对）
@@ -19,7 +21,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Sta
 namespace CnLaw.Semantics.Constitution.StateCouncil
 
 open Personnel (Office)
-open CnLaw CnLaw.Semantics.OrganizationAuthority
+open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-! ## 第85条：国务院身份
 
@@ -320,5 +322,298 @@ example : executiveMeetingOffices.contains .auditorGeneral = false := by decide
 example : convenesAndPresides .executive = .premier := rfl
 -- 国务院全体会议召集主持者同样为总理。
 example : convenesAndPresides .plenary = .premier := rfl
+
+/-! ## 第86—88条：组成、职务制度、届期及会议的实际记录
+数量由文义确定的单数职务、未指定人数的若干人、和各部委首长分开。
+不把法定的组成和负责制等同于已经任职或可以行使所有职权。 -/
+open CnLaw.Semantics.Shared.ActionVocabulary (Action)
+open CnLaw.Semantics.ComparisonConditions (Comparison)
+
+@[legal_model, legal_non_action] inductive SeatMultiplicity where
+  | one | severalUnspecified | eachDepartmentHead
+  deriving DecidableEq
+
+@[legal_model] def councilSeatMultiplicity : Office → Option SeatMultiplicity
+  | .premier | .auditorGeneral | .secretaryGeneral => some .one
+  | .vicePremier | .stateCouncillor => some .severalUnspecified
+  | .minister | .commissionDirector => some .eachDepartmentHead
+  | _ => none
+
+@[legal_model] def councilSeatMultiplicityBinding : LegalModel (Office → Option SeatMultiplicity) :=
+  ⟨councilCompositionBinding.reading,councilSeatMultiplicity⟩
+
+@[legal_model] def councilSeatQuantities : CnLaw.LegalModel (List (Office × SeatMultiplicity)) :=
+  ⟨councilCompositionBinding.reading,councilOffices.filterMap (fun office => (councilSeatMultiplicity office).map (fun mult => (office,mult)))⟩
+
+@[legal_model] def councilSeatQuantitiesMapping : CnLaw.LegalModel.EnumerationMapping councilSeatQuantities :=
+  ⟨[("总理",[(.premier,.one)]), ("副总理若干人",[(.vicePremier,.severalUnspecified)]), ("国务委员若干人",[(.stateCouncillor,.severalUnspecified)]), ("各部部长",[(.minister,.eachDepartmentHead)]), ("各委员会主任",[(.commissionDirector,.eachDepartmentHead)]), ("审计长",[(.auditorGeneral,.one)]), ("秘书长",[(.secretaryGeneral,.one)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def councilSeatQuantitiesProjection : CnLaw.LegalModel.EnumerationProjection councilSeatQuantities :=
+  { relation := .composition, paragraphRelations := [.composition], actor := "国务院"
+    prerequisites := [], 
+    decode := fun text => do
+      let tail ← text.dropPrefix? "由"
+      let offices ← tail.toString.dropSuffix? "组成"
+      LegalModel.decodeCoveredClauses "、" councilSeatQuantitiesMapping.decode offices.toString }
+
+@[legal_model] def councilSeatHeadingMapping : LegalModel.EnumerationMapping councilSeatQuantities :=
+  ⟨[("国务院由下列人员组成",[(.premier,.one),(.vicePremier,.severalUnspecified),(.stateCouncillor,.severalUnspecified),(.minister,.eachDepartmentHead),(.commissionDirector,.eachDepartmentHead),(.auditorGeneral,.one),(.secretaryGeneral,.one)])],by decide,by decide,by decide,by decide⟩
+
+@[legal_model] def councilSeatPremier : CnLaw.LegalModel (List (Office × SeatMultiplicity)) :=
+  ⟨{ source := constitutionFamily.source .amended2018 86 "2" "总理，", methods := [.literal]
+     conclusion := "本款明确组成职务及其数量读法。"
+     scopeNote := "单数、若干和各部门首长分别保留；实际任职人数另核。" },[(.premier,.one)]⟩
+
+@[legal_model] def councilSeatPremierMapping : CnLaw.LegalModel.EnumerationMapping councilSeatPremier :=
+  ⟨[("总理",[(.premier,.one)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def councilSeatPremierProjection : CnLaw.LegalModel.EnumerationProjection councilSeatPremier :=
+  { relation := .composition, paragraphRelations := [.composition], actor := "国务院组成人员"
+    prerequisites := [], 
+    decode := councilSeatPremierMapping.decode }
+
+@[legal_model] def councilSeatVicePremier : CnLaw.LegalModel (List (Office × SeatMultiplicity)) :=
+  ⟨{ source := constitutionFamily.source .amended2018 86 "3" "副总理若干人，", methods := [.literal]
+     conclusion := "本款明确组成职务及其数量读法。"
+     scopeNote := "单数、若干和各部门首长分别保留；实际任职人数另核。" },[(.vicePremier,.severalUnspecified)]⟩
+
+@[legal_model] def councilSeatVicePremierMapping : CnLaw.LegalModel.EnumerationMapping councilSeatVicePremier :=
+  ⟨[("副总理若干人",[(.vicePremier,.severalUnspecified)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def councilSeatVicePremierProjection : CnLaw.LegalModel.EnumerationProjection councilSeatVicePremier :=
+  { relation := .composition, paragraphRelations := [.composition], actor := "国务院组成人员"
+    prerequisites := [], 
+    decode := councilSeatVicePremierMapping.decode }
+
+@[legal_model] def councilSeatStateCouncillor : CnLaw.LegalModel (List (Office × SeatMultiplicity)) :=
+  ⟨{ source := constitutionFamily.source .amended2018 86 "4" "国务委员若干人，", methods := [.literal]
+     conclusion := "本款明确组成职务及其数量读法。"
+     scopeNote := "单数、若干和各部门首长分别保留；实际任职人数另核。" },[(.stateCouncillor,.severalUnspecified)]⟩
+
+@[legal_model] def councilSeatStateCouncillorMapping : CnLaw.LegalModel.EnumerationMapping councilSeatStateCouncillor :=
+  ⟨[("国务委员若干人",[(.stateCouncillor,.severalUnspecified)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def councilSeatStateCouncillorProjection : CnLaw.LegalModel.EnumerationProjection councilSeatStateCouncillor :=
+  { relation := .composition, paragraphRelations := [.composition], actor := "国务院组成人员"
+    prerequisites := [], 
+    decode := councilSeatStateCouncillorMapping.decode }
+
+@[legal_model] def councilSeatMinister : CnLaw.LegalModel (List (Office × SeatMultiplicity)) :=
+  ⟨{ source := constitutionFamily.source .amended2018 86 "5" "各部部长，", methods := [.literal]
+     conclusion := "本款明确组成职务及其数量读法。"
+     scopeNote := "单数、若干和各部门首长分别保留；实际任职人数另核。" },[(.minister,.eachDepartmentHead)]⟩
+
+@[legal_model] def councilSeatMinisterMapping : CnLaw.LegalModel.EnumerationMapping councilSeatMinister :=
+  ⟨[("各部部长",[(.minister,.eachDepartmentHead)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def councilSeatMinisterProjection : CnLaw.LegalModel.EnumerationProjection councilSeatMinister :=
+  { relation := .composition, paragraphRelations := [.composition], actor := "国务院组成人员"
+    prerequisites := [], 
+    decode := councilSeatMinisterMapping.decode }
+
+@[legal_model] def councilSeatCommissionDirector : CnLaw.LegalModel (List (Office × SeatMultiplicity)) :=
+  ⟨{ source := constitutionFamily.source .amended2018 86 "6" "各委员会主任，", methods := [.literal]
+     conclusion := "本款明确组成职务及其数量读法。"
+     scopeNote := "单数、若干和各部门首长分别保留；实际任职人数另核。" },[(.commissionDirector,.eachDepartmentHead)]⟩
+
+@[legal_model] def councilSeatCommissionDirectorMapping : CnLaw.LegalModel.EnumerationMapping councilSeatCommissionDirector :=
+  ⟨[("各委员会主任",[(.commissionDirector,.eachDepartmentHead)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def councilSeatCommissionDirectorProjection : CnLaw.LegalModel.EnumerationProjection councilSeatCommissionDirector :=
+  { relation := .composition, paragraphRelations := [.composition], actor := "国务院组成人员"
+    prerequisites := [], 
+    decode := councilSeatCommissionDirectorMapping.decode }
+
+@[legal_model] def councilSeatAuditorGeneral : CnLaw.LegalModel (List (Office × SeatMultiplicity)) :=
+  ⟨{ source := constitutionFamily.source .amended2018 86 "7" "审计长，", methods := [.literal]
+     conclusion := "本款明确组成职务及其数量读法。"
+     scopeNote := "单数、若干和各部门首长分别保留；实际任职人数另核。" },[(.auditorGeneral,.one)]⟩
+
+@[legal_model] def councilSeatAuditorGeneralMapping : CnLaw.LegalModel.EnumerationMapping councilSeatAuditorGeneral :=
+  ⟨[("审计长",[(.auditorGeneral,.one)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def councilSeatAuditorGeneralProjection : CnLaw.LegalModel.EnumerationProjection councilSeatAuditorGeneral :=
+  { relation := .composition, paragraphRelations := [.composition], actor := "国务院组成人员"
+    prerequisites := [], 
+    decode := councilSeatAuditorGeneralMapping.decode }
+
+@[legal_model] def councilSeatSecretaryGeneral : CnLaw.LegalModel (List (Office × SeatMultiplicity)) :=
+  ⟨{ source := constitutionFamily.source .amended2018 86 "8" "秘书长。", methods := [.literal]
+     conclusion := "本款明确组成职务及其数量读法。"
+     scopeNote := "单数、若干和各部门首长分别保留；实际任职人数另核。" },[(.secretaryGeneral,.one)]⟩
+
+@[legal_model] def councilSeatSecretaryGeneralMapping : CnLaw.LegalModel.EnumerationMapping councilSeatSecretaryGeneral :=
+  ⟨[("秘书长",[(.secretaryGeneral,.one)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def councilSeatSecretaryGeneralProjection : CnLaw.LegalModel.EnumerationProjection councilSeatSecretaryGeneral :=
+  { relation := .composition, paragraphRelations := [.composition], actor := "国务院组成人员"
+    prerequisites := [], 
+    decode := councilSeatSecretaryGeneralMapping.decode }
+
+@[legal_model] def councilResponsiblePairs : CnLaw.LegalModel (List (Body × Office)) :=
+  ⟨councilResponsibilityModelBinding.reading,responsibleBodies.expected.map (fun body => (body,responsibleOffice body))⟩
+
+@[legal_model] def councilResponsiblePairsMapping : CnLaw.LegalModel.EnumerationMapping councilResponsiblePairs :=
+  ⟨[("国务院实行总理负责制",[(.council,.premier)]), ("各部、各委员会实行部长、主任负责制",[(.ministry,.minister),(.commission,.commissionDirector)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def councilResponsiblePairsProjection : CnLaw.LegalModel.EnumerationProjection councilResponsiblePairs :=
+  { relation := .other, paragraphRelations := [.other], actor := "国务院"
+    prerequisites := [], 
+    decode := fun text => LegalModel.decodeCoveredClauses "；" councilResponsiblePairsMapping.decode ("国务院" ++ text) }
+
+@[legal_model, legal_non_action] inductive CouncilStatutoryMatter where
+  | organization deriving DecidableEq
+
+/-- 组织法保留不等于具体权力授予；组织法是否适用需查证。 -/
+@[legal_model] def councilStatutoryBasis (actor : OrgId) (applicableLaw : FactStatus) : FactStatus :=
+  (FactStatus.ofBool (actor == stateCouncilOrgId)).and applicableLaw
+
+@[legal_model] def councilStatutoryBasisBinding : LegalModel (OrgId → FactStatus → FactStatus) :=
+  ⟨{ source := constitutionFamily.source .amended2018 86 "10" "国务院的组织由法律规定。"
+     methods := [.literal]
+     conclusion := "国务院的组织由法律规定。"
+     scopeNote := "具体适用法律须另核。" },councilStatutoryBasis⟩
+
+@[legal_model] def councilOrganizationReservation : CnLaw.LegalModel (List (OrgId × CouncilStatutoryMatter)) :=
+  ⟨councilStatutoryBasisBinding.reading,[(stateCouncilOrgId,.organization)]⟩
+
+@[legal_model] def councilOrganizationReservationMapping : CnLaw.LegalModel.EnumerationMapping councilOrganizationReservation :=
+  ⟨[("国务院的组织由法律规定",[(stateCouncilOrgId,.organization)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def councilOrganizationReservationProjection : CnLaw.LegalModel.EnumerationProjection councilOrganizationReservation :=
+  { relation := .other, paragraphRelations := [.other], actor := "国务院"
+    prerequisites := [], 
+    decode := fun text => councilOrganizationReservationMapping.decode ("国务院的" ++ text) }
+
+@[legal_model, legal_non_action] inductive CouncilTermRule where
+  | equalCongressTerm | ceiling (c : Comparison) (count : Nat)
+      (unit : CnLaw.Semantics.ComparisonConditions.Unit)
+  deriving DecidableEq
+
+@[legal_model] def councilTermEquality : CnLaw.LegalModel (List (OrgId × CouncilTermRule)) :=
+  ⟨councilTermModelBinding.reading,[(npcOrgId,.equalCongressTerm)]⟩
+
+@[legal_model] def councilTermEqualityMapping : CnLaw.LegalModel.EnumerationMapping councilTermEquality :=
+  ⟨[("国务院每届任期同全国人民代表大会每届任期相同",[(npcOrgId,.equalCongressTerm)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def councilTermEqualityProjection : CnLaw.LegalModel.EnumerationProjection councilTermEquality :=
+  { relation := .other, paragraphRelations := [.other], actor := "国务院"
+    prerequisites := [], 
+    decode := fun text => councilTermEqualityMapping.decode ("国务院" ++ text) }
+
+@[legal_model] def councilLimitedOfficeSetMapping : CnLaw.LegalModel.EnumerationMapping consecutiveLimitBinding :=
+  ⟨[("总理、副总理、国务委员",[.premier,.vicePremier,.stateCouncillor])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def councilLimitedOfficeSetProjection : CnLaw.LegalModel.EnumerationProjection consecutiveLimitBinding :=
+  { relation := .prohibition, paragraphRelations := [.prohibition], focus := .subject "连续任职不得超过两届"
+    prerequisites := [], proceduralTiming := some "连续任职", quantityConstraint := some "两届",
+    decode := councilLimitedOfficeSetMapping.decode }
+
+@[legal_model] def councilTermCeiling : CnLaw.LegalModel (List CouncilTermRule) :=
+  ⟨consecutiveLimitReading,[.ceiling .le 2 .count]⟩
+
+@[legal_model] def councilTermCeilingMapping : CnLaw.LegalModel.EnumerationMapping councilTermCeiling :=
+  ⟨[("连续任职不得超过两届",[.ceiling .le 2 .count])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def councilTermCeilingProjection : CnLaw.LegalModel.EnumerationProjection councilTermCeiling :=
+  { relation := .prohibition, paragraphRelations := [.prohibition], actor := "总理、副总理、国务委员"
+    prerequisites := [], proceduralTiming := some "连续任职", quantityConstraint := some "两届",
+    decode := councilTermCeilingMapping.decode }
+
+@[legal_model] def premierLeadership : CnLaw.LegalModel (List (Office × Action × OrgId)) :=
+  ⟨{ source := constitutionFamily.source .amended2018 88 "1" "总理领导国务院的工作。", methods := [.literal]
+     conclusion := "总理领导国务院工作。"
+     scopeNote := "不是任意授权，具体事项另查。" },[(.premier,.lead,stateCouncilOrgId)]⟩
+
+@[legal_model] def premierLeadershipMapping : CnLaw.LegalModel.EnumerationMapping premierLeadership :=
+  ⟨[("总理领导国务院的工作",[(.premier,.lead,stateCouncilOrgId)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def premierLeadershipProjection : CnLaw.LegalModel.EnumerationProjection premierLeadership :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "总理"
+    prerequisites := [], 
+    decode := fun text => premierLeadershipMapping.decode ("总理" ++ text) }
+
+@[legal_model] def premierAssistanceActorsMapping : CnLaw.LegalModel.EnumerationMapping assistanceBinding :=
+  ⟨[("副总理、国务委员",[.vicePremier,.stateCouncillor])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def premierAssistanceActorsProjection : CnLaw.LegalModel.EnumerationProjection assistanceBinding :=
+  { relation := .duty, paragraphRelations := [.duty], focus := .subject "协助总理工作"
+    prerequisites := [], 
+    decode := premierAssistanceActorsMapping.decode }
+
+@[legal_model] def premierAssistanceRelation : CnLaw.LegalModel (List (Action × Office)) :=
+  ⟨premierAssistanceReading,[(.assist,.premier)]⟩
+
+@[legal_model] def premierAssistanceRelationMapping : CnLaw.LegalModel.EnumerationMapping premierAssistanceRelation :=
+  ⟨[("协助总理工作",[(.assist,.premier)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def premierAssistanceRelationProjection : CnLaw.LegalModel.EnumerationProjection premierAssistanceRelation :=
+  { relation := .duty, paragraphRelations := [.duty], actor := "副总理、国务委员"
+    prerequisites := [], 
+    decode := premierAssistanceRelationMapping.decode }
+
+@[legal_model] def executiveMeetingMembershipMapping : CnLaw.LegalModel.EnumerationMapping executiveCompositionBinding :=
+  ⟨[("总理、副总理、国务委员、秘书长组成",[.premier,.vicePremier,.stateCouncillor,.secretaryGeneral])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def executiveMeetingMembershipProjection : CnLaw.LegalModel.EnumerationProjection executiveCompositionBinding :=
+  { relation := .composition, paragraphRelations := [.composition], actor := "国务院常务会议"
+    prerequisites := [], 
+    decode := fun text => do
+      let words ← text.dropPrefix? "由"
+      executiveMeetingMembershipMapping.decode words.toString }
+
+@[legal_model] def executiveMeetingSubject : CnLaw.LegalModel (List Meeting) :=
+  ⟨executiveCompositionBinding.reading,[.executive]⟩
+
+@[legal_model] def executiveMeetingSubjectMapping : CnLaw.LegalModel.EnumerationMapping executiveMeetingSubject :=
+  ⟨[("国务院常务会议",[.executive])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def executiveMeetingSubjectProjection : CnLaw.LegalModel.EnumerationProjection executiveMeetingSubject :=
+  { relation := .composition, paragraphRelations := [.composition], focus := .subject "由总理、副总理、国务委员、秘书长组成"
+    prerequisites := [], 
+    decode := executiveMeetingSubjectMapping.decode }
+
+@[legal_model] def premierMeetingScopeMapping : CnLaw.LegalModel.EnumerationMapping presidedMeetings :=
+  ⟨[("国务院常务会议和国务院全体会议",[.executive,.plenary])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def premierMeetingScopeProjection : CnLaw.LegalModel.EnumerationProjection presidedMeetings :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "总理"
+    prerequisites := [], 
+    decode := fun text => do
+      let scope ← text.dropPrefix? "召集和主持"
+      premierMeetingScopeMapping.decode scope.toString }
+
+@[legal_model] def premierMeetingActions : CnLaw.LegalModel (List (Office × Action)) :=
+  ⟨premierPresidingModelBinding.reading,[(convenesAndPresides .executive,.convene),(convenesAndPresides .executive,.preside)]⟩
+
+@[legal_model] def premierMeetingActionsMapping : CnLaw.LegalModel.EnumerationMapping premierMeetingActions :=
+  ⟨[("总理召集和主持",[(.premier,.convene),(.premier,.preside)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def premierMeetingActionsProjection : CnLaw.LegalModel.EnumerationProjection premierMeetingActions :=
+  { relation := .authority, paragraphRelations := [.authority], actor := "总理"
+    prerequisites := [], 
+    decode := fun text => do
+      guard (text == "召集和主持国务院常务会议和国务院全体会议")
+      premierMeetingActionsMapping.decode "总理召集和主持" }
 
 end CnLaw.Semantics.Constitution.StateCouncil
