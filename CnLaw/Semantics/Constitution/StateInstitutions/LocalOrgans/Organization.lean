@@ -185,7 +185,7 @@ open CnLaw CnLaw.Organization
   | .province | .autonomousRegion | .municipality | .autonomousPrefecture => some .aboveCounty
   | .county | .autonomousCounty => some .county
   | .township | .ethnicTownship | .town => some .belowCounty
-  | .city | .municipalDistrict | .specialAdministrativeRegion => none
+  | .city | .municipalDistrict | .specialAdministrativeRegion | .region | .peopleCommune => none
 
 @[legal_model] def constitutionalLevelBinding : LegalModel (Unit → Option Level) :=
   ⟨{ source := countyChildrenBinding.reading.source
@@ -217,7 +217,7 @@ open CnLaw CnLaw.Organization
 /-- 仅合并第95、96、109、112条对地方机关明示的设置要求。
 未有本批法源的司法、监察机关具体设立层级不推定。 -/
 @[legal_model] def requiredLocalClass (unit : Unit) (category : OrgType) : FactStatus :=
-  if unit == .specialAdministrativeRegion then .undetermined
+  if [.specialAdministrativeRegion,.region,.peopleCommune].contains unit then .undetermined
   else if category == localCongressType then
     FactStatus.ofBool (requiredByArt95 unit .congress || (autonomousOrganTypes unit).contains category)
   else if category == localGovernmentType then

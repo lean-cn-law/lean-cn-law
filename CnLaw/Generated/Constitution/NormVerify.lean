@@ -34,6 +34,8 @@ import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Constitution.Editions
+import CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.HistoricalOrganization
 import CnLawNational.N.Constitution.S001
 import CnLawNational.S.Constitution.S001
 
@@ -3491,3 +3493,528 @@ end
     CnLaw.Semantics.Constitution.constitutionFamily
     NormSemanticsPilot.constitution
     CnLawNational.S.Constitution.S001.statute)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 0 "第四十一条 ")
+    "第四十一条 中华人民共和国主席对外代表中华人民共和国，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准同外国缔结的条约。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 1 "第十八条 ")
+    "第十八条 全国人民代表大会常务委员会是全国人民代表大会的常设机关。它的职权是：召集全国人民代表大会会议，解释法律，制定法令，派遣和召回驻外全权代表，接受外国使节，批准和废除同外国缔结的条约，以及全国人民代表大会授予的其他职权。\n全国人民代表大会常务委员会由委员长，副委员长若干人，委员若干人组成，由全国人民代表大会选举或者罢免。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 2 "第二十六条 ")
+    "第二十六条 全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作；接受外国使节；根据全国人民代表大会或者全国人民代表大会常务委员会的决定，公布法律和法令，派遣和召回驻外全权代表，批准同外国缔结的条约，授予国家的荣誉称号。\n全国人民代表大会常务委员会副委员长协助委员长工作，可以代行委员长的部分职权。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 3 "第二十六条 ")
+    "第二十六条 全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作；接受外国使节；根据全国人民代表大会或者全国人民代表大会常务委员会的决定，公布法律和法令，派遣和召回驻外全权代表，批准同外国缔结的条约，授予国家的荣誉称号。\n全国人民代表大会常务委员会副委员长协助委员长工作，可以代行委员长的部分职权。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 4 "第二十六条 ")
+    "第二十六条 全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作；接受外国使节；根据全国人民代表大会或者全国人民代表大会常务委员会的决定，公布法律和法令，派遣和召回驻外全权代表，批准同外国缔结的条约，授予国家的荣誉称号。\n全国人民代表大会常务委员会副委员长协助委员长工作，可以代行委员长的部分职权。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 5 "第八十一条　")
+    "第八十一条　中华人民共和国主席代表中华人民共和国，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 6 "第八十一条　")
+    "第八十一条　中华人民共和国主席代表中华人民共和国，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 7 "第八十一条　")
+    "第八十一条　中华人民共和国主席代表中华人民共和国，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 8 "第八十一条　")
+    "第八十一条　中华人民共和国主席代表中华人民共和国，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 9 "第八十一条 ")
+    "第八十一条 中华人民共和国主席代表中华人民共和国，进行国事活动，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 10 "第八十一条　")
+    "第八十一条　中华人民共和国主席代表中华人民共和国，进行国事活动，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.historicalConferenceText 0 "第四十三条 ")
+    "第四十三条 中华人民共和国主席在必要的时候召开最高国务会议，并担任最高国务会议主席。\n最高国务会议由中华人民共和国副主席、全国人民代表大会常务委员会委员长、国务院总理和其他有关人员参加。\n最高国务会议对于国家重大事务的意见，由中华人民共和国主席提交全国人民代表大会、全国人民代表大会常务委员会、国务院或者其他有关部门讨论并作出决定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 0 "第八十一条 ")
+    "第八十一条 中华人民共和国最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。\n地方各级人民检察院和专门人民检察院在上级人民检察院的领导下，并且一律在最高人民检察院的统一领导下，进行工作。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 1 "第八十一条 ")
+    "第八十一条 中华人民共和国最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。\n地方各级人民检察院和专门人民检察院在上级人民检察院的领导下，并且一律在最高人民检察院的统一领导下，进行工作。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 2 "第二十五条 ")
+    "第二十五条 最高人民法院、地方各级人民法院和专门人民法院行使审判权。各级人民法院对本级人民代表大会和它的常设机关负责并报告工作。各级人民法院院长由本级人民代表大会的常设机关任免。\n检察机关的职权由各级公安机关行使。\n检察和审理案件，都必须实行群众路线。对于重大的反革命刑事案件，要发动群众讨论和批判。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 3 "第四十三条 ")
+    "第四十三条 最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。\n最高人民检察院监督地方各级人民检察院和专门人民检察院的检察工作，上级人民检察院监督下级人民检察院的检察工作。\n最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责并报告工作。地方各级人民检察院对本级人民代表大会负责并报告工作。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 4 "第四十三条 ")
+    "第四十三条 最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。\n最高人民检察院监督地方各级人民检察院和专门人民检察院的检察工作，上级人民检察院监督下级人民检察院的检察工作。\n最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责并报告工作。地方各级人民检察院对本级人民代表大会负责并报告工作。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 5 "第四十三条 ")
+    "第四十三条 最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。\n最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责并报告工作。地方各级人民检察院对本级人民代表大会和它的常务委员会负责并报告工作。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 6 "第四十三条 ")
+    "第四十三条 最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。\n最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责并报告工作。地方各级人民检察院对本级人民代表大会和它的常务委员会负责并报告工作。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 7 "第四十三条 ")
+    "第四十三条 最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。\n最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责并报告工作。地方各级人民检察院对本级人民代表大会和它的常务委员会负责并报告工作。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 8 "第四十三条 ")
+    "第四十三条 最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。\n最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责并报告工作。地方各级人民检察院对本级人民代表大会和它的常务委员会负责并报告工作。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 9 "第一百三十二条　")
+    "第一百三十二条　最高人民检察院是最高检察机关。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 10 "第一百三十条　")
+    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 11 "第一百三十二条　")
+    "第一百三十二条　最高人民检察院是最高检察机关。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 12 "第一百三十条　")
+    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 13 "第一百三十二条　")
+    "第一百三十二条　最高人民检察院是最高检察机关。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 14 "第一百三十条　")
+    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 15 "第一百三十二条　")
+    "第一百三十二条　最高人民检察院是最高检察机关。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 16 "第一百三十条　")
+    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 17 "第一百三十二条 ")
+    "第一百三十二条 最高人民检察院是最高检察机关。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 18 "第一百三十条 ")
+    "第一百三十条 中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 19 "第一百三十七条　")
+    "第一百三十七条　最高人民检察院是最高检察机关。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 20 "第一百三十五条　")
+    "第一百三十五条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 0 "第二十七条 ")
+    "第二十七条 全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）制定法律；\n（三）监督宪法的实施；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选，根据国务院总理的提名，决定国务院组成人员的人选；\n（六）根据中华人民共和国主席的提名，决定国防委员会副主席和委员的人选；\n（七）选举最高人民法院院长；\n（八）选举最高人民检察院检察长；\n（九）决定国民经济计划；\n（十）审查和批准国家的预算和决算；\n（十一）批准省、自治区和直辖市的划分；\n（十二）决定大赦；\n（十三）决定战争和和平的问题；\n（十四）全国人民代表大会认为应当由它行使的其他职权。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 1 "第十七条 ")
+    "第十七条 全国人民代表大会的职权是：修改宪法，制定法律，根据中国共产党中央委员会的提议任免国务院总理和国务院的组成人员，批准国民经济计划、国家的预算和决算，以及全国人民代表大会认为应当由它行使的其他职权。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 2 "第二十二条 ")
+    "第二十二条 全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）制定法律；\n（三）监督宪法和法律的实施；\n（四）根据中国共产党中央委员会的提议，决定国务院总理的人选；\n（五）根据国务院总理的提议，决定国务院其他组成人员的人选；\n（六）选举最高人民法院院长和最高人民检察院检察长；\n（七）审查和批准国民经济计划、国家的预算和决算；\n（八）批准省、自治区和直辖市的划分；\n（九）决定战争和和平的问题；\n（十）全国人民代表大会认为应当由它行使的其他职权。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 3 "第二十二条 ")
+    "第二十二条 全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）制定法律；\n（三）监督宪法和法律的实施；\n（四）根据中国共产党中央委员会的提议，决定国务院总理的人选；\n（五）根据国务院总理的提议，决定国务院其他组成人员的人选；\n（六）选举最高人民法院院长和最高人民检察院检察长；\n（七）审查和批准国民经济计划、国家的预算和决算；\n（八）批准省、自治区和直辖市的划分；\n（九）决定战争和和平的问题；\n（十）全国人民代表大会认为应当由它行使的其他职权。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 4 "第二十二条 ")
+    "第二十二条 全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）制定法律；\n（三）监督宪法和法律的实施；\n（四）根据中国共产党中央委员会的提议，决定国务院总理的人选；\n（五）根据国务院总理的提议，决定国务院其他组成人员的人选；\n（六）选举最高人民法院院长和最高人民检察院检察长；\n（七）审查和批准国民经济计划、国家的预算和决算；\n（八）批准省、自治区和直辖市的划分；\n（九）决定战争和和平的问题；\n（十）全国人民代表大会认为应当由它行使的其他职权。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 5 "第六十二条　")
+    "第六十二条　全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）监督宪法的实施；\n（三）制定和修改刑事、民事、国家机构的和其他的基本法律；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；\n（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；\n（七）选举最高人民法院院长；\n（八）选举最高人民检察院检察长；\n（九）审查和批准国民经济和社会发展计划和计划执行情况的报告；\n（十）审查和批准国家的预算和预算执行情况的报告；\n（十一）改变或者撤销全国人民代表大会常务委员会不适当的决定；\n（十二）批准省、自治区和直辖市的建置；\n（十三）决定特别行政区的设立及其制度；\n（十四）决定战争和和平的问题；\n（十五）应当由最高国家权力机关行使的其他职权。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 6 "第六十二条　")
+    "第六十二条　全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）监督宪法的实施；\n（三）制定和修改刑事、民事、国家机构的和其他的基本法律；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；\n（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；\n（七）选举最高人民法院院长；\n（八）选举最高人民检察院检察长；\n（九）审查和批准国民经济和社会发展计划和计划执行情况的报告；\n（十）审查和批准国家的预算和预算执行情况的报告；\n（十一）改变或者撤销全国人民代表大会常务委员会不适当的决定；\n（十二）批准省、自治区和直辖市的建置；\n（十三）决定特别行政区的设立及其制度；\n（十四）决定战争和和平的问题；\n（十五）应当由最高国家权力机关行使的其他职权。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 7 "第六十二条　")
+    "第六十二条　全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）监督宪法的实施；\n（三）制定和修改刑事、民事、国家机构的和其他的基本法律；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；\n（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；\n（七）选举最高人民法院院长；\n（八）选举最高人民检察院检察长；\n（九）审查和批准国民经济和社会发展计划和计划执行情况的报告；\n（十）审查和批准国家的预算和预算执行情况的报告；\n（十一）改变或者撤销全国人民代表大会常务委员会不适当的决定；\n（十二）批准省、自治区和直辖市的建置；\n（十三）决定特别行政区的设立及其制度；\n（十四）决定战争和和平的问题；\n（十五）应当由最高国家权力机关行使的其他职权。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 8 "第六十二条　")
+    "第六十二条　全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）监督宪法的实施；\n（三）制定和修改刑事、民事、国家机构的和其他的基本法律；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；\n（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；\n（七）选举最高人民法院院长；\n（八）选举最高人民检察院检察长；\n（九）审查和批准国民经济和社会发展计划和计划执行情况的报告；\n（十）审查和批准国家的预算和预算执行情况的报告；\n（十一）改变或者撤销全国人民代表大会常务委员会不适当的决定；\n（十二）批准省、自治区和直辖市的建置；\n（十三）决定特别行政区的设立及其制度；\n（十四）决定战争和和平的问题；\n（十五）应当由最高国家权力机关行使的其他职权。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 9 "第六十二条 ")
+    "第六十二条 全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）监督宪法的实施；\n（三）制定和修改刑事、民事、国家机构的和其他的基本法律；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；\n（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；\n（七）选举最高人民法院院长；\n（八）选举最高人民检察院检察长；\n（九）审查和批准国民经济和社会发展计划和计划执行情况的报告；\n（十）审查和批准国家的预算和预算执行情况的报告；\n（十一）改变或者撤销全国人民代表大会常务委员会不适当的决定；\n（十二）批准省、自治区和直辖市的建置；\n（十三）决定特别行政区的设立及其制度；\n（十四）决定战争和和平的问题；\n（十五）应当由最高国家权力机关行使的其他职权。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 10 "第六十二条　")
+    "第六十二条　全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）监督宪法的实施；\n（三）制定和修改刑事、民事、国家机构的和其他的基本法律；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；\n（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；\n（七）选举国家监察委员会主任；\n（八）选举最高人民法院院长；\n（九）选举最高人民检察院检察长；\n（十）审查和批准国民经济和社会发展计划和计划执行情况的报告；\n（十一）审查和批准国家的预算和预算执行情况的报告；\n（十二）改变或者撤销全国人民代表大会常务委员会不适当的决定；\n（十三）批准省、自治区和直辖市的建置；\n（十四）决定特别行政区的设立及其制度；\n（十五）决定战争和和平的问题；\n（十六）应当由最高国家权力机关行使的其他职权。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.historicalCentralIdentities 0 "第四十二条 ")
+    "第四十二条 中华人民共和国主席统率全国武装力量，担任国防委员会主席。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.historicalCentralIdentities 1 "第十七条 ")
+    "第十七条 全国人民代表大会的职权是：修改宪法，制定法律，根据中国共产党中央委员会的提议任免国务院总理和国务院的组成人员，批准国民经济计划、国家的预算和决算，以及全国人民代表大会认为应当由它行使的其他职权。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 0 "第四十二条 ")
+    "第四十二条 中华人民共和国主席统率全国武装力量，担任国防委员会主席。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 1 "第十五条 ")
+    "第十五条 中国人民解放军和民兵是中国共产党领导的工农子弟兵，是各族人民的武装力量。\n中国共产党中央委员会主席统率全国武装力量。\n中国人民解放军永远是一支战斗队，同时又是工作队，又是生产队。\n中华人民共和国武装力量的任务，是保卫社会主义革命和社会主义建设的成果，保卫国家的主权、领土完整和安全，防御帝国主义、社会帝国主义及其走狗的颠覆和侵略。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 2 "第十九条 ")
+    "第十九条 中华人民共和国武装力量由中国共产党中央委员会主席统率。\n中国人民解放军是中国共产党领导的工农子弟兵，是无产阶级专政的柱石。国家大力加强中国人民解放军的革命化现代化建设，加强民兵建设，实行野战军、地方军和民兵三结合的武装力量体制。\n中华人民共和国武装力量的根本任务是：保卫社会主义革命和社会主义建设，保卫国家的主权、领土完整和安全，防御社会帝国主义、帝国主义及其走狗的颠覆和侵略。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 3 "第十九条 ")
+    "第十九条 中华人民共和国武装力量由中国共产党中央委员会主席统率。\n中国人民解放军是中国共产党领导的工农子弟兵，是无产阶级专政的柱石。国家大力加强中国人民解放军的革命化现代化建设，加强民兵建设，实行野战军、地方军和民兵三结合的武装力量体制。\n中华人民共和国武装力量的根本任务是：保卫社会主义革命和社会主义建设，保卫国家的主权、领土完整和安全，防御社会帝国主义、帝国主义及其走狗的颠覆和侵略。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 4 "第十九条 ")
+    "第十九条 中华人民共和国武装力量由中国共产党中央委员会主席统率。\n中国人民解放军是中国共产党领导的工农子弟兵，是无产阶级专政的柱石。国家大力加强中国人民解放军的革命化现代化建设，加强民兵建设，实行野战军、地方军和民兵三结合的武装力量体制。\n中华人民共和国武装力量的根本任务是：保卫社会主义革命和社会主义建设，保卫国家的主权、领土完整和安全，防御社会帝国主义、帝国主义及其走狗的颠覆和侵略。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 5 "第九十三条　")
+    "第九十三条　中华人民共和国中央军事委员会领导全国武装力量。\n中央军事委员会由下列人员组成：\n主席，\n副主席若干人，\n委员若干人。\n中央军事委员会实行主席负责制。\n中央军事委员会每届任期同全国人民代表大会每届任期相同。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 6 "第九十三条　")
+    "第九十三条　中华人民共和国中央军事委员会领导全国武装力量。\n中央军事委员会由下列人员组成：\n主席，\n副主席若干人，\n委员若干人。\n中央军事委员会实行主席负责制。\n中央军事委员会每届任期同全国人民代表大会每届任期相同。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 7 "第九十三条　")
+    "第九十三条　中华人民共和国中央军事委员会领导全国武装力量。\n中央军事委员会由下列人员组成：\n主席，\n副主席若干人，\n委员若干人。\n中央军事委员会实行主席负责制。\n中央军事委员会每届任期同全国人民代表大会每届任期相同。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 8 "第九十三条　")
+    "第九十三条　中华人民共和国中央军事委员会领导全国武装力量。\n中央军事委员会由下列人员组成：\n主席，\n副主席若干人，\n委员若干人。\n中央军事委员会实行主席负责制。\n中央军事委员会每届任期同全国人民代表大会每届任期相同。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 9 "第九十三条 ")
+    "第九十三条 中华人民共和国中央军事委员会领导全国武装力量。\n中央军事委员会由下列人员组成：\n主席，\n副主席若干人，\n委员若干人。\n中央军事委员会实行主席负责制。\n中央军事委员会每届任期同全国人民代表大会每届任期相同。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 10 "第九十三条　")
+    "第九十三条　中华人民共和国中央军事委员会领导全国武装力量。\n中央军事委员会由下列人员组成：\n主席，\n副主席若干人，\n委员若干人。\n中央军事委员会实行主席负责制。\n中央军事委员会每届任期同全国人民代表大会每届任期相同。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 0 "第六十二条 ")
+    "第六十二条 地方各级人民委员会，即地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 1 "第五十四条 ")
+    "第五十四条 省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民委员会。\n自治区、自治州、自治县设立自治机关。自治机关的组织和工作由宪法第二章第五节规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 2 "第二十二条 ")
+    "第二十二条 地方各级革命委员会是地方各级人民代表大会的常设机关，同时又是地方各级人民政府。\n地方各级革命委员会由主任，副主任若干人，委员若干人组成，由本级人民代表大会选举或者罢免，并报上级国家机关审查批准。\n地方各级革命委员会都对本级人民代表大会和上一级国家机关负责并报告工作。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 3 "第二十一条 ")
+    "第二十一条 地方各级人民代表大会都是地方国家权力机关。\n省、直辖市的人民代表大会每届任期五年。地区、市、县的人民代表大会每届任期三年。农村人民公社、镇的人民代表大会每届任期两年。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 4 "第二十四条 ")
+    "第二十四条 自治区、自治州、自治县都是民族自治地方，它的自治机关是人民代表大会和革命委员会。\n民族自治地方的自治机关除行使宪法第二章第三节规定的地方国家机关的职权外，可以依照法律规定的权限行使自治权。\n各上级国家机关应当充分保障各民族自治地方的自治机关行使自治权，积极支持各少数民族进行社会主义革命和社会主义建设。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 5 "第三十七条 ")
+    "第三十七条 地方各级革命委员会，即地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。\n地方各级革命委员会由主任，副主任若干人，委员若干人组成。\n地方各级革命委员会执行本级人民代表大会的决议和上级国家行政机关的决议和命令，管理本行政区域的行政工作，依照法律规定的权限发布决议和命令。县和县以上的革命委员会依照法律的规定任免国家机关工作人员。\n地方各级革命委员会都对本级人民代表大会和上一级国家行政机关负责并报告工作，受国务院统一领导。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 6 "第三十四条 ")
+    "第三十四条 省、直辖市、县、市、市辖区、人民公社、镇设立人民代表大会和革命委员会。\n人民公社的人民代表大会和革命委员会是基层政权组织，又是集体经济的领导机构。\n省革命委员会可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 7 "第三十八条 ")
+    "第三十八条 自治区、自治州、自治县的自治机关是人民代表大会和革命委员会。\n民族自治地方的人民代表大会和革命委员会的产生、任期、职权和派出机构的设置等，应当根据宪法第二章第三节规定的关于地方国家机关的组织的基本原则。\n在多民族居住的民族自治地方的自治机关中，各有关民族都应当有适当名额的代表。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 8 "第三十七条 ")
+    "第三十七条 地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。\n地方各级人民政府的组织由法律规定。\n地方各级人民政府执行本级人民代表大会的决议和上级国家行政机关的决议和命令，县和县以上的地方各级人民政府并且执行本级人民代表大会常务委员会的决议。地方各级人民政府依照法律规定的权限，管理本行政区域的行政工作，发布决议和命令。县和县以上的地方各级人民政府依照法律的规定任免国家机关工作人员。\n地方各级人民政府对本级人民代表大会和上一级国家行政机关负责并报告工作，县和县以上的地方各级人民政府在本级人民代表大会闭会期间，对本级人民代表大会常务委员会负责并报告工作，都受国务院统一领导。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 9 "第三十四条 ")
+    "第三十四条 省、直辖市、县、市、市辖区、镇设立人民代表大会和人民政府；人民公社设立人民代表大会和管理委员会。\n人民公社的人民代表大会和管理委员会是基层政权组织，又是集体经济的领导机构。\n省人民政府可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 10 "第三十五条 ")
+    "第三十五条 地方各级人民代表大会都是地方国家权力机关。\n省、直辖市、设区的市的人民代表大会代表，由下一级的人民代表大会经过民主协商，无记名投票选举；县、不设区的市、市辖区、人民公社、镇的人民代表大会代表，由选民经过民主协商，无记名投票直接选举。\n省、直辖市的人民代表大会每届任期五年。县、市、市辖区的人民代表大会每届任期三年。人民公社、镇的人民代表大会每届任期两年。\n县和县以上的地方各级人民代表大会设立常务委员会，它是本级人民代表大会的常设机关，对本级人民代表大会负责并报告工作，它的组织和职权由法律规定。\n地方各级人民代表大会会议每年至少举行一次，县和县以上的地方各级人民代表大会会议由本级人民代表大会常务委员会召集，人民公社、镇人民代表大会会议由人民公社管理委员会、镇人民政府召集。\n地方各级人民代表大会代表的选举单位和选民，有权监督和依照法律的规定随时撤换自己选出的代表。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 11 "第三十八条 ")
+    "第三十八条 自治区、自治州、自治县的自治机关是人民代表大会和人民政府。\n民族自治地方的人民代表大会和人民政府的产生、任期、职权和派出机构的设置等，应当根据宪法第二章第三节规定的关于地方国家机关的组织的基本原则。\n在多民族居住的民族自治地方的自治机关中，各有关民族都应当有适当名额的代表。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 12 "第三十七条 ")
+    "第三十七条 地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。\n地方各级人民政府的组织由法律规定。\n地方各级人民政府执行本级人民代表大会的决议和上级国家行政机关的决议和命令，县和县以上的地方各级人民政府并且执行本级人民代表大会常务委员会的决议。地方各级人民政府依照法律规定的权限，管理本行政区域的行政工作，发布决议和命令。县和县以上的地方各级人民政府依照法律的规定任免国家机关工作人员。\n地方各级人民政府对本级人民代表大会和上一级国家行政机关负责并报告工作，县和县以上的地方各级人民政府在本级人民代表大会闭会期间，对本级人民代表大会常务委员会负责并报告工作，都受国务院统一领导。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 13 "第三十四条 ")
+    "第三十四条 省、直辖市、县、市、市辖区、镇设立人民代表大会和人民政府；人民公社设立人民代表大会和管理委员会。\n人民公社的人民代表大会和管理委员会是基层政权组织，又是集体经济的领导机构。\n省人民政府可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 14 "第三十五条 ")
+    "第三十五条 地方各级人民代表大会都是地方国家权力机关。\n省、直辖市、设区的市的人民代表大会代表，由下一级的人民代表大会经过民主协商，无记名投票选举；县、不设区的市、市辖区、人民公社、镇的人民代表大会代表，由选民经过民主协商，无记名投票直接选举。\n省、直辖市的人民代表大会每届任期五年。县、市、市辖区的人民代表大会每届任期三年。人民公社、镇的人民代表大会每届任期两年。\n县和县以上的地方各级人民代表大会设立常务委员会，它是本级人民代表大会的常设机关，对本级人民代表大会负责并报告工作，它的组织和职权由法律规定。\n地方各级人民代表大会会议每年至少举行一次，县和县以上的地方各级人民代表大会会议由本级人民代表大会常务委员会召集，人民公社、镇人民代表大会会议由人民公社管理委员会、镇人民政府召集。\n地方各级人民代表大会代表的选举单位和选民，有权监督和依照法律的规定随时撤换自己选出的代表。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 15 "第三十八条 ")
+    "第三十八条 自治区、自治州、自治县的自治机关是人民代表大会和人民政府。\n民族自治地方的人民代表大会和人民政府的产生、任期、职权和派出机构的设置等，应当根据宪法第二章第三节规定的关于地方国家机关的组织的基本原则。\n在多民族居住的民族自治地方的自治机关中，各有关民族都应当有适当名额的代表。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 16 "第一百零五条　")
+    "第一百零五条　地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。\n地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 17 "第九十五条　")
+    "第九十五条　省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。\n地方各级人民代表大会和地方各级人民政府的组织由法律规定。\n自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 18 "第九十六条　")
+    "第九十六条　地方各级人民代表大会是地方国家权力机关。\n县级以上的地方各级人民代表大会设立常务委员会。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 19 "第一百一十二条　")
+    "第一百一十二条　民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 20 "第一百零五条　")
+    "第一百零五条　地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。\n地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 21 "第九十五条　")
+    "第九十五条　省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。\n地方各级人民代表大会和地方各级人民政府的组织由法律规定。\n自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 22 "第九十六条　")
+    "第九十六条　地方各级人民代表大会是地方国家权力机关。\n县级以上的地方各级人民代表大会设立常务委员会。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 23 "第一百一十二条　")
+    "第一百一十二条　民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 24 "第一百零五条　")
+    "第一百零五条　地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。\n地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 25 "第九十五条　")
+    "第九十五条　省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。\n地方各级人民代表大会和地方各级人民政府的组织由法律规定。\n自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 26 "第九十六条　")
+    "第九十六条　地方各级人民代表大会是地方国家权力机关。\n县级以上的地方各级人民代表大会设立常务委员会。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 27 "第一百一十二条　")
+    "第一百一十二条　民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 28 "第一百零五条　")
+    "第一百零五条　地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。\n地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 29 "第九十五条　")
+    "第九十五条　省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。\n地方各级人民代表大会和地方各级人民政府的组织由法律规定。\n自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 30 "第九十六条　")
+    "第九十六条　地方各级人民代表大会是地方国家权力机关。\n县级以上的地方各级人民代表大会设立常务委员会。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 31 "第一百一十二条　")
+    "第一百一十二条　民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 32 "第一百零五条 ")
+    "第一百零五条 地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。\n地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 33 "第九十五条 ")
+    "第九十五条 省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。\n地方各级人民代表大会和地方各级人民政府的组织由法律规定。\n自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 34 "第九十六条 ")
+    "第九十六条 地方各级人民代表大会是地方国家权力机关。\n县级以上的地方各级人民代表大会设立常务委员会。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 35 "第一百一十二条 ")
+    "第一百一十二条 民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 36 "第一百零五条　")
+    "第一百零五条　地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。\n地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 37 "第九十五条　")
+    "第九十五条　省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。\n地方各级人民代表大会和地方各级人民政府的组织由法律规定。\n自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 38 "第九十六条　")
+    "第九十六条　地方各级人民代表大会是地方国家权力机关。\n县级以上的地方各级人民代表大会设立常务委员会。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 39 "第一百一十二条　")
+    "第一百一十二条　民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.administrativeOfficeHistoricalTexts 0 "第三十四条 ")
+    "第三十四条 省、直辖市、县、市、市辖区、人民公社、镇设立人民代表大会和革命委员会。\n人民公社的人民代表大会和革命委员会是基层政权组织，又是集体经济的领导机构。\n省革命委员会可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.administrativeOfficeHistoricalTexts 1 "第三十四条 ")
+    "第三十四条 省、直辖市、县、市、市辖区、镇设立人民代表大会和人民政府；人民公社设立人民代表大会和管理委员会。\n人民公社的人民代表大会和管理委员会是基层政权组织，又是集体经济的领导机构。\n省人民政府可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.administrativeOfficeHistoricalTexts 2 "第三十四条 ")
+    "第三十四条 省、直辖市、县、市、市辖区、镇设立人民代表大会和人民政府；人民公社设立人民代表大会和管理委员会。\n人民公社的人民代表大会和管理委员会是基层政权组织，又是集体经济的领导机构。\n省人民政府可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.historicalLocalIdentities 0 "第六十二条 ")
+    "第六十二条 地方各级人民委员会，即地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.historicalLocalIdentities 1 "第二十二条 ")
+    "第二十二条 地方各级革命委员会是地方各级人民代表大会的常设机关，同时又是地方各级人民政府。\n地方各级革命委员会由主任，副主任若干人，委员若干人组成，由本级人民代表大会选举或者罢免，并报上级国家机关审查批准。\n地方各级革命委员会都对本级人民代表大会和上一级国家机关负责并报告工作。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.historicalLocalIdentities 2 "第三十四条 ")
+    "第三十四条 省、直辖市、县、市、市辖区、镇设立人民代表大会和人民政府；人民公社设立人民代表大会和管理委员会。\n人民公社的人民代表大会和管理委员会是基层政权组织，又是集体经济的领导机构。\n省人民政府可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.historicalLocalIdentities 3 "第三十五条 ")
+    "第三十五条 地方各级人民代表大会都是地方国家权力机关。\n省、直辖市、设区的市的人民代表大会代表，由下一级的人民代表大会经过民主协商，无记名投票选举；县、不设区的市、市辖区、人民公社、镇的人民代表大会代表，由选民经过民主协商，无记名投票直接选举。\n省、直辖市的人民代表大会每届任期五年。县、市、市辖区的人民代表大会每届任期三年。人民公社、镇的人民代表大会每届任期两年。\n县和县以上的地方各级人民代表大会设立常务委员会，它是本级人民代表大会的常设机关，对本级人民代表大会负责并报告工作，它的组织和职权由法律规定。\n地方各级人民代表大会会议每年至少举行一次，县和县以上的地方各级人民代表大会会议由本级人民代表大会常务委员会召集，人民公社、镇人民代表大会会议由人民公社管理委员会、镇人民政府召集。\n地方各级人民代表大会代表的选举单位和选民，有权监督和依照法律的规定随时撤换自己选出的代表。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.historicalLocalIdentities 4 "第三十四条 ")
+    "第三十四条 省、直辖市、县、市、市辖区、人民公社、镇设立人民代表大会和革命委员会。\n人民公社的人民代表大会和革命委员会是基层政权组织，又是集体经济的领导机构。\n省革命委员会可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。")

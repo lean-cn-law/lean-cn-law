@@ -373,5 +373,17 @@ structure HistoricalQuotation where
   source : SourceText
   heading : String
 
+/-- 独立历史正文的核验请求来自实际法律模型的原文；不创建旧版 Norm。
+可直接从版本化模型各规则及其辅助法源派生，不重复填写引文或条号。 -/
+structure HistoricalProjection where
+  sources : List SourceText
+
+def HistoricalProjection.ofModels (rules : List (LegalModel α)) : HistoricalProjection :=
+  ⟨(rules.flatMap (fun model => model.reading.source :: model.supporting)).eraseDups⟩
+
+def HistoricalProjection.witnessAt (projection : HistoricalProjection) (index : Nat)
+    (heading : String) (valid : index < projection.sources.length := by decide) : HistoricalQuotation :=
+  ⟨projection.sources[index], heading⟩
+
 end LegalModel
 end CnLaw

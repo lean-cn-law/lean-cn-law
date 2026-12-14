@@ -17,6 +17,48 @@ from norm_verify_advisory import anchor, parse_diagnostic_span
 
 
 class NormVerifyAdvisoryTest(unittest.TestCase):
+    def test_historical_text_exact_edition_digest_and_unique_registration(self):
+        import hashlib
+        import tempfile
+        from generation import build_norm_verify as generator
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = pathlib.Path(folder)
+            corpus = root / "corpus"
+            corpus.mkdir()
+            body = "第一条 测试甲。\n第二条 测试乙。\n".encode()
+            (corpus / "edition.txt").write_bytes(body)
+            row = {"law_id": "fixture", "edition": "v1", "kind": "consolidated_edition",
+                   "file": "edition.txt", "body_sha256": hashlib.sha256(body).hexdigest()}
+            manifest = corpus / "sources.json"
+            manifest.write_text(json.dumps([row]))
+            with patch.object(generator, "ROOT", root):
+                generator.historical_text.cache_clear()
+                self.addCleanup(generator.historical_text.cache_clear)
+                self.assertEqual(generator.historical_text("fixture", "v1"),
+                                 (body.decode(), "fixed official text"))
+                self.assertIsNone(generator.historical_text("fixture", "v2"))
+                manifest.write_text(json.dumps([row, row]))
+                generator.historical_text.cache_clear()
+                self.assertIsNone(generator.historical_text("fixture", "v1"))
+                manifest.write_text(json.dumps([row]))
+                (corpus / "edition.txt").write_bytes(b"wrong edition")
+                generator.historical_text.cache_clear()
+                with self.assertRaisesRegex(ValueError, "digest mismatch"):
+                    generator.historical_text("fixture", "v1")
+
+    def test_historical_article_uses_printed_position_not_current_numbering(self):
+        from generation.build_norm_verify import historical_article
+
+        text = "第一条 第一款。\n第二款。\n第二条 别条。\n第三章 标题\n第三条 末条。"
+        self.assertEqual(historical_article(text, 1),
+                         ("第一条 ", "第一条 第一款。\n第二款。"))
+        self.assertEqual(historical_article(text, 2), ("第二条 ", "第二条 别条。"))
+        with self.assertRaisesRegex(ValueError, "not uniquely located"):
+            historical_article(text, 4)
+        with self.assertRaisesRegex(ValueError, "not uniquely located"):
+            historical_article(text + "\n第一条 重复。", 1)
+
     def test_reviewed_source_projections_do_not_require_raw_source_declarations(self):
         from generation.build_norm_verify import render_witness_sources, render_argument, OUTPUT
         primary = {"model_source": "Fixture.binding"}

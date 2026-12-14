@@ -548,6 +548,25 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
     if !ordinary m then continue
     for decl in projectionTag.ext.getModuleEntries env i do
       let ty ← Meta.whnf (← getConstInfo decl).type
+      if ty.isConstOf ``LegalModel.HistoricalProjection then
+        if modules.contains m then
+          let declared ← Meta.evalExpr (List SourceText)
+            (mkApp (mkConst ``List [0]) (mkConst ``SourceText))
+            (← Meta.mkAppM ``LegalModel.HistoricalProjection.sources #[mkConst decl])
+          let mut bound : List SourceText := []
+          for n in roots do
+            if moduleOf env n == m && (← Meta.whnf (← getConstInfo n).type).isAppOf ``LegalModel then
+              let p ← Meta.evalExpr Provision (mkConst ``Provision)
+                (← Meta.mkAppM ``LegalModel.provision #[mkConst n])
+              let q ← Meta.evalExpr String (mkConst ``String)
+                (← Meta.mkAppM ``LegalModel.quotation #[mkConst n])
+              let s ← Meta.evalExpr (List SourceText) (mkApp (mkConst ``List [0]) (mkConst ``SourceText))
+                (← Meta.mkAppM ``LegalModel.supporting #[mkConst n])
+              bound := ⟨p,q⟩ :: s ++ bound
+          unless !declared.isEmpty && declared.all bound.contains do
+            incomplete := incomplete.insert m ((incomplete.getD m #[]).push
+              s!"{decl}: historical projection must use exact sources of complete local models")
+        continue
       unless ty.isAppOf ``LegalModel.EnumerationProjection do
         if modules.contains m then
           incomplete := incomplete.insert m ((incomplete.getD m #[]).push

@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+from functools import lru_cache
 from copy import deepcopy
 import json
 import os
@@ -29,6 +31,14 @@ def lean_name(value: str) -> str:
 
 
 def render_argument(argument: dict[str, str], output: Path) -> str:
+    if set(argument) == {"historical_witness"}:
+        row = argument["historical_witness"]
+        if set(row) != {"projection", "index", "heading"} or type(row["index"]) is not int or row["index"] < 0:
+            raise ValueError("Invalid historical witness locator")
+        return (f"(CnLaw.LegalModel.HistoricalProjection.witnessAt {lean_name(row['projection'])} "
+                f"{row['index']} {json.dumps(row['heading'], ensure_ascii=False)})")
+    if set(argument) == {"historical_text"}:
+        return json.dumps(argument["historical_text"], ensure_ascii=False)
     if set(argument) == {"declaration"}:
         return lean_name(argument["declaration"])
     if set(argument) == {"model_source"}:
@@ -279,7 +289,7 @@ def discover_bindings(registrations: dict, all_models: bool = False) -> list[dic
     print(f"NormVerify discovery: {len(bindings)} binding(s), {len(declarations)} declared legal source(s) in "
           f"{len(marked)} module(s); {len(set(model_modules) - marked)} consulted model/import candidates unclassified "
           "(informational, not a coverage denominator).")
-    return bindings + [r for r in records if r["kind"] == "edition_family"]
+    return bindings + [r for r in records if r["kind"] in {"edition_family", "historical_projection"}]
 
 
 def load_national_index() -> list[dict]:
@@ -342,6 +352,62 @@ def print_registration_candidates(claim: dict, index: list[dict], declaration: s
               f"effective={candidate['effective']}; Norm module={candidate['norm_module'] or 'not present'}; edition and paragraph not confirmed")
 
 
+@lru_cache(maxsize=None)
+def historical_text(law: str, edition: str) -> tuple[str, str] | None:
+    """Resolve only independently registered pinned historical files or explicit
+    corpus reconstruction evidence; never infer an edition from effective date."""
+    rows = []
+    for manifest in sorted((ROOT / "corpus").rglob("sources.json")):
+        raw = json.loads(manifest.read_text(encoding="utf-8"))
+        if not isinstance(raw, list):
+            continue
+        for row in raw:
+            if isinstance(row, dict) and (row.get("law_id"), row.get("edition")) == (law, edition):
+                rows.append((manifest, row))
+    official = [(m, r) for m, r in rows if r.get("kind") == "consolidated_edition"]
+    reconstructed = [(m, r) for m, r in rows if r.get("kind") == "amendment_decision" and r.get("reconstruction")]
+    selected = official or reconstructed
+    if len(selected) != 1:
+        return None
+    manifest, row = selected[0]
+    path = (manifest.parent / row["file"]).resolve()
+    if not path.is_relative_to(manifest.parent.resolve()) or not path.is_file():
+        raise ValueError(f"Invalid historical source: {path}")
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != row["body_sha256"]:
+        raise ValueError(f"Historical source digest mismatch: {path}")
+    if official:
+        return data.decode("utf-8"), "fixed official text"
+    reconstruction = row["reconstruction"]
+    if (set(reconstruction) != {"program", "year"} or type(reconstruction["year"]) is not int or
+            Path(reconstruction["program"]).name != reconstruction["program"]):
+        raise ValueError(f"Invalid reconstruction registration: {manifest}")
+    program = (manifest.parent / reconstruction["program"]).resolve()
+    if not program.is_relative_to(manifest.parent.resolve()) or program.suffix != ".py" or not program.is_file():
+        raise ValueError(f"Invalid reconstruction program: {program}")
+    text = subprocess.check_output([sys.executable, str(program), "--year", str(reconstruction["year"])],
+                                   cwd=manifest.parent, text=True, encoding="utf-8")
+    return text, "amendment-derived reconstruction"
+
+
+def historical_article(text: str, article: int) -> tuple[str, str]:
+    """Printed ordinary article boundary and exact heading. Never invent a
+    historical item/paragraph based on current numbering."""
+    from parsers import parse_cn_numeral
+    headings = list(re.finditer(r"^(第([〇零一二三四五六七八九十百千]+)条)[ \t\u00a0\u3000]*", text, re.MULTILINE))
+    matches = [i for i, heading in enumerate(headings) if parse_cn_numeral(heading[2]) == article]
+    if len(matches) != 1:
+        raise ValueError(f"Historical article {article} not uniquely located")
+    i = matches[0]
+    end = headings[i + 1].start() if i + 1 < len(headings) else len(text)
+    segment = text[headings[i].start():end]
+    # Exclude intervening chapter/section headings, not content of the article.
+    boundary = re.search(r"\n第[〇零一二三四五六七八九十百千]+[章节][ \t\u00a0\u3000]", segment)
+    if boundary:
+        segment = segment[:boundary.start()]
+    return headings[i][0], segment.rstrip("\n")
+
+
 def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrations: dict) -> dict[str, list[dict]]:
     """Select the existing reviewed snapshot using generated national metadata and exact version."""
     index = load_national_index()
@@ -350,6 +416,27 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
     reviewed = {regression_key(c) for c in json.loads(REQUIRED_REGRESSIONS.read_text(encoding="utf-8"))}
     seen: dict[tuple, list[set[str]]] = {}
     for b in bindings:
+        if b.get("kind") == "historical_projection":
+            for i, claim in enumerate(b["sources"]):
+                if (claim["registration"] != "registered" or type(claim["article"]) is not int
+                        or claim["article"] <= 0 or claim["suffix"] != 0):
+                    print(f"PENDING [historical locator] {b['declaration']} index={i} (not an extracted Norm verdict)")
+                    continue
+                evidence = historical_text(claim["law"], claim["edition"])
+                owners = {row["owner"] for row in sources.values() if row["law"] == claim["law"]}
+                if evidence is None or len(owners) != 1:
+                    print(f"PENDING [historical text evidence] {b['declaration']} {claim['edition']} (no independently registered text or owner)")
+                    continue
+                text, provenance = evidence
+                heading, article = historical_article(text, claim["article"])
+                owner = next(iter(owners))
+                checks.setdefault(owner, []).append({
+                    "function": "CnLawNormVerify.historicalQuotationRegressions",
+                    "arguments": [{"historical_witness": {"projection": lean_name(b["declaration"]), "index": i, "heading": heading}},
+                                  {"historical_text": article}],
+                    "ownerImport": lean_name(b["module"])})
+                print(f"MATCHED [historical text: {provenance}] {b['declaration']} {claim['edition']} {claim['article']}.{claim['paragraph']} (not a Norm comparison)")
+            continue
         if b.get("kind") == "edition_family":
             for name in b["names"]:
                 candidates = [s for s in sources.values()

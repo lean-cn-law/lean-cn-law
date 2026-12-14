@@ -578,9 +578,11 @@ import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
 import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
 import CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission
+import CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.HistoricalOrganization
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislation
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel

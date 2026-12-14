@@ -139,10 +139,17 @@ def historicalQuotationRegressions (witness : HistoricalQuotation) (text : Strin
   let lines := allLines.dropWhile (!·.startsWith witness.heading)
   let result : Option String := do
     guard ((allLines.filter (·.startsWith witness.heading)).length == 1)
-    let paragraph ← witness.source.provision.paragraph.toNat?
-    if paragraph == 0 then none
-    else if paragraph == 1 then lines.head?.map (fun s => (s.drop witness.heading.length).toString)
-    else lines[paragraph - 1]?
+    match witness.source.provision.paragraph.splitOn "." with
+    | [path] =>
+        let paragraph ← path.toNat?
+        if paragraph == 0 then none
+        else if paragraph == 1 then lines.head?.map (fun s => (s.drop witness.heading.length).toString)
+        else lines[paragraph - 1]?
+    | ["1", item] =>
+        let ordinal ← item.toNat?
+        let [line] := lines.filter (fun line => NormSemanticsPilot.printedItemOrdinal? line == some ordinal) | none
+        return line
+    | _ => none
   [result == some witness.source.quotation]
 
 def unavailableExtractionRegressions (source : SourceText) (snapshot : Snapshot) : List Bool :=
