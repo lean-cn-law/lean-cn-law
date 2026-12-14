@@ -45,7 +45,7 @@ attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Condu
     ([Conduct.speech,.vote,.other].filter fun act => meetingProtection .established .established act == .established)
 
 @[legal_model] def protectedConductMapping : CnLaw.LegalModel.EnumerationMapping protectedConduct :=
-  { entries := [("全国人民代表大会代表在全国人民代表大会各种会议上的发言",[.speech]), ("表决，不受法律追究",[.vote])] }
+  { entries := [("全国人民代表大会代表在全国人民代表大会各种会议上的发言",[.speech]), ("和表决，不受法律追究",[.vote])] }
 
 /-- 真实抽取的法律效果为免于追究，不是一般发言或表决许可；
 会期条件单独比较，不能把会外行为算作本条保障。 -/
@@ -55,7 +55,7 @@ attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Condu
       let conduct ← text.dropSuffix? "不受法律追究"
       let [first, second] := conduct.toString.splitOn "和" | none
       let a ← protectedConductMapping.decode ("全国人民代表大会代表在全国人民代表大会各种会议上的" ++ first)
-      let b ← protectedConductMapping.decode (second ++ "，不受法律追究")
+      let b ← protectedConductMapping.decode ("和" ++ second ++ "，不受法律追究")
       return a ++ b
     auditModelOmissions := true }
 
@@ -87,7 +87,7 @@ attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Condu
      scopeNote := "协助实施的活动场合须另核。" }, [.observeConstitutionAndLaw,.preserveStateSecrets,.assistImplementation]⟩
 
 @[legal_model] def deputyDutiesFirstMapping : CnLaw.LegalModel.EnumerationMapping deputyDutiesFirst :=
-  { entries := [("模范地遵守宪法和法律",[.observeConstitutionAndLaw]), ("保守国家秘密",[.preserveStateSecrets]), ("协助宪法和法律的实施",[.assistImplementation])] }
+  { entries := [("全国人民代表大会代表必须模范地遵守宪法和法律",[.observeConstitutionAndLaw]), ("保守国家秘密",[.preserveStateSecrets]), ("并且在自己参加的生产、工作和社会活动中，协助宪法和法律的实施",[.assistImplementation])] }
 
 @[legal_model] def deputyDutiesSecond : CnLaw.LegalModel (List Duty) :=
   ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 76) "2" "全国人民代表大会代表应当同原选举单位和人民保持密切的联系，听取和反映人民的意见和要求，努力为人民服务。"), methods := [.literal]
