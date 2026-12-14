@@ -88,24 +88,45 @@ open CnLaw.Semantics.Constitution (constitutionFamily Edition)
                     conclusion := "省革命委员会有此设立权限。"
                     scopeNote := "限于省级、按地区设立作为本机关派出机构。" })
       revolutionaryCommitteeType,
-    .at .amended1979 34 "3" "省人民政府可以按地区设立行政公署，作为自己的派出机构。"
+    .retained [.amended1979,.amended1980] 34 "3" "省人民政府可以按地区设立行政公署，作为自己的派出机构。"
       (fun src => { source := src, methods := [.literal,.historical]
-                    conclusion := "修正后改由省人民政府行使该权限。"
-                    scopeNote := "依据1979年修正决定第二项重建；不推断具体机构承继。" })
-      localGovernmentType,
-    .at .amended1980 34 "3" "省人民政府可以按地区设立行政公署，作为自己的派出机构。"
-      (fun src => { source := src, methods := [.literal,.historical]
-                    conclusion := "1980年修正未涉及该权限。"
-                    scopeNote := "官方修正案工作整合本，限于本款所述权限。" })
+                    conclusion := "1979年修正后改由省人民政府行使该设立权限，1980年修正未涉及本款。"
+                    scopeNote := "两版均按各自修正案重建核引；不推断具体机构存续、承继或其他职权转移。" })
       localGovernmentType
   ]
 
-@[norm_projection] def historicalLocalIdentities : LegalModel.HistoricalProjection :=
-  LegalModel.HistoricalProjection.ofModels [peopleCommitteeIdentity, revolutionaryCommitteeIdentity,
+/-- 1979年修正决定第二项替换第34条第三款。前后两个已核引的模型
+直接提供同一具体设立事项的原授权主体与新授权主体。
+这里的解释只确认宪法上的设立权归属变化；实际机关改组日期、既有公署的
+存续以及其他具体权限是否承继均不能据此推断。 -/
+@[legal_model] def administrativeOfficeFounderChange : LegalModel (OrgRef × OrgRef) :=
+  let prior := LegalModel.Versioned.caseAt administrativeOfficeFounders 0
+  let revised := LegalModel.Versioned.caseAt administrativeOfficeFounders 1
+  ⟨{ source := revised.reading.source
+     methods := [.literal,.historical,.systematic]
+     conclusion := "1979年修正将按地区设行政公署的省级设立主体由革命委员会改为人民政府。"
+     scopeNote := "仅解释本项法定设立权归属的变化；不登记无法确认施行日的机构事件，也不推断全部职权承继。"
+     supporting := [⟨prior.reading.source,.historicalText,"修正前同一具体权限的明示主体。 "⟩] },
+   (prior.expected,revised.expected)⟩
+
+example : administrativeOfficeFounderChange.expected.1 ≠
+    administrativeOfficeFounderChange.expected.2 := by decide
+
+@[norm_projection] def historicalLocalIdentities : LegalModel.HistoricalQuotationProjection :=
+  LegalModel.HistoricalQuotationProjection.ofModels [peopleCommitteeIdentity, revolutionaryCommitteeIdentity,
     communeCommitteeIdentity, administrativeOfficeIdentity]
 
-@[norm_projection] def administrativeOfficeHistoricalTexts : LegalModel.HistoricalProjection :=
-  LegalModel.HistoricalProjection.ofModels administrativeOfficeFounders.rules
+@[legal_auxiliary "从已绑定版别派生权限主体；未绑定的版别不采用最近规则"]
+def administrativeOfficeFounderAt? (edition : Edition) : Option OrgRef :=
+  LegalModel.expectedAtEdition? constitutionFamily administrativeOfficeFounders.rules edition
+
+example : administrativeOfficeFounderAt? .enacted1978 = some (.organizationType revolutionaryCommitteeType) ∧
+    administrativeOfficeFounderAt? .amended1979 = some (.organizationType localGovernmentType) ∧
+    administrativeOfficeFounderAt? .amended1980 = some (.organizationType localGovernmentType) ∧
+    administrativeOfficeFounderAt? .enacted1982 = none := by decide
+
+@[norm_projection] def administrativeOfficeHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
+  LegalModel.HistoricalQuotationProjection.ofModels administrativeOfficeFounders.rules
 
 /-! ## 按实际宪法版别选择地方机关结构 -/
 
@@ -220,8 +241,8 @@ def localLayouts : List (LegalModel ((Unit → Option OrgType) × (Unit → Opti
   [localLayout1954,localLayout1975] ++ local1978Layouts.rules ++ local1982Layouts.rules
 
 /-- 固定或重建的旧正文按实际规则及辅助法源生成独立文本见证。 -/
-@[norm_projection] def localHistoricalTexts : LegalModel.HistoricalProjection :=
-  LegalModel.HistoricalProjection.ofModels localLayouts
+@[norm_projection] def localHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
+  LegalModel.HistoricalQuotationProjection.ofModels localLayouts
 
 /-- 无相应规则时不回退到现行机关。 -/
 @[legal_auxiliary "仅调用实际版别已绑定的规则"]

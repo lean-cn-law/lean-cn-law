@@ -1073,6 +1073,38 @@ end SourceCoverageFixture
         self.assertIn("SourceCoverageFixture.second", second["models"])
         self.assertNotIn("SourceCoverageFixture.first", second["models"])
 
+    def test_retained_editions_expand_distinct_sources_without_default_inheritance(self):
+        fixture = """
+namespace RetainedFixture
+inductive V where | old | retained | changed | unknown deriving DecidableEq
+@[legal_edition_family] def family : Edition.Family V :=
+  ⟨"fixture", [(.old, ⟨⟨"fixture","v1"⟩,"Fixture"⟩),
+    (.retained, ⟨⟨"fixture","v2"⟩,"Fixture"⟩),
+    (.changed, ⟨⟨"fixture","v3"⟩,"Fixture"⟩),
+    (.unknown, ⟨⟨"fixture","v4"⟩,"Fixture"⟩)], by decide, by decide, by decide, by decide, []⟩
+@[legal_model] def value (n : Nat) := n
+@[legal_versioned_model] def versioned :=
+  LegalModel.Versioned.fromEditions family value [
+    .retained [.old,.retained] 1 "1" "same"
+      (fun source => { source := source, methods := [.literal], conclusion := "same", scopeNote := "fixture" }) 1,
+    .at .changed 1 "1" "changed"
+      (fun source => { source := source, methods := [.literal], conclusion := "changed", scopeNote := "fixture" }) 2]
+example : LegalModel.expectedAtEdition? family versioned.rules .old = some 1 ∧
+    LegalModel.expectedAtEdition? family versioned.rules .retained = some 1 ∧
+    LegalModel.expectedAtEdition? family versioned.rules .changed = some 2 ∧
+    LegalModel.expectedAtEdition? family versioned.rules .unknown = none := by decide
+end RetainedFixture
+"""
+        result = self.audit(fixture, discover=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        rows = [json.loads(line) for line in result.stdout.splitlines() if line.startswith("{")]
+        cases = sorted((r for r in rows if r["declaration"].startswith("RetainedFixture.versioned.case")
+                 and r.get("directModel")), key=lambda r: r["declaration"])
+        self.assertEqual([r["edition"] for r in cases], ["v1", "v2", "v3"])
+        self.assertEqual([r["quotation"] for r in cases], ["same", "same", "changed"])
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.audit(fixture.replace("[.old,.retained]", "[.old,.old,.retained]"), discover=True)
+
     def test_versioned_source_projection_is_not_a_normative_model_dependency(self):
         fixture = """
 namespace VersionSourceFixture

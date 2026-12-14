@@ -35,7 +35,7 @@ def render_argument(argument: dict[str, str], output: Path) -> str:
         row = argument["historical_witness"]
         if set(row) != {"projection", "index", "heading"} or type(row["index"]) is not int or row["index"] < 0:
             raise ValueError("Invalid historical witness locator")
-        return (f"(CnLaw.LegalModel.HistoricalProjection.witnessAt {lean_name(row['projection'])} "
+        return (f"(CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt {lean_name(row['projection'])} "
                 f"{row['index']} {json.dumps(row['heading'], ensure_ascii=False)})")
     if set(argument) == {"historical_text"}:
         return json.dumps(argument["historical_text"], ensure_ascii=False)

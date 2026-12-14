@@ -548,11 +548,11 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
     if !ordinary m then continue
     for decl in projectionTag.ext.getModuleEntries env i do
       let ty ← Meta.whnf (← getConstInfo decl).type
-      if ty.isConstOf ``LegalModel.HistoricalProjection then
+      if ty.isConstOf ``LegalModel.HistoricalQuotationProjection then
         if modules.contains m then
           let declared ← Meta.evalExpr (List SourceText)
             (mkApp (mkConst ``List [0]) (mkConst ``SourceText))
-            (← Meta.mkAppM ``LegalModel.HistoricalProjection.sources #[mkConst decl])
+            (← Meta.mkAppM ``LegalModel.HistoricalQuotationProjection.sources #[mkConst decl])
           let mut bound : List SourceText := []
           for n in roots do
             if moduleOf env n == m && (← Meta.whnf (← getConstInfo n).type).isAppOf ``LegalModel then

@@ -232,44 +232,59 @@ def Versioned.ofCases [DecidableEq β] (family : CnLaw.Edition.Family β)
 解释函数接收内核构造的法源，不能另行改写主法源。 -/
 structure Versioned.EditionCase (family : CnLaw.Edition.Family β) (δ : Type)
     [DecidableEq β] where
-  edition : β
+  /-- 同文、同规则参数的明确版别集合；不是日期区间或默认向后继承。 -/
+  editions : List β
   article : ArticleId
   paragraph : String
   quotation : String
   describe : SourceText → Interpretation.Reading SourceText
   parameters : δ
-  registered : (family.reference? edition).isSome = true
+  nonempty : editions.isEmpty = false
+  registered : editions.all (fun edition => (family.reference? edition).isSome) = true
 
 def Versioned.EditionCase.at [DecidableEq β] {family : CnLaw.Edition.Family β}
     (edition : β) (article : ArticleId) (paragraph quotation : String)
     (describe : SourceText → Interpretation.Reading SourceText) (parameters : δ)
     (registered : (family.reference? edition).isSome = true := by decide) :
     Versioned.EditionCase family δ :=
-  ⟨edition, article, paragraph, quotation, describe, parameters, registered⟩
+  ⟨[edition], article, paragraph, quotation, describe, parameters, by rfl, by simpa using registered⟩
 
-def Versioned.EditionCase.input [DecidableEq β] {family : CnLaw.Edition.Family β}
-    (c : Versioned.EditionCase family δ) : Interpretation.Reading SourceText × δ :=
-  let source := SourceText.fromFamily family c.edition c.article c.paragraph c.quotation c.registered
-  ({ c.describe source with source := source }, c.parameters)
+/-- 只写一次未变的原文、解释和参数。必须明确列出已核对的保留版别；
+每版依然生成自己的法源和规则投影，后续核验各版原文。不增加未核对版别，
+也不证明实际机构存续或由旧法自动转移权力。 -/
+def Versioned.EditionCase.retained [DecidableEq β] {family : CnLaw.Edition.Family β}
+    (editions : List β) (article : ArticleId) (paragraph quotation : String)
+    (describe : SourceText → Interpretation.Reading SourceText) (parameters : δ)
+    (nonempty : editions.isEmpty = false := by decide)
+    (registered : editions.all (fun edition => (family.reference? edition).isSome) = true := by decide) :
+    Versioned.EditionCase family δ :=
+  ⟨editions,article,paragraph,quotation,describe,parameters,nonempty,registered⟩
+
+def Versioned.EditionCase.inputs [DecidableEq β] {family : CnLaw.Edition.Family β}
+    (c : Versioned.EditionCase family δ) : List (Interpretation.Reading SourceText × δ) :=
+  c.editions.attach.map fun e =>
+    let registered := List.all_eq_true.mp c.registered e.val e.property
+    let source := SourceText.fromFamily family e.val c.article c.paragraph c.quotation registered
+    ({ c.describe source with source := source }, c.parameters)
 
 /-- 只声明一次家族；各版案例在同一模型内直接引用版别。 -/
 def Versioned.fromEditions [DecidableEq β] (family : CnLaw.Edition.Family β)
     (evaluate : δ → α) (cases : List (Versioned.EditionCase family δ))
     (lineage : List ReviewedProvisionChange := [])
     (registeredUnique :
-      (supportedEditions family ((cases.map Versioned.EditionCase.input).map fun (reading, inputs) =>
-        ⟨reading, evaluate inputs⟩)).length = (cases.map Versioned.EditionCase.input).length := by decide)
-    (nonempty : (cases.map Versioned.EditionCase.input).isEmpty = false := by decide)
+      (supportedEditions family ((cases.flatMap Versioned.EditionCase.inputs).map fun (reading, inputs) =>
+        ⟨reading, evaluate inputs⟩)).length = (cases.flatMap Versioned.EditionCase.inputs).length := by decide)
+    (nonempty : (cases.flatMap Versioned.EditionCase.inputs).isEmpty = false := by decide)
     (connectedLineage : ReviewedProvisionChange.lineageConnected
-      ((cases.map Versioned.EditionCase.input).map fun (reading, inputs) => ⟨reading, evaluate inputs⟩)
+      ((cases.flatMap Versioned.EditionCase.inputs).map fun (reading, inputs) => ⟨reading, evaluate inputs⟩)
       lineage = true := by decide)
     (coherentGroup : ReviewedProvisionChange.coherentGroup
-      ((cases.map Versioned.EditionCase.input).map fun (reading, inputs) => ⟨reading, evaluate inputs⟩)
+      ((cases.flatMap Versioned.EditionCase.inputs).map fun (reading, inputs) => ⟨reading, evaluate inputs⟩)
       lineage = true := by decide)
     (projectionNames : List String := [])
     (validProjectionNames : projectionNames.isEmpty = true ∨
-      projectionNames.length = (cases.map Versioned.EditionCase.input).length := by decide) : Versioned β α :=
-  Versioned.ofCases family evaluate (cases.map Versioned.EditionCase.input)
+      projectionNames.length = (cases.flatMap Versioned.EditionCase.inputs).length := by decide) : Versioned β α :=
+  Versioned.ofCases family evaluate (cases.flatMap Versioned.EditionCase.inputs)
     registeredUnique nonempty lineage connectedLineage coherentGroup projectionNames validProjectionNames
 
 /-- 供核验自动投影的已登记规则；不生成其他法律判断。 -/
@@ -413,13 +428,13 @@ structure HistoricalQuotation where
 
 /-- 独立历史正文的核验请求来自实际法律模型的原文；不创建旧版 Norm。
 可直接从版本化模型各规则及其辅助法源派生，不重复填写引文或条号。 -/
-structure HistoricalProjection where
+structure HistoricalQuotationProjection where
   sources : List SourceText
 
-def HistoricalProjection.ofModels (rules : List (LegalModel α)) : HistoricalProjection :=
+def HistoricalQuotationProjection.ofModels (rules : List (LegalModel α)) : HistoricalQuotationProjection :=
   ⟨(rules.flatMap (fun model => model.reading.source :: model.supporting)).eraseDups⟩
 
-def HistoricalProjection.witnessAt (projection : HistoricalProjection) (index : Nat)
+def HistoricalQuotationProjection.witnessAt (projection : HistoricalQuotationProjection) (index : Nat)
     (heading : String) (valid : index < projection.sources.length := by decide) : HistoricalQuotation :=
   ⟨projection.sources[index], heading⟩
 

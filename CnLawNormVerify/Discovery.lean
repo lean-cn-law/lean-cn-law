@@ -144,10 +144,10 @@ unsafe def discoverNormVerify : MetaM Unit := do
           if actor then organizationActors := organizationActors.push (target, decl)
     for decl in projectionTag.ext.getModuleEntries env i do
       let ty ← Meta.whnf (← getConstInfo decl).type
-      if ty.isConstOf ``LegalModel.HistoricalProjection then
+      if ty.isConstOf ``LegalModel.HistoricalQuotationProjection then
         let sources ← Meta.evalExpr (List SourceText)
           (mkApp (mkConst ``List [0]) (mkConst ``SourceText))
-          (← Meta.mkAppM ``LegalModel.HistoricalProjection.sources #[mkConst decl])
+          (← Meta.mkAppM ``LegalModel.HistoricalQuotationProjection.sources #[mkConst decl])
         let anchors := sources.map fun source =>
           let p := source.provision
           Json.mkObj (identityFields p.law ++ [("edition",toJson p.edition),

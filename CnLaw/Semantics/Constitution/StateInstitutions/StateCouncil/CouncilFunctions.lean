@@ -196,37 +196,22 @@ def functionModel8 :=
   let oldText := "（八）领导和管理民政、公安、司法行政和监察等工作；"
   let oldFunctions : List Function := [.leadManageCivilAffairs,.leadManagePublicSecurity,.leadManageJudicialAdministration,.leadManageSupervision]
   CnLaw.LegalModel.Versioned.fromEditions constitutionFamily (fun (xs : List Function) => xs) [
-    .at .enacted1982 ⟨89,0⟩ "1.8" oldText
+    .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004] 89 "1.8" oldText
       (fun source =>
-        { source := source, methods := [.literal]
-          conclusion := "1982版第8项明列职能。"
-          scopeNote := "历史文本见证，具体适用与结构化Norm另核。" }) oldFunctions,
-    .at .amended1988 ⟨89,0⟩ "1.8" oldText
-      (fun source =>
-        { source := source, methods := [.literal]
-          conclusion := "1988版第8项明列职能。"
-          scopeNote := "依原文与修正案重建文本；本项未变，具体适用与结构化Norm另核。" }) oldFunctions,
-    .at .amended1993 ⟨89,0⟩ "1.8" oldText
-      (fun source =>
-        { source := source, methods := [.literal]
-          conclusion := "1993版第8项明列职能。"
-          scopeNote := "依原文与修正案重建文本；本项未变，具体适用与结构化Norm另核。" }) oldFunctions,
-    .at .amended1999 ⟨89,0⟩ "1.8" oldText
-      (fun source =>
-        { source := source, methods := [.literal]
-          conclusion := "1999版第8项明列职能。"
-          scopeNote := "依原文与修正案重建文本；本项未变，具体适用与结构化Norm另核。" }) oldFunctions,
-    .at .amended2004 ⟨89,0⟩ "1.8" oldText
-      (fun source =>
-        { source := source, methods := [.literal]
-          conclusion := "2004版第8项明列职能。"
-          scopeNote := "历史文本见证，具体适用与结构化Norm另核。" }) oldFunctions,
+        { source := source, methods := [.literal,.historical]
+          conclusion := "1982至2004五版第8项均明列监察等职能。"
+          scopeNote := "各版分别核引；中间版由修正案重建，不推断个案适用或具体职权继受。" }) oldFunctions,
     .at .amended2018 ⟨89,0⟩ "1.8" "（八）领导和管理民政、公安、司法行政等工作；"
       (fun source =>
         { source := source, methods := [.literal,.historical]
           conclusion := "2018版明列民政、公安、司法行政等工作，不再明列监察。"
           scopeNote := "构造子全集跨版保留监察；未明列事项须另有适用依据，不以等字自行授权。" }) [.leadManageCivilAffairs,.leadManagePublicSecurity,.leadManageJudicialAdministration]
   ] (projectionNames := ["historicalFunctions1982Item8", "", "", "", "historicalFunctions2004Item8", "functionBinding8"])
+
+/-- 第8项历史引文逐版核对。只处理法源证据，不将旧版职权归属自动
+继承至新版。修正后未明列监察也不是对其他法定授权的全面否定。 -/
+@[norm_projection] def historicalItem8Quotations : CnLaw.LegalModel.HistoricalQuotationProjection :=
+  CnLaw.LegalModel.HistoricalQuotationProjection.ofModels functionModel8.rules
 
 /-- 第89条第9项：逐版核对原文，组内共享明列职权表示。 -/
 @[legal_versioned_model]

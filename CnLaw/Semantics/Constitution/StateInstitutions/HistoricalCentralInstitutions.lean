@@ -112,41 +112,10 @@ open CnLaw.Semantics.Shared.ActionVocabulary
 
 @[legal_versioned_model] def militarySubjectGroup1982 :=
   LegalModel.Versioned.fromEditions constitutionFamily (fun (value : CentralRole) => value) [
-    .at .enacted1982 93 "1" "中华人民共和国中央军事委员会领导全国武装力量。"
+    .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] 93 "1" "中华人民共和国中央军事委员会领导全国武装力量。"
       (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "中央军事委员会领导全国武装力量"
-                    scopeNote := "固定整合文本；只识别明文的统率或领导主体，不将不同法律用语、具体军事行动或个案命令混同。"
-                    supporting := [] })
-      .militaryCommission,
-    .at .amended1988 93 "1" "中华人民共和国中央军事委员会领导全国武装力量。"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "中央军事委员会领导全国武装力量"
-                    scopeNote := "修正案确定性重建；只识别明文的统率或领导主体，不将不同法律用语、具体军事行动或个案命令混同。"
-                    supporting := [] })
-      .militaryCommission,
-    .at .amended1993 93 "1" "中华人民共和国中央军事委员会领导全国武装力量。"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "中央军事委员会领导全国武装力量"
-                    scopeNote := "修正案确定性重建；只识别明文的统率或领导主体，不将不同法律用语、具体军事行动或个案命令混同。"
-                    supporting := [] })
-      .militaryCommission,
-    .at .amended1999 93 "1" "中华人民共和国中央军事委员会领导全国武装力量。"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "中央军事委员会领导全国武装力量"
-                    scopeNote := "修正案确定性重建；只识别明文的统率或领导主体，不将不同法律用语、具体军事行动或个案命令混同。"
-                    supporting := [] })
-      .militaryCommission,
-    .at .amended2004 93 "1" "中华人民共和国中央军事委员会领导全国武装力量。"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "中央军事委员会领导全国武装力量"
-                    scopeNote := "固定整合文本；只识别明文的统率或领导主体，不将不同法律用语、具体军事行动或个案命令混同。"
-                    supporting := [] })
-      .militaryCommission,
-    .at .amended2018 93 "1" "中华人民共和国中央军事委员会领导全国武装力量。"
-      (fun src => { source := src, methods := [.literal,.historical,.systematic]
-                    conclusion := "中央军事委员会领导全国武装力量"
-                    scopeNote := "固定整合文本；只识别明文的统率或领导主体，不将不同法律用语、具体军事行动或个案命令混同。"
-                    supporting := [] })
+                    conclusion := "该组各版明列中央军事委员会领导全国武装力量。"
+                    scopeNote := "各版分别核引，中间版为修正案确定性重建；仅记录法定组织主体，不推断个案命令、其他权力或实际机关存续。" })
       .militaryCommission
   ] (projectionNames := ["militarySubject1982","militarySubject1988","militarySubject1993","militarySubject1999","militarySubject2004","militarySubject2018"])
 
@@ -474,15 +443,15 @@ example : (procuratorialAt? .enacted1975).map (·.holder) = some (.organizationT
 example : (procuratorialAt? .enacted1978).bind (·.upperRelation) = some .supervises := by decide
 example : (procuratorialAt? .amended1979).bind (·.upperRelation) = some .superiorOf := by decide
 
-@[norm_projection] def historicalCentralIdentities : LegalModel.HistoricalProjection :=
-  LegalModel.HistoricalProjection.ofModels [defenseCouncilIdentity, partyCentralCommitteeIdentity]
+@[norm_projection] def historicalCentralIdentities : LegalModel.HistoricalQuotationProjection :=
+  LegalModel.HistoricalQuotationProjection.ofModels [defenseCouncilIdentity, partyCentralCommitteeIdentity]
 
-@[norm_projection] def historicalConferenceText : LegalModel.HistoricalProjection :=
-  LegalModel.HistoricalProjection.ofModels [supremeStateConferenceIdentity]
+@[norm_projection] def historicalConferenceText : LegalModel.HistoricalQuotationProjection :=
+  LegalModel.HistoricalQuotationProjection.ofModels [supremeStateConferenceIdentity]
 
-@[norm_projection] def militaryHistoricalTexts : LegalModel.HistoricalProjection := LegalModel.HistoricalProjection.ofModels militarySubjectRules
-@[norm_projection] def envoyHistoricalTexts : LegalModel.HistoricalProjection := LegalModel.HistoricalProjection.ofModels envoyReceiverRules
-@[norm_projection] def premierHistoricalTexts : LegalModel.HistoricalProjection := LegalModel.HistoricalProjection.ofModels premierInputRules
-@[norm_projection] def procuratorialHistoricalTexts : LegalModel.HistoricalProjection := LegalModel.HistoricalProjection.ofModels procuratorialRules
+@[norm_projection] def militaryHistoricalTexts : LegalModel.HistoricalQuotationProjection := LegalModel.HistoricalQuotationProjection.ofModels militarySubjectRules
+@[norm_projection] def envoyHistoricalTexts : LegalModel.HistoricalQuotationProjection := LegalModel.HistoricalQuotationProjection.ofModels envoyReceiverRules
+@[norm_projection] def premierHistoricalTexts : LegalModel.HistoricalQuotationProjection := LegalModel.HistoricalQuotationProjection.ofModels premierInputRules
+@[norm_projection] def procuratorialHistoricalTexts : LegalModel.HistoricalQuotationProjection := LegalModel.HistoricalQuotationProjection.ofModels procuratorialRules
 
 end CnLaw.Semantics.Constitution.HistoricalCentralInstitutions
