@@ -1117,8 +1117,18 @@ def full_article_conclusion(units: dict[str,str], mappings: list[dict], records:
             start = whole.index(unit)
             material.difference_update(range(start,start+label.end()))
 
-    def positions(path, quote, spans):
+    def positions(path, quote, spans, verified_layout=False):
         unit = units.get(path)
+        if (verified_layout and quote and unit and "\n" in unit and
+                unit.replace("\n", "") == quote and unit in whole and
+                whole.find(unit) == whole.rfind(unit)):
+            # A successful typed projection already verified its explicitly
+            # declared printed-line joining. Preserve original source offsets;
+            # no words, spaces or punctuation are normalized here.
+            original = [i for i, char in enumerate(unit) if char != "\n"]
+            start = whole.index(unit)
+            return {start + original[i] for a,b in spans for i in range(a,b)
+                    if 0 <= i < len(original)}
         if (not quote or not unit or quote not in unit or unit.find(quote) != unit.rfind(quote)
                 or unit not in whole or whole.find(unit) != whole.rfind(unit)):
             return set()
@@ -1142,7 +1152,8 @@ def full_article_conclusion(units: dict[str,str], mappings: list[dict], records:
     extracted = set()
     definite = []
     for record in records:
-        located = positions(record["path"],record["quote"],[[0,len(record["quote"])]])
+        located = positions(record["path"],record["quote"],[[0,len(record["quote"])]],
+                            verified_layout=record["verified"])
         if record["verified"]:
             extracted |= located
         # Uniquely located actual record with no mapped material at all

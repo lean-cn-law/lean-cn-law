@@ -1,4 +1,5 @@
 import CnLaw.Semantics.Constitution.Editions
+import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitutional.Legislation.InterpretiveCompetence
@@ -319,18 +320,35 @@ theorem art89OtherPower_established_iff (e : Option FactStatus) :
     LegalModel (OrgId → CnLaw.Semantics.Legislation.Kind → FactStatus → FactStatus) :=
   ⟨specialRegionEstablishmentBinding.reading,specialRegionSystem⟩
 
+/-- 首句的设立行为、特别行政区对象与必要性，由独立的设立模型给出。
+后句制度制定不用于替代首句的设立权限。 -/
+@[legal_model] def specialRegionEstablishmentRule :
+    LegalModel (List (CnLaw.Semantics.Constitution.LocalOrgans.Unit × CnLaw.Semantics.Shared.ActionVocabulary.Action × FactStatus)) :=
+  ⟨specialRegionEstablishmentBinding.reading,[(.specialAdministrativeRegion,.establish,specialRegionEstablishment .established)]⟩
+
+@[legal_model] def specialRegionEstablishmentMapping : LegalModel.EnumerationMapping specialRegionEstablishmentRule :=
+  { entries := [("国家在必要时得设立特别行政区",[(.specialAdministrativeRegion,.establish,.established)])] }
+
+@[norm_projection] def specialRegionEstablishmentProjection : LegalModel.EnumerationProjection specialRegionEstablishmentRule :=
+  { relation := .authority,actor := "国家",prerequisites := ["必要时"],proceduralTiming := some "必要时"
+    decode := fun text => do
+      let [establishment, _] := text.splitOn "。" | none
+      specialRegionEstablishmentMapping.decode ("国家" ++ establishment) }
+
 @[legal_model] def specialRegionProcedure : LegalModel (List (OrgId × CnLaw.Semantics.Shared.ActionVocabulary.Action)) :=
   ⟨specialRegionEstablishmentBinding.reading,
     if specialRegionSystem npcOrgId .law .established == .established then [(npcOrgId,.prescribe)] else []⟩
 
 @[legal_model] def specialRegionProcedureMapping : LegalModel.EnumerationMapping specialRegionProcedure :=
-  { entries := [("国家在必要时得设立特别行政区。在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定",[(npcOrgId,.prescribe)])]
+  { entries := [("在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定",[(npcOrgId,.prescribe)])]
     termsPresent := by simp }
 
 /-- 主体、必要性（条件及时间字段）与完整制度制定路径共同核对。 -/
 @[norm_projection] def specialRegionProcedureProjection : LegalModel.EnumerationProjection specialRegionProcedure :=
   { relation := .authority,actor := "国家",prerequisites := ["必要时"],proceduralTiming := some "必要时"
-    decode := fun text => specialRegionProcedureMapping.decode ("国家" ++ text) }
+    decode := fun text => do
+      let [_, system] := text.splitOn "。" | none
+      specialRegionProcedureMapping.decode system }
 
 example : specialRegionEstablishment .undetermined = .undetermined ∧
     specialRegionEstablishment .negated = .negated := by decide

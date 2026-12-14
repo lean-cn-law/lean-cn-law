@@ -218,6 +218,21 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         self.assertEqual(complete_article_errors([row], [partial], {"Fixture.A"},set())[0]["reason"],
                          "confirmed coverage regressed")
 
+    def test_verified_printed_line_join_retains_exact_original_coordinates(self):
+        from generation.build_norm_verify import full_article_conclusion
+        quote = "甲，\n乙。"
+        key = ["fixture","v1",1,0,"1",quote]
+        mapping = dict(key=key,spans=[[0,len(quote)]],ambiguous=[])
+        record = dict(path="1",quote="甲，乙。",verified=True)
+        result = full_article_conclusion({"0":quote,"1":quote},[mapping],[record],[mapping])
+        self.assertEqual(result["status"],"complete")
+        self.assertEqual(result["extracted"],2)
+        for other in [dict(record,verified=False),dict(record,quote="甲乙。")]:
+            self.assertNotEqual(full_article_conclusion({"0":quote,"1":quote},[mapping],[other],[mapping])["status"],"complete")
+        spaced = "甲， 乙。"
+        mapping = dict(mapping,key=[*key[:-1],spaced])
+        self.assertNotEqual(full_article_conclusion({"0":spaced,"1":spaced},[mapping],[record],[mapping])["status"],"complete")
+
     def test_incremental_source_gap_blocks_but_norm_defect_does_not_fake_coverage(self):
         from generation.build_norm_verify import complete_article_errors
         row = dict(law="fixture",edition="v1",article=1,suffix=0,owners=["Fixture.A"],

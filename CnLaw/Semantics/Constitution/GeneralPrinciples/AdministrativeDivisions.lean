@@ -184,7 +184,7 @@ def decodeFirstParagraph (text : String) : Option (List (Option Unit × Unit)) :
 /-- 第2款逐一表达父类、子类及已核实的划分关系。
 较大的市的资格是外部事实，不能由同为“市”而自动确定。 -/
 @[legal_model] def secondParagraphEdges : LegalModel (List (Unit × Unit × FactStatus)) :=
-  ⟨cityChildrenBinding.reading,
+  ⟨{ cityChildrenBinding.reading with conclusion := "直辖市及较大的市划分区县；自治州划分县、自治县和市。" },
     ([Unit.municipality,.city].flatMap fun parent => cityChildren.map fun child =>
       (parent,child,directSubdivision parent child .established)) ++
     (prefectureChildren.map fun child => (.autonomousPrefecture,child,directSubdivision .autonomousPrefecture child .established))⟩
