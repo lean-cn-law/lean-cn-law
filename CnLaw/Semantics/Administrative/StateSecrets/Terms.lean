@@ -16,7 +16,7 @@ namespace CnLaw.Semantics.StateSecrets.Terms
 open CnLaw CnLaw.Organization
 
 @[legal_source] def grades : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_013", "2024-05-01", ⟨14, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_013", "2024-05-01", 14, "1"⟩
   quotation := "国家秘密的密级分为绝密、机密、秘密三级。"
 
 /-- 已核定的绝密、机密、秘密三级，不从损害事实自动评定。 -/
@@ -38,7 +38,7 @@ open CnLaw CnLaw.Organization
   complete := by decide
 
 @[legal_source] def limits : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_013", "2024-05-01", ⟨20, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_013", "2024-05-01", 20, "2"⟩
   quotation := "国家秘密的保密期限，除另有规定外，绝密级不超过三十年，机密级不超过二十年，秘密级不超过十年。"
 
 @[legal_model] def years : Grade → Nat
@@ -97,7 +97,7 @@ example :
     exceeds .secret 0 false .negated = .negated := by decide
 
 @[legal_source] def publication : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_013", "2024-05-01", ⟨20, 0⟩, "4"⟩
+  provision := ⟨.registered "cn_04_013", "2024-05-01", 20, "4"⟩
   quotation := "机关、单位对在决定和处理有关事项工作过程中确定需要保密的事项，根据工作需要决定公开的，正式公布时即视为解密。"
 
 /-- 依次为工作过程中确定需保密、因工作需要决定公开、已经正式公布。 -/
@@ -120,7 +120,7 @@ example :
     deemed .established .established .established = .established := by decide
 
 @[legal_source] def notice : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_013", "2024-05-01", ⟨23, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_013", "2024-05-01", 23, "2"⟩
   quotation := "国家秘密的密级、保密期限和知悉范围变更的，应当及时书面通知知悉范围内的机关、单位或者人员。"
 
 /-- 针对一个拟通知对象，判断及时书面通知义务。重新确定不当然表示内容变更。 -/
@@ -148,7 +148,7 @@ theorem term_change_only (r : FactStatus) :
     noticeDue .negated .established .negated r = r := by cases r <;> decide
 
 @[legal_source] def expiry : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_013", "2024-05-01", ⟨24, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_013", "2024-05-01", 24, "2"⟩
   quotation := "国家秘密的保密期限已满的，自行解密。在保密期限内因保密事项范围调整不再作为国家秘密，或者公开后不会损害国家安全和利益，不需要继续保密的，应当及时解密；需要延长保密期限的，应当在原保密期限届满前重新确定密级、保密期限和知悉范围。提前解密或者延长保密期限的，由原定密机关、单位决定，也可以由其上级机关决定。"
 
 /-- 对需要延长的事项，检查决定主体与三项重定。比较最后完成时点与原届满时点。 -/
@@ -191,11 +191,11 @@ example :
 旧体检只观察法律字面是否列出日期、条件。本节计算规章明列的触发事实。
 -/
 @[legal_source] def forms : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_013", "2024-05-01", ⟨20, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_04_013", "2024-05-01", 20, "3"⟩
   quotation := "机关、单位应当根据工作需要，确定具体的保密期限、解密时间或者解密条件。"
 
 @[legal_source] def management : LawSource.SourceText where
-  provision := ⟨.pending "gjbmj-2025-1" "国家秘密定密管理规定", "2025-05-01", ⟨43, 0⟩, "1"⟩
+  provision := ⟨.pending "gjbmj-2025-1" "国家秘密定密管理规定", "2025-05-01", 43, "1"⟩
   quotation := "明确标注具体保密期限的国家秘密事项，保密期限已满，经原定密机关、单位审核未延长保密期限的，自行解密。解密时间已到或者符合解密条件的，自行解密。"
 
 /-- 三条证据路径各自携带必要事实，避免将审核要件误加到日期和条件上。 -/
