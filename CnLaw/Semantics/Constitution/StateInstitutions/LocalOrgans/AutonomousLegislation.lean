@@ -30,7 +30,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ] (namedProjections := [(.amended2018,"ordinanceBinding")])
 
 @[legal_model, legal_versioned_mapping ordinanceVersions] def ordinanceMapping : LegalModel.EnumerationMapping ordinanceBinding :=
-  { entries := [("自治条例",[.autonomousOrdinance]),("单行条例",[.separateOrdinance])] }
+  { entries := [("民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例",[.autonomousOrdinance]),("和单行条例",[.separateOrdinance])] }
 
 @[norm_projection] def ordinanceProjection : LegalModel.EnumerationProjection ordinanceBinding :=
   { relation := .authority, paragraphRelations := [.authority,.procedure,.procedure]
@@ -38,7 +38,8 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     prerequisites := ["依照当地民族的政治、经济和文化的特点"]
     decode := fun text => do
       let tail ← text.dropPrefix? "制定"
-      LegalModel.decodeCoveredClauses "和" ordinanceMapping.decode tail.toString
+      LegalModel.decodeCoveredClauses "和" (fun term => ordinanceMapping.decode
+        (if term == "自治条例" then "民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定" ++ term else "和" ++ term)) tail.toString
     variants := [(fun t => t.replace "制定自治条例和单行条例" "制定单行条例",some false)]
     auditModelOmissions := true }
 
@@ -59,7 +60,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   ⟨ordinanceBinding.reading,[(.organization npcscOrgId,.approve)]⟩
 
 @[legal_model] def regionalProcedureMapping : LegalModel.EnumerationMapping regionalProcedure :=
-  { entries := [("报全国人民代表大会常务委员会批准后生效",[(.organization npcscOrgId,.approve)])] }
+  { entries := [("自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效",[(.organization npcscOrgId,.approve)])] }
 
 @[norm_projection] def regionalProcedureProjection : LegalModel.EnumerationProjection regionalProcedure :=
   { relation := .procedure, paragraphRelations := [.authority,.procedure,.procedure]
@@ -67,7 +68,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     decode := fun text =>
       if text == "报全国人民代表大会常务委员会备案" then
         some [(.organization npcscOrgId,.file)]
-      else regionalProcedureMapping.decode text
+      else regionalProcedureMapping.decode ("自治区的自治条例和单行条例，" ++ text)
     wrongStatements := ["报全国人民代表大会常务委员会备案"] }
 
 @[legal_model] def lowerProcedure : LegalModel (List (OrgRef × Action)) :=
@@ -75,13 +76,16 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     (.organization npcscOrgId,.file)]⟩
 
 @[legal_model] def lowerProcedureMapping : LegalModel.EnumerationMapping lowerProcedure :=
-  { entries := [("报省或者自治区的人民代表大会常务委员会批准后生效",[(.organizationType localStandingCommitteeType,.approve)]),
-    ("并报全国人民代表大会常务委员会备案",[(.organization npcscOrgId,.file)])] }
+  { entries := [("自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效",[(.organizationType localStandingCommitteeType,.approve)]),
+    ("并报全国人民代表大会常务委员会备案",[(.organization npcscOrgId,.file)])]
+    termsPresent := by simp
+    distinctTerms := by simp }
 
 @[norm_projection] def lowerProcedureProjection : LegalModel.EnumerationProjection lowerProcedure :=
   { relation := .procedure, paragraphRelations := [.authority,.procedure,.procedure]
     actor := "自治州、自治县的自治条例和单行条例", prerequisites := []
-    decode := LegalModel.decodeCoveredClauses "，" lowerProcedureMapping.decode
+    decode := fun text => LegalModel.decodeCoveredClauses "，" (fun term =>
+      lowerProcedureMapping.decode (if term.startsWith "报省" then "自治州、自治县的自治条例和单行条例，" ++ term else term)) text
     variants := [(fun t => t.replace "，并报全国人民代表大会常务委员会备案" "",some false)]
     auditModelOmissions := true }
 
