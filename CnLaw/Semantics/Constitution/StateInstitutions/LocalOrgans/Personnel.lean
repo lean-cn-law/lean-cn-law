@@ -1,3 +1,5 @@
+import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.Editions
@@ -38,14 +40,14 @@ open CnLaw CnLaw.Organization
 
 
 @[legal_model] def governmentOfficeBinding : LegalModel (List GovernmentOffice) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨101,0⟩ "1" "地方各级人民代表大会分别选举并且有权罢免本级人民政府的省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长。"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 101) "1" "地方各级人民代表大会分别选举并且有权罢免本级人民政府的省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长。"), methods := [.literal]
      conclusion := "地方各级人大对本级政府明列的十二类正副职拥有选举及罢免职权。"
      scopeNote := "仅明列政府职位，不推定某一人大有权选择其他层级职位。"
-     supporting := [⟨(constitutionFamily.source .amended2004 ⟨101,0⟩ "1" "地方各级人民代表大会分别选举并且有权罢免本级人民政府的省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长。"),.relatedProvision,"2004版同款保留同一明列范围。"⟩]
+     supporting := [⟨(constitutionFamily.source .amended2004 (.ordinary 101) "1" "地方各级人民代表大会分别选举并且有权罢免本级人民政府的省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长。"),.relatedProvision,"2004版同款保留同一明列范围。"⟩]
      externalFacts := ["相应政府、职务所属层级及地方人大机关身份。"] }, governmentOffices⟩
 
 @[legal_model] def historicGovernmentOfficeBinding : LegalModel (List GovernmentOffice) :=
-  ⟨{ source := (constitutionFamily.source .amended2004 ⟨101,0⟩ "1" "地方各级人民代表大会分别选举并且有权罢免本级人民政府的省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长。"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2004 (.ordinary 101) "1" "地方各级人民代表大会分别选举并且有权罢免本级人民政府的省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长。"), methods := [.literal]
      conclusion := "2004年修正文本保留同一明列政府职务。"
      scopeNote := "仅历史原文见证，无独立历史 Norm 对照。" }, governmentOffices⟩
 
@@ -96,13 +98,13 @@ theorem governmentAuthority_iff (o : GovernmentOffice) (a : Action) (c l : FactS
 @[legal_versioned_model]
 def judicialOfficeModel :=
   LegalModel.Versioned.ofCases constitutionFamily (fun (offices : List JudicialOffice) => offices) [
-    ({ source := (constitutionFamily.source .amended2004 ⟨101,0⟩ "2" "县级以上的地方各级人民代表大会选举并且有权罢免本级人民法院院长和本级人民检察院检察长。选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请该级人民代表大会常务委员会批准。"), methods := [.literal]
+    ({ source := (constitutionFamily.source .amended2004 (.ordinary 101) "2" "县级以上的地方各级人民代表大会选举并且有权罢免本级人民法院院长和本级人民检察院检察长。选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请该级人民代表大会常务委员会批准。"), methods := [.literal]
        conclusion := "本版明列法院院长及检察院检察长两类。"
        scopeNote := "限2004修正文本，历史结构化抽取未核验。" }, [.courtPresident,.procuratorGeneral]),
-    ({ source := (constitutionFamily.source .amended2018 ⟨101,0⟩ "2" "县级以上的地方各级人民代表大会选举并且有权罢免本级监察委员会主任、本级人民法院院长和本级人民检察院检察长。选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请该级人民代表大会常务委员会批准。"), methods := [.literal,.historical]
+    ({ source := (constitutionFamily.source .amended2018 (.ordinary 101) "2" "县级以上的地方各级人民代表大会选举并且有权罢免本级监察委员会主任、本级人民法院院长和本级人民检察院检察长。选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请该级人民代表大会常务委员会批准。"), methods := [.literal,.historical]
        conclusion := "县级以上的本级人大选举及罢免三类明列职务；2004版仅两类。"
        scopeNote := "明列权限，具体层级及身份须核定；不从未列出推导一般禁止。"
-       supporting := [⟨(constitutionFamily.source .amended2004 ⟨101,0⟩ "2" "县级以上的地方各级人民代表大会选举并且有权罢免本级人民法院院长和本级人民检察院检察长。选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请该级人民代表大会常务委员会批准。"),.relatedProvision,"旧版对照，2018年新增监察委员会主任。"⟩] },
+       supporting := [⟨(constitutionFamily.source .amended2004 (.ordinary 101) "2" "县级以上的地方各级人民代表大会选举并且有权罢免本级人民法院院长和本级人民检察院检察长。选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请该级人民代表大会常务委员会批准。"),.relatedProvision,"旧版对照，2018年新增监察委员会主任。"⟩] },
      [.supervisionDirector,.courtPresident,.procuratorGeneral])
   ] (namedProjections := [(.amended2004,"historicJudicialOfficeBinding"),(.amended2018,"judicialOfficeBinding")])
 
@@ -221,6 +223,15 @@ attribute [legal_auxiliary "本条机关范围外的已核定分类，不是宪�
     distinctTerms := by decide
     distinctValues := by decide
     complete := by decide }
+
+/-- 引用已有国家机关类别；同级关系及实际机关仍由本条事实判断。 -/
+@[legal_model, legal_organization_use] def institutionRoleRefs : OrganizationReferences institutionRoleMapping :=
+  ⟨fun
+    | .localCongress => some (.organizationType CnLaw.Semantics.Constitution.LocalOrgans.localCongressType)
+    | .localSupervisionCommission => some (.organizationType CnLaw.Semantics.OrganizationAuthority.localSupervisionType)
+    | .localCourt => some (.organizationType CnLaw.Semantics.OrganizationAuthority.localCourtType)
+    | .localProcuratorate => some (.organizationType CnLaw.Semantics.OrganizationAuthority.localProcuratorateType)
+    | _ => none⟩
 
 /-- 法定职务所属的机构类别；机构类别本身不证明本级。 -/
 @[legal_model] def officeInstitutionRole : JudicialOffice → InstitutionalRole
