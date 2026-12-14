@@ -1038,12 +1038,35 @@ def full_article_conclusion(units: dict[str,str], mappings: list[dict], records:
         start = whole.index(unit) + unit.index(quote)
         return {start+i for a,b in spans for i in range(a,b) if 0 <= i < len(quote)}
     mapped = set()
+    possible = set()
+    unresolved_location = False
     for row in mappings:
-        mapped |= positions(row["key"][4],row["key"][-1],row["spans"])
+        path, quote = row["key"][4],row["key"][-1]
+        actual = positions(path,quote,row["spans"])
+        mapped |= actual
+        if row["spans"] and not actual:
+            unresolved_location = True
+        for item in row.get("ambiguous",[]):
+            for start in item["starts"]:
+                candidate = positions(path,quote,[[start,start+len(item["term"])]])
+                possible |= candidate
+                if not candidate:
+                    unresolved_location = True
     extracted = set()
+    definite = []
     for record in records:
+        located = positions(record["path"],record["quote"],[[0,len(record["quote"])]])
         if record["verified"]:
-            extracted |= positions(record["path"],record["quote"],[[0,len(record["quote"])]])
+            extracted |= located
+        # Uniquely located actual record with no mapped material at all
+        # is a definite model-coverage gap, unless unresolved mapping
+        # placement might account for it. Partial or ambiguous spans alone
+        # are review candidates, not automatic legal disagreement.
+        substantial = located & material
+        if (substantial and not record["verified"] and not unresolved_location
+                and not (substantial & (mapped | possible))):
+            definite.append({"path":record["path"],"quote":record["quote"],
+                             "reason":"whole actual record lacks mapped material"})
     complete = bool(material and records and all(r["verified"] for r in records)
                     and material <= mapped and material <= extracted)
     def gaps(positions):
@@ -1059,6 +1082,9 @@ def full_article_conclusion(units: dict[str,str], mappings: list[dict], records:
             "extracted":len(material & extracted),
             "readableRecords":bool(records and all(r["quote"] for r in records)),
             "unmappedSourceSpans":gaps(material-mapped),
+            "ambiguousSourceSpans":gaps(material & possible),
+            "unresolvedMappingLocation":unresolved_location,
+            "definiteOmissions":definite,
             "unverifiedSourceSpans":gaps(material-extracted),
             "uncheckedRecords":[{"path":r["path"],"quote":r["quote"]}
                                 for r in records if not r["verified"]]}
@@ -1200,10 +1226,10 @@ def complete_article_errors(previous: list[dict], current: list[dict], affected:
     by_key = {key(row):row for row in current}
     failures = {}
     for row in current:
-        if row["status"] == "partial" and row.get("readableRecords"):
-            failures[key(row)] = {"key":key(row),"reason":"incomplete",
+        if row["status"] == "partial" and row.get("readableRecords") and row.get("definiteOmissions"):
+            failures[key(row)] = {"key":key(row),"reason":"definite omission",
                                   "mapped":row["mapped"],"material":row["material"],
-                                  "extracted":row["extracted"]}
+                                  "extracted":row["extracted"],"omissions":row["definiteOmissions"]}
     for row in previous:
         if row.get("status") == "complete" and set(row.get("owners",[])) & affected:
             if by_key.get(key(row),{}).get("status") != "complete":
@@ -1233,8 +1259,8 @@ def verify_complete_articles(registrations: dict, base: str) -> None:
         report_article_coverage(bindings,discovered,sources,base,output)
         current = json.loads(output.read_text(encoding="utf-8"))["articles"]
     for row in current:
-        if row["status"] == "sourceUnavailable" or not row.get("readableRecords"):
-            print("PENDING [full article coverage: missing evidence] " +
+        if row["status"] != "complete" and not row.get("definiteOmissions"):
+            print("PENDING [full article coverage: unresolved or partial mapping] " +
                   json.dumps({k:row[k] for k in ("law","edition","article","suffix")},ensure_ascii=False))
     failures = complete_article_errors(previous,current,affected)
     for row in failures:

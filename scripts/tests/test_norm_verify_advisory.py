@@ -116,12 +116,32 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                "status":"complete","material":10,"mapped":10,"extracted":10,"readableRecords":True}
         self.assertEqual(complete_article_errors([row],[row],{"Fixture.A"}),[])
         partial = dict(row,status="partial",mapped=9)
-        self.assertEqual(complete_article_errors([], [partial], {"Fixture.A"})[0]["reason"],"incomplete")
+        self.assertEqual(complete_article_errors([], [partial], {"Fixture.A"}),[])
+        definite = dict(partial,definiteOmissions=[{"path":"1","quote":"unmapped"}])
+        self.assertEqual(complete_article_errors([], [definite], {"Fixture.A"})[0]["reason"],"definite omission")
         unknown = dict(row,status="sourceUnavailable",readableRecords=False)
         self.assertEqual(complete_article_errors([], [unknown], {"Fixture.A"}),[])
         self.assertEqual(complete_article_errors([row],[unknown],{"Fixture.A"})[0]["reason"],"confirmed coverage regressed")
         self.assertEqual(complete_article_errors([row],[],{"Fixture.A"})[0]["reason"],"confirmed coverage regressed")
         self.assertEqual(complete_article_errors([row],[],{"Fixture.B"}),[])
+
+    def test_article_gap_distinguishes_definite_omission_from_ambiguous_repeat(self):
+        from generation.build_norm_verify import full_article_conclusion
+        def mapping(quote,spans,ambiguous=()):
+            return {"key":["fixture","v1",1,0,"1",quote],"spans":spans,
+                    "ambiguous":list(ambiguous)}
+        quote = "甲；乙。"
+        result = full_article_conclusion({"0":quote,"1":quote},
+            [mapping(quote,[[0,1]])],
+            [{"path":"1","quote":"甲；","verified":True},{"path":"1","quote":"乙。","verified":False}])
+        self.assertEqual([r["quote"] for r in result["definiteOmissions"]],["乙。"])
+        quote = "甲；甲。"
+        ambiguous = full_article_conclusion({"0":quote,"1":quote},
+            [mapping(quote,[],[{"term":"甲","starts":[0,2]}])],
+            [{"path":"1","quote":"甲；","verified":False},{"path":"1","quote":"甲。","verified":False}])
+        self.assertEqual(ambiguous["status"],"partial")
+        self.assertEqual(ambiguous["definiteOmissions"],[])
+        self.assertEqual(len(ambiguous["ambiguousSourceSpans"]),2)
 
     def test_projection_inventory_detects_removal_without_hardcoded_law(self):
         from generation.build_norm_verify import missing_projection_inventory
