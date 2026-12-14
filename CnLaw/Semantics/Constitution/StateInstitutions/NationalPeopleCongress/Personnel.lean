@@ -85,7 +85,10 @@ theorem officeUniverse_complete (office : Office) : office ∈ officeUniverse :=
 
 /-- 保留完整职务—动作—提名人记录；交换不同职务的提名或决定方式会改变这份名单。 -/
 @[legal_model] def selectionPowers : CnLaw.LegalModel (List Power) :=
-  CnLaw.LegalModel.mk selectionRouteModelBinding.reading (officeUniverse.map selection)
+  CnLaw.LegalModel.mk
+    { selectionRouteModelBinding.reading with source := constitutionFamily.source .amended2018 62 "1" "全国人民代表大会行使下列职权："
+      supporting := ⟨selectionRouteModelBinding.reading.source,.relatedProvision,"首项选举职务。"⟩ :: selectionRouteModelBinding.reading.supporting }
+    (officeUniverse.map selection)
 
 @[legal_model] def selectionPowerMapping : CnLaw.LegalModel.EnumerationMapping selectionPowers :=
   { entries := [("中华人民共和国主席、副主席",[⟨npcOrgId,.elect,.president,none⟩,⟨npcOrgId,.elect,.vicePresident,none⟩]),
@@ -131,7 +134,7 @@ theorem officeUniverse_complete (office : Office) : office ∈ officeUniverse :=
 只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
 
 @[legal_model] def congressPersonnelActionConcepts : CnLaw.LegalModel (Action → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
-  CnLaw.LegalModel.mk { selectionRouteModelBinding.reading with supporting := selectionRouteModelBinding.reading.supporting ++ [⟨removalPowers.reading.source,.relatedProvision,"罢免的共同动作。"⟩] }
+  CnLaw.LegalModel.mk { selectionRouteModelBinding.reading with supporting := selectionRouteModelBinding.reading.supporting ++ [⟨removalPowers.reading.source,.relatedProvision,"罢免的共同动作。"⟩] ++ removalPowers.reading.supporting }
     (fun
       | .elect => [.elect]
       | .decideNominee => [.decide]
