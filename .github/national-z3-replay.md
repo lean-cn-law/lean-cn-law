@@ -11,8 +11,17 @@
 ## 处理失败
 
 1. 查看 Actions 失败通知和运行摘要。邮件或网页通知取决于个人 GitHub Actions 通知设置。
-2. 下载失败运行的诊断附件。先区分镜像获取或环境故障、复核清单差异和扫描产物差异。若在生成差异之前失败，查阅失败步骤日志。
+2. 下载失败运行的 `national-z3-replay-diagnostics` 附件（保留 14 天）。`status.md` 标明失败阶段，`*.diff` 中减号行来自提交版本，加号行来自重新生成的版本。先区分镜像获取或环境故障、复核清单差异和扫描产物差异。若在生成差异之前失败，查阅失败步骤日志。
 3. 同一提交可以在 Actions 中重新运行。若结果可重复，检查输入版本、筛选规则和求解逻辑，按现有生成流程修复。不要直接用附件覆盖主干文件。
+
+## 本地复验
+
+准备与 `scripts/national_z3_sweep.py` 中 `PINNED_COMMIT` 一致的干净 china-law 完整历史检出。复核清单依赖已提交的筛查记录和汇总，不能识别这些输入与清单同时发生的自洽改写。周检不会重新调用模型。
+
+```bash
+python3 -m pip install -r scripts/search-requirements.txt
+python3 scripts/verification/replay_national_z3.py --mirror ../china-law --diagnostics "$(mktemp -d)"
+```
 
 ## 验收
 
