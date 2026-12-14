@@ -79,6 +79,10 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",129,0,"1","中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[16,24],[25,29],[30,36]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",134,0,"1","中华人民共和国人民检察院是国家的法律监督机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,22]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",123,0,"1","中华人民共和国各级监察委员会是国家的监察机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,22]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",135,0,"1","中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[17,26],[27,32],[33,40]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",132,0,"1","最高人民法院是最高审判机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,6]],"unmappedClauses":[]}
@@ -87,21 +91,17 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",127,0,"2","监察机关办理职务违法和职务犯罪案件，应当与审判机关、检察机关、执法部门互相配合，互相制约。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination","CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[21,25],[26,30],[31,39],[40,44]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",128,0,"1","中华人民共和国人民法院是国家的审判机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,19]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",140,0,"1","人民法院、人民检察院和公安机关办理刑事案件，应当分工负责，互相配合，互相制约，以保证准确有效地执行法律。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination","CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,4],[5,10],[11,15],[24,28],[29,33],[34,38]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",79,0,"1","中华人民共和国主席、副主席由全国人民代表大会选举。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,9]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",57,0,"1","中华人民共和国全国人民代表大会是最高国家权力机关。它的常设机关是全国人民代表大会常务委员会。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers","CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,24],[25,45]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",123,0,"1","中华人民共和国各级监察委员会是国家的监察机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,14],[18,22]],"unmappedClauses":[]}
-
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.12","（十二）根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel","CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[20,29],[30,33],[34,41],[42,48]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",128,0,"1","中华人民共和国人民法院是国家的审判机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,11],[15,19]],"unmappedClauses":[]}
-
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",125,0,"1","中华人民共和国国家监察委员会是最高监察机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,14]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",134,0,"1","中华人民共和国人民检察院是国家的法律监督机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,12]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",124,0,"1","中华人民共和国设立国家监察委员会和地方各级监察委员会。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations","CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions"],"spans":[[9,16],[17,26]],"unmappedClauses":[]}
 
@@ -291,7 +291,7 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",75,0,"1","全国人民代表大会代表在全国人民代表大会各种会议上的发言和表决，不受法律追究。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate"],"spans":[[25,27],[28,30]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",78,0,"1","全国人民代表大会和全国人民代表大会常务委员会的组织和工作程序由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate"],"spans":[[23,25],[26,30]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",78,0,"1","全国人民代表大会和全国人民代表大会常务委员会的组织和工作程序由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate"],"spans":[[0,35]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",76,0,"1","全国人民代表大会代表必须模范地遵守宪法和法律，保守国家秘密，并且在自己参加的生产、工作和社会活动中，协助宪法和法律的实施。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate"],"spans":[[12,22],[23,29],[50,60]],"unmappedClauses":[]}
 
@@ -3566,6 +3566,22 @@ end
     CnLaw.Semantics.OrganizationAuthority.supremeProcuratorateNames
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Organizations","key":["cn_01_001","2018-03-11",134,0,"1","中华人民共和国人民检察院是国家的法律监督机关。","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.OrganizationAuthority.procuratorNature
+    CnLaw.Semantics.OrganizationAuthority.procuratorNatureProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Organizations","key":["cn_01_001","2018-03-11",123,0,"1","中华人民共和国各级监察委员会是国家的监察机关。","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.OrganizationAuthority.supervisionNature
+    CnLaw.Semantics.OrganizationAuthority.supervisionNatureProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Organizations","key":["cn_01_001","2018-03-11",132,0,"1","最高人民法院是最高审判机关。","CnLaw.Organization.OrgId","subject"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -3580,6 +3596,14 @@ end
   (CnLawNormVerify.organizationActorRegressions
     CnLaw.Semantics.OrganizationAuthority.centralMilitaryCommissionIdentity
     CnLaw.Semantics.OrganizationAuthority.centralMilitaryCommissionNames
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Organizations","key":["cn_01_001","2018-03-11",128,0,"1","中华人民共和国人民法院是国家的审判机关。","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.OrganizationAuthority.courtNature
+    CnLaw.Semantics.OrganizationAuthority.courtNatureProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Organizations","key":["cn_01_001","2018-03-11",57,0,"1","中华人民共和国全国人民代表大会是最高国家权力机关。它的常设机关是全国人民代表大会常务委员会。","CnLaw.Organization.OrgId","subject"]}
@@ -4171,6 +4195,22 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CommitteeReview.adjustmentBindingReview
     CnLaw.Semantics.Constitution.CommitteeReview.adjustmentBinding
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate","key":["cn_01_001","2018-03-11",78,0,"1","全国人民代表大会和全国人民代表大会常务委员会的组织和工作程序由法律规定。","List CnLaw.Organization.OrgId","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.DeputyMandate.statutoryActors
+    CnLaw.Semantics.Constitution.DeputyMandate.statutoryActorsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate","key":["cn_01_001","2018-03-11",78,0,"1","全国人民代表大会和全国人民代表大会常务委员会的组织和工作程序由法律规定。","List CnLaw.Semantics.Constitution.DeputyMandate.StatutorySubject","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.DeputyMandate.statutorySubjects
+    CnLaw.Semantics.Constitution.DeputyMandate.statutoryReservationProjection
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)

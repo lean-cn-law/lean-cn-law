@@ -328,4 +328,43 @@ example : npcNames.decode "全国人民代表大会常务委员会" = none := by
 example : npcOrgId ≠ npcscOrgId := by decide
 example : supremeCourtNames.decode "最高人民检察院" = none := by decide
 
+/-! ## 第123、128、134条：国家监察、审判与法律监督机关的法定性质
+
+名称映射仅识别主体；以下分别检验实际 Norm 记录中的性质谓词。
+检察条的结构抽取省略定义系词“是”，由 definition 关系明确，
+不将省略系词当作省略法律监督性质。
+-/
+
+@[legal_model] def supervisionNature : LegalModel (List OrgType) :=
+  ⟨supervisionClass.reading,[supervisionType]⟩
+
+@[legal_model] def supervisionNatureMapping : LegalModel.EnumerationMapping supervisionNature :=
+  ⟨[("是国家的监察机关",[supervisionType])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def supervisionNatureProjection : LegalModel.EnumerationProjection supervisionNature :=
+  { relation := .composition, paragraphRelations := [.composition], actor := "中华人民共和国各级监察委员会"
+    prerequisites := [], decode := supervisionNatureMapping.decode }
+
+
+@[legal_model] def courtNature : LegalModel (List OrgType) :=
+  ⟨peopleCourtClass.reading,[peopleCourtType]⟩
+
+@[legal_model] def courtNatureMapping : LegalModel.EnumerationMapping courtNature :=
+  ⟨[("是国家的审判机关",[peopleCourtType])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def courtNatureProjection : LegalModel.EnumerationProjection courtNature :=
+  { relation := .composition, paragraphRelations := [.composition], actor := "中华人民共和国人民法院"
+    prerequisites := [], decode := courtNatureMapping.decode }
+
+
+@[legal_model] def procuratorNature : LegalModel (List OrgType) :=
+  ⟨peopleProcuratorateClass.reading,[peopleProcuratorateType]⟩
+
+@[legal_model] def procuratorNatureMapping : LegalModel.EnumerationMapping procuratorNature :=
+  ⟨[("是国家的法律监督机关",[peopleProcuratorateType])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def procuratorNatureProjection : LegalModel.EnumerationProjection procuratorNature :=
+  { relation := .composition, paragraphRelations := [.composition], actor := "中华人民共和国人民检察院"
+    prerequisites := [], decode := fun text => procuratorNatureMapping.decode (if text.startsWith "是" then text else "是" ++ text) }
+
 end CnLaw.Semantics.OrganizationAuthority

@@ -32,7 +32,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 @[legal_model] def speechVoteBinding :=
   CnLaw.LegalModel.mk
-    { source := (constitutionFamily.source .amended2018 ⟨75,0⟩ "1" "全国人民代表大会代表在全国人民代表大会各种会议上的发言和表决，不受法律追究。"), methods := [.literal]
+    { source := (constitutionFamily.source .amended2018 (.ordinary 75) "1" "全国人民代表大会代表在全国人民代表大会各种会议上的发言和表决，不受法律追究。"), methods := [.literal]
       conclusion := "全国人大代表在全国人大各种会议上的发言和表决不受法律追究。"
       scopeNote := "仅所列行为和会议范围，不扩展到会外行为。" }
     ((meetingProtection))
@@ -66,10 +66,10 @@ attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Condu
 
 @[legal_model] def deputyDutiesModelBinding :=
   CnLaw.LegalModel.mk
-    { source := (constitutionFamily.source .amended2018 ⟨76,0⟩ "1" "全国人民代表大会代表必须模范地遵守宪法和法律，保守国家秘密，并且在自己参加的生产、工作和社会活动中，协助宪法和法律的实施。"), methods := [.literal]
+    { source := (constitutionFamily.source .amended2018 (.ordinary 76) "1" "全国人民代表大会代表必须模范地遵守宪法和法律，保守国家秘密，并且在自己参加的生产、工作和社会活动中，协助宪法和法律的实施。"), methods := [.literal]
       conclusion := "代表遵法保密、在自己的生产工作社会活动中协助实施，以及联系群众、听取反映意见和服务义务分列。"
       scopeNote := "活动范围限定协助实施一项；个案代表身份须核实。"
-      supporting := [⟨(constitutionFamily.source .amended2018 ⟨76,0⟩ "2" "全国人民代表大会代表应当同原选举单位和人民保持密切的联系，听取和反映人民的意见和要求，努力为人民服务。"),.relatedProvision,"同一判断所涉独立条文。"⟩] }
+      supporting := [⟨(constitutionFamily.source .amended2018 (.ordinary 76) "2" "全国人民代表大会代表应当同原选举单位和人民保持密切的联系，听取和反映人民的意见和要求，努力为人民服务。"),.relatedProvision,"同一判断所涉独立条文。"⟩] }
     ((dutyApplies))
 
 @[legal_model] def deputyDutiesFirst : CnLaw.LegalModel (List Duty) :=
@@ -85,7 +85,7 @@ attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Condu
     complete := by decide }
 
 @[legal_model] def deputyDutiesSecond : CnLaw.LegalModel (List Duty) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 ⟨76,0⟩ "2" "全国人民代表大会代表应当同原选举单位和人民保持密切的联系，听取和反映人民的意见和要求，努力为人民服务。"), methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 76) "2" "全国人民代表大会代表应当同原选举单位和人民保持密切的联系，听取和反映人民的意见和要求，努力为人民服务。"), methods := [.literal]
      conclusion := "第76条第二款列联系、听取反映和服务义务。"
      scopeNote := "针对代表身份及具体义务，不能移入第一款活动范围限制。" }, [.contactElectingUnit,.contactPeople,.hearViewsAndRequests,.conveyViewsAndRequests,.striveToServe]⟩
 
@@ -110,7 +110,7 @@ attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Condu
 
 @[legal_model] def deputySupervisionModelBinding :=
   CnLaw.LegalModel.mk
-    { source := (constitutionFamily.source .amended2018 ⟨77,0⟩ "1" "全国人民代表大会代表受原选举单位的监督。原选举单位有权依照法律规定的程序罢免本单位选出的代表。"), methods := [.literal]
+    { source := (constitutionFamily.source .amended2018 (.ordinary 77) "1" "全国人民代表大会代表受原选举单位的监督。原选举单位有权依照法律规定的程序罢免本单位选出的代表。"), methods := [.literal]
       conclusion := "代表受原选举单位监督，原选举单位有权依法罢免。"
       scopeNote := "监督不自动证明罢免程序已满足。" }
     (((supervision, mayRecall)))
@@ -126,7 +126,7 @@ attribute [legal_auxiliary "并非第75条明列发言和表决的行为"] Condu
 
 @[legal_model] def statutoryOrganizationModelBinding :=
   CnLaw.LegalModel.mk
-    { source := (constitutionFamily.source .amended2018 ⟨78,0⟩ "1" "全国人民代表大会和全国人民代表大会常务委员会的组织和工作程序由法律规定。"), methods := [.literal]
+    { source := (constitutionFamily.source .amended2018 (.ordinary 78) "1" "全国人民代表大会和全国人民代表大会常务委员会的组织和工作程序由法律规定。"), methods := [.literal]
       conclusion := "全国人大和常委会组织与工作程序由法律规定。"
       scopeNote := "具体适用法律须另行确认。" }
     ((statutoryBasis))
@@ -144,6 +144,32 @@ attribute [legal_auxiliary "不属于第78条两个明列法定事项"] Statutor
     distinctValues := by decide
     complete := by decide }
 
+
+/-- 同一法定保留覆盖两个主体与两项事项，语法所属“的”明确作用于
+这两个组织，而不是第三个独立机关。 -/
+@[legal_model] def statutoryActors : CnLaw.LegalModel (List OrgId) :=
+  ⟨statutoryOrganizationModelBinding.reading,[npcOrgId,npcscOrgId]⟩
+
+@[legal_model] def statutoryActorsMapping : CnLaw.LegalModel.EnumerationMapping statutoryActors :=
+  ⟨[("全国人民代表大会和全国人民代表大会常务委员会的",[npcOrgId,npcscOrgId])],
+    by decide,by decide,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def statutoryActorsRefs :
+    OrganizationReferences statutoryActorsMapping := ⟨fun id => some (.organization id)⟩
+
+@[norm_projection] def statutoryActorsProjection : CnLaw.LegalModel.EnumerationProjection statutoryActors :=
+  { relation := .other, paragraphRelations := [.other]
+    focus := .subject "组织和工作程序由法律规定", prerequisites := []
+    decode := fun text => statutoryActorsMapping.decode (text ++ "的"), auditModelOmissions := true }
+
+@[legal_model] def statutoryReservationMapping : CnLaw.LegalModel.EnumerationMapping statutorySubjects :=
+  ⟨[("组织和工作程序由法律规定",[.organization,.workingProcedure])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def statutoryReservationProjection : CnLaw.LegalModel.EnumerationProjection statutorySubjects :=
+  { relation := .other, paragraphRelations := [.other]
+    actor := "全国人民代表大会和全国人民代表大会常务委员会", prerequisites := []
+    decode := statutoryReservationMapping.decode, auditModelOmissions := true }
 
 /-! ## 共享动作概念的本条解释适配
 只提供该法律语境下的动作词义成分，不改变主体、对象、程序及外部事实条件。 -/
