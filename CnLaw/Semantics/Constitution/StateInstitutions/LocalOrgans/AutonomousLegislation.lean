@@ -81,7 +81,10 @@ open CnLaw.Semantics.Shared.ActionVocabulary
 @[norm_projection] def regionalProcedureProjection : LegalModel.EnumerationProjection regionalProcedure :=
   { relation := .procedure, paragraphRelations := [.authority,.procedure,.procedure]
     actor := "自治区的自治条例和单行条例", prerequisites := []
-    decode := regionalProcedureMapping.decode
+    decode := fun text =>
+      if text == "报全国人民代表大会常务委员会备案" then
+        some [(.organization npcscOrgId,.file)]
+      else regionalProcedureMapping.decode text
     wrongStatements := ["报全国人民代表大会常务委员会备案"] }
 
 @[legal_model] def lowerProcedure : LegalModel (List (OrgRef × Action)) :=

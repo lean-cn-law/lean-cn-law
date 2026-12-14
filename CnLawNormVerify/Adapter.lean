@@ -79,8 +79,16 @@ private def projectionRecord (model : LegalModel (List α))
     (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot) : Option Norm := do
   let rs ← projectionRows model projection snapshot
   guard (decide ((rs.map Norm.kind).Perm (projection.paragraphRelations.map relationKind)))
-  let [r] := rs.filter (fun r => r.kind == relationKind projection.relation) | none
-  return r
+  let sameKind := rs.filter (fun r => r.kind == relationKind projection.relation)
+  -- A paragraph may contain distinct records of the same relation. Only a
+  -- supplied exact subject can disambiguate them; absence/duplicates remain
+  -- unresolved. A unique kind is still compared against the expected actor.
+  match sameKind with
+  | [r] => some r
+  | _ =>
+    guard (!projection.actor.isEmpty)
+    let [r] := sameKind.filter (fun r => r.who == projection.actor) | none
+    return r
 
 /-- 独立抽取回归。语句改写和主体反例由类型化专题描述供给；
 额外不受支持的范围、缺失前提和缺失快照统一检查。 -/
