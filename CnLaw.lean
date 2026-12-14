@@ -583,6 +583,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstituti
 import CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
+import CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures
 import CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousLegislation

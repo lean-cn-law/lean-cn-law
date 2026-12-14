@@ -35,6 +35,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination
+import CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures
 import CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPowers
@@ -185,6 +186,18 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",140,0,"1","以保证准确有效地执行法律"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination"],"spans":[[0,12]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",140,0,"1","互相制约，以保证准确有效地执行法律"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination"],"spans":[[0,4]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",130,0,"1","人民法院审理案件，除法律规定的特别情况外，一律公开进行。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures"],"spans":[[0,8],[9,20],[21,27]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",139,0,"2","起诉书、判决书、布告和其他文书应当根据实际需要使用当地通用的一种或者几种文字。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures"],"spans":[[0,3],[4,7],[8,10],[11,15]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",139,0,"2","在少数民族聚居或者多民族共同居住的地区，应当用当地通用的语言进行审理"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures"],"spans":[[0,34]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",139,0,"1","各民族公民都有用本民族语言文字进行诉讼的权利。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures"],"spans":[[0,22]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",130,0,"1","被告人有权获得辩护。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures"],"spans":[[0,9]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",139,0,"1","人民法院和人民检察院对于不通晓当地通用的语言文字的诉讼参与人，应当为他们翻译。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures"],"spans":[[0,30],[31,38]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",124,0,"7","监察委员会的组织和职权由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure"],"spans":[[6,8],[9,11]],"unmappedClauses":[]}
 
@@ -3973,6 +3986,78 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.InstitutionalCoordination.divisionAction
     CnLaw.Semantics.Constitution.InstitutionalCoordination.divisionActionProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures","key":["cn_01_001","2018-03-11",139,0,"2","在少数民族聚居或者多民族共同居住的地区，应当用当地通用的语言进行审理","List\n  (CnLaw.Semantics.Constitution.JudicialProcedures.ResidenceCondition × CnLaw.Semantics.Shared.ActionVocabulary.Action)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudicialProcedures.hearingLanguages
+    CnLaw.Semantics.Constitution.JudicialProcedures.hearingLanguagesProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures","key":["cn_01_001","2018-03-11",139,0,"1","各民族公民都有用本民族语言文字进行诉讼的权利。","List CnLaw.Semantics.Shared.ActionVocabulary.Action","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudicialProcedures.languageRight
+    CnLaw.Semantics.Constitution.JudicialProcedures.languageRightProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures","key":["cn_01_001","2018-03-11",130,0,"1","被告人有权获得辩护。","List CnLaw.Semantics.Shared.ActionVocabulary.Action","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudicialProcedures.defenseRight
+    CnLaw.Semantics.Constitution.JudicialProcedures.defenseRightProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures","key":["cn_01_001","2018-03-11",130,0,"1","人民法院审理案件，除法律规定的特别情况外，一律公开进行。","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudicialProcedures.hearingActor
+    CnLaw.Semantics.Constitution.JudicialProcedures.hearingActorProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures","key":["cn_01_001","2018-03-11",139,0,"1","人民法院和人民检察院对于不通晓当地通用的语言文字的诉讼参与人，应当为他们翻译。","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudicialProcedures.translationActors
+    CnLaw.Semantics.Constitution.JudicialProcedures.translationActorsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures","key":["cn_01_001","2018-03-11",139,0,"1","各民族公民都有用本民族语言文字进行诉讼的权利。","List CnLaw.Semantics.Constitution.JudicialProcedures.LanguageRightsHolder","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudicialProcedures.languageRightsHolders
+    CnLaw.Semantics.Constitution.JudicialProcedures.languageRightsHoldersProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures","key":["cn_01_001","2018-03-11",139,0,"1","人民法院和人民检察院对于不通晓当地通用的语言文字的诉讼参与人，应当为他们翻译。","List CnLaw.Semantics.Constitution.JudicialProcedures.TranslationAspect","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudicialProcedures.translationAspects
+    CnLaw.Semantics.Constitution.JudicialProcedures.translationAspectsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures","key":["cn_01_001","2018-03-11",130,0,"1","人民法院审理案件，除法律规定的特别情况外，一律公开进行。","List CnLaw.Semantics.Constitution.JudicialProcedures.HearingAspect","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudicialProcedures.hearingAspects
+    CnLaw.Semantics.Constitution.JudicialProcedures.hearingAspectsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudicialProcedures","key":["cn_01_001","2018-03-11",130,0,"1","被告人有权获得辩护。","List CnLaw.Semantics.Constitution.JudicialProcedures.DefenseBeneficiary","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudicialProcedures.defenseBeneficiary
+    CnLaw.Semantics.Constitution.JudicialProcedures.defenseBeneficiaryProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",124,0,"7","监察委员会的组织和职权由法律规定。","List CnLaw.Semantics.Constitution.JudiciaryTenure.ReservedMatter","enumeration"]}

@@ -22,7 +22,7 @@ inductive Action where
   | comply | preserveSecret | contact | hear | convey | serve | speak | vote
   | establish | organize | train | assess | reward | discipline | abrogate | award
   | conclude | takeMeasure | pass | request | mediate
-  | cooperate | constrain | divideResponsibility | exerciseLegislativePower | electReplacement
+  | cooperate | constrain | divideResponsibility | exerciseLegislativePower | electReplacement | receiveDefense | translate | useLanguageInProceedings
   deriving DecidableEq, Repr
 
 /-- 只在调用者明示的有限前缀中选择唯一最长词组。复合表达的原子词项
