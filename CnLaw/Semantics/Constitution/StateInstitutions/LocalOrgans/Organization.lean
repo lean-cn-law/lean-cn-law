@@ -196,7 +196,7 @@ example : grassrootsAutonomyMembership localGovernmentType grassrootsAutonomyTyp
 是开放的设立范围，不是一个可运转的具体机关，也不自动授予无名机构职权。
 后半款表述的是居民委员会和村民委员会的整体职责；具体由哪个下属委员会
 承担，需结合组织法、专项法或依法确定的分工。 -/
-@[legal_model] inductive GrassrootsDuty where
+@[legal_model, legal_non_action] inductive GrassrootsDuty where
   | establish (kind : OrgType)
   | otherCommittees
   | handlePublicAffairs | handlePublicWelfare | mediateDisputes

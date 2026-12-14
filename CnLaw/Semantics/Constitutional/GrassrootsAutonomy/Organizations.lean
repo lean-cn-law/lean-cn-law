@@ -85,7 +85,7 @@ inductive VillagersEdition where | amended2025 deriving DecidableEq, Repr
 
 /-! ## 村民委员会组织法第9条：区分设立、成员兼任与少人口例外 -/
 
-@[legal_model] inductive VillageProvision where
+@[legal_model, legal_non_action] inductive VillageProvision where
   | committee (kind : OrgType) | otherCommittees | concurrentMembers | omitAndAllocate
   deriving DecidableEq, Repr
 
