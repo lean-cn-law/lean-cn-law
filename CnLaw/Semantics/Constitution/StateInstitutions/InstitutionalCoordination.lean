@@ -1,5 +1,6 @@
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Shared.ActionVocabulary
+import CnLaw.Semantics.Shared.Relations
 
 /-!
 # 监察及刑事案件的分工、配合与制约（第127条第二款、第140条）
@@ -247,6 +248,105 @@ open CnLaw.Semantics.Shared.ActionVocabulary
   { relation := .purpose, actor := "人民法院、人民检察院和公安机关"
     prerequisites := ["办理刑事案件"], decode := fun text => executionGoalsMapping.decode ("以" ++ text),
     auditModelOmissions := true }
+
+/-! ## “互相”的双向含义及履行证据
+
+动作类别与关系方向分别保存。这里核验的是已确定适用的两方向履行事实，
+不由一方已配合推断另一方，也不由配合推出可以代行对方职权。
+-/
+open CnLaw.Semantics.Shared.Relations
+
+@[legal_model] def supervisionQualifiedDuties : LegalModel (List (Action × Direction)) :=
+  ⟨{ supervisionDuties.reading with conclusion := "配合与制约均为同一对机关间的双向义务。" },
+    [(.cooperate,.mutual),(.constrain,.mutual)]⟩
+
+@[legal_model] def supervisionQualifiedMapping : LegalModel.EnumerationMapping supervisionQualifiedDuties :=
+  { entries := [("互相配合",[(.cooperate,.mutual)]),("互相制约",[(.constrain,.mutual)])] }
+
+@[norm_projection] def supervisionQualifiedProjection : LegalModel.EnumerationProjection supervisionQualifiedDuties :=
+  { relation := .duty,actor := "监察机关",prerequisites := ["办理职务违法和职务犯罪案件"]
+    decode := fun text => do
+      let actions ← text.dropPrefix? "办理职务违法和职务犯罪案件，应当与审判机关、检察机关、执法部门"
+      LegalModel.decodeCoveredClauses "，" supervisionQualifiedMapping.decode actions.toString
+    auditModelOmissions := true }
+
+@[legal_model] def cooperateQualified : LegalModel (List (Action × Direction)) :=
+  ⟨cooperateAction.reading,[(.cooperate,.mutual)]⟩
+
+@[legal_model] def cooperateQualifiedMapping : LegalModel.EnumerationMapping cooperateQualified :=
+  { entries := [("互相配合",[(.cooperate,.mutual)])] }
+
+@[norm_projection] def cooperateQualifiedProjection : LegalModel.EnumerationProjection cooperateQualified :=
+  { relation := .duty,actor := "人民法院、人民检察院和公安机关",prerequisites := ["办理刑事案件"]
+    decode := fun text => do
+      let action ← text.dropPrefix? "办理刑事案件时"
+      cooperateQualifiedMapping.decode action.toString
+    auditModelOmissions := true }
+
+@[legal_model] def constrainQualified : LegalModel (List (Action × Direction)) :=
+  ⟨constrainAction.reading,[(.constrain,.mutual)]⟩
+
+@[legal_model] def constrainQualifiedMapping : LegalModel.EnumerationMapping constrainQualified :=
+  { entries := [("互相制约",[(.constrain,.mutual)])] }
+
+@[norm_projection] def constrainQualifiedProjection : LegalModel.EnumerationProjection constrainQualified :=
+  { relation := .duty,actor := "人民法院、人民检察院和公安机关",prerequisites := ["办理刑事案件"]
+    decode := fun text => do
+      let action ← text.dropPrefix? "办理刑事案件时"
+      constrainQualifiedMapping.decode action.toString
+    auditModelOmissions := true }
+
+/-- 关系证据按方向分别提供，facts 闭包须已绑定同一案件及实际机关对，
+不能仅凭机关类型相同移用另一案件或另一对机关的认定。
+适用尚未证实则不评价是否履行，保持待定。 -/
+@[legal_model] def supervisionPerformance (actor partner : OrgType) (action : Action)
+    (violation crime : FactStatus) (facts : OrgType → OrgType → Action → FactStatus) : FactStatus :=
+  match supervisionQualifiedDuties.expected.filter (fun entry => entry.1 == action) with
+  | [(_, direction)] =>
+      if supervisionCoordination actor partner action violation crime == .established then
+        assessRelation direction (fun a b => facts a b action) actor partner
+      else .undetermined
+  | _ => .undetermined
+
+@[legal_model] def supervisionPerformanceBinding : LegalModel
+    (OrgType → OrgType → Action → FactStatus → FactStatus →
+      (OrgType → OrgType → Action → FactStatus) → FactStatus) :=
+  ⟨{ supervisionQualifiedDuties.reading with
+      externalFacts := ["案件类别与具体机关身份；同一事项下正反两个方向的配合／制约事实分别核实。"] },
+    supervisionPerformance⟩
+
+@[legal_model] def criminalPerformance (actor partner : OrgType) (action : Action)
+    (criminalCase : FactStatus) (facts : OrgType → OrgType → Action → FactStatus) : FactStatus :=
+  match (cooperateQualified.expected ++ constrainQualified.expected).filter (fun entry => entry.1 == action) with
+  | [(_, direction)] =>
+      if criminalCoordination actor partner action criminalCase == .established then
+        assessRelation direction (fun a b => facts a b action) actor partner
+      else .undetermined
+  | _ => .undetermined
+
+@[legal_model] def criminalPerformanceBinding : LegalModel
+    (OrgType → OrgType → Action → FactStatus → (OrgType → OrgType → Action → FactStatus) → FactStatus) :=
+  ⟨{ criminalCaseDuties.reading with
+      conclusion := "配合与制约须按双方分别核验；分工不被强制转换为相同的双向动作。"
+      externalFacts := ["刑事案件、具体机关及两个方向履行情况。"] },criminalPerformance⟩
+
+/-- 两项一般性质同时覆盖案件适用性与双向证据，避免按每种固定事实堆反例。 -/
+example (action : Action) (mutualAction : action = .cooperate ∨ action = .constrain)
+    (violation crime : FactStatus) (facts : OrgType → OrgType → Action → FactStatus) :
+    supervisionPerformance supervisionType peopleCourtType action violation crime facts =
+      if violation.or crime == .established then
+        (facts supervisionType peopleCourtType action).and (facts peopleCourtType supervisionType action)
+      else .undetermined := by
+  rcases mutualAction with rfl | rfl <;> cases violation <;> cases crime <;> rfl
+
+example (action : Action) (mutualAction : action = .cooperate ∨ action = .constrain)
+    (caseFact : FactStatus) (facts : OrgType → OrgType → Action → FactStatus) :
+    criminalPerformance peopleCourtType peopleProcuratorateType action caseFact facts =
+      if caseFact == .established then
+        (facts peopleCourtType peopleProcuratorateType action).and
+          (facts peopleProcuratorateType peopleCourtType action)
+      else .undetermined := by
+  rcases mutualAction with rfl | rfl <;> cases caseFact <;> rfl
 
 example : criminalCoordination peopleCourtType peopleProcuratorateType .constrain .established = .established ∧
     criminalCoordination peopleCourtType supervisionType .cooperate .established = .undetermined ∧

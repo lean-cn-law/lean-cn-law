@@ -78,6 +78,10 @@ def all : List FactStatus → FactStatus
   | [] => .established
   | x :: xs => and x (all xs)
 
+/-- An established conjunct supplies no additional factual evidence or restriction. -/
+theorem established_and (a : FactStatus) : and .established a = a := by
+  cases a <;> rfl
+
 theorem and_eq_established_iff (a b : FactStatus) :
     and a b = .established ↔ a = .established ∧ b = .established := by
   cases a <;> cases b <;> decide

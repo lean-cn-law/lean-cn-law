@@ -1,6 +1,7 @@
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Shared.OpenEnumeration
+import CnLaw.Semantics.Shared.QuantityCriteria
 
 /-!
 # 民族自治地方的组织、语言文字与扶助义务（第120—122条）
@@ -304,22 +305,44 @@ example (means : SupportMeans) (basis : Option FactStatus)
       return area ++ source ++ scale
     auditModelOmissions := true }
 
+/-- “大量”使用公共开放数量条件，具体判断来自本条适用解释及事实。
+既不把任意正数当大量，也不借他次人数的认定或别的计数口径补证。 -/
+@[legal_model] def trainingScaleCriterion : LegalModel
+    (CnLaw.Semantics.ComparisonConditions.QuantityCriterion (Option CnLaw.Semantics.ComparisonConditions.QuantityFinding)) :=
+  ⟨trainingRequirements.reading,
+    .qualitative .count ⟨"从当地民族中培养的本条人才", "按适用培养安排及人才范围计人数"⟩
+      CnLaw.Semantics.ComparisonConditions.reportedQuantity⟩
+
 /-- 职类识别不能代替受助地域、民族来源或“大量”的认定。
-核验的是本款这些明列要素；不据此授予个体任职资格或指定培养人数。 -/
+数量及外部认定必须使用本条口径；未提供认定或口径不符时保持未决。
+本函数不授予个体任职资格，也不认定培养措施的其他法律条件均已满足。 -/
 @[legal_model] def trainingElementsSatisfied (role : Trainee)
-    (stateAssistance autonomousArea localEthnicSource substantialScale : FactStatus) : FactStatus :=
+    (sample : CnLaw.Semantics.ComparisonConditions.QuantitySample)
+    (stateAssistance autonomousArea localEthnicSource : FactStatus)
+    (finding : Option CnLaw.Semantics.ComparisonConditions.QuantityFinding) : FactStatus :=
   FactStatus.all [.ofBool (traineesBinding.expected.contains role),stateAssistance,
-    autonomousArea,localEthnicSource,substantialScale]
+    autonomousArea,localEthnicSource,
+    CnLaw.Semantics.ComparisonConditions.assessQuantity (some trainingScaleCriterion.expected) sample finding]
 
 @[legal_model] def trainingElementsBinding :
-    LegalModel (Trainee → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
+    LegalModel (Trainee → CnLaw.Semantics.ComparisonConditions.QuantitySample →
+      FactStatus → FactStatus → FactStatus → Option CnLaw.Semantics.ComparisonConditions.QuantityFinding → FactStatus) :=
   ⟨trainingRequirements.reading,trainingElementsSatisfied⟩
 
-/-- 对三类人才和全部三态证据作同一项一般检查；来源或数量标准缺证不能
-因为职类已经识别而自动成立。两类缺证与已经核定不符合分别保留。 -/
-example (role : Trainee) (state area origin scale : FactStatus) :
-    trainingElementsSatisfied role state area origin scale = FactStatus.all [state,area,origin,scale] := by
-  cases role <;> cases state <;> cases area <;> cases origin <;> cases scale <;> decide
+/-- 同一计数口径下，一项一般性质联合验证来源及针对本次人数的认定。
+没有为“大量”写固定阈值；数量判断由公共机制处理。 -/
+example (role : Trainee) (amount : Nat) (caseKey : String) (state area origin : FactStatus)
+    (finding : Option CnLaw.Semantics.ComparisonConditions.QuantityFinding) :
+    trainingElementsSatisfied role ⟨amount,.count,trainingScaleCriterion.expected.basis,caseKey⟩ state area origin finding =
+      FactStatus.all [state,area,origin,CnLaw.Semantics.ComparisonConditions.reportedQuantity ⟨amount,.count,trainingScaleCriterion.expected.basis,caseKey⟩ finding] := by
+  have member : traineesBinding.expected.contains role = true := by cases role <;> decide
+  unfold trainingElementsSatisfied
+  rw [member]
+  dsimp only [trainingScaleCriterion,CnLaw.Semantics.ComparisonConditions.QuantityCriterion.basis]
+  rw [CnLaw.Semantics.ComparisonConditions.assessQuantity_qualitative]
+  change FactStatus.and .established
+    (FactStatus.all [state,area,origin,CnLaw.Semantics.ComparisonConditions.reportedQuantity ⟨amount,.count,trainingScaleCriterion.expected.basis,caseKey⟩ finding]) = _
+  exact FactStatus.established_and _
 
 example : publicSecurityAuthorization .autonomousCounty localGovernmentType .established .established
       .established none .established = .undetermined ∧
