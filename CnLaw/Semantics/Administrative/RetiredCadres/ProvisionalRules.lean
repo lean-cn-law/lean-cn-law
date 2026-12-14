@@ -38,7 +38,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
 /-! ## 一、全国人大常委会决议本体（1980-09-29，cn_04_003） -/
 
 @[legal_source] def resolutionSource : SourceText where
-  provision := ⟨.registered "cn_04_003", "1980-09-29", ⟨0, 0⟩, "body"⟩
+  provision := ⟨.registered "cn_04_003", "1980-09-29", ArticleId.body, "body"⟩
   quotation := "第五届全国人民代表大会常务委员会第十六次会议决定：批准《国务院关于老干部离职休养的暂行规定》，由国务院公布施行。"
 
 /-- 决议本体明列的两类行为机关。 -/
@@ -119,15 +119,15 @@ example : resolutionAuthority .npcscFifthSixteenth .approveRegulation = true ∧
 /-! ## 二、适用范围（第十一条）与离休条件、退休改离休（第一条） -/
 
 @[legal_source] def art11Source : SourceText where
-  provision := ⟨.pending "sc_1980_retired_cadres_provisional" "国务院关于老干部离职休养的暂行规定", "1980-10-07", ⟨11, 0⟩, "1"⟩
+  provision := ⟨.pending "sc_1980_retired_cadres_provisional" "国务院关于老干部离职休养的暂行规定", "1980-10-07", 11, "1"⟩
   quotation := "第十一条　本规定自颁发之月起实行，适用于党政机关、人民团体和全民所有制企业、事业单位的干部，以及因工作需要由组织委派到集体所有制企业、事业单位工作的国家干部。过去有关规定与本规定不一致的，以本规定为准。"
 
 @[legal_source] def art1p1Source : SourceText where
-  provision := ⟨.pending "sc_1980_retired_cadres_provisional" "国务院关于老干部离职休养的暂行规定", "1980-10-07", ⟨1, 0⟩, "1"⟩
+  provision := ⟨.pending "sc_1980_retired_cadres_provisional" "国务院关于老干部离职休养的暂行规定", "1980-10-07", 1, "1"⟩
   quotation := "第一条　第一、二次国内革命战争时期参加革命工作的干部，抗日战争时期参加革命工作的副县长及相当职务或行政十八级以上的干部，建国以前参加革命工作的行政公署副专员及相当职务或行政十四级以上的干部，年老体弱、不能坚持正常工作的，应当离休。"
 
 @[legal_source] def art1p2Source : SourceText where
-  provision := ⟨.pending "sc_1980_retired_cadres_provisional" "国务院关于老干部离职休养的暂行规定", "1980-10-07", ⟨1, 0⟩, "2"⟩
+  provision := ⟨.pending "sc_1980_retired_cadres_provisional" "国务院关于老干部离职休养的暂行规定", "1980-10-07", 1, "2"⟩
   quotation := "已经退休的干部，符合上述规定的应当改为离休。"
 
 /-- 第十一条明列的四类单位性质。 -/
@@ -363,7 +363,7 @@ example : shouldConvertRetiredToLixiu .established .stateOwnedUnit .negated .ant
 /-! ## 三、离休审批程序（第二条） -/
 
 @[legal_source] def art2Source : SourceText where
-  provision := ⟨.pending "sc_1980_retired_cadres_provisional" "国务院关于老干部离职休养的暂行规定", "1980-10-07", ⟨2, 0⟩, "1"⟩
+  provision := ⟨.pending "sc_1980_retired_cadres_provisional" "国务院关于老干部离职休养的暂行规定", "1980-10-07", 2, "1"⟩
   quotation := "第二条　干部离休，由所在单位按照干部管理权限，报任免机关批准。"
 
 def art2Reading : Interpretation.Reading SourceText where
@@ -395,15 +395,15 @@ example : lixiuApprovalSatisfied .established .negated = .negated ∧
 /-! ## 四、安置方式、管理主体与高原回内地/京津沪规范张力（第三条、第四条） -/
 
 @[legal_source] def art3p1Source : SourceText where
-  provision := ⟨.pending "sc_1980_retired_cadres_provisional" "国务院关于老干部离职休养的暂行规定", "1980-10-07", ⟨3, 0⟩, "1"⟩
+  provision := ⟨.pending "sc_1980_retired_cadres_provisional" "国务院关于老干部离职休养的暂行规定", "1980-10-07", 3, "1"⟩
   quotation := "第三条　离休干部一般可就地分散安置，也可在本人原籍或配偶所在地安置。国家鼓励离休干部到农村或中小城镇安家落户。"
 
 @[legal_source] def art3p2Source : SourceText where
-  provision := ⟨.pending "sc_1980_retired_cadres_provisional" "国务院关于老干部离职休养的暂行规定", "1980-10-07", ⟨3, 0⟩, "2"⟩
+  provision := ⟨.pending "sc_1980_retired_cadres_provisional" "国务院关于老干部离职休养的暂行规定", "1980-10-07", 3, "2"⟩
   quotation := "跨省安置的，由两省协商解决。对要求到北京、天津、上海安置的，要从严控制。在青藏等高原地区工作的内地干部离休后要求回内地安置的，有关省、自治区、直辖市应当予以安置。"
 
 @[legal_source] def art4Source : SourceText where
-  provision := ⟨.pending "sc_1980_retired_cadres_provisional" "国务院关于老干部离职休养的暂行规定", "1980-10-07", ⟨4, 0⟩, "1"⟩
+  provision := ⟨.pending "sc_1980_retired_cadres_provisional" "国务院关于老干部离职休养的暂行规定", "1980-10-07", 4, "1"⟩
   quotation := "第四条　对离休干部的管理，就地安置的，由原单位负责；易地安置的(包括军队已转地方的)，由接受地区的干部、人事部门负责，必要时可建立小型干部休养所。"
 
 /-- 第三条、第四条区分的三类安置模式（就地安置、省内易地安置、跨省安置）。 -/
@@ -537,7 +537,7 @@ example : requiresTwoProvinceConsultation .crossProvinceRelocation = true ∧
 /-! ## 五、因公致残护理费上限（第五条第二款） -/
 
 @[legal_source] def art5p2Source : SourceText where
-  provision := ⟨.pending "sc_1980_retired_cadres_provisional" "国务院关于老干部离职休养的暂行规定", "1980-10-07", ⟨5, 0⟩, "2"⟩
+  provision := ⟨.pending "sc_1980_retired_cadres_provisional" "国务院关于老干部离职休养的暂行规定", "1980-10-07", 5, "2"⟩
   quotation := "因公致残饮食起居需要人扶助的离休干部，一般可发给不超过当地普通机械行业二级工标准工资的护理费。由于瘫痪等原因，生活长期完全不能自理的，可酌情发给护理费。需要购置病残工具而本人有困难的，可酌情补助。"
 
 def art5p2Reading : Interpretation.Reading SourceText where
@@ -580,15 +580,15 @@ example : workInjuryNursingFeeWithinCap .established 4200 4200 = .established �
 /-! ## 六、经费渠道、易地安置补助费与探亲往返车船费（第六条） -/
 
 @[legal_source] def art6p1Source : SourceText where
-  provision := ⟨.pending "sc_1980_retired_cadres_provisional" "国务院关于老干部离职休养的暂行规定", "1980-10-07", ⟨6, 0⟩, "1"⟩
+  provision := ⟨.pending "sc_1980_retired_cadres_provisional" "国务院关于老干部离职休养的暂行规定", "1980-10-07", 6, "1"⟩
   quotation := "第六条　离休干部单列编制。离休干部需要的各项经费，由原单位支付。跨省安置的，由原单位拨交接受地区的干部、人事部门掌握支付，医疗费用由原单位负责报销；过去已由接受地区负责支付的，应当由接受地区干部、人事部门列预算支付。"
 
 @[legal_source] def art6p2Source : SourceText where
-  provision := ⟨.pending "sc_1980_retired_cadres_provisional" "国务院关于老干部离职休养的暂行规定", "1980-10-07", ⟨6, 0⟩, "2"⟩
+  provision := ⟨.pending "sc_1980_retired_cadres_provisional" "国务院关于老干部离职休养的暂行规定", "1980-10-07", 6, "2"⟩
   quotation := "离休干部易地安置的，由原工作单位一次发给安置补助费一百五十元，安置到农村生产队的，发给三百元。离休干部本人及其供养的直系亲属，前往安置地点的车船费、旅馆费、行李搬运费和途中伙食补助费，都按在职干部差旅费的规定报销。"
 
 @[legal_source] def art6p3Source : SourceText where
-  provision := ⟨.pending "sc_1980_retired_cadres_provisional" "国务院关于老干部离职休养的暂行规定", "1980-10-07", ⟨6, 0⟩, "3"⟩
+  provision := ⟨.pending "sc_1980_retired_cadres_provisional" "国务院关于老干部离职休养的暂行规定", "1980-10-07", 6, "3"⟩
   quotation := "干部离休后，继续享受国家规定的探亲待遇，另外本人可报销一次探视父母、子女或回原籍的往返车船费。"
 
 /-- 第六条第一款明列的三类常规经费支付渠道。 -/
