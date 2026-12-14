@@ -28,11 +28,11 @@ open CnLaw CnLaw.Organization
 /-! ## 一、第24条第1款与第28条：许可义务与农户两项豁免 -/
 
 @[legal_source] def art24p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_037", "2022-10-30", ⟨24, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_037", "2022-10-30", 24, "1"⟩
   quotation := "从事种畜禽生产经营或者生产经营商品代仔畜、雏禽的单位、个人，应当取得种畜禽生产经营许可证。"
 
 @[legal_source] def art28 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_037", "2022-10-30", ⟨28, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_037", "2022-10-30", 28, "1"⟩
   quotation := "农户饲养的种畜禽用于自繁自养和有少量剩余仔畜、雏禽出售的，农户饲养种公畜进行互助配种的，不需要办理种畜禽生产经营许可证。"
 
 /-- 第24条第1款明列的两类须取得种畜禽生产经营许可证的经营活动范围。 -/
@@ -151,11 +151,11 @@ theorem unresolved_exemption_stays_undetermined (s m : FactStatus)
 /-! ## 二、第26条第1、2款：分级发证机关与 60 个工作日法定审查期限 -/
 
 @[legal_source] def art26p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_037", "2022-10-30", ⟨26, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_037", "2022-10-30", 26, "1"⟩
   quotation := "申请取得生产家畜卵子、精液、胚胎等遗传材料的生产经营许可证，应当向省、自治区、直辖市人民政府农业农村主管部门提出申请。受理申请的农业农村主管部门应当自收到申请之日起六十个工作日内依法决定是否发放生产经营许可证。"
 
 @[legal_source] def art26p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_037", "2022-10-30", ⟨26, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_05_037", "2022-10-30", 26, "2"⟩
   quotation := "其他种畜禽的生产经营许可证由县级以上地方人民政府农业农村主管部门审核发放。"
 
 /-- 第26条第1、2款字面区分的两类许可对象。
@@ -265,11 +265,11 @@ theorem decisionDeadline_otherBreedingStock_unspecified (d : Nat) :
 /-! ## 三、第27条第2款与第82条：许可证违法分流与 3 万元双档罚款 -/
 
 @[legal_source] def art27p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_037", "2022-10-30", ⟨27, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_05_037", "2022-10-30", 27, "2"⟩
   quotation := "禁止无种畜禽生产经营许可证或者违反种畜禽生产经营许可证的规定生产经营种畜禽或者商品代仔畜、雏禽。禁止伪造、变造、转让、租借种畜禽生产经营许可证。"
 
 @[legal_source] def art82 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_037", "2022-10-30", ⟨82, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_037", "2022-10-30", 82, "1"⟩
   quotation := "违反本法规定，无种畜禽生产经营许可证或者违反种畜禽生产经营许可证规定生产经营，或者伪造、变造、转让、租借种畜禽生产经营许可证的，由县级以上地方人民政府农业农村主管部门责令停止违法行为，收缴伪造、变造的种畜禽生产经营许可证，没收种畜禽、商品代仔畜、雏禽和违法所得；违法所得在三万元以上的，并处违法所得一倍以上三倍以下罚款；没有违法所得或者违法所得不足三万元的，并处三千元以上三万元以下罚款。违反种畜禽生产经营许可证的规定生产经营或者转让、租借种畜禽生产经营许可证，情节严重的，并处吊销种畜禽生产经营许可证。"
 
 /-- 第27条第2款与第82条明列的六类种畜禽生产经营许可证违法行为。 -/
@@ -478,11 +478,11 @@ theorem art82Fine_threshold_jump :
 /-! ## 四、第31条与第85条：销售种畜禽六项禁令分流与 5 万元双档罚则 -/
 
 @[legal_source] def art31 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_037", "2022-10-30", ⟨31, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_037", "2022-10-30", 31, "1"⟩
   quotation := "销售种畜禽，不得有下列行为：（一）以其他畜禽品种、配套系冒充所销售的种畜禽品种、配套系；（二）以低代别种畜禽冒充高代别种畜禽；（三）以不符合种用标准的畜禽冒充种畜禽；（四）销售未经批准进口的种畜禽；（五）销售未附具本法第三十条规定的种畜禽合格证明、检疫证明的种畜禽或者未附具家畜系谱的种畜；（六）销售未经审定或者鉴定的种畜禽品种、配套系。"
 
 @[legal_source] def art85 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_037", "2022-10-30", ⟨85, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_05_037", "2022-10-30", 85, "1"⟩
   quotation := "销售种畜禽有本法第三十一条第一项至第四项违法行为之一的，由县级以上地方人民政府农业农村主管部门和市场监督管理部门按照职责分工责令停止销售，没收违法销售的（种）畜禽和违法所得；违法所得在五万元以上的，并处违法所得一倍以上五倍以下罚款；没有违法所得或者违法所得不足五万元的，并处五千元以上五万元以下罚款；情节严重的，并处吊销种畜禽生产经营许可证或者营业执照。"
 
 /-- 第31条明列的六项销售种畜禽禁止行为。 -/
