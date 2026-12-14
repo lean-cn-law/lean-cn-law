@@ -61,7 +61,7 @@ attribute [legal_auxiliary "非本款明列的无权批准机关，仅用于表�
   FactStatus.all [competent, reportedLevelByLevel, approved]
 
 @[legal_source] def sourceArt23p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_061", "2017-01-01", ⟨23, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_061", "2017-01-01", 23, "2"⟩
   quotation := "国防交通工程设施需要改变用途或者作报废处理的，由国防交通工程设施管理单位逐级上报国家国防交通主管机构或者其授权的国防交通主管机构批准。"
 
 @[legal_model] def facilityDisposalBinding :
@@ -108,7 +108,7 @@ theorem facility_disposal_other_agency_negated (reported approved : FactStatus) 
   decide (marketPriceCents ≤ paidCents)
 
 @[legal_source] def sourceArt39p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_061", "2017-01-01", ⟨39, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_061", "2017-01-01", 39, "1"⟩
   quotation := "公民和组织完成国防运输任务所发生的费用，由使用单位按照不低于市场价格的原则支付。具体办法由国务院财政部门、交通主管部门和中央军事委员会后勤保障部规定。"
 
 @[legal_model] def transportFeeBinding : LegalModel (Nat → Nat → Bool) :=
@@ -146,7 +146,7 @@ theorem transport_fee_below_market_noncompliant (marketPriceCents : Nat) (h : 0 
   FactStatus.all [landAuthorityApproved, planningAuthorityApproved, defenseTransportApproved]
 
 @[legal_source] def sourceArt45p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_061", "2017-01-01", ⟨45, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_061", "2017-01-01", 45, "2"⟩
   quotation := "未经县级以上人民政府国土资源主管部门、城乡规划主管部门和国防交通主管机构批准，任何组织和个人不得占用作为国防交通控制范围的土地。"
 
 @[legal_model] def controlZoneOccupationBinding :
@@ -197,19 +197,19 @@ attribute [legal_auxiliary "非本款明列的无权批准机关（如设区的�
   | _, _ => false
 
 @[legal_source] def sourceArt53p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_061", "2017-01-01", ⟨53, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_061", "2017-01-01", 53, "1"⟩
   quotation := "战时和平时特殊情况下执行交通防护和抢修、抢建任务，或者组织重大军事演习，抢险救灾以及国防交通专业保障队伍训练、演练等需要的，可以调用国防交通储备物资。"
 
 @[legal_source] def sourceArt53p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_061", "2017-01-01", ⟨53, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_061", "2017-01-01", 53, "2"⟩
   quotation := "调用中央储备的国防交通物资，由国家国防交通主管机构批准；调用地方储备的国防交通物资，由省、自治区、直辖市人民政府国防交通主管机构批准。"
 
 @[legal_source] def sourceArt53p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_061", "2017-01-01", ⟨53, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_04_061", "2017-01-01", 53, "3"⟩
   quotation := "国防交通储备物资储存管理单位，应当严格执行储备物资调用指令，不得拒绝或者拖延。"
 
 @[legal_source] def sourceArt53p4 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_061", "2017-01-01", ⟨53, 0⟩, "4"⟩
+  provision := ⟨.registered "cn_04_061", "2017-01-01", 53, "4"⟩
   quotation := "未经批准，任何组织和个人不得动用国防交通储备物资。"
 
 @[legal_model] def reserveMobilizationBinding :
@@ -304,19 +304,19 @@ theorem reserve_mobilization_cross_tier_and_lower_barred :
   FactStatus.and hasCause lostReserveValue
 
 @[legal_source] def sourceArt54p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_061", "2017-01-01", ⟨54, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_061", "2017-01-01", 54, "1"⟩
   quotation := "国防交通储备物资因产品技术升级、更新换代或者主要技术性能低于使用维护要求，丧失储备价值的，可以改变用途或者作报废处理。"
 
 @[legal_source] def sourceArt54p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_061", "2017-01-01", ⟨54, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_061", "2017-01-01", 54, "2"⟩
   quotation := "中央储备的国防交通物资需要改变用途或者作报废处理的，由国家国防交通主管机构组织技术鉴定并审核后，报国务院财政部门审批。"
 
 @[legal_source] def sourceArt54p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_061", "2017-01-01", ⟨54, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_04_061", "2017-01-01", 54, "3"⟩
   quotation := "地方储备的国防交通物资需要改变用途或者作报废处理的，由省、自治区、直辖市人民政府国防交通主管机构组织技术鉴定并审核后，报本级人民政府财政部门审批。"
 
 @[legal_source] def sourceArt54p4 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_061", "2017-01-01", ⟨54, 0⟩, "4"⟩
+  provision := ⟨.registered "cn_04_061", "2017-01-01", 54, "4"⟩
   quotation := "中央和地方储备的国防交通物资改变用途或者报废获得的收益，应当上缴本级国库，纳入财政预算管理。"
 
 @[legal_model] def reserveDisposalSubstantiveBinding :
@@ -460,11 +460,11 @@ attribute [legal_auxiliary "非本条明列的执法主体，仅用于表示无�
   else decide (illegalGainCents ≤ fineCents ∧ fineCents ≤ 5 * illegalGainCents)
 
 @[legal_source] def sourceArt55p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_061", "2017-01-01", ⟨55, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_061", "2017-01-01", 55, "1"⟩
   quotation := "违反本法规定，有下列行为之一的，由县级以上人民政府交通主管部门或者国防交通主管机构责令限期改正，对负有直接责任的主管人员和其他直接责任人员依法给予处分；有违法所得的，予以没收，并处违法所得一倍以上五倍以下罚款：（一）擅自改变国防交通工程设施用途或者作报废处理的；（二）拒绝或者故意拖延执行国防运输任务的；（三）拒绝或者故意拖延执行重点交通目标抢修、抢建任务的；（四）拒绝或者故意拖延执行国防交通储备物资调用命令的；（五）擅自改变国防交通储备物资用途或者作报废处理的；（六）擅自动用国防交通储备物资的；（七）未按照规定保管、维护国防交通储备物资，造成损坏、丢失的。"
 
 @[legal_source] def sourceArt55p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_061", "2017-01-01", ⟨55, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_061", "2017-01-01", 55, "2"⟩
   quotation := "上述违法行为造成财产损失的，依法承担赔偿责任。"
 
 @[legal_model] def art55EnforcementBinding : LegalModel (EnforcementAgency → Bool → Bool) :=
@@ -619,7 +619,7 @@ attribute [legal_auxiliary "非为国防目的进行的普通民用运输，不�
   else .defenseTransportLaw
 
 @[legal_source] def sourceArt58p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_061", "2017-01-01", ⟨58, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_061", "2017-01-01", 58, "2"⟩
   quotation := "本法所称国防运输，是指政府和军队为国防目的运用军民交通运输资源，运送人员、装备、物资的活动。军队运用自身资源进行的运输活动，按照中央军事委员会有关规定执行。"
 
 @[legal_model] def defenseTransportRegimeBinding :
@@ -674,11 +674,11 @@ attribute [legal_auxiliary "与国防交通无密切关联的信息设施、设�
   else .defenseTransportLaw
 
 @[legal_source] def sourceArt59p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_061", "2017-01-01", ⟨59, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_04_061", "2017-01-01", 59, "1"⟩
   quotation := "与国防交通密切相关的信息设施、设备和专业保障队伍的建设、管理、使用活动，适用本法。"
 
 @[legal_source] def sourceArt59p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_061", "2017-01-01", ⟨59, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_061", "2017-01-01", 59, "2"⟩
   quotation := "国家对信息动员另有规定的，从其规定。"
 
 @[legal_model] def infoFacilityRegimeBinding :
