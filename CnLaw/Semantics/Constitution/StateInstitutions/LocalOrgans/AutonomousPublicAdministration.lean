@@ -86,6 +86,49 @@ open CnLaw.Semantics.OrganizationAuthority
 @[norm_projection] def languageUseHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels languageUseVersions.rules
 
+
+/-- 将语言文字许可的适用前提分开登记。条例适用性不由当地通用事实推出。
+本条真实 Norm 漏抽依自治条例的前提，故该前提仅有法源映射、没有通过的结构化投影。 -/
+@[legal_model, legal_non_action] inductive LanguageUseRequirement where
+  | executingDuty | locallyCommon | atLeastOne | applicableOrdinance
+  deriving DecidableEq
+
+@[legal_model] def languageUseStructuredRequirements : LegalModel (List LanguageUseRequirement) :=
+  ⟨languageUseBinding.reading,[.executingDuty,.locallyCommon,.atLeastOne]⟩
+
+@[legal_model] def languageUseStructuredMapping : LegalModel.EnumerationMapping languageUseStructuredRequirements :=
+  { entries := [("在执行职务的时候",[.executingDuty]),
+    ("使用当地通用的一种或者几种语言文字",[.locallyCommon,.atLeastOne])] }
+
+@[norm_projection] def languageUseStructuredProjection : LegalModel.EnumerationProjection languageUseStructuredRequirements :=
+  { relation := .permission,actor := "民族自治地方的自治机关",prerequisites := ["在执行职务的时候"]
+    auditModelOmissions := true
+    decode := fun text => do
+      let phrase ← text.dropSuffix? "执行职务"
+      let duty ← languageUseStructuredMapping.decode "在执行职务的时候"
+      let languages ← languageUseStructuredMapping.decode phrase.toString
+      return duty ++ languages }
+
+@[legal_model] def languageUseOrdinanceRequirement : LegalModel (List LanguageUseRequirement) :=
+  ⟨languageUseBinding.reading,[.applicableOrdinance]⟩
+
+@[legal_model] def languageUseOrdinanceMapping : LegalModel.EnumerationMapping languageUseOrdinanceRequirement :=
+  { entries := [("依照本民族自治地方自治条例的规定",[.applicableOrdinance])] }
+
+/-- 自治机关的法定类别由第112条统一给出；本条语言许可不能外推到非自治机关。 -/
+@[legal_model] def languageUseActors : LegalModel (List OrgType) :=
+  ⟨languageUseBinding.reading,autonomousOrganTypes .autonomousRegion⟩
+
+@[legal_model] def languageUseActorsMapping : LegalModel.EnumerationMapping languageUseActors :=
+  { entries := [("民族自治地方的自治机关",[localCongressType,localGovernmentType])] }
+
+@[legal_model, legal_organization_use] def languageUseActorsRefs : OrganizationReferences languageUseActorsMapping :=
+  ⟨fun org => some (.organizationType org)⟩
+
+@[norm_projection] def languageUseActorsProjection : LegalModel.EnumerationProjection languageUseActors :=
+  { relation := .permission,focus := .subject "使用当地通用的一种或者几种语言文字执行职务"
+    prerequisites := ["在执行职务的时候"],decode := languageUseActorsMapping.decode }
+
 /-! ## 第122条：国家扶助的开放列举与人才培养 -/
 
 @[legal_model, legal_non_action] inductive SupportMeans where
