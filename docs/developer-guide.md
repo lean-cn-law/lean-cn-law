@@ -120,6 +120,11 @@ UTF-8 JSON 输出含查询日期 `as_of` 和稳定排序的 `candidates`。每�
 
 需要同时获取全国效力和地域适用时，向 `evaluateProvisionValidityAndApplicabilityWithOrgCerts` 传入版本内地址 `ProvisionAddr` 和查询日。它在同一天核验证书并解析效力，在 `ProvisionEvaluation.textValidity` 中保留 `ValidityAnswer`（含直接或继承的效力窗口），用同一效力答案计算 `caseApplicability`。全国效力未知、冲突或条文未处于施行状态时，地域结果保留相应状态。地域事实未决或案件日期冲突时，全国效力仍可独立读取。调用者已有独立的例外验证器时，可用 `evaluateProvisionValidityAndApplicability`；既有的两个地域查询入口继续返回 `caseApplicability`。地址只用于查询登记的效力档案。需要验证正文结构和语料摘要时，使用 `resolveValidityWithOrgCerts` 的 `TextPosition` 入口。
 
+
+具名机关应在宪法、组织法或有关设立规范的专题声明，使用 `LegalModel OrgId`（具体身份）或 `LegalModel OrgType`（机关类别）及 `@[legal_model, legal_organization]` 标记的 `Organization.IdentityNames`。后者只登记已绑定版本的原文名称或明确同义称谓，不将机关类别、简称、隶属或名称相同当作具体授权。例：[国家机关身份](../CnLaw/Semantics/Constitution/StateInstitutions/Organizations.lean)从第57、85、93、124、129、132、135、137条取得身份与名称，其他专题调用该已有定义；[解释权限](../CnLaw/Semantics/Constitutional/Legislation/InterpretiveCompetence.lean)依据2023年立法法第48、119条分别提供常委会、两高的解释规则。内核 `InterpretiveAuthority.authorize` 需显式传入适用的 `CompetencePolicy`，没有对应事项的证据保持待核。
+
+新增或修改文件的增量门禁从编译的声明核验原始 `OrgId.mk`、`OrgType.mk` 及直接身份常量的名称绑定、已登记键是否有冲突；不是按中文名称匹配。既有存量按修改迁移。模型参数中的实际机关身份仍是外部事实，不应事先虚构常量。只有主法源确实以该机关为规范主体时，`IdentityNames.sourceSubject := true` 才请求生成独立主体名称对照；被设立或列举的机关可能是规范对象，不应据此要求抽取主体字段相同。对照只核正确版本、完整引句和主体词语，不代替完整权限核验。任意自造类型的法律含义仍需复核，门禁不能自动理解所有 Lean 程序。
+
 ### 通用法律公历、法定期间与时效／除斥期间内核（Issue #1295）
 
 通用内核 [`CnLaw/Kernel/TimePeriod.lean`](../CnLaw/Kernel/TimePeriod.lean)（仅导入 `CnLaw.Kernel.DatedReference`，零外部依赖）提供三组可复用原语：
