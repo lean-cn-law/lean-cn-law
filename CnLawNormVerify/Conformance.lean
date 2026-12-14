@@ -521,12 +521,54 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
       if modules.contains m then
         incomplete := incomplete.insert m ((incomplete.getD m #[]).push
           s!"{decl}: review projection must name a complete model in the same topic")
+  -- Identity maps are proof-indexed by the exact bound organization model;
+  -- a second spelling, an unbound ID, or a raw literal in a consumer is not a
+  -- substitute for importing the owning definition. Identity is not authorization.
+  let mut organizationModels : Std.HashSet Name := {}
+  let mut organizationDefinitions : Std.HashSet Name := {}
+  let mut organizationKeys : Std.HashMap (Name × String) Name := {}
+  for i in [:env.header.moduleNames.size] do
+    let m := env.header.moduleNames[i]!.toString
+    if !ordinary m then continue
+    for decl in organizationTag.ext.getModuleEntries env i do
+      let mappingType ← Meta.whnf (← getConstInfo decl).type
+      let target := mappingType.getAppArgs.back?.bind Expr.constName?
+      let category := mappingType.getAppArgs[0]?.bind Expr.constName?
+      if let some n := target then
+        if let some kind := category then
+          if roots.contains n && moduleOf env n == m &&
+             (kind == ``CnLaw.Organization.OrgId || kind == ``CnLaw.Organization.OrgType) then
+            let termsPresent ← Meta.evalExpr Bool (mkConst ``Bool)
+              (← Meta.mkAppM ``CnLaw.Organization.IdentityNames.sourceTermsPresent #[mkConst decl])
+            if termsPresent then
+              let expected ← Meta.mkAppM ``LegalModel.expected #[mkConst n]
+              let key ← Meta.evalExpr String (mkConst ``String)
+                (← Meta.mkAppM (if kind == ``CnLaw.Organization.OrgId then
+                  ``CnLaw.Organization.OrgId.key else ``CnLaw.Organization.OrgType.key) #[expected])
+              let meaningRefs ← modelMeaningReferences (← getConstInfo n)
+              let defs := meaningRefs.filter fun d =>
+                (env.find? d).any (fun info => info.type.isConstOf kind)
+              let owner := defs[0]?.getD n
+              let conflict := (organizationKeys.get? (kind,key)).any (· != owner)
+              if !key.isEmpty && defs.size ≤ 1 && !conflict then
+                organizationKeys := organizationKeys.insert (kind,key) owner
+                organizationModels := organizationModels.insert n
+                organizationDefinitions := organizationDefinitions.insert owner
+                roots := roots.push decl
+                continue
+      if modules.contains m then
+        incomplete := incomplete.insert m ((incomplete.getD m #[]).push
+          s!"{decl}: organization mapping requires one source-bound identity and nonconflicting canonical name evidence")
   for decl in roots do
     let c ← getConstInfo decl
     let m := moduleOf env decl
     let modelType ← Meta.whnf c.type
     if modules.contains m && modelType.isAppOf ``LegalModel then
       let meaningType ← Meta.whnf modelType.getAppArgs[0]!
+      if (meaningType.isConstOf ``CnLaw.Organization.OrgId ||
+          meaningType.isConstOf ``CnLaw.Organization.OrgType) && !organizationModels.contains decl then
+        validityIncomplete := validityIncomplete.insert m ((validityIncomplete.getD m #[]).push
+          s!"{decl}: missing source-bound legal_organization name mapping")
       if meaningType.isAppOf ``List && !mapped.contains decl then
         incomplete := incomplete.insert m ((incomplete.getD m #[]).push s!"{decl}: missing complete EnumerationMapping")
   let covered := dependencies env roots
@@ -621,6 +663,20 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
           strictErrors := strictErrors.push message
           errors := errors.push message
 
+      let orgRaw := refs.contains ``CnLaw.Organization.OrgId.mk ||
+        refs.contains ``CnLaw.Organization.OrgType.mk
+      if orgRaw && !organizationDefinitions.contains n && !organizationModels.contains n then
+        let message := s!"{n}: raw organization identity/category construction requires its source-bound legal_organization owner"
+        errors := errors.push message
+        strictErrors := strictErrors.push message
+      for dep in refs do
+        if dep != n && ordinary (moduleOf env dep) then
+          if let some info := env.find? dep then
+            if (info.type.isConstOf ``CnLaw.Organization.OrgId || info.type.isConstOf ``CnLaw.Organization.OrgType) &&
+                !organizationDefinitions.contains dep then
+              let message := s!"{n}: organization reference {dep} lacks a source-bound legal_organization owner"
+              errors := errors.push message
+              strictErrors := strictErrors.push message
       -- Public proof statements must depend on an actual bound legal model;
       -- proof-body references alone do not justify a new normative assertion.
       if let .thmInfo _ := c then

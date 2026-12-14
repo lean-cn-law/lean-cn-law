@@ -1,7 +1,7 @@
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Kernel.InterpretiveAuthority
+import CnLaw.Semantics.Constitutional.Legislation.InterpretiveCompetence
 import CnLaw.Semantics.Constitutional.Organization.Authority
 import CnLaw.Semantics.Shared.OpenEnumeration
 
@@ -130,7 +130,7 @@ theorem statutoryInterpretation_iff (f : StandingCommitteeFunction) :
 /-- 把输入解释授权的机关和事项替换为常委会及制定法含义，内核主体能力判定成立；不证明原输入授权有效。 -/
 theorem statutoryInterpretation_competent (a : InterpretiveAuthority.InterpretiveAuthorization) :
     StandingCommitteeFunction.interpretStatute.interpretiveMatter.map (fun m =>
-      InterpretiveAuthority.competentOn { a with issuer := .npcStanding, matter := m }) =
+      InterpretiveAuthority.competentOn CnLaw.Semantics.Constitutional.Legislation.InterpretiveCompetence.competence { a with issuer := .organization npcscIdentity.expected, matter := m }) =
       some .established := rfl
 
 /-! ## 第89条第18项：国务院另外获授的职权 -/

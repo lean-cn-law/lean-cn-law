@@ -297,9 +297,12 @@ def main(argv: list[str] | None = None):
     # Central owners must be visible even if a parallel definition does not
     # import the pre-existing owner. The checked set remains the diff only.
     owners = edition_owner_candidates()
+    organization_owners = {".".join(p.relative_to(ROOT).with_suffix("").parts)
+                           for p in (ROOT / "CnLaw/Semantics").rglob("*.lean")
+                           if "legal_organization" in p.read_text(encoding="utf-8")}
     changed_owners = changed_edition_candidates(modules, owners, args.base)
     structural_imports, structures, complete_sources = structural_snapshot_inputs()
-    imports = sorted(set(modules) | owners | edition_reverse_dependents(changed_owners) | set(structural_imports))
+    imports = sorted(set(modules) | owners | organization_owners | edition_reverse_dependents(changed_owners) | set(structural_imports))
     for batch in module_build_batches(imports):
         subprocess.run(["lake", "build", "CnLawNormVerify.Conformance", *batch],
                        cwd=ROOT, check=True)

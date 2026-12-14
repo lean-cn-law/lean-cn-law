@@ -1,5 +1,6 @@
 import CnLaw.Kernel.LegalModel
 import CnLaw.Kernel.TemporalValidity
+import CnLaw.Kernel.OrganizationIdentity
 import Lean
 
 /-! 模型作者声明的法源绑定属性。仅标记已有类型化绑定，不加载抽取数据。 -/
@@ -24,6 +25,14 @@ initialize modelTag : TagAttribute ←
     let info ← getConstInfo decl
     unless (match info with | .defnInfo _ | .inductInfo _ => true | _ => false) do
       throwError "@[legal_model] requires a model definition or inductive model type: {decl}"
+
+/-- 机关身份或类别的法源名称映射。发现器加载所有标记的候选，
+实际归属与引用由编译后的类型和模型判断核对。 -/
+initialize organizationTag : TagAttribute ←
+  registerTagAttribute `legal_organization "标记具体机关或机关类别的名称映射" fun decl => do
+    let info ← getConstInfo decl
+    unless info.type.isAppOf ``CnLaw.Organization.IdentityNames do
+      throwError "@[legal_organization] requires an IdentityNames declaration: {decl}"
 
 /-- 作者声明明列归纳类型是法律行为类别，用于共享动作适配核验。 -/
 initialize actionTypeTag : TagAttribute ←
