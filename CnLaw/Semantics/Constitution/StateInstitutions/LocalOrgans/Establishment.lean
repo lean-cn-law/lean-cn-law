@@ -116,7 +116,7 @@ def localOrganizationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.Sour
      scopeNote := "不推定其他法律事项。" }, ([Organ.congress,.government].flatMap (fun o => (statutoryMatters o).map (fun m => (o,m))))⟩
 
 @[legal_model] def ordinaryMattersMapping : CnLaw.LegalModel.EnumerationMapping ordinaryStatutoryMatters :=
-  { entries := [("地方各级人民代表大会和地方各级人民政府的组织",[(.congress,.organization),(.government,.organization)])] }
+  { entries := [("地方各级人民代表大会和地方各级人民政府的组织由法律规定",[(.congress,.organization),(.government,.organization)])] }
 
 @[legal_model] def autonomousStatutoryMatters : CnLaw.LegalModel (List (Organ × Matter)) :=
   ⟨{ source := autonomousEstablishmentPairs.reading.source, methods := [.literal]
@@ -124,7 +124,7 @@ def localOrganizationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.Sour
      scopeNote := "不推定具体制度内容。" }, ((statutoryMatters .autonomousOrgan).map (fun m => (.autonomousOrgan,m)))⟩
 
 @[legal_model] def autonomousMattersMapping : CnLaw.LegalModel.EnumerationMapping autonomousStatutoryMatters :=
-  { entries := [("自治机关的组织和工作",[(.autonomousOrgan,.organization),(.autonomousOrgan,.work)])] }
+  { entries := [("自治机关的组织和工作根据宪法",[(.autonomousOrgan,.organization),(.autonomousOrgan,.work)])] }
 
 @[legal_model] def autonomousPrincipleSectionBinding : CnLaw.LegalModel (List Nat) :=
   ⟨{ source := autonomousEstablishmentPairs.reading.source, methods := [.literal]
@@ -132,8 +132,63 @@ def localOrganizationReading : CnLaw.Interpretation.Reading CnLaw.LawSource.Sour
      scopeNote := "仅表示所引节号，不推定权限。" }, autonomousPrincipleSections⟩
 
 @[legal_model] def autonomousPrincipleSectionMapping : CnLaw.LegalModel.EnumerationMapping autonomousPrincipleSectionBinding :=
-  { entries := [("第三章第五节、第六节",[5,6])] }
+  { entries := [("第三章第五节、第六节规定的基本原则由法律规定",[5,6])] }
 
+
+/-! ## 第95条真实抽取的单位、机关和法定事项 -/
+open CnLaw.LegalModel
+
+/-- 设立要求按八种单位和人大、政府的配对核对。
+本投影核验明列单位以及实际事项「设立人民代表大会和人民政府」；
+个案组织存在与否不由此推出。 -/
+@[legal_model] def ordinaryEstablishmentUnits : CnLaw.LegalModel (List Unit) :=
+  ⟨ordinaryEstablishmentPairs.reading,unitsInFirstParagraph.filter (fun u =>
+    requiredByArt95 u .congress && requiredByArt95 u .government)⟩
+
+@[legal_model] def ordinaryEstablishmentUnitMapping : EnumerationMapping ordinaryEstablishmentUnits :=
+  { entries := [("省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府",
+    [.province,.municipality,.county,.city,.municipalDistrict,.township,.ethnicTownship,.town])] }
+
+@[norm_projection] def ordinaryEstablishmentProjection : EnumerationProjection ordinaryEstablishmentUnits :=
+  { relation := .other,focus := .subject "设立人民代表大会和人民政府",prerequisites := []
+    decode := fun text => ordinaryEstablishmentUnitMapping.decode (text ++ "设立人民代表大会和人民政府")
+    auditModelOmissions := true }
+
+/-- 第二款的两种机关组织事项；不把「工作」加到本款。 -/
+@[norm_projection] def ordinaryStatutoryMattersProjection : EnumerationProjection ordinaryStatutoryMatters :=
+  { relation := .other,actor := "地方各级人民代表大会和地方各级人民政府",prerequisites := []
+    decode := fun text => do
+      let stem ← text.dropSuffix? "由法律规定"
+      ordinaryMattersMapping.decode ("地方各级人民代表大会和地方各级人民政府的" ++ stem.toString ++ "由法律规定")
+    auditModelOmissions := true }
+
+/-- 第三款同时含三种自治单位和组织、工作法定事项的指引；
+真实抽取把两句合并为一个记录，不能只用机关主体冒充后一分句。 -/
+@[legal_model] def autonomousEstablishmentUnits : CnLaw.LegalModel (List Unit) :=
+  ⟨autonomousEstablishmentPairs.reading,autonomousUnits.filter (fun u => requiredByArt95 u .autonomousOrgan)⟩
+
+@[legal_model] def autonomousEstablishmentUnitMapping : EnumerationMapping autonomousEstablishmentUnits :=
+  { entries := [("自治区、自治州、自治县设立自治机关",[.autonomousRegion,.autonomousPrefecture,.autonomousCounty])] }
+
+@[norm_projection] def autonomousEstablishmentProjection : EnumerationProjection autonomousEstablishmentUnits :=
+  { relation := .other,focus := .subject "设立自治机关；自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定"
+    prerequisites := [],decode := fun text => autonomousEstablishmentUnitMapping.decode (text ++ "设立自治机关")
+    auditModelOmissions := true }
+
+@[norm_projection] def autonomousStatutoryMattersProjection : EnumerationProjection autonomousStatutoryMatters :=
+  { relation := .other,actor := "自治区、自治州、自治县",prerequisites := []
+    decode := fun text => do
+      let [_, matter] := text.splitOn "；" | none
+      let body ← matter.dropSuffix? "根据宪法第三章第五节、第六节规定的基本原则由法律规定"
+      autonomousMattersMapping.decode (body.toString ++ "根据宪法"),auditModelOmissions := true }
+
+@[norm_projection] def autonomousPrincipleSectionsProjection : EnumerationProjection autonomousPrincipleSectionBinding :=
+  { relation := .other,actor := "自治区、自治州、自治县",prerequisites := []
+    decode := fun text => do
+      let phrase ← text.dropPrefix? "设立自治机关；自治机关的组织和工作根据宪法"
+      let phrase ← phrase.toString.dropSuffix? "规定的基本原则由法律规定"
+      autonomousPrincipleSectionMapping.decode (phrase.toString ++ "规定的基本原则由法律规定")
+    auditModelOmissions := true }
 
 /-! ### 模型回归 -/
 

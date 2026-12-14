@@ -70,7 +70,7 @@ def indirectElectionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.Sourc
   ⟨indirectElectionReading, indirectDistricts⟩
 
 @[legal_model] def indirectElectionMapping : CnLaw.LegalModel.EnumerationMapping indirectElectionScope :=
-  { entries := [("省",[.province]), ("直辖市",[.municipality]), ("设区的市",[.dividedCity])] }
+  { entries := [("省",[.province]), ("直辖市",[.municipality]), ("设区的市的人民代表大会代表由下一级的人民代表大会选举",[.dividedCity])] }
 
 
 def directElectionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
@@ -83,8 +83,22 @@ def directElectionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceT
   ⟨directElectionReading, directDistricts⟩
 
 @[legal_model] def directElectionMapping : CnLaw.LegalModel.EnumerationMapping directElectionScope :=
-  { entries := [("县",[.county]), ("不设区的市",[.undividedCity]), ("市辖区",[.municipalDistrict]), ("乡",[.township]), ("民族乡",[.ethnicTownship]), ("镇",[.town])] }
+  { entries := [("县",[.county]), ("不设区的市",[.undividedCity]), ("市辖区",[.municipalDistrict]), ("乡",[.township]), ("民族乡",[.ethnicTownship]), ("镇的人民代表大会代表由选民直接选举",[.town])] }
 
+
+/-- 真实抽取分别给出两段选举主体及选举方式。明确主体中的行政层级；
+相同「市」字不把设区与不设区合并。 -/
+@[norm_projection] def indirectElectionProjection : CnLaw.LegalModel.EnumerationProjection indirectElectionScope :=
+  { relation := .procedure,focus := .subject "由下一级的人民代表大会选举",prerequisites := []
+    decode := fun text =>
+      CnLaw.LegalModel.decodeCoveredClauses "、" indirectElectionMapping.decode (text ++ "由下一级的人民代表大会选举")
+    auditModelOmissions := true }
+
+@[norm_projection] def directElectionProjection : CnLaw.LegalModel.EnumerationProjection directElectionScope :=
+  { relation := .procedure,focus := .subject "由选民直接选举",prerequisites := []
+    decode := fun text =>
+      CnLaw.LegalModel.decodeCoveredClauses "、" directElectionMapping.decode (text ++ "由选民直接选举")
+    auditModelOmissions := true }
 
 def electionMethodReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := (constitutionFamily.source .amended2018 (.ordinary 97) "1" "省、直辖市、设区的市的人民代表大会代表由下一级的人民代表大会选举；县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表由选民直接选举。")
@@ -129,7 +143,17 @@ def electionMattersReading : CnLaw.Interpretation.Reading CnLaw.LawSource.Source
   ⟨electionMattersReading, statutoryElectionMatters⟩
 
 @[legal_model] def electionMattersMapping : CnLaw.LegalModel.EnumerationMapping electionMattersScope :=
-  { entries := [("代表名额",[.allocation]), ("代表产生办法",[.method])] }
+  { entries := [("地方各级人民代表大会代表名额",[.allocation]), ("和代表产生办法由法律规定",[.method])] }
+
+/-- 名额与产生办法均由法律规定；只核验两个明列法定事项，不确定实际数量。 -/
+@[norm_projection] def electionMattersProjection : CnLaw.LegalModel.EnumerationProjection electionMattersScope :=
+  { relation := .other,actor := "地方各级人民代表大会代表",prerequisites := []
+    decode := fun text => do
+      let [first, second] := text.splitOn "和" | none
+      let a ← electionMattersMapping.decode ("地方各级人民代表大会" ++ first)
+      let b ← electionMattersMapping.decode ("和" ++ second)
+      return a ++ b
+    auditModelOmissions := true }
 
 
 /-! ### 模型回归 -/
