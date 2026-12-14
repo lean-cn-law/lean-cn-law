@@ -246,31 +246,31 @@ example : (route (CnLaw.Edition.select .amended2018) .provincialProcuratorHead).
       | .approveAppointmentOrRemoval => [.approve,.appoint,.remove])
 
 
-/-- 第9项的主体、完整职位路线、提名或提请及本项独有的闭会条件。
+/-- 第9项的主体、完整职位路线、提名及第9、10项共同的闭会条件。
 实际人事事实仍由 supported 的三态证据入口判断。 -/
 @[norm_projection] def item2018_9RoutesProjection : CnLaw.LegalModel.EnumerationProjection item2018_9Routes :=
   { relation := .authority,actor := "全国人民代表大会常务委员会",prerequisites := ["在全国人民代表大会闭会期间"]
     decode := item2018_9RoutesMapping.decode,auditModelOmissions := true }
 
-/-- 第10项的主体、完整职位路线、提名或提请及本项独有的闭会条件。
+/-- 第10项的主体、完整职位路线、提名及第9、10项共同的闭会条件。
 实际人事事实仍由 supported 的三态证据入口判断。 -/
 @[norm_projection] def item2018_10RoutesProjection : CnLaw.LegalModel.EnumerationProjection item2018_10Routes :=
   { relation := .authority,actor := "全国人民代表大会常务委员会",prerequisites := ["在全国人民代表大会闭会期间"]
     decode := item2018_10RoutesMapping.decode,auditModelOmissions := true }
 
-/-- 第11项的主体、完整职位路线、提名或提请及本项独有的闭会条件。
+/-- 第11项的主体、完整职位路线及提请依据；本项不附加第9、10项的闭会条件。
 实际人事事实仍由 supported 的三态证据入口判断。 -/
 @[norm_projection] def item2018_11RoutesProjection : CnLaw.LegalModel.EnumerationProjection item2018_11Routes :=
   { relation := .authority,actor := "全国人民代表大会常务委员会",prerequisites := []
     decode := item2018_11RoutesMapping.decode,auditModelOmissions := true }
 
-/-- 第12项的主体、完整职位路线、提名或提请及本项独有的闭会条件。
+/-- 第12项的主体、完整职位路线及提请依据；本项不附加第9、10项的闭会条件。
 实际人事事实仍由 supported 的三态证据入口判断。 -/
 @[norm_projection] def item2018_12RoutesProjection : CnLaw.LegalModel.EnumerationProjection item2018_12Routes :=
   { relation := .authority,actor := "全国人民代表大会常务委员会",prerequisites := []
     decode := item2018_12RoutesMapping.decode,auditModelOmissions := true }
 
-/-- 第13项的主体、完整职位路线、提名或提请及本项独有的闭会条件。
+/-- 第13项的主体、完整职位路线及提请依据；本项不附加第9、10项的闭会条件。
 实际人事事实仍由 supported 的三态证据入口判断。 -/
 @[norm_projection] def item2018_13RoutesProjection : CnLaw.LegalModel.EnumerationProjection item2018_13Routes :=
   { relation := .authority,actor := "全国人民代表大会常务委员会",prerequisites := []
