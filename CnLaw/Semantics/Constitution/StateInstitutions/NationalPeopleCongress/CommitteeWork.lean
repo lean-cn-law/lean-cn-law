@@ -534,11 +534,11 @@ open CnLaw.LegalModel CnLaw.Semantics.Shared.ActionVocabulary
      ([OfficerTask.preside,.convene].filter (officerTask .chair)).flatMap officerTaskConcepts.expected⟩
 
 @[legal_model] def chairTaskMapping : EnumerationMapping chairTasks :=
-  { entries := [("主持全国人民代表大会常务委员会的工作",[.preside]),("召集全国人民代表大会常务委员会会议",[.convene])] }
+  { entries := [("全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作",[.preside]),("召集全国人民代表大会常务委员会会议",[.convene])] }
 
 @[norm_projection] def chairTaskProjection : EnumerationProjection chairTasks :=
   { relation := .authority,actor := "全国人民代表大会常务委员会委员长",prerequisites := []
-    decode := decodeCoveredClauses "，" chairTaskMapping.decode,auditModelOmissions := true }
+    decode := fun text => decodeCoveredClauses "，" chairTaskMapping.decode ("全国人民代表大会常务委员会委员长" ++ text),auditModelOmissions := true }
 
 @[legal_model] def assistantOffices : CnLaw.LegalModel (List Office) :=
   ⟨{ source := constitutionFamily.source .amended2018 68 "1" "副委员长、秘书长协助委员长工作。"
@@ -547,11 +547,11 @@ open CnLaw.LegalModel CnLaw.Semantics.Shared.ActionVocabulary
      committeeOfficeTypeModel.expected.filter (fun o => officerTask o .assist)⟩
 
 @[legal_model] def assistantOfficeMapping : EnumerationMapping assistantOffices :=
-  { entries := [("副委员长",[.viceChair]),("秘书长",[.secretaryGeneral])] }
+  { entries := [("副委员长、秘书长协助委员长工作",[.viceChair,.secretaryGeneral])] }
 
 @[norm_projection] def assistantOfficeProjection : EnumerationProjection assistantOffices :=
   { relation := .duty,focus := .subject "协助委员长工作",prerequisites := []
-    decode := decodeCoveredClauses "、" assistantOfficeMapping.decode,auditModelOmissions := true }
+    decode := fun text => assistantOfficeMapping.decode (text ++ "协助委员长工作"),auditModelOmissions := true }
 
 /-- 第二款同时规定组成和处理重要日常工作的职责。仅明列成员，不能推出委员长会议已成立。 -/
 @[norm_projection] def chairMeetingCompositionProjection : EnumerationProjection chairMeetingBinding :=
@@ -576,11 +576,17 @@ open CnLaw.LegalModel CnLaw.Semantics.Shared.ActionVocabulary
     (if inquiryResolution npcOrgId .established .established == .established then [.decide] else [])⟩
 
 @[legal_model] def inquiryActionMapping : EnumerationMapping inquiryActions :=
-  { entries := [("组织关于特定问题的调查委员会",[.organize]),("根据调查委员会的报告，作出相应的决议",[.decide])] }
+  { entries := [("全国人民代表大会和全国人民代表大会常务委员会认为必要的时候，可以组织关于特定问题的调查委员会",[.organize]),("并且根据调查委员会的报告，作出相应的决议",[.decide])]
+    termsPresent := by simp
+    distinctTerms := by simp }
 
 @[norm_projection] def inquiryActionProjection : EnumerationProjection inquiryActions :=
   { relation := .authority,actor := "全国人民代表大会和全国人民代表大会常务委员会",prerequisites := ["认为必要的时候"]
-    decode := fun text => decodeCoveredClauses "，并且" inquiryActionMapping.decode text,auditModelOmissions := true }
+    decode := fun text => do
+      let [organize, resolution] := text.splitOn "，并且" | none
+      let first ← inquiryActionMapping.decode ("全国人民代表大会和全国人民代表大会常务委员会认为必要的时候，可以" ++ organize)
+      let second ← inquiryActionMapping.decode ("并且" ++ resolution)
+      return first ++ second,auditModelOmissions := true }
 
 /-- 明列材料供给者及条件；实际抽取以「调查委员会」说明原文代词「它」的指称。 -/
 @[norm_projection] def materialSupplierProjection : EnumerationProjection materialSuppliers :=
@@ -589,6 +595,23 @@ open CnLaw.LegalModel CnLaw.Semantics.Shared.ActionVocabulary
       let body ← text.dropPrefix? "一切有关的"
       let body := body.toString.replace "和" "、"
       decodeCoveredClauses "、" materialSupplierMapping.decode body
+    auditModelOmissions := true }
+
+/-- 材料义务的适用须同时确认调查、有关性、必要性及相对机构。
+完整语句的对照并不将这些事实视为实际成立。 -/
+@[legal_model] def materialDutyScope : CnLaw.LegalModel (List (Supplier × FactStatus)) :=
+  ⟨inquiryMaterialsModelBinding.reading,materialSuppliers.expected.map fun supplier =>
+    (supplier,owesMaterial supplier .established .established .established .established)⟩
+
+@[legal_model] def materialDutyScopeMapping : EnumerationMapping materialDutyScope :=
+  { entries := [("调查委员会进行调查的时候，一切有关的国家机关、社会团体和公民都有义务向它提供必要的材料",
+    [(.stateOrgan,.established),(.socialGroup,.established),(.citizen,.established)])]
+    termsPresent := by simp
+    distinctTerms := by simp }
+
+@[norm_projection] def materialDutyScopeProjection : EnumerationProjection materialDutyScope :=
+  { relation := .duty,focus := .subject "有义务向调查委员会提供必要的材料",prerequisites := ["调查委员会进行调查的时候"]
+    decode := fun text => materialDutyScopeMapping.decode ("调查委员会进行调查的时候，" ++ text ++ "都有义务向它提供必要的材料")
     auditModelOmissions := true }
 
 end CnLaw.Semantics.Constitution.CommitteeWork
