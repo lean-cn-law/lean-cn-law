@@ -72,6 +72,33 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         self.assertEqual(data["quotation"][gap["start"]:gap["end"]],"乙监督")
         self.assertEqual(data["models"],["Fixture.rule"])
 
+    def test_full_article_conclusion_requires_independent_full_source_and_verified_records(self):
+        from generation.build_norm_verify import full_article_conclusion
+        units = {"0":"甲或乙。\n丙。","1":"甲或乙。","2":"丙。"}
+        def mapping(path,quote,spans):
+            return {"key":["fixture","v1",1,0,path,quote],"spans":spans}
+        mappings = [mapping("1","甲或乙。",[[0,3]]),mapping("2","丙。",[[0,1]])]
+        records = [{"path":"1","quote":"甲或乙。","verified":True},{"path":"2","quote":"丙。","verified":True}]
+        self.assertEqual(full_article_conclusion(units,mappings,records)["status"],"complete")
+        self.assertEqual(full_article_conclusion({},mappings,records)["status"],"sourceUnavailable")
+        self.assertEqual(full_article_conclusion(units,mappings,records[:1])["status"],"partial")
+        self.assertEqual(full_article_conclusion(units,mappings,[dict(records[0],verified=False),records[1]])["status"],"partial")
+        missing_connective = [mapping("1","甲或乙。",[[0,1],[2,3]]),mappings[1]]
+        self.assertEqual(full_article_conclusion(units,missing_connective,records)["status"],"partial")
+        wrong_path = [mapping("2","甲或乙。",[[0,3]]),mappings[1]]
+        self.assertEqual(full_article_conclusion(units,wrong_path,records)["status"],"partial")
+        self.assertEqual(full_article_conclusion(units,[],[])["status"],"partial")
+
+    def test_article_summary_never_counts_partial_old_or_duplicate_rows(self):
+        from generation.build_norm_verify import summarize_article_conclusions
+        catalog = [{"law_id":"fixture","sha256":"new","module":"Fixture.S"}]
+        ok = {"law":"fixture","edition":"current","article":1,"suffix":0,"status":"complete",
+              "snapshotSha256":"new","currentSnapshot":True}
+        with patch("semantic_coverage._live_articles",return_value={"1","2","body"}):
+            result = summarize_article_conclusions([ok,ok,dict(ok,article=2,status="partial"),
+                dict(ok,article=2,snapshotSha256="old"),dict(ok,article=2,currentSnapshot=False)],catalog)
+        self.assertEqual(result,{"covered":1,"total":2,"observedConclusions":5})
+
     def test_projection_inventory_detects_removal_without_hardcoded_law(self):
         from generation.build_norm_verify import missing_projection_inventory
         a = {"owner":"Fixture.A", "key":["fixture","v1",1,0,"1","text","T","enumeration"]}

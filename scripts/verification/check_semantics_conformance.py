@@ -14,12 +14,12 @@ TRANSITION_MANIFEST = Path(__file__).resolve().with_name("semantics_conformance_
 sys.path.insert(0, str(ROOT / "scripts"))
 
 
-def complete_source_rows(source: dict) -> list[str]:
-    """Read optional, independently pinned raw text through the existing corpus parser."""
+def complete_source_articles(source: dict):
+    """Read independently pinned source articles; no model quotation as authority."""
     text = source.get("complete_text")
     if text is None:
         return []
-    from parsers import lean_article_id, child_paths, ITEM_RE, parse_cn_numeral, parse_single_markdown
+    from parsers import parse_single_markdown
     manifest = (ROOT / text["manifest"]).resolve()
     file = (manifest.parent / text["file"]).resolve()
     if not (manifest.is_relative_to(ROOT / "corpus") and file.is_relative_to(ROOT / "corpus")):
@@ -32,7 +32,13 @@ def complete_source_rows(source: dict) -> list[str]:
     raw = file.read_bytes()
     if hashlib.sha256(raw).hexdigest() != row["body_sha256"]:
         raise ValueError(f"Complete source digest mismatch: {file}")
-    articles = parse_single_markdown(source["law"], file, file.relative_to(ROOT).as_posix(), source_bytes=raw)
+    return parse_single_markdown(source["law"], file, file.relative_to(ROOT).as_posix(), source_bytes=raw)
+
+
+def complete_source_rows(source: dict) -> list[str]:
+    """Lean source anchors for the independent structural check."""
+    from parsers import lean_article_id, child_paths, ITEM_RE, parse_cn_numeral
+    articles = complete_source_articles(source)
     q = lambda x: json.dumps(x, ensure_ascii=False)
     result = []
     for article in articles:

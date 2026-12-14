@@ -996,7 +996,13 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
         report.extend(["", "#eval do", f"  let rows := {expr}",
                        "    (" + " ++\n     ".join(claims) + ")",
                        f"  IO.println ({title} ++ CnLawNormVerify.recordCoverageSummary rows)",
-                       "  IO.println (reprStr rows)"])
+                       "  IO.println (reprStr rows)",
+                       f'  let key := {json.dumps(json.dumps(list(key),ensure_ascii=False),ensure_ascii=False)}',
+                       '  let records := rows.map fun (row : CnLawNormVerify.RecordCoverageRow) => Lean.Json.mkObj [("path",Lean.toJson row.path),',
+                       '    ("quote",Lean.toJson row.quote),("verified",Lean.toJson (row.coverage == CnLawNormVerify.RecordCoverage.enumerationProjection))]',
+                       '  IO.println ("ARTICLE RECORD RESULT " ++ (Lean.Json.mkObj [',
+                       '    ("key",Lean.Json.parse key |>.toOption.getD Lean.Json.null),',
+                       '    ("records",Lean.toJson records)]).compress)'])
         if revision:
             encoded_revision = json.dumps(revision, ensure_ascii=False)
             report.extend([f"  let targets := rows.filterMap (fun row => CnLawNormVerify.RecordCoverageRow.reviewTarget? row {name}",
@@ -1015,11 +1021,102 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
     return "\n".join(lines + report) + "\n", modules, count
 
 
-def report_article_coverage(bindings, discovered, sources, base):
+def full_article_conclusion(units: dict[str,str], mappings: list[dict], records: list[dict]) -> dict:
+    """Conservative exact lower bound. Punctuation alone needs no model;
+    connective words remain material. A quote or enumeration pass alone
+    is never full coverage. Unknown or repeated source locations do not count."""
+    if not units or "0" not in units:
+        return {"status":"sourceUnavailable","material":0,"mapped":0,"extracted":0}
+    whole = units["0"]
+    material = {i for i,c in enumerate(whole) if not c.isspace() and c not in "，。；：、！？（）,.!?;:"}
+    def positions(path, quote, spans):
+        unit = units.get(path)
+        if (not quote or not unit or quote not in unit or unit.find(quote) != unit.rfind(quote)
+                or unit not in whole or whole.find(unit) != whole.rfind(unit)):
+            return set()
+        start = whole.index(unit) + unit.index(quote)
+        return {start+i for a,b in spans for i in range(a,b) if 0 <= i < len(quote)}
+    mapped = set()
+    for row in mappings:
+        mapped |= positions(row["key"][4],row["key"][-1],row["spans"])
+    extracted = set()
+    for record in records:
+        if record["verified"]:
+            extracted |= positions(record["path"],record["quote"],[[0,len(record["quote"])]])
+    complete = bool(material and records and all(r["verified"] for r in records)
+                    and material <= mapped and material <= extracted)
+    return {"status":"complete" if complete else "partial",
+            "material":len(material),"mapped":len(material & mapped),
+            "extracted":len(material & extracted)}
+
+
+def independently_pinned_units(source: dict, article: int, suffix: int) -> dict[str,str]:
+    from verification.check_semantics_conformance import complete_source_articles
+    from parsers import ArticleId, article_parts, ITEM_RE, parse_cn_numeral
+    if type(article) is not int or type(suffix) is not int:
+        return {}  # exact dotted/unnumbered identities remain pending in this coverage pilot
+    selected = [a for a in complete_source_articles(source)
+                if not (isinstance(a.article_no, ArticleId) and a.article_no.dot)
+                and article_parts(a.article_no) == (article,suffix)]
+    if len(selected) != 1 or selected[0].reserved:
+        return {}
+    a = selected[0]
+    units = {"0":a.full_text}
+    for p in a.paragraphs:
+        units[str(p.para_no)] = "\n".join([p.text,*p.items])
+        for item in p.items:
+            label = ITEM_RE.match(item)
+            if label:
+                n = parse_cn_numeral(label.group(1) or label.group(2))
+                units[f"{p.para_no}.{n}"] = item
+    return units
+
+
+def conclusions_input_fingerprint(root=ROOT) -> str:
+    """Hash the tracked effective input tree, excluding generated status pages
+    and the result itself. Any relevant code/source change invalidates the cache."""
+    paths = ["CnLaw", "CnLaw.lean", "CnLawNormVerify", "CnLawNormVerify.lean",
+             "CnLawNational", "CnLawNational.lean", "corpus", "scripts",
+             "lean-toolchain", "lakefile.toml", "lakefile.lean", "lake-manifest.json",
+             "reports/national_300_skeleton_index.json"]
+    tree = subprocess.check_output(["git","ls-tree","-rz","HEAD","--",*paths],cwd=root)
+    return hashlib.sha256(tree).hexdigest()
+
+
+def conclusions_fresh(path: Path, root=ROOT) -> bool:
+    if not path.is_file():
+        return False
+    report = json.loads(path.read_text(encoding="utf-8"))
+    return (report.get("schema") == 1 and report.get("selection") == "discovered"
+            and report.get("inputFingerprint") == conclusions_input_fingerprint(root))
+
+
+def summarize_article_conclusions(conclusions: list[dict], catalog: list[dict], root=ROOT) -> dict:
+    """Count only exact, current, numbered articles from the same national
+    catalog. Never count historical editions, partial or undiscovered articles."""
+    from semantic_coverage import _live_articles
+    current = {row["law_id"]:row for row in catalog}
+    live = {law:_live_articles(root,row)-{"body"} for law,row in current.items()}
+    passed = set()
+    for row in conclusions:
+        law = row["law"]
+        meta = current.get(law)
+        if not meta or row["status"] != "complete" or not row.get("currentSnapshot"):
+            continue
+        if row["snapshotSha256"] != meta["sha256"] or type(row["article"]) is not int:
+            continue
+        article = str(row["article"]) + ("_"+str(row["suffix"]) if row["suffix"] else "")
+        if article in live[law]:
+            passed.add((law,article))
+    return {"covered":len(passed),"total":sum(map(len,live.values())),
+            "observedConclusions":len(conclusions)}
+
+
+def report_article_coverage(bindings, discovered, sources, base, conclusions_output=None):
     from verification.check_semantics_conformance import changed_modules
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    driver, modules, count = render_article_coverage(bindings, discovered, sources,
-                                                    set(changed_modules(base)), revision)
+    changed = (set(changed_modules(base)) if base else {b["module"] for b in bindings})
+    driver, modules, count = render_article_coverage(bindings, discovered, sources, changed, revision)
     if not count:
         print("COVERAGE: no uniquely reviewed snapshots for changed primary articles")
         return
@@ -1027,8 +1124,38 @@ def report_article_coverage(bindings, discovered, sources, base):
         path = Path(tmp) / "ArticleRecordCoverage.lean"
         path.write_text(driver, encoding="utf-8")
         subprocess.run(["lake", "build", *modules], cwd=ROOT, check=True)
-        subprocess.run(["lake", "env", "lean", str(path)], cwd=ROOT, check=True)
-    print(f"COVERAGE: {count} primary article/version group(s); records without projections remain visible; no full-text completeness verdict")
+        result = subprocess.run(["lake", "env", "lean", str(path)], cwd=ROOT,
+                                check=False, text=True, capture_output=True)
+        print(result.stdout, end="")
+        if result.returncode:
+            print(result.stderr, file=sys.stderr)
+            result.check_returncode()
+    if conclusions_output:
+        mappings = text_mapping_inventory(bindings)
+        conclusions = []
+        catalog = load_national_index()
+        national = {meta["law_id"]:meta for meta in catalog}
+        for line in result.stdout.splitlines():
+            if not line.startswith("ARTICLE RECORD RESULT "):
+                continue
+            row = json.loads(line.removeprefix("ARTICLE RECORD RESULT "))
+            key = row["key"]
+            source = next(s for s in sources.values() if (s["law"],s["edition"]) == tuple(key[:2]))
+            units = independently_pinned_units(source,key[2],key[3])
+            verdict = full_article_conclusion(units,[r for r in mappings if r["key"][:4] == key],row["records"])
+            meta = national.get(key[0])
+            current = bool(meta and source["sha256"] == meta["sha256"] and
+                           source["statute"] == meta["module"] + ".statute" and
+                           source["effective"] == meta["effective_date"])
+            conclusions.append({"law":key[0],"edition":key[1],"article":key[2],"suffix":key[3],
+                                "snapshotSha256":source["sha256"],"currentSnapshot":current,**verdict})
+        if len(conclusions) != count:
+            raise ValueError("Incomplete machine conclusion output")
+        Path(conclusions_output).write_text(json.dumps({"schema":1,"revision":revision,"inputFingerprint":conclusions_input_fingerprint(),
+            "selection":"incremental" if base else "discovered","articles":conclusions,
+            "summary":summarize_article_conclusions(conclusions,catalog)},
+            ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print(f"COVERAGE: {count} primary article/version group(s); records without projections remain visible; no full-text completeness verdict unless explicitly concluded")
 
 
 def main() -> None:
@@ -1036,10 +1163,18 @@ def main() -> None:
     parser.add_argument("--check", action="store_true", help="check generated files without writing")
     parser.add_argument("--required-base", help="require resolved typed projections of changed Semantics modules only")
     parser.add_argument("--coverage-base", help="with --report, list actual extracted-record coverage for changed primary articles")
+    parser.add_argument("--conclusions-fresh", help="check existing full conclusion artifact input fingerprint without compiling Lean")
+    parser.add_argument("--conclusions-output", help="with --report, write machine-derived conservative article conclusions")
     parser.add_argument("--report", action="store_true", help="advisory-only discovery across ordinary Semantics; do not generate files")
     parser.add_argument("--prune", action="store_true", help="remove obsolete files owned by this generator")
 
     args = parser.parse_args()
+    if args.conclusions_fresh:
+        if any((args.report,args.check,args.prune,args.required_base,args.coverage_base,args.conclusions_output)):
+            parser.error("--conclusions-fresh is a standalone metadata check")
+        raise SystemExit(0 if conclusions_fresh(Path(args.conclusions_fresh)) else 1)
+    if args.conclusions_output and not args.report:
+        parser.error("--conclusions-output requires --report")
     if args.coverage_base and not args.report:
         parser.error("--coverage-base requires --report")
     if args.check and args.prune:
@@ -1055,13 +1190,15 @@ def main() -> None:
             parser.error("--report cannot write or check generated files")
         registrations = with_validity_snapshots(registrations)
         sources = registered_sources(registrations)
-        bindings = discover_bindings(registrations, all_models=True)
+        bindings = discover_bindings(registrations, all_models=not bool(args.conclusions_output))
         discovered = resolve_discovered(bindings, sources, registrations)
         if args.coverage_base:
             from verification.check_semantics_conformance import changed_modules
             report_text_mappings(bindings,set(changed_modules(args.coverage_base)),
                                  subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip())
-            report_article_coverage(bindings, discovered, sources, args.coverage_base)
+            report_article_coverage(bindings, discovered, sources, args.coverage_base,args.conclusions_output)
+        elif args.conclusions_output:
+            report_article_coverage(bindings,discovered,sources,None,args.conclusions_output)
         return
     outputs = render(registrations)
     for path in (ROOT / "CnLaw/Generated").rglob("*.lean"):
