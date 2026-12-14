@@ -28,17 +28,17 @@ open CnLaw CnLaw.Organization
 /-! ## 基础法源（供关联条款引用） -/
 
 @[legal_source] def art4 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", ⟨4, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", 4, "1"⟩
   quotation := "无居民海岛属于国家所有，国务院代表国家行使无居民海岛所有权。"
 
 @[legal_source] def art57item2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", ⟨57, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", 57, "1"⟩
   quotation := "（二）无居民海岛，是指不属于居民户籍管理的住址登记地的海岛。"
 
 /-! ## 第一部分：第28条、第29条 — 未经批准利用的无居民海岛禁令与样本采集例外 -/
 
 @[legal_source] def art28 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", ⟨28, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", 28, "1"⟩
   quotation := "未经批准利用的无居民海岛，应当维持现状；禁止采石、挖海砂、采伐林木以及进行生产、建设、旅游等活动。"
 
 /-- 第28条明列禁止在未经批准利用的无居民海岛从事的六类具体活动（不含开放性“等活动”）。 -/
@@ -99,7 +99,7 @@ example : art28Model.expected .established .established .quarrying = .negated �
     art28Model.expected .negated .negated .logging = .negated := by decide
 
 @[legal_source] def art29 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", ⟨29, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", 29, "1"⟩
   quotation := "严格限制在无居民海岛采集生物和非生物样本；因教学、科学研究确需采集的，应当报经海岛所在县级以上地方人民政府海洋主管部门批准。"
 
 /-- 第29条在无居民海岛采集生物或非生物样本的目的分类。 -/
@@ -162,19 +162,19 @@ example : art29Model.expected .teaching .established .negated = .negated ∧
 /-! ## 第二部分：第30条第2—3款、第53条 — 无居民海岛开发利用两级审批权限与批准文件无效 -/
 
 @[legal_source] def art30p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", ⟨30, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", 30, "1"⟩
   quotation := "从事全国海岛保护规划确定的可利用无居民海岛的开发利用活动，应当遵守可利用无居民海岛保护和利用规划，采取严格的生态保护措施，避免造成海岛及其周边海域生态系统破坏。"
 
 @[legal_source] def art30p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", ⟨30, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", 30, "2"⟩
   quotation := "开发利用前款规定的可利用无居民海岛，应当向省、自治区、直辖市人民政府海洋主管部门提出申请，并提交项目论证报告、开发利用具体方案等申请文件，由海洋主管部门组织有关部门和专家审查，提出审查意见，报省、自治区、直辖市人民政府审批。"
 
 @[legal_source] def art30p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", ⟨30, 0⟩, "3"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", 30, "3"⟩
   quotation := "无居民海岛的开发利用涉及利用特殊用途海岛，或者确需填海连岛以及其他严重改变海岛自然地形、地貌的，由国务院审批。"
 
 @[legal_source] def art53 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", ⟨53, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", 53, "1"⟩
   quotation := "无权批准开发利用无居民海岛而批准，超越批准权限批准开发利用无居民海岛，或者违反海岛保护规划批准开发利用无居民海岛的，批准文件无效；对直接负责的主管人员和其他直接责任人员依法给予处分。"
 
 /-- 第30条规定的两级无居民海岛开发利用审批机关及无权审批主体对照标签。 -/
@@ -353,7 +353,7 @@ example : art53Model.expected .provincialGovernment [.specialPurposeIsland] .est
 /-! ## 第三部分：第31条第1款 — 无居民海岛使用金缴纳义务与公益事业免缴例外 -/
 
 @[legal_source] def art31p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", ⟨31, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", 31, "1"⟩
   quotation := "经批准开发利用无居民海岛的，应当依法缴纳使用金。但是，因国防、公务、教学、防灾减灾、非经营性公用基础设施建设和基础测绘、气象观测等公益事业使用无居民海岛的除外。"
 
 /-- 第31条第1款明列免缴无居民海岛使用金的七类公益事业用途。 -/
@@ -448,15 +448,15 @@ example : art31Model.expected ⟨.negated, none, .negated⟩ = .negated ∧
 /-! ## 第四部分：第47条第1—2款、第48条 — 无居民海岛违法活动三档罚则与反隐藏边界证明 -/
 
 @[legal_source] def art47p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", ⟨47, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", 47, "1"⟩
   quotation := "违反本法规定，在无居民海岛采石、挖海砂、采伐林木或者采集生物、非生物样本的，由县级以上人民政府海洋主管部门责令停止违法行为，没收违法所得，可以并处二万元以下的罚款。"
 
 @[legal_source] def art47p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", ⟨47, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", 47, "2"⟩
   quotation := "违反本法规定，在无居民海岛进行生产、建设活动或者组织开展旅游活动的，由县级以上人民政府海洋主管部门责令停止违法行为，没收违法所得，并处二万元以上二十万元以下的罚款。"
 
 @[legal_source] def art48 : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_016", "2009-12-26", ⟨48, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_016", "2009-12-26", 48, "1"⟩
   quotation := "违反本法规定，进行严重改变无居民海岛自然地形、地貌的活动的，由县级以上人民政府海洋主管部门责令停止违法行为，处以五万元以上五十万元以下的罚款。"
 
 /-- 第47条第1款明列的四类无居民海岛违法采掘与样本采集行为。 -/
