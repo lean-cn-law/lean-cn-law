@@ -5467,6 +5467,22 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.languageUseActorsProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration","key":["cn_01_001","2018-03-11",122,0,"1","国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。","List CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.DevelopmentRequirement","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.developmentRequirements
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.developmentRequirementsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration","key":["cn_01_001","2018-03-11",122,0,"2","国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。","List CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.TrainingRequirement","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.trainingRequirements
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.trainingRequirementsProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration","key":["cn_01_001","2018-03-11",122,0,"1","国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。","List CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.SupportMeans","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
