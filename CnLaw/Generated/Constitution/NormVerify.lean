@@ -35,6 +35,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination
+import CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPowers
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture
@@ -167,6 +168,12 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",131,0,"1","人民法院依照法律规定独立行使审判权，不受行政机关、社会团体和个人的干涉。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers"],"spans":[[20,24],[25,29],[30,32]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",136,0,"1","人民检察院依照法律规定独立行使检察权，不受行政机关、社会团体和个人的干涉。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers"],"spans":[[21,25],[26,30],[31,33]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",124,0,"7","监察委员会的组织和职权由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure"],"spans":[[6,8],[9,11]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",135,0,"3","人民检察院的组织由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure"],"spans":[[6,8]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",129,0,"3","人民法院的组织由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure"],"spans":[[5,7]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",114,0,"1","自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation"],"spans":[[0,5],[6,11],[12,17]],"unmappedClauses":[]}
 
@@ -3767,6 +3774,30 @@ end
     CnLaw.Semantics.Constitution.InstitutionalCoordination.supervisionDutiesProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",124,0,"7","监察委员会的组织和职权由法律规定。","List CnLaw.Semantics.Constitution.JudiciaryTenure.ReservedMatter","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudiciaryTenure.supervisionReserved
+    CnLaw.Semantics.Constitution.JudiciaryTenure.supervisionReservedProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",135,0,"3","人民检察院的组织由法律规定。","List CnLaw.Semantics.Constitution.JudiciaryTenure.ReservedMatter","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorReserved
+    CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorReservedProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure","key":["cn_01_001","2018-03-11",129,0,"3","人民法院的组织由法律规定。","List CnLaw.Semantics.Constitution.JudiciaryTenure.ReservedMatter","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.JudiciaryTenure.courtReserved
+    CnLaw.Semantics.Constitution.JudiciaryTenure.courtReservedProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation","key":["cn_01_001","2018-03-11",114,0,"1","自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。","List CnLaw.Semantics.Constitution.LocalOrgans.Unit","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -4456,6 +4487,66 @@ end
   (CnLawNormVerify.historicalQuotationRegressions
     (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.IndependentPowers.prosecutionHistoricalTexts 4 "第一百三十一条 ")
     "第一百三十一条 人民检察院依照法律规定独立行使检察权，不受行政机关、社会团体和个人的干涉。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorTenureHistoricalTexts 0 "第一百三十条　")
+    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorTenureHistoricalTexts 1 "第一百三十条　")
+    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorTenureHistoricalTexts 2 "第一百三十条　")
+    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorTenureHistoricalTexts 3 "第一百三十条　")
+    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorTenureHistoricalTexts 4 "第一百三十条 ")
+    "第一百三十条 中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorTenureHistoricalTexts 5 "第一百三十五条　")
+    "第一百三十五条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.courtTenureHistoricalTexts 0 "第一百二十四条　")
+    "第一百二十四条　中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。\n最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民法院的组织由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.courtTenureHistoricalTexts 1 "第一百二十四条　")
+    "第一百二十四条　中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。\n最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民法院的组织由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.courtTenureHistoricalTexts 2 "第一百二十四条　")
+    "第一百二十四条　中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。\n最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民法院的组织由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.courtTenureHistoricalTexts 3 "第一百二十四条　")
+    "第一百二十四条　中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。\n最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民法院的组织由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.courtTenureHistoricalTexts 4 "第一百二十四条 ")
+    "第一百二十四条 中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。\n最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民法院的组织由法律规定。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.courtTenureHistoricalTexts 5 "第一百二十九条　")
+    "第一百二十九条　中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。\n最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民法院的组织由法律规定。")
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.historicalQuotationRegressions
