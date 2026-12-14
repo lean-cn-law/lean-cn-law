@@ -1,0 +1,18 @@
+## Administrative Coercion Law, Arts. 18 and 24 — seizure delivery in the party's absence; Arts. 65(2) and 68 — financial-institution liability
+
+[PRC Administrative Coercion Law](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_c5b6bfc45a5e45ca91b4a1ad2a1d2d93.html), adopted 30 June 2011, effective 1 January 2012 (`cn_04_057`; 71 articles in the current text).
+Module `CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze`, theorem namespace `CnLaw.Semantics.SeizureAndFreeze`.
+
+The topic models two high-priority, still pending-review leads from the unified defect ledger without making a legislative-characterisation decision:
+- `7f8dabcd0186` and `924d7395c5c3`: the overlap between Art. 18(8)–(9) and Art. 24 on-the-spot delivery when the party is absent;
+- `2735073bec5c`: the boundary of Art. 65(2)’s “causing the deposit or remittance to be transferred” requirement when a bank fails to transfer but no transfer occurs.
+
+| Provision | Scenario and result | Public theorems |
+| --- | --- | --- |
+| Art. 18 | If present, the party and officials sign or seal the record (a refusal is noted); if absent, a witness is invited and the witness and officials sign or seal the record. Unverified facts remain undetermined; a present party who refuses without a note defeats the signature path. | `article18Record_iff`, `refusal_not_noted_blocks` |
+| Arts. 18, 24 | The witness path under Art. 18 can be completed in the party's absence, while literal Art. 24 requires on-the-spot delivery of the decision and two list copies to the party personally. The same absent-party case therefore cannot satisfy both literal requirements together. Witness receipt or later service is an explicit amendment/interpretation candidate; the model shows the divergence from the literal reading. | `absent_party_literal_gap`, `absent_party_no_literal_seizure`, `witness_reading_diverges`, `refusal_noted_satisfies_literal` |
+| Art. 65(2) | The literal clause is modelled as duty to freeze/transfer immediately + failure to freeze or transfer + caused transfer. Where a bank is obliged to transfer immediately and fails to do so but no transfer occurs, literal Art. 65(2) is not met; the comparison rule removing the causal-transfer requirement or separately listing the omission is met on the same facts and is marked as an amendment/interpretation candidate, not current express text. | `article65Item2_iff`, `nontransfer_omission_escapes_article65_2`, `patched_article65_resolves_nontransfer`, `article65Item2_unknown_transfer` |
+| Art. 68 | Compensation requires both a violation of this Law and loss caused to the citizen, legal person or other organisation. Without loss there is no compensation under this article; where transfer occurs without loss, literal Art. 65(2) is met while Art. 68 compensation is not. | `article68Liability_iff`, `transfer_without_loss_separates_remedies` |
+| Combined boundary | One synthetic boundary record verifies refusal without a note blocks Art. 18; witness completion in absence satisfies Art. 18 but not literal Art. 24 delivery; failure to transfer without transfer falls outside Art. 65(2) and has no Art. 68 loss compensation. | `boundary_witnesses` |
+
+**Scope.** Seizure scope, necessity and living-necessity limits, competence, deadlines and remedies are outside this module. The lawfulness of the freeze/transfer duty, actual transfer and loss are external facts, not inferred. `FactStatus` keeps established, negated and undetermined values separate; universal theorems avoid relying on isolated examples. No legislative defect is asserted; final legal characterisation awaits review.
