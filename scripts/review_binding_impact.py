@@ -4,11 +4,14 @@
 compare() consumes two (impact, bindings) tuples from review_bindings.decode.
 It uses only the supplied evidence files, without running a compiler.
 
-Bindings are aligned by exact declaration.  Models, modelTypes and supporting
-are sets (supporting is keyed by its *whole* common-field object).  readingDetail
+Bindings are aligned by exact declaration.  Models and modelTypes are sets;
+supporting is a sorted multiset of whole common-field objects.  readingDetail
 is opaque JSON: object keys are canonicalized, array order and values preserved.
-An absent/None readingDetail explicitly means only the reading status is known.
+For model bindings, absent/None readingDetail means only the reading status is known.
 Only declaration/models are graph anchors; modelTypes never supplies an edge.
+Edition families and historical projections retain their ordered names/sources
+(including duplicates). They have only a declaration anchor, not model or
+reading evidence; even an exact declaration path does not prove model coverage.
 
 Output is a review report, not a stable cross-tool protocol.  Each affected
 entry refers to changes by binding declaration.  Its path is question -> anchor.
@@ -32,6 +35,10 @@ from build_review import canonical
 from review_bindings import SOURCE_FIELDS, decode
 from review_impact import roots as question_roots
 
+DECLARATION_ONLY_FIELDS = {
+    "edition_family": ("names", ("law", "edition", "title")),
+    "historical_projection": ("sources", SOURCE_FIELDS),
+}
 FIELD_REASONS = {
     "module": "binding_module_changed",
     "kind": "binding_kind_changed",
@@ -48,6 +55,8 @@ FIELD_REASONS = {
     "models": "models_changed",
     "modelTypes": "model_types_changed",
     "supporting": "supporting_sources_changed",
+    "names": "edition_family_names_changed",
+    "sources": "historical_projection_sources_changed",
 }
 LIMITS = {
     "purpose": "仅提示人工复核，不作法律结论，不修改正式复核状态。",
@@ -57,6 +66,7 @@ LIMITS = {
     "absence": "新增/移除只指本次产物中的可观察存在性；缺行或缺声明不证明历史不存在、法源废止或模型已删除。",
     "coverage": "未编译、未解析、无 Norm 或无精确关联时不能据零命中判断无影响；未匹配变更仍保留。coverage_complete 仅指给定图和可见字段的覆盖，不是独立核验结论。",
     "definitions": "定义比较使用输入中的 type/value 摘要及 deps，不重建定义正文。modelTypes 不作归题锚点。",
+    "declaration_only": "edition_family 和 historical_projection 仅按声明依赖归题；names/sources 保留顺序和次数，不提供模型或解释覆盖证据。字段增删仅表示记录形状变化。",
 }
 
 
@@ -66,16 +76,19 @@ def _bindings(rows):
         name = row["declaration"]
         if name in result:
             raise ValueError(f"duplicate binding declaration: {name}")
-        projected = {key: row[key] for key in (
-            "module", "declaration", "kind", *SOURCE_FIELDS, "reading",
-        )}
-        for key in ("models", "modelTypes"):
-            projected[key] = sorted(set(row[key]))
-        sources = {canonical({key: source[key] for key in SOURCE_FIELDS})
-                   for source in row["supporting"]}
-        projected["supporting"] = [json.loads(source) for source in sorted(sources)]
-        projected["readingDetail"] = row.get("readingDetail")
-        # Detach nested interpretation data; do not inspect its internal schema.
+        projected = {key: row[key] for key in ("module", "declaration", "kind")}
+        if row["kind"] in DECLARATION_ONLY_FIELDS:
+            field, keys = DECLARATION_ONLY_FIELDS[row["kind"]]
+            projected[field] = [{key: item[key] for key in keys} for item in row[field]]
+        else:
+            projected.update({key: row[key] for key in (*SOURCE_FIELDS, "reading")})
+            for key in ("models", "modelTypes"):
+                projected[key] = sorted(set(row[key]))
+            sources = [canonical({key: source[key] for key in SOURCE_FIELDS})
+                       for source in row["supporting"]]
+            projected["supporting"] = [json.loads(source) for source in sorted(sources)]
+            projected["readingDetail"] = row.get("readingDetail")
+        # Detach nested evidence; readingDetail remains opaque.
         result[name] = json.loads(canonical(projected))
     return result
 
@@ -131,7 +144,7 @@ def _definitions(before, after):
 
 def _anchors(row):
     return [(row["declaration"], "binding_dependency"),
-            *((model, "model_candidate") for model in row["models"]
+            *((model, "model_candidate") for model in row.get("models", ())
               if model != row["declaration"])]
 
 
@@ -158,9 +171,11 @@ def _side(snapshot, bindings, definition_names):
         "module_count": len({row["module"] for row in bindings.values()}),
         "binding_evidence": "observed" if bindings else "not_observed",
         "unlinked": sorted(number for number, names in roots.items() if not names),
+        "declaration_only_records": {name: row["kind"] for name, row in sorted(bindings.items())
+                                     if row["kind"] in DECLARATION_ONLY_FIELDS},
         "reading_status_only": sorted(name for name, row in bindings.items()
-                                      if row["readingDetail"] is None),
-        "reading_states": {state: sum(row["reading"] == state for row in bindings.values())
+                                      if "readingDetail" in row and row["readingDetail"] is None),
+        "reading_states": {state: sum(row.get("reading") == state for row in bindings.values())
                            for state in ("declared", "incomplete", "missing")},
         "historical_norm": "not_provided", "independent_verification": "not_provided",
         "matched_question_count": None, "matched_binding_count": None,
@@ -256,8 +271,9 @@ def compare(before, after):
     for name in sorted(bindings["before"].keys() | bindings["after"].keys()):
         old, new = bindings["before"].get(name), bindings["after"].get(name)
         fields = ([] if old is None or new is None else
-                  sorted(key for key in FIELD_REASONS
-                         if canonical(old[key]) != canonical(new[key])))
+                  sorted(key for key in FIELD_REASONS.keys() & (old.keys() | new.keys())
+                         if key not in old or key not in new
+                         or canonical(old[key]) != canonical(new[key])))
         metadata_reasons = ({"binding_added"} if old is None else
                             {"binding_removed"} if new is None else
                             {FIELD_REASONS[key] for key in fields})
@@ -321,7 +337,7 @@ def compare(before, after):
                    and not value["reading_states"]["incomplete"] and not value["reading_states"]["missing"]
                    and not any(value[key] for key in (
                        "unlinked", "unmatched_questions", "unmatched_bindings", "unresolved",
-                       "unresolved_bindings", "reading_status_only",
+                       "unresolved_bindings", "reading_status_only", "declaration_only_records",
                    )) for value in coverage.values())
     return {
         "before": {key: before[0][key] for key in ("head", "edition")},
@@ -349,7 +365,7 @@ def main(argv=None):
         before = decode(Path(args.before).read_text(encoding="utf-8"))
         after = decode(Path(args.after).read_text(encoding="utf-8"))
         output = canonical(compare(before, after))
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, RecursionError) as error:
         print(f"review_binding_impact: {error}", file=sys.stderr)
         return 2
     print(output)

@@ -45,6 +45,15 @@ def binding(name="B", models=("M",), **changes):
     return result
 
 
+def declaration_only(name, kind):
+    row = {"module": "Fixture", "declaration": name, "kind": kind}
+    if kind == "edition_family":
+        item = {"law": "fixture_law", "edition": "fixture-v1", "title": "夹具名称"}
+        return dict(row, names=[item, dict(item, edition="fixture-v2"), deepcopy(item)])
+    item = source(article="91.03", title="")
+    return dict(row, sources=[item, source(article=2, title=""), deepcopy(item)])
+
+
 def fixture(graph, rows, questions=None, head="fixture-head"):
     return ({"head": head, "edition": "fixture-edition", "declarations": graph,
              "questions": questions if questions is not None else {"q": question("Q")}}, rows)
@@ -244,19 +253,317 @@ class BindingImpactTests(unittest.TestCase):
         after[1][0]["quotation"] += " "
         self.assertIn("source_quotation_changed", self.report(before, after)["changes"][0]["reasons"])
 
-    def test_set_order_duplicates_and_unknown_optional_fields_are_ignored(self):
+    def test_status_only_supporting_multiplicity_changes(self):
+        repeated, other = source(article=2), source(article=3)
+        for old_count, new_count in ((1, 2), (2, 1)):
+            with self.subTest(old_count=old_count, new_count=new_count):
+                before = standard()
+                before[1][0]["readingDetail"] = None
+                before[1][0]["supporting"] = [other] + [repeated] * old_count
+                after = deepcopy(before)
+                after[1][0]["supporting"] = [repeated] * new_count + [other]
+                result = self.report(before, after)
+                self.assertEqual(len(result["changes"]), 1)
+                change = result["changes"][0]
+                self.assertEqual(change["fields"], ["supporting"])
+                self.assertEqual(change["reasons"], ["supporting_sources_changed"])
+                self.assertEqual(result["assessment"], "review_required")
+                self.assertEqual([q["question"] for q in result["affected"]], ["q"])
+                self.assertFalse(result["coverage_complete"])
+                for side, count in (("before", old_count), ("after", new_count)):
+                    self.assertEqual(result["coverage"][side]["reading_status_only"], ["B"])
+                    self.assertEqual(change[side]["reading"], "declared")
+                    self.assertIsNone(change[side]["readingDetail"])
+                    self.assertEqual(change[side]["supporting"],
+                                     sorted([other] + [repeated] * count, key=impact.canonical))
+                    for evidence in result["affected"][0][side]:
+                        self.assertEqual(evidence["reasons"], ["supporting_sources_changed"])
+
+    def test_model_set_duplicates_supporting_order_and_unknown_fields_are_ignored(self):
         before = standard()
-        before[1][0]["supporting"] = [source(article=2), source(article=3)]
+        before[1][0]["readingDetail"] = None
+        before[1][0]["supporting"] = [source(article=2), source(article=2), source(article=3)]
         before[1][0]["modelTypes"] = ["Z", "A"]
         before[1][0]["enumerationMappings"] = {"untrusted-extra": 1}
         after = deepcopy(before)
         after[1][0]["supporting"].reverse()
-        after[1][0]["supporting"].append(deepcopy(after[1][0]["supporting"][0]))
         after[1][0]["models"] = ["M", "M"]
         after[1][0]["modelTypes"] = ["A", "Z", "A"]
         after[1][0]["enumerationMappings"] = {"untrusted-extra": 2}
         after[1][0]["enumerationProjections"] = ["do not infer"]
         self.assertEqual(self.report(before, after)["changes"], [])
+
+    def test_cli_recursion_error_reports_error_without_stdout(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "fixture.json"
+            path.write_text("{}", encoding="utf-8")
+            with (mock.patch.object(impact, "decode", return_value=standard()),
+                  mock.patch.object(impact, "compare", return_value={})):
+                for stage in ("decode", "compare", "canonical"):
+                    with self.subTest(stage=stage), mock.patch.object(
+                            impact, stage, side_effect=RecursionError("maximum recursion depth exceeded")):
+                        out, err = io.StringIO(), io.StringIO()
+                        with redirect_stdout(out), redirect_stderr(err):
+                            self.assertEqual(impact.main([str(path), str(path)]), 2)
+                        self.assertEqual(out.getvalue(), "")
+                        self.assertEqual(err.getvalue(),
+                                         "review_binding_impact: maximum recursion depth exceeded\n")
+
+    def test_declaration_only_metadata_order_multiplicity_and_content(self):
+        for kind, field, reason in (
+                ("edition_family", "names", "edition_family_names_changed"),
+                ("historical_projection", "sources", "historical_projection_sources_changed")):
+            for operation in ("add", "remove", "reorder", "content", "empty"):
+                with self.subTest(kind=kind, operation=operation):
+                    row = declaration_only("Extra", kind)
+                    before = fixture({"Q": declaration("Extra"), "Extra": declaration()}, [row])
+                    after = deepcopy(before)
+                    items = after[1][0][field]
+                    if operation == "add":
+                        items.append(deepcopy(items[0]))
+                    elif operation == "remove":
+                        items.pop()
+                    elif operation == "reorder":
+                        items[0], items[1] = items[1], items[0]
+                    elif operation == "content":
+                        if field == "names":
+                            items[0]["title"] = "changed"
+                        else:
+                            items[0]["article"] = 91
+                    else:
+                        items.clear()
+                    saved = deepcopy((before, after))
+                    result = self.report(before, after)
+                    self.assertEqual((before, after), saved)
+                    self.assertEqual(len(result["changes"]), 1)
+                    change = result["changes"][0]
+                    self.assertEqual(change["fields"], [field])
+                    self.assertEqual(change["reasons"], [reason])
+                    self.assertEqual(change["before"], row)
+                    self.assertEqual(change["after"], after[1][0])
+                    self.assertEqual(result["assessment"], "review_required")
+                    self.assertFalse(result["coverage_complete"])
+                    for side in ("before", "after"):
+                        self.assertEqual(result["coverage"][side]["declaration_only_records"], {"Extra": kind})
+                        self.assertEqual(result["coverage"][side]["reading_status_only"], [])
+                        self.assertEqual(result["coverage"][side]["reading_states"],
+                                         {"declared": 0, "incomplete": 0, "missing": 0})
+                        match, = result["affected"][0][side]
+                        self.assertEqual(match["relation"], "binding_dependency")
+                        self.assertEqual(match["path"], ["Q", "Extra"])
+                        self.assertEqual(match["reasons"], [reason])
+                    change["before"][field].clear()
+                    self.assertEqual((before, after), saved)
+
+    def test_declaration_only_mixed_unchanged_is_not_model_coverage(self):
+        before = standard()
+        for name, kind in (("F", "edition_family"), ("H", "historical_projection")):
+            before[0]["declarations"][name] = declaration()
+            before[0]["declarations"]["Q"]["deps"].append(name)
+            before[1].append(declaration_only(name, kind))
+        after = deepcopy(before)
+        after[1].reverse()
+        result = self.report(before, after)
+        self.assertEqual(result["changes"], [])
+        self.assertEqual(result["affected"], [])
+        self.assertEqual(result["assessment"], "incomplete")
+        self.assertFalse(result["coverage_complete"])
+        for side in ("before", "after"):
+            coverage = result["coverage"][side]
+            self.assertEqual(coverage["binding_count"], 3)
+            self.assertEqual(coverage["matched_binding_count"], 3)
+            self.assertEqual(coverage["unmatched_bindings"], [])
+            self.assertEqual(coverage["declaration_only_records"],
+                             {"F": "edition_family", "H": "historical_projection"})
+            self.assertEqual(coverage["reading_states"], {"declared": 1, "incomplete": 0, "missing": 0})
+
+    def test_declaration_only_no_fuzzy_or_supplemental_anchor(self):
+        for kind, field in (("edition_family", "names"), ("historical_projection", "sources")):
+            for graph in (None, {"Q": declaration("M"), "M": declaration(), "Extra": declaration("M")},
+                          {"Q": declaration("M"), "M": declaration()}):
+                with self.subTest(kind=kind, graph=graph):
+                    row = declaration_only("Extra", kind)
+                    row[field][0]["law"] = "M"
+                    row[field][0]["title"] = "Q"
+                    before = fixture(graph, [binding("B"), row])
+                    after = deepcopy(before)
+                    after[1][1][field].append(deepcopy(row[field][0]))
+                    result = self.report(before, after)
+                    self.assertEqual([c["binding"] for c in result["changes"]], ["Extra"])
+                    self.assertEqual(result["unmatched_changes"], ["Extra"])
+                    self.assertEqual(result["affected"], [])
+                    self.assertEqual(result["assessment"], "incomplete")
+                    for side in ("before", "after"):
+                        coverage = result["coverage"][side]
+                        if graph is None:
+                            self.assertIsNone(coverage["unmatched_bindings"])
+                        else:
+                            self.assertIn("Extra", coverage["unmatched_bindings"])
+                            self.assertEqual("Extra" in coverage["unresolved_bindings"], "Extra" not in graph)
+
+    def test_declaration_only_add_remove_preserves_evidence_and_side(self):
+        for kind in ("edition_family", "historical_projection"):
+            for linked in (False, True):
+                for operation in ("added", "removed"):
+                    with self.subTest(kind=kind, linked=linked, operation=operation):
+                        row = declaration_only("Extra", kind)
+                        absent = fixture({"Q": declaration(*(["Extra"] if linked else [])),
+                                          "Extra": declaration()}, [binding("B", [])])
+                        present = deepcopy(absent)
+                        present[1].append(row)
+                        before, after = (absent, present) if operation == "added" else (present, absent)
+                        result = self.report(before, after)
+                        change, = result["changes"]
+                        self.assertEqual(change["binding"], "Extra")
+                        self.assertEqual(change["change"], operation)
+                        self.assertEqual(change["reasons"], ["binding_" + operation])
+                        present_side, absent_side = ("after", "before") if operation == "added" else ("before", "after")
+                        self.assertEqual(change[present_side], row)
+                        self.assertIsNone(change[absent_side])
+                        self.assertEqual(change["binding_not_observed_sides"], [absent_side])
+                        if linked:
+                            self.assertEqual(result["affected"][0][absent_side], [])
+                            self.assertEqual(result["affected"][0][present_side][0]["path"], ["Q", "Extra"])
+                        else:
+                            self.assertEqual(result["affected"], [])
+                            self.assertEqual(result["unmatched_changes"], ["Extra"])
+                            self.assertEqual(result["assessment"], "incomplete")
+
+    def test_declaration_only_kind_switch_keeps_actual_side_anchors(self):
+        kinds = ("value", "edition_family", "historical_projection")
+        for old_kind in kinds:
+            for new_kind in kinds:
+                if old_kind == new_kind:
+                    continue
+                with self.subTest(old_kind=old_kind, new_kind=new_kind):
+                    old, new = [binding("Extra", readingDetail=None) if kind == "value"
+                                else declaration_only("Extra", kind) for kind in (old_kind, new_kind)]
+                    graph = {"Q": declaration("M"), "R": declaration("Extra"),
+                             "Extra": declaration(), "M": declaration()}
+                    questions = {"model-q": question("Q"), "record-q": question("R")}
+                    result = self.report(fixture(graph, [old], questions), fixture(graph, [new], questions))
+                    change, = result["changes"]
+                    self.assertIn("binding_kind_changed", change["reasons"])
+                    self.assertEqual(change["change"], "changed")
+                    self.assertEqual(change["before"], old)
+                    self.assertEqual(change["after"], new)
+                    self.assertEqual(set(change["fields"]), {"kind"} | (old.keys() ^ new.keys()))
+                    affected = {entry["question"]: entry for entry in result["affected"]}
+                    for side, kind in (("before", old_kind), ("after", new_kind)):
+                        self.assertEqual(affected["record-q"][side][0]["path"], ["R", "Extra"])
+                        if "value" in (old_kind, new_kind):
+                            matches = affected["model-q"][side]
+                            if kind == "value":
+                                self.assertEqual(matches[0]["relation"], "model_candidate")
+                            else:
+                                self.assertEqual(matches, [])
+                        else:
+                            self.assertNotIn("model-q", affected)
+
+    def test_declaration_only_definition_changes_keep_real_downstream_paths(self):
+        for kind in ("edition_family", "historical_projection"):
+            for changed in ("Extra", "Helper", "Branch"):
+                with self.subTest(kind=kind, changed=changed):
+                    before = fixture({"Q": declaration("Extra", "Branch"), "Branch": declaration("Extra"),
+                                      "Extra": declaration("Helper"), "Helper": declaration(),
+                                      "Unrelated": declaration()}, [declaration_only("Extra", kind)],
+                                     {"q": question("Q"), "other": question("Unrelated")})
+                    after = deepcopy(before)
+                    after[0]["declarations"][changed]["value"] = "changed"
+                    result = self.report(before, after)
+                    self.assertEqual([entry["question"] for entry in result["affected"]], ["q"])
+                    change, = result["changes"]
+                    self.assertEqual(change["fields"], [])
+                    evidence, = change["definitions"]
+                    self.assertEqual(evidence["declaration"], changed)
+                    expected = {"Extra": ["Extra"], "Helper": ["Extra", "Helper"],
+                                "Branch": ["Branch", "Extra"]}[changed]
+                    for side in ("before", "after"):
+                        path, = evidence[side + "_paths"]
+                        self.assertEqual(path["path"], expected)
+                        self.assertEqual(path["relation"], "binding_dependency")
+                        match, = result["affected"][0][side]
+                        self.assertEqual(match["path"], ["Q", "Extra"])
+                        self.assertEqual(match["via_definitions"],
+                                         [{"declaration": "Branch", "path": ["Q", "Branch"]}]
+                                         if changed == "Branch" else [])
+
+    def test_declaration_only_changes_through_actual_model_dependency(self):
+        for kind, field in (("edition_family", "names"), ("historical_projection", "sources")):
+            with self.subTest(kind=kind):
+                before = fixture({"Q": declaration("M"), "M": declaration("Extra"),
+                                  "B": declaration("M"), "Extra": declaration(),
+                                  "Other": declaration()},
+                                 [binding(), declaration_only("Extra", kind)],
+                                 {"q": question("Q"), "other": question("Other")})
+                after = deepcopy(before)
+                after[1][1][field].pop()
+                result = self.report(before, after)
+                self.assertEqual([c["binding"] for c in result["changes"]], ["Extra"])
+                self.assertEqual([q["question"] for q in result["affected"]], ["q"])
+                for side in ("before", "after"):
+                    match, = result["affected"][0][side]
+                    self.assertEqual(match["path"], ["Q", "M", "Extra"])
+                    self.assertEqual(match["relation"], "binding_dependency")
+                # A changed declaration digest, unlike metadata alone, also affects
+                # the ordinary model that actually depends on this declaration.
+                after = deepcopy(before)
+                after[0]["declarations"]["Extra"]["value"] = "changed"
+                result = self.report(before, after)
+                self.assertEqual([c["binding"] for c in result["changes"]], ["B", "Extra"])
+                self.assertEqual([q["question"] for q in result["affected"]], ["q"])
+                for side in ("before", "after"):
+                    matches = {m["binding"]: m for m in result["affected"][0][side]}
+                    self.assertEqual(matches["B"]["path"], ["Q", "M"])
+                    self.assertEqual(matches["B"]["definitions"], ["Extra"])
+                    self.assertEqual(matches["Extra"]["path"], ["Q", "M", "Extra"])
+
+    def test_declaration_only_missing_declaration_preserves_old_path(self):
+        for kind in ("edition_family", "historical_projection"):
+            with self.subTest(kind=kind):
+                before = fixture({"Q": declaration("Extra"), "Extra": declaration()},
+                                 [declaration_only("Extra", kind)])
+                after = deepcopy(before)
+                del after[0]["declarations"]["Extra"]
+                result = self.report(before, after)
+                change, = result["changes"]
+                evidence, = change["definitions"]
+                self.assertEqual(evidence["change"], "removed")
+                self.assertEqual(evidence["after_paths"], [])
+                self.assertEqual(result["affected"][0]["before"][0]["path"], ["Q", "Extra"])
+                self.assertEqual(result["affected"][0]["after"], [])
+                self.assertEqual(result["coverage"]["after"]["unresolved_bindings"], {"Extra": ["Extra"]})
+                self.assertFalse(result["coverage_complete"])
+
+    def test_declaration_only_cli_consumes_mixed_decoded_records(self):
+        before = standard()
+        before[1][0]["readingDetail"] = None
+        before[1][0]["supporting"] = [source(article=2)]
+        before[1].extend([declaration_only("F", "edition_family"), declaration_only("H", "historical_projection")])
+        after = deepcopy(before)
+        after[1][0]["supporting"].append(deepcopy(after[1][0]["supporting"][0]))
+        after[1][1]["names"].pop()
+        items = after[1][2]["sources"]
+        items[0], items[1] = items[1], items[0]
+        # The preceding PR owns the new envelope/decoder. Exercise C's decoded-input seam.
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "fixture.json"
+            path.write_text("{}", encoding="utf-8")
+            out, err = io.StringIO(), io.StringIO()
+            with (mock.patch.object(impact, "decode", side_effect=[before, after]),
+                  redirect_stdout(out), redirect_stderr(err)):
+                self.assertEqual(impact.main([str(path), str(path)]), 0)
+            self.assertEqual(err.getvalue(), "")
+            result = json.loads(out.getvalue())
+            self.assertEqual(result["unmatched_changes"], ["F", "H"])
+            self.assertEqual({c["binding"]: c["reasons"] for c in result["changes"]}, {
+                "B": ["supporting_sources_changed"], "F": ["edition_family_names_changed"],
+                "H": ["historical_projection_sources_changed"],
+            })
+            self.assertEqual([q["question"] for q in result["affected"]], ["q"])
+            self.assertFalse(result["coverage_complete"])
+            self.assertEqual(result["assessment"], "review_required")
+            self.assertEqual(out.getvalue(), impact.canonical(result) + "\n")
 
     def test_exact_constitution_names_are_a_controlled_fixture(self):
         theorem = "CnLaw.Semantics.Constitution.stateLegislativePower_iff"
