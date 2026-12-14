@@ -243,12 +243,40 @@ example :
     LegalModel (JudicialDocument → Nat → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨documentLangKinds.reading,documentLanguageRequirement⟩
 
--- 实际抽取把“一种或者几种文字”放在时间字段。不得为使 CI 通过将文字数量
--- 标成时间条件；本项结构化数量证据仍待核验，整条不宣称完整。
+/-- 当前固定 Norm 在数量字段记录「一种或者几种文字」。按实际字段核验，
+不将历史注释当作当前抽取证据；先前没有该投影的状态继续保留为历史。 -/
+@[legal_model] def documentLanguageScope : LegalModel (List (JudicialDocument × Bool)) :=
+  ⟨documentLangKinds.reading, documentLangKinds.expected.map fun kind =>
+    (kind, documentLanguageRequirement kind 1 .established .negated .established .established .established == .established)⟩
+
+@[legal_model] def documentLanguageScopeMapping : LegalModel.EnumerationMapping documentLanguageScope :=
+  { entries := [("起诉书、判决书、布告和其他文书应当根据实际需要使用当地通用的一种或者几种文字",
+     [(.indictment,true),(.judgment,true),(.publicNotice,true),(.otherDocument,true)])]
+    termsPresent := by simp }
+
+/-- 对照同时保留地域析取、实际需要、当地通用性及正数量要求。
+这只确认原文规则对应，不证明任意实际文书具备这些外部事实。 -/
+@[norm_projection] def documentLanguageScopeProjection : LegalModel.EnumerationProjection documentLanguageScope :=
+  { relation := .duty,actor := "制作有关文书的机关"
+    prerequisites := ["在少数民族聚居或者多民族共同居住的地区","根据实际需要"]
+    quantityConstraint := some "一种或者几种文字"
+    decode := fun text => do
+      let [kinds, requirement] := text.splitOn "根据实际需要" | none
+      documentLanguageScopeMapping.decode (kinds ++ "应当根据实际需要" ++ requirement)
+    auditModelOmissions := true }
+
 example :
     hearingLanguageRequired .established .negated .established = .established ∧
     documentLanguageRequirement .otherDocument 1 .established .negated .established
       .established .undetermined = .undetermined := by decide
+
+/-- 文书语种数量须为正；少数民族聚居与多民族共同居住为替代地域，
+实际需要与当地通用性为共同前提。其他文书还须独立适用依据。 -/
+example :
+    documentLanguageRequirement .judgment 0 .established .negated .established .established .established = .negated ∧
+    documentLanguageRequirement .judgment 1 .negated .established .undetermined .established .established = .undetermined ∧
+    documentLanguageRequirement .judgment 1 .negated .established .established .established .established = .established ∧
+    documentLanguageRequirement .otherDocument 2 .established .negated .established .established .undetermined = .undetermined := by decide
 
 /-! ## 动作与法律效果的独立语义映射 -/
 
