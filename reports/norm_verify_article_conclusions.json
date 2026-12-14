@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "7ba675b6fb26edb0b2d82621a956380a9dd4f1f2",
-  "inputFingerprint": "aca4b014e1808824b58806b9e04ba2e84c2a6b3cbda56be20a94f3352c7ca839",
+  "revision": "a347b4b4aa5ec06c0ffb57c12cffa1ed503a2e6d",
+  "inputFingerprint": "a09b41ffa5fac8a858a672b296baab444ec373b0d3bc864904c6dadddb4a78da",
   "selection": "discovered",
   "articles": [
     {
@@ -1818,609 +1818,19 @@
         "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeReview",
         "CnLaw.Semantics.Constitution.StateInstitutions.Organizations"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 672,
-      "mapped": 351,
-      "extracted": 78,
+      "mapped": 672,
+      "extracted": 672,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 19,
-          "text": "全国人民代表大会常务委员会行使下列职权"
-        },
-        {
-          "start": 46,
-          "end": 70,
-          "text": "除应当由全国人民代表大会制定的法律以外的其他法律"
-        },
-        {
-          "start": 75,
-          "end": 88,
-          "text": "在全国人民代表大会闭会期间"
-        },
-        {
-          "start": 89,
-          "end": 105,
-          "text": "对全国人民代表大会制定的法律进行"
-        },
-        {
-          "start": 113,
-          "end": 129,
-          "text": "但是不得同该法律的基本原则相抵触"
-        },
-        {
-          "start": 200,
-          "end": 202,
-          "text": "监督"
-        },
-        {
-          "start": 228,
-          "end": 229,
-          "text": "和"
-        },
-        {
-          "start": 236,
-          "end": 239,
-          "text": "的工作"
-        },
-        {
-          "start": 244,
-          "end": 246,
-          "text": "撤销"
-        },
-        {
-          "start": 249,
-          "end": 255,
-          "text": "制定的同宪法"
-        },
-        {
-          "start": 256,
-          "end": 262,
-          "text": "法律相抵触的"
-        },
-        {
-          "start": 269,
-          "end": 270,
-          "text": "和"
-        },
-        {
-          "start": 277,
-          "end": 279,
-          "text": "撤销"
-        },
-        {
-          "start": 294,
-          "end": 300,
-          "text": "制定的同宪法"
-        },
-        {
-          "start": 301,
-          "end": 312,
-          "text": "法律和行政法规相抵触的"
-        },
-        {
-          "start": 317,
-          "end": 318,
-          "text": "和"
-        },
-        {
-          "start": 325,
-          "end": 338,
-          "text": "在全国人民代表大会闭会期间"
-        },
-        {
-          "start": 339,
-          "end": 349,
-          "text": "根据国务院总理的提名"
-        },
-        {
-          "start": 350,
-          "end": 352,
-          "text": "决定"
-        },
-        {
-          "start": 368,
-          "end": 371,
-          "text": "的人选"
-        },
-        {
-          "start": 376,
-          "end": 389,
-          "text": "在全国人民代表大会闭会期间"
-        },
-        {
-          "start": 390,
-          "end": 404,
-          "text": "根据中央军事委员会主席的提名"
-        },
-        {
-          "start": 405,
-          "end": 407,
-          "text": "决定"
-        },
-        {
-          "start": 420,
-          "end": 423,
-          "text": "的人选"
-        },
-        {
-          "start": 429,
-          "end": 443,
-          "text": "根据国家监察委员会主任的提请"
-        },
-        {
-          "start": 444,
-          "end": 446,
-          "text": "任免"
-        },
-        {
-          "start": 457,
-          "end": 459,
-          "text": "委员"
-        },
-        {
-          "start": 465,
-          "end": 478,
-          "text": "根据最高人民法院院长的提请"
-        },
-        {
-          "start": 479,
-          "end": 481,
-          "text": "任免"
-        },
-        {
-          "start": 502,
-          "end": 503,
-          "text": "和"
-        },
-        {
-          "start": 515,
-          "end": 530,
-          "text": "根据最高人民检察院检察长的提请"
-        },
-        {
-          "start": 531,
-          "end": 533,
-          "text": "任免"
-        },
-        {
-          "start": 556,
-          "end": 557,
-          "text": "和"
-        },
-        {
-          "start": 566,
-          "end": 570,
-          "text": "并且批准"
-        },
-        {
-          "start": 588,
-          "end": 591,
-          "text": "的任免"
-        },
-        {
-          "start": 614,
-          "end": 622,
-          "text": "决定同外国缔结的"
-        },
-        {
-          "start": 641,
-          "end": 643,
-          "text": "规定"
-        },
-        {
-          "start": 655,
-          "end": 656,
-          "text": "和"
-        },
-        {
-          "start": 693,
-          "end": 695,
-          "text": "决定"
-        },
-        {
-          "start": 703,
-          "end": 716,
-          "text": "在全国人民代表大会闭会期间"
-        },
-        {
-          "start": 717,
-          "end": 750,
-          "text": "如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况"
-        },
-        {
-          "start": 766,
-          "end": 768,
-          "text": "决定"
-        },
-        {
-          "start": 773,
-          "end": 775,
-          "text": "或者"
-        },
-        {
-          "start": 786,
-          "end": 788,
-          "text": "决定"
-        },
-        {
-          "start": 790,
-          "end": 792,
-          "text": "或者"
-        },
-        {
-          "start": 803,
-          "end": 809,
-          "text": "进入紧急状态"
-        }
-      ],
-      "ambiguousSourceSpans": [
-        {
-          "start": 435,
-          "end": 437,
-          "text": "委员"
-        },
-        {
-          "start": 457,
-          "end": 459,
-          "text": "委员"
-        }
-      ],
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 19,
-          "text": "全国人民代表大会常务委员会行使下列职权"
-        },
-        {
-          "start": 24,
-          "end": 28,
-          "text": "解释宪法"
-        },
-        {
-          "start": 29,
-          "end": 36,
-          "text": "监督宪法的实施"
-        },
-        {
-          "start": 41,
-          "end": 70,
-          "text": "制定和修改除应当由全国人民代表大会制定的法律以外的其他法律"
-        },
-        {
-          "start": 75,
-          "end": 88,
-          "text": "在全国人民代表大会闭会期间"
-        },
-        {
-          "start": 89,
-          "end": 112,
-          "text": "对全国人民代表大会制定的法律进行部分补充和修改"
-        },
-        {
-          "start": 113,
-          "end": 129,
-          "text": "但是不得同该法律的基本原则相抵触"
-        },
-        {
-          "start": 134,
-          "end": 138,
-          "text": "解释法律"
-        },
-        {
-          "start": 200,
-          "end": 205,
-          "text": "监督国务院"
-        },
-        {
-          "start": 206,
-          "end": 213,
-          "text": "中央军事委员会"
-        },
-        {
-          "start": 214,
-          "end": 221,
-          "text": "国家监察委员会"
-        },
-        {
-          "start": 222,
-          "end": 239,
-          "text": "最高人民法院和最高人民检察院的工作"
-        },
-        {
-          "start": 244,
-          "end": 255,
-          "text": "撤销国务院制定的同宪法"
-        },
-        {
-          "start": 256,
-          "end": 266,
-          "text": "法律相抵触的行政法规"
-        },
-        {
-          "start": 267,
-          "end": 272,
-          "text": "决定和命令"
-        },
-        {
-          "start": 277,
-          "end": 280,
-          "text": "撤销省"
-        },
-        {
-          "start": 281,
-          "end": 284,
-          "text": "自治区"
-        },
-        {
-          "start": 285,
-          "end": 300,
-          "text": "直辖市国家权力机关制定的同宪法"
-        },
-        {
-          "start": 301,
-          "end": 320,
-          "text": "法律和行政法规相抵触的地方性法规和决议"
-        },
-        {
-          "start": 325,
-          "end": 338,
-          "text": "在全国人民代表大会闭会期间"
-        },
-        {
-          "start": 339,
-          "end": 349,
-          "text": "根据国务院总理的提名"
-        },
-        {
-          "start": 350,
-          "end": 354,
-          "text": "决定部长"
-        },
-        {
-          "start": 355,
-          "end": 360,
-          "text": "委员会主任"
-        },
-        {
-          "start": 361,
-          "end": 364,
-          "text": "审计长"
-        },
-        {
-          "start": 365,
-          "end": 371,
-          "text": "秘书长的人选"
-        },
-        {
-          "start": 376,
-          "end": 389,
-          "text": "在全国人民代表大会闭会期间"
-        },
-        {
-          "start": 390,
-          "end": 404,
-          "text": "根据中央军事委员会主席的提名"
-        },
-        {
-          "start": 405,
-          "end": 423,
-          "text": "决定中央军事委员会其他组成人员的人选"
-        },
-        {
-          "start": 429,
-          "end": 443,
-          "text": "根据国家监察委员会主任的提请"
-        },
-        {
-          "start": 444,
-          "end": 456,
-          "text": "任免国家监察委员会副主任"
-        },
-        {
-          "start": 457,
-          "end": 459,
-          "text": "委员"
-        },
-        {
-          "start": 465,
-          "end": 478,
-          "text": "根据最高人民法院院长的提请"
-        },
-        {
-          "start": 479,
-          "end": 490,
-          "text": "任免最高人民法院副院长"
-        },
-        {
-          "start": 491,
-          "end": 494,
-          "text": "审判员"
-        },
-        {
-          "start": 495,
-          "end": 509,
-          "text": "审判委员会委员和军事法院院长"
-        },
-        {
-          "start": 515,
-          "end": 530,
-          "text": "根据最高人民检察院检察长的提请"
-        },
-        {
-          "start": 531,
-          "end": 544,
-          "text": "任免最高人民检察院副检察长"
-        },
-        {
-          "start": 545,
-          "end": 548,
-          "text": "检察员"
-        },
-        {
-          "start": 549,
-          "end": 565,
-          "text": "检察委员会委员和军事检察院检察长"
-        },
-        {
-          "start": 566,
-          "end": 571,
-          "text": "并且批准省"
-        },
-        {
-          "start": 572,
-          "end": 575,
-          "text": "自治区"
-        },
-        {
-          "start": 576,
-          "end": 591,
-          "text": "直辖市的人民检察院检察长的任免"
-        },
-        {
-          "start": 597,
-          "end": 608,
-          "text": "决定驻外全权代表的任免"
-        },
-        {
-          "start": 614,
-          "end": 622,
-          "text": "决定同外国缔结的"
-        },
-        {
-          "start": 641,
-          "end": 664,
-          "text": "规定军人和外交人员的衔级制度和其他专门衔级制度"
-        },
-        {
-          "start": 670,
-          "end": 687,
-          "text": "规定和决定授予国家的勋章和荣誉称号"
-        },
-        {
-          "start": 693,
-          "end": 697,
-          "text": "决定特赦"
-        },
-        {
-          "start": 703,
-          "end": 716,
-          "text": "在全国人民代表大会闭会期间"
-        },
-        {
-          "start": 717,
-          "end": 750,
-          "text": "如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况"
-        },
-        {
-          "start": 751,
-          "end": 760,
-          "text": "决定战争状态的宣布"
-        },
-        {
-          "start": 766,
-          "end": 779,
-          "text": "决定全国总动员或者局部动员"
-        },
-        {
-          "start": 786,
-          "end": 795,
-          "text": "决定全国或者个别省"
-        },
-        {
-          "start": 796,
-          "end": 799,
-          "text": "自治区"
-        },
-        {
-          "start": 800,
-          "end": 809,
-          "text": "直辖市进入紧急状态"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 46,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "（一）解释宪法，监督宪法的实施；"
-        },
-        {
-          "path": "1",
-          "quote": "（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；"
-        },
-        {
-          "path": "1",
-          "quote": "（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；"
-        },
-        {
-          "path": "1",
-          "quote": "（四）解释法律；"
-        },
-        {
-          "path": "1",
-          "quote": "（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；"
-        },
-        {
-          "path": "1",
-          "quote": "（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；"
-        },
-        {
-          "path": "1",
-          "quote": "（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；"
-        },
-        {
-          "path": "1",
-          "quote": "（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；"
-        },
-        {
-          "path": "1",
-          "quote": "（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；"
-        },
-        {
-          "path": "1",
-          "quote": "（十一）根据国家监察委员会主任的提请，任免国家监察委员会副主任、委员；"
-        },
-        {
-          "path": "1",
-          "quote": "（十二）根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；"
-        },
-        {
-          "path": "1",
-          "quote": "（十三）根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；"
-        },
-        {
-          "path": "1",
-          "quote": "（十四）决定驻外全权代表的任免；"
-        },
-        {
-          "path": "1",
-          "quote": "（十六）规定军人和外交人员的衔级制度和其他专门衔级制度；"
-        },
-        {
-          "path": "1",
-          "quote": "（十七）规定和决定授予国家的勋章和荣誉称号；"
-        },
-        {
-          "path": "1",
-          "quote": "（十八）决定特赦；"
-        },
-        {
-          "path": "1",
-          "quote": "（十九）在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；"
-        },
-        {
-          "path": "1",
-          "quote": "（二十）决定全国总动员或者局部动员；"
-        },
-        {
-          "path": "1",
-          "quote": "（二十一）决定全国或者个别省、自治区、直辖市进入紧急状态；"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -2578,36 +1988,10 @@
       ],
       "status": "partial",
       "material": 67,
-      "mapped": 26,
+      "mapped": 67,
       "extracted": 0,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 10,
-          "text": "全国人民代表大会代表"
-        },
-        {
-          "start": 11,
-          "end": 13,
-          "text": "非经"
-        },
-        {
-          "start": 26,
-          "end": 28,
-          "text": "许可"
-        },
-        {
-          "start": 42,
-          "end": 59,
-          "text": "非经全国人民代表大会常务委员会许可"
-        },
-        {
-          "start": 60,
-          "end": 70,
-          "text": "不受逮捕或者刑事审判"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
@@ -2636,9 +2020,32 @@
       "normExtractionReview": [
         {
           "path": "1",
-          "sourceTerm": "在全国人民代表大会闭会期间",
+          "sourceTerm": "全国人民代表大会代表，非经全国人民代表大会会议主席团许可",
+          "start": 0,
+          "end": 28,
+          "quote": "全国人民代表大会代表，非经全国人民代表大会会议主席团许可，在全国人民代表大会闭会期间非经全国人民代表大会常务委员会许可，不受逮捕或者刑事审判。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "经全国人民代表大会会议主席团许可（开会期间）",
+              "经全国人民代表大会常务委员会许可（闭会期间）"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.exemption",
+            "refs": [],
+            "scope": "",
+            "what": "不受逮捕或者刑事审判",
+            "when": "",
+            "who": "全国人民代表大会代表"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        },
+        {
+          "path": "1",
+          "sourceTerm": "在全国人民代表大会闭会期间非经全国人民代表大会常务委员会许可，不受逮捕或者刑事审判",
           "start": 29,
-          "end": 42,
+          "end": 70,
           "quote": "全国人民代表大会代表，非经全国人民代表大会会议主席团许可，在全国人民代表大会闭会期间非经全国人民代表大会常务委员会许可，不受逮捕或者刑事审判。",
           "structuredFields": {
             "amt": "",
@@ -2658,7 +2065,7 @@
           "status": "requiresIndependentReview"
         }
       ],
-      "mappedTermsPresentButUnchecked": 1,
+      "mappedTermsPresentButUnchecked": 2,
       "uncheckedRecords": [
         {
           "path": "1",
@@ -3463,7 +2870,7 @@
     }
   ],
   "summary": {
-    "covered": 79,
+    "covered": 80,
     "total": 23249,
     "observedConclusions": 96
   }

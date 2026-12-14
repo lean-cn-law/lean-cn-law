@@ -80,7 +80,7 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",85,0,"1","中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations","CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"],"spans":[[0,10],[11,18],[19,33],[34,43]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.13","（十三）根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel","CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[22,33],[34,37],[38,45],[46,54],[59,77]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.13","（十三）根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel","CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[4,80]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",137,0,"1","最高人民检察院是最高检察机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations","CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[0,14]],"unmappedClauses":[]}
 
@@ -108,7 +108,7 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",57,0,"1","中华人民共和国全国人民代表大会是最高国家权力机关。它的常设机关是全国人民代表大会常务委员会。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers","CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,24],[25,45]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.12","（十二）根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel","CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[20,29],[30,33],[34,41],[42,48]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.12","（十二）根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel","CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[4,48]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",125,0,"1","中华人民共和国国家监察委员会是最高监察机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations","CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization"],"spans":[[0,21]],"unmappedClauses":[]}
 
@@ -126,7 +126,7 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",65,0,"8","全国人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists"],"spans":[[0,46]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.6","（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists"],"spans":[[5,8],[9,16],[17,24],[25,31],[32,39]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.6","（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists"],"spans":[[3,42]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",112,0,"1","民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[0,35]],"unmappedClauses":[]}
 
@@ -183,6 +183,8 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",58,0,"1","全国人民代表大会和全国人民代表大会常务委员会行使国家立法权。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers"],"spans":[[0,29]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.1","（一）解释宪法，监督宪法的实施；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers"],"spans":[[3,7],[8,15]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1","全国人民代表大会常务委员会行使下列职权："],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers"],"spans":[[0,19]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.18","（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers"],"spans":[[4,33]],"unmappedClauses":[]}
 
@@ -440,35 +442,35 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",104,0,"1","依照法律规定的权限决定国家机关工作人员的任免；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.StandingCommitteePowers"],"spans":[[0,22]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.19","（十九）在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions"],"spans":[[52,61]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.19","（十九）在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions"],"spans":[[4,61]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.18","（十八）决定特赦；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions"],"spans":[[6,8]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.18","（十八）决定特赦；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions"],"spans":[[4,8]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",89,0,"1.16","（十六）依照法律规定决定省、自治区、直辖市的范围内部分地区进入紧急状态；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions","CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilAdministration"],"spans":[[4,35]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.22","（二十二）全国人民代表大会授予的其他职权。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions"],"spans":[[5,20]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.21","（二十一）决定全国或者个别省、自治区、直辖市进入紧急状态；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions"],"spans":[[7,9],[11,22]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.21","（二十一）决定全国或者个别省、自治区、直辖市进入紧急状态；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions"],"spans":[[5,28]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.20","（二十）决定全国总动员或者局部动员；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions"],"spans":[[6,11],[13,17]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.20","（二十）决定全国总动员或者局部动员；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions"],"spans":[[4,17]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.16","（十六）规定军人和外交人员的衔级制度和其他专门衔级制度；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDistinctions"],"spans":[[6,18],[19,27]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.16","（十六）规定军人和外交人员的衔级制度和其他专门衔级制度；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDistinctions"],"spans":[[4,27]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.15","（十五）决定同外国缔结的条约和重要协定的批准和废除；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDistinctions"],"spans":[[12,25]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.15","（十五）决定同外国缔结的条约和重要协定的批准和废除；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDistinctions"],"spans":[[4,25]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.14","（十四）决定驻外全权代表的任免；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDistinctions"],"spans":[[4,15]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.17","（十七）规定和决定授予国家的勋章和荣誉称号；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDistinctions"],"spans":[[4,21]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.3","（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLegislation"],"spans":[[33,40]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.3","（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLegislation"],"spans":[[3,57]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.2","（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLegislation"],"spans":[[3,8]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.2","（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLegislation"],"spans":[[3,32]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.9","（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel"],"spans":[[30,32],[33,38],[39,42],[43,46]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.9","（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel"],"spans":[[3,49]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.10","（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel"],"spans":[[34,47]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.10","（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel"],"spans":[[3,50]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.11","（十一）根据国家监察委员会主任的提请，任免国家监察委员会副主任、委员；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel"],"spans":[[21,31]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.11","（十一）根据国家监察委员会主任的提请，任免国家监察委员会副主任、委员；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel"],"spans":[[4,34]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",62,0,"1.16","（十六）应当由最高国家权力机关行使的其他职权。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers"],"spans":[[4,22]],"unmappedClauses":[]}
 
@@ -484,9 +486,9 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",62,0,"1.13","（十三）批准省、自治区和直辖市的建置；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers"],"spans":[[4,18]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.7","（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeReview"],"spans":[[5,8],[21,25],[26,28],[29,31]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.7","（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeReview"],"spans":[[3,31]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.8","（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeReview"],"spans":[[5,20],[38,43],[44,46]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.8","（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeReview"],"spans":[[3,46]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.5","（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeReview"],"spans":[[3,16],[17,55]],"unmappedClauses":[]}
 
@@ -526,7 +528,7 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",77,0,"1","全国人民代表大会代表受原选举单位的监督。原选举单位有权依照法律规定的程序罢免本单位选出的代表。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate"],"spans":[[0,19],[20,46]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",74,0,"1","全国人民代表大会代表，非经全国人民代表大会会议主席团许可，在全国人民代表大会闭会期间非经全国人民代表大会常务委员会许可，不受逮捕或者刑事审判。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyProtection"],"spans":[[13,26],[29,42]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",74,0,"1","全国人民代表大会代表，非经全国人民代表大会会议主席团许可，在全国人民代表大会闭会期间非经全国人民代表大会常务委员会许可，不受逮捕或者刑事审判。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyProtection"],"spans":[[0,28],[29,70]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",64,0,"1","宪法的修改，由全国人民代表大会常务委员会或者五分之一以上的全国人民代表大会代表提议，并由全国人民代表大会以全体代表的三分之二以上的多数通过。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.LegislativePowers"],"spans":[[0,41],[42,69]],"unmappedClauses":[]}
 
@@ -3996,6 +3998,14 @@ end
     CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityConditionsModelBinding
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists","key":["cn_01_001","2018-03-11",67,0,"1.6","（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；","List CnLaw.Semantics.Constitution.CommitteeLists.OversightTarget","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteeLists.oversightBinding
+    CnLaw.Semantics.Constitution.CommitteeLists.oversightProjection
+    NormSemanticsPilot.constitution)
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CommitteeLists.oversightBindingReview
     CnLaw.Semantics.Constitution.CommitteeLists.oversightBinding
@@ -4305,6 +4315,14 @@ end
     CnLaw.Semantics.Constitution.statePowerRelationProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers","key":["cn_01_001","2018-03-11",67,0,"1","全国人民代表大会常务委员会行使下列职权：","List CnLaw.Organization.OrgId","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.standingPowerIntroduction
+    CnLaw.Semantics.Constitution.standingPowerIntroductionProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers","key":["cn_01_001","2018-03-11",89,0,"1.18","（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。","List CnLaw.Organization.OrgId","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -4329,9 +4347,25 @@ end
     CnLaw.Semantics.Constitution.legislativePowerActionProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers","key":["cn_01_001","2018-03-11",67,0,"1.4","（四）解释法律；","List CnLaw.Semantics.Constitution.StandingCommitteeFunction","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.standingItem4Binding
+    CnLaw.Semantics.Constitution.standingItem4Projection
+    NormSemanticsPilot.constitution)
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.standingItem4BindingReview
     CnLaw.Semantics.Constitution.standingItem4Binding
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers","key":["cn_01_001","2018-03-11",67,0,"1.1","（一）解释宪法，监督宪法的实施；","List CnLaw.Semantics.Constitution.StandingCommitteeFunction","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.standingItem1Binding
+    CnLaw.Semantics.Constitution.standingItem1Projection
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -5844,6 +5878,22 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.StandingCommitteePowers.personnelProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions","key":["cn_01_001","2018-03-11",67,0,"1.19","（十九）在全国人民代表大会闭会期间，如果遇到国家遭受武装侵犯或者必须履行国际间共同防止侵略的条约的情况，决定战争状态的宣布；","List CnLaw.Semantics.Constitution.CommitteeDecisions.Decision","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteeDecisions.warDecisions
+    CnLaw.Semantics.Constitution.CommitteeDecisions.warDecisionProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions","key":["cn_01_001","2018-03-11",67,0,"1.18","（十八）决定特赦；","List CnLaw.Semantics.Constitution.CommitteeDecisions.Decision","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteeDecisions.pardonDecisions
+    CnLaw.Semantics.Constitution.CommitteeDecisions.pardonDecisionProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions","key":["cn_01_001","2018-03-11",67,0,"1.22","（二十二）全国人民代表大会授予的其他职权。","List CnLaw.Organization.OrgId","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -5862,12 +5912,52 @@ end
     CnLaw.Semantics.Constitution.CommitteeDecisions.otherPowerBinding
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions","key":["cn_01_001","2018-03-11",67,0,"1.21","（二十一）决定全国或者个别省、自治区、直辖市进入紧急状态；","List CnLaw.Semantics.Constitution.CommitteeDecisions.Decision","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteeDecisions.emergencyDecisions
+    CnLaw.Semantics.Constitution.CommitteeDecisions.emergencyDecisionProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDecisions","key":["cn_01_001","2018-03-11",67,0,"1.20","（二十）决定全国总动员或者局部动员；","List CnLaw.Semantics.Constitution.CommitteeDecisions.Decision","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteeDecisions.mobilizationDecisions
+    CnLaw.Semantics.Constitution.CommitteeDecisions.mobilizationDecisionProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDistinctions","key":["cn_01_001","2018-03-11",67,0,"1.16","（十六）规定军人和外交人员的衔级制度和其他专门衔级制度；","List\n  (CnLaw.Semantics.Constitution.CommitteeDistinctions.Action ×\n    CnLaw.Semantics.Constitution.CommitteeDistinctions.Subject)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteeDistinctions.rankPairs
+    CnLaw.Semantics.Constitution.CommitteeDistinctions.rankPairsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDistinctions","key":["cn_01_001","2018-03-11",67,0,"1.14","（十四）决定驻外全权代表的任免；","List\n  (CnLaw.Semantics.Constitution.CommitteeDistinctions.Action ×\n    CnLaw.Semantics.Constitution.CommitteeDistinctions.Subject)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteeDistinctions.representativePairs
+    CnLaw.Semantics.Constitution.CommitteeDistinctions.representativePairsProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDistinctions","key":["cn_01_001","2018-03-11",67,0,"1.15","（十五）决定同外国缔结的条约和重要协定的批准和废除；","List\n  (CnLaw.Semantics.Constitution.CommitteeDistinctions.Action ×\n    CnLaw.Semantics.Constitution.CommitteeDistinctions.Subject)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.CommitteeDistinctions.treatyPairs
     CnLaw.Semantics.Constitution.CommitteeDistinctions.treatyActionProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeDistinctions","key":["cn_01_001","2018-03-11",67,0,"1.17","（十七）规定和决定授予国家的勋章和荣誉称号；","List\n  (CnLaw.Semantics.Constitution.CommitteeDistinctions.Action ×\n    CnLaw.Semantics.Constitution.CommitteeDistinctions.Subject)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteeDistinctions.awardPairs
+    CnLaw.Semantics.Constitution.CommitteeDistinctions.awardPairsProjection
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -5880,9 +5970,65 @@ end
     CnLaw.Semantics.Constitution.CommitteeLegislation.otherLawsModelBinding
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLegislation","key":["cn_01_001","2018-03-11",67,0,"1.3","（三）在全国人民代表大会闭会期间，对全国人民代表大会制定的法律进行部分补充和修改，但是不得同该法律的基本原则相抵触；","List CnLaw.Semantics.Constitution.CommitteeLegislation.Action","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteeLegislation.partialChangeActions
+    CnLaw.Semantics.Constitution.CommitteeLegislation.partialChangeActionProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLegislation","key":["cn_01_001","2018-03-11",67,0,"1.2","（二）制定和修改除应当由全国人民代表大会制定的法律以外的其他法律；","List CnLaw.Semantics.Constitution.CommitteeLegislation.Action","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteeLegislation.otherLawActions
+    CnLaw.Semantics.Constitution.CommitteeLegislation.otherLawActionProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel","key":["cn_01_001","2018-03-11",67,0,"1.12","（十二）根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；","List (CnLaw.Semantics.Constitution.CommitteePersonnel.Office × CnLaw.Semantics.Constitution.CommitteePersonnel.Route)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteePersonnel.item2018_12Routes
+    CnLaw.Semantics.Constitution.CommitteePersonnel.item2018_12RoutesProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel","key":["cn_01_001","2018-03-11",67,0,"1.13","（十三）根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；","List (CnLaw.Semantics.Constitution.CommitteePersonnel.Office × CnLaw.Semantics.Constitution.CommitteePersonnel.Route)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteePersonnel.item2018_13Routes
+    CnLaw.Semantics.Constitution.CommitteePersonnel.item2018_13RoutesProjection
+    NormSemanticsPilot.constitution)
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CommitteePersonnel.cabinetRouteBindingReview
     CnLaw.Semantics.Constitution.CommitteePersonnel.cabinetRouteBinding
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel","key":["cn_01_001","2018-03-11",67,0,"1.10","（十）在全国人民代表大会闭会期间，根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；","List (CnLaw.Semantics.Constitution.CommitteePersonnel.Office × CnLaw.Semantics.Constitution.CommitteePersonnel.Route)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteePersonnel.item2018_10Routes
+    CnLaw.Semantics.Constitution.CommitteePersonnel.item2018_10RoutesProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel","key":["cn_01_001","2018-03-11",67,0,"1.9","（九）在全国人民代表大会闭会期间，根据国务院总理的提名，决定部长、委员会主任、审计长、秘书长的人选；","List (CnLaw.Semantics.Constitution.CommitteePersonnel.Office × CnLaw.Semantics.Constitution.CommitteePersonnel.Route)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteePersonnel.item2018_9Routes
+    CnLaw.Semantics.Constitution.CommitteePersonnel.item2018_9RoutesProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel","key":["cn_01_001","2018-03-11",67,0,"1.11","（十一）根据国家监察委员会主任的提请，任免国家监察委员会副主任、委员；","List (CnLaw.Semantics.Constitution.CommitteePersonnel.Office × CnLaw.Semantics.Constitution.CommitteePersonnel.Route)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteePersonnel.item2018_11Routes
+    CnLaw.Semantics.Constitution.CommitteePersonnel.item2018_11RoutesProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers","key":["cn_01_001","2018-03-11",62,0,"1.16","（十六）应当由最高国家权力机关行使的其他职权。","List CnLaw.Semantics.Constitution.ListedPowers.ResidualPowerBasis","enumeration"]}
@@ -5949,6 +6095,22 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CommitteeReview.provincialRevocationBindingReview
     CnLaw.Semantics.Constitution.CommitteeReview.provincialRevocationBinding
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeReview","key":["cn_01_001","2018-03-11",67,0,"1.8","（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；","List (CnLaw.Semantics.Constitution.CommitteeReview.Instrument × List CnLaw.Semantics.Legislation.Kind)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteeReview.provincialRevocationScope
+    CnLaw.Semantics.Constitution.CommitteeReview.provincialRevocationScopeProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeReview","key":["cn_01_001","2018-03-11",67,0,"1.7","（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；","List (CnLaw.Semantics.Constitution.CommitteeReview.Instrument × List CnLaw.Semantics.Legislation.Kind)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteeReview.councilRevocationScope
+    CnLaw.Semantics.Constitution.CommitteeReview.councilRevocationScopeProjection
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -8102,6 +8264,11 @@ end
   (CnLawNormVerify.historicalQuotationRegressions
     (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.StandingCommitteePowers.supervisionHistoricalTexts 5 "第一百零四条　")
     "第一百零四条　县级以上的地方各级人民代表大会常务委员会讨论、决定本行政区域内各方面工作的重大事项；监督本级人民政府、监察委员会、人民法院和人民检察院的工作；撤销本级人民政府的不适当的决定和命令；撤销下一级人民代表大会的不适当的决议；依照法律规定的权限决定国家机关工作人员的任免；在本级人民代表大会闭会期间，罢免和补选上一级人民代表大会的个别代表。")
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.DeputyProtection.protectionQuotation 0 "第七十四条　")
+    "第七十四条　全国人民代表大会代表，非经全国人民代表大会会议主席团许可，在全国人民代表大会闭会期间非经全国人民代表大会常务委员会许可，不受逮捕或者刑事审判。")
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.historicalQuotationRegressions
