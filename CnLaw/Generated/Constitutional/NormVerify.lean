@@ -11,7 +11,9 @@ import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.LocalLegislati
 import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Constitutional.EthnicUnity.Editions
 import CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations
+import CnLaw.Semantics.Constitutional.Legislation.Promulgation
 import CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans
+import CnLaw.Semantics.Constitutional.Legislation.Editions
 import CnLawNormVerify.TemporalValidity
 import CnLaw.Generated.Constitution.NormVerify
 import CnLawNational.N.Constitutional.S007
@@ -32,37 +34,37 @@ import CnLawNational.S.Constitutional.S055
 /-! 按法律归属生成的独立核验入口。 -/
 
 def NormSemanticsPilot.organic : CnLawNormVerify.Snapshot :=
-  ⟨"cn_02_007", "2024-03-11", CnLawNational.N.Constitutional.S007.items⟩
+  { law := "cn_02_007", edition := "2024-03-11", items := CnLawNational.N.Constitutional.S007.items }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.organic CnLawNational.S.Constitutional.S007.statute "2024-03-11"
 #guard CnLawNational.S.Constitutional.S007.sha256 == "756578f602df7ef5977984bdb9743e58ee9b99799dc25ad6b026a6631f09e3b9"
 
 def NormSemanticsPilot.electoral : CnLawNormVerify.Snapshot :=
-  ⟨"cn_02_002", "2020-10-17", CnLawNational.N.Constitutional.S002.items⟩
+  { law := "cn_02_002", edition := "2020-10-17", items := CnLawNational.N.Constitutional.S002.items }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.electoral CnLawNational.S.Constitutional.S002.statute "2020-10-18"
 #guard CnLawNational.S.Constitutional.S002.sha256 == "cba15630587f8afcacbbdc457105f5ff688e00eceb4c15d7f0d17ec2c8cc930d"
 
 def NormSemanticsPilot.legislation2023 : CnLawNormVerify.Snapshot :=
-  ⟨"cn_02_035", "2023-03-13", CnLawNational.N.Constitutional.S035.items⟩
+  { law := "cn_02_035", edition := "2023-03-13", items := CnLawNational.N.Constitutional.S035.items, lawAliases := ["legislation_law"] }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.legislation2023 CnLawNational.S.Constitutional.S035.statute "2023-03-15"
 #guard CnLawNational.S.Constitutional.S035.sha256 == "60f2a776f5c42086fc97155ffdfe1aa9db15a06e4db9acd79a73ba42116d2fd4"
 
 def NormSemanticsPilot.snapshot_cn_02_016 : CnLawNormVerify.Snapshot :=
-  ⟨"cn_02_016", "2025-10-28", CnLawNational.N.Constitutional.S016.items⟩
+  { law := "cn_02_016", edition := "2025-10-28", items := CnLawNational.N.Constitutional.S016.items }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_02_016 CnLawNational.S.Constitutional.S016.statute "2026-01-01"
 #guard CnLawNational.S.Constitutional.S016.sha256 == "b1a7f0954972e7f84660a847aac91f7e9a1332808d27e8de1e3574a8d4d0fe5b"
 
 def NormSemanticsPilot.snapshot_cn_02_033 : CnLawNormVerify.Snapshot :=
-  ⟨"cn_02_033", "2025-10-28", CnLawNational.N.Constitutional.S033.items⟩
+  { law := "cn_02_033", edition := "2025-10-28", items := CnLawNational.N.Constitutional.S033.items }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_02_033 CnLawNational.S.Constitutional.S033.statute "2026-01-01"
 #guard CnLawNational.S.Constitutional.S033.sha256 == "0b239e7cc312e813535ea57741412c91d630cdece9b0f0bf9bb19c196420e1e9"
 
 def NormSemanticsPilot.snapshot_cn_02_001 : CnLawNormVerify.Snapshot :=
-  ⟨"cn_02_001", "2022-03-11", CnLawNational.N.Constitutional.S001.items⟩
+  { law := "cn_02_001", edition := "2022-03-11", items := CnLawNational.N.Constitutional.S001.items }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_02_001 CnLawNational.S.Constitutional.S001.statute "2022-03-12"
 #guard CnLawNational.S.Constitutional.S001.sha256 == "3e40ec12ec1b0bdd4f388728f42efd1489b76fbba35ca149e217ccb378928bc2"
 
 def CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12 : CnLawNormVerify.Snapshot :=
-  ⟨"cn_02_055", "2026-03-12", CnLawNational.N.Constitutional.S055.items⟩
+  { law := "cn_02_055", edition := "2026-03-12", items := CnLawNational.N.Constitutional.S055.items }
 #guard CnLawNormVerify.snapshotMatchesSource CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12 CnLawNational.S.Constitutional.S055.statute "2026-07-01"
 #guard CnLawNational.S.Constitutional.S055.sha256 == "74b54ce64f52e540a1d684998aaf25ceb81d5a2ea650d97faccd7b2fbc0a45fd"
 
@@ -846,6 +848,14 @@ end
     CnLaw.Semantics.GrassrootsAutonomy.residentsProjection
     NormSemanticsPilot.snapshot_cn_02_016)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.Legislation.Promulgation","key":["legislation_law","2023-03-13",28,0,"1","全国人民代表大会通过的法律由国家主席签署主席令予以公布。","List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgId)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitutional.Legislation.Promulgation.plenaryStages
+    CnLaw.Semantics.Constitutional.Legislation.Promulgation.plenaryStagesProjection
+    NormSemanticsPilot.legislation2023)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans","key":["cn_02_001","2022-03-11",85,0,"3","市辖区、不设区的市的人民政府，经上一级人民政府批准，可以设立若干街道办事处，作为它的派出机关。","List (CnLaw.Semantics.Constitution.LocalOrgans.Unit × Bool)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -893,6 +903,12 @@ end
     CnLaw.Semantics.LocalOrganization.countyTarget
     CnLaw.Semantics.LocalOrganization.countyTargetProjection
     NormSemanticsPilot.snapshot_cn_02_001)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.editionNameRegressions
+    CnLaw.Semantics.Constitutional.Legislation.Editions.legislationFamily
+    NormSemanticsPilot.legislation2023
+    CnLawNational.S.Constitutional.S035.statute)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.editionNameRegressions

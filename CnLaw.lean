@@ -11,6 +11,7 @@ import CnLaw.Kernel.LawSource
 import CnLaw.Kernel.LegalModel
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Norm
+import CnLaw.Kernel.OfficeHolding
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.OrganizationIdentity
 import CnLaw.Kernel.RulePair
@@ -646,6 +647,7 @@ import CnLaw.Semantics.Constitutional.Legislation.LegislativeWork
 import CnLaw.Semantics.Constitutional.Legislation.LocalLegislation
 import CnLaw.Semantics.Constitutional.Legislation.NpcBills
 import CnLaw.Semantics.Constitutional.Legislation.Procedure
+import CnLaw.Semantics.Constitutional.Legislation.Promulgation
 import CnLaw.Semantics.Constitutional.Legislation.RecordReview
 import CnLaw.Semantics.Constitutional.Legislation.Rules
 import CnLaw.Semantics.Constitutional.Legislation.StatutoryInterpretation
@@ -874,12 +876,16 @@ import CnLaw.Semantics.Procedural.StatutoryPeriods.DayCount
 import CnLaw.Semantics.Procedural.StatutoryPeriods.Fiscal
 import CnLaw.Semantics.Procedural.StatutoryPeriods.Institutions
 import CnLaw.Semantics.Procedural.StatutoryPeriods.Proceedings
+import CnLaw.Semantics.Shared.ActionManners
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Shared.ComparisonConditions
 import CnLaw.Semantics.Shared.FixedFine
 import CnLaw.Semantics.Shared.LookupProvisionGenerated
 import CnLaw.Semantics.Shared.NumericBounds
 import CnLaw.Semantics.Shared.OpenEnumeration
+import CnLaw.Semantics.Shared.PublicAffairs
+import CnLaw.Semantics.Shared.QuantityCriteria
+import CnLaw.Semantics.Shared.Relations
 import CnLaw.Semantics.Shared.StatutoryAllocation
 import CnLaw.Semantics.Shared.StatutoryTimePeriodBridge
 import CnLaw.Semantics.Shared.StatutoryVoting

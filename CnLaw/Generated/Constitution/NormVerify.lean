@@ -62,7 +62,7 @@ import CnLawNational.S.Constitution.S001
 /-! 按法律归属生成的独立核验入口。 -/
 
 def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
-  ⟨"cn_01_001", "2018-03-11", CnLawNational.N.Constitution.S001.items⟩
+  { law := "cn_01_001", edition := "2018-03-11", items := CnLawNational.N.Constitution.S001.items }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.constitution CnLawNational.S.Constitution.S001.statute "2018-03-11"
 #guard CnLawNational.S.Constitution.S001.sha256 == "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf"
 
@@ -196,11 +196,11 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",59,0,"2","全国人民代表大会代表的选举由全国人民代表大会常务委员会主持。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress"],"spans":[[0,29]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",59,0,"1","各少数民族都应当有适当名额的代表。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress"],"spans":[[0,16]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",61,0,"2","全国人民代表大会举行会议的时候，选举主席团主持会议。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress"],"spans":[[0,25]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",60,0,"1","全国人民代表大会每届任期五年。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress"],"spans":[[0,14]],"unmappedClauses":[]}
-
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",59,0,"1","各少数民族都应当有适当名额的代表。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress"],"spans":[[0,16]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",61,0,"1","如果全国人民代表大会常务委员会认为必要，或者有五分之一以上的全国人民代表大会代表提议，可以临时召集全国人民代表大会会议。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress"],"spans":[[0,42],[43,59]],"unmappedClauses":[]}
 
@@ -356,9 +356,9 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",115,0,"1","自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPowers"],"spans":[[0,38],[39,68],[69,90]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",118,0,"1","民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"],"spans":[[0,39]],"unmappedClauses":[]}
-
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",119,0,"1","民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"],"spans":[[0,22],[23,25],[26,28],[29,31],[32,36],[37,49],[50,59]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",118,0,"1","民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"],"spans":[[0,39]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",117,0,"1","民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"],"spans":[[0,22],[23,69]],"unmappedClauses":[]}
 
@@ -370,9 +370,9 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",120,0,"1","民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration"],"spans":[[0,54]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",122,0,"1","国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration"],"spans":[[0,5],[6,8],[9,36]],"unmappedClauses":[]}
-
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",122,0,"2","国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration"],"spans":[[0,24],[25,36]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",122,0,"1","国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration"],"spans":[[0,5],[6,8],[9,36]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",99,0,"1","地方各级人民代表大会在本行政区域内，保证宪法、法律、行政法规的遵守和执行；依照法律规定的权限，通过和发布决议，审查和决定地方的经济建设、文化建设和公共事业建设的计划。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers"],"spans":[[0,36],[37,54],[55,82]],"unmappedClauses":[]}
 
@@ -520,9 +520,9 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",77,0,"1","原选举单位有权依照法律规定的程序罢免本单位选出的代表。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate"],"spans":[[0,26]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",78,0,"1","全国人民代表大会和全国人民代表大会常务委员会的组织和工作程序由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate"],"spans":[[0,35]],"unmappedClauses":[]}
-
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",76,0,"1","全国人民代表大会代表必须模范地遵守宪法和法律，保守国家秘密，并且在自己参加的生产、工作和社会活动中，协助宪法和法律的实施。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate"],"spans":[[0,22],[23,29],[30,60]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",78,0,"1","全国人民代表大会和全国人民代表大会常务委员会的组织和工作程序由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate"],"spans":[[0,35]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",77,0,"1","全国人民代表大会代表受原选举单位的监督。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate"],"spans":[[0,19]],"unmappedClauses":[]}
 
@@ -4995,6 +4995,14 @@ end
     CnLaw.Semantics.Constitution.InstitutionalCoordination.supervisionPartnersProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination","key":["cn_01_001","2018-03-11",140,0,"1","互相配合，互相制约","List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Semantics.Shared.Relations.Direction)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.cooperateQualified
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.cooperateQualifiedProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination","key":["cn_01_001","2018-03-11",127,0,"2","监察机关办理职务违法和职务犯罪案件，应当与审判机关、检察机关、执法部门互相配合，互相制约。","List CnLaw.Semantics.Shared.ActionVocabulary.Action","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -5027,6 +5035,14 @@ end
     CnLaw.Semantics.Constitution.InstitutionalCoordination.supervisionCaseActorProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination","key":["cn_01_001","2018-03-11",140,0,"1","互相制约，以保证准确有效地执行法律","List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Semantics.Shared.Relations.Direction)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.constrainQualified
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.constrainQualifiedProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination","key":["cn_01_001","2018-03-11",140,0,"1","人民法院、人民检察院和公安机关办理刑事案件，应当分工负责","List CnLaw.Semantics.Constitution.InstitutionalCoordination.CaseScope","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -5049,6 +5065,14 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.InstitutionalCoordination.supervisionCaseScope
     CnLaw.Semantics.Constitution.InstitutionalCoordination.supervisionCaseScopeProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination","key":["cn_01_001","2018-03-11",127,0,"2","监察机关办理职务违法和职务犯罪案件，应当与审判机关、检察机关、执法部门互相配合，互相制约。","List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Semantics.Shared.Relations.Direction)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.supervisionQualifiedDuties
+    CnLaw.Semantics.Constitution.InstitutionalCoordination.supervisionQualifiedProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalCoordination","key":["cn_01_001","2018-03-11",140,0,"1","人民法院、人民检察院和公安机关办理刑事案件，应当分工负责","List CnLaw.Semantics.Shared.ActionVocabulary.Action","enumeration"]}
@@ -5371,6 +5395,14 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureScopeProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture","key":["cn_01_001","2018-03-11",119,0,"1","民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。","List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Semantics.Shared.ActionManners.Manner)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.autonomousManagementManner
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.autonomousManagementMannerProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture","key":["cn_01_001","2018-03-11",119,0,"1","民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。","List CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -5401,6 +5433,14 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureActor
     CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureActorProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture","key":["cn_01_001","2018-03-11",119,0,"1","民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。","List\n  (CnLaw.Semantics.Shared.PublicAffairs.Field ×\n    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureFieldFunctions
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureFieldFunctionsProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture","key":["cn_01_001","2018-03-11",117,0,"1","民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。","List CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function","enumeration"]}
@@ -6392,6 +6432,14 @@ end
     CnLaw.Semantics.Constitution.DeputyMandate.supervisedPartyProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyMandate","key":["cn_01_001","2018-03-11",76,0,"2","全国人民代表大会代表应当同原选举单位和人民保持密切的联系，听取和反映人民的意见和要求，努力为人民服务。","List (CnLaw.Semantics.Constitution.DeputyMandate.Duty × CnLaw.Semantics.Shared.ActionManners.Manner)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.DeputyMandate.secondParagraphManners
+    CnLaw.Semantics.Constitution.DeputyMandate.secondParagraphMannersProjection
+    NormSemanticsPilot.constitution)
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.DeputyProtection.protectionBindingReview
     CnLaw.Semantics.Constitution.DeputyProtection.protectionBinding
@@ -6964,6 +7012,14 @@ end
     CnLaw.Semantics.Constitution.CouncilFunctions.functionProjection2
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.7","（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；","List (CnLaw.Semantics.Shared.PublicAffairs.Field × CnLaw.Semantics.Constitution.CouncilFunctions.Function)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CouncilFunctions.publicAffairsFunctions
+    CnLaw.Semantics.Constitution.CouncilFunctions.publicAffairsFunctionsProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions","key":["cn_01_001","2018-03-11",89,0,"1.1","（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；","List CnLaw.Semantics.Constitution.CouncilFunctions.FirstItemBasisKind","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -7171,1181 +7227,1417 @@ end
     CnLawNational.S.Constitution.S001.statute)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.grassrootsFirstParagraphHistoricalTexts 0 "第一百一十一条　")
-    "第一百一十一条　城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.grassrootsFirstParagraphHistoricalTexts 0 "第一百一十一条　")
+    "第一百一十一条　城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.grassrootsFirstParagraphHistoricalTexts 1 "第一百一十一条　")
-    "第一百一十一条　城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.grassrootsFirstParagraphHistoricalTexts 1 "第一百一十一条　")
+    "第一百一十一条　城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.grassrootsFirstParagraphHistoricalTexts 2 "第一百一十一条　")
-    "第一百一十一条　城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.grassrootsFirstParagraphHistoricalTexts 2 "第一百一十一条　")
+    "第一百一十一条　城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.grassrootsFirstParagraphHistoricalTexts 3 "第一百一十一条　")
-    "第一百一十一条　城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.grassrootsFirstParagraphHistoricalTexts 3 "第一百一十一条　")
+    "第一百一十一条　城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.grassrootsFirstParagraphHistoricalTexts 4 "第一百一十一条 ")
-    "第一百一十一条 城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.grassrootsFirstParagraphHistoricalTexts 4 "第一百一十一条 ")
+    "第一百一十一条 城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.grassrootsFirstParagraphHistoricalTexts 5 "第一百一十一条　")
-    "第一百一十一条　城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.grassrootsFirstParagraphHistoricalTexts 5 "第一百一十一条　")
+    "第一百一十一条　城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSecondParagraphHistoricalTexts 0 "第一百一十一条　")
-    "第一百一十一条　城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSecondParagraphHistoricalTexts 0 "第一百一十一条　")
+    "第一百一十一条　城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSecondParagraphHistoricalTexts 1 "第一百一十一条　")
-    "第一百一十一条　城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSecondParagraphHistoricalTexts 1 "第一百一十一条　")
+    "第一百一十一条　城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSecondParagraphHistoricalTexts 2 "第一百一十一条　")
-    "第一百一十一条　城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSecondParagraphHistoricalTexts 2 "第一百一十一条　")
+    "第一百一十一条　城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSecondParagraphHistoricalTexts 3 "第一百一十一条　")
-    "第一百一十一条　城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSecondParagraphHistoricalTexts 3 "第一百一十一条　")
+    "第一百一十一条　城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSecondParagraphHistoricalTexts 4 "第一百一十一条 ")
-    "第一百一十一条 城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSecondParagraphHistoricalTexts 4 "第一百一十一条 ")
+    "第一百一十一条 城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSecondParagraphHistoricalTexts 5 "第一百一十一条　")
-    "第一百一十一条　城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSecondParagraphHistoricalTexts 5 "第一百一十一条　")
+    "第一百一十一条　城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 0 "第四十一条 ")
-    "第四十一条 中华人民共和国主席对外代表中华人民共和国，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准同外国缔结的条约。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 0 "第四十一条 ")
+    "第四十一条 中华人民共和国主席对外代表中华人民共和国，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准同外国缔结的条约。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 1 "第十八条 ")
-    "第十八条 全国人民代表大会常务委员会是全国人民代表大会的常设机关。它的职权是：召集全国人民代表大会会议，解释法律，制定法令，派遣和召回驻外全权代表，接受外国使节，批准和废除同外国缔结的条约，以及全国人民代表大会授予的其他职权。\n全国人民代表大会常务委员会由委员长，副委员长若干人，委员若干人组成，由全国人民代表大会选举或者罢免。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 1 "第十八条 ")
+    "第十八条 全国人民代表大会常务委员会是全国人民代表大会的常设机关。它的职权是：召集全国人民代表大会会议，解释法律，制定法令，派遣和召回驻外全权代表，接受外国使节，批准和废除同外国缔结的条约，以及全国人民代表大会授予的其他职权。\n全国人民代表大会常务委员会由委员长，副委员长若干人，委员若干人组成，由全国人民代表大会选举或者罢免。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 2 "第二十六条 ")
-    "第二十六条 全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作；接受外国使节；根据全国人民代表大会或者全国人民代表大会常务委员会的决定，公布法律和法令，派遣和召回驻外全权代表，批准同外国缔结的条约，授予国家的荣誉称号。\n全国人民代表大会常务委员会副委员长协助委员长工作，可以代行委员长的部分职权。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 2 "第二十六条 ")
+    "第二十六条 全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作；接受外国使节；根据全国人民代表大会或者全国人民代表大会常务委员会的决定，公布法律和法令，派遣和召回驻外全权代表，批准同外国缔结的条约，授予国家的荣誉称号。\n全国人民代表大会常务委员会副委员长协助委员长工作，可以代行委员长的部分职权。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 3 "第二十六条 ")
-    "第二十六条 全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作；接受外国使节；根据全国人民代表大会或者全国人民代表大会常务委员会的决定，公布法律和法令，派遣和召回驻外全权代表，批准同外国缔结的条约，授予国家的荣誉称号。\n全国人民代表大会常务委员会副委员长协助委员长工作，可以代行委员长的部分职权。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 3 "第二十六条 ")
+    "第二十六条 全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作；接受外国使节；根据全国人民代表大会或者全国人民代表大会常务委员会的决定，公布法律和法令，派遣和召回驻外全权代表，批准同外国缔结的条约，授予国家的荣誉称号。\n全国人民代表大会常务委员会副委员长协助委员长工作，可以代行委员长的部分职权。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 4 "第二十六条 ")
-    "第二十六条 全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作；接受外国使节；根据全国人民代表大会或者全国人民代表大会常务委员会的决定，公布法律和法令，派遣和召回驻外全权代表，批准同外国缔结的条约，授予国家的荣誉称号。\n全国人民代表大会常务委员会副委员长协助委员长工作，可以代行委员长的部分职权。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 4 "第二十六条 ")
+    "第二十六条 全国人民代表大会常务委员会委员长主持全国人民代表大会常务委员会的工作；接受外国使节；根据全国人民代表大会或者全国人民代表大会常务委员会的决定，公布法律和法令，派遣和召回驻外全权代表，批准同外国缔结的条约，授予国家的荣誉称号。\n全国人民代表大会常务委员会副委员长协助委员长工作，可以代行委员长的部分职权。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 5 "第八十一条　")
-    "第八十一条　中华人民共和国主席代表中华人民共和国，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 5 "第八十一条　")
+    "第八十一条　中华人民共和国主席代表中华人民共和国，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 6 "第八十一条　")
-    "第八十一条　中华人民共和国主席代表中华人民共和国，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 6 "第八十一条　")
+    "第八十一条　中华人民共和国主席代表中华人民共和国，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 7 "第八十一条　")
-    "第八十一条　中华人民共和国主席代表中华人民共和国，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 7 "第八十一条　")
+    "第八十一条　中华人民共和国主席代表中华人民共和国，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 8 "第八十一条　")
-    "第八十一条　中华人民共和国主席代表中华人民共和国，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 8 "第八十一条　")
+    "第八十一条　中华人民共和国主席代表中华人民共和国，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 9 "第八十一条 ")
-    "第八十一条 中华人民共和国主席代表中华人民共和国，进行国事活动，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 9 "第八十一条 ")
+    "第八十一条 中华人民共和国主席代表中华人民共和国，进行国事活动，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 10 "第八十一条　")
-    "第八十一条　中华人民共和国主席代表中华人民共和国，进行国事活动，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.envoyHistoricalTexts 10 "第八十一条　")
+    "第八十一条　中华人民共和国主席代表中华人民共和国，进行国事活动，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.historicalConferenceText 0 "第四十三条 ")
-    "第四十三条 中华人民共和国主席在必要的时候召开最高国务会议，并担任最高国务会议主席。\n最高国务会议由中华人民共和国副主席、全国人民代表大会常务委员会委员长、国务院总理和其他有关人员参加。\n最高国务会议对于国家重大事务的意见，由中华人民共和国主席提交全国人民代表大会、全国人民代表大会常务委员会、国务院或者其他有关部门讨论并作出决定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.historicalConferenceText 0 "第四十三条 ")
+    "第四十三条 中华人民共和国主席在必要的时候召开最高国务会议，并担任最高国务会议主席。\n最高国务会议由中华人民共和国副主席、全国人民代表大会常务委员会委员长、国务院总理和其他有关人员参加。\n最高国务会议对于国家重大事务的意见，由中华人民共和国主席提交全国人民代表大会、全国人民代表大会常务委员会、国务院或者其他有关部门讨论并作出决定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 0 "第八十一条 ")
-    "第八十一条 中华人民共和国最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。\n地方各级人民检察院和专门人民检察院在上级人民检察院的领导下，并且一律在最高人民检察院的统一领导下，进行工作。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 0 "第八十一条 ")
+    "第八十一条 中华人民共和国最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。\n地方各级人民检察院和专门人民检察院在上级人民检察院的领导下，并且一律在最高人民检察院的统一领导下，进行工作。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 1 "第八十一条 ")
-    "第八十一条 中华人民共和国最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。\n地方各级人民检察院和专门人民检察院在上级人民检察院的领导下，并且一律在最高人民检察院的统一领导下，进行工作。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 1 "第八十一条 ")
+    "第八十一条 中华人民共和国最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。\n地方各级人民检察院和专门人民检察院在上级人民检察院的领导下，并且一律在最高人民检察院的统一领导下，进行工作。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 2 "第二十五条 ")
-    "第二十五条 最高人民法院、地方各级人民法院和专门人民法院行使审判权。各级人民法院对本级人民代表大会和它的常设机关负责并报告工作。各级人民法院院长由本级人民代表大会的常设机关任免。\n检察机关的职权由各级公安机关行使。\n检察和审理案件，都必须实行群众路线。对于重大的反革命刑事案件，要发动群众讨论和批判。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 2 "第二十五条 ")
+    "第二十五条 最高人民法院、地方各级人民法院和专门人民法院行使审判权。各级人民法院对本级人民代表大会和它的常设机关负责并报告工作。各级人民法院院长由本级人民代表大会的常设机关任免。\n检察机关的职权由各级公安机关行使。\n检察和审理案件，都必须实行群众路线。对于重大的反革命刑事案件，要发动群众讨论和批判。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 3 "第四十三条 ")
-    "第四十三条 最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。\n最高人民检察院监督地方各级人民检察院和专门人民检察院的检察工作，上级人民检察院监督下级人民检察院的检察工作。\n最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责并报告工作。地方各级人民检察院对本级人民代表大会负责并报告工作。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 3 "第四十三条 ")
+    "第四十三条 最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。\n最高人民检察院监督地方各级人民检察院和专门人民检察院的检察工作，上级人民检察院监督下级人民检察院的检察工作。\n最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责并报告工作。地方各级人民检察院对本级人民代表大会负责并报告工作。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 4 "第四十三条 ")
-    "第四十三条 最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。\n最高人民检察院监督地方各级人民检察院和专门人民检察院的检察工作，上级人民检察院监督下级人民检察院的检察工作。\n最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责并报告工作。地方各级人民检察院对本级人民代表大会负责并报告工作。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 4 "第四十三条 ")
+    "第四十三条 最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。\n最高人民检察院监督地方各级人民检察院和专门人民检察院的检察工作，上级人民检察院监督下级人民检察院的检察工作。\n最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责并报告工作。地方各级人民检察院对本级人民代表大会负责并报告工作。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 5 "第四十三条 ")
-    "第四十三条 最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。\n最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责并报告工作。地方各级人民检察院对本级人民代表大会和它的常务委员会负责并报告工作。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 5 "第四十三条 ")
+    "第四十三条 最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。\n最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责并报告工作。地方各级人民检察院对本级人民代表大会和它的常务委员会负责并报告工作。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 6 "第四十三条 ")
-    "第四十三条 最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。\n最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责并报告工作。地方各级人民检察院对本级人民代表大会和它的常务委员会负责并报告工作。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 6 "第四十三条 ")
+    "第四十三条 最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。\n最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责并报告工作。地方各级人民检察院对本级人民代表大会和它的常务委员会负责并报告工作。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 7 "第四十三条 ")
-    "第四十三条 最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。\n最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责并报告工作。地方各级人民检察院对本级人民代表大会和它的常务委员会负责并报告工作。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 7 "第四十三条 ")
+    "第四十三条 最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。\n最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责并报告工作。地方各级人民检察院对本级人民代表大会和它的常务委员会负责并报告工作。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 8 "第四十三条 ")
-    "第四十三条 最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。\n最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责并报告工作。地方各级人民检察院对本级人民代表大会和它的常务委员会负责并报告工作。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 8 "第四十三条 ")
+    "第四十三条 最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。\n最高人民检察院对全国人民代表大会和全国人民代表大会常务委员会负责并报告工作。地方各级人民检察院对本级人民代表大会和它的常务委员会负责并报告工作。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 9 "第一百三十二条　")
-    "第一百三十二条　最高人民检察院是最高检察机关。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 9 "第一百三十二条　")
+    "第一百三十二条　最高人民检察院是最高检察机关。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 10 "第一百三十条　")
-    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 10 "第一百三十条　")
+    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 11 "第一百三十二条　")
-    "第一百三十二条　最高人民检察院是最高检察机关。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 11 "第一百三十二条　")
+    "第一百三十二条　最高人民检察院是最高检察机关。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 12 "第一百三十条　")
-    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 12 "第一百三十条　")
+    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 13 "第一百三十二条　")
-    "第一百三十二条　最高人民检察院是最高检察机关。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 13 "第一百三十二条　")
+    "第一百三十二条　最高人民检察院是最高检察机关。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 14 "第一百三十条　")
-    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 14 "第一百三十条　")
+    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 15 "第一百三十二条　")
-    "第一百三十二条　最高人民检察院是最高检察机关。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 15 "第一百三十二条　")
+    "第一百三十二条　最高人民检察院是最高检察机关。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 16 "第一百三十条　")
-    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 16 "第一百三十条　")
+    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 17 "第一百三十二条 ")
-    "第一百三十二条 最高人民检察院是最高检察机关。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 17 "第一百三十二条 ")
+    "第一百三十二条 最高人民检察院是最高检察机关。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 18 "第一百三十条 ")
-    "第一百三十条 中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 18 "第一百三十条 ")
+    "第一百三十条 中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 19 "第一百三十七条　")
-    "第一百三十七条　最高人民检察院是最高检察机关。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 19 "第一百三十七条　")
+    "第一百三十七条　最高人民检察院是最高检察机关。\n最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 20 "第一百三十五条　")
-    "第一百三十五条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.procuratorialHistoricalTexts 20 "第一百三十五条　")
+    "第一百三十五条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 0 "第二十七条 ")
-    "第二十七条 全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）制定法律；\n（三）监督宪法的实施；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选，根据国务院总理的提名，决定国务院组成人员的人选；\n（六）根据中华人民共和国主席的提名，决定国防委员会副主席和委员的人选；\n（七）选举最高人民法院院长；\n（八）选举最高人民检察院检察长；\n（九）决定国民经济计划；\n（十）审查和批准国家的预算和决算；\n（十一）批准省、自治区和直辖市的划分；\n（十二）决定大赦；\n（十三）决定战争和和平的问题；\n（十四）全国人民代表大会认为应当由它行使的其他职权。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 0 "第二十七条 ")
+    "第二十七条 全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）制定法律；\n（三）监督宪法的实施；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选，根据国务院总理的提名，决定国务院组成人员的人选；\n（六）根据中华人民共和国主席的提名，决定国防委员会副主席和委员的人选；\n（七）选举最高人民法院院长；\n（八）选举最高人民检察院检察长；\n（九）决定国民经济计划；\n（十）审查和批准国家的预算和决算；\n（十一）批准省、自治区和直辖市的划分；\n（十二）决定大赦；\n（十三）决定战争和和平的问题；\n（十四）全国人民代表大会认为应当由它行使的其他职权。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 1 "第十七条 ")
-    "第十七条 全国人民代表大会的职权是：修改宪法，制定法律，根据中国共产党中央委员会的提议任免国务院总理和国务院的组成人员，批准国民经济计划、国家的预算和决算，以及全国人民代表大会认为应当由它行使的其他职权。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 1 "第十七条 ")
+    "第十七条 全国人民代表大会的职权是：修改宪法，制定法律，根据中国共产党中央委员会的提议任免国务院总理和国务院的组成人员，批准国民经济计划、国家的预算和决算，以及全国人民代表大会认为应当由它行使的其他职权。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 2 "第二十二条 ")
-    "第二十二条 全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）制定法律；\n（三）监督宪法和法律的实施；\n（四）根据中国共产党中央委员会的提议，决定国务院总理的人选；\n（五）根据国务院总理的提议，决定国务院其他组成人员的人选；\n（六）选举最高人民法院院长和最高人民检察院检察长；\n（七）审查和批准国民经济计划、国家的预算和决算；\n（八）批准省、自治区和直辖市的划分；\n（九）决定战争和和平的问题；\n（十）全国人民代表大会认为应当由它行使的其他职权。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 2 "第二十二条 ")
+    "第二十二条 全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）制定法律；\n（三）监督宪法和法律的实施；\n（四）根据中国共产党中央委员会的提议，决定国务院总理的人选；\n（五）根据国务院总理的提议，决定国务院其他组成人员的人选；\n（六）选举最高人民法院院长和最高人民检察院检察长；\n（七）审查和批准国民经济计划、国家的预算和决算；\n（八）批准省、自治区和直辖市的划分；\n（九）决定战争和和平的问题；\n（十）全国人民代表大会认为应当由它行使的其他职权。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 3 "第二十二条 ")
-    "第二十二条 全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）制定法律；\n（三）监督宪法和法律的实施；\n（四）根据中国共产党中央委员会的提议，决定国务院总理的人选；\n（五）根据国务院总理的提议，决定国务院其他组成人员的人选；\n（六）选举最高人民法院院长和最高人民检察院检察长；\n（七）审查和批准国民经济计划、国家的预算和决算；\n（八）批准省、自治区和直辖市的划分；\n（九）决定战争和和平的问题；\n（十）全国人民代表大会认为应当由它行使的其他职权。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 3 "第二十二条 ")
+    "第二十二条 全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）制定法律；\n（三）监督宪法和法律的实施；\n（四）根据中国共产党中央委员会的提议，决定国务院总理的人选；\n（五）根据国务院总理的提议，决定国务院其他组成人员的人选；\n（六）选举最高人民法院院长和最高人民检察院检察长；\n（七）审查和批准国民经济计划、国家的预算和决算；\n（八）批准省、自治区和直辖市的划分；\n（九）决定战争和和平的问题；\n（十）全国人民代表大会认为应当由它行使的其他职权。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 4 "第二十二条 ")
-    "第二十二条 全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）制定法律；\n（三）监督宪法和法律的实施；\n（四）根据中国共产党中央委员会的提议，决定国务院总理的人选；\n（五）根据国务院总理的提议，决定国务院其他组成人员的人选；\n（六）选举最高人民法院院长和最高人民检察院检察长；\n（七）审查和批准国民经济计划、国家的预算和决算；\n（八）批准省、自治区和直辖市的划分；\n（九）决定战争和和平的问题；\n（十）全国人民代表大会认为应当由它行使的其他职权。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 4 "第二十二条 ")
+    "第二十二条 全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）制定法律；\n（三）监督宪法和法律的实施；\n（四）根据中国共产党中央委员会的提议，决定国务院总理的人选；\n（五）根据国务院总理的提议，决定国务院其他组成人员的人选；\n（六）选举最高人民法院院长和最高人民检察院检察长；\n（七）审查和批准国民经济计划、国家的预算和决算；\n（八）批准省、自治区和直辖市的划分；\n（九）决定战争和和平的问题；\n（十）全国人民代表大会认为应当由它行使的其他职权。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 5 "第六十二条　")
-    "第六十二条　全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）监督宪法的实施；\n（三）制定和修改刑事、民事、国家机构的和其他的基本法律；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；\n（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；\n（七）选举最高人民法院院长；\n（八）选举最高人民检察院检察长；\n（九）审查和批准国民经济和社会发展计划和计划执行情况的报告；\n（十）审查和批准国家的预算和预算执行情况的报告；\n（十一）改变或者撤销全国人民代表大会常务委员会不适当的决定；\n（十二）批准省、自治区和直辖市的建置；\n（十三）决定特别行政区的设立及其制度；\n（十四）决定战争和和平的问题；\n（十五）应当由最高国家权力机关行使的其他职权。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 5 "第六十二条　")
+    "第六十二条　全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）监督宪法的实施；\n（三）制定和修改刑事、民事、国家机构的和其他的基本法律；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；\n（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；\n（七）选举最高人民法院院长；\n（八）选举最高人民检察院检察长；\n（九）审查和批准国民经济和社会发展计划和计划执行情况的报告；\n（十）审查和批准国家的预算和预算执行情况的报告；\n（十一）改变或者撤销全国人民代表大会常务委员会不适当的决定；\n（十二）批准省、自治区和直辖市的建置；\n（十三）决定特别行政区的设立及其制度；\n（十四）决定战争和和平的问题；\n（十五）应当由最高国家权力机关行使的其他职权。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 6 "第六十二条　")
-    "第六十二条　全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）监督宪法的实施；\n（三）制定和修改刑事、民事、国家机构的和其他的基本法律；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；\n（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；\n（七）选举最高人民法院院长；\n（八）选举最高人民检察院检察长；\n（九）审查和批准国民经济和社会发展计划和计划执行情况的报告；\n（十）审查和批准国家的预算和预算执行情况的报告；\n（十一）改变或者撤销全国人民代表大会常务委员会不适当的决定；\n（十二）批准省、自治区和直辖市的建置；\n（十三）决定特别行政区的设立及其制度；\n（十四）决定战争和和平的问题；\n（十五）应当由最高国家权力机关行使的其他职权。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 6 "第六十二条　")
+    "第六十二条　全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）监督宪法的实施；\n（三）制定和修改刑事、民事、国家机构的和其他的基本法律；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；\n（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；\n（七）选举最高人民法院院长；\n（八）选举最高人民检察院检察长；\n（九）审查和批准国民经济和社会发展计划和计划执行情况的报告；\n（十）审查和批准国家的预算和预算执行情况的报告；\n（十一）改变或者撤销全国人民代表大会常务委员会不适当的决定；\n（十二）批准省、自治区和直辖市的建置；\n（十三）决定特别行政区的设立及其制度；\n（十四）决定战争和和平的问题；\n（十五）应当由最高国家权力机关行使的其他职权。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 7 "第六十二条　")
-    "第六十二条　全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）监督宪法的实施；\n（三）制定和修改刑事、民事、国家机构的和其他的基本法律；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；\n（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；\n（七）选举最高人民法院院长；\n（八）选举最高人民检察院检察长；\n（九）审查和批准国民经济和社会发展计划和计划执行情况的报告；\n（十）审查和批准国家的预算和预算执行情况的报告；\n（十一）改变或者撤销全国人民代表大会常务委员会不适当的决定；\n（十二）批准省、自治区和直辖市的建置；\n（十三）决定特别行政区的设立及其制度；\n（十四）决定战争和和平的问题；\n（十五）应当由最高国家权力机关行使的其他职权。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 7 "第六十二条　")
+    "第六十二条　全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）监督宪法的实施；\n（三）制定和修改刑事、民事、国家机构的和其他的基本法律；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；\n（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；\n（七）选举最高人民法院院长；\n（八）选举最高人民检察院检察长；\n（九）审查和批准国民经济和社会发展计划和计划执行情况的报告；\n（十）审查和批准国家的预算和预算执行情况的报告；\n（十一）改变或者撤销全国人民代表大会常务委员会不适当的决定；\n（十二）批准省、自治区和直辖市的建置；\n（十三）决定特别行政区的设立及其制度；\n（十四）决定战争和和平的问题；\n（十五）应当由最高国家权力机关行使的其他职权。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 8 "第六十二条　")
-    "第六十二条　全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）监督宪法的实施；\n（三）制定和修改刑事、民事、国家机构的和其他的基本法律；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；\n（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；\n（七）选举最高人民法院院长；\n（八）选举最高人民检察院检察长；\n（九）审查和批准国民经济和社会发展计划和计划执行情况的报告；\n（十）审查和批准国家的预算和预算执行情况的报告；\n（十一）改变或者撤销全国人民代表大会常务委员会不适当的决定；\n（十二）批准省、自治区和直辖市的建置；\n（十三）决定特别行政区的设立及其制度；\n（十四）决定战争和和平的问题；\n（十五）应当由最高国家权力机关行使的其他职权。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 8 "第六十二条　")
+    "第六十二条　全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）监督宪法的实施；\n（三）制定和修改刑事、民事、国家机构的和其他的基本法律；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；\n（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；\n（七）选举最高人民法院院长；\n（八）选举最高人民检察院检察长；\n（九）审查和批准国民经济和社会发展计划和计划执行情况的报告；\n（十）审查和批准国家的预算和预算执行情况的报告；\n（十一）改变或者撤销全国人民代表大会常务委员会不适当的决定；\n（十二）批准省、自治区和直辖市的建置；\n（十三）决定特别行政区的设立及其制度；\n（十四）决定战争和和平的问题；\n（十五）应当由最高国家权力机关行使的其他职权。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 9 "第六十二条 ")
-    "第六十二条 全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）监督宪法的实施；\n（三）制定和修改刑事、民事、国家机构的和其他的基本法律；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；\n（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；\n（七）选举最高人民法院院长；\n（八）选举最高人民检察院检察长；\n（九）审查和批准国民经济和社会发展计划和计划执行情况的报告；\n（十）审查和批准国家的预算和预算执行情况的报告；\n（十一）改变或者撤销全国人民代表大会常务委员会不适当的决定；\n（十二）批准省、自治区和直辖市的建置；\n（十三）决定特别行政区的设立及其制度；\n（十四）决定战争和和平的问题；\n（十五）应当由最高国家权力机关行使的其他职权。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 9 "第六十二条 ")
+    "第六十二条 全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）监督宪法的实施；\n（三）制定和修改刑事、民事、国家机构的和其他的基本法律；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；\n（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；\n（七）选举最高人民法院院长；\n（八）选举最高人民检察院检察长；\n（九）审查和批准国民经济和社会发展计划和计划执行情况的报告；\n（十）审查和批准国家的预算和预算执行情况的报告；\n（十一）改变或者撤销全国人民代表大会常务委员会不适当的决定；\n（十二）批准省、自治区和直辖市的建置；\n（十三）决定特别行政区的设立及其制度；\n（十四）决定战争和和平的问题；\n（十五）应当由最高国家权力机关行使的其他职权。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 10 "第六十二条　")
-    "第六十二条　全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）监督宪法的实施；\n（三）制定和修改刑事、民事、国家机构的和其他的基本法律；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；\n（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；\n（七）选举国家监察委员会主任；\n（八）选举最高人民法院院长；\n（九）选举最高人民检察院检察长；\n（十）审查和批准国民经济和社会发展计划和计划执行情况的报告；\n（十一）审查和批准国家的预算和预算执行情况的报告；\n（十二）改变或者撤销全国人民代表大会常务委员会不适当的决定；\n（十三）批准省、自治区和直辖市的建置；\n（十四）决定特别行政区的设立及其制度；\n（十五）决定战争和和平的问题；\n（十六）应当由最高国家权力机关行使的其他职权。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.premierHistoricalTexts 10 "第六十二条　")
+    "第六十二条　全国人民代表大会行使下列职权：\n（一）修改宪法；\n（二）监督宪法的实施；\n（三）制定和修改刑事、民事、国家机构的和其他的基本法律；\n（四）选举中华人民共和国主席、副主席；\n（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；\n（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；\n（七）选举国家监察委员会主任；\n（八）选举最高人民法院院长；\n（九）选举最高人民检察院检察长；\n（十）审查和批准国民经济和社会发展计划和计划执行情况的报告；\n（十一）审查和批准国家的预算和预算执行情况的报告；\n（十二）改变或者撤销全国人民代表大会常务委员会不适当的决定；\n（十三）批准省、自治区和直辖市的建置；\n（十四）决定特别行政区的设立及其制度；\n（十五）决定战争和和平的问题；\n（十六）应当由最高国家权力机关行使的其他职权。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.historicalCentralIdentities 0 "第四十二条 ")
-    "第四十二条 中华人民共和国主席统率全国武装力量，担任国防委员会主席。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.historicalCentralIdentities 0 "第四十二条 ")
+    "第四十二条 中华人民共和国主席统率全国武装力量，担任国防委员会主席。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.historicalCentralIdentities 1 "第十七条 ")
-    "第十七条 全国人民代表大会的职权是：修改宪法，制定法律，根据中国共产党中央委员会的提议任免国务院总理和国务院的组成人员，批准国民经济计划、国家的预算和决算，以及全国人民代表大会认为应当由它行使的其他职权。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.historicalCentralIdentities 1 "第十七条 ")
+    "第十七条 全国人民代表大会的职权是：修改宪法，制定法律，根据中国共产党中央委员会的提议任免国务院总理和国务院的组成人员，批准国民经济计划、国家的预算和决算，以及全国人民代表大会认为应当由它行使的其他职权。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 0 "第四十二条 ")
-    "第四十二条 中华人民共和国主席统率全国武装力量，担任国防委员会主席。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 0 "第四十二条 ")
+    "第四十二条 中华人民共和国主席统率全国武装力量，担任国防委员会主席。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 1 "第十五条 ")
-    "第十五条 中国人民解放军和民兵是中国共产党领导的工农子弟兵，是各族人民的武装力量。\n中国共产党中央委员会主席统率全国武装力量。\n中国人民解放军永远是一支战斗队，同时又是工作队，又是生产队。\n中华人民共和国武装力量的任务，是保卫社会主义革命和社会主义建设的成果，保卫国家的主权、领土完整和安全，防御帝国主义、社会帝国主义及其走狗的颠覆和侵略。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 1 "第十五条 ")
+    "第十五条 中国人民解放军和民兵是中国共产党领导的工农子弟兵，是各族人民的武装力量。\n中国共产党中央委员会主席统率全国武装力量。\n中国人民解放军永远是一支战斗队，同时又是工作队，又是生产队。\n中华人民共和国武装力量的任务，是保卫社会主义革命和社会主义建设的成果，保卫国家的主权、领土完整和安全，防御帝国主义、社会帝国主义及其走狗的颠覆和侵略。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 2 "第十九条 ")
-    "第十九条 中华人民共和国武装力量由中国共产党中央委员会主席统率。\n中国人民解放军是中国共产党领导的工农子弟兵，是无产阶级专政的柱石。国家大力加强中国人民解放军的革命化现代化建设，加强民兵建设，实行野战军、地方军和民兵三结合的武装力量体制。\n中华人民共和国武装力量的根本任务是：保卫社会主义革命和社会主义建设，保卫国家的主权、领土完整和安全，防御社会帝国主义、帝国主义及其走狗的颠覆和侵略。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 2 "第十九条 ")
+    "第十九条 中华人民共和国武装力量由中国共产党中央委员会主席统率。\n中国人民解放军是中国共产党领导的工农子弟兵，是无产阶级专政的柱石。国家大力加强中国人民解放军的革命化现代化建设，加强民兵建设，实行野战军、地方军和民兵三结合的武装力量体制。\n中华人民共和国武装力量的根本任务是：保卫社会主义革命和社会主义建设，保卫国家的主权、领土完整和安全，防御社会帝国主义、帝国主义及其走狗的颠覆和侵略。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 3 "第十九条 ")
-    "第十九条 中华人民共和国武装力量由中国共产党中央委员会主席统率。\n中国人民解放军是中国共产党领导的工农子弟兵，是无产阶级专政的柱石。国家大力加强中国人民解放军的革命化现代化建设，加强民兵建设，实行野战军、地方军和民兵三结合的武装力量体制。\n中华人民共和国武装力量的根本任务是：保卫社会主义革命和社会主义建设，保卫国家的主权、领土完整和安全，防御社会帝国主义、帝国主义及其走狗的颠覆和侵略。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 3 "第十九条 ")
+    "第十九条 中华人民共和国武装力量由中国共产党中央委员会主席统率。\n中国人民解放军是中国共产党领导的工农子弟兵，是无产阶级专政的柱石。国家大力加强中国人民解放军的革命化现代化建设，加强民兵建设，实行野战军、地方军和民兵三结合的武装力量体制。\n中华人民共和国武装力量的根本任务是：保卫社会主义革命和社会主义建设，保卫国家的主权、领土完整和安全，防御社会帝国主义、帝国主义及其走狗的颠覆和侵略。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 4 "第十九条 ")
-    "第十九条 中华人民共和国武装力量由中国共产党中央委员会主席统率。\n中国人民解放军是中国共产党领导的工农子弟兵，是无产阶级专政的柱石。国家大力加强中国人民解放军的革命化现代化建设，加强民兵建设，实行野战军、地方军和民兵三结合的武装力量体制。\n中华人民共和国武装力量的根本任务是：保卫社会主义革命和社会主义建设，保卫国家的主权、领土完整和安全，防御社会帝国主义、帝国主义及其走狗的颠覆和侵略。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 4 "第十九条 ")
+    "第十九条 中华人民共和国武装力量由中国共产党中央委员会主席统率。\n中国人民解放军是中国共产党领导的工农子弟兵，是无产阶级专政的柱石。国家大力加强中国人民解放军的革命化现代化建设，加强民兵建设，实行野战军、地方军和民兵三结合的武装力量体制。\n中华人民共和国武装力量的根本任务是：保卫社会主义革命和社会主义建设，保卫国家的主权、领土完整和安全，防御社会帝国主义、帝国主义及其走狗的颠覆和侵略。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 5 "第九十三条　")
-    "第九十三条　中华人民共和国中央军事委员会领导全国武装力量。\n中央军事委员会由下列人员组成：\n主席，\n副主席若干人，\n委员若干人。\n中央军事委员会实行主席负责制。\n中央军事委员会每届任期同全国人民代表大会每届任期相同。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 5 "第九十三条　")
+    "第九十三条　中华人民共和国中央军事委员会领导全国武装力量。\n中央军事委员会由下列人员组成：\n主席，\n副主席若干人，\n委员若干人。\n中央军事委员会实行主席负责制。\n中央军事委员会每届任期同全国人民代表大会每届任期相同。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 6 "第九十三条　")
-    "第九十三条　中华人民共和国中央军事委员会领导全国武装力量。\n中央军事委员会由下列人员组成：\n主席，\n副主席若干人，\n委员若干人。\n中央军事委员会实行主席负责制。\n中央军事委员会每届任期同全国人民代表大会每届任期相同。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 6 "第九十三条　")
+    "第九十三条　中华人民共和国中央军事委员会领导全国武装力量。\n中央军事委员会由下列人员组成：\n主席，\n副主席若干人，\n委员若干人。\n中央军事委员会实行主席负责制。\n中央军事委员会每届任期同全国人民代表大会每届任期相同。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 7 "第九十三条　")
-    "第九十三条　中华人民共和国中央军事委员会领导全国武装力量。\n中央军事委员会由下列人员组成：\n主席，\n副主席若干人，\n委员若干人。\n中央军事委员会实行主席负责制。\n中央军事委员会每届任期同全国人民代表大会每届任期相同。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 7 "第九十三条　")
+    "第九十三条　中华人民共和国中央军事委员会领导全国武装力量。\n中央军事委员会由下列人员组成：\n主席，\n副主席若干人，\n委员若干人。\n中央军事委员会实行主席负责制。\n中央军事委员会每届任期同全国人民代表大会每届任期相同。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 8 "第九十三条　")
-    "第九十三条　中华人民共和国中央军事委员会领导全国武装力量。\n中央军事委员会由下列人员组成：\n主席，\n副主席若干人，\n委员若干人。\n中央军事委员会实行主席负责制。\n中央军事委员会每届任期同全国人民代表大会每届任期相同。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 8 "第九十三条　")
+    "第九十三条　中华人民共和国中央军事委员会领导全国武装力量。\n中央军事委员会由下列人员组成：\n主席，\n副主席若干人，\n委员若干人。\n中央军事委员会实行主席负责制。\n中央军事委员会每届任期同全国人民代表大会每届任期相同。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 9 "第九十三条 ")
-    "第九十三条 中华人民共和国中央军事委员会领导全国武装力量。\n中央军事委员会由下列人员组成：\n主席，\n副主席若干人，\n委员若干人。\n中央军事委员会实行主席负责制。\n中央军事委员会每届任期同全国人民代表大会每届任期相同。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 9 "第九十三条 ")
+    "第九十三条 中华人民共和国中央军事委员会领导全国武装力量。\n中央军事委员会由下列人员组成：\n主席，\n副主席若干人，\n委员若干人。\n中央军事委员会实行主席负责制。\n中央军事委员会每届任期同全国人民代表大会每届任期相同。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 10 "第九十三条　")
-    "第九十三条　中华人民共和国中央军事委员会领导全国武装力量。\n中央军事委员会由下列人员组成：\n主席，\n副主席若干人，\n委员若干人。\n中央军事委员会实行主席负责制。\n中央军事委员会每届任期同全国人民代表大会每届任期相同。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.HistoricalCentralInstitutions.militaryHistoricalTexts 10 "第九十三条　")
+    "第九十三条　中华人民共和国中央军事委员会领导全国武装力量。\n中央军事委员会由下列人员组成：\n主席，\n副主席若干人，\n委员若干人。\n中央军事委员会实行主席负责制。\n中央军事委员会每届任期同全国人民代表大会每届任期相同。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.IndependentPowers.courtHistoricalTexts 0 "第一百二十六条　")
-    "第一百二十六条　人民法院依照法律规定独立行使审判权，不受行政机关、社会团体和个人的干涉。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.IndependentPowers.courtHistoricalTexts 0 "第一百二十六条　")
+    "第一百二十六条　人民法院依照法律规定独立行使审判权，不受行政机关、社会团体和个人的干涉。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.IndependentPowers.courtHistoricalTexts 1 "第一百二十六条　")
-    "第一百二十六条　人民法院依照法律规定独立行使审判权，不受行政机关、社会团体和个人的干涉。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.IndependentPowers.courtHistoricalTexts 1 "第一百二十六条　")
+    "第一百二十六条　人民法院依照法律规定独立行使审判权，不受行政机关、社会团体和个人的干涉。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.IndependentPowers.courtHistoricalTexts 2 "第一百二十六条　")
-    "第一百二十六条　人民法院依照法律规定独立行使审判权，不受行政机关、社会团体和个人的干涉。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.IndependentPowers.courtHistoricalTexts 2 "第一百二十六条　")
+    "第一百二十六条　人民法院依照法律规定独立行使审判权，不受行政机关、社会团体和个人的干涉。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.IndependentPowers.courtHistoricalTexts 3 "第一百二十六条　")
-    "第一百二十六条　人民法院依照法律规定独立行使审判权，不受行政机关、社会团体和个人的干涉。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.IndependentPowers.courtHistoricalTexts 3 "第一百二十六条　")
+    "第一百二十六条　人民法院依照法律规定独立行使审判权，不受行政机关、社会团体和个人的干涉。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.IndependentPowers.courtHistoricalTexts 4 "第一百二十六条 ")
-    "第一百二十六条 人民法院依照法律规定独立行使审判权，不受行政机关、社会团体和个人的干涉。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.IndependentPowers.courtHistoricalTexts 4 "第一百二十六条 ")
+    "第一百二十六条 人民法院依照法律规定独立行使审判权，不受行政机关、社会团体和个人的干涉。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.IndependentPowers.prosecutionHistoricalTexts 0 "第一百三十一条　")
-    "第一百三十一条　人民检察院依照法律规定独立行使检察权，不受行政机关、社会团体和个人的干涉。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.IndependentPowers.prosecutionHistoricalTexts 0 "第一百三十一条　")
+    "第一百三十一条　人民检察院依照法律规定独立行使检察权，不受行政机关、社会团体和个人的干涉。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.IndependentPowers.prosecutionHistoricalTexts 1 "第一百三十一条　")
-    "第一百三十一条　人民检察院依照法律规定独立行使检察权，不受行政机关、社会团体和个人的干涉。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.IndependentPowers.prosecutionHistoricalTexts 1 "第一百三十一条　")
+    "第一百三十一条　人民检察院依照法律规定独立行使检察权，不受行政机关、社会团体和个人的干涉。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.IndependentPowers.prosecutionHistoricalTexts 2 "第一百三十一条　")
-    "第一百三十一条　人民检察院依照法律规定独立行使检察权，不受行政机关、社会团体和个人的干涉。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.IndependentPowers.prosecutionHistoricalTexts 2 "第一百三十一条　")
+    "第一百三十一条　人民检察院依照法律规定独立行使检察权，不受行政机关、社会团体和个人的干涉。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.IndependentPowers.prosecutionHistoricalTexts 3 "第一百三十一条　")
-    "第一百三十一条　人民检察院依照法律规定独立行使检察权，不受行政机关、社会团体和个人的干涉。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.IndependentPowers.prosecutionHistoricalTexts 3 "第一百三十一条　")
+    "第一百三十一条　人民检察院依照法律规定独立行使检察权，不受行政机关、社会团体和个人的干涉。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.IndependentPowers.prosecutionHistoricalTexts 4 "第一百三十一条 ")
-    "第一百三十一条 人民检察院依照法律规定独立行使检察权，不受行政机关、社会团体和个人的干涉。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.IndependentPowers.prosecutionHistoricalTexts 4 "第一百三十一条 ")
+    "第一百三十一条 人民检察院依照法律规定独立行使检察权，不受行政机关、社会团体和个人的干涉。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorTenureHistoricalTexts 0 "第一百三十条　")
-    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorTenureHistoricalTexts 0 "第一百三十条　")
+    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorTenureHistoricalTexts 1 "第一百三十条　")
-    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorTenureHistoricalTexts 1 "第一百三十条　")
+    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorTenureHistoricalTexts 2 "第一百三十条　")
-    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorTenureHistoricalTexts 2 "第一百三十条　")
+    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorTenureHistoricalTexts 3 "第一百三十条　")
-    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorTenureHistoricalTexts 3 "第一百三十条　")
+    "第一百三十条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorTenureHistoricalTexts 4 "第一百三十条 ")
-    "第一百三十条 中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorTenureHistoricalTexts 4 "第一百三十条 ")
+    "第一百三十条 中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorTenureHistoricalTexts 5 "第一百三十五条　")
-    "第一百三十五条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.JudiciaryTenure.procuratorTenureHistoricalTexts 5 "第一百三十五条　")
+    "第一百三十五条　中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。\n最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民检察院的组织由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.courtTenureHistoricalTexts 0 "第一百二十四条　")
-    "第一百二十四条　中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。\n最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民法院的组织由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.JudiciaryTenure.courtTenureHistoricalTexts 0 "第一百二十四条　")
+    "第一百二十四条　中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。\n最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民法院的组织由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.courtTenureHistoricalTexts 1 "第一百二十四条　")
-    "第一百二十四条　中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。\n最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民法院的组织由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.JudiciaryTenure.courtTenureHistoricalTexts 1 "第一百二十四条　")
+    "第一百二十四条　中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。\n最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民法院的组织由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.courtTenureHistoricalTexts 2 "第一百二十四条　")
-    "第一百二十四条　中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。\n最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民法院的组织由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.JudiciaryTenure.courtTenureHistoricalTexts 2 "第一百二十四条　")
+    "第一百二十四条　中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。\n最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民法院的组织由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.courtTenureHistoricalTexts 3 "第一百二十四条　")
-    "第一百二十四条　中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。\n最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民法院的组织由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.JudiciaryTenure.courtTenureHistoricalTexts 3 "第一百二十四条　")
+    "第一百二十四条　中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。\n最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民法院的组织由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.courtTenureHistoricalTexts 4 "第一百二十四条 ")
-    "第一百二十四条 中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。\n最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民法院的组织由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.JudiciaryTenure.courtTenureHistoricalTexts 4 "第一百二十四条 ")
+    "第一百二十四条 中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。\n最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民法院的组织由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.JudiciaryTenure.courtTenureHistoricalTexts 5 "第一百二十九条　")
-    "第一百二十九条　中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。\n最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民法院的组织由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.JudiciaryTenure.courtTenureHistoricalTexts 5 "第一百二十九条　")
+    "第一百二十九条　中华人民共和国设立最高人民法院、地方各级人民法院和军事法院等专门人民法院。\n最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。\n人民法院的组织由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.executiveAreasVersionsHistoricalTexts 0 "第一百一十四条　")
-    "第一百一十四条　自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.executiveAreasVersionsHistoricalTexts 0 "第一百一十四条　")
+    "第一百一十四条　自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.executiveAreasVersionsHistoricalTexts 1 "第一百一十四条　")
-    "第一百一十四条　自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.executiveAreasVersionsHistoricalTexts 1 "第一百一十四条　")
+    "第一百一十四条　自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.executiveAreasVersionsHistoricalTexts 2 "第一百一十四条　")
-    "第一百一十四条　自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.executiveAreasVersionsHistoricalTexts 2 "第一百一十四条　")
+    "第一百一十四条　自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.executiveAreasVersionsHistoricalTexts 3 "第一百一十四条　")
-    "第一百一十四条　自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.executiveAreasVersionsHistoricalTexts 3 "第一百一十四条　")
+    "第一百一十四条　自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.executiveAreasVersionsHistoricalTexts 4 "第一百一十四条 ")
-    "第一百一十四条 自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.executiveAreasVersionsHistoricalTexts 4 "第一百一十四条 ")
+    "第一百一十四条 自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.executiveAreasVersionsHistoricalTexts 5 "第一百一十四条　")
-    "第一百一十四条　自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.executiveAreasVersionsHistoricalTexts 5 "第一百一十四条　")
+    "第一百一十四条　自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingOfficesVersionsHistoricalTexts 0 "第一百一十三条　")
-    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingOfficesVersionsHistoricalTexts 0 "第一百一十三条　")
+    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingOfficesVersionsHistoricalTexts 1 "第一百一十三条　")
-    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingOfficesVersionsHistoricalTexts 1 "第一百一十三条　")
+    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingOfficesVersionsHistoricalTexts 2 "第一百一十三条　")
-    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingOfficesVersionsHistoricalTexts 2 "第一百一十三条　")
+    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingOfficesVersionsHistoricalTexts 3 "第一百一十三条　")
-    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingOfficesVersionsHistoricalTexts 3 "第一百一十三条　")
+    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingOfficesVersionsHistoricalTexts 4 "第一百一十三条 ")
-    "第一百一十三条 自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingOfficesVersionsHistoricalTexts 4 "第一百一十三条 ")
+    "第一百一十三条 自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingOfficesVersionsHistoricalTexts 5 "第一百一十三条　")
-    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.standingOfficesVersionsHistoricalTexts 5 "第一百一十三条　")
+    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.otherEthnicRepresentationVersionsHistoricalTexts 0 "第一百一十三条　")
-    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.otherEthnicRepresentationVersionsHistoricalTexts 0 "第一百一十三条　")
+    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.otherEthnicRepresentationVersionsHistoricalTexts 1 "第一百一十三条　")
-    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.otherEthnicRepresentationVersionsHistoricalTexts 1 "第一百一十三条　")
+    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.otherEthnicRepresentationVersionsHistoricalTexts 2 "第一百一十三条　")
-    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.otherEthnicRepresentationVersionsHistoricalTexts 2 "第一百一十三条　")
+    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.otherEthnicRepresentationVersionsHistoricalTexts 3 "第一百一十三条　")
-    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.otherEthnicRepresentationVersionsHistoricalTexts 3 "第一百一十三条　")
+    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.otherEthnicRepresentationVersionsHistoricalTexts 4 "第一百一十三条 ")
-    "第一百一十三条 自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.otherEthnicRepresentationVersionsHistoricalTexts 4 "第一百一十三条 ")
+    "第一百一十三条 自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.otherEthnicRepresentationVersionsHistoricalTexts 5 "第一百一十三条　")
-    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.otherEthnicRepresentationVersionsHistoricalTexts 5 "第一百一十三条　")
+    "第一百一十三条　自治区、自治州、自治县的人民代表大会中，除实行区域自治的民族的代表外，其他居住在本行政区域内的民族也应当有适当名额的代表。\n自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.functionsVersionsHistoricalTexts 0 "第一百一十五条　")
-    "第一百一十五条　自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.functionsVersionsHistoricalTexts 0 "第一百一十五条　")
+    "第一百一十五条　自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.functionsVersionsHistoricalTexts 1 "第一百一十五条　")
-    "第一百一十五条　自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.functionsVersionsHistoricalTexts 1 "第一百一十五条　")
+    "第一百一十五条　自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.functionsVersionsHistoricalTexts 2 "第一百一十五条　")
-    "第一百一十五条　自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.functionsVersionsHistoricalTexts 2 "第一百一十五条　")
+    "第一百一十五条　自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.functionsVersionsHistoricalTexts 3 "第一百一十五条　")
-    "第一百一十五条　自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.functionsVersionsHistoricalTexts 3 "第一百一十五条　")
+    "第一百一十五条　自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.functionsVersionsHistoricalTexts 4 "第一百一十五条 ")
-    "第一百一十五条 自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.functionsVersionsHistoricalTexts 4 "第一百一十五条 ")
+    "第一百一十五条 自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.functionsVersionsHistoricalTexts 5 "第一百一十五条　")
-    "第一百一十五条　自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.functionsVersionsHistoricalTexts 5 "第一百一十五条　")
+    "第一百一十五条　自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyHistoricalTexts 0 "第一百一十八条　")
-    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyHistoricalTexts 0 "第一百一十八条　")
+    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyHistoricalTexts 1 "第一百一十八条　")
-    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyHistoricalTexts 1 "第一百一十八条　")
+    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyHistoricalTexts 2 "第一百一十八条　")
-    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyHistoricalTexts 2 "第一百一十八条　")
+    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyHistoricalTexts 3 "第一百一十八条　")
-    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyHistoricalTexts 3 "第一百一十八条　")
+    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyHistoricalTexts 4 "第一百一十八条 ")
-    "第一百一十八条 民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyHistoricalTexts 4 "第一百一十八条 ")
+    "第一百一十八条 民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyHistoricalTexts 5 "第一百一十八条　")
-    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyHistoricalTexts 5 "第一百一十八条　")
+    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalHistoricalTexts 0 "第一百一十七条　")
-    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalHistoricalTexts 0 "第一百一十七条　")
+    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalHistoricalTexts 1 "第一百一十七条　")
-    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalHistoricalTexts 1 "第一百一十七条　")
+    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalHistoricalTexts 2 "第一百一十七条　")
-    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalHistoricalTexts 2 "第一百一十七条　")
+    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalHistoricalTexts 3 "第一百一十七条　")
-    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalHistoricalTexts 3 "第一百一十七条　")
+    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalHistoricalTexts 4 "第一百一十七条 ")
-    "第一百一十七条 民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalHistoricalTexts 4 "第一百一十七条 ")
+    "第一百一十七条 民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalHistoricalTexts 5 "第一百一十七条　")
-    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.fiscalHistoricalTexts 5 "第一百一十七条　")
+    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureHistoricalTexts 0 "第一百一十九条　")
-    "第一百一十九条　民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureHistoricalTexts 0 "第一百一十九条　")
+    "第一百一十九条　民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureHistoricalTexts 1 "第一百一十九条　")
-    "第一百一十九条　民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureHistoricalTexts 1 "第一百一十九条　")
+    "第一百一十九条　民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureHistoricalTexts 2 "第一百一十九条　")
-    "第一百一十九条　民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureHistoricalTexts 2 "第一百一十九条　")
+    "第一百一十九条　民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureHistoricalTexts 3 "第一百一十九条　")
-    "第一百一十九条　民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureHistoricalTexts 3 "第一百一十九条　")
+    "第一百一十九条　民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureHistoricalTexts 4 "第一百一十九条 ")
-    "第一百一十九条 民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureHistoricalTexts 4 "第一百一十九条 ")
+    "第一百一十九条 民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureHistoricalTexts 5 "第一百一十九条　")
-    "第一百一十九条　民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureHistoricalTexts 5 "第一百一十九条　")
+    "第一百一十九条　民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestHistoricalTexts 0 "第一百一十八条　")
-    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestHistoricalTexts 0 "第一百一十八条　")
+    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestHistoricalTexts 1 "第一百一十八条　")
-    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestHistoricalTexts 1 "第一百一十八条　")
+    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestHistoricalTexts 2 "第一百一十八条　")
-    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestHistoricalTexts 2 "第一百一十八条　")
+    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestHistoricalTexts 3 "第一百一十八条　")
-    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestHistoricalTexts 3 "第一百一十八条　")
+    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestHistoricalTexts 4 "第一百一十八条 ")
-    "第一百一十八条 民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestHistoricalTexts 4 "第一百一十八条 ")
+    "第一百一十八条 民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestHistoricalTexts 5 "第一百一十八条　")
-    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestHistoricalTexts 5 "第一百一十八条　")
+    "第一百一十八条　民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。\n国家在民族自治地方开发资源、建设企业的时候，应当照顾民族自治地方的利益。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueHistoricalTexts 0 "第一百一十七条　")
-    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueHistoricalTexts 0 "第一百一十七条　")
+    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueHistoricalTexts 1 "第一百一十七条　")
-    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueHistoricalTexts 1 "第一百一十七条　")
+    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueHistoricalTexts 2 "第一百一十七条　")
-    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueHistoricalTexts 2 "第一百一十七条　")
+    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueHistoricalTexts 3 "第一百一十七条　")
-    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueHistoricalTexts 3 "第一百一十七条　")
+    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueHistoricalTexts 4 "第一百一十七条 ")
-    "第一百一十七条 民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueHistoricalTexts 4 "第一百一十七条 ")
+    "第一百一十七条 民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueHistoricalTexts 5 "第一百一十七条　")
-    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.revenueHistoricalTexts 5 "第一百一十七条　")
+    "第一百一十七条　民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.ordinanceVersionsHistoricalTexts 0 "第一百一十六条　")
-    "第一百一十六条　民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.ordinanceVersionsHistoricalTexts 0 "第一百一十六条　")
+    "第一百一十六条　民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.ordinanceVersionsHistoricalTexts 1 "第一百一十六条　")
-    "第一百一十六条　民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.ordinanceVersionsHistoricalTexts 1 "第一百一十六条　")
+    "第一百一十六条　民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.ordinanceVersionsHistoricalTexts 2 "第一百一十六条　")
-    "第一百一十六条　民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.ordinanceVersionsHistoricalTexts 2 "第一百一十六条　")
+    "第一百一十六条　民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.ordinanceVersionsHistoricalTexts 3 "第一百一十六条　")
-    "第一百一十六条　民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.ordinanceVersionsHistoricalTexts 3 "第一百一十六条　")
+    "第一百一十六条　民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.ordinanceVersionsHistoricalTexts 4 "第一百一十六条 ")
-    "第一百一十六条 民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.ordinanceVersionsHistoricalTexts 4 "第一百一十六条 ")
+    "第一百一十六条 民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.ordinanceVersionsHistoricalTexts 5 "第一百一十六条　")
-    "第一百一十六条　民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousLegislation.ordinanceVersionsHistoricalTexts 5 "第一百一十六条　")
+    "第一百一十六条　民族自治地方的人民代表大会有权依照当地民族的政治、经济和文化的特点，制定自治条例和单行条例。自治区的自治条例和单行条例，报全国人民代表大会常务委员会批准后生效。自治州、自治县的自治条例和单行条例，报省或者自治区的人民代表大会常务委员会批准后生效，并报全国人民代表大会常务委员会备案。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.languageUseHistoricalTexts 0 "第一百二十一条　")
-    "第一百二十一条　民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.languageUseHistoricalTexts 0 "第一百二十一条　")
+    "第一百二十一条　民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.languageUseHistoricalTexts 1 "第一百二十一条　")
-    "第一百二十一条　民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.languageUseHistoricalTexts 1 "第一百二十一条　")
+    "第一百二十一条　民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.languageUseHistoricalTexts 2 "第一百二十一条　")
-    "第一百二十一条　民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.languageUseHistoricalTexts 2 "第一百二十一条　")
+    "第一百二十一条　民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.languageUseHistoricalTexts 3 "第一百二十一条　")
-    "第一百二十一条　民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.languageUseHistoricalTexts 3 "第一百二十一条　")
+    "第一百二十一条　民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.languageUseHistoricalTexts 4 "第一百二十一条 ")
-    "第一百二十一条 民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.languageUseHistoricalTexts 4 "第一百二十一条 ")
+    "第一百二十一条 民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.languageUseHistoricalTexts 5 "第一百二十一条　")
-    "第一百二十一条　民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.languageUseHistoricalTexts 5 "第一百二十一条　")
+    "第一百二十一条　民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.publicSecurityForceHistoricalTexts 0 "第一百二十条　")
-    "第一百二十条　民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.publicSecurityForceHistoricalTexts 0 "第一百二十条　")
+    "第一百二十条　民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.publicSecurityForceHistoricalTexts 1 "第一百二十条　")
-    "第一百二十条　民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.publicSecurityForceHistoricalTexts 1 "第一百二十条　")
+    "第一百二十条　民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.publicSecurityForceHistoricalTexts 2 "第一百二十条　")
-    "第一百二十条　民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.publicSecurityForceHistoricalTexts 2 "第一百二十条　")
+    "第一百二十条　民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.publicSecurityForceHistoricalTexts 3 "第一百二十条　")
-    "第一百二十条　民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.publicSecurityForceHistoricalTexts 3 "第一百二十条　")
+    "第一百二十条　民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.publicSecurityForceHistoricalTexts 4 "第一百二十条 ")
-    "第一百二十条 民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.publicSecurityForceHistoricalTexts 4 "第一百二十条 ")
+    "第一百二十条 民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.publicSecurityForceHistoricalTexts 5 "第一百二十条　")
-    "第一百二十条　民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.publicSecurityForceHistoricalTexts 5 "第一百二十条　")
+    "第一百二十条　民族自治地方的自治机关依照国家的军事制度和当地的实际需要，经国务院批准，可以组织本地方维护社会治安的公安部队。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.supportMeansHistoricalTexts 0 "第一百二十二条　")
-    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.supportMeansHistoricalTexts 0 "第一百二十二条　")
+    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.supportMeansHistoricalTexts 1 "第一百二十二条　")
-    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.supportMeansHistoricalTexts 1 "第一百二十二条　")
+    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.supportMeansHistoricalTexts 2 "第一百二十二条　")
-    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.supportMeansHistoricalTexts 2 "第一百二十二条　")
+    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.supportMeansHistoricalTexts 3 "第一百二十二条　")
-    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.supportMeansHistoricalTexts 3 "第一百二十二条　")
+    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.supportMeansHistoricalTexts 4 "第一百二十二条 ")
-    "第一百二十二条 国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.supportMeansHistoricalTexts 4 "第一百二十二条 ")
+    "第一百二十二条 国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.supportMeansHistoricalTexts 5 "第一百二十二条　")
-    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.supportMeansHistoricalTexts 5 "第一百二十二条　")
+    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.traineesHistoricalTexts 0 "第一百二十二条　")
-    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.traineesHistoricalTexts 0 "第一百二十二条　")
+    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.traineesHistoricalTexts 1 "第一百二十二条　")
-    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.traineesHistoricalTexts 1 "第一百二十二条　")
+    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.traineesHistoricalTexts 2 "第一百二十二条　")
-    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.traineesHistoricalTexts 2 "第一百二十二条　")
+    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.traineesHistoricalTexts 3 "第一百二十二条　")
-    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.traineesHistoricalTexts 3 "第一百二十二条　")
+    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.traineesHistoricalTexts 4 "第一百二十二条 ")
-    "第一百二十二条 国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.traineesHistoricalTexts 4 "第一百二十二条 ")
+    "第一百二十二条 国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.traineesHistoricalTexts 5 "第一百二十二条　")
-    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPublicAdministration.traineesHistoricalTexts 5 "第一百二十二条　")
+    "第一百二十二条　国家从财政、物资、技术等方面帮助各少数民族加速发展经济建设和文化建设事业。\n国家帮助民族自治地方从当地民族中大量培养各级干部、各种专业人才和技术工人。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 0 "第六十二条 ")
-    "第六十二条 地方各级人民委员会，即地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 0 "第六十二条 ")
+    "第六十二条 地方各级人民委员会，即地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 1 "第五十四条 ")
-    "第五十四条 省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民委员会。\n自治区、自治州、自治县设立自治机关。自治机关的组织和工作由宪法第二章第五节规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 1 "第五十四条 ")
+    "第五十四条 省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民委员会。\n自治区、自治州、自治县设立自治机关。自治机关的组织和工作由宪法第二章第五节规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 2 "第二十二条 ")
-    "第二十二条 地方各级革命委员会是地方各级人民代表大会的常设机关，同时又是地方各级人民政府。\n地方各级革命委员会由主任，副主任若干人，委员若干人组成，由本级人民代表大会选举或者罢免，并报上级国家机关审查批准。\n地方各级革命委员会都对本级人民代表大会和上一级国家机关负责并报告工作。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 2 "第二十二条 ")
+    "第二十二条 地方各级革命委员会是地方各级人民代表大会的常设机关，同时又是地方各级人民政府。\n地方各级革命委员会由主任，副主任若干人，委员若干人组成，由本级人民代表大会选举或者罢免，并报上级国家机关审查批准。\n地方各级革命委员会都对本级人民代表大会和上一级国家机关负责并报告工作。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 3 "第二十一条 ")
-    "第二十一条 地方各级人民代表大会都是地方国家权力机关。\n省、直辖市的人民代表大会每届任期五年。地区、市、县的人民代表大会每届任期三年。农村人民公社、镇的人民代表大会每届任期两年。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 3 "第二十一条 ")
+    "第二十一条 地方各级人民代表大会都是地方国家权力机关。\n省、直辖市的人民代表大会每届任期五年。地区、市、县的人民代表大会每届任期三年。农村人民公社、镇的人民代表大会每届任期两年。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 4 "第二十四条 ")
-    "第二十四条 自治区、自治州、自治县都是民族自治地方，它的自治机关是人民代表大会和革命委员会。\n民族自治地方的自治机关除行使宪法第二章第三节规定的地方国家机关的职权外，可以依照法律规定的权限行使自治权。\n各上级国家机关应当充分保障各民族自治地方的自治机关行使自治权，积极支持各少数民族进行社会主义革命和社会主义建设。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 4 "第二十四条 ")
+    "第二十四条 自治区、自治州、自治县都是民族自治地方，它的自治机关是人民代表大会和革命委员会。\n民族自治地方的自治机关除行使宪法第二章第三节规定的地方国家机关的职权外，可以依照法律规定的权限行使自治权。\n各上级国家机关应当充分保障各民族自治地方的自治机关行使自治权，积极支持各少数民族进行社会主义革命和社会主义建设。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 5 "第三十七条 ")
-    "第三十七条 地方各级革命委员会，即地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。\n地方各级革命委员会由主任，副主任若干人，委员若干人组成。\n地方各级革命委员会执行本级人民代表大会的决议和上级国家行政机关的决议和命令，管理本行政区域的行政工作，依照法律规定的权限发布决议和命令。县和县以上的革命委员会依照法律的规定任免国家机关工作人员。\n地方各级革命委员会都对本级人民代表大会和上一级国家行政机关负责并报告工作，受国务院统一领导。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 5 "第三十七条 ")
+    "第三十七条 地方各级革命委员会，即地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。\n地方各级革命委员会由主任，副主任若干人，委员若干人组成。\n地方各级革命委员会执行本级人民代表大会的决议和上级国家行政机关的决议和命令，管理本行政区域的行政工作，依照法律规定的权限发布决议和命令。县和县以上的革命委员会依照法律的规定任免国家机关工作人员。\n地方各级革命委员会都对本级人民代表大会和上一级国家行政机关负责并报告工作，受国务院统一领导。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 6 "第三十四条 ")
-    "第三十四条 省、直辖市、县、市、市辖区、人民公社、镇设立人民代表大会和革命委员会。\n人民公社的人民代表大会和革命委员会是基层政权组织，又是集体经济的领导机构。\n省革命委员会可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 6 "第三十四条 ")
+    "第三十四条 省、直辖市、县、市、市辖区、人民公社、镇设立人民代表大会和革命委员会。\n人民公社的人民代表大会和革命委员会是基层政权组织，又是集体经济的领导机构。\n省革命委员会可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 7 "第三十八条 ")
-    "第三十八条 自治区、自治州、自治县的自治机关是人民代表大会和革命委员会。\n民族自治地方的人民代表大会和革命委员会的产生、任期、职权和派出机构的设置等，应当根据宪法第二章第三节规定的关于地方国家机关的组织的基本原则。\n在多民族居住的民族自治地方的自治机关中，各有关民族都应当有适当名额的代表。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 7 "第三十八条 ")
+    "第三十八条 自治区、自治州、自治县的自治机关是人民代表大会和革命委员会。\n民族自治地方的人民代表大会和革命委员会的产生、任期、职权和派出机构的设置等，应当根据宪法第二章第三节规定的关于地方国家机关的组织的基本原则。\n在多民族居住的民族自治地方的自治机关中，各有关民族都应当有适当名额的代表。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 8 "第三十七条 ")
-    "第三十七条 地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。\n地方各级人民政府的组织由法律规定。\n地方各级人民政府执行本级人民代表大会的决议和上级国家行政机关的决议和命令，县和县以上的地方各级人民政府并且执行本级人民代表大会常务委员会的决议。地方各级人民政府依照法律规定的权限，管理本行政区域的行政工作，发布决议和命令。县和县以上的地方各级人民政府依照法律的规定任免国家机关工作人员。\n地方各级人民政府对本级人民代表大会和上一级国家行政机关负责并报告工作，县和县以上的地方各级人民政府在本级人民代表大会闭会期间，对本级人民代表大会常务委员会负责并报告工作，都受国务院统一领导。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 8 "第三十七条 ")
+    "第三十七条 地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。\n地方各级人民政府的组织由法律规定。\n地方各级人民政府执行本级人民代表大会的决议和上级国家行政机关的决议和命令，县和县以上的地方各级人民政府并且执行本级人民代表大会常务委员会的决议。地方各级人民政府依照法律规定的权限，管理本行政区域的行政工作，发布决议和命令。县和县以上的地方各级人民政府依照法律的规定任免国家机关工作人员。\n地方各级人民政府对本级人民代表大会和上一级国家行政机关负责并报告工作，县和县以上的地方各级人民政府在本级人民代表大会闭会期间，对本级人民代表大会常务委员会负责并报告工作，都受国务院统一领导。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 9 "第三十四条 ")
-    "第三十四条 省、直辖市、县、市、市辖区、镇设立人民代表大会和人民政府；人民公社设立人民代表大会和管理委员会。\n人民公社的人民代表大会和管理委员会是基层政权组织，又是集体经济的领导机构。\n省人民政府可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 9 "第三十四条 ")
+    "第三十四条 省、直辖市、县、市、市辖区、镇设立人民代表大会和人民政府；人民公社设立人民代表大会和管理委员会。\n人民公社的人民代表大会和管理委员会是基层政权组织，又是集体经济的领导机构。\n省人民政府可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 10 "第三十五条 ")
-    "第三十五条 地方各级人民代表大会都是地方国家权力机关。\n省、直辖市、设区的市的人民代表大会代表，由下一级的人民代表大会经过民主协商，无记名投票选举；县、不设区的市、市辖区、人民公社、镇的人民代表大会代表，由选民经过民主协商，无记名投票直接选举。\n省、直辖市的人民代表大会每届任期五年。县、市、市辖区的人民代表大会每届任期三年。人民公社、镇的人民代表大会每届任期两年。\n县和县以上的地方各级人民代表大会设立常务委员会，它是本级人民代表大会的常设机关，对本级人民代表大会负责并报告工作，它的组织和职权由法律规定。\n地方各级人民代表大会会议每年至少举行一次，县和县以上的地方各级人民代表大会会议由本级人民代表大会常务委员会召集，人民公社、镇人民代表大会会议由人民公社管理委员会、镇人民政府召集。\n地方各级人民代表大会代表的选举单位和选民，有权监督和依照法律的规定随时撤换自己选出的代表。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 10 "第三十五条 ")
+    "第三十五条 地方各级人民代表大会都是地方国家权力机关。\n省、直辖市、设区的市的人民代表大会代表，由下一级的人民代表大会经过民主协商，无记名投票选举；县、不设区的市、市辖区、人民公社、镇的人民代表大会代表，由选民经过民主协商，无记名投票直接选举。\n省、直辖市的人民代表大会每届任期五年。县、市、市辖区的人民代表大会每届任期三年。人民公社、镇的人民代表大会每届任期两年。\n县和县以上的地方各级人民代表大会设立常务委员会，它是本级人民代表大会的常设机关，对本级人民代表大会负责并报告工作，它的组织和职权由法律规定。\n地方各级人民代表大会会议每年至少举行一次，县和县以上的地方各级人民代表大会会议由本级人民代表大会常务委员会召集，人民公社、镇人民代表大会会议由人民公社管理委员会、镇人民政府召集。\n地方各级人民代表大会代表的选举单位和选民，有权监督和依照法律的规定随时撤换自己选出的代表。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 11 "第三十八条 ")
-    "第三十八条 自治区、自治州、自治县的自治机关是人民代表大会和人民政府。\n民族自治地方的人民代表大会和人民政府的产生、任期、职权和派出机构的设置等，应当根据宪法第二章第三节规定的关于地方国家机关的组织的基本原则。\n在多民族居住的民族自治地方的自治机关中，各有关民族都应当有适当名额的代表。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 11 "第三十八条 ")
+    "第三十八条 自治区、自治州、自治县的自治机关是人民代表大会和人民政府。\n民族自治地方的人民代表大会和人民政府的产生、任期、职权和派出机构的设置等，应当根据宪法第二章第三节规定的关于地方国家机关的组织的基本原则。\n在多民族居住的民族自治地方的自治机关中，各有关民族都应当有适当名额的代表。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 12 "第三十七条 ")
-    "第三十七条 地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。\n地方各级人民政府的组织由法律规定。\n地方各级人民政府执行本级人民代表大会的决议和上级国家行政机关的决议和命令，县和县以上的地方各级人民政府并且执行本级人民代表大会常务委员会的决议。地方各级人民政府依照法律规定的权限，管理本行政区域的行政工作，发布决议和命令。县和县以上的地方各级人民政府依照法律的规定任免国家机关工作人员。\n地方各级人民政府对本级人民代表大会和上一级国家行政机关负责并报告工作，县和县以上的地方各级人民政府在本级人民代表大会闭会期间，对本级人民代表大会常务委员会负责并报告工作，都受国务院统一领导。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 12 "第三十七条 ")
+    "第三十七条 地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。\n地方各级人民政府的组织由法律规定。\n地方各级人民政府执行本级人民代表大会的决议和上级国家行政机关的决议和命令，县和县以上的地方各级人民政府并且执行本级人民代表大会常务委员会的决议。地方各级人民政府依照法律规定的权限，管理本行政区域的行政工作，发布决议和命令。县和县以上的地方各级人民政府依照法律的规定任免国家机关工作人员。\n地方各级人民政府对本级人民代表大会和上一级国家行政机关负责并报告工作，县和县以上的地方各级人民政府在本级人民代表大会闭会期间，对本级人民代表大会常务委员会负责并报告工作，都受国务院统一领导。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 13 "第三十四条 ")
-    "第三十四条 省、直辖市、县、市、市辖区、镇设立人民代表大会和人民政府；人民公社设立人民代表大会和管理委员会。\n人民公社的人民代表大会和管理委员会是基层政权组织，又是集体经济的领导机构。\n省人民政府可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 13 "第三十四条 ")
+    "第三十四条 省、直辖市、县、市、市辖区、镇设立人民代表大会和人民政府；人民公社设立人民代表大会和管理委员会。\n人民公社的人民代表大会和管理委员会是基层政权组织，又是集体经济的领导机构。\n省人民政府可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 14 "第三十五条 ")
-    "第三十五条 地方各级人民代表大会都是地方国家权力机关。\n省、直辖市、设区的市的人民代表大会代表，由下一级的人民代表大会经过民主协商，无记名投票选举；县、不设区的市、市辖区、人民公社、镇的人民代表大会代表，由选民经过民主协商，无记名投票直接选举。\n省、直辖市的人民代表大会每届任期五年。县、市、市辖区的人民代表大会每届任期三年。人民公社、镇的人民代表大会每届任期两年。\n县和县以上的地方各级人民代表大会设立常务委员会，它是本级人民代表大会的常设机关，对本级人民代表大会负责并报告工作，它的组织和职权由法律规定。\n地方各级人民代表大会会议每年至少举行一次，县和县以上的地方各级人民代表大会会议由本级人民代表大会常务委员会召集，人民公社、镇人民代表大会会议由人民公社管理委员会、镇人民政府召集。\n地方各级人民代表大会代表的选举单位和选民，有权监督和依照法律的规定随时撤换自己选出的代表。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 14 "第三十五条 ")
+    "第三十五条 地方各级人民代表大会都是地方国家权力机关。\n省、直辖市、设区的市的人民代表大会代表，由下一级的人民代表大会经过民主协商，无记名投票选举；县、不设区的市、市辖区、人民公社、镇的人民代表大会代表，由选民经过民主协商，无记名投票直接选举。\n省、直辖市的人民代表大会每届任期五年。县、市、市辖区的人民代表大会每届任期三年。人民公社、镇的人民代表大会每届任期两年。\n县和县以上的地方各级人民代表大会设立常务委员会，它是本级人民代表大会的常设机关，对本级人民代表大会负责并报告工作，它的组织和职权由法律规定。\n地方各级人民代表大会会议每年至少举行一次，县和县以上的地方各级人民代表大会会议由本级人民代表大会常务委员会召集，人民公社、镇人民代表大会会议由人民公社管理委员会、镇人民政府召集。\n地方各级人民代表大会代表的选举单位和选民，有权监督和依照法律的规定随时撤换自己选出的代表。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 15 "第三十八条 ")
-    "第三十八条 自治区、自治州、自治县的自治机关是人民代表大会和人民政府。\n民族自治地方的人民代表大会和人民政府的产生、任期、职权和派出机构的设置等，应当根据宪法第二章第三节规定的关于地方国家机关的组织的基本原则。\n在多民族居住的民族自治地方的自治机关中，各有关民族都应当有适当名额的代表。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 15 "第三十八条 ")
+    "第三十八条 自治区、自治州、自治县的自治机关是人民代表大会和人民政府。\n民族自治地方的人民代表大会和人民政府的产生、任期、职权和派出机构的设置等，应当根据宪法第二章第三节规定的关于地方国家机关的组织的基本原则。\n在多民族居住的民族自治地方的自治机关中，各有关民族都应当有适当名额的代表。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 16 "第一百零五条　")
-    "第一百零五条　地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。\n地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 16 "第一百零五条　")
+    "第一百零五条　地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。\n地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 17 "第九十五条　")
-    "第九十五条　省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。\n地方各级人民代表大会和地方各级人民政府的组织由法律规定。\n自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 17 "第九十五条　")
+    "第九十五条　省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。\n地方各级人民代表大会和地方各级人民政府的组织由法律规定。\n自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 18 "第九十六条　")
-    "第九十六条　地方各级人民代表大会是地方国家权力机关。\n县级以上的地方各级人民代表大会设立常务委员会。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 18 "第九十六条　")
+    "第九十六条　地方各级人民代表大会是地方国家权力机关。\n县级以上的地方各级人民代表大会设立常务委员会。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 19 "第一百一十二条　")
-    "第一百一十二条　民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 19 "第一百一十二条　")
+    "第一百一十二条　民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 20 "第一百零五条　")
-    "第一百零五条　地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。\n地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 20 "第一百零五条　")
+    "第一百零五条　地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。\n地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 21 "第九十五条　")
-    "第九十五条　省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。\n地方各级人民代表大会和地方各级人民政府的组织由法律规定。\n自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 21 "第九十五条　")
+    "第九十五条　省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。\n地方各级人民代表大会和地方各级人民政府的组织由法律规定。\n自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 22 "第九十六条　")
-    "第九十六条　地方各级人民代表大会是地方国家权力机关。\n县级以上的地方各级人民代表大会设立常务委员会。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 22 "第九十六条　")
+    "第九十六条　地方各级人民代表大会是地方国家权力机关。\n县级以上的地方各级人民代表大会设立常务委员会。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 23 "第一百一十二条　")
-    "第一百一十二条　民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 23 "第一百一十二条　")
+    "第一百一十二条　民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 24 "第一百零五条　")
-    "第一百零五条　地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。\n地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 24 "第一百零五条　")
+    "第一百零五条　地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。\n地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 25 "第九十五条　")
-    "第九十五条　省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。\n地方各级人民代表大会和地方各级人民政府的组织由法律规定。\n自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 25 "第九十五条　")
+    "第九十五条　省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。\n地方各级人民代表大会和地方各级人民政府的组织由法律规定。\n自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 26 "第九十六条　")
-    "第九十六条　地方各级人民代表大会是地方国家权力机关。\n县级以上的地方各级人民代表大会设立常务委员会。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 26 "第九十六条　")
+    "第九十六条　地方各级人民代表大会是地方国家权力机关。\n县级以上的地方各级人民代表大会设立常务委员会。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 27 "第一百一十二条　")
-    "第一百一十二条　民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 27 "第一百一十二条　")
+    "第一百一十二条　民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 28 "第一百零五条　")
-    "第一百零五条　地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。\n地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 28 "第一百零五条　")
+    "第一百零五条　地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。\n地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 29 "第九十五条　")
-    "第九十五条　省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。\n地方各级人民代表大会和地方各级人民政府的组织由法律规定。\n自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 29 "第九十五条　")
+    "第九十五条　省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。\n地方各级人民代表大会和地方各级人民政府的组织由法律规定。\n自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 30 "第九十六条　")
-    "第九十六条　地方各级人民代表大会是地方国家权力机关。\n县级以上的地方各级人民代表大会设立常务委员会。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 30 "第九十六条　")
+    "第九十六条　地方各级人民代表大会是地方国家权力机关。\n县级以上的地方各级人民代表大会设立常务委员会。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 31 "第一百一十二条　")
-    "第一百一十二条　民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 31 "第一百一十二条　")
+    "第一百一十二条　民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 32 "第一百零五条 ")
-    "第一百零五条 地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。\n地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 32 "第一百零五条 ")
+    "第一百零五条 地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。\n地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 33 "第九十五条 ")
-    "第九十五条 省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。\n地方各级人民代表大会和地方各级人民政府的组织由法律规定。\n自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 33 "第九十五条 ")
+    "第九十五条 省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。\n地方各级人民代表大会和地方各级人民政府的组织由法律规定。\n自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 34 "第九十六条 ")
-    "第九十六条 地方各级人民代表大会是地方国家权力机关。\n县级以上的地方各级人民代表大会设立常务委员会。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 34 "第九十六条 ")
+    "第九十六条 地方各级人民代表大会是地方国家权力机关。\n县级以上的地方各级人民代表大会设立常务委员会。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 35 "第一百一十二条 ")
-    "第一百一十二条 民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 35 "第一百一十二条 ")
+    "第一百一十二条 民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 36 "第一百零五条　")
-    "第一百零五条　地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。\n地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 36 "第一百零五条　")
+    "第一百零五条　地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。\n地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 37 "第九十五条　")
-    "第九十五条　省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。\n地方各级人民代表大会和地方各级人民政府的组织由法律规定。\n自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 37 "第九十五条　")
+    "第九十五条　省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。\n地方各级人民代表大会和地方各级人民政府的组织由法律规定。\n自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 38 "第九十六条　")
-    "第九十六条　地方各级人民代表大会是地方国家权力机关。\n县级以上的地方各级人民代表大会设立常务委员会。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 38 "第九十六条　")
+    "第九十六条　地方各级人民代表大会是地方国家权力机关。\n县级以上的地方各级人民代表大会设立常务委员会。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 39 "第一百一十二条　")
-    "第一百一十二条　民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.localHistoricalTexts 39 "第一百一十二条　")
+    "第一百一十二条　民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.administrativeOfficeHistoricalTexts 0 "第三十四条 ")
-    "第三十四条 省、直辖市、县、市、市辖区、人民公社、镇设立人民代表大会和革命委员会。\n人民公社的人民代表大会和革命委员会是基层政权组织，又是集体经济的领导机构。\n省革命委员会可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.administrativeOfficeHistoricalTexts 0 "第三十四条 ")
+    "第三十四条 省、直辖市、县、市、市辖区、人民公社、镇设立人民代表大会和革命委员会。\n人民公社的人民代表大会和革命委员会是基层政权组织，又是集体经济的领导机构。\n省革命委员会可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.administrativeOfficeHistoricalTexts 1 "第三十四条 ")
-    "第三十四条 省、直辖市、县、市、市辖区、镇设立人民代表大会和人民政府；人民公社设立人民代表大会和管理委员会。\n人民公社的人民代表大会和管理委员会是基层政权组织，又是集体经济的领导机构。\n省人民政府可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.administrativeOfficeHistoricalTexts 1 "第三十四条 ")
+    "第三十四条 省、直辖市、县、市、市辖区、镇设立人民代表大会和人民政府；人民公社设立人民代表大会和管理委员会。\n人民公社的人民代表大会和管理委员会是基层政权组织，又是集体经济的领导机构。\n省人民政府可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.administrativeOfficeHistoricalTexts 2 "第三十四条 ")
-    "第三十四条 省、直辖市、县、市、市辖区、镇设立人民代表大会和人民政府；人民公社设立人民代表大会和管理委员会。\n人民公社的人民代表大会和管理委员会是基层政权组织，又是集体经济的领导机构。\n省人民政府可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.administrativeOfficeHistoricalTexts 2 "第三十四条 ")
+    "第三十四条 省、直辖市、县、市、市辖区、镇设立人民代表大会和人民政府；人民公社设立人民代表大会和管理委员会。\n人民公社的人民代表大会和管理委员会是基层政权组织，又是集体经济的领导机构。\n省人民政府可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.historicalLocalIdentities 0 "第六十二条 ")
-    "第六十二条 地方各级人民委员会，即地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.historicalLocalIdentities 0 "第六十二条 ")
+    "第六十二条 地方各级人民委员会，即地方各级人民政府，是地方各级人民代表大会的执行机关，是地方各级国家行政机关。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.historicalLocalIdentities 1 "第二十二条 ")
-    "第二十二条 地方各级革命委员会是地方各级人民代表大会的常设机关，同时又是地方各级人民政府。\n地方各级革命委员会由主任，副主任若干人，委员若干人组成，由本级人民代表大会选举或者罢免，并报上级国家机关审查批准。\n地方各级革命委员会都对本级人民代表大会和上一级国家机关负责并报告工作。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.historicalLocalIdentities 1 "第二十二条 ")
+    "第二十二条 地方各级革命委员会是地方各级人民代表大会的常设机关，同时又是地方各级人民政府。\n地方各级革命委员会由主任，副主任若干人，委员若干人组成，由本级人民代表大会选举或者罢免，并报上级国家机关审查批准。\n地方各级革命委员会都对本级人民代表大会和上一级国家机关负责并报告工作。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.historicalLocalIdentities 2 "第三十四条 ")
-    "第三十四条 省、直辖市、县、市、市辖区、镇设立人民代表大会和人民政府；人民公社设立人民代表大会和管理委员会。\n人民公社的人民代表大会和管理委员会是基层政权组织，又是集体经济的领导机构。\n省人民政府可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.historicalLocalIdentities 2 "第三十四条 ")
+    "第三十四条 省、直辖市、县、市、市辖区、镇设立人民代表大会和人民政府；人民公社设立人民代表大会和管理委员会。\n人民公社的人民代表大会和管理委员会是基层政权组织，又是集体经济的领导机构。\n省人民政府可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.historicalLocalIdentities 3 "第三十五条 ")
-    "第三十五条 地方各级人民代表大会都是地方国家权力机关。\n省、直辖市、设区的市的人民代表大会代表，由下一级的人民代表大会经过民主协商，无记名投票选举；县、不设区的市、市辖区、人民公社、镇的人民代表大会代表，由选民经过民主协商，无记名投票直接选举。\n省、直辖市的人民代表大会每届任期五年。县、市、市辖区的人民代表大会每届任期三年。人民公社、镇的人民代表大会每届任期两年。\n县和县以上的地方各级人民代表大会设立常务委员会，它是本级人民代表大会的常设机关，对本级人民代表大会负责并报告工作，它的组织和职权由法律规定。\n地方各级人民代表大会会议每年至少举行一次，县和县以上的地方各级人民代表大会会议由本级人民代表大会常务委员会召集，人民公社、镇人民代表大会会议由人民公社管理委员会、镇人民政府召集。\n地方各级人民代表大会代表的选举单位和选民，有权监督和依照法律的规定随时撤换自己选出的代表。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.historicalLocalIdentities 3 "第三十五条 ")
+    "第三十五条 地方各级人民代表大会都是地方国家权力机关。\n省、直辖市、设区的市的人民代表大会代表，由下一级的人民代表大会经过民主协商，无记名投票选举；县、不设区的市、市辖区、人民公社、镇的人民代表大会代表，由选民经过民主协商，无记名投票直接选举。\n省、直辖市的人民代表大会每届任期五年。县、市、市辖区的人民代表大会每届任期三年。人民公社、镇的人民代表大会每届任期两年。\n县和县以上的地方各级人民代表大会设立常务委员会，它是本级人民代表大会的常设机关，对本级人民代表大会负责并报告工作，它的组织和职权由法律规定。\n地方各级人民代表大会会议每年至少举行一次，县和县以上的地方各级人民代表大会会议由本级人民代表大会常务委员会召集，人民公社、镇人民代表大会会议由人民公社管理委员会、镇人民政府召集。\n地方各级人民代表大会代表的选举单位和选民，有权监督和依照法律的规定随时撤换自己选出的代表。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.History.historicalLocalIdentities 4 "第三十四条 ")
-    "第三十四条 省、直辖市、县、市、市辖区、人民公社、镇设立人民代表大会和革命委员会。\n人民公社的人民代表大会和革命委员会是基层政权组织，又是集体经济的领导机构。\n省革命委员会可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.History.historicalLocalIdentities 4 "第三十四条 ")
+    "第三十四条 省、直辖市、县、市、市辖区、人民公社、镇设立人民代表大会和革命委员会。\n人民公社的人民代表大会和革命委员会是基层政权组织，又是集体经济的领导机构。\n省革命委员会可以按地区设立行政公署，作为自己的派出机构。\n自治区、自治州、自治县设立自治机关。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.StandingCommitteePowers.supervisionHistoricalTexts 0 "第一百零四条　")
-    "第一百零四条　县级以上的地方各级人民代表大会常务委员会讨论、决定本行政区域内各方面工作的重大事项；监督本级人民政府、人民法院和人民检察院的工作；撤销本级人民政府的不适当的决定和命令；撤销下一级人民代表大会的不适当的决议；依照法律规定的权限决定国家机关工作人员的任免；在本级人民代表大会闭会期间，罢免和补选上一级人民代表大会的个别代表。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.StandingCommitteePowers.supervisionHistoricalTexts 0 "第一百零四条　")
+    "第一百零四条　县级以上的地方各级人民代表大会常务委员会讨论、决定本行政区域内各方面工作的重大事项；监督本级人民政府、人民法院和人民检察院的工作；撤销本级人民政府的不适当的决定和命令；撤销下一级人民代表大会的不适当的决议；依照法律规定的权限决定国家机关工作人员的任免；在本级人民代表大会闭会期间，罢免和补选上一级人民代表大会的个别代表。"
+    .uniqueExcerpt)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.StandingCommitteePowers.supervisionHistoricalTexts 1 "第一百零四条　")
-    "第一百零四条　县级以上的地方各级人民代表大会常务委员会讨论、决定本行政区域内各方面工作的重大事项；监督本级人民政府、人民法院和人民检察院的工作；撤销本级人民政府的不适当的决定和命令；撤销下一级人民代表大会的不适当的决议；依照法律规定的权限决定国家机关工作人员的任免；在本级人民代表大会闭会期间，罢免和补选上一级人民代表大会的个别代表。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.StandingCommitteePowers.supervisionHistoricalTexts 1 "第一百零四条　")
+    "第一百零四条　县级以上的地方各级人民代表大会常务委员会讨论、决定本行政区域内各方面工作的重大事项；监督本级人民政府、人民法院和人民检察院的工作；撤销本级人民政府的不适当的决定和命令；撤销下一级人民代表大会的不适当的决议；依照法律规定的权限决定国家机关工作人员的任免；在本级人民代表大会闭会期间，罢免和补选上一级人民代表大会的个别代表。"
+    .uniqueExcerpt)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.StandingCommitteePowers.supervisionHistoricalTexts 2 "第一百零四条　")
-    "第一百零四条　县级以上的地方各级人民代表大会常务委员会讨论、决定本行政区域内各方面工作的重大事项；监督本级人民政府、人民法院和人民检察院的工作；撤销本级人民政府的不适当的决定和命令；撤销下一级人民代表大会的不适当的决议；依照法律规定的权限决定国家机关工作人员的任免；在本级人民代表大会闭会期间，罢免和补选上一级人民代表大会的个别代表。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.StandingCommitteePowers.supervisionHistoricalTexts 2 "第一百零四条　")
+    "第一百零四条　县级以上的地方各级人民代表大会常务委员会讨论、决定本行政区域内各方面工作的重大事项；监督本级人民政府、人民法院和人民检察院的工作；撤销本级人民政府的不适当的决定和命令；撤销下一级人民代表大会的不适当的决议；依照法律规定的权限决定国家机关工作人员的任免；在本级人民代表大会闭会期间，罢免和补选上一级人民代表大会的个别代表。"
+    .uniqueExcerpt)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.StandingCommitteePowers.supervisionHistoricalTexts 3 "第一百零四条　")
-    "第一百零四条　县级以上的地方各级人民代表大会常务委员会讨论、决定本行政区域内各方面工作的重大事项；监督本级人民政府、人民法院和人民检察院的工作；撤销本级人民政府的不适当的决定和命令；撤销下一级人民代表大会的不适当的决议；依照法律规定的权限决定国家机关工作人员的任免；在本级人民代表大会闭会期间，罢免和补选上一级人民代表大会的个别代表。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.StandingCommitteePowers.supervisionHistoricalTexts 3 "第一百零四条　")
+    "第一百零四条　县级以上的地方各级人民代表大会常务委员会讨论、决定本行政区域内各方面工作的重大事项；监督本级人民政府、人民法院和人民检察院的工作；撤销本级人民政府的不适当的决定和命令；撤销下一级人民代表大会的不适当的决议；依照法律规定的权限决定国家机关工作人员的任免；在本级人民代表大会闭会期间，罢免和补选上一级人民代表大会的个别代表。"
+    .uniqueExcerpt)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.StandingCommitteePowers.supervisionHistoricalTexts 4 "第一百零四条 ")
-    "第一百零四条 县级以上的地方各级人民代表大会常务委员会讨论、决定本行政区域内各方面工作的重大事项；监督本级人民政府、人民法院和人民检察院的工作；撤销本级人民政府的不适当的决定和命令；撤销下一级人民代表大会的不适当的决议；依照法律规定的权限决定国家机关工作人员的任免；在本级人民代表大会闭会期间，罢免和补选上一级人民代表大会的个别代表。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.StandingCommitteePowers.supervisionHistoricalTexts 4 "第一百零四条 ")
+    "第一百零四条 县级以上的地方各级人民代表大会常务委员会讨论、决定本行政区域内各方面工作的重大事项；监督本级人民政府、人民法院和人民检察院的工作；撤销本级人民政府的不适当的决定和命令；撤销下一级人民代表大会的不适当的决议；依照法律规定的权限决定国家机关工作人员的任免；在本级人民代表大会闭会期间，罢免和补选上一级人民代表大会的个别代表。"
+    .uniqueExcerpt)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.LocalOrgans.StandingCommitteePowers.supervisionHistoricalTexts 5 "第一百零四条　")
-    "第一百零四条　县级以上的地方各级人民代表大会常务委员会讨论、决定本行政区域内各方面工作的重大事项；监督本级人民政府、监察委员会、人民法院和人民检察院的工作；撤销本级人民政府的不适当的决定和命令；撤销下一级人民代表大会的不适当的决议；依照法律规定的权限决定国家机关工作人员的任免；在本级人民代表大会闭会期间，罢免和补选上一级人民代表大会的个别代表。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.StandingCommitteePowers.supervisionHistoricalTexts 5 "第一百零四条　")
+    "第一百零四条　县级以上的地方各级人民代表大会常务委员会讨论、决定本行政区域内各方面工作的重大事项；监督本级人民政府、监察委员会、人民法院和人民检察院的工作；撤销本级人民政府的不适当的决定和命令；撤销下一级人民代表大会的不适当的决议；依照法律规定的权限决定国家机关工作人员的任免；在本级人民代表大会闭会期间，罢免和补选上一级人民代表大会的个别代表。"
+    .uniqueExcerpt)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.DeputyProtection.protectionQuotation 0 "第七十四条　")
-    "第七十四条　全国人民代表大会代表，非经全国人民代表大会会议主席团许可，在全国人民代表大会闭会期间非经全国人民代表大会常务委员会许可，不受逮捕或者刑事审判。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.DeputyProtection.protectionQuotation 0 "第七十四条　")
+    "第七十四条　全国人民代表大会代表，非经全国人民代表大会会议主席团许可，在全国人民代表大会闭会期间非经全国人民代表大会常务委员会许可，不受逮捕或者刑事审判。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.CouncilFunctions.historicalItem8Quotations 0 "第八十九条　")
-    "第八十九条　国务院行使下列职权：\n（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；\n（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；\n（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；\n（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；\n（五）编制和执行国民经济和社会发展计划和国家预算；\n（六）领导和管理经济工作和城乡建设；\n（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；\n（八）领导和管理民政、公安、司法行政和监察等工作；\n（九）管理对外事务，同外国缔结条约和协定；\n（十）领导和管理国防建设事业；\n（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；\n（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；\n（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；\n（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；\n（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；\n（十六）决定省、自治区、直辖市的范围内部分地区的戒严；\n（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；\n（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.CouncilFunctions.historicalItem8Quotations 0 "第八十九条　")
+    "第八十九条　国务院行使下列职权：\n（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；\n（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；\n（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；\n（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；\n（五）编制和执行国民经济和社会发展计划和国家预算；\n（六）领导和管理经济工作和城乡建设；\n（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；\n（八）领导和管理民政、公安、司法行政和监察等工作；\n（九）管理对外事务，同外国缔结条约和协定；\n（十）领导和管理国防建设事业；\n（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；\n（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；\n（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；\n（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；\n（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；\n（十六）决定省、自治区、直辖市的范围内部分地区的戒严；\n（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；\n（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.CouncilFunctions.historicalItem8Quotations 1 "第八十九条　")
-    "第八十九条　国务院行使下列职权：\n（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；\n（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；\n（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；\n（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；\n（五）编制和执行国民经济和社会发展计划和国家预算；\n（六）领导和管理经济工作和城乡建设；\n（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；\n（八）领导和管理民政、公安、司法行政和监察等工作；\n（九）管理对外事务，同外国缔结条约和协定；\n（十）领导和管理国防建设事业；\n（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；\n（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；\n（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；\n（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；\n（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；\n（十六）决定省、自治区、直辖市的范围内部分地区的戒严；\n（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；\n（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.CouncilFunctions.historicalItem8Quotations 1 "第八十九条　")
+    "第八十九条　国务院行使下列职权：\n（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；\n（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；\n（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；\n（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；\n（五）编制和执行国民经济和社会发展计划和国家预算；\n（六）领导和管理经济工作和城乡建设；\n（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；\n（八）领导和管理民政、公安、司法行政和监察等工作；\n（九）管理对外事务，同外国缔结条约和协定；\n（十）领导和管理国防建设事业；\n（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；\n（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；\n（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；\n（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；\n（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；\n（十六）决定省、自治区、直辖市的范围内部分地区的戒严；\n（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；\n（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.CouncilFunctions.historicalItem8Quotations 2 "第八十九条　")
-    "第八十九条　国务院行使下列职权：\n（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；\n（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；\n（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；\n（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；\n（五）编制和执行国民经济和社会发展计划和国家预算；\n（六）领导和管理经济工作和城乡建设；\n（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；\n（八）领导和管理民政、公安、司法行政和监察等工作；\n（九）管理对外事务，同外国缔结条约和协定；\n（十）领导和管理国防建设事业；\n（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；\n（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；\n（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；\n（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；\n（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；\n（十六）决定省、自治区、直辖市的范围内部分地区的戒严；\n（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；\n（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.CouncilFunctions.historicalItem8Quotations 2 "第八十九条　")
+    "第八十九条　国务院行使下列职权：\n（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；\n（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；\n（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；\n（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；\n（五）编制和执行国民经济和社会发展计划和国家预算；\n（六）领导和管理经济工作和城乡建设；\n（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；\n（八）领导和管理民政、公安、司法行政和监察等工作；\n（九）管理对外事务，同外国缔结条约和协定；\n（十）领导和管理国防建设事业；\n（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；\n（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；\n（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；\n（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；\n（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；\n（十六）决定省、自治区、直辖市的范围内部分地区的戒严；\n（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；\n（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.CouncilFunctions.historicalItem8Quotations 3 "第八十九条　")
-    "第八十九条　国务院行使下列职权：\n（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；\n（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；\n（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；\n（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；\n（五）编制和执行国民经济和社会发展计划和国家预算；\n（六）领导和管理经济工作和城乡建设；\n（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；\n（八）领导和管理民政、公安、司法行政和监察等工作；\n（九）管理对外事务，同外国缔结条约和协定；\n（十）领导和管理国防建设事业；\n（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；\n（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；\n（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；\n（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；\n（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；\n（十六）决定省、自治区、直辖市的范围内部分地区的戒严；\n（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；\n（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.CouncilFunctions.historicalItem8Quotations 3 "第八十九条　")
+    "第八十九条　国务院行使下列职权：\n（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；\n（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；\n（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；\n（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；\n（五）编制和执行国民经济和社会发展计划和国家预算；\n（六）领导和管理经济工作和城乡建设；\n（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；\n（八）领导和管理民政、公安、司法行政和监察等工作；\n（九）管理对外事务，同外国缔结条约和协定；\n（十）领导和管理国防建设事业；\n（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；\n（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；\n（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；\n（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；\n（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；\n（十六）决定省、自治区、直辖市的范围内部分地区的戒严；\n（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；\n（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.CouncilFunctions.historicalItem8Quotations 4 "第八十九条 ")
-    "第八十九条 国务院行使下列职权：\n（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；\n（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；\n（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；\n（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；\n（五）编制和执行国民经济和社会发展计划和国家预算；\n（六）领导和管理经济工作和城乡建设；\n（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；\n（八）领导和管理民政、公安、司法行政和监察等工作；\n（九）管理对外事务，同外国缔结条约和协定；\n（十）领导和管理国防建设事业；\n（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；\n（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；\n（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；\n（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；\n（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；\n（十六）依照法律规定决定省、自治区、直辖市的范围内部分地区进入紧急状态；\n（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；\n（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.CouncilFunctions.historicalItem8Quotations 4 "第八十九条 ")
+    "第八十九条 国务院行使下列职权：\n（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；\n（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；\n（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；\n（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；\n（五）编制和执行国民经济和社会发展计划和国家预算；\n（六）领导和管理经济工作和城乡建设；\n（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；\n（八）领导和管理民政、公安、司法行政和监察等工作；\n（九）管理对外事务，同外国缔结条约和协定；\n（十）领导和管理国防建设事业；\n（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；\n（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；\n（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；\n（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；\n（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；\n（十六）依照法律规定决定省、自治区、直辖市的范围内部分地区进入紧急状态；\n（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；\n（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。"
+    .exactParagraph)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.historicalQuotationRegressions
-    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt CnLaw.Semantics.Constitution.CouncilFunctions.historicalItem8Quotations 5 "第八十九条　")
-    "第八十九条　国务院行使下列职权：\n（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；\n（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；\n（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；\n（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；\n（五）编制和执行国民经济和社会发展计划和国家预算；\n（六）领导和管理经济工作和城乡建设、生态文明建设；\n（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；\n（八）领导和管理民政、公安、司法行政等工作；\n（九）管理对外事务，同外国缔结条约和协定；\n（十）领导和管理国防建设事业；\n（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；\n（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；\n（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；\n（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；\n（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；\n（十六）依照法律规定决定省、自治区、直辖市的范围内部分地区进入紧急状态；\n（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；\n（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。")
+  (CnLawNormVerify.optionalHistoricalQuotationRegressions
+    (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.CouncilFunctions.historicalItem8Quotations 5 "第八十九条　")
+    "第八十九条　国务院行使下列职权：\n（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；\n（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；\n（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；\n（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；\n（五）编制和执行国民经济和社会发展计划和国家预算；\n（六）领导和管理经济工作和城乡建设、生态文明建设；\n（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；\n（八）领导和管理民政、公安、司法行政等工作；\n（九）管理对外事务，同外国缔结条约和协定；\n（十）领导和管理国防建设事业；\n（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；\n（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；\n（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；\n（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；\n（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；\n（十六）依照法律规定决定省、自治区、直辖市的范围内部分地区进入紧急状态；\n（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；\n（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。"
+    .exactParagraph)

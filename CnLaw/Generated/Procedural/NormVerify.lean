@@ -8,7 +8,7 @@ import CnLawNational.S.Procedural.S009
 /-! 按法律归属生成的独立核验入口。 -/
 
 def NormSemanticsPilot.snapshot_cn_09_009 : CnLawNormVerify.Snapshot :=
-  ⟨"cn_09_009", "2010-08-28", CnLawNational.N.Procedural.S009.items⟩
+  { law := "cn_09_009", edition := "2010-08-28", items := CnLawNational.N.Procedural.S009.items }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_09_009 CnLawNational.S.Procedural.S009.statute "2011-01-01"
 #guard CnLawNational.S.Procedural.S009.sha256 == "2173d9c8edce2ac733646105ba9745162f9dae22f5ae36afcede97b50d817c23"
 
