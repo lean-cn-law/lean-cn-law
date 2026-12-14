@@ -132,6 +132,22 @@ example : satisfiesStandingOffice .autonomousRegion .negated .established = .est
     variants := [(fun s => s.replace "自治区主席、自治州州长" "自治州州长、自治区主席",some true),
                  (fun s => s.replace "自治州州长、" "",some false)], auditModelOmissions := true }
 
+/-- 行政首长的民族资格约束与具体职务所属层级分别核验。 -/
+@[legal_model, legal_non_action] inductive ExecutiveCriterion where
+  | citizenOfAutonomousEthnicity deriving DecidableEq, Repr
+
+@[legal_model] def executiveCriterion : LegalModel (List ExecutiveCriterion) :=
+  ⟨executiveAreasBinding.reading,[.citizenOfAutonomousEthnicity]⟩
+
+@[legal_model] def executiveCriterionMapping : LegalModel.EnumerationMapping executiveCriterion :=
+  ⟨[("由实行区域自治的民族的公民担任",[.citizenOfAutonomousEthnicity])],
+    by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def executiveCriterionProjection : LegalModel.EnumerationProjection executiveCriterion :=
+  { relation := .duty, paragraphRelations := [.duty],
+    actor := "自治区主席、自治州州长、自治县县长",prerequisites := [],
+    decode := executiveCriterionMapping.decode }
+
 /-- 本条义务仅限已确认的对应行政首长，不判断其他职位的任职资格。 -/
 @[legal_model] def executiveEligibility (area : Unit) (isExecutive autonomousEthnicity : FactStatus) : FactStatus :=
   if executiveAreasBinding.expected.contains area then

@@ -56,6 +56,28 @@ open CnLaw.Semantics.Constitution.LocalOrgans
     variants := [(fun s => s.replace "，根据本地方实际情况贯彻执行国家的法律、政策" "",some false)]
     auditModelOmissions := true }
 
+/-- 第112条已定义各自治地方人大与政府的共同角色；
+这里以实际地域和机关类别的组合核对第115条的主体名单。 -/
+@[legal_model] def functionActors : LegalModel (List (Unit × OrgType)) :=
+  ⟨functionsBinding.reading,ethnicAutonomousAreas.flatMap (fun unit =>
+    (autonomousOrganTypes unit).map (fun kind => (unit,kind)))⟩
+
+@[legal_model] def functionActorsMapping : LegalModel.EnumerationMapping functionActors :=
+  ⟨[("自治区、自治州、自治县的自治机关",
+    [(.autonomousRegion,localCongressType),(.autonomousRegion,localGovernmentType),
+     (.autonomousPrefecture,localCongressType),(.autonomousPrefecture,localGovernmentType),
+     (.autonomousCounty,localCongressType),(.autonomousCounty,localGovernmentType)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def functionActorsRefs :
+    OrganizationReferences functionActorsMapping := ⟨fun pair => some (.organizationType pair.2)⟩
+
+@[norm_projection] def functionActorsProjection : LegalModel.EnumerationProjection functionActors :=
+  { relation := .authority, paragraphRelations := [.authority]
+    focus := .subject "行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策"
+    prerequisites := ["依照宪法、民族区域自治法和其他法律规定的权限"],
+    decode := functionActorsMapping.decode,auditModelOmissions := true }
+
 /-- 三项分别需要相应授权或事实。第三项的 established 仅表示执行事项
 在本条核对范围获得支持，不是任意行为的许可。不能因普通地方权限已获
 确认就跳过自治权的专门依据。 -/

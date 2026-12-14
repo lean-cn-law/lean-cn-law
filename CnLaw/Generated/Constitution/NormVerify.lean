@@ -207,15 +207,15 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",129,0,"3","人民法院的组织由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.JudiciaryTenure"],"spans":[[5,7]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",114,0,"1","自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation"],"spans":[[0,5],[6,11],[12,17]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",114,0,"1","自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation"],"spans":[[0,5],[6,11],[12,32]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",113,0,"2","自治区、自治州、自治县的人民代表大会常务委员会中应当有实行区域自治的民族的公民担任主任或者副主任。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation"],"spans":[[41,43],[45,48]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",115,0,"1","自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPowers"],"spans":[[16,38],[39,68],[69,90]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",115,0,"1","自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPowers"],"spans":[[0,38],[39,68],[69,90]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",118,0,"1","民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"],"spans":[[21,39]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",119,0,"1","民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"],"spans":[[20,22],[23,25],[26,28],[29,31],[32,36],[37,49],[50,59]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",119,0,"1","民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"],"spans":[[0,22],[23,25],[26,28],[29,31],[32,36],[37,49],[50,59]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",117,0,"1","民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"],"spans":[[12,22],[62,69]],"unmappedClauses":[]}
 
@@ -4116,6 +4116,14 @@ end
     CnLaw.Semantics.Constitution.JudiciaryTenure.courtReservedProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation","key":["cn_01_001","2018-03-11",114,0,"1","自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。","List CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.ExecutiveCriterion","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.executiveCriterion
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousRepresentation.executiveCriterionProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation","key":["cn_01_001","2018-03-11",114,0,"1","自治区主席、自治州州长、自治县县长由实行区域自治的民族的公民担任。","List CnLaw.Semantics.Constitution.LocalOrgans.Unit","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -4140,12 +4148,28 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.functionsProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPowers","key":["cn_01_001","2018-03-11",115,0,"1","自治区、自治州、自治县的自治机关行使宪法第三章第五节规定的地方国家机关的职权，同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权，根据本地方实际情况贯彻执行国家的法律、政策。","List (CnLaw.Semantics.Constitution.LocalOrgans.Unit × CnLaw.Organization.OrgType)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.functionActors
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.functionActorsProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture","key":["cn_01_001","2018-03-11",118,0,"1","民族自治地方的自治机关在国家计划的指导下，自主地安排和管理地方性的经济建设事业。","List CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyBinding
     CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.economyProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture","key":["cn_01_001","2018-03-11",119,0,"1","民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。","List CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.CultureScope","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureScope
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureScopeProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture","key":["cn_01_001","2018-03-11",119,0,"1","民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。","List CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function","enumeration"]}
@@ -4170,6 +4194,14 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestBinding
     CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.interestProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture","key":["cn_01_001","2018-03-11",119,0,"1","民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。","List CnLaw.Organization.OrgType","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureActor
+    CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureActorProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture","key":["cn_01_001","2018-03-11",117,0,"1","民族自治地方的自治机关有管理地方财政的自治权。凡是依照国家财政体制属于民族自治地方的财政收入，都应当由民族自治地方的自治机关自主地安排使用。","List CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.Function","enumeration"]}

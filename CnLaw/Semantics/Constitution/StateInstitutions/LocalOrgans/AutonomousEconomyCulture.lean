@@ -219,6 +219,39 @@ open CnLaw.Semantics.Constitution.LocalOrgans
                  (fun t => t.replace "教育、科学" "科学、教育",some true)]
     auditModelOmissions := true }
 
+/-- 第119条主体复用第112条的自治机关角色，实际成员身份另查。 -/
+@[legal_model] def cultureActor : LegalModel (List OrgType) :=
+  ⟨cultureBinding.reading,[autonomousOrganRoleType]⟩
+
+@[legal_model] def cultureActorMapping : LegalModel.EnumerationMapping cultureActor :=
+  ⟨[("民族自治地方的自治机关",[autonomousOrganRoleType])],by decide,by decide,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def cultureActorRefs :
+    OrganizationReferences cultureActorMapping := ⟨fun kind => some (.organizationType kind)⟩
+
+@[norm_projection] def cultureActorProjection : LegalModel.EnumerationProjection cultureActor :=
+  { relation := .authority, paragraphRelations := [.authority]
+    focus := .subject "自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化"
+    prerequisites := [],decode := cultureActorMapping.decode }
+
+@[legal_model, legal_non_action] inductive CultureScope where
+  | autonomousLocalManagement deriving DecidableEq, Repr
+
+/-- 自主性及本地方范围不能因文化事项名称相同而丢失。 -/
+@[legal_model] def cultureScope : LegalModel (List CultureScope) :=
+  ⟨cultureBinding.reading,[.autonomousLocalManagement]⟩
+
+@[legal_model] def cultureScopeMapping : LegalModel.EnumerationMapping cultureScope :=
+  ⟨[("自主地管理本地方的",[.autonomousLocalManagement])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def cultureScopeProjection : LegalModel.EnumerationProjection cultureScope :=
+  { relation := .authority, paragraphRelations := [.authority],
+    actor := "民族自治地方的自治机关",prerequisites := []
+    decode := fun text => do
+      let _ ← cultureProjection.decode text
+      guard (text.startsWith "自主地管理本地方的")
+      cultureScopeMapping.decode "自主地管理本地方的" }
+
 /-- 归属是个案事实，不把管理财政权限当作全部财政收入归属本地。 -/
 @[legal_model] def revenueUse (area : Unit) (actor : OrgType) (belongsLocally : FactStatus) : FactStatus :=
   if (autonomousOrganTypes area).contains actor then belongsLocally else .undetermined
