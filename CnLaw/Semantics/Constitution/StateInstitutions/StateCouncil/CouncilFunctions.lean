@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Shared.PublicAffairs
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.LegalModel.Attributes
@@ -353,6 +354,40 @@ example : item (CnLaw.Edition.select .amended2018) stateCouncilOrgId .leadAndMan
 
 @[legal_model, legal_versioned_mapping functionModel7] def functionMapping7 : CnLaw.LegalModel.EnumerationMapping functionBinding7 :=
   { entries := [("教育",[.leadManageEducation]), ("科学",[.leadManageScience]), ("文化",[.leadManageCulture]), ("卫生",[.leadManageHealth]), ("体育",[.leadManageSports]), ("计划生育",[.leadManageFamilyPlanning])] }
+
+/-- 与自治机关共用事业主题词汇，但本条是国务院领导和管理工作，
+不把公共主题标签当作相同的具体权限、地域范围或法律定义。 -/
+@[legal_model] def publicAffairsFunctions : LegalModel
+    (List (CnLaw.Semantics.Shared.PublicAffairs.Field × Function)) :=
+  ⟨{ functionBinding7.reading with
+      conclusion := "国务院领导和管理教育、科学、文化、卫生、体育、计划生育六方面工作。"
+      scopeNote := "主题共用不表示权限共用；仅对应2018版第七项的明列工作。" },
+    [(.education,.leadManageEducation),(.science,.leadManageScience),(.culture,.leadManageCulture),
+     (.health,.leadManageHealth),(.sports,.leadManageSports),(.familyPlanning,.leadManageFamilyPlanning)]⟩
+
+@[legal_model] def publicAffairsFunctionsMapping : LegalModel.EnumerationMapping publicAffairsFunctions :=
+  { entries := [("教育",[(.education,.leadManageEducation)]),("科学",[(.science,.leadManageScience)]),
+      ("文化",[(.culture,.leadManageCulture)]),("卫生",[(.health,.leadManageHealth)]),
+      ("体育",[(.sports,.leadManageSports)]),("计划生育",[(.familyPlanning,.leadManageFamilyPlanning)])] }
+
+@[norm_projection] def publicAffairsFunctionsProjection : LegalModel.EnumerationProjection publicAffairsFunctions :=
+  { relation := .authority,actor := "国务院",prerequisites := []
+    decode := fun text => do
+      let rest ← text.dropPrefix? "领导和管理"
+      let fields ← rest.toString.dropSuffix? "工作"
+      LegalModel.decodeCoveredClauses "、" publicAffairsFunctionsMapping.decode (fields.toString.replace "和" "、")
+    auditModelOmissions := true }
+
+/-- 只给出明列工作所在项号，不据此判断个案行权的全部条件。
+未知或非唯一主题对应保持未定，不能把技术一词自动等同科学。 -/
+@[legal_model] def publicAffairsItem (actor : OrgId)
+    (field : CnLaw.Semantics.Shared.PublicAffairs.Field) : Option Nat := do
+  let [(_, function)] := publicAffairsFunctions.expected.filter (fun entry => entry.1 == field) | none
+  item (CnLaw.Edition.select .amended2018) actor function
+
+@[legal_model] def publicAffairsItemBinding :
+    LegalModel (OrgId → CnLaw.Semantics.Shared.PublicAffairs.Field → Option Nat) :=
+  ⟨publicAffairsFunctions.reading,publicAffairsItem⟩
 
 /-! ## 第89条第8项：民政、公安与司法行政等 -/
 

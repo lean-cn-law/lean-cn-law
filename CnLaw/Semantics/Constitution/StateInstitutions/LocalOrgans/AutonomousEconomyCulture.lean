@@ -1,4 +1,5 @@
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPowers
+import CnLaw.Semantics.Shared.PublicAffairs
 
 /-!
 # 民族自治机关的财政、经济及文化事业（宪法第117—119条）
@@ -214,6 +215,39 @@ open CnLaw.Semantics.Constitution.LocalOrgans
 
 @[legal_model] def culturalFunctionsBinding : LegalModel (Unit → OrgType → Function → FactStatus → FactStatus) :=
   ⟨cultureBinding.reading,culturalFunctions⟩
+
+/-- 事业主题复用公共类型，法律上的管理范围仍保留本条对应的 Function。
+公共“卫生”等主题标签不意味着国务院与自治机关取得相同职权或地域范围。 -/
+@[legal_model] def cultureFieldFunctions : LegalModel
+    (List (CnLaw.Semantics.Shared.PublicAffairs.Field × Function)) :=
+  ⟨{ cultureBinding.reading with
+      conclusion := "本地方教育、科学、文化、卫生、体育五领域分别对应本条管理职能。"
+      scopeNote := "共享主题不是统一法律定义；本条自主性、地域及其他文化职责继续由原模型核对。" },
+    [(.education,.education),(.science,.science),(.culture,.culture),(.health,.health),(.sports,.sports)]⟩
+
+@[legal_model] def cultureFieldFunctionsMapping : LegalModel.EnumerationMapping cultureFieldFunctions :=
+  { entries := [("教育",[(.education,.education)]),("科学",[(.science,.science)]),
+      ("文化",[(.culture,.culture)]),("卫生",[(.health,.health)]),("体育事业",[(.sports,.sports)])] }
+
+@[norm_projection] def cultureFieldFunctionsProjection : LegalModel.EnumerationProjection cultureFieldFunctions :=
+  { relation := .authority,actor := "民族自治地方的自治机关",prerequisites := []
+    decode := fun text => do
+      let rest ← text.dropPrefix? "自主地管理本地方的"
+      let [fields,_,_] := rest.toString.splitOn "，" | none
+      LegalModel.decodeCoveredClauses "、" cultureFieldFunctionsMapping.decode fields
+    auditModelOmissions := true }
+
+/-- 按唯一的法条关联取得领域权限；未对应或多重对应不猜测。
+不能把不在本条五领域中的技术等其他主题，直接当作“科学”的同义项。 -/
+@[legal_model] def cultureFieldAuthority (area : Unit) (actor : OrgType)
+    (field : CnLaw.Semantics.Shared.PublicAffairs.Field) (localScope : FactStatus) : FactStatus :=
+  match cultureFieldFunctions.expected.filter (fun entry => entry.1 == field) with
+  | [(_, function)] => culturalFunctions area actor function localScope
+  | _ => .undetermined
+
+@[legal_model] def cultureFieldAuthorityBinding : LegalModel
+    (Unit → OrgType → CnLaw.Semantics.Shared.PublicAffairs.Field → FactStatus → FactStatus) :=
+  ⟨cultureFieldFunctions.reading,cultureFieldAuthority⟩
 
 example : economyAuthority .autonomousCounty localGovernmentType .undetermined .established = .undetermined ∧
     considerInterests .autonomousCounty .established .negated .established .negated = .negated ∧
