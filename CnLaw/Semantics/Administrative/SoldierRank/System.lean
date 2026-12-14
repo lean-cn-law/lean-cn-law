@@ -26,67 +26,67 @@ open CnLaw CnLaw.Organization CnLaw.Interpretation
 /-! ## 法源原文声明（`cn_04_077`，2022-02-28 通过版） -/
 
 @[legal_source] def srcPreamble : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_077", "2022-02-28", ⟨0, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_04_077", "2022-02-28", ArticleId.body, "2"⟩
   quotation := "为了深化国防和军队改革，加强军队的指挥和管理，推进国防和军队现代化，根据宪法，现就中国人民解放军现役士兵衔级制度作如下决定："
 
 @[legal_source] def srcItem1p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_077", "2022-02-28", ⟨0, 0⟩, "4"⟩
+  provision := ⟨.registered "cn_04_077", "2022-02-28", ArticleId.body, "4"⟩
   quotation := "士兵军衔分为军士军衔、义务兵军衔。"
 
 @[legal_source] def srcItem2Lead : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_077", "2022-02-28", ⟨0, 0⟩, "5"⟩
+  provision := ⟨.registered "cn_04_077", "2022-02-28", ArticleId.body, "5"⟩
   quotation := "二、军士军衔设三等七衔："
 
 @[legal_source] def srcItem2Senior : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_077", "2022-02-28", ⟨0, 0⟩, "6"⟩
+  provision := ⟨.registered "cn_04_077", "2022-02-28", ArticleId.body, "6"⟩
   quotation := "（一）高级军士：一级军士长、二级军士长、三级军士长；"
 
 @[legal_source] def srcItem2Intermediate : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_077", "2022-02-28", ⟨0, 0⟩, "7"⟩
+  provision := ⟨.registered "cn_04_077", "2022-02-28", ArticleId.body, "7"⟩
   quotation := "（二）中级军士：一级上士、二级上士；"
 
 @[legal_source] def srcItem2Junior : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_077", "2022-02-28", ⟨0, 0⟩, "8"⟩
+  provision := ⟨.registered "cn_04_077", "2022-02-28", ArticleId.body, "8"⟩
   quotation := "（三）初级军士：中士、下士。"
 
 @[legal_source] def srcItem2Extremes : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_077", "2022-02-28", ⟨0, 0⟩, "9"⟩
+  provision := ⟨.registered "cn_04_077", "2022-02-28", ArticleId.body, "9"⟩
   quotation := "军士军衔中，一级军士长为最高军衔，下士为最低军衔。"
 
 @[legal_source] def srcItem3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_077", "2022-02-28", ⟨0, 0⟩, "10"⟩
+  provision := ⟨.registered "cn_04_077", "2022-02-28", ArticleId.body, "10"⟩
   quotation := "三、义务兵军衔由高至低分为上等兵、列兵。"
 
 @[legal_source] def srcItem4 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_077", "2022-02-28", ⟨0, 0⟩, "11"⟩
+  provision := ⟨.registered "cn_04_077", "2022-02-28", ArticleId.body, "11"⟩
   quotation := "四、士兵军衔按照军种划分种类，在军衔前冠以军种名称。"
 
 @[legal_source] def srcItem5 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_077", "2022-02-28", ⟨0, 0⟩, "12"⟩
+  provision := ⟨.registered "cn_04_077", "2022-02-28", ArticleId.body, "12"⟩
   quotation := "五、军衔高的士兵与军衔低的士兵，军衔高的为上级。军衔高的士兵在职务上隶属于军衔低的士兵的，职务高的为上级。"
 
 @[legal_source] def srcItem6 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_077", "2022-02-28", ⟨0, 0⟩, "13"⟩
+  provision := ⟨.registered "cn_04_077", "2022-02-28", ArticleId.body, "13"⟩
   quotation := "六、士兵军衔的授予、晋升，以本人任职岗位、德才表现和服役贡献为依据。"
 
 @[legal_source] def srcItem7p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_077", "2022-02-28", ⟨0, 0⟩, "14"⟩
+  provision := ⟨.registered "cn_04_077", "2022-02-28", ArticleId.body, "14"⟩
   quotation := "七、士兵军衔的标志式样和佩带办法，由中央军事委员会规定。"
 
 @[legal_source] def srcItem7p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_077", "2022-02-28", ⟨0, 0⟩, "15"⟩
+  provision := ⟨.registered "cn_04_077", "2022-02-28", ArticleId.body, "15"⟩
   quotation := "士兵必须按照规定佩带与其军衔相符的军衔标志。"
 
 @[legal_source] def srcItem8 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_077", "2022-02-28", ⟨0, 0⟩, "16"⟩
+  provision := ⟨.registered "cn_04_077", "2022-02-28", ArticleId.body, "16"⟩
   quotation := "八、士兵服现役的衔级年限和军衔授予、晋升、降级、剥夺以及培训、考核、任用等管理制度，由中央军事委员会规定。"
 
 @[legal_source] def srcItem9 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_077", "2022-02-28", ⟨0, 0⟩, "17"⟩
+  provision := ⟨.registered "cn_04_077", "2022-02-28", ArticleId.body, "17"⟩
   quotation := "九、中国人民武装警察部队现役警士、义务兵的衔级制度，适用本决定。"
 
 @[legal_source] def srcItem10 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_077", "2022-02-28", ⟨0, 0⟩, "18"⟩
+  provision := ⟨.registered "cn_04_077", "2022-02-28", ArticleId.body, "18"⟩
   quotation := "十、本决定自2022年3月31日起施行。"
 
 /-! ## 一、适用主体与施行时间边界（导言、第九条、第十条） -/
