@@ -28,6 +28,36 @@ open CnLaw CnLaw.Semantics.OrganizationAuthority
 `stateCouncilIdentity`、`stateCouncilNames` 统一声明。此处直接复用，不再登记第二个身份模型。
 -/
 
+/-- 国务院的三个宪法属性分别对应身份、最高国家权力机关的执行关系
+及最高行政机关地位，不能由行政地位推定执行关系或反之。 -/
+@[legal_model, legal_non_action] inductive CouncilStatus where
+  | centralGovernment (actor : CnLaw.Organization.OrgId)
+  | executiveOf (principal : CnLaw.Organization.OrgId)
+  | highestAdministration (actor : CnLaw.Organization.OrgId)
+  deriving DecidableEq, Repr
+
+@[legal_model] def councilStatus : LegalModel (List CouncilStatus) :=
+  ⟨stateCouncilIdentity.reading,
+   [.centralGovernment stateCouncilOrgId,.executiveOf npcOrgId,.highestAdministration stateCouncilOrgId]⟩
+
+@[legal_model] def councilStatusMapping : LegalModel.EnumerationMapping councilStatus :=
+  ⟨[("即中央人民政府",[.centralGovernment stateCouncilOrgId]),
+    ("是最高国家权力机关的执行机关",[.executiveOf npcOrgId]),
+    ("是最高国家行政机关",[.highestAdministration stateCouncilOrgId])],
+    by decide,by decide,by decide,by decide⟩
+
+@[legal_model] def councilStatusRef : CouncilStatus → Option CnLaw.Organization.OrgRef
+  | .centralGovernment id | .highestAdministration id | .executiveOf id => some (.organization id)
+
+@[legal_model, legal_organization_use] def councilStatusRefs :
+    CnLaw.Organization.OrganizationReferences councilStatusMapping := ⟨councilStatusRef⟩
+
+@[norm_projection] def councilStatusProjection : LegalModel.EnumerationProjection councilStatus :=
+  { relation := .composition, paragraphRelations := [.composition]
+    actor := "中华人民共和国国务院", prerequisites := []
+    decode := LegalModel.decodeCoveredClauses "，" councilStatusMapping.decode,
+    auditModelOmissions := true }
+
 /-! ## 第86条第一至八款：国务院组成 -/
 
 

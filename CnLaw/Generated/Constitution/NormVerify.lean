@@ -41,6 +41,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPowe
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousLegislation
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration
+import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.HistoricalOrganization
@@ -67,7 +68,7 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"1.3","（三）县、自治县分为乡、民族乡、镇。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[12,15],[16,17]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",85,0,"1","中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,10],[12,18],[37,43]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",85,0,"1","中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.Organizations","CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization"],"spans":[[0,10],[11,18],[19,33],[34,43]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",67,0,"1.13","（十三）根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteePersonnel","CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[22,33],[34,37],[38,45],[46,54],[59,77]],"unmappedClauses":[]}
 
@@ -107,11 +108,11 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",95,0,"3","自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment"],"spans":[[0,3],[4,7],[8,11],[18,28],[32,42]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",96,0,"2","县级以上的地方各级人民代表大会设立常务委员会。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[0,4],[15,22]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",96,0,"2","县级以上的地方各级人民代表大会设立常务委员会。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[0,22]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",95,0,"2","地方各级人民代表大会和地方各级人民政府的组织由法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[0,22]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",96,0,"1","地方各级人民代表大会是地方国家权力机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[0,10]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",96,0,"1","地方各级人民代表大会是地方国家权力机关。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[0,19]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",112,0,"1","民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[0,35]],"unmappedClauses":[]}
 
@@ -157,7 +158,7 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",65,0,"2","委员长，"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm"],"spans":[[0,4]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",94,0,"1","中央军事委员会主席对全国人民代表大会和全国人民代表大会常务委员会负责。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission"],"spans":[[10,34]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",94,0,"1","中央军事委员会主席对全国人民代表大会和全国人民代表大会常务委员会负责。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission"],"spans":[[0,34]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",81,0,"1","中华人民共和国主席代表中华人民共和国，进行国事活动，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions","CnLaw.Semantics.Constitution.StateInstitutions.Presidency"],"spans":[[9,18],[19,25],[26,32],[52,63],[64,82]],"unmappedClauses":[]}
 
@@ -3637,12 +3638,28 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSeatProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","key":["cn_01_001","2018-03-11",96,0,"1","地方各级人民代表大会是地方国家权力机关。","List CnLaw.Semantics.Constitution.LocalOrgans.Organ","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.localPowerRole
+    CnLaw.Semantics.Constitution.LocalOrgans.localPowerRoleProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","key":["cn_01_001","2018-03-11",111,0,"1","城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。","List CnLaw.Organization.OrgType","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSuperclasses
     CnLaw.Semantics.Constitution.LocalOrgans.grassrootsClassProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","key":["cn_01_001","2018-03-11",96,0,"2","县级以上的地方各级人民代表大会设立常务委员会。","List (CnLaw.Semantics.Constitution.LocalOrgans.Level × CnLaw.Organization.OrgType)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.standingScopeActors
+    CnLaw.Semantics.Constitution.LocalOrgans.standingScopeActorsProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","key":["cn_01_001","2018-03-11",112,0,"1","民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。","CnLaw.Organization.OrgType","subject"]}
@@ -3667,6 +3684,14 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganMembers
     CnLaw.Semantics.Constitution.LocalOrgans.autonomousOrganMembersProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","key":["cn_01_001","2018-03-11",96,0,"2","县级以上的地方各级人民代表大会设立常务委员会。","List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Organization.OrgType)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.standingEstablishment
+    CnLaw.Semantics.Constitution.LocalOrgans.standingEstablishmentProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","key":["cn_01_001","2018-03-11",111,0,"2","居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。","List CnLaw.Semantics.Constitution.LocalOrgans.GrassrootsDuty","enumeration"]}
@@ -3776,6 +3801,22 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CentralMilitaryCommission.responsibilityBindingReview
     CnLaw.Semantics.Constitution.CentralMilitaryCommission.responsibilityBinding
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission","key":["cn_01_001","2018-03-11",94,0,"1","中央军事委员会主席对全国人民代表大会和全国人民代表大会常务委员会负责。","List (CnLaw.Organization.OrgId × CnLaw.Semantics.Constitution.CentralMilitaryCommission.Duty)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CentralMilitaryCommission.accountabilityRelations
+    CnLaw.Semantics.Constitution.CentralMilitaryCommission.accountabilityRelationsProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission","key":["cn_01_001","2018-03-11",94,0,"1","中央军事委员会主席对全国人民代表大会和全国人民代表大会常务委员会负责。","List CnLaw.Semantics.Constitution.Personnel.Office","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CentralMilitaryCommission.accountabilityOffice
+    CnLaw.Semantics.Constitution.CentralMilitaryCommission.accountabilityOfficeProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission","key":["cn_01_001","2018-03-11",93,0,"2","中央军事委员会由下列人员组成：","List\n  (CnLaw.Semantics.Constitution.CentralMilitaryCommission.Seat ×\n    CnLaw.Semantics.Constitution.CentralMilitaryCommission.NumberSpecified)","enumeration"]}
@@ -4105,6 +4146,14 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CouncilAdministration.provincialDivisionBindingReview
     CnLaw.Semantics.Constitution.CouncilAdministration.provincialDivisionBinding
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization","key":["cn_01_001","2018-03-11",85,0,"1","中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关。","List CnLaw.Semantics.Constitution.StateCouncil.CouncilStatus","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.StateCouncil.councilStatus
+    CnLaw.Semantics.Constitution.StateCouncil.councilStatusProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions","key":["cn_01_001","2018-03-11",124,0,"4","副主任若干人，","List (CnLaw.Semantics.Constitution.SupervisionCommissions.Seat × Option Nat)","enumeration"]}

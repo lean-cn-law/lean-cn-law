@@ -393,6 +393,46 @@ example : grassrootsCommitteeScope localGovernmentType none = .undetermined := b
       ⟨localGovernmentClass.reading.source,.relatedProvision,"地方政府类别。 "⟩,
       ⟨localStandingCommitteeClass.reading.source,.relatedProvision,"地方人大常委会类别。 "⟩] }, classOfOrgan⟩
 
+/-! ## 第96条：地方国家权力机关性质与常委会设置对象
+
+第一款的机关性质和第二款县级以上的设置义务分别核验；完整主体
+词组保存限定层级和机关身份，不能将县级以下或其他机关纳入。
+-/
+
+@[legal_model] def localPowerRole : LegalModel (List Organ) :=
+  ⟨localStatePowerModelBinding.reading,[organOfLocalStatePower]⟩
+
+@[legal_model] def localPowerRoleMapping : LegalModel.EnumerationMapping localPowerRole :=
+  ⟨[("是地方国家权力机关",[.congress])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def localPowerRoleProjection : LegalModel.EnumerationProjection localPowerRole :=
+  { relation := .composition, paragraphRelations := [.composition], actor := "地方各级人民代表大会"
+    prerequisites := [], decode := localPowerRoleMapping.decode }
+
+@[legal_model] def standingScopeActors : LegalModel (List (Level × OrgType)) :=
+  ⟨standingCommitteeReading,standingCommitteeScope.expected.map (fun level => (level,localCongressType))⟩
+
+@[legal_model] def standingScopeActorsMapping : LegalModel.EnumerationMapping standingScopeActors :=
+  ⟨[("县级以上的地方各级人民代表大会",[(.county,localCongressType),(.aboveCounty,localCongressType)])],
+    by decide,by decide,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def standingScopeActorRefs :
+    OrganizationReferences standingScopeActorsMapping := ⟨fun pair => some (.organizationType pair.2)⟩
+
+@[norm_projection] def standingScopeActorsProjection : LegalModel.EnumerationProjection standingScopeActors :=
+  { relation := .other, paragraphRelations := [.other], focus := .subject "设立常务委员会"
+    prerequisites := [], decode := standingScopeActorsMapping.decode, auditModelOmissions := true }
+
+@[legal_model] def standingEstablishment : LegalModel (List (CnLaw.Semantics.Shared.ActionVocabulary.Action × OrgType)) :=
+  ⟨standingCommitteeReading,[(.establish,localStandingCommitteeType)]⟩
+
+@[legal_model] def standingEstablishmentMapping : LegalModel.EnumerationMapping standingEstablishment :=
+  ⟨[("设立常务委员会",[(.establish,localStandingCommitteeType)])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def standingEstablishmentProjection : LegalModel.EnumerationProjection standingEstablishment :=
+  { relation := .other, paragraphRelations := [.other], actor := "县级以上的地方各级人民代表大会"
+    prerequisites := [], decode := standingEstablishmentMapping.decode }
+
 /-! ## 第112条：民族自治地方的自治机关 -/
 
 /-- 同一行政区划中的地方人大和政府在民族自治地方依法构成自治机关。
