@@ -141,13 +141,13 @@ example : grassrootsAutonomyMembership localGovernmentType grassrootsAutonomyTyp
   ⟨grassrootsAutonomyClass.reading,[grassrootsAutonomyType]⟩
 
 @[legal_model] def grassrootsSuperclassesMapping : LegalModel.EnumerationMapping grassrootsSuperclasses :=
-  { entries := [("基层群众性自治组织",[grassrootsAutonomyType])] }
+  { entries := [("城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织",[grassrootsAutonomyType])] }
 
 @[norm_projection] def grassrootsClassProjection : LegalModel.EnumerationProjection grassrootsSuperclasses :=
   { relation := .composition, paragraphRelations := [.composition,.procedure,.other]
     actor := "居民委员会、村民委员会"
     prerequisites := ["城市和农村按居民居住地区设立"]
-    decode := fun text => (text.dropPrefix? "是").bind (fun term => grassrootsSuperclassesMapping.decode term.toString)
+    decode := fun text => (text.dropPrefix? "是").bind (fun term => grassrootsSuperclassesMapping.decode ("城市和农村按居民居住地区设立的居民委员会或者村民委员会是" ++ term.toString))
     variants := [(fun t => t.replace "基层群众性自治组织" "地方国家行政机关",none)]
     wrongActors := ["居民委员会"], auditModelOmissions := true }
 
@@ -191,6 +191,11 @@ def decodeGrassrootsSeats (text : String) : Option (List GrassrootsSeat) := do
   LegalModel.decodeCoveredClauses "、" grassrootsSeatsMapping.decode
     (roles.toString.replace "和" "、")
 
+/-- 同一选举规则的完整主谓表述：三个职务共享居民选举的产生方式。
+词项名单仍由下方可改写的实际主体投影独立核验。 -/
+@[legal_model] def grassrootsSeatSentenceMapping : LegalModel.EnumerationMapping grassrootsSeats :=
+  { entries := [("居民委员会、村民委员会的主任、副主任和委员由居民选举",[.chair,.deputyChair,.member])] }
+
 @[norm_projection] def grassrootsSeatProjection : LegalModel.EnumerationProjection grassrootsSeats :=
   { relation := .procedure, paragraphRelations := [.composition,.procedure,.other]
     focus := .subject "由居民选举", prerequisites := [], decode := decodeGrassrootsSeats
@@ -225,13 +230,13 @@ def decodeGrassrootsSeats (text : String) : Option (List GrassrootsSeat) := do
 @[legal_model] def grassrootsRelationCounterparts : LegalModel (List OrgType) :=
   ⟨grassrootsStatePowerClass.reading, [grassrootsStatePowerType]⟩
 @[legal_model] def grassrootsRelationMapping : LegalModel.EnumerationMapping grassrootsRelationCounterparts :=
-  { entries := [("基层政权",[grassrootsStatePowerType])] }
+  { entries := [("居民委员会、村民委员会同基层政权的相互关系由法律规定",[grassrootsStatePowerType])] }
 
 @[norm_projection] def grassrootsRelationProjection : LegalModel.EnumerationProjection grassrootsRelationCounterparts :=
   { relation := .other, paragraphRelations := [.composition,.procedure,.other]
     focus := .subject "相互关系由法律规定", prerequisites := []
     decode := fun text => (text.dropPrefix? "居民委员会、村民委员会同").bind
-      (fun term => grassrootsRelationMapping.decode term.toString)
+      (fun term => grassrootsRelationMapping.decode ("居民委员会、村民委员会同" ++ term.toString ++ "的相互关系由法律规定"))
     variants := [(fun t => t.replace "基层政权" "人民调解委员会",none)]
     wrongStatements := ["由基层政权自行决定"], auditModelOmissions := true }
 
@@ -324,6 +329,25 @@ def decodeGrassrootsDuties (text : String) : Option (List GrassrootsDuty) :=
   LegalModel.decodeCoveredClauses "，" (fun clause =>
     if clause.startsWith form.leading then form.decode grassrootsDutiesMapping.decode clause
     else grassrootsDutiesMapping.decode clause) text
+
+/-- 开放列举的设立行为由居民委员会、村民委员会承担。
+这里补齐设立主体和动作的语句；三个明列委员会、开放尾项和各项职责
+仍由实际语句解码分别核验，不分派为各下属委员会的固有职权。 -/
+@[legal_model] def grassrootsEstablishmentSentence : LegalModel (List GrassrootsDuty) :=
+  ⟨grassrootsDutiesBinding.reading,grassrootsDuties.filter fun duty =>
+    match duty with | .establish _ | .otherCommittees => true | _ => false⟩
+
+@[legal_model] def grassrootsEstablishmentSentenceMapping : LegalModel.EnumerationMapping grassrootsEstablishmentSentence :=
+  { entries := [("居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会",
+    [.establish mediationCommitteeType,.establish securityCommitteeType,.establish healthCommitteeType,.otherCommittees])] }
+
+@[norm_projection] def grassrootsEstablishmentSentenceProjection : LegalModel.EnumerationProjection grassrootsEstablishmentSentence :=
+  { relation := .duty,actor := "居民委员会、村民委员会",prerequisites := []
+    decode := fun text => do
+      let first :: _ := text.splitOn "，" | none
+      decodeGrassrootsDuties first
+    variants := [(fun t => t.replace "等委员会" "委员会",some false)]
+    auditModelOmissions := true }
 
 @[norm_projection] def grassrootsDutiesProjection : LegalModel.EnumerationProjection grassrootsDutiesBinding :=
   { relation := .duty, actor := "居民委员会、村民委员会"
