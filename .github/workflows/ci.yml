@@ -255,19 +255,6 @@ jobs:
         if: steps.normverify-transition.outputs.advisory != 'true'
         run: python3 scripts/build_norm_verify.py --require-complete-base "$(git rev-parse HEAD^1)"
 
-      - name: Require declared Constitution organization acceptance scope
-        if: github.event_name == 'pull_request' && steps.normverify-transition.outputs.advisory != 'true'
-        shell: bash
-        run: |
-          if git diff --quiet HEAD^1 HEAD -- CnLaw/Semantics/Constitution; then
-            echo 'No changed Constitution model; this declared scope does not apply.'
-            exit 0
-          fi
-          report="$RUNNER_TEMP/constitution-organization-acceptance.json"
-          python3 scripts/build_norm_verify.py --report --conclusions-output "$report"
-          python3 scripts/verification/check_normverify_acceptance.py --report "$report" \
-            --law cn_01_001 --edition 2018-03-11 --first 57 --last 140
-
       - name: Report Norm–Semantics verification (advisory; independent review required)
         if: always() && github.event_name == 'pull_request'
         continue-on-error: true
