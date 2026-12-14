@@ -1431,8 +1431,19 @@ def complete_article_errors(previous: list[dict], current: list[dict], affected:
             gaps = row.get("unmappedSourceSpans", [])
             ambiguous = {i for span in row.get("ambiguousSourceSpans", [])
                          for i in range(span["start"], span["end"])}
-            certain = [span for span in gaps if any(i not in ambiguous
-                       for i in range(span["start"], span["end"]))]
+            certain = []
+            for span in gaps:
+                runs = []
+                for i in range(span["start"], span["end"]):
+                    if i in ambiguous:
+                        continue
+                    if runs and runs[-1][1] == i:
+                        runs[-1][1] += 1
+                    else:
+                        runs.append([i, i + 1])
+                certain.extend({"start": a, "end": b,
+                                "text": span["text"][a-span["start"]:b-span["start"]]}
+                               for a, b in runs)
             if certain and key(row) not in failures:
                 failures[key(row)] = {"key": key(row), "reason": "definite source mapping gap",
                                       "mapped": row["mapped"], "material": row["material"],

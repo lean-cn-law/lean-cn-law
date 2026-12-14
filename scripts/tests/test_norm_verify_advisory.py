@@ -235,7 +235,8 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         ambiguous = dict(row,ambiguousSourceSpans=[dict(start=7,end=10,text="necessary")])
         self.assertEqual(complete_article_errors([], [ambiguous], {"Fixture.A"}),[])
         partly_clear = dict(row,ambiguousSourceSpans=[dict(start=7,end=8,text="n")])
-        self.assertTrue(complete_article_errors([], [partly_clear], {"Fixture.A"}))
+        self.assertEqual(complete_article_errors([], [partly_clear], {"Fixture.A"})[0]["sourceGaps"],
+                         [dict(start=8,end=10,text="ec")])
         self.assertEqual(complete_article_errors([], [row], {"Fixture.A"}, set()),[])
 
     def test_article_gap_distinguishes_definite_omission_from_ambiguous_repeat(self):
