@@ -32,7 +32,7 @@ open CnLaw CnLaw.Organization
 @[legal_model] def effectiveDay : Nat := 20200630
 
 @[legal_source] def sourceArt66 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_047", "2020-06-30", ⟨66, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_047", "2020-06-30", 66, "1"⟩
   quotation := "本法自公布之日起施行。"
 
 @[legal_model] def effectiveDayModel : LegalModel Nat :=
@@ -57,7 +57,7 @@ open CnLaw CnLaw.Organization
       else .established
 
 @[legal_source] def sourceArt39 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_047", "2020-06-30", ⟨39, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_047", "2020-06-30", 39, "1"⟩
   quotation := "本法施行以后的行为，适用本法定罪处刑。"
 
 @[legal_model] def temporalScopeModel : LegalModel (Option Nat → FactStatus → FactStatus) :=
@@ -81,11 +81,11 @@ open CnLaw CnLaw.Organization
 attribute [legal_auxiliary "第37、38条未明列在香港特区以外成立的法人或非法人组织，保留以刻画文义空白与解释分歧"] ActorCategory.nonHkEntity
 
 @[legal_source] def sourceArt37 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_047", "2020-06-30", ⟨37, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_047", "2020-06-30", 37, "1"⟩
   quotation := "香港特别行政区永久性居民或者在香港特别行政区成立的公司、团体等法人或者非法人组织在香港特别行政区以外实施本法规定的犯罪的，适用本法。"
 
 @[legal_source] def sourceArt38 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_047", "2020-06-30", ⟨38, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_047", "2020-06-30", 38, "1"⟩
   quotation := "不具有香港特别行政区永久性居民身份的人在香港特别行政区以外针对香港特别行政区实施本法规定的犯罪的，适用本法。"
 
 @[legal_model] def listedExtraterritorialActors : LegalModel (List ActorCategory) :=
@@ -119,11 +119,11 @@ attribute [legal_auxiliary "第37、38条未明列在香港特区以外成立的
   deriving DecidableEq, Repr
 
 @[legal_source] def sourceArt36p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_047", "2020-06-30", ⟨36, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_047", "2020-06-30", 36, "1"⟩
   quotation := "任何人在香港特别行政区内实施本法规定的犯罪的，适用本法。犯罪的行为或者结果有一项发生在香港特别行政区内的，就认为是在香港特别行政区内犯罪。"
 
 @[legal_source] def sourceArt36p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_047", "2020-06-30", ⟨36, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_047", "2020-06-30", 36, "2"⟩
   quotation := "在香港特别行政区注册的船舶或者航空器内实施本法规定的犯罪的，也适用本法。"
 
 /-- 第 36 条属地与登记船舶/航空器效力：行为在港、结果在港、或在港注册船舶/航空器内三者满足其一即成立。 -/
@@ -173,7 +173,7 @@ attribute [legal_auxiliary "第37、38条未明列在香港特区以外成立的
   | _ => extraterritorialApplicable f
 
 @[legal_source] def sourceArt31p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_047", "2020-06-30", ⟨31, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_047", "2020-06-30", 31, "1"⟩
   quotation := "公司、团体等法人或者非法人组织实施本法规定的犯罪的，对该组织判处罚金。"
 
 @[legal_model] def literalNonHkEntityReadingModel : LegalModel (ScopeFacts → FactStatus) :=
@@ -226,7 +226,7 @@ attribute [legal_auxiliary "第37、38条未明列在香港特区以外成立的
   deriving DecidableEq, Repr
 
 @[legal_source] def sourceArt55 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_047", "2020-06-30", ⟨55, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_047", "2020-06-30", 55, "1"⟩
   quotation := "有以下情形之一的，经香港特别行政区政府或者驻香港特别行政区维护国家安全公署提出，并报中央人民政府批准，由驻香港特别行政区维护国家安全公署对本法规定的危害国家安全犯罪案件行使管辖权：\n（一）案件涉及外国或者境外势力介入的复杂情况，香港特别行政区管辖确有困难的；\n（二）出现香港特别行政区政府无法有效执行本法的严重情况的；\n（三）出现国家安全面临重大现实威胁的情况的。"
 
 @[legal_model] def art55TriggersList : LegalModel (List Art55Trigger) :=
@@ -271,7 +271,7 @@ attribute [legal_auxiliary "第37、38条未明列在香港特区以外成立的
   deriving DecidableEq, Repr
 
 @[legal_source] def sourceArt40 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_047", "2020-06-30", ⟨40, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_047", "2020-06-30", 40, "1"⟩
   quotation := "香港特别行政区对本法规定的犯罪案件行使管辖权，但本法第五十五条规定的情形除外。"
 
 @[legal_model] def jurisdictionTiersList : LegalModel (List JurisdictionTier) :=
@@ -347,7 +347,7 @@ attribute [legal_auxiliary "第37、38条未明列在香港特区以外成立的
   deriving DecidableEq, Repr
 
 @[legal_source] def sourceArt56 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_047", "2020-06-30", ⟨56, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_047", "2020-06-30", 56, "1"⟩
   quotation := "根据本法第五十五条规定管辖有关危害国家安全犯罪案件时，由驻香港特别行政区维护国家安全公署负责立案侦查，最高人民检察院指定有关检察机关行使检察权，最高人民法院指定有关法院行使审判权。"
 
 @[legal_model] def art56StagesList : LegalModel (List Art56Stage) :=
@@ -406,11 +406,11 @@ attribute [legal_auxiliary "第37、38条未明列在香港特区以外成立的
   deriving DecidableEq, Repr
 
 @[legal_source] def sourceArt41p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_047", "2020-06-30", ⟨41, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_047", "2020-06-30", 41, "1"⟩
   quotation := "香港特别行政区管辖危害国家安全犯罪案件的立案侦查、检控、审判和刑罚的执行等诉讼程序事宜，适用本法和香港特别行政区本地法律。"
 
 @[legal_source] def sourceArt57p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_047", "2020-06-30", ⟨57, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_047", "2020-06-30", 57, "1"⟩
   quotation := "根据本法第五十五条规定管辖案件的立案侦查、审查起诉、审判和刑罚的执行等诉讼程序事宜，适用《中华人民共和国刑事诉讼法》等相关法律的规定。"
 
 @[legal_model] def proceduralLawRegimesList : LegalModel (List ProceduralLawRegime) :=
@@ -446,7 +446,7 @@ attribute [legal_auxiliary "第37、38条未明列在香港特区以外成立的
    applicableProceduralLaw⟩
 
 @[legal_source] def sourceArt62 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_047", "2020-06-30", ⟨62, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_047", "2020-06-30", 62, "1"⟩
   quotation := "香港特别行政区本地法律规定与本法不一致的，适用本法规定。"
 
 /-- 第 62 条规范冲突解决规则：当核定香港本地法律规定与本法不一致时，优先适用本法规定。 -/
@@ -472,7 +472,7 @@ attribute [legal_auxiliary "第37、38条未明列在香港特区以外成立的
   deriving DecidableEq, Repr
 
 @[legal_source] def sourceArt41p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_047", "2020-06-30", ⟨41, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_047", "2020-06-30", 41, "2"⟩
   quotation := "未经律政司长书面同意，任何人不得就危害国家安全犯罪案件提出检控。但该规定不影响就有关犯罪依法逮捕犯罪嫌疑人并将其羁押，也不影响该等犯罪嫌疑人申请保释。"
 
 @[legal_model] def preTrialStepsList : LegalModel (List PreTrialStep) :=
@@ -524,7 +524,7 @@ attribute [legal_auxiliary "第37、38条未明列在香港特区以外成立的
   deriving DecidableEq, Repr
 
 @[legal_source] def sourceArt41p4 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_047", "2020-06-30", ⟨41, 0⟩, "4"⟩
+  provision := ⟨.registered "cn_02_047", "2020-06-30", 41, "4"⟩
   quotation := "审判应当公开进行。因为涉及国家秘密、公共秩序等情形不宜公开审理的，禁止新闻界和公众旁听全部或者一部分审理程序，但判决结果应当一律公开宣布。"
 
 @[legal_model] def closedTrialGroundsList : LegalModel (List ClosedTrialGround) :=
@@ -569,7 +569,7 @@ attribute [legal_auxiliary "第37、38条未明列在香港特区以外成立的
    judgmentPubliclyPronounced⟩
 
 @[legal_source] def sourceArt42p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_047", "2020-06-30", ⟨42, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_047", "2020-06-30", 42, "2"⟩
   quotation := "对犯罪嫌疑人、被告人，除非法官有充足理由相信其不会继续实施危害国家安全行为的，不得准予保释。"
 
 /-- 第 42 条第 2 款保释门槛：仅当法官确有充足理由相信其不会继续实施危害国家安全行为时方可准予保释。 -/
@@ -585,11 +585,11 @@ attribute [legal_auxiliary "第37、38条未明列在香港特区以外成立的
    bailEligible⟩
 
 @[legal_source] def sourceArt44p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_047", "2020-06-30", ⟨44, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_047", "2020-06-30", 44, "1"⟩
   quotation := "香港特别行政区行政长官应当从裁判官、区域法院法官、高等法院原讼法庭法官、上诉法庭法官以及终审法院法官中指定若干名法官，也可从暂委或者特委法官中指定若干名法官，负责处理危害国家安全犯罪案件。行政长官在指定法官前可征询香港特别行政区维护国家安全委员会和终审法院首席法官的意见。上述指定法官任期一年。"
 
 @[legal_source] def sourceArt44p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_047", "2020-06-30", ⟨44, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_02_047", "2020-06-30", 44, "2"⟩
   quotation := "凡有危害国家安全言行的，不得被指定为审理危害国家安全犯罪案件的法官。在获任指定法官期间，如有危害国家安全言行的，终止其指定法官资格。"
 
 /-- 第 44 条第 1 款指定法官法定任期（1 年）。 -/
@@ -635,7 +635,7 @@ attribute [legal_auxiliary "第37、38条未明列在香港特区以外成立的
   deriving DecidableEq, Repr
 
 @[legal_source] def sourceArt46p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_047", "2020-06-30", ⟨46, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_047", "2020-06-30", 46, "1"⟩
   quotation := "对高等法院原讼法庭进行的就危害国家安全犯罪案件提起的刑事检控程序，律政司长可基于保护国家秘密、案件具有涉外因素或者保障陪审员及其家人的人身安全等理由，发出证书指示相关诉讼毋须在有陪审团的情况下进行审理。凡律政司长发出上述证书，高等法院原讼法庭应当在没有陪审团的情况下进行审理，并由三名法官组成审判庭。"
 
 @[legal_model] def nonJuryCertificateGroundsList : LegalModel (List NonJuryCertificateGround) :=
@@ -687,7 +687,7 @@ attribute [legal_auxiliary "第37、38条未明列在香港特区以外成立的
   deriving DecidableEq, Repr
 
 @[legal_source] def sourceArt47 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_047", "2020-06-30", ⟨47, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_02_047", "2020-06-30", 47, "1"⟩
   quotation := "香港特别行政区法院在审理案件中遇有涉及有关行为是否涉及国家安全或者有关证据材料是否涉及国家秘密的认定问题，应取得行政长官就该等问题发出的证明书，上述证明书对法院有约束力。"
 
 @[legal_model] def art47QuestionsList : LegalModel (List Art47Question) :=
