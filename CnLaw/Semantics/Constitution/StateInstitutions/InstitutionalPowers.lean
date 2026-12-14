@@ -41,6 +41,35 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
      scopeNote := "机关性质与常设关系，不由此推定每项法律的具体职权或行权。" },
    (highestOrganOfStatePower, isStandingOrganOf)⟩
 
+/-- 第57条的两种组织关系：最高国家权力机关的性质与常设机关的
+关系不得交换。由实际具名机关及主从对应组成，而不是只比较机关名单。 -/
+@[legal_model, legal_non_action] inductive StatePowerRelation where
+  | highest (actor : OrgId)
+  | standingOf (standing principal : OrgId)
+  deriving DecidableEq, Repr
+
+@[legal_model] def statePowerRelations : LegalModel (List StatePowerRelation) :=
+  ⟨statePowerStatusModelBinding.reading,
+   [.highest npcOrgId,.standingOf npcscOrgId npcOrgId]⟩
+
+@[legal_model] def statePowerRelationsMapping : LegalModel.EnumerationMapping statePowerRelations :=
+  ⟨[("是最高国家权力机关",[.highest npcOrgId]),
+    ("它的常设机关是全国人民代表大会常务委员会",[.standingOf npcscOrgId npcOrgId])],
+    by decide,by decide,by decide,by decide⟩
+
+@[legal_model] def statePowerRelationRef : StatePowerRelation → Option OrgRef
+  | .highest id => some (.organization id)
+  | .standingOf id _ => some (.organization id)
+
+@[legal_model, legal_organization_use] def statePowerRelationRefs :
+    OrganizationReferences statePowerRelationsMapping := ⟨statePowerRelationRef⟩
+
+@[norm_projection] def statePowerRelationProjection : LegalModel.EnumerationProjection statePowerRelations :=
+  { relation := .composition, paragraphRelations := [.composition]
+    actor := "中华人民共和国全国人民代表大会", prerequisites := []
+    decode := LegalModel.decodeCoveredClauses "；" statePowerRelationsMapping.decode
+    auditModelOmissions := true }
+
 /-! ## 第58条：国家立法权机关 -/
 
 
@@ -58,6 +87,34 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 theorem stateLegislativePower_iff (actor : OrgId) :
     exercisesStateLegislativePower actor ↔ actor = npcOrgId ∨ actor = npcscOrgId := by
   simp [exercisesStateLegislativePower, highestOrganOfStatePower, npcIdentity, npcscIdentity]
+
+/-- 第58条两个立法权主体与实际法律行为分别核对；并列不表示
+制定所有种类法律的权限完全相同。 -/
+@[legal_model] def legislativePowerActors : LegalModel (List OrgId) :=
+  ⟨legislativePowerModelBinding.reading,[npcOrgId,npcscOrgId]⟩
+
+@[legal_model] def legislativePowerActorsMapping : LegalModel.EnumerationMapping legislativePowerActors :=
+  ⟨[("全国人民代表大会和全国人民代表大会常务委员会",[npcOrgId,npcscOrgId])],
+    by decide,by decide,by decide,by decide⟩
+
+@[legal_model, legal_organization_use] def legislativePowerActorRefs :
+    OrganizationReferences legislativePowerActorsMapping := ⟨fun id => some (.organization id)⟩
+
+@[norm_projection] def legislativePowerActorsProjection : LegalModel.EnumerationProjection legislativePowerActors :=
+  { relation := .authority, paragraphRelations := [.authority]
+    focus := .subject "行使国家立法权", prerequisites := []
+    decode := legislativePowerActorsMapping.decode, auditModelOmissions := true }
+
+@[legal_model] def legislativePowerAction : LegalModel (List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  ⟨legislativePowerModelBinding.reading,[.exerciseLegislativePower]⟩
+
+@[legal_model] def legislativePowerActionMapping : LegalModel.EnumerationMapping legislativePowerAction :=
+  ⟨[("行使国家立法权",[.exerciseLegislativePower])],by decide,by decide,by decide,by decide⟩
+
+@[norm_projection] def legislativePowerActionProjection : LegalModel.EnumerationProjection legislativePowerAction :=
+  { relation := .authority, paragraphRelations := [.authority]
+    actor := "全国人民代表大会和全国人民代表大会常务委员会", prerequisites := []
+    decode := legislativePowerActionMapping.decode }
 
 /-! ## 第67条第一、四项：共同机关，三项明列职能 -/
 
