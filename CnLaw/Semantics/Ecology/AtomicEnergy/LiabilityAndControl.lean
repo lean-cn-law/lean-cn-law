@@ -47,11 +47,11 @@ def FineRange.contains (r : FineRange) (amountFen : Nat) : Bool :=
 /-! ## 一、核燃料生产经营许可与无证处罚（第 23 条、第 54 条） -/
 
 @[legal_source] def art23Source : SourceText where
-  provision := ⟨.registered "cn_07_025", "2026-01-15", ⟨23, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_025", "2026-01-15", 23, "1"⟩
   quotation := "经国家批准的单位方可从事核燃料生产经营活动。"
 
 @[legal_source] def art54Source : SourceText where
-  provision := ⟨.registered "cn_07_025", "2026-01-15", ⟨54, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_025", "2026-01-15", 54, "1"⟩
   quotation := "违反本法规定，未经批准，擅自从事核燃料生产经营活动的，由国务院核工业主管部门责令停止生产经营活动，没收核燃料及违法所得，处违法生产经营的核燃料市场价值二倍以上十倍以下的罚款；对负有责任的领导人员和直接责任人员处十万元以上五十万元以下的罚款，并依法给予处分。"
 
 /-- 第 23 条许可准入判断：须经国家批准方可从事核燃料生产经营活动。 -/
@@ -188,11 +188,11 @@ theorem art54_entity_max_reaches_individual_min_at_ten_thousand (f : NuclearFuel
 /-! ## 二、核安保两阶段前置责令整改与逾期处罚（第 41 条第 2 款、第 55 条） -/
 
 @[legal_source] def art41p2Source : SourceText where
-  provision := ⟨.registered "cn_07_025", "2026-01-15", ⟨41, 0⟩, "2"⟩
+  provision := ⟨.registered "cn_07_025", "2026-01-15", 41, "2"⟩
   quotation := "核材料、核设施、其他放射性物质及相关设施的持有或者营运单位应当依法开展安全保卫工作,防范相关盗窃、破坏、擅自接触、非法转移或者其他危害安全的行为，防范核恐怖主义行为。"
 
 @[legal_source] def art55Source : SourceText where
-  provision := ⟨.registered "cn_07_025", "2026-01-15", ⟨55, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_025", "2026-01-15", 55, "1"⟩
   quotation := "核材料、核设施、其他放射性物质及相关设施的持有或者营运单位未按照有关法律、行政法规要求开展安全保卫工作的，由国务院核工业主管部门会同有关部门责令限期整改；拒不整改或者经限期整改仍不符合要求的，处一百万元以上五百万元以下的罚款，暂扣或者吊销相关许可证，对负有责任的领导人员和直接责任人员处十万元以上五十万元以下的罚款，并依法给予处分。"
 
 /-- 第 41 条第 2 款与第 55 条明列的四类核安保义务对应物项/设施类别。 -/
@@ -382,11 +382,11 @@ theorem art55_fine_triggered_iff (isCoveredUnit : Bool) (status : RectificationS
 /-! ## 三、核进口承诺义务违反与直接并处罚款（第 50 条第 1 款、第 56 条第 1 款） -/
 
 @[legal_source] def art50p1Source : SourceText where
-  provision := ⟨.registered "cn_07_025", "2026-01-15", ⟨50, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_025", "2026-01-15", 50, "1"⟩
   quotation := "核进口单位应当严格执行国家关于核进口的法律、行政法规和其他有关规定，履行核进口承诺义务。"
 
 @[legal_source] def art56p1Source : SourceText where
-  provision := ⟨.registered "cn_07_025", "2026-01-15", ⟨56, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_025", "2026-01-15", 56, "1"⟩
   quotation := "核进口单位未按照有关规定履行核进口承诺义务的，由国务院核工业主管部门责令改正，处二百万元以上一千万元以下的罚款；对负有责任的领导人员和直接责任人员处十万元以上五十万元以下的罚款，并依法给予处分。"
 
 /-- 第 56 条第 1 款单阶段直接并处后果。 -/
@@ -463,19 +463,19 @@ theorem art55_vs_art56p1_structural_contrast :
 /-! ## 四、法定术语界限与跨境禁止例外（第 61 条第 1、9、10 项，第 52 条） -/
 
 @[legal_source] def art61p1Source : SourceText where
-  provision := ⟨.registered "cn_07_025", "2026-01-15", ⟨61, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_025", "2026-01-15", 61, "1"⟩
   quotation := "（一）核材料，是指需要管制的核材料，包括铀-235及含铀-235的材料和制品，铀-233及含铀-233的材料和制品，钚-239及含钚-239的材料和制品，法律、行政法规规定的其他需要管制的核材料，不包括铀（钍）矿石及其初级制品。"
 
 @[legal_source] def art61p9Source : SourceText where
-  provision := ⟨.registered "cn_07_025", "2026-01-15", ⟨61, 0⟩, "9"⟩
+  provision := ⟨.registered "cn_07_025", "2026-01-15", 61, "9"⟩
   quotation := "（九）放射性物品，是指放射性物质中放射性活度和比活度均高于国家规定的豁免值的物质。"
 
 @[legal_source] def art61p10Source : SourceText where
-  provision := ⟨.registered "cn_07_025", "2026-01-15", ⟨61, 0⟩, "10"⟩
+  provision := ⟨.registered "cn_07_025", "2026-01-15", 61, "10"⟩
   quotation := "（十）放射性废物，是指含有放射性核素或者被放射性核素污染，其浓度或者比活度大于国家确定的清洁解控水平，预期不再使用的废弃物。"
 
 @[legal_source] def art52Source : SourceText where
-  provision := ⟨.registered "cn_07_025", "2026-01-15", ⟨52, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_07_025", "2026-01-15", 52, "1"⟩
   quotation := "禁止将放射性废物和被放射性污染的物品输入中华人民共和国境内或者经中华人民共和国境内转移，法律、行政法规另有规定的除外。"
 
 /-- 第 61 条第 1 项明列的核材料范围与明确排除项（限定于《原子能法》作用域，遵守法律术语相对性）。 -/
