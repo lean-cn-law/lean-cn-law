@@ -2,6 +2,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment
 import CnLaw.Kernel.OrganizationIdentity
 import CnLaw.Semantics.Shared.OpenEnumeration
 import CnLaw.Semantics.Shared.ActionVocabulary
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
 
 /-!
 # 地方国家机关及自治组织的类别（第95、96、103、105、109、111、112条）
@@ -602,5 +603,210 @@ example : True := by
   have : matchesRequiredLocalOrgan [org] [areaRecord areaA] 20210101 organId areaA none localStandingCommitteeType = .undetermined := by decide
   have : matchesRequiredLocalOrgan [] [areaRecord areaA] 20210101 organId areaA (some .county) localStandingCommitteeType = .undetermined := by decide
   trivial
+
+
+/-! ## 第103条：县级以上地方人大常委会的组成、负责、选举罢免及兼职限制
+组成、机关负责关系和个人任职禁止是不同规则。层级、同级关系和实际成员
+身份分别提供；不能从同名机关或职务推定个案身份。 -/
+open CnLaw.LegalModel
+open CnLaw.Semantics.Shared.ActionVocabulary (Action)
+
+@[legal_model, legal_non_action] inductive LocalStandingSeat where
+  | director | deputyDirector | member
+  deriving DecidableEq
+
+/-- “若干人”不是固定数量；单数主任按普通文义理解为一席，
+实际任职人数和任职身份另核。 -/
+@[legal_model] def localStandingSeatCount : LocalStandingSeat → Option Nat
+  | .director => some 1
+  | .deputyDirector | .member => none
+
+@[legal_model] def localStandingSeatCountBinding : LegalModel (LocalStandingSeat → Option Nat) :=
+  ⟨{ source := localStandingCommitteeClass.reading.source
+     methods := [.literal],conclusion := "主任为单数职务，副主任及委员若干人。"
+     scopeNote := "单数职务按一席理解；若干未给确切人数，实际人数另核。" },localStandingSeatCount⟩
+
+@[legal_model] def localStandingSeats : LegalModel (List (LocalStandingSeat × Option Nat)) :=
+  ⟨localStandingSeatCountBinding.reading,[.director,.deputyDirector,.member].map
+    (fun seat => (seat,localStandingSeatCount seat))⟩
+
+@[legal_model] def localStandingSeatsMapping : EnumerationMapping localStandingSeats :=
+  { entries := [("由主任、副主任若干人和委员若干人组成",[(.director,some 1),(.deputyDirector,none),(.member,none)])] }
+
+@[norm_projection] def localStandingSeatsProjection : EnumerationProjection localStandingSeats :=
+  { relation := .other,actor := "县级以上的地方各级人民代表大会常务委员会",prerequisites := [],auditModelOmissions := true
+    decode := fun text => do
+      let seats ← text.dropSuffix? "，对本级人民代表大会负责并报告工作"
+      localStandingSeatsMapping.decode seats.toString }
+
+/-- 县级以上包含县级；复用第96条同一法律门槛，而不从现实地名推定层级。 -/
+@[legal_model] def standingCommitteeCompositionScope : LegalModel (List (Level × OrgType)) :=
+  ⟨{ source := localStandingCommitteeClass.reading.source
+     methods := [.literal,.systematic],conclusion := "县级以上的地方人大常委会是本款组成规则的适用主体。"
+     scopeNote := "县级为包含端点；实际层级需核实。"
+     supporting := [⟨standingCommitteeScope.reading.source,.relatedProvision,"第96条相同县级分界。"⟩] },
+    standingCommitteeScope.expected.map (fun level => (level,localStandingCommitteeType))⟩
+
+@[legal_model] def standingCommitteeCompositionScopeMapping : EnumerationMapping standingCommitteeCompositionScope :=
+  { entries := [("县级以上的地方各级人民代表大会常务委员会",[(.county,localStandingCommitteeType),(.aboveCounty,localStandingCommitteeType)])] }
+
+@[legal_model, legal_organization_use] def standingCommitteeCompositionRefs :
+    OrganizationReferences standingCommitteeCompositionScopeMapping := ⟨fun (_,org) => some (.organizationType org)⟩
+
+@[norm_projection] def standingCommitteeCompositionProjection : EnumerationProjection standingCommitteeCompositionScope :=
+  { relation := .other,focus := .subject "由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作"
+    prerequisites := [], decode := standingCommitteeCompositionScopeMapping.decode,auditModelOmissions := true }
+
+/-- 对本级人大负责并报告工作是两项职责，主体不是上一级人大。
+实际同级机关关系另核。 -/
+@[legal_model] def localStandingReportingScope (sameLevel : FactStatus) := sameLevel
+
+@[legal_model] def localStandingReportingScopeBinding : LegalModel (FactStatus → FactStatus) :=
+  ⟨{ source := localStandingCommitteeClass.reading.source
+     methods := [.literal],conclusion := "常委会对本级人大负责并报告工作。"
+     scopeNote := "本级关系须按同一行政区域和级别核定，非上级监督或任免权。"
+     externalFacts := ["同级人大及常委会身份。"] }, localStandingReportingScope⟩
+
+@[legal_model] def localStandingReporting : LegalModel (List (Action × OrgType)) :=
+  ⟨localStandingReportingScopeBinding.reading,[(.beResponsible,localCongressType),(.report,localCongressType)]⟩
+
+@[legal_model] def localStandingReportingMapping : EnumerationMapping localStandingReporting :=
+  { entries := [("对本级人民代表大会负责并报告工作",[(.beResponsible,localCongressType),(.report,localCongressType)])] }
+
+@[legal_model, legal_organization_use] def localStandingReportingRefs : OrganizationReferences localStandingReportingMapping :=
+  ⟨fun (_,org) => some (.organizationType org)⟩
+
+@[norm_projection] def localStandingReportingProjection : EnumerationProjection localStandingReporting :=
+  { relation := .other,actor := "县级以上的地方各级人民代表大会常务委员会",prerequisites := [],auditModelOmissions := true
+    decode := fun text => do
+      let duty ← text.dropPrefix? "由主任、副主任若干人和委员若干人组成，"
+      localStandingReportingMapping.decode duty.toString }
+
+/-- 第103条第二款：县级以上人大选举、罢免本级常委会组成人员。
+同级事实缺证或级别不明确时，不产生确定的人事授权。 -/
+@[legal_model] def localStandingElectionAuthority (level : Option Level) (sameLevel : FactStatus) :=
+  (requiresStandingCommittee .congress level).and sameLevel
+
+@[legal_model] def localStandingElectionAuthorityBinding : LegalModel (Option Level → FactStatus → FactStatus) :=
+  ⟨{ source := constitutionFamily.source .amended2018 103 "2" "县级以上的地方各级人民代表大会选举并有权罢免本级人民代表大会常务委员会的组成人员。"
+     methods := [.literal,.systematic],conclusion := "县级以上人大选举并有权罢免本级常委会组成人员。"
+     scopeNote := "不推定其他机关或上下级人大拥有同样权限；个案程序另核。"
+     supporting := [⟨standingCommitteeScope.reading.source,.relatedProvision,"第96条县级以上端点。"⟩]
+     externalFacts := ["实际级别和本级关系。"] },localStandingElectionAuthority⟩
+
+@[legal_model] def localStandingElection : LegalModel (List (Level × Action × OrgType)) :=
+  ⟨localStandingElectionAuthorityBinding.reading,standingCommitteeScope.expected.flatMap (fun level =>
+    [(level,.elect,localStandingCommitteeType),(level,.remove,localStandingCommitteeType)])⟩
+
+@[legal_model] def localStandingElectionMapping : EnumerationMapping localStandingElection :=
+  { entries := [("县级以上的地方各级人民代表大会选举并有权罢免本级人民代表大会常务委员会的组成人员",
+    [(.county,.elect,localStandingCommitteeType),(.county,.remove,localStandingCommitteeType),
+     (.aboveCounty,.elect,localStandingCommitteeType),(.aboveCounty,.remove,localStandingCommitteeType)])]
+    termsPresent := by simp }
+
+@[legal_model, legal_organization_use] def localStandingElectionRefs : OrganizationReferences localStandingElectionMapping :=
+  ⟨fun (_,_,org) => some (.organizationType org)⟩
+
+@[norm_projection] def localStandingElectionProjection : EnumerationProjection localStandingElection :=
+  { relation := .authority,actor := "县级以上的地方各级人民代表大会",prerequisites := []
+    auditModelOmissions := true
+    decode := fun text => localStandingElectionMapping.decode ("县级以上的地方各级人民代表大会" ++ text) }
+
+/-- 第103条第三款与第65条现行机关类别名单相同，但主体是县级以上
+地方人大常委会成员；同词不将全国人大兼职禁止直接移植到地方个案。 -/
+@[legal_model] def localStandingIncompatibility (level : Option Level) (member holdsOffice : FactStatus)
+    (office : Option CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass) :=
+  (requiresStandingCommittee .congress level).and (member.and
+    (holdsOffice.and (office.map (fun k => FactStatus.ofBool
+      (CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityBinding.expected.contains k)) |>.getD .undetermined)))
+
+@[legal_model] def localStandingIncompatibilityBinding : LegalModel
+    (Option Level → FactStatus → FactStatus → Option CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass → FactStatus) :=
+  ⟨{ source := constitutionFamily.source .amended2018 103 "3" "县级以上的地方各级人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。"
+     methods := [.literal,.systematic],conclusion := "地方常委会组成人员不得担任本款列明四类机关职务。"
+     scopeNote := "实际成员身份、同一期间任职及机关类别须核定；第65条是另一适用主体。"
+     supporting := [⟨CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityBinding.reading.source,.relatedProvision,"同文机关类别词义比较，非地方规则的授权来源。"⟩] },
+    localStandingIncompatibility⟩
+
+@[legal_model] def localStandingIncompatibilityClasses : LegalModel
+    (List CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass) :=
+  ⟨localStandingIncompatibilityBinding.reading,CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityBinding.expected⟩
+
+@[legal_model] def localStandingIncompatibilityMapping : EnumerationMapping localStandingIncompatibilityClasses :=
+  { entries := [("县级以上的地方各级人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务",
+    [.administration,.supervision,.adjudication,.prosecution])]
+    termsPresent := by simp }
+
+@[legal_model, legal_organization_use] def localStandingIncompatibilityRefs :
+    OrganizationReferences localStandingIncompatibilityMapping :=
+  ⟨CnLaw.Semantics.Constitution.CommitteeLists.officeClassRef⟩
+
+@[norm_projection] def localStandingIncompatibilityProjection : EnumerationProjection localStandingIncompatibilityClasses :=
+  { relation := .prohibition,actor := "县级以上的地方各级人民代表大会常务委员会的组成人员"
+    prerequisites := [],auditModelOmissions := true
+    decode := fun text => localStandingIncompatibilityMapping.decode ("县级以上的地方各级人民代表大会常务委员会的组成人员" ++ text) }
+
+/-! ## 第109条：审计机关设置、依法独立行权与两个负责对象
+实际第二条抽取记录未在结构字段保留向本级政府和上一级审计机关负责，
+因此保留该明确法律义务的模型和引文映射，不登记自动通过的投影。 -/
+@[legal_model] def auditOrganEstablishment : LegalModel (List (Level × Action × OrgType)) :=
+  ⟨{ source := constitutionFamily.source .amended2018 109 "1" "县级以上的地方各级人民政府设立审计机关。"
+     methods := [.literal],conclusion := "县级以上地方各级人民政府设立审计机关。"
+     scopeNote := "法定设立要求，不证明具体机关已成立。" },
+    standingCommitteeScope.expected.map (fun level => (level,.establish,localAuditType))⟩
+
+@[legal_model] def auditOrganEstablishmentMapping : EnumerationMapping auditOrganEstablishment :=
+  { entries := [("县级以上的地方各级人民政府设立审计机关",[(.county,.establish,localAuditType),(.aboveCounty,.establish,localAuditType)])] }
+
+@[legal_model, legal_organization_use] def auditOrganEstablishmentRefs : OrganizationReferences auditOrganEstablishmentMapping :=
+  ⟨fun (_,_,org) => some (.organizationType org)⟩
+
+@[norm_projection] def auditOrganEstablishmentProjection : EnumerationProjection auditOrganEstablishment :=
+  { relation := .authority,actor := "县级以上的地方各级人民政府",prerequisites := []
+    decode := fun text => auditOrganEstablishmentMapping.decode ("县级以上的地方各级人民政府" ++ text) }
+
+@[legal_model] def localAuditIndependence : LegalModel (List (OrgType × Action)) :=
+  ⟨{ source := constitutionFamily.source .amended2018 109 "1" "地方各级审计机关依照法律规定独立行使审计监督权，对本级人民政府和上一级审计机关负责。"
+     methods := [.literal],conclusion := "地方审计机关依照法律规定独立行使审计监督权。"
+     scopeNote := "独立行权和负责关系分开，具体审计权限另依法律。" },[(localAuditType,.supervise)]⟩
+
+/-- 未核实依法行权或独立行权事实时保留待定；独立不解除本条的负责义务。 -/
+@[legal_model] def localAuditIndependentExercise (actor : OrgType) (lawful independent : FactStatus) :=
+  FactStatus.all [.ofBool (actor == localAuditType),lawful,independent]
+
+@[legal_model] def localAuditIndependentExerciseBinding :
+    LegalModel (OrgType → FactStatus → FactStatus → FactStatus) :=
+  ⟨localAuditIndependence.reading,localAuditIndependentExercise⟩
+
+@[legal_model] def localAuditIndependenceMapping : EnumerationMapping localAuditIndependence :=
+  { entries := [("地方各级审计机关依照法律规定独立行使审计监督权",[(localAuditType,.supervise)])] }
+
+@[legal_model, legal_organization_use] def localAuditIndependenceRefs : OrganizationReferences localAuditIndependenceMapping :=
+  ⟨fun (org,_) => some (.organizationType org)⟩
+
+@[norm_projection] def localAuditIndependenceProjection : EnumerationProjection localAuditIndependence :=
+  { relation := .authority,actor := "地方各级审计机关",prerequisites := ["依照法律规定"]
+    decode := fun text => localAuditIndependenceMapping.decode ("地方各级审计机关" ++ text) }
+
+@[legal_model, legal_non_action] inductive AuditAccountabilityTarget where
+  | governmentAtSameLevel | upperAuditOrgan
+  deriving DecidableEq
+
+@[legal_model] def localAuditAccountability : LegalModel (List (Action × AuditAccountabilityTarget)) :=
+  ⟨{ source := localAuditIndependence.reading.source
+     methods := [.literal],conclusion := "地方审计机关同时对本级政府及上一级审计机关负责。"
+     scopeNote := "不同机关关系须分别核定，负责关系不自动决定具体审计命令。" },
+    [(.beResponsible,.governmentAtSameLevel),(.beResponsible,.upperAuditOrgan)]⟩
+
+@[legal_model] def localAuditAccountabilityMapping : EnumerationMapping localAuditAccountability :=
+  { entries := [("对本级人民政府和上一级审计机关负责",[(.beResponsible,.governmentAtSameLevel),(.beResponsible,.upperAuditOrgan)])] }
+
+@[legal_model, legal_organization_use] def localAuditAccountabilityRefs : OrganizationReferences localAuditAccountabilityMapping :=
+  ⟨fun (_,target) => match target with
+    | .governmentAtSameLevel => some (.organizationType localGovernmentType)
+    | .upperAuditOrgan => some (.organizationType localAuditType)⟩
+
+example : localStandingElectionAuthority (some .county) .undetermined = .undetermined := by decide
+example : localStandingElectionAuthority (some .belowCounty) .established = .negated := by decide
 
 end CnLaw.Semantics.Constitution.LocalOrgans
