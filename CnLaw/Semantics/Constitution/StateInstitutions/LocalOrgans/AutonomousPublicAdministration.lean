@@ -172,7 +172,7 @@ example : languageUse .autonomousRegion localCongressType 2 .established .establ
   ] (namedProjections := [(.amended2018,"supportMeansBinding")])
 
 @[legal_model, legal_versioned_mapping supportMeansVersions] def supportMeansMapping : LegalModel.EnumerationMapping supportMeansBinding :=
-  { entries := [("国家从财政",[.finance]),("物资",[.materials]),("技术",[.technology]),("等方面帮助各少数民族加速发展经济建设和文化建设事业",[.otherBasis])] }
+  { entries := [("国家从财政",[.finance]),("物资",[.materials]),("技术",[.technology]),("等方面",[.otherBasis])] }
 
 @[norm_projection] def supportMeansHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels supportMeansVersions.rules
@@ -184,7 +184,7 @@ example : languageUse .autonomousRegion localCongressType 2 .established .establ
       let means ← body.toString.dropSuffix? "帮助各少数民族加速发展经济建设和文化建设事业"
       let listed ← means.toString.dropSuffix? "等方面"
       let result ← LegalModel.decodeCoveredClauses "、" (fun term => supportMeansMapping.decode (if term == "财政" then "国家从" ++ term else term)) listed.toString
-      let residual ← supportMeansMapping.decode "等方面帮助各少数民族加速发展经济建设和文化建设事业"
+      let residual ← supportMeansMapping.decode "等方面"
       return result ++ residual
     variants := [(fun t => t.replace "物资、" "",some false),
                  (fun t => t.replace "财政、物资" "物资、财政",some true),
@@ -200,6 +200,56 @@ example : languageUse .autonomousRegion localCongressType 2 .established .establ
 @[legal_model] def supportMeansScopeBinding : LegalModel (SupportMeans → Option FactStatus → FactStatus) :=
   ⟨supportMeansBinding.reading,supportMeansScope⟩
 
+/-- 第一款除扶助方式外，还明列受益对象和两个发展方面。
+这些是义务的对象、目的要素，不由“其他方式”这个值代替。 -/
+@[legal_model, legal_non_action] inductive DevelopmentRequirement where
+  | minorityBeneficiaries | acceleratedEconomy | acceleratedCulture
+  deriving DecidableEq, Repr
+
+@[legal_model] def developmentRequirements : LegalModel (List DevelopmentRequirement) :=
+  ⟨{ supportMeansBinding.reading with
+      conclusion := "扶助面向各少数民族，目的包括加速发展经济建设及文化建设事业。"
+      scopeNote := "记录整体条款的两个发展方面；不要求每笔扶助项目同时承担两类目标，不指定分配比例或发展速度。"
+      externalFacts := ["相关扶助确为国家扶助；具体扶助对象属于本条少数民族范围；经济、文化两个方面是否得到相应扶助须各自核实。"] },
+    [.minorityBeneficiaries,.acceleratedEconomy,.acceleratedCulture]⟩
+
+@[legal_model] def developmentRequirementsMapping : LegalModel.EnumerationMapping developmentRequirements :=
+  { entries := [("帮助各少数民族",[.minorityBeneficiaries]),
+      ("加速发展经济建设",[.acceleratedEconomy]),("和文化建设事业",[.acceleratedCulture])] }
+
+@[norm_projection] def developmentRequirementsProjection : LegalModel.EnumerationProjection developmentRequirements :=
+  { relation := .duty,actor := "国家",prerequisites := []
+    decode := fun text => do
+      let _ ← text.dropSuffix? "帮助各少数民族加速发展经济建设和文化建设事业"
+      let beneficiaries ← developmentRequirementsMapping.decode "帮助各少数民族"
+      let economy ← developmentRequirementsMapping.decode "加速发展经济建设"
+      let culture ← developmentRequirementsMapping.decode "和文化建设事业"
+      return beneficiaries ++ economy ++ culture
+    auditModelOmissions := true }
+
+/-- 联合核对本款已经明确的方式、主体、受益范围和两方面扶助证据。
+这是明列要素的核验，不是对某个项目作全面合法性结论；“加速”没有在此
+被编造为某个增长率。实际效果及对象须外部认定，缺少其中一方面仍待定。 -/
+@[legal_model] def developmentElementsSatisfied (means : SupportMeans) (additionalBasis : Option FactStatus)
+    (stateAssistance minorityBeneficiaries economicSupport culturalSupport : FactStatus) : FactStatus :=
+  FactStatus.all [supportMeansScope means additionalBasis,stateAssistance,minorityBeneficiaries,
+    economicSupport,culturalSupport]
+
+@[legal_model] def developmentElementsBinding :
+    LegalModel (SupportMeans → Option FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
+  ⟨developmentRequirements.reading,developmentElementsSatisfied⟩
+
+/-- 同一项全称性质覆盖所有方式、开放依据及其余事实，不堆叠固定负例。
+明列方式不提供其他事实；其他方式须保留具体依据，缺证不能由联合核验绕过。 -/
+example (means : SupportMeans) (basis : Option FactStatus)
+    (state beneficiary economy culture : FactStatus) :
+    developmentElementsSatisfied means basis state beneficiary economy culture =
+      FactStatus.all [(if means == .otherBasis then basis.getD .undetermined else .established),
+        state,beneficiary,economy,culture] := by
+  cases basis with
+  | none => cases means <;> rfl
+  | some b => cases means <;> cases b <;> rfl
+
 @[legal_model, legal_non_action] inductive Trainee where
   | cadre | professional | skilledWorker deriving DecidableEq, Repr
 
@@ -214,7 +264,7 @@ example : languageUse .autonomousRegion localCongressType 2 .established .establ
   ] (namedProjections := [(.amended2018,"traineesBinding")])
 
 @[legal_model, legal_versioned_mapping traineesVersions] def traineesMapping : LegalModel.EnumerationMapping traineesBinding :=
-  { entries := [("国家帮助民族自治地方从当地民族中大量培养各级干部",[.cadre]),("各种专业人才",[.professional]),("和技术工人",[.skilledWorker])] }
+  { entries := [("各级干部",[.cadre]),("各种专业人才",[.professional]),("和技术工人",[.skilledWorker])] }
 
 @[norm_projection] def traineesHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels traineesVersions.rules
@@ -224,9 +274,52 @@ example : languageUse .autonomousRegion localCongressType 2 .established .establ
     decode := fun text => do
       let roles ← text.dropPrefix? "帮助民族自治地方从当地民族中大量培养"
       LegalModel.decodeCoveredClauses "、" (fun term =>
-        traineesMapping.decode (if term == "各级干部" then "国家帮助民族自治地方从当地民族中大量培养" ++ term
-          else if term == "技术工人" then "和" ++ term else term)) (roles.toString.replace "和" "、")
+        traineesMapping.decode (if term == "技术工人" then "和" ++ term else term)) (roles.toString.replace "和" "、")
     variants := [(fun t => t.replace "各种专业人才和" "",some false)], auditModelOmissions := true }
+
+/-- 第二款的受助地域、人才来源和开放数量要求，与培养对象的职类分别记录。
+“当地民族”不由干部、专业人才或工人身份推知；“大量”也不等于任意正整数。 -/
+@[legal_model, legal_non_action] inductive TrainingRequirement where
+  | autonomousAreaBeneficiary | localEthnicSource | substantialScale
+  deriving DecidableEq, Repr
+
+@[legal_model] def trainingRequirements : LegalModel (List TrainingRequirement) :=
+  ⟨{ traineesBinding.reading with
+      conclusion := "国家帮助民族自治地方，从当地民族中大量培养三类人才。"
+      scopeNote := "不指定大量的数字标准，不把人才职类当作民族或本地来源证据。"
+      externalFacts := ["相关培养确有国家帮助；受助对象确属民族自治地方；人才来源符合当地民族范围；大量的适用标准及事实另行核实。"] },
+    [.autonomousAreaBeneficiary,.localEthnicSource,.substantialScale]⟩
+
+@[legal_model] def trainingRequirementsMapping : LegalModel.EnumerationMapping trainingRequirements :=
+  { entries := [("国家帮助民族自治地方",[.autonomousAreaBeneficiary]),
+      ("从当地民族中",[.localEthnicSource]),("大量培养",[.substantialScale])] }
+
+@[norm_projection] def trainingRequirementsProjection : LegalModel.EnumerationProjection trainingRequirements :=
+  { relation := .duty,actor := "国家",prerequisites := []
+    decode := fun text => do
+      let _ ← text.dropPrefix? "帮助民族自治地方从当地民族中大量培养"
+      let area ← trainingRequirementsMapping.decode "国家帮助民族自治地方"
+      let source ← trainingRequirementsMapping.decode "从当地民族中"
+      let scale ← trainingRequirementsMapping.decode "大量培养"
+      return area ++ source ++ scale
+    auditModelOmissions := true }
+
+/-- 职类识别不能代替受助地域、民族来源或“大量”的认定。
+核验的是本款这些明列要素；不据此授予个体任职资格或指定培养人数。 -/
+@[legal_model] def trainingElementsSatisfied (role : Trainee)
+    (stateAssistance autonomousArea localEthnicSource substantialScale : FactStatus) : FactStatus :=
+  FactStatus.all [.ofBool (traineesBinding.expected.contains role),stateAssistance,
+    autonomousArea,localEthnicSource,substantialScale]
+
+@[legal_model] def trainingElementsBinding :
+    LegalModel (Trainee → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
+  ⟨trainingRequirements.reading,trainingElementsSatisfied⟩
+
+/-- 对三类人才和全部三态证据作同一项一般检查；来源或数量标准缺证不能
+因为职类已经识别而自动成立。两类缺证与已经核定不符合分别保留。 -/
+example (role : Trainee) (state area origin scale : FactStatus) :
+    trainingElementsSatisfied role state area origin scale = FactStatus.all [state,area,origin,scale] := by
+  cases role <;> cases state <;> cases area <;> cases origin <;> cases scale <;> decide
 
 example : publicSecurityAuthorization .autonomousCounty localGovernmentType .established .established
       .established none .established = .undetermined ∧
