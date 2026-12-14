@@ -86,7 +86,8 @@ theorem officeUniverse_complete (office : Office) : office ∈ officeUniverse :=
 /-- 保留完整职务—动作—提名人记录；交换不同职务的提名或决定方式会改变这份名单。 -/
 @[legal_model] def selectionPowers : CnLaw.LegalModel (List Power) :=
   CnLaw.LegalModel.mk
-    { selectionRouteModelBinding.reading with source := constitutionFamily.source .amended2018 62 "1" "全国人民代表大会行使下列职权：",
+    { selectionRouteModelBinding.reading with
+      source := constitutionFamily.source .amended2018 62 "1" "全国人民代表大会行使下列职权："
       supporting := ⟨selectionRouteModelBinding.reading.source,.relatedProvision,"首项选举职务。"⟩ :: selectionRouteModelBinding.reading.supporting }
     (officeUniverse.map selection)
 
