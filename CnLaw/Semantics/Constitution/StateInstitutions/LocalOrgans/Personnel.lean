@@ -104,7 +104,7 @@ def judicialOfficeModel :=
        scopeNote := "明列权限，具体层级及身份须核定；不从未列出推导一般禁止。"
        supporting := [⟨(constitutionFamily.source .amended2004 ⟨101,0⟩ "2" "县级以上的地方各级人民代表大会选举并且有权罢免本级人民法院院长和本级人民检察院检察长。选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请该级人民代表大会常务委员会批准。"),.relatedProvision,"旧版对照，2018年新增监察委员会主任。"⟩] },
      [.supervisionDirector,.courtPresident,.procuratorGeneral])
-  ] (projectionNames := ["historicJudicialOfficeBinding","judicialOfficeBinding"])
+  ] (namedProjections := [(.amended2004,"historicJudicialOfficeBinding"),(.amended2018,"judicialOfficeBinding")])
 
 /-- 只接收实际绑定的版别；历史说明本身不扩大范围。 -/
 @[edition_selection]

@@ -127,7 +127,7 @@ open CnLaw CnLaw.Organization
       (fun source => { source := source, methods := [.literal,.historical]
                        conclusion := "各核引版的居民委员会或村民委员会属于基层群众性自治组织。"
                        scopeNote := "逐版核对正文；仅归类，不推断其他组织的地位、个案成员身份或行政权限。" }) ()
-  ] (projectionNames := ["","","","","","grassrootsAutonomyMembershipBinding"])
+  ] (namedProjections := [(.amended2018,"grassrootsAutonomyMembershipBinding")])
 
 example : grassrootsAutonomyMembership residentCommitteeType grassrootsAutonomyType = .established ∧
     grassrootsAutonomyMembership villageCommitteeType grassrootsAutonomyType = .established := by decide
@@ -179,7 +179,7 @@ example : grassrootsAutonomyMembership localGovernmentType grassrootsAutonomyTyp
   LegalModel.Versioned.fromEditions constitutionFamily (fun (_ : _root_.Unit) => grassrootsElectionByResidents) [
     .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] 111 "1" grassrootsSeats.quotation
       (fun source => {grassrootsSeats.reading with source := source}) ()
-  ] (projectionNames := ["","","","","","grassrootsElectionBinding"])
+  ] (namedProjections := [(.amended2018,"grassrootsElectionBinding")])
 
 @[legal_model] def grassrootsElectionAction :
     LegalModel CnLaw.Semantics.Shared.ActionVocabulary.Action :=
@@ -220,7 +220,7 @@ def decodeGrassrootsSeats (text : String) : Option (List GrassrootsSeat) := do
   LegalModel.Versioned.fromEditions constitutionFamily (fun (_ : _root_.Unit) => grassrootsRelationRequiresLaw) [
     .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] 111 "1" grassrootsStatePowerClass.quotation
       (fun source => {grassrootsStatePowerClass.reading with source := source}) ()
-  ] (projectionNames := ["","","","","","grassrootsRelationBinding"])
+  ] (namedProjections := [(.amended2018,"grassrootsRelationBinding")])
 
 @[legal_model] def grassrootsRelationCounterparts : LegalModel (List OrgType) :=
   ⟨grassrootsStatePowerClass.reading, [grassrootsStatePowerType]⟩
@@ -360,7 +360,7 @@ def decodeGrassrootsDuties (text : String) : Option (List GrassrootsDuty) :=
   LegalModel.Versioned.fromEditions constitutionFamily (fun (_ : _root_.Unit) => grassrootsCommitteeScope) [
     .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] 111 "2" grassrootsDutiesBinding.quotation
       (fun source => {grassrootsDutiesBinding.reading with source := source}) ()
-  ] (projectionNames := ["","","","","","grassrootsCommitteeScopeBinding"])
+  ] (namedProjections := [(.amended2018,"grassrootsCommitteeScopeBinding")])
 
 /-- 1982以后各版两款的独立正文见证；五个非现行版不冒充已接入结构化 Norm。 -/
 @[norm_projection] def grassrootsFirstParagraphHistoricalTexts : LegalModel.HistoricalQuotationProjection :=

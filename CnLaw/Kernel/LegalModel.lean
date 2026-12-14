@@ -202,6 +202,25 @@ structure Versioned (β α : Type) [DecidableEq β] where
   projectionNames : List String
   validProjectionNames : projectionNames.isEmpty = true ∨ projectionNames.length = rules.length
 
+/-- Names are optional public aliases selected by actual registered edition,
+not by the ordinal of a case in an authored list. -/
+def Versioned.namedProjectionMatches [DecidableEq β] (family : CnLaw.Edition.Family β)
+    (reading : Interpretation.Reading SourceText) (edition : β) : Bool :=
+  (family.reference? edition).any fun ref =>
+    reading.source.provision.law == .registered ref.instrument &&
+    reading.source.provision.edition == ref.key
+
+def Versioned.namedProjectionValid [DecidableEq β] (family : CnLaw.Edition.Family β)
+    (readings : List (Interpretation.Reading SourceText)) (names : List (β × String)) : Bool :=
+  decide ((names.map Prod.fst).Nodup) && decide ((names.map Prod.snd).Nodup) &&
+    names.all (fun pair => !pair.2.isEmpty &&
+      readings.any (fun reading => namedProjectionMatches family reading pair.1))
+
+def Versioned.namesByEdition [DecidableEq β] (family : CnLaw.Edition.Family β)
+    (readings : List (Interpretation.Reading SourceText)) (names : List (β × String)) : List String :=
+  readings.map fun reading =>
+    ((names.find? (fun pair => namedProjectionMatches family reading pair.1)).map Prod.snd).getD ""
+
 /-- 各版只写自己的解释及变化参数；一个公共函数负责计算所有版本的实际模型。
 参数可为任意类型，包括包含多层条件、分支和共用规则的结构。 -/
 def Versioned.ofCases [DecidableEq β] (family : CnLaw.Edition.Family β)
@@ -216,7 +235,10 @@ def Versioned.ofCases [DecidableEq β] (family : CnLaw.Edition.Family β)
     (coherentGroup : ReviewedProvisionChange.coherentGroup
       (cases.map fun (reading, inputs) => ⟨reading, evaluate inputs⟩) lineage = true := by decide)
     (projectionNames : List String := [])
-    (validProjectionNames : projectionNames.isEmpty = true ∨ projectionNames.length = cases.length := by decide) :
+    (validProjectionNames : projectionNames.isEmpty = true ∨ projectionNames.length = cases.length := by decide)
+    (namedProjections : List (β × String) := [])
+    (_validNamedProjections : Versioned.namedProjectionValid family (cases.map Prod.fst) namedProjections = true ∧
+      (namedProjections.isEmpty = true ∨ projectionNames.isEmpty = true) := by decide) :
     Versioned β α :=
   { family := family
     rules := cases.map fun (reading, inputs) => ⟨reading, evaluate inputs⟩
@@ -225,8 +247,13 @@ def Versioned.ofCases [DecidableEq β] (family : CnLaw.Edition.Family β)
     lineage := lineage
     connectedLineage := connectedLineage
     coherentGroup := coherentGroup
-    projectionNames := projectionNames
-    validProjectionNames := by simpa only [List.length_map] using validProjectionNames }
+    projectionNames := if namedProjections.isEmpty then projectionNames
+      else Versioned.namesByEdition family (cases.map Prod.fst) namedProjections
+    validProjectionNames := by
+      split
+      · simpa only [List.length_map] using validProjectionNames
+      · right
+        simp [Versioned.namesByEdition] }
 
 /-- 作者只填写版别构造子、条款定位和原文。家族由整个模型声明给定；
 解释函数接收内核构造的法源，不能另行改写主法源。 -/
@@ -283,9 +310,14 @@ def Versioned.fromEditions [DecidableEq β] (family : CnLaw.Edition.Family β)
       lineage = true := by decide)
     (projectionNames : List String := [])
     (validProjectionNames : projectionNames.isEmpty = true ∨
-      projectionNames.length = (cases.flatMap Versioned.EditionCase.inputs).length := by decide) : Versioned β α :=
+      projectionNames.length = (cases.flatMap Versioned.EditionCase.inputs).length := by decide)
+    (namedProjections : List (β × String) := [])
+    (validNamedProjections : Versioned.namedProjectionValid family
+      ((cases.flatMap Versioned.EditionCase.inputs).map Prod.fst) namedProjections = true ∧
+      (namedProjections.isEmpty = true ∨ projectionNames.isEmpty = true) := by decide) : Versioned β α :=
   Versioned.ofCases family evaluate (cases.flatMap Versioned.EditionCase.inputs)
     registeredUnique nonempty lineage connectedLineage coherentGroup projectionNames validProjectionNames
+    namedProjections validNamedProjections
 
 /-- 供核验自动投影的已登记规则；不生成其他法律判断。 -/
 def Versioned.caseAt [DecidableEq β] (v : Versioned β α) (i : Nat)
@@ -324,6 +356,12 @@ def Versioned.ruleAt? [DecidableEq β] (v : Versioned β α) (edition : β) : Op
 
 def Versioned.expectedAt? [DecidableEq β] (v : Versioned β α) (edition : β) : Option α :=
   expectedAtEdition? v.family v.rules edition
+
+/-- An author who needs the actual evidence or rule selects its registered
+edition, rather than relying on its position in the versioned declaration. -/
+def Versioned.ruleAt [DecidableEq β] (v : Versioned β α)
+    (edition : CnLaw.Edition.Selection v.supported) : LegalModel α :=
+  ruleAtSupportedEdition v.family v.rules edition
 
 def Versioned.expectedAt [DecidableEq β] (v : Versioned β α)
     (edition : CnLaw.Edition.Selection v.supported) : α :=

@@ -217,7 +217,7 @@ def regimeModel :=
         { source := source, methods := [.literal]
           conclusion := "2018年本项使用紧急状态。"
           scopeNote := "仅本项明列用语，具体适用须另核。" }) .emergency
-  ] (projectionNames := ["originalRegimeBinding", "", "", "", "historicRegimeBinding", ""])
+  ] (namedProjections := [(.enacted1982,"originalRegimeBinding"),(.amended2004,"historicRegimeBinding")])
 
 @[edition_selection]
 abbrev RegimeEdition := CnLaw.Edition.Selection regimeModel.supported

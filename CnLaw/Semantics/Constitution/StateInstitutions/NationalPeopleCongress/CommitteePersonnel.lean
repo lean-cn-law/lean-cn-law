@@ -86,7 +86,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
          ⟨(constitutionFamily.source .amended2018 ⟨67,0⟩ "1.12" "（十二）根据最高人民法院院长的提请，任免最高人民法院副院长、审判员、审判委员会委员和军事法院院长；"),.relatedProvision,"法院人事。"⟩,
          ⟨(constitutionFamily.source .amended2018 ⟨67,0⟩ "1.13" "（十三）根据最高人民检察院检察长的提请，任免最高人民检察院副检察长、检察员、检察委员会委员和军事检察院检察长，并且批准省、自治区、直辖市的人民检察院检察长的任免；"),.relatedProvision,"检察机关及批准省级检察长。"⟩]
        externalFacts := ["提名、提请、待批准事项及需要闭会的具体路线。"] }, true)
-  ] (projectionNames := ["historicAppointmentsBinding","remainingAppointmentRoutesModelBinding"])
+  ] (namedProjections := [(.amended2004,"historicAppointmentsBinding"),(.amended2018,"remainingAppointmentRoutesModelBinding")])
 
 @[edition_selection]
 abbrev Edition := CnLaw.Edition.Selection appointmentRoutesModel.supported

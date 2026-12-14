@@ -75,7 +75,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
                        conclusion := "2018年增列本级监察委员会，仍为监督工作关系。"
                        scopeNote := "本级身份须查证；监督不等于代行其权力。" })
       [localGovernmentType,localSupervisionType,localCourtType,localProcuratorateType]
-  ] (projectionNames := ["","","","","","supervisionPowers"])
+  ] (namedProjections := [(.enacted1982,"historicSupervisionPowers"),(.amended2018,"supervisionPowers")])
 
 @[legal_model] def supervisionMapping : LegalModel.EnumerationMapping supervisionPowers :=
   ⟨[("监督本级人民政府、监察委员会、人民法院和人民检察院的工作",
@@ -91,37 +91,13 @@ open CnLaw.Semantics.Shared.ActionVocabulary
 @[legal_model, legal_organization_use] def supervisionRefs :
     OrganizationReferences supervisionMapping := ⟨supervisedOrgRef⟩
 
-@[legal_model] def historicSupervisionMapping0 : LegalModel.EnumerationMapping supervisedOrganVersions.case0 :=
+@[legal_model] def historicSupervisionMapping : LegalModel.EnumerationMapping historicSupervisionPowers :=
   ⟨[("监督本级人民政府、人民法院和人民检察院的工作",
     [(.supervise,.supervised localGovernmentType),(.supervise,.supervised localCourtType),
     (.supervise,.supervised localProcuratorateType)])],by decide,by decide,by decide,by decide⟩
 
-@[legal_model] def historicSupervisionMapping1 : LegalModel.EnumerationMapping supervisedOrganVersions.case1 :=
-  LegalModel.EnumerationMapping.rebind historicSupervisionMapping0 rfl
-
-@[legal_model] def historicSupervisionMapping2 : LegalModel.EnumerationMapping supervisedOrganVersions.case2 :=
-  LegalModel.EnumerationMapping.rebind historicSupervisionMapping0 rfl
-
-@[legal_model] def historicSupervisionMapping3 : LegalModel.EnumerationMapping supervisedOrganVersions.case3 :=
-  LegalModel.EnumerationMapping.rebind historicSupervisionMapping0 rfl
-
-@[legal_model] def historicSupervisionMapping4 : LegalModel.EnumerationMapping supervisedOrganVersions.case4 :=
-  LegalModel.EnumerationMapping.rebind historicSupervisionMapping0 rfl
-
-@[legal_model, legal_organization_use] def historicSupervisionRefs0 :
-    OrganizationReferences historicSupervisionMapping0 := ⟨supervisedOrgRef⟩
-
-@[legal_model, legal_organization_use] def historicSupervisionRefs1 :
-    OrganizationReferences historicSupervisionMapping1 := ⟨supervisedOrgRef⟩
-
-@[legal_model, legal_organization_use] def historicSupervisionRefs2 :
-    OrganizationReferences historicSupervisionMapping2 := ⟨supervisedOrgRef⟩
-
-@[legal_model, legal_organization_use] def historicSupervisionRefs3 :
-    OrganizationReferences historicSupervisionMapping3 := ⟨supervisedOrgRef⟩
-
-@[legal_model, legal_organization_use] def historicSupervisionRefs4 :
-    OrganizationReferences historicSupervisionMapping4 := ⟨supervisedOrgRef⟩
+@[legal_model, legal_organization_use, legal_versioned_mapping supervisedOrganVersions] def historicSupervisionRefs :
+    OrganizationReferences historicSupervisionMapping := ⟨supervisedOrgRef⟩
 
 @[norm_projection] def supervisionHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels supervisedOrganVersions.rules

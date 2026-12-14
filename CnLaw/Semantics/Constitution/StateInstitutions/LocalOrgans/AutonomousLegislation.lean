@@ -27,26 +27,11 @@ open CnLaw.Semantics.Shared.ActionVocabulary
                        conclusion := "民族自治地方人大可制定自治条例及单行条例，依不同层级履行批准、备案程序。"
                        scopeNote := "依据当地民族特点；批准后生效与备案分别记录，不将备案当作生效条件。"
                        externalFacts := ["当地民族的政治、经济和文化特点","具体制定机关及批准机关身份","有效批准决定与备案事实"] }) ()
-  ] (projectionNames := ["","","","","","ordinanceBinding"])
+  ] (namedProjections := [(.amended2018,"ordinanceBinding")])
 
-@[legal_model] def ordinanceMapping : LegalModel.EnumerationMapping ordinanceBinding :=
+@[legal_model, legal_versioned_mapping ordinanceVersions] def ordinanceMapping : LegalModel.EnumerationMapping ordinanceBinding :=
   ⟨[("自治条例",[.autonomousOrdinance]),("单行条例",[.separateOrdinance])],
     by decide,by decide,by decide,by decide⟩
-
-@[legal_model] def historicalOrdinanceMapping0 : LegalModel.EnumerationMapping ordinanceVersions.case0 :=
-  LegalModel.EnumerationMapping.rebind ordinanceMapping rfl
-
-@[legal_model] def historicalOrdinanceMapping1 : LegalModel.EnumerationMapping ordinanceVersions.case1 :=
-  LegalModel.EnumerationMapping.rebind ordinanceMapping rfl
-
-@[legal_model] def historicalOrdinanceMapping2 : LegalModel.EnumerationMapping ordinanceVersions.case2 :=
-  LegalModel.EnumerationMapping.rebind ordinanceMapping rfl
-
-@[legal_model] def historicalOrdinanceMapping3 : LegalModel.EnumerationMapping ordinanceVersions.case3 :=
-  LegalModel.EnumerationMapping.rebind ordinanceMapping rfl
-
-@[legal_model] def historicalOrdinanceMapping4 : LegalModel.EnumerationMapping ordinanceVersions.case4 :=
-  LegalModel.EnumerationMapping.rebind ordinanceMapping rfl
 
 @[norm_projection] def ordinanceProjection : LegalModel.EnumerationProjection ordinanceBinding :=
   { relation := .authority, paragraphRelations := [.authority,.procedure,.procedure]

@@ -36,25 +36,10 @@ open CnLaw.Semantics.OrganizationAuthority
     ([autonomousPublicSecurityForceType] : List OrgType)) [
     .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] 120 "1"
       publicSecurityForceClass.quotation (fun source => {publicSecurityForceClass.reading with source := source}) ()
-  ] (projectionNames := ["","","","","","publicSecurityForceBinding"])
+  ] (namedProjections := [(.amended2018,"publicSecurityForceBinding")])
 
-@[legal_model] def publicSecurityForceMapping : LegalModel.EnumerationMapping publicSecurityForceBinding :=
+@[legal_model, legal_versioned_mapping publicSecurityForceVersions] def publicSecurityForceMapping : LegalModel.EnumerationMapping publicSecurityForceBinding :=
   ⟨[("公安部队",[autonomousPublicSecurityForceType])],by decide,by decide,by decide,by decide⟩
-
-@[legal_model] def historicalForceMapping0 : LegalModel.EnumerationMapping publicSecurityForceVersions.case0 :=
-  LegalModel.EnumerationMapping.rebind publicSecurityForceMapping rfl
-
-@[legal_model] def historicalForceMapping1 : LegalModel.EnumerationMapping publicSecurityForceVersions.case1 :=
-  LegalModel.EnumerationMapping.rebind publicSecurityForceMapping rfl
-
-@[legal_model] def historicalForceMapping2 : LegalModel.EnumerationMapping publicSecurityForceVersions.case2 :=
-  LegalModel.EnumerationMapping.rebind publicSecurityForceMapping rfl
-
-@[legal_model] def historicalForceMapping3 : LegalModel.EnumerationMapping publicSecurityForceVersions.case3 :=
-  LegalModel.EnumerationMapping.rebind publicSecurityForceMapping rfl
-
-@[legal_model] def historicalForceMapping4 : LegalModel.EnumerationMapping publicSecurityForceVersions.case4 :=
-  LegalModel.EnumerationMapping.rebind publicSecurityForceMapping rfl
 
 @[norm_projection] def publicSecurityForceHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels publicSecurityForceVersions.rules
@@ -96,7 +81,7 @@ open CnLaw.Semantics.OrganizationAuthority
       (fun source => { source := source, methods := [.literal,.systematic]
                        conclusion := "执行职务时依本民族自治地方自治条例使用当地通用的一种或几种语言文字。"
                        scopeNote := "不能仅凭一种语言当地通用推出条例授权；现行抽取结构的条件字段未单列自治条例。" }) ()
-  ] (projectionNames := ["","","","","","languageUseBinding"])
+  ] (namedProjections := [(.amended2018,"languageUseBinding")])
 
 @[norm_projection] def languageUseHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels languageUseVersions.rules
@@ -114,26 +99,11 @@ open CnLaw.Semantics.OrganizationAuthority
       (fun source => { source := source, methods := [.literal]
                        conclusion := "财物技术是明列扶助方面，等方面保留开放范围。"
                        scopeNote := "其他具体扶助措施须有适用依据；非本条自定金额或期限。" }) ()
-  ] (projectionNames := ["","","","","","supportMeansBinding"])
+  ] (namedProjections := [(.amended2018,"supportMeansBinding")])
 
-@[legal_model] def supportMeansMapping : LegalModel.EnumerationMapping supportMeansBinding :=
+@[legal_model, legal_versioned_mapping supportMeansVersions] def supportMeansMapping : LegalModel.EnumerationMapping supportMeansBinding :=
   ⟨[("财政",[.finance]),("物资",[.materials]),("技术",[.technology]),("等方面",[.otherBasis])],
     by decide,by decide,by decide,by decide⟩
-
-@[legal_model] def historicalSupportMapping0 : LegalModel.EnumerationMapping supportMeansVersions.case0 :=
-  LegalModel.EnumerationMapping.rebind supportMeansMapping rfl
-
-@[legal_model] def historicalSupportMapping1 : LegalModel.EnumerationMapping supportMeansVersions.case1 :=
-  LegalModel.EnumerationMapping.rebind supportMeansMapping rfl
-
-@[legal_model] def historicalSupportMapping2 : LegalModel.EnumerationMapping supportMeansVersions.case2 :=
-  LegalModel.EnumerationMapping.rebind supportMeansMapping rfl
-
-@[legal_model] def historicalSupportMapping3 : LegalModel.EnumerationMapping supportMeansVersions.case3 :=
-  LegalModel.EnumerationMapping.rebind supportMeansMapping rfl
-
-@[legal_model] def historicalSupportMapping4 : LegalModel.EnumerationMapping supportMeansVersions.case4 :=
-  LegalModel.EnumerationMapping.rebind supportMeansMapping rfl
 
 @[norm_projection] def supportMeansHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels supportMeansVersions.rules
@@ -172,26 +142,11 @@ open CnLaw.Semantics.OrganizationAuthority
       (fun source => { source := source, methods := [.literal]
                        conclusion := "国家帮助民族自治地方培养当地民族干部、专业人才与技术工人。"
                        scopeNote := "大量为待依法确定的数量要求，不直接指定人数。" }) ()
-  ] (projectionNames := ["","","","","","traineesBinding"])
+  ] (namedProjections := [(.amended2018,"traineesBinding")])
 
-@[legal_model] def traineesMapping : LegalModel.EnumerationMapping traineesBinding :=
+@[legal_model, legal_versioned_mapping traineesVersions] def traineesMapping : LegalModel.EnumerationMapping traineesBinding :=
   ⟨[("各级干部",[.cadre]),("各种专业人才",[.professional]),("技术工人",[.skilledWorker])],
     by decide,by decide,by decide,by decide⟩
-
-@[legal_model] def historicalTraineesMapping0 : LegalModel.EnumerationMapping traineesVersions.case0 :=
-  LegalModel.EnumerationMapping.rebind traineesMapping rfl
-
-@[legal_model] def historicalTraineesMapping1 : LegalModel.EnumerationMapping traineesVersions.case1 :=
-  LegalModel.EnumerationMapping.rebind traineesMapping rfl
-
-@[legal_model] def historicalTraineesMapping2 : LegalModel.EnumerationMapping traineesVersions.case2 :=
-  LegalModel.EnumerationMapping.rebind traineesMapping rfl
-
-@[legal_model] def historicalTraineesMapping3 : LegalModel.EnumerationMapping traineesVersions.case3 :=
-  LegalModel.EnumerationMapping.rebind traineesMapping rfl
-
-@[legal_model] def historicalTraineesMapping4 : LegalModel.EnumerationMapping traineesVersions.case4 :=
-  LegalModel.EnumerationMapping.rebind traineesMapping rfl
 
 @[norm_projection] def traineesHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels traineesVersions.rules

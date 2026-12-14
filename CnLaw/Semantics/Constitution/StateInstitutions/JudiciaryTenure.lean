@@ -40,7 +40,7 @@ open CnLaw.Semantics.ComparisonConditions
      supporting := [⟨constitutionFamily.source .amended2004 124 "2"
         "最高人民法院院长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。",
         .historicalText,"旧版同文。 "⟩] },
-    courtTermHistorical.case0.expected⟩
+    courtTermHistorical.expectedAt (CnLaw.Edition.select .enacted1982)⟩
 
 @[legal_model] def courtTenureBinding : LegalModel (Nat → Nat → Nat → Bool) :=
   ⟨courtTerm.reading,tenureWithin courtTerm.expected⟩
@@ -67,7 +67,7 @@ open CnLaw.Semantics.ComparisonConditions
      supporting := [⟨constitutionFamily.source .amended2004 130 "2"
         "最高人民检察院检察长每届任期同全国人民代表大会每届任期相同，连续任职不得超过两届。",
         .historicalText,"旧版同文。 "⟩] },
-    procuratorTermHistorical.case0.expected⟩
+    procuratorTermHistorical.expectedAt (CnLaw.Edition.select .enacted1982)⟩
 
 @[legal_model] def procuratorTenureBinding : LegalModel (Nat → Nat → Nat → Bool) :=
   ⟨procuratorTerm.reading,tenureWithin procuratorTerm.expected⟩

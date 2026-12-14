@@ -27,25 +27,10 @@ open CnLaw.Semantics.Constitution.LocalOrgans
       (fun source => { source := source, methods := [.literal,.systematic]
                        conclusion := "财政管理自治权不等于确认具体收入归属。"
                        scopeNote := "具体机关、事项归属与法定条件须核实，不由类型自动推出权限。" }) ()
-  ] (projectionNames := ["","","","","","fiscalBinding"])
+  ] (namedProjections := [(.amended2018,"fiscalBinding")])
 
-@[legal_model] def fiscalMapping : LegalModel.EnumerationMapping fiscalBinding :=
+@[legal_model, legal_versioned_mapping fiscalVersions] def fiscalMapping : LegalModel.EnumerationMapping fiscalBinding :=
   ⟨[("管理地方财政的自治权",[.fiscalManagement])],by decide,by decide,by decide,by decide⟩
-
-@[legal_model] def fiscalHistoricalMapping0 : LegalModel.EnumerationMapping fiscalVersions.case0 :=
-  LegalModel.EnumerationMapping.rebind fiscalMapping rfl
-
-@[legal_model] def fiscalHistoricalMapping1 : LegalModel.EnumerationMapping fiscalVersions.case1 :=
-  LegalModel.EnumerationMapping.rebind fiscalMapping rfl
-
-@[legal_model] def fiscalHistoricalMapping2 : LegalModel.EnumerationMapping fiscalVersions.case2 :=
-  LegalModel.EnumerationMapping.rebind fiscalMapping rfl
-
-@[legal_model] def fiscalHistoricalMapping3 : LegalModel.EnumerationMapping fiscalVersions.case3 :=
-  LegalModel.EnumerationMapping.rebind fiscalMapping rfl
-
-@[legal_model] def fiscalHistoricalMapping4 : LegalModel.EnumerationMapping fiscalVersions.case4 :=
-  LegalModel.EnumerationMapping.rebind fiscalMapping rfl
 
 @[norm_projection] def fiscalHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels fiscalVersions.rules
@@ -60,25 +45,10 @@ open CnLaw.Semantics.Constitution.LocalOrgans
       (fun source => { source := source, methods := [.literal,.systematic]
                        conclusion := "依国家财政体制归属本地的财政收入应由自治机关自主安排使用。"
                        scopeNote := "具体机关、事项归属与法定条件须核实，不由类型自动推出权限。" }) ()
-  ] (projectionNames := ["","","","","","revenueBinding"])
+  ] (namedProjections := [(.amended2018,"revenueBinding")])
 
-@[legal_model] def revenueMapping : LegalModel.EnumerationMapping revenueBinding :=
+@[legal_model, legal_versioned_mapping revenueVersions] def revenueMapping : LegalModel.EnumerationMapping revenueBinding :=
   ⟨[("自主地安排使用",[.localRevenueUse])],by decide,by decide,by decide,by decide⟩
-
-@[legal_model] def revenueHistoricalMapping0 : LegalModel.EnumerationMapping revenueVersions.case0 :=
-  LegalModel.EnumerationMapping.rebind revenueMapping rfl
-
-@[legal_model] def revenueHistoricalMapping1 : LegalModel.EnumerationMapping revenueVersions.case1 :=
-  LegalModel.EnumerationMapping.rebind revenueMapping rfl
-
-@[legal_model] def revenueHistoricalMapping2 : LegalModel.EnumerationMapping revenueVersions.case2 :=
-  LegalModel.EnumerationMapping.rebind revenueMapping rfl
-
-@[legal_model] def revenueHistoricalMapping3 : LegalModel.EnumerationMapping revenueVersions.case3 :=
-  LegalModel.EnumerationMapping.rebind revenueMapping rfl
-
-@[legal_model] def revenueHistoricalMapping4 : LegalModel.EnumerationMapping revenueVersions.case4 :=
-  LegalModel.EnumerationMapping.rebind revenueMapping rfl
 
 @[norm_projection] def revenueHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels revenueVersions.rules
@@ -93,25 +63,10 @@ open CnLaw.Semantics.Constitution.LocalOrgans
       (fun source => { source := source, methods := [.literal,.systematic]
                        conclusion := "国家计划指导下的地方性经济建设事业。"
                        scopeNote := "具体机关、事项归属与法定条件须核实，不由类型自动推出权限。" }) ()
-  ] (projectionNames := ["","","","","","economyBinding"])
+  ] (namedProjections := [(.amended2018,"economyBinding")])
 
-@[legal_model] def economyMapping : LegalModel.EnumerationMapping economyBinding :=
+@[legal_model, legal_versioned_mapping economyVersions] def economyMapping : LegalModel.EnumerationMapping economyBinding :=
   ⟨[("自主地安排和管理地方性的经济建设事业",[.localEconomicConstruction])],by decide,by decide,by decide,by decide⟩
-
-@[legal_model] def economyHistoricalMapping0 : LegalModel.EnumerationMapping economyVersions.case0 :=
-  LegalModel.EnumerationMapping.rebind economyMapping rfl
-
-@[legal_model] def economyHistoricalMapping1 : LegalModel.EnumerationMapping economyVersions.case1 :=
-  LegalModel.EnumerationMapping.rebind economyMapping rfl
-
-@[legal_model] def economyHistoricalMapping2 : LegalModel.EnumerationMapping economyVersions.case2 :=
-  LegalModel.EnumerationMapping.rebind economyMapping rfl
-
-@[legal_model] def economyHistoricalMapping3 : LegalModel.EnumerationMapping economyVersions.case3 :=
-  LegalModel.EnumerationMapping.rebind economyMapping rfl
-
-@[legal_model] def economyHistoricalMapping4 : LegalModel.EnumerationMapping economyVersions.case4 :=
-  LegalModel.EnumerationMapping.rebind economyMapping rfl
 
 @[norm_projection] def economyHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels economyVersions.rules
@@ -126,25 +81,10 @@ open CnLaw.Semantics.Constitution.LocalOrgans
       (fun source => { source := source, methods := [.literal,.systematic]
                        conclusion := "国家开发资源或建设企业时的利益照顾义务。"
                        scopeNote := "具体机关、事项归属与法定条件须核实，不由类型自动推出权限。" }) ()
-  ] (projectionNames := ["","","","","","interestBinding"])
+  ] (namedProjections := [(.amended2018,"interestBinding")])
 
-@[legal_model] def interestMapping : LegalModel.EnumerationMapping interestBinding :=
+@[legal_model, legal_versioned_mapping interestVersions] def interestMapping : LegalModel.EnumerationMapping interestBinding :=
   ⟨[("照顾民族自治地方的利益",[.considerLocalInterest])],by decide,by decide,by decide,by decide⟩
-
-@[legal_model] def interestHistoricalMapping0 : LegalModel.EnumerationMapping interestVersions.case0 :=
-  LegalModel.EnumerationMapping.rebind interestMapping rfl
-
-@[legal_model] def interestHistoricalMapping1 : LegalModel.EnumerationMapping interestVersions.case1 :=
-  LegalModel.EnumerationMapping.rebind interestMapping rfl
-
-@[legal_model] def interestHistoricalMapping2 : LegalModel.EnumerationMapping interestVersions.case2 :=
-  LegalModel.EnumerationMapping.rebind interestMapping rfl
-
-@[legal_model] def interestHistoricalMapping3 : LegalModel.EnumerationMapping interestVersions.case3 :=
-  LegalModel.EnumerationMapping.rebind interestMapping rfl
-
-@[legal_model] def interestHistoricalMapping4 : LegalModel.EnumerationMapping interestVersions.case4 :=
-  LegalModel.EnumerationMapping.rebind interestMapping rfl
 
 @[norm_projection] def interestHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels interestVersions.rules
@@ -159,25 +99,10 @@ open CnLaw.Semantics.Constitution.LocalOrgans
       (fun source => { source := source, methods := [.literal,.systematic]
                        conclusion := "地方五类事业的管理、文化遗产保护整理和民族文化发展繁荣分别列明。"
                        scopeNote := "具体机关、事项归属与法定条件须核实，不由类型自动推出权限。" }) ()
-  ] (projectionNames := ["","","","","","cultureBinding"])
+  ] (namedProjections := [(.amended2018,"cultureBinding")])
 
-@[legal_model] def cultureMapping : LegalModel.EnumerationMapping cultureBinding :=
+@[legal_model, legal_versioned_mapping cultureVersions] def cultureMapping : LegalModel.EnumerationMapping cultureBinding :=
   ⟨[("教育",[.education]),("科学",[.science]),("文化",[.culture]),("卫生",[.health]),("体育事业",[.sports]),("保护和整理民族的文化遗产",[.culturalHeritage]),("发展和繁荣民族文化",[.culturalDevelopment])],by decide,by decide,by decide,by decide⟩
-
-@[legal_model] def cultureHistoricalMapping0 : LegalModel.EnumerationMapping cultureVersions.case0 :=
-  LegalModel.EnumerationMapping.rebind cultureMapping rfl
-
-@[legal_model] def cultureHistoricalMapping1 : LegalModel.EnumerationMapping cultureVersions.case1 :=
-  LegalModel.EnumerationMapping.rebind cultureMapping rfl
-
-@[legal_model] def cultureHistoricalMapping2 : LegalModel.EnumerationMapping cultureVersions.case2 :=
-  LegalModel.EnumerationMapping.rebind cultureMapping rfl
-
-@[legal_model] def cultureHistoricalMapping3 : LegalModel.EnumerationMapping cultureVersions.case3 :=
-  LegalModel.EnumerationMapping.rebind cultureMapping rfl
-
-@[legal_model] def cultureHistoricalMapping4 : LegalModel.EnumerationMapping cultureVersions.case4 :=
-  LegalModel.EnumerationMapping.rebind cultureMapping rfl
 
 @[norm_projection] def cultureHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels cultureVersions.rules

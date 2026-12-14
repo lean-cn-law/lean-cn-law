@@ -184,7 +184,7 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority StandingCommitteeT
     ({ source := (constitutionFamily.source .amended2018 (.ordinary 70) "1" "全国人民代表大会设立民族委员会、宪法和法律委员会、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会和其他需要设立的专门委员会。在全国人民代表大会闭会期间，各专门委员会受全国人民代表大会常务委员会的领导。"), methods := [.literal,.historical]
        conclusion := "人大设立明列专门委员会；其他专门委员会取决于需要，闭会时受常委会领导。"
        scopeNote := "委员会类型按版本区分；需要及闭会为事实。" }, true)
-  ] (projectionNames := ["historicSpecialCommitteeBinding","specialCommitteeEstablishmentModelBinding"])
+  ] (namedProjections := [(.amended2004,"historicSpecialCommitteeBinding"),(.amended2018,"specialCommitteeEstablishmentModelBinding")])
 
 @[edition_selection]
 abbrev Edition := CnLaw.Edition.Selection specialCommitteeModel.supported

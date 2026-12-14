@@ -24,28 +24,13 @@ open CnLaw.Semantics.Constitution.LocalOrgans
                        conclusion := "自治机关行使地方国家机关职权和依法取得的自治权，并据实际情况执行国家法律政策。"
                        scopeNote := "不根据自治机关身份推导任意事项的自治权限；另按事项及适用法核对。"
                        externalFacts := ["具体自治机关及所在自治区域","所主张事项的法定权限","执行规范与本地实际情况"] }) ()
-  ] (projectionNames := ["","","","","","functionsBinding"])
+  ] (namedProjections := [(.amended2018,"functionsBinding")])
 
-@[legal_model] def functionsMapping : LegalModel.EnumerationMapping functionsBinding :=
+@[legal_model, legal_versioned_mapping functionsVersions] def functionsMapping : LegalModel.EnumerationMapping functionsBinding :=
   ⟨[("行使宪法第三章第五节规定的地方国家机关的职权",[.ordinaryLocalPowers]),
     ("同时依照宪法、民族区域自治法和其他法律规定的权限行使自治权",[.statutoryAutonomy]),
     ("根据本地方实际情况贯彻执行国家的法律、政策",[.localImplementation])],
     by decide,by decide,by decide,by decide⟩
-
-@[legal_model] def historicalFunctionsMapping0 : LegalModel.EnumerationMapping functionsVersions.case0 :=
-  LegalModel.EnumerationMapping.rebind functionsMapping rfl
-
-@[legal_model] def historicalFunctionsMapping1 : LegalModel.EnumerationMapping functionsVersions.case1 :=
-  LegalModel.EnumerationMapping.rebind functionsMapping rfl
-
-@[legal_model] def historicalFunctionsMapping2 : LegalModel.EnumerationMapping functionsVersions.case2 :=
-  LegalModel.EnumerationMapping.rebind functionsMapping rfl
-
-@[legal_model] def historicalFunctionsMapping3 : LegalModel.EnumerationMapping functionsVersions.case3 :=
-  LegalModel.EnumerationMapping.rebind functionsMapping rfl
-
-@[legal_model] def historicalFunctionsMapping4 : LegalModel.EnumerationMapping functionsVersions.case4 :=
-  LegalModel.EnumerationMapping.rebind functionsMapping rfl
 
 /-- 三分句的实际抽取结构与模型中的三类事项比较；内部列举不使用逗号分隔。 -/
 @[norm_projection] def functionsProjection : LegalModel.EnumerationProjection functionsBinding :=

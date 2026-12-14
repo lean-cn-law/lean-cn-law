@@ -108,7 +108,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
                     scopeNote := "修正案确定性重建；只识别明文的统率或领导主体，不将不同法律用语、具体军事行动或个案命令混同。"
                     supporting := [] })
       .partyCentralChair
-  ] (projectionNames := ["militarySubject1978","militarySubject1979","militarySubject1980"])
+  ] (namedProjections := [(.enacted1978,"militarySubject1978"),(.amended1979,"militarySubject1979"),(.amended1980,"militarySubject1980")])
 
 @[legal_versioned_model] def militarySubjectGroup1982 :=
   LegalModel.Versioned.fromEditions constitutionFamily (fun (value : CentralRole) => value) [
@@ -117,7 +117,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
                     conclusion := "该组各版明列中央军事委员会领导全国武装力量。"
                     scopeNote := "各版分别核引，中间版为修正案确定性重建；仅记录法定组织主体，不推断个案命令、其他权力或实际机关存续。" })
       .militaryCommission
-  ] (projectionNames := ["militarySubject1982","militarySubject1988","militarySubject1993","militarySubject1999","militarySubject2004","militarySubject2018"])
+  ] (namedProjections := [(.enacted1982,"militarySubject1982"),(.amended1988,"militarySubject1988"),(.amended1993,"militarySubject1993"),(.amended1999,"militarySubject1999"),(.amended2004,"militarySubject2004"),(.amended2018,"militarySubject2018")])
 
 @[legal_auxiliary "仅聚合实际版别规则；不同制宪、条号改变不得冒充已登记条文沿革"]
 def militarySubjectRules : List (LegalModel (CentralRole)) :=
@@ -157,7 +157,7 @@ def militarySubjectRules : List (LegalModel (CentralRole)) :=
                     scopeNote := "修正案确定性重建；仅核对接受外国使节的明文主体；不由此推定国家代表的其他职权或具体行为成立。"
                     supporting := [] })
       .standingCommitteeChair
-  ] (projectionNames := ["envoyReceiver1978","envoyReceiver1979","envoyReceiver1980"])
+  ] (namedProjections := [(.enacted1978,"envoyReceiver1978"),(.amended1979,"envoyReceiver1979"),(.amended1980,"envoyReceiver1980")])
 
 @[legal_versioned_model] def envoyReceiverGroup1982 :=
   LegalModel.Versioned.fromEditions constitutionFamily (fun (value : CentralRole) => value) [
@@ -197,7 +197,7 @@ def militarySubjectRules : List (LegalModel (CentralRole)) :=
                     scopeNote := "固定整合文本；仅核对接受外国使节的明文主体；不由此推定国家代表的其他职权或具体行为成立。"
                     supporting := [] })
       .presidentOffice
-  ] (projectionNames := ["envoyReceiver1982","envoyReceiver1988","envoyReceiver1993","envoyReceiver1999","envoyReceiver2004","envoyReceiver2018"])
+  ] (namedProjections := [(.enacted1982,"envoyReceiver1982"),(.amended1988,"envoyReceiver1988"),(.amended1993,"envoyReceiver1993"),(.amended1999,"envoyReceiver1999"),(.amended2004,"envoyReceiver2004"),(.amended2018,"envoyReceiver2018")])
 
 @[legal_auxiliary "仅聚合实际版别规则；不同制宪、条号改变不得冒充已登记条文沿革"]
 def envoyReceiverRules : List (LegalModel (CentralRole)) :=
@@ -281,7 +281,7 @@ def envoyReceiverRules : List (LegalModel (CentralRole)) :=
                     scopeNote := "修正案确定性重建；只核总理人选的提议或提名机关；具体决定及任免程序按该版宪法及外部事实另核。"
                     supporting := [] })
       (.organization partyCentralCommittee,.submit)
-  ] (projectionNames := ["premierInput1978","premierInput1979","premierInput1980"])
+  ] (namedProjections := [(.enacted1978,"premierInput1978"),(.amended1979,"premierInput1979"),(.amended1980,"premierInput1980")])
 
 @[legal_versioned_model] def premierInputGroup1982 :=
   LegalModel.Versioned.fromEditions constitutionFamily (fun (value : OrgRef × Action) => value) [
@@ -321,7 +321,7 @@ def envoyReceiverRules : List (LegalModel (CentralRole)) :=
                     scopeNote := "固定整合文本；只核总理人选的提议或提名机关；具体决定及任免程序按该版宪法及外部事实另核。"
                     supporting := [] })
       (.organization presidencyOrgId,.nominate)
-  ] (projectionNames := ["premierInput1982","premierInput1988","premierInput1993","premierInput1999","premierInput2004","premierInput2018"])
+  ] (namedProjections := [(.enacted1982,"premierInput1982"),(.amended1988,"premierInput1988"),(.amended1993,"premierInput1993"),(.amended1999,"premierInput1999"),(.amended2004,"premierInput2004"),(.amended2018,"premierInput2018")])
 
 @[legal_auxiliary "仅聚合实际版别规则；不同制宪、条号改变不得冒充已登记条文沿革"]
 def premierInputRules : List (LegalModel (OrgRef × Action)) :=
@@ -370,7 +370,7 @@ none 表示本组来源未建立对应关系，不推断历史机构实际状态
                     scopeNote := "修正案确定性重建；仅检察职权主体和上下级关系；1975年明文转由公安机关行使检察职权，不以现代两高模式覆盖。"
                     supporting := [⟨constitutionFamily.source .amended1980 43 "1" "最高人民检察院对于国务院所属各部门、地方各级国家机关、国家机关工作人员和公民是否遵守宪法和法律，行使检察权。地方各级人民检察院和专门人民检察院，依照法律规定的范围行使检察权。人民检察院的组织由法律规定。",.relatedProvision,"同版相关原文。 "⟩] })
       ⟨.organizationType peopleProcuratorateType,some .superiorOf,some supremeProcuratorateOrgId⟩
-  ] (projectionNames := ["procuratorial1978","procuratorial1979","procuratorial1980"])
+  ] (namedProjections := [(.enacted1978,"procuratorial1978"),(.amended1979,"procuratorial1979"),(.amended1980,"procuratorial1980")])
 
 @[legal_versioned_model] def procuratorialGroup1982 :=
   LegalModel.Versioned.fromEditions constitutionFamily (fun (value : ProcuratorialArrangement) => value) [
@@ -404,7 +404,7 @@ none 表示本组来源未建立对应关系，不推断历史机构实际状态
                     scopeNote := "固定整合文本；仅检察职权主体和上下级关系；1975年明文转由公安机关行使检察职权，不以现代两高模式覆盖。"
                     supporting := [⟨constitutionFamily.source .amended2004 130 "1" "中华人民共和国设立最高人民检察院、地方各级人民检察院和军事检察院等专门人民检察院。",.relatedProvision,"同版相关原文。 "⟩] })
       ⟨.organizationType peopleProcuratorateType,some .superiorOf,some supremeProcuratorateOrgId⟩
-  ] (projectionNames := ["procuratorial1982","procuratorial1988","procuratorial1993","procuratorial1999","procuratorial2004"])
+  ] (namedProjections := [(.enacted1982,"procuratorial1982"),(.amended1988,"procuratorial1988"),(.amended1993,"procuratorial1993"),(.amended1999,"procuratorial1999"),(.amended2004,"procuratorial2004")])
 
 @[legal_model] def procuratorial2018 : LegalModel (ProcuratorialArrangement) :=
   ⟨{ source := constitutionFamily.source .amended2018 137 "2" "最高人民检察院领导地方各级人民检察院和专门人民检察院的工作，上级人民检察院领导下级人民检察院的工作。"

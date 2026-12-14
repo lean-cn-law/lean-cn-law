@@ -53,7 +53,7 @@ def incompatibilityModel :=
     .at .amended2018 (.ordinary 65) "8" "全国人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。"
       (fun source => incompatibilityReadingFor source "常委会组成人员不得担任行政、监察、审判、检察机关职务。")
       [.administration,.supervision,.adjudication,.prosecution]
-  ] (projectionNames := ["historicIncompatibilityBinding","incompatibilityBinding"])
+  ] (namedProjections := [(.amended2004,"historicIncompatibilityBinding"),(.amended2018,"incompatibilityBinding")])
 
 @[edition_selection]
 abbrev Edition := CnLaw.Edition.Selection
@@ -142,7 +142,7 @@ def oversightModel :=
     .at .amended2018 (.ordinary 67) "1.6" "（六）监督国务院、中央军事委员会、国家监察委员会、最高人民法院和最高人民检察院的工作；"
       (fun source => oversightReadingFor source "常委会监督国务院、中央军委、国家监察委、最高法、最高检的工作。")
       [.stateCouncil,.militaryCommission,.supervisionCommission,.supremeCourt,.supremeProcuratorate]
-  ] (projectionNames := ["historicOversightBinding","oversightBinding"])
+  ] (namedProjections := [(.amended2004,"historicOversightBinding"),(.amended2018,"oversightBinding")])
 
 /-- 此项独立派生版本输入；同机关的第65条兼职限制不能扩大本项范围。 -/
 @[edition_selection]

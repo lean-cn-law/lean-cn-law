@@ -31,7 +31,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans
                        conclusion := "其他居住民族也享有适当的代表名额；不可用自治民族的代表代替。"
                        scopeNote := "适当名额不自作定量；仅对已确认的居住民族与相应自治区域核对。"
                        externalFacts := ["其他民族居住在该行政区域","依法确定的名额适当性"] }) ()
-  ] (projectionNames := ["","","","","","otherEthnicRepresentationBinding"])
+  ] (namedProjections := [(.amended2018,"otherEthnicRepresentationBinding")])
 
 example : otherEthnicRepresentation .autonomousCounty .established .undetermined = .undetermined := by decide
 
@@ -91,25 +91,10 @@ example : otherEthnicRepresentation .autonomousCounty .established .undetermined
       (fun source => { source := source, methods := [.literal]
                        conclusion := "明列主任或副主任，两种职位至少有其一由自治民族公民担任。"
                        scopeNote := "或者为选择条件，不要求两个职务类别都满足。" }) ()
-  ] (projectionNames := ["","","","","","standingOfficesBinding"])
+  ] (namedProjections := [(.amended2018,"standingOfficesBinding")])
 
-@[legal_model] def standingOfficesMapping : LegalModel.EnumerationMapping standingOfficesBinding :=
+@[legal_model, legal_versioned_mapping standingOfficesVersions] def standingOfficesMapping : LegalModel.EnumerationMapping standingOfficesBinding :=
   ⟨[("主任",[.director]),("副主任",[.deputyDirector])],by decide,by decide,by decide,by decide⟩
-
-@[legal_model] def standingHistoricalMapping0 : LegalModel.EnumerationMapping standingOfficesVersions.case0 :=
-  LegalModel.EnumerationMapping.rebind standingOfficesMapping rfl
-
-@[legal_model] def standingHistoricalMapping1 : LegalModel.EnumerationMapping standingOfficesVersions.case1 :=
-  LegalModel.EnumerationMapping.rebind standingOfficesMapping rfl
-
-@[legal_model] def standingHistoricalMapping2 : LegalModel.EnumerationMapping standingOfficesVersions.case2 :=
-  LegalModel.EnumerationMapping.rebind standingOfficesMapping rfl
-
-@[legal_model] def standingHistoricalMapping3 : LegalModel.EnumerationMapping standingOfficesVersions.case3 :=
-  LegalModel.EnumerationMapping.rebind standingOfficesMapping rfl
-
-@[legal_model] def standingHistoricalMapping4 : LegalModel.EnumerationMapping standingOfficesVersions.case4 :=
-  LegalModel.EnumerationMapping.rebind standingOfficesMapping rfl
 
 @[norm_projection] def standingOfficesProjection : LegalModel.EnumerationProjection standingOfficesBinding :=
   { relation := .duty, paragraphRelations := [.duty], prerequisites := []
@@ -179,26 +164,11 @@ example : satisfiesStandingOffice .autonomousRegion .negated .established = .est
       (fun source => { source := source, methods := [.literal,.systematic]
                        conclusion := "三个自治层级的政府行政首长应由实行区域自治的民族的公民担任。"
                        scopeNote := "不将这一资格自动推广到副职或非自治地区。" }) ()
-  ] (projectionNames := ["","","","","","executiveAreasBinding"])
+  ] (namedProjections := [(.amended2018,"executiveAreasBinding")])
 
-@[legal_model] def executiveAreasMapping : LegalModel.EnumerationMapping executiveAreasBinding :=
+@[legal_model, legal_versioned_mapping executiveAreasVersions] def executiveAreasMapping : LegalModel.EnumerationMapping executiveAreasBinding :=
   ⟨[("自治区主席",[.autonomousRegion]),("自治州州长",[.autonomousPrefecture]),
     ("自治县县长",[.autonomousCounty])],by decide,by decide,by decide,by decide⟩
-
-@[legal_model] def executiveHistoricalMapping0 : LegalModel.EnumerationMapping executiveAreasVersions.case0 :=
-  LegalModel.EnumerationMapping.rebind executiveAreasMapping rfl
-
-@[legal_model] def executiveHistoricalMapping1 : LegalModel.EnumerationMapping executiveAreasVersions.case1 :=
-  LegalModel.EnumerationMapping.rebind executiveAreasMapping rfl
-
-@[legal_model] def executiveHistoricalMapping2 : LegalModel.EnumerationMapping executiveAreasVersions.case2 :=
-  LegalModel.EnumerationMapping.rebind executiveAreasMapping rfl
-
-@[legal_model] def executiveHistoricalMapping3 : LegalModel.EnumerationMapping executiveAreasVersions.case3 :=
-  LegalModel.EnumerationMapping.rebind executiveAreasMapping rfl
-
-@[legal_model] def executiveHistoricalMapping4 : LegalModel.EnumerationMapping executiveAreasVersions.case4 :=
-  LegalModel.EnumerationMapping.rebind executiveAreasMapping rfl
 
 @[norm_projection] def executiveAreasProjection : LegalModel.EnumerationProjection executiveAreasBinding :=
   { relation := .duty, paragraphRelations := [.duty], prerequisites := []

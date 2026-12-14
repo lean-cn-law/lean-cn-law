@@ -77,38 +77,8 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 @[legal_model] def courtInterferenceMapping : LegalModel.EnumerationMapping courtInterference :=
   CnLaw.LegalModel.EnumerationMapping.rebind supervisionInterferenceMapping rfl
 
-@[legal_model, legal_organization_use] def courtInterferenceRefs :
+@[legal_model, legal_organization_use, legal_versioned_mapping courtInterferenceVersions] def courtInterferenceRefs :
     OrganizationReferences courtInterferenceMapping := ⟨interfererRef⟩
-
-@[legal_model] def courtHistoricalMapping0 : LegalModel.EnumerationMapping courtInterferenceVersions.case0 :=
-  CnLaw.LegalModel.EnumerationMapping.rebind courtInterferenceMapping rfl
-
-@[legal_model, legal_organization_use] def courtHistoricalRefs0 :
-    OrganizationReferences courtHistoricalMapping0 := ⟨interfererRef⟩
-
-@[legal_model] def courtHistoricalMapping1 : LegalModel.EnumerationMapping courtInterferenceVersions.case1 :=
-  CnLaw.LegalModel.EnumerationMapping.rebind courtInterferenceMapping rfl
-
-@[legal_model, legal_organization_use] def courtHistoricalRefs1 :
-    OrganizationReferences courtHistoricalMapping1 := ⟨interfererRef⟩
-
-@[legal_model] def courtHistoricalMapping2 : LegalModel.EnumerationMapping courtInterferenceVersions.case2 :=
-  CnLaw.LegalModel.EnumerationMapping.rebind courtInterferenceMapping rfl
-
-@[legal_model, legal_organization_use] def courtHistoricalRefs2 :
-    OrganizationReferences courtHistoricalMapping2 := ⟨interfererRef⟩
-
-@[legal_model] def courtHistoricalMapping3 : LegalModel.EnumerationMapping courtInterferenceVersions.case3 :=
-  CnLaw.LegalModel.EnumerationMapping.rebind courtInterferenceMapping rfl
-
-@[legal_model, legal_organization_use] def courtHistoricalRefs3 :
-    OrganizationReferences courtHistoricalMapping3 := ⟨interfererRef⟩
-
-@[legal_model] def courtHistoricalMapping4 : LegalModel.EnumerationMapping courtInterferenceVersions.case4 :=
-  CnLaw.LegalModel.EnumerationMapping.rebind courtInterferenceMapping rfl
-
-@[legal_model, legal_organization_use] def courtHistoricalRefs4 :
-    OrganizationReferences courtHistoricalMapping4 := ⟨interfererRef⟩
 
 @[norm_projection] def courtHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels courtInterferenceVersions.rules
@@ -135,38 +105,8 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 @[legal_model] def prosecutionInterferenceMapping : LegalModel.EnumerationMapping prosecutionInterference :=
   CnLaw.LegalModel.EnumerationMapping.rebind supervisionInterferenceMapping rfl
 
-@[legal_model, legal_organization_use] def prosecutionInterferenceRefs :
+@[legal_model, legal_organization_use, legal_versioned_mapping prosecutionInterferenceVersions] def prosecutionInterferenceRefs :
     OrganizationReferences prosecutionInterferenceMapping := ⟨interfererRef⟩
-
-@[legal_model] def prosecutionHistoricalMapping0 : LegalModel.EnumerationMapping prosecutionInterferenceVersions.case0 :=
-  CnLaw.LegalModel.EnumerationMapping.rebind prosecutionInterferenceMapping rfl
-
-@[legal_model, legal_organization_use] def prosecutionHistoricalRefs0 :
-    OrganizationReferences prosecutionHistoricalMapping0 := ⟨interfererRef⟩
-
-@[legal_model] def prosecutionHistoricalMapping1 : LegalModel.EnumerationMapping prosecutionInterferenceVersions.case1 :=
-  CnLaw.LegalModel.EnumerationMapping.rebind prosecutionInterferenceMapping rfl
-
-@[legal_model, legal_organization_use] def prosecutionHistoricalRefs1 :
-    OrganizationReferences prosecutionHistoricalMapping1 := ⟨interfererRef⟩
-
-@[legal_model] def prosecutionHistoricalMapping2 : LegalModel.EnumerationMapping prosecutionInterferenceVersions.case2 :=
-  CnLaw.LegalModel.EnumerationMapping.rebind prosecutionInterferenceMapping rfl
-
-@[legal_model, legal_organization_use] def prosecutionHistoricalRefs2 :
-    OrganizationReferences prosecutionHistoricalMapping2 := ⟨interfererRef⟩
-
-@[legal_model] def prosecutionHistoricalMapping3 : LegalModel.EnumerationMapping prosecutionInterferenceVersions.case3 :=
-  CnLaw.LegalModel.EnumerationMapping.rebind prosecutionInterferenceMapping rfl
-
-@[legal_model, legal_organization_use] def prosecutionHistoricalRefs3 :
-    OrganizationReferences prosecutionHistoricalMapping3 := ⟨interfererRef⟩
-
-@[legal_model] def prosecutionHistoricalMapping4 : LegalModel.EnumerationMapping prosecutionInterferenceVersions.case4 :=
-  CnLaw.LegalModel.EnumerationMapping.rebind prosecutionInterferenceMapping rfl
-
-@[legal_model, legal_organization_use] def prosecutionHistoricalRefs4 :
-    OrganizationReferences prosecutionHistoricalMapping4 := ⟨interfererRef⟩
 
 @[norm_projection] def prosecutionHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels prosecutionInterferenceVersions.rules

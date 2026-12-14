@@ -143,7 +143,7 @@ def termCeilingModel :=
         { source := source, methods := [.literal]
           conclusion := "2018年本款未明列连续任职届数上限。"
           scopeNote := "不等于无条件可以连任，也不删除每届任期。" }) none
-  ] (projectionNames := ["", "", "termCeilingBinding"])
+  ] (namedProjections := [(.amended2018,"termCeilingBinding")])
 
 /-- 仅接收实际绑定且唯一的规则版本，范围由 Kernel 派生。 -/
 @[edition_selection]
@@ -162,14 +162,14 @@ abbrev Edition := CnLaw.Edition.Selection
 @[legal_model] abbrev sameTerm := StandingCommitteeTerm.sameTerm
 
 @[legal_model] def presidentTermLimitModelBinding : CnLaw.LegalModel (Edition → Nat → Option Bool) :=
-  ⟨{ source := (termCeilingModel.caseAt 2).reading.source, methods := [.literal]
+  ⟨{ source := termCeilingBinding.reading.source, methods := [.literal]
      conclusion := "各版明示连续任职限制分别适用；2018年本款未明列上限。"
      scopeNote := "仅所列版本与条文，不判断实际任职资格。"
-     supporting := [⟨termCeilingModel.case0.reading.source,.relatedProvision,"1982年明定两届。"⟩,⟨termCeilingModel.case1.reading.source,.relatedProvision,"2004年保留两届。"⟩] },
+     supporting := [⟨(termCeilingModel.ruleAt (CnLaw.Edition.select .enacted1982)).reading.source,.relatedProvision,"1982年明定两届。"⟩,⟨(termCeilingModel.ruleAt (CnLaw.Edition.select .amended2004)).reading.source,.relatedProvision,"2004年保留两届。"⟩] },
    satisfiesExpressCeiling⟩
 
 @[legal_model] def presidentialTermCorrespondenceModelBinding : CnLaw.LegalModel (Nat → Nat → Bool) :=
-  ⟨{ source := (termCeilingModel.caseAt 2).reading.source, methods := [.literal]
+  ⟨{ source := termCeilingBinding.reading.source, methods := [.literal]
      conclusion := "主席和副主席的每届任期同全国人大每届任期相同。"
      scopeNote := "任期相等，不推定实际起止。" },
    sameTerm⟩
@@ -212,20 +212,20 @@ example : CnLaw.LegalModel.expectedAtEdition? CnLaw.Semantics.Constitution.const
 
 -- 只保留现行规则，即便补上旧版历史引文，仍不能取得2004版模型。
 example : CnLaw.LegalModel.expectedAtEdition? CnLaw.Semantics.Constitution.constitutionFamily
-    [{ (termCeilingModel.caseAt 2) with reading := { (termCeilingModel.caseAt 2).reading with
-       supporting := [⟨termCeilingModel.case1.reading.source, .historicalText, "旧版说明"⟩] } }]
+    [{ termCeilingBinding with reading := { termCeilingBinding.reading with
+       supporting := [⟨(termCeilingModel.ruleAt (CnLaw.Edition.select .amended2004)).reading.source, .historicalText, "旧版说明"⟩] } }]
     .amended2004 = none := by decide
 
 -- 同版真实的第79条第2款是选举资格，不是第3款的连任上限；
 -- 即便法律身份和版本没有变化，错换款号也不能成为这一规则组的案例。
 example : CnLaw.LegalModel.ReviewedProvisionChange.coherentGroup
-    [termCeilingModel.case0,
-      { (termCeilingModel.caseAt 2) with reading := { (termCeilingModel.caseAt 2).reading with
+    [(termCeilingModel.ruleAt (CnLaw.Edition.select .enacted1982)),
+      { termCeilingBinding with reading := { termCeilingBinding.reading with
         source := eligibilityBinding.reading.source } }] [] = false := by decide
 
 -- 同版重复输入不是授权选择其中之一，也不扩大受限版本范围。
 example : CnLaw.LegalModel.expectedAtEdition? CnLaw.Semantics.Constitution.constitutionFamily
-    (termCeilingModel.rules ++ [(termCeilingModel.caseAt 2)]) .amended2018 = none := by decide
+    (termCeilingModel.rules ++ [termCeilingBinding]) .amended2018 = none := by decide
 example : CnLaw.LegalModel.supportedEditions CnLaw.Semantics.Constitution.constitutionFamily
     termCeilingModel.rules = [.enacted1982, .amended2004, .amended2018] := by decide
 

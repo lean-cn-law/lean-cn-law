@@ -194,7 +194,7 @@ example : administrativeOfficeFounderAt? .enacted1978 = some (.organizationType 
                     scopeNote := "官方修正案重建工作文本，未取得独立整合本。不推定未明文的组织关系或个案机关身份。"
                     supporting := [⟨constitutionFamily.source .amended1980 34 "1" "省、直辖市、县、市、市辖区、镇设立人民代表大会和人民政府；人民公社设立人民代表大会和管理委员会。",.relatedProvision,"本版行政单位范围。 "⟩,⟨constitutionFamily.source .amended1980 35 "4" "县和县以上的地方各级人民代表大会设立常务委员会，它是本级人民代表大会的常设机关，对本级人民代表大会负责并报告工作，它的组织和职权由法律规定。",.relatedProvision,"本版明示常设机关设置。 "⟩,⟨constitutionFamily.source .amended1980 38 "1" "自治区、自治州、自治县的自治机关是人民代表大会和人民政府。",.relatedProvision,"本版民族自治机关。 "⟩] })
       ⟨localGovernmentType,[.province,.municipality,.county,.city,.municipalDistrict,.peopleCommune,.town,.autonomousRegion,.autonomousPrefecture,.autonomousCounty],some communeCommitteeType,none,.established⟩
-  ] (projectionNames := ["localLayout1978","localLayout1979","localLayout1980"])
+  ] (namedProjections := [(.enacted1978,"localLayout1978"),(.amended1979,"localLayout1979"),(.amended1980,"localLayout1980")])
 
 @[legal_versioned_model] def local1982Layouts :=
   CnLaw.LegalModel.Versioned.fromEditions constitutionFamily layoutRules [
@@ -234,7 +234,7 @@ example : administrativeOfficeFounderAt? .enacted1978 = some (.organizationType 
                     scopeNote := "固定原文。不推定未明文的组织关系或个案机关身份。"
                     supporting := [⟨constitutionFamily.source .amended2018 95 "1" "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。",.relatedProvision,"本版行政单位范围。 "⟩,⟨constitutionFamily.source .amended2018 96 "2" "县级以上的地方各级人民代表大会设立常务委员会。",.relatedProvision,"本版明示常设机关设置。 "⟩,⟨constitutionFamily.source .amended2018 112 "1" "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。",.relatedProvision,"本版民族自治机关。 "⟩] })
       ⟨localGovernmentType,(unitsInFirstParagraph ++ ethnicAutonomousAreas),none,none,.established⟩
-  ] (projectionNames := ["localLayout1982","localLayout1988","localLayout1993","localLayout1999","localLayout2004","localLayout2018"])
+  ] (namedProjections := [(.enacted1982,"localLayout1982"),(.amended1988,"localLayout1988"),(.amended1993,"localLayout1993"),(.amended1999,"localLayout1999"),(.amended2004,"localLayout2004"),(.amended2018,"localLayout2018")])
 
 @[legal_auxiliary "聚合实际独立制宪规则与版本组；不将条号不同误作已登记沿革"]
 def localLayouts : List (LegalModel ((Unit → Option OrgType) × (Unit → Option Level → Option OrgType))) :=

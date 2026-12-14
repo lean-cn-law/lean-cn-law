@@ -1105,6 +1105,73 @@ end RetainedFixture
         with self.assertRaises(subprocess.CalledProcessError):
             self.audit(fixture.replace("[.old,.retained]", "[.old,.old,.retained]"), discover=True)
 
+    def test_versioned_mapping_reuses_only_same_text_and_same_value(self):
+        fixture = """
+namespace MappingReuseFixture
+inductive V where | old | retained | textChanged | valueChanged deriving DecidableEq
+@[legal_edition_family] def family : Edition.Family V :=
+  ⟨"fixture", [(.old, ⟨⟨"fixture","v1"⟩,"Fixture"⟩),
+    (.retained, ⟨⟨"fixture","v2"⟩,"Fixture"⟩),
+    (.textChanged, ⟨⟨"fixture","v3"⟩,"Fixture"⟩),
+    (.valueChanged, ⟨⟨"fixture","v4"⟩,"Fixture"⟩)], by decide, by decide, by decide, by decide, []⟩
+@[legal_versioned_model] def group :=
+  LegalModel.Versioned.fromEditions family (fun (xs : List Nat) => xs) [
+    .retained [.old,.retained] 1 "1" "registered name"
+      (fun source => { source := source, methods := [.literal], conclusion := "same", scopeNote := "fixture" }) [1],
+    .at .textChanged 1 "1" "new name"
+      (fun source => { source := source, methods := [.literal], conclusion := "text changed", scopeNote := "fixture" }) [1],
+    .at .valueChanged 1 "1" "registered name"
+      (fun source => { source := source, methods := [.literal], conclusion := "value changed", scopeNote := "fixture" }) [2]]
+    (namedProjections := [(.old,"first"),(.textChanged,"textVariant"),(.valueChanged,"valueVariant")])
+@[legal_model, legal_versioned_mapping group] def mapping : LegalModel.EnumerationMapping first :=
+  ⟨[("registered name",[1])],by decide,by decide,by decide,by decide⟩
+"""
+        missing = self.audit(fixture + "\nend MappingReuseFixture\n", strict_validity=True)
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("versioned mapping is missing for changed or unmatched case", missing.stdout)
+        complete = fixture + """
+@[legal_model] def textMapping : LegalModel.EnumerationMapping textVariant :=
+  ⟨[("new name",[1])],by decide,by decide,by decide,by decide⟩
+@[legal_model] def valueMapping : LegalModel.EnumerationMapping valueVariant :=
+  ⟨[("registered name",[2])],by decide,by decide,by decide,by decide⟩
+example : group.case1.sharedMapping.entries = mapping.entries := by decide
+end MappingReuseFixture
+"""
+        result = self.audit(complete, strict_validity=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        discovered = self.audit(complete, discover=True)
+        self.assertEqual(discovered.returncode, 0, discovered.stdout + discovered.stderr)
+        rows = [json.loads(line) for line in discovered.stdout.splitlines() if line.startswith("{")]
+        cases = {r["edition"]:r for r in rows if r.get("directModel") and r.get("edition")}
+        self.assertEqual(set(cases), {"v1","v2","v3","v4"})
+        self.assertEqual([x["terms"] for x in cases["v2"]["mappedText"]],[["registered name"]])
+        self.assertEqual([x["terms"] for x in cases["v3"]["mappedText"]],[["new name"]])
+
+    def test_versioned_public_alias_uses_edition_key_not_case_index(self):
+        fixture = """
+namespace NamedProjectionFixture
+inductive V where | v1 | v2 | unused deriving DecidableEq
+@[legal_edition_family] def family : Edition.Family V :=
+  ⟨"fixture", [(.v1, ⟨⟨"fixture","one"⟩,"Fixture"⟩),
+    (.v2, ⟨⟨"fixture","two"⟩,"Fixture"⟩),
+    (.unused, ⟨⟨"fixture","unused"⟩,"Fixture"⟩)], by decide, by decide, by decide, by decide, []⟩
+@[legal_versioned_model] def group :=
+  LegalModel.Versioned.fromEditions family (fun (n : Nat) => n) [
+    .retained [.v2,.v1] 1 "1" "same"
+      (fun source => { source := source, methods := [.literal], conclusion := "same", scopeNote := "fixture" }) 1]
+    (namedProjections := [(.v1,"published")])
+example : published.provision.edition = "one" ∧ group.case0.provision.edition = "two" := by decide
+end NamedProjectionFixture
+"""
+        result = self.audit(fixture, discover=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        invalid = fixture.replace('(.v1,"published")','(.unused,"published")')
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.audit(invalid, discover=True)
+        duplicate = fixture.replace('(.v1,"published")','(.v1,"published"),(.v1,"other")')
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.audit(duplicate, discover=True)
+
     def test_versioned_source_projection_is_not_a_normative_model_dependency(self):
         fixture = """
 namespace VersionSourceFixture

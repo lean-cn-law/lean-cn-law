@@ -114,7 +114,7 @@ abbrev Edition := CnLaw.Edition.Selection
 
 -- 现行两款绑定的历史辅助材料不能使未提供的旧版规则自动可用。
 example : CnLaw.LegalModel.expectedAtEdition? CnLaw.Semantics.Constitution.constitutionFamily
-    [localRegionModel.case1] .amended2004 = none := by decide
+    [localRegionModel.ruleAt (CnLaw.Edition.select .amended2018)] .amended2004 = none := by decide
 
 /-- 依第100条列明的主体范围确定机关类别，不判断具体人员或措施。 -/
 @[legal_model] def expressBodies : List Body := [.congress,.standingCommittee]

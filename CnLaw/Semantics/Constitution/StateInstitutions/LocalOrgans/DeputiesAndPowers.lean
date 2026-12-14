@@ -184,7 +184,7 @@ def termScopeModel :=
       (fun source => termReadingFor source "地方各级人民代表大会每届任期均为五年。") allDistricts,
     .at .amended2018 (.ordinary 98) "1" "地方各级人民代表大会每届任期五年。"
       (fun source => termReadingFor source "地方各级人民代表大会每届任期均为五年。") allDistricts
-  ] (projectionNames := ["enactedTermScope","amended1993TermScope","amended2004TermScope","currentTermScope"])
+  ] (namedProjections := [(.enacted1982,"enactedTermScope"),(.amended1993,"amended1993TermScope"),(.amended2004,"amended2004TermScope"),(.amended2018,"currentTermScope")])
 
 /-- 根据上述实际规则绑定限定输入，不维护第二份版别名单。 -/
 @[edition_selection]

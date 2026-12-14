@@ -206,7 +206,7 @@ private unsafe def crossVersionInputs (families : Array FamilyOwner)
 /-- A model's own value graph must use a versioned rule lookup. Merely
 mentioning a family, a supported input type or a fixed case is not dispatch. -/
 private def usesVersionedDispatch (env : Environment) (root : Name) : Bool := Id.run do
-  let dispatch := #[``LegalModel.Versioned.expectedAt, ``LegalModel.Versioned.expectedAt?,
+  let dispatch := #[``LegalModel.Versioned.expectedAt, ``LegalModel.Versioned.expectedAt?, ``LegalModel.Versioned.ruleAt,
     ``LegalModel.Versioned.ruleAt?, ``LegalModel.expectedAtSupportedEdition,
     ``LegalModel.ruleAtSupportedEdition, ``LegalModel.expectedAtEdition?, ``LegalModel.ruleAtEdition?]
   let mut todo := #[root]
@@ -895,6 +895,7 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
         let count ← Meta.evalExpr Nat (mkConst ``Nat)
           (← Meta.mkAppM ``LegalModel.Versioned.ruleCount #[mkConst n])
         let mut exposed : List Nat := []
+        let mut exposedCases : Array Name := #[]
         for (caseName, caseInfo) in byModule.getD m #[] do
           if modelTag.hasTag env caseName then
             if let some body := caseInfo.value? then
@@ -904,10 +905,28 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
                   if let some index := args[4]? then
                     let i ← Meta.evalExpr Nat (mkConst ``Nat) index
                     exposed := i :: exposed
+                    exposedCases := exposedCases.push caseName
         if exposed.length != count || !(List.range count).all exposed.contains then
           let message := s!"{n}: every versioned model case requires one automatically discoverable direct projection"
           strictErrors := strictErrors.push message
           errors := errors.push message
+        -- Once an author registers a shared terminology mapping, each case
+        -- must actually have a mapping. A changed source/meaning is not
+        -- silently omitted; the author supplies a separate template.
+        if (byModule.getD m #[]).any (fun (decl,_) =>
+            versionedMappingTag.getParam? env decl == some n) then
+          for caseName in exposedCases do
+            let mut hasMapping := false
+            for (candidate,info) in byModule.getD m #[] do
+              if modelTag.hasTag env candidate then
+                let ty ← Meta.whnf info.type
+                if ty.isAppOf ``LegalModel.EnumerationMapping &&
+                    ty.getAppArgs.back?.bind Expr.constName? == some caseName then
+                  hasMapping := true
+            unless hasMapping do
+              let message := s!"{n}: versioned mapping is missing for changed or unmatched case {caseName}; declare a source-specific mapping"
+              strictErrors := strictErrors.push message
+              errors := errors.push message
         let lineage ← Meta.evalExpr (List ReviewedProvisionChange)
           (mkApp (mkConst ``List [0]) (mkConst ``ReviewedProvisionChange))
           (← Meta.mkAppM ``LegalModel.Versioned.lineage #[mkConst n])
