@@ -4,9 +4,10 @@ import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitutional.Legislation.InterpretiveCompetence
 import CnLaw.Semantics.Constitutional.Organization.Authority
 import CnLaw.Semantics.Shared.OpenEnumeration
+import CnLaw.Semantics.Constitutional.Legislation.Conflict
 
 /-!
-# 形式化范围：中华人民共和国宪法第57、58条、第67条第一、四项及第89条第18项（2018年文本）
+# 形式化范围：中华人民共和国宪法第31、57、58条、第67条第一、四项及第89条第18项（2018年文本）
 机关性质、国家立法权、宪法解释与实施监督及法律解释，以及国务院另行授予的职权。
 有权解释的程序、生效与具体授权另查；不把明列职权当作个案事实。
 法源：https://www.cac.gov.cn/2018-03/22/c_1122572643.htm
@@ -297,5 +298,47 @@ theorem art89OtherPower_established_iff (e : Option FactStatus) :
       | .superviseImplementation => [.supervise,.implement]
       | .interpretStatute => [.interpret])
 
+
+/-! ## 第31条：特别行政区设立及制度的法律规定 -/
+
+/-- 必要性须针对具体设立事项核定；本模型不由一般设立权自动确认必要。 -/
+@[legal_model] def specialRegionEstablishment (necessary : FactStatus) : FactStatus := necessary
+
+@[legal_model] def specialRegionEstablishmentBinding : LegalModel (FactStatus → FactStatus) :=
+  ⟨{ source := constitutionFamily.source .amended2018 31 "1" "国家在必要时得设立特别行政区。在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定。"
+     methods := [.literal],conclusion := "国家在必要时得设立特别行政区，其制度按具体情况由全国人大以法律规定。"
+     scopeNote := "必要性及具体情况需查证；本条不自行确定具体制度或现实设立事实。" },specialRegionEstablishment⟩
+
+/-- 制度由全国人大以法律规定，并须按照具体情况。
+该法定路径不自动确认具体制度的内容。 -/
+@[legal_model] def specialRegionSystem (actor : OrgId) (form : CnLaw.Semantics.Legislation.Kind)
+    (specificCircumstances : FactStatus) : FactStatus :=
+  (FactStatus.ofBool (actor == npcOrgId && form == .law)).and specificCircumstances
+
+@[legal_model] def specialRegionSystemBinding :
+    LegalModel (OrgId → CnLaw.Semantics.Legislation.Kind → FactStatus → FactStatus) :=
+  ⟨specialRegionEstablishmentBinding.reading,specialRegionSystem⟩
+
+@[legal_model] def specialRegionProcedure : LegalModel (List (OrgId × CnLaw.Semantics.Shared.ActionVocabulary.Action)) :=
+  ⟨specialRegionEstablishmentBinding.reading,
+    if specialRegionSystem npcOrgId .law .established == .established then [(npcOrgId,.prescribe)] else []⟩
+
+@[legal_model] def specialRegionProcedureMapping : LegalModel.EnumerationMapping specialRegionProcedure :=
+  { entries := [("国家在必要时得设立特别行政区。在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定",[(npcOrgId,.prescribe)])]
+    termsPresent := by simp }
+
+/-- 主体、必要性（条件及时间字段）与完整制度制定路径共同核对。 -/
+@[norm_projection] def specialRegionProcedureProjection : LegalModel.EnumerationProjection specialRegionProcedure :=
+  { relation := .authority,actor := "国家",prerequisites := ["必要时"],proceduralTiming := some "必要时"
+    decode := fun text => specialRegionProcedureMapping.decode ("国家" ++ text) }
+
+example : specialRegionEstablishment .undetermined = .undetermined ∧
+    specialRegionEstablishment .negated = .negated := by decide
+
+example (circumstances : FactStatus) : specialRegionSystem npcOrgId .law circumstances = circumstances := by
+  cases circumstances <;> decide
+
+example : specialRegionSystem npcscOrgId .law .established = .negated ∧
+    specialRegionSystem npcOrgId .administrativeRegulation .established = .negated := by decide
 
 end CnLaw.Semantics.Constitution

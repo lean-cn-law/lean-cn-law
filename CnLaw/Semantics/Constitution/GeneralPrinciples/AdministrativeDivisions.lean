@@ -98,7 +98,7 @@ end History
        ⟨countyChildrenBinding.reading.source,.relatedProvision,"第三项。 "⟩] }, firstParagraphEdges⟩
 
 @[legal_model] def firstParagraphEdgesMapping : LegalModel.EnumerationMapping firstParagraphEdgesBinding :=
-  { entries := [("全国分为省、自治区、直辖市",firstLevelUnits.map (fun child => (none,child))),
+  { entries := [("中华人民共和国的行政区域划分如下：\n（一）全国分为省、自治区、直辖市",firstLevelUnits.map (fun child => (none,child))),
     ("省、自治区分为自治州、县、自治县、市",[Unit.province,.autonomousRegion].flatMap (fun parent =>
       provincialChildren.map (fun child => (some parent,child)))),
     ("县、自治县分为乡、民族乡、镇",[Unit.county,.autonomousCounty].flatMap (fun parent =>
@@ -181,6 +181,27 @@ def decodeFirstParagraph (text : String) : Option (List (Option Unit × Unit)) :
      supporting := [⟨provincialChildrenBinding.reading.source,.relatedProvision,"省、自治区。 "⟩,
       ⟨countyChildrenBinding.reading.source,.relatedProvision,"县、自治县。 "⟩] }, directSubdivision⟩
 
+/-- 第2款逐一表达父类、子类及已核实的划分关系。
+较大的市的资格是外部事实，不能由同为“市”而自动确定。 -/
+@[legal_model] def secondParagraphEdges : LegalModel (List (Unit × Unit × FactStatus)) :=
+  ⟨cityChildrenBinding.reading,
+    ([Unit.municipality,.city].flatMap fun parent => cityChildren.map fun child =>
+      (parent,child,directSubdivision parent child .established)) ++
+    (prefectureChildren.map fun child => (.autonomousPrefecture,child,directSubdivision .autonomousPrefecture child .established))⟩
+
+@[legal_model] def secondParagraphEdgesMapping : LegalModel.EnumerationMapping secondParagraphEdges :=
+  { entries := [("直辖市和较大的市分为区、县",[(.municipality,.municipalDistrict,.established),(.municipality,.county,.established),
+       (.city,.municipalDistrict,.established),(.city,.county,.established)]),
+      ("自治州分为县、自治县、市",[(.autonomousPrefecture,.county,.established),(.autonomousPrefecture,.autonomousCounty,.established),
+       (.autonomousPrefecture,.city,.established)])] }
+
+@[norm_projection] def secondParagraphEdgesProjection : LegalModel.EnumerationProjection secondParagraphEdges :=
+  { relation := .composition,actor := "直辖市和较大的市、自治州",prerequisites := []
+    decode := LegalModel.decodeCoveredClauses "。" secondParagraphEdgesMapping.decode,auditModelOmissions := true }
+
+example (larger : FactStatus) : directSubdivision .city .county larger = larger := by
+  cases larger <;> decide
+
 /-! ## 第30条第三款：民族自治地方 -/
 
 @[legal_model] def ethnicAutonomousAreas : List Unit := [.autonomousRegion,.autonomousPrefecture,.autonomousCounty]
@@ -192,7 +213,12 @@ def decodeFirstParagraph (text : String) : Option (List (Option Unit × Unit)) :
      scopeNote := "不否定民族乡依其他条文取得相应职权。" }, ethnicAutonomousAreas⟩
 
 @[legal_model] def ethnicAutonomousAreasMapping : LegalModel.EnumerationMapping ethnicAutonomousAreasBinding :=
-  { entries := [("自治区",[.autonomousRegion]),("自治州",[.autonomousPrefecture]),("自治县",[.autonomousCounty])] }
+  { entries := [("自治区、自治州、自治县都是民族自治地方",[.autonomousRegion,.autonomousPrefecture,.autonomousCounty])] }
+
+@[norm_projection] def ethnicAutonomousAreasProjection : LegalModel.EnumerationProjection ethnicAutonomousAreasBinding :=
+  { relation := .composition,actor := "自治区、自治州、自治县",prerequisites := []
+    decode := fun text => ethnicAutonomousAreasMapping.decode ("自治区、自治州、自治县" ++ text)
+    auditModelOmissions := true }
 
 /-! ## 第31条：特别行政区与普通行政区划的区别 -/
 
