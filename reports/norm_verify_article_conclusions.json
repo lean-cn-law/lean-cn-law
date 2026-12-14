@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "29eff9d074440e5bba2b26313f4da0d600612900",
-  "inputFingerprint": "bd40bc74f818173316b1bcdec0c528b07b03de49ece773ea4bb20abad04ba169",
+  "revision": "ff0d4e42d45acca485faffe1ff5b55b98c39fd64",
+  "inputFingerprint": "293d7ab08a8928c64104b27e7cf46ea5563f5df0972d557c0466f9c4cff93a7f",
   "selection": "discovered",
   "articles": [
     {
@@ -3508,101 +3508,19 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.Presidency"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 109,
-      "mapped": 70,
-      "extracted": 0,
+      "mapped": 109,
+      "extracted": 109,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 39,
-          "text": "中华人民共和国主席根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 39,
-          "text": "中华人民共和国主席根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定"
-        },
-        {
-          "start": 40,
-          "end": 44,
-          "text": "公布法律"
-        },
-        {
-          "start": 45,
-          "end": 52,
-          "text": "任免国务院总理"
-        },
-        {
-          "start": 53,
-          "end": 56,
-          "text": "副总理"
-        },
-        {
-          "start": 57,
-          "end": 61,
-          "text": "国务委员"
-        },
-        {
-          "start": 62,
-          "end": 66,
-          "text": "各部部长"
-        },
-        {
-          "start": 67,
-          "end": 73,
-          "text": "各委员会主任"
-        },
-        {
-          "start": 74,
-          "end": 77,
-          "text": "审计长"
-        },
-        {
-          "start": 78,
-          "end": 81,
-          "text": "秘书长"
-        },
-        {
-          "start": 82,
-          "end": 94,
-          "text": "授予国家的勋章和荣誉称号"
-        },
-        {
-          "start": 95,
-          "end": 100,
-          "text": "发布特赦令"
-        },
-        {
-          "start": 101,
-          "end": 109,
-          "text": "宣布进入紧急状态"
-        },
-        {
-          "start": 110,
-          "end": 116,
-          "text": "宣布战争状态"
-        },
-        {
-          "start": 117,
-          "end": 122,
-          "text": "发布动员令"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 7,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "中华人民共和国主席根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定，公布法律，任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长，授予国家的勋章和荣誉称号，发布特赦令，宣布进入紧急状态，宣布战争状态，发布动员令。"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -3615,66 +3533,19 @@
         "CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions",
         "CnLaw.Semantics.Constitution.StateInstitutions.Presidency"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 77,
-      "mapped": 50,
-      "extracted": 0,
+      "mapped": 77,
+      "extracted": 77,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 9,
-          "text": "中华人民共和国主席"
-        },
-        {
-          "start": 33,
-          "end": 51,
-          "text": "根据全国人民代表大会常务委员会的决定"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
       "definiteOmissions": [],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 18,
-          "text": "中华人民共和国主席代表中华人民共和国"
-        },
-        {
-          "start": 19,
-          "end": 25,
-          "text": "进行国事活动"
-        },
-        {
-          "start": 26,
-          "end": 32,
-          "text": "接受外国使节"
-        },
-        {
-          "start": 33,
-          "end": 51,
-          "text": "根据全国人民代表大会常务委员会的决定"
-        },
-        {
-          "start": 52,
-          "end": 63,
-          "text": "派遣和召回驻外全权代表"
-        },
-        {
-          "start": 64,
-          "end": 82,
-          "text": "批准和废除同外国缔结的条约和重要协定"
-        }
-      ],
+      "unverifiedSourceSpans": [],
       "normExtractionReview": [],
-      "mappedTermsPresentButUnchecked": 5,
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "中华人民共和国主席代表中华人民共和国，进行国事活动，接受外国使节；根据全国人民代表大会常务委员会的决定，派遣和召回驻外全权代表，批准和废除同外国缔结的条约和重要协定。"
-        }
-      ]
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -4556,7 +4427,7 @@
     }
   ],
   "summary": {
-    "covered": 65,
+    "covered": 67,
     "total": 23249,
     "observedConclusions": 96
   }
