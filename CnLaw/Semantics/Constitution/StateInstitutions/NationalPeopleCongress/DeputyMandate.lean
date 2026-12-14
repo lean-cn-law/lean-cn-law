@@ -110,6 +110,18 @@ example : dutyApplies .observeConstitutionAndLaw .established .undetermined = .e
     dutyApplies .assistImplementation .established .undetermined = .undetermined := by decide
 
 
+/-- 穷尽代表身份与活动事实的三个状态及所有本条义务。
+活动限定只约束协助实施；遵法、保密和第二款义务不因活动场合未知而消失。
+身份否定或待定仍按原状态传播，不以义务文字代替个案身份核实。 -/
+example : ∀ (d : Duty) (deputy activity : FactStatus),
+    dutyApplies d deputy activity =
+      match d with
+      | .assistImplementation => deputy.and activity
+      | .observeConstitutionAndLaw | .preserveStateSecrets | .contactElectingUnit |
+        .contactPeople | .hearViewsAndRequests | .conveyViewsAndRequests | .striveToServe => deputy := by
+  intro d deputy activity
+  cases d <;> cases deputy <;> cases activity <;> decide
+
 /-! ## 第77条：原选举单位监督及依法罢免 -/
 
 /-- 原选举单位监督以代表身份和由本单位选出的事实为前提；不从所在地域或现居地推知原选举单位。 -/
