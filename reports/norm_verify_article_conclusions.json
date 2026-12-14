@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "2ddcc66a8e3d356dffc2a5688833e7382db5ef1f",
-  "inputFingerprint": "c21d8d4470a1fe1cc2a599204c6a0a4aa49243f8d33e76f00ffb95825662ed17",
+  "revision": "47fde7f8e5a20a277680f80f020e386af38ec514",
+  "inputFingerprint": "970086b0f9a63c7d0529718c6ef40412e341480c78cb116943491f0b2f1472c8",
   "selection": "discovered",
   "articles": [
     {
@@ -427,113 +427,17 @@
       "owners": [
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"
       ],
-      "status": "partial",
+      "status": "complete",
       "material": 144,
-      "mapped": 20,
-      "extracted": 0,
+      "mapped": 144,
+      "extracted": 144,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 20,
-          "end": 23,
-          "text": "由主任"
-        },
-        {
-          "start": 24,
-          "end": 38,
-          "text": "副主任若干人和委员若干人组成"
-        },
-        {
-          "start": 39,
-          "end": 55,
-          "text": "对本级人民代表大会负责并报告工作"
-        },
-        {
-          "start": 57,
-          "end": 97,
-          "text": "县级以上的地方各级人民代表大会选举并有权罢免本级人民代表大会常务委员会的组成人员"
-        },
-        {
-          "start": 99,
-          "end": 134,
-          "text": "县级以上的地方各级人民代表大会常务委员会的组成人员不得担任国家行政机关"
-        },
-        {
-          "start": 135,
-          "end": 139,
-          "text": "监察机关"
-        },
-        {
-          "start": 140,
-          "end": 152,
-          "text": "审判机关和检察机关的职务"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "2",
-          "quote": "县级以上的地方各级人民代表大会选举并有权罢免本级人民代表大会常务委员会的组成人员。",
-          "reason": "whole actual record lacks mapped material"
-        },
-        {
-          "path": "3",
-          "quote": "县级以上的地方各级人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
-      "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 23,
-          "text": "县级以上的地方各级人民代表大会常务委员会由主任"
-        },
-        {
-          "start": 24,
-          "end": 38,
-          "text": "副主任若干人和委员若干人组成"
-        },
-        {
-          "start": 39,
-          "end": 55,
-          "text": "对本级人民代表大会负责并报告工作"
-        },
-        {
-          "start": 57,
-          "end": 97,
-          "text": "县级以上的地方各级人民代表大会选举并有权罢免本级人民代表大会常务委员会的组成人员"
-        },
-        {
-          "start": 99,
-          "end": 134,
-          "text": "县级以上的地方各级人民代表大会常务委员会的组成人员不得担任国家行政机关"
-        },
-        {
-          "start": 135,
-          "end": 139,
-          "text": "监察机关"
-        },
-        {
-          "start": 140,
-          "end": 152,
-          "text": "审判机关和检察机关的职务"
-        }
-      ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。"
-        },
-        {
-          "path": "2",
-          "quote": "县级以上的地方各级人民代表大会选举并有权罢免本级人民代表大会常务委员会的组成人员。"
-        },
-        {
-          "path": "3",
-          "quote": "县级以上的地方各级人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。"
-        }
-      ]
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -659,62 +563,21 @@
       ],
       "status": "partial",
       "material": 59,
-      "mapped": 8,
-      "extracted": 0,
+      "mapped": 59,
+      "extracted": 42,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 19,
-          "text": "县级以上的地方各级人民政府设立审计机关"
-        },
-        {
-          "start": 28,
-          "end": 43,
-          "text": "依照法律规定独立行使审计监督权"
-        },
-        {
-          "start": 44,
-          "end": 61,
-          "text": "对本级人民政府和上一级审计机关负责"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "县级以上的地方各级人民政府设立审计机关。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 19,
-          "text": "县级以上的地方各级人民政府设立审计机关"
-        },
-        {
-          "start": 20,
-          "end": 43,
-          "text": "地方各级审计机关依照法律规定独立行使审计监督权"
-        },
         {
           "start": 44,
           "end": 61,
           "text": "对本级人民政府和上一级审计机关负责"
         }
       ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "县级以上的地方各级人民政府设立审计机关。"
-        },
-        {
-          "path": "1",
-          "quote": "地方各级审计机关依照法律规定独立行使审计监督权，对本级人民政府和上一级审计机关负责。"
-        }
-      ]
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -1314,58 +1177,21 @@
       ],
       "status": "partial",
       "material": 52,
-      "mapped": 0,
-      "extracted": 0,
+      "mapped": 52,
+      "extracted": 36,
       "readableRecords": true,
-      "unmappedSourceSpans": [
-        {
-          "start": 0,
-          "end": 19,
-          "text": "民族自治地方的自治机关在执行职务的时候"
-        },
-        {
-          "start": 20,
-          "end": 36,
-          "text": "依照本民族自治地方自治条例的规定"
-        },
-        {
-          "start": 37,
-          "end": 54,
-          "text": "使用当地通用的一种或者几种语言文字"
-        }
-      ],
+      "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
       "unresolvedMappingLocation": false,
-      "definiteOmissions": [
-        {
-          "path": "1",
-          "quote": "民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。",
-          "reason": "whole actual record lacks mapped material"
-        }
-      ],
+      "definiteOmissions": [],
       "unverifiedSourceSpans": [
-        {
-          "start": 0,
-          "end": 19,
-          "text": "民族自治地方的自治机关在执行职务的时候"
-        },
         {
           "start": 20,
           "end": 36,
           "text": "依照本民族自治地方自治条例的规定"
-        },
-        {
-          "start": 37,
-          "end": 54,
-          "text": "使用当地通用的一种或者几种语言文字"
         }
       ],
-      "uncheckedRecords": [
-        {
-          "path": "1",
-          "quote": "民族自治地方的自治机关在执行职务的时候，依照本民族自治地方自治条例的规定，使用当地通用的一种或者几种语言文字。"
-        }
-      ]
+      "uncheckedRecords": []
     },
     {
       "law": "cn_01_001",
@@ -5679,7 +5505,7 @@
     }
   ],
   "summary": {
-    "covered": 53,
+    "covered": 54,
     "total": 23249,
     "observedConclusions": 96
   }
