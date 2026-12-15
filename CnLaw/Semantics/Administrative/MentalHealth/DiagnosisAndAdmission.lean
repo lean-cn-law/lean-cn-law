@@ -621,24 +621,24 @@ theorem homeCareBreach_iff (h : HomeCare) :
   toQualifiedInstitution : FactStatus
   deriving DecidableEq, Repr
 
-/-- 第32条第1款的再次诊断请求权触发。 -/
+/-- 第32条第1款的再次诊断请求权触发；是否已经提出要求不影响请求权本身的成立。 -/
 @[legal_model] def rediagnosisTrigger (r : RediagnosisRequest) : FactStatus :=
-  .all [r.item2Situation, r.objection, r.requested]
+  .all [r.item2Situation, r.objection]
 
 /-- 三日期限按已过日数比较，三日含本数；不自行推定起算日。 -/
 @[legal_model] def rediagnosisWithinDays (n : Nat) : FactStatus :=
   FactStatus.ofBool (decide (n ≤ 3))
 
-/-- 第32条第2款第一句：请求权、三日内、向合格机构提出三者齐备。 -/
+/-- 第32条第2款第一句：在请求权基础上，已经提出、三日内、向合格机构提出三者齐备。 -/
 @[legal_model] def rediagnosisRequestOk (r : RediagnosisRequest) : FactStatus :=
-  .all [rediagnosisTrigger r, rediagnosisWithinDays r.daysElapsed, r.toQualifiedInstitution]
+  .all [rediagnosisTrigger r, r.requested, rediagnosisWithinDays r.daysElapsed, r.toQualifiedInstitution]
 
 @[legal_model] def rediagnosisRightRule : LegalModel (RediagnosisRequest → FactStatus) :=
   ⟨{ source := art32p1
      methods := [.literal]
-     conclusion := "第30条第2款第2项情形下，患者或监护人有异议并不同意住院时，可以要求再次诊断和鉴定。"
-     scopeNote := "仅核再次诊断请求权的触发；不判断异议是否合理，也不将‘可以要求’当作自动启动鉴定的义务。"
-     externalFacts := ["第2项情形、异议与不同意住院、提出要求的事实。"] },
+     conclusion := "第30条第2款第2项情形下，患者或监护人有异议并不同意住院时，可以要求再次诊断和鉴定；请求权本身不以已经提出请求为前提。"
+     scopeNote := "仅核再次诊断请求权的触发；是否已经提出要求、三日期限与受理机构在第二款程序中核对，不判断异议是否合理，也不将‘可以要求’当作自动启动鉴定的义务。"
+     externalFacts := ["第2项情形、异议与不同意住院的事实；是否提出请求另于第二款程序中核定。"] },
    rediagnosisTrigger⟩
 
 @[legal_model] def rediagnosisTimingRule : LegalModel (RediagnosisRequest → FactStatus) :=
@@ -652,9 +652,16 @@ theorem homeCareBreach_iff (h : HomeCare) :
 
 theorem rediagnosisTrigger_iff (r : RediagnosisRequest) :
     rediagnosisRightRule.expected r = .established ↔
-      r.item2Situation = .established ∧ r.objection = .established ∧
-        r.requested = .established := by
+      r.item2Situation = .established ∧ r.objection = .established := by
   simp [rediagnosisRightRule, rediagnosisTrigger, FactStatus.all_eq_established_iff]
+
+/-- 尚未行使请求权的患者或监护人仍享有第32条第1款的再次诊断请求权。 -/
+theorem rediagnosis_right_before_request (r : RediagnosisRequest)
+    (hitem : r.item2Situation = .established) (hobj : r.objection = .established)
+    (_hreq : r.requested = .negated) :
+    rediagnosisRightRule.expected r = .established := by
+  simp [rediagnosisRightRule, rediagnosisTrigger, hitem, hobj,
+    FactStatus.all_eq_established_iff]
 
 theorem rediagnosisRequestOk_iff (r : RediagnosisRequest) :
     rediagnosisTimingRule.expected r = .established ↔
@@ -726,6 +733,10 @@ theorem rediagnosisPanel_boundary :
   appraisers : Nat
   /-- 均具有该鉴定事项执业资格。 -/
   qualifiedForMatter : FactStatus
+  /-- 指定的鉴定人属于接受委托的鉴定机构。 -/
+  belongToEntrustedInstitution : FactStatus
+  /-- 二名以上鉴定人共同进行鉴定。 -/
+  jointAppraisal : FactStatus
   /-- 已及时出具鉴定报告。 -/
   reportIssued : FactStatus
   /-- 医疗机构已公示经公告的鉴定机构名单和联系方式。 -/
@@ -738,21 +749,23 @@ theorem rediagnosisPanel_boundary :
 
 @[legal_model] def appraisalPanelOk (a : AppraisalPanel) : FactStatus :=
   .all [a.institutionEntrusted, appraisalCount a.appraisers, a.qualifiedForMatter,
-    a.reportIssued, a.listPublished]
+    a.belongToEntrustedInstitution, a.jointAppraisal, a.reportIssued, a.listPublished]
 
 @[legal_model] def appraisalPanelRule : LegalModel (AppraisalPanel → FactStatus) :=
   ⟨{ source := art32p3
      methods := [.literal]
-     conclusion := "对再次诊断结论有异议可自主委托有资质鉴定机构；机构须公示名单和联系方式；受委托机构指定二名以上有该事项执业资格的鉴定人共同鉴定并及时出报告。"
-     scopeNote := "仅核第32条第3款的委托、公示、人数与报告要件；不判断鉴定技术方法或报告实质正确性。"
-     assumptions := ["鉴定人按不少于二名；公示内容与委托资质由外部事实核定。"]
-     externalFacts := ["委托事实、鉴定机构资质、公示情况、鉴定人人数及资格、报告出具事实。"] },
+     conclusion := "对再次诊断结论有异议可自主委托有资质鉴定机构；机构须公示名单和联系方式；受委托机构指定本机构二名以上有该事项执业资格的鉴定人共同鉴定并及时出报告。"
+     scopeNote := "仅核第32条第3款的委托、公示、人数与资格、鉴定人属于受托机构、共同鉴定与报告要件；不判断鉴定技术方法或报告实质正确性。"
+     assumptions := ["鉴定人按不少于二名；鉴定人属于受托机构与共同鉴定分别作为独立外部事实核定，不能由人数与资格推出。"]
+     externalFacts := ["委托事实、鉴定机构资质、公示情况、鉴定人人数及资格、鉴定人是否属于受托机构、是否共同鉴定、报告出具事实。"] },
    appraisalPanelOk⟩
 
 theorem appraisalPanelOk_iff (a : AppraisalPanel) :
     appraisalPanelRule.expected a = .established ↔
       a.institutionEntrusted = .established ∧ 2 ≤ a.appraisers ∧
-        a.qualifiedForMatter = .established ∧ a.reportIssued = .established ∧
+        a.qualifiedForMatter = .established ∧
+        a.belongToEntrustedInstitution = .established ∧
+        a.jointAppraisal = .established ∧ a.reportIssued = .established ∧
         a.listPublished = .established := by
   simp [appraisalPanelRule, appraisalPanelOk, appraisalCount,
     FactStatus.all_eq_established_iff, ofBool_eq_established_iff]
@@ -761,6 +774,15 @@ theorem appraisalPanelOk_iff (a : AppraisalPanel) :
 theorem appraisalPanel_boundary :
     appraisalCount 2 = .established ∧
     appraisalCount 1 = .negated := by decide
+
+/-- 人数与资格满足但缺少受托机构归属或共同鉴定事实时，第32条第3款要求不成立。 -/
+theorem appraisalPanel_joint_and_belong_required :
+    appraisalPanelOk
+      ⟨.established, 2, .established, .established, .negated,
+        .established, .established⟩ = .negated ∧
+    appraisalPanelOk
+      ⟨.established, 2, .established, .negated, .established,
+        .established, .established⟩ = .negated := by decide
 
 /-! ## 第33条：鉴定人面见询问、机构配合与回避 -/
 
@@ -1343,6 +1365,7 @@ theorem punishment_not_excused_by_permission :
     protectivePermitted p = .established ∧ unlawfulPunishment p = .established ∧
       unlawfulMeasure p = .negated := by decide
 
+
 /-! ## 第74条：拒绝诊断与未及时检查评估的责任衔接 -/
 
 @[legal_source] def art74 : LawSource.SourceText where
@@ -1417,26 +1440,47 @@ theorem suspension74_boundary :
 @[legal_model] def suspension75Range (months : Nat) : FactStatus :=
   FactStatus.ofBool (decide (6 ≤ months ∧ months ≤ 12))
 
-/-- 第75条第1款第1项违法实施保护性医疗措施（接第40条）与暂停执业期限区间一并核验。 -/
+/-- 第75条第1款第1项“违反本法规定实施约束、隔离等保护性医疗措施”的违法基础：
+同时接入第40条第1款违法实施与第40条第2款禁止的惩罚性利用，不以第1款许可排除第2款禁止。 -/
+@[legal_model] def liability75Basis (p : ProtectiveMeasure) : FactStatus :=
+  (unlawfulMeasure p).or (unlawfulPunishment p)
+
+/-- 第75条第1款第1项违法实施保护性医疗措施（接第40条两款）与暂停执业期限区间一并核验。 -/
 @[legal_model] def liability75 (p : ProtectiveMeasure) (months : Nat) : FactStatus :=
-  (unlawfulMeasure p).and (suspension75Range months)
+  (liability75Basis p).and (suspension75Range months)
 
 @[legal_model] def liability75Rule : LegalModel (ProtectiveMeasure → Nat → FactStatus) :=
   ⟨{ source := art75
      methods := [.literal, .systematic]
      supporting := [⟨art40p1, .relatedProvision, "第75条第1款第1项援引‘违反本法规定实施约束、隔离等保护性医疗措施’，前提见第40条。"⟩,
        ⟨art40p2, .relatedProvision, "以惩罚为目的利用约束、隔离措施另受第40条第2款禁止。"⟩]
-     conclusion := "违反本法规定实施约束、隔离等保护性医疗措施的，卫生行政部门责令改正并对责任人员处分；对有关医务人员暂停六个月以上一年以下执业活动，六月和十二月含本数。"
+     conclusion := "违反本法规定实施约束、隔离等保护性医疗措施的，卫生行政部门责令改正并对责任人员处分；对有关医务人员暂停六个月以上一年以下执业活动，六月和十二月含本数。第40条第1款违法实施与第40条第2款以惩罚为目的利用措施均进入本项违法性判断。"
      scopeNote := "仅核第75条第1款第1项违法性与暂停执业月数区间；处分种类、吊销、情节严重及其他各项不在本模型范围。"
-     assumptions := ["一年按十二个月比较；不将其他条文的暂停期限混入本条。"]
-     externalFacts := ["是否存在第40条意义上的违法实施保护性医疗措施、拟暂停执业的整月数。"] },
+     assumptions := ["一年按十二个月比较；不将其他条文的暂停期限混入本条；第40条第2款惩罚性利用按文义纳入第75条第1款第1项“违反本法规定实施”，该解释边界待法学复核。"]
+     externalFacts := ["是否存在第40条第1款违法实施或第40条第2款禁止的惩罚性利用、拟暂停执业的整月数。"] },
    liability75⟩
 
+/-- 使用与 `punishment_not_excused_by_permission` 相同的输入，第40条第2款惩罚性
+利用成立时第75条第1款第1项处罚衔接亦成立；不因第40条第1款许可前提具备而排除。 -/
+theorem punishment_enters_liability75 :
+    let p : ProtectiveMeasure :=
+      ⟨.established, .established, .negated, .negated, .established,
+        .established, .established, .established, .established⟩
+    unlawfulPunishment p = .established ∧
+    liability75Rule.expected p 6 = .established := by decide
+
+theorem liability75Basis_iff (p : ProtectiveMeasure) :
+    liability75Basis p = .established ↔
+      unlawfulMeasure p = .established ∨ unlawfulPunishment p = .established := by
+  simp [liability75Basis, or_eq_established]
+
+/-- 第75条责任完全不取决于第40条许可是否具备的违法基础，且同时覆盖惩罚性利用。 -/
 theorem liability75_iff (p : ProtectiveMeasure) (m : Nat) :
     liability75Rule.expected p m = .established ↔
-      protectiveViolationRule.expected p = .established ∧ 6 ≤ m ∧ m ≤ 12 := by
-  simp [liability75Rule, liability75, suspension75Range, protectiveViolationRule,
-    FactStatus.and_eq_established_iff, ofBool_eq_established_iff]
+      (unlawfulMeasure p = .established ∨ unlawfulPunishment p = .established) ∧
+        6 ≤ m ∧ m ≤ 12 := by
+  simp [liability75Rule, liability75, liability75Basis, suspension75Range,
+    FactStatus.and_eq_established_iff, or_eq_established, ofBool_eq_established_iff]
 
 theorem suspension75_boundary :
     suspension75Range 6 = .established ∧
@@ -1455,7 +1499,7 @@ theorem protection_to_liability75_bridge :
     liability75Rule.expected p 5 = .negated ∧
     liability75Rule.expected p 13 = .negated := by decide
 
-/-- 合成对照：未实施措施、合法实施措施均不构成违法衔接；实施措施但违反实施程序时才落入第75条区间。 -/
+/-- 合成对照：未实施措施、合法且非惩罚实施均不构成违法衔接；实施措施但违反实施程序时才落入第75条区间。 -/
 theorem liability75_boundaries :
     let p : ProtectiveMeasure :=
       ⟨.established, .established, .negated, .negated, .established,
@@ -1463,5 +1507,16 @@ theorem liability75_boundaries :
     liability75Rule.expected p 6 = .negated ∧
     liability75Rule.expected ({ p with measureUsed := .established }) 6 = .negated ∧
     liability75Rule.expected ({ p with measureUsed := .established, followedStandards := .negated }) 6 = .established := by decide
+
+/-- 第40条第2款路径的三种状态：惩罚目的成立时落入第75条处罚衔接；未核定时保留未定；
+未实施措施时即使目的成立也不构成违法实施。 -/
+theorem liability75_punishment_cases :
+    let p : ProtectiveMeasure :=
+      ⟨.established, .established, .negated, .negated, .established,
+        .established, .established, .established, .negated⟩
+    unlawfulMeasure p = .negated ∧
+    liability75Rule.expected { p with punishmentPurpose := .established } 6 = .established ∧
+    liability75Rule.expected { p with punishmentPurpose := .undetermined } 6 = .undetermined ∧
+    liability75Rule.expected { p with measureUsed := .negated, punishmentPurpose := .established } 6 = .negated := by decide
 
 end CnLaw.Semantics.MentalHealth.Diagnosis

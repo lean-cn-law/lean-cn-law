@@ -123,6 +123,12 @@
     "law_id": "cn_04_059",
     "article": "32",
     "module": "CnLaw.Semantics.Administrative.MentalHealth.DiagnosisAndAdmission",
+    "theorem": "CnLaw.Semantics.MentalHealth.Diagnosis.rediagnosis_right_before_request"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.DiagnosisAndAdmission",
     "theorem": "CnLaw.Semantics.MentalHealth.Diagnosis.rediagnosisRequestOk_iff"
   },
   {
@@ -154,6 +160,12 @@
     "article": "32",
     "module": "CnLaw.Semantics.Administrative.MentalHealth.DiagnosisAndAdmission",
     "theorem": "CnLaw.Semantics.MentalHealth.Diagnosis.appraisalPanel_boundary"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.DiagnosisAndAdmission",
+    "theorem": "CnLaw.Semantics.MentalHealth.Diagnosis.appraisalPanel_joint_and_belong_required"
   },
   {
     "law_id": "cn_04_059",
@@ -303,6 +315,18 @@
     "law_id": "cn_04_059",
     "article": "75",
     "module": "CnLaw.Semantics.Administrative.MentalHealth.DiagnosisAndAdmission",
+    "theorem": "CnLaw.Semantics.MentalHealth.Diagnosis.punishment_enters_liability75"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.DiagnosisAndAdmission",
+    "theorem": "CnLaw.Semantics.MentalHealth.Diagnosis.liability75Basis_iff"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.DiagnosisAndAdmission",
     "theorem": "CnLaw.Semantics.MentalHealth.Diagnosis.suspension75_boundary"
   },
   {
@@ -316,5 +340,11 @@
     "article": "75",
     "module": "CnLaw.Semantics.Administrative.MentalHealth.DiagnosisAndAdmission",
     "theorem": "CnLaw.Semantics.MentalHealth.Diagnosis.liability75_boundaries"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.DiagnosisAndAdmission",
+    "theorem": "CnLaw.Semantics.MentalHealth.Diagnosis.liability75_punishment_cases"
   }
 ]
