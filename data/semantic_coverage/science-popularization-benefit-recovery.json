@@ -9,6 +9,12 @@
     "law_id": "cn_06_017",
     "article": "55",
     "module": "CnLaw.Semantics.Social.Science.BenefitRecovery",
+    "theorem": "CnLaw.Semantics.ScienceBenefitRecovery.violation55_iff"
+  },
+  {
+    "law_id": "cn_06_017",
+    "article": "55",
+    "module": "CnLaw.Semantics.Social.Science.BenefitRecovery",
     "theorem": "CnLaw.Semantics.ScienceBenefitRecovery.response55_spec"
   },
   {

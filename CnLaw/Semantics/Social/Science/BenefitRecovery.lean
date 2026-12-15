@@ -8,53 +8,41 @@ import CnLaw.Kernel.Organization
 官方来源：国家法律法规数据库 https://flk.npc.gov.cn/（核对日期 2026-12-15）。
 
 依次核验：
-- 第49条第2款与第50条：科普优惠包括捐赠财产用于科普事业、投资建设科普
-  场馆设施两类优惠，以及依法实行税收优惠；
-- 第55条：对骗取科普优惠政策支持的行为，主管部门责令限期退还相关款物，
-  对责任人员给予处分；情节严重的，禁止一定期限内申请科普优惠政策支持；
-- 第57条：骗取表彰、奖励的，撤销荣誉、收回奖章证书、追回奖金等物质奖励
-  并依法处分，作为对照条款。
+- 第49条与第50条：科普优惠包括捐赠财产用于科普事业、投资建设科普场馆
+  设施两类优惠，以及依法实行税收优惠；
+- 第55条：违反本法规定，克扣、截留、挪用科普款物或者骗取科普优惠政策
+  支持的，主管部门责令限期退还相关款物，对责任人员给予处分；情节严重的，
+  禁止一定期限内申请科普优惠政策支持；
+- 第57条：骗取科普表彰、奖励的，撤销荣誉、收回奖章证书、追回奖金等物质
+  奖励并依法处分，作为对照条款。
 
 建模边界：
-- 任务提供的第55、57条骨架文本仅列责任后果句，未含触发前述各款的具体
-  违法情形列举；模型以“依法认定骗取科普优惠政策支持/表彰奖励”为外部
-  核定事实，不补造缺失的条文文字。
-- “相关款物”的范围存在多种候选解释：仅已取得款物、扩张计入骗取的税收
-  减免、或进一步覆盖资格与用地等非款物优惠。三项候选均标 `unverified`，
-  不进入现行规则集，不擅自认定立法瑕疵、解释空白或有意留白。
+- 第49、55、57条引文已按官方现行文本补齐触发情形，不再只录后果句。
+- 第55条触发行为与“相关款物”退还范围分别建模；“相关款物”的范围存在
+  多种候选解释：仅已取得款物、扩张计入骗取的税收减免、或进一步覆盖资格
+  与用地等非款物优惠。三项候选均标 `unverified`，不进入现行规则集，不
+  擅自认定立法瑕疵、解释空白或有意留白。
 - “情节严重”与“一定期限”保持外部核定，不自行设置金额、期限阈值。
 -/
 
 namespace CnLaw.Semantics.ScienceBenefitRecovery
 open CnLaw CnLaw.Organization
 
-@[legal_source] def art49p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_017", "2024-12-25", 49, "2"⟩
-  quotation := "对捐赠财产用于科普事业或者投资建设科普场馆、设施的，依法给予优惠。"
+@[legal_source] def art49 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_017", "2024-12-25", 49, "1"⟩
+  quotation := "国家鼓励境内外的组织和个人依法捐赠财产资助科普事业；对捐赠财产用于科普事业或者投资建设科普场馆、设施的，依法给予优惠。 科普组织开展科普活动、兴办科普事业，可以依法获得资助和捐赠。"
 
 @[legal_source] def art50p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_06_017", "2024-12-25", 50, "1"⟩
   quotation := "国家依法对科普事业实行税收优惠。"
 
-@[legal_source] def art55p1 : LawSource.SourceText where
+@[legal_source] def art55 : LawSource.SourceText where
   provision := ⟨.registered "cn_06_017", "2024-12-25", 55, "1"⟩
-  quotation := "由有关主管部门责令限期退还相关款物"
+  quotation := "违反本法规定，克扣、截留、挪用科普款物或者骗取科普优惠政策支持的，由有关主管部门责令限期退还相关款物；对负有责任的领导人员和直接责任人员依法给予处分；情节严重的，禁止一定期限内申请科普优惠政策支持。"
 
-@[legal_source] def art55p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_017", "2024-12-25", 55, "2"⟩
-  quotation := "对负有责任的领导人员和直接责任人员依法给予处分"
-
-@[legal_source] def art55p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_017", "2024-12-25", 55, "3"⟩
-  quotation := "情节严重的，禁止一定期限内申请科普优惠政策支持。"
-
-@[legal_source] def art57p1 : LawSource.SourceText where
+@[legal_source] def art57 : LawSource.SourceText where
   provision := ⟨.registered "cn_06_017", "2024-12-25", 57, "1"⟩
-  quotation := "由授予表彰、奖励的部门或者单位撤销其所获荣誉，收回奖章、证书，追回其所获奖金等物质奖励"
-
-@[legal_source] def art57p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_017", "2024-12-25", 57, "2"⟩
-  quotation := "并由其所在单位或者有关部门依法给予处分。"
+  quotation := "骗取科普表彰、奖励的，由授予表彰、奖励的部门或者单位撤销其所获荣誉，收回奖章、证书，追回其所获奖金等物质奖励，并由其所在单位或者有关部门依法给予处分。"
 
 /-- 第49条第2款、第50条“优惠”所对应的三类法定情形。 -/
 @[legal_model] structure PreferenceFacts where
@@ -67,7 +55,7 @@ open CnLaw CnLaw.Organization
 
 @[legal_model] def preferenceModel : LegalModel (PreferenceFacts → Bool) :=
   LegalModel.mk
-    { source := art49p2
+    { source := art49
       methods := [.literal, .systematic]
       supporting := [⟨art50p1, .relatedProvision, "第50条另规定对科普事业依法实行税收优惠，与第49条第2款两类优惠并列构成科普优惠政策支持。"⟩]
       conclusion := "捐赠财产用于科普事业、投资建设科普场馆设施和依法税收优惠三类情形均落入科普优惠政策支持外延。"
@@ -84,6 +72,9 @@ theorem preferenceSupport_iff (p : PreferenceFacts) :
 
 /-- 第55条骗取科普优惠政策支持的事实与严重程度。 -/
 @[legal_model] structure Fraud55 where
+  withheld : FactStatus
+  intercepted : FactStatus
+  misappropriated : FactStatus
   obtainedByFraud : FactStatus
   serious : FactStatus
   cashFen : Nat
@@ -98,7 +89,7 @@ theorem preferenceSupport_iff (p : PreferenceFacts) :
   banApplication : FactStatus
 
 @[legal_model] def violation55 (f : Fraud55) : FactStatus :=
-  f.obtainedByFraud
+  ((f.withheld.or f.intercepted).or f.misappropriated).or f.obtainedByFraud
 
 @[legal_model] def response55 (f : Fraud55) : Response55 :=
   let v := violation55 f
@@ -108,28 +99,39 @@ theorem preferenceSupport_iff (p : PreferenceFacts) :
 
 @[legal_model] def recovery55Model : LegalModel (Fraud55 → Response55) :=
   LegalModel.mk
-    { source := art55p1
+    { source := art55
       methods := [.literal, .systematic]
-      supporting := [⟨art55p2, .relatedProvision, "同条第二款对负有责任的领导人员和直接责任人员规定处分。"⟩,
-        ⟨art55p3, .relatedProvision, "同条第三款规定情节严重的禁止一定期限内申请科普优惠政策支持。"⟩]
-      conclusion := "骗取科普优惠政策支持时，责令限期退还相关款物与处分同时触发；情节严重时另触发一定期限内禁止申请科普优惠政策支持。"
-      scopeNote := "仅核对第55条法定后果的触发条件；不决定“一定期限”长度，不判断是否已退还或已处分，也不将未列明的撤销资格直接补入本条。"
-      assumptions := ["第55条触发前提以依法认定骗取科普优惠政策支持为外部事实；不补造任务文本未列明的违法情形。"]
-      externalFacts := ["骗取科普优惠政策支持行为的成立与情节严重程度。"] }
+      conclusion := "违反第55条，克扣、截留、挪用科普款物或者骗取科普优惠政策支持的，责令限期退还相关款物与处分同时触发；情节严重时另触发一定期限内禁止申请科普优惠政策支持。"
+      scopeNote := "仅核对第55条法定行为与后果的触发条件；不决定“一定期限”长度，不判断是否已退还或已处分，也不将未列明的撤销资格直接补入本条。"
+      assumptions := ["克扣、截留、挪用或骗取行为及情节严重程度由外部核定；不自行扩张第55条行为类型。"]
+      externalFacts := ["克扣、截留、挪用科普款物或骗取科普优惠政策支持行为是否成立及情节严重程度。"] }
     response55
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+第55条触发行为为克扣、截留、挪用科普款物或者骗取科普优惠政策支持，任一成立即可。 -/
+theorem violation55_iff (f : Fraud55) :
+    violation55 f = .established ↔
+      f.withheld = .established ∨ f.intercepted = .established ∨
+      f.misappropriated = .established ∨ f.obtainedByFraud = .established := by
+  have hOr : ∀ a b : FactStatus,
+      a.or b = .established ↔ a = .established ∨ b = .established := by
+    intro a b
+    cases a <;> cases b <;> decide
+  simp only [violation55, hOr]
+  grind
 
 /-- 防误报；不作为缺陷入库；待法学复核。
 退还、处分与严重程度下的禁申分别核对；情节严重不改变退还或处分本身。 -/
 theorem response55_spec (f : Fraud55) :
-    (response55 f).returnOrder = .established ↔ f.obtainedByFraud = .established := by
-  simp [response55, violation55]
+    (response55 f).returnOrder = .established ↔ violation55 f = .established := by
+  simp [response55]
 
 /-- 防误报；不作为缺陷入库；待法学复核。
 禁申后果恰好要求行为成立且情节严重。 -/
 theorem response55_ban_iff (f : Fraud55) :
     (response55 f).banApplication = .established ↔
-      f.obtainedByFraud = .established ∧ f.serious = .established := by
-  simp [response55, violation55, FactStatus.and_eq_established_iff]
+      violation55 f = .established ∧ f.serious = .established := by
+  simp [response55, FactStatus.and_eq_established_iff]
 
 /-- 按字面“相关款物”能指认的退还对象：现金或实物，不含税收减免与
 资格、用地等非款物优惠。 -/
@@ -138,7 +140,7 @@ theorem response55_ban_iff (f : Fraud55) :
 
 @[legal_model] def literalReturnObjectModel : LegalModel (Fraud55 → Bool) :=
   LegalModel.mk
-    { source := art55p1
+    { source := art55
       methods := [.literal]
       conclusion := "第55条只写“退还相关款物”，字面可指认对象为已取得的现金和实物。"
       scopeNote := "仅刻画字面可指认对象，不判断税收减免额、撤销资格或用地支持能否由其他规范追回。"
@@ -148,11 +150,11 @@ theorem response55_ban_iff (f : Fraud55) :
 /-- 防误报；不作为缺陷入库；待法学复核。
 即使骗取行为成立且仅取得非款物型优惠，字面退还对象仍可能为空。 -/
 theorem literal_order_without_cash_goods (f : Fraud55)
-    (h : f.obtainedByFraud = .established) (hcash : f.cashFen = 0)
+    (h : violation55 f = .established) (hcash : f.cashFen = 0)
     (hgoods : f.goods = false) :
     (response55 f).returnOrder = .established ∧ locatableReturnObject f = false := by
   constructor
-  · simp [response55, violation55, h]
+  · simp [response55, h]
   · simp [locatableReturnObject, hcash, hgoods]
 
 /-- 防误报；不作为缺陷入库；待法学复核。
@@ -162,7 +164,7 @@ theorem severity_only_affects_ban (f : Fraud55) (s : FactStatus) :
     (response55 g).returnOrder = (response55 f).returnOrder ∧
     (response55 g).discipline = (response55 f).discipline ∧
     ((response55 g).banApplication = .established ↔
-      (response55 f).returnOrder = .established ∧ s = .established) := by
+      violation55 f = .established ∧ s = .established) := by
   simp [response55, violation55, FactStatus.and_eq_established_iff]
 
 /-- 第57条已获表彰、奖励的具体内容。荣誉本身与奖章、证书等非金钱利益分开。 -/
@@ -193,10 +195,9 @@ theorem severity_only_affects_ban (f : Fraud55) (s : FactStatus) :
 @[legal_model] def awardRecoveryModel :
     LegalModel (FactStatus → AwardItems → AwardRecovery) :=
   LegalModel.mk
-    { source := art57p1
+    { source := art57
       methods := [.literal, .systematic]
-      supporting := [⟨art57p2, .relatedProvision, "同条第二款规定所在单位或者有关部门依法给予处分。"⟩]
-      conclusion := "骗取表彰、奖励时，按实际所获内容撤销荣誉、收回奖章证书、追回奖金等物质奖励，并依法处分。"
+      conclusion := "骗取科普表彰、奖励的，由授予部门或者单位按实际所获内容撤销荣誉、收回奖章证书、追回奖金等物质奖励，并依法处分。"
       scopeNote := "仅核对表彰奖励骗取情形，不判断表彰奖励是否已被实际授予或撤销权归属争议。"
       externalFacts := ["骗取表彰、奖励行为成立及实际获得的荣誉、奖章、证书、奖金和其他物质奖励。"] }
     awardRecovery57
@@ -285,13 +286,13 @@ def qualificationOnlyCase : RecoveryCase :=
 @[legal_model] def recoveryReadingsModel :
     LegalModel (RecoveryCase → List (Interpretation.Candidate RecoveryCase)) :=
   LegalModel.mk
-    { source := art55p1
+    { source := art55
       methods := [.literal, .systematic]
-      supporting := [⟨art49p2, .relatedProvision, "第49条第2款不仅规定捐赠优惠，还规定投资建设科普场馆设施优惠。"⟩,
+      supporting := [⟨art49, .relatedProvision, "第49条既鼓励捐赠财产资助科普事业，也规定捐赠财产用于科普事业或投资建设科普场馆设施给予优惠。"⟩,
         ⟨art50p1, .relatedProvision, "第50条规定科普事业税收优惠，可能产生非款物型减免利益。"⟩]
-      conclusion := "“相关款物”对税收减免和资格、用地等非款物优惠的覆盖范围存在三项并列候选解释，均待法学复核。"
+      conclusion := "第55条克扣、截留、挪用科普款物或骗取科普优惠政策支持时，“相关款物”对税收减免和资格、用地等非款物优惠的覆盖范围存在三项并列候选解释，均待法学复核。"
       scopeNote := "三项候选均为未核验解释，均不进入现行规则集；本模型不选择任一作为现行结论，不认定规范空白或缺陷。"
-      externalFacts := ["具体骗取的科普优惠类型及其经济利益是否可换算为款物。"] }
+      externalFacts := ["具体违反第55条的行为类型、取得的科普优惠类型及其经济利益是否可换算为款物。"] }
     recoveryReadings
 
 /-- 防误报；不作为缺陷入库；待法学复核。
