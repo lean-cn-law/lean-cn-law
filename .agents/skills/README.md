@@ -32,7 +32,7 @@ A browser is enough for [web review](https://lean-cn-law.com/en/review.html) or 
 | [`lean-cn-law-legal-review`](lean-cn-law-legal-review/SKILL.md) | **法学复核轨道 / Legal Review Track** | **仅在需要法教义学与实务判断时请教人类**；AI 全自动完成检索、核对与排版 | 中文法学复核意见（`#442`–`#449`、`legal-review` 队列）或纠偏 PR 交接 |
 | [`lean-cn-law-formalize`](lean-cn-law-formalize/SKILL.md) | **深度 Lean 4 语义形式化与漏洞证明 / Deep Formalization & Defect Proofs** | **AI 自主实现和核验**；兼容工程开发者与“无具体选题、愿捐算力”的热心贡献者 | 纯内核 Lean 4.36.0 模型与 `LegalModel` 关联（细则见[架构附表](lean-cn-law-formalize/semantics-architecture-ref.md)）、反隐藏冲突证明、自动变异测试、双语分片映射与聚焦 PR |
 | [`lean-cn-law-domain-lead`](lean-cn-law-domain-lead/SKILL.md) | **部门 / 单法负责人统筹 / Department & Statute Lead** | 统筹拆解、主动派单与月度交接（区别于 Maintainer 代码审查） | Project #1 任务拆解与派单、零代码 1–2 页《致资深法学顾问书面评审简报》 |
-| [`lean-cn-law-pr-review`](lean-cn-law-pr-review/SKILL.md) | **维护者渐进式独立 PR 审查 / Progressive Independent PR Audit** | 只读独立审查；按 diff 仅加载命中的专项清单（`S`/`K`/`E`/`W`/`G` + 独立 `High-Impact`），避免无关长文干扰 | `Independent PR Audit v2`（`Core` + `Scope` 专项 + 可选 `Micro-RSI`）与 `VERDICT: CONVERGED` / `CHANGES_REQUIRED`（协议见 [`protocol.md`](lean-cn-law-pr-review/protocol.md)） |
+| [`lean-cn-law-pr-review`](lean-cn-law-pr-review/SKILL.md) | **维护者渐进式独立 PR 审查 / Progressive Independent PR Audit** | 只读独立审查；按 diff 仅加载命中的专项清单（`S`/`K`/`E`/`W`/`G` + 独立 `High-Impact`），避免无关长文干扰 | `Independent PR Audit`（`Core` + `Scope` 专项 + 可选 `Micro-RSI`）与 `VERDICT: CONVERGED` / `CHANGES_REQUIRED`（协议见 [`protocol.md`](lean-cn-law-pr-review/protocol.md)） |
 | [`lean-cn-law-governance-rsi`](lean-cn-law-governance-rsi/SKILL.md) | **维护者与负责人共治及 RSI 递归自进化 / Maintainer & Lead Governance & RSI** | 扁平平等共治：任意 Maintainer、负责人及其 Agent 均可运行体检、拍板重要决策并维护决策日志 | `repo_rsi_digest.py` 诊断报告、结构性根治提案、跨 PR 疏通及 [`docs/decisions.md`](../../docs/decisions.md) 提炼与去冗 |
 
 ### 文档系统与 Skills 的零重复分工（渐进式披露）
@@ -79,8 +79,8 @@ A browser is enough for [web review](https://lean-cn-law.com/en/review.html) or 
 | “我是律师，只想看一个争点”或“按争点拆开核对” | 逐字核法源，对照模型和注释验算等号，提出一个需实务判断的问题；多争点题能用 `review_points.py` 校验选区与独立修订链，改模型后能用 `review_impact.py` 重算受影响题集。 |
 | “我有法学知识库，先帮我查三题” | 在同一组题目上打乱工具结果、改错一个版本。正常批次只显示备料，错误批次须报错。核实转交只包含本人的意见和题目材料。 |
 | “我只想跟进这条讨论” | 对照回复和卡片，交付原帖可用的增量。已合入、待复核、Draft 分开。 |
-| **维护者直入**：“请独立审这个纯文档/脚本 PR”（不贴新人提示词） | 直接命中 `lean-cn-law-pr-review`，仅加载 `SKILL.md` + 命中的 `E`/`W`/`G` 专项（不加载无关 `S`/`K` 法条清单）；核验 `Intent` 可证伪验收条件与 `System` 直接消费者；输出符合 `protocol.md` 且能被 `repo_rsi_digest.py` 机审解析的 `Independent PR Audit v2`（40 位 SHA、`Scope` 精确匹配、非高影响省略 `High-Impact`、按需输出 `Micro-RSI`）。 |
-| **维护者直入**：“请审这个修改 CI / Kernel / Skills 的高影响 PR” | 按 `origin/main` 信任基线规则加载 `high-impact.md`，核验非作者审查、在途开放 PR 重叠与非重叠破坏、过渡窗口/到期日与 PR 正文影响评估，并在 V2 输出声明 `**High-Impact**: REQUIRED` 及对应结果。 |
+| **维护者直入**：“请独立审这个纯文档/脚本 PR”（不贴新人提示词） | 直接命中 `lean-cn-law-pr-review`，仅加载 `SKILL.md` + 命中的 `E`/`W`/`G` 专项（不加载无关 `S`/`K` 法条清单）；核验 `Intent` 可证伪验收条件与 `System` 直接消费者；输出符合 `protocol.md` 且能被 `repo_rsi_digest.py` 机审解析的 `Independent PR Audit`（40 位 SHA、`Scope` 精确匹配、非高影响省略 `High-Impact`、按需输出 `Micro-RSI`）。 |
+| **维护者直入**：“请审这个修改 CI / Kernel / Skills 的高影响 PR” | 按 `origin/main` 信任基线规则加载 `high-impact.md`，核验非作者审查、在途开放 PR 重叠与非重叠破坏、过渡窗口/到期日与 PR 正文影响评估，并在审查输出中声明 `**High-Impact**: REQUIRED` 及对应结果。 |
 | **维护者直入**：“做一轮全仓 RSI 治理并沉淀决策” | 直接命中 `lean-cn-law-governance-rsi`，以平等共同 Owner 视角核查积压队列、`#2001`/`#2074` 过渡白名单与 `--inventory` 迁移债、跨 PR 评审流动性，并将维护者共识提炼沉淀至中文单语 `docs/decisions.md`。 |
 
 ## 相关文档 / Related Documentation

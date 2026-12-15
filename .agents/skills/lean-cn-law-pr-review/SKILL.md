@@ -45,6 +45,6 @@ description: "对 lean-cn-law/lean-cn-law 的 Pull Request 执行只读独立审
 
 ## 五、输出协议与审查收尾
 
-- **格式化输出**：落笔前读取 [`protocol.md`](protocol.md)，严格按 `### Independent PR Audit v2 (\`<40-char HEAD SHA>\`)` 契约输出（与 `scripts/repo_rsi_digest.py` 机器解析同步）；未命中高影响时省略 `High-Impact` 两行。
+- **格式化输出**：落笔前读取 [`protocol.md`](protocol.md)，严格按 `### Independent PR Audit (\`<40-char HEAD SHA>\`)` 契约输出（与 `scripts/repo_rsi_digest.py` 机器解析同步）；未命中高影响时省略 `High-Impact` 两行。
 - **跨领域分歧**：超出单次审查范围的实质法学分歧建议加 `needs-legal-review`；跨组方向取舍建议加 `needs-owner-decision`（全体 Maintainer 与负责人共享决策队列），不越权替法学专家或人类维护团队拍板。
 - **面向审查者本人的对话收尾**（绝不写入公开 PR Review 正文）：完成审查后按需读取 [`../lean-cn-law-start/contributor-feedback-loop.md`](../lean-cn-law-start/contributor-feedback-loop.md) 阶段三。

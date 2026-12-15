@@ -237,7 +237,7 @@ class ReviewEvidenceTests(unittest.TestCase):
                 self.assertFalse(rsi._review_metadata(node)["independent_converged_head"])
 
 
-AUDIT_V2 = f"""### Independent PR Audit v2 (`{HEAD}`)
+AUDIT_V2 = f"""### Independent PR Audit (`{HEAD}`)
 
 **Scope**: E, G
 
@@ -249,7 +249,7 @@ AUDIT_V2 = f"""### Independent PR Audit v2 (`{HEAD}`)
 
 **VERDICT: CONVERGED**"""
 
-AUDIT_V2_HIGH_IMPACT = f"""### Independent PR Audit v2 (`{HEAD}`)
+AUDIT_V2_HIGH_IMPACT = f"""### Independent PR Audit (`{HEAD}`)
 
 **Scope**: E, G
 **High-Impact**: REQUIRED
@@ -470,7 +470,7 @@ class ReviewEvidenceV2Tests(unittest.TestCase):
             ("v1 ordered code tag", AUDIT.replace("**VERDICT: CONVERGED**", "1. <code>example</code>\n\n**VERDICT: CONVERGED**"), ""),
             ("v2 ordered list UNVERIFIED", AUDIT_V2.replace("- **E**:", "1. **E**: UNVERIFIED — 待核\n- **E**:"), None),
             ("v2 no-space colon BLOCK", AUDIT_V2.replace("- **E**:", "- **E**:BLOCK — 有误\n- **E**:"), "CHANGES_REQUIRED"),
-            ("v2 quote directly above UNVERIFIED list item", f"### Independent PR Audit v2 (`{HEAD}`)\n\n> note\n- **E**: UNVERIFIED — 待核", None),
+            ("v2 quote directly above UNVERIFIED list item", f"### Independent PR Audit (`{HEAD}`)\n\n> note\n- **E**: UNVERIFIED — 待核", None),
             ("v1 indented UNVERIFIED bullet", AUDIT.replace("- **Track 1", "  - **E**: UNVERIFIED — 待核\n- **Track 1"), None),
             ("v1 star BLOCK bullet", AUDIT.replace("- **Track 1", "* **Safety**: BLOCK — 有误\n- **Track 1"), "CHANGES_REQUIRED"),
             ("v1 ordered list UNVERIFIED", AUDIT.replace("- **Track 1", "1. **E**: UNVERIFIED — 待核\n- **Track 1"), None),
@@ -484,7 +484,7 @@ class ReviewEvidenceV2Tests(unittest.TestCase):
 
         # Two-reviewer queue regression: quote directly before UNVERIFIED list item without blank line
         # must remain unresolved and block convergence even when reviewer B submits a full PASS.
-        quoted_unverified_a = f"### Independent PR Audit v2 (`{HEAD}`)\n\n> note\n- **E**: UNVERIFIED — 待核"
+        quoted_unverified_a = f"### Independent PR Audit (`{HEAD}`)\n\n> note\n- **E**: UNVERIFIED — 待核"
         meta_q = rsi._review_metadata(
             self.node(self.review(login="a", body=quoted_unverified_a), self.review(login="b", body=AUDIT_V2_HIGH_IMPACT)),
             files=["docs/ROADMAP.md"],

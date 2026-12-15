@@ -107,7 +107,7 @@ python scripts/check_semantics_conformance.py --base "<base-ref>"
 - **NormVerify 区分「重新生成」与「只读校验」**（详见 [`semantics-architecture-ref.md`](semantics-architecture-ref.md#f-存量迁移及提交验收)）：① **所有新增/修改的语义模型**在变更进入本地 `HEAD` 后，均须运行只读校验 `python scripts/build_norm_verify.py --check`、`--required-base "<base-ref>"`、`--require-complete-base "<base-ref>"` 与 `python scripts/norm_verify_advisory.py`；② 当修改 `@[norm_projection]`、NormVerify 登记、**已纳入生成基线的词义映射**或其他生成输入时（或当 `--check` 报告生成物过期时），核查原因后先执行 `python scripts/build_norm_verify.py` 重新生成并运行 `lake build CnLaw.Generated.NormVerify CnLawNormVerify`，再重跑只读校验。
 - 新模块快速单文件预检可先执行 `lake env lean <path/to/Module.lean>` 与独立 `#print axioms` 检查；环境不全时如实记录已过与未跑项。
 
-### 2. 提交 PR 前内置自检（对齐 V2 审查焦点）
+### 2. 提交 PR 前内置自检（对齐独立审查焦点）
 在创建 PR（或转为 `Ready for review`）前，按 [`.github/PULL_REQUEST_TEMPLATE.md`](../../../.github/PULL_REQUEST_TEMPLATE.md) 与将命中的专项清单做简洁自检，不在 PR 正文预填独立审查结论：
 - **核心三底线（Intent / System / Safety）**：写明源需求（Issue/Discussion/卡片）与可证伪验收边界；反查受影响的文档、Skills、测试与解析器消费者保持同步；零版权书原文、零敏感信息、不手改全局热点与冻结归档。
 - **按改动命中的专项自查**：涉法条与 Lean 建模时自查原文忠实、反隐藏、术语相对性、纯内核零 `sorry`/自定义公理、`verify_all.py --base` 与提交后的 `check_semantics_conformance.py --base`、Option A 实质门槛与双语映射成对同步；涉高影响基建路径时在 PR 正文写明**在途开放 PR 影响评估**与过渡方案（对照 [`../lean-cn-law-pr-review/high-impact.md`](../lean-cn-law-pr-review/high-impact.md)）。

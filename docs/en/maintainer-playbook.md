@@ -60,13 +60,13 @@ The preview uses a temporary bare repository and reads local objects without fet
 
 ---
 
-## 2. Progressive Diff-Driven Independent PR Review (V2)
+## 2. Progressive Diff-Driven Independent PR Review
 
 This section gives a concise human overview; **the single source of truth for executable review checklists, on-demand tracks, and the machine-parsed review protocol lives in [`.agents/skills/lean-cn-law-pr-review/SKILL.md`](../../.agents/skills/lean-cn-law-pr-review/SKILL.md)** (avoiding duplicated checklists across docs and skills):
 
 1. **Read-only independent audit with progressive disclosure**: Once a substantive PR is marked `Ready for review`, one non-author independent reviewer (human or read-only subagent) audits the full diff against the current 40-character `HEAD`—always checking the three core invariants (**`Intent`** alignment, **`System`**-wide consumer consistency, and **`Safety`** boundaries) and **loading only the specialist track checklists actually touched by the diff** (`S` legal semantics / `K` Lean kernel / `E` engineering, data & CI / `W` public publishing & bilingual site / `G` governance & agent workflows, plus the independent **`High-Impact`** overlay when hitting high-impact infrastructure paths).
 2. **Zero-code translation for legal maintainers**: Whenever Lean legal semantics change, the reviewer first provides a plain-language Chinese **Provision–Premise–Conclusion table** (`《法条—前提—结论对照表》`) so legally trained maintainers can verify statutory premises rapidly; doctrinal counterexample corrections rerun both the original counterexample and a positive applicability case.
-3. **Optional Micro-RSI & separate tracking**: Reviewers check each PR for recurring workflow friction and emit optional non-blocking `Micro-RSI` notes only when warranted (while staying strictly read-only). Reviews follow the `Independent PR Audit v2` contract in [`protocol.md`](../../.agents/skills/lean-cn-law-pr-review/protocol.md) (`VERDICT: CONVERGED` or `CHANGES_REQUIRED`, parsed by `scripts/repo_rsi_digest.py`); GitHub `APPROVED` reviews, independent convergence, required CI gates (`verify` / `verify-national`), and unresolved objections remain tracked separately.
+3. **Optional Micro-RSI & separate tracking**: Reviewers check each PR for recurring workflow friction and emit optional non-blocking `Micro-RSI` notes only when warranted (while staying strictly read-only). Reviews follow the `Independent PR Audit` contract in [`protocol.md`](../../.agents/skills/lean-cn-law-pr-review/protocol.md) (`VERDICT: CONVERGED` or `CHANGES_REQUIRED`, parsed by `scripts/repo_rsi_digest.py`); GitHub `APPROVED` reviews, independent convergence, required CI gates (`verify` / `verify-national`), and unresolved objections remain tracked separately.
 
 ---
 

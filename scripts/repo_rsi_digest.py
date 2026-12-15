@@ -1406,10 +1406,10 @@ def _audit_details(body: str, head: str) -> tuple[str | None, str | None, bool]:
     incomplete |= nested_incomplete
     heading = visible.partition("\n")[0].rstrip(" \t\x00")
     expected_v1 = f"### Independent 3-Track Audit (`{head}`)" if valid_head else ""
-    expected_v2 = f"### Independent PR Audit v2 (`{head}`)" if valid_head else ""
+    expected_v2 = f"### Independent PR Audit (`{head}`)" if valid_head else ""
     if heading.startswith("### Independent 3-Track Audit") and heading != expected_v1:
         return ("", None, False)
-    if heading.startswith("### Independent PR Audit v2") and heading != expected_v2:
+    if heading.startswith("### Independent PR Audit") and heading != expected_v2:
         return ("", None, False)
     if incomplete:
         return (None, None, False)

@@ -1,11 +1,11 @@
-# Independent PR Audit v2 输出协议与机器解析契约
+# Independent PR Audit 输出协议与机器解析契约
 
-> 本文件是 `Independent PR Audit v2` 文本格式与 [`scripts/repo_rsi_digest.py`](../../../scripts/repo_rsi_digest.py) 机器解析规则的**唯一事实源**。落笔生成正式 PR Review 前核对本页即可。
+> 本文件是 `Independent PR Audit` 文本格式与 [`scripts/repo_rsi_digest.py`](../../../scripts/repo_rsi_digest.py) 机器解析规则的**唯一事实源**。落笔生成正式 PR Review 前核对本页即可。
 
 ## 一、标准输出模板
 
 ```markdown
-### Independent PR Audit v2 (`<40-char HEAD SHA>`)
+### Independent PR Audit (`<40-char HEAD SHA>`)
 
 **Scope**: E, G
 **High-Impact**: REQUIRED
@@ -31,7 +31,7 @@
 
 | 字段 | 强制约束 |
 |---|---|
-| 首行标题 | 必须为 ``### Independent PR Audit v2 (`<40位小写十六进制HEAD SHA>`)``，短哈希无效 |
+| 首行标题 | 必须为 ``### Independent PR Audit (`<40位小写十六进制HEAD SHA>`)``，短哈希无效 |
 | `Scope` | 出现且仅出现一次；为 `{S, K, E, W, G}` 的非空、无重复子集，逗号分隔，不含未知代码 |
 | Core 三项 | `Intent`、`System`、`Safety` 各出现且仅出现一次 |
 | 专项条目 | 出现集合必须与 `Scope` 声明**严格相等**，每项恰好一次 |
@@ -41,8 +41,8 @@
 | 禁止混入物 | 给出 `VERDICT: CONVERGED` 的正式评论中**严禁包含**围栏代码块、`<pre>`/`<code>`、引用块（`>`）或以 `<` 开头的原始 HTML 行；`PASS` 说明中勿出现独立词 `BLOCK`/`FAIL`/`CHANGES_REQUIRED`/`UNVERIFIED`（`BLOCKCHAIN` 等词内子串不受影响） |
 | 结论位置 | 唯一一条 `**VERDICT: CONVERGED**` 或 `**VERDICT: CHANGES_REQUIRED**` 必须位于最后一行可见正文（其后最多允许一行 `<sub>...</sub>` 署名） |
 
-## 三、外层高影响校验与 V1 兼容
+## 三、外层高影响校验与历史三轨兼容
 
-1. **外层漏报拦截**：`repo_rsi_digest.py` 在文本解析之外，结合 `is_high_impact_infra_path()` 校验 PR 实际改动路径。若 PR 命中高影响路径但 V2 审查遗漏 `High-Impact`，判定为 `High-impact audit required`（不收敛）；若文件抓取因默认预算截断而不完整且未声明 `High-Impact`，保留 `High-impact audit unknown` 未知状态（不误判收敛）。
-2. **V1 历史兼容**：解析器保留对历史 `### Independent 3-Track Audit (<40-char SHA>)` 评论的兼容识别，并拦截 V1 评论中额外出现的可见 `BLOCK` 或 `UNVERIFIED` 条目。
+1. **外层漏报拦截**：`repo_rsi_digest.py` 在文本解析之外，结合 `is_high_impact_infra_path()` 校验 PR 实际改动路径。若 PR 命中高影响路径但审查遗漏 `High-Impact`，判定为 `High-impact audit required`（不收敛）；若文件抓取因默认预算截断而不完整且未声明 `High-Impact`，保留 `High-impact audit unknown` 未知状态（不误判收敛）。
+2. **历史三轨兼容**：解析器保留对历史 `### Independent 3-Track Audit (<40-char SHA>)` 评论的兼容识别，并拦截历史三轨评论中额外出现的可见 `BLOCK` 或 `UNVERIFIED` 条目。
 3. **四项状态分离**：GitHub 正式 `APPROVED`、独立审查 `CONVERGED`、CI 检查（`verify` / `verify-national`）与未解决异议始终分开记录，互不替代。
