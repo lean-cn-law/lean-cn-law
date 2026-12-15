@@ -28,14 +28,17 @@ import CnLaw.Kernel.Organization
 namespace CnLaw.Semantics.Meteorology.AssessmentSubjects
 open CnLaw CnLaw.Organization CnLaw.Interpretation
 
+@[legal_auxiliary "纯三值逻辑辅助，不构成独立法律判断"]
 private theorem or_est_iff (a b : FactStatus) :
     a.or b = .established ↔ a = .established ∨ b = .established := by
   cases a <;> cases b <;> decide
 
+@[legal_auxiliary "纯三值逻辑辅助，不构成独立法律判断"]
 private theorem not_est_iff (a : FactStatus) :
     a.not = .established ↔ a = .negated := by
   cases a <;> decide
 
+@[legal_auxiliary "纯三值逻辑辅助，不构成独立法律判断"]
 private theorem ofBool_est (b : Bool) :
     FactStatus.ofBool b = .established ↔ b = true := by
   cases b <;> simp [FactStatus.ofBool]
@@ -346,12 +349,12 @@ theorem fine_boundary (t : FactStatus) :
   applies := fun f => f.engagedInAtmosphericEIA = .established
   holds := fun f => penalty38Linked f = .established
 
-@[legal_model] def eiaCandidates : List (Interpretation.Candidate EIAFacts) :=
+@[legal_model] def eiaCandidates (_ : Unit) : List (Interpretation.Candidate EIAFacts) :=
   [formalQualificationCandidate, capabilitySubstituteCandidate,
     literalPenaltyCandidate, linkedPenaltyCandidate]
 
 @[legal_model] def eiaCandidatesModel :
-    LegalModel (List (Interpretation.Candidate EIAFacts)) :=
+    LegalModel (Unit → List (Interpretation.Candidate EIAFacts)) :=
   ⟨{ source := art34p2
      methods := [.literal, .systematic, .purposive]
      supporting := [⟨art38p3, .relatedProvision, "第 38 条第 3 项的处罚对象表述。"⟩,
@@ -363,12 +366,12 @@ theorem fine_boundary (t : FactStatus) :
 
 /-- 四项候选均不进入现行规则集。防误报；不作为缺陷入库；待法学复核。 -/
 theorem readingCandidates_pending :
-    eiaCandidates.all (fun c => c.status = .unverified) = true ∧
+    (eiaCandidatesModel.expected ()).all (fun c => c.status = .unverified) = true ∧
     formalQualificationCandidate.isCurrent = false ∧
     capabilitySubstituteCandidate.isCurrent = false ∧
     literalPenaltyCandidate.isCurrent = false ∧
     linkedPenaltyCandidate.isCurrent = false := by
-  simp [eiaCandidates, formalQualificationCandidate, capabilitySubstituteCandidate,
+  simp [eiaCandidatesModel, eiaCandidates, formalQualificationCandidate, capabilitySubstituteCandidate,
     literalPenaltyCandidate, linkedPenaltyCandidate,
     Interpretation.Candidate.isCurrent, Interpretation.CandidateStatus.inCurrentRuleSet]
 
