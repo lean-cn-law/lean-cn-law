@@ -1,5 +1,6 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
+import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 
 /-!
 # 中华人民共和国海岛保护法（2009-12-26 通过，2010-03-01 施行）· 无居民海岛保护、开发利用审批、使用金与法律责任
@@ -214,7 +215,7 @@ attribute [legal_auxiliary "非第30条规定的无居民海岛开发利用审�
   ⟨{ source := art30p3
      methods := [.literal]
      conclusion := "涉及利用特殊用途海岛、确需填海连岛或严重改变海岛自然地形地貌，任一成立即由国务院审批。"
-     scopeNote := "具体何为严重改变海岛自然地形地貌，需结合国务院《无居民海岛开发利用审批办法》及项目论证认定。" },
+     scopeNote := "具体何为严重改变海岛自然地形地貌，需结合经国务院同意、原国家海洋局印发的《无居民海岛开发利用审批办法》（国海发〔2016〕25号，现由自然资源部承接）及项目论证认定。" },
    [.specialPurposeIsland, .landReclamationBridge, .severeTopographyChange]⟩
 
 @[legal_model] def art30EscalationMapping : LegalModel.EnumerationMapping art30EscalationTriggers :=
@@ -350,6 +351,13 @@ example : art53Model.expected .provincialGovernment [.specialPurposeIsland] .est
     art53Model.expected .provincialGovernment [.severeTopographyChange] .established = .established ∧
     art53Model.expected .provincialGovernment [] .undetermined = .undetermined := by decide
 
+/-- 复用共同机关定义中的“国务院”身份，对应 `art30OrganMapping` 中的 `.stateCouncil`。 -/
+@[legal_model, legal_organization_use] def art30OrganRefs :
+    OrganizationReferences art30OrganMapping :=
+  ⟨fun
+    | .stateCouncil => some (.organization CnLaw.Semantics.OrganizationAuthority.stateCouncilOrgId)
+    | .provincialGovernment | .unauthorizedOrgan => none⟩
+
 /-! ## 第三部分：第31条第1款 — 无居民海岛使用金缴纳义务与公益事业免缴例外 -/
 
 @[legal_source] def art31p1 : LawSource.SourceText where
@@ -371,7 +379,7 @@ example : art53Model.expected .provincialGovernment [.specialPurposeIsland] .est
   ⟨{ source := art31p1
      methods := [.literal]
      conclusion := "第31条第1款明列国防、公务、教学、防灾减灾、非经营性公用基础设施建设、基础测绘、气象观测七项免缴使用金的公益事业用途。"
-     scopeNote := "仅含条文明列七项；科学研究、海洋监测等未明列公益主张须依第31条第2款配套办法另行核定，不能从“等公益事业”自动推断免缴。" },
+     scopeNote := "仅含《海岛保护法》第31条第1款明列七项法定用途；配套《无居民海岛使用金征收使用管理办法》（财综〔2010〕44号）第14条第3项已将非经营性科研项目用岛归入“教学用岛”，海洋监测等未明列公益事业用岛须依该办法第14条第7项由国务院财政部门、海洋主管部门认定，且依第15条所有免缴均须依法书面申请并经核准。" },
    [.nationalDefense, .officialBusiness, .teaching, .disasterPrevention,
     .nonCommercialPublicInfra, .basicSurveying, .meteorologicalObservation]⟩
 
@@ -399,10 +407,11 @@ example : art53Model.expected .provincialGovernment [.specialPurposeIsland] .est
   otherPublicWelfareClaim : FactStatus
   deriving DecidableEq, Repr
 
-/-- 按第31条第1款判断经批准用岛是否应当缴纳无居民海岛使用金。
-- 属于明列七类公益用途时，依法免缴（返回 `.negated`）；
+/-- 按第31条第1款判断经批准用岛在法定用途层面是否落入无居民海岛使用金缴纳义务或法定免缴范围。
+- 属于明列七类公益用途时，落入第31条第1款法定免缴用途范围（返回 `.negated`）；
 - 非明列用途且核定不属公益事业时，应当缴纳使用金（返回 `.established`）；
-- 非明列用途但主张属“等公益事业”或性质未核定时，保持 `.undetermined`，不得仅凭“等”字自动免缴或自动征缴。 -/
+- 非明列用途但主张属“等公益事业”或性质未核定时，保持 `.undetermined`，不得仅凭“等”字自动免缴或自动征缴。
+注意：本函数仅判断《海岛保护法》第31条第1款法定用途边界，不代替免缴核准程序。依《无居民海岛使用金征收使用管理办法》（财综〔2010〕44号）第14条第3项、第15条，非经营性科研项目用岛归入教学用岛，且符合第14条免缴情形的项目用岛均须在收到缴款通知书之日起30日内依法书面申请并经省级以上财政、海洋主管部门核准，不得将批准用岛直接读作已获准免缴。 -/
 @[legal_model] def usageFeeRequired (c : FeeCase) : FactStatus :=
   match c.approvedUse with
   | .negated => .negated
@@ -418,12 +427,12 @@ example : art53Model.expected .provincialGovernment [.specialPurposeIsland] .est
 @[legal_model] def art31Model : LegalModel (FeeCase → FactStatus) :=
   ⟨{ source := art31p1
      methods := [.literal]
-     conclusion := "经批准开发利用无居民海岛原则上缴纳使用金，明列七项公益事业除外；未明列的公益事业主张在配套征收使用管理办法核验前保持待定。"
-     scopeNote := "仅判定第31条第1款缴纳义务与法定免缴边界，不计算具体征收标准或财政分成。"
-     externalFacts := ["用岛是否经依法批准、是否属于七项明列公益事业、以及未明列用途是否属经营性用途。"] },
+     conclusion := "经批准开发利用无居民海岛原则上缴纳使用金，明列七项公益事业落入第31条第1款法定免缴用途范围；未明列的公益事业主张在配套征收使用管理办法核验前保持待定。"
+     scopeNote := "仅判定《海岛保护法》第31条第1款法定用途层面的缴纳义务与免缴范围，不计算具体征收标准或财政分成，也不代替免缴核准程序。依《无居民海岛使用金征收使用管理办法》（财综〔2010〕44号）第14条第3项、第15条，非经营性科研项目用岛归入教学用岛，且所有免缴均须依法书面申请并经核准，不得将批准用岛直接读作已获准免缴。"
+     externalFacts := ["用岛是否经依法批准、是否属于七项明列公益事业（含配套使用金办法第14条第3项归入教学用岛的非经营性科研项目）、未明列用途是否属经营性用途，以及是否依使用金办法第15条另行书面申请并获准免缴。"] },
    usageFeeRequired⟩
 
-/-- 第31条第1款：属于七项明列公益事业用途之一的经批准用岛，依法免缴使用金。 -/
+/-- 第31条第1款：属于七项明列公益事业用途之一的经批准用岛，落入法定免缴用途范围（实务免缴仍须依使用金办法第15条申请核准）。 -/
 theorem art31_listed_purpose_exempt (p : FeeExemptPurpose) (other : FactStatus) :
     art31Model.expected ⟨.established, some p, other⟩ = .negated := by
   rfl
