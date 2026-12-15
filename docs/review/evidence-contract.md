@@ -131,6 +131,89 @@ T01 严格检查字段集合，不接受额外的审阅目标、证明或授权�
 
 换版时还要核对声明及映射值。第 105 条第 2 款在[主干快照](https://github.com/lean-cn-law/lean-cn-law/blob/36a8f89f17bbd14f7ed23e94fefd3c762e22263b/CnLaw/Generated/Constitution/NormVerify.lean#L427)和 [#2149 快照](https://github.com/lean-cn-law/lean-cn-law/blob/c525837dab791074f77e21b352ceec51192c8090/CnLaw/Generated/Constitution/NormVerify.lean#L427)的六段并集都是 25/31，但[后者将动作、职名和制度拆开](https://github.com/lean-cn-law/lean-cn-law/blob/c525837dab791074f77e21b352ceec51192c8090/CnLaw/Semantics/Constitution/StateInstitutions/LocalOrgans/GovernmentStatus.lean#L54-L122)。仅凭覆盖率相同沿用旧意见，应判验收失败。
 
+### 换版实验：原题、争点和意见分别核对
+
+对比 #2152 的 [A 版](https://github.com/lean-cn-law/lean-cn-law/blob/37a0b0fc8474f34ba190597d4d515896e869300d/docs/review/formalization-preview.json)与 [B 版](https://github.com/lean-cn-law/lean-cn-law/blob/05c888abf3743147b77de3fc362370a211982dee/docs/review/formalization-preview.json)。两版 `sourceRef` 相同，导出内容不同。B 版[第 105 条第 2 款](https://github.com/lean-cn-law/lean-cn-law/blob/05c888abf3743147b77de3fc362370a211982dee/docs/review/formalization-preview.json#L3720-L3760)已增加一题，询问 Norm 的结构化字段是否忠实于原文；本组唯一的模型读法仍属于第 1 款。**有第二款的 Norm 题，不等于有第二款的 Semantics 读法。**
+
+固定两份公开预览，只取题面、清单和争点键。每个旧争点在内存中配一条 `unknown` 模拟记录，保持原记录不变，依次对照 A、B、A。每次使用目标版本自己的清单，避免把“旧清单被拒”误当成“已检查旧意见”。不落盘、不提交意见，不把模拟记录当作模型实测或人工批注。
+
+| 核对项 | 结果 |
+| --- | --- |
+| 本版清单对本版题面 | A 版 28 题、193 个争点；B 版 88 题、273 个争点，锚点及争点键均通过 |
+| 旧清单对 B 版题面 | 12 题仍可定位，16 题报 `stale question version` |
+| 旧记录对 B 版清单 | 56 条通过格式和绑定校验；另 137 条点键相同但题键已变，均被拒绝。只按点键匹配会漏掉这类换版 |
+| 返回 A 版 | 193 条模拟记录均能按原版复验。此处是无状态校验，不代表工作台已实现历史恢复 |
+
+<details>
+<summary>复算：在本 PR 仓库根目录用 Python 3.12 运行，需 gh 可读取两份公开 JSON</summary>
+
+```python
+import json
+import subprocess
+import sys
+from collections import Counter
+
+sys.path.insert(0, "scripts")
+import review_points as t
+
+def preview(sha):
+    path = "repos/lean-cn-law/lean-cn-law/contents/docs/review/formalization-preview.json"
+    raw = subprocess.check_output(["gh", "api", f"{path}?ref={sha}",
+                                   "-H", "Accept: application/vnd.github.raw+json"])
+    doc = t.read_json(raw.decode("utf-8"))
+    rows = [q for g in doc["groups"] for q in g["reviewQuestions"]]
+    data = dict(edition=doc["sourceRef"], groups=[[q["question"] for q in rows], [], [], []])
+    index = {}
+    for q in rows:
+        m = q["manifest"]
+        assert m["demo"] and m["id"] not in index
+        packet = t.current_question(data, m, True)
+        assert t.point_keys(m, packet) == q["pointKeys"]
+        index[m["id"]] = q
+    return data, index
+
+a, old = preview("37a0b0fc8474f34ba190597d4d515896e869300d")
+b, new = preview("05c888abf3743147b77de3fc362370a211982dee")
+assert a["edition"] == b["edition"] and old.keys() <= new.keys()
+for rows in (old, new):
+    print(len(rows), sum(len(q["pointKeys"]) for q in rows.values()))
+
+lists, records = Counter(), Counter()
+for qid, q in old.items():
+    before, after = q["manifest"], new[qid]["manifest"]
+    try:
+        t.current_question(b, before, True)
+        lists["ok"] += 1
+    except ValueError as exc:
+        if str(exc) != "stale question version":
+            raise
+        lists["stale"] += 1
+    for pid, key in q["pointKeys"].items():
+        row = {field: before[field] for field in t.BINDING_FIELDS}
+        row.update(schema=t.RECORD_SCHEMA, point_id=pid, point_key=key,
+                   actor="fixture", kind="model", model="synthetic", snapshot=None,
+                   prompt_version="fixture", round=1, revision=1,
+                   assessment="unknown", reason="version probe", sources=[])
+        lines = [json.dumps(row)]
+        t.validate(a, before, lines, allow_demo=True)
+        same_point = new[qid]["pointKeys"].get(pid) == key
+        try:
+            t.validate(b, after, lines, allow_demo=True)
+        except ValueError as exc:
+            if before["key"] == after["key"] or "does not match the point list question" not in str(exc):
+                raise
+            records["changed_question" if same_point else "both_changed"] += 1
+        else:
+            assert before["key"] == after["key"] and same_point
+            records["ok"] += 1
+        t.validate(a, before, lines, allow_demo=True)
+print(lists, records)
+assert lists == {"ok": 12, "stale": 16}
+assert records == {"ok": 56, "changed_question": 137}
+```
+
+</details>
+
 ### 实务复核：同一题号，不同办理动作
 
 按 @laazy 的[抽检建议](https://github.com/lean-cn-law/lean-cn-law/issues/1966#issuecomment-7722315941)，取 [#2106 固定判定第 708 行](https://github.com/lean-cn-law/lean-cn-law/blob/ae294bfe238434684d751a78e55c028d985aba6f/reports/practice-review/verdicts-726/verdicts.jsonl?plain=1#L708)，核对完整 ID `national_static_300:50d31b28af18` 和[原台账](https://github.com/lean-cn-law/lean-cn-law/blob/8b1bc10459b28039e39d12d66e1c251141e7d16d/results/unified_defects_ledger.json#L31422-L31440)。原题观察机关旧称，实务栏另问职能是否有人承接。展示 `status` 时同时显示 `scope` 与 `limits`，不能只显示“已被封堵”。
