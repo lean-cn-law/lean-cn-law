@@ -1,5 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Kernel.Organization
+import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-!
@@ -72,6 +72,13 @@ def resolutionReading : Interpretation.Reading SourceText where
   distinctTerms := by decide
   distinctValues := by decide
   complete := by decide
+
+/-- 仅复用国务院的机关身份，公布施行的依据仍为本决议。特定届次会议保留原文指称。 -/
+@[legal_model, legal_organization_use] def resolutionOrganRefs :
+    OrganizationReferences resolutionOrgansMapping :=
+  ⟨fun
+    | .stateCouncil => some (.organization CnLaw.Semantics.OrganizationAuthority.stateCouncilOrgId)
+    | .npcscFifthSixteenth => none⟩
 
 @[legal_model] def resolutionActions : LegalModel (List ResolutionAction) :=
   ⟨resolutionReading, [.approveRegulation, .promulgateAndImplement]⟩
@@ -359,6 +366,33 @@ example : shouldLixiu .collectiveUnit .negated .firstSecondCivilWar (some .other
 
 example : shouldConvertRetiredToLixiu .established .stateOwnedUnit .negated .antiJapaneseWar (some .deputyCountyOrEquivalent) none .established = .established ∧
     shouldConvertRetiredToLixiu .negated .stateOwnedUnit .negated .antiJapaneseWar (some .deputyCountyOrEquivalent) none .established = .negated := by decide
+
+/-- 第一条第一款：无论门槛为何，未核定行政级别时，级别条件均待定。 -/
+theorem meetsAdminGradeAtLeast_none (threshold : Nat) :
+    meetsAdminGradeAtLeast threshold none = .undetermined := by
+  rfl
+
+/-- 第一条第一款：两档均可凭相应职务达标。级别缺失时，职务不达标或未核定均待定。 -/
+theorem meetsPeriodAndRank_missing_grade (pos : Option PositionRank) :
+    meetsPeriodAndRank .antiJapaneseWar pos none =
+      (match pos with
+       | some .deputyCountyOrEquivalent | some .deputyCommissionerOrEquivalent => .established
+       | _ => .undetermined) ∧
+    meetsPeriodAndRank .preFoundingPostAntiJapanese pos none =
+      (if pos = some .deputyCommissionerOrEquivalent then .established else .undetermined) := by
+  cases pos with
+  | none => decide
+  | some rank => cases rank <;> decide
+
+-- 单位和身体条件均成立时，时期与职务/级别的待定结果传递至“应当离休”。
+example : meetsPeriodAndRank .antiJapaneseWar (some .otherPosition) none =
+    .undetermined := by decide
+
+example : shouldLixiu .partyGovOrgan .negated .antiJapaneseWar
+    (some .otherPosition) none .established = .undetermined := by decide
+
+example : shouldLixiu .partyGovOrgan .negated .preFoundingPostAntiJapanese
+    (some .deputyCountyOrEquivalent) none .established = .undetermined := by decide
 
 /-! ## 三、离休审批程序（第二条） -/
 

@@ -21,6 +21,18 @@
     "law_id": "cn_04_003",
     "article": "body",
     "module": "CnLaw.Semantics.Administrative.RetiredCadres.ProvisionalRules",
+    "theorem": "CnLaw.Semantics.Administrative.RetiredCadres.ProvisionalRules.meetsAdminGradeAtLeast_none"
+  },
+  {
+    "law_id": "cn_04_003",
+    "article": "body",
+    "module": "CnLaw.Semantics.Administrative.RetiredCadres.ProvisionalRules",
+    "theorem": "CnLaw.Semantics.Administrative.RetiredCadres.ProvisionalRules.meetsPeriodAndRank_missing_grade"
+  },
+  {
+    "law_id": "cn_04_003",
+    "article": "body",
+    "module": "CnLaw.Semantics.Administrative.RetiredCadres.ProvisionalRules",
     "theorem": "CnLaw.Semantics.Administrative.RetiredCadres.ProvisionalRules.shouldLixiu_established_iff"
   },
   {
