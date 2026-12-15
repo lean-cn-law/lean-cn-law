@@ -6,6 +6,19 @@
 
 共用证据是保留原材料并建立双向引用。证明成立、法源与模型对照、人工解释意见分别记录。同一审阅目标可对应多份证据；题号只定位题包，`ReviewVote` 汇总不能反推个人意见。
 
+### 两类复核共用证据，分别形成结论
+
+采纳 [@maix00 的建议](https://github.com/lean-cn-law/lean-cn-law/pull/2148#issuecomment-7720771397)。同一段原文可以支持两个问题。出题时先说明请人判断什么，律师可直接批注，分类由对接方整理，不增加必填项。
+
+| 复核 | 审阅对象与问题 | 判断所需的依据 |
+| --- | --- | --- |
+| 法律漏洞复核 | 同一组事实下，适用的规范之间是否仍有冲突或空白？ | 列明事实、相关规范及版别、适用条件、例外、优先关系和支持或排除冲突的解释依据。可用规则引擎或求解器初筛，无须以 Lean 为前提 |
+| 法律形式化复核 | 抽取记录或模型是否忠实表达了原文及所采用的解释？ | 对照同版原文选区、实际 Norm、模型读法及解释出处，核对条件、例外和适用范围。Lean 内核检查定理能否从给定定义和假设推出，不能代替忠实性判断 |
+
+**对接验收。** 每条意见应能沿原引用还原复核类别、具体对象及版本、所据材料、处理状态和结论。两类分别记录缺证、待核或已核的范围，分列机器观察与人工意见。跨类只引用依据，不继承已审状态或票数。若意见同时涉及两问，保留原话，分别标明支持范围。归属不清时待确认，不复制计票。各类单列同版争点总数、已核数与未决原因，不汇成一个“不一致率”。这些要求适用于对接与展示，不改变 T01 字段。
+
+### 现有接口与拟议关联
+
 复用[审阅接口](../../CnLaw/Kernel/InterpretationReview.lean)、[适配器](../../CnLawNormVerify/Adapter.lean)与[T01校验器](../../scripts/review_points.py)，不另造 schema。
 
 | 责任方 | 现有字段及责任 |
@@ -20,7 +33,7 @@ T01 严格检查字段集合，不接受额外的审阅目标、证明或授权�
 
 **拟议关系**包括原始证据出处、实际读法、证明前提与结论、诊断产物及运行范围。产物提供方举证，对接方核对版本组合及对应关系；这些不是 T01 已有字段，也不能仅靠修改旧键补成关联。
 
-每次关联须能还原以下两端。上游端固定法源位置、审阅对象与审阅版本，另存读法、模型及定理的提交和声明位置、诊断输入与输出的出处。下游端固定可信题包的四项绑定、争点标识和摘要，再定位意见链与修订号。允许一份依据支持多个争点，逐条说明支持范围，不按相同引文自动关联。仅在逐项核对证据版本一致后，才可合并统计。缺失或冲突的版本不得当作相等。
+每次关联须能还原以下两端。上游端固定法源位置、审阅对象与审阅版本，另存读法、模型及定理的提交和声明位置、诊断输入与输出的出处。下游端固定可信题包的四项绑定、争点标识和摘要，再定位意见链与修订号。允许一份依据支持多个争点，逐条说明支持范围，不按相同引文自动关联。仅在同类、同一审阅对象和争点内，逐项核对证据版本一致后，才可合并统计。缺失或冲突的版本不得当作相等。
 
 ## 二、双向追溯与缺失处理
 
@@ -55,6 +68,8 @@ T01 严格检查字段集合，不接受额外的审阅目标、证明或授权�
 
 偏移从零起按 Unicode 码点计算。选区匹配只证明题内定位正确。
 
+**跨类误归因反例。** 沿 `896a74238945 → one-year → summary@83` 回查，按月模型不能单独确定具体日期。将这条限制记成“法律存在期间规则空白”应判为误归因。保留对模型精度的复核意见，不把它传给 `double-wage`。如要另查法律空白，须补齐相同事实下的规范和解释依据，另行判断。
+
 在原题仍能唯一定位且题包同版的前提下，运行：
 
     python scripts/review_points.py scripts/tests/fixtures/review_points/points.json scripts/tests/fixtures/review_points/records.jsonl --allow-demo
@@ -73,21 +88,32 @@ T01 严格检查字段集合，不接受额外的审阅目标、证明或授权�
 
 最后一行是对接层预期，T01 不读取模型前提，不能独立保证。修订链按 `(point_id,kind,actor,round)` 区分；覆盖两争点不等于两争点均经人工复核。将两条人工修订的标识与摘要一起换成第二争点的合法值，保持原话不动，T01 仍可通过。对接时必须返回原始批注核对归属，不能把格式校验当作内容确认。
 
-## 四、宪法第 111 条：构造场景与真实诊断分开
+## 四、宪法第 111 条第 2 款：真实对照与合成测试
 
-“遗漏‘等’”与“职责归属”是两个待核问题。本例未绑定真实快照、抽取记录和诊断产物，也未匹配可信题包。
+### 真实对照材料
+
+沿用 @maix00 的 [#2152 对照表](https://github.com/lean-cn-law/lean-cn-law/blob/496489281b3f8b48a56242cf710b84d653b4c49c/docs/review/formalization-error-taxonomy.md#L35-L39)和 [#2154 跟踪表](https://github.com/lean-cn-law/lean-cn-law/issues/2154)。S 指正文解析，F 指 Semantics 模型，N 指 Norm 抽取，Q 指待核问题。行号用于引用，不能直接当作错误数或律师任务数。
+
+| 待核问题 | 能复查的观察 | 判断边界 |
+| --- | --- | --- |
+| Q2 开放列举 | [2018 年版原文](../../corpus/constitution-history/edition-2018.txt#L342)第 2 款的选区 `[26,30)` 为「等委员会」。[模型映射](../../CnLaw/Semantics/Constitution/StateInstitutions/LocalOrgans/Organization.lean#L313-L328)保留 `.otherCommittees`，[Norm 的 `i_237`](../../CnLawNational/N/Constitution/S001/Part002.lean#L117)也保留「等」 | 未发现漏掉「等」。仍可核对模型怎样依据外部规定处理未列明的委员会 |
+| Q6 文字覆盖 | 以该款正文首字为零，取[映射跨度](../../CnLaw/Generated/Constitution/NormVerify.lean#L147)的左闭右开区间并集，覆盖 88 个码点中的 81 个。未覆盖的 `16、21、30、48、55、64、87` 均为标点 | 文字覆盖不能判断职责归属、权限或兜底语义。两行均不计为已确认的形式化错误或法律漏洞 |
+
+**回查导出。** 在 [#2152 的预览数据](https://github.com/lean-cn-law/lean-cn-law/blob/496489281b3f8b48a56242cf710b84d653b4c49c/docs/review/formalization-preview.json)中选择 `cn_01_001 / 2018-03-11 / 111 / suffix 0`，展开 `grassrootsDutiesBinding`，按第 2 款和上述选区可找到对应锚点。预览的 `sourceRef` 为 `726488fc`，对照表固定在 `ae294bfe`，分别保留。上表所引四份源文件在这两个提交与本稿基线 `46558977` 内容相同。预览读法的 `association` 为 `unlinked`。这与能否匹配 T01 题包须分别核对，不能用锚点推定已产生诊断或署名意见。
+
+### 合成接口测试
 
 下表仅构造接口输入。设测试者提供合成快照 `S`、条号 `a`、路径 `p`，审核版本 `r` 非空；合成法源位置 `P = ⟨.registered S.law, S.edition, a, p⟩`，审核版本另传。它们不冒充第 111 条真实材料。
 
 | 构造输入 | 按代码预期 |
 | --- | --- |
-| 覆盖缺口示例：行的 `path=p`、`quote="synthetic"`、`coverage=.quotationOnly`；调用 `RecordCoverageRow.reviewTarget?`，传入 `S,a,r` | 返回 `some`；发现标识为 `norm-coverage:quotation-only:synthetic`，无关联 Reading |
-| 调用 `ProjectionDiagnosis.reviewTarget?`：`.structuredDivergence`、`P`、`readingId="fixture-reading"`、`projectionId="fixture-duties"`、`r` | 返回 `some`；发现标识为 `"norm-projection:fixture-duties:" ++ reprStr diagnosis`，关联所传 readingId |
+| 合成覆盖场景：行的 `path=p`、`quote="synthetic"`、`coverage=.quotationOnly`；调用 `RecordCoverageRow.reviewTarget?`，传入 `S,a,r` | 返回 `some`；发现标识为 `norm-coverage:quotation-only:synthetic`，无关联 Reading |
+| 合成投影场景：调用 `ProjectionDiagnosis.reviewTarget?`：`.structuredDivergence`、`P`、`readingId="fixture-reading"`、`projectionId="fixture-duties"`、`r` | 返回 `some`；发现标识为 `"norm-projection:fixture-duties:" ++ reprStr diagnosis`，关联所传 readingId |
 | 投影改为 `.agrees`；覆盖改为 `.enumerationProjection`；或任一审核版本为空 | 分别返回 `none`，须区分“本接口不产发现”和“缺审核版本” |
 
 只有引句不等于已检出漏字，投影分歧也不能直接定性为职责误归。发现标识可能重复，例如同一路径存在两条相同引句，须保留原始行定位，不能单独用标识去重。覆盖构造器没有调用 `structuredEvidence?` 核实行的来源；后者也仅在同条、同路径、已读且引句唯一时返回 Norm。`some` 不保证标识或来源有效，`none` 不代表原文完整覆盖。
 
-真实样例须另交同版原文、原始结构化记录及诊断生成依据。两问题分别保留；未取得可信题包前明确阻断 T01 收录，不造题号或借用第 97 条引文。
+合成输入只验证接口行为，不对应 Q2、Q6 的真实诊断。若要关联机器发现，须另交同版诊断产物及生成依据。当前未唯一匹配同版可信题包和争点，保留两行出处，阻断 T01 收录，不造题号或借用第 97 条引文。
 
 ## 五、后续实现与实测边界
 
