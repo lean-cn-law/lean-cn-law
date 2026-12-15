@@ -164,7 +164,9 @@ attribute [legal_auxiliary "不含本数是解释参数，条文未明列该读�
   armyNeedMinor : Bool
   seriousDisabilityUnfit : Bool
   deprivedPoliticalRights : Bool
+  /-- 因涉嫌犯罪正在被依法监察调查、侦查、起诉、审判。 -/
   underCriminalProcess : Bool
+  /-- 被判处徒刑、拘役、管制正在服刑。 -/
   servingSentence : Bool
   soleLabour : Bool
   deriving DecidableEq, Repr
@@ -443,7 +445,7 @@ theorem cap_readings_disagree :
 /-- 第五条第二款：免服兵役。 -/
 @[legal_model] def exempt (a : Applicant) : Bool := a.seriousDisabilityUnfit
 
-/-- 第二十四条：两类不征集事由（正在进行的刑事或监察程序；正在服刑）。 -/
+/-- 第二十四条：两类不征集事由（因涉嫌犯罪正在被依法监察调查、侦查、起诉、审判；被判处徒刑、拘役、管制正在服刑）。 -/
 @[legal_model] def notConscripted (a : Applicant) : Bool :=
   a.underCriminalProcess || a.servingSentence
 
@@ -554,6 +556,10 @@ example :
   provision := ⟨.registered "cn_04_006", "2021-10-01", 54, "4"⟩
   quotation := "军士服现役满三十年或者年满五十五周岁或者符合国家规定的其他条件的，作退休安置。"
 
+@[legal_source] def art54p5 : LawSource.SourceText where
+  provision := ⟨.registered "cn_04_006", "2021-10-01", 54, "5"⟩
+  quotation := "因战、因公、因病致残的军士退出现役，按照国家规定的评定残疾等级采取安排工作、退休、供养等方式予以妥善安置；符合安排工作条件的，根据本人自愿，也可以选择自主就业。"
+
 @[legal_source] def art54p6 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_006", "2021-10-01", 54, "6"⟩
   quotation := "军士退出现役，不符合本条第二款至第五款规定条件的，依照本法第五十三条规定的自主就业方式予以妥善安置。"
@@ -577,6 +583,14 @@ example :
 @[legal_source] def resettlementReg36Item2 : LawSource.SourceText where
   provision := ⟨.pending "veterans-resettlement-regulation" "退役军人安置条例", "2024-09-01", 36, "1"⟩
   quotation := "(二)服现役满30年的；"
+
+@[legal_source] def resettlementReg38p1 : LawSource.SourceText where
+  provision := ⟨.pending "veterans-resettlement-regulation" "退役军人安置条例", "2024-09-01", 38, "1"⟩
+  quotation := "被评定为1级至4级残疾等级的初级军士和义务兵退出现役的，由国家供养终身。"
+
+@[legal_source] def resettlementReg38p2 : LawSource.SourceText where
+  provision := ⟨.pending "veterans-resettlement-regulation" "退役军人安置条例", "2024-09-01", 38, "2"⟩
+  quotation := "因战、因公致残被评定为1级至4级残疾等级的中级以上军士，本人自愿放弃退休安置的，可以选择由国家供养终身。"
 
 /-- 军士等级。法律第五十四条不区分等级；条例第三十六条以“中级以上”为退休前提。 -/
 @[legal_model, legal_non_action] inductive NcoGrade where
@@ -610,7 +624,8 @@ attribute [legal_auxiliary "初级表示未达条例第36条中级以上门槛�
   对应条例第二十五条第一款第二至六项；
 - `otherRetireCondition`：第五十四条第四款“国家规定的其他条件”，
   已按条例第三十六条第三、四项及其等级限定由外部核定；
-- `disabled`：因战、因公、因病致残（第五十四条第五款另行分流）。
+- `disabled`：因战、因公、因病致残（第五十四条第五款）；
+- `supportQualified`：独立核定的条例第三十八条国家供养资格。致残不当然符合供养条件，两者不能互换。
 -/
 @[legal_model] structure Nco where
   years : Nat
@@ -620,6 +635,7 @@ attribute [legal_auxiliary "初级表示未达条例第36条中级以上门槛�
   otherWorkCondition : Bool
   otherRetireCondition : Bool
   disabled : Bool
+  supportQualified : Bool
   deriving DecidableEq, Repr
 
 /-- 法律第五十四条第二款：逐月领取退役金条件。 -/
@@ -633,7 +649,7 @@ attribute [legal_auxiliary "初级表示未达条例第36条中级以上门槛�
 @[legal_model] def lawRetire (n : Nco) : Bool :=
   decide (30 ≤ n.years) || decide (55 ≤ n.age) || n.otherRetireCondition
 
-/-- 法律第五十四条第六款：不符合第二至五款条件的，自主就业。 -/
+/-- 法律第五十四条第六款：按致残即进入第五款分流的读法判断兜底。 -/
 @[legal_model] def lawSelfEmployed (n : Nco) : Bool :=
   !(lawMonthly n || lawAssigned n || lawRetire n || n.disabled)
 
@@ -648,7 +664,7 @@ attribute [legal_auxiliary "初级表示未达条例第36条中级以上门槛�
 
 /-- 条例第二十条第一款：不符合逐月领取退役金、安排工作、退休、供养条件的，自主就业。 -/
 @[legal_model] def regSelfEmployed (n : Nco) : Bool :=
-  !(lawMonthly n || regAssigned n || regRetire n || n.disabled)
+  !(lawMonthly n || regAssigned n || regRetire n || n.supportQualified)
 
 @[legal_model] def lawRetireModel : LegalModel (Nco → Bool) :=
   ⟨{ source := art54p4
@@ -678,8 +694,10 @@ attribute [legal_auxiliary "初级表示未达条例第36条中级以上门槛�
   ⟨{ source := art54p6
      methods := [.literal]
      conclusion := "不符合第二至五款任一条件的军士以自主就业方式安置。"
-     scopeNote := "兜底分流；不判断本人自愿选择自主就业的情形。"
-     supporting := [⟨resettlementReg20p1, .companionNorm, "条例同构兜底，但退休条件已按等级限定。"⟩] },
+     scopeNote := "本模型采用致残即进入第五十四条第五款分流的读法。另一读法要求按评定等级确有相应安置方式，因公致残7级且无其他安置条件的初级军士仍可落入第六款。两种读法均未定论，不据此认定立法缺陷，亦不判断本人自愿选择。"
+     supporting := [⟨art54p5, .relatedProvision, "第五款列明致残原因及按评定等级安置的方式。"⟩,
+       ⟨resettlementReg20p1, .companionNorm, "条例另以供养资格排除兜底。"⟩]
+     externalFacts := ["因战、因公、因病致残事实由外部核定。"] },
    lawSelfEmployed⟩
 
 @[legal_model] def monthlyModel : LegalModel (Nco → Bool) :=
@@ -704,7 +722,10 @@ attribute [legal_auxiliary "初级表示未达条例第36条中级以上门槛�
      methods := [.literal]
      conclusion := "退役军士不符合逐月领取退役金、安排工作、退休、供养条件的，以自主就业方式安置。"
      scopeNote := "配套行政法规对照；退休条件按条例第三十六条的等级限定计算。"
-     supporting := [⟨art54p6, .relatedProvision, "上位法对应兜底条款。"⟩] },
+     supporting := [⟨art54p6, .relatedProvision, "上位法对应兜底条款。"⟩,
+       ⟨resettlementReg38p1, .relatedProvision, "初级军士残疾等级为1至4级的，由国家供养终身。"⟩,
+       ⟨resettlementReg38p2, .relatedProvision, "中级以上军士因战、因公致残1至4级且自愿放弃退休安置的，可选择国家供养。"⟩]
+     externalFacts := ["残疾等级、致残原因、自愿放弃退休安置的事实及第三十八条供养资格须由外部核定。"] },
    regSelfEmployed⟩
 
 /-- 安排工作条件：法律与条例在全部输入上等价（同为十二年及其他条件）。 -/
@@ -713,7 +734,7 @@ theorem assigned_equivalent (n : Nco) : lawAssigned n = regAssigned n := rfl
 /-- 条例退休条件从不超出法律：凡条例作退休安置者，法律亦作退休安置。 -/
 theorem regRetire_implies_lawRetire (n : Nco) (h : regRetire n = true) :
     lawRetire n = true := by
-  obtain ⟨years, age, grade, m, w, o, d⟩ := n
+  obtain ⟨years, age, grade, m, w, o, d, s⟩ := n
   cases grade <;> cases o <;> simp [regRetire, lawRetire, decide_eq_true_eq] at h ⊢ <;> omega
 
 /-- 中级以上军士：法律与条例的退休条件完全一致。 -/
@@ -731,7 +752,7 @@ theorem retire_grade_specialization_iff (n : Nco) :
     lawRetire n ≠ regRetire n ↔
       n.grade = .junior ∧ n.otherRetireCondition = false ∧
         (30 ≤ n.years ∨ 55 ≤ n.age) := by
-  obtain ⟨years, age, grade, m, w, o, d⟩ := n
+  obtain ⟨years, age, grade, m, w, o, d, s⟩ := n
   by_cases h1 : 30 ≤ years <;> by_cases h2 : 55 ≤ age <;>
     cases grade <;> cases o <;> simp [lawRetire, regRetire, h1, h2]
 
@@ -764,7 +785,8 @@ example :
         meetsMonthlyTerm := false
         otherWorkCondition := false
         otherRetireCondition := false
-        disabled := false }
+        disabled := false
+        supportQualified := false }
     lawSelfEmployed baseNco = true ∧
     lawAssigned { baseNco with years := 11 } = false ∧
     lawAssigned { baseNco with years := 12 } = true ∧
@@ -790,7 +812,8 @@ example :
         meetsMonthlyTerm := false
         otherWorkCondition := false
         otherRetireCondition := false
-        disabled := false }
+        disabled := false
+        supportQualified := false }
     let n : Nco := { baseNco with grade := .junior, years := 30, age := 48 }
     lawRetire n = true ∧ regRetire n = false ∧ regAssigned n = true := by
   decide
@@ -807,15 +830,54 @@ example :
         meetsMonthlyTerm := false
         otherWorkCondition := false
         otherRetireCondition := false
-        disabled := false }
+        disabled := false
+        supportQualified := false }
     let n : Nco := { baseNco with grade := .junior, years := 3, age := 55 }
     lawRetire n = true ∧ lawSelfEmployed n = false ∧
       regRetire n = false ∧ regAssigned n = false ∧ regSelfEmployed n = true := by
   decide
 
-/-- 按等级具体化对兜底分流的影响：退休判断相同则兜底结论相同。 -/
-theorem selfEmployed_agree_if_retire_agree (n : Nco) (h : lawRetire n = regRetire n) :
+/-- 逐月和安排工作判断已一致；退休判断相同且致残与供养资格取值相同时，两套兜底一致。 -/
+theorem selfEmployed_agree_if_retire_agree (n : Nco) (h : lawRetire n = regRetire n)
+    (hd : n.disabled = n.supportQualified) :
     lawSelfEmployed n = regSelfEmployed n := by
-  simp [lawSelfEmployed, regSelfEmployed, assigned_equivalent, h]
+  simp [lawSelfEmployed, regSelfEmployed, assigned_equivalent, h, hd]
+
+/-- 第五款另一读法：须按评定残疾等级确有相应安置方式，才排除第六款兜底。 -/
+@[legal_model] def lawSelfEmployedByGrade (n : Nco) (hasPlacement : Bool) : Bool :=
+  !(lawMonthly n || lawAssigned n || lawRetire n || (n.disabled && hasPlacement))
+
+@[legal_model] def fallbackByGradeModel : LegalModel (Nco → Bool → Bool) :=
+  ⟨{ source := art54p6
+     methods := [.systematic]
+     conclusion := "将第五款规定条件理解为致残且按评定残疾等级确有相应安置方式。"
+     scopeNote := "与致残即分流的读法并列，未作取舍。仅判断兜底，不判断自愿选择。"
+     supporting := [⟨art54p5, .relatedProvision, "第五款按评定残疾等级采取安排工作、退休、供养等方式。"⟩]
+     externalFacts := ["致残事实、残疾等级及该等级是否确有相应安置方式由外部核定，不能仅以供养资格代替。"] },
+   lawSelfEmployedByGrade⟩
+
+/-- 第二至四款均不适用时，致残但按等级无相应安置方式，两种读法的兜底结论相反。 -/
+theorem disability_readings_diverge (n : Nco) (hm : lawMonthly n = false)
+    (hw : lawAssigned n = false) (hr : lawRetire n = false) (hd : n.disabled = true) :
+    lawSelfEmployed n = false ∧ lawSelfEmployedByGrade n false = true := by
+  simp [lawSelfEmployed, lawSelfEmployedByGrade, hm, hw, hr, hd]
+
+/-
+同为23岁、服役5年的初级军士因公致残，外部按第三十八条第一款核定4级有供养资格、7级无。
+第二十五条第一款第五项仅限因战致残5至8级，第三十六条限中级以上军士。
+7级样本另经核定无第五款其他安置方式。两套退休判断相同，仅致残与供养排除项不同。
+-/
+example :
+    let grade4 : Nco :=
+      { years := 5, age := 23, grade := .junior, meetsMonthlyTerm := false,
+        otherWorkCondition := false, otherRetireCondition := false,
+        disabled := true, supportQualified := true }
+    let grade7 := { grade4 with supportQualified := false }
+    regSelfEmployed grade4 = false ∧ lawSelfEmployed grade4 = false ∧
+    lawSelfEmployedByGrade grade4 true = false ∧
+    lawMonthly grade7 = false ∧ regAssigned grade7 = false ∧
+    lawRetire grade7 = false ∧ regRetire grade7 = false ∧
+    lawSelfEmployed grade7 = false ∧ regSelfEmployed grade7 = true ∧
+    lawSelfEmployedByGrade grade7 false = true := by decide
 
 end CnLaw.Semantics.MilitaryService

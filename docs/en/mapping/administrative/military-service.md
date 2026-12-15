@@ -19,7 +19,7 @@ Companion norms (checked verbatim against the same pinned mirror):
 | Norm | Version | Provisions checked | Finding |
 |---|---|---|---|
 | Regulation on Conscription Work | revised 2023, effective 2023-05-01 | Art. 11(1) | Restates the registration class as "male citizens reaching 18 by 31 December of the year"; sets no counting rule for the conscription age ceiling |
-| Regulation on the Resettlement of Veterans | effective 2024-09-01 | Arts. 20, 25, 36 | Assigned-employment conditions match the Law; retirement items (1)–(2) are limited to "intermediate-grade and above NCOs" |
+| Regulation on the Resettlement of Veterans | effective 2024-09-01 | Arts. 20, 25, 36, 38(1)–(2) | Assigned-employment conditions match the Law. Retirement requires intermediate grade or above. State support eligibility is assessed separately. |
 | Veterans Protection Law | effective 2021-01-01 | Arts. 22, 24 | Leaves the conditions of each resettlement mode to "relevant laws and regulations"; adds no NCO retirement condition |
 
 Neither regulation has a repository identifier yet; the module marks them with
@@ -35,8 +35,8 @@ Neither regulation has a repository identifier yet; the module marks them with
 - Source–reading bindings (all `@[legal_model]`; every substantive judgment is referenced directly by a binding):
   `registrationModel` (Art. 15), `ageEligibilityModel` (Art. 20), `exclusionModel` (Arts. 5, 24),
   `deferralModel` (Art. 23), `monthlyModel` (Art. 54(2)), `assignedModel` (Art. 54(3) and Reg. Art. 25),
-  `lawRetireModel` (Art. 54(4)), `regRetireModel` (Reg. Art. 36), `fallbackModel` (Art. 54(6)),
-  `regFallbackModel` (Reg. Art. 20).
+  `lawRetireModel` (Art. 54(4)), `regRetireModel` (Reg. Art. 36), `fallbackModel` and `fallbackByGradeModel` (Art. 54(5)–(6)),
+  `regFallbackModel` (Reg. Arts. 20, 38).
 - `python scripts/build_norm_verify.py --report`: no unbound-model warnings for this module; every binding is
   `PENDING` (no independent Norm comparison snapshot yet; both regulations await registration), and no
   independent semantic comparison is claimed.
@@ -53,17 +53,17 @@ Neither regulation has a repository identifier yet; the module marks them with
 | Conscription age requirement (Art. 20) | `ageEligible` | Men within the window; women additionally need military need; age 17 needs military need and consent |
 | Barred from service (Art. 5(3)) | `barred` | Deprived of political rights by law |
 | Exempt (Art. 5(2)) | `exempt` | Serious physical defect or disability making the person unfit |
-| Not conscripted (Art. 24) | `notConscripted` | Currently under supervisory investigation, criminal investigation, prosecution or trial, or serving a sentence |
+| Not conscripted (Art. 24) | `notConscripted` | Currently subject to lawful supervisory investigation, criminal investigation, prosecution or trial on suspicion of a crime, or currently serving a sentence of imprisonment, criminal detention or public surveillance |
 | Conscriptable | `conscriptable` | Age requirement met and none of the three grounds applies |
 | Deferral available (Art. 23) | `deferralAvailable` | Presupposes conscriptability; sole breadwinner; permissive, not mandatory |
 | NCO grade | `NcoGrade` | Junior / intermediate or above; the Law's Art. 54 does not distinguish, Regulation Art. 36 does |
 | Monthly retirement pay (Art. 54(2)) | `lawMonthly` | "Prescribed years of service", determined externally |
 | Assigned employment (Art. 54(3)) | `lawAssigned` | 12 years, or other conditions prescribed by the State |
 | Retirement (Art. 54(4)) | `lawRetire` | 30 years, age 55, or other conditions prescribed by the State |
-| Self-employment fallback (Art. 54(6)) | `lawSelfEmployed` | None of paragraphs (2)–(5) applies |
+| Self-employment fallback (Art. 54(5)–(6)) | `lawSelfEmployed`, `lawSelfEmployedByGrade` | When (2)–(4) do not apply, the first reading treats disability arising from combat, duty or illness as sufficient for (5). The second also requires an available placement based on the assessed disability grade. |
 | Regulation assigned employment (Art. 25(1)) | `regAssigned` | 12 years, or items (2)–(6) |
 | Regulation retirement (Art. 36) | `regRetire` | Intermediate-or-above NCO aged 55 or with 30 years, or other retirement conditions |
-| Regulation self-employment (Art. 20(1)) | `regSelfEmployed` | None of monthly pay, assigned employment, retirement or state support applies |
+| Regulation self-employment (Arts. 20(1), 38) | `regSelfEmployed` | No eligibility for monthly pay, assigned employment, retirement or state support. Disability grade and support eligibility are assessed externally. Disability (`disabled`) alone does not establish eligibility (`supportQualified`). |
 
 `educationCapsMapping` pairs the two education categories in Art. 20(1) with the ceilings computed by `Education.cap` (24 and 26). `retirementGradeMapping` covers the intermediate-or-above group in Regulation Art. 36. The default branch, both interpretive choices and the junior comparison group are outside these express lists. `capCandidatesModel` binds both open readings to Art. 20(1).
 
@@ -99,10 +99,12 @@ All theorems are in `CnLaw.Semantics.MilitaryService`.
 | `law_cap_reaches_retirement` | Arts. 27(2), 54(4) | Every NCO at the general service ceiling meets the Law's retirement condition |
 | `reg_junior_cap_not_retirement` | Reg. Art. 36 | A junior NCO at the same ceiling is not retired by years or age under the Regulation |
 | `law_conditions_overlap` | Art. 54(3)–(4) | With 30 years both assigned employment and retirement apply; the Law sets no priority |
-| Anonymous `example` | Art. 54 | Boundary witnesses at 11/12 years, 29/30 years, 54/55 years of age, and the monthly-pay and disability routes |
+| Anonymous `example` | Art. 54 | Boundaries at 11/12 and 29/30 years of service and ages 54/55. Monthly pay eligibility alone or disability alone excludes the fallback under the first reading. |
 | Anonymous `example` | Art. 54(4); Reg. Arts. 25, 36 | Junior NCO, 30 years, age 48: meets the general retirement condition and qualifies for assigned employment under the Regulation |
 | Anonymous `example` | Art. 54(4), (6); Reg. Arts. 20, 36 | Junior NCO, 3 years, age 55: meets the general retirement condition and qualifies for self-employment under the Regulation |
-| `selfEmployed_agree_if_retire_agree` | Art. 54(6); Reg. Art. 20 | Any fallback difference comes only from the retirement condition |
+| `selfEmployed_agree_if_retire_agree` | Art. 54(5)–(6) and Reg. Arts. 20, 38 | Monthly pay and assigned employment already agree. The fallbacks agree if retirement decisions agree and `n.disabled = n.supportQualified`. |
+| `disability_readings_diverge` | Art. 54(5)–(6) | When (2)–(4) do not apply and no placement is available for the assessed disability grade, only the second reading gives a disabled NCO the fallback. |
+| Anonymous `example` | Art. 54 and Reg. Arts. 20, 25, 36, 38 | Neither junior NCO qualifies for retirement. Only the grade 7 case reaches the regulatory fallback and separates the two readings of the Law. |
 
 Representative theorem:
 `CnLaw.Semantics.MilitaryService.retire_grade_specialization_iff`.
@@ -133,6 +135,11 @@ Local fixture `baseNco`: intermediate-or-above NCO, 10 years of service, aged 36
 | Intermediate or above, aged 54 / 55 | Not retired / retired | Same |
 | Junior, 30 years, aged 48 | Retired | Not retired; 12 years met, assigned employment |
 | Junior, 3 years, aged 55 | Retired | Not retired, not assigned; self-employment |
+| Junior, 5 years, aged 23, duty-related disability grade 4 | Neither reading applies (6) | Eligible for state support under Art. 38(1), no fallback |
+| Junior, 5 years, aged 23, duty-related disability grade 7 | Disability alone excludes (6) under the first reading. The second allows (6) because no placement is available for this grade. | Ineligible for state support, self-employment fallback applies |
+
+Neither case qualifies for monthly pay, assigned employment or retirement. Regulation Art. 25(1)(5) covers only combat-related disability grades 5–8. Art. 36 requires intermediate rank or above.
+The grade 7 case independently assumes a finding that no placement is available for that disability grade. Both readings of Art. 54(5) remain open. The difference does not establish a legislative defect.
 
 ### 6. Legal review conclusions
 
@@ -193,10 +200,10 @@ These classifications reflect the project’s legal review. Neither is an author
 Semantic coverage registration:
 `data/semantic_coverage/military-service.json`.
 
-Articles 5, 15, 20, 23, 24, 27 and 54 are registered, each with one representative theorem.
+Articles 5, 15, 20, 23, 24, 27 and 54 are registered, with two representative theorems for Article 54 and one for each other article.
 
 Verification: the module compiles under the pinned Lean 4.36.0 with no errors or warnings;
-the axioms of all 23 public theorems are limited to `{propext, Classical.choice, Quot.sound}`;
-13 deliberate mutations (changed threshold values, removed grade restriction, changed comparison,
+the axioms of all 24 public theorems are limited to `{propext, Classical.choice, Quot.sound}`;
+In earlier testing, 13 deliberate mutations (changed threshold values, removed grade restriction, changed comparison,
 removed conditions or grounds) were each injected locally, each caused a build failure, and all
 were reverted.
