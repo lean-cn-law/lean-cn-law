@@ -200,6 +200,73 @@ def text_accounting(analysis: dict, source: str, mapped_spans, *, expected_mode:
             'semanticVerdict': 'notEvaluated', 'relationVerdict': 'requiresIndependentReview'}
 
 
+def component_accounting(analysis: dict, source: str, links: list[dict]) -> dict:
+    """Source components and relationships, independently of program design.
+
+    POS/dependencies are parser candidates. A whole-span label is never proof
+    that each component or its relationships were represented. No vocabulary
+    of laws, institutions or operative words is embedded in this analysis.
+    """
+    validate_analysis(analysis, source, expected_mode='unconstrained')
+    for link in links:
+        _intervals([[link['start'],link['end']]],len(source))
+        if (source[link['start']:link['end']] != link['quote'] or not link['quote']
+                or not link.get('model') or not link.get('mapping')):
+            raise ValueError('Component link lacks an exact source occurrence and compiled origin')
+    components, nodes = [], {}
+    for part in analysis['parts']:
+        if part['kind'] != 'token':
+            continue
+        covering = [i for i,link in enumerate(links) if link['start'] <= part['start'] and part['end'] <= link['end']]
+        partial = [i for i,link in enumerate(links) if i not in covering
+                   and link['start'] < part['end'] and part['start'] < link['end']]
+        direct = [i for i in covering if (links[i]['start'],links[i]['end']) == (part['start'],part['end'])]
+        index = len(components)
+        components.append({'start':part['start'],'end':part['end'],'text':part['text'],
+            'words':[{k:w[k] for k in ('id','text','pos','head','relation','origin')} for w in part['words']],
+            'links':covering,'directLinks':direct,'partialLinks':partial,
+            'status':'separatelyLinked' if direct else 'wholeSpanOnly' if covering else
+                     'partiallyLinkedSegmentationReview' if partial else 'unmapped'})
+        for word in part['words']:
+            nodes[(part['sentence'],word['id'])] = (index,word)
+    relations = []
+    for (sentence,word_id),(child,word) in nodes.items():
+        if not word['head']:
+            continue
+        parent,_ = nodes[(sentence,word['head'])]
+        if parent == child:
+            relations.append({'sentence':sentence,'headWord':word['head'],'dependentWord':word_id,
+                'head':parent,'dependent':child,'relation':word['relation'],
+                'status':'unresolvedWithinToken'})
+            continue  # retain derived structure without fabricating subtoken spans
+        a,b=components[parent],components[child]
+        distinct = any(i != j for i in a['directLinks'] for j in b['directLinks'])
+        relations.append({'sentence':sentence,'headWord':word['head'],'dependentWord':word_id,
+            'head':parent,'dependent':child,'relation':word['relation'],
+            'status':'endpointsLinkedRelationshipNeedsReview' if distinct else
+                     'unmappedEndpoint' if not (a['links'] or a['partialLinks']) or not (b['links'] or b['partialLinks']) else
+                     'partialEndpointSegmentationReview' if not a['links'] or not b['links'] else
+                     'sharedSpanNeedsDecomposition' if set(a['links']) & set(b['links']) else 'coarseEndpointLinksNeedReview'})
+    collapsed = []
+    for i,link in enumerate(links):
+        touched = [j for j,c in enumerate(components) if i in c['links']]
+        substantive = [j for j in touched if any(w['pos'] != 'PUNCT' for w in components[j]['words'])]
+        if len(substantive) < 2:
+            continue
+        independent = {j for j in substantive if any(links[k]['model'] == link['model']
+                       for k in components[j]['directLinks'])}
+        if len(independent) != len(substantive):
+            collapsed.append({'link':i,'components':substantive,
+                'status':'wholePhraseNeedsComponentReview',
+                'otherModelLinks':sorted({k for j in substantive for k in components[j]['directLinks']
+                                         if links[k]['model'] != link['model']}),
+                'reason':'Combined representation needs explicit component correspondence; this is not an implementation-error verdict'})
+    return {'components':components,'relations':relations,'links':links,'broadMappings':collapsed,
+        'confirmedComponentCoverage':None,'confirmedRelationCoverage':None,
+        'status':'requiresComponentReview','caseFactApplicability':'outOfScope',
+        'implementationCorrectness':'humanReview','legalInterpretation':'humanReview'}
+
+
 def _model_files(directory: Path) -> dict:
     directory = directory.resolve(strict=True)
     result = {}
@@ -507,7 +574,8 @@ def semantic_facet_links(bindings, key, *, baseline_bindings=None):
                       'lostFacetDependency' if lost else 'unassociatedFacetRequiresReview')
             result.append({'model': model['declaration'], 'facet': facet['declaration'],
                            'status': status, 'positiveExistence': 'notProven',
-                           'assessmentInputBinding': 'notChecked',
+                           'caseFactApplicability': 'outOfScope',
+                           'implementationCorrectness': 'humanReview',
                            'semanticVerdict': 'partial' if linked else 'unsupported' if lost else 'notEvaluated'})
     return result
 

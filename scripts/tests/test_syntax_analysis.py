@@ -11,7 +11,7 @@ from unittest.mock import patch, Mock
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from verification.syntax_analysis import (digest, validate_analysis, text_accounting,
                                            model_lock, StanzaBackend, protected_token_ranges,
-                                           name_evidence, semantic_facet_links)
+                                           name_evidence, semantic_facet_links, component_accounting)
 
 
 def analysis(text, pieces):
@@ -129,6 +129,74 @@ class SyntaxAnalysisTest(unittest.TestCase):
         with self.assertRaises(ValueError):validate_analysis(broken,source)
 
 
+class ComponentCoverageTest(unittest.TestCase):
+    def setUp(self):
+        self.source='freely manage local schools'
+        self.analysis=analysis(self.source,['freely',' ','manage',' ','local',' ','schools'])
+        words=[p['words'][0] for p in self.analysis['parts'] if p['kind']=='token']
+        for word,pos,head,relation in zip(words,['ADV','VERB','ADJ','NOUN'],[2,0,4,2],['advmod','root','amod','obj']):
+            word.update(pos=pos,head=head,relation=relation)
+        self.whole=dict(start=0,end=len(self.source),quote=self.source,model='Fixture.rule',mapping='Fixture.map')
+
+    def test_full_character_mapping_does_not_confirm_component_coverage(self):
+        chars=text_accounting(self.analysis,self.source,[[0,len(self.source)]])
+        self.assertEqual(chars['mappedCharacters'],chars['nonWhitespaceCharacters'])
+        report=component_accounting(self.analysis,self.source,[self.whole])
+        self.assertEqual(len(report['broadMappings']),1)
+        self.assertEqual({c['status'] for c in report['components']},{'wholeSpanOnly'})
+        self.assertTrue(all(r['status']=='sharedSpanNeedsDecomposition' for r in report['relations']))
+        self.assertIsNone(report['confirmedComponentCoverage'])
+        self.assertEqual(report['caseFactApplicability'],'outOfScope')
+
+    def test_separate_words_still_do_not_prove_relationship_or_implementation(self):
+        links=[self.whole]
+        for part in self.analysis['parts']:
+            if part['kind']=='token':
+                links.append(dict(start=part['start'],end=part['end'],quote=part['text'],
+                                  model='Fixture.'+part['text'],mapping='Fixture.words'))
+        report=component_accounting(self.analysis,self.source,links)
+        self.assertEqual(len(report['broadMappings']),1)
+        self.assertTrue(report['broadMappings'][0]['otherModelLinks'])
+        same_model=[dict(link,model='Fixture.rule') for link in links]
+        self.assertEqual(component_accounting(self.analysis,self.source,same_model)['broadMappings'],[])
+        self.assertTrue(all(c['status']=='separatelyLinked' for c in report['components']))
+        self.assertTrue(all(r['status']=='endpointsLinkedRelationshipNeedsReview' for r in report['relations']))
+        self.assertIsNone(report['confirmedRelationCoverage'])
+        self.assertEqual(report['implementationCorrectness'],'humanReview')
+        # Mutation of the input itself: omit freely/local, rather than changing expectations.
+        fewer=[link for link in links[1:] if link['quote'] in ('manage','schools')]
+        missing=component_accounting(self.analysis,self.source,fewer)
+        self.assertEqual([c['text'] for c in missing['components'] if c['status']=='unmapped'],['freely','local'])
+        self.assertTrue(any(r['status']=='unmappedEndpoint' for r in missing['relations']))
+
+    def test_partial_source_links_are_not_erased_by_tokenization(self):
+        source='甲乙';row=analysis(source,[source])
+        link=dict(start=0,end=1,quote='甲',model='Fixture.part',mapping='Fixture.words')
+        [component]=component_accounting(row,source,[link])['components']
+        self.assertEqual(component['partialLinks'],[0])
+        self.assertEqual(component['status'],'partiallyLinkedSegmentationReview')
+
+    def test_derived_dependencies_remain_visible_without_fake_source_offsets(self):
+        source="can't move";row=analysis(source,["can't",' ','move'])
+        row['parts'][0]['words']=[dict(id=1,text='can',pos='AUX',head=3,relation='aux',origin='derived'),
+                                  dict(id=2,text='not',pos='PART',head=1,relation='advmod',origin='derived')]
+        row['parts'][2]['words']=[dict(id=3,text='move',pos='VERB',head=0,relation='root',origin='source')]
+        report=component_accounting(row,source,[])
+        inside=[r for r in report['relations'] if r['status']=='unresolvedWithinToken']
+        self.assertEqual(len(inside),1)
+        self.assertEqual((inside[0]['headWord'],inside[0]['dependentWord']),(1,2))
+        self.assertEqual(report['components'][0]['words'][1]['text'],'not')
+
+    def test_registered_or_protected_phrase_cannot_hide_baseline_components(self):
+        bad=dict(self.whole,quote='different')
+        with self.assertRaises(ValueError): component_accounting(self.analysis,self.source,[bad])
+        constrained=copy.deepcopy(self.analysis);constrained['mode']='nameConstrained'
+        with self.assertRaises(ValueError): component_accounting(constrained,self.source,[self.whole])
+        name=analysis('ExampleBody',['ExampleBody'])
+        link=dict(start=0,end=11,quote='ExampleBody',model='Fixture.body',mapping='Fixture.names')
+        self.assertEqual(component_accounting(name,'ExampleBody',[link])['broadMappings'],[])
+
+
 class IndependentSyntaxSourceTest(unittest.TestCase):
     def setUp(self):
         from generation import build_norm_verify as generator
@@ -207,6 +275,15 @@ class IndependentSyntaxSourceTest(unittest.TestCase):
         self.assertEqual(row['textAccounting']['mappedCharacters'],0)
         self.assertEqual(len(row['unresolvedMappingLocations']),1)
 
+
+    def test_generator_keeps_individual_compiled_mapping_origins(self):
+        binding=dict(self.binding,quotation='甲及乙。',mappedText=[dict(mapping='Fixture.whole',terms=['甲及乙。'])])
+        report=self.generator.syntax_source_report([binding],{},self.backend)
+        [row]=report['articles']
+        self.assertEqual(report['scope']['caseFactApplicability'],'outOfScope')
+        self.assertEqual(row['componentAccounting']['links'][0]['mapping'],'Fixture.whole')
+        self.assertTrue(row['componentAccounting']['broadMappings'])
+        self.assertIsNone(row['componentAccounting']['confirmedComponentCoverage'])
 
     def test_name_resolution_requires_values_edition_and_actual_dependency(self):
         # Synthetic names intentionally share spelling but identify different objects.
@@ -307,6 +384,7 @@ class IndependentSyntaxSourceTest(unittest.TestCase):
             row=semantic_facet_links([facet,changed],key)[0]
             self.assertEqual(row['status'],'returnConstraintUnverified')
             self.assertEqual(row['positiveExistence'],'notProven')
+            self.assertEqual(row['caseFactApplicability'],'outOfScope')
         # Same article with a genuinely distinct interpretation is not automatically the same rule.
         unrelated=dict(rule,interpretation=dict(reading,conclusion='A different aspect'))
         self.assertEqual(semantic_facet_links([facet,unrelated],key),[])

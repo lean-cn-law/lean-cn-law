@@ -1415,6 +1415,33 @@ def raw_article_span(text: str, article: int, suffix: int):
     return headings[index][1], headings[index+1][1] if index+1 < len(headings) else len(text)
 
 
+def syntax_mapping_links(bindings, key, units, text):
+    """Keep per-model terms separate: a union of spans hides broad labels."""
+    links=[]
+    for binding in bindings:
+        if not binding.get('directModel') or binding.get('registration') != 'registered':
+            continue
+        if tuple(binding.get(k) for k in ('law','edition','article','suffix')) != tuple(key):
+            continue
+        unit=units.get(str(binding['paragraph']));quote=binding['quotation']
+        if not unit or not quote or unit.find(quote)<0 or unit.find(quote)!=unit.rfind(quote):
+            continue
+        if text.find(unit)<0 or text.find(unit)!=text.rfind(unit):
+            continue
+        base=text.index(unit)+unit.index(quote)
+        for mapping in binding.get('mappedText',[]):
+            for term in mapping.get('terms',[]):
+                start=quote.find(term)
+                if not term or start<0 or start!=quote.rfind(term):
+                    continue
+                values=[value for entry in mapping.get('entries',[]) if entry['term']==term
+                        for value in entry.get('values',[])]
+                links.append({'model':binding['declaration'],'mapping':mapping['mapping'],
+                    'start':base+start,'end':base+start+len(term),'quote':term,
+                    'targetDomain':mapping.get('domain'),'declaredValues':values})
+    return links
+
+
 def syntax_source_report(bindings, sources, backend, selected_modules=None):
     """Advisory syntax over independent source, even without readable Norms.
 
@@ -1423,7 +1450,7 @@ def syntax_source_report(bindings, sources, backend, selected_modules=None):
     legal role or a full-article semantic verdict here.
     """
     from verification.check_semantics_conformance import complete_source_articles
-    from verification.syntax_analysis import text_accounting, name_evidence, semantic_facet_links
+    from verification.syntax_analysis import text_accounting, name_evidence, semantic_facet_links, component_accounting
     selected = set(selected_modules or [b.get('module') for b in bindings])
     mappings = text_mapping_inventory(bindings)
     keys = {tuple(b[k] for k in ('law', 'edition', 'article', 'suffix'))
@@ -1479,6 +1506,7 @@ def syntax_source_report(bindings, sources, backend, selected_modules=None):
             'sourceStart': start, 'sourceEnd': start + len(text),
             'sourceUtf8Start': len(raw[:start].encode()), 'sourceUtf8End': len(raw[:start+len(text)].encode()),
             'unresolvedMappingLocations': unresolved, 'analysis': analysis,
+            'componentAccounting': component_accounting(analysis, text, syntax_mapping_links(bindings,key,units,text)),
             'nameEvidence': name_evidence(bindings, key, units),
             'semanticFacetLinks': semantic_facet_links(bindings, key),
             'textAccounting': text_accounting(analysis, text, spans, expected_mode='unconstrained')})
@@ -1486,6 +1514,8 @@ def syntax_source_report(bindings, sources, backend, selected_modules=None):
                 'semanticVerdict': 'notEvaluated'} for b in bindings
                if b.get('directModel') and b.get('registration') == 'pending' and b['module'] in selected]
     return {'schema': 1, 'kind': 'advisorySyntax', 'legalVerdict': 'notEvaluated',
+            'scope': {'coverage':'sourceComponentsAndRelations','caseFactApplicability':'outOfScope',
+                      'implementationCorrectness':'humanReview','legalInterpretation':'humanReview'},
             'articles': articles, 'pendingSources': pending}
 
 
