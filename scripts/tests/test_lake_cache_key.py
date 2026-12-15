@@ -54,9 +54,9 @@ class LakeCacheKeyTests(unittest.TestCase):
     def test_all_core_cache_consumers_use_same_fingerprint(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
         key = "key: lake-${{ runner.os }}-v2-${{ steps.lake-key.outputs.key }}"
-        self.assertEqual(workflow.count(key), 3)
-        self.assertEqual(workflow.count("scripts/verification/lake_cache_key.py"), 3)
-        self.assertEqual(workflow.count("lake-${{ runner.os }}-v2-\n"), 3)
+        self.assertEqual(workflow.count(key), 4)
+        self.assertEqual(workflow.count("scripts/verification/lake_cache_key.py"), 4)
+        self.assertEqual(workflow.count("lake-${{ runner.os }}-v2-\n"), 4)
         self.assertIn("key: lake-national-", workflow)
 
 

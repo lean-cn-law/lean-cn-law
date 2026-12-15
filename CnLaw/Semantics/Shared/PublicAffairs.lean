@@ -11,7 +11,8 @@ namespace CnLaw.Semantics.Shared.PublicAffairs
 
 @[legal_auxiliary "跨法主题词汇，不代表统一法定外延或职权"]
 inductive Field where
-  | education | science | technology | culture | health | sports | familyPlanning
+  | economy | education | science | technology | culture | health | sports | familyPlanning
+  | urbanRuralConstruction | finance | civilAffairs | publicSecurity | ethnicAffairs | judicialAdministration
   deriving DecidableEq, Repr
 
 end CnLaw.Semantics.Shared.PublicAffairs

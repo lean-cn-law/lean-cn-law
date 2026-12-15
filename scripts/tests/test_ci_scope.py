@@ -98,14 +98,14 @@ class WorkflowTests(unittest.TestCase):
     def test_scope_is_shared_and_only_lean_steps_are_omitted(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
         self.assertIn("git show HEAD^1:scripts/verification/ci_scope.py", workflow)
-        self.assertEqual(workflow.count("    needs: scope\n"), 4)
+        self.assertEqual(workflow.count("    needs: scope\n"), 5)
         core = workflow.split("\n  verify-core:\n")[1].split("\n  verify-regressions:\n")[0]
         national = workflow.split("\n  verify-national:\n")[1].split("\n  report-sync-results:\n")[0]
         for stage in ("topic --ci", "regenerate", "checks --ci"):
             step = next(s for s in core.split("      - name:") if f"--stage {stage}" in s)
             self.assertNotIn("needs.scope.outputs.docs_only", step)
         self.assertIn("scripts/tests/test_site_build.py", core)
-        for job in ("verify-regressions", "verify-advisory"):
+        for job in ("verify-regressions", "verify-advisory", "verify-syntax"):
             header = workflow.split(f"\n  {job}:\n")[1].split("    runs-on:")[0]
             self.assertIn("needs.scope.outputs.docs_only != 'true'", header)
         for step in (core + national).split("      - name:"):

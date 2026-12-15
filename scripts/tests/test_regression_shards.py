@@ -36,13 +36,14 @@ class RegressionShardTests(unittest.TestCase):
     def test_required_aggregate_never_accepts_non_success(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
         aggregate = workflow.split("\n  verify:\n", 1)[1].split("\n  verify-national:\n", 1)[0]
-        self.assertIn("needs: [scope, verify-core, verify-regressions, verify-advisory]", aggregate)
+        self.assertIn("needs: [scope, verify-core, verify-regressions, verify-advisory, verify-syntax]", aggregate)
         self.assertIn("if: always()", aggregate)
         self.assertIn("SCOPE: ${{ needs.scope.result }}", aggregate)
         self.assertIn("DOCS_ONLY: ${{ needs.scope.outputs.docs_only }}", aggregate)
         self.assertIn("CORE: ${{ needs.verify-core.result }}", aggregate)
         self.assertIn("REGRESSIONS: ${{ needs.verify-regressions.result }}", aggregate)
         self.assertIn("ADVISORY: ${{ needs.verify-advisory.result }}", aggregate)
+        self.assertIn("SYNTAX: ${{ needs.verify-syntax.result }}", aggregate)
         self.assertIn("EVENT: ${{ github.event_name }}", aggregate)
         gate = "\n".join(line.strip() for line in aggregate.split("run: |", 1)[1].splitlines())
         self.assertIn('pull_request) test "$ADVISORY" = success ;;', gate)
@@ -51,7 +52,7 @@ class RegressionShardTests(unittest.TestCase):
         self.assertIn("SHARD: ${{ strategy.job-index }}", workflow)
         self.assertIn("SHARD_COUNT: ${{ strategy.job-total }}", workflow)
         self.assertIn('--index "$SHARD" --count "$SHARD_COUNT"', workflow)
-        advisory = workflow.split("\n  verify-advisory:\n", 1)[1].split("\n  verify:\n", 1)[0]
+        advisory = workflow.split("\n  verify-advisory:\n", 1)[1].split("\n  verify-syntax:\n", 1)[0]
         self.assertIn("if: github.event_name == 'pull_request'", advisory)
         self.assertEqual(advisory.count("continue-on-error: true"), 2)
         self.assertIn("check_semantics_conformance.py --inventory", advisory)
@@ -60,10 +61,12 @@ class RegressionShardTests(unittest.TestCase):
         shell = shutil.which("sh")
         if not shell:
             return  # CI is POSIX; retain the structural assertions on native Windows.
-        def passes(event, core, regressions, advisory_result, *, docs="false", scope="success"):
+        def passes(event, core, regressions, advisory_result, *, docs="false", scope="success", syntax=None):
+            if syntax is None:
+                syntax = "skipped" if docs == "true" else "success"
             result = subprocess.run([shell, "-ec", gate], stdout=subprocess.DEVNULL,
                 env={**os.environ, "SCOPE": scope, "DOCS_ONLY": docs, "CORE": core, "REGRESSIONS": regressions,
-                     "ADVISORY": advisory_result, "EVENT": event}, check=False)
+                     "ADVISORY": advisory_result, "SYNTAX": syntax, "EVENT": event}, check=False)
             return result.returncode == 0
 
         statuses = ("success", "failure", "cancelled", "skipped")
@@ -79,6 +82,8 @@ class RegressionShardTests(unittest.TestCase):
         for scope in ("failure", "cancelled", "skipped"):
             self.assertFalse(passes("pull_request", "success", "success", "success", scope=scope))
             self.assertFalse(passes("pull_request", "success", "skipped", "skipped", docs="true", scope=scope))
+        for syntax in ("failure", "cancelled", "skipped"):
+            self.assertFalse(passes("pull_request", "success", "success", "success", syntax=syntax))
 
 
 if __name__ == "__main__":

@@ -367,6 +367,45 @@ def Versioned.expectedAt [DecidableEq β] (v : Versioned β α)
     (edition : CnLaw.Edition.Selection v.supported) : α :=
   expectedAtSupportedEdition v.family v.rules edition
 
+/-- 解释下的规范名称，不包含外围行为、制度或授权语句。
+词汇本身不授予权限；具体法律的词表仍经 LegalModel 绑定版别与来源。 -/
+structure NominalVocabulary [DecidableEq α] (owner : LegalModel (List α)) where
+  entries : List (String × α)
+  complete : (entries.map Prod.snd).eraseDups.Perm owner.expected := by decide
+
+/-- 名称登记的文字投影供发现与句法辅助复用，不另维护词典。 -/
+def NominalVocabulary.names [DecidableEq α] {owner : LegalModel (List α)}
+    (vocabulary : NominalVocabulary owner) : List String :=
+  vocabulary.entries.map Prod.fst
+
+/-- 词表只从其定义模型的主原文取得名称，不让另加辅助引文扩大名称词表。
+这项字符串证据由核验器独立执行，不作为法律意义已经审定的证明。 -/
+def NominalVocabulary.sourceTermsPresent [DecidableEq α] {owner : LegalModel (List α)}
+    (vocabulary : NominalVocabulary owner) : Bool :=
+  !vocabulary.entries.isEmpty && vocabulary.entries.all (fun entry =>
+    !entry.1.isEmpty && owner.quotation.contains entry.1)
+
+/-- 从明确名称及连接形式读取名称序列。只做有限、唯一的词项匹配，
+不判断句法或法律含义；未知外围文字、空词或歧义匹配均不得静默忽略。 -/
+def NominalVocabulary.decodeNames [DecidableEq α] {owner : LegalModel (List α)}
+    (vocabulary : NominalVocabulary owner)
+    (joiners : List String) (text : String) : Option (List α) :=
+  let rec decode (fuel : Nat) (text : String) : Option (List α) := do
+    match fuel with
+    | 0 => none
+    | n+1 =>
+      let candidates := vocabulary.entries.filter (fun e => !e.1.isEmpty && text.startsWith e.1)
+      let longest := candidates.foldl (fun n e => max n e.1.length) 0
+      let [(word,value)] := candidates.filter (fun e => e.1.length == longest) | none
+      let rest := (text.drop word.length).toString
+      if rest.isEmpty then return [value]
+      let connectors := joiners.filter (fun word => !word.isEmpty && rest.startsWith word)
+      let longest := connectors.foldl (fun n word => max n word.length) 0
+      let [connector] := connectors.filter (fun word => word.length == longest) | none
+      let more ← decode n ((rest.drop connector.length).toString)
+      return value :: more
+  decode (text.length+1) text
+
 /-- 明列模型的原文术语与类型化值精确对应。映射关联实际模型声明（包括版别），
 正面表内的每个词组非空、互不重复，且它们的值恰好覆盖模型明列集合。
 这不声称原文解释已经获得审定；同义词、未列项和开放列举须另有解释。 -/
@@ -376,6 +415,13 @@ structure EnumerationMapping (model : LegalModel (List α)) where
   distinctTerms : (entries.map Prod.fst).Nodup := by decide
   distinctValues : (entries.flatMap Prod.snd).Nodup := by decide
   complete : (entries.flatMap Prod.snd).Perm model.expected := by decide
+
+/-- 名称型模型的词项不得靠包含外围规则文字取得名称覆盖。
+连接形式由共享语言工具提供，不由每份映射任意添加。 -/
+def NominalVocabulary.validMapping [DecidableEq α] {owner model : LegalModel (List α)}
+    (vocabulary : NominalVocabulary owner) (mapping : EnumerationMapping model) (joiners : List String) : Bool :=
+  !vocabulary.entries.isEmpty && mapping.entries.all (fun entry =>
+    (vocabulary.decodeNames joiners entry.1).any (fun values => decide (values.Perm entry.2)))
 
 /-- 相同的解释集合可复用映射表；新版引句仍须独立核验词组是否存在。 -/
 def EnumerationMapping.rebind {model target : LegalModel (List α)}

@@ -22,8 +22,41 @@ class ConformanceTest(unittest.TestCase):
         cls.lean_path = subprocess.check_output(
             ["lake", "env", sys.executable, "-c", "import os; print(os.environ['LEAN_PATH'])"],
             cwd=ROOT, text=True).strip()
+        # Derive the shared import closure from the actual tooling modules.
+        # A new pure shared dependency must not silently break cross-file fixtures.
+        cls.audit_shared_dependencies = set()
+        pending = ["CnLawNormVerify/Conformance.lean", "CnLawNormVerify/Discovery.lean"]
+        seen = set()
+        library = (ROOT / ".lake/build/lib/lean").resolve()
+        while pending:
+            source = pending.pop()
+            if source in seen:
+                continue
+            seen.add(source)
+            output = subprocess.check_output(["lake", "env", "lean", "--deps", source], cwd=ROOT, text=True)
+            for row in output.splitlines():
+                path = Path(row).resolve()
+                if not path.is_relative_to(library):
+                    continue
+                relative = path.relative_to(library)
+                if relative.as_posix().startswith("CnLaw/Semantics/Shared/"):
+                    cls.audit_shared_dependencies.add(relative)
+                    pending.append(relative.with_suffix(".lean").as_posix())
 
-    def audit(self, body, discover=False, strict_validity=False, extra_modules=(), structures=None, complete_sources=None, new_gate_advisory=False):
+    @classmethod
+    def install_audit_shared_dependencies(cls, root):
+        # Both one-file and cross-file fixtures shadow the Semantics prefix.
+        # Keep the audit's pure shared imports available in that isolated tree.
+        for relative in sorted(cls.audit_shared_dependencies):
+            origin = ROOT / ".lake/build/lib/lean" / relative
+            target = root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                target.symlink_to(origin)
+            except OSError:
+                shutil.copy2(origin, target)
+
+    def audit(self, body, discover=False, strict_validity=False, extra_modules=(), structures=None, complete_sources=None, new_gate_advisory=False, post_discovery=""):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root / (MODULE.replace(".", "/") + ".lean")
@@ -35,12 +68,7 @@ class ConformanceTest(unittest.TestCase):
                         dest.symlink_to(entry, target_is_directory=entry.is_dir())
                     except OSError:
                         shutil.copytree(entry, dest) if entry.is_dir() else shutil.copy2(entry, dest)
-            action_source = ROOT / ".lake/build/lib/lean/CnLaw/Semantics/Shared/ActionVocabulary.olean"
-            action_dest = source.parent / "ActionVocabulary.olean"
-            try:
-                action_dest.symlink_to(action_source)
-            except OSError:
-                shutil.copy2(action_source, action_dest)
+            self.install_audit_shared_dependencies(root)
             # Additional actual Semantics dependencies used by a particular
             # cross-file fixture must share its isolated module root.
             for module in extra_modules:
@@ -65,10 +93,125 @@ class ConformanceTest(unittest.TestCase):
                               + (" " + structures if structures is not None else "")
                               + (" " + complete_sources if complete_sources is not None else "")
                               + (" [] [] true" if new_gate_advisory else "") + "\n", encoding="utf-8")
+            if post_discovery:
+                driver.write_text(driver.read_text(encoding="utf-8") + post_discovery, encoding="utf-8")
             env = os.environ.copy()
             env["LEAN_PATH"] = tmp + os.pathsep + self.lean_path
             return subprocess.run(["lean", str(driver)], cwd=ROOT, env=env,
                                   capture_output=True, text=True)
+
+    def test_nominal_vocabulary_rejects_absorbed_rule_text(self):
+        body = r"""
+namespace NominalFixture
+@[legal_model, legal_non_action] inductive Seat where | alpha | beta deriving DecidableEq
+@[legal_model] def names : LegalModel (List Seat) :=
+  ⟨{ source := ⟨⟨.pending "fixture" "Fixture", "v1", 1, "1"⟩, "alpha、beta"⟩,
+     methods := [.literal], conclusion := "Names only", scopeNote := "Synthetic nominal fixture" }, [.alpha,.beta]⟩
+@[legal_model] def words : LegalModel.NominalVocabulary names :=
+  { entries := [("alpha",.alpha),("beta",.beta)] }
+@[legal_model] def nameMap : LegalModel.EnumerationMapping names :=
+  { entries := [("alpha",[.alpha]),("beta",[.beta])] }
+@[legal_model] def ruleNames : LegalModel (List Seat) :=
+  ⟨{ names.reading with source := ⟨⟨.pending "fixture" "Fixture", "v1", 2, "1"⟩,
+      "perform alpha、beta regime"⟩ }, [.alpha,.beta]⟩
+@[legal_model] def ruleMap : LegalModel.EnumerationMapping ruleNames :=
+  { entries := [("alpha",[.alpha]),("beta",[.beta])] }
+end NominalFixture
+"""
+        good = self.audit(body)
+        self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        discovered = self.audit(body.replace('@[legal_model] def words', '@[legal_auxiliary "metadata"] def words'), discover=True)
+        self.assertEqual(discovered.returncode, 0, discovered.stdout + discovered.stderr)
+        rows = [json.loads(line) for line in discovered.stdout.splitlines() if line.startswith('{')]
+        [vocabulary] = [r for r in rows if r.get('kind') == 'name_registry' and r['declaration'].endswith('.words')]
+        self.assertEqual(vocabulary['target'], 'NominalFixture.names')
+        self.assertEqual(vocabulary['entries'][0]['term'], 'alpha')
+        self.assertTrue(vocabulary['sourceTermsPresent'])
+        [rule] = [r for r in rows if r.get('directModel') and r['declaration'] == 'NominalFixture.ruleNames']
+        self.assertIn('NominalFixture.Seat', rule['meaningReferences'])
+        self.assertEqual(rule['interpretation']['source']['article'], 2)
+        bad = body.replace('[("alpha",[.alpha]),("beta",[.beta])] }\nend NominalFixture',
+                           '[("perform alpha",[.alpha]),("beta regime",[.beta])] }\nend NominalFixture')
+        self.assertNotEqual(bad, body)
+        for candidate in (bad, bad.replace('def words :', 'def arbitraryData :'),
+                          bad.replace('@[legal_model] def words', '@[legal_auxiliary "metadata"] def words')):
+            result = self.audit(candidate)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("nominal mapping absorbs non-name content", result.stdout)
+            self.assertNotIn("unknown constant", result.stdout + result.stderr)
+        missing_anchor = self.audit(body.replace('[("alpha",.alpha),("beta",.beta)]',
+                                                '[("perform alpha",.alpha),("beta",.beta)]'))
+        self.assertNotEqual(missing_anchor.returncode, 0)
+        self.assertIn("primary source", missing_anchor.stdout)
+        wrong_edition = self.audit(body.replace('"v1", 2, "1"', '"v2", 2, "1"'))
+        self.assertNotEqual(wrong_edition.returncode, 0)
+        self.assertIn("no unique version-compatible vocabulary", wrong_edition.stdout)
+
+    def test_positive_flow_follows_returns_instead_of_incidental_references(self):
+        # Isolated synthetic registrations exercise discovery; these are not law models.
+        body = r"""import CnLaw.Semantics.Shared.ActionManners
+namespace FlowFixture
+open CnLaw.Organization CnLaw.Semantics.Shared.ActionManners
+@[legal_model] def modifier : LegalModel (MannerRule FactStatus) :=
+  ⟨{ source := ⟨⟨.pending "fixture" "Fixture", "v1", 1, "1"⟩, "qualified action"⟩,
+     methods := [.literal], conclusion := "Synthetic component", scopeNote := "Not a legal interpretation",
+     externalFacts := ["Synthetic assessment"] }, ⟨.manage,.autonomous,id⟩⟩
+def guarded (facts : FactStatus) : FactStatus :=
+  qualify (some modifier.expected) .manage .autonomous .established facts
+@[legal_model] def direct : LegalModel (FactStatus → FactStatus) := ⟨modifier.reading,guarded⟩
+@[legal_model] def unused : LegalModel (FactStatus → FactStatus) :=
+  ⟨modifier.reading,fun facts => let _ := guarded facts; .established⟩
+@[legal_model] def escape : LegalModel (FactStatus → FactStatus) :=
+  ⟨modifier.reading,fun facts => (guarded facts).or .established⟩
+@[legal_model] def retained : LegalModel (FactStatus → FactStatus) :=
+  ⟨modifier.reading,fun facts => (guarded facts).and .established⟩
+@[legal_model] def conditional : LegalModel (Bool → FactStatus → FactStatus) :=
+  ⟨modifier.reading,fun flag facts => if flag then guarded facts else .undetermined⟩
+@[legal_model] def conditionalEscape : LegalModel (Bool → FactStatus → FactStatus) :=
+  ⟨modifier.reading,fun flag facts => if flag then guarded facts else .established⟩
+@[legal_model] def unknownCall : LegalModel ((FactStatus → FactStatus) → FactStatus → FactStatus) :=
+  ⟨modifier.reading,fun assess facts => assess facts⟩
+end FlowFixture
+"""
+        duplicated = ['def duplicate0 (facts : FactStatus) := guarded facts']
+        duplicated.extend(f'def duplicate{i} (facts : FactStatus) := (duplicate{i-1} facts).and (duplicate{i-1} facts)' for i in range(1,21))
+        duplicated += ['@[legal_model] def repeated : LegalModel (FactStatus → FactStatus) := ⟨modifier.reading,duplicate20⟩',
+                       '@[legal_model] def recovered : LegalModel (FactStatus → FactStatus) := ⟨modifier.reading,guarded⟩']
+        body = body.replace('end FlowFixture','\n'.join(duplicated)+'\nend FlowFixture')
+        result = self.audit(body, discover=True)
+        self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+        rows = {r['declaration']:r for line in result.stdout.splitlines() if line.startswith('{')
+                and (r := json.loads(line)).get('directModel')}
+        for name in ('direct','retained','conditional'):
+            self.assertIn('FlowFixture.modifier', rows['FlowFixture.'+name]['resultFlow']['requiredFacets'])
+        for name in ('unused','escape','conditionalEscape','unknownCall'):
+            self.assertEqual(rows['FlowFixture.'+name]['resultFlow']['requiredFacets'],[])
+        self.assertTrue(rows['FlowFixture.unknownCall']['resultFlow']['opaque'])
+        self.assertFalse(rows['FlowFixture.escape']['resultFlow']['opaque'])
+        self.assertTrue(rows['FlowFixture.repeated']['resultFlow']['opaque'])
+        self.assertTrue(rows['FlowFixture.repeated']['resultFlow']['budgetExhausted'])
+        self.assertIn('FlowFixture.modifier', rows['FlowFixture.recovered']['resultFlow']['requiredFacets'])
+
+    def test_positive_flow_runtime_budget_is_unknown_and_recovers(self):
+        command = r"""
+open Lean
+#eval show Lean.MetaM Unit from do
+  let limited ← CnLawNormVerify.withPositiveFlowBudget 1 do
+    for _ in [:10000] do
+      let _ ← Lean.Meta.mkFreshExprMVar (Lean.mkConst ``Nat)
+      Lean.Core.checkMaxHeartbeats "flow-budget-fixture"
+    pure (Lean.Json.mkObj [("unexpected",toJson true)])
+  match limited.getObjValAs? String "failureKind" with
+  | .ok "heartbeatBudget" => pure ()
+  | _ => throwError "expected actual local heartbeat fallback, got {limited}"
+  let recovered ← CnLawNormVerify.withPositiveFlowBudget 2000000 do
+    pure (Lean.Json.mkObj [("okay",toJson true)])
+  match recovered.getObjValAs? Bool "okay" with
+  | .ok true => pure ()
+  | _ => throwError "next analysis did not recover"
+"""
+        result = self.audit('', discover=True, post_discovery=command)
+        self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
 
     def test_normverify_deferral_is_compiled_request_not_approval(self):
         source = """
@@ -747,9 +890,7 @@ def unclassified : LegalModel Nat :=
                         dest.symlink_to(entry, target_is_directory=entry.is_dir())
                     except OSError:
                         shutil.copytree(entry, dest) if entry.is_dir() else shutil.copy2(entry, dest)
-            dest = root / "CnLaw/Semantics/Shared/ActionVocabulary.olean"
-            dest.parent.mkdir(parents=True)
-            shutil.copy2(ROOT / ".lake/build/lib/lean/CnLaw/Semantics/Shared/ActionVocabulary.olean", dest)
+            self.install_audit_shared_dependencies(root)
             env = os.environ.copy()
             env["LEAN_PATH"] = tmp + os.pathsep + self.lean_path
             for module, body in sources:
