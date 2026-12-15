@@ -29,17 +29,16 @@
       </div>
       <div id="cr-stats-reasons" hidden></div>
       <div id="cr-stats-model-note">${summary}</div>
+      <p id="cr-stats-sample-note">${t("仅统计本版整题的模型初审或人工复核样本，两类分列，不代表裁判比例。", "Only model annotations or human whole-question reviews for this version, counted separately. Not a court outcome rate.")}</p>
+      <p id="cr-stats-counting-note">${t("模型按本轮声明的参与者编号每题一份；编号不证明模型独立。人工评论按同版整题的页面来源码去重；重新打开页面会换码，记录数不等于人数。", "Models: one opinion per declared participant ID for this question and round; IDs do not establish model independence. Human reviews: deduplicated by page ID for this whole question and version; IDs reset on reload, so records do not establish the number of people.")}</p>
       <div id="cr-stats-import" hidden>
         <div class="cr-import-actions">
-          <span>${t("按整题评论统计，不代表裁判比例。", "Whole-question reviews only. Not a court outcome rate.")}</span>
           <input type="file" id="cr-stats-files" accept=".json,application/json" multiple hidden>
           <button type="button" id="cr-stats-add">${t("导入评论 JSON", "Import comment files")}</button>
           <button type="button" id="cr-stats-clear" title="${t("仅清除本题导入", "Only clear imports for this question")}">${t("清除导入", "Clear imports")}</button>
         </div>
         <p id="cr-stats-feedback" role="status"></p>
-        <details><summary>${t("统计口径", "How reviews are counted")}</summary>
-          <p>${t("同版整题评论按页面来源码去重。重新打开页面会换码，记录数不等于人数。清除仅移除本题导入。", "One whole-question review per page ID for this version. IDs reset on reload and do not establish identity. Clearing removes only this question’s imports.")}</p>
-        </details>
+        <p>${t("清除仅移除本题导入。", "Clearing removes only this question’s imports.")}</p>
       </div>`;
 
     const groups = find("groups");

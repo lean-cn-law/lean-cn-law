@@ -12,6 +12,8 @@ on:
       - "scripts/build_cross_review.py"
       - "scripts/cross_review.py"
       - "scripts/review_exchange.py"
+      - "scripts/practice_portal.py"
+      - "reports/practice-review/verdicts-726/verdicts.jsonl"
       - "scripts/numeric_rule_trace.py"
       - "scripts/build_national_skeleton.py"
       - "scripts/dated_references.py"

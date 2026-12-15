@@ -31,7 +31,7 @@
     const existing = [
       [t("现有异议", "Existing objection"), question.objection],
       [t("题包说明", "Question notes"), question.summary],
-      [t("题包算例", "Example in the question"), question.example],
+      [t("题包算例（不代表已获法学复核）", "Example in the question (not a legally reviewed finding)"), question.example],
     ].filter(([, value]) => note(value)).map(([label, value]) => item(label, value));
 
     if (/^CnLaw(?:National)?\/(?:[A-Za-z0-9_]+\/)*[A-Za-z0-9_]+\.lean$/.test(note(question.proof))) {

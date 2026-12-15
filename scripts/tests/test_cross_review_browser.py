@@ -350,6 +350,39 @@ class CrossReviewBrowserTests(unittest.TestCase):
             page.write_text(self.build_page(payload, mock, probe), encoding="utf-8")
             self.visit(directory, page.as_uri())
 
+    def test_bilingual_sample_notes_and_example_limit(self):
+        payload = dict(portable=True, batches=[self.demo], stale=[])
+        for lang, scope, counting, limitation in (
+            ("zh", "不代表裁判比例", "记录数不等于人数", "不代表已获法学复核"),
+            ("en", "Not a court outcome rate", "records do not establish the number of people",
+             "not a legally reviewed finding"),
+        ):
+            with self.subTest(lang=lang), tempfile.TemporaryDirectory() as directory:
+                probe = """
+                    const visible = id => el(id).getClientRects().length > 0;
+                    for (const tab of ["cr-stats-model", "cr-stats-human", "cr-stats-model"]) {
+                      el(tab).click();
+                      check(visible("cr-stats-sample-note") && visible("cr-stats-counting-note"),
+                        "both counting notes remain visible after switching views");
+                      check(el("cr-stats-sample-note").textContent.includes(SCOPE) &&
+                        el("cr-stats-counting-note").textContent.includes(COUNTING),
+                        "translated scope and deduplication limits");
+                    }
+                    el("cr-next").click();
+                    const details = el("cr-pitfalls");
+                    if (!details.open) details.querySelector("summary").click();
+                    const question = JSON.parse(el("cross-data").textContent).batches[0].questions[1];
+                    const example = [...el("cr-pitfall-content").querySelectorAll("li")]
+                      .find(row => row.textContent.includes(question.example));
+                    check(example.getClientRects().length > 0 &&
+                      example.querySelector("strong").textContent.includes(LIMITATION),
+                      "the unchanged example and translated limitation are visible together");
+                """.replace("SCOPE", json.dumps(scope)).replace("COUNTING", json.dumps(counting)).replace(
+                    "LIMITATION", json.dumps(limitation))
+                page = Path(directory, "cross-review.html")
+                page.write_text(self.build_page(payload, "", probe, lang), encoding="utf-8")
+                self.visit(directory, page.as_uri())
+
     def test_judgment_distribution_and_imported_opinions(self):
         payload = dict(portable=True, batches=[self.demo], stale=[])
         mock = r"""
@@ -374,6 +407,17 @@ class CrossReviewBrowserTests(unittest.TestCase):
             const total = () => el("cr-stats-total")?.textContent.trim();
             const reasons = () => el("cr-stats-reasons").textContent;
             const feedback = () => el("cr-stats-feedback").textContent.trim();
+            const checkCountingNotes = () => {
+              const sample = el("cr-stats-sample-note");
+              const counting = el("cr-stats-counting-note");
+              check(sample.getClientRects().length > 0 && counting.getClientRects().length > 0,
+                "sample scope and deduplication notes stay visible in both views");
+              check(sample.textContent.includes("Not a court outcome rate") &&
+                counting.textContent.includes("one opinion per declared participant ID") &&
+                counting.textContent.includes("deduplicated by page ID") &&
+                counting.textContent.includes("records do not establish the number of people"),
+                "both samples disclose their scope and distinct counting limits");
+            };
             const field = (name, value, event = "input") => {
               const node = el("review-comment-" + name);
               node.value = value;
@@ -390,6 +434,7 @@ class CrossReviewBrowserTests(unittest.TestCase):
               /human/i.test(el("cr-stats-human").textContent), "English distribution controls");
             check(total() === "3" && /^2\b/.test(count("yes")) && percent("yes") === "66.7%",
               "two of three model opinions support the claim");
+            checkCountingNotes();
             check(Math.abs(fillRatio("yes") - 2 / 3) < 0.02 && Math.abs(fillRatio("depends") - 1 / 3) < 0.02,
               "model bars show each judgment's share of the total");
             findRow("yes").click();
@@ -403,6 +448,7 @@ class CrossReviewBrowserTests(unittest.TestCase):
 
             el("cr-stats-human").click();
             check(total() === "0" && el("cr-stats-add").offsetWidth > 0, "human distribution starts empty with a visible import button");
+            checkCountingNotes();
             openDrawer("editor");
             assessment("yes").click();
             field("reason", "Unsaved whole-question draft");
@@ -580,6 +626,9 @@ class CrossReviewBrowserTests(unittest.TestCase):
             openPitfalls();
             check(notes().includes(question.objection) && notes().includes(question.summary) && notes().includes(question.example),
               "show Article 97's existing objection, correction scope, and example from the question packet");
+            const example = [...content().querySelectorAll("li")].find(row => row.textContent.includes(question.example));
+            check(example.querySelector("strong").textContent.includes("not a legally reviewed finding"),
+              "the verbatim example is shown with its legal-review limitation");
             const sharedRows = [...content().querySelectorAll("li")].filter(row => row.textContent.includes("Shared model counterexample"));
             check(sharedRows.length === 1 && ["model-a", "model-b"].every(name => sharedRows[0].textContent.includes(name)) &&
               !sharedRows[0].textContent.includes("model-c"), "group identical counterexamples while retaining their actual participants");

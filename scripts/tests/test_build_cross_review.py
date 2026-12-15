@@ -187,7 +187,12 @@ class CrossReviewBuildTests(unittest.TestCase):
             cross.collect_batches(self.root, self.data)
 
     def build_pages(self, **kwargs):
-        with patch.object(review, "collect", return_value=dict(self.data)), patch.object(review, "render", return_value=""):
+        with (
+            patch("build_defect_ledger.build_ledger", return_value={"items": []}),
+            patch("practice_portal.read_verdicts", return_value={}),
+            patch.object(review, "collect", return_value=dict(self.data)),
+            patch.object(review, "render", return_value=""),
+        ):
             review.build(self.root, **kwargs)
 
     def test_assets_and_snapshot_in_normal_check_and_portable_builds(self):
