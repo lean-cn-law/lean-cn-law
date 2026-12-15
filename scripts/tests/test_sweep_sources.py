@@ -54,6 +54,19 @@ class SweepSourceTests(unittest.TestCase):
         sweep.OUT_CSV.write_bytes(sweep.render_csv_text(rows).encode())
         sweep.OUT_REPORT.write_bytes(sweep.render_report_md(payload).encode())
 
+    def test_admin_scan_counts_must_match_batch_summary(self):
+        with self.copied_outputs(admin) as raw:
+            self.check_cli(admin, 0)
+            for field in ("articles_scanned", "paragraphs_scanned",
+                          "unnumbered_admin_regs_scanned", "unnumbered_lines_scanned"):
+                with self.subTest(field=field):
+                    payload = json.loads(raw)
+                    payload["summary"][field] += 1
+                    # A report rendered from the same wrong input still agrees.
+                    self.write_payload(admin, payload)
+                    self.check_cli(admin, 1, field)
+
+
     def test_committed_sources(self):
         for sweep in (national, admin):
             with self.subTest(sweep=sweep.__name__), self.copied_outputs(sweep), \
