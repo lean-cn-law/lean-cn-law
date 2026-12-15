@@ -9,6 +9,24 @@
     "law_id": "cn_02_010",
     "article": "body",
     "module": "CnLaw.Semantics.Constitutional.MaritimeCourts.Organization",
+    "theorem": "CnLaw.Semantics.Constitutional.MaritimeCourts.establishmentEligibility_non_coastal_negated"
+  },
+  {
+    "law_id": "cn_02_010",
+    "article": "body",
+    "module": "CnLaw.Semantics.Constitutional.MaritimeCourts.Organization",
+    "theorem": "CnLaw.Semantics.Constitutional.MaritimeCourts.establishmentEligibility_negated_iff"
+  },
+  {
+    "law_id": "cn_02_010",
+    "article": "body",
+    "module": "CnLaw.Semantics.Constitutional.MaritimeCourts.Organization",
+    "theorem": "CnLaw.Semantics.Constitutional.MaritimeCourts.establishmentEligibility_undetermined_iff"
+  },
+  {
+    "law_id": "cn_02_010",
+    "article": "body",
+    "module": "CnLaw.Semantics.Constitutional.MaritimeCourts.Organization",
     "theorem": "CnLaw.Semantics.Constitutional.MaritimeCourts.courtLifecycleCompetence_iff"
   },
   {
@@ -88,5 +106,11 @@
     "article": "body",
     "module": "CnLaw.Semantics.Constitutional.MaritimeCourts.Organization",
     "theorem": "CnLaw.Semantics.Constitutional.MaritimeCourts.personnelProcedure_unknown_locality_undetermined"
+  },
+  {
+    "law_id": "cn_02_010",
+    "article": "body",
+    "module": "CnLaw.Semantics.Constitutional.MaritimeCourts.Organization",
+    "theorem": "CnLaw.Semantics.Constitutional.MaritimeCourts.personnelProcedure_unknown_locality"
   }
 ]

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Kernel.Organization
+import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-!
@@ -108,17 +108,22 @@ open CnLaw CnLaw.Organization
     distinctValues := by decide
     complete := by decide }
 
+@[legal_model, legal_organization_use] def organRefs : OrganizationReferences organMapping :=
+  ⟨fun
+    | .supremePeoplesCourt => some (.organization CnLaw.Semantics.OrganizationAuthority.supremeCourtOrgId)
+    | _ => none⟩
+
 /-! ## 第一项：设立前提、设置/变更/撤销决定权与内部机构设置规定权 -/
 
 /-- 第一项第一款：是否具备“沿海一定的港口城市”与“根据需要”两项设立前提。
-仅判断 1984 年决定文义前提，不判断具体海事法院是否已在现实中设立。 -/
+任一前提被否定即返回否定。仅判断 1984 年决定文义前提，不判断具体海事法院是否已在现实中设立。 -/
 @[legal_model] def establishmentEligibility (coastalPortCity needed : FactStatus) : FactStatus :=
   FactStatus.all [coastalPortCity, needed]
 
 @[legal_model] def establishmentEligibilityBinding : LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := sourcePara3
      methods := [.literal]
-     conclusion := "依第一项第一款文义，设立海事法院须同时满足“根据需要”与“在沿海一定的港口城市”两项前提；任一项未核定时保留待定，任一项明确否定则不满足本款文义前提。"
+     conclusion := "依第一项第一款文义，设立海事法院须同时满足“根据需要”与“在沿海一定的港口城市”两项前提；任一项明确否定则不满足前提，只有两项均未被否定且至少一项未核定时才保留待定。"
      scopeNote := "仅刻画1984年决定第一项第一款文本前提；实务中内河港口城市（如武汉）设立海事法院的规范依据与文义张力须另结合后续批复与法学复核判断。"
      externalFacts := ["拟设立地点是否属于沿海港口城市，以及主管机关是否已核定设立需要。"] },
    establishmentEligibility⟩
@@ -500,7 +505,7 @@ theorem appellateJurisdiction_iff (court : Organ) (inst : TrialInstance)
   | .judge
   | .adjudicationCommitteeMember => .maritimeCourtPresident
 
-/-- 依第四项判断给定职务、任免行为、提请主体、任免机关与所在地事实是否符合法定提请任免程序。 -/
+/-- 依第四项判断给定职务、任免行为、提请主体、任免机关与所在地事实是否符合法定提请任免程序。提请主体或任免机关不匹配即否定，二者均匹配且所在地未核定时才待定。 -/
 @[legal_model] def personnelProcedure (office : MaritimeCourtOffice) (action : PersonnelAction)
     (nominator decidingOrgan : Organ) (sameLocality : FactStatus) : FactStatus :=
   FactStatus.all
@@ -544,11 +549,32 @@ theorem personnelProcedure_unknown_locality_undetermined (office : MaritimeCourt
       .undetermined := by
   cases office <;> cases action <;> decide
 
+/-! ## 设立与任免的三值边界 -/
+
+theorem establishmentEligibility_negated_iff (city need : FactStatus) :
+    establishmentEligibility city need = .negated ↔
+      city = .negated ∨ need = .negated := by
+  cases city <;> cases need <;> decide
+
+theorem establishmentEligibility_undetermined_iff (city need : FactStatus) :
+    establishmentEligibility city need = .undetermined ↔
+      city ≠ .negated ∧ need ≠ .negated ∧ (city = .undetermined ∨ need = .undetermined) := by
+  cases city <;> cases need <;> decide
+
+theorem personnelProcedure_unknown_locality (office : MaritimeCourtOffice) (action : PersonnelAction)
+    (nominator decidingOrgan : Organ) :
+    personnelProcedure office action nominator decidingOrgan .undetermined =
+      if nominator = requiredNominator office ∧ decidingOrgan = .localCityStandingCommittee
+      then .undetermined else .negated := by
+  cases office <;> cases action <;> cases nominator <;> cases decidingOrgan <;> decide
+
 /-! ## 临界边界与正反例回归（匿名 `example`） -/
 
--- 第一项：沿海港口城市且确有需要 -> 成立；非沿海港口城市 -> 否定；需要未核定 -> 待定。
+-- 第一项：沿海港口城市且确有需要 -> 成立；任一否定优先；无否定且有未知才待定。
 example : establishmentEligibility .established .established = .established ∧
     establishmentEligibility .negated .established = .negated ∧
+    establishmentEligibility .negated .undetermined = .negated ∧
+    establishmentEligibility .undetermined .negated = .negated ∧
     establishmentEligibility .established .undetermined = .undetermined := by decide
 
 -- 第一项：最高法可决定设置/变更/撤销并规定两类内部机构；所在地高院与市人大常委会均无此权。
@@ -557,7 +583,7 @@ example : courtLifecycleCompetence .supremePeoplesCourt .revoke = .established �
     internalOrganCompetence .supremePeoplesCourt .adjudicativeOrgan = .established ∧
     internalOrganCompetence .localCityStandingCommittee .administrativeOrgan = .negated := by decide
 
--- 第二项：对市人大常委会负责、受高级人民法院监督；换位则否定；所在地未知则待定。
+-- 第二项：对市人大常委会负责、受高级人民法院监督；换位则否定；相对方匹配且所在地未知则待定。
 example : governanceAuthority .accountability .localCityStandingCommittee .established = .established ∧
     governanceAuthority .trialSupervision .localHighPeoplesCourt .established = .established ∧
     governanceAuthority .accountability .localHighPeoplesCourt .established = .negated ∧
@@ -580,6 +606,8 @@ example : personnelProcedure .president .appoint .localCityStandingCommitteeChai
     personnelProcedure .president .remove .maritimeCourtPresident .localCityStandingCommittee .established = .negated ∧
     personnelProcedure .judge .appoint .localCityStandingCommitteeChair .localCityStandingCommittee .established = .negated ∧
     personnelProcedure .judge .appoint .maritimeCourtPresident .localHighPeoplesCourt .established = .negated ∧
+    personnelProcedure .judge .appoint .localCityStandingCommitteeChair .localCityStandingCommittee .undetermined = .negated ∧
+    personnelProcedure .judge .appoint .maritimeCourtPresident .localHighPeoplesCourt .undetermined = .negated ∧
     personnelProcedure .judge .appoint .maritimeCourtPresident .localCityStandingCommittee .undetermined = .undetermined := by decide
 
 end CnLaw.Semantics.Constitutional.MaritimeCourts
