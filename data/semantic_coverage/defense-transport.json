@@ -37,9 +37,33 @@
   },
   {
     "law_id": "cn_04_061",
+    "article": "55",
+    "module": "CnLaw.Semantics.Administrative.DefenseTransport.ReservesAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.DefenseTransport.art55_zero_illegal_gain_no_fine"
+  },
+  {
+    "law_id": "cn_04_061",
     "article": "58",
     "module": "CnLaw.Semantics.Administrative.DefenseTransport.ReservesAndLiability",
     "theorem": "CnLaw.Semantics.Administrative.DefenseTransport.defense_transport_regime_law_iff"
+  },
+  {
+    "law_id": "cn_04_061",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.DefenseTransport.ReservesAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.DefenseTransport.defense_transport_regime_cmc_carveout"
+  },
+  {
+    "law_id": "cn_04_061",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.DefenseTransport.ReservesAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.DefenseTransport.defense_transport_regime_outside_iff"
+  },
+  {
+    "law_id": "cn_04_061",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.DefenseTransport.ReservesAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.DefenseTransport.defense_transport_regime_undetermined_iff"
   },
   {
     "law_id": "cn_04_061",

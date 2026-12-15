@@ -478,7 +478,7 @@ attribute [legal_auxiliary "非本条明列的执法主体，仅用于表示无�
   ⟨{ source := sourceArt55p1
      methods := [.literal, .systematic]
      conclusion := "七类违法行为均触发责令限期改正与对直接责任人员依法给予处分；仅在存在正违法所得时触发没收与一倍至五倍罚款；造成财产损失时并处民事赔偿责任。"
-     scopeNote := "条文未对无违法所得情形规定替代性定额罚款，亦未将违反第45条第2款擅自占用国防交通控制范围土地列入七项清单；第57条治安管理处罚与刑事责任另行核定。"
+     scopeNote := "处分字段仅表示法定处分要求，具体人员是否适用须另行核定。条文未对无违法所得情形规定替代性定额罚款，亦未将违反第45条第2款擅自占用国防交通控制范围土地列入七项清单；第57条治安管理处罚与刑事责任另行核定。"
      supporting := [
        ⟨sourceArt55p2, .relatedProvision, "规定造成财产损失时依法承担赔偿责任。"⟩,
        ⟨sourceArt45p2, .relatedProvision, "对照可见擅自占用国防交通控制范围土地未列入第55条七项违法行为。"⟩
@@ -606,28 +606,36 @@ theorem reserve_negligent_delay_duty_sanction_gap (c : ReserveOrderConduct)
   | defenseTransportLaw
   | cmcRegulations
   | outsideLaw
+  | undetermined
   deriving DecidableEq, Repr
 
-attribute [legal_auxiliary "非为国防目的进行的普通民用运输，不落入本款范围"] TransportRegime.outsideLaw
+attribute [legal_auxiliary "第58条第2款首句至少一项要件已否定"] TransportRegime.outsideLaw
+attribute [legal_auxiliary "尚缺决定适用体制的事实"] TransportRegime.undetermined
 
-/-- 第58条第2款：为国防目的运用军民交通运输资源适用本法国防运输规则；
-军队运用自身资源进行的运输活动，转致中央军事委员会有关规定执行。 -/
-@[legal_model] def defenseTransportRegime (forDefensePurpose militaryOwnResourcesOnly : Bool) :
-    TransportRegime :=
-  if !forDefensePurpose then .outsideLaw
-  else if militaryOwnResourcesOnly then .cmcRegulations
-  else .defenseTransportLaw
+/-- 第58条第2款：核定政府或军队组织运输、国防目的、运用军民交通运输资源及运送人员、
+装备或物资。首句要件已知否定优先，否则有未核定项即未决。全部成立后另核军队仅用自身资源运输。 -/
+@[legal_model] def defenseTransportRegime
+    (governmentOrMilitary forDefensePurpose usesTransportResources carriesListedObjects
+      militaryOwnResourcesOnly : FactStatus) : TransportRegime :=
+  match FactStatus.all [governmentOrMilitary, forDefensePurpose, usesTransportResources, carriesListedObjects] with
+  | .negated => .outsideLaw
+  | .undetermined => .undetermined
+  | .established =>
+    match militaryOwnResourcesOnly with
+    | .established => .cmcRegulations
+    | .negated => .defenseTransportLaw
+    | .undetermined => .undetermined
 
 @[legal_source] def sourceArt58p2 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_061", "2017-01-01", 58, "2"⟩
   quotation := "本法所称国防运输，是指政府和军队为国防目的运用军民交通运输资源，运送人员、装备、物资的活动。军队运用自身资源进行的运输活动，按照中央军事委员会有关规定执行。"
 
 @[legal_model] def defenseTransportRegimeBinding :
-    LegalModel (Bool → Bool → TransportRegime) :=
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → TransportRegime) :=
   ⟨{ source := sourceArt58p2
      methods := [.literal]
-     conclusion := "为国防目的运用军民交通运输资源适用本法国防运输规则；军队仅运用自身资源进行的运输按中央军委有关规定执行。"
-     scopeNote := "具体活动是否属于“为国防目的”以及是否涉及民用交通资源由个案事实核定。" },
+     conclusion := "政府或军队为国防目的运用军民交通运输资源运送人员、装备或物资，适用本法国防运输规则；军队仅运用自身资源进行的运输按中央军委有关规定执行。"
+     scopeNote := "主体按活动归属核定，不以实际承运人身份代替。首句四要件任一已否定则不属该定义，否则要件或军队自运例外未核定时保留未决。" },
    defenseTransportRegime⟩
 
 @[legal_model] def transportRegimes : LegalModel (List TransportRegime) :=
@@ -643,16 +651,33 @@ attribute [legal_auxiliary "非为国防目的进行的普通民用运输，不�
     distinctValues := by decide
     complete := by decide }
 
-/-- 仅当为国防目的且非单纯军队自身资源运输时，适用本法国防运输规则。 -/
-theorem defense_transport_regime_law_iff (forDefense militaryOwn : Bool) :
-    defenseTransportRegime forDefense militaryOwn = .defenseTransportLaw ↔
-      forDefense = true ∧ militaryOwn = false := by
-  cases forDefense <;> cases militaryOwn <;> decide
+/-- 首句四要件全部成立且已排除军队仅用自身资源运输，才适用本法国防运输规则。 -/
+theorem defense_transport_regime_law_iff (actor purpose resources objects own : FactStatus) :
+    defenseTransportRegime actor purpose resources objects own = .defenseTransportLaw ↔
+      actor = .established ∧ purpose = .established ∧ resources = .established ∧
+      objects = .established ∧ own = .negated := by
+  cases actor <;> cases purpose <;> cases resources <;> cases objects <;> cases own <;> decide
 
-/-- 军队运用自身资源进行的国防目的运输，排他性地转致中央军委有关规定执行。 -/
-theorem defense_transport_regime_cmc_carveout :
-    defenseTransportRegime true true = .cmcRegulations := by
-  decide
+/-- 首句四要件成立且军队仅用自身资源运输时转致中央军委有关规定。 -/
+theorem defense_transport_regime_cmc_carveout (actor purpose resources objects own : FactStatus) :
+    defenseTransportRegime actor purpose resources objects own = .cmcRegulations ↔
+      actor = .established ∧ purpose = .established ∧ resources = .established ∧
+      objects = .established ∧ own = .established := by
+  cases actor <;> cases purpose <;> cases resources <;> cases objects <;> cases own <;> decide
+
+/-- 首句任一要件已否定即可排除该定义，即使其他事实未核定。 -/
+theorem defense_transport_regime_outside_iff (actor purpose resources objects own : FactStatus) :
+    defenseTransportRegime actor purpose resources objects own = .outsideLaw ↔
+      actor = .negated ∨ purpose = .negated ∨ resources = .negated ∨ objects = .negated := by
+  cases actor <;> cases purpose <;> cases resources <;> cases objects <;> cases own <;> decide
+
+/-- 首句无已否定要件且至少一项事实未核定时，适用体制未决。 -/
+theorem defense_transport_regime_undetermined_iff (actor purpose resources objects own : FactStatus) :
+    defenseTransportRegime actor purpose resources objects own = .undetermined ↔
+      actor ≠ .negated ∧ purpose ≠ .negated ∧ resources ≠ .negated ∧ objects ≠ .negated ∧
+      (actor = .undetermined ∨ purpose = .undetermined ∨ resources = .undetermined ∨
+       objects = .undetermined ∨ own = .undetermined) := by
+  cases actor <;> cases purpose <;> cases resources <;> cases objects <;> cases own <;> decide
 
 /-! ## 第59条：密切相关信息设施、设备与专业保障队伍适用及信息动员特别规定优先 -/
 
@@ -741,5 +766,18 @@ example : reserveDisposalSubstantiveMet (some .techUpgrade) .negated = .negated 
 example : fineWithinArt55Band 1 0 = false ∧ fineWithinArt55Band 1 1 = true ∧
     fineWithinArt55Band 1 5 = true ∧ fineWithinArt55Band 1 6 = false ∧
     (art55Sanction .refuseOrDelayDefenseTransport 0 false).fineBand = none := by decide
+
+-- 第58条第2款：同为国防目的运送捐赠物资，民间组织自行运送与政府组织运输的区别。
+example :
+    defenseTransportRegime .negated .established .established .established .negated = .outsideLaw ∧
+    defenseTransportRegime .established .established .established .established .negated =
+      .defenseTransportLaw := by decide
+
+-- 主体、对象或军队自运例外未核定时保留未决。对象已否定时，即使主体未知也可排除。
+example :
+    defenseTransportRegime .undetermined .established .established .established .negated = .undetermined ∧
+    defenseTransportRegime .established .established .established .undetermined .negated = .undetermined ∧
+    defenseTransportRegime .established .established .established .established .undetermined = .undetermined ∧
+    defenseTransportRegime .undetermined .established .established .negated .negated = .outsideLaw := by decide
 
 end CnLaw.Semantics.Administrative.DefenseTransport

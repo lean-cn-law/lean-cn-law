@@ -10,15 +10,16 @@
 | 第 53 条 | 中央储备由国家国防交通主管机构批准调用，地方储备由省级人民政府国防交通主管机构批准调用，不得跨级互代且省级以下无权批准；储存管理单位不得拒绝或者拖延执行调用指令 | `reserve_mobilization_tier_matched_iff`、`reserve_mobilization_cross_tier_and_lower_barred` |
 | 第 54 条 | 储备物资改变用途或报废须同时具备三类法定事由之一且丧失储备价值；程序上须经同层级国防交通主管机构技术鉴定并审核，再报同层级财政部门审批，收益上缴本级国库 | `reserve_disposal_substantive_iff`、`reserve_disposal_approved_iff`、`reserve_disposal_cross_tier_finance_rejected` |
 | 第 55 条 | 七类违法行为由县级以上交通主管部门或国防交通主管机构责令限期改正、对直接责任人员依法给予处分；有违法所得（`> 0`）时没收并处 1 倍至 5 倍罚款（闭区间）；造成财产损失的承担赔偿责任 | `art55_authority_competent_iff`、`art55_fine_band_positive_gain_iff`、`art55_positive_gain_boundary_cliff`、`art55_property_damage_compensation_iff` |
-| 第 58 条第 2 款 | 政府和军队为国防目的运用军民交通运输资源的活动适用本法国防运输规则；军队运用自身资源进行的运输活动排他性转致中央军委有关规定执行 | `defense_transport_regime_law_iff`、`defense_transport_regime_cmc_carveout` |
+| 第 58 条第 2 款 | 政府或军队为国防目的运用军民交通运输资源运送人员、装备或物资。符合上述定义时，军队仅运用自身资源运输的，按中央军委有关规定执行。排除该例外后适用本法国防运输规则。 | `defense_transport_regime_law_iff`、`defense_transport_regime_cmc_carveout`、`defense_transport_regime_outside_iff`、`defense_transport_regime_undetermined_iff` |
 | 第 59 条 | 与国防交通密切相关的信息设施、设备和专业保障队伍适用本法；国家对信息动员另有规定的，从其规定 | `info_facility_law_applies_iff`、`info_facility_special_rule_prevails` |
 
 ### 边界算例与如实揭示的规范张力
 
 1. **金额临界边界（第 39 条、第 55 条）**：市场价格为 100.00 元（`10000` 分）时，支付 `10000` 分合规，支付 `9999` 分不合规；违法所得为 `1` 分时，罚款 `1` 分与 `5` 分均在法定闭区间内，`0` 分与 `6` 分均越界。
-2. **无违法所得罚款空白（第 55 条）**：`art55_zero_illegal_gain_no_fine` 证明当 `illegalGainCents = 0` 时（例如企业拒绝或故意拖延执行国防运输、重点交通目标抢修抢建或储备物资调用任务而无直接违法所得），第 55 条既不触发没收，亦无替代性定额罚款幅度；若违法主体非公职人员体系内单位且未造成财产损失，本条直接后果仅余责令限期改正（是否触发第 57 条治安管理处罚或刑事责任需另行核定）。该情形属于立法技术瑕疵还是有意留白，留待法学复核。
+2. **无违法所得时的没收与罚款（第 55 条）**。当 `illegalGainCents = 0` 时，`art55_zero_illegal_gain_no_fine` 仅证明本条不触发没收违法所得和倍数罚款，也无替代性定额罚款。模型记录依法给予处分的要求，具体人员是否适用须另行核定，不能据此推断非公职人员免受处分。该情形属于立法技术瑕疵还是有意留白，留待法学复核。
 3. **行为规范与处罚要件的主观不对称（第 53 条第 3 款 vs 第 55 条第 4 项）**：`reserve_negligent_delay_duty_sanction_gap` 证明储存管理单位非故意拖延执行储备物资调用指令时，已违反第 53 条第 3 款“不得拒绝或者拖延”的法定义务，但不落入第 55 条第 4 项“拒绝或者故意拖延”的行政处罚要件。
 4. **控制范围土地擅自占用的罚则衔接（第 45 条第 2 款 vs 第 55 条）**：未经三部门批准擅自占用国防交通控制范围土地违反第 45 条第 2 款，但未被列入第 55 条七项行政违法清单；实践中是否转致《土地管理法》《城乡规划法》处理，留待法学复核。
+5. **运输主体与未决事实（第 58 条第 2 款）**。民间组织为国防目的自行运送捐赠物资，未受政府或军队组织调度，不符合主体要件。同一运输由政府组织时，民间承运不影响主体要件成立。首句四要件中任一已核定为否即排除该定义。否则，要件或军队自运例外尚未核定时返回 `.undetermined`。
 
 ### 建模边界与配套规范核查说明
 
