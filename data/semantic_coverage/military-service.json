@@ -40,5 +40,11 @@
     "article": "54",
     "module": "CnLaw.Semantics.Administrative.MilitaryService.ConscriptionAndNcoResettlement",
     "theorem": "CnLaw.Semantics.MilitaryService.retire_grade_specialization_iff"
+  },
+  {
+    "law_id": "cn_04_006",
+    "article": "54",
+    "module": "CnLaw.Semantics.Administrative.MilitaryService.ConscriptionAndNcoResettlement",
+    "theorem": "CnLaw.Semantics.MilitaryService.disability_readings_diverge"
   }
 ]
