@@ -62,6 +62,11 @@ private theorem and_eq_negated_iff (a b : FactStatus) :
   cases a <;> cases b <;> decide
 
 @[legal_auxiliary "三值 FactStatus 通用运算辅助引理，不含独立法律判断"]
+private theorem or_eq_established_iff (a b : FactStatus) :
+    a.or b = established ↔ a = established ∨ b = established := by
+  cases a <;> cases b <;> decide
+
+@[legal_auxiliary "三值 FactStatus 通用运算辅助引理，不含独立法律判断"]
 private theorem all_eq_negated_iff (xs : List FactStatus) :
     FactStatus.all xs = negated ↔ ∃ x ∈ xs, x = negated := by
   induction xs with
@@ -133,6 +138,8 @@ private theorem all3_eq_undetermined_iff (a b c : FactStatus) :
   deliveredOnSpotToParty : FactStatus
   partyListCopyDelivered : FactStatus
   agencyListCopyRetained : FactStatus
+  actualReceiptByPartyOrAgent : FactStatus
+  laterServiceCompleted : FactStatus
   deriving DecidableEq, Repr
 
 /-- 第 18 条现场笔录程序：当事人到场时由其签名/盖章（拒绝的注明），
@@ -224,28 +231,48 @@ theorem absent_party_no_literal_seizure (c : SeizureCase)
   intro h
   exact absurd h (by cases article18Record c <;> decide)
 
-/-- 修法/解释候选：允许见证人或另期送达补足交付。该规则不是现行第 24 条明文。 -/
+/-- 修法/解释候选：允许见证人代收或另期送达补足交付，但须另有实际收受或
+完成送达的独立事实；仅见证人在笔录上签名不能替代第 24 条交付。该规则不是现行
+第 24 条明文。 -/
 @[legal_auxiliary "第 24 条见证人代收或另期送达属于修法/解释候选，不是现行条文"]
 def article24DeliveryWithWitness (c : SeizureCase) : FactStatus :=
   if c.partyPresent = negated then
     FactStatus.all [c.decisionAndListPrepared, c.witnessPresent, c.witnessSignedRecord,
-      c.agencyListCopyRetained]
+      c.agencyListCopyRetained, c.actualReceiptByPartyOrAgent.or c.laterServiceCompleted]
   else article24DeliveryLiteral c
 
-/-- 同一缺席案件，在字面读法下交付不成立，在见证人代收候选下可成立。该定理仅作模型层面的防误报对照，不作为缺陷入库，不认定立法瑕疵，最终定性待法学复核。 -/
+/-- 同一缺席案件，在字面读法下交付不成立，在实际收受或另期送达完成后方可在
+见证人候选下成立。该定理仅作模型层面的防误报对照，不作为缺陷入库，不认定立法
+瑕疵，最终定性待法学复核。 -/
 theorem witness_reading_diverges (c : SeizureCase)
     (hAbsent : c.partyPresent = negated)
     (hPrepared : c.decisionAndListPrepared = established)
     (hWitness : c.witnessPresent = established)
     (hWitnessSigned : c.witnessSignedRecord = established)
-    (hRetained : c.agencyListCopyRetained = established) :
+    (hRetained : c.agencyListCopyRetained = established)
+    (hService : (c.actualReceiptByPartyOrAgent.or c.laterServiceCompleted) = established) :
     article24DeliveryLiteral c = negated ∧
       article24DeliveryWithWitness c = established := by
   constructor
   · rw [article24DeliveryLiteral]
     exact (all_eq_negated_iff _).mpr ⟨c.partyPresent, by simp, hAbsent⟩
-  · simp [article24DeliveryWithWitness, hAbsent, hPrepared, hWitness, hWitnessSigned, hRetained,
-      FactStatus.all_eq_established_iff]
+  · simp [article24DeliveryWithWitness, hAbsent, hPrepared, hWitness, hWitnessSigned,
+      hRetained, hService, FactStatus.all_eq_established_iff]
+
+/-- 仅有见证人签名、既无实际收受也未完成另期送达时，不得推出决定书和清单已经
+送达；见证笔录只补足第 18 条现场程序，不能补足第 24 条交付。 -/
+theorem witness_signature_alone_not_delivery (c : SeizureCase)
+    (hAbsent : c.partyPresent = negated)
+    (hPrepared : c.decisionAndListPrepared = established)
+    (hWitness : c.witnessPresent = established)
+    (hWitnessSigned : c.witnessSignedRecord = established)
+    (hRetained : c.agencyListCopyRetained = established)
+    (hNoReceipt : c.actualReceiptByPartyOrAgent = negated)
+    (hNoLater : c.laterServiceCompleted = negated) :
+    article24DeliveryWithWitness c = negated := by
+  simp [article24DeliveryWithWitness, hAbsent, hPrepared, hWitness, hWitnessSigned,
+    hRetained, hNoReceipt, hNoLater, FactStatus.all]
+  decide
 
 /-- 第 18 条自身两种签名路径的完备刻画：
 到场看当事人签名/拒绝注明；不到场看见证人到场且签名。 -/
@@ -301,23 +328,33 @@ theorem refusal_not_noted_blocks (c : SeizureCase)
   failedToTransfer : FactStatus
   causedTransfer : FactStatus
   lossToVictim : FactStatus
+  /-- 独立核定的“违反本法规定”事实，不以是否落入第 65 条第（二）项为限。 -/
+  violatesLaw : FactStatus
   deriving DecidableEq, Repr
 
-/-- 第 65 条第（二）项字面责任：必须存在应立即冻结、划拨的义务，发生不冻结或不划拨，
-并以“致使存款、汇款转移”为要件。三个要件均成立才落入本项字面范围。 -/
+/-- 第 65 条第（二）项的同一路径配对：冻结义务只匹配不冻结，划拨义务只匹配
+不划拨，不允许义务与不作为交叉匹配。 -/
+@[legal_auxiliary "第65条冻结/划拨义务与对应不作为的配对计算，供字面与修补规则复用"]
+def freezeOmissionMatch (f : FinancialOmission) : FactStatus :=
+  f.subjectToImmediateFreeze.and f.failedToFreeze
+
+@[legal_auxiliary "第65条划拨义务与对应不作为的配对计算，供字面与修补规则复用"]
+def transferOmissionMatch (f : FinancialOmission) : FactStatus :=
+  f.subjectToImmediateTransfer.and f.failedToTransfer
+
+/-- 第 65 条第（二）项字面责任：同一路径（应冻结则不冻结，或应划拨则不划拨）
+并以“致使存款、汇款转移”为要件。三条路径均成立才落入本项字面范围。 -/
 @[legal_model] def article65Item2Literal (f : FinancialOmission) : FactStatus :=
-  let duty := f.subjectToImmediateFreeze.or f.subjectToImmediateTransfer
-  let omission := f.failedToFreeze.or f.failedToTransfer
-  FactStatus.all [duty, omission, f.causedTransfer]
+  ((freezeOmissionMatch f).or (transferOmissionMatch f)).and f.causedTransfer
 
 @[legal_model] def article65Item2Model : LegalModel (FinancialOmission → FactStatus) :=
   ⟨{ source := article65Text, methods := [.literal, .systematic]
      supporting := [⟨article30Text, .relatedProvision, "第 30 条要求金融机构接到合法冻结通知书后立即冻结，不得拖延。"⟩,
                     ⟨article47Text, .relatedProvision, "第 47 条要求金融机构接到合法划拨决定后立即划拨。"⟩]
-     conclusion := "第 65 条第（二）项以不冻结或者不划拨并致使存款、汇款转移为责任要件，三项须结合同一条款判断。"
-     scopeNote := "只核第（二）项字面要件；不判断第（一）、（三）、（四）项，也不判断行政处分幅度。"
-     assumptions := ["冻结、划拨义务及不作为具有合法依据由外部核定；转移与损失分别认定。"]
-     externalFacts := ["是否负有立即冻结/划拨义务、是否不冻结或不划拨、是否因此致使转移及是否造成损失。"] },
+     conclusion := "第 65 条第（二）项按同一路径配对：应冻结而不冻结，或应划拨而不划拨，并致使存款、汇款转移，才落入本项字面范围。"
+     scopeNote := "只核第（二）项字面要件；冻结义务与冻结不作为、划拨义务与划拨不作为分别配对，不允许交叉匹配；不判断第（一）、（三）、（四）项或行政处分幅度。"
+     assumptions := ["冻结、划拨义务及不作为具有合法依据由外部核定；转移与损失分别认定；第 68 条的违法事实独立于本项。“转移与损失”中的损失仅用于独立赔偿判断，不改变本项字面要件。"]
+     externalFacts := ["是否负有立即冻结/划拨义务、是否发生对应的不冻结或不划拨、是否因此致使转移、是否违反本法及是否造成损失。"] },
    article65Item2Literal⟩
 
 /-- 第 68 条赔偿：以违反本法规定并造成损失为要件，未造成损失时无本条赔偿落点。 -/
@@ -336,64 +373,96 @@ theorem article68Liability_iff (violation loss : FactStatus) :
       violation = established ∧ loss = established := by
   simp [article68Liability, FactStatus.and_eq_established_iff]
 
-/-- 第 65 条第（二）项字面刻画：义务、不作为与因果转移三项均须成立。 -/
+/-- 第 65 条第（二）项字面刻画的完整充要式：同一路径的冻结或划拨义务、对应
+不作为与因果转移均成立，覆盖交叉取值与待核状态。 -/
 theorem article65Item2_iff (f : FinancialOmission) :
-    (f.subjectToImmediateFreeze.or f.subjectToImmediateTransfer) = established →
-      (f.failedToFreeze.or f.failedToTransfer) = established →
-        (article65Item2Literal f = established ↔ f.causedTransfer = established) := by
-  intro hDuty hOmission
-  unfold article65Item2Literal
-  dsimp only
-  rw [hDuty, hOmission]
-  simp [FactStatus.all_eq_established_iff]
+    article65Item2Literal f = established ↔
+      (f.subjectToImmediateFreeze = established ∧
+        f.failedToFreeze = established ∧ f.causedTransfer = established) ∨
+      (f.subjectToImmediateTransfer = established ∧
+        f.failedToTransfer = established ∧ f.causedTransfer = established) := by
+  simp only [article65Item2Literal, freezeOmissionMatch, transferOmissionMatch,
+    FactStatus.and_eq_established_iff, or_eq_established_iff]
+  constructor
+  · rintro ⟨(hFreeze | hTransfer), hCaused⟩
+    · exact Or.inl ⟨hFreeze.1, hFreeze.2, hCaused⟩
+    · exact Or.inr ⟨hTransfer.1, hTransfer.2, hCaused⟩
+  · rintro (⟨hA, hB, hCaused⟩ | ⟨hC, hD, hCaused⟩)
+    · exact ⟨Or.inl ⟨hA, hB⟩, hCaused⟩
+    · exact ⟨Or.inr ⟨hC, hD⟩, hCaused⟩
+
+/-- 交叉取值反例：负有冻结义务但不冻结被否定，负有划拨义务被否定而不划拨成立，
+即使发生转移也不得把两条路径交叉拼接为第 65 条第（二）项。 -/
+theorem article65Item2_cross_path_not_match (f : FinancialOmission)
+    (hFreezeDuty : f.subjectToImmediateFreeze = established)
+    (hNoFreezeFail : f.failedToFreeze = negated)
+    (hNoTransferDuty : f.subjectToImmediateTransfer = negated)
+    (hTransferFail : f.failedToTransfer = established)
+    (hTransfer : f.causedTransfer = established) :
+    article65Item2Literal f = negated := by
+  unfold article65Item2Literal freezeOmissionMatch transferOmissionMatch
+  rw [hFreezeDuty, hNoFreezeFail, hNoTransferDuty, hTransferFail, hTransfer]
+  decide
 
 /-- 核心反例：银行负有立即划拨义务且不划拨，但款项未被转移；字面第 65 条第（二）项
-因缺少“致使转移”而不成立。即使另想依赖第 68 条赔偿，未造成损失也不成立。 -/
+因缺少“致使转移”而不成立。第 68 条以独立核定的违反本法行为与损失判断；即使违法
+成立，未造成损失时赔偿仍不成立。 -/
 theorem nontransfer_omission_escapes_article65_2 (f : FinancialOmission)
-    (hDuty : f.subjectToImmediateTransfer = established)
-    (hFail : f.failedToTransfer = established)
+    (_hDuty : f.subjectToImmediateTransfer = established)
+    (_hFail : f.failedToTransfer = established)
     (hNoTransfer : f.causedTransfer = negated)
-    (_hNoLoss : f.lossToVictim = negated) :
+    (hViolation : f.violatesLaw = established)
+    (hNoLoss : f.lossToVictim = negated) :
     article65Item2Literal f = negated ∧
-      article68Liability (article65Item2Literal f) f.lossToVictim = negated := by
-  have hDuty' : (f.subjectToImmediateFreeze.or f.subjectToImmediateTransfer) = established := by
-    rw [hDuty, or_established_right]
-  have hOmission' : (f.failedToFreeze.or f.failedToTransfer) = established := by
-    rw [hFail, or_established_right]
+      article68Liability f.violatesLaw f.lossToVictim = negated := by
   have h65 : article65Item2Literal f = negated := by
     unfold article65Item2Literal
-    dsimp only
-    rw [hDuty', hOmission', hNoTransfer]
-    decide
+    rw [hNoTransfer, and_negated_right]
   refine ⟨h65, ?_⟩
   unfold article68Liability
-  rw [h65, negated_and]
+  rw [hViolation, hNoLoss, and_established_left]
 
-/-- 有转移但无损失时，第 65 条第（二）项字面成立，而第 68 条赔偿不成立：
+/-- 独立违法与损失对照：即使第 47 条义务违反未导致转移、因而不落入第 65 条第（二）项，
+独立核定的违反本法行为与因果关系损失仍可进入第 68 条赔偿要件；不靠第 65 条的否定
+排除赔偿审查。 -/
+theorem loss_without_transfer_independent_violation (f : FinancialOmission)
+    (_hDuty : f.subjectToImmediateTransfer = established)
+    (_hFail : f.failedToTransfer = established)
+    (hNoTransfer : f.causedTransfer = negated)
+    (hViolation : f.violatesLaw = established)
+    (hLoss : f.lossToVictim = established) :
+    article65Item2Literal f = negated ∧
+      article68Liability f.violatesLaw f.lossToVictim = established := by
+  have h65 : article65Item2Literal f = negated := by
+    unfold article65Item2Literal
+    rw [hNoTransfer, and_negated_right]
+  refine ⟨h65, ?_⟩
+  unfold article68Liability
+  rw [hViolation, hLoss, and_established_left]
+
+/-- 有转移但无损失时，第 65 条第（二）项字面成立，而第 68 条赔偿因缺少损失不成立：
 两项责任要件相互独立，不能以第 68 条补足第 65 条未覆盖的未转移不作为。 -/
 theorem transfer_without_loss_separates_remedies (f : FinancialOmission)
-    (hDuty : (f.subjectToImmediateFreeze.or f.subjectToImmediateTransfer) = established)
-    (hOmission : (f.failedToFreeze.or f.failedToTransfer) = established)
+    (hDuty : f.subjectToImmediateTransfer = established)
+    (hFail : f.failedToTransfer = established)
     (hTransfer : f.causedTransfer = established)
+    (hViolation : f.violatesLaw = established)
     (hNoLoss : f.lossToVictim = negated) :
     article65Item2Literal f = established ∧
-      article68Liability (article65Item2Literal f) f.lossToVictim = negated := by
+      article68Liability f.violatesLaw f.lossToVictim = negated := by
   have h65 : article65Item2Literal f = established := by
-    unfold article65Item2Literal
-    dsimp only
-    rw [hDuty, hOmission, hTransfer]
-    decide
+    unfold article65Item2Literal freezeOmissionMatch transferOmissionMatch
+    rw [hTransfer, hDuty, hFail, and_established_left, or_established_right,
+      and_established_right]
   refine ⟨h65, ?_⟩
   unfold article68Liability
-  rw [h65, hNoLoss, and_negated_right]
+  rw [hViolation, hNoLoss, and_established_left]
 
-/-- 修法/解释候选：将“不冻结或者不划拨”本身列为独立责任要件，不以转移为限；
-或将其明列为第 65 条独立项。该规则不是现行第 65 条明文。 -/
+/-- 修法/解释候选：按同一路径将“不冻结或者不划拨”本身列为独立责任要件，
+不以转移为限；或将其明列为第 65 条独立项。该规则不是现行第 65 条明文。 -/
 @[legal_auxiliary "第 65 条取消转移因果要件或独立列举不作为属于修法/解释候选，不是现行明文"]
 def article65Item2Patched (f : FinancialOmission) : FactStatus :=
-  let duty := f.subjectToImmediateFreeze.or f.subjectToImmediateTransfer
-  let omission := f.failedToFreeze.or f.failedToTransfer
-  FactStatus.all [duty, omission]
+  (freezeOmissionMatch f).or (transferOmissionMatch f)
 
 /-- 同一“不划拨且未转移”案件上，字面条款不触发而修补候选触发，显式见证两种规则分歧。 -/
 theorem patched_article65_resolves_nontransfer (f : FinancialOmission)
@@ -401,42 +470,41 @@ theorem patched_article65_resolves_nontransfer (f : FinancialOmission)
     (hFail : f.failedToTransfer = established)
     (hNoTransfer : f.causedTransfer = negated) :
     article65Item2Literal f = negated ∧ article65Item2Patched f = established := by
-  have hDuty' : (f.subjectToImmediateFreeze.or f.subjectToImmediateTransfer) = established := by
-    rw [hDuty, or_established_right]
-  have hOmission' : (f.failedToFreeze.or f.failedToTransfer) = established := by
-    rw [hFail, or_established_right]
+  have hTransferMatch : transferOmissionMatch f = established := by
+    unfold transferOmissionMatch
+    rw [hDuty, hFail]
+    rfl
   constructor
   · unfold article65Item2Literal
-    dsimp only
-    rw [hDuty', hOmission', hNoTransfer]
-    decide
+    rw [hNoTransfer, and_negated_right]
   · unfold article65Item2Patched
-    dsimp only
-    rw [hDuty', hOmission']
-    decide
+    rw [hTransferMatch, or_established_right]
 
-/-- 未核定是否转移时，第 65 条第（二）项保留待定而不误判已落入或排除。 -/
+/-- 未核定是否转移时，只要同一路径的义务与不作为成立，第 65 条第（二）项保留
+待定而不误判已落入或排除。 -/
 theorem article65Item2_unknown_transfer (f : FinancialOmission)
-    (hDuty : (f.subjectToImmediateFreeze.or f.subjectToImmediateTransfer) = established)
-    (hOmission : (f.failedToFreeze.or f.failedToTransfer) = established)
+    (hDuty : f.subjectToImmediateTransfer = established)
+    (hFail : f.failedToTransfer = established)
     (hUnknown : f.causedTransfer = undetermined) :
     article65Item2Literal f = undetermined := by
+  have hTransferMatch : transferOmissionMatch f = established := by
+    unfold transferOmissionMatch
+    rw [hDuty, hFail]
+    rfl
   unfold article65Item2Literal
-  dsimp only
-  rw [hDuty, hOmission, hUnknown]
-  decide
+  rw [hTransferMatch, hUnknown, or_established_right, and_established_left]
 
 /-- 合成取证的边界锚：已到场但拒绝签名且未注明 -> 阻断；缺席见证签名通过第 18 条
 但不满足第 24 条字面交付；不划拨未转移不落入第 65 条第（二）项。 -/
 theorem boundary_witnesses :
     let presentRefusal : SeizureCase :=
       ⟨.established, .established, .negated, .negated, .negated, .established, .established,
-        .established, .established, .established, .established⟩
+        .established, .established, .established, .established, .negated, .negated⟩
     let absentWitness : SeizureCase :=
       ⟨.established, .negated, .established, .established, .negated, .established, .established,
-        .established, .negated, .negated, .established⟩
+        .established, .negated, .negated, .established, .negated, .negated⟩
     let bankOmission : FinancialOmission :=
-      ⟨.negated, .established, .negated, .established, .negated, .negated⟩
+      ⟨.negated, .established, .negated, .established, .negated, .negated, .established⟩
     article18Record presentRefusal = .negated ∧
     article18Record absentWitness = .established ∧
     article24DeliveryLiteral absentWitness = .negated ∧

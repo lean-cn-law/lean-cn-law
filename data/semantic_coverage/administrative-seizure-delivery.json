@@ -33,6 +33,12 @@
     "law_id": "cn_04_057",
     "article": "24",
     "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
+    "theorem": "CnLaw.Semantics.SeizureAndFreeze.witness_signature_alone_not_delivery"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
     "theorem": "CnLaw.Semantics.SeizureAndFreeze.refusal_noted_satisfies_literal"
   },
   {
@@ -40,6 +46,12 @@
     "article": "65",
     "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
     "theorem": "CnLaw.Semantics.SeizureAndFreeze.article65Item2_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
+    "theorem": "CnLaw.Semantics.SeizureAndFreeze.article65Item2_cross_path_not_match"
   },
   {
     "law_id": "cn_04_057",
@@ -70,6 +82,12 @@
     "article": "68",
     "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
     "theorem": "CnLaw.Semantics.SeizureAndFreeze.article68Liability_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
+    "theorem": "CnLaw.Semantics.SeizureAndFreeze.loss_without_transfer_independent_violation"
   },
   {
     "law_id": "cn_04_057",
