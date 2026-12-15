@@ -15,7 +15,7 @@ https://flk.npc.gov.cn/ ，核对日期 2026-12-15。
 - 第75条：船舶、海上设施、航空器在不严重危及自身安全时尽力救助遇险人员；
 - 第76条第2、4款：参加搜救者服从现场指挥、报告搜救动态，未经同意不得退出；
 - 第77条第1款：遇险船舶、海上设施、航空器或者遇险人员服从指令、及时接受救助；
-- 第77条第2款：遇险船舶、海上设施、航空器不配合救助时现场指挥可采取相应救助措施。
+- 第77条第2款：原文为遇险船舶、海上设施、航空器不配合救助时现场指挥根据险情危急情况可以采取相应救助措施；本模型将「相应救助措施」暂记为救助措施授权并将「险情危急情况」按三值外部事实处理，均属待法学复核的解释假设。
 
 共用口径：遇险、主体类别、服从/配合、危急程度等作为三值 `FactStatus` 外部事实，
 不以船籍或某一身份替代具体事实；未知状态保留待定。`personOnlyRemedyGap` 只是对象不匹配的
@@ -296,7 +296,9 @@ theorem passengerObedience_iff (c : RescueCase) :
   savingBreach : FactStatus
 
 @[legal_model] def art75Duty (c : RescueCase) : Art75Outcome :=
-  let duty := FactStatus.and c.signalOrObserved c.ownSafetyOk
+  let subject := FactStatus.or c.subjectShip
+    (FactStatus.or c.subjectOffshoreFacility c.subjectAircraft)
+  let duty := FactStatus.all [c.signalOrObserved, c.ownSafetyOk, subject]
   { savingDutyActive := duty
     savingBreach := FactStatus.and duty (FactStatus.not c.rescueEffortMade) }
 
@@ -310,17 +312,22 @@ theorem passengerObedience_iff (c : RescueCase) :
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem art75Duty_iff (c : RescueCase) :
     (art75Duty c).savingDutyActive = .established ↔
-      c.signalOrObserved = .established ∧ c.ownSafetyOk = .established := by
+      c.signalOrObserved = .established ∧ c.ownSafetyOk = .established ∧
+        (c.subjectShip = .established ∨ c.subjectOffshoreFacility = .established ∨
+          c.subjectAircraft = .established) := by
   unfold art75Duty
-  exact FactStatus.and_eq_established_iff _ _
+  simp [FactStatus.all, FactStatus.and_eq_established_iff, or_eq_established_iff]
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem art75_breach_iff (c : RescueCase) :
     (art75Duty c).savingBreach = .established ↔
       c.signalOrObserved = .established ∧ c.ownSafetyOk = .established ∧
+        (c.subjectShip = .established ∨ c.subjectOffshoreFacility = .established ∨
+          c.subjectAircraft = .established) ∧
         c.rescueEffortMade = .negated := by
   unfold art75Duty
-  simp [FactStatus.and_eq_established_iff, not_eq_established_iff, and_assoc]
+  simp [FactStatus.all, FactStatus.and_eq_established_iff, not_eq_established_iff,
+    or_eq_established_iff, and_assoc]
 
 /-! ## 第76条第2、4款：服从现场指挥与不得擅自退出 -/
 
@@ -380,20 +387,20 @@ theorem art76_withdrawal_iff (c : RescueCase) :
   let authorized := FactStatus.and c.distress
     (FactStatus.and vesselFacilityAircraft
       (FactStatus.and c.nonCooperative c.situationCritical))
+  let enumeratedObjectAbsent := FactStatus.not vesselFacilityAircraft
   { instructionDuty := duty
     instructionBreach := FactStatus.and duty
       (FactStatus.or (FactStatus.not c.obeysOrders) (FactStatus.not c.acceptsRescue))
     coerciveMeasureAuthorized := authorized
-    personOnlyRemedyGap := FactStatus.and c.distress
-      (FactStatus.and c.subjectPerson
-        (FactStatus.and c.nonCooperative (FactStatus.not authorized))) }
+    personOnlyRemedyGap := FactStatus.all
+      [c.distress, c.subjectPerson, c.nonCooperative, enumeratedObjectAbsent] }
 
 @[legal_model] def art77Binding : LegalModel (RescueCase → Art77Outcome) :=
   ⟨{ source := art77p1, methods := [.literal, .systematic]
      supporting := [⟨art77p2, .relatedProvision, "第二款仅列举遇险船舶、海上设施、航空器不配合救助时现场指挥可采取救助措施，未列人员。"⟩]
-     conclusion := "第一款义务主体包括遇险船舶、海上设施、航空器和遇险人员；第二款授权措施的对象仅列船舶、海上设施、航空器，未明确遇险人员不配合时的强制措施授权。"
-     scopeNote := "仅判断第77条义务、措施授权与对象不匹配标记，不断言人身强制当然违法或当然允许，不擅自定性缺陷。"
-     externalFacts := ["遇险状态、主体类别、是否服从指令、是否及时接受救助、是否不配合及险情是否危急。"] },
+     conclusion := "第一款义务主体包括遇险船舶、海上设施、航空器和遇险人员；第二款原文为对遇险船舶、海上设施、航空器不配合救助的，现场指挥根据险情危急情况可以采取相应救助措施。本模型将「相应救助措施」暂记为措施授权、将「险情危急情况」暂按三值外部事实处理，属待复核解释假设；对象匹配单独以三类列举对象的否定表达，人员为唯一对象且无列举对象时对象不匹配标记成立。"
+     scopeNote := "仅判断第77条义务、措施授权（解释假设）与对象不匹配标记；不断言人身强制当然违法或当然允许，不擅自定性缺陷；身份可重叠，只要任一列举对象成立即标记否定，身份未知保留待定。"
+     externalFacts := ["遇险状态、主体类别、是否服从指令、是否及时接受救助、是否不配合及险情是否危急（均三值外部事实）。"] },
    art77Rescue⟩
 
 /-- 防误报；不作为缺陷入库；待法学复核。
@@ -421,7 +428,7 @@ theorem personOnly_no_measured_authorization (c : RescueCase)
       (art77Rescue c).personOnlyRemedyGap = .established := by
   unfold art77Rescue
   simp [hDistress, hPerson, hNoShip, hNoFacility, hNoAircraft, hNonCoop, hCritical,
-    FactStatus.and, FactStatus.or, FactStatus.not]
+    FactStatus.all, FactStatus.and, FactStatus.or, FactStatus.not]
 
 /-- 防误报；不作为缺陷入库；待法学复核。
 若对象为遇险船舶，相同不配合与危急条件下第二款措施授权成立。 -/
@@ -444,10 +451,15 @@ theorem rescueExamples :
     (art77Rescue base).coerciveMeasureAuthorized = .negated ∧
     (art77Rescue base).personOnlyRemedyGap = .established ∧
     (art77Rescue { base with subjectShip := .established }).coerciveMeasureAuthorized = .established ∧
+    (art77Rescue { base with subjectShip := .established, situationCritical := .negated }).personOnlyRemedyGap = .negated ∧
+    (art77Rescue { base with subjectShip := .undetermined }).personOnlyRemedyGap =
+      .undetermined ∧
     (art77Rescue { base with nonCooperative := .negated }).personOnlyRemedyGap = .negated ∧
     (art77Rescue { base with situationCritical := .negated }).coerciveMeasureAuthorized = .negated ∧
     (art77Rescue { base with distress := .negated }).instructionDuty = .negated ∧
-    (art75Duty base).savingBreach = .established ∧
+    (art75Duty base).savingBreach = .negated ∧
+    (art75Duty { base with subjectShip := .established }).savingBreach = .established ∧
+    (art75Duty { base with subjectShip := .undetermined }).savingBreach = .undetermined ∧
     (art76Duty base).unauthorizedWithdrawal = .negated ∧
     (art72Duty base).reportBreach = .negated := by
   decide
