@@ -162,7 +162,7 @@ theorem application_time_invariant (f : ApplicationFacts) (d₁ d₂ : Nat) :
 
 @[legal_source] def art64ConversionSource : LawSource.SourceText where
   provision := ⟨.registered "cn_09_010", "2018-10-26", 64, "2"⟩
-  quotation := "对于外国法院判处的刑罚性质和期限不符合中华人民共和国法律规定的，按照下列原则确定刑种、刑期:"
+  quotation := "对于外国法院判处的刑罚性质和期限不符合中华人民共和国法律规定的，按照下列原则确定刑种、刑期："
 
 @[legal_source] def art64Item1Source : LawSource.SourceText where
   provision := ⟨.registered "cn_09_010", "2018-10-26", 64, "2.1"⟩
