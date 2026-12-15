@@ -21,7 +21,7 @@ import review_followup as followup
 
 class PreflightDependencyTests(fixtures.ReplayFixture):
     def test_synchronizer_and_each_local_dependency_drift_reject_both_sides(self):
-        names = ("scripts/sync_registry.py", "scripts/law_departments.py",
+        names = ("scripts/sync_registry.py", "scripts/law_departments.py", "scripts/practice_portal.py",
                  "scripts/topic_base.py", "scripts/semantic_coverage.py")
         for index, name in enumerate(names):
             original = (self.repo / name).read_text(encoding="utf-8")
@@ -39,14 +39,20 @@ class PreflightDependencyTests(fixtures.ReplayFixture):
             self.commit([name])
 
     def test_missing_dependency_rejects_before_any_endpoint_execution(self):
-        (self.repo / "scripts/topic_base.py").unlink()
-        changed = self.commit(["scripts/topic_base.py"])
-        for index, endpoints in enumerate(((self.base, changed), (changed, self.base))):
-            with patch.object(followup, "prepare_endpoint") as prepare:
-                report, _ = self.replay(*endpoints, name=f"missing-dependency-{index}")
-                self.assertEqual(report["status"], "incomplete")
-                prepare.assert_not_called()
-                self.assertFalse(self.calls)
+        for dependency, name in enumerate(("scripts/topic_base.py", "scripts/practice_portal.py")):
+            original = (self.repo / name).read_text(encoding="utf-8")
+            (self.repo / name).unlink()
+            changed = self.commit([name])
+            for index, endpoints in enumerate(((self.base, changed), (changed, self.base))):
+                with self.subTest(path=name, side=index), patch.object(followup, "prepare_endpoint") as prepare:
+                    report, _ = self.replay(*endpoints, name=f"missing-dependency-{dependency}-{index}")
+                    # A missing Git blob fails the preflight read, before the
+                    # digest comparison; it must still reject both endpoints.
+                    self.assertEqual((report["status"], report["reason"]), ("incomplete", "git_failed"))
+                    prepare.assert_not_called()
+                    self.assertFalse(self.calls)
+            self.write(name, original)
+            self.commit([name])
 
 
 class ProtocolInventoryTests(unittest.TestCase):
@@ -66,6 +72,7 @@ class ProtocolInventoryTests(unittest.TestCase):
                     if (fixtures.SCRIPTS.parent / path).is_file():
                         pending.append(path)
         self.assertIn("scripts/semantic_coverage.py", seen)
+        self.assertIn("scripts/practice_portal.py", seen)
         self.assertLessEqual(seen, set(followup.PROTOCOL_FILES))
 
 
