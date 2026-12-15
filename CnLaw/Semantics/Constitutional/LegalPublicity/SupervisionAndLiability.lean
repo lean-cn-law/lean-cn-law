@@ -1,6 +1,6 @@
 import CnLaw.Kernel.Edition
 import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Kernel.Organization
+import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
 import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-!
@@ -22,10 +22,10 @@ import CnLaw.Semantics.Shared.ActionVocabulary
    - 第 60 条：违反经费管理规定的两级责任（无“通报批评”中间档）。
    - 第 61 条：侵占、破坏设施或损毁展品、器材的直接并用措施（责令限期改正 + 批评教育，无不良社会影响门槛）。
    - 第 62 条：违规开展法治宣传教育须以“造成不良社会影响”为要件，措施为予以制止 + 批评教育。
-6. **民/行/刑三轨衔接与军队武警特别适用（第 63、64 条）**：证明三类外部法律责任相互独立且可并存；区分解放军、武警部队依照本法和中央军委有关规定开展工作的特别衔接。
+6. **民/行/刑三轨衔接与军队武警特别适用（第 63、64 条）**：证明三类候选转致入口的列入条件；区分解放军、武警部队依照本法和中央军委有关规定开展工作的特别衔接。
 
 ## 共用计算口径与模型边界
-- 事实前提采用 `CnLaw.Organization.FactStatus` 三值逻辑（`.established` / `.negated` / `.undetermined`），不以布尔 `false` 冒充未核定事实。
+- 第 63 条只接受已给定的布尔筛查条件。三值模型中未核定的事实保留为 `CnLaw.Organization.FactStatus.undetermined`，不以 `false` 代替。
 - 仅反映法定原文的规范结构，不替代现实个案事实认定、处分程序、治安管理处罚法或刑法构成要件的具体适用。
 - 官方文本来源：中国人大网（`http://www.npc.gov.cn/npc/c2/c30834/202509/t20250912_447756.html`），已与仓库镜像 `lexifina/china-law@8cfb75cf` 逐字核对一致。
 -/
@@ -614,7 +614,7 @@ example : evalArt61 false true = [.orderRectification, .criticismEducation] := b
   provision := LawSource.Provision.fromFamily publicityFamily .enacted2025 63 "1"
   quotation := "违反本法规定，造成他人损害的，依法承担民事责任；构成违反治安管理行为的，依法给予治安管理处罚；构成犯罪的，依法追究刑事责任。"
 
-/-- 第 63 条明列的三类外部法律责任轨道。 -/
+/-- 第 63 条列出的三类候选转致入口，均待核验。 -/
 @[legal_model, legal_non_action] inductive ExternalLiabilityTrack where
   | civilLiability
   | publicSecurityPenalty
@@ -624,7 +624,7 @@ example : evalArt61 false true = [.orderRectification, .criticismEducation] := b
 @[legal_model] def statutoryExternalTracks : LegalModel (List ExternalLiabilityTrack) :=
   ⟨{ source := source2025Art63
      methods := [.literal]
-     conclusion := "第 63 条明列民事责任、治安管理处罚、刑事责任三条独立衔接轨道。"
+     conclusion := "第 63 条明列民事责任、治安管理处罚、刑事责任三类候选转致入口。"
      scopeNote := "具体构成要件与责任形式分别依民法典、治安管理处罚法、刑法等另行核验。" },
    [.civilLiability, .publicSecurityPenalty, .criminalLiability]⟩
 
@@ -637,7 +637,7 @@ example : evalArt61 false true = [.orderRectification, .criticismEducation] := b
     distinctValues := by decide
     complete := by decide }
 
-/-- 第 63 条三轨责任衔接判定：在违反本法规定的前提下，三项外部责任各自独立触发、可并存重叠。 -/
+/-- 第 63 条仅列出待核责任路径。治安与刑事入口同时列入时，须先区分同一行为与数个行为。 -/
 @[legal_model] def evalArt63 (violatedLaw causedHarm publicSecurityOffense crime : Bool) :
     List ExternalLiabilityTrack :=
   if !violatedLaw then []
@@ -649,13 +649,13 @@ example : evalArt61 false true = [.orderRectification, .criticismEducation] := b
 @[legal_model] def art63Binding : LegalModel (Bool → Bool → Bool → Bool → List ExternalLiabilityTrack) :=
   ⟨{ source := source2025Art63
      methods := [.literal]
-     conclusion := "违反本法规定且分别满足造成他人损害、构成违反治安管理行为、构成犯罪条件时，三条外部责任轨道相互独立、互不排斥。"
-     scopeNote := "具体刑行衔接（如行政拘留折抵刑期）由专门法律另行处理，本条仅声明三条责任衔接入口。"
+     conclusion := "给定违反本法的前提，按损害、治安、犯罪三项输入分别列出待核的民事、治安、刑事转致入口。"
+     scopeNote := "同一行为须依适用版本核对治安处罚与刑事追责的分流，数个行为须逐一核验。入口并列不证明责任成立或可并处。"
      externalFacts := ["是否违反本法规定、是否造成他人损害、是否构成违反治安管理行为、是否构成犯罪。"] },
    evalArt63⟩
 
-/-- 第 63 条全称性质：违反本法规定时，各外部责任轨道的触发与对应要件严格等价，且三轨可并存。 -/
-theorem art63_tracks_independent_and_cumulative
+/-- 第 63 条全称性质：每个候选入口列入清单当且仅当违反本法及相应筛查条件均取真。 -/
+theorem art63_candidate_membership_iff
     (violatedLaw causedHarm publicSecurityOffense crime : Bool) :
     (ExternalLiabilityTrack.civilLiability ∈ evalArt63 violatedLaw causedHarm publicSecurityOffense crime ↔
       violatedLaw = true ∧ causedHarm = true) ∧
@@ -689,6 +689,12 @@ theorem art63_tracks_independent_and_cumulative
     distinctTerms := by decide
     distinctValues := by decide
     complete := by decide }
+
+/-- 复用第 64 条原文映射中的解放军身份，武警部队保留独立枚举值。 -/
+@[legal_model, legal_organization_use] def armedForceBranchRefs : OrganizationReferences armedForceBranchesMapping :=
+  ⟨fun branch => match branch with
+    | .pla => some (.organization CnLaw.Semantics.Constitution.StateInstitutions.peoplesLiberationArmyId)
+    | .pap => none⟩
 
 /-- 第 64 条适用规范依据：同时依照本法和中央军事委员会的有关规定。 -/
 @[legal_model, legal_non_action] inductive ArmedForcesBasis where
@@ -727,7 +733,7 @@ theorem art64_armed_forces_dual_basis (branch : ArmedForceBranch) :
     governingBasesForArmedForces branch = [.thisLaw, .cmcRegulations] := by
   cases branch <;> rfl
 
--- 回归：第 63 条未违反本法时三轨均为空；三要件齐备时三轨并行。
+-- 回归：第 63 条未违反本法时候选清单为空；全真时保留三个待核入口，仍须核对刑行衔接。
 example : evalArt63 false true true true = [] := by decide
 example : evalArt63 true true true true = [.civilLiability, .publicSecurityPenalty, .criminalLiability] := by decide
 

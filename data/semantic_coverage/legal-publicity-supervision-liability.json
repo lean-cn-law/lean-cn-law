@@ -45,7 +45,7 @@
     "law_id": "cn_02_054",
     "article": "63",
     "module": "CnLaw.Semantics.Constitutional.LegalPublicity.SupervisionAndLiability",
-    "theorem": "CnLaw.Semantics.Constitutional.LegalPublicity.art63_tracks_independent_and_cumulative"
+    "theorem": "CnLaw.Semantics.Constitutional.LegalPublicity.art63_candidate_membership_iff"
   },
   {
     "law_id": "cn_02_054",
