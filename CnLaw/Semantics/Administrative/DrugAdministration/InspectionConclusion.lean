@@ -11,18 +11,19 @@ import CnLaw.Kernel.Organization
 - 第98条：禁止生产（包括配制）、销售、使用假药、劣药；逐项列举假药四项、
   劣药七项；并禁止未取得药品批准证明文件生产、进口药品及使用未按照规定
   审评、审批的原料药、包装材料和容器生产药品；
-- 第100条第1、2款及第3款：药品监督管理部门可以根据监督管理需要抽查检验，
-  应按规定抽样、不得收取任何费用、抽样应当购买样品，所需费用按照国务院
-  规定列支；第3款查封扣押与七日、十五日处理期限作为配套条文列明；
+- 第100条第1、2款：第1款规定药品监督管理部门可以根据监督管理需要抽查
+  检验，抽查检验应按规定抽样、不得收取任何费用、抽样应当购买样品，所需
+  费用按照国务院规定列支；第2款查封扣押与七日、十五日处理期限作为配套
+  条文列明；
 - 第121条：对假药、劣药的处罚决定，应当依法载明药品检验机构的质量检验
   结论。
 
 建模边界：
 - 第98条引文已按官方现行文本补齐第2、3款假药四项与劣药七项完整列举，
-  并以枚举类型与 EnumerationMapping 逐项映射；各明列情形是否存在由外部
-  核定，不自行扩张至未列明情形；
+  并以枚举类型与 EnumerationMapping 逐项映射；末两项禁止同属第4款；
+  各明列情形是否存在由外部核定，不自行扩张至未列明情形；
 - 第121条是否适用于无需质量检验即可认定的假劣药案件存在多种候选解释：
-  全称适用于所有假劣药处罚决定，或限缩为依法需要并已作出质量检验的情形。
+  全称适用于所有假劣药处罚决定，或限缩为依法需要并已实际作出质量检验的情形。
   两项候选均标 `unverified`，不进入现行规则集，不擅自认定立法瑕疵、解释
   空白或有意留白；
 - “应当依法载明”“质量检验结论”的具体认定及程序合法性保留外部核定，
@@ -46,22 +47,14 @@ open CnLaw CnLaw.Organization
 
 @[legal_source] def art98p4 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_007", "2019-12-01", 98, "4"⟩
-  quotation := "禁止未取得药品批准证明文件生产、进口药品；"
-
-@[legal_source] def art98p5 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_007", "2019-12-01", 98, "5"⟩
-  quotation := "禁止使用未按照规定审评、审批的原料药、包装材料和容器生产药品。"
+  quotation := "禁止未取得药品批准证明文件生产、进口药品；禁止使用未按照规定审评、审批的原料药、包装材料和容器生产药品。"
 
 @[legal_source] def art100p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_007", "2019-12-01", 100, "1"⟩
-  quotation := "药品监督管理部门根据监督管理的需要，可以对药品质量进行抽查检验。"
+  quotation := "药品监督管理部门根据监督管理的需要，可以对药品质量进行抽查检验。抽查检验应当按照规定抽样，并不得收取任何费用；抽样应当购买样品。所需费用按照国务院规定列支。"
 
 @[legal_source] def art100p2 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_007", "2019-12-01", 100, "2"⟩
-  quotation := "抽查检验应当按照规定抽样，并不得收取任何费用；抽样应当购买样品。所需费用按照国务院规定列支。"
-
-@[legal_source] def art100p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_007", "2019-12-01", 100, "3"⟩
   quotation := "对有证据证明可能危害人体健康的药品及其有关材料，药品监督管理部门可以查封、扣押，并在七日内作出行政处理决定；药品需要检验的，应当自检验报告书发出之日起十五日内作出行政处理决定。"
 
 @[legal_source] def art121 : LawSource.SourceText where
@@ -97,7 +90,7 @@ open CnLaw CnLaw.Organization
 
 /-- 第98条劣药七项明列情形。第七项“其他不符合药品标准的药品”保留兜底范围。 -/
 @[legal_model, legal_non_action] inductive SubstandardDrugItem where
-  | contentBelowStandard
+  | contentNonconforming
   | contaminated
   | expiryNotStatedOrAltered
   | batchNotStatedOrAltered
@@ -110,14 +103,14 @@ open CnLaw CnLaw.Organization
   LegalModel.mk
     { source := art98p3
       methods := [.literal]
-      conclusion := "第98条明列七种劣药情形：含量不符、被污染、未标明或更改有效期、未注明或更改产品批号、超过有效期、擅自添加防腐剂辅料、其他不符合药品标准。"
-      scopeNote := "逐项列举劣药七项；第七项为明列兜底项，仍以是否符合药品标准由外部核定。"
+      conclusion := "第98条明列七种劣药情形：成份含量不符合国家药品标准、被污染、未标明或更改有效期、未注明或更改产品批号、超过有效期、擅自添加防腐剂辅料、其他不符合药品标准。"
+      scopeNote := "逐项列举劣药七项；第一项含量不符合标准包括低于或高于标准，第七项为明列兜底项，均以是否符合药品标准由外部核定。"
       externalFacts := ["具体药品是否落入任一明列劣药情形。"] }
-    [.contentBelowStandard, .contaminated, .expiryNotStatedOrAltered,
+    [.contentNonconforming, .contaminated, .expiryNotStatedOrAltered,
       .batchNotStatedOrAltered, .expired, .preservativeOrExcipientAdded, .otherBelowStandard]
 
 @[legal_model] def substandardDrugItemMapping : LegalModel.EnumerationMapping substandardDrugItems where
-  entries := [("药品成份的含量不符合国家药品标准", [.contentBelowStandard]),
+  entries := [("药品成份的含量不符合国家药品标准", [.contentNonconforming]),
     ("被污染的药品", [.contaminated]),
     ("未标明或者更改有效期的药品", [.expiryNotStatedOrAltered]),
     ("未注明或者更改产品批号的药品", [.batchNotStatedOrAltered]),
@@ -138,7 +131,7 @@ open CnLaw CnLaw.Organization
 
 /-- 劣药七项逐项事实。 -/
 @[legal_model] structure SubstandardDrugFacts where
-  contentBelowStandard : FactStatus
+  contentNonconforming : FactStatus
   contaminated : FactStatus
   expiryNotStatedOrAltered : FactStatus
   batchNotStatedOrAltered : FactStatus
@@ -150,7 +143,7 @@ open CnLaw CnLaw.Organization
   ((a.compositionMismatch.or a.disguisedAsDrug).or a.deteriorated).or a.indicationBeyondScope
 
 @[legal_model] def substandardDrugStatus (b : SubstandardDrugFacts) : FactStatus :=
-  (((b.contentBelowStandard.or b.contaminated).or b.expiryNotStatedOrAltered).or
+  (((b.contentNonconforming.or b.contaminated).or b.expiryNotStatedOrAltered).or
       (b.batchNotStatedOrAltered.or b.expired)).or
     (b.preservativeOrExcipientAdded.or b.otherBelowStandard)
 
@@ -189,8 +182,7 @@ open CnLaw CnLaw.Organization
       methods := [.literal, .systematic]
       supporting := [⟨art98p2, .relatedProvision, "第2款明列假药四项情形。"⟩,
         ⟨art98p3, .relatedProvision, "第3款明列劣药七项情形。"⟩,
-        ⟨art98p4, .relatedProvision, "第4款禁止未取得药品批准证明文件生产、进口药品。"⟩,
-        ⟨art98p5, .relatedProvision, "第5款禁止使用未按照规定审评、审批的原料药、包装材料和容器生产药品。"⟩]
+        ⟨art98p4, .relatedProvision, "第4款同时禁止未取得药品批准证明文件生产、进口药品及使用未按照规定审评、审批的原料药、包装材料和容器生产药品。"⟩]
       conclusion := "生产、销售、使用假药或劣药的禁止分别按行为与药品定性合取；假药四项、劣药七项分别由逐项事实按析取确定；未取得批准证明文件生产进口与使用未审评审批原料药等另列禁止。"
       scopeNote := "仅核对第98条禁止行为与明列假劣药情形的触发结构，不判断未列明情形或其他责任，不建模刑事责任或罚款。"
       assumptions := ["假药四项、劣药七项按第98条明列范围逐项建模；各情形是否存在由外部核定。"]
@@ -214,7 +206,7 @@ theorem fakeDrug_iff (a : FakeDrugFacts) :
 劣药七项任一成立即满足劣药定性。 -/
 theorem substandardDrug_iff (b : SubstandardDrugFacts) :
     substandardDrugStatus b = .established ↔
-      b.contentBelowStandard = .established ∨ b.contaminated = .established ∨
+      b.contentNonconforming = .established ∨ b.contaminated = .established ∨
       b.expiryNotStatedOrAltered = .established ∨ b.batchNotStatedOrAltered = .established ∨
       b.expired = .established ∨ b.preservativeOrExcipientAdded = .established ∨
       b.otherBelowStandard = .established := by
@@ -245,40 +237,51 @@ theorem violations98_unapproved_iff (f : Drug98Facts) :
       f.producesOrImports = .established ∧ f.noApproval = .established := by
   simp [violations98, FactStatus.and_eq_established_iff]
 
-/-- 第100条抽查检验的程序义务：不得收费、应当购买样品，所需费用按国务院规定列支。 -/
+/-- 第100条第1款抽查检验的程序义务：按照规定抽样、不得收费、应当购买样品，
+所需费用按国务院规定列支。 -/
 @[legal_model] structure SamplingDuty where
+  lawfulSampling : FactStatus
   noFee : FactStatus
   boughtSample : FactStatus
   costsAllocated : FactStatus
 
 @[legal_model] def samplingDuty (s : SamplingDuty) : FactStatus :=
-  FactStatus.all [s.noFee, s.boughtSample, s.costsAllocated]
+  FactStatus.all [s.lawfulSampling, s.noFee, s.boughtSample, s.costsAllocated]
 
 @[legal_model] def art100Model : LegalModel (SamplingDuty → FactStatus) :=
   LegalModel.mk
-    { source := art100p2
+    { source := art100p1
       methods := [.literal, .systematic]
-      supporting := [⟨art100p1, .relatedProvision, "第1款规定药品监督管理部门根据监督管理需要可以对药品质量抽查检验。"⟩,
-        ⟨art100p3, .relatedProvision, "第3款规定查封扣押与七日、十五日行政处理期限；本模型仅核对抽查检验程序义务。"⟩]
-      conclusion := "抽查检验不得收取任何费用，抽样应当购买样品，所需费用按照国务院规定列支；三项同时满足才算符合第100条第2款程序。"
-      scopeNote := "仅核对抽查检验收费、购样及费用列支义务，不判断抽查检验启动条件、第3款查封扣押或检验结果实体结论。"
-      externalFacts := ["抽查检验是否按规定抽样、是否收费、是否实际购买样品以及所需费用是否按照国务院规定列支。"] }
+      supporting := [⟨art100p1, .relatedProvision, "第1款同时规定抽查检验应按规定抽样、不得收费、应当购买样品及费用按照国务院规定列支。"⟩,
+        ⟨art100p2, .relatedProvision, "第2款规定查封扣押与七日、十五日行政处理期限；本模型仅核对第1款抽查检验程序义务。"⟩]
+      conclusion := "抽查检验应当按照规定抽样、不得收取任何费用、抽样应当购买样品，所需费用按照国务院规定列支；四项同时满足才算符合第100条第1款程序。"
+      scopeNote := "仅核对抽查检验依法抽样、收费、购样及费用列支义务，不判断抽查检验启动条件、第2款查封扣押或检验结果实体结论。"
+      externalFacts := ["抽查检验是否按照规定抽样、是否收费、是否实际购买样品以及所需费用是否按照国务院规定列支。"] }
     samplingDuty
 
 /-- 防误报；不作为缺陷入库；待法学复核。
-抽查检验程序合规须同时满足不收费、购买样品及费用依国务院规定列支。 -/
+抽查检验程序合规须同时满足按规定抽样、不收费、购买样品及费用依国务院规定列支。 -/
 theorem samplingDuty_iff (s : SamplingDuty) :
     samplingDuty s = .established ↔
-      s.noFee = .established ∧ s.boughtSample = .established ∧
-      s.costsAllocated = .established := by
+      s.lawfulSampling = .established ∧ s.noFee = .established ∧
+      s.boughtSample = .established ∧ s.costsAllocated = .established := by
   simp [samplingDuty, FactStatus.all, FactStatus.and_eq_established_iff]
 
+/-- 防误报；不作为缺陷入库；待法学复核。
+三项费用事实全部肯定但抽样不合规时程序义务被否定；抽样待定时程序义务未定。 -/
+theorem samplingDuty_lawful_sampling_counterexamples :
+    samplingDuty ⟨.negated, .established, .established, .established⟩ = .negated ∧
+    samplingDuty ⟨.undetermined, .established, .established, .established⟩ = .undetermined := by
+  decide
+
 /-- 第121条处罚决定的事实。inspectionRequired 表示依法需要质量检验；
-inspectionConclusionAvailable 表示已有药品检验机构的质量检验结论。 -/
+inspectionPerformed 表示实际已作出质量检验；inspectionConclusionAvailable
+表示已有药品检验机构的质量检验结论，与是否实际检验分列。 -/
 @[legal_model] structure Decision121 where
   fakeOrSubstandard : FactStatus
   penaltyDecision : FactStatus
   inspectionRequired : FactStatus
+  inspectionPerformed : FactStatus
   inspectionConclusionAvailable : FactStatus
   statedConclusion : FactStatus
 
@@ -301,8 +304,8 @@ inspectionConclusionAvailable 表示已有药品检验机构的质量检验结�
         ⟨art100p1, .relatedProvision, "第100条第1款规定药品质量抽查检验，作为质量检验结论的程序背景。"⟩]
       conclusion := "第121条就假药、劣药的处罚决定设定载明药品检验机构质量检验结论的义务；条文未明定仅适用于依法需要检验的案件。"
       scopeNote := "仅核对第121条义务触发、载明事实与结论不可得状态的组合；不判断应否作出处罚、检验结论实体正确性或程序合法性。"
-      assumptions := ["本任务提供的第98条骨架未展开假劣药各项，故假药、劣药定性作为外部核定事实。"]
-      externalFacts := ["是否属于假药、劣药，是否作出处罚决定，是否依法需要检验，是否已有质量检验结论以及决定书是否载明。"] }
+      assumptions := ["假药、劣药定性按第98条明列情形由外部核定后作为本模型输入事实。"]
+      externalFacts := ["是否属于假药、劣药，是否作出处罚决定，是否依法需要检验、是否实际检验，是否已有质量检验结论以及决定书是否载明。"] }
     (fun d => (duty121 d, stated121 d, blocked121 d))
 
 /-- 防误报；不作为缺陷入库；待法学复核。
@@ -323,21 +326,44 @@ theorem duty_without_conclusion (d : Decision121)
   · simp [duty121, FactStatus.and, h1, h2]
   · simp [blocked121, duty121, FactStatus.not, FactStatus.and, h1, h2, h3]
 
-/-- 限缩候选解释：仅在依法需要质量检验时触发载明义务。作为候选比较计算，
-不单独作为现行规则。 -/
+/-- 限缩候选解释：仅在依法需要并已实际作出质量检验时触发载明义务。
+作为候选比较计算，不单独作为现行规则。 -/
 @[legal_auxiliary "候选限缩解释的比较计算，不进入现行规则集"]
 def narrowDuty121 (d : Decision121) : FactStatus :=
-  (duty121 d).and d.inspectionRequired
+  ((duty121 d).and d.inspectionRequired).and d.inspectionPerformed
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+限缩候选解释须同时满足处罚决定触发、依法需要检验且实际作出检验。 -/
+theorem narrowDuty121_iff (d : Decision121) :
+    narrowDuty121 d = .established ↔
+      d.fakeOrSubstandard = .established ∧ d.penaltyDecision = .established ∧
+      d.inspectionRequired = .established ∧ d.inspectionPerformed = .established := by
+  simp only [narrowDuty121, duty121, FactStatus.and_eq_established_iff]
+  constructor
+  · intro h
+    rcases h with ⟨⟨⟨a, b⟩, c⟩, d⟩
+    exact ⟨a, b, c, d⟩
+  · intro h
+    rcases h with ⟨a, b, c, d⟩
+    exact ⟨⟨⟨a, b⟩, c⟩, d⟩
 
 @[legal_auxiliary "合成比较用例：无需检验即可认定假劣药且无质量检验结论"]
 def noInspectionCase : Decision121 :=
-  ⟨.established, .established, .negated, .negated, .negated⟩
+  { fakeOrSubstandard := .established, penaltyDecision := .established,
+    inspectionRequired := .negated, inspectionPerformed := .negated,
+    inspectionConclusionAvailable := .negated, statedConclusion := .negated }
+
+@[legal_auxiliary "合成比较用例：依法需要检验但尚未实际检验"]
+def requiredNotPerformedCase : Decision121 :=
+  { fakeOrSubstandard := .established, penaltyDecision := .established,
+    inspectionRequired := .established, inspectionPerformed := .negated,
+    inspectionConclusionAvailable := .negated, statedConclusion := .negated }
 
 @[legal_auxiliary "候选解释合成作用域，不进入现行规则集"]
 def noInspectionDomain (d : Decision121) : Prop :=
   d.fakeOrSubstandard = .established ∧ d.penaltyDecision = .established ∧
-    d.inspectionRequired = .negated ∧ d.inspectionConclusionAvailable = .negated ∧
-    d.statedConclusion = .negated
+    d.inspectionRequired = .negated ∧ d.inspectionPerformed = .negated ∧
+    d.inspectionConclusionAvailable = .negated ∧ d.statedConclusion = .negated
 
 @[legal_model] def universalCandidate : Interpretation.Candidate Decision121 where
   id := "drug-inspection-art121-universal"
@@ -391,6 +417,19 @@ theorem art121Candidates_disagree_and_pending :
     decide
   · intro h
     change narrowDuty121 noInspectionCase = .established at h
+    exact absurd h (by decide)
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+依法需要检验但尚未实际检验时，全称候选义务成立而限缩候选义务不成立；
+不得以已有检验结论的可得性替代实际检验事实。 -/
+theorem art121Candidates_required_not_performed :
+    universalCandidate.holds requiredNotPerformedCase ∧
+    ¬ narrowCandidate.holds requiredNotPerformedCase := by
+  constructor
+  · change duty121 requiredNotPerformedCase = .established
+    decide
+  · intro h
+    change narrowDuty121 requiredNotPerformedCase = .established at h
     exact absurd h (by decide)
 
 end CnLaw.Semantics.DrugAdministrationInspection
