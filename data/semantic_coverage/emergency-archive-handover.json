@@ -1,0 +1,128 @@
+[
+  {
+    "law_id": "cn_04_049",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.EmergencyResponse.ArchiveHandover",
+    "theorem": "CnLaw.Semantics.EmergencyResponse.infoAccessRequest_iff"
+  },
+  {
+    "law_id": "cn_04_049",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.EmergencyResponse.ArchiveHandover",
+    "theorem": "CnLaw.Semantics.EmergencyResponse.infoAccessSecrecy_iff"
+  },
+  {
+    "law_id": "cn_04_049",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EmergencyResponse.ArchiveHandover",
+    "theorem": "CnLaw.Semantics.EmergencyResponse.acquisitionDuties_iff"
+  },
+  {
+    "law_id": "cn_04_049",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.EmergencyResponse.ArchiveHandover",
+    "theorem": "CnLaw.Semantics.EmergencyResponse.personalInfoPurpose_iff"
+  },
+  {
+    "law_id": "cn_04_049",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.EmergencyResponse.ArchiveHandover",
+    "theorem": "CnLaw.Semantics.EmergencyResponse.personalInfoException_iff"
+  },
+  {
+    "law_id": "cn_04_049",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.EmergencyResponse.ArchiveHandover",
+    "theorem": "CnLaw.Semantics.EmergencyResponse.personalInfoRetentionTracks_iff"
+  },
+  {
+    "law_id": "cn_04_049",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.EmergencyResponse.ArchiveHandover",
+    "theorem": "CnLaw.Semantics.EmergencyResponse.personalInfoBreach_iff"
+  },
+  {
+    "law_id": "cn_04_049",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.EmergencyResponse.ArchiveHandover",
+    "theorem": "CnLaw.Semantics.EmergencyResponse.handoverException_blocks_deletion"
+  },
+  {
+    "law_id": "cn_04_049",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.EmergencyResponse.ArchiveHandover",
+    "theorem": "CnLaw.Semantics.EmergencyResponse.handoverStatus_iff"
+  },
+  {
+    "law_id": "cn_04_049",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.EmergencyResponse.ArchiveHandover",
+    "theorem": "CnLaw.Semantics.EmergencyResponse.handover_literal_unsatisfiable"
+  },
+  {
+    "law_id": "cn_04_049",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.EmergencyResponse.ArchiveHandover",
+    "theorem": "CnLaw.Semantics.EmergencyResponse.handover_literal_vs_anonymization"
+  },
+  {
+    "law_id": "cn_04_049",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.EmergencyResponse.ArchiveHandover",
+    "theorem": "CnLaw.Semantics.EmergencyResponse.handover_literal_vs_specialRule"
+  },
+  {
+    "law_id": "cn_04_049",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.EmergencyResponse.ArchiveHandover",
+    "theorem": "CnLaw.Semantics.EmergencyResponse.handover_literal_vs_archiveRetention"
+  },
+  {
+    "law_id": "cn_04_049",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.EmergencyResponse.ArchiveHandover",
+    "theorem": "CnLaw.Semantics.EmergencyResponse.handover_literal_vs_separateTransfer"
+  },
+  {
+    "law_id": "cn_04_049",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.EmergencyResponse.ArchiveHandover",
+    "theorem": "CnLaw.Semantics.EmergencyResponse.handover_candidates_unverified"
+  },
+  {
+    "law_id": "cn_04_049",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.EmergencyResponse.ArchiveHandover",
+    "theorem": "CnLaw.Semantics.EmergencyResponse.responseEndDuties_iff"
+  },
+  {
+    "law_id": "cn_04_049",
+    "article": "87",
+    "module": "CnLaw.Semantics.Administrative.EmergencyResponse.ArchiveHandover",
+    "theorem": "CnLaw.Semantics.EmergencyResponse.reviewDuties_iff"
+  },
+  {
+    "law_id": "cn_04_049",
+    "article": "92",
+    "module": "CnLaw.Semantics.Administrative.EmergencyResponse.ArchiveHandover",
+    "theorem": "CnLaw.Semantics.EmergencyResponse.summaryDuties_iff"
+  },
+  {
+    "law_id": "cn_04_049",
+    "article": "94",
+    "module": "CnLaw.Semantics.Administrative.EmergencyResponse.ArchiveHandover",
+    "theorem": "CnLaw.Semantics.EmergencyResponse.archiveMechanism_iff"
+  },
+  {
+    "law_id": "cn_04_049",
+    "article": "94",
+    "module": "CnLaw.Semantics.Administrative.EmergencyResponse.ArchiveHandover",
+    "theorem": "CnLaw.Semantics.EmergencyResponse.archiveMaterial_iff"
+  },
+  {
+    "law_id": "cn_04_049",
+    "article": "99",
+    "module": "CnLaw.Semantics.Administrative.EmergencyResponse.ArchiveHandover",
+    "theorem": "CnLaw.Semantics.EmergencyResponse.referral_iff"
+  }
+]
