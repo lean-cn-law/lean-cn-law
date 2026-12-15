@@ -6,7 +6,7 @@ import CnLaw.Kernel.Organization
 
 2019-08-26 修正，修改决定自 2020-01-01 施行，现行有效（全国骨架 `cn_07_006`）。
 公开官方来源：国家法律法规数据库 https://flk.npc.gov.cn/ （核对日期 2026-12-15）。
-条文以任务提供文本为唯一依据；第17条列举项在文本中未展开，不建模。
+条文以任务文本及协调者依据 MCP 现行文本更新的条文为唯一依据（核对日期 2026-12-15）；第17条列举项在文本中未展开，不建模。
 
 本模块依次核对第4、16、18、20、21、22、23、24、25、28、30、32、33、34、35、62、63条中
 与国土空间规划、土地利用总体规划、土地利用年度计划、建设用地总量控制、永久基本农田和耕地保护
@@ -24,6 +24,16 @@ import CnLaw.Kernel.Organization
 
 namespace CnLaw.Semantics.LandManagement
 open CnLaw CnLaw.Organization
+
+@[legal_auxiliary "纯三值逻辑辅助，不构成独立法律判断"]
+private theorem or_est_iff (a b : FactStatus) :
+    a.or b = .established ↔ a = .established ∨ b = .established := by
+  cases a <;> cases b <;> decide
+
+@[legal_auxiliary "纯三值逻辑辅助，不构成独立法律判断"]
+private theorem not_est_iff (a : FactStatus) :
+    a.not = .established ↔ a = .negated := by
+  cases a <;> decide
 
 /-! ## 第4条：土地用途管制与按总体规划用途使用土地 -/
 
@@ -66,7 +76,7 @@ theorem landUseBreach_iff (f : LandUseFacts) :
 
 @[legal_source] def art16p2 : LawSource.SourceText where
   provision := ⟨.registered "cn_07_006", "2020-01-01", 16, "2"⟩
-  quotation := "地方各级人民政府编制的土地利用总体规划中的建设用地总量不得超过上一级土地利用总体规划确定的控制指标\n耕地保有量不得低于上一级土地利用总体规划确定的控制指标。"
+  quotation := "地方各级人民政府编制的土地利用总体规划中的建设用地总量不得超过上一级土地利用总体规划确定的控制指标，耕地保有量不得低于上一级土地利用总体规划确定的控制指标。"
 
 @[legal_source] def art16p3 : LawSource.SourceText where
   provision := ⟨.registered "cn_07_006", "2020-01-01", 16, "3"⟩
@@ -139,7 +149,7 @@ theorem provinceTotalMaintained_iff (b : FarmlandBaseline) :
 
 @[legal_source] def art18p2 : LawSource.SourceText where
   provision := ⟨.registered "cn_07_006", "2020-01-01", 18, "2"⟩
-  quotation := "已经编制国土空间规划的，不再编制土地利用总体规划和城乡规划。"
+  quotation := "经依法批准的国土空间规划是各类开发、保护、建设活动的基本依据。已经编制国土空间规划的，不再编制土地利用总体规划和城乡规划。"
 
 @[legal_model] structure SpatialPlanningFacts where
   systemEstablished : FactStatus
@@ -170,7 +180,7 @@ theorem provinceTotalMaintained_iff (b : FarmlandBaseline) :
   ⟨{ source := art18p2
      supporting := [⟨art18p1, .relatedProvision, "国土空间规划体系与编制要求；开放标准留待外部核定。"⟩]
      methods := [.literal, .systematic]
-     conclusion := "已经编制国土空间规划是停止编制土地利用总体规划和城乡规划的共同事实条件；两项停止编制效果并列。"
+     conclusion := "经依法批准的国土空间规划是各类开发、保护、建设活动的基本依据；已经编制国土空间规划是停止编制土地利用总体规划和城乡规划的共同事实条件，另由 approvedSpatialPlanBasisModel 核对基本依据规则。"
      scopeNote := "不判断未编制国土空间规划时旧的编制义务如何继续，也不推导规划审批权限或过渡规则。"
      externalFacts := ["体系建立事实、生态优先等编制要求各要素是否满足、是否已经编制国土空间规划。"] },
    spatialPlanningRegime⟩
@@ -197,6 +207,40 @@ theorem spatialPlanningUnknown (f : SpatialPlanningFacts)
     (spatialPlanningModel.expected f).landUsePlanningCessation = .undetermined ∧
     (spatialPlanningModel.expected f).urbanRuralPlanningCessation = .undetermined := by
   simp [spatialPlanningModel, spatialPlanningRegime, h]
+
+@[legal_model] structure ApprovedSpatialPlanBasis where
+  /-- 国土空间规划已经依法批准。 -/
+  lawfullyApproved : FactStatus
+  /-- 各类开发、保护、建设活动以该规划为基本依据分别核实。 -/
+  developmentUsesPlan : FactStatus
+  protectionUsesPlan : FactStatus
+  constructionUsesPlan : FactStatus
+
+/-- 经依法批准的国土空间规划是开发、保护、建设活动的基本依据；未获依法批准时不由此条直接约束。 -/
+@[legal_model] def approvedSpatialPlanBasisMet (f : ApprovedSpatialPlanBasis) : FactStatus :=
+  f.lawfullyApproved.not.or (FactStatus.all
+    [f.developmentUsesPlan, f.protectionUsesPlan, f.constructionUsesPlan])
+
+@[legal_model] def approvedSpatialPlanBasisModel :
+    LegalModel (ApprovedSpatialPlanBasis → FactStatus) :=
+  ⟨{ source := art18p2
+     supporting := [⟨art18p1, .relatedProvision, "国土空间规划体系及编制要求。"⟩]
+     methods := [.literal, .systematic]
+     conclusion := "经依法批准的国土空间规划是各类开发、保护、建设活动的基本依据；规划获依法批准时，开发、保护、建设活动均须以该规划为基本依据。"
+     scopeNote := "仅核对依法批准状态与三类活动以经依法批准的国土空间规划为基本依据，不判断批准权限、具体活动审批或“基本依据”的解释强度。"
+     externalFacts := ["国土空间规划是否依法批准，开发、保护、建设三类活动是否以该规划为基本依据。"] },
+   approvedSpatialPlanBasisMet⟩
+
+/-- 防误报；不作为缺陷入库；待法学复核。依法批准时三类活动均须以规划为基本依据；未依法批准则不由此条直接约束。 -/
+theorem approvedSpatialPlanBasisMet_iff (f : ApprovedSpatialPlanBasis) :
+    approvedSpatialPlanBasisMet f = .established ↔
+      f.lawfullyApproved = .negated ∨
+        (f.developmentUsesPlan = .established ∧
+          f.protectionUsesPlan = .established ∧
+          f.constructionUsesPlan = .established) := by
+  unfold approvedSpatialPlanBasisMet
+  rw [or_est_iff, not_est_iff, FactStatus.all_eq_established_iff]
+  simp [List.mem_cons]
 
 /-! ## 第20条：土地利用总体规划分级审批与批准后严格执行 -/
 
@@ -399,7 +443,7 @@ theorem annualPlanBases_blocked (a b c : FactStatus) :
 
 @[legal_source] def art63p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_07_006", "2020-01-01", 63, "1"⟩
-  quotation := "土地利用总体规划、城乡规划确定为工业、商业等经营性用途，并经依法登记的集体经营性建设用地，土地所有权人可以通过出让、出租等方式交由单位或者个人使用\n并应当签订书面合同，载明土地界址、面积、动工期限、使用期限、土地用途、规划条件和双方其他权利义务。"
+  quotation := "土地利用总体规划、城乡规划确定为工业、商业等经营性用途，并经依法登记的集体经营性建设用地，土地所有权人可以通过出让、出租等方式交由单位或者个人使用，并应当签订书面合同，载明土地界址、面积、动工期限、使用期限、土地用途、规划条件和双方其他权利义务。"
 
 @[legal_model] def contentAndProcedureMet (f : AnnualPlanDuties) : FactStatus :=
   f.collectiveOperatingLandArranged.and f.procedureSameAsMasterPlan
@@ -571,7 +615,7 @@ theorem statisticsBasisMet_iff (f : StatisticsBasis) :
 
 @[legal_source] def art30p2 : LawSource.SourceText where
   provision := ⟨.registered "cn_07_006", "2020-01-01", 30, "2"⟩
-  quotation := "非农业建设经批准占用耕地的，按照“占多少，垦多少”的原则，由占用耕地的单位负责开垦与所占用耕地的数量和质量相当的耕地；\n没有条件开垦或者开垦的耕地不符合要求的，应当按照省、自治区、直辖市的规定缴纳耕地开垦费，专款用于开垦新的耕地。"
+  quotation := "国家实行占用耕地补偿制度。非农业建设经批准占用耕地的，按照“占多少，垦多少”的原则，由占用耕地的单位负责开垦与所占用耕地的数量和质量相当的耕地；没有条件开垦或者开垦的耕地不符合要求的，应当按照省、自治区、直辖市的规定缴纳耕地开垦费，专款用于开垦新的耕地。"
 
 @[legal_source] def art30p3 : LawSource.SourceText where
   provision := ⟨.registered "cn_07_006", "2020-01-01", 30, "3"⟩
@@ -620,7 +664,7 @@ theorem conversionControlMet_iff (f : FarmlandConversionControl) :
 @[legal_model] def reclamationModel :
     LegalModel (ReclamationFacts → FactStatus × FactStatus) :=
   ⟨{ source := art30p2, methods := [.literal]
-     conclusion := "经批准占用耕地按“占多少，垦多少”由占用单位开垦数量、质量相当的耕地；无条件开垦或开垦不符合要求时，应按省级规定缴费专款开垦新耕地。"
+     conclusion := "国家实行占用耕地补偿制度；经批准占用耕地按“占多少，垦多少”由占用单位开垦数量、质量相当的耕地；无条件开垦或开垦不符合要求时，应按省级规定缴费专款开垦新耕地。"
      scopeNote := "数量仅用精确自然数等额比较；质量相当和是否符合要求由外部核定。不计算耕地开垦费金额或省级标准。"
      assumptions := ["同一面积单位的精确非负整数。"]
      externalFacts := ["经批准占用数量、实际开垦数量、质量是否相当、是否无条件开垦及是否符合省级要求、是否按省级规定缴纳开垦费。"] },
@@ -659,6 +703,35 @@ theorem reclamationModel_spec (f : ReclamationFacts) :
     cases (reclamationModel.expected f).1 <;> cases f.cannotReclaim <;>
       simp [FactStatus.or, FactStatus.not]
   exact ⟨h1, h2⟩
+
+@[legal_model] structure CompensationRegimeFacts where
+  /-- 国家实行占用耕地补偿制度。 -/
+  systemEstablished : FactStatus
+  /-- 非农业建设经批准占用耕地。 -/
+  approvedOccupation : FactStatus
+  /-- 已按占多少垦多少开垦相当耕地或依法缴费专款开垦等补偿措施。 -/
+  compensationMeasures : FactStatus
+
+@[legal_model] def compensationRegimeMet (f : CompensationRegimeFacts) : FactStatus :=
+  f.systemEstablished.and (f.approvedOccupation.not.or f.compensationMeasures)
+
+@[legal_model] def compensationRegimeModel :
+    LegalModel (CompensationRegimeFacts → FactStatus) :=
+  ⟨{ source := art30p2
+     supporting := [⟨art30p3, .relatedProvision, "省级政府制定开垦耕地计划、监督或组织开垦并验收。"⟩]
+     methods := [.literal]
+     conclusion := "国家实行占用耕地补偿制度；非农业建设经批准占用耕地的，占用单位应落实数量质量相当的开垦或依法缴纳专款等补偿措施。"
+     scopeNote := "仅核对占用耕地补偿制度与经批准占用时的补偿措施，具体数量、质量及缴费路径另由 reclamationModel 建模。"
+     externalFacts := ["占用耕地补偿制度是否实行、占用是否经批准、是否采取法定补偿措施。"] },
+   compensationRegimeMet⟩
+
+/-- 防误报；不作为缺陷入库；待法学复核。补偿制度成立且经批准占用时须有补偿措施；未占用不触发。 -/
+theorem compensationRegimeMet_iff (f : CompensationRegimeFacts) :
+    compensationRegimeMet f = .established ↔
+      f.systemEstablished = .established ∧
+        (f.approvedOccupation = .negated ∨ f.compensationMeasures = .established) := by
+  unfold compensationRegimeMet
+  rw [FactStatus.and_eq_established_iff, or_est_iff, not_est_iff]
 
 @[legal_model] structure ProvinceReclamationPlan where
   planMade : FactStatus
@@ -823,6 +896,90 @@ theorem scarcityRelief_spec (f : ScarcityReliefFacts) :
   exact ⟨h1, h2⟩
 
 /-! ## 第33、34、35条：永久基本农田比例、划定、保护与审批 -/
+
+@[legal_source] def art33p1Intro : LawSource.SourceText where
+  provision := ⟨.registered "cn_07_006", "2020-01-01", 33, "1"⟩
+  quotation := "国家实行永久基本农田保护制度。下列耕地应当根据土地利用总体规划划为永久基本农田，实行严格保护："
+
+@[legal_source] def art33p1_1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_07_006", "2020-01-01", 33, "1.1"⟩
+  quotation := "（一）经国务院农业农村主管部门或者县级以上地方人民政府批准确定的粮、棉、油、糖等重要农产品生产基地内的耕地；"
+
+@[legal_source] def art33p1_2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_07_006", "2020-01-01", 33, "1.2"⟩
+  quotation := "（二）有良好的水利与水土保持设施的耕地，正在实施改造计划以及可以改造的中、低产田和已建成的高标准农田；"
+
+@[legal_source] def art33p1_3 : LawSource.SourceText where
+  provision := ⟨.registered "cn_07_006", "2020-01-01", 33, "1.3"⟩
+  quotation := "（三）蔬菜生产基地；"
+
+@[legal_source] def art33p1_4 : LawSource.SourceText where
+  provision := ⟨.registered "cn_07_006", "2020-01-01", 33, "1.4"⟩
+  quotation := "（四）农业科研、教学试验田；"
+
+@[legal_source] def art33p1_5 : LawSource.SourceText where
+  provision := ⟨.registered "cn_07_006", "2020-01-01", 33, "1.5"⟩
+  quotation := "（五）国务院规定应当划为永久基本农田的其他耕地。"
+
+@[legal_model] structure BasicFarmlandScopeFacts where
+  /-- 国家实行永久基本农田保护制度。 -/
+  protectionSystem : FactStatus
+  /-- 第33条第1款第（一）至（五）项耕地类别分别核实。 -/
+  categoryBaseProductBase : FactStatus
+  categoryIrrigationHighStandard : FactStatus
+  categoryVegetableBase : FactStatus
+  categoryResearchTeaching : FactStatus
+  categoryStateCouncilOther : FactStatus
+  /-- 根据土地利用总体规划划为永久基本农田。 -/
+  designatedPerMasterPlan : FactStatus
+  /-- 实行严格保护。 -/
+  strictlyProtected : FactStatus
+
+@[legal_model] def listedBasicFarmlandCategory (f : BasicFarmlandScopeFacts) : FactStatus :=
+  ((f.categoryBaseProductBase.or f.categoryIrrigationHighStandard).or
+    (f.categoryVegetableBase.or f.categoryResearchTeaching)).or
+      f.categoryStateCouncilOther
+
+@[legal_model] def basicFarmlandScopeMet (f : BasicFarmlandScopeFacts) : FactStatus :=
+  f.protectionSystem.and
+    ((listedBasicFarmlandCategory f).not.or
+      (f.designatedPerMasterPlan.and f.strictlyProtected))
+
+@[legal_model] def basicFarmlandScopeModel :
+    LegalModel (BasicFarmlandScopeFacts → FactStatus) :=
+  ⟨{ source := art33p1Intro
+     supporting := [⟨art33p1_1, .relatedProvision, "第一项重要农产品生产基地内的耕地。"⟩,
+       ⟨art33p1_2, .relatedProvision, "第二项良好水利与水土保持设施等耕地。"⟩,
+       ⟨art33p1_3, .relatedProvision, "第三项蔬菜生产基地。"⟩,
+       ⟨art33p1_4, .relatedProvision, "第四项农业科研、教学试验田。"⟩,
+       ⟨art33p1_5, .relatedProvision, "第五项国务院规定的其他耕地。"⟩]
+     methods := [.literal]
+     conclusion := "国家实行永久基本农田保护制度；列入第33条第1款第（一）至（五）项的耕地，应当根据土地利用总体规划划为永久基本农田并实行严格保护。"
+     scopeNote := "五类耕地为并列列举，类别归属与是否符合“严格保护”由外部核定；比例规则另由 basicFarmlandRatioModel 建模。"
+     externalFacts := ["保护制度与五类耕地归属事实、是否根据土地利用总体规划划定、是否实行严格保护。"] },
+   basicFarmlandScopeMet⟩
+
+/-- 防误报；不作为缺陷入库；待法学复核。五类耕地为并列列举，任一成立即属于应划范围。 -/
+theorem listedBasicFarmlandCategory_iff (f : BasicFarmlandScopeFacts) :
+    listedBasicFarmlandCategory f = .established ↔
+      f.categoryBaseProductBase = .established ∨
+      f.categoryIrrigationHighStandard = .established ∨
+      f.categoryVegetableBase = .established ∨
+      f.categoryResearchTeaching = .established ∨
+      f.categoryStateCouncilOther = .established := by
+  unfold listedBasicFarmlandCategory
+  rw [or_est_iff, or_est_iff, or_est_iff, or_est_iff]
+  grind
+
+/-- 防误报；不作为缺陷入库；待法学复核。保护制度成立时，列入五类耕地的须按规划划定并严格保护。 -/
+theorem basicFarmlandScopeMet_iff (f : BasicFarmlandScopeFacts) :
+    basicFarmlandScopeMet f = .established ↔
+      f.protectionSystem = .established ∧
+        (listedBasicFarmlandCategory f = .negated ∨
+          (f.designatedPerMasterPlan = .established ∧
+            f.strictlyProtected = .established)) := by
+  unfold basicFarmlandScopeMet
+  simp only [FactStatus.and_eq_established_iff, or_est_iff, not_est_iff]
 
 @[legal_source] def art33p2 : LawSource.SourceText where
   provision := ⟨.registered "cn_07_006", "2020-01-01", 33, "2"⟩
@@ -989,7 +1146,7 @@ theorem basicFarmlandProject_spec (f : BasicFarmlandProject) :
 
 @[legal_source] def art62p3 : LawSource.SourceText where
   provision := ⟨.registered "cn_07_006", "2020-01-01", 62, "3"⟩
-  quotation := "农村村民建住宅，应当符合乡（镇）土地利用总体规划、村庄规划，不得占用永久基本农田，并尽量使用原有的宅基地和村内空闲地。\n编制乡（镇）土地利用总体规划、村庄规划应当统筹并合理安排宅基地用地，改善农村村民居住环境和条件。"
+  quotation := "农村村民建住宅，应当符合乡（镇）土地利用总体规划、村庄规划，不得占用永久基本农田，并尽量使用原有的宅基地和村内空闲地。编制乡（镇）土地利用总体规划、村庄规划应当统筹并合理安排宅基地用地，改善农村村民居住环境和条件。"
 
 @[legal_model] structure HomesteadPlanning where
   buildsHouse : FactStatus

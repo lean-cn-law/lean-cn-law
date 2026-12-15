@@ -256,5 +256,29 @@
     "article": "63",
     "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
     "theorem": "CnLaw.Semantics.LandManagement.collectiveOperating_noMasterPlan"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "18",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.approvedSpatialPlanBasisMet_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "30",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.compensationRegimeMet_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "33",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.listedBasicFarmlandCategory_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "33",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.basicFarmlandScopeMet_iff"
   }
 ]
