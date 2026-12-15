@@ -12,7 +12,7 @@ All contributors are equal members of the open-source community; role titles ref
 
 - **Contributors**: Anyone submitting statutory corpora, Lean 4 models, compiler tooling, doctrinal reviews, bug reports, or documentation improvements under the [Apache License 2.0](LICENSE).
 - **Domain Reviewers**: Legal scholars, practitioners, and formal-methods contributors who review pull requests within specific legal departments or kernel subsystems (routed via [`.github/CODEOWNERS`](.github/CODEOWNERS)).
-- **Maintainers**: Trusted active contributors with triage, review, and merge permissions on `lean-cn-law/lean-cn-law`, responsible for enforcing CI gates, independent review convergence (`VERDICT: CONVERGED`), and release hygiene.
+- **Maintainers**: Trusted active contributors with triage, review, and merge permissions on `lean-cn-law/lean-cn-law`. Rather than using these permissions solely for their own changes, Maintainers proactively review, unblock, and merge **other contributors' PRs**, enforce CI gates and independent review convergence (`VERDICT: CONVERGED`), voice architectural and doctrinal insights in Discussions, systematically mobilize community contributors' enthusiasm, and keep roadmap execution anchored on the right direction.
 - **Organization Owners**: Stewards of the `lean-cn-law` GitHub organization responsible for long-term repository continuity, licensing integrity, and strategic decisions recorded in [`docs/decisions.md`](docs/decisions.md).
 
 ---

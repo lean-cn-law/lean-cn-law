@@ -1,6 +1,27 @@
 # 维护者手册
 
-本手册面向仓库维护者与 AI 协作代理，规范 PR 分流、独立审查、人类决策沉淀、本地核验与版本发布。仓库最高原则见 [`AGENTS.md`](../AGENTS.md)，开发架构见 [`docs/developer-guide.md`](developer-guide.md)，当前进度见 [`docs/STATUS.md`](STATUS.md)。
+本手册面向仓库维护者与 AI 协作代理，规范维护者主动领航、PR 分流、独立审查、人类决策沉淀、本地核验与版本发布。仓库最高原则见 [`AGENTS.md`](../AGENTS.md)，开发架构见 [`docs/developer-guide.md`](developer-guide.md)，当前进度见 [`docs/STATUS.md`](STATUS.md)。
+
+## 零、维护者主动领航：把权限好好用起来，系统性调度社区热情
+
+维护者（Maintainer）不只是被动的“代码合规质检员”，更是开源社区的共同舵手与引擎。每一位获得仓库 Maintain / Merge 权限的维护者，请把这份权限真正用活、用透：
+
+1. **主动审查与合并其他社区贡献者的 PR**（而不仅仅是只审、只推自己的 PR）
+   - Maintain / Merge 权限不是荣誉徽章，更不是“只推进自己改动”的私人通道，而是为整个社区疏通合并队列、守护他人贡献热情的公共杠杆。
+   - 建议养成定期巡检开放 PR 队列的习惯——在仓库根目录运行 `python scripts/repo_rsi_digest.py --hours 168` 即可一眼查看久等独立审查、待放行外部 Fork CI 或已绿灯待合入的 Ready PR。**优先审查、反馈并合入其他社区开发者提交的 PR**（尤其关照首次贡献者、跨界伙伴与久候反馈的高价值专题 PR），绝不陷入“只顾写自己代码、只盯自己 PR、把别人的热情晾在队列里”的局部视角。
+   - 在主动提速的同时严守底线：尊重 `Draft` PR、外部 Fork 先完整审阅差异再放行 CI、高影响基建变更走非作者对称审查；遇到实质法学口径分歧或超出自身专业域的 PR，及时打上 `needs-legal-review` 或转交对应领域维护者，确保每份社区贡献都有清晰回应与着落。
+2. **引领社区发展方向，大胆提出自己的洞见**
+   - 维护者身处审查、建模与法学复核一线，最先看到系统性规律、规范盲区与工程瓶颈。请积极在 [GitHub Discussions](https://github.com/lean-cn-law/lean-cn-law/discussions)、[演进路线图](ROADMAP.md) 与 [Project #1 认领看板](https://github.com/orgs/lean-cn-law/projects/1) 中大胆提出自己的法学、架构或协作洞见，主动回应分歧、推动凝聚高质量共识。
+   - 遇到可能偏离核心目标的选题、低价值内耗或重复造轮子时，及时温和校准方向，确保整个社区始终锚定 [`AGENTS.md`](../AGENTS.md) 的使命与 [`docs/ROADMAP.md`](ROADMAP.md) 的高价值靶点。
+3. **系统性地最大程度调度其他社区开发者的贡献热情，加快推进路线图**
+   - 一位优秀维护者最大的杠杆，不只在于自己亲手写了多少行代码，更在于**把全社区分散的贡献热情充分调度与放大**：
+     - **清晰拆解与引路**：把宏大路线图拆解成边界清晰、顺手可接的任务卡（`good-first-review` / `Statute Batch`），帮初来乍到的开发者与法律人迅速找到最匹配专长的切入口；
+     - **主动排障与结对**：及时帮卡在 CI 报错、冲突 rebase、门禁迁移或缺少法学搭档的贡献者疏通阻塞，撮合法律人与开发者结对协作；
+     - **有温度的具体认可**：在审查与对话中对扎实工作给予有据可依的具体肯定（对话式正反馈策略见[贡献正反馈指南](../.agents/skills/lean-cn-law-start/contributor-feedback-loop.md)），引导贡献者加入社区交流、持续深耕并逐步成长为下一批独立审查者与领域负责人，形成高速推进路线图的正循环。
+4. **不默认熟悉 GitHub 开源协作：让 AI 副驾驶承接操作门槛**
+   - 许多优秀的法学研究者、律师与行业专家维护者并不常做开源软件维护——**完全不需要先精通 Git 或 GitHub 命令行**。审阅 PR 时可直接让 AI 助手执行 [`.agents/skills/lean-cn-law-pr-review/SKILL.md`](../.agents/skills/lean-cn-law-pr-review/SKILL.md)，先将 Lean 4 代码差异自动转译为平实中文的《法条—前提—结论对照表》；涉及 Approve、Squash Merge 合并、外部 Fork CI 放行、打标签或更新看板时，均可让助手用直白中文说明网页点击位置，或准备好命令与文案经本人确认后代为执行。
+
+---
 
 ## 一、PR 接收与分流规范
 
@@ -132,7 +153,7 @@ python scripts/citation_evidence_gaps.py --source labor_contract_law_impl --arti
 
 1. **明确区分部门 / 单法负责人（Domain Lead）与维护者（Maintainer）**
    - **部门 / 单法负责人（Domain Lead）**：负责某一法律部门或重点单行法的专题规划、按章/按专题任务拆解、在 [Project #1](https://github.com/orgs/lean-cn-law/projects/1) 主动派单（配置 `Assignees` / `Department` / `Track` / `Skill Track`）与周期跟进、月度轮换交接，以及使用 [`.agents/skills/lean-cn-law-domain-lead/SKILL.md`](../.agents/skills/lean-cn-law-domain-lead/SKILL.md) 将本部门最具价值的社区初筛成果提炼为 **1–2 页零代码《致资深法学顾问书面评审简报》**。该角色**不要求会写 Lean 4 或拥有仓库合入权限**。
-   - **维护者（Maintainer）**：负责对 Ready PR 执行三维独立只读审查（[`.agents/skills/lean-cn-law-pr-review/SKILL.md`](../.agents/skills/lean-cn-law-pr-review/SKILL.md)）、审阅并核准外部 Fork CI、维护 CI 门禁与合入发版。
+   - **维护者（Maintainer）**：不仅负责对 Ready PR 执行三维独立只读审查（[`.agents/skills/lean-cn-law-pr-review/SKILL.md`](../.agents/skills/lean-cn-law-pr-review/SKILL.md)）、审阅并核准外部 Fork CI、维护 CI 门禁与合入发版，更应按第零节主动把权限用起来——积极审查与合并**其他社区贡献者**的 PR（而非只顾自己的 PR）、在 Discussions 中大胆提出洞见与引领社区方向，系统性地最大程度调度其他社区开发者的贡献热情，加快推进路线图并确保项目锚定正确方向。
    - **按专业背景移交审查与 `CODEOWNERS` 反邮件轰炸原则**：[`.github/CODEOWNERS`](../.github/CODEOWNERS) 严禁设置 `*` 通配符或将仓库 Owner 挂到日常语义/文档路径以免造成邮件轰炸；Owner 仅保留在核心宪法与治理路径（`AGENTS.md`、`GOVERNANCE.md`、`LICENSE`、`docs/decisions.md`、`docs/{,en/}ROADMAP.md`、`.github/`），八大法律部门子树仅路由给主动认领的对应部门维护者。涉及实质法学口径分歧、疑难案例裁断或公开定性变更的 PR 与 Issue，仅移交给具备法学专业背景的维护者与领域专家；纯工程基建与条文清晰且通过三维审查的 PR 由工程维护者直接验证并合入。
 
 2. **高信噪比分流纪律（自动打标与稀缺注意力保护）**

@@ -1,6 +1,27 @@
 # Maintainer Playbook
 
-This playbook guides repository maintainers and AI coding agents through PR triage, independent review, human decision logging, local verification, and releases. Supreme principles live in [`AGENTS.md`](../../AGENTS.md), engineering architecture in [`developer-guide.md`](developer-guide.md), and the live snapshot in [`STATUS.md`](STATUS.md).
+This playbook guides repository maintainers and AI coding agents through active community stewardship, PR triage, independent review, human decision logging, local verification, and releases. Supreme principles live in [`AGENTS.md`](../../AGENTS.md), engineering architecture in [`developer-guide.md`](developer-guide.md), and the live snapshot in [`STATUS.md`](STATUS.md).
+
+## 0. Active Maintainer Stewardship: Use Your Permissions & Mobilize the Community
+
+Maintainers are not passive compliance gatekeepers—they are co-stewards and force multipliers for the entire community. Every contributor entrusted with Maintain / Merge permissions is encouraged to put those permissions to full, proactive use:
+
+1. **Proactively review and merge other contributors' PRs—never focus only on your own**
+   - Maintain / Merge permissions are not a badge of honor or a private fast lane for your own commits; they exist to keep the whole community's review and merge queue flowing.
+   - Check the open PR queue regularly (`python scripts/repo_rsi_digest.py --hours 168` highlights Ready PRs awaiting independent audit, external fork CI approval, or merge). **Prioritize reviewing, unblocking, and merging PRs submitted by other community contributors**—especially first-time contributors, cross-disciplinary volunteers, and high-value roadmap batches—rather than leaving others' momentum stalled while pushing only your own work.
+   - Move fast while upholding repository guardrails: respect `Draft` PRs, inspect full diffs before approving external fork CI, and follow governance symmetry for high-impact infrastructure changes. When a PR raises contested doctrinal questions or falls outside your specialty, promptly apply `needs-legal-review` or hand off to a domain maintainer so no contribution goes unheard.
+2. **Lead community direction and share your independent insights**
+   - Working directly on PR reviews, formal models, and doctrinal checks gives maintainers first-hand visibility into recurring gaps and design trade-offs. Bring those insights proactively into [GitHub Discussions](https://github.com/lean-cn-law/lean-cn-law/discussions), the [Roadmap](ROADMAP.md), and [Project #1](https://github.com/orgs/lean-cn-law/projects/1)—voice independent judgment, engage disagreements constructively, and help build durable consensus.
+   - Help steer priorities gently whenever work risks drifting off-mission or fragmenting into low-leverage churn, keeping the community anchored on [`AGENTS.md`](../../AGENTS.md) and the high-impact milestones in [`ROADMAP.md`](ROADMAP.md).
+3. **Systematically mobilize other community developers' enthusiasm to accelerate the roadmap**
+   - A great maintainer's biggest impact is measured not just by lines of code authored personally, but by **how much community energy and talent they unlock and multiply**:
+     - **Break down clear entry points**: Turn broad roadmap tracks into well-scoped cards (`good-first-review` / `Statute Batch`) so newcomers and legal specialists can jump in immediately;
+     - **Unblock and pair**: Step in when contributors hit CI errors, merge conflicts, gate migrations, or need a legal/engineering partner;
+     - **Give concrete recognition and grow future leaders**: Acknowledge solid work specifically (see the [Contributor Positive-Feedback Playbook](../../.agents/skills/lean-cn-law-start/contributor-feedback-loop.md)), invite contributors into community discussions, and help active members grow into independent reviewers and domain leads so roadmap velocity compounds across the whole community.
+4. **Zero GitHub CLI prerequisite: let an AI co-pilot handle GitHub mechanics**
+   - Outstanding legal scholars, practicing lawyers, and domain-expert maintainers do **not** need prior open-source CLI experience. Run [`.agents/skills/lean-cn-law-pr-review/SKILL.md`](../../.agents/skills/lean-cn-law-pr-review/SKILL.md) with an AI assistant to auto-translate Lean 4 diffs into a plain-language Provision–Premise–Conclusion table; whenever approving, squash-merging, releasing external fork CI, labeling, or syncing board cards, ask the assistant to explain which button to click or prepare the exact command for your confirmation.
+
+---
 
 ## 1. PR Intake & Triage Rules
 
@@ -133,7 +154,7 @@ On success, standard output contains a UTF-8 JSON object with the review date, t
 
 1. **Distinguish Domain Leads from Maintainers**
    - **Domain / Statute Lead**: Owns departmental planning, coherent chapter/topic breakdown, active dispatching on [Project #1](https://github.com/orgs/lean-cn-law/projects/1) (`Assignees`, `Department`, `Track`, `Skill Track`), progress follow-up, monthly rotation handoff, and synthesizing top community-screened findings into a **zero-code 1–2 page written briefing for senior legal advisors** via [`.agents/skills/lean-cn-law-domain-lead/SKILL.md`](../../.agents/skills/lean-cn-law-domain-lead/SKILL.md). Requires neither Lean 4 coding skill nor merge permissions.
-   - **Maintainer**: Executes independent read-only 3-track PR audits ([`.agents/skills/lean-cn-law-pr-review/SKILL.md`](../../.agents/skills/lean-cn-law-pr-review/SKILL.md)), reviews and approves external fork CI runs, and oversees merges and releases.
+   - **Maintainer**: Executes independent read-only 3-track PR audits ([`.agents/skills/lean-cn-law-pr-review/SKILL.md`](../../.agents/skills/lean-cn-law-pr-review/SKILL.md)), reviews and approves external fork CI runs, and oversees merges and releases—and, following Section 0, proactively uses those permissions to review and merge **other contributors' PRs** (not just their own), voice independent insights in Discussions, systematically mobilize community developers' enthusiasm, accelerate the roadmap, and keep the project anchored on the right direction.
    - **Domain-matched routing & anti-flood `CODEOWNERS`**: [`.github/CODEOWNERS`](../../.github/CODEOWNERS) must never carry a `*` wildcard or attach Owners to routine semantic/doc paths (preventing review-notification floods). Owners remain solely on core constitutional and governance files (`AGENTS.md`, `GOVERNANCE.md`, `LICENSE`, `docs/decisions.md`, `docs/{,en/}ROADMAP.md`, `.github/`), while the 8 legal-department subtrees route only to opted-in departmental maintainers. Substantive doctrinal disputes route exclusively to legally trained maintainers and domain scholars; clean engineering and officially corroborated PRs passing 3-track audit may be merged directly by engineering maintainers.
 
 2. **High-Signal Triage Discipline**

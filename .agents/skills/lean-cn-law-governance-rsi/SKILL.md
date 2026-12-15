@@ -20,7 +20,7 @@ gh api repos/lean-cn-law/lean-cn-law/codeowners/errors
 
 - 基线来自同仓较早的 `--json-out`，`--input-json` 用于原始数据。缺基线只记录起点。对比 Ready、Owner 和法学队列的 `entered`、`both`、`left`。抽查具体编号的合入、关闭、转 Draft、改标签和最新回复，区分队列变化与问题解决。窗口不同不比较吞吐。区分常驻入口和具体待答意见。
 - 沿 Discussion 回复、Issue 评论和 Project 卡片追到主干或在审 PR，优先核对**有异议但未见处理依据**的条目。按原链接、候选 ID 和版本去重。待关联评论可能只是认领。按[复核追踪规范](../../../docs/review/README.md)处理。任何来源不可见就标为未知。
-- 对照[维护手册](../../../docs/maintainer-playbook.md)检查过期批准、冲突、CI、遗漏标签、过度通知和停滞认领。按最新 head 查验，尊重 Draft。卡片已挂 PR 仍需查验收与待法学复核项。核实代码已交付后保留未决问题。
+- 对照[维护手册](../../../docs/maintainer-playbook.md)检查过期批准、冲突、CI、遗漏标签、过度通知和停滞认领；同时排查 Maintainer 审查与合入权限是否充分用于疏通**其他社区贡献者的 Ready PR**（防止出现“只推只审自己的 PR、外部与新人 PR 久候积压”的结构性瓶颈），以及活跃 Discussions 是否有维护者持续贡献洞见、锚定路线图方向。按最新 head 查验，尊重 Draft。卡片已挂 PR 仍需查验收与待法学复核项。核实代码已交付后保留未决问题。
 
 ## 2. 选择、修复、复测
 
