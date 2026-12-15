@@ -27,6 +27,12 @@
     "law_id": "cn_04_037",
     "article": "34",
     "module": "CnLaw.Semantics.Administrative.Meteorology.AssessmentSubjects",
+    "theorem": "CnLaw.Semantics.Meteorology.AssessmentSubjects.capability_reading_disagree"
+  },
+  {
+    "law_id": "cn_04_037",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.Meteorology.AssessmentSubjects",
     "theorem": "CnLaw.Semantics.Meteorology.AssessmentSubjects.subject_scope_separation"
   },
   {
@@ -46,12 +52,6 @@
     "article": "38",
     "module": "CnLaw.Semantics.Administrative.Meteorology.AssessmentSubjects",
     "theorem": "CnLaw.Semantics.Meteorology.AssessmentSubjects.penalty_scope_readings_disagree"
-  },
-  {
-    "law_id": "cn_04_037",
-    "article": "38",
-    "module": "CnLaw.Semantics.Administrative.Meteorology.AssessmentSubjects",
-    "theorem": "CnLaw.Semantics.Meteorology.AssessmentSubjects.capability_reading_disagree"
   },
   {
     "law_id": "cn_04_037",

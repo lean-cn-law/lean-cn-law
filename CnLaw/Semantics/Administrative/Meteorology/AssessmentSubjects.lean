@@ -163,7 +163,7 @@ theorem demonstrationChain_iff (f : ClimateProjectFacts) :
     LegalModel (FactStatus → Nat → FactStatus) :=
   ⟨{ source := art38Intro
      methods := [.literal]
-     conclusion := "违反本法规定且由有关气象主管机构按照权限处理的，可责令改正、给予警告，并可并处五万元以下罚款；五万元换算为 5,000,000 分。"
+     conclusion := "违反本法规定且由有关气象主管机构按照权限处理的，责令改正、给予警告，可以并处五万元以下的罚款；五万元换算为 5,000,000 分。"
      scopeNote := "仅核对罚款上限的许可范围，不判断是否应当罚款、最低额或其他处罚种类；零元不表示实际处罚。"
      assumptions := ["罚款金额以非负整数分计，五万元等于 5,000,000 分。"]
      externalFacts := ["违法行为成立、有权气象主管机构及拟处罚金额。"] },
@@ -257,8 +257,8 @@ theorem penalty_scope_readings_disagree :
   · intro h
     simp [penalty38Linked, FactStatus.and, FactStatus.not] at h
 
-/-- 在无形式资质但具备技术能力的合成场景上，形式资质义务读法与能力替代读法相反。
-防误报；不作为缺陷入库；待法学复核。 -/
+/-- 第 34 条第 2 款：在无形式资质但具备技术能力的合成场景上，形式资质义务违反读法与
+能力替代义务违反读法相反，不涉及第 38 条处罚对象。防误报；不作为缺陷入库；待法学复核。 -/
 theorem capability_reading_disagree :
     DisagreeOn
       (fun f : EIAFacts =>
