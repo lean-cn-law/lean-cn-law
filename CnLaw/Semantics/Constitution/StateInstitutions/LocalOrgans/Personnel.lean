@@ -51,6 +51,17 @@ open CnLaw CnLaw.Organization
      conclusion := "2004年修正文本保留同一明列政府职务。"
      scopeNote := "仅历史原文见证，无独立历史 Norm 对照。" }, governmentOffices⟩
 
+/-- 名称词表只登记职位，不将选举、罢免或负责制度文字混入名称。
+十二个名称在实际第101条原文逐一可定位；不由名称认定具体任职者。 -/
+@[legal_model] def governmentOfficeVocabulary :
+    LegalModel.NominalVocabulary governmentOfficeBinding :=
+  { entries := [("省长",.governor),("副省长",.deputyGovernor),
+      ("市长",.mayor),("副市长",.deputyMayor),
+      ("县长",.countyHead),("副县长",.deputyCountyHead),
+      ("区长",.districtHead),("副区长",.deputyDistrictHead),
+      ("乡长",.townshipHead),("副乡长",.deputyTownshipHead),
+      ("镇长",.townHead),("副镇长",.deputyTownHead)] }
+
 /-- 2018年政府职务原文的六组明列词项，恰好对应十二类正副职。 -/
 @[legal_model] def governmentOfficeMapping : LegalModel.EnumerationMapping governmentOfficeBinding :=
   { entries := [("省长和副省长",[.governor,.deputyGovernor]),

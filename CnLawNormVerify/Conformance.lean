@@ -2,6 +2,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 import CnLawNormVerify.Comparison
 import CnLawNormVerify.Discovery
 import CnLaw.Semantics.Shared.ActionVocabulary
+import CnLaw.Semantics.Shared.NominalLanguage
 import CnLaw.Generated.EditionHistory
 import Lean
 
@@ -326,6 +327,14 @@ private def itemPathMismatch (source : SourceText)
   if source.provision.paragraph == expected then none
   else some s!"printed item source must use verified structural path {expected}, not {source.provision.paragraph}"
 
+/-- 名称词表从实际 LegalModel 的类型发现，不靠可被移除的独立标签。
+同一名称类型的不同版别仍须用法源范围选取，不能默认采用现行词表。 -/
+private structure NominalOwner where
+  elementType : Expr
+  value : Expr
+  declaration : Name
+  sources : List SourceText
+
 unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (advisory : Bool := false) (strictValidity : Bool := false)
     (structures : List NormSemanticsPilot.SourceStructure := [])
     (completeSources : List NormSemanticsPilot.CompleteSourceEvidence := [])
@@ -505,6 +514,33 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
         s!"{decl}: mixed validity provision requires its complete legal_validity_event directive")
   -- Find source/interpretation-bound, typed adapters from local action types
   -- to the common abstraction. Merely importing Shared is not evidence.
+  let mut nominalOwners : Array NominalOwner := #[]
+  for (decl,info) in env.constants.toList do
+    let m := moduleOf env decl
+    if !ordinary m then continue
+    let type ← Meta.whnf info.type
+    unless type.isAppOf ``LegalModel.NominalVocabulary do continue
+    let some owner := type.getAppArgs.back?.bind Expr.constName?
+      | throwError "nominal vocabulary must reference a named complete model: {decl}"
+    unless roots.contains owner && moduleOf env owner == m do
+      if modules.contains m then
+        incomplete := incomplete.insert m ((incomplete.getD m #[]).push
+          s!"{decl}: nominal vocabulary must reference a complete local model")
+      continue
+    let wordsValid ← Meta.evalExpr Bool (mkConst ``Bool)
+      (← Meta.mkAppM ``LegalModel.NominalVocabulary.sourceTermsPresent #[mkConst decl])
+    unless wordsValid do
+      if modules.contains m then
+        incomplete := incomplete.insert m ((incomplete.getD m #[]).push
+          s!"{decl}: nominal names must occur in their defining model's primary source")
+    let p ← Meta.evalExpr Provision (mkConst ``Provision)
+      (← Meta.mkAppM ``LegalModel.provision #[mkConst owner])
+    let q ← Meta.evalExpr String (mkConst ``String)
+      (← Meta.mkAppM ``LegalModel.quotation #[mkConst owner])
+    let support ← Meta.evalExpr (List SourceText) (mkApp (mkConst ``List [0]) (mkConst ``SourceText))
+      (← Meta.mkAppM ``LegalModel.supporting #[mkConst owner])
+    nominalOwners := nominalOwners.push ⟨type.getAppArgs[0]!,mkConst decl,decl,⟨p,q⟩ :: support⟩
+    roots := roots.push decl
   let mut actionAdapters : Std.HashMap Name (Array Name) := {}
   for decl in roots do
     let modelType ← Meta.whnf (← getConstInfo decl).type
@@ -541,6 +577,28 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
         if roots.contains n && moduleOf env n == m then
           let termsPresent ← Meta.evalExpr Bool (mkConst ``Bool)
             (← Meta.mkAppM ``LegalModel.EnumerationMapping.sourceTermsPresent #[mkConst decl])
+          if modules.contains m then
+            let p ← Meta.evalExpr Provision (mkConst ``Provision)
+              (← Meta.mkAppM ``LegalModel.provision #[mkConst n])
+            let mut matching : Array NominalOwner := #[]
+            let mut hasNominalType := false
+            for vocabulary in nominalOwners do
+              if ← Meta.isDefEq vocabulary.elementType mappingType.getAppArgs[0]! then
+                hasNominalType := true
+                if vocabulary.sources.any (fun source => source.provision.law == p.law &&
+                    source.provision.edition == p.edition) then
+                  matching := matching.push vocabulary
+            if hasNominalType then
+              if let #[vocabulary] := matching then
+                let valid ← Meta.evalExpr Bool (mkConst ``Bool)
+                  (← Meta.mkAppM ``LegalModel.NominalVocabulary.validMapping
+                    #[vocabulary.value,mkConst decl,mkConst ``CnLaw.Semantics.Shared.NominalLanguage.joiners])
+                unless valid do
+                  incomplete := incomplete.insert m ((incomplete.getD m #[]).push
+                    s!"{decl}: nominal mapping absorbs non-name content or mismatches registered values ({vocabulary.declaration})")
+              else
+                incomplete := incomplete.insert m ((incomplete.getD m #[]).push
+                  s!"{decl}: nominal mapping has no unique version-compatible vocabulary")
           if termsPresent then
             mapped := mapped.insert n
             roots := roots.push decl

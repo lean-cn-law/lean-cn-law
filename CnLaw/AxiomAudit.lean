@@ -7530,6 +7530,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.Constitution.stateLegislativePower_iff
 #print axioms CnLaw.Semantics.Constitution.statutoryInterpretation_competent
 #print axioms CnLaw.Semantics.Constitution.statutoryInterpretation_iff
+-- CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPowers
+#print axioms CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.missing_basis_cannot_confirm
 -- CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel
 #print axioms CnLaw.Semantics.Constitution.LocalOrgans.Personnel.governmentAuthority_iff
 #print axioms CnLaw.Semantics.Constitution.LocalOrgans.Personnel.jurisdiction_eq_of_judicialAuthority_established
@@ -10519,6 +10521,9 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.FixedFine.omission_iff
 #print axioms CnLaw.Semantics.FixedFine.outside_unresolved
 #print axioms CnLaw.Semantics.FixedFine.overlap_iff
+-- CnLaw.Semantics.Shared.HeadResponsibility
+#print axioms CnLaw.Semantics.Shared.HeadResponsibility.listed_preserves_evidence
+#print axioms CnLaw.Semantics.Shared.HeadResponsibility.missing_relation
 -- CnLaw.Semantics.Shared.LookupProvisionGenerated
 #print axioms CnLaw.CorpusPosition.ancestor_boundary_invariants
 #print axioms CnLaw.CorpusPosition.criminal_inserted_article_and_paragraph

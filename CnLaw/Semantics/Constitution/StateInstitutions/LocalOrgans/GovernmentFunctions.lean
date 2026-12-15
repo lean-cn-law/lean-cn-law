@@ -2,6 +2,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentLeadership
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Shared.OpenEnumeration
+import CnLaw.Semantics.Shared.PublicAffairs
 
 /-!
 # 地方政府的行政职权与执行义务（第107条）
@@ -19,13 +20,11 @@ open CnLaw.Semantics.Shared.ActionVocabulary
 
 /-! ## 第一款：县级以上政府的明列事项及开放工作范围 -/
 
-@[legal_model, legal_non_action] inductive Sector where
-  | economy | education | science | culture | health | sports | urbanRuralConstruction
-  | finance | civilAffairs | publicSecurity | ethnicAffairs | judicialAdministration
-  | familyPlanning | otherAdministrativeWork deriving DecidableEq, Repr
-
+/- 明列事业／行政主题复用公共Field。本条“等行政工作”是独立开放事项，
+不放入公共主题全集，不由一个公共主题值取得任何本地域法定权限。 -/
 @[legal_model, legal_non_action] inductive Target where
-  | sector (sector : Sector)
+  | sector (sector : CnLaw.Semantics.Shared.PublicAffairs.Field)
+  | otherAdministrativeWork
   | decision | order | administrativeStaff
   deriving DecidableEq, Repr
 
@@ -36,10 +35,10 @@ open CnLaw.Semantics.Shared.ActionVocabulary
      methods := [.literal,.systematic]
      conclusion := "县级以上地方政府依法具有本区域管理、发文和行政人事职权，明列事项含开放范围。"
      scopeNote := "其他行政工作另需法定授权，不能仅凭等字认定具体权限；人事对象为行政工作人员。" },
-    (([Sector.economy,.education,.science,.culture,.health,.sports,.urbanRuralConstruction,
-      .finance,.civilAffairs,.publicSecurity,.ethnicAffairs,.judicialAdministration,.familyPlanning,.otherAdministrativeWork] : List Sector).map
+    (([CnLaw.Semantics.Shared.PublicAffairs.Field.economy,.education,.science,.culture,.health,.sports,.urbanRuralConstruction,
+      .finance,.civilAffairs,.publicSecurity,.ethnicAffairs,.judicialAdministration,.familyPlanning] : List CnLaw.Semantics.Shared.PublicAffairs.Field).map
       (fun matter => (Action.manage,Target.sector matter))) ++
-    [(.issue,.decision),(.issue,.order),(.appoint,.administrativeStaff),(.remove,.administrativeStaff),
+    [(.manage,.otherAdministrativeWork),(.issue,.decision),(.issue,.order),(.appoint,.administrativeStaff),(.remove,.administrativeStaff),
      (.train,.administrativeStaff),(.assess,.administrativeStaff),(.reward,.administrativeStaff),(.discipline,.administrativeStaff)]⟩
 
 @[legal_model] def countyPowersMapping : LegalModel.EnumerationMapping countyPowers :=
@@ -49,7 +48,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     ("城乡建设事业和财政",[(.manage,.sector .urbanRuralConstruction),(.manage,.sector .finance)]),
     ("民政",[(.manage,.sector .civilAffairs)]),("公安",[(.manage,.sector .publicSecurity)]),
     ("民族事务",[(.manage,.sector .ethnicAffairs)]),("司法行政",[(.manage,.sector .judicialAdministration)]),
-    ("计划生育等行政工作",[(.manage,.sector .familyPlanning),(.manage,.sector .otherAdministrativeWork)]),
+    ("计划生育等行政工作",[(.manage,.sector .familyPlanning),(.manage,.otherAdministrativeWork)]),
     ("发布决定和命令",[(.issue,.decision),(.issue,.order)]),
     ("任免",[(.appoint,.administrativeStaff),(.remove,.administrativeStaff)]),
     ("培训",[(.train,.administrativeStaff)]),
@@ -89,14 +88,14 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     (legalAuthority territorial additionalBasis : FactStatus) : FactStatus :=
   if actor != localGovernmentType then .undetermined else
   let levelStatus := (level.map (fun l => FactStatus.ofBool (l != .belowCounty))).getD .undetermined
-  let explicitlyListed := countyPowers.expected.contains power && power.2 != .sector .otherAdministrativeWork
+  let explicitlyListed := countyPowers.expected.contains power && power.2 != .otherAdministrativeWork
   let residual : CnLaw.Semantics.ComparisonConditions.Residual _root_.Unit :=
     .explicit (fun _ => additionalBasis)
-  let scope := if power == (.manage,.sector .otherAdministrativeWork) then
+  let scope := if power == (.manage,.otherAdministrativeWork) then
       residual.assess .negated ()
     else FactStatus.ofBool explicitlyListed
   let territory := match power.2 with
-    | .sector _ => territorial
+    | .sector _ | .otherAdministrativeWork => territorial
     | _ => .established
   FactStatus.all [levelStatus,legalAuthority,territory,scope]
 
@@ -197,7 +196,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     LegalModel (OrgType → Unit → Unit → DistrictMatter → FactStatus → FactStatus) :=
   ⟨districtDecisions.reading,districtDecisionAuthority⟩
 
-example : countyAuthority localGovernmentType (some .county) (.manage,.sector .otherAdministrativeWork)
+example : countyAuthority localGovernmentType (some .county) (.manage,.otherAdministrativeWork)
     .established .established .undetermined = .undetermined ∧
     districtDecisionAuthority localGovernmentType .autonomousRegion .town .establishment .established
       = .undetermined := by decide

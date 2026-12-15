@@ -880,7 +880,9 @@ import CnLaw.Semantics.Shared.ActionManners
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Shared.ComparisonConditions
 import CnLaw.Semantics.Shared.FixedFine
+import CnLaw.Semantics.Shared.HeadResponsibility
 import CnLaw.Semantics.Shared.LookupProvisionGenerated
+import CnLaw.Semantics.Shared.NominalLanguage
 import CnLaw.Semantics.Shared.NumericBounds
 import CnLaw.Semantics.Shared.OpenEnumeration
 import CnLaw.Semantics.Shared.PublicAffairs

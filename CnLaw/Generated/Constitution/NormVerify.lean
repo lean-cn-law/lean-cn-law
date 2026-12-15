@@ -5864,12 +5864,28 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.GovernmentStatus.responsibleOfficesProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentStatus","key":["cn_01_001","2018-03-11",105,0,"2","地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。","List\n  (CnLaw.Semantics.Shared.HeadResponsibility.Policy CnLaw.Organization.OrgType\n    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.GovernmentOffice)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentStatus.responsibilityInstitution
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentStatus.responsibilityInstitutionProjection
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentStatus","key":["cn_01_001","2018-03-11",105,0,"1","地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。","List CnLaw.Semantics.Constitution.LocalOrgans.GovernmentStatus.Status","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.LocalOrgans.GovernmentStatus.governmentStatus
     CnLaw.Semantics.Constitution.LocalOrgans.GovernmentStatus.governmentStatusProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentStatus","key":["cn_01_001","2018-03-11",105,0,"2","地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。","List CnLaw.Semantics.Shared.ActionVocabulary.Action","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentStatus.responsibilityAction
+    CnLaw.Semantics.Constitution.LocalOrgans.GovernmentStatus.responsibilityActionProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.GovernmentStatus","key":["cn_01_001","2018-03-11",106,0,"1","地方各级人民政府每届任期同本级人民代表大会每届任期相同。","List CnLaw.Semantics.Constitution.LocalOrgans.GovernmentStatus.TermCorrespondence","enumeration"]}

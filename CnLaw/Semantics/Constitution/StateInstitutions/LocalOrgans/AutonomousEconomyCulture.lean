@@ -16,7 +16,8 @@ open CnLaw.Semantics.Constitution.LocalOrgans
 
 @[legal_model, legal_non_action] inductive Function where
   | fiscalManagement | localRevenueUse | localEconomicConstruction | considerLocalInterest
-  | education | science | culture | health | sports | culturalHeritage | culturalDevelopment
+  | publicAffair (field : CnLaw.Semantics.Shared.PublicAffairs.Field)
+  | culturalHeritage | culturalDevelopment
   deriving DecidableEq, Repr
 
 /-! ## 第117条第1款：财政管理自治权不等于确认具体收入归属。 -/
@@ -96,7 +97,8 @@ open CnLaw.Semantics.Constitution.LocalOrgans
 
 @[legal_versioned_model] def cultureVersions :=
   LegalModel.Versioned.fromEditions constitutionFamily (fun (_ : _root_.Unit) =>
-    ([.education,.science,.culture,.health,.sports,.culturalHeritage,.culturalDevelopment] : List Function)) [
+    ([.publicAffair .education,.publicAffair .science,.publicAffair .culture,.publicAffair .health,
+      .publicAffair .sports,.culturalHeritage,.culturalDevelopment] : List Function)) [
     .retained [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] 119 "1"
       "民族自治地方的自治机关自主地管理本地方的教育、科学、文化、卫生、体育事业，保护和整理民族的文化遗产，发展和繁荣民族文化。"
       (fun source => { source := source, methods := [.literal,.systematic]
@@ -105,7 +107,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans
   ] (namedProjections := [(.amended2018,"cultureBinding")])
 
 @[legal_model, legal_versioned_mapping cultureVersions] def cultureMapping : LegalModel.EnumerationMapping cultureBinding :=
-  { entries := [("教育",[.education]),("科学",[.science]),("文化",[.culture]),("卫生",[.health]),("体育事业",[.sports]),("保护和整理民族的文化遗产",[.culturalHeritage]),("发展和繁荣民族文化",[.culturalDevelopment])] }
+  { entries := [("教育",[.publicAffair .education]),("科学",[.publicAffair .science]),("文化",[.publicAffair .culture]),("卫生",[.publicAffair .health]),("体育事业",[.publicAffair .sports]),("保护和整理民族的文化遗产",[.culturalHeritage]),("发展和繁荣民族文化",[.culturalDevelopment])] }
 
 @[norm_projection] def cultureHistoricalTexts : LegalModel.HistoricalQuotationProjection :=
   LegalModel.HistoricalQuotationProjection.ofModels cultureVersions.rules
@@ -224,11 +226,14 @@ open CnLaw.Semantics.Constitution.LocalOrgans
   ⟨{ cultureBinding.reading with
       conclusion := "本地方教育、科学、文化、卫生、体育五领域分别对应本条管理职能。"
       scopeNote := "共享主题不是统一法律定义；本条自主性、地域及其他文化职责继续由原模型核对。" },
-    [(.education,.education),(.science,.science),(.culture,.culture),(.health,.health),(.sports,.sports)]⟩
+    cultureBinding.expected.filterMap (fun function => match function with
+      | .publicAffair field => some (field,function)
+      | _ => none)⟩
 
 @[legal_model] def cultureFieldFunctionsMapping : LegalModel.EnumerationMapping cultureFieldFunctions :=
-  { entries := [("教育",[(.education,.education)]),("科学",[(.science,.science)]),
-      ("文化",[(.culture,.culture)]),("卫生",[(.health,.health)]),("体育事业",[(.sports,.sports)])] }
+  { entries := cultureMapping.entries.filterMap (fun (term,functions) => match functions with
+      | [.publicAffair field] => some (term,[(field,.publicAffair field)])
+      | _ => none) }
 
 @[norm_projection] def cultureFieldFunctionsProjection : LegalModel.EnumerationProjection cultureFieldFunctions :=
   { relation := .authority,actor := "民族自治地方的自治机关",prerequisites := []
@@ -345,6 +350,6 @@ example (actor : OrgId) :
 
 example : economyAuthority .autonomousCounty localGovernmentType .undetermined .established = .undetermined ∧
     considerInterests .autonomousCounty .established .negated .established .negated = .negated ∧
-    culturalFunctions .autonomousCounty localGovernmentType .health .established = .established := by decide
+    culturalFunctions .autonomousCounty localGovernmentType (.publicAffair .health) .established = .established := by decide
 
 end CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture

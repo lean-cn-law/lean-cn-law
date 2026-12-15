@@ -23,6 +23,20 @@ class ConformanceTest(unittest.TestCase):
             ["lake", "env", sys.executable, "-c", "import os; print(os.environ['LEAN_PATH'])"],
             cwd=ROOT, text=True).strip()
 
+    @staticmethod
+    def install_audit_shared_dependencies(root):
+        # Both one-file and cross-file fixtures shadow the Semantics prefix.
+        # Keep the audit's pure shared imports available in that isolated tree.
+        for dependency in ("ActionVocabulary", "NominalLanguage"):
+            relative = Path(f"CnLaw/Semantics/Shared/{dependency}.olean")
+            origin = ROOT / ".lake/build/lib/lean" / relative
+            target = root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                target.symlink_to(origin)
+            except OSError:
+                shutil.copy2(origin, target)
+
     def audit(self, body, discover=False, strict_validity=False, extra_modules=(), structures=None, complete_sources=None, new_gate_advisory=False):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -35,12 +49,7 @@ class ConformanceTest(unittest.TestCase):
                         dest.symlink_to(entry, target_is_directory=entry.is_dir())
                     except OSError:
                         shutil.copytree(entry, dest) if entry.is_dir() else shutil.copy2(entry, dest)
-            action_source = ROOT / ".lake/build/lib/lean/CnLaw/Semantics/Shared/ActionVocabulary.olean"
-            action_dest = source.parent / "ActionVocabulary.olean"
-            try:
-                action_dest.symlink_to(action_source)
-            except OSError:
-                shutil.copy2(action_source, action_dest)
+            self.install_audit_shared_dependencies(root)
             # Additional actual Semantics dependencies used by a particular
             # cross-file fixture must share its isolated module root.
             for module in extra_modules:
@@ -69,6 +78,43 @@ class ConformanceTest(unittest.TestCase):
             env["LEAN_PATH"] = tmp + os.pathsep + self.lean_path
             return subprocess.run(["lean", str(driver)], cwd=ROOT, env=env,
                                   capture_output=True, text=True)
+
+    def test_nominal_vocabulary_rejects_absorbed_rule_text(self):
+        body = r"""
+namespace NominalFixture
+@[legal_model, legal_non_action] inductive Seat where | alpha | beta deriving DecidableEq
+@[legal_model] def names : LegalModel (List Seat) :=
+  ⟨{ source := ⟨⟨.pending "fixture" "Fixture", "v1", 1, "1"⟩, "alpha、beta"⟩,
+     methods := [.literal], conclusion := "Names only", scopeNote := "Synthetic nominal fixture" }, [.alpha,.beta]⟩
+@[legal_model] def words : LegalModel.NominalVocabulary names :=
+  { entries := [("alpha",.alpha),("beta",.beta)] }
+@[legal_model] def nameMap : LegalModel.EnumerationMapping names :=
+  { entries := [("alpha",[.alpha]),("beta",[.beta])] }
+@[legal_model] def ruleNames : LegalModel (List Seat) :=
+  ⟨{ names.reading with source := ⟨⟨.pending "fixture" "Fixture", "v1", 2, "1"⟩,
+      "perform alpha、beta regime"⟩ }, [.alpha,.beta]⟩
+@[legal_model] def ruleMap : LegalModel.EnumerationMapping ruleNames :=
+  { entries := [("alpha",[.alpha]),("beta",[.beta])] }
+end NominalFixture
+"""
+        good = self.audit(body)
+        self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        bad = body.replace('[("alpha",[.alpha]),("beta",[.beta])] }\nend NominalFixture',
+                           '[("perform alpha",[.alpha]),("beta regime",[.beta])] }\nend NominalFixture')
+        self.assertNotEqual(bad, body)
+        for candidate in (bad, bad.replace('def words :', 'def arbitraryData :'),
+                          bad.replace('@[legal_model] def words', '@[legal_auxiliary "metadata"] def words')):
+            result = self.audit(candidate)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("nominal mapping absorbs non-name content", result.stdout)
+            self.assertNotIn("unknown constant", result.stdout + result.stderr)
+        missing_anchor = self.audit(body.replace('[("alpha",.alpha),("beta",.beta)]',
+                                                '[("perform alpha",.alpha),("beta",.beta)]'))
+        self.assertNotEqual(missing_anchor.returncode, 0)
+        self.assertIn("primary source", missing_anchor.stdout)
+        wrong_edition = self.audit(body.replace('"v1", 2, "1"', '"v2", 2, "1"'))
+        self.assertNotEqual(wrong_edition.returncode, 0)
+        self.assertIn("no unique version-compatible vocabulary", wrong_edition.stdout)
 
     def test_normverify_deferral_is_compiled_request_not_approval(self):
         source = """
@@ -747,9 +793,7 @@ def unclassified : LegalModel Nat :=
                         dest.symlink_to(entry, target_is_directory=entry.is_dir())
                     except OSError:
                         shutil.copytree(entry, dest) if entry.is_dir() else shutil.copy2(entry, dest)
-            dest = root / "CnLaw/Semantics/Shared/ActionVocabulary.olean"
-            dest.parent.mkdir(parents=True)
-            shutil.copy2(ROOT / ".lake/build/lib/lean/CnLaw/Semantics/Shared/ActionVocabulary.olean", dest)
+            self.install_audit_shared_dependencies(root)
             env = os.environ.copy()
             env["LEAN_PATH"] = tmp + os.pathsep + self.lean_path
             for module, body in sources:

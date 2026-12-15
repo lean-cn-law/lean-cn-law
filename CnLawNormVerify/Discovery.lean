@@ -115,6 +115,14 @@ unsafe def discoverNormVerify : MetaM Unit := do
         IO.println (Json.mkObj [("module", toJson env.header.moduleNames[i]!.toString),
           ("declaration", toJson decl.toString), ("kind", toJson "versioned_lineage"),
           ("changes", toJson changes)]).compress
+      if ty.isAppOf ``LegalModel.NominalVocabulary then
+        let names ← Meta.evalExpr (List String) (mkApp (mkConst ``List [0]) (mkConst ``String))
+          (← Meta.mkAppM ``LegalModel.NominalVocabulary.names #[mkConst decl])
+        IO.println (Json.mkObj [("module", toJson env.header.moduleNames[i]!.toString),
+          ("declaration", toJson decl.toString), ("kind", toJson "nominal_vocabulary"),
+          ("target", toJson (ty.getAppArgs.back?.bind Expr.constName? |>.map Name.toString)),
+          ("names", toJson names)]).compress
+        continue
       if ty.isAppOf ``LegalModel.EnumerationMapping then
         if let some target := ty.getAppArgs.back?.bind Expr.constName? then
           mappings := mappings.push (target, decl)
