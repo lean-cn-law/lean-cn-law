@@ -91,6 +91,24 @@
   },
   {
     "law_id": "cn_04_058",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.EntryExit.DetentionAndRepatriation",
+    "theorem": "CnLaw.Semantics.EntryExit.detentionClock_hardCap60"
+  },
+  {
+    "law_id": "cn_04_058",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.EntryExit.DetentionAndRepatriation",
+    "theorem": "CnLaw.Semantics.EntryExit.detentionClock_withinThirtyAlways"
+  },
+  {
+    "law_id": "cn_04_058",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.EntryExit.DetentionAndRepatriation",
+    "theorem": "CnLaw.Semantics.EntryExit.detentionClock_unknownApproval_band"
+  },
+  {
+    "law_id": "cn_04_058",
     "article": "61",
     "module": "CnLaw.Semantics.Administrative.EntryExit.DetentionAndRepatriation",
     "theorem": "CnLaw.Semantics.EntryExit.restrictionGrounds_iff"

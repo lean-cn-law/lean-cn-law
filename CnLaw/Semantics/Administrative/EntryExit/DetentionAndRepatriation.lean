@@ -247,8 +247,12 @@ theorem releaseCompliance_iff (r : DetentionReview) :
   { countedDays := counted
     limitDays := limit
     withinLimit := match counted, limit with
+      | none, _ => .undetermined
       | some c, some l => .ofBool (decide (c ≤ l))
-      | _, _ => .undetermined }
+      | some c, none =>
+          if c ≤ 30 then .established
+          else if c ≤ 60 then .undetermined
+          else .negated }
 
 @[legal_model] def art60p3Model : LegalModel (DetentionReview → DetentionClock) :=
   ⟨{ source := art60p3
@@ -320,6 +324,38 @@ theorem detentionClock_sixtyBoundary (r : DetentionReview)
   constructor
   · simp [art60p3Model, detentionClock, hc, ha, hid, FactStatus.ofBool]
   · simp [art60p3Model, detentionClock, hc, ha, hid, FactStatus.ofBool]
+
+/-- 第60条第3款六十日为所有已起算拘留审查的硬上限：已计入日数超过六十日时，
+无论复杂性或延长批准是否核定，均已越界。 -/
+theorem detentionClock_hardCap60 (r : DetentionReview)
+    (hid : r.identityKnownAtDetention = .established)
+    (hd : 60 < r.daysSinceDetention) :
+    (art60p3Model.expected r).withinLimit = .negated := by
+  have h30 : ¬ r.daysSinceDetention ≤ 30 := by omega
+  have hnot60 : ¬ r.daysSinceDetention ≤ 60 := by omega
+  cases hc : r.complexCase <;> cases ha : r.extensionApproved <;>
+    simp [art60p3Model, detentionClock, hid, hc, ha, h30, hnot60, FactStatus.ofBool]
+
+/-- 已计入日数不超过三十日时，无论复杂性或延长批准是否核定，均在法定上限内。 -/
+theorem detentionClock_withinThirtyAlways (r : DetentionReview)
+    (hid : r.identityKnownAtDetention = .established)
+    (hd : r.daysSinceDetention ≤ 30) :
+    (art60p3Model.expected r).withinLimit = .established := by
+  have h60 : r.daysSinceDetention ≤ 60 := by omega
+  cases hc : r.complexCase <;> cases ha : r.extensionApproved <;>
+    simp [art60p3Model, detentionClock, hid, hc, ha, hd, h60, FactStatus.ofBool]
+
+/-- 复杂性成立但延长批准未核定时：三十日以内确定在限内，超过六十日确定越界，
+三十一日至六十日之间才因上限可能为三十日或六十日而保留未定。 -/
+theorem detentionClock_unknownApproval_band (r : DetentionReview)
+    (hc : r.complexCase = .established)
+    (ha : r.extensionApproved = .undetermined)
+    (hid : r.identityKnownAtDetention = .established) :
+    (art60p3Model.expected { r with daysSinceDetention := 30 }).withinLimit = .established ∧
+    (art60p3Model.expected { r with daysSinceDetention := 31 }).withinLimit = .undetermined ∧
+    (art60p3Model.expected { r with daysSinceDetention := 60 }).withinLimit = .undetermined ∧
+    (art60p3Model.expected { r with daysSinceDetention := 61 }).withinLimit = .negated := by
+  simp [art60p3Model, detentionClock, hc, ha, hid]
 
 /-- 身份不明且尚未查清时，第60条第3款不给出确定日数或期限结论；此为本条起算规则的字面结果。 -/
 theorem detentionClock_unknownIdentity (r : DetentionReview)
@@ -859,5 +895,30 @@ example :
     (art62p3Model.expected .established 5 4).active = .established ∧
     (art62p3Model.expected .established 5 5).active = .negated ∧
     (art62p3Model.expected .established 6 0).active = .negated := by decide
+
+example :
+    let r : DetentionReview :=
+      { foreigner := .established
+        illegalExitEntry := .established
+        assistingIllegalExitEntry := .negated
+        illegalStayOrEmployment := .negated
+        nationalSecurityOrCrime := .negated
+        onSiteQuestioned := .established
+        continuedInquiryConducted := .negated
+        suspicionNotExcluded := .established
+        furtherInvestigationNeeded := .established
+        decisionShown := .established
+        hoursUntilQuestion := some 24
+        shouldRelease := .negated
+        releasedImmediately := .negated
+        complexCase := .established
+        extensionApproved := .undetermined
+        identityKnownAtDetention := .established
+        daysSinceDetention := 61
+        daysSinceIdentityAscertained := none }
+    (art60p3Model.expected r).withinLimit = .negated ∧
+    (art60p3Model.expected { r with daysSinceDetention := 60 }).withinLimit = .undetermined ∧
+    (art60p3Model.expected { r with daysSinceDetention := 31 }).withinLimit = .undetermined ∧
+    (art60p3Model.expected { r with daysSinceDetention := 30 }).withinLimit = .established := by decide
 
 end CnLaw.Semantics.EntryExit
