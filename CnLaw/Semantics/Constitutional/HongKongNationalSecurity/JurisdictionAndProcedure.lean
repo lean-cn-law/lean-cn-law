@@ -517,7 +517,7 @@ attribute [legal_auxiliary "第37、38条未明列在香港特区以外成立的
       | .detainSuspect => [.takeMeasure]
       | .applyForBail => [.request])
 
-/-- 第 41 条第 4 款明列的不宜公开审理情形（原文含“等”字开放列举，模型另设 `otherClosedGround` 参数承接）。 -/
+/-- 第 41 条第 4 款明列的事项（涉及事项本身不足以限制旁听，`otherCircumstance` 承接“等”字）。 -/
 @[legal_model, legal_non_action] inductive ClosedTrialGround where
   | stateSecret
   | publicOrder
@@ -530,8 +530,8 @@ attribute [legal_auxiliary "第37、38条未明列在香港特区以外成立的
 @[legal_model] def closedTrialGroundsList : LegalModel (List ClosedTrialGround) :=
   ⟨{ source := sourceArt41p4
      methods := [.literal]
-     conclusion := "第 41 条第 4 款明列国家秘密与公共秩序两项不宜公开审理情形，同时以“等”字保留其他法定情形。"
-     scopeNote := "明列两项不穷尽“等”字范围，故审理公开判定另保留外部认定的其他不宜公开情形输入。" },
+     conclusion := "第 41 条第 4 款明列国家秘密与公共秩序两项事项，同时以“等”字保留其他法定情形。"
+     scopeNote := "明列两项不穷尽“等”字范围，故审理公开判定另保留其他情形输入，是否因此不宜公开另行核定。" },
    [.stateSecret, .publicOrder]⟩
 
 @[legal_model] def closedTrialGroundsMapping : LegalModel.EnumerationMapping closedTrialGroundsList :=
@@ -544,21 +544,21 @@ attribute [legal_auxiliary "第37、38条未明列在香港特区以外成立的
     distinctValues := by decide
     complete := by decide }
 
-/-- 第 41 条第 4 款审理过程公开与否判定。 -/
-@[legal_model] def hearingPublic (stateSecret publicOrder otherClosedGround : FactStatus) : FactStatus :=
-  ((stateSecret.or publicOrder).or otherClosedGround).not
+/-- 第 41 条第 4 款：涉及相关情形且因此不宜公开，才限制旁听。任一要件已否定则仍应公开，否则未核定时保留未决。 -/
+@[legal_model] def hearingPublic (stateSecret publicOrder otherCircumstance unsuitableBecauseOfThem : FactStatus) : FactStatus :=
+  (((stateSecret.or publicOrder).or otherCircumstance).and unsuitableBecauseOfThem).not
 
 /-- 第 41 条第 4 款判决结果公开宣布底线：不论审理过程是否公开，判决结果均应当一律公开宣布。 -/
-@[legal_model] def judgmentPubliclyPronounced (stateSecret publicOrder otherClosedGround : FactStatus) : FactStatus :=
-  let _ := (stateSecret, publicOrder, otherClosedGround)
+@[legal_model] def judgmentPubliclyPronounced (stateSecret publicOrder otherCircumstance : FactStatus) : FactStatus :=
+  let _ := (stateSecret, publicOrder, otherCircumstance)
   .established
 
-@[legal_model] def hearingPublicModel : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
+@[legal_model] def hearingPublicModel : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := sourceArt41p4
      methods := [.literal]
-     conclusion := "原则公开审理；涉及国家秘密、公共秩序或其他法定不宜公开情形时，禁止旁听全部或部分审理程序。"
+     conclusion := "原则公开审理；因涉及国家秘密、公共秩序等情形而不宜公开审理时，禁止旁听全部或部分审理程序。"
      scopeNote := "仅判定审理过程是否受不公开例外影响，不区分禁止全部或部分旁听的裁量幅度。"
-     externalFacts := ["案件是否涉及国家秘密、公共秩序或其他不宜公开审理的情形。"] },
+     externalFacts := ["案件是否涉及国家秘密、公共秩序或其他相关情形。", "是否因所涉情形不宜公开审理。"] },
    hearingPublic⟩
 
 @[legal_model] def judgmentPubliclyPronouncedModel : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
@@ -854,15 +854,20 @@ theorem prosecution_requires_sj_consent_but_arrest_detention_bail_unaffected (c 
     preTrialStepNotBarredByArt41p2 .applyForBail c = .established := by
   cases c <;> decide
 
-/-- 第 41 条第 4 款：即便因涉及国家秘密或公共秩序而不公开审理，判决结果仍一律公开宣布。 -/
-theorem judgment_public_even_when_trial_closed (s p o : FactStatus) :
+/-- 第 41 条第 4 款：判决结果一律公开宣布。限制旁听须同时核定所涉情形及其使公开审理不适宜。 -/
+theorem judgment_public_even_when_trial_closed (s p o u : FactStatus) :
     judgmentPubliclyPronounced s p o = .established ∧
-    (s = .established ∨ p = .established → hearingPublic s p o = .negated) := by
-  constructor
-  · rfl
-  · intro h
-    unfold hearingPublic
-    rcases h with h | h <;> cases s <;> cases p <;> cases o <;> simp_all [FactStatus.or, FactStatus.not]
+    (hearingPublic s p o u = .negated ↔
+      (s = .established ∨ p = .established ∨ o = .established) ∧ u = .established) := by
+  cases s <;> cases p <;> cases o <;> cases u <;> decide
+
+/-- 第 41 条第 4 款：不宜公开已否定或相关情形均排除时应公开，已涉及相关情形而评价未决时仍未决。 -/
+theorem hearing_public_suitability_boundary (s p o u : FactStatus) :
+    (hearingPublic s p o u = .established ↔
+      u = .negated ∨ (s = .negated ∧ p = .negated ∧ o = .negated)) ∧
+    ((s = .established ∨ p = .established ∨ o = .established) →
+      hearingPublic s p o .undetermined = .undetermined) := by
+  cases s <;> cases p <;> cases o <;> cases u <;> decide
 
 /-- 第 42 条第 2 款：除非“法官有充足理由相信其不会继续实施危害国家安全行为”成立，否则保释门槛不成立。 -/
 theorem bail_denied_unless_sufficient_grounds (g : FactStatus) :
@@ -952,6 +957,12 @@ example :
     preTrialStepNotBarredByArt41p2 .initiateProsecution .negated = .negated ∧
     preTrialStepNotBarredByArt41p2 .arrestSuspect .negated = .established ∧
     preTrialStepNotBarredByArt41p2 .applyForBail .negated = .established := by decide
+
+-- 第 41 条第 4 款：同样只涉及公共秩序，依次核对不宜公开被否定、未决及成立的结果。
+example : hearingPublic .negated .established .negated .negated = .established := by decide
+example : hearingPublic .negated .established .negated .undetermined = .undetermined := by decide
+example : hearingPublic .negated .established .negated .established = .negated ∧
+    judgmentPubliclyPronounced .negated .established .negated = .established := by decide
 
 -- 第 46 条第 1 款临界例：区域法院审理即使存在涉外因素亦不触发第 46 条高等法院原讼法庭三人审判庭。
 example :

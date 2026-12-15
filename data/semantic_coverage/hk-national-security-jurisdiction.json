@@ -55,6 +55,12 @@
   },
   {
     "law_id": "cn_02_047",
+    "article": "41",
+    "module": "CnLaw.Semantics.Constitutional.HongKongNationalSecurity.JurisdictionAndProcedure",
+    "theorem": "CnLaw.Semantics.Constitutional.HongKongNationalSecurity.JurisdictionAndProcedure.hearing_public_suitability_boundary"
+  },
+  {
+    "law_id": "cn_02_047",
     "article": "42",
     "module": "CnLaw.Semantics.Constitutional.HongKongNationalSecurity.JurisdictionAndProcedure",
     "theorem": "CnLaw.Semantics.Constitutional.HongKongNationalSecurity.JurisdictionAndProcedure.bail_denied_unless_sufficient_grounds"

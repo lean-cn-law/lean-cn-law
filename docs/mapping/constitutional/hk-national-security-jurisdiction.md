@@ -9,7 +9,7 @@
 | 第 39、66 条 | 不溯及既往与生效日边界：2020 年 6 月 30 日以前的行为一律排除适用；2020 年 6 月 30 日当日须另行核定 23 时刊宪生效时点，未核定时保持 `undetermined`；2020 年 7 月 1 日及之后满足时间效力 | `effective_day_is_20200630`、`pre_effective_day_excluded`、`effective_day_requires_2300_fact` |
 | 第 40、55 条 | 两级管辖划分：原则归香港特区管辖；驻港国安公署行使管辖权当且仅当三项明列实质情形之一成立、港府或公署至少一方提出、且中央人民政府批准三者同时具备；缺任一要件即不激活，事实未决时不静默推定 | `art55_jurisdiction_iff`、`default_hksar_jurisdiction_when_art55_negated` |
 | 第 56、57、41 条第 1 款、第 62 条 | 公署管辖下的三阶段分工与程序法分流：立案侦查（公署）、行使检察权（最高检指定检察机关）、行使审判权（最高法指定法院）一一对应；香港特区管辖适用本法与香港本地法律（不一致时依第 62 条适用本法），公署管辖适用《中华人民共和国刑事诉讼法》等相关法律 | `art56_stage_authority_bijective`、`procedural_law_splits_by_jurisdiction`、`nsl_prevails_on_local_inconsistency` |
-| 第 41 条第 2、4 款 | 检控同意与公开宣判底线：未经律政司长书面同意不得提出检控，但不阻断依法逮捕、羁押与申请保释；因国家秘密、公共秩序等不宜公开审理时，判决结果仍一律公开宣布 | `prosecution_requires_sj_consent_but_arrest_detention_bail_unaffected`、`judgment_public_even_when_trial_closed` |
+| 第 41 条第 2、4 款 | 未经律政司长书面同意不得提出检控，但不阻断依法逮捕、羁押与申请保释。审判原则上公开。只有涉及国家秘密、公共秩序等情形且因此不宜公开审理，才禁止旁听全部或部分程序。任一要件已否定则仍应公开，其他未核定情形保留未决。判决结果一律公开宣布 | `prosecution_requires_sj_consent_but_arrest_detention_bail_unaffected`、`judgment_public_even_when_trial_closed`、`hearing_public_suitability_boundary` |
 | 第 42 条第 2 款、第 44 条 | 严格保释门槛与指定法官资格：除非法官有充足理由相信其不会继续实施危害国家安全行为，否则不得准予保释；指定法官法定任期 1 年，有危害国家安全言行者不得指定，任期内出现则终止资格 | `bail_denied_unless_sufficient_grounds`、`endangering_conduct_bars_designation_and_terminates` |
 | 第 46 条第 1 款、第 47 条 | 无陪审团三人审判庭与行政长官证明书：仅在高等法院原讼法庭且律政司长发出证书时触发法定 3 名法官无陪审团审判庭；香港特区法院遇有关行为是否涉及国家安全或证据材料是否涉及国家秘密的认定问题时，须取得具约束力的行政长官证明书 | `non_jury_certificate_fixes_three_judge_panel`、`ce_certificate_required_and_binding_iff` |
 
