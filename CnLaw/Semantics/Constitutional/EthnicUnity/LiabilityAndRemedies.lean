@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers
 import CnLaw.Generated.ValidityEvents
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitutional.EthnicUnity.Editions
@@ -538,41 +539,36 @@ example : art58Model.expected ⟨true, true, false, true, false⟩ = some ⟨fal
   otherLawProvidesPenalty : Bool
   deriving DecidableEq, Repr
 
-/-- 第59条责任后果：显式区分本条一般处分与“法律法规另有处罚规定的，从其规定”的特别法转致。 -/
+/-- 第59条责任后果：分别记录责令改正、本条处罚和其他法律法规的处罚转致。 -/
 @[legal_model] structure Art59Outcome where
   orderCorrection : Bool
   warningOrCirculatedCriticism : Bool
   deferToOtherLawPenalty : Bool
   deriving DecidableEq, Repr
 
-/-- 判定第59条法律责任：须满足“以民族身份为由”；若有其他法律法规另有处罚规定则从其规定；
-否则由县级以上有关部门责令改正，且仅在造成不良后果或者影响时予以警告或者通报批评。 -/
+/-- 第59条仅适用于以民族身份为由的歧视。县级以上有关部门按职责责令改正。
+另有适用罚则时仅转致处罚，否则本条警告或通报批评还须造成不良后果或者影响。 -/
 @[legal_model] def evalArt59 (f : Art59Facts) : Option Art59Outcome :=
   if !f.basedOnEthnicIdentity then
     none
-  else if f.otherLawProvidesPenalty then
-    some {
-      orderCorrection := false
-      warningOrCirculatedCriticism := false
-      deferToOtherLawPenalty := true
-    }
   else
     some {
       orderCorrection := f.authorityAtLeastCountyLevel
-      warningOrCirculatedCriticism := f.authorityAtLeastCountyLevel && f.adverseConsequenceOrImpact
-      deferToOtherLawPenalty := false
+      warningOrCirculatedCriticism :=
+        f.authorityAtLeastCountyLevel && f.adverseConsequenceOrImpact && !f.otherLawProvidesPenalty
+      deferToOtherLawPenalty := f.otherLawProvidesPenalty
     }
 
 @[legal_model] def art59Model : LegalModel (Art59Facts → Option Art59Outcome) :=
   ⟨{ source := art59Source
      methods := [.literal, .systematic]
-     conclusion := "以民族身份为由实施歧视的，如法律法规另有处罚规定则从其规定；否则由县级以上有关部门责令改正，造成不良后果或影响的予以警告或通报批评。"
-     scopeNote := "特别法优先条款“从其规定”不自动比较轻重，亦不在此替代检索具体单行法罚则；未造成不良后果或影响且无其他罚则时仅责令改正。"
-     externalFacts := ["是否以民族身份为由、是否造成不良后果或影响，以及是否存在其他法律法规的专门处罚规定。"] }, evalArt59⟩
+     conclusion := "以民族身份为由实施歧视的，由县级以上有关部门按职责责令改正。处罚另有规定的从其规定，否则造成不良后果或影响的予以警告或通报批评。"
+     scopeNote := "参照行政处罚法第9、28条区分处罚与责令改正。转致仅标识处罚依据，不比较轻重，不据此推定改正程序被替代。"
+     externalFacts := ["歧视事由、部门层级与职责、是否造成不良后果或影响、其他法律法规的罚则及其适用范围。"] }, evalArt59⟩
 
-/-- 全称性质：特别法另有处罚规定时，第59条转致适用其他法律法规规定。 -/
+/-- 另有适用罚则时转致处罚，责令改正仍取决于有关部门的层级。 -/
 theorem art59_lex_specialis_overrides (k : Art59DiscriminationKind) (lvl adv : Bool) :
-    evalArt59 ⟨true, k, lvl, adv, true⟩ = some ⟨false, false, true⟩ := by
+    evalArt59 ⟨true, k, lvl, adv, true⟩ = some ⟨lvl, false, true⟩ := by
   simp [evalArt59]
 
 /-- 全称性质：无其他专门罚则且属县级以上执法时，必责令改正，且警告/通报批评严格以造成不良后果或影响为要件。 -/
@@ -583,6 +579,19 @@ theorem art59_warning_iff_adverse (k : Art59DiscriminationKind) (adv : Bool) :
 example : art59Model.expected ⟨true, .employmentDiscrimination, true, false, false⟩ =
     some ⟨true, false, false⟩ := by decide
 example : art59Model.expected ⟨false, .employmentDiscrimination, true, true, false⟩ = none := by decide
+
+/-- 对所有歧视类型和后果，是否另有罚则均不改变有权部门的改正义务。 -/
+theorem art59_correction_independent_of_penalty (k : Art59DiscriminationKind) (lvl adv other : Bool) :
+    (evalArt59 ⟨true, k, lvl, adv, other⟩).map Art59Outcome.orderCorrection = some lvl := by
+  rfl
+
+example : evalArt59 ⟨true, .employmentDiscrimination, true, false, true⟩ =
+    some ⟨true, false, true⟩ := by decide
+
+example : evalArt59 ⟨true, .employmentDiscrimination, true, true, false⟩ =
+    some ⟨true, true, false⟩ := by decide
+example : evalArt59 ⟨true, .employmentDiscrimination, true, true, true⟩ =
+    some ⟨true, false, true⟩ := by decide
 
 /-! ## 七、第60条：社会组织未及时制止本单位内破坏行为的责任及不对称边界 -/
 
@@ -614,6 +623,13 @@ example : art59Model.expected ⟨false, .employmentDiscrimination, true, true, f
     distinctTerms := by decide
     distinctValues := by decide
     complete := by decide }
+
+/-- 第60条仅复用社会团体的组织标识，制止义务及责任要件仍由本条确定。 -/
+@[legal_model, legal_organization_use] def art60OrgRefs :
+    CnLaw.Organization.OrganizationReferences art60OrgMapping :=
+  ⟨fun
+    | .socialGroup => some (.organizationType CnLaw.Semantics.Constitution.IndependentPowers.socialGroupType)
+    | _ => none⟩
 
 /-- 第60条责任评估事实。 -/
 @[legal_model] structure Art60Facts where

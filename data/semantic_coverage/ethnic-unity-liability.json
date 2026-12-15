@@ -31,6 +31,12 @@
   },
   {
     "law_id": "cn_02_055",
+    "article": "59",
+    "module": "CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies",
+    "theorem": "CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies.art59_correction_independent_of_penalty"
+  },
+  {
+    "law_id": "cn_02_055",
     "article": "60",
     "module": "CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies",
     "theorem": "CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies.art60_liability_iff"
