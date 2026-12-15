@@ -360,12 +360,11 @@ Published facts:
 - Total payments: 1328400 fen.
 - Court-confirmed restitution: 157440 fen.
 
-Independent replay:
-
-`Tests/Judgments/PropertyOvercharge.lean`
+The full verification suite compiles the case facts and refund assertions in
+`CnLaw/Examples/PropertyOvercharge.lean`. The standalone replay uses the same inputs.
 
 ```bash
-lake build CnLaw.Semantics.CivilCommercial.Contracts.PropertyOvercharge
+lake build CnLaw.Examples.PropertyOvercharge
 lake env lean --run Tests/Judgments/PropertyOvercharge.lean
 ```
 

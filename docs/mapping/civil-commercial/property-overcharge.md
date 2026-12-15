@@ -304,12 +304,11 @@ https://www.court.gov.cn/zixun/xiangqing/519391.html
 - 已付物业费总额：1328400分。
 - 法院确认返还违规收费：157440分。
 
-独立案例回放：
-
-`Tests/Judgments/PropertyOvercharge.lean`
+全量核验会编译 `CnLaw/Examples/PropertyOvercharge.lean` 中的案情与退款断言。
+独立回放共用这组输入。
 
 ```bash
-lake build CnLaw.Semantics.CivilCommercial.Contracts.PropertyOvercharge
+lake build CnLaw.Examples.PropertyOvercharge
 lake env lean --run Tests/Judgments/PropertyOvercharge.lean
 ```
 
