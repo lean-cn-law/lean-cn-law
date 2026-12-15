@@ -1,5 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Kernel.Organization
+import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-!
@@ -12,7 +12,7 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 官方来源：中国人大网 `http://www.npc.gov.cn/npc/c2/c30834/201905/t20190521_281475.html`），
 对其施行与修正时间轴（第 32 条与 2018 修正决定）、三类国家情报工作机构定义（第 5 条）、
 技术侦察与身份保护严格审批（第 15 条）、进入限制区域/询问/调取双程序门控（第 16 条）、
-紧急通行便利与优先使用/征用四类客体及事后双层义务（第 17 条）、提请免检便利（第 18 条）、
+紧急通行便利与优先使用/征用四类客体及相关义务（第 17 条）、提请免检便利（第 18 条）、
 内部保密与禁止红线（第 19 条）、人身安全保护营救范围（第 23 条）、2018 年修正版八大协助安置部门（第 24 条）、
 伤残牺牲抚恤与协助财产损失补偿（第 25 条）以及四条法律责任分流与主体权限不对称（第 28–31 条）
 进行纯 Lean 4 形式化建模与性质证明。
@@ -296,23 +296,23 @@ theorem art16_without_credentials_negated (act : Option Art16Action)
     | some _ => .established
   FactStatus.all [objStatus, isAgencyStaff, workNeed, followsRegulations]
 
-/-- 第 17 条第 2 款任务完成后的三项法定附随义务结构。 -/
+/-- 第 17 条第 2 款优先使用或征用涉及的三项法定附随义务结构。 -/
 @[legal_model] structure Art17PostUseObligations where
   /-- 任务完成后应当及时归还或者恢复原状。 -/
   mustReturnOrRestore : FactStatus
   /-- 任务完成后应当依照规定支付相应费用（不以造成损失为前提）。 -/
   mustPayFee : FactStatus
-  /-- 造成损失的，应当补偿（以造成损失为额外触发条件）。 -/
+  /-- 造成损失的，应当补偿（仅判定义务成立，不判断给付时点）。 -/
   mustCompensateLoss : FactStatus
   deriving DecidableEq, Repr
 
-/-- 第 17 条第 2 款事后义务判定：任务完成后无条件触发归还/恢复原状与支付相应费用；
-仅在造成损失时同时触发损失补偿义务。 -/
+/-- 第 17 条第 2 款任务完成触发归还或恢复原状及支付费用。
+分号后的补偿义务单以造成损失为条件，损失未核定时保持未定。 -/
 @[legal_model] def art17p2PostUseObligations
     (missionCompleted lossCaused : FactStatus) : Art17PostUseObligations :=
   { mustReturnOrRestore := missionCompleted
     mustPayFee := missionCompleted
-    mustCompensateLoss := FactStatus.and missionCompleted lossCaused }
+    mustCompensateLoss := lossCaused }
 
 @[legal_source] def sourceArt17p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_065", "2018-04-27", 17, "1"⟩
@@ -356,8 +356,8 @@ theorem art16_without_credentials_negated (act : Option Art16Action)
   ⟨{ source := sourceArt17p2
      methods := [.literal]
      conclusion := "优先使用或征用明列四类客体须根据工作需要并按国家有关规定；任务完成后须及时归还或恢复原状并支付相应费用，造成损失的另须补偿。"
-     scopeNote := "区分无条件发生的“支付相应费用”与以造成损失为条件的“应当补偿”；具体费用及补偿标准依外部国家有关规定。"
-     externalFacts := ["是否已完成任务、是否造成损失以及具体费用与补偿核算。"] },
+     scopeNote := "任务完成仅限定归还或恢复原状及支付费用。造成损失即发生补偿义务，不据此推定给付时点。"
+     externalFacts := ["任务完成情况、损失及因果关系、费用与补偿标准、实际给付时点。"] },
    (art17p2RequisitionEligible, art17p2PostUseObligations)⟩
 
 /-- 第 17 条第 1 款充要定理：享有通行便利当且仅当系工作人员、执行紧急任务需要且出示相应证件。 -/
@@ -374,11 +374,11 @@ theorem art17p2_fee_independent_of_loss :
     ob.mustCompensateLoss = .negated := by
   decide
 
-/-- 第 17 条第 2 款有损双义务定理：任务完成且造成损失时，归还/恢复原状、支付费用与损失补偿三项义务同时成立。 -/
+/-- 第 17 条第 2 款补偿义务成立当且仅当已核定造成损失，与任务完成状态无关。 -/
 theorem art17p2_loss_triggers_compensation (completed loss : FactStatus) :
     (art17p2PostUseObligations completed loss).mustCompensateLoss = .established ↔
-      completed = .established ∧ loss = .established := by
-  cases completed <;> cases loss <;> decide
+      loss = .established := by
+  rfl
 
 /-- 第 18 条明列可被提请提供免检等便利的两类口岸/出入境机关（不含“等机关”开放兜底）。 -/
 @[legal_model, legal_non_action] inductive InspectionExemptionAgency where
@@ -995,5 +995,28 @@ example :
     art28_29DetentionDaysValid 15 = true ∧
     art28_29DetentionDaysValid 16 = false := by
   decide
+
+/-- 第 17 条第 2 款的三值边界：任务完成与造成损失分别决定各自对应的义务。 -/
+theorem art17p2_obligation_statuses (completed loss : FactStatus) :
+    let ob := art17p2PostUseObligations completed loss
+    ob.mustReturnOrRestore = completed ∧ ob.mustPayFee = completed ∧
+      ob.mustCompensateLoss = loss := by
+  exact ⟨rfl, rfl, rfl⟩
+
+example : (art17p2PostUseObligations .negated .established).mustCompensateLoss =
+    .established := by decide
+
+example : (art17p2PostUseObligations .undetermined .established).mustCompensateLoss =
+    .established := by decide
+
+example : (art17p2PostUseObligations .negated .undetermined).mustCompensateLoss =
+    .undetermined := by decide
+
+/-- 第 28、29 条的公安机关复用已登记的机关类别，不据此推定个案权限。 -/
+@[legal_model, legal_organization_use] def penaltyAuthorityRefs :
+    OrganizationReferences penaltyAuthorityMapping :=
+  ⟨fun
+    | .publicSecurity => some (.organizationType CnLaw.Semantics.OrganizationAuthority.publicSecurityType)
+    | .stateSecurity | .militaryIntel => none⟩
 
 end CnLaw.Semantics.NationalIntelligence

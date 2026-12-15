@@ -31,6 +31,12 @@
   },
   {
     "law_id": "cn_04_065",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
+    "theorem": "CnLaw.Semantics.NationalIntelligence.art17p2_obligation_statuses"
+  },
+  {
+    "law_id": "cn_04_065",
     "article": "18",
     "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
     "theorem": "CnLaw.Semantics.NationalIntelligence.art18_request_iff"
