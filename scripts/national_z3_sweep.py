@@ -739,15 +739,22 @@ def extract_fixed_fines(text: str) -> list[tuple[int, int, int, int, str]]:
     return out
 
 
-PERSONAL_ACTOR_RE = re.compile(
-    r"(?:直接负责的主管人员|其他直接责任人员|法定代表人|主要负责人|个人责任|对个人处)"
+# Keep a comma inside a grouped amount (50,000), but stop at clause punctuation.
+_FINE_CLAUSE_CHAR = r"(?:[^，,；;。]|(?<=[0-9]),(?=[0-9]))"
+# A role mentioned in a condition (e.g. 法定代表人变更登记) is not a new
+# penalty target. Require fine wording for the last role in a list: a warning
+# or a generic 处罚 on its own does not end the unit's monetary conditions.
+PERSONAL_FINE_RE = re.compile(
+    r"(?:主管人员|直接责任人员|其他责任人员|有关责任人员|法定代表人|主要负责人|高级管理人员|实际控制人|对个人)"
+    rf"(?:[，,](?:违法所得|货值金额|违法经营额|销售额|营业额){_FINE_CLAUSE_CHAR}{{1,24}}的)?"
+    r"(?:[，,]?给予警告)?[，,]?(?:依法|可以?|应当)?(?:分别)?(?:并|另)?"
+    rf"(?:处(?!理){_FINE_CLAUSE_CHAR}*|的?)罚[款金]"
 )
-# Lookahead stops before an explicit switch to a separate penalty actor so a
-# personal-actor minimum or threshold cannot be attributed to a unit fine.
-LOOKAHEAD_ACTOR_SWITCH_RE = re.compile(
-    rf"{PERSONAL_ACTOR_RE.pattern}"
-    r"|负有直接责任的主管人员|直接责任人员|直接负责的高级管理人员|有关责任人员|实际控制人"
-    r"|对个人(?:可以)?(?:并)?处"
+# Keep the existing conservative exclusions for ambiguous pairings. Only
+# explicit personal sanctions above may cut off a unit's trailing floor.
+PERSONAL_ACTOR_RE = re.compile(
+    rf"{PERSONAL_FINE_RE.pattern}"
+    r"|(?:直接负责的主管人员|其他直接责任人员|法定代表人|主要负责人|个人责任|对个人处)"
 )
 # A low-amount branch must start at its comparison word, never inside an
 # externally negated comparison such as 不低于、不得低于 or 未低于.
@@ -772,7 +779,7 @@ def _same_actor_lookahead(
     period = after.find("。")
     if period != -1:
         stop = min(stop, period)
-    m_actor = LOOKAHEAD_ACTOR_SWITCH_RE.search(after, 0, stop)
+    m_actor = PERSONAL_FINE_RE.search(after, 0, stop)
     if m_actor:
         stop = m_actor.start()
     return after[:stop]
