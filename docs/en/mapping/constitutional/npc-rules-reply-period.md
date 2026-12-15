@@ -1,0 +1,16 @@
+---
+
+## Rules of Procedure of the National People's Congress · Article 32 reply deadlines and re-handling
+
+[Rules of Procedure of the National People's Congress](https://flk.npc.gov.cn/) (effective 2021-03-12, current text `cn_02_014`, checked 2026-12-15).
+Module `CnLaw.Semantics.Constitutional.Organization.RulesReplyDeadline`, namespace `CnLaw.Semantics.RulesReplyDeadline`. Tracks [legal review claim #442](https://github.com/lean-cn-law/lean-cn-law/issues/442).
+
+| Provision | Rule and scope of proof | Public theorems |
+|---|---|---|
+| Art. 32(1) | The three-month ordinary period and six-month outer limit for the first reply, compared in whole months without conversion to fixed days. | `firstReply_normal_iff`, `firstReply_outerCap_iff`, `firstReply_boundaries` |
+| Art. 32(2) | After a representative is dissatisfied and raises an opinion, and the office hands the matter over, the relevant organ or organization, or its superior, must re-study, handle and reply. | `secondReplyDuty_iff` |
+| Art. 32(2) | Missing re-reply deadline: analogy to six months, analogy to three months, and no fixed period are recorded as candidates, all `unverified`. | `secondReply_candidates_unverified_and_disagree`, `secondReply_analogy_periods_diverge` |
+
+**Synthetic comparison** At 3 whole months the first-reply ordinary period holds; 4 months exceeds the ordinary period; 6 months remains within the outer limit; 7 months exceeds it. An unknown reply status remains undetermined. For a second reply already made at month 7, the six-month analogy and no-deadline candidates diverge; at month 4 the three-month and six-month analogies diverge.
+
+**Pending review** Article 32(2) only says “并负责答复” and specifies neither the starting point nor a reply period. Whether the first-reply three-month or six-month period applies by analogy, or another rule supplements it, requires legal review. Every candidate is `unverified` and outside the current rule set; no characterization as legislative defect, interpretive gap or deliberate leave is asserted. Defect-prevention only; not entered as a defect; pending legal review.
