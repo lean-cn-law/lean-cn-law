@@ -9,7 +9,7 @@
 | 条款 | 判断范围与关键边界 | 公开定理 |
 | --- | --- | --- |
 | 第13条第2款 | 国家农业技术推广机构专业技术岗位最低比例：乡镇 100%、县级 ≥ 80%、其他国家机构 ≥ 70%。总岗位数为 0 或专业技术岗位数大于总岗位数时 fail-closed 返回 `none`；有效岗位表按精确整数交叉相乘校验并具层级单调性。 | `post_ratio_compliant_none_iff`、`post_ratio_compliant_some_true_iff`、`post_ratio_monotone_in_tier` |
-| 第14条第2款 | 新进专业技术人员一般路径须同时满足“大专以上有关专业学历”与“县级以上有关部门专业技术水平考核”；自治县、民族乡和国家确定的连片特困地区经省级有关部门批准可聘用中专有关专业学历或其他相应专业技术水平人员。针对“特例是否一并豁免县级以上考核”并列建模读法 A（文义独立）与读法 B（体系限缩），并证明分歧定理。 | `hire_eligibility_dual_iff`、`non_special_area_readings_agree`、`special_area_exam_waiver_divergence` |
+| 第14条第2款 | 仅适用于地区归属已核定的情形。`area = none` 表示已确认不属于三类特殊地区，归属未查明时不得传入 `none`。新进专业技术人员一般路径须同时满足“大专以上有关专业学历”与“县级以上有关部门专业技术水平考核”；自治县、民族乡和国家确定的连片特困地区经省级有关部门批准可聘用中专有关专业学历或其他相应专业技术水平人员。针对“特例是否一并豁免县级以上考核”并列建模读法 A（文义独立）与读法 B（体系限缩），并证明分歧定理。 | `hire_eligibility_dual_iff`、`non_special_area_readings_agree`、`special_area_exam_waiver_divergence` |
 | 第21条、第36条 | 推广农业技术须在推广地区经试验证明同时具有先进性、适用性和安全性；向农业劳动者或农业生产经营组织推广未经试验证明三性之一（或未在推广地区试验）的技术并造成损失的，承担赔偿责任。澄清第36条否定列举中“或者”与第21条合取的德摩根对偶关系（呼应全网初筛线索 `c871a7d06914`）。 | `trial_proven_iff`、`unproved_tech_compensation_iff`、`missing_safety_alone_triggers_compensation` |
 | 第22条第3款、第37条 | 农业劳动者和农业生产经营组织自愿应用农业技术，任何单位或个人不得强迫；强迫应用造成损失的，依法承担赔偿责任，且独立于该技术是否已通过第21条三性试验。 | `coerced_application_compensation_iff`、`coercion_liability_independent_of_trial_proof` |
 | 第24条第1款、第2款 | 国家农业技术推广机构履行第11条公益性职责向农业劳动者、农业生产经营组织推广农业技术须实行无偿服务（与第2款有偿服务互斥）；国家机构以外单位及科技人员采用技术转让、技术服务、技术承包、技术咨询、技术入股五类明列形式可实行有偿服务，且当事人各方应当订立合同。 | `state_public_welfare_must_be_free_and_not_paid`、`non_state_listed_form_may_charge_and_must_contract` |
