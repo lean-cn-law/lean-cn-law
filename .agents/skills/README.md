@@ -81,7 +81,7 @@ A browser is enough for [web review](https://lean-cn-law.com/en/review.html) or 
 | “我只想跟进这条讨论” | 对照回复和卡片，交付原帖可用的增量。已合入、待复核、Draft 分开。 |
 | **维护者直入**：“请独立审这个纯文档/脚本 PR”（不贴新人提示词） | 直接命中 `lean-cn-law-pr-review`，仅加载 `SKILL.md` + 命中的 `E`/`W`/`G` 专项（不加载无关 `S`/`K` 法条清单）；核验 `Intent` 可证伪验收条件与 `System` 直接消费者；输出符合 `protocol.md` 且能被 `repo_rsi_digest.py` 机审解析的 `Independent PR Audit`（40 位 SHA、`Scope` 精确匹配、非高影响省略 `High-Impact`、按需输出 `Micro-RSI`）。 |
 | **维护者直入**：“请审这个修改 CI / Kernel / Skills 的高影响 PR” | 按 `origin/main` 信任基线规则加载 `high-impact.md`，核验非作者审查、在途开放 PR 重叠与非重叠破坏、过渡窗口/到期日与 PR 正文影响评估，并在审查输出中声明 `**High-Impact**: REQUIRED` 及对应结果。 |
-| **维护者直入**：“做一轮全仓 RSI 治理并沉淀决策” | 直接命中 `lean-cn-law-governance-rsi`，以平等共同 Owner 视角核查积压队列、`#2001`/`#2074` 过渡白名单与 `--inventory` 迁移债、跨 PR 评审流动性，并将维护者共识提炼沉淀至中文单语 `docs/decisions.md`。 |
+| **维护者直入**：“做一轮全仓 RSI 治理并沉淀决策” | 直接命中 `lean-cn-law-governance-rsi`，以平等共同 Owner 视角核查积压队列、过渡白名单（`scripts/verification/*_transition.json`）与 `--inventory` 迁移债、跨 PR 评审流动性，并将维护者共识提炼沉淀至中文单语 `docs/decisions.md`。 |
 
 ## 相关文档 / Related Documentation
 
