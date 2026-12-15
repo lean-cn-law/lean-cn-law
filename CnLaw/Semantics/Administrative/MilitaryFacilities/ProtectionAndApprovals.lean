@@ -13,12 +13,12 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 1. **施行日期与适用范围边界（第 72、69、70 条）**：2021-08-01 施行临界日期，以及武警部队军事设施“适用本法”与国防科技工业重要武器装备设施“参照本法有关规定执行”的规范区分；
 2. **军事禁区、军事管理区及外围安全控制范围划定权限（第 11、15、19 条）**：四类区域的分级划定主体、临时军事禁区/管理区的备案与涉海事前征求意见要求，以及第 11 条与第 19 条关于“特别重要的陆地、水域军事禁区”外围安全控制范围划定主体的文义缺口与体系解释分歧（对应审计线索 `aec6dcd7991b`）；
 3. **陆地/水域禁区、管理区与军民合用港口内禁止活动及审批层级阶梯（第 18、23、24 条）**：水域禁区绝对禁止无审批例外、陆地禁区战区级以上审批、陆地/水域管理区军级以上审批、水域管理区水产养殖绝对禁止与捕捞“不影响军用舰船行动”条件、军民合用港口地方管理水域由军事设施管理单位事前同意；
-4. **规划与建设项目征求军事机关意见的 30 日 / 90 日答复期限与审批门控（第 36 条）**：未征求意见须补充征求、审批中内容改变可能影响保护须再次征求，以及 30 日常规答复期与 90 日延长答复期上限；
+4. **规划与建设项目征求军事机关意见的 30 日 / 90 日答复期限与审批门控（第 36 条）**：未征求意见须补充征求、审批中内容改变可能影响保护须再次征求，以及 30 日常规答复期与 延长答复通常不超过 90 日及其例外；
 5. **军事设施拆除、迁建、改建、改作民用及军民合用分级审批（第 38、40 条）**：拆除/迁建/改作民用报国务院和中央军委（或其授权机关）批准 vs 改建由有关军事机关批准；军用机场/港口军民合用报国务院和中央军委批准 vs 军用码头由省级政府/国务院有关部门会同战区级军事机关批准；
 6. **作战工程保护与第七章罚则对照及法条盲区（第 28、55、56 条）**：开山采石/采矿/爆破绝对禁止并没收产品和违法所得、修筑建筑物/构筑物/道路/农田水利基本建设危害安全时警告责令改正，并依“反隐藏冲突铁律”显性证出第 28 条第 1 款“采伐林木”未列入第 55 条罚则、第 28 条第 3 款未经师级以上批准对作战工程进行摄录勘测未列入第 56 条罚则的两处文义缺口（本法第 34、57 条边防海防管控设施搭建民用设施缺口已有仓内既有证明 `CnLaw.Findings.NationalAudit.Administrative.militaryFacilities_art34_art57_build_facility_gap`，不重复建模，仅在覆盖登记中补录）。
 
 ## 计量口径与建模约束
-- **日期与期限**：施行日期采用公历 `YYYYMMDD` 整数（`20210801`）；第 36 条第 3 款答复期限以整数自然日（`Nat`）表达，常规上限 `30` 日、延长上限 `90` 日；
+- **日期与期限**：施行日期采用公历 `YYYYMMDD` 整数（`20210801`）；第 36 条第 3 款答复期限以整数自然日（`Nat`）表达，常规上限 `30` 日、延长时通常不超过 `90` 日；
 - **三值认识状态**：涉海事管理机构职权、事前征求意见、项目是否可能影响军事设施保护、是否影响军用舰船行动等需外部查明的事实采用 `CnLaw.Organization.FactStatus` 与 `Option` 表达，缺证保持 `.undetermined`，绝不静默推定成立或否定。
 
 ## 建模边界（未建模事项）
@@ -522,31 +522,29 @@ theorem art24p1_dual_use_port_lower_threshold (n : FactStatus) :
 
 /-! ## 四、规划与建设项目征求军事机关意见的 30 日 / 90 日答复期限与审批门控（第 36 条） -/
 
-/-- 第 36 条第 3 款答复期限上限（单位：日）：常规情形 30 日，需要请示上级军事机关或需要勘察、测量、测试时延长至 90 日。 -/
+/-- 第 36 条第 3 款通常答复期限（单位：日）：常规情形 30 日，需要请示上级军事机关或需要勘察、测量、测试时可适当延长，通常不超过 90 日。 -/
 @[legal_model] def art36ReplyDeadlineDays (needsSuperiorOrTesting : Bool) : Nat :=
   if needsSuperiorOrTesting then 90 else 30
 
-/-- 第 36 条第 3 款：判断军事机关自收到征求意见函之日起经过 `elapsedDays` 日作出书面答复是否在法定期限内。 -/
-@[legal_model] def art36ReplyTimely (needsSuperiorOrTesting : Bool) (elapsedDays : Nat) : Bool :=
-  decide (elapsedDays ≤ art36ReplyDeadlineDays needsSuperiorOrTesting)
+/-- 第 36 条第 3 款：仅在具备延长事由且超过 90 日时，才需外部认定例外理由
+能否支持延长至实际答复日。未核定时保持未决。 -/
+@[legal_model] def art36ReplyTimely (needsSuperiorOrTesting : Bool) (elapsedDays : Nat)
+    (exceptionJustified : FactStatus) : FactStatus :=
+  if elapsedDays ≤ art36ReplyDeadlineDays needsSuperiorOrTesting then .established
+  else if needsSuperiorOrTesting then exceptionJustified else .negated
 
-/-- 第 36 条第 2 款：建设项目审批部门对征求军事机关意见的审查门控。
-- 若建设项目不可能影响军事设施保护（`mayAffectMilitary = .negated`），不触发征求意见门控（`.established`）；
-- 若可能影响军事设施保护（`.established`），则必须已征求意见（未征求则为 `.negated`，须要求补充征求），
-  且若审批过程中项目内容发生可能影响保护的改变（`changedDuringApproval = .established`），还必须再次征求意见；
-- 任一前置事实未查明时保持 `.undetermined`。 -/
+/-- 第 36 条第 2 款：分别审查原方案和审批中变更是否可能影响保护。
+各阶段仅在自身触发条件已否定时免于征求。已知应征而未征优先判否，
+初次漏征须补充征求；其余必要事实未查明时保持未决。 -/
 @[legal_model] def art36ApprovalGateStatus
-    (mayAffectMilitary consulted changedDuringApproval reconsulted : FactStatus) : FactStatus :=
-  match mayAffectMilitary with
-  | .negated => .established
-  | .undetermined => .undetermined
-  | .established =>
-    let changeGate : FactStatus :=
-      match changedDuringApproval with
-      | .negated => .established
-      | .undetermined => .undetermined
-      | .established => reconsulted
-    FactStatus.all [consulted, changeGate]
+    (mayAffectMilitary consulted changeMayAffect reconsulted : FactStatus) : FactStatus :=
+  let checkConsultation (impact done : FactStatus) : FactStatus :=
+    match impact with
+    | .negated => .established
+    | .undetermined => .undetermined
+    | .established => done
+  FactStatus.and (checkConsultation mayAffectMilitary consulted)
+    (checkConsultation changeMayAffect reconsulted)
 
 @[legal_source] def sourceArt36p2 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_016", "2021-08-01", 36, "2"⟩
@@ -557,56 +555,75 @@ theorem art24p1_dual_use_port_lower_threshold (n : FactStatus) :
   quotation := "有关军事机关应当自收到征求意见函之日起三十日内提出书面答复意见；需要请示上级军事机关或者需要勘察、测量、测试的，答复时间可以适当延长，但通常不得超过九十日。"
 
 @[legal_model] def art36Binding :
-    LegalModel ((Bool → Nat) × (Bool → Nat → Bool) ×
+    LegalModel ((Bool → Nat) × (Bool → Nat → FactStatus → FactStatus) ×
       (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus)) :=
   ⟨{ source := sourceArt36p3
      methods := [.literal, .systematic]
-     conclusion := "第 36 条第 2 款设定审批前征求意见及内容改变后再次征求意见的双重门控；第 3 款设定 30 日常规答复期与需要请示上级或勘察/测量/测试时的 90 日延长上限。"
-     scopeNote := "‘通常不得超过九十日’中的‘通常’留有极特殊情形的弹性裁量，本模型将 90 日作为常规延长封顶边界；不判断‘可能影响军事设施保护’的工程技术评估。"
-     supporting := [⟨sourceArt36p2, .relatedProvision, "第 36 条第 2 款规定未征求意见须补充征求及内容改变须再次征求。"⟩]
+     conclusion := "第 36 条第 2 款设定原方案与审批中变更各自可能影响保护时的独立征求义务；第 3 款设定 30 日常规答复期与需要请示上级或勘察/测量/测试时通常不超过 90 日的延长期限。"
+     scopeNote := "‘通常不得超过九十日’中的‘通常’留有极特殊情形的弹性裁量，模型仅核验通常期限与外部认定的例外，不推定超期一律合法；不判断‘可能影响军事设施保护’的工程技术评估。"
+     supporting := [⟨sourceArt36p2, .relatedProvision, "第 36 条第 2 款规定未征求意见须补充征求及变更可能影响保护时须再次征求。"⟩]
      assumptions := ["期限以收到征求意见函之日起算的整自然日数计量，含端点。"]
-     externalFacts := ["项目是否可能影响军事设施保护、是否已收到征求意见函及实际经过日数、是否需要请示上级或勘察测量测试。"] },
+     externalFacts := ["原方案与审批中变更各自是否可能影响保护、两次征求情况、是否已收到征求意见函及实际经过日数、是否需要请示上级或勘察测量测试、超过 90 日的例外理由是否足以支持实际答复日。"] },
    (art36ReplyDeadlineDays, art36ReplyTimely, art36ApprovalGateStatus)⟩
 
-/-- 第 36 条第 3 款答复期限充要定理：常规情形 `d ≤ 30`，延长情形 `d ≤ 90`。 -/
-theorem art36p3_reply_timely_iff (ext : Bool) (d : Nat) :
-    art36ReplyTimely ext d = true ↔ d ≤ (if ext then 90 else 30) := by
-  unfold art36ReplyTimely art36ReplyDeadlineDays
-  exact decide_eq_true_iff
+/-- 第 36 条第 3 款：无延长事由须在 30 日内，有延长事由时超过 90 日须有例外支持。 -/
+theorem art36p3_reply_timely_iff (ext : Bool) (d : Nat) (exc : FactStatus) :
+    art36ReplyTimely ext d exc = .established ↔
+      d ≤ 30 ∨ (ext = true ∧ (d ≤ 90 ∨ exc = .established)) := by
+  cases ext with
+  | false =>
+    by_cases h : d ≤ 30 <;> simp [art36ReplyTimely, art36ReplyDeadlineDays, h]
+  | true =>
+    by_cases h : d ≤ 90
+    · simp [art36ReplyTimely, art36ReplyDeadlineDays, h]
+    · have late : ¬ d ≤ 30 := by omega
+      simp [art36ReplyTimely, art36ReplyDeadlineDays, h, late]
 
-/-- 第 36 条第 3 款期限单调包含定理：满足 30 日常规期限的答复必然满足 90 日延长上限。 -/
-theorem art36p3_deadline_monotone (d : Nat) :
-    art36ReplyTimely false d = true → art36ReplyTimely true d = true := by
+/-- 第 36 条第 3 款：满足 30 日常规期限的答复必然满足延长情形的期限。 -/
+theorem art36p3_deadline_monotone (d : Nat) (exc : FactStatus) :
+    art36ReplyTimely false d exc = .established → art36ReplyTimely true d exc = .established := by
+  rw [art36p3_reply_timely_iff, art36p3_reply_timely_iff]
   intro h
-  rw [art36p3_reply_timely_iff] at h ⊢
-  simp only [Bool.false_eq_true, ↓reduceIte] at h
-  simp only [↓reduceIte]
-  omega
+  exact Or.inl (by simpa using h)
 
-/-- 第 36 条第 2 款变更未再征求必阻断定理：项目可能影响保护且审批中发生可能影响保护的改变，
-即使此前已征求意见，只要未再次征求意见，审批门控恒为 `.negated`。 -/
-theorem art36p2_change_without_reconsult_negated (consulted : FactStatus) :
-    art36ApprovalGateStatus .established consulted .established .negated = .negated := by
-  cases consulted <;> decide
+/-- 第 36 条第 2 款：审批中变更可能影响保护且未再次征求时，初始事实不改变否定结论。 -/
+theorem art36p2_change_without_reconsult_negated (initial consulted : FactStatus) :
+    art36ApprovalGateStatus initial consulted .established .negated = .negated := by
+  cases initial <;> cases consulted <;> decide
 
 /-- 第 36 条第 2 款审批门控充要定理。 -/
 theorem art36p2_approval_gate_iff (mayAffect consulted changed reconsulted : FactStatus) :
     art36ApprovalGateStatus mayAffect consulted changed reconsulted = .established ↔
-      mayAffect = .negated ∨
-      (mayAffect = .established ∧ consulted = .established ∧
-        (changed = .negated ∨ (changed = .established ∧ reconsulted = .established))) := by
+      (mayAffect = .negated ∨ (mayAffect = .established ∧ consulted = .established)) ∧
+      (changed = .negated ∨ (changed = .established ∧ reconsulted = .established)) := by
   cases mayAffect <;> cases consulted <;> cases changed <;> cases reconsulted <;> decide
 
 /-- 第 36 条临界值具体锚：30/31 日、90/91 日、未征求、变更未再征求与未知变更留待定。 -/
 theorem art36_cliffs_concrete :
-    art36ReplyTimely false 30 = true ∧
-    art36ReplyTimely false 31 = false ∧
-    art36ReplyTimely true 90 = true ∧
-    art36ReplyTimely true 91 = false ∧
+    art36ReplyTimely false 30 .undetermined = .established ∧
+    art36ReplyTimely false 31 .established = .negated ∧
+    art36ReplyTimely true 90 .undetermined = .established ∧
+    art36ReplyTimely true 91 .negated = .negated ∧
+    art36ReplyTimely true 91 .undetermined = .undetermined ∧
+    art36ReplyTimely true 91 .established = .established ∧
     art36ApprovalGateStatus .established .negated .negated .negated = .negated ∧
     art36ApprovalGateStatus .established .established .established .negated = .negated ∧
     art36ApprovalGateStatus .established .established .undetermined .negated = .undetermined := by
   decide
+
+/-- 第 36 条第 2 款：原方案无需征求时，可能影响保护的变更仍取决于再次征求的三值事实。 -/
+theorem art36p2_change_after_initial_exemption (consulted reconsulted : FactStatus) :
+    art36ApprovalGateStatus .negated consulted .established reconsulted = reconsulted := by
+  cases reconsulted <;> rfl
+
+example : art36ApprovalGateStatus .negated .established .established .negated = .negated := by decide
+example : art36ApprovalGateStatus .negated .negated .established .undetermined = .undetermined := by decide
+example : art36ApprovalGateStatus .negated .negated .undetermined .negated = .undetermined := by decide
+
+/-- 第 36 条第 3 款：具备延长事由且超过通常上限时，结果完整保留例外认定的三值状态。 -/
+theorem art36p3_beyond_usual_limit (d : Nat) (exc : FactStatus) (h : 90 < d) :
+    art36ReplyTimely true d exc = exc := by
+  simp [art36ReplyTimely, art36ReplyDeadlineDays, Nat.not_le_of_gt h]
 
 /-! ## 五、军事设施拆除、迁建、改建、改作民用及军民合用分级审批（第 38、40 条） -/
 
