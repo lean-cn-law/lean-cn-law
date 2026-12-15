@@ -91,6 +91,30 @@
   },
   {
     "law_id": "cn_04_016",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.ProtectionAndApprovals",
+    "theorem": "CnLaw.Semantics.Administrative.MilitaryFacilities.art36p2_change_after_initial_exemption"
+  },
+  {
+    "law_id": "cn_04_016",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.ProtectionAndApprovals",
+    "theorem": "CnLaw.Semantics.Administrative.MilitaryFacilities.art36p3_beyond_usual_limit"
+  },
+  {
+    "law_id": "cn_04_016",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.ProtectionAndApprovals",
+    "theorem": "CnLaw.Semantics.Administrative.MilitaryFacilities.art36p3_deadline_monotone"
+  },
+  {
+    "law_id": "cn_04_016",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.ProtectionAndApprovals",
+    "theorem": "CnLaw.Semantics.Administrative.MilitaryFacilities.art36_cliffs_concrete"
+  },
+  {
+    "law_id": "cn_04_016",
     "article": "38",
     "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.ProtectionAndApprovals",
     "theorem": "CnLaw.Semantics.Administrative.MilitaryFacilities.art38_reconstruct_lower_than_demolish_relocate_convert"
