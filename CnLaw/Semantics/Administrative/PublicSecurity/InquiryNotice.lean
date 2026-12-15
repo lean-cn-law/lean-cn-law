@@ -554,14 +554,14 @@ theorem identity_unknown_notice_tension (b : InquiryBasis) (f : FamilyNoticeFact
   [timelyWithin24, timelyBeforeFirstInterrogation, timelyBeforeDecision, timelyByOtherNorms]
 
 @[legal_model] def noticeTimingBinding :
-    LegalModel (List (Candidate NoticeTimingCase)) :=
+    LegalModel (Unit → List (Candidate NoticeTimingCase)) :=
   ⟨{ source := art97p2, methods := [.systematic, .purposive]
      supporting := [⟨art97p1, .relatedProvision,
        "第97条第1款只提供询问查证二十四小时上限；用于候选对照，不是家属通知期限的直接规定。"⟩]
      conclusion := "“及时”不换算为固定小时。四种待复核解释并列：二十四小时、首次讯问前、处罚决定前、其他执法规范。"
      scopeNote := "仅并列候选及同案分歧，全部 unverified，不进入现行规则集；不认定任何缺陷性质。"
      externalFacts := ["实际通知时点、首次讯问时点、处罚决定时点及其他执法规范的外部判定。"] },
-   noticeTimingCandidates⟩
+   fun _ => noticeTimingCandidates⟩
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem timelyWithin24_holds_iff (c : NoticeTimingCase) :
@@ -586,7 +586,7 @@ theorem timelyByOtherNorms_holds_iff (c : NoticeTimingCase) :
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem notice_timing_candidates_all_unverified :
-    ∀ c ∈ noticeTimingBinding.expected, c.status = .unverified := by
+    ∀ c ∈ noticeTimingBinding.expected (), c.status = .unverified := by
   intro c hc
   simp only [noticeTimingBinding, noticeTimingCandidates, List.mem_cons,
     List.not_mem_nil, or_false] at hc
@@ -594,7 +594,7 @@ theorem notice_timing_candidates_all_unverified :
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem notice_timing_candidates_not_current :
-    ∀ c ∈ noticeTimingBinding.expected, c.isCurrent = false := by
+    ∀ c ∈ noticeTimingBinding.expected (), c.isCurrent = false := by
   intro c hc
   have hs := notice_timing_candidates_all_unverified c hc
   simp [Candidate.isCurrent, hs, CandidateStatus.inCurrentRuleSet]
@@ -669,14 +669,14 @@ theorem notice_timing_candidates_disagree :
   [literalUnconditionalNotice, unableNoticeWithRecord, unableNoticeWithoutRecord]
 
 @[legal_model] def unableNoticeBinding :
-    LegalModel (List (Candidate UnableNoticeCase)) :=
+    LegalModel (Unit → List (Candidate UnableNoticeCase)) :=
   ⟨{ source := art97p2, methods := [.literal, .systematic]
      supporting := [⟨art98p3, .relatedProvision,
        "同法第98条第3款对未成年人通知另设确实无法通知或通知后未到场的笔录注明分支；仅作体系对照，不直接移用于第97条第2款。"⟩]
      conclusion := "无法通知或家属不在场时，第97条第2款本身没有替代通知、记录或不通知条件；三种候选并列，全部 unverified。"
      scopeNote := "不选择任一候选为现行规则，不认定立法缺陷或解释空白性质；仅证明候选间同案分歧。"
      externalFacts := ["是否传唤、家属联系是否可得、是否通知及是否记录在案。"] },
-   unableNoticeCandidates⟩
+   fun _ => unableNoticeCandidates⟩
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem literal_notice_holds_iff (c : UnableNoticeCase) :
@@ -699,7 +699,7 @@ theorem notice_without_record_holds_iff (c : UnableNoticeCase) :
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem unable_notice_candidates_all_unverified :
-    ∀ c ∈ unableNoticeBinding.expected, c.status = .unverified := by
+    ∀ c ∈ unableNoticeBinding.expected (), c.status = .unverified := by
   intro c hc
   simp only [unableNoticeBinding, unableNoticeCandidates, List.mem_cons,
     List.not_mem_nil, or_false] at hc
@@ -707,7 +707,7 @@ theorem unable_notice_candidates_all_unverified :
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem unable_notice_candidates_not_current :
-    ∀ c ∈ unableNoticeBinding.expected, c.isCurrent = false := by
+    ∀ c ∈ unableNoticeBinding.expected (), c.isCurrent = false := by
   intro c hc
   have hs := unable_notice_candidates_all_unverified c hc
   simp [Candidate.isCurrent, hs, CandidateStatus.inCurrentRuleSet]
