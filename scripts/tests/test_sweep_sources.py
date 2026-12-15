@@ -66,6 +66,30 @@ class SweepSourceTests(unittest.TestCase):
                     self.write_payload(admin, payload)
                     self.check_cli(admin, 1, field)
 
+    def test_admin_scan_counts_reject_unusable_batch_summary(self):
+        batch = json.loads((admin.arba.OUT_RESULTS_DIR / "summary.json").read_text(encoding="utf-8"))
+        cases = [
+            ("as_of", "1900-01-01", "as_of"),
+            ("pinned_mirror_commit", "0" * 40, "pinned_mirror_commit"),
+            ("total_articles_scanned", "22155", "total_articles_scanned"),
+            ("unnumbered_text_lines_scanned", True, "unnumbered_text_lines_scanned"),
+            ("total_paragraphs_scanned", None, "total_paragraphs_scanned"),
+        ]
+        with self.copied_outputs(admin), tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "summary.json"
+            with patch.object(admin.arba, "OUT_RESULTS_DIR", Path(td)):
+                for field, value, diagnostic in cases:
+                    with self.subTest(field=field, value=value):
+                        path.write_text(json.dumps(dict(batch, **{field: value})), encoding="utf-8")
+                        self.check_cli(admin, 1, diagnostic)
+                for text in ("{", "[]", '{"as_of": 1, "as_of": 2}'):
+                    with self.subTest(text=text):
+                        path.write_text(text, encoding="utf-8")
+                        self.check_cli(admin, 1, "Cannot validate scan counts")
+                path.unlink()
+                self.check_cli(admin, 1, "Cannot validate scan counts")
+                path.write_text(json.dumps(batch), encoding="utf-8")
+                self.check_cli(admin, 0)
 
     def test_committed_sources(self):
         for sweep in (national, admin):
