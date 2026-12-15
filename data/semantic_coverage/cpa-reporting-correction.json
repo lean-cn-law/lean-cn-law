@@ -184,5 +184,23 @@
     "article": "40",
     "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
     "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.unapproved_unit_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.audit_business_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.report_prohibition_four_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.filing_documents_iff"
   }
 ]

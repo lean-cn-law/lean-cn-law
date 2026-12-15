@@ -20,8 +20,8 @@ import CnLaw.Kernel.Interpretation
 - 第40条：未经批准承办第14条业务的处罚。
 
 金额以非负整数“分”计；日数以起算日为第0日，距离不超过30日含第30日，第31日越界。
-本任务所据法源镜像对第14条第1款、第20条、第21条第2款、第22条、第25条第2款仅载引导句，
-未列明各项文字；模块对这些条款只核验外部逐项事实，不编造项文，具体项文与范围待法学复核。
+第14条第1款、第21条第2款、第25条第2款的官方完整列举项文已纳入法源引文与显式模型；
+未建模的第20、22条等不编造项文。
 既有 `CnLaw/Semantics/Economic/MarketDuties/Organizations.lean` 覆盖第24条第1款，本模块不重复。
 所有候选解释均标记 `unverified`，仅显性证明同案分歧，不认定 `legislativeDefect`。
 -/
@@ -45,11 +45,62 @@ theorem factStatus_or_eq_established_iff (a b : FactStatus) :
 
 @[legal_source] def art14p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_05_017", "2014-08-31", 14, "1"⟩
-  quotation := "注册会计师承办下列审计业务："
+  quotation := "注册会计师承办下列审计业务： （一）审查企业会计报表，出具审计报告； （二）验证企业资本，出具验资报告； （三）办理企业合并、分立、清算事宜中的审计业务，出具有关的报告； （四）法律、行政法规规定的其他审计业务。"
+
+@[legal_source] def art14p1Item1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_017", "2014-08-31", 14, "1.1"⟩
+  quotation := "（一）审查企业会计报表，出具审计报告；"
+
+@[legal_source] def art14p1Item2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_017", "2014-08-31", 14, "1.2"⟩
+  quotation := "（二）验证企业资本，出具验资报告；"
+
+@[legal_source] def art14p1Item3 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_017", "2014-08-31", 14, "1.3"⟩
+  quotation := "（三）办理企业合并、分立、清算事宜中的审计业务，出具有关的报告；"
+
+@[legal_source] def art14p1Item4 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_017", "2014-08-31", 14, "1.4"⟩
+  quotation := "（四）法律、行政法规规定的其他审计业务。"
 
 @[legal_source] def art14p2 : LawSource.SourceText where
   provision := ⟨.registered "cn_05_017", "2014-08-31", 14, "2"⟩
   quotation := "注册会计师依法执行审计业务出具的报告，具有证明效力。"
+
+/-- 第14条第1款四项审计业务逐项事实。 -/
+@[legal_model] structure AuditBusinessFacts where
+  /-- 第（一）项：审查企业会计报表，出具审计报告。 -/
+  item1 : FactStatus
+  /-- 第（二）项：验证企业资本，出具验资报告。 -/
+  item2 : FactStatus
+  /-- 第（三）项：办理企业合并、分立、清算事宜中的审计业务，出具有关的报告。 -/
+  item3 : FactStatus
+  /-- 第（四）项：法律、行政法规规定的其他审计业务。 -/
+  item4 : FactStatus
+
+/-- 第14条第1款四项审计业务择一成立。 -/
+@[legal_model] def auditBusinessWithinScope (f : AuditBusinessFacts) : FactStatus :=
+  f.item1.or (f.item2.or (f.item3.or f.item4))
+
+@[legal_model] def auditBusinessBinding : LegalModel (AuditBusinessFacts → FactStatus) :=
+  ⟨{ source := art14p1
+     methods := [.literal]
+     supporting := [⟨art14p1Item1, .relatedProvision, "第（一）项审查企业会计报表并出具审计报告。"⟩,
+       ⟨art14p1Item2, .relatedProvision, "第（二）项验证企业资本并出具验资报告。"⟩,
+       ⟨art14p1Item3, .relatedProvision, "第（三）项办理合并、分立、清算审计业务并出具有关报告。"⟩,
+       ⟨art14p1Item4, .relatedProvision, "第（四）项法律、行政法规规定的其他审计业务。"⟩]
+     conclusion := "注册会计师承办第14条第1款列明的四类审计业务：企业会计报表审计、企业资本验证、合并分立清算审计及法律行政法规规定的其他审计业务。"
+     scopeNote := "仅核对四类审计业务的法定范围；具体项目是否属于第（四）项其他审计业务由外部依据核定。"
+     externalFacts := ["四类审计业务是否分别实际承办及第（四）项依据。"] },
+   auditBusinessWithinScope⟩
+
+/-- 防误报；不作为缺陷入库；待法学复核。 -/
+theorem audit_business_iff (f : AuditBusinessFacts) :
+    auditBusinessWithinScope f = .established ↔
+      f.item1 = .established ∨ f.item2 = .established ∨
+      f.item3 = .established ∨ f.item4 = .established := by
+  unfold auditBusinessWithinScope
+  simp [factStatus_or_eq_established_iff]
 
 /-- 三项前提分别核定：注册会计师身份、执行审计业务、依法出具报告。 -/
 @[legal_model] def probativeValue (cpa executingAudit lawfulReport : FactStatus) : FactStatus :=
@@ -58,10 +109,10 @@ theorem factStatus_or_eq_established_iff (a b : FactStatus) :
 @[legal_model] def art14Binding : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := art14p2
      methods := [.literal]
-     supporting := [⟨art14p1, .relatedProvision, "第1款界定注册会计师承办的审计业务；本镜像仅载引导句，具体业务范围另核。 "⟩]
+     supporting := [⟨art14p1, .relatedProvision, "第1款界定注册会计师承办的四类审计业务。"⟩]
      conclusion := "注册会计师依法执行审计业务出具的报告具有证明效力；三项前提须同时成立。"
-     scopeNote := "仅核验证明效力条件；不把报告证明力等同于内容真实，也不判断第14条第1款具体业务项目。"
-     assumptions := ["第1款业务清单不写入模型，执行审计业务身份作为外部事实核定。"]
+     scopeNote := "仅核验证明效力条件；不把报告证明力等同于内容真实，第1款四类业务范围另由 auditBusinessBinding 显式核验。"
+     assumptions := ["执行审计业务身份作为外部事实核定，并与第14条第1款范围模型衔接。"]
      externalFacts := ["注册会计师身份、是否执行审计业务、报告出具是否依法。"] },
    probativeValue⟩
 
@@ -79,7 +130,23 @@ theorem probative_value_iff (c e l : FactStatus) :
 
 @[legal_source] def art21p2 : LawSource.SourceText where
   provision := ⟨.registered "cn_05_017", "2014-08-31", 21, "2"⟩
-  quotation := "注册会计师执行审计业务出具报告时，不得有下列行为："
+  quotation := "注册会计师执行审计业务出具报告时，不得有下列行为： （一）明知委托人对重要事项的财务会计处理与国家有关规定相抵触，而不予指明； （二）明知委托人的财务会计处理会直接损害报告使用人或者其他利害关系人的利益，而予以隐瞒或者作不实的报告； （三）明知委托人的财务会计处理会导致报告使用人或者其他利害关系人产生重大误解，而不予指明； （四）明知委托人的会计报表的重要事项有其他不实的内容，而不予指明。"
+
+@[legal_source] def art21p2Item1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_017", "2014-08-31", 21, "2.1"⟩
+  quotation := "（一）明知委托人对重要事项的财务会计处理与国家有关规定相抵触，而不予指明；"
+
+@[legal_source] def art21p2Item2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_017", "2014-08-31", 21, "2.2"⟩
+  quotation := "（二）明知委托人的财务会计处理会直接损害报告使用人或者其他利害关系人的利益，而予以隐瞒或者作不实的报告；"
+
+@[legal_source] def art21p2Item3 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_017", "2014-08-31", 21, "2.3"⟩
+  quotation := "（三）明知委托人的财务会计处理会导致报告使用人或者其他利害关系人产生重大误解，而不予指明；"
+
+@[legal_source] def art21p2Item4 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_017", "2014-08-31", 21, "2.4"⟩
+  quotation := "（四）明知委托人的会计报表的重要事项有其他不实的内容，而不予指明。"
 
 @[legal_source] def art21p3 : LawSource.SourceText where
   provision := ⟨.registered "cn_05_017", "2014-08-31", 21, "3"⟩
@@ -126,11 +193,51 @@ theorem anyEstablished_eq_established_iff (xs : List FactStatus) :
 @[legal_model] def art21p2Binding : LegalModel (FactStatus → List FactStatus → FactStatus) :=
   ⟨{ source := art21p2
      methods := [.literal]
-     conclusion := "执行审计业务并出具报告时，任一报告禁止行为项成立即违反第2款；项清单逐项输入。"
-     scopeNote := "本模块不复制第2款各项文字，也不从引导句推断项数；具体项文、项数与禁止范围待法学复核。"
-     assumptions := ["外部以 FactStatus 列表逐项提供第2款各项是否成立，空表表示无成立项。"]
+     conclusion := "执行审计业务并出具报告时，任一报告禁止行为项成立即违反第2款；官方四项清单逐项输入，另见 reportProhibitedFour 显式模型。"
+     scopeNote := "通用列表接口保留供外部逐项输入；四项列明行为文字已由 art21p2Item1 至 art21p2Item4 及显式模型核对。"
+     assumptions := ["外部以 FactStatus 列表逐项提供第2款各项是否成立；显式四项模型使用 ReportProhibitionFacts。"]
      externalFacts := ["是否执行审计业务并出具报告，以及第2款各项禁止行为事实。"] },
    reportProhibition⟩
+
+/-- 第21条第2款四项报告禁止行为逐项事实。 -/
+@[legal_model] structure ReportProhibitionFacts where
+  /-- 注册会计师正执行审计业务并出具报告。 -/
+  issuingReport : FactStatus
+  /-- 第（一）项：明知重要事项财务会计处理与国家规定相抵触而不予指明。 -/
+  item1 : FactStatus
+  /-- 第（二）项：明知财务会计处理直接损害报告使用人或其他利害关系人利益而隐瞒或作不实报告。 -/
+  item2 : FactStatus
+  /-- 第（三）项：明知财务会计处理会导致报告使用人或其他利害关系人重大误解而不予指明。 -/
+  item3 : FactStatus
+  /-- 第（四）项：明知会计报表重要事项有其他不实内容而不予指明。 -/
+  item4 : FactStatus
+
+/-- 第21条第2款四项禁止行为择一成立且系出具报告时实施。 -/
+@[legal_model] def reportProhibitedFour (f : ReportProhibitionFacts) : FactStatus :=
+  FactStatus.all
+    [f.issuingReport, f.item1.or (f.item2.or (f.item3.or f.item4))]
+
+@[legal_model] def art21p2ExplicitBinding :
+    LegalModel (ReportProhibitionFacts → FactStatus) :=
+  ⟨{ source := art21p2
+     methods := [.literal]
+     supporting := [⟨art21p2Item1, .relatedProvision, "第（一）项不予指明重要事项抵触国家规定。"⟩,
+       ⟨art21p2Item2, .relatedProvision, "第（二）项隐瞒或作不实报告。"⟩,
+       ⟨art21p2Item3, .relatedProvision, "第（三）项导致报告使用人或利害关系人重大误解而不予指明。"⟩,
+       ⟨art21p2Item4, .relatedProvision, "第（四）项未指明会计报表重要事项其他不实内容。"⟩]
+     conclusion := "第21条第2款逐项列举四项报告禁止行为：明知重要事项抵触国家规定而不予指明、明知直接损害报告使用人或利害关系人利益而隐瞒或不实报告、明知将导致重大误解而不予指明、明知会计报表重要事项有其他不实内容而不予指明。"
+     scopeNote := "仅核对四项列明行为与出具报告时状态；不判断明知要件程度、重要性水平或个案责任。"
+     externalFacts := ["是否执行审计业务并出具报告，以及四项列明行为是否分别成立。"] },
+   reportProhibitedFour⟩
+
+/-- 第21条第2款四项禁止行为逐项核验的充要条件。防误报；不作为缺陷入库；待法学复核。 -/
+theorem report_prohibition_four_iff (f : ReportProhibitionFacts) :
+    reportProhibitedFour f = .established ↔
+      f.issuingReport = .established ∧
+        (f.item1 = .established ∨ f.item2 = .established ∨
+         f.item3 = .established ∨ f.item4 = .established) := by
+  simp [reportProhibitedFour, FactStatus.all, FactStatus.and_eq_established_iff,
+    factStatus_or_eq_established_iff]
 
 /-- 第21条第3款的同案事实输入；“应当知道”按执业准则、规则由外部核定。 -/
 @[legal_model] structure ClientActCase where
@@ -312,6 +419,38 @@ theorem partnership_liability_iff (p m s j : FactStatus) :
   provision := ⟨.registered "cn_05_017", "2014-08-31", 25, "1"⟩
   quotation := "设立会计师事务所，由省、自治区、直辖市人民政府财政部门批准。"
 
+@[legal_source] def art25p2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_017", "2014-08-31", 25, "2"⟩
+  quotation := "申请设立会计师事务所，申请者应当向审批机关报送下列文件： （一）申请书； （二）会计师事务所的名称、组织机构和业务场所； （三）会计师事务所章 程，有合伙协议的并应报送合伙协议； （四）注册会计师名单、简历及有关证明文件； （五）会计师事务所主要负责人、合伙人的姓名、简历及有关证明文件； （六）负有限责任的会计师事务所的出资证明； （七）审批机关要求的其他文件。"
+
+@[legal_source] def art25p2Item1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_017", "2014-08-31", 25, "2.1"⟩
+  quotation := "（一）申请书；"
+
+@[legal_source] def art25p2Item2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_017", "2014-08-31", 25, "2.2"⟩
+  quotation := "（二）会计师事务所的名称、组织机构和业务场所；"
+
+@[legal_source] def art25p2Item3 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_017", "2014-08-31", 25, "2.3"⟩
+  quotation := "（三）会计师事务所章 程，有合伙协议的并应报送合伙协议；"
+
+@[legal_source] def art25p2Item4 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_017", "2014-08-31", 25, "2.4"⟩
+  quotation := "（四）注册会计师名单、简历及有关证明文件；"
+
+@[legal_source] def art25p2Item5 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_017", "2014-08-31", 25, "2.5"⟩
+  quotation := "（五）会计师事务所主要负责人、合伙人的姓名、简历及有关证明文件；"
+
+@[legal_source] def art25p2Item6 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_017", "2014-08-31", 25, "2.6"⟩
+  quotation := "（六）负有限责任的会计师事务所的出资证明；"
+
+@[legal_source] def art25p2Item7 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_017", "2014-08-31", 25, "2.7"⟩
+  quotation := "（七）审批机关要求的其他文件。"
+
 @[legal_model] def establishmentApproval
     (provincialFinanceDept approval : FactStatus) : FactStatus :=
   provincialFinanceDept.and approval
@@ -320,7 +459,7 @@ theorem partnership_liability_iff (p m s j : FactStatus) :
   ⟨{ source := art25
      methods := [.literal]
      conclusion := "设立会计师事务所须由省级人民政府财政部门批准；机关类别与批准事实须分别核定。"
-     scopeNote := "不判断第25条第2款报送文件清单（本镜像仅载引导句），不判断实际是否批准。"
+     scopeNote := "不判断第25条第2款报送文件是否齐备（由 filingDocumentsBinding 显式核验），不判断实际是否批准。"
      externalFacts := ["审批机关是否为省、自治区、直辖市人民政府财政部门，以及是否作出批准。"] },
    establishmentApproval⟩
 
@@ -329,6 +468,56 @@ theorem establishment_approval_iff (a p : FactStatus) :
     art25Binding.expected a p = .established ↔
       a = .established ∧ p = .established := by
   simp [art25Binding, establishmentApproval, FactStatus.and_eq_established_iff]
+
+/-- 第25条第2款申请设立会计师事务所应报送的七项文件材料逐项事实。 -/
+@[legal_model] structure FilingDocumentsFacts where
+  /-- 第（一）项：申请书。 -/
+  document1 : FactStatus
+  /-- 第（二）项：名称、组织机构和业务场所。 -/
+  document2 : FactStatus
+  /-- 第（三）项：章程，有合伙协议的并应报送合伙协议。 -/
+  document3 : FactStatus
+  /-- 第（四）项：注册会计师名单、简历及有关证明文件。 -/
+  document4 : FactStatus
+  /-- 第（五）项：主要负责人、合伙人姓名、简历及有关证明文件。 -/
+  document5 : FactStatus
+  /-- 第（六）项：负有限责任的会计师事务所出资证明。 -/
+  document6 : FactStatus
+  /-- 第（七）项：审批机关要求的其他文件。 -/
+  document7 : FactStatus
+
+/-- 第25条第2款七项申请文件全部齐备。 -/
+@[legal_model] def filingDocumentsComplete (f : FilingDocumentsFacts) : FactStatus :=
+  FactStatus.all
+    [f.document1, f.document2, f.document3, f.document4,
+     f.document5, f.document6, f.document7]
+
+@[legal_model] def filingDocumentsBinding :
+    LegalModel (FilingDocumentsFacts → FactStatus) :=
+  ⟨{ source := art25p2
+     methods := [.literal]
+     supporting := [⟨art25p2Item1, .relatedProvision, "第（一）项申请书。"⟩,
+       ⟨art25p2Item2, .relatedProvision, "第（二）项名称、组织机构和业务场所。"⟩,
+       ⟨art25p2Item3, .relatedProvision, "第（三）项章程及有合伙协议时的合伙协议。"⟩,
+       ⟨art25p2Item4, .relatedProvision, "第（四）项注册会计师名单、简历及证明文件。"⟩,
+       ⟨art25p2Item5, .relatedProvision, "第（五）项主要负责人、合伙人姓名简历及证明文件。"⟩,
+       ⟨art25p2Item6, .relatedProvision, "第（六）项有限责任会计师事务所出资证明。"⟩,
+       ⟨art25p2Item7, .relatedProvision, "第（七）项审批机关要求的其他文件。"⟩]
+     conclusion := "申请设立会计师事务所须向审批机关报送七项文件材料：申请书；名称、组织机构和业务场所；章程及有合伙协议时的合伙协议；注册会计师名单、简历及证明文件；主要负责人、合伙人姓名、简历及证明文件；有限责任所出资证明；审批机关要求的其他文件。"
+     scopeNote := "仅核对七项列明文件材料是否齐备；具体材料形式、内容真实性及审批机关其他要求由外部核定。"
+     externalFacts := ["申请者是否报送七项列明文件材料及各项是否齐备。"] },
+   filingDocumentsComplete⟩
+
+/-- 第25条第2款七项申请文件齐备的充要条件。防误报；不作为缺陷入库；待法学复核。 -/
+theorem filing_documents_iff (f : FilingDocumentsFacts) :
+    filingDocumentsComplete f = .established ↔
+      f.document1 = .established ∧ f.document2 = .established ∧
+      f.document3 = .established ∧ f.document4 = .established ∧
+      f.document5 = .established ∧ f.document6 = .established ∧
+      f.document7 = .established := by
+  unfold filingDocumentsComplete
+  rw [FactStatus.all_eq_established_iff]
+  simp [List.mem_cons, forall_eq_or_imp, forall_eq]
 
 /-! ## 第26条：三十日审批、备案与重新审查程序候选 -/
 
