@@ -204,7 +204,7 @@ example :
   collegePlusMajor.and passedCountyPlusExam
 
 /-- 第14条第2款第2句：特例路径的文义独立读法（读法 A）。
-解释口径：在明列特殊地区（`inSpecialArea` 为 `some _`）且经省级有关部门批准，
+解释口径：经核定属于明列特殊地区（`area` 为 `some _`）且经省级有关部门批准，
 具有中专有关专业学历或者其他相应专业技术水平即可聘用，条文未重复要求通过县级以上考核。 -/
 @[legal_model] def specialAreaHireLiteral
     (area : Option SpecialArea) (provincialApproval secondaryVocationalMajor otherEquivalentSkill : FactStatus) :
@@ -260,7 +260,7 @@ theorem hire_eligibility_dual_iff
     simp [hireEligibilityDual, generalHireEligible, specialAreaHireLiteral, specialAreaHireWithExam,
       fact_or_eq_established_iff, FactStatus.and_eq_established_iff, and_assoc]
 
-/-- 非特殊地区时，两种读法完全一致，且均退化为一般路径（即使有省级批准与中专学历亦不能触发例外）。 -/
+/-- 经核定不属于三类特殊地区时，两种读法完全一致，且均退化为一般路径（即使有省级批准与中专学历亦不能触发例外）。 -/
 theorem non_special_area_readings_agree (col exam appr sec oth : FactStatus) :
     hireEligibilityDual col exam none appr sec oth =
       (generalHireEligible col exam, generalHireEligible col exam) := by
@@ -273,7 +273,7 @@ theorem special_area_exam_waiver_divergence (a : SpecialArea) :
       (.established, .negated) := by
   cases a <;> decide
 
--- 回归：缺省级批准时特例路径被否定；考核状态未定时两读法亦出现分歧（established vs undetermined）。
+-- 回归：已确认未获省级批准时特例路径被否定；考核状态未定时两读法亦出现分歧（established vs undetermined）。
 example :
     hireEligibilityDual .negated .established (some .ethnicTownship) .negated .established .negated =
       (.negated, .negated) ∧
