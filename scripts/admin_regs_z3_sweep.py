@@ -77,6 +77,7 @@ OUT_DIR = ROOT / "results" / "admin_regs_z3"
 OUT_JSON = OUT_DIR / "z3_findings.json"
 OUT_CSV = OUT_DIR / "z3_findings.csv"
 OUT_REPORT = ROOT / "reports" / "admin_regs_z3_audit.md"
+BATCH_SUMMARY_PATH = ROOT / "results" / "admin_regs" / "summary.json"
 
 EXPECTED_LIVE_ADMIN_REGS = 584
 DIRECT_LITIGATION_FLOOR_DAYS = 180  # Conservative lower bound for statutory 6 months
@@ -2148,34 +2149,45 @@ def _check_finding_sources(findings: list[dict[str, Any]]) -> list[str]:
     return errors
 
 
-_BATCH_SCAN_COUNTS = {
-    "articles_scanned": "total_articles_scanned",
-    "paragraphs_scanned": "total_paragraphs_scanned",
-    "unnumbered_admin_regs_scanned": "unnumbered_admin_regs_scanned",
-    "unnumbered_lines_scanned": "unnumbered_text_lines_scanned",
-}
+def _check_input_statistics(summary: dict[str, Any]) -> list[str]:
+    """Cross-check scan counts against the same-edition committed batch audit.
 
-
-def _check_scan_counts(summary: dict[str, Any]) -> list[str]:
-    """Compare scan denominators with the committed same-edition batch audit."""
-    path = arba.OUT_RESULTS_DIR / "summary.json"
-    name = "results/admin_regs/summary.json"
+    Both generators count numbered articles/paragraphs separately from unnumbered
+    body lines. This checks their agreement, not a fresh parse of the mirror.
+    """
+    source = str(BATCH_SUMMARY_PATH)
     try:
-        batch = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=z3s._unique_json_object)
-    except (OSError, UnicodeDecodeError, ValueError, RecursionError) as exc:
-        return [f"Cannot validate scan counts against {name}: {exc}"]
+        batch = json.loads(
+            BATCH_SUMMARY_PATH.read_text(encoding="utf-8"),
+            object_pairs_hook=z3s._unique_json_object,
+        )
+    except (OSError, ValueError, RecursionError) as exc:
+        return [f"Invalid admin-reg batch summary {source}: {exc}"]
     if not isinstance(batch, dict):
-        return [f"Cannot validate scan counts against {name}: expected a JSON object"]
+        return [f"Invalid admin-reg batch summary {source}: expected a JSON object"]
+
+    errors: list[str] = []
     for field, expected in (("as_of", AS_OF_DATE), ("pinned_mirror_commit", PINNED_COMMIT)):
         if batch.get(field) != expected:
-            return [f"Cannot validate scan counts against {name}: {field} must equal {expected!r}"]
-    errors = []
-    for field, source in _BATCH_SCAN_COUNTS.items():
-        count = batch.get(source)
-        if type(count) is not int or count < 0:
-            errors.append(f"Cannot validate summary.{field}: {name} {source} must be a non-negative integer")
-        elif type(summary.get(field)) is not int or summary[field] != count:
-            errors.append(f"summary.{field} must equal {count} from {name} {source}")
+            errors.append(f"{source}.{field} must equal {expected!r}, got {batch.get(field)!r}")
+    if errors:
+        return errors
+
+    for field, batch_field in (
+        ("live_admin_regs_scanned", "live_admin_regs_scanned"),
+        ("articles_scanned", "total_articles_scanned"),
+        ("paragraphs_scanned", "total_paragraphs_scanned"),
+        ("unnumbered_admin_regs_scanned", "unnumbered_admin_regs_scanned"),
+        ("unnumbered_lines_scanned", "unnumbered_text_lines_scanned"),
+    ):
+        actual, expected = summary.get(field), batch.get(batch_field)
+        valid_expected = type(expected) is int and expected >= 0
+        if not valid_expected:
+            errors.append(f"{source}.{batch_field} must be a non-negative integer, got {expected!r}")
+        if type(actual) is not int or actual < 0:
+            errors.append(f"summary.{field} must be a non-negative integer, got {actual!r}")
+        elif valid_expected and actual != expected:
+            errors.append(f"summary.{field} must equal {expected} from {source}.{batch_field}, got {actual}")
     return errors
 
 
@@ -2213,7 +2225,8 @@ def check_committed_outputs() -> list[str]:
     ):
         if summary.get(field) != expected:
             errors.append(f"summary.{field} must equal {expected!r}, got {summary.get(field)!r}")
-    errors.extend(_check_scan_counts(summary))
+
+    errors.extend(_check_input_statistics(summary))
 
     if type(summary.get("total_findings")) is not int or summary["total_findings"] != len(findings):
         errors.append(f"summary.total_findings must equal {len(findings)}")
