@@ -299,6 +299,20 @@ class IntegrationTests(unittest.TestCase):
         self.assertNotIn(b"\r", questions)
         self.assertFalse(questions.startswith(b"\xef\xbb\xbf"))
 
+    def test_legacy_workspace_receives_only_archive_material(self):
+        build, data = self.workbench_fixture(archive=True)
+        decorated = proof.attach(data, proof.Evidence(None))
+        decorated["proofReview"] = proof.SCHEMA
+        with patch.object(build, "PROOF_REVIEW_SCHEMA", None, create=True), \
+                patch.object(build, "render_outputs", return_value=[]) as render:
+            adapter.workspace(self.root, decorated, None, True)
+            render.assert_called_once_with(self.root, data, destination=None)
+        with patch.object(build, "PROOF_REVIEW_SCHEMA", proof.SCHEMA, create=True), \
+                patch.object(build, "render_outputs", return_value=[]) as render:
+            adapter.workspace(self.root, decorated, None, True)
+            render.assert_called_once_with(self.root, decorated, destination=None)
+        self.assertIn("proofReview", decorated)
+
     def test_workspace_absent_does_not_import_or_write(self):
         importer = builtins.__import__
         def guarded(name, *args, **kwargs):

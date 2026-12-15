@@ -1,8 +1,4 @@
-"""Pinned #1924/#1918 integration for the standalone proof-version core.
-
-This file is intentionally absent from the bare-main patch. It calls predecessor
-codecs and projections; it neither vendors them nor changes their interfaces.
-"""
+"""Bind review questions to compiled declarations and checked corpus editions."""
 from __future__ import annotations
 
 from collections import defaultdict
@@ -146,6 +142,12 @@ def workspace(root, data, destination, check):
         return
     import build_cross_review
     from generation.site_output import write_if_changed
+    # Earlier workspaces compare entire packets with immutable archives.
+    # A proof decoration there would wrongly retire an unchanged batch.
+    import review_proof_version as proof
+    if "proofReview" in data and getattr(build_cross_review, "PROOF_REVIEW_SCHEMA", None) != proof.SCHEMA:
+        data = proof.attach(data)
+        data.pop("proofReview", None)
     # Consume the lazy renderer even for checks. Finish validation before any
     # workspace output is written; use the current generator's exact paths.
     outputs = list(build_cross_review.render_outputs(root, data, destination=destination))

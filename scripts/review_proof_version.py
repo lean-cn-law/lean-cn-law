@@ -1,7 +1,7 @@
 """Per-question versions over supplied compiled graphs, with checkout validation.
 
 The bare-main core depends only on main's impact codec. Optional binding support
-is supplied by review_proof_bindings in the separate integration patch. A source
+is supplied by review_proof_bindings for compiled binding snapshots. A source
 commit validates an input; it never enters a per-question evidence digest.
 """
 from __future__ import annotations
@@ -399,7 +399,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=review.ROOT)
     parser.add_argument("--output", "-o", type=Path, required=True)
-    parser.add_argument("--bindings", action="store_true", help="requires the separate pinned binding integration")
+    parser.add_argument("--bindings", action="store_true", help="include registered bindings and verified source witnesses")
     examples = parser.add_mutually_exclusive_group()
     examples.add_argument("--bound-sample", action="store_const", const="bound", dest="sample",
                           help="compile a theorem directly using a registered Civil Code binding")
