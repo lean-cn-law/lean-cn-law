@@ -151,21 +151,23 @@ theorem term_change_only (r : FactStatus) :
   provision := ⟨.registered "cn_04_013", "2024-05-01", 24, "2"⟩
   quotation := "国家秘密的保密期限已满的，自行解密。在保密期限内因保密事项范围调整不再作为国家秘密，或者公开后不会损害国家安全和利益，不需要继续保密的，应当及时解密；需要延长保密期限的，应当在原保密期限届满前重新确定密级、保密期限和知悉范围。提前解密或者延长保密期限的，由原定密机关、单位决定，也可以由其上级机关决定。"
 
-/-- 对需要延长的事项，检查决定主体与三项重定。比较最后完成时点与原届满时点。 -/
-@[legal_model] def extension (original superior grade term scope : FactStatus)
+/-- 对需要延长的事项，按职权角色检查决定主体与三项重定。比较最后完成时点与原届满时点。 -/
+@[legal_model] def extension (responsible superior grade term scope : FactStatus)
     (completion : Option Ordering) : FactStatus :=
   let timely : FactStatus := match completion with
     | none => .undetermined
     | some ord => .ofBool (ord == .lt)
-  (original.or superior).and (grade.and (term.and (scope.and timely)))
+  (responsible.or superior).and (grade.and (term.and (scope.and timely)))
 
 @[legal_model] def extensionReading : LegalModel
     (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → Option Ordering → FactStatus) :=
-  ⟨{ source := expiry, methods := [.literal]
-     conclusion := "原定密机关、单位或其上级机关决定，密级、期限、知悉范围均须在原期限届满前重新确定。"
-     scopeNote := "只检查延长时的上述要件，不判定是否有延长需要、另行报批或通知是否完成。"
-     assumptions := ["lt、eq、gt 分别表示早于、恰逢、晚于原届满时点，none 为时序未知。"]
-     externalFacts := ["决定主体身份、三项重定事实及完成时序。"] }, extension⟩
+  ⟨{ source := expiry, methods := [.literal, .systematic]
+     conclusion := "由依法负责的机关、单位或有权的上级机关决定，密级、期限、知悉范围均须在原期限届满前重新确定。"
+     scopeNote := "只检查上述要件，不推断机构沿革、延长需要、报批或通知。"
+     assumptions := ["responsible 通常指原定密机关、单位。适用《中华人民共和国保守国家秘密法实施条例》第23条（2024年9月1日起施行）时，原机关、单位被撤销、合并或分立的，由承担其职能的机关、单位负责。没有相应机关、单位的，由其上级机关、单位或者同级保密行政管理部门指定的机关、单位负责。",
+       "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2024/art_8f6dddff03bf45eb907697833dab7eb9.html",
+       "lt、eq、gt 分别表示早于、恰逢、晚于原届满时点，none 为时序未知。"]
+     externalFacts := ["先依法核定决定者是否承担上述职责（responsible）及是否为第24条有权决定的上级机关（superior），按角色分别填报，未核定填待定。", "三项重定事实及完成时序。"] }, extension⟩
 
 theorem extension_iff (o u g t s : FactStatus) (c : Option Ordering) :
     extension o u g t s c = .established ↔
@@ -186,6 +188,27 @@ example :
     extension .established .negated .established .established .negated (some .lt) = .negated ∧
     extension .established .negated .established .established .established none = .undetermined := by
   decide
+
+/-- 三项均及时重定且已排除上级机关路径时，结果完整保留负责主体资格的三值。 -/
+theorem extension_responsible_status (r : FactStatus) :
+    extension r .negated .established .established .established (some .lt) = r := by
+  cases r <;> decide
+
+-- 原单位撤销，非上级的新单位已依法承接职能（无承接者时依法获指定亦同）。
+example : extension .established .negated .established .established
+    .established (some .lt) = .established := by decide
+
+-- 尚未核定承接或指定资格。
+example : extension .undetermined .negated .established .established
+    .established (some .lt) = .undetermined := by decide
+
+-- 无关第三人，两项资格均已排除。
+example : extension .negated .negated .established .established
+    .established (some .lt) = .negated := by decide
+
+-- 主体待核也不能推翻已知的逾时事实。
+example : extension .undetermined .negated .established .established
+    .established (some .eq) = .negated := by decide
 
 /-! ## 第24条与配套规章的衔接
 旧体检只观察法律字面是否列出日期、条件。本节计算规章明列的触发事实。
