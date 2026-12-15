@@ -367,14 +367,14 @@ theorem rescueExamples :
   [literalPersonGapCandidate, purposivePersonMeasureCandidate]
 
 @[legal_model] def rescueCandidateBinding :
-    LegalModel (List (Interpretation.Candidate RescueCase)) :=
+    LegalModel (Unit → List (Interpretation.Candidate RescueCase)) :=
   ⟨{ source := art77p2, methods := [.literal, .systematic, .purposive]
      supporting := [⟨art77p1, .relatedProvision, "第一款义务主体明确包括遇险人员。"⟩,
        ⟨art66, .relatedProvision, "遇险人员享有生命救助权，涉及人身措施更须明确授权依据。"⟩]
      conclusion := "第77条第二款强制措施对象未列人员，与第一款遇险人员义务不匹配；是否可对人员采取必要救助措施存在解释空白，候选均未获有权确认。"
      scopeNote := "候选全部 unverified，不进入现行规则集；不擅自认定立法缺陷、解释空白或有意留白。"
      externalFacts := ["其他法律、行政法规、国际条约或有权解释是否授权对人员采取措施，均未在本模块内核定。"] },
-   rescueCandidates⟩
+   fun _ => rescueCandidates⟩
 
 /-- 防误报；不作为缺陷入库；待法学复核。
 两项候选解释均未进入现行规则集。 -/
