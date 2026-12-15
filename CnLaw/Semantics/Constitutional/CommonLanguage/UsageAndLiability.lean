@@ -269,14 +269,14 @@ theorem variantPermitted_iff (a b c d e f : FactStatus) :
 
 /-! ## 第二十九条：第二十一条第二款人员的特别处理 -/
 
-/-- 第一款事实成立时，有关单位负有批评教育、责令改正的义务。 -/
-@[legal_model] def art29CorrectiveDuty (art21SecondPersonnel chapter2Violation : FactStatus) : FactStatus :=
-  art21SecondPersonnel.and chapter2Violation
+/-- 第二十一条第二款人员用语违反第二章时，有关单位负有批评教育、责令改正的义务。 -/
+@[legal_model] def art29CorrectiveDuty (art21SecondPersonnel speechViolation : FactStatus) : FactStatus :=
+  art21SecondPersonnel.and speechViolation
 
 /-- 拒不改正后，由有关单位作出处理。 -/
-@[legal_model] def art29Disposition (art21SecondPersonnel chapter2Violation refusesCorrection : FactStatus) :
+@[legal_model] def art29Disposition (art21SecondPersonnel speechViolation refusesUnitOrder : FactStatus) :
     FactStatus :=
-  art29CorrectiveDuty art21SecondPersonnel chapter2Violation |>.and refusesCorrection
+  art29CorrectiveDuty art21SecondPersonnel speechViolation |>.and refusesUnitOrder
 
 @[legal_source] def art29 : LawSource.SourceText where
   provision := ⟨.registered "cn_02_036", "2026-01-01", 29, "1"⟩
@@ -290,7 +290,7 @@ theorem variantPermitted_iff (a b c d e f : FactStatus) :
       conclusion := "主体限于第二十一条第二款人员；用语违反第二章时有关单位先批评教育、责令改正，拒不改正再作出处理。"
       scopeNote := "「由有关单位作出处理」的具体内容制定法未列明，本模块只判断处理阶段是否触发；不推断处理种类。"
       supporting := [⟨art15, .relatedProvision, "第二章第十五条义务示例。"⟩]
-      externalFacts := ["是否属于第二十一条第二款人员、用语是否违反第二章、是否拒不改正。"] }
+      externalFacts := ["是否属于第二十一条第二款人员、用语是否违反第二章、经有关单位责令改正后是否拒不改正。"] }
     (art29CorrectiveDuty, art29Disposition)
 
 theorem art29Disposition_iff (p v r : FactStatus) :
@@ -304,9 +304,9 @@ theorem art29Disposition_iff (p v r : FactStatus) :
 
 /-- 拒不改正且无其他法律、行政法规另有规定时，警告或者通报批评与处分成立；
     有其他规定则本法罚则不确定，交由该规定判断。 -/
-@[legal_model] def art30Sanction (violation refuses otherProvision : FactStatus) : FactStatus :=
+@[legal_model] def art30Sanction (violation refusesDepartmentOrder otherProvision : FactStatus) : FactStatus :=
   match otherProvision with
-  | .negated => violation.and refuses
+  | .negated => violation.and refusesDepartmentOrder
   | _ => .undetermined
 
 @[legal_source] def art30 : LawSource.SourceText where
@@ -321,7 +321,7 @@ theorem art29Disposition_iff (p v r : FactStatus) :
       conclusion := "违反第二章先责令改正；拒不改正才进入警告或者通报批评与处分档次；法律、行政法规另有规定的从其规定。"
       scopeNote := "警告与通报批评为择一而非并罚；处分对象须为直接负责的主管人员和其他直接责任人员，其认定属外部事实；部门按职责分工属外部核定事实；不处理第二十九条竞合。"
       assumptions := ["「另有规定」成立时本条罚则结果保留未定，不推定为零处罚。"]
-      externalFacts := ["违反第二章的事实、是否拒不改正、有无其他法律或行政法规另有规定及其内容、相关机关职责、直接负责的主管人员和其他直接责任人员的认定。"] }
+      externalFacts := ["违反第二章的事实、经有关主管部门责令改正后是否拒不改正、有无其他法律或行政法规另有规定及其内容、相关机关职责、直接负责的主管人员和其他直接责任人员的认定。"] }
     (art30CorrectiveOrder, art30Sanction)
 
 theorem art30Sanction_iff (v r o : FactStatus) :
@@ -385,39 +385,49 @@ theorem art31PublicSecurity_iff (i o : FactStatus) :
 可接受读法，用多解释内核如实证明分歧，不擅自选定优先规则。
 -/
 
-/-- 竞合事实：第二十一条第二款人员、违反第二章、拒不改正及是否另有规定。 -/
+/-- 分别核定用语违规与一般第二章违规。各拒改事实均指相应主体责令改正后拒不改正；
+    已知尚未发出该命令时为否定，是否发出及拒改均未查清时为未定。 -/
 @[legal_model] structure ConcurrenceCase where
   art21SecondPersonnel : FactStatus
+  speechViolation : FactStatus
   chapter2Violation : FactStatus
-  refusesCorrection : FactStatus
+  refusesUnitOrder : FactStatus
+  refusesDepartmentOrder : FactStatus
   otherLawProvides : FactStatus
 
-/-- 解释比较域：锁定三类核心事实成立，使两种读法在同一事实比较。 -/
-@[legal_auxiliary "仅用于竞合解释比较的域谓词：锁定第二十一条第二款人员、违反第二章与拒不改正，非实质法律规则"]
-private def concurrenceDomain (c : ConcurrenceCase) : Prop :=
-  c.art21SecondPersonnel = .established ∧ c.chapter2Violation = .established ∧
-  c.refusesCorrection = .established
+/-- 有关单位的处理阶段只取本单位责令改正后的拒改事实。 -/
+@[legal_model] def art29InCase (c : ConcurrenceCase) : FactStatus :=
+  art29Disposition c.art21SecondPersonnel c.speechViolation c.refusesUnitOrder
 
-/-- 读法一（特别法优先）：第二十九条人员排除第三十条罚则。 -/
+@[legal_model] def art29InCaseBinding : LegalModel (ConcurrenceCase → FactStatus) :=
+  ⟨art29Binding.reading, art29InCase⟩
+
+@[legal_auxiliary "仅用于比较两种解释：同一人员用语违规且对单位和主管部门的命令均拒不改正"]
+private def concurrenceDomain (c : ConcurrenceCase) : Prop :=
+  c.art21SecondPersonnel = .established ∧ c.speechViolation = .established ∧
+  c.chapter2Violation = .established ∧ c.refusesUnitOrder = .established ∧
+  c.refusesDepartmentOrder = .established
+
+/-- 读法一（特别法优先）：按第二十九条的人员与用语范围排除一般罚则。 -/
 @[legal_model] def art30UnderLexSpecialis (c : ConcurrenceCase) : FactStatus :=
-  match c.art21SecondPersonnel with
+  match art29CorrectiveDuty c.art21SecondPersonnel c.speechViolation with
   | .established => .negated
-  | .negated => art30Sanction c.chapter2Violation c.refusesCorrection c.otherLawProvides
+  | .negated => art30Sanction c.chapter2Violation c.refusesDepartmentOrder c.otherLawProvides
   | .undetermined => .undetermined
 
-/-- 读法二（并行适用）：单位内部处理与第三十条行政罚则各依其构成要件并用。 -/
+/-- 读法二（并行适用）：主管部门按职责责令改正后的拒改独立核定。 -/
 @[legal_model] def art30UnderCumulative (c : ConcurrenceCase) : FactStatus :=
-  art30Sanction c.chapter2Violation c.refusesCorrection c.otherLawProvides
+  art30Sanction c.chapter2Violation c.refusesDepartmentOrder c.otherLawProvides
 
 @[legal_model] def lexSpecialisBinding : LegalModel (ConcurrenceCase → FactStatus) :=
   LegalModel.mk
     { source := art29
       methods := [.systematic]
       supporting := [⟨art30, .relatedProvision, "第三十条一般罚则与末句另有规定。"⟩]
-      conclusion := "第二十九条是第二十一条第二款人员的特别处理，排斥第三十条对该类人员的行政罚则。"
+      conclusion := "第二十九条是第二十一条第二款人员用语违反第二章时的特别处理，依此读法排斥第三十条对该行为的行政罚则。"
       scopeNote := "仅为可接受候选读法，未获有权确认；是否采纳须法学复核。"
       assumptions := ["特别法优先作为体系解释方法，制定法未明文规定优先顺序。"]
-      externalFacts := ["主体身份、竞合事实及有无认可特别法优先的规范依据。"] }
+      externalFacts := ["主体身份、用语违规、一般第二章违规、有关单位和主管部门各自责令改正后的拒改事实、另有规定及有无认可特别法优先的规范依据。"] }
     art30UnderLexSpecialis
 
 @[legal_model] def cumulativeBinding : LegalModel (ConcurrenceCase → FactStatus) :=
@@ -428,7 +438,7 @@ private def concurrenceDomain (c : ConcurrenceCase) : Prop :=
       conclusion := "第二十九条与第三十条构成要件分别成立时可并用，单位处理不吸收行政罚则。"
       scopeNote := "仅为可接受候选读法，未获有权确认；是否采纳须法学复核。"
       assumptions := ["竞合时各条依自身构成要件判断，制定法未规定排斥。"]
-      externalFacts := ["主体身份、竞合事实及有无排斥并用的规范依据。"] }
+      externalFacts := ["主体身份、用语违规、一般第二章违规、有关单位和主管部门各自责令改正后的拒改事实、另有规定及有无排斥并用的规范依据。"] }
     art30UnderCumulative
 
 @[legal_model] private def lexSpecialisCandidate : CnLaw.Interpretation.Candidate ConcurrenceCase :=
@@ -466,12 +476,12 @@ private def concurrenceDomain (c : ConcurrenceCase) : Prop :=
 theorem art29_30_concurrence_disagreement :
     CnLaw.Interpretation.DisagreeOn concurrenceDomain
       lexSpecialisCandidate.holds cumulativeCandidate.holds := by
-  refine ⟨⟨.established, .established, .established, .negated⟩, ?_, ?_⟩
+  refine ⟨⟨.established, .established, .established, .established, .established, .negated⟩, ?_, ?_⟩
   · simp [concurrenceDomain]
   · right
     constructor
     · simp [cumulativeCandidate, art30UnderCumulative, art30Sanction, FactStatus.and]
-    · simp [lexSpecialisCandidate, art30UnderLexSpecialis]
+    · simp [lexSpecialisCandidate, art30UnderLexSpecialis, art29CorrectiveDuty, FactStatus.and]
 
 theorem both_readings_current :
     lexSpecialisCandidate.isCurrent = true ∧ cumulativeCandidate.isCurrent = true := by
@@ -480,19 +490,44 @@ theorem both_readings_current :
     CnLaw.Interpretation.CandidateStatus.inCurrentRuleSet]
 
 /-- 两种读法均进入现行规则集且适用同一事实，故该事实没有唯一的第三十条结论。 -/
-theorem no_unique_art30_conclusion :
+theorem no_unique_art30_conclusion (outcome : Prop) :
     ¬ CnLaw.Interpretation.ConclusionAt
         [lexSpecialisCandidate, cumulativeCandidate]
-        20260101 ⟨.established, .established, .established, .negated⟩
-        (art30Sanction .established .established .negated = .established) := by
+        20260101 ⟨.established, .established, .established, .established, .established, .negated⟩
+        outcome := by
   intro h
-  have helig : lexSpecialisCandidate.eligibleAt 20260101
-      (⟨.established, .established, .established, .negated⟩ : ConcurrenceCase) := by
+  have hs := h.2 lexSpecialisCandidate (by simp) (by
     simp [CnLaw.Interpretation.Candidate.eligibleAt, CnLaw.Interpretation.Candidate.isCurrent,
       CnLaw.Interpretation.CandidateStatus.inCurrentRuleSet, lexSpecialisCandidate,
-      concurrenceDomain, CnLaw.Interpretation.AuthorityBasis.activeOn]
-  have hg := h.2 lexSpecialisCandidate (by simp) helig
-  simp [lexSpecialisCandidate, art30UnderLexSpecialis, art30Sanction, FactStatus.and] at hg
+      concurrenceDomain, CnLaw.Interpretation.AuthorityBasis.activeOn])
+  have hc := h.2 cumulativeCandidate (by simp) (by
+    simp [CnLaw.Interpretation.Candidate.eligibleAt, CnLaw.Interpretation.Candidate.isCurrent,
+      CnLaw.Interpretation.CandidateStatus.inCurrentRuleSet, cumulativeCandidate,
+      concurrenceDomain, CnLaw.Interpretation.AuthorityBasis.activeOn])
+  have contra := hs.mpr (hc.mp (by rfl))
+  simp [lexSpecialisCandidate, art30UnderLexSpecialis, art29CorrectiveDuty, FactStatus.and] at contra
+
+/-- 身份及两项违规成立、无另有规定时，并行读法的两项结果逐一保留各自拒改的三值状态。 -/
+theorem art29_30_independent_refusals (u d : FactStatus) :
+    let c : ConcurrenceCase := ⟨.established, .established, .established, u, d, .negated⟩
+    art29InCase c = u ∧ art30UnderCumulative c = d := by
+  cases u <;> cases d <;> decide
+
+/-- 教师仅拒学校要求，主管部门尚未责令改正。 -/
+example :
+    let c : ConcurrenceCase := ⟨.established, .established, .established, .established, .negated, .negated⟩
+    art29InCase c = .established ∧ art30UnderCumulative c = .negated := by decide
+
+/-- 仅拒主管部门命令。 -/
+example :
+    let c : ConcurrenceCase := ⟨.established, .established, .established, .negated, .established, .negated⟩
+    art29InCase c = .negated ∧ art30UnderCumulative c = .established := by decide
+
+/-- 非用语的第二章违规不因人员身份而排除第三十条。 -/
+example :
+    let c : ConcurrenceCase := ⟨.established, .negated, .established, .undetermined, .established, .negated⟩
+    art29InCase c = .negated ∧ art30UnderLexSpecialis c = .established ∧
+      art30UnderCumulative c = .established := by decide
 
 /-! ## 合成边界回归 -/
 
