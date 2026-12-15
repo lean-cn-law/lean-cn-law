@@ -9,8 +9,8 @@ import CnLaw.Kernel.Organization
 https://flk.npc.gov.cn/ ，核对日期 2026-12-15。
 
 本模块依次核验：
-- 第66条：海上遇险人员依法享有获得生命救助的权利；
-- 第72条第1款：海上遇险立即报告、不得瞒报谎报；
+- 第66条：海上遇险人员依法享有获得生命救助的权利，生命救助优先于环境和财产救助；
+- 第72条：海上遇险立即报告、不得瞒报谎报，误发遇险报警信号应报告并消除影响，其他单位、个人发现或获悉险情应立即报告；
 - 第74条第2款：船舶遇险时乘客服从船长指挥、配合应急措施；
 - 第75条：船舶、海上设施、航空器在不严重危及自身安全时尽力救助遇险人员；
 - 第76条第2、4款：参加搜救者服从现场指挥、报告搜救动态，未经同意不得退出；
@@ -42,11 +42,19 @@ theorem or_eq_established_iff (a b : FactStatus) :
 
 @[legal_source] def art66 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_005", "2021-09-01", 66, "1"⟩
-  quotation := "海上遇险人员依法享有获得生命救助的权利。"
+  quotation := "海上遇险人员依法享有获得生命救助的权利。生命救助优先于环境和财产救助。"
 
 @[legal_source] def art72p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_005", "2021-09-01", 72, "1"⟩
   quotation := "船舶、海上设施、航空器及人员在海上遇险的，应当立即报告海上搜救中心，不得瞒报、谎报海上险情。"
+
+@[legal_source] def art72p2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_04_005", "2021-09-01", 72, "2"⟩
+  quotation := "船舶、海上设施、航空器及人员误发遇险报警信号的，除立即向海上搜救中心报告外，还应当采取必要措施消除影响。"
+
+@[legal_source] def art72p3 : LawSource.SourceText where
+  provision := ⟨.registered "cn_04_005", "2021-09-01", 72, "3"⟩
+  quotation := "其他任何单位、个人发现或者获悉海上险情的，应当立即报告海上搜救中心。"
 
 @[legal_source] def art74p2 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_005", "2021-09-01", 74, "2"⟩
@@ -103,8 +111,8 @@ theorem or_eq_established_iff (a b : FactStatus) :
 
 @[legal_model] def rescueRightBinding : LegalModel (RescueCase → FactStatus) :=
   ⟨{ source := art66, methods := [.literal]
-     conclusion := "海上遇险人员依法享有获得生命救助的权利；主体为人员且处于海上遇险状态。"
-     scopeNote := "仅判断权利成立状态，不判断实际救助效果或请求权行使程序。"
+     conclusion := "海上遇险人员依法享有获得生命救助的权利；主体为人员且处于海上遇险状态。生命救助优先于环境和财产救助的原则另由 rescuePriority 建模。"
+     scopeNote := "仅判断生命救助权利成立状态，不判断实际救助效果或请求权行使程序；同条生命救助优先原则由独立函数建模。"
      externalFacts := ["是否属于海上遇险人员并处于遇险状态。"] },
    rescueRight⟩
 
@@ -115,7 +123,46 @@ theorem rescueRight_iff (c : RescueCase) :
   unfold rescueRight
   exact FactStatus.and_eq_established_iff _ _
 
-/-! ## 第72条第1款：立即报告与禁止瞒报谎报 -/
+/-- 第66条第二句生命救助优先原则核验输入。`lifeRescueDeferred` 表示发生冲突时
+未优先实施生命救助而让位于环境或财产救助。 -/
+@[legal_model] structure RescuePriorityCase where
+  lifeRescueNeed : FactStatus
+  environmentOrPropertyRescueNeed : FactStatus
+  lifeRescueDeferred : FactStatus
+
+@[legal_model] structure RescuePriorityOutcome where
+  lifeRescueDuty : FactStatus
+  environmentOrPropertyDuty : FactStatus
+  priorityConflict : FactStatus
+  priorityBreach : FactStatus
+
+@[legal_model] def rescuePriority (c : RescuePriorityCase) : RescuePriorityOutcome :=
+  let conflict :=
+    FactStatus.and c.lifeRescueNeed c.environmentOrPropertyRescueNeed
+  { lifeRescueDuty := c.lifeRescueNeed
+    environmentOrPropertyDuty := c.environmentOrPropertyRescueNeed
+    priorityConflict := conflict
+    priorityBreach := FactStatus.and conflict c.lifeRescueDeferred }
+
+@[legal_model] def rescuePriorityBinding : LegalModel (RescuePriorityCase → RescuePriorityOutcome) :=
+  ⟨{ source := art66, methods := [.literal]
+     conclusion := "生命救助优先于环境和财产救助；当生命救助与环境、财产救助需要并存时，将生命救助置于后位构成优先原则违反状态。"
+     scopeNote := "仅判断两项救助需要并存时的优先冲突及生命救助被后置状态，不判断具体救助资源配置、措施强度或实际效果。"
+     externalFacts := ["是否存在生命救助需要、是否存在环境或财产救助需要、生命救助是否被让位于环境或财产救助。"] },
+   rescuePriority⟩
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+生命救助与环境财产救助需要并存时优先冲突成立；冲突中生命救助被后置即优先原则违反状态成立。 -/
+theorem art66_priority_iff (c : RescuePriorityCase) :
+    ((rescuePriority c).priorityConflict = .established ↔
+      c.lifeRescueNeed = .established ∧ c.environmentOrPropertyRescueNeed = .established) ∧
+    ((rescuePriority c).priorityBreach = .established ↔
+      c.lifeRescueNeed = .established ∧ c.environmentOrPropertyRescueNeed = .established ∧
+        c.lifeRescueDeferred = .established) := by
+  unfold rescuePriority
+  simp [FactStatus.and_eq_established_iff, and_assoc]
+
+/-! ## 第72条：立即报告、禁止瞒报谎报、误发报警消除影响与其他主体报告 -/
 
 @[legal_model] structure Art72Outcome where
   reportDuty : FactStatus
@@ -148,6 +195,78 @@ theorem art72_reportBreach_iff (c : RescueCase) :
       c.distress = .established ∧ c.reportMade = .negated := by
   unfold art72Duty
   simp [FactStatus.and_eq_established_iff, not_eq_established_iff]
+
+/-- 第72条第2款误发遇险报警信号输入。 -/
+@[legal_model] structure FalseAlarmCase where
+  falseAlarmSignal : FactStatus
+  reportedToCenter : FactStatus
+  eliminationMeasures : FactStatus
+
+@[legal_model] structure FalseAlarmOutcome where
+  reportDuty : FactStatus
+  reportBreach : FactStatus
+  eliminationDuty : FactStatus
+  eliminationBreach : FactStatus
+
+@[legal_model] def falseAlarmDuties (c : FalseAlarmCase) : FalseAlarmOutcome :=
+  { reportDuty := c.falseAlarmSignal
+    reportBreach := FactStatus.and c.falseAlarmSignal (FactStatus.not c.reportedToCenter)
+    eliminationDuty := c.falseAlarmSignal
+    eliminationBreach :=
+      FactStatus.and c.falseAlarmSignal (FactStatus.not c.eliminationMeasures) }
+
+@[legal_model] def falseAlarmBinding : LegalModel (FalseAlarmCase → FalseAlarmOutcome) :=
+  ⟨{ source := art72p2, methods := [.literal]
+     conclusion := "误发遇险报警信号者除应立即向海上搜救中心报告外，还应采取必要措施消除影响。"
+     scopeNote := "仅判断误发报警后的立即报告与消除影响义务违反状态，不判断误发的过错或责任后果。"
+     externalFacts := ["是否误发遇险报警信号、是否立即报告、是否采取必要措施消除影响。"] },
+   falseAlarmDuties⟩
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+误发遇险报警信号时，立即报告与消除影响两项义务均被触发，任一未履行即对应违反状态。 -/
+theorem art72p2_iff (c : FalseAlarmCase) :
+    (falseAlarmDuties c).reportDuty = .established ↔
+      c.falseAlarmSignal = .established ∧
+    ((falseAlarmDuties c).reportBreach = .established ↔
+      c.falseAlarmSignal = .established ∧ c.reportedToCenter = .negated) ∧
+    ((falseAlarmDuties c).eliminationBreach = .established ↔
+      c.falseAlarmSignal = .established ∧ c.eliminationMeasures = .negated) := by
+  unfold falseAlarmDuties
+  simp [FactStatus.and_eq_established_iff, not_eq_established_iff]
+
+/-- 第72条第3款其他单位、个人发现或获悉海上险情的报告输入。 -/
+@[legal_model] structure BystanderDangerCase where
+  otherUnitOrIndividual : FactStatus
+  observedDanger : FactStatus
+  reportedToCenter : FactStatus
+
+@[legal_model] structure BystanderDangerOutcome where
+  reportDuty : FactStatus
+  reportBreach : FactStatus
+
+@[legal_model] def bystanderReportDuty (c : BystanderDangerCase) : BystanderDangerOutcome :=
+  let duty := FactStatus.and c.otherUnitOrIndividual c.observedDanger
+  { reportDuty := duty
+    reportBreach := FactStatus.and duty (FactStatus.not c.reportedToCenter) }
+
+@[legal_model] def bystanderReportBinding :
+    LegalModel (BystanderDangerCase → BystanderDangerOutcome) :=
+  ⟨{ source := art72p3, methods := [.literal]
+     conclusion := "其他任何单位、个人发现或者获悉海上险情的，应当立即报告海上搜救中心。"
+     scopeNote := "仅判断遇险主体之外的单位、个人发现或获悉险情时的报告义务，不判断误发报警信号情形。"
+     externalFacts := ["主体是否为遇险主体之外的单位或个人、是否发现或获悉海上险情、是否立即报告。"] },
+   bystanderReportDuty⟩
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+其他单位、个人同时发现或获悉海上险情时报告义务成立，未报告即违反状态成立。 -/
+theorem art72p3_iff (c : BystanderDangerCase) :
+    ((bystanderReportDuty c).reportDuty = .established ↔
+      c.otherUnitOrIndividual = .established ∧ c.observedDanger = .established) ∧
+    ((bystanderReportDuty c).reportBreach = .established ↔
+      c.otherUnitOrIndividual = .established ∧ c.observedDanger = .established ∧
+        c.reportedToCenter = .negated) := by
+  unfold bystanderReportDuty
+  simp [FactStatus.and_eq_established_iff, not_eq_established_iff, and_assoc]
 
 /-! ## 第74条第2款：乘客服从船长指挥 -/
 

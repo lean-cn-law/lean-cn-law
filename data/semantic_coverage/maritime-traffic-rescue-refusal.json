@@ -82,5 +82,23 @@
     "article": "77",
     "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
     "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.rescueCandidates_disagree"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art66_priority_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art72p2_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art72p3_iff"
   }
 ]
