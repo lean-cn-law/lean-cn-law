@@ -3,6 +3,18 @@
     "law_id": "cn_04_007",
     "article": "98",
     "module": "CnLaw.Semantics.Administrative.DrugAdministration.InspectionConclusion",
+    "theorem": "CnLaw.Semantics.DrugAdministrationInspection.substandardDrug_iff"
+  },
+  {
+    "law_id": "cn_04_007",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.DrugAdministration.InspectionConclusion",
+    "theorem": "CnLaw.Semantics.DrugAdministrationInspection.fakeDrug_iff"
+  },
+  {
+    "law_id": "cn_04_007",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.DrugAdministration.InspectionConclusion",
     "theorem": "CnLaw.Semantics.DrugAdministrationInspection.violations98_production_iff"
   },
   {
