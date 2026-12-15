@@ -25,10 +25,12 @@ namespace CnLaw.Semantics.UnfairCompetition.OperatorDefinitions
 
 open CnLaw CnLaw.Organization
 
+@[legal_auxiliary "纯三值逻辑辅助，不构成独立法律判断"]
 private theorem or_eq_established_iff (a b : FactStatus) :
     a.or b = .established ↔ a = .established ∨ b = .established := by
   cases a <;> cases b <;> decide
 
+@[legal_auxiliary "纯三值逻辑辅助，不构成独立法律判断"]
 private theorem or3_eq_established_iff (a b c : FactStatus) :
     (a.or (b.or c)) = .established ↔
       a = .established ∨ b = .established ∨ c = .established := by
@@ -163,6 +165,7 @@ theorem principlesStatus_iff (p : PrincipleFacts) :
      externalFacts := ["主体是否符合第2条第3款定义，以及违反本法、扰乱秩序和造成损害的事实。"] },
    unfairConductStatus⟩
 
+@[legal_auxiliary "纯三值逻辑辅助，不构成独立法律判断"]
 private theorem all5_eq_established_iff (a b c d e : FactStatus) :
     FactStatus.all [a, b, c, d, e] = .established ↔
       a = .established ∧ b = .established ∧ c = .established ∧
