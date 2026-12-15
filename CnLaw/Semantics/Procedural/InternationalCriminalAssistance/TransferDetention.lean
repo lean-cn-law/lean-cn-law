@@ -195,10 +195,12 @@ theorem application_time_invariant (f : ApplicationFacts) (d₁ d₂ : Nat) :
   statutoryMinMonths : Option Nat
   /-- 是否已按「尽可能一致」原则完成外部裁量评估。 -/
   bestEffortConsistency : FactStatus
+  /-- 转换后的刑罚在性质上不重于外国法院判处的刑罚；`negated` 表示性质加重，未知时保持缺证。 -/
+  natureNoHeavier : FactStatus
 
-/-- 第64条刑罚转换合规状态：禁止剥夺自由转财产刑、不得重于外国刑罚、
-不得超过同类犯罪最高刑期（最高刑期未查明时缺证），并须具备尽可能一致的评估。
-最低刑期不参与判断。 -/
+/-- 第64条刑罚转换合规状态：禁止剥夺自由转财产刑、刑期不得重于外国刑罚、
+性质上不得重于外国刑罚、不得超过同类犯罪最高刑期（最高刑期未查明时缺证），
+并须具备尽可能一致的评估。最低刑期不参与判断。 -/
 @[legal_model] def conversionPermitted (p : ConversionProposal) : FactStatus :=
   FactStatus.all
     [FactStatus.ofBool (decide (¬ (p.foreignIsDeprivationOfLiberty = true ∧
@@ -207,7 +209,8 @@ theorem application_time_invariant (f : ApplicationFacts) (d₁ d₂ : Nat) :
      (match p.statutoryMaxMonths with
       | none => .undetermined
       | some m => FactStatus.ofBool (decide (p.proposedSentenceMonths ≤ m))),
-     p.bestEffortConsistency]
+     p.bestEffortConsistency,
+     p.natureNoHeavier]
 
 @[legal_model] def conversionModel : LegalModel (ConversionProposal → FactStatus) :=
   ⟨{ source := art64ConversionSource
@@ -217,10 +220,10 @@ theorem application_time_invariant (f : ApplicationFacts) (d₁ d₂ : Nat) :
        ⟨art64Item2Source, .relatedProvision, "不得重于外国刑罚且不得超过同类犯罪最高刑期。"⟩,
        ⟨art64Item3Source, .relatedProvision, "禁止将剥夺自由刑转换为财产刑。"⟩,
        ⟨art64Item4Source, .relatedProvision, "转换刑罚不受同类犯罪最低刑期约束。"⟩]
-     conclusion := "不符合我国法律规定的转换须遵循四项原则：尽可能一致、不重于外国刑罚且不超最高刑期、不得改处财产刑、不受最低刑期约束。"
-     scopeNote := "仅核对列明刑期与刑种约束；外国判决事实认定、罪名对应及具体裁量另核。"
-     assumptions := ["刑期以整月计；最高刑期未知视为缺证而非无上限。"]
-     externalFacts := ["外国与拟转换刑期、刑种、法定最高/最低刑期及尽可能一致评估。"] },
+     conclusion := "不符合我国法律规定的转换须遵循四项原则：尽可能一致、在性质与刑期上均不重于外国刑罚且不超最高刑期、不得改处财产刑、不受最低刑期约束。"
+     scopeNote := "仅核对列明刑期、刑种与性质不加重约束；外国判决事实认定、罪名对应及具体裁量另核。"
+     assumptions := ["刑期以整月计；最高刑期未知视为缺证而非无上限；性质是否加重由外部事实核定。"]
+     externalFacts := ["外国与拟转换刑期、刑种、性质是否加重、法定最高/最低刑期及尽可能一致评估。"] },
    conversionPermitted⟩
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
@@ -230,19 +233,20 @@ theorem conversionPermitted_iff (p : ConversionProposal) :
         p.proposedIsPropertyPenalty = true) ∧
       p.proposedSentenceMonths ≤ p.foreignSentenceMonths ∧
       (∃ m, p.statutoryMaxMonths = some m ∧ p.proposedSentenceMonths ≤ m) ∧
-      p.bestEffortConsistency = .established := by
+      p.bestEffortConsistency = .established ∧
+      p.natureNoHeavier = .established := by
   unfold conversionPermitted
-  rw [all4_eq_established_iff]
+  rw [all5_eq_established_iff]
   constructor
-  · rintro ⟨h1, h2, h3, h4⟩
-    refine ⟨(ofBool_decide_iff _).mp h1, (ofBool_decide_iff _).mp h2, ?_, h4⟩
+  · rintro ⟨h1, h2, h3, h4, h5⟩
+    refine ⟨(ofBool_decide_iff _).mp h1, (ofBool_decide_iff _).mp h2, ?_, h4, h5⟩
     cases hm : p.statutoryMaxMonths with
     | none => simp [hm] at h3
     | some m =>
       simp only [hm] at h3
       exact ⟨m, rfl, (ofBool_decide_iff _).mp h3⟩
-  · rintro ⟨h1, h2, ⟨m, hm, hle⟩, h4⟩
-    refine ⟨(ofBool_decide_iff _).mpr h1, (ofBool_decide_iff _).mpr h2, ?_, h4⟩
+  · rintro ⟨h1, h2, ⟨m, hm, hle⟩, h4, h5⟩
+    refine ⟨(ofBool_decide_iff _).mpr h1, (ofBool_decide_iff _).mpr h2, ?_, h4, h5⟩
     simp [hm, (ofBool_decide_iff _).mpr hle]
 
 /-- 第64条第（四）项明确排除最低刑期约束：修改最低刑期不影响转换合规结果。
@@ -251,16 +255,16 @@ theorem statutoryMin_irrelevant (p : ConversionProposal) (min : Option Nat) :
     conversionPermitted { p with statutoryMinMonths := min } = conversionPermitted p := by
   rfl
 
-/-- 合成对照：转换刑期等于外国刑期且等于最高刑期可通过；重于外国刑罚、
-超过最高刑期、剥夺自由转财产刑均否定；最高刑期缺证或尽可能一致评估未定则保留未定；
-最低刑期如何变化不改变结果。
+/-- 合成对照：转换刑期等于外国刑期且等于最高刑期、性质不加重可通过；重于外国刑罚、
+超过最高刑期、剥夺自由转财产刑均否定；同刑期同上限下性质加重否定、性质是否加重未定
+保留未定；最高刑期缺证或尽可能一致评估未定则保留未定；最低刑期如何变化不改变结果。
 防误报；不作为缺陷入库；待法学复核。 -/
 theorem conversionExamples :
     let good : ConversionProposal :=
       { foreignSentenceMonths := 120, proposedSentenceMonths := 120,
         foreignIsDeprivationOfLiberty := true, proposedIsPropertyPenalty := false,
         statutoryMaxMonths := some 120, statutoryMinMonths := some 60,
-        bestEffortConsistency := .established }
+        bestEffortConsistency := .established, natureNoHeavier := .established }
     conversionPermitted good = .established ∧
     conversionPermitted { good with proposedSentenceMonths := 121 } = .negated ∧
     conversionPermitted { good with proposedIsPropertyPenalty := true } = .negated ∧
@@ -268,6 +272,8 @@ theorem conversionExamples :
     conversionPermitted { good with statutoryMaxMonths := none } = .undetermined ∧
     conversionPermitted { good with bestEffortConsistency := .undetermined } =
       .undetermined ∧
+    conversionPermitted { good with natureNoHeavier := .negated } = .negated ∧
+    conversionPermitted { good with natureNoHeavier := .undetermined } = .undetermined ∧
     conversionPermitted { good with statutoryMinMonths := some 130 } = .established ∧
     conversionPermitted { good with statutoryMinMonths := none } = .established := by
   decide
@@ -348,7 +354,8 @@ theorem rulingIsFinal_iff (r : FactStatus) :
 @[legal_model] def literalPendingGap (c : DetentionTimeline) : Bool :=
   c.preDetentionStarted && !c.conversionRulingIssued
 
-/-- 体系转致：依第3条第2款适用刑事诉讼法一般羁押期限，存在外部上限即无文本期限空白。 -/
+/-- 体系转致候选：依第3条第2款就执行外国提出的刑事司法协助请求适用刑事诉讼法一般
+羁押期限，存在外部上限即无文本期限空白。第62条允许双方发起请求，故该转致的适用前提仍待法学复核。 -/
 @[legal_model] def systematicPendingGap (c : DetentionTimeline) : Bool :=
   c.preDetentionStarted && !c.conversionRulingIssued && c.externalDetentionCap.isNone
 
@@ -361,8 +368,8 @@ theorem rulingIsFinal_iff (r : FactStatus) :
        ⟨art3p2Source, .relatedProvision,
        "第3条第2款规定执行外国请求适用本法、刑事诉讼法及其他相关法律，可能引入一般羁押期限。"⟩]
      conclusion := "第63、64条未写先行关押最长期限；是否由刑事诉讼法一般羁押期限填补，属候选解释争点。"
-     scopeNote := "候选解释全部 unverified，不进入现行规则集；不将第63、64条文本称为立法漏洞或有意留白。"
-     assumptions := ["先行关押已经开始且转换裁定尚未作出时，才检验期限终点问题。"]
+     scopeNote := "候选解释全部 unverified，不进入现行规则集；第62条允许双方发起请求，第3条第2款仅就执行外国提出的请求作转致，体系候选的适用前提待法学复核；不将第63、64条文本称为立法漏洞或有意留白。"
+     assumptions := ["先行关押已经开始且转换裁定尚未作出时，才检验期限终点问题。", "体系转致候选以执行外国提出的刑事司法协助请求为适用前提，尚待法学复核。"]
      externalFacts := ["先行关押是否开始、转换裁定是否作出、已持续天数及外部规范是否规定羁押上限。"] },
    (literalPendingGap, systematicPendingGap)⟩
 
