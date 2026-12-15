@@ -1,5 +1,6 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
+import CnLaw.Kernel.TimePeriod
 import CnLaw.Generated.CivilCommercial.CompanyLaw.Part001
 import CnLaw.Generated.CivilCommercial.CompanyLaw.Part002
 
@@ -26,7 +27,7 @@ https://github.com/lexifina/china-law/blob/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c
 
 namespace CnLaw.Semantics.CompanyLaw.InterpretationIV
 
-open CnLaw CnLaw.Organization
+open CnLaw CnLaw.Organization CnLaw.TimePeriod
 open CnLaw.Generated.CompanyLaw
 
 /-! ## 法源原文（固定公开镜像，第1—27条） -/
@@ -441,27 +442,37 @@ theorem inspection_standing_iff (f : InspectionStandingFacts) :
     distinctValues := by decide
     complete := by decide }
 
-@[legal_model] def withinThreeYears (daysBefore : Nat) : Bool :=
-  decide (daysBefore ≤ 1095)
+/-- 第8条“提出查阅请求之日前的三年内”：以公历日期与 `addYearsClamped? 3`
+计算三年窗口末日；无效日期、未来先例或缺失日期 fail-closed 为未定。 -/
+@[legal_model] def withinThreeYears (requestDate priorDisclosureDate : Ymd) : FactStatus :=
+  if !requestDate.valid || !priorDisclosureDate.valid then .undetermined
+  else
+    match priorDisclosureDate.addYearsClamped? 3 with
+    | none => .undetermined
+    | some deadline =>
+        if requestDate.lt priorDisclosureDate then .undetermined
+        else if requestDate.le deadline then .established
+        else .negated
 
-@[legal_model] def withinThreeYearsBinding : LegalModel (Nat → Bool) :=
+@[legal_model] def withinThreeYearsBinding : LegalModel (Ymd → Ymd → FactStatus) :=
   ⟨{ source := art8, methods := [.literal]
-     conclusion := "将提出查阅请求之日前三年内按 3×365 日平年整日算术区间 0..1095 建模，1095 日在范围内、1096 日越界。"
-     scopeNote := "仅作整日边界算术近似；闰年及自然年对应须由外部核定，不把天数近似当作日历终局结论。"
-     assumptions := ["一年按365日平年近似，三年按1095日。" ]
-     externalFacts := ["曾披露行为距本次查阅请求的实际日数。"] }, withinThreeYears⟩
+     conclusion := "提出查阅请求之日前三年内以公历年计算：以先例披露日加三年（遇无可对应日按月末日）为窗口末日，请求日不晚于该末日且在先例日之后或当日为期内；超过三年为越界。"
+     scopeNote := "以 `CnLaw.TimePeriod.Ymd` 与 `addYearsClamped? 3` 精确计算公历年窗口；无效日期、先例日晚于请求日或缺失日期 fail-closed 保留未定。"
+     assumptions := ["三年按公历年计算，末日计入；2月29日加年遇平年按2月28日处理。"]
+     externalFacts := ["请求查阅日、先例披露日及两日期是否有效。"] }, withinThreeYears⟩
 
-@[legal_model] def priorPeriodStatus (days : Option Nat) : FactStatus :=
-  match days with
-  | none => .undetermined
-  | some d => .ofBool (withinThreeYears d)
+@[legal_model] def priorPeriodStatus
+    (requestDate priorDisclosureDate : Option Ymd) : FactStatus :=
+  match requestDate, priorDisclosureDate with
+  | some r, some p => withinThreeYears r p
+  | _, _ => .undetermined
 
-@[legal_model] def priorPeriodStatusBinding : LegalModel (Option Nat → FactStatus) :=
+@[legal_model] def priorPeriodStatusBinding : LegalModel (Option Ymd → Option Ymd → FactStatus) :=
   ⟨{ source := art8, methods := [.literal]
-     conclusion := "三年内时间边界明确时按整数判定，日期缺失时保留未定。"
-     scopeNote := "不将缺失日数当作未发生先例；只核验时间门槛输入状态。"
-     assumptions := ["一年按365日平年近似。" ]
-     externalFacts := ["先例发生日与本次请求日的实际日数。"] }, priorPeriodStatus⟩
+     conclusion := "三年内时间边界按公历日期精确判定，任一日期缺失时保留未定。"
+     scopeNote := "不将缺失或无效日期当作未发生先例；只核验时间门槛输入状态。"
+     assumptions := ["三年按公历自然年计算，采用 `Ymd.addYearsClamped? 3`。"]
+     externalFacts := ["先例披露日与本次请求日的公历日期。"] }, priorPeriodStatus⟩
 
 @[legal_model] structure ImproperPurposeFacts where
   selfOrForOtherCompeting : FactStatus
@@ -469,7 +480,8 @@ theorem inspection_standing_iff (f : InspectionStandingFacts) :
   toTipOffOthers : FactStatus
   possibleHarmToCompany : FactStatus
   priorDisclosure : FactStatus
-  priorDaysBeforeRequest : Option Nat
+  priorDisclosureDate : Option Ymd
+  inspectionRequestDate : Option Ymd
   otherImproperPurpose : FactStatus
   deriving DecidableEq, Repr
 
@@ -478,7 +490,9 @@ theorem inspection_standing_iff (f : InspectionStandingFacts) :
   | .selfCompeting =>
       f.selfOrForOtherCompeting.and f.charterOrUnanimousException.not
   | .tipOff => f.toTipOffOthers.and f.possibleHarmToCompany
-  | .priorTipOff => f.priorDisclosure.and (priorPeriodStatus f.priorDaysBeforeRequest)
+  | .priorTipOff =>
+      f.priorDisclosure.and
+        (priorPeriodStatus f.inspectionRequestDate f.priorDisclosureDate)
   | .other => f.otherImproperPurpose
 
 @[legal_model] def improperGroundStatusBinding :
@@ -503,14 +517,12 @@ theorem inspection_standing_iff (f : InspectionStandingFacts) :
      externalFacts := ["第（一）至（四）项各项构成事实及时间日数。"] }, improperPurposeEstablished⟩
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
-theorem prior_period_status_iff (days : Option Nat) :
-    priorPeriodStatus days = .established ↔
-      ∃ d, days = some d ∧ d ≤ 1095 := by
-  cases days with
-  | none => simp [priorPeriodStatus]
-  | some d =>
-      by_cases h : d ≤ 1095 <;>
-        simp [priorPeriodStatus, withinThreeYears, h, FactStatus.ofBool]
+theorem prior_period_status_iff
+    (requestDate priorDisclosureDate : Option Ymd) :
+    priorPeriodStatus requestDate priorDisclosureDate = .established ↔
+      ∃ r p, requestDate = some r ∧ priorDisclosureDate = some p ∧
+        withinThreeYears r p = .established := by
+  cases requestDate <;> cases priorDisclosureDate <;> simp [priorPeriodStatus]
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem improper_purpose_iff (f : ImproperPurposeFacts) :
@@ -519,30 +531,32 @@ theorem improper_purpose_iff (f : ImproperPurposeFacts) :
         f.charterOrUnanimousException = .negated) ∨
       (f.toTipOffOthers = .established ∧ f.possibleHarmToCompany = .established) ∨
       (f.priorDisclosure = .established ∧
-        (∃ d, f.priorDaysBeforeRequest = some d ∧ d ≤ 1095)) ∨
+        priorPeriodStatus f.inspectionRequestDate f.priorDisclosureDate = .established) ∨
       f.otherImproperPurpose = .established := by
   simp [improperPurposeEstablished, improperGroundStatus, fact_or_established_iff,
-    FactStatus.and_eq_established_iff, fact_not_established_iff,
-    prior_period_status_iff]
+    FactStatus.and_eq_established_iff, fact_not_established_iff]
 
-/-- 防误报；不作为缺陷入库；待法学复核。 -/
+/-- 防误报；不作为缺陷入库；待法学复核。跨闰年三年窗口以公历计算：
+先例日 2020-01-01 加三年为 2023-01-01（实际相隔 1096 日），请求日 2023-01-01
+仍在期内，2023-01-02 越界；无效日期与缺失日期保留未定。 -/
 theorem three_year_boundary :
-    withinThreeYears 1095 = true ∧ withinThreeYears 1096 = false ∧
-    priorPeriodStatus (some 1095) = .established ∧
-    priorPeriodStatus (some 1096) = .negated ∧
-    priorPeriodStatus none = .undetermined := by decide
+    withinThreeYears ⟨2023, 1, 1⟩ ⟨2020, 1, 1⟩ = .established ∧
+    withinThreeYears ⟨2023, 1, 2⟩ ⟨2020, 1, 1⟩ = .negated ∧
+    withinThreeYears ⟨2023, 2, 30⟩ ⟨2020, 1, 1⟩ = .undetermined ∧
+    priorPeriodStatus (some ⟨2023, 1, 1⟩) (some ⟨2020, 1, 1⟩) = .established ∧
+    priorPeriodStatus none (some ⟨2020, 1, 1⟩) = .undetermined := by decide
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem improper_purpose_examples :
     let base : ImproperPurposeFacts :=
-      ⟨.established, .negated, .negated, .negated, .negated, none, .negated⟩
+      ⟨.established, .negated, .negated, .negated, .negated, none, none, .negated⟩
     improperPurposeEstablished base = .established ∧
     improperPurposeEstablished { base with charterOrUnanimousException := .established } = .negated ∧
     improperPurposeEstablished
-      (⟨.negated, .negated, .established, .established, .negated, none, .negated⟩ :
+      (⟨.negated, .negated, .established, .established, .negated, none, none, .negated⟩ :
         ImproperPurposeFacts) = .established ∧
     improperPurposeEstablished
-      (⟨.negated, .negated, .established, .undetermined, .negated, none, .negated⟩ :
+      (⟨.negated, .negated, .established, .undetermined, .negated, none, none, .negated⟩ :
         ImproperPurposeFacts) = .undetermined := by decide
 
 @[legal_model] structure DeprivationDefense where
@@ -1010,23 +1024,36 @@ theorem withdrawal_outcomes_iff (f : WithdrawalFacts) :
      assumptions := ["期间末日计入，0..30 日为期内。" ]
      externalFacts := ["知道或应当知道同等条件之日距主张日的实际日数。"] }, within30Days⟩
 
-@[legal_model] def withinOneYearApprox (days : Option Nat) : FactStatus :=
-  match days with
-  | none => .undetermined
-  | some d => .ofBool (decide (d ≤ 365))
+/-- 第21条“自股权变更登记之日起超过一年”：以登记日加一年（公历 `addYearsClamped? 1`）
+为截止日；主张日不晚于该截止日且不早于登记日为未超过，晚于截止日为已超过；
+无效日期、倒序日期或缺失日期 fail-closed 为未定。 -/
+@[legal_model] def withinOneYear (claimDate registrationChangeDate : Option Ymd) : FactStatus :=
+  match claimDate, registrationChangeDate with
+  | some c, some r =>
+      if !c.valid || !r.valid then .undetermined
+      else
+        match r.addYearsClamped? 1 with
+        | none => .undetermined
+        | some deadline =>
+            if c.lt r then .undetermined
+            else if c.le deadline then .established
+            else .negated
+  | _, _ => .undetermined
 
-@[legal_model] def withinOneYearBinding : LegalModel (Option Nat → FactStatus) :=
+@[legal_model] def withinOneYearBinding :
+    LegalModel (Option Ymd → Option Ymd → FactStatus) :=
   ⟨{ source := art21, methods := [.literal]
-     conclusion := "自股权变更登记之日起超过一年的阻断按 365 日平年整日近似建模，0..365 日未超过，366 日起超过。"
-     scopeNote := "仅作整日算术近似，不替代自然年、闰年及登记日认定；日期缺失保留未定。"
-     assumptions := ["一年按365日平年近似，超过一年指日数大于365。" ]
-     externalFacts := ["股权变更登记日距主张日的实际日数。"] }, withinOneYearApprox⟩
+     conclusion := "自股权变更登记之日起一年期限以公历年计算：登记日加一年为截止日（遇无可对应日按月末日），主张日不晚于截止日为未超过一年，晚于截止日为已超过。"
+     scopeNote := "以 `CnLaw.TimePeriod.Ymd` 与 `addYearsClamped? 1` 精确计算一年；无效日期、主张日早于登记日或缺失日期 fail-closed 保留未定。"
+     assumptions := ["一年按公历年计算，截止日计入；2月29日加年遇平年按2月28日处理。"]
+     externalFacts := ["股权变更登记日、主张日及两日期是否有效。"] }, withinOneYear⟩
 
 @[legal_model] structure InfringingTransferFacts where
   infringement : FactStatus
   equalConditionsClaim : FactStatus
   daysSinceKnowEqualTerms : Option Nat
-  daysSinceRegistrationChange : Option Nat
+  registrationChangeDate : Option Ymd
+  claimDate : Option Ymd
   onlyConfirmationClaim : FactStatus
   simultaneousPurchaseClaim : FactStatus
   nonSelfReasonUnableToExercise : FactStatus
@@ -1037,7 +1064,7 @@ theorem withdrawal_outcomes_iff (f : WithdrawalFacts) :
 
 @[legal_model] def periodEligible (f : InfringingTransferFacts) : FactStatus :=
   (within30Days f.daysSinceKnowEqualTerms).and
-    (withinOneYearApprox f.daysSinceRegistrationChange)
+    (withinOneYear f.claimDate f.registrationChangeDate)
 
 @[legal_model] def nonSelfDamagesException (f : InfringingTransferFacts) : FactStatus :=
   f.nonSelfReasonUnableToExercise.and f.damagesClaim
@@ -1062,19 +1089,25 @@ theorem withdrawal_outcomes_iff (f : WithdrawalFacts) :
     LegalModel (InfringingTransferFacts → InfringingTransferOutcomes) :=
   ⟨{ source := art21, methods := [.literal, .systematic]
      conclusion := "未征求同意或欺诈恶意串通损害优先购买权的，其他股东在30日及一年期限内按同等条件购买请求应支持；仅确认合同或股权变动效力而未同时主张购买的驳回，非因自身原因无法行使并请求赔偿的除外；受让人因优先购买无法实现合同目的可请求转让股东承担民事责任。"
-     scopeNote := "仅核验三项规则要件与30日/一年整日边界，不判断欺诈恶意串通、同等条件实体内容或受让人损失范围。"
-     assumptions := ["三十日及一年按整日算术区间，末日计入；一年按365日平年近似。" ]
-     externalFacts := ["是否未征求意见或欺诈恶意串通、是否主张同等条件购买、知悉日与登记日、是否仅请求确认、是否非因自身原因无法行使及请求赔偿、是否行使优先购买权及受让人合同目的受挫。"] },
+     scopeNote := "仅核验三项规则要件与30日整日及一年公历边界，不判断欺诈恶意串通、同等条件实体内容或受让人损失范围。"
+     assumptions := ["三十日按整日区间末日计入；一年按公历年以登记日加一年（addYearsClamped? 1）计算，末日计入。" ]
+     externalFacts := ["是否未征求意见或欺诈恶意串通、是否主张同等条件购买、知悉日、股权变更登记日与主张日、是否仅请求确认、是否非因自身原因无法行使及请求赔偿、是否行使优先购买权及受让人合同目的受挫。"] },
     infringingTransferOutcomes⟩
 
-/-- 防误报；不作为缺陷入库；待法学复核。 -/
+/-- 防误报；不作为缺陷入库；待法学复核。三十日保持精确 30 日区间；
+一年按公历年：2020-01-01 登记（闰年）加一年为 2021-01-01（实际 366 日），
+2021-01-01 主张未超过一年、2021-01-02 已超过；2月29日登记遇平年按2月28日；
+无效日期及缺失日期留待未定。 -/
 theorem period_boundaries :
     within30Days (some 30) = .established ∧
     within30Days (some 31) = .negated ∧
     within30Days none = .undetermined ∧
-    withinOneYearApprox (some 365) = .established ∧
-    withinOneYearApprox (some 366) = .negated ∧
-    withinOneYearApprox none = .undetermined := by decide
+    withinOneYear (some ⟨2021, 1, 1⟩) (some ⟨2020, 1, 1⟩) = .established ∧
+    withinOneYear (some ⟨2021, 1, 2⟩) (some ⟨2020, 1, 1⟩) = .negated ∧
+    withinOneYear (some ⟨2021, 2, 28⟩) (some ⟨2020, 2, 29⟩) = .established ∧
+    withinOneYear (some ⟨2021, 3, 1⟩) (some ⟨2020, 2, 29⟩) = .negated ∧
+    withinOneYear (some ⟨2021, 2, 30⟩) (some ⟨2020, 1, 1⟩) = .undetermined ∧
+    withinOneYear none (some ⟨2020, 1, 1⟩) = .undetermined := by decide
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem infringing_transfer_outcomes_iff (f : InfringingTransferFacts) :
