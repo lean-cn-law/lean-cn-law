@@ -1,5 +1,6 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
+import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-!
@@ -19,7 +20,7 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 
 ## 建模口径与边界
 - 所有事实与法律定性均采用 `CnLaw.Organization.FactStatus` 三值逻辑，未核定事实保持 `.undetermined`，
-  不以否定值替代未知。
+  合取中已知否定优先，其余前提成立时保留未知。
 - 本模块仅判断《对外关系法》上述条文自身的适用要件与边界，不替代《反外国制裁法》《缔结条约程序法》等单行法的
   具体程序与实体要件审查。
 -/
@@ -473,8 +474,8 @@ attribute [legal_auxiliary "第35条第2款未明列的设区的市、县级人�
      externalFacts := ["拟采取的执行措施是否属于该部门或省级人民政府的法定职权范围须另行核定。"] },
    unscOrganAuthorized⟩
 
-/-- 第35条第3款中国境内组织和个人的遵守义务触发判断：
-须满足第1款安理会第七章约束力制裁前提、外交部已发出通知并予公告，且主体位于中国境内。 -/
+/-- 第35条第3款整体公告前提读法（待复核，分项读法见 domesticComplianceByObject）：
+须满足第1款安理会第七章约束力制裁前提、外交部已公告，且主体位于中国境内。 -/
 @[legal_model] def domesticComplianceRequired
     (byUNSC underChapterVII bindingSanctions mfaAnnounced inChinaTerritory : FactStatus) :
     FactStatus :=
@@ -487,11 +488,12 @@ attribute [legal_auxiliary "第35条第2款未明列的设区的市、县级人�
     CnLaw.LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := art35p3
      methods := [.literal, .systematic]
-     conclusion := "中国境内的组织和个人在第1款制裁决议成立且外交部已公告时，负有遵守公告内容和各部门、各地区有关措施的义务，不得从事违反行为。"
+     conclusion := "按整体公告前提读法，中国境内的组织和个人在第1款制裁决议成立且外交部已公告时，负有遵守公告内容和各部门、各地区有关措施的义务，不得从事违反行为。"
      scopeNote := "仅界定第35条第3款基于“在中国境内”的属地遵守义务；境外主体是否依其他法律承担义务另行审查，不由此推定免责。"
      supporting :=
        [⟨art35p1, .relatedProvision, "第35条第1款限定制裁决议的安理会与宪章第七章来源及约束力。"⟩,
         ⟨art35p2, .relatedProvision, "第35条第2款规定外交部发出通知并予公告作为国内执行衔接环节。"⟩]
+     assumptions := ["将公告作为全部义务的共同前提是额外解释，不能仅由第2款公告职责推出。"]
      externalFacts := ["外交部是否已发布相应公告、以及组织或个人是否位于中国境内须依事实核定。"] },
    domesticComplianceRequired⟩
 
@@ -522,12 +524,66 @@ theorem extraterritorial_outside_art35p3
     domesticComplianceRequired byUNSC ch7 binding mfaAnnounced .negated = .negated := by
   cases byUNSC <;> cases ch7 <;> cases binding <;> cases mfaAnnounced <;> decide
 
-/-- 公告衔接边界定理：外交部尚未发出通知并予公告（或公告状态未核定）时，第35条第3款遵守义务尚未确立。 -/
+/-- 仅就整体公告前提读法：外交部尚未公告（或公告状态未核定）时，第35条第3款遵守义务尚未确立。 -/
 theorem unannounced_sanction_not_established
     (byUNSC ch7 binding inChina : FactStatus) :
     domesticComplianceRequired byUNSC ch7 binding .undetermined inChina ≠ .established ∧
       domesticComplianceRequired byUNSC ch7 binding .negated inChina = .negated := by
   cases byUNSC <;> cases ch7 <;> cases binding <;> cases inChina <;> decide
+
+/-- 第35条第3款分项读法。三项均判断义务是否触发，不判断具体行为是否违法。 -/
+@[legal_model] structure DomesticDuties where
+  followAnnouncement : FactStatus
+  followMeasure : FactStatus
+  prohibitViolation : FactStatus
+  deriving DecidableEq, Repr
+
+/-- 对每一项部门或地区措施分别输入其是否存在、有效且适用于该主体的综合核定结果。
+禁止违反第1款制裁决议和相关措施的义务单独判断。各项合取中已知否定优先。 -/
+@[legal_model] def domesticComplianceByObject
+    (byUNSC ch7 binding mfaAnnounced inChina applicableMeasure : FactStatus) : DomesticDuties :=
+  let common := (unscSanctionTrigger byUNSC ch7 binding).and inChina
+  ⟨common.and mfaAnnounced, common.and applicableMeasure, common⟩
+
+@[legal_model] def domesticComplianceByObjectBinding :
+    CnLaw.LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus →
+      FactStatus → DomesticDuties) :=
+  ⟨{ source := art35p3
+     methods := [.literal, .systematic]
+     conclusion := "分项读法下，遵守公告内容取决于公告，遵守有关措施取决于该措施的效力与适用性，禁止违反制裁决议和相关措施单列。"
+     scopeNote := "三项均以第1款条件及境内身份为共同前提。未公告时后两项能否独立触发待法学复核。"
+     supporting :=
+       [⟨art35p1, .relatedProvision, "限定制裁决议和相关措施的范围。"⟩,
+        ⟨art35p2, .relatedProvision, "分别规定公告职责与依职权采取执行措施的职责。"⟩]
+     assumptions := ["将禁止违反的对象理解为第1款决议和相关措施，后两项均不另设公告前提。"]
+     externalFacts := ["境内身份、公告状态及具体部门或地区措施的存在、效力与适用性分别核定。"] },
+   domesticComplianceByObject⟩
+
+/-- 共同前提成立时两种外部事实独立传递，未知仍未知。共同前提被否定时三项均否定，
+共同前提未定时各项只有另有已知否定才为否定。 -/
+theorem domestic_duties_by_object
+    (byUNSC ch7 binding announced inChina measure : FactStatus) :
+    domesticComplianceByObject byUNSC ch7 binding announced inChina measure =
+      match (unscSanctionTrigger byUNSC ch7 binding).and inChina with
+      | .established => ⟨announced, measure, .established⟩
+      | .negated => ⟨.negated, .negated, .negated⟩
+      | .undetermined => ⟨FactStatus.and .undetermined announced, FactStatus.and .undetermined measure, .undetermined⟩ := by
+  unfold domesticComplianceByObject
+  cases (unscSanctionTrigger byUNSC ch7 binding).and inChina <;>
+    cases announced <;> cases measure <;> rfl
+
+/-- 同一境内主体、同一合格决议，未公告但已有有效适用措施。两种读法的分歧待法学复核。 -/
+theorem domestic_compliance_divergence :
+    domesticComplianceRequired .established .established .established .negated .established = .negated ∧
+    domesticComplianceByObject .established .established .established .negated .established
+      .established = ⟨.negated, .established, .established⟩ := by decide
+
+/-- 第33条第2款复用国务院身份。“部门”不指定具体机关。 -/
+@[legal_model, legal_organization_use] def countermeasureBodyRefs :
+    CnLaw.Organization.OrganizationReferences countermeasureBodyMapping :=
+  ⟨fun
+    | .stateCouncil => some (.organization CnLaw.Semantics.OrganizationAuthority.stateCouncilOrgId)
+    | _ => none⟩
 
 /-! ## 临界边界与反例回归（匿名 example） -/
 
@@ -558,5 +614,15 @@ example : unscOrganAuthorized .otherOrgan .takeExecutionMeasures .established = 
 example : unscOrganAuthorized .provincialGovernment .issueNoticeAndAnnouncement .established = .negated := by decide
 example : domesticComplianceRequired .established .established .established .established .established = .established := by decide
 example : domesticComplianceRequired .established .established .established .negated .established = .negated := by decide
+
+-- 第35条第3款分项读法，依次为公告、具体措施、禁止违反决议和相关措施。
+example : domesticComplianceByObject .established .established .established .negated .established
+    .negated = ⟨.negated, .negated, .established⟩ := by decide
+example : domesticComplianceByObject .established .established .established .negated .established
+    .undetermined = ⟨.negated, .undetermined, .established⟩ := by decide
+example : domesticComplianceByObject .established .established .established .undetermined .established
+    .established = ⟨.undetermined, .established, .established⟩ := by decide
+example : domesticComplianceByObject .established .established .established .undetermined .negated
+    .undetermined = ⟨.negated, .negated, .negated⟩ := by decide
 
 end CnLaw.Semantics.Constitutional.ForeignRelations

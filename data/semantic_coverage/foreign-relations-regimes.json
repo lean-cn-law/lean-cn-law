@@ -31,6 +31,18 @@
   },
   {
     "law_id": "cn_02_051",
+    "article": "35",
+    "module": "CnLaw.Semantics.Constitutional.ForeignRelations.TreatiesCountermeasuresSanctions",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignRelations.domestic_duties_by_object"
+  },
+  {
+    "law_id": "cn_02_051",
+    "article": "35",
+    "module": "CnLaw.Semantics.Constitutional.ForeignRelations.TreatiesCountermeasuresSanctions",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignRelations.domestic_compliance_divergence"
+  },
+  {
+    "law_id": "cn_02_051",
     "article": "45",
     "module": "CnLaw.Semantics.Constitutional.ForeignRelations.TreatiesCountermeasuresSanctions",
     "theorem": "CnLaw.Semantics.Constitutional.ForeignRelations.in_force_iff"
