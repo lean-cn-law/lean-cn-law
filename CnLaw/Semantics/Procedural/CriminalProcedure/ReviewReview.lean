@@ -7,11 +7,11 @@ import CnLaw.Kernel.Organization
 
 2018 年 10 月 26 日施行的现行文本（`cn_09_001`），官方来源国家法律法规数据库
 https://flk.npc.gov.cn/ （核对日期 2026-12-15）。
-本模块核验第一百一十七条四款：申诉控告主体与行为范围、受理机关及时处理义务、
-对处理不服向人民检察院申诉的层级，以及人民检察院审查与通知纠正。
-条文第一款的列举行为原文在本专题文本中仅以“有下列行为之一”出现，五项具体行为
-未展开，故仅作外部事实输入，不编造列举内容。公安机关办理案件经同级人民检察院
-审查后对检察审查决定的再次救济是否适用上级申诉，仅以并列候选解释记录，全部标为
+本模块核验第一百一十七条两款。第一款规定申诉控告主体与第（一）至（五）项列举
+行为，五项行为已按官方文本逐项登记并映射。第二款包含三句，依次规定受理机关及时
+处理义务、对处理不服的申诉层级，以及人民检察院审查与通知纠正；三句均锚定第二款
+完整原文，并在各模型结论中注明所取语句。公安机关办理案件经同级人民检察院审查后
+对检察审查决定的再次救济是否适用上级申诉，仅以并列候选解释记录，全部标为
 `unverified`，不进入现行规则集，不擅自定性为立法瑕疵、解释空白或有意留白。
 -/
 namespace CnLaw.Semantics.CriminalProcedureReview
@@ -19,12 +19,14 @@ namespace CnLaw.Semantics.CriminalProcedureReview
 open CnLaw CnLaw.Organization
 
 /-- 第一百一十七条申诉控告、处理与检察审查所需输入。`handled` 指原机关已作出处理；
-`policeCaseReviewed` 指公安机关办理的案件已经同级人民检察院审查并作出决定。 -/
+`replyOverdue` 指原机关未在规定时间内作出答复；`policeCaseReviewed` 指公安机关办理的
+案件已经同级人民检察院审查并作出决定。 -/
 @[legal_model] structure ReviewFacts where
   qualifiedActor : FactStatus
   listedAct : FactStatus
   received : FactStatus
   handled : FactStatus
+  replyOverdue : FactStatus
   dissatisfied : FactStatus
   acceptedByProcuratorate : FactStatus
   wellFounded : FactStatus
@@ -95,19 +97,19 @@ theorem complaintRight_iff (f : ReviewFacts) :
 
 /-! ## 第二款：受理机关及时处理义务 -/
 
-/-- 第二款：受理申诉或者控告的机关应当及时处理。 -/
+/-- 第二款第一句：受理申诉或者控告的机关应当及时处理。 -/
 @[legal_model] def handlingObligation (f : ReviewFacts) : FactStatus :=
   f.received
 
 @[legal_source] def article117p2 : LawSource.SourceText where
   provision := ⟨.registered "cn_09_001", "2018-10-26", ArticleId.ordinary 117, "2"⟩
-  quotation := "受理申诉或者控告的机关应当及时处理。"
+  quotation := "受理申诉或者控告的机关应当及时处理。对处理不服的，可以向同级人民检察院申诉；人民检察院直接受理的案件，可以向上一级人民检察院申诉。人民检察院对申诉应当及时进行审查，情况属实的，通知有关机关予以纠正。"
 
 @[legal_model] def handlingModel : LegalModel (ReviewFacts → FactStatus) :=
   ⟨{ source := article117p2
      methods := [.literal]
-     conclusion := "申诉或者控告一经受理，受理机关即负有及时处理义务。"
-     scopeNote := "只判断处理义务是否触发，不判断处理是否实际发生、是否及时或其结果正确与否。"
+     conclusion := "第二款第一句：申诉或者控告一经受理，受理机关即负有及时处理义务。"
+     scopeNote := "仅取第二款第一句；只判断处理义务是否触发，不判断处理是否实际发生、是否及时或其结果正确与否。"
      externalFacts := ["申诉或者控告是否已经由有权机关受理以及实际处理时点。"] },
    handlingObligation⟩
 
@@ -116,11 +118,20 @@ theorem handlingObligation_iff (f : ReviewFacts) :
     handlingModel.expected f = .established ↔ f.received = .established := by
   simp [handlingModel, handlingObligation]
 
-/-! ## 第三款：对处理不服的申诉层级 -/
+/-! ## 第二款第二句：对处理不服与逾期未答复的申诉层级 -/
 
-/-- 对处理不服并进入申诉层级的触发状态：法定主体、列举行为、已有处理且不服。 -/
-@[legal_model] def appealTrigger (f : ReviewFacts) : FactStatus :=
+/-- 对处理不服的触发状态：法定主体、列举行为、已有处理且不服。 -/
+@[legal_model] def dissatisfactionTrigger (f : ReviewFacts) : FactStatus :=
   (complaintRight f).and (f.handled.and f.dissatisfied)
+
+/-- 原机关未在规定时间内作出答复的触发状态；依《人民检察院刑事诉讼规则》第五百
+五十五条第一款与第二款第二句“对处理不服”并列，不因 `handled = .negated` 而被否定。 -/
+@[legal_model] def overdueTrigger (f : ReviewFacts) : FactStatus :=
+  (complaintRight f).and f.replyOverdue
+
+/-- 同级人民检察院申诉触发状态：对处理不服，或者原机关逾期未答复。 -/
+@[legal_model] def appealTrigger (f : ReviewFacts) : FactStatus :=
+  (dissatisfactionTrigger f).or (overdueTrigger f)
 
 /-- 申诉层级结果：同级人民检察院与上一级人民检察院两个分支分别记录。 -/
 @[legal_model] structure AppealRoutes where
@@ -128,60 +139,67 @@ theorem handlingObligation_iff (f : ReviewFacts) :
   upperLevel : FactStatus
 
 /-- 对原机关处理不服的第一层申诉：同级人民检察院申诉；人民检察院直接受理的案件
-另可向上一级人民检察院申诉。 -/
+另可向上一级人民检察院申诉。同级路径并涵盖原机关逾期未答复情形；上一级路径依
+第二款第二句以“对处理不服”为要件。 -/
 @[legal_model] def firstAppealRoutes (f : ReviewFacts) : AppealRoutes where
   sameLevel := appealTrigger f
-  upperLevel := if f.originalProcuratorate && f.directlyAccepted then appealTrigger f else .negated
-
-@[legal_source] def article117p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_09_001", "2018-10-26", ArticleId.ordinary 117, "3"⟩
-  quotation := "对处理不服的，可以向同级人民检察院申诉；人民检察院直接受理的案件，可以向上一级人民检察院申诉。"
+  upperLevel := if f.originalProcuratorate && f.directlyAccepted then
+      dissatisfactionTrigger f
+    else .negated
 
 @[legal_model] def firstAppealModel : LegalModel (ReviewFacts → AppealRoutes) :=
-  ⟨{ source := article117p3
+  ⟨{ source := article117p2
      methods := [.literal, .systematic]
      supporting := [⟨article117p1, .relatedProvision, "申诉主体与行为范围沿用第一款。"⟩]
-     conclusion := "对原机关处理不服，可以问同级人民检察院申诉；人民检察院直接受理的案件，还可以向上一级人民检察院申诉。"
-     scopeNote := "模型分别输出同级与上级两条路径；对人民检察院直接受理案件是否仍保留同级路径，以及同级路径在检察院自身为原机关时如何理解，文本存在解释空间，不在此处擅自排他。"
-     externalFacts := ["原处理机关是否为人民检察院、案件是否属于人民检察院直接受理以及是否对处理不服。"] },
+     conclusion := "第二款第二句：对原机关处理不服的，可以向同级人民检察院申诉；人民检察院直接受理的案件，可以向上一级人民检察院申诉。依《人民检察院刑事诉讼规则》第五百五十五条第一款，原机关未在规定时间内作出答复的同级申诉路径并列成立。"
+     scopeNote := "模型分别输出同级与上级两条路径；同级路径以“对处理不服”或“逾期未答复”为触发事由，上级路径以“对处理不服”为要件；对人民检察院直接受理案件是否仍保留同级路径，以及同级路径在检察院自身为原机关时如何理解，文本存在解释空间，不在此处擅自排他。"
+     externalFacts := ["原处理机关是否为人民检察院、案件是否属于人民检察院直接受理、是否对处理不服，以及原机关是否在规定时间内作出答复。"] },
    firstAppealRoutes⟩
 
 /-- 对人民检察院就公安机关案件作出的审查决定再次不服时的申诉路径：
-将第三款再次适用于检察审查决定时，同级人民检察院指向已作审查决定的同一检察院；
+将第二款第二句再次适用于检察审查决定时，同级人民检察院指向已作审查决定的同一检察院；
 仅当案件同时属于直接受理时，上一级路径成立。 -/
-@[legal_source] def article117p4 : LawSource.SourceText where
-  provision := ⟨.registered "cn_09_001", "2018-10-26", ArticleId.ordinary 117, "4"⟩
-  quotation := "人民检察院对申诉应当及时进行审查，情况属实的，通知有关机关予以纠正。"
-
 @[legal_model] def reviewDecisionRoutes (f : ReviewFacts) : AppealRoutes :=
   if f.policeCaseReviewed then
     { sameLevel := appealTrigger f
-      upperLevel := if f.directlyAccepted then appealTrigger f else .negated }
+      upperLevel := if f.directlyAccepted then dissatisfactionTrigger f else .negated }
   else
     { sameLevel := .negated
       upperLevel := .negated }
 
 @[legal_model] def reviewDecisionModel : LegalModel (ReviewFacts → AppealRoutes) :=
-  ⟨{ source := article117p3
+  ⟨{ source := article117p2
      methods := [.literal, .systematic]
-     supporting := [⟨article117p2, .relatedProvision, "同级人民检察院审查属于对申诉的处理。"⟩,
-       ⟨article117p4, .relatedProvision, "人民检察院审查申诉并通知纠正的职责。"⟩]
-     conclusion := "对公安机关案件经同级人民检察院审查后的决定再次适用本条时，同级申诉指向已作出该审查决定的检察院；直接受理要件不满足时，上一级检察院申诉路径不成立。"
-     scopeNote := "只记录按第三款文义再次适用所得路径，不判断该路径是否构成有效独立复审，也不排除其他配套规定另设救济。"
-     externalFacts := ["案件是否原由公安机关办理并经同级人民检察院审查，以及是否属于人民检察院直接受理。"] },
+     supporting := [⟨article117p1, .relatedProvision, "申诉主体与行为范围沿用第一款。"⟩]
+     conclusion := "第二款第二句：对公安机关案件经同级人民检察院审查后的决定再次适用时，同级申诉指向已作出该审查决定的检察院；直接受理要件不满足时，上一级检察院申诉路径不成立。"
+     scopeNote := "只记录按第二款第二句文义再次适用所得路径，不判断该路径是否构成有效独立复审，也不排除其他配套规定另设救济。"
+     externalFacts := ["案件是否原由公安机关办理并经同级人民检察院审查，以及是否属于人民检察院直接受理、是否对处理不服或原机关逾期未答复。"] },
    reviewDecisionRoutes⟩
 
 /-- 防误报；不作为缺陷入库；待法学复核。第一层申诉中，同级路径与触发条件一致，
-上一级路径仅在原机关为人民检察院且属直接受理案件时成立。 -/
+上一级路径仅在原机关为人民检察院、属直接受理案件且对处理不服时成立。 -/
 theorem firstAppeal_routes_spec (f : ReviewFacts) :
     (firstAppealModel.expected f).sameLevel = appealTrigger f ∧
       ((firstAppealModel.expected f).upperLevel = .established ↔
         f.originalProcuratorate = true ∧ f.directlyAccepted = true ∧
-          appealTrigger f = .established) := by
+          dissatisfactionTrigger f = .established) := by
   constructor
   · rfl
   · cases h1 : f.originalProcuratorate <;> cases h2 : f.directlyAccepted <;>
       simp [firstAppealModel, firstAppealRoutes, h1, h2]
+
+/-- 防误报；不作为缺陷入库；待法学复核。原机关未在规定时间内作出答复时，即使
+`handled = .negated`（尚未作出处理），同级人民检察院申诉路径仍依《人民检察院刑事
+诉讼规则》第五百五十五条第一款成立，不被本函数否定。 -/
+theorem overdue_reply_route_spec (f : ReviewFacts)
+    (hc : complaintRight f = .established)
+    (ho : f.replyOverdue = .established) :
+    (firstAppealModel.expected f).sameLevel = .established := by
+  change (dissatisfactionTrigger f).or (overdueTrigger f) = .established
+  have hov : overdueTrigger f = .established := by
+    simp [overdueTrigger, FactStatus.and_eq_established_iff, hc, ho]
+  rw [hov]
+  cases dissatisfactionTrigger f <;> rfl
 
 /-- 防误报；不作为缺陷入库；待法学复核。关键文本衔接：公安机关案件经同级检察院
 审查后，若将“对处理不服”再次适用于检察审查决定，且案件不属直接受理，则只有指向
@@ -193,9 +211,9 @@ theorem police_review_decision_routes (f : ReviewFacts)
       (reviewDecisionModel.expected f).upperLevel = .negated := by
   simp [reviewDecisionModel, reviewDecisionRoutes, hp, hd, hb]
 
-/-! ## 第四款：人民检察院审查与通知纠正 -/
+/-! ## 第二款第三句：人民检察院审查与通知纠正 -/
 
-/-- 第四款审查结果：受理申诉后及时审查义务，以及情况属实时通知有关机关纠正。 -/
+/-- 第二款第三句审查结果：受理申诉后及时审查义务，以及情况属实时通知有关机关纠正。 -/
 @[legal_model] structure ProcuratorateReviewResult where
   reviewObligation : FactStatus
   correctionNoticeDuty : FactStatus
@@ -206,10 +224,10 @@ theorem police_review_decision_routes (f : ReviewFacts)
 
 @[legal_model] def procuratorateReviewModel :
     LegalModel (ReviewFacts → ProcuratorateReviewResult) :=
-  ⟨{ source := article117p4
+  ⟨{ source := article117p2
      methods := [.literal]
-     conclusion := "人民检察院受理申诉后负有及时审查义务；经审查情况属实的，应当通知有关机关予以纠正。"
-     scopeNote := "只判断审查与通知纠正义务是否触发，不判断“及时”的具体期限、审查结论或有关机关是否已经纠正。"
+     conclusion := "第二款第三句：人民检察院受理申诉后负有及时审查义务；经审查情况属实的，应当通知有关机关予以纠正。"
+     scopeNote := "仅取第二款第三句；只判断审查与通知纠正义务是否触发，不判断“及时”的具体期限、审查结论或有关机关是否已经纠正。"
      externalFacts := ["人民检察院是否受理申诉、审查是否认定情况属实以及实际审查与通知时点。"] },
    procuratorateReview⟩
 
@@ -224,7 +242,7 @@ theorem procuratorateReview_iff (f : ReviewFacts) :
 
 /-! ## 对检察审查决定是否可向上一级申诉：并列候选解释，均未核验 -/
 
-/-- `broad = false` 严格按第三款“人民检察院直接受理的案件”文义，仅在直接受理时
+/-- `broad = false` 严格按第二款第二句“人民检察院直接受理的案件”文义，仅在直接受理时
 允许向上一级人民检察院申诉；`broad = true` 将该表述扩张涵盖经同级检察院审查的
 公安案件，从而允许独立上级申诉。两者均标 `unverified`，不进入现行规则集。 -/
 @[legal_auxiliary "检察审查决定上级申诉路径的未核验候选解释"]
@@ -245,11 +263,11 @@ def upperReviewCandidate (broad : Bool) : Interpretation.Candidate ReviewFacts w
 
 /-- 防误报；不作为缺陷入库；待法学复核。两种上级申诉解释均未核验；对公安机关案件
 经同级检察院审查且非直接受理的情形，严格文义不提供上级路径而扩张解释提供，二者
-在相同事实上分歧。本定理同时展示按文义再次适用第三款产生同级自我审查的结果。 -/
+在相同事实上分歧。本定理同时展示按文义再次适用第二款第二句产生同级自我审查的结果。 -/
 theorem review_candidates_unverified_and_disagree :
     let w : ReviewFacts :=
       { qualifiedActor := .established, listedAct := .established, received := .established
-        handled := .established, dissatisfied := .established
+        handled := .established, replyOverdue := .negated, dissatisfied := .established
         acceptedByProcuratorate := .established, wellFounded := .established
         originalProcuratorate := false, directlyAccepted := false, policeCaseReviewed := true }
     (upperReviewCandidate false).isCurrent = false ∧
@@ -263,7 +281,7 @@ theorem review_candidates_unverified_and_disagree :
   · decide
   · decide
   · refine ⟨({ qualifiedActor := .established, listedAct := .established,
-               received := .established, handled := .established,
+               received := .established, handled := .established, replyOverdue := .negated,
                dissatisfied := .established, acceptedByProcuratorate := .established,
                wellFounded := .established, originalProcuratorate := false,
                directlyAccepted := false, policeCaseReviewed := true } : ReviewFacts),
