@@ -18,7 +18,7 @@ import CnLaw.Kernel.Interpretation
    - 显性刻画第70条第1款与第71条原文“尚不构成犯罪的”前提、第70条第1款情节严重时的吊销许可证（以有许可证为前提）与 5—15 日行政拘留；
    - 严格证明货值 9,999.99 元（`999_999` 分）与 10,000.00 元（`1_000_000` 分）一分之差在三档罚款下限处的法定阶跃（第72条下限由 5,000 元骤升至 50,000 元，达 10 倍），以及农户上限严格低于一般主体下限的法定结构。
 4. **第70条第2款（明知提供场所或其他条件）**：三值“明知”边界、10万—20万元定额罚款（无货值分界与农户减档）及消费者受损连带责任触发条件。
-5. **第36条第1款第（四）项单纯销售行为的解释分歧（反隐藏冲突）**：第72条第（二）项原文仅写明“使用”，未写明“销售”；非使用者单纯销售符合第36条第1款第（四）项情形的农产品时，并列建模“文义归入第71条第（三）项兜底”与“体系对齐第72条第（二）项”两种候选解释并证明二者的严格罚则分歧，留交法学复核。
+5. **第36条第1款第（四）项单纯销售行为的解释分歧（反隐藏冲突）**：第72条第（二）项原文仅写明“使用”，未写明“销售”；在第36条第1款第（四）项单纯销售、产品另经认定不达标、归农业农村部门且已排除犯罪的共同域内，并列建模“文义归入第71条第（三）项兜底”与“体系对齐第72条第（二）项”两种候选解释并证明二者的严格罚则分歧，留交法学复核。
 
 ## 共用计算口径与模型边界
 - 金额统一采用整数“分”（`Nat`，1 元 = 100 分），杜绝浮点近似；“以上”“以下”按中国立法惯例含本数，“不足”不含本数。
@@ -818,18 +818,30 @@ theorem art70p2_joint_liability_iff (u k p h : FactStatus) :
 第36条第1款第（四）项明文禁止“销售”违规使用保鲜剂、防腐剂、添加剂、包装材料等的农产品；
 但第72条第（二）项原文仅针对“使用”行为设定 5千–5万 / 5–10倍（农户 300–3,000 元）罚款，未写明“销售”。
 若收购商或经销商未自行使用上述保鲜剂、防腐剂、添加剂或包装材料，而仅单纯销售该农产品，
-现行文本下存在两种开放候选解释：
+仅当产品本身另经认定符合第71条第（三）项的不达标情形、归农业农村部门且已排除犯罪时，比较两种开放候选解释。仅违反包装使用的其他规定不能推定产品不达标。
 - **解释 A（严格文义）**：第72条第（二）项不覆盖单纯销售，落入第71条第（三）项“销售其他不符合农产品质量安全标准的农产品”（5万–10万 / 10–20倍 / 农户 500–5,000 元）；
 - **解释 B（体系对应）**：依第36条第1款第（四）项与第72条第（二）项的对应结构，对其适用第72条罚款档次（5千–5万 / 5–10倍 / 农户 300–3,000 元）。
 
-按反隐藏冲突铁律，本模块不擅自选边，而是并列建模两种候选解释并严格证明二者在罚则上的实质分歧（解释 A 将使单纯销售者的法定罚则严格重于第72条第（二）项的直接违规使用者），留交法学复核定性。 -/
+按反隐藏冲突铁律，本模块不擅自选边，而是并列建模两种候选解释并严格证明二者在罚则上的实质分歧（解释 A 将使单纯销售者的罚款下限严格高于第72条第（二）项的直接违规使用者），留交法学复核定性。 -/
 
 /-- 第36条第1款第（四）项单纯销售（非使用者）情形下的罚款核验输入。 -/
 @[legal_model] structure PureSellerArt36Item4Case where
   op : OperatorKind
   goodsValueFen : Nat
   fineFen : Nat
+  /-- 已销售第36条第1款第（四）项产品且销售者未自行使用涉案材料。 -/
+  pureSale : FactStatus
+  /-- 产品本身不符合第71条第（三）项所指标准，须独立认定。 -/
+  productNoncompliant : FactStatus
+  edibleMarketStage : FactStatus
+  foodSafetyCovered : FactStatus
+  constitutesCrime : FactStatus
   deriving DecidableEq, Repr
+
+/-- 两读法的共同比较域。已知否定优先，否则缺项待核。域外不裁断第72条的独立适用。 -/
+@[legal_model] def art36Item4ComparisonStatus (c : PureSellerArt36Item4Case) : FactStatus :=
+  c.pureSale.and (c.productNoncompliant.and
+    ((c.edibleMarketStage.and c.foodSafetyCovered).not.and c.constitutesCrime.not))
 
 /-- 候选解释 A（文义兜底）：单纯销售第36条第1款第（四）项农产品落入第71条第（三）项。 -/
 @[legal_model] def art36Item4LiteralCandidate : Candidate PureSellerArt36Item4Case where
@@ -840,11 +852,12 @@ theorem art70p2_joint_liability_iff (u k p h : FactStatus) :
     kind := .doctrinalOpinion
     sourceTitle := "《农产品质量安全法》第36条第1款第（四）项、第71条第（三）项与第72条第（二）项文义对照"
     effectiveDate := some 20230101
-    scopeNote := "仅限非使用者单纯销售违规使用保鲜剂、防腐剂、添加剂、包装材料等农产品且归农业农村部门处罚的情形。"
+    scopeNote := "仅比较第36条第1款第（四）项单纯销售、产品另经认定不达标、依第77条归农业农村部门且已排除犯罪的情形。"
   }
   status := .admissibleOpen
-  applies := fun _ => True
-  holds := fun c => fineAdmissible .tier71 c.op c.goodsValueFen c.fineFen = true
+  applies := fun c => art36Item4ComparisonStatus c = .established
+  holds := fun c => art36Item4ComparisonStatus c = .established ∧
+    fineAdmissible .tier71 c.op c.goodsValueFen c.fineFen = true
 
 /-- 候选解释 B（体系对应）：单纯销售第36条第1款第（四）项农产品对应适用第72条第（二）项档次。 -/
 @[legal_model] def art36Item4SystematicCandidate : Candidate PureSellerArt36Item4Case where
@@ -855,16 +868,17 @@ theorem art70p2_joint_liability_iff (u k p h : FactStatus) :
     kind := .doctrinalOpinion
     sourceTitle := "《农产品质量安全法》第36条第1款第（四）项与第72条第（二）项体系对应解释"
     effectiveDate := some 20230101
-    scopeNote := "仅限非使用者单纯销售违规使用保鲜剂、防腐剂、添加剂、包装材料等农产品且归农业农村部门处罚的情形。"
+    scopeNote := "仅比较第36条第1款第（四）项单纯销售、产品另经认定不达标、依第77条归农业农村部门且已排除犯罪的情形。"
   }
   status := .admissibleOpen
-  applies := fun _ => True
-  holds := fun c => fineAdmissible .tier72 c.op c.goodsValueFen c.fineFen = true
+  applies := fun c => art36Item4ComparisonStatus c = .established
+  holds := fun c => art36Item4ComparisonStatus c = .established ∧
+    fineAdmissible .tier72 c.op c.goodsValueFen c.fineFen = true
 
 @[legal_model] def art36Item4LiteralModel : LegalModel (Candidate PureSellerArt36Item4Case) :=
   ⟨{ source := art71
      methods := [.literal]
-     conclusion := "按第72条第（二）项仅写明“使用”的字面范围，单纯销售第36条第1款第（四）项农产品将落入第71条第（三）项兜底罚款档。"
+     conclusion := "在共同比较域内，按第72条第（二）项仅写明“使用”的字面范围，单纯销售第36条第1款第（四）项农产品将落入第71条第（三）项兜底罚款档。"
      scopeNote := "属于待法学复核的开放候选解释，非有权解释定论。"
      supporting := [
        ⟨art36p1, .relatedProvision, "同版第36条第1款第（四）项禁止销售该类农产品。"⟩,
@@ -874,36 +888,77 @@ theorem art70p2_joint_liability_iff (u k p h : FactStatus) :
 @[legal_model] def art36Item4SystematicModel : LegalModel (Candidate PureSellerArt36Item4Case) :=
   ⟨{ source := art72
      methods := [.systematic, .purposive]
-     conclusion := "按第36条第1款第（四）项与第72条第（二）项的体系对应关系，单纯销售该类农产品适用第72条罚款档，避免轻于重倒挂。"
+     conclusion := "在共同比较域内，按第36条第1款第（四）项与第72条第（二）项的体系对应关系，单纯销售该类农产品适用第72条罚款档。"
      scopeNote := "属于待法学复核的开放候选解释，非有权解释定论。"
      supporting := [
        ⟨art36p1, .relatedProvision, "同版第36条第1款第（四）项禁止销售该类农产品。"⟩,
        ⟨art71, .relatedProvision, "同版第71条第（三）项兜底条款。"⟩] },
    art36Item4SystematicCandidate⟩
 
-/-- 两种开放候选解释在共同适用域上存在实质分歧：例如一般主体货值 5,000 元、罚款 10,000 元，
-在解释 B（第72条）下合法，在解释 A（第71条第（三）项）下因低于 5 万元下限而非法。 -/
+/-- 共同域恰为单纯销售成立且以产品不达标事实代入第71条第（三）项时行政处罚入口成立。 -/
+theorem art36_item4_comparison_iff (c : PureSellerArt36Item4Case) :
+    art36Item4ComparisonStatus c = .established ↔
+      c.pureSale = .established ∧
+      assessPenaltyModel.expected .art71SellOtherNonCompliant c.edibleMarketStage
+        c.foodSafetyCovered c.productNoncompliant c.constitutesCrime = .applies .tier71 := by
+  rw [art71_applies_iff _ rfl]
+  simp only [art36Item4ComparisonStatus, FactStatus.and_eq_established_iff]
+  have hn (x : FactStatus) : x.not = .established ↔ x = .negated := by cases x <;> decide
+  have ha (x y : FactStatus) : x.and y = .negated ↔ x = .negated ∨ y = .negated := by
+    cases x <;> cases y <;> decide
+  simp only [hn, ha]
+
+/-- 一般主体货值 5,000 元、拟罚 10,000 元，同一事实在共同域内仅符合解释 B。 -/
 theorem art36_item4_seller_readings_disagree :
-    DisagreeOn (fun _ => True)
+    DisagreeOn (fun c => art36Item4LiteralModel.expected.applies c ∧
+        art36Item4SystematicModel.expected.applies c)
       art36Item4LiteralModel.expected.holds
       art36Item4SystematicModel.expected.holds := by
-  refine ⟨⟨.generalOperator, 500000, 1000000⟩, trivial, Or.inr ?_⟩
-  change fineAdmissible .tier72 .generalOperator 500000 1000000 = true ∧
-    ¬ (fineAdmissible .tier71 .generalOperator 500000 1000000 = true)
+  refine ⟨⟨.generalOperator, 500000, 1000000, .established, .established,
+    .negated, .undetermined, .negated⟩, ⟨rfl, rfl⟩, Or.inr ⟨⟨rfl, rfl⟩, ?_⟩⟩
+  exact fun h => Bool.false_ne_true h.2
+
+/-- 共同域内任意主体、任意货值，第72条下限均符合解释 B 且低于解释 A 下限。 -/
+theorem art36_item4_literal_rejects_art72_min (c : PureSellerArt36Item4Case)
+    (hc : art36Item4ComparisonStatus c = .established) :
+    let atMin := { c with fineFen := (fineBoundsModel.expected .tier72 c.op c.goodsValueFen).1 }
+    art36Item4SystematicModel.expected.holds atMin ∧
+    ¬ art36Item4LiteralModel.expected.holds atMin := by
+  intro atMin
+  let op := c.op
+  let v := c.goodsValueFen
+  suffices h : fineAdmissible .tier72 op v (fineBounds .tier72 op v).1 = true ∧
+      ¬ (fineAdmissible .tier71 op v (fineBounds .tier72 op v).1 = true) from
+    ⟨⟨hc, h.1⟩, fun hA => h.2 hA.2⟩
+  generalize op = kind
+  by_cases hv : v < 1000000 <;>
+    cases kind <;>
+    simp [fineAdmissible, fineBounds, goodsValueThresholdFen, hv] <;> omega
+
+-- 5万元同时落在两档金额区间。构成犯罪时两候选均排除，原入口转刑事。
+example :
+    let c : PureSellerArt36Item4Case := ⟨.generalOperator, 500000, 5000000,
+      .established, .established, .negated, .undetermined, .established⟩
+    fineAdmissible .tier71 c.op c.goodsValueFen c.fineFen = true ∧
+    assessPenalty .art71SellOtherNonCompliant c.edibleMarketStage c.foodSafetyCovered
+      c.productNoncompliant c.constitutesCrime = .criminalLiability ∧
+    (¬ art36Item4LiteralCandidate.applies c) ∧ (¬ art36Item4SystematicCandidate.applies c) ∧
+    (¬ art36Item4LiteralCandidate.holds c) ∧ (¬ art36Item4SystematicCandidate.holds c) := by
+  unfold art36Item4LiteralCandidate art36Item4SystematicCandidate
+  dsimp only
   decide
 
-/-- 普遍分歧定理：对任意主体与任意货值，第72条下限的合法罚款在文义归入第71条第（三）项时均被判定非法
-（即若按解释 A 处理，单纯销售者的罚款下限恒严格高于直接违规使用者的第72条下限）。 -/
-theorem art36_item4_literal_rejects_art72_min (op : OperatorKind) (v : Nat) :
-    let minArt72 := (fineBoundsModel.expected .tier72 op v).1
-    art36Item4SystematicModel.expected.holds ⟨op, v, minArt72⟩ ∧
-    ¬ art36Item4LiteralModel.expected.holds ⟨op, v, minArt72⟩ := by
-  intro minArt72
-  change fineAdmissible .tier72 op v (fineBounds .tier72 op v).1 = true ∧
-    ¬ (fineAdmissible .tier71 op v (fineBounds .tier72 op v).1 = true)
-  by_cases hv : v < 1000000 <;>
-    cases op <;>
-    simp [fineAdmissible, fineBounds, goodsValueThresholdFen, hv] <;> omega
+-- 包装使用违反其他规定，产品是否不达标须另核。任一必要条件已否定时优先排除。
+example :
+    let c : PureSellerArt36Item4Case := ⟨.generalOperator, 500000, 5000000,
+      .established, .established, .established, .negated, .negated⟩
+    art36Item4ComparisonStatus { c with productNoncompliant := .negated } = .negated ∧
+    art36Item4ComparisonStatus { c with productNoncompliant := .undetermined } = .undetermined ∧
+    art36Item4ComparisonStatus { c with constitutesCrime := .undetermined } = .undetermined ∧
+    art36Item4ComparisonStatus { c with foodSafetyCovered := .established } = .negated ∧
+    art36Item4ComparisonStatus { c with foodSafetyCovered := .undetermined } = .undetermined ∧
+    art36Item4ComparisonStatus { c with pureSale := .negated, constitutesCrime := .undetermined }
+      = .negated := by decide
 
 /-! ## 六、模型临界值与边界回归样例（匿名 example） -/
 

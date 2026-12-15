@@ -15,6 +15,12 @@
     "law_id": "cn_05_038",
     "article": "36",
     "module": "CnLaw.Semantics.Economic.AgriProductQuality.Penalties",
+    "theorem": "CnLaw.Semantics.AgriProductQuality.Penalties.art36_item4_comparison_iff"
+  },
+  {
+    "law_id": "cn_05_038",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.AgriProductQuality.Penalties",
     "theorem": "CnLaw.Semantics.AgriProductQuality.Penalties.art36_item4_seller_readings_disagree"
   },
   {
