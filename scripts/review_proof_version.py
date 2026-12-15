@@ -140,10 +140,11 @@ def envelope(payload, source, origins=None):
 
 
 def coverage_parts(question):
-    """Never let another part's root cover an unattributed proof file."""
-    covered_files, parts, gaps = set(), [], []
+    """Require attribution for every root; distinct parts may share roots."""
+    covered_files, covered_roots, parts, gaps = set(), set(), [], []
     for part in [question["primary"], *question["other"]]:
         roots = sorted(set(part["support"]) | ({part["theorem"]} if part["theorem"] else set()))
+        covered_roots.update(roots)
         if part["proof"] and not roots:
             gaps.append("part_without_roots:" + part["id"])
         if part["proof"] and roots:
@@ -151,6 +152,7 @@ def coverage_parts(question):
         if roots or part["proof"]:
             parts.append(dict(id=part["id"], file=part["proof"], roots=roots))
     gaps.extend("file_without_roots:" + name for name in sorted(set(question["files"]) - covered_files))
+    gaps.extend("root_without_part:" + name for name in sorted(set(question["theorems"]) - covered_roots))
     return sorted(parts, key=review.canonical), gaps
 
 
@@ -310,11 +312,22 @@ def attach(data, evidence=None):
     return result
 
 
+def known_version(version):
+    """Validate current evidence, not the historical five-field receipt."""
+    return (isinstance(version, dict) and version.get("schema") == SCHEMA and
+            version.get("state") == "known" and
+            all(isinstance(version.get(k), str) and re.fullmatch(r"[0-9a-f]{64}", version[k])
+                for k in ("digest", "observedDigest", "graphDigest")) and
+            version["digest"] == version["observedDigest"] and version.get("gaps") == [] and
+            isinstance(version.get("coverage"), dict) and
+            all(version["coverage"].get(k) == "verified" for k in ("graph", "files", "sources")))
+
+
 def basis(row):
-    version = row.get("proofVersion", {})
-    state = version.get("state", "unknown") if required(row) else "none"
+    version = row.get("proofVersion")
+    state = ("known" if known_version(version) else "unknown") if required(row) else "none"
     return dict(id=row["id"], key=row["key"], edition=row["edition"], state=state,
-                proof=version.get("digest") if state == "known" else None)
+                proof=version["digest"] if state == "known" else None)
 
 
 def collect_evidence(root, output, *, sample=False, bindings=False, verify_public=False):

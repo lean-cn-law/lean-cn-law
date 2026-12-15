@@ -65,11 +65,15 @@
   const materialReview = t("本页未启用逐题证明版本核验。保存、回查和进度仅代表材料判断，不代表当期证明已核验。",
     "Proof-version checking is not enabled on this page. Saved answers, revisits and progress concern the material only; they do not verify the current proof.");
   const modeNotice = !proofReview && records.some(needsProof)?'<p class="rv-scope-note">'+materialReview+'</p>':"";
-  const hex = (value,n) => typeof value==="string" && new RegExp("^[0-9a-f]{"+n+"}$").test(value);
+  const hex = (value,n) => typeof value==="string" && value.length===n && new RegExp("^[0-9a-f]{"+n+"}$").test(value);
   function basis(r){
     const v=r.proofVersion;
-    const known=needsProof(r) && v?.schema==="review-proof/2" && v.state==="known" &&
-      hex(v.digest,64) && hex(v.graphDigest,64) && Array.isArray(v.gaps) && !v.gaps.length;
+    const known=needsProof(r) && v && typeof v==="object" && !Array.isArray(v) &&
+      v.schema==="review-proof/2" && v.state==="known" &&
+      ["digest","observedDigest","graphDigest"].every(k=>hex(v[k],64)) && v.digest===v.observedDigest &&
+      Array.isArray(v.gaps) && !v.gaps.length &&
+      v.coverage && typeof v.coverage==="object" && !Array.isArray(v.coverage) &&
+      ["graph","files","sources"].every(k=>v.coverage[k]==="verified");
     return {id:r.id,key:r.key,edition:r.edition,state:needsProof(r)?known?"known":"unknown":"none",
       proof:known?v.digest:null};
   }
@@ -633,9 +637,11 @@
           const existing=drafts, wasDirty=dirty;
           if(current.size){
             if(dirty && !confirm(t("用导入的记录替换尚未导出的内容？","Replace unexported notes?")))return;
-            drafts=current;
+            // An import replaces only the named current questions. Other
+            // opinions and their unsaved state remain on this page.
+            drafts=new Map([...existing,...current]);
             current.forEach(x=>{const r=ids.get(x.id);if(x.basis && needsProof(r))remember(r,x.finished);});
-            dirty=false;
+            dirty=wasDirty && [...existing.keys()].some(id=>!current.has(id));
           }
           // AI-only imports enrich preparation, never replace a human decision
           // or call remember(false), even when their basis is known and current.
@@ -653,7 +659,8 @@
         fileOnly.forEach(x=>keepIn(detached,x));showDetached();
         $("message").textContent=t("已导入 ","Imported ")+next.length+t(" 题","")+
           (older.size?t(" · 其中只读历史记录 "," · Read-only history ")+older.size:"")+
-          (fileOnly.size?t(" · 原编号只读历史 "," · Original-id read-only history ")+fileOnly.size:"");
+          (fileOnly.size?t(" · 原编号只读历史 "," · Original-id read-only history ")+fileOnly.size:"")+
+          (dirty?t(" · 尚有未导出的意见"," · Unexported notes remain"):"");
       } catch {
         $("message").textContent=t("文件格式或版本不符，保留当前记录。","File or version mismatch. Current notes kept.");
       } finally {$("file").value="";}

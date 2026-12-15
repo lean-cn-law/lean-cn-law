@@ -91,20 +91,21 @@ def same_packet(current, exported):
     This does not verify the exported revision. prepare() binds the result to
     the trusted current packet and retains external claims as unverified.
     """
-    from review_proof_version import SCHEMA, basis
+    from review_proof_version import basis, known_version
     for packet in (current, exported):
         if "proofSource" in packet and not source_shape(packet["proofSource"]):
+            return False
+        version = packet.get("proofVersion")
+        if "proofVersion" in packet and (not isinstance(version, dict) or
+                (version.get("state") == "known" and not known_version(version))):
             return False
     if build_review.canonical(current) == build_review.canonical(exported):
         return True
     if build_review.canonical({k:v for k,v in current.items() if k != "proofSource"}) != build_review.canonical(
             {k:v for k,v in exported.items() if k != "proofSource"}):
         return False
-    version = current.get("proofVersion", {})
-    if not (source_shape(current.get("proofSource")) and source_shape(exported.get("proofSource")) and version.get("schema") == SCHEMA and
-            version.get("state") == "known" and version.get("gaps") == [] and
-            all(isinstance(version.get(k), str) and re.fullmatch(r"[0-9a-f]{64}", version[k])
-                for k in ("digest", "graphDigest")) and basis(current) == basis(exported)):
+    if not (source_shape(current.get("proofSource")) and source_shape(exported.get("proofSource")) and
+            known_version(current.get("proofVersion")) and basis(current) == basis(exported)):
         return False
     return True
 

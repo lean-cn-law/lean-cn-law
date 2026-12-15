@@ -7,8 +7,32 @@ from pathlib import Path
 
 import build_review as review
 import review_exchange as exchange
+import review_impact as impact
 import review_proof_version as proof
 import review_queue as queue
+
+
+def _common_root_changes(before, after, rid):
+    """Compare only common roots with complete closures and trusted sources."""
+    if any(engine.graph is None or engine.evidence.gaps for engine in (before, after)):
+        return [], False
+    roots = impact.roots(before.snapshot["questions"][rid]) & impact.roots(after.snapshot["questions"][rid])
+    paths, binding_changed = [], False
+    for root in sorted(roots):
+        closures = [engine.closure(root) for engine in (before, after)]
+        if any(missing for _, missing in closures):
+            continue
+        graphs = [{name: engine.graph[name] for name in reached}
+                  for engine, (reached, _) in zip((before, after), closures)]
+        _, changed = impact.declaration_changes(*graphs)
+        if root in changed:
+            paths.append(changed[root])
+        if all(engine.evidence.bindings is not None for engine in (before, after)):
+            descriptions = [engine.evidence.bindings.describe({root: reached}, engine.graph)
+                            for engine, (reached, _) in zip((before, after), closures)]
+            if not any(gaps for _, gaps in descriptions):
+                binding_changed |= descriptions[0][0] != descriptions[1][0]
+    return paths, binding_changed
 
 
 def build_bundle(before, after, data):
@@ -30,7 +54,28 @@ def build_bundle(before, after, data):
     changes = {}
     for rid in sorted(versions["before"].keys() & versions["after"].keys()):
         old, new = versions["before"][rid], versions["after"][rid]
-        if (old["graphDigest"], old["observedDigest"]) == (new["graphDigest"], new["observedDigest"]):
+        # Loss/recovery of evidence is not a content change. Compare only the
+        # components available on both sides; keep unknown coverage explicit.
+        graphs_comparable = all(v["graphDigest"] is not None and v.get("coverage", {}).get("graph") == "verified"
+                                for v in (old, new))
+        root_paths, root_bindings = (_common_root_changes(engines["before"], engines["after"], rid)
+                                     if not graphs_comparable or rid in manifest["evidence"] else ([], False))
+        graph_changed = bool(root_paths) or (graphs_comparable and old["graphDigest"] != new["graphDigest"])
+        sources_verified = all(v.get("coverage", {}).get("sources") == "verified" for v in (old, new))
+        evidence_changed = root_bindings or (graphs_comparable and sources_verified and
+                                             old["observedDigest"] != new["observedDigest"])
+        # Raw declaration/unresolved diagnostics stay intact; per-question
+        # reasons must exclude missing roots and dependency-order changes.
+        if rid in manifest["evidence"]:
+            manifest["evidence"][rid]["paths"] = root_paths
+        if rid in entries:
+            entries[rid]["paths"] = root_paths
+            if not graph_changed and not evidence_changed and not entries[rid]["material"]:
+                if not graphs_comparable:
+                    manifest["excluded"].append(dict(id=rid, reason="unverified_proof_graph"))
+                accepted.pop(rid, None)
+                entries.pop(rid)
+        if not (graph_changed or evidence_changed):
             continue
         changes[rid] = dict(before=old, after=new)
         if rid not in accepted:
@@ -44,7 +89,7 @@ def build_bundle(before, after, data):
                     row["key"] != review.question_key(row)):
                 continue
             accepted[rid] = deepcopy(row)
-            entries[rid] = dict(id=rid, key=row["key"], title=row["title"], headline=row["headline"], material=[], paths=[])
+            entries[rid] = dict(id=rid, key=row["key"], title=row["title"], headline=row["headline"], material=[], paths=root_paths)
     for rid in list(accepted):
         candidates = rows.get(rid, [])
         expected = versions["after"][rid]
@@ -60,6 +105,8 @@ def build_bundle(before, after, data):
                 accepted[rid]["proofSource"] = deepcopy(after.source["public"])
     manifest["queue"] = [entries[rid] for rid in sorted(entries)]
     manifest["proof_changes"] = changes
+    # Keep coverage-only transitions/reason changes in the existing diagnostics,
+    # separate from proof_changes and without extending the public manifest.
     manifest["proof_coverage"] = {side: dict(known=sum(v["state"] == "known" for v in rows.values()),
         none=sum(v["state"] == "none" for v in rows.values()),
         unknown={rid: v["gaps"] for rid, v in rows.items() if v["state"] == "unknown"}) for side, rows in versions.items()}

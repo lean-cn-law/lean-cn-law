@@ -10,8 +10,8 @@ const script = fs.readFileSync(process.argv[3] || path.join(__dirname, "../../si
 const clone = x => JSON.parse(JSON.stringify(x));
 const windows=[];
 
-function mount(data, saved = {}, hash = "") {
-  const dom = new JSDOM('<html lang="en"><main id="review"></main><script id="review-data" type="application/json"></script></html>',
+function mount(data, saved = {}, hash = "", lang = "en") {
+  const dom = new JSDOM('<html lang="'+lang+'"><main id="review"></main><script id="review-data" type="application/json"></script></html>',
     {url:"https://fixture.invalid/pilot.html"+hash, runScripts:"outside-only", pretendToBeVisual:true});
   const w = dom.window, el = id => w.document.getElementById(id);
   windows.push(w);
@@ -52,6 +52,71 @@ function mount(data, saved = {}, hash = "") {
 
 const cases=[];
 const test=(name,fn)=>cases.push([name,fn]);
+function withOther(data){
+  const page=clone(data),other=clone(fixture.before.groups[0][0]);
+  Object.assign(other,{id:"other",key:"b".repeat(24),title:"Other question"});
+  page.groups[0].push(other);page.pilot=["main","other"];
+  return page;
+}
+for(const lang of ["zh","en"]){
+  for(const label of ["after","source-edition","reading","relation","unknown","unrelated","same-graph"]){
+    test("R2 "+lang+" "+label+" retains history, other opinions and exact rollback",async()=>{
+      const a=mount(withOther(fixture.before),{},"#other",lang);
+      a.answer("Other human opinion");a.el("next").click();
+      const note=a.answer("Original main opinion"),saved=a.storage();a.close();
+      const b=mount(withOther(fixture[label]),saved,"#main",lang);
+      await b.load(note.records,note.version);
+      b.el("history").value="main";b.el("history").onchange();
+      const unchanged=["unrelated","same-graph"].includes(label);
+      assert.equal(b.count(),unchanged?2:1);
+      assert.equal(b.el("why").value,unchanged?"Original main opinion":"");
+      if(!unchanged){
+        assert.match(b.el("earlier").textContent,/Original main opinion/);
+        assert.match(b.el("earlierTitle").textContent,lang==="zh"?/证明依据已变化或版本未知/:/Proof evidence changed or unknown/);
+      }
+      assert.match(b.w.document.querySelector(".rv-proof-version").textContent,label==="unknown"?
+        (lang==="zh"?/证明依据版本未核实/:/Proof evidence version unverified/):
+        (lang==="zh"?/本题证明依据版本/:/Proof evidence version:/));
+      const current=b.export().records;
+      assert.equal(current.find(x=>x.id==="other").reason,"Other human opinion");
+      assert.equal(current.some(x=>x.id==="main"),unchanged);
+      if(!unchanged){
+        const fresh=b.answer("Current main opinion").records;
+        assert.equal(fresh.find(x=>x.id==="main").finished,label!=="unknown");
+        assert.equal(fresh.find(x=>x.id==="other").reason,"Other human opinion");
+      }
+      const finalStorage=b.storage();b.close();
+      assert.equal(JSON.stringify(finalStorage).includes("opinion"),false);
+      const restored=mount(withOther(fixture.before),finalStorage,"",lang);
+      assert.equal(restored.el("task").hidden,true,"A receipt survives B and unknown");
+      await restored.load(note.records,note.version);
+      assert.equal(restored.count(),2);
+      assert.equal(restored.export().records.find(x=>x.id==="main").reason,"Original main opinion");
+      restored.close();
+    });
+  }
+  test("R2 "+lang+" importing one question preserves another question's unsaved opinion",async()=>{
+    const a=mount(fixture.before,{},"#main",lang),note=a.answer("Main opinion");a.close();
+    const b=mount(withOther(fixture.before),{},"#other",lang);
+    b.answer("Other completed opinion");
+    await b.load(note.records,note.version);
+    assert.equal(b.count(),2);
+    assert.equal(b.export().records.find(x=>x.id==="other").reason,"Other completed opinion");
+    assert.ok(JSON.parse(b.storage()["cnlaw.review.proof-done/1"]).some(x=>x.id==="other"));
+    b.el("history").value="other";b.el("history").onchange();
+    b.el("why").value="Other unsaved opinion";b.el("why").oninput();
+    await b.load(note.records,note.version);
+    assert.match(b.el("message").textContent,lang==="zh"?/未导出/:/unexported/i);
+    const leave=new b.w.Event("beforeunload",{cancelable:true});b.w.dispatchEvent(leave);
+    assert.equal(leave.defaultPrevented,true);
+    const kept=b.export().records.find(x=>x.id==="other");
+    assert.equal(kept.reason,"Other unsaved opinion");assert.equal(kept.finished,false);
+    assert.deepEqual(JSON.parse(b.storage()["cnlaw.review.proof-done/1"]).map(x=>x.id),["main"]);
+    const bad=clone(note.records);bad[0].basis.proof="bad";
+    await b.load(bad,note.version);
+    assert.deepEqual(b.export().records.find(x=>x.id==="other"),kept);b.close();
+  });
+}
 test("dependency_only_change_preserves_path_and_may_keep_the_key",()=>{
   assert.equal(fixture.before.groups[0][0].key,fixture.after.groups[0][0].key);
   const first=mount(fixture.before);first.answer();const saved=first.storage();first.close();
@@ -64,6 +129,9 @@ test("same version refresh and exact rollback restore completion independently",
   const same=mount(fixture.before,saved);assert.equal(same.el("task").hidden,true);same.close();
   const b=mount(fixture.after,saved);b.answer("New human comment");saved=b.storage();b.close();
   assert.equal(JSON.stringify(saved).includes("human comment"),false,"only association receipts may persist");
+  const unknown=mount(fixture.unknown,saved);
+  assert.equal(unknown.el("task").hidden,false);
+  assert.equal(unknown.storage()["cnlaw.review.proof-done/1"],saved["cnlaw.review.proof-done/1"]);unknown.close();
   const restored=mount(fixture.before,saved);assert.equal(restored.el("task").hidden,true);restored.close();
 });
 test("changed opinion is historical; imported original restores only at original version",async()=>{
@@ -101,12 +169,29 @@ test("missing graph never restores a known note or upgrades an unknown answer",a
     assert.equal(c.count(),0);assert.equal(c.blank(),true);assert.match(c.el("earlier").textContent,/Written without a graph/);c.close();
   }
 });
-test("malformed or incomplete page coverage cannot reuse a stored known receipt",()=>{
-  const a=mount(fixture.before);a.answer();const saved=a.storage();a.close();
-  for(const change of [{schema:"old"},{graphDigest:null},{digest:null},{gaps:["missing"]}]){
+test("malformed or contradictory known metadata rejects receipts and imports without erasing history",async()=>{
+  const a=mount(fixture.before),note=a.answer(),saved=a.storage();a.close();
+  assert.deepEqual(Object.keys(note.records[0].basis).sort(),["edition","id","key","proof","state"]);
+  const v=fixture.before.groups[0][0].proofVersion;
+  const changes=[{schema:"old"},{schema:undefined},{state:"invalid"},{graphDigest:null},{digest:null},
+    {observedDigest:undefined},{observedDigest:"e".repeat(64)},{gaps:["missing"]},{gaps:null},{gaps:undefined},{gaps:{}},
+    {coverage:undefined},{coverage:null},{coverage:[]},
+    ...["graph","files","sources"].flatMap(k=>[
+      {coverage:{...v.coverage,[k]:"unverified"}},{coverage:{...v.coverage,[k]:undefined}}]),
+    ...["digest","observedDigest","graphDigest"].flatMap(k=>[
+      {[k]:"g".repeat(64)},{[k]:"A".repeat(64)},{[k]:v[k]+"\n"}]),
+    {digest:v.digest+"\n",observedDigest:v.observedDigest+"\n"}];
+  for(const change of changes){
     const data=clone(fixture.before);Object.assign(data.groups[0][0].proofVersion,change);
-    const b=mount(data,saved);assert.equal(b.el("task").hidden,false);b.close();
+    const b=mount(data,saved);assert.equal(b.el("task").hidden,false,JSON.stringify(change));
+    await b.load(note.records,note.version);assert.equal(b.blank(),true);assert.equal(b.count(),0);
+    assert.match(b.el("earlier").textContent,/Original human comment/);
+    const draft=b.answer("Unverified current note").records[0];
+    assert.equal(draft.basis.state,"unknown");assert.equal(draft.basis.proof,null);assert.equal(draft.finished,false);
+    assert.equal(b.storage()["cnlaw.review.proof-done/1"],saved["cnlaw.review.proof-done/1"]);b.close();
   }
+  const restored=mount(fixture.before);await restored.load(note.records,note.version);
+  assert.equal(restored.count(),1);assert.deepEqual(restored.export().records[0].basis,note.records[0].basis);restored.close();
 });
 test("same digest cannot cross a question id, evidence key, or corpus edition",async()=>{
   const a=mount(fixture.before);const note=a.answer();const saved=a.storage();a.close();
@@ -134,6 +219,15 @@ test("nonproof workflow retains legacy completion and five-field preparation imp
   assert.equal(b.el("task").hidden,true);b.close();
   const c=mount(data);await c.load([{id:row.id,key:row.key,choice:"yes",reason:"Legacy plain note",finished:true}]);
   assert.equal(c.count(),1);assert.equal(c.el("why").value,"Legacy plain note");c.close();
+});
+test("default material page retains five-field imports for rows with proofs",async()=>{
+  const data=clone(fixture.before);delete data.groups[0][0].proofVersion;
+  const a=mount(data),note=a.answer();
+  assert.equal(note.records[0].basis,undefined);
+  const saved=a.storage();a.close();
+  const b=mount(data,saved);assert.equal(b.el("task").hidden,true);b.close();
+  const {id,key,choice,reason,finished}=note.records[0];
+  const c=mount(data);await c.load([{id,key,choice,reason,finished}],note.version);assert.equal(c.count(),1);c.close();
 });
 test("invalid association, duplicate keys and duplicate records reject atomically",async()=>{
   const a=mount(fixture.before);const note=a.answer();a.close();

@@ -127,7 +127,8 @@ class ReviewTests(unittest.TestCase):
         for row in rows:
             if review_proof_version.required(row):
                 row["proofVersion"] = dict(schema="review-proof/2", state="known", digest="a" * 64,
-                                           graphDigest="b" * 64, gaps=[])
+                                           observedDigest="a" * 64, graphDigest="b" * 64, gaps=[],
+                                           coverage=dict(graph="verified", files="verified", sources="verified"))
         data = dict(self.data, groups=[[r] for r in rows], pilot=[rows[0]["id"]], practice=True)
         probe = r"""
         (async () => {
@@ -167,7 +168,8 @@ class ReviewTests(unittest.TestCase):
         row = dict(id="896a74238945", key="1" * 24, aliases=["alias"], title="First",
                    dep="Test", headline="Question", edition="v1", proof="test.lean",
                    proofVersion=dict(schema="review-proof/2", state="known", digest="a" * 64,
-                                     graphDigest="b" * 64, gaps=[]))
+                                     observedDigest="a" * 64, graphDigest="b" * 64, gaps=[],
+                                     coverage=dict(graph="verified", files="verified", sources="verified")))
         other = dict(row, id="second", key="2" * 24, aliases=[], title="Second")
         closed = dict(other, id="closed", key="3" * 24, title="Closed", status="confirmed")
         data = dict(groups=[[row, closed], [], [other], []], pilot=[row["id"]], practice=True,
@@ -289,10 +291,10 @@ class ReviewTests(unittest.TestCase):
           await load([old]);
           check(historyIntact() && count()===2 && el("why").value==="Fresh assessment","history after current");
           await load([current]);
-          check(!el("earlier") && count()===1 &&
-                JSON.stringify(historyIds())===JSON.stringify(["",other.id,row.id,closed.id]),"other batch exact identities/order");
+          check(!el("earlier") && count()===2 &&
+                JSON.stringify(historyIds())===JSON.stringify(["",other.id,row.id,closed.id]),"single-question import retains other opinions/order");
           el("history").value=row.id; el("history").onchange();
-          check(historyIntact() && blank() && count()===1,"earlier question outside this batch");
+          check(historyIntact() && el("why").value==="Fresh assessment" && count()===2,"current opinion outside this batch retained");
           document.body.textContent="passed";
         })().catch(error=>document.body.textContent=error.message);
         """

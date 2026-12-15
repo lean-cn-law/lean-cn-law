@@ -51,7 +51,9 @@ def fixture(mode="default"):
         a["proofVersion"] = dict(schema=SCHEMA, state="unknown", digest=None, graphDigest=None, gaps=["missing_graph"])
     if mode.startswith("known") or mode == "edition-two":
         a["proofVersion"].update(state="known", digest=("2" if mode == "known-two" else "1") * 64,
-                                 graphDigest="3" * 64, gaps=[])
+                                 observedDigest=("2" if mode == "known-two" else "1") * 64,
+                                 graphDigest="3" * 64, gaps=[],
+                                 coverage=dict(graph="verified", files="verified", sources="verified"))
     if mode == "edition-two":
         data["edition"] = a["edition"] = b["edition"] = "edition-v2"
     if mode in ("missing", "invalid-marker", "partial"):
@@ -155,6 +157,24 @@ class BrowserHarness(unittest.TestCase):
 
 
 class BrowserProgress(BrowserHarness):
+    def test_single_question_import_retains_other_opinions_in_both_languages(self):
+        for lang in ("zh", "en"):
+            with self.subTest(lang=lang):
+                self.seed({})
+                self.visit("known-one", "plain-B", lang)
+                self.answer("Other completed opinion")
+                self.export()
+                self.load(self.history_note())
+                self.assertEqual(self.page.locator("#done .filled").count(), 2)
+                self.assertEqual({x["id"] for x in self.export()["records"]}, {"proof-A", "plain-B"})
+                self.page.locator("#history").select_option("plain-B")
+                self.page.locator("#why").fill("Other unsaved opinion")
+                self.load(self.history_note())
+                self.assertIn("未导出" if lang == "zh" else "Not exported", self.page.locator("#message").inner_text())
+                other = next(x for x in self.export()["records"] if x["id"] == "plain-B")
+                self.assertEqual(other["reason"], "Other unsaved opinion")
+                self.assertFalse(other["finished"])
+
     def test_plain_save_preserves_other_and_historical_receipts(self):
         for lang in ("zh", "en"):
             with self.subTest(lang=lang):
