@@ -43,6 +43,24 @@
   },
   {
     "law_id": "cn_07_023",
+    "article": "45",
+    "module": "CnLaw.Semantics.Ecology.QinghaiTibetPlateau.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.QinghaiTibetPlateau.Liability.small_hydro_conjunctive_prohibited_iff"
+  },
+  {
+    "law_id": "cn_07_023",
+    "article": "45",
+    "module": "CnLaw.Semantics.Ecology.QinghaiTibetPlateau.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.QinghaiTibetPlateau.Liability.small_hydro_resident_only_divergence"
+  },
+  {
+    "law_id": "cn_07_023",
+    "article": "45",
+    "module": "CnLaw.Semantics.Ecology.QinghaiTibetPlateau.Liability",
+    "theorem": "CnLaw.Semantics.Ecology.QinghaiTibetPlateau.Liability.small_hydro_readings_disagree"
+  },
+  {
+    "law_id": "cn_07_023",
     "article": "54",
     "module": "CnLaw.Semantics.Ecology.QinghaiTibetPlateau.Liability",
     "theorem": "CnLaw.Semantics.Ecology.QinghaiTibetPlateau.Liability.art54_aggravated_iff"

@@ -6,9 +6,9 @@ import CnLaw.Kernel.Organization
 
 本模块基于《中华人民共和国青藏高原生态保护法》（全国目录编号 `cn_07_023`，2023年4月26日第十四届全国人民代表大会常务委员会第二次会议通过，2023年9月1日起施行），形式化建模并验证以下五组核心可判定规则：
 
-1. **地域适用范围（第2条第2款、第61条）**：西藏、青海全域适用；新疆、四川、甘肃、云南须以国务院授权部门确定的相关县级行政区域名录（外部事实，配套规范参见国家发展改革委等部门发改农经规〔2024〕971号）为准，未核定时保持 `FactStatus.undetermined`；其余省份为 `negated`。
+1. **地域适用范围（第2条第2款、第61条）**：西藏、青海全域适用；新疆、四川、甘肃、云南须以国务院授权部门确定的相关县级行政区域名录（外部事实，配套规范参见国家发展改革委发改农经规〔2024〕971号）为准，未核定时保持 `FactStatus.undetermined`；其余省份为 `negated`。
 2. **河道、湖泊水域和岸线违法利用、占用（第21条第2款、第55条）**：5万元至50万元罚款精确整数区间，以及“逾期不拆除或者不恢复原状”的析取强制执行/代履行触发条件。
-3. **新建小水电项目禁令与总投资额比例罚款（第45条第2款、第57条）**：区分“保障居民用电”与“巩固边防需要”两项法定例外；以精确整数交叉乘法刻画总投资额 1%–5% 罚款区间，并依反隐藏冲突铁律显性证出总投资额为零时无正罚款解的零基数坍缩边界。
+3. **新建小水电项目禁令与总投资额比例罚款（第45条第2款、第57条）**：并列检验“保障居民用电和巩固边防需要”的析取与合取读法；以精确整数交叉乘法刻画总投资额 1%–5% 罚款区间，并依反隐藏冲突铁律显性证出总投资额为零时无正罚款解的零基数坍缩边界。
 4. **旅游与山地户外运动随意倾倒、抛撒生活垃圾（第46条第4款、第58条）**：区分个人一般情节（100–500元）、个人情节严重（500–10000元）与单位（5万–50万元）三档罚则，显性刻画 500 元共享端点及单位罚则不分情节严重档次的结构特征。
 5. **七类法定从重处罚情形（第54条）**：完整绑定七项明列违法情形，并以“违反本法规定”与青藏高原地域范围合取触发，保留第32条第2款、第39条第2款、第40条第2款等法定审批例外对违法性的阻却效果。
 
@@ -154,7 +154,7 @@ theorem art55_demolished_without_restore_triggers :
     art55EnforcementTriggered .established .established .negated = .established := by
   decide
 
-/-! ## 三、新建小水电项目禁令、双法定例外与总投资额比例罚款（第45条第2款、第57条） -/
+/-! ## 三、新建小水电项目禁令、例外范围与总投资额比例罚款（第45条第2款、第57条） -/
 
 @[legal_source] def srcArt45p2 : LawSource.SourceText where
   provision := ⟨.registered "cn_07_023", "2023-04-26", 45, "2"⟩
@@ -164,9 +164,9 @@ theorem art55_demolished_without_restore_triggers :
   provision := ⟨.registered "cn_07_023", "2023-04-26", 57, "1"⟩
   quotation := "违反本法规定，建设单位新建小水电项目的，由县级以上地方人民政府责令停止建设，根据违法情节和危害后果，责令恢复原状，处建设项目总投资额百分之一以上百分之五以下罚款。"
 
-/-- 第45条第2款新建小水电项目禁令判定：
+/-- 第45条第2款新建小水电项目禁令（析取读法）
 在青藏高原范围内新建小水电项目，且既非保障居民用电需要也非巩固边防需要时，落入禁令（`established`）；
-满足任一项法定例外即不落入禁令（`negated`）；关键事实未核定时保持 `undetermined`。 -/
+任一需要成立或地域、新建任一被否定即排除禁令，其余无法判定的情形保持 `undetermined`。 -/
 @[legal_model] def smallHydroProhibited
     (inPlateau isNewSmallHydro residentPowerNeed borderDefenseNeed : FactStatus) : FactStatus :=
   FactStatus.all [inPlateau, isNewSmallHydro, (residentPowerNeed.or borderDefenseNeed).not]
@@ -181,7 +181,7 @@ theorem art55_demolished_without_restore_triggers :
   ⟨{ source := srcArt45p2
      methods := [.literal, .purposive]
      conclusion := "青藏高原内新建小水电项目受禁令约束，但满足“保障居民用电需要”或“巩固边防需要”任一法定例外即豁免；“和”在除外条款中列举两类独立例外情形。"
-     scopeNote := "仅判定第45条第2款新建小水电禁令与两项例外；不涵盖既有小水电改扩建、审批手续或其他环评要件。若对“保障居民用电和巩固边防需要”存在合取解释争议，须交法学复核。"
+     scopeNote := "仅适用于析取读法，与合取读法并列待法学复核。不涵盖既有小水电改扩建、审批手续或其他环评要件。"
      externalFacts := ["项目是否位于青藏高原、是否属于新建小水电项目、是否确属保障居民用电需要或巩固边防需要。"] },
    smallHydroProhibited⟩
 
@@ -190,22 +190,74 @@ theorem art55_demolished_without_restore_triggers :
      methods := [.literal, .systematic]
      conclusion := "违法新建小水电项目的罚款区间为建设项目总投资额的 1% 至 5%（含本数），以精确整数乘法 `inv ≤ 100 * fine ≤ 5 * inv` 表达；条文未设定额保底罚款。"
      scopeNote := "仅检验给定总投资额基数下的罚款区间；不决定县级以上地方人民政府是否责令恢复原状（条文赋予“根据违法情节和危害后果”的裁量权）。"
-     supporting := [⟨srcArt45p2, .relatedProvision, "第45条第2款界定违法新建小水电项目的禁止范围与两项例外。"⟩]
+     supporting := [⟨srcArt45p2, .relatedProvision, "第45条第2款界定违法新建小水电项目的禁止范围，例外条件的组合方式待复核。"⟩]
      assumptions := ["建设项目总投资额与罚款均以整数分计量，不作四舍五入。"]
      externalFacts := ["经核定的建设项目总投资额（分）以及建设单位主体资格。"] },
    art57FineInRange⟩
 
-/-- 第45条第2款禁令成立当且仅当在青藏高原内新建小水电且两项法定例外均被否定。 -/
+/-- 仅在析取读法下，第45条第2款禁令成立当且仅当在青藏高原内新建小水电且两项法定例外均被否定。 -/
 theorem small_hydro_prohibited_iff (p n r b : FactStatus) :
     smallHydroProhibited p n r b = .established ↔
       p = .established ∧ n = .established ∧ r = .negated ∧ b = .negated := by
   cases p <;> cases n <;> cases r <;> cases b <;> decide
 
-/-- 满足“保障居民用电”或“巩固边防需要”中任一例外时，第45条第2款禁令即被排除。 -/
+/-- 仅在析取读法下，满足“保障居民用电”或“巩固边防需要”中任一例外时，第45条第2款禁令即被排除。 -/
 theorem small_hydro_single_exception_exempts (p n : FactStatus) :
     smallHydroProhibited p n .established .negated = .negated ∧
     smallHydroProhibited p n .negated .established = .negated := by
   cases p <;> cases n <;> decide
+
+/-- 合取读法下，任一需要被否定即排除例外。地域或新建被否定仍优先排除禁令。 -/
+@[legal_model] def smallHydroProhibitedConjunctive
+    (inPlateau isNewSmallHydro residentPowerNeed borderDefenseNeed : FactStatus) : FactStatus :=
+  FactStatus.all [inPlateau, isNewSmallHydro, (residentPowerNeed.and borderDefenseNeed).not]
+
+@[legal_model] def smallHydroConjunctiveModel :
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := srcArt45p2
+     methods := [.literal]
+     conclusion := "将“和”理解为连接两个累积条件，保障居民用电与巩固边防两项需要同时成立才适用例外。"
+     scopeNote := "仅判定第45条第2款禁令，与析取读法并列待法学复核，不判断项目审批或环评。"
+     externalFacts := smallHydroProhibitionModel.reading.externalFacts },
+   smallHydroProhibitedConjunctive⟩
+
+/-- 在地域和新建均成立的共同场景比较两项需要。holds 只表示禁令成立。 -/
+@[legal_auxiliary "将已绑定第45条第2款的模型投影为候选解释，供同一事实下的分歧证明使用"] private def hydroCandidate (id : String)
+    (model : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus)) :
+    Interpretation.Candidate (FactStatus × FactStatus) where
+  id := id
+  provisionId := "cn_07_023:45:2"
+  methods := model.reading.methods
+  basis := { kind := .statutoryText, sourceTitle := "中华人民共和国青藏高原生态保护法第45条第2款"
+             effectiveDate := some 20230901, scopeNote := model.reading.scopeNote }
+  status := .unverified
+  applies := fun _ => True
+  holds := fun needs => model.expected .established .established needs.1 needs.2 = .established
+
+/-- 合取读法下，两项需要中任一被否定即足以阻却例外，另一项可以未定。 -/
+theorem small_hydro_conjunctive_prohibited_iff (p n r b : FactStatus) :
+    smallHydroProhibitedConjunctive p n r b = .established ↔
+      p = .established ∧ n = .established ∧ (r = .negated ∨ b = .negated) := by
+  cases p <;> cases n <;> cases r <;> cases b <;> decide
+
+/-- 同一高原新建项目仅有居民用电需要，析取排除禁令，合取适用禁令。 -/
+theorem small_hydro_resident_only_divergence :
+    smallHydroProhibited .established .established .established .negated = .negated ∧
+    smallHydroProhibitedConjunctive .established .established .established .negated = .established := by
+  decide
+
+theorem small_hydro_readings_disagree :
+    Interpretation.DisagreeOn (fun needs => needs = (.established, .negated))
+      (hydroCandidate "disjunctive" smallHydroProhibitionModel).holds
+      (hydroCandidate "conjunctive" smallHydroConjunctiveModel).holds := by
+  exact ⟨(.established, .negated), rfl, Or.inr ⟨rfl, by intro h; cases h⟩⟩
+
+example :
+    smallHydroProhibited .established .established .established .undetermined = .negated ∧
+    smallHydroProhibitedConjunctive .established .established .established .undetermined = .undetermined ∧
+    smallHydroProhibited .established .established .negated .undetermined = .undetermined ∧
+    smallHydroProhibitedConjunctive .established .established .negated .undetermined = .established := by
+  decide
 
 /-- 第57条比例罚款区间精确刻画。 -/
 theorem art57_fine_in_range_iff (inv fine : Nat) :
@@ -387,7 +439,7 @@ example :
 -- 第55条：限期未届满时，即使尚未拆除也不触发强制拆除。
 example : art55EnforcementTriggered .negated .negated .negated = .negated := by decide
 
--- 第45条第2款：居民用电需要未核定且边防需要被否定时，禁令保持 undetermined。
+-- 第45条第2款析取读法下，居民用电需要未核定且边防需要被否定时，禁令保持 undetermined。
 example : smallHydroProhibited .established .established .undetermined .negated = .undetermined := by decide
 
 -- 第57条：总投资额 100 万元（100,000,000 分）时，1 万元与 5 万元端点在内，±1 分在外。
