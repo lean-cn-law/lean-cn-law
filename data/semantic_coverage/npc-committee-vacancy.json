@@ -1,0 +1,50 @@
+[
+  {
+    "law_id": "cn_02_006",
+    "article": "34",
+    "module": "CnLaw.Semantics.Constitutional.Organization.CommitteeVacancy",
+    "theorem": "CnLaw.Semantics.CommitteeVacancy.plenaryElectable_iff"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "34",
+    "module": "CnLaw.Semantics.Constitutional.Organization.CommitteeVacancy",
+    "theorem": "CnLaw.Semantics.CommitteeVacancy.recessAppointable_iff"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "34",
+    "module": "CnLaw.Semantics.Constitutional.Organization.CommitteeVacancy",
+    "theorem": "CnLaw.Semantics.CommitteeVacancy.chair_open_in_recess"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "34",
+    "module": "CnLaw.Semantics.Constitutional.Organization.CommitteeVacancy",
+    "theorem": "CnLaw.Semantics.CommitteeVacancy.recess_no_fill"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "34",
+    "module": "CnLaw.Semantics.Constitutional.Organization.CommitteeVacancy",
+    "theorem": "CnLaw.Semantics.CommitteeVacancy.plenary_fill_iff"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "36",
+    "module": "CnLaw.Semantics.Constitutional.Organization.CommitteeVacancy",
+    "theorem": "CnLaw.Semantics.CommitteeVacancy.viceChair_does_not_authorize_presiding"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "36",
+    "module": "CnLaw.Semantics.Constitutional.Organization.CommitteeVacancy",
+    "theorem": "CnLaw.Semantics.CommitteeVacancy.recess_vacancy_deadlock"
+  },
+  {
+    "law_id": "cn_02_006",
+    "article": "36",
+    "module": "CnLaw.Semantics.Constitutional.Organization.CommitteeVacancy",
+    "theorem": "CnLaw.Semantics.CommitteeVacancy.vacancy_candidates_unverified_and_disagree"
+  }
+]
