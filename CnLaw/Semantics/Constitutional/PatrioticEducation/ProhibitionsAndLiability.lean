@@ -319,10 +319,12 @@ example : oathCeremonyRequirementDue .established .undetermined .playAndSingAnth
   | statute
   | adminRegulation
   | lowerNorm
+  | undetermined
   deriving DecidableEq
 
 attribute [legal_auxiliary "用于区分非法律、行政法规的部门规章、地方性法规及其他规范性文件，不是第37条第（五）项明列层级"]
   ProhibitionNormTier.lowerNorm
+attribute [legal_auxiliary "位阶尚未核定的输入状态，不是明列规范层级"] ProhibitionNormTier.undetermined
 
 /-- 第37条第（五）项明列可作为兜底禁止依据的两个规范层级：法律、行政法规。 -/
 @[legal_model] def item5AllowedTiers : List ProhibitionNormTier :=
@@ -348,25 +350,27 @@ attribute [legal_auxiliary "用于区分非法律、行政法规的部门规章�
     complete := by decide }
 
 /-- 判定某一规范位阶是否符合第37条第（五）项“法律、行政法规”的层级要求。 -/
-@[legal_model] def item5TierQualifies (tier : ProhibitionNormTier) : Bool :=
-  item5AllowedTiers.contains tier
+@[legal_model] def item5TierQualifies (tier : ProhibitionNormTier) : FactStatus :=
+  match tier with
+  | .undetermined => .undetermined
+  | _ => FactStatus.ofBool (item5AllowedTiers.contains tier)
 
 /-- 第37条五类行为的事实输入（按同一具体行为或同一事件考察）。 -/
 @[legal_model] structure ConductFacts where
-  nationalSymbolsViolation : FactStatus := .negated
-  heroesMartyrsViolation : FactStatus := .negated
-  aggressionWarViolation : FactStatus := .negated
-  facilityViolation : FactStatus := .negated
-  otherProhibitedAct : FactStatus := .negated
-  otherNormTier : ProhibitionNormTier := .statute
+  nationalSymbolsViolation : FactStatus := .undetermined
+  heroesMartyrsViolation : FactStatus := .undetermined
+  aggressionWarViolation : FactStatus := .undetermined
+  facilityViolation : FactStatus := .undetermined
+  otherProhibitedAct : FactStatus := .undetermined
+  otherNormTier : ProhibitionNormTier := .undetermined
   deriving DecidableEq
 
-/-- 判断第37条第（五）项是否触发：既须存在禁止行为，又须禁止依据为法律或行政法规。 -/
+/-- 判断第37条第（五）项是否触发：行为与位阶合取，任一已否定即排除该项，否则有待核要件则未决。 -/
 @[legal_model] def violatesArt37Item5 (otherAct : FactStatus) (tier : ProhibitionNormTier) :
     FactStatus :=
-  otherAct.and (FactStatus.ofBool (item5TierQualifies tier))
+  otherAct.and (item5TierQualifies tier)
 
-/-- 判断公民或组织的行为是否违反第37条：任一项成立即构成违反。 -/
+/-- 判断公民或组织的行为是否违反第37条：任一项成立即构成违反，仅五项均否定时排除违反。 -/
 @[legal_model] def violatesArt37 (c : ConductFacts) : FactStatus :=
   c.nationalSymbolsViolation.or
     (c.heroesMartyrsViolation.or
@@ -407,14 +411,36 @@ theorem violatesArt37_iff (c : ConductFacts) :
   cases c.otherNormTier <;>
   decide
 
-/-- 法源层级边界：前四项均不成立时，仅违反部门规章或地方性法规等下位规范（`lowerNorm`）不构成第37条第（五）项违法。 -/
+/-- 下位规范排除第（五）项，其他四项须分别判断。 -/
 theorem lowerNorm_excluded_from_art37_item5 (otherAct : FactStatus) :
-    violatesArt37 { otherProhibitedAct := otherAct, otherNormTier := .lowerNorm } = .negated := by
+    violatesArt37Item5 otherAct .lowerNorm = .negated := by
   cases otherAct <;> decide
 
+theorem violatesArt37_negated_iff (c : ConductFacts) :
+    violatesArt37 c = .negated ↔
+      c.nationalSymbolsViolation = .negated ∧ c.heroesMartyrsViolation = .negated ∧
+      c.aggressionWarViolation = .negated ∧ c.facilityViolation = .negated ∧
+      (c.otherProhibitedAct = .negated ∨ c.otherNormTier = .lowerNorm) := by
+  simp only [violatesArt37, FactStatus.or_eq_negated_iff]
+  unfold violatesArt37Item5
+  cases c.otherProhibitedAct <;> cases c.otherNormTier <;> simp [item5TierQualifies,
+    item5AllowedTiers, FactStatus.ofBool, FactStatus.and]
+
+theorem item5_unknownTier (act : FactStatus) :
+    violatesArt37Item5 act .undetermined =
+      if act = .negated then .negated else .undetermined := by
+  cases act <;> decide
+
 example : violatesArt37 { facilityViolation := .established } = .established := by decide
+example : violatesArt37 { otherProhibitedAct := .established } = .undetermined := by decide
+example : violatesArt37 { otherProhibitedAct := .established, otherNormTier := .statute } = .established := by decide
 example : violatesArt37 { otherProhibitedAct := .established, otherNormTier := .adminRegulation } = .established := by decide
-example : violatesArt37 { otherProhibitedAct := .established, otherNormTier := .lowerNorm } = .negated := by decide
+example : violatesArt37 { otherProhibitedAct := .established, otherNormTier := .lowerNorm } = .undetermined := by decide
+example : violatesArt37Item5 .established .lowerNorm = .negated := by decide
+example : violatesArt37
+    { nationalSymbolsViolation := .negated, heroesMartyrsViolation := .negated,
+      aggressionWarViolation := .negated, facilityViolation := .negated,
+      otherProhibitedAct := .established, otherNormTier := .lowerNorm } = .negated := by decide
 example : violatesArt37 { nationalSymbolsViolation := .undetermined } = .undetermined := by decide
 
 /-! ## 第38条：执法部门、分级处置与转致处罚解释分歧 -/
@@ -524,14 +550,14 @@ inductive PenaltyReferralReading where
   | independentOfAdverseImpact
   deriving DecidableEq, Repr
 
-/-- 第38条执法与责任判断的完整事实输入。 -/
+/-- 第38条未提供的事实均待核。各措施所需条件中，已知否定优先于未决。 -/
 @[legal_model] structure EnforcementCase where
   conduct : ConductFacts := {}
-  withinStatutoryDuty : FactStatus := .negated
-  adverseSocialImpact : FactStatus := .negated
-  externalPenaltyBasis : FactStatus := .negated
-  constitutesPublicSecurityViolation : FactStatus := .negated
-  constitutesCrime : FactStatus := .negated
+  withinStatutoryDuty : FactStatus := .undetermined
+  adverseSocialImpact : FactStatus := .undetermined
+  externalPenaltyBasis : FactStatus := .undetermined
+  constitutesPublicSecurityViolation : FactStatus := .undetermined
+  constitutesCrime : FactStatus := .undetermined
   deriving DecidableEq
 
 /-- 在给定解释口径下，判断第38条各项措施是否触发。
@@ -662,6 +688,16 @@ theorem referralGap_when_no_external_basis (r : PenaltyReferralReading) (ec : En
     enforcementMeasureDue r ec .referAdminPenalty = .negated := by
   cases r <;> simp [enforcementMeasureDue, hd, hv, hi, hb, FactStatus.and]
 
+/-- 即使已知违反第37条，省略全部执法与责任事实仍不能判定任何措施。 -/
+theorem enforcement_missingFacts (r : PenaltyReferralReading) (m : EnforcementMeasure)
+    (c : ConductFacts) (hv : violatesArt37 c = .established) :
+    enforcementMeasureDue r { conduct := c } m = .undetermined := by
+  cases r <;> cases m <;> simp [enforcementMeasureDue, hv, FactStatus.and]
+
+example : enforcementMeasureDue .requireAdverseImpact
+    { conduct := { facilityViolation := .established }, withinStatutoryDuty := .established,
+      externalPenaltyBasis := .established } .referAdminPenalty = .undetermined := by decide
+
 example :
     enforcementMeasureDue .requireAdverseImpact
       { conduct := { facilityViolation := .established }
@@ -759,10 +795,15 @@ theorem art39_exclusion_boundaries (bearsStatutoryDuty failedToPerform : FactSta
   · unfold art39DisciplineDue art39TargetRoles
     cases failedToPerform <;> cases role <;> decide
 
-/-- 责任轨道独立性：不履职（第39条）本身不自动触发第38条禁止行为制止措施，反之未构成不履职也不排除第38条适用。 -/
+/-- 责任轨道独立性：第39条处分成立时，即使在法定职责内，第37条事实全缺则制止未决，五项均否定则无需制止。 -/
 theorem art38_art39_tracks_independent (r : PenaltyReferralReading) :
     art39DisciplineDue .established .established .responsibleLeader = .established ∧
-    enforcementMeasureDue r { withinStatutoryDuty := .established } .stopTimely = .negated := by
+    enforcementMeasureDue r { withinStatutoryDuty := .established } .stopTimely = .undetermined ∧
+    enforcementMeasureDue r
+      { withinStatutoryDuty := .established
+        conduct := { nationalSymbolsViolation := .negated, heroesMartyrsViolation := .negated,
+                     aggressionWarViolation := .negated, facilityViolation := .negated,
+                     otherProhibitedAct := .negated } } .stopTimely = .negated := by
   cases r <;> decide
 
 example : art39DisciplineDue .established .established .directlyResponsible = .established := by decide
