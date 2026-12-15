@@ -317,15 +317,16 @@ theorem art300_priorityOrder_iff :
   provision := ⟨.registered "cn_03_005", "2026-05-01", (301 : ArticleId), "2"⟩
   quotation := "船舶碰撞发生后，当事人协议选择适用法律的，按照其协议。"
 
-/-- 碰撞后协议选择优先；无协议时同一国籍船舶适用船旗国法，
-非同一国籍在公海碰撞适用法院地法、非公海适用侵权行为地法。 -/
+/-- 碰撞后协议选择优先；无协议时，只有“碰撞船舶之间”且同一国籍的船舶碰撞责任
+适用船旗国法；非同一国籍或争议不属于碰撞船舶之间时，公海碰撞适用法院地法，
+非公海适用侵权行为地法。 -/
 @[legal_model] def collisionChoice
-    (agreedAfterCollision highSeas sameNationality : FactStatus) : Selection :=
+    (agreedAfterCollision highSeas sameNationality betweenCollidingShips : FactStatus) : Selection :=
   match agreedAfterCollision with
   | .established => .determined .partyChosen
   | .undetermined => .undetermined
   | .negated =>
-      match sameNationality with
+      match betweenCollidingShips.and sameNationality with
       | .established => .determined .flagState
       | .undetermined => .undetermined
       | .negated =>
@@ -335,26 +336,52 @@ theorem art300_priorityOrder_iff :
           | .undetermined => .undetermined
 
 @[legal_model] def collisionBinding :
-    LegalModel (FactStatus → FactStatus → FactStatus → Selection) :=
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → Selection) :=
   ⟨{ source := art301P1
      methods := [.literal, .systematic]
      supporting := [⟨art301P2, .relatedProvision, "同条第二款规定碰撞发生后当事人协议选择适用法律按其协议。"⟩]
-     conclusion := "协议选择优先；无协议时同一国籍船舶碰撞适用船旗国法；非同一国籍时公海碰撞适用法院地法，其他适用侵权行为地法。"
-     scopeNote := "仅按连接点选择准据法类别，不判断碰撞责任成立、过失比例或协议有效性。"
-     externalFacts := ["碰撞发生后是否存在协议选择、碰撞是否发生在公海、碰撞船舶是否同一国籍。"] },
+     conclusion := "协议选择优先；无协议时，只有争议属于碰撞船舶之间的责任且船舶同一国籍才适用船旗国法；非同一国籍或非碰撞船舶之间的责任，公海碰撞适用法院地法，其他适用侵权行为地法。"
+     scopeNote := "仅按连接点选择准据法类别，不判断碰撞责任成立、过失比例或协议有效性；船旗国规则以‘碰撞船舶之间的责任’为法定限定，不扩张到货主、旅客或岸上设施等第三人请求。"
+     externalFacts := ["碰撞发生后是否存在协议选择、碰撞是否发生在公海、碰撞船舶是否同一国籍、争议是否属于碰撞船舶之间的责任。"] },
    collisionChoice⟩
 
 theorem art301_collisionChoice_iff
-    (agreed highSeas sameNationality : FactStatus) :
-    (collisionChoice agreed highSeas sameNationality = .determined .partyChosen ↔
+    (agreed highSeas sameNationality betweenCollidingShips : FactStatus) :
+    (collisionChoice agreed highSeas sameNationality betweenCollidingShips =
+        .determined .partyChosen ↔
       agreed = .established) ∧
-    (collisionChoice agreed highSeas sameNationality = .determined .flagState ↔
-      agreed = .negated ∧ sameNationality = .established) ∧
-    (collisionChoice agreed highSeas sameNationality = .determined .courtState ↔
-      agreed = .negated ∧ sameNationality = .negated ∧ highSeas = .established) ∧
-    (collisionChoice agreed highSeas sameNationality = .determined .tortPlace ↔
-      agreed = .negated ∧ sameNationality = .negated ∧ highSeas = .negated) := by
-  cases agreed <;> cases highSeas <;> cases sameNationality <;> decide
+    (collisionChoice agreed highSeas sameNationality betweenCollidingShips =
+        .determined .flagState ↔
+      agreed = .negated ∧ betweenCollidingShips = .established ∧
+        sameNationality = .established) ∧
+    (collisionChoice agreed highSeas sameNationality betweenCollidingShips =
+        .determined .courtState ↔
+      agreed = .negated ∧
+        (betweenCollidingShips = .negated ∨ sameNationality = .negated) ∧
+        highSeas = .established) ∧
+    (collisionChoice agreed highSeas sameNationality betweenCollidingShips =
+        .determined .tortPlace ↔
+      agreed = .negated ∧
+        (betweenCollidingShips = .negated ∨ sameNationality = .negated) ∧
+        highSeas = .negated) := by
+  cases agreed <;> cases highSeas <;> cases sameNationality <;>
+    cases betweenCollidingShips <;> decide
+
+/-- 同一国籍但争议并非碰撞船舶之间的责任时，不得适用船旗国法，
+仍按公海/非公海分别落入法院地法或侵权行为地法。 -/
+theorem art301_sameNationality_thirdParty_not_flag (highSeas : FactStatus) :
+    collisionChoice .negated highSeas .established .negated =
+      (match highSeas with
+       | .established => .determined .courtState
+       | .negated => .determined .tortPlace
+       | .undetermined => .undetermined) := by
+  cases highSeas <;> rfl
+
+/-- 同一国籍事实已成立但“争议是否属于碰撞船舶之间”尚未核定时，
+不得径行选择船旗国法，结论保持未定。 -/
+theorem art301_between_unknown_undetermined :
+    collisionChoice .negated .established .established .undetermined = .undetermined := by
+  rfl
 
 /-! ## 第三百零二条：共同海损理算与分摊请求 -/
 

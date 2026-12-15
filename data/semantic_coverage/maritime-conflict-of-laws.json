@@ -31,44 +31,20 @@
   },
   {
     "law_id": "cn_03_005",
-    "article": "298",
-    "module": "CnLaw.Semantics.CivilCommercial.Maritime.ConflictOfLaws",
-    "theorem": "CnLaw.Semantics.MaritimeConflict.art298_maritimeLien_iff"
-  },
-  {
-    "law_id": "cn_03_005",
-    "article": "299",
-    "module": "CnLaw.Semantics.CivilCommercial.Maritime.ConflictOfLaws",
-    "theorem": "CnLaw.Semantics.MaritimeConflict.art299_detentionLien_iff"
-  },
-  {
-    "law_id": "cn_03_005",
-    "article": "300",
-    "module": "CnLaw.Semantics.CivilCommercial.Maritime.ConflictOfLaws",
-    "theorem": "CnLaw.Semantics.MaritimeConflict.art300_priorityOrder_iff"
-  },
-  {
-    "law_id": "cn_03_005",
     "article": "301",
     "module": "CnLaw.Semantics.CivilCommercial.Maritime.ConflictOfLaws",
     "theorem": "CnLaw.Semantics.MaritimeConflict.art301_collisionChoice_iff"
   },
   {
     "law_id": "cn_03_005",
+    "article": "301",
+    "module": "CnLaw.Semantics.CivilCommercial.Maritime.ConflictOfLaws",
+    "theorem": "CnLaw.Semantics.MaritimeConflict.art301_between_unknown_undetermined"
+  },
+  {
+    "law_id": "cn_03_005",
     "article": "302",
     "module": "CnLaw.Semantics.CivilCommercial.Maritime.ConflictOfLaws",
     "theorem": "CnLaw.Semantics.MaritimeConflict.art302_generalAverage_iff"
-  },
-  {
-    "law_id": "cn_03_005",
-    "article": "303",
-    "module": "CnLaw.Semantics.CivilCommercial.Maritime.ConflictOfLaws",
-    "theorem": "CnLaw.Semantics.MaritimeConflict.art303_limitationChoice_iff"
-  },
-  {
-    "law_id": "cn_03_005",
-    "article": "304",
-    "module": "CnLaw.Semantics.CivilCommercial.Maritime.ConflictOfLaws",
-    "theorem": "CnLaw.Semantics.MaritimeConflict.art304_oilPollutionChoice_iff"
   }
 ]
