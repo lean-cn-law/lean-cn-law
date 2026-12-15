@@ -261,6 +261,12 @@
     "law_id": "cn_04_046",
     "article": "98",
     "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.self_written_refusal_before_record"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
     "theorem": "CnLaw.Semantics.PublicSecurity.minor_guardian_notice_iff"
   },
   {
@@ -339,6 +345,12 @@
     "law_id": "cn_04_046",
     "article": "100",
     "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.remote_procedure_breach_examples"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "100",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
     "theorem": "CnLaw.Semantics.PublicSecurity.remote_recording_breach_iff"
   },
   {
@@ -376,6 +388,12 @@
     "article": "108",
     "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
     "theorem": "CnLaw.Semantics.PublicSecurity.two_police_required_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "108",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.seizure_two_police_and_one_person_exception"
   },
   {
     "law_id": "cn_04_046",

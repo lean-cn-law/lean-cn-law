@@ -450,7 +450,7 @@ theorem recording_examples :
     LegalModel (FamilyNoticeFacts → FactStatus × FactStatus) :=
   ⟨{ source := art97p2, methods := [.literal]
      conclusion := "传唤后应及时将传唤原因和处所通知家属；本款未列出无法通知、身份不明或家属未到场的替代履行、记录或免除条件。"
-     scopeNote := "“及时”保留为外部事实，不自行折算小时。familyContactKnown 与 recordOfInability 仅用于记录外部事实，不进入本款字面履行条件；不据此认定立法缺陷。"
+     scopeNote := "“及时”保留为外部事实，不自行折算小时。familyContactKnown 与 recordOfInability 仅用于记录外部事实，不进入本款字面履行条件。《公安机关办理行政案件程序规定》第67条第4款转致第55条第1款第5项对传唤家属通知另设身份不明、拒不提供联系方式或不可抗力时可不通知及询问笔录注明规则；其规章适用性及与上位法关系待法学复核，并与单纯联系方式未知的事实区分。不据此认定立法缺陷。"
      externalFacts := ["是否实际传唤、通知是否及时、是否通知家属、是否同时告知原因和处所、家属联系是否可得及有无不能通知记录。"] },
    fun f => (familyNoticeDischarged f, familyNoticeBreached f)⟩
 
@@ -521,10 +521,10 @@ theorem identity_unknown_notice_tension (b : InquiryBasis) (f : FamilyNoticeFact
   methods := [.systematic, .purposive]
   basis := { kind := .doctrinalOpinion
              sourceTitle := "以首次讯问前作为“及时”参照点的待复核候选"
-             scopeNote := "未见于条文明文，无法定固定期限，待法学复核。" }
+             scopeNote := "未见于条文明文，无法定固定期限；通知时点须严格早于首次讯问时点，待法学复核。" }
   status := .unverified
   applies := fun _ => True
-  holds := fun c => c.notified = true ∧ c.noticeHour ≤ c.firstInterrogationHour
+  holds := fun c => c.notified = true ∧ c.noticeHour < c.firstInterrogationHour
 
 /-- 候选三：参照作出处罚决定前完成通知。 -/
 @[legal_model] def timelyBeforeDecision : Candidate NoticeTimingCase where
@@ -533,10 +533,10 @@ theorem identity_unknown_notice_tension (b : InquiryBasis) (f : FamilyNoticeFact
   methods := [.purposive]
   basis := { kind := .doctrinalOpinion
              sourceTitle := "以作出处罚决定前作为“及时”参照点的待复核候选"
-             scopeNote := "未见于条文明文，无法定固定期限；待法学复核。" }
+             scopeNote := "未见于条文明文，无法定固定期限；通知时点须严格早于处罚决定时点，待法学复核。" }
   status := .unverified
   applies := fun _ => True
-  holds := fun c => c.notified = true ∧ c.noticeHour ≤ c.decisionHour
+  holds := fun c => c.notified = true ∧ c.noticeHour < c.decisionHour
 
 /-- 候选四：其他执法规范补充“及时”标准，由外部判定字段表示。 -/
 @[legal_model] def timelyByOtherNorms : Candidate NoticeTimingCase where
@@ -571,12 +571,12 @@ theorem timelyWithin24_holds_iff (c : NoticeTimingCase) :
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem timelyBeforeFirst_holds_iff (c : NoticeTimingCase) :
     timelyBeforeFirstInterrogation.holds c ↔
-      c.notified = true ∧ c.noticeHour ≤ c.firstInterrogationHour := by
+      c.notified = true ∧ c.noticeHour < c.firstInterrogationHour := by
   simp [timelyBeforeFirstInterrogation]
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem timelyBeforeDecision_holds_iff (c : NoticeTimingCase) :
-    timelyBeforeDecision.holds c ↔ c.notified = true ∧ c.noticeHour ≤ c.decisionHour := by
+    timelyBeforeDecision.holds c ↔ c.notified = true ∧ c.noticeHour < c.decisionHour := by
   simp [timelyBeforeDecision]
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
@@ -647,7 +647,7 @@ theorem notice_timing_candidates_disagree :
   methods := [.systematic]
   basis := { kind := .doctrinalOpinion
              sourceTitle := "参照第98条第3款记录分支补充的无法通知例外候选"
-             scopeNote := "第97条未明文规定；仅候选对照，待法学复核。" }
+             scopeNote := "第97条未明文规定；《公安机关办理行政案件程序规定》第67条第4款转致第55条第1款第5项另设特定无法通知及笔录注明规则，其适用性与上位法关系待核；仅候选对照，待法学复核。" }
   status := .unverified
   applies := fun _ => True
   holds := fun c => c.summoned = false ∨ c.notified = true ∨
@@ -865,30 +865,31 @@ theorem record_review_examples :
     (recordReviewOutcome unsigned).signatureBreach = .established := by decide
 
 @[legal_model] structure SelfWrittenFacts where
-  recordPrepared : FactStatus
+  inquiryOngoing : FactStatus
+  recordAlreadyFormed : FactStatus
   requestsSelfWritten : FactStatus
   selfWrittenAllowed : FactStatus
   necessary : FactStatus
   deriving DecidableEq, Repr
 
 @[legal_model] def selfWrittenPermissionBreach (f : SelfWrittenFacts) : FactStatus :=
-  (f.recordPrepared.and f.requestsSelfWritten).and f.selfWrittenAllowed.not
+  (f.inquiryOngoing.and f.requestsSelfWritten).and f.selfWrittenAllowed.not
 
 @[legal_model] def officerSelfWritingRequestPermitted (f : SelfWrittenFacts) : FactStatus :=
-  f.recordPrepared.and f.necessary
+  f.inquiryOngoing.and f.necessary
 
 @[legal_model] def selfWrittenBinding :
     LegalModel (SelfWrittenFacts → FactStatus × FactStatus) :=
   ⟨{ source := art98p2, methods := [.literal]
-     conclusion := "被询问人要求自行提供书面材料时应当准许；必要时人民警察也可以要求其自行书写。"
-     scopeNote := "“必要时”保留外部核定；未规定书面材料的具体格式或提交期限。"
-     externalFacts := ["是否已制作笔录、被询问人是否要求自行提供书面材料、是否准许及是否必要。"] },
+     conclusion := "第98条第2款：被询问人要求就被询问事项自行提供书面材料的应当准许；必要时，人民警察也可以要求被询问人自行书写。"
+     scopeNote := "以询问场景（处于询问中）而非笔录已形成为前提；第98条第2款没有笔录已制作的前置条件，recordAlreadyFormed 仅作外部事实，不进入义务触发条件。“必要时”保留外部核定；未规定书面材料的具体格式或提交期限。"
+     externalFacts := ["是否处于询问场景、笔录是否已形成、被询问人是否要求自行提供书面材料、是否准许及是否必要。"] },
    fun f => (selfWrittenPermissionBreach f, officerSelfWritingRequestPermitted f)⟩
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem self_written_permission_breach_iff (f : SelfWrittenFacts) :
     (selfWrittenBinding.expected f).1 = .established ↔
-      f.recordPrepared = .established ∧ f.requestsSelfWritten = .established ∧
+      f.inquiryOngoing = .established ∧ f.requestsSelfWritten = .established ∧
         f.selfWrittenAllowed = .negated := by
   change selfWrittenPermissionBreach f = .established ↔ _
   simp [selfWrittenPermissionBreach, FactStatus.and_eq_established_iff, not_established, and_assoc]
@@ -896,9 +897,23 @@ theorem self_written_permission_breach_iff (f : SelfWrittenFacts) :
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem officer_self_writing_permitted_iff (f : SelfWrittenFacts) :
     (selfWrittenBinding.expected f).2 = .established ↔
-      f.recordPrepared = .established ∧ f.necessary = .established := by
+      f.inquiryOngoing = .established ∧ f.necessary = .established := by
   change officerSelfWritingRequestPermitted f = .established ↔ _
   simp [officerSelfWritingRequestPermitted, FactStatus.and_eq_established_iff]
+
+/-- 防误报；不作为缺陷入库；待法学复核。询问场景中即使笔录尚未形成，被询问人
+要求自行提供书面材料仍应准许，拒绝即构成第98条第2款义务违反。 -/
+theorem self_written_refusal_before_record (f : SelfWrittenFacts)
+    (hinq : f.inquiryOngoing = .established)
+    (hreq : f.requestsSelfWritten = .established)
+    (hallow : f.selfWrittenAllowed = .negated)
+    (hrec : f.recordAlreadyFormed = .negated) :
+    f.recordAlreadyFormed = .negated ∧
+      (selfWrittenBinding.expected f).1 = .established := by
+  refine ⟨hrec, ?_⟩
+  change selfWrittenPermissionBreach f = .established
+  simp [selfWrittenPermissionBreach, FactStatus.and_eq_established_iff,
+    not_established, hinq, hreq, hallow]
 
 @[legal_model] structure MinorNoticeFacts where
   minorUnder18 : FactStatus
@@ -1082,7 +1097,7 @@ theorem witness_id_breach_iff (place : WitnessInterviewPlace) (shown : FactStatu
      supporting := [⟨art98p1, .relatedProvision,
        "第98条第1款核对、宣读、补充更正及签名规则经第99条第3款转致适用于证人、被侵害人。"⟩]
      conclusion := "询问被侵害人、其他证人同时适用第98条；笔录规则与第98条绑定模型一致。"
-     scopeNote := "本模型仅显式转致第98条第1款；第98条第2、3款另由下一绑定核对。" },
+     scopeNote := "本模型仅显式转致第98条第1款；第2款由下一绑定核对；第3款未成年人通知分支不在本转致中建模，被侵害人或证人为未成年人时须另行核对。" },
    recordReviewOutcome⟩
 
 @[legal_model] def witnessRecordP2Binding :
@@ -1166,6 +1181,8 @@ theorem distant_route_iff (route : DistantInterviewRoute) (inDifferentPlace : Fa
 
 @[legal_model] structure RemoteVideoOutcome where
   routeActive : FactStatus
+  readBreach : FactStatus
+  noteBreach : FactStatus
   procedureBreach : FactStatus
   recordingBreach : FactStatus
   deriving DecidableEq, Repr
@@ -1173,27 +1190,52 @@ theorem distant_route_iff (route : DistantInterviewRoute) (inDifferentPlace : Fa
 @[legal_model] def remoteRouteActive (f : RemoteVideoFacts) : FactStatus :=
   f.inDifferentPlace.and f.remoteVideoUsed
 
-@[legal_model] def remoteReadAndNoteMet (f : RemoteVideoFacts) : FactStatus :=
+@[legal_auxiliary "远程视频宣读并确认无误后注明的合成履行状态，供履行条件定理复用"]
+def remoteReadAndNoteMet (f : RemoteVideoFacts) : FactStatus :=
   f.recordReadToInterviewee.and (f.confirmedAccurate.and f.officerNoted)
 
+/-- 未向被询问人宣读询问笔录的违反分支。 -/
+@[legal_model] def remoteReadBreach (f : RemoteVideoFacts) : FactStatus :=
+  (remoteRouteActive f).and f.recordReadToInterviewee.not
+
+/-- 被询问人确认笔录无误后，警察未在笔录上注明的违反分支；有异议待更正时尚未
+进入注明义务。 -/
+@[legal_model] def remoteNoteBreach (f : RemoteVideoFacts) : FactStatus :=
+  (remoteRouteActive f).and (f.confirmedAccurate.and f.officerNoted.not)
+
 @[legal_model] def remoteProcedureBreach (f : RemoteVideoFacts) : FactStatus :=
-  (remoteRouteActive f).and (remoteReadAndNoteMet f).not
+  (remoteReadBreach f).or (remoteNoteBreach f)
 
 @[legal_model] def remoteRecordingBreach (f : RemoteVideoFacts) : FactStatus :=
   (remoteRouteActive f).and f.continuousSyncRecording.not
 
 @[legal_model] def remoteVideoOutcome (f : RemoteVideoFacts) : RemoteVideoOutcome :=
   { routeActive := remoteRouteActive f
+    readBreach := remoteReadBreach f
+    noteBreach := remoteNoteBreach f
     procedureBreach := remoteProcedureBreach f
     recordingBreach := remoteRecordingBreach f }
 
 @[legal_model] def remoteVideoBinding : LegalModel (RemoteVideoFacts → RemoteVideoOutcome) :=
   ⟨{ source := art100p2, methods := [.literal, .systematic]
      supporting := [⟨art100p1, .relatedProvision, "远程视频询问路径属于第100条第1款异地情形。"⟩]
-     conclusion := "采用公安机关远程视频询问时，应向被询问人宣读笔录、确认无误后警察在笔录注明，且询问和宣读全过程同步录音录像。"
-     scopeNote := "只判断本款远程视频路径的程序与录音录像；委托代为询问的场所程序另由受托公安机关依法办理。"
+     conclusion := "采用公安机关远程视频询问时，应向被询问人宣读询问笔录；被询问人确认笔录无误后，询问的人民警察应当在笔录上注明；且询问和宣读全过程同步录音录像。"
+     scopeNote := "只判断本款远程视频路径的两项程序义务与录音录像：未宣读与确认无误后未注明分别为独立违反分支；有异议尚未确认无误时不触发注明义务。委托代为询问的场所程序另由受托公安机关依法办理。"
      externalFacts := ["对象是否异地、是否采用远程视频、笔录是否宣读、是否确认无误、是否注明及是否全程同步录音录像。"] },
    remoteVideoOutcome⟩
+
+@[legal_auxiliary "未宣读违反分支的成立条件"]
+private theorem remoteReadBreach_iff (f : RemoteVideoFacts) :
+    remoteReadBreach f = .established ↔
+      remoteRouteActive f = .established ∧ f.recordReadToInterviewee = .negated := by
+  simp [remoteReadBreach, FactStatus.and_eq_established_iff, not_established]
+
+@[legal_auxiliary "确认无误后未注明违反分支的成立条件"]
+private theorem remoteNoteBreach_iff (f : RemoteVideoFacts) :
+    remoteNoteBreach f = .established ↔
+      remoteRouteActive f = .established ∧
+        (f.confirmedAccurate = .established ∧ f.officerNoted = .negated) := by
+  simp [remoteNoteBreach, FactStatus.and_eq_established_iff, not_established]
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem remote_route_active_iff (f : RemoteVideoFacts) :
@@ -1208,12 +1250,15 @@ theorem remote_read_note_met_iff (f : RemoteVideoFacts) :
         f.officerNoted = .established := by
   simp [remoteReadAndNoteMet, FactStatus.and_eq_established_iff]
 
-/-- 防误报；不作为缺陷入库；待法学复核。 -/
+/-- 防误报；不作为缺陷入库；待法学复核。程序违反拆分为未宣读与确认无误后未注明
+两个独立分支，任一成立即构成程序违反。 -/
 theorem remote_procedure_breach_iff (f : RemoteVideoFacts) :
     (remoteVideoBinding.expected f).procedureBreach = .established ↔
-      remoteRouteActive f = .established ∧ remoteReadAndNoteMet f = .negated := by
-  change (remoteRouteActive f).and (remoteReadAndNoteMet f).not = .established ↔ _
-  simp [FactStatus.and_eq_established_iff, not_established]
+      (remoteRouteActive f = .established ∧ f.recordReadToInterviewee = .negated) ∨
+      (remoteRouteActive f = .established ∧
+        (f.confirmedAccurate = .established ∧ f.officerNoted = .negated)) := by
+  change (remoteReadBreach f).or (remoteNoteBreach f) = .established ↔ _
+  rw [or_established, remoteReadBreach_iff, remoteNoteBreach_iff]
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem remote_recording_breach_iff (f : RemoteVideoFacts) :
@@ -1228,6 +1273,22 @@ theorem remote_video_examples :
       .established, .negated⟩).recordingBreach = .established ∧
     (remoteVideoOutcome ⟨.undetermined, .established, .negated, .established,
       .established, .negated⟩).procedureBreach = .undetermined := by decide
+
+/-- 防误报；不作为缺陷入库；待法学复核。核验未宣读违反、确认无误后未注明违反，
+以及被询问人有异议待更正时未注明不构成该分支违反。 -/
+theorem remote_procedure_breach_examples :
+    let notRead : RemoteVideoFacts :=
+      ⟨.established, .established, .negated, .negated, .negated, .established⟩
+    let confirmedNotNoted : RemoteVideoFacts :=
+      ⟨.established, .established, .established, .established, .negated, .established⟩
+    let objected : RemoteVideoFacts :=
+      ⟨.established, .established, .established, .negated, .negated, .established⟩
+    (remoteVideoOutcome notRead).readBreach = .established ∧
+    (remoteVideoOutcome confirmedNotNoted).readBreach = .negated ∧
+    (remoteVideoOutcome confirmedNotNoted).noteBreach = .established ∧
+    (remoteVideoOutcome confirmedNotNoted).procedureBreach = .established ∧
+    (remoteVideoOutcome objected).noteBreach = .negated ∧
+    (remoteVideoOutcome objected).procedureBreach = .negated := by decide
 
 /-! ## 第101条：聋哑与语言翻译协助 -/
 
@@ -1355,9 +1416,15 @@ theorem translation_breach_iff (f : TranslationFacts) :
   evidenceInadmissible : FactStatus
   deriving DecidableEq, Repr
 
-@[legal_auxiliary "第108条第1款任务是否属于已绑定明列范围，供人数规则计算"]
+/-- 第108条第1款“实施行政强制措施”涵盖扣押财物：《行政强制法》第9条第3项将扣押
+财物列为行政强制措施，第18条第2项要求由两名以上行政执法人员实施，故扣押继承第108条
+第1款两人要求，同时仍可适用第2款一人例外。 -/
+@[legal_auxiliary "第108条第1款任务是否属于已绑定明列范围，或属于扣押这一行政强制措施，供人数规则计算"]
 private def requiresTwo (t : PoliceTask) : Bool :=
-  policeTasksP1.expected.contains t
+  policeTasksP1.expected.contains t ||
+    match t with
+    | .seizure => true
+    | _ => false
 
 @[legal_auxiliary "第108条第2款一人例外任务是否属于已绑定明列范围，供例外计算"]
 private def allowsOne (t : PoliceTask) : Bool :=
@@ -1368,10 +1435,9 @@ private theorem requiresTwo_of_mem (t : PoliceTask)
     (h : t ∈ policeTasksP1.expected) : requiresTwo t = true := by
   cases t <;> simp [requiresTwo, policeTasksP1] at h ⊢
 
-@[legal_auxiliary "由已核定的任务排除事实推出不适用两人要求"]
-private theorem not_requiresTwo_of_not_mem (t : PoliceTask)
-    (h : t ∉ policeTasksP1.expected) : requiresTwo t = false := by
-  cases t <;> simp [requiresTwo, policeTasksP1] at h ⊢
+@[legal_auxiliary "扣押财物属于行政强制措施，继承第108条第1款两人要求"]
+private theorem requiresTwo_seizure : requiresTwo .seizure = true := by
+  decide
 
 @[legal_auxiliary "由已核定的例外任务事实推出一人例外可用"]
 private theorem allowsOne_of_mem (t : PoliceTask)
@@ -1441,11 +1507,23 @@ theorem police_tasks_p2_iff (t : PoliceTask) :
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem two_police_required_iff (f : PoliceNumberFacts) :
     (policeNumberBinding.expected f).twoPoliceRequired = .established ↔
-      f.task ∈ policeTasksP1.expected := by
+      f.task ∈ policeTasksP1.expected ∨ f.task = .seizure := by
   change FactStatus.ofBool (requiresTwo f.task) = .established ↔ _
   rw [ofBool_established]
-  unfold requiresTwo
-  exact List.contains_iff_mem
+  cases f.task <;> decide
+
+/-- 防误报；不作为缺陷入库；待法学复核。扣押财物继承第108条第1款两人要求，并在
+规范设置、严格管理的执法办案场所适用第2款一人例外；同一事实下实施行政强制措施
+（不含一人例外的任务类型）一人进行仍构成两人要求违反。 -/
+theorem seizure_two_police_and_one_person_exception :
+    let seizure : PoliceNumberFacts :=
+      { task := .seizure, policeCount := 1, standardStrictPremises := .established,
+        continuousSyncRecording := .negated, recordingDestroyedOrLost := .negated }
+    let coercion : PoliceNumberFacts := { seizure with task := .administrativeCoercion }
+    (policeNumberBinding.expected seizure).twoPoliceRequired = .established ∧
+    (policeNumberBinding.expected seizure).onePoliceRouteActive = .established ∧
+    (policeNumberBinding.expected seizure).twoPoliceBreach = .negated ∧
+    (policeNumberBinding.expected coercion).twoPoliceBreach = .established := by decide
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem one_police_route_active_iff (f : PoliceNumberFacts) :
