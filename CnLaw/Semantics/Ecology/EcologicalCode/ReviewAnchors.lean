@@ -23,16 +23,20 @@ import CnLaw.Kernel.Organization
 namespace CnLaw.Semantics.EcologicalCode
 open CnLaw CnLaw.Organization CnLaw.Interpretation
 
+@[legal_auxiliary "纯三值逻辑辅助，不构成独立法律判断"]
 private theorem ofBool_est (b : Bool) :
     FactStatus.ofBool b = .established ↔ b = true := by
   cases b <;> simp [FactStatus.ofBool]
 
+@[legal_auxiliary "纯三值逻辑辅助，不构成独立法律判断"]
 private theorem decide_true_of (p : Prop) [Decidable p] (h : p) : decide p = true := by
   simpa using h
 
+@[legal_auxiliary "纯三值逻辑辅助，不构成独立法律判断"]
 private theorem decide_false_of (p : Prop) [Decidable p] (h : ¬ p) : decide p = false := by
   simpa using h
 
+@[legal_auxiliary "纯三值逻辑辅助，不构成独立法律判断"]
 private theorem not_est_iff (a : FactStatus) :
     a.not = .established ↔ a = .negated := by
   cases a <;> decide
@@ -291,11 +295,11 @@ theorem noticeTiming_unknown (r : Option Nat) :
   applies := fun f => f.overFiveYears = .established
   holds := fun f => mayStartOpen f = .undetermined
 
-@[legal_model] def readingCandidates : List (Interpretation.Candidate ReReviewFacts) :=
+@[legal_model] def readingCandidates (_ : Unit) : List (Interpretation.Candidate ReReviewFacts) :=
   [strictCandidate, deemedCandidate, openCandidate]
 
 @[legal_model] def readingCandidatesModel :
-    LegalModel (List (Interpretation.Candidate ReReviewFacts)) :=
+    LegalModel (Unit → List (Interpretation.Candidate ReReviewFacts)) :=
   ⟨{ source := art107
      methods := [.literal, .systematic, .purposive]
      supporting := [⟨art106p2, .relatedProvision, "第 106 条第 2 款未规定逾期未通知的法律后果。"⟩]
@@ -322,10 +326,10 @@ theorem unlawfulStart107_iff (f : ReReviewFacts) :
 
 /-- 三项候选均不进入现行规则集。防误报；不作为缺陷入库；待法学复核。 -/
 theorem readingCandidates_pending :
-    readingCandidates.all (fun c => c.status = .unverified) = true ∧
+    (readingCandidatesModel.expected ()).all (fun c => c.status = .unverified) = true ∧
     strictCandidate.isCurrent = false ∧ deemedCandidate.isCurrent = false ∧
     openCandidate.isCurrent = false := by
-  simp [readingCandidates, strictCandidate, deemedCandidate, openCandidate,
+  simp [readingCandidatesModel, readingCandidates, strictCandidate, deemedCandidate, openCandidate,
     Interpretation.Candidate.isCurrent, Interpretation.CandidateStatus.inCurrentRuleSet]
 
 /-- 合成逾期未通知样本，仅用于对照计算。 -/
