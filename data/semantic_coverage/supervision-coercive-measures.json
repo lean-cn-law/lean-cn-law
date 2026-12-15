@@ -1,0 +1,242 @@
+[
+  {
+    "law_id": "cn_02_043",
+    "article": "19",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.talkOrInquiry_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.interviewModes_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "20",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.writtenNotice_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "21",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.compelledAppearance_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "22",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.witnessQuestion_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.orderedWaiting_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.waitingObligations_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.reportWithin24_boundary"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.detentionAfterWaitingBreach_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "24",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.mayDetain_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "24",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.detention_examples"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "25",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.mayGuard_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "25",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.guardTransfer_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "25",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.guardTransfer_examples"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "25",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.art25_textual_limits_recorded"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "25",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.art25_candidates_unverified"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "25",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.art25_candidates_not_current"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "25",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.art25_strict_vs_analogy_disagree"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "25",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.art25_strict_vs_conversion_disagree"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "25",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.art25_strict_vs_amendment_disagree"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "25",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.guarding_examples"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "26",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.mayQueryOrFreeze_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "26",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.freezeRelease_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "26",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.freezeRelease_examples"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "27",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.searchLawful_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "28",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.maySeizeOrCollect_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "28",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.seizureProcedure_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "28",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.seizureRelease_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "28",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.seizureRelease_examples"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "29",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.inspectionCompliant_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "29",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.experimentCompliant_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "30",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.appraisalCompliant_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "31",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.technicalAuthority_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "31",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.technicalInitial_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "31",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.technicalExtension_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "31",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.technicalRelease_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "31",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.technicalDuration_examples"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "32",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.wantedLawful_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "33",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.exitRestriction_iff"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "33",
+    "module": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures",
+    "theorem": "CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures.exitRelease_iff"
+  }
+]
