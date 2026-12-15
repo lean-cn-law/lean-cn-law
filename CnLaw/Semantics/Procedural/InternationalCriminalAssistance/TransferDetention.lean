@@ -24,30 +24,36 @@ namespace CnLaw.Semantics.InternationalCriminalAssistance.TransferDetention
 
 open CnLaw CnLaw.Organization
 
+@[legal_auxiliary "纯三值逻辑辅助，不构成独立法律判断"]
 private theorem or_eq_established_iff (a b : FactStatus) :
     a.or b = .established ↔ a = .established ∨ b = .established := by
   cases a <;> cases b <;> decide
 
+@[legal_auxiliary "纯三值逻辑辅助，不构成独立法律判断"]
 private theorem all2_eq_established_iff (a b : FactStatus) :
     FactStatus.all [a, b] = .established ↔
       a = .established ∧ b = .established := by
   simp [FactStatus.all, FactStatus.and_eq_established_iff]
 
+@[legal_auxiliary "纯三值逻辑辅助，不构成独立法律判断"]
 private theorem all4_eq_established_iff (a b c d : FactStatus) :
     FactStatus.all [a, b, c, d] = .established ↔
       a = .established ∧ b = .established ∧ c = .established ∧ d = .established := by
   simp [FactStatus.all, FactStatus.and_eq_established_iff]
 
+@[legal_auxiliary "纯三值逻辑辅助，不构成独立法律判断"]
 private theorem all5_eq_established_iff (a b c d e : FactStatus) :
     FactStatus.all [a, b, c, d, e] = .established ↔
       a = .established ∧ b = .established ∧ c = .established ∧
       d = .established ∧ e = .established := by
   simp [FactStatus.all, FactStatus.and_eq_established_iff]
 
+@[legal_auxiliary "纯三值逻辑辅助，不构成独立法律判断"]
 private theorem bool_and_true_iff (a b : Bool) :
     (a && b) = true ↔ a = true ∧ b = true := by
   cases a <;> cases b <;> decide
 
+@[legal_auxiliary "纯三值逻辑辅助，不构成独立法律判断"]
 private theorem ofBool_decide_iff (p : Prop) [Decidable p] :
     FactStatus.ofBool (decide p) = .established ↔ p := by
   by_cases h : p <;> simp [FactStatus.ofBool, h]
