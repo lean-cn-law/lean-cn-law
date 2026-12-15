@@ -40,15 +40,52 @@ open CnLaw CnLaw.Organization
 
 @[legal_source] def article117p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_09_001", "2018-10-26", ArticleId.ordinary 117, "1"⟩
-  quotation := "当事人和辩护人、诉讼代理人、利害关系人对于司法机关及其工作人员有下列行为之一的，有权向该机关申诉或者控告："
+  quotation := "当事人和辩护人、诉讼代理人、利害关系人对于司法机关及其工作人员有下列行为之一的，有权向该机关申诉或者控告： （一）采取强制措施法定期限届满，不予以释放、解除或者变更的； （二）应当退还取保候审保证金不退还的； （三）对与案件无关的财物采取查封、扣押、冻结措施的； （四）应当解除查封、扣押、冻结不解除的； （五）贪污、挪用、私分、调换、违反规定使用查封、扣押、冻结的财物的。"
 
 @[legal_model] def complaintRightModel : LegalModel (ReviewFacts → FactStatus) :=
   ⟨{ source := article117p1
      methods := [.literal]
-     conclusion := "享有申诉控告权须同时具备两项条件：属于当事人、辩护人、诉讼代理人或利害关系人，且针对的是本款所列行为之一。"
-     scopeNote := "本专题文本未展开五项具体行为，本模型只以外部事实表示是否落入列举范围，不推定具体行为内容。"
-     externalFacts := ["主体是否属于法定四类人员及所指行为是否属于本款列举范围。"] },
+     conclusion := "享有申诉控告权须同时具备两项条件：属于当事人、辩护人、诉讼代理人或利害关系人，且针对的是本款第（一）至（五）项列举的司法机关及其工作人员行为之一。"
+     scopeNote := "本款五项行为已在下方 listedMisconducts 模型中逐项列明；本模型对具体行为是否落入列举范围以外部事实表示，不扩张至五项之外。"
+     externalFacts := ["主体是否属于法定四类人员及所指行为是否属于第（一）至（五）项列举范围。"] },
    complaintRight⟩
+
+/-- 第一百一十七条第一款第（一）至（五）项列明的司法机关及其工作人员行为。 -/
+@[legal_model, legal_non_action] inductive ListedMisconduct where
+  | detentionExpiredNotReleased
+  | bailDepositNotReturned
+  | unrelatedPropertySeized
+  | seizureNotReleased
+  | misappropriatedSeizedProperty
+  deriving DecidableEq, Repr
+
+@[legal_model] def listedMisconducts : LegalModel (List ListedMisconduct) :=
+  ⟨{ source := article117p1, methods := [.literal]
+     conclusion := "第一百一十七条第一款以第（一）至（五）项完整列明五类可申诉控告行为：强制措施期限届满不放人不变更、不退还取保候审保证金、违法查封扣押冻结无关财物、应解除不解除、以及侵占挪用或违规使用查封扣押冻结财物。"
+     scopeNote := "仅登记本款五项明列行为；本模型不把列举外行为自动纳入，也不将各项构成要件细化为个案判断。" },
+   [.detentionExpiredNotReleased, .bailDepositNotReturned, .unrelatedPropertySeized,
+    .seizureNotReleased, .misappropriatedSeizedProperty]⟩
+
+@[legal_model] def listedMisconductsMapping :
+    LegalModel.EnumerationMapping listedMisconducts where
+  entries := [
+    ("采取强制措施法定期限届满，不予以释放、解除或者变更的", [.detentionExpiredNotReleased]),
+    ("应当退还取保候审保证金不退还的", [.bailDepositNotReturned]),
+    ("对与案件无关的财物采取查封、扣押、冻结措施的", [.unrelatedPropertySeized]),
+    ("应当解除查封、扣押、冻结不解除的", [.seizureNotReleased]),
+    ("贪污、挪用、私分、调换、违反规定使用查封、扣押、冻结的财物的",
+      [.misappropriatedSeizedProperty])]
+  termsPresent := by decide
+  distinctTerms := by decide
+  distinctValues := by decide
+  complete := by decide
+
+/-- 防误报；不作为缺陷入库；待法学复核。五项明列行为与官方条文第（一）至（五）项顺序一致。 -/
+theorem listedMisconducts_exact :
+    listedMisconducts.expected = [.detentionExpiredNotReleased, .bailDepositNotReturned,
+      .unrelatedPropertySeized, .seizureNotReleased,
+      .misappropriatedSeizedProperty] := by
+  rfl
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem complaintRight_iff (f : ReviewFacts) :

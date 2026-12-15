@@ -34,5 +34,11 @@
     "article": "117",
     "module": "CnLaw.Semantics.Procedural.CriminalProcedure.ReviewReview",
     "theorem": "CnLaw.Semantics.CriminalProcedureReview.review_candidates_unverified_and_disagree"
+  },
+  {
+    "law_id": "cn_09_001",
+    "article": "117",
+    "module": "CnLaw.Semantics.Procedural.CriminalProcedure.ReviewReview",
+    "theorem": "CnLaw.Semantics.CriminalProcedureReview.listedMisconducts_exact"
   }
 ]
