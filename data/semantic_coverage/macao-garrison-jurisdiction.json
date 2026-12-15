@@ -13,6 +13,12 @@
   },
   {
     "law_id": "cn_02_034",
+    "article": "21",
+    "module": "CnLaw.Semantics.Constitutional.MacaoGarrison.Jurisdiction",
+    "theorem": "CnLaw.Semantics.Constitutional.MacaoGarrison.Jurisdiction.art21_handover_iff_and_member_excludes_macaoCourt"
+  },
+  {
+    "law_id": "cn_02_034",
     "article": "22",
     "module": "CnLaw.Semantics.Constitutional.MacaoGarrison.Jurisdiction",
     "theorem": "CnLaw.Semantics.Constitutional.MacaoGarrison.Jurisdiction.art22_execution_location_iff"

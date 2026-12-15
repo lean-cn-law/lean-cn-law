@@ -211,22 +211,21 @@ attribute [legal_auxiliary "非澳门驻军人员不受第 21 条移交驻军羁
     distinctValues := by decide
     complete := by decide }
 
-/-- 第 21 条拘捕与后续管辖判定输入。 -/
+/-- 第 21 条仅处理身份已查明的输入。羁押与管辖共用被拘捕人本人的 caseFacts.actor。 -/
 @[legal_model] structure ArrestFacts where
-  confirmedGarrisonMember : Bool
   caseFacts : CriminalCaseFacts
   deriving DecidableEq, Repr
 
 /-- 依第 21 条前句确定拘捕后的羁押移交去向。 -/
 @[legal_model] def custodyAfterArrest (a : ArrestFacts) : CustodyDestination :=
-  if a.confirmedGarrisonMember then .handoverToGarrison else .notCoveredByArt21
+  if a.caseFacts.actor = .garrisonMember then .handoverToGarrison else .notCoveredByArt21
 
 @[legal_model] def custodyAfterArrestBinding : LegalModel (ArrestFacts → CustodyDestination) :=
   ⟨{ source := sourceArt21p1
      methods := [.literal]
      conclusion := "查明被依法拘捕者是澳门驻军人员的，澳门特区执法人员应当移交澳门驻军羁押，不以最终案件归属哪方管辖为前提。"
      scopeNote := "仅判定羁押移交义务，不替代拘捕本身的合法性审查。"
-     externalFacts := ["拘捕系依法作出，且被拘捕人员已被查明系澳门驻军人员。"] },
+     externalFacts := ["拘捕系依法作出，被拘捕人的身份由外部查明。"] },
    custodyAfterArrest⟩
 
 /-- 依第 21 条后句衔接第 20 条确定被羁押人员所涉案件管辖。 -/
@@ -237,7 +236,7 @@ attribute [legal_auxiliary "非澳门驻军人员不受第 21 条移交驻军羁
   ⟨{ source := sourceArt21p1
      methods := [.literal, .systematic]
      conclusion := "被移交澳门驻军羁押的人员所涉案件，仍完整依照第 20 条确定管辖，移交羁押不等于案件当然归军事司法机关管辖。"
-     scopeNote := "转致适用第 20 条。"
+     scopeNote := "对被羁押的驻军人员适用第 20 条第 1、2 款。第 3 款的其他同案被告人另行判定。"
      supporting := [⟨sourceArt20p1, .relatedProvision, "第 20 条第 1 款刑事管辖划分。"⟩,
        ⟨sourceArt20p2, .relatedProvision, "第 20 条第 2 款协商移交管辖。"⟩] },
    jurisdictionAfterCustody⟩
@@ -245,16 +244,34 @@ attribute [legal_auxiliary "非澳门驻军人员不受第 21 条移交驻军羁
 /-- 第 21 条核心全称性质：查明为澳门驻军人员时，即便案件依第 20 条归澳门特区司法机关管辖，
 仍应当先移交澳门驻军羁押（羁押归属与实体管辖分离）。 -/
 theorem art21_custody_independent_of_forum (a : ArrestFacts)
-    (hConfirmed : a.confirmedGarrisonMember = true) :
+    (hConfirmed : a.caseFacts.actor = .garrisonMember) :
     custodyAfterArrest a = .handoverToGarrison ∧
     jurisdictionAfterCustody a = criminalFinalForum a.caseFacts := by
   simp [custodyAfterArrest, jurisdictionAfterCustody, hConfirmed]
 
 -- 回归：非执行职务侵犯澳门居民犯罪的驻军人员，依法拘捕后仍须移交澳门驻军羁押，但案件归澳门特区司法机关管辖。
 example :
-    let a : ArrestFacts := ⟨true, ⟨.garrisonMember, false, true, false⟩⟩
+    let a : ArrestFacts := ⟨⟨.garrisonMember, false, true, false⟩⟩
     custodyAfterArrest a = .handoverToGarrison ∧
     jurisdictionAfterCustody a = .macaoJudicial := by decide
+
+/-- 第 21 条的移交义务与驻军身份等价，且该人不进入第 20 条第 3 款的同案其他被告人分支。 -/
+theorem art21_handover_iff_and_member_excludes_macaoCourt (a : ArrestFacts) :
+    (custodyAfterArrest a = .handoverToGarrison ↔ a.caseFacts.actor = .garrisonMember) ∧
+    (a.caseFacts.actor = .garrisonMember → jurisdictionAfterCustody a ≠ .macaoCourt) := by
+  rcases a with ⟨⟨actor, duty, offense, transfer⟩⟩
+  cases actor <;> cases duty <;> cases offense <;> cases transfer <;> decide
+
+-- 回归：原反例的三个布尔事实均为假。同案其他被告人不能再同时标记为已确认的驻军人员。
+example :
+    let a : ArrestFacts := ⟨⟨.macaoResidentOrOther, false, false, false⟩⟩
+    custodyAfterArrest a = .notCoveredByArt21 ∧
+    jurisdictionAfterCustody a = .macaoCourt := by decide
+
+example :
+    let a : ArrestFacts := ⟨⟨.garrisonMember, false, false, false⟩⟩
+    custodyAfterArrest a = .handoverToGarrison ∧
+    jurisdictionAfterCustody a = .militaryJudicial := by decide
 
 
 /-! ## 第 22 条：剥夺或限制人身自由刑罚与保安处分的执行地点 -/
