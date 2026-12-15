@@ -5,18 +5,18 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 /-!
 # 形式化范围：《全国人民代表大会常务委员会关于县级以下人民代表大会代表直接选举的若干规定》（1983年3月5日通过并施行，`cn_02_008`）
 
-本模块对全国现行有效法律目录中 `cn_02_008` 的全部十项实质规则进行可计算建模、法源—解释绑定、全称边界证明与跨法冲突核验：
+本模块对全国现行有效法律目录中 `cn_02_008` 的全部十项实质规则进行可计算建模、法源—解释绑定、全称边界证明与跨法谓词分歧核验：
 - 第一、二项：县级及乡级七类行政单位选举委员会的设立、任命机关层级、六项核心职权及县级对乡级的指导关系；
 - 第三、四、五项：精神病患者不行使选举权确认、严重刑事犯罪被羁押人员经检法决定停止行使选举权、五类（八种细分情形）准予行使选举权利人员及其投票方式，并显性刻画第五项第二款对管制、取保候审、监视居住三类非羁押人员的执行机关与返区投票规范空白；
 - 第六、七项：县/自治县政府驻市区所属单位职工（强制归属）与驻乡镇非县级以下政府领导企事业组织职工（选择归属）的参选归属；
 - 第八项：选区大小“每一选区选一至三名代表”的精确闭区间 `[1, 3]`；
 - 第九项：临时外出选民书面委托代为投票（与2020年《选举法》第42条“不得超过三人”对照）与迁居未转户口选民凭原选区资格证明在现居住地参选；
-- 第十项：选民（三人以上附议）推荐代表候选人名额不得超过本选区应选代表名额、选举委员会不得调换增减候选人名单、预选按得票多少排序，并显性证出1983年本规定“三人以上附议（含发起人共4人）”与现行2020年《选举法》第30条第2款“十人以上联名”在 4 至 9 人区间的跨法规范冲突。
+- 第十项：选民（三人以上附议）推荐代表候选人名额不得超过本选区应选代表名额、选举委员会不得调换增减候选人名单、预选按得票多少排序，并显性证出1983年本规定“三人以上附议”与现行2020年《选举法》第30条第2款“十人以上联名”在 4 至 9 人区间的文本门槛分歧（按一人发起、另三人以上附议理解）。
 
 ## 模型边界与共用口径
 - 本模块仅据1983年3月5日通过的官方现行文本（`cn_02_008`）及对照引用的2020年修正《选举法》（`cn_02_002`）条款建模，不替代地方选举实施细则或个案事实认定；
-- 事实前提（如是否确实不能行使选举权利、是否经选举委员会确认、是否经检法决定停止行使选举权、是否取得原选区资格证明等）统一采用 `CnLaw.Organization.FactStatus` 三值逻辑，未核定事实一律 fail-closed 保持未定（`.undetermined`），绝不静默折算为肯定或否定；
-- 本规定中“反革命案”（第四项）、“劳动教养”（第五项）等历史法律术语按1983年官方现行原文忠实保留，其后续修法/废止沿革（1997年《刑法》修改、2013年全国人大常委会废止劳动教养决定、2010年《选举法》吸收选举委员会职权等）在双语映射中说明，不擅自改写原法条文本。
+- 事实前提（如是否确实不能行使选举权利、是否经选举委员会确认、是否经检法决定停止行使选举权、是否取得原选区资格证明等）统一采用 `CnLaw.Organization.FactStatus` 三值逻辑，合取时已知否定优先，否则必要事实未核定则保持未定（`.undetermined`）；
+- 本规定中“反革命案”（第四项）、“劳动教养”（第五项）等历史法律术语按1983年官方现行原文忠实保留，双语映射区分历史术语与不同机关的职权，不擅自改写原法条文本。
 -/
 
 namespace CnLaw.Semantics.Constitutional.DirectElection
@@ -103,7 +103,7 @@ def item1Reading : Interpretation.Reading LawSource.SourceText where
   source := sourceItem1p1
   methods := [.literal, .systematic]
   conclusion := "七类县级以下行政单位均设立选举委员会；县级四类由本级人大常委会任命，乡级三类由县级人大常委会任命。"
-  scopeNote := "仅确定设立范围与任命机关层级，不替代现实组成人员名单与2010年后《选举法》第9—10条的领导体制变化。"
+  scopeNote := "仅确定设立范围与任命机关层级，不替代现实组成人员名单或职权衔接判断。"
   externalFacts := ["具体行政区划的法定层级与所属县级行政区划。"]
 
 @[legal_model] def unitAppointmentPairs : LegalModel (List (AdministrativeUnit × AppointingStandingCommittee)) :=
@@ -154,7 +154,7 @@ def item2GuidanceReading : Interpretation.Reading LawSource.SourceText where
   source := sourceItem2p2
   methods := [.literal, .systematic]
   conclusion := "县、自治县、不设区的市、市辖区的选举委员会指导乡、民族乡、镇的选举委员会的工作。"
-  scopeNote := "仅刻画1983年原文之“指导”职权；2020年《选举法》第9条第2款已规定乡级选举委员会受县级人大常委会领导，需在跨法复核中区分。"
+  scopeNote := "仅刻画1983年原文之“指导”职权；2020年《选举法》第9条第2款已规定乡级选举委员会受县级人大常委会领导，领导主体与县级选举委员会不同，不推定替代指导职权。"
   supporting := [⟨sourceItem2p1, .relatedProvision, "同条第一款明列选举委员会的六项通用职权。"⟩]
 
 @[legal_model] def committeeGuidanceBinding : LegalModel (List CommitteePower) :=
@@ -220,10 +220,12 @@ theorem committee_power_count_by_level (u : AdministrativeUnit) :
 @[legal_model, legal_non_action] inductive VotingRightStatus where
   | notExercised
   | suspendedDuringDetention
+  | outsideScope
   | permitted
   | undetermined
   deriving DecidableEq, Repr
 
+attribute [legal_auxiliary "第四项与第五项（二）均不适用，不判断其他条项下的权利"] VotingRightStatus.outsideScope
 attribute [legal_auxiliary "确认、决定或前置事实未核定时保留未定状态，非原文明列结果"] VotingRightStatus.undetermined
 
 /-- 第五项第二款明列的三种特别投票方式。 -/
@@ -249,27 +251,23 @@ attribute [legal_auxiliary "确认、决定或前置事实未核定时保留未�
   provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "五(2)"⟩
   quotation := "以上所列人员参加选举，由选举委员会和执行监禁、羁押、拘留或者劳动教养的机关共同决定，可以在流动票箱投票，或者委托有选举权的亲属或者其他选民代为投票。被判处拘役、受拘留处罚或者被劳动教养的人也可以在选举日回原选区参加选举。"
 
-/-- 第三项：精神病患者不能行使选举权利且经选举委员会确认时不行使选举权利；任一要件否定则不依本项排除，未核定则保持未定。 -/
+/-- 第三项：精神病患者不能行使选举权利且经选举委员会确认时不行使选举权利；任一要件否定则不依本项排除，否则有未核定要件则保持未定。 -/
 @[legal_model] def mentalIllnessRightStatus (cannotExercise committeeConfirmed : FactStatus) : VotingRightStatus :=
   match FactStatus.and cannotExercise committeeConfirmed with
   | .established => .notExercised
   | .negated => .permitted
   | .undetermined => .undetermined
 
-/-- 第四项与第五项第（二）项联核：仅当因严重刑事犯罪被羁押、正在受侦查起诉审判、且经人民检察院或人民法院决定时停止行使选举权利；若检法未作停止决定，即使被羁押仍准予行使选举权利。 -/
+/-- 第四项与第五项（二）共用羁押和诉讼阶段。serious 表示羁押所涉案件属第四项。
+已否定的必要条件优先排除对应规则。第五项（二）无需核定案情严重性。 -/
 @[legal_model] def detainedSuspensionStatus
-    (seriousCrimeDetained underCriminalProcess courtOrProcuratorateDecided : FactStatus) : VotingRightStatus :=
-  match courtOrProcuratorateDecided with
-  | .negated => .permitted
-  | .established =>
-      match FactStatus.and seriousCrimeDetained underCriminalProcess with
-      | .established => .suspendedDuringDetention
-      | .negated => .permitted
-      | .undetermined => .undetermined
-  | .undetermined =>
-      match FactStatus.and seriousCrimeDetained underCriminalProcess with
-      | .negated => .permitted
-      | _ => .undetermined
+    (detained serious process decided : FactStatus) : VotingRightStatus :=
+  match FactStatus.and detained process, decided, serious with
+  | .negated, _, _ => .outsideScope
+  | _, .established, .negated => .outsideScope
+  | .established, .negated, _ => .permitted
+  | .established, .established, .established => .suspendedDuringDetention
+  | _, _, _ => .undetermined
 
 /-- 第五项第一款明列的八种准予行使选举权利的细分人员类别。 -/
 @[legal_model] def permittedSpecialCategories : List SpecialVoterCategory :=
@@ -278,7 +276,7 @@ attribute [legal_auxiliary "确认、决定或前置事实未核定时保留未�
    .bailPendingTrial, .residentialSurveillance, .reeducationThroughLabor,
    .administrativeDetention]
 
-/-- 按类别返回选举权利行使状态。 -/
+/-- 按已核定全部要件的类别返回状态，羁押类别均须处于侦查、起诉或审判阶段。 -/
 @[legal_model] def categoryRightStatus : SpecialVoterCategory → VotingRightStatus
   | .mentalIllnessIncapable => .notExercised
   | .detainedSeriousCrimeWithSuspension => .suspendedDuringDetention
@@ -311,7 +309,7 @@ def item3Reading : Interpretation.Reading LawSource.SourceText where
   source := sourceItem3
   methods := [.literal]
   conclusion := "精神病患者须同时满足不能行使选举权利且经选举委员会确认两要件，方不行使选举权利。"
-  scopeNote := "未核定任一要件时保持未定，不推定丧失选民资格；对应2020年《选举法》第27条第2款“不列入选民名单”。"
+  scopeNote := "无已知否定且有要件未核定时保持未定，不推定丧失选民资格；对应2020年《选举法》第27条第2款“不列入选民名单”。"
   externalFacts := ["医疗/事实上的不能行使选举权利状态及选举委员会确认决定。"]
 
 @[legal_model] def item3OutcomeList : LegalModel (List (SpecialVoterCategory × VotingRightStatus)) :=
@@ -330,9 +328,9 @@ def item3Reading : Interpretation.Reading LawSource.SourceText where
 def item4Reading : Interpretation.Reading LawSource.SourceText where
   source := sourceItem4
   methods := [.literal, .systematic]
-  conclusion := "停止行使选举权利须同时满足严重刑事犯罪被羁押、正在受侦查起诉审判、以及人民检察院或者人民法院作出决定三要件；仅限被羁押期间。"
+  conclusion := "停止行使选举权利须同时满足被羁押、所涉案件为反革命案或其他严重刑事犯罪案、正在受侦查、起诉或审判及检法作出停止决定四要件；仅限被羁押期间。"
   scopeNote := "公安机关无权单独决定停止；1997年《刑法》已将“反革命罪”改为“危害国家安全罪”，本模型保留1983年原文用语。"
-  supporting := [⟨sourceItem5p1, .relatedProvision, "第五项第（二）项反面印证：检法未决定停止的被羁押人准予行使选举权利。"⟩]
+  supporting := [⟨sourceItem5p1, .relatedProvision, "第五项（二）独立规定：正在受侦查、起诉或审判且检法未决定停止的被羁押人准予行使选举权利。"⟩]
   externalFacts := ["案件性质、羁押与诉讼阶段、以及人民检察院或人民法院决定。"]
 
 @[legal_model] def item4OutcomeList : LegalModel (List (SpecialVoterCategory × VotingRightStatus)) :=
@@ -351,7 +349,7 @@ def item4Reading : Interpretation.Reading LawSource.SourceText where
 def item5p1Reading : Interpretation.Reading LawSource.SourceText where
   source := sourceItem5p1
   methods := [.literal]
-  conclusion := "五项八类人员准予行使选举权利；第（一）项以没有附加剥夺政治权利为前提，第（二）项以检法未决定停止为前提。"
+  conclusion := "五项八类人员准予行使选举权利；第（一）项以没有附加剥夺政治权利为前提，第（二）项以被羁押、正在受侦查、起诉或审判且检法未决定停止为前提。"
   scopeNote := "劳动教养制度已于2013-12-28经全国人大常委会决定废止，本模型忠实保留1983年原文类别以供历史与现行对照。"
 
 @[legal_model] def item5PermittedPairs : LegalModel (List (SpecialVoterCategory × VotingRightStatus)) :=
@@ -405,12 +403,23 @@ theorem mental_illness_not_exercised_iff (cannotExercise committeeConfirmed : Fa
       cannotExercise = .established ∧ committeeConfirmed = .established := by
   cases cannotExercise <;> cases committeeConfirmed <;> decide
 
-/-- 第四项与第五项第（二）项全称刻画：停止行使选举权利须三要件同时成立；只要检法未决定停止，无论案情如何均准予行使选举权利。 -/
-theorem detained_suspension_iff (serious process decided : FactStatus) :
-    (detainedSuspensionStatus serious process decided = .suspendedDuringDetention ↔
-      serious = .established ∧ process = .established ∧ decided = .established) ∧
-    (decided = .negated → detainedSuspensionStatus serious process decided = .permitted) := by
-  cases serious <;> cases process <;> cases decided <;> decide
+/-- 第四项仅在羁押期间停止行使。 -/
+theorem detained_suspension_iff (detained serious process decided : FactStatus) :
+    detainedSuspensionStatus detained serious process decided = .suspendedDuringDetention ↔
+      detained = .established ∧ serious = .established ∧ process = .established ∧
+      decided = .established := by
+  cases detained <;> cases serious <;> cases process <;> cases decided <;> decide
+
+/-- 第五项（二）独立准予条件。 -/
+theorem detained_permission_iff (detained serious process decided : FactStatus) :
+    detainedSuspensionStatus detained serious process decided = .permitted ↔
+      detained = .established ∧ process = .established ∧ decided = .negated := by
+  cases detained <;> cases serious <;> cases process <;> cases decided <;> decide
+
+theorem detained_outside_scope_iff (detained serious process decided : FactStatus) :
+    detainedSuspensionStatus detained serious process decided = .outsideScope ↔
+      detained = .negated ∨ process = .negated ∨ (decided = .established ∧ serious = .negated) := by
+  cases detained <;> cases serious <;> cases process <;> cases decided <;> decide
 
 /-- 第五项第二款返区投票边界：在全部十类特殊人员中，仅拘役、拘留处罚、劳动教养三类明文允许在选举日回原选区参加选举。 -/
 theorem return_to_constituency_iff (cat : SpecialVoterCategory) :
@@ -511,7 +520,7 @@ theorem employee_participation_iff (a b : FactStatus) :
     (townshipResidentHigherOrgEmployeeRule a b = .countyOnlyOptional ↔ a = .established ∧ b = .established) := by
   cases a <;> cases b <;> decide
 
-/-! ## 第八、九、十项：选区名额、外出委托/迁居投票与候选人推荐边界（含跨法冲突证明） -/
+/-! ## 第八、九、十项：选区名额、外出委托/迁居投票与候选人推荐边界（含跨法谓词分歧证明） -/
 
 @[legal_source] def sourceItem8 : LawSource.SourceText where
   provision := ⟨.registered "cn_02_008", "1983-03-05", ArticleId.body, "八"⟩
@@ -567,17 +576,17 @@ theorem valid_constituency_seats_iff (seats : Nat) :
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   omega
 
-/-- 第九项第一款：临时外出选民书面委托代为投票的五项法定要件（按1983年原文，未设受托人数上限）。 -/
-@[legal_model] def proxyVoteAllowed1983
+/-- 第九项第一款：临时外出选民书面委托代为投票的四项文本条件，未判断受托人数或最终许可。 -/
+@[legal_model] def item9ProxyConditions
     (temporarilyAwayCannotReturn committeeApproved writtenAuthorization proxyHasVotingRight : FactStatus) : FactStatus :=
   FactStatus.all [temporarilyAwayCannotReturn, committeeApproved, writtenAuthorization, proxyHasVotingRight]
 
-/-- 结合2020年《选举法》第42条新增的“每一选民接受的委托不得超过三人”上限（`existingProxies` 为受托人本次接受前已承接的委托份数，不含本次）。 -/
-@[legal_model] def proxyVoteAllowedWith2020Cap
+/-- 结合2020年《选举法》第42条规定的“每一选民接受的委托不得超过三人”上限（`existingProxies` 为受托人本次接受前已承接的委托份数，不含本次）。 -/
+@[legal_model] def item9ConditionsWithArt42Cap
     (temporarilyAwayCannotReturn committeeApproved writtenAuthorization proxyHasVotingRight : FactStatus)
     (existingProxies : Nat) : FactStatus :=
   FactStatus.and
-    (proxyVoteAllowed1983 temporarilyAwayCannotReturn committeeApproved writtenAuthorization proxyHasVotingRight)
+    (item9ProxyConditions temporarilyAwayCannotReturn committeeApproved writtenAuthorization proxyHasVotingRight)
     (FactStatus.ofBool (existingProxies + 1 ≤ 3))
 
 /-- 第九项第二款：迁居外地未转户口选民在现居住地选区参选的条件（实际迁居未转户口且取得原选区选民资格证明）。 -/
@@ -589,22 +598,22 @@ def item9Reading : Interpretation.Reading LawSource.SourceText where
   source := sourceItem9p1
   methods := [.literal, .systematic]
   conclusion := "临时外出委托须满足不能回原选区、原居住地选举委员会认可、书面委托、受托人有选举权四要件；迁居未转户口须取得原选区选民资格证明。"
-  scopeNote := "1983年本规定第九项第一款未规定受托人数上限，与2020年《选举法》第42条“不得超过三人”存在新旧法细化差异。"
+  scopeNote := "1983年本规定第九项第一款未规定受托人数上限，不据此推定第四份委托合法。2015年版《选举法》第41条已有三人上限。"
   supporting := [
     ⟨sourceItem9p2, .relatedProvision, "第九项第二款规定迁居未转户口选民凭证明在现居住地参选。"⟩,
-    ⟨sourceElectoralLaw2020Art42, .companionNorm, "2020年《选举法》第42条增设每一选民接受委托不得超过三人的上限。"⟩
+    ⟨sourceElectoralLaw2020Art42, .companionNorm, "2020年《选举法》第42条规定每一选民接受委托不得超过三人的上限。"⟩
   ]
   externalFacts := ["外出事由、书面授权形式、受托人选举权、已有受托份数及原选区资格证明。"]
 
 @[legal_model] def item9ModelBinding :=
-  LegalModel.mk item9Reading (proxyVoteAllowed1983, proxyVoteAllowedWith2020Cap, relocatedVoteAllowed)
+  LegalModel.mk item9Reading (item9ProxyConditions, item9ConditionsWithArt42Cap, relocatedVoteAllowed)
 
-/-- 第九项第一款与2020年《选举法》第42条对照定理：当受托人已承接至少3份委托（即本次将为第4份及以上）且四项基础要件均成立时，1983年原文成立而2020年口径否定。 -/
+/-- 第九项第一款与2020年《选举法》第42条对照定理：当受托人已承接至少3份委托（即本次将为第4份及以上）且四项基础要件均成立时，第九项四条件成立而加入第42条上限后不成立。 -/
 theorem proxy_cap_divergence (existingProxies : Nat) :
-    (proxyVoteAllowed1983 .established .established .established .established = .established ∧
-     proxyVoteAllowedWith2020Cap .established .established .established .established existingProxies = .negated) ↔
+    (item9ProxyConditions .established .established .established .established = .established ∧
+     item9ConditionsWithArt42Cap .established .established .established .established existingProxies = .negated) ↔
       3 ≤ existingProxies := by
-  unfold proxyVoteAllowedWith2020Cap proxyVoteAllowed1983
+  unfold item9ConditionsWithArt42Cap item9ProxyConditions
   by_cases h : existingProxies + 1 ≤ 3 <;>
     simp [FactStatus.all, FactStatus.and, FactStatus.ofBool, h] <;> omega
 
@@ -622,21 +631,23 @@ theorem relocated_vote_iff (relocated proof : FactStatus) :
 @[legal_model] def voterNominationValid2020 (totalVoters seats nominated : Nat) : Bool :=
   10 ≤ totalVoters && validConstituencySeats seats && 1 ≤ nominated && nominated ≤ seats
 
-/-- 第十项第二款：选举委员会收到的推荐候选人名单与公布的候选人名单须保持完全一致（不得调换或者增减）。 -/
+/-- 第十项第二款：用稳定身份标识核对每人出现次数，允许重排。 -/
 @[legal_model] def candidateListUnaltered (recommended published : List String) : Bool :=
+  decide (recommended.Perm published)
+
+/-- 若把“调换”也解作位置互换，则要求等序。仅作备选解释对照。 -/
+@[legal_model] def candidateListSameOrder (recommended published : List String) : Bool :=
   recommended == published
 
-/-- 第十项第三款：经过预选确定的正式代表候选人名单须按得票多少（非递增）顺序排列。 -/
-@[legal_model] def orderedByVotesDesc : List Nat → Bool
-  | [] => true
-  | [_] => true
-  | v1 :: v2 :: rest => (v2 ≤ v1) && orderedByVotesDesc (v2 :: rest)
+/-- 第十项第三款：按预选后正式名单的顺序输入得票数，同票可并列。 -/
+@[legal_model] def orderedByVotesDesc (votes : List Nat) : Bool :=
+  decide (votes.Pairwise (· ≥ ·))
 
 def item10Reading : Interpretation.Reading LawSource.SourceText where
   source := sourceItem10p1
   methods := [.literal, .systematic]
-  conclusion := "1983年本规定要求发起选民加三人以上附议（至少4人），推荐名额不得超过本选区应选代表名额（1至3名）；选举委员会不得调换或增减；预选后按得票多少排序。"
-  scopeNote := "现行2020年《选举法》第30条第2款将选民联名推荐门槛提高至“十人以上联名”；本规定仍在2026年全国人大现行有效法律目录中未修订，两法在 4 至 9 人联名区间构成显性规范冲突。"
+  conclusion := "本模型将第十项第一款理解为发起选民加三人以上附议（至少4人），推荐名额不得超过本选区应选代表名额（1至3名）；选举委员会不得替换、增减候选人，另对照禁止位置互换的严格读法；预选后按得票多少排序。"
+  scopeNote := "按一人发起、另三人以上附议理解，4 至 9 人时两文本的门槛判断不同。2015年版《选举法》第29条已有十人联名要求，不据此断定修法时间或法律适用。"
   supporting := [
     ⟨sourceItem8, .relatedProvision, "第八项限定本选区应选代表名额为 1 至 3 名。"⟩,
     ⟨sourceItem10p2, .relatedProvision, "第十项第二款禁止选举委员会调换或增减推荐候选人名单。"⟩,
@@ -647,7 +658,7 @@ def item10Reading : Interpretation.Reading LawSource.SourceText where
 
 @[legal_model] def item10ModelBinding :=
   LegalModel.mk item10Reading
-    (voterNominationValid1983, voterNominationValid2020, candidateListUnaltered, orderedByVotesDesc)
+    (voterNominationValid1983, voterNominationValid2020, candidateListUnaltered, candidateListSameOrder, orderedByVotesDesc)
 
 /-- 第十项第一款推荐名额与选区名额耦合上界定理：在合法选区下，1983年口径有效推荐必然满足 `1 ≤ nominated ≤ seats ≤ 3`。 -/
 theorem nomination_1983_bounds (totalVoters seats nominated : Nat)
@@ -657,7 +668,7 @@ theorem nomination_1983_bounds (totalVoters seats nominated : Nat)
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   omega
 
-/-- 反隐藏跨法冲突定理（第十项第一款 vs 2020年《选举法》第30条第2款）：在选区名额合法（1至3名）且推荐名额未超限时，1983年《若干规定》认可而2020年《选举法》不认可的联名人数恰好为 4 至 9 人（即1名发起选民加3至8名附议选民）。 -/
+/-- 反隐藏跨法谓词分歧定理（第十项第一款 vs 2020年《选举法》第30条第2款）：在选区名额合法（1至3名）且推荐名额未超限时，满足本规定模型而未满足《选举法》模型的联名人数恰好为 4 至 9 人（即1名发起选民加3至8名附议选民）。 -/
 theorem nomination_threshold_divergence (totalVoters seats nominated : Nat)
     (hSeats : validConstituencySeats seats = true)
     (hNom : 1 ≤ nominated ∧ nominated ≤ seats) :
@@ -668,11 +679,24 @@ theorem nomination_threshold_divergence (totalVoters seats nominated : Nat)
   by_cases h4 : 4 ≤ totalVoters <;> by_cases h10 : 10 ≤ totalVoters <;>
     simp [hSeats, hNom.1, hNom.2, h4, h10] <;> omega
 
-/-- 第十项第二款：调换或增减（长度变化）必然违反不得调换增减义务。 -/
+/-- 身份口径逐人核验，等长替换、增减重复项均可检出。 -/
 theorem candidate_list_unaltered_iff (recommended published : List String) :
-    candidateListUnaltered recommended published = true ↔ recommended = published := by
-  unfold candidateListUnaltered
-  simp
+    candidateListUnaltered recommended published = true ↔
+      ∀ id, recommended.count id = published.count id := by
+  simp only [candidateListUnaltered, decide_eq_true_eq, List.perm_iff_count]
+
+theorem candidate_list_same_order_iff (recommended published : List String) :
+    candidateListSameOrder recommended published = true ↔ recommended = published := by
+  simp [candidateListSameOrder]
+
+theorem candidate_order_divergence :
+    candidateListUnaltered ["甲", "乙"] ["乙", "甲"] = true ∧
+    candidateListSameOrder ["甲", "乙"] ["乙", "甲"] = false := by decide
+
+theorem ordered_by_votes_desc_iff (votes : List Nat) :
+    orderedByVotesDesc votes = true ↔
+      ∀ (i j : Nat) (_ : i < votes.length) (_ : j < votes.length), i < j → votes[i] ≥ votes[j] := by
+  simp only [orderedByVotesDesc, decide_eq_true_eq, List.pairwise_iff_getElem]
 
 /-! ## 模型回归样例（匿名 example，含正例、临界值与反例） -/
 
@@ -687,10 +711,15 @@ example : mentalIllnessRightStatus .established .established = .notExercised ∧
     mentalIllnessRightStatus .established .negated = .permitted ∧
     mentalIllnessRightStatus .established .undetermined = .undetermined := by decide
 
--- 第四项与第五项第（二）项：检法未决定停止时（即使公安机关羁押且涉严重犯罪），准予行使选举权利
-example : detainedSuspensionStatus .established .established .established = .suspendedDuringDetention ∧
-    detainedSuspensionStatus .established .established .negated = .permitted ∧
-    detainedSuspensionStatus .established .established .undetermined = .undetermined := by decide
+-- 第四项与第五项（二）：未作决定不能补足羁押、诉讼阶段事实
+example : detainedSuspensionStatus .established .established .established .established = .suspendedDuringDetention ∧
+    detainedSuspensionStatus .established .undetermined .established .negated = .permitted ∧
+    detainedSuspensionStatus .established .established .established .undetermined = .undetermined ∧
+    detainedSuspensionStatus .undetermined .undetermined .undetermined .negated = .undetermined ∧
+    detainedSuspensionStatus .established .established .undetermined .negated = .undetermined ∧
+    detainedSuspensionStatus .negated .undetermined .undetermined .negated = .outsideScope ∧
+    detainedSuspensionStatus .established .established .negated .negated = .outsideScope ∧
+    detainedSuspensionStatus .established .negated .established .established = .outsideScope := by decide
 
 -- 第五项第二款：有期徒刑与被羁押不得返区投票；拘役、拘留、劳动教养可返区投票；管制/取保/监视居住无明文执行机关
 example : .returnToOriginalConstituency ∉ specialVotingMethods .fixedTermImprisonmentNoDeprivation ∧
@@ -710,12 +739,12 @@ example : validConstituencySeats 0 = false ∧
     validConstituencySeats 3 = true ∧
     validConstituencySeats 4 = false := by decide
 
--- 第九项：第 3 份委托（已有 2 份）两法均允许；第 4 份委托（已有 3 份）1983 原文允许而 2020 选举法禁止
-example : proxyVoteAllowedWith2020Cap .established .established .established .established 2 = .established ∧
-    proxyVoteAllowed1983 .established .established .established .established = .established ∧
-    proxyVoteAllowedWith2020Cap .established .established .established .established 3 = .negated := by decide
+-- 第九项四条件均成立时，第 3 份符合第42条人数上限，第 4 份超限
+example : item9ConditionsWithArt42Cap .established .established .established .established 2 = .established ∧
+    item9ProxyConditions .established .established .established .established = .established ∧
+    item9ConditionsWithArt42Cap .established .established .established .established 3 = .negated := by decide
 
--- 第十项：3人（不足）均无效，4人（1+3）与9人触发跨法分歧，10人两法均有效；超选区名额（4>3）均无效
+-- 第十项：3人（不足）均未通过，4人（1+3）与9人触发跨法分歧，10人达到两门槛；超选区名额（4>3）未通过
 example : voterNominationValid1983 3 2 2 = false ∧
     voterNominationValid1983 4 2 2 = true ∧
     voterNominationValid2020 4 2 2 = false ∧
@@ -723,6 +752,12 @@ example : voterNominationValid1983 3 2 2 = false ∧
     voterNominationValid2020 9 3 3 = false ∧
     voterNominationValid2020 10 3 3 = true ∧
     voterNominationValid1983 10 3 4 = false := by decide
+
+example : candidateListUnaltered ["甲", "乙"] ["乙", "甲"] = true ∧
+    candidateListUnaltered ["甲", "乙"] ["甲", "丙"] = false ∧
+    candidateListUnaltered ["甲", "乙"] ["甲"] = false ∧
+    candidateListUnaltered ["甲"] ["甲", "乙"] = false ∧
+    candidateListUnaltered ["甲", "乙"] ["甲", "甲"] = false := by decide
 
 -- 第十项第三款：预选按得票多少排序正例与逆序反例
 example : orderedByVotesDesc [120, 95, 95, 40] = true ∧

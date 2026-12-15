@@ -76,5 +76,35 @@
     "article": "body",
     "module": "CnLaw.Semantics.Constitutional.Election.DirectElectionProvisions",
     "theorem": "CnLaw.Semantics.Constitutional.DirectElection.candidate_list_unaltered_iff"
+  },
+  {
+    "law_id": "cn_02_008",
+    "article": "body",
+    "module": "CnLaw.Semantics.Constitutional.Election.DirectElectionProvisions",
+    "theorem": "CnLaw.Semantics.Constitutional.DirectElection.detained_permission_iff"
+  },
+  {
+    "law_id": "cn_02_008",
+    "article": "body",
+    "module": "CnLaw.Semantics.Constitutional.Election.DirectElectionProvisions",
+    "theorem": "CnLaw.Semantics.Constitutional.DirectElection.detained_outside_scope_iff"
+  },
+  {
+    "law_id": "cn_02_008",
+    "article": "body",
+    "module": "CnLaw.Semantics.Constitutional.Election.DirectElectionProvisions",
+    "theorem": "CnLaw.Semantics.Constitutional.DirectElection.candidate_list_same_order_iff"
+  },
+  {
+    "law_id": "cn_02_008",
+    "article": "body",
+    "module": "CnLaw.Semantics.Constitutional.Election.DirectElectionProvisions",
+    "theorem": "CnLaw.Semantics.Constitutional.DirectElection.candidate_order_divergence"
+  },
+  {
+    "law_id": "cn_02_008",
+    "article": "body",
+    "module": "CnLaw.Semantics.Constitutional.Election.DirectElectionProvisions",
+    "theorem": "CnLaw.Semantics.Constitutional.DirectElection.ordered_by_votes_desc_iff"
   }
 ]
