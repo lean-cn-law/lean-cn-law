@@ -12,7 +12,8 @@ import CnLaw.Kernel.Organization
 - 第 2 条第 1 款：本法所称可再生能源，是指风能、太阳能、水能、生物质能、地热能、海洋能等非化石能源。
 - 第 2 条第 2 款：水力发电对本法的适用，由国务院能源主管部门规定，报国务院批准。
 - 第 2 条第 3 款：通过低效率炉灶直接燃烧方式利用秸秆、薪柴、粪便等，不适用本法。
-- 第 32 条：生物质能、可再生能源独立电力系统、能源作物、生物液体燃料的定义。
+- 第 32 条：生物质能、可再生能源独立电力系统、能源作物、生物液体燃料的定义；引文按
+  协调者依据 MCP 更新的官方现行文本逐字补齐（一）至（四）项编号，分别绑定各定义模型。
 
 跨法对照引用《中华人民共和国能源法》（`cn_07_024`，2025-01-01 施行）第 75 条
 第 1 款的定义表述，仅作术语作用域对照辅助法源，不改写《可再生能源法》引文。
@@ -154,7 +155,23 @@ theorem appliesToBiomass_iff (termMatch : Bool) (low : FactStatus) :
 
 @[legal_source] def art32 : LawSource.SourceText where
   provision := ⟨.registered "cn_07_014", "2010-04-01", ArticleId.ordinary 32, "1"⟩
-  quotation := "本法中下列用语的含义：\n生物质能，是指利用自然界的植物、粪便以及城乡有机废物转化成的能源。\n可再生能源独立电力系统，是指不与电网连接的单独运行的可再生能源电力系统。\n能源作物，是指经专门种植，用以提供能源原料的草本和木本植物。\n生物液体燃料，是指利用生物质资源生产的甲醇、乙醇和生物柴油等液体燃料。"
+  quotation := "本法中下列用语的含义："
+
+@[legal_source] def art32p1_1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_07_014", "2010-04-01", ArticleId.ordinary 32, "1.1"⟩
+  quotation := "（一）生物质能，是指利用自然界的植物、粪便以及城乡有机废物转化成的能源。"
+
+@[legal_source] def art32p1_2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_07_014", "2010-04-01", ArticleId.ordinary 32, "1.2"⟩
+  quotation := "（二）可再生能源独立电力系统，是指不与电网连接的单独运行的可再生能源电力系统。"
+
+@[legal_source] def art32p1_3 : LawSource.SourceText where
+  provision := ⟨.registered "cn_07_014", "2010-04-01", ArticleId.ordinary 32, "1.3"⟩
+  quotation := "（三）能源作物，是指经专门种植，用以提供能源原料的草本和木本植物。"
+
+@[legal_source] def art32p1_4 : LawSource.SourceText where
+  provision := ⟨.registered "cn_07_014", "2010-04-01", ArticleId.ordinary 32, "1.4"⟩
+  quotation := "（四）生物液体燃料，是指利用生物质资源生产的甲醇、乙醇和生物柴油等液体燃料。"
 
 /-- 生物质能外延核验要素：植物、粪便、城乡有机废物及转化过程类型。 -/
 @[legal_model] structure BiomassFacts where
@@ -174,9 +191,10 @@ theorem appliesToBiomass_iff (termMatch : Bool) (low : FactStatus) :
 
 @[legal_model] def biomassDefinitionModel :
     LegalModel (BiomassFacts → Bool) :=
-  ⟨{ source := art32
+  ⟨{ source := art32p1_1
+     supporting := [⟨art32, .relatedProvision, "第 32 条引言统领第（一）至（四）项定义。"⟩]
      methods := [.literal]
-     conclusion := "第 32 条将生物质能界定为利用自然界的植物、粪便以及城乡有机废物转化成的能源。"
+     conclusion := "第 32 条第（一）项将生物质能界定为利用自然界的植物、粪便以及城乡有机废物转化成的能源。"
      scopeNote := "仅表示《可再生能源法》第 32 条定义文义，不判断具体转化工艺及是否属于粪便的个案分类。"
      externalFacts := ["生物质原料是否源于植物、粪便或城乡有机废物。"] },
    biomassLawDefinition⟩
@@ -187,7 +205,7 @@ theorem appliesToBiomass_iff (termMatch : Bool) (low : FactStatus) :
      methods := [.literal]
      conclusion := "《能源法》第 75 条第 1 款将生物质能界定为利用自然界的植物和城乡有机废物通过生物、化学或者物理过程转化成的能源。"
      scopeNote := "仅表示《能源法》第 75 条第 1 款定义文义，用于跨法术语作用域对照。"
-     supporting := [⟨art32, .relatedProvision, "《可再生能源法》第 32 条另列粪便并规定转化成的能源。"⟩]
+     supporting := [⟨art32p1_1, .relatedProvision, "《可再生能源法》第 32 条第（一）项另列粪便并规定转化成的能源。"⟩]
      externalFacts := ["原料是否源于植物或城乡有机废物，以及是否通过生物、化学或者物理过程转化。"] },
    energyLawBiomassDefinition⟩
 
@@ -202,10 +220,10 @@ theorem appliesToBiomass_iff (termMatch : Bool) (low : FactStatus) :
 
 @[legal_model] def independentSystemModel :
     LegalModel (IndependentSystemFacts → Bool) :=
-  ⟨{ source := art32
+  ⟨{ source := art32p1_2
      methods := [.literal]
-     conclusion := "可再生能源独立电力系统须同时不与电网连接、单独运行且属于可再生能源电力系统。"
-     scopeNote := "仅核对第 32 条定义三要件，不判断具体项目是否并网或运行许可。"
+     conclusion := "第 32 条第（二）项：可再生能源独立电力系统须同时不与电网连接、单独运行且属于可再生能源电力系统。"
+     scopeNote := "仅核对第 32 条第（二）项定义三要件，不判断具体项目是否并网或运行许可。"
      externalFacts := ["是否不与电网连接、是否单独运行、是否属于可再生能源电力系统。"] },
    independentSystemDefinition⟩
 
@@ -219,10 +237,10 @@ theorem appliesToBiomass_iff (termMatch : Bool) (low : FactStatus) :
   f.speciallyPlanted && f.energyFeedstock && f.herbaceousOrWoody
 
 @[legal_model] def energyCropModel : LegalModel (EnergyCropFacts → Bool) :=
-  ⟨{ source := art32
+  ⟨{ source := art32p1_3
      methods := [.literal]
-     conclusion := "能源作物须经专门种植、用以提供能源原料且属于草本或木本植物。"
-     scopeNote := "仅核对第 32 条定义三要件，不判断具体作物品种。"
+     conclusion := "第 32 条第（三）项：能源作物须经专门种植、用以提供能源原料且属于草本或木本植物。"
+     scopeNote := "仅核对第 32 条第（三）项定义三要件，不判断具体作物品种。"
      externalFacts := ["是否专门种植、是否用于提供能源原料、是否属于草本或木本植物。"] },
    energyCropDefinition⟩
 
@@ -236,10 +254,10 @@ theorem appliesToBiomass_iff (termMatch : Bool) (low : FactStatus) :
   f.fromBiomassResources && (f.listedLiquid || f.otherLiquidFuel)
 
 @[legal_model] def bioLiquidModel : LegalModel (BioLiquidFacts → Bool) :=
-  ⟨{ source := art32
+  ⟨{ source := art32p1_4
      methods := [.literal]
-     conclusion := "生物液体燃料须利用生物质资源生产，并列甲醇、乙醇和生物柴油等液体燃料。"
-     scopeNote := "仅核对第 32 条定义列明来源与液体燃料范围，不判断产品质量标准。"
+     conclusion := "第 32 条第（四）项：生物液体燃料须利用生物质资源生产，并列甲醇、乙醇和生物柴油等液体燃料。"
+     scopeNote := "仅核对第 32 条第（四）项定义列明来源与液体燃料范围，不判断产品质量标准。"
      externalFacts := ["是否利用生物质资源生产、是否属于甲醇乙醇生物柴油或其他液体燃料。"] },
    bioLiquidDefinition⟩
 
@@ -384,7 +402,7 @@ theorem biomass_cross_law_not_equivalent :
 
 @[legal_model] def biomassCandidatesModel :
     LegalModel (Unit → List (Interpretation.Candidate BiomassFacts)) :=
-  ⟨{ source := art32
+  ⟨{ source := art32p1_1
      methods := [.literal, .systematic]
      supporting := [⟨energyLawBiomass, .relatedProvision, "《能源法》第 75 条第 1 款的不同表述，仅作作用域对照。"⟩]
      conclusion := "并列《可再生能源法》与《能源法》各自作用域下的生物质能识别候选，两法定义不自动统一。"
