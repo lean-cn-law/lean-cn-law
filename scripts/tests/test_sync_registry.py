@@ -410,7 +410,10 @@ end Outer
                              ("en", sync_registry.render_readme_summary_en)):
             row = next(line for line in render(metrics).splitlines() if "NormVerify" in line)
             self.assertIn("`█░░░░░░░░░` **0.22%**", row)
-            self.assertIn("**51 / 23,249**", row)
+            self.assertIn("51 / 23,249", row)
+            self.assertNotIn("fixture1", row)
+            self.assertNotIn("96", row)
+            self.assertIn("不表示全部语法成分" if lang == "zh" else "does not confirm every grammatical component", row)
         for lang, pending in (("zh", "待核验"), ("en", "Pending")):
             self.assertEqual(sync_registry.normverify_article_progress({}, lang), f"**{pending}**")
             self.assertEqual(sync_registry.normverify_article_progress(
@@ -484,15 +487,13 @@ end Outer
             self.assertIn(f"{len(unique)} / 300", text)
             self.assertIn(f"{len(unique) / 300:.1%}", text)
             self.assertNotIn(f"{metrics['numbered_articles']:,}", text)
-            self.assertIn(f"{metrics['audited_theorems']:,}", text)
+        # Public coverage summaries stay concise; audit detail remains in STATUS.
+        self.assertIn(f"{metrics['audited_theorems']:,}", sync_registry.render_status_table_zh(metrics))
+        self.assertIn(f"{metrics['audited_theorems']:,}", sync_registry.render_status_table_en(metrics))
         for text in (zh_block, zh_portal):
-            self.assertIn(f"{metrics['distinct_ji_count']} 件司法解释", text)
-            self.assertIn(f"{metrics['distinct_admin_reg_count']} 部行政法规", text)
-            self.assertIn(f"{metrics['distinct_dept_local_count']} 件部门规章与地方细则", text)
+            self.assertIn("不表示全法完成", text)
         for text in (en_block, en_portal):
-            self.assertIn(f"{metrics['distinct_ji_count']} judicial interpretations", text)
-            self.assertIn(f"{metrics['distinct_admin_reg_count']} administrative regulations", text)
-            self.assertIn(f"{metrics['distinct_dept_local_count']} departmental and local rules", text)
+            self.assertIn("does not mean a whole law is modeled", text)
 
     def test_optional_national_json_fallbacks(self) -> None:
         base = sync_registry.collect_live_metrics(ROOT)

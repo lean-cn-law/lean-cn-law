@@ -736,14 +736,14 @@ def normverify_article_progress(metrics: dict, lang: str) -> str:
 def normverify_article_detail(metrics: dict, lang: str) -> str:
     result = metrics.get("normverify_article_coverage")
     if not result:
-        return ("待首次完整核验；仅计原文映射与已选结构化投影完整覆盖的编号条文。" if lang == "zh" else
-                "Awaiting the first full run; count only numbered articles with complete text mapping and selected structured projections.")
-    n,t,rev,observed = (result[k] for k in ("covered","total","revision","observedConclusions"))
+        return ("待核验；仅计原文映射与纳入核验的 Norm 对照均通过的条文。" if lang == "zh" else
+                "Pending; counts articles passing source mapping and selected Norm comparisons.")
+    n,t = result["covered"],result["total"]
     if lang == "zh":
-        return (f"上次机器核验快照 {rev[:8]}：**{n:,} / {t:,}** 条原文映射与已选结构化投影完整覆盖，"
-                f"已检查 {observed:,} 个条文/版别组；部分或证据不足不计，不代表全部法律判断已核验。")
-    return (f"Last machine verification snapshot {rev[:8]}: **{n:,} / {t:,}** numbered articles "
-            f"with complete text mapping and selected structured projections; {observed:,} article/edition groups examined; partial or uncertain excluded. This does not verify every legal judgment.")
+        return (f"**{n:,} / {t:,} 条**的原文映射与纳入核验的 Norm 对照均通过；待核不计，"
+                "不表示全部语法成分或法律含义已确认。")
+    return (f"**{n:,} / {t:,}** articles pass source mapping and selected Norm comparisons; "
+            "pending excluded. This does not confirm every grammatical component or legal meaning.")
 
 
 def collect_live_metrics(root: Path = ROOT) -> dict[str, Any]:
@@ -1200,21 +1200,14 @@ def _public_ledger_metrics(m: dict[str, Any]) -> dict[str, Any]:
 
 
 def semantic_detail(p: dict[str, Any], *, lang: str, markdown: bool = False) -> str:
-    """One law can have many proofs. This measures reach across laws only."""
+    """Reach across laws, distinct from per-article verification."""
     tally = f"{p['deep_laws']} / {p['deep_total']}"
     if markdown:
         tally = f"**{tally}**"
     if lang == "zh":
-        return (
-            f"{tally} 部全国性法律已有至少一个专题的规则模型和数学证明。每部法律只计一次，逐条完成度另计。"
-            f"核心库还收录了 {p['distinct_ji_count']} 件司法解释、{p['distinct_admin_reg_count']} 部行政法规和"
-            f" {p['distinct_dept_local_count']} 件部门规章与地方细则。核心库共有 {p['audited_theorems']:,} 项公开的 Lean 证明。"
-        )
-    return (
-        f"{tally} national laws have a model and proof for at least one topic. Each law counts once, regardless of how many articles are modeled. "
-        f"The core library also includes {p['distinct_ji_count']} judicial interpretations, {p['distinct_admin_reg_count']} administrative regulations "
-        f"and {p['distinct_dept_local_count']} departmental and local rules. It contains {p['audited_theorems']:,} public Lean proofs in total."
-    )
+        return f"{tally} 部全国性法律已有至少一个专题模型与证明；同法只计一次，不表示全法完成。"
+    return (f"{tally} national laws have at least one topic modeled with proofs. "
+            "Each law counts once. This does not mean a whole law is modeled.")
 
 
 def render_readme_summary_zh(m: dict[str, Any]) -> str:
@@ -1256,7 +1249,7 @@ def render_readme_summary_zh(m: dict[str, Any]) -> str:
         "|---|---|---|",
         f"| **全国 {p['live_laws']} 部法律基础形式化** | {baseline_bar} | {baseline_detail} |",
         f"| **深度语义建模（Lean 4）** | {deep_bar} | {deep_detail} |",
-        f"| **NormVerify 条文覆盖率** | {normverify_article_progress(m,'zh')} | {normverify_article_detail(m,'zh')} |",
+        f"| **已通过对照的条文（NormVerify）** | {normverify_article_progress(m,'zh')} | {normverify_article_detail(m,'zh')} |",
         f"| **法律漏洞发现与人工复核** | {review_bar} | {review_detail} |",
     ]
     return "\n".join(rows)
@@ -1302,7 +1295,7 @@ def render_readme_summary_en(m: dict[str, Any]) -> str:
         "|---|---|---|",
         f"| **{p['live_laws']} National Laws: Baseline Formalization** | {baseline_bar} | {baseline_detail} |",
         f"| **Topic-level Semantic Modeling (Lean 4)** | {deep_bar} | {deep_detail} |",
-        f"| **NormVerify Article Coverage** | {normverify_article_progress(m,'en')} | {normverify_article_detail(m,'en')} |",
+        f"| **Article Comparisons (NormVerify)** | {normverify_article_progress(m,'en')} | {normverify_article_detail(m,'en')} |",
         f"| **Defect Discovery & Human Legal Review** | {review_bar} | {review_detail} |",
     ]
     return "\n".join(rows)
@@ -1422,7 +1415,7 @@ def render_portal_progress_html(m: dict[str, Any], *, lang: str) -> str:
 
     snapshot = m.get("normverify_article_coverage")
     width = 100 * snapshot["covered"] / snapshot["total"] if snapshot and snapshot["total"] else 0.0
-    rows.insert(2,("NormVerify 条文覆盖率" if lang == "zh" else "NormVerify Article Coverage",
+    rows.insert(2,("已通过对照的条文（NormVerify）" if lang == "zh" else "Article Comparisons (NormVerify)",
                    normverify_article_rate(m,lang),width,"is-teal",
                    normverify_article_detail(m,lang).replace("**","")))
 
