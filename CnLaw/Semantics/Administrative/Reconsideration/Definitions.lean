@@ -23,6 +23,10 @@ import CnLaw.Kernel.Organization
 - 第2条第2款“包括”是否仅为封闭列举，或可扩张至受委托组织及其他行使
   公共职能的组织，存在两项并列候选解释；均标 `unverified`，不进入现行
   规则集，不擅自认定立法瑕疵、解释空白或有意留白。
+- 第2条将条文字面命中与法律适用分列：字面定义不把受委托组织纳入，但仅
+  受委托组织作出行为时，适用层面依第19条第3款指向委托机关，具体归属尚
+  待核定的部分保留为 `undetermined`，不以字面否定直接作确定性否定；
+  第19条字段仅记载触发与中间事实，不等同于承继后的最终归属。
 - 本任务文本未提供《中华人民共和国行政诉讼法》第2条第2款原文，本文件不
   伪造跨法引文或直接判定两法定义是否分歧，跨法适用边界留待法学复核。
 -/
@@ -54,19 +58,32 @@ open CnLaw CnLaw.Organization
   provision := ⟨.registered "cn_04_036", "2024-01-01", 19, "4"⟩
   quotation := "作出行政行为的行政机关被撤销或者职权变更的，继续行使其职权的行政机关是被申请人。"
 
-/-- 作出行为的组织类型与授权依据。受委托组织事实单列，供候选解释比较，
-不预先并入第2条第2款的字面定义。 -/
+/-- 作出行为的组织类型与授权依据（均为触发事实）。受委托组织事实单列，
+供候选解释比较，不预先并入第2条第2款的字面定义。 -/
 @[legal_model] structure ActFacts where
   byAdministrativeOrgan : FactStatus
   byAuthorizedOrganization : FactStatus
   authorizationInLawRegulationRule : FactStatus
   byEntrustedOrganization : FactStatus
 
-/-- 第2条第2款字面定义：行政机关的行为，或者法律、法规、规章授权组织
-在具备授权依据时的行为。 -/
-@[legal_model] def administrativeAct2 (a : ActFacts) : FactStatus :=
+/-- 第2条第2款字面命中：行政机关的行为，或者法律、法规、规章授权组织
+在具备授权依据时的行为；不含受委托组织。 -/
+@[legal_model] def administrativeAct2Literal (a : ActFacts) : FactStatus :=
   a.byAdministrativeOrgan.or
     (a.byAuthorizedOrganization.and a.authorizationInLawRegulationRule)
+
+/-- 第2条适用层面的行政行为判断。字面命中直接成立；字面未命中而存在受委托
+组织作出行为时，依第19条第3款可能归属委托机关，具体归属未核定前保留
+`undetermined`，不直接作否定。 -/
+@[legal_model] def administrativeAct2 (a : ActFacts) : FactStatus :=
+  match administrativeAct2Literal a with
+  | .established => .established
+  | .negated =>
+      match a.byEntrustedOrganization with
+      | .established => .undetermined
+      | .undetermined => .undetermined
+      | .negated => .negated
+  | .undetermined => .undetermined
 
 /-- 第2条第1款适用范围事实。 -/
 @[legal_model] structure ScopeFacts where
@@ -81,21 +98,21 @@ open CnLaw CnLaw.Organization
     s.rightsInfringementBelief, s.applicationFiled, s.handledByReconsiderationOrgan]
 
 @[legal_model] def art2Model :
-    LegalModel (ScopeFacts → FactStatus × FactStatus) :=
+    LegalModel (ScopeFacts → FactStatus × FactStatus × FactStatus) :=
   LegalModel.mk
     { source := art2p1
       methods := [.literal, .systematic]
       supporting := [⟨art2p2, .relatedProvision, "第2款将法律、法规、规章授权的组织的行为纳入前款所称行政行为。"⟩]
-      conclusion := "第1款要求申请人、行政行为、认为侵权、提出申请及复议机关办理五项；第2款将法律、法规、规章授权组织的行为纳入行政行为。"
-      scopeNote := "仅核对本法适用条件与行为外延，不判断个案是否实际侵权、是否符合其他受理条件或复议决定结果。"
+      conclusion := "依次输出第2条第2款字面命中、适用层面行政行为判断及第1款五项适用条件；仅受委托组织作出行为时，字面未命中但适用层面保留未定，不以封闭列举直接否定。"
+      scopeNote := "仅核对本法适用条件与行为外延的字面结构及适用状态，不判断个案是否实际侵权、是否符合其他受理条件或复议决定结果；受委托情形与第19条第3款的最终归属留待法学复核。"
       externalFacts := ["申请人资格、认为合法权益受侵犯、提出申请、复议机关办理，以及行为主体与授权依据。"] }
-    (fun s => (administrativeAct2 s.act, scope2 s))
+    (fun s => (administrativeAct2Literal s.act, administrativeAct2 s.act, scope2 s))
 
 /-- 防误报；不作为缺陷入库；待法学复核。
-第2条第2款行政行为外延须具备行政机关行为，或授权组织行为加法律、法规、
-规章授权依据。 -/
-theorem administrativeAct2_iff (a : ActFacts) :
-    administrativeAct2 a = .established ↔
+第2条第2款字面命中须具备行政机关行为，或授权组织行为加法律、法规、规章
+授权依据；受委托组织不在字面列举内。 -/
+theorem administrativeAct2Literal_iff (a : ActFacts) :
+    administrativeAct2Literal a = .established ↔
       a.byAdministrativeOrgan = .established ∨
         (a.byAuthorizedOrganization = .established ∧
           a.authorizationInLawRegulationRule = .established) := by
@@ -103,10 +120,28 @@ theorem administrativeAct2_iff (a : ActFacts) :
       x.or y = .established ↔ x = .established ∨ y = .established := by
     intro x y
     cases x <;> cases y <;> decide
-  simp [administrativeAct2, hOr, FactStatus.and_eq_established_iff]
+  simp [administrativeAct2Literal, hOr, FactStatus.and_eq_established_iff]
 
 /-- 防误报；不作为缺陷入库；待法学复核。
-本法适用须同时满足五项要件；“认为侵权”保留为外部事实，不推定实际侵权。 -/
+第2条适用层面行政行为判断成立仍须字面命中；仅受委托组织行为不为成立，
+依第19条可能归属委托机关的部分保留未定而非直接否定。 -/
+theorem administrativeAct2_iff (a : ActFacts) :
+    administrativeAct2 a = .established ↔
+      a.byAdministrativeOrgan = .established ∨
+        (a.byAuthorizedOrganization = .established ∧
+          a.authorizationInLawRegulationRule = .established) := by
+  rw [show (a.byAdministrativeOrgan = .established ∨
+        (a.byAuthorizedOrganization = .established ∧
+          a.authorizationInLawRegulationRule = .established)) ↔
+      administrativeAct2Literal a = .established
+        from (administrativeAct2Literal_iff a).symm]
+  unfold administrativeAct2
+  cases hlit : administrativeAct2Literal a <;> simp
+  all_goals cases a.byEntrustedOrganization <;> simp
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+本法适用须同时满足五项要件；“认为侵权”保留为外部事实，不推定实际侵权。
+本定理刻画字面分支；受委托组织情形在适用层面保留未定。 -/
 theorem scope2_iff (s : ScopeFacts) :
     scope2 s = .established ↔
       s.applicantQualified = .established ∧
@@ -116,7 +151,8 @@ theorem scope2_iff (s : ScopeFacts) :
       s.handledByReconsiderationOrgan = .established := by
   simp [scope2, FactStatus.all, FactStatus.and_eq_established_iff]
 
-/-- 第19条被申请人确定事实。 -/
+/-- 第19条被申请人确定事实。以下字段均为触发或中间事实，不表示机关撤销、
+职权变更后的最终归属。 -/
 @[legal_model] structure RespondentFacts where
   reviewRequested : FactStatus
   madeByAdministrativeOrgan : FactStatus
@@ -125,9 +161,12 @@ theorem scope2_iff (s : ScopeFacts) :
   madeByEntrustedOrganization : FactStatus
   entrustingOrganExists : FactStatus
   madeJointlyByName : FactStatus
+  /-- 触发事实：原机关被撤销或职权变更，非最终归属结论。 -/
   organAbolishedOrChanged : FactStatus
+  /-- 触发事实：另一机关继续行使职权，非最终被申请人认定。 -/
   successorExercisesFunction : FactStatus
 
+/-- 第19条各款被申请人确定的输出字段，表示规则适用的最终归属类别。 -/
 @[legal_model] structure RespondentOutcome where
   administrativeOrganRespondent : FactStatus
   authorizedOrganizationRespondent : FactStatus
@@ -153,8 +192,8 @@ theorem scope2_iff (s : ScopeFacts) :
       supporting := [⟨art19p2, .relatedProvision, "两个以上行政机关共同名义作出同一行政行为的，共同作出机关为被申请人。"⟩,
         ⟨art19p3, .relatedProvision, "行政机关委托的组织作出行政行为的，委托的行政机关是被申请人。"⟩,
         ⟨art19p4, .relatedProvision, "作出行为的机关被撤销或职权变更的，继续行使其职权的机关是被申请人。"⟩]
-      conclusion := "原则由作出行政行为的行政机关或法定授权组织为被申请人；共同作出、受委托组织及机关撤销变更分别按第2至4款确定。"
-      scopeNote := "仅核对被申请人确定规则的触发结构，不判断机关具体身份、职权承继依据或个案复议请求。"
+      conclusion := "原则由作出行政行为的行政机关或法定授权组织为被申请人；共同作出、受委托组织及机关撤销变更分别按第2至4款确定。字段仅作触发与中间事实，输出字段才表示最终归属。"
+      scopeNote := "仅核对被申请人确定规则的触发结构，不判断机关具体身份、职权承继依据或个案复议请求；实施条例第20–22条对授权、共同及未授权情形的细化区分留待法学复核。"
       externalFacts := ["复议申请、作出行为主体类型、授权或委托关系、是否共同名义、机关撤销变更及职权承接事实。"] }
     respondent19
 
@@ -180,7 +219,7 @@ theorem authorized_respondent_iff (r : RespondentFacts) :
 /-- 候选扩张解释的行政行为外延：在字面定义之外把受委托组织的行为也纳入。 -/
 @[legal_auxiliary "候选解释比较谓词，不进入现行规则集"]
 def openAct2 (a : ActFacts) : FactStatus :=
-  (administrativeAct2 a).or a.byEntrustedOrganization
+  (administrativeAct2Literal a).or a.byEntrustedOrganization
 
 @[legal_auxiliary "合成比较用例：仅有受委托组织作出行为，无行政机关或授权组织行为"]
 def entrustedOnlyCase : ActFacts :=
@@ -201,7 +240,7 @@ def entrustedOnlyDomain (a : ActFacts) : Prop :=
              scopeNote := "按“包括法律、法规、规章授权的组织”作相对封闭外延理解；待法学复核。" }
   status := .unverified
   applies := fun _ => True
-  holds := fun a => administrativeAct2 a = .established
+  holds := fun a => administrativeAct2Literal a = .established
 
 @[legal_model] def openScopeCandidate : Interpretation.Candidate ActFacts where
   id := "reconsideration-art2-open-public-function"
@@ -243,7 +282,30 @@ theorem art2Candidates_disagree_and_pending :
   · change openAct2 entrustedOnlyCase = .established
     decide
   · intro h
-    change administrativeAct2 entrustedOnlyCase = .established at h
+    change administrativeAct2Literal entrustedOnlyCase = .established at h
     exact absurd h (by decide)
+
+@[legal_auxiliary "合成比较用例：仅受委托组织作出行为，其余四项适用范围事实成立"]
+def entrustedScopeCase : ScopeFacts :=
+  { applicantQualified := .established, rightsInfringementBelief := .established,
+    applicationFiled := .established, handledByReconsiderationOrgan := .established,
+    act := entrustedOnlyCase }
+
+@[legal_auxiliary "合成比较用例：受委托组织作出行为且委托机关存在"]
+def entrustedRespondentCase : RespondentFacts :=
+  { reviewRequested := .established, madeByAdministrativeOrgan := .negated,
+    madeByAuthorizedOrganization := .negated, authorizationInLawRegulationRule := .negated,
+    madeByEntrustedOrganization := .established, entrustingOrganExists := .established,
+    madeJointlyByName := .negated, organAbolishedOrChanged := .negated,
+    successorExercisesFunction := .negated }
+
+/-- 防误报；不作为缺陷入库；待法学复核。
+仅受委托组织作出行为时，第2条第2款字面未命中但适用层面及本法适用范围
+均保留未定，不以封闭列举直接否定；同时第19条第3款将委托机关确定为被申请人。 -/
+theorem entrustedOnly_art2_pending_and_art19_respondent :
+    art2Model.expected entrustedScopeCase =
+      (.negated, .undetermined, .undetermined) ∧
+    (respondent19 entrustedRespondentCase).entrustingAdministrativeOrganRespondent = .established := by
+  decide
 
 end CnLaw.Semantics.ReconsiderationDefinitions
