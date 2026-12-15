@@ -34,5 +34,11 @@
     "article": "29",
     "module": "CnLaw.Semantics.Economic.HainanFreeTradePort.TradeAndCustomsTax",
     "theorem": "CnLaw.Semantics.Economic.HainanFreeTradePort.TradeAndCustomsTax.importedMaterials_tariffExempt_iff"
+  },
+  {
+    "law_id": "cn_05_062",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.HainanFreeTradePort.TradeAndCustomsTax",
+    "theorem": "CnLaw.Semantics.Economic.HainanFreeTradePort.TradeAndCustomsTax.meetsValueAddedRatio_none_iff"
   }
 ]

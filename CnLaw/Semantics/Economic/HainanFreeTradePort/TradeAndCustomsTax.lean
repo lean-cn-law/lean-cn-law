@@ -16,7 +16,7 @@ import CnLaw.Semantics.Shared.ActionVocabulary
   6. 第29条第1—3款：“二线”货物进出税收（含鼓励类产业企业加工增值免征关税的精确整数判定、内地入港退还增值税与消费税、离岛旅客免税物品封关前后制度切换）。
 
 ## 共用计算口径与模型边界
-- 加工增值比例采用整数“分”（`Nat`）与正分母交叉相乘精确判定，杜绝浮点近似；含进口料件但料件总价为 `0` 或比例分母为 `0` 时，按 fail-closed 返回 `none`，不静默视为满足或免税。
+- 加工增值比例采用整数“分”（`Nat`）与正分母交叉相乘精确判定。仅鼓励类产业企业生产的含进口料件货物需计算比例，料件总价或门槛分母为零时该分支返回 `none`。
 - 第29条第1款法律原文仅写“加工增值达到一定比例”而未设定具体数值；本模型将法定比例参数化为 `thresholdNum / thresholdDen`，并在回归样例中对照配套规范（财关税〔2025〕12号、海关总署公告2025年第158号）的 30% 门槛与临界值。
 - 第29条第1款但书仅明文规定“免征关税”，未免除进口环节增值税与消费税，本模型以 `tariffExemptOnly` 显性区分，不静默扩大免税范围。
 - 本模型仅刻画法律条文的规范结构与边界条件；具体商品是否列入各类清单、企业是否属鼓励类产业、封关运作具体日期与个案价格核定均属需外部核定的事实。
@@ -593,7 +593,7 @@ attribute [legal_auxiliary "封关前不满足离岛旅客购买免税物品并�
   materialCostFen : Nat
   /-- 法定或配套规范确定的加工增值比例门槛分子（如 30 表示 30%）。 -/
   thresholdNum : Nat
-  /-- 加工增值比例门槛分母（如 100；为 0 时触发 fail-closed 返回 `none`）。 -/
+  /-- 加工增值比例门槛分母（如 100）。需计算比例时，分母为 0 则返回 `none`。 -/
   thresholdDen : Nat
   deriving DecidableEq, Repr
 
@@ -649,14 +649,15 @@ attribute [legal_auxiliary "封关前不满足离岛旅客购买免税物品并�
     distinctValues := by decide
     complete := by decide }
 
-/-- 精确整数判断加工增值比例是否达到或超过 `thresholdNum / thresholdDen`（交叉相乘，无浮点误差）。 -/
+/-- 料件总价或门槛分母为零时比例无定义，返回 `none`。否则以整数交叉相乘判断是否达标。 -/
 @[legal_model] def meetsValueAddedRatio (salePriceFen materialCostFen thresholdNum thresholdDen : Nat) :
-    Bool :=
-  decide (materialCostFen ≤ salePriceFen ∧
-    (salePriceFen - materialCostFen) * thresholdDen ≥ materialCostFen * thresholdNum)
+    Option Bool :=
+  if materialCostFen = 0 ∨ thresholdDen = 0 then none
+  else some (decide (materialCostFen ≤ salePriceFen ∧
+    (salePriceFen - materialCostFen) * thresholdDen ≥ materialCostFen * thresholdNum))
 
 /-- 第29条第1款货物由海南自由贸易港进入内地的税收判定（含 fail-closed 异常输入拦截）。
-- 当 `containsImportedMaterials = true` 且（`materialCostFen = 0` 或 `thresholdDen = 0`）时返回 `none`，拒绝在分母缺失时静默作免税或征税判定。
+- 仅鼓励类产业企业生产的含进口料件货物需计算比例，料件总价或门槛分母为零时该分支返回 `none`。
 - 当 `producedByEncouragedEnterprise = false` 时，即使满足加工增值条件亦不适用免征关税但书。 -/
 @[legal_model] def secondLineGoodsTax (x : SecondLineGoodsTaxInput) :
     Option SecondLineGoodsTaxOutcome :=
@@ -664,22 +665,19 @@ attribute [legal_auxiliary "封关前不满足离岛旅客购买免税物品并�
     some .taxedAsImport
   else if !x.containsImportedMaterials then
     some .tariffExemptOnly
-  else if x.materialCostFen == 0 || x.thresholdDen == 0 then
-    none
-  else if meetsValueAddedRatio x.domesticSalePriceFen x.materialCostFen x.thresholdNum x.thresholdDen then
-    some .tariffExemptOnly
   else
-    some .taxedAsImport
+    (meetsValueAddedRatio x.domesticSalePriceFen x.materialCostFen x.thresholdNum x.thresholdDen).map
+      fun meets => if meets then .tariffExemptOnly else .taxedAsImport
 
 @[legal_model] def secondLineGoodsTaxModel :
     LegalModel (SecondLineGoodsTaxInput → Option SecondLineGoodsTaxOutcome) :=
   ⟨{ source := srcArt29p1
      methods := [.literal]
-     conclusion := "鼓励类产业企业生产的货物由自贸港进入内地，不含进口料件或含进口料件加工增值达到规定比例的免征关税；非鼓励类产业企业或未达比例的按进口征税；含进口料件但料件总价或比例分母为零时返回未定（none）。"
+     conclusion := "货物由自贸港进入内地，非鼓励类产业企业生产的按进口征税。鼓励类产业企业生产的不含进口料件货物免征关税；含进口料件的，料件总价或门槛分母为零时返回未定（none），否则加工增值达标免征关税，未达标按进口征税。"
      scopeNote := "法律原文未固定加工增值比例具体数值，模型将其参数化；仅判定关税免征，不自动免除进口环节增值税和消费税。"
      assumptions :=
        ["金额以人民币整数分（Nat）计，增值比例采用交叉相乘精确判定。",
-        "含进口料件但料件总价为0或比例分母为0视为缺失必要核算数据，fail-closed 返回 none。"]
+        "先判断企业资格，仅鼓励类产业企业生产的含进口料件货物需核算比例。料件总价或门槛分母为零时无法核算，返回 none。"]
      externalFacts :=
        ["待核定生产企业是否属于海南自由贸易港鼓励类产业企业。",
         "待核定加工增值比例门槛（配套规范现行规定为30%）及具体内销价格、料件计价口径（含海南自产货物扣除规则）。"] },
@@ -736,9 +734,7 @@ theorem importedMaterials_zeroDenominator_none (x : SecondLineGoodsTaxInput)
     (hImp : x.containsImportedMaterials = true)
     (hZero : x.materialCostFen = 0 ∨ x.thresholdDen = 0) :
     secondLineGoodsTax x = none := by
-  rcases hZero with hc | hd
-  · simp [secondLineGoodsTax, hEnt, hImp, hc]
-  · simp [secondLineGoodsTax, hEnt, hImp, hd]
+  simp [secondLineGoodsTax, hEnt, hImp, meetsValueAddedRatio, hZero]
 
 /-- 第29条第1款加工增值免关税充要定理（在鼓励类企业、含进口料件且分母非零域内）：
 免征关税当且仅当内销价格不低于料件总价且精确交叉相乘满足 `(sale - cost) * den ≥ cost * num`。 -/
@@ -809,6 +805,12 @@ theorem exact_threshold_distinguishes_ge_from_gt
         thresholdDen := den } rfl rfl hc hd).mpr ⟨hGe, Nat.le_of_eq hExact.symm⟩
   · omega
 
+/-- 第29条第1款：比例判定无定义当且仅当料件总价或门槛分母为零。 -/
+theorem meetsValueAddedRatio_none_iff (sale cost num den : Nat) :
+    meetsValueAddedRatio sale cost num den = none ↔ cost = 0 ∨ den = 0 := by
+  unfold meetsValueAddedRatio
+  split <;> simp_all
+
 /-- 第29条第3款全称定理：封关前离岛免税成立当且仅当同时满足离岛旅客与提货离岛两要件；封关后一律转由配套办法调整。 -/
 theorem offshoreDutyFree_stage_and_conditions (stage : ClosureStage) (t p : Bool) :
     (stage = .beforeClosureAndSimplification →
@@ -850,7 +852,7 @@ example : firstLineImportTax .afterClosureAndSimplification false false = .exemp
     firstLineImportTax .beforeClosureAndSimplification false true = .preClosurePartialThreeTaxExempt ∧
     firstLineExportTax true = .levyExportTariff := by decide
 
--- 第29条第1款：对照配套规范 30% 门槛（100.00元料件 → 130.00元恰达30%免征关税；129.99元差1分按进口征税；非鼓励类企业130.00元仍按进口征税；料件为0返回none）
+-- 第29条第1款：对照配套规范 30% 门槛（100.00元料件 → 130.00元恰达30%免征关税；129.99元差1分按进口征税；非鼓励类企业130.00元仍按进口征税；鼓励类企业含进口料件且料件总价为0返回none）
 example :
     let exact30 : SecondLineGoodsTaxInput :=
       { producedByEncouragedEnterprise := true
@@ -866,6 +868,13 @@ example :
     secondLineGoodsTax shortByOneFen = some .taxedAsImport ∧
     secondLineGoodsTax nonEncouraged = some .taxedAsImport ∧
     secondLineGoodsTax zeroCost = none := by decide
+
+-- 零分母只阻断需要核算比例的分支。
+example : meetsValueAddedRatio 1 0 30 100 = none := by decide
+example : meetsValueAddedRatio 1 1 0 0 = none := by decide
+example : secondLineGoodsTax ⟨true, true, 1, 0, 30, 100⟩ = none := by decide
+example : secondLineGoodsTax ⟨false, true, 1, 0, 30, 100⟩ = some .taxedAsImport := by decide
+example : secondLineGoodsTax ⟨true, false, 1, 0, 30, 100⟩ = some .tariffExemptOnly := by decide
 
 -- 第29条第3款：封关前离岛旅客未提货离岛不免税；封关后转由配套办法调整
 example : offshoreDutyFreeTax .beforeClosureAndSimplification true true = .exemptImportTariffVatConsumption ∧
