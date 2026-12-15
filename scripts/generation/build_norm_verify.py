@@ -1373,6 +1373,118 @@ def independently_pinned_units(source: dict, article: int, suffix: int, parsed_a
     return units
 
 
+def pinned_complete_source_descriptor(law: str, edition: str):
+    """Query existing corpus registration, without constructing a Norm snapshot.
+
+    Only an exact, unique consolidated edition is accepted. Reconstructed text
+    needs separately reported provenance and is not promoted to official text.
+    The existing complete_source_articles producer checks path and body digest.
+    """
+    matches = []
+    for manifest in sorted((ROOT / 'corpus').rglob('sources.json')):
+        entries = json.loads(manifest.read_text(encoding='utf-8'))
+        if not isinstance(entries, list):
+            continue
+        for entry in entries:
+            if isinstance(entry, dict) and (entry.get('law_id'), entry.get('edition'), entry.get('kind')) == (
+                    law, edition, 'consolidated_edition'):
+                matches.append({'law': law, 'edition': edition, 'complete_text': {
+                    'manifest': manifest.relative_to(ROOT).as_posix(), 'file': entry['file']}})
+    return matches[0] if len(matches) == 1 else None
+
+
+def raw_article_span(text: str, article: int, suffix: int):
+    """Locate the printed address in raw text with the existing provision parser.
+
+    Never search the whole file for a normalized body: another article may have
+    that exact body. This conservative boundary does not normalize raw EOLs.
+    """
+    from parsers import ARTICLE_RE, HEADING_RE, parse_article_label, article_parts
+    headings, offset = [], 0
+    for line in text.splitlines(keepends=True):
+        label = ARTICLE_RE.fullmatch(HEADING_RE.sub('', line.rstrip('\r\n').strip()))
+        if label:
+            headings.append((article_parts(parse_article_label(label['label'])), offset))
+        offset += len(line)
+    matches = [i for i, (identity, _) in enumerate(headings) if identity == (article, suffix)]
+    if len(matches) != 1:
+        return None
+    index = matches[0]
+    return headings[index][1], headings[index+1][1] if index+1 < len(headings) else len(text)
+
+
+def syntax_source_report(bindings, sources, backend, selected_modules=None):
+    """Advisory syntax over independent source, even without readable Norms.
+
+    Reuse the existing version/digest-checked source producer. Model quotations
+    supply links only, never the text to analyze. No syntax label becomes a
+    legal role or a full-article semantic verdict here.
+    """
+    from verification.check_semantics_conformance import complete_source_articles
+    from verification.syntax_analysis import text_accounting
+    selected = set(selected_modules or [b.get('module') for b in bindings])
+    mappings = text_mapping_inventory(bindings)
+    keys = {tuple(b[k] for k in ('law', 'edition', 'article', 'suffix'))
+            for b in bindings if b.get('directModel') and b.get('registration') == 'registered'
+            and b['module'] in selected}
+    articles, parsed, raw_sources, source_files = [], {}, {}, {}
+    for key in sorted(keys, key=lambda k: tuple(map(str, k))):
+        candidates = [s for s in sources.values() if source_matches(s, key[0], key[1])]
+        row = {'key': list(key), 'semanticVerdict': 'notEvaluated'}
+        source = (candidates[0] if len(candidates) == 1 and candidates[0].get('complete_text') else
+                  pinned_complete_source_descriptor(key[0], key[1]) if len(candidates) <= 1 else None)
+        if source is None:
+            articles.append({**row, 'status': 'independentSourceUnavailable'})
+            continue
+        identity = (source['law'], source['edition'])
+        if identity not in parsed:
+            parsed[identity] = complete_source_articles(source)  # validates law/version/hash
+            meta = source['complete_text']
+            manifest = ROOT / meta['manifest']
+            file = manifest.parent / meta['file']
+            raw_bytes = file.read_bytes()
+            [pinned] = [entry for entry in json.loads(manifest.read_text(encoding='utf-8'))
+                        if entry['file'] == meta['file']]
+            if hashlib.sha256(raw_bytes).hexdigest() != pinned['body_sha256']:
+                raise ValueError('Syntax source changed after independent anchor verification')
+            raw_sources[identity] = raw_bytes.decode('utf-8')
+            source_files[identity] = file.relative_to(ROOT).as_posix()
+        units = independently_pinned_units(source, key[2], key[3], parsed[identity])
+        text = units.get('0')
+        raw = raw_sources[identity]
+        span = raw_article_span(raw, key[2], key[3])
+        article_raw = raw[span[0]:span[1]] if span is not None else ''
+        if not text or span is None or article_raw.find(text) < 0 or article_raw.find(text) != article_raw.rfind(text):
+            articles.append({**row, 'status': 'sourceLayoutRequiresReview'})
+            continue
+        start = raw.index(text, span[0], span[1])
+        spans, unresolved = [], []
+        for mapping in mappings:
+            if tuple(mapping['key'][:4]) != key:
+                continue
+            path, quote = mapping['key'][4], mapping['key'][-1]
+            unit = units.get(path)
+            if (not quote or not unit or unit.find(quote) < 0 or unit.find(quote) != unit.rfind(quote) or
+                    text.find(unit) < 0 or text.find(unit) != text.rfind(unit)):
+                if mapping['spans']:
+                    unresolved.append(mapping['key'])
+                continue
+            offset = text.index(unit) + unit.index(quote)
+            spans.extend([[offset + a, offset + b] for a, b in mapping['spans']])
+        analysis = backend.analyze(text)
+        articles.append({**row, 'status': 'analyzed', 'sourceFile': source_files[identity],
+            'sourceFileSha256': hashlib.sha256(raw.encode()).hexdigest(),
+            'sourceStart': start, 'sourceEnd': start + len(text),
+            'sourceUtf8Start': len(raw[:start].encode()), 'sourceUtf8End': len(raw[:start+len(text)].encode()),
+            'unresolvedMappingLocations': unresolved, 'analysis': analysis,
+            'textAccounting': text_accounting(analysis, text, spans, expected_mode='unconstrained')})
+    pending = [{'declaration': b['declaration'], 'status': 'registrationPending',
+                'semanticVerdict': 'notEvaluated'} for b in bindings
+               if b.get('directModel') and b.get('registration') == 'pending' and b['module'] in selected]
+    return {'schema': 1, 'kind': 'advisorySyntax', 'legalVerdict': 'notEvaluated',
+            'articles': articles, 'pendingSources': pending}
+
+
 def conclusions_input_fingerprint(root=ROOT) -> str:
     """Hash the tracked effective input tree, excluding generated status pages
     and the result itself. Any relevant code/source change invalidates the cache."""
@@ -1623,9 +1735,33 @@ def main() -> None:
     parser.add_argument("--conclusions-fresh", help="check existing full conclusion artifact input fingerprint without compiling Lean")
     parser.add_argument("--conclusions-output", help="with --report, write machine-derived conservative article conclusions")
     parser.add_argument("--report", action="store_true", help="advisory-only discovery across ordinary Semantics; do not generate files")
+    parser.add_argument("--syntax-report", type=Path, help="separate advisory syntax report from independently pinned source")
+    parser.add_argument("--syntax-models", type=Path, help="offline parser model directory")
+    parser.add_argument("--syntax-lock", type=Path, help="explicit parser version/weight hash lock")
+    parser.add_argument("--syntax-module", action="append", help="select compiled model module for syntax report; repeatable")
     parser.add_argument("--prune", action="store_true", help="remove obsolete files owned by this generator")
 
     args = parser.parse_args()
+    syntax_options = (args.syntax_models, args.syntax_lock, args.syntax_module)
+    if any(syntax_options) and not args.syntax_report:
+        parser.error('syntax options require --syntax-report')
+    if args.syntax_report:
+        if (not args.syntax_models or not args.syntax_lock or any((args.report, args.check, args.prune,
+                args.deferrals_base, args.required_base, args.require_complete_base, args.coverage_base,
+                args.conclusions_fresh, args.conclusions_output))):
+            parser.error('--syntax-report requires models and lock and is separate from semantic/required checks')
+        from verification.syntax_analysis import StanzaBackend
+        selected = [lean_name(m) for m in args.syntax_module or []]
+        if any(not m.startswith('CnLaw.Semantics.') for m in selected):
+            parser.error('syntax modules must be ordinary Semantics')
+        backend = StanzaBackend(args.syntax_models, json.loads(args.syntax_lock.read_text(encoding='utf-8')))
+        registrations = with_validity_snapshots(json.loads(REGISTRATIONS.read_text(encoding='utf-8')))
+        sources = registered_sources(registrations)
+        bindings = discover_bindings(registrations, all_models=not bool(selected), extra_modules=selected)
+        report = syntax_source_report(bindings, sources, backend, selected)
+        args.syntax_report.write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+        print(f'Advisory syntax: {len(report["articles"])} article/version group(s); no legal verdict')
+        return
     if args.conclusions_fresh:
         if any((args.report,args.check,args.prune,args.deferrals_base,args.required_base,args.require_complete_base,args.coverage_base,args.conclusions_output)):
             parser.error("--conclusions-fresh is a standalone metadata check")
