@@ -336,9 +336,9 @@ theorem cumulative_imp_admissible (s : FineScheme) (g n : Nat) :
   · rw [ite_eq_right hg]
     exact h.1
 
-/-- 违法所得超过五十万元时，并罚读法没有任何可满足的罚款：
-定额上限五十万元低于倍数下限。该读法只能在临界点成立，
-不能同时把两条都作为强制档次适用。 -/
+/-- 违法所得超过五十万元时，并罚读法下没有同一罚款数额能同时满足两档。
+定额上限低于倍数下限；违法所得恰为五十万元时，两档交集仅为五十万元。
+此结论仅限于上述读法，不计算两笔罚款之和。 -/
 theorem art51_cumulative_unsatisfiable (g n : Nat) (hg : 50000000 < g) :
     ¬ cumulative tier1x5Flat5to50 g n := by
   intro h
