@@ -1,6 +1,7 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
 import CnLaw.Semantics.Shared.ActionVocabulary
+import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 
 /-!
 # 《反分裂国家法》核心措施、触发条件、决定实施权限与保护义务（第5–10条）
@@ -411,6 +412,7 @@ theorem nonpeaceful_undetermined_when_none_established_and_some_unknown (f : Tri
   triggers : TriggerFacts
   stateCouncilDecided : FactStatus
   cmcDecided : FactStatus
+  organizedAndImplemented : FactStatus
   reportedTimelyToNpcsc : FactStatus
   deriving DecidableEq
 
@@ -446,18 +448,20 @@ theorem nonpeaceful_undetermined_when_none_established_and_some_unknown (f : Tri
        ["两机关具体决定状态及措施归属行政或军事职权范围的外部认定。"] },
    decisionAuthorizedEither⟩
 
-/-- 共同决定说下，叠加「并及时向全国人民代表大会常务委员会报告」后的完整程序合规判定。 -/
+/-- 共同决定说下，分别核验决定授权、法定机关组织实施和及时报告。 -/
 @[legal_model] def fullProcedureCompliantJoint (p : OrganProcedureFacts) : FactStatus :=
-  FactStatus.and (decisionAuthorizedJoint p) p.reportedTimelyToNpcsc
+  FactStatus.and (FactStatus.and (decisionAuthorizedJoint p) p.organizedAndImplemented)
+    p.reportedTimelyToNpcsc
 
 @[legal_model] def fullProcedureCompliantJointModel : LegalModel (OrganProcedureFacts → FactStatus) :=
   ⟨{ source := art8p2Source
      methods := [.literal]
-     conclusion := "完整程序合规除满足第1款触发与第2款共同决定外，还须履行向全国人大常委会及时报告的法定义务。"
-     scopeNote := "报告义务系法定程序要求，不以未报告反推决定阶段存在事前批准要件，但未及时报告导致整体程序不完备。"
+     conclusion := "完整程序合规除满足第1款触发与第2款共同决定外，还须由法定机关组织实施并及时向全国人大常委会报告。"
+     scopeNote := "及时报告不构成事前批准。任一必要条件已否定则整体否定，否则有未核定项则整体未决。"
      supporting :=
        [⟨art8p1Source, .relatedProvision, "前款触发条件是完整程序合规的前提。"⟩]
-     externalFacts := ["是否已「及时」向全国人民代表大会常务委员会报告（开放纹理时间评价）。"] },
+     externalFacts := ["国务院、中央军事委员会是否已依本款组织实施。",
+                       "是否已「及时」向全国人民代表大会常务委员会报告（开放纹理时间评价）。"] },
    fullProcedureCompliantJoint⟩
 
 /-- 共同决定说下，决定授权成立当且仅当第1款触发成立且国务院、中央军委均已决定。 -/
@@ -473,7 +477,7 @@ theorem decision_either_requires_trigger_and_some_organ (p : OrganProcedureFacts
     decisionAuthorizedEither p = .established ↔
       nonPeacefulAuthorized p.triggers = .established ∧
       (p.stateCouncilDecided = .established ∨ p.cmcDecided = .established) := by
-  rcases p with ⟨t, sc, cmc, rep⟩
+  rcases p with ⟨t, sc, cmc, impl, rep⟩
   rw [decisionAuthorizedEither, FactStatus.and_eq_established_iff]
   cases sc <;> cases cmc <;> simp [FactStatus.or]
 
@@ -502,17 +506,50 @@ theorem report_change_does_not_alter_decision_authorization (p : OrganProcedureF
 theorem full_procedure_joint_requires_timely_report (p : OrganProcedureFacts)
     (hrep : p.reportedTimelyToNpcsc = .negated) :
     fullProcedureCompliantJoint p = .negated := by
-  cases hd : decisionAuthorizedJoint p <;> simp [fullProcedureCompliantJoint, FactStatus.and, hd, hrep]
+  unfold fullProcedureCompliantJoint
+  rw [hrep]
+  cases FactStatus.and (decisionAuthorizedJoint p) p.organizedAndImplemented <;> rfl
 
 example :
     let trig : TriggerFacts := ⟨.established, .negated, .negated⟩
-    let pOnlySC : OrganProcedureFacts := ⟨trig, .established, .negated, .established⟩
-    let pBoth : OrganProcedureFacts := ⟨trig, .established, .established, .established⟩
-    let pNoReport : OrganProcedureFacts := ⟨trig, .established, .established, .negated⟩
+    let pOnlySC : OrganProcedureFacts := ⟨trig, .established, .negated, .established, .established⟩
+    let pBoth : OrganProcedureFacts := ⟨trig, .established, .established, .established, .established⟩
+    let pNoReport : OrganProcedureFacts := ⟨trig, .established, .established, .established, .negated⟩
     decisionAuthorizedJoint pOnlySC = .negated ∧
     decisionAuthorizedEither pOnlySC = .established ∧
     fullProcedureCompliantJoint pBoth = .established ∧
     fullProcedureCompliantJoint pNoReport = .negated := by decide
+
+/-- 完整合规要求触发、双机关决定、组织实施和及时报告均成立。 -/
+theorem full_procedure_joint_iff (p : OrganProcedureFacts) :
+    fullProcedureCompliantJoint p = .established ↔
+      nonPeacefulAuthorized p.triggers = .established ∧
+      p.stateCouncilDecided = .established ∧ p.cmcDecided = .established ∧
+      p.organizedAndImplemented = .established ∧ p.reportedTimelyToNpcsc = .established := by
+  simp [fullProcedureCompliantJoint, FactStatus.and_eq_established_iff,
+    decision_joint_requires_trigger_and_both_organs, and_assoc]
+
+/-- 其余要件成立时，组织实施的三种核定状态原样传递至完整程序判定。 -/
+theorem full_procedure_joint_eq_implementation (p : OrganProcedureFacts)
+    (hd : decisionAuthorizedJoint p = .established)
+    (hr : p.reportedTimelyToNpcsc = .established) :
+    fullProcedureCompliantJoint p = p.organizedAndImplemented := by
+  rw [fullProcedureCompliantJoint, hd, hr]
+  cases p.organizedAndImplemented <;> rfl
+
+/-- 已确认未组织实施时，即使其他要件未决也可否定完整合规。 -/
+theorem full_procedure_joint_requires_implementation (p : OrganProcedureFacts)
+    (hi : p.organizedAndImplemented = .negated) :
+    fullProcedureCompliantJoint p = .negated := by
+  rw [fullProcedureCompliantJoint, hi]
+  cases decisionAuthorizedJoint p <;> rfl
+
+example :
+    let p : OrganProcedureFacts :=
+      ⟨⟨.established, .negated, .negated⟩, .established, .established, .undetermined, .established⟩
+    fullProcedureCompliantJoint p = .undetermined ∧
+    fullProcedureCompliantJoint { p with organizedAndImplemented := .negated } = .negated ∧
+    fullProcedureCompliantJoint { p with reportedTimelyToNpcsc := .negated } = .negated := by decide
 
 /-! ## 五、第6条第2款与第9条：平时与非和平方式实施期间的分类保护义务 -/
 
@@ -658,7 +695,7 @@ attribute [legal_auxiliary "用于对照本法第9条地域范围之外的情形
   ⟨{ source := art9Source
      methods := [.literal]
      conclusion := "非和平方式组织实施时：在台湾的台湾平民和外国人适用尽最大可能保护并减少损失标准；在中国其他地区的台湾同胞适用依法保护标准；未实施时不触发本条；实施状态未决时返回 none。"
-     scopeNote := "精准刻画「台湾平民」与「台湾同胞」的用语区分及地域边界；在台湾的非平民武装人员与中国其他地区的外国人不直接落入本条两分句，但仍受国际人道法或宪法等其他规范调整。"
+     scopeNote := "在台湾的外国人无须另具平民身份。以非平民身份排除第一分句适用时，还须确认其非外国人。中国其他地区的第二分句以台湾同胞身份为准。本模型不判断其他规范下的保护。"
      supporting :=
        [⟨art6p2Source, .relatedProvision, "对照第6条第2款不限地域的「台湾同胞」一般保护条款，凸显第9条在台湾地区改用「台湾平民」的规范区分。"⟩]
      externalFacts :=
@@ -721,10 +758,23 @@ example :
     art9ProtectionStandard .established twCiv = some .bestEffortsMinimizeLoss ∧
     art9ProtectionStandard .established twNonCiv = some .outsideThisProvision ∧
     art9ProtectionStandard .established foreignInTw = some .bestEffortsMinimizeLoss ∧
+    art9ProtectionStandard .established { foreignInTw with isCivilian := false } = some .bestEffortsMinimizeLoss ∧
     art9ProtectionStandard .established twInMainland = some .accordingToLaw ∧
     art9ProtectionStandard .established foreignInMainland = some .outsideThisProvision ∧
     art6ProtectionStandard twInMainland = .accordingToLaw ∧
     art6ProtectionStandard foreignInMainland = .outsideThisProvision ∧
     art9ProtectionStandard .undetermined twCiv = none := by decide
+
+/-- 复用机关身份，决定、组织实施和接收报告的角色仍由第8条第2款各自的映射限定。 -/
+@[legal_model] def statutoryOrganRef : StatutoryOrgan → Option OrgRef
+  | .stateCouncil => some (.organization OrganizationAuthority.stateCouncilOrgId)
+  | .centralMilitaryCommission => some (.organization OrganizationAuthority.centralMilitaryCommissionOrgId)
+  | .npcStandingCommittee => some (.organization OrganizationAuthority.npcscOrgId)
+
+@[legal_model, legal_organization_use] def decidingOrgansRefs :
+    OrganizationReferences decidingOrgansMapping := ⟨statutoryOrganRef⟩
+
+@[legal_model, legal_organization_use] def reportingOrgansRefs :
+    OrganizationReferences reportingOrgansMapping := ⟨statutoryOrganRef⟩
 
 end CnLaw.Semantics.Constitutional.AntiSecession
