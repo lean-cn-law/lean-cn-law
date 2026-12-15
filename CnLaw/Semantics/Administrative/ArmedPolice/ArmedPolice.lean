@@ -1,5 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Kernel.Organization
+import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 
 /-!
 # 形式化范围：《中华人民共和国人民武装警察法》（2020 年修订，2020-06-21 起施行）
@@ -212,7 +212,7 @@ attribute [legal_auxiliary "县级以下地方人民政府不在第11条、第14
 @[legal_model, legal_non_action] inductive CoordinationTaskKind where
   /-- 执勤任务（第 11 条第 3 款、第 14 条第 1、2 款）。 -/
   | dutyTask
-  /-- 重大活动安全保卫（第 11 条第 2 款）。 -/
+  /-- 重大活动安全保卫（第 11 条第 2 款、第 15 条第 1 款第（二）项）。 -/
   | majorEventSecurity
   /-- 处置突发社会安全事件（第 11 条第 2 款、第 14 条第 1 款）。 -/
   | socialSecurityEmergency
@@ -222,40 +222,34 @@ attribute [legal_auxiliary "县级以下地方人民政府不在第11条、第14
   | disasterRescue
   deriving DecidableEq, Repr
 
-/-- 第 11 条第 2、3 款：主体是否有权提出协助或执勤任务需求。
-对执勤目标单位，仅限就本单位执勤任务向负责该任务的武警部队提出（由 `assignedToThisUnit` 表达）。 -/
+/-- 第 15 条第 1 款第（二）项：在本专题任务标签中，重大活动安全保卫属于执勤。 -/
+@[legal_model] def isDutyTask : CoordinationTaskKind → Bool
+  | .dutyTask | .majorEventSecurity => true
+  | .socialSecurityEmergency | .counterTerrorism | .disasterRescue => false
+
+/-- 第 11 条第 2、3 款：执勤目标单位向负责该执勤任务的部队提出需求。
+已知非执勤任务时，即使归属未核定也否定。 -/
 @[legal_model] def art11DemandEligible (actor : Option CoordinationActor)
     (task : CoordinationTaskKind) (assignedToThisUnit : FactStatus) : FactStatus :=
   match actor with
   | none => .undetermined
   | some .belowCountyLocalGov => .negated
-  | some .centralStateOrgan | some .countyOrHigherLocalGov =>
-      match task with
-      | .majorEventSecurity | .socialSecurityEmergency | .counterTerrorism | .disasterRescue =>
-          .established
-      | .dutyTask => .established
+  | some .centralStateOrgan | some .countyOrHigherLocalGov => .established
   | some .dutyTargetUnit =>
-      match task with
-      | .dutyTask => assignedToThisUnit
-      | .majorEventSecurity | .socialSecurityEmergency | .counterTerrorism | .disasterRescue =>
-          .negated
+      if isDutyTask task then assignedToThisUnit else .negated
 
-/-- 第 14 条第 1、2 款：主体是否有权对武警部队相关工作进行业务指导。
-中央国家机关与县级以上地方人民政府对应第 1 款四类工作；执勤目标单位仅对应在本单位担负执勤任务的武警部队。 -/
+/-- 第 14 条第 1、2 款：第 1 款主体覆盖模型中的全部任务。
+执勤目标单位另须核定具体工作属于第 2 款武装警卫、武装守卫、武装守护、武装警戒、
+押解、押运等任务。单凭执勤类别不能确定该事实；已知否定优先，否则缺证待定。 -/
 @[legal_model] def art14GuidanceEligible (actor : Option CoordinationActor)
-    (task : CoordinationTaskKind) (assignedToThisUnit : FactStatus) : FactStatus :=
+    (task : CoordinationTaskKind) (assignedToThisUnit : FactStatus)
+    (withinArt14p2 : FactStatus := .undetermined) : FactStatus :=
   match actor with
   | none => .undetermined
   | some .belowCountyLocalGov => .negated
-  | some .centralStateOrgan | some .countyOrHigherLocalGov =>
-      match task with
-      | .dutyTask | .socialSecurityEmergency | .counterTerrorism | .disasterRescue => .established
-      | .majorEventSecurity => .established
+  | some .centralStateOrgan | some .countyOrHigherLocalGov => .established
   | some .dutyTargetUnit =>
-      match task with
-      | .dutyTask => assignedToThisUnit
-      | .majorEventSecurity | .socialSecurityEmergency | .counterTerrorism | .disasterRescue =>
-          .negated
+      if isDutyTask task then assignedToThisUnit.and withinArt14p2 else .negated
 
 @[legal_source] def sourceArt11p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_053", "2020-06-21", 11, "1"⟩
@@ -283,10 +277,10 @@ attribute [legal_auxiliary "县级以下地方人民政府不在第11条、第14
 
 @[legal_model] def art11Art14Binding :
     LegalModel ((Option CoordinationActor → CoordinationTaskKind → FactStatus → FactStatus) ×
-      (Option CoordinationActor → CoordinationTaskKind → FactStatus → FactStatus)) :=
+      (Option CoordinationActor → CoordinationTaskKind → FactStatus → FactStatus → FactStatus)) :=
   ⟨{ source := sourceArt11p2
      methods := [.literal, .systematic]
-     conclusion := "中央国家机关和县级以上地方人民政府可提出协助需求并就执勤（含重大活动安全保卫）、处突、反恐、抢险救援进行业务指导；县级以下地方人民政府无此法定主体资格；执勤目标单位仅可就本单位执勤任务向负责该任务的武警部队提出需求及进行执勤业务指导。"
+     conclusion := "中央国家机关和县级以上地方人民政府可提出协助需求并就执勤（含重大活动安全保卫）、处突、反恐、抢险救援进行业务指导；县级以下地方人民政府无此法定主体资格；执勤目标单位可就本单位执勤任务（含重大活动安全保卫）向负责该任务的武警部队提出需求，执勤业务指导另须符合第 14 条第 2 款的任务范围。"
      scopeNote := "仅判定需求提出与业务指导的主体层级和任务范围，不替代国家有关规定的具体审批程序；提出需求与业务指导均不等同于第 10 条的组织指挥权。"
      supporting :=
        [⟨sourceArt11p1, .relatedProvision, "第 11 条第 1 款确立任务需求和工作协调机制主体。"⟩,
@@ -294,8 +288,8 @@ attribute [legal_auxiliary "县级以下地方人民政府不在第11条、第14
         ⟨sourceArt14p1, .relatedProvision, "第 14 条第 1 款规定中央国家机关和县级以上地方人民政府对四类工作的业务指导权。"⟩,
         ⟨sourceArt14p2, .relatedProvision, "第 14 条第 2 款限定执勤目标单位仅对在本单位担负执勤任务的武警部队进行执勤业务指导。"⟩,
         ⟨sourceArt15p1i2, .relatedProvision, "第 15 条第 1 款第（二）项将重大活动的安全保卫列为执勤任务之一。"⟩]
-     externalFacts := ["主体行政层级及武警部队是否实际担负该执勤目标单位的执勤任务。"] },
-   (art11DemandEligible, art14GuidanceEligible)⟩
+     externalFacts := ["主体行政层级及武警部队是否实际担负该执勤目标单位的执勤任务。", "具体任务是否属于第 14 条第 2 款所列武装警卫、押解、押运等任务。"] },
+   (art11DemandEligible, fun a t u g => art14GuidanceEligible a t u g)⟩
 
 /-- 第 11 条、第 14 条明列的协调与业务指导主体集合。 -/
 @[legal_model] def coordinationActorScope : LegalModel (List CoordinationActor) :=
@@ -317,7 +311,7 @@ attribute [legal_auxiliary "县级以下地方人民政府不在第11条、第14
   ⟨art11Art14Binding.reading,
    [.dutyTask, .majorEventSecurity, .socialSecurityEmergency, .counterTerrorism, .disasterRescue]⟩
 
-/-- 第 11 条、第 14 条任务类别词项映射。 -/
+/-- 第 11 条、第 14 条任务标签逐词映射，类别包含关系由 isDutyTask 表达。 -/
 @[legal_model] def coordinationTaskMapping : LegalModel.EnumerationMapping coordinationTaskScope :=
   { entries :=
       [("执勤", [.dutyTask]),
@@ -331,16 +325,43 @@ attribute [legal_auxiliary "县级以下地方人民政府不在第11条、第14
     complete := by decide }
 
 /-- 第 11 条、第 14 条层级门控定理：县级以下地方人民政府既无权提出协助需求，亦无权实施业务指导。 -/
-theorem art11_art14_below_county_negated (t : CoordinationTaskKind) (u : FactStatus) :
+theorem art11_art14_below_county_negated (t : CoordinationTaskKind) (u g : FactStatus) :
     art11DemandEligible (some .belowCountyLocalGov) t u = .negated ∧
-    art14GuidanceEligible (some .belowCountyLocalGov) t u = .negated := by
+    art14GuidanceEligible (some .belowCountyLocalGov) t u g = .negated := by
+  exact ⟨rfl, rfl⟩
+
+/-- 第 11 条第 3 款：本单位任务归属对两种执勤标签均为必要且充分的事实条件。 -/
+theorem art11_duty_target_unit_iff (t : CoordinationTaskKind) (u : FactStatus) :
+    art11DemandEligible (some .dutyTargetUnit) t u = .established ↔
+      (t = .dutyTask ∨ t = .majorEventSecurity) ∧ u = .established := by
   cases t <;> cases u <;> decide
 
-/-- 第 11 条第 3 款与第 14 条第 2 款定理：执勤目标单位仅在执勤任务且武警部队负责本单位执勤时取得需求与指导资格。 -/
-theorem art11_art14_duty_target_unit_iff (t : CoordinationTaskKind) (u : FactStatus) :
-    (art11DemandEligible (some .dutyTargetUnit) t u = .established ↔ t = .dutyTask ∧ u = .established) ∧
-    (art14GuidanceEligible (some .dutyTargetUnit) t u = .established ↔ t = .dutyTask ∧ u = .established) := by
-  cases t <;> cases u <;> decide
+/-- 第 14 条第 2 款：本单位执勤与具体任务范围须分别成立。 -/
+theorem art14_duty_target_unit_iff (t : CoordinationTaskKind) (u g : FactStatus) :
+    art14GuidanceEligible (some .dutyTargetUnit) t u g = .established ↔
+      isDutyTask t = true ∧ u = .established ∧ g = .established := by
+  cases t <;> cases u <;> cases g <;> decide
+
+/-- 第 15 条第 1 款第（二）项：细化为重大活动安全保卫不改变第 11 条的三值结果。 -/
+theorem art15_major_event_demand (u : FactStatus) :
+    isDutyTask .majorEventSecurity = true ∧
+    art11DemandEligible (some .dutyTargetUnit) .majorEventSecurity u = u ∧
+    art11DemandEligible (some .dutyTargetUnit) .dutyTask u = u := by
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- 第 14 条第 2 款：无已知否定且至少一项待核定时，指导资格待定。 -/
+theorem art14_duty_target_unit_undetermined_iff (t : CoordinationTaskKind) (u g : FactStatus) :
+    art14GuidanceEligible (some .dutyTargetUnit) t u g = .undetermined ↔
+      isDutyTask t = true ∧ u ≠ .negated ∧ g ≠ .negated ∧
+      (u = .undetermined ∨ g = .undetermined) := by
+  cases t <;> cases u <;> cases g <;> decide
+
+example : art11DemandEligible (some .dutyTargetUnit) .dutyTask .established = .established ∧
+    art11DemandEligible (some .dutyTargetUnit) .majorEventSecurity .established = .established ∧
+    art14GuidanceEligible (some .dutyTargetUnit) .majorEventSecurity .established = .undetermined ∧
+    art14GuidanceEligible (some .dutyTargetUnit) .majorEventSecurity .established .negated = .negated ∧
+    art14GuidanceEligible (some .dutyTargetUnit) .majorEventSecurity .established .established = .established := by
+  decide
 
 /-! ## 四、执法措施与紧急征用的程序前置条件梯度及事后义务（第 19、20、24、25 条） -/
 
@@ -865,5 +886,19 @@ example :
     art45FineRangeFen 1 = ⟨1, 5⟩ ∧
     art45FineRangeFen 1000000 = ⟨1000000, 5000000⟩ := by
   decide
+
+/-- 第 10 条的具名指挥机关。此处只复用身份，指挥条件仍由本法判定。 -/
+@[legal_model, legal_organization_use] def commandAuthorityRefs :
+    OrganizationReferences commandAuthorityMapping :=
+  ⟨fun
+    | .centralMilitaryCommission => some (.organization OrganizationAuthority.centralMilitaryCommissionOrgId)
+    | _ => none⟩
+
+/-- 第 45 条的公安机关是机关类别，具体处罚机关的身份另行核实。 -/
+@[legal_model, legal_organization_use] def sanctionAuthorityRefs :
+    OrganizationReferences sanctionAuthorityMapping :=
+  ⟨fun
+    | .publicSecurityOrgan => some (.organizationType OrganizationAuthority.publicSecurityType)
+    | .armedPoliceInternal => none⟩
 
 end CnLaw.Semantics.ArmedPolice

@@ -31,9 +31,27 @@
   },
   {
     "law_id": "cn_04_053",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
+    "theorem": "CnLaw.Semantics.ArmedPolice.art11_duty_target_unit_iff"
+  },
+  {
+    "law_id": "cn_04_053",
     "article": "14",
     "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
-    "theorem": "CnLaw.Semantics.ArmedPolice.art11_art14_duty_target_unit_iff"
+    "theorem": "CnLaw.Semantics.ArmedPolice.art14_duty_target_unit_iff"
+  },
+  {
+    "law_id": "cn_04_053",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
+    "theorem": "CnLaw.Semantics.ArmedPolice.art14_duty_target_unit_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_053",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
+    "theorem": "CnLaw.Semantics.ArmedPolice.art15_major_event_demand"
   },
   {
     "law_id": "cn_04_053",
