@@ -1,0 +1,44 @@
+[
+  {
+    "law_id": "cn_06_030",
+    "article": "124",
+    "module": "CnLaw.Semantics.Social.HazardousChemicals.LiabilityLink",
+    "theorem": "CnLaw.Semantics.HazardousChemicals.assessment_spec"
+  },
+  {
+    "law_id": "cn_06_030",
+    "article": "124",
+    "module": "CnLaw.Semantics.Social.HazardousChemicals.LiabilityLink",
+    "theorem": "CnLaw.Semantics.HazardousChemicals.prohibition_iff"
+  },
+  {
+    "law_id": "cn_06_030",
+    "article": "124",
+    "module": "CnLaw.Semantics.Social.HazardousChemicals.LiabilityLink",
+    "theorem": "CnLaw.Semantics.HazardousChemicals.prohibition_boundaries"
+  },
+  {
+    "law_id": "cn_06_030",
+    "article": "120",
+    "module": "CnLaw.Semantics.Social.HazardousChemicals.LiabilityLink",
+    "theorem": "CnLaw.Semantics.HazardousChemicals.article120_spec"
+  },
+  {
+    "law_id": "cn_06_030",
+    "article": "124",
+    "module": "CnLaw.Semantics.Social.HazardousChemicals.LiabilityLink",
+    "theorem": "CnLaw.Semantics.HazardousChemicals.liabilityLink_spec"
+  },
+  {
+    "law_id": "cn_06_030",
+    "article": "124",
+    "module": "CnLaw.Semantics.Social.HazardousChemicals.LiabilityLink",
+    "theorem": "CnLaw.Semantics.HazardousChemicals.prohibition_without_liability_link"
+  },
+  {
+    "law_id": "cn_06_030",
+    "article": "124",
+    "module": "CnLaw.Semantics.Social.HazardousChemicals.LiabilityLink",
+    "theorem": "CnLaw.Semantics.HazardousChemicals.liability_candidates_unverified_and_disagree"
+  }
+]
