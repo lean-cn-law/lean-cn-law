@@ -1,0 +1,50 @@
+[
+  {
+    "law_id": "cn_07_003",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.Grassland.RestorationLiability",
+    "theorem": "CnLaw.Semantics.GrasslandRestoration.listedFragile_iff"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.Grassland.RestorationLiability",
+    "theorem": "CnLaw.Semantics.GrasslandRestoration.forbiddenActivity_iff"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "67",
+    "module": "CnLaw.Semantics.Ecology.Grassland.RestorationLiability",
+    "theorem": "CnLaw.Semantics.GrasslandRestoration.art67_response_spec"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "67",
+    "module": "CnLaw.Semantics.Ecology.Grassland.RestorationLiability",
+    "theorem": "CnLaw.Semantics.GrasslandRestoration.destruction_without_restoration"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "67",
+    "module": "CnLaw.Semantics.Ecology.Grassland.RestorationLiability",
+    "theorem": "CnLaw.Semantics.GrasslandRestoration.art67Fine_iff"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "67",
+    "module": "CnLaw.Semantics.Ecology.Grassland.RestorationLiability",
+    "theorem": "CnLaw.Semantics.GrasslandRestoration.art67Fine_boundaries"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "67",
+    "module": "CnLaw.Semantics.Ecology.Grassland.RestorationLiability",
+    "theorem": "CnLaw.Semantics.GrasslandRestoration.neighboring_restoration_contrast"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "67",
+    "module": "CnLaw.Semantics.Ecology.Grassland.RestorationLiability",
+    "theorem": "CnLaw.Semantics.GrasslandRestoration.art67Candidates_disagree_and_pending"
+  }
+]
