@@ -4,7 +4,7 @@ import CnLaw.Kernel.Organization
 /-!
 # 《中华人民共和国陆地国界法》边境违规行为与行政处罚档次
 2021-10-23 通过、公布，2022-01-01 施行。核验第34条第2款、第39条第2款、第40条、第41条、第57条第2款、第58条第2-3款。
-同一次行为分别核定进入/操控/建设/有害活动事实、批准或备案、报告与查验、情节严重、主体类型及工具收缴事实。
+同一次行为分别核定进入/操控/建设/有害活动事实、拾物地点及行为、批准或备案、报告与查验、情节严重、主体类型及工具收缴事实。
 三值分别表示成立、被否定、尚未核定；否定不排除其他法源或其他条款的处罚。
 法源 http://www.npc.gov.cn/npc/c2/c30834/202110/t20211023_314278.html
 -/
@@ -129,8 +129,8 @@ theorem construction_approved_not_violation (n b : FactStatus) :
 
 /-- 第2款违规：个人在陆地国界及其附近打捞/捡拾可疑物品后未及时上交或擅自处理。 -/
 @[legal_model] def suspiciousItemViolation
-    (personal pickedSuspiciousItem timelyHandedOver disposedWithoutAuthority : FactStatus) : FactStatus :=
-  personal.and (pickedSuspiciousItem.and (timelyHandedOver.not.or disposedWithoutAuthority))
+    (personal atOrNearLandBorder pickedSuspiciousItem timelyHandedOver disposedWithoutAuthority : FactStatus) : FactStatus :=
+  atOrNearLandBorder.and (personal.and (pickedSuspiciousItem.and (timelyHandedOver.not.or disposedWithoutAuthority)))
 
 @[legal_model] def harmfulActivityRule := LegalModel.mk
   { source := harmfulActivitySource
@@ -143,10 +143,10 @@ theorem construction_approved_not_violation (n b : FactStatus) :
 @[legal_model] def suspiciousItemRule := LegalModel.mk
   { source := suspiciousItemSource
     methods := [.literal]
-    conclusion := "个人打捞或者捡拾可疑漂流物、空飘物等应及时交当地人民政府或者有关军事机关，不得擅自处理；未及时上交或擅自处理构成本款违规。"
+    conclusion := "个人在陆地国界及其附近打捞或者捡拾可疑漂流物、空飘物等应及时交当地人民政府或者有关军事机关，不得擅自处理；未及时上交或擅自处理构成本款违规。"
     scopeNote := "仅判断本款上交/禁止擅自处理义务，不判断物品性质的最终认定程序。"
     assumptions := ["及时上交与擅自处理针对同一可疑物品。"]
-    externalFacts := ["是否为个人", "是否打捞或者捡拾可疑漂流物、空飘物等", "是否及时上交当地人民政府或者有关军事机关", "是否擅自处理"] }
+    externalFacts := ["是否为个人", "打捞或者捡拾地点是否在陆地国界及其附近", "是否打捞或者捡拾可疑漂流物、空飘物等", "是否及时上交当地人民政府或者有关军事机关", "是否擅自处理"] }
   suspiciousItemViolation
 
 theorem harmfulBorderActivity_iff (n m h : FactStatus) :
@@ -154,17 +154,18 @@ theorem harmfulBorderActivity_iff (n m h : FactStatus) :
       n = .established ∧ m = .established ∧ h = .established := by
   simp only [harmfulBorderActivity, FactStatus.and_eq_established_iff]
 
-theorem suspiciousItemViolation_iff (p s t d : FactStatus) :
-    suspiciousItemViolation p s t d = .established ↔
-      p = .established ∧ s = .established ∧ (t = .negated ∨ d = .established) := by
-  cases p <;> cases s <;> cases t <;> cases d <;> decide
+theorem suspiciousItemViolation_iff (p loc s t d : FactStatus) :
+    suspiciousItemViolation p loc s t d = .established ↔
+      loc = .established ∧ p = .established ∧ s = .established ∧ (t = .negated ∨ d = .established) := by
+  simp only [suspiciousItemViolation, FactStatus.and_eq_established_iff]
+  cases t <;> cases d <;> simp [FactStatus.not, FactStatus.or]
 
- /-- 及时上交且未擅自处理不构成第2款违规；未及时上交或擅自处理之一成立即违规。 -/
-theorem suspiciousItem_boundary (p s : FactStatus) :
-    suspiciousItemViolation p s .established .negated = .negated ∧
-    suspiciousItemViolation .established .established .negated .negated = .established ∧
-    suspiciousItemViolation .established .established .established .established = .established := by
-  cases p <;> cases s <;> decide
+/-- 及时上交且未擅自处理排除违规。个人在法定地域拾取可疑物品后，未及时上交或擅自处理均足以违规。 -/
+theorem suspiciousItem_boundary (p loc s : FactStatus) :
+    suspiciousItemViolation p loc s .established .negated = .negated ∧
+    suspiciousItemViolation .established .established .established .negated .negated = .established ∧
+    suspiciousItemViolation .established .established .established .established .established = .established := by
+  cases p <;> cases loc <;> cases s <;> decide
 
 /-! ## 第57条第2款：第34条第2款或第41条违规的行政处罚 -/
 
@@ -213,7 +214,7 @@ theorem suspiciousItem_boundary (p s : FactStatus) :
                    ⟨harmfulActivitySource, .relatedProvision, "第41条第1款禁止有害活动。"⟩,
                    ⟨suspiciousItemSource, .relatedProvision, "第41条第2款规定上交及禁止擅自处理义务。"⟩]
     conclusion := "违反第34条第2款或第41条规定之一的，由公安机关处警告或者二千元以下罚款；情节严重的，处五日以下拘留或者二千元以上一万元以下罚款。"
-    scopeNote := "仅刻画本款法定档次与触发条件；警告为非金额处分选项，不以金额范围表达。是否并处、具体裁量由执法机关依法决定。"
+    scopeNote := "仅刻画本款法定档次与触发条件；警告为非金额处分选项，不以金额范围表达。一般档在警告与罚款之间择一，严重档在拘留与罚款之间择一，本款未授权同档并处。"
     assumptions := ["违规与情节严重指向同一行为。"]
     externalFacts := ["第34条第2款或第41条违规是否成立", "情节是否严重"] }
   (art41Violation, art57_2_trigger, art57_2_normalApplies, art57_2_seriousApplies,
@@ -452,5 +453,35 @@ example :
     art58_2_unitApplies v40 .negated = .negated ∧
     art57_2_trigger .negated .negated = .negated := by
   decide
+
+/-- 地点在法定地域外即排除本款违规。地点未定时，其他必要条件已否定则排除，否则待定。 -/
+theorem suspiciousItem_location_boundary (p s t d : FactStatus) :
+    suspiciousItemViolation p .negated s t d = .negated ∧
+    suspiciousItemViolation p .undetermined s t d =
+      (if p = .negated ∨ s = .negated ∨ (t = .established ∧ d = .negated)
+       then .negated else .undetermined) := by
+  cases p <;> cases s <;> cases t <;> cases d <;> decide
+
+/-- 其他违规事由均否定时，两款触发状态均与拾物违规一致，收缴权限还取决于工具用途。 -/
+theorem suspiciousItem_synthesis (p loc s t d tool : FactStatus) :
+    let item := suspiciousItemViolation p loc s t d
+    let v41 := art41Violation .negated item
+    art57_2_trigger .negated v41 = item ∧
+    art58_3_trigger .negated .negated v41 = item ∧
+    toolConfiscationMayApply (art58_3_trigger .negated .negated v41) tool = item.and tool := by
+  dsimp only
+  cases suspiciousItemViolation p loc s t d <;> exact ⟨rfl, rfl, rfl⟩
+
+-- 远离陆地国界的内陆湖泊拾物，未及时上交且未擅自处理。对照仅将地点改为未核定。
+example :
+    let outside := suspiciousItemViolation .established .negated .established .negated .negated
+    let unknown := suspiciousItemViolation .established .undetermined .established .negated .negated
+    outside = .negated ∧ unknown = .undetermined ∧
+    art57_2_trigger .negated (art41Violation .negated outside) = .negated ∧
+    art57_2_trigger .negated (art41Violation .negated unknown) = .undetermined ∧
+    toolConfiscationMayApply (art58_3_trigger .negated .negated (art41Violation .negated outside))
+      .established = .negated ∧
+    toolConfiscationMayApply (art58_3_trigger .negated .negated (art41Violation .negated unknown))
+      .established = .undetermined := by decide
 
 end CnLaw.Semantics.LandBorders.BorderViolations

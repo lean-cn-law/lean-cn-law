@@ -61,6 +61,18 @@
   },
   {
     "law_id": "cn_02_050",
+    "article": "41",
+    "module": "CnLaw.Semantics.Constitutional.LandBorders.BorderViolations",
+    "theorem": "CnLaw.Semantics.LandBorders.BorderViolations.suspiciousItem_location_boundary"
+  },
+  {
+    "law_id": "cn_02_050",
+    "article": "41",
+    "module": "CnLaw.Semantics.Constitutional.LandBorders.BorderViolations",
+    "theorem": "CnLaw.Semantics.LandBorders.BorderViolations.suspiciousItem_synthesis"
+  },
+  {
+    "law_id": "cn_02_050",
     "article": "57",
     "module": "CnLaw.Semantics.Constitutional.LandBorders.BorderViolations",
     "theorem": "CnLaw.Semantics.LandBorders.BorderViolations.art57_2_trigger_iff"
