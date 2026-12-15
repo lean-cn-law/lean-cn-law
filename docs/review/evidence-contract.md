@@ -115,7 +115,35 @@ T01 严格检查字段集合，不接受额外的审阅目标、证明或授权�
 
 合成输入只验证接口行为，不对应 Q2、Q6 的真实诊断。若要关联机器发现，须另交同版诊断产物及生成依据。当前未唯一匹配同版可信题包和争点，保留两行出处，阻断 T01 收录，不造题号或借用第 97 条引文。
 
-## 五、后续实现与实测边界
+## 五、真实材料的对接验收：定位相同不等于结论相同
+
+以下两例供 [#1966](https://github.com/lean-cn-law/lean-cn-law/issues/1966) 试用。默认并列显示同版原文与所审读法，保留原字段名，按需展开固定提交的源码。实务材料则并列显示原题、实际检验的问题和证据限制。下列操作是验收预期，不表示已实现自动导入或取得人工结论。
+
+### 形式化复核：同一选区，不同问题
+
+沿用 @maix00 的 [#2154 对照](https://github.com/lean-cn-law/lean-cn-law/issues/2154#issuecomment-7726244371)。在第 111 条第 2 款，历史卡 [committee-open-scope](https://github.com/lean-cn-law/lean-cn-law/blob/46d43e2ed28eff907095c532ee10c848425abec6/docs/review/comparison-examples.json#L28-L38) 和 [source-coverage](https://github.com/lean-cn-law/lean-cn-law/blob/46d43e2ed28eff907095c532ee10c848425abec6/docs/review/comparison-examples.json#L216-L222) 均选中「等委员会」`[26,30)`。前者问列举范围，后者问文字覆盖。旧卡标识不能当作[新版预览](https://github.com/lean-cn-law/lean-cn-law/blob/1956ac3253d14be502074e56c7a705235c7ac9a5/docs/review/formalization-preview.json#L2520-L2654)的争点标识。
+
+| 操作 | 通过条件 |
+| --- | --- |
+| 只给范围问题批注，再打开覆盖问题 | 两者均能回到同一原文；覆盖问题仍未答，不因命中 `grassrootsDutiesBinding` 的词项锚点自动继承读法或意见 |
+| 反查该批注 | 还能辨认原来问的是范围，并回到当时的读法和版本；若只剩选区，保留原话待确认 |
+| 改看[第 105 条预览](https://github.com/lean-cn-law/lean-cn-law/blob/1956ac3253d14be502074e56c7a705235c7ac9a5/docs/review/formalization-preview.json#L1106-L1162)的第 2 款 | 只有第 1 款的 `localGovernmentClass` 时，第 2 款读法仍未关联。不能据此判断另一份草稿中的模型有误 |
+
+换版时还要核对声明及映射值。第 105 条第 2 款在[主干快照](https://github.com/lean-cn-law/lean-cn-law/blob/36a8f89f17bbd14f7ed23e94fefd3c762e22263b/CnLaw/Generated/Constitution/NormVerify.lean#L427)和 [#2149 快照](https://github.com/lean-cn-law/lean-cn-law/blob/c525837dab791074f77e21b352ceec51192c8090/CnLaw/Generated/Constitution/NormVerify.lean#L427)的六段并集都是 25/31，但[后者将动作、职名和制度拆开](https://github.com/lean-cn-law/lean-cn-law/blob/c525837dab791074f77e21b352ceec51192c8090/CnLaw/Semantics/Constitution/StateInstitutions/LocalOrgans/GovernmentStatus.lean#L54-L122)。仅凭覆盖率相同沿用旧意见，应判验收失败。
+
+### 实务复核：同一题号，不同办理动作
+
+按 @laazy 的[抽检建议](https://github.com/lean-cn-law/lean-cn-law/issues/1966#issuecomment-7722315941)，取 [#2106 固定判定第 708 行](https://github.com/lean-cn-law/lean-cn-law/blob/ae294bfe238434684d751a78e55c028d985aba6f/reports/practice-review/verdicts-726/verdicts.jsonl?plain=1#L708)，核对完整 ID `national_static_300:50d31b28af18` 和[原台账](https://github.com/lean-cn-law/lean-cn-law/blob/8b1bc10459b28039e39d12d66e1c251141e7d16d/results/unified_defects_ledger.json#L31422-L31440)。原题观察机关旧称，实务栏另问职能是否有人承接。展示 `status` 时同时显示 `scope` 与 `limits`，不能只显示“已被封堵”。
+
+| 证据或操作 | 通过条件 |
+| --- | --- |
+| 查看[排污口管理办法](https://www.mee.gov.cn/gzk/gz/202411/t20241101_1093282.shtml)第 11、12 条 | 显示所列排污口设置的审批权限及适用范围；规范上有办理路径不等于已作出审批决定 |
+| 对[塔城案例五](https://www.xjtc.gov.cn/zfxxgk/xxgkzl/tcdqhsjg/tcdqhzgszzjg1/sthjj/gksx13/jczf1/content_5611)的处罚事实批注，再切换到项目环评审批 | 保留处罚来源及办理阶段，环评审批仍缺对应批复。不得把处罚、排污口设置审批和项目环评审批当作同一动作 |
+| 仅凭完整 ID 找到题包，未取得同版可信争点清单 | 可回看实务初判及其限制；不得把初判直接写成 T01 意见，或把整个原题计为已核 |
+
+AI 可先列出事项、地区、时点、程序阶段和缺失文书。证据是否足以反驳原题，由复核者结合具体分支判断。[抽检反馈](https://github.com/lean-cn-law/lean-cn-law/issues/1966#issuecomment-7726244331)只作为核对线索，不覆盖原判定。
+
+## 六、后续实现与实测边界
 
 T02.2 再实现导入、去重、拆分合并及第 194 条自动生成验收；T04—T06 自动接入新证据依赖该实现。T03 可用固定第 97 条材料并行试用。
 
