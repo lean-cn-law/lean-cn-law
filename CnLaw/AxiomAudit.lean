@@ -7530,6 +7530,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.Constitution.stateLegislativePower_iff
 #print axioms CnLaw.Semantics.Constitution.statutoryInterpretation_competent
 #print axioms CnLaw.Semantics.Constitution.statutoryInterpretation_iff
+-- CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture
+#print axioms CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.cultureAutonomousManagement_established_requires_assessment
 -- CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPowers
 #print axioms CnLaw.Semantics.Constitution.LocalOrgans.AutonomousPowers.missing_basis_cannot_confirm
 -- CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel

@@ -480,13 +480,15 @@ def semantic_facet_links(bindings, key, *, baseline_bindings=None):
     A missing dependency is a review candidate, unless the same model/facet
     relation was present in an independently supplied baseline. Sharing a
     Reading alone does not mean every aspect requires every qualifier. A present
-    dependency still does not prove expression result flow.
+    dependency alone does not prove expression result flow. The optional
+    structural analysis proves only that an assessor application is necessary
+    on recognized positive paths, not relevance of the supplied facts.
     """
     local = [b for b in bindings if b.get('directModel') and
              tuple(b.get(k) for k in ('law', 'edition', 'article', 'suffix')) == tuple(key)]
     facets = [b for b in local if b.get('semanticShape') in ('modifierRule', 'designationRule')]
     baseline = {(r['model'], r['facet']) for r in semantic_facet_links(baseline_bindings, key)
-                if r['status'] == 'dependencyPresentFlowUnverified'} if baseline_bindings is not None else set()
+                if r['status'] in ('dependencyPresentFlowUnverified', 'positivePathsGuarded', 'returnConstraintUnverified')} if baseline_bindings is not None else set()
     result = []
     for model in local:
         if model.get('semanticShape') != 'judgment':
@@ -496,9 +498,16 @@ def semantic_facet_links(bindings, key, *, baseline_bindings=None):
                 continue
             linked = facet['declaration'] in model.get('meaningReferences', [])
             lost = (model['declaration'], facet['declaration']) in baseline and not linked
+            flow = model.get('resultFlow')
+            guarded = (isinstance(flow, dict) and flow.get('mayEstablish') is True
+                       and facet['declaration'] in flow.get('requiredFacets', []))
+            status = ('positivePathsGuarded' if linked and guarded else
+                      'returnConstraintUnverified' if linked and isinstance(flow, dict) else
+                      'dependencyPresentFlowUnverified' if linked else
+                      'lostFacetDependency' if lost else 'unassociatedFacetRequiresReview')
             result.append({'model': model['declaration'], 'facet': facet['declaration'],
-                           'status': ('dependencyPresentFlowUnverified' if linked else
-                                      'lostFacetDependency' if lost else 'unassociatedFacetRequiresReview'),
+                           'status': status, 'positiveExistence': 'notProven',
+                           'assessmentInputBinding': 'notChecked',
                            'semanticVerdict': 'partial' if linked else 'unsupported' if lost else 'notEvaluated'})
     return result
 

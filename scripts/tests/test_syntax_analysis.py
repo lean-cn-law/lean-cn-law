@@ -300,6 +300,13 @@ class IndependentSyntaxSourceTest(unittest.TestCase):
         for mutation in (dict(rule,meaningReferences=[]),dict(rule,meaningReferences=['FactStatus.established'])):
             self.assertEqual(semantic_facet_links([facet,mutation],key)[0]['status'],'unassociatedFacetRequiresReview')
             self.assertEqual(semantic_facet_links([facet,mutation],key,baseline_bindings=[facet,rule])[0]['status'],'lostFacetDependency')
+        constrained=dict(rule,resultFlow=dict(mayEstablish=True,opaque=True,requiredFacets=['Fixture.qualifier']))
+        self.assertEqual(semantic_facet_links([facet,constrained],key)[0]['status'],'positivePathsGuarded')
+        for changed in (dict(constrained,resultFlow=dict(mayEstablish=True,opaque=False,requiredFacets=[])),
+                        dict(constrained,resultFlow=dict(mayEstablish=False,opaque=False,requiredFacets=['Fixture.qualifier']))):
+            row=semantic_facet_links([facet,changed],key)[0]
+            self.assertEqual(row['status'],'returnConstraintUnverified')
+            self.assertEqual(row['positiveExistence'],'notProven')
         # Same article with a genuinely distinct interpretation is not automatically the same rule.
         unrelated=dict(rule,interpretation=dict(reading,conclusion='A different aspect'))
         self.assertEqual(semantic_facet_links([facet,unrelated],key),[])
@@ -328,6 +335,25 @@ class CompiledModifierMutationTest(unittest.TestCase):
                 self.assertNotEqual(result.returncode,0,'A constant model must fail the original regressions')
                 self.assertIn('error:',result.stdout)
                 self.assertNotIn('unknown',result.stdout+result.stderr)
+
+
+    def test_real_modifier_word_mapping_rejects_rule_label_drift(self):
+        """Independent literal mapping must disagree if the runtime rule drifts."""
+        import subprocess
+        root = pathlib.Path(__file__).resolve().parents[2]
+        module = 'CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture'
+        subprocess.run(['lake','build',module],cwd=root,check=True,capture_output=True,text=True)
+        original=root.joinpath(*module.split('.')).with_suffix('.lean').read_text(encoding='utf-8')
+        rule='⟨.manage,.autonomous,CnLaw.Semantics.Shared.ActionManners.ownerMatches⟩'
+        self.assertIn(rule,original)
+        with tempfile.TemporaryDirectory() as tmp:
+            source=pathlib.Path(tmp)/'QualifierMutation.lean'
+            source.write_text(original.replace(rule,rule.replace('.autonomous','.free'),1),encoding='utf-8')
+            result=subprocess.run(['lake','env','lean',str(source)],cwd=root,capture_output=True,text=True)
+            self.assertNotEqual(result.returncode,0)
+            self.assertIn('error:',result.stdout)
+            self.assertIn('Manner.free',result.stdout)
+            self.assertNotIn('unknown',result.stdout+result.stderr)
 
 
 if __name__=='__main__':unittest.main()

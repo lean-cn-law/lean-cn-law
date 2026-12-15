@@ -56,7 +56,7 @@ class ConformanceTest(unittest.TestCase):
             except OSError:
                 shutil.copy2(origin, target)
 
-    def audit(self, body, discover=False, strict_validity=False, extra_modules=(), structures=None, complete_sources=None, new_gate_advisory=False):
+    def audit(self, body, discover=False, strict_validity=False, extra_modules=(), structures=None, complete_sources=None, new_gate_advisory=False, post_discovery=""):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root / (MODULE.replace(".", "/") + ".lean")
@@ -93,6 +93,8 @@ class ConformanceTest(unittest.TestCase):
                               + (" " + structures if structures is not None else "")
                               + (" " + complete_sources if complete_sources is not None else "")
                               + (" [] [] true" if new_gate_advisory else "") + "\n", encoding="utf-8")
+            if post_discovery:
+                driver.write_text(driver.read_text(encoding="utf-8") + post_discovery, encoding="utf-8")
             env = os.environ.copy()
             env["LEAN_PATH"] = tmp + os.pathsep + self.lean_path
             return subprocess.run(["lean", str(driver)], cwd=ROOT, env=env,
@@ -144,6 +146,72 @@ end NominalFixture
         wrong_edition = self.audit(body.replace('"v1", 2, "1"', '"v2", 2, "1"'))
         self.assertNotEqual(wrong_edition.returncode, 0)
         self.assertIn("no unique version-compatible vocabulary", wrong_edition.stdout)
+
+    def test_positive_flow_follows_returns_instead_of_incidental_references(self):
+        # Isolated synthetic registrations exercise discovery; these are not law models.
+        body = r"""import CnLaw.Semantics.Shared.ActionManners
+namespace FlowFixture
+open CnLaw.Organization CnLaw.Semantics.Shared.ActionManners
+@[legal_model] def modifier : LegalModel (MannerRule FactStatus) :=
+  ⟨{ source := ⟨⟨.pending "fixture" "Fixture", "v1", 1, "1"⟩, "qualified action"⟩,
+     methods := [.literal], conclusion := "Synthetic component", scopeNote := "Not a legal interpretation",
+     externalFacts := ["Synthetic assessment"] }, ⟨.manage,.autonomous,id⟩⟩
+def guarded (facts : FactStatus) : FactStatus :=
+  qualify (some modifier.expected) .manage .autonomous .established facts
+@[legal_model] def direct : LegalModel (FactStatus → FactStatus) := ⟨modifier.reading,guarded⟩
+@[legal_model] def unused : LegalModel (FactStatus → FactStatus) :=
+  ⟨modifier.reading,fun facts => let _ := guarded facts; .established⟩
+@[legal_model] def escape : LegalModel (FactStatus → FactStatus) :=
+  ⟨modifier.reading,fun facts => (guarded facts).or .established⟩
+@[legal_model] def retained : LegalModel (FactStatus → FactStatus) :=
+  ⟨modifier.reading,fun facts => (guarded facts).and .established⟩
+@[legal_model] def conditional : LegalModel (Bool → FactStatus → FactStatus) :=
+  ⟨modifier.reading,fun flag facts => if flag then guarded facts else .undetermined⟩
+@[legal_model] def conditionalEscape : LegalModel (Bool → FactStatus → FactStatus) :=
+  ⟨modifier.reading,fun flag facts => if flag then guarded facts else .established⟩
+@[legal_model] def unknownCall : LegalModel ((FactStatus → FactStatus) → FactStatus → FactStatus) :=
+  ⟨modifier.reading,fun assess facts => assess facts⟩
+end FlowFixture
+"""
+        duplicated = ['def duplicate0 (facts : FactStatus) := guarded facts']
+        duplicated.extend(f'def duplicate{i} (facts : FactStatus) := (duplicate{i-1} facts).and (duplicate{i-1} facts)' for i in range(1,21))
+        duplicated += ['@[legal_model] def repeated : LegalModel (FactStatus → FactStatus) := ⟨modifier.reading,duplicate20⟩',
+                       '@[legal_model] def recovered : LegalModel (FactStatus → FactStatus) := ⟨modifier.reading,guarded⟩']
+        body = body.replace('end FlowFixture','\n'.join(duplicated)+'\nend FlowFixture')
+        result = self.audit(body, discover=True)
+        self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+        rows = {r['declaration']:r for line in result.stdout.splitlines() if line.startswith('{')
+                and (r := json.loads(line)).get('directModel')}
+        for name in ('direct','retained','conditional'):
+            self.assertIn('FlowFixture.modifier', rows['FlowFixture.'+name]['resultFlow']['requiredFacets'])
+        for name in ('unused','escape','conditionalEscape','unknownCall'):
+            self.assertEqual(rows['FlowFixture.'+name]['resultFlow']['requiredFacets'],[])
+        self.assertTrue(rows['FlowFixture.unknownCall']['resultFlow']['opaque'])
+        self.assertFalse(rows['FlowFixture.escape']['resultFlow']['opaque'])
+        self.assertTrue(rows['FlowFixture.repeated']['resultFlow']['opaque'])
+        self.assertTrue(rows['FlowFixture.repeated']['resultFlow']['budgetExhausted'])
+        self.assertIn('FlowFixture.modifier', rows['FlowFixture.recovered']['resultFlow']['requiredFacets'])
+
+    def test_positive_flow_runtime_budget_is_unknown_and_recovers(self):
+        command = r"""
+open Lean
+#eval show Lean.MetaM Unit from do
+  let limited ← CnLawNormVerify.withPositiveFlowBudget 1 do
+    for _ in [:10000] do
+      let _ ← Lean.Meta.mkFreshExprMVar (Lean.mkConst ``Nat)
+      Lean.Core.checkMaxHeartbeats "flow-budget-fixture"
+    pure (Lean.Json.mkObj [("unexpected",toJson true)])
+  match limited.getObjValAs? String "failureKind" with
+  | .ok "heartbeatBudget" => pure ()
+  | _ => throwError "expected actual local heartbeat fallback, got {limited}"
+  let recovered ← CnLawNormVerify.withPositiveFlowBudget 2000000 do
+    pure (Lean.Json.mkObj [("okay",toJson true)])
+  match recovered.getObjValAs? Bool "okay" with
+  | .ok true => pure ()
+  | _ => throwError "next analysis did not recover"
+"""
+        result = self.audit('', discover=True, post_discovery=command)
+        self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
 
     def test_normverify_deferral_is_compiled_request_not_approval(self):
         source = """

@@ -268,9 +268,13 @@ open CnLaw.Semantics.Constitution.LocalOrgans
       externalFacts := ["同一案件的实际自治机关身份、事项属地与决定归属机关。"] },
     ⟨.manage,.autonomous,CnLaw.Semantics.Shared.ActionManners.ownerMatches⟩⟩
 
+/-- 词项模型取实际规则的动作与方式，避免运行规则与另写的期望值漂移。
+下方原文映射仍独立列出经解释的字面值，其完整性证明会检出二者不一致；
+这不以同一实现自证原文含义，也不表示“自主”的读法已经有权确认。 -/
 @[legal_model] def autonomousManagementManner : LegalModel
     (List (CnLaw.Semantics.Shared.ActionVocabulary.Action × CnLaw.Semantics.Shared.ActionManners.Manner)) :=
-  ⟨autonomousManagementRule.reading,[(.manage,.autonomous)]⟩
+  ⟨autonomousManagementRule.reading,[(autonomousManagementRule.expected.action,
+    autonomousManagementRule.expected.qualifier)]⟩
 
 @[legal_model] def autonomousManagementMannerMapping : LegalModel.EnumerationMapping autonomousManagementManner :=
   { entries := [("自主地管理本地方的",[(.manage,.autonomous)])] }
@@ -330,6 +334,22 @@ open CnLaw.Semantics.Constitution.LocalOrgans
 @[legal_model] def economyAutonomyBinding : LegalModel
     (Unit → OrgType → FactStatus → FactStatus → FactStatus → (OrgId × Option OrgId) → FactStatus) :=
   ⟨economyAutonomyRule.reading,economyAutonomy⟩
+
+/-- 本模型返回成立时，实际限定规则的认定也必须成立。
+此处对全部输入证明结果约束，不仅检查函数曾引用规则；仍不证明读法唯一、
+个案事实真实或本条所有自治权限已经展开。 -/
+theorem cultureAutonomousManagement_established_requires_assessment
+    (area : Unit) (kind : OrgType) (field : CnLaw.Semantics.Shared.PublicAffairs.Field)
+    (localScope actualRole : FactStatus) (facts : OrgId × Option OrgId) :
+    cultureAutonomousManagement area kind field localScope actualRole facts = .established →
+      autonomousManagementRule.expected.assess facts = .established := by
+  unfold cultureAutonomousManagement
+  intro result
+  have guarded := CnLaw.Semantics.Shared.ActionManners.matched_rule autonomousManagementRule.expected
+    ((cultureFieldAuthority area kind field localScope).and actualRole) facts
+  dsimp only [autonomousManagementRule] at guarded result ⊢
+  rw [guarded] at result
+  exact ((FactStatus.and_eq_established_iff _ _).mp result).2
 
 /-- 决定归属已核实，也不能删去属地或实际机关资格条件。 -/
 example (actor : OrgId) (localScope actualRole : FactStatus) :
