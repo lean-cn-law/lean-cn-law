@@ -72,6 +72,10 @@ def CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12 : CnLawNormVe
 
 -- @norm-verify-text-mapping {"key":["cn_02_016","2025-10-28",9,0,"1","居民委员会根据需要设人民调解、治安保卫、公共卫生、环境和物业管理、老年人和妇女儿童工作等委员会。"],"owners":["CnLaw.Semantics.Constitutional.GrassrootsAutonomy.Organizations"],"spans":[[2,5],[10,14],[15,19],[20,24],[25,32],[33,47]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["legislation_law","2023-03-13",28,0,"1","全国人民代表大会通过的法律由国家主席签署主席令予以公布。"],"owners":["CnLaw.Semantics.Constitutional.Legislation.Promulgation"],"spans":[[0,27]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["legislation_law","2023-03-13",47,0,"1","常务委员会通过的法律由国家主席签署主席令予以公布。"],"owners":["CnLaw.Semantics.Constitutional.Legislation.Promulgation"],"spans":[[0,24]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_02_001","2022-03-11",85,0,"1","省、自治区的人民政府在必要的时候，经国务院批准，可以设立若干派出机关。"],"owners":["CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans"],"spans":[[0,1],[2,5],[30,34]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_02_001","2022-03-11",85,0,"2","县、自治县的人民政府在必要的时候，经省、自治区、直辖市的人民政府批准，可以设立若干区公所，作为它的派出机关。"],"owners":["CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans"],"spans":[[0,1],[2,5],[41,44]],"unmappedClauses":[]}

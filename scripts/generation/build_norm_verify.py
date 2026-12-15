@@ -364,6 +364,18 @@ def source_matches(source: dict, law: str, edition: str) -> bool:
     return source["edition"] == edition and law in [source["law"], *source.get("law_aliases", [])]
 
 
+def unique_text_mapping_source(row: dict, sources: dict[str, dict]) -> dict | None:
+    """Use the same reviewed law aliases and exact edition as typed projections.
+
+    The key remains the author's law identity; do not rewrite coordinates or
+    merge independently pinned bodies. Ambiguous snapshots stay outside the
+    deterministic text baseline until reviewed.
+    """
+    candidates = [source for source in sources.values()
+                  if source_matches(source, *row["key"][:2])]
+    return candidates[0] if len(candidates) == 1 else None
+
+
 def norm_data_module(meta: dict) -> str | None:
     # The national S/N module hierarchy is defined by the existing skeleton compiler.
     module = meta["module"].replace("CnLawNational.S.", "CnLawNational.N.", 1)
@@ -899,10 +911,9 @@ def render(registrations: dict, bindings: list[dict] | None = None) -> dict[Path
     mapped_by_owner = {}
     for row in text_mapping_inventory(bindings):
         # Only previously reviewed exact snapshots form a blocking baseline.
-        candidates = [source for source in sources.values()
-                      if (source["law"],source["edition"]) == tuple(row["key"][:2])]
-        if row["spans"] and len(candidates) == 1:
-            mapped_by_owner.setdefault(candidates[0]["owner"], []).append(
+        source = unique_text_mapping_source(row, sources)
+        if row["spans"] and source is not None:
+            mapped_by_owner.setdefault(source["owner"], []).append(
                 {k:row[k] for k in ("key","owners","spans","unmappedClauses")})
     require_reviewed_regressions(registrations, [c for checks in discovered.values() for c in checks])
     sections = reviewed_sections()
@@ -1046,8 +1057,7 @@ def verify_required_projections(registrations: dict, base: str) -> None:
     bindings = discover_bindings(registrations, extra_modules=modules)
     discovered = resolve_discovered(bindings, sources, registrations)
     current_text = [row for row in text_mapping_inventory(bindings)
-                    if sum((source["law"],source["edition"]) == tuple(row["key"][:2])
-                           for source in sources.values()) == 1]
+                    if unique_text_mapping_source(row, sources) is not None]
     # The initial rollout has no baseline; report its existing debt first.
     # Thereafter, newly omitted hard clauses in changed owners block.
     omitted = newly_unmapped_clauses(previous_text,current_text,affected) if previous_text else []

@@ -431,6 +431,10 @@ class CompiledModifierMutationTest(unittest.TestCase):
             self.assertNotEqual(result.returncode,0)
             self.assertIn('error:',result.stdout)
             self.assertIn('Manner.free',result.stdout)
+            # The broad source phrase is unchanged. Failure must include the
+            # independent mapping's coverage proof, not only a later theorem.
+            self.assertIn("field 'complete'",result.stdout)
+            self.assertIn('LegalModel.EnumerationMapping',result.stdout)
             self.assertNotIn('unknown',result.stdout+result.stderr)
 
 

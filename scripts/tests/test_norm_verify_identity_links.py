@@ -39,6 +39,31 @@ class IdentityLinksTest(unittest.TestCase):
         self.assertFalse(gen.source_matches(result, 'fixture', '2021-01-01'))
         self.assertFalse(gen.source_matches(result, 'unrelated', '2020-01-01'))
 
+    def test_reviewed_alias_participates_in_deterministic_text_regressions(self):
+        sources = self.run_links()
+        quote = "甲决定事项；乙负责监督。"
+        def inventory(terms, edition="2020-01-01", law="fixture"):
+            binding = dict(directModel=True, registration="registered", law=law,
+                           edition=edition, article=1, suffix=0, paragraph="1",
+                           quotation=quote, module="Fixture.Model", declaration="Fixture.Model.rule",
+                           mappedText=[dict(terms=terms)])
+            return [row for row in gen.text_mapping_inventory([binding])
+                    if gen.unique_text_mapping_source(row, sources) is not None]
+        complete = inventory(["甲决定事项", "乙负责监督"])
+        partial = inventory(["甲决定事项"])
+        self.assertEqual(len(complete), 1)
+        # Keep the alias and independently anchored raw coordinates intact.
+        self.assertEqual(complete[0]["key"][:2], ["fixture", "2020-01-01"])
+        self.assertEqual(gen.unique_text_mapping_source(complete[0], sources), sources["snapshot"])
+        affected = {"Fixture.Model"}
+        self.assertEqual(gen.newly_unmapped_clauses(complete, complete, affected), [])
+        self.assertEqual(gen.newly_unmapped_clauses(complete, partial, affected)[0]["text"], "乙负责监督")
+        self.assertTrue(gen.missing_text_mapping_spans(complete, partial, affected))
+        self.assertEqual(inventory([quote], edition="2021-01-01"), [])
+        self.assertEqual(inventory([quote], law="unreviewed"), [])
+        sources["duplicate"] = copy.deepcopy(sources["snapshot"])
+        self.assertEqual(inventory([quote]), [])
+
     def test_equal_title_does_not_create_link(self):
         self.links = []
         self.sources['snapshot']['law_aliases'] = ['untrusted-input']
