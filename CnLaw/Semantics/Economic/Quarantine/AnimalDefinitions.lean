@@ -87,17 +87,48 @@ private theorem or_established_iff (a b : FactStatus) :
 
 @[legal_source] def article46 : LawSource.SourceText where
   provision := ⟨.registered "cn_05_011", "2009-08-27", ArticleId.ordinary 46, "1"⟩
-  quotation := "“动物”是指饲养、野生的活动物，如畜、禽、兽、蛇、龟、鱼、虾、蟹、贝、蚕、蜂等；\n“动物产品”是指来源于动物未经加工或者虽经加工但仍有可能传播疫病的产品，如生皮张、毛类、肉类、脏器、油脂、动物水产品、奶制品、蛋类、血液、精液、胚胎、骨、蹄、角等；\n“植物”是指栽培植物、野生植物及其种子、种苗及其他繁殖材料等；\n“植物产品”是指来源于植物未经加工或者虽经加工但仍有可能传播病虫害的产品，如粮食、豆、棉花、油、麻、烟草、籽仁、干果、鲜果、蔬菜、生药材、木材、饲料等；\n“其他检疫物”是指动物疫苗、血清、诊断液、动植物性废弃物等。"
+  quotation := "本法下列用语的含义是： （一）“动物”是指饲养、野生的活动物，如畜、禽、兽、蛇、龟、鱼、虾、蟹、贝、蚕、蜂等； （二）“动物产品”是指来源于动物未经加工或者虽经加工但仍有可能传播疫病的产品，如生皮张、毛类、肉类、脏器、油脂、动物水产品、奶制品、蛋类、血液、精液、胚胎、骨、蹄、角等； （三）“植物”是指栽培植物、野生植物及其种子、种苗及其他繁殖材料等； （四）“植物产品”是指来源于植物未经加工或者虽经加工但仍有可能传播病虫害的产品，如粮食、豆、棉花、油、麻、烟草、籽仁、干果、鲜果、蔬菜、生药材、木材、饲料等； （五）“其他检疫物”是指动物疫苗、血清、诊断液、动植物性废弃物等。"
 
 @[legal_model] def article46Model :
     LegalModel (QuarantineTraits → Article46Result) :=
   ⟨{ source := article46
      methods := [.literal]
-     conclusion := "五类检疫对象分别依其明示构成要素判断：动物须为饲养或野生且活动物；动物产品与植物产品均以来源和加工后传播疫病或病虫害的可能为条件；其他检疫物列出四类示例。"
-     scopeNote := "各句末尾“等”为开放表述，本模型只对列明要素作必要条件与充分条件的形式化，不据此否定开放范围外由有权机关认定的其他对象。"
+     conclusion := "本法第四十六条以“本法下列用语的含义是：”引导，并分第（一）至（五）项依次定义动物、动物产品、植物、植物产品和其他检疫物；五类检疫对象分别依其明示构成要素判断：动物须为饲养或野生且活动物；动物产品与植物产品均以来源和加工后传播疫病或病虫害的可能为条件；其他检疫物列出四类示例。"
+     scopeNote := "五项编号术语构成术语清单；各定义中“如…等”例举后的“等”为开放表述，本模型只对列明要素作必要条件与充分条件的形式化，不据此否定开放范围外由有权机关认定的其他对象。"
      assumptions := ["“饲养”“野生”“栽培”“野生植物”及“加工”等概念按具体检疫对象的作用范围核定，未跨法合并。"]
      externalFacts := ["对象是否处于活动物状态、是否来源于动物或植物、是否经加工以及加工后是否仍可能传播疫病或病虫害，均须由外部事实与专业鉴定核定。"] },
    article46Rules⟩
+
+/-- 第四十六条编号列明的五个用语。各术语内部列举示例的“等”仍为开放范围。 -/
+@[legal_model, legal_non_action] inductive DefinedTerm where
+  | animal
+  | animalProduct
+  | plant
+  | plantProduct
+  | other
+  deriving DecidableEq, Repr
+
+@[legal_model] def definedTerms : LegalModel (List DefinedTerm) :=
+  ⟨{ source := article46, methods := [.literal]
+     conclusion := "第四十六条以“本法下列用语的含义是：”引导，并以第（一）至（五）项依次定义动物、动物产品、植物、植物产品和其他检疫物五个术语。"
+     scopeNote := "仅登记五项编号术语清单；各术语定义内部“如…等”示例后的开放范围仍由对应定义模型与外部事实核定。" },
+   [.animal, .animalProduct, .plant, .plantProduct, .other]⟩
+
+@[legal_model] def definedTermsMapping : LegalModel.EnumerationMapping definedTerms where
+  entries := [("（一）“动物”", [.animal]),
+    ("（二）“动物产品”", [.animalProduct]),
+    ("（三）“植物”", [.plant]),
+    ("（四）“植物产品”", [.plantProduct]),
+    ("（五）“其他检疫物”", [.other])]
+  termsPresent := by decide
+  distinctTerms := by decide
+  distinctValues := by decide
+  complete := by decide
+
+/-- 防误报；不作为缺陷入库；待法学复核。五个编号术语与官方第四十六条顺序一致。 -/
+theorem definedTerms_exact :
+    definedTerms.expected = [.animal, .animalProduct, .plant, .plantProduct, .other] := by
+  rfl
 
 /-- 防误报；不作为缺陷入库；待法学复核。第一项“动物”须同时满足饲养或野生且为活动物。 -/
 theorem article46_animal_iff (x : QuarantineTraits) :
