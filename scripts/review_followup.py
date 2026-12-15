@@ -63,7 +63,10 @@ PUBLIC_FILES = frozenset({
     "bundle/manifest.json", "bundle/questions.jsonl", "report.json",
     "anonymous-hints.json", "summary.md", "cost.json",
 })
-OPTIONAL_PUBLIC_FILES = frozenset({"toolchain-setup-cost.json"})
+BINDING_EVIDENCE_FILE = "binding-inputs.json"
+BINDING_EXECUTION_FILE = "binding-execution.json"
+OPTIONAL_PUBLIC_FILES = frozenset({"toolchain-setup-cost.json", BINDING_EVIDENCE_FILE,
+                                   BINDING_EXECUTION_FILE})
 
 
 def canonical(value):
@@ -548,6 +551,20 @@ def project_snapshot(snapshot):
     return review_impact.decode(review_impact.encode(projected)), withheld
 
 
+def validate_packet_material(packet, material, state):
+    """Same original key/material/state contract before and after queue filtering."""
+    if (packet.get("status", "open") != state["status"]
+            or type(packet.get("claimed", False)) is not bool
+            or packet.get("claimed", False) != state["claimed"]):
+        raise ReplayError("distribution_state_mismatch")
+    try:
+        actual = build_review.evidence_material(packet)
+    except (KeyError, TypeError, ValueError, AttributeError):
+        raise ReplayError("invalid_distribution_packet") from None
+    if actual != material or packet.get("key") != build_review.digest(canonical(material))[:24]:
+        raise ReplayError("distribution_material_mismatch")
+
+
 def validate_distribution_inputs(pair, context, projections, comparison):
     """Validate producer inputs too: the queue intentionally ignores extra rows.
 
@@ -606,39 +623,48 @@ def validate_distribution_inputs(pair, context, projections, comparison):
             raise ReplayError("invalid_distribution_packet")
         rid = packet["id"]
         state = after_states[rid]
-        if (packet.get("status", "open") != state["status"]
-                or type(packet.get("claimed", False)) is not bool
-                or packet.get("claimed", False) != state["claimed"]):
-            raise ReplayError("distribution_state_mismatch")
-        try:
-            material = build_review.evidence_material(packet)
-        except (KeyError, TypeError, ValueError, AttributeError):
-            raise ReplayError("invalid_distribution_packet") from None
-        if (material != pair[1]["questions"][rid]
-                or packet.get("key") != build_review.digest(canonical(material))[:24]):
-            raise ReplayError("distribution_material_mismatch")
+        validate_packet_material(packet, pair[1]["questions"][rid], state)
         seen.add(rid)
     if seen != expected:
         raise ReplayError("distribution_packet_coverage_mismatch")
 
 
-def evidence_identity(pair, context, projections, public):
+def evidence_identity(pair, context, projections, public, *, binding_pair=None, execution=None):
     """Same commitment for production and offline recomputation; costs excluded."""
-    return identity({
+    payload = {
         "snapshots": pair, "manifest": public["manifest"], "packets": public["packets"],
         "per_question": public["per_question"], "projections": projections, "context": context,
-    })
+    }
+    if binding_pair is not None:
+        payload["binding_inputs"] = binding_pair
+    if execution is not None:
+        payload["binding_execution"] = execution
+    return identity(payload)
 
 
-def public_analysis(pair, context, projections):
-    """All inputs here are public; recompute uses this exact same composition."""
+def _followup_comparison(pair, binding_pair):
+    """Use matched, independently decoded binding evidence before filtering packets."""
     comparison = review_impact.compare(*pair)
+    if binding_pair is None:
+        return comparison
+    import review_binding_followup
+    return review_binding_followup.combine(
+        comparison, review_binding_followup.compare_bindings(pair, binding_pair))
+
+
+def public_analysis(pair, context, projections, *, binding_pair=None):
+    """All inputs here are public; recompute uses this exact same composition."""
+    if binding_pair is not None and any(projections.values()):
+        raise ReplayError("binding_projection_not_supported")
+    comparison = _followup_comparison(pair, binding_pair)
     validate_distribution_inputs(pair, context, projections, comparison)
     states = context["states"]
     unsafe_packets = set(context["unsafe_packet_ids"])
     unresolved = set(comparison["unresolved"])
     packets = context["packets"]
-    manifest, questions = review_queue.build_bundle(*pair, comparison, packets)
+    manifest, questions = (review_queue.build_bundle(*pair, comparison, packets)
+                           if binding_pair is None else
+                           review_queue.build_bundle(*pair, None, packets, binding_pair=binding_pair))
     # build_bundle is unchanged. Its calculated keys for anonymous comparison
     # witnesses are NOT valid original question keys: remove those whole bases
     # and label the replacements, rather than passing them off as exportable.
@@ -721,20 +747,25 @@ def public_analysis(pair, context, projections):
                 removed=sorted(set(pair[0]["questions"]) - set(pair[1]["questions"])))
 
 
-def public_result(before, after):
+def public_result(before, after, *, binding_pair=None):
     original = [before["snapshot"], after["snapshot"]]
-    raw_report = review_impact.compare(*original)
     pair, projections = [], {}
     for name, snap in zip(("before", "after"), original):
         projected, projections[name] = project_snapshot(snap)
         pair.append(projected)
+    # Binding-aware offline callers only: never carry an original private
+    # snapshot into the public composition. Production collection/recompute
+    # do not opt in until they have an explicit public binding envelope.
+    if binding_pair is not None and any(projections.values()):
+        raise ReplayError("binding_projection_not_supported")
+    raw_report = _followup_comparison(original, binding_pair)
     unsafe = {p["id"] for p in after["packets"] if personal_metadata(p)}
     blocked = unsafe | set(projections["after"]) | set(raw_report["unresolved"])
     context = dict(states={"before": before["states"], "after": after["states"]},
                    unsafe_packet_ids=sorted(unsafe),
                    packets=[p for p in after["packets"]
                             if p["id"] in raw_report["affected"] and p["id"] not in blocked])
-    result = public_analysis(pair, context, projections)
+    result = public_analysis(pair, context, projections, binding_pair=binding_pair)
     if result["comparison"] != raw_report:
         raise ReplayError("anonymous_projection_changed_comparison")
     result.update(pair=pair, projections=projections, context=context)
@@ -763,6 +794,10 @@ def summary(report):
             safe = lambda value: str(value).replace("|", "&#124;").replace("<", "&lt;").replace("\n", " ")
             reasons = ", ".join(row["material"])
             paths = "; ".join(" → ".join(p) for p in row["paths"])
+            if report.get("binding_evidence") == "verified_public_compiled_endpoints":
+                binding_paths = [side + ": " + match["relation"] + " " + " → ".join(match["path"])
+                                 for side in ("before", "after") for match in row.get("bindings", {}).get(side, [])]
+                paths = "; ".join(filter(None, [paths, *binding_paths]))
             detail = report["per_question"][rid]
             eligible = "available" if detail["eligibility"]["available"] else detail["eligibility"]["reason"]
             reason = detail["exclusion"] or "原协议公开题包，仅供人工复查"
@@ -771,6 +806,15 @@ def summary(report):
         lines += ["", "本次未完成比较；没有产出可据以宣称“未发现变化”的结果。"]
     if report["status"] == "skipped":
         lines += ["", "跳过依据是两端规范化输入、材料及状态一致；未运行 Lean，未声称根声明均可解析。"]
+    if report.get("binding_evidence") == "supplied_public_compiled_endpoints":
+        lines += ["", "本次仅重放外部提供的已编译双端公开证据，未运行 Lean 或核验证据署名。"]
+    if report.get("binding_evidence") == "verified_public_compiled_endpoints":
+        lines += ["", "本次显式启用了双端绑定执行：先核对固定 Git 端点与协议，再在独立检出中调用官方 collector，"
+                  "核对两份输入的完整快照、声明图及绑定行后才合并影响。", "",
+                  "绑定结论：`" + report["binding_status"]["status"] + "`；未完成原因：`"
+                  + ", ".join(report["binding_status"]["incomplete_reasons"]) + "`。",
+                  "binding-execution.json 与缓存身份可离线复算，但不是签名或独立来源认证。"
+                  "法律版本、历史 Norm 及独立核验仍未由本入口确认。"]
     lines += ["", "JSON 与公开题包可下载。cost.json 单列本次耗时，不参与证据身份。",
               "完整重算应使用本报告的两个完整提交号与相同 runner / 协议 / 工具链；"
               "快照摘要仅检测传输损坏，不证明来源或署名。", ""]
@@ -942,6 +986,92 @@ def artifact_json(contents):
         raise ReplayError("invalid_artifact_json") from None
 
 
+def require_binding_prerequisites():
+    # Keep normal plan/run independent of the optional binding queue.
+    for module in ("review_binding_followup", "review_binding_impact", "review_bindings"):
+        if not (ROOT / "scripts" / (module + ".py")).is_file():
+            raise ReplayError("binding_prerequisites_missing")
+
+
+def decode_public_binding_inputs(envelopes):
+    """Only explicit public evidence, never endpoint scripting or private projections."""
+    if not isinstance(envelopes, list) or len(envelopes) != 2 or personal_metadata(envelopes):
+        raise ReplayError("invalid_public_binding_inputs")
+    require_binding_prerequisites()
+    import review_binding_followup
+    return review_binding_followup.decode_pair([canonical(doc) for doc in envelopes])
+
+
+def report_status(public, binding_pair=None):
+    if public["coverage"]["unresolved"]:
+        return "incomplete", "unresolved_roots"
+    if binding_pair is not None and not public["coverage"]["bindings"]["coverage_complete"]:
+        return "incomplete", "binding_coverage_incomplete"
+    if public["comparison"]["uncompiled_sides"]:
+        return "skipped", "identical_normalized_inputs"
+    return "completed", "compared"
+
+
+def replay_public_bindings(before, after, states_file, packets_file, output, *, execution=None, cost=None):
+    """Offline entry for two already compiled public #1924 envelopes."""
+    started = time.monotonic()
+    envelopes = [artifact_json(Path(path).read_bytes()) for path in (before, after)]
+    binding_pair = decode_public_binding_inputs(envelopes)
+    states = artifact_json(Path(states_file).read_bytes())
+    if not isinstance(states, dict) or set(states) != {"before", "after"}:
+        raise ReplayError("invalid_distribution_inputs")
+    packets = [artifact_json(line) for line in Path(packets_file).read_bytes().split(b"\n") if line.strip()]
+    ids = set()
+    for packet in packets:
+        if (not isinstance(packet, dict) or not isinstance(packet.get("id"), str)
+                or not packet["id"].strip() or packet["id"] in ids):
+            raise ReplayError("invalid_distribution_packet")
+        ids.add(packet["id"])
+    import review_followup_live as live
+    # Validate the whole supplied public inventory before impact selection, even
+    # in offline mode. Unknown history sources/unused private rows are errors.
+    live.validate_public_inputs(sys.modules[__name__], binding_pair, packets)
+    sides = [dict(snapshot=snapshot, states=states[name], packets=packets if name == "after" else [])
+             for name, (snapshot, _) in zip(("before", "after"), binding_pair)]
+    public = public_result(*sides, binding_pair=binding_pair)
+    status, reason = report_status(public, binding_pair)
+    report = {key: public[key] for key in
+              ("per_question", "coverage", "counts", "anonymous_hints", "removed")}
+    report.update(format=FORMAT, purpose="human_follow_up", status=status, reason=reason,
+                  before=public["pair"][0]["head"], after=public["pair"][1]["head"],
+                  states=states, compare=public["comparison"], packet_count=len(public["packets"]),
+                  binding_evidence="supplied_public_compiled_endpoints")
+    if execution is not None:
+        report.update(live.result_fields(sys.modules[__name__], execution, binding_pair, public))
+    report["evidence_sha256"] = evidence_identity(
+        public["pair"], public["context"], public["projections"], public,
+        binding_pair=binding_pair, execution=execution)
+    output = Path(output)
+    output.mkdir()
+    for name, snap in zip(("before", "after"), public["pair"]):
+        write_json(output / (name + ".json"), dict(format=PUBLIC_SNAPSHOT, purpose="comparison_only",
+                   evidence=json.loads(review_impact.encode(snap)), withheld=public["projections"][name]))
+    review_queue.write_bundle(output / "bundle", public["manifest"], public["packets"])
+    write_json(output / BINDING_EVIDENCE_FILE, envelopes)
+    if execution is not None:
+        write_json(output / BINDING_EXECUTION_FILE, execution)
+    write_json(output / "comparison.json", public["comparison"])
+    write_json(output / "distribution-inputs.json", public["context"])
+    write_json(output / "anonymous-hints.json", public["anonymous_hints"])
+    write_json(output / "report.json", report)
+    if cost is None:
+        cost = dict(format=FORMAT, lean_builds=0, declaration_reuses=0, phases=[])
+    else:
+        cost = deepcopy(cost)
+        cost["wall_seconds"] += round(time.monotonic() - started, 6)
+    write_json(output / "cost.json", cost)
+    (output / "summary.md").write_text(summary(report), encoding="utf-8", newline="\n")
+    checksums = {path.relative_to(output).as_posix(): digest(path.read_bytes())
+                 for path in sorted(output.rglob("*")) if path.is_file()}
+    write_json(output / "checksums.json", checksums)
+    return report
+
+
 def recompute(directory):
     """Reproduce the full comparison and anonymous hints, never hidden originals."""
     directory = Path(directory)
@@ -968,26 +1098,41 @@ def recompute(directory):
         pair.append(review_impact.decode(canonical(doc["evidence"])))
         projections[name] = doc["withheld"]
     context = documents["distribution-inputs.json"]
-    public = public_analysis(pair, context, projections)
-    cmp, manifest, questions = public["comparison"], public["manifest"], public["packets"]
-    actual_packets = [artifact_json(line) for line in contents["bundle/questions.jsonl"].splitlines()]
     report = documents["report.json"]
     if not isinstance(report, dict):
         raise ReplayError("recomputed_evidence_mismatch")
-    if report.get("evidence_sha256") != evidence_identity(pair, context, projections, public):
+    binding_pair = (decode_public_binding_inputs(documents[BINDING_EVIDENCE_FILE])
+                    if BINDING_EVIDENCE_FILE in documents else None)
+    if (binding_pair is not None) != ("binding_evidence" in report):
+        raise ReplayError("binding_evidence_mode_mismatch")
+    execution = documents.get(BINDING_EXECUTION_FILE)
+    is_live = report.get("binding_evidence") == "verified_public_compiled_endpoints"
+    if (BINDING_EXECUTION_FILE in documents) != is_live or (is_live and not isinstance(execution, dict)):
+        raise ReplayError("binding_execution_mode_mismatch")
+    if binding_pair is not None:
+        import review_followup_live as live
+        live.validate_public_inputs(sys.modules[__name__], binding_pair, context["packets"])
+    public = public_analysis(pair, context, projections, binding_pair=binding_pair)
+    public["context"] = context
+    cmp, manifest, questions = public["comparison"], public["manifest"], public["packets"]
+    actual_packets = [artifact_json(line) for line in contents["bundle/questions.jsonl"].split(b"\n") if line.strip()]
+    if report.get("evidence_sha256") != evidence_identity(
+            pair, context, projections, public, binding_pair=binding_pair, execution=execution):
         raise ReplayError("evidence_sha256_mismatch")
     if cmp["uncompiled_sides"] and (
             cmp["uncompiled_sides"] != ["before", "after"] or pair[0]["questions"] != pair[1]["questions"]
             or context["states"]["before"] != context["states"]["after"]):
         raise ReplayError("recomputed_evidence_mismatch")
-    status, reason = (("incomplete", "unresolved_roots") if cmp["unresolved"] else
-                      ("skipped", "identical_normalized_inputs") if cmp["uncompiled_sides"] else
-                      ("completed", "compared"))
+    status, reason = report_status(public, binding_pair)
     expected_report = {key: public[key] for key in
                        ("per_question", "coverage", "counts", "anonymous_hints", "removed")}
     expected_report.update(format=FORMAT, purpose="human_follow_up", status=status, reason=reason,
                            before=pair[0]["head"], after=pair[1]["head"], states=context["states"],
                            compare=cmp, packet_count=len(questions))
+    if binding_pair is not None:
+        expected_report["binding_evidence"] = "supplied_public_compiled_endpoints"
+    if is_live:
+        expected_report.update(live.result_fields(sys.modules[__name__], execution, binding_pair, public))
     # Canonical comparison distinguishes booleans from numeric counts as well.
     if any(canonical(actual) != canonical(expected) for actual, expected in (
             (documents["comparison.json"], cmp), (documents["bundle/manifest.json"], manifest),
@@ -1014,6 +1159,16 @@ def main(argv=None):
     running.add_argument("--plan", type=Path, required=True)
     running.add_argument("--output", type=Path, required=True)
     running.add_argument("--timeout", type=int, default=1200)
+    supplied = sub.add_parser("replay-bindings", help="offline replay of two public compiled snapshots")
+    for arg in ("before", "after", "states", "packets", "output"):
+        supplied.add_argument("--" + arg, type=Path, required=True)
+    bound = sub.add_parser("run-bindings", help="opt-in verified collection of two fixed Git endpoints")
+    bound.add_argument("--repo", type=Path, default=ROOT)
+    for arg in ("before", "after"):
+        bound.add_argument("--" + arg, required=True)
+        bound.add_argument("--" + arg + "-bindings", type=Path, required=True)
+    bound.add_argument("--output", type=Path, required=True)
+    bound.add_argument("--timeout", type=int, default=1200)
     check = sub.add_parser("recompute")
     check.add_argument("directory", type=Path)
     args = parser.parse_args(argv)
@@ -1041,6 +1196,17 @@ def main(argv=None):
                 raise ReplayError("positive_timeout_required")
             planned = json.loads(args.plan.read_text(encoding="utf-8"))
             result = run_plan(args.repo, planned, args.output, args.timeout)
+            print(canonical({k: result[k] for k in ("status", "reason")}))
+            return 2 if result["status"] == "incomplete" else 0
+        if args.command == "replay-bindings":
+            result = replay_public_bindings(args.before, args.after, args.states, args.packets, args.output)
+            print(canonical({k: result[k] for k in ("status", "reason", "packet_count")}))
+            return 2 if result["status"] == "incomplete" else 0
+        if args.command == "run-bindings":
+            require_binding_prerequisites()
+            import review_followup_live as live
+            result = live.run(sys.modules[__name__], args.repo, args.before, args.after,
+                              (args.before_bindings, args.after_bindings), args.output, args.timeout)
             print(canonical({k: result[k] for k in ("status", "reason")}))
             return 2 if result["status"] == "incomplete" else 0
         result = recompute(args.directory)

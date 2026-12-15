@@ -94,11 +94,29 @@ def declarations_endpoint(root: Path, roots_file: Path):
     return {"declarations": graph, "lean_version": version}
 
 
+def bindings_endpoint(root: Path, sha: str):
+    """Internal opt-in mode; the controller pins both complete import closures.
+
+    Use the official collector, not a reconstruction from supplied model names.
+    Its full graph and binding rows must subsequently equal the supplied input.
+    The collector's +local marker is never stripped or relabelled here.
+    """
+    endpoint_modules(root)
+    codec = importlib.import_module("review_bindings")
+    if Path(codec.__file__).resolve() != (root / "scripts/review_bindings.py").resolve():
+        raise RuntimeError("binding collector was not loaded from the endpoint")
+    version = runtime_version(root)
+    snapshot, bindings = codec.collect()
+    if snapshot["head"] != sha:
+        raise ValueError("binding collector did not return the exact clean endpoint")
+    return {"binding": json.loads(codec.encode(snapshot, bindings)), "lean_version": version}
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--sha", required=True)
-    parser.add_argument("--mode", required=True, choices=("collect", "declarations"))
+    parser.add_argument("--mode", required=True, choices=("collect", "declarations", "bindings"))
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--roots", type=Path)
     args = parser.parse_args(argv)
@@ -109,6 +127,7 @@ def main(argv=None) -> int:
     try:
         root = args.root.resolve(strict=True)
         result = (collect_endpoint(root, args.sha) if args.mode == "collect" else
+                  bindings_endpoint(root, args.sha) if args.mode == "bindings" else
                   declarations_endpoint(root, args.roots))
         text = json.dumps(result, ensure_ascii=False, sort_keys=True,
                           separators=(",", ":"), allow_nan=False) + "\n"
