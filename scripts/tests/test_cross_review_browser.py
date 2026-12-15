@@ -352,10 +352,10 @@ class CrossReviewBrowserTests(unittest.TestCase):
 
     def test_bilingual_sample_notes_and_example_limit(self):
         payload = dict(portable=True, batches=[self.demo], stale=[])
-        for lang, scope, counting, limitation in (
-            ("zh", "不代表裁判比例", "记录数不等于人数", "不代表已获法学复核"),
+        for lang, scope, counting, limitation, demo_label in (
+            ("zh", "不代表裁判比例", "记录数不等于人数", "不代表已获法学复核", "模拟示例"),
             ("en", "Not a court outcome rate", "records do not establish the number of people",
-             "not a legally reviewed finding"),
+             "not a legally reviewed finding", "Demo"),
         ):
             with self.subTest(lang=lang), tempfile.TemporaryDirectory() as directory:
                 probe = """
@@ -367,6 +367,10 @@ class CrossReviewBrowserTests(unittest.TestCase):
                       check(el("cr-stats-sample-note").textContent.includes(SCOPE) &&
                         el("cr-stats-counting-note").textContent.includes(COUNTING),
                         "translated scope and deduplication limits");
+                      const badge = document.querySelector(".cr-demo");
+                      check(badge && badge.getClientRects().length > 0 &&
+                        badge.textContent.trim() === DEMO_LABEL,
+                        "translated demo badge remains visible after switching views");
                     }
                     el("cr-next").click();
                     const details = el("cr-pitfalls");
@@ -378,7 +382,7 @@ class CrossReviewBrowserTests(unittest.TestCase):
                       example.querySelector("strong").textContent.includes(LIMITATION),
                       "the unchanged example and translated limitation are visible together");
                 """.replace("SCOPE", json.dumps(scope)).replace("COUNTING", json.dumps(counting)).replace(
-                    "LIMITATION", json.dumps(limitation))
+                    "LIMITATION", json.dumps(limitation)).replace("DEMO_LABEL", json.dumps(demo_label))
                 page = Path(directory, "cross-review.html")
                 page.write_text(self.build_page(payload, "", probe, lang), encoding="utf-8")
                 self.visit(directory, page.as_uri())
