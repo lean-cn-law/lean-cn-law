@@ -21,6 +21,37 @@ HAS_Z3 = importlib.util.find_spec("z3") is not None
 class PureParserAndArtifactTests(unittest.TestCase):
     """Tests that run unconditionally (with or without z3-solver installed)."""
 
+    def test_personal_fine_stays_with_its_actor(self) -> None:
+        # Synthetic controls: a unit fine can also be the basis of a personal fine.
+        for clause in (
+            "主要负责人处罚款",
+            "直接责任人员处罚金",
+            "主管人员处以不少于50,000元的罚款",
+            "主管人员处以警告并处不少于五万元的罚款",
+            "主管人员依法处以警告或者五万元以下罚款",
+            "主管人员可以处以警告并处罚款",
+            "主管人员处与违法所得相对应且不少于五万元的罚款",
+            "其他责任人员处对单位罚款数额百分之五以上百分之十以下的罚款",
+            "直接责任人员处单位罚款数额百分之五的罚款",
+            "直接责任人员可以处上一年度从本企业事业单位取得收入百分之五十以下的罚款",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIsNotNone(z3s.PERSONAL_FINE_RE.fullmatch(clause))
+        for clause in (
+            "主要负责人处罚均不免除对单位罚款",
+            "主要负责人处罚不影响罚款",
+            "主管人员处以警告不影响对该单位的罚款",
+            "主管人员处以警告不影响单位罚款",
+            "主管人员处以警告不影响单位应缴罚款",
+            "主要负责人处分不影响单位应缴罚款",
+        ):
+            with self.subTest(clause=clause):
+                self.assertIsNone(z3s.PERSONAL_FINE_RE.search(clause))
+        personal = "对个人处每平方米二元以下的罚款"
+        match = z3s.PERSONAL_FINE_RE.search(personal + "、对单位处每平方米十元以下的罚款")
+        self.assertIsNotNone(match)
+        self.assertEqual(match.group(), personal)
+
     def test_strict_low_amount_matches_whole_operator_and_preserves_groups(self) -> None:
         for prefix in ("不足", "不满", "低于", "未达到"):
             with self.subTest(prefix=prefix):
@@ -303,6 +334,10 @@ class Z3SolverEngineTests(unittest.TestCase):
             "；对直接责任人员处不少于五万元的罚款。",
             "；对主管人员处不少于五万元的罚款。",
             "；对主管人员处不少于50,000元的罚款。",
+            "；对主要负责人处罚款不得少于五万元。",
+            "；对主管人员处以不少于50,000元的罚款。",
+            "；对主管人员处以警告并处不少于五万元的罚款。",
+            "；对主管人员处与违法所得相对应且不少于五万元的罚款。",
             "；对其主管人员，处以不少于五万元的罚款。",
             "；对直接负责的主管人员，可处不少于五万元的罚款。",
             "；对主管人员给予警告，并处不少于五万元的罚款。",
@@ -334,6 +369,10 @@ class Z3SolverEngineTests(unittest.TestCase):
                 "，但无论是否追究其主要负责人的责任，对单位的罚款不得低于十万元。",
                 "，但无论是否对主要负责人处罚，对单位的罚款不得低于十万元。",
                 "，但无论是否对主要负责人处罚,对单位的罚款不得低于十万元。",
+                "，但无论是否对主要负责人处罚均不免除对单位罚款不得低于十万元的要求。",
+                "，但对主管人员处以警告不影响对该单位的罚款不得低于十万元的要求。",
+                "，但对主管人员处以警告不影响单位应缴罚款不得低于十万元的要求。",
+                "，但对主管人员处以警告并不影响单位应缴罚款不得低于十万元的要求。",
                 "，但无论是否对法定代表人给予警告，对单位的罚款不得低于十万元。",
             ):
                 with self.subTest(scan=scan.__name__, same_actor_tail=same_actor_tail):

@@ -739,16 +739,24 @@ def extract_fixed_fines(text: str) -> list[tuple[int, int, int, int, str]]:
     return out
 
 
-# Keep a comma inside a grouped amount (50,000), but stop at clause punctuation.
-_FINE_CLAUSE_CHAR = r"(?:[^，,；;。]|(?<=[0-9]),(?=[0-9]))"
+# Stop before a new target or penalty word. Only the final 罚[款金] may
+# complete 处罚款, so generic 处罚 cannot borrow a later fine.
+_FINE_CLAUSE_CHAR = (
+    r"(?:(?!单位的?罚[款金])[^，,；;。对罚]"
+    r"|(?<=相)对"                 # 相对应 does not introduce a target.
+    r"|(?<=[0-9]),(?=[0-9]))"    # Keep grouped amounts (50,000) intact.
+)
 # A role mentioned in a condition (e.g. 法定代表人变更登记) is not a new
 # penalty target. Require fine wording for the last role in a list: a warning
 # or a generic 处罚 on its own does not end the unit's monetary conditions.
 PERSONAL_FINE_RE = re.compile(
     r"(?:主管人员|直接责任人员|其他责任人员|有关责任人员|法定代表人|主要负责人|高级管理人员|实际控制人|对个人)"
     rf"(?:[，,](?:违法所得|货值金额|违法经营额|销售额|营业额){_FINE_CLAUSE_CHAR}{{1,24}}的)?"
-    r"(?:[，,]?给予警告)?[，,]?(?:依法|可以?|应当)?(?:分别)?(?:并|另)?"
-    rf"(?:处(?!理){_FINE_CLAUSE_CHAR}*|的?)罚[款金]"
+    r"(?:[，,]?(?:给予|处以?)警告)?[，,]?(?:依法|可以?|应当)?(?:分别)?(?:并|另)?"
+    # 警告并处 can introduce a fine, but 警告并不影响 cannot.
+    r"(?:处(?![理分置]|以?警告(?![并另](?:处|罚)|或))"
+    # A personal fine may be a percentage of the unit's fine (处对单位罚款数额…).
+    rf"(?:以?对?该?单位罚款数额)?{_FINE_CLAUSE_CHAR}*|的?)罚[款金]"
 )
 # Keep the existing conservative exclusions for ambiguous pairings. Only
 # explicit personal sanctions above may cut off a unit's trailing floor.
