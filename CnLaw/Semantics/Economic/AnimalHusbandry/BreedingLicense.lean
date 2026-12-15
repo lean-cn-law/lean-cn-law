@@ -495,7 +495,7 @@ theorem art82Fine_threshold_jump :
   | substandardAsBreedingStock
   /-- 第四项：销售未经批准进口的种畜禽。 -/
   | unapprovedImportedStock
-  /-- 第五项：未附具第30条规定的合格证明、检疫证明或家畜系谱（分流至第88条，不适用第85条）。 -/
+  /-- 第五项：未附具第30条规定的合格证明、检疫证明或家畜系谱（分流至第88条，其中缺检疫证明的由第88条第2款转致《动物防疫法》，均不适用第85条）。 -/
   | missingRequiredDocuments
   /-- 第六项：销售未经审定或者鉴定的种畜禽品种、配套系（分流至第81条，不适用第85条）。 -/
   | unapprovedUnappraisedBreed
@@ -523,7 +523,7 @@ theorem art82Fine_threshold_jump :
     distinctValues := by decide
     complete := by decide }
 
-/-- 第85条明确限定仅适用于第31条第一项至第四项，排除第五项（归第88条）与第六项（归第81条）。 -/
+/-- 第85条明确限定仅适用于第31条第一项至第四项，排除第五项（归第88条，其中缺检疫证明的由第88条第2款转致《动物防疫法》）与第六项（归第81条）。 -/
 @[legal_model] def triggersArt85 : ProhibitedSaleItem → Bool
   | .counterfeitBreedOrLine
   | .lowerGenerationAsHigher
@@ -555,7 +555,7 @@ theorem art82Fine_threshold_jump :
   ⟨{ source := art85
      methods := [.literal, .systematic]
      conclusion := "第85条仅覆盖第31条第一项至第四项；第五项（缺证）与第六项（未审定鉴定）不在本条射程内；情节严重时并处吊销种畜禽生产经营许可证或者营业执照。"
-     scopeNote := "不替代农业农村部门与市场监管部门的职责分工，也不处理第88条或第81条的具体罚则。"
+     scopeNote := "不替代农业农村部门与市场监管部门的职责分工，也不处理第88条（含第2款转致《动物防疫法》）或第81条的具体罚则。"
      supporting := [⟨art31, .relatedProvision, "同版第31条六项销售种畜禽禁止行为。"⟩]
      externalFacts := ["销售行为落入第31条的具体项别及事实是否查实。",
                        "是否构成“情节严重”。"] },
