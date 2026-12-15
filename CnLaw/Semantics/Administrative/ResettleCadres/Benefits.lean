@@ -462,6 +462,13 @@ theorem dual_qualification_gap_iff (wageFen : Nat) :
   simp
   omega
 
+/-- 普通退休只要求达到相应周岁门槛并参加革命工作满十年。 -/
+theorem eligibleArt4Item1_iff (p : CadreProfile) :
+    eligibleArt4Item1 p = true ↔
+      ((p.sex = .male ∧ 60 ≤ p.age) ∨ (p.sex = .female ∧ 55 ≤ p.age)) ∧
+        10 ≤ p.serviceYears := by
+  cases h : p.sex <;> simp [eligibleArt4Item1, h]
+
 /-! ## 五、荣誉与特殊贡献加发 5%–15% 及原标准工资上限（第 5 条） -/
 
 @[legal_source] def art5Source : SourceText where
@@ -472,7 +479,7 @@ theorem dual_qualification_gap_iff (wageFen : Nat) :
 @[legal_model] def bonusRateValid (bonusPercent : Nat) : Bool :=
   decide (5 ≤ bonusPercent ∧ bonusPercent ≤ 15)
 
-/-- 第 5 条读法一（保底优先）：先将提高后的比例封顶在 100%（不超过原标准工资比例），再适用第 4 条最低保障。 -/
+/-- 第 5 条读法一（保底优先）：假设按原标准工资计发率增加 bonusPercent 个百分点，先将所得比例封顶在 100%（不超过原标准工资比例），再适用第 4 条最低保障。 -/
 @[legal_model] def applyBonusPreserveFloor (wageFen baseRatePercent floorFen bonusPercent : Nat) : Option Nat :=
   if bonusRateValid bonusPercent then
     let cappedRate := min (baseRatePercent + bonusPercent) 100
@@ -480,7 +487,7 @@ theorem dual_qualification_gap_iff (wageFen : Nat) :
   else
     none
 
-/-- 第 5 条读法二（硬性原标准工资封顶）：在含第 4 条保底的金额上再直接取 `min _ wageFen`。 -/
+/-- 第 5 条读法二（硬性原标准工资封顶）：同样假设按原标准工资计发率增加 bonusPercent 个百分点，在含第 4 条保底的金额上再直接取 `min _ wageFen`。 -/
 @[legal_model] def applyBonusHardWageCap (wageFen baseRatePercent floorFen bonusPercent : Nat) : Option Nat :=
   if bonusRateValid bonusPercent then
     let raised := max (wageFen * (baseRatePercent + bonusPercent) / 100) floorFen
@@ -496,8 +503,9 @@ theorem dual_qualification_gap_iff (wageFen : Nat) :
       scopeNote := "荣誉资格与是否保持荣誉须外部核定；本模型重点检验低工资情形下第 5 条封顶与第 4 条最低保障的衔接。"
       supporting := [⟨art4p3Source, .relatedProvision, "第 4 条 2500 分最低保障。"⟩,
                      ⟨art4p4Source, .relatedProvision, "第 4 条 3500 分最低保障。"⟩]
-      assumptions := ["标准工资百分比乘除采用整数分向下取整（wage * rate / 100）。"]
-      externalFacts := ["是否获得并保持荣誉或被认定有特殊贡献，以及酌定提高的具体百分点。"] }
+      assumptions := ["两种封顶读法均按原标准工资计发率加点（如 60% 加 10 个百分点得 70%）；是否应按原退休费相对增幅计算，留待法学复核。",
+                      "标准工资百分比乘除采用整数分向下取整（wage * rate / 100）。"]
+      externalFacts := ["是否获得并保持荣誉或被认定有特殊贡献，以及酌定提高的幅度。"] }
     (bonusRateValid, applyBonusPreserveFloor, applyBonusHardWageCap)
 
 /-- 保底优先读法下，任意合法加发结果均不低于第 4 条最低保障，且当原标准工资 ≥ 保底额时不超过原标准工资。 -/
@@ -524,6 +532,18 @@ theorem art5_hard_cap_reduces_below_floor :
     applyBonusHardWageCap 2000 60 2500 10 = some 2000 ∧
       applyBonusPreserveFloor 2000 60 2500 10 = some 2500 := by
   decide
+
+/-- 保底优先时，恰在加发幅度超出闭区间 [5, 15] 时拒绝计算。 -/
+theorem applyBonusPreserveFloor_none_iff (wageFen baseRate floorFen bonus : Nat) :
+    applyBonusPreserveFloor wageFen baseRate floorFen bonus = none ↔
+      bonus < 5 ∨ 15 < bonus := by
+  simp [applyBonusPreserveFloor, bonusRateValid] <;> omega
+
+/-- 硬性封顶时，恰在加发幅度超出闭区间 [5, 15] 时拒绝计算。 -/
+theorem applyBonusHardWageCap_none_iff (wageFen baseRate floorFen bonus : Nat) :
+    applyBonusHardWageCap wageFen baseRate floorFen bonus = none ↔
+      bonus < 5 ∨ 15 < bonus := by
+  simp [applyBonusHardWageCap, bonusRateValid] <;> omega
 
 /-! ## 六、退职条件与生活费（第 6 条）及与第 4 条二分关系 -/
 
@@ -681,6 +701,12 @@ example : eligibleForLeave true (some .pre19370707Cadre) = true := by decide
 example : eligibleForLeave false (some .pre19370707Cadre) = false := by decide
 example : eligibleForLeave true none = false := by decide
 
+-- 普通退休无需失能证明，年龄与参加革命工作年限须同时达标。
+example : eligibleForRetirement ⟨.male, 60, 10, .postPRC, false, false, false, 5000⟩ = true := by decide
+example : eligibleForRetirement ⟨.female, 55, 10, .postPRC, false, false, false, 5000⟩ = true := by decide
+example : eligibleForRetirement ⟨.female, 54, 10, .postPRC, false, false, false, 5000⟩ = false := by decide
+example : eligibleForRetirement ⟨.male, 60, 9, .postPRC, false, false, false, 5000⟩ = false := by decide
+
 -- 第 4 条与第 6 条：男 49/50 岁、女 44/45 岁、工龄 9/10 年临界切换（退休 vs 退职）
 example :
     let m49 : CadreProfile := ⟨.male, 49, 10, .postPRC, true, false, false, 5000⟩
@@ -724,6 +750,14 @@ example :
 example : bonusRateValid 4 = false ∧ bonusRateValid 5 = true ∧
     bonusRateValid 15 = true ∧ bonusRateValid 16 = false := by decide
 example : applyBonusPreserveFloor 10000 90 2500 15 = some 10000 := by decide
+
+example : applyBonusHardWageCap 10000 60 2500 16 = none := by decide
+example : applyBonusPreserveFloor 10000 60 2500 4 = none := by decide
+
+-- 计发率增加 10 个百分点与原退休费相对增加 10% 的同案对照。
+example : applyBonusPreserveFloor 10000 60 2500 10 = some 7000 ∧
+    applyBonusHardWageCap 10000 60 2500 10 = some 7000 ∧
+    (10000 * 60 / 100) * 110 / 100 = 6600 := by decide
 
 -- 第 8 条：安家补助费 7500/7501 分与 15000/15001 分临界
 example : resignedResettlementFen .generalRelocation 7500 = 15000 ∧

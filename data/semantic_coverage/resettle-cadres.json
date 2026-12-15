@@ -27,6 +27,12 @@
     "law_id": "cn_04_002",
     "article": "body",
     "module": "CnLaw.Semantics.Administrative.ResettleCadres.Benefits",
+    "theorem": "CnLaw.Semantics.Administrative.ResettleCadres.eligibleArt4Item1_iff"
+  },
+  {
+    "law_id": "cn_04_002",
+    "article": "body",
+    "module": "CnLaw.Semantics.Administrative.ResettleCadres.Benefits",
     "theorem": "CnLaw.Semantics.Administrative.ResettleCadres.standardPension_ge_floor"
   },
   {
@@ -58,6 +64,18 @@
     "article": "body",
     "module": "CnLaw.Semantics.Administrative.ResettleCadres.Benefits",
     "theorem": "CnLaw.Semantics.Administrative.ResettleCadres.incapacitated_partition"
+  },
+  {
+    "law_id": "cn_04_002",
+    "article": "body",
+    "module": "CnLaw.Semantics.Administrative.ResettleCadres.Benefits",
+    "theorem": "CnLaw.Semantics.Administrative.ResettleCadres.applyBonusPreserveFloor_none_iff"
+  },
+  {
+    "law_id": "cn_04_002",
+    "article": "body",
+    "module": "CnLaw.Semantics.Administrative.ResettleCadres.Benefits",
+    "theorem": "CnLaw.Semantics.Administrative.ResettleCadres.applyBonusHardWageCap_none_iff"
   },
   {
     "law_id": "cn_04_002",
