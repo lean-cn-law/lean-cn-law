@@ -11,35 +11,35 @@
     }
   },
   "summary": {
-    "total_deduplicated": 726,
+    "total_deduplicated": 727,
     "confirmed_total": 16,
     "confirmed_by_taxonomy": {
       "legislativeDefect": 4,
       "interpretiveGap": 7,
       "constructiveLeave": 5
     },
-    "candidate_to_review_total": 710,
-    "candidate_with_lean_proof": 500,
+    "candidate_to_review_total": 711,
+    "candidate_with_lean_proof": 501,
     "candidate_doctrinal_only": 210,
-    "total_with_lean_proof": 516,
+    "total_with_lean_proof": 517,
     "review_progress_pct": 2.2,
     "raw_channel_counts": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 36,
       "national_static_300": 137,
-      "deep_semantics_exposed": 37,
+      "deep_semantics_exposed": 38,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
-    "raw_total_before_dedup": 800,
+    "raw_total_before_dedup": 801,
     "deduplicated_merged_count": 74,
     "channel_dedup_presence": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 32,
       "national_static_300": 134,
-      "deep_semantics_exposed": 31,
+      "deep_semantics_exposed": 32,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
@@ -49,8 +49,8 @@
     "admin_regs_z3_proved_raw": 95,
     "ji_static_proved_raw": 71,
     "ji_static_mechanical_raw": 9,
-    "deep_semantics_exposed_scanned": 37,
-    "deep_semantics_exposed_new_unique": 10
+    "deep_semantics_exposed_scanned": 38,
+    "deep_semantics_exposed_new_unique": 11
   },
   "by_department": [
     {
@@ -107,10 +107,10 @@
       "slug": "economic",
       "issue_number": 445,
       "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
-      "total": 161,
+      "total": 162,
       "confirmed": 2,
-      "candidate_to_review": 159,
-      "candidate_with_lean_proof": 114,
+      "candidate_to_review": 160,
+      "candidate_with_lean_proof": 115,
       "candidate_doctrinal_only": 45
     },
     {
@@ -12374,6 +12374,50 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%8F%8D%E6%B4%97%E9%92%B1%E6%B3%95%E3%80%8B%E7%AC%AC55%E6%9D%A1%20%28cc7d54b4d86e%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/NationalAudit/Economic.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:dac8798d35eb",
+      "primary_id": "dac8798d35eb",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "台湾同胞投资保护法",
+      "articles": [
+        4
+      ],
+      "citation_zh": "《台湾同胞投资保护法》第4条",
+      "department": "经济法",
+      "department_en": "Economic Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "同一组四项例外事实下，两种读法对国有化给出相反结论",
+      "summary_zh": "同一组四项例外事实下，两种读法对国有化给出相反结论。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/Economic/CrossStraitInvestment/Expropriation.lean",
+      "lean_files": [
+        "CnLaw/Semantics/Economic/CrossStraitInvestment/Expropriation.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.Economic.CrossStraitInvestment.Expropriation.readings_diverge_on_nationalization"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "dac8798d35eb"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%8F%B0%E6%B9%BE%E5%90%8C%E8%83%9E%E6%8A%95%E8%B5%84%E4%BF%9D%E6%8A%A4%E6%B3%95%E3%80%8B%E7%AC%AC4%E6%9D%A1%20%28dac8798d35eb%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Economic/CrossStraitInvestment/Expropriation.lean"
     },
     {
       "id": "admin_regs_z3:3ead8fd89908",
