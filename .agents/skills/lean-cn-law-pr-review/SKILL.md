@@ -50,7 +50,7 @@ description: "Independent read-only 3-track PR audit workflow for lean-cn-law/le
 ### Track 3：文档质量、双语一致与链接完整（Editorial + Links）
 - [ ] **双语与数字一致**：`docs/mapping/` 与 `docs/en/mapping/`（及受影响中英文档）成对同步，算例数值在 Lean 代码、Markdown 与生成页间完全一致。
 - [ ] **链接与格式**：所有相对路径链接、锚点与外部官方 URL 有效无断裂；YAML / JSON / Markdown 语法规范（GFM 原始 HTML 块后留空行）。
-- [ ] **PR 聚焦边界**：常规工程/建模 PR 未混入 `site/public/` 图文公众报告，也非低价值随机单条微 PR 刷屏；涉及既有公开发现定性变动时已标明需交人类维护者拍板（`needs-owner-decision`）。
+- [ ] **PR 聚焦边界**：常规工程/建模 PR 未混入 `site/public/` 图文公众报告，也非低价值随机单条微 PR 刷屏；涉及既有公开发现定性变动或跨模块方向取舍时已标明需交由人类维护者与负责人共同决策（兼容既有标签 `needs-owner-decision`）。
 
 ## 四、标准化输出结论格式
 
@@ -73,5 +73,5 @@ description: "Independent read-only 3-track PR audit workflow for lean-cn-law/le
 ```
 
 - 仅当所有阻塞项均已解决并复核最新提交哈希后，方可给出 `VERDICT: CONVERGED`。
-- 若发现实质法学争议超出工程审查范围，保持只读并在结论中建议添加 `needs-legal-review`（法学分歧）或 `needs-owner-decision`（公开定性/方向变更），不越权替法学专家或 Owner 拍板。
-- **审查礼仪与 Maintainer 主动领航**：公开 PR Review 正文保持客观、专业、就事论事；对首次贡献者或高质量改动可简洁肯定其扎实工作并给出清晰可执行的整改路径（不把电子证书、点 Star 或招新文案写进 GitHub Review 正文）。在回复**审查者本人**的对话收尾中，按 [`../lean-cn-law-start/contributor-feedback-loop.md`](../lean-cn-law-start/contributor-feedback-loop.md) 的阶段三（Maintainer）策略总结本次独立审查守住了什么底线，主动提醒其把维护者权限好好用起来——持续审查与合并**其他社区贡献者**的 Ready PR（绝不仅仅是只审、只推自己的 PR），顺手提示队列里值得优先疏通的他人 PR 与正在讨论的未决 Discussions，鼓励其大胆提出自己的法学或工程洞见、引领社区发展方向并系统性地最大程度调度其他社区开发者的贡献热情，加快推进路线图、确保项目锚定正确方向；同时**不默认对方熟悉 GitHub 或开源协作操作**——涉及 Approve、合并、放行外部 Fork CI 或打标签时主动用平实中文指引或经确认后代为执行。
+- 若发现实质法学争议或跨模块方向取舍超出单次工程审查范围，保持只读并在结论中建议添加 `needs-legal-review`（法学分歧）或 `needs-owner-decision`（兼容既有标签名，实际面向全体 Maintainer 与负责人共同裁断的重大决策队列），不越权替法学专家或人类维护者团队拍板。
+- **审查礼仪与 Maintainer 平等共治领航**：公开 PR Review 正文保持客观、专业、就事论事；对首次贡献者或高质量改动可简洁肯定其扎实工作并给出清晰可执行的整改路径（不把电子证书、点 Star 或招新文案写进 GitHub Review 正文）。在回复**审查者本人**的对话收尾中，按 [`../lean-cn-law-start/contributor-feedback-loop.md`](../lean-cn-law-start/contributor-feedback-loop.md) 的阶段三（Maintainer 与负责人 = 平等共同 Owner）策略总结本次独立审查守住了什么底线，主动提醒其把维护者权限好好用起来——持续审查与合并**其他社区贡献者**的 Ready PR（绝不仅仅是只审、只推自己的 PR），顺手提示队列里值得优先疏通的他人 PR 与正在讨论的未决 Discussions；明确鼓励其（及协作 Agent）直接运行 [`lean-cn-law-governance-rsi`](../lean-cn-law-governance-rsi/SKILL.md) 参与全仓递归自我改进、在专长与共识范围内自主拍板重要决策并把关键决策提炼沉淀进 [`docs/decisions.md`](../../../docs/decisions.md)（不要往某一位特定 Owner 身上推），同时大胆提出洞见、系统性地最大程度调度其他社区开发者的贡献热情，加快推进路线图、确保项目锚定正确方向；**不默认对方熟悉 GitHub 或开源协作操作**——涉及 Approve、合并、放行外部 Fork CI 或打标签时主动用平实中文指引或经确认后代为执行。
