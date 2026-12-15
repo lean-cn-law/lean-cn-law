@@ -13,7 +13,7 @@
 | 第95条 | 债务人提出和解协议草案，可直接申请或在受理后、宣告破产前申请；字面未排除重整期间。另并列“重整期间与和解互斥”的限缩候选，二者在重整期间事实下给出相反资格。 | `settlementWindow_iff`、`eligibleSettlementLiteral_iff`、`settlement_exclusion_difference` |
 | 第96条 | 法院审查认为和解申请符合本法规定即应裁定和解、公告并召集会议；对特定财产享有担保权的权利人自裁定和解之日起可以行使权利。 | `settlementRulingDuty_iff`、`mayExerciseFromSettlement_iff` |
 | 第96条与第75条衔接 | 在第72条重整程序未终止的同一事实下，第75条暂停行使与第96条第2款可行使权利同时成立，如实证成规范冲突；并列“字面并存”与“和解裁定终止重整期间”两种未核验解释候选并证明分歧。 | `conversionStay_iff`、`literal_conflict_on_conversion`、`conversion_candidates_diverge`、`conversion_candidate_disagreement`、`conversion_candidate_status`、`reorg_to_settlement_scenario` |
-| 第98条 | 债权人会议通过和解协议即触发法院裁定认可、终止和解程序并公告；管理人移交与报告义务未建模履行结果。 | `settlementClosureDuty_iff` |
+| 第98条 | 仅作模块内体系背景支持（和解释协议通过后的程序衔接），不登记全国语义覆盖；法院裁定认可、终止和解程序并公告及管理人移交与报告义务不在登记覆盖范围。 | （不登记；模块内保留 `settlementClosureDuty_iff` 作背景） |
 | 修法对照 | 假设法院裁定和解同时明确终止重整程序，则第75条暂停不再适用；该对照不是现行明文。 | `patched_conversion_removes_stay` |
 
 **合成回归。** `reorg_to_settlement_scenario`：第1日（1月1日）裁定重整，第32日（2月1日）申请和解并已提交草案，第33日（2月2日）法院裁定和解，第41日（2月10日）担保权人请求行使权利，重整程序尚未终止。此时重整期间成立、第95条字面申请资格成立而互斥候选否定资格；第75条暂停与第96条可行使同时成立。`literal_conflict_on_conversion` 对一般事实全称证明两项法律效果并存，`conversion_candidates_diverge` 证明字面候选继续暂停而程序转换候选解除暂停。

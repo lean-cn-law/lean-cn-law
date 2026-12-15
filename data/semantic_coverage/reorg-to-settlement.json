@@ -106,11 +106,5 @@
     "article": "96",
     "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
     "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.patched_conversion_removes_stay"
-  },
-  {
-    "law_id": "cn_03_020",
-    "article": "98",
-    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
-    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.settlementClosureDuty_iff"
   }
 ]
