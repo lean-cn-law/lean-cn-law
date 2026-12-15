@@ -19,7 +19,7 @@ The law had no registered semantic evidence; this topic follows the roadmap's La
 | `inScope_established_iff` | Only a Taiwan-region investor investing in another province, autonomous region or municipality falls within Article 2(2). |
 | `inScope_negated_iff` | A clearly different investor origin, or a destination in the Taiwan region, Hong Kong, Macao or abroad, is outside the statutory definition. |
 | `foreign_investor_out`, `hong_kong_macao_out` | The two express exclusion routes. |
-| `unresolved_origin_pending` | An unresolved origin remains undetermined; a mainland destination alone does not establish scope. |
+| `unresolved_origin_pending` | An unresolved origin with an established mainland provincial destination remains undetermined; an expressly excluded destination still yields negation. |
 
 The model treats “other provinces, autonomous regions and municipalities” as one verified mainland provincial destination category. It does not enumerate all administrative divisions. A destination in the Taiwan region, Hong Kong, Macao or abroad is not an “other province, autonomous region or municipality”. Investor eligibility, investment form, market access and actual control remain external facts.
 
@@ -30,7 +30,9 @@ The first clause prohibits “nationalization” and “expropriation” togethe
 - **Literal reading**: nationalization is always prohibited; the exception opens only expropriation.
 - **Functional reading**: nationalization may be treated as a form of expropriation and enter the same four-condition exception.
 
-The four conditions are special circumstances, public interest, legal procedure and corresponding compensation. All four must hold. A definite denial blocks the measure; an unresolved condition leaves it undetermined. “Corresponding compensation” is an external legal judgment; no uniform amount is assumed.
+The four conditions are special circumstances, public interest, legal procedure and corresponding compensation. All four must hold. Any definite denial blocks the measure; the result is undetermined only if no condition is denied and at least one is unresolved. “Corresponding compensation” is an external legal judgment; no uniform amount is assumed.
+
+Articles 5, 22 and 28 of the [Implementing Rules (2020 revision)](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_ece8962d95464c53aacd4001daf3ecd9.html) qualify the scope. Article 5 directs analogous application of relevant foreign-related economic laws and administrative regulations where the Act and Rules are silent. Article 22 already requires the investment's value immediately before the expropriation decision plus reasonable-rate interest from expropriation to payment, with lawful foreign-exchange conversion and remittance. Omission of required interest therefore precludes treating corresponding compensation as established; valuation, rate and other applicable rules require separate assessment. Article 28 permits analogous application of the Rules to mainland investment through organizations established by Taiwan compatriots in other countries or regions. The direct-definition model does not adjudicate that separate route.
 
 | Theorem | What is checked |
 | --- | --- |
@@ -44,7 +46,7 @@ The four conditions are special circumstances, public interest, legal procedure 
 | `requisition_unresolved` | Article 4 does not mention “requisition”; that branch remains undetermined and is not automatically opened by the four conditions. |
 | `literal_gate_ignores_timeliness_and_fairness` | The literal model is insensitive to “timely” and “fair and reasonable”; even if both are negated, the four express conditions still permit expropriation in this model. |
 
-The last result is an **interpretive-gap candidate**, not a proven legislative defect. Whether “corresponding compensation” absorbs timeliness and fairness, or whether nationalization is a species of expropriation, remains for legal review.
+The last result establishes only insensitivity of the model to two unused fields when corresponding compensation is held fixed. Article 22 of the Rules already specifies valuation and interest; the theorem does not establish that omitted interest or unfair compensation is legally permitted. The applicability of further timeliness and fairness requirements and the treatment of nationalization as expropriation remain for legal review.
 
 ### Worked cases
 
@@ -54,7 +56,7 @@ Assume all four conditions hold:
 - Nationalization: still prohibited under the literal reading; permitted under the functional reading.
 - Requisition: undetermined.
 
-If the first three conditions hold and corresponding compensation is definitely denied, expropriation is blocked. If compensation is unresolved, expropriation remains undetermined. If all four conditions hold but timely and fair-reasonable compensation are both denied, the literal model still permits expropriation, showing that the model does not cover those two dimensions.
+If the first three conditions hold and corresponding compensation is definitely denied, expropriation is blocked. If the first three conditions hold and compensation is unresolved, expropriation remains undetermined. If all four conditions hold but timely and fair-reasonable compensation are both denied, the literal model still permits expropriation, showing that the model does not cover those two dimensions.
 
 ### Verification
 

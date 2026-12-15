@@ -22,12 +22,14 @@ Expropriation requires all of the following:
 - legal procedure;
 - corresponding compensation.
 
-`expropriation_iff` proves that all four must hold. `missing_compensation_blocks` and `missing_procedure_blocks` prove that a definite denial of compensation or procedure blocks the measure. `pending_compensation` proves that unresolved compensation leaves the result undetermined.
+`expropriation_iff` proves that all four must hold. `missing_compensation_blocks` and `missing_procedure_blocks` prove that a definite denial of compensation or procedure blocks the measure. `pending_compensation` proves that compensation left unresolved yields an undetermined result when the other three conditions hold. Any definite denial takes precedence; the result is undetermined only if none is denied and at least one remains unresolved.
+
+Articles 5, 22 and 28 of the [Implementing Rules (2020 revision)](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_ece8962d95464c53aacd4001daf3ecd9.html) qualify the scope. Article 5 directs analogous application of relevant foreign-related economic laws and administrative regulations where the Act and Rules are silent. Article 22 already requires the investment's value immediately before the expropriation decision plus reasonable-rate interest from expropriation to payment, with lawful foreign-exchange conversion and remittance. Omission of required interest therefore precludes treating corresponding compensation as established; valuation, rate and other applicable rules require separate assessment. Article 28 permits analogous application of the Rules to mainland investment through organizations established by Taiwan compatriots in other countries or regions. The direct-definition model does not adjudicate that separate route.
 
 ### Two open points
 
 - **Requisition**: Article 4 does not mention “requisition”. The module leaves that branch undetermined and does not automatically open it when the four conditions hold. Whether another legal norm governs requisition requires separate review.
-- **Compensation standard**: Article 4 says only “corresponding compensation”; it does not expressly state “timely” or “fair and reasonable”. `literal_gate_ignores_timeliness_and_fairness` proves that the literal model is insensitive to those two dimensions. This does not mean the law permits unfair compensation; it means the text of Article 4 alone does not entail those requirements. Whether systematic interpretation absorbs them into “corresponding” remains for legal review.
+- **Compensation standard**: Article 4 uses “corresponding compensation”; Article 22 of the Rules further specifies valuation and interest. `literal_gate_ignores_timeliness_and_fairness` establishes only model insensitivity to two unused fields with corresponding compensation held fixed. Applicability of additional timeliness and fairness requirements remains for legal review.
 
 ### Conclusion boundary
 
