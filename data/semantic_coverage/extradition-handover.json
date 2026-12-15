@@ -7,6 +7,12 @@
   },
   {
     "law_id": "cn_09_006",
+    "article": "36",
+    "module": "CnLaw.Semantics.Procedural.Extradition.HandoverAndAuthorization",
+    "theorem": "CnLaw.Semantics.ExtraditionHandover.article36_no_valid_grant_no_duties"
+  },
+  {
+    "law_id": "cn_09_006",
     "article": "38",
     "module": "CnLaw.Semantics.Procedural.Extradition.HandoverAndAuthorization",
     "theorem": "CnLaw.Semantics.ExtraditionHandover.article38_iff"
@@ -22,6 +28,48 @@
     "article": "40",
     "module": "CnLaw.Semantics.Procedural.Extradition.HandoverAndAuthorization",
     "theorem": "CnLaw.Semantics.ExtraditionHandover.article40_abandonment_iff"
+  },
+  {
+    "law_id": "cn_09_006",
+    "article": "40",
+    "module": "CnLaw.Semantics.Procedural.Extradition.HandoverAndAuthorization",
+    "theorem": "CnLaw.Semantics.ExtraditionHandover.article40_inconsistent_input_pending"
+  },
+  {
+    "law_id": "cn_09_006",
+    "article": "40",
+    "module": "CnLaw.Semantics.Procedural.Extradition.HandoverAndAuthorization",
+    "theorem": "CnLaw.Semantics.ExtraditionHandover.article40_future_receipt_pending"
+  },
+  {
+    "law_id": "cn_09_006",
+    "article": "40",
+    "module": "CnLaw.Semantics.Procedural.Extradition.HandoverAndAuthorization",
+    "theorem": "CnLaw.Semantics.ExtraditionHandover.article40_future_application_pending"
+  },
+  {
+    "law_id": "cn_09_006",
+    "article": "40",
+    "module": "CnLaw.Semantics.Procedural.Extradition.HandoverAndAuthorization",
+    "theorem": "CnLaw.Semantics.ExtraditionHandover.article40_initialDeadline_any_start"
+  },
+  {
+    "law_id": "cn_09_006",
+    "article": "40",
+    "module": "CnLaw.Semantics.Procedural.Extradition.HandoverAndAuthorization",
+    "theorem": "CnLaw.Semantics.ExtraditionHandover.article40_effective_deadline_formula"
+  },
+  {
+    "law_id": "cn_09_006",
+    "article": "40",
+    "module": "CnLaw.Semantics.Procedural.Extradition.HandoverAndAuthorization",
+    "theorem": "CnLaw.Semantics.ExtraditionHandover.article40_deadline_day_boundary"
+  },
+  {
+    "law_id": "cn_09_006",
+    "article": "40",
+    "module": "CnLaw.Semantics.Procedural.Extradition.HandoverAndAuthorization",
+    "theorem": "CnLaw.Semantics.ExtraditionHandover.article40_extension_expiry_boundary"
   },
   {
     "law_id": "cn_09_006",

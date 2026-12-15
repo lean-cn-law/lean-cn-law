@@ -1,5 +1,6 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Interpretation
+import CnLaw.Kernel.Organization
 
 /-!
 # 《中华人民共和国引渡法》第 36、38、40、42、43、52 条：决定授权、移交期限与暂缓/临时引渡衔接
@@ -27,6 +28,7 @@ import CnLaw.Kernel.Interpretation
 namespace CnLaw.Semantics.ExtraditionHandover
 
 open CnLaw
+open CnLaw.Organization
 
 /-! ## 法源原文 -/
 
@@ -183,11 +185,19 @@ theorem article52_disagree_on_department_grant :
 
 theorem article36_iff (r : DelegationReading) (d : GrantDecision)
     (alreadyArrested : Bool) :
-    (art36Duties r d alreadyArrested).notifySupremePeopleCourt = true ↔
-      stateCouncilGrantRecognized r d = true ∧
+    ((art36Duties r d alreadyArrested).notifySupremePeopleCourt = true ↔
+      stateCouncilGrantRecognized r d = true) ∧
     ((art36Duties r d alreadyArrested).decideExtraditionArrest = true ↔
       stateCouncilGrantRecognized r d = true ∧ alreadyArrested = false) := by
   simp [art36Duties, Bool.and_eq_true]
+
+/-- 未获有效授权的准予决定既不触发通知最高人民法院，也不触发立即决定引渡逮捕；
+两条义务即使同时为假也分别与授权前提对应。 -/
+theorem article36_no_valid_grant_no_duties (r : DelegationReading) (d : GrantDecision)
+    (alreadyArrested : Bool) (h : stateCouncilGrantRecognized r d = false) :
+    (art36Duties r d alreadyArrested).notifySupremePeopleCourt = false ∧
+    (art36Duties r d alreadyArrested).decideExtraditionArrest = false := by
+  simp [art36Duties, h]
 
 /-! ## 第 38 条：公安机关执行与外交部通知约定 -/
 
@@ -244,7 +254,8 @@ theorem article42_iff (r : DelegationReading) (d : GrantDecision)
 
 /-! ## 第 43 条：临时引渡的条件与决定 -/
 
-/-- 临时引渡审查事实。`stateCouncilDecision` 与两高同意分别核定，
+/-- 临时引渡审查事实。`seriousObstacle` 表示暂缓引渡“可能”给请求国刑事诉讼
+造成严重障碍这一法定可能性判断；`stateCouncilDecision` 与两高同意分别核定，
 不从授权部门决定本身推定国务院已作出临时引渡决定。 -/
 @[legal_model] structure TemporaryExtraditionFacts where
   grant : GrantDecision
@@ -275,7 +286,7 @@ theorem article42_iff (r : DelegationReading) (d : GrantDecision)
     (DelegationReading → TemporaryExtraditionFacts → Bool × Bool) :=
   ⟨{ source := art43Source1
      methods := [.literal, .systematic]
-     conclusion := "暂缓引渡可能给请求国刑事诉讼造成严重障碍，且不妨碍境内诉讼并获请求国立即无条件送回保证时，可依请求临时引渡；决定由国务院征得最高人民法院或者最高人民检察院同意后作出。"
+     conclusion := "暂缓引渡可能给请求国的刑事诉讼造成严重障碍，在不妨碍境内正在进行的刑事诉讼并获请求国立即无条件送回保证时，可依请求临时引渡；决定由国务院征得最高人民法院或者最高人民检察院同意后作出。"
      scopeNote := "仅检验条件与决定主体要件；授权读法只影响第42条暂缓引渡入口是否成立，不扩张第43条第2款的决定主体。"
      supporting := [
        ⟨art43Source2, .relatedProvision, "第43条第2款规定临时引渡决定由国务院征得最高人民法院或者最高人民检察院同意后作出。"⟩,
@@ -331,6 +342,8 @@ theorem article52_downstream_divergence :
   extensionRequestedOn : Option Nat
   extensionDays : Nat
   extensionApproved : Bool
+  /-- 批准作出日；`extensionApproved = true` 时须有已发生且不早于申请日的批准日。 -/
+  extensionApprovedOn : Option Nat := none
   deriving DecidableEq, Repr
 
 /-- 十五日期间的末日；没有约定移交日期时返回 `none`，不存在起算点。 -/
@@ -408,6 +421,38 @@ theorem article52_downstream_divergence :
 @[legal_model] def canReagree (f : HandoverFacts) : Bool :=
   withinInitial f && !receivedWithinInitial f && f.uncontrollableCause
 
+/-- 时间一致性校验：接收、延长申请与批准均须已相对于 `currentDay` 发生；
+与约定日期之关系亦须一致。仅用于当前时点权限判断，避免未来事实倒推当前结论。 -/
+@[legal_auxiliary "第40条当前时点输入的时间一致性校验，供一致输入与待核输入分流复用"]
+def timeConsistent (f : HandoverFacts) : Bool :=
+  (match f.receivedOn with
+    | none => true
+    | some day => decide (day ≤ f.currentDay)) &&
+  (match f.extensionRequestedOn with
+    | none => true
+    | some day => decide (day ≤ f.currentDay)) &&
+  (match f.extensionApprovedOn with
+    | none => true
+    | some day => decide (day ≤ f.currentDay)) &&
+  (match f.agreedHandoverDate with
+    | none => true
+    | some start =>
+        (match f.receivedOn with
+          | none => true
+          | some day => decide (start ≤ day)) &&
+        (match f.extensionRequestedOn with
+          | none => true
+          | some day => decide (start ≤ day))) &&
+  (!f.extensionApproved ||
+    match f.extensionApprovedOn with
+    | none => false
+    | some approvedDay =>
+        (match f.extensionRequestedOn with
+          | none => false
+          | some requestedDay => decide (requestedDay ≤ approvedDay)))
+
+/-- 第 40 条回顾结果：仅在输入均为已经核定的历史记录时用于记录评估；
+当前时点权限另由 `art40CurrentAuthority` 校验时间一致性并分流为待核。 -/
 @[legal_model] structure Art40Outcome where
   initialDeadline : Option Nat
   extensionPermitted : Bool
@@ -415,6 +460,8 @@ theorem article52_downstream_divergence :
   effectiveDeadline : Option Nat
   automaticAbandonment : Bool
   releaseRequired : Bool
+  /-- 原案自动放弃后外交部“可以不再受理”的权限；仅指同一请求国就同一人同一犯罪的
+  再次请求，不是必须拒绝，也不覆盖同一被请求人的其他犯罪或另一请求国。 -/
   mayRefuseReaccept : Bool
   reagreementPermitted : Bool
   deriving DecidableEq, Repr
@@ -432,17 +479,154 @@ theorem article52_downstream_divergence :
 @[legal_model] def art40Model : LegalModel (HandoverFacts → Art40Outcome) :=
   ⟨{ source := art40Source1
      methods := [.literal, .systematic]
-     conclusion := "请求国自约定移交之日起十五日内不接收的视为自动放弃，应触发公安机关立即释放与外交部可不再受理；因无法控制原因不能接收时可在期限内申请延长至多三十日或依第38条重新约定。"
-     scopeNote := "仅建模约定日期起算、有效延长上限、自动放弃、释放与重新约定入口；不决定延长申请由何机关批准、外交裁量及个案日期核定。"
+     conclusion := "请求国自约定移交之日起十五日内不接收的视为自动放弃，应触发公安机关立即释放与外交部可对同一请求国就同一人同一犯罪的再次请求不再受理；因无法控制原因不能接收时可在期限内申请延长至多三十日或依第38条重新约定。本结果仅作事后记录评估。"
+     scopeNote := "仅建模约定日期起算、有效延长上限、自动放弃、释放、原案再次请求的不受理权限与重新约定入口；不决定延长申请由何机关批准、外交裁量及个案日期核定。当前时点权限须先经 `timeConsistent` 校验并由 `art40CurrentAuthority` 分流，不一致输入保持待核。`mayRefuseReaccept` 只表示原案已形成第40条所述权限，不是必须拒绝，也不覆盖同一被请求人的其他犯罪或另一请求国。"
      supporting := [
        ⟨art40Source2, .relatedProvision, "第二款规定无法控制原因时申请延长最长三十日或依第三十八条重新约定。"⟩,
        ⟨art38Source, .relatedProvision, "第三十八条是重新约定移交事宜的援引依据。"⟩]
      assumptions := [
        "期间末日按相对日计算：countFirst=true 时起算日+14，否则起算日+15；具体首日口径留待外部核定。",
-       "延长天数指申请增加的期限长度，仅允许正数且不超过三十日；延长申请日与是否批准作为外部事实。",
-       "重新约定后以新日期起算，调用方将更新后的约定日期传入 agreedHandoverDate。"]
+       "延长天数指申请增加的期限长度，仅允许正数且不超过三十日；批准仅在批准日为已发生且不早于申请日时视为已经发生。",
+       "重新约定后以新日期起算，调用方将更新后的约定日期传入 agreedHandoverDate。",
+       "`art40Outcome` 评估的是已经核定的历史记录；判断当前时点是否可延长、已放弃或可重新约定时，使用 `art40CurrentAuthority` 对接收日、申请日与批准日作时间一致性校验，未来事实或不一致输入不分流为当前权限结论。"]
      externalFacts := ["约定移交日期、当前日期、请求国实际接收日期、无法控制原因、延长申请日期与批准及重新约定事实。"] },
    art40Outcome⟩
+
+@[legal_auxiliary "把回顾结论转成当前时点FactStatus；时间不一致输入分流为undetermined"]
+def currentStatus (f : HandoverFacts) (b : Bool) : FactStatus :=
+  if timeConsistent f then FactStatus.ofBool b else .undetermined
+
+@[legal_model] structure Art40CurrentOutcome where
+  inputTimeConsistent : FactStatus
+  extensionEffective : FactStatus
+  automaticAbandonment : FactStatus
+  releaseRequired : FactStatus
+  mayRefuseReaccept : FactStatus
+  reagreementPermitted : FactStatus
+  deriving DecidableEq, Repr
+
+/-- 第 40 条当前时点权限：先校验输入事件均已发生且时间顺序合理；
+时间不一致时各当前权限输出 `undetermined`，不得以未来接收、未来申请或未来批准
+倒推当前权限。 -/
+@[legal_model] def art40CurrentAuthority (f : HandoverFacts) : Art40CurrentOutcome :=
+  { inputTimeConsistent := if timeConsistent f then .established else .undetermined
+    extensionEffective := currentStatus f (extensionActive f)
+    automaticAbandonment := currentStatus f (isAbandoned f)
+    releaseRequired := currentStatus f (isAbandoned f)
+    mayRefuseReaccept := currentStatus f (isAbandoned f)
+    reagreementPermitted := currentStatus f (canReagree f) }
+
+@[legal_model] def art40CurrentModel : LegalModel (HandoverFacts → Art40CurrentOutcome) :=
+  ⟨{ source := art40Source1
+     methods := [.literal, .systematic]
+     conclusion := "判断第40条当前时点的延长生效、自动放弃、释放、不再受理与重新约定权限前，须确认接收、申请、批准均已在当前时点前发生且时序一致；不一致输入保持待核。"
+     scopeNote := "仅核当前时点权限与输入时间一致性，不决定未来事件的实际发生、延长批准机关或外交裁量；回顾记录评估见 `art40Outcome`。"
+     supporting := [
+       ⟨art40Source2, .relatedProvision, "第二款规定期限内因无法控制原因申请延长及重新约定。"⟩,
+       ⟨art38Source, .relatedProvision, "第三十八条是重新约定移交事宜的援引依据。"⟩]
+     assumptions := [
+       "`timeConsistent=f` 表示接收、延长申请与批准均未发生在未来，且申请、批准、接收不早于约定日，批准不早于申请。",
+       "时间不一致的输入对当前时点权限统一返回 `undetermined`，不把未来事实当作已经发生。"]
+     externalFacts := ["约定移交日期、当前日期、接收日期、申请日期、批准日期、批准事实及无法控制原因。"] },
+   art40CurrentAuthority⟩
+
+/-- 时间不一致输入的当前权限分流为待核：未来接收、未来申请或未来批准都不改变
+当前时点是否已经取得权限的结论。 -/
+theorem article40_inconsistent_input_pending (f : HandoverFacts)
+    (h : timeConsistent f = false) :
+    (art40CurrentAuthority f).inputTimeConsistent = .undetermined ∧
+    (art40CurrentAuthority f).extensionEffective = .undetermined ∧
+    (art40CurrentAuthority f).automaticAbandonment = .undetermined ∧
+    (art40CurrentAuthority f).releaseRequired = .undetermined ∧
+    (art40CurrentAuthority f).mayRefuseReaccept = .undetermined ∧
+    (art40CurrentAuthority f).reagreementPermitted = .undetermined := by
+  simp [art40CurrentAuthority, currentStatus, h]
+
+/-- 时间一致时，当前时点结论与已核定历史记录的回顾结论一致。 -/
+theorem article40_consistent_current_matches_record (f : HandoverFacts)
+    (h : timeConsistent f = true) :
+    (art40CurrentAuthority f).inputTimeConsistent = .established ∧
+    (art40CurrentAuthority f).extensionEffective =
+      FactStatus.ofBool (art40Outcome f).extensionEffective ∧
+    (art40CurrentAuthority f).automaticAbandonment =
+      FactStatus.ofBool (art40Outcome f).automaticAbandonment ∧
+    (art40CurrentAuthority f).reagreementPermitted =
+      FactStatus.ofBool (art40Outcome f).reagreementPermitted := by
+  simp [art40CurrentAuthority, currentStatus, art40Outcome, h]
+
+/-- 未来接收事实不改变当前时点的重新约定权限，而是保持待核：
+约定日 200、今日 205、因无法控制原因不能接收，即使接收日被填为未来的 210，
+当前时点也不能据此把重新约定入口否定为不允许。 -/
+theorem article40_future_receipt_pending :
+    let f : HandoverFacts :=
+      { agreedHandoverDate := some 200, currentDay := 205, countFirst := false,
+        receivedOn := some 210, uncontrollableCause := true,
+        extensionRequestedOn := none, extensionDays := 0, extensionApproved := false }
+    timeConsistent f = false ∧
+    (art40CurrentAuthority f).reagreementPermitted = .undetermined := by
+  decide
+
+/-- 未来申请与未来批准不得在当前时点产生已生效延长：
+约定日 200、今日 199、申请日 210、首日计入并标注获批延长 30 日，当前延长仍为待核。 -/
+theorem article40_future_application_pending :
+    let f : HandoverFacts :=
+      { agreedHandoverDate := some 200, currentDay := 199, countFirst := true,
+        receivedOn := none, uncontrollableCause := true,
+        extensionRequestedOn := some 210, extensionDays := 30, extensionApproved := true,
+        extensionApprovedOn := some 211 }
+    timeConsistent f = false ∧
+    (art40CurrentAuthority f).extensionEffective = .undetermined := by
+  decide
+
+/-- 任意起算日的十五日末日的统一公式，不依赖特定算例起始日。 -/
+theorem article40_initialDeadline_any_start (start : Nat) (countFirst : Bool) :
+    initialDeadline? (some start) countFirst =
+      some (start + (if countFirst then 14 else 15)) := by
+  rfl
+
+/-- 任意起算日与首日口径下，有效期间末日公式同时覆盖延长生效与未生效。 -/
+theorem article40_effective_deadline_formula (f : HandoverFacts) (start : Nat)
+    (h : f.agreedHandoverDate = some start) :
+    (art40Outcome f).effectiveDeadline =
+      some (start + (if f.countFirst then 14 else 15) +
+        (if extensionActive f then f.extensionDays else 0)) := by
+  simp [art40Outcome, effectiveDeadline?, initialDeadline?, h]
+
+/-- 任意起算日下，约定期间末日当日仍未放弃、次日未接收才放弃。 -/
+theorem article40_deadline_day_boundary (start : Nat) :
+    let onDeadline : HandoverFacts :=
+      { agreedHandoverDate := some start, currentDay := start + 15, countFirst := false,
+        receivedOn := none, uncontrollableCause := false,
+        extensionRequestedOn := none, extensionDays := 0, extensionApproved := false }
+    let nextDay : HandoverFacts := { onDeadline with currentDay := start + 16 }
+    (art40Outcome onDeadline).automaticAbandonment = false ∧
+    (art40Outcome nextDay).automaticAbandonment = true := by
+  simp [art40Outcome, isAbandoned, effectiveDeadline?, initialDeadline?, canExtend,
+    extensionActive, receivedBy, receivedWithinInitial, extensionRequestWithinInitial]
+
+/-- 延长生效与未生效的精确界点：有效延长后在延长末日仍未放弃、次日才放弃；
+未获批准时不延长末日，原末日次日即放弃。任意起算日同样成立。 -/
+theorem article40_extension_expiry_boundary (start : Nat) :
+    let active : HandoverFacts :=
+      { agreedHandoverDate := some start, currentDay := start + 45, countFirst := false,
+        receivedOn := none, uncontrollableCause := true,
+        extensionRequestedOn := some (start + 5), extensionDays := 30,
+        extensionApproved := true, extensionApprovedOn := some (start + 6) }
+    let activeNext : HandoverFacts := { active with currentDay := start + 46 }
+    let inactive : HandoverFacts :=
+      { agreedHandoverDate := some start, currentDay := start + 15, countFirst := false,
+        receivedOn := none, uncontrollableCause := true,
+        extensionRequestedOn := some (start + 5), extensionDays := 30,
+        extensionApproved := false, extensionApprovedOn := none }
+    let inactiveNext : HandoverFacts := { inactive with currentDay := start + 16 }
+    (art40Outcome active).effectiveDeadline = some (start + 45) ∧
+    (art40Outcome active).automaticAbandonment = false ∧
+    (art40Outcome activeNext).automaticAbandonment = true ∧
+    (art40Outcome inactive).effectiveDeadline = some (start + 15) ∧
+    (art40Outcome inactive).automaticAbandonment = false ∧
+    (art40Outcome inactiveNext).automaticAbandonment = true := by
+  simp [art40Outcome, isAbandoned, effectiveDeadline?, initialDeadline?, canExtend,
+    extensionActive, receivedBy, receivedWithinInitial, extensionRequestWithinInitial]
 
 /-- 没有约定移交日期时，十五日期间没有起算点，释放、自动放弃、延长和重新约定
 规则均不触发；这正是“拖延约定”场景的模型边界。 -/
@@ -513,7 +697,8 @@ example :
     let base : HandoverFacts :=
       { agreedHandoverDate := none, currentDay := 200, countFirst := false,
         receivedOn := none, uncontrollableCause := true,
-        extensionRequestedOn := some 105, extensionDays := 30, extensionApproved := true }
+        extensionRequestedOn := some 105, extensionDays := 30, extensionApproved := true,
+        extensionApprovedOn := some 106 }
     let at115 : HandoverFacts :=
       { agreedHandoverDate := some 100, currentDay := 115, countFirst := false,
         receivedOn := some 115, uncontrollableCause := false,
@@ -537,11 +722,13 @@ example :
     let base : HandoverFacts :=
       { agreedHandoverDate := some 100, currentDay := 130, countFirst := false,
         receivedOn := none, uncontrollableCause := true,
-        extensionRequestedOn := some 105, extensionDays := 30, extensionApproved := true }
+        extensionRequestedOn := some 105, extensionDays := 30, extensionApproved := true,
+        extensionApprovedOn := some 106 }
     let day146 : HandoverFacts := { base with currentDay := 146 }
     let days31 : HandoverFacts := { base with extensionDays := 31 }
     let longLate : HandoverFacts := { days31 with currentDay := 200 }
-    let unapproved : HandoverFacts := { base with extensionApproved := false }
+    let unapproved : HandoverFacts :=
+      { base with extensionApproved := false, extensionApprovedOn := none }
     let noCause : HandoverFacts := { base with uncontrollableCause := false }
     let noRequest : HandoverFacts := { base with extensionRequestedOn := none }
     let lateRequest : HandoverFacts := { base with extensionRequestedOn := some 116 }
