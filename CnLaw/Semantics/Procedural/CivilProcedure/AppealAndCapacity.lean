@@ -18,7 +18,8 @@ import CnLaw.Kernel.Organization
 - 第 200 条第 2 款：经审理认定申请有事实根据的判决认定，没有事实根据的判决驳回。
 
 共用口径：上诉对象为第一审判决或裁定作为外部已核定类型；撤回上诉的准许与否属于
-法院裁定权，不以申请本身推定准许。民事行为能力程度变更与原因消除分别作为外部事实。
+法院裁定权，不以申请本身推定准许。民事行为能力程度变更的申请事实与经证实的恢复、
+反向加重事实分别取证，原因消除另作为独立外部事实；申请本身不等于程度变化已经成立。
 候选解释均为待法学复核的未定性线索，不进入现行规则集，不擅自认定缺陷类型。
 -/
 
@@ -89,9 +90,9 @@ theorem conforms178_other (f : RulingAppealForm)
 @[legal_model] structure AppealWithdrawalFacts where
   /-- 上诉对象为第一审裁定（否则为第一审判决）。 -/
   againstRuling : Bool
-  /-- 第二审判决已经宣告。 -/
+  /-- 申请时第二审判决尚未宣告；否定表示申请时判决已经宣告。 -/
   beforeJudgmentDeclared : FactStatus
-  /-- 第二审终局裁定已经作出（用于候选扩张读法对照）。 -/
+  /-- 申请时第二审终局裁定尚未作出（用于候选扩张读法对照）；否定表示已经作出。 -/
   beforeRulingIssued : FactStatus
   /-- 上诉人已申请撤回上诉。 -/
   applicationFiled : FactStatus
@@ -209,6 +210,10 @@ theorem ruling_appeal_withdrawal_contrast :
   seekNoToLimited : FactStatus
   /-- 申请由限制民事行为能力变更为无民事行为能力。 -/
   seekLimitedToNo : FactStatus
+  /-- 经证实被认定人已恢复至限制民事行为能力（无→限制）的状况。 -/
+  recoveryProven : FactStatus
+  /-- 经证实被认定人反向加重为无民事行为能力（限制→无）的状况。 -/
+  aggravationProven : FactStatus
   /-- 原判决仍存在、新判决已作出，用于核对并行风险。 -/
   oldJudgmentExists : FactStatus
   newJudgmentIssued : FactStatus
@@ -224,17 +229,26 @@ theorem ruling_appeal_withdrawal_contrast :
   FactStatus.all [applicant201 f, f.priorNoCapacity.or f.priorLimitedCapacity,
     f.causeEliminatedProven]
 
-/-- 无民事行为能力与限制民事行为能力之间的程度变更申请。 -/
+/-- 无民事行为能力与限制民事行为能力之间的程度变更申请；仅记录申请事实，不表示
+程度变化已经成立。 -/
 @[legal_model] def degreeChangeRequest (f : CapacityFacts) : FactStatus :=
   (applicant201 f).and
     ((f.priorNoCapacity.and f.seekNoToLimited).or
       (f.priorLimitedCapacity.and f.seekLimitedToNo))
 
-/-- 扩张候选读法：把程度变更亦视为应作新判决撤销原判决的情形（无明文）。 -/
-@[legal_model] def revocationDutyExtended (f : CapacityFacts) : FactStatus :=
-  (art201Duty f).or (degreeChangeRequest f)
+/-- 经证实的程度变化：申请存在，且恢复（无→限制）或反向加重（限制→无）事实分别
+经证实。恢复与反向加重采用不同外部事实，不把申请本身当作程度变化。 -/
+@[legal_model] def degreeChangeProven (f : CapacityFacts) : FactStatus :=
+  (applicant201 f).and
+    (((f.priorNoCapacity.and f.seekNoToLimited).and f.recoveryProven).or
+      ((f.priorLimitedCapacity.and f.seekLimitedToNo).and f.aggravationProven))
 
-/-- 旧判决未按第 201 条撤销而新判决已作出时的并存风险。 -/
+/-- 扩张候选读法：把经证实的程度变化亦视为应作新判决撤销原判决的情形（无明文）。 -/
+@[legal_model] def revocationDutyExtended (f : CapacityFacts) : FactStatus :=
+  (art201Duty f).or (degreeChangeProven f)
+
+/-- 旧判决未按第 201 条撤销而新判决已作出时的并存风险；仅组合两个判决状态与第 201 条
+路径，不推断新判决是否依第 198 条程序作出。 -/
 @[legal_model] def coexistenceRisk (f : CapacityFacts) : FactStatus :=
   FactStatus.all [f.oldJudgmentExists, f.newJudgmentIssued, (art201Duty f).not]
 
@@ -257,23 +271,23 @@ theorem ruling_appeal_withdrawal_contrast :
    applicant198⟩
 
 @[legal_model] def art201Model :
-    LegalModel ((CapacityFacts → FactStatus) × (CapacityFacts → FactStatus)) :=
+    LegalModel ((CapacityFacts → FactStatus) × (CapacityFacts → FactStatus) ×
+      (CapacityFacts → FactStatus)) :=
   ⟨{ source := art201
      methods := [.literal, .systematic]
      supporting := [⟨art198p1, .relatedProvision, "第 198 条规定认定申请由利害关系人或有关组织提出。"⟩,
        ⟨art200p2, .relatedProvision, "第 200 条第 2 款有事实根据的判决认定，无事实根据的判决驳回。"⟩]
-     conclusion := "第 201 条以本人、利害关系人或有关组织申请且证实原因消除为要件，应作新判决撤销原判决；程度变更（无↔限制）未在条文明列。"
-     scopeNote := "仅比较字第 201 条撤销路径与程度变更扩张候选，不判断应如何变更能力程度及新旧判决效力。"
-     externalFacts := ["申请主体、原认定判决、原因是否消除、程度变更请求及新旧判决状态。"] },
-   (art201Duty, revocationDutyExtended)⟩
+     conclusion := "第 201 条以本人、利害关系人或有关组织申请且证实原因消除为要件，应作新判决撤销原判决；经证实的程度变更（无↔限制）未在条文明列，仅作扩张候选。申请事实与经证实的程度变化分别列出。"
+     scopeNote := "仅比较第 201 条撤销路径与经证实的程度变更扩张候选，不判断应如何变更能力程度及新旧判决效力。"
+     externalFacts := ["申请主体、原认定判决、原因是否消除、程度变更申请、恢复或加重事实是否经证实及新旧判决状态。"] },
+   (art201Duty, revocationDutyExtended, degreeChangeRequest)⟩
 
 @[legal_model] def coexistenceModel : LegalModel (CapacityFacts → FactStatus) :=
   ⟨{ source := art201
      methods := [.literal, .systematic]
-     supporting := [⟨art200p2, .relatedProvision, "经审理有事实根据的判决认定，无事实根据的判决驳回。"⟩,
-       ⟨art198p1, .relatedProvision, "第 198 条另规定认定申请主体。"⟩]
-     conclusion := "若另按第 198 条重新申请并作出新判决而第 201 条撤销原判决路径不成立，原判决与新判决可能并存。"
-     scopeNote := "仅核对第 201 条字面路径不成立时的新旧判决并存风险，不判断程序违法或效力优先。"
+     supporting := [⟨art200p2, .relatedProvision, "经审理有事实根据的判决认定，无事实根据的判决驳回。"⟩]
+     conclusion := "原判决仍存在、新判决已作出且第 201 条撤销原判决路径不成立时，新旧判决并存风险成立；本模型不推断新判决是否经第 198 条程序作出。"
+     scopeNote := "仅核对原判决、新判决与第 201 条路径的组合状态，不判断程序违法、效力优先或其他申请路径。"
      externalFacts := ["原判决存在、新判决作出及第 201 条路径是否成立。"] },
    coexistenceRisk⟩
 
@@ -326,7 +340,7 @@ theorem art201Duty_iff (f : CapacityFacts) :
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem revocationDutyExtended_iff (f : CapacityFacts) :
     revocationDutyExtended f = .established ↔
-      art201Duty f = .established ∨ degreeChangeRequest f = .established := by
+      art201Duty f = .established ∨ degreeChangeProven f = .established := by
   unfold revocationDutyExtended
   exact or_est_iff _ _
 
@@ -348,19 +362,59 @@ theorem conforms200_iff (f : CapacityJudgmentFacts) :
   unfold conforms200
   simp [or_est_iff, FactStatus.all_eq_established_iff, not_est_iff]
 
-/-- 仅申请由无民事行为能力变更为限制民事行为能力而原因消除未获证实时，
-第 201 条字面撤销义务不成立，但扩张候选读法成立。防误报；不作为缺陷入库；待法学复核。 -/
+/-- 申请由无民事行为能力变更为限制民事行为能力、恢复事实经证实而原因消除未获证实时，
+第 201 条字面撤销义务不成立，但经证实的程度变化扩张读法成立；并存风险仅由两个判决
+状态与第 201 条路径组合得出。防误报；不作为缺陷入库；待法学复核。 -/
 theorem degree_change_contrast :
     let f : CapacityFacts :=
       { thePersonHimself := .established, interestedPerson := .negated,
         relevantOrganization := .negated, priorNoCapacity := .established,
         priorLimitedCapacity := .negated, causeEliminatedProven := .negated,
         seekNoToLimited := .established, seekLimitedToNo := .negated,
+        recoveryProven := .established, aggravationProven := .negated,
         oldJudgmentExists := .established, newJudgmentIssued := .established }
     art201Duty f = .negated ∧ degreeChangeRequest f = .established ∧
       revocationDutyExtended f = .established ∧ coexistenceRisk f = .established := by
-  simp [art201Duty, degreeChangeRequest, revocationDutyExtended, coexistenceRisk,
-    applicant201, FactStatus.all, FactStatus.and, FactStatus.or, FactStatus.not]
+  simp [art201Duty, degreeChangeRequest, degreeChangeProven, revocationDutyExtended,
+    coexistenceRisk, applicant201, FactStatus.all, FactStatus.and, FactStatus.or,
+    FactStatus.not]
+
+/-- 申请程度变更但恢复事实分别未定、否定时，经证实的程度变化不成立，扩张撤销义务
+因此分别为未定与否定；申请本身不等于程度变化。防误报；不作为缺陷入库；待法学复核。 -/
+theorem degree_change_unproven_not_revoked :
+    let undeterminedCase : CapacityFacts :=
+      { thePersonHimself := .established, interestedPerson := .negated,
+        relevantOrganization := .negated, priorNoCapacity := .established,
+        priorLimitedCapacity := .negated, causeEliminatedProven := .negated,
+        seekNoToLimited := .established, seekLimitedToNo := .negated,
+        recoveryProven := .undetermined, aggravationProven := .negated,
+        oldJudgmentExists := .established, newJudgmentIssued := .established }
+    let negatedCase : CapacityFacts :=
+      { thePersonHimself := .established, interestedPerson := .negated,
+        relevantOrganization := .negated, priorNoCapacity := .established,
+        priorLimitedCapacity := .negated, causeEliminatedProven := .negated,
+        seekNoToLimited := .established, seekLimitedToNo := .negated,
+        recoveryProven := .negated, aggravationProven := .negated,
+        oldJudgmentExists := .established, newJudgmentIssued := .established }
+    revocationDutyExtended undeterminedCase = .undetermined ∧
+      revocationDutyExtended negatedCase = .negated := by
+  simp [revocationDutyExtended, degreeChangeProven, art201Duty, applicant201,
+    FactStatus.all, FactStatus.and, FactStatus.or]
+
+/-- 期限节点已过（申请时判决已宣告或终局裁定已作出）时，撤回上诉的期限条件不成立，
+相应的准许结果亦不成立。防误报；不作为缺陷入库；待法学复核。 -/
+theorem withdrawal_after_deadline_negated :
+    let judgmentCase : AppealWithdrawalFacts :=
+      { againstRuling := false, beforeJudgmentDeclared := .negated,
+        beforeRulingIssued := .negated, applicationFiled := .established,
+        courtPermitted := .established }
+    let rulingCase : AppealWithdrawalFacts :=
+      { againstRuling := true, beforeJudgmentDeclared := .negated,
+        beforeRulingIssued := .negated, applicationFiled := .established,
+        courtPermitted := .established }
+    withdrawalOutcomeLiteral judgmentCase = .negated ∧
+      withdrawalOutcomeExtension rulingCase = .negated := by
+  decide
 
 /-! 并列候选解释：均标记为 `unverified`，仅作线索复核对照。 -/
 
@@ -413,9 +467,9 @@ theorem degree_change_contrast :
   provisionId := "cn_09_003#art201"
   methods := [.systematic, .purposive]
   basis := { kind := .doctrinalOpinion
-             sourceTitle := "将无民事行为能力与限制之间程度变更纳入第 201 条撤销路径"
+             sourceTitle := "将经证实的无民事行为能力与限制之间程度变更纳入第 201 条撤销路径"
              effectiveDate := some 20240101
-             scopeNote := "为避免新旧判决并存而扩张第 201 条的假设，条文未明文。" }
+             scopeNote := "以经证实的程度变化（申请加恢复或加重事实）避免新旧判决并存而扩张第 201 条的假设，条文未明文；仅申请本身不足以触发。" }
   status := .unverified
   applies := fun _ => True
   holds := fun f => revocationDutyExtended f = .established
@@ -443,9 +497,9 @@ theorem degree_change_contrast :
   ⟨{ source := art201
      methods := [.literal, .systematic]
      supporting := [⟨art198p1, .relatedProvision, "第 198 条另规定认定申请主体。"⟩]
-     conclusion := "就无与限制民事行为能力间程度变更的判决衔接并列字面原因消除与扩张程度变更两项待复核解释。"
+     conclusion := "就无与限制民事行为能力间经证实的程度变化的判决衔接并列字面原因消除与扩张程度变更两项待复核解释。"
      scopeNote := "候选解释均不进入现行规则集，不擅自定性为立法瑕疵、解释空白或有意留白。"
-     externalFacts := ["申请主体、原判决、原因消除及程度变更请求。"] },
+     externalFacts := ["申请主体、原判决、原因消除、程度变更申请及恢复或加重事实是否经证实。"] },
    capacityCandidates⟩
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
@@ -481,12 +535,13 @@ theorem withdrawal_scope_readings_disagree :
     simp [literalWithdrawalCandidate, withdrawalOutcomeLiteral,
       withdrawalGateLiteral, FactStatus.all, FactStatus.and] at h
 
-/-- 在仅请求程度变更且原因消除未证实的合成场景上，字面撤销读法与扩张读法相反。
-防误报；不作为缺陷入库；待法学复核。 -/
+/-- 在请求程度变更、恢复事实经证实且原因消除未证实的合成场景上，字面撤销读法与扩张
+读法相反。防误报；不作为缺陷入库；待法学复核。 -/
 theorem capacity_scope_readings_disagree :
     DisagreeOn
       (fun f : CapacityFacts =>
         f.priorNoCapacity = .established ∧ f.seekNoToLimited = .established ∧
+          f.recoveryProven = .established ∧
           f.causeEliminatedProven = .negated ∧
           f.thePersonHimself = .established)
       literal201Candidate.holds extension201Candidate.holds := by
@@ -494,11 +549,12 @@ theorem capacity_scope_readings_disagree :
             relevantOrganization := .negated, priorNoCapacity := .established,
             priorLimitedCapacity := .negated, causeEliminatedProven := .negated,
             seekNoToLimited := .established, seekLimitedToNo := .negated,
+            recoveryProven := .established, aggravationProven := .negated,
             oldJudgmentExists := .established, newJudgmentIssued := .established },
           ?_, Or.inr ⟨?_, ?_⟩⟩
   · decide
   · simp [extension201Candidate, revocationDutyExtended, art201Duty,
-      degreeChangeRequest, applicant201, FactStatus.all, FactStatus.and,
+      degreeChangeProven, applicant201, FactStatus.all, FactStatus.and,
       FactStatus.or]
   · intro h
     simp [literal201Candidate, art201Duty, applicant201, FactStatus.all,

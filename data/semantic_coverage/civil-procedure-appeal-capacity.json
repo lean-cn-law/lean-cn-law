@@ -45,6 +45,12 @@
     "law_id": "cn_09_003",
     "article": "180",
     "module": "CnLaw.Semantics.Procedural.CivilProcedure.AppealAndCapacity",
+    "theorem": "CnLaw.Semantics.CivilProcedure.AppealAndCapacity.withdrawal_after_deadline_negated"
+  },
+  {
+    "law_id": "cn_09_003",
+    "article": "180",
+    "module": "CnLaw.Semantics.Procedural.CivilProcedure.AppealAndCapacity",
     "theorem": "CnLaw.Semantics.CivilProcedure.AppealAndCapacity.withdrawal_candidates_pending"
   },
   {
@@ -100,6 +106,12 @@
     "article": "201",
     "module": "CnLaw.Semantics.Procedural.CivilProcedure.AppealAndCapacity",
     "theorem": "CnLaw.Semantics.CivilProcedure.AppealAndCapacity.degree_change_contrast"
+  },
+  {
+    "law_id": "cn_09_003",
+    "article": "201",
+    "module": "CnLaw.Semantics.Procedural.CivilProcedure.AppealAndCapacity",
+    "theorem": "CnLaw.Semantics.CivilProcedure.AppealAndCapacity.degree_change_unproven_not_revoked"
   },
   {
     "law_id": "cn_09_003",
