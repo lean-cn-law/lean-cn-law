@@ -211,7 +211,8 @@ def render_snapshot(source: dict) -> list[str]:
 
 
 def discover_bindings(registrations: dict, all_models: bool = False,
-                      extra_modules: list[str] | None = None) -> list[dict]:
+                      extra_modules: list[str] | None = None,
+                      only_modules: list[str] | None = None) -> list[dict]:
     """Read attributes from compiled model environments, never from source tokens."""
     if all_models:
         # Reuse the repository's ordinary-model inventory, including new files not yet
@@ -232,6 +233,12 @@ def discover_bindings(registrations: dict, all_models: bool = False,
                              if "norm_projection" in p.read_text(encoding="utf-8")}
     model_modules = sorted(set(model_modules) | edition_owner_candidates(ROOT) | organization_owner_candidates(ROOT)
                            | projection_candidates | set(extra_modules or []))
+    if only_modules is not None:
+        # Syntax CI imports a bounded selection once. Lean still loads its real
+        # transitive context; the ordinary complete discovery remains unchanged.
+        model_modules = sorted({lean_name(module) for module in only_modules})
+        if not model_modules or any(not m.startswith('CnLaw.Semantics.') for m in model_modules):
+            raise ValueError('Bounded discovery requires ordinary Semantics modules')
     subprocess.run(["lake", "build", "CnLawNormVerify.Discovery", *model_modules], cwd=ROOT, check=True)
     scanner = "import CnLawNormVerify.Discovery\n#eval discoverNormVerify\n"
     with tempfile.TemporaryDirectory() as tmp:
@@ -1452,7 +1459,7 @@ def syntax_mapping_links(bindings, key, units, text):
     return links
 
 
-def syntax_source_report(bindings, sources, backend, selected_modules=None):
+def syntax_source_report(bindings, sources, backend, selected_modules=None, selected_source_keys=None):
     """Advisory syntax over independent source, even without readable Norms.
 
     Reuse the existing version/digest-checked source producer. Model quotations
@@ -1461,11 +1468,12 @@ def syntax_source_report(bindings, sources, backend, selected_modules=None):
     """
     from verification.check_semantics_conformance import complete_source_articles
     from verification.syntax_analysis import text_accounting, name_evidence, semantic_facet_links, component_accounting
-    selected = set(selected_modules or [b.get('module') for b in bindings])
+    selected = set(selected_modules if selected_modules is not None else [b.get('module') for b in bindings])
     mappings = text_mapping_inventory(bindings)
     keys = {tuple(b[k] for k in ('law', 'edition', 'article', 'suffix'))
             for b in bindings if b.get('directModel') and b.get('registration') == 'registered'
-            and b['module'] in selected}
+            and b['module'] in selected
+            and (selected_source_keys is None or (b['law'], b['edition']) in selected_source_keys)}
     articles, parsed, raw_sources, source_files = [], {}, {}, {}
     for key in sorted(keys, key=lambda k: tuple(map(str, k))):
         candidates = [s for s in sources.values() if source_matches(s, key[0], key[1])]
@@ -1802,7 +1810,7 @@ def main() -> None:
         registrations = with_validity_snapshots(json.loads(REGISTRATIONS.read_text(encoding='utf-8')))
         sources = registered_sources(registrations)
         bindings = discover_bindings(registrations, all_models=not bool(selected), extra_modules=selected)
-        report = syntax_source_report(bindings, sources, backend, selected)
+        report = syntax_source_report(bindings, sources, backend, selected or None)
         args.syntax_report.write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
         print(f'Advisory syntax: {len(report["articles"])} article/version group(s); no legal verdict')
         return

@@ -288,6 +288,54 @@ def model_lock(directory: Path, language: str, package: str, processors: str) ->
             'files': _model_files(directory)}
 
 
+class CachedSyntaxBackend:
+    """Cache raw parsing only; every model/mapping join is recomputed by callers.
+
+    Cached JSON is data, never executable code or an accepted legal verdict.
+    Verify installed assets even on a cache hit. The key includes the parser
+    adapter implementation so a new span conversion cannot reuse old output.
+    """
+    def __init__(self, models: Path, lock: dict, cache: Path, factory=None):
+        if lock != model_lock(models, **lock['configuration']):
+            raise ValueError('Parser versions or model hashes differ from lock')
+        self.lock_digest = digest(json.dumps(lock, sort_keys=True, separators=(',', ':')))
+        self.implementation = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+        self.cache = cache
+        self.factory = factory or (lambda: StanzaBackend(models, lock))
+        self.backend = None
+        self.hits = self.misses = self.invalid = 0
+
+    def analyze(self, source: str) -> dict:
+        key = digest(json.dumps([SCHEMA, 'unconstrained', self.lock_digest,
+                                 self.implementation, digest(source)]))
+        path = self.cache / (key + '.json')
+        if path.is_file():
+            try:
+                row = json.loads(path.read_text(encoding='utf-8'))
+                if not isinstance(row, dict):
+                    raise ValueError('Cached analysis must be an object')
+                validate_analysis(row, source, expected_mode='unconstrained')
+                if row.get('parserLockSha256') != self.lock_digest:
+                    raise ValueError('Cached parser lock differs')
+            except (ValueError, KeyError, TypeError):
+                self.invalid += 1
+            else:
+                self.hits += 1
+                return row
+        if self.backend is None:
+            self.backend = self.factory()
+        row = self.backend.analyze(source)
+        validate_analysis(row, source, expected_mode='unconstrained')
+        if row.get('parserLockSha256') != self.lock_digest:
+            raise ValueError('Parser result differs from locked backend')
+        self.misses += 1
+        self.cache.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_suffix('.tmp')
+        temporary.write_text(json.dumps(row, ensure_ascii=False), encoding='utf-8')
+        temporary.replace(path)
+        return row
+
+
 class StanzaBackend:
     def __init__(self, directory: Path, lock: dict):
         if type(lock.get('schema')) is not int or lock['schema'] != SCHEMA or lock.get('backend') != 'stanza':

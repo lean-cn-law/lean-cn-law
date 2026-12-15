@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "backend": "stanza",
+  "versions": {
+    "stanza": "1.15.1",
+    "torch": "2.15.0+cpu"
+  },
+  "configuration": {
+    "language": "zh-hans",
+    "package": "default_fast",
+    "processors": "tokenize,pos,lemma,depparse"
+  },
+  "files": {
+    "resources.json": "f8eebdb790561144f7bf34b1d61eb1ff33019b7e3dcdd2cf236c6c0a40c574c7",
+    "zh-hans/depparse/gsdsimp_nocharlm.pt": "b32571610e8ccffe2bc66088e4bf48c7de3a6007a625d34c59d201504e035876",
+    "zh-hans/lemma/gsdsimp_nocharlm.pt": "5645e126861db78018adda35bfec336bc4955f23f1fa96f063078063aa5e1aa4",
+    "zh-hans/pos/gsdsimp_nocharlm.pt": "841e4ed536a9059ec4bda67ce8728dd965cd5c23f4bfe4f908e1b50cb9d7c542",
+    "zh-hans/pretrain/fasttext157.pt": "630daf461d1dc6f49642ee534102bf08783866949f7f046cf2df3667dcc5e112",
+    "zh-hans/tokenize/gsdsimp_nocharlm.pt": "88df619eb63be49ece3c737d8e2dd560c2fa10cf9502e66e62aeaa8795df2d5f"
+  }
+}
