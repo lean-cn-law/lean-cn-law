@@ -78,7 +78,7 @@ private theorem ofBool_established (b : Bool) :
 
 @[legal_source] def art96p2 : LawSource.SourceText where
   provision := .fromFamily publicSecurityEditionFamily .revised2025 96 "2"
-  quotation := "公安机关应当将传唤的原因和依据告知被传唤人。对无正当理由不接受传唤或者逃避传唤的人，经公安机关办案部门负责人批准，可以强制传唤。"
+  quotation := "公安机关应当将传唤的原因和依据告知被传唤人。\n对无正当理由不接受传唤或者逃避传唤的人，经公安机关办案部门负责人批准，可以强制传唤。"
 
 @[legal_model, legal_non_action] inductive SummonsMode where
   | written
@@ -206,7 +206,7 @@ theorem compulsory_unknown_approval :
 情况复杂与可能适用行政拘留须同时成立。所有条件由外部事实核定。 -/
 @[legal_source] def art98p3 : LawSource.SourceText where
   provision := .fromFamily publicSecurityEditionFamily .revised2025 98 "3"
-  quotation := "询问不满十八周岁的违反治安管理行为人，应当通知其父母或者其他监护人到场；\n其父母或者其他监护人不能到场的，也可以通知其他成年亲属，所在学校、单位、居住地基层组织或者未成年人保护组织的代表等合适成年人到场，并将有关情况记录在案。\n确实无法通知或者通知后未到场的，应当在笔录中注明。"
+  quotation := "询问不满十八周岁的违反治安管理行为人，应当通知其父母或者其他监护人到场；其父母或者其他监护人不能到场的，也可以通知其他成年亲属，所在学校、单位、居住地基层组织或者未成年人保护组织的代表等合适成年人到场，并将有关情况记录在案。确实无法通知或者通知后未到场的，应当在笔录中注明。"
 
 @[legal_model] structure InquiryBasis where
   manyPersons : FactStatus
@@ -779,11 +779,11 @@ theorem rest_missing_fact_pending (f : RestFacts)
 
 @[legal_source] def art98p1 : LawSource.SourceText where
   provision := .fromFamily publicSecurityEditionFamily .revised2025 98 "1"
-  quotation := "询问笔录应当交被询问人核对；对没有阅读能力的，应当向其宣读。\n记载有遗漏或者差错的，被询问人可以提出补充或者更正。\n被询问人确认笔录无误后，应当签名、盖章或者按指印，询问的人民警察也应当在笔录上签名。\n询问的人民警察也应当在笔录上签名。"
+  quotation := "询问笔录应当交被询问人核对；对没有阅读能力的，应当向其宣读。记载有遗漏或者差错的，被询问人可以提出补充或者更正。被询问人确认笔录无误后，应当签名、盖章或者按指印，询问的人民警察也应当在笔录上签名。"
 
 @[legal_source] def art98p2 : LawSource.SourceText where
   provision := .fromFamily publicSecurityEditionFamily .revised2025 98 "2"
-  quotation := "被询问人要求就被询问事项自行提供书面材料的，应当准许；\n必要时，人民警察也可以要求被询问人自行书写。"
+  quotation := "被询问人要求就被询问事项自行提供书面材料的，应当准许；必要时，人民警察也可以要求被询问人自行书写。"
 
 
 @[legal_model] structure RecordReviewFacts where
@@ -822,7 +822,7 @@ theorem rest_missing_fact_pending (f : RestFacts)
 @[legal_model] def recordReviewBinding : LegalModel (RecordReviewFacts → RecordReviewOutcome) :=
   ⟨{ source := art98p1, methods := [.literal]
      conclusion := "笔录应交被询问人核对，无阅读能力者应向其宣读；有遗漏差错时可提出补充或更正；确认无误后双方签名。"
-     scopeNote := "源镜像在第一款重复载明人民警察签名句，本模型将其作为同一签名义务，不重复计数。签名方式在同一句中以签名、盖章或按指印择一，未细分为三值模型。"
+     scopeNote := "官方文本第一款项下连续规定核对、宣读、补充更正与双方签名义务，未重复载明签名句；本模型按各项义务分别核对。签名方式在同一句中以签名、盖章或按指印择一，未细分为三值模型。"
      externalFacts := ["是否制作笔录、阅读能力、是否交核对或宣读、有无遗漏差错、是否确认无误及双方是否签名。"] },
    recordReviewOutcome⟩
 
@@ -1298,7 +1298,7 @@ theorem translation_breach_iff (f : TranslationFacts) :
 
 @[legal_source] def art108p3 : LawSource.SourceText where
   provision := .fromFamily publicSecurityEditionFamily .revised2025 108 "3"
-  quotation := "依照前款规定由一名人民警察进行询问、扣押、辨认、调解的，应当全程同步录音录像。"
+  quotation := "依照前款规定由一名人民警察进行询问、扣押、辨认、调解的，应当全程同步录音录像。未按规定全程同步录音录像或者录音录像资料损毁、丢失的，相关证据不能作为处罚的根据。"
 
 @[legal_model, legal_non_action] inductive PoliceTask where
   | inquiry
@@ -1344,6 +1344,7 @@ theorem translation_breach_iff (f : TranslationFacts) :
   policeCount : Nat
   standardStrictPremises : FactStatus
   continuousSyncRecording : FactStatus
+  recordingDestroyedOrLost : FactStatus
   deriving DecidableEq, Repr
 
 @[legal_model] structure PoliceNumberOutcome where
@@ -1351,6 +1352,7 @@ theorem translation_breach_iff (f : TranslationFacts) :
   twoPoliceBreach : FactStatus
   onePoliceRouteActive : FactStatus
   onePoliceRecordingBreach : FactStatus
+  evidenceInadmissible : FactStatus
   deriving DecidableEq, Repr
 
 @[legal_auxiliary "第108条第1款任务是否属于已绑定明列范围，供人数规则计算"]
@@ -1399,21 +1401,28 @@ private theorem not_allowsOne_of_not_mem (t : PoliceTask)
 @[legal_model] def onePoliceRecordingBreach (f : PoliceNumberFacts) : FactStatus :=
   (onePoliceRouteActive f).and f.continuousSyncRecording.not
 
+/-- 第108条第3款后句：一人执法路径未按规定全程同步录音录像，或者录音录像资料
+损毁、丢失的，相关证据不能作为处罚的根据。 -/
+@[legal_model] def evidenceInadmissible (f : PoliceNumberFacts) : FactStatus :=
+  (onePoliceRouteActive f).and
+    (f.continuousSyncRecording.not.or f.recordingDestroyedOrLost)
+
 @[legal_model] def policeNumberOutcome (f : PoliceNumberFacts) : PoliceNumberOutcome :=
   { twoPoliceRequired := twoPoliceRequired f
     twoPoliceBreach := twoPoliceBreach f
     onePoliceRouteActive := onePoliceRouteActive f
-    onePoliceRecordingBreach := onePoliceRecordingBreach f }
+    onePoliceRecordingBreach := onePoliceRecordingBreach f
+    evidenceInadmissible := evidenceInadmissible f }
 
 @[legal_model] def policeNumberBinding : LegalModel (PoliceNumberFacts → PoliceNumberOutcome) :=
   ⟨{ source := art108p1, methods := [.literal, .systematic]
      supporting := [⟨art108p2, .relatedProvision,
        "一人例外限于规范设置、严格管理的执法办案场所中的询问、扣押、辨认或调解。"⟩,
        ⟨art108p3, .relatedProvision,
-         "依前款由一名人民警察进行所列活动时须全程同步录音录像。"⟩]
-     conclusion := "调查取证原则不少于二人；第2款明列情形且场所合规时可由一名警察进行，使用一人例外须全程同步录音录像。"
-     scopeNote := "只判断人数、例外适用及录音录像，不判断询问、辨认、调解本身的实体条件；policeCount=0 不因一人例外而合法。"
-     externalFacts := ["任务类别、实际民警人数、场所是否规范设置并严格管理及是否全程同步录音录像。"] },
+         "依前款由一名人民警察进行所列活动时须全程同步录音录像；未按规定录音录像或者资料损毁、丢失的，相关证据不能作为处罚根据。"⟩]
+     conclusion := "调查取证原则不少于二人；第2款明列情形且场所合规时可由一名警察进行，使用一人例外须全程同步录音录像；一人路径未按规定全程同步录音录像或录音录像资料损毁、丢失的，相关证据不能作为处罚根据。"
+     scopeNote := "只判断人数、例外适用、录音录像及第3款后句的证据后果，不判断询问、辨认、调解本身的实体条件；policeCount=0 不因一人例外而合法。"
+     externalFacts := ["任务类别、实际民警人数、场所是否规范设置并严格管理、是否全程同步录音录像以及录音录像资料是否损毁或丢失。"] },
    policeNumberOutcome⟩
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
@@ -1502,6 +1511,29 @@ theorem one_police_recording_breach_iff (f : PoliceNumberFacts) :
         f.continuousSyncRecording = .negated := by
   change (onePoliceRouteActive f).and f.continuousSyncRecording.not = .established ↔ _
   simp [FactStatus.and_eq_established_iff, not_established]
+
+/-- 防误报；不作为缺陷入库；待法学复核。一人执法路径未按规定全程同步录音录像，
+或者录音录像资料损毁、丢失时，相关证据不能作为处罚的根据。 -/
+theorem police_evidence_inadmissible_iff (f : PoliceNumberFacts) :
+    (policeNumberBinding.expected f).evidenceInadmissible = .established ↔
+      onePoliceRouteActive f = .established ∧
+        (f.continuousSyncRecording = .negated ∨
+          f.recordingDestroyedOrLost = .established) := by
+  change (onePoliceRouteActive f).and
+      (f.continuousSyncRecording.not.or f.recordingDestroyedOrLost) = .established ↔ _
+  simp [FactStatus.and_eq_established_iff, or_established, not_established]
+
+/-- 防误报；不作为缺陷入库；待法学复核。核验录音录像资料损毁、丢失与录音未完成
+两条证据排除分支以及不属于一人执法路径时不触发。 -/
+theorem police_evidence_examples :
+    let base : PoliceNumberFacts :=
+      { task := .inquiry, policeCount := 1, standardStrictPremises := .established,
+        continuousSyncRecording := .negated, recordingDestroyedOrLost := .negated }
+    evidenceInadmissible base = .established ∧
+    evidenceInadmissible ({ base with continuousSyncRecording := .established, recordingDestroyedOrLost := .established } : PoliceNumberFacts) = .established ∧
+    evidenceInadmissible ({ base with task := .inspection } : PoliceNumberFacts) = .negated ∧
+    evidenceInadmissible ({ base with continuousSyncRecording := .undetermined, recordingDestroyedOrLost := .negated } : PoliceNumberFacts) = .undetermined := by
+  decide
 
 /-! ## 第109条：治安管理处罚决定机关与派出所权限 -/
 
@@ -1608,7 +1640,7 @@ theorem decision_authority_fine_boundaries :
 
 @[legal_source] def art110p1 : LawSource.SourceText where
   provision := .fromFamily publicSecurityEditionFamily .revised2025 110 "1"
-  quotation := "对决定给予行政拘留处罚的人，在处罚前已经采取强制措施限制人身自由的时间，应当折抵。"
+  quotation := "对决定给予行政拘留处罚的人，在处罚前已经采取强制措施限制人身自由的时间，应当折抵。限制人身自由一日，折抵行政拘留一日。"
 
 @[legal_model] structure DetentionCreditFacts where
   detentionDecided : FactStatus
@@ -1625,8 +1657,8 @@ theorem decision_authority_fine_boundaries :
 @[legal_model] def detentionCreditBinding :
     LegalModel (DetentionCreditFacts → FactStatus × FactStatus) :=
   ⟨{ source := art110p1, methods := [.literal]
-     conclusion := "决定行政拘留且处罚前已采取强制措施限制人身自由时，应当折抵；未折抵构成本款义务违反。"
-     scopeNote := "任务提供的条文止于“应当折抵。”，未载明具体折抵比例或计算单位，本模型只判断折抵义务是否触发及是否履行，不折算日数。"
+     conclusion := "决定行政拘留且处罚前已采取强制措施限制人身自由时，应当折抵；未折抵构成本款义务违反。后句一日折抵一日的比例由 detentionCreditRatioBinding 单独核对。"
+     scopeNote := "本模型只判断折抵义务是否触发及是否履行；后句“限制人身自由一日，折抵行政拘留一日”的具体折算由另一绑定模型核对，不推断起止时点或不足一日规则。"
      externalFacts := ["是否决定行政拘留、处罚前是否采取限制人身自由的强制措施及是否实际折抵。"] },
    fun f => (deductionRequired f, deductionBreach f)⟩
 
@@ -1651,5 +1683,48 @@ theorem deduction_examples :
     deductionBreach ⟨.established, .established, .negated⟩ = .established ∧
     deductionBreach ⟨.established, .negated, .negated⟩ = .negated ∧
     deductionBreach ⟨.established, .established, .undetermined⟩ = .undetermined := by decide
+
+/-- 第110条后句折抵比例的事实输入：处罚前实际限制人身自由日数与行政拘留决定日数。 -/
+@[legal_model] structure DetentionCreditRatioFacts where
+  priorRestrictionDays : Nat
+  detentionDays : Nat
+  deriving DecidableEq, Repr
+
+/-- 限制人身自由一日折抵行政拘留一日：剩余行政拘留日数按相同整数日逐日扣减，
+不足扣减时为零。 -/
+@[legal_model] def remainingDetentionDays (f : DetentionCreditRatioFacts) : Nat :=
+  f.detentionDays - f.priorRestrictionDays
+
+@[legal_model] def detentionCreditRatioBinding :
+    LegalModel (DetentionCreditRatioFacts → Nat) :=
+  ⟨{ source := art110p1, methods := [.literal, .systematic]
+     conclusion := "限制人身自由一日折抵行政拘留一日，按相同整数日一比一扣减；已折抵后的剩余行政拘留日数为决定日数减去限制人身自由日数。"
+     scopeNote := "仅按完整自然日以整数一比一计算；不判断处罚前限制人身自由起止时点、不足一日是否折算、折抵审批或其他强制措施类型争议。"
+     assumptions := ["以完整自然日为精确整数单位；限制人身自由日数超过行政拘留日数时剩余日数为零。"]
+     externalFacts := ["处罚前实际限制人身自由的完整日数及行政拘留决定日数。"] },
+   remainingDetentionDays⟩
+
+/-- 防误报；不作为缺陷入库；待法学复核。一日限制人身自由恰折抵一日行政拘留；
+在限制日数不超过决定日数时，剩余日数加已折抵日数等于决定日数。 -/
+theorem credit_ratio_spec (f : DetentionCreditRatioFacts)
+    (h : f.priorRestrictionDays ≤ f.detentionDays) :
+    detentionCreditRatioBinding.expected f =
+        f.detentionDays - f.priorRestrictionDays ∧
+      detentionCreditRatioBinding.expected f + f.priorRestrictionDays =
+        f.detentionDays := by
+  constructor <;> simp [detentionCreditRatioBinding, remainingDetentionDays] <;> omega
+
+/-- 防误报；不作为缺陷入库；待法学复核。核验一日折一日、零日不折抵、限制超出
+决定日数及部分折抵的端点。 -/
+theorem credit_ratio_examples :
+    let oneToTen : DetentionCreditRatioFacts := ⟨1, 10⟩
+    let oneToOne : DetentionCreditRatioFacts := ⟨1, 1⟩
+    let over : DetentionCreditRatioFacts := ⟨10, 1⟩
+    let zero : DetentionCreditRatioFacts := ⟨0, 10⟩
+    remainingDetentionDays oneToTen = 9 ∧
+    remainingDetentionDays oneToOne = 0 ∧
+    remainingDetentionDays over = 0 ∧
+    remainingDetentionDays zero = 10 := by
+  decide
 
 end CnLaw.Semantics.PublicSecurity

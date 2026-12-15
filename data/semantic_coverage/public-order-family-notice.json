@@ -436,5 +436,29 @@
     "article": "110",
     "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
     "theorem": "CnLaw.Semantics.PublicSecurity.deduction_examples"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "108",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.police_evidence_inadmissible_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "108",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.police_evidence_examples"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "110",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.credit_ratio_spec"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "110",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.credit_ratio_examples"
   }
 ]
