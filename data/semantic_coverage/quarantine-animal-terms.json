@@ -1,0 +1,50 @@
+[
+  {
+    "law_id": "cn_05_011",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Quarantine.AnimalDefinitions",
+    "theorem": "CnLaw.Semantics.Quarantine.article46_animal_iff"
+  },
+  {
+    "law_id": "cn_05_011",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Quarantine.AnimalDefinitions",
+    "theorem": "CnLaw.Semantics.Quarantine.article46_animalProduct_iff"
+  },
+  {
+    "law_id": "cn_05_011",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Quarantine.AnimalDefinitions",
+    "theorem": "CnLaw.Semantics.Quarantine.article46_plant_iff"
+  },
+  {
+    "law_id": "cn_05_011",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Quarantine.AnimalDefinitions",
+    "theorem": "CnLaw.Semantics.Quarantine.article46_plantProduct_iff"
+  },
+  {
+    "law_id": "cn_05_011",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Quarantine.AnimalDefinitions",
+    "theorem": "CnLaw.Semantics.Quarantine.article46_other_iff"
+  },
+  {
+    "law_id": "cn_05_011",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Quarantine.AnimalDefinitions",
+    "theorem": "CnLaw.Semantics.Quarantine.article46_boundaries"
+  },
+  {
+    "law_id": "cn_05_011",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.Quarantine.AnimalDefinitions",
+    "theorem": "CnLaw.Semantics.Quarantine.entryScope_iff"
+  },
+  {
+    "law_id": "cn_05_011",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Quarantine.AnimalDefinitions",
+    "theorem": "CnLaw.Semantics.Quarantine.scope_candidates_unverified_and_disagree"
+  }
+]
