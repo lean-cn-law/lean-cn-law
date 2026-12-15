@@ -36,6 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from generation.site_output import check_site, stage_site, write_if_changed  # noqa: E402
 from topic_base import TopicBaseError, read_base_file  # noqa: E402
 
 SITE_DIR = ROOT / "site"
@@ -274,7 +275,7 @@ def rewrite_href(href: str, src_path: Path, lang: str, in_research_page: bool = 
             return doc_map[clean] + (frag if "#" not in doc_map[clean] else "")
 
     resolved = (src_path.parent / clean).resolve()
-    if resolved in {(ROOT / "CONTRIBUTING.md").resolve(), (ROOT / "CONTRIBUTING_EN.md").resolve()}:
+    if resolved in {ROOT / "CONTRIBUTING.md", ROOT / "CONTRIBUTING_EN.md"}:
         return ("../docs/contributing.html" if in_research_page else "contributing.html") + frag
 
     # Resolve paths inside site/ relative to the output page directory
@@ -1302,6 +1303,10 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
     review_center = "复核中心" if zh else "Review center"
     review_rows.append((total, ls["confirmed_total"], ls["candidate_to_review_total"],
                         ls["candidate_with_lean_proof"], f'<a href="../defects/index.html">{review_center} →</a>'))
+    from sync_registry import normverify_article_detail
+    normverify_article_html = ("<p><strong>NormVerify " +
+        ("条文覆盖率" if zh else "article coverage") + "</strong> · " +
+        html.escape(normverify_article_detail(m,"zh" if zh else "en").replace("**","")) + "</p>")
     coverage_table = dashboard_table(
         ("法律部门", "基础覆盖 / 总数", "条文", "规则", "已登记专题的法律", "待登记的法律") if zh else
         ("Field of law", "Baseline / total", "Articles", "Rules", "Laws with topics", "Laws unregistered"),
@@ -1325,11 +1330,11 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
 
     if zh:
         toc = [
-            ("overview", "一、三项核心实时进度"),
-            ("two-layers", "二、基础形式化与深度语义建模"),
-            ("departments", "三、官方八大法律部门覆盖矩阵"),
-            ("funnel", "四、双桶缺陷账本与七通道去重漏斗"),
-            ("kernel-audit", "五、纯内核 Lean 4 零妥协公理审计"),
+            ("overview", "一、核验进度概览"),
+            ("two-layers", "二、我们怎样检查法律？"),
+            ("departments", "三、各法律部门的覆盖情况"),
+            ("funnel", "四、复核线索从哪里来？"),
+            ("kernel-audit", "五、证明用到了哪些公理？"),
         ]
         layers_table = dashboard_table(
             ('层次', '核心目标', '实时核验覆盖规模', '输出形态'),
@@ -1357,7 +1362,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
                     '1. 重点法规深度精证',
                     f"{raw_ch.get('core_deep_audit', 0)}",
                     f"{dedup_ch.get('core_deep_audit', 0)}",
-                    f"{ls['confirmed_total']} 项已人工复核实锤（立法技术瑕疵 {conf_tax.get('legislativeDefect', 0)}、解释空白 {conf_tax.get('interpretiveGap', 0)}、有意留白 {conf_tax.get('constructiveLeave', 0)}）+ {raw_ch.get('core_deep_audit', 0) - ls['confirmed_total']} 项复核纠偏中，全部附纯内核证明",
+                    f"{ls['confirmed_total']} 项已复核（立法技术瑕疵 {conf_tax.get('legislativeDefect', 0)}、解释空白 {conf_tax.get('interpretiveGap', 0)}、有意留白 {conf_tax.get('constructiveLeave', 0)}）+ {raw_ch.get('core_deep_audit', 0) - ls['confirmed_total']} 项复核纠偏中，全部附纯内核证明",
                 ),
                 (
                     '2. 300 部法律双模型语义扫雷',
@@ -1399,7 +1404,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
                     '七通道跨源去重汇总',
                     f"<strong>{ls['raw_total_before_dedup']}</strong>",
                     f"<strong>{ls['total_deduplicated']}</strong>",
-                    f"精确去重合并 {ls['deduplicated_merged_count']} 项重复线索 → <strong>已实锤 {ls['confirmed_total']} + 待人工复核 {ls['candidate_to_review_total']} = {ls['total_deduplicated']} 项</strong>（总计 <strong>{ls['total_with_lean_proof']} 项</strong>附 Lean 4 数学证明）",
+                    f"精确去重合并 {ls['deduplicated_merged_count']} 项重复线索 → <strong>已复核 {ls['confirmed_total']} + 待人工复核 {ls['candidate_to_review_total']} = {ls['total_deduplicated']} 项</strong>（总计 <strong>{ls['total_with_lean_proof']} 项</strong>附 Lean 4 数学证明）",
                 ),
             ], numeric=(1, 2), layout="channels",
         )
@@ -1428,10 +1433,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
         )
         body_html = f"""
       <section id="overview">
-        <h2>一、三项核心实时进度</h2>
-        <p>
-          本仪表盘所有数字均由仓库单源核验数据自动同步生成，覆盖全国现行法律基础形式化、深度语义建模以及统一双桶缺陷复核三条主线。需要逐条浏览法条原文与反例，请直接前往<a href="../defects/index.html"><strong>《疑似漏洞复核中心》→</strong></a>。
-        </p>
+        <h2>一、核验进度概览</h2>
         <div class="dashboard-facts">
           <div>
             <div class="dashboard-fact-value is-accent">{p['baseline_laws_done']} / {p['baseline_laws_total']}</div>
@@ -1450,7 +1452,9 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
             <div class="dashboard-fact-label">通过公理审计的定理<br>0 sorry · 0 自定义公理 · 0 Mathlib</div>
           </div>
         </div>
-        <div class="progress-ledger">
+        <details class="reading-stats">
+          <summary>查看各项进度的统计口径和明细</summary>
+          <div class="progress-ledger">
           <div class="progress-ledger-row">
             <div class="progress-ledger-label">全国 {p['live_laws']} 部法律基础形式化</div>
             <div class="progress-ledger-body">
@@ -1472,20 +1476,21 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
             </div>
           </div>
           <div class="progress-ledger-row">
-            <div class="progress-ledger-label">法律漏洞发现与人工复核</div>
+            <div class="progress-ledger-label">线索与人工复核</div>
             <div class="progress-ledger-body">
               <div class="progress-ledger-meter">
                 <div class="progress-ledger-track" aria-hidden="true"><span class="progress-ledger-fill is-crimson" style="width:{review_width}%"></span></div>
                 <span class="progress-ledger-pct">{p['review_pct']:.1f}%</span>
               </div>
-              <p class="progress-ledger-detail">七通道去重后总计 {ls['total_deduplicated']} 项：已人工复核实锤 {ls['confirmed_total']} 项（立法技术瑕疵 {conf_tax.get('legislativeDefect', 0)}、待补解释空白 {conf_tax.get('interpretiveGap', 0)}、有意留白 {conf_tax.get('constructiveLeave', 0)}）；机器筛出待人工复核 {ls['candidate_to_review_total']} 项，其中 {ls['candidate_with_lean_proof']} 项已附 Lean 4 数学证明。</p>
+              <p class="progress-ledger-detail">七通道去重后总计 {ls['total_deduplicated']} 项：已复核 {ls['confirmed_total']} 项（立法技术瑕疵 {conf_tax.get('legislativeDefect', 0)}、解释空白 {conf_tax.get('interpretiveGap', 0)}、有意留白 {conf_tax.get('constructiveLeave', 0)}）；机器筛出待人工复核 {ls['candidate_to_review_total']} 项，其中 {ls['candidate_with_lean_proof']} 项已附 Lean 4 数学证明。</p>
             </div>
           </div>
-        </div>
+          </div>
+        </details>
       </section>
 
       <section id="two-layers">
-        <h2>二、基础形式化与深度语义建模的区别</h2>
+        <h2>二、我们怎样检查法律？</h2>
         <p>
           基础形式化检查法律的条文结构、引用和规则。深度语义建模进一步验证具体问题，例如加班时长怎样计算、表决达到什么条件才能通过。进度条表示已有专题证明的法律占比，不能据此推算已完成建模的条文比例。
         </p>
@@ -1498,27 +1503,24 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
         <p>
           下表按<a href="{GITHUB_BLOB}/reports/national_300_skeleton_index.json" target="_blank" rel="noopener">全国法律目录</a>分部门统计。选题时请先查看已有模型和进行中的工作。有些标为“待登记”的法律可能已有证明，欢迎补充登记。
         </p>
+        {normverify_article_html}
         {coverage_table}
         {review_table}
         <p><strong>国务院行政法规</strong>　已检查 {admin_regs_n} / {admin_regs_n} 部，共 {admin_arts_n:,} 条，其中 {m['distinct_admin_reg_count']} 部收录在精证语料库。静态检查发现 {admin_faults_n} 处线索，其中 {admin_proved_n} 项已附证明。<a href="{GITHUB_BLOB}/results/admin_regs/summary.json" target="_blank" rel="noopener">查看 M3.2 统计 ↗</a></p>
       </section>
 
       <section id="funnel">
-        <h2>四、统一双桶缺陷账本与七通道去重漏斗</h2>
-        <p>
-          为消除“核心精证、全国法静态/语义/Z3、行政法规 Z3 与两高司法解释静态体检”多套数字彼此割裂造成的困惑，同时严格区分“机器已给出数学反例”与“人类法学复核实锤结论”，全仓所有缺陷线索统一归入<strong>两个公开桶</strong>——<strong>已人工复核实锤（{ls['confirmed_total']} 项）</strong>与<strong>机器筛出待人工复核（{ls['candidate_to_review_total']} 项）</strong>。复核全程平等开放，不设任何头衔等级。
-        </p>
-        <p>
-          同时，为了把仓库宪法中的<strong>反隐藏冲突铁律（No-Hiding Rule）</strong>落到实处，账本引擎每次生成都会确定性扫描全部 <code>CnLaw/Semantics/**/*.lean</code> 正面深度建模模块，将正面形式化过程中暴露出的罚则倒挂、表决死锁与动产担保顺位循环病理自动汇总入桶，杜绝“只在代码里证明却未进入复核进度条”的沉默漏洞。
-        </p>
+        <h2>四、复核线索从哪里来？</h2>
+        <p>同一个问题可能由多种检查方法发现。我们把重复线索合并，每条只计一次。<strong>待复核</strong>表示机器发现了值得核对的情形。<strong>已复核</strong>表示有人核对了条文和模型，结果可能是立法技术瑕疵、解释空白或有意留白。</p>
+        <p>统计还包括在编写规则模型时发现的问题。每次更新都会检查 <code>CnLaw/Semantics/**/*.lean</code>，把罚则倒挂、表决死锁等线索计入复核进度。</p>
         {channels_table}
         <div class="editorial-note">
-          <p><strong>立即参与复核：</strong>您无需懂代码或 Lean 4——打开<a href="../defects/index.html"><strong>《疑似漏洞复核中心》</strong></a>，按法律部门挑选一条您熟悉的条文，核对官方原文与实务司法解释并点击「去复核这条漏洞」，三分钟即可为科学立法贡献一条高质量法学判断。</p>
+          <p>想参与复核？打开<a href="../defects/index.html?bucket=candidate_to_review">待复核列表</a>，选择熟悉的法律领域，对照条文和相关解释，点击「核对这条线索」分享判断。无需编程。</p>
         </div>
       </section>
 
       <section id="kernel-audit">
-        <h2>五、纯内核 Lean 4 零妥协公理审计摘要</h2>
+        <h2>五、证明用到了哪些公理？</h2>
         <p>
           仓库全部形式化证明严格运行于锁定的纯 <strong>Lean 4.36.0</strong> 环境，不引入 Mathlib 等庞大外部数学库，杜绝 <code>sorry</code>、<code>admit</code>、<code>native_decide</code>、自定义 <code>axiom</code> 及模块顶层放宽递归上限。每次合并均经原生定理清单对账与全量公理依赖审计。
         </p>
@@ -1528,30 +1530,23 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
         return render_shell(
             lang="zh",
             title="详细进度仪表盘",
-            description="LEAN-CHINA-LAW 实时覆盖与核验进度仪表盘：八大法律部门矩阵、基础形式化与深度语义建模拆解、双桶统一缺陷账本七通道去重漏斗及纯内核公理审计。",
+            description="按法律领域查看条文检查、专题证明、人工复核和 Lean 公理审计进度。",
             canonical_rel="docs/dashboard.html",
             nav_active="dashboard",
             lang_switch_href="../en/docs/dashboard.html",
             h1="详细进度仪表盘",
-            lead_html=(
-                '<p class="article-lead">面向法学界、立法工作者与公众的透明进度账本：完整呈现全国 300 部现行法律、584 部行政法规与 727 件两高司法解释的基础体检、八大法律部门深度语义建模覆盖，以及七通道去重后的双桶漏洞复核全景。</p>'
-                '<p class="article-lead"><a href="../defects/index.html">前往《疑似漏洞复核中心》按部门筛选并参与复核 →</a></p>'
-            ),
-            meta_items=[
-                f"全国法律基础形式化：{p['baseline_laws_done']} / {p['baseline_laws_total']}（100%）",
-                f"深度语义建模：{p['deep_laws']} / {p['deep_total']} 部",
-                f"统一缺陷池：{ls['confirmed_total']} 已实锤 · {ls['candidate_to_review_total']} 待复核",
-            ],
+            lead_html='<p class="article-lead">先看哪些法律已经检查过，再按法律领域查找证明和待复核的问题。这里的数字来自项目的自动核验记录。</p>',
+            meta_items=[],
             toc=toc,
             body_html=body_html,
         )
 
     toc_en = [
-        ("overview", "1. Live Overview Across Three Dimensions"),
-        ("two-layers", "2. Baseline vs. Topic-level Semantic Modeling"),
-        ("departments", "3. Official 8-Department Coverage Matrix"),
-        ("funnel", "4. Unified 2-Bucket Ledger & 7-Channel Funnel"),
-        ("kernel-audit", "5. Pure-Kernel Lean 4 Zero-Sorry Audit Summary"),
+        ("overview", "1. Verification progress"),
+        ("two-layers", "2. How do we check laws?"),
+        ("departments", "3. Coverage by field of law"),
+        ("funnel", "4. Where do the questions come from?"),
+        ("kernel-audit", "5. Which axioms do the proofs use?"),
     ]
     layers_table = dashboard_table(
         ('Layer', 'Purpose', 'Live Verified Scale', 'Deliverables'),
@@ -1579,7 +1574,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
                 '1. Core Deep Audit',
                 f"{raw_ch.get('core_deep_audit', 0)}",
                 f"{dedup_ch.get('core_deep_audit', 0)}",
-                f"{ls['confirmed_total']} confirmed ({conf_tax.get('legislativeDefect', 0)} legislativeDefect, {conf_tax.get('interpretiveGap', 0)} interpretiveGap, {conf_tax.get('constructiveLeave', 0)} constructiveLeave) + {raw_ch.get('core_deep_audit', 0) - ls['confirmed_total']} under recalibration; all Lean-proved",
+                f"{ls['confirmed_total']} reviewed ({conf_tax.get('legislativeDefect', 0)} legislativeDefect, {conf_tax.get('interpretiveGap', 0)} interpretiveGap, {conf_tax.get('constructiveLeave', 0)} constructiveLeave) + {raw_ch.get('core_deep_audit', 0) - ls['confirmed_total']} under recalibration; all Lean-proved",
             ),
             (
                 '2. 300-Law Dual-LLM Semantic Audit',
@@ -1621,7 +1616,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
                 'Unified 7-Channel Deduplicated Total',
                 f"<strong>{ls['raw_total_before_dedup']}</strong>",
                 f"<strong>{ls['total_deduplicated']}</strong>",
-                f"{ls['deduplicated_merged_count']} cross-channel duplicates merged cleanly → <strong>{ls['confirmed_total']} confirmed + {ls['candidate_to_review_total']} awaiting review = {ls['total_deduplicated']}</strong> (<strong>{ls['total_with_lean_proof']}</strong> backed by Lean 4 proofs)",
+                f"{ls['deduplicated_merged_count']} cross-channel duplicates merged cleanly → <strong>{ls['confirmed_total']} reviewed + {ls['candidate_to_review_total']} awaiting review = {ls['total_deduplicated']}</strong> (<strong>{ls['total_with_lean_proof']}</strong> backed by Lean 4 proofs)",
             ),
         ], numeric=(1, 2), layout="channels",
     )
@@ -1650,10 +1645,7 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
     )
     body_en = f"""
       <section id="overview">
-        <h2>1. Live Overview Across Three Dimensions</h2>
-        <p>
-          Every figure on this dashboard is generated deterministically from single-source repository verification outputs across nationwide baseline formalization, topic-level semantic modeling, and the unified two-bucket defect review queue. To browse individual provisions, verbatim texts, and counterexamples directly, open the <a href="../defects/index.html"><strong>Defect Review Center →</strong></a>.
-        </p>
+        <h2>1. Verification progress</h2>
         <div class="dashboard-facts">
           <div>
             <div class="dashboard-fact-value is-accent">{p['baseline_laws_done']} / {p['baseline_laws_total']}</div>
@@ -1672,7 +1664,9 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
             <div class="dashboard-fact-label">Axiom-Audited Pure Lean Theorems<br>0 sorry · 0 custom axioms · 0 Mathlib</div>
           </div>
         </div>
-        <div class="progress-ledger">
+        <details class="reading-stats">
+          <summary>See how we count coverage and reviews</summary>
+          <div class="progress-ledger">
           <div class="progress-ledger-row">
             <div class="progress-ledger-label">{p['live_laws']} National Laws: Baseline</div>
             <div class="progress-ledger-body">
@@ -1700,14 +1694,15 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
                 <div class="progress-ledger-track" aria-hidden="true"><span class="progress-ledger-fill is-crimson" style="width:{review_width}%"></span></div>
                 <span class="progress-ledger-pct">{p['review_pct']:.1f}%</span>
               </div>
-              <p class="progress-ledger-detail">{ls['total_deduplicated']} deduplicated entries across 7 channels: {ls['confirmed_total']} confirmed by human review ({conf_tax.get('legislativeDefect', 0)} legislative defects, {conf_tax.get('interpretiveGap', 0)} interpretive gaps, {conf_tax.get('constructiveLeave', 0)} constructive leaves) and {ls['candidate_to_review_total']} machine-screened candidates awaiting human legal review ({ls['candidate_with_lean_proof']} backed by Lean 4 mathematical proofs).</p>
+              <p class="progress-ledger-detail">{ls['total_deduplicated']} deduplicated entries across 7 channels: {ls['confirmed_total']} reviewed ({conf_tax.get('legislativeDefect', 0)} legislative defects, {conf_tax.get('interpretiveGap', 0)} interpretive gaps, {conf_tax.get('constructiveLeave', 0)} deliberate policy choices) and {ls['candidate_to_review_total']} machine-screened candidates awaiting human legal review ({ls['candidate_with_lean_proof']} backed by Lean 4 mathematical proofs).</p>
             </div>
           </div>
-        </div>
+          </div>
+        </details>
       </section>
 
       <section id="two-layers">
-        <h2>2. Baseline Formalization vs. Topic-level Semantic Modeling</h2>
+        <h2>2. How do we check laws?</h2>
         <p>
           Baseline checks cover the structure, references, and rules of a law. Topic-level modeling tests specific questions, such as how to calculate overtime or when a vote passes. The percentage tracks laws with at least one registered proof. It does not measure the share of all articles modeled.
         </p>
@@ -1720,27 +1715,24 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
         <p>
           The table groups laws by field using the <a href="{GITHUB_BLOB}/reports/national_300_skeleton_index.json" target="_blank" rel="noopener">national statute index</a>. Before choosing a topic, check existing models and work in progress. Some unregistered laws may already have proofs you can help document.
         </p>
+        {normverify_article_html}
         {coverage_table}
         {review_table}
         <p><strong>State Council regulations</strong> · {admin_regs_n} / {admin_regs_n} regulations screened ({admin_arts_n:,} articles), {m['distinct_admin_reg_count']} listed in the core corpus. Static checks flagged {admin_faults_n} leads, including {admin_proved_n} with proofs. <a href="{GITHUB_BLOB}/results/admin_regs/summary.json" target="_blank" rel="noopener">M3.2 summary ↗</a></p>
       </section>
 
       <section id="funnel">
-        <h2>4. Unified 2-Bucket Defect Ledger &amp; 7-Channel Deduplication Funnel</h2>
-        <p>
-          To keep public reporting transparent and strictly distinguish machine-proved counterexamples from human-adjudicated legal conclusions, all findings across seven discovery channels flow into <strong>exactly two public buckets</strong>: <strong>Confirmed &amp; Doctrinally Adjudicated ({ls['confirmed_total']})</strong> and <strong>Machine-Screened Candidates Awaiting Review ({ls['candidate_to_review_total']})</strong>. Community review is completely equal with zero artificial rank labels.
-        </p>
-        <p>
-          Enforcing the repository's <strong>No-Hiding Rule</strong>, the ledger engine also deterministically scans every module under <code>CnLaw/Semantics/**/*.lean</code> so statutory conflicts, penalty inversions, board deadlocks, and priority-cycle pathologies uncovered during positive semantic formalization are surfaced automatically into the ledger and review progress bar.
-        </p>
+        <h2>4. Where do the questions come from?</h2>
+        <p>Several checks can flag the same question. We combine duplicates and count each question once. <strong>Awaiting review</strong> means a check flagged a possible issue. <strong>Reviewed</strong> means someone compared the model with the law. The result may be a drafting defect, a question of interpretation or a deliberate policy choice.</p>
+        <p>Each update also scans <code>CnLaw/Semantics/**/*.lean</code> for questions raised while modeling the rules, such as inconsistent penalties or voting deadlocks.</p>
         {channels_table}
         <div class="editorial-note">
-          <p><strong>Join Doctrinal Review:</strong> No coding or Lean background required — open the <a href="../defects/index.html"><strong>Defect Review Center</strong></a>, filter by your practice area, inspect the verbatim statutory text, and leave a plain-language doctrinal comment in three minutes.</p>
+          <p>To help, open the <a href="../defects/index.html?bucket=candidate_to_review">questions awaiting review</a>, choose a field and check the text and relevant interpretations. Select “Review this question” to share your view. No coding required.</p>
         </div>
       </section>
 
       <section id="kernel-audit">
-        <h2>5. Pure-Kernel Lean 4 Zero-Sorry Audit Summary</h2>
+        <h2>5. Which axioms do the proofs use?</h2>
         <p>
           All formalizations compile under pinned pure <strong>Lean 4.36.0</strong> with zero external math libraries (no Mathlib), zero <code>sorry</code>, zero <code>admit</code>, zero <code>native_decide</code>, and zero custom axioms. Every merge verifies native theorem inventory parity and runs complete axiom auditing.
         </p>
@@ -1750,20 +1742,13 @@ def render_dashboard_page(lang: str, root: Path = ROOT, *, data: dict | None = N
     return render_shell(
         lang="en",
         title="Progress Dashboard",
-        description="Live verification progress dashboard for LEAN-CHINA-LAW: official 8-department matrix, Baseline vs. Topic-level Modeling breakdown, 7-channel deduplicated defect funnel, and pure-kernel Lean 4 audit summary.",
+        description="Explore coverage by field of law, proofs, human review and the Lean axiom audit.",
         canonical_rel="en/docs/dashboard.html",
         nav_active="dashboard",
         lang_switch_href="../../docs/dashboard.html",
         h1="Progress Dashboard",
-        lead_html=(
-            '<p class="article-lead">A transparent, auto-synced ledger of our progress across all 300 active PRC national statutes, 584 State Council administrative regulations, 727 SPC/SPP judicial interpretations, 8 official legal departments, and our seven-channel deduplicated defect review funnel.</p>'
-            '<p class="article-lead"><a href="../defects/index.html">Open the interactive Defect Review Center →</a></p>'
-        ),
-        meta_items=[
-            f"National Baseline: {p['baseline_laws_done']} / {p['baseline_laws_total']} (100%)",
-            f"Topic-level modeling: {p['deep_laws']} / {p['deep_total']} laws",
-            f"Unified Pool: {ls['confirmed_total']} confirmed · {ls['candidate_to_review_total']} to review",
-        ],
+        lead_html='<p class="article-lead">See which laws we have checked, then browse proofs and open questions by field of law. The figures come from the project’s automated checks.</p>',
+        meta_items=[],
         toc=toc_en,
         body_html=body_en,
     )
@@ -1775,6 +1760,12 @@ def render_defects_center_page(lang: str, root: Path = ROOT, *, data: dict | Non
     is_en = not zh
     asset_root = "../../" if is_en else "../"
     html_lang = "en" if is_en else "zh-CN"
+    from practice_portal import LABELS
+
+    practice_options = "".join(
+        f'<option value="{slug}">{label if zh else english}</option>'
+        for label, (slug, english) in LABELS.items()
+    )
     canonical_rel = "en/defects/index.html" if is_en else "defects/index.html"
     lang_switch_href = "../../defects/index.html" if is_en else "../en/defects/index.html"
 
@@ -1786,35 +1777,32 @@ def render_defects_center_page(lang: str, root: Path = ROOT, *, data: dict | Non
 
     if zh:
         title = "疑似漏洞复核中心"
-        description = "LEAN-CHINA-LAW 统一双桶疑似漏洞复核中心：按已人工复核实锤与机器筛出待人工复核、八大法律部门、Lean 4 数学证明状态与关键词实时筛选，零代码直达法学复核。"
+        description = "按关键词或法律领域查找问题，对照条文、算例和人工复核意见。"
         lang_btn = f'<a class="lang-switch" href="{lang_switch_href}" aria-label="Switch to English">EN</a>'
         theme_label, theme_aria = "芒", "切换阅读主题"
         brand_aria = "返回 LEAN-CHINA-LAW 门户首页"
         h1 = "疑似漏洞复核中心"
         lead = (
-            "这里汇聚全仓七个检出通道精确去重后的全部法律漏洞与疑似线索，严格划分为<strong>已人工复核实锤</strong>与<strong>机器筛出待人工复核</strong>两个公开桶。"
-            "您无需懂代码——任选一条您熟悉的部门法条文，核对官方原文与实务司法解释后点击「去复核这条漏洞」，即可在 GitHub 用自然语言留下专业法学评议。"
+            "试试搜索“工资”或“继承”。<strong>待复核</strong>的是机器筛出的线索，即使有数学证明，仍需人来核对法条。"
+            "<strong>已复核</strong>的条目会说明判断结果，也可能是法律有意留下的选择空间。"
         )
-        progress_label = "人工法学复核进度"
+        progress_label = "人工复核进度"
         progress_detail = (
-            f"已人工复核实锤 <strong>{ls['confirmed_total']} 项</strong>"
-            f"（立法技术瑕疵 {conf_tax.get('legislativeDefect', 0)} · 待补解释空白 {conf_tax.get('interpretiveGap', 0)} · 有意留白 {conf_tax.get('constructiveLeave', 0)}）"
-            f" · 机器筛出待人工复核 <strong>{ls['candidate_to_review_total']} 项</strong>"
-            f"（其中 <strong>{ls['candidate_with_lean_proof']} 项</strong>已附 Lean 4 数学证明，<strong>{ls['candidate_doctrinal_only']} 项</strong>纯法理/机械待核）——"
-            '<a href="../docs/dashboard.html">查看完整进度仪表盘 →</a>'
-            f' · <a href="{GITHUB_BLOB}/reports/national_300_semantic_audit/review-ledger.md">语义候选复核记录 ↗</a>'
+            f"已复核 <strong>{ls['confirmed_total']} 项</strong>"
+            f"（立法技术瑕疵 {conf_tax.get('legislativeDefect', 0)} · 需要进一步解释 {conf_tax.get('interpretiveGap', 0)} · 有意留白 {conf_tax.get('constructiveLeave', 0)}）。"
+            f"待复核 <strong>{ls['candidate_to_review_total']} 项</strong>，其中 {ls['candidate_with_lean_proof']} 项已附数学证明，"
+            f"{ls['candidate_doctrinal_only']} 项未附证明。"
+            '<a href="../docs/dashboard.html">查看完整进度 →</a>'
+            f' · <a href="{GITHUB_BLOB}/reports/national_300_semantic_audit/review-ledger.md">查看复核记录 ↗</a>'
         )
-        tab_all, tab_conf, tab_cand = "全部条目", "已人工复核实锤", "机器筛出待人工复核"
-        lbl_dept, opt_dept_all = "法律部门", "全部法律部门"
+        tab_all, tab_conf, tab_cand = "全部", "已复核", "待复核"
+        lbl_dept, opt_dept_all = "法律领域", "全部领域"
         lbl_proof, opt_proof_all, opt_proof_yes, opt_proof_no = (
-            "Lean 4 证明状态",
-            "全部状态",
-            "已附 Lean 4 数学证明",
-            "纯法理/机械待核",
+            "数学证明", "不限", "已附 Lean 证明", "未附 Lean 证明",
         )
-        lbl_chan, opt_chan_all = "检出通道", "全部检出通道"
-        lbl_search, ph_search, lbl_reset = "关键词检索", "搜法律名称、条号、关键词或定理…", "重置筛选"
-        loading_msg = "正在加载统一缺陷账本…"
+        lbl_chan, opt_chan_all = "线索来源", "全部来源"
+        lbl_search, ph_search, lbl_reset = "搜索问题", "输入关键词、法律名称或条号", "重置筛选"
+        loading_msg = "正在加载条目…"
         footer_note = (
             "<p><strong>共建贡献者</strong>：本项目由开源社区平等共建，衷心感谢每一位参与者的支持与贡献。</p>\n"
             f'        <div class="footer-contributors" data-contributors-root="{asset_root}" aria-label="共建贡献者">\n'
@@ -1835,36 +1823,34 @@ def render_defects_center_page(lang: str, root: Path = ROOT, *, data: dict | Non
         )
     else:
         title = "Defect Review Center"
-        description = "Interactive unified 2-bucket Defect Review Center for LEAN-CHINA-LAW: filter confirmed findings and machine-screened candidates across 8 PRC legal departments, Lean 4 proof coverage, source channels, and live search."
+        description = "Search by keyword or area of law and compare provisions, examples and human reviews."
         lang_btn = f'<a class="lang-switch" href="{lang_switch_href}" aria-label="切换中文">中文</a>'
         theme_label, theme_aria = "Pneuma", "Toggle reading theme"
         brand_aria = "Back to LEAN-CHINA-LAW Portal"
         h1 = "Defect Review Center"
         lead = (
-            "Browse every deduplicated finding across all seven discovery channels, organized cleanly into exactly two public buckets: "
-            "<strong>Confirmed &amp; Doctrinally Adjudicated</strong> and <strong>Machine-Screened Candidates Awaiting Review</strong>. "
-            "No coding is needed — filter by legal department, inspect the verbatim statutory text and counterexample, and leave a plain-language doctrinal review directly on GitHub."
+            "Try “civil” or a Chinese keyword such as 工资 (pay). "
+            "<strong>Awaiting review</strong> means someone still needs to check the software’s interpretation against the law. "
+            "<strong>Reviewed</strong> entries explain the finding, which may be a deliberate choice to leave room for judgment."
         )
-        progress_label = "Human Legal Review Progress"
+        progress_label = "Human review progress"
         progress_detail = (
-            f"<strong>{ls['confirmed_total']}</strong> confirmed by human review "
-            f"({conf_tax.get('legislativeDefect', 0)} legislativeDefect · {conf_tax.get('interpretiveGap', 0)} interpretiveGap · {conf_tax.get('constructiveLeave', 0)} constructiveLeave)"
-            f" · <strong>{ls['candidate_to_review_total']}</strong> machine-screened candidates awaiting review "
-            f"(<strong>{ls['candidate_with_lean_proof']}</strong> backed by Lean 4 mathematical proofs, <strong>{ls['candidate_doctrinal_only']}</strong> doctrinal/mechanical) — "
-            '<a href="../docs/dashboard.html">View Progress Dashboard →</a>'
-            f' · <a href="{GITHUB_BLOB}/reports/national_300_semantic_audit/review-ledger.md">Semantic review history ↗</a>'
+            f"<strong>{ls['confirmed_total']}</strong> reviewed "
+            f"({conf_tax.get('legislativeDefect', 0)} drafting defects · {conf_tax.get('interpretiveGap', 0)} gaps in interpretation · "
+            f"{conf_tax.get('constructiveLeave', 0)} cases of intentional discretion). "
+            f"Of the <strong>{ls['candidate_to_review_total']}</strong> awaiting review, "
+            f"{ls['candidate_with_lean_proof']} have a mathematical proof and {ls['candidate_doctrinal_only']} do not. "
+            '<a href="../docs/dashboard.html">View progress →</a>'
+            f' · <a href="{GITHUB_BLOB}/reports/national_300_semantic_audit/review-ledger.md">Review history ↗</a>'
         )
-        tab_all, tab_conf, tab_cand = "All Entries", "Confirmed", "Candidates Awaiting Review"
-        lbl_dept, opt_dept_all = "Legal Department", "All Departments"
+        tab_all, tab_conf, tab_cand = "All", "Reviewed", "Awaiting review"
+        lbl_dept, opt_dept_all = "Area of law", "All areas"
         lbl_proof, opt_proof_all, opt_proof_yes, opt_proof_no = (
-            "Lean 4 Proof",
-            "All Proof States",
-            "Backed by Lean 4 Proof",
-            "Doctrinal / Mechanical Only",
+            "Mathematical proof", "Any", "With a Lean proof", "Without a Lean proof",
         )
-        lbl_chan, opt_chan_all = "Source Channel", "All Channels"
-        lbl_search, ph_search, lbl_reset = "Keyword Search", "Search law, article, quote, counterexample…", "Reset"
-        loading_msg = "Loading unified defect ledger…"
+        lbl_chan, opt_chan_all = "Source", "All sources"
+        lbl_search, ph_search, lbl_reset = "Search", "Keyword, law or article number", "Reset"
+        loading_msg = "Loading entries…"
         footer_note = (
             "<p><strong>Contributors</strong>: Co-built equally by the open-source community, with sincere thanks to every contributor.</p>\n"
             f'        <div class="footer-contributors" data-contributors-root="{asset_root}" aria-label="Contributors">\n'
@@ -1886,14 +1872,14 @@ def render_defects_center_page(lang: str, root: Path = ROOT, *, data: dict | Non
 
     review_callout = (
         '<div class="review-callout">'
-        '<span class="review-callout-copy"><strong>想先试手？</strong>无需通读整张清单，可按常见法学问题浏览，或直接进入三题一轮的轻量复核。</span>'
+        '<span class="review-callout-copy"><strong>想帮忙核对？</strong>可以先试三道题，也可以自己选问题。</span>'
         '<span class="review-callout-links">'
-        '<a href="../pilot.html">按问题「抽三题试试」→</a>'
-        '<a href="../review.html">按问题浏览全部任务 →</a>'
+        '<a href="../pilot.html">试三道题 →</a>'
+        '<a href="../review.html">自己选问题 →</a>'
         '</span></div>'
         if zh
         else '<div class="review-callout">'
-        '<span class="review-callout-copy"><strong>Want to warm up first?</strong> Browse tasks by legal question or try a quick three-question review round.</span>'
+        '<span class="review-callout-copy"><strong>Want to help?</strong> Try a short review or choose a question.</span>'
         '<span class="review-callout-links">'
         '<a href="../pilot.html">Try 3 questions →</a>'
         '<a href="../review.html">Browse by question →</a>'
@@ -1937,7 +1923,8 @@ def render_defects_center_page(lang: str, root: Path = ROOT, *, data: dict | Non
     <header class="defects-header">
       <h1>{html.escape(h1)}</h1>
       <p class="defects-lead">{lead}</p>
-      <div class="defects-summary-strip">
+      <details class="defects-summary-strip">
+        <summary>{"查看复核进度和分类统计" if zh else "View review progress and counts by category"}</summary>
         <div class="progress-ledger-row" style="border-bottom:none;padding:6px 0 0">
           <div class="progress-ledger-label">{progress_label}</div>
           <div class="progress-ledger-body">
@@ -1948,21 +1935,21 @@ def render_defects_center_page(lang: str, root: Path = ROOT, *, data: dict | Non
             <p class="progress-ledger-detail">{progress_detail}</p>
           </div>
         </div>
-      </div>
+      </details>
     </header>
 
     {review_callout}
-    <section id="defectsFiltersAnchor" aria-label="Filter defects">
-      <div class="defects-tabs" role="tablist">
-        <button class="defects-tab is-active" type="button" role="tab" aria-selected="true" data-bucket="all">
+    <section id="defectsFiltersAnchor" aria-label="{"筛选问题" if zh else "Filter entries"}">
+      <div class="defects-tabs" role="group" aria-label="{"复核状态" if zh else "Review status"}">
+        <button class="defects-tab is-active" type="button" aria-pressed="true" data-bucket="all">
           <span>{tab_all}</span>
           <span class="defects-tab-count" id="tabCountAll">{ls['total_deduplicated']}</span>
         </button>
-        <button class="defects-tab" type="button" role="tab" aria-selected="false" data-bucket="confirmed">
+        <button class="defects-tab" type="button" aria-pressed="false" data-bucket="confirmed">
           <span>{tab_conf}</span>
           <span class="defects-tab-count" id="tabCountConfirmed">{ls['confirmed_total']}</span>
         </button>
-        <button class="defects-tab" type="button" role="tab" aria-selected="false" data-bucket="candidate_to_review">
+        <button class="defects-tab" type="button" aria-pressed="false" data-bucket="candidate_to_review">
           <span>{tab_cand}</span>
           <span class="defects-tab-count" id="tabCountCandidate">{ls['candidate_to_review_total']}</span>
         </button>
@@ -1970,31 +1957,44 @@ def render_defects_center_page(lang: str, root: Path = ROOT, *, data: dict | Non
 
       <div class="defects-filters">
         <div class="defects-field">
+          <label for="filterSearch">{lbl_search}</label>
+          <input id="filterSearch" class="defects-search" type="search" placeholder="{html.escape(ph_search, quote=True)}" autocomplete="off">
+        </div>
+        <div class="defects-field">
           <label for="filterDept">{lbl_dept}</label>
           <select id="filterDept" class="defects-select">
             <option value="all">{opt_dept_all}</option>
           </select>
         </div>
-        <div class="defects-field">
-          <label for="filterProof">{lbl_proof}</label>
-          <select id="filterProof" class="defects-select">
-            <option value="all">{opt_proof_all}</option>
-            <option value="proved">{opt_proof_yes}</option>
-            <option value="doctrinal">{opt_proof_no}</option>
-          </select>
-        </div>
-        <div class="defects-field">
-          <label for="filterChannel">{lbl_chan}</label>
-          <select id="filterChannel" class="defects-select">
-            <option value="all">{opt_chan_all}</option>
-          </select>
-        </div>
-        <div class="defects-field">
-          <label for="filterSearch">{lbl_search}</label>
-          <input id="filterSearch" class="defects-search" type="search" placeholder="{html.escape(ph_search, quote=True)}" autocomplete="off">
-        </div>
         <button id="filterReset" class="defects-reset" type="button">{lbl_reset}</button>
       </div>
+      <details class="more-filters" id="moreFilters">
+        <summary>{"更多筛选条件" if zh else "More filters"}<span id="activeFilters"></span></summary>
+        <div class="defects-filters">
+          <div class="defects-field">
+            <label for="filterProof">{lbl_proof}</label>
+            <select id="filterProof" class="defects-select">
+              <option value="all">{opt_proof_all}</option>
+              <option value="proved">{opt_proof_yes}</option>
+              <option value="doctrinal">{opt_proof_no}</option>
+            </select>
+          </div>
+          <div class="defects-field">
+            <label for="filterChannel">{lbl_chan}</label>
+            <select id="filterChannel" class="defects-select">
+              <option value="all">{opt_chan_all}</option>
+            </select>
+          </div>
+          <div class="defects-field">
+            <label for="filterPractice">{"实务判定 · AI 辅助" if zh else "Practice · AI-assisted"}</label>
+            <select id="filterPractice" class="defects-select">
+              <option value="all">{"全部判定" if zh else "All assessments"}</option>
+              {practice_options}
+              <option value="missing">{"暂无记录" if zh else "No record"}</option>
+            </select>
+          </div>
+        </div>
+      </details>
 
       <div class="defects-status-bar">
         <span id="defectsStatusText">{loading_msg}</span>
@@ -2025,7 +2025,8 @@ def render_defects_center_page(lang: str, root: Path = ROOT, *, data: dict | Non
   </footer>
 
   <script src="{asset_root}assets/app.js?v=20261210a"></script>
-  <script src="{asset_root}assets/defects.js?v=20261213a"></script>
+  <script src="{asset_root}assets/practice.js"></script>
+  <script src="{asset_root}assets/defects.js?v=20261214"></script>
 </body>
 </html>
 """
@@ -2105,12 +2106,24 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--exclude-phase3",
         action="store_true",
-        help="Skip shared Phase-3 and dashboard pages during topic regeneration",
+        help="Render only bilingual documentation and redirects, skipping shared and deployment-only pages",
+    )
+    parser.add_argument(
+        "--tracked-only", action="store_true",
+        help="Refresh tracked pages and the ledger without building deployment-only review bundles",
+    )
+    parser.add_argument(
+        "--output-dir", type=Path,
+        help="Assemble a complete site in a new or empty directory outside site/ (Git checkout required)",
     )
     parser.add_argument(
         "--check-topic",
         action="store_true",
-        help="Check frozen archives, non-Phase-3 doc pages on disk, and Phase-3 research pages in isolation",
+        help="Check archives and docs on disk, and render global and deployment-only pages in isolation",
+    )
+    parser.add_argument(
+        "--check-links", action="store_true",
+        help="Check local page and asset targets and the four live review pages",
     )
     parser.add_argument(
         "--base",
@@ -2122,6 +2135,12 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--base requires --check-topic and a full commit SHA")
     if args.check_topic and (args.check or args.exclude_phase3):
         parser.error("--check-topic cannot be combined with --check or --exclude-phase3")
+    if args.tracked_only and (args.check_topic or args.exclude_phase3):
+        parser.error("--tracked-only cannot be combined with --check-topic or --exclude-phase3")
+    if args.output_dir and (args.check or args.check_topic or args.exclude_phase3 or args.tracked_only):
+        parser.error("--output-dir requires a complete site build")
+    if args.check_links and (args.exclude_phase3 or args.tracked_only):
+        parser.error("--check-links requires a complete site render")
 
     archives_changed = []
     for rel, expected in ARCHIVE_DIGESTS.items():
@@ -2132,22 +2151,6 @@ def main(argv: list[str] | None = None) -> int:
         print("Published archives differ from v0.2.0:", ", ".join(archives_changed), file=sys.stderr)
         return 1
 
-    for d in [
-        SITE_DIR / "docs",
-        SITE_DIR / "defects",
-        SITE_DIR / "research",
-        SITE_DIR / "reports",
-        SITE_DIR / "assets",
-        EN_SITE_DIR / "docs",
-        EN_SITE_DIR / "defects",
-        EN_SITE_DIR / "research",
-    ]:
-        d.mkdir(parents=True, exist_ok=True)
-
-    # The review pages bundle live indexes and are built on deployment, not committed.
-    import build_review
-    build_review.build(ROOT, check=args.check or args.check_topic)
-
     outputs: list[tuple[Path, str]] = []
     for spec in ZH_DOC_SPECS + EN_DOC_SPECS:
         outputs.append((spec["out"], render_doc_page(spec)))
@@ -2155,8 +2158,20 @@ def main(argv: list[str] | None = None) -> int:
         outputs.append((out_path, render_redirect(target, label)))
 
     volatile_outputs: list[tuple[Path, str]] = []
+    review_outputs: list[tuple[Path, str]] = []
     if not args.exclude_phase3:
-        dashboard_data = _load_dashboard_data(ROOT)
+        import build_review
+        import sync_registry
+        from practice_portal import read_verdicts
+
+        verdicts = json.dumps(read_verdicts(ROOT), ensure_ascii=False, indent=2)
+        outputs.append((SITE_DIR / "assets" / "practice.json", verdicts + "\n"))
+
+        # The review queue, defect ledger and dashboard inspect many of the same modules.
+        with sync_registry.reuse_theorem_scans():
+            if not args.tracked_only:
+                review_outputs = list(build_review.render_outputs(ROOT))
+            dashboard_data = _load_dashboard_data(ROOT)
         volatile_outputs.extend(
             [
                 (SITE_DIR / "research" / "phase-3.html", render_phase3_research("zh")),
@@ -2168,6 +2183,9 @@ def main(argv: list[str] | None = None) -> int:
             ]
         )
         ledger_src = ROOT / "results" / "unified_defects_ledger.json"
+        if (args.check_links or args.output_dir) and not ledger_src.is_file():
+            print("Missing results/unified_defects_ledger.json", file=sys.stderr)
+            return 1
         if ledger_src.is_file():
             volatile_outputs.append(
                 (
@@ -2176,45 +2194,58 @@ def main(argv: list[str] | None = None) -> int:
                 )
             )
 
+    # Topic PRs may carry the base version of volatile files. Review bundles
+    # are deployment-only; neither check mode requires them in the checkout.
     if args.check_topic:
         isolated_targets = [
-            (out_path, out_path.relative_to(ROOT).as_posix(), rendered)
-            for out_path, rendered in volatile_outputs
+            (path, path.relative_to(ROOT).as_posix(), text) for path, text in volatile_outputs
         ]
-        isolated_errors = check_isolated_pages(ROOT, isolated_targets, args.base)
-        if isolated_errors:
-            for err in isolated_errors:
-                print(err, file=sys.stderr)
+        errors = check_isolated_pages(ROOT, isolated_targets, args.base)
+        if errors:
+            print(*errors, sep="\n", file=sys.stderr)
             return 1
+
+    tracked = volatile_outputs + outputs
+    generated = tracked + review_outputs
+    checking = args.check or args.check_topic
+    if checking:
+        required = outputs if args.check_topic else tracked
         mismatches = [
-            str(out_path.relative_to(ROOT))
-            for out_path, rendered in outputs
-            if not out_path.exists() or out_path.read_text(encoding="utf-8") != rendered
+            str(path.relative_to(ROOT))
+            for path, rendered in required
+            if not path.is_file() or path.read_bytes() != rendered.encode("utf-8")
         ]
-        if mismatches:
-            print("Out-of-date generated doc pages:", ", ".join(mismatches), file=sys.stderr)
-            return 1
-        print(
-            f"Topic bilingual site check passed ({len(outputs)} doc/redirect pages synced; "
-            f"{len(isolated_targets)} volatile global pages verified in isolation)."
-        )
-        return 0
-
-    all_outputs = volatile_outputs + outputs
-    mismatches: list[str] = []
-    for out_path, rendered in all_outputs:
-        if args.check:
-            if not out_path.exists() or out_path.read_text(encoding="utf-8") != rendered:
-                mismatches.append(str(out_path.relative_to(ROOT)))
-        else:
-            out_path.write_text(rendered, encoding="utf-8", newline="\n")
-            print(f"Wrote {out_path.relative_to(ROOT)}")
-
-    if args.check:
         if mismatches:
             print("Out-of-date generated site pages:", ", ".join(mismatches), file=sys.stderr)
             return 1
-        print(f"Bilingual site sync check passed ({len(all_outputs)} generated pages up to date).")
+    elif args.output_dir:
+        try:
+            stage_site(SITE_DIR, args.output_dir, dict(generated))
+        except (ValueError, OSError) as exc:
+            print(exc, file=sys.stderr)
+            return 1
+        print(f"Staged site in {args.output_dir}.")
+    else:
+        changed = 0
+        for path, rendered in generated:
+            if write_if_changed(path, rendered):
+                changed += 1
+                print(f"Wrote {path.relative_to(ROOT)}")
+        print(f"Updated {changed} of {len(generated)} site files.")
+
+    if args.check_links:
+        errors = check_site(args.output_dir or SITE_DIR, dict(generated) if checking else None)
+        if errors:
+            print(*errors, sep="\n", file=sys.stderr)
+            return 1
+        print("Local links and bilingual review bundles verified.")
+    if args.check_topic:
+        print(
+            f"Topic bilingual site check passed ({len(outputs)} doc/redirect pages synced; "
+            f"{len(volatile_outputs)} volatile global pages verified in isolation)."
+        )
+    elif args.check:
+        print(f"Bilingual site sync check passed ({len(tracked)} generated pages up to date).")
     return 0
 
 

@@ -2,15 +2,9 @@
 
 本功能只判断个人记录是否仍与同题的可核实编译依据对应，不更改正式复核事件，不作法律判断或作者身份认证。
 
-v5 是相对 `ad01cd9b425f30fc3bfe62472091f32500fc7005` 的限定增量，修复本机凭据写入和默认页面兼容；此前 v3/v4 的安装关系见下文。默认 `build` / `render_outputs` 兼容对照锁定上游 `3ba66d0d29f6d04df1a7f740c4efb9d10f079d52`（#1995、#2097、#1852），不修改前件、争点键或来源锚点。
+## 编译与默认兼容
 
-## 两个补丁与默认兼容
-
-v3 完整主补丁独立应用到 `365340552632a570bfac54a9bd8b71eb52506907`；v4 交付为相对 v3 的小增量，先应用 v3 再应用 v4 主增量，组合树随后应用 v4 组合增量，不将 v4 增量直接应用到裸 main。只依赖 main 已有的图提取与 impact 解码器；不会导入不存在的前件。
-没有绑定接线时，编译子图摘要仍可计算，绑定覆盖明确为 unknown。
-
-组合补丁增加 `review_proof_bindings` 适配器，调用 #1924 的真实绑定解码器及 #1918 的关联投影；不复制或修改前件实现。
-它与 #1995 的争点键、#1853 的工作台以及 #2049 的版别效力规则共存。具体固定提交和应用顺序见交付报告。
+仓库内的 `review_proof_bindings` 适配器使用现有绑定解码器与关联投影。具体采集、示例和分编校验见[证明依据接线](proof-wiring.md)。只采集图而未采集绑定时，绑定覆盖仍为未知。
 
 `scripts/build_review.py` 与 `review_queue.build_bundle` 保持原接口和行为。
 默认队列题包不追加 proofVersion，仍可直接进入默认五字段交换。
@@ -27,7 +21,7 @@ v3 完整主补丁独立应用到 `365340552632a570bfac54a9bd8b71eb52506907`；v
 ```bash
 export PATH="$HOME/.elan/bin:$PATH"
 python3 scripts/review_proof_version.py --root /clean/checkout -o /outside/graph.json
-# 安装组合接线后，使用真实主辅法源及解释：
+# 使用真实主辅法源及解释：
 python3 scripts/review_proof_version.py --root /clean/checkout --bindings -o /outside/bindings.json
 python3 scripts/build_review_proof.py --proof-evidence /outside/bindings.json --portable /outside/pages
 ```

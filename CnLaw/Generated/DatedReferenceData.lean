@@ -1,7 +1,8 @@
-import CnLaw.Kernel.DatedReference
+import CnLaw.Kernel.TemporalValidity
+import CnLaw.Generated.ValidityEvents
 
 -- Auto-generated from explicit corpus metadata, edition events, and partial-repeal records.
-namespace CnLaw.DatedReference.Generated
+namespace CnLaw.TemporalValidity.Generated
 def windows : List Window := [
   ⟨⟨"labor_dispute_interp1", 32, 0, 1⟩, 20210101, some 20250901⟩,
   ⟨⟨"labor_dispute_interp1", 32, 0, 2⟩, 20210101, none⟩,
@@ -90,6 +91,7 @@ def provisionWindows : List ProvisionWindow := [
   ⟨.corpus "medical_security_fund_regulation", 20210501, none⟩,
   ⟨.corpus "migrant_worker_wage_payment_regulation", 20200501, none⟩,
   ⟨.corpus "mineral_resources_interp", 20260201, none⟩,
+  ⟨.corpus "network_data_security_regulation", 20250101, none⟩,
   ⟨.corpus "occupational_annuity_measures", 20141001, none⟩,
   ⟨.corpus "older_unemployed_pension_notice", 20250101, some (20400101, .expired)⟩,
   ⟨.corpus "online_consumer_interp1", 20220315, none⟩,
@@ -148,6 +150,10 @@ def provisionWindows : List ProvisionWindow := [
   ⟨.corpus "work_injury_regulation_articles_26_28", 20110101, none⟩,
   ⟨.corpus "work_injury_regulation_articles_39_41", 20110101, none⟩,
   ⟨.corpus "work_time_wage_conversion_2025", 20250101, none⟩,
-]
+] ++ CnLaw.Generated.ValidityEvents.nationalVersions.map CnLaw.Edition.Version.validityWindow
 
+end CnLaw.TemporalValidity.Generated
+
+namespace CnLaw.DatedReference.Generated
+export CnLaw.TemporalValidity.Generated (windows events provisionWindows)
 end CnLaw.DatedReference.Generated

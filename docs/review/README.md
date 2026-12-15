@@ -5,6 +5,8 @@
 
 ---
 
+**实务检索入口** · [让自己的 Agent 认领证据检索](practice.md) · [30 条试验记录](../../reports/practice-review/README.md)
+
 ## 一、为什么做一个“按问题复核”页面？
 
 面对数百条机器筛出的法条线索，很多法律实务者和研究者第一次打开台账时，往往不知道该从哪一条入手。**按问题复核页面**（`review.html` 与 `pilot.html`）把待核对的任务按四种日常法学判断拆开，让您无需懂任何代码，三分钟就能上手核对一条规定：
@@ -50,6 +52,37 @@ python scripts/review_exchange.py import build/questions.jsonl build/results.jso
 
 3. **第二条命令核对后生成本地备料。** 替换工具名与日期，每次使用新输出文件。允许乱序，重复、漏题、错题、材料或状态变化会报错。重新取题后只重查变动项，按同批编号配齐。单题备料上限 10,000 个 UTF-16 单元，整份文件上限 5 MB。脚本检查题目和格式，法源真伪与适用性仍需逐项核实。工具意见只进入 `preparation`，不会勾选答案、生成署名或更新台账。
 
+### 一道题有多个争点时，如何分别核对？
+
+[English](../en/review/points.md)
+
+第 97 条演示题把两个问题放在了一起。按月模型能否确定满一年节点的具体日期？补签期限能否确定二倍工资的起算日？复核者可以只答其中一个，另一项保持未答。整题判断不会拆成两份争点意见。
+
+在仓库根目录运行以下离线示例。清单标明演示用途，意见均为模拟记录，不能当作模型实测、律师意见或法律结论。
+
+```sh
+python scripts/review_points.py scripts/tests/fixtures/review_points/points.json scripts/tests/fixtures/review_points/records.jsonl --allow-demo
+```
+
+[争点清单](../../scripts/tests/fixtures/review_points/points.json)包含两个争点。[记录](../../scripts/tests/fixtures/review_points/records.jsonl)包含三条模型记录和两条人工修订，共四条修订链。其中一名模拟复核者对同一争点改判一次。两个争点都有记录，只有一个收到人工判断。校验结果只报告覆盖和修订数量，不计票、不写入台账。整题的五字段 `results.jsonl` 和试点页面保持原有用法。
+
+**准备自己的争点清单**　由出题方从当前可领取的题包复制 `id`、`key` 和 `edition`，使用 `review-points/1`，将 `demo` 设为 `false`。一份清单只对应一题，交接时由接收方保管可信版本。每个争点填写题内唯一的 `id`、问题 `prompt` 和至少一处 `anchors` 选区。争点沿用原题的选项，提问时要明确选项针对的命题。例如「原文不支持」只针对该争点中待核对的说法。
+
+- `field` 取原题的 `quote`、`headline`、`example`、`summary` 或 `objection`。从该字段第 0 个 Unicode 码点起计，`start` 指向原样截取的 `quote` 首字。浏览器中可用 `Array.from(text)` 按码点定位。题面、算例和异议各自保留来源，选区匹配只能证明题内定位正确。双侧对照题可用 `sides[0].quote` 和 `sides[1].quote` 分别定位第一侧和第二侧的引文，偏移从各自的引文开头计算。即使两侧文字相同，也要按侧标明。外部法条须另行核对。
+- 每个争点的 `point_key` 是完整争点对象经 `build_review.canonical` 序列化后的 UTF-8 SHA-256。可用以下命令列出各争点的键。改写问题或移动选区后，需要重新核对相应记录。题包换版时重新导出核对，勿仅替换旧记录的键。原题已不可领取时，校验器会拒绝该清单，历史演示请在对应提交上复现。
+
+```sh
+python scripts/review_points.py scripts/tests/fixtures/review_points/points.json --list-keys --allow-demo
+```
+
+**提交给校验器的记录**　使用 UTF-8 JSONL，每行一条 `review-point-record/1`，字段以样例为准。复制清单的题号、题版、语料版本和演示标志，填入 `point_id` 和 `point_key`。争点 ID 与参与者代号 `actor` 使用 1 至 64 个 ASCII 字母、数字、点、下划线或连字符，以字母或数字开头。
+
+- `kind` 区分 `model` 与 `human`。仅模型记录附带 `model`、`snapshot`（未知填 `null`）和 `prompt_version`。参与者与模型信息均为自报，摘要不验证身份、独立性或来源真伪。
+- `assessment` 从原题 `choices` 取值，`reason` 写可公开的依据、反例、异议或待补材料，`sources` 列出可核对的出处。缺少依据时选 `unknown`，允许空列表。不得填写私密案情、凭据或未公开推理过程。
+- `round` 为正整数。同一争点、身份类别、参与者和轮次内，`revision` 按文件顺序从 1 连续递增，不同修订链可交错。保留历次修订，不覆盖原行。
+
+校验自己的文件时去掉 `--allow-demo`。即使带此参数，清单与记录的演示标志也须一致。出现错版、错引、重复或跳号时命令以非零状态退出，按提示核对清单或记录行后重试。
+
 ---
 
 ### 哪些变化需要重新核对？
@@ -57,6 +90,8 @@ python scripts/review_exchange.py import build/questions.jsonl build/results.jso
 统一账本的题目保留原编号，个人完成标记改为绑定主、次来源的材料，包括语料版本、已提供的施行日、引文、情形、异议、合并来源、证明文件和定理。全国法律和行政法规的 Z3 题目也核对施行日。各来源明确列出的支持定理分别核对，勘误指定的首个证明单独识别。辅助定理换序、报告或证明行号移动不会改变标记。模型修订或明确重开仍会要求重新核对。命令行备料另行核对整份导出题包，即使只移动了行号，也可能需要重新导出。
 
 首次使用新版时，统一账本旧标记没有足够信息确认当时的证明依据，原已记录的题目可能再次出现。补充的规范配对和行政法规静态检查沿用原标识。网页只比较已列出的材料，无法从同名定理判断其前提或所依赖的定义是否改变，维护者可用下文的离线检查进一步核对。
+
+有些合并来源没有独立展示卡，材料标识只记录其编号和证明关联。例如，题目 `e0120b2694c9` 的次来源 `1ef86e766bb8` 若仅修改 `ExportControlFineJump.lean` 注释中的引文，页面标记不会变化。这类改动仍需人工核对原文件。
 
 ## 三、社区复核意见如何进入公开台账？
 
@@ -106,6 +141,26 @@ python scripts/review_impact.py diff ../before.json ../after.json
 - 结果供安排复验。工具不比较证明策略或外部库实现，不判定数学等价、法源适用性或法律结论。未关联的依据和未解析的声明仍需另查。报告不会自动改动浏览器进度、公开事件或确认统计。
 
 维护提取器时，可用 `lake build CnLawNormVerify.ReviewDeclarations` 单独构建 `CnLawNormVerify/ReviewDeclarations.lean`。运行 `python scripts/tests/review_declarations_e2e.py` 可检查同名定理的前提变化和依赖定义变化。
+
+### 跨版本核对模型绑定
+
+要追查法源、解释和模型如何影响复核题，请在 Linux 或 WSL 中安装 Lean 和 Lake，从两个版本的仓库根目录各生成一份绑定快照。两边须使用同一版复核工具。请使用新文件名，采集期间保持检出内容不变。比较时只读两份文件。
+
+```sh
+# 在旧版目录运行
+python scripts/review_bindings.py -o ../before-bindings.json
+# 在新版目录运行
+python scripts/review_bindings.py -o ../after-bindings.json
+python scripts/review_binding_impact.py ../before-bindings.json ../after-bindings.json
+```
+
+绑定快照复用编译环境中发现的法源和模型。采集时会按需加载绑定所在的专题模块，包含尚未由 `CnLaw` 根模块导入的声明。配套依据按原顺序与解释中的角色和范围一一配对，再统一排序。法源标识中的版别与复核题库的语料版本各有含义，不能互相代替。空发现或编译失败会中止采集。导出文件用于本工具离线比较，摘要只用于检查文件完整性。
+
+先看 `changes` 的新旧证据，再按 `affected` 中的题号查看各自版本的依赖路径。只有从题目的支持定理沿依赖路径到达绑定或所用模型，才能将变化列为该题的复验线索。一个模型可被多个版别共用，命中共享模型时仍需核对适用的版别及条款。声明摘要变化可能源于定义重排，不能据此推断法律含义变化。
+
+即使没有题目引用某个绑定，也会单独比较它和模型的定义。请查阅 `unmatched_changes` 中尚未归题的变化。两侧的 `coverage` 分列未列定理、未解析和未命中绑定的题目。零命中也可能只是当前题库没有覆盖相应模型。
+
+解释已声明只说明模型提供了解释信息。涉及历史版本时，缺少相应 Norm 或独立核验记录的部分仍待核验。报告不认定法律解释正确，也不写入个人记录或正式台账。
 
 ### 生成增量题包和前后对照页
 

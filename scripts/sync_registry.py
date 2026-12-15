@@ -21,6 +21,8 @@ Usage:
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
+from contextvars import ContextVar
 import json
 import os
 import re
@@ -29,6 +31,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+import practice_portal
 from law_departments import DEPARTMENT_NAMES
 from topic_base import TopicBaseError, read_base_file as _git_show_optional
 
@@ -291,18 +294,31 @@ def validate_semantics_reachability(
     return expected_mods
 
 
-def strip_lean_comments_and_strings(text: str) -> str:
-    """Remove nested Lean block comments `/- ... -/`, `--` line comments, and string literals."""
+def strip_lean_comments_and_strings(
+    text: str, *, continued_lines: dict[int, int | None] | None = None,
+) -> str:
+    """Strip comments and strings, optionally mapping continued lines to where source resumes.
+
+    Keys are 1-based lines that start inside a block comment or string. Values
+    are zero-based columns after its closing delimiter, or None if it stays open.
+    """
     out: list[str] = []
     n = len(text)
     i = 0
     block_depth = 0
     in_line_comment = False
     in_string = False
+    line_no = 1
+    line_start = 0
 
     while i < n:
         ch = text[i]
         nxt = text[i + 1] if i + 1 < n else ""
+        if continued_lines is not None and (ch == "\n" or (in_string and ch == "\\" and nxt == "\n")):
+            line_no += 1
+            line_start = i + (1 if ch == "\n" else 2)
+            if in_string or block_depth > 0:
+                continued_lines[line_no] = None
 
         if in_line_comment:
             if ch == "\n":
@@ -318,6 +334,8 @@ def strip_lean_comments_and_strings(text: str) -> str:
             elif ch == "-" and nxt == "/":
                 block_depth -= 1
                 i += 2
+                if block_depth == 0 and continued_lines is not None and continued_lines.get(line_no, 0) is None:
+                    continued_lines[line_no] = i - line_start
             else:
                 if ch == "\n":
                     out.append("\n")
@@ -326,11 +344,15 @@ def strip_lean_comments_and_strings(text: str) -> str:
 
         if in_string:
             if ch == "\\" and i + 1 < n:
+                if nxt == "\n":
+                    out.append("\n")
                 i += 2
             elif ch == '"':
                 in_string = False
                 out.append('"')
                 i += 1
+                if continued_lines is not None and continued_lines.get(line_no, 0) is None:
+                    continued_lines[line_no] = i - line_start
             else:
                 if ch == "\n":
                     out.append("\n")
@@ -391,9 +413,28 @@ def _canonicalize_lean_name(parts: list[str]) -> str:
     return ".".join(_canonicalize_lean_part(p) for p in parts if p)
 
 
-def scan_public_theorems_in_source(source: str, *, lines: dict[str, int] | None = None) -> list[str]:
+# Several independent site renderers read the same sources. Keep their shared
+# results local to one build, including when a renderer raises an exception.
+_theorem_cache: ContextVar[dict[str, tuple[str, ...]] | None] = ContextVar("theorem_cache", default=None)
+
+
+@contextmanager
+def reuse_theorem_scans():
+    token = _theorem_cache.set({})
+    try:
+        yield
+    finally:
+        _theorem_cache.reset(token)
+
+
+def scan_public_theorems_in_source(
+    source: str, *, lines: dict[str, int] | None = None, continued_lines: dict[int, int | None] | None = None,
+) -> list[str]:
     """Extract canonical names of explicit non-private `theorem` declarations from Lean source."""
-    cleaned = strip_lean_comments_and_strings(source.replace("\r\n", "\n"))
+    cache = _theorem_cache.get() if lines is None and continued_lines is None else None
+    if cache is not None and source in cache:
+        return list(cache[source])
+    cleaned = strip_lean_comments_and_strings(source.replace("\r\n", "\n"), continued_lines=continued_lines)
     stack: list[tuple[str, list[str]]] = []
     ns_parts: list[str] = []
     out: list[str] = []
@@ -446,6 +487,8 @@ def scan_public_theorems_in_source(source: str, *, lines: dict[str, int] | None 
             if lines is not None:
                 lines[name] = 1 + cleaned.count("\n", 0, m.start("thm_name"))
 
+    if cache is not None:
+        cache[source] = tuple(out)
     return out
 
 
@@ -657,6 +700,52 @@ def _canonical_statute_title(title_zh: str) -> str:
     return _STATUTE_PART_SUFFIX_RE.sub("", title_zh.strip()).strip()
 
 
+def read_normverify_article_snapshot(root: Path) -> dict | None:
+    """Read only a generated whole-run result; incremental observations are not
+    a national progress snapshot. The revision makes old results explicit."""
+    path = root / "reports/norm_verify_article_conclusions.json"
+    if not path.exists():
+        return None
+    report = json.loads(path.read_text(encoding="utf-8"))
+    if report.get("schema") != 1 or report.get("selection") != "discovered":
+        raise ValueError("Expected a full generated NormVerify article conclusion snapshot")
+    summary = report["summary"]
+    if not (0 <= summary["covered"] <= summary["total"] and
+            summary["observedConclusions"] == len(report["articles"])):
+        raise ValueError("Invalid NormVerify article conclusion totals")
+    return {**summary,"revision":report["revision"]}
+
+
+def normverify_article_rate(metrics: dict, lang: str) -> str:
+    result = metrics.get("normverify_article_coverage")
+    if not result or not result["total"]:
+        return "待核验" if lang == "zh" else "Pending"
+    return f"{100 * result['covered'] / result['total']:.2f}%"
+
+
+def normverify_article_progress(metrics: dict, lang: str) -> str:
+    """Use the same Markdown progress meter as the other README rows."""
+    result = metrics.get("normverify_article_coverage")
+    rate = normverify_article_rate(metrics, lang)
+    if not result or not result["total"]:
+        return f"**{rate}**"
+    ratio = result["covered"] / result["total"]
+    return f"`{render_progress_bar(ratio)}` **{rate}**"
+
+
+def normverify_article_detail(metrics: dict, lang: str) -> str:
+    result = metrics.get("normverify_article_coverage")
+    if not result:
+        return ("待首次完整核验（仅计逐条原文对照与规则核验完整通过的现行法条）。" if lang == "zh" else
+                "Awaiting the first full run (counting only numbered articles that pass full verbatim text-to-rule verification).")
+    n, t, _rev, observed = (result[k] for k in ("covered", "total", "revision", "observedConclusions"))
+    if lang == "zh":
+        return (f"已完成 **{n:,} / {t:,}** 条现行法条的逐条原文对照与规则核验"
+                f"（已检视 {observed:,} 组条文；仅计完整通过项，不含部分通过或待确认条文）。")
+    return (f"**{n:,} / {t:,}** active numbered articles passed full verbatim text-to-rule machine verification "
+            f"({observed:,} article groups checked; partial or uncertain items excluded).")
+
+
 def collect_live_metrics(root: Path = ROOT) -> dict[str, Any]:
     """Read authoritative counts from manifest, audit reports, results, and Lean source tree."""
     manifest = json.loads((root / "corpus" / "manifest.json").read_text(encoding="utf-8"))
@@ -810,6 +899,7 @@ def collect_live_metrics(root: Path = ROOT) -> dict[str, Any]:
         "semantic_300": sem,
         "national_skeleton": nat_skel,
         "semantic_coverage": coverage,
+        "normverify_article_coverage": read_normverify_article_snapshot(root),
         "national_norms": nat_norms,
         "national_norm_lean_files": nat_norm_lean_files,
         "national_audited_theorems": nat_audited_theorems,
@@ -823,6 +913,7 @@ def collect_live_metrics(root: Path = ROOT) -> dict[str, Any]:
         "admin_z3_lean_theorems": admin_z3_lean_theorems,
         "ji_static": ji_static,
         "defect_ledger": defect_ledger,
+        "practice_verdicts": practice_portal.read_verdicts(root) if defect_ledger else {},
     }
 
 
@@ -1115,77 +1206,73 @@ def semantic_detail(p: dict[str, Any], *, lang: str, markdown: bool = False) -> 
         tally = f"**{tally}**"
     if lang == "zh":
         return (
-            f"{tally} 部全国性法律已有至少一个专题的规则模型和数学证明。每部法律只计一次，逐条完成度另计。"
-            f"核心库还收录了 {p['distinct_ji_count']} 件司法解释、{p['distinct_admin_reg_count']} 部行政法规和"
-            f" {p['distinct_dept_local_count']} 件部门规章与地方细则。核心库共有 {p['audited_theorems']:,} 项公开的 Lean 证明。"
+            f"{tally} 部全国性法律已有至少一个专题的规则模型与数学证明（每部法律只计一次），"
+            f"另覆盖 {p['distinct_ji_count']} 件司法解释、{p['distinct_admin_reg_count']} 部行政法规与"
+            f" {p['distinct_dept_local_count']} 件部门规章与地方细则，累计 {p['audited_theorems']:,} 项公开 Lean 证明。"
         )
     return (
-        f"{tally} national laws have a model and proof for at least one topic. Each law counts once, regardless of how many articles are modeled. "
-        f"The core library also includes {p['distinct_ji_count']} judicial interpretations, {p['distinct_admin_reg_count']} administrative regulations "
-        f"and {p['distinct_dept_local_count']} departmental and local rules. It contains {p['audited_theorems']:,} public Lean proofs in total."
+        f"{tally} national laws have a rule model and proof for at least one topic (each law counts once), plus "
+        f"{p['distinct_ji_count']} judicial interpretations, {p['distinct_admin_reg_count']} administrative regulations, "
+        f"and {p['distinct_dept_local_count']} departmental and local rules ({p['audited_theorems']:,} public Lean proofs in total)."
     )
 
 
 def render_readme_summary_zh(m: dict[str, Any]) -> str:
-    """Plain-language 3-row public progress ledger for README.md (zero internal jargon)."""
+    """Plain-language public progress ledger for README.md (zero internal jargon)."""
     p = _public_ledger_metrics(m)
 
     admin_suffix = (
-        f"，并完成 **{p['admin_regs_scanned']} 部**现行国务院行政法规静态体检基线"
+        f"，同步完成 **{p['admin_regs_scanned']} 部**国务院行政法规排查"
         if p["has_admin_regs"] and p["admin_regs_scanned"] > 0
         else ""
     )
     if p["has_norms"]:
         baseline_bar = f"`{render_progress_bar(p['baseline_pct'] / 100.0)}` **100%**"
         baseline_detail = (
-            f"全部 **{p['baseline_laws_done']} / {p['baseline_laws_total']} 部**现行全国性法律完成基础形式化与全网体检"
-            f"（覆盖 **{p['baseline_articles_done']:,} 条**实质条文、**{p['baseline_rules']:,} 条**逐字核验规则，"
-            f"完成静态、双模型语义与 Z3 数值全扫）{admin_suffix}"
+            f"全部 **{p['baseline_laws_done']} / {p['baseline_laws_total']} 部**现行全国性法律完成结构化建模与全网排查"
+            f"（覆盖 **{p['baseline_articles_done']:,} 条**法条、**{p['baseline_rules']:,} 条**规则）{admin_suffix}"
         )
     else:
         baseline_bar = f"`{render_progress_bar(1.0)}` **100%**"
         baseline_detail = (
-            f"全部 **{p['live_laws']} / {p['live_laws']} 部**现行全国性法律完成基础形式化与全网体检"
+            f"全部 **{p['live_laws']} / {p['live_laws']} 部**现行全国性法律完成基础形式化与全网排查"
             f"（覆盖 **{p['baseline_articles_total']:,} 条**法条）{admin_suffix}"
         )
 
-    deep_bar = f"`{render_progress_bar(p['deep_nat_ratio'])}` **{p['deep_nat_pct']:.1f}%**（全国法律）"
+    deep_bar = f"`{render_progress_bar(p['deep_nat_ratio'])}` **{p['deep_nat_pct']:.1f}%**"
     deep_detail = semantic_detail(p, lang="zh", markdown=True)
 
     review_bar = f"`{render_progress_bar(p['review_ratio'])}` **{p['review_pct']:.1f}%**"
     review_detail = (
-        f"已人工复核实锤 **{p['ledger_confirmed']} 项** · 机器筛出待人工复核 **{p['ledger_candidates']} 项**"
-        f"（其中 **{p['ledger_candidates_proved']} 项**已附 Lean 4 数学证明）——"
-        f"[**详细进度仪表盘**](https://lean-cn-law.com/docs/dashboard.html) · "
-        f"[**疑似漏洞复核中心**](https://lean-cn-law.com/defects/index.html)"
+        f"已人工复核确认 **{p['ledger_confirmed']} 项** · 机器筛出待复核 **{p['ledger_candidates']} 项**"
+        f"（其中 **{p['ledger_candidates_proved']} 项**已附 Lean 4 证明）"
     )
 
     rows = [
-        "| 公众关切 | 当前进度 | 实时核验明细（每次合并自动同步） |",
+        "| 核心维度 | 当前进度 | 说明 |",
         "|---|---|---|",
         f"| **全国 {p['live_laws']} 部法律基础形式化** | {baseline_bar} | {baseline_detail} |",
-        f"| **深度语义建模（Lean 4）** | {deep_bar} | {deep_detail} |",
-        f"| **法律漏洞发现与人工复核** | {review_bar} | {review_detail} |",
+        f"| **专题深度建模（Lean 4）** | {deep_bar} | {deep_detail} |",
+        f"| **逐条机器对齐核验** | {normverify_article_progress(m, 'zh')} | {normverify_article_detail(m, 'zh')} |",
+        f"| **疑似漏洞发现与人工复核** | {review_bar} | {review_detail} |",
     ]
     return "\n".join(rows)
 
 
 def render_readme_summary_en(m: dict[str, Any]) -> str:
-    """Plain-language 3-row public progress ledger for README_EN.md (zero internal jargon)."""
+    """Plain-language public progress ledger for README_EN.md (zero internal jargon)."""
     p = _public_ledger_metrics(m)
 
     admin_suffix = (
-        f", plus a static audit baseline across **{p['admin_regs_scanned']}** active State Council administrative regulations"
+        f", plus **{p['admin_regs_scanned']}** State Council administrative regulations"
         if p["has_admin_regs"] and p["admin_regs_scanned"] > 0
         else ""
     )
     if p["has_norms"]:
         baseline_bar = f"`{render_progress_bar(p['baseline_pct'] / 100.0)}` **100%**"
         baseline_detail = (
-            f"All **{p['baseline_laws_done']} / {p['baseline_laws_total']}** active national laws completed baseline "
-            f"formalization and full-network sweeps (**{p['baseline_articles_done']:,}** substantive articles, "
-            f"**{p['baseline_rules']:,}** verbatim-verified rules across static, dual-model semantic, and Z3 audits)"
-            f"{admin_suffix}"
+            f"All **{p['baseline_laws_done']} / {p['baseline_laws_total']}** active national laws structured and screened "
+            f"(**{p['baseline_articles_done']:,}** articles, **{p['baseline_rules']:,}** rules){admin_suffix}"
         )
     else:
         baseline_bar = f"`{render_progress_bar(1.0)}` **100%**"
@@ -1194,29 +1281,28 @@ def render_readme_summary_en(m: dict[str, Any]) -> str:
             f"and health checks (**{p['baseline_articles_total']:,}** articles){admin_suffix}"
         )
 
-    deep_bar = f"`{render_progress_bar(p['deep_nat_ratio'])}` **{p['deep_nat_pct']:.1f}%** (national laws)"
+    deep_bar = f"`{render_progress_bar(p['deep_nat_ratio'])}` **{p['deep_nat_pct']:.1f}%**"
     deep_detail = semantic_detail(p, lang="en", markdown=True)
 
     review_bar = f"`{render_progress_bar(p['review_ratio'])}` **{p['review_pct']:.1f}%**"
     review_detail = (
-        f"**{p['ledger_confirmed']}** confirmed by human review · **{p['ledger_candidates']}** machine-screened "
-        f"candidates awaiting human legal review (**{p['ledger_candidates_proved']}** backed by Lean 4 mathematical proofs) — "
-        f"[**Progress Dashboard**](https://lean-cn-law.com/en/docs/dashboard.html) · "
-        f"[**Defect Review Center**](https://lean-cn-law.com/en/defects/index.html)"
+        f"**{p['ledger_confirmed']}** confirmed by legal review · **{p['ledger_candidates']}** machine-screened "
+        f"candidates awaiting review (**{p['ledger_candidates_proved']}** backed by Lean 4 proofs)"
     )
 
     rows = [
-        "| Public Question | Progress | Live Verified Ledger (Auto-Synced on Merge) |",
+        "| Dimension | Progress | Overview |",
         "|---|---|---|",
         f"| **{p['live_laws']} National Laws: Baseline Formalization** | {baseline_bar} | {baseline_detail} |",
-        f"| **Topic-level Semantic Modeling (Lean 4)** | {deep_bar} | {deep_detail} |",
+        f"| **Topic-Level Modeling (Lean 4)** | {deep_bar} | {deep_detail} |",
+        f"| **Article-Level Machine Verification** | {normverify_article_progress(m, 'en')} | {normverify_article_detail(m, 'en')} |",
         f"| **Defect Discovery & Human Legal Review** | {review_bar} | {review_detail} |",
     ]
     return "\n".join(rows)
 
 
 def render_portal_progress_html(m: dict[str, Any], *, lang: str) -> str:
-    """Render minimalist plain-language 3-row hairline progress ledger for site/index.html & site/en/index.html."""
+    """Render minimalist plain-language hairline progress ledger for site/index.html & site/en/index.html."""
     p = _public_ledger_metrics(m)
     deep_width = max(0.0, min(100.0, p["deep_nat_pct"]))
     review_width = max(3.0, min(100.0, p["review_pct"]))
@@ -1224,7 +1310,7 @@ def render_portal_progress_html(m: dict[str, Any], *, lang: str) -> str:
 
     if lang == "zh":
         admin_suffix = (
-            f"，并完成 {p['admin_regs_scanned']} 部现行国务院行政法规静态体检基线"
+            f"，同步完成 {p['admin_regs_scanned']} 部国务院行政法规排查"
             if p["has_admin_regs"] and p["admin_regs_scanned"] > 0
             else ""
         )
@@ -1235,9 +1321,8 @@ def render_portal_progress_html(m: dict[str, Any], *, lang: str) -> str:
                     "100%",
                     100.0,
                     "",
-                    f"全部 {p['baseline_laws_done']} / {p['baseline_laws_total']} 部现行全国性法律完成基础形式化与全网体检"
-                    f"（覆盖 {p['baseline_articles_done']:,} 条实质条文、{p['baseline_rules']:,} 条逐字核验规则，"
-                    f"完成静态、双模型语义与 Z3 数值全扫）{admin_suffix}",
+                    f"全部 {p['baseline_laws_done']} / {p['baseline_laws_total']} 部现行全国性法律完成结构化建模与全网排查"
+                    f"（覆盖 {p['baseline_articles_done']:,} 条法条、{p['baseline_rules']:,} 条规则）{admin_suffix}",
                 )
             )
         else:
@@ -1247,13 +1332,13 @@ def render_portal_progress_html(m: dict[str, Any], *, lang: str) -> str:
                     "100%",
                     100.0,
                     "",
-                    f"全部 {p['live_laws']} / {p['live_laws']} 部现行全国性法律完成基础形式化与全网体检（覆盖 {p['baseline_articles_total']:,} 条法条）{admin_suffix}",
+                    f"全部 {p['live_laws']} / {p['live_laws']} 部现行全国性法律完成基础形式化与全网排查（覆盖 {p['baseline_articles_total']:,} 条法条）{admin_suffix}",
                 )
             )
 
         rows.append(
             (
-                "深度语义建模（Lean 4）",
+                "专题深度建模（Lean 4）",
                 f"{p['deep_nat_pct']:.1f}%",
                 deep_width,
                 "is-teal",
@@ -1263,19 +1348,19 @@ def render_portal_progress_html(m: dict[str, Any], *, lang: str) -> str:
 
         rows.append(
             (
-                "法律漏洞发现与人工复核",
+                "疑似漏洞发现与人工复核",
                 f"{p['review_pct']:.1f}%",
                 review_width,
                 "is-crimson",
-                f"已人工复核实锤 {p['ledger_confirmed']} 项 · 机器筛出待人工复核 {p['ledger_candidates']} 项"
-                f"（其中 {p['ledger_candidates_proved']} 项已附 Lean 4 数学证明）——"
+                f"已人工复核确认 {p['ledger_confirmed']} 项 · 机器筛出待复核 {p['ledger_candidates']} 项"
+                f"（其中 {p['ledger_candidates_proved']} 项已附 Lean 4 证明）——"
                 '<a href="docs/dashboard.html">详细进度仪表盘 →</a> · '
                 '<a href="defects/index.html">疑似漏洞复核中心 →</a>',
             )
         )
     else:
         admin_suffix = (
-            f", plus a static audit baseline across {p['admin_regs_scanned']} active State Council administrative regulations"
+            f", plus {p['admin_regs_scanned']} State Council administrative regulations"
             if p["has_admin_regs"] and p["admin_regs_scanned"] > 0
             else ""
         )
@@ -1286,10 +1371,8 @@ def render_portal_progress_html(m: dict[str, Any], *, lang: str) -> str:
                     "100%",
                     100.0,
                     "",
-                    f"All {p['baseline_laws_done']} / {p['baseline_laws_total']} active national laws completed baseline "
-                    f"formalization and full-network sweeps ({p['baseline_articles_done']:,} substantive articles, "
-                    f"{p['baseline_rules']:,} verbatim-verified rules across static, dual-model semantic, and Z3 audits)"
-                    f"{admin_suffix}",
+                    f"All {p['baseline_laws_done']} / {p['baseline_laws_total']} active national laws structured and screened "
+                    f"({p['baseline_articles_done']:,} articles, {p['baseline_rules']:,} rules){admin_suffix}",
                 )
             )
         else:
@@ -1306,7 +1389,7 @@ def render_portal_progress_html(m: dict[str, Any], *, lang: str) -> str:
 
         rows.append(
             (
-                "Topic-level Semantic Modeling (Lean 4)",
+                "Topic-Level Modeling (Lean 4)",
                 f"{p['deep_nat_pct']:.1f}%",
                 deep_width,
                 "is-teal",
@@ -1320,12 +1403,25 @@ def render_portal_progress_html(m: dict[str, Any], *, lang: str) -> str:
                 f"{p['review_pct']:.1f}%",
                 review_width,
                 "is-crimson",
-                f"{p['ledger_confirmed']} confirmed by human review · {p['ledger_candidates']} machine-screened "
-                f"candidates awaiting human legal review ({p['ledger_candidates_proved']} backed by Lean 4 mathematical proofs) — "
+                f"{p['ledger_confirmed']} confirmed by legal review · {p['ledger_candidates']} machine-screened "
+                f"candidates awaiting review ({p['ledger_candidates_proved']} backed by Lean 4 proofs) — "
                 '<a href="docs/dashboard.html">Progress Dashboard →</a> · '
                 '<a href="defects/index.html">Defect Review Center →</a>',
             )
         )
+
+    snapshot = m.get("normverify_article_coverage")
+    width = 100 * snapshot["covered"] / snapshot["total"] if snapshot and snapshot["total"] else 0.0
+    rows.insert(
+        2,
+        (
+            "逐条机器对齐核验" if lang == "zh" else "Article-Level Machine Verification",
+            normverify_article_rate(m, lang),
+            width,
+            "is-teal",
+            normverify_article_detail(m, lang).replace("**", ""),
+        ),
+    )
 
     out = ['      <div class="progress-ledger">']
     for label, pct_label, width_num, cls, detail in rows:
@@ -1380,13 +1476,20 @@ def replace_marker_block(text: str, start_marker: str, end_marker: str, replacem
 
 
 def render_snapshots(root: Path, metrics: dict[str, Any], *, base: str | None = None) -> dict[str, str]:
+    def portal(lang):
+        block = render_portal_progress_html(metrics, lang=lang)
+        ledger = metrics.get("defect_ledger")
+        if ledger and "items" in ledger:
+            block += "\n" + practice_portal.summary(ledger, metrics["practice_verdicts"], lang == "zh")
+        return block
+
     targets = [
         ("docs/STATUS.md", STATUS_START, STATUS_END, render_status_table_zh(metrics)),
         ("docs/en/STATUS.md", STATUS_START, STATUS_END, render_status_table_en(metrics)),
         ("README.md", SUMMARY_START, SUMMARY_END, render_readme_summary_zh(metrics)),
         ("README_EN.md", SUMMARY_START, SUMMARY_END, render_readme_summary_en(metrics)),
-        ("site/index.html", PORTAL_PROGRESS_START, PORTAL_PROGRESS_END, render_portal_progress_html(metrics, lang="zh")),
-        ("site/en/index.html", PORTAL_PROGRESS_START, PORTAL_PROGRESS_END, render_portal_progress_html(metrics, lang="en")),
+        ("site/index.html", PORTAL_PROGRESS_START, PORTAL_PROGRESS_END, portal("zh")),
+        ("site/en/index.html", PORTAL_PROGRESS_START, PORTAL_PROGRESS_END, portal("en")),
     ]
     snapshots = {}
     changed = False

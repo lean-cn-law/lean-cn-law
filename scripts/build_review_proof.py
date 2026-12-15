@@ -48,7 +48,7 @@ def build(*, root=review.ROOT, destination=None, evidence_path=None, data=None, 
                                generation_gate="verified_reuse" if not counts["unknown"] else "unverified_drafts_only")))
     adapter = proof.extension()
     if adapter is not None:
-        adapter.workspace(root, proof.attach(raw), destination, check)
+        adapter.workspace(root, decorated, destination, check)
     if not check:
         for (lang, pilot), page in pages.items():
             folder = destination / ("en" if lang == "en" else "")

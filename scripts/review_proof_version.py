@@ -344,7 +344,7 @@ def collect_evidence(root, output, *, sample=False, bindings=False, verify_publi
     data = None
     if sample:
         from review_proof_sample import sample_data
-        data = sample_data(root)
+        data = sample_data(root, bound=sample == "bound")
     with tempfile.TemporaryDirectory() as temp:
         target = Path(temp) / "collected.json"
         adapter = extension() if bindings else None
@@ -400,7 +400,10 @@ def main():
     parser.add_argument("--root", type=Path, default=review.ROOT)
     parser.add_argument("--output", "-o", type=Path, required=True)
     parser.add_argument("--bindings", action="store_true", help="requires the separate pinned binding integration")
-    parser.add_argument("--sample", action="store_true", help="compile the real public BlackSoil.ban_iff example")
+    examples = parser.add_mutually_exclusive_group()
+    examples.add_argument("--bound-sample", action="store_const", const="bound", dest="sample",
+                          help="compile a theorem directly using a registered Civil Code binding")
+    examples.add_argument("--sample", action="store_true", help="compile the real public BlackSoil.ban_iff example")
     parser.add_argument("--verify-public", action="store_true", help="verify the exact source commit through public GitHub")
     args = parser.parse_args()
     try:
