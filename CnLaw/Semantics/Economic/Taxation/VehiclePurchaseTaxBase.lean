@@ -10,8 +10,9 @@ import CnLaw.Kernel.Organization
 依次核验：
 - 第2条：购置包括购买、进口、自产、受赠、获奖或者其他方式取得并自用
   应税车辆的行为；
-- 第6条：购买、进口、自产、受赠获奖其他方式取得自用应税车辆的四类
-  计税价格确定规则，均排除增值税税款；
+- 第6条：以“应税车辆的计税价格，按照下列规定确定”为引导句，按（一）至
+  （四）项分别规定购买、进口、自产、受赠获奖其他方式取得自用应税车辆的
+  计税价格，均排除增值税税款；
 - 第7条：申报计税价格明显偏低又无正当理由时，由税务机关依照
   《中华人民共和国税收征收管理法》核定应纳税额，以及第17条征收管理转致。
 
@@ -32,21 +33,9 @@ open CnLaw CnLaw.Organization
   provision := ⟨.registered "cn_05_054", "2019-07-01", 2, "1"⟩
   quotation := "本法所称购置，是指以购买、进口、自产、受赠、获奖或者其他方式取得并自用应税车辆的行为。"
 
-@[legal_source] def art6p1 : LawSource.SourceText where
+@[legal_source] def art6 : LawSource.SourceText where
   provision := ⟨.registered "cn_05_054", "2019-07-01", 6, "1"⟩
-  quotation := "纳税人购买自用应税车辆的计税价格，为纳税人实际支付给销售者的全部价款，不包括增值税税款；"
-
-@[legal_source] def art6p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_054", "2019-07-01", 6, "2"⟩
-  quotation := "纳税人进口自用应税车辆的计税价格，为关税完税价格加上关税和消费税；"
-
-@[legal_source] def art6p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_054", "2019-07-01", 6, "3"⟩
-  quotation := "纳税人自产自用应税车辆的计税价格，按照纳税人生产的同类应税车辆的销售价格确定，不包括增值税税款；"
-
-@[legal_source] def art6p4 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_054", "2019-07-01", 6, "4"⟩
-  quotation := "纳税人以受赠、获奖或者其他方式取得自用应税车辆的计税价格，按照购置应税车辆时相关凭证载明的价格确定，不包括增值税税款。"
+  quotation := "应税车辆的计税价格，按照下列规定确定： （一）纳税人购买自用应税车辆的计税价格，为纳税人实际支付给销售者的全部价款，不包括增值税税款； （二）纳税人进口自用应税车辆的计税价格，为关税完税价格加上关税和消费税； （三）纳税人自产自用应税车辆的计税价格，按照纳税人生产的同类应税车辆的销售价格确定，不包括增值税税款； （四）纳税人以受赠、获奖或者其他方式取得自用应税车辆的计税价格，按照购置应税车辆时相关凭证载明的价格确定，不包括增值税税款。"
 
 @[legal_source] def art7 : LawSource.SourceText where
   provision := ⟨.registered "cn_05_054", "2019-07-01", 7, "1"⟩
@@ -115,19 +104,16 @@ voucherPriceFen none 表示没有相关凭证载明价格。 -/
 
 @[legal_model] def art6Model : LegalModel (BaseInputs → Option Nat) :=
   LegalModel.mk
-    { source := art6p1
+    { source := art6
       methods := [.literal, .systematic]
-      supporting := [⟨art6p2, .relatedProvision, "进口自用为关税完税价格加关税和消费税。"⟩,
-        ⟨art6p3, .relatedProvision, "自产自用按同类应税车辆销售价格确定。"⟩,
-        ⟨art6p4, .relatedProvision, "受赠、获奖或者其他方式按相关凭证载明价格确定。"⟩]
-      conclusion := "四类购置方式各有计税价格公式：购买按实付全部价款，进口按完税价格加关税消费税，自产按同类售价，受赠获奖其他按凭证价格。"
+      conclusion := "第6条以引导句列明（一）至（四）项：购买按实付全部价款，进口按完税价格加关税消费税，自产按同类售价，受赠获奖其他按凭证价格。"
       scopeNote := "仅按第6条明列规则确定价格；同类售价或凭证价格缺失时本条不产生价格，不自行补设评估公式。"
       assumptions := ["金额均以人民币分计；购买与自产口径不含增值税，进口公式按法条列项相加。"]
       externalFacts := ["实际支付价款、关税完税价格、关税、消费税、同类售价、凭证价格及购置方式。"] }
     taxBase6
 
 /-- 防误报；不作为缺陷入库；待法学复核。
-第6条四款分别对应四类取得方式；受赠、获奖与其他方式共享凭证价格规则。 -/
+第6条（一）至（四）项分别对应四类取得方式；受赠、获奖与其他方式共享第（四）项凭证价格规则。 -/
 theorem taxBase6_cases (i : BaseInputs) :
     (i.mode = .purchase → taxBase6 i = some i.actualPaidFen) ∧
     (i.mode = .imported →
@@ -231,10 +217,9 @@ def missingPriceDomain (c : AssessmentCase) : Prop :=
 @[legal_model] def assessmentInterpretationModel :
     LegalModel (AssessmentCase → List (Interpretation.Candidate AssessmentCase)) :=
   LegalModel.mk
-    { source := art6p3
+    { source := art6
       methods := [.literal, .systematic]
-      supporting := [⟨art6p4, .relatedProvision, "受赠、获奖或其他方式同样以相关凭证价格为唯一明列来源。"⟩,
-        ⟨art7, .relatedProvision, "第7条以申报价格明显偏低且无正当理由为触发，不以无计税价格为触发。"⟩,
+      supporting := [⟨art7, .relatedProvision, "第7条以申报价格明显偏低且无正当理由为触发，不以无计税价格为触发。"⟩,
         ⟨art17, .relatedProvision, "第17条将征收管理转致税收征收管理法；一般核定权内容未在本任务文本提供。"⟩]
       conclusion := "无同类售价或无凭证价格时，本法第6、7条是否已有兜底或需由税收征收管理法一般核定权填补，存在两项并列候选解释，均待法学复核。"
       scopeNote := "两项候选均为未核验解释，均不进入现行规则集；本模型不选择任一作为现行结论，不认定规范空白或缺陷。"
