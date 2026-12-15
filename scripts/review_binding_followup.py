@@ -221,6 +221,13 @@ def _public_history(changes):
 def _public_packet(packet):
     from review_exchange import PAIR, SINGLE
 
+    if (not isinstance(packet, dict) or not isinstance(packet.get("id"), str)
+            or not packet["id"].strip() or not isinstance(packet.get("evidence"), dict)):
+        raise ValueError("expected a public question packet, not a note")
+    try:
+        build_review.canonical(packet).encode("utf-8")  # Also validate direct Python callers.
+    except (TypeError, ValueError, RecursionError):
+        raise ValueError("expected a canonical public question packet") from None
     _public_value(packet, _PACKET)
     _public_history(packet.get("links", []))
     if ("choices" in packet and packet["choices"] not in (SINGLE, PAIR)
@@ -240,10 +247,6 @@ def public_packets(text):
         if not line.strip(" \t\r"):
             continue
         packet = json.loads(line, object_pairs_hook=unique_fields)
-        if (not isinstance(packet, dict) or not isinstance(packet.get("id"), str)
-                or not packet["id"].strip() or not isinstance(packet.get("evidence"), dict)):
-            raise ValueError("expected a public question packet, not a note")
-        build_review.canonical(packet)  # Reject NaN/Infinity, including nested fields.
         _public_packet(packet)
         packets.append(packet)
     return packets

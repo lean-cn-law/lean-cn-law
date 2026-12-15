@@ -66,6 +66,136 @@ class CompositionTests(unittest.TestCase):
             return queue.build_bundle(*self.pair, None, self.packets if packets is None else packets,
                                       binding_pair=tuple(zip(self.pair, self.rows)))
 
+    def replay(self, packets):
+        with patch.object(followup, "compare_bindings", return_value=self.report):
+            return followup.replay(tuple(zip(self.pair, self.rows)), packets)
+
+    def assert_rejected_packets(self, packets, *, jsonl=True):
+        # A bare Mock could cause an unrelated unpacking ValueError and hide the bug.
+        with patch.object(queue, "build_bundle", side_effect=AssertionError("queue must not run")) as build:
+            with self.assertRaises(ValueError) as error:
+                self.replay(packets)
+            self.assertNotIn("PRIVATE_SENTINEL", str(error.exception))
+            build.assert_not_called()
+        if jsonl:
+            text = "\n".join(json.dumps(packet) for packet in packets)
+            with self.assertRaises(ValueError) as error:
+                followup.public_packets(text)
+            self.assertNotIn("PRIVATE_SENTINEL", str(error.exception))
+
+    def test_replay_and_jsonl_reject_missing_evidence_in_either_order(self):
+        bad = self.packets + [{"id": "primary"}]
+        self.assert_rejected_packets(bad)
+        self.assert_rejected_packets(list(reversed(bad)))
+
+    def test_replay_and_jsonl_share_required_fields_and_public_validation(self):
+        invalid = [None, [], {}, {"evidence": {}}]
+        invalid += [dict(id=value, evidence={}) for value in ("", " \t\n\u3000", None, 1, True, [])]
+        invalid += [dict(id="primary", evidence=value) for value in (None, [], "", 1, True)]
+        invalid += [dict(self.packets[0], number=True),
+                    dict(id="unmatched", evidence={}, reviewer="PRIVATE_SENTINEL"),
+                    dict(self.packets[0], evidence={"extra": [{"reviewer": "PRIVATE_SENTINEL"}]}),
+                    dict(self.packets[0], choices={"note": "PRIVATE_SENTINEL"}),
+                    dict(self.packets[0], links=[dict(kind="reopened", source="PRIVATE_SENTINEL")])]
+        for value in (float("nan"), float("inf"), -float("inf")):
+            invalid += [dict(self.packets[0], number=value),
+                        dict(self.packets[0], evidence={"extra": [{"number": value}]})]
+        for index, packet in enumerate(invalid):
+            with self.subTest(case=index):
+                self.assert_rejected_packets(self.packets + [packet])
+
+    def test_replay_rejects_python_only_values_without_normalizing(self):
+        invalid = [dict(self.packets[0], aliases=("alias",)),
+                   dict(self.packets[0], evidence={"sources": [("fixture", "primary")]}),
+                   dict(self.packets[0], evidence={1: "PRIVATE_SENTINEL"})]
+        invalid += [dict(self.packets[0], title=value)
+                    for value in (b"PRIVATE_SENTINEL", {"PRIVATE_SENTINEL"}, object())]
+        cycle = dict(self.packets[0])
+        cycle["choices"] = cycle
+        invalid.append(cycle)
+        for index, packet in enumerate(invalid):
+            with self.subTest(case=index):
+                self.assert_rejected_packets(self.packets + [packet], jsonl=False)
+
+    def test_canonical_failures_are_value_errors_without_private_details(self):
+        for error in (TypeError, ValueError, RecursionError):
+            with self.subTest(error=error.__name__), \
+                    patch.object(review, "canonical", side_effect=error("PRIVATE_SENTINEL")):
+                self.assert_rejected_packets(self.packets)
+
+    def test_replay_and_jsonl_reject_non_utf8_strings(self):
+        for value in (chr(0xd800), chr(0xdc00)):
+            packets = self.packets + [dict(id=value, evidence={})]
+            text = "\n".join(json.dumps(p) for p in packets)
+            with self.subTest(codepoint=ord(value)), \
+                    patch.object(queue, "build_bundle",
+                                 side_effect=AssertionError("queue must not run")) as build:
+                for call in (lambda: self.replay(packets),
+                             lambda: followup.public_packets(text)):
+                    with self.assertRaisesRegex(
+                            ValueError, "^expected a canonical public question packet$"):
+                        call()
+                build.assert_not_called()
+
+    def test_non_bmp_and_paired_json_escapes_remain_public(self):
+        packets = self.packets + [dict(id="\U0001f642", evidence={})]
+        result = self.replay(packets)
+        self.assertEqual(result[0]["status"], "review_required")
+        for ensure_ascii in (False, True):
+            with self.subTest(ensure_ascii=ensure_ascii):
+                text = "\n".join(json.dumps(p, ensure_ascii=ensure_ascii) for p in packets)
+                if ensure_ascii:
+                    self.assertIn("\\ud83d\\ude42", text)
+                loaded = followup.public_packets(text)
+                self.assertEqual(loaded, packets)
+                self.assertEqual(self.replay(loaded), result)
+
+    def test_valid_packets_replay_unchanged_from_both_entries(self):
+        original = deepcopy(self.packets)
+        loaded = followup.public_packets("\n".join(json.dumps(p) for p in self.packets))
+        result = self.replay(self.packets)
+        self.assertEqual(self.replay(loaded), result)
+        self.assertEqual(self.replay(iter(self.packets)), result)
+        manifest, accepted = result
+        self.assertEqual(manifest["status"], "review_required")
+        self.assertEqual([row["id"] for row in manifest["queue"]], ["primary"])
+        self.assertEqual(accepted, original)
+        self.assertEqual(self.packets, original)
+
+    def test_valid_duplicates_still_reach_queue_and_make_replay_incomplete(self):
+        packets = self.packets * 2
+        loaded = followup.public_packets("\n".join(json.dumps(p) for p in packets))
+        self.assertEqual(loaded, packets)
+        result = self.replay(packets)
+        self.assertEqual(self.replay(loaded), result)
+        manifest, accepted = result
+        self.assertEqual((manifest["status"], accepted), ("incomplete", []))
+        self.assertEqual(manifest["excluded"], [dict(id="primary", reason="duplicate_packet")])
+        self.assertIn("public_queue_incomplete", manifest["incomplete_reasons"])
+
+    def test_empty_evidence_is_public_but_does_not_establish_coverage(self):
+        packets = [dict(self.packets[0], evidence={})]
+        self.assertEqual(followup.public_packets(json.dumps(packets[0])), packets)
+        manifest, accepted = self.replay(packets)
+        self.assertEqual((manifest["status"], accepted), ("incomplete", []))
+        self.assertIn("public_queue_incomplete", manifest["incomplete_reasons"])
+
+    def test_missing_packets_and_incomplete_coverage_are_not_no_observed_change(self):
+        for packets in (None, []):
+            manifest, accepted = self.replay(packets)
+            self.assertEqual((manifest["status"], accepted), ("incomplete", []))
+            self.assertEqual("public_packets_not_supplied" in manifest["incomplete_reasons"],
+                             packets is None)
+        self.report.update(affected=[], changes=[], assessment="no_observed_change")
+        self.assertEqual(self.replay([])[0]["status"], "no_observed_change")
+        manifest, _ = self.replay(None)
+        self.assertEqual(manifest["status"], "incomplete")
+        self.assertIn("public_packets_not_supplied", manifest["incomplete_reasons"])
+        self.report["coverage_complete"] = False
+        manifest, _ = self.replay([])
+        self.assertEqual(manifest["status"], "incomplete")
+        self.assertIn("binding_coverage_incomplete", manifest["incomplete_reasons"])
+
     def test_minimal_scope_only_change_adds_one_question_with_both_paths(self):
         self.assertEqual(self.base["affected"], {})
         old, _ = queue.build_bundle(*self.pair, None, self.packets)
