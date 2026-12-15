@@ -79,7 +79,6 @@ open CnLaw CnLaw.Organization CnLaw.Interpretation
   | produce
   | process
   | store
-  | temporaryStore
   deriving DecidableEq, Repr
 
 /-- 第29条第1款（一）至（六）项禁止流通事由；将第（三）项拆分为“未经检疫”与“检疫不合格”两支，以忠实承接第97条第1款末句对“依法应当检疫而未检疫”的单独转致。 -/
@@ -123,28 +122,30 @@ open CnLaw CnLaw.Organization CnLaw.Interpretation
   | .animalProduct, .store | .animalProduct, .transport => true
   | _, _ => false
 
-/-- 第29条第2款集中无害化处理例外仅覆盖“暂存”与“运输”，不覆盖屠宰、经营、生产、加工等行为。 -/
-@[legal_model] def art29ExceptionAct : CirculationAct → Bool
-  | .temporaryStore | .transport => true
-  | _ => false
+/-- 第2款的行为要件。贮藏是否同时属于暂存须独立核定，运输不受该事实影响。 -/
+@[legal_model] def art29ExceptionAct (act : CirculationAct) (isTemporary : FactStatus) : FactStatus :=
+  match act with
+  | .store => isTemporary
+  | .transport => .established
+  | _ => .negated
 
-/-- 判断是否满足第29条第2款法定例外：须属于暂存或运输、因实施集中无害化处理需要、且按照规定采取防疫措施。 -/
+/-- 暂存或运输、集中无害化处理需要、规定防疫措施三者须同时成立。任一已否定即排除例外，否则有未核定项则待定。 -/
 @[legal_model] def art29p2Exempted (act : CirculationAct)
-    (forCentralizedDisposal epidemicMeasuresTaken : FactStatus) : FactStatus :=
-  FactStatus.all [.ofBool (art29ExceptionAct act), forCentralizedDisposal, epidemicMeasuresTaken]
+    (isTemporary forCentralizedDisposal epidemicMeasuresTaken : FactStatus) : FactStatus :=
+  FactStatus.all [art29ExceptionAct act isTemporary, forCentralizedDisposal, epidemicMeasuresTaken]
 
 /-- 第29条禁止流通义务的违反判定：属于第1款客体-行为组合、存在法定禁止事由且不适用第2款例外。
-对动物产品“贮藏”若经核实实际属于第2款集中无害化处理之“暂存”，应以 `temporaryStore` 或在事实认定层先予区分；本函数不把未核定的例外静默当作不成立。 -/
+动物产品贮藏始终用 `.store`，另以 `isTemporary` 表示该次贮藏是否属于暂存。 -/
 @[legal_model] def art29ProhibitionBreach (obj : SubjectObject) (act : CirculationAct)
-    (_ground : ProhibitedGround) (groundHolds forCentralizedDisposal epidemicMeasuresTaken : FactStatus) :
+    (_ground : ProhibitedGround) (groundHolds isTemporary forCentralizedDisposal epidemicMeasuresTaken : FactStatus) :
     FactStatus :=
   FactStatus.all
     [ .ofBool (art29CoveredAct obj act)
     , groundHolds
-    , (art29p2Exempted act forCentralizedDisposal epidemicMeasuresTaken).not ]
+    , (art29p2Exempted act isTemporary forCentralizedDisposal epidemicMeasuresTaken).not ]
 
 @[legal_model] def art29ProhibitionModel :
-    LegalModel (SubjectObject → CirculationAct → ProhibitedGround → FactStatus → FactStatus → FactStatus → FactStatus) :=
+    LegalModel (SubjectObject → CirculationAct → ProhibitedGround → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := sourceArt29p1
      methods := [.literal, .systematic]
      conclusion := "第29条第1款按动物与动物产品分别限定禁止行为，第2款仅对因集中无害化处理需要且采取规定防疫措施的暂存、运输豁免适用前款。"
@@ -153,7 +154,7 @@ open CnLaw CnLaw.Organization CnLaw.Interpretation
      externalFacts :=
        [ "客体依本法第3条核定为动物或动物产品。"
        , "对应第29条第1款某项禁止事由是否成立。"
-       , "是否因实施集中无害化处理需要及是否按规定采取防疫措施。" ] },
+       , "贮藏是否属于暂存、是否因实施集中无害化处理需要及是否按规定采取防疫措施。" ] },
    art29ProhibitionBreach⟩
 
 @[legal_model] def art29ProhibitedPairs : LegalModel (List (SubjectObject × CirculationAct)) :=
@@ -176,7 +177,12 @@ open CnLaw CnLaw.Organization CnLaw.Interpretation
     distinctValues := by decide
     complete := by decide }
 
-@[legal_model] def art29ExceptionPairs : LegalModel (List (SubjectObject × CirculationAct)) :=
+@[legal_model, legal_action] inductive Art29ExceptionActivity where
+  | temporaryStore
+  | transport
+  deriving DecidableEq, Repr
+
+@[legal_model] def art29ExceptionPairs : LegalModel (List (SubjectObject × Art29ExceptionActivity)) :=
   ⟨{ source := sourceArt29p2
      methods := [.literal]
      conclusion := "第29条第2款例外仅明列动物和动物产品的暂存、运输两类行为。"
@@ -218,23 +224,29 @@ open CnLaw CnLaw.Organization CnLaw.Interpretation
 
 /-- 全称刻画第29条禁止流通义务成立的充要条件。 -/
 theorem art29_prohibition_iff (obj : SubjectObject) (act : CirculationAct)
-    (g : ProhibitedGround) (gh disp meas : FactStatus) :
-    art29ProhibitionModel.expected obj act g gh disp meas = .established ↔
+    (g : ProhibitedGround) (gh temp disp meas : FactStatus) :
+    art29ProhibitionModel.expected obj act g gh temp disp meas = .established ↔
       art29CoveredAct obj act = true ∧ gh = .established ∧
-        (art29ExceptionAct act = false ∨ disp = .negated ∨ meas = .negated) := by
-  change art29ProhibitionBreach obj act g gh disp meas = .established ↔ _
+        (art29ExceptionAct act temp = .negated ∨ disp = .negated ∨ meas = .negated) := by
+  change art29ProhibitionBreach obj act g gh temp disp meas = .established ↔ _
   unfold art29ProhibitionBreach art29p2Exempted
-  cases obj <;> cases act <;> cases gh <;> cases disp <;> cases meas <;> decide
+  cases art29CoveredAct obj act <;> cases art29ExceptionAct act temp <;> cases gh <;> cases disp <;> cases meas <;> decide
 
 /-- 第29条第2款不能豁免屠宰、经营、生产、加工；运输环节在防疫措施未核定时不得直接认定违法。 -/
 theorem art29_exception_only_temp_store_or_transport (g : ProhibitedGround) :
-    (∀ disp meas, art29ProhibitionModel.expected .animal .slaughter g .established disp meas = .established) ∧
-    (∀ disp meas, art29ProhibitionModel.expected .animalProduct .produce g .established disp meas = .established) ∧
-    art29ProhibitionModel.expected .animal .transport g .established .established .established = .negated ∧
-    art29ProhibitionModel.expected .animal .transport g .established .established .undetermined = .undetermined := by
+    (∀ temp disp meas, art29ProhibitionModel.expected .animal .slaughter g .established temp disp meas = .established) ∧
+    (∀ temp disp meas, art29ProhibitionModel.expected .animalProduct .produce g .established temp disp meas = .established) ∧
+    art29ProhibitionModel.expected .animal .transport g .established .undetermined .established .established = .negated ∧
+    art29ProhibitionModel.expected .animal .transport g .established .undetermined .established .undetermined = .undetermined := by
   refine ⟨?_, ?_, rfl, rfl⟩
-  · intro disp meas; cases disp <;> cases meas <;> rfl
-  · intro disp meas; cases disp <;> cases meas <;> rfl
+  · intro temp disp meas; cases disp <;> cases meas <;> rfl
+  · intro temp disp meas; cases disp <;> cases meas <;> rfl
+
+/-- 动物产品贮藏的禁止事由已成立时，违反判定恰为三个例外要件合取的否定。 -/
+theorem art29_product_storage_breach (g : ProhibitedGround) (temp disp meas : FactStatus) :
+    art29ProhibitionModel.expected .animalProduct .store g .established temp disp meas =
+      (FactStatus.all [temp, disp, meas]).not := by
+  cases temp <;> cases disp <;> cases meas <;> rfl
 
 /-! ## 四、第51条：检疫证明与检疫标志附随义务 -/
 
@@ -396,11 +408,11 @@ attribute [legal_auxiliary "技术状态：相关禁止事由或豁免事实尚�
 /-- 在选定转致解释模式下，判定违反第29条情形进入第97条第1款重罚、转致第100条、转致落空、豁免、未触发或待定。 -/
 @[legal_model] def evalArt97Route (mode : ReferralMode)
     (obj : SubjectObject) (act : CirculationAct) (ground : ProhibitedGround)
-    (groundHolds forCentralizedDisposal epidemicMeasuresTaken : FactStatus) : Art97Outcome :=
+    (groundHolds isTemporary forCentralizedDisposal epidemicMeasuresTaken : FactStatus) : Art97Outcome :=
   if art29CoveredAct obj act = false then
     .notTriggered
   else
-    match art29p2Exempted act forCentralizedDisposal epidemicMeasuresTaken with
+    match art29p2Exempted act isTemporary forCentralizedDisposal epidemicMeasuresTaken with
     | .established => .exemptedByArt29p2
     | .undetermined =>
       match groundHolds with
@@ -423,7 +435,7 @@ attribute [legal_auxiliary "技术状态：相关禁止事由或豁免事实尚�
 
 @[legal_model] def art97RouteModel :
     LegalModel (ReferralMode → SubjectObject → CirculationAct → ProhibitedGround →
-      FactStatus → FactStatus → FactStatus → Art97Outcome) :=
+      FactStatus → FactStatus → FactStatus → FactStatus → Art97Outcome) :=
   ⟨{ source := sourceArt97p1
      methods := [.literal, .systematic]
      conclusion := "第97条第1款对第29条违禁行为原则上科处重罚，仅将“依法应当检疫而未检疫”（不含检疫不合格）转致第100条；就未检疫动物产品的生产、加工、贮藏，全称文义转致与限缩转致回落前段产生实质分歧。"
@@ -474,7 +486,7 @@ attribute [legal_auxiliary "技术状态：相关禁止事由或豁免事实尚�
       scopeNote := "按“其中依法应当检疫而未检疫的，依照本法第一百条的规定处罚”全称字面转致，不限缩行为类型。" }
   status := .admissibleOpen
   applies := fun c => art29CoveredAct c.obj c.act = true
-  holds := fun c => evalArt97Route .literalReferral c.obj c.act c.ground .established .negated .negated = .art97Heavy
+  holds := fun c => evalArt97Route .literalReferral c.obj c.act c.ground .established .undetermined .negated .negated = .art97Heavy
 
 /-- 候选解释二（限缩转致回落前段）：仅当行为亦落入第100条第1款时转致，未检疫动物产品的生产、加工、贮藏回落第97条第1款前段重罚。 -/
 @[legal_model] def narrowReferralFallbackCandidate : Candidate ReferralCase where
@@ -488,7 +500,7 @@ attribute [legal_auxiliary "技术状态：相关禁止事由或豁免事实尚�
       scopeNote := "限缩“其中”至第100条第1款所承接之动物屠宰/经营/运输与动物产品经营/运输，避免转致落空。" }
   status := .admissibleOpen
   applies := fun c => art29CoveredAct c.obj c.act = true
-  holds := fun c => evalArt97Route .narrowReferralFallback c.obj c.act c.ground .established .negated .negated = .art97Heavy
+  holds := fun c => evalArt97Route .narrowReferralFallback c.obj c.act c.ground .established .undetermined .negated .negated = .art97Heavy
 
 @[legal_model] def art97ReferralCandidatesModel :
     LegalModel (Candidate ReferralCase × Candidate ReferralCase) :=
@@ -499,25 +511,25 @@ attribute [legal_auxiliary "技术状态：相关禁止事由或豁免事实尚�
      supporting := [⟨sourceArt100p1, .relatedProvision, "第100条第1款行为清单与第97条第1款存在差集。"⟩] },
    (literalReferralCandidate, narrowReferralFallbackCandidate)⟩
 
-/-- “检疫不合格”（第29条第1款第3项后段）在两种解释下均不转致第100条，一律适用第97条第1款重罚。 -/
+/-- “检疫不合格”（第29条第1款第3项后段）在第29条违反成立时，两种解释均不转致第100条，一律适用第97条第1款重罚。 -/
 theorem art97_failed_quarantine_stays_heavy (mode : ReferralMode)
     (obj : SubjectObject) (act : CirculationAct)
     (hcov : art29CoveredAct obj act = true) :
-    art97RouteModel.expected mode obj act .failedQuarantine .established .negated .negated = .art97Heavy := by
+    art97RouteModel.expected mode obj act .failedQuarantine .established .undetermined .negated .negated = .art97Heavy := by
   cases obj <;> cases act <;> first | rfl | exact absurd hcov (by decide)
 
 /-- 对第100条第1款明列的动物屠宰/经营/运输及动物产品经营/运输，未检疫情形在两种解释下均一致转致第100条。 -/
 theorem art97_modes_agree_on_art100_acts (mode : ReferralMode)
     (obj : SubjectObject) (act : CirculationAct)
     (h100 : art100p1CoveredAct obj act = true) :
-    art97RouteModel.expected mode obj act .unquarantined .established .negated .negated = .referredToArt100 := by
+    art97RouteModel.expected mode obj act .unquarantined .established .undetermined .negated .negated = .referredToArt100 := by
   cases obj <;> cases act <;> cases mode <;> first | rfl | exact absurd h100 (by decide)
 
 /-- 反隐藏冲突核心定理：对未检疫动物产品实施生产、加工、贮藏时，全称转致落入处罚落空，限缩转致回落第97条前段重罚。 -/
 theorem art97_referral_divergence_on_product_acts (act : CirculationAct)
     (h : act = .produce ∨ act = .process ∨ act = .store) :
-    art97RouteModel.expected .literalReferral .animalProduct act .unquarantined .established .negated .negated = .referralGap ∧
-    art97RouteModel.expected .narrowReferralFallback .animalProduct act .unquarantined .established .negated .negated = .art97Heavy := by
+    art97RouteModel.expected .literalReferral .animalProduct act .unquarantined .established .undetermined .negated .negated = .referralGap ∧
+    art97RouteModel.expected .narrowReferralFallback .animalProduct act .unquarantined .established .undetermined .negated .negated = .art97Heavy := by
   rcases h with rfl | rfl | rfl <;> exact ⟨rfl, rfl⟩
 
 /-- 在 `CnLaw.Kernel.Interpretation` 框架下证成两候选解释在共同适用域上构成实质 `DisagreeOn`。 -/
@@ -527,6 +539,22 @@ theorem art97_referral_candidates_disagree :
   refine ⟨⟨.animalProduct, .store, .unquarantined⟩, rfl, Or.inr ⟨rfl, ?_⟩⟩
   intro h
   cases h
+
+/-- 同一贮藏事实下，例外成立即豁免，未定则待定。排除例外后，仅未检疫事由受转致口径影响。 -/
+theorem art97_product_storage_route (mode : ReferralMode) (g : ProhibitedGround)
+    (temp disp meas : FactStatus) :
+    art97RouteModel.expected mode .animalProduct .store g .established temp disp meas =
+      match FactStatus.all [temp, disp, meas] with
+      | .established => .exemptedByArt29p2
+      | .undetermined => .pending
+      | .negated =>
+        match g, mode with
+        | .unquarantined, .literalReferral => .referralGap
+        | _, _ => .art97Heavy := by
+  change evalArt97Route mode .animalProduct .store g .established temp disp meas = _
+  unfold evalArt97Route art29p2Exempted
+  simp only [art29CoveredAct, art29ExceptionAct, Bool.true_eq_false, ite_false]
+  cases FactStatus.all [temp, disp, meas] <;> cases g <;> cases mode <;> rfl
 
 /-! ## 六、第97条第1款罚款分档与 1 万元临界阶梯（整数分精确计算） -/
 
@@ -805,7 +833,7 @@ theorem art100_non_edible_fine_iff (u : NonEdibleUse) (missing : FactStatus) (fi
     LegalModel (CirculationAct → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
   ⟨{ source := sourceArt29p1
      methods := [.literal]
-     conclusion := "将本法流通环节行为映射到跨专题抽象动作概念：屠宰/经营/生产/加工为实施业务行为（conduct），运输为运送（convey），贮藏/暂存为保管处置（manage）。"
+     conclusion := "将本法流通环节行为映射到跨专题抽象动作概念：屠宰/经营/生产/加工为实施业务行为（conduct），运输为运送（convey），贮藏（含暂存）为保管处置（manage）。"
      scopeNote := "仅作抽象动作分类适配，各环节对动物与动物产品的适用范围及法律后果仍由第29、51、97、100条具体模型约束。"
      supporting :=
        [ ⟨sourceArt29p2, .relatedProvision, "第29条第2款明列暂存与运输。"⟩
@@ -817,19 +845,54 @@ theorem art100_non_edible_fine_iff (u : NonEdibleUse) (missing : FactStatus) (fi
      | .transport => [.convey]
      | .produce => [.conduct]
      | .process => [.conduct]
-     | .store => [.manage]
-     | .temporaryStore => [.manage]⟩
+     | .store => [.manage]⟩
+
+@[legal_model] def art29ExceptionActivityConcepts :
+    LegalModel (Art29ExceptionActivity → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  ⟨{ source := sourceArt29p2
+     methods := [.literal]
+     conclusion := "暂存对应保管处置，运输对应运送。"
+     scopeNote := "仅映射第2款动作，不认定第1款贮藏事实。" },
+   fun
+     | .temporaryStore => [.manage]
+     | .transport => [.convey]⟩
 
 /-! ## 十、模型临界值与反例回归（匿名 example） -/
 
 -- 第29条：运输病死动物在集中无害化处理且采取防疫措施时豁免，未采取防疫措施时违法，防疫措施未核定时保持待定；第2款暂存豁免须同时满足集中无害化处理与防疫措施两项要件。
 example :
-    art29ProhibitionModel.expected .animal .transport .deadOrUnknownCause .established .established .established = .negated ∧
-    art29ProhibitionModel.expected .animal .transport .deadOrUnknownCause .established .established .negated = .established ∧
-    art29ProhibitionModel.expected .animal .transport .deadOrUnknownCause .established .established .undetermined = .undetermined ∧
-    art29p2Exempted .temporaryStore .established .established = .established ∧
-    art29p2Exempted .temporaryStore .established .negated = .negated ∧
-    art29p2Exempted .temporaryStore .established .undetermined = .undetermined := by
+    art29ProhibitionModel.expected .animal .transport .deadOrUnknownCause .established .undetermined .established .established = .negated ∧
+    art29ProhibitionModel.expected .animal .transport .deadOrUnknownCause .established .undetermined .established .negated = .established ∧
+    art29ProhibitionModel.expected .animal .transport .deadOrUnknownCause .established .undetermined .established .undetermined = .undetermined ∧
+    art29p2Exempted .store .established .established .established = .established ∧
+    art29p2Exempted .store .established .established .negated = .negated ∧
+    art29p2Exempted .store .established .established .undetermined = .undetermined := by
+  decide
+
+-- 固定动物产品贮藏、检疫不合格及集中处理需要。先改变防疫措施，再检查非暂存和暂存属性未定。
+example :
+    art29ProhibitionModel.expected .animalProduct .store .failedQuarantine .established .established .established .established = .negated ∧
+    art97RouteModel.expected .literalReferral .animalProduct .store .failedQuarantine .established .established .established .established = .exemptedByArt29p2 := by
+  decide
+
+example :
+    art29ProhibitionModel.expected .animalProduct .store .failedQuarantine .established .established .established .negated = .established ∧
+    art97RouteModel.expected .literalReferral .animalProduct .store .failedQuarantine .established .established .established .negated = .art97Heavy := by
+  decide
+
+example :
+    art29ProhibitionModel.expected .animalProduct .store .failedQuarantine .established .established .established .undetermined = .undetermined ∧
+    art97RouteModel.expected .literalReferral .animalProduct .store .failedQuarantine .established .established .established .undetermined = .pending := by
+  decide
+
+example :
+    art29ProhibitionModel.expected .animalProduct .store .failedQuarantine .established .negated .established .undetermined = .established ∧
+    art97RouteModel.expected .literalReferral .animalProduct .store .failedQuarantine .established .negated .established .undetermined = .art97Heavy := by
+  decide
+
+example :
+    art29ProhibitionModel.expected .animalProduct .store .failedQuarantine .established .undetermined .established .established = .undetermined ∧
+    art97RouteModel.expected .literalReferral .animalProduct .store .failedQuarantine .established .undetermined .established .established = .pending := by
   decide
 
 -- 第51条：动物产品经营要求检疫证明+检疫标志，动物屠宰仅要求检疫证明，动物产品贮藏不在第51条列举内。
@@ -853,10 +916,10 @@ example :
 
 -- 第97条第1款转致分歧与检疫不合格不转致：
 example :
-    art97RouteModel.expected .literalReferral .animalProduct .store .unquarantined .established .negated .negated = .referralGap ∧
-    art97RouteModel.expected .narrowReferralFallback .animalProduct .store .unquarantined .established .negated .negated = .art97Heavy ∧
-    art97RouteModel.expected .literalReferral .animalProduct .store .failedQuarantine .established .negated .negated = .art97Heavy ∧
-    art97RouteModel.expected .literalReferral .animalProduct .trade .unquarantined .established .negated .negated = .referredToArt100 := by
+    art97RouteModel.expected .literalReferral .animalProduct .store .unquarantined .established .undetermined .negated .negated = .referralGap ∧
+    art97RouteModel.expected .narrowReferralFallback .animalProduct .store .unquarantined .established .undetermined .negated .negated = .art97Heavy ∧
+    art97RouteModel.expected .literalReferral .animalProduct .store .failedQuarantine .established .undetermined .negated .negated = .art97Heavy ∧
+    art97RouteModel.expected .literalReferral .animalProduct .trade .unquarantined .established .undetermined .negated .negated = .referredToArt100 := by
   decide
 
 -- 第100条第1、2款边界值（货主1分/0分、承运人运费10,000分一般/严重、非食用性利用3,000元/10,000元±1分）：
