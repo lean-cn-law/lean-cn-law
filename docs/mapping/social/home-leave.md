@@ -4,7 +4,7 @@
 
 | 依据 | 输入、边界与结论 | 代表定理 |
 |---|---|---|
-| 决议正文、第 9 条 | 1981-03-06 批准日与 1981-03-14 国务院公布施行日分离；仅自 `19810314` 起 1981 年规定施行且 1958-02-09 暂行规定同时废止，1981-03-06 至 1981-03-13 仍属待公布状态 | `provisions_in_force_iff`、`resolution_approval_not_yet_in_force` |
+| 决议正文、第 9 条 | 1981-03-06 之前（含回归用例 1957-01-01、1958-02-08），`beforeApproval` 仅表示尚未批准，不判断当日旧规效力。1981-03-06 批准日与 1981-03-14 国务院公布施行日分离；仅自 `19810314` 起 1981 年规定施行且 1958-02-09 暂行规定同时废止，1981-03-06 至 1981-03-13 仍属待公布状态 | `before_approval_iff`、`provisions_in_force_iff`、`resolution_approval_not_yet_in_force` |
 | 第 2 条、第 8 条 | 直接适用限于国家机关、人民团体、全民所有制企事业单位工作满 12 个月的固定职工（11 个月范围外，12 个月达标）；探望配偶须已婚、不同住且不能在公休假日团聚；探望父母须与父母双方均不同住且均不能在公休假日团聚（与任一方能团聚即依但书排除）；集体所有制企事业单位交省级人民政府自行规定 | `spouse_eligibility_iff`、`parents_eligibility_iff`、`parents_proviso_single_parent_bars`、`service_months_below_one_year_outside`、`collective_delegated_iff` |
 | 第 3 条 | 探望配偶每年限夫妻一方 1 次、30 天；未婚探望父母每年 20 天或因工作需要/自愿两年合并 45 天（较两年各 20 天累计 40 天多出 5 天政策阶梯）；已婚探望父母每 4 年 1 次、20 天；另按实际需要给路程假，上述假期均包含公休假日和法定节日 | `unmarried_biennial_exceeds_two_annual`、`married_parents_cycle_quadruples`、`spouse_leave_restricted_to_one_spouse`、`selectSchedule_boundary` |
 | 第 4 条 | 实行休假制度的职工应在休假期间探亲，休假期较短时补足天数；文义口径仅对标团聚天数（`reunionDays - vacationDays`），体系对照口径并计路程假（`(reunionDays + travelDays) - vacationDays`） | `art4_supplement_exact`、`art4_readings_disagree_iff`、`art4_travel_inclusion_disagreement` |

@@ -144,11 +144,13 @@ open CnLaw CnLaw.Interpretation
 
 /-- 按 `YYYYMMDD` 划分的 1981 年探亲规定生效阶段。 -/
 @[legal_model, legal_non_action] inductive RegimeStatus where
-  | interim1958Effective
+  | beforeApproval
   | approvedPendingPromulgation
   | provisions1981InForce
   deriving DecidableEq, Repr
 
+attribute [legal_auxiliary "1981年3月6日批准决议通过前的时间标记，不判断1958年暂行规定当时是否有效"]
+  RegimeStatus.beforeApproval
 attribute [legal_auxiliary "1981年3月6日全国人大常委会批准至1981年3月13日国务院公布前过渡期技术状态，用于区分批准日与公布施行日"]
   RegimeStatus.approvedPendingPromulgation
 
@@ -158,12 +160,10 @@ attribute [legal_auxiliary "1981年3月6日全国人大常委会批准至1981年
      conclusion := "1981 年规定自发布之日（1981-03-14）起施行，1958 年暂行规定同时废止。"
      scopeNote := "仅区分本规定发布施行前后的文本效力，不处理具体在途探亲个案的过渡衔接。"
      supporting := [⟨sourceResolution1981, .companionNorm, "1981-03-06 决议批准并交由国务院公布施行。"⟩] },
-   [.provisions1981InForce, .interim1958Effective]⟩
+   [.provisions1981InForce]⟩
 
 @[legal_model] def art9RegimeStatusesMapping : LegalModel.EnumerationMapping art9RegimeStatuses :=
-  { entries :=
-      [("本规定自发布之日起施行", [.provisions1981InForce]),
-       ("一九五八年二月九日《国务院关于工人、职员回家探亲的假期和工资待遇的暂行规定》", [.interim1958Effective])]
+  { entries := [("本规定自发布之日起施行", [.provisions1981InForce])]
     termsPresent := by decide
     distinctTerms := by decide
     distinctValues := by decide
@@ -171,7 +171,7 @@ attribute [legal_auxiliary "1981年3月6日全国人大常委会批准至1981年
 
 /-- 1981-03-06 决议通过日与 1981-03-14 国务院公布施行日分离；仅自 19810314 起 1981 年规定施行并废止 1958 年暂行规定。 -/
 @[legal_model] def regimeStatusOn (day : Nat) : RegimeStatus :=
-  if day < 19810306 then .interim1958Effective
+  if day < 19810306 then .beforeApproval
   else if day < 19810314 then .approvedPendingPromulgation
   else .provisions1981InForce
 
@@ -179,7 +179,7 @@ attribute [legal_auxiliary "1981年3月6日全国人大常委会批准至1981年
   ⟨{ source := sourceResolution1981
      methods := [.literal, .systematic]
      conclusion := "全国人大常委会 1981-03-06 决议决定批准并由国务院公布施行；结合第 9 条“自发布之日起施行”，1981-03-06 至 1981-03-13 尚未施行，1981-03-14 起施行并同时废止 1958 年暂行规定。"
-     scopeNote := "以 YYYYMMDD 整数日期刻画文本生效边界，不自动推导个案溯及力。"
+     scopeNote := "以 YYYYMMDD 整数日期刻画新规生效边界。批准日前仅表示尚未批准，不推断旧规生效日或个案溯及力。"
      supporting := [⟨sourceArt9, .companionNorm, "第 9 条规定自发布之日起施行及 1958 年暂行规定同时废止。"⟩]
      assumptions := ["国务院发布日期核定为 1981 年 3 月 14 日（国发〔1981〕36号）。"]
      externalFacts := ["待判断事实所处的具体公历日期（YYYYMMDD）。"] },
@@ -197,6 +197,12 @@ theorem resolution_approval_not_yet_in_force :
     regimeStatusOn 19810313 = .approvedPendingPromulgation ∧
     regimeStatusOn 19810314 = .provisions1981InForce := by
   decide
+
+/-- 首段仅表示 1981 年决议尚未通过，不判断当日适用何种旧规。 -/
+theorem before_approval_iff (day : Nat) :
+    regimeStatusOn day = .beforeApproval ↔ day < 19810306 := by
+  by_cases h1 : day < 19810306 <;> by_cases h2 : day < 19810314 <;>
+    simp [regimeStatusOn, h1, h2]
 
 /-! ## 三、适用主体与探亲资格（第 2 条、第 8 条） -/
 
@@ -795,8 +801,12 @@ theorem autonomous_region_requires_state_council_approval (j : LocalJurisdiction
 
 /-! ## 七、边界回归样例 -/
 
--- 生效时间边界：1981-03-05 旧规、1981-03-06 批准待公布、1981-03-13 仍待公布、1981-03-14 新规施行
-example : regimeStatusOn 19810305 = .interim1958Effective := by decide
+-- 早于第 9 条所列旧规日期的输入也只判断批准进度。
+example : regimeStatusOn 19570101 = .beforeApproval := by decide
+example : regimeStatusOn 19580208 = .beforeApproval := by decide
+
+-- 生效时间边界：1981-03-05 尚未批准、1981-03-06 批准待公布、1981-03-13 仍待公布、1981-03-14 新规施行
+example : regimeStatusOn 19810305 = .beforeApproval := by decide
 example : regimeStatusOn 19810306 = .approvedPendingPromulgation := by decide
 example : regimeStatusOn 19810313 = .approvedPendingPromulgation := by decide
 example : regimeStatusOn 19810314 = .provisions1981InForce := by decide

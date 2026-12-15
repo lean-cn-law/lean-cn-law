@@ -3,6 +3,12 @@
     "law_id": "cn_06_002",
     "article": "body",
     "module": "CnLaw.Semantics.Social.HomeLeave.Entitlement",
+    "theorem": "CnLaw.Semantics.Social.HomeLeave.before_approval_iff"
+  },
+  {
+    "law_id": "cn_06_002",
+    "article": "body",
+    "module": "CnLaw.Semantics.Social.HomeLeave.Entitlement",
     "theorem": "CnLaw.Semantics.Social.HomeLeave.provisions_in_force_iff"
   },
   {
