@@ -271,8 +271,11 @@ theorem crossLaw_disagreement_iff :
       literalScopeCandidate.holds transpositionCandidate.holds ↔
       ∃ c : CrossLawCase,
         c.definitionsCoincide = true ∧ c.underAntitrust = true ∧
-        c.unfairOperator = true ∧ c.antitrustOperator = false) := by
-  refine ⟨rfl, rfl, ?_⟩
+        c.unfairOperator = true ∧ c.antitrustOperator = false) ∧
+    literalCrossLawOutcome
+      { unfairOperator := true, antitrustOperator := false,
+        definitionsCoincide := true, underAntitrust := true } = false := by
+  refine ⟨rfl, rfl, ?_, by decide⟩
   constructor
   · rintro ⟨c, hd, hdiff⟩
     cases hua : c.underAntitrust <;> cases huf : c.unfairOperator <;>
