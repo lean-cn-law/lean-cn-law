@@ -79,8 +79,8 @@ theorem barred_iff (r : Restrictions) :
        ⟨art66p3, .relatedProvision, "不得以已提供担保排除第三款禁令。"⟩]
      conclusion := "在法定手续完成前收发货人请求放行货物，已提供相适应担保且无免保、另规或禁保情形时，海关负一般担保放行义务。"
      scopeNote := "否定只排除本路径。免保、特别规定的具体效果须另查，不据此认定拒绝放行。"
-     assumptions := ["按本次请求评价，免保指本案适用免保例外，不能仅凭可申请免保推定。"]
-     externalFacts := ["法定办理阶段、主体与货物请求、已提供担保及其相适应性、免保和另规适用情况、第三款事实。"] }, ordinaryDuty⟩
+     assumptions := ["按本次请求评价，免保指本案适用免保例外，不能仅凭可申请免保推定；adequateSecurityProvided 成立以已核实担保生效为前提，不包括仅已提交且额度足够但海关尚未决定接受的材料。"]
+     externalFacts := ["法定办理阶段、主体与货物请求、已提供并经核实生效的相适应担保、免保和另规适用情况、第三款事实。"] }, ordinaryDuty⟩
 
 theorem ordinaryDuty_iff (q : Request) :
     ordinaryDuty q = .established ↔

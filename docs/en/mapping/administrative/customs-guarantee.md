@@ -2,7 +2,7 @@
 
 ## Customs Law · Security for customs matters and release
 
-Chapter VI of the Customs Law of the PRC (cn_04_010), sixth amendment effective 2021-04-29. Articles 66–69 in the [Ministry of Finance text](https://gss.mof.gov.cn/gszhs/falvlagui/202603/t20260313_3985268.htm) match lexifina/china-law@8cfb75cf in wording and punctuation. [Model and quotations](../../../CnLaw/Semantics/Administrative/Customs/Guarantee.lean) use the namespace `CnLaw.Semantics.Customs.Guarantee`.
+Chapter VI of the Customs Law of the PRC (cn_04_010), sixth amendment effective 2021-04-29. Articles 66–69 in the [Ministry of Finance text](https://gss.mof.gov.cn/gszhs/falvlagui/202603/t20260313_3985268.htm) match lexifina/china-law@8cfb75cf in wording and punctuation. [Model and quotations](../../../../CnLaw/Semantics/Administrative/Customs/Guarantee.lean) use the namespace `CnLaw.Semantics.Customs.Guarantee`.
 
 | Provision | Scenario and boundary | Public theorems |
 | --- | --- | --- |
