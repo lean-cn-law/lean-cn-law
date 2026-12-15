@@ -15,7 +15,7 @@ http://www.caac.gov.cn/XXGK/XXGK/FLFG/201611/t20161117_40678.html）。
 
 ## 阅读导航
 1. 第 22 条第 1–2 款 × 第 57 条：煤炭资源回采率义务与“责令限期改正 → 逾期停产”两阶段责任。
-2. 第 24 条第 1–2 款 × 第 58 条：越界越层开采、擅自开采保安煤柱、危及相邻煤矿安全的
+2. 第 24 条第 1–2 款 × 第 58 条：越界越层开采、擅自开采保安煤柱、可能危及与危及相邻煤矿安全的
    危险方法（含第 24 条第 1 款与第 58 条衔接缺口、违法所得 1 至 5 倍罚款区间及零所得退化边界）。
 3. 第 50 条 × 第 60 条：煤矿依法取得土地使用权有效期内的四类禁止行为与“动员拆除 → 责令拆除”
    两阶段处置（含种植、养殖、取土未纳入第 60 条拆除程序的范围边界）。
@@ -185,7 +185,7 @@ example :
   | other
   deriving DecidableEq, Repr
 
-attribute [legal_auxiliary "第 24 条第 2 款‘等’字开放列举中未明列的危险方法，须另行核定是否危及相邻煤矿生产安全"]
+attribute [legal_auxiliary "第 24 条第 2 款‘等’字开放列举中未明列的危险方法，须另行核定是否可能危及相邻煤矿生产安全"]
   DangerousMethod.other
 
 @[legal_model] def listedDangerousMethods : LegalModel (List DangerousMethod) :=
@@ -206,14 +206,15 @@ attribute [legal_auxiliary "第 24 条第 2 款‘等’字开放列举中未明
 /-- 第 24 条两款所涉采矿作业事实输入。
 - `crossBoundary` / `crossSeam`：第 24 条第 1 款超越批准开采范围的越界、越层开采；
 - `unauthorizedPillar`：第 24 条第 2 款擅自开采保安煤柱；
-- `methodUsed`：是否采用危险方法（`some m` 表示采用某类方法，`none` 表示未采用或未核定，由 `usedDangerousMethod` 控制）；
-- `endangersAdjacent`：该方法是否危及相邻煤矿生产安全（注：第 24 条第 2 款用语为“可能危及”，第 58 条用语为“危及”，本模型显式记为需法学复核的语义衔接点，输入层统一作为外部核定事实）。 -/
+- `usedDangerousMethod`：是否采用危险方法；`method` 仅记录类别，`none` 表示无分类信息，不推翻已有认定；
+- `mayEndangerAdjacent` / `endangersAdjacent`：分别外部核定第 24 条第 2 款的“可能危及”与第 58 条的“危及”。 -/
 @[legal_model] structure MiningOperationFacts where
   crossBoundary : FactStatus
   crossSeam : FactStatus
   unauthorizedPillar : FactStatus
   usedDangerousMethod : FactStatus
   method : Option DangerousMethod
+  mayEndangerAdjacent : FactStatus
   endangersAdjacent : FactStatus
   deriving DecidableEq, Repr
 
@@ -221,15 +222,14 @@ attribute [legal_auxiliary "第 24 条第 2 款‘等’字开放列举中未明
 @[legal_model] def art24p1Violated (f : MiningOperationFacts) : FactStatus :=
   f.crossBoundary.or f.crossSeam
 
-/-- 第 24 条第 2 款禁止的擅自开采保安煤柱或采用危及相邻煤矿安全的危险方法。
-若已确定采用危险方法，即使属“等”字未明列方法（`some .other`），只要经核定危及相邻煤矿安全仍可触发。 -/
+/-- 第 24 条第 2 款禁止擅自开采保安煤柱或采用可能危及相邻煤矿生产安全的危险方法。
+方法列举开放，分类缺失不额外阻断认定。采用行为或可能危险任一已否定即排除方法分支。 -/
 @[legal_model] def art24p2Violated (f : MiningOperationFacts) : FactStatus :=
-  let base := f.usedDangerousMethod.and f.endangersAdjacent
-  let dangerousTrigger :=
-    match f.method with
-    | some _ => base
-    | none => base.and .undetermined
-  f.unauthorizedPillar.or dangerousTrigger
+  f.unauthorizedPillar.or (f.usedDangerousMethod.and f.mayEndangerAdjacent)
+
+/-- 第 58 条区分读法：方法分支独立核定“危及”，不从“可能危及”推定。 -/
+@[legal_model] def art58Trigger (f : MiningOperationFacts) : FactStatus :=
+  f.unauthorizedPillar.or (f.usedDangerousMethod.and f.endangersAdjacent)
 
 /-- 第 24 条整体禁止性规范（第 1 款或第 2 款任一成立即触及）。 -/
 @[legal_model] def art24Prohibited (f : MiningOperationFacts) : FactStatus :=
@@ -238,10 +238,10 @@ attribute [legal_auxiliary "第 24 条第 2 款‘等’字开放列举中未明
 @[legal_model] def art24Model : LegalModel (MiningOperationFacts → FactStatus) :=
   ⟨{ source := art24p1
      methods := [.literal, .systematic]
-     conclusion := "越界开采、越层开采、擅自开采保安煤柱或采用危及相邻煤矿安全的危险方法，任一成立即违反第 24 条。"
+     conclusion := "越界开采、越层开采、擅自开采保安煤柱或采用可能危及相邻煤矿安全的危险方法，任一成立即违反第 24 条。"
      scopeNote := "第 24 条第 1 款与第 2 款分列不同禁止行为，不将第 24 条违反自动等同于第 58 条行政处罚触发。"
-     supporting := [⟨art24p2, .relatedProvision, "第 24 条第 2 款禁止擅自开采保安煤柱及危及相邻煤矿安全的危险方法。"⟩]
-     externalFacts := ["批准开采范围边界、是否擅自开采保安煤柱、具体采矿方法及其对相邻煤矿生产安全的危险性。"] },
+     supporting := [⟨art24p2, .relatedProvision, "第 24 条第 2 款禁止擅自开采保安煤柱及可能危及相邻煤矿安全的危险方法。"⟩]
+     externalFacts := ["批准开采范围边界、是否擅自开采保安煤柱、是否采用危险方法及其是否可能危及相邻煤矿生产安全。"] },
    art24Prohibited⟩
 
 /-- 第 58 条法律责任分项触发状态（区分双机关分工与民刑并列责任）：
@@ -261,7 +261,7 @@ attribute [legal_auxiliary "第 24 条第 2 款‘等’字开放列举中未明
 @[legal_model] def evalArt58Liability
     (f : MiningOperationFacts)
     (constitutesCrime causedLoss : FactStatus) : Art58Liability :=
-  let trigger := art24p2Violated f
+  let trigger := art58Trigger f
   ⟨trigger, trigger, trigger.and constitutesCrime, trigger.and causedLoss⟩
 
 @[legal_model] def art58LiabilityModel :
@@ -272,8 +272,8 @@ attribute [legal_auxiliary "第 24 条第 2 款‘等’字开放列举中未明
      scopeNote := "不替代《矿产资源法》等单行法对越界开采的独立责任；机构改革后‘劳动行政主管部门’职权承继另核。"
      supporting :=
        [⟨art24p1, .relatedProvision, "第 24 条第 1 款禁止越界、越层开采。"⟩,
-        ⟨art24p2, .relatedProvision, "第 24 条第 2 款与第 58 条明文处罚情形对应。"⟩]
-     externalFacts := ["是否擅自开采保安煤柱、危险方法及其危险性、是否构成犯罪、是否造成损失。"] },
+        ⟨art24p2, .relatedProvision, "第 24 条第 2 款使用‘可能危及’，此处按区分读法另核‘危及’。"⟩]
+     externalFacts := ["是否擅自开采保安煤柱、是否采用危险方法、是否危及相邻煤矿生产安全、是否构成犯罪、是否造成损失。"] },
    evalArt58Liability⟩
 
 /-- 第 58 条“违法所得一倍以上五倍以下的罚款”闭区间验算（金额单位：整数分）。
@@ -301,28 +301,21 @@ theorem art24p1_art58_obligation_sanction_gap
     art24Model.expected f = .established ∧
     (art58LiabilityModel.expected f c l).stopOperations = .negated ∧
     (art58LiabilityModel.expected f c l).confiscateAndFine = .negated := by
-  cases f with
-  | mk cb cs pil um m endg =>
-    dsimp only at hp1 hpillar hmethod
-    subst hpillar; subst hmethod
-    change art24Prohibited ⟨cb, cs, .negated, .negated, m, endg⟩ = .established ∧
-      (evalArt58Liability ⟨cb, cs, .negated, .negated, m, endg⟩ c l).stopOperations = .negated ∧
-      (evalArt58Liability ⟨cb, cs, .negated, .negated, m, endg⟩ c l).confiscateAndFine = .negated
-    unfold art24Prohibited evalArt58Liability art24p1Violated art24p2Violated
-    cases m <;> cases cb <;> cases cs <;> rcases hp1 with h | h <;>
-      simp_all [FactStatus.or, FactStatus.and]
+  change art24Prohibited f = _ ∧ (evalArt58Liability f c l).stopOperations = _ ∧
+    (evalArt58Liability f c l).confiscateAndFine = _
+  unfold art24Prohibited evalArt58Liability art24p1Violated art58Trigger
+  rw [hpillar, hmethod]
+  rcases hp1 with h | h
+  · rw [h]; exact ⟨rfl, rfl, rfl⟩
+  · rw [h]; cases f.crossBoundary <;> exact ⟨rfl, rfl, rfl⟩
 
-/-- 第 58 条触发的充要条件（已核定具体方法时）：擅自开采保安煤柱，或采用危险方法且危及相邻煤矿安全。 -/
-theorem art58_stopOperations_iff
-    (f : MiningOperationFacts) (m : DangerousMethod) (hm : f.method = some m)
-    (c l : FactStatus) :
+/-- 第 58 条触发的充要条件对所有分类成立，包括方法类别未记录的情形。 -/
+theorem art58_stopOperations_iff (f : MiningOperationFacts) (c l : FactStatus) :
     (art58LiabilityModel.expected f c l).stopOperations = .established ↔
       f.unauthorizedPillar = .established ∨
       (f.usedDangerousMethod = .established ∧ f.endangersAdjacent = .established) := by
-  change (evalArt58Liability f c l).stopOperations = .established ↔ _
-  unfold evalArt58Liability art24p2Violated
-  rw [hm]
-  dsimp only
+  change art58Trigger f = .established ↔ _
+  unfold art58Trigger
   cases f.unauthorizedPillar <;> cases f.usedDangerousMethod <;> cases f.endangersAdjacent <;>
     decide
 
@@ -355,9 +348,9 @@ theorem art58Fine_zero_proceeds_collapse (fine : Nat) :
 -- 回归：越界开采缺口、保安煤柱/爆破触发及 1–5 倍与零所得边界。
 example :
     let crossOnly : MiningOperationFacts :=
-      ⟨.established, .negated, .negated, .negated, none, .negated⟩
+      ⟨.established, .negated, .negated, .negated, none, .negated, .negated⟩
     let blastingDanger : MiningOperationFacts :=
-      ⟨.negated, .negated, .negated, .established, some .blasting, .established⟩
+      ⟨.negated, .negated, .negated, .established, some .blasting, .established, .established⟩
     art24Prohibited crossOnly = .established ∧
     (evalArt58Liability crossOnly .negated .negated).stopOperations = .negated ∧
     (evalArt58Liability blastingDanger .negated .established) =
@@ -367,6 +360,52 @@ example :
     art58FineWithin 10000 50000 = true ∧
     art58FineWithin 10000 50001 = false ∧
     art58FineWithin 0 1 = false := by decide
+
+/-- 同义候选读法沿用第 24 条第 2 款作为第 58 条触发条件，供与区分读法并列复核。 -/
+@[legal_model] def evalArt58Synonymous
+    (f : MiningOperationFacts) (c l : FactStatus) : Art58Liability :=
+  evalArt58Liability { f with endangersAdjacent := f.mayEndangerAdjacent } c l
+
+@[legal_model] def art58SynonymousModel :
+    LegalModel (MiningOperationFacts → FactStatus → FactStatus → Art58Liability) :=
+  ⟨{ source := art58
+     methods := [.systematic]
+     conclusion := "同义读法下，第 24 条第 2 款禁令成立即触发第 58 条责令停止作业、没收违法所得并处罚款。"
+     scopeNote := "仅供与独立核定‘危及’的区分读法对照，读法取舍待法学复核。"
+     supporting := [⟨art24p2, .relatedProvision, "第 58 条转引第 24 条，此读法沿用第 2 款的危险程度。"⟩]
+     assumptions := ["将两条中的‘可能危及’与‘危及’视为同一标准。"]
+     externalFacts := ["是否擅自开采保安煤柱、是否采用危险方法、是否可能危及相邻煤矿生产安全、是否构成犯罪、是否造成损失。"] },
+   evalArt58Synonymous⟩
+
+/-- 排除其他事由后，仅“可能危及”成立而“危及”未核定，同一作业在两种读法下处罚状态不同。 -/
+theorem art24_art58_risk_divergence (m : Option DangerousMethod) (c l : FactStatus) :
+    let f : MiningOperationFacts :=
+      ⟨.negated, .negated, .negated, .established, m, .established, .undetermined⟩
+    art24Model.expected f = .established ∧
+    (art58SynonymousModel.expected f c l).stopOperations = .established ∧
+    (art58SynonymousModel.expected f c l).confiscateAndFine = .established ∧
+    (art58LiabilityModel.expected f c l).stopOperations = .undetermined ∧
+    (art58LiabilityModel.expected f c l).confiscateAndFine = .undetermined := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+/-- 无分类与有分类在两条下结论一致，是否采用危险方法及两种危险程度均以各自认定为准。 -/
+theorem art24_art58_method_none (f : MiningOperationFacts) (c l : FactStatus) :
+    art24Model.expected { f with method := none } = art24Model.expected f ∧
+    art58LiabilityModel.expected { f with method := none } c l =
+      art58LiabilityModel.expected f c l := by
+  exact ⟨rfl, rfl⟩
+
+example :
+    let f : MiningOperationFacts :=
+      ⟨.negated, .negated, .negated, .established, none, .established, .undetermined⟩
+    art24p2Violated f = .established ∧
+    (evalArt58Synonymous f .negated .negated).stopOperations = .established ∧
+    evalArt58Liability f .negated .negated =
+      ⟨.undetermined, .undetermined, .negated, .negated⟩ ∧
+    art58Trigger { f with endangersAdjacent := .established } = .established ∧
+    art58Trigger { f with usedDangerousMethod := .negated } = .negated ∧
+    art58Trigger { f with usedDangerousMethod := .undetermined, endangersAdjacent := .established } =
+      .undetermined := by decide
 
 /-! ## 三、煤矿土地使用权保护与两阶段拆除（第 50 条 × 第 60 条） -/
 

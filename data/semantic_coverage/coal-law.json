@@ -55,6 +55,18 @@
   },
   {
     "law_id": "cn_07_010",
+    "article": "24",
+    "module": "CnLaw.Semantics.Ecology.CoalLaw.MiningAndProtection",
+    "theorem": "CnLaw.Semantics.CoalLaw.art24_art58_risk_divergence"
+  },
+  {
+    "law_id": "cn_07_010",
+    "article": "58",
+    "module": "CnLaw.Semantics.Ecology.CoalLaw.MiningAndProtection",
+    "theorem": "CnLaw.Semantics.CoalLaw.art24_art58_method_none"
+  },
+  {
+    "law_id": "cn_07_010",
     "article": "58",
     "module": "CnLaw.Semantics.Ecology.CoalLaw.MiningAndProtection",
     "theorem": "CnLaw.Semantics.CoalLaw.art58_stopOperations_iff"
