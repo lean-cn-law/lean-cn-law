@@ -13,7 +13,7 @@ Central navigation map for the `lean-cn-law` documentation system, strictly sepa
 
 ## 2. Engineering & Contributor Manuals (Timeless)
 - [`CONTRIBUTING_EN.md`](../../CONTRIBUTING_EN.md) — **3-Minute No-Code Lawyer/Student Guide (Human-in-the-Loop)**, collaboration rules, and Lean 4 / Python PR verification.
-- [`.agents/skills/README.md`](../../.agents/skills/README.md) — **Official 6-Module Agent Skills Suite & 3-Sentence Prompt**: unified triage, legal review, high-autonomy Lean 4 formalization, domain/statute lead coordination, progressive diff-driven PR audit, and RSI governance.
+- [`.agents/skills/README.md`](../../.agents/skills/README.md) — **Official Agent Skills Suite & 3-Sentence Prompt**: unified triage, legal review, high-autonomy Lean 4 formalization, domain/statute lead coordination, progressive diff-driven PR audit, RSI governance, and reader-aware clear writing.
 - [`docs/architecture.md`](../architecture.md) — Formal kernel, departmental layout (`CnLaw/Semantics/<Dept>/`), multi-interpretation, interpretive authority, and spatiotemporal validity overview.
 - [`developer-guide.md`](developer-guide.md) — Toolchain setup, verification pipeline, sharded builds, offline citation index, and statute onboarding.
 - [`maintainer-playbook.md`](maintainer-playbook.md) — Flat co-ownership & active stewardship, PR triage, progressive diff-driven PR review overview, fork CI approval, CODEOWNERS routing, Maintainer & Lead RSI governance ([`scripts/repo_rsi_digest.py`](../../scripts/repo_rsi_digest.py)), and release management.

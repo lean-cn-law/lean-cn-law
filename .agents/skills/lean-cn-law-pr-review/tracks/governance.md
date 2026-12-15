@@ -4,7 +4,7 @@
 
 ## 逐项核查
 
-1. **读者意识与上下文工程（Context Engineering）**：
+1. **读者意识与上下文工程（Context Engineering，对照 [`lean-cn-law-clear-writing`](../../lean-cn-law-clear-writing/SKILL.md)）**：
    - 确认新增或修改的文档与 Skill 是站在**首次接触本仓库的读者或 Agent 视角**书写的：不预设历史会话记忆、不堆砌未解释的内部暗语、临时版本号或裸 PR 编号；
    - 入口文件保持短小聚焦，细则按需拆分，确保 Agent 只加载与当前任务直接相关的上下文，不被无关长文稀释注意力。
 2. **单一事实源（零重复）**：

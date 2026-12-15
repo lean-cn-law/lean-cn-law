@@ -22,7 +22,7 @@ Ask when you need my judgment and confirm before publishing on my behalf.
 
 A browser is enough for [web review](https://lean-cn-law.com/en/review.html) or [trying three questions](https://lean-cn-law.com/en/pilot.html). If your assistant cannot open the repository, paste the question and cited text directly and share the resulting note yourself to make it visible to the community.
 
-## 二、六大官方技能总览 / The 6 Official Skills
+## 二、官方技能总览 / Official Skills Overview
 
 所有社区贡献者一律平等，技能按**任务类型与协作模式**而非任何人工头衔或等级划分：
 
@@ -34,6 +34,7 @@ A browser is enough for [web review](https://lean-cn-law.com/en/review.html) or 
 | [`lean-cn-law-domain-lead`](lean-cn-law-domain-lead/SKILL.md) | **部门 / 单法负责人统筹 / Department & Statute Lead** | 统筹拆解、主动派单与月度交接（区别于 Maintainer 代码审查） | Project #1 任务拆解与派单、零代码 1–2 页《致资深法学顾问书面评审简报》 |
 | [`lean-cn-law-pr-review`](lean-cn-law-pr-review/SKILL.md) | **维护者渐进式独立 PR 审查 / Progressive Independent PR Audit** | 只读独立审查；按 diff 仅加载命中的专项清单（`S`/`K`/`E`/`W`/`G` + 独立 `High-Impact`），避免无关长文干扰 | `Independent PR Audit`（`Core` + `Scope` 专项 + 可选 `Micro-RSI`）与 `VERDICT: CONVERGED` / `CHANGES_REQUIRED`（协议见 [`protocol.md`](lean-cn-law-pr-review/protocol.md)） |
 | [`lean-cn-law-governance-rsi`](lean-cn-law-governance-rsi/SKILL.md) | **维护者与负责人共治及 RSI 递归自进化 / Maintainer & Lead Governance & RSI** | 扁平平等共治：任意 Maintainer、负责人及其 Agent 均可运行体检、拍板重要决策并维护决策日志 | `repo_rsi_digest.py` 诊断报告、结构性根治提案、跨 PR 疏通及 [`docs/decisions.md`](../../docs/decisions.md) 提炼与去冗 |
+| [`lean-cn-law-clear-writing`](lean-cn-law-clear-writing/SKILL.md) | **读者意识与清晰写作 / Reader-Aware Clear Writing** | 撰写文档、官网、PR/Issue/Discussion/评论、Skill 或向人类解释进展时自动对齐读者上下文 | 零内部暗语、零隐性前提、重点前置且符合渐进式披露的高可读性文本 |
 
 ### 文档系统与 Skills 的零重复分工（渐进式披露）
 
