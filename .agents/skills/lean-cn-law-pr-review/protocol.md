@@ -11,7 +11,7 @@
 **High-Impact**: REQUIRED
 
 - **Intent**: PASS — <源需求链接 + 可证伪验收条件 + 独立核验结果>
-- **System**: PASS — <反向检索到的直接消费者与兼容性验证结果>
+- **System**: PASS — <仓内耦合模块与文档/Skill同步 + 关联Issue/PR/Discussion/Project及跨仓适配核查>
 - **Safety**: PASS — <独立只读边界、权限/隐私/归档与宪法底线核查>
 - **E**: PASS — <1–2 句精炼结论与实测证据>
 - **G**: PASS — <1–2 句精炼结论与实测证据>

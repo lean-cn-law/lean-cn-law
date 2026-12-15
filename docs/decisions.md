@@ -9,7 +9,7 @@
 
 - **主导/共识**：跨模型架构评审与维护共识（Gemini 4 Neon × GPT-6.3 Astra，取代 2026-12-11 固定三轨审查条款）
 - **决定**：
-  1. **渐进式按需 PR 审查（V2）**：废除固定三轨全量核查，升级为 **`Core（Intent / System / Safety）+ 5 个正交按需专项（S 法律语义 / K Lean 内核 / E 工程数据与 CI / W 对外出版与双语 / G 治理与 Agent 协作）+ 独立 High-Impact 附加治理 + 可选 Micro-RSI`**。审查入口（`.agents/skills/lean-cn-law-pr-review/SKILL.md`）保持短小，**只打开本次 diff 实际命中的专项清单**，避免无关长文稀释 Agent 注意力；`Intent` 须核验可证伪验收条件，`System` 须反向检索直接消费者，证据不足时使用 `UNVERIFIED`（阻止收敛且不可被他人 PASS 覆盖）。
+  1. **渐进式按需 PR 审查（V2）**：废除固定三轨全量核查，升级为 **`Core（Intent / System / Safety）+ 5 个正交按需专项（S 法律语义 / K Lean 内核 / E 工程数据与 CI / W 对外出版与双语 / G 治理与 Agent 协作）+ 独立 High-Impact 附加治理 + 可选 Micro-RSI`**。审查入口（`.agents/skills/lean-cn-law-pr-review/SKILL.md`）保持短小，**只打开本次 diff 实际命中的专项清单**，避免无关长文稀释 Agent 注意力；`Intent` 须核验可证伪验收条件，`System` 强制核查“仓内耦合模块及文档/Skill 同步、关联 Issue/PR/Discussion/Project 社区对象联动、多仓库兼容适配”三层对齐，证据不足时使用 `UNVERIFIED`（阻止收敛且不可被他人 PASS 覆盖）。
   2. **机器解析协议同步升级（V1+V2 兼容）**：同步升级 `scripts/repo_rsi_digest.py` 以严格解析 `Independent PR Audit v2`（`Scope` 严格匹配、`High-Impact` 外层联动 `is_high_impact_infra_path()` 并在文件抓取截断时保留 `High-impact audit unknown` 状态），同时向后兼容历史 V1 评论并修复 V1 额外可见阻塞行被误判收敛的缺陷；移除 `.github/PULL_REQUEST_TEMPLATE.md` 中作者代填的审查结论占位块。
   3. **文档与 Skills 四层零重复分工（SSOT）**：`AGENTS.md`/`GOVERNANCE.md` 只承载恒久准则与紧凑任务路由表；代码/测试承载可执行门禁；`docs/` 承载架构参考与人类概览（精简双语 `maintainer-playbook.md` 第二节，不再与 Skill 重复抄写审查清单）；`.agents/skills/` 承载 Agent 执行流程并按需拆分子文档（`contributor-feedback-loop.md` 集中维护正反馈细则，其他技能仅留单行触发指针）。
 - **理由 / 适用范围**：适应高并发、细分工仓库现状，防止“改文档被迫审法条、改协议漏改解析器”的系统割裂，并严格控制 Agent 上下文负载。适用于 `.agents/skills/`、`scripts/repo_rsi_digest.py`、`.github/PULL_REQUEST_TEMPLATE.md`、`AGENTS.md`、`GOVERNANCE.md` 与 `docs/{,en/}maintainer-playbook.md`。
