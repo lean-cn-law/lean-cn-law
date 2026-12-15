@@ -34,7 +34,7 @@
 
 第 38 条第一款要求委托人与受益人同意。委托人死亡时，该条本身没有规定同意代行或替代机制；
 第 40 条只在受托人职责终止后启动，第 49 条第一款的法院裁定路径限于第 20 至 23 条权利，
-第 52 条则明确信托不因委托人死亡而终止。模型据此区分“辞任未获准”“职责未终止”与
+第 52 条则明确信托不因委托人死亡、受托人死亡或丧失民事行为能力、依法解散、被依法撤销或被宣告破产，以及受托人辞任而终止，但本法或信托文件另有规定的除外。模型据此区分“辞任未获准”“职责未终止”与
 “新受托人选任尚未启动”。
 
 公益信托的辞任适用第 38 条第一款后句“本法另有规定”，本模块不作一般化建模。
@@ -61,10 +61,10 @@
 | 第 38 条第一款，拒绝同意 | `refusal_blocks`：任一方拒绝同意时，辞任被阻断。 |
 | 第 38 条第一款，同意未定 | `unknown_consent_undetermined`：委托人同意未核定且受益人未拒绝时，不能确认辞任获准。 |
 | 第 38 条第二款，职责存续 | `duties_continue_unless_allowed`：辞任未获准时，状态只能是阻断或未定，不能确认辞任生效。 |
-| 第 52 条，信托存续 | `trust_continues_on_settlor_death`：没有相反规定时，委托人死亡不终止信托。 |
+| 第 52 条，信托存续 | `trust_continues_after_listed_event`：七类法定列举事件中的任一类发生时，没有相反规定信托均继续存在；`trust_continues_on_settlor_death` 给出委托人死亡分支；`trust_continuity_contrary_provision` 证明相反规定排除本条保护。 |
 | 第 38、40 条，补位前提 | `no_successor_by_blocked_resignation`：辞任被阻断时，不能以辞任为由启动第 40 条的新受托人选任。 |
-| 第 40 条第一款，顺位 | `successor_document`、`successor_settlor`、`successor_beneficiary`、`successor_guardian`：信托文件、委托人、受益人、监护人依次选任。 |
-| 第 40 条第一款，无路径 | `successor_none`：四条路径均不能确定时，第 40 条本身不产生新受托人。 |
+| 第 40 条第一款，顺位 | `successor_document`、`successor_settlor`、`successor_beneficiary`、`successor_guardian`：信托文件、委托人、受益人依次选任；仅受益人无/限制民事行为能力时才由监护人代行选任。 |
+| 第 40 条第一款，无路径与能力边界 | `successor_full_capacity_no_guardian`：具有完全民事行为能力的受益人未完成选任时，不得落入监护人兜底；`successor_incapacitated_no_guardian`：无/限制民事行为能力受益人无监护人选任时无新受托人；`successor_none`：无路径产生新受托人。 |
 | 第 49 条第一款，权利范围 | `art49_not_resignation_consent`：第 49 条没有把第 38 条的辞任同意纳入法院裁定范围。 |
 | 第 38 条第一款，修法对照 | `approval_resolves_death`：受益人同意加法院或有权机关批准可以消除委托人死亡造成的同意主体缺位；该规则不是现行法明文。 |
 

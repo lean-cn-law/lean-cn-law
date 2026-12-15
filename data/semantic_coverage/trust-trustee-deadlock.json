@@ -67,6 +67,18 @@
   },
   {
     "law_id": "cn_03_016",
+    "article": "40",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.successor_full_capacity_no_guardian"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "40",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.successor_incapacitated_no_guardian"
+  },
+  {
+    "law_id": "cn_03_016",
     "article": "49",
     "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
     "theorem": "CnLaw.Semantics.TrusteeDeadlock.art49_not_resignation_consent"
@@ -76,5 +88,17 @@
     "article": "52",
     "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
     "theorem": "CnLaw.Semantics.TrusteeDeadlock.trust_continues_on_settlor_death"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "52",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.trust_continues_after_listed_event"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "52",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.trust_continuity_contrary_provision"
   }
 ]
