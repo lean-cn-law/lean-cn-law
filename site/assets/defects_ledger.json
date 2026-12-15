@@ -11,35 +11,35 @@
     }
   },
   "summary": {
-    "total_deduplicated": 726,
+    "total_deduplicated": 728,
     "confirmed_total": 16,
     "confirmed_by_taxonomy": {
       "legislativeDefect": 4,
       "interpretiveGap": 7,
       "constructiveLeave": 5
     },
-    "candidate_to_review_total": 710,
-    "candidate_with_lean_proof": 500,
+    "candidate_to_review_total": 712,
+    "candidate_with_lean_proof": 502,
     "candidate_doctrinal_only": 210,
-    "total_with_lean_proof": 516,
+    "total_with_lean_proof": 518,
     "review_progress_pct": 2.2,
     "raw_channel_counts": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 36,
       "national_static_300": 137,
-      "deep_semantics_exposed": 37,
+      "deep_semantics_exposed": 39,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
-    "raw_total_before_dedup": 800,
+    "raw_total_before_dedup": 802,
     "deduplicated_merged_count": 74,
     "channel_dedup_presence": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 32,
       "national_static_300": 134,
-      "deep_semantics_exposed": 31,
+      "deep_semantics_exposed": 33,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
@@ -49,8 +49,8 @@
     "admin_regs_z3_proved_raw": 95,
     "ji_static_proved_raw": 71,
     "ji_static_mechanical_raw": 9,
-    "deep_semantics_exposed_scanned": 37,
-    "deep_semantics_exposed_new_unique": 10
+    "deep_semantics_exposed_scanned": 39,
+    "deep_semantics_exposed_new_unique": 12
   },
   "by_department": [
     {
@@ -107,10 +107,10 @@
       "slug": "economic",
       "issue_number": 445,
       "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
-      "total": 161,
+      "total": 163,
       "confirmed": 2,
-      "candidate_to_review": 159,
-      "candidate_with_lean_proof": 114,
+      "candidate_to_review": 161,
+      "candidate_with_lean_proof": 116,
       "candidate_doctrinal_only": 45
     },
     {
@@ -11706,6 +11706,96 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E4%BB%B7%E6%A0%BC%E8%BF%9D%E6%B3%95%E8%A1%8C%E4%B8%BA%E8%A1%8C%E6%94%BF%E5%A4%84%E7%BD%9A%E8%A7%84%E5%AE%9A%E3%80%8B%EF%BC%882010-12-04%EF%BC%89%E7%AC%AC10%E6%9D%A1%E7%AC%AC1%E6%AC%BE%20%28e6e76e826902%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/AdminRegsZ3Discoveries.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:37d7309839f5",
+      "primary_id": "37d7309839f5",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "企业国有资产法",
+      "articles": [
+        25,
+        184
+      ],
+      "citation_zh": "《企业国有资产法》第25条、第184条",
+      "department": "经济法",
+      "department_en": "Economic Law",
+      "topic_class": "threshold_or_boundary_gap",
+      "topic_label_zh": "临界点真空或边界重叠",
+      "topic_label_en": "Threshold Gap or Overlap",
+      "priority": "high",
+      "title_zh": "第 25 条绝对禁任、三值同意门禁与 2023《公司法》第 184 条同业兼职董事会决议分歧定理（interpretiveGap）： 1. 董高兼任监事无论何种同意主体均…",
+      "summary_zh": "第 25 条绝对禁任、三值同意门禁与 2023《公司法》第 184 条同业兼职董事会决议分歧定理（interpretiveGap）： 1. 董高兼任监事无论何种同意主体均恒为 .strictlyProhibitedNoWaiver；同意待核返回 .pendingFact；第 76 条金融特别法优先分流； 2. 非同业兼职在国资控股/参股公司、董事长兼经理在国资参股公司诚实返回 .notRestrictedByArt25； 3. 2023《公司法》第 184 条施行前或对非公司制国独企业返回 none；对国有独资公司认可 .investorAgency（依第 172 条行使股东会职权）；对国资控股/参股公司施行后若已履行报告义务且按章程经董事会决议同意，第 184 条返回 some .established，而 2008《企业国有资产法》第 25 条第 1 款字面仍要求“股东会、股东大会同意”，构成精确 DisagreeOn 跨法张力；若未报告则第 184 条亦返回 some .negated。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "同级人民政府批准 > 履行出资人职责的机构决定 > 企业负责人集体讨论/董事会/股东会",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/Economic/StateOwnedAssets/GovernanceAndTransactions.lean",
+      "lean_files": [
+        "CnLaw/Semantics/Economic/StateOwnedAssets/GovernanceAndTransactions.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.StateOwnedAssets.art25_concurrent_office_and_company_art184_split"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "37d7309839f5"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E4%BC%81%E4%B8%9A%E5%9B%BD%E6%9C%89%E8%B5%84%E4%BA%A7%E6%B3%95%E3%80%8B%E7%AC%AC25%E6%9D%A1%E3%80%81%E7%AC%AC184%E6%9D%A1%20%2837d7309839f5%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Economic/StateOwnedAssets/GovernanceAndTransactions.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:4a12b4dcd13d",
+      "primary_id": "4a12b4dcd13d",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "企业国有资产法",
+      "articles": [
+        31,
+        172
+      ],
+      "citation_zh": "《企业国有资产法》第31条、第172条",
+      "department": "经济法",
+      "department_en": "Economic Law",
+      "topic_class": "procedure_or_limitation_clash",
+      "topic_label_zh": "程序期限或救济衔接冲突",
+      "topic_label_en": "Procedural / Limitation Clash",
+      "priority": "high",
+      "title_zh": "核心跨法冲突定理 1（国有独资公司不可授权事项三时期演进与 2024 发行债券跨法冲突，crossStatuteMismatch / interpretiveGap）： …",
+      "summary_zh": "核心跨法冲突定理 1（国有独资公司不可授权事项三时期演进与 2024 发行债券跨法冲突，crossStatuteMismatch / interpretiveGap）： 1. 在 [2018-10-26, 2024-07-01) 期间，2008《企业国有资产法》第 31 条与 2018《公司法》第 66 条在 bondIssuance 上一致不可授权、在重要国独 bankruptcyFiling 上亦不可授权，但在 profitDistribution 与非重要国独 bankruptcyFiling 上存在旧法错位； 2. 自 2024-07-01 起，2023《公司法》第 172 条补齐了 profitDistribution 与全部国独 bankruptcyFiling（实现收敛），却删去了 bondIssuance，使其变为可授权董事会，与未修订的 2008《企业国有资产法》第 31 条构成精确 CnLaw.Interpretation.DisagreeOn 跨法冲突（同属全国人大常委会制定，新法 vs 旧特别法适用张力对应《立法法》第 105 条）； 3. 第 37 条五类重大事项强制听取工会与职工意见，第 39 条严格排除国有资本参股公司改制，第 32 条尊重章程/法规保留项。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "同级人民政府批准 > 履行出资人职责的机构决定 > 企业负责人集体讨论/董事会/股东会",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/Economic/StateOwnedAssets/GovernanceAndTransactions.lean",
+      "lean_files": [
+        "CnLaw/Semantics/Economic/StateOwnedAssets/GovernanceAndTransactions.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.StateOwnedAssets.soe_art31_vs_company_art172_bond_issuance_clash_and_guards"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "4a12b4dcd13d"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/445",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E4%BC%81%E4%B8%9A%E5%9B%BD%E6%9C%89%E8%B5%84%E4%BA%A7%E6%B3%95%E3%80%8B%E7%AC%AC31%E6%9D%A1%E3%80%81%E7%AC%AC172%E6%9D%A1%20%284a12b4dcd13d%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Economic/StateOwnedAssets/GovernanceAndTransactions.lean"
     },
     {
       "id": "national_semantic_300:67aa3ef83c7d",
