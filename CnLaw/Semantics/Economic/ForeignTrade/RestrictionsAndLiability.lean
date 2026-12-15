@@ -15,8 +15,8 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 
 ## 共用计量口径与模型边界
 - 金额统一以整数分（`Nat`）计量，50万元 = `50000000` 分，“以上”“以下”均含本数。
-- 期限以整数月（`Nat`）计量（1年计12个月，3年计36个月，5年计60个月），不替代公历按日折算或起算日顺延。
-- 外部事实与法律适用状态采用三值 `FactStatus`（`established` / `negated` / `undetermined`），未查明事实或上位规范是否另有规定一律保持未决，不静默推定成立或否定。
+- 拟定禁业期限以整数月（`Nat`）计量（1年计12个月，3年计36个月，5年计60个月），不替代公历按日折算或起算日顺延。
+- 外部事实与法律适用状态采用三值 `FactStatus`（`established` / `negated` / `undetermined`），未查明的输入保持未定，合取中已知否定优先。
 - 第72条（自由进出口技术合同备案登记罚款）已有既成模型 `CnLaw.Semantics.FixedFine.TradeFiling`（PR #1771），本模块不重复建模，仅在覆盖登记分片中补登记并在双语映射中交叉说明。
 - 不判断刑事犯罪构成、具体行政裁量基准、单笔业务管辖分工或第80条军事/两用物项及文化产品特别法具体内容。
 -/
@@ -139,7 +139,7 @@ theorem art71_fineCap_edges :
     art71FineCapModel.expected 50000001 = false := by
   decide
 
-/-- 第71条情节严重时，主管部门可择一或并予采取的两项资格类措施。 -/
+/-- 第71条情节严重时，明列的两项资格类措施，能否并处待复核。 -/
 @[legal_model, legal_action] inductive StateTradingSeriousMeasure where
   | refuseApplicationThreeYears
   | revokeOtherAuthorization
@@ -172,49 +172,49 @@ theorem art71_fineCap_edges :
      | .refuseApplicationThreeYears => [.takeMeasure]
      | .revokeOtherAuthorization => [.revoke]⟩
 
-/-- 第71条情节严重措施的适用前提校验。`elapsedMonths` 为自行政处罚决定生效之日起经过的整月数（三年内即 `≤ 36` 个月）。
-注意：第71条仅写“自行政处罚决定生效之日起三年内”，未包含刑事处罚判决起算点；
-且“三年内”是否同时限定“撤销已给予其从事其他国营贸易管理货物进出口的授权”存在文义范围待核之处，此处仅对不受理申请施加 `≤ 36` 个月上限。 -/
+/-- 审查日减去外部核定的三年届满日（天）。生效前提另验，届满当日计入，未核定时保留未定。 -/
+@[legal_auxiliary "把可选整数日差与零的比较转为三值事实，届满日由外部核定"] private def nonpositiveDayOffset : Option Int → FactStatus
+  | none => .undetermined
+  | some d => FactStatus.ofBool (decide (d ≤ 0))
+
+/-- 第71条仅以行政处罚决定生效为起点。两读法均限制不受理，另以 limitRevocation 指明是否也限制撤销。 -/
 @[legal_model] def art71SeriousMeasureAllowed
     (breach serious adminPenaltyEffective : FactStatus)
-    (elapsedMonths : Nat) (measure : StateTradingSeriousMeasure) : FactStatus :=
-  match measure with
-  | .refuseApplicationThreeYears =>
-      FactStatus.all [breach, serious, adminPenaltyEffective, FactStatus.ofBool (decide (elapsedMonths ≤ 36))]
-  | .revokeOtherAuthorization =>
-      FactStatus.all [breach, serious, adminPenaltyEffective]
+    (daysFromExpiry : Option Int) (limitRevocation : Bool) (measure : StateTradingSeriousMeasure) : FactStatus :=
+  match measure, limitRevocation with
+  | .revokeOtherAuthorization, false => FactStatus.all [breach, serious, adminPenaltyEffective]
+  | _, _ => FactStatus.all [breach, serious, adminPenaltyEffective, nonpositiveDayOffset daysFromExpiry]
 
 @[legal_model] def art71SeriousMeasureModel :
-    LegalModel (FactStatus → FactStatus → FactStatus → Nat → StateTradingSeriousMeasure → FactStatus) :=
+    LegalModel (FactStatus → FactStatus → FactStatus → Option Int → Bool → StateTradingSeriousMeasure → FactStatus) :=
   ⟨{ source := art71
      methods := [.literal, .systematic]
      conclusion := "情节严重且行政处罚决定已生效时，可在三年内不受理申请，或撤销其他国营贸易授权。"
      scopeNote := "条文未规定刑事判决作为本条起算点；“三年内”是否同时约束撤销其他授权保留待法学复核。"
      supporting := [⟨art13p1, .relatedProvision, "第13条第1款国营贸易违法构成与但书例外。"⟩]
-     assumptions := ["三年期限按整月计量为36个月，含第36个月端点，不含公历日历闰年折算。"]
-     externalFacts := ["违法事实、情节严重认定、行政处罚决定是否生效及距生效日经过的月数。"] },
+     assumptions := ["含核定届满当日。limitRevocation 为假时仅限制不受理，为真时也限制撤销。"]
+     externalFacts := ["违法事实、情节严重认定、截至审查日行政处罚决定是否生效及审查日与相应三年届满日的日差。"] },
    art71SeriousMeasureAllowed⟩
 
-theorem art71_seriousMeasure_iff (b s e : FactStatus) (m : Nat) :
-    (art71SeriousMeasureModel.expected b s e m .refuseApplicationThreeYears = .established ↔
-      b = .established ∧ s = .established ∧ e = .established ∧ m ≤ 36) ∧
-    (art71SeriousMeasureModel.expected b s e m .revokeOtherAuthorization = .established ↔
-      b = .established ∧ s = .established ∧ e = .established) := by
-  constructor
-  · change FactStatus.all [b, s, e, FactStatus.ofBool (decide (m ≤ 36))] = .established ↔ _
-    rw [FactStatus.all_eq_established_iff]
-    simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]
-    by_cases hm : m ≤ 36
-    · simp [hm, FactStatus.ofBool]
-    · simp [hm, FactStatus.ofBool]
-  · change FactStatus.all [b, s, e] = .established ↔ _
-    rw [FactStatus.all_eq_established_iff]
-    simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]
+@[legal_auxiliary "可选整数日差非正的三值比较成立条件"] private theorem nonpositiveDayOffset_iff (d : Option Int) :
+    nonpositiveDayOffset d = .established ↔ ∃ n : Int, d = some n ∧ n ≤ 0 := by
+  cases d with
+  | none => simp [nonpositiveDayOffset]
+  | some n => by_cases h : n ≤ 0 <;> simp [nonpositiveDayOffset, FactStatus.ofBool, h]
 
-theorem art71_seriousMeasure_months_boundary :
-    art71SeriousMeasureModel.expected .established .established .established 36 .refuseApplicationThreeYears = .established ∧
-    art71SeriousMeasureModel.expected .established .established .established 37 .refuseApplicationThreeYears = .negated := by
-  decide
+theorem art71_seriousMeasure_iff (b s e : FactStatus) (d : Option Int) (limit : Bool) :
+    (art71SeriousMeasureModel.expected b s e d limit .refuseApplicationThreeYears = .established ↔
+      b = .established ∧ s = .established ∧ e = .established ∧ (∃ n : Int, d = some n ∧ n ≤ 0)) ∧
+    (art71SeriousMeasureModel.expected b s e d limit .revokeOtherAuthorization = .established ↔
+      b = .established ∧ s = .established ∧ e = .established ∧
+        (limit = false ∨ ∃ n : Int, d = some n ∧ n ≤ 0)) := by
+  cases limit <;> simp [art71SeriousMeasureModel, art71SeriousMeasureAllowed,
+    FactStatus.all_eq_established_iff, nonpositiveDayOffset_iff]
+
+theorem art71_seriousMeasure_day_boundary (limit : Bool) :
+    art71SeriousMeasureModel.expected .established .established .established (some 0) limit .refuseApplicationThreeYears = .established ∧
+    art71SeriousMeasureModel.expected .established .established .established (some 1) limit .refuseApplicationThreeYears = .negated := by
+  cases limit <;> decide
 
 /-! ## 第三节：第40条第1、2款 — 涉外反制/管控措施与反规避协助禁令 -/
 
@@ -728,36 +728,40 @@ theorem art76_prohibition_iff (a adm crim : FactStatus) (m : Nat) :
   · simp [hm, FactStatus.ofBool]
   · simp [hm, FactStatus.ofBool]
 
-/-- 第73条第3款前段：自第73条第1、2款行政处罚决定生效或刑事处罚判决生效之日起，可在3年内（≤36个月）不受理进出口配额或许可证申请。 -/
+/-- 第73条第3款前段：自第73条第1、2款行政处罚决定生效或刑事处罚判决生效之日起，可在三年内不受理进出口配额或许可证申请。 -/
 @[legal_model] def art73QuotaRefusalAllowed
     (applicable adminPenaltyEffective criminalJudgmentEffective : FactStatus)
-    (elapsedMonths : Nat) : FactStatus :=
+    (daysFromExpiry : Option Int) : FactStatus :=
   FactStatus.all
     [applicable, adminPenaltyEffective.or criminalJudgmentEffective,
-     FactStatus.ofBool (decide (elapsedMonths ≤ 36))]
+     nonpositiveDayOffset daysFromExpiry]
 
 @[legal_model] def art73QuotaRefusalModel :
-    LegalModel (FactStatus → FactStatus → FactStatus → Nat → FactStatus) :=
+    LegalModel (FactStatus → FactStatus → FactStatus → Option Int → FactStatus) :=
   ⟨{ source := art73p3
      methods := [.literal]
      conclusion := "自第73条前两款行政处罚决定生效之日或刑事处罚判决生效之日起三年内，可不受理违法行为人提出的进出口配额或许可证申请。"
      scopeNote := "此项措施为“不受理申请”，不同于后段的“禁止从事有关货物或者技术进出口活动”，本身不直接触发第77条金融结售汇阻断。"
-     assumptions := ["三年窗口按整月计量为36个月，含第36个月端点。"]
-     externalFacts := ["本法适用、第73条前两款行政处罚决定或刑事判决是否生效、距生效日经过的月数。"] },
+     assumptions := ["含核定的三年届满当日。"]
+     externalFacts := ["本法适用、第73条前两款行政处罚决定或刑事判决是否生效、审查日与相应三年届满日的日差。"] },
    art73QuotaRefusalAllowed⟩
 
-theorem art73_quota_refusal_iff (a adm crim : FactStatus) (m : Nat) :
-    art73QuotaRefusalModel.expected a adm crim m = .established ↔
-      a = .established ∧ (adm = .established ∨ crim = .established) ∧ m ≤ 36 := by
-  change FactStatus.all [a, adm.or crim, FactStatus.ofBool (decide (m ≤ 36))] = .established ↔ _
+theorem art73_quota_refusal_iff (a adm crim : FactStatus) (d : Option Int) :
+    art73QuotaRefusalModel.expected a adm crim d = .established ↔
+      a = .established ∧ (adm = .established ∨ crim = .established) ∧ ∃ n : Int, d = some n ∧ n ≤ 0 := by
+  change FactStatus.all [a, adm.or crim, nonpositiveDayOffset d] = .established ↔ _
   rw [FactStatus.all_eq_established_iff]
-  simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]
+  simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq, nonpositiveDayOffset_iff]
   have hor : adm.or crim = .established ↔ adm = .established ∨ crim = .established := by
     cases adm <;> cases crim <;> decide
   rw [hor]
-  by_cases hm : m ≤ 36
-  · simp [hm, FactStatus.ofBool]
-  · simp [hm, FactStatus.ofBool]
+
+theorem art73_quota_refusal_day_boundary :
+    art73QuotaRefusalModel.expected .established .established .negated (some 0) = .established ∧
+    art73QuotaRefusalModel.expected .established .established .negated (some 1) = .negated ∧
+    art73QuotaRefusalModel.expected .established .negated .established (some 0) = .established ∧
+    art73QuotaRefusalModel.expected .established .negated .established (some 1) = .negated := by
+  decide
 
 /-! ## 第五节：第77条 — 海关与金融联合执行阻断 -/
 
@@ -924,6 +928,26 @@ example :
     jointEnforcementBlock .established .art40p1 .prohibit .established .established = .established ∧
     jointEnforcementBlock .established .art40p1 .restrict .established .established = .negated ∧
     jointEnforcementBlock .established .art71 .prohibit .established .established = .negated := by
+  decide
+
+-- 5. 同一逾期事实下，撤销授权的两种读法结论相反。
+theorem art71_revocation_divergence (n : Int) (h : 0 < n) :
+    art71SeriousMeasureModel.expected .established .established .established (some n) false .revokeOtherAuthorization = .established ∧
+    art71SeriousMeasureModel.expected .established .established .established (some n) true .revokeOtherAuthorization = .negated := by
+  constructor
+  · rfl
+  · change FactStatus.all [.established, .established, .established, nonpositiveDayOffset (some n)] = .negated
+    rw [nonpositiveDayOffset, decide_eq_false (Int.not_le.mpr h)]
+    rfl
+
+-- 6. 三年又十天、届满日未核定与合取中已知否定优先。
+example :
+    art71SeriousMeasureAllowed .established .established .established (some 10) false .refuseApplicationThreeYears = .negated ∧
+    art73QuotaRefusalAllowed .established .negated .established (some 10) = .negated ∧
+    art71SeriousMeasureAllowed .established .established .established none true .revokeOtherAuthorization = .undetermined ∧
+    art71SeriousMeasureAllowed .established .established .established none false .refuseApplicationThreeYears = .undetermined ∧
+    art73QuotaRefusalAllowed .established .established .negated none = .undetermined ∧
+    art73QuotaRefusalAllowed .negated .undetermined .undetermined none = .negated := by
   decide
 
 end CnLaw.Semantics.Economic.ForeignTrade

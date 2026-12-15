@@ -69,7 +69,13 @@
     "law_id": "cn_05_020",
     "article": "71",
     "module": "CnLaw.Semantics.Economic.ForeignTrade.RestrictionsAndLiability",
-    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.art71_seriousMeasure_months_boundary"
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.art71_seriousMeasure_day_boundary"
+  },
+  {
+    "law_id": "cn_05_020",
+    "article": "71",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.RestrictionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.art71_revocation_divergence"
   },
   {
     "law_id": "cn_05_020",
@@ -124,6 +130,12 @@
     "article": "73",
     "module": "CnLaw.Semantics.Economic.ForeignTrade.RestrictionsAndLiability",
     "theorem": "CnLaw.Semantics.Economic.ForeignTrade.art73_quota_refusal_iff"
+  },
+  {
+    "law_id": "cn_05_020",
+    "article": "73",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.RestrictionsAndLiability",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.art73_quota_refusal_day_boundary"
   },
   {
     "law_id": "cn_05_020",
