@@ -10,7 +10,8 @@ from unittest.mock import patch, Mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from verification.syntax_analysis import (digest, validate_analysis, text_accounting,
-                                           model_lock, StanzaBackend, protected_token_ranges)
+                                           model_lock, StanzaBackend, protected_token_ranges,
+                                           name_evidence, semantic_facet_links)
 
 
 def analysis(text, pieces):
@@ -205,6 +206,128 @@ class IndependentSyntaxSourceTest(unittest.TestCase):
         self.assertEqual(row['status'],'analyzed')
         self.assertEqual(row['textAccounting']['mappedCharacters'],0)
         self.assertEqual(len(row['unresolvedMappingLocations']),1)
+
+
+    def test_name_resolution_requires_values_edition_and_actual_dependency(self):
+        # Synthetic names intentionally share spelling but identify different objects.
+        source=dict(registration='registered',law='fixture',edition='v1',article=1,suffix=0,paragraph='1',quotation='alpha acts')
+        registry=dict(source,kind='name_registry',declaration='Fixture.names',target='Fixture.identity',
+                      nameKind='organization',domain='OrgId',entries=[dict(term='alpha',values=['identity1'])])
+        model=dict(source,directModel=True,declaration='Fixture.rule',meaningReferences=['Fixture.identity'],
+                   mappedText=[dict(mapping='Fixture.map',domain='OrgId',entries=[dict(term='alpha',values=['identity1'])])])
+        key=('fixture','v1',1,0); units={'1':'alpha acts'}
+        def uses(rows): return name_evidence(rows,key,units)['uses']
+        self.assertEqual(uses([registry,model])[0]['status'],'traceable')
+        for changed in (dict(registry,edition='v2'),dict(registry,quotation='missing'),
+                        dict(registry,target='Unrelated.identity'),
+                        dict(registry,entries=[dict(term='alpha',values=['identity2'])])):
+            with self.subTest(changed=changed):
+                self.assertEqual(uses([changed,model])[0]['status'],'unresolved')
+        homonym=dict(registry,entries=registry['entries']+[dict(term='alpha',values=['identity2'])])
+        self.assertEqual(uses([homonym,model])[0]['status'],'ambiguous')
+        remote=dict(registry,declaration='Remote.names',article=2)
+        self.assertEqual(uses([registry,remote,model])[0]['status'],'unresolved')
+        self.assertEqual(uses([registry,dict(model,quotation='acts')])[0]['status'],'unresolved')
+        alternate=dict(registry,declaration='Other.words',nameKind='nominal',domain='OrgId',
+                       entries=[dict(term='alpha',values=['identity2'])])
+        nominal=dict(registry,nameKind='nominal')
+        self.assertEqual(uses([nominal,alternate,model])[0]['status'],'ambiguous')
+        self.assertEqual(uses([dict(registry,registration='pending'),model])[0]['status'],'unresolved')
+        self.assertEqual(uses([registry,dict(model,registration='pending')])[0]['status'],'unresolved')
+        unknown=dict(registry);unknown.pop('registration')
+        self.assertEqual(uses([unknown,model])[0]['status'],'unresolved')
+        no_dependency=dict(model,meaningReferences=[])
+        self.assertEqual(uses([registry,no_dependency])[0]['status'],'unresolved')
+        absent=name_evidence([model],key,units)
+        self.assertEqual(absent['uses'][0]['status'],'unresolved')
+        self.assertEqual(absent['semanticVerdict'],'notEvaluated')
+        absent_name=dict(registry,quotation='acts',entries=[dict(term='alpha',values=['identity1'])])
+        self.assertEqual(uses([absent_name,model])[0]['status'],'unresolved')
+        overlapping=dict(registry,quotation='aa')
+        self.assertEqual(name_evidence([overlapping,model],key,{'1':'aaa'})['definitions'][0]['sourceStatus'],'unresolved')
+        other=dict(registry,declaration='Other.names',target='Other.identity')
+        ambiguous=dict(model,meaningReferences=['Fixture.identity','Other.identity'])
+        self.assertEqual(uses([registry,other,ambiguous])[0]['status'],'ambiguous')
+
+    def test_unused_alias_cannot_silently_absorb_an_explicit_action(self):
+        source=dict(registration='registered',law='fixture',edition='v1',article=1,suffix=0,paragraph='1',quotation='body elects alpha')
+        registry=dict(source,kind='name_registry',declaration='Fixture.names',target='Fixture.namesModel',
+                      entries=[dict(term='alpha',values=['office']),dict(term='body elects alpha',values=['office'])])
+        action=dict(source,directModel=True,declaration='Fixture.action',mappedText=[dict(
+                    mapping='Fixture.actions',semanticRole='action',entries=[dict(term='body elects',values=['elect'])])])
+        key=('fixture','v1',1,0);units={'1':'body elects alpha'}
+        report=name_evidence([registry,action],key,units)
+        self.assertEqual([d['status'] for d in report['definitions']],['requiresNameReview','roleCollision'])
+        # No consumer uses the broad alias: the definition itself is examined.
+        self.assertEqual(report['definitions'][1]['roleCollisions'][0]['model'],'Fixture.action')
+        no_evidence=name_evidence([dict(registry,quotation='missing'),action],key,units)
+        self.assertFalse(any(d['roleCollisions'] for d in no_evidence['definitions']))
+        # An internal verb in the canonical name cannot alone prove abuse.
+        canonical=dict(registry,entries=[dict(term='elects alpha',values=['office'])])
+        self.assertEqual(name_evidence([canonical,action],key,units)['definitions'][0]['status'],'requiresNameReview')
+
+    def test_same_words_at_separate_source_occurrences_do_not_collide(self):
+        source=dict(registration='registered',law='fixture',edition='v1',article=1,suffix=0,paragraph='1')
+        registry=dict(source,kind='name_registry',declaration='Fixture.names',target='Fixture.model',
+                      quotation='named acts alpha',entries=[dict(term='alpha',values=['office']),
+                      dict(term='acts alpha',values=['office'])])
+        action=dict(source,directModel=True,declaration='Fixture.action',quotation='body acts alpha',
+                    mappedText=[dict(mapping='Fixture.map',semanticRole='action',
+                    entries=[dict(term='acts alpha',values=['act'])])])
+        report=name_evidence([registry,action],('fixture','v1',1,0),
+                             {'1':'body acts alpha; named acts alpha'})
+        self.assertFalse(any(d['roleCollisions'] for d in report['definitions']))
+
+    def test_nominal_sequences_preserve_values_and_multiplicity(self):
+        from verification.syntax_analysis import _name_sequence
+        registry=dict(entries=[dict(term='alpha',values=['a']),dict(term='beta',values=['b'])],joiners=['+','/'])
+        for text in ('alpha+beta','beta/alpha'):
+            self.assertTrue(_name_sequence(dict(term=text,values=['a','b']),registry))
+        for text in ('alpha+alpha','alpha','alpha acts beta','alpha+beta+'):
+            self.assertFalse(_name_sequence(dict(term=text,values=['a','b']),registry))
+        self.assertFalse(_name_sequence(dict(term='alpha+beta',values=['a','b']),dict(registry,joiners=[])))
+        self.assertFalse(_name_sequence(dict(term='alpha+beta',values=['a']),registry))
+
+    def test_modifier_word_mapping_does_not_prove_result_consumption(self):
+        source=dict(law='fixture',edition='v1',article=1,suffix=0)
+        reading=dict(source='pinned',conclusion='A qualified action',externalFacts=['owner'])
+        facet=dict(source,directModel=True,declaration='Fixture.qualifier',semanticShape='modifierRule',interpretation=reading)
+        rule=dict(source,directModel=True,declaration='Fixture.rule',semanticShape='judgment',interpretation=reading,
+                  meaningReferences=['Fixture.qualifier'])
+        key=('fixture','v1',1,0)
+        self.assertEqual(semantic_facet_links([facet,rule],key)[0]['status'],'dependencyPresentFlowUnverified')
+        # Actual input mutations: dropped qualifier and hard-coded result both lose the dependency.
+        for mutation in (dict(rule,meaningReferences=[]),dict(rule,meaningReferences=['FactStatus.established'])):
+            self.assertEqual(semantic_facet_links([facet,mutation],key)[0]['status'],'unassociatedFacetRequiresReview')
+            self.assertEqual(semantic_facet_links([facet,mutation],key,baseline_bindings=[facet,rule])[0]['status'],'lostFacetDependency')
+        # Same article with a genuinely distinct interpretation is not automatically the same rule.
+        unrelated=dict(rule,interpretation=dict(reading,conclusion='A different aspect'))
+        self.assertEqual(semantic_facet_links([facet,unrelated],key),[])
+        self.assertEqual(semantic_facet_links([dict(facet,edition='v2'),rule],key),[])
+
+
+class CompiledModifierMutationTest(unittest.TestCase):
+    def test_real_qualifier_model_rejects_both_constant_mutations(self):
+        """Actual 2018 model, not an independent reconstruction of its answer."""
+        import subprocess
+        root = pathlib.Path(__file__).resolve().parents[2]
+        module = 'CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture'
+        subprocess.run(['lake','build',module],cwd=root,check=True,capture_output=True,text=True)
+        original = root.joinpath(*module.split('.')).with_suffix('.lean').read_text(encoding='utf-8')
+        body = ('  CnLaw.Semantics.Shared.ActionManners.qualify (some autonomousManagementRule.expected) .manage .autonomous\n'
+                '    ((cultureFieldAuthority area kind field localScope).and actualRole) facts')
+        self.assertEqual(original.count(body),1,'Update the audited mutation when this actual model changes')
+        with tempfile.TemporaryDirectory() as tmp:
+            source = pathlib.Path(tmp)/'Mutation.lean'
+            source.write_text(original,encoding='utf-8')
+            positive = subprocess.run(['lake','env','lean',str(source)],cwd=root,capture_output=True,text=True)
+            self.assertEqual(positive.returncode,0,positive.stdout+positive.stderr)
+            for constant in ('.established','.undetermined'):
+                source.write_text(original.replace(body,'  '+constant),encoding='utf-8')
+                result = subprocess.run(['lake','env','lean',str(source)],cwd=root,capture_output=True,text=True)
+                self.assertNotEqual(result.returncode,0,'A constant model must fail the original regressions')
+                self.assertIn('error:',result.stdout)
+                self.assertNotIn('unknown',result.stdout+result.stderr)
 
 
 if __name__=='__main__':unittest.main()

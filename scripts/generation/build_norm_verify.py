@@ -305,7 +305,7 @@ def discover_bindings(registrations: dict, all_models: bool = False,
     print(f"NormVerify discovery: {len(bindings)} binding(s), {len(declarations)} declared legal source(s) in "
           f"{len(marked)} module(s); {len(set(model_modules) - marked)} consulted model/import candidates unclassified "
           "(informational, not a coverage denominator).")
-    return bindings + [r for r in records if r["kind"] in {"edition_family", "historical_projection"}]
+    return bindings + [r for r in records if r["kind"] in {"edition_family", "historical_projection", "name_registry"}]
 
 
 def load_national_index() -> list[dict]:
@@ -751,6 +751,8 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
     reviewed = {regression_key(c) for c in json.loads(REQUIRED_REGRESSIONS.read_text(encoding="utf-8"))}
     seen: dict[tuple, list[set[str]]] = {}
     for b in bindings:
+        if b.get("kind") == "name_registry":
+            continue  # compiled lexical metadata, never a standalone Norm comparison
         if b.get("kind") == "historical_projection":
             for i, claim in enumerate(b["sources"]):
                 if (claim["registration"] != "registered" or type(claim["article"]) is not int
@@ -1421,7 +1423,7 @@ def syntax_source_report(bindings, sources, backend, selected_modules=None):
     legal role or a full-article semantic verdict here.
     """
     from verification.check_semantics_conformance import complete_source_articles
-    from verification.syntax_analysis import text_accounting
+    from verification.syntax_analysis import text_accounting, name_evidence, semantic_facet_links
     selected = set(selected_modules or [b.get('module') for b in bindings])
     mappings = text_mapping_inventory(bindings)
     keys = {tuple(b[k] for k in ('law', 'edition', 'article', 'suffix'))
@@ -1477,6 +1479,8 @@ def syntax_source_report(bindings, sources, backend, selected_modules=None):
             'sourceStart': start, 'sourceEnd': start + len(text),
             'sourceUtf8Start': len(raw[:start].encode()), 'sourceUtf8End': len(raw[:start+len(text)].encode()),
             'unresolvedMappingLocations': unresolved, 'analysis': analysis,
+            'nameEvidence': name_evidence(bindings, key, units),
+            'semanticFacetLinks': semantic_facet_links(bindings, key),
             'textAccounting': text_accounting(analysis, text, spans, expected_mode='unconstrained')})
     pending = [{'declaration': b['declaration'], 'status': 'registrationPending',
                 'semanticVerdict': 'notEvaluated'} for b in bindings

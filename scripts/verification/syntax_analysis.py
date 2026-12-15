@@ -313,6 +313,196 @@ class StanzaBackend:
         return result
 
 
+def _name_sequence(entry, registry, *, require_source=False):
+    """All complete parses constrained by the actual typed mapped multiset.
+
+    Finite input length and strictly nonempty names/joiners ensure termination.
+    Keeping multiplicity prevents a duplicate office replacing a missing one.
+    This is mention composition; joiners do not determine legal AND/OR.
+    """
+    from collections import Counter
+    from functools import lru_cache
+    text = entry['term']
+    expected = tuple(sorted(Counter(entry['values']).items()))
+    names = [(n['term'], tuple(sorted(Counter(n['values']).items())))
+             for n in registry.get('entries', []) if n['term'] and n['values']
+             and (not require_source or n['term'] in registry.get('quotation', ''))]
+    joiners = [j for j in registry.get('joiners', []) if j]
+
+    @lru_cache(None)
+    def parse(offset, remaining):
+        left = Counter(dict(remaining))
+        for name, meanings in names:
+            used = Counter(dict(meanings))
+            if not text.startswith(name, offset) or used - left:
+                continue
+            rest = tuple(sorted((left - used).items()))
+            end = offset + len(name)
+            if end == len(text) and not rest:
+                return True
+            if rest and any(text.startswith(j, end) and parse(end + len(j), rest) for j in joiners):
+                return True
+        return False
+    return bool(text and expected and parse(0, expected))
+
+
+def _name_readings(text, registry):
+    """At most two different source-supported readings, before expected values.
+
+    The second distinct reading suffices to require review. Never choose a name
+    interpretation because it agrees with the mapping being tested.
+    """
+    from collections import Counter
+    from functools import lru_cache
+    names = [n for n in registry.get('entries', []) if n['term'] and n['values']
+             and n['term'] in registry.get('quotation', '')]
+    joiners = [j for j in registry.get('joiners', []) if j]
+
+    @lru_cache(None)
+    def parse(offset):
+        readings = set()
+        for name in names:
+            if not text.startswith(name['term'], offset):
+                continue
+            end = offset + len(name['term'])
+            tails = [()] if end == len(text) else [tail for j in joiners
+                     if text.startswith(j, end) for tail in parse(end + len(j))]
+            for tail in tails:
+                readings.add(tuple(sorted((Counter(name['values']) + Counter(dict(tail))).items())))
+                if len(readings) >= 2:
+                    return tuple(sorted(readings))
+        return tuple(sorted(readings))
+    return parse(0) if text else ()
+
+
+def name_evidence(bindings, key, units):
+    """Resolve declared name uses through compiled values and actual dependencies.
+
+    `units` must come from the independently pinned source producer. A spelling
+    or POS match alone never establishes identity or authorization. Resolved
+    here means traceable name use, not a legally approved name definition.
+    """
+    def anchor(row):
+        return tuple(row.get(k) for k in ('law', 'edition', 'article', 'suffix'))
+
+    def source_present(row):
+        if row.get('registration') != 'registered':
+            return False
+        text = units.get(str(row.get('paragraph')))
+        quote = row.get('quotation')
+        return bool(text and quote and text.find(quote) >= 0 and text.find(quote) == text.rfind(quote))
+
+    def occurrence(row, term):
+        if not source_present(row) or not term:
+            return None
+        quote = row['quotation']
+        start = quote.find(term)
+        if start < 0 or start != quote.rfind(term):
+            return None
+        offset = units[str(row['paragraph'])].find(quote) + start
+        return offset, offset + len(term)
+
+    registries = [b for b in bindings if b.get('kind') == 'name_registry']
+    local = [b for b in bindings if b.get('directModel') and anchor(b) == tuple(key)]
+    actions = [(b, e) for b in local if source_present(b)
+               for mapping in b.get('mappedText', []) if mapping.get('semanticRole') == 'action'
+               for e in mapping.get('entries', [])]
+    definitions, uses = [], []
+    for registry in registries:
+        if anchor(registry) != tuple(key):
+            continue
+        for entry in registry.get('entries', []):
+            term, values = entry['term'], entry['values']
+            shorter = [e['term'] for e in registry['entries']
+                       if e['values'] == values and e['term'] != term and e['term'] in term]
+            collisions = []
+            for model, action in actions:
+                # An alias that newly absorbs an explicitly modeled operative
+                # phrase conflicts with that role assignment. Internal verbs
+                # in a canonical name do not by themselves constitute a finding.
+                phrase = action['term']
+                name_span = occurrence(registry, term)
+                action_span = occurrence(model, phrase)
+                if (shorter and phrase and phrase in term and name_span and action_span
+                        and model.get('paragraph') == registry.get('paragraph')
+                        and name_span[0] <= action_span[0] < action_span[1] <= name_span[1]
+                        and any(phrase not in short for short in shorter)):
+                    collisions.append({'model': model['declaration'], 'phrase': phrase,
+                                       'paragraphStart': action_span[0], 'paragraphEnd': action_span[1]})
+            definitions.append({'registry': registry['declaration'], 'term': term,
+                'values': values, 'sourceStatus': 'matched' if source_present(registry) and term in registry.get('quotation', '') else 'unresolved',
+                'status': 'roleCollision' if collisions else 'requiresNameReview',
+                'roleCollisions': collisions})
+    for model in local:
+        references = set(model.get('meaningReferences', []))
+        for mapping in model.get('mappedText', []):
+            for entry in mapping.get('entries', []):
+                candidates, ambiguous_candidates, candidate_readings = [], set(), {}
+                for registry in registries:
+                    if registry.get('law') != model.get('law') or registry.get('edition') != model.get('edition'):
+                        continue
+                    # Generic OrgId domains alone cannot identify an institution.
+                    linked = registry['target'] in references
+                    typed = (registry.get('nameKind') == 'nominal'
+                             and mapping.get('domain') == registry.get('domain'))
+                    if not (linked or typed):
+                        continue
+                    # Parse only the compiled vocabulary's finite name grammar.
+                    # No longest-match decision or law-specific joiner table.
+                    # The actual typed mapped values must match with multiplicity.
+                    readings = _name_readings(entry['term'], registry)
+                    if readings:
+                        candidates.append(registry)
+                        candidate_readings[registry['declaration']] = readings
+                        if len(readings) > 1:
+                            ambiguous_candidates.add(registry['declaration'])
+                row = {'model': model['declaration'], 'mapping': mapping['mapping'],
+                       'term': entry['term'], 'values': entry['values'],
+                       'candidates': sorted({r['declaration'] for r in candidates})}
+                # Do not promote a registry from another article to verified
+                # solely because this article's independently pinned text exists.
+                verified = [r for r in candidates if anchor(r) == tuple(key) and source_present(r)]
+                identities = {(r['target'], r['domain']) for r in verified}
+                readings = {reading for r in candidates for reading in candidate_readings[r['declaration']]}
+                declared_matches = bool(verified) and all(_name_sequence(entry, r, require_source=True) for r in verified)
+                row['unverifiedCandidates'] = sorted(r['declaration'] for r in candidates if r not in verified)
+                row['status'] = ('ambiguous' if ambiguous_candidates or len(identities) > 1 or len(readings) > 1 else
+                                 'traceable' if len(identities) == 1 and source_present(model)
+                                 and declared_matches and entry['term'] in model.get('quotation', '') and not row['unverifiedCandidates'] else 'unresolved')
+                uses.append(row)
+    return {'definitions': definitions, 'uses': uses,
+            'semanticVerdict': 'notEvaluated', 'authorizationVerdict': 'notEvaluated'}
+
+
+def semantic_facet_links(bindings, key, *, baseline_bindings=None):
+    """An interpretation's typed qualifier is separate from its word mapping.
+
+    A missing dependency is a review candidate, unless the same model/facet
+    relation was present in an independently supplied baseline. Sharing a
+    Reading alone does not mean every aspect requires every qualifier. A present
+    dependency still does not prove expression result flow.
+    """
+    local = [b for b in bindings if b.get('directModel') and
+             tuple(b.get(k) for k in ('law', 'edition', 'article', 'suffix')) == tuple(key)]
+    facets = [b for b in local if b.get('semanticShape') in ('modifierRule', 'designationRule')]
+    baseline = {(r['model'], r['facet']) for r in semantic_facet_links(baseline_bindings, key)
+                if r['status'] == 'dependencyPresentFlowUnverified'} if baseline_bindings is not None else set()
+    result = []
+    for model in local:
+        if model.get('semanticShape') != 'judgment':
+            continue
+        for facet in facets:
+            if not model.get('interpretation') or model['interpretation'] != facet.get('interpretation'):
+                continue
+            linked = facet['declaration'] in model.get('meaningReferences', [])
+            lost = (model['declaration'], facet['declaration']) in baseline and not linked
+            result.append({'model': model['declaration'], 'facet': facet['declaration'],
+                           'status': ('dependencyPresentFlowUnverified' if linked else
+                                      'lostFacetDependency' if lost else 'unassociatedFacetRequiresReview'),
+                           'semanticVerdict': 'partial' if linked else 'unsupported' if lost else 'notEvaluated'})
+    return result
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--models', type=Path, required=True)

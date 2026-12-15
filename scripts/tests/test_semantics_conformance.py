@@ -22,13 +22,32 @@ class ConformanceTest(unittest.TestCase):
         cls.lean_path = subprocess.check_output(
             ["lake", "env", sys.executable, "-c", "import os; print(os.environ['LEAN_PATH'])"],
             cwd=ROOT, text=True).strip()
+        # Derive the shared import closure from the actual tooling modules.
+        # A new pure shared dependency must not silently break cross-file fixtures.
+        cls.audit_shared_dependencies = set()
+        pending = ["CnLawNormVerify/Conformance.lean", "CnLawNormVerify/Discovery.lean"]
+        seen = set()
+        library = (ROOT / ".lake/build/lib/lean").resolve()
+        while pending:
+            source = pending.pop()
+            if source in seen:
+                continue
+            seen.add(source)
+            output = subprocess.check_output(["lake", "env", "lean", "--deps", source], cwd=ROOT, text=True)
+            for row in output.splitlines():
+                path = Path(row).resolve()
+                if not path.is_relative_to(library):
+                    continue
+                relative = path.relative_to(library)
+                if relative.as_posix().startswith("CnLaw/Semantics/Shared/"):
+                    cls.audit_shared_dependencies.add(relative)
+                    pending.append(relative.with_suffix(".lean").as_posix())
 
-    @staticmethod
-    def install_audit_shared_dependencies(root):
+    @classmethod
+    def install_audit_shared_dependencies(cls, root):
         # Both one-file and cross-file fixtures shadow the Semantics prefix.
         # Keep the audit's pure shared imports available in that isolated tree.
-        for dependency in ("ActionVocabulary", "NominalLanguage"):
-            relative = Path(f"CnLaw/Semantics/Shared/{dependency}.olean")
+        for relative in sorted(cls.audit_shared_dependencies):
             origin = ROOT / ".lake/build/lib/lean" / relative
             target = root / relative
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -99,6 +118,16 @@ end NominalFixture
 """
         good = self.audit(body)
         self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        discovered = self.audit(body.replace('@[legal_model] def words', '@[legal_auxiliary "metadata"] def words'), discover=True)
+        self.assertEqual(discovered.returncode, 0, discovered.stdout + discovered.stderr)
+        rows = [json.loads(line) for line in discovered.stdout.splitlines() if line.startswith('{')]
+        [vocabulary] = [r for r in rows if r.get('kind') == 'name_registry' and r['declaration'].endswith('.words')]
+        self.assertEqual(vocabulary['target'], 'NominalFixture.names')
+        self.assertEqual(vocabulary['entries'][0]['term'], 'alpha')
+        self.assertTrue(vocabulary['sourceTermsPresent'])
+        [rule] = [r for r in rows if r.get('directModel') and r['declaration'] == 'NominalFixture.ruleNames']
+        self.assertIn('NominalFixture.Seat', rule['meaningReferences'])
+        self.assertEqual(rule['interpretation']['source']['article'], 2)
         bad = body.replace('[("alpha",[.alpha]),("beta",[.beta])] }\nend NominalFixture',
                            '[("perform alpha",[.alpha]),("beta regime",[.beta])] }\nend NominalFixture')
         self.assertNotEqual(bad, body)
