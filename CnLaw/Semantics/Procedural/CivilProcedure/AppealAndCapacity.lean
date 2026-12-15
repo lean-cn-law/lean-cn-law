@@ -25,10 +25,12 @@ import CnLaw.Kernel.Organization
 namespace CnLaw.Semantics.CivilProcedure.AppealAndCapacity
 open CnLaw CnLaw.Organization CnLaw.Interpretation
 
+@[legal_auxiliary "纯三值逻辑辅助，不构成独立法律判断"]
 private theorem not_est_iff (a : FactStatus) :
     a.not = .established ↔ a = .negated := by
   cases a <;> decide
 
+@[legal_auxiliary "纯三值逻辑辅助，不构成独立法律判断"]
 private theorem or_est_iff (a b : FactStatus) :
     a.or b = .established ↔ a = .established ∨ b = .established := by
   cases a <;> cases b <;> decide
@@ -418,16 +420,16 @@ theorem degree_change_contrast :
   applies := fun _ => True
   holds := fun f => revocationDutyExtended f = .established
 
-@[legal_model] def withdrawalCandidates :
+@[legal_model] def withdrawalCandidates (_ : Unit) :
     List (Interpretation.Candidate AppealWithdrawalFacts) :=
   [literalWithdrawalCandidate, extensionWithdrawalCandidate]
 
-@[legal_model] def capacityCandidates :
+@[legal_model] def capacityCandidates (_ : Unit) :
     List (Interpretation.Candidate CapacityFacts) :=
   [literal201Candidate, extension201Candidate]
 
 @[legal_model] def withdrawalCandidatesModel :
-    LegalModel (List (Interpretation.Candidate AppealWithdrawalFacts)) :=
+    LegalModel (Unit → List (Interpretation.Candidate AppealWithdrawalFacts)) :=
   ⟨{ source := art180
      methods := [.literal, .systematic]
      supporting := [⟨art178, .relatedProvision, "对第一审裁定的上诉处理一律使用裁定。"⟩]
@@ -437,7 +439,7 @@ theorem degree_change_contrast :
    withdrawalCandidates⟩
 
 @[legal_model] def capacityCandidatesModel :
-    LegalModel (List (Interpretation.Candidate CapacityFacts)) :=
+    LegalModel (Unit → List (Interpretation.Candidate CapacityFacts)) :=
   ⟨{ source := art201
      methods := [.literal, .systematic]
      supporting := [⟨art198p1, .relatedProvision, "第 198 条另规定认定申请主体。"⟩]
@@ -448,17 +450,17 @@ theorem degree_change_contrast :
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem withdrawal_candidates_pending :
-    withdrawalCandidates.all (fun c => c.status = .unverified) = true ∧
+    (withdrawalCandidatesModel.expected ()).all (fun c => c.status = .unverified) = true ∧
     literalWithdrawalCandidate.isCurrent = false ∧
     extensionWithdrawalCandidate.isCurrent = false := by
-  simp [withdrawalCandidates, literalWithdrawalCandidate, extensionWithdrawalCandidate,
+  simp [withdrawalCandidatesModel, withdrawalCandidates, literalWithdrawalCandidate, extensionWithdrawalCandidate,
     Interpretation.Candidate.isCurrent, Interpretation.CandidateStatus.inCurrentRuleSet]
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem capacity_candidates_pending :
-    capacityCandidates.all (fun c => c.status = .unverified) = true ∧
+    (capacityCandidatesModel.expected ()).all (fun c => c.status = .unverified) = true ∧
     literal201Candidate.isCurrent = false ∧ extension201Candidate.isCurrent = false := by
-  simp [capacityCandidates, literal201Candidate, extension201Candidate,
+  simp [capacityCandidatesModel, capacityCandidates, literal201Candidate, extension201Candidate,
     Interpretation.Candidate.isCurrent, Interpretation.CandidateStatus.inCurrentRuleSet]
 
 /-- 在裁定上诉且法院准许的合成场景上，字面节点读法与扩张节点读法相反。
