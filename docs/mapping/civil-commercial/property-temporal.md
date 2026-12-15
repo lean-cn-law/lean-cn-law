@@ -155,7 +155,7 @@
 `inclusiveCandidate` 和 `strictAfterCandidate`，均为 `unverified`。
 两者在 `comparisonDomain` 内使用同一份终审日期已知的
 `RetrialRecord`，只比较第5条排除是否已经成立。
-`commencement_day_disagreement` 复用上表首行的申请再审事实
+`art5_commencement_interpretation_divergence` 复用上表首行的申请再审事实
 证明 `DisagreeOn`。聚合前的单路径分歧不保证改变最终输出，
 因为另一条路径也可能独立满足排除条件。
 
@@ -390,7 +390,15 @@ S1：固定2009-10-02申请再审、无审监决定，2009-09-30终审为排除�
 2009-10-01终审为不触发；通过绑定 `art5Model.expected.1` 再检查同一对照。
 S2：两类再审行为分别在2009-10-01触发排除；通过 `art5Model.expected.2`
 分别检查两个类型化路径。主法日期前提单独检查2020-12-31及2021-01-01。
-原 `commencement_day_disagreement`、`amendment_reset_disagreement`、
+施行当日分歧定理现命名为 `art5_commencement_interpretation_divergence`；
+`amendment_reset_disagreement`、
 `comparison_candidates_not_current` 以及原候选 ID `property-temporal-inclusive`、
 `property-temporal-strict-after`、`property-temporal-reset` 均保留。
 本次不变更法学采纳状态，不将合成测试标作真实案例。
+
+#### 统一候选账本登记
+
+候选 `be3f68113452` 对应第5条第二款的施行当日边界，状态为 `candidate_to_review`。
+原 `commencement_day_disagreement` 更名为
+`art5_commencement_interpretation_divergence`，命题及证明不变，避免被正向 `agree`
+名称过滤误排。重置为2021年生效日的模型仍仅为反事实，不另登记为现行解释分歧。

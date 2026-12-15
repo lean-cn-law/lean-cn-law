@@ -5,7 +5,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 /-!
 # PropertyPrepayment
 
-最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释
+《最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释》
 第3条，法释〔2020〕17号修正，2021-01-01施行。
 
 Source:
@@ -922,8 +922,9 @@ def normalTransition : Segment :=
 def refusalAfterService : Segment :=
   { normalTransition with bar949 := some true }
 
-/-- Actual service and a fee bar give opposite answers to the question
-whether this rule itself establishes a positive refund. -/
+/-- 第3条待复核的解释分歧：有效终止后已服务且收费阻却已确认时，
+文义路径不产生正额返还，体系解释候选返还该段预收额。
+收费请求阻却不等于明文返还请求权，候选仍为 unverified。 -/
 theorem post_refund_witness :
     CnLaw.Interpretation.DisagreeOn
       (fun x => literalPostCandidate.applies x ∧ integratedPostCandidate.applies x)
@@ -935,8 +936,9 @@ theorem post_refund_witness :
     change some 0 = some (Nat.succ n) at h
     cases h
 
-/-- Only the broad reading establishes a positive amount directly.
-The prospective reading leaves the earlier claim open. -/
+/-- 第3条待复核的解释分歧：合同终止前未服务的预收费用，
+广义文义候选给出返还，限于终止后清算的候选保留待核。
+两候选均为 unverified，不将待核输出理解为否定其他返还依据。 -/
 theorem earlier_refund_witness :
     CnLaw.Interpretation.DisagreeOn
       (fun x => literalEarlierCandidate.applies x ∧ prospectiveEarlierCandidate.applies x)

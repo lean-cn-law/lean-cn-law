@@ -4725,50 +4725,6 @@
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/NationalAudit/CivilCommercial.lean"
     },
     {
-      "id": "deep_semantics_exposed:3d1bcdd02569",
-      "primary_id": "3d1bcdd02569",
-      "review_bucket": "candidate_to_review",
-      "taxonomy": null,
-      "law": "民法典",
-      "articles": [
-        278
-      ],
-      "citation_zh": "《民法典》第278条",
-      "department": "民法商法",
-      "department_en": "Civil & Commercial Law",
-      "topic_class": "obligation_or_ambiguity_gap",
-      "topic_label_zh": "权利义务、解释口径或救济空白",
-      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
-      "priority": "high",
-      "title_zh": "《民法典》第278条与物业服务纠纷司法解释第2条：履行既有合法定价条款是否仍需重新共同决定？ 仅讨论提高收费标准、无独立违约或违法事由、其余调价条件满足且未作新共同决定的情形",
-      "summary_zh": "《民法典》第278条与物业服务纠纷司法解释第2条：履行既有合法定价条款是否仍需重新共同决定？ 仅讨论提高收费标准、无独立违约或违法事由、其余调价条件满足且未作新共同决定的情形。 若确认属于履行既有合法条款，严格口径与既有条款口径对是否构成擅自提价结论相反。 此为待复核的解释分歧，不是已确认的法律缺陷。",
-      "summary_en": "",
-      "counterexample_zh": "",
-      "quote": "",
-      "official_url": "",
-      "has_lean_proof": true,
-      "lean_file": "CnLaw/Semantics/CivilCommercial/Contracts/PropertyOvercharge.lean",
-      "lean_files": [
-        "CnLaw/Semantics/CivilCommercial/Contracts/PropertyOvercharge.lean"
-      ],
-      "lean_theorems": [
-        "CnLaw.Semantics.PropertyOvercharge.readings_diverge"
-      ],
-      "source_channels": [
-        "deep_semantics_exposed"
-      ],
-      "source_ids": [
-        {
-          "channel": "deep_semantics_exposed",
-          "id": "3d1bcdd02569"
-        }
-      ],
-      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
-      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
-      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E6%B0%91%E6%B3%95%E5%85%B8%E3%80%8B%E7%AC%AC278%E6%9D%A1%20%283d1bcdd02569%29",
-      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Contracts/PropertyOvercharge.lean"
-    },
-    {
       "id": "deep_semantics_exposed:05721755964e",
       "primary_id": "05721755964e",
       "review_bucket": "candidate_to_review",
@@ -5039,6 +4995,50 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E6%B0%91%E6%B3%95%E5%85%B8%E3%80%8B%E7%AC%AC768%E6%9D%A1%20%288aec866968cd%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/NationalAudit/CivilCommercial.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:719e0f88ce5e",
+      "primary_id": "719e0f88ce5e",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "民法典",
+      "articles": [
+        947
+      ],
+      "citation_zh": "《民法典》第947条",
+      "department": "民法商法",
+      "department_en": "Civil & Commercial Law",
+      "topic_class": "procedure_or_limitation_clash",
+      "topic_label_zh": "程序期限或救济衔接冲突",
+      "topic_label_en": "Procedural / Limitation Clash",
+      "priority": "high",
+      "title_zh": "第947条第二款待复核的解释分歧：物业服务人已于届满前表示不续聘，另约零日且该约定适用时，恰逢届满时点的书面通知是否及时？ Explicit divergence bet…",
+      "summary_zh": "第947条第二款待复核的解释分歧：物业服务人已于届满前表示不续聘，另约零日且该约定适用时，恰逢届满时点的书面通知是否及时？ Explicit divergence between strict-before-expiry and agreed-period endpoint readings. Applicability of the zero-day agreement remains external.",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/CivilCommercial/Contracts/PropertyRenewal.lean",
+      "lean_files": [
+        "CnLaw/Semantics/CivilCommercial/Contracts/PropertyRenewal.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.PropertyRenewal.art947_endpoint_interpretation_difference"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "719e0f88ce5e"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E6%B0%91%E6%B3%95%E5%85%B8%E3%80%8B%E7%AC%AC947%E6%9D%A1%20%28719e0f88ce5e%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Contracts/PropertyRenewal.lean"
     },
     {
       "id": "national_semantic_300:b250192e1269",

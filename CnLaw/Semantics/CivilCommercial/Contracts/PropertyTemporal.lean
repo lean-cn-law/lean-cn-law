@@ -6,6 +6,8 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 # PropertyTemporal
 
 SPC Interpretation on Property Service Disputes, Article 5.
+《最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释》第5条，
+2020-12-23修正，2021-01-01施行；本条保留2009-10-01原施行界限。
 
 Sources:
 * Original interpretation: 法释〔2009〕8号, former Article 13.
@@ -601,7 +603,11 @@ def resetCandidate : Candidate RetrialRecord :=
     "Counterfactual substitution of the amendment date for original commencement"
     (.custom "cutoff substitution") .counterfactual amendmentResetDiagnostic
 
-theorem commencement_day_disagreement :
+/-- 第5条第二款待复核的解释分歧：施行前已经终审、恰于2009-10-01申请再审时，
+含施行当日与严格晚于当日的口径对排除是否触发结论不同。
+两候选均为 unverified，仅登记语言边界，不认定现实裁判存在分歧；
+不将修正文本2021-01-01生效日重置为本条排除界限。 -/
+theorem art5_commencement_interpretation_divergence :
     DisagreeOn comparisonDomain inclusiveCandidate.holds strictAfterCandidate.holds := by
   refine ⟨⟨.known 20090930, .known 20091001, .absent⟩, ⟨_, rfl⟩,
     Or.inl ⟨strict_after_counterexamples.1, ?_⟩⟩

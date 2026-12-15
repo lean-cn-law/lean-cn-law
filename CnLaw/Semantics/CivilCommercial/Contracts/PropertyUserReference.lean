@@ -5,7 +5,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 /-!
 # PropertyUserReference
 
-最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释
+《最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释》
 第4条，2020-12-23修正，2021-01-01施行。
 
 Source:
@@ -507,9 +507,11 @@ theorem s2_missing_violation_evidence :
         .unknown := by
   decide
 
-/-- A concrete disagreement in a common temporal scope.
-It is not a finding of an authoritative legal contradiction. -/
-theorem interpretation_disagrees :
+/-- 第4条待复核的解释分歧：适用版本及其他事实相同，物业使用人仅违反合同、
+未违反其他列明依据时，择一与累积口径对参照资格的结论不同。
+两候选均为 unverified；资格成立不等于法院已选择参照，更不等于实体责任成立。
+A concrete disagreement in a common temporal scope, not an authoritative legal contradiction. -/
+theorem art4_interpretation_divergence :
     CnLaw.Interpretation.DisagreeOn
       (fun c : CaseFacts => c.versionApplicable = .yes)
       (interpretationCandidate .inclusive).holds

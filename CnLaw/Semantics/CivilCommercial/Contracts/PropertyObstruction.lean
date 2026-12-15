@@ -6,7 +6,7 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 /-!
 # PropertyObstruction
 
-最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释
+《最高人民法院关于审理物业服务纠纷案件适用法律若干问题的解释》
 第1条（2020-12-23修正，2021-01-01施行）。
 
 法源：
@@ -651,8 +651,10 @@ def preventiveCandidate :
     holds := fun f =>
       support .preventive f stopClaim = .yes }
 
-/-- 两种候选解释在共同适用域内存在具体分歧。 -/
-theorem art1_stop_interpretation_disagreement :
+/-- 第1条待复核的解释分歧：已发生实际妨碍、行为现已停止但有具体再发危险时，
+严格持续行为口径与预防性救济口径对停止侵害请求的支持结论不同。
+两候选均为 unverified，不据此认定现行裁判冲突或立法瑕疵。 -/
+theorem art1_stop_interpretation_divergence :
     CnLaw.Interpretation.DisagreeOn
       (fun f : Facts => gate f = .yes)
       strictCandidate.holds

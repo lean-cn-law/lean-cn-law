@@ -216,7 +216,7 @@ No legislativeDefect is asserted.
 - `art1_remedy_evidence_missing`
 - `art1_remove_policy_invariant`
 - `art1_restore_policy_invariant`
-- `art1_stop_interpretation_disagreement`
+- `art1_stop_interpretation_divergence`
 - `art1_candidates_not_current`
 
 ### 4. Consistency with Civil Code Article 942
@@ -490,3 +490,11 @@ unchanged. An additional regression for arbitrary `StopPolicy` changes only one
 request to unknown or its correspondence to no, leaving the other at yes.
 These are synthetic comparisons, not adjudicated facts; the case-evidence
 boundary in section 5 is unchanged.
+
+#### Unified candidate ledger registration
+
+Candidate `eeb35f90e5d2` records the Article 1 cessation-remedy divergence as
+`candidate_to_review`, without a final taxonomy. The theorem was renamed from
+`art1_stop_interpretation_disagreement` to `art1_stop_interpretation_divergence`,
+with its statement and proof unchanged, to avoid the scanner's positive `agree`
+name filter. An explicitly delimited primary title prevents Civil Code misattribution.

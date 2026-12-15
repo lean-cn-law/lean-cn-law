@@ -189,7 +189,7 @@ S1-D保持妨碍事实不变，仅改变合同违反事实，
 - `art1_remedy_evidence_missing`
 - `art1_remove_policy_invariant`
 - `art1_restore_policy_invariant`
-- `art1_stop_interpretation_disagreement`
+- `art1_stop_interpretation_divergence`
 - `art1_candidates_not_current`
 
 ### 4. 主法第942条跨条一致性
@@ -409,3 +409,10 @@ v3 将原两个同型、均直接引用 `support` 的请求绑定统一到既有
 `art1_remove_iff`、`art1_restore_iff`，除绑定调用改为对应标签外，前提及结论条件不变。
 另有对任意 `StopPolicy` 的回归：单改一项请求为 unknown 或对应性为 no，另一项仍为 yes。
 上述均为合成对照而非真实判例，不改变第5节的案例证据边界。
+
+#### 统一候选账本登记
+
+候选 `eeb35f90e5d2` 对应第1条停止侵害解释分歧，状态为 `candidate_to_review`，
+不作三类规范现象的最终定性。分歧定理由 `art1_stop_interpretation_disagreement`
+更名为 `art1_stop_interpretation_divergence`，命题及证明不变，避免被扫描器的
+正向 `agree` 名称过滤误排；法源标题明确加书名号，避免误归入配套民法典。

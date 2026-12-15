@@ -176,7 +176,7 @@ Legal review queue. In `CnLaw.Kernel.Interpretation`, both
 `inclusiveCandidate` and `strictAfterCandidate` are `unverified`.
 They compare only affirmative exclusion under Article 5 using
 the same `RetrialRecord` with known finality in `comparisonDomain`.
-`commencement_day_disagreement` proves `DisagreeOn` using the
+`art5_commencement_interpretation_divergence` proves `DisagreeOn` using the
 first application scenario above. A difference on one route need
 not affect the combined result if the other route independently
 establishes exclusion.
@@ -446,8 +446,17 @@ S1: with application on 2009-10-02 and no supervisory decision, finality on
 contrast is checked through `art5Model.expected.1`. S2: each retrial action on
 2009-10-01 triggers exclusion, checked separately through the typed routes of
 `art5Model.expected.2`. The separate main-law premise is checked for 2020-12-31
-and 2021-01-01. The original `commencement_day_disagreement`,
+and 2021-01-01. The commencement-day theorem is now named
+`art5_commencement_interpretation_divergence`; its statement and proof,
 `amendment_reset_disagreement`, `comparison_candidates_not_current` and candidate
 IDs `property-temporal-inclusive`, `property-temporal-strict-after`,
 `property-temporal-reset` are retained. This revision changes no legal adoption
 status and does not present synthetic tests as actual judgments.
+
+#### Unified candidate ledger registration
+
+Candidate `be3f68113452` records the Article 5(2) commencement-day boundary as
+`candidate_to_review`. `commencement_day_disagreement` was renamed to
+`art5_commencement_interpretation_divergence`, with its statement and proof unchanged,
+to avoid the positive `agree` name filter. Resetting the cutoff to the 2021 amendment
+date remains counterfactual, not another current-law interpretive divergence.

@@ -411,3 +411,11 @@ established interval boundaries. Regressions exercise the actual bound values fo
 6000 fen of unserved advance, zero advance, non-termination, the 4000+6000-fen
 partition and one-fen total mismatch, and lawful transition versus the fee bar.
 All original synthetic fixtures, theorems and disagreement proofs remain intact.
+
+#### Unified candidate ledger registration
+
+Candidate `13633492a6cb` groups the Article 3 post-termination served-advance and
+earlier-unserved-scope questions, linked to `post_refund_witness` and
+`earlier_refund_witness`. Source comments change no statements, proofs or candidate
+status. `candidate_to_review` is not a confirmed legislative defect. The supporting
+Civil Code Article 949 fee bar is not mislabelled as Article 949 of this interpretation.

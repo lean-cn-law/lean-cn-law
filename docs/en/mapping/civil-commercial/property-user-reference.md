@@ -129,7 +129,7 @@ of Article 1.
 Both candidates are recorded as `unverified`.
 Neither is presented as settled judicial doctrine.
 
-`interpretation_disagrees` establishes a concrete difference
+`art4_interpretation_divergence` establishes a concrete difference
 within a common temporal scope using a contract-only violation.
 
 This is an interpretive question for legal review,
@@ -282,7 +282,7 @@ causation and established dual violation.
 | `s2_single_violation_switches` | Single violations and absence of violations |
 | `s2_each_norm_source` | Distinct sources of normative violations |
 | `s2_missing_violation_evidence` | Interaction of missing and established evidence |
-| `interpretation_disagrees` | Concrete interpretive disagreement |
+| `art4_interpretation_divergence` | Concrete interpretive disagreement |
 | `candidates_not_current` | Neither unverified candidate is a confirmed current interpretation. |
 | `mapped_user_roles_iff` | Universal equivalence of the three listed users and the actual positive role gate |
 | `owner_comparator_excluded` | Separate owner mapping, outside the reference user gate |
@@ -369,3 +369,11 @@ legal relationships.
 No direct published sample was identified that establishes
 all relevant Article 4 facts concerning property-user status,
 violation, causation and the actual reference decision.
+
+### Unified candidate ledger registration
+
+Candidate `bd34e9bf26c0` records the alternative-versus-cumulative Article 4 eligibility
+readings as `candidate_to_review`. `interpretation_disagrees` was renamed to
+`art4_interpretation_divergence`, with its statement and proof unchanged, to avoid
+the positive `agree` name filter. Judicial discretion to apply by reference remains;
+the candidate establishes neither automatic liability nor a confirmed legislative defect.

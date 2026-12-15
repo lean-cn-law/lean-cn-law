@@ -122,7 +122,7 @@
 两种候选均登记为 `unverified`，
 不作为已经确认的现行裁判口径。
 
-`interpretation_disagrees` 证明二者在共同时间适用域内
+`art4_interpretation_divergence` 证明二者在共同时间适用域内
 能够对合同单独违反给出不同结果。
 
 该差异是待复核的解释问题，
@@ -258,7 +258,7 @@
 | `s2_single_violation_switches` | 单独违反和全部无违反的对照 |
 | `s2_each_norm_source` | 法律、法规和管理规约来源区分 |
 | `s2_missing_violation_evidence` | 缺证与已经成立事实的交叉影响 |
-| `interpretation_disagrees` | 两种候选解释的具体分歧见证 |
+| `art4_interpretation_divergence` | 两种候选解释的具体分歧见证 |
 | `candidates_not_current` | 两种未核验候选均不属于已确认的现行解释。 |
 | `mapped_user_roles_iff` | 三类明列用户集合与实际主体门槛的全称等价 |
 | `owner_comparator_excluded` | 业主单独映射且不进入参照用户门槛 |
@@ -331,3 +331,10 @@
 
 未发现能够直接验证第4条所列三类物业使用人、
 违反行为、纠纷因果及实际参照决定的完整公开样本。
+
+### 统一候选账本登记
+
+候选 `bd34e9bf26c0` 对应第4条参照资格的择一与累积口径，状态为 `candidate_to_review`。
+原 `interpretation_disagrees` 更名为 `art4_interpretation_divergence`，
+命题及证明不变，避免被正向 `agree` 名称过滤误排。保留“可以参照”的法院判断，
+不把资格分歧登记为必然承担实体责任或已确认立法瑕疵。
