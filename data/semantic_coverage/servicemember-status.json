@@ -109,6 +109,12 @@
   },
   {
     "law_id": "cn_04_075",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.ServicememberStatus.ServicememberStatus",
+    "theorem": "CnLaw.Semantics.ServicememberStatus.art61_priority_independent_of_infringement_and_suit"
+  },
+  {
+    "law_id": "cn_04_075",
     "article": "62",
     "module": "CnLaw.Semantics.Administrative.ServicememberStatus.ServicememberStatus",
     "theorem": "CnLaw.Semantics.ServicememberStatus.art62_public_interest_suit_iff"
@@ -148,6 +154,12 @@
     "article": "69",
     "module": "CnLaw.Semantics.Administrative.ServicememberStatus.ServicememberStatus",
     "theorem": "CnLaw.Semantics.ServicememberStatus.art2_art69_non_active_negated"
+  },
+  {
+    "law_id": "cn_04_075",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.ServicememberStatus.ServicememberStatus",
+    "theorem": "CnLaw.Semantics.ServicememberStatus.art2_art69_missing_rank_undetermined"
   },
   {
     "law_id": "cn_04_075",

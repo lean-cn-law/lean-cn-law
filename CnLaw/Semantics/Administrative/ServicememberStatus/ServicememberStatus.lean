@@ -82,7 +82,7 @@ example : inForceOn 20210731 = false ∧ inForceOn 20210801 = true := by decide
 
 /-- 依第 2 条与第 69 条判定人员是否属于本法“军人”或“适用本法”的现役人员范围。
 非现役（含已依法退出现役，依第 44 条适用退役军人保障法律法规）返回 `.negated`；
-序列、类别或服现役状态任一未核定则保留 `.undetermined`。 -/
+未否定现役且序列、类别或服现役状态任一未核定则保留 `.undetermined`。 -/
 @[legal_model] def coveredActivePersonnel
     (branch : Option ArmedForceBranch)
     (rank : Option RankCategory)
@@ -183,6 +183,14 @@ theorem art2_art69_non_active_negated (b : Option ArmedForceBranch) (r : Option 
   | some b' => cases b' <;> cases r with
     | none => decide
     | some r' => cases r' <;> decide
+
+/-- 第 2、69 条：缺少职级时，除已确认非现役外，主体资格保持待定。 -/
+theorem art2_art69_missing_rank_undetermined (b : Option ArmedForceBranch)
+    (active : FactStatus) (h : active ≠ .negated) :
+    coveredActivePersonnel b none active = .undetermined := by
+  cases b with
+  | none => cases active <;> first | contradiction | decide
+  | some branch => cases branch <;> cases active <;> first | contradiction | decide
 
 /-- 第 44 条退役分流充要定理：依法退出现役的军人转致适用退役军人保障法律法规，当且仅当依法退出现役事实已查明。 -/
 theorem art44_discharged_routed_to_veterans_law_iff (discharged : FactStatus) :
@@ -389,10 +397,10 @@ theorem art34p1_supply_system_iff_conscript (r : RankCategory) :
     (dueToWorkNeed leaveUntaken leaveIncomplete : FactStatus) : FactStatus :=
   FactStatus.and dueToWorkNeed (FactStatus.or leaveUntaken leaveIncomplete)
 
-/-- 第 38 条第 2 款：军人配偶前往部队探亲期间，所在单位因探亲假辞退、解聘或解除劳动关系是否被法定禁止。 -/
+/-- 第 38 条第 2 款：军人配偶已依法享受探亲假，所在单位因该假在假期内或返岗后辞退、解聘或解除劳动关系是否被法定禁止。 -/
 @[legal_model] def spouseVisitDismissalProhibited
-    (spouseVisitingOnLeave terminatedForVisitLeave : FactStatus) : FactStatus :=
-  FactStatus.all [spouseVisitingOnLeave, terminatedForVisitLeave]
+    (spouseTookLawfulVisitLeave terminatedForVisitLeave : FactStatus) : FactStatus :=
+  FactStatus.all [spouseTookLawfulVisitLeave, terminatedForVisitLeave]
 
 /-- 第 38 条第 2 款：探亲路费由军人所在部队保障的亲属范围（仅限配偶、未成年子女、不能独立生活的成年子女，不含父母）。 -/
 @[legal_model] def visitTravelExpenseRelativeEligible : RelativeKind → Bool
@@ -426,7 +434,7 @@ theorem art34p1_supply_system_iff_conscript (r : RankCategory) :
      conclusion := "第 38 条第 1 款以“确因工作需要”且“未休假或未休满假”作为经济补偿触发前提；第 2 款禁止用人单位因配偶探亲假辞退/解聘/解除劳动关系，并将部队探亲路费保障限定于符合规定条件的配偶、未成年子女和不能独立生活的成年子女。"
      scopeNote := "不包含因个人原因放弃休假或用人单位依《劳动合同法》其他法定事由解除劳动合同的情形。"
      supporting := [⟨sourceArt38p2, .relatedProvision, "第 38 条第 2 款规定配偶探亲假劳动保护与部队探亲路费保障主体。"⟩]
-     externalFacts := ["未休假或未休满假是否确因工作需要、是否因探亲假被解除劳动关系、亲属是否符合探亲路费规定条件。"] },
+     externalFacts := ["未休假或未休满假是否确因工作需要、配偶是否已依法享受探亲假、解除是否因该假所致、亲属是否符合探亲路费规定条件。"] },
    (unusedLeaveCompensationEligible, spouseVisitDismissalProhibited, visitTravelExpenseCovered)⟩
 
 /-- 第 38 条第 1 款经济补偿充要定理：触发未休假经济补偿，当且仅当确因工作需要且（未休假或未休满假）。 -/
@@ -435,11 +443,11 @@ theorem art38p1_compensation_iff (work untaken incomplete : FactStatus) :
       work = .established ∧ (untaken = .established ∨ incomplete = .established) := by
   cases work <;> cases untaken <;> cases incomplete <;> decide
 
-/-- 第 38 条第 2 款配偶探亲假劳动保护充要定理：用人单位辞退、解聘或解除劳动关系被法定禁止，当且仅当配偶处于探亲假期且系因享受探亲假期而被解除。 -/
-theorem art38p2_spouse_visit_dismissal_prohibited_iff (visiting forLeave : FactStatus) :
-    spouseVisitDismissalProhibited visiting forLeave = .established ↔
-      visiting = .established ∧ forLeave = .established := by
-  cases visiting <;> cases forLeave <;> decide
+/-- 第 38 条第 2 款配偶探亲假劳动保护充要定理：用人单位辞退、解聘或解除劳动关系被法定禁止，当且仅当配偶已依法享受探亲假且系因享受探亲假期而被解除。 -/
+theorem art38p2_spouse_visit_dismissal_prohibited_iff (tookLeave forLeave : FactStatus) :
+    spouseVisitDismissalProhibited tookLeave forLeave = .established ↔
+      tookLeave = .established ∧ forLeave = .established := by
+  cases tookLeave <;> cases forLeave <;> decide
 
 /-- 第 38 条第 2 款 vs 第 68 条第 1 款主体差异定理：父母（扶养人）属于第 68 条第 1 款军人家属，但不在第 38 条第 2 款部队探亲路费明列主体范围内。 -/
 theorem art38p2_parent_excluded_from_visit_travel_expense (cond : FactStatus) :
@@ -572,6 +580,7 @@ theorem art42p1_parent_follow_child_hukou_iff (rel : RelativeKind) (cond : FactS
 /-- 第 48 条烈士褒扬金专属定理：享受烈士褒扬金且颁发烈士证书，当且仅当被评定为烈士；三类均享受抚恤金和其他待遇。 -/
 theorem art48_martyr_commendation_exclusive (c : DeathPensionCategory) :
     ((deathPensionFor c).martyrCommendationGrant = true ↔ c = .martyr) ∧
+    ((deathPensionFor c).martyrCertificate = true ↔ c = .martyr) ∧
     (deathPensionFor c).pensionAndOtherBenefits = true := by
   cases c <;> decide
 
@@ -922,7 +931,7 @@ theorem art57p2_three_track_split (s : PreferentialSubject) (acc : FactStatus) :
   priorityLegalAidAndJudicialRelief : FactStatus
   deriving DecidableEq, Repr
 
-/-- 第 60、61 条：军人、军人家属和三类遗属合法权益受侵害时的司法优先与法律援助/司法救助判定。 -/
+/-- 第 60、61 条：第 60 条诉讼待遇与第 61 条维权困难优先待遇分别判定。 -/
 @[legal_model] def art60Art61RightsRemedy
     (subj : PreferentialSubject)
     (rightsInfringed lawsuitFiled difficultyDefending : FactStatus) : RightsRemedySpec :=
@@ -930,7 +939,7 @@ theorem art57p2_three_track_split (s : PreferentialSubject) (acc : FactStatus) :
   let suitTriggered := FactStatus.all [rightsInfringed, lawsuitFiled]
   { courtPriorityHandling := suitTriggered
     procuratorateMaySupportSuit := suitTriggered
-    priorityLegalAidAndJudicialRelief := FactStatus.all [rightsInfringed, difficultyDefending] }
+    priorityLegalAidAndJudicialRelief := difficultyDefending }
 
 /-- 第 62 条：人民检察院提起民事/行政公益诉讼的三重合取实质要件。 -/
 @[legal_model] def art62PublicInterestSuitEligible
@@ -987,7 +996,7 @@ theorem art57p2_three_track_split (s : PreferentialSubject) (acc : FactStatus) :
      scopeNote := "仅刻画各项救济与责任的法定触发要件及民行刑独立性，不替代《民事诉讼法》《行政诉讼法》《治安管理处罚法》《刑法》的具体程序与量罚。"
      supporting := [
        ⟨sourceArt60p1, .relatedProvision, "第 60 条规定申诉控告、法院优先立案审理执行与检察院支持起诉。"⟩,
-       ⟨sourceArt61p1, .relatedProvision, "第 61 条规定优先提供法律援助与司法救助。"⟩,
+       ⟨sourceArt61p1, .relatedProvision, "第 61 条以维权遇到困难为优先条件，依法提供援助、救助的其他条件另行核定。"⟩,
        ⟨sourceArt66p1, .relatedProvision, "第 66 条规定骗取荣誉、待遇、抚恤优待的取消与行政处罚。"⟩,
        ⟨sourceArt67p1, .relatedProvision, "第 67 条第 1 款规定侵害军人合法权益造成损害的民事责任。"⟩,
        ⟨sourceArt67p2, .relatedProvision, "第 67 条第 2 款规定治安管理处罚与刑事责任。"⟩]
@@ -1021,12 +1030,18 @@ theorem art60_court_priority_and_procuratorate_iff
       inf = .established ∧ suit = .established) := by
   cases s <;> cases inf <;> cases suit <;> cases diff <;> decide
 
-/-- 第 61 条优先法律援助与司法救助触发充要定理：维权遇困难且权益受侵害时触发优先提供法律援助与司法救助。 -/
+/-- 第 61 条优先法律援助与司法救助触发充要定理：仅以维权遇到困难为优先条件。 -/
 theorem art61_legal_aid_and_judicial_relief_iff
     (s : PreferentialSubject) (inf suit diff : FactStatus) :
     (art60Art61RightsRemedy s inf suit diff).priorityLegalAidAndJudicialRelief = .established ↔
-      inf = .established ∧ diff = .established := by
-  cases s <;> cases inf <;> cases suit <;> cases diff <;> decide
+      diff = .established := by
+  rfl
+
+/-- 第 61 条的优先条件保留维权困难的三值状态，与侵害认定和起诉状态无关。 -/
+theorem art61_priority_independent_of_infringement_and_suit
+    (s : PreferentialSubject) (inf suit diff : FactStatus) :
+    (art60Art61RightsRemedy s inf suit diff).priorityLegalAidAndJudicialRelief = diff := by
+  rfl
 
 /-- 第 66 条骗取取消与处罚充要定理：存在冒领或欺诈伪造骗取行为且已查明时，触发取消与行政处罚前提。 -/
 theorem art66_fraud_revocation_iff (fraud : FactStatus) :
@@ -1060,5 +1075,17 @@ example :
     art62PublicInterestSuitEligible .established .established .undetermined = .undetermined ∧
     art62PublicInterestSuitEligible .established .established .negated = .negated := by
   decide
+
+example : coveredActivePersonnel (some .armedPolice) none .established = .undetermined := by decide
+example : (deathPensionFor .martyr).martyrCertificate = true := by decide
+
+-- 配偶已返岗，单位明确因其依法享受探亲假而解聘。返岗不改变休假事实。
+example : spouseVisitDismissalProhibited .established .established = .established := by decide
+example : spouseVisitDismissalProhibited .established .undetermined = .undetermined := by decide
+example : spouseVisitDismissalProhibited .established .negated = .negated := by decide
+
+-- 家属尚未起诉，侵害待核实，维权困难已认定。
+example : (art60Art61RightsRemedy .militaryFamily .undetermined .negated .established).priorityLegalAidAndJudicialRelief =
+    .established := by decide
 
 end CnLaw.Semantics.ServicememberStatus
