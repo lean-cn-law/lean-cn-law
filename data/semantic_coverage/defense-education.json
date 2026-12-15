@@ -25,6 +25,24 @@
   },
   {
     "law_id": "cn_04_038",
+    "article": "27",
+    "module": "CnLaw.Semantics.Administrative.DefenseEducation.BasesAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.DefenseEducation.BasesAndLiability.baseFreeAdmission_unknown_base"
+  },
+  {
+    "law_id": "cn_04_038",
+    "article": "27",
+    "module": "CnLaw.Semantics.Administrative.DefenseEducation.BasesAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.DefenseEducation.BasesAndLiability.baseFreeAdmission_before_effective"
+  },
+  {
+    "law_id": "cn_04_038",
+    "article": "27",
+    "module": "CnLaw.Semantics.Administrative.DefenseEducation.BasesAndLiability",
+    "theorem": "CnLaw.Semantics.Administrative.DefenseEducation.BasesAndLiability.baseFreeAdmission_invalid_date"
+  },
+  {
+    "law_id": "cn_04_038",
     "article": "31",
     "module": "CnLaw.Semantics.Administrative.DefenseEducation.BasesAndLiability",
     "theorem": "CnLaw.Semantics.Administrative.DefenseEducation.BasesAndLiability.canNameDefenseBase_iff"

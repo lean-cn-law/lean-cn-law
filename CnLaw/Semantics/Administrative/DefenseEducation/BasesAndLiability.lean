@@ -8,7 +8,7 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 
 - 正式法名：《中华人民共和国国防教育法》（`cn_04_038`）
 - 版本与施行日：2024年9月13日第十四届全国人民代表大会常务委员会第十一次会议修订通过，自2024年9月21日起施行（edition: `"2024-09-21"`）
-- 已建模条款：第12条、第27条第2款、第31条第1款与第4款、第36条、第37条（配合第30条）、第38条、第39条、第41条
+- 已建模条款：第12条、第27条第2款（结合第42条）、第31条第1款与第4款、第36条、第37条（配合第30条）、第38条、第39条、第41条
 
 ## 阅读导航
 1. 第12条：全民国防教育日的公历计算与唯一性（每年九月第三个星期六）。
@@ -242,44 +242,49 @@ theorem isDefenseEducationDay_iff (d : Ymd) (hv : d.valid = true) :
     complete := by decide }
 
 /-- 判断被命名的国防教育基地在指定公历日期对给定主体是否负有第27条第2款规定的免费开放义务。
-非法日期或基地身份未核定时返回 `.undetermined`。 -/
+2024年9月21日施行前、日期非法或基地身份未核定时返回 `.undetermined`。 -/
 @[legal_model] def baseFreeAdmissionRequired
     (isDesignatedBase : FactStatus) (visitor : VisitorCategory) (date : Ymd) : FactStatus :=
-  match isDefenseEducationDay date with
-  | none => .undetermined
-  | some isDay =>
-    match isDesignatedBase with
-    | .negated => .negated
-    | .undetermined => .undetermined
-    | .established =>
-      match visitor with
-      | .militaryPersonnel | .veteran | .student => .established
-      | .generalPublic => if isDay then .established else .negated
+  if date.lt ⟨2024, 9, 21⟩ then .undetermined
+  else
+    match isDefenseEducationDay date with
+    | none => .undetermined
+    | some isDay =>
+      match isDesignatedBase with
+      | .negated => .negated
+      | .undetermined => .undetermined
+      | .established =>
+        match visitor with
+        | .militaryPersonnel | .veteran | .student => .established
+        | .generalPublic => if isDay then .established else .negated
 
 @[legal_model] def baseFreeAdmissionBinding :
     LegalModel (FactStatus → VisitorCategory → Ymd → FactStatus) :=
   ⟨{ source := source2024Art27p2
      methods := [.literal, .systematic]
-     conclusion := "已命名的国防教育基地在任一有效日期均应对军队人员、退役军人和学生免费开放；对一般社会公众则在全民国防教育日负有免费开放义务。"
-     scopeNote := "仅反映第27条第2款义务；返回 .negated 不否定场所依第27条第1款或地方政策自行免费或优惠开放。"
+     conclusion := "已命名的国防教育基地自2024年9月21日起在任一有效公历日期均应对军队人员、退役军人和学生免费开放；对一般社会公众则在全民国防教育日负有免费开放义务。"
+     scopeNote := "施行前或日期非法时返回未定，旧法及其他优待依据另核；返回 .negated 不否定场所依第27条第1款或地方政策自行免费或优惠开放。"
      supporting := [
+       ⟨source2024Art42, .relatedProvision, "本版第27条第2款自2024年9月21日起施行。"⟩,
        ⟨source2024Art12, .relatedProvision, "全民国防教育日由第12条确定为每年九月第三个星期六。"⟩,
        ⟨source2024Art27p1, .relatedProvision, "对照非基地场所对有组织的国防教育活动实行免费或者优惠的规则。"⟩]
      externalFacts := ["场所是否已依法被命名为国防教育基地。", "参观者的军队人员、退役军人或学生身份证明。"] },
    baseFreeAdmissionRequired⟩
 
-/-- 军队人员、退役军人、学生在已命名基地的任意有效日期均享有第27条第2款免费开放待遇。 -/
+/-- 军队人员、退役军人、学生自本版施行日起在已命名基地的任意有效日期均享有第27条第2款免费开放待遇。 -/
 theorem baseFreeAdmission_priority_groups (v : VisitorCategory) (d : Ymd)
-    (hv : d.valid = true) (hp : v = .militaryPersonnel ∨ v = .veteran ∨ v = .student) :
+    (hv : d.valid = true) (he : d.lt ⟨2024, 9, 21⟩ = false)
+    (hp : v = .militaryPersonnel ∨ v = .veteran ∨ v = .student) :
     baseFreeAdmissionRequired .established v d = .established := by
-  rcases hp with rfl | rfl | rfl <;> simp [baseFreeAdmissionRequired, isDefenseEducationDay, hv]
+  rcases hp with rfl | rfl | rfl <;> simp [baseFreeAdmissionRequired, isDefenseEducationDay, hv, he]
 
-/-- 一般社会公众在已命名基地享有第27条第2款法定免费开放义务，当且仅当当日为全民国防教育日。 -/
-theorem baseFreeAdmission_public_iff (d : Ymd) (hv : d.valid = true) :
+/-- 本版施行后（含施行日），已命名基地对一般社会公众负有第27条第2款免费开放义务，当且仅当当日为全民国防教育日。 -/
+theorem baseFreeAdmission_public_iff (d : Ymd) (hv : d.valid = true)
+    (he : d.lt ⟨2024, 9, 21⟩ = false) :
     baseFreeAdmissionRequired .established .generalPublic d = .established ↔
       defenseEducationDay? d.year = some d := by
   rw [← isDefenseEducationDay_iff d hv]
-  unfold baseFreeAdmissionRequired
+  simp only [baseFreeAdmissionRequired, he, Bool.false_eq_true, ↓reduceIte]
   cases h : isDefenseEducationDay d with
   | none =>
     simp [isDefenseEducationDay, hv] at h
@@ -290,7 +295,20 @@ theorem baseFreeAdmission_public_iff (d : Ymd) (hv : d.valid = true) :
 theorem baseFreeAdmission_unknown_base (v : VisitorCategory) (d : Ymd) :
     baseFreeAdmissionRequired .undetermined v d = .undetermined := by
   unfold baseFreeAdmissionRequired
-  cases isDefenseEducationDay d <;> rfl
+  split
+  · rfl
+  · cases isDefenseEducationDay d <;> rfl
+
+/-- 施行前不依本版推断任何基地或访客的免费待遇，旧法及其他依据另核。 -/
+theorem baseFreeAdmission_before_effective (base : FactStatus) (v : VisitorCategory) (d : Ymd)
+    (h : d.lt ⟨2024, 9, 21⟩ = true) :
+    baseFreeAdmissionRequired base v d = .undetermined := by
+  simp [baseFreeAdmissionRequired, h]
+
+theorem baseFreeAdmission_invalid_date (base : FactStatus) (v : VisitorCategory) (d : Ymd)
+    (h : d.valid = false) :
+    baseFreeAdmissionRequired base v d = .undetermined := by
+  simp [baseFreeAdmissionRequired, isDefenseEducationDay, h]
 
 /-! ## 第31条第1款、第4款：国防教育基地的命名条件、权限与撤销命名 -/
 
@@ -494,7 +512,7 @@ theorem mustRevokeDefenseBase_iff (named : FactStatus) (q : BaseQualification) (
     complete := by decide }
 
 /-- 第30条与第37条禁止的三类侵害国防教育经费或资助财产行为类别。 -/
-@[legal_model, legal_non_action] inductive FundMisconduct where
+@[legal_model, legal_action] inductive FundMisconduct where
   | encroach
   | misappropriate
   | withhold
@@ -518,6 +536,18 @@ theorem mustRevokeDefenseBase_iff (named : FactStatus) (q : BaseQualification) (
     distinctTerms := by decide
     distinctValues := by decide
     complete := by decide }
+
+@[legal_model] def fundMisconductActionConcepts :
+    LegalModel (FundMisconduct → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  ⟨{ source := source2024Art37
+     methods := [.literal, .systematic]
+     conclusion := "分别映射侵占、挪用、克扣三种行为，保留各自的动作类别。"
+     scopeNote := "仅限本条所涉国防教育经费和资助财产，不据动作类别推定个人责任或处置措施。"
+     supporting := [⟨source2024Art30, .relatedProvision, "第30条禁止上述三种行为。"⟩] },
+   fun
+     | .encroach => [.encroach]
+     | .misappropriate => [.misappropriate]
+     | .withhold => [.withhold]⟩
 
 /-- 第五章法律责任（第36—39条、第41条）规定的各类法律责任与处置措施。 -/
 @[legal_model, legal_action] inductive LiabilityMeasure where
@@ -824,6 +854,14 @@ example :
 example :
     defenseEducationDay? 2025 = some { year := 2025, month := 9, day := 20 } ∧
     defenseEducationDay? 2026 = some { year := 2026, month := 9, day := 19 } := by decide
+
+-- 同一退役军人在施行前一日、施行日及次日的查询。施行前即使是教育日也保持未定。
+example :
+    baseFreeAdmissionRequired .established .veteran ⟨2024, 9, 20⟩ = .undetermined ∧
+    baseFreeAdmissionRequired .established .veteran ⟨2024, 9, 21⟩ = .established ∧
+    baseFreeAdmissionRequired .established .veteran ⟨2024, 9, 22⟩ = .established ∧
+    isDefenseEducationDay ⟨2023, 9, 16⟩ = some true ∧
+    baseFreeAdmissionRequired .established .generalPublic ⟨2023, 9, 16⟩ = .undetermined := by decide
 
 -- 第27条第2款：2024年9月21日一般社会公众免费，次日（9月22日）一般社会公众不适用本款免费义务，
 -- 但学生在9月22日仍享有免费开放待遇。
