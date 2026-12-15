@@ -31,6 +31,12 @@
   },
   {
     "law_id": "cn_02_048",
+    "article": "5",
+    "module": "CnLaw.Semantics.Constitutional.AntiForeignSanctions.Countermeasures",
+    "theorem": "CnLaw.Semantics.AntiForeignSanctions.extended_item4_organization_status"
+  },
+  {
+    "law_id": "cn_02_048",
     "article": "6",
     "module": "CnLaw.Semantics.Constitutional.AntiForeignSanctions.Countermeasures",
     "theorem": "CnLaw.Semantics.AntiForeignSanctions.countermeasureSubject_iff"

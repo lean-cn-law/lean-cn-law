@@ -140,7 +140,7 @@ theorem listing_unknown_participation (s : DiscriminatorySituation) (c : Listing
 
 /-- 第五条四项的关联事实。第一项限清单个人的配偶、直系亲属；第二项限清单组织的高级
 管理人员或实际控制人；第三项的候选对象为组织且清单个人担当其高级管理人员；
-第四项的实际控制或参与设立、运营须由清单个人或组织作出。 -/
+第四项也限候选对象为组织，实际控制或参与设立、运营须由清单个人或组织作出。 -/
 @[legal_model] structure ExtendedCandidate where
   alreadyArt4Listed : FactStatus
   spouseOfListedIndividual : FactStatus
@@ -155,12 +155,12 @@ theorem listing_unknown_participation (s : DiscriminatorySituation) (c : Listing
 
 @[legal_model] def extendedEligible (e : ExtendedCandidate) : FactStatus :=
   e.alreadyArt4Listed.not.and
-    (((e.spouseOfListedIndividual.or e.directRelativeOfListedIndividual).or
+    ((e.spouseOfListedIndividual.or e.directRelativeOfListedIndividual).or
       ((e.seniorManagerOfListedOrganization.or e.actualControllerOfListedOrganization).or
-        (((e.candidateIsOrganization.and e.listedIndividualServesAsCandidateSeniorManager).or
-          (e.listedActorActuallyControlsCandidate.or
+        ((e.candidateIsOrganization.and e.listedIndividualServesAsCandidateSeniorManager).or
+          (e.candidateIsOrganization.and (e.listedActorActuallyControlsCandidate.or
             (e.listedActorParticipatesInCandidateEstablishment.or
-              e.listedActorParticipatesInCandidateOperation)))))))
+              e.listedActorParticipatesInCandidateOperation))))))
 
 @[legal_source] def art5Lead : LawSource.SourceText where
   provision := ⟨.registered "cn_02_048", "2021-06-10", 5, "1"⟩
@@ -188,10 +188,10 @@ theorem listing_unknown_participation (s : DiscriminatorySituation) (c : Listing
        ⟨art5Item2, .relatedProvision, "第二项。"⟩,
        ⟨art5Item3, .relatedProvision, "第三项。"⟩,
        ⟨art5Item4, .relatedProvision, "第四项。"⟩]
-     conclusion := "尚未按第四条列单，且与清单个人或组织存在第一至第四项任一关联关系的，具延伸措施资格。第三项须候选对象为组织并由清单个人担任其高级管理人员。"
+     conclusion := "尚未按第四条列单，且与清单个人或组织存在第一至第四项任一关联关系的，具延伸措施资格。第三、四项均限组织，第三项还须由清单个人担任其高级管理人员。"
      scopeNote := "“还可以决定”属裁量授权。与清单组织的高级管理人员关系走第二项，不走第三项。"
      assumptions := ["第四项“个人和组织”按清单个人、清单组织两类主体分布式理解；“实际控制”与“参与设立、运营”分别输入，集体共同控制的读法待法学复核。"]
-     externalFacts := ["是否已按第四条列单、亲属或任职或实际控制关系、参与设立或运营的事实。"] },
+     externalFacts := ["是否已按第四条列单、候选对象是否为组织、亲属或任职或实际控制关系、参与设立或运营的事实。"] },
    extendedEligible⟩
 
 /-- 延伸资格须先排除已按第四条列单者，四项事由任一成立即可。 -/
@@ -204,15 +204,33 @@ theorem extendedEligible_iff (e : ExtendedCandidate) :
             e.actualControllerOfListedOrganization = .established) ∨
             (((e.candidateIsOrganization = .established ∧
                 e.listedIndividualServesAsCandidateSeniorManager = .established) ∨
-              (e.listedActorActuallyControlsCandidate = .established ∨
-                e.listedActorParticipatesInCandidateEstablishment = .established ∨
-                e.listedActorParticipatesInCandidateOperation = .established)))))) := by
+              (e.candidateIsOrganization = .established ∧
+                (e.listedActorActuallyControlsCandidate = .established ∨
+                  e.listedActorParticipatesInCandidateEstablishment = .established ∨
+                  e.listedActorParticipatesInCandidateOperation = .established))))))) := by
   simp only [extendedEligible, FactStatus.and_eq_established_iff, or_yes, not_yes]
 
 /-- 第四条路径与第五条路径在同一对象上互斥：已列单者不经第五条再入范围。 -/
 theorem extended_excludes_already_listed (e : ExtendedCandidate)
     (h : extendedEligible e = .established) : e.alreadyArt4Listed = .negated :=
   ((extendedEligible_iff e).mp h).1
+
+/-- 清单外且前三项关联均否定时，第四项任一关联成立，延伸资格与组织身份
+同为成立、否定或未定。其余关联未核定不影响已成立的析取。 -/
+theorem extended_item4_organization_status (e : ExtendedCandidate)
+    (hl : e.alreadyArt4Listed = .negated)
+    (hs : e.spouseOfListedIndividual = .negated)
+    (hr : e.directRelativeOfListedIndividual = .negated)
+    (hm : e.seniorManagerOfListedOrganization = .negated)
+    (hc : e.actualControllerOfListedOrganization = .negated)
+    (h3 : e.listedIndividualServesAsCandidateSeniorManager = .negated)
+    (h4 : e.listedActorActuallyControlsCandidate = .established ∨
+      e.listedActorParticipatesInCandidateEstablishment = .established ∨
+      e.listedActorParticipatesInCandidateOperation = .established) :
+    extendedEligible e = e.candidateIsOrganization := by
+  rw [extendedEligible, hl, hs, hr, hm, hc, h3, and_neg_right,
+    (or_yes _ _).mpr (h4.imp_right (or_yes _ _).mpr)]
+  cases e.candidateIsOrganization <;> rfl
 
 /-! ## 第六条：四项反制措施的授权范围 -/
 
@@ -459,8 +477,18 @@ example :
       extendedEligible { e with alreadyArt4Listed := .established } = .negated ∧
       extendedEligible { e with spouseOfListedIndividual := .negated, seniorManagerOfListedOrganization := .established } = .established ∧
       extendedEligible { e with spouseOfListedIndividual := .negated, candidateIsOrganization := .negated, listedIndividualServesAsCandidateSeniorManager := .established } = .negated ∧
-      extendedEligible { e with spouseOfListedIndividual := .negated, candidateIsOrganization := .established, listedIndividualServesAsCandidateSeniorManager := .established } = .established ∧
-      extendedEligible { e with spouseOfListedIndividual := .negated, listedActorParticipatesInCandidateOperation := .established } = .established := by
+      extendedEligible { e with spouseOfListedIndividual := .negated, candidateIsOrganization := .established, listedIndividualServesAsCandidateSeniorManager := .established } = .established := by
+  decide
+
+-- 仅运营关联成立时逐一核对组织身份。组织身份已否定时，关联未定也不能使该项未定。
+example :
+    let e : ExtendedCandidate :=
+      ⟨.negated, .negated, .negated, .negated, .negated, .negated, .negated,
+        .negated, .negated, .established⟩
+    extendedEligible e = .negated ∧
+      extendedEligible { e with candidateIsOrganization := .established } = .established ∧
+      extendedEligible { e with candidateIsOrganization := .undetermined } = .undetermined ∧
+      extendedEligible { e with listedActorParticipatesInCandidateOperation := .undetermined } = .negated := by
   decide
 
 example :
