@@ -19,7 +19,7 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 
 ## 共用口径与模型边界
 - 日期采用经校验的 `YYYYMMDD` 整数公历日（`CnLaw.DatedReference.Day`）；“以前”“以后”与“至……期间”按相邻自然日严密衔接的文义与体系解释为闭区间端点。
-- 事实前提采用 `CnLaw.Organization.FactStatus` 三值状态，未核实事实不塌缩为否定。
+- 入伍或参加革命工作日期由外部核定，事实状态字段采用 `CnLaw.Organization.FactStatus` 三值状态，未核实事实不塌缩为否定。
 - 本模型不自行断言 1988 年《规定》此后是否被修改、替代或废止，亦不替代中央军委及原总政治部实施办法的个案认定。
 -/
 
@@ -534,7 +534,7 @@ theorem art6_pending_serious_error_defers (x : EligibilityInput)
   · exact absurd hP hNotPost
 
 /-- 第四、五条与第十二条协同定理：抗战或解放战争时期入伍的适格干部（含第十二条外部任职军队干部），无第六、七条阻却时直接确定独立章或胜利章，不依赖红星章军衔事实。 -/
-theorem independence_and_victory_award_iff (x : EligibilityInput)
+theorem independence_and_victory_award_of (x : EligibilityInput)
     (hSubj : x.retiredMilitaryCadre = .established ∨ x.art12ExternalPostCadre = .established)
     (hNoDisq : x.disqualifiedBySeriousError = .negated)
     (hNoPend : x.seriousErrorPending = .negated) :
@@ -564,6 +564,13 @@ example :
     eligibilityModel.expected ⟨19491001, .established, .negated, .negated, .negated, neutral⟩ =
       .denied := by
   decide
+
+-- 非离休干部兼任政协与军队职务时，第十二条身份为否；该身份尚未核定时保留未定。
+example :
+    let neutral : RedStarFacts := ⟨.undetermined, .undetermined, .undetermined, .undetermined⟩
+    let result := fun status =>
+      eligibilityModel.expected ⟨19450903, .negated, status, .negated, .negated, neutral⟩
+    result .negated = .denied ∧ result .undetermined = .undetermined := by decide
 
 /-! ## 五、军内优待、判刑后剥夺与禁止行为及遗失补发边界（第九条至第十一条） -/
 
@@ -654,7 +661,7 @@ theorem sentence_alone_does_not_terminate_privileges :
   decide
 
 /-- 第十一条第一句列明的三类禁止行为。 -/
-@[legal_model, legal_non_action] inductive ProhibitedAct where
+@[legal_model, legal_action] inductive ProhibitedAct where
   | forge            -- 伪造
   | fraudulentClaim  -- 冒领
   | sell             -- 出卖
@@ -676,6 +683,17 @@ theorem sentence_alone_does_not_terminate_privileges :
     distinctTerms := by decide
     distinctValues := by decide
     complete := by decide }
+
+/-- 第十一条第一句的行为适配，禁止效果限于本条所列标的。 -/
+@[legal_model] def art11ProhibitedActAdapter : LegalModel (ProhibitedAct → List Action) :=
+  ⟨{ source := art11Source
+     methods := [.literal]
+     conclusion := "任何人不得伪造、冒领或出卖功勋荣誉章及其证书。"
+     scopeNote := "仅映射三种行为，不从共享动作推定处罚种类或程序。" },
+   fun
+     | .forge => [.forge]
+     | .fraudulentClaim => [.fraudulentlyClaim]
+     | .sell => [.sell]⟩
 
 /-- 第十一条保护的两类实物标的：功勋荣誉章与证书。 -/
 @[legal_model, legal_non_action] inductive HonorItem where
