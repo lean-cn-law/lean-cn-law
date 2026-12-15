@@ -8,16 +8,17 @@ import CnLaw.Kernel.Organization
 官方来源：国家法律法规数据库 https://flk.npc.gov.cn/（核对日期 2026-12-15）。
 
 依次核验：
-- 第49条与第50条：科普优惠包括捐赠财产用于科普事业、投资建设科普场馆
-  设施两类优惠，以及依法实行税收优惠；
+- 第49条第1款后句与第50条：科普优惠包括捐赠财产用于科普事业、投资建设科普场馆
+  设施两类优惠，以及依法实行税收优惠；第49条第2款关于科普组织接受资助和捐赠，
+  与本专题优惠输入分开引用；
 - 第55条：违反本法规定，克扣、截留、挪用科普款物或者骗取科普优惠政策
   支持的，主管部门责令限期退还相关款物，对责任人员给予处分；情节严重的，
   禁止一定期限内申请科普优惠政策支持；
-- 第57条：骗取科普表彰、奖励的，撤销荣誉、收回奖章证书、追回奖金等物质
-  奖励并依法处分，作为对照条款。
+- 第57条：骗取科普表彰、奖励的，由授予部门或者单位撤销荣誉、收回奖章证书、
+  追回奖金等物质奖励，并由所在单位或者有关部门依法处分，作为对照条款。
 
 建模边界：
-- 第49、55、57条引文已按官方现行文本补齐触发情形，不再只录后果句。
+- 第49、50、55、57条引文已按官方现行文本分款、补齐触发情形，不再只录后果句。
 - 第55条触发行为与“相关款物”退还范围分别建模；“相关款物”的范围存在
   多种候选解释：仅已取得款物、扩张计入骗取的税收减免、或进一步覆盖资格
   与用地等非款物优惠。三项候选均标 `unverified`，不进入现行规则集，不
@@ -28,9 +29,13 @@ import CnLaw.Kernel.Organization
 namespace CnLaw.Semantics.ScienceBenefitRecovery
 open CnLaw CnLaw.Organization
 
-@[legal_source] def art49 : LawSource.SourceText where
+@[legal_source] def art49p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_06_017", "2024-12-25", 49, "1"⟩
-  quotation := "国家鼓励境内外的组织和个人依法捐赠财产资助科普事业；对捐赠财产用于科普事业或者投资建设科普场馆、设施的，依法给予优惠。 科普组织开展科普活动、兴办科普事业，可以依法获得资助和捐赠。"
+  quotation := "国家鼓励境内外的组织和个人依法捐赠财产资助科普事业；对捐赠财产用于科普事业或者投资建设科普场馆、设施的，依法给予优惠。"
+
+@[legal_source] def art49p2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_017", "2024-12-25", 49, "2"⟩
+  quotation := "科普组织开展科普活动、兴办科普事业，可以依法获得资助和捐赠。"
 
 @[legal_source] def art50p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_06_017", "2024-12-25", 50, "1"⟩
@@ -44,7 +49,8 @@ open CnLaw CnLaw.Organization
   provision := ⟨.registered "cn_06_017", "2024-12-25", 57, "1"⟩
   quotation := "骗取科普表彰、奖励的，由授予表彰、奖励的部门或者单位撤销其所获荣誉，收回奖章、证书，追回其所获奖金等物质奖励，并由其所在单位或者有关部门依法给予处分。"
 
-/-- 第49条第2款、第50条“优惠”所对应的三类法定情形。 -/
+/-- 第49条第1款后句、第50条“优惠”所对应的三类法定情形。第49条第2款关于科普组织
+接受资助和捐赠，不纳入本结构。 -/
 @[legal_model] structure PreferenceFacts where
   donationToScience : Bool
   venueInvestment : Bool
@@ -55,11 +61,11 @@ open CnLaw CnLaw.Organization
 
 @[legal_model] def preferenceModel : LegalModel (PreferenceFacts → Bool) :=
   LegalModel.mk
-    { source := art49
+    { source := art49p1
       methods := [.literal, .systematic]
-      supporting := [⟨art50p1, .relatedProvision, "第50条另规定对科普事业依法实行税收优惠，与第49条第2款两类优惠并列构成科普优惠政策支持。"⟩]
+      supporting := [⟨art50p1, .relatedProvision, "第50条另规定对科普事业依法实行税收优惠，与第49条第1款后句两类优惠并列构成科普优惠政策支持。"⟩]
       conclusion := "捐赠财产用于科普事业、投资建设科普场馆设施和依法税收优惠三类情形均落入科普优惠政策支持外延。"
-      scopeNote := "仅判断是否属于第49条第2款、第50条优惠类型，不判断具体优惠幅度、审批或个案适用。"
+      scopeNote := "仅判断是否属于第49条第1款后句、第50条优惠类型，不判断具体优惠幅度、审批或个案适用；第49条第2款科普组织接受资助、捐赠另计。"
       externalFacts := ["是否实际向科普事业捐赠财产、投资建设科普场馆设施，以及是否依法享受税收优惠。"] }
     preferenceSupport
 
@@ -175,6 +181,8 @@ theorem severity_only_affects_ban (f : Fraud55) (s : FactStatus) :
   bonus : Bool
   otherMaterial : Bool
 
+/-- 第57条后果。`discipline` 仅表示依法处分后果被触发，处分主体为获奖人所在单位或者
+有关部门，并非授予表彰、奖励的部门或者单位。 -/
 @[legal_model] structure AwardRecovery where
   revokeHonor : FactStatus
   reclaimMedal : FactStatus
@@ -197,9 +205,9 @@ theorem severity_only_affects_ban (f : Fraud55) (s : FactStatus) :
   LegalModel.mk
     { source := art57
       methods := [.literal, .systematic]
-      conclusion := "骗取科普表彰、奖励的，由授予部门或者单位按实际所获内容撤销荣誉、收回奖章证书、追回奖金等物质奖励，并依法处分。"
-      scopeNote := "仅核对表彰奖励骗取情形，不判断表彰奖励是否已被实际授予或撤销权归属争议。"
-      externalFacts := ["骗取表彰、奖励行为成立及实际获得的荣誉、奖章、证书、奖金和其他物质奖励。"] }
+      conclusion := "骗取科普表彰、奖励的，由授予表彰、奖励的部门或者单位按实际所获内容撤销荣誉、收回奖章证书、追回奖金等物质奖励；并由获奖人所在单位或者有关部门依法给予处分。"
+      scopeNote := "仅核对表彰奖励骗取情形；撤销、收回、追回义务归于授予部门或者单位，处分义务归于所在单位或者有关部门，两类主体可以分离，不将处分权归于授奖方，也不判断授予或撤销权归属争议。"
+      externalFacts := ["骗取表彰、奖励行为成立，实际获得的荣誉、奖章、证书、奖金和其他物质奖励，以及所在单位或者有关部门是否作出处分。"] }
     awardRecovery57
 
 /-- 防误报；不作为缺陷入库；待法学复核。
@@ -288,7 +296,7 @@ def qualificationOnlyCase : RecoveryCase :=
   LegalModel.mk
     { source := art55
       methods := [.literal, .systematic]
-      supporting := [⟨art49, .relatedProvision, "第49条既鼓励捐赠财产资助科普事业，也规定捐赠财产用于科普事业或投资建设科普场馆设施给予优惠。"⟩,
+      supporting := [⟨art49p1, .relatedProvision, "第49条第1款后句规定捐赠财产用于科普事业或投资建设科普场馆设施给予优惠。"⟩,
         ⟨art50p1, .relatedProvision, "第50条规定科普事业税收优惠，可能产生非款物型减免利益。"⟩]
       conclusion := "第55条克扣、截留、挪用科普款物或骗取科普优惠政策支持时，“相关款物”对税收减免和资格、用地等非款物优惠的覆盖范围存在三项并列候选解释，均待法学复核。"
       scopeNote := "三项候选均为未核验解释，均不进入现行规则集；本模型不选择任一作为现行结论，不认定规范空白或缺陷。"
