@@ -1,5 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Kernel.Organization
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-!
@@ -844,5 +844,12 @@ example : art74Violation (some .farmer) none .established = .undetermined ∧
     art74Violation (some .agriculturalOrganization) (some .insurance) .established = .established ∧
     art96RefundFen .established 1 = some 1 ∧
     art96RefundFen .established 0 = none := by decide
+
+/-- 第 73 条仅复用村民委员会的组织类别，具体主体及筹资筹劳权限仍依本条核定。 -/
+@[legal_model, legal_organization_use] def art73ActorsRefs :
+    CnLaw.Organization.OrganizationReferences art73ActorsMapping :=
+  ⟨fun
+    | .villagersCommittee => some (.organizationType CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType)
+    | .ruralCollectiveOrg | .otherActor => none⟩
 
 end CnLaw.Semantics.Economic.Agriculture.FarmerBurdens

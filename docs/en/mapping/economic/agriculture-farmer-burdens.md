@@ -7,6 +7,8 @@ Module and namespace: `CnLaw.Semantics.Economic.Agriculture.FarmerBurdens`. Firs
 
 > **Revision note**: On 2026-08-28 the 14th NPC Standing Committee adopted a second comprehensive revision (Presidential Order No. 82, 14 chapters, 115 articles, taking effect on 2027-01-01; Arts. 67, 73, 74, 95 and 96 shift to Arts. 81, 87, 88, 110 and 111 respectively, with new Art. 81(1) adding "basis" to fee publication while new Art. 110 retains the narrow money-for-labor sanction structure). This module anchors the 2012 amended text in force through 2026-12-31, matching the repo's 99-article national skeleton.
 
+The table and review questions use the 2012 article numbers. Both divergences (Arts. 67 and 93) concern that edition only. For Art. 73, `art73ActorsRefs` uses Constitution Art. 111 only to identify the type of villagers’ committee. Agriculture Law Art. 73 governs its authority to raise funds and labor.
+
 | Provision | Scope and boundaries | Public theorems |
 | --- | --- | --- |
 | Art. 98 | Provisions concerning farmers extend to contract-operating workers of state-owned farms, pastures, forestry farms, fisheries and similar enterprises/institutions; agricultural production and business organizations fall within "farmers or organizations" but not the individual "farmer" scope. | `art98_subject_scope_iff` |
