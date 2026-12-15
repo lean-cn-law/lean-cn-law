@@ -24,10 +24,12 @@ import CnLaw.Kernel.Organization
 namespace CnLaw.Semantics.RenewableEnergy.Terms
 open CnLaw CnLaw.Organization CnLaw.Interpretation
 
+@[legal_auxiliary "纯三值逻辑辅助，不构成独立法律判断"]
 private theorem not_est_iff (a : FactStatus) :
     a.not = .established ↔ a = .negated := by
   cases a <;> decide
 
+@[legal_auxiliary "纯三值逻辑辅助，不构成独立法律判断"]
 private theorem or_est_iff (a b : FactStatus) :
     a.or b = .established ↔ a = .established ∨ b = .established := by
   cases a <;> cases b <;> decide
@@ -364,14 +366,14 @@ theorem biomass_cross_law_not_equivalent :
   applies := fun _ => True
   holds := fun f => energyLawBiomassDefinition f = true
 
-@[legal_model] def renewableCandidates : List (Interpretation.Candidate RenewableEnergyFacts) :=
+@[legal_model] def renewableCandidates (_ : Unit) : List (Interpretation.Candidate RenewableEnergyFacts) :=
   [renewableEnergyLawCandidate, renewableEnergyLawCandidateLaw024]
 
-@[legal_model] def biomassCandidates : List (Interpretation.Candidate BiomassFacts) :=
+@[legal_model] def biomassCandidates (_ : Unit) : List (Interpretation.Candidate BiomassFacts) :=
   [biomassLawCandidate, biomassLawCandidateLaw024]
 
 @[legal_model] def renewableCandidatesModel :
-    LegalModel (List (Interpretation.Candidate RenewableEnergyFacts)) :=
+    LegalModel (Unit → List (Interpretation.Candidate RenewableEnergyFacts)) :=
   ⟨{ source := art2p1
      methods := [.literal, .systematic]
      supporting := [⟨energyLawRenewable, .relatedProvision, "《能源法》第 75 条第 1 款的不同表述，仅作作用域对照。"⟩]
@@ -381,7 +383,7 @@ theorem biomass_cross_law_not_equivalent :
    renewableCandidates⟩
 
 @[legal_model] def biomassCandidatesModel :
-    LegalModel (List (Interpretation.Candidate BiomassFacts)) :=
+    LegalModel (Unit → List (Interpretation.Candidate BiomassFacts)) :=
   ⟨{ source := art32
      methods := [.literal, .systematic]
      supporting := [⟨energyLawBiomass, .relatedProvision, "《能源法》第 75 条第 1 款的不同表述，仅作作用域对照。"⟩]
@@ -392,19 +394,19 @@ theorem biomass_cross_law_not_equivalent :
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem renewable_candidates_pending :
-    renewableCandidates.all (fun c => c.status = .unverified) = true ∧
+    (renewableCandidatesModel.expected ()).all (fun c => c.status = .unverified) = true ∧
     renewableEnergyLawCandidate.isCurrent = false ∧
     renewableEnergyLawCandidateLaw024.isCurrent = false := by
-  simp [renewableCandidates, renewableEnergyLawCandidate,
+  simp [renewableCandidatesModel, renewableCandidates, renewableEnergyLawCandidate,
     renewableEnergyLawCandidateLaw024, Interpretation.Candidate.isCurrent,
     Interpretation.CandidateStatus.inCurrentRuleSet]
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem biomass_candidates_pending :
-    biomassCandidates.all (fun c => c.status = .unverified) = true ∧
+    (biomassCandidatesModel.expected ()).all (fun c => c.status = .unverified) = true ∧
     biomassLawCandidate.isCurrent = false ∧
     biomassLawCandidateLaw024.isCurrent = false := by
-  simp [biomassCandidates, biomassLawCandidate, biomassLawCandidateLaw024,
+  simp [biomassCandidatesModel, biomassCandidates, biomassLawCandidate, biomassLawCandidateLaw024,
     Interpretation.Candidate.isCurrent, Interpretation.CandidateStatus.inCurrentRuleSet]
 
 /-- 在合成要素上，两法可再生能源候选对同一能源给出相反识别结论。
