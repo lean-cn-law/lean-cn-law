@@ -51,6 +51,12 @@
     "law_id": "cn_04_077",
     "article": "body",
     "module": "CnLaw.Semantics.Administrative.SoldierRank.System",
+    "theorem": "CnLaw.Semantics.Administrative.SoldierRank.service_branch_prefix_none_iff"
+  },
+  {
+    "law_id": "cn_04_077",
+    "article": "body",
+    "module": "CnLaw.Semantics.Administrative.SoldierRank.System",
     "theorem": "CnLaw.Semantics.Administrative.SoldierRank.insignia_wearing_compliant_iff"
   }
 ]

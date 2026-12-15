@@ -15,7 +15,7 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 1. **适用主体与施行时间（导言、第九条、第十条）**：覆盖中国人民解放军现役士兵及转致适用的中国人民武装警察部队现役警士、义务兵；施行日为 2022 年 3 月 31 日（`20220331`），施行前日（`20220330`）不适用，主体或日期未核定时保持 `FactStatus.undetermined`。
 2. **士兵军衔体系与三等七衔/二衔层序（第一条第 2 款、第二条、第三条）**：严格刻画军士三等七衔（高级/中级/初级；一级军士长至下士）与义务兵二衔（上等兵、列兵），并证明极值与等次单调性。
 3. **跨类别比较的多解释显性对照（反隐藏冲突铁律）**：本决定第二条与第三条分别在军士内部与义务兵内部确定高低次序，正文未明文写出“军士军衔高于义务兵军衔”；本模块并列建模纯文本分域比较（`compareRankLiteral`）与结合军制体系的九衔统一排序（`compareRankUnified`），并以 `Interpretation.DisagreeOn` 显性证出两者在“下士 vs 上等兵”情形下的分歧。
-4. **上下级判定与职务隶属翻转例外（第五条）**：军衔高低决定一般上下级关系；军衔高者在职务上隶属于军衔低者时，翻转由职务高者为上级；职务隶属关系未核定时拒绝默认推定；同时按反隐藏冲突铁律显性证明第五条正文未规定同衔士兵间的上下级判定（留待共同条令/内务条令等配套规范核对）。
+4. **上下级判定与职务隶属翻转例外（第五条）**：军衔高低决定一般上下级关系；军衔高者在职务上隶属于军衔低者时，翻转由职务高者为上级；职务隶属关系未核定时拒绝默认推定；同时按反隐藏冲突铁律显性证明第五条正文未规定同衔士兵间的上下级判定（2025 年《内务条令》第三十二条另有规定）。
 5. **军种冠名、授晋依据、佩带义务与中央军委授权保留事项（第四、六、七、八条）**：完整映射法定动作、授晋三项依据及中央军委制定权清单；第八条含“等管理制度”开放兜底，未列入清单不推定中央军委无权规定。
 -/
 
@@ -133,7 +133,7 @@ attribute [legal_auxiliary "用于对比本决定未覆盖的外部人员类别�
 /-- 第十条规定的施行日期（YYYYMMDD 整数表示：2022 年 3 月 31 日）。 -/
 @[legal_model] def effectiveDateYmd : Nat := 20220331
 
-/-- 核定某人员类别在某公历日期是否落入本决定施行后的适用范围；任一输入未知时保持未定。 -/
+/-- 核定某人员类别在某公历日期是否落入本决定施行后的适用范围；范围外或施行前即否定，无已知否定且有未知时才未定。 -/
 @[legal_model] def decisionApplies (category : Option PersonnelCategory) (dateYmd : Option Nat) :
     FactStatus :=
   let subjectOk : FactStatus :=
@@ -153,7 +153,7 @@ attribute [legal_auxiliary "用于对比本决定未覆盖的外部人员类别�
        [ ⟨srcPreamble, .relatedProvision, "导言限定本决定规范中国人民解放军现役士兵衔级制度。"⟩
        , ⟨srcItem9, .relatedProvision, "第九条将武警部队现役警士、义务兵纳入本决定适用范围。"⟩ ]
      methods := [.literal, .systematic]
-     conclusion := "自 2022 年 3 月 31 日起，解放军现役士兵及武警现役警士、义务兵落入本决定适用范围；施行前及范围外人员不适用，事实未核定保留未定。"
+     conclusion := "自 2022 年 3 月 31 日起，解放军现役士兵及武警现役警士、义务兵落入本决定适用范围；施行前及范围外人员不适用，仅在无已知否定且有未知时保留未定。"
      scopeNote := "仅判定主体类别与施行日两个前置维度；过渡衔接办法及军委具体实施细则须另行核查。"
      assumptions := ["日期采用 YYYYMMDD 合法公历整数编码，20220331 表示 2022 年 3 月 31 日。"]
      externalFacts := ["人员现役身份类别及待判断事项发生的实际公历日期。"] },
@@ -510,7 +510,7 @@ theorem rank_comparison_agrees_within_category :
   · intro a b
     cases a <;> cases b <;> decide
 
-/-- 跨类解释分歧定理（反隐藏冲突）：对“下士 vs 上等兵”，纯决定文义分支与体系九衔分支给出相反结论。 -/
+/-- 跨类解释分歧定理（反隐藏冲突）：对“下士 vs 上等兵”，两分支的差异在于能否确证下士严格高于上等兵。文义分支未定，不推得下士较低。 -/
 theorem cross_category_comparison_disagreement :
     DisagreeOn (fun _ : SoldierRank × SoldierRank => True)
       (fun p => compareRankLiteralModel.expected p.1 p.2 = some .gt)
@@ -548,7 +548,7 @@ inductive SuperiorOutcome where
   | aSuperior
   /-- 乙为上级。 -/
   | bSuperior
-  /-- 无法依本条确定（含同衔空白、跨类未定或职务隶属关系未核定）。 -/
+  /-- 无法依本条确定（含单读第五项时同衔、跨类未定或职务隶属关系未核定）。 -/
   | undetermined
   deriving DecidableEq, Repr
 
@@ -580,7 +580,7 @@ def SuperiorOutcome.swap : SuperiorOutcome → SuperiorOutcome
   ⟨{ source := srcItem5
      methods := [.literal]
      conclusion := "军衔高低不同时，原则上军衔高者为上级；但军衔高者在职务上隶属于军衔低者时，职务高者为上级。第五条未规定同衔士兵间的上下级规则，亦不得在职务隶属关系未核定时默认推定。"
-     scopeNote := "仅建模本决定第五条直接文义；同衔士兵间的上下级或指挥关系须另核军队《内务条令》等共同条令。"
+     scopeNote := "仅建模本决定第五条直接文义；同衔未定仅限单读本项，未纳入自 2025-04-01 起施行的《中国人民解放军内务条令》第三十二条。"
      externalFacts := ["两名士兵的军衔高低比较结果，以及是否存在职务上的隶属关系。"] },
    determineSuperior⟩
 
@@ -607,7 +607,7 @@ theorem superior_requires_known_subordination (cmp : Option Ordering) :
   | none => rfl
   | some o => cases o <;> rfl
 
-/-- 同衔空白定理（反隐藏冲突）：第五条正文仅针对“军衔高的士兵与军衔低的士兵”，同衔情形下对任意职务隶属输入均返回未定，留待共同条令补核。 -/
+/-- 仅就《决定》第五项而言，正文仅针对“军衔高的士兵与军衔低的士兵”，同衔情形下对任意职务隶属输入均返回未定。 -/
 theorem equal_rank_unspecified (sub : DutySubordination) :
     superiorityModel.expected (some .eq) sub = .undetermined := by
   cases sub <;> rfl
@@ -711,7 +711,7 @@ theorem equal_rank_unspecified (sub : DutySubordination) :
     distinctValues := by decide
     complete := by decide }
 
-/-- 核验军衔授予或晋升的三项法定依据是否均已核实具备；任一项否定则整体否定，未知则保留未定。 -/
+/-- 核验军衔授予或晋升的三项法定依据是否均已核实具备；任一项否定则整体否定，无否定且有未知才未定。 -/
 @[legal_model] def grantPromotionBasesSatisfied
     (post integrity contribution : FactStatus) : FactStatus :=
   post.and (integrity.and contribution)
@@ -720,7 +720,7 @@ theorem equal_rank_unspecified (sub : DutySubordination) :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := srcItem6
      methods := [.literal]
-     conclusion := "三项依据为并列考量要素，须全部核实具备方能确认依据齐备；任一项缺失即不满足，未核定保持未定。"
+     conclusion := "三项依据为并列考量要素，须全部核实具备方能确认依据齐备；任一项缺失即不满足，无否定且有未知才未定。"
      scopeNote := "仅刻画三项法定依据的完备性检查，不替代中央军委规定的衔级年限、考核与任用等实质条件。"
      externalFacts := ["本人任职岗位、德才表现与服役贡献三项实质考核结论。"] },
    grantPromotionBasesSatisfied⟩
@@ -734,9 +734,13 @@ theorem grant_promotion_bases_iff (p i c : FactStatus) :
 
 /-! ## 六、军种冠名、标志佩带义务与中央军委授权保留事项（第四、七、八条） -/
 
-/-- 第四条：在军衔前冠以军种名称；军种名称或军衔名称为空或仅含空白时防御性返回 `none`。 -/
+/-- 冠名空白限定为空格、制表、回车、换行和全角空格 U+3000。 -/
+@[legal_model] def isTitleWhitespace (c : Char) : Bool :=
+  c.isWhitespace || c == '　'
+
+/-- 第四条：任一名称为空或仅含上述空白时返回 none，否则原样拼接。 -/
 @[legal_model] def prefixServiceBranch (serviceName rankTitle : String) : Option String :=
-  if serviceName.toList.all Char.isWhitespace || rankTitle.toList.all Char.isWhitespace then
+  if serviceName.toList.all isTitleWhitespace || rankTitle.toList.all isTitleWhitespace then
     none
   else
     some (serviceName ++ rankTitle)
@@ -745,21 +749,29 @@ theorem grant_promotion_bases_iff (p i c : FactStatus) :
   ⟨{ source := srcItem4
      methods := [.literal]
      conclusion := "士兵军衔按军种划分种类，完整军衔称谓在军衔名称前冠以军种名称。"
-     scopeNote := "仅校验非空前置组合；具体军种名称清单及武警部队冠名方式须另依军委及武警配套规定核定。"
+     scopeNote := "仅校验两名称均含非空白字符；具体军种名称清单及武警部队冠名方式须另依军委及武警配套规定核定。"
      externalFacts := ["士兵所属军种的法定简称及所授具体军衔名称。"] },
    prefixServiceBranch⟩
 
-/-- 第四条防御性边界定理：军种名或军衔名为空（或仅空白）时返回 `none`，均非空时返回前置军种名的组合称谓。 -/
+/-- 第四条：两名称均含非空白字符当且仅当返回原样拼接的称谓。 -/
 theorem service_branch_prefix_iff (s r : String) :
     serviceBranchPrefixModel.expected s r = some (s ++ r) ↔
-      s.toList.all Char.isWhitespace = false ∧ r.toList.all Char.isWhitespace = false := by
+      s.toList.all isTitleWhitespace = false ∧ r.toList.all isTitleWhitespace = false := by
   unfold serviceBranchPrefixModel prefixServiceBranch
   simp only [Bool.or_eq_true]
-  by_cases hs : s.toList.all Char.isWhitespace = true <;>
-    by_cases hr : r.toList.all Char.isWhitespace = true <;>
+  by_cases hs : s.toList.all isTitleWhitespace = true <;>
+    by_cases hr : r.toList.all isTitleWhitespace = true <;>
     simp [hs, hr]
 
-/-- 第七条第二款：核验士兵佩带军衔标志是否合规（须在适用范围内、标志与本人军衔相符且符合中央军委佩带规定）。 -/
+/-- 第四条：恰在至少一个名称为空或全为空白时拒绝冠名。 -/
+theorem service_branch_prefix_none_iff (s r : String) :
+    serviceBranchPrefixModel.expected s r = none ↔
+      s.toList.all isTitleWhitespace = true ∨ r.toList.all isTitleWhitespace = true := by
+  unfold serviceBranchPrefixModel prefixServiceBranch
+  simp only [Bool.or_eq_true]
+  split <;> simp_all
+
+/-- 第七条第二款：仅核验“适用且佩带符合规定”的合取，否定本身不证明违规。 -/
 @[legal_model] def insigniaWearingCompliant
     (inScope matchesRank followsRules : FactStatus) : FactStatus :=
   inScope.and (matchesRank.and followsRules)
@@ -770,11 +782,11 @@ theorem service_branch_prefix_iff (s r : String) :
      supporting := [⟨srcItem7p1, .relatedProvision, "第七条第一款明确标志式样和佩带办法由中央军委规定。"⟩]
      methods := [.literal, .systematic]
      conclusion := "士兵佩带军衔标志须同时满足属于本决定适用人员、所佩标志与本人军衔相符、且符合中央军委佩带办法三项条件。"
-     scopeNote := "仅判定是否符合第七条第二款佩带义务；违反义务的纪律处分后果另依军队纪律条令核查。"
+     scopeNote := "任一项否定即否定合取，无否定且有未知才未定。认定违反佩带义务须先确认适用，再确认标志不符或佩带方式不合规定。"
      externalFacts := ["是否属适用人员、所佩标志是否与本人现役军衔相符、是否符合军委佩带办法。"] },
    insigniaWearingCompliant⟩
 
-/-- 第七条第二款合规充要定理与不符即违规定理。 -/
+/-- 第七条第二款适用且合规的充要条件，标志不符足以否定合取。 -/
 theorem insignia_wearing_compliant_iff (inScope matchesRank followsRules : FactStatus) :
     (insigniaWearingModel.expected inScope matchesRank followsRules = .established ↔
       inScope = .established ∧ matchesRank = .established ∧ followsRules = .established) ∧
@@ -844,11 +856,13 @@ theorem insignia_wearing_compliant_iff (inScope matchesRank followsRules : FactS
 
 /-! ## 七、临界边界与正反例匿名回归 -/
 
--- 施行日与主体边界：2022-03-30 尚未施行，2022-03-31 起武警现役警士适用，范围外人员不适用，主体未知保持未定。
+-- 施行日与主体边界：2022-03-30 尚未施行，2022-03-31 起武警现役警士适用，范围外人员不适用，已施行但主体未知时未定。
 example :
     applicabilityModel.expected (some .plaActiveSoldier) (some 20220330) = .negated ∧
     applicabilityModel.expected (some .papActiveSergeant) (some 20220331) = .established ∧
     applicabilityModel.expected (some .outsideDecision) (some 20220331) = .negated ∧
+    applicabilityModel.expected none (some 20220330) = .negated ∧
+    applicabilityModel.expected (some .outsideDecision) none = .negated ∧
     applicabilityModel.expected none (some 20220331) = .undetermined := by
   decide
 
@@ -871,14 +885,18 @@ example :
 example :
     serviceBranchPrefixModel.expected "海军" "一级军士长" = some "海军一级军士长" ∧
     serviceBranchPrefixModel.expected "" "一级军士长" = none ∧
+    serviceBranchPrefixModel.expected "　" "中士" = none ∧
+    serviceBranchPrefixModel.expected "陆军" "　" = none ∧
     serviceBranchPrefixModel.expected "陆军" "   " = none := by
   decide
 
--- 第六条、第七条第二款三值逻辑边界：缺失任一要件则否定，未核定则保留未定。
+-- 第六条、第七条第二款三值逻辑边界：缺失任一要件则否定，无否定且有未知才未定。
 example :
     grantPromotionBasesCheckModel.expected .established .established .established = .established ∧
     grantPromotionBasesCheckModel.expected .established .undetermined .established = .undetermined ∧
     grantPromotionBasesCheckModel.expected .established .negated .undetermined = .negated ∧
+    insigniaWearingModel.expected .negated .established .established = .negated ∧
+    insigniaWearingModel.expected .undetermined .negated .established = .negated ∧
     insigniaWearingModel.expected .established .negated .established = .negated ∧
     insigniaWearingModel.expected .established .established .undetermined = .undetermined := by
   decide
