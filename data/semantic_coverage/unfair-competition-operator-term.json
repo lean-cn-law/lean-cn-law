@@ -1,0 +1,50 @@
+[
+  {
+    "law_id": "cn_05_016",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.OperatorDefinitions",
+    "theorem": "CnLaw.Semantics.UnfairCompetition.OperatorDefinitions.operatorStatus_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.OperatorDefinitions",
+    "theorem": "CnLaw.Semantics.UnfairCompetition.OperatorDefinitions.operatorExamples"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.OperatorDefinitions",
+    "theorem": "CnLaw.Semantics.UnfairCompetition.OperatorDefinitions.principlesStatus_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.OperatorDefinitions",
+    "theorem": "CnLaw.Semantics.UnfairCompetition.OperatorDefinitions.unfairConductStatus_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.OperatorDefinitions",
+    "theorem": "CnLaw.Semantics.UnfairCompetition.OperatorDefinitions.nonOperator_blocks_conduct"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.OperatorDefinitions",
+    "theorem": "CnLaw.Semantics.UnfairCompetition.OperatorDefinitions.conductExamples"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.OperatorDefinitions",
+    "theorem": "CnLaw.Semantics.UnfairCompetition.OperatorDefinitions.crossLaw_disagreement_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.OperatorDefinitions",
+    "theorem": "CnLaw.Semantics.UnfairCompetition.OperatorDefinitions.crossLawExamples"
+  }
+]
