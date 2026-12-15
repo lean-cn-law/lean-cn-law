@@ -593,34 +593,42 @@ example : garrisonCertificateValid .established .established .undetermined = .un
   judgmentInvolvesUnitProperty
 
 /-- 第 27 条但书：香港特区法院不得对香港驻军的武器装备、物资和其他财产实施强制执行。 -/
-@[legal_model] def hksarCompulsoryExecutionPermitted (targetIsGarrisonProperty : FactStatus) :
+@[legal_model] def hksarCompulsoryExecutionBarredByArt27 (targetIsGarrisonProperty : FactStatus) :
     FactStatus :=
-  targetIsGarrisonProperty.not
+  targetIsGarrisonProperty
 
 @[legal_model] def art27Binding :
     LegalModel ((FactStatus → FactStatus) × (FactStatus → FactStatus)) :=
   ⟨{ source := art27p1
      methods := [.literal]
      conclusion := "涉及驻军机关或单位财产执行的特区法院裁判，驻军机关或单位必须履行；但特区法院不得对驻军武器装备、物资和其他财产实施强制执行。"
-     scopeNote := "如实呈现“实体必须履行”与“本地法院不得强制执行”的非对称制度安排；条文未明示不履行时的替代强制执行机制，留待法学复核定性。"
+     scopeNote := "但书仅判断本条禁令是否适用。标的非驻军财产时，不能据此推定执行获准。条文未明示不履行时的替代强制执行机制，留待法学复核定性。"
      assumptions := ["武器装备、物资及其他驻军财产统一以 targetIsGarrisonProperty 表达。"]
      externalFacts := ["裁判是否涉及驻军机关或单位财产执行、拟执行标的物是否属于香港驻军财产。"] },
-   (garrisonUnitMustComply, hksarCompulsoryExecutionPermitted)⟩
+   (garrisonUnitMustComply, hksarCompulsoryExecutionBarredByArt27)⟩
 
 /-- 第 27 条非对称性质定理：当特区法院裁判涉及驻军机关或单位财产执行且标的为驻军财产时，
 驻军机关或单位必须履行，同时香港特区法院不得对该财产实施强制执行。 -/
 theorem art27_comply_without_compulsory_execution :
     garrisonUnitMustComply .established = .established ∧
-    hksarCompulsoryExecutionPermitted .established = .negated := by
+    hksarCompulsoryExecutionBarredByArt27 .established = .established := by
   decide
 
-/-- 第 27 条：香港特区法院仅在标的物非香港驻军财产时不受本条强制执行禁令阻却。 -/
+/-- 第 27 条：本条强制执行禁令成立，当且仅当标的确属香港驻军财产。 -/
 theorem art27_compulsory_execution_barred_iff (isGarrisonProp : FactStatus) :
-    hksarCompulsoryExecutionPermitted isGarrisonProp = .negated ↔
+    hksarCompulsoryExecutionBarredByArt27 isGarrisonProp = .established ↔
     isGarrisonProp = .established := by
   cases isGarrisonProp <;> decide
 
--- 边界回归：标的物是否属驻军财产未查明时，强制执行许可保持未定。
-example : hksarCompulsoryExecutionPermitted .undetermined = .undetermined := by decide
+-- 边界回归：标的物是否属驻军财产未查明时，本条禁令是否适用保持未定。
+example : hksarCompulsoryExecutionBarredByArt27 .undetermined = .undetermined := by decide
+
+/-- 第 27 条：仅在确认标的非驻军财产时排除本条禁令，执行依据和其他限制仍须另核。 -/
+theorem art27_compulsory_execution_not_barred_iff (isGarrisonProp : FactStatus) :
+    hksarCompulsoryExecutionBarredByArt27 isGarrisonProp = .negated ↔
+    isGarrisonProp = .negated := by
+  cases isGarrisonProp <;> decide
+
+example : hksarCompulsoryExecutionBarredByArt27 .negated = .negated := by decide
 
 end CnLaw.Semantics.HongKongGarrison.Jurisdiction

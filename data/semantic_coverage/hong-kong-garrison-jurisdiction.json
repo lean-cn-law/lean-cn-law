@@ -52,5 +52,17 @@
     "article": "27",
     "module": "CnLaw.Semantics.Constitutional.HongKongGarrison.Jurisdiction",
     "theorem": "CnLaw.Semantics.HongKongGarrison.Jurisdiction.art27_comply_without_compulsory_execution"
+  },
+  {
+    "law_id": "cn_02_030",
+    "article": "27",
+    "module": "CnLaw.Semantics.Constitutional.HongKongGarrison.Jurisdiction",
+    "theorem": "CnLaw.Semantics.HongKongGarrison.Jurisdiction.art27_compulsory_execution_barred_iff"
+  },
+  {
+    "law_id": "cn_02_030",
+    "article": "27",
+    "module": "CnLaw.Semantics.Constitutional.HongKongGarrison.Jurisdiction",
+    "theorem": "CnLaw.Semantics.HongKongGarrison.Jurisdiction.art27_compulsory_execution_not_barred_iff"
   }
 ]
