@@ -463,15 +463,15 @@ theorem art55_vs_art56p1_structural_contrast :
 /-! ## 四、法定术语界限与跨境禁止例外（第 61 条第 1、9、10 项，第 52 条） -/
 
 @[legal_source] def art61p1Source : SourceText where
-  provision := ⟨.registered "cn_07_025", "2026-01-15", 61, "1"⟩
+  provision := ⟨.registered "cn_07_025", "2026-01-15", 61, "1.1"⟩
   quotation := "（一）核材料，是指需要管制的核材料，包括铀-235及含铀-235的材料和制品，铀-233及含铀-233的材料和制品，钚-239及含钚-239的材料和制品，法律、行政法规规定的其他需要管制的核材料，不包括铀（钍）矿石及其初级制品。"
 
 @[legal_source] def art61p9Source : SourceText where
-  provision := ⟨.registered "cn_07_025", "2026-01-15", 61, "9"⟩
+  provision := ⟨.registered "cn_07_025", "2026-01-15", 61, "1.9"⟩
   quotation := "（九）放射性物品，是指放射性物质中放射性活度和比活度均高于国家规定的豁免值的物质。"
 
 @[legal_source] def art61p10Source : SourceText where
-  provision := ⟨.registered "cn_07_025", "2026-01-15", 61, "10"⟩
+  provision := ⟨.registered "cn_07_025", "2026-01-15", 61, "1.10"⟩
   quotation := "（十）放射性废物，是指含有放射性核素或者被放射性核素污染，其浓度或者比活度大于国家确定的清洁解控水平，预期不再使用的废弃物。"
 
 @[legal_source] def art52Source : SourceText where
