@@ -1,5 +1,4 @@
 import CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers
-import CnLaw.Generated.ValidityEvents
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitutional.EthnicUnity.Editions
 import CnLaw.Semantics.Shared.ActionVocabulary
@@ -8,8 +7,8 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 # 形式化范围：《中华人民共和国民族团结进步促进法》（2026年3月12日第十四届全国人民代表大会第四次会议通过，
 中华人民共和国主席令第七十一号公布，自2026年7月1日起施行；全国目录编号 `cn_02_055`）
 
-本模块按专题合批建模该法的**生效时间边界、网络信息管理义务、监督救济与公益诉讼、第六章法律责任（第57—63条）及地方立法权限（第64条）**：
-- 第65条：施行日期边界（`2026-07-01`）。
+本模块按专题合批建模该法的**网络信息管理义务、监督救济与公益诉讼、第六章法律责任（第57—63条）及地方立法权限（第64条）**：
+第65条施行日由 Editions.lean 的 commencement 登记，版本查询使用 ethnicUnityFamily.textAt，本专题不重复登记。
 - 第31条第2款与第61条：网络运营者发现破坏民族团结进步信息后的五项累计处置义务、六类明列主管部门与两档责任（责令改正／拒不改正或情节严重处罚）。
 - 第54条第1—2款：公民对破坏行为的投诉举报权、对国家机关履职瑕疵的检举权，以及人民检察院提起公益诉讼的法定要件。
 - 第57条：国家机关及其工作人员履职瑕疵或对第58—61条违法行为未及时制止处理的三档责任，以及第二分支未明列第62—63条的文本边界。
@@ -22,50 +21,15 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 
 ## 建模口径与外部事实边界
 - 所有法律条文均按 2026 年 3 月 12 日通过的官方公布文本（版本标识 `"2026-03-12"`）逐字引用。
-- “破坏民族团结进步”“造成不良后果或者影响”“情节严重”“构成违反治安管理行为”“构成犯罪”等开放评价要件均作为经有权机关外部核定的布尔事实输入，模型不代替执法或司法机关作个案事实认定。
+- “破坏民族团结进步”“造成不良后果或者影响”“情节严重”“构成违反治安管理行为”“构成犯罪”等开放评价要件均由外部认定，第62条允许事实尚未核定，模型不代替执法或司法机关作个案事实认定。
 - 回归用例统一使用匿名 `example`，公开定理仅证明可复用的全称性质与法定边界。
 -/
 namespace CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies
 
-open CnLaw CnLaw.TemporalValidity
+open CnLaw
 open CnLaw.LawSource (SourceText)
 
-/-! ## 一、第65条：施行日期边界（2026年7月1日） -/
-
-@[legal_source] def art65Source : SourceText where
-  provision := LawSource.Provision.fromFamily Editions.ethnicUnityFamily .enacted2026 65 "1"
-  quotation := "本法自2026年7月1日起施行。"
-
-@[legal_model, legal_validity_event] def art65EffectiveModel : LegalModel Directive := LegalModel.validity
-  { source := art65Source, methods := [.literal]
-    conclusion := "本法自2026年7月1日起施行，施行日当日及之后落入本法时间效力范围，施行日前不适用本法。"
-    scopeNote := "仅判定公历日期与施行日的先后关系，不涉及跨法溯及力或过渡安排。"
-    assumptions := ["输入日期为已校验合法的 YYYYMMDD 编码自然数。"]
-    externalFacts := ["案涉行为或事项发生的实际公历日期。"] }
-  Generated.ValidityEvents.review_cn_02_055_2026_03_12_65_1 rfl
-
-/-- 第65条规定的施行日期（`YYYYMMDD` 格式：`20260701`）。 -/
-@[legal_auxiliary "投影已登记的唯一施行事件日期"] def effectiveDay : Day :=
-  (art65EffectiveModel.expected.effects[0]'(by decide)).day
-/-- 判定某一公历日期是否已进入本法施行期间（含施行当日 `2026-07-01`）。 -/
-@[legal_auxiliary "仅比较登记事件日期与输入日历键，供边界回归使用"] def inForceOn (day : Day) : Bool :=
-  decide (effectiveDay ≤ day)
-
-/-- 全称边界：行为日落入本法施行期间，当且仅当日历键不早于 `20260701`。 -/
-@[legal_auxiliary "验证登记日期投影的布尔比较与自然数次序等价"] theorem art65_inForce_iff (day : Day) :
-    inForceOn day = true ↔ 20260701 ≤ day := by
-  simp [inForceOn, effectiveDay]
-  exact decide_eq_true_iff
-
-/-- 临界日检验：施行前一日 `2026-06-30` 尚未施行，施行当日 `2026-07-01` 已施行。 -/
-@[legal_auxiliary "核对登记事件日期投影在相邻两日的计算结果"] theorem art65_eve_not_inForce :
-    inForceOn 20260630 = false ∧ inForceOn 20260701 = true := by
-  decide
-
-example : inForceOn 20260630 = false := by decide
-example : inForceOn 20260701 = true := by decide
-
-/-! ## 二、第31条第2款与第61条：网络运营者管理义务及法律责任 -/
+/-! ## 第31条第2款与第61条：网络运营者管理义务及法律责任 -/
 
 @[legal_source] def art31p1Source : SourceText where
   provision := LawSource.Provision.fromFamily Editions.ethnicUnityFamily .enacted2026 31 "1"
@@ -237,7 +201,7 @@ example : art61Model.expected ⟨⟨true, true, true, true, true, false⟩, fals
 example : art61Model.expected ⟨⟨true, true, true, true, true, false⟩, false, true, false⟩ =
     some ⟨true, true⟩ := by decide
 
-/-! ## 三、第54条：公民投诉举报检举权与检察公益诉讼 -/
+/-! ## 第54条：公民投诉举报检举权与检察公益诉讼 -/
 
 @[legal_source] def art54p1Source : SourceText where
   provision := LawSource.Provision.fromFamily Editions.ethnicUnityFamily .enacted2026 54 "1"
@@ -325,7 +289,7 @@ theorem art54_citizen_channels_iff (f : Art54CitizenFacts) :
 example : art54PilModel.expected ⟨true, true, false, true⟩ = true := by decide
 example : art54PilModel.expected ⟨true, true, false, false⟩ = false := by decide
 
-/-! ## 四、第57条：国家机关及其工作人员法律责任 -/
+/-! ## 第57条：国家机关及其工作人员法律责任 -/
 
 @[legal_source] def art57Source : SourceText where
   provision := LawSource.Provision.fromFamily Editions.ethnicUnityFamily .enacted2026 57 "1"
@@ -418,7 +382,7 @@ theorem art57_branch_b_excludes_unlisted_articles (adv crime : Bool) :
 example : art57Model.expected ⟨false, true, .art58, false, false⟩ = some ⟨true, false, false⟩ := by decide
 example : art57Model.expected ⟨true, false, .otherArticle, true, true⟩ = some ⟨true, true, true⟩ := by decide
 
-/-! ## 五、第58条：破坏民族团结进步的一般法律责任 -/
+/-! ## 第58条：破坏民族团结进步的一般法律责任 -/
 
 @[legal_source] def art58Source : SourceText where
   provision := LawSource.Provision.fromFamily Editions.ethnicUnityFamily .enacted2026 58 "1"
@@ -471,10 +435,12 @@ theorem art58_jurisdiction_and_escalation (f : Art58Facts) (out : Art58Outcome)
   · cases h
     simp
 
+-- 行为已违反本法并破坏民族团结进步。该部门层级不足，且未构成治安违法或犯罪，三项均否不表示行为合法。
+example : evalArt58 ⟨true, true, false, false, false⟩ = some ⟨false, false, false⟩ := by decide
 example : art58Model.expected ⟨true, true, true, false, false⟩ = some ⟨true, false, false⟩ := by decide
 example : art58Model.expected ⟨true, true, false, true, false⟩ = some ⟨false, true, false⟩ := by decide
 
-/-! ## 六、第59条：以民族身份为由实施歧视的法律责任与特别法优先 -/
+/-! ## 第59条：以民族身份为由实施歧视的法律责任与特别法优先 -/
 
 @[legal_source] def art59Source : SourceText where
   provision := LawSource.Provision.fromFamily Editions.ethnicUnityFamily .enacted2026 59 "1"
@@ -593,7 +559,7 @@ example : evalArt59 ⟨true, .employmentDiscrimination, true, true, false⟩ =
 example : evalArt59 ⟨true, .employmentDiscrimination, true, true, true⟩ =
     some ⟨true, false, true⟩ := by decide
 
-/-! ## 七、第60条：社会组织未及时制止本单位内破坏行为的责任及不对称边界 -/
+/-! ## 第60条：社会组织未及时制止本单位内破坏行为的责任及不对称边界 -/
 
 @[legal_source] def art60Source : SourceText where
   provision := LawSource.Provision.fromFamily Editions.ethnicUnityFamily .enacted2026 60 "1"
@@ -681,7 +647,7 @@ example : art60Model.expected ⟨.enterpriseOrInstitution, true, true, true⟩ =
     some ⟨true, true⟩ := by decide
 example : art60Model.expected ⟨.socialGroup, true, true, false⟩ = none := by decide
 
-/-! ## 八、第62条：暴恐、民族分裂、宗教极端活动刑事责任及非罪衔接边界 -/
+/-! ## 第62条：暴恐、民族分裂、宗教极端活动刑事责任及非罪衔接边界 -/
 
 @[legal_source] def art62p1Source : SourceText where
   provision := LawSource.Provision.fromFamily Editions.ethnicUnityFamily .enacted2026 62 "1"
@@ -716,85 +682,145 @@ example : art60Model.expected ⟨.socialGroup, true, true, false⟩ = none := by
     distinctValues := by decide
     complete := by decide }
 
-/-- 第62条第1、2款明列的五种行为方式：第一款为组织、策划、实施，第二款为煽动、资助。 -/
-@[legal_model, legal_action] inductive Art62ConductMode where
-  | organize
-  | plan
-  | implement
-  | incite
-  | finance
+@[legal_model, legal_action] inductive Art62P1Conduct where
+  | organize | plan | implement
   deriving DecidableEq, Repr
 
-@[legal_model] def art62ConductList : LegalModel (List Art62ConductMode) :=
+@[legal_model] def art62P1ConductList : LegalModel (List Art62P1Conduct) :=
   ⟨{ source := art62p1Source
-     methods := [.literal, .systematic]
-     conclusion := "第62条第1款列明组织、策划、实施，第2款列明煽动、资助，共五种行为方式。"
-     scopeNote := "仅枚举本条两款明列的行为方式，不替代刑法共同犯罪教义学认定。"
-     supporting := [⟨art62p2Source, .relatedProvision, "第2款补充煽动或者资助实施前款行为。"⟩]
-     externalFacts := ["行为人的具体参与方式。"] },
-   [.organize, .plan, .implement, .incite, .finance]⟩
+     methods := [.literal]
+     conclusion := "第62条第1款列举的行为方式为组织、策划、实施，对象为三类活动。"
+     scopeNote := "仅列举本款行为方式，不据此认定犯罪。"
+     externalFacts := ["行为人的参与方式。"] },
+   [.organize, .plan, .implement]⟩
 
-@[legal_model] def art62ConductMapping : LegalModel.EnumerationMapping art62ConductList :=
-  { entries := [
-      ("组织", [.organize]),
-      ("策划", [.plan]),
-      ("实施", [.implement]),
-      ("煽动", [.incite]),
-      ("资助", [.finance])]
-    termsPresent := by decide
-    distinctTerms := by decide
-    distinctValues := by decide
-    complete := by decide }
+@[legal_model] def art62P1ConductMapping : LegalModel.EnumerationMapping art62P1ConductList :=
+  { entries := [("组织", [.organize]), ("策划", [.plan]), ("实施", [.implement])] }
 
-/-- 共享动作词汇适配：将第62条五种行为方式映射到跨专题抽象动作概念，不改变本条法定构成要件。 -/
-@[legal_model] def art62ConductActionAdapter :
-    LegalModel (Art62ConductMode → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
-  ⟨{ source := art62p1Source
-     methods := [.literal, .systematic]
-     conclusion := "第62条五种行为方式分别对应抽象动作：组织、准备（策划）、实施、开展（煽动）与协助（资助）。"
-     scopeNote := "仅作跨专题抽象动作概念适配，不赋予任何权限或改变刑事追责门槛。"
-     supporting := [⟨art62p2Source, .relatedProvision, "第2款覆盖煽动、资助两种行为方式。"⟩] },
-   fun
-     | .organize => [.organize]
-     | .plan => [.prepare]
-     | .implement => [.implement]
-     | .incite => [.conduct]
-     | .finance => [.assist]⟩
+/-- 共享动作仅供分类，具体行为及其对象仍按本款判断。 -/
+@[legal_model] def art62P1ConductActionAdapter :
+    LegalModel (Art62P1Conduct → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  ⟨art62P1ConductList.reading, fun
+    | .organize => [.organize]
+    | .plan => [.prepare]
+    | .implement => [.implement]⟩
 
-/-- 第62条评估事实。 -/
+@[legal_model, legal_action] inductive Art62P2Conduct where
+  | incite | finance
+  deriving DecidableEq, Repr
+
+@[legal_model] def art62P2ConductList : LegalModel (List Art62P2Conduct) :=
+  ⟨{ source := art62p2Source
+     methods := [.literal]
+     conclusion := "第62条第2款列举的行为方式为煽动、资助，对象为实施前款行为。"
+     scopeNote := "仅列举本款行为方式，不据此认定犯罪。"
+     externalFacts := ["行为人的参与方式。"] },
+   [.incite, .finance]⟩
+
+@[legal_model] def art62P2ConductMapping : LegalModel.EnumerationMapping art62P2ConductList :=
+  { entries := [("煽动", [.incite]), ("资助", [.finance])] }
+
+/-- 共享动作仅供分类，具体行为及其对象仍按本款判断。 -/
+@[legal_model] def art62P2ConductActionAdapter :
+    LegalModel (Art62P2Conduct → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
+  ⟨art62P2ConductList.reading, fun
+    | .incite => [.conduct]
+    | .finance => [.assist]⟩
+
+open CnLaw.Organization (FactStatus)
+
+/-- 区分已知不属于列举范围（包括未实施）与尚未查明。 -/
+@[legal_model] inductive Art62Finding (α : Type) where
+  | listed (value : α)
+  | other
+  | undetermined
+  deriving DecidableEq, Repr
+
+/-- 第二款须查明煽动或资助所指向的行为是否为第一款的组织、策划或实施。 -/
+@[legal_model] abbrev Art62ConductMode :=
+  Art62Finding (Sum Art62P1Conduct (Art62P2Conduct × Art62Finding Art62P1Conduct))
+
 @[legal_model] structure Art62Facts where
   mode : Art62ConductMode
-  activity : Art62ActivityKind
-  constitutesCrime : Bool
+  activity : Art62Finding Art62ActivityKind
+  constitutesCrime : FactStatus
   deriving DecidableEq, Repr
 
-/-- 判定是否触发第62条依法追究刑事责任；本条两款均仅规定“构成犯罪的，依法追究刑事责任”。 -/
-@[legal_model] def evalArt62CriminalLiability (f : Art62Facts) : Bool :=
-  f.constitutesCrime
+/-- 已知任一要件不符即排除本条适用，不能据此推断无罪。其余要件未查明时保留未决。 -/
+@[legal_model] def evalArt62CriminalLiability (f : Art62Facts) : FactStatus :=
+  let conduct : FactStatus := match f.mode with
+    | .listed (.inl _) | .listed (.inr (_, (.listed _))) => .established
+    | .other | .listed (.inr (_, .other)) => .negated
+    | .undetermined | .listed (.inr (_, .undetermined)) => .undetermined
+  let activity : FactStatus := match f.activity with
+    | .listed _ => .established
+    | .other => .negated
+    | .undetermined => .undetermined
+  (conduct.and activity).and f.constitutesCrime
 
-@[legal_model] def art62Model : LegalModel (Art62Facts → Bool) :=
+@[legal_model] def art62Model : LegalModel (Art62Facts → FactStatus) :=
   ⟨{ source := art62p1Source
      methods := [.literal, .systematic]
-     conclusion := "实施第62条第1款或第2款所列行为且构成犯罪的，依法追究刑事责任；未构成犯罪的，第62条本身未内置行政处罚条款。"
+     conclusion := "组织、策划、实施三类活动，或煽动、资助实施前款行为，构成犯罪的依法追究刑事责任。未构成犯罪时本条未规定行政处罚。"
      scopeNote := "未构成犯罪时是否转致适用本法第58条或《反恐怖主义法》行政处罚，属于跨条跨法衔接问题，留待法学复核。"
-     supporting := [⟨art62p2Source, .relatedProvision, "第2款对煽动、资助行为设定相同犯罪门槛。"⟩]
-     externalFacts := ["行为是否依法构成犯罪。"] }, evalArt62CriminalLiability⟩
+     supporting := [⟨art62p2Source, .relatedProvision, "第2款要求煽动或资助指向实施前款行为。"⟩]
+     externalFacts := ["行为方式、行为对象、活动类别及该行为是否构成犯罪。"] }, evalArt62CriminalLiability⟩
 
-/-- 全称性质：第62条两款均严格以“构成犯罪”作为本条刑事责任触发条件。 -/
-theorem art62_criminal_iff (f : Art62Facts) :
-    evalArt62CriminalLiability f = true ↔ f.constitutesCrime = true := by
-  cases f
-  simp [evalArt62CriminalLiability]
+theorem art62_p1_criminal_iff (m : Art62P1Conduct) (a : Art62Finding Art62ActivityKind)
+    (c : FactStatus) :
+    evalArt62CriminalLiability ⟨.listed (.inl m), a, c⟩ = .established ↔
+      (∃ k, a = .listed k) ∧ c = .established := by
+  cases a <;> simp [evalArt62CriminalLiability, FactStatus.and_eq_established_iff]
 
-/-- 文本边界定理：未构成犯罪时，第62条本身不输出处罚结论（无论主行为或煽动/资助行为）。 -/
-theorem art62_non_criminal_no_art62_sanction (m : Art62ConductMode) (a : Art62ActivityKind) :
-    evalArt62CriminalLiability ⟨m, a, false⟩ = false := by
-  rfl
+theorem art62_p2_criminal_iff (m : Art62P2Conduct) (t : Art62Finding Art62P1Conduct)
+    (a : Art62Finding Art62ActivityKind) (c : FactStatus) :
+    evalArt62CriminalLiability ⟨.listed (.inr (m, t)), a, c⟩ = .established ↔
+      (∃ x, t = .listed x) ∧ (∃ k, a = .listed k) ∧ c = .established := by
+  cases t <;> cases a <;> simp [evalArt62CriminalLiability, FactStatus.and_eq_established_iff]
 
-example : art62Model.expected ⟨.incite, .ethnicSeparatism, true⟩ = true := by decide
-example : art62Model.expected ⟨.finance, .violentTerrorism, false⟩ = false := by decide
+theorem art62_unlisted_excluded (m : Art62ConductMode) (a : Art62Finding Art62ActivityKind)
+    (i : Art62P2Conduct) (c : FactStatus) :
+    evalArt62CriminalLiability ⟨.other, a, c⟩ = .negated ∧
+    evalArt62CriminalLiability ⟨.listed (.inr (i, .other)), a, c⟩ = .negated ∧
+    evalArt62CriminalLiability ⟨m, .other, c⟩ = .negated := by
+  refine ⟨rfl, rfl, ?_⟩
+  cases m with
+  | listed mode =>
+    cases mode with
+    | inl => rfl
+    | inr pair => obtain ⟨_, t⟩ := pair; cases t <;> rfl
+  | _ => rfl
 
-/-! ## 九、第63条：境外组织和个人的域外法律责任 -/
+theorem art62_crime_undetermined (m t : Art62P1Conduct) (i : Art62P2Conduct)
+    (k : Art62ActivityKind) :
+    evalArt62CriminalLiability ⟨.listed (.inl m), .listed k, .undetermined⟩ = .undetermined ∧
+    evalArt62CriminalLiability ⟨.listed (.inr (i, (.listed t))), .listed k, .undetermined⟩ =
+      .undetermined := by
+  exact ⟨rfl, rfl⟩
+
+/-- 两款均未规定未构成犯罪时的行政处罚。 -/
+theorem art62_non_criminal_no_art62_sanction (m : Art62ConductMode)
+    (a : Art62Finding Art62ActivityKind) :
+    evalArt62CriminalLiability ⟨m, a, .negated⟩ = .negated := by
+  have h (v : FactStatus) : v.and .negated = .negated := by cases v <;> rfl
+  exact h _
+
+example : art62Model.expected ⟨.listed (.inl .plan), .listed .religiousExtremism, .established⟩ =
+    .established := by decide
+example : art62Model.expected ⟨.listed (.inr (.incite, (.listed .implement))),
+    .listed .ethnicSeparatism, .established⟩ = .established := by decide
+example : art62Model.expected ⟨.listed (.inr (.finance, (.listed .organize))),
+    .listed .violentTerrorism, .negated⟩ = .negated := by decide
+example : art62Model.expected ⟨.other, .listed .ethnicSeparatism, .established⟩ = .negated := by decide
+example : art62Model.expected ⟨.listed (.inl .plan), .other, .established⟩ = .negated := by decide
+example : art62Model.expected ⟨.listed (.inr (.finance, .other)), .listed .violentTerrorism,
+    .established⟩ = .negated := by decide
+example : art62Model.expected ⟨.listed (.inr (.finance, .undetermined)), .listed .violentTerrorism,
+    .established⟩ = .undetermined := by decide
+example : art62Model.expected ⟨.listed (.inl .implement), .listed .violentTerrorism,
+    .undetermined⟩ = .undetermined := by decide
+
+/-! ## 第63条：境外组织和个人的域外法律责任 -/
 
 @[legal_source] def art63Source : SourceText where
   provision := LawSource.Provision.fromFamily Editions.ethnicUnityFamily .enacted2026 63 "1"
@@ -830,7 +856,7 @@ theorem art63_extraterritorial_iff (f : Art63Facts) :
 example : art63Model.expected ⟨true, true, false, true⟩ = true := by decide
 example : art63Model.expected ⟨true, false, true, true⟩ = false := by decide
 
-/-! ## 十、第64条：促进民族团结进步的地方性法规制定权 -/
+/-! ## 第64条：促进民族团结进步的地方性法规制定权 -/
 
 @[legal_source] def art64Source : SourceText where
   provision := LawSource.Provision.fromFamily Editions.ethnicUnityFamily .enacted2026 64 "1"
@@ -870,24 +896,44 @@ attribute [legal_auxiliary "用于对比第六十四条未授权的其他地方�
     distinctValues := by decide
     complete := by decide }
 
-/-- 判定该地方人大及其常委会层级是否在第64条明列授权范围之内。 -/
-@[legal_model] def evalArt64MayEnactLocalReg (tier : Art64LegislatureTier) : Bool :=
-  decide (tier ≠ .otherLocalTier)
+@[legal_model, legal_non_action] inductive Art64Body where
+  | peoplesCongress
+  | standingCommittee
+  | otherBody
+  deriving DecidableEq, Repr
 
-@[legal_model] def art64Model : LegalModel (Art64LegislatureTier → Bool) :=
+attribute [legal_auxiliary "对照本条未授权的机关，包括同级行政机关"] Art64Body.otherBody
+
+@[legal_model] def art64BodyList : LegalModel (List Art64Body) :=
   ⟨{ source := art64Source
      methods := [.literal]
-     conclusion := "省、自治区、直辖市和设区的市、自治州人大及其常委会可以制定促进民族团结进步的地方性法规；其他地方层级不在本条授权之内。"
+     conclusion := "本条授权人民代表大会及其常务委员会。"
+     scopeNote := "机关类型与所属地方层级须同时符合本条规定。"
+     externalFacts := ["制定机关的类型。"] }, [.peoplesCongress, .standingCommittee]⟩
+
+@[legal_model] def art64BodyMapping : LegalModel.EnumerationMapping art64BodyList :=
+  { entries := [("人民代表大会", [.peoplesCongress]), ("常务委员会", [.standingCommittee])] }
+
+@[legal_model] def evalArt64MayEnactLocalReg (tier : Art64LegislatureTier) (body : Art64Body) : Bool :=
+  decide (tier ≠ .otherLocalTier) && decide (body = .peoplesCongress ∨ body = .standingCommittee)
+
+@[legal_model] def art64Model : LegalModel (Art64LegislatureTier → Art64Body → Bool) :=
+  ⟨{ source := art64Source
+     methods := [.literal]
+     conclusion := "省、自治区、直辖市和设区的市、自治州人大及其常委会可以制定促进民族团结进步的地方性法规。"
      scopeNote := "不涉及自治县依照宪法和民族区域自治法制定自治条例和单行条例的另行授权。"
-     externalFacts := ["立法机关所属行政区划层级。"] }, evalArt64MayEnactLocalReg⟩
+     externalFacts := ["机关类型及所属行政区划层级。"] }, evalArt64MayEnactLocalReg⟩
 
-/-- 全称性质：第64条地方性法规制定权仅覆盖明列的五类地方层级。 -/
-theorem art64_legislative_competence_iff (tier : Art64LegislatureTier) :
-    evalArt64MayEnactLocalReg tier = true ↔ tier ≠ .otherLocalTier := by
-  cases tier <;> simp [evalArt64MayEnactLocalReg]
+theorem art64_legislative_competence_iff (tier : Art64LegislatureTier) (body : Art64Body) :
+    evalArt64MayEnactLocalReg tier body = true ↔
+      tier ≠ .otherLocalTier ∧ (body = .peoplesCongress ∨ body = .standingCommittee) := by
+  simp [evalArt64MayEnactLocalReg]
 
-example : art64Model.expected .autonomousPrefecture = true := by decide
-example : art64Model.expected .otherLocalTier = false := by decide
+example : art64Model.expected .autonomousPrefecture .peoplesCongress = true := by decide
+example : art64Model.expected .province .standingCommittee = true := by decide
+example : art64Model.expected .otherLocalTier .peoplesCongress = false := by decide
+-- 同级人民政府属于其他机关。
+example : art64Model.expected .province .otherBody = false := by decide
 
 /-! ## 责任分句的原文与判定结果
 
