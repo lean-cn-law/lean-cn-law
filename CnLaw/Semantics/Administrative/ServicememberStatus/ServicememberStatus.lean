@@ -1,5 +1,6 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
+import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
 
 /-!
 # 形式化范围：《中华人民共和国军人地位和权益保障法》（2021 年制定，2021-08-01 起施行）
@@ -142,6 +143,13 @@ example : inForceOn 20210731 = false ∧ inForceOn 20210801 = true := by decide
     distinctTerms := by decide
     distinctValues := by decide
     complete := by decide }
+
+/-- 第 2 条的解放军名称复用已登记身份。第 69 条的武警部队保留原映射，尚无对应身份登记。 -/
+@[legal_model, legal_organization_use] def armedForceBranchRefs :
+    OrganizationReferences armedForceBranchMapping :=
+  ⟨fun
+    | .pla => some (.organization Constitution.StateInstitutions.peoplesLiberationArmyId)
+    | .armedPolice => none⟩
 
 /-- 第 2 条明列的现役职级类别集合（第 69 条对应警官、警士、义务兵）。 -/
 @[legal_model] def rankCategoryScope : LegalModel (List RankCategory) :=
