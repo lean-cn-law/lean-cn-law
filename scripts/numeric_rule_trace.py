@@ -7,7 +7,8 @@
 
 rule_id 为版本信息和完整目录记录的 SHA-256。保留字符串及数组顺序，忽略
 JSON 键序、格式、输入行号和盘点日期。完全重复的记录共用标识，catalog_lines
-列出全部行号。source_file 和 article_line 来自全国库 Sec，指向固定镜像内的
+列出全部行号。可选 scope 为字符串（可空），缺省与显式空字符串不同，均保留原记录。
+source_file 和 article_line 来自全国库 Sec，指向固定镜像内的
 文件与条文或正文起始行。quote 沿用目录引文，工具不重新校勘原文或判定法律效果。
 目录没有逐行版本号，批次按编译覆盖报告的镜像提交、基准日及行数核对。
 目录行异常或查询无命中时输出 diagnostics，来源证据不可用时向 stderr 报错，
@@ -39,6 +40,59 @@ SEC = re.compile(
     r'\[([^\]]*)\], \[[^\]]*\], "([^"]+)", ([1-9][0-9]*), ([0-9]+), \[.*\]⟩'
 )
 PARA = re.compile(r'\("([1-9][0-9]*)", \.inForce\)')
+STRING = re.compile(r'"(?:[^"\\\r\n]|\\[^\r\n])*"')
+COMMENT = re.compile(r"/-|-/")
+IMPORT = re.compile(r"import[ \t]+([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)")
+
+
+def source_lines(path):
+    """Read generated source, preserving literals and separating comment tokens.
+
+    Like semantic_coverage's restricted reader, this is not a general Lean
+    lexer: only the generator's ordinary single-line strings are supported.
+    Reject other literal forms instead of reading their contents as evidence.
+    """
+    source = path.read_text(encoding="utf-8")
+    out, pos, previous = [], 0, ""
+    while pos < len(source):
+        if source.startswith("--", pos):
+            end = source.find("\n", pos)
+            out.append(" ")
+            pos = len(source) if end < 0 else end
+            continue
+        if source.startswith("/-", pos):
+            start, depth = pos, 1
+            pos += 2
+            while depth:
+                token = COMMENT.search(source, pos)
+                if token is None:
+                    raise ValueError(f"{path}: unterminated block comment")
+                depth += 1 if token[0] == "/-" else -1
+                pos = token.end()
+            out.append(" " + "\n" * source[start:pos].count("\n"))
+            continue
+        char = source[pos]
+        if char == '"':
+            # Raw/interpolated strings and character literals need a different
+            # grammar; none is emitted by build_national_skeleton.
+            if (previous in ("#", "!", "'") or
+                    (pos and (source[pos - 1].isalnum() or source[pos - 1] in "_'"))):
+                raise ValueError(f"{path}: unsupported generated literal")
+            literal = STRING.match(source, pos)
+            if literal is None:
+                raise ValueError(f"{path}: unsupported generated string")
+            out.append(literal[0])
+            pos, previous = literal.end(), '"'
+            continue
+        if char == "'" and (pos == 0 or not (source[pos - 1].isalnum() or source[pos - 1] in "_'")):
+            raise ValueError(f"{path}: unsupported generated literal")
+        if char in "`«»":
+            raise ValueError(f"{path}: unsupported generated quotation")
+        out.append(char)
+        if not char.isspace():
+            previous = char
+        pos += 1
+    return [line.strip() for line in "".join(out).split("\n")]
 
 
 def check_source_file(mirror, article, filename):
@@ -63,24 +117,35 @@ def read_sections(root, meta):
     if any(part in ("", ".", "..") or re.search(r'[\\:\x00-\x1f]', part) for part in mirror.split("/")):
         raise ValueError(f"{law}: invalid mirror_path")
     base = root.joinpath(*module.split("."))
-    lines = base.with_suffix(".lean").read_text(encoding="utf-8").splitlines()
-    for prefix, field in (("def sha256 : String", "sha256"), ("  { id", "law_id"),
-                          ("    titleZh", "title_zh"), ("    effectiveDate", "effective_date"),
-                          ("    chinaLawPath", "mirror_path")):
+    lines = source_lines(base.with_suffix(".lean"))
+    for prefix, field in (("def sha256 : String", "sha256"), ("{ id", "law_id"),
+                          ("titleZh", "title_zh"), ("effectiveDate", "effective_date"),
+                          ("chinaLawPath", "mirror_path")):
         if f"{prefix} := {lean_str(meta[field])}" not in lines:
             raise ValueError(f"{module}: inconsistent {field}")
 
-    parts = [line.rsplit(".", 1)[1] for line in lines if line.startswith(f"import {module}.Part")]
+    parts = []
+    for line in lines:
+        if not line:
+            continue
+        match = IMPORT.fullmatch(line)
+        if match is None:
+            if re.match(r"import\b", line):
+                raise ValueError(f"{module}: unsupported import {line}")
+            break  # Only the actual import header can bring in shards.
+        name = match[1]
+        if name.startswith(f"{module}.Part"):
+            parts.append(name[len(module) + 1:])
     if len(parts) != integer(meta["sharded_parts"], 0, "sharded_parts"):
         raise ValueError(f"{module}: inconsistent shard count")
     for number, name in enumerate(parts, 1):
         if name != f"Part{number:03d}":
             raise ValueError(f"{module}: unexpected shard {name}")
-        lines.extend((base / f"{name}.lean").read_text(encoding="utf-8").splitlines())
+        lines.extend(source_lines(base / f"{name}.lean"))
 
     sections = {}
     for line in lines:
-        if not line.startswith("def s_"):
+        if not re.match(r"def[ \t]+s_", line):
             continue
         match = SEC.fullmatch(line)
         if not match:
@@ -108,7 +173,7 @@ def load_sources(index, root=ROOT):
     commit = string(index["pinned_mirror_commit"], "pinned_mirror_commit")
     as_of = string(index["as_of_date"], "as_of_date")
     day_key(as_of)
-    pins = (root / "CnLawNational/S/Index.lean").read_text(encoding="utf-8").splitlines()
+    pins = source_lines(root / "CnLawNational/S/Index.lean")
     if (not re.fullmatch("[0-9a-f]{40}", commit)
             or f'def pinnedMirrorCommit : String := "{commit}"' not in pins
             or f'def asOfDate : String := "{as_of}"' not in pins):
@@ -130,11 +195,13 @@ def load_sources(index, root=ROOT):
 
 
 def locate(rule, sources):
-    fields(rule, (*TEXT, "para", "amt", "when", "cond", "exc"), (), "rule")
+    fields(rule, (*TEXT, "para", "amt", "when", "cond", "exc"), ("scope",), "rule")
     for k in TEXT:
         string(rule[k], k)
     for k in ("amt", "when"):
         string(rule[k], k, allow_empty=True)
+    if "scope" in rule:
+        string(rule["scope"], "scope", allow_empty=True)
     for k in ("cond", "exc"):
         for value in array(rule[k], k):
             string(value, k)

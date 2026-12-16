@@ -35,7 +35,7 @@ class VerifyAllTests(unittest.TestCase):
         self.assertEqual(local, [
             ("scripts/sync_registry.py", "--check-topic"),
             ("scripts/build_defect_ledger.py", "--check-topic"),
-            ("scripts/build_site.py", "--check-topic"),
+            ("scripts/build_site.py", "--check-topic", "--check-links"),
             ("scripts/search_boundaries.py", "--check"),
             ("scripts/sync_contributors.py", "--check"),
             ("scripts/check_department_builds.py",),
@@ -52,7 +52,10 @@ class VerifyAllTests(unittest.TestCase):
         self.assertEqual(self.commands(), local[:2] + [
             ("scripts/build_skeleton.py",),
             ("scripts/build_site.py", "--exclude-phase3"),
-        ] + local[2:])
+        ] + local[2:-2] + [
+            ("scripts/verify.py", "--external-regressions"),
+            ("scripts/verify_national.py",),
+        ])
         self.git.assert_not_called()
 
     def test_local_base_is_explicit_and_forwarded_only_to_topic_checks(self) -> None:
@@ -66,7 +69,7 @@ class VerifyAllTests(unittest.TestCase):
                          ["scripts/sync_registry.py", "scripts/build_defect_ledger.py", "scripts/build_site.py"])
         for cmd in self.commands():
             if "--check-topic" in cmd:
-                self.assertEqual(cmd[2:], ("--base", "a" * 40))
+                self.assertEqual(cmd[-2:], ("--base", "a" * 40))
         self.run.reset_mock()
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as missing:
             verify_all.main([])
@@ -84,9 +87,21 @@ class VerifyAllTests(unittest.TestCase):
             for n in (2, 1, 2, 1)
         ])
         self.assertEqual(self.commands()[:3], [
-            (f"scripts/{script}", "--check-topic", "--base", "a" * 40)
-            for script in ("sync_registry.py", "build_defect_ledger.py", "build_site.py")
+            ("scripts/sync_registry.py", "--check-topic", "--base", "a" * 40),
+            ("scripts/build_defect_ledger.py", "--check-topic", "--base", "a" * 40),
+            ("scripts/build_site.py", "--check-topic", "--check-links", "--base", "a" * 40),
         ])
+
+    def test_dispatched_wall_check_uses_single_parent(self) -> None:
+        self.git.return_value = "c" * 40 + "\n"
+        with patch.dict(os.environ, GITHUB_EVENT_NAME="workflow_dispatch"):
+            self.assertEqual(verify_all.main(["--stage", "topic", "--ci"]), 0)
+        self.git.assert_called_once_with(
+            ["git", "rev-parse", "--verify", "--end-of-options", "HEAD^1^{commit}"],
+            cwd=verify_all.ROOT, text=True,
+        )
+        for cmd in self.commands():
+            self.assertEqual(cmd[2:], ("--base", "c" * 40))
 
     def test_pr_without_merge_checkout_fails_before_checks(self) -> None:
         self.git.side_effect = subprocess.CalledProcessError(128, "git")

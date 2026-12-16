@@ -58,10 +58,12 @@ from legal_numeric_parse import (  # noqa: E402
     CN_INT_N,
     CN_N,
     comparison_patterns,
+    comparison_value_pattern,
     parse_cn_number,
+    parse_comparison_number,
 )
 import national_z3_sweep as z3s  # noqa: E402
-from parsers import article_label, article_parts  # noqa: E402
+from parsers import ARTICLE_LABEL, article_label, article_parts, parse_article_label  # noqa: E402
 
 
 PINNED_COMMIT = z3s.PINNED_COMMIT
@@ -75,6 +77,7 @@ OUT_DIR = ROOT / "results" / "admin_regs_z3"
 OUT_JSON = OUT_DIR / "z3_findings.json"
 OUT_CSV = OUT_DIR / "z3_findings.csv"
 OUT_REPORT = ROOT / "reports" / "admin_regs_z3_audit.md"
+BATCH_SUMMARY_PATH = ROOT / "results" / "admin_regs" / "summary.json"
 
 EXPECTED_LIVE_ADMIN_REGS = 584
 DIRECT_LITIGATION_FLOOR_DAYS = 180  # Conservative lower bound for statutory 6 months
@@ -755,6 +758,39 @@ def _lean_info(short_title: str, art_str: str, kind: str) -> tuple[str, str, str
     return ("mechanical", "", "")
 
 
+def _check_lean_registration(f: dict[str, Any], errors: list[str]) -> None:
+    """Bind every row to the same evidence registry used by the sweep."""
+    fid = f.get("id", "")
+    title, kind, citation, pid = (
+        f.get(key) for key in ("reg_short_title", "kind", "citation_zh", "provision_id")
+    )
+    if not all(isinstance(v, str) and v for v in (title, kind, citation, pid)):
+        errors.append(f"Invalid Lean registration key for {fid}")
+        return
+    # The first citation is the source; a later cross-law citation is not the key.
+    loc = re.match(
+        rf"《{re.escape(title)}》(?:（[^）]*）)?({ARTICLE_LABEL}|全文)"
+        r"(?=第[0-9]+款|（第[0-9]+行）| × |$)", citation,
+    )
+    try:
+        if loc is None:
+            raise ValueError("missing source article")
+        art = "0" if loc[1] == "全文" else str(parse_article_label(loc[1]))
+    except ValueError:
+        errors.append(f"Invalid Lean registration source article for {fid}: {citation!r}")
+        return
+    # Keep inserted/dotted article identities intact; never match a numeric prefix.
+    tail = r"full(?:/line[0-9]+)?" if art == "0" else rf"art{re.escape(art)}(?:/p[0-9]+(?:/i[0-9]+)?)?"
+    if not re.fullmatch(r"/cn/admin_reg/[0-9a-f]{12}/" + tail, pid):
+        errors.append(f"Lean registration article mismatch for {fid}: {pid!r} vs {art!r}")
+        return
+    for field, expected in zip(("basis", "lean_decl", "lean_file"), _lean_info(title, art, kind)):
+        if f.get(field) != expected:
+            errors.append(
+                f"Lean registration mismatch for {fid}: {field} must equal {expected!r}, got {f.get(field)!r}"
+            )
+
+
 def run_admin_regs_z3_sweep(mirror: pathlib.Path) -> dict[str, Any]:
     """Execute the deterministic Z3 sweep across all 584 active State Council regulations."""
     z3s.require_z3()
@@ -1093,17 +1129,17 @@ def run_sweep_on_records(
     # ------------------------------------------------------------------
     # CLASS (c): Boundary gaps & substantive inclusive overlaps
     # ------------------------------------------------------------------
-    val_re = rf"(?:百分之({CN_N})|({CN_INT_N})分之({CN_INT_N})|({CN_N})(亿元|万元|千元|百元|十元|元|周岁|年|个月|日|天|小时|人|名|倍|%|亩|公顷|平方米|吨|公斤|千克|克|米|公里|千米))"
+    val_re = comparison_value_pattern("亿元|万元|千元|百元|十元|元|周岁|年|个月|日|天|小时|人|名|倍|%|亩|公顷|平方米|吨|公斤|千克|克|米|公里|千米")
 
     def _norm_val(m: re.Match[str]) -> tuple[str, Fraction] | None:
         if m.group(1):
-            v = parse_cn_number(m.group(1))
+            v = parse_comparison_number(m, 1)
             return ("pct", v / 100) if v is not None else None
         if m.group(2) and m.group(3):
-            d = parse_cn_number(m.group(2))
-            n = parse_cn_number(m.group(3))
+            d = parse_comparison_number(m, 2, integer_only=True)
+            n = parse_comparison_number(m, 3, integer_only=True)
             return ("pct", n / d) if (d and n is not None) else None
-        v = parse_cn_number(m.group(4))
+        v = parse_comparison_number(m, 4)
         u = m.group(5)
         if v is None:
             return None
@@ -1152,8 +1188,10 @@ def run_sweep_on_records(
                         after = utext[m.end() : m.end() + 12]
                         if re.match(r"(?:的)?(?:罚款|罚金|有期徒刑|拘役|管制|行政拘留|拘留|没收)", after):
                             continue
-                        if op == ">=" and re.match(rf"{val_re}(?:以下|以内)", after):
-                            continue
+                        if op == ">=":
+                            following = re.compile(rf"{val_re}(?:以下|以内)").match(utext, m.end())
+                            if following is not None and _norm_val(following) is not None:
+                                continue
                         if op == "<=" and re.search(r"以上$", utext[max(0, m.start() - 4) : m.start()]):
                             continue
                         ucomps.append((op, nv[0], nv[1], m.start(), m.end(), m.group(0)))
@@ -1167,9 +1205,18 @@ def run_sweep_on_records(
                     if ">" in ops and "<" in ops and ">=" not in ops and "<=" not in ops:
                         # Anti-FP guard: explicit `X和不满X` / `X或者不满X` covers equality!
                         lt_toks = [c for c in lst if c[0] == "<"]
+                        # A strict comparison operand is not an equality guard.
                         explicit_eq = any(
-                            re.search(rf"{val_re}(?:和|以及|或者|与)$", utext[max(0, lt[3] - 10) : lt[3]])
+                            _norm_val(eq) == (unit, val)
+                            and not any(
+                                c[0] in ("<", ">")
+                                and c[3] < eq.end() and eq.start() < c[4]
+                                for c in ucomps
+                            )
                             for lt in lt_toks
+                            for eq in re.compile(rf"{val_re}(?:和|以及|或者|与)$").finditer(
+                                utext, 0, lt[3]
+                            )
                         )
                         if explicit_eq:
                             explicit_equal_guards_filtered.append(
@@ -1337,8 +1384,10 @@ def run_sweep_on_records(
                     after = full[m.end() : m.end() + 12]
                     if re.match(r"(?:的)?(?:罚款|罚金|有期徒刑|拘役|管制|行政拘留|拘留|没收)", after):
                         continue
-                    if op == ">=" and re.match(rf"{val_re}(?:以下|以内)", after):
-                        continue
+                    if op == ">=":
+                        following = re.compile(rf"{val_re}(?:以下|以内)").match(full, m.end())
+                        if following is not None and _norm_val(following) is not None:
+                            continue
                     if op == "<=" and re.search(r"以上$", full[max(0, m.start() - 4) : m.start()]):
                         continue
                     art_comps.append((op, nv[0], nv[1], m.start(), m.end(), m.group(0)))
@@ -1965,7 +2014,7 @@ def _independent_replay_witness(f: dict[str, Any], errors: list[str]) -> None:
     """Independently verify exact integer/rational arithmetic of each finding's Z3 witness."""
     fid = f.get("id", "?")
     try:
-        w = json.loads(f["z3_witness"])
+        w = json.loads(f["z3_witness"], object_pairs_hook=z3s._unique_json_object)
     except Exception as exc:  # noqa: BLE001
         errors.append(f"Invalid z3_witness JSON for {fid}: {exc}")
         return
@@ -1998,9 +2047,35 @@ def _independent_replay_witness(f: dict[str, Any], errors: list[str]) -> None:
     elif kind == "boundary-gap":
         if not w.get("patch_gap_free_verified") or not w.get("uncovered_value"):
             errors.append(f"Incomplete boundary-gap witness for {fid}")
+        if {"overlap_value", "overlaps", "overlap_count", "patch_disjoint_verified"} & w.keys():
+            errors.append(f"Boundary-gap witness kind mismatch for {fid}")
     elif kind == "boundary-overlap":
         if not w.get("patch_disjoint_verified"):
             errors.append(f"Unverified boundary-overlap patch for {fid}")
+        if {"uncovered_value", "patch_gap_free_verified"} & w.keys():
+            errors.append(f"Boundary-overlap witness kind mismatch for {fid}")
+        # Classify by key presence so a falsey field cannot hide a mixed witness.
+        if {"overlaps", "overlap_count"} & w.keys():
+            overlaps = w.get("overlaps")
+            valid = (
+                "overlap_value" not in w
+                and isinstance(overlaps, list) and bool(overlaps)
+                and type(w.get("overlap_count")) is int
+                and w["overlap_count"] == len(overlaps)
+            )
+        else:
+            value = w.get("overlap_value")
+            valid = isinstance(value, str) and bool(value)
+        if not valid:
+            errors.append(f"Incomplete boundary-overlap witness for {fid}")
+    elif kind == "age-boundary-overlap":
+        # Age and deadline findings share class D, but not their evidence shape.
+        if (
+            not {"overlap_age_years", "eligibility_range", "dismissal_threshold"} <= w.keys()
+            or not w.get("patch_disjoint_verified")
+            or "special_reg_days" in w
+        ):
+            errors.append(f"Incomplete or mismatched age-boundary-overlap witness for {fid}")
     elif kind == "period-limitation-clash":
         sp = w.get("special_reg_days")
         gen = w.get("admin_reconsideration_law_days")
@@ -2033,6 +2108,89 @@ def _independent_replay_witness(f: dict[str, Any], errors: list[str]) -> None:
             errors.append(f"integer-unsat arithmetic mismatch for {fid}")
 
 
+def _check_finding_sources(findings: list[dict[str, Any]]) -> list[str]:
+    """Bind findings to live editions in the verified offline regulation lock."""
+    try:
+        lock = arc.verify_committed_artifacts(lock_path=arc.LOCK_PATH)
+        if lock["mirror"]["commit"] != PINNED_COMMIT or lock["as_of"] != AS_OF_DATE:
+            raise ValueError("admin source lock has a different pinned commit or as_of")
+        sources: dict[tuple[str, str], str] = {}
+        for regulation in lock["instruments"]:
+            if regulation["status"] != "in_force":
+                continue
+            title, effective, source = (
+                regulation["short_title"], regulation["effective"], regulation["path"]
+            )
+            if not all(isinstance(value, str) and value for value in (title, effective, source)):
+                raise ValueError("admin source lock requires short_title, effective and path")
+            key = (title, effective)
+            if key in sources:
+                raise ValueError(f"ambiguous admin source identity: {key!r}")
+            sources[key] = source
+    except (OSError, KeyError, TypeError, AttributeError, ValueError, RecursionError) as exc:
+        return [f"Cannot validate admin finding sources: {exc}"]
+
+    errors: list[str] = []
+    for finding in findings:
+        fid = finding.get("id")
+        key = (finding.get("reg_short_title"), finding.get("effective_date"))
+        source = sources.get(key) if all(isinstance(value, str) for value in key) else None
+        if source is None:
+            errors.append(f"Unknown in-force admin source edition for {fid}: {key!r}")
+            continue
+        if not z3s._citation_matches_edition(finding.get("citation_zh"), *key):
+            errors.append(f"citation_zh does not match source edition for {fid}")
+        provision_id = finding.get("provision_id")
+        prefix = f"/cn/admin_reg/{_reg_slug(source)}/"
+        if not isinstance(provision_id, str) or not provision_id.startswith(prefix):
+            errors.append(f"provision_id does not match source regulation for {fid}")
+        if not z3s._source_url_matches(finding.get("official_url"), source):
+            errors.append(f"official_url does not match pinned source {source!r} for {fid}")
+    return errors
+
+
+def _check_input_statistics(summary: dict[str, Any]) -> list[str]:
+    """Cross-check scan counts against the same-edition committed batch audit.
+
+    Both generators count numbered articles/paragraphs separately from unnumbered
+    body lines. This checks their agreement, not a fresh parse of the mirror.
+    """
+    source = str(BATCH_SUMMARY_PATH)
+    try:
+        batch = json.loads(
+            BATCH_SUMMARY_PATH.read_text(encoding="utf-8"),
+            object_pairs_hook=z3s._unique_json_object,
+        )
+    except (OSError, ValueError, RecursionError) as exc:
+        return [f"Invalid admin-reg batch summary {source}: {exc}"]
+    if not isinstance(batch, dict):
+        return [f"Invalid admin-reg batch summary {source}: expected a JSON object"]
+
+    errors: list[str] = []
+    for field, expected in (("as_of", AS_OF_DATE), ("pinned_mirror_commit", PINNED_COMMIT)):
+        if batch.get(field) != expected:
+            errors.append(f"{source}.{field} must equal {expected!r}, got {batch.get(field)!r}")
+    if errors:
+        return errors
+
+    for field, batch_field in (
+        ("live_admin_regs_scanned", "live_admin_regs_scanned"),
+        ("articles_scanned", "total_articles_scanned"),
+        ("paragraphs_scanned", "total_paragraphs_scanned"),
+        ("unnumbered_admin_regs_scanned", "unnumbered_admin_regs_scanned"),
+        ("unnumbered_lines_scanned", "unnumbered_text_lines_scanned"),
+    ):
+        actual, expected = summary.get(field), batch.get(batch_field)
+        valid_expected = type(expected) is int and expected >= 0
+        if not valid_expected:
+            errors.append(f"{source}.{batch_field} must be a non-negative integer, got {expected!r}")
+        if type(actual) is not int or actual < 0:
+            errors.append(f"summary.{field} must be a non-negative integer, got {actual!r}")
+        elif valid_expected and actual != expected:
+            errors.append(f"summary.{field} must equal {expected} from {source}.{batch_field}, got {actual}")
+    return errors
+
+
 def check_committed_outputs() -> list[str]:
     """Validate committed JSON, CSV, Markdown report, and Lean theorem links offline."""
     errors: list[str] = []
@@ -2046,7 +2204,7 @@ def check_committed_outputs() -> list[str]:
     if raw_json.startswith(b"\xef\xbb\xbf") or b"\r\n" in raw_json:
         return ["z3_findings.json must be UTF-8 (no BOM) with LF line endings"]
     try:
-        payload = json.loads(raw_json.decode("utf-8"))
+        payload = json.loads(raw_json.decode("utf-8"), object_pairs_hook=z3s._unique_json_object)
     except (ValueError, RecursionError) as exc:
         return [f"Invalid z3_findings.json: {exc}"]
     if not isinstance(payload, dict):
@@ -2058,6 +2216,7 @@ def check_committed_outputs() -> list[str]:
     if not isinstance(findings, list) or not all(isinstance(f, dict) for f in findings):
         return ["z3_findings.json findings must be an array of objects"]
 
+    errors.extend(_check_finding_sources(findings))
     for field, expected in (
         ("schema_version", SCHEMA_VERSION),
         ("as_of", AS_OF_DATE),
@@ -2066,6 +2225,8 @@ def check_committed_outputs() -> list[str]:
     ):
         if summary.get(field) != expected:
             errors.append(f"summary.{field} must equal {expected!r}, got {summary.get(field)!r}")
+
+    errors.extend(_check_input_statistics(summary))
 
     if type(summary.get("total_findings")) is not int or summary["total_findings"] != len(findings):
         errors.append(f"summary.total_findings must equal {len(findings)}")
@@ -2077,6 +2238,8 @@ def check_committed_outputs() -> list[str]:
         errors.append(f"summary.distinct_regulations_with_findings must equal {distinct_regs}")
 
     for i, f in enumerate(findings):
+        if f.get("as_of") != summary.get("as_of"):
+            errors.append(f"findings[{i}].as_of must equal summary.as_of")
         for field in FINDING_DISTRIBUTIONS.values():
             if not isinstance(f.get(field), str):
                 errors.append(f"findings[{i}].{field} must be a string")
@@ -2106,11 +2269,13 @@ def check_committed_outputs() -> list[str]:
 
     # Verify per-finding integrity, witness arithmetic, and Lean theorem presence
     seen_ids: set[str] = set()
-    valid_classes = {
-        "class_a_penalty_inversion",
-        "class_b_integer_ratio_unsat",
-        "class_c_boundary_gap_overlap",
-        "class_d_age_period_limitation",
+    valid_kinds_by_class = {
+        "class_a_penalty_inversion": ("penalty-inversion",),
+        "class_b_integer_ratio_unsat": ("integer-unsat",),
+        "class_c_boundary_gap_overlap": ("boundary-gap", "boundary-overlap"),
+        "class_d_age_period_limitation": (
+            "age-boundary-overlap", "period-limitation-clash", "litigation-limitation-clash",
+        ),
     }
     valid_taxonomies = {"legislativeDefect", "interpretiveGap", "constructiveLeave"}
     lean_cache: dict[str, str] = {}
@@ -2122,17 +2287,23 @@ def check_committed_outputs() -> list[str]:
             errors.append(f"Duplicate finding id: {fid}")
         else:
             seen_ids.add(fid)
-        if f.get("defect_class") not in valid_classes:
-            errors.append(f"Invalid defect_class for {fid}: {f.get('defect_class')!r}")
+        defect_class, kind = f.get("defect_class"), f.get("kind")
+        allowed_kinds = valid_kinds_by_class.get(defect_class, ()) if isinstance(defect_class, str) else ()
+        if not allowed_kinds:
+            errors.append(f"Invalid defect_class for {fid}: {defect_class!r}")
+        elif kind not in allowed_kinds:
+            errors.append(f"Invalid kind for {fid}: {kind!r} not allowed for defect_class {defect_class!r}")
         if f.get("taxonomy") not in valid_taxonomies:
             errors.append(f"Invalid taxonomy for {fid}: {f.get('taxonomy')!r}")
         if not f.get("words") or len(str(f["words"])) < 8:
             errors.append(f"Missing or too-short verbatim words for {fid}")
-        if not str(f.get("official_url", "")).startswith(GITHUB_MIRROR_BLOB_BASE):
-            errors.append(f"official_url not pinned to {PINNED_COMMIT} for {fid}")
         if re.search(r"全文第\d+款", str(f.get("citation_zh", ""))):
             errors.append(f"Fabricated unnumbered paragraph citation for {fid}: {f.get('citation_zh')!r}")
-        _independent_replay_witness(f, errors)
+        # Do not dispatch a witness to an unrelated replay branch or treat an
+        # unknown kind as an unregistered mechanical finding.
+        if kind in allowed_kinds:
+            _independent_replay_witness(f, errors)
+            _check_lean_registration(f, errors)
 
         if f.get("basis") == "proved":
             decl = str(f.get("lean_decl", ""))

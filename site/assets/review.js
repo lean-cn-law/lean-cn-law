@@ -131,10 +131,11 @@
     const ledgerTotal = data.groups[0].length + data.groups[2].length + data.groups[3].filter(r => r.dep !== "行政法规").length;
     const scopeNote = en
       ? '<p class="rv-scope-note"><strong>Counting note:</strong> These numbers track review tasks grouped by question type, not statutory defect counts. “Do these two provisions conflict?” lists <strong>'+fmt(pairTotal)+' supplementary provision pairs, including pairs within one article</strong>, and “Are names and citations accurate?” also includes '+fmt(adminTotal)+' administrative-regulation static checks. For the authoritative '+fmt(ledgerTotal)+'-item deduplicated defect ledger, visit the <a href="'+esc(data.reviewCenter)+'">Defect Review Center →</a></p>'
-      : '<p class="rv-scope-note"><strong>口径说明：</strong>上方数字代表按问题归类的待核对任务数，不等同于已认定或疑似法律漏洞总数。「两条规定冲突吗？」中的 <strong>'+fmt(pairTotal)+' 组条文配对</strong>属于补充的规范配对核对任务（含同条不同款），「名称和引用对吗？」另含 '+fmt(adminTotal)+' 项行政法规静态检查；权威的 '+fmt(ledgerTotal)+' 项七通道去重缺陷台账，请见 <a href="'+esc(data.reviewCenter)+'">《疑似漏洞复核中心》→</a></p>';
+      : '<p class="rv-scope-note"><strong>口径说明：</strong>上方数字代表按问题归类的待核对任务数，不等同于已认定或疑似法律漏洞总数。「两条规定冲突吗？」中的 <strong>'+fmt(pairTotal)+' 组条文配对</strong>属于补充的规范配对核对任务（含同条不同款），「名称和引用对吗？」另含 '+fmt(adminTotal)+' 项行政法规静态检查；完整的 '+fmt(ledgerTotal)+' 项跨来源合并去重总清单，请见 <a href="'+esc(data.reviewCenter)+'">《疑似漏洞复核中心》→</a></p>';
     root.innerHTML=heading(t("按问题复核法条","Review Provisions by Question"),t("抽三题试试","Try 3 questions"),"pilot.html")+
       '<p class="rv-lead">'+t("点「进入核对」，写一句您发现的问题即可。您可以复制给协作者，也可以自行在 GitHub 留言。草稿留在当前页面，离开前可导出。",
         "Open an item and write even one sentence. Copy it for a collaborator or post on GitHub yourself. Export drafts before leaving this page.")+'</p>'+
+      '<div class="rv-links"><a href="cross-review.html">'+t("交叉复核工作台","Cross-review workspace")+' →</a></div>'+
       '<nav class="rv-tabs" aria-label="'+t("问题分类","Question categories")+'">'+questions.map((q,i)=>'<button><strong>'+q+'</strong><small class="rv-tab-sub">'+tabSubs[i]+'</small><span></span></button>').join("")+'</nav>'+
       scopeNote+'<p class="rv-tab-hint" id="tabHint"></p>'+
       '<div class="rv-bar rv-search"><input id="q" type="search" aria-label="'+t("搜索","Search")+
@@ -171,6 +172,7 @@
         return '<details class="rv-entry" id="r-'+esc(r.id)+'"><summary><span><strong>'+esc(r.title)+'</strong>'+
           '<span class="rv-desc">'+esc(title(r))+'</span></span><span class="rv-label">'+esc(label)+'</span></summary>'+
           '<div class="rv-content">'+(r.date?'<p>'+t("所列版本施行日　","Listed edition effective ")+esc(r.date)+'</p>':"")+detail(r)+
+          (data.verdicts && data.verdicts[r.id] ? window.practiceDetails(data.verdicts[r.id], true) : "")+
           '<div class="rv-links">'+(pending(r)?'<a class="action-primary" href="pilot.html#'+esc(r.id)+'">'+
           t("进入核对","Review this item")+' →</a>':"")+feedback(r)+'</div></div></details>';
       }).join("") || '<p>'+t("当前筛选条件下暂无待核对的问题，可点「重置筛选」或切换其他状态查看。","No matching questions under the current filters—reset filters or switch status to view more.")+'</p>';
@@ -224,7 +226,9 @@
     }
     const first=byHash();
     const pool=first ? data.groups[groupOf(first)].filter(pending) : data.pilot.map(id=>ids.get(id)).filter(pending);
-    const drafts=new Map();
+    // Older notes are for display only. All actions and exports read current drafts.
+    let drafts=new Map();
+    const previous=new Map();
     const version="review-2/"+data.edition;
     // The preparation file can grow when the reviewer adds an answer and exports
     // citations. Each UTF-16 unit needs at most six bytes as a JSON escape.
@@ -258,8 +262,39 @@
       $("done").innerHTML='<span>'+t("已记录 ","Recorded ")+count+t(" 题","")+'</span>'+
         [1,2,3].map(k=>'<i aria-hidden="true" class="'+(lit>=k?"filled":"")+'"></i>').join("")+
         (lit===3 ? '<b>'+t("一轮完成！","Round complete!")+'</b>' : "");
-      $("history").innerHTML=options([["",t("回看我的记录","Revisit notes")],...[...drafts.keys()].map((id,k)=>[id,(k+1)+" · "+ids.get(id).title])]);
-      $("history").hidden=$("save").disabled=!drafts.size;
+      const order=imported ? batch.map(r=>r.id) : [];
+      const entries=[...new Set([...order,...drafts.keys(),...previous.keys()])]
+        .filter(id=>drafts.has(id)||previous.has(id)).map(id=>ids.get(id));
+      $("history").innerHTML=options([["",t("回看我的记录","Revisit notes")],...entries.map((r,k)=>
+        [r.id,(k+1)+" · "+r.title+(previous.has(r.id)?t("（含历史记录）"," (with history)"):"")])]);
+      $("history").hidden=!entries.length;
+      $("save").disabled=!drafts.size;
+    }
+    function keepEarlier(x){
+      const notes=previous.get(x.id) || [];
+      if(notes.some(y=>y.key===x.key && y.choice===x.choice && y.reason===x.reason &&
+                   y.finished===x.finished && y.preparation===x.preparation))return;
+      notes.push(x);
+      previous.set(x.id,notes);
+    }
+    function earlierNote(r){
+      const notes=previous.get(r.id);
+      if(!notes)return "";
+      return '<aside id="earlier" aria-labelledby="earlierTitle"><h3 id="earlierTitle">'+
+        t("材料标识已变化","Evidence key changed")+'</h3><p>'+
+        t("请按本页材料重新核对。历史记录仅供参考，不计入进度，也不会随新记录导出。请保留原文件。",
+          "Review the evidence on this page again. Earlier notes are read-only and excluded from progress and exports. Keep the original file.")+
+        '</p>'+notes.map((x,k)=>earlierDetails(r,x,k+1)).join("")+'</aside>';
+    }
+    function earlierDetails(r,x,n){
+      const assessment=choices(r).find(([v])=>v===x.choice)?.[1];
+      return '<details class="rv-more"><summary>'+n+' · '+
+        (x.finished?t("查看原记录","View earlier answer"):t("查看原草稿","View earlier draft"))+'</summary><p>'+
+        t("旧材料标识 ","Earlier evidence key ")+esc(x.key)+'</p>'+
+        (assessment?'<p>'+t("原判断　","Earlier assessment · ")+esc(assessment)+'</p>':"")+
+        (x.reason?'<p><b>'+t("原意见","Earlier comment")+'</b>\n'+esc(x.reason)+'</p>':"")+
+        (x.preparation?'<p><b>'+t("原 AI 备料 · 未核实","Earlier AI notes · unverified")+'</b>\n'+esc(x.preparation)+'</p>':"")+
+        '</details>';
     }
     function controls(){
       const draft=drafts.get(batch[i].id);
@@ -286,7 +321,7 @@
       }
       const draft=drafts.get(r.id);
       $("case").innerHTML='<h2 tabindex="-1">'+(r.sides?t("两条规定能同时遵守吗？","Can both rules be followed?"):questions[groupOf(r)])+'</h2><h3>'+esc(r.title)+'</h3>'+
-        '<p>'+esc(r.sides ? r.actor : r.headline)+(r.date?'　·　'+t("所列版本施行日 ","Listed edition effective ")+esc(r.date):"")+'</p>'+detail(r);
+        '<p>'+esc(r.sides ? r.actor : r.headline)+(r.date?'　·　'+t("所列版本施行日 ","Listed edition effective ")+esc(r.date):"")+'</p>'+detail(r)+earlierNote(r);
       $("post").innerHTML=feedback(r);
       $("materials").hidden=!draft?.preparation;
       $("preparation").textContent=draft?.preparation || "";
@@ -329,7 +364,7 @@
     $("history").onchange=()=>{
       const r=ids.get($("history").value);
       if(!r)return;
-      if(imported){i=batch.indexOf(r);show();}
+      if(imported && batch.includes(r)){i=batch.indexOf(r);show();}
       else {$("dep").value="";start(r);}
       window.scrollTo(0,0);
     };
@@ -408,24 +443,36 @@
         if(file.size>maxImportBytes)throw Error();
         const p=JSON.parse(await file.text());
         if(p.version!==version || !Array.isArray(p.records))throw Error();
-        const next=new Map();
+        const next=[], current=new Map(), older=new Map();
         let skipped=0;
         for(const x of p.records){
+          if(!x || typeof x.id!=="string")throw Error();
           const r=ids.get(x.id);
-          if(!r || r.id!==x.id || r.key!==x.key || closed(r)){skipped++;continue;}
-          if(next.has(x.id) || (x.choice!=="" && !choices(r).some(c=>c[0]===x.choice)) ||
+          if(!r || r.id!==x.id || closed(r)){skipped++;continue;}
+          if(current.has(x.id) || older.has(x.id) || typeof x.key!=="string" || !/^[0-9a-f]{24}$/.test(x.key) ||
+            (x.choice!=="" && !choices(r).some(c=>c[0]===x.choice)) ||
             typeof x.reason!=="string" || x.reason.length>noteLimit || typeof x.finished!=="boolean" ||
             (x.preparation!==undefined && (typeof x.preparation!=="string" || x.preparation.length>noteLimit)) ||
             (x.finished && !valid(x))) throw Error();
-          next.set(x.id,{id:x.id,key:x.key,choice:x.choice,reason:x.reason,finished:x.finished,preparation:x.preparation});
+          const target=x.key===r.key ? current : older;
+          target.set(x.id,{id:x.id,key:x.key,choice:x.choice,reason:x.reason,finished:x.finished,preparation:x.preparation});
+          next.push(r);
         }
-        if(next.size){
-          if(dirty && !confirm(t("用导入的记录替换尚未导出的内容？","Replace unexported notes?")))return;
-          drafts.clear(); next.forEach((x,k)=>drafts.set(k,x));
-          dirty=false; $("dep").value="";
-          imported=true; batch=[...next.keys()].map(id=>ids.get(id)); i=0; show(); window.scrollTo(0,0);
+        if(next.length){
+          // Validate the entire file before changing either collection. Importing
+          // only history must never replace a new answer or clear its dirty flag.
+          if(current.size){
+            if(dirty && !confirm(t("用导入的记录替换尚未导出的内容？","Replace unexported notes?")))return;
+            drafts=current;
+            dirty=false;
+          }
+          older.forEach(keepEarlier);
+          $("dep").value="";
+          imported=true; batch=next; i=0; show(); window.scrollTo(0,0);
         }
-        $("message").textContent=t("已导入 ","Imported ")+next.size+(skipped?t(" 题（另有已复核或材料更新，已跳过 "," items (skipped ")+skipped+t(" 题）"," closed or updated)") : t(" 题"," items"));
+        $("message").textContent=t("已导入 ","Imported ")+next.length+t(" 题","")+
+          (older.size?t(" · 其中只读历史记录 "," · Read-only history ")+older.size:"")+
+          (skipped?t(" · 已跳过 "," · Skipped ")+skipped:"");
       } catch {
         $("message").textContent=t("文件格式或版本不符，保留当前记录。","File or version mismatch. Current notes kept.");
       } finally {$("file").value="";}

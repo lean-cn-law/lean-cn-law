@@ -35,17 +35,17 @@ class CodeownersPolicyTests(unittest.TestCase):
         self.assertFalse(self.raw.startswith(b"\xef\xbb\xbf"))
         self.assertNotIn(b"\r\n", self.raw)
 
-    def test_no_global_wildcard_and_crazywoola_removed(self) -> None:
+    def test_no_global_wildcard_and_crazywoola_only_reviews_actions(self) -> None:
         patterns = [pattern for pattern, _ in self.rules]
         self.assertNotIn("*", patterns)
-        for pattern, owners in self.rules:
-            self.assertNotIn(
-                "@crazywoola",
-                owners,
-                f"@crazywoola must not be auto-pinged on {pattern}",
-            )
+        routes = {"/.github/workflows/", "/.github/actions/"}
+        self.assertEqual({p for p, owners in self.rules if "@crazywoola" in owners}, routes)
+        rules = dict(self.rules)
+        for route in routes:
+            self.assertGreater(patterns.index(route), patterns.index("/.github/"))
+            self.assertEqual(set(rules[route]), set(rules["/.github/"]) | {"@crazywoola"})
 
-    def test_owner_yinkaiyu_only_on_six_constitutional_paths(self) -> None:
+    def test_owner_yinkaiyu_only_on_governance_paths(self) -> None:
         expected = {
             "/AGENTS.md",
             "/GOVERNANCE.md",
@@ -54,6 +54,8 @@ class CodeownersPolicyTests(unittest.TestCase):
             "/docs/ROADMAP.md",
             "/docs/en/ROADMAP.md",
             "/.github/",
+            "/.github/workflows/",
+            "/.github/actions/",
         }
         actual = {pattern for pattern, owners in self.rules if "@YinkaiYu" in owners}
         self.assertEqual(actual, expected)
@@ -96,9 +98,12 @@ class TriageWorkflowSecurityTests(unittest.TestCase):
         self.assertFalse(self.raw.startswith(b"\xef\xbb\xbf"))
         self.assertNotIn(b"\r\n", self.raw)
 
-    def test_uses_only_builtin_github_token(self) -> None:
-        secret_refs = set(re.findall(r"secrets\.([A-Za-z0-9_]+)", self.text))
-        self.assertEqual(secret_refs, {"GITHUB_TOKEN"})
+    def test_only_archive_job_uses_project_token(self) -> None:
+        triage, marker, archive = self.text.partition("\n  archive-done:\n")
+        self.assertTrue(marker)
+        pattern = r"secrets\.([A-Za-z0-9_]+)"
+        self.assertEqual(set(re.findall(pattern, triage)), {"GITHUB_TOKEN"})
+        self.assertEqual(set(re.findall(pattern, archive)), {"PROJECT_ARCHIVE_TOKEN"})
 
     def test_fork_safety_guards_present(self) -> None:
         self.assertIn("ref: main", self.text)
@@ -154,6 +159,76 @@ class IssueAndPrTriageLogicTests(unittest.TestCase):
         self.assertIn(rsi.TRACK_LEGAL, added)
         self.assertIn(rsi.LABEL_LEGAL_REVIEW, added)
 
+    def test_live_issue_template_headings_and_dropdowns_match_triage(self) -> None:
+        legal_tpl = (ROOT / ".github/ISSUE_TEMPLATE/legal_review.yml").read_text(encoding="utf-8")
+        labels = re.findall(r'^\s*label:\s*"([^"]+)"', legal_tpl, flags=re.MULTILINE)
+        self.assertGreaterEqual(len(labels), 3)
+        target_heading = labels[0]
+        analysis_heading = labels[2]
+        body = (
+            f"### {target_heading}\n\n"
+            "《公司法》第252条\n\n"
+            f"### {analysis_heading}\n\n"
+            "另参《行政处罚法》相关条款。\n"
+        )
+        added = rsi.classify_issue("[法学复核] 公司法条款核对", body, ["legal-review"])
+        self.assertIn("dept:civil-commercial", added)
+        self.assertNotIn("dept:administrative", added)
+        self.assertIn(rsi.TRACK_LEGAL, added)
+        self.assertIn(rsi.LABEL_LEGAL_REVIEW, added)
+
+        statute_tpl = (ROOT / ".github/ISSUE_TEMPLATE/statute_track.yml").read_text(encoding="utf-8")
+        cross_opts = [
+            m.group(1)
+            for m in re.finditer(r'^\s*-\s*"([^"]*(?:跨省市|Cross-Province)[^"]*)"', statute_tpl, flags=re.MULTILINE)
+        ]
+        self.assertTrue(cross_opts, "Expected cross-province dropdown option in statute_track.yml")
+        for opt in cross_opts:
+            self.assertTrue(rsi._is_cross_dept_dropdown(opt), f"Not recognized as cross-dept: {opt}")
+
+    def test_review_targets_route_full_and_short_titles_by_index_department(self) -> None:
+        index = ROOT / "reports/national_300_skeleton_index.json"
+        statutes = json.loads(index.read_text(encoding="utf-8"))["statutes"]
+        departments = {
+            "宪法": "dept:constitutional",
+            "宪法相关法": "dept:constitutional",
+            "民法商法": "dept:civil-commercial",
+            "行政法": "dept:administrative",
+            "经济法": "dept:economic",
+            "社会法": "dept:social",
+            "生态环境法": "dept:ecological",
+            "刑法": "dept:criminal",
+            "诉讼与非诉讼程序法": "dept:procedural",
+        }
+        self.assertEqual({law["department"] for law in statutes}, set(departments))
+        heading = "### 涉及的文件路径、发现编号或定理名 / Target File, Finding ID, or Theorem\n\n"
+        for law in statutes:
+            expected = departments[law["department"]]
+            for field in ("title_zh", "short_title"):
+                target = f"《{law[field]}》"
+                with self.subTest(target=target, field=field):
+                    added = rsi.classify_issue("[法学复核] 示例", heading + target, ["legal-review"])
+                    self.assertEqual(added, [expected, rsi.LABEL_LEGAL_REVIEW, rsi.TRACK_LEGAL])
+
+    def test_statute_names_do_not_hide_other_references(self) -> None:
+        self.assertEqual(rsi.infer_department_from_text("社会保险法第十条"), ["dept:social"])
+        self.assertEqual(rsi.infer_department_from_text("《军人保险法》与《社会保险法》"), ["dept:social"])
+        for text in ("《社会保险法》与《保险法》", "《社会保险法》与合同编"):
+            with self.subTest(text=text):
+                self.assertEqual(rsi.infer_department_from_text(text), ["dept:civil-commercial", "dept:social"])
+                added = rsi.classify_issue("[法学复核] 示例", text, ["legal-review"])
+                self.assertFalse(any(label.startswith("dept:") for label in added))
+        self.assertEqual(rsi.infer_department_from_text("减刑法定条件"), [])
+
+    def test_indexed_title_yields_to_path_dropdown_and_manual_department(self) -> None:
+        target = "《社会保险法》 CnLaw/Semantics/Economic/Taxation/Basic.lean"
+        self.assertEqual(rsi.infer_department_from_text(target), ["dept:economic"])
+        body = "### 所属法律部门 / Legal Department\n\n刑法（Criminal）\n\n### 涉及的官方成文法\n\n《社会保险法》"
+        added = rsi.classify_issue("[漏洞线索] 示例", body, ["defect-lead"])
+        self.assertEqual([label for label in added if label.startswith("dept:")], ["dept:criminal"])
+        added = rsi.classify_issue("[法学复核] 示例", "《社会保险法》", ["legal-review", "dept:economic"])
+        self.assertFalse(any(label.startswith("dept:") for label in added))
+
     def test_issue_architecture_routes_to_lean_engineering(self) -> None:
         added = rsi.classify_issue("[技术故障] lake build timeout", "### 受影响子系统\n\nCI", ["bug", "architecture"])
         self.assertEqual(added, [rsi.TRACK_LEAN])
@@ -182,6 +257,22 @@ class IssueAndPrTriageLogicTests(unittest.TestCase):
     def test_issue_wechat_qr_ignored(self) -> None:
         added = rsi.classify_issue("社区微信群二维码失效，请更新", "二维码已失效", [])
         self.assertEqual(added, [])
+
+    def test_pr_constitution_semantics_path(self) -> None:
+        for path in (
+            "CnLaw/Semantics/Constitution/StateInstitutions/InstitutionalPowers.lean",
+            "CnLaw/Semantics/Constitutional/Organization/Authority.lean",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(rsi.classify_pr([path], []), ["dept:constitutional", rsi.TRACK_CROSS])
+
+    def test_pr_constitution_generated_path(self) -> None:
+        for path in (
+            "CnLaw/Generated/Constitution/NormVerify.lean",
+            "CnLaw/Generated/Constitutional/NormVerify.lean",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(rsi.classify_pr([path], []), ["dept:constitutional", rsi.TRACK_LEAN])
 
     def test_pr_classification_departments_tracks_and_escalations(self) -> None:
         # Pure economic semantics PR
@@ -636,7 +727,7 @@ class RSIDigestTests(unittest.TestCase):
         self.assertEqual(len(metrics.legal_review_items), 2)
 
         md = rsi.render_rsi_markdown(metrics)
-        self.assertIn("Owner RSI Governance Digest", md)
+        self.assertIn("Maintainer & Lead Governance Digest", md)
         self.assertIn("PR #102", md)
         self.assertIn("Issue #203", md)
         self.assertIn("`CnLaw.lean`", md)
@@ -665,6 +756,44 @@ class RSIDigestTests(unittest.TestCase):
             parsed = json.loads(out_json.read_text(encoding="utf-8"))
             self.assertEqual(parsed["merged_prs_window"], 1)
             self.assertEqual(parsed["open_prs_mergeability_unknown"], 0)
+
+    def test_known_hotspots_and_high_impact_infra_scope(self) -> None:
+        for rel in (
+            "results/unified_defects_ledger.json",
+            "site/assets/defects_ledger.json",
+            "site/docs/dashboard.html",
+            "site/en/docs/dashboard.html",
+            "site/defects/index.html",
+            "site/en/defects/index.html",
+            "site/theorem-map/index.html",
+            "site/en/theorem-map/index.html",
+            "site/assets/theorem-map/progress-data.js",
+            "site/assets/theorem-map/explain-data.js",
+        ):
+            self.assertIn(rel, rsi.KNOWN_HOTSPOT_FILES)
+
+        for path in (
+            ".github/workflows/ci.yml",
+            "./.github/workflows/ci.yml",
+            "scripts/verify_all.py",
+            "scripts/check_semantics_conformance.py",
+            "scripts/verification/verify.py",
+            "scripts/sync_registry.py",
+            "./scripts/sync_registry.py",
+            "CnLaw/Kernel/TemporalValidity.lean",
+            r".\CnLaw\Kernel\Norm.lean",
+            ".agents/skills/lean-cn-law-pr-review/SKILL.md",
+        ):
+            self.assertTrue(rsi.is_high_impact_infra_path(path), path)
+            self.assertNotIn(path, rsi.CONSTITUTIONAL_PATHS)
+            self.assertNotIn(rsi.LABEL_OWNER_DECISION, rsi.classify_pr([path], []))
+
+        for path in (
+            "CnLaw/Semantics/Social/Labor.lean",
+            "scripts/contribution_brief.py",
+            "docs/mapping/social/labor.md",
+        ):
+            self.assertFalse(rsi.is_high_impact_infra_path(path), path)
 
 
 if __name__ == "__main__":

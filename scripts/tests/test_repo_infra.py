@@ -61,7 +61,7 @@ class RepoInfraTests(unittest.TestCase):
                         "## Earlier material\n\n<!-- phase:v0.2 -->\n\nOld material\n"
                         f"\n<!-- phase:v0.3 -->\n\n## Stage III {name} ({lang})\n", encoding="utf-8",
                     )
-            with patch.object(build_site, "ROOT", sandbox):
+            with patch.multiple(build_site, ROOT=sandbox, RESEARCH_TOPICS={}):
                 for lang in ("zh", "en"):
                     rendered = build_site.render_phase3_research(lang)
                     self.assertNotIn("Earlier material", rendered)
@@ -95,6 +95,15 @@ class RepoInfraTests(unittest.TestCase):
             "site/en/docs/dashboard.html",
             "site/defects/index.html",
             "site/en/defects/index.html",
+            "site/theorem-map/index.html",
+            "site/en/theorem-map/index.html",
+            "site/assets/theorem-map/atlas-data.js",
+            "site/assets/theorem-map/progress-data.js",
+            "site/assets/theorem-map/explain-data.js",
+            "site/assets/theorem-map/engine-core.js",
+            "site/assets/theorem-map/engine-app.js",
+            "site/assets/theorem-map/theorem-map.js",
+            "site/assets/theorem-map/theorem-map.css",
             "site/assets/defects.js",
             "site/assets/defects_ledger.json",
         ):
@@ -139,6 +148,7 @@ class RepoInfraTests(unittest.TestCase):
             "lean-cn-law-domain-lead",
             "lean-cn-law-pr-review",
             "lean-cn-law-governance-rsi",
+            "lean-cn-law-clear-writing",
         )
         readme = (ROOT / ".agents" / "skills" / "README.md").read_text(encoding="utf-8")
         for skill in expected_skills:
@@ -188,11 +198,27 @@ class RepoInfraTests(unittest.TestCase):
             "/docs/ROADMAP.md",
             "/docs/en/ROADMAP.md",
             "/.github/",
+            "/.github/workflows/",
+            "/.github/actions/",
         }
         self.assertTrue(
             owner_paths.issubset(allowed_owner_paths),
             f"@YinkaiYu unexpectedly routed on non-constitutional paths: {owner_paths - allowed_owner_paths}",
         )
+
+    def test_status_sync_keeps_generated_commit_on_its_input_revision(self) -> None:
+        workflow = (ROOT / ".github/workflows/sync-status.yml").read_text(encoding="utf-8")
+        writeback = workflow.split("id: writeback", 1)[1]
+        self.assertNotIn("git pull --rebase", writeback)
+        self.assertNotIn("git rebase ", writeback)
+        self.assertIn("generated_base=$(git rev-parse HEAD^)", writeback)
+        before_push, fallback = writeback.split("if git push origin HEAD:main", 1)
+        before_publish, _ = fallback.split("source scripts/publish_sync_branch.sh", 1)
+        for stage in (before_push, before_publish):
+            fetch = stage.index("git fetch origin main")
+            remote = stage.index("remote_main=$(git rev-parse FETCH_HEAD)", fetch)
+            guard = stage.index('if [ "$remote_main" != "$generated_base" ]', remote)
+            self.assertIn("exit 0", stage[guard:].split("\n          fi", 1)[0])
 
     def test_sync_status_workflow_covers_unified_ledger_and_portal(self) -> None:
         wf = (ROOT / ".github" / "workflows" / "sync-status.yml").read_text(encoding="utf-8")
@@ -209,6 +235,10 @@ class RepoInfraTests(unittest.TestCase):
             "site/en/docs/dashboard.html",
             "site/defects/index.html",
             "site/en/defects/index.html",
+            "site/theorem-map/index.html",
+            "site/en/theorem-map/index.html",
+            "site/assets/theorem-map/progress-data.js",
+            "site/assets/theorem-map/explain-data.js",
         ):
             self.assertGreaterEqual(
                 wf.count(rel), 2, f"Expected {rel} in both allowlist and git add in sync-status.yml"
