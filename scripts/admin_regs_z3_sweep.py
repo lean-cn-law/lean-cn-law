@@ -1154,6 +1154,16 @@ def run_sweep_on_records(
 
     comp_patterns = comparison_patterns(val_re)
 
+    def _boundary_key(unit: str, value: Fraction) -> tuple[str, Fraction]:
+        # Only comparisons use base units. Preserve the source units for witnesses.
+        if unit in ("公里", "千米"):
+            return ("米", value * 1000)
+        if unit in ("公斤", "千克"):
+            return ("克", value * 1000)
+        if unit == "吨":
+            return ("克", value * 1_000_000)
+        return (unit, value)
+
     for r in admin_regs:
         dom = _domain_for(r.short_title)
         reg_full_text = "\n".join(z3s.article_full_text(a) for a in r.articles.values())
@@ -1198,16 +1208,17 @@ def run_sweep_on_records(
 
                 by_uv: dict[tuple[str, Fraction], list[tuple[str, str, Fraction, int, int, str]]] = {}
                 for c in ucomps:
-                    by_uv.setdefault((c[1], c[2]), []).append(c)
+                    by_uv.setdefault(_boundary_key(c[1], c[2]), []).append(c)
 
-                for (unit, val), lst in sorted(by_uv.items(), key=lambda kv: (kv[0][0], kv[0][1])):
+                for boundary, lst in sorted(by_uv.items()):
                     ops = {c[0] for c in lst}
                     if ">" in ops and "<" in ops and ">=" not in ops and "<=" not in ops:
                         # Anti-FP guard: explicit `X和不满X` / `X或者不满X` covers equality!
                         lt_toks = [c for c in lst if c[0] == "<"]
                         # A strict comparison operand is not an equality guard.
                         explicit_eq = any(
-                            _norm_val(eq) == (unit, val)
+                            (eq_value := _norm_val(eq)) is not None
+                            and _boundary_key(*eq_value) == boundary
                             and not any(
                                 c[0] in ("<", ">")
                                 and c[3] < eq.end() and eq.start() < c[4]
@@ -1229,11 +1240,12 @@ def run_sweep_on_records(
                             )
                             continue
 
-                        gk = (item_no, unit, val)
+                        gk = (item_no, *boundary)
                         if gk in seen_gap_keys:
                             continue
                         seen_gap_keys.add(gk)
 
+                        _, unit, val, *_ = min(lst, key=lambda c: c[3])
                         zr = z3s.z3_solve_boundary_gap(val)
                         if not zr["gap_sat"]:
                             continue
@@ -1297,6 +1309,13 @@ def run_sweep_on_records(
                                 "amendment_hint_zh": (
                                     f"将高档“{gt_tok}”修订为含本数“{val_disp}以上”（或将低档“{lt_tok}”修订为“不超过{val_disp}”），"
                                     f"Z3 与 Lean 均验证消除真空且互斥。"
+                                    if basis == "proved"
+                                    else (
+                                        f"保留“{gt_tok}”，将“{lt_tok}”改为“不超过{val_disp}”。"
+                                        "Z3 已验证修改后的两个数值区间覆盖全部实数。"
+                                        if zr["patch_verified"]
+                                        else "Z3 发现临界值未被覆盖，修订方案待核验。"
+                                    )
                                 ),
                                 "lean_decl": ldecl,
                                 "lean_file": lfile,

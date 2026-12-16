@@ -437,6 +437,39 @@ class AdminRegsZ3EngineTests(unittest.TestCase):
                 self.assertEqual(self._boundary_counts("8公里", other), (0, 0))
                 self.assertEqual(self._boundary_counts("8公里", "8公里", other), (1, 0))
 
+    def test_class_c_equivalent_physical_units(self) -> None:
+        for a, b in (
+            ("8公里", "8千米"),
+            ("8公里", "8000米"),
+            ("0.125千米", "125米"),
+            ("8公斤", "8千克"),
+            ("8公斤", "8000克"),
+            ("0.008吨", "8千克"),
+            ("0.001千克", "1克"),
+        ):
+            for first, second in ((a, b), (b, a)):
+                with self.subTest(first=first, second=second, case="gap"):
+                    self.assertEqual(self._boundary_counts(first, second), (1, 0))
+                with self.subTest(first=first, second=second, case="guard"):
+                    self.assertEqual(self._boundary_counts(first, first, second), (0, 1))
+        self.assertEqual(self._boundary_counts("8公斤", "8克"), (0, 0))
+        self.assertEqual(self._boundary_counts("8公斤", "8公斤", "8001克"), (1, 0))
+
+    def test_class_c_mixed_units_preserve_tokens_and_evidence_scope(self) -> None:
+        text = "数值大于125米的，按甲处理；数值不满0.125千米的，按乙处理。"
+        reg = _make_reg("测试条例", {1: ("行政法规/测试条例/第001条.md", [Paragraph(1, text, line_no=3)])})
+        result = az3.run_sweep_on_records([reg], xzfy_art20=XZFY_ANCHOR, xzss_art46=XZSS_ANCHOR)
+        gap, = [f for f in result["findings"] if f["kind"] == "boundary-gap"]
+        self.assertEqual((gap["basis"], gap["lean_decl"], gap["lean_file"]), ("mechanical", "", ""))
+        witness = json.loads(gap["z3_witness"])
+        self.assertEqual(witness["matched_tokens"], ["大于125米", "不满0.125千米"])
+        self.assertTrue(witness["patch_gap_free_verified"])
+        hint = gap["amendment_hint_zh"]
+        self.assertIn("Z3", hint)
+        self.assertIn("不超过", hint)
+        self.assertNotIn("Lean", hint)
+        self.assertNotIn("互斥", hint)
+
     def test_class_c_gaps_explicit_equal_guard_and_geological_vs_sibling_tiers(self) -> None:
         # 1. Strict gap (Flight Rules Art. 72) + explicit equal guard (1955 Work Years)
         reg_flight = _make_reg(
