@@ -169,6 +169,24 @@ test("missing graph never restores a known note or upgrades an unknown answer",a
     assert.equal(c.count(),0);assert.equal(c.blank(),true);assert.match(c.el("earlier").textContent,/Written without a graph/);c.close();
   }
 });
+test("unattributed proof roots and files cannot complete or transfer an opinion",async()=>{
+  for(const field of ["theorems","files"]){
+    const data=clone(fixture.before);
+    data.groups[0][0].evidence[field].push("Other");
+    const page=mount(data),note=page.answer("Unattributed proof");
+    assert.equal(note.records[0].basis.state,"unknown");
+    assert.equal(note.records[0].finished,false);
+    assert.equal(page.count(),0);
+    const saved=page.storage();page.close();
+    const refreshed=mount(data,saved);assert.equal(refreshed.count(),0);refreshed.close();
+    const good=mount(fixture.before);await good.load(note.records,note.version);
+    assert.equal(good.count(),0);assert.match(good.el("earlier").textContent,/Unattributed proof/);good.close();
+  }
+  const split=clone(fixture.before),row=split.groups[0][0];
+  row.evidence.extra=[{id:"extra",supportFile:row.proof,support:[row.theorems.pop()]}];
+  const page=mount(split);assert.equal(page.answer().records[0].basis.state,"known");
+  assert.equal(page.count(),1);page.close();
+});
 test("malformed or contradictory known metadata rejects receipts and imports without erasing history",async()=>{
   const a=mount(fixture.before),note=a.answer(),saved=a.storage();a.close();
   assert.deepEqual(Object.keys(note.records[0].basis).sort(),["edition","id","key","proof","state"]);

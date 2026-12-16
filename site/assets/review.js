@@ -66,6 +66,22 @@
     "Proof-version checking is not enabled on this page. Saved answers, revisits and progress concern the material only; they do not verify the current proof.");
   const modeNotice = !proofReview && records.some(needsProof)?'<p class="rv-scope-note">'+materialReview+'</p>':"";
   const hex = (value,n) => typeof value==="string" && value.length===n && new RegExp("^[0-9a-f]{"+n+"}$").test(value);
+  // Mirror coverage_parts for the public card, including evidence-only sources.
+  // This checks attribution, not the compiled proof or its digest.
+  function attributedProof(r){
+    const e=r.evidence;
+    if(!Array.isArray(e?.theorems) || !Array.isArray(e.files))return false;
+    const roots=new Set(), files=new Set();
+    for(const part of [...parts(r),...(e.extra || [])]){
+      const file=part.proof || part.supportFile;
+      const names=[...(part.theorems || []),...(part.support || [])];
+      if(!file && !names.length)continue;
+      if(!file || !names.length)return false;
+      files.add(file);
+      for(const name of names)roots.add(name);
+    }
+    return roots.size>0 && e.theorems.every(name=>roots.has(name)) && e.files.every(file=>files.has(file));
+  }
   function basis(r){
     const v=r.proofVersion;
     const known=needsProof(r) && v && typeof v==="object" && !Array.isArray(v) &&
@@ -73,7 +89,7 @@
       ["digest","observedDigest","graphDigest"].every(k=>hex(v[k],64)) && v.digest===v.observedDigest &&
       Array.isArray(v.gaps) && !v.gaps.length &&
       v.coverage && typeof v.coverage==="object" && !Array.isArray(v.coverage) &&
-      ["graph","files","sources"].every(k=>v.coverage[k]==="verified");
+      ["graph","files","sources"].every(k=>v.coverage[k]==="verified") && attributedProof(r);
     return {id:r.id,key:r.key,edition:r.edition,state:needsProof(r)?known?"known":"unknown":"none",
       proof:known?v.digest:null};
   }

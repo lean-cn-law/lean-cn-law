@@ -28,6 +28,26 @@ class CoreTests(unittest.TestCase):
         return proof.Versions(trusted_fixture(snapshot or self.snapshot)).material(
             (snapshot or self.snapshot)["questions"]["main"])
 
+    def test_known_receipt_requires_attributed_roots_and_files(self):
+        data = proof.attach(self.data, trusted_fixture(self.snapshot))
+        row = data["groups"][0][0]
+        self.assertEqual(proof.basis(row)["state"], "known")
+        for field in ("theorems", "files"):
+            changed = deepcopy(data)
+            item = changed["groups"][0][0]
+            item["evidence"][field].append("Other")
+            for key in (row["key"], review.question_key(item)):
+                item["key"] = key
+                packet = next(exchange.packets(changed))
+                answer = dict(id=item["id"], key=key, assessment="unknown", reason="Synthetic", sources=[])
+                result = exchange.prepare(changed, [review.canonical(packet)], [review.canonical(answer)], "Tool")
+                record = result["records"][0]
+                self.assertEqual(record["basis"]["state"], "unknown")
+                self.assertIsNone(record["basis"]["proof"])
+                self.assertFalse(record["finished"])
+        row["evidence"]["extra"] = [dict(id="extra", supportFile=row["proof"], support=[row["theorems"].pop()])]
+        self.assertEqual(proof.basis(row)["state"], "known")
+
     def test_dependency_only_change_preserves_path_and_may_keep_the_key(self):
         after = deepcopy(self.snapshot)
         after["declarations"]["Example.helper"]["value"] = "d" * 64

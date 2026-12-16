@@ -325,7 +325,11 @@ def known_version(version):
 
 def basis(row):
     version = row.get("proofVersion")
-    state = ("known" if known_version(version) else "unknown") if required(row) else "none"
+    state = "unknown" if required(row) else "none"
+    if state == "unknown" and known_version(version) and row.get("evidence"):
+        parts, gaps = coverage_parts(review.evidence_material(row))
+        if parts and not gaps and all(part["file"] for part in parts):
+            state = "known"
     return dict(id=row["id"], key=row["key"], edition=row["edition"], state=state,
                 proof=version["digest"] if state == "known" else None)
 
