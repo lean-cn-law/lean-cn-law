@@ -26,16 +26,38 @@ import review_binding_followup as followup
 PREDECESSORS = os.environ.get("REVIEW_BINDING_PREDECESSOR_SCRIPTS", "")
 REAL_INPUTS = [os.environ.get("REVIEW_BINDING_" + name, "")
                for name in ("BEFORE", "AFTER", "PACKETS")]
-# Select untouched predecessor modules in an isolated process, not replacements.
-# Preload their impact module before build_norm_verify adjusts sys.path.
+# A complete predecessor tree includes its own queue. Pin the two modules
+# under test and the predecessor codec/comparator even if imports reorder sys.path.
+SETUP = """
+import sys
+from pathlib import Path
+from importlib.util import spec_from_file_location
+
+scripts = Path(scripts).resolve()
+sys.path.insert(0, str(scripts))
+if predecessors:
+    sys.path.insert(0, predecessors)
+
+    class ReplayModules:
+        @staticmethod
+        def find_spec(name, path=None, target=None):
+            if name in ("review_queue", "review_binding_followup"):
+                return spec_from_file_location(name, scripts / (name + ".py"))
+            if name in ("review_impact", "review_bindings", "review_binding_impact"):
+                source = Path(predecessors) / (name + ".py")
+                if source.is_file():
+                    return spec_from_file_location(name, source)
+
+    sys.meta_path.insert(0, ReplayModules)
+    import review_impact
+"""
+
 LAUNCH = """
 import runpy, sys
 from pathlib import Path
 script, predecessors, *args = sys.argv[1:]
-sys.path.insert(0, str(Path(script).parent))
-if predecessors:
-    sys.path.insert(0, predecessors)
-    import review_impact
+scripts = Path(script).parent
+""" + SETUP + """
 sys.argv = [script, *args]
 runpy.run_path(script, run_name="__main__")
 """
@@ -56,13 +78,12 @@ def cli(*args, predecessors="", legacy_streams=False, raw=False):
 def public_fixture(case, *, history=None):
     """Use the public fixture and untouched #1918 codec in an isolated process."""
     source = r'''
-from copy import deepcopy
-from pathlib import Path
-import json
 import sys
 scripts, predecessors, case, history_text = sys.argv[1:]
-sys.path[:0] = [predecessors, scripts, str(Path(scripts) / "tests")]
-import review_impact
+''' + SETUP + r'''
+from copy import deepcopy
+import json
+sys.path.insert(0, str(scripts / "tests"))
 from test_review_binding_followup import fixture
 from review_bindings import encode, decode
 from review_binding_impact import compare
@@ -145,6 +166,17 @@ print(build_review.canonical(dict(before=texts[0], after=texts[1], packets=packe
 
 
 class CommandTests(unittest.TestCase):
+    def test_predecessor_queue_does_not_shadow_checkout(self):
+        with tempfile.TemporaryDirectory() as directory:
+            queue = SCRIPTS / "review_queue.py"
+            (Path(directory) / queue.name).write_bytes(queue.read_bytes())
+            probe = LAUNCH.replace('runpy.run_path(script, run_name="__main__")',
+                                   'import review_queue; print(Path(review_queue.__file__).resolve())')
+            result = subprocess.run([sys.executable, "-I", "-X", "utf8", "-c", probe,
+                str(SCRIPTS / "review_binding_followup.py"), directory],
+                text=True, encoding="utf-8", capture_output=True, check=True)
+            self.assertEqual(Path(result.stdout.strip()), queue)
+
     def test_no_arguments_preserve_programmatic_probe(self):
         with redirect_stdout(io.StringIO()) as output:
             code = followup.main()
