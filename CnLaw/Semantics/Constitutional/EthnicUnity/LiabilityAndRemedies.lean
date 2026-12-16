@@ -889,4 +889,171 @@ theorem art64_legislative_competence_iff (tier : Art64LegislatureTier) :
 example : art64Model.expected .autonomousPrefecture = true := by decide
 example : art64Model.expected .otherLocalTier = false := by decide
 
+/-! ## 责任分句的原文与判定结果
+
+按原文顺序读取已核定的事实与相应后果。各条沿用原判定函数的适用范围，
+未触发时保留 none。警告或通报批评作为一个选择性后果，不推定两者并处。 -/
+
+@[legal_model, legal_non_action] inductive Art57ClauseTerm where
+  | adverse | discipline | crime | criminalLiability
+  deriving DecidableEq, Repr
+
+@[legal_model] def art57ClauseTerms : LegalModel (List Art57ClauseTerm) :=
+  ⟨art57Model.reading, [.adverse, .discipline, .crime, .criminalLiability]⟩
+
+@[legal_model] def art57ClauseMapping : LegalModel.EnumerationMapping art57ClauseTerms :=
+  { entries := [
+      ("造成不良后果或者影响的", [.adverse]),
+      ("对负有责任的领导人员和直接责任人员依法给予处分", [.discipline]),
+      ("构成犯罪的", [.crime]),
+      ("依法追究刑事责任", [.criminalLiability])] }
+
+@[legal_model] def art57ClauseValues (f : Art57Facts) : Option (List Bool) :=
+  (evalArt57 f).map fun out =>
+    (art57ClauseMapping.entries.flatMap Prod.snd).map fun
+      | .adverse => f.adverseConsequenceOrImpact
+      | .discipline => out.disciplinarySanction
+      | .crime => f.constitutesCrime
+      | .criminalLiability => out.criminalLiability
+
+@[legal_model] def art57ClauseModel : LegalModel (Art57Facts → Option (List Bool)) :=
+  ⟨art57Model.reading, art57ClauseValues⟩
+
+theorem art57_clause_values (f : Art57Facts) (out : Art57Outcome)
+    (h : evalArt57 f = some out) :
+    art57ClauseValues f =
+      some [f.adverseConsequenceOrImpact, f.adverseConsequenceOrImpact,
+              f.constitutesCrime, f.constitutesCrime] := by
+  unfold art57ClauseValues
+  rw [h]
+  unfold evalArt57 at h
+  dsimp only at h
+  split at h <;> try contradiction
+  cases h
+  rfl
+
+@[legal_model, legal_non_action] inductive Art59ClauseTerm where
+  | adverse | warningOrCriticism | otherPenalty | referral
+  deriving DecidableEq, Repr
+
+@[legal_model] def art59ClauseTerms : LegalModel (List Art59ClauseTerm) :=
+  ⟨art59Model.reading, [.adverse, .warningOrCriticism, .otherPenalty, .referral]⟩
+
+@[legal_model] def art59ClauseMapping : LegalModel.EnumerationMapping art59ClauseTerms :=
+  { entries := [
+      ("造成不良后果或者影响的", [.adverse]),
+      ("予以警告或者通报批评", [.warningOrCriticism]),
+      ("法律法规另有处罚规定的", [.otherPenalty]),
+      ("从其规定", [.referral])] }
+
+@[legal_model] def art59ClauseValues (f : Art59Facts) : Option (List Bool) :=
+  (evalArt59 f).map fun out =>
+    (art59ClauseMapping.entries.flatMap Prod.snd).map fun
+      | .adverse => f.adverseConsequenceOrImpact
+      | .warningOrCriticism => out.warningOrCirculatedCriticism
+      | .otherPenalty => f.otherLawProvidesPenalty
+      | .referral => out.deferToOtherLawPenalty
+
+@[legal_model] def art59ClauseModel : LegalModel (Art59Facts → Option (List Bool)) :=
+  ⟨art59Model.reading, art59ClauseValues⟩
+
+theorem art59_clause_values (f : Art59Facts) (out : Art59Outcome)
+    (h : evalArt59 f = some out) :
+    art59ClauseValues f =
+      some [f.adverseConsequenceOrImpact,
+              f.authorityAtLeastCountyLevel && f.adverseConsequenceOrImpact && !f.otherLawProvidesPenalty,
+              f.otherLawProvidesPenalty, f.otherLawProvidesPenalty] := by
+  unfold art59ClauseValues
+  rw [h]
+  unfold evalArt59 at h
+
+  split at h <;> try contradiction
+  cases h
+  rfl
+
+@[legal_model, legal_non_action] inductive Art60ClauseTerm where
+  | failure | adverse | warningOrCriticism | personnelLiability
+  deriving DecidableEq, Repr
+
+@[legal_model] def art60ClauseTerms : LegalModel (List Art60ClauseTerm) :=
+  ⟨art60Model.reading, [.failure, .adverse, .warningOrCriticism, .personnelLiability]⟩
+
+@[legal_model] def art60ClauseMapping : LegalModel.EnumerationMapping art60ClauseTerms :=
+  { entries := [
+      ("未及时制止", [.failure]),
+      ("造成不良后果或者影响的", [.adverse]),
+      ("由上级机关或者有关主管部门予以警告或者通报批评", [.warningOrCriticism]),
+      ("并对直接负责的主管人员和其他直接责任人员依法追究法律责任", [.personnelLiability])] }
+
+@[legal_model] def art60ClauseValues (f : Art60Facts) : Option (List Bool) :=
+  (evalArt60 f).map fun out =>
+    (art60ClauseMapping.entries.flatMap Prod.snd).map fun
+      | .failure => f.failedToStopTimely
+      | .adverse => f.adverseConsequenceOrImpact
+      | .warningOrCriticism => out.warningOrCirculatedCriticism
+      | .personnelLiability => out.responsiblePersonnelLiability
+
+@[legal_model] def art60ClauseModel : LegalModel (Art60Facts → Option (List Bool)) :=
+  ⟨art60Model.reading, art60ClauseValues⟩
+
+theorem art60_clause_values (f : Art60Facts) (out : Art60Outcome)
+    (h : evalArt60 f = some out) :
+    art60ClauseValues f =
+      some [f.failedToStopTimely, f.adverseConsequenceOrImpact, true, true] := by
+  unfold art60ClauseValues
+  rw [h]
+  unfold evalArt60 at h
+
+  split at h <;> try contradiction
+  cases h
+  rfl
+
+@[legal_model, legal_non_action] inductive Art61ClauseTerm where
+  | refusal | seriousness | penalty
+  deriving DecidableEq, Repr
+
+@[legal_model] def art61ClauseTerms : LegalModel (List Art61ClauseTerm) :=
+  ⟨art61Model.reading, [.refusal, .seriousness, .penalty]⟩
+
+@[legal_model] def art61ClauseMapping : LegalModel.EnumerationMapping art61ClauseTerms :=
+  { entries := [
+      ("拒不改正", [.refusal]),
+      ("情节严重的", [.seriousness]),
+      ("依法给予处罚", [.penalty])] }
+
+@[legal_model] def art61ClauseValues (f : Art61Facts) : Option (List Bool) :=
+  (evalArt61 f).map fun out =>
+    (art61ClauseMapping.entries.flatMap Prod.snd).map fun
+      | .refusal => f.refusedToCorrect
+      | .seriousness => f.seriousCircumstances
+      | .penalty => out.imposePenalty
+
+@[legal_model] def art61ClauseModel : LegalModel (Art61Facts → Option (List Bool)) :=
+  ⟨art61Model.reading, art61ClauseValues⟩
+
+theorem art61_clause_values (f : Art61Facts) (out : Art61Outcome)
+    (h : evalArt61 f = some out) :
+    art61ClauseValues f =
+      some [f.refusedToCorrect, f.seriousCircumstances,
+              f.refusedToCorrect || f.seriousCircumstances] := by
+  unfold art61ClauseValues
+  rw [h]
+  unfold evalArt61 at h
+  dsimp only at h
+  split at h <;> try contradiction
+  cases h
+  rfl
+
+example : art57ClauseModel.expected ⟨true, false, .otherArticle, false, true⟩ =
+    some [false, false, true, true] := by decide
+
+example : art59ClauseModel.expected ⟨true, .employmentDiscrimination, true, true, true⟩ =
+    some [true, false, true, true] := by decide
+
+example : art60ClauseModel.expected ⟨.socialGroup, true, true, true⟩ =
+    some [true, true, true, true] := by decide
+
+example : art61ClauseModel.expected ⟨⟨true, true, true, true, true, false⟩, false, false, true⟩ =
+    some [false, true, true] := by decide
+
 end CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies

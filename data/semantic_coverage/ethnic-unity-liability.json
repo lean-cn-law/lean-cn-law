@@ -19,6 +19,12 @@
   },
   {
     "law_id": "cn_02_055",
+    "article": "57",
+    "module": "CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies",
+    "theorem": "CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies.art57_clause_values"
+  },
+  {
+    "law_id": "cn_02_055",
     "article": "58",
     "module": "CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies",
     "theorem": "CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies.art58_jurisdiction_and_escalation"
@@ -37,15 +43,33 @@
   },
   {
     "law_id": "cn_02_055",
+    "article": "59",
+    "module": "CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies",
+    "theorem": "CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies.art59_clause_values"
+  },
+  {
+    "law_id": "cn_02_055",
     "article": "60",
     "module": "CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies",
     "theorem": "CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies.art60_liability_iff"
   },
   {
     "law_id": "cn_02_055",
+    "article": "60",
+    "module": "CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies",
+    "theorem": "CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies.art60_clause_values"
+  },
+  {
+    "law_id": "cn_02_055",
     "article": "61",
     "module": "CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies",
     "theorem": "CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies.art61_liability_iff"
+  },
+  {
+    "law_id": "cn_02_055",
+    "article": "61",
+    "module": "CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies",
+    "theorem": "CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies.art61_clause_values"
   },
   {
     "law_id": "cn_02_055",
