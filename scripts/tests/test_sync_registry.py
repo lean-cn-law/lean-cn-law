@@ -565,7 +565,29 @@ class SemanticsReachabilityGuardTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "must reside under a SEMANTICS_DEPARTMENTS subdirectory"):
                 sync_registry.validate_semantics_reachability(root)
 
-    def test_disk_import_must_be_active(self) -> None:
+    def test_semantics_paths_cannot_alias_another_import_target(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            shared = root / "CnLaw/Semantics/Shared"
+            module = shared / "Pair/Topic/Rule.lean"
+            module.parent.mkdir(parents=True)
+            module.write_text("def active := 1\n", encoding="utf-8")
+            entry = root / "CnLaw.lean"
+            entry.write_text(sync_registry.render_cnlaw_root(root), encoding="utf-8")
+            for alias in ("Pair/Topic.Rule.lean", "Pair.Topic/Rule.lean", "Pair/Topic/«Rule».lean"):
+                with self.subTest(alias=alias):
+                    candidate = shared / alias
+                    candidate.parent.mkdir(parents=True, exist_ok=True)
+                    candidate.write_text("def missing := 2\n", encoding="utf-8")
+                    for strict in (False, True):
+                        with self.assertRaises(ValueError) as error:
+                            sync_registry.validate_semantics_reachability(root, check_on_disk=strict)
+                        self.assertIn(alias, str(error.exception))
+                    candidate.write_text("-- @norm-verify-advisory\n", encoding="utf-8")
+                    self.assertEqual(sync_registry.validate_semantics_reachability(root, check_on_disk=True),
+                                     ["CnLaw.Semantics.Shared.Pair.Topic.Rule"])
+
+    def test_generated_and_disk_imports_must_be_active(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             module = root / "CnLaw/Semantics/Shared/Probe.lean"
@@ -574,6 +596,8 @@ class SemanticsReachabilityGuardTests(unittest.TestCase):
             entry = root / "CnLaw.lean"
             name = "CnLaw.Semantics.Shared.Probe"
             for text in (
+                f"/-! module documentation -/\nimport {name}\n",
+                f"/-- declaration documentation -/\nimport {name}\n",
                 "import CnLaw.Semantics.Shared.Pr/- split -/obe\n",
                 f"/- /- nested -/\nimport {name}\n-/\n",
                 f'def note := "\nimport {name}\n"\n',
@@ -583,9 +607,18 @@ class SemanticsReachabilityGuardTests(unittest.TestCase):
                     entry.write_text(text, encoding="utf-8")
                     with self.assertRaisesRegex(ValueError, "Probe"):
                         sync_registry.validate_semantics_reachability(root, check_on_disk=True)
-            for suffix in ("", " -- active", " /- active -/"):
-                with self.subTest(suffix=suffix):
-                    entry.write_text(f"import {name}{suffix}\n", encoding="utf-8")
+                    with patch.object(sync_registry, "render_cnlaw_root", return_value=text):
+                        with self.assertRaisesRegex(ValueError, "Probe"):
+                            sync_registry.validate_semantics_reachability(root)
+            for text in (
+                f"import {name}\n",
+                f"import {name} -- active\n",
+                f"import {name} /- active -/\n",
+                f"import {name} /-! footer -/\n",
+                f"-- /-! ignored\n/- /-- nested -/ -/\nimport {name}\n/-! footer -/\n",
+            ):
+                with self.subTest(text=text):
+                    entry.write_text(text, encoding="utf-8")
                     self.assertEqual(
                         sync_registry.validate_semantics_reachability(root, check_on_disk=True), [name]
                     )

@@ -199,6 +199,24 @@ def render_cnlaw_root(root: Path = ROOT) -> str:
     return "\n".join(imports + footer) + "\n"
 
 
+def _root_imports(text: str) -> set[str]:
+    """Read the generated header's one-import-per-line format, stopping at commands."""
+    imports: set[str] = set()
+    # Top-level /-- and /-! are Lean tokens, so each ends the import header.
+    cleaned = strip_lean_comments_and_strings(text, stop_at_doc=True)
+    for raw_line, clean_line in zip(text.split("\n"), cleaned.split("\n")):
+        parts = clean_line.split()
+        if not parts:
+            continue
+        if len(parts) != 2 or parts[0] != "import" or '"' in parts[1]:
+            break
+        module = parts[1]
+        if not raw_line.startswith(f"import {module}"):
+            break
+        imports.add(module)
+    return imports
+
+
 def validate_semantics_reachability(
     root: Path = ROOT,
     *,
@@ -236,6 +254,14 @@ def validate_semantics_reachability(
             continue
         if is_advisory_norm_module(path):
             continue
+        # The renderer joins path components verbatim. Lean resolves A.B to A/B
+        # and «Topic» to Topic, so either spelling can hide a distinct file.
+        if any("." in part or (part.startswith("«") and part.endswith("»"))
+               for part in rel_sem.with_suffix("").parts):
+            invalid_paths.append(
+                f"{path.relative_to(root).as_posix()} (literal dots or «…» in the path change the import target)"
+            )
+            continue
         expected_mods.append(".".join(path.relative_to(root).with_suffix("").parts))
 
     if invalid_paths:
@@ -251,11 +277,7 @@ def validate_semantics_reachability(
             + "\n  ".join(missing_discovered)
         )
 
-    rendered_imports = {
-        line[len("import "):].strip()
-        for line in render_cnlaw_root(root).splitlines()
-        if line.startswith("import ")
-    }
+    rendered_imports = _root_imports(render_cnlaw_root(root))
     missing_rendered = [m for m in expected_mods if m not in rendered_imports]
     if missing_rendered:
         raise ValueError(
@@ -267,22 +289,7 @@ def validate_semantics_reachability(
         cnlaw_path = root / "CnLaw.lean"
         if not cnlaw_path.exists():
             raise FileNotFoundError("Missing generated target: CnLaw.lean")
-        cnlaw_text = cnlaw_path.read_text(encoding="utf-8")
-        # The generated header has one import per line. Stop before any commands.
-        on_disk_imports: set[str] = set()
-        for raw_line, clean_line in zip(
-            cnlaw_text.split("\n"),
-            strip_lean_comments_and_strings(cnlaw_text).split("\n"),
-        ):
-            parts = clean_line.split()
-            if not parts:
-                continue
-            if len(parts) != 2 or parts[0] != "import" or '"' in parts[1]:
-                break
-            module = parts[1]
-            if not raw_line.startswith(f"import {module}"):
-                break
-            on_disk_imports.add(module)
+        on_disk_imports = _root_imports(cnlaw_path.read_text(encoding="utf-8"))
         missing_on_disk = [m for m in expected_mods if m not in on_disk_imports]
         if missing_on_disk:
             raise ValueError(
@@ -296,6 +303,7 @@ def validate_semantics_reachability(
 
 def strip_lean_comments_and_strings(
     text: str, *, continued_lines: dict[int, int | None] | None = None,
+    stop_at_doc: bool = False,
 ) -> str:
     """Strip comments and strings, optionally mapping continued lines to where source resumes.
 
@@ -364,6 +372,8 @@ def strip_lean_comments_and_strings(
             i += 2
             continue
         if ch == "/" and nxt == "-":
+            if stop_at_doc and text.startswith(("/--", "/-!"), i):
+                break
             out.append(" ")  # A block comment separates adjacent Lean tokens.
             block_depth = 1
             i += 2
