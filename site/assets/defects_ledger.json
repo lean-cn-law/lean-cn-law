@@ -19,27 +19,27 @@
       "constructiveLeave": 5
     },
     "candidate_to_review_total": 711,
-    "candidate_with_lean_proof": 501,
-    "candidate_doctrinal_only": 210,
-    "total_with_lean_proof": 517,
+    "candidate_with_lean_proof": 502,
+    "candidate_doctrinal_only": 209,
+    "total_with_lean_proof": 518,
     "review_progress_pct": 2.2,
     "raw_channel_counts": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 36,
       "national_static_300": 137,
-      "deep_semantics_exposed": 38,
+      "deep_semantics_exposed": 40,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
-    "raw_total_before_dedup": 801,
-    "deduplicated_merged_count": 74,
+    "raw_total_before_dedup": 803,
+    "deduplicated_merged_count": 76,
     "channel_dedup_presence": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 32,
       "national_static_300": 134,
-      "deep_semantics_exposed": 32,
+      "deep_semantics_exposed": 33,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
@@ -49,7 +49,7 @@
     "admin_regs_z3_proved_raw": 95,
     "ji_static_proved_raw": 71,
     "ji_static_mechanical_raw": 9,
-    "deep_semantics_exposed_scanned": 38,
+    "deep_semantics_exposed_scanned": 40,
     "deep_semantics_exposed_new_unique": 11
   },
   "by_department": [
@@ -86,8 +86,8 @@
       "total": 178,
       "confirmed": 11,
       "candidate_to_review": 167,
-      "candidate_with_lean_proof": 98,
-      "candidate_doctrinal_only": 69
+      "candidate_with_lean_proof": 99,
+      "candidate_doctrinal_only": 68
     },
     {
       "department": "行政法",
@@ -2976,6 +2976,60 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E4%BF%A1%E6%81%AF%E7%BD%91%E7%BB%9C%E4%BC%A0%E6%92%AD%E6%9D%83%E4%BF%9D%E6%8A%A4%E6%9D%A1%E4%BE%8B%E3%80%8B%EF%BC%882013-03-01%EF%BC%89%E7%AC%AC19%E6%9D%A1%20%28c9141c8633ca%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/AdminRegsZ3Discoveries.lean"
+    },
+    {
+      "id": "national_semantic_300:56cef480b7a9",
+      "primary_id": "56cef480b7a9",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "信托法",
+      "articles": [
+        31
+      ],
+      "citation_zh": "《信托法》第31条",
+      "department": "民法商法",
+      "department_en": "Civil & Commercial Law",
+      "topic_class": "deadlock_or_contradiction",
+      "topic_label_zh": "逻辑矛盾、程序死锁或顺位循环",
+      "topic_label_en": "Logical Contradiction, Deadlock, or Cycle",
+      "priority": "high",
+      "title_zh": "第31条共同受托人僵局下决定主体冲突缺少顺位规则",
+      "summary_zh": "若把“或者”解释为任一主体可单独决定，则委托人与受益人可分别作出相反决定，条文未定优先顺序；若解释为须共同决定，则又缺少表决规则和打破平局的机制。两种解释下都可能出现共同受托人已僵局、决定主体再僵局的程序死锁，属于核心程序衔接空白。",
+      "summary_en": "",
+      "counterexample_zh": "A、B为共同受托人，对是否出售信托房产意见相反；信托文件未规定表决规则。委托人主张出售，受益人主张保留，利害关系人又提出第三种意见。条文只说“由委托人、受益人或者其利害关系人决定”，既未规定由谁召集、按何种表决比例决定，也未规定意见相反时何者优先，信托事务因此无法形成有效决定。",
+      "quote": "共同受托人共同处理信托事务，意见不一致时，按信托文件规定处理；信托文件未规定的，由委托人、受益人或者其利害关系人决定。",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/CivilCommercial/Trust/TrusteeDeadlock.lean",
+      "lean_files": [
+        "CnLaw/Semantics/CivilCommercial/Trust/TrusteeDeadlock.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.TrusteeDeadlock.art31_candidates_not_unique",
+        "CnLaw.Semantics.TrusteeDeadlock.joint_reading_deadlock"
+      ],
+      "source_channels": [
+        "national_semantic_300",
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "national_semantic_300",
+          "id": "56cef480b7a9"
+        },
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "bdfb62f304d7"
+        },
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "f95c9092ea96"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E4%BF%A1%E6%89%98%E6%B3%95%E3%80%8B%E7%AC%AC31%E6%9D%A1%20%2856cef480b7a9%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Trust/TrusteeDeadlock.lean"
     },
     {
       "id": "core_deep_audit:98879a7ec5f6",
@@ -23978,46 +24032,6 @@
       "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E4%BF%A1%E6%89%98%E6%B3%95%E3%80%8B%E7%AC%AC13%E6%9D%A1%20%28b4a5cd1b9be5%29",
-      "lean_file_url": ""
-    },
-    {
-      "id": "national_semantic_300:56cef480b7a9",
-      "primary_id": "56cef480b7a9",
-      "review_bucket": "candidate_to_review",
-      "taxonomy": null,
-      "law": "信托法",
-      "articles": [
-        31
-      ],
-      "citation_zh": "《信托法》第31条",
-      "department": "民法商法",
-      "department_en": "Civil & Commercial Law",
-      "topic_class": "deadlock_or_contradiction",
-      "topic_label_zh": "逻辑矛盾、程序死锁或顺位循环",
-      "topic_label_en": "Logical Contradiction, Deadlock, or Cycle",
-      "priority": "high",
-      "title_zh": "第31条共同受托人僵局下决定主体冲突缺少顺位规则",
-      "summary_zh": "若把“或者”解释为任一主体可单独决定，则委托人与受益人可分别作出相反决定，条文未定优先顺序；若解释为须共同决定，则又缺少表决规则和打破平局的机制。两种解释下都可能出现共同受托人已僵局、决定主体再僵局的程序死锁，属于核心程序衔接空白。",
-      "summary_en": "",
-      "counterexample_zh": "A、B为共同受托人，对是否出售信托房产意见相反；信托文件未规定表决规则。委托人主张出售，受益人主张保留，利害关系人又提出第三种意见。条文只说“由委托人、受益人或者其利害关系人决定”，既未规定由谁召集、按何种表决比例决定，也未规定意见相反时何者优先，信托事务因此无法形成有效决定。",
-      "quote": "共同受托人共同处理信托事务，意见不一致时，按信托文件规定处理；信托文件未规定的，由委托人、受益人或者其利害关系人决定。",
-      "official_url": "",
-      "has_lean_proof": false,
-      "lean_file": "",
-      "lean_files": [],
-      "lean_theorems": [],
-      "source_channels": [
-        "national_semantic_300"
-      ],
-      "source_ids": [
-        {
-          "channel": "national_semantic_300",
-          "id": "56cef480b7a9"
-        }
-      ],
-      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
-      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
-      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E4%BF%A1%E6%89%98%E6%B3%95%E3%80%8B%E7%AC%AC31%E6%9D%A1%20%2856cef480b7a9%29",
       "lean_file_url": ""
     },
     {
