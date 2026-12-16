@@ -334,6 +334,15 @@ class ReviewTests(unittest.TestCase):
                 JSON.stringify(historyIds())===JSON.stringify(["",other.id,row.id,closed.id]),"single-question import retains other opinions/order");
           el("history").value=row.id; el("history").onchange();
           check(historyIntact() && el("why").value==="Fresh assessment" && count()===2,"current opinion outside this batch retained");
+          const prior={...current,basis:{...current.basis,proof:"b".repeat(64)}};
+          await load([prior]);
+          await load([{...prior,basis:Object.fromEntries(Object.entries(prior.basis).reverse())}]);
+          const historySize=()=>el("earlier").querySelectorAll("details").length;
+          check(historySize()===1,"receipt member order must not duplicate history");
+          await load([{...prior,basis:{...prior.basis,proof:"c".repeat(64)}}]);
+          await load([{...prior,reason:"Distinct opinion"}]);
+          check(historySize()===3 && count()===2 && el("why").value===current.reason,
+                "keep distinct proof versions and comments without changing current answers");
           document.body.textContent="passed";
         })().catch(error=>document.body.textContent=error.message);
         """

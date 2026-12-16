@@ -99,8 +99,9 @@
       typeof b.id==="string" && !!b.id && hex(b.key,24) && typeof b.edition==="string" && !!b.edition &&
       (b.state==="known"?hex(b.proof,64):["none","unknown"].includes(b.state) && b.proof===null);
   }
-  const sameBasis = (a,b) => validBasis(a) && validBasis(b) && a.state!=="unknown" &&
+  const equalReceipt = (a,b) => validBasis(a) && validBasis(b) &&
     ["id","key","edition","state","proof"].every(k=>a[k]===b[k]);
+  const sameBasis = (a,b) => equalReceipt(a,b) && a.state!=="unknown";
   function parseNotes(text){
     const value=JSON.parse(text); // Validate syntax before inspecting member names.
     const stack=[];
@@ -426,7 +427,7 @@
     }
     function keepIn(collection,x){
       const notes=collection.get(x.id) || [];
-      if(notes.some(y=>y.key===x.key && y.edition===x.edition && JSON.stringify(y.basis)===JSON.stringify(x.basis) &&
+      if(notes.some(y=>y.key===x.key && y.edition===x.edition && (y.basis===x.basis || equalReceipt(y.basis,x.basis)) &&
                    y.choice===x.choice && y.reason===x.reason &&
                    y.finished===x.finished && y.preparation===x.preparation &&
                    JSON.stringify(reportedSources(y))===JSON.stringify(reportedSources(x))))return;
