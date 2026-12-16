@@ -1,4 +1,5 @@
 name: Review evidence follow-up (advisory)
+run-name: review-followup ${{ github.event.before || inputs.before }} ${{ github.event.after || inputs.after }}
 
 on:
   push:

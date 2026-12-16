@@ -23,3 +23,31 @@ python3 scripts/review_inbox.py ./artifact --before "$BEFORE" --after "$AFTER" -
 不应从不完整报告手工补题。旧产物、跳过比较、匿名提示或无可领取题也可能没有
 索引。查原报告的覆盖、未关联和排除原因，不能把没有任务解释为没有影响。
 本入口不补齐缺失的绑定关系，不改变现有公开证据协议或历史审批。
+
+## 订阅一次主干推送窗口
+
+复核者本机安装并登录有本仓 Actions 读取权限的 GitHub CLI 后，在可信检出运行：
+
+~~~sh
+python3 scripts/review_subscribe.py --group premises --inbox ./work
+~~~
+
+可选组为 premises、pairs、arithmetic、references。每次从旧到新处理最近 5 次主干
+push，可用 --limit 1 至 100 调整，或用 --run 指定一次运行编号。可从已有外部触发器
+调用。没有常驻进程、跨窗口补漏或对外通知。命令仅向 github.com 的本仓发起读取，
+不会上传本地记录。使用同一台机器、同一收件目录。组用于过滤提醒，领取仍保留
+整批公开原件，便于复算，不能用组过滤代替访问控制。
+
+每行输出一条 JSON 回执。received 的 new 列出本组新增题号，在
+work/subscriptions/组/前提交-后提交/receipt.json 留下同一通知，artifact/ 保存
+完整下载件用于后续核对，bundle 路径相对 work。相同区间同组 duplicate 不再提醒，
+中断后可查回执。再次变化另发本机提醒。filtered 表示本组无匹配，empty 表示本次
+没有可领取原题，须同时看 comparison、unlinked。bindings 为 unchecked，未核绑定
+影响。以上均不代表人工完成或无需复查。
+
+仅信任指定工作流、同仓 main 首次成功 push 运行的唯一有效产物，核对归属、
+归档摘要、区间键与复算结果。非空还要求 GitHub 运行名独立列出推送的前后 SHA，
+禁止用首父猜测多提交推送。旧版无索引的空报告只读，非空不自动领取。
+重跑、手动事件、未完成、缓存复用无产物、过期、缺证、超限（下载及解压各限
+64 MiB）、不匹配均拒收。任一失败退出 2，不阻断窗口内其他可验证运行。
+本地绑定准备产物不作为托管推送凭据。
