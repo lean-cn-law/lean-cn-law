@@ -32,6 +32,7 @@ FORMAT = "cnlaw.review-followup.v2"
 PUBLIC_SNAPSHOT = "cnlaw.review-followup.comparison-witness.v1"
 SHA = re.compile(r"[0-9a-f]{40}\Z")
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
+TOOLCHAIN = re.compile(r"leanprover/lean4:v[0-9]+\.[0-9]+\.[0-9]+")
 COLLECTOR_FILES = (
     # build_review.collect() imports the event parser, ledger builder and
     # source lookup lazily. Their local imports also affect question identity
@@ -332,7 +333,7 @@ def preflight(repo, before, after):
         blobs = preflight_blobs(repo, sha)
         protocol = {p: digest(blobs[p]) for p in PROTOCOL_FILES}
         toolchain = blobs["lean-toolchain"].decode("utf-8").strip()
-        if not re.fullmatch(r"leanprover/lean4:v\d+\.\d+\.\d+", toolchain):
+        if not TOOLCHAIN.fullmatch(toolchain):
             raise ReplayError("unsupported_toolchain")
         manifest = json.loads(blobs["lake-manifest.json"])
         if not isinstance(manifest, dict) or manifest.get("packages") != []:
@@ -476,7 +477,7 @@ def prepare_endpoint(repo, sha, destination, timeout):
     raw_hashes = file_hashes(destination, paths)
     protocol = file_hashes(destination, PROTOCOL_FILES)
     toolchain = (destination / "lean-toolchain").read_text(encoding="utf-8").strip()
-    if not re.fullmatch(r"leanprover/lean4:v\d+\.\d+\.\d+", toolchain):
+    if not TOOLCHAIN.fullmatch(toolchain):
         raise ReplayError("unsupported_toolchain")
     manifest = json.loads((destination / "lake-manifest.json").read_text(encoding="utf-8"))
     if not isinstance(manifest, dict) or manifest.get("packages") != []:
@@ -1141,7 +1142,11 @@ def validate_skip_inputs(report, pair):
         # Even identical inventories cannot drop pinned Lean sources or
         # contradict the copy compiled after registry synchronization.
         pinned = protocol.get("files")
+        toolchain = protocol.get("toolchain")
         if (protocol != preflight_sides[name] or not isinstance(pinned, dict)
+                or set(pinned) != set(PROTOCOL_FILES)
+                or any(not isinstance(value, str) or not SHA256.fullmatch(value) for value in pinned.values())
+                or not isinstance(toolchain, str) or not TOOLCHAIN.fullmatch(toolchain)
                 or protocol.get("digest") != identity(pinned)
                 or any(path not in files or files[path] != pinned.get(path)
                        for path in PROTOCOL_FILES if path.endswith(".lean"))):

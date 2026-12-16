@@ -134,7 +134,11 @@ jobs:
                           f"repos/{repo}/actions/runs/{run_id}"],
                           check=True, capture_output=True, text=True, timeout=60)
                       run = json.loads(run_response.stdout)
-                      if run.get("path") != ".github/workflows/review-evidence-followup.yml":
+                      source = run.get("head_repository")
+                      if (run.get("path") != ".github/workflows/review-evidence-followup.yml"
+                              or run.get("event") not in ("push", "workflow_dispatch")
+                              or run.get("head_branch") != "main"
+                              or not isinstance(source, dict) or source.get("full_name") != repo):
                           continue
                       if run_id != int(os.environ["GITHUB_RUN_ID"]) and run.get("conclusion") != "success":
                           continue

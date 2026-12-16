@@ -8,6 +8,7 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import textwrap
@@ -100,7 +101,8 @@ class ProtocolInventoryTests(unittest.TestCase):
         self.assertIn("scripts/semantic_coverage.py", seen)
         self.assertIn("scripts/practice_portal.py", seen)
         self.assertLessEqual(set(PreflightDependencyTests.COLLECTORS), seen)
-        self.assertLessEqual(seen, set(followup.PROTOCOL_FILES))
+        self.assertLessEqual(seen, set(followup.PROTOCOL_FILES),
+                             "Register new collector imports in scripts/review_followup.py::PROTOCOL_FILES")
 
     def test_runner_identity_includes_collector_dependencies(self):
         with patch.object(followup, "file_hashes", wraps=followup.file_hashes) as hashes:
@@ -128,7 +130,9 @@ class SkipEvidenceTests(fixtures.ReplayFixture):
 
         for case in ("changed", "bad_digest", "missing", "no_reuse", "non_boolean",
                      "opaque", "interval", "endpoint", "missing_sides", "derived_root",
-                     "missing_protocol_source", "programmable_lake", "collector", "preflight"):
+                     "missing_protocol_source", "programmable_lake", "collector", "preflight",
+                     "drop_python", "extra_file", "invalid_hash", "non_string_hash",
+                     "missing_pin", "floating_pin", "non_string_pin"):
             with self.subTest(case=case):
                 edited = deepcopy(report)
                 side = edited["sides"]["after"]
@@ -136,6 +140,23 @@ class SkipEvidenceTests(fixtures.ReplayFixture):
                 if case == "changed":
                     inputs["compile"]["CnLaw/Semantics/Shared/Demo.lean"] = "c" * 64
                     inputs["compile_sha256"] = followup.identity(inputs["compile"])
+                elif case in {"drop_python", "extra_file", "invalid_hash", "non_string_hash",
+                              "missing_pin", "floating_pin", "non_string_pin"}:
+                    for name, recorded in edited["sides"].items():
+                        protocol = recorded["protocol"]
+                        files = protocol["files"]
+                        if case == "drop_python":
+                            protocol["files"] = {k: v for k, v in files.items() if k.endswith(".lean")}
+                        elif case == "extra_file":
+                            files["extra.py"] = "a" * 64
+                        elif case in {"invalid_hash", "non_string_hash"}:
+                            files["scripts/review_queue.py"] = "x" * 64 if case == "invalid_hash" else 0
+                        elif case == "missing_pin":
+                            del protocol["toolchain"]
+                        else:
+                            protocol["toolchain"] = "leanprover/lean4:stable" if case == "floating_pin" else None
+                        protocol["digest"] = followup.identity(protocol["files"])
+                        edited["interval"]["preflight"][name] = deepcopy(protocol)
                 elif case in {"collector", "preflight"}:
                     protocol = side["protocol"]
                     protocol["files"]["scripts/review_ledger.py"] = "f" * 64
@@ -444,6 +465,34 @@ class RecomputeIntegrityTests(unittest.TestCase):
 
 
 class WorkflowCacheTests(unittest.TestCase):
+    def test_reuse_requires_main_event_and_same_repository(self):
+        path = ".github/workflows/review-evidence-followup.yml"
+        workflow = (fixtures.SCRIPTS.parent / path).read_text(encoding="utf-8")
+        step = workflow.split("      - name: Reuse an existing complete public artifact\n", 1)[1]
+        source = textwrap.dedent(step.split("python3 - <<'PY'\n", 1)[1].split("          PY", 1)[0])
+        key, repo = "a" * 32, "owner/repo"
+        artifact = dict(name="review-followup-" + key, expired=False, size_in_bytes=10,
+                        workflow_run={"id": 42}, id=7)
+        valid = dict(path=path, conclusion="success", event="push", head_branch="main",
+                     head_repository={"full_name": repo})
+        for change, expected in (
+                ({}, "true"), (dict(event="workflow_dispatch"), "true"),
+                (dict(event="pull_request"), "false"), (dict(event=None), "false"),
+                (dict(head_branch="topic"), "false"), (dict(head_branch=None), "false"),
+                (dict(head_repository={"full_name": "other/repo"}), "false"),
+                (dict(head_repository=None), "false"), (dict(head_repository={}), "false"),
+                (dict(path="other.yml"), "false"), (dict(conclusion="failure"), "false")):
+            with self.subTest(change=change), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                replies = [subprocess.CompletedProcess([], 0, stdout=json.dumps(value))
+                           for value in ([{"artifacts": [artifact]}], {**valid, **change})]
+                with patch.dict(os.environ, GITHUB_REPOSITORY=repo, GITHUB_RUN_ID="43", ARTIFACT_KEY=key,
+                                GITHUB_OUTPUT=str(root / "output"), GITHUB_STEP_SUMMARY=str(root / "summary")), \
+                        patch.object(subprocess, "run", side_effect=replies):
+                    exec(compile(source, "workflow-reuse", "exec"), {})
+                self.assertEqual((root / "output").read_text().strip(), "duplicate=" + expected)
+                self.assertEqual((root / "summary").exists(), expected == "true")
+
     def test_restore_is_exact_read_only_and_install_remains_on_misses(self):
         workflow = (fixtures.SCRIPTS.parent / ".github/workflows/review-evidence-followup.yml").read_text(encoding="utf-8")
         step = workflow.split("      - name: Restore the compatible pinned Lean toolchain\n", 1)[1].split("      - name:", 1)[0]

@@ -244,7 +244,7 @@ python scripts/verify.py
 - 原题包协议要求保留历史而与无个人信息交付冲突时，该题的 `distribution.status=anonymous_only`；`anonymous-hints.json` 单列只读匿名提示、状态资格、完整影响路径和原因。受影响数仍包括它，不让一条历史阻断其他题包或以后无关区间。历史未变且没有新影响时不重复生成匿名提示；移除仍单列，已确认和仍被认领项仍只提示。
 - `coverage.privacy_projected` 明示两端隐藏了原文的主编号，`counts` 分开列受影响数、受影响且状态可领数、原题包数及仅匿名提示数。声明未解析等比较失败仍是 `incomplete`；可完成的完整比较不因原包分发受限变成永久未完成。公开见证可复算比较，但无法从中恢复署名/理由原文，也不能单凭摘要证明原 Git 来源；核对隐藏材料与原提交的对应关系须可信端点重放。
 
-工作流的 concurrency key 含完整 `before` 和 `after`，不同连续推送不会替换彼此的待执行区间。GitHub 默认会替换同组的旧 pending 运行，即使 `cancel-in-progress` 为 false，因此这里不以 `main` 或 workflow 名单独分组。相同区间副本串行，使用只读 Actions artifact 查询复用仍可下载的完整产物；查询失败时明确未完成。只有比较步骤成功、报告与本次计划的产物标识一致，并且写入可选的安装耗时记录后通过离线复算，才会发布可供复用的完整材料。比较异常退出、清单残缺或复算失败时改用未完成报告。未完成产物的名称包含运行号与尝试次数，允许修复后重放。产物过期后可以重新计算，不把已经过期的链接当作有效交付。[GitHub 并发说明](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)；[artifact 查询接口](https://docs.github.com/en/rest/actions/artifacts)。
+工作流的 concurrency key 含完整 `before` 和 `after`，不同连续推送不会替换彼此的待执行区间。GitHub 默认会替换同组的旧 pending 运行，即使 `cancel-in-progress` 为 false，因此这里不以 `main` 或 workflow 名单独分组。相同区间副本串行，通过只读 Actions 查询复用仍可下载的完整产物。来源必须是同仓库 main 分支上由推送或手动触发的同一工作流。查询失败时明确未完成。只有比较步骤成功、报告与本次计划的产物标识一致，并且写入可选的安装耗时记录后通过离线复算，才会发布可供复用的完整材料。比较异常退出、清单残缺或复算失败时改用未完成报告。未完成产物的名称包含运行号与尝试次数，允许修复后重放。产物过期后可以重新计算，不把已经过期的链接当作有效交付。[GitHub 并发说明](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)；[artifact 查询接口](https://docs.github.com/en/rest/actions/artifacts)。
 
 下载 Actions artifact 后先读 `summary.md` 和 `report.json`，再看快照、比较 JSON 与题包目录。`cost.json` 单列本地阶段耗时；工作流另提供 `toolchain-setup-cost.json`（实际执行过安装步骤时）。保留整个下载包和原始提交号，离线重算应复用包内快照，不用最新仓库材料替换其中一侧。`questions.jsonl` 仅包含已通过当前材料、标识和可用性检查的公开题包。是否支持法学结论仍须人判断。
 
@@ -258,7 +258,7 @@ python3 scripts/review_followup.py recompute <解压后的public目录>
 
 读取两端比较见证与 `distribution-inputs.json` 后，先检查两端状态主编号全集及 `available` 语义、匿名投影索引与摘要形状，以及分发候选的完整性。候选必须恰好覆盖受影响、可领、已解析且允许公开原包的主编号；每包保留原 key，材料与 after 快照一致，状态与 after 状态投影一致。额外、重复、缺失、私密或矛盾的候选不能被原队列静默忽略而算作复算通过；这些输入错误明确未完成。随后原封调用 `review_impact.compare`、`review_queue.build_bundle` 并应用匿名展示层，逐项比对题包、manifest、两端路径、状态资格、计数、覆盖、移除及匿名提示，同时重算 `report.evidence_sha256` 和 `summary.md`，核对报告的端点、状态及原因。成本文件参与传输 checksum，但不进入证据身份。
 
-对于跳过构建的报告，复算还会将计划与两端记录中的提交号逐一对照快照，重新计算各自的编译文件清单摘要，并核对两端实际采集协议与预检记录、同步后的根文件和协议中的 Lean 文件。只有两端清单相同、外部输入可确定且允许复用时才接受跳过构建的结论。缺少这些记录或记录相互矛盾时，即使传输校验值正确也会拒绝该报告。
+对于跳过构建的报告，复算还会将计划与两端记录中的提交号逐一对照快照，重新计算各自的编译文件清单摘要，并核对两端实际采集协议与预检记录、同步后的根文件和协议中的 Lean 文件。协议文件集合须与执行器清单完全一致，每项须有合法的 SHA-256 摘要，Lean 工具链须指定固定版本。只有两端清单相同、外部输入可确定且允许复用时才接受跳过构建的结论。缺少这些记录或记录相互矛盾时，即使传输校验值正确也会拒绝该报告。
 
 复算验证的是包内公开证据的一致性：它不重新取得 Git 对象、证明 Git 来源或实际构建次数，也不能恢复被隐藏的历史原文、独立证明隐私隔离名单或状态来自原端点。v2 见证不与首版删题快照混用，应使用对应版本的执行器；摘要不是来源认证。要核实完整提交及其实际构建，必须以原始完整 before/after SHA 再运行 `plan` 和 `run`。仅有失败摘要的 fallback 没有完整快照时，不能宣称已完成离线比较复算；有完整见证但含未解析根的包可复算该覆盖缺口，报告仍为 `incomplete`。
 
@@ -337,7 +337,7 @@ c_sha="$(git -C "$fixture_root/repo" rev-parse HEAD)"
 
 验收记录应把离线 unittest、真实第97条最小库测试、整仓双端回放、GitHub 实际触发/重放及全仓核验逐项写明“已测”或“未测”，附命令、退出码和覆盖范围。未执行的项目保持未测，不用合成声明图的单元测试替代真实 Lean 编译。
 
-#### M33-R00 返修的针对性验证
+#### 隐私隔离、协议预检与外部输入的针对性验证
 
 以下为补充定向测试，交付仍按仓库门禁执行。离线用例通过真实 `build_review.evidence` 加载带 `reviewer/reason/edition` 的重开记录，并附真实 claim 事件形态；分别检查可领资格、完整影响、匿名提示、永久历史后的无关区间、确认和移除，以及公开重算。完整性回归另覆盖同步依赖在任一端或两端漂移、缺失 checksum 项、错误证据摘要、父目录链接、重复 JSON 键、分发候选与状态/材料不一致，以及只读工具链缓存的 pin 条件。
 
