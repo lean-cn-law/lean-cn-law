@@ -18,7 +18,7 @@ illegal gains and the proposed fine.
 | Art. 50 | Gains of at least CNY 50,000: a fine of 3 to 5 times the gains. Less than CNY 50,000 or no gains: a discretionary fine of up to CNY 150,000. At the threshold, 3 times equals the flat ceiling. | `art50_tier_iff` |
 | Art. 51(1) | A fine of CNY 50,000 to 500,000; gains of at least CNY 500,000: a fine of 1 to 5 times the gains. The flat fine is mandatory, so zero is never permitted. | `art51_tier_iff` |
 | Art. 51(1), threshold | At gains of exactly CNY 500,000, both clauses literally allow CNY 500,000: the flat ceiling coincides with the multiplier floor, and their intersection is that single amount. | `art51_overlap_at_threshold`, `art51_overlap_unique` |
-| Art. 51(1), readings | The flat clause has no "less than CNY 500,000" qualifier. The replacement and cumulative readings disagree at gains of CNY 1,000,000 and a proposed fine of CNY 1,000,000; above CNY 500,000 gains, the cumulative reading admits no fine at all. | `cumulative_imp_admissible`, `art51_readings_diverge`, `art51_cumulative_unsatisfiable` |
+| Art. 51(1), readings | The flat clause has no "less than CNY 500,000" qualifier. `art51Model` binds the replacement and cumulative readings to Article 51(1). They disagree at gains of CNY 1,000,000 and a proposed fine of CNY 1,000,000; above CNY 500,000 gains, the cumulative reading admits no fine at all. | `art51_model_readings`, `cumulative_imp_admissible`, `art51_readings_diverge`, `art51_cumulative_unsatisfiable` |
 | Art. 51(2), warning | Screening an advertisement after the announced start and before the end calls for a warning and an order to correct, regardless of seriousness. | `ad_warning_iff` |
 | Art. 51(2), fine | A fine additionally requires serious circumstances; seriousness cannot cure a missing advertisement violation. | `ad_fine_iff`, `ad_fine_requires_warning` |
 | Art. 51(2), backfill | Existing fixed-band proof: when serious, the fine is CNY 10,000 to 50,000, and zero counts as a required but omitted fine. | `admissible_iff`, `edges1` in `CnLaw.Semantics.FixedFine.CinemaAds` of the [existing proofs](../../../../CnLaw/Semantics/Administrative/FixedFines/Administrative.lean) from [#1771](https://github.com/lean-cn-law/lean-cn-law/pull/1771) |
@@ -30,8 +30,8 @@ The four fine bands and the advertising conditions have anonymous Lean `example`
 **Boundary examples**　Art. 47: at gains of CNY 50,000, both CNY 250,000 (5 times) and CNY 500,000
 (10 times) are allowed but CNY 249,999.99 is not; below CNY 50,000, amounts from zero (no
 additional fine) through CNY 250,000 are allowed. Art. 51(1): below CNY 500,000 gains, the flat
-fine runs from CNY 50,000 to 500,000 and zero is not allowed; at gains of CNY 1,000,000, CNY
-1,000,000 to 5,000,000 is allowed. Art. 51(2): with the advertisement violation established but
+fine runs from CNY 50,000 to 500,000 and zero is not allowed; at gains of CNY 1,000,000, the replacement
+reading allows CNY 1,000,000 to 5,000,000. The cumulative reading allows no single fine. Art. 51(2): with the advertisement violation established but
 seriousness undetermined, the warning is established and the fine remains undetermined.
 
 **Review limits**　This topic checks only ordinary fine amounts. It does not cover suppression,
@@ -44,6 +44,6 @@ is decided; legal review must classify the question as `interpretiveGap`, `legis
 `constructiveLeave`. The quoted provisions were compared word by word with the official text and
 the repository mirror, with no variants found.
 
-Previously the repository held only the fixed-band proof for Article 51(2) (#1771), with no topic
-PR or `semantic_coverage` registration for this law. This topic registers those two existing
-theorems and models the other provisions for the first time.
+The [public screening review topic](film-screening-review.md) covers Articles 17–19.
+This topic covers only the penalties in Articles 47–52, so the two topics share no articles.
+It also registers the two existing fixed-band fine theorems for Article 51(2) listed above.

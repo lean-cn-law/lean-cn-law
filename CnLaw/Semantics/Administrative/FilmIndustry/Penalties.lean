@@ -266,14 +266,13 @@ example :
   provision := ⟨.registered "cn_04_062", "2017-03-01", 51, "1"⟩
   quotation := "电影发行企业、电影院等有制造虚假交易、虚报瞒报销售收入等行为，扰乱电影市场秩序的，由县级以上人民政府电影主管部门责令改正，没收违法所得，处五万元以上五十万元以下的罚款；违法所得五十万元以上的，处违法所得一倍以上五倍以下的罚款。"
 
-@[legal_model] def art51Model : LegalModel (Nat → Nat → Prop) :=
-  ⟨{ source := art51p1
-     methods := [.literal]
-     conclusion := "替换读法下，违法所得不足五十万元时处五万元至五十万元罚款，达到或超过五十万元时改用一至五倍档。"
-     scopeNote := "仅第51条第1款罚款；不涵盖责令改正、没收违法所得、停业整顿或吊销许可证。"
-     assumptions := ["违法所得与拟处罚款均以分为单位，区间两端均含。"]
-     externalFacts := ["虚假交易、虚报瞒报等行为及市场秩序扰乱、违法所得、拟处罚款数额。"] },
-   admissible tier1x5Flat5to50⟩
+/-- 第51条第1款中定额档与倍数档的两种衔接方式。 -/
+@[legal_model, legal_non_action] inductive Art51Reading where
+  | replacement
+  | cumulative
+
+attribute [legal_auxiliary "仅用于选择第51条第1款两档罚款的衔接读法，条文未明列读法名称"]
+  Art51Reading.replacement Art51Reading.cumulative
 
 /-- 第51条第1款的定额档：违法所得不足五十万元时五万元至五十万元，0 不允许。 -/
 theorem art51_tier_iff (g n : Nat) :
@@ -316,14 +315,22 @@ theorem art51_overlap_unique (n : Nat)
 @[legal_model] def cumulative (s : FineScheme) (g n : Nat) : Prop :=
   flatAllows s n ∧ (s.thresholdFen ≤ g → multiplierAllows s g n)
 
-@[legal_model] def art51CumulativeModel : LegalModel (Nat → Nat → Prop) :=
+@[legal_model] def art51Model : LegalModel (Art51Reading → Nat → Nat → Prop) :=
   ⟨{ source := art51p1
      methods := [.literal]
-     conclusion := "定额罚款条文没有“违法所得不足五十万元的”限定，故五十万元以上仍可与倍数罚款并列适用。"
-     scopeNote := "并罚读法在违法所得达到或超过五十万元时要求同一罚款数额同时满足两档，不计算两笔罚款之和或折抵，不主张其为有权解释。"
-     assumptions := ["罚款以分为单位，区间两端均含。"]
-     externalFacts := ["违法所得数额及拟处罚款数额。"] },
-   cumulative tier1x5Flat5to50⟩
+     conclusion := "替换读法下，违法所得不足五十万元时处五万元至五十万元罚款，达到或超过五十万元时改用一至五倍档。并罚读法因定额条款没有“不足五十万元”的限定，达到或超过五十万元时要求同一罚款数额同时满足两档。"
+     scopeNote := "仅第51条第1款罚款，不计算两笔罚款之和或折抵，不主张任一读法为有权解释；不涵盖责令改正、没收违法所得、停业整顿或吊销许可证。"
+     assumptions := ["违法所得与拟处罚款均以分为单位，区间两端均含。"]
+     externalFacts := ["虚假交易、虚报瞒报等行为及市场秩序扰乱、违法所得、拟处罚款数额。"] },
+   fun
+     | .replacement => admissible tier1x5Flat5to50
+     | .cumulative => cumulative tier1x5Flat5to50⟩
+
+/-- 对任意违法所得和拟处罚款，两种读法分别对应原有的两个判定条件。 -/
+theorem art51_model_readings (g n : Nat) :
+    (art51Model.expected .replacement g n ↔ admissible tier1x5Flat5to50 g n) ∧
+    (art51Model.expected .cumulative g n ↔ cumulative tier1x5Flat5to50 g n) :=
+  ⟨Iff.rfl, Iff.rfl⟩
 
 /-- 并罚读法的罚款必然也满足替换读法。 -/
 theorem cumulative_imp_admissible (s : FineScheme) (g n : Nat) :

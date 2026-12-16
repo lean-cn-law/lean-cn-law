@@ -39,6 +39,12 @@
     "law_id": "cn_04_062",
     "article": "51",
     "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
+    "theorem": "CnLaw.Semantics.FilmIndustry.art51_model_readings"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Penalties",
     "theorem": "CnLaw.Semantics.FilmIndustry.art51_readings_diverge"
   },
   {
