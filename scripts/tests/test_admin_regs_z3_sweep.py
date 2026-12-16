@@ -419,6 +419,24 @@ class AdminRegsZ3EngineTests(unittest.TestCase):
         self.assertEqual(len(b_rows), 1)
         self.assertEqual(json.loads(b_rows[0]["z3_witness"])["unsat_seats_n"], [1, 2, 3, 4])
 
+    def _boundary_counts(self, upper: str, lower: str, equality: str = "") -> tuple[int, int]:
+        guard = f"数值为{equality}或者" if equality else ""
+        text = f"数值大于{upper}的，按甲处理；{guard}不满{lower}的，按乙处理。"
+        reg = _make_reg("测试条例", {1: ("行政法规/测试条例/第001条.md", [Paragraph(1, text, line_no=3)])})
+        result = az3.run_sweep_on_records([reg], xzfy_art20=XZFY_ANCHOR, xzss_art46=XZSS_ANCHOR)
+        gaps = sum(f["kind"] == "boundary-gap" for f in result["findings"])
+        return gaps, len(result["summary"]["explicit_equal_guards_filtered"])
+
+    def test_class_c_physical_unit_controls(self) -> None:
+        for threshold in ("8公里", "8千米", "8000米", "8公斤", "8千克", "8000克"):
+            with self.subTest(threshold=threshold):
+                self.assertEqual(self._boundary_counts(threshold, threshold), (1, 0))
+                self.assertEqual(self._boundary_counts(threshold, threshold, threshold), (0, 1))
+        for other in ("8公斤", "9公里", "8米"):
+            with self.subTest(other=other):
+                self.assertEqual(self._boundary_counts("8公里", other), (0, 0))
+                self.assertEqual(self._boundary_counts("8公里", "8公里", other), (1, 0))
+
     def test_class_c_gaps_explicit_equal_guard_and_geological_vs_sibling_tiers(self) -> None:
         # 1. Strict gap (Flight Rules Art. 72) + explicit equal guard (1955 Work Years)
         reg_flight = _make_reg(
