@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Organization
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Shared.ActionVocabulary
 
@@ -12,8 +13,8 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 - 文本核对说明：官方文本与固定镜像 `lexifina/china-law@8cfb75cf` 在第 41 条第 2 款均作半角逗号，本模块照录原文，其余条文两版逐字一致。
 
 ## 阅读导航与已建模条款
-1. **核燃料生产经营许可与无证处罚（第 23 条、第 54 条）**：许可前置、没收与责令停止、违法核燃料市场价值二倍至十倍罚款、责任人员十万至五十万元罚款；显性证成市场价值为零时的单位罚款零化坍缩与低货值区间的单位/个人罚额倒挂。
-2. **核安保两阶段前置责令整改与逾期处罚（第 41 条第 2 款、第 55 条）**：四类法定安保主体明列、两阶段程序前置（第一阶段仅责令限期整改，拒不整改或逾期仍不达标才触发百万元至五百万元罚款及暂扣/吊销许可证）与措施动作适配。
+1. **核燃料生产经营许可与无证处罚（第 23 条、第 54 条）**：许可前置、没收与责令停止、违法核燃料市场价值二倍至十倍罚款、责任人员十万至五十万元罚款；显性证成市场价值为零时的倍数罚款归零与低货值时两类罚额倒挂。
+2. **核安保两阶段前置责令整改与逾期处罚（第 41 条第 2 款、第 55 条）**：四类对象的持有或营运单位、两阶段程序前置（第一阶段仅责令限期整改，拒不整改或逾期仍不达标才触发百万元至五百万元罚款及暂扣/吊销许可证）与措施动作适配。
 3. **核进口承诺义务违反与直接并处罚款（第 50 条第 1 款、第 56 条第 1 款）**：单阶段直接并处二百万元至一千万元罚款及个人罚款，并与第 55 条作程序前置与罚额档次对照。
 4. **法定术语界限与跨境禁止例外（第 61 条第 1、9、10 项，第 52 条）**：核材料明列与铀（钍）矿石及其初级制品排除；放射性物品「活度且比活度均高于豁免值」的严格合取门槛；放射性废物「浓度或比活度大于清洁解控水平」的严格析取门槛；放射性废物及被污染物品入境/过境禁止与「法律、行政法规另有规定」的上位法例外边界。
 
@@ -54,27 +55,35 @@ def FineRange.contains (r : FineRange) (amountFen : Nat) : Bool :=
   provision := ⟨.registered "cn_07_025", "2026-01-15", 54, "1"⟩
   quotation := "违反本法规定，未经批准，擅自从事核燃料生产经营活动的，由国务院核工业主管部门责令停止生产经营活动，没收核燃料及违法所得，处违法生产经营的核燃料市场价值二倍以上十倍以下的罚款；对负有责任的领导人员和直接责任人员处十万元以上五十万元以下的罚款，并依法给予处分。"
 
-/-- 第 23 条许可准入判断：须经国家批准方可从事核燃料生产经营活动。 -/
-@[legal_model] def nuclearFuelPermitted (hasStateApproval : Bool) : Bool :=
-  hasStateApproval
+open CnLaw.Organization (FactStatus)
 
-@[legal_model] def art23Binding : LegalModel (Bool → Bool) :=
-  ⟨{ source := art23Source
-     methods := [.literal]
-     conclusion := "从事核燃料生产经营活动以经国家批准为必要条件。"
-     scopeNote := "仅判断许可准入前提，不涵盖审批具体条件、程序或国防军工领域特别办法（第59条）。"
-     externalFacts := ["行为主体是否已取得国家批准文件及其有效范围。"] },
-   nuclearFuelPermitted⟩
+/-- 区分已核定适用、已排除和事实未决，避免用空结果表示两种不同判断。 -/
+@[legal_auxiliary "通用三态结果容器，不设定法律要件"]
+inductive Assessment (α : Type) where
+  | applies (value : α)
+  | excluded
+  | undetermined
+  deriving DecidableEq, Repr
 
-/-- 第 54 条无证从事核燃料生产经营活动的事实输入。 -/
+/-- 两条共用批准效力认定。仅有形式文件而效力待核时填未决。 -/
 @[legal_model] structure NuclearFuelActivityFact where
-  /-- 是否实际从事核燃料生产经营活动。 -/
-  engagedInNuclearFuelBusiness : Bool
-  /-- 是否经国家批准。 -/
-  hasStateApproval : Bool
-  /-- 违法生产经营的核燃料市场价值（单位：人民币分）。 -/
+  isUnit : FactStatus
+  hasStateApproval : FactStatus
+  engagedInNuclearFuelBusiness : FactStatus
   marketValueFen : Nat
   deriving DecidableEq, Repr
+
+/-- 第 23 条任一要件已否定即可排除；其余事实不足时保留未决。 -/
+@[legal_model] def nuclearFuelPermitted (f : NuclearFuelActivityFact) : FactStatus :=
+  f.isUnit.and f.hasStateApproval
+
+@[legal_model] def art23Binding : LegalModel (NuclearFuelActivityFact → FactStatus) :=
+  ⟨{ source := art23Source
+     methods := [.literal]
+     conclusion := "从事核燃料生产经营须为经国家批准的单位。"
+     scopeNote := "仅判断本条准入要件，不据此推定第54条所称未经批准。"
+     externalFacts := ["单位身份、国家批准文件的效力及其覆盖范围。"] },
+   nuclearFuelPermitted⟩
 
 /-- 第 54 条法定行政处罚与处分后果。 -/
 @[legal_model] structure Art54Sanction where
@@ -82,7 +91,7 @@ def FineRange.contains (r : FineRange) (amountFen : Nat) : Bool :=
   orderStop : Bool
   /-- 没收核燃料及违法所得。 -/
   confiscateFuelAndGains : Bool
-  /-- 单位罚款区间：市场价值二倍以上十倍以下（含本数）。 -/
+  /-- 倍数罚款区间：市场价值二倍以上十倍以下（含本数）。 -/
   entityFine : FineRange
   /-- 负有责任的领导人员和直接责任人员罚款区间：十万元以上五十万元以下（含本数）。 -/
   individualFine : FineRange
@@ -90,69 +99,94 @@ def FineRange.contains (r : FineRange) (amountFen : Nat) : Bool :=
   disciplinarySanction : Bool
   deriving DecidableEq, Repr
 
-/-- 第 54 条处罚计算：按原文忠实以 `2 * marketValueFen` 至 `10 * marketValueFen` 计算单位罚款，
+/-- 第 54 条处罚计算：按原文忠实以 `2 * marketValueFen` 至 `10 * marketValueFen` 计算倍数罚款，
 不擅自补设原文未规定的兜底定额下限（遵守反隐藏冲突铁律）。 -/
-@[legal_model] def evalArt54 (f : NuclearFuelActivityFact) : Option Art54Sanction :=
-  if f.engagedInNuclearFuelBusiness && !f.hasStateApproval then
-    some
+@[legal_model] def evalArt54 (f : NuclearFuelActivityFact) : Assessment Art54Sanction :=
+  match f.engagedInNuclearFuelBusiness.and f.hasStateApproval.not with
+  | .negated => .excluded
+  | .undetermined => .undetermined
+  | .established =>
+    .applies
       { orderStop := true
         confiscateFuelAndGains := true
         entityFine := ⟨2 * f.marketValueFen, 10 * f.marketValueFen⟩
         individualFine := individualFineRange
         disciplinarySanction := true }
-  else
-    none
 
-@[legal_model] def art54Binding : LegalModel (NuclearFuelActivityFact → Option Art54Sanction) :=
+@[legal_model] def art54Binding : LegalModel (NuclearFuelActivityFact → Assessment Art54Sanction) :=
   ⟨{ source := art54Source
      methods := [.literal, .systematic]
-     conclusion := "未经国家批准擅自从事核燃料生产经营活动的，并处责令停止、没收核燃料及违法所得、市场价值二倍至十倍单位罚款、十万至五十万元个人罚款及处分；条文未设市场价值为零或极低时的单位定额兜底罚款。"
-     scopeNote := "仅刻画第54条法定罚则区间与必并措施；不替代《行政处罚法》量罚裁量或第58条刑事责任转致。"
-     supporting := [⟨art23Source, .relatedProvision, "第23条确立经国家批准的准入前提。"⟩]
+     conclusion := "未经国家批准擅自从事核燃料生产经营活动的，并处责令停止、没收核燃料及违法所得、市场价值二倍至十倍罚款、十万至五十万元个人罚款及处分；条文未设市场价值为零或极低时的定额兜底罚款。"
+     scopeNote := "第54条不以单位身份为前提。非单位持形式批准文件是否仍属未经批准、倍数罚款如何适用于非单位均待复核。仅列法定措施和算式，不替代《行政处罚法》量罚裁量或第58条刑事责任转致。"
+     supporting := [⟨art23Source, .relatedProvision, "第23条确立单位身份与国家批准两项准入前提。"⟩]
      assumptions := ["“二倍以上十倍以下”“十万元以上五十万元以下”均按闭区间含两端点建模，金额以整数分计。"]
-     externalFacts := ["违法生产经营核燃料的市场价值核定结果；负有责任的领导人员与直接责任人员认定。"] },
+     externalFacts := ["实际经营及批准效力的认定。", "违法生产经营核燃料的市场价值核定结果；负有责任的领导人员与直接责任人员认定。"] },
    evalArt54⟩
 
 /-- 第 23 条准入充要条件。 -/
-theorem art23_permitted_iff (hasStateApproval : Bool) :
-    art23Binding.expected hasStateApproval = true ↔ hasStateApproval = true := by
-  rfl
+theorem art23_permitted_iff (f : NuclearFuelActivityFact) :
+    art23Binding.expected f = .established ↔
+      f.isUnit = .established ∧ f.hasStateApproval = .established :=
+  FactStatus.and_eq_established_iff _ _
 
-/-- 第 54 条处罚触发的充要条件：实际从事核燃料生产经营且未经批准。 -/
+theorem art23_non_unit_excluded (f : NuclearFuelActivityFact) (h : f.isUnit = .negated) :
+    art23Binding.expected f = .negated := by
+  simp [art23Binding, nuclearFuelPermitted, h, FactStatus.and]
+
+theorem art23_undetermined_iff (f : NuclearFuelActivityFact) :
+    art23Binding.expected f = .undetermined ↔
+      (f.isUnit = .undetermined ∧ f.hasStateApproval ≠ .negated) ∨
+      (f.hasStateApproval = .undetermined ∧ f.isUnit ≠ .negated) := by
+  cases f with
+  | mk u a _ _ => cases u <;> cases a <;> simp [art23Binding, nuclearFuelPermitted, FactStatus.and]
+
+/-- 第 54 条触发不取决于单位身份。 -/
 theorem art54_triggered_iff (f : NuclearFuelActivityFact) :
-    (art54Binding.expected f).isSome ↔
-      f.engagedInNuclearFuelBusiness = true ∧ f.hasStateApproval = false := by
+    (∃ s, art54Binding.expected f = .applies s) ↔
+      f.engagedInNuclearFuelBusiness = .established ∧ f.hasStateApproval = .negated := by
   cases h1 : f.engagedInNuclearFuelBusiness <;> cases h2 : f.hasStateApproval <;>
-    simp [art54Binding, evalArt54, h1, h2]
+    simp [art54Binding, evalArt54, h1, h2, FactStatus.and, FactStatus.not]
 
-/-- 第 54 条单位罚款合法区间刻画（含二倍与十倍两端点）。 -/
+/-- 同一非单位行为人不满足准入条件，实际经营且确认未经批准时仍进入第54条审查。 -/
+theorem art23_non_unit_art54_review (f : NuclearFuelActivityFact) (h : f.isUnit = .negated)
+    (hb : f.engagedInNuclearFuelBusiness = .established) :
+    art23Binding.expected f = .negated ∧
+      ((∃ s, art54Binding.expected f = .applies s) ↔ f.hasStateApproval = .negated) := by
+  exact ⟨art23_non_unit_excluded f h, by rw [art54_triggered_iff, and_iff_right hb]⟩
+
+theorem art54_approval_unresolved (f : NuclearFuelActivityFact)
+    (hb : f.engagedInNuclearFuelBusiness = .established) (ha : f.hasStateApproval = .undetermined) :
+    art54Binding.expected f = .undetermined := by
+  simp [art54Binding, evalArt54, hb, ha, FactStatus.and, FactStatus.not]
+
+/-- 第 54 条倍数罚款计算区间刻画（含二倍与十倍两端点）。 -/
 theorem art54_entity_fine_bounds (f : NuclearFuelActivityFact) (s : Art54Sanction) (amountFen : Nat)
-    (hs : art54Binding.expected f = some s) :
+    (hs : art54Binding.expected f = .applies s) :
     s.entityFine.contains amountFen = true ↔
       2 * f.marketValueFen ≤ amountFen ∧ amountFen ≤ 10 * f.marketValueFen := by
   cases h1 : f.engagedInNuclearFuelBusiness <;> cases h2 : f.hasStateApproval <;>
-    simp [art54Binding, evalArt54, h1, h2] at hs
+    simp [art54Binding, evalArt54, h1, h2, FactStatus.and, FactStatus.not] at hs
   subst hs
   simp [FineRange.contains]
 
 /-- 第 54 条责任人员罚款合法区间刻画：10 万元至 50 万元（分）。 -/
 theorem art54_individual_fine_bounds (f : NuclearFuelActivityFact) (s : Art54Sanction) (amountFen : Nat)
-    (hs : art54Binding.expected f = some s) :
+    (hs : art54Binding.expected f = .applies s) :
     s.individualFine.contains amountFen = true ↔
       10_000_000 ≤ amountFen ∧ amountFen ≤ 50_000_000 := by
   cases h1 : f.engagedInNuclearFuelBusiness <;> cases h2 : f.hasStateApproval <;>
-    simp [art54Binding, evalArt54, h1, h2] at hs
+    simp [art54Binding, evalArt54, h1, h2, FactStatus.and, FactStatus.not] at hs
   subst hs
   simp only [FineRange.contains, individualFineRange]
   exact decide_eq_true_iff
 
-/-- 反隐藏冲突证明（1）：第 54 条在核燃料市场价值为 0 时未设单位定额兜底，
-单位罚款区间坍缩为 `[0, 0]`，而责任人员仍面临 10 万元至 50 万元罚款。 -/
+/-- 反隐藏冲突证明（1）：第 54 条在核燃料市场价值为 0 时未设定额兜底，
+倍数罚款区间坍缩为 `[0, 0]`，而责任人员仍面临 10 万元至 50 万元罚款。 -/
 theorem art54_zero_market_value_collapse (f : NuclearFuelActivityFact)
-    (hBiz : f.engagedInNuclearFuelBusiness = true)
-    (hNoApp : f.hasStateApproval = false)
+    (hBiz : f.engagedInNuclearFuelBusiness = .established)
+    (hNoApp : f.hasStateApproval = .negated)
     (hZero : f.marketValueFen = 0) :
-    ∃ s, art54Binding.expected f = some s ∧
+    ∃ s, art54Binding.expected f = .applies s ∧
       s.entityFine.minFen = 0 ∧ s.entityFine.maxFen = 0 ∧
       s.individualFine.minFen = 10_000_000 := by
   refine ⟨{ orderStop := true
@@ -160,28 +194,28 @@ theorem art54_zero_market_value_collapse (f : NuclearFuelActivityFact)
             entityFine := ⟨0, 0⟩
             individualFine := individualFineRange
             disciplinarySanction := true }, ?_, rfl, rfl, rfl⟩
-  simp [art54Binding, evalArt54, hBiz, hNoApp, hZero]
+  simp [art54Binding, evalArt54, hBiz, hNoApp, hZero, FactStatus.and, FactStatus.not]
 
 /-- 反隐藏冲突证明（2）：当违法核燃料市场价值严格低于 1 万元（`1_000_000` 分）时，
-单位法定最高罚款（10 倍市场价值）严格低于责任人员法定最低罚款（10 万元）。 -/
+倍数罚款上限（10 倍市场价值）严格低于责任人员法定最低罚款（10 万元）。 -/
 theorem art54_entity_max_below_individual_min (f : NuclearFuelActivityFact) (s : Art54Sanction)
-    (hs : art54Binding.expected f = some s)
+    (hs : art54Binding.expected f = .applies s)
     (hLow : f.marketValueFen < 1_000_000) :
     s.entityFine.maxFen < s.individualFine.minFen := by
   cases h1 : f.engagedInNuclearFuelBusiness <;> cases h2 : f.hasStateApproval <;>
-    simp [art54Binding, evalArt54, h1, h2] at hs
+    simp [art54Binding, evalArt54, h1, h2, FactStatus.and, FactStatus.not] at hs
   subst hs
   simp only [individualFineRange]
   omega
 
 /-- 第 54 条临界点恢复：市场价值恰满 1 万元（`1_000_000` 分）时，
-单位法定最高罚款恰等于责任人员法定最低罚款（10 万元）。 -/
+倍数罚款上限恰等于责任人员法定最低罚款（10 万元）。 -/
 theorem art54_entity_max_reaches_individual_min_at_ten_thousand (f : NuclearFuelActivityFact)
-    (s : Art54Sanction) (hs : art54Binding.expected f = some s)
+    (s : Art54Sanction) (hs : art54Binding.expected f = .applies s)
     (hExact : f.marketValueFen = 1_000_000) :
     s.entityFine.maxFen = s.individualFine.minFen := by
   cases h1 : f.engagedInNuclearFuelBusiness <;> cases h2 : f.hasStateApproval <;>
-    simp [art54Binding, evalArt54, h1, h2] at hs
+    simp [art54Binding, evalArt54, h1, h2, FactStatus.and, FactStatus.not] at hs
   subst hs
   simp [individualFineRange, hExact]
 
@@ -232,12 +266,60 @@ theorem art41p2_security_subjects_complete (s : SecuritySubject) :
     s ∈ art41p2SecuritySubjectsBinding.expected := by
   cases s <;> decide
 
+/-- 一次判断针对同一对象。已查明不属四类填 excluded，分类尚待核实填 undetermined。 -/
+@[legal_model] structure SecurityFact where
+  subject : Assessment SecuritySubject
+  isUnit : FactStatus
+  holds : FactStatus
+  operates : FactStatus
+  deriving DecidableEq, Repr
+
+@[legal_model] def securityDuty (f : SecurityFact) : FactStatus :=
+  let listed : FactStatus := match f.subject with
+    | .applies s => .ofBool (decide (s ∈ art41p2SecuritySubjects))
+    | .excluded => .negated
+    | .undetermined => .undetermined
+  listed.and (f.isUnit.and (f.holds.or f.operates))
+
+@[legal_model] def art41p2Binding : LegalModel (SecurityFact → FactStatus) :=
+  ⟨{ source := art41p2Source
+     methods := [.literal]
+     conclusion := "四类对象的持有单位或营运单位负有安全保卫义务。"
+     scopeNote := "任一必要条件确定不成立即排除，持有与营运有其一即可，其余事实不足时未决。"
+     externalFacts := ["对象类别、单位身份及对该对象的持有和营运事实。"] },
+   securityDuty⟩
+
+theorem art41p2_duty_iff (f : SecurityFact) :
+    art41p2Binding.expected f = .established ↔
+      (∃ s ∈ art41p2SecuritySubjects, f.subject = .applies s) ∧ f.isUnit = .established ∧
+        (f.holds = .established ∨ f.operates = .established) := by
+  have hor : (f.holds.or f.operates = .established) ↔
+      (f.holds = .established ∨ f.operates = .established) := by
+    cases f.holds <;> cases f.operates <;> decide
+  have listed (s : SecuritySubject) : s ∈ art41p2SecuritySubjects :=
+    art41p2_security_subjects_complete s
+  cases h : f.subject <;>
+    simp [art41p2Binding, securityDuty, h, FactStatus.and_eq_established_iff, hor,
+      listed, FactStatus.ofBool]
+
+theorem art41p2_duty_excluded (f : SecurityFact)
+    (h : f.subject = .excluded ∨ f.isUnit = .negated ∨
+      (f.holds = .negated ∧ f.operates = .negated)) :
+    art41p2Binding.expected f = .negated := by
+  have hn (a : FactStatus) : a.and .negated = .negated := by cases a <;> rfl
+  rcases h with h | h | ⟨hh, ho⟩
+  · simp [art41p2Binding, securityDuty, h, FactStatus.and]
+  · simp [art41p2Binding, securityDuty, h, show ∀ a, FactStatus.negated.and a = .negated from fun _ => rfl, hn]
+  · simp [art41p2Binding, securityDuty, hh, ho, FactStatus.or, hn]
+
 /-- 第 55 条两阶段程序中的整改状态。 -/
 @[legal_model, legal_non_action] inductive RectificationStatus where
   /-- 已依法开展安全保卫工作（未触发违规）。 -/
   | compliant
   /-- 存在违规且处于责令限期整改阶段（尚未拒不整改，也未发生逾期仍不符合要求）。 -/
   | orderedPending
+  /-- 已受责令且限期内整改合格。 -/
+  | rectifiedInTime
   /-- 拒不整改（触发第二阶段加重处罚）。 -/
   | refusedRectification
   /-- 经限期整改仍不符合要求（触发第二阶段加重处罚）。 -/
@@ -249,6 +331,9 @@ attribute [legal_auxiliary "合规对照状态，非第55条第二阶段处罚�
 
 attribute [legal_auxiliary "第一阶段责令限期整改未触发罚款的中间状态，用于刻画两阶段程序边界"]
   RectificationStatus.orderedPending
+
+attribute [legal_auxiliary "已受责令且按期整改合格的对照状态，不属于第二阶段明列事由"]
+  RectificationStatus.rectifiedInTime
 
 /-- 第 55 条第二阶段触发罚款与吊证的两项明列事由。 -/
 @[legal_model] def art55EscalationTriggers : List RectificationStatus :=
@@ -271,10 +356,11 @@ attribute [legal_auxiliary "第一阶段责令限期整改未触发罚款的中�
     distinctValues := by decide
     complete := by decide }
 
-/-- 第 55 条明列的五类监管与处罚措施动作。 -/
+/-- 第 55 条明列的六类监管与处罚措施动作。 -/
 @[legal_model, legal_action] inductive SecurityMeasure where
   | orderRectification
   | fineEntity
+  | fineIndividual
   | suspendLicense
   | revokeLicense
   | disciplinarySanction
@@ -282,12 +368,12 @@ attribute [legal_auxiliary "第一阶段责令限期整改未触发罚款的中�
 
 /-- 第 55 条明列的全部监管与处罚措施清单。 -/
 @[legal_model] def art55Measures : List SecurityMeasure :=
-  [.orderRectification, .fineEntity, .suspendLicense, .revokeLicense, .disciplinarySanction]
+  [.orderRectification, .fineEntity, .fineIndividual, .suspendLicense, .revokeLicense, .disciplinarySanction]
 
 @[legal_model] def art55MeasuresBinding : LegalModel (List SecurityMeasure) :=
   ⟨{ source := art55Source
      methods := [.literal]
-     conclusion := "第55条分两阶段规定责令限期整改、罚款、暂扣或吊销相关许可证及依法给予处分五类措施。"
+     conclusion := "第55条分两阶段规定责令限期整改、单位罚款、个人罚款、暂扣或吊销相关许可证及依法给予处分六类措施。"
      scopeNote := "仅列明本条法定措施类别；暂扣与吊销为择一适用，具体选择由执法机关裁量。" },
    art55Measures⟩
 
@@ -295,7 +381,8 @@ attribute [legal_auxiliary "第一阶段责令限期整改未触发罚款的中�
     LegalModel.EnumerationMapping art55MeasuresBinding :=
   { entries :=
       [("责令限期整改", [.orderRectification]),
-       ("罚款", [.fineEntity]),
+       ("处一百万元以上五百万元以下的罚款", [.fineEntity]),
+       ("处十万元以上五十万元以下的罚款", [.fineIndividual]),
        ("暂扣", [.suspendLicense]),
        ("吊销", [.revokeLicense]),
        ("处分", [.disciplinarySanction])]
@@ -310,13 +397,14 @@ attribute [legal_auxiliary "第一阶段责令限期整改未触发罚款的中�
   ⟨art55MeasuresBinding.reading,
    fun
      | .orderRectification => [.takeMeasure, .supervise]
-     | .fineEntity => [.discipline]
+     | .fineEntity | .fineIndividual => [.takeMeasure]
      | .suspendLicense => [.takeMeasure]
      | .revokeLicense => [.revoke]
      | .disciplinarySanction => [.discipline]⟩
 
 /-- 第 55 条两阶段处置结果。 -/
 @[legal_model] structure Art55Outcome where
+  /-- 记录第一阶段已作出责令，不表示当前需再次责令。 -/
   orderRectification : Bool
   entityFine : Option FineRange
   licenseMeasureAllowed : Bool
@@ -324,60 +412,64 @@ attribute [legal_auxiliary "第一阶段责令限期整改未触发罚款的中�
   disciplinarySanction : Bool
   deriving DecidableEq, Repr
 
-/-- 第 55 条两阶段规则：
-- 非法定主体或已合规时返回 `none`；
-- 违规但处于第一阶段（`.orderedPending`）时仅责令限期整改，不并处罚款、暂扣/吊销许可证或个人罚款；
-- 仅在 `.refusedRectification` 或 `.failedAfterDeadline` 时触发百万元至五百万元单位罚款、暂扣/吊销许可证及十万至五十万元个人罚款与处分。 -/
-@[legal_model] def evalArt55 (isCoveredUnit : Bool) (status : RectificationStatus) :
-    Option Art55Outcome :=
-  if !isCoveredUnit then
-    none
-  else
-    match status with
-    | .compliant => none
-    | .orderedPending =>
-      some
+/-- 已合规且未曾违规者无措施。已受责令者保留该记录，按期合格不进入第二阶段。 -/
+@[legal_model] def evalArt55 (f : SecurityFact) (status : RectificationStatus) :
+    Assessment Art55Outcome :=
+  match art41p2Binding.expected f, status with
+  | .negated, _ | _, .compliant => .excluded
+  | .undetermined, _ => .undetermined
+  | .established, .orderedPending | .established, .rectifiedInTime =>
+      .applies
         { orderRectification := true
           entityFine := none
           licenseMeasureAllowed := false
           individualFine := none
           disciplinarySanction := false }
-    | .refusedRectification | .failedAfterDeadline =>
-      some
+  | .established, .refusedRectification | .established, .failedAfterDeadline =>
+      .applies
         { orderRectification := true
           entityFine := some ⟨100_000_000, 500_000_000⟩
           licenseMeasureAllowed := true
           individualFine := some individualFineRange
           disciplinarySanction := true }
 
-@[legal_model] def art55Binding : LegalModel (Bool → RectificationStatus → Option Art55Outcome) :=
+@[legal_model] def art55Binding : LegalModel (SecurityFact → RectificationStatus → Assessment Art55Outcome) :=
   ⟨{ source := art55Source
      methods := [.literal, .systematic]
      conclusion := "第55条采取“责令限期整改前置 + 逾期/拒不整改后处罚”的两阶段结构，第一阶段不得直接并处罚款或暂扣/吊销许可证。"
      scopeNote := "仅刻画第55条程序阶段与法定罚额上下限；责令限期整改具体期限及暂扣/吊销择一裁量须由外部行政决定确定。"
-     supporting := [⟨art41p2Source, .relatedProvision, "第41条第2款规定安全保卫法定义务及四类主体范围。"⟩]
+     supporting := [⟨art41p2Source, .relatedProvision, "第41条第2款规定安全保卫法定义务及四类对象的持有或营运单位范围。"⟩]
      assumptions := ["“一百万元以上五百万元以下”“十万元以上五十万元以下”均按闭区间（分）建模。"]
-     externalFacts := ["单位是否属于四类持有或营运单位；是否已获责令限期整改及整改验收结果。"] },
+     externalFacts := ["对象分类、单位身份、持有或营运关系；是否已获责令限期整改及整改验收结果。"] },
    evalArt55⟩
 
 /-- 第 55 条第一阶段不并处罚款、许可证处罚或个人罚款。 -/
-theorem art55_first_stage_no_fine :
-    art55Binding.expected true .orderedPending =
-      some
-        { orderRectification := true
-          entityFine := none
-          licenseMeasureAllowed := false
-          individualFine := none
-          disciplinarySanction := false } := by
-  rfl
+theorem art55_first_stage_no_fine (f : SecurityFact) (h : art41p2Binding.expected f = .established) :
+    art55Binding.expected f .orderedPending = .applies ⟨true, none, false, none, false⟩ := by
+  simp [art55Binding, evalArt55, h]
 
-/-- 第 55 条触发 100 万元至 500 万元单位罚款的充要条件。 -/
-theorem art55_fine_triggered_iff (isCoveredUnit : Bool) (status : RectificationStatus) :
-    (art55Binding.expected isCoveredUnit status).bind Art55Outcome.entityFine =
-        some ⟨100_000_000, 500_000_000⟩ ↔
-      isCoveredUnit = true ∧
+theorem art55_rectified_in_time (f : SecurityFact) (h : art41p2Binding.expected f = .established) :
+    art55Binding.expected f .rectifiedInTime = .applies ⟨true, none, false, none, false⟩ := by
+  simp [art55Binding, evalArt55, h]
+
+theorem art55_excluded (f : SecurityFact) (h : art41p2Binding.expected f = .negated)
+    (status : RectificationStatus) : art55Binding.expected f status = .excluded := by
+  simp [art55Binding, evalArt55, h]
+
+/-- 单位罚款的触发条件。 -/
+theorem art55_fine_triggered_iff (f : SecurityFact) (status : RectificationStatus) :
+    (∃ s, art55Binding.expected f status = .applies s ∧
+      s.entityFine = some ⟨100_000_000, 500_000_000⟩) ↔
+      art41p2Binding.expected f = .established ∧
         (status = .refusedRectification ∨ status = .failedAfterDeadline) := by
-  cases isCoveredUnit <;> cases status <;> simp [art55Binding, evalArt55]
+  cases h : art41p2Binding.expected f <;> cases status <;> simp [art55Binding, evalArt55, h]
+
+/-- 第二阶段的单位罚款与责任人员罚款同时出现。 -/
+theorem art55_fines_together (f : SecurityFact) (status : RectificationStatus) (s : Art55Outcome)
+    (hs : art55Binding.expected f status = .applies s) :
+    s.entityFine = some ⟨100_000_000, 500_000_000⟩ ↔ s.individualFine = some individualFineRange := by
+  cases h : art41p2Binding.expected f <;> cases status <;>
+    simp [art55Binding, evalArt55, h] at hs <;> subst s <;> decide
 
 /-! ## 三、核进口承诺义务违反与直接并处罚款（第 50 条第 1 款、第 56 条第 1 款） -/
 
@@ -439,16 +531,17 @@ theorem art56p1_entity_fine_bounds (isNuclearImporter breachedCommitment : Bool)
 
 /-- 体系对照定理：第 55 条第一阶段不罚款，第 56 条第 1 款一经违约即并处罚款；
 且第 56 条第 1 款单位罚额上下限严格高于第 55 条第二阶段，而个人罚额区间完全一致。 -/
-theorem art55_vs_art56p1_structural_contrast :
-    (art55Binding.expected true .orderedPending).bind Art55Outcome.entityFine = none ∧
+theorem art55_vs_art56p1_structural_contrast (f : SecurityFact)
+    (h : art41p2Binding.expected f = .established) :
+    art55Binding.expected f .orderedPending = .applies ⟨true, none, false, none, false⟩ ∧
     ∃ s55 s56,
-      art55Binding.expected true .refusedRectification = some s55 ∧
+      art55Binding.expected f .refusedRectification = .applies s55 ∧
       art56p1Binding.expected true true = some s56 ∧
       s55.entityFine = some ⟨100_000_000, 500_000_000⟩ ∧
       100_000_000 < s56.entityFine.minFen ∧
       500_000_000 < s56.entityFine.maxFen ∧
       s55.individualFine = some s56.individualFine := by
-  refine ⟨rfl,
+  refine ⟨art55_first_stage_no_fine f h,
     { orderRectification := true
       entityFine := some ⟨100_000_000, 500_000_000⟩
       licenseMeasureAllowed := true
@@ -458,7 +551,8 @@ theorem art55_vs_art56p1_structural_contrast :
       entityFine := ⟨200_000_000, 1_000_000_000⟩
       individualFine := individualFineRange
       disciplinarySanction := true },
-    rfl, rfl, rfl, by decide, by decide, rfl⟩
+    ?_, rfl, rfl, by decide, by decide, rfl⟩
+  simp [art55Binding, evalArt55, h]
 
 /-! ## 四、法定术语界限与跨境禁止例外（第 61 条第 1、9、10 项，第 52 条） -/
 
@@ -767,35 +861,42 @@ theorem art52_hierarchy_carveout (waste : RadioactiveWasteMeasurement)
 
 /-! ## 匿名边界与反例回归（不计为独立法定规则） -/
 
--- 第 54 条：已获国家批准不触发处罚；未经批准且市场价值 999,999 分（差 1 分满 1 万元）出现单位最高罚 < 个人最低罚。
-example :
-    art54Binding.expected
-      { engagedInNuclearFuelBusiness := true, hasStateApproval := true, marketValueFen := 50_000_000 } =
-      none := by decide
+-- 第 23、54 条：非单位即使主张获批也不满足准入条件，形式文件效力未决时不推定未经批准。
+example : art23Binding.expected ⟨.negated, .established, .established, 0⟩ = .negated ∧
+    art23Binding.expected ⟨.undetermined, .established, .established, 0⟩ = .undetermined ∧
+    art54Binding.expected ⟨.negated, .undetermined, .established, 0⟩ = .undetermined ∧
+    art54Binding.expected ⟨.established, .established, .established, 50_000_000⟩ = .excluded := by decide
+
+example : art54Binding.expected ⟨.negated, .negated, .established, 999_999⟩ =
+    .applies ⟨true, true, ⟨1_999_998, 9_999_990⟩, individualFineRange, true⟩ ∧
+    9_999_990 < individualFineRange.minFen := by decide
 
 example :
-    let f : NuclearFuelActivityFact :=
-      { engagedInNuclearFuelBusiness := true, hasStateApproval := false, marketValueFen := 999_999 }
-    (art54Binding.expected f).map (fun s => decide (s.entityFine.maxFen < s.individualFine.minFen)) = some true := by
-  decide
+    (match art54Binding.expected ⟨.established, .negated, .established, 1_000_000⟩ with
+    | .applies s => s.entityFine.contains 1_999_999 == false &&
+        s.entityFine.contains 2_000_000 == true && s.entityFine.contains 10_000_000 == true &&
+        s.entityFine.contains 10_000_001 == false
+    | _ => false) = true := by decide
 
--- 第 54 条：市场价值恰为 1 万元（1,000,000 分）时，单位区间 [2万元, 10万元]，2万元差1分不合法、恰2万元合法。
+-- 第 41、55 条：对象、身份和角色各自可排除，未核定与已排除有别。
 example :
-    let f : NuclearFuelActivityFact :=
-      { engagedInNuclearFuelBusiness := true, hasStateApproval := false, marketValueFen := 1_000_000 }
-    (art54Binding.expected f).map (fun s =>
-      !s.entityFine.contains 1_999_999 &&
-      s.entityFine.contains 2_000_000 &&
-      s.entityFine.contains 10_000_000 &&
-      !s.entityFine.contains 10_000_001) = some true := by
-  decide
+    let f : SecurityFact := ⟨.applies .relatedFacility, .established, .negated, .established⟩
+    evalArt55 { f with subject := .excluded } .refusedRectification = .excluded ∧
+    evalArt55 { f with isUnit := .negated } .refusedRectification = .excluded ∧
+    evalArt55 { f with operates := .negated } .refusedRectification = .excluded ∧
+    evalArt55 { f with operates := .undetermined } .refusedRectification = .undetermined ∧
+    evalArt55 f .orderedPending = .applies ⟨true, none, false, none, false⟩ ∧
+    evalArt55 f .rectifiedInTime = .applies ⟨true, none, false, none, false⟩ := by decide
 
--- 第 55 条：第一阶段责令限期整改无罚款；逾期仍不符合要求触发 [100万, 500万] 罚款。
+-- 单独持有即足够。两端点和各自相邻一分均按实际输出检验。
 example :
-    (art55Binding.expected true .orderedPending).bind Art55Outcome.entityFine = none ∧
-    (art55Binding.expected true .failedAfterDeadline).bind Art55Outcome.entityFine =
-      some ⟨100_000_000, 500_000_000⟩ := by
-  decide
+    (match evalArt55 ⟨.applies .nuclearMaterial, .established, .established, .negated⟩
+        .failedAfterDeadline with
+    | .applies ⟨true, some r, true, some i, true⟩ =>
+        r.contains 99_999_999 == false && r.contains 100_000_000 == true &&
+        r.contains 100_000_001 == true && r.contains 499_999_999 == true &&
+        r.contains 500_000_000 == true && r.contains 500_000_001 == false && i == individualFineRange
+    | _ => false) = true := by decide
 
 -- 第 56 条第 1 款：200 万元差 1 分不合法，恰 200 万元与恰 1000 万元合法，1000 万元超 1 分不合法。
 example :
