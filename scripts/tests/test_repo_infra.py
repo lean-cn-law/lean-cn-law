@@ -147,6 +147,7 @@ class RepoInfraTests(unittest.TestCase):
             "lean-cn-law-formalize",
             "lean-cn-law-domain-lead",
             "lean-cn-law-pr-review",
+            "lean-cn-law-pr-repair",
             "lean-cn-law-governance-rsi",
             "lean-cn-law-clear-writing",
         )
