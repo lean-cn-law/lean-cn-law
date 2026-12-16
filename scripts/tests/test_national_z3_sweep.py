@@ -25,6 +25,11 @@ class PureParserAndArtifactTests(unittest.TestCase):
         # Synthetic controls: a unit fine can also be the basis of a personal fine.
         for clause in (
             "主要负责人处罚款",
+            "主管人员没收违法所得，并处不少于五万元的罚款",
+            "主管人员处五日以上十日以下拘留，并处不少于五万元的罚款",
+            "主管人员给予记过处分，并处不少于五万元的罚款",
+            "直接责任人予以罚款",
+            "主管人员，情节严重的，处不少于五万元的罚款",
             "直接责任人员处罚金",
             "主管人员处以不少于50,000元的罚款",
             "主管人员处以警告并处不少于五万元的罚款",
@@ -44,6 +49,8 @@ class PureParserAndArtifactTests(unittest.TestCase):
             "主管人员处以警告不影响单位罚款",
             "主管人员处以警告不影响单位应缴罚款",
             "主要负责人处分不影响单位应缴罚款",
+            "主管人员处以警告或者通报批评不影响单位应缴罚款",
+            "主要负责人处以行政拘留不影响该单位应缴罚款",
         ):
             with self.subTest(clause=clause):
                 self.assertIsNone(z3s.PERSONAL_FINE_RE.search(clause))
@@ -320,6 +327,33 @@ class Z3SolverEngineTests(unittest.TestCase):
                 self.assertEqual((len(findings), monotone, clamped), (1, 0, 0))
                 self.assertEqual(findings[0]["z3"]["witness_x_fen"], 5_000_000)
 
+    def test_class_a_minimum_requires_a_fine_subject_and_respects_negation(self) -> None:
+        from admin_regs_z3_sweep import scan_admin_class_a_sentence
+
+        base = "对单位处十万元以下罚款；情节严重的，处违法所得一倍以下罚款"
+        for scan in (z3s.scan_class_a_sentence, scan_admin_class_a_sentence):
+            for modal in ("不能", "不可", "不应", "不应当"):
+                with self.subTest(scan=scan.__name__, modal=modal):
+                    self.assertEqual(scan(
+                        "违法所得低于五万元的，处违法所得一倍以下罚款；"
+                        f"违法所得{modal}低于五万元的，处十万元以下罚款。"
+                    ), ([], 0, 0))
+                    self.assertEqual(scan(base + f"，但罚款{modal}少于十万元。"), ([], 0, 0))
+                    self.assertEqual(scan(base + f"，但{modal}低于十万元。"), ([], 0, 0))
+            for sentence in (
+                base + "；违法所得不少于五十万元的，吊销许可证。",
+                base + "，但营业额不低于五十万元的，吊销许可证。",
+                "对单位处十万元以下罚款；情节严重的，对主管人员处以警告或者通报批评"
+                "不免除单位应缴罚款，处违法所得一倍以下罚款。",
+                "对单位处十万元以下罚款；情节严重的，对主要负责人处以行政拘留"
+                "不影响该单位应缴罚款，处违法所得一倍以下罚款。",
+            ):
+                with self.subTest(scan=scan.__name__, sentence=sentence):
+                    findings, monotone, clamped = scan(sentence)
+                    self.assertEqual((len(findings), monotone, clamped), (1, 0, 0))
+                    self.assertEqual(findings[0]["mode"], "severity_prop_vs_fixed")
+                    self.assertEqual(findings[0]["z3"]["witness_x_fen"], 100)
+
     def test_class_a_cross_actor_minimum_does_not_mask_unit_severity_inversion(self) -> None:
         from admin_regs_z3_sweep import scan_admin_class_a_sentence
 
@@ -328,6 +362,13 @@ class Z3SolverEngineTests(unittest.TestCase):
         # on the unit's own proportional fine stays conservatively unverified.
         base = "对单位处十万元以下罚款；情节严重的，处违法所得一倍以下罚款"
         actor_tails = (
+            "；对直接负责的主管人员没收违法所得，并处不少于五万元的罚款。",
+            "；对直接负责的主管人员处五日以上十日以下拘留，并处不少于五万元的罚款。",
+            "；对直接负责的主管人员给予记过处分，并处不少于五万元的罚款。",
+            "；对其主要负责人或者直接责任人员予以罚款，罚款不得少于五万元。",
+            "；对直接责任人予以罚款，罚款不得少于五万元。",
+            "；对直接责任人员处人民币五万元以下罚款。",
+            "；对直接负责的主管人员，情节严重的，处不少于五万元的罚款。",
             "；对直接负责的主管人员处不少于五万元的罚款。",
             "，对直接负责的主管人员处不少于五万元的罚款。",
             "；对其他直接责任人员处不得低于五万元的罚款。",
@@ -362,7 +403,11 @@ class Z3SolverEngineTests(unittest.TestCase):
                     self.assertEqual(findings[0]["z3"]["witness_x_fen"], 100)
 
             for same_actor_tail in (
+                "，但对主管人员处以警告或者通报批评不影响单位应缴罚款不得低于十万元。",
+                "，但对主要负责人处以行政拘留不影响该单位应缴罚款不得低于十万元。",
                 "，但罚款不得少于十万元。",
+                "，但罚款额不得低于十万元。",
+                "；罚款的数额不得低于人民币十万元。",
                 "，但罚款不得少于十万元；对直接负责的主管人员处不少于五万元的罚款。",
                 "，对个人信息造成损害的，罚款不得少于十万元。",
                 "，但单位拒不办理法定代表人变更登记的，对该单位的罚款不得低于十万元。",

@@ -739,35 +739,53 @@ def extract_fixed_fines(text: str) -> list[tuple[int, int, int, int, str]]:
     return out
 
 
-# Stop before a new target or penalty word. Only the final 罚[款金] may
-# complete 处罚款, so generic 处罚 cannot borrow a later fine.
-_FINE_CLAUSE_CHAR = (
-    r"(?:(?!单位的?罚[款金])[^，,；;。对罚]"
-    r"|(?<=相)对"                 # 相对应 does not introduce a target.
-    r"|(?<=[0-9]),(?=[0-9]))"    # Keep grouped amounts (50,000) intact.
+# A personal sanction ends the unit's lookahead only if it introduces its
+# own fine. Consume known fine components, never arbitrary text up to 罚款:
+# 处以警告或者通报批评不影响单位应缴罚款 still refers to the unit.
+_MINIMUM = r"(?:不(?:得|能|可|应当?)?|未)(?:低于|少于)"
+_PERSONAL_ROLE = r"(?:主管人员|(?:直接|其他|有关)责任人员?|法定代表人|主要负责人|高级管理人员|实际控制人|对个人)"
+_PERSONAL_CONDITION = (
+    r"(?:情节(?:特别)?严重|(?:违法所得|货值金额|违法经营额|销售额|营业额)"
+    rf"(?:不足|低于|不满|未达到|{_MINIMUM}){FINE_N}{YUAN_U})的"
 )
-# A role mentioned in a condition (e.g. 法定代表人变更登记) is not a new
-# penalty target. Require fine wording for the last role in a list: a warning
-# or a generic 处罚 on its own does not end the unit's monetary conditions.
+_PRIOR_SANCTION = (
+    r"(?:没收违法所得|(?:给予|处以?)(?:警告|记过处分|"
+    rf"(?:{CN_INT_N}日(?:以上{CN_INT_N}日)?(?:以下)?)?(?:行政)?拘留))"
+)
+_FINE_BASIS = (
+    r"(?:每平方米|每次飞行|对?该?单位罚款数额|(?:上一年度)?(?:从本企业事业单位取得)?收入"
+    r"|违法所得|货值金额|销售额|营业额|与违法所得相对应且)"
+)
+_FINE_VALUE = rf"(?:(?:人民币)?{FINE_N}{YUAN_U}|{RATE_TOK})"
+_FINE_AMOUNT = (
+    rf"{_FINE_BASIS}?(?:{_MINIMUM})?{_FINE_VALUE}"
+    rf"(?:(?:以上|至){_FINE_VALUE})?(?:以上|以下)?的?"
+)
 PERSONAL_FINE_RE = re.compile(
-    r"(?:主管人员|直接责任人员|其他责任人员|有关责任人员|法定代表人|主要负责人|高级管理人员|实际控制人|对个人)"
-    rf"(?:[，,](?:违法所得|货值金额|违法经营额|销售额|营业额){_FINE_CLAUSE_CHAR}{{1,24}}的)?"
-    r"(?:[，,]?(?:给予|处以?)警告)?[，,]?(?:依法|可以?|应当)?(?:分别)?(?:并|另)?"
-    # 警告并处 can introduce a fine, but 警告并不影响 cannot.
-    r"(?:处(?![理分置]|以?警告(?![并另](?:处|罚)|或))"
-    # A personal fine may be a percentage of the unit's fine (处对单位罚款数额…).
-    rf"(?:以?对?该?单位罚款数额)?{_FINE_CLAUSE_CHAR}*|的?)罚[款金]"
+    rf"{_PERSONAL_ROLE}(?:[，,]{_PERSONAL_CONDITION})?"
+    r"[，,]?(?:依法|可以?|应当)?(?:分别)?"
+    rf"(?:{_PRIOR_SANCTION}[，,]?(?:可以?)?(?:并|另|或者?)?(?:处以?|予以)?"
+    r"|(?:并|另)?(?:处以?|予以)|的?)"
+    rf"(?:{_FINE_AMOUNT})?罚[款金]"
 )
-# Keep the existing conservative exclusions for ambiguous pairings. Only
-# explicit personal sanctions above may cut off a unit's trailing floor.
+# Retain conservative exclusions for ambiguous personal pairings unless the
+# context explicitly returns to a unit fine after mentioning the role.
 PERSONAL_ACTOR_RE = re.compile(
     rf"{PERSONAL_FINE_RE.pattern}"
     r"|(?:直接负责的主管人员|其他直接责任人员|法定代表人|主要负责人|个人责任|对个人处)"
+    r"(?![^；;。]*(?:单位|企业|公司)(?:的|应缴)?罚[款金])"
 )
 # A low-amount branch must start at its comparison word, never inside an
-# externally negated comparison such as 不低于、不得低于 or 未低于.
-STRICT_LOW_AMOUNT_RE = re.compile(rf"(?<!不)(?<!未)(?<!不得)(?:不足|不满|低于|未达到){AMT_RE}")
-UNMODELED_MINIMUM_AMOUNT_RE = re.compile(rf"(?:不得低于|不低于|未低于|不得少于|不少于){AMT_RE}")
+# externally negated comparison. Keep the amount captures for parse_yuan_fen.
+STRICT_LOW_AMOUNT_RE = re.compile(
+    rf"(?<!不)(?<!未)(?<!不[得能可应])(?<!不应当)(?:不足|不满|低于|未达到){AMT_RE}"
+)
+# An implicit floor must immediately continue this fine. Across a semicolon
+# require an explicit fine subject, not an income condition for another sanction.
+UNMODELED_MINIMUM_AMOUNT_RE = re.compile(
+    rf"(?:^[，,]?(?:但是?)?|罚[款金](?:的?(?:数额|金额|总额|额))?)"
+    rf"(?:最低|至少)?{_MINIMUM}(?:人民币)?{AMT_RE}"
+)
 
 
 def _same_actor_lookahead(
