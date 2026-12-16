@@ -13,7 +13,7 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 - 文本核对说明：官方文本与固定镜像 `lexifina/china-law@8cfb75cf` 在第 41 条第 2 款均作半角逗号，本模块照录原文，其余条文两版逐字一致。
 
 ## 阅读导航与已建模条款
-1. **核燃料生产经营许可与无证处罚（第 23 条、第 54 条）**：许可前置、没收与责令停止、违法核燃料市场价值二倍至十倍罚款、责任人员十万至五十万元罚款；显性证成市场价值为零时的倍数罚款归零与低货值时两类罚额倒挂。
+1. **核燃料生产经营许可与无证处罚（第 23 条、第 54 条）**：分别判断准入、未经批准经营与处罚。对确认未经批准经营的单位，列出没收与责令停止、违法核燃料市场价值二倍至十倍罚款、责任人员十万至五十万元罚款；显性证成市场价值为零时的倍数罚款归零与低货值时两类罚额倒挂。
 2. **核安保两阶段前置责令整改与逾期处罚（第 41 条第 2 款、第 55 条）**：四类对象的持有或营运单位、两阶段程序前置（第一阶段仅责令限期整改，拒不整改或逾期仍不达标才触发百万元至五百万元罚款及暂扣/吊销许可证）与措施动作适配。
 3. **核进口承诺义务违反与直接并处罚款（第 50 条第 1 款、第 56 条第 1 款）**：单阶段直接并处二百万元至一千万元罚款及个人罚款，并与第 55 条作程序前置与罚额档次对照。
 4. **法定术语界限与跨境禁止例外（第 61 条第 1、9、10 项，第 52 条）**：核材料明列与铀（钍）矿石及其初级制品排除；放射性物品「活度且比活度均高于豁免值」的严格合取门槛；放射性废物「浓度或比活度大于清洁解控水平」的严格析取门槛；放射性废物及被污染物品入境/过境禁止与「法律、行政法规另有规定」的上位法例外边界。
@@ -57,7 +57,7 @@ def FineRange.contains (r : FineRange) (amountFen : Nat) : Bool :=
 
 open CnLaw.Organization (FactStatus)
 
-/-- 区分已核定适用、已排除和事实未决，避免用空结果表示两种不同判断。 -/
+/-- 区分已核定适用、已排除和事实或法律适用未决，避免用空结果表示两种不同判断。 -/
 @[legal_auxiliary "通用三态结果容器，不设定法律要件"]
 inductive Assessment (α : Type) where
   | applies (value : α)
@@ -99,28 +99,32 @@ inductive Assessment (α : Type) where
   disciplinarySanction : Bool
   deriving DecidableEq, Repr
 
-/-- 第 54 条处罚计算：按原文忠实以 `2 * marketValueFen` 至 `10 * marketValueFen` 计算倍数罚款，
-不擅自补设原文未规定的兜底定额下限（遵守反隐藏冲突铁律）。 -/
+/-- 第 54 条文义条件只核对实际经营与未经批准，不判断处罚。 -/
+@[legal_model] def art54LiteralCondition (f : NuclearFuelActivityFact) : FactStatus :=
+  f.engagedInNuclearFuelBusiness.and f.hasStateApproval.not
+
+/-- 确认未经营时一律排除。只有确认是单位，才能据批准状态排除或列出全部措施。
+非单位或身份未核定时，除确认未经营外均待复核。倍数罚款不设定额兜底。 -/
 @[legal_model] def evalArt54 (f : NuclearFuelActivityFact) : Assessment Art54Sanction :=
-  match f.engagedInNuclearFuelBusiness.and f.hasStateApproval.not with
-  | .negated => .excluded
-  | .undetermined => .undetermined
-  | .established =>
+  match f.engagedInNuclearFuelBusiness, f.isUnit, art54LiteralCondition f with
+  | .negated, _, _ | _, .established, .negated => .excluded
+  | _, .established, .established =>
     .applies
       { orderStop := true
         confiscateFuelAndGains := true
         entityFine := ⟨2 * f.marketValueFen, 10 * f.marketValueFen⟩
         individualFine := individualFineRange
         disciplinarySanction := true }
+  | _, _, _ => .undetermined
 
 @[legal_model] def art54Binding : LegalModel (NuclearFuelActivityFact → Assessment Art54Sanction) :=
   ⟨{ source := art54Source
      methods := [.literal, .systematic]
-     conclusion := "未经国家批准擅自从事核燃料生产经营活动的，并处责令停止、没收核燃料及违法所得、市场价值二倍至十倍罚款、十万至五十万元个人罚款及处分；条文未设市场价值为零或极低时的定额兜底罚款。"
-     scopeNote := "第54条不以单位身份为前提。非单位持形式批准文件是否仍属未经批准、倍数罚款如何适用于非单位均待复核。仅列法定措施和算式，不替代《行政处罚法》量罚裁量或第58条刑事责任转致。"
+     conclusion := "单位未经国家批准擅自从事核燃料生产经营活动的，并处责令停止、没收核燃料及违法所得、市场价值二倍至十倍罚款、十万至五十万元个人罚款及处分；条文未设市场价值为零或极低时的定额兜底罚款。"
+     scopeNote := "实际经营且未经批准这一文义条件与单位身份无关。确认未经营即排除，已获批准的单位也排除。非单位或身份未核定者只要未排除经营，处罚整体未决，保留形式批准文件效力及倍数罚款适用问题。仅列法定措施和算式，不替代《行政处罚法》量罚裁量或第58条刑事责任转致。"
      supporting := [⟨art23Source, .relatedProvision, "第23条确立单位身份与国家批准两项准入前提。"⟩]
      assumptions := ["“二倍以上十倍以下”“十万元以上五十万元以下”均按闭区间含两端点建模，金额以整数分计。"]
-     externalFacts := ["实际经营及批准效力的认定。", "违法生产经营核燃料的市场价值核定结果；负有责任的领导人员与直接责任人员认定。"] },
+     externalFacts := ["单位身份、实际经营及批准效力的认定。", "违法生产经营核燃料的市场价值核定结果；负有责任的领导人员与直接责任人员认定。"] },
    evalArt54⟩
 
 /-- 第 23 条准入充要条件。 -/
@@ -140,32 +144,61 @@ theorem art23_undetermined_iff (f : NuclearFuelActivityFact) :
   cases f with
   | mk u a _ _ => cases u <;> cases a <;> simp [art23Binding, nuclearFuelPermitted, FactStatus.and]
 
-/-- 第 54 条触发不取决于单位身份。 -/
+theorem art54_literal_iff (f : NuclearFuelActivityFact) :
+    art54LiteralCondition f = .established ↔
+      f.engagedInNuclearFuelBusiness = .established ∧ f.hasStateApproval = .negated := by
+  rw [art54LiteralCondition, FactStatus.and_eq_established_iff]
+  cases f.hasStateApproval <;> simp [FactStatus.not]
+
+theorem art54_literal_independent_of_unit (f : NuclearFuelActivityFact) (u : FactStatus) :
+    art54LiteralCondition { f with isUnit := u } = art54LiteralCondition f := rfl
+
+/-- 全部措施的适用条件，区别于仅判断未经批准经营的文义条件。 -/
 theorem art54_triggered_iff (f : NuclearFuelActivityFact) :
     (∃ s, art54Binding.expected f = .applies s) ↔
-      f.engagedInNuclearFuelBusiness = .established ∧ f.hasStateApproval = .negated := by
-  cases h1 : f.engagedInNuclearFuelBusiness <;> cases h2 : f.hasStateApproval <;>
-    simp [art54Binding, evalArt54, h1, h2, FactStatus.and, FactStatus.not]
+      f.isUnit = .established ∧ f.engagedInNuclearFuelBusiness = .established ∧
+      f.hasStateApproval = .negated := by
+  cases hu : f.isUnit <;> cases hb : f.engagedInNuclearFuelBusiness <;> cases ha : f.hasStateApproval <;>
+    simp [art54Binding, evalArt54, art54LiteralCondition, hu, hb, ha, FactStatus.and, FactStatus.not]
 
-/-- 同一非单位行为人不满足准入条件，实际经营且确认未经批准时仍进入第54条审查。 -/
+theorem art54_excluded_iff (f : NuclearFuelActivityFact) :
+    art54Binding.expected f = .excluded ↔
+      f.engagedInNuclearFuelBusiness = .negated ∨
+      (f.isUnit = .established ∧ f.hasStateApproval = .established) := by
+  cases hu : f.isUnit <;> cases hb : f.engagedInNuclearFuelBusiness <;> cases ha : f.hasStateApproval <;>
+    simp [art54Binding, evalArt54, art54LiteralCondition, hu, hb, ha, FactStatus.and, FactStatus.not]
+
+/-- 非单位实际经营时，无论批准栏如何填写，均不确定处罚或免责。 -/
+theorem art54_non_unit_undetermined (f : NuclearFuelActivityFact) (h : f.isUnit = .negated)
+    (hb : f.engagedInNuclearFuelBusiness = .established) :
+    art54Binding.expected f = .undetermined := by
+  simp [art54Binding, evalArt54, hb, h]
+
 theorem art23_non_unit_art54_review (f : NuclearFuelActivityFact) (h : f.isUnit = .negated)
     (hb : f.engagedInNuclearFuelBusiness = .established) :
-    art23Binding.expected f = .negated ∧
-      ((∃ s, art54Binding.expected f = .applies s) ↔ f.hasStateApproval = .negated) := by
-  exact ⟨art23_non_unit_excluded f h, by rw [art54_triggered_iff, and_iff_right hb]⟩
+    art23Binding.expected f = .negated ∧ art54Binding.expected f = .undetermined ∧
+      (art54LiteralCondition f = .established ↔ f.hasStateApproval = .negated) := by
+  refine ⟨art23_non_unit_excluded f h, art54_non_unit_undetermined f h hb, ?_⟩
+  rw [art54_literal_iff, and_iff_right hb]
+
+/-- 身份未核定时，只有确认未经营才能排除。 -/
+theorem art54_unit_unresolved (f : NuclearFuelActivityFact) (hu : f.isUnit = .undetermined) :
+    art54Binding.expected f = .undetermined ↔ f.engagedInNuclearFuelBusiness ≠ .negated := by
+  cases hb : f.engagedInNuclearFuelBusiness <;> simp [art54Binding, evalArt54, hu, hb]
 
 theorem art54_approval_unresolved (f : NuclearFuelActivityFact)
-    (hb : f.engagedInNuclearFuelBusiness = .established) (ha : f.hasStateApproval = .undetermined) :
+    (hb : f.engagedInNuclearFuelBusiness ≠ .negated) (ha : f.hasStateApproval = .undetermined) :
     art54Binding.expected f = .undetermined := by
-  simp [art54Binding, evalArt54, hb, ha, FactStatus.and, FactStatus.not]
+  cases hu : f.isUnit <;> cases he : f.engagedInNuclearFuelBusiness <;>
+    simp_all [art54Binding, evalArt54, art54LiteralCondition, FactStatus.and, FactStatus.not]
 
 /-- 第 54 条倍数罚款计算区间刻画（含二倍与十倍两端点）。 -/
 theorem art54_entity_fine_bounds (f : NuclearFuelActivityFact) (s : Art54Sanction) (amountFen : Nat)
     (hs : art54Binding.expected f = .applies s) :
     s.entityFine.contains amountFen = true ↔
       2 * f.marketValueFen ≤ amountFen ∧ amountFen ≤ 10 * f.marketValueFen := by
-  cases h1 : f.engagedInNuclearFuelBusiness <;> cases h2 : f.hasStateApproval <;>
-    simp [art54Binding, evalArt54, h1, h2, FactStatus.and, FactStatus.not] at hs
+  obtain ⟨hu, hb, ha⟩ := (art54_triggered_iff f).mp ⟨s, hs⟩
+  simp [art54Binding, evalArt54, art54LiteralCondition, hu, hb, ha, FactStatus.and, FactStatus.not] at hs
   subst hs
   simp [FineRange.contains]
 
@@ -174,8 +207,8 @@ theorem art54_individual_fine_bounds (f : NuclearFuelActivityFact) (s : Art54San
     (hs : art54Binding.expected f = .applies s) :
     s.individualFine.contains amountFen = true ↔
       10_000_000 ≤ amountFen ∧ amountFen ≤ 50_000_000 := by
-  cases h1 : f.engagedInNuclearFuelBusiness <;> cases h2 : f.hasStateApproval <;>
-    simp [art54Binding, evalArt54, h1, h2, FactStatus.and, FactStatus.not] at hs
+  obtain ⟨hu, hb, ha⟩ := (art54_triggered_iff f).mp ⟨s, hs⟩
+  simp [art54Binding, evalArt54, art54LiteralCondition, hu, hb, ha, FactStatus.and, FactStatus.not] at hs
   subst hs
   simp only [FineRange.contains, individualFineRange]
   exact decide_eq_true_iff
@@ -183,7 +216,7 @@ theorem art54_individual_fine_bounds (f : NuclearFuelActivityFact) (s : Art54San
 /-- 反隐藏冲突证明（1）：第 54 条在核燃料市场价值为 0 时未设定额兜底，
 倍数罚款区间坍缩为 `[0, 0]`，而责任人员仍面临 10 万元至 50 万元罚款。 -/
 theorem art54_zero_market_value_collapse (f : NuclearFuelActivityFact)
-    (hBiz : f.engagedInNuclearFuelBusiness = .established)
+    (hu : f.isUnit = .established) (hBiz : f.engagedInNuclearFuelBusiness = .established)
     (hNoApp : f.hasStateApproval = .negated)
     (hZero : f.marketValueFen = 0) :
     ∃ s, art54Binding.expected f = .applies s ∧
@@ -194,7 +227,7 @@ theorem art54_zero_market_value_collapse (f : NuclearFuelActivityFact)
             entityFine := ⟨0, 0⟩
             individualFine := individualFineRange
             disciplinarySanction := true }, ?_, rfl, rfl, rfl⟩
-  simp [art54Binding, evalArt54, hBiz, hNoApp, hZero, FactStatus.and, FactStatus.not]
+  simp [art54Binding, evalArt54, art54LiteralCondition, hu, hBiz, hNoApp, hZero, FactStatus.and, FactStatus.not]
 
 /-- 反隐藏冲突证明（2）：当违法核燃料市场价值严格低于 1 万元（`1_000_000` 分）时，
 倍数罚款上限（10 倍市场价值）严格低于责任人员法定最低罚款（10 万元）。 -/
@@ -202,8 +235,8 @@ theorem art54_entity_max_below_individual_min (f : NuclearFuelActivityFact) (s :
     (hs : art54Binding.expected f = .applies s)
     (hLow : f.marketValueFen < 1_000_000) :
     s.entityFine.maxFen < s.individualFine.minFen := by
-  cases h1 : f.engagedInNuclearFuelBusiness <;> cases h2 : f.hasStateApproval <;>
-    simp [art54Binding, evalArt54, h1, h2, FactStatus.and, FactStatus.not] at hs
+  obtain ⟨hu, hb, ha⟩ := (art54_triggered_iff f).mp ⟨s, hs⟩
+  simp [art54Binding, evalArt54, art54LiteralCondition, hu, hb, ha, FactStatus.and, FactStatus.not] at hs
   subst hs
   simp only [individualFineRange]
   omega
@@ -214,8 +247,8 @@ theorem art54_entity_max_reaches_individual_min_at_ten_thousand (f : NuclearFuel
     (s : Art54Sanction) (hs : art54Binding.expected f = .applies s)
     (hExact : f.marketValueFen = 1_000_000) :
     s.entityFine.maxFen = s.individualFine.minFen := by
-  cases h1 : f.engagedInNuclearFuelBusiness <;> cases h2 : f.hasStateApproval <;>
-    simp [art54Binding, evalArt54, h1, h2, FactStatus.and, FactStatus.not] at hs
+  obtain ⟨hu, hb, ha⟩ := (art54_triggered_iff f).mp ⟨s, hs⟩
+  simp [art54Binding, evalArt54, art54LiteralCondition, hu, hb, ha, FactStatus.and, FactStatus.not] at hs
   subst hs
   simp [individualFineRange, hExact]
 
@@ -406,6 +439,8 @@ attribute [legal_auxiliary "已受责令且按期整改合格的对照状态，�
 @[legal_model] structure Art55Outcome where
   /-- 记录第一阶段已作出责令，不表示当前需再次责令。 -/
   orderRectification : Bool
+  /-- 已按期整改合格。 -/
+  rectifiedInTime : Bool
   entityFine : Option FineRange
   licenseMeasureAllowed : Bool
   individualFine : Option FineRange
@@ -421,6 +456,7 @@ attribute [legal_auxiliary "已受责令且按期整改合格的对照状态，�
   | .established, .orderedPending | .established, .rectifiedInTime =>
       .applies
         { orderRectification := true
+          rectifiedInTime := decide (status = .rectifiedInTime)
           entityFine := none
           licenseMeasureAllowed := false
           individualFine := none
@@ -428,6 +464,7 @@ attribute [legal_auxiliary "已受责令且按期整改合格的对照状态，�
   | .established, .refusedRectification | .established, .failedAfterDeadline =>
       .applies
         { orderRectification := true
+          rectifiedInTime := false
           entityFine := some ⟨100_000_000, 500_000_000⟩
           licenseMeasureAllowed := true
           individualFine := some individualFineRange
@@ -445,11 +482,11 @@ attribute [legal_auxiliary "已受责令且按期整改合格的对照状态，�
 
 /-- 第 55 条第一阶段不并处罚款、许可证处罚或个人罚款。 -/
 theorem art55_first_stage_no_fine (f : SecurityFact) (h : art41p2Binding.expected f = .established) :
-    art55Binding.expected f .orderedPending = .applies ⟨true, none, false, none, false⟩ := by
+    art55Binding.expected f .orderedPending = .applies ⟨true, false, none, false, none, false⟩ := by
   simp [art55Binding, evalArt55, h]
 
 theorem art55_rectified_in_time (f : SecurityFact) (h : art41p2Binding.expected f = .established) :
-    art55Binding.expected f .rectifiedInTime = .applies ⟨true, none, false, none, false⟩ := by
+    art55Binding.expected f .rectifiedInTime = .applies ⟨true, true, none, false, none, false⟩ := by
   simp [art55Binding, evalArt55, h]
 
 theorem art55_excluded (f : SecurityFact) (h : art41p2Binding.expected f = .negated)
@@ -533,7 +570,7 @@ theorem art56p1_entity_fine_bounds (isNuclearImporter breachedCommitment : Bool)
 且第 56 条第 1 款单位罚额上下限严格高于第 55 条第二阶段，而个人罚额区间完全一致。 -/
 theorem art55_vs_art56p1_structural_contrast (f : SecurityFact)
     (h : art41p2Binding.expected f = .established) :
-    art55Binding.expected f .orderedPending = .applies ⟨true, none, false, none, false⟩ ∧
+    art55Binding.expected f .orderedPending = .applies ⟨true, false, none, false, none, false⟩ ∧
     ∃ s55 s56,
       art55Binding.expected f .refusedRectification = .applies s55 ∧
       art56p1Binding.expected true true = some s56 ∧
@@ -543,6 +580,7 @@ theorem art55_vs_art56p1_structural_contrast (f : SecurityFact)
       s55.individualFine = some s56.individualFine := by
   refine ⟨art55_first_stage_no_fine f h,
     { orderRectification := true
+      rectifiedInTime := false
       entityFine := some ⟨100_000_000, 500_000_000⟩
       licenseMeasureAllowed := true
       individualFine := some individualFineRange
@@ -664,7 +702,7 @@ theorem art61p1_ore_exclusion_overrides (cat : NuclearMaterialCategory) :
      conclusion := "放射性物品要求同时满足（1）属于放射性物质、（2）活度严格大于豁免值、（3）比活度严格大于豁免值。"
      scopeNote := "仅表达“均高于”的严格合取结构；具体豁免数值由国家规定确定。"
      assumptions := ["“高于”解释为严格大于（`>`），恰好等于豁免值不计入放射性物品。"]
-     externalFacts := ["实测放射性活度、比活度及对应核素的国家规定豁免值。"] },
+     externalFacts := ["实测放射性活度、比活度及适用国家标准给出的对应核素有效豁免值。"] },
    isRadioactiveItem⟩
 
 /-- 第 61 条第 9 项放射性物品认定的充要条件。 -/
@@ -710,7 +748,7 @@ theorem art61p9_boundary_equality_excluded (m : RadioactiveItemMeasurement)
      conclusion := "放射性废物要求满足（1）含有放射性核素或被其污染、（2）浓度或比活度至少一项严格大于清洁解控水平、（3）预期不再使用。"
      scopeNote := "仅表达法定逻辑结构；清洁解控水平数值与“预期不再使用”的事实认定须由外部标准及证据提供。"
      assumptions := ["“大于”解释为严格大于（`>`），恰好等于清洁解控水平不计入放射性废物。"]
-     externalFacts := ["核素污染检测、浓度与比活度实测值、国家确定的清洁解控水平及后续使用预期。"] },
+     externalFacts := ["核素污染检测、浓度与比活度实测值、适用国家标准给出的有效清洁解控水平及后续使用预期。"] },
    isRadioactiveWaste⟩
 
 /-- 第 61 条第 10 项放射性废物认定的充要条件。 -/
@@ -867,7 +905,19 @@ example : art23Binding.expected ⟨.negated, .established, .established, 0⟩ = 
     art54Binding.expected ⟨.negated, .undetermined, .established, 0⟩ = .undetermined ∧
     art54Binding.expected ⟨.established, .established, .established, 50_000_000⟩ = .excluded := by decide
 
-example : art54Binding.expected ⟨.negated, .negated, .established, 999_999⟩ =
+-- 非单位的两种批准记录导致文义条件不同，整体处罚均未决。
+example :
+    let f : NuclearFuelActivityFact := ⟨.negated, .established, .established, 100_000_000⟩
+    let g : NuclearFuelActivityFact := ⟨.negated, .negated, .established, 999_999⟩
+    art54LiteralCondition f = .negated ∧ art54Binding.expected f = .undetermined ∧
+    art54LiteralCondition g = .established ∧ art54Binding.expected g = .undetermined := by decide
+
+example : art54Binding.expected ⟨.undetermined, .established, .established, 0⟩ = .undetermined ∧
+    art54Binding.expected ⟨.undetermined, .negated, .established, 0⟩ = .undetermined ∧
+    art54Binding.expected ⟨.undetermined, .undetermined, .negated, 0⟩ = .excluded ∧
+    art54Binding.expected ⟨.established, .established, .undetermined, 0⟩ = .excluded := by decide
+
+example : art54Binding.expected ⟨.established, .negated, .established, 999_999⟩ =
     .applies ⟨true, true, ⟨1_999_998, 9_999_990⟩, individualFineRange, true⟩ ∧
     9_999_990 < individualFineRange.minFen := by decide
 
@@ -885,14 +935,14 @@ example :
     evalArt55 { f with isUnit := .negated } .refusedRectification = .excluded ∧
     evalArt55 { f with operates := .negated } .refusedRectification = .excluded ∧
     evalArt55 { f with operates := .undetermined } .refusedRectification = .undetermined ∧
-    evalArt55 f .orderedPending = .applies ⟨true, none, false, none, false⟩ ∧
-    evalArt55 f .rectifiedInTime = .applies ⟨true, none, false, none, false⟩ := by decide
+    evalArt55 f .orderedPending = .applies ⟨true, false, none, false, none, false⟩ ∧
+    evalArt55 f .rectifiedInTime = .applies ⟨true, true, none, false, none, false⟩ := by decide
 
 -- 单独持有即足够。两端点和各自相邻一分均按实际输出检验。
 example :
     (match evalArt55 ⟨.applies .nuclearMaterial, .established, .established, .negated⟩
         .failedAfterDeadline with
-    | .applies ⟨true, some r, true, some i, true⟩ =>
+    | .applies ⟨true, false, some r, true, some i, true⟩ =>
         r.contains 99_999_999 == false && r.contains 100_000_000 == true &&
         r.contains 100_000_001 == true && r.contains 499_999_999 == true &&
         r.contains 500_000_000 == true && r.contains 500_000_001 == false && i == individualFineRange
