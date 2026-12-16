@@ -8,7 +8,7 @@ import argparse
 from collections import Counter
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from semantic_mutation_check import generate_mutants_for_source
 
@@ -55,14 +55,15 @@ def main():
         parser.error("duplicate module")
     result = []
     for path in args.modules:
-        if path.is_absolute() or ".." in path.parts or path.suffix != ".lean":
+        windows_path = PureWindowsPath(path.as_posix())
+        if windows_path.anchor or ".." in windows_path.parts or path.suffix != ".lean":
             parser.error(f"expected a relative Lean source path: {path}")
         try:
             texts = [(root / path).read_bytes().decode("utf-8") for root in (args.before, args.after)]
             result.append(pair_module(path.as_posix(), *texts))
         except (OSError, ValueError) as error:
             parser.error(str(error))
-    print(json.dumps(result, ensure_ascii=False, indent=2))
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
