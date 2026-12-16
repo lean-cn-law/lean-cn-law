@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import build_review
+import practice_portal
 import build_site
 import sync_registry
 from generation import site_output
@@ -32,6 +33,7 @@ class BuildTests(unittest.TestCase):
                                ZH_DOC_SPECS=[], EN_DOC_SPECS=[], REDIRECT_SPECS=[(target, "new.html", "新")]),
                 patch.object(build_review, "render_outputs") as review,
                 patch.object(build_site, "_load_dashboard_data") as dashboard,
+                patch.object(build_site, "_build_theorem_map") as theorem_map,
                 redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()),
             ):
                 self.assertEqual(build_site.main(["--exclude-phase3", "--check"]), 1)
@@ -47,6 +49,7 @@ class BuildTests(unittest.TestCase):
                 self.assertEqual(target.read_bytes(), build_site.render_redirect("new.html", "新").encode())
                 review.assert_not_called()
                 dashboard.assert_not_called()
+                theorem_map.assert_not_called()
 
     def test_status_sync_refreshes_tracked_pages_and_checks_the_full_site_once(self):
         workflow = (ROOT / ".github/workflows/sync-status.yml").read_text(encoding="utf-8")
@@ -55,6 +58,7 @@ class BuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             site = root / "site"
+            site_output.write_if_changed(root / practice_portal.REPORT, "")
             site_output.write_if_changed(root / "results/unified_defects_ledger.json", '{"items":[]}')
             with (
                 patch.multiple(build_site, ROOT=root, SITE_DIR=site, EN_SITE_DIR=site / "en",
@@ -63,6 +67,10 @@ class BuildTests(unittest.TestCase):
                 patch.object(build_site, "render_phase3_research", return_value="research"),
                 patch.object(build_site, "render_dashboard_page", return_value="dashboard"),
                 patch.object(build_site, "render_defects_center_page", return_value="defects"),
+                patch.object(build_site, "_build_theorem_map",
+                             return_value=([(site / "assets/theorem-map/progress-data.js", "const p = 1;\n"),
+                                            (site / "assets/theorem-map/explain-data.js", "const e = 1;\n")], {})),
+                patch.object(build_site, "render_theorem_map_page", return_value="theorem"),
                 patch.object(build_review, "render_outputs") as review,
                 redirect_stdout(io.StringIO()),
             ):
@@ -70,8 +78,24 @@ class BuildTests(unittest.TestCase):
                 review.assert_not_called()
                 self.assertEqual((site / "en/docs/dashboard.html").read_text(), "dashboard")
                 self.assertEqual((site / "assets/defects_ledger.json").read_text(), '{"items":[]}')
+                self.assertEqual((site / "theorem-map/index.html").read_text(), "theorem")
+                self.assertEqual((site / "en/theorem-map/index.html").read_text(), "theorem")
+                self.assertEqual((site / "assets/theorem-map/progress-data.js").read_text(), "const p = 1;\n")
                 self.assertEqual(build_site.main(["--check"]), 0)
                 review.assert_called_once_with(root)
+
+    def test_theorem_map_failure_blocks_publish(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with (
+                patch.multiple(build_site, ROOT=root, SITE_DIR=root / "site", ARCHIVE_DIGESTS={},
+                               ZH_DOC_SPECS=[], EN_DOC_SPECS=[], REDIRECT_SPECS=[]),
+                patch.object(build_site, "_build_theorem_map", side_effect=ValueError("manifest tampered")),
+                redirect_stderr(io.StringIO()) as err,
+            ):
+                self.assertEqual(build_site.main(["--tracked-only"]), 1)
+            self.assertIn("Theorem map build failed", err.getvalue())
+            self.assertIn("manifest tampered", err.getvalue())
 
     def test_partial_builds_cannot_stage_or_validate_an_incomplete_site(self):
         for partial in ("--exclude-phase3", "--tracked-only"):
@@ -114,7 +138,9 @@ class BuildTests(unittest.TestCase):
     def test_standalone_review_build_writes_version_last_and_only_for_live_pages(self):
         with (
             tempfile.TemporaryDirectory() as tmp,
-            patch.object(build_review, "collect", side_effect=lambda _: {}),
+            patch("build_defect_ledger.build_ledger", return_value={"items": []}),
+            patch.object(practice_portal, "read_verdicts", return_value={}),
+            patch.object(build_review, "collect", side_effect=lambda _, **kwargs: {}),
             patch.object(build_review, "render", return_value="<html></html>"),
             patch.object(site_output, "write_if_changed") as write,
         ):
@@ -136,7 +162,7 @@ class BuildTests(unittest.TestCase):
         paths = re.findall(r'^      - "([^"]+)"$', workflow.split("  workflow_run:")[0], re.M)
         for source in (
             "scripts/build_site.py", "scripts/generation/site_output.py", "scripts/build_review.py",
-            "scripts/generation/__init__.py",
+            "scripts/generation/__init__.py", "scripts/practice_portal.py", practice_portal.REPORT,
             "scripts/numeric_rule_trace.py", "scripts/build_national_skeleton.py",
             "scripts/dated_references.py", "scripts/norm_batch.py", "scripts/norm_sources.py",
             "scripts/build_skeleton.py", "scripts/citation_index.py", "scripts/civil_structure.py",
@@ -149,6 +175,9 @@ class BuildTests(unittest.TestCase):
             "data/semantic_coverage/example.json", "corpus/manifest.json", "CnLaw/Kernel/Basic.lean",
             "CnLaw.lean", "Main.lean", "CnLawNational/S/Index.lean", "docs/review/links/example.jsonl",
             "site/assets/review.js", "results/unified_defects_ledger.json",
+            "scripts/theorem_map_articles.py", "scripts/theorem_map_build.py",
+            "data/theorem_map_article_texts.json",
+            "data/theorem_map_coverage_snapshot.json",
         ):
             self.assertTrue(any(fnmatchcase(source, p) for p in paths), source)
         self.assertIn("github.event.workflow_run.head_sha != github.sha", workflow)
@@ -165,6 +194,45 @@ class BuildTests(unittest.TestCase):
         order = ["configure-pages", "scripts/build_site.py --check-links", "upload-pages-artifact",
                  "sleep 3", "deploy-pages"]
         self.assertEqual(sorted(order, key=workflow.index), order)
+
+
+class CopyLinePromptTests(unittest.TestCase):
+    def test_one_line_prompt_join_rules(self):
+        join = build_site._one_line_prompt
+        self.assertEqual(join(["请读 A。", "结合 B。", "需要我判断时再问。"]),
+                         "请读 A。结合 B。需要我判断时再问。")
+        self.assertEqual(join(["Read A.", "Check B.", "Ask me."]), "Read A. Check B. Ask me.")
+        self.assertEqual(join(["第一行！", "第二行？", "第三行"]), "第一行！第二行？第三行")
+        self.assertEqual(join(["A。", "", "   ", "B。"]), "A。B。")
+        self.assertEqual(join(["末项无标点", "第二行"]), "末项无标点 第二行")
+
+    def test_marker_only_binds_the_adjacent_fence(self):
+        malformed = {
+            "prose": "请复制：\n\n<!-- copy-line-prompt -->\n\n段落文字。\n\n```bash\npython3 x.py\n```\n",
+            "heading": "<!-- copy-line-prompt -->\n\n## 标题\n\n```bash\npython3 x.py\n```\n",
+            "thematic_break": "<!-- copy-line-prompt -->\n\n---\n\n```bash\npython3 x.py\n```\n",
+            "no_fence": "文字\n\n<!-- copy-line-prompt -->\n\n结尾段落。\n",
+            "eof_marker": "文字\n\n<!-- copy-line-prompt -->\n",
+            "eof_blank": "文字\n\n<!-- copy-line-prompt -->\n\n",
+        }
+        for name, md in malformed.items():
+            err = io.StringIO()
+            with redirect_stderr(err):
+                _title, body, _toc = build_site.markdown_to_html(md, Path("CONTRIBUTING.md"), "zh")
+            with self.subTest(case=name):
+                self.assertNotIn("data-copy-line", body)
+                self.assertIn("copy-line-prompt marker", err.getvalue())
+        for name, md in {
+            "adjacent": "<!-- copy-line-prompt -->\n\n```text\nA。\nB。\n```\n",
+            "comment_between": "<!-- copy-line-prompt -->\n\n<!-- 分隔 -->\n\n```text\nA。\nB。\n```\n",
+            "blank_runs": "<!-- copy-line-prompt -->\n\n\n<!-- 分隔 -->\n\n\n```text\nA。\nB。\n```\n",
+        }.items():
+            err = io.StringIO()
+            with redirect_stderr(err):
+                _title, body, _toc = build_site.markdown_to_html(md, Path("CONTRIBUTING.md"), "zh")
+            with self.subTest(case=name):
+                self.assertIn('data-copy-line="A。B。"', body)
+                self.assertNotIn("copy-line-prompt marker", err.getvalue())
 
 
 class SiteOutputTests(unittest.TestCase):
