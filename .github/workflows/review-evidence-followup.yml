@@ -224,33 +224,28 @@ jobs:
         if: always() && steps.duplicate.outputs.duplicate != 'true'
         env:
           ARTIFACT_KEY: ${{ steps.plan.outputs.artifact_key }}
+          COMPARE_OUTCOME: ${{ steps.compare.outcome }}
         run: |
           python3 - <<'PY'
-          import hashlib, json, os, re, shutil
+          import os, sys
           from pathlib import Path
           temp = Path(os.environ["RUNNER_TEMP"])
           output = temp / "review-followup-public"
-          try:
-              report = json.loads((output / "report.json").read_text(encoding="utf-8"))
-              if not (output / "summary.md").is_file():
-                  raise ValueError("Missing summary")
-          except (OSError, ValueError):
-              output = temp / "review-followup-fallback"
-              report = json.loads((output / "report.json").read_text(encoding="utf-8"))
           key = os.environ.get("ARTIFACT_KEY", "")
-          complete = report.get("status") in {"completed", "skipped"} and bool(re.fullmatch(r"[0-9a-f]{32}", key))
+          complete = False
+          try:
+              if os.environ.get("COMPARE_OUTCOME") not in {"success", "failure"}:
+                  raise ValueError("Comparison did not run")
+              sys.path.insert(0, str(Path("scripts").resolve()))
+              from review_followup import prepare_publication
+              complete = prepare_publication(output, temp / "review-followup-setup-cost.json",
+                                             key, os.environ.get("COMPARE_OUTCOME"))
+          except (ImportError, OSError, ValueError, RuntimeError, TypeError, KeyError):
+              # Checkout, an interrupted writer, or offline verification may have failed.
+              # Never upload a partial success report under a reusable name.
+              output = temp / "review-followup-fallback"
           name = ("review-followup-" + key if complete else
                   "review-followup-incomplete-" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"])
-          setup = temp / "review-followup-setup-cost.json"
-          if setup.is_file():
-              appendix = output / "toolchain-setup-cost.json"
-              shutil.copyfile(setup, appendix)
-              checksums = output / "checksums.json"
-              if checksums.is_file():
-                  entries = json.loads(checksums.read_text(encoding="utf-8"))
-                  entries[appendix.name] = hashlib.sha256(appendix.read_bytes()).hexdigest()
-                  checksums.write_text(json.dumps(entries, ensure_ascii=False, sort_keys=True,
-                      separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8", newline="\n")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write("name=" + name + "\npath=" + str(output) + "\n")
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:

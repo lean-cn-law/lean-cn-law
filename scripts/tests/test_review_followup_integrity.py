@@ -20,51 +20,77 @@ import review_followup as followup
 
 
 class PreflightDependencyTests(fixtures.ReplayFixture):
-    def test_synchronizer_and_each_local_dependency_drift_reject_both_sides(self):
+    COLLECTORS = ("scripts/review_ledger.py", "scripts/build_defect_ledger.py",
+                  "scripts/numeric_rule_trace.py", "scripts/norm_sources.py")
+
+    def test_synchronizer_and_collector_drift_reject_both_sides(self):
         names = ("scripts/sync_registry.py", "scripts/law_departments.py", "scripts/practice_portal.py",
-                 "scripts/topic_base.py", "scripts/semantic_coverage.py")
+                 "scripts/topic_base.py", "scripts/semantic_coverage.py", *followup.COLLECTOR_FILES)
         for index, name in enumerate(names):
             original = (self.repo / name).read_text(encoding="utf-8")
-            self.write(name, original + "\n# Changed endpoint dependency\n")
+            if name == "scripts/review_ledger.py":
+                # Simulate an older collector that silently drops claims.
+                changed_code = original.replace("grouped[cid].append(event)",
+                                                'if kind != "claim": grouped[cid].append(event)')
+                self.assertNotEqual(changed_code, original)
+            else:
+                changed_code = original + "\n# Changed endpoint dependency\n"
+            self.write(name, changed_code)
             changed = self.commit([name])
             for side, endpoints in enumerate(((self.base, changed), (changed, self.base), (changed, changed))):
                 with self.subTest(path=name, side=side), patch.object(followup, "prepare_endpoint") as prepare:
                     planned = followup.plan(self.repo, *endpoints)
                     self.assertEqual((planned["status"], planned["reason"]), ("incomplete", "incompatible_protocol"))
-                    report, _ = self.replay(*endpoints, name=f"dependency-{index}-{side}")
+                    report = followup.run_plan(self.repo, planned, self.home / f"dependency-{index}-{side}")
                     self.assertEqual(report["reason"], "incompatible_protocol")
                     prepare.assert_not_called()
-                    self.assertFalse(self.calls)
             self.write(name, original)
             self.commit([name])
 
     def test_missing_dependency_rejects_before_any_endpoint_execution(self):
-        for dependency, name in enumerate(("scripts/topic_base.py", "scripts/practice_portal.py")):
+        names = ("scripts/topic_base.py", "scripts/practice_portal.py", *self.COLLECTORS)
+        for dependency, name in enumerate(names):
             original = (self.repo / name).read_text(encoding="utf-8")
             (self.repo / name).unlink()
             changed = self.commit([name])
             for index, endpoints in enumerate(((self.base, changed), (changed, self.base))):
                 with self.subTest(path=name, side=index), patch.object(followup, "prepare_endpoint") as prepare:
                     report, _ = self.replay(*endpoints, name=f"missing-dependency-{dependency}-{index}")
-                    # A missing Git blob fails the preflight read, before the
-                    # digest comparison; it must still reject both endpoints.
                     self.assertEqual((report["status"], report["reason"]), ("incomplete", "git_failed"))
                     prepare.assert_not_called()
                     self.assertFalse(self.calls)
             self.write(name, original)
             self.commit([name])
 
+    def test_unrelated_script_does_not_invalidate_collection(self):
+        name = "scripts/repo_rsi_digest.py"
+        self.write(name, "# CLI-only dependency of review_ledger.main\n")
+        changed = self.commit([name])
+        with patch.object(followup, "git", wraps=followup.git) as git:
+            sides = followup.preflight(self.repo, self.base, changed)
+        self.assertEqual(git.call_count, 2)
+        self.assertEqual(sides["before"], sides["after"])
+
 
 class ProtocolInventoryTests(unittest.TestCase):
-    def test_synchronizer_local_import_closure_is_pinned_without_importing_it(self):
-        pending, seen = ["scripts/sync_registry.py"], set()
+    def test_synchronizer_and_collector_local_imports_are_pinned(self):
+        # Walk lazy imports too, excluding CLI and rendering functions not called
+        # by the endpoint. No Python code from either Git endpoint is executed.
+        unrelated = {"scripts/build_review.py": {"build", "render_outputs"},
+                     "scripts/review_ledger.py": {"main"},
+                     "scripts/build_skeleton.py": {"main"},
+                     "scripts/build_national_skeleton.py": {"build_all"}}
+        pending, seen = ["scripts/sync_registry.py", "scripts/build_review.py"], set()
         while pending:
             name = pending.pop()
             if name in seen:
                 continue
             seen.add(name)
             source = (fixtures.SCRIPTS.parent / name).read_text(encoding="utf-8")
-            for node in ast.walk(ast.parse(source)):
+            tree = ast.parse(source)
+            tree.body = [node for node in tree.body if not (
+                isinstance(node, ast.FunctionDef) and node.name in unrelated.get(name, ()))]
+            for node in ast.walk(tree):
                 modules = ([node.module] if isinstance(node, ast.ImportFrom) and node.module else
                            [alias.name for alias in node.names] if isinstance(node, ast.Import) else [])
                 for module in modules:
@@ -73,7 +99,81 @@ class ProtocolInventoryTests(unittest.TestCase):
                         pending.append(path)
         self.assertIn("scripts/semantic_coverage.py", seen)
         self.assertIn("scripts/practice_portal.py", seen)
+        self.assertLessEqual(set(PreflightDependencyTests.COLLECTORS), seen)
         self.assertLessEqual(seen, set(followup.PROTOCOL_FILES))
+
+    def test_runner_identity_includes_collector_dependencies(self):
+        with patch.object(followup, "file_hashes", wraps=followup.file_hashes) as hashes:
+            followup.runner_identity()
+        self.assertLessEqual(set(PreflightDependencyTests.COLLECTORS), set(hashes.call_args.args[1]))
+
+    def test_malformed_batch_cannot_pass_preflight(self):
+        paths = (*followup.PROTOCOL_FILES, "lean-toolchain", "lake-manifest.json")
+        valid = b"".join(f"blob 1 {path}\nx\n".encode() for path in paths)
+        for invalid in (valid[:-1], valid[:-2], valid + b"x", valid.replace(b"blob", b"tree", 1),
+                        valid.replace(b"blob 1", b"blob -1", 1), valid.replace(b"scripts/", b"x/", 1)):
+            with patch.object(followup, "git", return_value=invalid):
+                with self.assertRaisesRegex(followup.ReplayError, "git_failed"):
+                    followup.preflight_blobs(Path("."), "a" * 40)
+
+
+class SkipEvidenceTests(fixtures.ReplayFixture):
+    def test_skip_requires_consistent_endpoint_and_compilation_evidence(self):
+        self.write("README.md", "Policy only\n")
+        after = self.commit(["README.md"])
+        report, output = self.replay(self.base, after)
+        self.assertEqual(report["status"], "skipped")
+        self.assertEqual(followup.recompute(output), report["compare"])
+        sums = json.loads((output / "checksums.json").read_bytes())
+
+        for case in ("changed", "bad_digest", "missing", "no_reuse", "non_boolean",
+                     "opaque", "interval", "endpoint", "missing_sides", "derived_root",
+                     "missing_protocol_source", "programmable_lake", "collector", "preflight"):
+            with self.subTest(case=case):
+                edited = deepcopy(report)
+                side = edited["sides"]["after"]
+                inputs = side["inputs"]
+                if case == "changed":
+                    inputs["compile"]["CnLaw/Semantics/Shared/Demo.lean"] = "c" * 64
+                    inputs["compile_sha256"] = followup.identity(inputs["compile"])
+                elif case in {"collector", "preflight"}:
+                    protocol = side["protocol"]
+                    protocol["files"]["scripts/review_ledger.py"] = "f" * 64
+                    protocol["digest"] = followup.identity(protocol["files"])
+                    if case == "preflight":
+                        edited["interval"]["preflight"]["after"] = deepcopy(protocol)
+                elif case == "derived_root":
+                    side["derived"]["root_sha256"] = "b" * 64
+                elif case in {"missing_protocol_source", "programmable_lake"}:
+                    for recorded in edited["sides"].values():
+                        inventory = recorded["inputs"]["compile"]
+                        if case == "missing_protocol_source":
+                            del inventory["CnLawNormVerify/ReviewDeclarations.lean"]
+                        else:
+                            inventory["lakefile.lean"] = "d" * 64
+                        recorded["inputs"]["compile_sha256"] = followup.identity(inventory)
+                elif case == "bad_digest":
+                    inputs["compile_sha256"] = "e" * 64
+                elif case == "missing":
+                    del inputs["compile"]
+                elif case == "no_reuse":
+                    inputs["external"]["reuse_allowed"] = False
+                elif case == "non_boolean":
+                    inputs["external"]["reuse_allowed"] = 1
+                elif case == "opaque":
+                    inputs["external"]["opaque_sources"] = ["Demo.lean"]
+                elif case == "interval":
+                    edited["interval"]["after"] = self.base
+                elif case == "endpoint":
+                    side["sha"] = self.base
+                else:
+                    del edited["sides"]
+                raw = (followup.canonical(edited) + "\n").encode()
+                (output / "report.json").write_bytes(raw)
+                sums["report.json"] = followup.digest(raw)
+                (output / "checksums.json").write_text(followup.canonical(sums), encoding="utf-8")
+                with self.assertRaisesRegex(followup.ReplayError, "invalid_skip_evidence"):
+                    followup.recompute(output)
 
 
 class RecomputeIntegrityTests(unittest.TestCase):
@@ -154,6 +254,47 @@ class RecomputeIntegrityTests(unittest.TestCase):
             self.assertEqual(json.loads((self.root / "report.json").read_bytes())["evidence_sha256"],
                              self.report["evidence_sha256"])
             popen.assert_not_called()
+
+    def test_workflow_reuses_only_successful_verified_bundles(self):
+        workflow = (fixtures.SCRIPTS.parent / ".github/workflows/review-evidence-followup.yml").read_text(encoding="utf-8")
+        step = workflow.split("      - name: Select complete or incomplete output and summarize\n", 1)[1].split("      - name:", 1)[0]
+        self.assertIn("COMPARE_OUTCOME: ${{ steps.compare.outcome }}", step)
+        source = textwrap.dedent(step.split("python3 - <<'PY'\n", 1)[1].split("          PY", 1)[0])
+        fallback = self.home / "review-followup-fallback"
+        fallback.mkdir()
+        (fallback / "summary.md").write_text("incomplete", encoding="utf-8")
+        self.root = self.root.rename(self.home / "review-followup-public")
+        key = "1" * 32
+        appendix = self.home / "review-followup-setup-cost.json"
+
+        def select(outcome, *, requested=key):
+            dest = self.home / "outputs"
+            dest.write_text("", encoding="utf-8")
+            with patch.dict(os.environ, RUNNER_TEMP=str(self.home), ARTIFACT_KEY=requested,
+                            GITHUB_RUN_ID="42", GITHUB_RUN_ATTEMPT="2", COMPARE_OUTCOME=outcome,
+                            GITHUB_STEP_SUMMARY=str(self.home / "summary"), GITHUB_OUTPUT=str(dest)), \
+                    patch.object(sys, "path", sys.path.copy()):
+                exec(compile(source, "workflow-publication", "exec"), {})
+            return dict(line.split("=", 1) for line in dest.read_text(encoding="utf-8").splitlines())
+
+        incomplete = dict(name="review-followup-incomplete-42-2", path=str(fallback))
+        self.replace("report.json", {**self.report, "artifact_key": key})
+        self.assertEqual(select("failure"), incomplete)
+        self.assertEqual(select("success", requested="2" * 32), incomplete)
+        for missing in ("checksums.json", "bundle/questions.jsonl"):
+            with self.subTest(missing=missing):
+                path = self.root / missing
+                original = path.read_bytes()
+                path.unlink()
+                self.assertEqual(select("success"), incomplete)
+                path.write_bytes(original)
+        self.replace("report.json", {**self.report, "artifact_key": key, "packet_count": 0})
+        self.assertEqual(select("success"), incomplete)
+        self.replace("report.json", {**self.report, "artifact_key": key})
+        appendix.write_text('{"elapsed_seconds":3}', encoding="utf-8")
+        self.assertEqual(select("success"), dict(name="review-followup-" + key, path=str(self.root)))
+        self.assertEqual(followup.recompute(self.root), self.report["compare"])
+        self.assertEqual((self.root / "toolchain-setup-cost.json").read_bytes(), appendix.read_bytes())
 
     def test_checksum_manifest_requires_every_public_file_and_digest(self):
         sums = json.loads(self.original["checksums.json"])

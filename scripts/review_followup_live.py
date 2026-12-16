@@ -16,22 +16,12 @@ import time
 
 FORMAT = "cnlaw.review-followup.binding-execution.v1"
 MODE = "verified_public_compiled_endpoints"
-# Additional executable inputs on the collect()/discover_bindings() call paths,
-# including build_review.collect's lazy imports and their eager import closure.
-# No parser/generator CLI, history reconstruction, remote ledger refresh or
-# conformance verification entry point is called by this adapter.
+# Shared material and ledger dependencies are checked in driver.plan().
+# Only binding-specific imports and Lean modules need this second check.
 PROTOCOL_FILES = (
     "scripts/review_bindings.py", "scripts/build_norm_verify.py",
     "scripts/generation/__init__.py", "scripts/generation/build_norm_verify.py",
     "scripts/verification/check_semantics_conformance.py",
-    "scripts/numeric_rule_trace.py", "scripts/review_ledger.py",
-    "scripts/build_defect_ledger.py", "scripts/build_national_skeleton.py",
-    "scripts/national_batch_audit.py", "scripts/china_law_mirror.py",
-    "scripts/parsers.py", "scripts/dated_references.py", "scripts/norm_batch.py",
-    "scripts/build_skeleton.py", "scripts/norm_sources.py",
-    "scripts/citation_index.py", "scripts/civil_sources.py",
-    "scripts/civil_structure.py", "scripts/corpus_checksums.py",
-    "scripts/court_sources.py", "scripts/pension_payment_schedule.py",
     "CnLawNormVerify/Discovery.lean", "CnLawNormVerify/ReviewReadings.lean",
 )
 RUNNER_FILES = ("scripts/review_followup_live.py", "scripts/review_binding_followup.py",

@@ -41,6 +41,11 @@ def rows():
 
 
 class PrerequisiteTests(unittest.TestCase):
+    def test_shared_collector_is_pinned_only_in_the_base_preflight(self):
+        self.assertTrue(set(driver.PROTOCOL_FILES).isdisjoint(live.PROTOCOL_FILES))
+        self.assertIn("scripts/review_ledger.py", driver.PROTOCOL_FILES)
+        self.assertIn("scripts/review_bindings.py", live.PROTOCOL_FILES)
+
     def test_missing_binding_queue_is_structured_without_execution(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(driver, "ROOT", Path(folder)), \
                 patch.object(live, "run", side_effect=AssertionError("execution before prerequisites")):
@@ -273,7 +278,7 @@ class LiveTests(fixtures.ReplayFixture):
 
     def test_existing_protocol_and_toolchain_checks_still_precede_binding_imports(self):
         paths = self.inputs(self.base)
-        for index, path in enumerate(("scripts/review_queue.py", "lean-toolchain")):
+        for index, path in enumerate(("scripts/review_queue.py", "scripts/review_ledger.py", "lean-toolchain")):
             original = (self.repo / path).read_bytes()
             (self.repo / path).write_bytes(original + b"\n# drift\n")
             after = self.commit([path])

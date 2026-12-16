@@ -11,6 +11,7 @@ import argparse
 from collections import deque
 from copy import deepcopy
 import hashlib
+from io import BytesIO
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -31,6 +32,19 @@ FORMAT = "cnlaw.review-followup.v2"
 PUBLIC_SNAPSHOT = "cnlaw.review-followup.comparison-witness.v1"
 SHA = re.compile(r"[0-9a-f]{40}\Z")
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
+COLLECTOR_FILES = (
+    # build_review.collect() imports the event parser, ledger builder and
+    # source lookup lazily. Their local imports also affect question identity
+    # or availability. Pin code, not the per-endpoint data it reads.
+    "scripts/review_ledger.py", "scripts/build_defect_ledger.py",
+    "scripts/numeric_rule_trace.py", "scripts/national_batch_audit.py",
+    "scripts/build_national_skeleton.py", "scripts/china_law_mirror.py",
+    "scripts/norm_batch.py", "scripts/norm_sources.py", "scripts/build_skeleton.py",
+    "scripts/dated_references.py", "scripts/parsers.py", "scripts/citation_index.py",
+    "scripts/civil_sources.py", "scripts/civil_structure.py",
+    "scripts/corpus_checksums.py", "scripts/court_sources.py",
+    "scripts/pension_payment_schedule.py",
+)
 PROTOCOL_FILES = (
     "scripts/build_review.py", "scripts/review_impact.py",
     "scripts/review_queue.py", "scripts/review_exchange.py",
@@ -42,6 +56,7 @@ PROTOCOL_FILES = (
     "scripts/practice_portal.py",
     "scripts/topic_base.py", "scripts/semantic_coverage.py",
     "scripts/verification/__init__.py",
+    *COLLECTOR_FILES,
 )
 RUNNER_FILES = (
     "scripts/review_followup.py", "scripts/review_followup_worker.py",
@@ -108,7 +123,7 @@ def require_execution_platform():
         raise ReplayError("unsupported_execution_platform")
 
 
-def command(args, cwd, timeout=1200, *, stage="command", acceptable=(0,)):
+def command(args, cwd, timeout=1200, *, stage="command", acceptable=(0,), input_bytes=None):
     require_execution_platform()  # Reject before creating any child process.
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1",
                GIT_TERMINAL_PROMPT="0", GIT_CONFIG_NOSYSTEM="1")
@@ -117,10 +132,11 @@ def command(args, cwd, timeout=1200, *, stage="command", acceptable=(0,)):
                 "PYTHONPATH", "GIT_WORK_TREE", "GIT_DIR", "GIT_INDEX_FILE",
                 "GIT_ALTERNATE_OBJECT_DIRECTORIES"):
         env.pop(key, None)
-    proc = subprocess.Popen(args, cwd=cwd, env=env, stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE, start_new_session=True)
+    proc = subprocess.Popen(args, cwd=cwd, env=env,
+                            stdin=subprocess.PIPE if input_bytes is not None else None,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
     try:
-        out, err = proc.communicate(timeout=timeout)
+        out, err = proc.communicate(input=input_bytes, timeout=timeout)
     except subprocess.TimeoutExpired:
         # Kill the whole Lake/shell process group, not only the Python parent.
         try:
@@ -135,9 +151,9 @@ def command(args, cwd, timeout=1200, *, stage="command", acceptable=(0,)):
     return out, proc.returncode
 
 
-def git(repo, *args, timeout=120):
+def git(repo, *args, timeout=120, input_bytes=None):
     return command(["git", "-c", "core.hooksPath=/dev/null", *args], repo,
-                   timeout, stage="git")[0]
+                   timeout, stage="git", input_bytes=input_bytes)[0]
 
 
 def full_sha(value):
@@ -287,19 +303,43 @@ def external_inputs(sources, paths):
                 reuse_allowed=not opaque, excluded_read_sources=excluded)
 
 
+def preflight_blobs(repo, sha):
+    """Read the fixed protocol inputs in one Git process per endpoint."""
+    paths = (*PROTOCOL_FILES, "lean-toolchain", "lake-manifest.json")
+    # The second copy of each path is echoed as %(rest) to check response order.
+    requests = "".join(f"{sha}:{path} {path}\n" for path in paths).encode("utf-8")
+    stream = BytesIO(git(repo, "cat-file", "--batch=%(objecttype) %(objectsize) %(rest)",
+                         input_bytes=requests))
+    blobs = {}
+    for path in paths:
+        header = re.fullmatch(rb"blob ([0-9]{1,18}) (.+)\n", stream.readline())
+        if not header or header[2] != path.encode("utf-8"):
+            # Missing objects are reported in-band even when Git exits zero.
+            raise ReplayError("git_failed")
+        size = int(header[1])
+        blobs[path] = stream.read(size)
+        if len(blobs[path]) != size or stream.read(1) != b"\n":
+            raise ReplayError("git_failed")
+    if stream.read(1):
+        raise ReplayError("git_failed")
+    return blobs
+
+
 def preflight(repo, before, after):
     """Read Git blobs only; reject BOTH endpoints before running either's code."""
     sides = {}
     for name, sha in (("before", before), ("after", after)):
-        protocol = {p: digest(git(repo, "show", sha + ":" + p)) for p in PROTOCOL_FILES}
-        toolchain = git(repo, "show", sha + ":lean-toolchain").decode("utf-8").strip()
+        blobs = preflight_blobs(repo, sha)
+        protocol = {p: digest(blobs[p]) for p in PROTOCOL_FILES}
+        toolchain = blobs["lean-toolchain"].decode("utf-8").strip()
         if not re.fullmatch(r"leanprover/lean4:v\d+\.\d+\.\d+", toolchain):
             raise ReplayError("unsupported_toolchain")
-        manifest = json.loads(git(repo, "show", sha + ":lake-manifest.json"))
+        manifest = json.loads(blobs["lake-manifest.json"])
         if not isinstance(manifest, dict) or manifest.get("packages") != []:
             raise ReplayError("external_packages_not_supported")
         sides[name] = dict(files=protocol, digest=identity(protocol), toolchain=toolchain)
-    if any(s["files"] != file_hashes(ROOT, PROTOCOL_FILES) for s in sides.values()):
+    expected = file_hashes(ROOT, PROTOCOL_FILES)
+    if any(s["files"] != expected for s in sides.values()):
         raise ReplayError("incompatible_protocol")
     if sides["before"]["toolchain"] != sides["after"]["toolchain"]:
         raise ReplayError("incompatible_toolchain")
@@ -1072,6 +1112,52 @@ def replay_public_bindings(before, after, states_file, packets_file, output, *, 
     return report
 
 
+def validate_skip_inputs(report, pair):
+    """Check the recorded zero-build decision without consulting either Git tree."""
+    interval, sides = report.get("interval"), report.get("sides")
+    if (not isinstance(interval, dict) or interval.get("status") != "ready"
+            or not isinstance(sides, dict) or set(sides) != {"before", "after"}):
+        raise ReplayError("invalid_skip_evidence")
+    preflight_sides = interval.get("preflight")
+    if (not isinstance(preflight_sides, dict) or set(preflight_sides) != {"before", "after"}
+            or preflight_sides["before"] != preflight_sides["after"]):
+        raise ReplayError("invalid_skip_evidence")
+    for name, snapshot in zip(("before", "after"), pair):
+        side = sides[name]
+        if (not isinstance(side, dict) or not full_sha(snapshot["head"])
+                or interval.get(name) != snapshot["head"] or side.get("sha") != snapshot["head"]):
+            raise ReplayError("invalid_skip_evidence")
+        inputs, derived, protocol = side.get("inputs"), side.get("derived"), side.get("protocol")
+        if not all(isinstance(record, dict) for record in (inputs, derived, protocol)):
+            raise ReplayError("invalid_skip_evidence")
+        files, external = inputs.get("compile"), inputs.get("external")
+        if (not isinstance(files, dict)
+                or not {"CnLaw.lean", "lean-toolchain", "lake-manifest.json"} <= files.keys()
+                or any(not path or not isinstance(value, str) or not SHA256.fullmatch(value)
+                       for path, value in files.items())
+                or inputs.get("compile_sha256") != identity(files)
+                or files["CnLaw.lean"] != derived.get("root_sha256")):
+            raise ReplayError("invalid_skip_evidence")
+        # Even identical inventories cannot drop pinned Lean sources or
+        # contradict the copy compiled after registry synchronization.
+        pinned = protocol.get("files")
+        if (protocol != preflight_sides[name] or not isinstance(pinned, dict)
+                or protocol.get("digest") != identity(pinned)
+                or any(path not in files or files[path] != pinned.get(path)
+                       for path in PROTOCOL_FILES if path.endswith(".lean"))):
+            raise ReplayError("invalid_skip_evidence")
+        # A programmable Lake file always forces the no-reuse path.
+        if ("lakefile.lean" in files or not isinstance(external, dict)
+                or external.get("reuse_allowed") is not True
+                or external.get("scope") != "lean_config_and_literal_includes"
+                or external.get("opaque_sources") != []
+                or not isinstance(external.get("literal_files"), list)
+                or any(not isinstance(path, str) or path not in files for path in external["literal_files"])):
+            raise ReplayError("invalid_skip_evidence")
+    if sides["before"]["inputs"]["compile"] != sides["after"]["inputs"]["compile"]:
+        raise ReplayError("invalid_skip_evidence")
+
+
 def recompute(directory):
     """Reproduce the full comparison and anonymous hints, never hidden originals."""
     directory = Path(directory)
@@ -1123,6 +1209,8 @@ def recompute(directory):
             cmp["uncompiled_sides"] != ["before", "after"] or pair[0]["questions"] != pair[1]["questions"]
             or context["states"]["before"] != context["states"]["after"]):
         raise ReplayError("recomputed_evidence_mismatch")
+    if cmp["uncompiled_sides"]:
+        validate_skip_inputs(report, pair)
     status, reason = report_status(public, binding_pair)
     expected_report = {key: public[key] for key in
                        ("per_question", "coverage", "counts", "anonymous_hints", "removed")}
@@ -1142,6 +1230,32 @@ def recompute(directory):
     if contents["summary.md"] != summary(report).encode("utf-8"):
         raise ReplayError("recomputed_evidence_mismatch")
     return cmp
+
+
+def prepare_publication(output, setup, key, compare_outcome):
+    """Only a successful comparison with a verified final bundle can be reused."""
+    report = artifact_json(artifact_file(output, "report.json").read_bytes())
+    artifact_file(output, "summary.md")
+    if not isinstance(report, dict) or report.get("status") not in {"completed", "skipped", "incomplete"}:
+        raise ReplayError("invalid_publication_report")
+    complete = report["status"] != "incomplete"
+    if complete and (compare_outcome != "success" or not re.fullmatch(r"[0-9a-f]{32}", key)
+                     or report.get("artifact_key") != key):
+        raise ReplayError("unverified_publication")
+    if setup.is_file():
+        checksums = artifact_file(output, "checksums.json")
+        entries = artifact_json(checksums.read_bytes())
+        appendix = output / "toolchain-setup-cost.json"
+        if not isinstance(entries, dict) or appendix.name in entries:
+            raise ReplayError("invalid_checksum_manifest")
+        data = setup.read_bytes()
+        with appendix.open("xb") as stream:
+            stream.write(data)
+        entries[appendix.name] = digest(data)
+        checksums.write_text(canonical(entries) + "\n", encoding="utf-8", newline="\n")
+    if complete:
+        recompute(output)
+    return complete
 
 
 def main(argv=None):
