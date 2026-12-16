@@ -201,11 +201,16 @@ class ReviewTests(unittest.TestCase):
     def test_browser_changed_evidence_is_read_only(self):
         row = dict(id="896a74238945", key="1" * 24, aliases=["alias"], title="First",
                    dep="Test", headline="Question", edition="v1", proof="test.lean",
+                   theorems=["Example.main"], other=[],
+                   evidence=dict(files=["test.lean"], theorems=["Example.main"],
+                                 sources=[["fixture", "896a74238945"]]),
                    proofVersion=dict(schema="review-proof/2", state="known", digest="a" * 64,
                                      observedDigest="a" * 64, graphDigest="b" * 64, gaps=[],
                                      coverage=dict(graph="verified", files="verified", sources="verified")))
         other = dict(row, id="second", key="2" * 24, aliases=[], title="Second")
         closed = dict(other, id="closed", key="3" * 24, title="Closed", status="confirmed")
+        for card in (other, closed):
+            card["evidence"] = dict(row["evidence"], sources=[["fixture", card["id"]]])
         data = dict(groups=[[row, closed], [], [other], []], pilot=[row["id"]], practice=True,
                     edition="v1", repo=review.REPO, date="test")
         setup = """
@@ -332,9 +337,33 @@ class ReviewTests(unittest.TestCase):
           document.body.textContent="passed";
         })().catch(error=>document.body.textContent=error.message);
         """
+        missing_part_probe = r"""
+        (async () => {
+          const el = id => document.getElementById(id);
+          const [row,,other] = JSON.parse(el("review-data").textContent).groups.flat();
+          const records = [row, other].map(r => ({
+            id:r.id, key:r.key, edition:r.edition, choice:"yes", reason:r.title, finished:true,
+            basis:{id:r.id,key:r.key,edition:r.edition,state:"known",proof:r.proofVersion.digest}
+          }));
+          const text = async () => JSON.stringify({version:"review-2/v1",records});
+          Object.defineProperty(el("file"),"files",{value:[{size:500,text}]});
+          await el("file").onchange();
+          if(el("done").querySelectorAll(".filled").length!==1 || el("why").value!==row.title)
+            throw Error("the valid opinion must remain current");
+          el("next").click();
+          if(el("why").value || !el("earlier")?.textContent.includes(other.title))
+            throw Error("the unattributed opinion must be history only");
+          document.body.textContent="passed";
+        })().catch(error=>document.body.textContent=error.message);
+        """
         for lang in ("zh", "en"):
             with self.subTest(lang=lang):
                 self.run_pilot(data, probe, lang, setup)
+            with self.subTest(lang=lang, missing_part=True):
+                # Same key and receipt. Only the second card loses root attribution.
+                incomplete = deepcopy(data)
+                incomplete["groups"][2][0]["theorems"] = []
+                self.run_pilot(incomplete, missing_part_probe, lang, setup)
 
     def run_pilot(self, data, probe, lang="zh", setup=""):
         browser = shutil.which("google-chrome") or shutil.which("chromium") or shutil.which("chrome")
