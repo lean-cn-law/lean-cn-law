@@ -1,12 +1,12 @@
 # 全国 300 部法律语义体检 · 法学复核追踪台账 / Legal Review Ledger
 
-本追踪台账汇总了全国 300 部现行法律双模型语义体检筛出的 **393 项**候选线索（其中 **305 项**已关联 Lean 4 证明：新增证明 277 项、既有证明 28 项；另有 **88 项**单列为法学判断待核线索），目前已有 **100 项**关联社区认领或复核意见。
+本追踪台账汇总了全国 300 部现行法律双模型语义体检筛出的 **393 项**候选线索（其中 **305 项**已关联 Lean 4 证明：新增证明 277 项、既有证明 28 项；另有 **88 项**单列为法学判断待核线索），目前已有 **112 项**关联社区认领或复核意见。
 
 **无需看代码即可参与复核**：欢迎直接打开在线 [**《疑似漏洞复核中心》**](https://lean-cn-law.com/defects/index.html) 按部门与证明状态筛选，或前往 [**按问题参与复核（`review.html`）**](https://lean-cn-law.com/review.html) 体验三题一轮的轻量核对。
 
 **阅读与口径说明**：Lean 4 证明严格针对模型写明的前提条件，认领与讨论意见本身不直接确立法律漏洞结论，最终定性以链接中的独立法学复核记录为准。下表「意见与进度」留白表示本台账暂无关联记录，认领前请核对项目看板和相关讨论。点击分册序号可直达对应候选正文，点击「证明」可定位首条 Lean 定理，如需查阅某编号关联的全部定理，可按候选编号检索 [A 组证明索引](../../results/national_300_semantic_audit/proof_index_part_a.json) 或 [B 组证明索引](../../results/national_300_semantic_audit/proof_index_part_b.json)。
 
-> **English**: This ledger tracks all **393** candidates from the 300-statute semantic audit (305 linked to Lean 4 proofs, 88 flagged for doctrinal review, 100 with recorded community claims or comments). Browse interactively in the online [**Defect Review Center**](https://lean-cn-law.com/en/defects/index.html) or [**Review by Question (`review.html`)**](https://lean-cn-law.com/en/review.html). Proof links verify logical consequences under explicit model assumptions; claims and comments do not establish final legal conclusions. A blank cell indicates no linked record here. Check the project board and discussions before claiming a task.
+> **English**: This ledger tracks all **393** candidates from the 300-statute semantic audit (305 linked to Lean 4 proofs, 88 flagged for doctrinal review, 112 with recorded community claims or comments). Browse interactively in the online [**Defect Review Center**](https://lean-cn-law.com/en/defects/index.html) or [**Review by Question (`review.html`)**](https://lean-cn-law.com/en/review.html). Proof links verify logical consequences under explicit model assumptions; claims and comments do not establish final legal conclusions. A blank cell indicates no linked record here. Check the project board and discussions before claiming a task.
 
 台账生成与事件登记规范见 [维护手册](../../docs/maintainer-playbook.md) · [Maintainer Playbook](../../docs/en/maintainer-playbook.md)。
 
@@ -132,7 +132,7 @@
 | [61](03_civil_commercial.md?plain=1#L760) | `c26304359f8d` | 海商法第189条、第190条、第192条 | [证明](../../CnLaw/Findings/NationalAudit/CivilCommercial.lean#L240) |  |
 | [62](03_civil_commercial.md?plain=1#L772) | `e9fd2d7df140` | 海商法第250条 | [证明](../../CnLaw/Findings/NationalAudit/CivilCommercial.lean#L264) |  |
 | [63](03_civil_commercial.md?plain=1#L784) | `ab21828de6de` | 电子签名法第12条 | [证明](../../CnLaw/Findings/NationalAudit/CivilCommercial.lean#L736) | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/443#issuecomment-7720302649) 核对电子签名法第12条无主营业地时经常居住地标准对法人的适用 |
-| [64](03_civil_commercial.md?plain=1#L796) | `0e2d72cafb75` | 企业破产法第65条、第66条 | 单列法学判断 |  |
+| [64](03_civil_commercial.md?plain=1#L796) | `0e2d72cafb75` | 企业破产法第65条、第66条 | 单列法学判断 | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/443#issuecomment-7721900777) 企业破产法（2006年）第65、66条。建议核对会议上宣布裁定但未另行通知时，缺席债权人的复议期限从何日起算 |
 | [65](03_civil_commercial.md?plain=1#L808) | `5da430fce295` | 公司法第144条、第146条 | [证明](../../CnLaw/Findings/NationalAudit/CivilCommercial.lean#L425) |  |
 | [66](03_civil_commercial.md?plain=1#L820) | `317e381f59d2` | 民法典第85条、第89条、第91条、第94条 | [证明](../../CnLaw/Findings/NationalAudit/CivilCommercial.lean#L512) |  |
 | [67](03_civil_commercial.md?plain=1#L832) | `6ea6be239030` | 海商法第261条 | [证明](../../CnLaw/Findings/NationalAudit/CivilCommercial.lean#L277) |  |
@@ -154,7 +154,7 @@
 | [3](04_administrative.md?plain=1#L66) | `b1f6c33e8fca` | 人民警察法第2条、第18条 | [证明](../../CnLaw/Findings/NationalAudit/Administrative.lean#L897) |  |
 | [4](04_administrative.md?plain=1#L78) | `4aa2037341bc` | 公务员法第107条 | [证明](../../CnLaw/Findings/NationalAudit/Administrative.lean#L22) |  |
 | [5](04_administrative.md?plain=1#L90) | `a3a0a0d1bd55` | 公共文化服务保障法第62条 | [证明](../../CnLaw/Findings/NationalZ3Discoveries.lean#L399) | [认领](https://github.com/lean-cn-law/lean-cn-law/issues/444#issuecomment-7642898609) 同条两项合并核查 [PR #1640](https://github.com/lean-cn-law/lean-cn-law/pull/1640) |
-| [6](04_administrative.md?plain=1#L102) | `dd4a0191ca6a` | 行政复议法第39条、第41条 | [证明](../../CnLaw/Findings/NationalAudit/Administrative.lean#L448) |  |
+| [6](04_administrative.md?plain=1#L102) | `dd4a0191ca6a` | 行政复议法第39条、第41条 | [证明](../../CnLaw/Findings/NationalAudit/Administrative.lean#L448) | [异议](https://github.com/lean-cn-law/lean-cn-law/issues/444#issuecomment-7771084294) 行政复议法（2023年修订）第39、41条。对照条文沿革，质疑永久无法终止的推论，建议限定为仅凭下落不明持续满六十日能否终止 |
 | [7](04_administrative.md?plain=1#L114) | `863abda24d76` | 核安全法第27条、第28条 | [证明](../../CnLaw/Findings/NationalAudit/Administrative.lean#L214) |  |
 | [8](04_administrative.md?plain=1#L126) | `77743d706c5e` | 现役军官法第54条 | [证明](../../CnLaw/Findings/NationalAudit/Administrative.lean#L308) |  |
 | [9](04_administrative.md?plain=1#L138) | `5b2a714e0a57` | 公共文化服务保障法第62条 | [证明](../../CnLaw/Findings/NationalAudit/Administrative.lean#L75) | [认领](https://github.com/lean-cn-law/lean-cn-law/issues/444#issuecomment-7642898609) 同条两项合并核查 [PR #1640](https://github.com/lean-cn-law/lean-cn-law/pull/1640) |
@@ -201,7 +201,7 @@
 | [50](04_administrative.md?plain=1#L632) | `cdd64b104ab8` | 精神卫生法第25条、第28条、第29条 | 单列法学判断 |  |
 | [51](04_administrative.md?plain=1#L644) | `99b360c24e69` | 精神卫生法第83条 | [证明](../../CnLaw/Findings/NationalAudit/Administrative.lean#L925) |  |
 | [52](04_administrative.md?plain=1#L656) | `7441d5620d67` | 药品管理法第98条、第121条 | 单列法学判断 |  |
-| [53](04_administrative.md?plain=1#L668) | `ccd3a1757471` | 行政处罚法第66条、第72条 | [证明](../../CnLaw/Findings/NationalAudit/Administrative.lean#L178) |  |
+| [53](04_administrative.md?plain=1#L668) | `ccd3a1757471` | 行政处罚法第66条、第72条 | [证明](../../CnLaw/Findings/NationalAudit/Administrative.lean#L178) | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/444#issuecomment-7778108506) 行政处罚法（2021年修订）第66、72条。建议分别核对分期逾期后加处罚款的基数与上限按决定总额还是当期未缴额计算 |
 | [54](04_administrative.md?plain=1#L680) | `924d7395c5c3` | 行政强制法第18条、第24条 | 单列法学判断 |  |
 | [55](04_administrative.md?plain=1#L692) | `d6a92d77ef48` | 行政许可法第42条、第43条 | [证明](../../CnLaw/Findings/NationalAudit/Administrative.lean#L263) |  |
 | [56](04_administrative.md?plain=1#L704) | `3a5474962fa5` | 防震减灾法第29条 | [证明](../../CnLaw/Findings/NationalAudit/Administrative.lean#L813) |  |
@@ -287,7 +287,7 @@
 | [40](05_economic.md?plain=1#L524) | `00f6a25c448c` | 种子法第82条 | [证明](../../CnLaw/Findings/NationalAudit/Economic.lean#L231) |  |
 | [41](05_economic.md?plain=1#L536) | `06c70ef3a5cc` | 进出口商品检验法第34条 | [证明](../../CnLaw/Findings/NationalAudit/Economic.lean#L231) |  |
 | [42](05_economic.md?plain=1#L548) | `f64e0492f5a9` | 广告法第43条、第62条 | [证明](../../CnLaw/Findings/NationalAudit/Economic.lean#L803) | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/445#issuecomment-7721206807) 核对广告法第43条义务主体与第62条第一款罚款对象限于广告主的范围差异 |
-| [43](05_economic.md?plain=1#L562) | `8b4ef95d901f` | 数据安全法第43条、第49条 | [证明](../../CnLaw/Findings/NationalAudit/Economic.lean#L821) | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/445#issuecomment-7704788387) 核对数据安全法第43条授权组织责任衔接 |
+| [43](05_economic.md?plain=1#L562) | `8b4ef95d901f` | 数据安全法第43条、第49条 | [证明](../../CnLaw/Findings/NationalAudit/Economic.lean#L821) | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/445#issuecomment-7704788387) 核对数据安全法第43条授权组织责任衔接 / [意见](https://github.com/lean-cn-law/lean-cn-law/issues/445#issuecomment-7770863125) 数据安全法（2021年）第43、49条。补充核对章次、授权组织范围及其他规范的适用条件，保留对责任完全落空的质疑 |
 | [44](05_economic.md?plain=1#L574) | `de8d508b92f1` | 石油天然气管道保护法第42条、第50条 | [证明](../../CnLaw/Findings/NationalAudit/Economic.lean#L841) |  |
 | [45](05_economic.md?plain=1#L586) | `eeaa46514371` | 种子法第30条、第32条 | [证明](../../CnLaw/Findings/NationalAudit/Economic.lean#L858) |  |
 | [46](05_economic.md?plain=1#L598) | `134d2534e76e` | 畜牧法第16条、第24条、第31条、第32条 | [证明](../../CnLaw/Findings/NationalAudit/Economic.lean#L872) |  |
@@ -343,7 +343,7 @@
 | [19](06_social.md?plain=1#L244) | `f6789060b5f0` | 危险化学品安全法第71条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L378) |  |
 | [20](06_social.md?plain=1#L256) | `14ab1fc4f0e8` | 境外非政府组织境内活动管理法第31条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L213) | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/446#issuecomment-7721744009) 两项合并复核，核对境外非政府组织境内活动管理法第31条的复核意见 |
 | [21](06_social.md?plain=1#L268) | `e7129b60f5b0` | 慈善法第18条 | 单列法学判断 |  |
-| [22](06_social.md?plain=1#L280) | `2cf832569d27` | 慈善法第41条 | 单列法学判断 |  |
+| [22](06_social.md?plain=1#L280) | `2cf832569d27` | 慈善法第41条 | 单列法学判断 | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/446#issuecomment-7721845808) 慈善法（2023年修正）第41条。建议核对网络捐赠承诺的报告地，区分报告与审批，保留能否免除履行的争议 |
 | [23](06_social.md?plain=1#L292) | `ae8231661021` | 社会保险法第56条 | 单列法学判断 |  |
 | [24](06_social.md?plain=1#L304) | `5ae682b033f3` | 预防未成年人犯罪法第45条、第46条、第59条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L395) |  |
 | [25](06_social.md?plain=1#L316) | `c05f17aae3df` | 危险化学品安全法第124条 | 单列法学判断 |  |
@@ -358,16 +358,16 @@
 |---|---|---|---|---|
 | [1](07_ecological_environment.md?plain=1#L31) | `62a8ac03d6cb` | 矿产资源法第67条 | [证明](../../CnLaw/Findings/NationalZ3Discoveries.lean#L162) | [认领](https://github.com/lean-cn-law/lean-cn-law/issues/447#issuecomment-7643297765) 复核罚款上限与适用条件 [PR #1642](https://github.com/lean-cn-law/lean-cn-law/pull/1642) |
 | [2](07_ecological_environment.md?plain=1#L43) | `66ed81d6359b` | 野生动物保护法第55条 | [证明](../../CnLaw/Findings/NationalZ3Discoveries.lean#L195) | [认领](https://github.com/lean-cn-law/lean-cn-law/issues/447#issuecomment-7643297765) 复核罚款上限与适用条件 [PR #1642](https://github.com/lean-cn-law/lean-cn-law/pull/1642) |
-| [3](07_ecological_environment.md?plain=1#L55) | `4926cb9b6afd` | 矿产资源法第64条 | [证明](../../CnLaw/Findings/NationalSweepDiscoveries.lean#L254) |  |
+| [3](07_ecological_environment.md?plain=1#L55) | `4926cb9b6afd` | 矿产资源法第64条 | [证明](../../CnLaw/Findings/NationalSweepDiscoveries.lean#L254) | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/447#issuecomment-7757441734) 矿产资源法（2024年修订）第64条。评论者复算十万元分界两侧的罚款上限，认为上限倒挂，待复核 / [意见](https://github.com/lean-cn-law/lean-cn-law/issues/447#issuecomment-7757723033) 同一评论者补充第64条检索范围，提示个案适用与法院是否认定分档倒挂要分别核实 |
 | [4](07_ecological_environment.md?plain=1#L67) | `d80f5c5b3bc3` | 草原法第66条、第67条、第68条、第69条 | [证明](../../CnLaw/Findings/NationalAudit/Ecological.lean#L28) |  |
 | [5](07_ecological_environment.md?plain=1#L79) | `4bc368b8691c` | 海岛保护法第35条、第47条、第50条 | [证明](../../CnLaw/Findings/NationalAudit/Ecological.lean#L250) |  |
-| [6](07_ecological_environment.md?plain=1#L91) | `6294ddaf5ac8` | 能源法第71条 | [证明](../../CnLaw/Findings/NationalAudit/Ecological.lean#L138) |  |
+| [6](07_ecological_environment.md?plain=1#L91) | `6294ddaf5ac8` | 能源法第71条 | [证明](../../CnLaw/Findings/NationalAudit/Ecological.lean#L138) | [认领](https://github.com/lean-cn-law/lean-cn-law/issues/447#issuecomment-7758064919) 认领生态环境法第6、8、9、12项，拟分别核对适用主体、处罚条件及金额边界 |
 | [7](07_ecological_environment.md?plain=1#L103) | `32ce65cc0f13` | 森林法第77条 | [证明](../../CnLaw/Findings/NationalAudit/Ecological.lean#L28) | [认领](https://github.com/lean-cn-law/lean-cn-law/issues/447#issuecomment-7643297765) 复核罚款上限与适用条件 [PR #1642](https://github.com/lean-cn-law/lean-cn-law/pull/1642) |
-| [8](07_ecological_environment.md?plain=1#L115) | `90c2842c963d` | 野生动物保护法第34条、第52条 | [证明](../../CnLaw/Findings/NationalAudit/Ecological.lean#L150) |  |
-| [9](07_ecological_environment.md?plain=1#L127) | `9e013d1c6750` | 循环经济促进法第54条 | [证明](../../CnLaw/Findings/NationalAudit/Ecological.lean#L268) |  |
+| [8](07_ecological_environment.md?plain=1#L115) | `90c2842c963d` | 野生动物保护法第34条、第52条 | [证明](../../CnLaw/Findings/NationalAudit/Ecological.lean#L150) | [认领](https://github.com/lean-cn-law/lean-cn-law/issues/447#issuecomment-7758064919) 认领生态环境法第6、8、9、12项，拟分别核对适用主体、处罚条件及金额边界 |
+| [9](07_ecological_environment.md?plain=1#L127) | `9e013d1c6750` | 循环经济促进法第54条 | [证明](../../CnLaw/Findings/NationalAudit/Ecological.lean#L268) | [认领](https://github.com/lean-cn-law/lean-cn-law/issues/447#issuecomment-7758064919) 认领生态环境法第6、8、9、12项，拟分别核对适用主体、处罚条件及金额边界 |
 | [10](07_ecological_environment.md?plain=1#L139) | `5a60679c43e9` | 青藏高原生态保护法第56条 | [证明](../../CnLaw/Findings/NationalAudit/Ecological.lean#L116) |  |
 | [11](07_ecological_environment.md?plain=1#L151) | `c0ede94433be` | 生态环境法典第92条、第93条 | [证明](../../CnLaw/Findings/NationalAudit/Ecological.lean#L291) |  |
-| [12](07_ecological_environment.md?plain=1#L163) | `a9c42e810ddf` | 草原法第69条 | [证明](../../CnLaw/Findings/NationalAudit/Ecological.lean#L88) |  |
+| [12](07_ecological_environment.md?plain=1#L163) | `a9c42e810ddf` | 草原法第69条 | [证明](../../CnLaw/Findings/NationalAudit/Ecological.lean#L88) | [认领](https://github.com/lean-cn-law/lean-cn-law/issues/447#issuecomment-7758064919) 认领生态环境法第6、8、9、12项，拟分别核对适用主体、处罚条件及金额边界 |
 | [13](07_ecological_environment.md?plain=1#L175) | `4e6899a7cd17` | 野生动物保护法第40条、第59条 | [证明](../../CnLaw/Findings/NationalAudit/Ecological.lean#L313) |  |
 | [14](07_ecological_environment.md?plain=1#L187) | `bc8e2b96f43b` | 海岛保护法第45条 | [证明](../../CnLaw/Findings/NationalAudit/Ecological.lean#L334) |  |
 | [15](07_ecological_environment.md?plain=1#L199) | `4780b396ee8a` | 生态环境法典第1174条 | [证明](../../CnLaw/Findings/NationalAudit/Ecological.lean#L356) |  |
@@ -408,10 +408,10 @@
 | 分册 | 候选编号 | 法条 | 模型 | 意见与进度 |
 |---|---|---|---|---|
 | [1](08_criminal.md?plain=1#L20) | `2804e7d853c8` | 刑法第333条 | [证明](../../CnLaw/Findings/NationalSweepDiscoveries.lean#L223) | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/448#issuecomment-7721430700) 核对刑法第333条的复核意见 |
-| [2](08_criminal.md?plain=1#L32) | `7787f7ed5987` | 刑法第37条 | [证明](../../CnLaw/Findings/NationalAudit/CriminalProcedural.lean#L40) | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/448#issuecomment-7721167303) 核对刑法第37条之一职业禁止对缓刑考验期满情形的起算日 |
-| [3](08_criminal.md?plain=1#L44) | `eeb82cd763e3` | 刑法第69条 | [证明](../../CnLaw/Findings/NationalAudit/CriminalProcedural.lean#L59) |  |
+| [2](08_criminal.md?plain=1#L32) | `7787f7ed5987` | 刑法第37条 | [证明](../../CnLaw/Findings/NationalAudit/CriminalProcedural.lean#L40) | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/448#issuecomment-7721167303) 核对刑法第37条之一职业禁止对缓刑考验期满情形的起算日 / [意见](https://github.com/lean-cn-law/lean-cn-law/issues/448#issuecomment-7726461476) 刑法第37条之一。建议先区分教职员工特别从业限制、一般职业禁止和缓刑期间禁止令，再核对考验期满后的起算问题 |
+| [3](08_criminal.md?plain=1#L44) | `eeb82cd763e3` | 刑法第69条 | [证明](../../CnLaw/Findings/NationalAudit/CriminalProcedural.lean#L59) | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/448#issuecomment-7726973497) 刑法第69条。建议保留有期徒刑吸收拘役的比较，分别检验法定上限、具体刑期与刑罚整体轻重 |
 | [4](08_criminal.md?plain=1#L56) | `0f7be7afd802` | 刑法第147条、第148条 | [证明](../../CnLaw/Findings/NationalAudit/CriminalProcedural.lean#L89) | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/448#issuecomment-7721378766) 四项合并复核，核对刑法第145条至第148条只生产未销售时按销售金额计算罚金的基数 |
-| [5](08_criminal.md?plain=1#L68) | `91e1c5028ad1` | 刑法第205条、第206条、第208条 | [证明](../../CnLaw/Findings/NationalAudit/CriminalProcedural.lean#L126) | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/448#issuecomment-7720982571) 核对刑法第208条与第206条第一档法定最高刑差异及入罪标准 |
+| [5](08_criminal.md?plain=1#L68) | `91e1c5028ad1` | 刑法第205条、第206条、第208条 | [证明](../../CnLaw/Findings/NationalAudit/CriminalProcedural.lean#L126) | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/448#issuecomment-7720982571) 核对刑法第208条与第206条第一档法定最高刑差异及入罪标准 / [意见](https://github.com/lean-cn-law/lean-cn-law/issues/448#issuecomment-7726782735) 结合2024年税收征管刑事司法解释，建议仅在满足各自入罪门槛的特定区间内比较有期徒刑的法定上限 |
 | [6](08_criminal.md?plain=1#L80) | `ce53c2e3f8c1` | 刑法第147条、第148条 | [证明](../../CnLaw/Findings/NationalAudit/CriminalProcedural.lean#L89) | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/448#issuecomment-7721378766) 四项合并复核，核对刑法第145条至第148条只生产未销售时按销售金额计算罚金的基数 |
 | [7](08_criminal.md?plain=1#L94) | `50e12266ef65` | 刑法第145条、第146条 | [证明](../../CnLaw/Findings/NationalAudit/CriminalProcedural.lean#L89) | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/448#issuecomment-7721378766) 四项合并复核，核对刑法第145条至第148条只生产未销售时按销售金额计算罚金的基数 |
 | [8](08_criminal.md?plain=1#L106) | `4f682774e82d` | 刑法第146条 | [证明](../../CnLaw/Findings/NationalAudit/CriminalProcedural.lean#L89) | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/448#issuecomment-7721378766) 四项合并复核，核对刑法第145条至第148条只生产未销售时按销售金额计算罚金的基数 |
@@ -426,9 +426,9 @@
 |---|---|---|---|---|
 | [1](09_procedural.md?plain=1#L18) | `9d9183316d87` | 海事诉讼特别程序法第86条 | [证明](../../CnLaw/Findings/NationalAudit/CriminalProcedural.lean#L250) | [认领](https://github.com/lean-cn-law/lean-cn-law/issues/449#issuecomment-7641111684) 核对主体资格和结论排除条件 [PR #530](https://github.com/lean-cn-law/lean-cn-law/pull/530) |
 | [2](09_procedural.md?plain=1#L30) | `553477f0ff3f` | 刑事诉讼法第96条 | [证明](../../CnLaw/Findings/NationalAudit/CriminalProcedural.lean#L283) | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/449#issuecomment-7721274452) 核对刑事诉讼法第96条的复核意见 |
-| [3](09_procedural.md?plain=1#L42) | `c1e21a2cc0e3` | 仲裁法第67条、第82条 | [证明](../../CnLaw/Findings/NationalAudit/CriminalProcedural.lean#L307) |  |
+| [3](09_procedural.md?plain=1#L42) | `c1e21a2cc0e3` | 仲裁法第67条、第82条 | [证明](../../CnLaw/Findings/NationalAudit/CriminalProcedural.lean#L307) | [异议](https://github.com/lean-cn-law/lean-cn-law/issues/449#issuecomment-7769861772) 仲裁法（2025年修订）第67、82条。评论者认领并质疑临时仲裁庭也须加盖机构印章的前提，建议保留表述衔接问题 |
 | [4](09_procedural.md?plain=1#L54) | `155f9f8588aa` | 引渡法第25条 | [证明](../../CnLaw/Findings/NationalAudit/CriminalProcedural.lean#L327) | [认领](https://github.com/lean-cn-law/lean-cn-law/issues/449#issuecomment-7640784090) 复核程序期限和意见接收 [PR #498](https://github.com/lean-cn-law/lean-cn-law/pull/498) |
-| [5](09_procedural.md?plain=1#L68) | `5349659a43da` | 仲裁法第47条、第51条 | [证明](../../CnLaw/Findings/NationalAudit/CriminalProcedural.lean#L358) |  |
+| [5](09_procedural.md?plain=1#L68) | `5349659a43da` | 仲裁法第47条、第51条 | [证明](../../CnLaw/Findings/NationalAudit/CriminalProcedural.lean#L358) | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/449#issuecomment-7705542059) 仲裁法（2025年修订）第47、51条。评论者认领并建议区分书面审理的回避期限与各机构的补充规则，统一口径待核 |
 | [6](09_procedural.md?plain=1#L80) | `65103d053b8a` | 刑事诉讼法第172条、第175条 | [证明](../../CnLaw/Findings/NationalAudit/CriminalProcedural.lean#L377) | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/449#issuecomment-7721485232) 核对刑事诉讼法第172条、第175条的复核意见 |
 | [7](09_procedural.md?plain=1#L92) | `42227cad1e53` | 刑事诉讼法第156条、第160条 | [证明](../../CnLaw/Findings/NationalAudit/CriminalProcedural.lean#L390) | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/449#issuecomment-7721328395) 核对刑事诉讼法第160条身份不明时侦查羁押期限起算与第156条的衔接 |
 | [8](09_procedural.md?plain=1#L104) | `12bed7eb0cfe` | 引渡法第14条、第18条、第28条、第29条、第30条、第31条 | [证明](../../CnLaw/Findings/NationalAudit/CriminalProcedural.lean#L414) | [意见](https://github.com/lean-cn-law/lean-cn-law/issues/449#issuecomment-7721693515) 核对引渡法第14、18、28至31条的复核意见 |
