@@ -5,6 +5,27 @@
 
 ---
 
+## 2026-12-16 · 全仓人类可读性、反 AI 自造黑话体检复盘与永久 CI 防退化护栏
+
+- **主导/共识**：仓库深度可读性专项体检与治理共识（余荫铠 `@YinkaiYu` 发起专项要求，经四批 PR 分层落实并由独立审查者逐批收敛）
+- **根因复盘**：多 Agent 高频接力协作期间，由于缺乏面向首次外部读者的把关机制，出现四类系统性可读性退化：① **多 Agent 内部方言泄漏**（将“双桶/桶一/桶二”“语义扫雷”“七通道”“Part A/B”“顺位病理”“夹具/落盘/存根”等内部协作简称直接写入官网、法学复核表单与 Skills）；② **机器数据直出人类界面**（在线《疑似漏洞复核中心》95 张行政法规卡片直接展示 `Z3 边界见证：{...}` 原始 JSON，面向法学界表单暴露英文驼峰代码枚举与 `.lean` 路径）；③ **作者/历史会话中心写作**（预设读者知道 `#1999`/`#2001`/`M3.x`/`T01–T06`/`Option A` 等历史代号，或反复把底层专题规范堆砌到开发者指南正文导致新贡献者与 Agent 上下文被稀释）；④ **缺少 CI 级防退化门禁**（此前仅对首页四行进度条有黑话测试，未覆盖台账 JSON、仪表盘、表单、Skills 长度与 CommonMark 粗体渲染）。
+- **决定（四层永久根治防线）**：
+  1. **展示层全面去黑话与自然语言翻译（底层接口零破坏）**：保持底层 JSON 键名（`confirmed` / `candidate_to_review`）、`needs-owner-decision` 标签与历史解析兼容不变；统一在 `scripts/build_defect_ledger.py` 中将全部 10 类 Z3 求解见证确定性翻译为精确中文反例情景（区分同位阶法律与下位行政法规用语），在 `scripts/build_site.py`、`scripts/sync_registry.py`、`site/`、`docs/`、`.github/ISSUE_TEMPLATE/` 与 `.agents/skills/` 全面清理内部黑话与过时技能计数，并将 `docs/{,en/}developer-guide.md` 底层内核/NormVerify 细则无损抽离至 `docs/{,en/}corpus-and-kernel-internals.md`。非专业口语如“实锤”不列入禁用黑话，仅在正式法学界面优先采用书面表述。
+  2. **写作规范与独立审查双保险**：在 `.agents/skills/lean-cn-law-clear-writing/SKILL.md` 固化“读者意识与反 AI 自造黑话红线”，并在 `.agents/skills/lean-cn-law-pr-review/tracks/{governance,publishing,semantics}.md` 将反黑话、零裸 JSON、零裸代码枚举与表单-脚本同步契约列为必查项。
+  3. **确定性 CI 防退化测试（同时覆盖全量与纯文档快速 CI）**：新增 [`scripts/tests/test_human_readability.py`](../scripts/tests/test_human_readability.py) 并接入 `.github/workflows/ci.yml`（同时在 `verify-regressions` 全量回归与 `docs_only` 快速通道运行，由 `test_ci_scope.py` 锁定不可误删），持续拦截：① 台账 JSON 中的原始 JSON 字符串与内部黑话；② 官网页面、入口文档与路线图/状态页中的内部黑话与过时硬编码技能数；③ 法学复核表单与法学复核技能第四节中的英文代码枚举；④ `.agents/skills/README.md` 漏登新技能目录；⑤ 入口 `SKILL.md` 超过 160 行渐进式披露预算；⑥ 核心文档与 Skills 中的 CommonMark `**...**` 标点粘连渲染错误。
+  4. **表单—分流脚本契约测试**：在 `scripts/tests/test_triage_and_rsi.py` 中直接读取 `.github/ISSUE_TEMPLATE/*.yml` 验证 `repo_rsi_digest.classify_issue()`，防止后续优化表单可读性时静默破坏自动标签分流。
+- **理由 / 适用范围**：确保项目在高度 AI 协同的节奏下长期保持“人类看得懂、法学界用得上、新 Agent 接得住”，从机制上根治 AI 自造黑话回潮。适用于全仓面向人类与 Agent 的文档、表单、官网生成脚本、`.agents/skills/` 与 `.github/workflows/ci.yml`。
+- **出处**：[PR #2295](https://github.com/lean-cn-law/lean-cn-law/pull/2295)、[PR #2296](https://github.com/lean-cn-law/lean-cn-law/pull/2296)、[PR #2297](https://github.com/lean-cn-law/lean-cn-law/pull/2297)、[PR #2298](https://github.com/lean-cn-law/lean-cn-law/pull/2298)
+
+## 2026-12-16 · 渐进式独立 PR 审查架构、RSI 解析兼容与文档/Skills 零重复分工
+
+- **主导/共识**：跨模型架构评审与维护共识（Gemini 4 Neon × GPT-6.3 Astra，取代 2026-12-11 固定三轨审查条款）
+- **决定**：
+  1. **渐进式按需 PR 审查**：废除固定三轨全量核查，升级为 **`Core（Intent / System / Safety）+ 5 个正交按需专项（S 法律语义 / K Lean 内核 / E 工程数据与 CI / W 对外出版与双语 / G 治理与 Agent 协作）+ 独立 High-Impact 附加治理 + 可选 Micro-RSI`**。审查入口（`.agents/skills/lean-cn-law-pr-review/SKILL.md`）保持短小，**只打开本次 diff 实际命中的专项清单**，避免无关长文稀释 Agent 注意力；`Intent` 须核验可证伪验收条件，`System` 强制核查“仓内耦合模块及文档/Skill 同步、关联 Issue/PR/Discussion/Project 社区对象联动、多仓库兼容适配”三层对齐，证据不足时使用 `UNVERIFIED`（阻止收敛且不可被他人 PASS 覆盖）。
+  2. **机器解析协议同步升级（兼容历史三轨）**：同步升级 `scripts/repo_rsi_digest.py` 以严格解析 `Independent PR Audit`（`Scope` 严格匹配、`High-Impact` 外层联动 `is_high_impact_infra_path()` 并在文件抓取截断时保留 `High-impact audit unknown` 状态），同时向后兼容历史三轨评论（`Independent 3-Track Audit`）并修复历史格式中额外可见阻塞行被误判收敛的缺陷；移除 `.github/PULL_REQUEST_TEMPLATE.md` 中作者代填的审查结论占位块。
+  3. **文档与 Skills 四层零重复分工（SSOT）与读者意识**：`AGENTS.md`/`GOVERNANCE.md` 只承载恒久准则（含第四条第 4 项“读者意识与上下文工程”）与紧凑任务路由表；代码/测试承载可执行门禁；`docs/` 承载架构参考与人类概览（精简双语 `maintainer-playbook.md` 第二节，不再与 Skill 重复抄写审查清单）；`.agents/skills/` 承载 Agent 执行流程并按需拆分子文档（`contributor-feedback-loop.md` 集中维护正反馈细则，其他技能仅留单行触发指针），同时新增 `lean-cn-law-clear-writing` 技能统一规范面向首次人类读者、GitHub 协作文本、人机对话与首次进仓 Agent 的高可读性写作。
+- **理由 / 适用范围**：适应高并发、细分工仓库现状，防止“改文档被迫审法条、改协议漏改解析器”的系统割裂，并严格控制 Agent 上下文负载。适用于 `.agents/skills/`、`scripts/repo_rsi_digest.py`、`.github/PULL_REQUEST_TEMPLATE.md`、`AGENTS.md`、`GOVERNANCE.md` 与 `docs/{,en/}maintainer-playbook.md`。
+
 ## 2026-12-16 · 扁平平等共治原则（Maintainer 与负责人即共同 Owner）与内部决策日志单语定位
 
 - **主导/共识**：社区共治共识（[PR #2290](https://github.com/lean-cn-law/lean-cn-law/pull/2290)）
@@ -72,7 +93,7 @@
 
 - **主导/共识**：社区讨论与维护团队共识（含 `@yuhaodi11-maker`、`#1616`、`#1463`、`#1685` 等）
 - **决定**：
-  1. **统一双桶缺陷账本**：全仓七通道缺陷产出统一归口为两个公开桶——**已人工复核确认** vs. **机器初筛待复核**；路线图清晰区分“基础形式化与全网体检（第 0–2 层）”与“逐条深度形式化（第 3 层）”，按全国人大官方八大法律部门对齐。
+  1. **统一复核清单（底层曾称“双桶缺陷账本”）**：将全仓多来源自动化排查的缺陷产出统一归口为两个清晰状态——**已人工复核确认** vs. **机器筛出待人工复核**（底层 JSON 保留 `confirmed` / `candidate_to_review` 键名兼容，对外文档与界面统一采用直观中文状态名）；路线图清晰区分“基础形式化与全网体检（第 0–2 层）”与“逐条深度形式化（第 3 层）”，按全国人大官方八大法律部门对齐。
   2. **反隐藏冲突铁律与法律术语相对性**：写入 `AGENTS.md`——严禁通过添加原文之外的前置条件静默隐藏冲突，须忠实建模并证明反例或解释分歧；同名异义中文法律术语（致谢余昊迪洞察）须按具体法律与条款限定作用域，严禁强行共用全局类型。
   3. **`CODEOWNERS` 反轰炸与高信噪比自动分流**：严禁设置全局 `*` 通配符或把单个 Owner 挂到日常语义/文档路径；上线 Fork 安全的 `.github/workflows/triage-and-label.yml` 自动打 `dept:*` / `track:*` 标签。
   4. **六模块官方 Agent Skills 套件与兼容开源生态深融**：发布 `.agents/skills/` 与统一三句话入口；明确区分 Domain Lead（统筹派单、资深顾问零代码简报）与 Maintainer（审查合并与共治）；在严格核验 MIT / Apache-2.0 协议且零复制无协议仓库的前提下，兼容重构国内优秀中文形式化法学模块并保留完整 `NOTICE` 归属。
@@ -100,7 +121,7 @@
 
 - **主导/共识**：项目启动期核心维护与社区法学复核共识（含 `@Penryn-wu` 等复核建议）
 - **决定**：
-  1. **单审三维独立审查**：实质性 PR 统一由一名非作者独立只读审查者同步覆盖“法条忠实度 + 形式化工程严谨性 + 立法技术与双语表达”三维，收敛至 `VERDICT: CONVERGED` 后合入。
+  1. **单审三维独立审查**（已由 2026-12-16 渐进式独立 PR 审查取代）：项目启动期确立由一名非作者独立只读审查者同步覆盖“法条忠实度 + 形式化工程严谨性 + 立法技术与双语表达”三维，收敛至 `VERDICT: CONVERGED` 后合入。
   2. **法学复核勘误原则与多解释语义内核**：模型反例须注明条文版本、解释与事实前提；若司法解释、行政规范性文件或登记规范（如国市监注发〔2026〕5号）已回应或存在多重合法解释，须使用 `CnLaw/Kernel/Interpretation.lean` 并列建模，并将未证实无条件缺陷的条目（如《公司法》`98879a7ec5f6`、劳动合同续订旧口径、破产普通欠薪 `5a5903d5a125`）移出已确认缺陷统计、保留对照定理并写明勘误出处。
   3. **第三阶段四层批量流水线与分步收录**：第三阶段升级为“语料镜像—确定性骨架—带三道防幻觉门禁的 `Norm` IR 与 Z3 搜索—漏斗式精证与案例校准”四层流水线；部门规章与地方规则允许“先收语料核结构、再补实质语义证明”两步并行推进（首批试点如《受益所有人信息管理办法》及 `#223`/`#230` 线索）。
   4. **历史归档不可篡改（`v0.1` / `v0.2.0` 冻结）**：封存第一、二期公开与研究报告归档 HTML，后续增量统一写入分片目录与 `<!-- phase:v0.3 -->` 分区。

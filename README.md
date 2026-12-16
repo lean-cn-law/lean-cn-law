@@ -18,7 +18,7 @@
 
 LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化与机器验证项目**，把现行法律、行政法规与司法解释中的硬性规则转化为计算机可严格推演的数学模型，在法律适用与修订前发现隐蔽的计算断崖、条文盲区与逻辑冲突，并提前检验修法草案的完备性。
 
-> 开源不到 61 小时破百星、首周合并超 **1,200** 份 PR、产出超 **14,000** 条公开定理，全国 300 部现行法律全部完成基础形式化，超 **80%** 已开展深度建模。
+> 开源不到 61 小时破百星、首周合并 **1,247** 份 PR、产出超 **14,000** 条公开定理，全国 300 部现行法律全部完成基础形式化，超 **80%** 已开展深度建模。
 >
 > 在 [MIT 全球 Lean 趋势榜（GigaLean）](https://www.gigalean.org) 中位列 **24 小时增长第 2、综合趋势第 3**（仅次于 Google 与 Google DeepMind，领先于 Lean 4 官方仓库），在综合趋势、Star 增长与证明活动三榜同时位列全球前十，并均为法律与政策类**全球第 1**；在全球单一法域 Lean 法律形式化项目中，**贡献者人数全球第 1**、**Fork 数全球第 1**、**合并 PR 数全球第 1**。[查看国际榜单与学术引用 →](#国际榜单学术引用与权威收录)
 
@@ -28,8 +28,8 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
 | 核心维度 | 当前进度 | 说明 |
 |---|---|---|
 | **全国 300 部法律基础形式化** | `██████████` **100%** | 全部 **300 / 300 部**现行全国性法律完成结构化建模与全网排查（覆盖 **23,256 条**法条、**48,546 条**规则），同步完成 **584 部**国务院行政法规排查 |
-| **专题深度建模（Lean 4）** | `████████░░` **82.0%** | **246 / 300** 部全国性法律已有至少一个专题的规则模型与数学证明（每部法律只计一次），另覆盖 36 件司法解释、17 部行政法规与 38 件部门规章与地方细则，累计 14,318 项公开 Lean 证明。 |
-| **逐条机器对齐核验** | `█░░░░░░░░░` **0.35%** | 已完成 **82 / 23,249** 条现行法条的逐条原文对照与规则核验（已检视 96 组条文；仅计完整通过项，不含部分通过或待确认条文）。 |
+| **专题深度建模（Lean 4）** | `████████░░` **82.3%** | **247 / 300** 部全国性法律已有至少一个专题的规则模型与数学证明（每部法律只计一次），另覆盖 36 件司法解释、17 部行政法规与 38 件部门规章与地方细则，累计 14,639 项公开 Lean 证明。 |
+| **逐条机器对齐核验** | `█░░░░░░░░░` **0.35%** | 已完成 **82 / 23,249** 条现行法条的逐条原文对照与规则核验（已检视 104 组条文；仅计完整通过项，不含部分通过或待确认条文）。 |
 | **疑似漏洞发现与人工复核** | `█░░░░░░░░░` **2.2%** | 已人工复核确认 **16 项** · 机器筛出待复核 **711 项**（其中 **501 项**已附 Lean 4 证明） |
 <!-- status-summary:end -->
 
@@ -108,7 +108,7 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
 需要我判断时再问，代我公开发布前先确认。
 ```
 
-仓库内置的[六个官方技能](.agents/skills/README.md)会自动按你的目标分工：有代码环境的助手负责查重、建模与验证，仅用浏览器也可直接参与法学复核。
+仓库内置的[官方 Agent Skills 套件](.agents/skills/README.md)会自动按你的目标分工：有代码环境的助手负责查重、建模与验证，仅用浏览器也可直接参与法学复核。
 
 ### 方式三：加入社区微信群与交流互动
 
@@ -128,7 +128,7 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
 
 **MIT 全球 Lean 趋势榜（[GigaLean](https://www.gigalean.org)）**
 
-- **综合趋势全球第 3、24 小时增长全球第 2**：仅次于 Google 与 Google DeepMind，领先于 Lean 4 官方仓库；曾连续 10 期位居全球前四，与 OpenAI、Google DeepMind、Google 同列榜单前列。
+- **综合趋势全球第 3、24 小时增长全球第 2**：仅次于 Google 与 Google DeepMind，领先于 Lean 4 官方仓库；曾连续 10 期位居全球前四，多次与 OpenAI、Anthropic、Google DeepMind、Google 同列榜单前列。
 - **三榜同时位列全球前十**：在全网 1,800 余个 Lean 项目中，综合趋势、Star 增长与证明活动三个榜单同时跻身全球前十。
 - **法律与政策分类三榜均为全球第 1**：在综合趋势、Star 增长与证明活动三项榜单的法律与政策分类中均居第 1（综合趋势与证明活动前 25 名中唯一上榜的法律项目）。
 
@@ -137,9 +137,9 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
 - **全球单一法域 Lean 法律项目（[Lean Law Map](https://lszoszk.github.io/lean-law-map/#china-lean-cn-law)）**：
   - **贡献者人数全球第 1**
   - **Fork 数全球第 1**
-  - **合并 PR 数全球第 1**（开源不到 5 天合并破千，首周超 1,200 份）
+  - **合并 PR 数全球第 1**（开源不到 5 天合并破千，首周合并 1,247 份）
 - **GitHub 全球与分话题 Fork 排名**：
-  - **2026 年 12 月全球新建 Lean 仓库 Fork 数第 2**（8,700 余个仓库中仅次于 Google DeepMind）
+  - **2026 年 12 月全球新建 Lean 仓库 Fork 数第 2**（9,200 余个仓库中仅次于 Google DeepMind）
   - **开源首周全球新建 Lean 仓库 Fork 数第 1**
   - **计算法学（`computational-law`）话题 Fork 数全球第 1**
   - **中国法律（`china-law`）话题 Fork 数全球第 1**
@@ -148,9 +148,9 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
 
 **跨法域借鉴、学术引用与基准收录**
 
-- **方法论输出**：美国移民法形式化项目 [lean-us-immigration](https://github.com/TingRubato/lean-us-immigration) 在其 `NOTICE` 中正式声明借鉴本项目的证明规范与语料复核流程。
+- **跨法域借鉴与参考**：美国移民法形式化项目 [lean-us-immigration](https://github.com/TingRubato/lean-us-immigration) 在其 `NOTICE` 中正式声明借鉴本项目的证明规范与语料复核流程；菲律宾法律合规项目 [ph-compliance-lean](https://github.com/raphaelmans/ph-compliance-lean)（用于 `balaod.ph` 实验性合规验证）亦将本项目列为中国法律形式化代表参考。
 - **学术引用**：研究论文 [StatuteCert-CN](https://github.com/ctf714/lean-china-law) 正式引用本项目，评价我们**开创**（*pioneered*）了中国法 Lean 4 形式化探索；[LawDiff](https://github.com/hhr2449/LawDiff) 与 [Policy-Comparison](https://github.com/sgly2004/Policy-Comparison) 亦直接引用我们的案例与方法。
-- **语料与基准收录**：入选 [vjeux/slean](https://github.com/vjeux/slean) Lean 4.36 法律测试集与麻省理工学院 [GigaLean Corpus](https://github.com/ricfulop/mit-cba-gigalean-corpus)（收录 1,939 份形式化文件），六个官方 Agent Skills 已获 [AI SOTA Feed](https://github.com/FutureGadget/ai-sota-feed-bot) 收录。
+- **语料与基准收录**：入选 [vjeux/slean](https://github.com/vjeux/slean) Lean 4.36 法律测试集与麻省理工学院 [GigaLean Corpus](https://github.com/ricfulop/mit-cba-gigalean-corpus)（收录 1,939 份形式化文件），官方 Agent Skills 套件已获 [AI SOTA Feed](https://github.com/FutureGadget/ai-sota-feed-bot) 收录。
 
 ### 与美国同类项目 `lexifina/lean-us-law` 的直接对比
 
@@ -240,12 +240,6 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
       </a>
     </td>
     <td align="center" width="145">
-      <a href="https://github.com/alan-yahya">
-        <img src="https://avatars.githubusercontent.com/u/67372285?v=4&amp;s=96" width="64" height="64" alt="alan-yahya" /><br />
-        <sub><b>@alan-yahya</b></sub>
-      </a>
-    </td>
-    <td align="center" width="145">
       <a href="https://github.com/alexfanzong">
         <img src="https://avatars.githubusercontent.com/u/252719942?v=4&amp;s=96" width="64" height="64" alt="alexfanzong" /><br />
         <sub><b>@alexfanzong</b></sub>
@@ -257,20 +251,14 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
         <sub><b>@asecond001</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
-    <td align="center" width="145">
-      <a href="https://github.com/Athanasy-uni">
-        <img src="https://avatars.githubusercontent.com/u/72398914?v=4&amp;s=96" width="64" height="64" alt="Athanasy-uni" /><br />
-        <sub><b>@Athanasy-uni</b></sub>
-      </a>
-    </td>
     <td align="center" width="145">
       <a href="https://github.com/Charlie-Wang-03">
         <img src="https://avatars.githubusercontent.com/u/133667618?v=4&amp;s=96" width="64" height="64" alt="Charlie-Wang-03" /><br />
         <sub><b>@Charlie-Wang-03</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/ChenfaZheng">
         <img src="https://avatars.githubusercontent.com/u/80394200?v=4&amp;s=96" width="64" height="64" alt="ChenfaZheng" /><br />
@@ -289,14 +277,20 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
         <sub><b>@crazywoola</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
+    <td align="center" width="145">
+      <a href="https://github.com/Furinaaa-Cancan">
+        <img src="https://avatars.githubusercontent.com/u/178565715?u=a7babda47b0d2841a5d1d2285c9cd7897790834d&amp;v=4&amp;s=96" width="64" height="64" alt="Furinaaa-Cancan" /><br />
+        <sub><b>@Furinaaa-Cancan</b></sub>
+      </a>
+    </td>
     <td align="center" width="145">
       <a href="https://github.com/GarrisonDivision">
         <img src="https://avatars.githubusercontent.com/u/143795476?v=4&amp;s=96" width="64" height="64" alt="GarrisonDivision" /><br />
         <sub><b>@GarrisonDivision</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/HDH666">
         <img src="https://avatars.githubusercontent.com/u/64251988?v=4&amp;s=96" width="64" height="64" alt="HDH666" /><br />
@@ -321,24 +315,18 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
         <sub><b>@laazy</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/LaugHan">
         <img src="https://avatars.githubusercontent.com/u/41116918?v=4&amp;s=96" width="64" height="64" alt="LaugHan" /><br />
         <sub><b>@LaugHan</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/LianghongMo">
         <img src="https://avatars.githubusercontent.com/u/119024240?v=4&amp;s=96" width="64" height="64" alt="LianghongMo" /><br />
         <sub><b>@LianghongMo</b></sub>
-      </a>
-    </td>
-    <td align="center" width="145">
-      <a href="https://github.com/linbing110">
-        <img src="https://avatars.githubusercontent.com/u/202642616?v=4&amp;s=96" width="64" height="64" alt="linbing110" /><br />
-        <sub><b>@linbing110</b></sub>
       </a>
     </td>
     <td align="center" width="145">
@@ -353,8 +341,6 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
         <sub><b>@maix00</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/mengmengjiang1999">
         <img src="https://avatars.githubusercontent.com/u/37472162?v=4&amp;s=96" width="64" height="64" alt="mengmengjiang1999" /><br />
@@ -367,12 +353,8 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
         <sub><b>@messyqokee</b></sub>
       </a>
     </td>
-    <td align="center" width="145">
-      <a href="https://github.com/Nimm0ny">
-        <img src="https://avatars.githubusercontent.com/u/256015767?v=4&amp;s=96" width="64" height="64" alt="Nimm0ny" /><br />
-        <sub><b>@Nimm0ny</b></sub>
-      </a>
-    </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/Penryn-wu">
         <img src="https://avatars.githubusercontent.com/u/317384188?v=4&amp;s=96" width="64" height="64" alt="Penryn-wu" /><br />
@@ -385,8 +367,6 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
         <sub><b>@picasso250</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/RichardHuang0001">
         <img src="https://avatars.githubusercontent.com/u/92980576?v=4&amp;s=96" width="64" height="64" alt="RichardHuang0001" /><br />
@@ -400,15 +380,23 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
       </a>
     </td>
     <td align="center" width="145">
-      <a href="https://github.com/SamirXueFCIPS">
-        <img src="https://avatars.githubusercontent.com/u/369047295?v=4&amp;s=96" width="64" height="64" alt="SamirXueFCIPS" /><br />
-        <sub><b>@SamirXueFCIPS</b></sub>
+      <a href="https://github.com/SCP-2048">
+        <img src="https://avatars.githubusercontent.com/u/64072482?v=4&amp;s=96" width="64" height="64" alt="SCP-2048" /><br />
+        <sub><b>@SCP-2048</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/scruple2026">
         <img src="https://avatars.githubusercontent.com/u/281195729?v=4&amp;s=96" width="64" height="64" alt="scruple2026" /><br />
         <sub><b>@scruple2026</b></sub>
+      </a>
+    </td>
+    <td align="center" width="145">
+      <a href="https://github.com/shay42z">
+        <img src="https://avatars.githubusercontent.com/u/340015957?v=4&amp;s=96" width="64" height="64" alt="shay42z" /><br />
+        <sub><b>@shay42z</b></sub>
       </a>
     </td>
     <td align="center" width="145">
@@ -417,12 +405,10 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
         <sub><b>@Sierror0908</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
-      <a href="https://github.com/sunyufeilaw">
-        <img src="https://avatars.githubusercontent.com/u/135318101?v=4&amp;s=96" width="64" height="64" alt="sunyufeilaw" /><br />
-        <sub><b>@sunyufeilaw</b></sub>
+      <a href="https://github.com/Sorenyou">
+        <img src="https://avatars.githubusercontent.com/u/102862945?u=7ff438c2cf75a66038ae4fdbb0d0343a553e5a7a&amp;v=4&amp;s=96" width="64" height="64" alt="Sorenyou" /><br />
+        <sub><b>@Sorenyou</b></sub>
       </a>
     </td>
     <td align="center" width="145">
@@ -431,6 +417,8 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
         <sub><b>@SZULIN02</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/taohuang1998th-droid">
         <img src="https://avatars.githubusercontent.com/u/269095561?v=4&amp;s=96" width="64" height="64" alt="taohuang1998th-droid" /><br />
@@ -449,8 +437,6 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
         <sub><b>@tongkeliu</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/Trut2110">
         <img src="https://avatars.githubusercontent.com/u/178450668?v=4&amp;s=96" width="64" height="64" alt="Trut2110" /><br />
@@ -461,6 +447,14 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
       <a href="https://github.com/vexpaer">
         <img src="https://avatars.githubusercontent.com/u/57309907?u=d3853c894a65da5f03e6b0f3231fe89f401f0f98&amp;v=4&amp;s=96" width="64" height="64" alt="vexpaer" /><br />
         <sub><b>@vexpaer</b></sub>
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="145">
+      <a href="https://github.com/visail">
+        <img src="https://avatars.githubusercontent.com/u/16912179?v=4&amp;s=96" width="64" height="64" alt="visail" /><br />
+        <sub><b>@visail</b></sub>
       </a>
     </td>
     <td align="center" width="145">
@@ -481,14 +475,14 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
         <sub><b>@WenjieChenfromChina</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/xueli142">
         <img src="https://avatars.githubusercontent.com/u/186011366?v=4&amp;s=96" width="64" height="64" alt="xueli142" /><br />
         <sub><b>@xueli142</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/YinkaiYu">
         <img src="https://avatars.githubusercontent.com/u/104674783?v=4&amp;s=96" width="64" height="64" alt="YinkaiYu" /><br />
@@ -502,19 +496,11 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
       </a>
     </td>
     <td align="center" width="145">
-      <a href="https://github.com/yuhaodi11-maker">
-        <img src="https://avatars.githubusercontent.com/u/297318140?v=4&amp;s=96" width="64" height="64" alt="yuhaodi11-maker" /><br />
-        <sub><b>@yuhaodi11-maker</b></sub>
-      </a>
-    </td>
-    <td align="center" width="145">
       <a href="https://github.com/zaenzhang">
         <img src="https://avatars.githubusercontent.com/u/23573175?v=4&amp;s=96" width="64" height="64" alt="zaenzhang" /><br />
         <sub><b>@zaenzhang</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/Zhen1999">
         <img src="https://avatars.githubusercontent.com/u/64884652?v=4&amp;s=96" width="64" height="64" alt="Zhen1999" /><br />
@@ -536,6 +522,6 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
 
 ## 八、Star History
 
-开源不到 61 小时破百星、首周合并超 1,200 份 PR；在 2026 年 12 月全球新建 Lean 仓库中 Fork 数位列第 2（仅次于 Google DeepMind），曾在 MIT 全球 Lean 趋势榜连续 10 期位居前四，并在综合趋势、Star 增长与证明活动三榜同时位列全球前十、均为法律类第 1。
+开源不到 61 小时破百星、首周合并 1,247 份 PR；在 2026 年 12 月全球新建 Lean 仓库中 Fork 数位列第 2（仅次于 Google DeepMind），曾在 MIT 全球 Lean 趋势榜连续 10 期位居前四，并在综合趋势、Star 增长与证明活动三榜同时位列全球前十、均为法律类第 1。
 
 [![GitHub Star 数量随时间的变化](https://api.star-history.com/svg?repos=lean-cn-law/lean-cn-law&type=Date)](https://www.star-history.com/#lean-cn-law/lean-cn-law&Date)

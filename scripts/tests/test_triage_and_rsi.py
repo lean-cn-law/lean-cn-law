@@ -159,6 +159,33 @@ class IssueAndPrTriageLogicTests(unittest.TestCase):
         self.assertIn(rsi.TRACK_LEGAL, added)
         self.assertIn(rsi.LABEL_LEGAL_REVIEW, added)
 
+    def test_live_issue_template_headings_and_dropdowns_match_triage(self) -> None:
+        legal_tpl = (ROOT / ".github/ISSUE_TEMPLATE/legal_review.yml").read_text(encoding="utf-8")
+        labels = re.findall(r'^\s*label:\s*"([^"]+)"', legal_tpl, flags=re.MULTILINE)
+        self.assertGreaterEqual(len(labels), 3)
+        target_heading = labels[0]
+        analysis_heading = labels[2]
+        body = (
+            f"### {target_heading}\n\n"
+            "《公司法》第252条\n\n"
+            f"### {analysis_heading}\n\n"
+            "另参《行政处罚法》相关条款。\n"
+        )
+        added = rsi.classify_issue("[法学复核] 公司法条款核对", body, ["legal-review"])
+        self.assertIn("dept:civil-commercial", added)
+        self.assertNotIn("dept:administrative", added)
+        self.assertIn(rsi.TRACK_LEGAL, added)
+        self.assertIn(rsi.LABEL_LEGAL_REVIEW, added)
+
+        statute_tpl = (ROOT / ".github/ISSUE_TEMPLATE/statute_track.yml").read_text(encoding="utf-8")
+        cross_opts = [
+            m.group(1)
+            for m in re.finditer(r'^\s*-\s*"([^"]*(?:跨省市|Cross-Province)[^"]*)"', statute_tpl, flags=re.MULTILINE)
+        ]
+        self.assertTrue(cross_opts, "Expected cross-province dropdown option in statute_track.yml")
+        for opt in cross_opts:
+            self.assertTrue(rsi._is_cross_dept_dropdown(opt), f"Not recognized as cross-dept: {opt}")
+
     def test_review_targets_route_full_and_short_titles_by_index_department(self) -> None:
         index = ROOT / "reports/national_300_skeleton_index.json"
         statutes = json.loads(index.read_text(encoding="utf-8"))["statutes"]
@@ -700,7 +727,7 @@ class RSIDigestTests(unittest.TestCase):
         self.assertEqual(len(metrics.legal_review_items), 2)
 
         md = rsi.render_rsi_markdown(metrics)
-        self.assertIn("Owner RSI Governance Digest", md)
+        self.assertIn("Maintainer & Lead Governance Digest", md)
         self.assertIn("PR #102", md)
         self.assertIn("Issue #203", md)
         self.assertIn("`CnLaw.lean`", md)
@@ -738,6 +765,10 @@ class RSIDigestTests(unittest.TestCase):
             "site/en/docs/dashboard.html",
             "site/defects/index.html",
             "site/en/defects/index.html",
+            "site/theorem-map/index.html",
+            "site/en/theorem-map/index.html",
+            "site/assets/theorem-map/progress-data.js",
+            "site/assets/theorem-map/explain-data.js",
         ):
             self.assertIn(rel, rsi.KNOWN_HOTSPOT_FILES)
 
