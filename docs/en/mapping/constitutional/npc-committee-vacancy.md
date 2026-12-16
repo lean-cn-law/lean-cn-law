@@ -7,10 +7,10 @@ Module `CnLaw.Semantics.Constitutional.Organization.CommitteeVacancy`, namespace
 
 | Provision | Rule and scope of proof | Public theorems |
 |---|---|---|
-| Art. 34 | During a plenary session the chair, vice chairs and members are nominated by the Presidium and voted by the Congress. During recess the Standing Committee's appointment/removal power covers only vice chairs and members. | `plenaryElectable_iff`, `recessAppointable_iff`, `chair_open_in_recess` |
-| Art. 34 | Under this model there is no recess route to fill a chair vacancy. A plenary-session fill requires both a vacancy and a filling vote. | `recess_no_fill`, `plenary_fill_iff` |
-| Art. 36 | The chair presides over committee meetings and work; vice chairs only assist. A vice chair's availability does not create statutory presiding authority. | `viceChair_does_not_authorize_presiding` |
-| Arts. 34, 36 | A chair vacancy during recess leaves neither an Art. 34 fill route nor Art. 36 statutory presiding authority. Candidate readings are recorded side by side. | `recess_vacancy_deadlock`, `vacancy_candidates_unverified_and_disagree` |
+| Art. 34(3) | During a plenary session the chair, vice chairs and members are nominated by the Presidium and voted by the Congress. During recess the Standing Committee's appointment/removal power covers only vice chairs and members. | `plenaryElectable_iff`, `recessAppointable_iff`, `chair_open_in_recess` |
+| Art. 34(3) | Under this model there is no recess route to fill a chair vacancy. A plenary-session fill requires both a vacancy and a filling vote. | `recess_no_fill`, `plenary_fill_iff` |
+| Art. 36(1) | The chair presides over committee meetings and work; vice chairs only assist. A vice chair's availability does not create statutory presiding authority. | `viceChair_does_not_authorize_presiding` |
+| Arts. 34(3), 36(1) | A chair vacancy during recess leaves neither an Art. 34 fill route nor Art. 36 statutory presiding authority. Candidate readings are recorded side by side. | `recess_vacancy_deadlock`, `vacancy_candidates_unverified_and_disagree` |
 
 **Synthetic comparison** A chair seat can be filled by a plenary vote, but lies outside the Standing Committee's recess appointment/removal scope. During recess, even if a vice chair is available and a filling vote is ready, Art. 34 supplies no fill route and Art. 36 statutory presiding authority does not arise.
 

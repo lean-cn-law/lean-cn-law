@@ -31,15 +31,17 @@ open CnLaw CnLaw.Organization
 @[legal_model] def plenaryElectable (s : AppointmentSeat) : FactStatus :=
   if s.chair || s.viceChair || s.member then .established else .undetermined
 
-@[legal_source] def art34Plenary : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_006", "2021-03-12", ArticleId.ordinary 34, "1"⟩
-  quotation := "各专门委员会的主任委员、副主任委员和委员的人选由主席团在代表中提名，全国人民代表大会会议表决通过。"
+/-- 第34条第3款完整款文：第一句规定大会期间三类席位人选由主席团提名、大会表决；
+第二句规定闭会期间常务委员会可任免副主任委员和委员。两处均在同一款内。 -/
+@[legal_source] def art34p3 : LawSource.SourceText where
+  provision := ⟨.registered "cn_02_006", "2021-03-12", ArticleId.ordinary 34, "3"⟩
+  quotation := "各专门委员会的主任委员、副主任委员和委员的人选由主席团在代表中提名，全国人民代表大会会议表决通过。在大会闭会期间，全国人民代表大会常务委员会可以任免专门委员会的副主任委员和委员，由委员长会议提名，常务委员会会议表决通过。"
 
 @[legal_model] def plenaryElectableModel : LegalModel (AppointmentSeat → FactStatus) :=
-  ⟨{ source := art34Plenary
+  ⟨{ source := art34p3
      methods := [.literal]
      conclusion := "大会期间三类席位均由主席团提名、全国人民代表大会会议表决通过。"
-     scopeNote := "只说明本句列明的提名与表决程序适用于三类席位，不判断具体人选是否适格。"
+     scopeNote := "只说明本款第一句列明的提名与表决程序适用于三类席位，不判断具体人选是否适格；本款第二句的闭会期间任免范围另见 recessAppointableModel。"
      externalFacts := ["拟任席位是否属于主任委员、副主任委员或委员，以及是否已由主席团提名并经大会表决。"] },
    plenaryElectable⟩
 
@@ -50,16 +52,11 @@ open CnLaw CnLaw.Organization
   else if s.chair then .negated
   else .undetermined
 
-@[legal_source] def art34Recess : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_006", "2021-03-12", ArticleId.ordinary 34, "2"⟩
-  quotation := "在大会闭会期间，全国人民代表大会常务委员会可以任免专门委员会的副主任委员和委员，由委员长会议提名，常务委员会会议表决通过。"
-
 @[legal_model] def recessAppointableModel : LegalModel (AppointmentSeat → FactStatus) :=
-  ⟨{ source := art34Recess
+  ⟨{ source := art34p3
      methods := [.literal, .systematic]
-     supporting := [⟨art34Plenary, .relatedProvision, "同条前句保留大会期间对主任委员的选举表决。"⟩]
-     conclusion := "闭会期间常务委员会的任免范围明示限于副主任委员和委员；主任委员不在其中，故单就本句权限应作否定判断。"
-     scopeNote := "不判断主任委员能否由其他程序补选，也不把一个席位的权限结论扩张到其他席位。"
+     conclusion := "闭会期间常务委员会的任免范围明示限于副主任委员和委员；主任委员不在其中，故单就本款第二句权限应作否定判断。"
+     scopeNote := "不判断主任委员能否由其他程序补选，也不把一个席位的权限结论扩张到其他席位；第三十六条主持权归属另见专门模型。"
      externalFacts := ["拟任免席位类别以及是否处于全国人民代表大会闭会期间。"] },
    recessAppointable⟩
 
@@ -106,13 +103,11 @@ theorem chair_open_in_recess (s : AppointmentSeat) (hc : s.chair = true)
 @[legal_model] def authorizedPresider (f : CommitteeSituation) : FactStatus :=
   f.chairInOffice.and f.chairAble
 
-@[legal_source] def art36Chair : LawSource.SourceText where
+/-- 第36条第1款完整款文：第一句规定主任委员主持委员会会议和工作，
+第二句规定副主任委员协助主任委员工作。 -/
+@[legal_source] def art36p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_02_006", "2021-03-12", ArticleId.ordinary 36, "1"⟩
-  quotation := "各专门委员会主任委员主持委员会会议和委员会的工作。"
-
-@[legal_source] def art36Assist : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_006", "2021-03-12", ArticleId.ordinary 36, "2"⟩
-  quotation := "副主任委员协助主任委员工作。"
+  quotation := "各专门委员会主任委员主持委员会会议和委员会的工作。副主任委员协助主任委员工作。"
 
 /-- 第二十四条常务委员会委员长缺位时明文规定在副委员长中推选一人代理；
 作为体系对照，不能无文义依据直接移植到专门委员会。 -/
@@ -121,11 +116,10 @@ theorem chair_open_in_recess (s : AppointmentSeat) (hc : s.chair = true)
   quotation := "委员长因为健康情况不能工作或者缺位的时候，由常务委员会在副委员长中推选一人代理委员长的职务，直到委员长恢复健康或者全国人民代表大会选出新的委员长为止。"
 
 @[legal_model] def authorizedPresiderModel : LegalModel (CommitteeSituation → FactStatus) :=
-  ⟨{ source := art36Chair
+  ⟨{ source := art36p1
      methods := [.literal, .systematic]
-     supporting := [⟨art36Assist, .relatedProvision, "副主任委员的法定职能是协助，而非主持或代行。"⟩,
-       ⟨art24ChairVacancy, .relatedProvision, "同法第二十四条为委员长缺位另设明示代理机制，供体系对照，不当然适用于专门委员会。"⟩]
-     conclusion := "专门委员会会议由主任委员主持、工作由主任委员主持；副主任委员只协助。主任委员不在任时，单依本句没有其他法定主持人。"
+     supporting := [⟨art24ChairVacancy, .relatedProvision, "同法第二十四条为委员长缺位另设明示代理机制，供体系对照，不当然适用于专门委员会。"⟩]
+     conclusion := "专门委员会会议由主任委员主持、工作由主任委员主持；副主任委员只协助。主任委员不在任时，单依本款第二句没有其他法定主持人。"
      scopeNote := "仅判断法定主持权的归属，不推定副主任委员事实上能否临时维持会议；也不排除其他法律、规则或有权解释另行授权。"
      externalFacts := ["主任委员是否在任、能否履职，以及副主任委员是否实际到会。"] },
    authorizedPresider⟩
@@ -136,10 +130,9 @@ theorem chair_open_in_recess (s : AppointmentSeat) (hc : s.chair = true)
   if f.inPlenarySession then f.chairVacant.and f.plenaryVote else .negated
 
 @[legal_model] def chairFillModel : LegalModel (CommitteeSituation → FactStatus) :=
-  ⟨{ source := art34Recess
+  ⟨{ source := art34p3
      methods := [.literal, .systematic]
-     supporting := [⟨art34Plenary, .relatedProvision, "大会期间主任委员由主席团提名并由大会表决。"⟩,
-       ⟨art36Chair, .relatedProvision, "主持权专属于主任委员，补位空缺关系会议能否依法进行。"⟩]
+     supporting := [⟨art36p1, .relatedProvision, "主持权专属于主任委员，补位空缺关系会议能否依法进行。"⟩]
      conclusion := "闭会期间常务委员会不能任免主任委员，故该期间不存在依第三十四条补位主任委员的路径；大会期间须由主席团提名并交付表决。"
      scopeNote := "只核对本模块已建模的两条路径对主任委员空缺的处理，不判断是否存在其他法定补选或临时主持机制。"
      externalFacts := ["是否处于大会闭会期间、主任委员席位是否空缺以及大会是否完成补选表决。"] },
