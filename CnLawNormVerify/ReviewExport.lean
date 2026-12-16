@@ -1,0 +1,238 @@
+import CnLawNormVerify.Discovery
+import CnLaw.Kernel.OrganizationIdentity
+import CnLawNormVerify.Comparison
+
+/-! Read exclusively from the same compiled attributes used by NormVerify.
+    This module does not import any particular law or construct a new Reading. -/
+open Lean CnLaw CnLaw.LawSource CnLaw.LegalModel CnLaw.Interpretation
+
+private def sourceJson (s : SourceText) : Json :=
+  let p := s.provision
+  let (registration, law) := match p.law with
+    | .registered id => ("registered", id)
+    | .pending key _ => ("pending", key)
+  Json.mkObj [("registration", toJson registration), ("law", toJson law),
+    ("edition", toJson p.edition), ("article", articleJson p.article),
+    ("suffix", articleSuffixJson p.article), ("paragraph", toJson p.paragraph),
+    ("quotation", toJson s.quotation)]
+
+private def methodLabel : Method → String
+  | .literal => "literal"
+  | .systematic => "systematic"
+  | .purposive => "purposive"
+  | .historical => "historical"
+  | .constitutional => "constitutional"
+  | .custom label => label
+
+private def roleLabel : SupportRole → String
+  | .relatedProvision => "relatedProvision"
+  | .companionNorm => "companionNorm"
+  | .authoritativeInterpretation => "authoritativeInterpretation"
+  | .historicalText => "historicalText"
+
+private unsafe def exportReading (value : Expr) (module : Name) (decl : Name)
+    (modelType : Expr) : MetaM Json := do
+  let term ← Meta.mkAppM ``LegalModel.reading #[value]
+  let reading ← Meta.evalExpr (Reading SourceText) (← Meta.inferType term) term
+  let typeDoc ← Meta.ppExpr modelType
+  let expected ← Meta.mkAppM ``LegalModel.expected #[value]
+  let expectedDoc ← Meta.ppExpr (← Meta.whnf expected)
+  let question := s!"固定版原文是否支持现有读法「{reading.conclusion}」？请核对判断范围及适用条件。"
+  return Json.mkObj [
+    ("kind", toJson ("reading" : String)), ("module", toJson module.toString),
+    ("declaration", toJson decl.toString), ("source", sourceJson reading.source),
+    ("conclusion", toJson reading.conclusion), ("scopeNote", toJson reading.scopeNote),
+    ("supporting", toJson (reading.supporting.map (fun basis => sourceJson basis.source))),
+    ("methods", toJson (reading.methods.map methodLabel)),
+    ("assumptions", toJson reading.assumptions),
+    ("externalFacts", toJson reading.externalFacts),
+    ("supportingDetails", toJson (reading.supporting.map fun basis => Json.mkObj [
+      ("source", sourceJson basis.source), ("role", toJson (roleLabel basis.role)),
+      ("scopeNote", toJson basis.scopeNote)])),
+    ("type", toJson typeDoc.pretty), ("expectedExpression", toJson expectedDoc.pretty),
+    ("reviewQuestion", toJson question)]
+
+private unsafe def mappingEntriesJson (decl : Name) : MetaM (List Json) := do
+  let mut entries ← Meta.mkAppM ``LegalModel.EnumerationMapping.entries #[mkConst decl]
+  let mut rows := []
+  repeat
+    let entryList ← Meta.whnf entries
+    if entryList.isAppOf ``List.nil then break
+    unless entryList.isAppOf ``List.cons do
+      throwError "mapping entries did not reduce: {decl}"
+    let entry ← Meta.whnf entryList.getAppArgs[1]!
+    unless entry.isAppOf ``Prod.mk do
+      throwError "mapping entry is not a pair: {decl}"
+    let term ← Meta.evalExpr String (mkConst ``String) entry.getAppArgs[2]!
+    let mut values := entry.getAppArgs[3]!
+    let mut rendered := []
+    repeat
+      let valueList ← Meta.whnf values
+      if valueList.isAppOf ``List.nil then break
+      unless valueList.isAppOf ``List.cons do
+        throwError "mapped values did not reduce: {decl}"
+      let value := valueList.getAppArgs[1]!
+      let pretty ← withOptions (fun o => o.setBool `pp.fullNames true) (Meta.ppExpr value)
+      rendered := pretty.pretty :: rendered
+      values := valueList.getAppArgs[2]!
+    rows := Json.mkObj [("term", toJson term), ("values", toJson rendered.reverse)] :: rows
+    entries := entryList.getAppArgs[2]!
+  return rows.reverse
+
+private unsafe def subjectEvidence (module decl : Name) (ty : Expr) : MetaM Unit := do
+  unless ty.isAppOf ``LegalModel.EnumerationProjection do return
+  let some name := ty.getAppArgs.back?.bind Expr.constName? | return
+  let focusExpr ← Meta.mkAppM ``LegalModel.EnumerationProjection.focus #[mkConst decl]
+  let .subject statement ← Meta.evalExpr LegalModel.EnumerationFocus (← Meta.inferType focusExpr) focusExpr
+    | return
+  if statement.isEmpty then return
+  let b ← Meta.mkAppM ``LegalModel.reading #[mkConst name]
+  let reading ← Meta.evalExpr (Reading SourceText) (← Meta.inferType b) b
+  let expected ← Meta.mkAppM ``LegalModel.expected #[mkConst name]
+  let decoder ← Meta.mkAppM ``LegalModel.EnumerationProjection.decode #[mkConst decl]
+  for clause in reading.source.quotation.splitOn "。" do
+    let [left, right] := clause.splitOn statement | continue
+    if !right.trimAscii.isEmpty || left.trimAscii.isEmpty then continue
+    let subject := left.trimAscii.toString
+    let decoded := mkApp decoder (mkStrLit subject)
+    let expectedSome ← Meta.mkAppM ``Option.some #[expected]
+    let eq ← Meta.mkAppM ``Eq #[decoded, expectedSome]
+    let some accepted ← observing? (do
+      let inst ← Meta.synthInstance (mkApp (mkConst ``Decidable) eq)
+      Meta.evalExpr Bool (mkConst ``Bool) (mkApp2 (mkConst ``decide) eq inst)) | continue
+    if accepted then
+      let row := Json.mkObj [("kind",toJson ("subjectProjection" : String)),
+        ("module",toJson module.toString),("declaration",toJson decl.toString),
+        ("target",toJson name.toString),("subject",toJson subject),("statement",toJson statement)]
+      IO.println ("REVIEW EVIDENCE " ++ row.compress)
+/-- Discover all marked direct readings and text mappings in the imported
+    environment. The caller obtains its import inventory from the registry. -/
+unsafe def exportReviewEvidence (selected : Array Name := #[]) : MetaM Unit := do
+  let env ← getEnv
+  for i in [:env.header.moduleNames.size] do
+    let module := env.header.moduleNames[i]!
+    if !selected.isEmpty && !selected.contains module then continue
+    for decl in modelTag.ext.getModuleEntries env i do
+      let ty ← Meta.whnf (← getConstInfo decl).type
+      if ty.isAppOf ``LegalModel then
+        let row ← exportReading (mkConst decl) module decl ty.getAppArgs[0]!
+        IO.println ("REVIEW EVIDENCE " ++ row.compress)
+      else if ty.isAppOf ``LegalModel.Versioned then
+        let mut rules ← Meta.mkAppM ``LegalModel.Versioned.rules #[mkConst decl]
+        repeat
+          let rule ← Meta.whnf rules
+          if rule.isAppOf ``List.nil then break
+          unless rule.isAppOf ``List.cons do
+            throwError "versioned model rules did not reduce: {decl}"
+          let args := rule.getAppArgs
+          let row ← exportReading args[1]! module decl ty.getAppArgs[1]!
+          IO.println ("REVIEW EVIDENCE " ++ row.compress)
+          rules := args[2]!
+      else if ty.isAppOf ``CnLaw.Organization.IdentityNames then
+        if let some name := ty.getAppArgs.back?.bind Expr.constName? then
+          let namesExpr ← Meta.mkAppM ``CnLaw.Organization.IdentityNames.names #[mkConst decl]
+          let names ← Meta.evalExpr (List String) (← Meta.inferType namesExpr) namesExpr
+          let composedExpr ← Meta.mkAppM ``CnLaw.Organization.IdentityNames.composedNames #[mkConst decl]
+          let composed ← Meta.evalExpr (List (String × List String)) (← Meta.inferType composedExpr) composedExpr
+          let expected ← Meta.mkAppM ``LegalModel.expected #[mkConst name]
+          let value ← withOptions (fun o => o.setBool `pp.fullNames true) (Meta.ppExpr (← Meta.whnf expected))
+          let entries := names.map fun term =>
+            Json.mkObj [("term", toJson term), ("values", toJson [value.pretty]),
+              ("parts", toJson ((composed.find? (fun x => x.1 == term)).map Prod.snd |>.getD []))]
+          let row := Json.mkObj [("kind", toJson ("organizationNames" : String)),
+            ("module", toJson module.toString), ("declaration", toJson decl.toString),
+            ("target", toJson name.toString), ("terms", toJson names), ("entries", toJson entries)]
+          IO.println ("REVIEW EVIDENCE " ++ row.compress)
+      else if ty.isAppOf ``LegalModel.EnumerationMapping then
+        let target := ty.getAppArgs.back?.bind Expr.constName?
+        if let some name := target then
+          let termsExpr ← Meta.mkAppM ``LegalModel.EnumerationMapping.terms #[mkConst decl]
+          let terms ← Meta.evalExpr (List String) (← Meta.inferType termsExpr) termsExpr
+          let entries ← mappingEntriesJson decl
+          let elementType ← Meta.whnf ty.getAppArgs[0]!
+          let category := match elementType.getAppFn.constName?.map Name.toString with
+            | some "CnLaw.Semantics.Shared.ActionVocabulary.Action" => "action"
+            | some "CnLaw.Semantics.Shared.ActionManners.Manner" => "manner"
+            | some "CnLaw.Organization.OrgType" => "organization"
+            | _ => "mapped"
+          let row := Json.mkObj [("kind",toJson ("enumerationMapping" : String)),
+            ("module",toJson module.toString),("declaration",toJson decl.toString),
+            ("target",toJson name.toString),("terms",toJson terms),("entries",toJson entries),
+            ("category",toJson category)]
+          IO.println ("REVIEW EVIDENCE " ++ row.compress)
+    for decl in projectionTag.ext.getModuleEntries env i do
+      subjectEvidence module decl (← Meta.whnf (← getConstInfo decl).type)
+
+/-! Preserve the authored retained case partition before fromEditions flattens
+its rules. Equal quotations or equal expected values are not retention evidence. -/
+private unsafe def exportRetainedGroups (decl : Name) (value : Expr) : MetaM Unit := do
+  unless value.isAppOf ``LegalModel.Versioned.fromEditions do return
+  let args := value.getAppArgs
+  let keysExpr ← Meta.mkAppM ``CnLaw.Edition.Family.keys #[args[4]!]
+  let keys ← Meta.evalExpr (List String) (← Meta.inferType keysExpr) keysExpr
+  let mut rest := args[6]!
+  repeat
+    let cases ← Meta.whnf rest
+    if cases.isAppOf ``List.nil then break
+    unless cases.isAppOf ``List.cons do return
+    let caseExpr := cases.getAppArgs[1]!
+    if caseExpr.isAppOf ``LegalModel.Versioned.EditionCase.retained then
+      let mut inputs ← Meta.mkAppM ``LegalModel.Versioned.EditionCase.inputs #[caseExpr]
+      let mut versions := #[]
+      repeat
+        let rows ← Meta.whnf inputs
+        if rows.isAppOf ``List.nil then break
+        unless rows.isAppOf ``List.cons do return
+        let pair ← Meta.whnf rows.getAppArgs[1]!
+        unless pair.isAppOf ``Prod.mk do return
+        let reading := pair.getAppArgs[2]!
+        let reading ← Meta.evalExpr (Reading SourceText) (← Meta.inferType reading) reading
+        versions := versions.push (sourceJson reading.source)
+        inputs := rows.getAppArgs[2]!
+      let row := Json.mkObj [("kind", toJson ("retained" : String)),
+        ("declaration", toJson decl.toString), ("familyKeys", toJson keys),
+        ("versions", toJson versions)]
+      IO.println ("REVIEW RETENTION " ++ row.compress)
+    rest := cases.getAppArgs[2]!
+
+/-- Export only explicit typed retained groups and the compiled caseAt aliases.
+This feed is separate from the review snapshot's legacy evidence rows. -/
+unsafe def exportReviewRetention (selected : Array Name) : MetaM Unit := do
+  let env ← getEnv
+  for i in [:env.header.moduleNames.size] do
+    let module := env.header.moduleNames[i]!
+    unless selected.contains module do continue
+    for decl in modelTag.ext.getModuleEntries env i do
+      let some value := (← getConstInfo decl).value? | continue
+      if versionedModelTag.hasTag env decl then
+        exportRetainedGroups decl value
+      else if value.isAppOf ``LegalModel.Versioned.caseAt then
+        let some parent := value.getAppArgs[3]!.constName? | continue
+        unless versionedModelTag.hasTag env parent do continue
+        let row := Json.mkObj [("kind", toJson ("alias" : String)),
+          ("declaration", toJson decl.toString), ("parent", toJson parent.toString)]
+        IO.println ("REVIEW RETENTION " ++ row.compress)
+
+/-- Review the stored extraction itself; the source registration is checked
+    against the actual compiled statute and source fingerprint. -/
+def exportReviewNorms (sourceId law edition effective digest : String) (statute : Statute)
+    (fingerprint : String) (items : List Item) : IO Unit := do
+  unless digest == fingerprint && CnLawNormVerify.snapshotMatchesSource
+      { law := law, edition := edition, items := items } statute effective do
+    throw (IO.userError s!"Unverified Norm snapshot: {sourceId}")
+  let location : Loc → Json := fun loc => Json.mkObj [
+      ("law", toJson loc.sec.lawId), ("article", articleJson loc.sec.articleId),
+      ("suffix", articleSuffixJson loc.sec.articleId), ("paragraph", toJson loc.path)]
+  for (item, idx) in items.zipIdx do
+    for (rule, j) in item.rules.zipIdx do
+      let row := Json.mkObj [
+        ("kind", toJson ("norm" : String)), ("snapshot", toJson sourceId),
+        ("law", toJson law), ("edition", toJson edition), ("fingerprint", toJson fingerprint),
+        ("location", location item.loc), ("read", toJson item.read),
+        ("itemOrdinal", toJson idx), ("ruleOrdinal", toJson j),
+        ("fields", Json.mkObj [("kind", toJson (reprStr rule.kind)),
+          ("who", toJson rule.who), ("what", toJson rule.what), ("cond", toJson rule.cond),
+          ("exc", toJson rule.exc), ("when", toJson rule.when), ("amt", toJson rule.amt),
+          ("scope", toJson rule.scope), ("refs", toJson (rule.refs.map location)),
+          ("quote", toJson rule.quote)])]
+      IO.println ("REVIEW NORM " ++ row.compress)

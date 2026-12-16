@@ -270,6 +270,23 @@ open CnLaw.Semantics.Constitution.LocalOrgans
 @[legal_model] def autonomousManagementMannerMapping : LegalModel.EnumerationMapping autonomousManagementManner :=
   { entries := [("自主地管理本地方的",[(.manage,.autonomous)])] }
 
+/-- Reuse the same article reading and the action component of its typed pair,
+    with a separate exact textual mapping for review. -/
+@[legal_model] def autonomousManagementActionTerms :=
+  LegalModel.mk autonomousManagementManner.reading (autonomousManagementManner.expected.map Prod.fst)
+
+@[legal_model] def autonomousManagementActionTermsMapping :
+    LegalModel.EnumerationMapping autonomousManagementActionTerms :=
+  { entries := [("管理", [.manage])] }
+
+/-- Reuse the manner component without creating a second interpretation. -/
+@[legal_model] def autonomousManagementAdverbTerms :=
+  LegalModel.mk autonomousManagementManner.reading (autonomousManagementManner.expected.map Prod.snd)
+
+@[legal_model] def autonomousManagementAdverbTermsMapping :
+    LegalModel.EnumerationMapping autonomousManagementAdverbTerms :=
+  { entries := [("自主地", [.autonomous])] }
+
 @[norm_projection] def autonomousManagementMannerProjection : LegalModel.EnumerationProjection autonomousManagementManner :=
   { relation := .authority,actor := "民族自治地方的自治机关",prerequisites := []
     decode := fun text => do

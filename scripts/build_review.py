@@ -398,6 +398,12 @@ def render(root, data, lang, pilot, portable=False, *, verdicts=None):
     payload["reviewCenter"] = ("https://lean-cn-law.com/" + ("en/" if en else "") + center
                                if portable else center)
     payload["pilot"] = [x["id"] for x in data["pilot"]]
+    formalization = ""
+    if not pilot and (root / "docs/review/formalization-preview.json").is_file():
+        label = "Review formalizations" if en else "形式化复核"
+        template = root / "docs/review/zhang-cross-review.html"
+        route = "formalization-workbench.html" if template.is_file() and not portable else "formalization-review.html"
+        formalization = f'<p class="portal-shell"><a href="{route}">{label}</a></p>'
     raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     styles, scripts = "", ""
     for sheet, script in (("style", "app"), ("review", "review")):
@@ -429,6 +435,7 @@ def render(root, data, lang, pilot, portable=False, *, verdicts=None):
 {styles}</head>
 <body>
 {header}
+{formalization}
 <main class="portal-shell review" id="review">
 <noscript>{'Please enable JavaScript to browse the records.' if en else '请启用 JavaScript 浏览复核记录。'}</noscript>
 </main>
@@ -455,6 +462,8 @@ def render_outputs(root=ROOT, destination=None):
             yield directory / ("pilot.html" if pilot else "review.html"), page
     if destination is None:
         yield root / "site/review-version.json", canonical(data["revision"]) + "\n"
+    from formalization_review import render_outputs as render_formalizations
+    yield from render_formalizations(root, destination)
 
 
 def build(root=ROOT, destination=None, check=False):

@@ -184,6 +184,10 @@ def parse_article_label(label: str) -> ArticleNumber:
 ITEM_RE = re.compile(r"^(?:（([一二三四五六七八九十百零]+)）|\(([一二三四五六七八九十百零]+)\))")
 SUBITEM_RE = re.compile(r"^(?:\d+[．.](?!\d)|\d+、|（\d+）)")
 HEADING_RE = re.compile(r"^#{1,6}\s+")
+# Bare printed titles occur in official plaintext, without Markdown # markers.
+PRINTED_DIVISION_RE = re.compile(
+    r"^第[一二三四五六七八九十百零〇0-9]+[编章节]\s+[^。！？；]+$"
+)
 APPENDIX_STOP_RE = re.compile(r"^(?:#{1,6}\s*)?(?:个人所得税税率表[一二]|附表|附件|附录)(?:[一二三四五六七八九十0-9\s（(：:]|$)")
 NOT_XIANGDANG_YU_RE = re.compile(r"相当(?!于)")
 SECTION_HEADINGS = civil_section_headings()
@@ -329,6 +333,29 @@ def _section_heading_lines(
     return excluded
 
 
+def printed_division_lines(lines: List[str]) -> set[int]:
+    """Identify standalone title blocks immediately preceding an article.
+
+    Do not discard a line merely for mentioning a chapter or section in prose.
+    Only a run of standalone titles with a following printed article boundary
+    is treated as structural, without assigning it a paragraph number.
+    """
+    nonempty = [(index, line.strip()) for index, line in enumerate(lines) if line.strip()]
+    result: set[int] = set()
+    for i, (_, stripped) in enumerate(nonempty):
+        heading = HEADING_RE.sub("", stripped)
+        if not ARTICLE_RE.fullmatch(heading):
+            continue
+        j = i - 1
+        while j >= 0:
+            idx, candidate = nonempty[j]
+            if not PRINTED_DIVISION_RE.fullmatch(HEADING_RE.sub("", candidate)):
+                break
+            result.add(idx)
+            j -= 1
+    return result
+
+
 def parse_single_markdown(
     law_id: str,
     path: pathlib.Path,
@@ -341,6 +368,7 @@ def parse_single_markdown(
     raw = path.read_text(encoding="utf-8") if source_bytes is None else source_bytes.decode("utf-8")
     lines = raw.splitlines()
     section_headings = _section_heading_lines(law_id, [(path, lines)], require_all=True)
+    printed_divisions = printed_division_lines(lines)
     start_idx = 0
     for i, ln in enumerate(lines):
         if "<!-- INFO END -->" in ln:
@@ -363,7 +391,7 @@ def parse_single_markdown(
             cur_para.items[-1] += "\n" + stripped
             item_continuations -= 1
             continue
-        if (path, idx) in section_headings:
+        if (path, idx) in section_headings or idx in printed_divisions:
             continue
         if APPENDIX_STOP_RE.match(stripped):
             break

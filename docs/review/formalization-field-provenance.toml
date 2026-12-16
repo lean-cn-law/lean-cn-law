@@ -1,0 +1,15 @@
+# Explicit field-level provenance. The digest is of the exact exported value.
+# Do not extend an AI mark to a reused interpretation or statutory text.
+[[ai]]
+module = "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"
+declaration = "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.autonomousManagementActionTerms"
+field = "expectedExpression"
+sha256 = "2ddb2062ffc25bd32f7172b5f75134f0db0f6d1e789753bd8d05563b7565b6e0"
+commit = "02b68f6d4340664c04a65e7fedee2ec1e07da579"
+
+[[ai]]
+module = "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEconomyCulture"
+declaration = "CnLaw.Semantics.Constitution.LocalOrgans.AutonomousEconomyCulture.autonomousManagementAdverbTerms"
+field = "expectedExpression"
+sha256 = "b5d9e81af26066b04425ef1217f9e95cf738b02aebc26bb27db81b9b42607a54"
+commit = "02b68f6d4340664c04a65e7fedee2ec1e07da579"
