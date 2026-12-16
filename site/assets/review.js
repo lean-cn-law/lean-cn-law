@@ -60,13 +60,15 @@
   const heading = (title, action, url) => '<div class="rv-head"><h1>'+title+
     '</h1><a class="action-primary" href="'+url+'">'+action+' →</a></div>';
   // Only opaque keys are kept between visits. Notes stay in memory until exported.
+  const follow = data.followUp;
   const storageKey = "cnlaw.review.done";
   function completed(){
     try {return new Set(JSON.parse(localStorage.getItem(storageKey) || "[]"));}
     catch {return new Set();}
   }
-  let done = completed();
+  let done = follow ? new Set() : completed();
   function remember(row, value){
+    if(follow)return;
     for(const key of completed()) done.add(key);
     if(value) done.add(row.key); else done.delete(row.key);
     try {localStorage.setItem(storageKey,JSON.stringify(records.filter(r=>done.has(r.key)).map(r=>r.key)));}
@@ -78,7 +80,7 @@
   let seen = new Set();
   try {
     seen = new Set(JSON.parse(localStorage.getItem(seenKey) || "[]"));
-    if(!data.practice) localStorage.setItem(seenKey,JSON.stringify(records.filter(pending).map(r=>r.key)));
+    if(!data.practice && !follow) localStorage.setItem(seenKey,JSON.stringify(records.filter(pending).map(r=>r.key)));
   } catch { /* The queue also works offline without storage. */ }
   const fresh = r => seen.size>0 && !seen.has(r.key) && pending(r);
   const priority = r => (r.status==="reopened"?16:0)+(fresh(r)?8:0)+(r.high?4:0)+
@@ -129,7 +131,7 @@
     const pairTotal = data.groups[1].length;
     const adminTotal = data.groups[3].filter(r => r.dep === "行政法规").length;
     const ledgerTotal = data.groups[0].length + data.groups[2].length + data.groups[3].filter(r => r.dep !== "行政法规").length;
-    const scopeNote = en
+    const scopeNote = follow ? "" : en
       ? '<p class="rv-scope-note"><strong>Counting note:</strong> These numbers track review tasks grouped by question type, not statutory defect counts. “Do these two provisions conflict?” lists <strong>'+fmt(pairTotal)+' supplementary provision pairs, including pairs within one article</strong>, and “Are names and citations accurate?” also includes '+fmt(adminTotal)+' administrative-regulation static checks. For the authoritative '+fmt(ledgerTotal)+'-item deduplicated defect ledger, visit the <a href="'+esc(data.reviewCenter)+'">Defect Review Center →</a></p>'
       : '<p class="rv-scope-note"><strong>口径说明：</strong>上方数字代表按问题归类的待核对任务数，不等同于已认定或疑似法律漏洞总数。「两条规定冲突吗？」中的 <strong>'+fmt(pairTotal)+' 组条文配对</strong>属于补充的规范配对核对任务（含同条不同款），「名称和引用对吗？」另含 '+fmt(adminTotal)+' 项行政法规静态检查；完整的 '+fmt(ledgerTotal)+' 项跨来源合并去重总清单，请见 <a href="'+esc(data.reviewCenter)+'">《疑似漏洞复核中心》→</a></p>';
     root.innerHTML=heading(t("按问题复核法条","Review Provisions by Question"),t("抽三题试试","Try 3 questions"),"pilot.html")+
@@ -225,7 +227,7 @@
       ];
     }
     const first=byHash();
-    const pool=first ? data.groups[groupOf(first)].filter(pending) : data.pilot.map(id=>ids.get(id)).filter(pending);
+    const pool=first && !follow ? data.groups[groupOf(first)].filter(pending) : data.pilot.map(id=>ids.get(id)).filter(pending);
     // Older notes are for display only. All actions and exports read current drafts.
     let drafts=new Map();
     const previous=new Map();
@@ -235,7 +237,9 @@
     const noteLimit=10000;
     const maxImportBytes=5000000+records.length*(2*noteLimit*6+10000);
     let batch=[], i=0, dirty=false, imported=false;
-    root.innerHTML=heading(t("三题一轮 · 法条复核试点","Three-Question Review Pilot"),t("返回问题列表","All questions"),"review.html")+
+    const headingText=follow ? t("按变更重新核对","Review changed questions") :
+      t("三题一轮 · 法条复核试点","Three-Question Review Pilot");
+    root.innerHTML=heading(headingText,t("返回问题列表","All questions"),"review.html")+
       '<p class="rv-lead">'+t("只说一句也可以。写下您注意到的条件、例外或疑问，点「复制给协作者」即可自行转交，无需 GitHub。是否公开、如何署名由您决定。草稿仅留在当前页面，离开前请导出。",
         "One sentence is enough. Note a condition, exception or question, then copy it for a collaborator. You choose whom to send it to, whether to publish and how to be credited. No GitHub account needed. Export drafts before leaving this page.")+'</p>'+
       '<div class="rv-bar rv-travel">'+filters(pool)+'<span id="position"></span><button id="resume" hidden>'+t("返回抽题","Back to sampling")+'</button>'+
@@ -255,7 +259,17 @@
       '<button id="save">'+t("导出我的记录","Export notes")+'</button><button id="load">'+t("导入记录","Import notes")+
       '</button><input id="file" type="file" accept=".json" hidden><select id="history" aria-label="'+t("查看记录","My notes")+
       '"></select><span id="message" role="status"></span></div>';
-    const valid=x=>!!(x?.choice && x.reason.trim());
+    if(follow){
+      $("why").insertAdjacentHTML("afterend",'<label>'+t("公开依据（每行一条，无依据请选择材料不足）",
+        "Public references (one per line; without sources choose More evidence needed)")+
+        '<textarea id="refs" maxlength="10000" rows="2"></textarea></label>');
+      $("save").insertAdjacentHTML("afterend",'<button id="results">'+
+        t("导出整批待核结果","Export batch for verification")+'</button>');
+      $("refs").oninput=edit;
+      $("results").onclick=exportResults;
+    }
+    const valid=x=>!!(x?.choice && x.reason.trim() &&
+      (!follow || x.choice==="unknown" || x.references?.trim()));
     function progress(){
       const count=[...drafts.values()].filter(x=>x.finished).length;
       const lit=count===0 ? 0 : (count-1)%3+1;
@@ -273,7 +287,8 @@
     function keepEarlier(x){
       const notes=previous.get(x.id) || [];
       if(notes.some(y=>y.key===x.key && y.choice===x.choice && y.reason===x.reason &&
-                   y.finished===x.finished && y.preparation===x.preparation))return;
+                   y.finished===x.finished && y.preparation===x.preparation &&
+                   y.scope===x.scope && y.references===x.references))return;
       notes.push(x);
       previous.set(x.id,notes);
     }
@@ -281,7 +296,7 @@
       const notes=previous.get(r.id);
       if(!notes)return "";
       return '<aside id="earlier" aria-labelledby="earlierTitle"><h3 id="earlierTitle">'+
-        t("材料标识已变化","Evidence key changed")+'</h3><p>'+
+        (follow ? t("历史意见需重核","Recheck earlier notes") : t("材料标识已变化","Evidence key changed"))+'</h3><p>'+
         t("请按本页材料重新核对。历史记录仅供参考，不计入进度，也不会随新记录导出。请保留原文件。",
           "Review the evidence on this page again. Earlier notes are read-only and excluded from progress and exports. Keep the original file.")+
         '</p>'+notes.map((x,k)=>earlierDetails(r,x,k+1)).join("")+'</aside>';
@@ -291,16 +306,33 @@
       return '<details class="rv-more"><summary>'+n+' · '+
         (x.finished?t("查看原记录","View earlier answer"):t("查看原草稿","View earlier draft"))+'</summary><p>'+
         t("旧材料标识 ","Earlier evidence key ")+esc(x.key)+'</p>'+
+        (x.scope?'<p style="overflow-wrap:anywhere">'+t("原批次 · ","Earlier batch · ")+esc(x.scope)+'</p>':"")+
         (assessment?'<p>'+t("原判断　","Earlier assessment · ")+esc(assessment)+'</p>':"")+
         (x.reason?'<p><b>'+t("原意见","Earlier comment")+'</b>\n'+esc(x.reason)+'</p>':"")+
+        (x.references?'<p>'+t("原依据 · ","Earlier references · ")+esc(x.references)+'</p>':"")+
         (x.preparation?'<p><b>'+t("原 AI 备料 · 未核实","Earlier AI notes · unverified")+'</b>\n'+esc(x.preparation)+'</p>':"")+
         '</details>';
     }
     function controls(){
       const draft=drafts.get(batch[i].id);
+      if(follow)$("refs").required=!!draft?.choice && draft.choice!=="unknown";
       $("handoff").disabled=!draft?.reason.trim();
       $("finish").disabled=$("copy").disabled=!valid(draft);
       $("finish").textContent=draft?.finished ? t("继续下一题 →","Continue →") : t("记下这一题","Save this answer");
+    }
+    function reasonPanel(r){
+      if(!follow)return "";
+      const change=follow.changes[r.id], c=follow.comparison, gap=follow.coverage;
+      const lines=[r.id+" · "+c.before+" → "+c.after,
+        (change.oldKey || t("新增","New"))+" → "+r.key,
+        ...change.material.map(x=>t("材料变化 · ","Changed field · ")+x),
+        ...change.added.map(x=>t("新增证明 · ","Added proof · ")+x),
+        ...change.paths.map(x=>t("依赖路径 · ","Dependency · ")+x.join(" → "))];
+      if(!gap.compared_declarations || gap.unlinked[r.id] || gap.unresolved[r.id])
+        lines.push(t("声明覆盖不完整，不能排除其他影响。","Declaration coverage is incomplete. Other effects remain possible."));
+      if(follow.excluded.length)lines.push(t("未入包题数 · ","Excluded questions · ")+follow.excluded.length);
+      return '<aside style="overflow-wrap:anywhere"><h3>'+t("需要重新核对","Recheck requested")+
+        '</h3>'+lines.map(x=>'<p>'+esc(x)+'</p>').join("")+'</aside>';
     }
     function show(){
       const r=batch[i];
@@ -320,7 +352,7 @@
         return;
       }
       const draft=drafts.get(r.id);
-      $("case").innerHTML='<h2 tabindex="-1">'+(r.sides?t("两条规定能同时遵守吗？","Can both rules be followed?"):questions[groupOf(r)])+'</h2><h3>'+esc(r.title)+'</h3>'+
+      $("case").innerHTML='<h2 tabindex="-1">'+(r.sides?t("两条规定能同时遵守吗？","Can both rules be followed?"):questions[groupOf(r)])+'</h2><h3>'+esc(r.title)+'</h3>'+reasonPanel(r)+
         '<p>'+esc(r.sides ? r.actor : r.headline)+(r.date?'　·　'+t("所列版本施行日 ","Listed edition effective ")+esc(r.date):"")+'</p>'+detail(r)+earlierNote(r);
       $("post").innerHTML=feedback(r);
       $("materials").hidden=!draft?.preparation;
@@ -328,6 +360,7 @@
       $("decision").innerHTML='<legend>'+t("你的判断","Your assessment")+'</legend>'+choices(r).map(([v,s])=>
         '<label><input type="radio" name="decision" value="'+v+'"'+(draft?.choice===v?" checked":"")+'><span>'+s+'</span></label>').join("");
       $("why").value=draft?.reason || "";
+      if(follow)$("refs").value=draft?.references || "";
       controls();
     }
     function start(target){
@@ -345,7 +378,10 @@
       const row=batch[i], id=row.id, choice=$("decision").querySelector(":checked")?.value || "", reason=$("why").value;
       clearCopy();
       if(drafts.get(id)?.finished || done.has(row.key)) remember(row,false);
-      if(choice || reason || drafts.get(id)?.preparation) drafts.set(id,{...drafts.get(id),id,key:row.key,choice,reason,finished:false});
+      const references=follow ? $("refs").value : "";
+      if(choice || reason || references || drafts.get(id)?.preparation)
+        drafts.set(id,{...drafts.get(id),id,key:row.key,choice,reason,finished:false,
+          ...(follow ? {references,scope:follow.scope} : {})});
       else drafts.delete(id);
       dirty=true; $("message").textContent=t("尚未导出","Not exported"); progress(); controls();
     }
@@ -425,15 +461,41 @@
       const r=batch[i], x=drafts.get(r.id);
       return copyText([...context(r),choices(r).find(c=>c[0]===x.choice)[1],x.reason].join("\n"));
     };
+    function download(name, text, type){
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(new Blob([text],{type}));
+      a.download=name;a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    }
+    function exportResults(){
+      const rows=[];
+      let bytes=new Blob([JSON.stringify({version,records:[]})]).size+1;
+      for(const row of records){
+        const x=drafts.get(row.id);
+        if(!x?.finished || !valid(x)){
+          $("message").textContent=t("请先完成并保存整批题目。缺少 ","Save every answer first. Missing ")+row.id;
+          return;
+        }
+        const sources=(x.references || "").split("\n").map(v=>v.trim()).filter(Boolean);
+        const budget=follow.changes[x.id].budget;
+        const text=[x.reason,...sources.map(v=>"· "+v)].join("\n");
+        bytes+=budget.size+new Blob([JSON.stringify(text)]).size;
+        if(text.length+budget.units>10000 || bytes>5000000){
+          $("message").textContent=t("请缩短理由和依据，再导出。超限位置 ",
+            "Shorten reasons and references before export. Limit reached at ")+row.id;
+          return;
+        }
+        rows.push(JSON.stringify({id:x.id,key:x.key,assessment:x.choice,reason:x.reason,sources}));
+      }
+      download("results.jsonl",rows.join("\n")+"\n","application/x-ndjson");
+      $("message").textContent=t("请用原题包回收，另存记录以便恢复。","Import with the original batch. Export notes separately to resume.");
+    }
     $("save").onclick=()=>{
       const payload={version,records:[...drafts.values()].map(x=>{
         const row=ids.get(x.id);
         return {...x,law:row.title,question:title(row),sources:row.sides?row.sides.map(s=>s.url):[row.url || row.proof]};
       })};
-      const a=document.createElement("a");
-      a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
-      a.download="legal-review-"+data.date+".json";a.click();
-      setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+      download("legal-review-"+data.date+".json",JSON.stringify(payload,null,2),"application/json");
       dirty=false; $("message").textContent=t("已导出","Exported");
     };
     $("load").onclick=()=>$("file").click();
@@ -453,9 +515,13 @@
             (x.choice!=="" && !choices(r).some(c=>c[0]===x.choice)) ||
             typeof x.reason!=="string" || x.reason.length>noteLimit || typeof x.finished!=="boolean" ||
             (x.preparation!==undefined && (typeof x.preparation!=="string" || x.preparation.length>noteLimit)) ||
-            (x.finished && !valid(x))) throw Error();
-          const target=x.key===r.key ? current : older;
-          target.set(x.id,{id:x.id,key:x.key,choice:x.choice,reason:x.reason,finished:x.finished,preparation:x.preparation});
+            (x.finished && !(x.choice && x.reason.trim()))) throw Error();
+          if(x.scope!==undefined && (typeof x.scope!=="string" || !/^[0-9a-f]{64}$/.test(x.scope)))throw Error();
+          if(x.references!==undefined && (typeof x.references!=="string" || x.references.length>noteLimit))throw Error();
+          // Equal material keys can hide a change on the dependency path.
+          const target=x.key===r.key && x.scope===follow?.scope ? current : older;
+          if(target===current && x.finished && !valid(x))throw Error();
+          target.set(x.id,{id:x.id,key:x.key,choice:x.choice,reason:x.reason,finished:x.finished,preparation:x.preparation,scope:x.scope,references:x.references});
           next.push(r);
         }
         if(next.length){
