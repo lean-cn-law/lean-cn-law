@@ -223,9 +223,10 @@
     }).join("")+'</div>';
   }
   function source(r,owner=r){
+    const norm = r.kind?.startsWith("norm_verify/");
     return (r.quote ? quote(r.quote) : "")+
-      para(t("具体情形","Example"),r.example)+para(t("另一种理解","Another reading"),r.objection)+
-      para(t("待核对的推理","Reasoning to check"),r.summary!==r.example ? r.summary : "")+
+      para(t("具体情形","Example"),r.example)+para(norm?t("作答提示","Answer guidance"):t("另一种理解","Another reading"),r.objection)+
+      para(norm?t("技术核对依据","Technical basis"):t("待核对的推理","Reasoning to check"),r.summary!==r.example ? r.summary : "")+
       '<div class="rv-links">'+link(r.url,r.number?t("查看研究报告","Report"):t("查阅原文","Source"))+
       (r.proof ? link((proofURL(owner.proofSource,r.proof) || data.repo+"blob/main/"+r.proof)+(r.line?"#L"+r.line:""),
         validSource(owner.proofSource)?t("固定版本证明","Pinned proof source"):
