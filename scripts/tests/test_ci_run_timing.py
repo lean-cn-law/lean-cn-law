@@ -73,6 +73,27 @@ class TimingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 timing.collect(123, False)
 
+    def test_queued_cancellation_is_not_execution_or_a_success_sample(self):
+        run = dict(id=1, path=timing.WORKFLOW, status="completed", run_attempt=1,
+                   event="push", conclusion="cancelled", created_at=at("00:00:00"),
+                   updated_at=at("02:00:00"))
+        queued = dict(id=9, name="verify", runner_id=0, conclusion="cancelled", steps=[],
+                      created_at=at("00:00:00"), started_at=at("00:00:00"),
+                      completed_at=at("02:00:00"))
+        ran = queued | dict(id=10, name="verify-core", runner_id=123, completed_at=at("00:00:06"))
+        pages = [dict(total_count=2, jobs=[queued, ran])]
+        with patch.object(timing, "api", side_effect=[json.dumps(run), json.dumps(pages)]):
+            snap = timing.collect(1, False)
+        success = dict(snap, id=2, conclusion="success", cancelled_before_start=0,
+                       updated_at=at("00:00:09"))
+        text = timing.report([snap, success, dict(success, id=3, event="pull_request")])
+        self.assertIn("Observed job seconds: 6; unknown durations: 0; cancelled before start: 1", text)
+        self.assertIn("Elapsed P50 / P95: 7200 / 7200", text)
+        self.assertEqual(text.count("Elapsed P50 / P95: 9 / 9"), 2)
+        del snap["cancelled_before_start"]
+        with self.assertRaisesRegex(ValueError, "runner evidence"):
+            timing.report([snap])
+
     def test_unrelated_or_rerun_is_rejected(self):
         for change in (dict(path="other"), dict(run_attempt=2), dict(status="queued")):
             run = dict(path=timing.WORKFLOW, status="completed", run_attempt=1) | change

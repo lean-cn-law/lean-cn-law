@@ -54,8 +54,15 @@ def collect(run_id, logs):
         raise ValueError(f"{run_id}: incomplete or duplicate jobs")
     snapshot = {k: run[k] for k in ("id", "event", "conclusion", "created_at", "updated_at")}
     snapshot["jobs"] = []
+    snapshot["cancelled_before_start"] = 0
     for job in jobs:
         if job["conclusion"] == "skipped":
+            continue
+        # A queued cancellation can have a synthetic started_at equal to
+        # created_at, even after hours of waiting. It never used a runner.
+        if (job["conclusion"] == "cancelled" and job.get("runner_id") == 0
+                and not job.get("steps")):
+            snapshot["cancelled_before_start"] += 1
             continue
         row = {k: job[k] for k in ("id", "name", "created_at", "started_at", "completed_at")}
         row["steps"] = [s for s in (job.get("steps") or []) if s["conclusion"] != "skipped"]
@@ -98,12 +105,24 @@ def label(value):
 def report(runs):
     if not runs or len({r["id"] for r in runs}) != len(runs):
         raise ValueError("expected distinct runs")
-    lines = ["# Verify timing (seconds)", "",
+    groups = defaultdict(list)
+    for run in runs:
+        if run["conclusion"] == "cancelled" and "cancelled_before_start" not in run:
+            raise ValueError("refresh cancelled snapshots without runner evidence")
+        groups[run["event"], run["conclusion"]].append(run)
+    return "# Verify timing (seconds)\n\n" + "\n\n".join(
+        group_report(key, groups[key]) for key in sorted(groups)
+    )
+
+
+def group_report(key, runs):
+    event, result = key
+    lines = [f"## {label(event)} / {label(result)} ({len(runs)})", "",
              "| Run | Event | Result | Elapsed | Pre-verify gap | Verify | Job sum |",
              "|---|---|---|---:|---:|---:|---:|"]
     waits, costs, steps = defaultdict(list), defaultdict(list), defaultdict(list)
     cache = Counter()
-    elapsed, gaps = [], []
+    elapsed, gaps, observed = [], [], []
     for run in runs:
         jobs = run["jobs"]
         if len({job["id"] for job in jobs}) != len(jobs):
@@ -127,11 +146,16 @@ def report(runs):
                 duration = seconds(step.get("started_at"), step.get("completed_at"))
                 if duration is not None:
                     steps[name, step["name"]].append(duration)
-        spent = sum(durations) if durations and None not in durations else None
+        observed.extend(durations)
+        spent = sum(durations) if None not in durations else None
         verify = seconds(summary.get("started_at"), summary.get("completed_at"))
         link = f"[{run['id']}](https://github.com/{REPO}/actions/runs/{run['id']})"
         lines.append("| " + " | ".join(map(display, [
             link, run["event"], run["conclusion"], total, gap, verify, spent])) + " |")
+    stopped = sum(r.get("cancelled_before_start", 0) for r in runs)
+    known_seconds = sum(value for value in observed if value is not None)
+    lines += ["", f"Observed job seconds: {known_seconds}; unknown durations: {observed.count(None)}; "
+              f"cancelled before start: {stopped}"]
     for title, values in [("Elapsed", elapsed), ("Pre-verify gap", gaps)]:
         lines += ["", f"{title} P50 / P95: {percentile(values, 50)} / {percentile(values, 95)}"]
     lines += ["", "| Job | Wait P50 | Wait P95 | Execution P50 | Execution P95 |",
@@ -139,7 +163,7 @@ def report(runs):
     for name in sorted(costs):
         stats = [percentile(group[name], p) for group in (waits, costs) for p in (50, 95)]
         lines.append("| " + " | ".join(map(str, [label(name), *stats])) + " |")
-    lines += ["", "## Top steps by cumulative execution", "",
+    lines += ["", "### Top steps by cumulative execution", "",
               "| Job / step | Samples | Sum | P95 |", "|---|---:|---:|---:|"]
     for (name, step), values in sorted(steps.items(), key=lambda item: -sum(item[1]))[:10]:
         lines.append(f"| {label(name)} / {label(step)} | {len(values)} | {sum(values)} | {percentile(values, 95)} |")
