@@ -61,10 +61,15 @@ private theorem or_established_iff (a b : FactStatus) :
   diagnosticLiquid : FactStatus
   /-- 动植物性废弃物。 -/
   animalPlantWaste : FactStatus
+  /-- 四类列明示例之外、依“等”开放表述由外部核定的其他检疫物；
+      四项列举均否定时据此保留未定或认定，不直接否定开放范围。 -/
+  otherRecognized : FactStatus
 
-/-- 第五类“其他检疫物”由四类列明示例及开放兜底构成，本函数仅取列明项。 -/
+/-- 第五类“其他检疫物”由四类列明示例与开放兜底字段构成：
+    任一列明项成立即纳入；列明项均否定时结论取决于外部核定，而非模型自行封闭。 -/
 @[legal_model] def otherQuarantineObject (x : QuarantineTraits) : FactStatus :=
-  x.animalVaccine.or (x.serum.or (x.diagnosticLiquid.or x.animalPlantWaste))
+  x.animalVaccine.or (x.serum.or (x.diagnosticLiquid.or
+    (x.animalPlantWaste.or x.otherRecognized)))
 
 /-- 第四十六条第一项至第五项的定义结果。 -/
 @[legal_model] structure Article46Result where
@@ -93,10 +98,10 @@ private theorem or_established_iff (a b : FactStatus) :
     LegalModel (QuarantineTraits → Article46Result) :=
   ⟨{ source := article46
      methods := [.literal]
-     conclusion := "本法第四十六条以“本法下列用语的含义是：”引导，并分第（一）至（五）项依次定义动物、动物产品、植物、植物产品和其他检疫物；五类检疫对象分别依其明示构成要素判断：动物须为饲养或野生且活动物；动物产品与植物产品均以来源和加工后传播疫病或病虫害的可能为条件；其他检疫物列出四类示例。"
-     scopeNote := "五项编号术语构成术语清单；各定义中“如…等”例举后的“等”为开放表述，本模型只对列明要素作必要条件与充分条件的形式化，不据此否定开放范围外由有权机关认定的其他对象。"
+     conclusion := "本法第四十六条以“本法下列用语的含义是：”引导，并分第（一）至（五）项依次定义动物、动物产品、植物、植物产品和其他检疫物；五类检疫对象分别依其明示构成要素判断：动物须为饲养或野生且活动物；动物产品与植物产品均以来源和加工后传播疫病或病虫害的可能为条件；其他检疫物列出四类示例并保留“等”的开放兜底。"
+     scopeNote := "五项编号术语构成术语清单；各定义中“如…等”例举后的“等”为开放表述，本模型只对列明要素作必要条件与充分条件的形式化，不据此否定开放范围外由有权机关认定的其他对象；列明四项均否定时，其他检疫物结论由外部核定，不由模型自行封闭。"
      assumptions := ["“饲养”“野生”“栽培”“野生植物”及“加工”等概念按具体检疫对象的作用范围核定，未跨法合并。"]
-     externalFacts := ["对象是否处于活动物状态、是否来源于动物或植物、是否经加工以及加工后是否仍可能传播疫病或病虫害，均须由外部事实与专业鉴定核定。"] },
+     externalFacts := ["对象是否处于活动物状态、是否来源于动物或植物、是否经加工以及加工后是否仍可能传播疫病或病虫害，均须由外部事实与专业鉴定核定。", "列明四项之外的对象是否依“等”属于其他检疫物，须由外部事实与有权机关认定。"] },
    article46Rules⟩
 
 /-- 第四十六条编号列明的五个用语。各术语内部列举示例的“等”仍为开放范围。 -/
@@ -166,15 +171,16 @@ theorem article46_plantProduct_iff (x : QuarantineTraits) :
     or_established_iff]
 
 /-- 防误报；不作为缺陷入库；待法学复核。第五项其他检疫物取疫苗、血清、诊断液
-与动植物性废弃物的析取；开放兜底不由模型自行填满。 -/
+与动植物性废弃物的析取，并保留外部核定的开放兜底；列明项均否定时不直接否定。 -/
 theorem article46_other_iff (x : QuarantineTraits) :
     (article46Model.expected x).other = .established ↔
       x.animalVaccine = .established ∨ x.serum = .established ∨
-        x.diagnosticLiquid = .established ∨ x.animalPlantWaste = .established := by
+        x.diagnosticLiquid = .established ∨ x.animalPlantWaste = .established ∨
+        x.otherRecognized = .established := by
   simp [article46Model, article46Rules, otherQuarantineObject, or_established_iff]
 
 /-- 合成对照：活动物虽为饲养但已非活动物时不成立；加工动物产品传播疫病不明时保留未定；
-未列示例不能单凭模型否定其他检疫物。 -/
+列明四项均否定时其他检疫物不直接否定——外部核定未定时保留未定，外部认定成立时纳入。 -/
 theorem article46_boundaries :
     let x : QuarantineTraits :=
       { farmed := .established, wild := .negated, alive := .negated
@@ -184,11 +190,13 @@ theorem article46_boundaries :
         plantDerived := .negated, plantUnprocessed := .negated,
         plantProcessed := .negated, pestTransmissible := .negated
         animalVaccine := .negated, serum := .negated, diagnosticLiquid := .negated
-        animalPlantWaste := .negated }
+        animalPlantWaste := .negated, otherRecognized := .undetermined }
     (article46Model.expected x).animal = .negated ∧
     (article46Model.expected x).animalProduct = .undetermined ∧
     (article46Model.expected x).plant = .negated ∧
-    (article46Model.expected x).other = .negated := by
+    (article46Model.expected x).other = .undetermined ∧
+    (let y : QuarantineTraits := { x with otherRecognized := .established }
+     (article46Model.expected y).other = .established) := by
   decide
 
 /-! ## 第二条：进出境检疫适用对象 -/
@@ -243,7 +251,7 @@ theorem entryScope_iff (f : EntryScopeFacts) :
 
 /-- 跨法术语作用域的两个候选解释，均属未核验假设检验：
 false 表示仅依本法第四十六条定义；true 表示径行并入其他法律同名定义。 -/
-@[legal_auxiliary "跨法同名术语作用域的未核验候选解释，不构成现行规则"]
+@[legal_model]
 def scopeCandidate (includeOtherLaw : Bool) : Interpretation.Candidate CrossLawScope where
   id := if includeOtherLaw then "quarantine.scope.includeOtherLaw"
     else "quarantine.scope.thisLawOnly"
@@ -260,25 +268,37 @@ def scopeCandidate (includeOtherLaw : Bool) : Interpretation.Candidate CrossLawS
       (c.quarantineDefinitionMet.or c.otherLawDefinitionMet) = .established
     else crossLawModel.expected c = .established
 
+@[legal_model] def scopeCandidates (_ : CrossLawScope) : List (Interpretation.Candidate CrossLawScope) :=
+  [scopeCandidate false, scopeCandidate true]
+
+@[legal_model] def crossLawScopeBinding :
+    LegalModel (CrossLawScope → List (Interpretation.Candidate CrossLawScope)) :=
+  ⟨{ source := article46
+     methods := [.literal, .systematic]
+     conclusion := "跨法同名术语作用域并列两个候选：仅依本法第四十六条定义，或径行并入其他法律同名定义；二者均未核验，不进入现行规则集。"
+     scopeNote := "仅记录语词作用域候选；他法定义原文、转致或特别规定须另核，不由本模型认定。"
+     externalFacts := ["是否落入本法适用范围、对象是否满足本法第四十六条定义以及他法同名定义是否满足。"] },
+   scopeCandidates⟩
+
 /-- 防误报；不作为缺陷入库；待法学复核。两候选均为未核验状态，不进入现行规则集，
 且在同一对象可能满足他法定义而不满足本法定义时给出分歧。 -/
 theorem scope_candidates_unverified_and_disagree :
-    (scopeCandidate false).isCurrent = false ∧
-    (scopeCandidate true).isCurrent = false ∧
-    crossLawModel.expected
-      ({ quarantineDefinitionMet := .established
-         otherLawDefinitionMet := .negated } : CrossLawScope) = .established ∧
-    Interpretation.DisagreeOn (fun _ => True)
-      (fun c => crossLawModel.expected c = .established)
-      (fun c => (c.quarantineDefinitionMet.or c.otherLawDefinitionMet) = .established) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rfl
-  · rfl
-  · rfl
+    (crossLawScopeBinding.expected ({ quarantineDefinitionMet := .established
+         otherLawDefinitionMet := .negated } : CrossLawScope)).map (·.status) =
+        [.unverified, .unverified] ∧
+    (crossLawScopeBinding.expected ({ quarantineDefinitionMet := .established
+         otherLawDefinitionMet := .negated } : CrossLawScope)).all
+        (fun c => !c.isCurrent) = true ∧
+    Interpretation.DisagreeOn (fun _ : CrossLawScope => True)
+      (scopeCandidate false).holds (scopeCandidate true).holds := by
+  refine ⟨?_, ?_, ?_⟩
+  · simp [crossLawScopeBinding, scopeCandidates, scopeCandidate]
+  · simp [crossLawScopeBinding, scopeCandidates, scopeCandidate,
+      Candidate.isCurrent, CandidateStatus.inCurrentRuleSet]
   · refine ⟨({ quarantineDefinitionMet := .negated
                otherLawDefinitionMet := .established } : CrossLawScope),
       trivial, Or.inr ⟨?_, ?_⟩⟩
-    · decide
-    · decide
+    · simp [scopeCandidate]
+    · simp [scopeCandidate, crossLawModel, crossLawLiteral]
 
 end CnLaw.Semantics.Quarantine
