@@ -135,7 +135,8 @@ theorem changeApprovalChain_unknown :
   match received, observed, notice with
   | some r, some o, some n =>
       if r ≤ n ∧ n ≤ o then .ofBool (decide (r + 10 < n)) else .undetermined
-  | some r, some o, none => .ofBool (decide (r + 10 < o))
+  | some r, some o, none =>
+      if r ≤ o then .ofBool (decide (r + 10 < o)) else .undetermined
   | _, _, _ => .undetermined
 
 @[legal_model] def noticeTimingModel :
@@ -167,6 +168,16 @@ theorem noticeTiming_boundary :
     noticeOverdue (some 100) (some 110) none = .negated ∧
     noticeOverdue (some 100) (some 111) none = .established := by
   decide
+
+/-- 防误报；不作为缺陷入库；待法学复核。观察日早于收到日的时序倒置输入不静默
+得出逾期结论，无论是否已有通知日均保留未定。 -/
+theorem noticeOverdue_time_order (r o : Nat) (h : o < r) :
+    noticeOverdue (some r) (some o) none = .undetermined ∧
+    noticeOverdue (some r) (some o) (some (r + 10)) = .undetermined := by
+  have hro : ¬ r ≤ o := by omega
+  have hrr : r ≤ r + 10 := by omega
+  have hno : ¬ r + 10 ≤ o := by omega
+  simp [noticeOverdue, hro, hrr, hno]
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem noticeOverdue_iff_known (r o n : Nat) :
@@ -216,10 +227,12 @@ theorem noticeTiming_unknown (r : Option Nat) :
   /-- 建设单位已实际开工建设。 -/
   startsConstruction : FactStatus
 
-/-- 第 107 条两条路径：超过五年走重新审核同意；否则须依法审查批准。 -/
+/-- 第 107 条两条路径：未超过五年须依法审查批准；超过五年以原报告书、报告表
+已依法获批为前提，并须经原审批部门重新审核同意。未获批却“超过五年”的矛盾输入
+不能单独满足开工条件。 -/
 @[legal_model] def mayStart107 (f : ReReviewFacts) : FactStatus :=
   (f.lawfullyApproved.and f.overFiveYears.not).or
-    (f.reReviewConsented.and f.overFiveYears)
+    (f.reReviewConsented.and (f.overFiveYears.and f.lawfullyApproved))
 
 /-- 开工禁止违反的判定：已开工且未满足对应许可路径。 -/
 @[legal_model] def unlawfulStart107 (f : ReReviewFacts) : FactStatus :=
@@ -293,7 +306,7 @@ theorem noticeTiming_unknown (r : Option Nat) :
              scopeNote := "将逾期未通知保留为未定状态，等待补充规则或个案审查。" }
   status := .unverified
   applies := fun f => f.overFiveYears = .established
-  holds := fun f => mayStartOpen f = .undetermined
+  holds := fun f => mayStartOpen f = .established
 
 @[legal_model] def readingCandidates (_ : Unit) : List (Interpretation.Candidate ReReviewFacts) :=
   [strictCandidate, deemedCandidate, openCandidate]
@@ -312,7 +325,8 @@ theorem noticeTiming_unknown (r : Option Nat) :
 theorem mayStart107_iff (f : ReReviewFacts) :
     mayStart107 f = .established ↔
       (f.overFiveYears = .negated ∧ f.lawfullyApproved = .established) ∨
-      (f.overFiveYears = .established ∧ f.reReviewConsented = .established) := by
+      (f.overFiveYears = .established ∧ f.lawfullyApproved = .established ∧
+        f.reReviewConsented = .established) := by
   cases ho : f.overFiveYears <;> cases hl : f.lawfullyApproved <;>
     cases hr : f.reReviewConsented <;>
       simp [mayStart107, ho, hl, hr, FactStatus.or, FactStatus.and, FactStatus.not]
@@ -379,7 +393,8 @@ theorem overdue_readings_disagree :
   · intro h
     simp [strictCandidate, mayStartLiteral, overdueWitness] at h
 
-/-- 在逾期未通知域上，拟制读法与效果未定读法亦不一致。
+/-- 在逾期未通知域上，拟制读法与效果未定读法亦不一致：两者都回答
+“是否允许开工”这一相同问题，拟制读法成立而效果未定读法不成立。
 防误报；不作为缺陷入库；待法学复核。 -/
 theorem open_readings_disagree :
     DisagreeOn
@@ -387,13 +402,12 @@ theorem open_readings_disagree :
         f.overFiveYears = .established ∧ f.submitted = .established ∧
         f.receivedByOriginal = .established ∧ f.reReviewConsented = .negated ∧
         noticeOverdue f.receivedDay f.observedDay f.noticeDay = .established)
-      (fun f => mayStartDeemed f = .established)
-      (fun f => mayStartOpen f = .established) := by
+      deemedCandidate.holds openCandidate.holds := by
   refine ⟨overdueWitness, overdueWitness_domain, Or.inl ⟨?_, ?_⟩⟩
-  · simp [mayStartDeemed, overdueWitness, noticeOverdue,
+  · simp [deemedCandidate, mayStartDeemed, overdueWitness, noticeOverdue,
       FactStatus.or, FactStatus.and, FactStatus.all, FactStatus.ofBool]
   · intro h
-    simp [mayStartOpen, overdueWitness, noticeOverdue,
+    simp [openCandidate, mayStartOpen, overdueWitness, noticeOverdue,
       FactStatus.and, FactStatus.not, FactStatus.all, FactStatus.ofBool] at h
 
 end CnLaw.Semantics.EcologicalCode

@@ -55,6 +55,12 @@
   },
   {
     "law_id": "cn_07_001",
+    "article": "106",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ReviewAnchors",
+    "theorem": "CnLaw.Semantics.EcologicalCode.noticeOverdue_time_order"
+  },
+  {
+    "law_id": "cn_07_001",
     "article": "107",
     "module": "CnLaw.Semantics.Ecology.EcologicalCode.ReviewAnchors",
     "theorem": "CnLaw.Semantics.EcologicalCode.mayStart107_iff"
