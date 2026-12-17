@@ -2,7 +2,7 @@
 
 The [Resident Identity Card Law of the People’s Republic of China](https://jtgl.beijing.gov.cn/jgj/jgxx/flfg/fl/203777/index.html) was amended on 2011-10-29. The amendment took effect on 2012-01-01. The [list of laws in force on 2026-08-28](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html) records the 2011 edition. No later amendment was found. The passages quoted from the Beijing traffic police website match the fixed mirror `lexifina/china-law@8cfb75cf/法律/居民身份证法`. The introduction to Article 15(1) ends with a half-width colon online and a full-width colon in the mirror. The quotation ends before it.
 
-National identifier `cn_04_042`, module `CnLaw.Semantics.Administrative.IdentityCard.Procedures`. Each assessment concerns one person and event. Conflicting evidence leaves the affected fact unresolved.
+National identifier `cn_04_042`, module `CnLaw.Semantics.Administrative.IdentityCard.Procedures`, namespace `CnLaw.Semantics.IdentityCard.Procedures`. Each assessment concerns one person and event. Conflicting evidence leaves the affected fact unresolved.
 
 | Provision | Decision and limits | Proof |
 | --- | --- | --- |
