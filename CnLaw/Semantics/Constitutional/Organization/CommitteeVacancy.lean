@@ -22,7 +22,7 @@ open CnLaw CnLaw.Organization
 
 /-- 专门委员会席位类别。三类席位互斥，正确适用的具体席位由外部事实核定；
 以单一枚举表示，避免多个独立布尔字段同时为真产生非法输入。 -/
-@[legal_model] inductive AppointmentSeat where
+@[legal_model, legal_non_action] inductive AppointmentSeat where
   | chair
   | viceChair
   | member
@@ -38,6 +38,21 @@ open CnLaw CnLaw.Organization
 @[legal_source] def art34p3 : LawSource.SourceText where
   provision := ⟨.registered "cn_02_006", "2021-03-12", ArticleId.ordinary 34, "3"⟩
   quotation := "各专门委员会的主任委员、副主任委员和委员的人选由主席团在代表中提名，全国人民代表大会会议表决通过。在大会闭会期间，全国人民代表大会常务委员会可以任免专门委员会的副主任委员和委员，由委员长会议提名，常务委员会会议表决通过。"
+
+@[legal_model] def appointmentSeats : LegalModel (List AppointmentSeat) :=
+  ⟨{ source := art34p3
+     methods := [.literal]
+     conclusion := "专门委员会席位分主任委员、副主任委员和委员三类，用于限定大会期间与闭会期间的任免权限。"
+     scopeNote := "仅列明本款提到的三类席位；不判断具体人选资格或其他委员会职务。"
+     externalFacts := ["拟任席位是否属于主任委员、副主任委员或委员。"] },
+   [.chair, .viceChair, .member]⟩
+
+@[legal_model] def appointmentSeatsMapping : LegalModel.EnumerationMapping appointmentSeats where
+  entries := [("主任委员", [.chair]), ("副主任委员", [.viceChair]), ("委员", [.member])]
+  termsPresent := by decide
+  distinctTerms := by decide
+  distinctValues := by decide
+  complete := by decide
 
 @[legal_model] def plenaryElectableModel : LegalModel (AppointmentSeat → FactStatus) :=
   ⟨{ source := art34p3
