@@ -185,7 +185,7 @@ private theorem all3_eq_undetermined_iff (a b c : FactStatus) :
   ⟨{ source := article24Text, methods := [.literal, .systematic]
      supporting := [⟨article18Text, .relatedProvision, "第 24 条明定应当履行第 18 条规定的程序。"⟩,
                     ⟨article24ListText, .relatedProvision, "清单一式二份分别保存。 "⟩]
-     conclusion := "实施查封、扣押须同时完成第 18 条现场程序和向当事人当场交付决定书、清单一式二份；缺一不成立。"
+     conclusion := "实施查封、扣押须同时完成第 18 条现场程序，并当场交付查封、扣押决定书和清单；清单一式二份由当事人和行政机关分别保存；缺一不成立。"
      scopeNote := "只判断程序完成状态，不判断查封、扣押实体要件或其他文书事项。"
      externalFacts := ["第 18 条程序及第 24 条决定书、清单制作与交付事实。"] },
    article24SeizureLiteral⟩
@@ -505,11 +505,14 @@ theorem boundary_witnesses :
         .established, .negated, .negated, .established, .negated, .negated⟩
     let bankOmission : FinancialOmission :=
       ⟨.negated, .established, .negated, .established, .negated, .negated, .established⟩
+    let bankOmissionWithLoss : FinancialOmission :=
+      ⟨.negated, .established, .negated, .established, .negated, .established, .established⟩
     article18Record presentRefusal = .negated ∧
     article18Record absentWitness = .established ∧
     article24DeliveryLiteral absentWitness = .negated ∧
     article65Item2Literal bankOmission = .negated ∧
-    article68Liability (article65Item2Literal bankOmission) bankOmission.lossToVictim = .negated := by
+    article68Liability bankOmission.violatesLaw bankOmission.lossToVictim = .negated ∧
+    article68Liability bankOmissionWithLoss.violatesLaw bankOmissionWithLoss.lossToVictim = .established := by
   decide
 
 end CnLaw.Semantics.SeizureAndFreeze
