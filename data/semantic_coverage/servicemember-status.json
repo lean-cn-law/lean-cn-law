@@ -160,11 +160,5 @@
     "article": "69",
     "module": "CnLaw.Semantics.Administrative.ServicememberStatus.ServicememberStatus",
     "theorem": "CnLaw.Semantics.ServicememberStatus.art2_art69_missing_rank_undetermined"
-  },
-  {
-    "law_id": "cn_04_075",
-    "article": "71",
-    "module": "CnLaw.Semantics.Administrative.ServicememberStatus.ServicememberStatus",
-    "theorem": "CnLaw.Semantics.ServicememberStatus.art71_in_force_iff"
   }
 ]

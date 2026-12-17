@@ -1,5 +1,6 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
+import CnLaw.Kernel.TimePeriod
 import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
 
 /-!
@@ -17,7 +18,7 @@ import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
 6. 司法优先、法律援助与司法救助、检察公益诉讼三重实质要件及民行刑责任并行（第 60、61、62、66、67 条）。
 
 ## 计量口径与建模约束
-- **日期边界**：施行日期采用公历 `YYYYMMDD` 整数（`20210801`）；
+- **日期边界**：先校验公历 `YYYYMMDD` 日期，再与施行日（`20210801`）比较；
 - **三值认识状态**：是否服现役、法定事由/法定程序、工作需要、符合规定条件、公益诉讼实质要件等外部事实均采用
   `CnLaw.Organization.FactStatus` 与 `Option` 表达，缺证保持 `.undetermined`，绝不静默归入成立或否定；
 - **法律术语相对性**：本模块所定义的“军人家属”“遗属”等术语严格限定于本法第 68 条作用域，不与《民法典》《刑法》或《退役军人保障法》中的同名近义概念合并。
@@ -36,9 +37,9 @@ open CnLaw CnLaw.Organization
 /-- 法定施行日期：2021 年 8 月 1 日（`YYYYMMDD`）。 -/
 @[legal_model] def effectiveDate : Nat := 20210801
 
-/-- 按公历 `YYYYMMDD` 判断《军人地位和权益保障法》当日是否已施行。 -/
+/-- 判断本法当日是否已施行。无效公历日期一律返回 `false`。 -/
 @[legal_model] def inForceOn (ymd : Nat) : Bool :=
-  decide (effectiveDate ≤ ymd)
+  (TimePeriod.Ymd.ofDay? ymd).isSome && decide (effectiveDate ≤ ymd)
 
 @[legal_source] def sourceArt71p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_075", "2021-08-01", 71, "1"⟩
@@ -49,17 +50,24 @@ open CnLaw CnLaw.Organization
      methods := [.literal]
      conclusion := "本法自 2021 年 8 月 1 日起施行，此前尚未生效，当日及之后处于现行施行状态。"
      scopeNote := "仅刻画整法施行起点，不涉及个案溯及力或后续修法。"
-     assumptions := ["日期以公历 YYYYMMDD 整数在单一时间轴上比较。"] },
+     assumptions := ["仅比较通过公历校验的 YYYYMMDD 整数，无效日期返回 false。"] },
    (effectiveDate, inForceOn)⟩
 
-/-- 第 71 条充要定理：本法于指定日期已施行，当且仅当该日期不早于 20210801。 -/
+/-- 第 71 条充要定理：本法于指定日期已施行，当且仅当输入为合法公历日期且不早于 20210801。 -/
 theorem art71_in_force_iff (ymd : Nat) :
-    inForceOn ymd = true ↔ 20210801 ≤ ymd := by
-  unfold inForceOn effectiveDate
-  exact decide_eq_true_iff
+    inForceOn ymd = true ↔ (TimePeriod.Ymd.ofDay? ymd).isSome = true ∧ 20210801 ≤ ymd := by
+  rw [inForceOn, Bool.and_eq_true]
+  exact and_congr Iff.rfl decide_eq_true_iff
 
 /-- 第 71 条临界日期回归：2021-07-31 未施行，2021-08-01 施行。 -/
 example : inForceOn 20210731 = false ∧ inForceOn 20210801 = true := by decide
+
+-- 拒绝无效日期，并确认闰年的 2 月 29 日可通过校验。
+example : inForceOn 20210832 = false := by decide
+example : inForceOn 20219999 = false := by decide
+example : inForceOn 20211301 = false := by decide
+example : inForceOn 20230229 = false := by decide
+example : inForceOn 20240229 = true := by decide
 
 /-! ## 二、主体界定与法定外延不对称（第 2、44、68、69 条） -/
 

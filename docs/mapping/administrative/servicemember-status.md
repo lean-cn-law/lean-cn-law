@@ -4,7 +4,7 @@
 
 | 法定条款项 / 核验目的 | 建模符号 | 证明定理 |
 |---|---|---|
-| 第 71 条：2021 年 8 月 1 日起施行及临界日期分界（`2021-07-31` 未施行、`2021-08-01` 施行） | `effectiveDate`, `inForceOn` | `art71_in_force_iff` |
+| 第 71 条：仅当输入是合法公历日期且不早于 2021 年 8 月 1 日时，才判定本法已施行。 | `effectiveDate`, `inForceOn` | `art71_in_force_iff`（仅核验施行时间边界，不计入深度语义覆盖登记） |
 | 第 2、44、69 条：解放军与武警部队服现役的军官（警官）、军士（警士）、义务兵适用范围，已确认非现役者排除，其他情况下职级缺证则待定及依法退出现役人员依第 44 条转致《退役军人保障法》体系 | `ArmedForceBranch`, `RankCategory`, `coveredActivePersonnel`, `routedToVeteransLaw` | `art2_art69_active_personnel_iff`, `art2_art69_non_active_negated`, `art2_art69_missing_rank_undetermined`, `art44_discharged_routed_to_veterans_law_iff` |
 | 第 68 条第 1、2 款：军人家属（配偶、父母/扶养人、未成年子女、不能独立生活成年子女）与三类遗属（配偶、父母/扶养人、子女、由其承担抚养义务的兄弟姐妹）的法定外延包含关系与不对称边界（能独立生活成年子女及受抚养兄弟姐妹仅属遗属，非受抚养兄弟姐妹两类均不纳入） | `RelativeKind`, `isMilitaryFamilyMember`, `isBereavedRelative` | `art68_family_implies_bereaved`, `art68_family_vs_bereaved_asymmetry` |
 | 第 32 条第 2 款：军人荣誉终身享有与撤销双重法定门槛（须同时具备法定事由与法定程序，缺一禁止撤销） | `honorRevocationPermitted` | `art32p2_revocation_permitted_iff`, `art32p2_missing_ground_or_procedure_prohibited` |
@@ -18,7 +18,7 @@
 | 第 60、61、62、66、67 条：第 60 条法院优先立案、审理和执行，第 61 条法律援助与司法救助的优先条件仅看维权是否遇到困难，不随侵害认定或起诉状态变化（其他法定条件另核）、人民检察院公益诉讼三重合取实质要件、骗取荣誉待遇抚恤优待取消与行政处罚，以及民事责任独立于治安管理处罚和刑事责任 | `RightsRemedySpec`, `art60Art61RightsRemedy`, `art62PublicInterestSuitEligible`, `art66FraudRevocationAndPenalty`, `art67CivilLiabilityAttached` | `art60_court_priority_and_procuratorate_iff`, `art61_legal_aid_and_judicial_relief_iff`, `art61_priority_independent_of_infringement_and_suit`, `art62_public_interest_suit_iff`, `art62_missing_public_interest_or_duty_impact_negated`, `art66_fraud_revocation_iff`, `art67_civil_independent_of_public_sanctions` |
 
 **建模边界、配套核查与待法学复核事项**：
-- 施行日期以公历 `YYYYMMDD` 整数计量；是否服现役、法定事由、法定程序、工作需要、符合规定条件及公益诉讼三重要件均以 `CnLaw.Organization.FactStatus` 三值逻辑表达，合取中已知否定优先，否则缺证保持 `.undetermined`。
+- `inForceOn` 先用 `Ymd.ofDay?` 校验 `YYYYMMDD` 输入，无效日期返回 `false`。是否服现役、法定事由、法定程序、工作需要、符合规定条件及公益诉讼三重要件均以 `CnLaw.Organization.FactStatus` 三值逻辑表达，合取中已知否定优先，否则缺证保持 `.undetermined`。
 - 第 68 条“军人家属”与“遗属”严格遵循法律术语相对性，仅在本法作用域内定义，不与《民法典》近亲属或《退役军人保障法》相关概念合并。
 - **待法学复核差异**：第 52 条第 2 款“应当优先安排就业”仅明列“烈士、因公牺牲军人的遗属和符合规定条件的军人配偶”，未列入“病故军人的遗属”（与第 50、57、60、61、68 条并列三类遗属的体例不同；类似体例亦见于第 55 条第 3、4 款升学优待）。[2024 年修订《军人抚恤优待条例》第 46 条](https://app.www.gov.cn/govdata/gov/202408/13/518214/article.html)的优先安排就业一句同样未列病故军人遗属。该差异属立法有意区分（`constructiveLeave`）还是规范空白（`interpretiveGap`），留待法学复核。
 - 军人工资标准、烈士评定与残疾等级评定、随军落户与住房保障具体条件由国务院、中央军事委员会及配套《军人抚恤优待条例》《退役军人保障法》另行规范，不作为本模块硬编码前提。
