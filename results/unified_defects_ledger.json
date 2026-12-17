@@ -7261,6 +7261,51 @@
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/NationalZ3Discoveries.lean"
     },
     {
+      "id": "deep_semantics_exposed:de81c7674b98",
+      "primary_id": "de81c7674b98",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "军事设施保护法",
+      "articles": [
+        11,
+        19
+      ],
+      "citation_zh": "《军事设施保护法》第11条、第19条",
+      "department": "行政法",
+      "department_en": "Administrative Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "第 11、19 条双解释分歧定理：对特别重要的陆地、水域军事禁区由国务院和中央军委划定外围安全控制范围时， 严格文义读法返回 false 而体系读法返回 true",
+      "summary_zh": "第 11、19 条双解释分歧定理：对特别重要的陆地、水域军事禁区由国务院和中央军委划定外围安全控制范围时， 严格文义读法返回 false 而体系读法返回 true。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "特别重要的陆地、水域军事禁区",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/Administrative/MilitaryFacilities/ProtectionAndApprovals.lean",
+      "lean_files": [
+        "CnLaw/Semantics/Administrative/MilitaryFacilities/ProtectionAndApprovals.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.Administrative.MilitaryFacilities.art11_art19_literal_vs_systematic_divergence"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "de81c7674b98"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/444",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/444",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%86%9B%E4%BA%8B%E8%AE%BE%E6%96%BD%E4%BF%9D%E6%8A%A4%E6%B3%95%E3%80%8B%E7%AC%AC11%E6%9D%A1%E3%80%81%E7%AC%AC19%E6%9D%A1%20%28de81c7674b98%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Administrative/MilitaryFacilities/ProtectionAndApprovals.lean"
+    },
+    {
       "id": "national_semantic_300:3a24049225a6",
       "primary_id": "3a24049225a6",
       "review_bucket": "candidate_to_review",
