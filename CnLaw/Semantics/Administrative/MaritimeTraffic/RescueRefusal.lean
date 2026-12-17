@@ -470,6 +470,7 @@ theorem rescueExamples :
 
 /-- 目的解释假设下的措施对象：将遇险人员与三类列举对象并列纳入“相应救助措施”的对象范围。
 该函数仅为候选解释对照，不表示现行法已授权对人员采取强制措施。 -/
+@[legal_auxiliary "目的解释候选的对照函数，不表示现行法授权"]
 def purposiveMeasureAuthorized (c : RescueCase) : FactStatus :=
   FactStatus.and c.distress
     (FactStatus.and
@@ -480,6 +481,7 @@ def purposiveMeasureAuthorized (c : RescueCase) : FactStatus :=
 
 /-- 目的解释下的对象衔接空白：严格文义的对象不匹配标记在目的解释可授权对人员采取措施时消解。
 仅用于候选解释对照，不作为现行规则集结论。 -/
+@[legal_auxiliary "目的解释候选的对照函数，不表示现行法授权"]
 def purposivePersonGap (c : RescueCase) : FactStatus :=
   FactStatus.and (art77Rescue c).personOnlyRemedyGap
     (FactStatus.not (purposiveMeasureAuthorized c))
