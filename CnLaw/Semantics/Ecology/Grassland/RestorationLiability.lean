@@ -199,7 +199,7 @@ theorem art67_response_spec (f : Art67Facts)
     simp [art67Remedy, applyRemedy, h]
   have hMand : (art67Remedy (art67Violation f) f.lossToOwnerOrUser).fineIsMandatory =
       false := by
-    decide
+    simp [art67Remedy, applyRemedy]
   have hComp :
       (art67Remedy (art67Violation f) f.lossToOwnerOrUser).compensation = .established ↔
         f.lossToOwnerOrUser = .established := by
@@ -299,7 +299,8 @@ theorem neighboring_restoration_contrast :
     (art68Remedy .established .negated).fineIsMandatory = false ∧
     (art67Remedy .established .negated).orderRestoreVegetation = .negated ∧
     (art67Remedy .established .negated).fineIsMandatory = false := by
-  simp [art66Remedy, art68Remedy, art67Remedy, applyRemedy]
+  simp [art66Remedy, art68Remedy, art67Remedy, applyRemedy,
+    FactStatus.and, FactStatus.ofBool]
 
 /-- 候选解释比较用事实，不进入现行规则集。 -/
 @[legal_auxiliary "合成比较用例：脆弱区采挖植物但未证明损失"]
