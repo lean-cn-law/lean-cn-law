@@ -36,8 +36,8 @@
     "theorem": "CnLaw.Semantics.RenewableEnergy.Terms.biomassLawDefinition_iff"
   },
   {
-    "law_id": "cn_07_014",
-    "article": "32",
+    "law_id": "cn_07_024",
+    "article": "75",
     "module": "CnLaw.Semantics.Ecology.RenewableEnergy.TermDefinitions",
     "theorem": "CnLaw.Semantics.RenewableEnergy.Terms.energyLawBiomassDefinition_iff"
   },

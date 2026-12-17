@@ -12,14 +12,16 @@ import CnLaw.Kernel.Organization
 - 第 2 条第 1 款：本法所称可再生能源，是指风能、太阳能、水能、生物质能、地热能、海洋能等非化石能源。
 - 第 2 条第 2 款：水力发电对本法的适用，由国务院能源主管部门规定，报国务院批准。
 - 第 2 条第 3 款：通过低效率炉灶直接燃烧方式利用秸秆、薪柴、粪便等，不适用本法。
-- 第 32 条：生物质能、可再生能源独立电力系统、能源作物、生物液体燃料的定义；引文按
-  协调者依据 MCP 更新的官方现行文本逐字补齐（一）至（四）项编号，分别绑定各定义模型。
+- 第 32 条：生物质能、可再生能源独立电力系统、能源作物、生物液体燃料的定义；引文
+  逐字核对国家法律法规数据库官方现行文本，包括（一）至（四）项编号，分别绑定各定义模型。
 
 跨法对照引用《中华人民共和国能源法》（`cn_07_024`，2025-01-01 施行）第 75 条
 第 1 款的定义表述，仅作术语作用域对照辅助法源，不改写《可再生能源法》引文。
-依据法律术语相对性，两法同名术语分列各自作用域；合成样本只用于证明外延差异，
-不宣称任何具体现实能源归属，也不认定立法冲突或解释空白。候选解释均为待法学复核
-的未定性线索，不进入现行规则集。
+依据法律术语相对性，两法同名术语分列各自作用域，不合并为统一类型；跨法候选均以
+《可再生能源法》第 2 条或第 32 条为目标条文，在同一适用域内对照“仅限本法文义”
+与“参照《能源法》定义”两种读法。合成样本只用于证明外延差异，不宣称任何具体现实
+能源归属，也不认定立法冲突或解释空白。候选解释均为待法学复核的未定性线索，不进入
+现行规则集。
 -/
 
 namespace CnLaw.Semantics.RenewableEnergy.Terms
@@ -50,12 +52,12 @@ private theorem or_est_iff (a b : FactStatus) :
   quotation := "通过低效率炉灶直接燃烧方式利用秸秆、薪柴、粪便等，不适用本法。"
 
 @[legal_source] def energyLawRenewable : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_024", "2025-01-01", ArticleId.ordinary 75, "1"⟩
-  quotation := "可再生能源，是指能够在较短时间内通过自然过程不断补充和再生的能源，包括水能、风能、太阳能、生物质能、地热能、海洋能等"
+  provision := ⟨.registered "cn_07_024", "2025-01-01", ArticleId.ordinary 75, "1.2"⟩
+  quotation := "（二）可再生能源，是指能够在较短时间内通过自然过程不断补充和再生的能源，包括水能、风能、太阳能、生物质能、地热能、海洋能等。"
 
 @[legal_source] def energyLawBiomass : LawSource.SourceText where
-  provision := ⟨.registered "cn_07_024", "2025-01-01", ArticleId.ordinary 75, "1"⟩
-  quotation := "生物质能，是指利用自然界的植物和城乡有机废物通过生物、化学或者物理过程转化成的能源"
+  provision := ⟨.registered "cn_07_024", "2025-01-01", ArticleId.ordinary 75, "1.4"⟩
+  quotation := "（四）生物质能，是指利用自然界的植物和城乡有机废物通过生物、化学或者物理过程转化成的能源。"
 
 /-- 可再生能源外延核验要素：六类列明来源、非化石属性、六类之外的非化石能源、
 较短时间内通过自然过程补充再生的属性。 -/
@@ -64,10 +66,12 @@ private theorem or_est_iff (a b : FactStatus) :
   withinSix : Bool
   /-- 属于非化石能源。 -/
   nonFossil : Bool
-  /-- 属于六类之外经核定的其他非化石能源。 -/
+  /-- 属于六类之外的其他非化石能源。 -/
   otherNonFossil : Bool
   /-- 能够在较短时间内通过自然过程不断补充和再生。 -/
   shortCycleReplenished : Bool
+  /-- 该识别发生于《可再生能源法》的适用范围内（外部给定，用于候选共同适用域）。 -/
+  underRenewableEnergyLaw : Bool
 
 /-- 《可再生能源法》第 2 条第 1 款外延：六类列明来源或其他非化石能源。 -/
 @[legal_model] def renewableLawDefinition (f : RenewableEnergyFacts) : Bool :=
@@ -83,7 +87,7 @@ private theorem or_est_iff (a b : FactStatus) :
      methods := [.literal]
      conclusion := "第 2 条第 1 款以风能、太阳能、水能、生物质能、地热能、海洋能等非化石能源界定本法所称可再生能源。"
      scopeNote := "仅表示《可再生能源法》第 2 条第 1 款的定义文义，不将其自动扩展为其他法律同名术语。"
-     externalFacts := ["某一能源是否属于六类之一、是否非化石及是否为其他经核定的非化石能源。"] },
+     externalFacts := ["某一能源是否属于六类之一、是否非化石及是否为其他非化石能源。"] },
    renewableLawDefinition⟩
 
 @[legal_model] def energyRenewableDefinitionModel :
@@ -180,14 +184,22 @@ theorem appliesToBiomass_iff (termMatch : Bool) (low : FactStatus) :
   fromUrbanRuralOrganicWaste : Bool
   /-- 通过生物、化学或者物理过程转化（《能源法》表述明确列出）。 -/
   throughBioChemPhysical : Bool
+  /-- 已由上述原料转化为能源（而非仍为原料本身），对应“转化成的能源”要件。 -/
+  convertedIntoEnergy : Bool
+  /-- 该识别发生于《可再生能源法》的适用范围内（外部给定，用于候选共同适用域）。 -/
+  underRenewableEnergyLaw : Bool
 
-/-- 《可再生能源法》第 32 条生物质能定义：植物、粪便以及城乡有机废物转化。 -/
+/-- 《可再生能源法》第 32 条生物质能定义：利用植物、粪便以及城乡有机废物，
+并已转化成的能源。 -/
 @[legal_model] def biomassLawDefinition (f : BiomassFacts) : Bool :=
-  f.fromPlants || f.fromFeces || f.fromUrbanRuralOrganicWaste
+  f.convertedIntoEnergy &&
+    (f.fromPlants || f.fromFeces || f.fromUrbanRuralOrganicWaste)
 
-/-- 《能源法》第 75 条第 1 款生物质能定义：植物和城乡有机废物经生物、化学或物理过程转化。 -/
+/-- 《能源法》第 75 条第 1 款生物质能定义：利用植物和城乡有机废物，经生物、
+化学或物理过程转化成的能源。 -/
 @[legal_model] def energyLawBiomassDefinition (f : BiomassFacts) : Bool :=
-  (f.fromPlants || f.fromUrbanRuralOrganicWaste) && f.throughBioChemPhysical
+  f.convertedIntoEnergy && (f.fromPlants || f.fromUrbanRuralOrganicWaste) &&
+    f.throughBioChemPhysical
 
 @[legal_model] def biomassDefinitionModel :
     LegalModel (BiomassFacts → Bool) :=
@@ -196,7 +208,7 @@ theorem appliesToBiomass_iff (termMatch : Bool) (low : FactStatus) :
      methods := [.literal]
      conclusion := "第 32 条第（一）项将生物质能界定为利用自然界的植物、粪便以及城乡有机废物转化成的能源。"
      scopeNote := "仅表示《可再生能源法》第 32 条定义文义，不判断具体转化工艺及是否属于粪便的个案分类。"
-     externalFacts := ["生物质原料是否源于植物、粪便或城乡有机废物。"] },
+     externalFacts := ["生物质原料是否源于植物、粪便或城乡有机废物，以及是否已转化为能源。"] },
    biomassLawDefinition⟩
 
 @[legal_model] def energyBiomassDefinitionModel :
@@ -206,7 +218,7 @@ theorem appliesToBiomass_iff (termMatch : Bool) (low : FactStatus) :
      conclusion := "《能源法》第 75 条第 1 款将生物质能界定为利用自然界的植物和城乡有机废物通过生物、化学或者物理过程转化成的能源。"
      scopeNote := "仅表示《能源法》第 75 条第 1 款定义文义，用于跨法术语作用域对照。"
      supporting := [⟨art32p1_1, .relatedProvision, "《可再生能源法》第 32 条第（一）项另列粪便并规定转化成的能源。"⟩]
-     externalFacts := ["原料是否源于植物或城乡有机废物，以及是否通过生物、化学或者物理过程转化。"] },
+     externalFacts := ["原料是否源于植物或城乡有机废物，是否通过生物、化学或者物理过程转化，以及是否已转化为能源。"] },
    energyLawBiomassDefinition⟩
 
 /-- 第 32 条独立电力系统定义。 -/
@@ -264,25 +276,28 @@ theorem appliesToBiomass_iff (termMatch : Bool) (low : FactStatus) :
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem biomassLawDefinition_iff (f : BiomassFacts) :
     biomassLawDefinition f = true ↔
-      f.fromPlants = true ∨ f.fromFeces = true ∨ f.fromUrbanRuralOrganicWaste = true := by
+      f.convertedIntoEnergy = true ∧
+        (f.fromPlants = true ∨ f.fromFeces = true ∨ f.fromUrbanRuralOrganicWaste = true) := by
   unfold biomassLawDefinition
-  cases f.fromPlants <;> cases f.fromFeces <;> cases f.fromUrbanRuralOrganicWaste <;> decide
+  cases f.convertedIntoEnergy <;> cases f.fromPlants <;> cases f.fromFeces <;>
+    cases f.fromUrbanRuralOrganicWaste <;> decide
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem energyLawBiomassDefinition_iff (f : BiomassFacts) :
     energyLawBiomassDefinition f = true ↔
-      (f.fromPlants = true ∨ f.fromUrbanRuralOrganicWaste = true) ∧
-        f.throughBioChemPhysical = true := by
+      f.convertedIntoEnergy = true ∧
+        (f.fromPlants = true ∨ f.fromUrbanRuralOrganicWaste = true) ∧
+          f.throughBioChemPhysical = true := by
   unfold energyLawBiomassDefinition
-  cases f.fromPlants <;> cases f.fromUrbanRuralOrganicWaste <;>
-    cases f.throughBioChemPhysical <;> decide
+  cases f.convertedIntoEnergy <;> cases f.fromPlants <;>
+    cases f.fromUrbanRuralOrganicWaste <;> cases f.throughBioChemPhysical <;> decide
 
 /-- 按模型表述，《能源法》生物质能定义落入《可再生能源法》生物质能定义，但后者不要求
 生物、化学或物理过程要件。防误报；不作为缺陷入库；待法学复核。 -/
 theorem biomass_energyLaw_implies_law (f : BiomassFacts) :
     energyLawBiomassDefinition f = true → biomassLawDefinition f = true := by
   unfold energyLawBiomassDefinition biomassLawDefinition
-  cases f.fromPlants <;> cases f.fromFeces <;>
+  cases f.convertedIntoEnergy <;> cases f.fromPlants <;> cases f.fromFeces <;>
     cases f.fromUrbanRuralOrganicWaste <;> cases f.throughBioChemPhysical <;> decide
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
@@ -318,7 +333,7 @@ theorem renewable_cross_law_not_equivalent :
     ∃ f : RenewableEnergyFacts,
       renewableLawDefinition f = true ∧ energyLawRenewableDefinition f = false := by
   refine ⟨{ withinSix := false, nonFossil := true, otherNonFossil := true,
-            shortCycleReplenished := false }, ?_, ?_⟩ <;> decide
+            shortCycleReplenished := false, underRenewableEnergyLaw := true }, ?_, ?_⟩ <;> decide
 
 /-- 两法“生物质能”外延在合成要素上并非处处一致：粪便原料与转化过程要件可分离。
 防误报；不作为缺陷入库；待法学复核。 -/
@@ -326,78 +341,87 @@ theorem biomass_cross_law_not_equivalent :
     ∃ f : BiomassFacts,
       biomassLawDefinition f = true ∧ energyLawBiomassDefinition f = false := by
   refine ⟨{ fromPlants := false, fromFeces := true,
-            fromUrbanRuralOrganicWaste := false, throughBioChemPhysical := false }, ?_, ?_⟩
+            fromUrbanRuralOrganicWaste := false, throughBioChemPhysical := false,
+            convertedIntoEnergy := true, underRenewableEnergyLaw := true }, ?_, ?_⟩
   · decide
   · decide
 
 /-! 跨法术语作用域并列候选解释：均标记为 `unverified`，不宣称统一或择一。 -/
 
-@[legal_model] def renewableEnergyLawCandidate :
+/-- 仅限本法读法：在《可再生能源法》适用范围内，按第 2 条第 1 款自身文义
+识别可再生能源，不参照《能源法》定义。 -/
+@[legal_model] def renewableEnergyLawOnlyCandidate :
     Interpretation.Candidate RenewableEnergyFacts where
-  id := "renewable-energy-terms-law-07-014"
+  id := "renewable-energy-terms-07-014-only"
   provisionId := "cn_07_014#art2"
   methods := [.literal]
   basis := { kind := .statutoryText
              sourceTitle := "中华人民共和国可再生能源法第 2 条第 1 款"
              effectiveDate := some 20100401
-             scopeNote := "仅在《可再生能源法》作用域内按第 2 条第 1 款识别可再生能源。" }
+             scopeNote := "仅在《可再生能源法》作用域内按第 2 条第 1 款自身文义识别可再生能源。" }
   status := .unverified
-  applies := fun _ => True
+  applies := fun f => f.underRenewableEnergyLaw = true
   holds := fun f => renewableLawDefinition f = true
 
-@[legal_model] def renewableEnergyLawCandidateLaw024 :
+/-- 跨法参照读法：在同一《可再生能源法》第 2 条适用范围下，参照《能源法》
+第 75 条第 1 款的定义表述识别可再生能源；仅作未核验候选，不宣称两法统一。 -/
+@[legal_model] def renewableEnergyLawCrossReferenceCandidate :
     Interpretation.Candidate RenewableEnergyFacts where
-  id := "renewable-energy-terms-law-07-024"
-  provisionId := "cn_07_024#art75"
-  methods := [.literal]
+  id := "renewable-energy-terms-07-014-cross-reference"
+  provisionId := "cn_07_014#art2"
+  methods := [.systematic]
   basis := { kind := .statutoryText
-             sourceTitle := "中华人民共和国能源法第 75 条第 1 款"
+             sourceTitle := "中华人民共和国能源法第 75 条第 1 款（跨法参照）"
              effectiveDate := some 20250101
-             scopeNote := "仅在《能源法》作用域内按第 75 条第 1 款识别可再生能源。" }
+             scopeNote := "作为《可再生能源法》第 2 条术语的跨法参照表述；不将两法定义合并为统一类型。" }
   status := .unverified
-  applies := fun _ => True
+  applies := fun f => f.underRenewableEnergyLaw = true
   holds := fun f => energyLawRenewableDefinition f = true
 
-@[legal_model] def biomassLawCandidate :
+/-- 仅限本法读法：在《可再生能源法》适用范围内，按第 32 条第（一）项自身
+文义识别生物质能，不参照《能源法》定义。 -/
+@[legal_model] def biomassLawOnlyCandidate :
     Interpretation.Candidate BiomassFacts where
-  id := "renewable-energy-terms-biomass-07-014"
+  id := "renewable-energy-terms-biomass-07-014-only"
   provisionId := "cn_07_014#art32"
   methods := [.literal]
   basis := { kind := .statutoryText
-             sourceTitle := "中华人民共和国可再生能源法第 32 条"
+             sourceTitle := "中华人民共和国可再生能源法第 32 条第（一）项"
              effectiveDate := some 20100401
-             scopeNote := "仅在《可再生能源法》作用域内按第 32 条识别生物质能。" }
+             scopeNote := "仅在《可再生能源法》作用域内按第 32 条第（一）项自身文义识别生物质能。" }
   status := .unverified
-  applies := fun _ => True
+  applies := fun f => f.underRenewableEnergyLaw = true
   holds := fun f => biomassLawDefinition f = true
 
-@[legal_model] def biomassLawCandidateLaw024 :
+/-- 跨法参照读法：在同一《可再生能源法》第 32 条适用范围下，参照《能源法》
+第 75 条第 1 款的定义表述识别生物质能；仅作未核验候选，不宣称两法统一。 -/
+@[legal_model] def biomassLawCrossReferenceCandidate :
     Interpretation.Candidate BiomassFacts where
-  id := "renewable-energy-terms-biomass-07-024"
-  provisionId := "cn_07_024#art75"
-  methods := [.literal]
+  id := "renewable-energy-terms-biomass-07-014-cross-reference"
+  provisionId := "cn_07_014#art32"
+  methods := [.systematic]
   basis := { kind := .statutoryText
-             sourceTitle := "中华人民共和国能源法第 75 条第 1 款"
+             sourceTitle := "中华人民共和国能源法第 75 条第 1 款（跨法参照）"
              effectiveDate := some 20250101
-             scopeNote := "仅在《能源法》作用域内按第 75 条第 1 款识别生物质能。" }
+             scopeNote := "作为《可再生能源法》第 32 条术语的跨法参照表述；不将两法定义合并为统一类型。" }
   status := .unverified
-  applies := fun _ => True
+  applies := fun f => f.underRenewableEnergyLaw = true
   holds := fun f => energyLawBiomassDefinition f = true
 
 @[legal_model] def renewableCandidates (_ : Unit) : List (Interpretation.Candidate RenewableEnergyFacts) :=
-  [renewableEnergyLawCandidate, renewableEnergyLawCandidateLaw024]
+  [renewableEnergyLawOnlyCandidate, renewableEnergyLawCrossReferenceCandidate]
 
 @[legal_model] def biomassCandidates (_ : Unit) : List (Interpretation.Candidate BiomassFacts) :=
-  [biomassLawCandidate, biomassLawCandidateLaw024]
+  [biomassLawOnlyCandidate, biomassLawCrossReferenceCandidate]
 
 @[legal_model] def renewableCandidatesModel :
     LegalModel (Unit → List (Interpretation.Candidate RenewableEnergyFacts)) :=
   ⟨{ source := art2p1
      methods := [.literal, .systematic]
      supporting := [⟨energyLawRenewable, .relatedProvision, "《能源法》第 75 条第 1 款的不同表述，仅作作用域对照。"⟩]
-     conclusion := "并列《可再生能源法》与《能源法》各自作用域下的可再生能源识别候选，两法定义不自动统一。"
+     conclusion := "在《可再生能源法》第 2 条的同一适用范围内，并列仅按本法文义与参照《能源法》定义两项可再生能源识别候选；两法定义不自动统一。"
      scopeNote := "候选解释均不进入现行规则集，不擅自定性为立法冲突、解释空白或有意留白。"
-     externalFacts := ["具体能源的六类归属、非化石属性及短周期自然补充再生属性。"] },
+     externalFacts := ["具体能源的六类归属、非化石属性、短周期自然补充再生属性及该识别是否发生于本法适用范围。"] },
    renewableCandidates⟩
 
 @[legal_model] def biomassCandidatesModel :
@@ -405,57 +429,82 @@ theorem biomass_cross_law_not_equivalent :
   ⟨{ source := art32p1_1
      methods := [.literal, .systematic]
      supporting := [⟨energyLawBiomass, .relatedProvision, "《能源法》第 75 条第 1 款的不同表述，仅作作用域对照。"⟩]
-     conclusion := "并列《可再生能源法》与《能源法》各自作用域下的生物质能识别候选，两法定义不自动统一。"
+     conclusion := "在《可再生能源法》第 32 条的同一适用范围内，并列仅按本法文义与参照《能源法》定义两项生物质能识别候选；两法定义不自动统一。"
      scopeNote := "候选解释均不进入现行规则集，不擅自定性为立法冲突、解释空白或有意留白。"
-     externalFacts := ["原料是否源于植物、粪便或城乡有机废物及转化过程类型。"] },
+     externalFacts := ["原料是否源于植物、粪便或城乡有机废物、转化过程类型、是否已转化为能源及该识别是否发生于本法适用范围。"] },
    biomassCandidates⟩
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem renewable_candidates_pending :
     (renewableCandidatesModel.expected ()).all (fun c => c.status = .unverified) = true ∧
-    renewableEnergyLawCandidate.isCurrent = false ∧
-    renewableEnergyLawCandidateLaw024.isCurrent = false := by
-  simp [renewableCandidatesModel, renewableCandidates, renewableEnergyLawCandidate,
-    renewableEnergyLawCandidateLaw024, Interpretation.Candidate.isCurrent,
-    Interpretation.CandidateStatus.inCurrentRuleSet]
+    renewableEnergyLawOnlyCandidate.isCurrent = false ∧
+    renewableEnergyLawCrossReferenceCandidate.isCurrent = false ∧
+    renewableEnergyLawOnlyCandidate.appliesTo
+      (fun f : RenewableEnergyFacts => f.underRenewableEnergyLaw = true) ∧
+    renewableEnergyLawCrossReferenceCandidate.appliesTo
+      (fun f : RenewableEnergyFacts => f.underRenewableEnergyLaw = true) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · simp [renewableCandidatesModel, renewableCandidates, renewableEnergyLawOnlyCandidate,
+      renewableEnergyLawCrossReferenceCandidate]
+  · simp [renewableEnergyLawOnlyCandidate, Interpretation.Candidate.isCurrent,
+      Interpretation.CandidateStatus.inCurrentRuleSet]
+  · simp [renewableEnergyLawCrossReferenceCandidate, Interpretation.Candidate.isCurrent,
+      Interpretation.CandidateStatus.inCurrentRuleSet]
+  · intro f hf; exact hf
+  · intro f hf; exact hf
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem biomass_candidates_pending :
     (biomassCandidatesModel.expected ()).all (fun c => c.status = .unverified) = true ∧
-    biomassLawCandidate.isCurrent = false ∧
-    biomassLawCandidateLaw024.isCurrent = false := by
-  simp [biomassCandidatesModel, biomassCandidates, biomassLawCandidate, biomassLawCandidateLaw024,
-    Interpretation.Candidate.isCurrent, Interpretation.CandidateStatus.inCurrentRuleSet]
+    biomassLawOnlyCandidate.isCurrent = false ∧
+    biomassLawCrossReferenceCandidate.isCurrent = false ∧
+    biomassLawOnlyCandidate.appliesTo
+      (fun f : BiomassFacts => f.underRenewableEnergyLaw = true) ∧
+    biomassLawCrossReferenceCandidate.appliesTo
+      (fun f : BiomassFacts => f.underRenewableEnergyLaw = true) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · simp [biomassCandidatesModel, biomassCandidates, biomassLawOnlyCandidate,
+      biomassLawCrossReferenceCandidate]
+  · simp [biomassLawOnlyCandidate, Interpretation.Candidate.isCurrent,
+      Interpretation.CandidateStatus.inCurrentRuleSet]
+  · simp [biomassLawCrossReferenceCandidate, Interpretation.Candidate.isCurrent,
+      Interpretation.CandidateStatus.inCurrentRuleSet]
+  · intro f hf; exact hf
+  · intro f hf; exact hf
 
 /-- 在合成要素上，两法可再生能源候选对同一能源给出相反识别结论。
 防误报；不作为缺陷入库；待法学复核。 -/
 theorem renewable_scope_readings_disagree :
     DisagreeOn
       (fun f : RenewableEnergyFacts =>
-        f.withinSix = false ∧ f.nonFossil = true ∧ f.otherNonFossil = true ∧
-          f.shortCycleReplenished = false)
-      renewableEnergyLawCandidate.holds renewableEnergyLawCandidateLaw024.holds := by
+        f.underRenewableEnergyLaw = true ∧ f.withinSix = false ∧ f.nonFossil = true ∧
+          f.otherNonFossil = true ∧ f.shortCycleReplenished = false)
+      renewableEnergyLawOnlyCandidate.holds
+      renewableEnergyLawCrossReferenceCandidate.holds := by
   refine ⟨{ withinSix := false, nonFossil := true, otherNonFossil := true,
-            shortCycleReplenished := false }, ?_, Or.inl ⟨?_, ?_⟩⟩
+            shortCycleReplenished := false, underRenewableEnergyLaw := true },
+          ?_, Or.inl ⟨?_, ?_⟩⟩
   · decide
-  · simp [renewableEnergyLawCandidate, renewableLawDefinition]
+  · simp [renewableEnergyLawOnlyCandidate, renewableLawDefinition]
   · intro h
-    simp [renewableEnergyLawCandidateLaw024, energyLawRenewableDefinition] at h
+    simp [renewableEnergyLawCrossReferenceCandidate, energyLawRenewableDefinition] at h
 
 /-- 在合成要素上，两法生物质能候选对同一原料情形给出相反识别结论。
 防误报；不作为缺陷入库；待法学复核。 -/
 theorem biomass_scope_readings_disagree :
     DisagreeOn
       (fun f : BiomassFacts =>
-        f.fromPlants = false ∧ f.fromFeces = true ∧
-          f.fromUrbanRuralOrganicWaste = false ∧ f.throughBioChemPhysical = false)
-      biomassLawCandidate.holds biomassLawCandidateLaw024.holds := by
+        f.underRenewableEnergyLaw = true ∧ f.fromPlants = false ∧ f.fromFeces = true ∧
+          f.fromUrbanRuralOrganicWaste = false ∧ f.throughBioChemPhysical = false ∧
+            f.convertedIntoEnergy = true)
+      biomassLawOnlyCandidate.holds biomassLawCrossReferenceCandidate.holds := by
   refine ⟨{ fromPlants := false, fromFeces := true,
-            fromUrbanRuralOrganicWaste := false, throughBioChemPhysical := false },
+            fromUrbanRuralOrganicWaste := false, throughBioChemPhysical := false,
+            convertedIntoEnergy := true, underRenewableEnergyLaw := true },
           ?_, Or.inl ⟨?_, ?_⟩⟩
   · decide
-  · simp [biomassLawCandidate, biomassLawDefinition]
+  · simp [biomassLawOnlyCandidate, biomassLawDefinition]
   · intro h
-    simp [biomassLawCandidateLaw024, energyLawBiomassDefinition] at h
+    simp [biomassLawCrossReferenceCandidate, energyLawBiomassDefinition] at h
 
 end CnLaw.Semantics.RenewableEnergy.Terms
