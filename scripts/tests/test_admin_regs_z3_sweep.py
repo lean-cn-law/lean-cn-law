@@ -427,6 +427,25 @@ class AdminRegsZ3EngineTests(unittest.TestCase):
         gaps = sum(f["kind"] == "boundary-gap" for f in result["findings"])
         return gaps, len(result["summary"]["explicit_equal_guards_filtered"])
 
+    def test_class_c_repeated_item_numbers_across_paragraphs(self) -> None:
+        def gaps(paragraphs):
+            reg = _make_reg("合成对照", {1: ("行政法规/合成对照/第001条.md", paragraphs)})
+            result = az3.run_sweep_on_records([reg], xzfy_art20=XZFY_ANCHOR, xzss_art46=XZSS_ANCHOR)
+            return {f["provision_id"].split("/art1")[-1]: f["id"]
+                    for f in result["findings"] if f["kind"] == "boundary-gap"}
+
+        for left, right in (("8公里", "8000米"), ("8000米", "8公里"),
+                            ("8公斤", "8000克"), ("8000克", "8公斤"), ("8公里", "8公里")):
+            with self.subTest(left=left, right=right):
+                a, b = [Paragraph(i, "情形：", items=[f"大于{x}的，按甲处理；小于{x}的，按乙处理。"],
+                                  line_no=2*i+1) for i, x in enumerate((left, right), 1)]
+                together = gaps([a, b])
+                self.assertEqual(set(together), {"/p1/i1", "/p2/i1"})
+                self.assertEqual(len(set(together.values())), 2)
+                self.assertEqual(together["/p1/i1"], gaps([a])["/p1/i1"])
+                if left != right:
+                    self.assertEqual(together["/p2/i1"], gaps([b])["/p2/i1"])
+
     def test_class_c_physical_unit_controls(self) -> None:
         for threshold in ("8公里", "8千米", "8000米", "8公斤", "8千克", "8000克"):
             with self.subTest(threshold=threshold):

@@ -1187,7 +1187,9 @@ def run_sweep_on_records(
             else:
                 gap_units.append((art.paragraphs[0] if art.paragraphs else None, None, full))
 
-            seen_gap_keys: set[tuple[Any, ...]] = set()
+            # by_uv groups thresholds within each provision. Different paragraphs
+            # can repeat the same item number and must remain separate findings.
+            used_gap_seeds: set[str] = set()
             for p_obj, item_no, utext in gap_units:
                 ucomps: list[tuple[str, str, Fraction, int, int, str]] = []
                 for pat, op in comp_patterns:
@@ -1240,11 +1242,6 @@ def run_sweep_on_records(
                             )
                             continue
 
-                        gk = (item_no, *boundary)
-                        if gk in seen_gap_keys:
-                            continue
-                        seen_gap_keys.add(gk)
-
                         _, unit, val, *_ = min(lst, key=lambda c: c[3])
                         zr = z3s.z3_solve_boundary_gap(val)
                         if not zr["gap_sat"]:
@@ -1258,6 +1255,11 @@ def run_sweep_on_records(
                         lt_tok = next(c[5] for c in lst if c[0] == "<")
                         basis, ldecl, lfile = _lean_info(r.short_title, art_str, "boundary-gap")
                         seed = f"admin_z3|class_c_gap|{r.path}|art{art_str}|i{item_no or 0}|{unit}|{val}"
+                        # Keep every previously emitted ID. Only a repeated legacy
+                        # seed needs an additional paragraph discriminator.
+                        if seed in used_gap_seeds:
+                            seed += f"|p{arba._para_id_token(ano, p_obj)}"
+                        used_gap_seeds.add(seed)
                         findings.append(
                             {
                                 "id": z3s.canonical_finding_id(seed),
@@ -1274,13 +1276,13 @@ def run_sweep_on_records(
                                     r.short_title,
                                     r.effective,
                                     ano,
-                                    p_obj if item_no is not None else None,
+                                    p_obj if has_items else None,
                                     item_no,
                                 ),
                                 "provision_id": _format_provision_id(
                                     r.path,
                                     ano,
-                                    p_obj if item_no is not None else None,
+                                    p_obj if has_items else None,
                                     item_no,
                                 ),
                                 "official_url": _provision_url(art, p_obj),
