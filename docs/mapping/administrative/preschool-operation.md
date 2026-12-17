@@ -2,7 +2,7 @@
 
 [《中华人民共和国学前教育法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_f87d2d6e02044a51a8298ef377cbe81b.html)（2024-11-08 通过，2025-06-01 施行，`cn_04_080`）在[截至 2026-08-28 的现行有效法律目录](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html)中列为 2024 年通过。以下 7 条正文逐段核对市场监管总局网页与固定镜像，未见异文。
 
-模块及命名空间 [`CnLaw.Semantics.Administrative.Preschool.Operation`](../../../CnLaw/Semantics/Administrative/Preschool/Operation.lean)。表中仅列本次核验的条款和条件。
+模块及命名空间 `CnLaw.Semantics.Administrative.Preschool.Operation`。[源码](../../../CnLaw/Semantics/Administrative/Preschool/Operation.lean)。表中仅列本次核验的条款和条件。
 
 | 条款 | 哪些事实改变结果 | 证明 |
 | --- | --- | --- |

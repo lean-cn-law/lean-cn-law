@@ -396,7 +396,7 @@ theorem order_boundary (n : Nat) :
 
 @[legal_model] def placement : LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_04_080", "2025-06-01"⟩ 79 "2"
-       "（一）组织入园考试或者测试；"
+       "依照前款规定被吊销办学许可证的幼儿园，应当妥善安置在园儿童。"
      methods := [.literal]
      conclusion := "依前款实际被吊证才据此核查妥善安置义务的遗漏。"
      scopeNote := "只核在园儿童，不由严重程度推定已吊证。"
@@ -434,6 +434,9 @@ example :
     [(34,"1"), (34,"1"), (35,"1"), (35,"1"), (35,"2"), (35,"2"),
      (41,"1"), (44,"1"), (44,"1"), (44,"2"), (59,"2"), (69,"2"),
      (69,"2"), (69,"3"), (79,"1"), (79,"1"), (79,"1"), (79,"2")] := rfl
+
+example : placement.reading.source.quotation =
+    "依照前款规定被吊销办学许可证的幼儿园，应当妥善安置在园儿童。" := rfl
 
 example : grounds.reading.supporting.map
     (fun s => (s.source.provision.article, s.source.provision.paragraph)) =

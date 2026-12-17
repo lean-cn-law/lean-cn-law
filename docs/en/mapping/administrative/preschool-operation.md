@@ -2,7 +2,7 @@
 
 The [Preschool Education Law of the People's Republic of China](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_f87d2d6e02044a51a8298ef377cbe81b.html) (`cn_04_080`) was adopted on 2024-11-08 and took effect on 2025-06-01. The [list of laws in force as of 2026-08-28](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html) records the 2024 enactment. The 7 articles below matched the fixed mirror paragraph by paragraph on the market regulator's website.
 
-Module and namespace [`CnLaw.Semantics.Administrative.Preschool.Operation`](../../../../CnLaw/Semantics/Administrative/Preschool/Operation.lean). Only the selected conditions are covered.
+Module and namespace `CnLaw.Semantics.Administrative.Preschool.Operation`. [Source](../../../../CnLaw/Semantics/Administrative/Preschool/Operation.lean). Only the selected conditions are covered.
 
 | Provision | Facts that change the result | Proofs |
 | --- | --- | --- |
