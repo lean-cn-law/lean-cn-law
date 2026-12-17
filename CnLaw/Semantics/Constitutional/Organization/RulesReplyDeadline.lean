@@ -24,17 +24,23 @@ private theorem ofBool_decide_established_iff (p : Prop) [Decidable p] :
     FactStatus.ofBool (decide p) = .established ↔ p := by
   by_cases h : p <;> simp [FactStatus.ofBool, h]
 
-/-- 第三十二条办理与答复的共同事实输入。`elapsedMonths` 自交办之日起计算的
-完整月数，用于整数期限比较；“提出意见”与“交办”分别核定。 -/
+/-- 第三十二条办理与答复的事实输入。`elapsedMonths` 自首次交办之日起计算的
+完整月数，用于首次答复的整数期限比较；`secondElapsedMonths` 自第二次交办之日起
+独立计算，用于再答复期限候选，不复用首次经过月数。“提出意见”与“交办”分别核定。 -/
 @[legal_model] structure ReplyFacts where
   elapsedMonths : Nat
   replied : FactStatus
   dissatisfied : FactStatus
   representativeOpinion : FactStatus
   handedOver : FactStatus
+  /-- 第二次交办后的独立经过完整月数；未涉及再办理时保留默认值。 -/
+  secondElapsedMonths : Nat := 0
+  /-- 第二次答复的到达状态；未涉及再办理时保留默认未定。 -/
+  secondReplied : FactStatus := .undetermined
 
-/-- 第三十二条前句：三个月内为通常期限，至迟不超过六个月为上限。
-`replied` 未定时保留未定；已答复时按完整月数比较，逾期则否定。 -/
+/-- 第三十二条前句的三值期限状态：`established` 表示已完成按期答复；
+`negated` 表示期限届满仍未答复（逾期）；`undetermined` 表示尚未答复但仍在期限内，
+或答复状态不明。 -/
 @[legal_model] structure FirstReplyResult where
   withinNormal : FactStatus
   withinOuterCap : FactStatus
@@ -43,12 +49,12 @@ private theorem ofBool_decide_established_iff (p : Prop) [Decidable p] :
   withinNormal :=
     match f.replied with
     | .established => .ofBool (decide (f.elapsedMonths ≤ 3))
-    | .negated => .negated
+    | .negated => if f.elapsedMonths ≤ 3 then .undetermined else .negated
     | .undetermined => .undetermined
   withinOuterCap :=
     match f.replied with
     | .established => .ofBool (decide (f.elapsedMonths ≤ 6))
-    | .negated => .negated
+    | .negated => if f.elapsedMonths ≤ 6 then .undetermined else .negated
     | .undetermined => .undetermined
 
 /-- 第三十二条完整原文（仅一款，前句规定首次答复期限，后句规定再办理答复义务）。 -/
@@ -59,9 +65,9 @@ private theorem ofBool_decide_established_iff (p : Prop) [Decidable p] :
 @[legal_model] def firstReplyModel : LegalModel (ReplyFacts → FirstReplyResult) :=
   ⟨{ source := article32p1
      methods := [.literal]
-     conclusion := "首次答复以交办之日起三个月为通常期限，至迟不超过六个月；模型同时输出通常期限与至迟上限两个状态，六个月为绝对上限，超过六个月即不符合期限要求。"
-     scopeNote := "不判断三至六个月之间超出通常期限是否需要说明正当理由，也不将月数换算为固定天数；实际起算日、答复日及在途时间另行核定。"
-     assumptions := ["以完整日历月计数；六个月为至迟上限。"]
+     conclusion := "首次答复以交办之日起三个月为通常期限，至迟不超过六个月；模型同时输出通常期限与至迟上限两个三值状态：已完成按期答复为成立，期限届满仍未答复为否定，尚未答复但仍在期限内保留未定；六个月为绝对上限。"
+     scopeNote := "不判断三至六个月之间超出通常期限是否需要说明正当理由，也不将月数换算为固定天数；实际起算日、答复日及在途时间另行核定。`elapsedMonths` 按完整月数向下取整：如“三个月零一天”记为三个月，仍落在通常期限内，是否严格逾期由外部按实际日期核定。"
+     assumptions := ["以完整日历月计数，向下取整；六个月为至迟上限。", "未答复但仍在时限内时输出未定，不等同于逾期否定。"]
      externalFacts := ["交办之日、实际答复日、是否已答复以及是否存在正当延期理由。"] },
    firstReplyRules⟩
 
@@ -82,7 +88,7 @@ theorem firstReply_outerCap_iff (f : ReplyFacts) :
   cases hr : f.replied <;> simp [ofBool_decide_established_iff]
 
 /-- 防误报；不作为缺陷入库；待法学复核。核验零点、三个月、四个月、六个月、七个月与
-未答复分支的边界行为。 -/
+未答复分支的边界行为：未答复但仍在期限内保留未定，期限届满后才否定。 -/
 theorem firstReply_boundaries :
     let base : ReplyFacts :=
       { elapsedMonths := 0, replied := .established, dissatisfied := .negated
@@ -92,7 +98,16 @@ theorem firstReply_boundaries :
     (firstReplyModel.expected { base with elapsedMonths := 6 }).withinOuterCap = .established ∧
     (firstReplyModel.expected { base with elapsedMonths := 7 }).withinOuterCap = .negated ∧
     (firstReplyModel.expected { base with replied := .undetermined }).withinNormal = .undetermined ∧
-    (firstReplyModel.expected { base with replied := .negated }).withinOuterCap = .negated := by
+    (firstReplyModel.expected { base with elapsedMonths := 1, replied := .negated }).withinNormal =
+      .undetermined ∧
+    (firstReplyModel.expected { base with elapsedMonths := 1, replied := .negated }).withinOuterCap =
+      .undetermined ∧
+    (firstReplyModel.expected { base with elapsedMonths := 4, replied := .negated }).withinNormal =
+      .negated ∧
+    (firstReplyModel.expected { base with elapsedMonths := 4, replied := .negated }).withinOuterCap =
+      .undetermined ∧
+    (firstReplyModel.expected { base with elapsedMonths := 7, replied := .negated }).withinOuterCap =
+      .negated := by
   decide
 
 /-! ## 第三十二条后句：再作研究办理并答复的义务 -/
@@ -121,7 +136,8 @@ theorem secondReplyDuty_iff (f : ReplyFacts) :
 /-! ## 再次答复期限：并列候选解释，均未核验且不入现行规则集 -/
 
 /-- 后句再答复期限的候选解释。`some n` 表示类推适用 n 个月期限；
-`none` 表示后句仅设定答复义务、不设明定期限。两者均标 `unverified`。 -/
+`none` 表示后句仅设定答复义务、不设明定期限。两者均标 `unverified`。
+适用域限定为再办理答复义务成立的场景，期限比较使用第二次交办的独立经过月数。 -/
 @[legal_auxiliary "第二次交办答复期限缺位的未核验候选解释"]
 def secondReplyCandidate (deadline : Option Nat) : Interpretation.Candidate ReplyFacts where
   id := match deadline with
@@ -134,51 +150,62 @@ def secondReplyCandidate (deadline : Option Nat) : Interpretation.Candidate Repl
   basis := {
     kind := .statutoryText
     sourceTitle := "《全国人民代表大会议事规则》第三十二条"
-    scopeNote := "比较再次答复是否类推适用首次答复期限；条文后句未明文规定期限。" }
+    scopeNote := "比较再次答复是否类推适用首次答复期限；条文后句未明文规定期限。再次答复自第二次交办独立起算，经过月数单独核定，不复用首次答复的经过月数。" }
   status := .unverified
-  applies := fun (_ : ReplyFacts) => True
+  applies := fun (f : ReplyFacts) => secondReplyDutyModel.expected f = .established
   holds := fun (f : ReplyFacts) => match deadline with
-    | some n => f.replied = .established ∧ f.elapsedMonths ≤ n
-    | none => f.replied = .established
+    | some n => f.secondReplied = .established ∧ f.secondElapsedMonths ≤ n
+    | none => f.secondReplied = .established
 
 /-- 防误报；不作为缺陷入库；待法学复核。类推六个月与不设明定期限两个候选均未核验，
-并在已答复但超过六个月时产生分歧；本定理不以任一候选为现行规则。 -/
+并在再办理义务成立、第二次答复已经发生但超过六个月时产生分歧；本定理不以任一候选
+为现行规则，分歧的适用域与判定均直接引用候选自身的 `applies` 与 `holds`。 -/
 theorem secondReply_candidates_unverified_and_disagree :
     (secondReplyCandidate (some 6)).isCurrent = false ∧
     (secondReplyCandidate none).isCurrent = false ∧
     secondReplyDutyModel.expected
       ({ elapsedMonths := 7, replied := .established, dissatisfied := .established
-         representativeOpinion := .established, handedOver := .established } : ReplyFacts) =
+         representativeOpinion := .established, handedOver := .established,
+         secondElapsedMonths := 7, secondReplied := .established } : ReplyFacts) =
       .established ∧
-    Interpretation.DisagreeOn (fun (_ : ReplyFacts) => True)
-      (fun (f : ReplyFacts) => f.replied = .established ∧ f.elapsedMonths ≤ 6)
-      (fun (f : ReplyFacts) => f.replied = .established) := by
+    Interpretation.DisagreeOn (secondReplyCandidate (some 6)).applies
+      (secondReplyCandidate (some 6)).holds
+      (secondReplyCandidate none).holds := by
   refine ⟨rfl, rfl, ?_, ?_⟩
   · simp [secondReplyDutyModel, secondReplyDuty, FactStatus.and_eq_established_iff]
   · refine ⟨({ elapsedMonths := 7, replied := .established,
                dissatisfied := .established, representativeOpinion := .established,
-               handedOver := .established } : ReplyFacts),
-      trivial, Or.inr ⟨rfl, ?_⟩⟩
-    intro h
-    have : 7 ≤ 6 := h.2
-    exact absurd this (by decide)
+               handedOver := .established, secondElapsedMonths := 7,
+               secondReplied := .established } : ReplyFacts), ?_, Or.inr ⟨?_, ?_⟩⟩
+    · simp [secondReplyCandidate, secondReplyDutyModel, secondReplyDuty,
+        FactStatus.and_eq_established_iff]
+    · exact rfl
+    · intro h
+      have : 7 ≤ 6 := h.2
+      exact absurd this (by decide)
 
-/-- 防误报；不作为缺陷入库；待法学复核。类推三个月与六个月两个候选在四个月时也有分歧。 -/
+/-- 防误报；不作为缺陷入库；待法学复核。类推三个月与六个月两个候选在再办理义务成立、
+第二次答复于第 4 个月到达时产生分歧，分歧同样直接引用候选自身的 `applies` 与 `holds`。 -/
 theorem secondReply_analogy_periods_diverge :
     secondReplyDutyModel.expected
       ({ elapsedMonths := 4, replied := .established,
          dissatisfied := .established, representativeOpinion := .established,
-         handedOver := .established } : ReplyFacts) = .established ∧
-    Interpretation.DisagreeOn (fun (_ : ReplyFacts) => True)
-      (fun (f : ReplyFacts) => f.replied = .established ∧ f.elapsedMonths ≤ 3)
-      (fun (f : ReplyFacts) => f.replied = .established ∧ f.elapsedMonths ≤ 6) := by
+         handedOver := .established, secondElapsedMonths := 4,
+         secondReplied := .established } : ReplyFacts) = .established ∧
+    Interpretation.DisagreeOn (secondReplyCandidate (some 3)).applies
+      (secondReplyCandidate (some 3)).holds
+      (secondReplyCandidate (some 6)).holds := by
   constructor
   · simp [secondReplyDutyModel, secondReplyDuty, FactStatus.and_eq_established_iff]
   · refine ⟨({ elapsedMonths := 4, replied := .established,
                dissatisfied := .established, representativeOpinion := .established,
-               handedOver := .established } : ReplyFacts), trivial, Or.inr ⟨?_, ?_⟩⟩
+               handedOver := .established, secondElapsedMonths := 4,
+               secondReplied := .established } : ReplyFacts), ?_, Or.inr ⟨?_, ?_⟩⟩
+    · simp [secondReplyCandidate, secondReplyDutyModel, secondReplyDuty,
+        FactStatus.and_eq_established_iff]
     · exact ⟨rfl, by decide⟩
     · intro h
-      exact absurd h.2 (by decide)
+      have : 4 ≤ 3 := h.2
+      exact absurd this (by decide)
 
 end CnLaw.Semantics.RulesReplyDeadline
