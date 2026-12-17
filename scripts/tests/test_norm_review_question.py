@@ -113,8 +113,17 @@ class NormReviewQuestionTests(unittest.TestCase):
         from tempfile import TemporaryDirectory
         current = review_impact.snapshot(self.data, "a" * 40)
         rid = self.packet["id"]
-        absent = dict(current, head="b" * 40, questions={
-            key: row for key, row in current["questions"].items() if key != rid})
+        # A stale card is withheld without a manual withdrawal or a ledger edit.
+        card = review.ROOT / self.card
+        read = review.read
+        stale = json.loads(read(card))
+        stale["modelDigest"] = "0" * 64
+        with patch.object(review, "read", lambda p: json.dumps(stale) if p == card else read(p)):
+            absent = review_impact.snapshot(review.collect(), "b" * 40)
+        self.assertEqual(review_impact.compare(current, absent)["affected"],
+                         {rid: {"material": ["removed"], "paths": []}})
+        self.assertEqual(review_impact.compare(absent, current)["affected"],
+                         {rid: {"material": ["added"], "paths": []}})
         packets = list(review_exchange.packets(self.data))
         for before, after in ((current, current), (current, absent)):
             _, batch = review_queue.build_bundle(before, after, None, packets)
