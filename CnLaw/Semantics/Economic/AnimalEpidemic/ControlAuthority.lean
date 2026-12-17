@@ -139,7 +139,7 @@ theorem major_route (o p n r : FactStatus) :
 @[legal_model] def earlyDecision :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_05_027", "2021-05-01"⟩ 32 "3"
-        "动物疫情由县级以上人民政府农业农村主管部门认定；其中重大动物疫情由省、自治区、直辖市人民政府农业农村主管部门认定，必要时报国务院农业农村主管部门认定。"
+        "在重大动物疫情报告期间，必要时，所在地县级以上地方人民政府可以作出封锁决定并采取扑杀、销毁等措施。"
      methods := [.literal]
      conclusion := "报告期间与必要性同时具备时，所在地县级以上地方政府可以决定封锁。"
      scopeNote := "只判断本款授权，县级本身在内。授权不代表实际作出决定。"
