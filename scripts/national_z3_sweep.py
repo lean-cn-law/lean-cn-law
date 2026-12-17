@@ -782,9 +782,15 @@ STRICT_LOW_AMOUNT_RE = re.compile(
 )
 # An implicit floor must immediately continue this fine. Across a semicolon
 # require an explicit fine subject, not an income condition for another sanction.
+_FINE_SUBJECT = r"罚[款金](?:的?(?:数额|金额|总额|额))?"
+_FINE_CONTINUATION = r"^[，,]?(?:但是?|并?且)?"
+# Anchor the modal wording to the current fine or an explicit return to
+# the unit. A later personal penalty may repeat “罚款应当” after a comma.
 UNMODELED_MINIMUM_AMOUNT_RE = re.compile(
-    rf"(?:^[，,]?(?:但是?)?|罚[款金](?:的?(?:数额|金额|总额|额))?)"
-    rf"(?:最低|至少)?{_MINIMUM}(?:人民币)?{AMT_RE}"
+    rf"(?:(?:{_FINE_CONTINUATION}|{_FINE_SUBJECT})(?:最低|至少)?"
+    rf"|(?:{_FINE_CONTINUATION}(?:{_FINE_SUBJECT})?|^[；;](?:但是?)?其?{_FINE_SUBJECT}"
+    rf"|(?:单位|公司|企业)(?:的|应缴)?{_FINE_SUBJECT})(?:最低|至少)?应当)"
+    rf"{_MINIMUM}(?:人民币)?{AMT_RE}"
 )
 
 

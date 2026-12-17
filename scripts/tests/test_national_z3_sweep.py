@@ -354,6 +354,37 @@ class Z3SolverEngineTests(unittest.TestCase):
                     self.assertEqual(findings[0]["mode"], "severity_prop_vs_fixed")
                     self.assertEqual(findings[0]["z3"]["witness_x_fen"], 100)
 
+    def test_class_a_conjoined_and_modal_minimum_stays_with_its_fine(self) -> None:
+        from admin_regs_z3_sweep import scan_admin_class_a_sentence
+
+        base = "对单位处十万元以下罚款；情节严重的，处违法所得一倍以下罚款"
+        for scan in (z3s.scan_class_a_sentence, scan_admin_class_a_sentence):
+            for tail in (
+                "，且不得低于十万元。",
+                "，罚款应当不低于十万元。",
+                ",并且不能少于人民币十万元。",
+                "，并且应当不低于十万元。",
+                "；罚款数额应当不少于十万元。",
+                "，但对主管人员处以警告不影响该单位应缴罚款应当不低于十万元。",
+            ):
+                with self.subTest(scan=scan.__name__, tail=tail):
+                    self.assertEqual(scan(base + tail), ([], 0, 0))
+            for tail in (
+                "，且违法所得不得低于十万元的，吊销许可证。",
+                "；对主要负责人予以罚款，罚款应当不低于十万元。",
+                "；且不得低于十万元。",
+                "；对主管人员予以警告，并处罚款，罚款应当不低于十万元。",
+                "；对直接负责的主管人员给予罚款，罚款应当不低于五千元。",
+                "；对责任人处以罚款，罚款应当不低于五千元。",
+                "；个人罚款应当不低于十万元。",
+                "；对主管人员处警告和罚款，罚款应当不低于五千元。",
+            ):
+                with self.subTest(scan=scan.__name__, tail=tail):
+                    findings, monotone, clamped = scan(base + tail)
+                    self.assertEqual((len(findings), monotone, clamped), (1, 0, 0))
+                    self.assertEqual(findings[0]["mode"], "severity_prop_vs_fixed")
+                    self.assertEqual(findings[0]["z3"]["witness_x_fen"], 100)
+
     def test_class_a_cross_actor_minimum_does_not_mask_unit_severity_inversion(self) -> None:
         from admin_regs_z3_sweep import scan_admin_class_a_sentence
 
