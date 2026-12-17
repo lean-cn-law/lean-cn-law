@@ -78,6 +78,7 @@ theorem firstReply_normal_iff (f : ReplyFacts) :
   unfold firstReplyModel firstReplyRules
   dsimp only
   cases hr : f.replied <;> simp [ofBool_decide_established_iff]
+  split <;> simp
 
 /-- 防误报；不作为缺陷入库；待法学复核。已答复时，六个月至迟上限在完整月数范围内恰好成立。 -/
 theorem firstReply_outerCap_iff (f : ReplyFacts) :
@@ -86,6 +87,7 @@ theorem firstReply_outerCap_iff (f : ReplyFacts) :
   unfold firstReplyModel firstReplyRules
   dsimp only
   cases hr : f.replied <;> simp [ofBool_decide_established_iff]
+  split <;> simp
 
 /-- 防误报；不作为缺陷入库；待法学复核。核验零点、三个月、四个月、六个月、七个月与
 未答复分支的边界行为：未答复但仍在期限内保留未定，期限届满后才否定。 -/
