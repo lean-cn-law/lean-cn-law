@@ -202,15 +202,13 @@ def semantic_records(root, edition):
     return sorted(result, key=lambda r: (ISSUE[r["dep"]], r["dep"], r["number"])), zlinks, events
 
 
-def questions(root, semantic, pairs, numeric, texts):
+def questions(ledger, semantic, pairs, numeric, texts):
     """Use the portal's live deduplication and preserve every source as evidence."""
-    from build_defect_ledger import build_ledger
-
     groups = [[], pairs, [], []]
     sources = {r["id"]: r for r in semantic + numeric + texts}
     if len(sources) != len(semantic + numeric + texts):
         raise ValueError("Duplicate scan ID")
-    for item in build_ledger(root, include_source_proofs=True)["items"]:
+    for item in ledger["items"]:
         ids = [s["id"] for s in item["source_ids"]]
         primary = item["primary_id"]
         if primary not in ids or item["review_bucket"] not in {"confirmed", "candidate_to_review"}:
@@ -331,7 +329,7 @@ def scan_inputs(root, edition):
     return scans
 
 
-def collect(root=ROOT):
+def collect(root=ROOT, *, ledger=None):
     skeleton = json.loads(read(root / "reports/national_300_skeleton_index.json"))
     edition = skeleton["pinned_mirror_commit"]
     pairs = pair_records(root, skeleton)
@@ -350,7 +348,10 @@ def collect(root=ROOT):
     static = [dict(id=x["id"], dep=x["department"], title=x["citation"], quote=x["words"],
                    headline=x["target_citation"], example=x["explanation"], kind=x["kind"], url=x["official_url"])
               for folder in ("national_310", "admin_regs") for x in rows(root / f"results/{folder}/faults.jsonl")]
-    groups = questions(root, semantic, pairs, z3, static)
+    if ledger is None:
+        from build_defect_ledger import build_ledger
+        ledger = build_ledger(root, include_source_proofs=True)
+    groups = questions(ledger, semantic, pairs, z3, static)
     records = [r for group in groups for r in group]
     for r in records:
         for part in [r, *r.get("other", [])]:
@@ -366,7 +367,7 @@ def collect(root=ROOT):
     return dict(groups=groups, pilot=sample(pairs), date=skeleton["as_of_date"], repo=REPO, edition=edition)
 
 
-def render(root, data, lang, pilot, portable=False):
+def render(root, data, lang, pilot, portable=False, *, verdicts=None):
     site = root / "site"
     en = lang == "en"
     name = "pilot.html" if pilot else "review.html"
@@ -391,6 +392,8 @@ def render(root, data, lang, pilot, portable=False):
         footer = re.sub(r'href="([^"]+)"', online, footer)
     payload = dict(data)
     payload["practice"] = pilot
+    if not pilot:
+        payload["verdicts"] = verdicts or {}
     center = "defects/index.html"
     payload["reviewCenter"] = ("https://lean-cn-law.com/" + ("en/" if en else "") + center
                                if portable else center)
@@ -398,6 +401,11 @@ def render(root, data, lang, pilot, portable=False):
     raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     styles, scripts = "", ""
     for sheet, script in (("style", "app"), ("review", "review")):
+        if script == "review" and not pilot:
+            if portable:
+                scripts += "<script>" + read(site / "assets/practice.js") + "</script>\n"
+            else:
+                scripts += f'<script src="{prefix}assets/practice.js"></script>\n'
         if portable:
             css = read(site / f"assets/{sheet}.css")
             for name in ("neuvillette-silhouette-light.png", "neuvillette-silhouette-dark.png"):
@@ -430,26 +438,34 @@ def render(root, data, lang, pilot, portable=False):
 """
 
 
-def render_outputs(root=ROOT, destination=None):
-    """Yield the four pages and, for the live site, their shared revision last."""
-    data = collect(root)
+def render_outputs(root=ROOT, destination=None, *, cross_source=None):
+    """Yield all review pages and, for the live site, their shared revision last."""
+    import build_cross_review
+    from build_defect_ledger import build_ledger
+    from practice_portal import matched_verdicts, read_verdicts
+
+    ledger = build_ledger(root, include_source_proofs=True)
+    data = collect(root, ledger=ledger)
+    yield from build_cross_review.render_outputs(root, data, destination, cross_source)
+    # Keep evidence outside the review fingerprint and the blind pilot.
+    verdicts = matched_verdicts(ledger, read_verdicts(root))
     data["revision"] = digest(canonical(data))
     for lang in ("zh", "en"):
         directory = (destination or root / "site") / ("en" if lang == "en" else "")
         for pilot in (False, True):
-            page = render(root, data, lang, pilot, portable=destination is not None)
+            page = render(root, data, lang, pilot, portable=destination is not None, verdicts=verdicts)
             yield directory / ("pilot.html" if pilot else "review.html"), page
     if destination is None:
         yield root / "site/review-version.json", canonical(data["revision"]) + "\n"
 
 
-def build(root=ROOT, destination=None, check=False):
+def build(root=ROOT, destination=None, check=False, *, cross_source=None):
     from generation.site_output import write_if_changed
     from sync_registry import reuse_theorem_scans
 
     # The community website and portable exports run this entry point directly.
     with reuse_theorem_scans():
-        for path, content in render_outputs(root, destination):
+        for path, content in render_outputs(root, destination, cross_source=cross_source):
             if not check:
                 write_if_changed(path, content)
 
@@ -457,4 +473,10 @@ def build(root=ROOT, destination=None, check=False):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--portable", type=Path, help="Write self-contained pages outside the site")
-    build(destination=cli.parse_args().portable)
+    cli.add_argument("--cross-source", help="Portable cross-review replay source as OWNER/REPO@COMMIT")
+    cli.add_argument("--check", action="store_true", help="Validate without writing pages")
+    args = cli.parse_args()
+    try:
+        build(destination=args.portable, check=args.check, cross_source=args.cross_source)
+    except ValueError as exc:
+        cli.error(str(exc))

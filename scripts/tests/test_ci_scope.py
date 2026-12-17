@@ -1,6 +1,8 @@
 """Exercise the documentation exception on actual merge trees and check workflow routing."""
 
 from pathlib import Path
+import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -16,7 +18,9 @@ class ScopeTests(unittest.TestCase):
     def test_documentation_boundary(self):
         for path in ("README.md", "README_EN.md", "CONTRIBUTING.md", "CONTRIBUTING_EN.md",
                      "docs/developer-guide.md", "docs/en/maintainer-playbook.md",
-                     "docs/topics/中文 标题.md", "site/docs/contributing.html", "site/en/docs/roadmap.html"):
+                     "docs/topics/中文 标题.md", "site/docs/contributing.html", "site/en/docs/roadmap.html",
+                     ".agents/skills/README.md", ".agents/skills/lean-cn-law-pr-review/SKILL.md",
+                     ".agents/skills/lean-cn-law-pr-review/tracks/semantics.md"):
             self.assertTrue(ci_scope.is_document(path), path)
         for path in (
             "CnLaw.lean", "CnLawNational/X.lean", "docs/Model.lean", "scripts/tool.py", "corpus/act.md",
@@ -25,6 +29,9 @@ class ScopeTests(unittest.TestCase):
             "docs/review/links/event.jsonl", "docs/mapping/tax.md", "docs/en/mapping/administrative/fine-bands.md",
             "docs/en/guiding-case-calibration.md", "docs/legal-mapping.md", "site/assets/defects_ledger.json",
             "site/docs/dashboard.html", "site/assets/review.js", "site/en/research/phase-2.html",
+            ".agents/skills/helper.py", ".agents/skills/lean-cn-law-start/run.sh",
+            ".agents/skills/lean-cn-law-start/config.json", ".agents/skills/foo/.md",
+            ".agents/skills/../AGENTS.md", ".agents/other.md",
             "/docs/x.md", "docs/../a.md", "docs//a.md", "docs/x\n.md", "docs/\\x.md", "README.md ",
         ):
             self.assertFalse(ci_scope.is_document(path), path)
@@ -70,6 +77,120 @@ class ScopeTests(unittest.TestCase):
             merge()
             self.assertFalse(ci_scope.docs_only("pull_request", root))
 
+    def test_skills_markdown_fast_ci_and_fail_closed_boundaries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args):
+                return subprocess.check_output([
+                    "git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                    "-c", "commit.gpgsign=false", *args,
+                ], cwd=root, text=True).strip()
+
+            git("init", "-q")
+            for rel, content in (
+                (".agents/skills/lean-cn-law-pr-review/SKILL.md", "base skill\n"),
+                (".agents/skills/lean-cn-law-pr-review/ref.md", "base ref\n"),
+                ("scripts/tool.py", "print(1)\n"),
+                ("scripts/verification/ci_scope.py", "# classifier\n"),
+                ("Model.lean", "theorem t : True := trivial\n"),
+                (".github/workflows/ci.yml", "name: ci\n"),
+            ):
+                p = root / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(content, encoding="utf-8")
+            git("add", "--", ".")
+            git("commit", "-qm", "base")
+            base = git("rev-parse", "HEAD")
+
+            def merge_from_index():
+                tree = git("write-tree")
+                topic = git("commit-tree", tree, "-p", base, "-m", "topic")
+                git("update-ref", "HEAD", git("commit-tree", tree, "-p", base, "-p", topic, "-m", "merge"))
+
+            def reset_to_base():
+                git("read-tree", "--reset", "-u", base)
+                git("update-ref", "HEAD", base)
+
+            # 1. Modify main SKILL.md -> fast
+            (root / ".agents/skills/lean-cn-law-pr-review/SKILL.md").write_text("updated\n", encoding="utf-8")
+            git("add", "--", ".agents/skills/lean-cn-law-pr-review/SKILL.md")
+            merge_from_index()
+            self.assertTrue(ci_scope.docs_only("pull_request", root))
+            # 10. Non-PR events -> full
+            for event in ("push", "workflow_dispatch", None):
+                self.assertFalse(ci_scope.docs_only(event, root))
+
+            # 2. Add tracks/*.md -> fast
+            reset_to_base()
+            track = root / ".agents/skills/lean-cn-law-pr-review/tracks/semantics.md"
+            track.parent.mkdir(parents=True, exist_ok=True)
+            track.write_text("# track\n", encoding="utf-8")
+            git("add", "--", ".agents/skills/lean-cn-law-pr-review/tracks/semantics.md")
+            merge_from_index()
+            self.assertTrue(ci_scope.docs_only("pull_request", root))
+
+            # 3. Delete ordinary reference Markdown -> fast
+            reset_to_base()
+            git("rm", "-q", ".agents/skills/lean-cn-law-pr-review/ref.md")
+            merge_from_index()
+            self.assertTrue(ci_scope.docs_only("pull_request", root))
+
+            # 4, 5, 6, 9. Mixed with Python, Lean, workflow, or classifier itself -> full
+            for extra_path, extra_text in (
+                ("scripts/tool.py", "print(2)\n"),
+                ("Model.lean", "theorem t2 : True := trivial\n"),
+                (".github/workflows/ci.yml", "name: ci2\n"),
+                ("scripts/verification/ci_scope.py", "# changed\n"),
+            ):
+                reset_to_base()
+                (root / ".agents/skills/lean-cn-law-pr-review/SKILL.md").write_text("mixed\n", encoding="utf-8")
+                (root / extra_path).write_text(extra_text, encoding="utf-8")
+                git("add", "--", ".agents/skills/lean-cn-law-pr-review/SKILL.md", extra_path)
+                merge_from_index()
+                self.assertFalse(ci_scope.docs_only("pull_request", root), extra_path)
+
+            # 7. Non-Markdown renamed to Skill Markdown -> full
+            reset_to_base()
+            git("mv", "scripts/tool.py", ".agents/skills/lean-cn-law-pr-review/moved.md")
+            merge_from_index()
+            self.assertFalse(ci_scope.docs_only("pull_request", root))
+
+            # 8a. Executable bit on Skill Markdown -> full
+            reset_to_base()
+            git("update-index", "--chmod=+x", ".agents/skills/lean-cn-law-pr-review/SKILL.md")
+            merge_from_index()
+            self.assertFalse(ci_scope.docs_only("pull_request", root))
+
+            # 8b. Symlink under .agents/skills/ -> full
+            with patch.object(
+                ci_scope.subprocess,
+                "check_output",
+                side_effect=[b"parent", b":000000 120000 0000000 1234567 A\0.agents/skills/link.md\0"],
+            ):
+                self.assertFalse(ci_scope.docs_only("pull_request"))
+
+    def test_lightweight_paths_require_ordinary_edits_and_no_other_inputs(self):
+        def classified(*changes):
+            records = b"".join(f":{mode} 123abcd 456def0 {op}\0{path}\0".encode()
+                               for path, mode, op in changes)
+            with patch.object(ci_scope.subprocess, "check_output", side_effect=[b"parent", records]):
+                return ci_scope.docs_only("pull_request")
+
+        edits = [(path, "100644 100644", "M") for path in (
+            "site/assets/wechat-group-qr.png", "site/wechat/uplocal/qrcode.png",
+            ".github/CODEOWNERS", "scripts/tests/test_triage_and_rsi.py",
+        )]
+        self.assertTrue(classified(*edits))
+        for path in ci_scope.PRESENTATION_FILES:
+            self.assertTrue(classified((path, "100644 100644", "M")))
+            for mode, op in (("100644 000000", "D"), ("000000 100644", "A"),
+                             ("100644 100755", "M"), ("100644 120000", "T")):
+                self.assertFalse(classified((path, mode, op)))
+        for path in ("site/assets/review.js", "scripts/verification/ci_scope.py", "Model.lean",
+                     "scripts/tests/test_ci_scope.py", "corpus/a.png", ".github/workflows/ci.yml"):
+            self.assertFalse(classified(*edits, (path, "100644 100644", "M")), path)
+
     def test_uncertain_diffs_require_full_verification(self):
         for data in (b"broken", b"\xff\0", b":000000 120000 0000000 1234567 A\0docs/link.md\0"):
             with patch.object(ci_scope.subprocess, "check_output", side_effect=[b"parent", data]):
@@ -83,6 +204,7 @@ class WorkflowTests(unittest.TestCase):
         workflows = ROOT / ".github/workflows"
         ci = (workflows / "ci.yml").read_text()
         self.assertIn("format('pr-{0}', github.event.pull_request.number)", ci)
+        self.assertIn("format('push-{0}', github.ref)", ci)
         self.assertIn("format('run-{0}', github.run_id)", ci)
         self.assertIn("cancel-in-progress: ${{ github.event_name == 'pull_request' }}", ci)
         wall = (workflows / "contributors.yml").read_text()
@@ -95,20 +217,89 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("ref: main", wall)
         self.assertIn("python3 scripts/sync_contributors.py --check", wall)
 
-    def test_scope_is_shared_and_only_lean_steps_are_omitted(self):
+    def test_background_work_does_not_replace_checks_or_drop_push_intervals(self):
+        workflows = ROOT / ".github/workflows"
+        inventory = (workflows / "semantics-inventory.yml").read_text()
+        self.assertIn("schedule:", inventory)
+        self.assertIn("workflow_dispatch:", inventory)
+        self.assertNotIn("pull_request:", inventory)
+        self.assertIn("check_semantics_conformance.py --inventory", inventory)
+        self.assertIn("GITHUB_STEP_SUMMARY", inventory)
+        self.assertNotIn("continue-on-error", inventory)
+        followup = (workflows / "review-evidence-followup.yml").read_text()
+        self.assertIn("group: review-followup-main", followup)
+        self.assertIn("queue: max", followup)
+        self.assertNotIn("cancel-in-progress: true", followup)
+        self.assertFalse((workflows / "stop-closed-pr.yml").exists())
+
+    def test_inactive_prs_do_not_claim_required_check_names_or_start_label_workers(self):
+        workflows = ROOT / ".github/workflows"
+        ci = (workflows / "ci.yml").read_text()
+        self.assertIn("types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, closed]", ci)
+        guard = ("github.event_name == 'pull_request' && "
+                 "(github.event.pull_request.draft == true || github.event.action == 'closed')")
+        self.assertIn("${{ " + guard + "\n      && format('Inactive PR #{0}', github.event.number)", ci)
+        for name in ("verify", "verify-national"):
+            header = ci.split("\n  " + name + ":\n")[1].split("    runs-on:")[0]
+            self.assertIn("if: ${{ !(" + guard + ") }}", header)
+            self.assertIn("name: ${{ " + guard + " && 'inactive-" + name + "' || '" + name + "' }}", header)
+        labels = (workflows / "triage-and-label.yml").read_text()
+        self.assertIn("!startsWith(github.event.workflow_run.display_title, 'Inactive PR #')", labels)
+        self.assertIn("github.event_name != 'workflow_run' ||", labels)
+
+    def test_lake_cache_writes_only_on_main_after_verification(self):
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text()
+        saves = [step for step in workflow.split("      - name:") if "actions/cache/save@" in step]
+        self.assertEqual(len(saves), 2)
+        for step in saves:
+            self.assertIn("github.event_name == 'push'", step)
+            self.assertIn("github.ref == 'refs/heads/main'", step)
+            self.assertIn("outputs.cache-hit != 'true'", step)
+            self.assertIn("outputs.cache-primary-key", step)
+        for step in workflow.split("      - name:"):
+            if "path: .lake/build" in step:
+                self.assertNotIn("actions/cache@", step)
+
+    def test_both_required_checks_classify_before_running_pr_code(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
         self.assertIn("git show HEAD^1:scripts/verification/ci_scope.py", workflow)
-        self.assertEqual(workflow.count("    needs: scope\n"), 4)
-        core = workflow.split("\n  verify-core:\n")[1].split("\n  verify-regressions:\n")[0]
+        self.assertEqual(workflow.count("git show HEAD^1:scripts/verification/ci_scope.py"), 2)
+        self.assertNotIn("needs: scope", workflow)
+        core = workflow.split("\n  verify:\n")[1].split("\n  verify-national:\n")[0]
         national = workflow.split("\n  verify-national:\n")[1].split("\n  report-sync-results:\n")[0]
         for stage in ("topic --ci", "regenerate", "checks --ci"):
             step = next(s for s in core.split("      - name:") if f"--stage {stage}" in s)
-            self.assertNotIn("needs.scope.outputs.docs_only", step)
-        self.assertIn("scripts/tests/test_site_build.py", core)
-        for job in ("verify-regressions", "verify-advisory"):
-            header = workflow.split(f"\n  {job}:\n")[1].split("    runs-on:")[0]
-            self.assertIn("needs.scope.outputs.docs_only != 'true'", header)
+            self.assertNotIn("steps.changes.outputs.docs_only", step)
+        doc_reg_step = next(
+            s for s in core.split("      - name:")
+            if s.lstrip().startswith("Check documentation, site and governance regressions")
+        )
+        self.assertRegex(doc_reg_step, r"(?m)^        if:\s*steps\.changes\.outputs\.docs_only == 'true'\s*$")
+        run_match = re.search(r"(?m)^        run:\s*\|\s*\n((?:          .*\n?)+)", doc_reg_step)
+        self.assertIsNotNone(run_match, "Missing multiline run block in docs_only regression step")
+        raw_lines = [line.strip() for line in run_match.group(1).splitlines() if line.strip() and not line.strip().startswith("#")]
+        unfolded = re.sub(r"\\\n\s*", " ", "\n".join(raw_lines))
+        commands = [shlex.split(cmd, comments=True) for cmd in unfolded.splitlines() if cmd.strip()]
+        unittest_cmds = [cmd for cmd in commands if cmd[:3] == ["python3", "-m", "unittest"]]
+        self.assertEqual(len(unittest_cmds), 1, f"Expected one python3 -m unittest command, got: {commands}")
+        unittest_args = set(unittest_cmds[0][3:])
+        for required_test in (
+            "scripts/tests/test_ci_scope.py",
+            "scripts/tests/test_site_build.py",
+            "scripts/tests/test_repo_infra.py",
+            "scripts/tests/test_triage_and_rsi.py",
+            "scripts/tests/test_rsi_review_evidence.py",
+            "scripts/tests/test_contribution_brief.py",
+            "scripts/tests/test_human_readability.py",
+        ):
+            self.assertIn(required_test, unittest_args)
+        for lane, job in (("core", core), ("national", national)):
+            self.assertNotIn("needs:", job)
+            self.assertIn("fetch-depth: 2", job)
+            self.assertLess(job.index('python3 -I "$RUNNER_TEMP/ci_scope.py"'),
+                            job.index("python3 scripts/"))
+            self.assertIn(f"run_ci_workers.py {lane} ", job)
         for step in (core + national).split("      - name:"):
             if any(key in step for key in ("elan", "actions/cache", "lake_cache_key", "--stage core-proofs",
                                            "--stage departments", "--stage national", "check_semantics_conformance")):
-                self.assertIn("if: needs.scope.outputs.docs_only != 'true'", step)
+                self.assertIn("if: steps.changes.outputs.docs_only != 'true'", step)

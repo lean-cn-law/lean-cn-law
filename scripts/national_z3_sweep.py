@@ -784,13 +784,16 @@ STRICT_LOW_AMOUNT_RE = re.compile(
 # require an explicit fine subject, not an income condition for another sanction.
 _FINE_SUBJECT = r"罚[款金](?:的?(?:数额|金额|总额|额))?"
 _FINE_CONTINUATION = r"^[，,]?(?:但是?|并?且)?"
-# Anchor the modal wording to the current fine or an explicit return to
-# the unit. A later personal penalty may repeat “罚款应当” after a comma.
+# Allow one intervening condition ending in 的, without crossing a penalty.
+_FINE_CONDITION = r"^[，,][^，,；;。罚]+的[，,]"
+_FINE_QUALIFIER = r"(?:其|该|最低|所处以?的?|对其处以?的)?"
+# A later penalty can repeat “罚款不得” or “罚款应当” even for a role
+# outside _PERSONAL_ROLE. Both forms need the same subject boundary.
 UNMODELED_MINIMUM_AMOUNT_RE = re.compile(
-    rf"(?:(?:{_FINE_CONTINUATION}|{_FINE_SUBJECT})(?:最低|至少)?"
-    rf"|(?:{_FINE_CONTINUATION}(?:{_FINE_SUBJECT})?|^[；;](?:但是?)?其?{_FINE_SUBJECT}"
-    rf"|(?:单位|公司|企业)(?:的|应缴)?{_FINE_SUBJECT})(?:最低|至少)?应当)"
-    rf"{_MINIMUM}(?:人民币)?{AMT_RE}"
+    rf"(?:{_FINE_CONTINUATION}(?:{_FINE_QUALIFIER}{_FINE_SUBJECT})?"
+    rf"|(?:^[；;](?:但是?)?|{_FINE_CONDITION}){_FINE_QUALIFIER}{_FINE_SUBJECT}"
+    rf"|(?:单位|公司|企业)(?:的|应缴|所处以?的?|处以?的)?{_FINE_SUBJECT})"
+    rf"(?:最低|至少)?(?:应当)?{_MINIMUM}(?:人民币)?{AMT_RE}"
 )
 
 
