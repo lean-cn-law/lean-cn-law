@@ -1,6 +1,6 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization
-import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
+import CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 
 /-!
@@ -71,13 +71,14 @@ private theorem found {α : Type} (xs : List α) (f : α → FactStatus) :
 
 @[legal_model, legal_organization_use] def centralRefs : OrganizationReferences centralTerms :=
   ⟨fun
+    | .party => some (.organization Constitution.HistoricalCentralInstitutions.partyCentralCommittee)
     | .standing => some (.organization npcscOrgId)
     | .council => some (.organization stateCouncilOrgId)
     | .military => some (.organization centralMilitaryCommissionOrgId)
     | .supervision => some (.organization nationalSupervisionCommissionOrgId)
     | .court => some (.organization supremeCourtOrgId)
     | .procuratorate => some (.organization supremeProcuratorateOrgId)
-    | _ => none⟩
+    | .discipline => none⟩
 
 @[legal_model, legal_non_action] inductive Port where
   | airport | harbor | rail | other
@@ -714,5 +715,8 @@ example :
     reportersRefs.referent .department = some (.organizationType Constitution.StateCouncil.councilDepartmentType) ∧
     decisionMakerRefs.referent stateCouncilOrgId = some (.organization stateCouncilOrgId) ∧
     detainingRefs.referent publicSecurityType = some (.organizationType publicSecurityType) := by decide
+
+example : centralRefs.referent .party =
+    some (.organization Constitution.HistoricalCentralInstitutions.partyCentralCommittee) := by decide
 
 end CnLaw.Semantics.NationalFlag.Display
