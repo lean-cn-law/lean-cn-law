@@ -352,7 +352,7 @@ theorem liability_candidates_unverified_and_disagree :
   refine ⟨?_, ?_, ?_, ?_⟩
   · simp [liabilityCandidateBinding, liabilityCandidates, liabilityCandidate]
   · simp [liabilityCandidateBinding, liabilityCandidates, liabilityCandidate,
-      Candidate.isCurrent, CandidateStatus.inCurrentRuleSet]
+      Interpretation.Candidate.isCurrent, Interpretation.CandidateStatus.inCurrentRuleSet]
   · decide
   · refine ⟨({ hazardUnknown := .established, unauthorized := .established,
                activity := { production := true, storage := false, use := false,
