@@ -2,7 +2,7 @@
 
 [《中华人民共和国疫苗管理法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_dde03480953841a5912c864dc29003d0.html)于2019-06-29通过，2019-12-01施行。[现行有效法律目录](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html)截至2026-08-28仍列2019年通过版本。[2026-11-06修改十五部法律的决定](https://www.sh.msa.gov.cn/hsfg/content.jspx?cid=5FF7C5BF513041BEE0630B4F0AC65B5F)未涉及本法，检索至2026-12-17未检出后续修订或废止。本专题7条引文与固定镜像 `lexifina/china-law@8cfb75cf/法律/疫苗管理法` 逐字一致。
 
-法律编号、模块及定理命名空间依次为 `cn_04_069` · `CnLaw.Semantics.Administrative.VaccineAdministration.Vaccination` · `CnLaw.Semantics.VaccineAdministration.Vaccination`。
+法律编号 `cn_04_069`，模块 `CnLaw.Semantics.Administrative.VaccineAdministration.Vaccination`，定理命名空间 `CnLaw.Semantics.VaccineAdministration.Vaccination`。
 
 | 条款 | 哪些事实改变结果 | 证明 |
 | --- | --- | --- |

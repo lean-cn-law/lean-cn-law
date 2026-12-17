@@ -2,7 +2,7 @@
 
 The [Vaccine Administration Law of the People’s Republic of China](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_dde03480953841a5912c864dc29003d0.html) was adopted on 2019-06-29 and took effect on 2019-12-01. The [list of laws in force](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html) as of 2026-08-28 lists the 2019 enactment. The [decision amending fifteen laws on 2026-11-06](https://www.sh.msa.gov.cn/hsfg/content.jspx?cid=5FF7C5BF513041BEE0630B4F0AC65B5F) did not affect this law. Searches through 2026-12-17 found no later amendment or repeal. Quotations from the 7 articles match the pinned mirror `lexifina/china-law@8cfb75cf/法律/疫苗管理法` verbatim.
 
-Law identifier, module and theorem namespace respectively are `cn_04_069` · `CnLaw.Semantics.Administrative.VaccineAdministration.Vaccination` · `CnLaw.Semantics.VaccineAdministration.Vaccination`.
+Law identifier `cn_04_069`, module `CnLaw.Semantics.Administrative.VaccineAdministration.Vaccination`, theorem namespace `CnLaw.Semantics.VaccineAdministration.Vaccination`.
 
 | Article | Facts that change the result | Proof |
 | --- | --- | --- |
