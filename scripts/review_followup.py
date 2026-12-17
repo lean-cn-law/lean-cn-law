@@ -26,6 +26,7 @@ import time
 import build_review
 import review_impact
 import review_queue
+from sync_registry import IMPORT_AGGREGATES
 
 ROOT = Path(__file__).resolve().parents[1]
 FORMAT = "cnlaw.review-followup.v2"
@@ -54,6 +55,7 @@ PROTOCOL_FILES = (
     # Pin the synchronizer and its local import closure, including the lazy
     # semantic_coverage import. Check Git blobs before executing either side.
     "scripts/sync_registry.py", "scripts/law_departments.py",
+    "scripts/generation/__init__.py", "scripts/generation/import_hierarchy.py",
     "scripts/practice_portal.py",
     "scripts/topic_base.py", "scripts/semantic_coverage.py",
     "scripts/verification/__init__.py",
@@ -487,9 +489,11 @@ def prepare_endpoint(repo, sha, destination, timeout):
             destination, timeout, stage="registry_sync")
     dirty = git(destination, "diff", "--name-only", "-z").split(b"\0")
     changed = sorted(name.decode() for name in dirty if name)
-    if set(changed) - {"CnLaw.lean"} or git(destination, "ls-files", "--others", "--exclude-standard").strip():
+    if (set(changed) - ({"CnLaw.lean"} | IMPORT_AGGREGATES)
+            or git(destination, "ls-files", "--others", "--exclude-standard").strip()):
         raise ReplayError("unexpected_derived_file")
     derived_root = digest((destination / "CnLaw.lean").read_bytes())
+    derived_diff = git(destination, "diff", "--binary", "--", *changed) if changed else b""
     effective = file_hashes(destination, [p for p in paths if not unrelated(p)])
     external = external_inputs({p: (destination / p).read_text(encoding="utf-8")
                                 for p in paths if p.endswith(".lean")}, paths)
@@ -524,7 +528,7 @@ def prepare_endpoint(repo, sha, destination, timeout):
                 protocol=dict(files=protocol, digest=identity(protocol), toolchain=toolchain),
                 derived=dict(paths=changed, original_root_sha256=old_root,
                              root_sha256=derived_root,
-                             digest=digest(git(destination, "diff", "--binary", "--", "CnLaw.lean"))),
+                             digest=digest(derived_diff)),
                 inputs=dict(source_sha256=identity(raw_hashes), effective_sha256=identity(effective),
                             compile_sha256=identity(compile_hashes), compile=compile_hashes,
                             omitted_build_files=omitted, external=external),

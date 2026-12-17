@@ -2,7 +2,7 @@
 """Deterministic synchronization for CnLaw registries, AxiomAudit, sharded legal mappings, and STATUS snapshots.
 
 Eliminates manual merge-conflict hotspots on:
-  - CnLaw.lean (auto-generated sorted imports for all non-shard modules under CnLaw/)
+  - CnLaw.lean and directory registries (imports for non-shard CnLaw modules)
   - CnLaw/AxiomAudit.lean (auto-generated #print axioms manifest grouped by layer and department)
   - docs/legal-mapping.md & docs/en/legal-mapping.md (auto-assembled from docs/{,en/}mapping/ shards)
   - docs/STATUS.md & docs/en/STATUS.md (auto-generated live metrics table)
@@ -29,8 +29,9 @@ import re
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
+from generation import import_hierarchy
 import practice_portal
 from law_departments import DEPARTMENT_NAMES
 from topic_base import TopicBaseError, read_base_file as _git_show_optional
@@ -51,6 +52,13 @@ SHARD_PART_RE = re.compile(r"^Part\d{3}\.lean$")
 # Constitution = 宪法 [01] and Constitutional = 宪法相关法 [02] are distinct statutory departments),
 # plus Shared for cross-department primitives.
 SEMANTICS_DEPARTMENTS: tuple[str, ...] = tuple(sorted(DEPARTMENT_NAMES | {"Shared"}))
+
+# Boundaries are explicit: no new umbrella or merge hotspot for each tiny folder.
+IMPORT_GROUPS = frozenset({
+    ("CnLaw", layer) for layer in ("Examples", "Findings", "Generated", "Kernel", "Syntax")
+} | {("CnLaw", "Semantics", dept) for dept in SEMANTICS_DEPARTMENTS})
+IMPORT_AGGREGATES = frozenset("/".join((*parts, "All.lean")) for parts in IMPORT_GROUPS)
+
 
 MAPPING_DEPARTMENTS: tuple[tuple[str, str, str], ...] = (
     ("constitutional", "宪法与宪法相关法", "Constitutional & Constitution-Related Law"),
@@ -151,7 +159,12 @@ def discover_cnlaw_modules(root: Path = ROOT) -> list[str]:
     other: list[str] = []
 
     for path in sorted(cnlaw_dir.rglob("*.lean")):
-        if path == cnlaw_dir / "AxiomAudit.lean" or is_advisory_norm_module(path):
+        if (
+            path == cnlaw_dir / "AxiomAudit.lean"
+            or is_advisory_norm_module(path)
+            or import_hierarchy.is_directory_exports(path)
+            or (path.relative_to(root).as_posix() in IMPORT_AGGREGATES and import_hierarchy.is_owned(path))
+        ):
             continue
         if path.relative_to(cnlaw_dir).parts[0] == "Generated" and SHARD_PART_RE.match(path.name):
             continue
@@ -199,6 +212,44 @@ def render_cnlaw_root(root: Path = ROOT) -> str:
     return "\n".join(imports + footer) + "\n"
 
 
+
+def render_cnlaw_import_hierarchy(
+    root: Path = ROOT,
+    *,
+    group_directory: Callable[[tuple[str, ...]], bool] | None = None,
+) -> dict[Path, str]:
+    """Prepare import-only files for a directory registry, without writing anything."""
+    leaves = [
+        module
+        for module in discover_cnlaw_modules(root)
+        if not import_hierarchy.is_owned(import_hierarchy.module_path(root, module))
+    ]
+    graph = import_hierarchy.plan_imports(root, leaves, group_directory)
+    exports = import_hierarchy.directory_export_graph(root, leaves, strip_lean_comments_and_strings)
+    import_hierarchy.validate_imports(
+        root, leaves, graph, strip_lean_comments_and_strings, exports=exports
+    )
+    return {
+        import_hierarchy.module_path(root, module): import_hierarchy.render_imports(deps)
+        for module, deps in graph.items()
+    }
+
+
+def render_import_registry(root: Path = ROOT, *, grouped: bool = False) -> dict[Path, str]:
+    """Render the active registry format; allow explicit one-time migration."""
+    root_file = root / "CnLaw.lean"
+    if not grouped and not import_hierarchy.has_marker(root_file):
+        leaves = discover_cnlaw_modules(root)
+        exports = import_hierarchy.directory_export_graph(root, leaves, strip_lean_comments_and_strings)
+        if exports:
+            import_hierarchy.validate_imports(
+                root, leaves, {"CnLaw": tuple(leaves)}, strip_lean_comments_and_strings, exports=exports
+            )
+        return {root_file: render_cnlaw_root(root)}
+    return render_cnlaw_import_hierarchy(root, group_directory=IMPORT_GROUPS.__contains__)
+
+
+
 def validate_semantics_reachability(
     root: Path = ROOT,
     *,
@@ -234,7 +285,9 @@ def validate_semantics_reachability(
                 f"expected one of {', '.join(SEMANTICS_DEPARTMENTS)})"
             )
             continue
-        if is_advisory_norm_module(path):
+        if is_advisory_norm_module(path) or import_hierarchy.is_directory_exports(path) or (
+            path.relative_to(root).as_posix() in IMPORT_AGGREGATES and import_hierarchy.is_owned(path)
+        ):
             continue
         expected_mods.append(".".join(path.relative_to(root).with_suffix("").parts))
 
@@ -265,6 +318,15 @@ def validate_semantics_reachability(
 
     if check_on_disk:
         cnlaw_path = root / "CnLaw.lean"
+        registry = render_import_registry(root)
+        if import_hierarchy.has_marker(cnlaw_path):
+            for path, expected in registry.items():
+                if not path.exists() or path.read_text(encoding="utf-8") != expected:
+                    raise ValueError(
+                        f"Missing or stale import registry {path.relative_to(root)} "
+                        "(run python scripts/sync_registry.py --sync-imports)"
+                    )
+            return expected_mods
         if not cnlaw_path.exists():
             raise FileNotFoundError("Missing generated target: CnLaw.lean")
         cnlaw_text = cnlaw_path.read_text(encoding="utf-8")
@@ -1541,12 +1603,13 @@ def check_topic(root: Path = ROOT, *, base: str | None = None) -> int:
     regeneration.
     """
     validate_semantics_reachability(root)
-    expected_imports = render_cnlaw_root(root)
-    if render_cnlaw_root(root) != expected_imports:
-        raise ValueError("Non-deterministic CnLaw.lean generation")
-    _check_isolated_generated_file(
-        root, "CnLaw.lean", expected_imports, base=base, fix_flag="--sync-imports"
-    )
+    expected_imports = render_import_registry(root)
+    if render_import_registry(root) != expected_imports:
+        raise ValueError("Non-deterministic CnLaw import registry generation")
+    for path, expected in expected_imports.items():
+        _check_isolated_generated_file(
+            root, path.relative_to(root).as_posix(), expected, base=base, fix_flag="--sync-imports"
+        )
 
     expected_audit = render_axiom_audit(root)
     if render_axiom_audit(root) != expected_audit:
@@ -1603,6 +1666,7 @@ def sync_file(path: Path, expected: str, *, check: bool) -> bool:
 def run_sync(
     *,
     sync_imports: bool = False,
+    grouped_imports: bool = False,
     sync_audit: bool = False,
     sync_mapping: bool = False,
     sync_status: bool = False,
@@ -1610,9 +1674,10 @@ def run_sync(
     root: Path = ROOT,
 ) -> int:
     ok = True
-    if sync_imports:
+    if sync_imports or grouped_imports:
         validate_semantics_reachability(root)
-        ok &= sync_file(root / "CnLaw.lean", render_cnlaw_root(root), check=check)
+        for path, contents in render_import_registry(root, grouped=grouped_imports).items():
+            ok &= sync_file(path, contents, check=check)
 
     if sync_audit:
         ok &= sync_file(root / "CnLaw" / "AxiomAudit.lean", render_axiom_audit(root), check=check)
@@ -1636,6 +1701,7 @@ def run_sync(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sync-imports", action="store_true", help="Regenerate CnLaw.lean imports")
+    parser.add_argument("--group-imports", action="store_true", help="Migrate to grouped imports")
     parser.add_argument("--sync-audit", action="store_true", help="Regenerate CnLaw/AxiomAudit.lean")
     parser.add_argument("--sync-mapping", action="store_true", help="Assemble docs/{,en/}legal-mapping.md from shards")
     parser.add_argument("--sync-status", action="store_true", help="Regenerate STATUS.md, README, and portal blocks")
@@ -1656,7 +1722,7 @@ def main() -> int:
     if args.base is not None and (not args.check_topic or not re.fullmatch(r"[a-f0-9]{40}", args.base)):
         parser.error("--base requires --check-topic and a full commit SHA")
     if args.check_semantics_imports:
-        if args.check_topic or args.all or args.sync_status or args.sync_imports or args.sync_audit or args.sync_mapping or args.check:
+        if args.check_topic or args.all or args.sync_status or args.sync_imports or args.group_imports or args.sync_audit or args.sync_mapping or args.check:
             parser.error("--check-semantics-imports must be used alone")
         try:
             mods = validate_semantics_reachability(ROOT, check_on_disk=True)
@@ -1666,20 +1732,21 @@ def main() -> int:
         print(f"Verified all {len(mods)} non-advisory CnLaw/Semantics modules are mapped and imported in CnLaw.lean.")
         return 0
     if args.check_topic:
-        if args.all or args.sync_status or args.sync_imports or args.sync_audit or args.sync_mapping or args.check:
+        if args.all or args.sync_status or args.sync_imports or args.group_imports or args.sync_audit or args.sync_mapping or args.check:
             parser.error("--check-topic must be used alone")
         try:
             return check_topic(base=args.base)
         except TopicBaseError as exc:
             print(exc, file=sys.stderr)
             return 1
-    any_explicit = args.sync_imports or args.sync_audit or args.sync_mapping or args.sync_status
+    any_explicit = args.sync_imports or args.group_imports or args.sync_audit or args.sync_mapping or args.sync_status
     do_imports = args.all or args.sync_imports or (not any_explicit)
     do_audit = args.all or args.sync_audit or (not any_explicit)
     do_mapping = args.all or args.sync_mapping or (not any_explicit)
     do_status = args.all or args.sync_status or (not any_explicit)
     return run_sync(
         sync_imports=do_imports,
+        grouped_imports=args.group_imports,
         sync_audit=do_audit,
         sync_mapping=do_mapping,
         sync_status=do_status,

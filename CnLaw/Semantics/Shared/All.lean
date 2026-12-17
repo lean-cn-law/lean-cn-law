@@ -1,0 +1,15 @@
+-- @generated-cnlaw-import-aggregate
+import CnLaw.Semantics.Shared.ActionManners
+import CnLaw.Semantics.Shared.ActionVocabulary
+import CnLaw.Semantics.Shared.ComparisonConditions
+import CnLaw.Semantics.Shared.FixedFine
+import CnLaw.Semantics.Shared.LookupProvisionGenerated
+import CnLaw.Semantics.Shared.NumericBounds
+import CnLaw.Semantics.Shared.OpenEnumeration
+import CnLaw.Semantics.Shared.PublicAffairs
+import CnLaw.Semantics.Shared.QuantityCriteria
+import CnLaw.Semantics.Shared.Relations
+import CnLaw.Semantics.Shared.StatutoryAllocation
+import CnLaw.Semantics.Shared.StatutorySchedule
+import CnLaw.Semantics.Shared.StatutoryTimePeriodBridge
+import CnLaw.Semantics.Shared.StatutoryVoting

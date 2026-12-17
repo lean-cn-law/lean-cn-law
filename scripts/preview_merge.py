@@ -12,6 +12,9 @@ import tempfile
 
 # Exact whole-file outputs only. Directories also contain unrelated files,
 # and sync_registry --all updates hand-written pages in place.
+from sync_registry import IMPORT_AGGREGATES
+
+
 GENERATORS = {
     "build_skeleton.py": {
         "CnLaw/Generated/CorpusDigests.lean",
@@ -23,7 +26,7 @@ GENERATORS = {
         "reports/skeleton_audit.json",
     },
     "search_boundaries.py": {"CnLaw/Generated/BoundaryWitnesses.lean"},
-    "sync_registry.py --sync-imports": {"CnLaw.lean"},
+    "sync_registry.py --sync-imports": {"CnLaw.lean"} | IMPORT_AGGREGATES,
     "build_site.py": {"site/research/phase-3.html", "site/en/research/phase-3.html"},
 }
 

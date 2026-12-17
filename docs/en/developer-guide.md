@@ -543,3 +543,19 @@ Separate statutory text, modeling choices and proof scope. Link competing interp
 ## Further Reading: Shared Kernels & NormVerify Internals
 
 For complete engineering specifications covering exact rationals & priority waterfalls (`CnLaw/Kernel/Allocation.lean`), `@[legal_model]` source/interpretation bindings, unified edition/validity migration, and `NormVerify` diagnostics and deferrals, consult [**Corpus Pinning, Kernel Primitives & NormVerify Internals**](corpus-and-kernel-internals.md).
+
+## Selective directory imports
+
+The full library entry points are generated from the source files, not maintained
+by hand. To offer a smaller entry point, add an `Exports.lean` file at any
+directory depth with `-- @cnlaw-directory-exports` as its first line. Use ordinary
+`import` statements for modules in the same directory or for a direct child's
+`Exports.lean`. With the Lean module system, put `module` after the marker and use
+`public import` instead. Each parent decides whether to include its child's
+entry point. Unmarked files and the existing full imports do not change.
+
+To regenerate the full entries after adding a source file, run
+`python scripts/sync_registry.py --sync-imports`. CI checks full coverage and
+rejects missing targets, duplicate imports, skipped directory levels, and cycles
+in selective entries. These entries are not privacy boundaries: Lean still
+loads any dependencies of the modules that were selected.

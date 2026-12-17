@@ -75,6 +75,16 @@ class PreviewMergeTests(unittest.TestCase):
             self.assertEqual(output.count(f"python scripts/{command}\n"), 1)
             self.assertEqual(output.count(f"python scripts/{command} --check\n"), 1)
 
+    def test_only_reserved_grouped_registries_are_regenerable(self):
+        known = "CnLaw/Semantics/Shared/All.lean"
+        unknown = "CnLaw/Semantics/Shared/Actions/All.lean"
+        self.diverge(known, unknown)
+        manual, generated = self.preview("left", "right").split("生成物（")
+        self.assertIn(unknown, manual)
+        self.assertNotIn(known, manual)
+        self.assertIn(known, generated)
+        self.assertIn("sync_registry.py --sync-imports", generated)
+
     def test_sources_and_mixed_pages_stay_manual(self):
         sources = ("corpus/manifest.json", "CnLaw/AxiomAudit.lean", "README.md",
                    "docs/en/STATUS.md", "site/index.html", "scripts/build_skeleton.py")

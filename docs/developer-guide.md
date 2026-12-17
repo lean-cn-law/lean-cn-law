@@ -532,3 +532,16 @@ check_card
 ## 延伸阅读：通用内核与 NormVerify 深度架构
 
 关于精确有理数/按比例分配/多顺位清偿瀑布内核（`CnLaw/Kernel/Allocation.lean`）、法源与解释绑定属性（`@[legal_model]`）、统一版别与文本效力增量迁移以及 `NormVerify` 诊断、阻塞与人工批准暂缓机制的完整工程规范，请按需查阅 [**《语料版本、内核原语与 NormVerify 架构参考》**](corpus-and-kernel-internals.md)。
+
+## 目录的选择性导入入口
+
+现有全量导入由脚本扫描源码生成，不手填。需要给上层提供较小入口时，
+可在任意层级的目录新增 `Exports.lean`，首行写 `-- @cnlaw-directory-exports`。
+之后用普通 `import` 列出要导出的同目录模块，或直接子目录的 `Exports.lean`。
+使用 Lean 模块系统时，标记后写 `module`，并用 `public import`。
+父目录自行决定是否在它的入口引入这个子目录；没有标记的现有文件和全量入口保持原样。
+
+新增文件不必补写全量名单；运行 `python scripts/sync_registry.py --sync-imports`
+即可生成。持续集成检查全量覆盖，也拒绝选择性入口里的不存在目标、重复导入、
+越级导入和循环依赖。选择性入口不是可见性边界：没有列出的模块若本就是被选模块
+的依赖，仍然会被 Lean 加载。

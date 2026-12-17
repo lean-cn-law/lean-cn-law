@@ -84,6 +84,8 @@ jobs:
         run: |
           python3 - <<'PY'
           import subprocess, sys
+          sys.path.insert(0, "scripts")
+          from sync_registry import IMPORT_AGGREGATES
           allow = {
               "CnLaw.lean",
               "CnLaw/AxiomAudit.lean",
@@ -109,6 +111,7 @@ jobs:
               "site/research/phase-3.html",
               "site/en/research/phase-3.html",
           }
+          allow.update(IMPORT_AGGREGATES)
           status = subprocess.check_output(["git", "status", "--porcelain", "-uall"], text=True)
           changed = []
           for line in status.splitlines():
@@ -119,36 +122,10 @@ jobs:
                   print(f"::error::Refusing to auto-write unexpected path outside allowlist: {path}", file=sys.stderr)
                   sys.exit(1)
               changed.append(path)
+          if changed:
+              subprocess.run(["git", "add", "--", *changed], check=True)
           print(f"Allowlist check passed ({len(changed)} changed files).")
           PY
-
-          git add -- \
-            CnLaw.lean \
-            CnLaw/AxiomAudit.lean \
-            docs/legal-mapping.md \
-            docs/en/legal-mapping.md \
-            docs/STATUS.md \
-            docs/en/STATUS.md \
-            README.md \
-            README_EN.md \
-            site/docs/dashboard.html \
-            site/en/docs/dashboard.html \
-            site/defects/index.html \
-            site/en/defects/index.html \
-            site/theorem-map/index.html \
-            site/en/theorem-map/index.html \
-            site/assets/theorem-map/progress-data.js \
-            site/assets/theorem-map/explain-data.js \
-            results/unified_defects_ledger.json \
-            site/assets/defects_ledger.json \
-            site/index.html \
-            site/en/index.html \
-            site/research/phase-3.html \
-            site/en/research/phase-3.html
-
-          if [ -f reports/norm_verify_article_conclusions.json ]; then
-            git add -- reports/norm_verify_article_conclusions.json
-          fi
 
           patch="$RUNNER_TEMP/status-sync.patch"
           git diff --cached --binary > "$patch"
