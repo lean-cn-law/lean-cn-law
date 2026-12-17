@@ -8,7 +8,7 @@
 | 条款 | 规则和证明范围 | 公开定理 |
 |---|---|---|
 | 第34条第3款 | 大会期间主任委员、副主任委员、委员均由主席团提名并经大会表决；闭会期间常务委员会任免范围仅限副主任委员和委员。 | `plenaryElectable_iff`、`recessAppointable_iff`、`chair_open_in_recess` |
-| 第34条第3款 | 闭会期间不存在本模型下的主任委员补位路径；大会期间补位须同时具备空缺与补选表决。 | `recess_no_fill`、`plenary_fill_iff` |
+| 第34条第3款 | 闭会期间主任委员席位空缺时不存在本模型下的主任委员补位路径；大会期间补位须同时具备空缺事实、主席团在代表中提名与大会表决。 | `recess_no_fill`、`plenary_fill_iff` |
 | 第36条第1款 | 主任委员主持委员会会议和工作，副主任委员仅协助；副主任委员可到会不产生法定主持权。 | `viceChair_does_not_authorize_presiding` |
 | 第34条第3款、第36条第1款 | 闭会期间主任委员空缺时，第三十四条无补位路径且第三十六条法定主持权不成立；候选解释并列记录。 | `recess_vacancy_deadlock`、`vacancy_candidates_unverified_and_disagree` |
 
