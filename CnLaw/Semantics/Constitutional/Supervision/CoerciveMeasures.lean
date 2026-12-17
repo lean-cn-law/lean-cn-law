@@ -9,21 +9,23 @@ import CnLaw.Kernel.Interpretation
 官方公开来源：国家法律法规数据库 https://flk.npc.gov.cn/ （核对日期 2026-12-15）。
 全国骨架：`CnLawNational.S.Constitutional.S043`（`cn_02_043`，施行日 2025-06-01）。
 
-本模块按章/专题建模第19—33条中的调查措施：
+本模块按章/专题建模第19—33条中的调查措施，并联核同法第46、50条与管护衔接的明文规定：
 - 第19—22条：谈话、函询、讯问、强制到案、询问；
 - 第23条：责令候查的适用情形、五项义务及违反后依法留置；
 - 第24条：留置的对象、证据条件、四类情形、审批及涉案人员适用；
-- 第25条：管护的对象、安全风险与审批，以及送留置场所的24小时上限；另登记本条文本未写出的最长持续时间、延期程序、定期审查与解除条件，并以并列未核验候选解释呈现24小时后不符合第24条留置条件却被继续留在留置场所的处置分歧；
+- 第25条：管护的对象、安全风险与审批，以及送留置场所的24小时上限；
+- 第46条：管护措施须按规定的权限和程序经监察机关主要负责人批准；采取管护后七日以内作出留置或者解除管护的决定，特殊情况下延长一日至三日；
+- 第50条：管护、留置后二十四小时以内通知（有碍调查情形除外）、变更申请三日内决定、饮食休息安全保障与笔录签名、管护留置折抵刑期；
 - 第26条：查询、冻结及查明无关后三日内解除冻结退还；
 - 第27—30条：搜查、调取查封扣押、勘验检查、调查实验与鉴定；
 - 第31条：技术调查措施的批准、种类对象、自签发之日起三个月以内有效、延长每次不超过三个月及及时解除；
 - 第32条：通缉及超出本行政区域报请上级决定；
 - 第33条：限制出境及及时解除。
 
-建模边界：使用精确自然数与三值事实，不估算实际日期或审批结果；开放概念（严重、重大安全风险、必要、情节严重、复杂疑难等）由外部事实核定；“依照规定”“依法”“按照国家有关规定”等外部规范条件分别保留为外部事实。第25条的候选解释全部为 `unverified`，不进入现行规则集，也不构成缺陷定性；配套监察法规与实施细则未在本次任务法源文本范围内，须另行核查。全部定理仅用于防误报与结构核对，不作为缺陷入库，待法学复核。
+建模边界：使用精确自然数与三值事实，不估算实际日期或审批结果；开放概念（严重、重大安全风险、必要、情节严重、复杂疑难等）由外部事实核定；“依照规定”“依法”“按照国家有关规定”等外部规范条件分别保留为外部事实。第25条管护的决定期限、通知、变更与折抵按第46、50条现行明文建模，不再把后条明文规定当作第25条文本缺位；配套监察法规与实施细则未在本次任务法源文本范围内，须另行核查。全部定理仅用于防误报与结构核对，不作为缺陷入库，待法学复核。
 -/
 
-namespace CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures
+namespace CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures
 
 open CnLaw CnLaw.Organization CnLaw.Interpretation
 
@@ -43,6 +45,11 @@ private theorem not_established_iff_negated (a : FactStatus) :
 private theorem ofBool_established (p : Prop) [Decidable p] :
     FactStatus.ofBool (decide p) = .established ↔ p := by
   by_cases h : p <;> simp [FactStatus.ofBool, h]
+
+@[legal_auxiliary "三值合取否定的充要条件，供折抵等否定条件复用"]
+private theorem and_negated_iff (a b : FactStatus) :
+    a.and b = .negated ↔ a = .negated ∨ b = .negated := by
+  cases a <;> cases b <;> decide
 
 /-! ## 第19条：谈话、函询 -/
 
@@ -461,7 +468,7 @@ theorem detention_examples :
 @[legal_model] def guardingRule : LegalModel (GuardingFacts → FactStatus) :=
   ⟨{ source := art25p1, methods := [.literal]
      conclusion := "管护限于未被留置的三类人员之一，且发现存在逃跑、自杀等重大安全风险并经依法审批。"
-     scopeNote := "仅核第25条第1款适用条件，不判断重大安全风险程度、审批程序细节或实际管护措施。"
+     scopeNote := "仅核第25条第1款适用条件，不判断重大安全风险程度、审批程序细节或实际管护措施；管护决定期限及后续处断联核第46条第4款，通知、变更与折抵联核第50条。"
      assumptions := ["三类对象按原文分别建模，任一成立即可；未被留置为独立要件。"]
      externalFacts := ["是否被留置、三类人员身份、重大安全风险、依法审批。"] },
    mayGuard⟩
@@ -500,183 +507,6 @@ theorem guardTransfer_examples :
     guardingTransferRule.expected 25 = .negated := by
   decide
 
-/-- 第25条文本对管护期限与后续处断明示内容的记录。 -/
-@[legal_model] structure GuardingTextLimits where
-  longestDurationHours : Option Nat
-  extensionProcedure : Option String
-  periodicReview : Option String
-  releaseCondition : Option String
-
-@[legal_model] def art25TextLimits : GuardingTextLimits :=
-  ⟨none, none, none, none⟩
-
-@[legal_model] def art25TextLimitsBinding : LegalModel GuardingTextLimits :=
-  ⟨{ source := art25p1, methods := [.literal, .systematic]
-     supporting := [⟨art25p2, .relatedProvision, "同条第2款仅规定送留置场所的二十四小时上限。"⟩]
-     conclusion := "第25条写出管护对象、重大安全风险、审批与送留置场所的二十四小时上限，但未写出管护最长持续时间、延期程序、定期审查或解除条件。"
-     scopeNote := "只记录任务提供文本第25条未写出的四项内容；不判断配套监察法规、其他条款或实施细则是否另有规定，不认定缺陷。"
-     assumptions := ["未写出以本任务提供的第19—38条文本为准。"]
-     externalFacts := ["配套监察法规、实施细则及个案审批要求是否另有规定须另行核查。"] },
-   art25TextLimits⟩
-
-/-- 防误报；不作为缺陷入库；待法学复核。仅证明所建文本记录中四项字段均为空，不推出配套规范缺位。 -/
-theorem art25_textual_limits_recorded :
-    art25TextLimitsBinding.expected.longestDurationHours = none ∧
-    art25TextLimitsBinding.expected.extensionProcedure = none ∧
-    art25TextLimitsBinding.expected.periodicReview = none ∧
-    art25TextLimitsBinding.expected.releaseCondition = none := by
-  simp [art25TextLimitsBinding, art25TextLimits]
-
-/-! ### 第25条后续处断：并列未核验候选解释与同案分歧 -/
-
-/-- 管护送留置场所后的事实输入；小时数从采取管护起算。 -/
-@[legal_model] structure PostTransferCase where
-  hoursSinceTakingGuardianship : Nat
-  /-- 是否符合第24条留置条件；场景对照取否定。 -/
-  meetsArt24Conditions : FactStatus
-  /-- 第24条留置审批事实。 -/
-  art24Approved : FactStatus
-  /-- 已依法解除或转为其他法定措施。 -/
-  convertedLawfully : FactStatus
-  /-- 参照留置期限口径下是否仍在期限内。 -/
-  analogizedDetentionWithinLimit : FactStatus
-  /-- 经核定符合第23条条件且可依法转责令候查的路径事实。 -/
-  orderedWaitingRouteAvailable : FactStatus
-  /-- 假设修法规定独立管护期限与审查后，相关要求是否满足。 -/
-  independentAmendmentSatisfied : FactStatus
-
-/-- 共同适用域：超过24小时且不符合第24条留置条件。 -/
-@[legal_model] def postTransferDomain (c : PostTransferCase) : Prop :=
-  24 < c.hoursSinceTakingGuardianship ∧ c.meetsArt24Conditions = .negated
-
-@[legal_model] def strictDeadlineCandidate : Candidate PostTransferCase where
-  id := "supervision-25-strict-24h"
-  provisionId := "cn_02_043:2025-06-01:25"
-  methods := [.literal]
-  basis := { kind := .doctrinalOpinion
-             sourceTitle := "第25条二十四小时上限的严格读法（未核验对照）"
-             effectiveDate := some 20250601
-             scopeNote := "候选解释，非有权解释；认为超过24小时须解除或转其他法定措施，待法学复核。" }
-  status := .unverified
-  applies := postTransferDomain
-  holds := fun c =>
-    c.hoursSinceTakingGuardianship ≤ 24 ∨
-      (c.meetsArt24Conditions = .established ∧ c.art24Approved = .established) ∨
-      c.convertedLawfully = .established
-
-@[legal_model] def analogyDetentionCandidate : Candidate PostTransferCase where
-  id := "supervision-25-analogy-detention"
-  provisionId := "cn_02_043:2025-06-01:25"
-  methods := [.systematic, .custom "类推参照"]
-  basis := { kind := .doctrinalOpinion
-             sourceTitle := "第25条管护参照留置期限的读法（未核验对照）"
-             effectiveDate := some 20250601
-             scopeNote := "候选解释，非有权解释；参照留置期限的适用前提与具体期限均待法学复核。" }
-  status := .unverified
-  applies := postTransferDomain
-  holds := fun c => c.analogizedDetentionWithinLimit = .established
-
-@[legal_model] def orderedWaitingConversionCandidate : Candidate PostTransferCase where
-  id := "supervision-25-ordered-waiting"
-  provisionId := "cn_02_043:2025-06-01:25"
-  methods := [.systematic]
-  basis := { kind := .doctrinalOpinion
-             sourceTitle := "第25条管护转责令候查的读法（未核验对照）"
-             effectiveDate := some 20250601
-             scopeNote := "候选解释，非有权解释；认为符合第23条条件时可转责令候查，待法学复核。" }
-  status := .unverified
-  applies := postTransferDomain
-  holds := fun c => c.orderedWaitingRouteAvailable = .established
-
-@[legal_model] def independentAmendmentCandidate : Candidate PostTransferCase where
-  id := "supervision-25-independent-term"
-  provisionId := "cn_02_043:2025-06-01:25"
-  methods := [.purposive]
-  basis := { kind := .counterfactualOrDraft
-             sourceTitle := "修法明定独立管护期限与审查的对照（未核验）"
-             effectiveDate := some 20250601
-             scopeNote := "反事实修法候选，非现行规则，非有权解释；假设须满足独立期限与审查要求。" }
-  status := .unverified
-  applies := postTransferDomain
-  holds := fun c => c.independentAmendmentSatisfied = .established
-
-@[legal_model] def art25Interpretations (guardianshipImposed : FactStatus) :
-    List (Candidate PostTransferCase) :=
-  let active := guardianshipImposed == .established
-  [ { strictDeadlineCandidate with
-      applies := fun c => active = true ∧ strictDeadlineCandidate.applies c },
-    { analogyDetentionCandidate with
-      applies := fun c => active = true ∧ analogyDetentionCandidate.applies c },
-    { orderedWaitingConversionCandidate with
-      applies := fun c => active = true ∧ orderedWaitingConversionCandidate.applies c },
-    { independentAmendmentCandidate with
-      applies := fun c => active = true ∧ independentAmendmentCandidate.applies c } ]
-
-@[legal_model] def art25InterpretationBinding :
-    LegalModel (FactStatus → List (Candidate PostTransferCase)) :=
-  ⟨{ source := art25p1, methods := [.literal, .systematic]
-     supporting := [
-       ⟨art25p2, .relatedProvision, "送留置场所二十四小时上限与后续处断分开核对。"⟩,
-       ⟨art23p1, .relatedProvision, "转责令候查候选须另符合第23条条件；仅作跨条对照，不将候选冒充现行规则。"⟩,
-       ⟨art24p1, .relatedProvision, "不符合第24条留置条件的情形对照；不将管护直接等同于留置。"⟩]
-     conclusion := "第25条未写出管护期限、延期、定期审查或解除条件；对不符合第24条留置条件而超过24小时仍在留置场所的情形，存在严格解除转措施、参照留置期限、转责令候查与修法独立期限审查等候选读法。"
-     scopeNote := "全部候选均为未核验对照，不作为现行规则或有权解释；只证明候选读法分歧，不认定缺陷或唯一正解。"
-     assumptions := ["候选仅用于同一事实域下的分歧对照；不表示任一读法已被采纳。"]
-     externalFacts := ["是否已被依法采取管护、第24条留置条件、是否已转其他法定措施、参照留置期限事实、第23条责令候查条件及修法独立期限审查事实。"] },
-   art25Interpretations⟩
-
-/-- 防误报；不作为缺陷入库；待法学复核。全部候选解释均标注未核验，不进入现行规则集。 -/
-theorem art25_candidates_unverified :
-    (art25InterpretationBinding.expected .established).all
-      (fun c => c.status = .unverified) = true := by
-  simp [art25InterpretationBinding, art25Interpretations, strictDeadlineCandidate,
-    analogyDetentionCandidate, orderedWaitingConversionCandidate,
-    independentAmendmentCandidate]
-
-/-- 防误报；不作为缺陷入库；待法学复核。全部候选均非现行可接受规则。 -/
-theorem art25_candidates_not_current :
-    (art25InterpretationBinding.expected .established).all
-      (fun c => !c.isCurrent) = true := by
-  simp [art25InterpretationBinding, art25Interpretations, strictDeadlineCandidate,
-    analogyDetentionCandidate, orderedWaitingConversionCandidate,
-    independentAmendmentCandidate, Candidate.isCurrent, CandidateStatus.inCurrentRuleSet]
-
-/-- 防误报；不作为缺陷入库；待法学复核。同案超过24小时、不符合第24条且未转措施时，严格24小时读法与参照留置期限读法分歧。 -/
-theorem art25_strict_vs_analogy_disagree :
-    DisagreeOn postTransferDomain
-      strictDeadlineCandidate.holds analogyDetentionCandidate.holds := by
-  refine ⟨⟨48, .negated, .negated, .negated, .established, .negated, .negated⟩,
-    ⟨by decide, rfl⟩, Or.inr ⟨rfl, ?_⟩⟩
-  intro h
-  rcases h with h | h | h
-  · exact absurd h (by decide)
-  · exact absurd h.1 (by decide)
-  · exact absurd h (by decide)
-
-/-- 防误报；不作为缺陷入库；待法学复核。同案严格24小时读法与转责令候查读法分歧。 -/
-theorem art25_strict_vs_conversion_disagree :
-    DisagreeOn postTransferDomain
-      strictDeadlineCandidate.holds orderedWaitingConversionCandidate.holds := by
-  refine ⟨⟨48, .negated, .negated, .negated, .negated, .established, .negated⟩,
-    ⟨by decide, rfl⟩, Or.inr ⟨rfl, ?_⟩⟩
-  intro h
-  rcases h with h | h | h
-  · exact absurd h (by decide)
-  · exact absurd h.1 (by decide)
-  · exact absurd h (by decide)
-
-/-- 防误报；不作为缺陷入库；待法学复核。同案严格24小时读法与修法独立期限审查对照分歧。 -/
-theorem art25_strict_vs_amendment_disagree :
-    DisagreeOn postTransferDomain
-      strictDeadlineCandidate.holds independentAmendmentCandidate.holds := by
-  refine ⟨⟨48, .negated, .negated, .negated, .negated, .negated, .established⟩,
-    ⟨by decide, rfl⟩, Or.inr ⟨rfl, ?_⟩⟩
-  intro h
-  rcases h with h | h | h
-  · exact absurd h (by decide)
-  · exact absurd h.1 (by decide)
-  · exact absurd h (by decide)
-
 /-- 防误报；不作为缺陷入库；待法学复核。合成对照：24小时内移送且存在安全风险管护成立；25小时移送越界；未被留置缺失时管护不成立。 -/
 theorem guarding_examples :
     mayGuard ⟨.established, .negated, .negated, .established, .established, .established⟩ =
@@ -685,6 +515,296 @@ theorem guarding_examples :
       .negated ∧
     mayGuard ⟨.established, .established, .negated, .negated, .undetermined, .established⟩ =
       .undetermined := by
+  decide
+
+/-! ## 第46条：管护审批与七日决定期限（与第25条联核） -/
+
+@[legal_source] def art46Text : LawSource.SourceText where
+  provision := ⟨.registered "cn_02_043", "2025-06-01", 46, "1"⟩
+  quotation := "采取强制到案、责令候查或者管护措施，应当按照规定的权限和程序，经监察机关主要负责人批准。强制到案持续的时间不得超过十二小时；需要采取管护或者留置措施的，强制到案持续的时间不得超过二十四小时。不得以连续强制到案的方式变相拘禁被调查人。责令候查最长不得超过十二个月。监察机关采取管护措施的，应当在七日以内依法作出留置或者解除管护的决定，特殊情况下可以延长一日至三日。"
+
+@[legal_model] structure GuardingApprovalFacts where
+  withinAuthorityAndProcedure : FactStatus
+  approvedByMainResponsiblePerson : FactStatus
+
+@[legal_model] def guardingApproved (f : GuardingApprovalFacts) : FactStatus :=
+  FactStatus.all [f.withinAuthorityAndProcedure, f.approvedByMainResponsiblePerson]
+
+@[legal_model] def guardingApprovalRule : LegalModel (GuardingApprovalFacts → FactStatus) :=
+  ⟨{ source := art46Text, methods := [.literal]
+     supporting := [⟨art25p1, .relatedProvision, "第25条设定管护适用条件；第46条第1款补充管护措施须按规定的权限和程序经监察机关主要负责人批准。"⟩]
+     conclusion := "采取管护措施应当按照规定的权限和程序，经监察机关主要负责人批准。"
+     scopeNote := "仅核第46条第1款中与管护相关的审批主体与权限程序要件，不判断批准文书形式、审批时限或强制到案、责令候查的其他规则。"
+     assumptions := ["规定的权限和程序作为外部事实核定，不以本模块推定具体层级。"]
+     externalFacts := ["规定的权限和程序、监察机关主要负责人批准事实。"] },
+   guardingApproved⟩
+
+/-- 防误报；不作为缺陷入库；待法学复核。管护审批须同时满足权限程序和主要负责人批准。 -/
+theorem guardingApproval_iff (f : GuardingApprovalFacts) :
+    guardingApprovalRule.expected f = .established ↔
+      f.withinAuthorityAndProcedure = .established ∧
+        f.approvedByMainResponsiblePerson = .established := by
+  simp [guardingApprovalRule, guardingApproved, FactStatus.all_eq_established_iff]
+
+/-- 第46条第4款：管护后七日以内作出留置或者解除管护的决定；特殊情况下延长一日至三日。
+`daysSinceTakingGuardianship` 自采取管护之日起计算的完整日数；
+`extensionDays` 仅在特殊情况成立时表示延长日数，须为一日至三日。 -/
+@[legal_model] structure GuardingDecisionFacts where
+  daysSinceTakingGuardianship : Nat
+  decisionMade : FactStatus
+  specialCircumstances : FactStatus
+  extensionDays : Nat
+
+/-- 决定期限：通常七日；超过七日时，特殊情况经一至三日延长后最迟十日。
+七日内作出决定总是符合通常期限；超过七日而特殊情况尚未核定或延长不符合一日至三日
+条件的，保留未定或按逾期否定。 -/
+@[legal_model] def withinGuardingDecisionPeriod (f : GuardingDecisionFacts) : FactStatus :=
+  if f.daysSinceTakingGuardianship ≤ 7 then
+    .established
+  else
+    match f.specialCircumstances with
+    | .established =>
+        if 1 ≤ f.extensionDays ∧ f.extensionDays ≤ 3 ∧
+            f.daysSinceTakingGuardianship ≤ 7 + f.extensionDays then
+          .established
+        else
+          .negated
+    | .negated => .negated
+    | .undetermined => .undetermined
+
+/-- 已作出决定时按是否落在允许期限内；尚未作出决定时，期内保留未定，逾期否定。 -/
+@[legal_model] def guardingDecisionCompliance (f : GuardingDecisionFacts) : FactStatus :=
+  match f.decisionMade with
+  | .established => withinGuardingDecisionPeriod f
+  | .negated =>
+      match withinGuardingDecisionPeriod f with
+      | .established => .undetermined
+      | .negated => .negated
+      | .undetermined => .undetermined
+  | .undetermined => .undetermined
+
+@[legal_model] def guardingDecisionRule :
+    LegalModel (GuardingDecisionFacts → FactStatus) :=
+  ⟨{ source := art46Text, methods := [.literal, .systematic]
+     supporting := [
+       ⟨art25p2, .relatedProvision, "第25条第2款仅规定送留置场所的二十四小时上限；作出留置或者解除管护决定的期限由第46条第4款补充。"⟩]
+     conclusion := "监察机关采取管护措施的，应当在七日以内依法作出留置或者解除管护的决定，特殊情况下可以延长一日至三日；决定期限自采取管护之日起算。"
+     scopeNote := "仅核第46条第4款的决定期限与一至三日延长条件，不判断决定内容本身是否合法；留置决定另受第24条条件约束，解除管护后的通知另见第50条。"
+     assumptions := ["以采取管护之日起经过的完整日数计；七日含本数，特殊情况延长一日至三日时最迟十日。"]
+     externalFacts := ["采取管护之日、是否已作出留置或者解除管护的决定、是否存在特殊情况及实际延长日数。"] },
+   guardingDecisionCompliance⟩
+
+/-- 防误报；不作为缺陷入库；待法学复核。决定按期成立恰好对应已作出决定且落在七日或经
+一至三日延长后的期限内。 -/
+theorem guardingDecision_iff (f : GuardingDecisionFacts) :
+    guardingDecisionRule.expected f = .established ↔
+      f.decisionMade = .established ∧
+        (f.daysSinceTakingGuardianship ≤ 7 ∨
+          (f.specialCircumstances = .established ∧ 1 ≤ f.extensionDays ∧
+            f.extensionDays ≤ 3 ∧
+            f.daysSinceTakingGuardianship ≤ 7 + f.extensionDays)) := by
+  unfold guardingDecisionRule guardingDecisionCompliance withinGuardingDecisionPeriod
+  dsimp only
+  cases hd : f.decisionMade
+  · by_cases h7 : f.daysSinceTakingGuardianship ≤ 7
+    · simp [hd, h7]
+    · cases hs : f.specialCircumstances
+      · by_cases h : 1 ≤ f.extensionDays ∧ f.extensionDays ≤ 3 ∧
+            f.daysSinceTakingGuardianship ≤ 7 + f.extensionDays
+        · simp [hd, hs, h7, h]
+        · simp [hd, hs, h7, h]
+      · simp [hd, hs, h7]
+      · simp [hd, hs, h7]
+  · by_cases h7 : f.daysSinceTakingGuardianship ≤ 7
+    · simp [hd, h7]
+    · cases hs : f.specialCircumstances
+      · by_cases h : 1 ≤ f.extensionDays ∧ f.extensionDays ≤ 3 ∧
+            f.daysSinceTakingGuardianship ≤ 7 + f.extensionDays
+        · simp [hd, hs, h7, h]
+        · simp [hd, hs, h7, h]
+      · simp [hd, hs, h7]
+      · simp [hd, hs, h7]
+  · simp [hd]
+
+/-- 防误报；不作为缺陷入库；待法学复核。合成边界：七日按期、八日逾期；特殊延长三日
+至第十日按期、第十一日逾期；七日内即使延长日数不符合条件仍按期；未决定但仍在期限内
+保留未定。 -/
+theorem guardingDecision_examples :
+    guardingDecisionRule.expected ⟨7, .established, .negated, 0⟩ = .established ∧
+    guardingDecisionRule.expected ⟨8, .established, .negated, 0⟩ = .negated ∧
+    guardingDecisionRule.expected ⟨10, .established, .established, 3⟩ = .established ∧
+    guardingDecisionRule.expected ⟨11, .established, .established, 3⟩ = .negated ∧
+    guardingDecisionRule.expected ⟨8, .established, .established, 1⟩ = .established ∧
+    guardingDecisionRule.expected ⟨10, .established, .established, 4⟩ = .negated ∧
+    guardingDecisionRule.expected ⟨3, .established, .established, 5⟩ = .established ∧
+    guardingDecisionRule.expected ⟨5, .negated, .negated, 0⟩ = .undetermined ∧
+    guardingDecisionRule.expected ⟨8, .negated, .negated, 0⟩ = .negated ∧
+    guardingDecisionRule.expected ⟨8, .negated, .established, 2⟩ = .undetermined := by
+  decide
+
+/-! ## 第50条：管护、留置的通知、变更、保障与折抵（与第25条联核） -/
+
+@[legal_source] def art50Text : LawSource.SourceText where
+  provision := ⟨.registered "cn_02_043", "2025-06-01", 50, "1"⟩
+  quotation := "采取管护或者留置措施后，应当在二十四小时以内，通知被管护人员、被留置人员所在单位和家属，但有可能伪造、隐匿、毁灭证据，干扰证人作证或者串供等有碍调查情形的除外。有碍调查的情形消失后，应当立即通知被管护人员、被留置人员所在单位和家属。解除管护或者留置的，应当及时通知被管护人员、被留置人员所在单位和家属。被管护人员、被留置人员及其近亲属有权申请变更管护、留置措施。监察机关收到申请后，应当在三日以内作出决定；不同意变更措施的，应当告知申请人，并说明不同意的理由。监察机关应当保障被强制到案人员、被管护人员以及被留置人员的饮食、休息和安全，提供医疗服务。对其谈话、讯问的，应当合理安排时间和时长，谈话笔录、讯问笔录由被谈话人、被讯问人阅看后签名。被管护人员、被留置人员涉嫌犯罪移送司法机关后，被依法判处管制、拘役或者有期徒刑的，管护、留置一日折抵管制二日，折抵拘役、有期徒刑一日。"
+
+@[legal_model] structure NotificationFacts where
+  hoursSinceGuardOrDetention : Nat
+  obstructionExists : FactStatus
+  notifiedImmediatelyAfterObstruction : FactStatus
+  releasedOrLifted : FactStatus
+  notifiedTimelyOnRelease : FactStatus
+
+@[legal_model] def notificationCompliance (f : NotificationFacts) : FactStatus :=
+  FactStatus.all [
+    f.obstructionExists.or
+      (if f.hoursSinceGuardOrDetention ≤ 24 then .established else .negated),
+    f.obstructionExists.not.or f.notifiedImmediatelyAfterObstruction,
+    f.releasedOrLifted.not.or f.notifiedTimelyOnRelease]
+
+@[legal_model] def notificationRule : LegalModel (NotificationFacts → FactStatus) :=
+  ⟨{ source := art50Text, methods := [.literal]
+     supporting := [⟨art25p1, .relatedProvision, "第50条第1款的通知义务适用于采取管护或者留置措施后的情形，与第25条管护衔接。"⟩]
+     conclusion := "采取管护或者留置措施后，应当在二十四小时以内通知所在单位和家属；有碍调查情形除外，情形消失后应立即通知；解除管护或者留置的，应及时通知。"
+     scopeNote := "仅核第50条第1款通知义务及有碍调查例外，不判断有碍调查情形的实质认定或通知方式。"
+     assumptions := ["二十四小时含本数；有碍调查情形成立时二十四小时通知义务暂不触发，但情形消失后立即通知义务独立核对。"]
+     externalFacts := ["采取管护或者留置措施的时点、经过小时数、是否存在有碍调查情形、情形消失后是否立即通知、是否解除及解除后是否及时通知。"] },
+   notificationCompliance⟩
+
+/-- 防误报；不作为缺陷入库；待法学复核。通知义务成立须同时满足三项：无有碍调查情形时
+二十四小时内通知，或有该情形时已立即补通知；有碍情形消失后立即通知；解除后及时通知。 -/
+theorem notification_iff (f : NotificationFacts) :
+    notificationRule.expected f = .established ↔
+      (f.obstructionExists = .established ∨ f.hoursSinceGuardOrDetention ≤ 24) ∧
+      (f.obstructionExists = .negated ∨
+        f.notifiedImmediatelyAfterObstruction = .established) ∧
+      (f.releasedOrLifted = .negated ∨ f.notifiedTimelyOnRelease = .established) := by
+  unfold notificationRule notificationCompliance
+  dsimp only
+  by_cases h : f.hoursSinceGuardOrDetention ≤ 24 <;>
+    simp [h, FactStatus.all_eq_established_iff, or_established,
+      not_established_iff_negated]
+
+@[legal_model] structure ChangeApplicationFacts where
+  daysToDecide : Nat
+  agreedToChange : FactStatus
+  reasonsExplained : FactStatus
+
+@[legal_model] def changeDecisionCompliance (f : ChangeApplicationFacts) : FactStatus :=
+  (if f.daysToDecide ≤ 3 then .established else .negated).and
+    (f.agreedToChange.or f.reasonsExplained)
+
+@[legal_model] def changeDecisionRule : LegalModel (ChangeApplicationFacts → FactStatus) :=
+  ⟨{ source := art50Text, methods := [.literal]
+     supporting := [⟨art25p1, .relatedProvision, "被管护人员及其近亲属的变更申请权与监察机关的决定义务，适用于第25条管护措施。"⟩]
+     conclusion := "被管护人员、被留置人员及其近亲属有权申请变更管护、留置措施；监察机关收到申请后应当在三日以内作出决定；不同意变更的，应当告知申请人并说明理由。"
+     scopeNote := "仅核第50条第2款的三日决定期限及不同意时的说明理由义务，不判断变更申请的实质审查标准。"
+     assumptions := ["三日为自然日，含本数；同意变更时说明理由义务不触发。"]
+     externalFacts := ["收到申请之日、作出决定所用日数、是否同意变更、不同意时是否告知并说明理由。"] },
+   changeDecisionCompliance⟩
+
+/-- 防误报；不作为缺陷入库；待法学复核。变更申请决定合规须三日内作出决定，且同意变更
+或已告知并说明不同意理由。 -/
+theorem changeDecision_iff (f : ChangeApplicationFacts) :
+    changeDecisionRule.expected f = .established ↔
+      f.daysToDecide ≤ 3 ∧
+        (f.agreedToChange = .established ∨ f.reasonsExplained = .established) := by
+  unfold changeDecisionRule changeDecisionCompliance
+  dsimp only
+  by_cases h : f.daysToDecide ≤ 3 <;>
+    simp [h, FactStatus.and_eq_established_iff, or_established]
+
+@[legal_model] structure CustodyCareFacts where
+  careProvided : FactStatus
+  interviewOccurred : FactStatus
+  timeReasonablyArranged : FactStatus
+  recordsReadAndSigned : FactStatus
+
+@[legal_model] def custodyCareCompliance (f : CustodyCareFacts) : FactStatus :=
+  FactStatus.all [f.careProvided,
+    f.interviewOccurred.not.or
+      (f.timeReasonablyArranged.and f.recordsReadAndSigned)]
+
+@[legal_model] def custodyCareRule : LegalModel (CustodyCareFacts → FactStatus) :=
+  ⟨{ source := art50Text, methods := [.literal]
+     supporting := [⟨art25p1, .relatedProvision, "饮食、休息、安全与医疗服务保障及谈话讯问安排，适用于被管护人员。"⟩]
+     conclusion := "监察机关应当保障被管护人员等的饮食、休息和安全并提供医疗服务；对其谈话、讯问的，应当合理安排时间和时长，笔录由被谈话人、被讯问人阅看后签名。"
+     scopeNote := "仅核第50条第3款保障与笔录要件；谈话讯问未发生时，时间安排与签名要件不触发。"
+     assumptions := ["谈话、讯问是否发生作为独立事实；笔录签名仅在该事实成立时核对。"]
+     externalFacts := ["饮食休息安全与医疗服务保障、是否谈话或讯问、时间时长是否合理、笔录是否阅看后签名。"] },
+   custodyCareCompliance⟩
+
+/-- 防误报；不作为缺陷入库；待法学复核。保障义务成立且谈话讯问未发生或时间安排合理
+并已阅看签名。 -/
+theorem custodyCare_iff (f : CustodyCareFacts) :
+    custodyCareRule.expected f = .established ↔
+      f.careProvided = .established ∧
+        (f.interviewOccurred = .negated ∨
+          (f.timeReasonablyArranged = .established ∧
+            f.recordsReadAndSigned = .established)) := by
+  simp [custodyCareRule, custodyCareCompliance, FactStatus.all_eq_established_iff,
+    FactStatus.and_eq_established_iff, or_established, not_established_iff_negated]
+
+/-- 折抵刑期对应的刑种；纯换算分类，不单独构成法定规则。 -/
+@[legal_auxiliary "折抵刑期对应的刑种分类，供折抵比例换算复用"]
+inductive CustodySentence where
+  | control
+  | detention
+  | fixedTerm
+  deriving DecidableEq, Repr, Inhabited
+
+/-- 管护、留置一日折抵管制二日，折抵拘役、有期徒刑一日；纯换算辅助。 -/
+@[legal_auxiliary "管护留置折抵管制二倍、拘役或有期徒刑一倍的纯换算辅助"]
+def creditRequiredDays (sentence : CustodySentence) (days : Nat) : Nat :=
+  match sentence with
+  | .control => 2 * days
+  | .detention => days
+  | .fixedTerm => days
+
+@[legal_model] structure CreditFacts where
+  transferredForCrime : FactStatus
+  sentencedToPunishment : FactStatus
+  sentence : CustodySentence
+  guardingOrDetentionDays : Nat
+  creditedDays : Nat
+
+@[legal_model] def creditCompliance (f : CreditFacts) : FactStatus :=
+  (f.transferredForCrime.and f.sentencedToPunishment).not.or
+    (if creditRequiredDays f.sentence f.guardingOrDetentionDays ≤ f.creditedDays then
+      .established
+    else
+      .negated)
+
+@[legal_model] def creditRule : LegalModel (CreditFacts → FactStatus) :=
+  ⟨{ source := art50Text, methods := [.literal]
+     supporting := [⟨art25p1, .relatedProvision, "管护、留置折抵刑期的规则适用于被管护人员。"⟩]
+     conclusion := "被管护人员、被留置人员涉嫌犯罪移送司法机关后，被依法判处管制、拘役或者有期徒刑的，管护、留置一日折抵管制二日，折抵拘役、有期徒刑一日。"
+     scopeNote := "仅核第50条第4款折抵比例与已折抵日数，不判断刑期计算程序或裁判结果。"
+     assumptions := ["折抵仅在移送司法机关并被依法判处管制、拘役或者有期徒刑时触发；判处其他刑罚或未移送时不触发。"]
+     externalFacts := ["是否移送司法机关、是否被依法判处管制拘役或有期徒刑、管护或留置日数及实际折抵日数。"] },
+   creditCompliance⟩
+
+/-- 防误报；不作为缺陷入库；待法学复核。未触发折抵时视为合规；触发时折抵日数须达到
+管制二倍或拘役、有期徒刑一倍的法定比例。 -/
+theorem credit_iff (f : CreditFacts) :
+    creditRule.expected f = .established ↔
+      f.transferredForCrime = .negated ∨ f.sentencedToPunishment = .negated ∨
+        creditRequiredDays f.sentence f.guardingOrDetentionDays ≤ f.creditedDays := by
+  unfold creditRule creditCompliance
+  dsimp only
+  by_cases h : creditRequiredDays f.sentence f.guardingOrDetentionDays ≤ f.creditedDays <;>
+    simp [h, or_established, not_established_iff_negated, and_negated_iff]
+
+/-- 防误报；不作为缺陷入库；待法学复核。合成边界：管制五日折抵十日成立、九日不足；
+拘役五日折抵五日成立、四日不足；未移送或未判刑时折抵不触发。 -/
+theorem credit_examples :
+    creditRule.expected ⟨.established, .established, .control, 5, 10⟩ = .established ∧
+    creditRule.expected ⟨.established, .established, .control, 5, 9⟩ = .negated ∧
+    creditRule.expected ⟨.established, .established, .detention, 5, 5⟩ = .established ∧
+    creditRule.expected ⟨.established, .established, .fixedTerm, 5, 4⟩ = .negated ∧
+    creditRule.expected ⟨.negated, .established, .fixedTerm, 5, 0⟩ = .established ∧
+    creditRule.expected ⟨.established, .negated, .fixedTerm, 5, 0⟩ = .established ∧
+    creditRule.expected ⟨.undetermined, .established, .fixedTerm, 5, 0⟩ = .undetermined := by
   decide
 
 /-! ## 第26条：查询、冻结与解除退还 -/
@@ -836,11 +956,14 @@ theorem maySeizeOrCollect_iff (f : SeizureFacts) :
   copyDelivered : FactStatus
   designatedCustody : FactStatus
   noDamageOrOtherUse : FactStatus
+  /-- 物品价值是否不明；仅在价值不明时触发鉴定与专门封存义务。 -/
+  valueUnknown : FactStatus
   unknownValueAppraisedAndSealed : FactStatus
 
 @[legal_model] def seizureProcedure (f : SeizureProcedureFacts) : FactStatus :=
   FactStatus.all [f.originalsCollected, f.inventorySignedByPresent, f.copyDelivered,
-    f.designatedCustody, f.noDamageOrOtherUse, f.unknownValueAppraisedAndSealed]
+    f.designatedCustody, f.noDamageOrOtherUse,
+    f.valueUnknown.not.or f.unknownValueAppraisedAndSealed]
 
 @[legal_model] def seizureProcedureRule :
     LegalModel (SeizureProcedureFacts → FactStatus) :=
@@ -848,18 +971,35 @@ theorem maySeizeOrCollect_iff (f : SeizureFacts) :
      supporting := [⟨art28p2, .relatedProvision, "同一条第二款：专用账户场所人员保管、交接对账、禁止毁损他用及价值不明物品鉴定封存。"⟩]
      conclusion := "调取查封扣押应收集原物原件、会同持有人保管人见证人拍照登记编号开列清单并签名交副本；应专用账户场所人员妥善保管、履行交接调取手续、定期对账、不得毁损或他用；价值不明物品应及时鉴定并专门封存。"
      scopeNote := "仅核第28条第1款后句及第2款程序要件，不判断清单形式细节、鉴定结论或违反程序的责任。"
-     assumptions := ["价值不明物品鉴定封存仅在价值不明事实触发时列为本模型要件；为避免省略，模型将该项作为独立事实要求核验。"]
-     externalFacts := ["原物原件、清单核对签名及副本交付、专用保管、交接对账、禁止毁损他用、价值不明物品鉴定封存。"] },
+     assumptions := ["价值不明物品鉴定封存仅在价值不明事实成立时触发；价值明确时该项不构成要件。"]
+     externalFacts := ["原物原件、清单核对签名及副本交付、专用保管、交接对账、禁止毁损他用、物品价值是否不明及需要时的鉴定封存。"] },
    seizureProcedure⟩
 
-/-- 防误报；不作为缺陷入库；待法学复核。第28条第1款后句与第2款各项程序事实均须成立。 -/
+/-- 防误报；不作为缺陷入库；待法学复核。第28条第1款后句与第2款各项程序事实均须成立；
+价值不明时的鉴定封存仅在价值不明成立时触发。 -/
 theorem seizureProcedure_iff (f : SeizureProcedureFacts) :
     seizureProcedureRule.expected f = .established ↔
       f.originalsCollected = .established ∧
       f.inventorySignedByPresent = .established ∧ f.copyDelivered = .established ∧
       f.designatedCustody = .established ∧ f.noDamageOrOtherUse = .established ∧
-      f.unknownValueAppraisedAndSealed = .established := by
-  simp [seizureProcedureRule, seizureProcedure, FactStatus.all_eq_established_iff]
+      (f.valueUnknown = .negated ∨
+        f.unknownValueAppraisedAndSealed = .established) := by
+  simp [seizureProcedureRule, seizureProcedure, FactStatus.all_eq_established_iff,
+    or_established, not_established_iff_negated]
+
+/-- 防误报；不作为缺陷入库；待法学复核。合成对照：价值明确且未鉴定仍合规；价值不明
+而未鉴定封存则不合规。 -/
+theorem seizureProcedure_examples :
+    seizureProcedureRule.expected
+      ⟨.established, .established, .established, .established, .established,
+        .negated, .negated⟩ = .established ∧
+    seizureProcedureRule.expected
+      ⟨.established, .established, .established, .established, .established,
+        .established, .negated⟩ = .negated ∧
+    seizureProcedureRule.expected
+      ⟨.established, .established, .established, .established, .established,
+        .established, .established⟩ = .established := by
+  decide
 
 /-- 第28条第3款：查明无关后三日内解除查封扣押并退还。 -/
 @[legal_model] def seizureReleaseWithin (unrelated : FactStatus) (days : Nat) : FactStatus :=
@@ -1099,13 +1239,9 @@ theorem technicalDuration_examples :
 
 /-! ## 第32条：通缉 -/
 
-@[legal_source] def art32p1 : LawSource.SourceText where
+@[legal_source] def art32Text : LawSource.SourceText where
   provision := ⟨.registered "cn_02_043", "2025-06-01", 32, "1"⟩
-  quotation := "依法应当留置的被调查人如果在逃，监察机关可以决定在本行政区域内通缉，由公安机关发布通缉令，追捕归案。"
-
-@[legal_source] def art32p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_043", "2025-06-01", 32, "2"⟩
-  quotation := "通缉范围超出本行政区域的，应当报请有权决定的上级监察机关决定。"
+  quotation := "依法应当留置的被调查人如果在逃，监察机关可以决定在本行政区域内通缉，由公安机关发布通缉令，追捕归案。通缉范围超出本行政区域的，应当报请有权决定的上级监察机关决定。"
 
 @[legal_model] structure WantedFacts where
   shouldBeDetained : FactStatus
@@ -1118,8 +1254,7 @@ theorem technicalDuration_examples :
     f.beyondAdministrativeRegion.not.or f.superiorDecision]
 
 @[legal_model] def wantedRule : LegalModel (WantedFacts → FactStatus) :=
-  ⟨{ source := art32p1, methods := [.literal, .systematic]
-     supporting := [⟨art32p2, .relatedProvision, "同一条第二款：超出本行政区域的通缉应报请有权决定的上级监察机关决定。"⟩]
+  ⟨{ source := art32Text, methods := [.literal, .systematic]
      conclusion := "依法应当留置的被调查人在逃，监察机关可决定在本行政区域内通缉并由公安机关发布通缉令追捕归案；范围超出本行政区域的，应报请有权决定的上级监察机关决定。"
      scopeNote := "仅核第32条通缉决定条件与跨区域报请要求，不判断公安机关发布通缉令程序或追捕措施。"
      assumptions := ["未超出本行政区域时不触发上级决定要件。"]
@@ -1136,13 +1271,9 @@ theorem wantedLawful_iff (f : WantedFacts) :
 
 /-! ## 第33条：限制出境 -/
 
-@[legal_source] def art33p1 : LawSource.SourceText where
+@[legal_source] def art33Text : LawSource.SourceText where
   provision := ⟨.registered "cn_02_043", "2025-06-01", 33, "1"⟩
-  quotation := "监察机关为防止被调查人及相关人员逃匿境外，经省级以上监察机关批准，可以对被调查人及相关人员采取限制出境措施，由公安机关依法执行。"
-
-@[legal_source] def art33p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_043", "2025-06-01", 33, "2"⟩
-  quotation := "对于不需要继续采取限制出境措施的，应当及时解除。"
+  quotation := "监察机关为防止被调查人及相关人员逃匿境外，经省级以上监察机关批准，可以对被调查人及相关人员采取限制出境措施，由公安机关依法执行。对于不需要继续采取限制出境措施的，应当及时解除。"
 
 @[legal_model] structure ExitRestrictionFacts where
   preventFlightAbroad : FactStatus
@@ -1155,13 +1286,13 @@ theorem wantedLawful_iff (f : WantedFacts) :
     f.investigatedOrRelatedPerson, f.executedByPublicSecurity]
 
 @[legal_model] def exitRestrictionRule : LegalModel (ExitRestrictionFacts → FactStatus) :=
-  ⟨{ source := art33p1, methods := [.literal]
-     conclusion := "为防止被调查人及相关人员逃匿境外，经省级以上监察机关批准，可对被调查人及相关人员采取限制出境措施，由公安机关依法执行。"
-     scopeNote := "仅核第33条第1款目的、批准层级、对象范围与执行机关，不判断执行方式、期限或救济。"
+  ⟨{ source := art33Text, methods := [.literal]
+     conclusion := "为防止被调查人及相关人员逃匿境外，经省级以上监察机关批准，可对被调查人及相关人员采取限制出境措施，由公安机关依法执行；不需要继续采取时应当及时解除。"
+     scopeNote := "仅核第33条前句目的、批准层级、对象范围与执行机关，不判断执行方式、期限或救济。"
      externalFacts := ["防止逃匿境外目的、省级以上批准、对象身份、公安机关依法执行。"] },
    exitRestrictionLawful⟩
 
-/-- 防误报；不作为缺陷入库；待法学复核。第33条第1款目的、省级以上批准、对象及公安执行均须成立。 -/
+/-- 防误报；不作为缺陷入库；待法学复核。第33条前句目的、省级以上批准、对象及公安执行均须成立。 -/
 theorem exitRestriction_iff (f : ExitRestrictionFacts) :
     exitRestrictionRule.expected f = .established ↔
       f.preventFlightAbroad = .established ∧
@@ -1170,12 +1301,12 @@ theorem exitRestriction_iff (f : ExitRestrictionFacts) :
       f.executedByPublicSecurity = .established := by
   simp [exitRestrictionRule, exitRestrictionLawful, FactStatus.all_eq_established_iff]
 
-/-- 第33条第2款：不需要继续采取限制出境措施时应当及时解除。 -/
+/-- 第33条后句：不需要继续采取限制出境措施时应当及时解除。 -/
 @[legal_model] def exitReleaseCompliance (noLongerNeeded timelyReleased : FactStatus) : FactStatus :=
   noLongerNeeded.not.or timelyReleased
 
 @[legal_model] def exitReleaseRule : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := art33p2, methods := [.literal]
+  ⟨{ source := art33Text, methods := [.literal]
      conclusion := "不需要继续采取限制出境措施的，应当及时解除。"
      scopeNote := "仅核解除义务触发与及时解除事实，不判断及时性的具体时限或解除程序。"
      externalFacts := ["是否不需要继续采取及是否及时解除。"] }, exitReleaseCompliance⟩
@@ -1186,4 +1317,4 @@ theorem exitRelease_iff (needed released : FactStatus) :
       needed = .negated ∨ released = .established := by
   cases needed <;> cases released <;> decide
 
-end CnLaw.Semantics.Constitution.Supervision.CoerciveMeasures
+end CnLaw.Semantics.Constitutional.Supervision.CoerciveMeasures
