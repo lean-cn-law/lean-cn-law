@@ -4,7 +4,7 @@
 
 | 法定条款项 / 核验目的 | 建模符号 | 证明定理 |
 |---|---|---|
-| 第 72 条：2021 年 8 月 1 日施行及临界日期分界（`20210731` 未施行、`20210801` 施行） | `effectiveDate`, `inForceOn` | `art72_in_force_iff`, `art72_effective_cliff_concrete` |
+| 第 72 条仅用于判断施行起点，两项定理均不计入语义覆盖登记。只有合法公历日期且不早于 2021 年 8 月 1 日时才返回 `true`。 | `effectiveDate`, `inForceOn` | `art72_in_force_iff`, `art72_effective_cliff_concrete` |
 | 第 69、70 条：武警部队所属军事设施“适用本法”与国防科技工业重要武器装备设施“参照本法有关规定执行”分流 | `SpecialFacilitySubject`, `ApplicationMode`, `applicationModeOf` | `art69_art70_application_mode_split` |
 | 第 11、15、19 条：四类区域划定主体权限、临时区域涉海事前征求意见强制门控，以及第 11/19 条关于特别重要陆地/水域军事禁区外围安全控制范围划定主体的文义真空与体系解释分歧（审计线索 `aec6dcd7991b`） | `ZoneDelineationKind`, `DelineationAuthority`, `zoneDelineationAuthorized`, `art15TemporaryZoneValid`, `art19SecurityControlLiteralAuthorized`, `art19SecurityControlSystematicAuthorized` | `art11_art15_delineation_authority_iff`, `art15_maritime_consultation_required`, `art11_art19_specially_important_literal_gap`, `art11_art19_literal_vs_systematic_divergence` |
 | 第 18、23、24 条：水域军事禁区无审批例外、陆地禁区战区级以上审批 vs 陆地/水域管理区军级以上审批、水域管理区水产养殖绝对禁止与捕捞“不影响军用舰船行动”充要条件、军民合用港口地方管理水域降低至军事设施管理单位事前同意 | `MilitaryApprovalRank`, `ProtectedAreaKind`, `ZoneActivityKind`, `zoneActivityPermitted` | `art18p2_water_restricted_no_approval_exception`, `art18_vs_art23_land_approval_hierarchy`, `art23p2_water_admin_fishing_iff`, `art23p2_aquaculture_strictly_prohibited`, `art24p1_dual_use_port_lower_threshold` |
@@ -16,7 +16,7 @@
 **建模边界、配套核查与待法学复核事项**：
 - **配套行政法规核查**：截至 2026 年 12 月，国务院、中央军委配套行政法规《中华人民共和国军事设施保护法实施办法》（2001 年 1 月 12 日国务院、中央军委令第 298 号公布施行，司法部行政法规库 `https://xzfg.moj.gov.cn/front/law/detail?LawID=555`）尚未随 2021 年母法全面修订；本模块严格锚定 2021 年修订母法文本。
 - **三处文义缺口/分歧待法学复核定性**：
-  1. 第 11 条与第 19 条（审计线索 `aec6dcd7991b`）：特别重要的陆地、水域军事禁区外围安全控制范围划定主体在严格文义下形成衔接真空，在体系/举轻以明重读法下归国务院和中央军委一并划定（倾向 `interpretiveGap`）；
+  1. 第 11 条与第 19 条（审计线索 `aec6dcd7991b`）：特别重要的陆地、水域军事禁区外围安全控制范围划定主体在严格文义下形成衔接真空，在体系/举轻以明重读法下归国务院和中央军委一并划定（倾向认定为解释空白）；
   2. 第 28 条第 1 款与第 55 条：危害作战工程安全的“采伐林木”未列入第 55 条罚则与林业草原主管部门执法清单，是否可由《森林法》或本法第 60 条第（五）项、第 66 条第 2 款兜底待复核；
   3. 第 28 条第 3 款与第 56 条：未经师级以上批准对未划入两区的作战工程进行摄录勘测未列入第 56 条（且第 60 条第（四）项明文仅列军事禁区、军事管理区），是否通过第 60 条第（五）项或第 63 条第（四）项衔接待复核。
 - **外部事实与裁量边界**：涉海事职权、项目是否可能影响保护、是否影响军用舰船行动及审批文件真实性采用 `FactStatus` 三值逻辑，缺证保持 `.undetermined`；“特别重要”“通常不得超过九十日”的例外事由及“情节严重”属外部裁量输入。

@@ -142,11 +142,5 @@
     "article": "69",
     "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.ProtectionAndApprovals",
     "theorem": "CnLaw.Semantics.Administrative.MilitaryFacilities.art69_art70_application_mode_split"
-  },
-  {
-    "law_id": "cn_04_016",
-    "article": "72",
-    "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.ProtectionAndApprovals",
-    "theorem": "CnLaw.Semantics.Administrative.MilitaryFacilities.art72_in_force_iff"
   }
 ]

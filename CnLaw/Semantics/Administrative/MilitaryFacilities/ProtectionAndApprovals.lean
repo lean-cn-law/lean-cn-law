@@ -1,5 +1,6 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
+import CnLaw.Kernel.TimePeriod
 import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-!
@@ -35,9 +36,9 @@ open CnLaw.Semantics.Shared.ActionVocabulary
 /-- 法定施行日期：2021 年 8 月 1 日（`YYYYMMDD`）。 -/
 @[legal_model] def effectiveDate : Nat := 20210801
 
-/-- 按公历 `YYYYMMDD` 判断 2021 年修订《军事设施保护法》当日是否已施行。 -/
+/-- 按公历 `YYYYMMDD` 判断 2021 年修订《军事设施保护法》当日是否已施行，非法日期返回 `false`。 -/
 @[legal_model] def inForceOn (ymd : Nat) : Bool :=
-  decide (effectiveDate ≤ ymd)
+  (TimePeriod.Ymd.ofDay? ymd).isSome && decide (effectiveDate ≤ ymd)
 
 @[legal_source] def sourceArt72 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_016", "2021-08-01", 72, "1"⟩
@@ -48,19 +49,26 @@ open CnLaw.Semantics.Shared.ActionVocabulary
      methods := [.literal]
      conclusion := "2021 年修订《军事设施保护法》自 2021 年 8 月 1 日起施行，此前尚未生效，当日及之后处于施行状态。"
      scopeNote := "仅刻画 2021 年修订文本整体施行起点，不涉及旧法时期行为的溯及力或过渡适用。"
-     assumptions := ["日期以公历 YYYYMMDD 整数在单一时间轴上比较。"] },
+     assumptions := ["先按公历校验 YYYYMMDD 输入，仅对合法日期比较施行起点。"] },
    (effectiveDate, inForceOn)⟩
 
-/-- 第 72 条充要定理：2021 年修订文本于指定日期已施行，当且仅当该日期不早于 20210801。 -/
+/-- 第 72 条充要定理：2021 年修订文本于指定日期已施行，当且仅当输入是合法公历日期且不早于 20210801。 -/
 theorem art72_in_force_iff (ymd : Nat) :
-    inForceOn ymd = true ↔ 20210801 ≤ ymd := by
-  unfold inForceOn effectiveDate
-  exact decide_eq_true_iff
+    inForceOn ymd = true ↔ (TimePeriod.Ymd.ofDay? ymd).isSome = true ∧ 20210801 ≤ ymd := by
+  rw [inForceOn, Bool.and_eq_true]
+  exact and_congr_right fun _ => decide_eq_true_iff
 
 /-- 第 72 条临界日期具体锚：2021-07-31 未施行，2021-08-01 施行。 -/
 theorem art72_effective_cliff_concrete :
     inForceOn 20210731 = false ∧ inForceOn 20210801 = true := by
   decide
+
+-- 非法日、非法月和平年 2 月 29 日均不能触发施行判断，闰年 2 月 29 日可正常比较。
+example : inForceOn 20210832 = false := by decide
+example : inForceOn 20219999 = false := by decide
+example : inForceOn 20211301 = false := by decide
+example : inForceOn 20230229 = false := by decide
+example : inForceOn 20240229 = true := by decide
 
 /-- 第 69、70 条明列的两类特别适用对象。 -/
 @[legal_model, legal_non_action] inductive SpecialFacilitySubject where
