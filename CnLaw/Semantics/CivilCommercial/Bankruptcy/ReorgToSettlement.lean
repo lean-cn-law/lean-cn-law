@@ -516,12 +516,16 @@ theorem conversion_candidates_diverge (f : ConversionFacts)
     (hRuling : f.settlementRulingDay = some d) (hOrder : r ≤ d)
     (hExercise : f.exerciseDay = none ∨ ∃ q, f.exerciseDay = some q ∧ d ≤ q) :
     conversionStay f = .established ∧ conversionStayConversion f = .negated := by
-  have hOrderStatus : conversionOrder f = .established := by
-    simp [conversionOrder, hReorg, hRuling, hOrder]
-  constructor
-  · exact (conversionStay_iff f).2 ⟨hActive, hSec, hNoRestore, hOrderStatus⟩
-  · rcases hExercise with hNone | ⟨q, hq, hdq⟩
+  rcases hExercise with hNone | ⟨q, hq, hdq⟩
+  · have hOrderStatus : conversionOrder f = .established := by
+      simp [conversionOrder, hReorg, hRuling, hOrder, hNone]
+    constructor
+    · exact (conversionStay_iff f).2 ⟨hActive, hSec, hNoRestore, hOrderStatus⟩
     · simp [conversionStayConversion, hRuling, hReorg, hOrder, hNone]
+  · have hOrderStatus : conversionOrder f = .established := by
+      simp [conversionOrder, hReorg, hRuling, hOrder, hq, hdq]
+    constructor
+    · exact (conversionStay_iff f).2 ⟨hActive, hSec, hNoRestore, hOrderStatus⟩
     · simp [conversionStayConversion, hRuling, hReorg, hOrder, hq, hdq]
 
 theorem conversion_candidate_disagreement :
