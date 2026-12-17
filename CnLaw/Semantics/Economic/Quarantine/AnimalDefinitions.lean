@@ -283,10 +283,10 @@ def scopeCandidate (includeOtherLaw : Bool) : Interpretation.Candidate CrossLawS
 /-- 防误报；不作为缺陷入库；待法学复核。两候选均为未核验状态，不进入现行规则集，
 且在同一对象可能满足他法定义而不满足本法定义时给出分歧。 -/
 theorem scope_candidates_unverified_and_disagree :
-    (crossLawScopeBinding.expected ({ quarantineDefinitionMet := .established
+    (crossLawScopeBinding.expected ({ quarantineDefinitionMet := .established,
          otherLawDefinitionMet := .negated } : CrossLawScope)).map (·.status) =
         [.unverified, .unverified] ∧
-    (crossLawScopeBinding.expected ({ quarantineDefinitionMet := .established
+    (crossLawScopeBinding.expected ({ quarantineDefinitionMet := .established,
          otherLawDefinitionMet := .negated } : CrossLawScope)).all
         (fun c => !c.isCurrent) = true ∧
     Interpretation.DisagreeOn (fun _ : CrossLawScope => True)
@@ -295,7 +295,7 @@ theorem scope_candidates_unverified_and_disagree :
   · simp [crossLawScopeBinding, scopeCandidates, scopeCandidate]
   · simp [crossLawScopeBinding, scopeCandidates, scopeCandidate,
       Candidate.isCurrent, CandidateStatus.inCurrentRuleSet]
-  · refine ⟨({ quarantineDefinitionMet := .negated
+  · refine ⟨({ quarantineDefinitionMet := .negated,
                otherLawDefinitionMet := .established } : CrossLawScope),
       trivial, Or.inr ⟨?_, ?_⟩⟩
     · simp [scopeCandidate]
