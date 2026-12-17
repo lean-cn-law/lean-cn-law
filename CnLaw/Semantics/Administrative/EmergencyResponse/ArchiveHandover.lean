@@ -409,7 +409,7 @@ example :
       externalFacts := ["应急处置结束事实、主体身份、受影响地区范围、实际调查评估与恢复行为。"] }
     reviewDuties
 
-/-- 第87条：第一款三项义务共享应对结束与统一领导政府前提；第二款由受影响地区政府触发。
+/-- 第87条：第一款三项义务共享应急处置工作结束与统一领导政府前提；第二款由受影响地区政府触发。
 防误报；不作为缺陷入库；待法学复核。 -/
 theorem reviewDuties_iff (r : PostResponseReview) :
     ((reviewDuties r).investigateImpactAndLoss = .established ↔
@@ -501,8 +501,8 @@ theorem summaryDuties_iff (r : PostResponseSummary) :
 @[legal_model] structure ArchiveMaterialDuties where
   archiveDuty : FactStatus
   transferDuty : FactStatus
-  archiveBreach : FactStatus
-  transferBreach : FactStatus
+  archivePending : FactStatus
+  transferPending : FactStatus
   deriving DecidableEq, Repr
 
 @[legal_model] def archiveMaterialDuties (r : ArchiveMaterialRecord) : ArchiveMaterialDuties :=
@@ -516,13 +516,13 @@ theorem summaryDuties_iff (r : PostResponseSummary) :
   LegalModel.mk
     { source := art94Archive
       methods := [.literal]
-      conclusion := "突发事件应对工作中形成的材料，无论其类型，均须按国家规定归档并向相关档案馆移交。"
-      scopeNote := "只判断材料形成事实触发的归档与移交义务及未履行状态；本句未排除含个人信息材料，也未明示匿名化、去标识化或与第85条的衔接规则。"
-      assumptions := ["归档与移交作为两项并列义务核验；国家规定的具体格式、期限与移交对象由外部规范核定。"]
-      externalFacts := ["材料是否在突发事件应对工作中形成、是否按国家规定归档、是否已向相关档案馆移交。"] }
+      conclusion := "突发事件应对工作中形成的材料，无论其类型，均应按国家规定归档并向相关档案馆移交；模型分别输出归档与移交待完成状态。"
+      scopeNote := "只判断材料形成事实触发的归档与移交义务及尚未完成状态；待完成不等同于逾期、违法或拒不履行，具体期限、提前移交条件与国家规定由外部规范核定。本句未排除含个人信息材料，也未明示匿名化、去标识化或与第85条的衔接规则。"
+      assumptions := ["归档与移交作为两项并列义务核验；国家规定的具体格式、期限、提前移交条件与移交对象由外部规范核定。"]
+      externalFacts := ["材料是否在突发事件应对工作中形成、是否已按国家规定归档、是否已向相关档案馆移交，以及国家规定的具体期限与条件。"] }
     archiveMaterialDuties
 
-/-- 第94条第一款：四项机制义务共享国家档案主管部门身份；不扩及形成材料主体。
+/-- 第94条前句：四项机制义务共享国家档案主管部门身份；不扩及形成材料主体。
 防误报；不作为缺陷入库；待法学复核。 -/
 theorem archiveMechanism_iff (r : ArchiveMechanismRecord) :
     ((archiveMechanismDuties r).collectionMechanism = .established ↔
@@ -535,26 +535,29 @@ theorem archiveMechanism_iff (r : ArchiveMechanismRecord) :
       r.isNationalArchiveAuthority = .established) := by
   simp [archiveMechanismDuties]
 
-/-- 第94条第二款：归档与移交义务由材料形成事实触发，与档案主管部门机制义务主体分离。
+/-- 第94条后句：归档与移交义务由材料形成事实触发，与档案主管部门机制义务主体分离；输出的是待完成状态而非违法认定，未到期亦可能为待完成。
 防误报；不作为缺陷入库；待法学复核。 -/
 theorem archiveMaterial_iff (r : ArchiveMaterialRecord) :
     ((archiveMaterialDuties r).archiveDuty = .established ↔
       r.formedInResponseWork = .established) ∧
     ((archiveMaterialDuties r).transferDuty = .established ↔
       r.formedInResponseWork = .established) ∧
-    ((archiveMaterialDuties r).archiveBreach = .established ↔
+    ((archiveMaterialDuties r).archivePending = .established ↔
       r.formedInResponseWork = .established ∧
       r.archivedAccordingToStateRules = .negated) ∧
-    ((archiveMaterialDuties r).transferBreach = .established ↔
+    ((archiveMaterialDuties r).transferPending = .established ↔
       r.formedInResponseWork = .established ∧
       r.transferredToRelevantArchive = .negated) := by
   simp [archiveMaterialDuties, FactStatus.and_eq_established_iff, not_eq_established_iff]
 
+/-- 待完成状态示例：材料已按国家规定归档但尚未移交时，`transferPending` 成立；这仅是待完成
+状态，不表示逾期或违法，具体移交期限、提前移交条件与国家规定由外部规范核定。 -/
 example :
-    let m : ArchiveMaterialRecord := ⟨.established, .negated, .negated⟩
-    (archiveMaterialDuties m).archiveDuty = .established ∧
-    (archiveMaterialDuties m).archiveBreach = .established ∧
-    (archiveMaterialDuties { m with formedInResponseWork := .negated }).transferDuty = .negated := by decide
+    let m : ArchiveMaterialRecord := ⟨.established, .established, .negated⟩
+    (archiveMaterialDuties m).transferPending = .established ∧
+    (archiveMaterialDuties m).archivePending = .negated ∧
+    (archiveMaterialDuties { m with formedInResponseWork := .negated }).transferDuty = .negated := by
+  decide
 
 /-! ## 第 99 条：第84、85条个人信息保护规定的处罚入口 -/
 
@@ -637,7 +640,7 @@ example :
     { source := art85Purpose
       methods := [.literal, .systematic]
       supporting := [⟨art85Exception, .relatedProvision, "第85条后句限定留存或延期销毁的评估例外。"⟩,
-        ⟨art94Archive, .relatedProvision, "第94条第二款对应对工作中形成的材料设定归档与移交义务，未明示排除含个人信息材料。"⟩]
+        ⟨art94Archive, .relatedProvision, "第94条后句对应对工作中形成的材料设定归档与移交义务，未明示排除含个人信息材料。"⟩]
       conclusion := "同一份应对中形成且含个人信息的材料，应对结束后同时满足第85条销毁义务触发与第94条归档移交义务触发；若第85条评估例外未合格，则字面要求销毁与归档原样材料并立。"
       scopeNote := "用于并列呈现衔接空白与候选解释分歧，不判断实际案件应否归档、匿名化是否可行或哪一解释有权；不认定立法瑕疵。"
       assumptions := ["同一份含个人信息的材料中，原件个人信息被销毁后不能仍随原件原样归档；归档对象与个人信息处理方式的可行性由外部事实给定。"]
