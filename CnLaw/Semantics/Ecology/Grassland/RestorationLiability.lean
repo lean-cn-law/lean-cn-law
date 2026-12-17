@@ -22,7 +22,8 @@ import CnLaw.Kernel.Organization
 - 第67条缺少恢复植被后果仅按本条明列后果建模，并不排除其他法律或一般
   行政命令权的可能补充；模型并列候选解释，全部 `unverified`，不进入现行
   规则集，不擅自认定立法瑕疵、解释空白或有意留白。
-- 罚款以人民币分为精确单位；违法所得存在及数额、是否造成损失均由外部核定。
+- 罚款以人民币分为精确单位；有违法所得须为正数，some 0 作为非法输入保留未定；
+  违法所得存在及数额、是否造成损失均由外部核定。
 -/
 
 namespace CnLaw.Semantics.GrasslandRestoration
@@ -111,7 +112,8 @@ theorem forbiddenActivity_iff (p : ProhibitedActivity) :
   rw [forbiddenActivity, FactStatus.and_eq_established_iff, listedFragile_iff, hOr]
 
 /-- 第67条的事实集合。违法所得 none 表示依法认定没有违法所得，
-some g 表示存在违法所得且金额为 g 分；损失事实单独核定。 -/
+some g 表示存在违法所得且金额为 g 分（g 须为正数，some 0 视为非法输入）；
+损失事实单独核定。 -/
 @[legal_model] structure Art67Facts where
   area : FragileArea
   plantDigging : FactStatus
@@ -122,24 +124,44 @@ some g 表示存在违法所得且金额为 g 分；损失事实单独核定。 
 @[legal_model] def art67Violation (f : Art67Facts) : FactStatus :=
   forbiddenActivity ⟨f.area, f.plantDigging, f.otherDestruction⟩
 
-/-- 一般责任后果字段。orderRestoreVegetation 由具体条文是否列明恢复植被决定。 -/
+/-- 罚款立法模式：无罚款、可以并处的裁量罚款、应当并处的强制罚款。 -/
+@[legal_model] inductive FineMode where
+  | none
+  | discretionary
+  | mandatory
+  deriving DecidableEq, Repr
+
+/-- 一般责任后果字段。orderRestoreVegetation 由具体条文是否列明恢复植被决定；
+fineDuty 表示罚款后果可适用，fineIsMandatory 区分强制“并处”与裁量“可以并处”。 -/
 @[legal_model] structure Remedy where
   orderStop : FactStatus
   orderRestoreVegetation : FactStatus
   confiscate : FactStatus
-  mayFine : FactStatus
+  /-- 罚款后果是否可适用；未配置罚款时为否定。 -/
+  fineDuty : FactStatus
+  /-- 罚款是否属“并处”的强制义务；false 表示“可以并处”的裁量罚款。 -/
+  fineIsMandatory : Bool
   compensation : FactStatus
 
-@[legal_model] def applyRemedy (restoreVegetation mayFine : Bool)
+@[legal_model] def applyRemedy (restoreVegetation : Bool) (fineMode : FineMode)
     (violation loss : FactStatus) : Remedy :=
   { orderStop := violation
     orderRestoreVegetation := violation.and (FactStatus.ofBool restoreVegetation)
     confiscate := violation
-    mayFine := violation.and (FactStatus.ofBool mayFine)
+    fineDuty := match fineMode with
+      | .none => .negated
+      | _ => violation
+    fineIsMandatory := match fineMode with
+      | .mandatory => true
+      | _ => false
     compensation := violation.and loss }
 
 @[legal_model] def art67Remedy (violation loss : FactStatus) : Remedy :=
-  applyRemedy false true violation loss
+  applyRemedy false .discretionary violation loss
+
+/-- 目的性扩张候选的独立语义函数：在责令停止之外包含限期恢复植被。 -/
+@[legal_model] def art67PurposiveRemedy (violation loss : FactStatus) : Remedy :=
+  applyRemedy true .discretionary violation loss
 
 @[legal_model] def art67Model : LegalModel (Art67Facts → FactStatus × Remedy) :=
   LegalModel.mk
@@ -160,7 +182,8 @@ theorem art67_response_spec (f : Art67Facts)
     r.orderStop = .established ∧
     r.orderRestoreVegetation = .negated ∧
     r.confiscate = .established ∧
-    r.mayFine = .established ∧
+    r.fineDuty = .established ∧
+    r.fineIsMandatory = false ∧
     (r.compensation = .established ↔ f.lossToOwnerOrUser = .established) := by
   have hStop : (art67Remedy (art67Violation f) f.lossToOwnerOrUser).orderStop =
       .established := by
@@ -171,14 +194,17 @@ theorem art67_response_spec (f : Art67Facts)
   have hConf : (art67Remedy (art67Violation f) f.lossToOwnerOrUser).confiscate =
       .established := by
     simp [art67Remedy, applyRemedy, h]
-  have hFine : (art67Remedy (art67Violation f) f.lossToOwnerOrUser).mayFine =
+  have hFine : (art67Remedy (art67Violation f) f.lossToOwnerOrUser).fineDuty =
       .established := by
-    simp [art67Remedy, applyRemedy, FactStatus.established_and, FactStatus.ofBool, h]
+    simp [art67Remedy, applyRemedy, h]
+  have hMand : (art67Remedy (art67Violation f) f.lossToOwnerOrUser).fineIsMandatory =
+      false := by
+    decide
   have hComp :
       (art67Remedy (art67Violation f) f.lossToOwnerOrUser).compensation = .established ↔
         f.lossToOwnerOrUser = .established := by
     simp [art67Remedy, applyRemedy, FactStatus.and_eq_established_iff, FactStatus.ofBool, h]
-  exact ⟨hStop, hRestore, hConf, hFine, hComp⟩
+  exact ⟨hStop, hRestore, hConf, hFine, hMand, hComp⟩
 
 /-- 防误报；不作为缺陷入库；待法学复核。
 第67条在无现金款物、仅有植被破坏时仍触发停止与没收后果，但无恢复植被列明项。 -/
@@ -192,16 +218,18 @@ theorem destruction_without_restoration :
 金额以人民币分计，是否并处罚款本身保留裁量。 -/
 @[legal_model] def art67FineRange (gains : Option Nat) (amount : Nat) : FactStatus :=
   match gains with
-  | some g => FactStatus.ofBool (decide (g ≤ amount ∧ amount ≤ 5 * g))
-  | none => FactStatus.ofBool (decide (amount ≤ 50000))
+  | some g =>
+    if 0 < g then FactStatus.ofBool (decide (g ≤ amount ∧ amount ≤ 5 * g))
+    else .undetermined
+  | none => FactStatus.ofBool (decide (amount ≤ 5000000))
 
 @[legal_model] def art67FineModel : LegalModel (Option Nat → Nat → FactStatus) :=
   LegalModel.mk
     { source := art67
       methods := [.literal]
-      conclusion := "有违法所得的，拟罚款须在一倍至五倍之间；没有违法所得的，拟罚款不超过五万元。"
+      conclusion := "有违法所得的，拟罚款须在一倍至五倍之间；没有违法所得的，拟罚款不超过五万元（5000000分）。"
       scopeNote := "仅检验拟并处罚款金额是否落在法定区间，不判断是否实际并处罚款或违法所得认定。"
-      assumptions := ["金额以人民币分计；零元保留在区间计算中，不等同于不应处罚。"]
+      assumptions := ["金额以人民币分计；有违法所得须为正数，some 0 与 none（没有违法所得）语义不同，作为非法输入保留未定。"]
       externalFacts := ["是否存在违法所得、违法所得金额及拟处罚款金额。"] }
     art67FineRange
 
@@ -209,14 +237,15 @@ theorem destruction_without_restoration :
 第67条罚款区间的两种情形分别等价刻画。 -/
 theorem art67Fine_iff (gains : Option Nat) (amount : Nat) :
     art67FineRange gains amount = .established ↔
-      (∃ g, gains = some g ∧ g ≤ amount ∧ amount ≤ 5 * g) ∨
-      (gains = none ∧ amount ≤ 50000) := by
+      match gains with
+      | some g => 0 < g ∧ g ≤ amount ∧ amount ≤ 5 * g
+      | none => amount ≤ 5000000 := by
   cases gains with
   | none =>
-    by_cases h : amount ≤ 50000 <;> simp [art67FineRange, FactStatus.ofBool, h]
+    by_cases h : amount ≤ 5000000 <;> simp [art67FineRange, FactStatus.ofBool, h]
   | some g =>
-    by_cases h : g ≤ amount ∧ amount ≤ 5 * g <;>
-      simp [art67FineRange, FactStatus.ofBool, h]
+    by_cases hg : 0 < g <;> by_cases h : g ≤ amount ∧ amount ≤ 5 * g <;>
+      simp [art67FineRange, FactStatus.ofBool, hg, h]
 
 /-- 防误报；不作为缺陷入库；待法学复核。
 一倍、五倍端点包含在内，超过五倍一分即否定；无违法所得时五万元端点包含在内。 -/
@@ -225,27 +254,28 @@ theorem art67Fine_boundaries (g : Nat) (hg : 0 < g) :
     art67FineRange (some g) (5 * g) = .established ∧
     art67FineRange (some g) (5 * g + 1) = .negated ∧
     art67FineRange (some g) (g - 1) = .negated ∧
-    art67FineRange none 50000 = .established ∧
-    art67FineRange none 50001 = .negated := by
+    art67FineRange none 5000000 = .established ∧
+    art67FineRange none 5000001 = .negated ∧
+    art67FineRange (some 0) 0 = .undetermined := by
   have h5 : g ≤ 5 * g := by omega
   have hnot5 : ¬ (g ≤ 5 * g + 1 ∧ 5 * g + 1 ≤ 5 * g) := by omega
   have hnotlow : ¬ (g ≤ g - 1) := by omega
-  simp [art67FineRange, FactStatus.ofBool, h5, hnot5, hnotlow]
+  simp [art67FineRange, FactStatus.ofBool, hg, h5, hnot5, hnotlow]
 
 /-- 第66条、第68条对照条款的恢复植被后果。 -/
 @[legal_model] def art66Remedy (violation loss : FactStatus) : Remedy :=
-  applyRemedy true true violation loss
+  applyRemedy true .mandatory violation loss
 
 @[legal_model] def art68Remedy (violation loss : FactStatus) : Remedy :=
-  applyRemedy true true violation loss
+  applyRemedy true .discretionary violation loss
 
 @[legal_model] def art66Model : LegalModel (FactStatus → FactStatus → Remedy) :=
   LegalModel.mk
     { source := art66
       methods := [.literal, .systematic]
       supporting := [⟨art67, .relatedProvision, "第67条对脆弱区破坏植被另设后果清单，可与本条对照。"⟩]
-      conclusion := "非法开垦草原尚不够刑事处罚时，行政机关责令停止违法行为并限期恢复植被，没收非法财物和违法所得，并处罚款。"
-      scopeNote := "仅建模恢复等行政责任字段，不建模刑事责任、罚款具体倍率或行政机关级别。"
+      conclusion := "非法开垦草原尚不够刑事处罚时，行政机关责令停止违法行为并限期恢复植被，没收非法财物和违法所得，并处罚款（“并处”为强制罚款，非裁量）。"
+      scopeNote := "仅建模恢复等行政责任字段，不建模刑事责任、罚款具体倍率或行政机关级别；强制罚款与第67、68条的裁量罚款分别标记。"
       externalFacts := ["非法开垦行为成立、是否构成犯罪、损失及违法所得事实。"] }
     art66Remedy
 
@@ -263,10 +293,13 @@ theorem art67Fine_boundaries (g : Nat) (hg : 0 < g) :
 第66条与第68条均在违法成立时触发限期恢复植被；第67条自身不列明该后果。 -/
 theorem neighboring_restoration_contrast :
     (art66Remedy .established .negated).orderRestoreVegetation = .established ∧
+    (art66Remedy .established .negated).fineDuty = .established ∧
+    (art66Remedy .established .negated).fineIsMandatory = true ∧
     (art68Remedy .established .negated).orderRestoreVegetation = .established ∧
-    (art67Remedy .established .negated).orderRestoreVegetation = .negated := by
-  simp [art66Remedy, art68Remedy, art67Remedy, applyRemedy,
-    FactStatus.and, FactStatus.ofBool]
+    (art68Remedy .established .negated).fineIsMandatory = false ∧
+    (art67Remedy .established .negated).orderRestoreVegetation = .negated ∧
+    (art67Remedy .established .negated).fineIsMandatory = false := by
+  simp [art66Remedy, art68Remedy, art67Remedy, applyRemedy]
 
 /-- 候选解释比较用事实，不进入现行规则集。 -/
 @[legal_auxiliary "合成比较用例：脆弱区采挖植物但未证明损失"]
@@ -280,10 +313,11 @@ def fragileDestructionCase : Art67Facts :=
   methods := [.literal]
   basis := { kind := .statutoryText
              sourceTitle := "《中华人民共和国草原法》第67条"
-             scopeNote := "按第67条明列后果清单理解，不包含限期恢复植被；待法学复核。" }
+             scopeNote := "按第67条明列后果清单理解，语义函数不产生恢复植被；对共同命题“第67条是否包含恢复植被义务”给出否定。待法学复核。" }
   status := .unverified
   applies := fun _ => True
-  holds := fun f => (art67Remedy (art67Violation f) f.lossToOwnerOrUser).orderRestoreVegetation = .negated
+  holds := fun f =>
+    (art67Remedy (art67Violation f) f.lossToOwnerOrUser).orderRestoreVegetation = .established
 
 @[legal_model] def impliedRestorationCandidate : Interpretation.Candidate Art67Facts where
   id := "grassland67-implied-restoration"
@@ -291,10 +325,11 @@ def fragileDestructionCase : Art67Facts :=
   methods := [.systematic, .purposive]
   basis := { kind := .counterfactualOrDraft
              sourceTitle := "第67条责令停止违法行为扩张包含恢复植被的假设"
-             scopeNote := "假设恢复植被可由第67条责令停止或保护义务目的性解释推出；条文未明列，仅作候选。" }
+             scopeNote := "以独立语义函数假设恢复植被可由第67条责令停止或保护义务目的性解释推出，对共同命题“第67条是否包含恢复植被义务”给出肯定；条文未明列，仅作候选。" }
   status := .unverified
   applies := fun _ => True
-  holds := fun f => (art67Remedy (art67Violation f) f.lossToOwnerOrUser).orderRestoreVegetation = .established
+  holds := fun f =>
+    (art67PurposiveRemedy (art67Violation f) f.lossToOwnerOrUser).orderRestoreVegetation = .established
 
 @[legal_model] def art67Interpretations (_ : Art67Facts) :
     List (Interpretation.Candidate Art67Facts) :=
@@ -307,7 +342,7 @@ def fragileDestructionCase : Art67Facts :=
       methods := [.literal, .systematic]
       supporting := [⟨art66, .relatedProvision, "第66条明确列有“限期恢复植被”。"⟩,
         ⟨art68, .relatedProvision, "第68条明确列有“限期恢复植被”。"⟩]
-      conclusion := "第67条是否自身包含恢复植被后果存在明列清单与目的性扩张两项候选解释，均待法学复核。"
+      conclusion := "两项候选对同一命题“第67条是否包含恢复植被义务”给出相反结论：明列清单候选否定，目的性扩张候选以独立语义函数肯定；均待法学复核。"
       scopeNote := "两项候选均为未核验解释，均不进入现行规则集；不排除其他法律或一般行政命令权补充，不认定规范空白或缺陷。"
       externalFacts := ["是否另有其他法律或一般行政命令权可责令恢复植被。"] }
     art67Interpretations
@@ -323,9 +358,9 @@ theorem art67Candidates_disagree_and_pending :
     expressOnlyCandidate.isCurrent = false ∧
     impliedRestorationCandidate.isCurrent = false := by
   refine ⟨rfl, ?_, rfl, rfl⟩
-  refine ⟨fragileDestructionCase, by decide, Or.inl ⟨?_, ?_⟩⟩
-  · change (art67Remedy (art67Violation fragileDestructionCase)
-      fragileDestructionCase.lossToOwnerOrUser).orderRestoreVegetation = .negated
+  refine ⟨fragileDestructionCase, by decide, Or.inr ⟨?_, ?_⟩⟩
+  · change (art67PurposiveRemedy (art67Violation fragileDestructionCase)
+      fragileDestructionCase.lossToOwnerOrUser).orderRestoreVegetation = .established
     decide
   · intro h
     change (art67Remedy (art67Violation fragileDestructionCase)
