@@ -4,7 +4,7 @@
 
 | Statutory provision / verification purpose | Model symbols | Theorems |
 |---|---|---|
-| Art. 32 & 2018 Amendment Decision: `20170628` original effective date, `20180427` amended edition boundary, and timeline implication | `originalEffectiveDate`, `amendment2018Date`, `inForceOn`, `in2018EditionOn` | `art32_in_force_iff`, `edition2018_iff`, `edition2018_implies_in_force` |
+| Art. 32 & 2018 Amendment Decision. Each check returns true exactly when `Ymd.ofDay?` accepts the Gregorian date and it falls on or after the relevant start date (2017-06-28 for the original law or 2018-04-27 for the amendment). Article 32’s `art32_in_force_iff` verifies the timeline only and does not count toward deep semantic coverage. | `originalEffectiveDate`, `amendment2018Date`, `inForceOn`, `in2018EditionOn` | `art32_in_force_iff`, `edition2018_iff`, `edition2018_implies_in_force` |
 | Art. 5(1): exhaustive three-agency definition of "national intelligence work institutions" (state security organs, public security intelligence agencies, military intelligence agencies) | `IntelligenceAgency`, `intelligenceAgencyScope`, `intelligenceAgencyMapping` | `art5_agency_mem_scope` |
 | Art. 15: strict approval gate for technical reconnaissance and identity protection measures (missing fact preserved as `.undetermined`; lack of strict approval negated) | `art15SpecialMeasureAuthorized` | `art15_authorized_iff`, `art15_no_strict_approval_negated` |
 | Art. 16: three field actions (entering restricted areas, inquiry, inspecting/retrieving records/items) with Shared ActionVocabulary adapter and dual "approval + credentials shown" gate | `Art16Action`, `art16ActionAdapter`, `art16ActionAuthorized` | `art16_authorized_iff`, `art16_without_credentials_negated` |

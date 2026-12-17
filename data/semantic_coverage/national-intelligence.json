@@ -88,11 +88,5 @@
     "article": "31",
     "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
     "theorem": "CnLaw.Semantics.NationalIntelligence.chapter4_sanction_structure_split"
-  },
-  {
-    "law_id": "cn_04_065",
-    "article": "32",
-    "module": "CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence",
-    "theorem": "CnLaw.Semantics.NationalIntelligence.art32_in_force_iff"
   }
 ]

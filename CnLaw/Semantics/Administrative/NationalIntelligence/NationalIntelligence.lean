@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.TimePeriod
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Shared.ActionVocabulary
 
@@ -18,7 +19,7 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 进行纯 Lean 4 形式化建模与性质证明。
 
 ## 计量口径与建模约束
-- **日期与期限**：施行日期与修正日期采用公历 `YYYYMMDD` 整数（`20170628`、`20180427`）；
+- **日期与期限**：用 `Ymd.ofDay?` 校验公历 `YYYYMMDD` 输入，非法日期在两项判断中均返回 `false`；
   第 28、29 条“十五日以下拘留”以整日（`Nat`）表达，合法拘留区间为闭区间 `[1, 15]` 日（含 15 日，不含 0 日）。
 - **三值认识状态**：批准手续、出示证件、紧急任务、工作需要、人身威胁、造成损失及是否构成犯罪等外部事实
   均采用 `CnLaw.Organization.FactStatus` 与 `Option` 承载，缺证保持 `.undetermined`，不静默推定成立或否定。
@@ -38,7 +39,7 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 -/
 
 namespace CnLaw.Semantics.NationalIntelligence
-open CnLaw CnLaw.Organization
+open CnLaw CnLaw.Organization CnLaw.TimePeriod
 
 /-! ## 一、施行日期与 2018 修正版别边界（第 32 条） -/
 
@@ -50,11 +51,11 @@ open CnLaw CnLaw.Organization
 
 /-- 按公历 `YYYYMMDD` 判断《国家情报法》当日是否已施行。 -/
 @[legal_model] def inForceOn (ymd : Nat) : Bool :=
-  decide (originalEffectiveDate ≤ ymd)
+  (Ymd.ofDay? ymd).isSome && decide (originalEffectiveDate ≤ ymd)
 
 /-- 按公历 `YYYYMMDD` 判断当日是否适用 2018-04-27 修正版（含第 24 条第 2 款部门名单修正）。 -/
 @[legal_model] def in2018EditionOn (ymd : Nat) : Bool :=
-  decide (amendment2018Date ≤ ymd)
+  (Ymd.ofDay? ymd).isSome && decide (amendment2018Date ≤ ymd)
 
 @[legal_source] def sourceArt32p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_065", "2018-04-27", 32, "1"⟩
@@ -71,27 +72,27 @@ open CnLaw CnLaw.Organization
      conclusion := "《国家情报法》自 2017 年 6 月 28 日起施行；2018 年 4 月 27 日修正决定自公布之日起施行，故 20170628 至 20180426 适用原版，20180427 起适用 2018 修正版。"
      scopeNote := "仅刻画本法整法施行日与 2018 修正版生效起点，不涉及个案溯及力。"
      supporting := [⟨sourceAmendment2018, .historicalText, "2018 年 4 月 27 日十三届全国人大常委会第二次会议修正决定修改第 24 条第 2 款并自公布之日起施行。"⟩]
-     assumptions := ["日期以公历 YYYYMMDD 整数在单一时间轴上比较。"] },
+     assumptions := ["仅对通过公历校验的 YYYYMMDD 整数比较施行日与修正日。"] },
    (originalEffectiveDate, amendment2018Date, inForceOn, in2018EditionOn)⟩
 
-/-- 第 32 条充要定理：本法于指定日期已施行，当且仅当该日期不早于 20170628。 -/
+/-- 第 32 条充要定理：本法于指定日期已施行，当且仅当该日期为合法公历日期且不早于 20170628。 -/
 theorem art32_in_force_iff (ymd : Nat) :
-    inForceOn ymd = true ↔ 20170628 ≤ ymd := by
+    inForceOn ymd = true ↔ (Ymd.ofDay? ymd).isSome = true ∧ 20170628 ≤ ymd := by
   unfold inForceOn originalEffectiveDate
-  exact decide_eq_true_iff
+  simp only [Bool.and_eq_true, decide_eq_true_eq]
 
-/-- 2018 修正版适用充要定理：当日适用 2018 修正版，当且仅当日期不早于 20180427。 -/
+/-- 2018 修正版适用充要定理：当日适用 2018 修正版，当且仅当输入为合法公历日期且不早于 20180427。 -/
 theorem edition2018_iff (ymd : Nat) :
-    in2018EditionOn ymd = true ↔ 20180427 ≤ ymd := by
+    in2018EditionOn ymd = true ↔ (Ymd.ofDay? ymd).isSome = true ∧ 20180427 ≤ ymd := by
   unfold in2018EditionOn amendment2018Date
-  exact decide_eq_true_iff
+  simp only [Bool.and_eq_true, decide_eq_true_eq]
 
 /-- 2018 修正版生效必然蕴含本法已施行。 -/
 theorem edition2018_implies_in_force (ymd : Nat)
     (h : in2018EditionOn ymd = true) : inForceOn ymd = true := by
   rw [edition2018_iff] at h
   rw [art32_in_force_iff]
-  omega
+  exact ⟨h.1, Nat.le_trans (by decide : 20170628 ≤ 20180427) h.2⟩
 
 /-- 施行与修正日期临界锚点：2017-06-27 未施行、2017-06-28 施行但未进入 2018 版、2018-04-27 进入 2018 版。 -/
 example : inForceOn 20170627 = false ∧
@@ -99,6 +100,12 @@ example : inForceOn 20170627 = false ∧
     in2018EditionOn 20180426 = false ∧
     in2018EditionOn 20180427 = true := by
   decide
+
+-- 非法日、非法月与平年 2 月 29 日均被拒绝，闰日仍可通过。
+example : inForceOn 20170632 = false ∧ in2018EditionOn 20189999 = false := by decide
+example : inForceOn 20181301 = false ∧ in2018EditionOn 20181301 = false := by decide
+example : inForceOn 20190229 = false ∧ in2018EditionOn 20190229 = false := by decide
+example : inForceOn 20200229 = true ∧ in2018EditionOn 20200229 = true := by decide
 
 /-! ## 二、三类国家情报工作机构法定定义（第 5 条） -/
 

@@ -4,7 +4,7 @@
 
 | 法定条款项 / 核验目的 | 建模符号 | 证明定理 |
 |---|---|---|
-| 第 32 条与 2018 修正决定：2017-06-28 原法施行日与 2018-04-27 修正版生效起点及时间轴蕴含关系 | `originalEffectiveDate`, `amendment2018Date`, `inForceOn`, `in2018EditionOn` | `art32_in_force_iff`, `edition2018_iff`, `edition2018_implies_in_force` |
+| 根据第 32 条与 2018 年修正决定，两个判断返回真的充要条件是  `Ymd.ofDay?` 确认输入为合法公历日期，且日期不早于原法施行日（2017-06-28）或修正版生效日（2018-04-27）。第 32 条的 `art32_in_force_iff` 仅用于时间轴核验，不计入深度语义覆盖。 | `originalEffectiveDate`, `amendment2018Date`, `inForceOn`, `in2018EditionOn` | `art32_in_force_iff`, `edition2018_iff`, `edition2018_implies_in_force` |
 | 第 5 条第 1 款：三类“国家情报工作机构”明列外延（国家安全机关、公安机关情报机构、军队情报机构） | `IntelligenceAgency`, `intelligenceAgencyScope`, `intelligenceAgencyMapping` | `art5_agency_mem_scope` |
 | 第 15 条：技术侦察措施与身份保护措施须经严格批准手续（缺证未定、未经批准否决） | `art15SpecialMeasureAuthorized` | `art15_authorized_iff`, `art15_no_strict_approval_negated` |
 | 第 16 条：进入限制区域/场所、了解询问、查阅调取三类行动（共享动作词汇适配）及“批准 + 出示证件”双程序硬门控 | `Art16Action`, `art16ActionAdapter`, `art16ActionAuthorized` | `art16_authorized_iff`, `art16_without_credentials_negated` |
