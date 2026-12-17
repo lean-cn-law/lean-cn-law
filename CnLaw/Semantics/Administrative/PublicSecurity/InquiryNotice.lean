@@ -1542,12 +1542,14 @@ theorem one_police_mediation_outside_premises :
       { task := .mediation, policeCount := 1, standardStrictPremises := .negated,
         continuousSyncRecording := .negated, recordingDestroyedOrLost := .negated }
     let lost : PoliceNumberFacts :=
-      { mediation with continuousSyncRecording := .established,
-        recordingDestroyedOrLost := .established }
+      { task := .mediation, policeCount := 1, standardStrictPremises := .negated,
+        continuousSyncRecording := .established, recordingDestroyedOrLost := .established }
     onePoliceRouteActive mediation = .established ∧
     onePoliceRecordingBreach mediation = .established ∧
     evidenceInadmissible mediation = .established ∧
-    evidenceInadmissible lost = .established := by decide
+    evidenceInadmissible lost = .established := by
+  dsimp only
+  decide
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem one_police_route_active_iff (f : PoliceNumberFacts) :
@@ -1602,7 +1604,8 @@ theorem one_officer_in_premises_rule (f : PoliceNumberFacts)
   have h2 : requiresTwo f.task = true := requiresTwo_of_mem f.task hP1
   have h1 : allowsOne f.task = true := allowsOne_of_mem f.task hP2
   have hne : f.task ≠ .mediation := by
-    cases htask : f.task <;> simp [policeTasksP1] at hP1 ⊢
+    rintro rfl
+    exact absurd hP1 (by decide)
   constructor
   · change twoPoliceBreach f = f.standardStrictPremises.not
     simp [twoPoliceBreach, onePoliceRouteActive, h2, h1, hcount, hne, FactStatus.ofBool]
