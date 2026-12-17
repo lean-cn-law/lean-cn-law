@@ -146,7 +146,7 @@ The grade 7 case independently assumes a finding that no placement is available 
 **Article 20(1) — “二十二周岁以前” (`interpretiveGap`)**
 
 Neither the Law nor Article 11 of the Regulation on Conscription Work specifies whether age 22 is included.
-[Civil Code Article 1259](https://fjca.miit.gov.cn/zwgk/zcwj/wjfb/art/2020/art_9f0ef44677164c5eb3a5585bf82a07cb.html-2) applies only to terms used in civil law (“民法所称”) and omits “以前”.
+[Civil Code Article 1259](https://fjca.miit.gov.cn/zwgk/zcwj/wjfb/art/2020/art_9f0ef44677164c5eb3a5585bf82a07cb.html) applies only to terms used in civil law (“民法所称”) and omits “以前”.
 It serves only as a drafting reference and does not apply directly to the Military Service Law.
 The wording must be read in context and in light of the provision’s purpose. Annual conscription orders
 are outside the corpus. Both `Interpretation.Candidate` readings remain `admissibleOpen`.
