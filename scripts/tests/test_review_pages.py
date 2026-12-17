@@ -450,6 +450,34 @@ class ReviewTests(unittest.TestCase):
             with self.subTest(lang=lang):
                 self.run_pilot(data, probe, lang)
 
+    def test_norm_card_is_not_a_ledger_finding_or_proof(self):
+        scope, = [r for r in self.data["groups"][0] if r["id"] == "361dfe5b9568"]
+        finding = dict(scope, id="finding", kind="other", title="Finding",
+                       url=scope["url"] + "?other", theorems=["Example.theorem"])
+        data = dict(self.data, groups=[[scope, finding], [], [], []], practice=False, pilot=[])
+        probe = r"""
+        (()=>{
+          const [scope,finding]=JSON.parse(document.getElementById("review-data").textContent).groups[0];
+          const entry=r=>document.getElementById("r-"+r.id);
+          const material=document.getElementById("material");
+          const select=value=>{material.value=value; material.oninput();};
+          document.getElementById("state").value="4";
+          select("0");
+          if(!/1 项跨来源合并去重总清单|1-item deduplicated defect ledger/.test(
+              document.querySelector(".rv-tabs + .rv-scope-note").textContent))return;
+          if(!entry(scope).querySelector('a[href="'+scope.url+'"]') ||
+              entry(finding).querySelector('a[href="'+finding.url+'"]'))return;
+          select("1");
+          if(entry(scope) || !entry(finding))return;
+          select("3");
+          if(!entry(scope) || entry(finding))return;
+          document.body.textContent="passed";
+        })();
+        """
+        for lang in ("zh", "en"):
+            with self.subTest(lang=lang):
+                self.run_pilot(data, probe, lang)
+
     def test_editorial_callout_and_scope_clarification(self):
         import build_site
         import sync_registry

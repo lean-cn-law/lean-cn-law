@@ -362,6 +362,7 @@ def scope_question(root):
     body = read(text)
     if (len(editions) != 1 or editions[0]["edition"] != binding["edition"] or
             editions[0]["law_id"] != binding["law"] or editions[0]["source"] != spec["url"] or
+            editions[0]["body_sha256"] != "68431ae41b965d0f9c2c06588f0933873c91c6b7e8de1987f865a63485804cdb" or
             digest(body) != editions[0]["body_sha256"] or binding["quotation"] not in body.splitlines()):
         return None
     registrations = json.loads(read(root / registry))
@@ -390,14 +391,42 @@ def scope_question(root):
     if [c for c in checks if c["function"] == function] != [check]:
         return None
 
-    def matches(text, first, last, expected):
-        return (text.count(first) == text.count(last) == 1 and
-                digest(text[text.index(first):text.index(last)].strip()) == expected)
-
     owner = read(root / generated)
     call = f"({function}\n    {declaration}\n    {snapshot})"
     guard = "#guard (fun results : List Bool => !results.isEmpty && results.all id)\n  " + call
-    if (owner.count(guard) != 1 or
+    # Compare the exact source and its active lines at the same position.
+    # A copied guard inside a comment must not validate a different live guard.
+    from sync_registry import strip_lean_comments_and_strings
+
+    def active_blocks(text, blocks):
+        lines = strip_lean_comments_and_strings(text).splitlines()
+        for block in blocks:
+            target = "\n" + block + "\n"
+            if text.count(target) != 1:
+                return False
+            start = text.count("\n", 0, text.index(target) + 1)
+            expected = strip_lean_comments_and_strings(block).splitlines()
+            if lines[start:start + len(expected)] != expected:
+                return False
+        return True
+
+    def matches(text, first, last, expected):
+        if text.count(first) != 1 or text.count(last) != 1:
+            return False
+        fragment = text[text.index(first):text.index(last)].strip()
+        return digest(fragment) == expected and active_blocks(text, [fragment])
+
+    source = sources[0]
+    snapshot_block = (
+        f"def {snapshot} : CnLawNormVerify.Snapshot :=\n"
+        f'  {{ law := "{source["law"]}", edition := "{source["edition"]}", items := {source["items"]} }}\n'
+        f'#guard CnLawNormVerify.snapshotMatchesSource {snapshot} {source["statute"]} "{source["effective"]}"\n'
+        f'#guard {source["fingerprint"]} == "{source["sha256"]}"'
+    )
+    entry = root / "CnLaw/Generated/NormVerify.lean"
+    if (not entry.is_file() or not active_blocks(read(entry), ["import " + source["owner"]]) or
+            not active_blocks(owner, ["import " + module, "import CnLawNational.N.Constitution.S001",
+                                      "import CnLawNational.S.Constitution.S001", snapshot_block, guard]) or
             not matches(read(root / model), "@[legal_model] def requiresStandingCommittee ",
                         "@[legal_model] def standingCommitteeScopeMapping ", spec["modelDigest"]) or
             not all(matches(text, "private def standingTemplate : Norm", "def compareRoles ",

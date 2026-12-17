@@ -74,6 +74,41 @@ class NormReviewQuestionTests(unittest.TestCase):
                                       lambda t: t.replace("standingCommitteeScopeReview", "missing")))
         self.assertEqual(review.scope_question(review.ROOT)["kind"], self.packet["kind"])
 
+    def test_inactive_guard_or_changed_snapshot_suppresses_card(self):
+        path = "CnLaw/Generated/Constitution/NormVerify.lean"
+        guard = ("#guard (fun results : List Bool => !results.isEmpty && results.all id)\n"
+                 "  (CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeScopeReview\n"
+                 "    CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeScope\n"
+                 "    NormSemanticsPilot.constitution)")
+        for original, replacement in (
+            (guard, "/-\n" + guard + "\n-/"),
+            ("items := CnLawNational.N.Constitution.S001.items", "items := []"),
+            ("#guard CnLawNormVerify.snapshotMatchesSource", "-- #guard CnLawNormVerify.snapshotMatchesSource"),
+            ("import CnLawNational.S.Constitution.S001", "-- import CnLawNational.S.Constitution.S001"),
+        ):
+            with self.subTest(original=original):
+                self.assertIsNone(self.change(path, lambda t: t.replace(original, replacement, 1)))
+
+    def test_commented_model_or_witness_suppresses_card(self):
+        for path in (self.packet["proof"], "scripts/norm_verify_witnesses.lean"):
+            with self.subTest(path=path):
+                self.assertIsNone(self.change(path, lambda t: "/-\n" + t + "\n-/"))
+
+    def test_relocated_quote_with_updated_manifest_suppresses_card(self):
+        corpus = review.ROOT / "corpus/constitution-history"
+        path = corpus / "edition-2018.txt"
+        index = corpus / "sources.json"
+        read = review.read
+        lines = read(path).splitlines(keepends=True)
+        i = lines.index(self.packet["quote"] + "\n")
+        lines[i], lines[i + 1] = lines[i + 1], lines[i]
+        changed = "".join(lines)
+        sources = read(index).replace(review.digest(read(path)), review.digest(changed))
+        self.assertNotEqual(sources, read(index))
+        edits = {path: changed, index: sources}
+        with patch.object(review, "read", lambda p: edits[p] if p in edits else read(p)):
+            self.assertIsNone(review.scope_question(review.ROOT))
+
     def test_delivery_and_restoration(self):
         from tempfile import TemporaryDirectory
         current = review_impact.snapshot(self.data, "a" * 40)
