@@ -537,9 +537,12 @@ theorem conversion_candidate_disagreement :
       specificPropertySecurity := .established, courtRestored := .negated,
       settlementRulingDay := some 33, exerciseDay := some 41 }
   refine ⟨witness, ?_, ?_⟩
-  · exact ⟨by decide, by decide, ⟨33, by decide⟩⟩
+  · refine ⟨?_, rfl, ⟨33, rfl⟩⟩
+    simp [inReorgPeriod, witness]
   · left
-    constructor <;> decide
+    constructor
+    · simp [literalConversionReading, conversionStay, conversionOrder, inReorgPeriod, witness]
+    · simp [conversionReading, conversionStayConversion, witness]
 
 theorem conversion_candidate_status (f : ConversionFacts) :
     literalConversionReading.isCurrent = false ∧ conversionReading.isCurrent = false ∧

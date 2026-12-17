@@ -428,8 +428,11 @@ theorem candidate_readings_disagree :
       announcedAtMeetingDay := some 1, attendedMeeting := .negated,
       receivedNoticeDay := none, knewDay := some 20, appliedDay := some 20,
       claimFen := 100, totalUnsecuredFen := 200 }
-  refine ⟨witness, by decide, ?_⟩
+  refine ⟨witness, ?_, ?_⟩
+  · simp [literalReading, applicantEligible, witness]
   right
-  constructor <;> decide
+  constructor
+  · simp [literalReading, timelyLiteral, timelyFrom, literalStartDay, witness]
+  · simp [protectiveReading, timelyProtective, timelyFrom, protectiveStartDay, witness]
 
 end CnLaw.Semantics.Bankruptcy.MeetingReconsideration
