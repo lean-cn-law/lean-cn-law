@@ -13,7 +13,7 @@ https://www.ssf.gov.cn/portal/rootfiles/2025/12/10/1767095839072960-176709583908
 
 第二百九十六条第二款但书仅排除光船租赁引起船旗变更时适用新船旗国法律，
 未规定替代准据法。本模块忠实保留该选择空位，不用第二百九十七条第二款
-自动填补；按原船舶登记国法类推仅作为解释论对照，不是现行明文。
+自动填补；按原船舶登记国法类推作为 `unverified` 解释候选与字面空位并列，不是现行明文。
 本模块登记主要正面规则；第296条光船租赁船旗变更线索仍待法学复核，
 不因此宣称既有其他海商法缺陷已获新证明。
 -/
@@ -124,72 +124,152 @@ theorem art295_contractChoice_iff
   provision := ⟨.registered "cn_03_005", "2026-05-01", (296 : ArticleId), "3"⟩
   quotation := "建造中的船舶所有权，船舶已经登记的，适用登记国法律；未经登记，适用船舶建造地法律。"
 
-/-- 建造中船舶先按登记状态选择登记国法或建造地法；非建造中船舶在船旗变更后
-适用新船旗国法，但光船租赁引起的船旗变更被但书排除，未规定替代规则。 -/
+/-- 建造中船舶先按登记状态选择登记国法或建造地法；非建造中船舶船旗变更后，
+只有争议涉及变更后的船舶所有权时才按新船旗国法，但光船租赁引起的船旗变更被
+但书排除，未规定替代规则。建造中船舶声明光船租赁引起船旗变更、船旗未变更却
+声明光船租赁引起变更等跨字段矛盾输入按未定拦截，不返回肯定准据法。 -/
 @[legal_model] def shipOwnershipChoice
-    (building registered flagChanged charterCaused : FactStatus) : Selection :=
-  match building with
-  | .established =>
-      match registered with
-      | .established => .determined .registryState
-      | .negated => .determined .buildingPlace
-      | .undetermined => .undetermined
-  | .undetermined => .undetermined
-  | .negated =>
-      match flagChanged with
-      | .negated => .determined .flagState
-      | .undetermined => .undetermined
-      | .established =>
-          match charterCaused with
-          | .established => .noProvision
-          | .negated => .determined .newFlagState
-          | .undetermined => .undetermined
+    (building registered flagChanged charterCaused postFlagChange : FactStatus) : Selection :=
+  if (building = .established ∧ charterCaused = .established) ∨
+      (flagChanged = .negated ∧ charterCaused = .established) then
+    .undetermined
+  else
+    match building with
+    | .established =>
+        match registered with
+        | .established => .determined .registryState
+        | .negated => .determined .buildingPlace
+        | .undetermined => .undetermined
+    | .undetermined => .undetermined
+    | .negated =>
+        match flagChanged with
+        | .negated => .determined .flagState
+        | .undetermined => .undetermined
+        | .established =>
+            match postFlagChange with
+            | .negated => .determined .flagState
+            | .undetermined => .undetermined
+            | .established =>
+                match charterCaused with
+                | .established => .noProvision
+                | .negated => .determined .newFlagState
+                | .undetermined => .undetermined
 
 @[legal_model] def shipOwnershipBinding :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → Selection) :=
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → Selection) :=
   ⟨{ source := art296P2
      methods := [.literal, .systematic]
      supporting := [⟨art296P1, .relatedProvision, "同条第一款规定船舶所有权的一般连接点为船旗国法律。"⟩,
                     ⟨art296P3, .relatedProvision, "同条第三款规定建造中船舶按登记国法或建造地法。"⟩]
-     conclusion := "非建造中船舶船旗变更后适用新船旗国法；光船租赁引起的船旗变更仅被但书排除，本条未给出替代准据法。建造中船舶按登记状态分别适用登记国法或建造地法。"
-     scopeNote := "仅按字面连接点输出准据法类别或未提供状态；不把第297条第二款原船舶登记国法自动读入第296条，也不判断所有权归属。"
-     externalFacts := ["是否建造中船舶、建造中船舶是否登记、船旗是否变更、变更是否由光船租赁引起。"] },
+     conclusion := "非建造中船舶船旗变更后，争议涉及变更后的船舶所有权时适用新船旗国法；变更前的所有权争议不落入该款，仍按一般规则适用船旗国法。光船租赁引起的船旗变更仅被但书排除，本条未给出替代准据法。建造中船舶按登记状态分别适用登记国法或建造地法。"
+     scopeNote := "仅按字面连接点输出准据法类别或未提供状态；不把第297条第二款原船舶登记国法自动读入第296条，也不判断所有权归属。变更后的船舶所有权与船旗变更原因等矛盾状态按未定拦截。"
+     externalFacts := ["是否建造中船舶、建造中船舶是否登记、船旗是否变更、变更是否由光船租赁引起、争议是否涉及变更后的船舶所有权。"] },
    shipOwnershipChoice⟩
 
-/-- 第296条船舶所有权字面规则的分支充要条件；光船租赁船旗变更落入未提供状态。 -/
+/-- 第296条船舶所有权字面规则的分支充要条件；船旗变更条款以“变更后的船舶所有权”
+为限，光船租赁船旗变更落入未提供状态，矛盾输入按未定拦截。 -/
 theorem art296_shipOwnership_iff
-    (building registered flagChanged charterCaused : FactStatus) :
-    (shipOwnershipChoice building registered flagChanged charterCaused =
+    (building registered flagChanged charterCaused postFlagChange : FactStatus) :
+    (shipOwnershipChoice building registered flagChanged charterCaused postFlagChange =
         .determined .registryState ↔
-      building = .established ∧ registered = .established) ∧
-    (shipOwnershipChoice building registered flagChanged charterCaused =
+      building = .established ∧ registered = .established ∧
+        ¬ charterCaused = .established) ∧
+    (shipOwnershipChoice building registered flagChanged charterCaused postFlagChange =
         .determined .buildingPlace ↔
-      building = .established ∧ registered = .negated) ∧
-    (shipOwnershipChoice building registered flagChanged charterCaused =
+      building = .established ∧ registered = .negated ∧
+        ¬ charterCaused = .established) ∧
+    (shipOwnershipChoice building registered flagChanged charterCaused postFlagChange =
         .determined .flagState ↔
-      building = .negated ∧ flagChanged = .negated) ∧
-    (shipOwnershipChoice building registered flagChanged charterCaused =
+      building = .negated ∧
+        ((flagChanged = .negated ∧ ¬ charterCaused = .established) ∨
+         (flagChanged = .established ∧ postFlagChange = .negated))) ∧
+    (shipOwnershipChoice building registered flagChanged charterCaused postFlagChange =
         .determined .newFlagState ↔
-      building = .negated ∧ flagChanged = .established ∧ charterCaused = .negated) ∧
-    (shipOwnershipChoice building registered flagChanged charterCaused = .noProvision ↔
-      building = .negated ∧ flagChanged = .established ∧ charterCaused = .established) := by
+      building = .negated ∧ flagChanged = .established ∧
+        postFlagChange = .established ∧ charterCaused = .negated) ∧
+    (shipOwnershipChoice building registered flagChanged charterCaused postFlagChange = .noProvision ↔
+      building = .negated ∧ flagChanged = .established ∧
+        postFlagChange = .established ∧ charterCaused = .established) := by
   cases building <;> cases registered <;> cases flagChanged <;>
-    cases charterCaused <;> decide
+    cases charterCaused <;> cases postFlagChange <;> decide
 
-/-- 光船租赁引起船旗变更且非建造中船舶时，字面规则不产生任何准据法。
-防误报：本定理仅记录待法学复核候选，不作为缺陷入库。 -/
+/-- 光船租赁引起船旗变更、争议涉及变更后所有权且非建造中船舶时，字面规则不产生
+任何准据法。防误报：本定理仅记录待法学复核候选，不作为缺陷入库。 -/
 theorem art296_bareboat_change_no_provision (registered : FactStatus) :
-    shipOwnershipChoice .negated registered .established .established = .noProvision ∧
-    shipOwnershipChoice .negated registered .established .established ≠
+    shipOwnershipChoice .negated registered .established .established .established = .noProvision ∧
+    shipOwnershipChoice .negated registered .established .established .established ≠
       .determined .flagState ∧
-    shipOwnershipChoice .negated registered .established .established ≠
+    shipOwnershipChoice .negated registered .established .established .established ≠
       .determined .newFlagState := by
   cases registered <;> decide
 
-/-- 解释论对照：将第297条第二款原船舶登记国法类推适用于第296条光船租赁
-船旗变更情形。该定义不是现行明文规则，不参与 `shipOwnershipChoice` 计算。 -/
-@[legal_auxiliary "解释论类推对照，不是第296条现行明文，不用于填补字面规则的选择空位"]
-def art296AnalogyOriginalRegistry : Selection := .determined .originalRegistry
+/-- 跨字段矛盾输入的失序回归：船旗未变更却声明光船租赁引起变更、建造中船舶
+声明光船租赁引起船旗变更时，均按未定拦截，不返回登记国法等肯定准据法。 -/
+theorem art296_contradictory_inputs_fail_closed :
+    shipOwnershipChoice .negated .negated .negated .established .negated = .undetermined ∧
+    shipOwnershipChoice .established .established .established .established .established =
+      .undetermined := by
+  decide
+
+/-- 第296条解释候选的五元事实输入投影；纯技术辅助，不改变字面选择函数。 -/
+@[legal_auxiliary "解释候选的五元事实输入投影，纯技术辅助"]
+def shipOwnershipOfTuple
+    (i : FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) : Selection :=
+  shipOwnershipChoice i.1 i.2.1 i.2.2.1 i.2.2.2.1 i.2.2.2.2
+
+/-- 光船租赁引起船旗变更且争议涉及变更后所有权的共同适用域。 -/
+@[legal_auxiliary "第296条字面空位与类推候选的共同适用域，纯技术辅助"]
+def ownershipGapDomain
+    (i : FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) : Prop :=
+  i.1 = .negated ∧ i.2.2.1 = .established ∧ i.2.2.2.1 = .established ∧
+    i.2.2.2.2 = .established
+
+/-- 第296条字面空位解释候选：但书仅排除新船旗国法，本条未提供替代准据法。 -/
+@[legal_auxiliary "第296条第2款光船租赁船旗变更但书的字面空位候选，待法学复核，不认定为现行规则。"]
+def ownershipLiteralGapReading :
+    Interpretation.Candidate (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) where
+  id := "maritime-296-bareboat-flag-change-literal-gap"
+  provisionId := "cn_03_005#art296"
+  methods := [.literal]
+  basis :=
+    { kind := .doctrinalOpinion
+      sourceTitle := "《海商法》第296条第2款光船租赁船旗变更但书文义候选"
+      effectiveDate := some 20260501
+      scopeNote := "按字面读法，但书仅排除新船旗国法，本条未提供替代准据法；待法学复核。" }
+  status := .unverified
+  applies := ownershipGapDomain
+  holds := fun i => shipOwnershipOfTuple i = .noProvision
+
+/-- 第296条类推解释候选：按第297条第二款类推适用原船舶登记国法。
+该候选不是现行明文，`holds` 表示“结果应为原船舶登记国法”，与字面空位构成分歧。 -/
+@[legal_auxiliary "第296条类推原船舶登记国法的开放解释候选，待法学复核，不认定为现行规则。"]
+def ownershipAnalogyReading :
+    Interpretation.Candidate (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) where
+  id := "maritime-296-bareboat-flag-change-analogy-original-registry"
+  provisionId := "cn_03_005#art296"
+  methods := [.systematic, .custom "analogy"]
+  basis :=
+    { kind := .doctrinalOpinion
+      sourceTitle := "《海商法》第297条第2款原船舶登记国法的类推对照候选"
+      effectiveDate := some 20260501
+      scopeNote := "主张参照第297条第2款由原船舶登记国法填补第296条但书空位；待法学复核。" }
+  status := .unverified
+  applies := ownershipGapDomain
+  holds := fun i => shipOwnershipOfTuple i = .determined .originalRegistry
+
+/-- 光船租赁船旗变更且争议涉及变更后所有权时，字面空位读法与类推原登记国法
+读法在同一适用域上构成真实分歧。 -/
+theorem art296_reading_disagreement :
+    Interpretation.DisagreeOn
+      ownershipLiteralGapReading.applies
+      ownershipLiteralGapReading.holds
+      ownershipAnalogyReading.holds := by
+  let witness : FactStatus × FactStatus × FactStatus × FactStatus × FactStatus :=
+    (.negated, .negated, .established, .established, .established)
+  refine ⟨witness, ?_, ?_⟩
+  · exact ⟨rfl, rfl, rfl, rfl⟩
+  · left
+    constructor <;> decide
 
 /-! ## 第二百九十七条：船舶抵押权连接点与原船舶登记国法 -/
 
@@ -206,21 +286,25 @@ def art296AnalogyOriginalRegistry : Selection := .determined .originalRegistry
   quotation := "建造中的船舶抵押权，船舶已经登记的，适用登记国法律；未经登记，适用船舶建造地法律。"
 
 /-- 建造中船舶抵押权按登记状态选择；非建造中船舶在光船租赁以前或期间设立
-抵押权的，明文适用原船舶登记国法，否则适用船旗国法。 -/
+抵押权的，明文适用原船舶登记国法，否则适用船旗国法。建造中船舶同时声明
+光船租赁设立抵押权属于跨字段矛盾输入，按未定拦截。 -/
 @[legal_model] def mortgageChoice
     (building registered charterMortgage : FactStatus) : Selection :=
-  match building with
-  | .established =>
-      match registered with
-      | .established => .determined .registryState
-      | .negated => .determined .buildingPlace
-      | .undetermined => .undetermined
-  | .undetermined => .undetermined
-  | .negated =>
-      match charterMortgage with
-      | .established => .determined .originalRegistry
-      | .negated => .determined .flagState
-      | .undetermined => .undetermined
+  if building = .established ∧ charterMortgage = .established then
+    .undetermined
+  else
+    match building with
+    | .established =>
+        match registered with
+        | .established => .determined .registryState
+        | .negated => .determined .buildingPlace
+        | .undetermined => .undetermined
+    | .undetermined => .undetermined
+    | .negated =>
+        match charterMortgage with
+        | .established => .determined .originalRegistry
+        | .negated => .determined .flagState
+        | .undetermined => .undetermined
 
 @[legal_model] def mortgageBinding :
     LegalModel (FactStatus → FactStatus → FactStatus → Selection) :=
@@ -236,9 +320,11 @@ def art296AnalogyOriginalRegistry : Selection := .determined .originalRegistry
 theorem art297_mortgageChoice_iff
     (building registered charterMortgage : FactStatus) :
     (mortgageChoice building registered charterMortgage = .determined .registryState ↔
-      building = .established ∧ registered = .established) ∧
+      building = .established ∧ registered = .established ∧
+        ¬ charterMortgage = .established) ∧
     (mortgageChoice building registered charterMortgage = .determined .buildingPlace ↔
-      building = .established ∧ registered = .negated) ∧
+      building = .established ∧ registered = .negated ∧
+        ¬ charterMortgage = .established) ∧
     (mortgageChoice building registered charterMortgage =
         .determined .originalRegistry ↔
       building = .negated ∧ charterMortgage = .established) ∧
@@ -246,11 +332,17 @@ theorem art297_mortgageChoice_iff
       building = .negated ∧ charterMortgage = .negated) := by
   cases building <;> cases registered <;> cases charterMortgage <;> decide
 
+/-- 建造中船舶同时声明光船租赁设立抵押权的矛盾输入按未定拦截，
+不返回登记国法或建造地法等肯定准据法。 -/
+theorem art297_building_charter_mortgage_fail_closed :
+    mortgageChoice .established .established .established = .undetermined := by
+  decide
+
 /-- 相同外部事实下，第296条字面规则未提供准据法，而第297条第二款明文
 指向原船舶登记国法，体现两处立法表述差异。
 防误报：本定理仅记录待法学复核候选，不作为缺陷入库。 -/
 theorem art296_contrast_art297 (registered : FactStatus) :
-    shipOwnershipChoice .negated registered .established .established = .noProvision ∧
+    shipOwnershipChoice .negated registered .established .established .established = .noProvision ∧
     mortgageChoice .negated registered .established = .determined .originalRegistry := by
   cases registered <;> decide
 

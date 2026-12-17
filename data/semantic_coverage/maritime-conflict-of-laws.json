@@ -21,6 +21,18 @@
     "law_id": "cn_03_005",
     "article": "296",
     "module": "CnLaw.Semantics.CivilCommercial.Maritime.ConflictOfLaws",
+    "theorem": "CnLaw.Semantics.MaritimeConflict.art296_contradictory_inputs_fail_closed"
+  },
+  {
+    "law_id": "cn_03_005",
+    "article": "296",
+    "module": "CnLaw.Semantics.CivilCommercial.Maritime.ConflictOfLaws",
+    "theorem": "CnLaw.Semantics.MaritimeConflict.art296_reading_disagreement"
+  },
+  {
+    "law_id": "cn_03_005",
+    "article": "296",
+    "module": "CnLaw.Semantics.CivilCommercial.Maritime.ConflictOfLaws",
     "theorem": "CnLaw.Semantics.MaritimeConflict.art296_contrast_art297"
   },
   {
@@ -28,6 +40,12 @@
     "article": "297",
     "module": "CnLaw.Semantics.CivilCommercial.Maritime.ConflictOfLaws",
     "theorem": "CnLaw.Semantics.MaritimeConflict.art297_mortgageChoice_iff"
+  },
+  {
+    "law_id": "cn_03_005",
+    "article": "297",
+    "module": "CnLaw.Semantics.CivilCommercial.Maritime.ConflictOfLaws",
+    "theorem": "CnLaw.Semantics.MaritimeConflict.art297_building_charter_mortgage_fail_closed"
   },
   {
     "law_id": "cn_03_005",
