@@ -267,9 +267,11 @@ theorem art296_reading_disagreement :
   let witness : FactStatus × FactStatus × FactStatus × FactStatus × FactStatus :=
     (.negated, .negated, .established, .established, .established)
   refine ⟨witness, ?_, ?_⟩
-  · exact ⟨rfl, rfl, rfl, rfl⟩
+  · simp [ownershipGapDomain, witness]
   · left
-    constructor <;> decide
+    constructor
+    · simp [ownershipLiteralGapReading, shipOwnershipOfTuple, shipOwnershipChoice, witness]
+    · simp [ownershipAnalogyReading, shipOwnershipOfTuple, shipOwnershipChoice, witness]
 
 /-! ## 第二百九十七条：船舶抵押权连接点与原船舶登记国法 -/
 
