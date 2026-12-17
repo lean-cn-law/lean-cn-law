@@ -691,7 +691,7 @@ theorem notification_iff (f : NotificationFacts) :
   reasonsExplained : FactStatus
 
 @[legal_model] def changeDecisionCompliance (f : ChangeApplicationFacts) : FactStatus :=
-  (if f.daysToDecide ≤ 3 then .established else .negated).and
+  (if f.daysToDecide ≤ 3 then FactStatus.established else FactStatus.negated).and
     (f.agreedToChange.or f.reasonsExplained)
 
 @[legal_model] def changeDecisionRule : LegalModel (ChangeApplicationFacts → FactStatus) :=
