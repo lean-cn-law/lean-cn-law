@@ -782,7 +782,7 @@ STRICT_LOW_AMOUNT_RE = re.compile(
 )
 # An implicit floor must immediately continue this fine. Across a semicolon
 # require an explicit fine subject, not an income condition for another sanction.
-_FINE_SUBJECT = r"罚[款金](?:的?(?:数额|金额|总额|额))?"
+_FINE_SUBJECT = r"罚[款金](?:的?(?:最低)?(?:数额|金额|总额|额))?"
 _FINE_CONTINUATION = r"^[，,]?(?:但是?|并?且)?"
 # Allow one intervening condition ending in 的, without crossing a penalty.
 _FINE_CONDITION = r"^[，,][^，,；;。罚]+的[，,]"
