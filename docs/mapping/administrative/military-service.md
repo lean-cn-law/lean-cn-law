@@ -144,7 +144,7 @@
 **第二十条第一款“二十二周岁以前”的计数口径（`interpretiveGap`）**
 
 《兵役法》与《征兵工作条例》第十一条均未明定“以前”是否含本数，须结合语境与立法目的解释。
-[《民法典》第一千二百五十九条](https://fjca.miit.gov.cn/zwgk/zcwj/wjfb/art/2020/art_9f0ef44677164c5eb3a5585bf82a07cb.html-2)限于“民法所称”，且未列“以前”，
+[《民法典》第一千二百五十九条](https://fjca.miit.gov.cn/zwgk/zcwj/wjfb/art/2020/art_9f0ef44677164c5eb3a5585bf82a07cb.html)限于“民法所称”，且未列“以前”，
 仅作立法技术参照，不直接适用于《兵役法》。年度征兵命令未纳入语料。
 两种读法以 `Interpretation.Candidate` 并列，均为 `admissibleOpen`，不择一。
 一般应征男性年满二十二周岁时，含本数读法满足年龄要件，不含本数读法不满足（`no_conclusion_at_cap`）。
