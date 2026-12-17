@@ -2,6 +2,8 @@
 
 [提议与第六节验收](https://github.com/lean-cn-law/lean-cn-law/discussions/2534#discussioncomment-20477148) · [协作计划](https://github.com/lean-cn-law/lean-cn-law/issues/2343#issuecomment-7801098609) · [maix00 的设计](https://github.com/lean-cn-law/lean-cn-law/discussions/2534#discussioncomment-20476097) · [声明与证明传递 #2242](https://github.com/lean-cn-law/lean-cn-law/pull/2242)
 
+[受遗赠复核表](v8/README.md) · [物业费提价复核表](v9/README.md) · [研究讨论](https://github.com/lean-cn-law/lean-cn-law/discussions/2534#discussioncomment-20487061)
+
 ## 换一种解释，哪些结论需要重验？
 
 先读 [受遗赠八项复核表](v8/README.md) 和 [Review.lean](v8/Review.lean)。沿用原模型，生前已知受遗赠，死亡为第 0 天，第 75 天知悉死亡，第 76 天声明，第 140 天查询，无顺延，截止时刻未知，不愿主动参加。只改变期限起算读法。A 是个案读法在迟知情形的未核实外推，B 是征求意见稿的反事实读法。均不作为现行规则。实验没有判定哪种解释正确。
@@ -19,7 +21,7 @@
 
 ## 研究记录与归属
 
-[早期研究计划](history.md)和[联合实验设计稿](design.md)保留当时假设，以下表及 v8 对照表为当前口径。各版累计数不可相加。
+[早期研究计划](history.md)和[联合实验设计稿](design.md)保留当时假设，以下表及 v8、v9 复核表为当前口径。各版累计数不可相加。
 
 | 版本 | 问题与证据 |
 |---|---|
@@ -31,21 +33,22 @@
 | [v6](v6/README.md) | 补证 41 日与 43 日两口径，重试、永久失效、非等成本及加权成本 |
 | [v7](v7/README.md) | 在 #2242 的 932fd644 上实验差异传递和单点保持，未验证整个 PR |
 | [v8](v8/README.md) | 主线 49c63b7b 独立复现，六个研究模块共审计 76 条显式定理，含新增 24 条 |
+| [v9](v9/README.md) | 物业费提价的两项请求、金额边界、等价改写与信息丢失。审计新增 23 条和复用 6 条定理 |
 
 沿用 Shinyeiceblue 在 [#2534 回测](https://github.com/lean-cn-law/lean-cn-law/discussions/2534#discussioncomment-20479719) 和 [#2560](https://github.com/lean-cn-law/lean-cn-law/pull/2560)、[#2576](https://github.com/lean-cn-law/lean-cn-law/pull/2576)、[#2578](https://github.com/lean-cn-law/lean-cn-law/pull/2578) 中的逐对证明、见证及下界分析。我们用通用 Lean 定理复验既有候选的 45 个答案、31 对分歧及最少 2、2、3、3 项固定二值观察。[#2188](https://github.com/lean-cn-law/lean-cn-law/discussions/2188) 的四种判断模式单列。
 
 ## 复现
 
-在仓库根目录用 Python 3.11+ 和 Lean 4.36.0 运行 `python -B docs/research/interpretation-impact/replay.py v8`。使用临时目录，默认 v8。历史版本可换成表内版本号（兼容版为 v5-main）。[清单](versions.json) 按版本记录原包摘要、共享源文件、原始 SHA-256、末尾换行字节数、CRLF 标志及上游 Git blob。脚本还原原文件并校验，随后运行对应验证脚本。各子目录按内容去重，请通过入口复现。旧版说明中的直接执行命令适用于还原后的目录。
+在仓库根目录用 Python 3.11+ 和 Lean 4.36.0 运行 `python -B docs/research/interpretation-impact/replay.py v8`。物业费提价运行 `python -B docs/research/interpretation-impact/replay.py v9`。两者使用临时目录，省略版本仍默认 v8。历史版本可换成表内版本号（兼容版为 v5-main）。[清单](versions.json) 按版本记录原包摘要、共享源文件、原始 SHA-256、末尾换行字节数、CRLF 标志及上游 Git blob。脚本还原原文件并校验，随后运行对应验证脚本。各子目录按内容去重，请通过入口复现。旧版说明中的直接执行命令适用于还原后的目录。
 
-v8 的模型取自上述主线提交。历史版本需先具备对应 Git 对象，浅克隆或未获取相关 PR 时可能缺失。可显式追加 --fetch-missing 通过已配置的 GitHub CLI 从原仓库按对象号读取并校验缺失文件。见各版 sources.json、v7 的固定提交及 upstream.json。未纳入仓库生产模块、注册表或现行规则。验证日志仅说明对应快照的本地结果。
+v9 基线为 `9b29779c`，清单中的归档摘要标识修订包。公开复核表补充了计数分解和复现说明，验证日志去掉了本机传输路径。文件摘要对应公开版本，Lean 与 Python 源文件按原包还原。v8 的模型取自上述主线提交。历史版本需先具备对应 Git 对象，浅克隆或未获取相关 PR 时可能缺失。可显式追加 --fetch-missing 通过已配置的 GitHub CLI 从原仓库按对象号读取并校验缺失文件。见各版 sources.json、v7 的固定提交及 upstream.json。未纳入仓库生产模块、注册表或现行规则。验证日志仅说明对应快照的本地结果。
 
 ## 下一步
 
-- [ ] 固定物业费提价事实，对照 strict 和 existingTerm。未缴请求比较抗辩，已缴请求比较返还及分值，分别保留不变输出。用未缴不返还定理检验复用。
+- [x] 固定物业费提价事实，对照 strict 和 existingTerm。未缴请求比较抗辩，已缴请求比较返还及分值，分别保留不变输出。用未缴不返还定理检验复用。
 - [ ] 与 maix00 核对 #2242 节点适用域、确定性和传递接口，分开域外、域内待核、确定相反。验证同一父判断如何传递或消解差异。
 - [ ] 选取适合主库的最小证明集，补适用的映射和审计。研究快照不直接注册。由未参与撰写者审查。
 
 ## English summary
 
-The experiment compares two non-current readings of the legacy acceptance model. Of 924 inputs, 522 change an intermediate state. In 240 cases the procedural outcome stays unchanged. Of the 282 changed outcomes, 272 reverse a definite answer and 10 become unresolved. The proofs characterize the change domain, transfer an existing result to an equivalent implementation and demonstrate information loss. Counts come from executable checks. The archived experiments are isolated from the production library. Property charges and integration with the declaration interface remain follow-up work.
+The experiment compares two non-current readings of the legacy acceptance model. Of 924 inputs, 522 change an intermediate state. In 240 cases the procedural outcome stays unchanged. Of the 282 changed outcomes, 272 reverse a definite answer and 10 become unresolved. The proofs characterize the change domain, transfer an existing result to an equivalent implementation and demonstrate information loss. Counts come from executable checks. The archived experiments are isolated from the production library. Version 9 checks a rate increase against two remedies and a quantified refund across 26,244 reduced inputs. Integration with the declaration interface remains follow-up work.
