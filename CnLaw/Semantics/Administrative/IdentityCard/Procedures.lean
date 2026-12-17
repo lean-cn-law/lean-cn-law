@@ -176,7 +176,7 @@ theorem cap_limits (extra : Option Nat) :
   cases extra <;> simp [withinCap]
   split <;> simp_all
 
-/-- 已核定自提交登记表起算的日数。延长量未知时，仍能判断普通期限内及绝对上限外的情形。 -/
+/-- 第12条第1款规定的发放期限为六十日加延长不超过三十日，按日计。已核定自提交登记表起算的日数。延长量未知时，仍能判断普通期限内及绝对上限外的情形。 -/
 @[legal_model] def timely : LegalModel
     (Nat → Option Nat → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_04_042", "2012-01-01"⟩ 12 "1" "公安机关应当自公民提交《居民身份证申领登记表》之日起六十日内发放居民身份证；交通不便的地区，办理时间可以适当延长，但延长的时间不得超过三十日。"
@@ -186,7 +186,7 @@ theorem cap_limits (extra : Option Nat) :
      externalFacts := ["发放日数、实际延长日数（零表示未延长）、交通不便、延长适当性。"] },
    fun days extra difficult proper =>
      if days ≤ 60 then .established
-     else if 90 < days then .negated
+     else if 60 + 30 < days then .negated
      else (difficult.and proper).and (match extra with
        | none => .undetermined
        | some n => if withinCap.expected (some n) = .negated then .undetermined else if days ≤ 60 + n then .established else .negated)⟩
