@@ -1168,6 +1168,9 @@ def run_triage_event(
         # A unique association avoids listing all open PRs on every push.
         # Always check live metadata before classification. Fork events can
         # omit associations, and several PRs can point at exactly the same SHA.
+        source = run.get("head_repository") or {}
+        owner = (source.get("owner") or {}).get("login")
+        branch = run.get("head_branch")
         links = [] if scheduled else (run.get("pull_requests") or [])
         number = links[0].get("number") if len(links) == 1 else None
         if type(number) is int and number > 0:
@@ -1176,8 +1179,13 @@ def run_triage_event(
                 return []
             prs = [pr]
         else:
-            prs = _gh_paginate(f"{API_BASE}/repos/{repo}/pulls?state=open&per_page=100", token)
-        source_id = (run.get("head_repository") or {}).get("id")
+            # Fork runs often have no PR number. Filter at the API boundary
+            # without trusting the branch name (or the result) as identity.
+            params = {"state": "open", "per_page": 100}
+            if not scheduled and owner and branch and source.get("id"):
+                params["head"] = f"{owner}:{branch}"
+            prs = _gh_paginate(f"{API_BASE}/repos/{repo}/pulls?{urlencode(params)}", token)
+        source_id = source.get("id")
         added: list[str] = []
         for pr in prs:
             if pr["draft"]:
@@ -1191,7 +1199,7 @@ def run_triage_event(
                     continue
                 if source_id and (head.get("repo") or {}).get("id") != source_id:
                     continue
-                if run.get("head_branch") and head.get("ref") != run["head_branch"]:
+                if branch and head.get("ref") != branch:
                     continue
             added.extend(run_triage_item(repo, int(pr["number"]), token, dry_run=dry_run))
         return added

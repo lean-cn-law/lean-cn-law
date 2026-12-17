@@ -30,8 +30,9 @@ class TriageCoalescingTests(unittest.TestCase):
         self.assertIn("cancel-in-progress: false", group)
         self.assertNotIn("workflow_run.id", group)
 
-    def simulate(self, numbers, rows, event="workflow_run"):
-        run = dict(event="pull_request", head_repository={"id": 10}, head_branch="topic",
+    def simulate(self, numbers, rows, event="workflow_run", *, owner=None, branch="topic"):
+        run = dict(event="pull_request", head_repository={"id": 10, "owner": {"login": owner}},
+                   head_branch=branch,
                    head_sha="abc", pull_requests=[{"number": n} for n in numbers])
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "event.json"
@@ -45,6 +46,7 @@ class TriageCoalescingTests(unittest.TestCase):
                     get.assert_called_once_with("GET", f"{rsi.API_BASE}/repos/o/r/pulls/{numbers[0]}", "token")
                 else:
                     pages.assert_called_once()
+                    self.last_url = pages.call_args.args[0]
                     get.assert_not_called()
                 return [call.args[1] for call in label.call_args_list]
 
@@ -60,8 +62,19 @@ class TriageCoalescingTests(unittest.TestCase):
             self.assertEqual(self.simulate(numbers, [
                 pr(7), pr(8, source=20), pr(9, ref="other"), pr(10, sha="new")]), [7])
 
+            self.assertNotIn("head=", self.last_url)
+
+    def test_fork_head_filter_is_encoded_and_live_identity_still_checked(self):
+        branch = "feat/a+b&state=closed"
+        rows = [pr(7, ref=branch), pr(8, source=11, ref=branch),
+                pr(9, ref=branch, sha="old"), pr(10)]
+        self.assertEqual(self.simulate([], rows, owner="fork", branch=branch), [7])
+        self.assertEqual(self.last_url, f"{rsi.API_BASE}/repos/o/r/pulls?state=open&per_page=100"
+                         "&head=fork%3Afeat%2Fa%2Bb%26state%3Dclosed")
+
     def test_schedule_keeps_independent_reconciliation(self):
         self.assertEqual(self.simulate([], [
             pr(7), pr(8, source=20), pr(9, draft=True),
             pr(10) | {"labels": [{"name": rsi.TRACK_LEAN}]},
         ], "schedule"), [7, 8])
+        self.assertNotIn("head=", self.last_url)
