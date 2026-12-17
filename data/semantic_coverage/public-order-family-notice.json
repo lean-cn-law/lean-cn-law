@@ -405,6 +405,12 @@
     "law_id": "cn_04_046",
     "article": "108",
     "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.one_police_mediation_outside_premises"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "108",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
     "theorem": "CnLaw.Semantics.PublicSecurity.two_officers_sufficient"
   },
   {

@@ -1452,9 +1452,13 @@ private theorem not_allowsOne_of_not_mem (t : PoliceTask)
 @[legal_model] def twoPoliceRequired (f : PoliceNumberFacts) : FactStatus :=
   FactStatus.ofBool (requiresTwo f.task)
 
+/-- 第108条第2款一人例外：询问、扣押、辨认须在规范设置、严格管理的执法办案场所进行；
+「或者进行调解的」为该款独立并列情形，调解不以该场所条件为前提。 -/
 @[legal_model] def onePoliceRouteActive (f : PoliceNumberFacts) : FactStatus :=
   if allowsOne f.task then
-    if f.policeCount = 1 then f.standardStrictPremises else .negated
+    if f.policeCount = 1 then
+      if f.task = .mediation then .established else f.standardStrictPremises
+    else .negated
   else .negated
 
 @[legal_model] def twoPoliceBreach (f : PoliceNumberFacts) : FactStatus :=
@@ -1483,9 +1487,9 @@ private theorem not_allowsOne_of_not_mem (t : PoliceTask)
 @[legal_model] def policeNumberBinding : LegalModel (PoliceNumberFacts → PoliceNumberOutcome) :=
   ⟨{ source := art108p1, methods := [.literal, .systematic]
      supporting := [⟨art108p2, .relatedProvision,
-       "一人例外限于规范设置、严格管理的执法办案场所中的询问、扣押、辨认或调解。"⟩,
+       "一人例外限于第2款所列任务：询问、扣押、辨认须在规范设置、严格管理的执法办案场所进行；调解为该款独立并列情形，不受该场所条件限制。"⟩,
        ⟨art108p3, .relatedProvision,
-         "依前款由一名人民警察进行所列活动时须全程同步录音录像；未按规定录音录像或者资料损毁、丢失的，相关证据不能作为处罚根据。"⟩]
+         "依前款由一名人民警察进行询问、扣押、辨认、调解时须全程同步录音录像；未按规定录音录像或者资料损毁、丢失的，相关证据不能作为处罚根据。"⟩]
      conclusion := "调查取证原则不少于二人；第2款明列情形且场所合规时可由一名警察进行，使用一人例外须全程同步录音录像；一人路径未按规定全程同步录音录像或录音录像资料损毁、丢失的，相关证据不能作为处罚根据。"
      scopeNote := "只判断人数、例外适用、录音录像及第3款后句的证据后果，不判断询问、辨认、调解本身的实体条件；policeCount=0 不因一人例外而合法。"
      externalFacts := ["任务类别、实际民警人数、场所是否规范设置并严格管理、是否全程同步录音录像以及录音录像资料是否损毁或丢失。"] },
@@ -1513,28 +1517,50 @@ theorem two_police_required_iff (f : PoliceNumberFacts) :
   cases f.task <;> decide
 
 /-- 防误报；不作为缺陷入库；待法学复核。扣押财物继承第108条第1款两人要求，并在
-规范设置、严格管理的执法办案场所适用第2款一人例外；同一事实下实施行政强制措施
-（不含一人例外的任务类型）一人进行仍构成两人要求违反。 -/
+规范设置、严格管理的执法办案场所适用第2款一人例外；场所条件不符时一人扣押不成立一人路径，
+构成两人要求违反；同一事实下实施行政强制措施（不含一人例外的任务类型）一人进行亦构成违反。 -/
 theorem seizure_two_police_and_one_person_exception :
     let seizure : PoliceNumberFacts :=
       { task := .seizure, policeCount := 1, standardStrictPremises := .established,
         continuousSyncRecording := .negated, recordingDestroyedOrLost := .negated }
+    let seizureOutside : PoliceNumberFacts :=
+      { seizure with standardStrictPremises := .negated }
     let coercion : PoliceNumberFacts := { seizure with task := .administrativeCoercion }
     (policeNumberBinding.expected seizure).twoPoliceRequired = .established ∧
     (policeNumberBinding.expected seizure).onePoliceRouteActive = .established ∧
     (policeNumberBinding.expected seizure).twoPoliceBreach = .negated ∧
+    (policeNumberBinding.expected seizureOutside).onePoliceRouteActive = .negated ∧
+    (policeNumberBinding.expected seizureOutside).twoPoliceBreach = .established ∧
     (policeNumberBinding.expected coercion).twoPoliceBreach = .established := by decide
+
+/-- 防误报；不作为缺陷入库；待法学复核。第108条第2款「或者进行调解的」不受
+规范设置、严格管理的执法办案场所条件限制：一名人民警察在非办案场所进行调解时
+仍属一人路径；未全程同步录音录像或录音录像资料损毁、丢失的，触发第108条第3款
+录音录像违反与证据排除后果。 -/
+theorem one_police_mediation_outside_premises :
+    let mediation : PoliceNumberFacts :=
+      { task := .mediation, policeCount := 1, standardStrictPremises := .negated,
+        continuousSyncRecording := .negated, recordingDestroyedOrLost := .negated }
+    let lost : PoliceNumberFacts :=
+      { mediation with continuousSyncRecording := .established,
+        recordingDestroyedOrLost := .established }
+    onePoliceRouteActive mediation = .established ∧
+    onePoliceRecordingBreach mediation = .established ∧
+    evidenceInadmissible mediation = .established ∧
+    evidenceInadmissible lost = .established := by decide
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem one_police_route_active_iff (f : PoliceNumberFacts) :
     (policeNumberBinding.expected f).onePoliceRouteActive = .established ↔
       allowsOne f.task = true ∧ f.policeCount = 1 ∧
-        f.standardStrictPremises = .established := by
+        (f.task = .mediation ∨ f.standardStrictPremises = .established) := by
   change onePoliceRouteActive f = .established ↔ _
   unfold onePoliceRouteActive
   by_cases hall : allowsOne f.task = true
   · by_cases hc : f.policeCount = 1
-    · simp [hall, hc]
+    · by_cases hm : f.task = .mediation
+      · simp [hall, hc, hm]
+      · simp [hall, hc, hm]
     · simp [hall, hc]
   · simp [hall]
 
@@ -1575,12 +1601,14 @@ theorem one_officer_in_premises_rule (f : PoliceNumberFacts)
       f.standardStrictPremises.and f.continuousSyncRecording.not := by
   have h2 : requiresTwo f.task = true := requiresTwo_of_mem f.task hP1
   have h1 : allowsOne f.task = true := allowsOne_of_mem f.task hP2
+  have hne : f.task ≠ .mediation := by
+    cases htask : f.task <;> simp [policeTasksP1] at hP1 ⊢
   constructor
   · change twoPoliceBreach f = f.standardStrictPremises.not
-    simp [twoPoliceBreach, onePoliceRouteActive, h2, h1, hcount, FactStatus.ofBool]
+    simp [twoPoliceBreach, onePoliceRouteActive, h2, h1, hcount, hne, FactStatus.ofBool]
     exact FactStatus.established_and _
   · change onePoliceRecordingBreach f = _
-    simp [onePoliceRecordingBreach, onePoliceRouteActive, h1, hcount, FactStatus.and]
+    simp [onePoliceRecordingBreach, onePoliceRouteActive, h1, hcount, hne, FactStatus.and]
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem one_police_recording_breach_iff (f : PoliceNumberFacts) :
