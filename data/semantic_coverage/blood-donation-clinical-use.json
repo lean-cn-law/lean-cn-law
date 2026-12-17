@@ -1,0 +1,236 @@
+[
+  {
+    "law_id": "cn_04_032",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.unapprovedCollection_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.qualifiedApproval_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.forProfitOperation_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.conditionsShortfall_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.freeCheckBreach_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.unqualifiedCollectionViolation_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.failureToExplain_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.volume_boundaries"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.overVolume_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.interval_six_months_boundary"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.prohibitedPattern_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.operatingRulesBreach_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.staffBreach_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.deviceDisposalBreach_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.qualityBreach_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.testingBreach_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.supplyEligible_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.supplyViolation_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.logisticsCompliant_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.logisticsBreach_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.verificationBreach_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.nonconformingUse_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.jointStandardFormulated_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.feeScopeBreach_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.tariffBreach_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.donorExempt_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.relativeRelation_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.relativeExemptionAuthorized_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.relativeReductionAuthorized_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.relativeReliefAuthorized_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.temporaryCollectionPermitted_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.temporaryCollectionSafety_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.temporaryCollectionViolation_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.planBreach_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.principleBreach_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.wasteOrAbuse_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.dutyToPromoteActively_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.componentTransfusionObligationPerformed_iff"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.ClinicalUse",
+    "theorem": "CnLaw.Semantics.BloodDonation.componentTransfusionObligationNotPerformed_iff"
+  }
+]
