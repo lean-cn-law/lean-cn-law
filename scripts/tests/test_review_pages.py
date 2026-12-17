@@ -74,6 +74,10 @@ class ReviewTests(unittest.TestCase):
         semantic, _, numeric, static = self.data["groups"]
         ledger = json.loads(review.read(review.ROOT / "results/unified_defects_ledger.json"))
         merged = [r for r in semantic + numeric + static if r["dep"] != "行政法规"]
+        scope, = [r for r in merged if r["id"] == "361dfe5b9568"]
+        self.assertEqual(scope["evidence"]["sources"], [["norm_verify", scope["id"]]])
+        self.assertNotIn(scope["id"], {item["primary_id"] for item in ledger["items"]})
+        merged.remove(scope)
         self.assertEqual({r["id"] for r in merged}, {r["primary_id"] for r in ledger["items"]})
         self.assertEqual({i for r in merged for i in [r["id"], *r["aliases"]]},
                          {x["id"] for item in ledger["items"] for x in item["source_ids"]})
