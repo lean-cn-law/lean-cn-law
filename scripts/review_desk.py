@@ -44,7 +44,10 @@ def from_artifact(data, artifact, before, after, bundle):
                 continue
             (root / name).write_bytes(driver.artifact_file(artifact, name).read_bytes())
         report = driver.recompute(root)
-        if ((report["before"], report["after"]) != (before, after) or
+        # recompute returns the comparison. The verified report also covers
+        # incomplete bindings, including changes with no matching question.
+        status = driver.artifact_json((root / "report.json").read_bytes())["status"]
+        if (status == "incomplete" or (report["before"], report["after"]) != (before, after) or
                 report["unresolved"] or report["uncompiled_sides"]):
             raise ValueError("wrong interval or incomplete evidence")
         manifest = driver.artifact_json((root / "bundle/manifest.json").read_bytes())
@@ -72,7 +75,7 @@ def checked_batch(data, manifest, packets, bundle):
 
     context = {k: manifest[k] for k in ("comparison", "coverage", "excluded")}
     context["scope"] = build_review.digest(build_review.canonical(manifest))
-    changes = {row["id"]: dict(material=row["material"], paths=row["paths"])
+    changes = {row["id"]: dict(material=row["material"], paths=row["paths"], bindings=row.get("bindings", {}))
                for row in manifest["queue"]}
     groups = [[row for row in group if row["id"] in changes] for group in data["groups"]]
     for packet in packets:

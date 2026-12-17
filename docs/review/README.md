@@ -195,7 +195,7 @@ python scripts/review_diff.py ../before.json ../after.json -o ../comparison.html
 python scripts/review_desk.py ../before.json ../after.json ../follow-up ../desk
 ```
 
-若来自自动交接，请保留完整公开产物和收件目录。从可信推送事件取前后完整 SHA，不要从待验文件推定。用以下入口替代上面的快照命令。它先复算公开产物，再核对收件包与当前题库。不得直接剥去公开快照外层。区间不符、声明缺编译、未解析或目标题只剩匿名替代材料时停止。回收命令也须使用同一个收件包的 questions.jsonl。
+若来自自动交接，请保留完整公开产物和收件目录。从可信推送事件取前后完整 SHA，不要从待验文件推定。用以下入口替代上面的快照命令。它先复算公开产物，再核对收件包与当前题库。不得直接剥去公开快照外层。完整工件复算后，报告为 `incomplete` 时即使有题也停止。含绑定变化时，页面分别列出前后两端的绑定依赖和模型候选，后者仅提示核查。区间不符、声明缺编译、未解析或目标题只剩匿名替代材料时停止。回收命令也须使用同一个收件包的 questions.jsonl。
 
 ```sh
 python scripts/review_desk.py --artifact ../artifact "$BEFORE" "$AFTER" "../work/$BEFORE-$AFTER/bundle" ../desk
