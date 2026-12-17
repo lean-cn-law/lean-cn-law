@@ -472,6 +472,42 @@ class AdminRegsZ3EngineTests(unittest.TestCase):
         self.assertEqual(len(res["summary"]["explicit_boundary_notes_filtered"]), 1)
         self.assertEqual(json.loads(ovls[0]["z3_witness"])["overlap_count"], 6)
 
+    def test_class_c_area_thresholds(self) -> None:
+        def check(upper: str, lower: str, expected: int, equality: str = "", inclusive: bool = False) -> None:
+            guard = f"为{equality}或者" if equality else ""
+            tail = f"{lower}以下" if inclusive else f"不满{lower}"
+            text = f"面积大于{upper}的，按甲处理；面积{guard}{tail}的，按乙处理。"
+            reg = _make_reg("面积测试", {1: ("test.md", [Paragraph(1, text, line_no=1)])})
+            res = az3.run_sweep_on_records([reg], xzfy_art20=XZFY_ANCHOR, xzss_art46=XZSS_ANCHOR)
+            gaps = [f for f in res["findings"] if f["kind"] == "boundary-gap"]
+            self.assertEqual(len(gaps), expected, text)
+            filtered = res["summary"]["explicit_equal_guards_filtered"]
+            self.assertEqual(len(filtered), int(bool(equality) and not expected), text)
+            if gaps:
+                witness = json.loads(gaps[0]["z3_witness"])
+                unit = witness["unit"]
+                self.assertTrue(upper.endswith(unit))
+                self.assertEqual(Fraction(witness["uncovered_value"]), Fraction(upper.removesuffix(unit)))
+                self.assertCountEqual(witness["matched_tokens"], [f"大于{upper}", tail])
+                self.assertTrue(witness["patch_gap_free_verified"])
+                self.assertEqual(gaps[0]["words"], text)
+                self.assertNotIn("Lean", gaps[0]["amendment_hint_zh"])
+
+        for group in (("1公顷", "15亩", "10000平方米"), ("0.1公顷", "1.5亩", "1000平方米")):
+            for upper in group:
+                for lower in group:
+                    with self.subTest(upper=upper, lower=lower, kind="gap"):
+                        check(upper, lower, 1)
+                    with self.subTest(upper=upper, lower=lower, kind="inclusive"):
+                        check(upper, lower, 0, inclusive=True)
+                    for eq in group:
+                        with self.subTest(upper=upper, lower=lower, eq=eq):
+                            check(upper, lower, 0, eq)
+        for other in ("666.67平方米", "1公顷", "1米", "1公斤", "0.0667公顷"):
+            with self.subTest(other=other):
+                check("1亩", other, 0)
+                check("1亩", "1亩", 1, other)
+
     def test_class_d_reconsideration_litigation_and_anti_fp_guards(self) -> None:
         reg_legacy = _make_reg(
             "城市市容和环境卫生管理条例",
