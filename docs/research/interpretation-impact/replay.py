@@ -51,6 +51,8 @@ def restore(version, out, fetch_missing):
 
 
 def main():
+    if not __debug__:
+        raise SystemExit("Replay requires assertions. Remove -O/-OO and unset PYTHONOPTIMIZE.")
     versions = json.loads((ROOT / "versions.json").read_text(encoding="utf-8"))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("version", nargs="?", choices=versions, default="v8")
@@ -59,7 +61,10 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp).resolve()
         restore(versions[args.version], folder, args.fetch_missing)
-        subprocess.run([sys.executable, "-B", "verify.py"], cwd=folder, check=True)
+        # A parent started with -E may have ignored a setting the child would inherit.
+        env = os.environ.copy()
+        env.pop("PYTHONOPTIMIZE", None)
+        subprocess.run([sys.executable, "-B", "verify.py"], cwd=folder, env=env, check=True)
 
 
 if __name__ == "__main__":

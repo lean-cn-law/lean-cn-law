@@ -43,12 +43,36 @@
 
 v9 基线为 `9b29779c`，清单中的归档摘要标识修订包。公开复核表补充了计数分解和复现说明，验证日志去掉了本机传输路径。文件摘要对应公开版本，Lean 与 Python 源文件按原包还原。v8 的模型取自上述主线提交。历史版本需先具备对应 Git 对象，浅克隆或未获取相关 PR 时可能缺失。可显式追加 --fetch-missing 通过已配置的 GitHub CLI 从原仓库按对象号读取并校验缺失文件。见各版 sources.json、v7 的固定提交及 upstream.json。未纳入仓库生产模块、注册表或现行规则。验证日志仅说明对应快照的本地结果。
 
-## 下一步
+部分历史脚本依靠 Python 断言逐行核对结果和检查公理白名单。请通过 `replay.py` 运行。入口在还原快照前拒绝开启优化的解释器。用 `PYTHONOPTIMIZE=1 python3 -B docs/research/interpretation-impact/replay.py v9` 可检查这一点，预期退出码非零，提示 `Replay requires assertions`，不得输出 `PASS`。
+
+### 怎样复算表中的分项
+
+下列分项按两张复核表的固定输入网格计算。回放日志打印汇总值，分项可按以下步骤从同一组输入推得。
+
+**受遗赠（v8）**　按[分界与地位判断](v8/README.md)区分确定相反和转为待核。接受时，知悉日 17 至 76 共 60 天，乘两种查询日、两种意愿，得到 240 行确定相反。无声明时仅第 120 日查询有 16 天严格超过分界，乘两种意愿得 32 行。两项合计 272 行。恰在分界时，接受和放弃各 4 行，无声明 2 行，共 10 行转为待核。程序变化合计 282 行。
+
+**物业费（v9）**　按 [Checks.lean](v9/Checks.lean) 的顺序，先在 81 组归并提价证据中应用 [Fee.region](v9/Fee.lean)。违规分类有 1 组是→否、7 组是→未定、1 组未定→否。每组再乘 81 组救济证据和 4 种金额输入。
+
+| 判断 | 是→否 | 是→未定 | 未定→否 | 变化合计 |
+|---|---:|---:|---:|---:|
+| 违规分类 | 324 | 2,268 | 324 | 2,916 |
+| 未缴抗辩 | 36 | 252 | 252 | 540 |
+| 已缴返还 | 36 | 252 | 252 | 540 |
+
+对抗辩或返还，两项附加条件共有 9 种组合。两项均为是时保留分类变化。合取为未定的 3 种组合会把是→否变成未定→否，保留未定→否，消解是→未定。合取为否时全部消解。因此三个方向的组数分别为 1、7、1 + 3 × 2，再乘另一项请求的 9 种组合和 4 种金额输入。只有第一列属于确定相反。
+
+金额消失还要求原先支持返还且输入正额。固定 1 分或 100 分时，各有 (1 + 7) × 9 = 72 行，其中 9 行返还转为否，63 行转为未定。两个正额合计 144 行。无确定金额不能解释为返还零分。
+
+## 本次范围与后续接口
+
+本次交付 v1–v9 的研究快照和复现入口。v8 与 v9 各提供一张可人工核对的复核表。v7 仅在固定的历史提交上试验传递接口。正式节点登记、跨提交自动报告和主库集成留待后续验证。
 
 - [x] 固定物业费提价事实，对照 strict 和 existingTerm。未缴请求比较抗辩，已缴请求比较返还及分值，分别保留不变输出。用未缴不返还定理检验复用。
 - [ ] 与 maix00 核对 #2242 节点适用域、确定性和传递接口，分开域外、域内待核、确定相反。验证同一父判断如何传递或消解差异。
 - [ ] 选取适合主库的最小证明集，补适用的映射和审计。研究快照不直接注册。由未参与撰写者审查。
 
 ## English summary
+
+Run `replay.py` with Python assertions enabled. The launcher rejects optimized mode because archived checks rely on assertions. Of the 144 changes in quantified refunds, 18 correspond to a denial of support and 126 to an unresolved result. An unavailable amount does not mean zero.
 
 The experiment compares two non-current readings of the legacy acceptance model. Of 924 inputs, 522 change an intermediate state. In 240 cases the procedural outcome stays unchanged. Of the 282 changed outcomes, 272 reverse a definite answer and 10 become unresolved. The proofs characterize the change domain, transfer an existing result to an equivalent implementation and demonstrate information loss. Counts come from executable checks. The archived experiments are isolated from the production library. Version 9 checks a rate increase against two remedies and a quantified refund across 26,244 reduced inputs. Integration with the declaration interface remains follow-up work.
