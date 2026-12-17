@@ -891,6 +891,7 @@ import CnLaw.Semantics.Economic.CrossStraitInvestment.Proceeds
 import CnLaw.Semantics.Economic.CustomsDuty.Collection
 import CnLaw.Semantics.Economic.Cybersecurity.Operations
 import CnLaw.Semantics.Economic.Cybersecurity.SupplyChainReview
+import CnLaw.Semantics.Economic.DataSecurity.Obligations
 import CnLaw.Semantics.Economic.ECommerce.FormationDelivery
 import CnLaw.Semantics.Economic.ECommerce.PlatformIP
 import CnLaw.Semantics.Economic.ECommerceDuties.Transactions
