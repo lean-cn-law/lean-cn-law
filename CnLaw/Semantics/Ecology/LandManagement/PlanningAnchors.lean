@@ -559,7 +559,7 @@ theorem unauthorizedUseChange_iff (f : UseChangeFacts) :
      supporting := [⟨art25p3, .relatedProvision, "省级批准的基础设施用地另须属于省级规划批准权限内。"⟩]
      methods := [.literal, .systematic]
      conclusion := "需要改变总体规划的基础设施用地，国务院批准路径直接依据国务院批准文件修改；省级批准路径还须属于省级批准权限内。"
-     scopeNote := "仅核对两条特别修改路径的构成，不判断是否属于大型项目、批准文件具体效力或与原批准机关的关系。"
+     scopeNote := "仅核对两条特别修改路径的构成，不判断是否属于大型项目、批准文件具体效力或与原批准机关的关系；能源、交通、水利等基础设施项目类别由外部核定。"
      externalFacts := ["是否需要改变总体规划、国务院或省级批准事实、是否属于省级规划批准权限。"] },
    infrastructureModificationBasis⟩
 
@@ -642,10 +642,10 @@ theorem conversionControlMet_iff (f : FarmlandConversionControl) :
         f.conversionStrictlyControlled = .established := by
   simp [conversionControlMet, FactStatus.and_eq_established_iff]
 
-/-- 占用与开垦同一面积单位的精确自然数；质量“相当”由外部核定。 -/
+/-- 占用与开垦同一面积单位的精确自然数；开垦数量不低于所占用数量即满足“占多少，垦多少”，质量“相当”由外部核定。 -/
 @[legal_model] def primaryReclamationMet (occupied reclaimed : Nat)
     (qualityEquivalent : FactStatus) : FactStatus :=
-  (FactStatus.ofBool (decide (occupied = reclaimed))).and qualityEquivalent
+  (FactStatus.ofBool (decide (occupied ≤ reclaimed))).and qualityEquivalent
 
 @[legal_model] def reclamationFeeTriggered (primaryMet cannotReclaim : FactStatus) : FactStatus :=
   cannotReclaim.or primaryMet.not
@@ -665,21 +665,21 @@ theorem conversionControlMet_iff (f : FarmlandConversionControl) :
     LegalModel (ReclamationFacts → FactStatus × FactStatus) :=
   ⟨{ source := art30p2, methods := [.literal]
      conclusion := "国家实行占用耕地补偿制度；经批准占用耕地按“占多少，垦多少”由占用单位开垦数量、质量相当的耕地；无条件开垦或开垦不符合要求时，应按省级规定缴费专款开垦新耕地。"
-     scopeNote := "数量仅用精确自然数等额比较；质量相当和是否符合要求由外部核定。不计算耕地开垦费金额或省级标准。"
+     scopeNote := "开垦数量以精确自然数比较，不低于所占用数量即满足数量要求；质量相当和是否符合要求由外部核定。不计算耕地开垦费金额或省级标准。"
      assumptions := ["同一面积单位的精确非负整数。"]
      externalFacts := ["经批准占用数量、实际开垦数量、质量是否相当、是否无条件开垦及是否符合省级要求、是否按省级规定缴纳开垦费。"] },
    reclamationChecks⟩
 
-/-- 防误报；不作为缺陷入库；待法学复核。首顺位开垦须数量相等且质量相当；缴费路径由无开垦条件或首顺位不满足触发。 -/
+/-- 防误报；不作为缺陷入库；待法学复核。首顺位开垦须数量不低于所占用数量且质量相当；缴费路径由无开垦条件或首顺位不满足触发。 -/
 theorem reclamationModel_spec (f : ReclamationFacts) :
     ((reclamationModel.expected f).1 = .established ↔
-      f.occupiedQuantity = f.reclaimedQuantity ∧
+      f.occupiedQuantity ≤ f.reclaimedQuantity ∧
         f.qualityEquivalent = .established) ∧
     ((reclamationModel.expected f).2 = .established ↔
       f.cannotReclaim = .established ∨
         (reclamationModel.expected f).1 = .negated) := by
   have h1 : (reclamationModel.expected f).1 = .established ↔
-      f.occupiedQuantity = f.reclaimedQuantity ∧
+      f.occupiedQuantity ≤ f.reclaimedQuantity ∧
         f.qualityEquivalent = .established := by
     change primaryReclamationMet f.occupiedQuantity f.reclaimedQuantity
       f.qualityEquivalent = .established ↔ _
@@ -687,11 +687,11 @@ theorem reclamationModel_spec (f : ReclamationFacts) :
     rw [FactStatus.and_eq_established_iff]
     constructor
     · rintro ⟨hq, hqual⟩
-      have heq : f.occupiedQuantity = f.reclaimedQuantity := by
-        by_cases hsame : f.occupiedQuantity = f.reclaimedQuantity
+      have hle : f.occupiedQuantity ≤ f.reclaimedQuantity := by
+        by_cases hsame : f.occupiedQuantity ≤ f.reclaimedQuantity
         · exact hsame
         · simp [FactStatus.ofBool, hsame] at hq
-      exact ⟨heq, hqual⟩
+      exact ⟨hle, hqual⟩
     · rintro ⟨hq, hqual⟩
       exact ⟨by simp [FactStatus.ofBool, hq], hqual⟩
   have h2 : (reclamationModel.expected f).2 = .established ↔
@@ -1197,9 +1197,9 @@ theorem homesteadPlanViolation_iff (f : HomesteadPlanning) :
 
 /-- 防误报；不作为缺陷入库；待法学复核。规划确定与依法登记须同时成立，书面合同另列。 -/
 theorem collectiveOperatingStatus_spec (f : CollectiveOperatingLand) :
-    (collectiveOperatingStatus f).1 = .established ↔
+    ((collectiveOperatingStatus f).1 = .established ↔
       f.designatedByMasterAndUrbanRuralPlans = .established ∧
-        f.legallyRegistered = .established ∧
+        f.legallyRegistered = .established) ∧
     ((collectiveOperatingStatus f).2 = .established ↔
       f.writtenContract = .established) := by
   simp [collectiveOperatingStatus, FactStatus.and_eq_established_iff]
@@ -1361,9 +1361,9 @@ theorem provincialDuty_noMasterPlan (annual measures total quality : FactStatus)
   cases annual <;> cases measures <;> cases total <;> cases quality <;> decide
 
 /-- 防误报；不作为缺陷入库；待法学复核。字面读法下无土规、无城乡规划时第63条规划用途前提不能成立。 -/
-theorem collectiveOperating_noMasterPlan (registered : FactStatus) :
+theorem collectiveOperating_noMasterPlan (registered writtenContract : FactStatus) :
     (collectiveOperatingStatus
-      ⟨.negated, registered, .negated⟩).1 = .negated := by
-  cases registered <;> decide
+      ⟨.negated, registered, writtenContract⟩).1 = .negated := by
+  cases registered <;> cases writtenContract <;> decide
 
 end CnLaw.Semantics.LandManagement

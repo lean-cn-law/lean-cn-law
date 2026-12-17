@@ -111,12 +111,6 @@
     "law_id": "cn_07_006",
     "article": "23",
     "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
-    "theorem": "CnLaw.Semantics.LandManagement.anchorCandidates_status"
-  },
-  {
-    "law_id": "cn_07_006",
-    "article": "23",
-    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
     "theorem": "CnLaw.Semantics.LandManagement.anchorCandidates_not_current"
   },
   {
@@ -130,12 +124,6 @@
     "article": "23",
     "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
     "theorem": "CnLaw.Semantics.LandManagement.legacy_bridging_sameCase_disagree"
-  },
-  {
-    "law_id": "cn_07_006",
-    "article": "23",
-    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
-    "theorem": "CnLaw.Semantics.LandManagement.annualPlanBasis_noMasterPlan"
   },
   {
     "law_id": "cn_07_006",
@@ -202,12 +190,6 @@
     "article": "32",
     "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
     "theorem": "CnLaw.Semantics.LandManagement.scarcityRelief_spec"
-  },
-  {
-    "law_id": "cn_07_006",
-    "article": "32",
-    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
-    "theorem": "CnLaw.Semantics.LandManagement.provincialDuty_noMasterPlan"
   },
   {
     "law_id": "cn_07_006",
