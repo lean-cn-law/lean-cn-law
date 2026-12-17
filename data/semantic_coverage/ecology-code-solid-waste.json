@@ -1,0 +1,146 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "464",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.chapterScope_spec"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "465",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.solidWaste_established_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "465",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.solidWaste_harmless_route"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "465",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.solidWaste_identified_not_waste"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "465",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.solidWaste_statutory_inclusion"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "465",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.solidWaste_unverified_exclusion"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "466",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.principleAndProcess_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "466",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.principleAndProcess_missing_stage"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "466",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.principleAndProcess_unknown_stage"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "468",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.storage_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "468",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.utilization_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "468",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.disposal_established_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "468",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.disposal_landfill_route"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "475",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.pollutionPrevention_scope_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "475",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.pollutionPrevention_measure_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "475",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.pollutionPrevention_violation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "475",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.pollutionPrevention_authorized_exception"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "480",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.facilityMaintenance_scope_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "480",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.facilityMaintenance_performance_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "480",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.facilityMaintenance_generation_only"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "481",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.constructionBan_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "481",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.constructionBan_otherArea"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "481",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.constructionBan_generalArea"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "481",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SolidWaste.constructionBan_otherFacility"
+  }
+]
