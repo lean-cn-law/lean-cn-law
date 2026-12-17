@@ -196,6 +196,14 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("ref: main", wall)
         self.assertIn("python3 scripts/sync_contributors.py --check", wall)
 
+    def test_followup_run_name_preserves_both_endpoints_for_subscribers(self):
+        workflow = (ROOT / ".github/workflows/review-evidence-followup.yml").read_text(encoding="utf-8")
+        self.assertIn(
+            "run-name: review-followup ${{ github.event.before || inputs.before }} "
+            "${{ github.event.after || inputs.after }}",
+            workflow.splitlines(),
+        )
+
     def test_scope_is_shared_and_only_lean_steps_are_omitted(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
         self.assertIn("git show HEAD^1:scripts/verification/ci_scope.py", workflow)
