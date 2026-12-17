@@ -239,6 +239,7 @@ theorem sale_after_expiry (e c last : Ymd) (d : FactStatus)
   applied : FactStatus
   restricted : FactStatus
   licenceDue : FactStatus
+  /-- 仅指本次申请经海关审核同意后，在应提交许可证件环节已核定不能提供。尚待核验时取未明。 -/
   unable : FactStatus
 
 /-- 输出发还、上缴国库两项依据。申请事实限收货人，逾期首申表示期内无人申请。 -/
@@ -246,7 +247,7 @@ theorem sale_after_expiry (e c last : Ymd) (d : FactStatus)
   ⟨{ source := directors.reading.source.atPosition 30 "1"
        "所得价款在扣除运输、装卸、储存等费用和税款后，尚有余款的，自货物依法变卖之日起一年内，经收货人申请，予以发还；其中属于国家对进口有限制性规定，应当提交许可证件而不能提供的，不予发还。逾期无人申请或者不予发还的，上缴国库。"
      methods := [.literal]
-     conclusion := "期间从依法变卖起算。限制、应提交且不能提供共同阻断发还，逾期无人申请或不予发还转国库。"
+     conclusion := "期间从依法变卖起算。收货人已申请，且限制进口、应提交证件和本次申请在应提交环节不能提供均已核实，才据此不予发还，逾期无人申请或不予发还转国库。"
      scopeNote := "限第一款已有净余款。申请记录未明时不能从核查日过期推断无人申请。"
      assumptions := ["公历周年日计入，无对应日取月末。"]
      externalFacts := ["依法变卖日、首次申请或核查日、收货人申请记录及三个许可事实。"] },
@@ -254,9 +255,9 @@ theorem sale_after_expiry (e c last : Ymd) (d : FactStatus)
      let bar := b.restricted.and (b.licenceDue.and b.unable)
      match withinDates b.sold b.asOf (b.sold.addYearsClamped? 1) with
      | .undetermined => (.undetermined, .undetermined)
-     | .established => (b.applied.and bar.not, bar)
+     | .established => (b.applied.and bar.not, b.applied.and bar)
      | .negated =>
-       if b.applied = .undetermined then (FactStatus.undetermined.and bar.not, FactStatus.undetermined.or bar)
+       if b.applied = .undetermined then (FactStatus.undetermined.and bar.not, .undetermined)
        else (.negated, .established)⟩
 
 theorem timely_refund (b : Balance) (last : Ymd)
@@ -271,6 +272,23 @@ theorem timely_refund (b : Balance) (last : Ymd)
   intro _
   cases b.restricted <;> cases b.licenceDue <;> cases b.unable <;> decide
 
+theorem treasury_within_year (b : Balance) (last : Ymd)
+    (h : b.sold.addYearsClamped? 1 = some last)
+    (v : b.sold.valid && b.asOf.valid && last.valid && b.sold.le b.asOf)
+    (t : b.asOf.le last) :
+    (proceeds.expected b).2 = .established ↔ b.applied = .established ∧
+      b.restricted = .established ∧ b.licenceDue = .established ∧ b.unable = .established := by
+  simp only [proceeds, withinDates, h, v, t, ite_true, FactStatus.ofBool,
+    FactStatus.and_eq_established_iff]
+
+theorem no_treasury_without_application (b : Balance) (last : Ymd)
+    (h : b.sold.addYearsClamped? 1 = some last)
+    (v : b.sold.valid && b.asOf.valid && last.valid && b.sold.le b.asOf)
+    (t : b.asOf.le last) (a : b.applied ≠ .established) :
+    (proceeds.expected b).2 ≠ .established :=
+  fun e => a ((treasury_within_year b last h v t).mp e).1
+
+/-- 逾期确认无人申请或首次申请已逾期，均不依赖许可证件情况。 -/
 theorem treasury_after_year (b : Balance) (last : Ymd)
     (h : b.sold.addYearsClamped? 1 = some last)
     (v : b.sold.valid && b.asOf.valid && last.valid && b.sold.le b.asOf)
@@ -279,17 +297,16 @@ theorem treasury_after_year (b : Balance) (last : Ymd)
   simp at v
   simp [proceeds, withinDates, h, v, t, FactStatus.ofBool, known]
 
-/-- 即使过了一年，申请记录不明也不能替代不予发还的法定依据。 -/
+/-- 申请记录未明时，无论是否已过周年日，都不能确认上缴依据成立。 -/
 theorem unknown_application (b : Balance) (last : Ymd)
     (h : b.sold.addYearsClamped? 1 = some last)
     (v : b.sold.valid && b.asOf.valid && last.valid && b.sold.le b.asOf)
     (u : b.applied = .undetermined) :
-    (proceeds.expected b).2 = .established ↔
-      b.restricted = .established ∧ b.licenceDue = .established ∧ b.unable = .established := by
-  simp at v
-  cases t : b.asOf.le last <;>
-    simp [proceeds, withinDates, h, v, t, FactStatus.ofBool, u, FactStatus.and_eq_established_iff]
-  cases b.restricted <;> cases b.licenceDue <;> cases b.unable <;> decide
+    (proceeds.expected b).2 ≠ .established := by
+  cases t : b.asOf.le last
+  · simp at v
+    simp [proceeds, withinDates, h, v, t, FactStatus.ofBool, u]
+  · exact no_treasury_without_application b last h v t (by simp [u])
 
 /-- 第31条只核原期限内是否反向复运，以及是否须办延期手续。 -/
 @[legal_model] def temporary :
