@@ -13,7 +13,7 @@ https://flk.npc.gov.cn/ ，核对日期 2026-12-15。
 - 第72条：海上遇险立即报告、不得瞒报谎报，误发遇险报警信号应报告并消除影响，其他单位、个人发现或获悉险情应立即报告；
 - 第74条第2款：船舶遇险时乘客服从船长指挥、配合应急措施；
 - 第75条：船舶、海上设施、航空器在不严重危及自身安全时尽力救助遇险人员；
-- 第76条第2、4款：参加搜救者服从现场指挥、报告搜救动态，未经同意不得退出；
+- 第76条第1款第二句、第2款第二句：参加搜救者服从现场指挥、报告搜救动态，未经同意不得退出；
 - 第77条第1款：遇险船舶、海上设施、航空器或者遇险人员服从指令、及时接受救助；
 - 第77条第2款：原文为遇险船舶、海上设施、航空器不配合救助时现场指挥根据险情危急情况可以采取相应救助措施；本模型将「相应救助措施」暂记为救助措施授权并将「险情危急情况」按三值外部事实处理，均属待法学复核的解释假设。
 
@@ -64,12 +64,14 @@ theorem or_eq_established_iff (a b : FactStatus) :
   provision := ⟨.registered "cn_04_005", "2021-09-01", 75, "1"⟩
   quotation := "船舶、海上设施、航空器收到求救信号或者发现有人遭遇生命危险的，在不严重危及自身安全的情况下，应当尽力救助遇险人员。"
 
-@[legal_source] def art76p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_005", "2021-09-01", 76, "2"⟩
+/-- 第76条第1款第二句。 -/
+@[legal_source] def art76p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_04_005", "2021-09-01", 76, "1"⟩
   quotation := "参加搜救的船舶、海上设施、航空器及人员应当服从现场指挥，及时报告搜救动态和搜救结果。"
 
-@[legal_source] def art76p4 : LawSource.SourceText where
-  provision := ⟨.registered "cn_04_005", "2021-09-01", 76, "4"⟩
+/-- 第76条第2款第二句。 -/
+@[legal_source] def art76p2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_04_005", "2021-09-01", 76, "2"⟩
   quotation := "未经海上搜救中心同意，参加搜救的船舶、海上设施、航空器及人员不得擅自退出搜救行动。"
 
 @[legal_source] def art77p1 : LawSource.SourceText where
@@ -183,7 +185,7 @@ theorem art66_priority_iff (c : RescuePriorityCase) :
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem art72Duty_iff (c : RescueCase) :
-    (art72Duty c).reportDuty = .established ↔ c.distress = .established ∧
+    ((art72Duty c).reportDuty = .established ↔ c.distress = .established) ∧
     ((art72Duty c).falseReportViolation = .established ↔
       c.distress = .established ∧ c.concealedOrFalseReport = .established) := by
   unfold art72Duty
@@ -225,8 +227,8 @@ theorem art72_reportBreach_iff (c : RescueCase) :
 /-- 防误报；不作为缺陷入库；待法学复核。
 误发遇险报警信号时，立即报告与消除影响两项义务均被触发，任一未履行即对应违反状态。 -/
 theorem art72p2_iff (c : FalseAlarmCase) :
-    (falseAlarmDuties c).reportDuty = .established ↔
-      c.falseAlarmSignal = .established ∧
+    ((falseAlarmDuties c).reportDuty = .established ↔
+      c.falseAlarmSignal = .established) ∧
     ((falseAlarmDuties c).reportBreach = .established ↔
       c.falseAlarmSignal = .established ∧ c.reportedToCenter = .negated) ∧
     ((falseAlarmDuties c).eliminationBreach = .established ↔
@@ -329,7 +331,7 @@ theorem art75_breach_iff (c : RescueCase) :
   simp [FactStatus.all, FactStatus.and_eq_established_iff, not_eq_established_iff,
     or_eq_established_iff, and_assoc]
 
-/-! ## 第76条第2、4款：服从现场指挥与不得擅自退出 -/
+/-! ## 第76条第1款第二句、第2款第二句：服从现场指挥与不得擅自退出 -/
 
 @[legal_model] structure Art76Outcome where
   participantDuty : FactStatus
@@ -346,8 +348,8 @@ theorem art75_breach_iff (c : RescueCase) :
       (FactStatus.not c.searchCenterConsent) }
 
 @[legal_model] def art76Binding : LegalModel (RescueCase → Art76Outcome) :=
-  ⟨{ source := art76p2, methods := [.literal, .systematic]
-     supporting := [⟨art76p4, .relatedProvision, "参加搜救者未经海上搜救中心同意不得擅自退出。"⟩]
+  ⟨{ source := art76p1, methods := [.literal, .systematic]
+     supporting := [⟨art76p2, .relatedProvision, "参加搜救者未经海上搜救中心同意不得擅自退出。"⟩]
      conclusion := "参加搜救的船舶、海上设施、航空器及人员应服从现场指挥并及时报告搜救动态；未经同意不得擅自退出。"
      scopeNote := "仅判断参加搜救者两项义务，不判断搜救行动中止、恢复、终止决定权限。"
      externalFacts := ["是否参加搜救、是否服从现场指挥、是否及时报告、是否擅自退出及是否获同意。"] },
@@ -466,6 +468,22 @@ theorem rescueExamples :
 
 /-! ## 候选解释登记：全部 unverified，不进入现行规则集 -/
 
+/-- 目的解释假设下的措施对象：将遇险人员与三类列举对象并列纳入“相应救助措施”的对象范围。
+该函数仅为候选解释对照，不表示现行法已授权对人员采取强制措施。 -/
+def purposiveMeasureAuthorized (c : RescueCase) : FactStatus :=
+  FactStatus.and c.distress
+    (FactStatus.and
+      (FactStatus.or c.subjectShip
+        (FactStatus.or c.subjectOffshoreFacility
+          (FactStatus.or c.subjectAircraft c.subjectPerson)))
+      (FactStatus.and c.nonCooperative c.situationCritical))
+
+/-- 目的解释下的对象衔接空白：严格文义的对象不匹配标记在目的解释可授权对人员采取措施时消解。
+仅用于候选解释对照，不作为现行规则集结论。 -/
+def purposivePersonGap (c : RescueCase) : FactStatus :=
+  FactStatus.and (art77Rescue c).personOnlyRemedyGap
+    (FactStatus.not (purposiveMeasureAuthorized c))
+
 @[legal_model] def literalPersonGapCandidate : Interpretation.Candidate RescueCase :=
   { id := "maritime-art77-person-literal-gap"
     provisionId := "cn_04_005:2021-09-01:77.2"
@@ -486,12 +504,12 @@ theorem rescueExamples :
     methods := [.systematic, .purposive]
     basis := { kind := .doctrinalOpinion
                sourceTitle := "待核证的“相应救助措施”目的解释假设"
-               scopeNote := "是否可对不配合遇险人员采取必要措施缺乏明文，本候选仅为复核线索。" }
+               scopeNote := "是否可对不配合遇险人员采取必要措施缺乏明文；本候选以目的解释将遇险人员纳入措施对象，仅供复核。" }
     status := .unverified
     applies := fun c => c.distress = .established ∧ c.subjectPerson = .established ∧
       c.subjectShip = .negated ∧ c.subjectOffshoreFacility = .negated ∧
       c.subjectAircraft = .negated ∧ c.nonCooperative = .established
-    holds := fun c => (art77Rescue c).personOnlyRemedyGap = .negated }
+    holds := fun c => purposivePersonGap c = .established }
 
 @[legal_model] def rescueCandidates :
     List (Interpretation.Candidate RescueCase) :=
@@ -514,12 +532,14 @@ theorem rescueCandidates_unverified :
   decide
 
 /-- 防误报；不作为缺陷入库；待法学复核。
-两项候选解释对同一遇险人员不配合情形给出相反判断。 -/
+在同一遇险人员不配合且险情危急情形下，字面口径保留对象不匹配空白，
+目的解释口径因可将人员纳入措施对象而使空白消解。 -/
 theorem rescueCandidates_disagree :
     Interpretation.DisagreeOn
       (fun c : RescueCase => c.distress = .established ∧ c.subjectPerson = .established ∧
         c.subjectShip = .negated ∧ c.subjectOffshoreFacility = .negated ∧
-        c.subjectAircraft = .negated ∧ c.nonCooperative = .established)
+        c.subjectAircraft = .negated ∧ c.nonCooperative = .established ∧
+        c.situationCritical = .established)
       literalPersonGapCandidate.holds purposivePersonMeasureCandidate.holds := by
   refine ⟨⟨.established, .negated, .negated, .negated, .established, .negated, .negated,
     .established, .established, .established, .established, .negated, .established, .negated,
@@ -529,7 +549,8 @@ theorem rescueCandidates_disagree :
     constructor
     · simp only [literalPersonGapCandidate, art77Rescue]
       decide
-    · simp only [purposivePersonMeasureCandidate, art77Rescue]
+    · simp only [purposivePersonMeasureCandidate, purposivePersonGap,
+        purposiveMeasureAuthorized, art77Rescue]
       decide
 
 end CnLaw.Semantics.MaritimeTraffic.RescueRefusal
