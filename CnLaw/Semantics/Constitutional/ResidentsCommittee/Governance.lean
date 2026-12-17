@@ -248,10 +248,12 @@ theorem recall_invalid (a b n k y) (h : n = 0 ∨ n < k ∨ k < y) :
 
 @[legal_model] def petition : LegalModel (Proposers → Nat → Nat → FactStatus) :=
   ⟨{ source := residentsFamily.source .revised2025 26 "2"
-       "居民会议由居民委员会召集。有十分之一以上的年满十八周岁居民、户的代表或者三分之一以上的居民代表提议，应当召集居民会议。"
+       "有十分之一以上的年满十八周岁居民、户的代表或者三分之一以上的居民代表提议，应当召集居民会议。"
      methods := [.literal]
      conclusion := "一类达到即触发居委会召集义务，以该类全体为分母。"
-     scopeNote := "一次检查一类提议，未达到不排除其他召集事由。" },
+     scopeNote := "一次检查一类提议，未达到不排除其他召集事由。"
+     supporting := [⟨residentsFamily.source .revised2025 26 "2"
+       "居民会议由居民委员会召集。", .relatedProvision, "明确召集义务由居民委员会承担。"⟩] },
    fun group => checkRatio (if group = .delegates then atLeastThird else atLeastTenth)⟩
 
 theorem petition_iff (group n k) :
@@ -294,10 +296,12 @@ theorem notice_missing (s t) :
 
 @[legal_model] def assembly : LegalModel (Proposers → Nat → Nat → Nat → FactStatus) :=
   ⟨{ source := residentsFamily.source .revised2025 27 "1"
-       "居民会议应当有全体十八周岁以上的本社区居民或者户的代表的过半数参加。居民会议所作决定，应当经到会人员的过半数通过。"
+       "居民会议应当有全体十八周岁以上的本社区居民或者户的代表的过半数参加。"
      methods := [.literal]
      conclusion := "到会人数对全册、赞成数对到会人员，分别严格过半。"
-     scopeNote := "按同一到会口径检查，未列名册不作结论。" },
+     scopeNote := "按同一到会口径检查，未列名册不作结论。"
+     supporting := [⟨residentsFamily.source .revised2025 27 "1"
+       "居民会议所作决定，应当经到会人员的过半数通过。", .relatedProvision, "决定通过以到会人员为分母，须严格过半。"⟩] },
    fun group n k y =>
      if group ∈ bases.expected then ballot (checkRatio strictHalf n k) strictHalf k y
      else .undetermined⟩

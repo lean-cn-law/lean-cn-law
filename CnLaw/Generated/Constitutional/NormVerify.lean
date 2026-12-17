@@ -88,11 +88,11 @@ def CnLawNormVerify.TemporalValidity.snapshot_cn_02_055_2026_03_12 : CnLawNormVe
 
 -- @norm-verify-text-mapping {"key":["cn_02_016","2025-10-28",26,0,"2","十分之一以上的年满十八周岁居民、户的代表或者三分之一以上的居民代表"],"owners":["CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance"],"spans":[[0,15],[16,20],[22,33]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_02_016","2025-10-28",26,0,"2","居民会议由居民委员会召集。有十分之一以上的年满十八周岁居民、户的代表或者三分之一以上的居民代表提议，应当召集居民会议。"],"owners":["CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance"],"spans":[[14,29],[30,34],[36,47]],"unmappedClauses":[{"start":0,"end":12,"text":"居民会议由居民委员会召集","mapped":0,"total":12,"ambiguous":false}]}
+-- @norm-verify-text-mapping {"key":["cn_02_016","2025-10-28",26,0,"2","有十分之一以上的年满十八周岁居民、户的代表或者三分之一以上的居民代表提议，应当召集居民会议。"],"owners":["CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance"],"spans":[[1,16],[17,21],[23,34]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_02_016","2025-10-28",27,0,"1","全体十八周岁以上的本社区居民或者户的代表"],"owners":["CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance"],"spans":[[0,14],[16,20]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_02_016","2025-10-28",27,0,"1","居民会议应当有全体十八周岁以上的本社区居民或者户的代表的过半数参加。居民会议所作决定，应当经到会人员的过半数通过。"],"owners":["CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance"],"spans":[[7,21],[23,27]],"unmappedClauses":[{"start":34,"end":56,"text":"居民会议所作决定，应当经到会人员的过半数通过","mapped":0,"total":21,"ambiguous":false}]}
+-- @norm-verify-text-mapping {"key":["cn_02_016","2025-10-28",27,0,"1","居民会议应当有全体十八周岁以上的本社区居民或者户的代表的过半数参加。"],"owners":["CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance"],"spans":[[7,21],[23,27]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_02_016","2025-10-28",42,0,"1","居民委员会开展本社区公益活动或者社区服务项目，可以向街道办事处以及不设区的市、市辖区的人民政府申请经费支持，也可以根据自愿原则向居民或者受益的驻社区单位筹集资金"],"owners":["CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance"],"spans":[[64,66],[68,76]],"unmappedClauses":[]}
 
