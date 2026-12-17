@@ -17,6 +17,6 @@ The [National People's Congress directory](https://www.npc.gov.cn/c2/c30834/2026
 
 The [implementing regulations](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_4882f33442244df5bd570219964612b7.html) (revised 2023-07-20) further govern purchase stations in Article 16 and permit authority, route and deemed absence in Articles 32–34. These details require separate checks. Article 65 refers electronic cigarettes to cigarette rules under the regulations. This model does not extend the statute to them.
 
-The [licensing rules](https://www.beijing.gov.cn/zhengce/zhengcefagui/202206/t20220617_2744831.html) (effective 2021-03-01) supply a prefectural route even without a county bureau or delegation. The model reports both sources separately. It does not decide succession to administrative powers or infer a statutory defect.
+The [licensing rules](https://www.beijing.gov.cn/zhengce/zhengcefagui/202206/t20220617_2744831.html) (effective 2021-03-31 under Article 81) supply a prefectural route even without a county bureau or delegation. The model reports both sources separately. It does not decide succession to administrative powers or infer a statutory defect.
 
 Assess one transaction or one central or provincial approval document at a time. Unresolved or conflicting evidence remains unknown for the fact in question. A confirmed negative condition can still defeat a conjunction. An unmet trigger gives no general permission or exemption. No penalties are computed.
