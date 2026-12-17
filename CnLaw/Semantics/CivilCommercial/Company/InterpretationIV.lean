@@ -500,7 +500,7 @@ theorem inspection_standing_iff (f : InspectionStandingFacts) :
   ⟨{ source := art8, methods := [.literal]
      conclusion := "竞争业务以章程或全体股东约定除外；通报信息须可能损害公司合法利益；三年内先例须曾披露并损害公司利益；兜底另列。"
      scopeNote := "不判断竞争关系、可能损害或证据证明力的个案认定。"
-     externalFacts := ["主营业务与竞争关系、章程或全体股东约定、通报目的、可能损害、先例披露及日数、其他目的。"] },
+     externalFacts := ["主营业务与竞争关系、章程或全体股东约定、通报目的、可能损害、先例披露及日期、其他目的。"] },
     improperGroundStatus⟩
 
 @[legal_model] def improperPurposeEstablished (f : ImproperPurposeFacts) : FactStatus :=
@@ -514,7 +514,43 @@ theorem inspection_standing_iff (f : InspectionStandingFacts) :
      conclusion := "四项不正当目的情形任一成立即认定存在公司法第三十三条第二款规定的不正当目的。"
      scopeNote := "仅核验四项情形，不处理公司举证责任分配。"
      supporting := [⟨art9, .relatedProvision, "章程或协议不得实质性剥夺知情权。"⟩]
-     externalFacts := ["第（一）至（四）项各项构成事实及时间日数。"] }, improperPurposeEstablished⟩
+     externalFacts := ["第（一）至（四）项各项构成事实及时间日期。"] }, improperPurposeEstablished⟩
+
+/-- 全称失序保护：任一日期无效时三年窗口保留未定。 -/
+theorem withinThreeYears_invalid_fail_closed (r p : Ymd)
+    (h : r.valid = false ∨ p.valid = false) :
+    withinThreeYears r p = .undetermined := by
+  rcases h with h | h <;> simp [withinThreeYears, h]
+
+/-- 全称失序保护：先例披露日晚于查阅请求日时，三年窗口保留未定。 -/
+theorem withinThreeYears_before_prior_undetermined (r p : Ymd)
+    (hr : r.valid = true) (hp : p.valid = true) (hlt : r.lt p = true) :
+    withinThreeYears r p = .undetermined := by
+  unfold withinThreeYears
+  rw [if_neg (by simp [hr, hp])]
+  split
+  · rfl
+  · simp [hlt]
+
+/-- 全称临界点定理：请求日不早于先例日且不晚于三年窗口末日的，属于期内。 -/
+theorem withinThreeYears_within_deadline_established (r p deadline : Ymd)
+    (hr : r.valid = true) (hp : p.valid = true)
+    (hd : p.addYearsClamped? 3 = some deadline)
+    (hbefore : r.lt p = false) (hwithin : r.le deadline = true) :
+    withinThreeYears r p = .established := by
+  unfold withinThreeYears
+  rw [if_neg (by simp [hr, hp]), hd]
+  simp [hbefore, hwithin]
+
+/-- 全称临界点定理：请求日晚于三年窗口末日的，属于越界。 -/
+theorem withinThreeYears_after_deadline_negated (r p deadline : Ymd)
+    (hr : r.valid = true) (hp : p.valid = true)
+    (hd : p.addYearsClamped? 3 = some deadline)
+    (hbefore : r.lt p = false) (hafter : r.le deadline = false) :
+    withinThreeYears r p = .negated := by
+  unfold withinThreeYears
+  rw [if_neg (by simp [hr, hp]), hd]
+  simp [hbefore, hafter]
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem prior_period_status_iff
@@ -810,13 +846,13 @@ theorem inheritance_preemption_iff (f : InheritancePreemptionFacts) :
     fact_not_established_iff]
 
 @[legal_model] def halfOrMore (disagree total : Nat) : Bool :=
-  decide (0 < total ∧ total ≤ 2 * disagree)
+  decide (0 < total ∧ disagree ≤ total ∧ total ≤ 2 * disagree)
 
 @[legal_model] def halfOrMoreBinding : LegalModel (Nat → Nat → Bool) :=
   ⟨{ source := art17, methods := [.literal]
-     conclusion := "“其他股东半数以上不同意”按精确整数交叉乘法建模：0 < 总人数且总人数 ≤ 2×不同意人数。"
-     scopeNote := "只核验人数门槛，不判断不同意是否有效作出或是否购买；零人数不算达标。"
-     assumptions := ["半数以上包含恰好半数，按总人数 ≤ 2×不同意人数。" ]
+     conclusion := "“其他股东半数以上不同意”按精确整数交叉乘法建模：0 < 总人数、不同意人数不超过总人数且总人数 ≤ 2×不同意人数。"
+     scopeNote := "只核验人数门槛，不判断不同意是否有效作出或是否购买；零人数或不同意人数超过总人数均不算达标。"
+     assumptions := ["半数以上包含恰好半数，按总人数 ≤ 2×不同意人数；不同意人数不得多于其他股东总人数。" ]
      externalFacts := ["其他股东总人数与不同意转让的人数。"] }, halfOrMore⟩
 
 @[legal_model] structure OutsiderTransferFacts where
@@ -841,13 +877,21 @@ theorem inheritance_preemption_iff (f : InheritancePreemptionFacts) :
 @[legal_model] def outsiderTransferOutcomes (f : OutsiderTransferFacts) : OutsiderTransferOutcomes :=
   { noticeRequired := f.outsiderTransfer
     equalityNoticeClaimSupported := FactStatus.all
-      [f.consentObtained, f.equalTermsNotificationDemanded]
+      [f.outsiderTransfer, f.consentObtained, f.equalTermsNotificationDemanded]
     deemedConsent :=
-      if halfOrMore f.disagreeCount f.otherShareholderCount then
-        f.disagreeingShareholdersPurchase.not
-      else .negated
+      match f.outsiderTransfer with
+      | .negated => .negated
+      | .undetermined => .undetermined
+      | .established =>
+          if f.writtenOrConfirmableNotice = .negated then .negated
+          else if f.writtenOrConfirmableNotice = .undetermined then .undetermined
+          else if f.otherShareholderCount = 0 ∨ f.disagreeCount > f.otherShareholderCount then
+            .undetermined
+          else if halfOrMore f.disagreeCount f.otherShareholderCount then
+            f.disagreeingShareholdersPurchase.not
+          else .negated
     preemptionSupported := FactStatus.all
-      [f.consentObtained, f.equalConditionsClaim, f.transferorAbandons.not] }
+      [f.outsiderTransfer, f.consentObtained, f.equalConditionsClaim, f.transferorAbandons.not] }
 
 @[legal_model] def outsiderTransferBinding :
     LegalModel (OutsiderTransferFacts → OutsiderTransferOutcomes) :=
@@ -862,42 +906,56 @@ theorem inheritance_preemption_iff (f : InheritancePreemptionFacts) :
 theorem half_or_more_boundaries :
     halfOrMore 1 2 = true ∧ halfOrMore 0 2 = false ∧
     halfOrMore 2 3 = true ∧ halfOrMore 1 3 = false ∧
-    halfOrMore 0 0 = false := by decide
+    halfOrMore 0 0 = false ∧ halfOrMore 5 2 = false := by decide
+
+/-- 全称门槛定理：仅当其他股东人数为正、不同意人数不超过总人数且总人数不超过
+不同意人数的两倍时，才达到“半数以上不同意”；越界票数一律不达标。 -/
+theorem halfOrMore_iff (disagree total : Nat) :
+    halfOrMore disagree total = true ↔
+      0 < total ∧ disagree ≤ total ∧ total ≤ 2 * disagree := by
+  simp only [halfOrMore, decide_eq_true_eq]
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem outsider_transfer_outcomes_iff (f : OutsiderTransferFacts) :
-    (outsiderTransferOutcomes f).noticeRequired = .established ↔
-      f.outsiderTransfer = .established ∧
+    ((outsiderTransferOutcomes f).noticeRequired = .established ↔
+      f.outsiderTransfer = .established) ∧
     ((outsiderTransferOutcomes f).equalityNoticeClaimSupported = .established ↔
-      f.consentObtained = .established ∧ f.equalTermsNotificationDemanded = .established) ∧
+      f.outsiderTransfer = .established ∧ f.consentObtained = .established ∧
+        f.equalTermsNotificationDemanded = .established) ∧
     ((outsiderTransferOutcomes f).deemedConsent = .established ↔
-      halfOrMore f.disagreeCount f.otherShareholderCount = true ∧
-      f.disagreeingShareholdersPurchase = .negated) ∧
+      f.outsiderTransfer = .established ∧
+        f.writtenOrConfirmableNotice = .established ∧
+        ¬ (f.otherShareholderCount = 0 ∨ f.disagreeCount > f.otherShareholderCount) ∧
+        halfOrMore f.disagreeCount f.otherShareholderCount = true ∧
+        f.disagreeingShareholdersPurchase = .negated) ∧
     ((outsiderTransferOutcomes f).preemptionSupported = .established ↔
-      f.consentObtained = .established ∧ f.equalConditionsClaim = .established ∧
-      f.transferorAbandons = .negated) := by
+      f.outsiderTransfer = .established ∧ f.consentObtained = .established ∧
+        f.equalConditionsClaim = .established ∧ f.transferorAbandons = .negated) := by
   have hEq : (outsiderTransferOutcomes f).equalityNoticeClaimSupported = .established ↔
-      f.consentObtained = .established ∧ f.equalTermsNotificationDemanded = .established := by
+      f.outsiderTransfer = .established ∧ f.consentObtained = .established ∧
+        f.equalTermsNotificationDemanded = .established := by
     simp [outsiderTransferOutcomes, FactStatus.all_eq_established_iff]
   have hPre : (outsiderTransferOutcomes f).preemptionSupported = .established ↔
-      f.consentObtained = .established ∧ f.equalConditionsClaim = .established ∧
-      f.transferorAbandons = .negated := by
+      f.outsiderTransfer = .established ∧ f.consentObtained = .established ∧
+        f.equalConditionsClaim = .established ∧ f.transferorAbandons = .negated := by
     simp [outsiderTransferOutcomes, FactStatus.all_eq_established_iff,
       fact_not_established_iff]
   have hDeem : (outsiderTransferOutcomes f).deemedConsent = .established ↔
-      halfOrMore f.disagreeCount f.otherShareholderCount = true ∧
-      f.disagreeingShareholdersPurchase = .negated := by
-    simp only [outsiderTransferOutcomes]
-    cases h : halfOrMore f.disagreeCount f.otherShareholderCount <;>
+      f.outsiderTransfer = .established ∧
+        f.writtenOrConfirmableNotice = .established ∧
+        ¬ (f.otherShareholderCount = 0 ∨ f.disagreeCount > f.otherShareholderCount) ∧
+        halfOrMore f.disagreeCount f.otherShareholderCount = true ∧
+        f.disagreeingShareholdersPurchase = .negated := by
+    unfold outsiderTransferOutcomes
+    cases ho : f.outsiderTransfer <;>
+      cases hn : f.writtenOrConfirmableNotice <;>
+      by_cases hcnt : f.otherShareholderCount = 0 ∨ f.disagreeCount > f.otherShareholderCount <;>
+      cases hh : halfOrMore f.disagreeCount f.otherShareholderCount <;>
       cases hp : f.disagreeingShareholdersPurchase <;>
-      simp [FactStatus.not]
+      simp [ho, hn, hcnt, hh, hp, FactStatus.not]
   have hReq : (outsiderTransferOutcomes f).noticeRequired = .established ↔
       f.outsiderTransfer = .established := Iff.rfl
-  constructor
-  · intro h
-    exact ⟨hReq.mp h, hEq, hDeem, hPre⟩
-  · intro h
-    exact hReq.mpr h.1
+  exact ⟨hReq, hEq, hDeem, hPre⟩
 
 @[legal_model] structure EqualConditionsFactors where
   quantity : FactStatus
@@ -1024,34 +1082,59 @@ theorem withdrawal_outcomes_iff (f : WithdrawalFacts) :
      assumptions := ["期间末日计入，0..30 日为期内。" ]
      externalFacts := ["知道或应当知道同等条件之日距主张日的实际日数。"] }, within30Days⟩
 
-/-- 第21条“自股权变更登记之日起超过一年”：以登记日加一年（公历 `addYearsClamped? 1`）
-为截止日；主张日不晚于该截止日且不早于登记日为未超过，晚于截止日为已超过；
-无效日期、倒序日期或缺失日期 fail-closed 为未定。 -/
-@[legal_model] def withinOneYear (claimDate registrationChangeDate : Option Ymd) : FactStatus :=
-  match claimDate, registrationChangeDate with
-  | some c, some r =>
-      if !c.valid || !r.valid then .undetermined
-      else
-        match r.addYearsClamped? 1 with
-        | none => .undetermined
-        | some deadline =>
-            if c.lt r then .undetermined
-            else if c.le deadline then .established
-            else .negated
-  | _, _ => .undetermined
+/-- 全称定理：三十日窗口仅覆盖 0..30 日整日区间；缺失日数保留未定，越界为逾期。 -/
+theorem within30Days_iff (days : Option Nat) :
+    within30Days days = .established ↔ ∃ d, days = some d ∧ d ≤ 30 := by
+  cases days with
+  | none => simp [within30Days]
+  | some d => simp [within30Days, ofBool_established_iff, decide_eq_true_eq]
+
+/-- 全称定理：超过三十日的输入一律判为逾期。 -/
+theorem within30Days_out_of_range (d : Nat) (h : 30 < d) :
+    within30Days (some d) = .negated := by
+  have hfalse : decide (d ≤ 30) = false := by
+    rw [decide_eq_false_iff_not]
+    omega
+  simp [within30Days, hfalse, FactStatus.ofBool]
+
+/-- 第21条“自股权变更登记之日起超过一年”是登记后的最长除斥上限，不是主张优先
+购买权的前置条件：尚未办理变更登记的，一年期间尚未起算，不因此阻断主张；登记前
+已主张的，按未超过一年处理。以登记日加一年（公历 `addYearsClamped? 1`）为截止日，
+主张日不晚于该截止日为未超过，晚于截止日为已超过；无效日期或登记日期不明
+fail-closed 为未定。 -/
+@[legal_model] def withinOneYear
+    (claimDate registrationChangeDate : Option Ymd)
+    (registrationStatus : FactStatus) : FactStatus :=
+  match registrationStatus with
+  | .negated =>
+      if registrationChangeDate = none then .established else .undetermined
+  | .undetermined => .undetermined
+  | .established =>
+      match claimDate, registrationChangeDate with
+      | some c, some r =>
+          if !c.valid || !r.valid then .undetermined
+          else
+            match r.addYearsClamped? 1 with
+            | none => .undetermined
+            | some deadline =>
+                if c.le deadline then .established
+                else .negated
+      | _, _ => .undetermined
 
 @[legal_model] def withinOneYearBinding :
-    LegalModel (Option Ymd → Option Ymd → FactStatus) :=
+    LegalModel (Option Ymd → Option Ymd → FactStatus → FactStatus) :=
   ⟨{ source := art21, methods := [.literal]
-     conclusion := "自股权变更登记之日起一年期限以公历年计算：登记日加一年为截止日（遇无可对应日按月末日），主张日不晚于截止日为未超过一年，晚于截止日为已超过。"
-     scopeNote := "以 `CnLaw.TimePeriod.Ymd` 与 `addYearsClamped? 1` 精确计算一年；无效日期、主张日早于登记日或缺失日期 fail-closed 保留未定。"
-     assumptions := ["一年按公历年计算，截止日计入；2月29日加年遇平年按2月28日处理。"]
-     externalFacts := ["股权变更登记日、主张日及两日期是否有效。"] }, withinOneYear⟩
+     conclusion := "自股权变更登记之日起一年期限以公历年计算：登记日加一年为截止日（遇无可对应日按月末日），主张日不晚于截止日为未超过一年，晚于截止日为已超过；尚未办理变更登记的，一年期间尚未起算，不阻断主张；登记前已主张的按未超过一年处理。"
+     scopeNote := "以 `CnLaw.TimePeriod.Ymd` 与 `addYearsClamped? 1` 精确计算一年；无效日期或登记日期不明 fail-closed 保留未定；登记状态明确为尚未登记且无登记日期时视为未超过一年。"
+     assumptions := ["一年按公历年计算，截止日计入；2月29日加年遇平年按2月28日处理。登记状态与登记日期须一致，状态为尚未登记但给出日期时保留未定。"]
+     externalFacts := ["股权变更登记是否已经发生、登记日、主张日及日期是否有效。"] }, withinOneYear⟩
 
 @[legal_model] structure InfringingTransferFacts where
   infringement : FactStatus
   equalConditionsClaim : FactStatus
   daysSinceKnowEqualTerms : Option Nat
+  /-- 股权变更登记是否已经发生：成立为已登记，否定为尚未登记，未定为登记状态不明。 -/
+  registrationStatus : FactStatus
   registrationChangeDate : Option Ymd
   claimDate : Option Ymd
   onlyConfirmationClaim : FactStatus
@@ -1064,7 +1147,7 @@ theorem withdrawal_outcomes_iff (f : WithdrawalFacts) :
 
 @[legal_model] def periodEligible (f : InfringingTransferFacts) : FactStatus :=
   (within30Days f.daysSinceKnowEqualTerms).and
-    (withinOneYear f.claimDate f.registrationChangeDate)
+    (withinOneYear f.claimDate f.registrationChangeDate f.registrationStatus)
 
 @[legal_model] def nonSelfDamagesException (f : InfringingTransferFacts) : FactStatus :=
   f.nonSelfReasonUnableToExercise.and f.damagesClaim
@@ -1080,7 +1163,7 @@ theorem withdrawal_outcomes_iff (f : WithdrawalFacts) :
   { equalConditionsPurchaseSupported := FactStatus.all
       [f.infringement, f.equalConditionsClaim, periodEligible f]
     statusOnlyClaimRejected := FactStatus.all
-      [f.onlyConfirmationClaim, f.simultaneousPurchaseClaim.not,
+      [f.infringement, f.onlyConfirmationClaim, f.simultaneousPurchaseClaim.not,
         (nonSelfDamagesException f).not]
     transfereeCivilLiability := FactStatus.all
       [f.preemptionExercised, f.transfereePurposeFrustrated] }
@@ -1091,8 +1174,46 @@ theorem withdrawal_outcomes_iff (f : WithdrawalFacts) :
      conclusion := "未征求同意或欺诈恶意串通损害优先购买权的，其他股东在30日及一年期限内按同等条件购买请求应支持；仅确认合同或股权变动效力而未同时主张购买的驳回，非因自身原因无法行使并请求赔偿的除外；受让人因优先购买无法实现合同目的可请求转让股东承担民事责任。"
      scopeNote := "仅核验三项规则要件与30日整日及一年公历边界，不判断欺诈恶意串通、同等条件实体内容或受让人损失范围。"
      assumptions := ["三十日按整日区间末日计入；一年按公历年以登记日加一年（addYearsClamped? 1）计算，末日计入。" ]
-     externalFacts := ["是否未征求意见或欺诈恶意串通、是否主张同等条件购买、知悉日、股权变更登记日与主张日、是否仅请求确认、是否非因自身原因无法行使及请求赔偿、是否行使优先购买权及受让人合同目的受挫。"] },
+     externalFacts := ["是否未征求意见或欺诈恶意串通、是否主张同等条件购买、知悉日、股权变更登记是否发生及登记日、主张日、是否仅请求确认、是否非因自身原因无法行使及请求赔偿、是否行使优先购买权及受让人合同目的受挫。"] },
     infringingTransferOutcomes⟩
+
+/-- 全称失序保护：尚未办理变更登记且无登记日期的，一年除斥期间尚未起算，
+主张视为未超过一年。 -/
+theorem withinOneYear_not_registered (c : Option Ymd) :
+    withinOneYear c none .negated = .established := by
+  simp [withinOneYear]
+
+/-- 全称失序保护：登记状态不明时保留未定。 -/
+theorem withinOneYear_status_unknown (c r : Option Ymd) :
+    withinOneYear c r .undetermined = .undetermined := by
+  simp [withinOneYear]
+
+/-- 全称失序保护：声称已登记但登记日期缺失的，保留未定而非阻断主张。 -/
+theorem withinOneYear_missing_registration (c : Option Ymd) :
+    withinOneYear c none .established = .undetermined := by
+  cases c <;> simp [withinOneYear]
+
+/-- 全称失序保护：任一日期无效时一年窗口保留未定。 -/
+theorem withinOneYear_invalid_fail_closed (c r : Ymd)
+    (h : c.valid = false ∨ r.valid = false) :
+    withinOneYear (some c) (some r) .established = .undetermined := by
+  rcases h with h | h <;> simp [withinOneYear, h]
+
+/-- 全称临界点定理：主张日不晚于登记日加一年的截止日，属于未超过一年。 -/
+theorem withinOneYear_within_deadline_established (c r deadline : Ymd)
+    (hc : c.valid = true) (hr : r.valid = true)
+    (hd : r.addYearsClamped? 1 = some deadline)
+    (hwithin : c.le deadline = true) :
+    withinOneYear (some c) (some r) .established = .established := by
+  simp [withinOneYear, hc, hr, hd, hwithin]
+
+/-- 全称临界点定理：主张日晚于登记日加一年的截止日，属于超过一年。 -/
+theorem withinOneYear_after_deadline_negated (c r deadline : Ymd)
+    (hc : c.valid = true) (hr : r.valid = true)
+    (hd : r.addYearsClamped? 1 = some deadline)
+    (hafter : c.le deadline = false) :
+    withinOneYear (some c) (some r) .established = .negated := by
+  simp [withinOneYear, hc, hr, hd, hafter]
 
 /-- 防误报；不作为缺陷入库；待法学复核。三十日保持精确 30 日区间；
 一年按公历年：2020-01-01 登记（闰年）加一年为 2021-01-01（实际 366 日），
@@ -1102,12 +1223,16 @@ theorem period_boundaries :
     within30Days (some 30) = .established ∧
     within30Days (some 31) = .negated ∧
     within30Days none = .undetermined ∧
-    withinOneYear (some ⟨2021, 1, 1⟩) (some ⟨2020, 1, 1⟩) = .established ∧
-    withinOneYear (some ⟨2021, 1, 2⟩) (some ⟨2020, 1, 1⟩) = .negated ∧
-    withinOneYear (some ⟨2021, 2, 28⟩) (some ⟨2020, 2, 29⟩) = .established ∧
-    withinOneYear (some ⟨2021, 3, 1⟩) (some ⟨2020, 2, 29⟩) = .negated ∧
-    withinOneYear (some ⟨2021, 2, 30⟩) (some ⟨2020, 1, 1⟩) = .undetermined ∧
-    withinOneYear none (some ⟨2020, 1, 1⟩) = .undetermined := by decide
+    withinOneYear (some ⟨2021, 1, 1⟩) (some ⟨2020, 1, 1⟩) .established = .established ∧
+    withinOneYear (some ⟨2021, 1, 2⟩) (some ⟨2020, 1, 1⟩) .established = .negated ∧
+    withinOneYear (some ⟨2021, 2, 28⟩) (some ⟨2020, 2, 29⟩) .established = .established ∧
+    withinOneYear (some ⟨2021, 3, 1⟩) (some ⟨2020, 2, 29⟩) .established = .negated ∧
+    withinOneYear (some ⟨2021, 2, 30⟩) (some ⟨2020, 1, 1⟩) .established = .undetermined ∧
+    withinOneYear none (some ⟨2020, 1, 1⟩) .established = .undetermined ∧
+    withinOneYear (some ⟨2024, 5, 1⟩) (some ⟨2024, 6, 1⟩) .established = .established ∧
+    withinOneYear (some ⟨2024, 5, 1⟩) none .negated = .established ∧
+    withinOneYear (some ⟨2024, 5, 1⟩) (some ⟨2024, 5, 1⟩) .negated = .undetermined ∧
+    withinOneYear (some ⟨2024, 5, 1⟩) none .undetermined = .undetermined := by decide
 
 /-- 防误报；不作为缺陷入库；待法学复核。 -/
 theorem infringing_transfer_outcomes_iff (f : InfringingTransferFacts) :
@@ -1115,6 +1240,7 @@ theorem infringing_transfer_outcomes_iff (f : InfringingTransferFacts) :
       f.infringement = .established ∧ f.equalConditionsClaim = .established ∧
       periodEligible f = .established) ∧
     ((infringingTransferOutcomes f).statusOnlyClaimRejected = .established ↔
+      f.infringement = .established ∧
       f.onlyConfirmationClaim = .established ∧
       f.simultaneousPurchaseClaim = .negated ∧
       nonSelfDamagesException f = .negated) ∧
