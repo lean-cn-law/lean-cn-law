@@ -138,7 +138,6 @@ theorem mayRequestRestoration_iff (f : CollateralFacts) :
   simp
 
 theorem restoration_lifts_stay (f : CollateralFacts)
-    (_hSec : f.specificPropertySecurity = .established)
     (hRestored : f.courtRestored = .established) :
     stayApplies f = .negated := by
   unfold stayApplies
@@ -249,16 +248,17 @@ theorem settlementClosureDuty_iff (f : SettlementClosureFacts) :
   /-- 是否处于第72条重整期间。 -/
   reorgPeriodActive : FactStatus
 
-/-- 第95条第1款的时间路径条件：直接申请不受受理/宣告窗口限制；
-受理后路径要求在受理后且宣告破产前。 -/
+/-- 第95条第1款的时间路径条件：直接申请以尚未受理破产申请、尚未宣告破产为前提；
+受理后路径要求在受理后且宣告破产前。日期状态矛盾时按三值合取保留未定或否定，
+不把已宣告破产的事实放行到任一路径。 -/
 @[legal_model] def settlementWindow (f : SettlementApplicationFacts) : FactStatus :=
   if f.directRoute then
-    .established
+    FactStatus.all [f.acceptedBankruptcy.not, f.bankruptcyDeclared.not]
   else
     FactStatus.all [f.acceptedBankruptcy, f.bankruptcyDeclared.not]
 
-/-- 第95条文义资格：债务人提出草案，且满足直接申请或受理后宣告前窗口；
-字面未额外排除重整期间。 -/
+/-- 第95条文义资格：债务人提出草案，且满足直接申请（尚未受理、尚未宣告破产）
+或受理后宣告前窗口；字面未额外排除重整期间。 -/
 @[legal_model] def eligibleSettlementLiteral (f : SettlementApplicationFacts) : FactStatus :=
   FactStatus.all [f.applicantIsDebtor, settlementWindow f, f.draftSubmitted]
 
@@ -279,22 +279,40 @@ theorem settlementClosureDuty_iff (f : SettlementClosureFacts) :
 
 theorem settlementWindow_iff (f : SettlementApplicationFacts) :
     settlementWindow f = .established ↔
-      f.directRoute = true ∨
-        (f.acceptedBankruptcy = .established ∧ f.bankruptcyDeclared = .negated) := by
+      (f.directRoute = true ∧ f.acceptedBankruptcy = .negated ∧
+        f.bankruptcyDeclared = .negated) ∨
+      (f.directRoute = false ∧ f.acceptedBankruptcy = .established ∧
+        f.bankruptcyDeclared = .negated) := by
   unfold settlementWindow
   by_cases h : f.directRoute = true
-  · simp [h]
   · simp [h, FactStatus.all_eq_established_iff, not_established_iff]
+  · have hfalse : f.directRoute = false := by
+      cases hb : f.directRoute <;> simp_all
+    simp [hfalse, FactStatus.all_eq_established_iff, not_established_iff]
 
 theorem eligibleSettlementLiteral_iff (f : SettlementApplicationFacts) :
     eligibleSettlementLiteral f = .established ↔
       f.applicantIsDebtor = .established ∧
-        ((f.directRoute = true ∨
-          (f.acceptedBankruptcy = .established ∧ f.bankruptcyDeclared = .negated)) ∧
+        (((f.directRoute = true ∧ f.acceptedBankruptcy = .negated ∧
+            f.bankruptcyDeclared = .negated) ∨
+          (f.directRoute = false ∧ f.acceptedBankruptcy = .established ∧
+            f.bankruptcyDeclared = .negated)) ∧
           f.draftSubmitted = .established) := by
   unfold eligibleSettlementLiteral
   rw [FactStatus.all_eq_established_iff]
   simp [settlementWindow_iff]
+
+/-- 直接申请路径的失序输入回归：法院已受理或已宣告破产时，不得借直接申请
+绕过第95条第1款前段的时间限制，窗口与资格均返回否定。 -/
+theorem settlement_direct_route_fail_closed :
+    let f : SettlementApplicationFacts :=
+      { applicantIsDebtor := .established, acceptedBankruptcy := .established,
+        bankruptcyDeclared := .established, directRoute := true,
+        draftSubmitted := .established, reorgPeriodActive := .negated }
+    settlementWindow f = .negated ∧
+    eligibleSettlementLiteral f = .negated ∧
+    eligibleSettlementNoReorg f = .negated := by
+  decide
 
 /-- 重整期间内按第95条文义仍可申请和解，但互斥候选读法否定该资格，二者并列待核。 -/
 theorem settlement_exclusion_difference (f : SettlementApplicationFacts)
@@ -329,12 +347,13 @@ theorem settlement_exclusion_difference (f : SettlementApplicationFacts)
 @[legal_model] def settlementRulingDuty (f : SettlementRulingFacts) : FactStatus :=
   f.reviewedAsConforming
 
-/-- 第96条第2款：自裁定和解之日起，特定财产担保权人可以行使权利。 -/
+/-- 第96条第2款：自裁定和解之日起，特定财产担保权人可以行使权利。
+法院审查否定和解申请的，不得进入裁定和解后的行使权；审查结论未定时保留未定。 -/
 @[legal_model] def mayExerciseFromSettlement (f : SettlementRulingFacts) : FactStatus :=
-  f.specificPropertySecurity.and
+  FactStatus.all [f.reviewedAsConforming, f.specificPropertySecurity,
     (match f.settlementRulingDay, f.exerciseDay with
      | some r, some q => FactStatus.ofBool (decide (r ≤ q))
-     | _, _ => .undetermined)
+     | _, _ => .undetermined)]
 
 @[legal_model] def settlementRulingBinding :
     LegalModel ((SettlementRulingFacts → FactStatus) × (SettlementRulingFacts → FactStatus)) :=
@@ -353,9 +372,10 @@ theorem settlementRulingDuty_iff (f : SettlementRulingFacts) :
 theorem mayExerciseFromSettlement_iff (f : SettlementRulingFacts) (r q : Nat)
     (hr : f.settlementRulingDay = some r) (hq : f.exerciseDay = some q) :
     mayExerciseFromSettlement f = .established ↔
-      f.specificPropertySecurity = .established ∧ r ≤ q := by
+      f.reviewedAsConforming = .established ∧
+        f.specificPropertySecurity = .established ∧ r ≤ q := by
   unfold mayExerciseFromSettlement
-  rw [FactStatus.and_eq_established_iff]
+  rw [FactStatus.all_eq_established_iff]
   rw [hr, hq]
   by_cases h : r ≤ q <;> simp [h, FactStatus.ofBool]
 
@@ -373,57 +393,86 @@ theorem mayExerciseFromSettlement_iff (f : SettlementRulingFacts) (r q : Nat)
   /-- 担保权人请求行使权利之日；未请求为 none。 -/
   exerciseDay : Option Nat
 
-/-- 按字面第72、75条：只要重整程序未终止，重整期间继续，担保权仍暂停行使。 -/
-@[legal_model] def conversionStay (f : ConversionFacts) : FactStatus :=
-  FactStatus.all [inReorgPeriod f.reorg, f.specificPropertySecurity, f.courtRestored.not]
+/-- 重整裁定日、和解裁定日与请求行使日的先后校验：重整裁定不得晚于和解裁定，
+和解裁定不得晚于请求行使日。未裁定重整时返回否定；日期组合不完整或倒序时保留未定，
+不让矛盾日序支撑暂停或行使权结论。 -/
+@[legal_model] def conversionOrder (f : ConversionFacts) : FactStatus :=
+  match f.reorg.reorgRulingDay, f.settlementRulingDay, f.exerciseDay with
+  | some r, some s, some q =>
+      if r ≤ s ∧ s ≤ q then .established else .undetermined
+  | some r, some s, none =>
+      if r ≤ s then .established else .undetermined
+  | some _, none, _ => .established
+  | none, _, _ => .negated
 
-/-- 按字面第96条第2款：裁定和解之日起担保权人可以行使权利。 -/
+/-- 按字面第72、75条：只要重整程序未终止，重整期间继续，担保权仍暂停行使；
+和解裁定早于重整裁定等倒序日期不能支撑暂停结论。 -/
+@[legal_model] def conversionStay (f : ConversionFacts) : FactStatus :=
+  FactStatus.all [inReorgPeriod f.reorg, f.specificPropertySecurity, f.courtRestored.not,
+    conversionOrder f]
+
+/-- 按字面第96条第2款：裁定和解之日起担保权人可以行使权利，且须满足重整裁定、
+和解裁定与请求行使日的先后顺序。 -/
 @[legal_model] def conversionExerciseRight (f : ConversionFacts) : FactStatus :=
   f.specificPropertySecurity.and
-    (match f.settlementRulingDay, f.exerciseDay with
-     | some r, some q => FactStatus.ofBool (decide (r ≤ q))
-     | _, _ => .undetermined)
+    (match f.reorg.reorgRulingDay, f.settlementRulingDay, f.exerciseDay with
+     | some r, some s, some q =>
+         if r ≤ s ∧ s ≤ q then .established else .undetermined
+     | _, _, _ => .undetermined)
+
+/-- 候选解释：将法院裁定和解视为程序转换，从而终止重整期间、解除第75条暂停。
+请求行使日早于和解裁定日等矛盾日序保留未定，不误称暂停已解除。 -/
+@[legal_model] def conversionStayConversion (f : ConversionFacts) : FactStatus :=
+  match f.settlementRulingDay with
+  | none => conversionStay f
+  | some s =>
+      match f.reorg.reorgRulingDay with
+      | none => .undetermined
+      | some r =>
+          if r ≤ s then
+            match f.exerciseDay with
+            | some q => if s ≤ q then .negated else .undetermined
+            | none => .negated
+          else .undetermined
 
 @[legal_model] def conversionBinding :
-    LegalModel ((ConversionFacts → FactStatus) × (ConversionFacts → FactStatus)) :=
+    LegalModel ((ConversionFacts → FactStatus) ×
+      (ConversionFacts → FactStatus) × (ConversionFacts → FactStatus)) :=
   ⟨{ source := art75p1, methods := [.literal, .systematic]
      supporting :=
        [⟨art72, .relatedProvision, "重整期间至重整程序终止；条文未明示和解裁定终止重整程序。"⟩,
         ⟨art96p2, .relatedProvision, "担保权人自法院裁定和解之日起可以行使权利；与仍在存续的重整期间暂停行使并存。"⟩]
      conclusion := "同一事实下若重整程序未因和解裁定终止，第72条重整期间继续存在，第75条暂停行使与第96条第2款可行使权利同时成立，形成规范衔接冲突；该冲突如实保留待法学复核，不擅自选择其一。"
-     scopeNote := "仅核验重整期间未终止时两项规范效果并存；不判断第95条是否应受理、第96条裁定是否当然终止重整程序或担保权行使的具体程序。"
+     scopeNote := "仅核验重整期间未终止时两项规范效果并存；不判断第95条是否应受理、第96条裁定是否当然终止重整程序或担保权行使的具体程序；日序倒序时保留未定。"
      externalFacts := ["重整裁定日、重整程序是否终止、和解裁定日、特定财产担保权、请求行使日及法院恢复裁定。"] },
-   (conversionStay, conversionExerciseRight)⟩
+   (conversionStay, conversionExerciseRight, conversionStayConversion)⟩
 
 theorem conversionStay_iff (f : ConversionFacts) :
     conversionStay f = .established ↔
       inReorgPeriod f.reorg = .established ∧
-        f.specificPropertySecurity = .established ∧ f.courtRestored = .negated := by
+        f.specificPropertySecurity = .established ∧ f.courtRestored = .negated ∧
+        conversionOrder f = .established := by
   unfold conversionStay
   rw [FactStatus.all_eq_established_iff]
   simp [not_established_iff]
 
-/-- 同一重整转和解事实下，第75条暂停与第96条可行使同时被证成，如实暴露冲突。 -/
+/-- 同一重整转和解事实下，第75条暂停与第96条可行使同时被证成，如实暴露冲突；
+相关日期须满足重整裁定日不晚于和解裁定日、和解裁定日不晚于请求行使日。 -/
 theorem literal_conflict_on_conversion (f : ConversionFacts)
     (hActive : inReorgPeriod f.reorg = .established)
     (hSec : f.specificPropertySecurity = .established)
     (hNoRestore : f.courtRestored = .negated)
-    (r q : Nat) (hRuling : f.settlementRulingDay = some r)
-    (hExercise : f.exerciseDay = some q) (hAfter : r ≤ q) :
+    (r s q : Nat) (hReorg : f.reorg.reorgRulingDay = some r)
+    (hRuling : f.settlementRulingDay = some s)
+    (hExercise : f.exerciseDay = some q) (hOrder₁ : r ≤ s) (hOrder₂ : s ≤ q) :
     conversionStay f = .established ∧ conversionExerciseRight f = .established := by
+  have hOrder : conversionOrder f = .established := by
+    simp [conversionOrder, hReorg, hRuling, hExercise, hOrder₁, hOrder₂]
   constructor
-  · exact (conversionStay_iff f).2 ⟨hActive, hSec, hNoRestore⟩
+  · exact (conversionStay_iff f).2 ⟨hActive, hSec, hNoRestore, hOrder⟩
   · unfold conversionExerciseRight
     rw [FactStatus.and_eq_established_iff]
-    rw [hRuling, hExercise]
-    simp [hAfter, hSec, FactStatus.ofBool]
-
-/-- 候选解释：将法院裁定和解视为程序转换，从而终止重整期间、解除第75条暂停。 -/
-@[legal_auxiliary "将和解裁定视为终止重整程序的候选解释对照，不是现行明文。"]
-def conversionStayConversion (f : ConversionFacts) : FactStatus :=
-  match f.settlementRulingDay with
-  | some _ => .negated
-  | none => conversionStay f
+    simp [hReorg, hRuling, hExercise, hOrder₁, hOrder₂, hSec]
 
 @[legal_auxiliary "第75条与第96条字面并存解释的开放候选元数据，待法学复核。"]
 def literalConversionReading : Interpretation.Candidate ConversionFacts where
@@ -463,27 +512,28 @@ theorem conversion_candidates_diverge (f : ConversionFacts)
     (hActive : inReorgPeriod f.reorg = .established)
     (hSec : f.specificPropertySecurity = .established)
     (hNoRestore : f.courtRestored = .negated)
-    (d : Nat) (hRuling : f.settlementRulingDay = some d) :
+    (r d : Nat) (hReorg : f.reorg.reorgRulingDay = some r)
+    (hRuling : f.settlementRulingDay = some d) (hOrder : r ≤ d)
+    (hExercise : f.exerciseDay = none ∨ ∃ q, f.exerciseDay = some q ∧ d ≤ q) :
     conversionStay f = .established ∧ conversionStayConversion f = .negated := by
+  have hOrderStatus : conversionOrder f = .established := by
+    simp [conversionOrder, hReorg, hRuling, hOrder]
   constructor
-  · exact (conversionStay_iff f).2 ⟨hActive, hSec, hNoRestore⟩
-  · simp [conversionStayConversion, hRuling]
+  · exact (conversionStay_iff f).2 ⟨hActive, hSec, hNoRestore, hOrderStatus⟩
+  · rcases hExercise with hNone | ⟨q, hq, hdq⟩
+    · simp [conversionStayConversion, hRuling, hReorg, hOrder, hNone]
+    · simp [conversionStayConversion, hRuling, hReorg, hOrder, hq, hdq]
 
 theorem conversion_candidate_disagreement :
     Interpretation.DisagreeOn
-      (fun f : ConversionFacts =>
-        inReorgPeriod f.reorg = .established ∧
-          f.specificPropertySecurity = .established ∧
-          f.courtRestored = .negated ∧
-          (∃ d, f.settlementRulingDay = some d))
-      (fun f => conversionStay f = .established)
-      (fun f => conversionStayConversion f = .established) := by
+      literalConversionReading.applies literalConversionReading.holds
+      conversionReading.holds := by
   let witness : ConversionFacts :=
     { reorg := { reorgRulingDay := some 1, procedureTerminated := .negated },
       specificPropertySecurity := .established, courtRestored := .negated,
       settlementRulingDay := some 33, exerciseDay := some 41 }
   refine ⟨witness, ?_, ?_⟩
-  · exact ⟨by decide, by decide, by decide, ⟨33, by decide⟩⟩
+  · exact ⟨by decide, by decide, ⟨33, by decide⟩⟩
   · left
     constructor <;> decide
 
@@ -494,19 +544,20 @@ theorem conversion_candidate_status (f : ConversionFacts) :
   simp [literalConversionReading, conversionReading, Interpretation.Candidate.isCurrent,
     Interpretation.CandidateStatus.inCurrentRuleSet]
 
-/-- 修法对照（非现行明文）：假设法院裁定和解时重整程序明确终止，则第75条暂停不再适用。 -/
+/-- 修法对照（非现行明文）：假设法院裁定和解时重整程序明确终止，则第75条暂停不再适用。
+和解裁定日早于重整裁定日的矛盾日序不触发终止，保留原重整期间状态。 -/
 @[legal_auxiliary "修法对照：假设和解裁定明确终止重整程序，非现行明文。"]
 def patchedTerminateReorg (f : ConversionFacts) : ReorgPeriodFacts :=
-  match f.settlementRulingDay with
-  | some _ => { f.reorg with procedureTerminated := .established }
-  | none => f.reorg
+  match f.settlementRulingDay, f.reorg.reorgRulingDay with
+  | some s, some r => if r ≤ s then { f.reorg with procedureTerminated := .established } else f.reorg
+  | _, _ => f.reorg
 
-theorem patched_conversion_removes_stay (f : ConversionFacts) (d : Nat)
-    (hRuling : f.settlementRulingDay = some d)
-    (_hSec : f.specificPropertySecurity = .established) :
+theorem patched_conversion_removes_stay (f : ConversionFacts) (r d : Nat)
+    (hReorg : f.reorg.reorgRulingDay = some r)
+    (hRuling : f.settlementRulingDay = some d) (hOrder : r ≤ d) :
     conversionStay { f with reorg := patchedTerminateReorg f } = .negated := by
   have hR : patchedTerminateReorg f = { f.reorg with procedureTerminated := .established } := by
-    simp [patchedTerminateReorg, hRuling]
+    simp [patchedTerminateReorg, hRuling, hReorg, hOrder]
   rw [hR]
   unfold conversionStay
   have hPeriod :
@@ -515,6 +566,22 @@ theorem patched_conversion_removes_stay (f : ConversionFacts) (d : Nat)
     cases r <;> rfl
   rw [hPeriod]
   simp [FactStatus.all, negated_and]
+
+/-- 倒序日期的失序输入回归：请求行使早于和解裁定、和解裁定早于重整裁定或
+尚未裁定重整时，暂停、行使权与程序转换候选均不得返回肯定或解除结论。 -/
+theorem conversion_dates_fail_closed :
+    let earlyExercise : ConversionFacts :=
+      { reorg := { reorgRulingDay := some 1, procedureTerminated := .negated },
+        specificPropertySecurity := .established, courtRestored := .negated,
+        settlementRulingDay := some 33, exerciseDay := some 10 }
+    let lateReorg : ConversionFacts :=
+      { reorg := { reorgRulingDay := some 100, procedureTerminated := .negated },
+        specificPropertySecurity := .established, courtRestored := .negated,
+        settlementRulingDay := some 33, exerciseDay := some 41 }
+    conversionStayConversion earlyExercise = .undetermined ∧
+    conversionStay lateReorg = .undetermined ∧
+    conversionExerciseRight lateReorg = .undetermined := by
+  decide
 
 /-- 合成场景：第1日（1月1日）裁定重整，第32日（2月1日）申请和解，
 第33日（2月2日）裁定和解，第41日（2月10日）请求行使担保权；重整程序未终止时

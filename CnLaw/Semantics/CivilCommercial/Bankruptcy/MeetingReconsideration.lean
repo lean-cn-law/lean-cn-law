@@ -176,16 +176,16 @@ theorem courtRulingTriggered_iff (r : RulingTrigger) :
 
 /-- 字面起算：只要法院在会议上宣布裁定，即从宣布日起算，不区分是否出席或另行通知；
 未在会议宣布时才从另行通知收到日起算。 -/
-@[legal_auxiliary "第66条文义起算日的日期选择辅助，配合 timed 模型核验。"]
-def literalStartDay (f : ReconsiderationFacts) : Option Nat :=
+@[legal_model] def literalStartDay (f : ReconsiderationFacts) : Option Nat :=
   match f.announcedAtMeetingDay with
   | some d => some d
   | none => f.receivedNoticeDay
 
 /-- 保护性起算候选：出席者从会议宣布或收到通知起算；缺席且未获另行通知者从
-实际收到通知或知悉日起算。 -/
-@[legal_auxiliary "缺席且未受通知者起算日的候选解释辅助，配合 timed 模型核验。"]
-def protectiveStartDay (f : ReconsiderationFacts) : Option Nat :=
+实际收到通知或知悉日起算。知悉日必须依附于已宣布的裁定且不得早于宣布日；
+出席状态未查明时，只有宣布日与通知日一致（或未宣布）才确定起算日，否则保留未定，
+以保证三值信息单调。 -/
+@[legal_model] def protectiveStartDay (f : ReconsiderationFacts) : Option Nat :=
   match f.attendedMeeting with
   | .established =>
       match f.announcedAtMeetingDay with
@@ -194,33 +194,40 @@ def protectiveStartDay (f : ReconsiderationFacts) : Option Nat :=
   | .negated =>
       match f.receivedNoticeDay with
       | some d => some d
-      | none => f.knewDay
+      | none =>
+          match f.announcedAtMeetingDay, f.knewDay with
+          | some a, some k => if a ≤ k then some k else none
+          | _, _ => none
   | .undetermined =>
-      match f.receivedNoticeDay with
-      | some d => some d
-      | none => none
+      match f.announcedAtMeetingDay with
+      | none => f.receivedNoticeDay
+      | some a =>
+          match f.receivedNoticeDay with
+          | some d => if d = a then some d else none
+          | none => none
 
-/-- 把起算日、申请日与十五日窗口转换为三值判断；任何日期未核定为 none 时保留未定。 -/
-@[legal_auxiliary "十五日申请窗口的纯日期比较，不是独立法律规则。"]
-def timelyFrom (start applied : Option Nat) : FactStatus :=
+/-- 把起算日、申请日与给定日数窗口转换为三值判断；任何日期未核定为 none 时保留未定。
+纯日期比较辅助，不含法定期间常量。 -/
+@[legal_auxiliary "通用日数窗口的纯日期比较，不是独立法律规则。"]
+def timelyFrom (windowDays : Nat) (start applied : Option Nat) : FactStatus :=
   match start, applied with
   | some s, some q =>
       if q < s then .undetermined
-      else FactStatus.ofBool (decide (q ≤ s + 15))
+      else FactStatus.ofBool (decide (q ≤ s + windowDays))
   | _, _ => .undetermined
 
 /-- 字面起算下的复议期间判断。 -/
 @[legal_model] def timelyLiteral (f : ReconsiderationFacts) : FactStatus :=
-  timelyFrom (literalStartDay f) f.appliedDay
+  timelyFrom 15 (literalStartDay f) f.appliedDay
 
 /-- 保护性起算候选下的复议期间判断。 -/
 @[legal_model] def timelyProtective (f : ReconsiderationFacts) : FactStatus :=
-  timelyFrom (protectiveStartDay f) f.appliedDay
+  timelyFrom 15 (protectiveStartDay f) f.appliedDay
 
-/-- 第65条第3款途径之一：法院在会议上宣布且未另行通知时，字面起算从会议宣布日起算。 -/
+/-- 第65条第3款途径之一：法院在会议上宣布裁定时，字面起算从会议宣布日起算；
+是否另行通知不影响该字面路径。 -/
 theorem announcement_without_separate_notice (f : ReconsiderationFacts) (a : Nat)
-    (hAnn : f.announcedAtMeetingDay = some a)
-    (_hNoNotice : f.receivedNoticeDay = none) :
+    (hAnn : f.announcedAtMeetingDay = some a) :
     literalStartDay f = some a := by
   simp [literalStartDay, hAnn]
 
@@ -342,8 +349,9 @@ theorem unnotified_absent_literal_vs_protective (f : ReconsiderationFacts)
   constructor
   · simp [timelyLiteral, timelyFrom, literalStartDay, hAnn, hApplied, hlit_nlt,
       hlit_not, FactStatus.ofBool]
-  · simp [timelyProtective, timelyFrom, protectiveStartDay, hAbsent, hNoNotice,
-      hKnew, hApplied, hprot_nlt, hqk, FactStatus.ofBool]
+  · have hak : a ≤ k := by omega
+    simp [timelyProtective, timelyFrom, protectiveStartDay, hAbsent, hNoNotice,
+      hAnn, hKnew, hApplied, hprot_nlt, hqk, hak, FactStatus.ofBool]
 
 /-- 合成算例：假设第65条第2款裁定于第1日（6月1日）会议宣布，债权人缺席且未收
 另行通知，第20日（6月20日）知悉并申请；其债权60分占无担保总额100分之二分之一
@@ -358,6 +366,23 @@ theorem meeting_reconsideration_scenario :
     timelyLiteral f = .negated ∧
     timelyProtective f = .established ∧
     applicantEligible { f with claimFen := 40 } = .negated := by
+  decide
+
+/-- 保护性起算的失序输入回归：既未宣布也未通知时不得凭知悉日单独起算；
+知悉日早于宣布日的输入同样保留未定，避免非法日期返回肯定结论。 -/
+theorem protective_start_fail_closed :
+    let unknownNotice : ReconsiderationFacts :=
+      { secondParagraph := false, creditor := .established, dissatisfied := .established,
+        announcedAtMeetingDay := none, attendedMeeting := .negated,
+        receivedNoticeDay := none, knewDay := some 20, appliedDay := some 20,
+        claimFen := 100, totalUnsecuredFen := 200 }
+    let beforeAnnouncement : ReconsiderationFacts :=
+      { secondParagraph := false, creditor := .established, dissatisfied := .established,
+        announcedAtMeetingDay := some 25, attendedMeeting := .negated,
+        receivedNoticeDay := none, knewDay := some 10, appliedDay := some 15,
+        claimFen := 100, totalUnsecuredFen := 200 }
+    timelyProtective unknownNotice = .undetermined ∧
+    timelyProtective beforeAnnouncement = .undetermined := by
   decide
 
 @[legal_auxiliary "第66条文义起算的开放解释候选元数据，待法学复核，不认定为现行规则。"]
@@ -397,9 +422,7 @@ theorem candidate_status_and_holds (f : ReconsiderationFacts) :
 
 theorem candidate_readings_disagree :
     Interpretation.DisagreeOn
-      (fun f : ReconsiderationFacts => applicantEligible f = .established)
-      (fun f => timelyLiteral f = .established)
-      (fun f => timelyProtective f = .established) := by
+      literalReading.applies literalReading.holds protectiveReading.holds := by
   let witness : ReconsiderationFacts :=
     { secondParagraph := false, creditor := .established, dissatisfied := .established,
       announcedAtMeetingDay := some 1, attendedMeeting := .negated,

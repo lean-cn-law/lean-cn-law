@@ -87,6 +87,12 @@
     "law_id": "cn_03_020",
     "article": "66",
     "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.protective_start_fail_closed"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
     "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.candidate_status_and_holds"
   },
   {

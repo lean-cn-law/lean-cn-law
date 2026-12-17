@@ -61,9 +61,9 @@
   },
   {
     "law_id": "cn_03_020",
-    "article": "96",
+    "article": "95",
     "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
-    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.settlementRulingDuty_iff"
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.settlement_direct_route_fail_closed"
   },
   {
     "law_id": "cn_03_020",
@@ -94,6 +94,12 @@
     "article": "96",
     "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
     "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.conversion_candidate_status"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "96",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorgToSettlement",
+    "theorem": "CnLaw.Semantics.Bankruptcy.ReorgToSettlement.conversion_dates_fail_closed"
   },
   {
     "law_id": "cn_03_020",
