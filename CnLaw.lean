@@ -615,6 +615,7 @@ import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillDates
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillRecourse
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.ChequeCompletion
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.EndorsementChain
+import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.Recourse
 import CnLaw.Semantics.CivilCommercial.Partnership.DebtExposure
 import CnLaw.Semantics.CivilCommercial.Partnership.ExitSettlement
 import CnLaw.Semantics.CivilCommercial.Partnership.LimitedPartner
