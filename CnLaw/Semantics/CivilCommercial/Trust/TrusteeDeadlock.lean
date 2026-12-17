@@ -497,7 +497,8 @@ theorem no_duty_without_resignation (c : ResignationCase) (selected : Bool)
   deriving DecidableEq, Repr
 
 /-- 第 52 条的三类判定结果：受本条保护、相反规定排除本条保护、或者事件不在本条列举范围。 -/
-@[legal_model, legal_non_action] inductive TrustContinuityStatus where
+@[legal_auxiliary "第52条三态判定结果分类，不是独立法定词项"]
+inductive TrustContinuityStatus where
   | protectedByArticle52
   | contraryProvisionExcludesProtection
   | outsideArticle52
