@@ -23,7 +23,7 @@ import CnLaw.Kernel.Interpretation
 第14条第1款、第21条第2款、第25条第2款的官方完整列举项文已纳入法源引文与显式模型；
 未建模的第20、22条等不编造项文。
 既有 `CnLaw/Semantics/Economic/MarketDuties/Organizations.lean` 覆盖第24条第1款，本模块不重复。
-所有候选解释均标记 `unverified`，仅显性证明同案分歧，不认定 `legislativeDefect`。
+所有候选解释均标记 `unverified`，仅显性证明同案分歧，不认定立法缺陷。
 -/
 
 namespace CnLaw.Semantics.Economic.CertifiedPublicAccountant
@@ -385,32 +385,37 @@ theorem article21_candidate_splits :
 
 /-! ## 第23条：合伙设立与合伙人责任 -/
 
-@[legal_source] def art23 : LawSource.SourceText where
+@[legal_source] def art23p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_05_017", "2014-08-31", 23, "1"⟩
-  quotation := "会计师事务所可以由注册会计师合伙设立。\n合伙设立的会计师事务所的债务，由合伙人按照出资比例或者协议的约定，以各自的财产承担责任。合伙人对会计师事务所的债务承担连带责任。"
+  quotation := "会计师事务所可以由注册会计师合伙设立。"
 
-/-- 第一分量为合伙人以各自财产按约定或比例承担责任，第二分量为连带责任。 -/
+@[legal_source] def art23p2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_017", "2014-08-31", 23, "2"⟩
+  quotation := "合伙设立的会计师事务所的债务，由合伙人按照出资比例或者协议的约定，以各自的财产承担责任。合伙人对会计师事务所的债务承担连带责任。"
+
+/-- 第一分量为合伙人以各自财产按约定或比例承担责任，第二分量为合伙人连带责任；两项均以合伙设立与合伙人身份为前提。 -/
 @[legal_model] def partnershipLiability
     (partnership partner personalShare joint : FactStatus) : FactStatus × FactStatus :=
   (FactStatus.all [partnership, partner, personalShare],
-   FactStatus.all [partnership, joint])
+   FactStatus.all [partnership, partner, joint])
 
 @[legal_model] def art23Binding :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := art23
+  ⟨{ source := art23p2
      methods := [.literal]
+     supporting := [⟨art23p1, .relatedProvision, "第1款规定会计师事务所可以由注册会计师合伙设立。"⟩]
      conclusion := "注册会计师可以合伙设立会计师事务所；合伙债务先按出资比例或协议约定以合伙人各自财产承担，合伙人另负连带责任。"
-     scopeNote := "不计算具体出资比例、清偿顺序或协议效力；亦不涉及第24条有限责任法人条件。"
-     assumptions := ["出资比例或协议约定作为外部已核定事实，不自行推导份额。" ]
+     scopeNote := "第23条两款分别核对：第1款合伙设立方式，第2款债务承担与连带责任。不计算具体出资比例、清偿顺序或协议效力；亦不涉及第24条有限责任法人条件。"
+     assumptions := ["出资比例或协议约定作为外部已核定事实，不自行推导份额。"]
      externalFacts := ["会计师事务所是否合伙设立、合伙人身份、出资比例或协议约定、是否以各自财产承担及连带责任事实。"] },
    partnershipLiability⟩
 
 /-- 合伙人责任两项结果的充要刻画。防误报；不作为缺陷入库；待法学复核。 -/
 theorem partnership_liability_iff (p m s j : FactStatus) :
-    (art23Binding.expected p m s j).1 = .established ↔
-      p = .established ∧ m = .established ∧ s = .established ∧
+    ((art23Binding.expected p m s j).1 = .established ↔
+      p = .established ∧ m = .established ∧ s = .established) ∧
     ((art23Binding.expected p m s j).2 = .established ↔
-      p = .established ∧ j = .established) := by
+      p = .established ∧ m = .established ∧ j = .established) := by
   simp [art23Binding, partnershipLiability, FactStatus.all_eq_established_iff]
 
 /-! ## 第25条：设立审批机关 -/
@@ -421,7 +426,7 @@ theorem partnership_liability_iff (p m s j : FactStatus) :
 
 @[legal_source] def art25p2 : LawSource.SourceText where
   provision := ⟨.registered "cn_05_017", "2014-08-31", 25, "2"⟩
-  quotation := "申请设立会计师事务所，申请者应当向审批机关报送下列文件： （一）申请书； （二）会计师事务所的名称、组织机构和业务场所； （三）会计师事务所章 程，有合伙协议的并应报送合伙协议； （四）注册会计师名单、简历及有关证明文件； （五）会计师事务所主要负责人、合伙人的姓名、简历及有关证明文件； （六）负有限责任的会计师事务所的出资证明； （七）审批机关要求的其他文件。"
+  quotation := "申请设立会计师事务所，申请者应当向审批机关报送下列文件： （一）申请书； （二）会计师事务所的名称、组织机构和业务场所； （三）会计师事务所章程，有合伙协议的并应报送合伙协议； （四）注册会计师名单、简历及有关证明文件； （五）会计师事务所主要负责人、合伙人的姓名、简历及有关证明文件； （六）负有限责任的会计师事务所的出资证明； （七）审批机关要求的其他文件。"
 
 @[legal_source] def art25p2Item1 : LawSource.SourceText where
   provision := ⟨.registered "cn_05_017", "2014-08-31", 25, "2.1"⟩
@@ -433,7 +438,7 @@ theorem partnership_liability_iff (p m s j : FactStatus) :
 
 @[legal_source] def art25p2Item3 : LawSource.SourceText where
   provision := ⟨.registered "cn_05_017", "2014-08-31", 25, "2.3"⟩
-  quotation := "（三）会计师事务所章 程，有合伙协议的并应报送合伙协议；"
+  quotation := "（三）会计师事务所章程，有合伙协议的并应报送合伙协议；"
 
 @[legal_source] def art25p2Item4 : LawSource.SourceText where
   provision := ⟨.registered "cn_05_017", "2014-08-31", 25, "2.4"⟩
@@ -481,16 +486,24 @@ theorem establishment_approval_iff (a p : FactStatus) :
   document4 : FactStatus
   /-- 第（五）项：主要负责人、合伙人姓名、简历及有关证明文件。 -/
   document5 : FactStatus
-  /-- 第（六）项：负有限责任的会计师事务所出资证明。 -/
+  /-- 第（六）项：负有限责任的会计师事务所出资证明；仅对有限责任会计师事务所要求。 -/
   document6 : FactStatus
   /-- 第（七）项：审批机关要求的其他文件。 -/
   document7 : FactStatus
+  /-- 申请设立的会计师事务所是否属负有限责任的会计师事务所，决定第（六）项是否适用。 -/
+  limitedLiability : FactStatus
 
-/-- 第25条第2款七项申请文件全部齐备。 -/
+/-- 第（六）项出资证明的条件化要求：仅当属有限责任会计师事务所时要求提交；
+    非有限责任所（合伙所）不因未提交第（六）项而材料不全。 -/
+@[legal_model] def filingItem6Requirement (f : FilingDocumentsFacts) : FactStatus :=
+  f.limitedLiability.not.or f.document6
+
+/-- 第25条第2款申请文件齐备：第（一）至（五）、（七）项无条件要求，
+    第（六）项按负有限责任会计师事务所条件适用。 -/
 @[legal_model] def filingDocumentsComplete (f : FilingDocumentsFacts) : FactStatus :=
   FactStatus.all
     [f.document1, f.document2, f.document3, f.document4,
-     f.document5, f.document6, f.document7]
+     f.document5, filingItem6Requirement f, f.document7]
 
 @[legal_model] def filingDocumentsBinding :
     LegalModel (FilingDocumentsFacts → FactStatus) :=
@@ -501,23 +514,26 @@ theorem establishment_approval_iff (a p : FactStatus) :
        ⟨art25p2Item3, .relatedProvision, "第（三）项章程及有合伙协议时的合伙协议。"⟩,
        ⟨art25p2Item4, .relatedProvision, "第（四）项注册会计师名单、简历及证明文件。"⟩,
        ⟨art25p2Item5, .relatedProvision, "第（五）项主要负责人、合伙人姓名简历及证明文件。"⟩,
-       ⟨art25p2Item6, .relatedProvision, "第（六）项有限责任会计师事务所出资证明。"⟩,
+       ⟨art25p2Item6, .relatedProvision, "第（六）项负有限责任的会计师事务所出资证明，仅对有限责任所适用。"⟩,
        ⟨art25p2Item7, .relatedProvision, "第（七）项审批机关要求的其他文件。"⟩]
-     conclusion := "申请设立会计师事务所须向审批机关报送七项文件材料：申请书；名称、组织机构和业务场所；章程及有合伙协议时的合伙协议；注册会计师名单、简历及证明文件；主要负责人、合伙人姓名、简历及证明文件；有限责任所出资证明；审批机关要求的其他文件。"
-     scopeNote := "仅核对七项列明文件材料是否齐备；具体材料形式、内容真实性及审批机关其他要求由外部核定。"
-     externalFacts := ["申请者是否报送七项列明文件材料及各项是否齐备。"] },
+     conclusion := "申请设立会计师事务所须向审批机关报送列明文件材料；第（一）至（五）、（七）项无条件要求，第（六）项出资证明仅适用于负有限责任的会计师事务所，合伙所不因未提交第（六）项而材料不全。"
+     scopeNote := "仅核对列明文件材料是否齐备；第（六）项按事务所责任形式条件适用，具体材料形式、内容真实性及审批机关其他要求由外部核定。"
+     assumptions := ["事务所是否属负有限责任的会计师事务所作为外部事实核定；责任形式未定时第（六）项要求保留未定，不强行要求合伙所提交出资证明。"]
+     externalFacts := ["申请者是否报送列明文件材料及各项是否齐备、事务所是否属负有限责任的会计师事务所。"] },
    filingDocumentsComplete⟩
 
-/-- 第25条第2款七项申请文件齐备的充要条件。防误报；不作为缺陷入库；待法学复核。 -/
+/-- 第25条第2款申请文件齐备的充要条件；第（六）项仅在有限责任会计师事务所时要求。防误报；不作为缺陷入库；待法学复核。 -/
 theorem filing_documents_iff (f : FilingDocumentsFacts) :
     filingDocumentsComplete f = .established ↔
       f.document1 = .established ∧ f.document2 = .established ∧
       f.document3 = .established ∧ f.document4 = .established ∧
-      f.document5 = .established ∧ f.document6 = .established ∧
-      f.document7 = .established := by
-  unfold filingDocumentsComplete
+      f.document5 = .established ∧ f.document7 = .established ∧
+      (f.limitedLiability = .negated ∨ f.document6 = .established) := by
+  unfold filingDocumentsComplete filingItem6Requirement
   rw [FactStatus.all_eq_established_iff]
-  simp [List.mem_cons, forall_eq_or_imp, forall_eq]
+  simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq,
+    factStatus_or_eq_established_iff, factStatus_not_eq_established_iff]
+  grind
 
 /-! ## 第26条：三十日审批、备案与重新审查程序候选 -/
 
@@ -527,10 +543,10 @@ theorem filing_documents_iff (f : FilingDocumentsFacts) :
 
 @[legal_source] def art26p2 : LawSource.SourceText where
   provision := ⟨.registered "cn_05_017", "2014-08-31", 26, "2"⟩
-  quotation := "省、自治区、直辖市人民政府财政部门批准的会计师事务所，应当报国务院财政部门备案。"
+  quotation := "省、自治区、直辖市人民政府财政部门批准的会计师事务所，应当报国务院财政部门备案。国务院财政部门发现批准不当的，应当自收到备案报告之日起三十日内通知原审批机关重新审查。"
 
-@[legal_source] def art26p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_05_017", "2014-08-31", 26, "3"⟩
+@[legal_source] def art26p2s2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_05_017", "2014-08-31", 26, "2"⟩
   quotation := "国务院财政部门发现批准不当的，应当自收到备案报告之日起三十日内通知原审批机关重新审查。"
 
 @[legal_source] def art41p2 : LawSource.SourceText where
@@ -568,7 +584,7 @@ theorem filing_documents_iff (f : FilingDocumentsFacts) :
   improper.and (FactStatus.ofBool (decide (received ≤ notified ∧ notified ≤ received + 30)))
 
 @[legal_model] def notificationBinding : LegalModel (FactStatus → Nat → Nat → FactStatus) :=
-  ⟨{ source := art26p3
+  ⟨{ source := art26p2s2
      methods := [.literal]
      conclusion := "国务院财政部门发现批准不当的，应自收到备案报告之日起三十日内通知原审批机关重新审查；期限不因发现日另行起算。"
      scopeNote := "仅核验批准不当事实与三十日通知期限；不判断重新审查期限、审查期间原批准效力或逾期后果。"
@@ -596,7 +612,7 @@ theorem filing_duty_iff (a f : FactStatus) :
       a = .established ∧ f = .established := by
   simp [art26p2Binding, filingDutyDischarged, FactStatus.all_eq_established_iff]
 
-/-- 第26条第3款通知期限边界。防误报；不作为缺陷入库；待法学复核。 -/
+/-- 第26条第2款第二句通知期限边界。防误报；不作为缺陷入库；待法学复核。 -/
 theorem notification_deadline_boundaries (r : Nat) :
     notificationBinding.expected .established r (r + 30) = .established ∧
     notificationBinding.expected .established r (r + 31) = .negated := by
@@ -622,7 +638,7 @@ theorem notification_requires_improper (r n : Nat) (h : r ≤ n ∧ n ≤ r + 30
     simp [h1, h2, FactStatus.ofBool]
   constructor <;> simp [notificationBinding, notificationTimely, hof, FactStatus.and]
 
-/-! ### 第26条第3款重新审查期限候选 -/
+/-! ### 第26条第2款第二句重新审查期限候选 -/
 
 @[legal_model] structure RereviewTiming where
   notifiedDay : Nat
@@ -630,11 +646,11 @@ theorem notification_requires_improper (r n : Nat) (h : r ≤ n ∧ n ≤ r + 30
 
 /-- 候选一：条文未设重新审查期限，只要求通知后完成审查，无完成上限。 -/
 @[legal_model] def rereviewNoDeadlineCandidate : Candidate RereviewTiming where
-  id := "cpa-26p3-rereview-no-deadline"
-  provisionId := "cn_05_017:2014-08-31:26.3"
+  id := "cpa-26p2s2-rereview-no-deadline"
+  provisionId := "cn_05_017:2014-08-31:26.2"
   methods := [.literal]
   basis := { kind := .statutoryText
-             sourceTitle := "《注册会计师法》第26条第3款未规定重新审查期限的文本状态"
+             sourceTitle := "《注册会计师法》第26条第2款第二句未规定重新审查期限的文本状态"
              effectiveDate := some 20140831
              scopeNote := "按条文仅规定通知义务、未规定重审期限理解；并非认定立法缺陷。待法学复核候选。" }
   status := .unverified
@@ -643,11 +659,11 @@ theorem notification_requires_improper (r n : Nat) (h : r ≤ n ∧ n ≤ r + 30
 
 /-- 候选二：参照初次审批和通知的三十日期间，重审应自通知起三十日内完成。 -/
 @[legal_model] def rereviewCapThirtyCandidate : Candidate RereviewTiming where
-  id := "cpa-26p3-rereview-thirty-days"
-  provisionId := "cn_05_017:2014-08-31:26.3"
+  id := "cpa-26p2s2-rereview-thirty-days"
+  provisionId := "cn_05_017:2014-08-31:26.2"
   methods := [.systematic, .purposive]
   basis := { kind := .doctrinalOpinion
-             sourceTitle := "《注册会计师法》第26条第1、3款三十日期间的同条类推假设"
+             sourceTitle := "《注册会计师法》第26条第1款、第2款第二句三十日期间的同条类推假设"
              effectiveDate := some 20140831
              scopeNote := "以初次审批、通知均为三十日为由类推重审三十日；条文未明定。待法学复核候选。" }
   status := .unverified
@@ -656,8 +672,8 @@ theorem notification_requires_improper (r n : Nat) (h : r ≤ n ∧ n ≤ r + 30
 
 /-- 候选三：参照本法第四十一条第二款六十日复议决定期限，重审六十日内完成。 -/
 @[legal_model] def rereviewCapSixtyCandidate : Candidate RereviewTiming where
-  id := "cpa-26p3-rereview-sixty-days"
-  provisionId := "cn_05_017:2014-08-31:26.3"
+  id := "cpa-26p2s2-rereview-sixty-days"
+  provisionId := "cn_05_017:2014-08-31:26.2"
   methods := [.systematic, .custom "参照同法复议期限"]
   basis := { kind := .doctrinalOpinion
              sourceTitle := "《注册会计师法》第41条第2款六十日期限的参照假设"
@@ -672,11 +688,11 @@ theorem notification_requires_improper (r n : Nat) (h : r ≤ n ∧ n ≤ r + 30
 
 @[legal_model] def rereviewTimingBinding :
     LegalModel (RereviewTiming → List (Candidate RereviewTiming)) :=
-  ⟨{ source := art26p3
+  ⟨{ source := art26p2s2
      methods := [.literal, .systematic]
      supporting := [⟨art26p1, .relatedProvision, "初审三十日决定期限；仅作类推候选参照，不当然适用于重审。"⟩,
                     ⟨art41p2, .relatedProvision, "复议六十日期限；仅作参照候选，并非第26条重审期限。"⟩]
-     conclusion := "第26条第3款只规定三十日内通知原审批机关重新审查，未规定重新审查完成期限；文本沉默、类推三十日、参照六十日三种候选在通知后第31至60日之间及第60日之后产生不同结果。"
+     conclusion := "第26条第2款第二句只规定三十日内通知原审批机关重新审查，未规定重新审查完成期限；文本沉默、类推三十日、参照六十日三种候选在通知后第31至60日之间及第60日之后产生不同结果。"
      scopeNote := "仅比较重审完成时间，不把候选解释当作现行规则；重新审查是否必须完成、逾期的实体后果及规章补充另待法学复核。"
      assumptions := ["通知日为第0日；候选期限含末日本数。"]
      externalFacts := ["通知原审批机关日期、重新审查完成日期及是否存在配套规章补充。"] },
@@ -722,7 +738,7 @@ theorem rereview_timing_split :
     · simp [rereviewCapSixtyCandidate]
     · simp [rereviewCapThirtyCandidate]
 
-/-! ### 第26条第3款重新审查期间原批准效力候选 -/
+/-! ### 第26条第2款第二句重新审查期间原批准效力候选 -/
 
 @[legal_model] structure ReviewEffectCase where
   approvalGranted : FactStatus
@@ -731,11 +747,11 @@ theorem rereview_timing_split :
 
 /-- 候选：重新审查期间不当然停止原批准效力，除已撤销外仍有效。 -/
 @[legal_model] def approvalContinuesCandidate : Candidate ReviewEffectCase where
-  id := "cpa-26p3-approval-continues-pending"
-  provisionId := "cn_05_017:2014-08-31:26.3"
+  id := "cpa-26p2s2-approval-continues-pending"
+  provisionId := "cn_05_017:2014-08-31:26.2"
   methods := [.literal, .systematic]
   basis := { kind := .doctrinalOpinion
-             sourceTitle := "第26条第3款未规定重新审查期间原批准停止效力的候选理解"
+             sourceTitle := "第26条第2款第二句未规定重新审查期间原批准停止效力的候选理解"
              effectiveDate := some 20140831
              scopeNote := "无停止效力明文时不推定停止；非有权解释，待法学复核候选。" }
   status := .unverified
@@ -744,8 +760,8 @@ theorem rereview_timing_split :
 
 /-- 候选：通知重新审查即暂停原批准效力，待重审结论再定。 -/
 @[legal_model] def approvalSuspendedCandidate : Candidate ReviewEffectCase where
-  id := "cpa-26p3-approval-suspended-pending"
-  provisionId := "cn_05_017:2014-08-31:26.3"
+  id := "cpa-26p2s2-approval-suspended-pending"
+  provisionId := "cn_05_017:2014-08-31:26.2"
   methods := [.systematic, .purposive]
   basis := { kind := .doctrinalOpinion
              sourceTitle := "备案纠错期间暂停原批准效力的候选假设"
@@ -761,10 +777,10 @@ theorem rereview_timing_split :
 
 @[legal_model] def reviewEffectBinding :
     LegalModel (ReviewEffectCase → List (Candidate ReviewEffectCase)) :=
-  ⟨{ source := art26p3
+  ⟨{ source := art26p2s2
      methods := [.literal, .systematic]
      supporting := [⟨art25, .relatedProvision, "第25条规定设立批准；第26条未规定重审期间原批准效力。"⟩]
-     conclusion := "第26条第3款未规定通知重新审查后、重审完成前原批准是否继续有效；继续有效与暂停效力两种候选对同一待审案件给出相反结果。"
+     conclusion := "第26条第2款第二句未规定通知重新审查后、重审完成前原批准是否继续有效；继续有效与暂停效力两种候选对同一待审案件给出相反结果。"
      scopeNote := "仅并列呈现效力候选，不推断自动撤销、临时执业许可或对第三人效力。"
      assumptions := ["是否批准、是否处于重新审查、是否已被有权机关撤销均作为外部事实核定。"]
      externalFacts := ["原批准事实、重新审查是否尚在进行、是否另有撤销或暂停决定。"] },
@@ -787,7 +803,7 @@ theorem review_effect_split :
   · simp [approvalContinuesCandidate]
   · simp [approvalSuspendedCandidate]
 
-/-! ### 第26条第3款逾期通知后果候选 -/
+/-! ### 第26条第2款第二句逾期通知后果候选 -/
 
 @[legal_model] structure LateNoticeCase where
   approvalGranted : FactStatus
@@ -796,11 +812,11 @@ theorem review_effect_split :
 
 /-- 候选：逾期通知不使通知失效，原批准仍进入重新审查。 -/
 @[legal_model] def lateNoticeStillRequiresCandidate : Candidate LateNoticeCase where
-  id := "cpa-26p3-late-notice-still-requires"
-  provisionId := "cn_05_017:2014-08-31:26.3"
+  id := "cpa-26p2s2-late-notice-still-requires"
+  provisionId := "cn_05_017:2014-08-31:26.2"
   methods := [.literal]
   basis := { kind := .statutoryText
-             sourceTitle := "第26条第3款未规定逾期通知无效后果的文本候选"
+             sourceTitle := "第26条第2款第二句未规定逾期通知无效后果的文本候选"
              effectiveDate := some 20140831
              scopeNote := "仅规定应当三十日内通知，未明定逾期通知无效；此读法不当然排除逾期违法评价。待法学复核候选。" }
   status := .unverified
@@ -809,8 +825,8 @@ theorem review_effect_split :
 
 /-- 候选：通知超过三十日的，原批准不再进入重新审查，纠错程序终止。 -/
 @[legal_model] def lateNoticeEndsDutyCandidate : Candidate LateNoticeCase where
-  id := "cpa-26p3-late-notice-ends-duty"
-  provisionId := "cn_05_017:2014-08-31:26.3"
+  id := "cpa-26p2s2-late-notice-ends-duty"
+  provisionId := "cn_05_017:2014-08-31:26.2"
   methods := [.systematic, .custom "期限失权假设"]
   basis := { kind := .doctrinalOpinion
              sourceTitle := "以三十日期限届满产生失权效果的候选假设"
@@ -826,10 +842,10 @@ theorem review_effect_split :
 
 @[legal_model] def lateNoticeBinding :
     LegalModel (LateNoticeCase → List (Candidate LateNoticeCase)) :=
-  ⟨{ source := art26p3
+  ⟨{ source := art26p2s2
      methods := [.literal, .systematic]
      supporting := [⟨art26p1, .relatedProvision, "初审三十日决定期限；不当然提供逾期通知的失权规则。"⟩]
-     conclusion := "第26条第3款未规定国务院财政部门超过三十日通知的后果；逾期通知是否仍触发重新审查，两种候选在同一逾期通知事实下相反。"
+     conclusion := "第26条第2款第二句未规定国务院财政部门超过三十日通知的后果；逾期通知是否仍触发重新审查，两种候选在同一逾期通知事实下相反。"
      scopeNote := "仅并列逾期通知后果候选；不判断逾期通知的行政责任、补正、撤销或第三人信赖保护。"
      assumptions := ["通知已实际发出但超过三十日；批准有效及逾期事实均为外部核定。"]
      externalFacts := ["原批准事实、通知是否发出、通知是否超过收到备案报告后三十日。"] },
@@ -962,7 +978,7 @@ theorem branch_approval_iff (b a : FactStatus) :
     LegalModel (FactStatus → FactStatus → FactStatus → Nat → Nat → FactStatus × FactStatus) :=
   ⟨{ source := art40
      methods := [.literal, .systematic]
-     supporting := [⟨art14p1, .relatedProvision, "第14条规定注册会计师审计业务；本镜像仅载引导句，具体业务项待法源复核。"⟩]
+     supporting := [⟨art14p1, .relatedProvision, "第14条第1款列明四类审计业务，本模块已完整引用并逐项建模。"⟩]
      conclusion := "单位未经批准承办第14条规定注册会计师业务的，由省级以上财政部门责令停止违法活动、没收违法所得，并可处违法所得一倍以上五倍以下罚款。"
      scopeNote := "仅核对单位身份、未经批准、承办第14条业务三项前提及罚款倍数；不判断违法所得计算、机关级别事实与裁量。"
      assumptions := ["罚款金额以非负整数分计；第14条第1款业务逐项范围作为外部事实核定。"]
@@ -1039,12 +1055,14 @@ theorem firm_sanction_iff (v s : FactStatus) (g n : Nat) :
 
 /-- 第39条第2款注册会计师责任条件。防误报；不作为缺陷入库；待法学复核。 -/
 theorem cpa_sanction_iff (v s : FactStatus) :
-    (art39p2Binding.expected v s).1 = .established ↔ v = .established ∧
+    ((art39p2Binding.expected v s).1 = .established ↔ v = .established) ∧
     ((art39p2Binding.expected v s).2 = .established ↔
       v = .established ∧ s = .established) := by
-  change v = .established ↔ v = .established ∧
+  change (v = .established ↔ v = .established) ∧
     ((v.and s) = .established ↔ v = .established ∧ s = .established)
-  simp [FactStatus.and_eq_established_iff]
+  constructor
+  · simp
+  · simp [FactStatus.and_eq_established_iff]
 
 /-- 第39条第3款刑事责任转致三要件。防误报；不作为缺陷入库；待法学复核。 -/
 theorem criminal_reference_iff (v i c : FactStatus) :
@@ -1105,5 +1123,20 @@ example :
     (art40Binding.expected .established .established .established 100 501).2 = .negated ∧
     art39p3Binding.expected .established .established .undetermined = .undetermined ∧
     (art39p2Binding.expected .established .negated).2 = .negated := by decide
+
+/-- 合成对照：合伙所未提交第（六）项出资证明仍材料齐备；有限责任所同样材料则不齐备。 -/
+example :
+    filingDocumentsComplete
+      { document1 := .established, document2 := .established, document3 := .established,
+        document4 := .established, document5 := .established, document6 := .negated,
+        document7 := .established, limitedLiability := .negated } = .established ∧
+    filingDocumentsComplete
+      { document1 := .established, document2 := .established, document3 := .established,
+        document4 := .established, document5 := .established, document6 := .negated,
+        document7 := .established, limitedLiability := .established } = .negated ∧
+    filingDocumentsComplete
+      { document1 := .established, document2 := .established, document3 := .established,
+        document4 := .established, document5 := .established, document6 := .negated,
+        document7 := .established, limitedLiability := .undetermined } = .undetermined := by decide
 
 end CnLaw.Semantics.Economic.CertifiedPublicAccountant
