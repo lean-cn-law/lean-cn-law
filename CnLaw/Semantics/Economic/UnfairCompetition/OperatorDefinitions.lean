@@ -320,6 +320,7 @@ theorem crossLawExamples :
     transposedCrossLawOutcome c = true ∧
     literalCrossLawOutcome { c with antitrustOperator := true } = true ∧
     transposedCrossLawOutcome { c with antitrustOperator := true } = true := by
+  dsimp only
   decide
 
 end CnLaw.Semantics.UnfairCompetition.OperatorDefinitions
