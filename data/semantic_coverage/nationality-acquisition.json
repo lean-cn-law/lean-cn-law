@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_02_005",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.Nationality.Acquisition",
+    "theorem": "CnLaw.Semantics.Nationality.Acquisition.art4_iff"
+  },
+  {
+    "law_id": "cn_02_005",
+    "article": "5",
+    "module": "CnLaw.Semantics.Constitutional.Nationality.Acquisition",
+    "theorem": "CnLaw.Semantics.Nationality.Acquisition.art5_exclusion_iff"
+  },
+  {
+    "law_id": "cn_02_005",
+    "article": "5",
+    "module": "CnLaw.Semantics.Constitutional.Nationality.Acquisition",
+    "theorem": "CnLaw.Semantics.Nationality.Acquisition.art5_iff"
+  },
+  {
+    "law_id": "cn_02_005",
+    "article": "5",
+    "module": "CnLaw.Semantics.Constitutional.Nationality.Acquisition",
+    "theorem": "CnLaw.Semantics.Nationality.Acquisition.art5_settled_alone_not_exclusion"
+  },
+  {
+    "law_id": "cn_02_005",
+    "article": "5",
+    "module": "CnLaw.Semantics.Constitutional.Nationality.Acquisition",
+    "theorem": "CnLaw.Semantics.Nationality.Acquisition.art5_foreign_alone_not_exclusion"
+  },
+  {
+    "law_id": "cn_02_005",
+    "article": "5",
+    "module": "CnLaw.Semantics.Constitutional.Nationality.Acquisition",
+    "theorem": "CnLaw.Semantics.Nationality.Acquisition.place_of_birth_separates"
+  },
+  {
+    "law_id": "cn_02_005",
+    "article": "5",
+    "module": "CnLaw.Semantics.Constitutional.Nationality.Acquisition",
+    "theorem": "CnLaw.Semantics.Nationality.Acquisition.art5_exclusion_blocks_abroad"
+  },
+  {
+    "law_id": "cn_02_005",
+    "article": "6",
+    "module": "CnLaw.Semantics.Constitutional.Nationality.Acquisition",
+    "theorem": "CnLaw.Semantics.Nationality.Acquisition.art6_iff"
+  },
+  {
+    "law_id": "cn_02_005",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.Nationality.Acquisition",
+    "theorem": "CnLaw.Semantics.Nationality.Acquisition.naturalization_eligible_iff"
+  },
+  {
+    "law_id": "cn_02_005",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.Nationality.Acquisition",
+    "theorem": "CnLaw.Semantics.Nationality.Acquisition.naturalization_relative_route"
+  },
+  {
+    "law_id": "cn_02_005",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.Nationality.Acquisition",
+    "theorem": "CnLaw.Semantics.Nationality.Acquisition.art8_effects"
+  },
+  {
+    "law_id": "cn_02_005",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.Nationality.Acquisition",
+    "theorem": "CnLaw.Semantics.Nationality.Acquisition.art8_approval_boundary"
+  },
+  {
+    "law_id": "cn_02_005",
+    "article": "13",
+    "module": "CnLaw.Semantics.Constitutional.Nationality.Acquisition",
+    "theorem": "CnLaw.Semantics.Nationality.Acquisition.restoration_eligible_iff"
+  },
+  {
+    "law_id": "cn_02_005",
+    "article": "13",
+    "module": "CnLaw.Semantics.Constitutional.Nationality.Acquisition",
+    "theorem": "CnLaw.Semantics.Nationality.Acquisition.art13_effects"
+  }
+]
