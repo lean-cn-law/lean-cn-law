@@ -79,6 +79,18 @@
   },
   {
     "law_id": "cn_04_053",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
+    "theorem": "CnLaw.Semantics.ArmedPolice.art25_loss_requires_compensation"
+  },
+  {
+    "law_id": "cn_04_053",
+    "article": "25",
+    "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
+    "theorem": "CnLaw.Semantics.ArmedPolice.art25_loss_undetermined"
+  },
+  {
+    "law_id": "cn_04_053",
     "article": "36",
     "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
     "theorem": "CnLaw.Semantics.ArmedPolice.art36_vs_art45_uniform_item_split"
@@ -130,17 +142,5 @@
     "article": "46",
     "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
     "theorem": "CnLaw.Semantics.ArmedPolice.art46_criminal_liability_iff"
-  },
-  {
-    "law_id": "cn_04_053",
-    "article": "51",
-    "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
-    "theorem": "CnLaw.Semantics.ArmedPolice.art51_in_force_iff"
-  },
-  {
-    "law_id": "cn_04_053",
-    "article": "51",
-    "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
-    "theorem": "CnLaw.Semantics.ArmedPolice.art51_effective_cliff_concrete"
   }
 ]

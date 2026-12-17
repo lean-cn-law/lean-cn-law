@@ -1,3 +1,4 @@
+import CnLaw.Kernel.TimePeriod
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 
@@ -11,10 +12,10 @@ import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 内外监督任务范围边界、专用物品罚则算术边界及施行时间进行纯 Lean 4 形式化建模与性质证明。
 
 ## 已建模条款与阅读导航
-1. **第 51 条**：施行时间临界边界（2020-06-20 未施行 vs 2020-06-21 施行）；
+1. **第 51 条**：施行时间核验，不计入深度语义覆盖（2020-06-20 未施行 vs 2020-06-21 施行）；
 2. **第 10 条（参照第 2 条）**：平时单独执行任务、平时与解放军联合非战争军事行动、战时执行任务的三轨组织指挥权与中央军委授权前提；
 3. **第 11 条、第 14 条**：中央国家机关、县级以上地方人民政府与执勤目标单位提出任务需求及业务指导的层级与任务边界；
-4. **第 19 条第（二）项、第 20 条、第 24 条、第 25 条**：武装巡逻盘问检查四重前提、控制并移交五类法定情形、优先乘坐/通行与紧急优先使用/征用的出示证件主体升级及事后归还/付费/补偿联动；
+4. **第 19 条第（二）项、第 20 条、第 24 条、第 25 条**：武装巡逻盘问检查四重前提、控制并移交五类法定情形、优先乘坐/通行与紧急优先使用/征用的出示证件主体升级及归还、付费与补偿的各自条件；
 5. **第 4 条、第 41 条**：六大法定任务与外部监督（人民政府及其有关部门、公民、法人和其他组织）五类任务范围的严格差异（防卫作战不纳入外部监督）；
 6. **第 36 条、第 45 条、第 46 条**：公安机关专属行政处罚权、1–15 日拘留区间、1–5 倍违法所得并处罚款的零违法所得坍缩边界（无定额兜底），以及第 36 条（含制式服装）与第 45 条（不含制式服装）的客体范围差异。
 
@@ -40,9 +41,9 @@ open CnLaw CnLaw.Organization
 /-- 法定施行日期：2020 年 6 月 21 日（`YYYYMMDD`）。 -/
 @[legal_model] def effectiveDate : Nat := 20200621
 
-/-- 按公历 `YYYYMMDD` 判断 2020 年修订版《人民武装警察法》当日是否已施行。 -/
+/-- 判断修订版当日是否已施行。非法公历日期一律返回 false。 -/
 @[legal_model] def inForceOn (ymd : Nat) : Bool :=
-  decide (effectiveDate ≤ ymd)
+  (TimePeriod.Ymd.ofDay? ymd).isSome && decide (effectiveDate ≤ ymd)
 
 @[legal_source] def sourceArt51p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_053", "2020-06-21", 51, "1"⟩
@@ -53,19 +54,26 @@ open CnLaw CnLaw.Organization
      methods := [.literal]
      conclusion := "2020 年修订版《人民武装警察法》自 2020 年 6 月 21 日起施行，施行日前尚未生效，施行日当日及之后处于现行施行状态。"
      scopeNote := "仅刻画 2020 年修订版的施行起点，不涉及 2009 年旧法历史适用或个案溯及力。"
-     assumptions := ["日期以公历 YYYYMMDD 整数在单一时间轴上比较。"] },
+     assumptions := ["仅比较通过公历校验的 YYYYMMDD 日期。"] },
    (effectiveDate, inForceOn)⟩
 
-/-- 第 51 条充要定理：2020 年修订版于指定日期已施行，当且仅当该日期不早于 20200621。 -/
+/-- 第 51 条充要定理：2020 年修订版于指定日期已施行，当且仅当输入是合法公历日期且不早于 20200621。 -/
 theorem art51_in_force_iff (ymd : Nat) :
-    inForceOn ymd = true ↔ 20200621 ≤ ymd := by
+    inForceOn ymd = true ↔ (TimePeriod.Ymd.ofDay? ymd).isSome = true ∧ 20200621 ≤ ymd := by
   unfold inForceOn effectiveDate
-  exact decide_eq_true_iff
+  rw [Bool.and_eq_true]
+  exact and_congr Iff.rfl decide_eq_true_iff
 
 /-- 第 51 条临界日期具体锚：2020-06-20 未施行，2020-06-21 施行。 -/
 theorem art51_effective_cliff_concrete :
     inForceOn 20200620 = false ∧ inForceOn 20200621 = true := by
   decide
+
+example : inForceOn 20200632 = false := by decide
+example : inForceOn 20209999 = false := by decide
+example : inForceOn 20201301 = false := by decide
+example : inForceOn 20210229 = false := by decide
+example : inForceOn 20240229 = true := by decide
 
 /-! ## 二、三轨组织指挥权限分流（第 10 条，参照第 2 条） -/
 
@@ -482,26 +490,22 @@ theorem art20_control_and_transfer_iff (onDuty : FactStatus)
     | some .armedPoliceMember => .negated
   FactStatus.all [dutyNeed, emergency, presenterStatus, credentialShown]
 
-/-- 第 25 条后段：紧急优先使用或依法征用任务完成后的三项事后义务状态。 -/
+/-- 第 25 条后段：紧急优先使用或依法征用后的三项义务状态。 -/
 @[legal_model] structure RequisitionPostDuty where
   /-- 应当及时归还或者恢复原状。 -/
-  mustReturnOrRestore : Bool
+  mustReturnOrRestore : FactStatus
   /-- 应当按照国家有关规定支付费用。 -/
-  mustPayFee : Bool
+  mustPayFee : FactStatus
   /-- 造成损失的，应当按照国家有关规定给予补偿。 -/
-  mustCompensateLoss : Bool
+  mustCompensateLoss : FactStatus
   deriving DecidableEq, Repr
 
-/-- 第 25 条后段事后义务判定：任务完成后必然触发归还/恢复原状与支付费用；造成损失时叠加补偿义务。 -/
-@[legal_model] def art25PostRequisitionDuty (taskCompleted lossCaused : Bool) : RequisitionPostDuty :=
-  if taskCompleted then
-    { mustReturnOrRestore := true
-      mustPayFee := true
-      mustCompensateLoss := lossCaused }
-  else
-    { mustReturnOrRestore := false
-      mustPayFee := false
-      mustCompensateLoss := false }
+/-- 第 25 条第 1 款：任务完成决定归还或恢复原状及付费，损失决定补偿。各自缺证时保持待定。 -/
+@[legal_model] def art25PostRequisitionDuty (taskCompleted lossCaused : FactStatus) :
+    RequisitionPostDuty :=
+  { mustReturnOrRestore := taskCompleted
+    mustPayFee := taskCompleted
+    mustCompensateLoss := lossCaused }
 
 @[legal_source] def sourceArt24p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_053", "2020-06-21", 24, "1"⟩
@@ -515,10 +519,10 @@ theorem art20_control_and_transfer_iff (onDuty : FactStatus)
     LegalModel
       ((FactStatus → Option CredentialPresenter → FactStatus → FactStatus) ×
        (FactStatus → FactStatus → Option CredentialPresenter → FactStatus → FactStatus) ×
-       (Bool → Bool → RequisitionPostDuty)) :=
+       (FactStatus → FactStatus → RequisitionPostDuty)) :=
   ⟨{ source := sourceArt25p1
      methods := [.literal, .systematic]
-     conclusion := "第 24 条优先乘坐公共交通工具仅要求人民武装警察出示证件；第 25 条优先使用或依法征用个人和组织财产则将出示证件主体严格升级为现场指挥员，且任务完成后不论是否造成损失均须及时归还或恢复原状并支付费用，造成损失的另行给予补偿。"
+     conclusion := "第 24 条优先乘坐公共交通工具仅要求人民武装警察出示证件；第 25 条优先使用或依法征用个人和组织财产则将出示证件主体严格升级为现场指挥员，且任务完成后不论是否造成损失均须及时归还或恢复原状并支付费用。造成损失即应给予补偿，无须以任务完成为前提。"
      scopeNote := "支付费用与损失补偿的具体标准依国家有关规定执行；第 24 条分号后‘遇交通阻碍时，优先通行’是否同样以出示证件为前置在实务中需结合现场情形核定，本模型仅刻画前段优先乘坐的出示证件条件与第 25 条的对比。"
      supporting :=
        [⟨sourceArt24p1, .relatedProvision, "第 24 条规定人民武装警察因执行任务紧急需要出示证件优先乘坐公共交通工具。"⟩]
@@ -547,12 +551,29 @@ theorem art24_vs_art25_credential_presenter_split :
     art25EmergencyRequisitionAuthorized .established .established (some .onsiteCommander) .established = .established := by
   decide
 
-/-- 第 25 条事后义务联动定理：任务完成后，即便未造成损失，仍必须及时归还或恢复原状并支付费用；补偿义务仅在造成损失时触发。 -/
-theorem art25_post_duty_return_and_fee_independent_of_loss (lossCaused : Bool) :
-    (art25PostRequisitionDuty true lossCaused).mustReturnOrRestore = true ∧
-    (art25PostRequisitionDuty true lossCaused).mustPayFee = true ∧
-    (art25PostRequisitionDuty true lossCaused).mustCompensateLoss = lossCaused := by
-  cases lossCaused <;> decide
+/-- 归还或恢复原状及付费仅取决于任务完成状态，补偿仅取决于损失状态。 -/
+theorem art25_post_duty_return_and_fee_independent_of_loss (taskCompleted lossCaused : FactStatus) :
+    (art25PostRequisitionDuty taskCompleted lossCaused).mustReturnOrRestore = taskCompleted ∧
+    (art25PostRequisitionDuty taskCompleted lossCaused).mustPayFee = taskCompleted ∧
+    (art25PostRequisitionDuty taskCompleted lossCaused).mustCompensateLoss = lossCaused :=
+  ⟨rfl, rfl, rfl⟩
+
+/-- 即使任务尚未完成或完成情况待核，已造成损失即应补偿。 -/
+theorem art25_loss_requires_compensation (taskCompleted : FactStatus) :
+    (art25PostRequisitionDuty taskCompleted .established).mustCompensateLoss = .established := rfl
+
+/-- 损失待核时，无论任务完成情况如何，补偿义务均待定。 -/
+theorem art25_loss_undetermined (taskCompleted : FactStatus) :
+    (art25PostRequisitionDuty taskCompleted .undetermined).mustCompensateLoss = .undetermined := rfl
+
+example : art25PostRequisitionDuty .negated .established =
+    ⟨.negated, .negated, .established⟩ := by decide
+
+example : art25PostRequisitionDuty .undetermined .established =
+    ⟨.undetermined, .undetermined, .established⟩ := by decide
+
+example : art25PostRequisitionDuty .established .undetermined =
+    ⟨.established, .established, .undetermined⟩ := by decide
 
 /-! ## 五、内部监察与外部监督的任务范围边界（第 4 条、第 41 条） -/
 
