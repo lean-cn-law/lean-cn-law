@@ -2,7 +2,7 @@
 
 按[全国人大常委会公报](https://wb.flk.npc.gov.cn/flfg/PDF/05dbc586a70640e790362c06c15f6900.pdf)核对《中华人民共和国深海海底区域资源勘探开发法》（cn_07_017），2016-02-26 通过，2016-05-01 施行。所引文字与固定镜像 `lexifina/china-law@8cfb75cf/法律/深海海底区域资源勘探开发法` 一致。查阅[2026-08-28 现行有效法律目录](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html)并检索此后修改、废止决定，截至 2026-12-17 未检出本法变动。[2026-11-06 修改十五部法律的决定](https://www.sh.msa.gov.cn/hsfg/content.jspx?cid=5FF7C5BF513041BEE0630B4F0AC65B5F)未涉及本法。
 
-`CnLaw.Semantics.Ecology.DeepSeabed.Activities` · `CnLaw.Semantics.DeepSeabed.Activities`
+模块 `CnLaw.Semantics.Ecology.DeepSeabed.Activities`，命名空间 `CnLaw.Semantics.DeepSeabed.Activities`。
 
 | 条款 | 核验问题与边界 | 定理 |
 | --- | --- | --- |

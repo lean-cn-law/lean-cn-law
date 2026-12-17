@@ -2,7 +2,7 @@
 
 Checked the Law of the People’s Republic of China on Exploration for and Exploitation of Resources in the Deep Seabed Area (cn_07_017) against the [NPC Standing Committee Gazette](https://wb.flk.npc.gov.cn/flfg/PDF/05dbc586a70640e790362c06c15f6900.pdf). Adopted 2016-02-26, effective 2016-05-01. Quoted text matches `lexifina/china-law@8cfb75cf/法律/深海海底区域资源勘探开发法`. The [2026-08-28 list of laws in force](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html) and a search for subsequent changes through 2026-12-17 revealed no amendment or repeal. The [2026-11-06 decision amending fifteen laws](https://www.sh.msa.gov.cn/hsfg/content.jspx?cid=5FF7C5BF513041BEE0630B4F0AC65B5F) does not concern this law.
 
-`CnLaw.Semantics.Ecology.DeepSeabed.Activities` · `CnLaw.Semantics.DeepSeabed.Activities`
+Module `CnLaw.Semantics.Ecology.DeepSeabed.Activities`, namespace `CnLaw.Semantics.DeepSeabed.Activities`.
 
 | Provision | Test and boundary | Theorems |
 | --- | --- | --- |
