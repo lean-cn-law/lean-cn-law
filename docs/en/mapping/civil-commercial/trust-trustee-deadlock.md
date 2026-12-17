@@ -8,7 +8,7 @@ Module: [TrusteeDeadlock.lean](../../../../CnLaw/Semantics/CivilCommercial/Trust
 - Article locations and verbatim quotations are anchored to the national-law skeleton `CnLawNational.S.CivilCommercial.S016`, pinned to `lexifina/china-law@8cfb75cfc5`, paths `法律/信托法/第xxx条.md`. The official text is published in the National Laws and Regulations Database.
 - This module does not convert court appointment, regulatory approval, or trust-instrument terms into express rules of Articles 13, 31 or 38.
 
-Source checked: 14 December 2026.
+Source checked: 17 December 2026 (each provision compared against the current official text in the Beida Fabao MCP).
 
 ## 2. Scope
 
@@ -27,7 +27,7 @@ Neither reading is shown to have been excluded by an authoritative interpretatio
 
 ### 2.3 Articles 38, 40, 49 and 52: resignation and replacement
 
-Article 38(1) requires the consent of both the settlor and the beneficiary. If the settlor dies, the article itself provides no substitute or representative consent. Article 40 starts only after the trustee's duties have terminated. Article 49(1) limits the court-ruling route to the rights in Articles 20–23. Article 52 states that the trust does not terminate on the death of the settlor or trustee, loss of civil capacity, lawful dissolution, revocation or bankruptcy of the trustee, or the trustee's resignation, unless this Law or the trust instrument provides otherwise. The model therefore separates “resignation not approved,” “duties not terminated,” and “replacement not yet triggered.”
+Article 38(1) requires the consent of both the settlor and the beneficiary; Article 38(2) provides that a resigning trustee must continue to perform trust-administration duties until a new trustee is selected. If the settlor dies, Article 38(1) itself provides no substitute or representative consent. Article 40 starts only after the trustee's duties have terminated. Article 49(1) limits the court-ruling route to the rights in Articles 20–23. Article 52 states that the trust does not terminate on the death, loss of civil capacity, lawful dissolution, revocation or bankruptcy of the settlor or trustee, or on the trustee's resignation, unless this Law or the trust instrument provides otherwise. The model therefore separates “resignation not approved,” “interim duties continue,” “new trustee selected,” and “replacement not yet triggered,” and distinguishes three Article 52 states: protected by the article, protection excluded by a contrary provision, and an event outside the listed scope.
 
 Public-trust resignation is governed by the final sentence of Article 38(1), which refers to other provisions of the Law. This module does not generalise those provisions.
 
@@ -47,17 +47,17 @@ All theorems are in the namespace `CnLaw.Semantics.TrusteeDeadlock`.
 | Art. 31(3), joint reading | `joint_reading_deadlock`: on the same input, the joint reading yields no decision because the choices disagree. |
 | Art. 31(3), interpretive divergence | `art31_candidates_not_unique`: a concrete case exists in which the any-one reading accepts `first` while the joint reading does not. |
 | Art. 31(3), divergence witness | `readings_disagree`: the two open candidates reach opposite conclusions on the same case. |
-| Art. 31(3), reform comparison | `rule_resolves`: an express trust-instrument or tie-break rule removes the deadlock; this is not the current text. |
+| Art. 31(3), reform comparison | `rule_resolves`: deciding according to the trust instrument is the current text of Article 31(3); the theorem only shows that an express tie-break rule for the silent-instrument case removes the deadlock and does not claim that this candidate is current law. |
 | Art. 38(1), settlor's death | `settlor_death_blocks`: in a private trust, the settlor's death blocks resignation consent. |
 | Art. 38(1), both consents | `both_consents_allow`: consent by both settlor and beneficiary permits resignation. |
 | Art. 38(1), refusal | `refusal_blocks`: refusal by either side blocks resignation. |
 | Art. 38(1), unknown consent | `unknown_consent_undetermined`: where the settlor's consent is unverified and the beneficiary has not refused, resignation cannot be confirmed. |
-| Art. 38(2), continuing duties | `duties_continue_unless_allowed`: unless resignation is allowed, the status is blocked or undetermined; resignation cannot be confirmed effective. |
-| Art. 52, trust continuity | `trust_continues_after_listed_event`: any one of the seven listed events does not terminate the trust absent a contrary provision; `trust_continues_on_settlor_death` gives the settlor-death branch; `trust_continuity_contrary_provision` proves that a contrary provision removes this article's protection. |
+| Art. 38(2), interim duties | `duty_continues_before_successor`: once resignation is approved and before a new trustee is selected, the administration duty continues; `duty_ends_after_successor`: after the new trustee is selected, the resigning trustee no longer bears that interim duty; `no_duty_without_resignation`: the Article 38(2) interim-duty rule does not apply where resignation is not approved. |
+| Art. 52, trust continuity | `trust_listed_event_protected`: where any of the eleven listed events occurs — death, loss of civil capacity, lawful dissolution, revocation or bankruptcy of the settlor or trustee, or resignation of the trustee — the trust is protected by this article absent a contrary provision; `trust_listed_event_contrary_provision`: a contrary provision excludes that protection; `trust_unlisted_event_outside`: an event outside the listed scope falls outside this article. |
 | Arts. 38 and 40, replacement precondition | `no_successor_by_blocked_resignation`: blocked resignation cannot itself trigger Article 40 replacement. |
 | Art. 40(1), order | `successor_document`, `successor_settlor`, `successor_beneficiary`, `successor_guardian`: trust instrument, settlor, beneficiary in order; guardian acts only where the beneficiary lacks or has limited civil capacity. |
-| Art. 40(1), no route and capacity boundary | `successor_full_capacity_no_guardian`: a beneficiary with full civil capacity who does not complete appointment cannot fall back to the guardian; `successor_incapacitated_no_guardian`: an incapacitated beneficiary without a guardian who can act yields no new trustee; `successor_none`: no route produces a new trustee. |
-| Art. 49(1), scope of rights | `art49_not_resignation_consent`: Article 49 does not include Article 38 resignation consent within its court-ruling route. |
+| Art. 40(1), no route and capacity boundary | `successor_full_capacity_no_guardian`: a beneficiary with full civil capacity who does not complete appointment cannot fall back to the guardian; `successor_incapacitated_no_guardian`: an incapacitated beneficiary without a guardian who can act yields no new trustee. |
+| Art. 49(1), scope of rights | `courtRoute_covered_iff`: a court-ruling request is available exactly where the right falls within Articles 20–23 and the beneficiary disagrees with the settlor; `art49_not_resignation_consent`: Article 49 does not include Article 38 resignation consent within its court-ruling route. |
 | Art. 38(1), reform comparison | `approval_resolves_death`: beneficiary consent plus court or competent-authority approval removes the missing-settlor-consent gap; this is not express current law. |
 
 ## 4. Matters reserved for legal review
@@ -68,6 +68,6 @@ This topic corresponds to existing candidates:
 - `56cef480b7a9`: Article 31 ranking/decision-maker gap in a co-trustee deadlock;
 - `ce2e28a1bd49`: Articles 38, 40, 49 and 52 gap after the settlor's death.
 
-All three remain “machine-screened, awaiting human legal review” in the unified defect ledger. The module proves appointment indeterminacy, co-trustee decision deadlock, and blocked resignation at the model level. It does not classify them as `legislativeDefect`. The two Article 31 readings are open candidates, not authoritative interpretations. The fallback and approval rules are expressly marked as reform or interpretive comparisons. Final classification belongs to the civil-and-commercial review entry and legal researchers.
+All three remain “machine-screened, awaiting human legal review” in the unified defect ledger. The module proves appointment indeterminacy, co-trustee decision deadlock, and blocked resignation at the model level. It does not classify them as a legislative defect. The two Article 31 readings are open candidates, not authoritative interpretations. The fallback and approval rules are expressly marked as reform or interpretive comparisons. Final classification belongs to the civil-and-commercial review entry and legal researchers.
 
 Review entry: [Civil and Commercial Law review #443](https://github.com/lean-cn-law/lean-cn-law/issues/443).

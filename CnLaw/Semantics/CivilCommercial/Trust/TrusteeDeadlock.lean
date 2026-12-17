@@ -307,14 +307,15 @@ theorem readings_disagree (first second : Decision) (hne : first ≠ second) :
   obtain ⟨c, hany, hjoint⟩ := art31_candidates_not_unique first second hne
   exact ⟨c, trivial, Or.inl ⟨hany, hjoint⟩⟩
 
-/-- 修法/解释候选：以信托文件或明示的并列决定规则打破僵局。 -/
-@[legal_auxiliary "第31条修法/解释明示规则对照，不是现行法明文"]
+/-- 修法/解释对照：信托文件有规定时按信托文件处理是第 31 条第三款的现行明文；
+本函数另行模拟“信托文件未规定时以明示并列规则裁决”的候选，不主张该候选已成为现行法。 -/
+@[legal_auxiliary "第31条第三款现行明文按信托文件处理；本定义补充的是文件未规定时明示裁决规则的修法/解释对照"]
 def jointWithRule (rule : Option Decision) (c : CoTrusteeCase Decision) : Option Decision :=
   match rule with
   | some d => some d
   | none => jointChoice c
 
-/-- 明示规则可以消除共同决定僵局；本定理不表明现行法已经规定该规则。 -/
+/-- 明示裁决规则可以消除共同决定僵局；本定理不表明现行法已经规定文件未规定时的该规则。 -/
 theorem rule_resolves (rule : Decision) (c : CoTrusteeCase Decision) :
     jointWithRule (some rule) c = some rule := by
   simp [jointWithRule]
@@ -435,87 +436,128 @@ theorem unknown_consent_undetermined (c : ResignationCase)
   | unknown => simp [resignationStatus, hpublic, halive, hs, hbc]
   | refused => exact False.elim (hb hbc)
 
-/-- 辞任未获准时，第 38 条第二款的管理职责继续存在。 -/
-theorem duties_continue_unless_allowed (c : ResignationCase)
-    (h : resignationStatus c ≠ .allowed) :
-    resignationStatus c = .blocked ∨ resignationStatus c = .undetermined := by
-  cases hstatus : resignationStatus c with
-  | allowed => contradiction
-  | blocked => exact Or.inl rfl
-  | undetermined => exact Or.inr rfl
+/-- 第 38 条第二款的过渡期事实：辞任是否已经获准，以及新受托人是否已经选出。 -/
+@[legal_model] structure ResignationDutyCase where
+  resignation : ResignationCase
+  newTrusteeSelected : Bool := false
 
-/-- 第 52 条列举的七类不因之终止信托的事件；事件类型由外部事实核定。 -/
+/-- 第 38 条第二款：受托人辞任获准后，在新受托人选出前仍应履行管理信托事务的职责。 -/
+@[legal_model] def dutyContinuesBeforeSuccessor (c : ResignationDutyCase) : Bool :=
+  if resignationStatus c.resignation = .allowed then !c.newTrusteeSelected else false
+
+@[legal_model] def resignationDutyModel : LegalModel (ResignationDutyCase → Bool) :=
+  ⟨{ source := ⟨⟨.registered "cn_03_016", "2001-10-01", ArticleId.ordinary 38, "2"⟩,
+                   "受托人辞任的，在新受托人选出前仍应履行管理信托事务的职责。"⟩
+     methods := [.literal]
+     conclusion := "受托人辞任获准后，在新受托人选出前仍应履行管理信托事务的职责。"
+     scopeNote := "仅核验第 38 条第二款辞任获准后的过渡期职责；辞任是否获准、新受托人是否选出均由外部核定。"
+     externalFacts := ["辞任是否已经依第 38 条第一款获准，以及新受托人是否已经选出。"] },
+   dutyContinuesBeforeSuccessor⟩
+
+/-- 第 38 条第二款：辞任获准且新受托人尚未选出时，管理职责继续存在。 -/
+theorem duty_continues_before_successor (c : ResignationCase)
+    (h : resignationStatus c = .allowed) :
+    dutyContinuesBeforeSuccessor ⟨c, false⟩ = true := by
+  simp [dutyContinuesBeforeSuccessor, h]
+
+/-- 第 38 条第二款：新受托人选出后，过渡期管理职责不再由辞任受托人承担。 -/
+theorem duty_ends_after_successor (c : ResignationCase)
+    (h : resignationStatus c = .allowed) :
+    dutyContinuesBeforeSuccessor ⟨c, true⟩ = false := by
+  simp [dutyContinuesBeforeSuccessor, h]
+
+/-- 第 38 条第二款：辞任未获准时，不适用本款的过渡期职责规则。 -/
+theorem no_duty_without_resignation (c : ResignationCase) (selected : Bool)
+    (h : resignationStatus c ≠ .allowed) :
+    dutyContinuesBeforeSuccessor ⟨c, selected⟩ = false := by
+  simp [dutyContinuesBeforeSuccessor, h]
+
+/-- 第 52 条列举的十一类不因之终止信托的事件：委托人或者受托人的死亡、
+丧失民事行为能力、依法解散、被依法撤销或者被宣告破产，以及受托人的辞任。
+事件类型由外部事实核定。 -/
 @[legal_model, legal_non_action] inductive Article52Event where
   | settlorDeath
   | trusteeDeath
+  | settlorLossOfCapacity
   | trusteeLossOfCapacity
+  | settlorDissolution
   | trusteeDissolution
+  | settlorRevocation
   | trusteeRevocation
+  | settlorBankruptcy
   | trusteeBankruptcy
   | trusteeResignation
   deriving DecidableEq, Repr
 
-/-- 第 52 条存续事实：发生的事件属于条文列举的七类之一，并核定是否存在
+/-- 第 52 条存续事实：发生的事件或者不属于本条列举事件，并核定是否存在
 本法或信托文件另有规定的相反安排。 -/
 @[legal_model] structure TrustContinuityFacts where
-  listedEvent : Article52Event
+  listedEvent : Option Article52Event
   contraryProvision : Bool := false
+  deriving DecidableEq, Repr
+
+/-- 第 52 条的三类判定结果：受本条保护、相反规定排除本条保护、或者事件不在本条列举范围。 -/
+@[legal_model, legal_non_action] inductive TrustContinuityStatus where
+  | protectedByArticle52
+  | contraryProvisionExcludesProtection
+  | outsideArticle52
   deriving DecidableEq, Repr
 
 @[legal_model] def article52EventScope : LegalModel (List Article52Event) :=
   ⟨{ source := ⟨⟨.registered "cn_03_016", "2001-10-01", ArticleId.ordinary 52, "1"⟩,
                    "信托不因委托人或者受托人的死亡、丧失民事行为能力、依法解散、被依法撤销或者被宣告破产而终止，也不因受托人的辞任而终止。但本法或者信托文件另有规定的除外。"⟩
      methods := [.literal]
-     conclusion := "第 52 条列举七类不因之终止信托的事件：委托人死亡、受托人死亡、受托人丧失民事行为能力、依法解散、被依法撤销、被宣告破产及受托人辞任。"
-     scopeNote := "仅列本条约列举事件；相反规定另由 `contraryProvision` 核定，不把其他终止事由并入本条约保护范围。" },
-   [.settlorDeath, .trusteeDeath, .trusteeLossOfCapacity, .trusteeDissolution,
-    .trusteeRevocation, .trusteeBankruptcy, .trusteeResignation]⟩
+     conclusion := "第 52 条列举委托人或者受托人的死亡、丧失民事行为能力、依法解散、被依法撤销或者被宣告破产，以及受托人的辞任，共十一类不因之终止信托的事件。"
+     scopeNote := "仅列本条列举事件；相反规定另由 `contraryProvision` 核定，不把其他终止事由并入本条保护范围。" },
+   [.settlorDeath, .trusteeDeath, .settlorLossOfCapacity, .trusteeLossOfCapacity,
+    .settlorDissolution, .trusteeDissolution, .settlorRevocation, .trusteeRevocation,
+    .settlorBankruptcy, .trusteeBankruptcy, .trusteeResignation]⟩
 
 @[legal_model] def article52EventMapping : LegalModel.EnumerationMapping article52EventScope :=
-  { entries := [("委托人", [.settlorDeath]), ("死亡", [.trusteeDeath]),
-      ("丧失民事行为能力", [.trusteeLossOfCapacity]), ("依法解散", [.trusteeDissolution]),
-      ("被依法撤销", [.trusteeRevocation]), ("被宣告破产", [.trusteeBankruptcy]),
-      ("辞任", [.trusteeResignation])]
+  { entries := [("委托人死亡", [.settlorDeath]), ("受托人死亡", [.trusteeDeath]),
+      ("委托人丧失民事行为能力", [.settlorLossOfCapacity]),
+      ("受托人丧失民事行为能力", [.trusteeLossOfCapacity]),
+      ("委托人依法解散", [.settlorDissolution]), ("受托人依法解散", [.trusteeDissolution]),
+      ("委托人被依法撤销", [.settlorRevocation]), ("受托人被依法撤销", [.trusteeRevocation]),
+      ("委托人被宣告破产", [.settlorBankruptcy]), ("受托人被宣告破产", [.trusteeBankruptcy]),
+      ("受托人辞任", [.trusteeResignation])]
     termsPresent := by decide
     distinctTerms := by decide
     distinctValues := by decide
     complete := by decide }
 
 /-- 第 52 条：发生所列事件且无本法或信托文件相反规定时，信托继续存在；
-相反规定仅排除该保护，不自行终止信托。 -/
-@[legal_model] def trustContinues (f : TrustContinuityFacts) : Bool :=
+相反规定仅排除本条保护，是否实际终止由该相反规定另行核定。 -/
+@[legal_model] def trustContinuity (f : TrustContinuityFacts) : TrustContinuityStatus :=
   match f.listedEvent with
-  | .settlorDeath => !f.contraryProvision
-  | .trusteeDeath => !f.contraryProvision
-  | .trusteeLossOfCapacity => !f.contraryProvision
-  | .trusteeDissolution => !f.contraryProvision
-  | .trusteeRevocation => !f.contraryProvision
-  | .trusteeBankruptcy => !f.contraryProvision
-  | .trusteeResignation => !f.contraryProvision
+  | none => .outsideArticle52
+  | some _ =>
+      if f.contraryProvision then .contraryProvisionExcludesProtection
+      else .protectedByArticle52
 
-@[legal_model] def trustContinuityModel : LegalModel (TrustContinuityFacts → Bool) :=
+@[legal_model] def trustContinuityModel : LegalModel (TrustContinuityFacts → TrustContinuityStatus) :=
   ⟨{ source := ⟨⟨.registered "cn_03_016", "2001-10-01", ArticleId.ordinary 52, "1"⟩,
                    "信托不因委托人或者受托人的死亡、丧失民事行为能力、依法解散、被依法撤销或者被宣告破产而终止，也不因受托人的辞任而终止。但本法或者信托文件另有规定的除外。"⟩
      methods := [.literal]
-     conclusion := "委托人死亡、受托人死亡、丧失民事行为能力、依法解散、被依法撤销或者被宣告破产，以及受托人辞任，均不终止信托；本法或信托文件另有规定的除外。"
-     scopeNote := "仅核验第 52 条七类列举事件与相反规定的关系；相反规定仅排除本条保护，是否实际终止由该相反规定另行核定。"
-     externalFacts := ["发生的终止事由是否属于第 52 条所列七类事件，以及是否存在本法或信托文件规定的相反安排。"] },
-   trustContinues⟩
+     conclusion := "发生第 52 条列举事件且无相反规定时，信托受本条保护而继续存在；相反规定仅排除本条保护，事件本身是否导致终止由该相反规定另行核定；不在列举范围的事件不适用本条。"
+     scopeNote := "仅核验第 52 条列举事件、相反规定与不属列举事件三种状态，不判断相反规定是否实际终止信托。"
+     externalFacts := ["发生的事件是否属于第 52 条所列十一类事件，以及是否存在本法或信托文件规定的相反安排。"] },
+   trustContinuity⟩
 
-/-- 第 52 条全称定理：无论发生七类列举事件中的哪一类，没有相反规定时信托继续存在。 -/
-theorem trust_continues_after_listed_event (e : Article52Event) :
-    trustContinues ⟨e, false⟩ = true := by
-  cases e <;> rfl
-
-/-- 第 52 条：没有相反规定时，委托人死亡不终止信托。 -/
-theorem trust_continues_on_settlor_death (contraryProvision : Bool) :
-    trustContinues ⟨.settlorDeath, contraryProvision⟩ = !contraryProvision := by
-  cases contraryProvision <;> rfl
+/-- 第 52 条全称定理：无论发生十一类列举事件中的哪一类，没有相反规定时信托受本条保护。 -/
+theorem trust_listed_event_protected (e : Article52Event) :
+    trustContinuity ⟨some e, false⟩ = .protectedByArticle52 := by
+  rfl
 
 /-- 第 52 条：本法或信托文件另有规定时，本条不提供存续保护。 -/
-theorem trust_continuity_contrary_provision (e : Article52Event) :
-    trustContinues ⟨e, true⟩ = false := by
-  cases e <;> rfl
+theorem trust_listed_event_contrary_provision (e : Article52Event) :
+    trustContinuity ⟨some e, true⟩ = .contraryProvisionExcludesProtection := by
+  rfl
+
+/-- 第 52 条：不在本条列举范围的事件不适用本条的存续保护。 -/
+theorem trust_unlisted_event_outside (contraryProvision : Bool) :
+    trustContinuity ⟨none, contraryProvision⟩ = .outsideArticle52 := by
+  cases contraryProvision <;> rfl
 
 /-- 因辞任而终止职责，以第 38 条辞任获准为前提。 -/
 @[legal_auxiliary "第38条辞任获准与第40条职责终止之间的计算辅助"]
@@ -591,25 +633,22 @@ theorem successor_beneficiary (g : Bool) :
     successorRoute false false true true g = .beneficiary := by
   simp [successorRoute]
 
-/-- 第 40 条顺位：受益人为无/限制民事行为能力人且监护人能够选任时，才由监护人代行选任。 -/
-theorem successor_guardian :
-    successorRoute false false false false true = .guardian := by
-  simp [successorRoute]
+/-- 第 40 条顺位：受益人为无/限制民事行为能力人且监护人能够选任时，才由监护人代行选任；
+`beneficiaryCan` 为该分支下不参与决定的事实。 -/
+theorem successor_guardian (beneficiaryCan : Bool) :
+    successorRoute false false beneficiaryCan false true = .guardian := by
+  cases beneficiaryCan <;> simp [successorRoute]
 
 /-- 第 40 条边界：完全民事行为能力受益人未完成选任时，不得由监护人作为兜底。 -/
 theorem successor_full_capacity_no_guardian (g : Bool) :
     successorRoute false false false true g = .none := by
   simp [successorRoute]
 
-/-- 第 40 条边界：受益人为无/限制民事行为能力人但监护人不能选任时，不产生新受托人。 -/
-theorem successor_incapacitated_no_guardian :
-    successorRoute false false false false false = .none := by
-  simp [successorRoute]
-
-/-- 第 40 条顺位：受益人有完全民事行为能力但未完成选任，且监护人不能选任时，本条不产生新受托人。 -/
-theorem successor_none :
-    successorRoute false false false true false = .none := by
-  simp [successorRoute]
+/-- 第 40 条边界：受益人为无/限制民事行为能力人但监护人不能选任时，不产生新受托人；
+`beneficiaryCan` 为该分支下不参与决定的事实。 -/
+theorem successor_incapacitated_no_guardian (beneficiaryCan : Bool) :
+    successorRoute false false beneficiaryCan false false = .none := by
+  cases beneficiaryCan <;> simp [successorRoute]
 
 /-- 第 49 条第一款的受益人诉讼路径仅及于第 20 至 23 条权利。 -/
 @[legal_model, legal_non_action] inductive BeneficiaryRight where
