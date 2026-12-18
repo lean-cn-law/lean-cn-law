@@ -662,7 +662,138 @@ private def validate (ns : Name) (first : Nat) (specification : Name)
   unless goals.isAppOf ``List.nil do throwError "missing observations for {ns}"
   return rows
 
-run_cmd Lean.Elab.Command.liftTermElabM do
+namespace Fee
+open CnLaw.Semantics.PropertyOvercharge CnLaw.LawSource
+
+-- The control changes only the contract finding. It never enters observations.
+def contractFacts : ChargeFacts := { (facts .paid).1 with contractBreach := .yes }
+
+-- D4's six grounds, restricted to paid rate increases with a refund request.
+-- A positive amount alone cannot recover the successful grounds.
+def grounds (a : AdjustmentReading) (f : ChargeFacts) (r : RemedyFacts) : List String :=
+  let gate := both r.collected r.refundRequested
+  let tests : List (String × Evidence) := [
+    ("contract", f.contractBreach), ("law", f.lawBreach),
+    ("regulation", f.regulationBreach), ("departmental", f.departmentalRuleBreach),
+    ("other", negate f.otherAdjustmentRequirements),
+    ("authority", negate (adjustmentAuthorityBinding.expected a f))]
+  if f.kind = .rateIncrease then
+    (tests.filter fun t => decide (both t.2 gate = .yes)).map Prod.fst
+  else []
+
+theorem contractControl :
+    original .strict contractFacts (facts .paid).2 .amount = some (some 100) ∧
+    original .existingTerm contractFacts (facts .paid).2 .amount = some (some 100) ∧
+    grounds .strict contractFacts (facts .paid).2 = ["contract", "authority"] ∧
+    grounds .existingTerm contractFacts (facts .paid).2 = ["contract"] :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
+theorem linkExact :
+    Checked .pair .paid .amount (some (some 100)) (some none) ∧
+    contractFacts = ⟨.rateIncrease, .yes, .no, .no, .no, .no, .yes, .yes⟩ ∧
+    grounds .strict (facts .paid).1 (facts .paid).2 = ["authority"] ∧
+    grounds .existingTerm (facts .paid).1 (facts .paid).2 = [] ∧
+    (rateCandidateBinding.expected .strict).id = "property-rate-strict" ∧
+    (rateCandidateBinding.expected .existingTerm).id = "property-rate-existing-term" :=
+  ⟨row3, rfl, rfl, rfl, rfl, rfl⟩
+
+-- Pin the source route through the actual models. This does not certify
+-- registration, edition uniqueness, adoption or legal review.
+theorem sourceRoute (a : AdjustmentReading) :
+    (rateCandidateBinding.expected a).provisionId = "property_service_interp:2" ∧
+    rateCandidateBinding.reading.source = art2DefenseSource ∧
+    adjustmentAuthorityBinding.reading = rateCandidateBinding.reading ∧
+    illegalChargeBinding.reading.source = art2DefenseSource ∧
+    refundFenBinding.reading = refundBinding.reading ∧
+    refundFenBinding.reading.source = art2RefundSource ∧
+    (refundFenBinding.reading.supporting.map fun s => s.source) =
+      [art2DefenseSource, art278MajorSource, art278VotingSource] ∧
+    (rateCandidateBinding.reading.supporting.map fun s => s.source) =
+      [art278MajorSource, art278VotingSource] ∧
+    refundFenBinding.expected = refundFen ∧ refundBinding.expected = refundSupport ∧
+    illegalChargeBinding.expected = illegalCharge ∧
+    adjustmentAuthorityBinding.expected = adjustmentAuthority ∧
+    rateCandidateBinding.expected = rateCandidate :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+private def sourceJson (decl : Name) (s : SourceText) : Json :=
+  let p := s.provision
+  let (status, law) := match p.law with
+    | .registered key => ("registered", key)
+    | .pending key _ => ("pending", key)
+  let article := match p.article with
+    | .ordinary n => toJson n
+    | _ => Json.null
+  Json.mkObj [("decl", toJson decl.toString), ("status", toJson status),
+    ("law", toJson law), ("version", toJson p.edition), ("article", article),
+    ("part", toJson p.paragraph), ("quotation", toJson s.quotation)]
+
+private def sideJson (f : ChargeFacts) (r : RemedyFacts) (a : AdjustmentReading) : Json :=
+  let reading := match a with | .strict => "strict" | .existingTerm => "existingTerm"
+  Json.mkObj [("reading", toJson reading),
+    ("candidate", toJson (rateCandidateBinding.expected a).id),
+    ("applies", toJson (applies a f)),
+    ("refund", render .refund (original a f r .refund)),
+    ("amount", render .amount (original a f r .amount)),
+    ("reasons", toJson (grounds a f r))]
+
+private def caseJson (row : Json) (f : ChargeFacts) (r : RemedyFacts) : Json :=
+  let ev := encode .refund
+  let kind : Json := if f.kind = .rateIncrease then "rateIncrease" else .null
+  let charge := Json.arr #[kind, ev f.contractBreach, ev f.lawBreach, ev f.regulationBreach,
+    ev f.departmentalRuleBreach, ev f.collectiveDecision, ev f.otherAdjustmentRequirements,
+    ev f.existingTermImplementation]
+  let remedy := Json.arr #[ev r.unpaidDemand, ev r.illegalChargeDefenseRaised,
+    ev r.collected, ev r.refundRequested, toJson r.collectedIllegalFen]
+  ((row.setObjVal! "charge" charge).setObjVal! "remedy" remedy).setObjVal! "sides"
+    (.arr #[sideJson f r .strict, sideJson f r .existingTerm])
+
+-- Compare unreduced applications. In the control both readings give 100,
+-- so even a kernel proof of the displayed numbers cannot identify the reading.
+private def controlTarget : Prop :=
+    original .strict contractFacts (facts .paid).2 .amount = some (some 100) ∧
+    original .existingTerm contractFacts (facts .paid).2 .amount = some (some 100) ∧
+    grounds .strict contractFacts (facts .paid).2 = ["contract", "authority"] ∧
+    grounds .existingTerm contractFacts (facts .paid).2 = ["contract"]
+
+private def audit (proof : Name) : MetaM Json := do
+  let .thmInfo thm ← getConstInfo proof | throwError "expected theorem {proof}"
+  let target := (← Meta.ppExpr thm.type).pretty 240
+  return Json.mkObj [("proof", toJson proof.toString), ("target", toJson target),
+    ("axioms", toJson (← proofAxioms proof))]
+
+private def link (paid : Json) : MetaM Json := do
+  let .defnInfo spec ← getConstInfo ``controlTarget | throwError "missing control target"
+  let .thmInfo thm ← getConstInfo ``contractControl | throwError "missing control proof"
+  unless thm.type.cleanupAnnotations == spec.value.cleanupAnnotations do
+    throwError "wrong target for contractControl: expected {spec.value}, got {thm.type}"
+  let row ← audit ``row3
+  for key in ["proof", "target", "axioms"] do
+    unless (paid.getObjVal? key).toOption == (row.getObjVal? key).toOption do
+      throwError "wrong paid amount {key}"
+  let control ← audit ``contractControl
+  let extra := (control.setObjVal! "id" "property.contract.control").setObjVal! "claim" "amount"
+  let bindings := [``rateCandidateBinding, ``adjustmentAuthorityBinding, ``illegalChargeBinding,
+    ``refundBinding, ``refundFenBinding]
+  let sources := #[sourceJson ``art2RefundSource art2RefundSource,
+    sourceJson ``art2DefenseSource art2DefenseSource,
+    sourceJson ``art278MajorSource art278MajorSource,
+    sourceJson ``art278VotingSource art278VotingSource]
+  let audits ← [``linkExact, ``sourceRoute, ``facts_exact, ``routes_exact, ``applies_iff].mapM audit
+  let .ok id := paid.getObjVal? "id" | throwError "missing paid id"
+  let .ok claim := paid.getObjVal? "claim" | throwError "missing paid claim"
+  unless id == Json.str "property.paid.pair" && claim == Json.str "amount" do
+    throwError "wrong paid amount key"
+  let first := (row.setObjVal! "id" id).setObjVal! "claim" claim
+  return Json.mkObj [("sources", .arr sources), ("bindings", toJson (bindings.map Name.toString)),
+    ("audits", toJson audits), ("cases", .arr #[
+      caseJson first (facts .paid).1 (facts .paid).2,
+      caseJson extra contractFacts (facts .paid).2])]
+
+end Fee
+
+-- Invoke from the reporting driver so inventory imports only declarations.
+def emitImpact : Lean.Elab.Term.TermElabM Unit := do
   checkClocks
   for thm in [
       ``Impact.Fee.facts_exact,
@@ -688,6 +819,8 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   let fees ← validate `Impact.Fee 1 ``feeTargets Fee.observations
   let legacies ← validate `Impact.Legacy 27 ``legacyTargets Legacy.observations
   unless fees.size == 26 && legacies.size == 23 do throwError "incomplete impact set"
+  let linked ← Fee.link fees[2]!
   for row in fees ++ legacies do IO.println ("IMPACT " ++ row.compress)
+  IO.println ("FEE_LINK " ++ linked.compress)
 
 end Impact

@@ -6146,6 +6146,28 @@ A100000 第27行（A107030 已核实的当年抵扣额）须不超过第24行减
 
 ---
 
+## 社区建设、跨区域服务与学校教育由谁负责
+
+[《中华人民共和国民族团结进步促进法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2026/art_a91340a51a38461eaec1b8fb48291d66.html)（`cn_02_055`）于 2026-03-12 通过，自 2026-07-01 施行。2026-12-17 逐段核对市场监管总局网页，所引文字与固定镜像 `lexifina/china-law@8cfb75cf/法律/民族团结进步促进法` 一致。查阅[现行有效法律目录](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html)并检索 2026-08-28 后的修改、废止决定，未发现本法变更。[2026-11-06 修改十五部法律的决定](https://www.sh.msa.gov.cn/hsfg/content.jspx?cid=5FF7C5BF513041BEE0630B4F0AC65B5F)不涉及本法。
+
+[模型](../CnLaw/Semantics/Constitutional/EthnicUnity/CommunityServices.lean)与[登记](../data/semantic_coverage/ethnic-unity-community-services.json)只覆盖下列分句。模块与命名空间均为 `CnLaw.Semantics.Constitutional.EthnicUnity.CommunityServices`。沿用本法第 65 条的[版本登记](../CnLaw/Semantics/Constitutional/EthnicUnity/Editions.lean)。
+
+| 条款 | 核验事项 | 条件与边界 | 定理 |
+| --- | --- | --- | --- |
+| 22 | 县级以上政府统筹 | 经济社会发展规划和公共资源配置均须纳入同一统筹安排。中央人民政府若被填入地方层级，履行情况未决。 | `coordination_iff`、`authority_boundary` |
+| 23(3) | 地方政府组织社区参与 | 社区建设、治理、活动各要核实组织和引导。地方政府身份已知时，即使低于县级或层级待查，也能核这一款。 | `participation_iff`、`local_boundary` |
+| 24 | 跨区域人口流动 | 已跨区域且至少一端确属民族地区，即满足地域条件。起点确定为其他地区而终点待查时，地域条件未决。加强平台共建与信息共享缺一不可。 | `area_iff`、`mobility_iff`、`unknown_destination` |
+| 24–25 | 同一行程的资料冲突 | 按同一时点和划分，记录为未跨区域却把两端分别认作民族地区和其他地区，地域判断未决。即使已确认公民就业也不能据此确认保障义务。 | `inconsistent_area` |
+| 25 | 就业创业公民权益 | 另核公民身份，就业、创业任一即可。两者均否时，仍可能满足第 24 条两项措施。分别输出保障对象和该政府的义务是否成立。 | `protection_iff`、`mobility_without_work` |
+| 26(3) | 学校及其他教育机构 | 须兼顾学校和学生特点，并促进共同学习、共同生活、共同成长进步。考察的是措施，不要求学生已达到特定结果。 | `school_iff` |
+| 50(1) | 工作安排与经费 | 国民经济和社会发展规划、年度计划都要纳入两项工作。两份文件齐备时，相关经费未列入预算则不满足，是否列入待查则未决。 | `provision_iff`、`budget_independent`、`missing_level` |
+
+第 22、24、25、50 条的“县级以上”按通常文义含县级。模型将中央人民政府计入，地方政府按实核层级判断。主体不符、身份未明或层级条件未确认时，不认定已履行或未履行。第 25 条仍单独返回对象判断。核实某一必要条件不成立即可否定合取，事实待查本身不等于否定。
+
+“民族地区”由外部按同一口径认定，不能用个人民族身份代替。第 22 条只查统筹，第 23 条只查共同参与，第 24 条不评价便利化成效，第 25 条不涉及培训及职业服务，第 26 条不涉及招生和教师交流，第 50 条不涉及财政部门监督。上述判断不推导处罚。第 31、54、57–64 条见[责任与救济专题](mapping/constitutional/ethnic-unity-liability.md)。
+
+---
+
 ## 《民族团结进步促进法》法律责任、网络管理义务、监督救济与地方立法权限
 
 [模型](../CnLaw/Semantics/Constitutional/EthnicUnity/LiabilityAndRemedies.lean)依据《中华人民共和国民族团结进步促进法》（2026 年 3 月 12 日第十四届全国人民代表大会第四次会议通过，中华人民共和国主席令第七十一号公布，自 2026 年 7 月 1 日起施行；全国目录 `cn_02_055`）建模。[登记分片](../data/semantic_coverage/ethnic-unity-liability.json)收录第 31、54、57–64 条共 10 条的公开定理。第 65 条规定的施行日已载入[版本登记](../CnLaw/Semantics/Constitutional/EthnicUnity/Editions.lean)，可据此查询指定日期的有效文本，本专题不重复登记。
@@ -6395,6 +6417,49 @@ A100000 第27行（A107030 已核实的当年抵扣额）须不超过第24行减
 ### 还要核对什么
 
 第 12 条限全国人大及其常委会授权国务院先制定行政法规的事项条件，实际需要、决定及行权另查。第 13 条只查上限和报告时间，另定期限、报告内容和续权另查。第 81、82 条只查设区的市人大及其常委会的事项和先行条件，启动、不抵触、批准及其他路径另查。第 104 条限所列规范。第 105 条输出条件和对应机关，仅条件成立才进入该路径。第 103 条同一机关适用原则沿用已有研究。地方性法规、规章之间同一机关的新一般与旧特别不一致由制定机关裁决，见第 106 条第 1 款第 1 项，未重复登记。
+
+---
+
+## 《中华人民共和国立法法》全法核心程序、权限位阶与备案审查建模
+
+[《中华人民共和国立法法》全文](https://hubca.miit.gov.cn/zwgk/zcwj/flfg/art/2023/art_617433c825534c34a1104d67a6254ba2.html)（`cn_02_035`）于 2023-03-13 经第十四届全国人民代表大会第一次会议第二次修正，自 2023-03-15 施行，全文共 6 章 120 条。所引原文逐字核对自仓库固定语料 `corpus/legislation_law.md`（与固定镜像 `lexifina/china-law@8cfb75cf/法律/立法法` 一致）。
+
+本专题在既有权限与适用冲突模型（`CnLaw.Semantics.Constitutional.Legislation.CompetenceReview` 与 `Conflict`，已登记第 11 至 13、81、82、104 至 106 条）的基础上，于独立目录 `CnLaw/Semantics/Constitutional/LegislationLaw/` 下按章分设九个纯内核模块，补齐其余全部 112 条尚未登记条款并扩展第 81 条报批审查期限模型，使本法在仓库语义覆盖中达到 120/120 条全覆盖。所有自然月/年期限均采用公历精确日期引擎 `CnLaw.Kernel.TimePeriod`，表决过半数门槛复用 `CnLaw.VotingThreshold.strictHalf`，未查明事实统一保留三态未决值 `FactStatus.undetermined`。
+
+### 一、模块结构与条款覆盖总览
+
+| 模块（`CnLaw.Semantics.Constitutional.LegislationLaw.*`） | 覆盖条款 | 核心建模内容 | 代表公开定理 |
+| --- | --- | --- | --- |
+| `GeneralAndAuthority` | 第 1 至 10、14 至 16 条 | 总则适用两层级、立法原则与规范质量要件、全国人大与常委会立法分工、闭会期间部分补充修改边界、授权立法终止、禁止转授及改革试点暂时调整或停止适用 | `art2_rules_use_relevant_provisions_tier`、`art10_npcsc_recess_amendment_iff`、`art15_subdelegation_invalidates_exercise`、`art16_followup_tracks_maturity` |
+| `NpcProcedure` | 第 17 至 28 条 | 主席团及七类中央机关提案、代表团或 30 名以上代表联名门槛、提前 1 个公历月分发草案、专门委员会及宪法和法律委员会统一审议、撤回、重大问题授权、全体代表严格过半数通过及主席令公布 | `art18_thirty_deputy_threshold`、`art20_one_month_cutoff_boundary`、`art27_strict_majority_boundary`、`art27_exact_half_fails` |
+| `StandingCommitteeProcedure` | 第 29 至 47 条 | 委员长会议及六类中央机关提案、10 名以上组成人员联名与不列入说明义务、提前 7 日分发与代表列席、三审常态与两审/一审例外、未采纳意见反馈、论证听证与 30 日公开征求意见、单独表决、搁置满 2 个公历年终止或延期及打包表决 | `art30_ten_member_threshold_and_non_inclusion_duty`、`art33_single_reading_requires_narrow_consensus_or_emergency`、`art40_thirty_day_comment_boundary`、`art44_strict_majority_and_deferral`、`art45_before_two_years_not_terminable` |
+| `InterpretationAndWork` | 第 48 至 59 条 | 全国人大常委会专属法律解释权与两类法定事由、六类中央机关与省级人大常委会权限不对称、过半数公告及同等效力、法典编纂与立法规划、修法对照本及列入议程前无条件撤回 | `art48_exclusive_to_npcsc_and_requires_ground`、`art49_provincial_npcsc_cannot_submit_related_bill`、`art52_interp_strict_majority_boundary`、`art58_amendment_requires_comparison_text`、`art59_unconditional_before_agenda_blocked_after` |
+| `SupportingAndTechnical` | 第 60 至 71 条 | 未获全国人大通过法律案专属重提规则、明示施行日期、主席令三要素与常委会公报标准文本、单独废止主席令例外、编章节条款项目体例与题注、配套规定 1 个公历年期限及逾期说明义务、立法后评估与询问答复备案 | `art60_npc_rejected_bill_must_return_to_npc`、`art62_only_npcsc_gazette_is_standard_text`、`art65_numbering_styles_exact`、`art66_overdue_without_explanation_fails` |
+| `AdministrativeRegulations` | 第 72 至 79 条 | 国务院执行性/职权性/授权性三类事项及成熟提请立法义务、年度计划与常委会衔接、重要草案起草分工与不公布不免除广泛征求意见、法制机构审查、国防行政法规联合令、国务院公报标准文本及改革试点调整 | `art72_delegated_mature_requires_law_request`、`art74_no_publication_exception_preserves_consultation`、`art77_joint_order_restricted_to_defense`、`art78_only_state_council_gazette_standard` |
+| `LocalLegislation` | 第 80 至 81、83 至 90 条 | 省级地方性法规不抵触边界、设区的市报批 4 个公历月批准期限与抵触分支无期限反例、区域协同立法、经济特区/浦东新区/海南自贸港三类独立授权来源、自治/单行条例分级批准与变通三道红线、特别重大事项大会通过保留及地方公报标准文本 | `art81_conflict_branch_has_no_statutory_deadline`、`art84_distinct_authorization_bases`、`art85_three_adaptation_red_lines`、`art88_approval_required_before_municipal_or_autonomous_announcement` |
+| `RulesAndSpecialNorms` | 第 91 至 97、117 至 120 条 | 部门规章六类主体与无依据双项禁令、跨两部门以上禁止单方制定、地方政府先行规章实施满 2 个公历年提请立法义务、第 91 条非部委主体与第 95 条会议形式双读法错配反例、军事法规规章内部实施、监察法规无明文备案期限、两高司法解释 30 日备案及第 120 条原施行日与 2023 版生效边界 | `art91_no_basis_blocks_rights_reduction_and_power_expansion`、`art92_two_or_more_departments_forbids_unilateral`、`art93_provisional_two_year_triggers_local_legislation`、`art91_art95_non_ministry_meeting_mismatch`、`art119_thirty_day_filing_and_local_court_bar`、`art120_2023_amendment_effective_boundary` |
+| `ApplicationAndReview` | 第 98 至 103、107 至 116 条 | 宪法最高效力与中央/地方位阶偏序、变通地域优先、同等效力与同机关适用、改变撤销五项事由与七项权限矩阵、公布后 30 日备案与变通说明、审查要求与审查建议分流、两个公历月反馈期限及三项第五章核心冲突反例 | `art99_central_hierarchy_strict_asymmetric`、`art103_new_general_vs_old_special_unresolved`、`art108_art112_autonomous_region_revocation_deadlock`、`art110_art113_request_feedback_gap`、`art118_supervision_regulation_filing_and_review_gap` |
+
+### 二、已用纯内核证明的五项待法学复核规范冲突与程序缺口
+
+所有证明均严格忠实于法定原文（不擅自增补原文之外的兜底条款），并在下表中如实标注配套规范背景，最终定性（立法技术瑕疵、待补解释空白或立法有意留白）留交法学专家独立复核：
+
+1. **第 108 条第 1 项与第 112 条第 3 款：全国人大常委会批准的自治区自治/单行条例撤销程序死锁**（`art108_art112_autonomous_region_revocation_deadlock`）
+   - 经全国人大常委会批准的自治区自治条例和单行条例落入第 110 条第 1 款审查要求范围；审查认为违背宪法和第 85 条第 2 款且制定机关不予修改废止时，第 112 条第 3 款不区分批准机关，一律要求向委员长会议提出撤销议案并由委员长会议决定提请全国人大常委会审议决定。但第 108 条第 1 至 2 项将撤销“全国人大常委会批准的自治条例和单行条例”的权力排他性赋予全国人民代表大会，否定常委会自身撤销权，且第 112 条未设移送全国人大的程序出口。
+2. **第 81 条第 1 款：设区的市地方性法规报批审查的抵触分支缺乏不批准决定期限**（`art81_conflict_branch_has_no_statutory_deadline`）
+   - 省、自治区人大常委会审查设区的市报请批准的地方性法规时，“认为不抵触”分支具有明确的四个公历月批准期限（以 `Ymd.addMonthsClamped? 4` 精确刻画，如 `2024-10-31` 报批对应 `2025-02-28`），而“认为相抵触”分支在原文中无不批准决定的法定终结期限（第 81 条第 2 款同省政府规章抵触情形亦仅要求“作出处理决定”而无期限），可能造成报批程序无期限悬置。实务上部分地方立法条例对此设有配套期限，尚待法学复核确认。
+3. **第 91 条第 1 款与第 95 条第 1 款：非部委部门规章制定主体的法定决定会议形式错配**（`art91_art95_non_ministry_meeting_mismatch`）
+   - 第 91 条第 1 款授权中国人民银行、审计署、具有行政管理职能的直属机构及法律规定的机构制定部门规章，但第 95 条第 1 款字面仅规定“经部务会议或者委员会会议决定”。本模型并列刻画严格文义读法（四类非部委主体无明文对应会议形式）与结合第 94 条国务院《规章制定程序条例》的体系读法，证出两读法在四类主体上的确切分歧。
+4. **第 110 条第 1 至 2 款与第 113 条：正式审查要求提出机关未列入第 113 条法定反馈名单**（`art110_art113_request_feedback_gap`）
+   - 第 110 条严格区分六类中央及省级机关的“审查要求”（第 1 款）与其他主体及公民的“审查建议”（第 2 款），而第 113 条规定的审查情况反馈对象精确对应第 2 款“提出审查建议”的四类主体，字面遗漏第 1 款审查要求机关（与第 115 条并列写明“审查要求或者审查建议”形成对照）。实务中“按照规定要求”可衔接 2023 年全国人大常委会关于完善和加强备案审查制度的决定补充反馈程序，本定理如实呈现立法法本法文本层面的不对称。
+5. **第 107 至 112 条与第 118 条：监察法规在本法文本内缺少备案日数上限及明文审查撤销路径**（`art118_supervision_regulation_filing_and_review_gap`）
+   - 第 118 条仅规定国家监察委员会制定的监察法规“报全国人民代表大会常务委员会备案”，既无第 109 条或第 119 条第 2 款的 30 日备案期限，亦未列入第 108 条撤销权限及第 110、112 条审查要求与撤销程序明列对象，仅在第 111 条第 1 款全国人大侧主动审查留有开放“等”字钩子。2019 年全国人大常委会关于授予国家监察委员会制定监察法规职权的决定已另行赋予常委会撤销权，故本定理严格限定为《立法法》本法文本内的结构衔接缺口，交由法学专家结合配套授权决定定性。
+
+### 三、版本与模型边界说明
+
+- **版别复用**：全部九个模块统一复用 `CnLaw.Semantics.Constitutional.Legislation.Editions.legislationFamily`，不重复声明版本家族或手写施行日常量；第 120 条如实记录 2023 年修正文本保留“自 2000 年 7 月 1 日起施行”原制定条文与 2023-03-15 修正决定生效日的并存边界。
+- **公历期限约定**：第 20 条（1 个月前）、第 45 条（满两年）、第 66 条（一年内）、第 81 条（四个月内）、第 93 条第 5 款（满两年）、第 112 条第 1 款（两个月内）均采用 `CnLaw.Kernel.TimePeriod` 公历月/年运算（无对应日取月末，不作节假日顺延）；第 31 条（七日前）、第 40 条（三十日）、第 109 条（三十日内）、第 119 条第 2 款（三十日内）严格按法定日数计算。
+- **既有模块隔离**：未改动原有 `CnLaw/Semantics/Constitutional/Legislation/` 下任何历史文件及 `data/semantic_coverage/legislation-competence-review.json`。
 
 ---
 
@@ -19743,6 +19808,22 @@ JG4-S1未在该批六个配套典型案例中找到直接对应的反向案例�
 
 ---
 
+## 非上市股份公司为减资收购本公司股份时的证据核对
+
+[模型](../CnLaw/Semantics/CivilCommercial/Company/ReductionRepurchase.lean) · [《公司法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_067c072db6ef4679a2e0180996be4cf8.html)（`cn_03_007`，2023-12-29 修订公布，2024-07-01 起施行）· [对应原文](../corpus/company_law.md)。
+
+给定同一非上市股份公司、同一普通非同比减资、同一债权人的证据。先按事实时点核适用版本。即使合同中约定回购，也须另核是否确为减资收购。下表只检验列明的证据，`documented = false` 包括范围外、缺证和反证，不能据此认定违法或驳回请求。原始事实、计票结果与期限状态分别可查。
+
+| 场景 | 原文 | 核验 | 证明与反例 |
+|---|---|---|---|
+| S1 减资表决 | 第116条第3款、第146条两款 | `votes` 复用 `capitalReductionVotes`，按实际票权逐会计算。核明可能受影响的类别及章程要求，清单未知不可填空。零出席未达门槛，重复编号、缺票或票数矛盾待核。 | `unknown_roster`、`incomplete_ballot`、`each_meeting`。总票权120、出席90、赞成60恰达，类别2/3改为1/3即不足。 |
+| S2 通知与公告 | 第224条第2款 | `times` 复用 `CreditorNotice`。已核行为不早于决议、通知对象与公告方式。无特殊计时规则，决议日为第0日，逐项核顺延和截止时刻。 | `clocks_required`。无顺延、未过截止时刻，第10日通知、第30日公告及时，任一晚一日不通过。末日时刻不明与无记录分列。 |
+| S3 收购与非同比依据 | 第162条第1款第1项、第2款及第224条第3款 | `documented` 另核股东会批准收购，以及法律或章程允许偏离比例的依据。不由减资票数推定收购获批，不推断会议次数。 | `documented_iff`、`separate_approvals`、`controls`。任一缺证或否定，即使 S1、S2 达标也不通过。 |
+
+通常计日见[《民法典》](https://www.court.gov.cn/zixun/xiangqing/233181.html)（2020-05-28 公布，2021-01-01 起施行）第201、203、204条。《公司法》第225条弥亏减资、其他收购目的另核。未判定对赌条款效力、付款期限与抗辩、会议程序效力、全体债权人保护、财产清单、资产负债表、登记及收购后注销。证据核对通过不能证明减资完成或可强制履行。
+
+---
+
 ## 重整期间谁行使财产管理和营业经营职权？
 
 [《中华人民共和国企业破产法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_d60b9e67b65240e4a739143cca5b57a6.html)（2006 年 8 月 27 日通过，2007 年 6 月 1 日起施行）第 72 至 74 条对应 `corpus/enterprise_bankruptcy_law.md` 和 `CnLaw.Semantics.ReorganizationManagement`。`provisions_live` 核对四处款位。以法院裁定债务人重整之日起至重整程序终止为重整期间，期间外 `allocate` 返回 `none`（`outside_iff`）。
@@ -22827,6 +22908,30 @@ https://www.court.gov.cn/zixun/xiangqing/419382.html
 
 ---
 
+## 急救、转诊、知情同意与办医条件
+
+[《中华人民共和国基本医疗卫生与健康促进法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_284ca04787a946ecbb4161718dfd04f2.html) · cn_04_071 · 通过 2019-12-28 · 施行 2020-06-01 · [全国人大现行有效法律目录第 15 页](https://www.npc.gov.cn/c2/c30834/202603/P020260316580245162685.pdf#page=15)
+
+模块 `CnLaw.Semantics.Administrative.BasicHealthcare.CareAccess` · 命名空间 `CnLaw.Semantics.BasicHealthcare.CareAccess`
+
+| 条款 | 条件和边界 | 定理 |
+| --- | --- | --- |
+| 27(3) | 急救中心（站）以未付费为由拒绝或拖延为急危重症患者急救，任一即触及禁令。单有欠费不能证明事由。 | `emergency_iff`, `emergency_unresolved` |
+| 30(1) | 基本医疗服务中的非急诊患者属于基层首诊引导对象。不能据此强制首诊或拒诊。 | `guidance_iff` |
+| 35(1) | 基层接收医院转来的患者。向医院转出看是否超出基层服务能力。非急诊首诊引导与超能力转出可以同时成立。只核服务对象，转诊审核另查。 | `guidance_and_referral`, `referral_scope` |
+| 32(2) | 需要手术、特殊检查、特殊治疗之一，且无另法改变程序时，医疗卫生人员不能或不宜向患者说明，任一成立即转向近亲属。两者均排除才选患者。 | `kin_iff`, `patient_iff`, `defer_to_other_law` |
+| 32(2) | 患者路径核及时说明、医疗风险、替代方案、其他必要内容和本人同意。替代路径核向近亲属说明并取得其同意。未选定路径，或同时记录不能向患者说明和已及时说明、已说明风险或已说明替代方案之一，履行结果未决。 | `patient_requirements`, `kin_requirements`, `no_selected_route` |
+| 38(1) | 名称、组织机构和场所，业务所需资源和人员，规章制度，独立承担民事责任能力及其他法定条件均须满足。五项齐备，依法须审批却仅备案，仍不满足。手续路径待核时保留五项结果。 | `opening_iff`, `procedure_pending` |
+| 41(3) | 社会办非营利医疗卫生机构与政府办机构按规定比较税收、财政补助、用地、用水、用电、用气、用热。任一待遇有别即可检出差异。七项均相同，其他政策有差异但适用依据待查时，结果未决。 | `disparity_iff`, `unlisted_pending` |
+
+每次只核同次诊疗或同一机构。事实区分成立、否定和未核定。主体不符或未核定时，对该主体的评价未决。另法改变同意程序或适用情况待查时，两条路径均留待另核。急诊标签不能代替[《民法典》第 1220 条](https://wjw.hubei.gov.cn/bmdt/ztzl/flzl/xfyf/twjd/202605/t20260522_5941865.shtml)关于紧急情形、无法取得意见和批准的判断。模型不裁定能否立即实施医疗措施。
+
+第 38 条第 1 款逐项按整项核定，适用何种手续按国家规定外部核实，路径证据冲突按未定输入。结果不代表取得执业许可。第 4 项末尾，官方文本为全角分号 `；`，仓库镜像为半角分号 `;`，引文采用官方文本。
+
+第 41 条只比较政策待遇，不核给付金额。第 39 条医疗科室出租、承包和非营利机构收益分配禁令，第 40 条政府办机构合作禁令及第 99、100 条已有成果，本专题不重复登记。
+
+---
+
 ## 基本医疗卫生与健康促进法 · 医疗卫生机构经营禁令与罚款
 
 [《中华人民共和国基本医疗卫生与健康促进法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_284ca04787a946ecbb4161718dfd04f2.html)（2019-12-28 通过，2020-06-01 施行）。市场监管总局正文与 `lexifina/china-law@8cfb75cf` 第39条第4款、第40条第3款、第99条第2款和第100条文字及标点一致。模块 `CnLaw.Semantics.Administrative.BasicHealthcare.InstitutionFines`，定理前缀 `CnLaw.Semantics.BasicHealthcare`。
@@ -23548,6 +23653,32 @@ https://www.court.gov.cn/zixun/xiangqing/419382.html
 [《药品网络销售监督管理办法》](https://www.samr.gov.cn/cms_files/filemanager/samr/www/samrnew/samrgkml/nsjg/fgs/202209/W020220901560054930904.pdf#page=3)第 9 条对向个人网售处方药规定处方来源和实名要求。仅凭处方属性无法推出第 61 条禁售，未触及该款也不能推出可以网售。[《药品管理法实施条例》](https://www.mee.gov.cn/zcwj/gwywj/202601/t20260128_1142757.shtml)（2026-05-15 施行）第 46、59 条另涉高风险药品网络零售限制及制剂调剂审批，本模块未判断这些条件。
 
 增加赔偿仅列两种请求数额，不累加、不自动择高，不含损失赔偿。同一行为人、同一药品按同一认知时点核对，身份和明知由外部认定。请求条件未证实时两路均不报价。[最高人民法院食品药品惩罚性赔偿司法解释](https://www.court.gov.cn/zixun/xiangqing/440841.html)第 3、9–11 条涉及代购、请求权选择、生活消费及抗辩，个案适用另查。上述边界不作立法缺陷认定。
+
+---
+
+## 从监测设施保护到灾后重建，谁在什么条件下负责
+
+[《中华人民共和国防震减灾法》](https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/201606/t20160602_780690.html)（全国目录 `cn_04_033`）于 2008-12-27 修订，2009-05-01 施行，见[全国人大现行有效法律目录](https://www.npc.gov.cn/c2/c30834/202603/P020260316580245162685.pdf#page=12)。本法引句逐字对照北京市政府全文与仓库固定镜像，所引片段一致。模块 `CnLaw.Semantics.Administrative.EarthquakeEmergency.Response`。
+
+| 条款 | 判断与边界 | 证明 |
+| --- | --- | --- |
+| 24(1) | 新建、扩建、改建均须保护监测设施和观测环境。国家重点工程确实无法避免危害时，能增建就按法定部门或机构要求增建抗干扰设施，不能增建才须新建监测设施。 | `avoidance_iff`、`unknown_project`、`remedy_routes` |
+| 48 | 有关省级政府在预报意见发布后可根据预报震情宣布有关区域进入临震应急期。主体或地域未匹配时未决。 | `declaration_iff` |
+| 49(1–2) | 一般、较大由发生地市县政府组织有关部门启动预案，重大由发生地省级政府组织，特别重大由国务院组织。等级未核或记录矛盾时不指定主体。 | `activation_routes` |
+| 51(1) | 特别重大时，国务院抗震救灾指挥机构在灾区成立现场指挥机构。工作组另看需要。 | `command_and_activation` |
+| 59 / 60(1) | 安置需要和安全前提分别取证。选址须交通便利、方便恢复生产生活，同时避开活动断层和可能发生严重次生灾害的区域。选址合格不能补足安全证据。 | `safe_placement_iff`、`safety_independent`、`fault_veto` |
+| 61(2) | 到期未转永久用地，须复垦后交还原土地使用者。分别核对到期、转换、交还对象和先后次序。 | `handback_order` |
+| 66(1) | 特别重大由国务院经济综合宏观调控部门会同国务院有关部门与灾区省级政府共同组织编制规划，报国务院批准后组织实施。其余三级由灾区省级政府按实际需要组织编制。 | `planning_routes`、`unknown_grade` |
+
+只核表内问题。第 24 条的国家重点工程资格、危害确实无法避免和增建可行性分别取证。仅一类对象受影响时能否认定法定危害确实无法避免，须另核。尚未增建不能证明无法增建。第 49 条的灾害等级按国务院规定外部核定，不以预案响应级别代替。第 66 条的批准前提不证明规划已编制或实施。事实未核或同一事实证据相互矛盾时记未定。否定只针对所查条件。
+
+### 发布临震预报与宣布进入应急期
+
+本法第 29 条第 2 款由国务院发布全国长期和中期预报意见，省级政府依规定程序发布本行政区域内的预报意见。已有[发布权限审计与工程专题](mapping/administrative/earthquake-mitigation.md)另行登记第 29、35、85、87、92 条。这里从第 48 条的发布后阶段回查配套程序，不重证原审计。
+
+[《地震预报管理条例》](https://xzfg.moj.gov.cn/front/law/detail?LawID=513)（1998-12-17 施行）第 15 条允许当地市、县政府在本地区已发布短期预报、发现明显临震异常且情况紧急时发布 48 小时之内的临震预报，并须同时报告省级政府及其地震工作机构和国务院地震工作主管部门。模型只查发布条件，报告履行另核。按“之内”包含本数，以精确整秒计算，172799、172800 秒在限内，172801 秒超限。零时长、无法精确表示或缺证时，时间条件未定。见 `emergency_iff`、`window_edges`。
+
+**待法学复核**。第 15 条没有明文排除北京。第 23 条规定北京短期和临震预报经两级地震工作机构组织会商、国务院地震工作主管部门组织评审后报国务院批准，由北京市政府发布。若假设当地市县政府身份成立，紧急路径能否并用？`outside_beijing` 证明北京以外两种读法的共同条件，`beijing_difference` 在北京假设场景下给出 48 小时分歧。两种候选均未采定，不推定北京现实存在相应市县主体，也不据此认定立法缺陷。配套条例证明不计入本法新增条号。
 
 ---
 
@@ -27761,6 +27892,33 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 
 ---
 
+## 政府采购方式的事由对照
+
+同一项目确实来不及招标，两份模型为什么可能给出不同结果？[MethodGrounds](../CnLaw/Semantics/Economic/GovernmentProcurement/MethodGrounds.lean#L55) 直接采用传入的紧急事由。[Route](../CnLaw/Semantics/Economic/GovernmentProcurement/Route/Choice.lean#L110) 还核对紧迫情况能否预见、是否因采购人拖延所致。把单纯的时限事实和审查后的事由分开，即可核对两种输入下的结果。
+
+依据[《政府采购法》](https://www.sac.gov.cn/xxgk/flfg/art/2015/art_554940d0594a40a6a877dfebf36f9f44.html)（2014 年 8 月 31 日修正，`cn_05_032`）第 29 至 32 条和[《实施条例》](https://www.mof.gov.cn/zhengwuxinxi/zhengcefabu/201502/t20150227_1195516.htm)（国务院令第 658 号，2015 年 3 月 1 日施行）第 26、27 条。限同一货物或服务项目。这里只核对普通采购事由，工程、公开招标门槛、批准及程序另核。
+
+### 如何核对
+
+[对照模块](../CnLaw/Semantics/Economic/GovernmentProcurement/MethodAgreement.lean)用 `FactStatus.ofBool` 将已查明的布尔事实转成“成立”或“否定”，比较完整返回值。未决事实不能直接当作否定。所有定理位于 `RuleGauge.MethodAgreement`，见[登记分片](../data/semantic_coverage/procurement-method-agreement.json)。
+
+| 条款 | 事实及适用边界 | 证明 |
+| --- | --- | --- |
+| 第 29 条 | 邀请招标。项目特殊性与由此引起的供应范围限制共同对应 `specialLimited`。公开招标费用占比过大是独立路径。 | [`invitation_agrees`](../CnLaw/Semantics/Economic/GovernmentProcurement/MethodAgreement.lean#L35) |
+| 第 30 条、条例第 26 条 | 竞争性谈判。逐项传递招标失败和需求不确定的事实。总价无法预估的原因须事先核定。对紧急路径先核对条例条件，两种判断一致。 | [`negotiation_agrees`](../CnLaw/Semantics/Economic/GovernmentProcurement/MethodAgreement.lean#L56) |
+| 第 30 条第三项 | 若把时间不足直接当作紧急事由，何时会改变整项判断？见下方四项事实对照。 | [`urgency_gap_iff`](../CnLaw/Semantics/Economic/GovernmentProcurement/MethodAgreement.lean#L65)、[`delay_pair`](../CnLaw/Semantics/Economic/GovernmentProcurement/MethodAgreement.lean#L75) |
+| 第 31 条第三项 | 单一来源添购。既往添购和本次金额按分累计，上限为原合同采购金额的 10%。零额可能满足上限，仍须排除本次没有添购的情形。 | [`top_up_agrees`](../CnLaw/Semantics/Economic/GovernmentProcurement/MethodAgreement.lean#L86)、[`zero_increment`](../CnLaw/Semantics/Economic/GovernmentProcurement/MethodAgreement.lean#L110) |
+| 第 31 条、条例第 27 条 | 唯一来源按 `Route.Grounds.uniqueSource` 核定，涉及不可替代技术或特殊公共服务要求与供应唯一性的因果联系。紧急情况下不能向其他供应商采购的原因另核。添购路径关闭时仍检查前两项。 | [`sole_source_agrees`](../CnLaw/Semantics/Economic/GovernmentProcurement/MethodAgreement.lean#L99) |
+| 第 31 条第三项 | 恰好达到上限时，继续向原供应商采购的必要性若未查明，保留待定。超出一分即足以否定添购项。 | [`pending_at_cap`](../CnLaw/Semantics/Economic/GovernmentProcurement/MethodAgreement.lean#L118) |
+| 第 32 条 | 询价。规格和标准均统一才对应 `uniform`。还须核实现货及价格条件。同样的输入若改为服务，两边都拒绝询价。 | [`inquiry_agrees`](../CnLaw/Semantics/Economic/GovernmentProcurement/MethodAgreement.lean#L132) |
+
+### 可独立复算的边界
+
+- **时间不足。** 分别切换时间不足、不可预见、采购人拖延、已招标但无人投标四项事实，其余事由均排除。16 种组合中，直接传入时限事实只在一种组合下改变结果。此时招标来不及，情况可预见且由采购人拖延所致，也没有其他成立的事由。只去掉拖延这一原因，两个判断均成立。若已有无人投标这一独立事由，即使紧急路径不成立，谈判事由仍成立。
+- **累计添购。** 原合同 10,000 分，已添购 900 分，项目一致性要求已证实。再添购 100 分恰好达到上限，是否必须向原供应商添购决定该项能否成立。若再添购 101 分，累计超限一分。这个上限只约束第三项，不能用它否定全部单一来源事由。
+
+---
+
 ## 政府采购四种采购方式的法定事由与累计添购上限
 
 [《中华人民共和国政府采购法》](https://www.sac.gov.cn/xxgk/flfg/art/2015/art_554940d0594a40a6a877dfebf36f9f44.html)（2014-08-31 修正，`cn_05_032`）。模块及命名空间 `CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds`。
@@ -28745,6 +28903,31 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 按同一学生、学段和招生事项核验。第21条以正在接受教育者为前提，只核资助路径，不推定实际寄宿或补助金额。第25条第2款末句按前述两组学校共同的拒收救济读取，未把请求权等同于已经请求。对合格考生，即使尚未核实拒收是否因残疾所致，也可独立核对应招未招。第63条另需查明违反本法的拒不接收，不能从一次未录取直接推定。附加条件未限制就学且无拒收时，不命中这两项。
 
 另核[残疾人教育条例](https://www.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyxzfg/202109/t20210922_565679.html)（2017-05-01施行）第17、21条。教育能力、适应性、特别支持和具体安置分别核定，不能把单校拒绝当作能力不足。与学校就入学、转学安排发生争议时的县级教育行政部门处理、评估及决定另查。合成例未作独立 Norm 对照。
+
+---
+
+## 残疾人的就业与公共参与保障
+
+[《中华人民共和国残疾人保障法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_e9c44b3164b84489b5c315e27753dc24.html) · cn_06_004 · 2018 年修正版自 2018-10-26 施行 · 核对日 2026-12-17
+
+[全国人大现行有效法律目录](https://www.npc.gov.cn/c2/c30834/202603/P020260316580245162685.pdf#page=23)列明 2018 年修正。[修改决定](https://swj.beijing.gov.cn/swdt/tzgg/201912/t20191218_1276859.html)自公布之日起施行。第68条保留的是此前修订文本的施行日 2008-07-01。所引官方原文与固定镜像一致。
+
+模块与命名空间 `CnLaw.Semantics.Social.DisabilitySafeguards.Participation`
+
+| 条款 | 前提、结论与边界 | 定理 |
+| --- | --- | --- |
+| 2.1–2 | 同一项活动仅部分丧失能力也可满足能力要件。全部与仅部分同时确证时未定。符合定义后逐类查证，多重残疾、其他残疾均需依据，视力残疾不能直接推出盲人身份。 | `category_evidence`, `partial_loss`, `capacity_alternatives` |
+| 32 | 分查举办背景、福利性单位类别及实际集中安排。盲人按摩机构在列，实际安置未知时不能确认集中就业。 | `massage_not_automatic`, `unknown_unit` |
+| 33.2 | 限列明主体。实际比例不足时转按国家有关规定履行，超过时受鼓励。相等时两者均不触发。主体或比例缺证、规定比例为零时均未定。 | `quota_comparison`, `quota_edges`, `quota_unknown` |
+| 36.1 | 核已确认用人单位。达到含等于。集中安排可独立满足税惠对象条件，即使比例不足或未明。单凭机构名称不能替代集中安排事实。 | `tax_boundary`, `concentration_independent` |
+| 38.2 | 招用、转正、晋级等八类明列事项均须另查歧视。没有已核明列项时，另核是否在本款范围，不能凭“等”一概纳入。 | `listed_equal`, `unlisted_scope` |
+| 64 | 违反第38条第2款时，有关主管部门应责令改正。拟起诉人是否为残疾人劳动者另核。求职者身份未定时，仍可确认改正职责。 | `remedies_split`, `applicant_uncertain`, `uncertain_matter` |
+| 54.4 | 国家举办的升学、职业资格或任职考试有盲人参加时，盲文试卷、电子试卷、专门工作人员协助三者均缺才确认该项未履行。举办主体不符或不明时两项未定。 | `exam_missing_iff`, `exam_organizer`, `exam_unknown` |
+| 56 | 限已核实的残疾人参加选举。组织选举的部门负一般便利义务。盲人参加且有条件才确认盲文选票义务。部门身份不符或不明时两项未定。 | `ballot_conditions`, `ballot_limits` |
+
+第2条第3款将残疾标准交由国务院规定，模型不评残发证。第33条第3款将就业具体办法交由国务院规定。[《残疾人就业条例》第8条](https://rst.hunan.gov.cn/rst/xxgk/zcfg/xzfg/202211/t20221110_29122037.html)规定下限，具体比例由省级人民政府规定。将核定的两项比例按同一正分母精确通分，输入分子，相差 1 指一个分子单位。证据冲突或无效时按缺证输入。不判断岗位适当性，不核算保障金、税额，不处理个体经营。
+
+起诉路径不以已有改正命令为输入，个案受理另核。第56条未列大字选票作为替代方式。[《无障碍环境建设条例》第30条](https://xzfg.moj.gov.cn/front/law/detail?LawID=1859)面向视力残疾人，未重复“有条件的”限定。[《无障碍环境建设法》第48条](https://hljca.miit.gov.cn/zwgk/zcwj/flfg/art/2023/art_08620fa0fb4d49db976e2de574f50130.html)还要求提供投票便利和必要协助。第56条的单项否定结果不能据以排除其他规范的义务。本专题不主张立法缺陷。条文抽取结果与模型的独立对照、法学复核均待开展。
 
 ---
 
@@ -30429,6 +30612,29 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 2. **第28条“旅游”与第47条第2款“组织开展旅游活动”**：对未达第57条第5项“临时性利用”条件（公务、教学、科学调查、救灾、避险）的个人非组织登岛旅游，未落入第47条第2款罚款属立法有意只罚组织者（`constructiveLeave`）还是规范空白（`interpretiveGap`），留待法学复核。
 3. **第53条与第4条、第30条第2款衔接**：国务院代表国家行使无居民海岛所有权（第4条），若国务院直接审批无第30条第3款升级情形的一般可利用无居民海岛项目，是否属于第53条“超越批准权限”，模型保留 `.undetermined`，待行政法学复核。
 4. **第31条第1款“等公益事业”与配套规范**：[《无居民海岛使用金征收使用管理办法》](https://www.mof.gov.cn/gkml/caizhengwengao/2010nianwengao/wengao6/201009/t20100903_337243.htm)（财综〔2010〕44号，财政部、原国家海洋局印发）第14条第3项已将非经营性科研项目用岛归入“教学用岛”，海洋监测等其他未明列公益事业用岛须依第14条第7项由国务院财政部门、海洋主管部门认定，且依第15条所有免缴均须在收到缴款通知书之日起30日内依法书面申请并经核准（本模块仅判第31条第1款法定用途范围，不得将批准用岛直接读作已获准免缴）；[《无居民海岛开发利用审批办法》](https://www.sz.gov.cn/cn/xxgk/zfxxgj/zcfg/content/post_8965300.html)（经国务院同意、原国家海洋局印发，国海发〔2016〕25号，现由自然资源部承接）另行规范审批程序与具体判定。
+
+---
+
+## 土地管理法法律责任触发与处置分流
+
+《中华人民共和国土地管理法》 · cn_07_006 · 2019年修正、2020-01-01施行本 · 核对 2026-12-18
+
+模块 `CnLaw.Semantics.Ecology.LandManagement.PenaltyTriggers` · 命名空间 `CnLaw.Semantics.Ecology.LandManagement.PenaltyTriggers`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 74 | 买卖或者以其他形式非法转让土地，触发没收违法所得、可以并处罚款与对直接负责的主管人员和其他直接责任人员依法给予处分；违反土地利用总体规划擅自将农用地改为建设用地的，另触发限期拆除新建建筑物和其他设施、恢复土地原状，符合土地利用总体规划的，另触发没收新建建筑物和其他设施；构成犯罪另触发依法追究刑事责任。违反规划与符合规划逐项独立入参、不预设互斥。 | `article74_established`, `article74_gates`, `article74_characterization` |
+| 75 | 占用耕地建窑、建坟或者擅自在耕地上建房、挖砂、采石、采矿、取土等并破坏种植条件，或者因开发土地造成土地荒漠化、盐渍化，触发责令限期改正或者治理与可以并处罚款；构成犯罪另触发依法追究刑事责任。七类行为逐项独立入参，荒漠化与盐渍化为并列独立触发情形。 | `article75_established`, `article75_gates`, `article75_characterization` |
+| 76 | 拒不履行土地复垦义务，触发责令限期改正；逾期不改正的，另触发责令缴纳复垦费与可以处以罚款。两阶段处置逐项门控。 | `article76_established`, `article76_gates`, `article76_characterization` |
+| 77 | 未经批准或者采取欺骗手段骗取批准非法占用土地，触发责令退还土地、可以并处罚款与对非法占用土地单位的直接负责的主管人员和其他直接责任人员依法给予处分；违反规划擅自将农用地改为建设用地的另触发限期拆除并恢复原状，符合规划的另触发没收新建建筑物和其他设施；构成犯罪另触发依法追究刑事责任。超过批准的数量占用土地，多占的土地以非法占用土地论处。 | `article77Paragraph1_established`, `article77Paragraph1_gates`, `article77Paragraph1_characterization`, `article77Paragraph2_established`, `article77Paragraph2_gates`, `article77Paragraph2_characterization` |
+| 78 | 农村村民未经批准或者采取欺骗手段骗取批准，非法占用土地建住宅，触发责令退还土地与限期拆除新建房屋，主体类别明示入参。超过省、自治区、直辖市规定的标准，多占的土地以非法占用土地论处。 | `article78Paragraph1_established`, `article78Paragraph1_gates`, `article78Paragraph1_characterization`, `article78Paragraph2_established`, `article78Paragraph2_gates`, `article78Paragraph2_characterization` |
+| 79 | 非法批准、使用的土地应当收回而有关当事人拒不归还的，以非法占用土地论处；非法批准征收、使用土地对当事人造成损失的，依法应当承担赔偿责任。 | `article79Paragraph1_established`, `article79Paragraph1_gates`, `article79Paragraph1_characterization`, `article79Paragraph2_established`, `article79Paragraph2_gates`, `article79Paragraph2_characterization` |
+| 80 | 侵占、挪用被征收土地单位的征地补偿费用和其他有关费用，构成犯罪触发依法追究刑事责任，尚不构成犯罪触发依法给予处分；构成犯罪未定时两项结论均保留未定。 | `article80_established`, `article80_gates`, `article80_characterization` |
+| 81 | 依法收回国有土地使用权当事人拒不交出土地、临时使用土地期满拒不归还，或者不按照批准的用途使用国有土地任一确立，触发责令交还土地与处以罚款；三项并列情形逐项独立入参。 | `article81_established`, `article81_gates`, `article81_characterization` |
+| 82 | 擅自将农民集体所有的土地通过出让、转让使用权或者出租等方式用于非农业建设，或者违反本法规定将集体经营性建设用地通过出让、出租等方式交由单位或者个人使用任一确立，触发责令限期改正、没收违法所得与并处罚款；两项并列情形逐项独立入参。 | `article82_established`, `article82_gates`, `article82_characterization` |
+| 84 | 自然资源主管部门、农业农村主管部门的工作人员玩忽职守、滥用职权或者徇私舞弊，构成犯罪触发依法追究刑事责任，尚不构成犯罪触发依法给予处分；主体与三类行为逐项独立入参，构成犯罪未定时两项结论均保留未定。 | `article84_established`, `article84_gates`, `article84_characterization` |
+
+所引原文逐字核对仓库固定镜像逐条规范层（CnLawNational.N.Ecology.S006），全法共87条。既有登记第83条不重证，第73条镜像首句不完整、第85、86条适用与规划衔接、第87条施行不在本专题内。本法罚则多只规定可以并处罚款、处以罚款而不定幅度，本专题只核处罚触发、不虚构金额区间；并列行为、并列主体、并列处置逐项独立入参，构成犯罪等附加事实未定时只影响依赖该事实的结论，尚不构成犯罪以构成犯罪被否定为前提、未定不塌陷为否定。待法学复核：第74、77条违反规划与符合规划两路处置在规划认定未定或者竞合时的适用关系、第75条「等」字开放列举的其他破坏种植条件行为范围、第80、84条处分与刑事责任竞合时的衔接。
 
 ---
 

@@ -11,6 +11,7 @@ import CnLaw.Kernel.InterpretiveAuthority
 import CnLaw.Kernel.LawSource
 import CnLaw.Kernel.LegalModel
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Norm
 import CnLaw.Kernel.OfficeHolding
 import CnLaw.Kernel.Organization
@@ -187,6 +188,7 @@ import CnLaw.Semantics.Administrative.AdministrativePenalty.Limitation
 import CnLaw.Semantics.Administrative.AdministrativePenalty.OnSiteFine
 import CnLaw.Semantics.Administrative.Archives.Administration
 import CnLaw.Semantics.Administrative.Archives.UseAndPublication
+import CnLaw.Semantics.Administrative.BasicHealthcare.CareAccess
 import CnLaw.Semantics.Administrative.BasicHealthcare.InstitutionFines
 import CnLaw.Semantics.Administrative.BloodDonation.ClinicalSafety
 import CnLaw.Semantics.Administrative.BloodDonation.Trading
@@ -218,6 +220,7 @@ import CnLaw.Semantics.Administrative.DrugAdministration.MarketAccess
 import CnLaw.Semantics.Administrative.DrugControl.Definitions
 import CnLaw.Semantics.Administrative.DrugControl.Release
 import CnLaw.Semantics.Administrative.DrugControl.Treatment
+import CnLaw.Semantics.Administrative.EarthquakeEmergency.Response
 import CnLaw.Semantics.Administrative.EarthquakeMitigation.SeismicAssessment
 import CnLaw.Semantics.Administrative.Education.Duties
 import CnLaw.Semantics.Administrative.Education.Examinations
@@ -410,6 +413,7 @@ import CnLaw.Semantics.CivilCommercial.Company.Formation
 import CnLaw.Semantics.CivilCommercial.Company.LegalLiabilityPenalties
 import CnLaw.Semantics.CivilCommercial.Company.LiquidationCommitteeDuties
 import CnLaw.Semantics.CivilCommercial.Company.Meeting
+import CnLaw.Semantics.CivilCommercial.Company.ReductionRepurchase
 import CnLaw.Semantics.CivilCommercial.Company.ReservesWaterfall
 import CnLaw.Semantics.CivilCommercial.Company.ResolutionRemedies
 import CnLaw.Semantics.CivilCommercial.Company.ShareholderInspection
@@ -829,6 +833,7 @@ import CnLaw.Semantics.Constitutional.Election.DirectElectionProvisions
 import CnLaw.Semantics.Constitutional.Election.Procedure
 import CnLaw.Semantics.Constitutional.Election.SingleSeat
 import CnLaw.Semantics.Constitutional.EthnicRegionalAutonomy.Organs
+import CnLaw.Semantics.Constitutional.EthnicUnity.CommunityServices
 import CnLaw.Semantics.Constitutional.EthnicUnity.Editions
 import CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies
 import CnLaw.Semantics.Constitutional.ForeignRelations.TreatiesCountermeasuresSanctions
@@ -860,6 +865,15 @@ import CnLaw.Semantics.Constitutional.Legislation.RecordReview
 import CnLaw.Semantics.Constitutional.Legislation.Rules
 import CnLaw.Semantics.Constitutional.Legislation.StatutoryInterpretation
 import CnLaw.Semantics.Constitutional.Legislation.Supervision
+import CnLaw.Semantics.Constitutional.LegislationLaw.AdministrativeRegulations
+import CnLaw.Semantics.Constitutional.LegislationLaw.ApplicationAndReview
+import CnLaw.Semantics.Constitutional.LegislationLaw.GeneralAndAuthority
+import CnLaw.Semantics.Constitutional.LegislationLaw.InterpretationAndWork
+import CnLaw.Semantics.Constitutional.LegislationLaw.LocalLegislation
+import CnLaw.Semantics.Constitutional.LegislationLaw.NpcProcedure
+import CnLaw.Semantics.Constitutional.LegislationLaw.RulesAndSpecialNorms
+import CnLaw.Semantics.Constitutional.LegislationLaw.StandingCommitteeProcedure
+import CnLaw.Semantics.Constitutional.LegislationLaw.SupportingAndTechnical
 import CnLaw.Semantics.Constitutional.LocalOrganization.CommitteeTermination
 import CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans
 import CnLaw.Semantics.Constitutional.LocalOrganization.SessionThresholds
@@ -933,6 +947,7 @@ import CnLaw.Semantics.Ecology.Fisheries.Catch
 import CnLaw.Semantics.Ecology.Fisheries.Licensing
 import CnLaw.Semantics.Ecology.IslandProtection.PlanningAndWorks
 import CnLaw.Semantics.Ecology.IslandProtection.UninhabitedIslands
+import CnLaw.Semantics.Ecology.LandManagement.PenaltyTriggers
 import CnLaw.Semantics.Ecology.MarineProject.Approval
 import CnLaw.Semantics.Ecology.MineralResources.Rights
 import CnLaw.Semantics.Ecology.NationalPark.ProtectiveMeasures
@@ -1054,6 +1069,7 @@ import CnLaw.Semantics.Economic.GovernmentProcurement.Fulfil.Procedure
 import CnLaw.Semantics.Economic.GovernmentProcurement.Fulfil.SME
 import CnLaw.Semantics.Economic.GovernmentProcurement.Fulfil.Settlement
 import CnLaw.Semantics.Economic.GovernmentProcurement.LowPrice
+import CnLaw.Semantics.Economic.GovernmentProcurement.MethodAgreement
 import CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds
 import CnLaw.Semantics.Economic.GovernmentProcurement.Party
 import CnLaw.Semantics.Economic.GovernmentProcurement.Party.Actors
@@ -1372,6 +1388,7 @@ import CnLaw.Semantics.Social.Charity.FoundationSpending
 import CnLaw.Semantics.Social.Charity.Fundraising
 import CnLaw.Semantics.Social.Charity.Governance
 import CnLaw.Semantics.Social.DisabilityEducation.AdmissionAndRelief
+import CnLaw.Semantics.Social.DisabilitySafeguards.Participation
 import CnLaw.Semantics.Social.ElderCare.GuardianshipAndServices
 import CnLaw.Semantics.Social.ElderSupport.HousingAndPerformance
 import CnLaw.Semantics.Social.Employment.DisabilityEmployment
