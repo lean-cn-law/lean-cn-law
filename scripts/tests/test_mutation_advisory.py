@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -53,6 +54,25 @@ class AdvisoryTests(unittest.TestCase):
             advisory.validate(REL, data)
             self.assertIn("无有效样本", advisory.describe(data))
         self.assertIn("含超时 2", advisory.describe(data))
+
+    def test_file_selection_uses_all_candidates_before_applying_the_cap(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(engine, "ROOT", Path(tmp)):
+            path = Path(tmp) / REL
+            path.parent.mkdir(parents=True)
+            path.write_text("def old (n : Nat) : Nat := n + 1\n"
+                            "def changed (n : Nat) : Nat := n + 1\n", encoding="utf-8")
+            output = Path(tmp) / "sample.json"
+            args = ["--file", REL, "--dry-run", "--max-mutants-per-module", "1",
+                    "--json-out", str(output)]
+            with patch.object(engine, "changed_ranges", return_value=[(2, 2)]) as ranges, \
+                    redirect_stdout(io.StringIO()):
+                for flags, expected in [([], "old"), (["--prefer-base", "a" * 40], "changed")]:
+                    self.assertEqual(engine.main(args + flags), 0)
+                    result = json.loads(output.read_text(encoding="utf-8"))
+                    self.assertGreater(result["candidates_generated"], 1)
+                    chosen, = result["selected_mutants"]
+                    self.assertEqual(chosen["decl_name"], expected)
+            ranges.assert_called_once_with(Path(tmp), "a" * 40, REL)
 
     def test_survivors_and_downstream_rejections_reported_separately(self):
         def run(cmd, **kwargs):
