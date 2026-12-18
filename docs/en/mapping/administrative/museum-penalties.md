@@ -12,3 +12,5 @@
 | Same | In whole fen, confiscation plus the maximum fine stays below RMB 5,000 for positive gains through RMB 833.33. At RMB 833.34 the sum is RMB 5,000.04. | `confiscation_plus_max` |
 
 This extends the [Article 39](https://lean-cn-law.com/review.html#6d77a43c21d6) and [Article 40](https://lean-cn-law.com/review.html#34029c7cc073) leads using `museumReg_art39_art40_complete_inversion`. Even one fen of gain yields a fine of two to five fen. Neither provision specifies a fixed band for small positive gains. The comparison covers statutory ranges only. Individual discretion, relief, jurisdiction, concurrent violations and overall severity remain outside scope. The two readings warrant review under the Article 40 lead. No divergence in practice is presumed.
+
+Under Article 40, trading in both classes of objects still triggers the referral for cultural relics (`referral_iff`). With no business activity, neither sanction reading applies. For all inputs, `business_iff` characterizes each outcome and `candidate_directions` fixes the scope of each candidate and its corresponding result.

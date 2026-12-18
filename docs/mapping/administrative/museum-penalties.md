@@ -12,3 +12,5 @@
 | 同上 | 按分相加，正所得至多 833.33 元时，没收所得加最高罚款仍低于 5,000 元。833.34 元时合计 5,000.04 元。 | `confiscation_plus_max` |
 
 沿用[第三十九条线索](https://lean-cn-law.com/review.html#6d77a43c21d6)与[第四十条线索](https://lean-cn-law.com/review.html#34029c7cc073)及已有证明 `museumReg_art39_art40_complete_inversion`。例如所得 1 分，罚款即为 2 至 5 分。条文没有低所得定额档。比较限于条文幅度，不推定个案裁量、减免、管辖、竞合处理或实际处罚轻重。第四十条并列条件的读法请随第四十条线索复核，尚无实务分歧结论。
+
+第四十条的转致只看文物藏品经营。即使同时经营非文物藏品，转致仍成立（`referral_iff`）。三种经营均不存在时，两种处罚读法均不触发。`business_iff` 对任意事实分别刻画两种读法，`candidate_directions` 另证两个假设的适用范围及各自对应的结果。

@@ -216,4 +216,24 @@ example : (fine.expected 99999).2 = 499995 ∧ (fine.expected 100000).2 = 500000
     (fine.expected 100001).2 = 500005 ∧ (fine.expected 1000000).1 = 2000000 ∧
     (fine.expected 1000001).1 = 2000002 := by decide
 
+theorem referral_iff (f : BusinessFacts) :
+    referral.expected f = true ↔ f.relics = true := by rfl
+
+theorem business_iff (f : BusinessFacts) :
+    ((article40.expected f).1 = true ↔ f.nonRelics = true ∨
+      (f.other = true ∧ (f.againstPurpose = true ∨ f.harmsVisitors = true))) ∧
+    ((article40.expected f).2 = true ↔ f.nonRelics = true ∨
+      (f.other = true ∧ f.againstPurpose = true ∧ f.harmsVisitors = true)) := by
+  simp [article40, and_assoc]
+
+theorem candidate_directions (f : BusinessFacts) :
+    (readings.expected.1.applies f ↔ f.other = true) ∧
+    (readings.expected.2.applies f ↔ f.other = true) ∧
+    (readings.expected.1.holds f ↔ (article40.expected f).1 = true) ∧
+    (readings.expected.2.holds f ↔ (article40.expected f).2 = true) :=
+  ⟨Iff.rfl, Iff.rfl, Iff.rfl, Iff.rfl⟩
+
+example : referral.expected ⟨true, true, false, false, false⟩ = true ∧
+    article40.expected ⟨false, false, false, true, true⟩ = (false, false) := by decide
+
 end CnLaw.Semantics.Museum.Penalties
