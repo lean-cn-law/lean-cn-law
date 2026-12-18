@@ -287,4 +287,24 @@ example : pendingFault false road clearBars = (false, false) := rfl
 example : applyRevision ⟨true, false⟩ ⟨true, road, false, clearBars⟩ = false := rfl
 example : applyRevision ⟨true, true⟩ ⟨true, road, false, clearBars⟩ = true := rfl
 
+theorem evidence_exact (way : Bool) (a : Accident) (b : Bars) :
+    evidenceModel.expected way a b =
+      (false, way && listed2010 a && !barred2010 b) := by
+  simp [evidenceModel, pendingFault, amended_formula]
+
+theorem route_exact (p : CommutePattern) (time route : Bool) (a : Accident)
+    (nonPrimary : Bool) (b : Bars) :
+    routeModel.expected p time route a nonPrimary b =
+      fromSupportedPattern p time route a nonPrimary b := rfl
+
+theorem transition_exact (t : Timing) (c : Facts) :
+    transitionModel.expected t c = applyRevision t c := rfl
+
+example :
+    let ferry : Accident := ⟨false, false, false, true, false⟩
+    evidenceModel.expected true ferry clearBars = (false, true) ∧
+    evidenceModel.expected false ferry clearBars = (false, false) ∧
+    evidenceModel.expected true ferry { clearBars with drugUse := true } =
+      (false, false) := by decide
+
 end CnLaw.Semantics.WorkInjuryCommuteRevision
