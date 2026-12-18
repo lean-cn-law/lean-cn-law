@@ -1,0 +1,167 @@
+{
+  "02": [
+    ["02/Recovery", "02/Bounds"],
+    ["02/Coverage"],
+    ["02/Stability"],
+    ["02/Futures"]
+  ],
+  "03": [
+    ["03/Rebuttal", "03/Probe"]
+  ],
+  "04": [
+    ["04/FiniteGrounded", "04/Extremes", "04/Probe"]
+  ],
+  "05": [
+    ["04/FiniteGrounded", "05/Complete", "05/Missing", "05/Diagnostic", "05/Probe"]
+  ],
+  "06": [
+    ["04/FiniteGrounded", "05/Complete", "06/Robust", "06/Sources", "06/ModelAudit", "06/Probe"],
+    ["04/FiniteGrounded", "05/Complete", "06/Robust", "06/Sources", "06/ModelAudit", "06/Policy"],
+    ["04/FiniteGrounded", "05/Complete", "06/Robust", "06/Sources", "06/ModelAudit", "06/Visible"]
+  ],
+  "07": [
+    ["04/FiniteGrounded", "05/Complete", "06/Robust", "06/Sources", "06/ModelAudit", "07/Scope", "07/Meeting", "07/Audit", "07/Matrix", "07/Probe"],
+    ["04/FiniteGrounded", "05/Complete", "06/Robust", "06/Sources", "06/ModelAudit", "07/Scope", "07/Meeting", "07/Audit", "07/Matrix", "07/Triple", "07/Stress"]
+  ],
+  "08": [
+    ["08/Effective", "08/Sources", "08/Ballot", "08/Time", "08/Dependency", "08/Transition", "08/Continuity", "08/Debate", "08/Probe"],
+    ["08/Cross"]
+  ],
+  "09": [
+    ["09/Sources", "09/Bounds", "09/Applications", "09/Objects", "09/Intervals", "09/Checks"]
+  ],
+  "10": [
+    ["10/Cells", "10/Rule", "10/Sources", "10/Bounds", "10/Bridge", "10/Check"]
+  ],
+  "11": [
+    ["11/Priority", "11/Change", "11/Sources", "11/Law", "11/Tests"]
+  ],
+  "12": [
+    ["12/Flow", "12/Minimum", "12/Planner", "12/Sources", "12/Law12"],
+    ["12/Minimum", "12/Sources", "12/Post"]
+  ],
+  "13": [
+    ["13/Loop", "13/Bound", "13/Audit", "12/Minimum", "13/Plan", "13/Sources", "13/Law13"],
+    ["13/Loop", "13/Bound", "13/Audit", "13/Restart"],
+    ["13/Sources", "13/Trace"],
+    ["importLean", "13/Sources", "13/Inspect"]
+  ],
+  "14": [
+    ["13/Loop", "13/Bound", "13/Audit", "13/Restart", "14/Negative", "14/Join", "14/Evidence", "14/Sources", "14/Legal"],
+    ["14/Headers"],
+    ["14/Read"]
+  ],
+  "15": [
+    ["15/Obs", "15/Minimum", "15/Adaptive", "15/Sources", "15/Law15", "15/Material", "15/Bellman"],
+    ["15/Obs", "15/Minimum", "15/Adaptive", "15/Sources", "15/Law15", "15/Emit"],
+    ["15/Obs", "15/Minimum", "15/Adaptive", "15/Sources", "15/Law15", "15/Ask"]
+  ],
+  "16": [
+    ["16/Prior", "16/Semantic", "16/Limit", "16/Change", "16/Bridge"],
+    ["16/Prior", "16/Panel", "16/FeeSource", "16/FeePanel"],
+    ["16/Prior", "16/Semantic", "16/Limit", "16/Change", "16/Replay", "16/Checks"],
+    ["16/Prior", "16/Semantic", "16/Limit", "16/Bridge", "16/Progress"]
+  ],
+  "17": [
+    ["17/Ground", "17/Space", "17/Origin", "17/Audit", "17/Interval", "17/Minimal", "16/FeeSource", "17/Property", "17/Safe", "17/Certify", "16/Replay", "17/Guidance", "17/Receipt"]
+  ],
+  "18": [
+    ["18/Independent", "18/Synthesis", "18/Frontier", "16/FeeSource", "16/Replay", "18/Checks"],
+    ["18/Methods"]
+  ],
+  "19": [
+    ["19/Source", "19/Cover", "19/Focus", "19/Gift", "16/Replay", "19/Cases"],
+    ["19/Source", "19/Expand"]
+  ],
+  "20": [
+    ["20/Parser", "20/Compile", "20/Anchored", "20/Limit", "20/Tort", "19/Gift", "16/Replay", "20/Cases"],
+    ["20/Gap"],
+    ["20/Panel"],
+    ["20/Tort", "20/Post"],
+    ["20/Limit", "20/Tight"]
+  ],
+  "21": [
+    ["21/Link", "21/Score", "21/Risk", "20/Tort", "21/Safety", "16/FeeSource", "16/Replay", "21/Cases"],
+    ["20/Parser", "20/Compile", "21/Forest", "20/Tort", "16/FeeSource", "16/Replay", "21/Ground"]
+  ],
+  "22": [
+    ["22/Gift", "22/Lex", "22/Raw", "16/Replay", "22/Bridge"],
+    ["22/Demand", "22/Cost"],
+    ["22/Lex", "22/Raw", "22/Delete"],
+    ["22/Lex", "22/Demand"],
+    ["22/Lex", "22/Projection", "22/Handoff"]
+  ],
+  "23": [
+    ["23/Models", "16/FeeSource", "23/Projection", "23/Bridge"],
+    ["23/Envelope"],
+    ["23/Models", "23/Joint"],
+    ["22/Gift", "23/Models", "20/Tort", "21/Safety", "16/FeeSource", "23/Observe"],
+    ["22/Gift", "23/Models", "20/Tort", "21/Safety", "16/FeeSource", "23/Kernel", "23/Bound", "23/Box", "23/Small"],
+    ["22/Gift", "23/Models", "20/Tort", "21/Safety", "16/FeeSource", "23/Kernel", "23/Bound", "23/Box", "23/Stream"],
+    ["23/Thresholds"]
+  ],
+  "24": [
+    ["24/Join"],
+    ["23/Thresholds", "24/Trace", "24/Generator", "24/Review", "24/Edge", "24/Keys"],
+    ["24/Upstream", "23/Models", "16/FeeSource", "24/Application", "24/Observe"],
+    ["23/Thresholds", "24/Trace", "24/Generator", "24/Review", "24/Edge", "24/Rebuild"],
+    ["24/Upstream", "23/Models", "16/FeeSource", "24/Status"]
+  ],
+  "25": [
+    ["25/Rules", "25/Fix", "25/Class", "25/Transfer", "25/Generated", "24/Upstream", "24/Trace", "25/Alias"],
+    ["25/Rules", "25/Fix", "25/Class", "25/Transfer", "25/Generated", "24/Upstream", "20/Tort", "23/Models", "25/Application"],
+    ["25/Rules", "25/Fix", "25/Class", "25/Source", "25/Generated", "25/Cert"]
+  ],
+  "26": [
+    ["26/Cover", "26/Search", "26/Bounds"],
+    ["26/Cover", "26/Search", "26/Compose", "25/Rules", "25/Fix", "25/Class", "26/Bridge"],
+    ["26/Cover", "26/Search", "26/Grid"],
+    ["26/Cover", "26/Search", "24/Upstream", "20/Tort", "23/Models", "26/Adjustment", "26/Model"],
+    ["26/Cover", "26/Shadow", "24/Upstream", "26/Purpose"],
+    ["26/Cover", "26/Search", "24/Upstream", "20/Tort", "23/Models", "26/Replay"]
+  ],
+  "27": [
+    ["24/Upstream", "23/Models", "20/Tort", "27/Bridge", "27/Grid"],
+    ["27/Frontier", "27/Joint"],
+    ["27/Reach", "27/Generate", "27/Feed", "27/Tables", "24/Upstream", "27/Observe"],
+    ["27/Reach", "27/Generate", "27/Source"]
+  ],
+  "28": [
+    ["24/Upstream", "23/Models", "20/Tort", "27/Bridge", "28/Roles", "28/Chain", "28/Bind", "28/Atom", "28/Text", "28/Connect"],
+    ["28/Local"]
+  ],
+  "29": [
+    ["28/Search", "28/Refine", "28/Witness"]
+  ],
+  "30": [
+    ["28/Atom", "28/Compact", "28/Limit", "28/Formula", "28/Delay"],
+    ["24/Upstream", "23/Models", "20/Tort", "27/Bridge", "28/Observe", "28/Sweep"]
+  ],
+  "31": [
+    ["28/Atom", "31/Text", "31/Feed", "24/Upstream", "23/Models", "20/Tort", "27/Bridge", "26/Adjustment", "31/Default", "31/Bridge"],
+    ["28/Atom", "28/Compact", "28/Limit", "28/Formula", "31/Twin", "31/Decide", "31/Read", "31/Family"],
+    ["28/Atom", "31/Text", "31/Feed", "31/Lex"],
+    ["28/Atom", "28/Compact", "28/Limit", "28/Formula", "31/Twin", "31/Decide", "31/Read", "31/Open"],
+    ["31/View"]
+  ],
+  "32": [
+    ["32/Source", "32/Distance", "32/Forest", "32/Induce", "32/Compose", "32/Bundle", "32/Join", "32/Inputs", "24/Upstream", "23/Models", "20/Tort", "27/Bridge", "26/Adjustment", "31/Default", "32/Rows", "32/Apply", "32/Receipt"]
+  ],
+  "33": [
+    ["33/Core", "33/Alias", "28/Atom", "28/Compact", "28/Limit", "28/Formula", "33/Limit", "33/Compile", "33/Rows", "24/Upstream", "23/Models", "20/Tort", "27/Bridge", "26/Adjustment", "31/Default", "33/Bridge", "33/Receipt", "33/Minimum"]
+  ],
+  "34": [
+    ["34/Align"],
+    ["34/Scope", "34/Codec", "34/Delta", "34/Pair", "24/Upstream", "23/Models", "20/Tort", "27/Bridge", "34/Reuse", "34/Law", "34/Rows", "34/Cuts", "34/Audit"]
+  ],
+  "35": [
+    ["35/Lex", "35/Forest", "35/Edges", "35/Words", "35/Probe", "35/Converse"],
+    ["35/Lex", "35/Forest", "35/Edges", "24/Upstream", "23/Models", "20/Tort", "35/Bridge", "35/Words", "35/Real"],
+    ["35/Lex", "35/Forest", "35/Edges", "35/Run"]
+  ],
+  "36": [
+    ["36/FCA", "35/Lex", "35/Forest", "35/Edges", "35/Words", "35/Probe", "35/Converse", "36/Deep"],
+    ["36/Inquiry", "36/Learn"],
+    ["36/Inquiry", "36/Family", "36/Bundle", "36/FCA", "24/Upstream", "23/Models", "20/Tort", "36/Applications", "36/TortProof"]
+  ]
+}
