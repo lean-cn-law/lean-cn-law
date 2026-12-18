@@ -955,7 +955,7 @@ def _split_top_level_commas(text: str) -> list[tuple[int, int]]:
 
 _FACT_UNDET_RE = re.compile(r"(?<![A-Za-z0-9_])(FactStatus\.undetermined|\.undetermined)(?![A-Za-z0-9_'])")
 _FACT_DOT_OP_RE = re.compile(r"\.(and|or)(?=[ \t]+)")
-_FACT_PREFIX_OP_RE = re.compile(r"\bFactStatus\.(and|or)(?=[ \t]+)")
+_FACT_PREFIX_OP_RE = re.compile(r"\b(?:[\w']+\.)*FactStatus\.(and|or)(?=[ \t]+)")
 _FACT_LIST_OP_RE = re.compile(r"\bFactStatus\.(all|any)[ \t]*\[")
 
 
@@ -993,6 +993,9 @@ def _find_fact_status_mutants(
         if lhs_start is None or rhs_end is None:
             continue
         lhs_src = source[lhs_start : m.start()].strip()
+        # A namespace before .and/.or is not the first operand.
+        if lhs_src == "FactStatus" or lhs_src.endswith(".FactStatus"):
+            continue
         rhs_start = m.end()
         while rhs_start < rhs_end and masked[rhs_start] in " \t":
             rhs_start += 1
@@ -1026,7 +1029,7 @@ def _find_fact_status_mutants(
         swap_op = "or" if op == "and" else "and"
         lhs_end = _parse_dotted_expr_forward(masked, m.end(), b_end)
         rhs_end = _parse_dotted_expr_forward(masked, lhs_end, b_end) if lhs_end is not None else None
-        if rhs_end is not None:
+        if lhs_end is not None and rhs_end is not None:
             full_orig = source[m.start() : rhs_end]
             results.append(
                 (
@@ -1037,7 +1040,11 @@ def _find_fact_status_mutants(
                     f"fact_{op}_collapse_undetermined",
                 )
             )
-        results.append((m.start(), m.end(), source[m.start() : m.end()], f"FactStatus.{swap_op}", f"fact_{op}_to_{swap_op}"))
+            lhs = source[m.end():lhs_end].strip()
+            rhs = source[lhs_end:rhs_end].strip()
+            results.append((m.start(), rhs_end, full_orig, lhs, f"fact_{op}_drop_rhs"))
+            results.append((m.start(), rhs_end, full_orig, rhs, f"fact_{op}_drop_lhs"))
+        results.append((m.start(1), m.end(1), op, swap_op, f"fact_{op}_to_{swap_op}"))
 
     # 4. List combinators `FactStatus.all [e1, e2, ...]` / `FactStatus.any [e1, e2, ...]`
     for m in _FACT_LIST_OP_RE.finditer(masked, b_start, b_end):

@@ -105,9 +105,11 @@ python scripts/preflight_pr.py --base origin/main
 # 如同时准备好了 PR 正文草稿，可一并执行零上下文冷读清洗预检
 python scripts/preflight_pr.py --base origin/main --pr-body-file pr_body.md
 
-# 开发迭代期间快速跑离线与轻量检查（跳过完整 Lean 构建与变异编译）
-python scripts/preflight_pr.py --base origin/main --fast
+# 开发迭代时跳过完整构建和变异编译
+python scripts/preflight_pr.py --base origin/main --fast --skip-mutation
 ```
+
+预检默认复编直接下游。没有有效样本、样本无效或仍有变异存活时显示警告，运行失败或结果缺失时预检失败。对存活变异要核对可达输入、接口承诺及其他证明。需要让存活变异也触发失败时，加 `--fail-on-survived`。
 
 针对刚写好的单个语义模块，也可单独运行带扩展算子（含 `FactStatus` 三态塌缩与多分量元组错接变异）的语义证明变异测试与映射绑定检查：
 

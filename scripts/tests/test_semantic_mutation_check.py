@@ -1340,6 +1340,20 @@ end DemoThreeValued
         _, core_mutants = smc.generate_mutants_for_source(self.SAMPLE_FACT_AND_TUPLE, "CnLaw/Demo.lean")
         self.assertFalse(any(m.operator in smc.EXTENDED_OPERATOR_ORDER for m in core_mutants))
 
+    def test_prefix_and_dot_notation_produce_one_mutant_per_edit(self) -> None:
+        for op, swap in [("and", "or"), ("or", "and")]:
+            for form in ("FactStatus.{} a b", "CnLaw.Organization.FactStatus.{} a b", "a.{} b"):
+                with self.subTest(op=op, form=form):
+                    body = form.format(op)
+                    signature = "def rule (a b : FactStatus) : FactStatus := "
+                    src = signature + body
+                    _, mutants = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+                    outputs = [smc.apply_mutant(src, m).removeprefix(signature) for m in mutants]
+                    self.assertCountEqual(outputs, [
+                        "a", "b", form.format(swap),
+                        f"(match ({body}) with | .undetermined => .negated | v => v)",
+                    ])
+
     def test_extended_generates_fact_status_collapse_and_tuple_corrupt_mutants(self) -> None:
         _, ext_mutants = smc.generate_mutants_for_source(
             self.SAMPLE_FACT_AND_TUPLE, "CnLaw/Demo.lean", include_extended=True
