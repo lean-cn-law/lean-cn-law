@@ -15,8 +15,6 @@ https://www.mee.gov.cn/home/ztbd/2022/sthjpf/fgbzjd/202308/t20230818_1038871.sht
 namespace CnLaw.Semantics.QinghaiTibetPlateau.RestorationRisk
 open CnLaw CnLaw.Organization
 
-local notation "F" => FactStatus
-
 /-- 明列江河只确定河名，仍要核实源头自然保护地。 -/
 @[legal_model, legal_non_action] inductive River where
   | yangtze | yellow | lancang | yarlung | nu
@@ -62,7 +60,7 @@ local notation "F" => FactStatus
      scopeNote := "行为之间的区别由本条类型保留，不转移批准效力。" },
    fun _ => [.conduct]⟩
 
-@[legal_model] def sourceBan : LegalModel (F → F → (Extraction → F) → F → F) :=
+@[legal_model] def sourceBan : LegalModel (FactStatus → FactStatus → (Extraction → FactStatus) → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_07_023", "2023-09-01"⟩ 33 "1"
        "依法禁止在长江、黄河、澜沧江、雅鲁藏布江、怒江等江河源头自然保护地内从事不符合生态保护管控要求的采砂、采矿活动。"
      methods := [.literal]
@@ -73,7 +71,7 @@ local notation "F" => FactStatus
      river.and (zone.and (((acts .sand).or (acts .ore)).and conforms.not))⟩
 
 /-- 明列江河仍需查区位，符合管控只排除本句禁令。 -/
-theorem plateau_river_limits (r : River) (a : Extraction → F) (z c : F) :
+theorem plateau_river_limits (r : River) (a : Extraction → FactStatus) (z c : FactStatus) :
     r ∈ rivers.expected ∧
     sourceBan.expected .established .negated a c = .negated ∧
     sourceBan.expected .established z a .established = .negated := by
@@ -81,7 +79,7 @@ theorem plateau_river_limits (r : River) (a : Extraction → F) (z c : F) :
   dsimp only
   cases r <;> cases z <;> cases a .sand <;> cases a .ore <;> exact ⟨by decide, rfl, rfl⟩
 
-theorem plateau_extraction_iff (r z s m c : F) :
+theorem plateau_extraction_iff (r z s m c : FactStatus) :
     sourceBan.expected r z (fun | .sand => s | .ore => m) c = .established ↔
       r = .established ∧ z = .established ∧
       (s = .established ∨ m = .established) ∧ c = .negated := by
@@ -95,7 +93,7 @@ theorem plateau_extraction_iff (r z s m c : F) :
 example : sourceBan.expected .undetermined .established (fun _ => .established)
     .negated = .undetermined := rfl
 
-@[legal_model] def mineOversight : LegalModel (F → F → F → F → F × F) :=
+@[legal_model] def mineOversight : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_07_023", "2023-09-01"⟩ 34 "1"
        "青藏高原县级以上地方人民政府应当因地制宜采取消除地质灾害隐患、土地复垦、恢复植被、防治污染等措施，加快历史遗留矿山生态修复工作，加强对在建和运行中矿山的监督管理，督促采矿权人依法履行矿山污染防治和生态修复责任。"
      methods := [.literal]
@@ -107,7 +105,7 @@ example : sourceBan.expected .undetermined .established (fun _ => .established)
      else (.undetermined, .undetermined)⟩
 
 /-- 确认运行中就应纳入监管，不能据此推断历史遗留属性。 -/
-theorem plateau_operating_supervision (legacy building : F) :
+theorem plateau_operating_supervision (legacy building : FactStatus) :
     mineOversight.expected .established legacy building .established =
       (legacy, .established) := by cases building <;> rfl
 
@@ -134,7 +132,7 @@ example : mineOversight.expected .negated .established .established .negated =
   entries := [("矿产资源开采方案", [.mining]),
               ("矿区生态修复方案", [.restoration])]
 
-@[legal_model] def missingPlan : LegalModel (F → (Plan → F) → F) :=
+@[legal_model] def missingPlan : LegalModel (FactStatus → (Plan → FactStatus) → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_07_023", "2023-09-01"⟩ 34 "2"
        "在青藏高原开采矿产资源应当科学编制矿产资源开采方案和矿区生态修复方案。"
      methods := [.literal]
@@ -144,17 +142,17 @@ example : mineOversight.expected .negated .established .established .negated =
    fun mining prepared => mining.and ((prepared .mining).and (prepared .restoration)).not⟩
 
 /-- 即便开采方案已科学编制，修复方案未核也不能排除缺项。 -/
-theorem plateau_restoration_gap (x : F) :
+theorem plateau_restoration_gap (x : FactStatus) :
     missingPlan.expected .established (fun | .mining => .established | .restoration => x)
       = x.not := by cases x <;> rfl
 
-theorem plateau_plan_deficit_iff (m p r : F) :
+theorem plateau_plan_deficit_iff (m p r : FactStatus) :
     missingPlan.expected m (fun | .mining => p | .restoration => r) = .established ↔
       m = .established ∧ (p = .negated ∨ r = .negated) := by
   cases m <;> cases p <;> cases r <;> decide
 
 /-- 同一采矿活动符合保护管控，仍可单独查出修复方案缺项。 -/
-theorem plateau_control_not_plan (z : F) :
+theorem plateau_control_not_plan (z : FactStatus) :
     sourceBan.expected .established z (fun | .sand => .negated | .ore => .established)
       .established = .negated ∧
     missingPlan.expected .established (fun | .mining => .established | .restoration => .negated)
@@ -187,7 +185,7 @@ theorem plateau_control_not_plan (z : F) :
               ("暴雨（雪）", [.storm]),
               ("干旱", [.drought])]
 
-@[legal_model] def hazardReview : LegalModel (F → (Hazard → F) → (Hazard → F) → Hazard → F) :=
+@[legal_model] def hazardReview : LegalModel (FactStatus → (Hazard → FactStatus) → (Hazard → FactStatus) → Hazard → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_07_023", "2023-09-01"⟩ 36 "2"
        "国务院有关部门和青藏高原县级以上地方人民政府及其有关部门应当加强对地震、雪崩、冰崩、山洪、山体崩塌、滑坡、泥石流、冰湖溃决、冻土消融、森林草原火灾、暴雨（雪）、干旱等自然灾害的调查评价和监测预警。"
      methods := [.literal]
@@ -197,7 +195,7 @@ theorem plateau_control_not_plan (z : F) :
    fun responsible surveyed warned h =>
      if responsible = .established then (surveyed h).and (warned h) else .undetermined⟩
 
-theorem plateau_hazard_pair (b : F) (s w : Hazard → F) (h : Hazard) :
+theorem plateau_hazard_pair (b : FactStatus) (s w : Hazard → FactStatus) (h : Hazard) :
     hazardReview.expected b s w h = .established ↔
       b = .established ∧ s h = .established ∧ w h = .established := by
   cases b <;> simp [hazardReview, FactStatus.and_eq_established_iff]
@@ -206,7 +204,7 @@ theorem plateau_hazard_pair (b : F) (s w : Hazard → F) (h : Hazard) :
 example : hazardReview.expected .established (fun _ => .established)
     (fun | .thaw => .established | _ => .undetermined) .outburst = .undetermined := rfl
 
-@[legal_model] def geology : LegalModel (F → F → F → F → F × F) :=
+@[legal_model] def geology : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_07_023", "2023-09-01"⟩ 36 "3"
        "在地质灾害易发区进行工程建设时，应当按照有关规定进行地质灾害危险性评估，及时采取工程治理或者搬迁避让等措施。"
      methods := [.literal]
@@ -217,7 +215,7 @@ example : hazardReview.expected .established (fun _ => .established)
      let duty := area.and works
      (duty, duty.and (assessed.and timely).not)⟩
 
-theorem plateau_geology_deficit (a w e t : F) :
+theorem plateau_geology_deficit (a w e t : FactStatus) :
     (geology.expected a w e t).2 = .established ↔
       (a = .established ∧ w = .established) ∧ (e = .negated ∨ t = .negated) := by
   simp only [geology, FactStatus.and_eq_established_iff]
@@ -225,7 +223,7 @@ theorem plateau_geology_deficit (a w e t : F) :
   intro _
   cases e <;> cases t <;> decide
 
-theorem plateau_geology_pending (e t : F) :
+theorem plateau_geology_pending (e t : FactStatus) :
     (geology.expected .undetermined .established e t).1 = .undetermined := rfl
 
 /-- 开工前本底、建设中影响、运营期变化与保护修复跟踪分别查证。 -/
@@ -246,7 +244,7 @@ theorem plateau_geology_pending (e t : F) :
               ("工程建设中的生态和地质环境影响监测", [.construction]),
               ("工程运营期的生态和地质环境变化与保护修复跟踪监测", [.operation])]
 
-@[legal_model] def lifeCycle : LegalModel (F → F → F → F → (Stage → F) → F × F) :=
+@[legal_model] def lifeCycle : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → (Stage → FactStatus) → FactStatus × FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_07_023", "2023-09-01"⟩ 38 "1"
        "重大工程建设可能造成生态和地质环境影响的，建设单位应当根据工程沿线生态和地质环境敏感脆弱区域状况，制定沿线生态和地质环境监测方案，开展生态和地质环境影响的全生命周期监测，包括工程开工前的本底监测、工程建设中的生态和地质环境影响监测、工程运营期的生态和地质环境变化与保护修复跟踪监测。"
      methods := [.literal]
@@ -259,7 +257,7 @@ theorem plateau_geology_pending (e t : F) :
        plan.and ((done .baseline).and ((done .construction).and (done .operation)))
      else .undetermined)⟩
 
-theorem plateau_monitoring_chain (m p b s : F) (d : Stage → F) :
+theorem plateau_monitoring_chain (m p b s : FactStatus) (d : Stage → FactStatus) :
     (lifeCycle.expected m p b s d).2 = .established ↔
       ((m = .established ∧ p = .established) ∧ b = .established) ∧
       s = .established ∧ d .baseline = .established ∧
@@ -267,7 +265,7 @@ theorem plateau_monitoring_chain (m p b s : F) (d : Stage → F) :
   simp only [lifeCycle, FactStatus.and_eq_established_iff]
   split <;> simp_all [FactStatus.and_eq_established_iff]
 
-theorem plateau_baseline_missing (s c o : F) :
+theorem plateau_baseline_missing (s c o : FactStatus) :
     (lifeCycle.expected .established .established .established s
       (fun | .baseline => .negated | .construction => c | .operation => o)).2 =
       .negated := by cases s <;> rfl
@@ -290,7 +288,7 @@ theorem plateau_baseline_missing (s c o : F) :
               ("迁徙洄游通道", [.corridor]),
               ("国家重点保护野生植物的天然集中分布区", [.plants])]
 
-@[legal_model] def avoidance : LegalModel (F → (Site → F) → (Site → F) → Site → F × F) :=
+@[legal_model] def avoidance : LegalModel (FactStatus → (Site → FactStatus) → (Site → FactStatus) → Site → FactStatus × FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_07_023", "2023-09-01"⟩ 38 "2"
        "重大工程建设应当避让野生动物重要栖息地、迁徙洄游通道和国家重点保护野生植物的天然集中分布区；无法避让的，应当采取修建野生动物通道、迁地保护等措施，避免或者减少对自然生态系统与野生动植物的影响。"
      methods := [.literal]
@@ -301,13 +299,13 @@ theorem plateau_baseline_missing (s c o : F) :
      let applies := major.and (touches site)
      (applies.and (impossible site).not, applies.and (impossible site))⟩
 
-theorem plateau_mitigation_iff (m : F) (t i : Site → F) (x : Site) :
+theorem plateau_mitigation_iff (m : FactStatus) (t i : Site → FactStatus) (x : Site) :
     (avoidance.expected m t i x).2 = .established ↔
       (m = .established ∧ t x = .established) ∧ i x = .established := by
   simp only [avoidance, FactStatus.and_eq_established_iff]
 
 /-- 第一款的影响门槛不移入第二款。 -/
-theorem plateau_avoidance_independent (b s : F) (d : Stage → F) (x : Site) :
+theorem plateau_avoidance_independent (b s : FactStatus) (d : Stage → FactStatus) (x : Site) :
     (lifeCycle.expected .established .negated b s d).1 = .negated ∧
     avoidance.expected .established (fun _ => .established) (fun _ => .negated) x =
       (.established, .negated) := by exact ⟨rfl, rfl⟩
@@ -316,7 +314,7 @@ theorem plateau_route_unknown (x : Site) :
     avoidance.expected .established (fun _ => .established) (fun _ => .undetermined) x =
       (.undetermined, .undetermined) := rfl
 
-@[legal_model] def invasionControl : LegalModel (F → F → F → F → F → F × F) :=
+@[legal_model] def invasionControl : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_07_023", "2023-09-01"⟩ 40 "1"
        "国务院有关部门和青藏高原省级人民政府按照职责分工，统筹推进区域外来入侵物种防控，实行外来物种引入审批管理，强化入侵物种口岸防控，加强外来入侵物种调查、监测、预警、控制、评估、清除、生态修复等工作。"
      methods := [.literal]
@@ -328,7 +326,7 @@ theorem plateau_route_unknown (x : Site) :
      else (.undetermined, .undetermined)⟩
 
 /-- 即使已实行审批管理，也不能抵销分工内未强化口岸防控的缺项。 -/
-theorem plateau_border_assignment (g a b : F) :
+theorem plateau_border_assignment (g a b : FactStatus) :
     invasionControl.expected g a b .established .negated =
       (.negated, .established) ↔ g = .established ∧ b = .established := by
   cases g <;> cases a <;> cases b <;> decide
@@ -362,7 +360,7 @@ example : invasionControl.expected .established .established .undetermined .nega
      scopeNote := "行为之间的区别由本条类型保留，不转移批准效力。" },
    fun _ => [.conduct]⟩
 
-@[legal_model] def alienBan : LegalModel (F → (AlienAct → F) → (AlienAct → F) → AlienAct → F) :=
+@[legal_model] def alienBan : LegalModel (FactStatus → (AlienAct → FactStatus) → (AlienAct → FactStatus) → AlienAct → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_07_023", "2023-09-01"⟩ 40 "2"
        "任何单位和个人未经批准，不得擅自引进、释放或者丢弃外来物种。"
      methods := [.literal]
@@ -371,15 +369,15 @@ example : invasionControl.expected .established .established .undetermined .nega
      externalFacts := ["外来物种、各行为的自行实施事实与批准是否覆盖该行为。"] },
    fun alien acts approved a => alien.and ((acts a).and (approved a).not)⟩
 
-theorem plateau_alien_ban_iff (f : F) (a p : AlienAct → F) (x : AlienAct) :
+theorem plateau_alien_ban_iff (f : FactStatus) (a p : AlienAct → FactStatus) (x : AlienAct) :
     alienBan.expected f a p x = .established ↔
       f = .established ∧ a x = .established ∧ p x = .negated := by
   simp only [alienBan, FactStatus.and_eq_established_iff]
   cases p x <;> simp [FactStatus.not]
 
 /-- 批准仅覆盖引进时，已自行释放仍命中禁令。 -/
-theorem plateau_release_separate (d : F) :
-    let p : AlienAct → F := fun | .introduce => .established | .release => .negated | .discard => d
+theorem plateau_release_separate (d : FactStatus) :
+    let p : AlienAct → FactStatus := fun | .introduce => .established | .release => .negated | .discard => d
     alienBan.expected .established (fun _ => .established) p .introduce = .negated ∧
     alienBan.expected .established (fun _ => .established) p .release = .established := by
   exact ⟨rfl, rfl⟩
@@ -388,7 +386,7 @@ theorem plateau_approval_unknown (x : AlienAct) :
     alienBan.expected .established (fun _ => .established) (fun _ => .undetermined) x =
       .undetermined := rfl
 
-@[legal_model] def regionalImpact : LegalModel (F → F → F → F) :=
+@[legal_model] def regionalImpact : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_07_023", "2023-09-01"⟩ 41 "2"
        "青藏高原省级人民政府应当开展雪山冰川冻土消融退化对区域生态系统影响的监测与风险评估。"
      methods := [.literal]
@@ -398,13 +396,13 @@ theorem plateau_approval_unknown (x : AlienAct) :
    fun province monitoring risk =>
      if province = .established then monitoring.and risk else .undetermined⟩
 
-theorem plateau_regional_pair (p m r : F) :
+theorem plateau_regional_pair (p m r : FactStatus) :
     regionalImpact.expected p m r = .established ↔
       p = .established ∧ m = .established ∧ r = .established := by
   cases p <;> simp [regionalImpact, FactStatus.and_eq_established_iff]
 
 /-- 具备一般防灾职责不能代替省级身份。 -/
-theorem plateau_provincial_scope (m r : F) :
+theorem plateau_provincial_scope (m r : FactStatus) :
     hazardReview.expected .established (fun _ => .established) (fun _ => .established)
       .thaw = .established ∧ regionalImpact.expected .negated m r = .undetermined := by
   exact ⟨rfl, rfl⟩
