@@ -159,4 +159,24 @@ example :
     charge.expected ⟨false, true, false⟩ (acceptance (some 50000000) (.appeal (some 10000000))) =
       some 1150 := by decide +kernel
 
+theorem individual_exact (x : Option Nat) (xs : List (Option Nat)) :
+    deposits.expected [⟨false, x, xs⟩] = xs.map (Option.map (yuan ∘ property)) := by
+  simp [deposits, acceptance, Function.comp_def]
+
+theorem groups_exact (gs : List Appeals) :
+    deposits.expected gs = gs.flatMap (fun g =>
+      (if g.joint then [g.jointFen] else g.individualFen).map
+        (Option.map (yuan ∘ property))) := by
+  induction gs with
+  | nil => rfl
+  | cons g gs ih =>
+    rw [show g :: gs = [g] ++ gs from rfl, separate_parties, ih]
+    rcases g with ⟨j, x, xs⟩
+    cases j
+    · simp [individual_exact]
+    · simp [joint_one]
+
+example : deposits.expected [⟨false, none, [some 1000000, none, some 2000000]⟩] =
+    [some 50, none, some 300] := by decide +kernel
+
 end CnLaw.Semantics.CourtFees.PropertyFeeReview
