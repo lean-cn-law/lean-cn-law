@@ -1137,7 +1137,7 @@ class RSIBacklogTriageTests(unittest.TestCase):
                 "author_revised_waiting_rereview": [201],
                 "external_fork_awaiting_ci": [251, 252],
                 "stale_conflicting_or_expiring": [101, 253, 301, 303, 304],
-                "stale_blocked_ready_for_relay": [203, 253, 302, 304],
+                "stale_blocked_ready_for_relay": [],
                 "stale_unreserved_draft_for_relay": [301],
             },
         )
@@ -1153,7 +1153,7 @@ class RSIBacklogTriageTests(unittest.TestCase):
         self.assertTrue(any("waiting >12h for re-review" in r for r in metrics.recommendations))
         self.assertTrue(any("await security diff review and CI approval" in r for r in metrics.recommendations))
         self.assertTrue(any("approaching expiry" in r for r in metrics.recommendations))
-        self.assertTrue(any("blocked Ready PR(s) have had no author update for >6h" in r for r in metrics.recommendations))
+        self.assertFalse(any("blocked Ready candidate(s)" in r for r in metrics.recommendations))
         self.assertTrue(any("unreserved Draft PR(s) have been idle >6h" in r for r in metrics.recommendations))
 
         md = rsi.render_rsi_markdown(metrics)
@@ -1162,7 +1162,7 @@ class RSIBacklogTriageTests(unittest.TestCase):
         self.assertIn("`author_revised_waiting_rereview` (1)", md)
         self.assertIn("`external_fork_awaiting_ci` (2)", md)
         self.assertIn("`stale_conflicting_or_expiring` (5)", md)
-        self.assertIn("`stale_blocked_ready_for_relay` (4)", md)
+        self.assertIn("`stale_blocked_ready_for_relay` (0)", md)
         self.assertIn("`stale_unreserved_draft_for_relay` (1)", md)
         self.assertIn("expired 1d ago", md)
         self.assertIn("4d left", md)
@@ -1483,17 +1483,23 @@ class RSIBacklogTriageTests(unittest.TestCase):
                     "number": 401, "draft": False, "author": "newcomer1", "mergeable": "MERGEABLE",
                     "checks": "SUCCESS", "changes_requested": True, "stale_changes_requested_only": False,
                     "latest_changes_requested_at": "2026-12-19T05:59:59Z", "labels": [],
+                    "head_revised_at": "2026-12-19T03:00:00Z", "updated_at": "2026-12-19T05:59:59Z",
+                    "current_head_cr_at": "2026-12-19T05:59:59Z",
                 },
                 # 402: Ready current-HEAD CR exactly 6h00m00s -> boundary negative
                 {
                     "number": 402, "draft": False, "author": "newcomer2", "mergeable": "MERGEABLE",
                     "checks": "SUCCESS", "changes_requested": True, "stale_changes_requested_only": False,
                     "latest_changes_requested_at": "2026-12-19T06:00:00Z", "labels": [],
+                    "head_revised_at": "2026-12-19T03:00:00Z", "updated_at": "2026-12-19T06:00:00Z",
+                    "current_head_cr_at": "2026-12-19T06:00:00Z",
                 },
                 # 403: Ready failing CI > 6h even after approval (e.g. approved but CI red) -> positive
                 {
                     "number": 403, "draft": False, "author": "newcomer3", "mergeable": "MERGEABLE",
-                    "checks": "RECHECK", "checks_detail": "OTHER", "approved_head": True,
+                    "checks": "RECHECK", "checks_detail": "FAILURE", "approved_head": True,
+                    "changes_requested": False,
+                    "ci_failed_at": "2026-12-19T05:30:00Z", "updated_at": "2026-12-19T05:00:00Z",
                     "head_revised_at": "2026-12-19T05:00:00Z", "labels": [],
                 },
                 # 404: Ready unanswered CR > 6h with needs-legal-review -> excluded
@@ -1545,18 +1551,19 @@ class RSIBacklogTriageTests(unittest.TestCase):
                     "head_revised_at": "2026-12-18T00:00:00Z",
                     "updated_at": "2026-12-19T11:00:00Z", "labels": [],
                 },
-                # 412: Second reviewer re-requested changes 1h ago on same old commit whose first CR was 20h ago -> positive!
+                # 412: Second reviewer re-requested changes 1h ago on same old commit whose first CR was 20h ago -> recheck later
                 {
                     "number": 412, "draft": False, "author": "newcomer8", "mergeable": "MERGEABLE",
                     "checks": "SUCCESS", "changes_requested": True, "stale_changes_requested_only": False,
                     "head_revised_at": "2026-12-18T10:00:00Z",
                     "earliest_unanswered_cr_at": "2026-12-18T16:00:00Z",
+                    "updated_at": "2026-12-19T11:00:00Z", "current_head_cr_at": "2026-12-19T11:00:00Z",
                     "latest_changes_requested_at": "2026-12-19T11:00:00Z", "labels": [],
                 },
             ],
         }
         metrics = rsi.compute_rsi_metrics(snap, now=now)
-        self.assertEqual(metrics.backlog_triage["stale_blocked_ready_for_relay"], [401, 403, 412])
+        self.assertEqual(metrics.backlog_triage["stale_blocked_ready_for_relay"], [401, 403])
         self.assertEqual(metrics.backlog_triage["stale_unreserved_draft_for_relay"], [405])
         template_body = (Path(__file__).resolve().parents[2] / ".github" / "PULL_REQUEST_TEMPLATE.md").read_text(encoding="utf-8")
         self.assertFalse(
@@ -1568,8 +1575,60 @@ class RSIBacklogTriageTests(unittest.TestCase):
             "Label-marked keep-draft PRs must be treated as reserved drafts",
         )
 
+    def test_relay_requires_current_dated_blocker_and_quiet_pr(self):
+        now = datetime(2026, 12, 19, 12, tzinfo=timezone.utc)
+        old, edge, recent = ("2026-12-19T05:00:00Z", "2026-12-19T06:00:00Z", "2026-12-19T11:00:00Z")
+        head = "b" * 40
+        check = dict(name="verify", status="COMPLETED", conclusion="FAILURE", completedAt=old)
+        other = dict(check, name="verify-national", conclusion="SUCCESS")
+        contexts = dict(nodes=[check, other], pageInfo={"hasNextPage": False})
+        rollup = dict(state="FAILURE", contexts=contexts)
+        commit = dict(oid=head, committedDate=old, statusCheckRollup=rollup)
+        opinions = dict(nodes=[], pageInfo={"hasNextPage": False})
+        node = dict(headRefOid=head, updatedAt=old, author={"login": "a"}, mergeable="MERGEABLE",
+                    reviewDecision=None, latestOpinionatedReviews=opinions,
+                    commits={"nodes": [{"commit": commit}]},
+                    reviews={"nodes": [], "pageInfo": {"hasPreviousPage": False}})
+
+        def candidates(**fields):
+            pr = dict(number=1, draft=False, **rsi._review_metadata(node))
+            pr.update(fields)
+            return rsi.classify_backlog_triage([pr], ref_now=now)[0]["stale_blocked_ready_for_relay"]
+
+        self.assertIn("completedAt", rsi._OPEN_QUERY)
+        self.assertEqual(candidates(), [1])
+        for overrides in (dict(updated_at=recent), dict(updated_at=None), dict(mergeable="CONFLICTING"),
+                          dict(ci_failed_at=None), dict(ci_failed_at=edge), dict(head_revised_at=recent),
+                          dict(checks_detail="OTHER"), dict(labels=["needs-legal-review"])):
+            self.assertEqual(candidates(**overrides), [])
+        for change in (dict(completedAt=recent), dict(completedAt=None), dict(conclusion="CANCELLED"),
+                       dict(conclusion="ACTION_REQUIRED"), dict(conclusion=None, status="IN_PROGRESS")):
+            contexts["nodes"] = [{**check, **change}, other]
+            self.assertEqual(candidates(), [])
+        contexts["nodes"] = [check, other, check]
+        self.assertEqual(candidates(), [])
+        contexts["nodes"] = [check, other]
+        contexts["pageInfo"]["hasNextPage"] = True
+        self.assertEqual(candidates(), [])
+        contexts["pageInfo"]["hasNextPage"] = False
+        rollup["state"] = "PENDING"
+        contexts["nodes"] = [dict(check, status="IN_PROGRESS", conclusion=None), other]
+        self.assertEqual(candidates(), [])
+
+        rollup["state"] = "SUCCESS"
+        contexts["nodes"] = [dict(check, conclusion="SUCCESS"), other]
+        node["reviewDecision"] = "CHANGES_REQUESTED"
+        review = dict(state="CHANGES_REQUESTED", author={"login": "b", "__typename": "User"},
+                      submittedAt=old, commit={"oid": head})
+        opinions["nodes"] = [review]
+        self.assertEqual(candidates(), [1])
+        self.assertEqual(candidates(updated_at=recent), [])
+        review["commit"]["oid"] = "c" * 40
+        self.assertEqual(candidates(), [])
+
     def test_invalid_pr_triage_timestamps_fail_closed(self) -> None:
-        for field in ("head_revised_at", "latest_changes_requested_at", "earliest_unanswered_cr_at", "updated_at", "created_at"):
+        for field in ("head_revised_at", "latest_changes_requested_at", "earliest_unanswered_cr_at",
+                      "ci_failed_at", "current_head_cr_at", "updated_at", "created_at"):
             with self.subTest(field=field):
                 snap = {
                     "repo": "other/repo",

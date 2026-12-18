@@ -917,7 +917,13 @@ def classify_backlog_triage(
             pr.get("latest_changes_requested_at"),
             f"open_prs[{index}].latest_changes_requested_at",
         )
-        earliest_unanswered_cr_dt = _parse_snapshot_timestamp(
+        ci_failed_dt = _parse_snapshot_timestamp(
+            pr.get("ci_failed_at"), f"open_prs[{index}].ci_failed_at"
+        )
+        current_cr_dt = _parse_snapshot_timestamp(
+            pr.get("current_head_cr_at"), f"open_prs[{index}].current_head_cr_at"
+        )
+        _parse_snapshot_timestamp(
             pr.get("earliest_unanswered_cr_at"),
             f"open_prs[{index}].earliest_unanswered_cr_at",
         )
@@ -954,15 +960,11 @@ def classify_backlog_triage(
         )
 
         if bool(pr.get("draft", False)):
-            draft_activity_dt = max(
-                (dt for dt in (head_revised_dt, updated_dt) if dt is not None),
-                default=created_dt,
-            )
             if (
                 no_escalation_label
                 and not _is_reserved_draft(pr, excluded_negative_controls)
-                and draft_activity_dt is not None
-                and (ref_now - draft_activity_dt) > timedelta(hours=STALE_RELAY_HOURS)
+                and updated_dt is not None
+                and ref_now - max(updated_dt, head_revised_dt or updated_dt) > timedelta(hours=STALE_RELAY_HOURS)
             ):
                 stale_unreserved_draft_for_relay.append(num)
             continue
@@ -1032,23 +1034,28 @@ def classify_backlog_triage(
         ):
             stale_conflicting_prs.append(num)
 
-        relay_cr_dt = earliest_unanswered_cr_dt or latest_cr_dt
-        unanswered_cr_stale = (
-            not has_head_positive
-            and pr.get("changes_requested") is True
-            and relay_cr_dt is not None
-            and (
-                not stale_cr_only
-                or (head_revised_dt is not None and head_revised_dt <= relay_cr_dt)
-            )
-            and (ref_now - relay_cr_dt) > timedelta(hours=STALE_RELAY_HOURS)
-        )
-        failing_ci_or_conflict_stale = (
-            (is_conflicting or checks_detail in {"OTHER", "FAILURE", "ERROR"})
-            and stale_ref_dt is not None
-            and (ref_now - stale_ref_dt) > timedelta(hours=STALE_RELAY_HOURS)
-        )
-        if no_escalation_label and (unanswered_cr_stale or failing_ci_or_conflict_stale):
+        # updated_at also includes non-author activity. Accept false negatives
+        # rather than treating a reply or recent PR update as author silence.
+        # mergeable alone gives no timestamp for the onset of a conflict.
+        if (not no_escalation_label or not mergeable_ok or updated_dt is None
+                or head_revised_dt is None or pr.get("draft") is not False):
+            continue
+        blockers = []
+        if pr.get("changes_requested") is True:
+            if (has_head_positive or current_cr_dt is None
+                    or pr.get("stale_changes_requested_only") is not False):
+                continue
+            blockers.append(current_cr_dt)
+        elif pr.get("changes_requested") is not False:
+            continue
+        if checks_detail == "FAILURE":
+            if ci_failed_dt is None or checks_upper != "RECHECK":
+                continue
+            blockers.append(ci_failed_dt)
+        elif not checks_ok or checks_detail not in {"", "SUCCESS"}:
+            continue
+        if (blockers and min(blockers) >= head_revised_dt
+                and ref_now - max(updated_dt, *blockers) > timedelta(hours=STALE_RELAY_HOURS)):
             stale_blocked_ready_for_relay.append(num)
 
     expiring_transition_prs.sort(
@@ -1212,15 +1219,15 @@ def compute_rsi_metrics(
         )
     if stale_conflicting_prs:
         recs.append(
-            f"{len(stale_conflicting_prs)} Ready conflicting PR(s) have been stale >{STALE_CONFLICT_HOURS}h: relay-fix onto latest `main` via `.agents/skills/lean-cn-law-pr-repair/maintainer-finish.md` or notify authors."
+            f"{len(stale_conflicting_prs)} Ready PR(s) currently conflict and have an old revision (>{STALE_CONFLICT_HOURS}h). Verify conflict onset separately."
         )
     if backlog_triage["stale_blocked_ready_for_relay"]:
         recs.append(
-            f"{len(backlog_triage['stale_blocked_ready_for_relay'])} blocked Ready PR(s) have had no author update for >{STALE_RELAY_HOURS}h: maintainers may relay-fix and upgrade via `.agents/skills/lean-cn-law-pr-repair/maintainer-finish.md`, then route to independent re-review."
+            f"{len(backlog_triage['stale_blocked_ready_for_relay'])} blocked Ready candidate(s) idle >{STALE_RELAY_HOURS}h. Recheck HEAD, blockers, author replies and plans before any handoff."
         )
     if backlog_triage["stale_unreserved_draft_for_relay"]:
         recs.append(
-            f"{len(backlog_triage['stale_unreserved_draft_for_relay'])} unreserved Draft PR(s) have been idle >{STALE_RELAY_HOURS}h: maintainers may relay-fix, mark Ready via `.agents/skills/lean-cn-law-pr-repair/maintainer-finish.md`, and route to independent review."
+            f"{len(backlog_triage['stale_unreserved_draft_for_relay'])} unreserved Draft PR(s) have been idle >{STALE_RELAY_HOURS}h. Check comments and reservations before any handoff."
         )
     known_ready_authors = [
         (author, count) for author, count in ready_prs_by_author if author != "unknown"
@@ -1393,8 +1400,8 @@ def render_rsi_markdown(metrics: RSIMetrics) -> str:
             f"- **`author_revised_waiting_rereview` ({len(b2)})**: Ready `CHANGES_REQUESTED` PRs with a newer HEAD commit (`committedDate`) waiting >{REREVIEW_WAIT_HOURS}h for re-review — {_pr_links(b2)}",
             f"- **`external_fork_awaiting_ci` ({len(b3)})**: Ready cross-repo PRs with `action_required` or missing check runs awaiting security diff review and CI approval — {_pr_links(b3)}",
             f"- **`stale_conflicting_or_expiring` ({len(b4)})**: Ready conflicting PRs stale >{STALE_CONFLICT_HOURS}h since latest commit/update ({len(metrics.stale_conflicting_prs)}) and transition-window PRs expiring within {TRANSITION_EXPIRY_WARNING_DAYS}d ({expiring_unique_count}) — {_pr_links(b4)}",
-            f"- **`stale_blocked_ready_for_relay` ({len(b5)})**: Ready PRs blocked by unanswered `CHANGES_REQUESTED`, merge conflicts, or failing CI for >{STALE_RELAY_HOURS}h (excluding `needs-legal-review`/`needs-owner-decision`) — relay-fix via `maintainer-finish.md` and route to independent re-review — {_pr_links(b5)}",
-            f"- **`stale_unreserved_draft_for_relay` ({len(b6)})**: Unreserved Draft PRs idle >{STALE_RELAY_HOURS}h (excluding explicitly reserved WIP/negative-control drafts) — relay-fix, mark Ready via `maintainer-finish.md`, and route to independent review — {_pr_links(b6)}",
+            f"- **`stale_blocked_ready_for_relay` ({len(b5)})**: Candidates with current-head change requests or required CI failures and no recent update for >{STALE_RELAY_HOURS}h. Check author responses and blockers before handoff — {_pr_links(b5)}",
+            f"- **`stale_unreserved_draft_for_relay` ({len(b6)})**: Unreserved Draft PRs idle >{STALE_RELAY_HOURS}h (excluding explicitly reserved WIP/negative-control drafts) — recheck author activity and reservations before any handoff — {_pr_links(b6)}",
         ]
     )
     if metrics.expiring_transition_prs:
@@ -1694,7 +1701,7 @@ query($owner:String!, $name:String!, $cursor:String) {
         commits(last:1) { nodes { commit { oid committedDate statusCheckRollup {
           state contexts(first:50) {
             pageInfo { hasNextPage }
-            nodes { ... on CheckRun { name conclusion status } }
+            nodes { ... on CheckRun { name conclusion status completedAt } }
           }
         } } } }
       }
@@ -2191,6 +2198,25 @@ def _independent_converged_head(
     return _independent_audit_state(node, author, high_impact_needed=high_impact_needed)[0]
 
 
+def _required_failure_time(contexts: list[dict]) -> datetime | None:
+    """Only unambiguous terminal results for both required jobs can start a clock."""
+    failed = []
+    for name in ("verify", "verify-national"):
+        runs = [c for c in contexts if c.get("name") == name]
+        if len(runs) != 1 or runs[0].get("status") != "COMPLETED":
+            return None
+        run = runs[0]
+        if run.get("conclusion") == "SUCCESS":
+            continue
+        if run.get("conclusion") != "FAILURE":
+            return None
+        when = _parse_iso_dt(run.get("completedAt"))
+        if when is None or when.tzinfo is None:
+            return None
+        failed.append(when.astimezone(timezone.utc))
+    return max(failed, default=None)
+
+
 def _review_metadata(
     node: dict[str, Any],
     *,
@@ -2342,6 +2368,16 @@ def _review_metadata(
         "checks": "SUCCESS" if passed else "RECHECK",
         "checks_detail": checks_detail,
     }
+    if (commit_matches_head and _AUDIT_HEAD_SHA.fullmatch(head_oid)
+            and opinions_complete and author and head_commit_utc is not None):
+        if complete and checks_detail == "OTHER" and rollup.get("state") == "FAILURE":
+            failure = _required_failure_time(context_nodes)
+            if failure is not None and failure >= head_commit_utc:
+                meta["checks_detail"] = "FAILURE"
+                meta["ci_failed_at"] = failure.isoformat()
+        if (cr_times_complete and cr_times and min(cr_times) >= head_commit_utc
+                and all((r.get("commit") or {}).get("oid") == head_oid for r in all_cr_reviews)):
+            meta["current_head_cr_at"] = max(cr_times).isoformat()
     if latest_cr_at is not None:
         meta["latest_changes_requested_at"] = latest_cr_at
     if earliest_unanswered_cr_at is not None:

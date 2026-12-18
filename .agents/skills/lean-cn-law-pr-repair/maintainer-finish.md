@@ -14,12 +14,15 @@
    - **不越权代裁法学与方向争议**：若 PR 挂有 `needs-legal-review` 或 `needs-owner-decision`，可先帮把工程、编译、证明底座与争议对照表修好，但**实质法学定性与重大方向取舍仍留给具备法学背景的维护者或维护者团队共决**。
    - **外部 Fork 安全先审后动**：动手前必须先通读原 PR 完整 diff，确认无恶意工作流、篡改脚本、密钥外泄或受著作权保护的商业书摘录，再在干净的独立工作树检出与运行验证。
 
-可用以下命令核实 PR 状态、分支可写性与静默时间（也可用 `python scripts/repo_rsi_digest.py --hours 168` 直接从 `stale_blocked_ready_for_relay` 与 `stale_unreserved_draft_for_relay` 队列中选取）：
+用 `python scripts/repo_rsi_digest.py --hours 168` 初筛候选。Ready 队列只按当前提交的明确退修时间或必需检查失败的完成时间计时，取最近阻塞与 PR 最近更新时间中的较晚者。非作者更新也可能推迟入列。运行中、等待批准、结果不明和仅知当前存在冲突时，不能从提交时间推算已阻塞多久。
+
+两个队列都只供人工复查。接手前核实最新提交、阻塞是否仍在、作者评论和行内回复、排期与保留声明。证据不足时暂缓。以下命令可辅助核实 PR 状态和分支可写性。
 
 ```bash
 repo=lean-cn-law/lean-cn-law
 gh pr view "$pr" -R "$repo" --json number,title,author,state,isDraft,baseRefName,headRepositoryOwner,headRepository,headRefName,headRefOid,maintainerCanModify,mergeable,updatedAt,labels
 gh api --paginate "repos/$repo/pulls/$pr/reviews"
+gh api --paginate "repos/$repo/pulls/$pr/comments"
 gh api --paginate "repos/$repo/issues/$pr/comments"
 ```
 
