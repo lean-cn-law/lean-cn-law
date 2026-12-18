@@ -142,4 +142,25 @@ example : completion.reading.source.provision = ⟨.registered "labor_inspection
       [⟨.registered "labor_inspection_regulation_article_20", "2004-11-01", 20, "2"⟩, completion.reading.source.provision] := by
   decide
 
+theorem review_limitation (x : Conduct) (t : PlainDate) (h : History) (d : Nat)
+    (c a e : FactStatus) :
+    (review.expected x t h d c a e).1 = assess x t h := rfl
+
+theorem review_completion (x : Conduct) (t : PlainDate) (h : History) (d : Nat)
+    (c a e : FactStatus) :
+    (review.expected x t h d c a e).2 = completion.expected d c a e := rfl
+
+theorem review_extension (x : Conduct) (t : PlainDate) (h : History) (d : Nat)
+    (c a e : FactStatus) (lo : 60 < d) (hi : d ≤ 90) :
+    review.expected x t h d c a e = (assess x t h, c.and (a.and e)) := by
+  exact Prod.ext (review_limitation x t h d c a e)
+    ((review_completion x t h d c a e).trans (intermediate d c a e lo hi))
+
+example (approval : FactStatus) :
+    review.expected (.oneOff (date("2020-02-29"))) (date("2023-08-01"))
+      ⟨.confirmedAbsent, .confirmedAbsent, .firstOn (date("2022-02-28"))⟩
+      76 .established approval .established = (.notBarred, approval) := by
+  rw [review_extension _ _ _ _ _ _ _ (by decide) (by decide)]
+  cases approval <;> decide
+
 end CnLaw.Semantics.LaborInspectionJointReview
