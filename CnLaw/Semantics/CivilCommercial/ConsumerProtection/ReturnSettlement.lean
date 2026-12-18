@@ -144,4 +144,38 @@ example : returnSettlement.expected .established .established .undetermined .neg
 example : returnSettlement.expected .established .established .negated .undetermined
     (some 0) (some 0) (some []) = (.established, some (0, 0)) := by rfl
 
+/-- 对所有退货依据逐项核算。凭证价缺失时，无法核对已证价差。 -/
+theorem settlement_exact (o s a p : FactStatus) (i x : Option Nat)
+    (r : Option (List Nat)) :
+    let price := match i, p, x with
+      | none, _, _ => none
+      | some v, .negated, _ => some v
+      | some _, .established, some paid => some paid
+      | some v, .undetermined, some paid => if paid = v then some v else none
+      | _, _, _ => none
+    (returnSettlement.expected o s a p i x r).2 =
+      if o = .established ∧ (s = .established ∨ a = .established) then
+        match price, r with
+        | some v, some xs => some (v - firstPositive xs, v - xs.sum)
+        | _, _ => none
+      else none := by
+  intro price
+  have hp : (if p = .negated then i else refundPrice.expected p i x) = price := by
+    unfold price
+    cases i <;> cases p <;> cases x <;> simp [refundPrice] <;>
+      exact fun h => h.symm
+  have app := applies_iff o s a p i x r
+  change o.and (s.or a) = .established ↔ _ at app
+  by_cases h : o.and (s.or a) = .established
+  · rw [ite_eq_left (app.mp h)]
+    simp only [returnSettlement, h, hp]
+    cases price <;> cases r <;> rfl
+  · rw [ite_eq_right (mt app.mpr h)]
+    exact no_basis_no_amount o s a p i x r h
+
+example : (returnSettlement.expected .established .negated .established .established
+    (some 120) (some 90) (some [40, 50])).2 = some (50, 0) ∧
+    (returnSettlement.expected .established .negated .established .established
+    (some 90) (some 120) (some [40, 50])).2 = some (80, 30) := by decide
+
 end CnLaw.Semantics.CivilCommercial.ConsumerProtection.ReturnSettlement
