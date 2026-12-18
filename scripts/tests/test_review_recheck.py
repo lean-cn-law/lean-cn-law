@@ -120,6 +120,18 @@ class ReviewRecheckTests(unittest.TestCase):
         self.assertEqual(row["group"], "current_other")
         self.assertEqual(row["blocked"], ["K", "S"])
 
+    def test_chinese_review_with_pending_ci_and_updated_head(self):
+        for sha, group in [(OLD, "stale_review"), (HEAD, "current_k_only")]:
+            pr = node(request(sha, body=BODY_ZH))
+            commit = pr["commits"]["nodes"][0]["commit"]
+            commit["statusCheckRollup"] = {"state": "PENDING", "contexts": {
+                "pageInfo": {"hasNextPage": False},
+                "nodes": [dict(name="verify", status="IN_PROGRESS", conclusion=None)],
+            }}
+            row = rr.classify(pr)
+            self.assertEqual(row["group"], group)
+            self.assertNotIn(row["checks"], ("SUCCESS", "FAILURE"))
+
     def test_partial_or_ambiguous_evidence(self):
         for body in ("", BODY.replace(HEAD, OLD), BODY.replace("PASS", "UNVERIFIED"),
                      BODY.replace("**S**", "**K**"), BODY.replace("S, K", "K"),

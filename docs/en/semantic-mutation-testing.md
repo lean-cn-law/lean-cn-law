@@ -111,6 +111,8 @@ Contributors are warmly invited to extend [`scripts/semantic_mutation_check.py`]
 
 ### Incremental PR sampling
 
+In single-file mode, `--prefer-base <full commit SHA>` prioritizes definitions intersecting Git diff hunks and fills any remaining slots from the same module. Deletions use the preceding line as an anchor. Proof-only changes or no matching candidates fall back to module sampling. The results do not measure changed-line coverage.
+
 After successful core checks on a ready PR, `verify` compares the trial merge with its first parent, skipping the lightweight documentation path. It samples up to six mutants per module across operators and definitions for the first two added or modified semantics modules in path order, including their direct consumers. The advisory step has a 90-second budget and does not block merging. To reproduce it in a clean, built checkout, run `python3 scripts/mutation_advisory.py --base <base-commit>`. The comparison ends at HEAD.
 
 The summary reports elapsed time, valid samples, local and downstream detections, survivors, invalid mutants and skipped modules. The log records module names, fingerprints, checked paths and diagnostics. Zero valid samples, timeouts and baseline failures leave coverage unresolved. For survivors, check reachable inputs, the promised behavior and any indirect proofs outside the run using the [review checklist](../../.agents/skills/lean-cn-law-pr-review/tracks/lean.md). Detection counts alone do not measure false positives.

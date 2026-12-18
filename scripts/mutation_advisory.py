@@ -19,12 +19,13 @@ MODULE_LIMIT = 2
 SAMPLE_SIZE = 6
 
 
-def sample(rel: str) -> dict:
+def sample(rel: str, base: str) -> dict:
     # Follow the same single-file defaults as authors, including new operators.
     with tempfile.TemporaryDirectory() as tmp:
         output = Path(tmp) / "sample.json"
         subprocess.run([
             sys.executable, "scripts/semantic_mutation_check.py", "--file", rel,
+            "--prefer-base", base,
             "--check-downstream", "--max-mutants-per-module", str(SAMPLE_SIZE),
             "--jobs", "2", "--timeout", "30", "--json-out", str(output),
         ], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
@@ -86,7 +87,7 @@ def main() -> int:
             continue
         start = time.monotonic()
         try:
-            result = sample(rel)
+            result = sample(rel, base)
             print(json.dumps(result), file=sys.stderr, flush=True)
             note = describe(result)
         except (OSError, subprocess.CalledProcessError, KeyError, ValueError, TypeError) as exc:

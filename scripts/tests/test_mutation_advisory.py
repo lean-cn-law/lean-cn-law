@@ -12,6 +12,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import mutation_advisory as advisory  # noqa: E402
+import semantic_mutation_check as engine  # noqa: E402
 
 REL = "CnLaw/Semantics/Test.lean"
 PLAN = ["CnLaw/Findings/Consumer.lean"]
@@ -33,6 +34,20 @@ DOWNSTREAM = dict(status="KILLED", kill_stage="downstream", reason_category="dow
 
 
 class AdvisoryTests(unittest.TestCase):
+    def test_changed_definition_precedes_old_definitions_with_fallback(self):
+        src = "".join(f"def f{i} (n : Nat) : Nat := n + 1\n" for i in range(10))
+        _, candidates = engine.generate_mutants_for_source(src, REL)
+        with patch.object(subprocess, "check_output", return_value=(
+                b"@@ -9 +9,2 @@\n@@ -13,2 +12,0 @@\n")):
+            ranges = engine.changed_ranges(ROOT, "a" * 40, REL)
+        self.assertEqual(ranges, [(9, 10), (12, 12)])
+        chosen = engine.select_changed_first(candidates, 6, "X", ranges)
+        self.assertEqual({m.decl_name for m in chosen[:2]}, {"f8", "f9"})
+        self.assertEqual([m.mutant_id for m in chosen], [f"X-{i:02d}" for i in range(1, 7)])
+        for limit, lines in [(0, ranges), (6, [(30, 31)])]:
+            self.assertEqual(engine.select_changed_first(candidates, limit, "M", lines),
+                             engine.select_stratified_mutants(candidates, limit))
+
     def test_no_candidates_or_only_invalid_never_implies_pass(self):
         for data in [result(), result(INVALID, INVALID)]:
             advisory.validate(REL, data)
@@ -42,13 +57,14 @@ class AdvisoryTests(unittest.TestCase):
     def test_survivors_and_downstream_rejections_reported_separately(self):
         def run(cmd, **kwargs):
             self.assertIn("--check-downstream", cmd)
+            self.assertEqual(cmd[cmd.index("--prefer-base") + 1], "a" * 40)
             self.assertNotIn("--fail-on-survived", cmd)
             self.assertTrue(kwargs["check"])
             Path(cmd[cmd.index("--json-out") + 1]).write_text(
                 json.dumps(result(SURVIVED, DOWNSTREAM, INVALID)), encoding="utf-8")
 
         with patch.object(subprocess, "run", side_effect=run):
-            report = advisory.describe(advisory.sample(REL))
+            report = advisory.describe(advisory.sample(REL, "a" * 40))
         self.assertIn("有效 2", report)
         self.assertIn("直接下游检出 1，存活 1，无效 1", report)
 
