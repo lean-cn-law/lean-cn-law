@@ -201,4 +201,33 @@ example : ¬ catchUp.expected [] ExactRat.zero ∧
     ¬ equalGate.expected [ExactRat.one] ExactRat.one := by
   simp [catchUp, equalGate, ExactRat.one]
 
+theorem lapse_exact (order : FactStatus) : lapse.expected order = order := rfl
+
+theorem equal_member_iff (rank : List ExactRat) (x : ExactRat) :
+    equalGate.expected rank x ↔ x.num < x.den ∧ x ∈ rank ∧
+      ∀ y ∈ rank, x.num * y.den = y.num * x.den := Iff.rfl
+
+theorem catch_up_member_iff (rank : List ExactRat) (x : ExactRat) :
+    catchUp.expected rank x ↔ x.num < x.den ∧ x ∈ rank ∧
+      ∀ y ∈ rank, x.num * y.den ≤ y.num * x.den := Iff.rfl
+
+theorem reading_correspondence (rank : List ExactRat) (x : ExactRat) :
+    (equalReading.applies (rank,x) ↔ x ∈ rank) ∧
+    (equalReading.holds (rank,x) ↔ equalGate.expected rank x) ∧
+    (catchUpReading.applies (rank,x) ↔ x ∈ rank) ∧
+    (catchUpReading.holds (rank,x) ↔ catchUp.expected rank x) :=
+  ⟨Iff.rfl, Iff.rfl, Iff.rfl, Iff.rfl⟩
+
+theorem order_invariant (xs ys : List ExactRat) (x : ExactRat) (perm : xs.Perm ys) :
+    (equalGate.expected xs x ↔ equalGate.expected ys x) ∧
+    (catchUp.expected xs x ↔ catchUp.expected ys x) := by
+  simp only [equal_member_iff, catch_up_member_iff, perm.mem_iff, iff_self, and_self]
+
+example :
+    let a : ExactRat := ⟨1, 3, by decide⟩
+    let b : ExactRat := ⟨2, 6, by decide⟩
+    equalGate.expected [a,b] b ∧ equalGate.expected [b,a] b ∧
+    catchUp.expected [a,b] b ∧ catchUp.expected [b,a] b := by
+  simp [equal_member_iff, catch_up_member_iff]
+
 end CnLaw.Semantics.Bankruptcy.PlanDistribution

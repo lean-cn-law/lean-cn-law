@@ -11,3 +11,5 @@
 [An objection to screening item 17](https://github.com/lean-cn-law/lean-cn-law/issues/443#issuecomment-7644015999) questions whether lower-paid peers must also wait (`db18654231f3`). At recoveries of 20/100, 20/200 and 0/50, only the third creditor passes the catch-up test. At 5/50 the third ties with the second and both pass. Universal equality blocks all three in both rounds. Each reading remains `unverified`.
 
 Supply the full same-rank group for one round, including the claimant and unpaid peers. The model assumes cumulative payments divided by the original claim. Resolve invalid accounts before drawing group conclusions. The tests leave funding, actual payouts, restitution and security interests open.
+
+`lapse_exact` preserves all three states of the order. `equal_member_iff` and `catch_up_member_iff` test the unpaid share, membership and cross products for each person. `reading_correspondence` fixes both candidates’ scope and result, and `order_invariant` proves that reordering preserves each person’s result. With 1/3 and 2/6, the 2/6 record qualifies under both readings in either position.
