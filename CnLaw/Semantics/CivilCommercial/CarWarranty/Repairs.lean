@@ -335,4 +335,139 @@ example :
     newChoice.expected { f (some 61) with rows :=
       (f (some 61)).rows ++ [r 3 (some 0), r 4 (some 0), r 5 (some 0)] } = .established := by decide
 
+@[legal_auxiliary "在任意初值上把最大值的严格下界还原为某个问题的见证"]
+private theorem fold_above (keys : List Nat) (val : Nat → Nat) (b n : Nat) :
+    b < keys.foldl (fun m k => max m (val k)) n ↔ b < n ∨ ∃ k ∈ keys, b < val k := by
+  induction keys generalizing n with
+  | nil => simp
+  | cons a xs ih =>
+    rw [List.foldl_cons, ih, show b < max n (val a) ↔ b < n ∨ b < val a by omega]
+    simp [or_assoc]
+
+@[legal_auxiliary "非空且已核实的问题表恰按每次事件输出一组"]
+private theorem groups_exact (xs : List Repair)
+    (known : ∀ r ∈ xs, ∃ ids, r.issues = some ids ∧ ids ≠ []) :
+    (xs.mapM fun r => r.issues.bind fun ids =>
+      if ids.isEmpty then none else some ids) = some (xs.map fun r => r.issues.getD []) := by
+  induction xs with
+  | nil => rfl
+  | cons r rs ih =>
+    obtain ⟨ids, h, ne⟩ := known r (by simp)
+    have rest := ih (fun q hq => known q (by simp [hq]))
+    cases ids with
+    | nil => contradiction
+    | cons a as => simp only [List.mapM_cons, List.map_cons, h, rest]; rfl
+
+theorem peak_iff (xs : List Repair) (b : Nat)
+    (known : ∀ r ∈ xs, ∃ ids, r.issues = some ids ∧ ids ≠ []) :
+    (∃ n, peak xs = some n ∧ b < n) ↔
+      ∃ k, b < xs.countP (fun r => (r.issues.getD []).contains k) := by
+  let gs := xs.map fun r => r.issues.getD []
+  have h : peak xs = some (gs.flatten.foldl
+      (fun m k => max m (gs.countP (·.contains k))) 0) := by
+    unfold peak
+    rw [groups_exact xs known]
+    rfl
+  rw [h]
+  simp only [Option.some.injEq, exists_eq_left', fold_above, Nat.not_lt_zero, false_or]
+  constructor
+  · rintro ⟨k, _, hk⟩
+    exact ⟨k, by simpa [gs, Function.comp_def] using hk⟩
+  · rintro ⟨k, hk⟩
+    have hc : b < gs.countP (·.contains k) := by simpa [gs, Function.comp_def] using hk
+    obtain ⟨g, hg, contains⟩ := List.countP_pos_iff.mp (Nat.zero_lt_of_lt hc)
+    exact ⟨k, List.mem_flatten.mpr ⟨g, hg, by simpa using contains⟩, hc⟩
+
+@[legal_auxiliary "去重不会增加元素个数，长度相等说明编号没有重复"]
+private theorem unique_length (xs : List Nat) :
+    xs.eraseDups.length ≤ xs.length ∧ (xs.eraseDups.length = xs.length → xs.Nodup) := by
+  cases xs with
+  | nil => simp
+  | cons a xs =>
+    let p := fun b : Nat => !b == a
+    have le := List.length_filter_le p xs
+    have step := unique_length (xs.filter p)
+    rw [List.eraseDups_cons, List.length_cons, List.length_cons]
+    change (xs.filter p).eraseDups.length + 1 ≤ xs.length + 1 ∧
+      ((xs.filter p).eraseDups.length + 1 = xs.length + 1 → (a :: xs).Nodup)
+    constructor
+    · exact Nat.succ_le_succ (Nat.le_trans step.1 le)
+    · intro he
+      have len : (xs.filter p).length = xs.length := by have := step.1; omega
+      have all := List.length_filter_eq_length_iff.mp len
+      have same := List.filter_eq_self.mpr all
+      rw [List.nodup_cons]
+      refine ⟨fun ha => ?_, ?_⟩
+      · have := all a ha
+        simp [p] at this
+      · rw [same] at step he
+        exact step.2 (Nat.succ.inj he)
+termination_by xs.length
+decreasing_by exact Nat.lt_succ_of_le (List.length_filter_le _ _)
+
+theorem events_unique (f : File) (xs : List Repair) (h : f.events = some xs) :
+    (xs.map Repair.id).Nodup ∧ xs = f.rows.eraseDups := by
+  unfold File.events at h
+  simp only [Bool.and_eq_true, beq_iff_eq] at h
+  split at h
+  · rename_i ok
+    cases h
+    exact ⟨(unique_length _).2 (by simpa using ok.2), rfl⟩
+  · contradiction
+
+theorem repeated_copy (f : File) (r : Repair) (hr : r ∈ f.rows) :
+    ({ f with rows := f.rows ++ [r] } : File).events = f.events := by
+  simp [File.events, List.eraseDups_append, List.removeAll, hr]
+
+@[legal_auxiliary "互异编号表中任意两笔同号记录相同"]
+private theorem same_record (xs : List Repair) (x y : Repair)
+    (hx : x ∈ xs) (hy : y ∈ xs) (same : x.id = y.id)
+    (unique : (xs.map Repair.id).Nodup) : x = y := by
+  induction xs with
+  | nil => simp at hx
+  | cons r rs ih =>
+    rw [List.map_cons, List.nodup_cons] at unique
+    rcases List.mem_cons.mp hx with rfl | hxrest <;>
+      rcases List.mem_cons.mp hy with rfl | hyrest
+    · rfl
+    · exact False.elim (unique.1 (List.mem_map.mpr ⟨y, hyrest, same.symm⟩))
+    · exact False.elim (unique.1 (List.mem_map.mpr ⟨x, hxrest, same⟩))
+    · exact ih hxrest hyrest unique.2
+
+theorem conflicting_records (f : File) (x y : Repair)
+    (hx : x ∈ f.rows) (hy : y ∈ f.rows) (same : x.id = y.id)
+    (conflict : x ≠ y) (ready : f.ready = .established) :
+    oldExchange.expected f = .undetermined ∧ newChoice.expected f = .undetermined := by
+  apply unresolved_records f ready
+  cases h : f.events with
+  | none => rfl
+  | some xs =>
+    obtain ⟨unique, rfl⟩ := events_unique f xs h
+    exact False.elim (conflict (same_record _ x y (List.mem_eraseDups.mpr hx)
+      (List.mem_eraseDups.mpr hy) same unique))
+
+theorem thresholds_by_issue (f : File) (xs : List Repair) (h : f.events = some xs)
+    (ready : f.ready = .established)
+    (known : ∀ r ∈ xs, ∃ ids, r.issues = some ids ∧ ids ≠ []) :
+    (oldExchange.expected f = .established ↔
+      (∃ d, cumulative oldDays.expected xs = some d ∧ 35 < d) ∨
+      ∃ k, 5 < xs.countP (fun r => (r.issues.getD []).contains k)) ∧
+    (newChoice.expected f = .established ↔
+      (∃ d, cumulative newDays.expected xs = some d ∧ 30 < d) ∨
+      ∃ k, 4 < xs.countP (fun r => (r.issues.getD []).contains k)) := by
+  simp only [oldExchange, newChoice, both, either, ready, true_and, above_iff, h,
+    Option.bind_some, peak_iff xs _ known, iff_self, and_self]
+
+example :
+    let r := fun i k => Repair.mk i (some [k, k, 90 + i]) (some 60) (some 0) (some 0) (some 0)
+    let f := File.mk .established .established .established .established true
+      ((List.range 7).map fun i => r i 10)
+    let g := { f with rows := (List.range 7).map fun i => r i i }
+    let conflict := { f with rows := r 0 11 :: f.rows }
+    f.events.bind peak = some 7 ∧ g.events.bind peak = some 1 ∧
+    oldExchange.expected f = .established ∧ newChoice.expected f = .established ∧
+    oldExchange.expected g = .negated ∧ newChoice.expected g = .negated ∧
+    oldExchange.expected conflict = .undetermined ∧
+    newChoice.expected conflict = .undetermined := by decide
+
 end CnLaw.Semantics.CarWarranty
