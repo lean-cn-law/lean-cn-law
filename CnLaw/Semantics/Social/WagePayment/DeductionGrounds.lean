@@ -272,4 +272,36 @@ example :
     test (100000 + 0 - 60000) 30000 10000 = .established ∧
     test (100000 + 0 - 60000) 30000 10001 = .negated := by decide
 
+theorem withholding_negated_iff (f : Withholding) :
+    withholding.expected f = .negated ↔
+      f.taxRemittance = .negated ∧
+      (f.socialInsuranceRemittance = .negated ∨ f.personalShare = .negated) ∧
+      (f.childOrParentSupport = .negated ∨ f.judgmentOrRulingRequires = .negated) ∧
+      f.otherFeeByLawOrRegulation = .negated := by
+  simp [withholding, listed, FactStatus.or_eq_negated_iff, and_no]
+
+theorem reduction_negated_iff (f : Reduction) (p m : Nat) :
+    reduction.expected f p m = .negated ↔
+      f.nationalLawOrRegulationExpress = .negated ∧ f.lawfulContractExpress = .negated ∧
+      (f.lawfulExpressFactoryRule = .negated ∨ f.congressApproved = .negated) ∧
+      (f.payrollLinked = .negated ∨ f.benefitFell = .negated ∨
+        f.payMustFall = .negated ∨ (m ≠ 0 ∧ p < m)) ∧
+      f.correspondingLeaveOrLikeReduction = .negated := by
+  by_cases h : m = 0 <;>
+    simp [reduction, excluded, FactStatus.or_eq_negated_iff, and_no, h, bool_no]
+
+example :
+    let f : Withholding := ⟨.negated, .established, .undetermined, .negated, .negated, .negated⟩
+    withholding.expected f = .undetermined ∧
+    withholding.expected { f with personalShare := .negated } = .negated ∧
+    withholding.expected { f with taxRemittance := .established } = .established := by decide
+
+example :
+    let f : Reduction := ⟨.negated, .negated, .established, .undetermined,
+      .negated, .negated, .negated, .negated⟩
+    reduction.expected f 100 100 = .undetermined ∧
+    reduction.expected { f with congressApproved := .negated } 100 100 = .negated ∧
+    reduction.expected { f with lawfulContractExpress := .established } 100 100 =
+      .established := by decide
+
 end CnLaw.Semantics.WagePayment.DeductionGrounds

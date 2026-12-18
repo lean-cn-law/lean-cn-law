@@ -21,3 +21,5 @@
 最低标准待核时，`compensation_negated_iff` 和 `excessive_total` 仍能排除已知超限的扣款。月工资仍为 3000 元，核定应赔额 1000 元时，已扣 600.01 元且不再追加也超比例。若核定应赔额只有 1 元，已扣 1 元再扣 0.01 元就超余额。`unknown_standard` 说明，只要本人原因、实际损失和赔偿约定均未被否定，正额合计又未超余额和比例，标准待核时结果就保持未定。已核标准下，扣后不足保底也会否定支持。
 
 工资基数、责任、应赔余额和当地标准由外部核定。模型的上限定理沿用 [LossDeduction](../../../CnLaw/Semantics/Social/WagePayment/LossDeduction.lean) 的上限，不决定混合扣款次序、税费数额或地方特别规则。
+
+`withholding_negated_iff` 和 `reduction_negated_iff` 分别刻画何时所有列举路径均已排除。社保个人份额待核或职代会批准待核，其他路径均已排除时结论仍待核。若另有已查明的税款代扣或合法合同明文依据，相应结论即成立。
