@@ -430,4 +430,32 @@ example : comparison (some 5) 5 .established .established = .established ∧
     comparison (some 5) 4 .established .negated = .negated ∧
     comparison none 4 .established .established = .undetermined := by decide
 
+/-- 落入携带核查档后，缺证只会留下待核结果，不会使票种跳到全价。 -/
+theorem low_ticket_status (i : Bool) (c : Child) (a s u : FactStatus)
+    (low : band i c = .checkCarriage) :
+    ticket i c a s u ≠ .full ∧
+    (ticket i c a s u = .unresolved ↔
+      a ≠ .established ∨
+      (s ≠ .established ∧ u ≠ .established ∧ (s = .undetermined ∨ u = .undetermined))) := by
+  unfold ticket
+  rw [low]
+  cases a <;> cases s <;> cases u <;> decide
+
+/-- 在成人票可比且儿童到站不远于成人时，仍须逐项查验车次和席别。 -/
+theorem comparison_on_route (stop child : Nat) (h : child ≤ stop) (t k : FactStatus) :
+    comparison (some stop) child t k = t.and k := by
+  cases t <;> cases k <;> simp [comparison, h, FactStatus.ofBool, FactStatus.and]
+
+theorem comparison_beyond (stop child : Nat) (h : stop < child) (t k : FactStatus) :
+    comparison (some stop) child t k = .negated := by
+  cases t <;> cases k <;>
+    simp [comparison, Nat.not_le.mpr h, FactStatus.ofBool, FactStatus.and]
+
+example : ticket true ⟨true, 5, 1200, 0⟩ .established .negated .undetermined = .unresolved ∧
+    ticket true ⟨true, 5, 1200, 0⟩ .established .negated .established = .discount ∧
+    ticket true ⟨true, 5, 1200, 0⟩ .established .negated .negated = .freeAllowed := by decide
+
+example : comparison (some 3) 3 .undetermined .established = .undetermined ∧
+    comparison (some 3) 3 .negated .established = .negated := by decide
+
 end CnLaw.Semantics.Economic.Railway.ChildTickets
