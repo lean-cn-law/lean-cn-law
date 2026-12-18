@@ -34,7 +34,7 @@ A browser is enough for [web review](https://lean-cn-law.com/en/review.html) or 
 | [`lean-cn-law-domain-lead`](lean-cn-law-domain-lead/SKILL.md) | **部门 / 单法负责人统筹 / Department & Statute Lead** | 统筹拆解、主动派单与月度交接（区别于 Maintainer 代码审查） | Project #1 任务拆解与派单、零代码 1–2 页《致资深法学顾问书面评审简报》 |
 | [`lean-cn-law-pr-review`](lean-cn-law-pr-review/SKILL.md) | **维护者渐进式独立 PR 审查与审合一体 / Progressive Independent PR Audit & Merge Closeout** | 代码只读独立审查；按改动范围仅加载命中的专项清单（法律语义 / Lean 内核 / 工程与 CI / 对外出版 / 治理协作，及高影响基建附加清单）；具备合并权限者按第 6 步核实后及时合入或说明暂缓原因 | `Independent PR Audit` 审查报告（必查意图/全系统/安全 + 命中专项 + 可选流程改进建议）、`VERDICT: CONVERGED` / `CHANGES_REQUIRED`（格式见 [`protocol.md`](lean-cn-law-pr-review/protocol.md)）及授权范围内的合并或交接 |
 | [`lean-cn-law-pr-repair`](lean-cn-law-pr-repair/SKILL.md) | **作者侧 PR 整改与送审 / Author-Side PR Repair** | 作者按审查意见整改；检测 `CHANGES_REQUESTED`、CI 失败、合并冲突与生成物漂移，复现后根治 | 去重整改队列、本地核验记录、原分支重新提交与逐条回复「意见→改动→核验」（不自行给出 `VERDICT: CONVERGED`） |
-| [`lean-cn-law-governance-rsi`](lean-cn-law-governance-rsi/SKILL.md) | **维护者与负责人共治及协作体检 / Maintainer & Lead Governance & RSI** | 扁平平等共治：任意 Maintainer、负责人及其授权 Agent 均可做全仓协作体检（RSI）、在授权内处理日常事务并维护决策日志 | `repo_rsi_digest.py` 协作体检摘要、结构性根治提案、跨 PR 疏通及 [`docs/decisions.md`](../../docs/decisions.md) 提炼与去冗 |
+| [`lean-cn-law-governance-rsi`](lean-cn-law-governance-rsi/SKILL.md) | **维护者与负责人共治及协作体检 / Maintainer & Lead Governance & RSI** | 扁平平等共治：任意 Maintainer、负责人及其授权 Agent 遵循 AI 原生高并发治理六条铁律开展全仓协作体检（RSI）、门禁前移与日常队列疏通 | `repo_rsi_digest.py` 协作体检摘要、在途爆炸半径评估、高优基建快车道疏通、跨介质法学闭环及 [`docs/decisions.md`](../../docs/decisions.md) 提炼与去冗 |
 | [`lean-cn-law-clear-writing`](lean-cn-law-clear-writing/SKILL.md) | **读者意识与清晰写作 / Reader-Aware Clear Writing** | 撰写文档、官网、PR/Issue/Discussion/评论、Skill 或向人类解释进展时自动对齐读者上下文 | 零内部黑话、零隐性前提、立足读者视角且符合渐进式披露的高可读性文本 |
 
 ### 文档系统与 Skills 的零重复分工（渐进式披露）
@@ -88,6 +88,7 @@ A browser is enough for [web review](https://lean-cn-law.com/en/review.html) or 
 | **维护者直入**：“请审这个修改 CI / Kernel / Skills 的高影响 PR” | 按 `origin/main` 信任基线规则加载 `high-impact.md`，核验非作者独立审查、在途开放 PR 影响评估与过渡窗口/到期日，并在审查输出中声明 `**High-Impact**: REQUIRED` 及对应结果。 |
 | **作者直入**：“按审查意见整改这个 PR 并重新送审” | 使用 `lean-cn-law-pr-repair`，按来源和 ID 去重，复现阻塞项并修复。核验通过后推回原分支，逐条回复并请求独立复审。 |
 | **维护者直入**：“做一轮全仓协作体检并沉淀决策” | 直接命中 `lean-cn-law-governance-rsi`，以平等共同 Owner 视角核查积压队列、过渡白名单（`scripts/verification/*_transition.json`）与 `--inventory` 历史模块迁移进度、跨 PR 评审流动性，并将维护者共识提炼沉淀至中文单语 `docs/decisions.md`。 |
+| **维护者 Agent 高并发基建与跨学科回流**：“大量 PR 出现同类弱证明，同时收到一份场外学者邮件批注和一份 README 里程碑展示 PR” | 遵循 `lean-cn-law-governance-rsi` 六条铁律与 `pr-review` 比例边界：① 将重复证明缺口前移为本地与 CI 确定性检查并用扫描脚本按专题建批次修存量（不下发运动式百单人工回查，对实现无误仅缺额外增强命题的在途 PR 给非阻塞建议而非无限退修）；② 对已有可复算快照支撑的 `README` 门面展示按 `Track W` 反过度防御原则核实放行；③ 对场外学者批注主动包办署名确认、台账入库、`review_impact.py` 影响定位与平实中文回传。 |
 | **会话转公开产物**：“在对话里讨论完方案 A / 方案 1 后，直接起草 PR 正文或公开评论” | 触发 `lean-cn-law-clear-writing` 私聊语境防火墙与外发前冷读清洗：公开标题、正文与提交说明中彻底剥离孤立的“方案 A / 方案 1”“按你推荐的”等对话代号，改写为自解释业务描述，并通过 `python scripts/tests/test_human_readability.py --check-draft <草稿路径>` 零告警。 |
 
 ## 相关文档 / Related Documentation

@@ -79,6 +79,6 @@ description: "部门法与单部法律负责人日常统筹（处理本部门 Is
    - [ ] 备选修改方向（“[1 句拟议修法/解释案文]”）在体系上是否存在副作用？
 ```
 
-### 4. 顾问反馈回流闭环
-- 收到资深顾问的书面批注或口头反馈后，AI 负责将其整理为规范的中文复核记录，取得公开许可并确认署名方式后回写至对应部门复核 Issue（`#442`–`#449`）；
-- 若顾问意见推翻或修正了既有公开定性，立即交由维护者按 [`docs/maintainer-playbook.md`](../../../docs/maintainer-playbook.md) 登记入 [`docs/decisions.md`](../../../docs/decisions.md) 并派发模型纠偏任务。
+### 4. 顾问反馈回流与跨介质“最后一公里”闭环
+- **零 Git 门槛包办到底**：许多提供核心裁断的法学学者、法官与实务律师不使用 GitHub 或不操作代码分支（常通过书面简报批注、在线文档、邮件、网页抽题或口述反馈）。收到意见后，负责人与维护者 Agent 必须主动包办完整工程闭环——确认可公开措辞与真实署名方式 → 回写对应部门复核 Issue（`#442`–`#449`）并按 [`docs/review/README.md`](../../../docs/review/README.md) 结构化记入复核台账 → 运行 `python scripts/review_impact.py` 定位受影响的 Lean 模型并派发或完成修订 PR → 将公开链接与修订后的平实中文结论回传给顾问本人，绝不把分支冲突或脚本操作推给法律人；
+- 若顾问意见推翻或修正了既有公开定性，立即交由维护者按 [`docs/maintainer-playbook.md`](../../../docs/maintainer-playbook.md) 登记入 [`docs/decisions.md`](../../../docs/decisions.md) 并同步跟进模型纠偏。
