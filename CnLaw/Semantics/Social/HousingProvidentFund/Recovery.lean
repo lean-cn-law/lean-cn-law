@@ -141,4 +141,36 @@ example :
     recovery.expected.1 {y with application := {a with decision := .noApproval}} =
       ⟨100, 0, .negated, .negated⟩ := by decide
 
+theorem recovery_exact (e : Entry) (xs : List Entry) :
+    recovery.expected.1 e = assess e ∧ recovery.expected.2 xs = balance xs := ⟨rfl, rfl⟩
+
+theorem deferred_exact (a : Application) (n : Nat) (hn : 0 < n)
+    (i r : FactStatus) (c : Nat) (h : approved a = true) :
+    recovery.expected.1 ⟨a, .defer n hn, i, r, c⟩ =
+      ⟨0, n - c, .negated, if c < n then i else .negated⟩ := by
+  cases i <;> by_cases hc : c < n <;>
+    simp [recovery, assess, due, h, hc, FactStatus.ofBool, FactStatus.and]
+
+theorem balance_exact (xs : List Entry) :
+    recovery.expected.2 xs = (xs.map fun e =>
+      if approved e.application then
+        match e.request with
+        | .reduce .. => 0
+        | .defer n _ => n - e.creditedFen
+      else 0).sum := by
+  change balance xs = _
+  unfold balance
+  congr 2
+  funext e
+  rcases e with ⟨a, q, i, r, c⟩
+  cases q <;> cases h : approved a <;> simp [assess, h]
+
+example :
+    let a : Application := ⟨true, false, true, true, .committee⟩
+    let x : Entry := ⟨a, .defer 100 (by decide), .undetermined, .negated, 98⟩
+    let y : Entry := ⟨a, .defer 100 (by decide), .established, .negated, 103⟩
+    let z : Entry := ⟨a, .defer 10 (by decide), .negated, .negated, 7⟩
+    recovery.expected.1 x = ⟨0, 2, .negated, .undetermined⟩ ∧
+    recovery.expected.2 [x,y] = 2 ∧ recovery.expected.2 [x,y,z] = 5 := by decide
+
 end CnLaw.Semantics.HousingProvidentRelief.Recovery
