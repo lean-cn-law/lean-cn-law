@@ -13,3 +13,5 @@ A receipt shows RMB 100 and the consumer paid RMB 80. If the trader fails to pro
 This reading treats the second sentence as changing the price basis while retaining the single-payment requirement. Group transfers across channels into verified refund events in chronological order. Amounts are in fen. The shortfalls describe the record at review time and leave entitlement, lateness and treatment of excess payments open.
 
 `settlement_exact` gives both exact shortfalls for any sequence of refunds and all evidence states under statutory, agreed and concurrent grounds. With only an agreement, a proven difference, a receipt for 120 fen and 90 fen paid, refunds of 40 and 50 fen leave first and cumulative shortfalls of 50 and 0 fen. Swapping the prices gives 80 and 30 fen.
+
+`basis_exact` and `basis_negated_iff` show that prices and refund records do not affect the status of the grounds for a return. A negative result requires and follows from a negative finding on trader status or on both statutory and contractual grounds. With only contractual grounds established, unverified and disproved trader status both leave the amount absent. The former remains unresolved.

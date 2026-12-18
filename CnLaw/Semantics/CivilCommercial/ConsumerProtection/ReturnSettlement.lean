@@ -178,4 +178,19 @@ example : (returnSettlement.expected .established .negated .established .establi
     (returnSettlement.expected .established .negated .established .established
     (some 90) (some 120) (some [40, 50])).2 = some (80, 30) := by decide
 
+/-- 第一项如实保留证据的三种状态，金额材料不改变退货依据。 -/
+theorem basis_exact (o s a p : FactStatus) (i x : Option Nat) (r : Option (List Nat)) :
+    (returnSettlement.expected o s a p i x r).1 = o.and (s.or a) := rfl
+
+theorem basis_negated_iff (o s a p : FactStatus) (i x : Option Nat) (r : Option (List Nat)) :
+    (returnSettlement.expected o s a p i x r).1 = .negated ↔
+      o = .negated ∨ (s = .negated ∧ a = .negated) := by
+  rw [basis_exact]
+  cases o <;> cases s <;> cases a <;> decide
+
+example : returnSettlement.expected .undetermined .negated .established .negated
+    (some 100) none (some []) = (.undetermined, none) ∧
+    returnSettlement.expected .negated .negated .established .negated
+    (some 100) none (some []) = (.negated, none) := by decide
+
 end CnLaw.Semantics.CivilCommercial.ConsumerProtection.ReturnSettlement
