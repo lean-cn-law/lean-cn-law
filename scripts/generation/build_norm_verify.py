@@ -222,9 +222,10 @@ def render_snapshot(source: dict) -> list[str]:
             f"#guard {source['fingerprint']} == {digest}"]
 
 
-def scan_compiled_bindings(model_modules: tuple[str, ...]) -> str:
+def scan_compiled_bindings(model_modules: tuple[str, ...], *, build_stdout=None) -> str:
     """Build and scan one exact import set, returning the immutable JSONL stream."""
-    subprocess.run(["lake", "build", "CnLawNormVerify.Discovery", *model_modules], cwd=ROOT, check=True)
+    subprocess.run(["lake", "build", "CnLawNormVerify.Discovery", *model_modules], cwd=ROOT, check=True,
+                   stdout=build_stdout)
     # Avoid formatting the entire JSONL stream as a single Lean diagnostic.
     # Keep #eval (MetaM uses the imported environment) and its failure status.
     with tempfile.TemporaryDirectory() as tmp:
@@ -777,7 +778,8 @@ def baseline_projection_inventory(base: str, prefix: str = PROJECTION_INVENTORY_
     return result
 
 
-def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrations: dict) -> dict[str, list[dict]]:
+def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrations: dict,
+                       *, on_pending=None) -> dict[str, list[dict]]:
     """Select the existing reviewed snapshot using generated national metadata and exact version."""
     index = load_national_index()
     groups = {g["module"]: g for g in registrations["groups"]}
@@ -841,11 +843,15 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
                 raise ValueError(f"Unsupported law registration state: {claim['registration']}")
             metadata = [s for s in index if s["law_id"] == claim["law"]]
             if len(metadata) == 1 and norm_data_module(metadata[0]) is None:
+                if on_pending is not None:
+                    on_pending(b, "Norm unavailable")
                 print(f"PENDING [Norm unavailable] {b['declaration']}: registered source has no national Norm module")
                 break
             candidates = [s for s in sources.values() if source_matches(s, claim["law"], claim["edition"])]
             metadata = [s for s in index if len(candidates) == 1 and s["law_id"] == candidates[0]["law"]]
             if len(candidates) != 1 or len(metadata) != 1:
+                if on_pending is not None:
+                    on_pending(b, "source/version")
                 print(f"PENDING [source/version] {b['declaration']}: no unique reviewed snapshot for {claim['law']} {claim['edition']} (no semantic verdict)")
                 break
             source, meta = candidates[0], metadata[0]
@@ -910,12 +916,16 @@ def resolve_discovered(bindings: list[dict], sources: dict[str, dict], registrat
             if primary:
                 candidates = primary
             if len(candidates) != 1:
+                if on_pending is not None:
+                    on_pending(b, "ownership")
                 print(f"PENDING [ownership] {b['declaration']}: no unique downstream group with all reviewed sources")
                 continue
             owner = candidates[0]["module"]
             name = lean_name(b["declaration"])
             check = {"function": name + "Review", "arguments": [{"declaration": name}, *[{"declaration": s} for s in source_names]]}
             if regression_key(check) not in reviewed:
+                if on_pending is not None:
+                    on_pending(b, "review")
                 print(f"PENDING [review] {name}: no audited comparison yet")
                 continue
             checks.setdefault(owner, []).append(check)
