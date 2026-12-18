@@ -1318,5 +1318,91 @@ class CommittedBenchmarkSyncTests(unittest.TestCase):
                     self.assertEqual(smc.main(["--check"]), 1)
 
 
+class ExtendedOperatorsTests(unittest.TestCase):
+    SAMPLE_FACT_AND_TUPLE = """\
+namespace DemoThreeValued
+
+def checkPair (a b c : FactStatus) : FactStatus × FactStatus :=
+  let first := a.and b
+  let second := FactStatus.all [a, b, c]
+  match a with
+  | .undetermined => (.undetermined, second)
+  | _ => (first, second)
+
+theorem only_first_established (a b c : FactStatus) :
+    (checkPair a b c).1 = .established ↔ a = .established ∧ b = .established := by
+  sorry
+
+end DemoThreeValued
+"""
+
+    def test_core_only_excludes_extended_operators_by_default(self) -> None:
+        _, core_mutants = smc.generate_mutants_for_source(self.SAMPLE_FACT_AND_TUPLE, "CnLaw/Demo.lean")
+        self.assertFalse(any(m.operator in smc.EXTENDED_OPERATOR_ORDER for m in core_mutants))
+
+    def test_extended_generates_fact_status_collapse_and_tuple_corrupt_mutants(self) -> None:
+        _, ext_mutants = smc.generate_mutants_for_source(
+            self.SAMPLE_FACT_AND_TUPLE, "CnLaw/Demo.lean", include_extended=True
+        )
+        ops = {m.operator for m in ext_mutants}
+        self.assertIn("fact_status_collapse", ops)
+        self.assertIn("tuple_component_corrupt", ops)
+        sub_ops = {m.sub_operator for m in ext_mutants}
+        self.assertIn("fact_and_collapse_undetermined", sub_ops)
+        self.assertIn("fact_undetermined_to_negated", sub_ops)
+        self.assertIn("fact_all_drop_elem", sub_ops)
+        self.assertIn("tuple_swap_adjacent", sub_ops)
+        self.assertIn("tuple_duplicate_first", sub_ops)
+        self.assertIn("tuple_component_to_negated", sub_ops)
+        # Ensure pattern LHS `| .undetermined =>` and theorem body are never mutated
+        for m in ext_mutants:
+            self.assertEqual(m.decl_name, "checkPair")
+            self.assertNotIn("| .undetermined", m.original)
+            # Round-trip exact span check
+            applied = smc.apply_mutant(self.SAMPLE_FACT_AND_TUPLE, m)
+            self.assertNotEqual(applied, self.SAMPLE_FACT_AND_TUPLE)
+
+    def test_legal_model_wrapper_pair_is_not_corrupted_as_value_tuple(self) -> None:
+        src = (
+            "@[legal_model] def art1 : LegalModel (FactStatus → FactStatus) :=\n"
+            "  ⟨{ source := s, methods := [.literal] },\n"
+            "   fun a => a.and .established⟩\n"
+        )
+        _, ext_mutants = smc.generate_mutants_for_source(src, "CnLaw/DemoModel.lean", include_extended=True)
+        self.assertFalse(any(m.operator == "tuple_component_corrupt" for m in ext_mutants), ext_mutants)
+        self.assertTrue(any(m.operator == "fact_status_collapse" for m in ext_mutants), ext_mutants)
+
+    def test_fail_on_survived_flag_returns_nonzero_when_survivors_exist(self) -> None:
+        fake_res = {
+            "summary": {
+                "killed": 1,
+                "valid_total": 2,
+                "kill_rate": 0.5,
+                "killed_local": 1,
+                "killed_downstream": 0,
+                "survived": 1,
+                "invalid": 0,
+            },
+            "mutants": [
+                {
+                    "mutant_id": "M-01",
+                    "line": 10,
+                    "decl_name": "rule",
+                    "operator": "fact_status_collapse",
+                    "sub_operator": "fact_and_collapse_undetermined",
+                    "original": "a.and b",
+                    "replacement": "(match (a.and b) with | .undetermined => .negated | v => v)",
+                    "status": "SURVIVED",
+                }
+            ],
+            "downstream_importers": [],
+            "downstream_unchecked_sources": [],
+        }
+        with patch.object(smc, "run_module_mutation", return_value=fake_res):
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(smc.main(["--file", "CnLaw/Demo.lean", "--fail-on-survived"]), 1)
+                self.assertEqual(smc.main(["--file", "CnLaw/Demo.lean"]), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
