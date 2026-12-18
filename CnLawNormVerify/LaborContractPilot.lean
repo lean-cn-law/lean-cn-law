@@ -18,16 +18,17 @@ private def firstHireSources (model : LegalModel (Facts → Option Assessment)) 
     model.supportingSource? (locate 10 "2"),
     model.supportingSource? (locate 14 "3") ]
 
-#guard
-  let reading := firstHireRule.reading
-  let other := { reading.source with provision := locate 82 "2" }
-  let swapped := { firstHireRule with reading := { reading with source := other } }
-  (firstHireSources swapped).any Option.isNone
+example :
+    let reading := firstHireRule.reading
+    let other := { reading.source with provision := locate 82 "2" }
+    let swapped := { firstHireRule with reading := { reading with source := other } }
+    (firstHireSources swapped).map Option.isSome = [false, true, true] := by decide
 
-#guard
-  let reading := firstHireRule.reading
-  let repeated := { reading with supporting := reading.supporting ++ reading.supporting }
-  (firstHireSources { firstHireRule with reading := repeated }).any Option.isNone
+example :
+    let reading := firstHireRule.reading
+    let repeated := { reading with supporting := reading.supporting ++ reading.supporting }
+    (firstHireSources { firstHireRule with reading := repeated }).map Option.isSome =
+      [true, false, false] := by decide
 
 /-- 主法第82条第1款、第10条第2款、第14条第3款：快照逐字匹配模型所绑引文，
 并精确核对全国 Norm 抽取的所列字段。第82条第2款、第97条第2款单列于证据表，
