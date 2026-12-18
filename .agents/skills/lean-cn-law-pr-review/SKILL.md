@@ -41,6 +41,8 @@ description: "独立审查或复审 lean-cn-law 的 PR，核对高影响变更�
 | **`G`** | 仓库宪法、扁平治理、决策日志、文档与 Agent Skills 规范：`AGENTS.md`、`GOVERNANCE.md`、`docs/decisions.md`、`docs/{,en/}maintainer-playbook.md`、`CONTRIBUTING*`、`.agents/skills/`、`.github/PULL_REQUEST_TEMPLATE.md`、`.github/CODEOWNERS` | [`tracks/governance.md`](tracks/governance.md) |
 | **`High-Impact`** | **独立于 `Scope`**：触及高影响基础设施路径（`.github/workflows/`、`scripts/verify*`、`scripts/check_*`、`scripts/verification/`、`scripts/sync_registry.py`、`CnLaw/Kernel/`、`.agents/skills/` 或目录结构调整） | [`high-impact.md`](high-impact.md) |
 
+命中 S 时，先分清 PR 要核验一条规则，还是主张发现法律缺陷。按 [法律语义专项](tracks/semantics.md) 选取对应的证据表。前者从法源独立推导预期并对照业务函数，后者核实反例能否发生以及证明支持的定性。两种主张并存时分别核对。
+
 ## 第 4 步：顺手判断可复用的流程改进（Micro-RSI，可选）
 
 审完本次 diff 后顺带判断一次：本轮改动是否暴露了重复出现的协作摩擦、文档/Skill 失配或值得沉淀为脚本/单测的盲区？**有实质发现**才在输出末尾附 1–3 条简洁建议至 `**Micro-RSI**`（默认非阻塞，审查者保持只读）；无实质发现直接省略该节。

@@ -24,7 +24,7 @@
 ```
 
 - **未命中高影响路径时**：**直接省略** `**High-Impact**: REQUIRED` 与 `- **High-Impact**: ...` 两行（不要写 `N/A`、`NONE` 或 `OPTIONAL`）。
-- **命中 `S` 轨道且改动 Lean 法律语义时**：在 `**Scope**` 与核心三项之间插入中文《法条—前提—结论对照表》（模板见 [`tracks/semantics.md`](tracks/semantics.md)）。
+- **命中 `S` 轨道且改动 Lean 法律语义时**：在 `**Scope**` 与核心三项之间插入中文《法条—前提—结论对照表》（模板见 [`tracks/semantics.md`](tracks/semantics.md)）。语义核验或法律发现的补充证据可紧随该表。无必填表时放在核心三项前。把判定及依据写回唯一的 `S` 条目，不新增专项或结论行。
 - **存在阻塞项或证据不足时**：将对应项标为 `BLOCK`（末尾改用 `**VERDICT: CHANGES_REQUIRED**`，写明 `path/to/file:line` 与整改动作）或 `UNVERIFIED`（写明缺失的证据）。
 
 ## 二、让自动化脚本准确识别的格式红线
