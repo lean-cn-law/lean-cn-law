@@ -40,9 +40,8 @@ Write for a cold reviewer who has **not** seen your private chat: state the goal
 <!-- 详细核验记录可折叠，风险与未验事项保持可见。Fold long logs only. Keep risks and unverified claims visible. -->
 
 ## PR 类型 / PR Category
-按实际改动多选，在摘要或上方已有表格附关键事实的直接来源和验证位置。相同证据只写一次，无需预填审查结论。
-
-Select all that apply. Link key claims to primary sources and checks in the summary or the tables above. Cite each source once and leave verdicts to reviewers.
+<!-- 可多选。请在摘要或上表中给出关键事实的原始链接和验证位置。已有证据无需重复，审查结论留给审查者。
+Select all that apply. Link key claims to primary sources and checks in the summary or tables above. Avoid duplicate evidence. Leave verdicts to reviewers. -->
 
 - [ ] 法条语义与语料 · 官方原文、版次和适用条件 / Legal models and corpus · official text, edition and conditions
 - [ ] 数学证明与核验 · 目标函数、定理和适用域 / Proofs and verification · function, theorem and domain
