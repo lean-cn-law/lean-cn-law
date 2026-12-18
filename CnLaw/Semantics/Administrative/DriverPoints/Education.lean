@@ -368,4 +368,45 @@ example : used.expected 7 3 [⟨7, 3, 2⟩, ⟨7, 3, 2⟩, ⟨7, 3, 1⟩, ⟨8, 
     numericCheck.expected (some 0) (some 0) (some 1) (some 1) = .negated ∧
     numericCheck.expected (some 5) (some 0) (some 1) (some 2) = .negated := by decide
 
+@[legal_auxiliary "已确知至少一项不成立才否定三值合取"]
+private theorem either_false (a b : FactStatus) :
+    a.and b = .negated ↔ a = .negated ∨ b = .negated := by
+  cases a <;> cases b <;> decide
+
+@[legal_auxiliary "缺少读数不能推出读数低于门槛"]
+private theorem below_iff (v : Option Nat) (k : Nat) :
+    reaches v k = .negated ↔ ∃ n, v = some n ∧ n < k := by
+  cases v with
+  | none => simp [reaches]
+  | some n => by_cases h : k ≤ n <;> simp [reaches, FactStatus.ofBool, h] <;> omega
+
+theorem online_negated_iff (a e : FactStatus) (m : Option Nat) :
+    (online.expected a m e).1 = .negated ↔
+      a = .negated ∨ (∃ n, m = some n ∧ n < 30) ∨ e = .negated := by
+  simp [online, either_false, below_iff]
+
+theorem onsite_negated_iff (a e : FactStatus) (m : Option Nat) :
+    (onsite.expected a m e).1 = .negated ↔
+      a = .negated ∨ (∃ n, m = some n ∧ n < 60) ∨ e = .negated := by
+  simp [onsite, either_false, below_iff]
+
+theorem service_negated_iff (a : FactStatus) (m : Option Nat) :
+    (service.expected a m).1 = .negated ↔
+      a = .negated ∨ (∃ n, m = some n ∧ n < 60) := by
+  simp [service, either_false, below_iff]
+
+theorem application_negated_iff (d c q : FactStatus) (p : Option Nat) :
+    mayApply.expected d c p q = .negated ↔
+      d = .negated ∨ c = .negated ∨ (∃ n, p = some n ∧ 12 ≤ n) ∨ q = .negated := by
+  have neg (a : FactStatus) : a.not = .negated ↔ a = .established := by cases a <;> decide
+  simp [mayApply, either_false, neg, reaches_iff]
+
+example : online.expected .established (some 30) .undetermined = (.undetermined, 1) ∧
+    online.expected .established (some 30) .negated = (.negated, 1) ∧
+    online.expected .established (some 29) .undetermined = (.negated, 1) ∧
+    onsite.expected .established none .established = (.undetermined, 2) ∧
+    service.expected .undetermined (some 59) = (.negated, 1) ∧
+    mayApply.expected .undetermined .established (some 12) .undetermined = .negated ∧
+    mayApply.expected .established .established none .established = .undetermined := by decide
+
 end CnLaw.Semantics.DriverPoints
