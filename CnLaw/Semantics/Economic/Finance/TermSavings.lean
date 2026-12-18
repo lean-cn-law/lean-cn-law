@@ -239,4 +239,41 @@ example : holidayRule.provision.article = .ordinary 30 ∧
        (.pending "pbc-1999-77" "人民币利率管理规定", .ordinary 11),
        (.pending "pbc-1993-7" "关于执行《储蓄管理条例》的若干规定", .ordinary 30)] := by decide
 
+theorem holiday_missing_iff (d : Nat) (b : Option Bool) (f : Option Nat) :
+    holidayRule.expected d b f = none ↔
+      (b ≠ some false ∧ f = none) ∨ (b = none ∧ f = some (d + 1)) := by
+  change holiday d b f = none ↔ _
+  cases b with
+  | none =>
+    cases f with
+    | none => simp [holiday]
+    | some n => by_cases h : d + 1 = n <;> simp [holiday, h, eq_comm] <;> omega
+  | some b => cases b <;> cases f <;> simp [holiday] <;> split <;> simp
+
+theorem holiday_excluded_iff (d : Nat) (b : Option Bool) (f : Option Nat) :
+    holidayRule.expected d b f = some false ↔
+      b = some false ∨ ∃ n, f = some n ∧ d + 1 ≠ n := by
+  change holiday d b f = some false ↔ _
+  cases b with
+  | none => cases f <;> simp [holiday] <;> split <;> simp_all
+  | some b => cases b <;> cases f <;> simp [holiday] <;> split <;> simp_all
+
+theorem early_missing_iff (p x : Int) (o m d : Nat) (b f r a)
+    (hx : 0 < x) (hp : x ≤ p) (ho : o ≤ d) (hd : d < m) :
+    (withdrawalRule.expected p x (some (o,m,d)) b f r a).basis = .missing ↔
+      (b ≠ some false ∧ f = none) ∨ (b = none ∧ f = some (d + 1)) := by
+  rw [← holiday_missing_iff]
+  change (selectPlan p x (some (o,m,d)) b f r a).basis = .missing ↔ holiday d b f = none
+  cases h : holiday d b f with
+  | none => simp [unresolved_holiday p x o m d b f r a hx hp ho hd h]
+  | some v =>
+    cases v <;> simp [selectPlan, h, hd, show ¬ (p ≤ 0 ∨ x ≤ 0 ∨ p < x) by omega,
+      show ¬ (m ≤ o ∨ d < o) by omega]
+
+example : (withdrawalRule.expected 10000 10000 (some (10,102,99)) (some true)
+    none none none).basis = .missing ∧
+    holidayRule.expected 99 (some true) (some 100) = some true ∧
+    holidayRule.expected 99 (some true) (some 101) = some false ∧
+    holidayRule.expected 99 (some false) none = some false := by decide
+
 end CnLaw.Semantics.TermSavings
