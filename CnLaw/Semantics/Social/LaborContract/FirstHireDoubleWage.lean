@@ -402,7 +402,7 @@ theorem leading_and_trailing_example :
   ⟨{ source := { provision := ⟨.registered "cn_06_018", "2012-12-28", 82, "1"⟩
                  quotation := "用人单位自用工之日起超过一个月不满一年未与劳动者订立书面劳动合同的，应当向劳动者每月支付二倍的工资。" }
      methods := [.literal, .systematic]
-     conclusion := "首次连续用工未签书面合同时，二倍工资期间自满一个月次日起，至实际补订前一日或满一年前一日止；满一年仍未签视为订立无固定期限合同，该期间不再计二倍工资。"
+     conclusion := "首次连续用工未签书面合同时，二倍工资期间自满一个月次日起，至实际补订前一日或满一年前一日止；满一年仍未签视为订立无固定期限合同，仅以未及时补订书面劳动合同为由请求该期间二倍工资的，不予支持。"
      scopeNote := "限现行法下同一用人单位首次连续用工。不处理续签、提前终止、工资基数、仲裁时效，也不处理2008年1月1日前已建立劳动关系的过渡适用。"
      supporting := [
        ⟨{ provision := ⟨.registered "cn_06_018", "2012-12-28", 10, "2"⟩
@@ -417,10 +417,9 @@ theorem leading_and_trailing_example :
           quotation := "用人单位未依法与劳动者订立书面劳动合同，应当支付劳动者的二倍工资按月计算；不满一个月的，按该月实际工作日计算。" }, .authoritativeInterpretation, "按月计算，不满一个月按实际工作日。"⟩,
        ⟨art7GroundsRule.reading.source, .authoritativeInterpretation, "用人单位举证免责事由。"⟩,
        ⟨{ provision := ⟨.registered "labor_dispute_interp2", "2025-07-31", 9, "1"⟩
-          quotation := "有证据证明存在劳动合同法第十四条第三款规定的“视为用人单位与劳动者已订立无固定期限劳动合同”情形，劳动者请求与用人单位订立书面劳动合同的，人民法院依法予以支持；劳动者以用人单位未及时补订书面劳动合同为由，请求用人单位支付视为已与劳动者订立无固定期限劳动合同期间二倍工资的，人民法院不予支持。" }, .authoritativeInterpretation, "视为已订立期间不支持二倍工资，支持请求补订。"⟩ ]
+          quotation := "有证据证明存在劳动合同法第十四条第三款规定的“视为用人单位与劳动者已订立无固定期限劳动合同”情形，劳动者请求与用人单位订立书面劳动合同的，人民法院依法予以支持；劳动者以用人单位未及时补订书面劳动合同为由，请求用人单位支付视为已与劳动者订立无固定期限劳动合同期间二倍工资的，人民法院不予支持。" }, .authoritativeInterpretation, "支持请求补订；不支持仅以未及时补订为由请求视为已订立期间的二倍工资。"⟩ ]
      assumptions := ["日序及完整计算月边界由外部日历核定；同日签署不推定先后。"]
      externalFacts := ["首次连续用工、实际签署日、核查截止日、第7条举证结果、部分月实际工作日。"] },
    assess⟩
 
 end CnLaw.Semantics.FirstHireDoubleWage
-

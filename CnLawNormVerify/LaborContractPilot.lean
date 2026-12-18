@@ -8,18 +8,34 @@ namespace CnLawNormVerify.LaborContractPilot
 
 open CnLaw CnLawNormVerify CnLaw.Semantics.FirstHireDoubleWage
 
+private def locate (article : Nat) (paragraph : String) : LawSource.Provision :=
+  ⟨.registered "cn_06_018", "2012-12-28", ArticleId.ordinary article, paragraph⟩
+
+-- 主引文不能随模型改换款号。两条辅助引文按完整端点唯一取回。
+private def firstHireSources (model : LegalModel (Facts → Option Assessment)) :
+    List (Option LawSource.SourceText) :=
+  [ if model.provision == locate 82 "1" then some model.reading.source else none,
+    model.supportingSource? (locate 10 "2"),
+    model.supportingSource? (locate 14 "3") ]
+
+#guard
+  let reading := firstHireRule.reading
+  let other := { reading.source with provision := locate 82 "2" }
+  let swapped := { firstHireRule with reading := { reading with source := other } }
+  (firstHireSources swapped).any Option.isNone
+
+#guard
+  let reading := firstHireRule.reading
+  let repeated := { reading with supporting := reading.supporting ++ reading.supporting }
+  (firstHireSources { firstHireRule with reading := repeated }).any Option.isNone
+
 /-- 主法第82条第1款、第10条第2款、第14条第3款：快照逐字匹配模型所绑引文，
 并精确核对全国 Norm 抽取的所列字段。第82条第2款、第97条第2款单列于证据表，
 本函数不作模型覆盖声明。 -/
 def firstHireChecks (snapshot : Snapshot) : List Bool :=
-  let sources := firstHireRule.supporting
-  let checkSource (article : Nat) (paragraph : String) : Bool :=
-    match sources.find? (fun (s : CnLaw.LawSource.SourceText) =>
-        s.provision.article == ArticleId.ordinary article && s.provision.paragraph == paragraph) with
+  let quotations := (firstHireSources firstHireRule).map fun
     | some s => quotationRegressions s snapshot == [true]
     | none => false
-  let locate (article : Nat) (paragraph : String) : CnLaw.LawSource.Provision :=
-    ⟨.registered snapshot.law, snapshot.edition, ArticleId.ordinary article, paragraph⟩
   let art82p1 : Norm :=
     ⟨.penalty, "用人单位",
      "自用工之日起超过一个月不满一年未与劳动者订立书面劳动合同的，应当向劳动者每月支付二倍的工资",
@@ -34,10 +50,8 @@ def firstHireChecks (snapshot : Snapshot) : List Bool :=
     ⟨.effect, "用人单位与劳动者", "视为已订立无固定期限劳动合同",
      ["用人单位自用工之日起满一年不与劳动者订立书面劳动合同"], [], "自用工之日起满一年", "", "", [],
      "用人单位自用工之日起满一年不与劳动者订立书面劳动合同的，视为用人单位与劳动者已订立无固定期限劳动合同。"⟩
-  [ quotationRegressions firstHireRule.reading.source snapshot == [true],
-    checkSource 10 "2",
-    checkSource 14 "3",
-    lookup (locate 82 "1") snapshot == .found [art82p1],
+  quotations ++
+  [ lookup (locate 82 "1") snapshot == .found [art82p1],
     lookup (locate 10 "2") snapshot == .found [art10p2],
     lookup (locate 14 "3") snapshot == .found [art14p3],
     (lookup (locate 82 "1") { snapshot with edition := "2007-06-29" }) == .unavailableEdition ]
