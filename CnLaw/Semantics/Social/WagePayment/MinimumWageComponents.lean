@@ -341,4 +341,45 @@ example :
     applicability (some ⟨false, false, false, some false⟩) = (some false, some false) := by
   decide
 
+theorem selected_rate (u : Bool) (m : Nat) (pos : 0 < m)
+    (selected : (if u then r.monthly else r.hourly) = some m) :
+    rateRule.expected (some u) r = some m := by
+  change floorFen (some u) r = _
+  cases u <;> simp_all [floorFen, Nat.ne_of_gt pos]
+
+theorem monthly_exact (m : Nat) (other : Option Nat) (pos : 0 < m) :
+    rateRule.expected (some true) ⟨some m, other⟩ = some m :=
+  selected_rate _ true m pos rfl
+
+theorem hourly_exact (m : Nat) (other : Option Nat) (pos : 0 < m) :
+    rateRule.expected (some false) ⟨other, some m⟩ = some m :=
+  selected_rate _ false m pos rfl
+
+theorem selected_payment (u : Bool) (m : Nat) (pos : 0 < m)
+    (selected : (if u then r.monthly else r.hourly) = some m)
+    (normal : (applicability work).1 = some true) :
+    paymentRule.expected work (some u) r form s paid =
+      (if u = s.monthly then (s.entries.bind subtotal).map (m - ·) else none,
+       if form.bind quotaBasis = some true ∧ u = paid.monthly
+       then (paid.entries.bind subtotal).map (m - ·) else none) := by
+  have hm : floorFen (some u) r = some m := selected_rate r u m pos selected
+  have exact_gap (v : Statement) : gap (some u) r v =
+      if u = v.monthly then (v.entries.bind subtotal).map (m - ·) else none := by
+    obtain ⟨b, es⟩ := v
+    cases es with
+    | none => simp [gap, hm]
+    | some es => cases h : subtotal es <;> by_cases hu : u = b <;> simp [gap, hm, h, hu] <;> simp_all
+  by_cases hg : form.bind quotaBasis = some true <;>
+    simp [paymentRule, review, normal, exact_gap, hg]
+
+example :
+    let compute := paymentRule.expected (some ⟨true, false, false, none⟩)
+    let rates : Rates := ⟨some 200000, some 2000⟩
+    let pay : Option PayForm := some ⟨true, false, false, some true⟩
+    let month : Statement := ⟨true, some [⟨1, 199999, some ⟨false, false, false⟩⟩]⟩
+    let hour : Statement := ⟨false, some [⟨1, 1999, some ⟨false, false, false⟩⟩]⟩
+    compute (some true) rates pay month month = (some 1, some 1) ∧
+    compute (some false) rates pay hour hour = (some 1, some 1) ∧
+    compute (some false) rates pay month hour = (none, some 1) := by decide
+
 end CnLaw.Semantics.MinimumWageComponents
