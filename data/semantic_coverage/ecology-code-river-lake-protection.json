@@ -1,0 +1,98 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "748",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection.missing_indicator_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "748",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection.flawed_demonstration_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "748",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection.consideration_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "748",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection.annual_dispatch_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "748",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection.upstream_dispatch_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "748",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection.downstream_projects_not_triggered"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "749",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection.shoreline_duties_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "749",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection.shoreline_covered_compliance"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "749",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection.shoreline_outside_scope"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "751",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection.qualified_legality_controls"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "751",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection.absolute_prohibition"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "751",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection.lawful_qualified_act_not_prohibited"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "751",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection.occurrence_required"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "752",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection.important_habitat_scope"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "753",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection.local_duties_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "753",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RiverLakeProtection.no_need_no_duty"
+  }
+]
