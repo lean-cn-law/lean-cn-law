@@ -218,7 +218,10 @@ class ReviewTests(unittest.TestCase):
             card["evidence"] = dict(row["evidence"], sources=[["fixture", card["id"]]])
         data = dict(groups=[[row, closed], [], [other], []], pilot=[row["id"]], practice=True,
                     edition="v1", repo=review.REPO, date="test")
-        setup = """
+        # Fix the sender before removing a root on the receiving side.
+        intact = {r["id"]: review.canonical([None, r]) for r in (row, other)}
+        setup = "const intact=" + json.dumps(intact) + ";" + """
+        const packet=r=>intact[r.id];
         const oldKey="f7c10669239ef3d6ece20697";
         for(const name of ["done","seen"])localStorage.setItem("cnlaw.review."+name,JSON.stringify([oldKey]));
         """
@@ -230,7 +233,7 @@ class ReviewTests(unittest.TestCase):
           const old={id:row.id,key:oldKey,choice:"yes",finished:true,reason:"OLD <em>comment</em>",
                      preparation:"OLD <img src=x>",sources:["https://github.com/old"]};
           const ai={id:row.id,key:oldKey,choice:"",finished:false,reason:"",preparation:old.preparation};
-          const current={id:other.id,key:other.key,choice:"no",finished:true,reason:"Second note",edition:other.edition,
+          const current={id:other.id,key:other.key,choice:"no",finished:true,reason:"Second note",edition:other.edition,proofPacket:packet(other),
             basis:{id:other.id,key:other.key,edition:other.edition,state:"known",proof:other.proofVersion.digest}};
           const load=async(records,version="review-2/v1")=>{
             const text=async()=>JSON.stringify({version,records});
@@ -356,7 +359,7 @@ class ReviewTests(unittest.TestCase):
           const el = id => document.getElementById(id);
           const [row,,other] = JSON.parse(el("review-data").textContent).groups.flat();
           const records = [row, other].map(r => ({
-            id:r.id, key:r.key, edition:r.edition, choice:"yes", reason:r.title, finished:true,
+            id:r.id, key:r.key, edition:r.edition, choice:"yes", reason:r.title, finished:true, proofPacket:packet(r),
             basis:{id:r.id,key:r.key,edition:r.edition,state:"known",proof:r.proofVersion.digest}
           }));
           const text = async () => JSON.stringify({version:"review-2/v1",records});
