@@ -25,7 +25,7 @@ RESPONSES = {
     "en": {"claims": [[1, 1, "8 yuan", "A floor", "yuan", ">=8"]], "gaps": []},
     "lean": {"claims": [[1, 1, "801", "A floor", "fen", ">=801"]], "gaps": []},
     "cases": {"cases": [], "gaps": []},
-    "align": {"groups": [[1, 1, 1]]},
+    "align": {"groups": [[1, 1, 1, "interval", "A floor?"]]},
 }
 
 
@@ -45,7 +45,8 @@ class CrossCheckTests(unittest.TestCase):
         for request, name in zip(requests, FILES):
             self.assertEqual(request["data"], [{"path": name, "text": "1 " + FILES[name]}])
         self.assertEqual(requests[-1]["data"], {v: r["data"] for v, r in zip(cross.VIEWS, requests)})
-        self.assertEqual(requests[-2]["data"], {v: [[1, "A floor"]] for v in cross.VIEWS})
+        self.assertEqual(requests[-2]["data"], {v: [[1, f, "interval", "A floor"]]
+                                                for v, f in zip(cross.VIEWS, FILES)})
         report = cross.evaluate(self.src, ev, "author")
         self.assertEqual([p["status"] for p in report["pairs"]], ["same", "different", "different"])
         self.assertIn("800 fen", report["pairs"][1]["witness"])
@@ -60,7 +61,7 @@ class CrossCheckTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             cross._json('{"groups": [], "groups": []}')
         for bad in ([[1, 1, 1], [1, 1, 0]], [[True, 1, 1]], [[0, 0, 1]], [[1, 1, -1]]):
-            self.ev["alignment"]["groups"] = bad
+            self.ev["alignment"]["groups"] = [g + ["interval", "A floor?"] for g in bad]
             with self.assertRaises(ValueError):
                 cross.evaluate(self.src, self.ev, "author")
 
@@ -68,7 +69,7 @@ class CrossCheckTests(unittest.TestCase):
         self.ev["answers"]["zh"]["claims"][0][2] = "九元"
         with self.assertRaises(ValueError):
             cross.evaluate(self.src, self.ev, "author")
-        self.ev["alignment"]["groups"] = [[0, 1, 1]]
+        self.ev["alignment"]["groups"] = [[0, 1, 1, "interval", "A floor?"]]
         report = cross.evaluate(self.src, self.ev, "author")
         self.assertEqual(len(report["pairs"]), 1)
         self.assertTrue(any("no matching quote" in item for item in report["pending"]))
@@ -81,7 +82,7 @@ class CrossCheckTests(unittest.TestCase):
             self.assertEqual(cross.summary(report)["status"], "WARN")
             self.assertIn("missing: " + ZH, report["pending"])
         self.ev["answers"]["en"]["claims"][0][4] = "day"
-        self.ev["alignment"]["groups"] = [[1, 1, 0]]
+        self.ev["alignment"]["groups"] = [[1, 1, 0, "interval", "A floor?"]]
         report = cross.evaluate(self.src, self.ev, "author")
         self.assertEqual(report["pairs"][0]["status"], "unknown")
         self.assertTrue(any("unmatched lean" in item for item in report["pending"]))
@@ -106,7 +107,7 @@ class CrossCheckTests(unittest.TestCase):
     def test_comparison_does_not_vote(self):
         a = cross.evaluate(self.src, self.ev, "author")
         ev = cross.extract(self.src, "reviewer", answer)
-        ev["alignment"]["groups"] = [[1, 1, 0]]
+        ev["alignment"]["groups"] = [[1, 1, 0, "interval", "A floor?"]]
         b = cross.evaluate(self.src, ev, "reviewer")
         result = cross.cross_review(b, a)
         self.assertEqual(len(result["by_location"]), 3)

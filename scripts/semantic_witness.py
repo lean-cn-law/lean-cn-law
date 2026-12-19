@@ -18,6 +18,18 @@ _TRUTH = ("no", "unknown", "yes")
 _MODAL = ("required", "optional", "forbidden")
 
 
+def value_family(unit, value):
+    '''Expose shape, not the tested value, to the alignment request.'''
+    if unit == "status":
+        token = value.strip(" \t")
+        return "truth" if token in _TRUTH else "modal" if token in _MODAL else "invalid"
+    if unit == "logic":
+        return "logic"
+    if unit not in _UNITS:
+        return "invalid"
+    return "interval" if value.strip(" \t").startswith(("(", "[", "<", ">")) else "scalar"
+
+
 def _number(text, scale):
     text = text.strip(" \t")
     if len(text) > 64 or not re.fullmatch(r"[+-]?(?:[0-9]+(?:/[0-9]+)?|[0-9]*\.[0-9]+)", text):
@@ -79,15 +91,17 @@ def _probes(a, b, discrete):
 
 def _numeric(domain, a, b):
     # Check both for emptiness before reporting a difference, including off-grid scalars.
-    probes = list(_probes(a, b, domain in _INTEGER))
+    probes = [0, *_probes(a, b, domain in _INTEGER)]
     left = {x for x in probes if a.contains(x)}
     right = {x for x in probes if b.contains(x)}
     if not left or not right:
         raise ValueError(f"Empty interval or no representable value in {domain}.")
     if left == right:
         return dict(status="same", reason=f"Equal sets in {domain}.")
-    x = min(left ^ right)
-    return dict(status="different", reason=f"Membership differs in {domain}.",
+    # Prefer a witness that does not depend on signedness if one exists.
+    differences = left ^ right
+    x = min(differences, key=lambda t: (t < 0, abs(t)))
+    return dict(status="different", reason=f"Membership differs in {domain}.", negative_only=x < 0,
                 witness=f"input={x} {domain}, left={x in left}, right={x in right}")
 
 
