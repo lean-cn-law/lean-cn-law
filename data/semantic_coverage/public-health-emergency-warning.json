@@ -3,6 +3,24 @@
     "law_id": "cn_04_081",
     "article": "19",
     "module": "CnLaw.Semantics.Administrative.PublicHealthEmergency.PreparednessWarning",
+    "theorem": "CnLaw.Semantics.PublicHealthEmergency.PreparednessWarning.health_plan_state_council"
+  },
+  {
+    "law_id": "cn_04_081",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.PublicHealthEmergency.PreparednessWarning",
+    "theorem": "CnLaw.Semantics.PublicHealthEmergency.PreparednessWarning.health_plan_local_government"
+  },
+  {
+    "law_id": "cn_04_081",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.PublicHealthEmergency.PreparednessWarning",
+    "theorem": "CnLaw.Semantics.PublicHealthEmergency.PreparednessWarning.health_plan_department"
+  },
+  {
+    "law_id": "cn_04_081",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.PublicHealthEmergency.PreparednessWarning",
     "theorem": "CnLaw.Semantics.PublicHealthEmergency.PreparednessWarning.health_plan_levels"
   },
   {
@@ -22,6 +40,18 @@
     "article": "20",
     "module": "CnLaw.Semantics.Administrative.PublicHealthEmergency.PreparednessWarning",
     "theorem": "CnLaw.Semantics.PublicHealthEmergency.PreparednessWarning.health_facility_drills"
+  },
+  {
+    "law_id": "cn_04_081",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.PublicHealthEmergency.PreparednessWarning",
+    "theorem": "CnLaw.Semantics.PublicHealthEmergency.PreparednessWarning.health_staffing_graded"
+  },
+  {
+    "law_id": "cn_04_081",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.PublicHealthEmergency.PreparednessWarning",
+    "theorem": "CnLaw.Semantics.PublicHealthEmergency.PreparednessWarning.health_staffing_primary"
   },
   {
     "law_id": "cn_04_081",
@@ -112,6 +142,18 @@
     "article": "44",
     "module": "CnLaw.Semantics.Administrative.PublicHealthEmergency.PreparednessWarning",
     "theorem": "CnLaw.Semantics.PublicHealthEmergency.PreparednessWarning.health_return_additive"
+  },
+  {
+    "law_id": "cn_04_081",
+    "article": "54",
+    "module": "CnLaw.Semantics.Administrative.PublicHealthEmergency.PreparednessWarning",
+    "theorem": "CnLaw.Semantics.PublicHealthEmergency.PreparednessWarning.health_reserve_tiers"
+  },
+  {
+    "law_id": "cn_04_081",
+    "article": "54",
+    "module": "CnLaw.Semantics.Administrative.PublicHealthEmergency.PreparednessWarning",
+    "theorem": "CnLaw.Semantics.PublicHealthEmergency.PreparednessWarning.health_reserve_mechanism_status"
   },
   {
     "law_id": "cn_04_081",

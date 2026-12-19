@@ -40,6 +40,22 @@ private theorem confirmedEither (a b : FactStatus) :
    fun f => (f.stateCouncil, (f.localGov.and f.upperPlan).and (f.localFacts.and f.localFiled),
      f.department.and (f.withinDuties.and f.deptFiled))⟩
 
+theorem health_plan_state_council (f : Plans) :
+    (planChecks.expected f).1 = f.stateCouncil := rfl
+
+theorem health_plan_local_government (f : Plans) :
+    (planChecks.expected f).2.1 =
+      (f.localGov.and f.upperPlan).and (f.localFacts.and f.localFiled) := rfl
+
+theorem health_plan_department (f : Plans) :
+    (planChecks.expected f).2.2 = f.department.and (f.withinDuties.and f.deptFiled) := rfl
+
+-- 仅部门未备案。交换后两项会把地方误判为否、部门误判为是。
+example :
+    planChecks.expected ⟨.established, .established, .established, .established,
+      .established, .established, .established, .negated⟩ =
+      (.established, .established, .negated) := rfl
+
 theorem health_plan_levels (f : Plans) :
     planChecks.expected f = (.established, .established, .established) ↔
       f.stateCouncil = .established ∧
@@ -100,6 +116,19 @@ theorem health_facility_drills (m r p d : FactStatus) :
    fun graded primary office staff team person =>
      (if graded = .established then office.and (staff.and team) else .undetermined,
       if primary = .established then person else .undetermined)⟩
+
+theorem health_staffing_graded (g b o s t p : FactStatus) :
+    (staffing.expected g b o s t p).1 =
+      if g = .established then o.and (s.and t) else .undetermined := rfl
+
+theorem health_staffing_primary (g b o s t p : FactStatus) :
+    (staffing.expected g b o s t p).2 =
+      if b = .established then p else .undetermined := rfl
+
+-- 基层已指定人员。给第二项加等级限制会误判为双待核。
+example (o s t : FactStatus) :
+    staffing.expected .negated .established o s t .established =
+      (.undetermined, .established) := rfl
 
 theorem health_staffing_parallel (g b o s t p : FactStatus) :
     staffing.expected g b o s t p = (.established, .established) ↔
@@ -340,6 +369,18 @@ theorem health_return_additive (s r : FactStatus) :
    fun tier lead adjust dispatch rotate =>
      (FactStatus.all (reserveTiers.expected.map tier),
       if lead = .established then adjust.and (dispatch.and rotate) else .undetermined)⟩
+
+theorem health_reserve_tiers (t : ReserveTier → FactStatus) (l a d r : FactStatus) :
+    (reserveChecks.expected t l a d r).1 = (t .central).and (t .localTier) := by
+  simp only [reserveChecks, reserveTiers, List.map, FactStatus.all, FactStatus.and_established]
+
+theorem health_reserve_mechanism_status (t : ReserveTier → FactStatus) (l a d r : FactStatus) :
+    (reserveChecks.expected t l a d r).2 =
+      if l = .established then a.and (d.and r) else .undetermined := rfl
+
+-- 两级储备齐备但轮换机制明确欠缺，交换两项会倒置判断。
+example : reserveChecks.expected (fun _ => .established) .established .established
+    .established .negated = (.established, .negated) := rfl
 
 theorem health_reserve_mechanisms (t : ReserveTier → FactStatus) (l a d r : FactStatus) :
     reserveChecks.expected t l a d r = (.established,.established) ↔
