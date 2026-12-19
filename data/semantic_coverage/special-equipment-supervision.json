@@ -1,0 +1,74 @@
+[
+  {
+    "law_id": "cn_06_022",
+    "article": "62",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.Supervision",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.Supervision.directive_written_test"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "62",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.Supervision",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.Supervision.directive_reissue_test"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "63",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.Supervision",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.Supervision.escalation_report_test"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "63",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.Supervision",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.Supervision.hazard_directive_escalation"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "64",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.Supervision",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.Supervision.repeat_ban_components"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "64",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.Supervision",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.Supervision.repeat_ban_locality"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "65",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.Supervision",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.Supervision.inspection_team_threshold"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "65",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.Supervision",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.Supervision.inspection_team_neighbors"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "65",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.Supervision",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.Supervision.inspection_count_missing"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "66",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.Supervision",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.Supervision.filing_without_refusal"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "66",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.Supervision",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.Supervision.inspection_refusal_record"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "67",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.Supervision",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.Supervision.supervision_secrecy_test"
+  }
+]
