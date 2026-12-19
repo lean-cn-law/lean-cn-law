@@ -42,6 +42,13 @@ theorem setup_sponsor_branches (o l r c s : FactStatus) :
 theorem setup_identity_pending (l r c s : FactStatus) :
     sponsorCheck.expected .undetermined l r c s = (.undetermined, s) := rfl
 
+theorem setup_school_status_eq (o l r c school : FactStatus) :
+    (sponsorCheck.expected o l r c school).2 = school := rfl
+
+-- 组织有法人资格，学校自身不具备法人条件。复制举办者结论会误判学校达标。
+example : sponsorCheck.expected .established .established .undetermined .undetermined .negated =
+    (.established, .negated) := rfl
+
 /-- 两类业务独立核对。
 教育分支只输出审批核查，职业培训分支另列抄送。 -/
 @[legal_model] def approvalRoute :
@@ -68,6 +75,14 @@ theorem setup_approval_dual_scope (e v a b c d f : FactStatus) :
 theorem setup_copy_independent (e a b : FactStatus) :
     (approvalRoute.expected e .established a b .established .established .negated).2 =
       (.established, .negated) := rfl
+
+theorem setup_vocational_copy_eq (e v a b c d copy : FactStatus) :
+    (approvalRoute.expected e v a b c d copy).2.2 =
+      (if v = .established then copy else .undetermined) := rfl
+
+-- 混合业务两路均有权限且已抄送。职业路径恒报未抄送会把第三项改为否定。
+example : approvalRoute.expected .established .established .established .established
+    .established .established .established = (.established, .established, .established) := rfl
 
 /-- 逐项录入举办者向审批机关提交的材料。报告主要内容和证明有效性由外部核实。 -/
 @[legal_model] structure Preparation where
@@ -164,6 +179,23 @@ theorem setup_after_preparation_iff (c r : FactStatus) (f : CommonFile) :
      externalFacts := ["办学条件、设置标准和本次申请的两组材料。"] },
    fun conditions standards p f =>
      (conditions.and standards, (preparationFile.expected p).and (commonComplete f))⟩
+
+theorem setup_direct_eligibility_eq (conditions standards : FactStatus) (p : Preparation) (f : CommonFile) :
+    (directFile.expected conditions standards p f).1 = conditions.and standards := rfl
+
+theorem setup_direct_materials_eq (c s : FactStatus) (p : Preparation) (f : CommonFile) :
+    (directFile.expected c s p f).2 = (preparationFile.expected p).and (commonComplete f) := rfl
+
+-- 无捐赠时分别只缺申办报告、只缺办学条件。对调两列会颠倒以下两例的结论。
+example : directFile.expected .established .established
+    ⟨.negated, .established, .established, .negated, .negated⟩
+    ⟨.established, .established, .established, .established, .established, .established⟩ =
+    (.established, .negated) := rfl
+
+example : directFile.expected .negated .established
+    ⟨.established, .established, .established, .negated, .negated⟩
+    ⟨.established, .established, .established, .established, .established, .established⟩ =
+    (.negated, .established) := rfl
 
 theorem setup_direct_two_tests (c s : FactStatus) (p : Preparation) (f : CommonFile) :
     directFile.expected c s p f = (.established, .established) ↔

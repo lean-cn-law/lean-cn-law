@@ -8,11 +8,11 @@
 
 | 条款 | 核验问题与边界 | 定理 |
 | --- | --- | --- |
-| 10 | 社会组织须有法人资格，个人须兼有政治权利和完全民事行为能力。举办者身份不明时仍单列学校的法人条件。 | `setup_sponsor_branches`, `setup_identity_pending` |
-| 12 | 学历教育、学前教育、自学考试助学及其他文化教育查教育部门。以职业技能为主的职业资格培训、职业技能培训查人社部门。两路各核县级以上（含县级）及规定权限，后者另查抄送同级教育部门备案。混合业务分别核。 | `setup_approval_dual_scope`, `setup_copy_independent` |
+| 10 | 社会组织须有法人资格，个人须兼有政治权利和完全民事行为能力。无论举办者身份是否明确，学校一栏只反映学校自身的法人条件。 | `setup_sponsor_branches`, `setup_identity_pending`, `setup_school_status_eq` |
+| 12 | 学历教育、学前教育、自学考试助学及其他文化教育查教育部门。以职业技能为主的职业资格培训、职业技能培训查人社部门。两路各核县级以上（含县级）及规定权限，后者另查抄送同级教育部门备案。混合业务分别核。职业培训路径已确认时，抄送一栏只反映实际抄送情况，否则为未定。 | `setup_approval_dual_scope`, `setup_copy_independent`, `setup_vocational_copy_eq` |
 | 13 | 举办者向审批机关提交申办报告、身份及地址、资产来源与数额证明及产权说明。前三项齐备但缺捐赠协议及证明时，有捐赠校产则不齐，无则齐，性质不明则未定。 | `setup_preparation_components`, `setup_donation_uncertain` |
 | 15 | 经筹设申请须有筹设批准书和筹设情况报告，另交章程、首届决策机构名单、学校资产有效证明及校长、教师、财会人员资格证明。 | `setup_after_preparation_iff` |
-| 16 | 办学条件与设置标准决定能否直接申请。材料另核第13条全部及第15条第3至5项。其余齐备时，缺筹设批准书只影响经筹设路径。 | `setup_direct_two_tests`, `setup_certificate_contrast` |
+| 16 | 办学条件与设置标准决定能否直接申请。材料是否齐备只看第13条及第15条第3至5项。两项判断各自保留肯定、否定和未定。其余齐备时，缺筹设批准书只影响经筹设路径。 | `setup_direct_two_tests`, `setup_direct_eligibility_eq`, `setup_direct_materials_eq`, `setup_certificate_contrast` |
 | 细则7、9 | 正式批准设立后，非营利性学校分别核民办非企业单位和事业单位条件，对应民政部门和事业单位登记管理机关。营利性学校核工商行政管理部门管辖。 | `setup_registrar_partition` |
 | 47 | 民办学校适用国家规定的税收优惠。与公办学校同等的政策另看非营利性。未确认民办身份时两项未定。 | `setup_tax_distinction` |
 | 51 | 新建或扩建时，非营利性学校按公办同等原则获用地优惠，划拨只是方式之一。营利性学校按国家规定供地。没有这两类建设项目仍可适用第47条同等待遇。 | `setup_land_routes`, `setup_tax_without_land` |
