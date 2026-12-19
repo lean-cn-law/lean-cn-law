@@ -1,0 +1,200 @@
+[
+  {
+    "law_id": "cn_06_008",
+    "article": "40",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article40_established"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "40",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article40_gates"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "40",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article40_characterization"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "41",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article41_established"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "41",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article41_gates"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "41",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article41_characterization"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "42",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article42_established"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "42",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article42_gates"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "42",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article42_characterization"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "43",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article43_established"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "43",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article43_gates"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "43",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article43_characterization"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "44",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article44_established"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "44",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article44_gates"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "44",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article44_characterization"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "45",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article45Paragraph1_established"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "45",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article45Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "45",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article45Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "45",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article45Paragraph2_established"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "45",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article45Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "45",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article45Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "45",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article45Paragraph3_established"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "45",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article45Paragraph3_gates"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "45",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article45Paragraph3_characterization"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "46",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article46_established"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "46",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article46_gates"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "46",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article46_characterization"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "47",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article47_established"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "47",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article47_gates"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "47",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article47_characterization"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "48",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article48_established"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "48",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article48_gates"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "48",
+    "module": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.PenaltyTriggers.article48_characterization"
+  }
+]
