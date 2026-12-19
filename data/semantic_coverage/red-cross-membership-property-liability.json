@@ -1,0 +1,164 @@
+[
+  {
+    "law_id": "cn_06_009",
+    "article": "3",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article3Para1_established"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "3",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article3Para1_gates"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "3",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article3Para1_characterization"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "3",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article3Para2_established"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "3",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article3Para2_gates"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "3",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article3Para2_characterization"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "7",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article7Para2_established"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "7",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article7Para2_gates"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "7",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article7Para2_characterization"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "7",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article7Para3_established"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "7",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article7Para3_gates"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "7",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article7Para3_characterization"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article17_established"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article17_gates"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article17_characterization"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "18",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article18_established"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "18",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article18_gates"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "18",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article18_characterization"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "19",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article19_established"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "19",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article19_gates"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "19",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article19_characterization"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "25",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article25_established"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "25",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article25_gates"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "25",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article25_characterization"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article28_established"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article28_gates"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability",
+    "theorem": "CnLaw.Semantics.Social.RedCross.MembershipPropertyLiability.article28_characterization"
+  }
+]
