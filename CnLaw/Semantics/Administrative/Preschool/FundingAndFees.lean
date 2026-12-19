@@ -239,6 +239,17 @@ theorem annual_iff (k : Option Garden) (a r : FactStatus) :
   | none => simp [annual]
   | some g => cases g <;> simp [annual, FactStatus.and_eq_established_iff]
 
+/-- 两类民办园已依法审计时，年度核验结果逐一保留报告提交的三种状态。 -/
+theorem annual_after_private_audit (g : Garden) (r : FactStatus)
+    (h : g = .nonprofit ∨ g = .forProfit) :
+    annual.expected (some g) .established r = r := by
+  rcases h with rfl | rfl <;> cases r <;> rfl
+
+-- 若把提交待核一律判为未交，第一项会与第二项同为否定。
+example :
+    annual.expected (some .nonprofit) .established .undetermined = .undetermined ∧
+    annual.expected (some .nonprofit) .established .negated = .negated := ⟨rfl, rfl⟩
+
 theorem unknown_garden (m : Option Maker) (a p n r : FactStatus) :
     (price.expected none m a).1 = .undetermined ∧
     investigation.expected none p n a = (.undetermined, .undetermined) ∧
@@ -339,6 +350,19 @@ theorem subsidy_pivotal (x : Standard → Record)
 theorem attribution_pending (x : Standard → Record) (a s p : FactStatus) (h : a ≠ .established) :
     response.expected x a s p = (.undetermined, .undetermined) := by
   simp [response, h]
+
+/-- 归属已核实时，严重程度和人员责任身份均不改变限期改正的依据。 -/
+theorem attributed_correction_eq_shortfall (x : Standard → Record) (s p : FactStatus) :
+    (response.expected x .established s p).1 = shortfall.expected x := by
+  rfl
+
+-- 公用经费标准完整、民办补助已制定却未落实。若严重时跳过改正，首项会误为否定。
+example :
+    response.expected (fun
+      | .appropriation => ⟨.undetermined, .undetermined⟩
+      | .operating => ⟨.established, .established⟩
+      | .subsidy => ⟨.established, .negated⟩)
+      .established .established .established = (.established, .established) := rfl
 
 theorem discipline_iff (x : Standard → Record) (a s p : FactStatus) :
     (response.expected x a s p).2 = .established ↔
