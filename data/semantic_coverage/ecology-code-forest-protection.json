@@ -1,0 +1,50 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "702",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ForestProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ForestProtection.natural_forest_restriction_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "704",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ForestProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ForestProtection.public_welfare_logging_prohibited_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "704",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ForestProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ForestProtection.public_welfare_exception_controls"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "705",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ForestProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ForestProtection.ancient_tree_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "709",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ForestProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ForestProtection.forest_destruction_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "709",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ForestProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ForestProtection.young_forest_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "709",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ForestProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ForestProtection.forest_sign_readings_boundary"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "711",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ForestProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ForestProtection.forest_utilization_prohibition_iff"
+  }
+]
