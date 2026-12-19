@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_06_022",
+    "article": "86",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.CorrectionAndLiability.equipment_unqualified_stages"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "87",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.CorrectionAndLiability.equipment_operator_alternatives"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "86",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.CorrectionAndLiability.equipment_correction_record"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "90",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.CorrectionAndLiability.equipment_unit_amount"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "90",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.CorrectionAndLiability.equipment_unit_no_band"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "91",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.CorrectionAndLiability.equipment_principal_percent"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "91",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.CorrectionAndLiability.equipment_principal_no_rate"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "91",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.CorrectionAndLiability.equipment_principal_discipline"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.CorrectionAndLiability.equipment_revocation_conditions"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.CorrectionAndLiability.equipment_revocation_negative"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.CorrectionAndLiability.equipment_revocation_divergence"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "100",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.CorrectionAndLiability.equipment_exclusion_scope"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "100",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.CorrectionAndLiability.equipment_construction_route"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "100",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.CorrectionAndLiability.equipment_supervision_overlap"
+  }
+]
