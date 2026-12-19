@@ -1,0 +1,56 @@
+[
+  {
+    "law_id": "cn_04_062",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Screening",
+    "theorem": "CnLaw.Semantics.FilmIndustry.Screening.deemed_iff"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Screening",
+    "theorem": "CnLaw.Semantics.FilmIndustry.Screening.invalid_record"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Screening",
+    "theorem": "CnLaw.Semantics.FilmIndustry.Screening.quota_pass_iff"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Screening",
+    "theorem": "CnLaw.Semantics.FilmIndustry.Screening.quota_fail_iff"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Screening",
+    "theorem": "CnLaw.Semantics.FilmIndustry.Screening.revenue_pivotal"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Screening",
+    "theorem": "CnLaw.Semantics.FilmIndustry.Screening.annual_iff"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Screening",
+    "theorem": "CnLaw.Semantics.FilmIndustry.Screening.ad_breach_iff"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Screening",
+    "theorem": "CnLaw.Semantics.FilmIndustry.Screening.response_iff"
+  },
+  {
+    "law_id": "cn_04_062",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.FilmIndustry.Screening",
+    "theorem": "CnLaw.Semantics.FilmIndustry.Screening.agrees_with_cinema_ads"
+  }
+]
