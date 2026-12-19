@@ -1,0 +1,488 @@
+[
+  {
+    "law_id": "cn_04_045",
+    "article": "91",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article91_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "91",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article91_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "91",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article91_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "92",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article92_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "92",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article92_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "92",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article92_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "94",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article94Pension_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "94",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article94Pension_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "94",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article94Pension_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "94",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article94StateSupport_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "94",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article94StateSupport_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "94",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article94StateSupport_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article97_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article97_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article97_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article98Accusation_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article98Accusation_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article98Accusation_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article98Handling_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article98Handling_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article98Handling_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "99",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article99Conduct_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "99",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article99Conduct_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "99",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article99Conduct_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "99",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article99Prohibition_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "99",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article99Prohibition_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "99",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article99Prohibition_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "99",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article99Liability_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "99",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article99Liability_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "99",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article99Liability_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "100",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article100Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "100",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article100Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "100",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article100Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "100",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article100Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "100",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article100Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "100",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article100Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "101",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article101Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "101",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article101Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "101",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article101Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "101",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article101Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "101",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article101Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "101",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article101Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "102",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article102Paragraph1Contract_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "102",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article102Paragraph1Contract_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "102",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article102Paragraph1Contract_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "102",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article102Paragraph1Change_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "102",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article102Paragraph1Change_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "102",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article102Paragraph1Change_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "102",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article102Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "102",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article102Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "102",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article102Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "103",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article103Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "103",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article103Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "103",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article103Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "103",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article103Paragraph2Term_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "103",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article103Paragraph2Term_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "103",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article103Paragraph2Term_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "103",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article103Paragraph2Probation_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "103",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article103Paragraph2Probation_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "103",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article103Paragraph2Probation_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "103",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article103Paragraph3_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "103",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article103Paragraph3_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "103",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article103Paragraph3_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "104",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article104_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "104",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article104_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "104",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article104_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "105",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article105Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "105",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article105Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "105",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article105Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "105",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article105Paragraph2Committee_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "105",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article105Paragraph2Committee_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "105",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article105Paragraph2Committee_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "105",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article105Paragraph2Composition_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "105",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article105Paragraph2Composition_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "105",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article105Paragraph2Composition_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "105",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article105Paragraph3Suit_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "105",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article105Paragraph3Suit_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "105",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article105Paragraph3Suit_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "105",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article105Paragraph3Enforcement_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "105",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article105Paragraph3Enforcement_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "105",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.ExitAppealAppointment.article105Paragraph3Enforcement_characterization"
+  }
+]
