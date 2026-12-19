@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_04_050",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.UrbanPlanning.Construction",
+    "theorem": "CnLaw.Semantics.UrbanPlanning.stop_iff"
+  },
+  {
+    "law_id": "cn_04_050",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.UrbanPlanning.Construction",
+    "theorem": "CnLaw.Semantics.UrbanPlanning.remedies_iff"
+  },
+  {
+    "law_id": "cn_04_050",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.UrbanPlanning.Construction",
+    "theorem": "CnLaw.Semantics.UrbanPlanning.distinct_tracks"
+  },
+  {
+    "law_id": "cn_04_050",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.UrbanPlanning.Construction",
+    "theorem": "CnLaw.Semantics.UrbanPlanning.pending_remedy"
+  },
+  {
+    "law_id": "cn_04_050",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.UrbanPlanning.Construction",
+    "theorem": "CnLaw.Semantics.UrbanPlanning.correction_band_iff"
+  },
+  {
+    "law_id": "cn_04_050",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.UrbanPlanning.Construction",
+    "theorem": "CnLaw.Semantics.UrbanPlanning.whole_fen_exists"
+  },
+  {
+    "law_id": "cn_04_050",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.UrbanPlanning.Construction",
+    "theorem": "CnLaw.Semantics.UrbanPlanning.band_pending_iff"
+  },
+  {
+    "law_id": "cn_04_050",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.UrbanPlanning.Construction",
+    "theorem": "CnLaw.Semantics.UrbanPlanning.plan_iff"
+  },
+  {
+    "law_id": "cn_04_050",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.UrbanPlanning.Construction",
+    "theorem": "CnLaw.Semantics.UrbanPlanning.rural_iff"
+  },
+  {
+    "law_id": "cn_04_050",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.UrbanPlanning.Construction",
+    "theorem": "CnLaw.Semantics.UrbanPlanning.rural_deadline"
+  },
+  {
+    "law_id": "cn_04_050",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.UrbanPlanning.Construction",
+    "theorem": "CnLaw.Semantics.UrbanPlanning.temporary_iff"
+  },
+  {
+    "law_id": "cn_04_050",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.UrbanPlanning.Construction",
+    "theorem": "CnLaw.Semantics.UrbanPlanning.temporary_edges"
+  },
+  {
+    "law_id": "cn_04_050",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.UrbanPlanning.Construction",
+    "theorem": "CnLaw.Semantics.UrbanPlanning.direction_iff"
+  },
+  {
+    "law_id": "cn_04_050",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.UrbanPlanning.Construction",
+    "theorem": "CnLaw.Semantics.UrbanPlanning.two_deadlines"
+  }
+]
