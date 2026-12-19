@@ -94,5 +94,17 @@
     "article": "53",
     "module": "CnLaw.Semantics.Economic.Railway.SafetyProtection",
     "theorem": "CnLaw.Semantics.Economic.Railway.SafetyProtection.rail_refusal_without_order"
+  },
+  {
+    "law_id": "cn_05_009",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.Railway.SafetyProtection",
+    "theorem": "CnLaw.Semantics.Economic.Railway.SafetyProtection.rail_order_despite_negated_ground"
+  },
+  {
+    "law_id": "cn_05_009",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.Railway.SafetyProtection",
+    "theorem": "CnLaw.Semantics.Economic.Railway.SafetyProtection.rail_no_order_no_refusal"
   }
 ]

@@ -387,6 +387,22 @@ theorem rail_refusal_without_order (b a i : FactStatus) :
     (dispersal.expected b a i .negated .established).2 = .undetermined := by
   cases b <;> cases a <;> cases i <;> rfl
 
+/-- 事由已否却有命令记录，拒不解散的三种状态均不消解矛盾。 -/
+theorem rail_order_despite_negated_ground (b a i r : FactStatus)
+    (h : (b = .negated ∧ a = .negated) ∨ i = .negated) :
+    dispersal.expected b a i .established r = (.negated, .undetermined) := by
+  rcases h with ⟨rfl, rfl⟩ | rfl
+  · cases i <;> cases r <;> rfl
+  · cases b <;> cases a <;> cases r <;> rfl
+
+-- 仅聚众拦车，不听制止已否。删去已命令与事由已否的冲突分支，第二项会变为否。
+example : dispersal.expected .established .negated .negated .established .negated =
+    (.negated, .undetermined) := rfl
+
+theorem rail_no_order_no_refusal (b a i : FactStatus) :
+    (dispersal.expected b a i .negated .negated).2 = .negated := by
+  cases b <;> cases a <;> cases i <;> rfl
+
 example : dispersal.expected .established .negated .established .negated .negated =
     (.established, .negated) := rfl
 
