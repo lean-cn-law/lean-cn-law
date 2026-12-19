@@ -29,6 +29,14 @@ This playbook guides repository maintainers and AI coding agents through active 
 
 ---
 
+### Parallel review and help with revisions
+
+1. **Prioritize by impact.** Review infrastructure, data and legal review tooling that block several PRs first. Sample affected open PRs and describe the transition before changing shared rules. All review and merge requirements still apply.
+2. **Use reminders carefully.** By default, `scripts/nudge_stale_drafts.py` sends a reminder after four hours with a successful CI rollup or after 24 hours regardless of CI. The clock starts at the later of PR creation and the latest push, falling back to the commit date when the push time is missing. Markers such as `WIP`, `keep-draft`, `保留草稿` or `请勿接管` in the title, visible body or a label suppress reminders. Elapsed time cannot establish whether the author replied in comments.
+3. **Check the current head.** Match objections to the commit and check replies and required runs. The read-only digest reports `checks_detail=FAILURE` only for a failing head rollup with one unambiguous, completed result per required check and at least one failure or timeout. Do not infer failure from `OTHER`. Inspect conflicts and ordinary comments manually. Reminders, write access and failed checks confer no permission to take over. Anyone explicitly authorized to help revise must preserve attribution and leave independent review to someone who did not edit the PR.
+4. **Separate implementation, proof and legal authority.** A proof gap blocks review when the reviewer identifies a core claim, a reachable input and a wrong result still permitted by all relevant theorems together. Equivalent proofs suffice. Treat extensions beyond scope as suggestions. Test recurring issues locally with positive and negative controls and measure false positives, misses and runtime before proposing CI changes. Read the full external fork diff before approving CI. Isolate untrusted code from credentials and write access.
+5. **Report back to contributors.** Confirm consent and attribution before recording emailed or spoken feedback in the [review ledger](../review/README.md). Check the affected models and report the outcome. Support public summaries with reproducible snapshots and distinguish automated leads from confirmed findings.
+
 ## 1. PR Intake & Triage Rules
 
 1. **Draft PR Policy**
@@ -112,7 +120,7 @@ This section gives a concise human overview; **the single source of truth for ex
    - `Sync Contributors Wall` (`.github/workflows/contributors.yml`) runs in scheduled batches and can be dispatched manually on `main`.
    - `Deploy Online Technical Report to GitHub Pages` (`.github/workflows/pages.yml`)
    - `Publish community site after merge` (`.github/workflows/publish-community.yml`, dispatching the organization website via a least-privilege GitHub App token)
-   - `National Z3 replay` (`.github/workflows/national-z3-replay.yml`, weekly Monday and manual independent Z3 recomputation with diff diagnostics)
+   - `National Z3 replay` (`.github/workflows/national-z3-replay.yml`, weekly Monday and manual independent Z3 recomputation with diff diagnostics; see [`docs/runbooks/national-z3-replay.md`](../runbooks/national-z3-replay.md) for triage and local replay)
    - The organization website publishes the project repository’s `site/` directory. Check the [website deployment history](https://github.com/lean-cn-law/lean-cn-law.github.io/actions/workflows/pages.yml) to verify publication.
 
 7. **Status Page & Semantic Releases**:

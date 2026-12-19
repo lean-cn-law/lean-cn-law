@@ -3,9 +3,13 @@ import CnLaw.Semantics.Administrative.AdministrativePenalty.LateSurcharge
 import CnLaw.Semantics.Administrative.EntryExit.DetentionAndRepatriation
 import CnLaw.Semantics.Administrative.Highway.HighwayFine
 import CnLaw.Semantics.Administrative.NuclearSafety.NuclearSafetyPenalties
+import CnLaw.Semantics.Administrative.PublicServices.Identity
+import CnLaw.Semantics.Administrative.RoadTraffic.Borrowing
 import CnLaw.Semantics.CivilCommercial.Bankruptcy.Basic
+import CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriods
 import CnLaw.Semantics.CivilCommercial.Bills.RecourseSettlement
 import CnLaw.Semantics.CivilCommercial.CollectiveEconomy.MemberAssembly
+import CnLaw.Semantics.CivilCommercial.Company.EmployeeRepresentativeDirector
 import CnLaw.Semantics.CivilCommercial.Company.ReductionRepurchase
 import CnLaw.Semantics.CivilCommercial.Contracts.AcceptanceLateChangeRules
 import CnLaw.Semantics.CivilCommercial.Contracts.ConstructionAuditAppraisal
@@ -23,20 +27,26 @@ import CnLaw.Semantics.CivilCommercial.Contracts.MultimodalFreight
 import CnLaw.Semantics.CivilCommercial.Contracts.PassengerDisruption
 import CnLaw.Semantics.CivilCommercial.Contracts.PriorityAssignee
 import CnLaw.Semantics.CivilCommercial.Contracts.SaleFruits
+import CnLaw.Semantics.CivilCommercial.Contracts.TrialSaleRules
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehouseDamageNotice
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehousePickup
 import CnLaw.Semantics.CivilCommercial.Contracts.WorkRetention
 import CnLaw.Semantics.CivilCommercial.Cooperative.MemberVoting
+import CnLaw.Semantics.CivilCommercial.Family.DivorceEconomicCompensation
+import CnLaw.Semantics.CivilCommercial.Family.MarriageInterpCore
 import CnLaw.Semantics.CivilCommercial.Family.VisitationRightEnforcement
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.IpPunitiveDamages
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentReward
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PressSubmissions
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillRecourse
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.ChequeCompletion
+import CnLaw.Semantics.CivilCommercial.Succession.BequestSupportAgreement
 import CnLaw.Semantics.CivilCommercial.Succession.Transmission
+import CnLaw.Semantics.CivilCommercial.Tort.MedicalThreeImmunities
 import CnLaw.Semantics.CivilCommercial.Tort.MoralDamages
 import CnLaw.Semantics.CivilCommercial.Tort.TrafficPropertyCompulsory
 import CnLaw.Semantics.Criminal.AntiTelecomFraud.AntiTelecomFraud
+import CnLaw.Semantics.Ecology.Desertification.Remedies
 import CnLaw.Semantics.Economic.GovernmentProcurement.Contest.Records
 import CnLaw.Semantics.Economic.MarketRegulation.AntimonopolyFines
 import CnLaw.Semantics.Economic.MarketRegulation.AuctionCommission
@@ -45,9 +55,15 @@ import CnLaw.Semantics.Economic.MarketRegulation.TenderAmounts
 import CnLaw.Semantics.Economic.SmePayments.SmeInterest
 import CnLaw.Semantics.Economic.Taxation.AnnualSettlementThreshold
 import CnLaw.Semantics.Economic.Taxation.RdSuperDeduction
+import CnLaw.Semantics.Economic.Taxation.UrbanLandUseTaxBrackets
 import CnLaw.Semantics.Procedural.CivilProcedure.CourtFees
+import CnLaw.Semantics.Procedural.CriminalProcedure.ReviewReview
 import CnLaw.Semantics.Procedural.Extradition.ExtraditionReview
+import CnLaw.Semantics.Procedural.Extradition.HandoverAndAuthorization
+import CnLaw.Semantics.Procedural.StatutoryPeriods.Proceedings
 import CnLaw.Semantics.Social.LaborContract.AnnualLeaveExclusion
+import CnLaw.Semantics.Social.LaborContract.Basic
+import CnLaw.Semantics.Social.LocalComparison.SixProvinceFamilyLeave
 
 /-! #3020 公开结果的全称约束与错接反例。检验既定模型，不扩展法条适用范围。 -/
 
@@ -770,3 +786,271 @@ example (c : MoralDamagesCase) (assessed cap : Nat)
   simp [awardedMoralDamagesFen, h]
 
 end CnLaw.Semantics.MoralDamages
+
+namespace CnLaw.Semantics.EmployeeRepresentativeDirector
+
+-- 人数齐备但相互矛盾，区别于尚缺资料。
+example (form : CompanyForm) (employees board reps : Nat) (sup : SupervisoryStructure)
+    (h : board < reps) :
+    evalBoardCompliance ⟨form, some employees, some board, sup, reps⟩ =
+      some .invalidEmployeeDirectorExceedsBoard := by
+  by_cases large : 300 ≤ employees <;> cases hs : isExemptBySupervisoryBoard sup <;>
+    simp [evalBoardCompliance, evalEmployeeDirectorRequirement, h, large, hs]
+
+end CnLaw.Semantics.EmployeeRepresentativeDirector
+
+namespace CnLaw.Semantics.PublicServices.OrdinaryPassport
+
+-- 加急另核，普通签发的起日和末日均可取。
+example (e : Extension) (receipt issued : Nat) :
+    issuanceCheck e receipt issued false false = true ↔
+      receipt ≤ issued ∧ issued ≤ receipt + (if mayExtend e then 30 else 15) := by
+  simp [issuanceCheck, inWindow]
+
+end CnLaw.Semantics.PublicServices.OrdinaryPassport
+
+namespace CnLaw.Semantics.BillLimitationPeriods
+
+-- 核对起算事由本身，不以已输入起算日的计算代替。
+example :
+    startBasisOf .drawerOrAcceptorMaturity = .maturityDate ∧
+    startBasisOf .sightDraftOrNoteIssue = .issueDate ∧
+    startBasisOf .checkDrawerIssue = .issueDate ∧
+    startBasisOf .recourseAgainstPrior = .dishonorDate ∧
+    startBasisOf .reRecourseAgainstPrior = .settlementOrSuitDate := by decide
+
+end CnLaw.Semantics.BillLimitationPeriods
+
+namespace CnLaw.Semantics.UrbanLandUseTaxBrackets
+
+-- 即使允许降低下限，按本档上限计税的入口仍须可用。
+example (b : CityBracket) (area : Nat) (approved : Bool) :
+    evalAnnualLandUseTaxFen b (some area) (maxAnnualRateFen b) approved =
+      some (area * maxAnnualRateFen b) := by
+  cases b <;> cases approved <;> rfl
+
+end CnLaw.Semantics.UrbanLandUseTaxBrackets
+
+namespace CnLaw.Semantics.LaborContract
+
+-- 六个月整按一年计，且不得用全区间单调性替代该端点的金额。
+example (years : Nat) : countedHalfMonths ⟨years, 6⟩ = (years + 1) * 2 := by
+  have rem : (years * 12 + 6) % 12 = 6 := by omega
+  have full : (years * 12 + 6) / 12 = years := by omega
+  simp [countedHalfMonths, rem, full]
+
+example (w avg : Nat) (h : w ≤ 3 * avg) :
+    severanceFen ⟨0, 6⟩ w avg = w := by
+  have months : countedHalfMonths ⟨0, 6⟩ = 2 := by decide
+  simp [severanceFen, h, months]
+
+end CnLaw.Semantics.LaborContract
+
+namespace CnLaw.Semantics.RoadTrafficBorrowing
+
+-- 在普通路段固定其他要件，分别核对车道不存在、资料不明和行进阶段不明。
+example (progress : Progress) (adjacent borrowed encounter : Fact) :
+    let laneUse := fun lane =>
+      assess ⟨.ordinarySegment, lane, progress, adjacent, borrowed, encounter⟩ .useNonMotorLane
+    laneUse .absent = .triggerAbsent ∧ laneUse .unknown = .unknownFacts := by
+  exact ⟨rfl, rfl⟩
+
+example (encounter : Fact) :
+    assess ⟨.ordinarySegment, .unknown, .withinAffectedPart, .yes, .no, encounter⟩
+      .borrowAdjacentMotorLane = .unknownFacts ∧
+    assess ⟨.ordinarySegment, .blockedByOccupation, .unknown, .yes, .no, encounter⟩
+      .borrowAdjacentMotorLane = .unknownFacts ∧
+    assess ⟨.ordinarySegment, .blockedByOccupation, .unknown, .yes, .yes, encounter⟩
+      .promptlyReturnToNonMotorLane = .unknownFacts := by
+  exact ⟨rfl, rfl, rfl⟩
+
+-- 触发条件与规范性质分别检查。
+example : borrowingModelBinding.expected.2.2 .borrowAdjacentMotorLane = .permission := rfl
+
+end CnLaw.Semantics.RoadTrafficBorrowing
+
+namespace CnLaw.Semantics.DivorceEconomicCompensation
+
+-- 三项列举义务按实际成立数计，其他重大负担不计入这三项。
+example (p : ExtraDutyProfile) :
+    let flags := [p.childRearing, p.elderCare, p.assistingSpouseWork]
+    enumeratedDutyCount p = flags.count true ∧
+    untriggeredEnumeratedCount p = flags.count false := by
+  obtain ⟨a, b, c, d⟩ := p
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+end CnLaw.Semantics.DivorceEconomicCompensation
+
+namespace CnLaw.Semantics.MedicalThreeImmunities
+
+-- 成立项与未成立项互换仍会守恒，分别按三项事实核对。
+example (p : PresumedFaultProfile) :
+    let flags := [p.violateRegulations, p.concealOrRefuseRecords, p.loseForgeAlterDestroyRecords]
+    presumedFaultCount p = flags.count true ∧
+    unpresumedFaultCount p = flags.count false := by
+  obtain ⟨a, b, c⟩ := p
+  cases a <;> cases b <;> cases c <;> decide
+
+example (p : ImmunityProfile) :
+    let flags := [p.nonCooperation, p.emergencyReasonableCare, p.medicalLevelLimit]
+    immunityGroundCount p = flags.count true ∧
+    nonImmunityGroundCount p = flags.count false := by
+  obtain ⟨a, b, c⟩ := p
+  cases a <;> cases b <;> cases c <;> decide
+
+end CnLaw.Semantics.MedicalThreeImmunities
+
+namespace CnLaw.Semantics.TrialSaleRules
+
+-- 仅计四项列举行为，其他处分行为另行判断。
+example (c : DeemedPurchaseConduct) :
+    let flags := [c.paidPartialPrice, c.soldGoods, c.leasedGoods, c.createdSecurityInterest]
+    establishedConductCount c = flags.count true ∧
+    unestablishedConductCount c = flags.count false := by
+  obtain ⟨a, b, d, e, f⟩ := c
+  cases a <;> cases b <;> cases d <;> cases e <;> cases f <;> decide
+
+-- 起算当日和届满后均在模型的试用期风险规则之外。
+example (c : TrialSaleCase) (day : Nat) :
+    trialPeriodRiskBearer c (some day) =
+      if c.trialStartDay < day ∧ day ≤ c.trialStartDay + c.trialDurationDays then
+        some .seller else none := by
+  simp [trialPeriodRiskBearer, isWithinTrialPeriod]
+  rfl
+
+end CnLaw.Semantics.TrialSaleRules
+
+namespace CnLaw.Semantics.MarriageInterpCore
+
+-- 仅在叠加最长保护期的解释下核对 240 个月与法院延长的组合。
+example (c : PostDivorceRedivisionCase) (disc : Nat)
+    (hd : c.discoveryMonth = some disc) (ha : c.divorceMonth < disc)
+    (hm : HiddenCommonPropertyPenalty.hasPropertyMisconduct c.misconduct = true)
+    (hf : disc ≤ c.filingMonth) (ht : c.filingMonth ≤ disc + 36) :
+    evalArt84RedivisionSuit .withArt188TwentyYearLongStop c =
+      if c.divorceMonth + 240 < c.filingMonth ∧ c.courtExtendedLongStop = false then
+        .timeBarredByArt188LongStop else .timelyActionableWithPenalty := by
+  simp [evalArt84RedivisionSuit, PostDivorceRedivisionCase.toArt1092Case,
+    HiddenCommonPropertyPenalty.canSueForRedivision, hd, ha, hm, art84LimitationMonths,
+    Nat.not_lt.mpr hf, Nat.not_lt.mpr ht]
+  rfl
+
+example (c : PostDivorceRedivisionCase) :
+    evalArt83OmittedPropertyDivision c = true ↔
+      c.isOmittedCommonProperty = true ∧ c.divorceMonth < c.filingMonth := by
+  simp [evalArt83OmittedPropertyDivision]
+
+end CnLaw.Semantics.MarriageInterpCore
+
+namespace CnLaw.Semantics.BequestSupportAgreement
+
+-- 适格相对人的未决履行状态单独返回待认定，金额已知时也一样。
+example (c : AgreementInput) (he : isEligibleCounterparty c.counterparty = true)
+    (hp : c.performance = .otherUnresolved) :
+    evalBequestSupport c = some .pendingEvaluation := by
+  simp [evalBequestSupport, he, hp]
+
+end CnLaw.Semantics.BequestSupportAgreement
+
+namespace CnLaw.Semantics.Social.LocalComparison.SixProvinceFamilyLeave
+
+-- 固定模型内的一孩顺产和登记事实，核对北京两种待遇各自的适用日期。
+example (day : Nat) :
+    totalMaternityEntitlement .beijing .statuteOnly { standardFirstChildFacts with asOfDay := day } =
+      if day < 20211126 then none
+      else some ⟨158, .statutoryDaysUnspecified, .provincialLocalRegulation⟩ := rfl
+
+example (day : Nat) :
+    marriageEntitlement .beijing { standardFirstChildFacts with asOfDay := day } =
+      if day < 20211126 then none
+      else some ⟨10, .workingDays, .provincialLocalRegulation⟩ := rfl
+
+-- 产假总天数相同仍须保留沪苏地方延长部分的节假日口径。
+example (j : Jurisdiction) (layer : JiangsuLayer) (f : FamilyLeaveFacts) (e : LeaveEntitlement)
+    (hj : j = .shanghai ∨ j = .jiangsu) (h : totalMaternityEntitlement j layer f = some e) :
+    e.unit = .baseCalendarPlusLocalHolidayExcluded := by
+  unfold totalMaternityEntitlement at h
+  split at h
+  · contradiction
+  · split at h <;> try contradiction
+    have he := Option.some.inj h
+    rw [← he]
+    rcases hj with rfl | rfl <;> rfl
+
+end CnLaw.Semantics.Social.LocalComparison.SixProvinceFamilyLeave
+
+namespace CnLaw.Semantics.ExtraditionHandover
+
+-- 按已核定的历史记录，分别核对约定日当日重新约定、接收和申请延期的效果。
+example (start : Nat) :
+    let onDay : HandoverFacts :=
+      { agreedHandoverDate := some start, currentDay := start, countFirst := true,
+        receivedOn := none, uncontrollableCause := true,
+        extensionRequestedOn := none, extensionDays := 0, extensionApproved := false }
+    let received := { onDay with currentDay := start + 15, receivedOn := some start,
+                                  uncontrollableCause := false }
+    let extended := { onDay with currentDay := start + 15, extensionRequestedOn := some start,
+                                  extensionDays := 5, extensionApproved := true,
+                                  extensionApprovedOn := some start }
+    (art40Model.expected onDay).reagreementPermitted = true ∧
+    (art40Model.expected received).releaseRequired = false ∧
+    (art40Model.expected extended).effectiveDeadline = some (start + 19) := by
+  simp [art40Model, art40Outcome, canReagree, withinInitial, isAbandoned, effectiveDeadline?,
+    initialDeadline?, extensionActive, canExtend, extensionRequestWithinInitial,
+    receivedWithinInitial, receivedBy]
+
+-- 两种待核解释共用适用域，是否承认授权部门决定另由候选结论区分。
+example (r : DelegationReading) (d : GrantDecision) :
+    (art52Candidate r).applies d ↔
+      d.stateCouncilItself = true ∨ (d.authorizedDepartment = true ∧ d.authorizationInEffect = true) := by
+  simp [art52Candidate]
+
+end CnLaw.Semantics.ExtraditionHandover
+
+namespace CnLaw.Semantics.CriminalProcedureReview
+
+-- 直接核对两种待核候选的命题，区分直接受理与公安案件经检察院审查。
+example (f : ReviewFacts) :
+    ((upperReviewCandidate false).holds f ↔ f.directlyAccepted = true) ∧
+    ((upperReviewCandidate true).holds f ↔
+      f.directlyAccepted = true ∨ f.policeCaseReviewed = true) :=
+  ⟨Iff.rfl, Iff.rfl⟩
+
+end CnLaw.Semantics.CriminalProcedureReview
+
+namespace CnLaw.Semantics.Desertification
+
+-- 待核字面解释中，行政处分与刑事责任任一渠道成立即可。
+example (f : Art44Facts) :
+    art44LiteralReading.holds f ↔
+      ((f.funds.intercepted = .established ∨ f.funds.misappropriated = .established) ∧
+       f.isResponsiblePerson = .established ∧ f.administrativeSanctionSubject = .established ∧
+       (f.supervisoryOrganPath = .established ∨ f.superiorDepartmentPath = .established)) ∨
+      ((f.funds.intercepted = .established ∨ f.funds.misappropriated = .established) ∧
+       f.crimeEstablished = .established) := by
+  simp only [art44LiteralReading, art44_admin_sanction_iff, art44_criminal_iff, art37_diversion_iff]
+
+end CnLaw.Semantics.Desertification
+
+namespace CnLaw.Semantics.StatutoryPeriods.CommunityCorrection
+
+example (area original copied : Bool) :
+    recommendation area original copied = true ↔
+      (area = true ∨ original = true) ∧ copied = true := by
+  cases area <;> cases original <;> cases copied <;> decide
+
+end CnLaw.Semantics.StatutoryPeriods.CommunityCorrection
+
+namespace CnLaw.Semantics.StatutoryPeriods.JudicialAssistance
+
+-- 条约末日仍在保护期内，逾期后分别核对阻碍离境的原因与入境后的强制措施。
+example (now last : Nat) (force other compulsion : Bool) :
+    let s : Stay := { now, clock := .treaty last, forceMajeure := force,
+                      otherSpecialCause := other, postEntryCompulsion := compulsion }
+    let active := decide (now ≤ last) || force || other
+    guarantees s = (active, active && !compulsion) := by
+  by_cases h : last < now
+  · simp [guarantees, protection, expired, h, Nat.not_le.mpr h]
+  · simp [guarantees, protection, expired, h, Nat.le_of_not_gt h]
+
+end CnLaw.Semantics.StatutoryPeriods.JudicialAssistance
