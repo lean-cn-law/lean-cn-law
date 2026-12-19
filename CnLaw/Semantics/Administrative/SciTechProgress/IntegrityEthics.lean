@@ -81,6 +81,25 @@ theorem ethics_mechanism_alone (k : ReviewUnit → FactStatus) (o : FactStatus)
   simp only [ethicsReview, units, List.map, List.foldr, eitherFact, h]
   simp
 
+theorem ethics_mechanism_status (k : ReviewUnit → FactStatus) (o m q r : FactStatus) :
+    (ethicsReview.expected k o m q r).1 =
+      if k .institute = established ∨ k .university = established ∨
+          k .enterpriseOrInstitution = established ∨ o = established then m else undetermined := by
+  simp only [ethicsReview, units, List.map, List.foldr, eitherFact]
+  split <;> rfl
+
+theorem ethics_case_review_status (k : ReviewUnit → FactStatus) (o m q r : FactStatus) :
+    (ethicsReview.expected k o m q r).2 =
+      if (k .institute = established ∨ k .university = established ∨
+          k .enterpriseOrInstitution = established ∨ o = established) ∧ q = established
+      then r else undetermined := by
+  simp only [ethicsReview, units, List.map, List.foldr, eitherFact]
+  split <;> simp_all
+
+-- 高校已审应审个案，不能据此肯定已有机制。
+example : ethicsReview.expected (fun u => if u = .university then established else negated)
+    negated negated established established = (negated, established) := rfl
+
 /-! ## 成果传播与项目报告 -/
 
 /-- 分查行为和客体，发布者无需同时是造假者。 -/
@@ -249,6 +268,22 @@ theorem ethics_order_divergence (f g : FactStatus) :
       ((negated,negated),(established,f.or g)) := by
   cases f <;> cases g <;> rfl
 
+theorem ethics_joint_correction (x : Activity) (f g : FactStatus) :
+    (activityOrders.expected x f g).1.1 = (prohibition.expected x).1 := by
+  by_cases h : x.researchDevelopmentOrApplication = established <;>
+    simp [activityOrders, prohibition, h]
+
+theorem ethics_either_correction (x : Activity) (f g : FactStatus) :
+    (activityOrders.expected x f g).2.1 = (prohibition.expected x).2 := by
+  by_cases h : x.researchDevelopmentOrApplication = established <;>
+    simp [activityOrders, prohibition, h]
+
+-- 无资金、无所得。仅违伦理时两读法责改有别，危害健康时两者均触发。
+example : activityOrders.expected ⟨established,negated,negated,negated,negated,established⟩
+    negated negated = ((negated,negated),(established,negated)) := rfl
+example : activityOrders.expected ⟨established,negated,negated,established,negated,negated⟩
+    negated negated = ((established,negated),(established,negated)) := rfl
+
 /-- 只取第二款发布、传播路径，分别查罚款、没收与吊销的法定条件。 -/
 @[legal_model] def resultMeasures : LegalModel (FactStatus → FactStatus → FactStatus →
     FactStatus → FactStatus → FactStatus × FactStatus × FactStatus) :=
@@ -271,6 +306,21 @@ theorem circulation_no_act (f g s : FactStatus) :
     resultMeasures.expected f negated negated g s = (negated,negated,negated) := by
   cases f <;> rfl
 
+theorem false_result_fine_status (f p c g s : FactStatus) :
+    (resultMeasures.expected f p c g s).1 = f.and (p.or c) := rfl
+
+theorem false_result_confiscation_status (f p c g s : FactStatus) :
+    (resultMeasures.expected f p c g s).2.1 = (f.and (p.or c)).and g := rfl
+
+theorem false_result_revocation_status (f p c g s : FactStatus) :
+    (resultMeasures.expected f p c g s).2.2 = (f.and (p.or c)).and s := rfl
+
+-- 仅发布虚假成果。若只认传播，以下两例都会误判为三项均否。
+example : resultMeasures.expected established established negated established negated =
+    (established, established, negated) := rfl
+example : resultMeasures.expected established established negated negated established =
+    (established, negated, established) := rfl
+
 @[legal_model] def managementOrder : LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := family.source .v2021 113 "1"
        "违反本法规定，从事科学技术活动违反科学技术活动管理规范的，由有关主管部门责令限期改正"
@@ -289,6 +339,13 @@ theorem correction_before_seriousness (g : FactStatus) :
 theorem management_scope_pending (a b g : FactStatus) (h : a ≠ established) :
     managementOrder.expected a b = undetermined ∧ database.expected a b g = undetermined := by
   simp [managementOrder, database, h]
+
+theorem management_correction_status (b : FactStatus) :
+    managementOrder.expected established b = b := rfl
+
+-- 从事科技活动本身不足以触发限改，排除违反和证据不足须分别处理。
+example : managementOrder.expected established negated = negated := rfl
+example : managementOrder.expected established undetermined = undetermined := rfl
 
 example : database.expected established negated established = undetermined := rfl
 example : activityOrders.expected ⟨established,negated,negated,negated,established,undetermined⟩
