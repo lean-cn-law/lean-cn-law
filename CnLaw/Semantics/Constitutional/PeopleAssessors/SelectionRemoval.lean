@@ -192,6 +192,23 @@ theorem assessor_occupation_iff (o : Occupation) :
   have hp (p : Profession) : p ∈ professions.expected := by cases p <;> simp [professions]
   simp [incompatible, eitherYes, anyYes, hs, hp]
 
+@[legal_auxiliary "清单析取为否恰在清单中每项均明确为否时"]
+private theorem anyNo {α : Type} (xs : List α) (f : α → FactStatus) :
+    anyEvidence xs f = .negated ↔ ∀ x ∈ xs, f x = .negated := by
+  induction xs with
+  | nil => simp [anyEvidence]
+  | cons x xs ih =>
+    change (f x).or (anyEvidence xs f) = _ ↔ _
+    simp [FactStatus.or_eq_negated_iff, ih]
+
+theorem assessor_occupation_negated_iff (o : Occupation) :
+    incompatible.expected o = .negated ↔
+      o.standingMember = .negated ∧ (∀ s, o.staff s = .negated) ∧
+      (∀ p, o.profession p = .negated) ∧ o.otherUnsuitableByOffice = .negated := by
+  have hs (s : Staff) : s ∈ offices.expected := by cases s <;> simp [offices]
+  have hp (p : Profession) : p ∈ professions.expected := by cases p <;> simp [professions]
+  simp [incompatible, FactStatus.or_eq_negated_iff, anyNo, hs, hp]
+
 @[legal_model, legal_non_action] inductive Licence where
   | lawyer | notary
   deriving DecidableEq
@@ -250,6 +267,17 @@ theorem assessor_history_iff (h : History) :
   have hl (l : Licence) : l ∈ licences.expected := by cases l <;> simp [licences]
   simp [disqualified, eitherYes, anyYes, hl, FactStatus.and_eq_established_iff]
 
+theorem assessor_history_negated_iff (h : History) :
+    disqualified.expected h = .negated ↔
+      h.criminalPenalty = .negated ∧ h.dismissedFromPublicOffice = .negated ∧
+      (∀ l, h.revoked l = .negated) ∧ h.dishonestDebtorListed = .negated ∧
+      h.disciplinaryRemoval = .negated ∧
+      (h.otherSeriousBreach = .negated ∨ h.possibleCredibilityImpact = .negated) := by
+  have hl (l : Licence) : l ∈ licences.expected := by cases l <;> simp [licences]
+  have no (x y : FactStatus) : x.and y = .negated ↔ x = .negated ∨ y = .negated := by
+    cases x <;> cases y <;> decide
+  simp [disqualified, FactStatus.or_eq_negated_iff, anyNo, hl, no]
+
 /-- 仅问公民能否按通常条件通过第5至7条审查。 -/
 @[legal_model] def screening : LegalModel
     (Citizen → Option Nat → FactStatus → Occupation → History → FactStatus) :=
@@ -271,6 +299,50 @@ theorem assessor_screening_iff (c : Citizen) (n : Option Nat) (e : FactStatus)
       (positive.expected c n = .established ∧ e = .established ∧
         incompatible.expected o = .negated) ∧ disqualified.expected h = .negated := by
   cases e <;> simp [screening, education, FactStatus.and_eq_established_iff, negativeYes]
+
+/-- 通常审查的通过条件直接取自公民、年龄、学历、身份及禁任事实。 -/
+theorem assessor_screening_raw_iff (c : Citizen) (n : Option Nat) (e : FactStatus)
+    (o : Occupation) (h : History) :
+    screening.expected c n e o h = .established ↔
+      (∃ age, n = some age ∧ 27 < age) ∧ c.supportsConstitution = .established ∧
+      (∀ t, c.character t = .established) ∧ c.physicallyFit = .established ∧
+      e = .established ∧ o.standingMember = .negated ∧ (∀ s, o.staff s = .negated) ∧
+      (∀ p, o.profession p = .negated) ∧ o.otherUnsuitableByOffice = .negated ∧
+      h.criminalPenalty = .negated ∧ h.dismissedFromPublicOffice = .negated ∧
+      (∀ l, h.revoked l = .negated) ∧ h.dishonestDebtorListed = .negated ∧
+      h.disciplinaryRemoval = .negated ∧
+      (h.otherSeriousBreach = .negated ∨ h.possibleCredibilityImpact = .negated) := by
+  rw [assessor_screening_iff, assessor_occupation_negated_iff, assessor_history_negated_iff]
+  cases n with
+  | none => simp [positive, FactStatus.and_eq_established_iff]
+  | some age => simp [assessor_positive_iff, and_assoc]
+
+/-- 身份均未证实且至少一项待核时，其他条件齐备也只能待核。 -/
+theorem assessor_screening_occupation_pending (c : Citizen) (n : Option Nat)
+    (o : Occupation) (h : History) (ok : positive.expected c n = .established)
+    (clear : disqualified.expected h = .negated)
+    (absent : o.standingMember ≠ .established ∧ (∀ s, o.staff s ≠ .established) ∧
+      (∀ p, o.profession p ≠ .established) ∧ o.otherUnsuitableByOffice ≠ .established)
+    (pending : o.standingMember = .undetermined ∨ (∃ s, o.staff s = .undetermined) ∨
+      (∃ p, o.profession p = .undetermined) ∨ o.otherUnsuitableByOffice = .undetermined) :
+    incompatible.expected o = .undetermined ∧
+      screening.expected c n .established o h = .undetermined := by
+  have u : incompatible.expected o = .undetermined := by
+    cases ho : incompatible.expected o with
+    | established =>
+      rw [assessor_occupation_iff] at ho
+      rcases ho with a | ⟨s, a⟩ | ⟨p, a⟩ | a
+      · exact (absent.1 a).elim
+      · exact (absent.2.1 s a).elim
+      · exact (absent.2.2.1 p a).elim
+      · exact (absent.2.2.2 a).elim
+    | negated =>
+      obtain ⟨m, staff, prof, other⟩ := (assessor_occupation_negated_iff o).mp ho
+      simp [m, staff, prof, other] at pending
+    | undetermined => rfl
+  refine ⟨u, ?_⟩
+  simp only [screening, ok, clear, u]
+  rfl
 
 theorem assessor_education_open (c : Citizen) (n : Option Nat) (o : Occupation) (h : History)
     (ok : screening.expected c n .established o h = .established) :
@@ -503,6 +575,18 @@ example : offices.expected.map officeRefs.referent =
     [some (.organizationType supervisionType), some (.organizationType peopleCourtType),
      some (.organizationType peopleProcuratorateType), some (.organizationType publicSecurityType),
      none, none] := by rfl
+
+/-- 若将未定身份归为否，第一组会误得“障碍已排除、审查通过”。 -/
+example :
+    let c : Citizen := ⟨.established, fun _ => .established, .established⟩
+    let h : History := ⟨.negated, .negated, fun _ => .negated, .negated, .negated, .negated, .negated⟩
+    let check := fun lawyer : FactStatus =>
+      let o : Occupation := ⟨.negated, fun _ => .negated,
+        fun p => if p = .lawyer then lawyer else .negated, .negated⟩
+      (incompatible.expected o, screening.expected c (some 28) .established o h)
+    check .undetermined = (.undetermined, .undetermined) ∧
+    check .negated = (.negated, .established) ∧
+    check .established = (.established, .negated) := by decide
 
 /-- 同一公民年满28周岁且其余条件具备。改变年龄证据和职业，分别影响选任和免职提请。 -/
 example :

@@ -9,9 +9,9 @@
 | 条款 | 事实与边界 | 证明 |
 | --- | --- | --- |
 | 第 5 条 | 公民须拥护宪法、年满 28 周岁、遵纪守法、品行良好、公道正派且身体能正常履职。27 岁不达标，28 与 29 岁同过年龄线。年龄不明时其余要件仍可否定合取。 | `assessor_positive_iff`, `assessor_age_edges` |
-| 第 6 条 | 人大常委会组成人员、所列 6 类机关工作人员、律师等 4 类职业、其他因职务不适宜者，任一即不能担任。 | `assessor_occupation_iff` |
-| 第 7 条 | 刑罚、开除公职、律师或公证员执业证书被吊销、纳入失信被执行人名单、因惩戒免职均独立禁任。其他严重违法违纪还须可能影响司法公信。 | `assessor_history_iff` |
-| 第 5–7 条 | 按一般条件通过须同时具备第 5 条第 1 款条件、达到高中程度并排除两类禁限。其余条件均满足但文化程度低于高中时留待核查例外。 | `assessor_screening_iff`, `assessor_education_open` |
+| 第 6 条 | 人大常委会组成人员、所列 6 类机关工作人员、律师等 4 类职业、其他因职务不适宜者，任一即不能担任。只有逐项明确排除，才能认定没有身份障碍。 | `assessor_occupation_iff`, `assessor_occupation_negated_iff` |
+| 第 7 条 | 刑罚、开除公职、律师或公证员执业证书被吊销、纳入失信被执行人名单、因惩戒免职均独立禁任。其他严重违法违纪还须可能影响司法公信。排除禁任须前五项均明确为否，末项两个要件中至少一个明确为否。 | `assessor_history_iff`, `assessor_history_negated_iff` |
+| 第 5–7 条 | 按一般条件通过须同时具备第 5 条第 1 款条件、达到高中程度并排除两类禁限。其余条件均满足但文化程度低于高中时留待核查例外。各项身份均未证实且至少一项待核时，即使其余条件齐备，审查也须待核。 | `assessor_screening_iff`, `assessor_screening_raw_iff`, `assessor_screening_occupation_pending`, `assessor_education_open` |
 | 第 8 条 | 有对应同级人大的基层法院按案件需要提请，同级人大常委会随后确定。名额不低于本院法官数的 3 倍，含本数。 | `assessor_quota_iff`, `assessor_quota_edges` |
 | 第 9 条 | 司法行政机关会同基层法院、公安机关，从辖区常住居民名单随机抽选至少拟任命数的 5 倍，含本数。抽选后须审查资格并征求意见。 | `assessor_initial_iff`, `assessor_initial_edges` |
 | 第 10 条 | 初选后由司法行政机关会同基层法院从审查通过名单再随机抽选，随后由基层法院院长向同级人大常委会提请任命。 | `assessor_second_draw_iff` |
