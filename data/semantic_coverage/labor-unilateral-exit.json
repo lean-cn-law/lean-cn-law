@@ -1,0 +1,80 @@
+[
+  {
+    "law_id": "cn_06_018",
+    "article": "37",
+    "module": "CnLaw.Semantics.Social.LaborExit.Unilateral",
+    "theorem": "CnLaw.Semantics.Social.LaborExit.Unilateral.resignation_day_bands"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "37",
+    "module": "CnLaw.Semantics.Social.LaborExit.Unilateral",
+    "theorem": "CnLaw.Semantics.Social.LaborExit.Unilateral.resignation_missing_days"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.LaborExit.Unilateral",
+    "theorem": "CnLaw.Semantics.Social.LaborExit.Unilateral.resignation_rules_harm"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.LaborExit.Unilateral",
+    "theorem": "CnLaw.Semantics.Social.LaborExit.Unilateral.dismissal_dual_alternatives"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "40",
+    "module": "CnLaw.Semantics.Social.LaborExit.Unilateral",
+    "theorem": "CnLaw.Semantics.Social.LaborExit.Unilateral.dismissal_capability_sequence"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "40",
+    "module": "CnLaw.Semantics.Social.LaborExit.Unilateral",
+    "theorem": "CnLaw.Semantics.Social.LaborExit.Unilateral.dismissal_notice_bands"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "40",
+    "module": "CnLaw.Semantics.Social.LaborExit.Unilateral",
+    "theorem": "CnLaw.Semantics.Social.LaborExit.Unilateral.dismissal_notice_missing"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "42",
+    "module": "CnLaw.Semantics.Social.LaborExit.Unilateral",
+    "theorem": "CnLaw.Semantics.Social.LaborExit.Unilateral.dismissal_medical_scope"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "42",
+    "module": "CnLaw.Semantics.Social.LaborExit.Unilateral",
+    "theorem": "CnLaw.Semantics.Social.LaborExit.Unilateral.dismissal_protection_test"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "42",
+    "module": "CnLaw.Semantics.Social.LaborExit.Unilateral",
+    "theorem": "CnLaw.Semantics.Social.LaborExit.Unilateral.dismissal_paid_route"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "42",
+    "module": "CnLaw.Semantics.Social.LaborExit.Unilateral",
+    "theorem": "CnLaw.Semantics.Social.LaborExit.Unilateral.dismissal_medical_contrast"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "43",
+    "module": "CnLaw.Semantics.Social.LaborExit.Unilateral",
+    "theorem": "CnLaw.Semantics.Social.LaborExit.Unilateral.dismissal_union_review"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "43",
+    "module": "CnLaw.Semantics.Social.LaborExit.Unilateral",
+    "theorem": "CnLaw.Semantics.Social.LaborExit.Unilateral.dismissal_union_response"
+  }
+]
