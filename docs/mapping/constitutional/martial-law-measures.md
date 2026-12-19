@@ -12,9 +12,9 @@
 | 15 | 实施机关可在戒严期间决定在戒严地区宵禁。宵禁期间在该宵禁区街道或其他公共场所通行，须同时持有本人身份证件与实施机关制发的特别通行证。 | `martial_curfew_decision`、`martial_missing_papers_iff` |
 | 16 | 戒严期间在戒严地区，实施机关或指挥机构均可特别管理武器、弹药、管制刀具、易燃易爆物品及列明的化学危险、放射性、剧毒物品。未归入明列类别时，第 4 项的“等”不自动授权，结果未定。 | `martial_goods_roles` |
 | 21(1) | 人民警察、人民武装警察、人民解放军须实际执行戒严任务才具备本款身份。 | `martial_officer_iff` |
-| 23 | 执勤人员依实施机关规定可扣留违反宵禁规定者。以缺证通行为例，其他要件齐备时，清晨宵禁结束前 1 秒可继续扣留，恰好结束和结束后 1 秒均无本条依据。结束时点未核则未定。 | `martial_hold_iff`、`martial_hold_end`、`martial_hold_unknown`、`martial_passage_hold` |
-| 26 | 执勤人员在戒严地区遇任一列明聚众情形且阻止无效，可根据有关规定使用警械强行制止或驱散。只核这一分句。 | `martial_equipment_iff` |
-| 28(1) | 戒严地区内须另有一项特别紧急情形且使用警械无法制止。第 6 项须核法律或行政法规依据。仅聚众扰乱交通、无特别紧急情形时，即使警械无法制止也不满足本款。暴力抢夺武器则无须另证聚众。 | `martial_weapons_iff`、`martial_force_separation` |
+| 23 | 执勤人员依实施机关规定可扣留违反宵禁规定者。执勤身份已确认时，清晨宵禁一结束，此后任何时点均无本条依据。结束时点未核时，依规定或违反宵禁任一要件被否定则无依据，否则待查。 | `martial_hold_iff`、`martial_hold_negated_iff`、`martial_hold_expired`、`martial_hold_undetermined_iff`、`martial_hold_end`、`martial_hold_unknown`、`martial_passage_hold` |
+| 26 | 执勤人员在戒严地区遇任一列明聚众情形且阻止无效，可根据有关规定使用警械强行制止或驱散。只核这一分句。其余要件齐备时，五项均否才排除该依据，无一成立但仍有待查项则未定。 | `martial_equipment_iff`、`martial_equipment_negated_iff`、`martial_equipment_undetermined_iff` |
+| 28(1) | 戒严地区内须另有一项特别紧急情形且使用警械无法制止。第 6 项须核法律或行政法规依据。仅聚众扰乱交通、无特别紧急情形时，即使警械无法制止也不满足本款。暴力抢夺武器则无须另证聚众。其余要件齐备时，六项均否才排除该依据，仅生命安全受到暴力危害待查、其余五项均否时仍未定。 | `martial_weapons_iff`、`martial_weapons_negated_iff`、`martial_weapons_undetermined_iff`、`martial_force_separation` |
 
 每次只核同一事件。同一事实未核或证据冲突记未定，其他已成立的备选事由仍可独立满足择一条件。主体不符或未核，不对其作权限结论。第 26、28 条各项按完整情形取证，不从警械无法制止推定已实际使用，也不评价第 28 条第 2 款的遵守情况。
 

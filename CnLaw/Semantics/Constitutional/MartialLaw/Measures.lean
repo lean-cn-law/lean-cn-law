@@ -687,6 +687,152 @@ example (d : Duty) (hd : officer.expected d = .established) :
   simp only [weapons, withinRole, hd, ite_true]
   rfl
 
+/-! ## 第23、26、28条　区分依据已排除与事实待查 -/
+
+private theorem martial_role_negated (a c : FactStatus) :
+    withinRole a c = .negated ↔ a = .established ∧ c = .negated := by
+  cases a <;> simp [withinRole]
+
+@[legal_auxiliary "三值合取的否定条件"] private theorem martial_and_negated (a b : FactStatus) :
+    a.and b = .negated ↔ a = .negated ∨ b = .negated := by
+  cases a <;> cases b <;> decide
+
+private theorem martial_ground_negated {α : Type} (xs : List α) (f : α → FactStatus) :
+    anyGround xs f = .negated ↔ ∀ x ∈ xs, f x = .negated := by
+  induction xs with
+  | nil => simp [anyGround]
+  | cons x xs ih =>
+    change (f x).or (anyGround xs f) = .negated ↔ _
+    simp [FactStatus.or_eq_negated_iff, ih]
+
+@[legal_auxiliary "三值中未定与其余两态的互斥及穷尽性"] private theorem martial_unresolved (a : FactStatus) :
+    a = .undetermined ↔ ¬ a = .negated ∧ ¬ a = .established := by
+  cases a <;> decide
+
+theorem martial_hold_negated_iff (d : Duty) (r v : FactStatus) (now : Int) (stop : Option Int) :
+    hold.expected d r v now stop = .negated ↔
+    officer.expected d = .established ∧
+      (r = .negated ∨ v = .negated ∨ ∃ t, stop = some t ∧ t ≤ now) := by
+  cases stop with
+  | none => simp [hold, martial_role_negated, FactStatus.all, martial_and_negated]
+  | some t =>
+    by_cases h : now < t <;>
+      simp [hold, martial_role_negated, FactStatus.all, martial_and_negated,
+        FactStatus.ofBool, h, show t ≤ now ↔ ¬ now < t by omega]
+
+theorem martial_hold_expired (d : Duty) (hd : officer.expected d = .established)
+    (r v : FactStatus) (now t : Int) (h : t ≤ now) :
+    hold.expected d r v now (some t) = .negated :=
+  (martial_hold_negated_iff ..).2 ⟨hd, Or.inr (Or.inr ⟨t, rfl, h⟩)⟩
+
+theorem martial_hold_undetermined_iff (d : Duty) (r v : FactStatus) (now : Int) (stop : Option Int) :
+    hold.expected d r v now stop = .undetermined ↔
+    officer.expected d ≠ .established ∨
+      (r ≠ .negated ∧ v ≠ .negated ∧ (∀ t, stop = some t → now < t) ∧
+        (r = .undetermined ∨ v = .undetermined ∨ stop = none)) := by
+  by_cases hd : officer.expected d = .established
+  · cases stop with
+    | none =>
+      rw [martial_unresolved, martial_hold_negated_iff]
+      simp [hd, (martial_hold_unknown d r v now).1]
+    | some t =>
+      rw [martial_unresolved, martial_hold_negated_iff, martial_hold_iff]
+      cases r <;> cases v <;> simp [hd] <;> omega
+  · simp [hd, (martial_hold_unknown d r v now).2 hd]
+
+-- 结束后两秒仍明确失去依据，不能改成待查。
+example :
+    hold.expected ⟨fun x => .ofBool (decide (x = .police)), .established⟩
+      .established .established 102 (some 100) = .negated := by
+  exact martial_hold_expired _ rfl _ _ _ _ (by decide)
+
+theorem martial_equipment_negated_iff (d : Duty) (region : FactStatus) (f : Crowd → FactStatus)
+    (failed rules : FactStatus) :
+    equipment.expected d region f failed rules = .negated ↔
+    officer.expected d = .established ∧
+    (region = .negated ∨ failed = .negated ∨ rules = .negated ∨
+      (f .illegalGathering = .negated ∧
+       f .occupationOrIncitement = .negated ∧
+       f .storming = .negated ∧
+       f .trafficDisruption = .negated ∧
+       f .lootingOrDamage = .negated)) := by
+  simp [equipment, martial_role_negated, FactStatus.all, martial_and_negated,
+    martial_ground_negated, illegalGatheringGround,
+    occupationOrIncitementGround,
+    stormingGround,
+    trafficDisruptionGround,
+    lootingOrDamageGround]
+  grind only
+
+theorem martial_equipment_undetermined_iff (d : Duty) (region : FactStatus) (f : Crowd → FactStatus)
+    (failed rules : FactStatus) :
+    equipment.expected d region f failed rules = .undetermined ↔
+    officer.expected d ≠ .established ∨
+    (region ≠ .negated ∧ failed ≠ .negated ∧ rules ≠ .negated ∧
+      ¬ (f .illegalGathering = .negated ∧
+         f .occupationOrIncitement = .negated ∧
+         f .storming = .negated ∧
+         f .trafficDisruption = .negated ∧
+         f .lootingOrDamage = .negated) ∧
+      ¬ (region = .established ∧ failed = .established ∧ rules = .established ∧
+        (f .illegalGathering = .established ∨
+         f .occupationOrIncitement = .established ∨
+         f .storming = .established ∨
+         f .trafficDisruption = .established ∨
+         f .lootingOrDamage = .established))) := by
+  rw [martial_unresolved, martial_equipment_negated_iff, martial_equipment_iff]
+  grind only
+
+theorem martial_weapons_negated_iff (d : Duty) (region : FactStatus) (f : Emergency → FactStatus)
+    (failed : FactStatus) :
+    weapons.expected d region f failed = .negated ↔
+    officer.expected d = .established ∧
+    (region = .negated ∨ failed = .negated ∨
+      (f .lifeHarm = .negated ∧
+       f .custodyIncident = .negated ∧
+       f .seizure = .negated ∧
+       f .guardedTarget = .negated ∧
+       f .rescueObstruction = .negated ∧
+       f .otherStatutory = .negated)) := by
+  simp [weapons, martial_role_negated, FactStatus.all, martial_and_negated,
+    martial_ground_negated, lifeHarmGround,
+    custodyIncidentGround,
+    seizureGround,
+    guardedTargetGround,
+    rescueObstructionGround,
+    otherStatutoryGround]
+  grind only
+
+theorem martial_weapons_undetermined_iff (d : Duty) (region : FactStatus) (f : Emergency → FactStatus)
+    (failed : FactStatus) :
+    weapons.expected d region f failed = .undetermined ↔
+    officer.expected d ≠ .established ∨
+    (region ≠ .negated ∧ failed ≠ .negated ∧
+      ¬ (f .lifeHarm = .negated ∧
+         f .custodyIncident = .negated ∧
+         f .seizure = .negated ∧
+         f .guardedTarget = .negated ∧
+         f .rescueObstruction = .negated ∧
+         f .otherStatutory = .negated) ∧
+      ¬ (region = .established ∧ failed = .established ∧
+        (f .lifeHarm = .established ∨
+         f .custodyIncident = .established ∨
+         f .seizure = .established ∨
+         f .guardedTarget = .established ∨
+         f .rescueObstruction = .established ∨
+         f .otherStatutory = .established))) := by
+  rw [martial_unresolved, martial_weapons_negated_iff, martial_weapons_iff]
+  grind only
+
+-- 仅第一项生命安全受到暴力危害待查，其余五项均否，不能将待查改成否定。
+example (d : Duty) (hd : officer.expected d = .established) :
+    weapons.expected d .established
+      (fun x => if x = .lifeHarm then .undetermined else .negated)
+      .established = .undetermined := by
+  rw [martial_weapons_undetermined_iff]
+  rw [hd]
+  decide
+
 example (org : OrgId) : dispatchRefs.referent org = some (.organization org) := rfl
 
 example : forceRefs.referent .army = some (.organization peoplesLiberationArmyId) := rfl
