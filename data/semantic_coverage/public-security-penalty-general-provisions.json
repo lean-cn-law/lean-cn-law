@@ -1,0 +1,344 @@
+[
+  {
+    "law_id": "cn_04_046",
+    "article": "1",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article1_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "1",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article1_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "1",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article1_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article2_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article2_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article2_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article3_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article3_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article3_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article3Criminal_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article3Criminal_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article3Criminal_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article4_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article4_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article4_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article5_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article5_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article5_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article6_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article6_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article6_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article7_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article7_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article7_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article8_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article8_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article8_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article9Mediation_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article9Mediation_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article9Mediation_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article9Principles_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article9Principles_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article9Principles_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article9NoAgreement_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article9NoAgreement_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article9NoAgreement_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article9Settlement_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article9Settlement_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article9Settlement_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article10Kinds_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article10Kinds_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article10Kinds_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article10Foreign_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article10Foreign_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article10Foreign_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article11Confiscation_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article11Confiscation_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article11Confiscation_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article11Proceeds_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article11Proceeds_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article11Proceeds_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article24_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article24_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article24_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article9PoliceMediationAgreement_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article9PoliceMediationAgreement_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.GeneralProvisions.article9PoliceMediationAgreement_characterization"
+  }
+]
