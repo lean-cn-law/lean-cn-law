@@ -1,0 +1,68 @@
+[
+  {
+    "law_id": "cn_05_007",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.Standardization.NumberRevocation",
+    "theorem": "CnLaw.Semantics.Standardization.numberingRule_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.Standardization.NumberRevocation",
+    "theorem": "CnLaw.Semantics.Standardization.explainAndCorrect_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.Standardization.NumberRevocation",
+    "theorem": "CnLaw.Semantics.Standardization.standardAbolition_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.Standardization.NumberRevocation",
+    "theorem": "CnLaw.Semantics.Standardization.agencyStandardRemedy_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Standardization.NumberRevocation",
+    "theorem": "CnLaw.Semantics.Standardization.numberRevocation_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Standardization.NumberRevocation",
+    "theorem": "CnLaw.Semantics.Standardization.neverNumbered_noObject"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Standardization.NumberRevocation",
+    "theorem": "CnLaw.Semantics.Standardization.neverNumbered_beforeDeadline"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Standardization.NumberRevocation",
+    "theorem": "CnLaw.Semantics.Standardization.readings_diverge_on_irregular"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Standardization.NumberRevocation",
+    "theorem": "CnLaw.Semantics.Standardization.numberRevocation_examples"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Standardization.NumberRevocation",
+    "theorem": "CnLaw.Semantics.Standardization.candidates_all_unverified"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Standardization.NumberRevocation",
+    "theorem": "CnLaw.Semantics.Standardization.candidate_interpretations_disagree"
+  }
+]
