@@ -15,6 +15,12 @@
     "law_id": "cn_09_008",
     "article": "27",
     "module": "CnLaw.Semantics.Procedural.RuralLandArbitration.Hearing",
+    "theorem": "CnLaw.Semantics.RuralLandArbitration.Hearing.rural_sole_valid_selection"
+  },
+  {
+    "law_id": "cn_09_008",
+    "article": "27",
+    "module": "CnLaw.Semantics.Procedural.RuralLandArbitration.Hearing",
     "theorem": "CnLaw.Semantics.RuralLandArbitration.Hearing.rural_sole_designation"
   },
   {
@@ -63,6 +69,12 @@
     "law_id": "cn_09_008",
     "article": "31",
     "module": "CnLaw.Semantics.Procedural.RuralLandArbitration.Hearing",
+    "theorem": "CnLaw.Semantics.RuralLandArbitration.Hearing.rural_notice_timeliness"
+  },
+  {
+    "law_id": "cn_09_008",
+    "article": "31",
+    "module": "CnLaw.Semantics.Procedural.RuralLandArbitration.Hearing",
     "theorem": "CnLaw.Semantics.RuralLandArbitration.Hearing.rural_notice_complete"
   },
   {
@@ -94,6 +106,12 @@
     "article": "35",
     "module": "CnLaw.Semantics.Procedural.RuralLandArbitration.Hearing",
     "theorem": "CnLaw.Semantics.RuralLandArbitration.Hearing.rural_inconsistent_attendance"
+  },
+  {
+    "law_id": "cn_09_008",
+    "article": "45",
+    "module": "CnLaw.Semantics.Procedural.RuralLandArbitration.Hearing",
+    "theorem": "CnLaw.Semantics.RuralLandArbitration.Hearing.rural_service_timeliness"
   },
   {
     "law_id": "cn_09_008",

@@ -91,6 +91,22 @@ theorem rural_sole_consent (c r m s : FactStatus) (x : Seat) :
       ((c = .established ∧ r = .established) ∧ m = .established) ∧ s = .established := by
   simp only [sole, FactStatus.and_eq_established_iff]
 
+theorem rural_sole_valid_selection (c r m s : FactStatus) (x : Seat) :
+    (sole.expected c r m s x).2 = .established ↔
+      (((c = .established ∧ r = .established) ∧ m = .established) ∧ s = .established) ∧
+      (x.unable = .established ∧ x.appointed = .established ∨
+       ((x.unable = .negated ∧ x.appointed = .negated) ∧ x.byApplicant = .established) ∧
+         x.byRespondent = .established) := by
+  simp [sole, seatRoute, FactStatus.and_eq_established_iff, eitherTrue, negativeTrue]
+
+-- 双方共同选定一人不等于同意独任。若第二项只看席位路径，不同意时会把（否定，否定）误判为（否定，肯定）。
+example :
+    let x : Seat := ⟨.negated, .negated, .established, .established⟩
+    seatRoute x true true = .established ∧
+    sole.expected .established .established .established .negated x = (.negated, .negated) ∧
+    sole.expected .established .established .established .undetermined x =
+      (.undetermined, .undetermined) := by decide
+
 theorem rural_sole_designation (u a b : FactStatus) :
     sole.expected .established .established .established .established ⟨u, .established, a, b⟩ =
       (.established, u) := by
@@ -305,6 +321,15 @@ theorem rural_public_duty (s t p a : FactStatus) :
        | some n => FactStatus.ofBool (decide (5 ≤ n))
      (timely, (((timely.and time).and place).and parties).and others)⟩
 
+theorem rural_notice_timeliness (days : Option Nat) (t p a o : FactStatus) :
+    (advance.expected days t p a o).1 =
+      match days with
+      | none => .undetermined
+      | some n => if 5 ≤ n then .established else .negated := by
+  cases days with
+  | none => rfl
+  | some n => by_cases h : 5 ≤ n <;> simp [advance, FactStatus.ofBool, h]
+
 theorem rural_notice_complete (n : Nat) (t p a o : FactStatus) :
     (advance.expected (some n) t p a o).2 = .established ↔
       (((5 ≤ n ∧ t = .established) ∧ p = .established) ∧ a = .established) ∧
@@ -426,6 +451,15 @@ example :
        | none => FactStatus.undetermined
        | some n => FactStatus.ofBool (decide (n ≤ 3))
      (timely, (timely.and right).and limit)⟩
+
+theorem rural_service_timeliness (days : Option Nat) (r l : FactStatus) :
+    (service.expected days r l).1 =
+      match days with
+      | none => .undetermined
+      | some n => if n ≤ 3 then .established else .negated := by
+  cases days with
+  | none => rfl
+  | some n => by_cases h : n ≤ 3 <;> simp [service, FactStatus.ofBool, h]
 
 theorem rural_award_service (n : Nat) (r l : FactStatus) :
     (service.expected (some n) r l).2 = .established ↔
