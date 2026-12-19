@@ -45,6 +45,16 @@ theorem invalid_roster (s : FactStatus) (j t : Nat)
     simp [selection, discipline, within, hs, share, bad]
   · simp [selection, discipline, within, hs]
 
+theorem judge_selection_quota_iff (j t : Nat) (ht : 0 < t) (hj : j ≤ t) :
+    (selection.expected .established j t = .established ↔ t ≤ 3 * j) ∧
+    (selection.expected .established j t = .negated ↔ 3 * j < t) := by
+  simp [selection, within, share, Nat.ne_of_gt ht, Nat.not_lt.mpr hj]
+
+theorem judge_discipline_quota_iff (j t : Nat) (ht : 0 < t) (hj : j ≤ t) :
+    (discipline.expected .established j t = .established ↔ t ≤ 2 * j) ∧
+    (discipline.expected .established j t = .negated ↔ 2 * j < t) := by
+  simp [discipline, within, share, Nat.ne_of_gt ht, Nat.not_lt.mpr hj]
+
 /-- 对任意正整数倍的满额名单，同时检查少一人、恰达限额、多一人。 -/
 theorem quota_edges (k : Nat) (h : 0 < k) :
     selection.expected .established (k-1) (3*k) = .negated ∧
@@ -60,6 +70,10 @@ theorem quota_difference (j t : Nat) (ht : 0 < t) (hj : j ≤ t) :
       discipline.expected .established j t = .negated) ↔ 2*j < t ∧ t ≤ 3*j := by
   simp [selection, discipline, within, share, Nat.ne_of_gt ht, Nat.not_lt.mpr hj,
     and_comm]
+
+-- 若仅将 3/5 的遴选结果改为否，差集不变，但违反 judge_selection_quota_iff 的充分性。
+example : selection.expected .established 3 5 = .established ∧
+    discipline.expected .established 3 5 = .established := by decide
 
 example : selection.expected .established 2 5 = .established ∧
     discipline.expected .established 2 5 = .negated := by decide

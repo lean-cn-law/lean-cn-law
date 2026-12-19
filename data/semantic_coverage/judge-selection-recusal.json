@@ -9,6 +9,18 @@
     "law_id": "cn_02_026",
     "article": "16",
     "module": "CnLaw.Semantics.Constitutional.JudgeSelection.Recusal",
+    "theorem": "CnLaw.Semantics.Constitutional.JudgeSelection.Recusal.judge_selection_quota_iff"
+  },
+  {
+    "law_id": "cn_02_026",
+    "article": "48",
+    "module": "CnLaw.Semantics.Constitutional.JudgeSelection.Recusal",
+    "theorem": "CnLaw.Semantics.Constitutional.JudgeSelection.Recusal.judge_discipline_quota_iff"
+  },
+  {
+    "law_id": "cn_02_026",
+    "article": "16",
+    "module": "CnLaw.Semantics.Constitutional.JudgeSelection.Recusal",
     "theorem": "CnLaw.Semantics.Constitutional.JudgeSelection.Recusal.quota_edges"
   },
   {
