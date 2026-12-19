@@ -172,6 +172,59 @@ theorem npcsc_unlisted_target (b : Body) (n : Nat) (d w : FactStatus)
     petition.expected b n d w r = .undetermined := by
   simp only [petition, h, Bool.false_eq_true, ite_false]
 
+/-- 对全部明列对象同时核对第39条提出条件和第40条三项记载。 -/
+theorem npcsc_petition_listed_iff (b : Body) (n : Nat) (d w : FactStatus)
+    (r : Particular → FactStatus) (hb : targets.expected.contains b = true) :
+    petition.expected b n d w r = .established ↔
+      (9 < n ∧ d = .established ∧ w = .established) ∧ ∀ k, r k = .established := by
+  rw [← npcsc_petition_complete]
+  simp only [petition, interpellation, hb, ite_true]
+  rfl
+
+/-- 任一项明确缺失即不满足。仅有未核事实不会触发否定。 -/
+theorem npcsc_petition_negated_iff (b : Body) (n : Nat) (d w : FactStatus)
+    (r : Particular → FactStatus) (hb : targets.expected.contains b = true) :
+    petition.expected b n d w r = .negated ↔
+      n < 10 ∨ d = .negated ∨ w = .negated ∨ ∃ k, r k = .negated := by
+  have neg (x y : FactStatus) : x.and y = .negated ↔ x = .negated ∨ y = .negated := by
+    cases x <;> cases y <;> decide
+  have missing : (∃ k, r k = .negated) ↔
+      r .target = .negated ∨ r .question = .negated ∨ r .content = .negated := by
+    constructor
+    · rintro ⟨k, hk⟩
+      cases k <;> simp [hk]
+    · rintro (h | h | h)
+      · exact ⟨.target, h⟩
+      · exact ⟨.question, h⟩
+      · exact ⟨.content, h⟩
+  simp only [petition, interpellation, hb, ite_true]
+  by_cases hn : 10 ≤ n
+  · simp [hn, Nat.not_lt.mpr hn, particulars,
+      FactStatus.all, neg, missing, or_assoc]
+  · simp [hn, Nat.lt_of_not_ge hn, neg]
+
+/-- 没有已否定的条件，但仍有未核条件时，综合判断待核。 -/
+theorem npcsc_petition_unverified (b : Body) (n : Nat) (d w : FactStatus)
+    (r : Particular → FactStatus) (hb : targets.expected.contains b = true)
+    (hn : 10 ≤ n) (hd : d ≠ .negated) (hw : w ≠ .negated) (hr : ∀ k, r k ≠ .negated)
+    (hu : d = .undetermined ∨ w = .undetermined ∨ ∃ k, r k = .undetermined) :
+    petition.expected b n d w r = .undetermined := by
+  cases h : petition.expected b n d w r with
+  | established =>
+    obtain ⟨⟨_, hd', hw'⟩, hr'⟩ := (npcsc_petition_listed_iff b n d w r hb).mp h
+    rcases hu with h | h | ⟨k, h⟩
+    · simp [hd'] at h
+    · simp [hw'] at h
+    · simp [hr'] at h
+  | negated =>
+    have bad := (npcsc_petition_negated_iff b n d w r hb).mp h
+    simp [Nat.not_lt.mpr hn, hd, hw, hr] at bad
+  | undetermined => rfl
+
+-- 若只对最高人民法院跳过记载核验，此例会误判为成立。
+example : petition.expected .court 10 .established .established
+    (fun k => if k = .content then .negated else .established) = .negated := by decide
+
 /-- 委员长会议决定的审议去向。 -/
 @[legal_model, legal_non_action] inductive Forum where
   | special | standing

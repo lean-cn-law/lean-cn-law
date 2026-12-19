@@ -12,7 +12,7 @@
 | 30 | 议案已列入议程，提案人在交付表决前要求撤回，且委员长会议同意，审议即行终止。仅提出请求不足。 | `npcsc_withdrawal_trigger` |
 | 35.1 | 审议意见交办后，有关机关须研究处理并向常委会书面报告处理情况。口头反馈不足。 | `npcsc_feedback_written` |
 | 35.2 | 已有决议且已报告执行情况时，比较决议所定截止日与报告日。前1日和当日合限，后1日超期。任一日期未核则未定。 | `npcsc_execution_cutoff`, `npcsc_execution_neighbors`, `npcsc_execution_missing` |
-| 40 | 复用第39条。以国务院部门为例，会中书面提出时，9人不足，10人和11人仍须写明对象、问题和内容。既有类型中超出明列对象范围的，综合判断未定。 | `npcsc_petition_complete`, `npcsc_petition_neighbors`, `npcsc_unlisted_target` |
+| 40 | 对国务院、国务院各部门、国家监察委员会、最高人民法院和最高人民检察院，均须在会议期间由至少10名常委会组成人员联名书面提出，并写明对象、问题和内容。任一条件明确不满足即否定，无否定但有未核项则待核。列外对象一律待核。 | `npcsc_petition_complete`, `npcsc_petition_neighbors`, `npcsc_petition_listed_iff`, `npcsc_petition_negated_iff`, `npcsc_petition_unverified`, `npcsc_unlisted_target` |
 | 41 | 核对实际审议去向与委员长会议决定是否相符。交有关专门委员会与提请常委会会议审议须区分。 | `npcsc_review_choice` |
 | 42.1–2 | 另核委员长会议决定的答复方式。两种会议上的口头答复均由受质询机关负责人作出。在专门委员会会议上答复，该委员会向常委会或委员长会议任一方报告即可。机关书面答复须负责人签署，并印发常委会组成人员和有关专门委员会，少一方即不足。 | `npcsc_answer_actor`, `npcsc_answer_mismatch`, `npcsc_report_alternatives`, `npcsc_written_distribution`, `npcsc_follow_up_routes` |
 | 42.3 | 专门委员会实际审议时，提出质询案的组成人员可出席并发表意见。其他身份或场合不能据此款判定权限。 | `npcsc_participation_scope`, `npcsc_unknown_forum` |

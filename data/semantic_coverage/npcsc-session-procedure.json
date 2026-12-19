@@ -69,6 +69,24 @@
     "law_id": "cn_02_012",
     "article": "40",
     "module": "CnLaw.Semantics.Constitutional.NpcscRules.SessionProcedure",
+    "theorem": "CnLaw.Semantics.NpcscRules.SessionProcedure.npcsc_petition_listed_iff"
+  },
+  {
+    "law_id": "cn_02_012",
+    "article": "40",
+    "module": "CnLaw.Semantics.Constitutional.NpcscRules.SessionProcedure",
+    "theorem": "CnLaw.Semantics.NpcscRules.SessionProcedure.npcsc_petition_negated_iff"
+  },
+  {
+    "law_id": "cn_02_012",
+    "article": "40",
+    "module": "CnLaw.Semantics.Constitutional.NpcscRules.SessionProcedure",
+    "theorem": "CnLaw.Semantics.NpcscRules.SessionProcedure.npcsc_petition_unverified"
+  },
+  {
+    "law_id": "cn_02_012",
+    "article": "40",
+    "module": "CnLaw.Semantics.Constitutional.NpcscRules.SessionProcedure",
     "theorem": "CnLaw.Semantics.NpcscRules.SessionProcedure.npcsc_unlisted_target"
   },
   {
