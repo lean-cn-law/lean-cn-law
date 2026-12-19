@@ -1,0 +1,290 @@
+[
+  {
+    "law_id": "cn_02_045",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article3Para2_established"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article3Para2_gates"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article3Para2_characterization"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article3Para3_established"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article3Para3_gates"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article3Para3_characterization"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article4Para1_established"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article4Para1_gates"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article4Para1_characterization"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article4Para2_established"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article4Para2_gates"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article4Para2_characterization"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article4Para3_established"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article4Para3_gates"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article4Para3_characterization"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article4Para4_established"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article4Para4_gates"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article4Para4_characterization"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "5",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article5Para1_established"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "5",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article5Para1_gates"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "5",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article5Para1_characterization"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "5",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article5Para2_established"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "5",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article5Para2_gates"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "5",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article5Para2_characterization"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "5",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article5Para3_established"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "5",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article5Para3_gates"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "5",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article5Para3_characterization"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "6",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article6_established"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "6",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article6_gates"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "6",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article6_characterization"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article7Para1_established"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article7Para1_gates"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article7Para1_characterization"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article7Para3_established"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article7Para3_gates"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article7Para3_characterization"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article8Para1_established"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article8Para1_gates"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article8Para1_characterization"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article8Para2_established"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article8Para2_gates"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article8Para2_characterization"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "28",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article28_established"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "28",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article28_gates"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "28",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article28_characterization"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "29",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article29_established"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "29",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article29_gates"
+  },
+  {
+    "law_id": "cn_02_045",
+    "article": "29",
+    "module": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability",
+    "theorem": "CnLaw.Semantics.Constitutional.HeroesMartyrs.DutiesAndLiability.article29_characterization"
+  }
+]
