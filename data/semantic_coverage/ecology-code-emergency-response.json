@@ -1,0 +1,164 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "120",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.coordination_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "121",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.riskPrevention_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "121",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.emergencyPreparation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "121",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.incidentResponse_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "121",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.possible_incident_triggers"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "121",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.privatePermitted_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "122",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.harmReduction_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "122",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.harmCandidates_disagree_and_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "123",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.planSubjects_complete"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "123",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.nationalPlan_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "123",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.localPlan_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "123",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.enterprisePlan_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "123",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.localPlanCandidates_disagree_and_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "124",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.monitoringWarning_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "124",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.riskJudgment_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "124",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.publicAuthority_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "124",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.public_authority_requires_basis"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "124",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.private_public_power_requires_other_law"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "124",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.ecology_department_warning_boundary"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "124",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.local_government_warning_basis"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "124",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.warningBasisCandidates_disagree_and_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "125",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.crossBorderScope_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "125",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.crossBorderNotice_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "125",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.receivingResponse_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "126",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.postEventAssessment_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "126",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.assessmentUse_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "126",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EmergencyResponse.assessmentCandidates_disagree_and_pending"
+  }
+]
