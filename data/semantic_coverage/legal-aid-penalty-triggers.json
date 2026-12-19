@@ -1,0 +1,122 @@
+[
+  {
+    "law_id": "cn_06_027",
+    "article": "61",
+    "module": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers.article61_established"
+  },
+  {
+    "law_id": "cn_06_027",
+    "article": "61",
+    "module": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers.article61_gates"
+  },
+  {
+    "law_id": "cn_06_027",
+    "article": "61",
+    "module": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers.article61_characterization"
+  },
+  {
+    "law_id": "cn_06_027",
+    "article": "62",
+    "module": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers.article62_established"
+  },
+  {
+    "law_id": "cn_06_027",
+    "article": "62",
+    "module": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers.article62_gates"
+  },
+  {
+    "law_id": "cn_06_027",
+    "article": "62",
+    "module": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers.article62_characterization"
+  },
+  {
+    "law_id": "cn_06_027",
+    "article": "64",
+    "module": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers.article64_established"
+  },
+  {
+    "law_id": "cn_06_027",
+    "article": "64",
+    "module": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers.article64_gates"
+  },
+  {
+    "law_id": "cn_06_027",
+    "article": "64",
+    "module": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers.article64_characterization"
+  },
+  {
+    "law_id": "cn_06_027",
+    "article": "64",
+    "module": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers.article64_fine_boundary"
+  },
+  {
+    "law_id": "cn_06_027",
+    "article": "65",
+    "module": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers.article65_established"
+  },
+  {
+    "law_id": "cn_06_027",
+    "article": "65",
+    "module": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers.article65_gates"
+  },
+  {
+    "law_id": "cn_06_027",
+    "article": "65",
+    "module": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers.article65_characterization"
+  },
+  {
+    "law_id": "cn_06_027",
+    "article": "65",
+    "module": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers.article65_fine_boundary"
+  },
+  {
+    "law_id": "cn_06_027",
+    "article": "66",
+    "module": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers.article66_established"
+  },
+  {
+    "law_id": "cn_06_027",
+    "article": "66",
+    "module": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers.article66_gates"
+  },
+  {
+    "law_id": "cn_06_027",
+    "article": "66",
+    "module": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers.article66_characterization"
+  },
+  {
+    "law_id": "cn_06_027",
+    "article": "67",
+    "module": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers.article67_established"
+  },
+  {
+    "law_id": "cn_06_027",
+    "article": "67",
+    "module": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers.article67_gates"
+  },
+  {
+    "law_id": "cn_06_027",
+    "article": "67",
+    "module": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.LegalAid.PenaltyTriggers.article67_characterization"
+  }
+]
