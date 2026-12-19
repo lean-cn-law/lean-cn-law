@@ -1,0 +1,176 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "60",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.redline_duty_triggered_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "60",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.redline_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "60",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.redline_breach_negated_outside"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "60",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.damage_scope_readings_agree_inside"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "60",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.damage_scope_readings_diverge"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "60",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.damage_readings_open"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "60",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.supervision_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "60",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.assessment_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "60",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.assessment_independent_of_activity"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "60",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.no_activity_supervision_negated"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "66",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.formulation_gap_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "66",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.grounding_gap_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "66",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.filing_gap_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "66",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.publication_gap_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "66",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.sequence_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "66",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.complete_plan_no_gap"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "66",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.filed_but_unpublished_gap"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "66",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.alignment_gap_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "66",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.no_plan_no_alignment_gap"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "67",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.zoning_goals_complete"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "67",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.zoning_units_complete"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "67",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.zoning_enumeration_scope"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "67",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.explicit_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "67",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.noncompliance_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "67",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.no_production_no_access_list_breach"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "67",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.no_applicable_list_no_access_list_breach"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "67",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.access_list_readings_agree_when_listed_prohibited"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "67",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.access_list_readings_diverge"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "67",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoRedlineZoning.access_list_readings_open"
+  }
+]
