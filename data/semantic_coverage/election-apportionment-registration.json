@@ -39,6 +39,12 @@
     "law_id": "cn_02_002",
     "article": "14",
     "module": "CnLaw.Semantics.Constitutional.Election.ApportionmentRegistration",
+    "theorem": "CnLaw.Semantics.Constitutional.Election.ApportionmentRegistration.quota_redetermination_trigger"
+  },
+  {
+    "law_id": "cn_02_002",
+    "article": "14",
+    "module": "CnLaw.Semantics.Constitutional.Election.ApportionmentRegistration",
     "theorem": "CnLaw.Semantics.Constitutional.Election.ApportionmentRegistration.quota_refiling_window"
   },
   {
@@ -76,6 +82,12 @@
     "article": "26",
     "module": "CnLaw.Semantics.Constitutional.Election.ApportionmentRegistration",
     "theorem": "CnLaw.Semantics.Constitutional.Election.ApportionmentRegistration.district_equal_headcounts"
+  },
+  {
+    "law_id": "cn_02_002",
+    "article": "27",
+    "module": "CnLaw.Semantics.Constitutional.Election.ApportionmentRegistration",
+    "theorem": "CnLaw.Semantics.Constitutional.Election.ApportionmentRegistration.voter_roll_move_status"
   },
   {
     "law_id": "cn_02_002",

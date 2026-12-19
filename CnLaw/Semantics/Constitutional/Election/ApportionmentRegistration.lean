@@ -133,6 +133,15 @@ theorem county_unused_increment (p : Nat) (h : 1555000 ≤ p) :
      (trigger, if trigger = .established then
        days.elim .undetermined (fun d => .ofBool (decide (d ≤ 30))) else .undetermined)⟩
 
+/-- 重定只取决于两项事实。若首项误返 cause，原因成立但人口变动不大时就会误判为触发。 -/
+theorem quota_redetermination_trigger (cause substantial : FactStatus) (days : Option Nat) :
+    (redetermination.expected cause substantial days).1 = cause.and substantial := by
+  rfl
+
+example (days : Option Nat) :
+    (redetermination.expected .established .undetermined days).1 = .undetermined := by
+  rfl
+
 theorem quota_refiling_window (c s d) :
     (redetermination.expected c s (some d)).2 = .established ↔
       c = .established ∧ s = .established ∧ d < 31 := by
@@ -262,6 +271,15 @@ theorem district_equal_headcounts (p : Nat) (hp : 0 < p) (b : Basis) :
      (add, x.movedHere, remove,
        if positive = .negated then .negated
        else if remove = .negated then positive else .undetermined)⟩
+
+/-- 迁入状态单独保留。若第二项误返 add，仅迁入且其余事实均否时就会漏记迁入。 -/
+theorem voter_roll_move_status (x : RollFacts) :
+    (rollUpdate.expected x).2.1 = x.movedHere := by
+  rfl
+
+example (a r d p : FactStatus) :
+    (rollUpdate.expected ⟨a, r, .undetermined, d, p⟩).2.1 = .undetermined := by
+  rfl
 
 theorem voter_roll_grounds (x : RollFacts) :
     ((rollUpdate.expected x).1 = .established ↔
