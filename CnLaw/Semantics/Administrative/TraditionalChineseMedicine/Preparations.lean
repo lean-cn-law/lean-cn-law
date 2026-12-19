@@ -317,6 +317,47 @@ theorem collected_only_disagreement :
   change FactStatus.negated = .established at h
   contradiction
 
+/-- 第一个导出候选按并列活动解释，只在地产确证时适用。 -/
+theorem tcm_separate_export (f : UseFacts) :
+    readings.expected.1 = separateOrigins ∧
+    readings.expected.1.id = "tcm-separate-origins" ∧
+    readings.expected.1.provisionId = "cn_04_063:2017-07-01:26.1" ∧
+    (readings.expected.1.applies f ↔ f.localOrigin = .established) ∧
+    (readings.expected.1.holds f ↔ (practiceUse.expected f).1 = .established) ∧
+    readings.expected.1.isCurrent = false :=
+  ⟨rfl, rfl, rfl, Iff.rfl, Iff.rfl, rfl⟩
+
+/-- 第二个导出候选按连续环节解释，只在地产确证时适用。 -/
+theorem tcm_combined_export (f : UseFacts) :
+    readings.expected.2 = combinedOrigins ∧
+    readings.expected.2.id = "tcm-combined-origins" ∧
+    readings.expected.2.provisionId = "cn_04_063:2017-07-01:26.1" ∧
+    (readings.expected.2.applies f ↔ f.localOrigin = .established) ∧
+    (readings.expected.2.holds f ↔ (practiceUse.expected f).2 = .established) ∧
+    readings.expected.2.isCurrent = false :=
+  ⟨rfl, rfl, rfl, Iff.rfl, Iff.rfl, rfl⟩
+
+/-- 其余条件确证且只自采、未自种时，两项均适用，第二项明确否定。
+互换导出项会使 holds 变为一否二是，重复导出 separateOrigins 会使两项皆是，
+两种接法都违反本定理。 -/
+theorem tcm_collected_only_exports (f : UseFacts)
+    (he : eligible.expected f.tcm f.atVillageClinic f.rural f.knowledge f.identification = .established)
+    (hl : f.localOrigin = .established) (hp : f.ownPractice = .established)
+    (hn : f.otherNationalRules = .established) (hg : f.grownBySelf = .negated)
+    (hc : f.collectedBySelf = .established) :
+    readings.expected.1.applies f ∧ readings.expected.2.applies f ∧
+    readings.expected.1.holds f ∧ ¬ readings.expected.2.holds f ∧
+    practiceUse.expected f = (.established, .negated) := by
+  have result : practiceUse.expected f = (.established, .negated) := by
+    simp only [practiceUse, he, ite_true, hl, hp, hn, hg, hc]
+    rfl
+  refine ⟨hl, hl, ?_, ?_, result⟩
+  · change (practiceUse.expected f).1 = .established
+    rw [result]
+  · change ¬ (practiceUse.expected f).2 = .established
+    rw [result]
+    decide
+
 /-- 第30条第2款的方剂事实。典籍记载与当代应用分别核查。 -/
 @[legal_model] structure Formula where
   inAncientMedicalText : FactStatus

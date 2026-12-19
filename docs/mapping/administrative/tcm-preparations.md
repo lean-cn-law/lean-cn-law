@@ -10,7 +10,7 @@
 | 22(1) | 中药材种植中使用剧毒或高毒农药任一档即命中禁令。排除一档而另一档不明，仍待核。 | `breach_iff`、`both_absent` |
 | 58(1) | 违反禁令且情节严重，公安机关才有本条拘留裁量。逐人核对直接负责的主管人员或其他直接责任人员。两类同时确证、均未确证或机关不符时不作裁量判断。 | `discretion_iff`、`disputed_role`、`seriousness_separate` |
 | 58(1) | “以上”“以下”按包含本数理解。拟处4、16日越界，5、6、14、15日合限，缺日数未定。仅检验单项幅度。 | `detention_range_iff`、`missing_days`、`duration_edges` |
-| 26(1) | 中医医师查是否在村医疗机构执业，乡村医生查中药材知识和识别能力。任一路径成立后再查地产、来源、本人执业使用及其他国家规定条件。 | `eligible_iff`、`practice_use_iff`、`knowledge_alone`、`collected_only_disagreement` |
+| 26(1) | 中医医师查是否在村医疗机构执业，乡村医生查中药材知识和识别能力。任一路径成立后再查地产、来源、本人执业使用及其他国家规定条件。 两个导出候选仅在地产确证时适用，依次对应并列活动和连续环节，均未采纳。其余条件齐备时，仅自采未自种使前者成立、后者明确否定。 | `eligible_iff`、`practice_use_iff`、`knowledge_alone`、`collected_only_disagreement`、`tcm_separate_export`、`tcm_combined_export`、`tcm_collected_only_exports` |
 | 30(2)、30(1) | 古代中医典籍记载、至今广泛应用、疗效确切、明显特色和优势均须核实。生产源自该方的中药复方制剂还须符合国家规定条件，申请药品批准文号时才有仅提供非临床安全性研究资料的依据。 | `classic_iff`、`simplified_iff`、`conditions_still_needed` |
 
 **第26条待法学复核。** 假设在村医疗机构执业的中医医师本人采收未自种的地产药材，供本人执业使用，其他国家规定条件均满足。把顿号理解为列举可分别实施的活动时，来源条件成立。按同批药材须由本人种植并采收理解，来源条件不成立。[许昌市卫健委刊载的释义](https://xcswjw.xuchang.gov.cn/zcfg/003003/8e23ab8c-36f4-46eb-b12f-744d23492a4a.html)介绍了 2006 年通知中种植、采收、使用的表述，仅作后一读法的核查线索。该通知的现行效力及个案适用仍待核实。两种读法均未采纳，不据此认定法律缺陷。

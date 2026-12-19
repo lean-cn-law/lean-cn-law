@@ -91,6 +91,24 @@
   },
   {
     "law_id": "cn_04_063",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.TraditionalChineseMedicine.Preparations",
+    "theorem": "CnLaw.Semantics.TCM.Preparations.tcm_separate_export"
+  },
+  {
+    "law_id": "cn_04_063",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.TraditionalChineseMedicine.Preparations",
+    "theorem": "CnLaw.Semantics.TCM.Preparations.tcm_combined_export"
+  },
+  {
+    "law_id": "cn_04_063",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.TraditionalChineseMedicine.Preparations",
+    "theorem": "CnLaw.Semantics.TCM.Preparations.tcm_collected_only_exports"
+  },
+  {
+    "law_id": "cn_04_063",
     "article": "30",
     "module": "CnLaw.Semantics.Administrative.TraditionalChineseMedicine.Preparations",
     "theorem": "CnLaw.Semantics.TCM.Preparations.classic_iff"
