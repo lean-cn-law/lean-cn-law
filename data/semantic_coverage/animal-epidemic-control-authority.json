@@ -9,6 +9,18 @@
     "law_id": "cn_05_027",
     "article": "30",
     "module": "CnLaw.Semantics.Economic.AnimalEpidemic.ControlAuthority",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.ControlAuthority.dogKeeping_vaccination_eq"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.ControlAuthority",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.ControlAuthority.dogKeeping_application_eq"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.ControlAuthority",
     "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.ControlAuthority.dog_both"
   },
   {
@@ -46,6 +58,12 @@
     "article": "32",
     "module": "CnLaw.Semantics.Economic.AnimalEpidemic.ControlAuthority",
     "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.ControlAuthority.early_iff"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.ControlAuthority",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.ControlAuthority.publication_national_eq"
   },
   {
     "law_id": "cn_05_027",

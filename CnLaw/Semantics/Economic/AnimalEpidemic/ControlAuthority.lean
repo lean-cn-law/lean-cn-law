@@ -60,6 +60,16 @@ theorem revision_iff (b c t p : FactStatus) :
      if keeper = .established then (vaccinated, FactStatus.all [proof, localOffice, applied])
      else (.undetermined, .undetermined)⟩
 
+theorem dogKeeping_vaccination_eq (v p l a : FactStatus) :
+    (dogKeeping.expected .established v p l a).1 = v := rfl
+
+theorem dogKeeping_application_eq (v p l a : FactStatus) :
+    (dogKeeping.expected .established v p l a).2 = FactStatus.all [p, l, a] := rfl
+
+-- 若把接种也列为申请条件，第二项会误为待核。
+example : dogKeeping.expected .established .undetermined .established .established .established =
+    (.undetermined, .established) := by decide
+
 theorem dog_both (k v p l a : FactStatus) :
     dogKeeping.expected k v p l a = (.established, .established) ↔
       k = .established ∧ v = .established ∧ p = .established ∧
@@ -165,6 +175,13 @@ theorem early_iff (d n g l : FactStatus) :
      externalFacts := ["中央主管部门及时公布全国疫情、依需要作出的有效授权、省级主管部门公布、所公布疫情属于本行政区域。"] },
    fun national authorized provincial withinArea =>
      (national, FactStatus.all [authorized, provincial, withinArea])⟩
+
+theorem publication_national_eq (national a p w : FactStatus) :
+    (publication.expected national a p w).1 = national := rfl
+
+-- 若全国公布恒为否，授权待核时也会漏掉已经确认的全国公布。
+example : publication.expected .established .undetermined .established .established =
+    (.established, .undetermined) := by decide
 
 example (a p w : FactStatus) :
     (publication.expected .negated a p w).1 = .negated := rfl
