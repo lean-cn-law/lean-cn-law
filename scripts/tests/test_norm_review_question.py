@@ -158,3 +158,39 @@ class NormReviewQuestionTests(unittest.TestCase):
             self.assertIsNone(self.change(f"CnLawNational/{layer}/Constitution/S001.lean",
                                           lambda t: t + "-- changed\n"))
         self.assertEqual(review.scope_question(review.ROOT)["kind"], self.packet["kind"])
+
+    def test_receipt_is_not_an_opinion(self):
+        import norm_verify_results as receiver
+        from tempfile import TemporaryDirectory
+        root = review.ROOT
+        card = review.scope_question(root)
+        with patch.object(receiver, "_resolve", return_value=None), patch.object(
+                receiver, "_execute", return_value=[True] * 14):
+            first, second = [review.scope_receipt(root, card, receiver) for _ in range(2)]
+            self.assertEqual(first["machine"], "PASS")
+            self.assertNotEqual(first["batch"], second["batch"])
+            self.assertEqual(first["basis"], second["basis"])
+            self.assertNotIn("independent", first)
+            self.assertEqual(review.scope_receipt(root, None, receiver)["reason"], "card")
+        with TemporaryDirectory() as tmp, patch.object(receiver, "INVENTORY", Path(tmp, "absent")):
+            missing = review.scope_receipt(root, card, receiver)
+            self.assertEqual((missing["machine"], missing["reason"]), ("PENDING", "inventory"))
+            links = Path(tmp, "docs/review/links")
+            links.mkdir(parents=True)
+            link = dict(kind="independent", ids=[card["id"]], edition=self.packet["edition"],
+                        scopeKey=first["basis"], reviewer="fixture", reason="fixture", source="issues/2252")
+
+            def state(receipt, *records):
+                (links / "test.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records))
+                row = dict(card, edition=self.packet["edition"])
+                review.evidence(Path(tmp), [row], scope=receipt)
+                return row.get("status")
+
+            self.assertIsNone(state(first))
+            self.assertIsNone(state(missing, link))
+            self.assertIsNone(state(first, dict(link, scopeKey="old")))
+            self.assertIsNone(state(first, dict(link, edition="old")))
+            self.assertEqual(state(first, link), "independent")
+            reopen = dict(link, kind="reopened")
+            del reopen["scopeKey"]
+            self.assertEqual(state(first, link, reopen), "reopened")

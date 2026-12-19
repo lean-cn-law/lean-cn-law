@@ -161,6 +161,14 @@ python scripts/review_impact.py diff ../before.json ../after.json
 2. **重算摘要。** 按 [`scope_question`](../../scripts/build_review.py) 的顺序核对绑定、版别正文和全国库快照的 SHA-256。快照按 N、S 顺序读取，每层先取 `Constitution/S001.lean`，再按文件名排序读取其 `Part*.lean`。结构化数据使用 `canonical`，模型与见证按 `matches` 的起止标记截取并去除首尾空白，见证源文件和生成模块中的片段须一致。
 3. **同步登记卡并复验。** 同步更新已核准的固定摘要和登记卡的 `binding`、`sourceDigest`、`modelDigest`、`reviewDigest`。题号取自声明全名。核对 `scripts/tests/` 下引用该题号的 `test_norm_review_question.py`、`test_review_evidence.py` 和 `test_review_pages.py`，运行这三组回归并比较更新前后的快照。不要仅替换摘要来恢复出题。
 
+### 本地核验宪法第九十六条第二款
+
+运行 `python3 scripts/build_review.py --portable ../review-run --verify-scope`。打开 `review.html` 或 `en/review.html`，进入本题时要用同次生成的作答页。普通静态页面不执行 Lean，不能证明本题通过。对已核对的变更题包，也可在下文 `review_desk.py` 命令后加 `--verify-scope`。先比对清单，再执行本题。依据变化或独审已关闭本题时，须更新队列。
+
+接收器每次新建批次，在同一进程核对两份导出及独立名册。14 个比较全部为真只表明机器检查通过。缺名册时仍可备料，规范、版别或比较登记无法核准时停发，列表保留原因。导出的页面只反映生成时的状态，撤证后须重新生成。不要把旧批次的个人记录视为本批结论。
+
+公开独审沿用上文 `docs/review/links/` 的登记与维护者核实流程。本题 `independent` 和 `adopted` 另填 `scopeKey`，取本次“核对依据标识”。它固定题卡、法源快照、比较函数和位置清单。语料版号仍填 `edition`，与页面所示条文版别分开。只有本次机器核验通过且依据与版号匹配，页面才采用登记。相同依据的公开独审可复用，个人作答不可替代独审。同题同版 `reopened` 即使未附该标识也撤回既有结论。程序不认证复核人的身份。
+
 ### 跨版本核对模型绑定
 
 要追查法源、解释和模型如何影响复核题，请在 Linux 或 WSL 中安装 Lean 和 Lake，从两个版本的仓库根目录各生成一份绑定快照。两边须使用同一版复核工具。请使用新文件名，采集期间保持检出内容不变。比较时只读两份文件。

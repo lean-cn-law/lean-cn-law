@@ -461,6 +461,20 @@ class ReviewTests(unittest.TestCase):
             with self.subTest(lang=lang):
                 self.run_pilot(data, probe, lang)
 
+    def test_scope_receipt_on_answer_page(self):
+        scope, = [r for r in self.data["groups"][0] if r["id"] == "361dfe5b9568"]
+        receipt = dict(self.data["scopeReceipt"], reason="inventory", batch="a" * 32)
+        data = dict(self.data, groups=[[scope], [], [], []], practice=True,
+                    pilot=[scope["id"]], scopeReceipt=receipt)
+        probe = """
+        const panel=document.querySelector("#case [data-scope-check]");
+        if(panel && panel.textContent.includes("a".repeat(32)) &&
+            /缺核验名册|Inventory unavailable/.test(panel.textContent) &&
+            !panel.textContent.includes("14/14"))document.body.textContent="passed";
+        """
+        for lang in ("zh", "en"):
+            self.run_pilot(data, probe, lang)
+
     def test_norm_card_is_not_a_ledger_finding_or_proof(self):
         scope, = [r for r in self.data["groups"][0] if r["id"] == "361dfe5b9568"]
         finding = dict(scope, id="finding", kind="other", title="Finding",

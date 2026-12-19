@@ -97,9 +97,24 @@ def checked_batch(data, manifest, packets, bundle):
     return dict(data, groups=groups, pilot=selected, followUp=context)
 
 
+def verify_scope_batch(data):
+    """Match the original queue first. Never substitute a new task key in its manifest."""
+    receipt = data["scopeReceipt"]
+    if receipt["id"] not in data["followUp"]["changes"]:
+        return
+    import norm_verify_results
+    current = build_review.collect(scope_receiver=norm_verify_results)["scopeReceipt"]
+    original = next(row for row in data["pilot"] if row["id"] == receipt["id"])
+    live = build_review.scope_question(build_review.ROOT)
+    if not live or live["kind"] != original["kind"] or current.get("independent"):
+        raise ValueError("Scope evidence changed or independently reviewed; refresh the queue")
+    data["scopeReceipt"] = current
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifact", type=Path, help="complete publication; pass event SHAs instead of snapshots")
+    parser.add_argument("--verify-scope", action="store_true", help="Recheck the scope question after matching its queue")
     parser.add_argument("before")
     parser.add_argument("after")
     for name in ("bundle", "destination"):
@@ -113,6 +128,8 @@ def main():
             snapshots = [review_impact.decode(Path(p).read_text(encoding="utf-8"))
                          for p in (args.before, args.after)]
             data = select(current, *snapshots, args.bundle)
+        if args.verify_scope:
+            verify_scope_batch(data)
         args.destination.mkdir()
         for lang in ("zh", "en"):
             folder = args.destination / ("en" if lang == "en" else "")
