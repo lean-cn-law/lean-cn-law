@@ -1,4 +1,6 @@
+import CnLaw.Semantics.Administrative.AdministrativePenalty.LateSurcharge
 import CnLaw.Semantics.Administrative.Highway.HighwayFine
+import CnLaw.Semantics.Administrative.NuclearSafety.NuclearSafetyPenalties
 import CnLaw.Semantics.CivilCommercial.Company.ReductionRepurchase
 import CnLaw.Semantics.CivilCommercial.Contracts.ConstructionAuditAppraisal
 import CnLaw.Semantics.CivilCommercial.Contracts.FinanceLeaseRefusal
@@ -17,13 +19,23 @@ import CnLaw.Semantics.CivilCommercial.Contracts.SaleFruits
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehouseDamageNotice
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehousePickup
 import CnLaw.Semantics.CivilCommercial.Contracts.WorkRetention
+import CnLaw.Semantics.CivilCommercial.IntellectualProperty.IpPunitiveDamages
+import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentReward
+import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PressSubmissions
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillRecourse
+import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.ChequeCompletion
 import CnLaw.Semantics.CivilCommercial.Succession.Transmission
+import CnLaw.Semantics.Criminal.AntiTelecomFraud.AntiTelecomFraud
+import CnLaw.Semantics.Economic.GovernmentProcurement.Contest.Records
+import CnLaw.Semantics.Economic.MarketRegulation.AntimonopolyFines
 import CnLaw.Semantics.Economic.MarketRegulation.AuctionCommission
+import CnLaw.Semantics.Economic.MarketRegulation.ExportControlFineJump
 import CnLaw.Semantics.Economic.MarketRegulation.TenderAmounts
 import CnLaw.Semantics.Economic.SmePayments.SmeInterest
+import CnLaw.Semantics.Economic.Taxation.AnnualSettlementThreshold
 import CnLaw.Semantics.Procedural.CivilProcedure.CourtFees
 import CnLaw.Semantics.Procedural.Extradition.ExtraditionReview
+import CnLaw.Semantics.Social.LaborContract.AnnualLeaveExclusion
 
 /-! #3020 公开结果的全称约束与错接反例。检验既定模型，不扩展法条适用范围。 -/
 
@@ -468,3 +480,140 @@ example (d : Nat) :
 example : opinionEnd 0 false = 10 := rfl
 
 end CnLaw.Semantics.ExtraditionReview
+
+-- 罚款计算以分为单位。加处罚款与反垄断上限保留百分之一分。
+namespace CnLaw.Semantics.AdministrativePenaltyLateSurcharge
+
+example (f : LateSurchargeFacts) :
+    lateSurcharge100 true f =
+      some (min (3 * f.daysOverdue * f.fineFen) (100 * f.fineFen)) := rfl
+
+end CnLaw.Semantics.AdministrativePenaltyLateSurcharge
+
+namespace CnLaw.Semantics.ExportControlFineJump
+
+example (x : Nat) :
+    fineRangeFen true x =
+      some (if x < 50_000_000 then (50_000_000, 500_000_000) else (5 * x, 10 * x)) := by
+  by_cases h : x < 50_000_000 <;> simp [fineRangeFen, minFineFen, maxFineFen, h]
+
+end CnLaw.Semantics.ExportControlFineJump
+
+namespace CnLaw.Semantics.NuclearSafetyPenalties
+
+-- 第82、83条单位罚款下限不同，上限均为一百万元。
+example : fineRangeFen 82 = some (20_000_000, 100_000_000) ∧
+    fineRangeFen 83 = some (50_000_000, 100_000_000) := by decide
+
+end CnLaw.Semantics.NuclearSafetyPenalties
+
+namespace CnLaw.Semantics.AntimonopolyFines
+
+-- 第58条。无排除、限制竞争效果时适用固定上限，有或可能有该效果时须核定销售额。
+example (sales : Sales) (fine : Nat) :
+    cappedConcentration false sales fine = some (min (100 * fine) 50_000_000_000) := by
+  cases sales <;> rfl
+
+example (sales fine : Nat) :
+    cappedConcentration true (.amountFen (sales + 1)) fine =
+      some (min (100 * fine) (10 * (sales + 1))) := rfl
+
+end CnLaw.Semantics.AntimonopolyFines
+
+namespace CnLaw.Semantics.AntiTelecomFraud
+open CnLaw.Organization
+
+example (art : EntityPenaltyArticle) :
+    (entityPenaltySpec art .minor).entityFineFen = ⟨5_000_000, 50_000_000⟩ ∧
+    (entityPenaltySpec art .serious).entityFineFen = ⟨50_000_000, 500_000_000⟩ := by
+  cases art <;> decide
+
+-- 第36条第二款。期限缺证不能单独否定授权，但其他已否定要件仍然有效。
+example (lvl : Option PublicSecurityLevel) (conv done : FactStatus) :
+    art36p2ExitBanAuthorized lvl conv done none =
+      if lvl = some .belowPrefecture ∨ conv = .negated ∨ done = .negated then
+        .negated else .undetermined := by
+  cases lvl with
+  | none => cases conv <;> cases done <;> decide
+  | some l => cases l <;> cases conv <;> cases done <;> decide
+
+end CnLaw.Semantics.AntiTelecomFraud
+
+namespace CnLaw.Semantics.IpPunitiveDamages
+
+-- 第13条。检查判赔入口实际返回的考量标志，覆盖两种进入实体审查的程序路径。
+example (c : IpPunitiveCase) (b : DeterminedBase) (a : PunitiveAward) (f : FineConsideration)
+    (h : evaluateIpPunitiveCase c = .awarded b a f) :
+    f = evaluateArt13Fine c.sameActFined c.fineImposed c.fineExecutedInFull := by
+  unfold evaluateIpPunitiveCase at h
+  repeat' first | contradiction | split at h
+  all_goals exact (IpPunitiveVerdict.awarded.inj h).2.2.symm
+
+end CnLaw.Semantics.IpPunitiveDamages
+
+namespace RuleGauge.Contest
+
+-- 财政部令第94号第21条。两项均从收件日之后数，审查完成日不重置通知期限。
+example (cal : Calendar) (received reviewed : Nat) (notified : Option Nat) (sp : List Interval) :
+    let n := notices cal received reviewed notified sp
+    let workdays := available cal received [] false
+    n.inspectBy = workdays[4]? ∧ n.forwardBy = workdays[7]? := by
+  exact ⟨rfl, rfl⟩
+
+end RuleGauge.Contest
+
+namespace CnLaw.Semantics.PatentReward
+
+-- 专利法第15条。实施本身不能替代单位获授权和职务属性。
+example (granted service exploited : Bool) :
+    dutyModel.expected granted service exploited =
+      (granted && service, granted && service && exploited) := by
+  cases granted <;> cases service <;> cases exploited <;> decide
+
+end CnLaw.Semantics.PatentReward
+
+namespace CnLaw.Semantics.AnnualLeaveExclusion
+open CnLaw.Semantics.AnnualLeave
+
+-- 累计工龄三档的病假门槛按核定整月计算。
+example (b : AnnualLeaveBand) (holiday : Nat) (paid : Bool) (total : Leave) :
+    let months := match b with | .five => 2 | .ten => 3 | .fifteen => 4
+    currentGround b holiday paid total = decide
+      (b.days < holiday ∨ (20 ≤ total.personalDays ∧ paid = true) ∨ months ≤ total.sickMonths) := by
+  cases b <;> rfl
+
+end CnLaw.Semantics.AnnualLeaveExclusion
+
+namespace CnLaw.Semantics.PressSubmissions
+open CnLaw.Organization
+
+-- 著作权法第35条。转载许可与实际使用后的付酬分别保留三态。
+example (published bar used : FactStatus) :
+    reuse published bar used =
+      (published.and bar.not, (published.and bar.not).and used) := rfl
+
+end CnLaw.Semantics.PressSubmissions
+
+namespace CnLaw.Semantics.ChequeCompletion
+
+-- 支付结算办法第119条。金额或收款人任一空白即禁止，两栏均确定才可排除本条限制。
+example (f : Face) :
+    transferAndPresentBar f =
+      if f.amount = .negated ∨ f.payee = .negated then .established
+      else if f.amount = .established ∧ f.payee = .established then .negated
+      else .undetermined := by
+  unfold transferAndPresentBar
+  cases f.amount <;> cases f.payee <;> decide
+
+end CnLaw.Semantics.ChequeCompletion
+
+namespace CnLaw.Semantics.AnnualSettlementThreshold
+
+-- 应补缴时，预缴与本次补缴合计恰为全年税额。
+example (f : ReturnFacts) (gap : Nat) (h : assess f = .mustPay gap) :
+    cashAfterSettlement f = some ((f.incomeFen : Int) - f.annualTaxFen) := by
+  have total := ((pay_iff f gap).mp h).2.2.2
+  simp [cashAfterSettlement, h]
+  omega
+
+end CnLaw.Semantics.AnnualSettlementThreshold
