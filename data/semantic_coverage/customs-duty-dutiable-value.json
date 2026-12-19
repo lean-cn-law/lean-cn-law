@@ -1,0 +1,164 @@
+[
+  {
+    "law_id": "cn_05_066",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.importDutyBase_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.importDutyBase_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.transactionValueAdjusted_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.transactionValueAdjusted_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.conditionNoRestriction_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.conditionNoRestriction_exception_cures"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.conditionNoSpecialRelation_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.conditionNoSpecialRelation_influence_negates"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.transactionValueConditions_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.transactionValueConditions_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.includibleFee_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.includibleFee_purchase_commission_excluded"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.nonIncludibleFee_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.nonIncludibleFee_warranty_still_included"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.appraisalTriggered_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.appraisalTriggered_negated_only_both"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.methodAvailable_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.reorderEffective_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.reorderEffective_not_auto"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.deductibleItem_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.deductibleItem_not_method3"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.exportDutyBase_established_iff"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.exportDutyBase_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.exportTariffIncluded_iff_negated"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.exportTariffIncluded_default_excluded"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.exportAppraisalTriggered_identity"
+  },
+  {
+    "law_id": "cn_05_066",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue",
+    "theorem": "CnLaw.Semantics.Economic.CustomsDuty.DutiableValue.exportAppraisalTriggered_negated_no_appraisal"
+  }
+]
