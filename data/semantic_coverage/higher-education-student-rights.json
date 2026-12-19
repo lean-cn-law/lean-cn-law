@@ -27,6 +27,18 @@
     "law_id": "cn_04_035",
     "article": "55",
     "module": "CnLaw.Semantics.Administrative.HigherEducation.StudentRights",
+    "theorem": "CnLaw.Semantics.HigherEducation.StudentRights.campus_aid_either_result"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "55",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.StudentRights",
+    "theorem": "CnLaw.Semantics.HigherEducation.StudentRights.campus_aid_both_result"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "55",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.StudentRights",
     "theorem": "CnLaw.Semantics.HigherEducation.StudentRights.campus_aid_opposite_iff"
   },
   {
@@ -46,6 +58,30 @@
     "article": "56",
     "module": "CnLaw.Semantics.Administrative.HigherEducation.StudentRights",
     "theorem": "CnLaw.Semantics.HigherEducation.StudentRights.campus_activity_limits"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.StudentRights",
+    "theorem": "CnLaw.Semantics.HigherEducation.StudentRights.campus_activity_harm"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.StudentRights",
+    "theorem": "CnLaw.Semantics.HigherEducation.StudentRights.campus_activity_out_of_scope"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "57",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.StudentRights",
+    "theorem": "CnLaw.Semantics.HigherEducation.StudentRights.campus_group_location"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "57",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.StudentRights",
+    "theorem": "CnLaw.Semantics.HigherEducation.StudentRights.campus_group_out_of_scope"
   },
   {
     "law_id": "cn_04_035",

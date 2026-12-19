@@ -9,9 +9,9 @@
 | 54(2) | 家庭经济困难的高校学生可申请补助或减免学费。申请依据不代表批准。主体未核实或不适用时未决。 | `campus_aid_request_iff`、`campus_aid_scope` |
 | 55(1) | 品学兼优、就读国家规定的专业、到国家规定的地区工作，任一即可列入奖励对象范围。 | `campus_award_routes` |
 | 55(1)–(2) | 分别核对国家设立奖学金、勤工助学基金和贷学金。鼓励其他主体设立助学金不能替代这三项。 | `campus_fund_and_loans` |
-| 55(3) | 申请与实际获得分开核实。仅获贷学金或仅获助学金时，两种读法给出相反的确定结果。 | `campus_request_before_receipt`、`campus_aid_opposite_iff`、`campus_aid_disagreement` |
-| 56(1) | 课余且不影响学业任务完成才符合参加社会服务或勤工助学的条件。课内参加本身不能证明影响学业。 | `campus_activity_limits` |
-| 57 | 校内组织团体与团体活动分开判断。活动须在法律法规范围内，服从学校领导和管理。 | `campus_group_requirements`、`campus_group_management_pending` |
+| 55(3) | 申请与实际获得分开核实。双获时两种读法均触发义务。仅获贷学金或仅获助学金时，两种读法给出相反的确定结果。 | `campus_request_before_receipt`、`campus_aid_opposite_iff`、`campus_aid_either_result`、`campus_aid_both_result`、`campus_aid_disagreement` |
+| 56(1) | 课余且不影响学业任务完成才符合参加社会服务或勤工助学的条件。是否触及禁限只看学业是否受影响。适用性未确认时两项均待核。 | `campus_activity_limits`、`campus_activity_harm`、`campus_activity_out_of_scope` |
+| 57 | 校内组织团体与团体活动分开判断。活动须在法律法规范围内，服从学校领导和管理。适用性未确认时两项均待核。 | `campus_group_requirements`、`campus_group_location`、`campus_group_out_of_scope`、`campus_group_management_pending` |
 | 58 | 思想品德合格且在规定年限内学完规定课程，另须成绩合格或修满相应学分。学分已满不能消除期限上的疑问。 | `campus_graduation_iff`、`campus_credits_and_term` |
 | 20(1) | 高等学历教育发证须考虑修业年限、学业成绩等并符合国家规定。所在科研机构须获准承担研究生教育任务。机构类别不明时未决。即使符合毕业条件，具体发证方案仍可能待核。 | `campus_certificate_iff`、`campus_unknown_issuer`、`campus_graduate_certificate_pending` |
 | 22(2) | 公民通过高等教育或自学达到国家学位标准，可向学位授予单位申请相应学位。实际授予另审。 | `campus_degree_request_iff`、`campus_self_study_standard` |

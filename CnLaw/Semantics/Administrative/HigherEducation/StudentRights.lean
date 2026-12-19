@@ -86,10 +86,23 @@ theorem campus_fund_and_loans (a f l : FactStatus) :
      if student = .established then (loan.or grant, loan.and grant)
      else (.undetermined, .undetermined)⟩
 
+/-- 逐项读法取三值析取。双获时仍成立，改成两项均否会违反本定理和下一定理。 -/
+theorem campus_aid_either_result (l g : FactStatus) :
+    (aidDuty.expected .established l g).1 = l.or g := by
+  rfl
+
+/-- 兼获读法取三值合取。已获一项而另一项待核时，兼获仍待核。 -/
+theorem campus_aid_both_result (l g : FactStatus) :
+    (aidDuty.expected .established l g).2 = l.and g := by
+  rfl
+
 /-- 只把两个确定且相反的结果算作分歧。 -/
 theorem campus_aid_opposite_iff (l g : FactStatus) :
     aidDuty.expected .established l g = (.established, .negated) ↔
       (l = .established ∧ g = .negated) ∨ (l = .negated ∧ g = .established) := by
+  have results : aidDuty.expected .established l g = (l.or g, l.and g) :=
+    Prod.ext (campus_aid_either_result l g) (campus_aid_both_result l g)
+  rw [results]
   cases l <;> cases g <;> decide
 
 theorem campus_aid_disagreement :
@@ -97,7 +110,10 @@ theorem campus_aid_disagreement :
       (fun x : FactStatus × FactStatus => x.1 ≠ .undetermined ∧ x.2 ≠ .undetermined)
       (fun x => (aidDuty.expected .established x.1 x.2).1 = .established)
       (fun x => (aidDuty.expected .established x.1 x.2).2 = .established) := by
-  exact ⟨(.established, .negated), by decide⟩
+  refine ⟨(.established, .negated), by decide, Or.inl ?_⟩
+  dsimp only
+  rw [(campus_aid_opposite_iff .established .negated).mpr (by decide)]
+  decide
 
 theorem campus_request_before_receipt (h : FactStatus) :
     aidRequest.expected .established h .established .negated = h ∧
@@ -123,6 +139,15 @@ theorem campus_activity_limits (s h : FactStatus) :
     participation.expected .established .negated h = (.negated, h) := by
   cases s <;> cases h <;> decide
 
+/-- 任何时段都据实核对影响。课余且确有影响时，第二项改否会漏报禁限。 -/
+theorem campus_activity_harm (s h : FactStatus) :
+    (participation.expected .established s h).2 = h := by
+  rfl
+
+theorem campus_activity_out_of_scope (app s h : FactStatus) (ha : app ≠ .established) :
+    participation.expected app s h = (.undetermined, .undetermined) := by
+  cases app <;> first | rfl | exact (ha rfl).elim
+
 /-- 第一项查组织学生团体的校内范围，第二项查该团体活动的约束。 -/
 @[legal_model] def association :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus →
@@ -136,6 +161,15 @@ theorem campus_activity_limits (s h : FactStatus) :
    fun applicable campus lawful led managed =>
      if applicable = .established then (campus, lawful.and (led.and managed))
      else (.undetermined, .undetermined)⟩
+
+/-- 组织依据只看是否校内。即使活动完全合规，校外组织时第一项恒为是也会误判。 -/
+theorem campus_group_location (c l a m : FactStatus) :
+    (association.expected .established c l a m).1 = c := by
+  rfl
+
+theorem campus_group_out_of_scope (app c l a m : FactStatus) (ha : app ≠ .established) :
+    association.expected app c l a m = (.undetermined, .undetermined) := by
+  cases app <;> first | rfl | exact (ha rfl).elim
 
 theorem campus_group_requirements (c l a m : FactStatus) :
     (association.expected .established c l a m).2 = .established ↔
