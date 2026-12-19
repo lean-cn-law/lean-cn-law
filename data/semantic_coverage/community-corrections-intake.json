@@ -1,0 +1,146 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "17",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.court_decides_all"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "17",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.noncourt_only_outside_prison"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "17",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.police_cannot_impose_control"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "17",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.fallback_forces_principle"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "17",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.habitual_requires_multiple"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "17",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.single_residence_route"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "17",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.unknown_fallback_stays_open"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "17",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.place_routes_all_states"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "18",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.assessor_eligible"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "18",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.assessment_complete_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "18",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.assistance_required_when_conducted"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "18",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.opinion_is_reference_only"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "18",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.unconducted_assessment_not_complete"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "18",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.assessment_completeness_negated_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "18",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.assessment_completeness_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "19",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.decision_basis_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "19",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.notice_complete_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "19",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.notice_missing_consequences"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "19",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.notice_negated_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "19",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.notice_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "22",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.intake_complete_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "22",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.intake_missing_archive"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "22",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.intake_negated_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "22",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.Intake",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.Intake.intake_undetermined_iff"
+  }
+]
