@@ -5,6 +5,16 @@
 
 ---
 
+## 2026-12-19 · 第三阶段验收清单、路线图四梯队优先分流倡议与判例校准落位统一
+
+- **主导/共识**：维护者与社区协作共识（承接 [开放 PR 积压排查与系统性清淤提案（#2465）](https://github.com/lean-cn-law/lean-cn-law/issues/2465) 中 `@Acfufu`、`@zaenzhang`、`@Sierror0908`、`@YinkaiYu` 等评议，以及 [社区方向与分工讨论（#2345）](https://github.com/lean-cn-law/lean-cn-law/discussions/2345) 与 [PR #2668](https://github.com/lean-cn-law/lean-cn-law/pull/2668) 审查共决）
+- **决定**：
+  1. **明确第三阶段验收清单与四梯队引导顺序**：在 `docs/{,en/}ROADMAP.md`、`CONTRIBUTING*.md` 与入口/形式化技能中统一第三阶段通往 `v1.0` 的核心里程碑验收标准，并按四梯队引导社区算力与法学力量——① 第一梯队：补齐 300 部现行全国性法律首次实质语义覆盖，并推进分部门法学复核队列（`#442`–`#449`）人工定性与已确认真瑕疵反例/修法补丁闭环；② 第二梯队：两高司法解释深度建模与指导性案例校准、1,800 款规范要件法学专家独立双标、高频部门规章与跨省市地方备案审查、逐条立法史回归；③ 第三梯队：已覆盖全国性法律的多轮深化与跨法衔接；④ 第四梯队：工程门禁与治理基础设施。
+  2. **合批与工程锚定统一为倡议口径（只提醒、不限制投稿）**：对齐 `AGENTS.md` 第四条第 2 款与 `#2465` 评议共识，第三梯队「按同法同章、共享前提与可独立审阅规模合批」与「审一交一」互审均作为**倡议与柔性提醒**，不限制正常投稿，也不固定捆绑法律部数；第四梯队工程 PR 建议优先关联具体 Issue、讨论或复现瓶颈并查重，但不作为拒稿硬门槛，仅对影响在途 PR 的高影响强制规则维持有界过渡窗口要求。
+  3. **统一送审草稿口径与判例校准落位**：作者送审与草稿转换统一以 [送审检查（#2681）](https://github.com/lean-cn-law/lean-cn-law/pull/2681) 及 `AGENTS.md` 第四条第 2 款为准，保留作者有意维持的草稿；同步修正 `docs/{,en/}ROADMAP.md` 过期指引，明确新指导性案例/裁判校准证明统一落位于所属 `CnLaw/Semantics/`、`CnLaw/Examples/` 或 `CnLawNormVerify/`（存量 `scripts/judgments/` 仅作删除式迁出保留）。
+- **理由 / 适用范围**：把社区算力与审查吞吐聚焦到决定第三阶段完成的未决瓶颈与最稀缺的人工法学定性，同时守住平等开放的投稿门槛，并消除路线图文档与增量 CI 门禁之间的过时矛盾。适用于 `docs/{,en/}ROADMAP.md`、`CONTRIBUTING.md`、`CONTRIBUTING_EN.md` 及 `.agents/skills/lean-cn-law-{start,formalize}/SKILL.md`。
+- **出处**：[Issue #2465](https://github.com/lean-cn-law/lean-cn-law/issues/2465)、[Discussion #2345](https://github.com/lean-cn-law/lean-cn-law/discussions/2345)、[PR #2668](https://github.com/lean-cn-law/lean-cn-law/pull/2668)、[PR #2681](https://github.com/lean-cn-law/lean-cn-law/pull/2681)
+
 ## 2026-12-19 · 根目录 `ARCHITECTURE.md` 目录契约、CI 布局适应度门禁与分期清债棘轮
 
 - **主导/共识**：仓库架构治理提案 [Discussion #3149](https://github.com/lean-cn-law/lean-cn-law/discussions/3149)（衔接 `@crazywoola` 全仓目录审计与测试分片修复）
