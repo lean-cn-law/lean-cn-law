@@ -1,11 +1,14 @@
 import CnLaw.Kernel.InterpretiveAuthority
 import CnLaw.Semantics.Administrative.AdministrativePenalty.LateSurcharge
+import CnLaw.Semantics.Administrative.Customs.Clearance
 import CnLaw.Semantics.Administrative.DrugControl.Definitions
 import CnLaw.Semantics.Administrative.EntryExit.DetentionAndRepatriation
 import CnLaw.Semantics.Administrative.FirearmsControl.EntryExit
+import CnLaw.Semantics.Administrative.FrontierHealthQuarantine.PortResponse
 import CnLaw.Semantics.Administrative.Highway.HighwayFine
 import CnLaw.Semantics.Administrative.NuclearSafety.NuclearSafetyPenalties
 import CnLaw.Semantics.Administrative.PublicServices.Identity
+import CnLaw.Semantics.Administrative.ResettleCadres.Benefits
 import CnLaw.Semantics.Administrative.RetiredCadres.ProvisionalRules
 import CnLaw.Semantics.Administrative.RoadTraffic.Borrowing
 import CnLaw.Semantics.Administrative.SoldierRank.System
@@ -45,6 +48,7 @@ import CnLaw.Semantics.CivilCommercial.Family.VisitationRightEnforcement
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.IpPunitiveDamages
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentReward
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PressSubmissions
+import CnLaw.Semantics.CivilCommercial.IntellectualProperty.TradeSecretInterpretation
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillRecourse
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.ChequeCompletion
 import CnLaw.Semantics.CivilCommercial.Property.MovableSecurityPriority
@@ -60,10 +64,12 @@ import CnLaw.Semantics.CivilCommercial.Tort.TrafficPropertyCompulsory
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
+import CnLaw.Semantics.Constitutional.Deputies.Duties
 import CnLaw.Semantics.Constitutional.LegislationLaw.NpcProcedure
 import CnLaw.Semantics.Constitutional.PublicOffice.SanctionRestoration
 import CnLaw.Semantics.Criminal.AntiTelecomFraud.AntiTelecomFraud
 import CnLaw.Semantics.Ecology.Desertification.Remedies
+import CnLaw.Semantics.Ecology.SeaUseRights.Recovery
 import CnLaw.Semantics.Economic.GovernmentProcurement.Contest.Records
 import CnLaw.Semantics.Economic.MarketRegulation.AntimonopolyFines
 import CnLaw.Semantics.Economic.MarketRegulation.AuctionCommission
@@ -85,10 +91,12 @@ import CnLaw.Semantics.Procedural.CivilProcedure.RetrialApplicationWindow
 import CnLaw.Semantics.Procedural.CriminalProcedure.ReviewReview
 import CnLaw.Semantics.Procedural.Extradition.ExtraditionReview
 import CnLaw.Semantics.Procedural.Extradition.HandoverAndAuthorization
+import CnLaw.Semantics.Procedural.InternationalCriminalAssistance.IncomingRequests
 import CnLaw.Semantics.Procedural.StatutoryPeriods.Proceedings
 import CnLaw.Semantics.Social.LaborContract.AnnualLeaveExclusion
 import CnLaw.Semantics.Social.LaborContract.Basic
 import CnLaw.Semantics.Social.LegalAid.AidReview
+import CnLaw.Semantics.Social.LegalAid.Eligibility
 import CnLaw.Semantics.Social.LocalComparison.SixProvinceFamilyLeave
 import CnLaw.Semantics.Social.Science.BenefitRecovery
 
@@ -1481,3 +1489,151 @@ example (sponsor : NpcOrganSponsor) :
 end CnLaw.Semantics.Constitutional.LegislationLaw.NpcProcedure
 
 end OrganizationReferences
+
+-- 第七批。复核条件组合、分支遗漏与未核定输入。
+
+namespace CnLaw.Semantics.TradeSecretInterpretation
+
+open CnLaw.Organization
+
+-- 非紧急与紧急性待核都不据此判定超时。
+example (urgent : FactStatus) (hours : Nat) (h : urgent ≠ .established) :
+    urgentRulingWithin48Model.expected urgent hours = .undetermined := by
+  cases urgent <;> simp_all [urgentRulingWithin48Model, urgentRulingWithin48]
+
+-- 第 21 条第 2 款。三项行为均被排除时，违反措施本身不足以成立该款民事责任。
+example (c k : FactStatus) :
+    let result := litigationDisclosureSanctionsModel.expected .established
+    (result .negated .negated .negated c k).civilLiability = .negated ∧
+    (result .undetermined .negated .negated c k).civilLiability = .undetermined ∧
+    (result .negated .undetermined .negated c k).civilLiability = .undetermined ∧
+    (result .negated .negated .undetermined c k).civilLiability = .undetermined ∧
+    (result .negated .negated .negated c k).compulsoryMeasure = c ∧
+    (result .negated .negated .negated c k).criminalLiability = k := by
+  cases c <;> cases k <;> decide
+
+example (v d u p c k : FactStatus) :
+    let s := litigationDisclosureSanctionsModel.expected v d u p c k
+    s.civilLiability = v.and (d.or (u.or p)) ∧
+    s.compulsoryMeasure = v.and c ∧ s.criminalLiability = v.and k := by
+  exact ⟨rfl, rfl, rfl⟩
+
+end CnLaw.Semantics.TradeSecretInterpretation
+
+namespace CnLaw.Semantics.SeaUseRights.Recovery
+
+open CnLaw.Organization
+
+-- 确需改变用途未获确认时不评报批合规，仍须独立判断实际擅改。
+example (n z r c u : FactStatus) (h : n ≠ .established) :
+    change.expected n z r c u = (.undetermined, c.and u) := by
+  simp [change, h, unauthorizedChange]
+
+end CnLaw.Semantics.SeaUseRights.Recovery
+
+namespace CnLaw.Semantics.Social.LegalAid.Eligibility
+
+open CnLaw.Organization
+
+example (s t r : FactStatus) (h : s ≠ .established) :
+    collection.expected s t r = .undetermined := by
+  simp [collection, h]
+
+end CnLaw.Semantics.Social.LegalAid.Eligibility
+
+namespace CnLaw.Semantics.Administrative.ResettleCadres
+
+-- 只有因工致残一路有给付时，两种就高次序都必须保留该笔金额。
+example (p : CadreProfile) (w : Nat)
+    (hs : standardPensionFen p = none) (hw : workInjuryPensionFen p = some w) :
+    finalAmountPensionFen p = some w ∧ rateFirstPensionFen p = some w := by
+  simp [finalAmountPensionFen, rateFirstPensionFen, hs, hw]
+
+end CnLaw.Semantics.Administrative.ResettleCadres
+
+namespace CnLaw.Semantics.Deputies.Duties
+
+open CnLaw.Organization
+
+-- 县级以上代表会期未核时，逮捕和刑事审判的许可手续均待核。
+example (p : Procedure) :
+    let q := { p with countyPlus := .established, inSession := .undetermined }
+    safeguards.expected q (some .underArrest) = (.undetermined, .negated) ∧
+    safeguards.expected q (some .onTrial) = (.undetermined, .negated) :=
+  ⟨rfl, rfl⟩
+
+-- 乡级三种措施均触发报告义务。立即性与接收渠道效力共同决定手续是否满足。
+example (p : Procedure) (e : Exposure) (immediate : FactStatus) :
+    safeguards.expected { p with countyPlus := .negated, immediate := immediate } (some e) =
+      (immediate.and p.recognizedTownshipChannel, .established) := by
+  cases e <;> cases immediate <;> rfl
+
+end CnLaw.Semantics.Deputies.Duties
+
+namespace CnLaw.Semantics.Customs.Clearance
+
+open CnLaw.Organization
+
+-- 区域内已排除犯罪嫌疑时，检查身体仍取决于走私嫌疑，批准不能代替该事实。
+example (suspect delegated : FactStatus) (approvalBy : Director → FactStatus) :
+    personalPowers.expected .established suspect .negated approvalBy delegated =
+      (suspect, .negated) := by
+  cases suspect <;> rfl
+
+-- 逾周年日且申请记录未明。即使另有证件环节的记录，也不据此肯定上缴依据。
+-- 已核实限制进口且须交证件时，确认不能提供才排除发还，否则保留待核。
+example (unable : FactStatus) :
+    proceeds.expected ⟨⟨2024, 2, 29⟩, ⟨2025, 3, 1⟩, .undetermined,
+      .established, .established, unable⟩ =
+      ((if unable = .established then .negated else .undetermined), .undetermined) := by
+  cases unable <;> decide
+
+end CnLaw.Semantics.Customs.Clearance
+
+namespace CnLaw.Semantics.FrontierHealthQuarantine.PortResponse
+
+open CnLaw.Organization
+
+-- 患病可能性未获肯定时，发卡和通知的履行状态待核。优先诊治始终另看持卡。
+example (possible issued notified holds : FactStatus) :
+    priority.expected possible issued notified holds =
+      ((match possible with
+       | .established => issued.and notified
+       | .negated | .undetermined => .undetermined), holds) := by
+  cases possible <;> rfl
+
+-- 重大疫情与口岸应急需要均成立才核三方参与。未触发和触发未明均不判未履行。
+example (major need : FactStatus) (filed : Applicant → FactStatus) :
+    request.expected major need filed =
+      (major.and need, match major, need with
+       | .established, .established => (filed .customs).and ((filed .health).and (filed .control))
+       | _, _ => .undetermined) := by
+  cases major <;> cases need <;> rfl
+
+end CnLaw.Semantics.FrontierHealthQuarantine.PortResponse
+
+namespace CnLaw.Semantics.InternationalCriminalAssistance.IncomingRequests
+
+open CnLaw.Organization
+
+-- 三类外国主体均在列，给定任一主体都不会落入列举之外。
+example (a : ForeignParty) : a ∈ parties.expected := by
+  cases a <;> decide
+
+-- 条约是否适用、适用条约是否规定内容，任一待核时均不预选审查路径。
+example (p : Papers) :
+    filing.expected { p with treaty := .undetermined } = .undetermined ∧
+    filing.expected { p with treaty := .established, prescribesContent := .undetermined } =
+      .undetermined ∧
+    filing.expected { p with treaty := .established, prescribesContent := .established } =
+      p.treatyContentMet :=
+  ⟨rfl, rfl, rfl⟩
+
+-- 特别语言安排未核时保留待核。已确认未采用时才合查两份译文。
+example (complied request attachments : FactStatus) :
+    language.expected .undetermined complied request attachments = .undetermined ∧
+    language.expected .negated complied request attachments = request.and attachments ∧
+    language.expected .established complied request attachments = complied :=
+  ⟨rfl, rfl, rfl⟩
+
+end CnLaw.Semantics.InternationalCriminalAssistance.IncomingRequests

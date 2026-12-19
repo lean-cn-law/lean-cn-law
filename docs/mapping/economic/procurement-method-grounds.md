@@ -8,13 +8,13 @@
 | --- | --- | --- |
 | [第29条](../../../CnLaw/Semantics/Economic/GovernmentProcurement/MethodGrounds.lean#L34) | 邀请招标可基于特殊性所致的供应范围限制，也可独立基于公开招标费用占比过大。 | `CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds.invitation_iff` |
 | [第29条](../../../CnLaw/Semantics/Economic/GovernmentProcurement/MethodGrounds.lean#L39) | 费用路径已排除时，有限供应范围仍须有项目特殊性依据。 | `CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds.limited_alone` |
-| [第30条](../../../CnLaw/Semantics/Economic/GovernmentProcurement/MethodGrounds.lean#L79) | 分开核验三类招标失败、技术或性质导致的需求不明、紧急时效、总价无法预先计算。 | `CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds.negotiation_iff` |
+| [第30条](../../../CnLaw/Semantics/Economic/GovernmentProcurement/MethodGrounds.lean#L79) | 招标后无人投标、没有合格标的或重新招标未能成立，任一情形即可满足第一项。另核技术复杂或性质特殊导致规格或要求无法确定、招标用时不满足紧急需要、总价无法预先计算。 | `CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds.negotiation_iff` |
 | [第30条](../../../CnLaw/Semantics/Economic/GovernmentProcurement/MethodGrounds.lean#L87) | 招标所需时间不能满足用户紧急需要时，其他项不明也能满足谈判事由。 | `CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds.urgency_independent` |
 | [第30条](../../../CnLaw/Semantics/Economic/GovernmentProcurement/MethodGrounds.lean#L91) | 规格和要求均可确定时，技术复杂本身不满足第二项。 | `CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds.complexity_alone` |
-| [第31条](../../../CnLaw/Semantics/Economic/GovernmentProcurement/MethodGrounds.lean#L108) | 添购同时核原项目一致性或服务配套、原供应商续购必要性和累计上限。 | `CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds.addition_iff` |
+| [第31条](../../../CnLaw/Semantics/Economic/GovernmentProcurement/MethodGrounds.lean#L108) | 添购须因原项目一致性或服务配套而有必要向原供应商续购。同一原合同的既往添购额与本次金额之和不得超过原合同采购金额的10%。 | `CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds.addition_iff` |
 | [第31条](../../../CnLaw/Semantics/Economic/GovernmentProcurement/MethodGrounds.lean#L115) | 累计额恰达一成可通过金额测试，再多一分即失败。 | `CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds.last_fen` |
 | [第31条](../../../CnLaw/Semantics/Economic/GovernmentProcurement/MethodGrounds.lean#L123) | 原合同金额除以十余九分时，既往一分添购仍能改变本次结果。 | `CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds.prior_matters` |
-| [第31条](../../../CnLaw/Semantics/Economic/GovernmentProcurement/MethodGrounds.lean#L148) | 唯一来源、紧急且不能另购、合格添购为替代事由。 | `CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds.sole_source_iff` |
+| [第31条](../../../CnLaw/Semantics/Economic/GovernmentProcurement/MethodGrounds.lean#L148) | 唯一来源、不可预见的紧急情况导致无法向其他供应商采购、合格添购为替代事由。 | `CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds.sole_source_iff` |
 | [第31条](../../../CnLaw/Semantics/Economic/GovernmentProcurement/MethodGrounds.lean#L153) | 添购超限且非唯一供应商，仍须独立核对不可预见紧急情况与另购障碍。 | `CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds.over_cap` |
 | [第31条](../../../CnLaw/Semantics/Economic/GovernmentProcurement/MethodGrounds.lean#L159) | 发生不可预见紧急情况，能否另购未明，其他两项均不成立时保留待定。 | `CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds.urgent_but_alternatives_unknown` |
 | [第32条](../../../CnLaw/Semantics/Economic/GovernmentProcurement/MethodGrounds.lean#L173) | 询价须是货物，且规格与标准统一、现货充足、价格变动小。 | `CnLaw.Semantics.Economic.GovernmentProcurement.MethodGrounds.inquiry_iff` |
