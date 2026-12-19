@@ -42,6 +42,15 @@ theorem juvenile_survey_independent (r : FactStatus) :
     assessment.expected .established .negated .established r = (.established, .negated) := by
   cases r <;> decide
 
+/-- 办案资格已确认时，测评需要和双方同意均不影响自行社会调查许可。 -/
+theorem juvenile_survey_permitted (need personal representative : FactStatus) :
+    (assessment.expected .established need personal representative).1 = .established := by
+  rfl
+
+-- 若调查许可随本人同意变化，本人拒绝测评时调查许可会被误判为否定。
+example : assessment.expected .established .established .negated .established =
+    (.established, .negated) := by rfl
+
 theorem juvenile_case_authority (a n p r : FactStatus) (h : a ≠ .established) :
     assessment.expected a n p r = (.undetermined, .undetermined) := by
   simp [assessment, h]
@@ -127,6 +136,20 @@ theorem juvenile_community_only (c : FactStatus) :
    fun relation notified issue assisted =>
      if relation = .established then (notified.not, issue.and assisted.not)
      else (.undetermined, .undetermined)⟩
+
+/-- 矫正关系已确认时，告知缺口只取告知状态的三值否定。 -/
+theorem juvenile_notice_gap_eq_not (notified issue assisted : FactStatus) :
+    (communitySupport.expected .established notified issue assisted).1 = notified.not := by
+  rfl
+
+-- 若一有就学问题便排除告知缺口，就会漏掉已配合却未告知的情形。
+example : communitySupport.expected .established .negated .established .established =
+    (.established, .negated) := by rfl
+
+theorem juvenile_support_unconfirmed_relation (relation notified issue assisted : FactStatus)
+    (h : relation ≠ .established) :
+    communitySupport.expected relation notified issue assisted = (.undetermined, .undetermined) := by
+  simp [communitySupport, h]
 
 theorem juvenile_support_missing (n i a : FactStatus) :
     (communitySupport.expected .established n i a).2 = .established ↔
