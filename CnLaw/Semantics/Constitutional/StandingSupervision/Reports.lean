@@ -324,6 +324,37 @@ theorem oversight_invalid_record (x : Handling) (h : x.valid ≠ .established)
     transfer.expected x.valid a b c = (.undetermined, .undetermined) := by
   simp [specialReply, inspectionReply, followUp, judicialReview, transfer, checked, h]
 
+/-- 核验通过后，义务状态只取决于是否应由其他机关处理，未送或迟送均不改变它。 -/
+theorem oversight_transfer_duty_status (v o s p : FactStatus) :
+    (transfer.expected v o s p).1 = if v = .established then o else .undetermined := by
+  rfl
+
+theorem oversight_transfer_duty_iff (v o s p : FactStatus) :
+    (transfer.expected v o s p).1 = .established ↔ v = .established ∧ o = .established := by
+  exact checked_ok v o
+
+theorem oversight_transfer_timely_iff (v o s p : FactStatus) :
+    (transfer.expected v o s p).2 = .established ↔
+      v = .established ∧ o = .established ∧ s = .established ∧ p = .established := by
+  simp only [transfer, checked_ok, FactStatus.and_eq_established_iff]
+
+theorem oversight_transfer_timely_negated_iff (v o s p : FactStatus) :
+    (transfer.expected v o s p).2 = .negated ↔
+      v = .established ∧ (o = .negated ∨ s = .negated ∨ p = .negated) := by
+  cases v <;> cases o <;> cases s <;> cases p <;> decide
+
+/-- 已确认应移送时，履行事实没有否定证据但至少一项待核，履行结论也待核。 -/
+theorem oversight_transfer_pending (s p : FactStatus)
+    (hs : s ≠ .negated) (hp : p ≠ .negated) (h : s = .undetermined ∨ p = .undetermined) :
+    transfer.expected .established .established s p = (.established, .undetermined) := by
+  cases s <;> cases p <;> simp_all <;> rfl
+
+-- 若把义务改为 checked v (other.and sent)，此例首项会变成否定，违反义务充要条件。
+example :
+    transfer.expected .established .established .negated .negated = (.established, .negated) ∧
+    checked .established (FactStatus.established.and .negated) = .negated :=
+  ⟨rfl, rfl⟩
+
 -- 修改前后的条序不同，校验本版各节点及检查报告两项的定位。
 example :
     [preparation.reading.source, submissions.reading.source, circulation.reading.source,

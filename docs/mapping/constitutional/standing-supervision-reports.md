@@ -17,7 +17,7 @@
 | 17(1)、37(1) | 另查是否作出决议并按决议期限报告执行情况。无决议不推定逾期。记录同时称无决议和已按期执行报告时，该项未定。 | `oversight_resolution_period` |
 | 43 | 经审查认为抵触且制定机关不予改废，改废必要性未核时，两种读法分别得到提出义务成立、未定。确认必要性后均成立。未满足不予改废条件时两者均不触发。 | `oversight_review_triggers`、`oversight_review_scope`、`oversight_no_refusal` |
 | 43 | 撤销、要求改废、由全国人大常委会作法律解释的议案或建议至少一种，另查委员长会议决定提请审议。 | `oversight_review_referral` |
-| 44 | 审查要求或建议应由其他机关处理时，另查是否及时移送有关机关。 | `oversight_transfer_steps` |
+| 44 | 核验通过后，移送义务只取决于审查要求或建议是否应由其他机关处理。应移送却未送或迟送，义务仍成立。已送且及时才算履行，履行事实无否定但有缺证时待核。核验未通过时两项均待核。 | `oversight_transfer_steps`, `oversight_transfer_duty_status`, `oversight_transfer_duty_iff`, `oversight_transfer_timely_iff`, `oversight_transfer_timely_negated_iff`, `oversight_transfer_pending` |
 | 17、37、43、44 | 承办、审查或移送主体不适格、材料有冲突时，以核验未通过输入，相关判断未定。 | `oversight_invalid_record` |
 
 主体、层级、对象、材料一致性和实际先后由外部核实。提前量用有符号整数日，会议当日为 0，不推算节假日。第 17、37 条第一款未给研究处理情况书面报告统一日数。“及时”与决议期限是否满足均须另取证。

@@ -106,5 +106,35 @@
     "article": "44",
     "module": "CnLaw.Semantics.Constitutional.StandingSupervision.Reports",
     "theorem": "CnLaw.Semantics.StandingSupervision.Reports.oversight_transfer_steps"
+  },
+  {
+    "law_id": "cn_02_039",
+    "article": "44",
+    "module": "CnLaw.Semantics.Constitutional.StandingSupervision.Reports",
+    "theorem": "CnLaw.Semantics.StandingSupervision.Reports.oversight_transfer_duty_status"
+  },
+  {
+    "law_id": "cn_02_039",
+    "article": "44",
+    "module": "CnLaw.Semantics.Constitutional.StandingSupervision.Reports",
+    "theorem": "CnLaw.Semantics.StandingSupervision.Reports.oversight_transfer_duty_iff"
+  },
+  {
+    "law_id": "cn_02_039",
+    "article": "44",
+    "module": "CnLaw.Semantics.Constitutional.StandingSupervision.Reports",
+    "theorem": "CnLaw.Semantics.StandingSupervision.Reports.oversight_transfer_timely_iff"
+  },
+  {
+    "law_id": "cn_02_039",
+    "article": "44",
+    "module": "CnLaw.Semantics.Constitutional.StandingSupervision.Reports",
+    "theorem": "CnLaw.Semantics.StandingSupervision.Reports.oversight_transfer_timely_negated_iff"
+  },
+  {
+    "law_id": "cn_02_039",
+    "article": "44",
+    "module": "CnLaw.Semantics.Constitutional.StandingSupervision.Reports",
+    "theorem": "CnLaw.Semantics.StandingSupervision.Reports.oversight_transfer_pending"
   }
 ]
