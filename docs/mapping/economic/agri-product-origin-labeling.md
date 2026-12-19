@@ -10,8 +10,8 @@
 | 35(2) | 逐类核对储运容器、工具、设备是否安全且无害。与有毒有害物质同储或同运，即使器具合格也触及禁止，无须先证明污染。 | `produce_handling_iff`、`produce_mixing_ban` |
 | 38(1) | 生产企业、农民专业合作社、收购单位或个人销售时，先核是否按规定须包装或附标，再查销售前是否已完成适用的包装或附标。主体或适用范围未确认时不作放行判断。 | `produce_presale_iff`、`produce_presale_unresolved` |
 | 38(1) | 分别查品名、产地、生产者、生产日期、保质期、产品质量等级。包装完成仍可能缺产地。使用添加剂而未按规定标明名称，单独构成漏标。 | `produce_label_details`、`produce_additive_omission`、`produce_packed_missing_origin` |
-| 40(1) | 平台依法加强管理，仍可能出现卖方产品不达标。卖方落实责任且产品达标，也不能代替平台身份与履职核查。 | `online_produce_both_iff`、`online_produce_separation` |
-| 42(1) | 符合国家规定的有关优质标准，生产经营者可以申请使用质量标志。具备申请条件仍可能冒用，冒用事实另核。 | `produce_mark_eligible_misuse` |
+| 40(1) | 双方分别核实身份。哪一方身份未获确认，该方结果就未定。身份确认后，卖方看是否落实责任且产品达标，平台看是否依法加强管理。平台未管理不改变卖方结果。 | `online_produce_both_iff`、`online_produce_separation`、`online_produce_seller_result`、`online_produce_platform_result` |
+| 42(1) | 生产经营者身份未获确认时，申请资格未定。身份确认后，能否申请使用质量标志取决于是否符合国家规定的有关优质农产品标准。冒用单独核查，未达标也可能冒用。 | `produce_mark_eligible_misuse`、`produce_mark_application_result`、`produce_mark_misuse_result` |
 | 43(1) | 农业转基因生物属性成立且未依规标识，才确认这项遗漏。 | `produce_bio_omission_iff` |
 | 44(1) | 依法须检疫的动植物及其产品，应附检疫标志和检疫证明。缺任一件即有遗漏。转基因标识不能补缺。已有检疫标志但证明未核时，遗漏未定。 | `produce_quarantine_omission_iff`、`produce_special_labels_independent`、`produce_special_labels_pending` |
 

@@ -222,6 +222,18 @@ theorem online_produce_separation (r : FactStatus) :
       (.established, .undetermined) := by
   cases r <;> exact ⟨rfl, rfl⟩
 
+theorem online_produce_seller_result (s r q p m : FactStatus) :
+    (online.expected s r q p m).1 =
+      if s = .established then r.and q else .undetermined := rfl
+
+theorem online_produce_platform_result (s r q p m : FactStatus) :
+    (online.expected s r q p m).2 =
+      if p = .established then m else .undetermined := rfl
+
+-- 若平台未管理就否定卖方履责，第一项会误变为否定。
+example : online.expected .established .established .established .established .negated =
+    (.established, .negated) := rfl
+
 /-- 第42条，申请条件与禁止冒用分开。第二项查是否发生冒用。 -/
 @[legal_model] def qualityMark :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
@@ -238,6 +250,17 @@ theorem produce_mark_eligible_misuse (o q a : FactStatus) :
     qualityMark.expected o q a = (.established, .established) ↔
       o = .established ∧ q = .established ∧ a = .established := by
   cases o <;> simp [qualityMark]
+
+theorem produce_mark_application_result (o q a : FactStatus) :
+    (qualityMark.expected o q a).1 =
+      if o = .established then q else .undetermined := rfl
+
+theorem produce_mark_misuse_result (o q a : FactStatus) :
+    (qualityMark.expected o q a).2 = a := rfl
+
+-- 若用申请资格限制冒用认定，未达优质标准时第二项会误变为否定。
+example : qualityMark.expected .established .negated .established =
+    (.negated, .established) := rfl
 
 /-- 第43条，只问转基因属性已核实且未依规标识的情形是否成立。 -/
 @[legal_model] def bioLabelOmission : LegalModel (FactStatus → FactStatus → FactStatus) :=

@@ -67,9 +67,33 @@
   },
   {
     "law_id": "cn_05_038",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.AgriProductQuality.OriginLabeling",
+    "theorem": "CnLaw.Semantics.AgriProductQuality.OriginLabeling.online_produce_seller_result"
+  },
+  {
+    "law_id": "cn_05_038",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.AgriProductQuality.OriginLabeling",
+    "theorem": "CnLaw.Semantics.AgriProductQuality.OriginLabeling.online_produce_platform_result"
+  },
+  {
+    "law_id": "cn_05_038",
     "article": "42",
     "module": "CnLaw.Semantics.Economic.AgriProductQuality.OriginLabeling",
     "theorem": "CnLaw.Semantics.AgriProductQuality.OriginLabeling.produce_mark_eligible_misuse"
+  },
+  {
+    "law_id": "cn_05_038",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.AgriProductQuality.OriginLabeling",
+    "theorem": "CnLaw.Semantics.AgriProductQuality.OriginLabeling.produce_mark_application_result"
+  },
+  {
+    "law_id": "cn_05_038",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.AgriProductQuality.OriginLabeling",
+    "theorem": "CnLaw.Semantics.AgriProductQuality.OriginLabeling.produce_mark_misuse_result"
   },
   {
     "law_id": "cn_05_038",
