@@ -1,0 +1,692 @@
+[
+  {
+    "law_id": "cn_05_052",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art15_duty_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art15_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art15_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art15_violation_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art15_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art15_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art15_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art15_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art16_duty_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art16_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art16_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art16_violation_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art16_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art16_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art16_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art16_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art17_duty_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art17_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art17_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art17_violation_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art17_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art17_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art17_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art17_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art17_false_publicity_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art17_false_publicity_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art17_false_publicity_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art17_false_publicity_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art17_false_publicity_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art24_duty_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art24_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art24_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art24_violation_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art24_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art24_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art24_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art24_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art27_duty_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art27_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art27_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art27_violation_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art27_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art27_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art27_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art27_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art28_duty_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art28_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art28_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art28_violation_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art28_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art28_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art28_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art28_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art28_tax_duty_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art28_tax_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art28_tax_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art28_tax_violation_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art28_tax_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art28_tax_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art28_tax_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art28_tax_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art29_duty_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art29_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art29_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art29_violation_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art29_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art29_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art29_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art29_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art30_duty_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art30_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art30_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art30_violation_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art30_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art30_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art30_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art30_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art30_emergency_duty_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art30_emergency_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art30_emergency_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art30_emergency_violation_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art30_emergency_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art30_emergency_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art30_emergency_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art30_emergency_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art33_duty_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art33_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art33_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art33_violation_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art33_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art33_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art33_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art33_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art35_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art35_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art35_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art35_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art35_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art36_duty_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art36_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art36_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art36_violation_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art36_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art36_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art36_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art36_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art37_duty_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art37_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art37_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art37_violation_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art37_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art37_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art37_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art37_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_052",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties",
+    "theorem": "CnLaw.Semantics.Economic.ECommerce.OperatorAndPlatformDuties.art16_advance_notice_days_literal"
+  }
+]
