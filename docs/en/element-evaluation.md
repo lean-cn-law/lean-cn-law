@@ -36,13 +36,14 @@ python scripts/evaluate_elements.py --mirror /path/to/china-law --check
 
 ### Scoring independently annotated and adjudicated legal references
 
-Two dedicated commands support external human adjudication without touching repository baselines:
+Give both reviewers the same blank rows to annotate independently. You can compare a subset before the full set is ready for scoring. Each command writes only to standard output. Keep review materials local.
 
 ```sh
 python scripts/evaluate_elements.py --blind > blank.jsonl
+python scripts/evaluate_elements.py --compare-reviews left.jsonl right.jsonl > comparison.json
 python scripts/evaluate_elements.py --reviewed adjudicated.jsonl > reviewed.json
 ```
 
-1. **Export a clean blind sheet (`--blind`)**: Emits only the 1,800 core source texts, locators, effective dates, and six `null` fields. The export omits both the baseline labels and Lean predictions.
-2. **Independent double annotation & adjudication**: Two legal reviewers label independently and reconcile disagreements. Keep all source texts and locators untouched, assign a traceable `review_id`, and replace all six `null` values with string arrays matching the [field definitions](element-reference.md) (`[]` for confirmed absence; keep unresolved entries `null` until adjudicated).
-3. **Scoring with completeness and source checks (`--reviewed`)**: Demands exactly one complete adjudicated row per core paragraph and refuses to score if any row is missing, duplicated, altered in text or date, incomplete, or uses an invalid modality. Scores print strictly to stdout, while maintainers verify reviewer independence and adjudication provenance.
+1. **Export and annotate.** `--blind` exports all 1,800 core paragraphs without machine labels or predictions. Preserve each title, locator, effective date and source text. Assign a traceable `review_id`. Use string arrays for the [six fields](element-reference.md), `[]` for confirmed absence and `null` for a pending decision. Modalities must match the enumerated names exactly. Each value in the other five fields must be a contiguous span of the paragraph. Duplicate JSON keys are rejected.
+2. **Compare annotations (optional).** `--compare-reviews` takes two nonempty files covering the same subset of core paragraphs, with one row per paragraph on each side in any order. IDs must be nonempty and distinct for the two records of each paragraph after ignoring whitespace, control and format characters. This step needs no Lean build. It compares sets after removing whitespace and reports the SHA-256 digests of both inputs, the batch size and the full core size. A field counts as agreement or disagreement only when both reviewers have filled it in. A `null` on either side counts as pending. Each entry in `needs_review` gives the source text, both IDs and the submitted values of disputed or pending fields.
+3. **Score after adjudication.** If one reviewer marks an exception and the other enters `[]`, a human needs to resolve the disagreement. If the second reviewer enters `null`, the annotation is still pending. Prepare the adjudicated sheet separately. `--reviewed` still requires exactly one complete row for each of the 1,800 core paragraphs and rejects missing or pending fields. The comparison does not adjudicate disagreements. Maintainers verify provenance and independence, which record IDs alone cannot establish.

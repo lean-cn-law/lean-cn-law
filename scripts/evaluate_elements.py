@@ -17,10 +17,12 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import unicodedata
 
 import element_reference as source
 from build_national_skeleton import load_live_300_complete
 from china_law_mirror import PINNED_COMMIT, verify_pinned_mirror
+from cross_review import records as jsonl_records
 from numeric_rule_trace import read_sections
 from parsers import Paragraph, article_parts
 from verify import lean_cmd
@@ -31,6 +33,7 @@ INDEX = source.INDEX
 COVERAGE = ROOT / "reports/national_300_norm_coverage.json"
 OUT = ROOT / "results/element_evaluation"
 REPORT = ROOT / "reports/element_evaluation.md"
+SOURCE_FIELDS = ("law_id", "title", "article", "para", "text", "effective_date")
 FIELDS = ("kind", "who", "cond", "exc", "when", "amt")
 NAMES = dict(zip(FIELDS, ("规范类型", "主体", "条件", "例外", "时间", "金额及比例")))
 KINDS = set("duty prohibition permission power right exemption definition penalty effect procedure purpose other".split())
@@ -167,7 +170,7 @@ def canonical(fields: dict) -> dict[str, set[str]]:
         if not isinstance(values, list) or not all(isinstance(s, str) and compact(s) for s in values):
             raise ValueError(f"malformed {f}")
         out[f] = {compact(s) for s in values}
-        if len(out[f]) != len(values) or (f == "kind" and not out[f] <= KINDS):
+        if len(out[f]) != len(values) or (f == "kind" and not set(values) <= KINDS):
             raise ValueError(f"duplicate or invalid {f}")
     return out
 
@@ -293,26 +296,87 @@ def load_reference(src: bytes, laws: dict) -> list:
     return rows
 
 
-def reviewed(rows: list[dict], labels: list[dict]) -> list:
-    """Use a fully adjudicated, externally provided set. No fallback to automatic labels."""
-    core = {location(row): row for row in rows if row["split"] == "core"}
-    result = []
+def parse_labels(data: bytes, source: str) -> Iterable[dict]:
+    """Reject duplicate keys, including within the six fields, before validation."""
+    for _, item in jsonl_records(data, source):
+        yield item
+
+
+def review_id_key(value: str) -> str:
+    """Ignore whitespace, control and format characters only when checking IDs."""
+    return "".join(c for c in value if not c.isspace() and unicodedata.category(c) not in ("Cc", "Cf"))
+
+
+def checked_labels(
+    core: dict[Key, dict], labels: Iterable[dict], *, allow_pending: bool = False
+) -> dict[Key, tuple[dict, dict[str, set[str]]]]:
+    """Keep submitted spans for inspection and normalized sets for comparison."""
+    result = {}
     for item in labels:
+        if not isinstance(item, dict) or not all(k in item for k in SOURCE_FIELDS):
+            raise ValueError("missing review source fields")
         key = location(item)
-        row = core.pop(key, None)
-        if (not row or item.get("title") != row["title"]
-                or row["text"] != item.get("text") or row["effective_date"] != item.get("effective_date")
-                or not isinstance(item.get("review_id"), str) or not item["review_id"].strip()
-                or not isinstance(item.get("fields"), dict) or set(item["fields"]) != set(FIELDS)):
-            raise ValueError(f"unmatched or incomplete adjudication: {key}")
-        canonical(item["fields"])
-        for field, values in item["fields"].items():
+        row = core.get(key)
+        if key in result or not row or any(item[k] != row[k] for k in SOURCE_FIELDS):
+            raise ValueError(f"duplicate or unmatched review: {key}")
+        review_id = item.get("review_id")
+        if not isinstance(review_id, str) or not review_id_key(review_id) or re.search(r"[\ud800-\udfff]", review_id):
+            raise ValueError(f"invalid review_id at {key}")
+        if not isinstance(item.get("fields"), dict) or set(item["fields"]) != set(FIELDS):
+            raise ValueError(f"expected all six review fields at {key}")
+        filled = {f: v for f, v in item["fields"].items() if not allow_pending or v is not None}
+        try:
+            normalized = canonical(filled) if filled else {}
+        except ValueError as exc:
+            raise ValueError(f"{exc} at {key}") from exc
+        for field, values in filled.items():
             if field != "kind" and any(value not in row["text"] for value in values):
                 raise ValueError(f"{field} is not a source span at {key}")
-        result.append({**row, "fields": item["fields"]})
-    if core:
-        raise ValueError(f"missing {len(core)} adjudications")
+        result[key] = item, normalized
     return result
+
+
+def reviewed(rows: list[dict], labels: Iterable[dict]) -> list:
+    """Use a fully adjudicated, externally provided set. No fallback to automatic labels."""
+    core = {location(row): row for row in rows if row["split"] == "core"}
+    accepted = checked_labels(core, labels)
+    if len(accepted) != len(core):
+        raise ValueError(f"missing {len(core) - len(accepted)} adjudications")
+    return [{**core[key], "fields": item["fields"]} for key, (item, _) in accepted.items()]
+
+
+def compare_reviews(rows: list[dict], left: bytes, right: bytes) -> dict:
+    """Compare the same nonempty core subset, without scoring or resolving it."""
+    core = {location(row): row for row in rows if row["split"] == "core"}
+    first = checked_labels(core, parse_labels(left, "left"), allow_pending=True)
+    second = checked_labels(core, parse_labels(right, "right"), allow_pending=True)
+    if not first or first.keys() != second.keys():
+        raise ValueError("reviews must cover the same nonempty set of core paragraphs")
+    counts = {f: dict(agree=0, disagree=0, pending=0) for f in FIELDS}
+    needs_review = []
+    for key, row in core.items():
+        if key not in first:
+            continue
+        a, av = first[key]
+        b, bv = second[key]
+        if review_id_key(a["review_id"]) == review_id_key(b["review_id"]):
+            raise ValueError(f"same review_id on both sides at {key}")
+        differences = {}
+        for field in FIELDS:
+            if field not in av or field not in bv:
+                status = "pending"
+            else:
+                status = "agree" if av[field] == bv[field] else "disagree"
+            counts[field][status] += 1
+            if status != "agree":
+                differences[field] = dict(status=status, left=a["fields"][field], right=b["fields"][field])
+        if differences:
+            source = {f: row[f] for f in SOURCE_FIELDS}
+            needs_review.append(dict(source, left_review_id=a["review_id"],
+                                     right_review_id=b["review_id"], fields=differences))
+    return dict(mirror=PINNED_COMMIT, left_sha256=sha256(left).hexdigest(),
+                right_sha256=sha256(right).hexdigest(), core_paragraphs=len(core),
+                submitted_paragraphs=len(first), fields=counts, needs_review=needs_review)
 
 
 def render(summary: dict) -> str:
@@ -363,6 +427,8 @@ def main():
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--reviewed", type=Path, help="score external adjudications to stdout only")
     mode.add_argument("--blind", action="store_true", help="print an unlabelled core review form as JSONL")
+    mode.add_argument("--compare-reviews", nargs=2, type=Path, metavar=("LEFT", "RIGHT"),
+                      help="compare two blind JSONL sheets for the same core subset without scoring")
     parser.add_argument("--mirror", type=Path, help="also check every prediction quote against pinned texts")
     args = parser.parse_args()
     index, coverage = (json.loads(path.read_bytes()) for path in (INDEX, COVERAGE))
@@ -371,18 +437,25 @@ def main():
     laws = {r["law_id"]: r for r in index["statutes"]}
     reference = REF.read_bytes()
     rows = load_reference(reference, laws)
+    if args.mirror and (args.blind or args.compare_reviews):
+        parser.error("--mirror checks prediction quotes only when scoring")
     if args.blind:
-        if args.mirror:
-            parser.error("--blind only exports reference texts")
         for r in rows:
             if r["split"] == "core":
-                form = {k: r[k] for k in ("law_id", "title", "article", "para", "text", "effective_date")}
+                form = {k: r[k] for k in SOURCE_FIELDS}
                 form.update(review_id="", fields=dict.fromkeys(FIELDS))
                 sys.stdout.buffer.write((json.dumps(form, ensure_ascii=False) + "\n").encode())
         return
-    if args.reviewed:
-        reference = args.reviewed.read_bytes()
-        rows = reviewed(rows, [json.loads(s) for s in reference.decode().splitlines()])
+    try:
+        if args.compare_reviews:
+            result = compare_reviews(rows, *(p.read_bytes() for p in args.compare_reviews))
+            sys.stdout.buffer.write((json.dumps(result, ensure_ascii=False) + "\n").encode())
+            return
+        if args.reviewed:
+            reference = args.reviewed.read_bytes()
+            rows = reviewed(rows, parse_labels(reference, "--reviewed"))
+    except (OSError, ValueError, RecursionError) as exc:
+        parser.error(str(exc))
     dump = export(index["statutes"])
     predictions = read_export(dump, laws, coverage)
     if args.mirror:

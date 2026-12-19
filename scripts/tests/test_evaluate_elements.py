@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -8,6 +10,10 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import evaluate_elements as e
 from parsers import ArticleId, Paragraph
+
+
+def jsonl(*rows):
+    return "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows).encode()
 
 
 class ElementTests(unittest.TestCase):
@@ -77,6 +83,113 @@ class ElementTests(unittest.TestCase):
         for fragment in ("甲 应当", "甲行"):
             with self.subTest(fragment=fragment), self.assertRaisesRegex(ValueError, "cond"):
                 e.reviewed([self.row], [{**label, "fields": {**fields, "cond": [fragment]}}])
+
+    def label(self, reviewer, **fields):
+        return {**{k: self.row[k] for k in e.SOURCE_FIELDS}, "review_id": reviewer,
+                "fields": {f: fields.get(f, []) for f in e.FIELDS}}
+
+    def test_review_jsonl_rejects_ambiguous_keys_before_comparison_or_scoring(self):
+        raw = jsonl(self.label("a"))
+        for data in (raw.replace(b'"who": []', b'"who": null, "who": []'),
+                     raw.replace(b'"review_id":', b'"review_id": "", "review_id":'),
+                     raw.replace(b'"text":', b'"text": "other", "text":')):
+            with self.subTest(data=data):
+                with self.assertRaisesRegex(ValueError, "duplicate JSON field"):
+                    e.reviewed([self.row], e.parse_labels(data, "reviewed"))
+                with self.assertRaisesRegex(ValueError, "duplicate JSON field"):
+                    e.compare_reviews([self.row], jsonl(self.label("b")), data)
+
+    def test_review_jsonl_rejects_invalid_ids_numbers_and_non_objects(self):
+        raw = jsonl(self.label("a"))
+        for data in (raw.replace(b'"a"', b'"\\ud800"'), raw.replace(b'"amt": []', b'"amt": NaN'),
+                     b'null\n', b'{}\n', b'[]\n'):
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                e.compare_reviews([self.row], data, jsonl(self.label("b")))
+
+    def test_review_ids_ignore_format_and_control_characters(self):
+        for char in ("\ufeff", "\u2060", "\u200d", "\x00"):
+            with self.subTest(char=char):
+                with self.assertRaisesRegex(ValueError, "invalid review_id"):
+                    e.reviewed([self.row], [self.label(char)])
+                with self.assertRaisesRegex(ValueError, "same review_id"):
+                    e.compare_reviews([self.row], jsonl(self.label("a")), jsonl(self.label("a" + char)))
+
+    def test_review_identity_and_fields_checked_on_both_paths(self):
+        row = {**self.row, "article": "12-1"}
+        label = {**self.label("a"), "article": "12-1"}
+        other = jsonl({**label, "review_id": "b"})
+        for change in ({"article": "1２-1"}, {"para": True}, {"title": "另一部法"},
+                       {"text": "甲应当履行。 "}, {"effective_date": "2001-02-03"}, {"review_id": " \u200b"},
+                       {"fields": None}, {"fields": {"who": []}},
+                       {"fields": {**label["fields"], "extra": []}},
+                       {"fields": self.label("a", kind=["du ty"])["fields"]},
+                       {"fields": self.label("a", when=["十日内"])["fields"]},
+                       {"fields": self.label("a", who=["甲", "甲"])["fields"]}):
+            invalid = {**label, **change}
+            with self.subTest(change=change):
+                with self.assertRaises(ValueError):
+                    e.reviewed([row], [invalid])
+                with self.assertRaises(ValueError):
+                    e.compare_reviews([row], jsonl(invalid), other)
+
+    def test_compare_matches_locators_and_keeps_pending_separate(self):
+        rows = [self.row, {**self.row, "article": "4"}, {**self.row, "article": "5"}]
+        a = self.label("a", who=["甲"], cond=["应当", "履行"], when=None, exc=None)
+        b = self.label("b", who=[], cond=["履行", "应当"], when=[], exc=None)
+        left = jsonl({**self.label("a"), "article": "4"}, a)
+        right = jsonl(b, {**self.label("b"), "article": "4"})
+        report = e.compare_reviews(rows, left, right)
+        self.assertEqual((report["core_paragraphs"], report["submitted_paragraphs"]), (3, 2))
+        self.assertEqual(report["left_sha256"], e.sha256(left).hexdigest())
+        self.assertEqual(report["right_sha256"], e.sha256(right).hexdigest())
+        self.assertEqual(report["fields"]["cond"], dict(agree=2, disagree=0, pending=0))
+        self.assertEqual(report["fields"]["who"], dict(agree=1, disagree=1, pending=0))
+        for name in ("exc", "when"):
+            self.assertEqual(report["fields"][name], dict(agree=1, disagree=0, pending=1))
+        entry, = report["needs_review"]
+        self.assertEqual(e.location(entry), self.slot)
+        self.assertEqual((entry["left_review_id"], entry["right_review_id"]), ("a", "b"))
+        self.assertEqual(entry["fields"], {
+            "who": dict(status="disagree", left=["甲"], right=[]),
+            "when": dict(status="pending", left=None, right=[]),
+            "exc": dict(status="pending", left=None, right=None)})
+        with self.assertRaises(ValueError):
+            e.reviewed([self.row], [a])
+
+    def test_compare_requires_two_distinct_records_for_each_submitted_core_position(self):
+        a, b = self.label("a"), self.label("b")
+        other = {**b, "article": "4"}
+        rows = [self.row, {**self.row, "article": "4"}]
+        for left, right in ((b"", b""), (jsonl(a), jsonl(other)), (jsonl(a), jsonl(b, other)),
+                            (jsonl(a, a), jsonl(b)), (jsonl(a), jsonl({**b, "review_id": " a "})),
+                            (jsonl(a), jsonl(b, b))):
+            with self.subTest(left=left, right=right), self.assertRaises(ValueError):
+                e.compare_reviews(rows, left, right)
+        with self.assertRaises(ValueError):
+            e.compare_reviews([{**self.row, "split": "supplement"}], jsonl(a), jsonl(b))
+
+    def test_compare_cli_without_predictions(self):
+        core = next(r for r in map(json.loads, e.REF.read_bytes().splitlines()) if r["split"] == "core")
+        source = {k: core[k] for k in e.SOURCE_FIELDS}
+        with tempfile.TemporaryDirectory() as directory:
+            left, right = (Path(directory) / name for name in ("left.jsonl", "right.jsonl"))
+            for path in (left, right):
+                path.write_bytes(jsonl(dict(source, review_id=path.stem, fields=dict.fromkeys(e.FIELDS))))
+            cmd = [sys.executable, e.__file__, "--compare-reviews", left, right]
+            report = json.loads(subprocess.check_output(cmd, cwd=directory))
+            self.assertEqual((report["core_paragraphs"], report["submitted_paragraphs"]), (1800, 1))
+            self.assertTrue(all(report["fields"][k] == dict(agree=0, disagree=0, pending=1) for k in e.FIELDS))
+            self.assertNotIn("kind_origin", report["needs_review"][0])
+            for option in ("--reviewed", "--mirror"):
+                wrong_mode = subprocess.run([*cmd, option, right], capture_output=True, cwd=directory)
+                self.assertNotEqual(wrong_mode.returncode, 0)
+                self.assertEqual(wrong_mode.stdout, b"")
+            right.write_bytes(right.read_bytes().replace(b'"amt": null', b'"amt": null, "amt": []'))
+            for mode in (cmd, [sys.executable, e.__file__, "--reviewed", right]):
+                rejected = subprocess.run(mode, capture_output=True, cwd=directory)
+                self.assertEqual(rejected.returncode, 2)
+                self.assertIn(b"duplicate JSON field", rejected.stderr)
+                self.assertEqual(rejected.stdout, b"")
 
     def test_compiled_ledger_reconciliation(self):
         coverage = {"by_kind": {"duty": 1}, "totals": {"paragraphs_covered": 1, "norms_compiled": 1}}
