@@ -40,7 +40,9 @@ OFFICIAL_HOSTS = {"jdjc.mof.gov.cn", "rsj.beijing.gov.cn", "www.bjdch.gov.cn",
 # 通配符，也不做任何规范化。_validate_url 只对登记项放行 http（无凭据、端口
 # None/80），重定向目标同样走该校验；明文来源在 _check_pin 中还必须带正文
 # SHA-256，缺 pin 直接拒绝。专题 PR 只向本集合各加一行 URL。
-PLAINTEXT_OFFICIAL_SOURCES: frozenset[str] = frozenset()
+PLAINTEXT_OFFICIAL_SOURCES: frozenset[str] = frozenset({
+    "http://www.npc.gov.cn/c2/c30834/202011/t20201119_308800.html",
+})
 DEFAULT_BODY_SELECTORS = ("class:txt_txt", "id:zoom", "class:TRS_Editor")
 BLOCKS = {"article", "blockquote", "br", "div", "h1", "h2", "h3", "h4", "h5",
           "h6", "li", "p", "section", "td", "th"}

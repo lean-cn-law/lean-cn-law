@@ -88,6 +88,7 @@ def editionVersion_occupational_annuity_measures : Version := ⟨"occupational_a
 def editionVersion_older_unemployed_pension_notice : Version := ⟨"older_unemployed_pension_notice", "older_unemployed_pension_notice", "8754072328bba21e1529825297a93657293f8716ba383daa428b93fca9e085b5", 20250101, some (20400101, .expired)⟩
 def editionVersion_online_consumer_interp1 : Version := ⟨"online_consumer_interp1", "online_consumer_interp1", "c960c06803a7f82e87a8dabbaaae222f2d5e7ecbce2eb9ad7163c7008d22b036", 20220315, none⟩
 def editionVersion_online_judicial_auction : Version := ⟨"online_judicial_auction", "online_judicial_auction", "4fc0f2808bd3d0b574dc7e8a62d9ad7781409491a06fe717097c2cd10f8fab8e", 20170101, none⟩
+def editionVersion_patent_law : Version := ⟨"patent_law", "patent_law", "9b7b40d79652bc562b26efc89e2ab91398bf0e6b3167747af20571fdecdec48d", 20210601, none⟩
 def editionVersion_pension_fund_investment : Version := ⟨"pension_fund_investment", "pension_fund_investment", "0ff86090c5bf4306101b4276d40e3bb8edc2f1dc5076b1ad09be0fe2866194ac", 20150817, none⟩
 def editionVersion_pension_system_transition : Version := ⟨"pension_system_transition", "pension_system_transition", "3fc087ffe19f96cb569289c529b15301c9eadff1506f0ee9c8c81cf23be7bf2c", 20140701, none⟩
 def editionVersion_pension_transfer_measures : Version := ⟨"pension_transfer_measures", "pension_transfer_measures", "e57e8fe39126927ec19951506bc14566cf63151857613f46271ff26bfdb3d26c", 20100101, none⟩
@@ -227,6 +228,7 @@ def versions : List Version := [
   editionVersion_older_unemployed_pension_notice,
   editionVersion_online_consumer_interp1,
   editionVersion_online_judicial_auction,
+  editionVersion_patent_law,
   editionVersion_pension_fund_investment,
   editionVersion_pension_system_transition,
   editionVersion_pension_transfer_measures,

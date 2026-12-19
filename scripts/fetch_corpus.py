@@ -2197,6 +2197,25 @@ SPECS.append(CorpusSpec(
     ),
 ))
 
+SPECS.append(CorpusSpec(
+    id="patent_law", local_file="patent_law.md",
+    lawrefbook_path="", china_law_path="法律/专利法",
+    title_zh="中华人民共和国专利法",
+    title_en="Patent Law of the People's Republic of China",
+    norm_level="nationalLaw", enacted_date="1984-03-12", amended_date="2020-10-17",
+    effective_date="2021-06-01", expected_start_article=1,
+    document_number="中华人民共和国主席令第五十五号（修改决定）",
+    department="CivilCommercial",
+    official_source=OfficialSource(
+        url="http://www.npc.gov.cn/c2/c30834/202011/t20201119_308800.html",
+        body_selector="id:Zoom",
+        start_occurrence=2,
+        start_marker="第一章 总则",
+        end_marker="第八十二条 本法自1985年4月1日起施行。",
+        expected_text_sha256="b9c857642eca23e834315136d45845525fd62537b607d2cf249cac02ac41173f",
+    ),
+))
+
 SPECS.extend(pinned_specs(CorpusSpec))
 
 

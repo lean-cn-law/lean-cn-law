@@ -60,13 +60,26 @@ class CourtSourcesTest(unittest.TestCase):
                 index.evidence(absent, 20261212, "source")
 
     def test_registered_official_hosts(self):
-        from court_sources import OFFICIAL_HOSTS
+        from court_sources import OFFICIAL_HOSTS, PLAINTEXT_OFFICIAL_SOURCES
         from urllib.parse import urlsplit
 
         for spec in SPECS:
             if spec.official_source:
                 with self.subTest(corpus=spec.id):
-                    self.assertIn(urlsplit(spec.official_source.url).hostname, OFFICIAL_HOSTS)
+                    url = spec.official_source.url
+                    if url in PLAINTEXT_OFFICIAL_SOURCES:
+                        # 统一明文机制按精确 URL 放行，不依赖 OFFICIAL_HOSTS。
+                        self.assertEqual(urlsplit(url).scheme, "http")
+                    else:
+                        self.assertIn(urlsplit(url).hostname, OFFICIAL_HOSTS)
+
+    def test_patent_law_url_is_registered_plaintext_official_source(self):
+        import court_sources
+
+        self.assertIn(PLAINTEXT_URL, court_sources.PLAINTEXT_OFFICIAL_SOURCES)
+        court_sources._validate_url(PLAINTEXT_URL)
+        # 白名单独立于 OFFICIAL_HOSTS，不得因此把 www.npc.gov.cn 的 HTTPS 一并放开。
+        self.assertNotIn("www.npc.gov.cn", court_sources.OFFICIAL_HOSTS)
 
     def test_pension_transfer_opinions_keep_twelve_points_and_continuations(self):
         from parsers import parse_unnumbered_reply
