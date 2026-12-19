@@ -1,0 +1,50 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "667",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollution.lightPollution_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "669",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollution.spatialPlanningDuty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "670",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollution.lightLimitProduct_categories_cover"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "670",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollution.lightLimitStandardDuty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "671",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollution.lightingVenue_categories_cover"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "671",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollution.lightingSiteDuty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "672",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollution.exteriorSurfaceMaterialDuty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "673",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollution.zonalManagement_iff"
+  }
+]
