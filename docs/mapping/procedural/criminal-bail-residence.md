@@ -13,9 +13,9 @@
 | 71(2) | 特定场所、人员会见或通信、特定活动、交存证件分别核对。行为必须与已下达的限制对应。 | `bail_matching_order` |
 | 71(3–4) | 违反任一款且已交金，核查部分或全部没收，并列具结悔过、重新交金、提出保证人、监视居住、逮捕供区别情形处理。未交金仍可能因违规且需要逮捕而先行拘留。 | `bail_forfeiture_trigger`、`bail_response_screen`、`bail_detention_without_deposit` |
 | 73 | 已交金、取保结束且两款均未违反时，凭解除通知或有关法律文书向银行领取。违规未核清，不能确认领取条件。同一违规记录触发没收审查时，未违规条件不成立。 | `bail_collection_documents`、`bail_forfeiture_blocks_collection` |
-| 74(1–2) | 逮捕条件须配合病情、孕哺、唯一扶养、因特殊情况或办案需要更适宜、羁押期满未结且需要监视居住之一。另一路须符合取保条件、不能提出保证人且不交金。仅未提出不能证明无能力提出。 | `residence_arrest_route_iff`、`residence_without_arrest` |
+| 74(1–2) | 逮捕条件须配合病情、孕哺、唯一扶养、因特殊情况或办案需要更适宜、羁押期满未结且需要监视居住之一。另一路须符合取保条件、不能提出保证人且不交金。仅未提出不能证明无能力提出。 适用范围已确认时，任一路成立即满足条件，两路均否才排除，其余待核。范围未确认时也待核。 | `residence_arrest_route_iff`、`residence_routes_established_iff`、`residence_routes_negated_iff`、`residence_routes_undetermined_iff`、`residence_without_arrest` |
 | 75(1) | 原则上在住处执行。无固定住处，或涉嫌危害国家安全犯罪、恐怖活动犯罪之一且在住处执行可能有碍侦查并经上一级公安机关批准，才有指定事由。羁押场所和专门办案场所仍禁用。 | `residence_site_iff`、`residence_forbidden_site` |
-| 75(2) | 指定居所实际执行后通知家属。无法通知时适用例外。实际执行未确认时未定。通知义务与是否超时分开核查。 | `residence_notice_overdue`、`residence_notice_exception`、`residence_notice_clock` |
+| 75(2) | 指定居所实际执行后通知家属。无法通知时适用例外。实际执行未确认时未定。通知义务与是否超时分开核查。 无论经过多少小时或时长是否已知，通知义务均只取决于执行情况和无法通知的例外。 | `residence_notice_duty_eq`、`residence_notice_overdue`、`residence_notice_exception`、`residence_notice_clock` |
 
 按同一人同一阶段核查。第67、74条的病情按严重疾病且生活不能自理整体核定，孕哺限怀孕或正在哺乳自己婴儿的妇女。事实矛盾时输入未定。第71条第2款逐项输入具体命令和对应行为，后续处理和领款使用前两款各自的违规判断。候选为空只表示未确认已交金违规这一前提。模型不选择处分，不推断个案权限或措施整体合法。
 

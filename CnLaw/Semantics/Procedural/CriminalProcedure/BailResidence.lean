@@ -525,6 +525,66 @@ theorem residence_arrest_route_iff (a : FactStatus) (f : ResidenceFacts) :
      scopedFact scope ((arrestRoute.expected arrest facts).or
        (eligible.and (canProvide.not.and paid.not)))⟩
 
+/-- 第74条两款任一路径均可独立使总判断成立。 -/
+theorem residence_routes_established_iff (s a : FactStatus) (f : ResidenceFacts)
+    (e c p : FactStatus) :
+    residence.expected s a f e c p = .established ↔
+      s = .established ∧
+      ((a = .established ∧ (f.illnessWithIncapacity = .established ∨
+        (f.pregnant = .established ∨ f.nursingOwnInfant = .established) ∨
+        f.soleCarerOfDependent = .established ∨
+        ((f.specialCircumstances = .established ∨ f.caseNeeds = .established) ∧
+          f.moreSuitableForThatReason = .established) ∨
+        (f.expired = .established ∧ f.unfinished = .established ∧ f.residenceNeeded = .established))) ∨
+       (e = .established ∧ c = .negated ∧ p = .negated)) := by
+  have hn (x : FactStatus) : x.not = .established ↔ x = .negated := by cases x <;> decide
+  cases s <;> simp [residence, scopedFact, eitherFact, residence_arrest_route_iff,
+    and_eq_established_iff, hn]
+
+/-- 适用范围已确认且两路各有至少一项必要条件被否定，才能排除。 -/
+theorem residence_routes_negated_iff (s a : FactStatus) (f : ResidenceFacts)
+    (e c p : FactStatus) :
+    residence.expected s a f e c p = .negated ↔
+      s = .established ∧
+      (a = .negated ∨ (f.illnessWithIncapacity = .negated ∧
+        (f.pregnant = .negated ∧ f.nursingOwnInfant = .negated) ∧
+        f.soleCarerOfDependent = .negated ∧
+        ((f.specialCircumstances = .negated ∧ f.caseNeeds = .negated) ∨
+          f.moreSuitableForThatReason = .negated) ∧
+        (f.expired = .negated ∨ f.unfinished = .negated ∨ f.residenceNeeded = .negated))) ∧
+      (e = .negated ∨ c = .established ∨ p = .established) := by
+  have ha (x y : FactStatus) : x.and y = .negated ↔ x = .negated ∨ y = .negated := by
+    cases x <;> cases y <;> decide
+  have hn (x : FactStatus) : x.not = .negated ↔ x = .established := by cases x <;> decide
+  cases s <;> simp [residence, scopedFact, arrestRoute, residenceGrounds, or_eq_negated_iff, ha, hn]
+
+/-- 范围未确认，或两路均未成立且至少一路待核时，总判断待核。 -/
+theorem residence_routes_undetermined_iff (s a : FactStatus) (f : ResidenceFacts)
+    (e c p : FactStatus) :
+    residence.expected s a f e c p = .undetermined ↔
+      let first := arrestRoute.expected a f
+      let second := e.and (c.not.and p.not)
+      s ≠ .established ∨
+        (first = .undetermined ∧ second ≠ .established) ∨
+        (second = .undetermined ∧ first ≠ .established) := by
+  have h (x y : FactStatus) : x.or y = .undetermined ↔
+      (x = .undetermined ∧ y ≠ .established) ∨ (y = .undetermined ∧ x ≠ .established) := by
+    cases x <;> cases y <;> decide
+  cases s <;> simp [residence, scopedFact, h]
+
+-- 仅第一路：孕期且符合逮捕条件。若总函数只看取保路径，此例会误得否定。
+example : residence.expected .established .established
+    ⟨.negated, .established, .negated, .negated, .negated, .negated, .negated,
+      .negated, .negated, .negated⟩ .negated .negated .negated = .established := rfl
+
+-- 仅第二路、双否、第一路待核且第二路否定。
+example (f : ResidenceFacts) :
+    residence.expected .established .negated f .established .negated .negated = .established ∧
+    residence.expected .established .negated f .negated .negated .negated = .negated ∧
+    residence.expected .established .undetermined { f with illnessWithIncapacity := .established }
+      .negated .negated .negated = .undetermined := by
+  exact ⟨rfl, rfl, rfl⟩
+
 theorem residence_without_arrest (f : ResidenceFacts) (e c p : FactStatus) :
     residence.expected .established .negated f e c p = .established ↔
       e = .established ∧ c = .negated ∧ p = .negated := by
@@ -585,6 +645,11 @@ theorem residence_forbidden_site (f : Site) :
    fun executed impossible hours =>
      (scopedFact executed impossible.not,
       scopedFact executed (impossible.not.and (exceeds 24 hours)))⟩
+
+/-- 通知义务只取决于指定居所执行情况和无法通知的例外，与时长记录无关。 -/
+theorem residence_notice_duty_eq (executed impossible : FactStatus) (hours : Option Nat) :
+    (familyNotice.expected executed impossible hours).1 =
+      if executed = .established then impossible.not else .undetermined := by rfl
 
 theorem residence_notice_overdue (n : Nat) (x : FactStatus) :
     (familyNotice.expected .established x (some n)).2 = .established ↔
