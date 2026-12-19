@@ -1,0 +1,74 @@
+[
+  {
+    "law_id": "cn_04_021",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.Transfer",
+    "theorem": "CnLaw.Semantics.UrbanRealEstate.barred_iff"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.Transfer",
+    "theorem": "CnLaw.Semantics.UrbanRealEstate.quarter_iff"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.Transfer",
+    "theorem": "CnLaw.Semantics.UrbanRealEstate.missing_basis"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.Transfer",
+    "theorem": "CnLaw.Semantics.UrbanRealEstate.extra_fen"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.Transfer",
+    "theorem": "CnLaw.Semantics.UrbanRealEstate.development_iff"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.Transfer",
+    "theorem": "CnLaw.Semantics.UrbanRealEstate.tract_only"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.Transfer",
+    "theorem": "CnLaw.Semantics.UrbanRealEstate.title_only"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.Transfer",
+    "theorem": "CnLaw.Semantics.UrbanRealEstate.allocation_iff"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.Transfer",
+    "theorem": "CnLaw.Semantics.UrbanRealEstate.no_double_path"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.Transfer",
+    "theorem": "CnLaw.Semantics.UrbanRealEstate.presale_iff"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.Transfer",
+    "theorem": "CnLaw.Semantics.UrbanRealEstate.independent_bases"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.Transfer",
+    "theorem": "CnLaw.Semantics.UrbanRealEstate.sanction_iff"
+  }
+]
