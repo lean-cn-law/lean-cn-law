@@ -39,6 +39,12 @@
     "law_id": "cn_04_014",
     "article": "20",
     "module": "CnLaw.Semantics.Administrative.ActiveOfficers.Appointment",
+    "theorem": "CnLaw.Semantics.Administrative.ActiveOfficers.Appointment.officer_skip_ground_exact"
+  },
+  {
+    "law_id": "cn_04_014",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.ActiveOfficers.Appointment",
     "theorem": "CnLaw.Semantics.Administrative.ActiveOfficers.Appointment.officer_early_without_skip"
   },
   {
@@ -69,6 +75,12 @@
     "law_id": "cn_04_014",
     "article": "48",
     "module": "CnLaw.Semantics.Administrative.ActiveOfficers.Appointment",
+    "theorem": "CnLaw.Semantics.Administrative.ActiveOfficers.Appointment.officer_discharge_eq_authority"
+  },
+  {
+    "law_id": "cn_04_014",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.ActiveOfficers.Appointment",
     "theorem": "CnLaw.Semantics.Administrative.ActiveOfficers.Appointment.officer_authority_missing"
   },
   {
@@ -82,6 +94,12 @@
     "article": "49",
     "module": "CnLaw.Semantics.Administrative.ActiveOfficers.Appointment",
     "theorem": "CnLaw.Semantics.Administrative.ActiveOfficers.Appointment.officer_retirement_numbers"
+  },
+  {
+    "law_id": "cn_04_014",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.ActiveOfficers.Appointment",
+    "theorem": "CnLaw.Semantics.Administrative.ActiveOfficers.Appointment.officer_retirement_threshold_status"
   },
   {
     "law_id": "cn_04_014",

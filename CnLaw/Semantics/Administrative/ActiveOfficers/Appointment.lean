@@ -241,6 +241,13 @@ theorem officer_early_grounds (e r n x : FactStatus) :
       e = .established ∧ r = .established ∧ n = .established := by
   simp only [exceptions, FactStatus.and_eq_established_iff]
 
+/-- 越职事由只取特别优秀的认定状态，不据此判定晋升。 -/
+theorem officer_skip_ground_exact (e r n x : FactStatus) :
+    (exceptions.expected e r n x).2 = x := rfl
+
+example : exceptions.expected .negated .negated .negated .negated =
+    (.negated, .negated) := rfl
+
 theorem officer_early_without_skip (p : Post) (v m : FactStatus) :
     regular.expected (tenure.expected (some p) (some 2) (some 2)) v m = .negated ∧
     exceptions.expected .established .established .established .negated =
@@ -321,6 +328,12 @@ theorem officer_ordinary_appointment (t v m : FactStatus) (f : Qualification →
      scopeNote := "不移用任免程序，也不判断应否退役。" },
    authority.expected⟩
 
+theorem officer_discharge_eq_authority (g : Option Grade) (s : FactStatus) :
+    discharge.expected g s = authority.expected g s := rfl
+
+-- 普通正师职属于正师职以上组，不能改派军级首长。
+example : discharge.expected (some .upper) .negated = some .chair := rfl
+
 theorem officer_discharge_special (s : FactStatus) :
     (discharge.expected (some .regiment) s, discharge.expected (some .battalion) s) =
       match s with
@@ -369,6 +382,22 @@ theorem officer_retirement_numbers (s t a : Nat) :
       else if 30 ≤ s ∨ 30 ≤ t ∨ 50 ≤ a then .established else .negated := by
   simp only [threshold]
   repeat' first | rfl | omega | split
+
+/-- 记录冲突优先。缺项按零比较仅用于查找已达标项，否定仍须三项齐全。 -/
+theorem officer_retirement_threshold_status (s t a : Option Nat) :
+    threshold.expected s t a =
+      if (match s, t with
+          | some i, some j => decide (j < i)
+          | _, _ => false) then .undetermined
+      else if 30 ≤ s.getD 0 ∨ 30 ≤ t.getD 0 ∨ 50 ≤ a.getD 0 then .established
+      else if s = none ∨ t = none ∨ a = none then .undetermined
+      else .negated := by
+  cases s <;> cases t <;> cases a <;>
+    simp only [threshold, Option.getD, decide_eq_true_eq,
+      reduceCtorEq, or_false, false_or, true_or, ↓reduceIte] <;>
+    repeat' first | rfl | omega | split
+
+example : threshold.expected (some 30) none (some 50) = .established := rfl
 
 theorem officer_retirement_edges (k : Nat) (h : k < 30) :
     threshold.expected (some k) (some 29) (some 49) = .negated ∧

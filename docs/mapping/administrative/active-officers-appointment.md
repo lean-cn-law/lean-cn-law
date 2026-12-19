@@ -8,12 +8,12 @@
 | --- | --- | --- |
 | 12(1) | 第1项至正师职由军委主席任免。副师（正旅）、正团（副旅）、高级专业技术职务归第2项所列首长。副团、正营、中级专业技术职务归集团军或其他有权军级单位正职首长。副营以下含副营及初级专业技术职务归师（旅）或其他有权同级单位正职首长。 | `officer_ordinary_authority`, `officer_special_authority` |
 | 17, 18(1–2) | 平时排至军级主官含师（旅），机关、院校所列领导参照同一标准。参谋、干事、秘书、助理员、教员等逐等级计算。2年未满，3年届满，4年仍满足。现职2年、本等级3年时，教员通过，排级主官未通过。归类或所需年数不明则未定。 | `officer_tenure_iff`, `officer_tenure_edges`, `officer_tenure_missing` |
-| 20(1–2) | 任职2年未过通常逐职年限，但德才优秀、实绩显著、工作需要同时成立即可具备提前事由。特别优秀被否定时，越职事由不成立。 | `officer_early_grounds`, `officer_early_without_skip` |
+| 20(1–2) | 任职2年未过通常逐职年限，但德才优秀、实绩显著、工作需要同时成立即可具备提前事由。越职事由只看特别优秀一项，该项成立、否定或待核时，越职事由分别为成立、否定或待核。 | `officer_early_grounds`, `officer_skip_ground_exact`, `officer_early_without_skip` |
 | 21 | 拟任经历、文化程度、院校培训和其余所需资格均须满足。即使特别优秀，欠缺所需培训仍未通过资格审查。 | `officer_qualification_iff`, `officer_skip_qualification` |
 | 22 | 通常逐职晋升并任命还须联查最低任期、缺额、德才与资格。符合编制员额仍须符合编制职务等级。 | `officer_ordinary_appointment` |
-| 48 | 退役批准沿用任免权限。副大军区级单位正团职和独立师正营职均转由该单位正职首长负责。职务未核或这两类职务的关键隶属未核时不选首长。 | `officer_discharge_special`, `officer_authority_missing` |
+| 48 | 任意职务和隶属状态下，退役批准权限均与任免权限相同。副大军区级单位正团职和独立师正营职均转由该单位正职首长负责。职务未核或这两类职务的关键隶属未核时不选首长。 | `officer_discharge_special`, `officer_discharge_eq_authority`, `officer_authority_missing` |
 | 49(5) | 退役后，未到服现役最高年龄且基本丧失工作能力，才满足本款退休安置条件。 | `officer_capacity_retirement` |
-| 49(6) | 服役、服役与工作合计各以30整年为界，年龄以50周岁为界。“满”“以上”含本数。任一达标即足，三项均核明且均不足才否定。合计少于服役年数时未定。 | `officer_retirement_numbers`, `officer_retirement_edges`, `officer_service_alone`, `officer_partial_retirement`, `officer_retirement_missing` |
+| 49(6) | 服役、服役与工作合计各以30整年为界，年龄以50周岁为界。“满”“以上”含本数。合计少于服役年数时未定。无此冲突时，任一已知项达标即足。已知项均不足时，有缺项则待核，三项齐全才否定。 | `officer_retirement_numbers`, `officer_retirement_threshold_status`, `officer_retirement_edges`, `officer_service_alone`, `officer_partial_retirement`, `officer_retirement_missing` |
 | 49(6) | 师级以上含师级，查数值、本人申请及组织批准。团级查不宜转业或其他安置及组织批准。职务未核则未定。两种读法对团级数值要求的差异见下。 | `officer_division_retirement`, `officer_regiment_retirement`, `officer_regiment_readings`, `officer_retirement_no_post` |
 
 **待法学复核的分句范围。** 第49条第6款开头列出的条件可能统领两个职务层级，也可能仅修饰分号前的师级以上分句。假设团级军官49岁，服役与工作合计29年，服役不超过合计，不宜转业或其他安置且组织已批准。共用门槛时本款路径不成立，分开时成立。[《退役军人安置条例》](https://xzfg.moj.gov.cn/front/law/detail?LawID=1730&Query=)第12条转向规定条件，第93条规定自2024-09-01施行。仅凭该条无法选定读法。未认定法律缺陷。
