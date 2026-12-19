@@ -11,6 +11,7 @@ import re
 import unicodedata
 from collections import Counter, defaultdict
 from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
 
 import theorem_map_build as mapping
@@ -178,7 +179,8 @@ _CAUSATIVE = re.compile(
     r"\b(?:leaves?|keeps?)\s+(?:(?!not\b|no\b|and\b|or\b|if\b|when\b|is\b)[a-z-]+\s+){1,6}$", re.I
 )
 _OUTCOME_END = re.compile(
-    r"\s*(?:$|[.,。;!?，；)】]|(?:while|when|if|unless|in that case|even if|rather than|regardless of|for an?)\b|and (?:a|an|the|confirmed|verified)\b)", re.I
+    r"\s*(?:$|[.,。;!?，；)】]|(?:while|when|if|unless|in that case|even if|rather than|regardless of|for an?|"
+    r"without (?:changing|altering|affecting))\b|and (?:a|an|the|confirmed|verified)\b)", re.I
 )
 _DISCLAIMER = re.compile(
     r"并非|不能|不应|不得|不再|不可|不保持|不保留|不表示|不代表|不意味|不是|不等于|不视为|"
@@ -186,10 +188,29 @@ _DISCLAIMER = re.compile(
 )
 
 
+# Distinguish a contrast between two tests and an inverted main clause
+# ("only when ... does it remain ...") from a conditional premise.
+_MAIN_CLAUSE = re.compile(
+    r"(?:(?!.*\b(?:if|unless|when|where|provided that)\b).+\b(?:yields?|gives?|grants?|produces?|"
+    r"triggers?|returns?|holds?|applies|passes|fails)\b.*\s+while\s+(?:the )?"
+    r"(?:[\w-]+ ){0,3}(?:test|check|assessment|outcome|result)\s+(?:remains?|stays?|is)"
+    r"|only (?:if|when)\b.+\b(?:does|do) (?:it|the (?:result|outcome)) (?:stay|remain))\s+$", re.I
+)
+_FALLBACK = re.compile(r"\botherwise (?:the )?(?:result|outcome) (?:remains?|stays?|is)\s+", re.I)
+_INTERMEDIATE = re.compile(
+    r"\b(?:leaves?|keeps?) (?:the )?(?:[\w-]+ ){0,2}(?:input|value|count|average|ratio|measure|date|duration)\s+$",
+    re.I,
+)
+_ORDERED = re.compile(
+    r"\brespective (?:findings|results|outcomes) are (?P<items>[a-z][a-z ,'-]{1,72})\band\s+$", re.I
+)
+
+
 def _outcome(text: str) -> str | None:
     """Prefer a labelled aggregate, then explicit result predicates. Skip competing claims."""
     results, aggregates, implicit = set(), set(), set()
     other_claims = set()
+    fallback = _FALLBACK.search(text)
     for match in _OUTCOME.finditer(text):
         # Limit the search to the current clause. A negation in another
         # sentence should not veto the actual result.
@@ -199,7 +220,8 @@ def _outcome(text: str) -> str | None:
         if not _OUTCOME_END.match(text, match.end()) or _DISCLAIMER.search(prefix):
             continue
         if (re.search(r"^(?:如果|若|当|只要)|\b(?:if|when|where|while|unless|provided that)\b", prefix, re.I)
-                and not re.search(r"则|时|即|\bthen\b", prefix, re.I) and not _CAUSATIVE.search(prefix)):
+                and not re.search(r"则|时|即|\bthen\b", prefix, re.I) and not _CAUSATIVE.search(prefix)
+                and not _MAIN_CLAUSE.fullmatch(prefix)):
             continue
         if re.search(r"(?:或者?|\bor\b)\s*(?:the )?(?:结果|状态|结论|\b(?:result|status|outcome)\b)?"
                      r"\s*(?:为|is)?\s*$", prefix, re.I):
@@ -216,8 +238,18 @@ def _outcome(text: str) -> str | None:
             r"(?: remains?| stays?| is| are)?\s+$", prefix, re.I
         ):
             continue
+        # A missing input is not the separately stated fallback result.
+        if (fallback and match.end() < fallback.start() and match.lastgroup == "undetermined"
+                and _INTERMEDIATE.search(prefix)):
+            continue
+        ordered = _ORDERED.search(before)
         if _AGGREGATE.search(prefix):
             aggregates.add(match.lastgroup)
+        elif (ordered and not _OUTCOME.search(ordered["items"]) and not _DISCLAIMER.search(ordered["items"])
+              and not re.search(r"\b(?:or|if|when|unless)\b", ordered["items"], re.I)
+              and not re.search(r"\b(?:if|when|unless|not|never|while)\b[^,;.]*$", before[:ordered.start()], re.I)):
+            # An explicitly ordered list with only one labelled status.
+            results.add(match.lastgroup)
         elif _PREDICATE.search(prefix) or _CAUSATIVE.search(prefix):
             results.add(match.lastgroup)
         elif not before.strip() or (
@@ -229,6 +261,12 @@ def _outcome(text: str) -> str | None:
                        r"资格$|结论$|金额$|责任$|义务$|违反$|复核$|审核$|审查$", prefix, re.I):
             # A bare assertion on a separate output may compete with the
             # explicit one, but is too weak to infer a result by itself.
+            # An established trigger followed immediately by a separate
+            # "whether ..." question identifies the premise of that check.
+            if (match.lastgroup == "established" and re.search(r"(?:义务|资格)$", prefix)
+                    and re.match(r"\s*[,，]\s*是否[^,，。;；]{1,16}(?:待核|待定|未定|未决)",
+                                 text[match.end():match.end() + 32])):
+                continue
             other_claims.add(match.lastgroup)
     states = aggregates or results or implicit
     if not aggregates and other_claims - states:
@@ -267,10 +305,12 @@ def _one(text: str, terms: dict[str, str], *, result: bool = False) -> str | Non
 
 
 # Compare amounts only within the same unit. No day/month or rate conversions.
-_UNITS = {**UNITS, "自然日": "calendarDay", "小时": "hour", "年": "year", "%": "percent", "度": "degree"}
+_UNITS = {**UNITS, "个公历月": "calendarMonth", "公历月": "calendarMonth", "个自然日": "calendarDay",
+          "个自然月": "calendarMonth", "自然月": "calendarMonth", "倍": "multiple",
+          "自然日": "calendarDay", "小时": "hour", "年": "year", "%": "percent", "度": "degree"}
 _EN_UNITS = {
     "(?:calendar )?days?": "calendarDay", "(?:working|business) days?": "workingDay",
-    "months?": "calendarMonth", "years?": "year", "hours?": "hour",
+    "(?:calendar )?months?": "calendarMonth", "times": "multiple", "years?": "year", "hours?": "hour",
     "yuan": "yuan", "percent": "percent", "degrees?": "degree",
     "people|persons?|(?:safety )?inspectors?": "person",
 }
@@ -282,7 +322,7 @@ _MEASURE = re.compile(
 _BOUNDS = (
     (r"(?:\b(?:no|not(?: be)?) (?:less|fewer) than|\bat least|>=|≥)\s*#", ">="),
     (r"(?:\b(?:no|not(?: be)?) (?:more|greater) than|\bnot exceed|\bat most|\bup to|\bwithin|<=|≤)\s*#", "<="),
-    (r"(?:\b(?:more|greater) than|\bexceeds?|\bbeyond|>)\s*#", ">"),
+    (r"(?:\b(?:more|greater) than|\b(?:exceeds?|exceeding)|\bbeyond|>)\s*#", ">"),
     (r"(?:\b(?:less|fewer) than|<)\s*#", "<"),
     (r"#\s+or more\b", ">="),
     (r"#\s+or less\b", "<="),
@@ -332,6 +372,134 @@ def _illustrates(first, value, after: str) -> bool:
     return op == "threshold" or meets[op] == (case["fail"] is None)
 
 
+# Preserve roles in rows with more than one test of the same unit.
+# Compare the stated examples, never infer a legal threshold from them.
+_PERIOD_UNIT = r"个月|(?:个)?(?:自然|公历)月|(?:自然)?[日天]|年|(?:calendar )?(?:days?|months?|years?)\b"
+_PAIR = re.compile(
+    rf"(?<![\w./+–—-])(?<!\d,)(\d{{1,8}})\s*(?:、|和|及|\band\b|\bor\b)\s*(\d{{1,8}})"
+    rf"(?:\s*({_PERIOD_UNIT}))?(?!\d)", re.I | re.ASCII,
+)
+_DUE = re.compile(
+    r"应付(?:款项|金额|额)?(?:为|是)\s*(\d{1,15})(?!\d|[.,]\d)\s*(分)?"
+    r"|(?<![\w.,+–—-])(\d{1,15})\s+(?:(fen)\s+)?due\b", re.I,
+)
+
+
+# Only pair counts with an explicit, matching grammatical role. In particular
+# "one of", "the last one" and "one copy" must not share a comparison key.
+_ORDINALS = "half third fourth fifth sixth seventh eighth ninth tenth".split()
+_COUNT_ROLES = {
+    "count@minimum": (
+        r"至少(?:有|为)?\s*#\s*(?:项|类|个(?!月|自然日|工作日|公历月|自然月)|种|人次)|(?:效果|条件|情形)之#",
+        r"\bat least\s+#(?=\s+(?:of|is|are|different|types?|conditions?|categories|items?)\b)",
+    ),
+    "count@last": (r"后\s*#\s*(?:项|个(?!月|自然日|工作日|公历月|自然月)|种|类)", r"\b(?:the )?last\s+#\b(?!\s+(?:(?:calendar|working|business) )?(?:years?|months?|days?|hours?|weeks?)\b)"),
+    "count@stages": (r"#\s*(?:个)?(?:环节|阶段)", r"#\s+(?:stages?|phases?)\b"),
+    "count@required": (r"#\s*项(?:绝对)?(?:必要|必备|强制)", r"#\s+(?:mandatory|required|essential)\s+items?\b"),
+    "count@copies": (r"#\s*份", r"#\s+cop(?:y|ies)\b"),
+    "count@inclusive": (r"#\s*个以上", r"\b(?:starting at|at least)\s+#(?![\d.,%]|\s+[a-z])"),
+    "level@up": (r"上\s*#\s*级", r"#\s+levels? up\b"),
+}
+_COUNT_DIGIT = r"[0-9一二三四五六七八九十百千万亿两零〇]"
+_COUNT_NUMBER = rf"(?<![负第.+−-])(?<!{_COUNT_DIGIT})({_COUNT_DIGIT}{{1,12}})(?!{_COUNT_DIGIT})"
+_COUNTS = {
+    role: re.compile(
+        zh.replace("#", _COUNT_NUMBER) + "|" + en.replace("#", r"(?<![\w.,+−-])(\d{1,8})(?!\d|[.,]\d)"),
+        re.I,
+    ) for role, (zh, en) in _COUNT_ROLES.items()
+}
+_FRACTION = re.compile(
+    rf"{_COUNT_NUMBER}分之{_COUNT_NUMBER}(?![.点]\d)"
+    rf"|(?<![\w.+/−-])(\d{{1,6}}|{'|'.join(_SMALL[1:10])})[ -]({'|'.join(_ORDINALS)})s?\b", re.I
+)
+_YEAR_SERIES = re.compile(
+    r"(?<![\d.,−+-])(\d{1,3})\s*(?:、|,)\s*(\d{1,3})\s*(?:、|,?\s*\band\s+)(\d{1,3})"
+    r"\s*(?:个完整公历年|full calendar years\b)", re.I
+)
+
+
+def _other_quantities(text: str):
+    text = re.sub(r"\ba copy\b", "1 copy", text, flags=re.I)
+    for role, pattern in _COUNTS.items():
+        for match in pattern.finditer(text):
+            raw = next(x for x in match.groups() if x)
+            if len(raw) > 12 or _AMBIGUOUS_START.search(text[max(0, match.start() - 24):match.start()]):
+                continue
+            value = parse_cn_number(raw)
+            if value is not None:
+                yield f"amount/{role}", value
+    for match in _FRACTION.finditer(text):
+        if match[1]:
+            if max(len(match[1]), len(match[2])) > 12 or match[1] == "百":
+                continue
+            denominator = parse_cn_number(match[1])
+            numerator = parse_cn_number(match[2])
+        else:
+            denominator = _ORDINALS.index(match[4].lower()) + 2
+            numerator = int(match[3]) if match[3].isdigit() else _WORD_VALUE[match[3].lower()]
+        if denominator and numerator is not None and 0 < numerator <= denominator:
+            yield "amount/fraction@share", Fraction(numerator, denominator)
+    for match in re.finditer(r"\bdesignate\s+(\d{1,5})\s+of them\b", text, re.I):
+        yield "amount/person@designated", int(match[1])
+    for match in _YEAR_SERIES.finditer(text):
+        yield "amount/year@examples", tuple(sorted(map(int, match.groups())))
+
+
+def _period_examples(text: str, working_days: bool):
+    for match in _PAIR.finditer(text):
+        left, right, unit = match.groups()
+        before = text[max(0, match.start() - 48):match.start()]
+        after = text[match.end():match.end() + 40]
+        numbered_days = before.endswith("第") and unit == "日" and re.match(r"均在", after)
+        if not numbered_days and (_AMBIGUOUS_START.search(before) or re.search(r"\b(?:not|neither|except)\s+$|(?:并非|不含)$", before, re.I)):
+            continue
+        if not unit:
+            if not re.search(r"\b(?:(?:counted |calendar )?day of|days)\s+$", before, re.I):
+                continue
+            unit = "day"
+        if not (re.match(r"(?:均|都)?(?:合限|在限内|符合|达标|合格|在[一二三四五六七八九十\d]+日内)|"
+                         r"\s+(?:(?:is|are)\s+)?(?:timely|qualif(?:y|ies)|pass(?:es)?|within the limit)\b", after, re.I)
+                or re.search(r"\b(?:admits?|allows?|includes?)\s+$", before, re.I)):
+            continue
+        kind = _unit_kind(unit)
+        if kind and not (kind == "calendarDay" and working_days):
+            yield f"amount/{kind}@accepted", tuple(sorted((int(left), int(right))))
+
+
+def _due_amounts(text: str):
+    explicit_fen = re.search(r"整数分|\binteger fen\b", text, re.I)
+    for match in _DUE.finditer(text):
+        if not (match[2] or match[4] or explicit_fen):
+            continue
+        if re.match(r"\s*(?:元|万|亿|%|日|天|年|余|多|左右)", text[match.end():]):
+            continue
+        yield "amount/fen@due", int(match[1] or match[3])
+
+
+def _unit_kind(unit: str | None) -> str | None:
+    if not unit:
+        return None
+    return _UNITS.get(unit) or next((k for p, k in _EN_UNITS.items() if re.fullmatch(p, unit, re.I)), None)
+
+
+def _measure_role(kind: str, before: str, after: str, bound: str) -> str | None:
+    if kind == "person" and re.search(r"指定\s*$|\bdesignate\s+$", before, re.I):
+        return "designated"
+    if kind == "hour":
+        context = re.split(r"[,;。.]|\band\b", before, flags=re.I)[-1]
+        if re.search(r"日均|每日平均|\bdaily average\b", context, re.I):
+            return "daily-average"
+        if re.search(r"每周(?:累计|合计)|周累计|\bweekly total\b", context, re.I):
+            return "weekly-total"
+    if kind == "year" and re.search(r"(?:最近|过去|近|\b(?:latest|last|past))\s*$", before, re.I):
+        return "lookback"
+    if kind == "calendarDay" and (re.search(r"(?<!未)提前\s*$", before) or re.match(r"\s*in advance\b", after, re.I)):
+        return "advance"
+    if kind in {"yuan", "calendarMonth", "calendarDay", "workingDay", "year"} and bound and bound != "threshold":
+        return "limit"
+    return None
+
+
 def _measures(text: str) -> dict[str, str]:
     found = defaultdict(list)
     text = re.sub(rf"(?:\d{{4}}|[〇零一二三四五六七八九]{{4}})年\s*{CN_INT_N}月(?:\s*{CN_INT_N}日)?", " ", text)
@@ -343,6 +511,13 @@ def _measures(text: str) -> dict[str, str]:
     ranges = list(_DAY_RANGE.finditer(text))
     has_work_days = re.search(r"工作日|\b(?:working|business) days?\b", text, re.I)
     scales = re.findall(r"\b(?:thousand|million|billion|trillion)\b", text, re.I)
+    scoped = defaultdict(set)
+    for key, value in _other_quantities(text):
+        scoped[key].add(value)
+    for key, example in _period_examples(text, has_work_days):
+        scoped[key].add(example)
+    for key, amount in _due_amounts(text):
+        scoped[key].add(amount)
     example_start = {}
     last_example = {}
     for m in _MEASURE.finditer(text):
@@ -367,9 +542,7 @@ def _measures(text: str) -> dict[str, str]:
         if prefix and re.match(r"(?:[,./]\s*\d|\d|e[+-]?\d|[kmb]\b|hundred|thousand|million|billion|trillion)",
                                after.lstrip(), re.I):
             continue
-        kind = _UNITS.get(unit)
-        if unit and not kind:
-            kind = next((k for p, k in _EN_UNITS.items() if re.fullmatch(p, unit, re.I)), None)
+        kind = _unit_kind(unit)
         if prefix:
             expected = "percent" if prefix == "百分之" else "yuan"
             if unit and kind != expected:
@@ -377,6 +550,12 @@ def _measures(text: str) -> dict[str, str]:
             kind = expected
         if not kind:
             continue
+        if kind == "multiple" and unit.lower() == "times" and not re.match(
+            r"\s+(?:(?:the|its|their|that|such)\s+)?(?:annual|monthly|daily|interest|principal|base|value|"
+            r"amount|cost|income|price|fee|salary|wage|turnover|revenue|profit|earnings|average|fine|loss|rent)\b",
+            after, re.I,
+        ):
+            continue  # "times" may be a frequency instead of a multiplier
         if kind == "degree" and (not re.search(r"坡|角度|\b(?:slope|angle)\b", text, re.I)
                                  or re.search(r"温度|电量|摄氏|华氏|\b(?:Celsius|Fahrenheit|temperature)\b", text, re.I)):
             continue
@@ -384,7 +563,7 @@ def _measures(text: str) -> dict[str, str]:
             if unit == "名" and not re.search(r"人员|参加者|成员", after):
                 continue
             kind = "person"
-        if (kind == "calendarDay" and unit not in {"自然日", "calendar days", "calendar day"}
+        if (kind == "calendarDay" and unit not in {"自然日", "个自然日", "calendar days", "calendar day"}
                 and has_work_days):
             continue  # generic days may be counted as working days elsewhere in the row
         value = parse_cn_number(raw.replace(",", ""))
@@ -419,11 +598,24 @@ def _measures(text: str) -> dict[str, str]:
                 or re.fullmatch(r"[一二三四五六七八九两]{2,}", raw)):
             values.append((None, ""))  # never select another value from an ambiguous group
             continue
+        role = _measure_role(kind, before, after, bound)
+        if role:
+            scoped[f"amount/{kind}@{role}"].add(value)
+            if bound and bound != "threshold":
+                scoped[f"bound/{kind}@{role}"].add(bound)
         if not values and bound:
             stop = re.compile(r"。|\.\s").search(text, m.end())
             example_start[kind] = stop.end() if stop else len(text)
         values.append((value, bound))
-    signals = {}
+    # In a list of multiple durations the explicit comparator may belong
+    # to a different branch in each translation. Do not select one.
+    for kind in ("calendarDay", "workingDay", "calendarMonth", "year"):
+        values = found[kind]
+        if (len(values) > 2 or any(value is None for value, _ in values)
+                or (kind == "calendarDay" and ranges)):
+            scoped.pop(f"amount/{kind}@limit", None)
+            scoped.pop(f"bound/{kind}@limit", None)
+    signals = {key: str(next(iter(values))) for key, values in scoped.items() if len(values) == 1}
     for kind, values in found.items():
         if len(values) == 1 and values[0][0] is not None:
             (amount, bound), = values
@@ -480,14 +672,23 @@ def scan_mapping_semantics(root: Path, all_paths: list[str]) -> dict:
         for a, b, key in _pairs(left, right):
             aligned += 1
             x, y = _signals(a.text), _signals(b.text)
-            shared = sorted(x.keys() & y.keys())
+            # Once both sides identify roles, compare only like roles, including their bounds.
+            # Remove cross-role signals before counting comparable rows.
+            left_roles = {k.partition("@")[0] for k in x if k.startswith("amount/") and "@" in k}
+            right_roles = {k.partition("@")[0] for k in y if k.startswith("amount/") and "@" in k}
+            shared = x.keys() & y.keys()
+            for field in left_roles & right_roles:
+                shared.discard(field)
+                shared.discard(field.replace("amount/", "bound/"))
             if not shared:
                 continue
             checked += 1
-            for field in shared:
+            for field in sorted(shared):
                 if x[field] != y[field]:
-                    label = field.replace("range/", "amount/")
-                    hits.append(f"{zh}:{a.line} / {en}:{b.line} [{key}] review {label}: ZH {x[field]}, EN {y[field]}")
+                    label, _, role = field.replace("range/", "amount/").partition("@")
+                    detail = f" ({role})" if role else ""
+                    hits.append(f"{zh}:{a.line} / {en}:{b.line} [{key}] review {label}: "
+                                f"ZH {x[field]}, EN {y[field]}{detail}")
         compared += checked
         if not checked or checked < max(len(left), len(right)):
             gaps.append(f"{shard}: not compared: {len(left) - aligned} ZH / {len(right) - aligned} EN "

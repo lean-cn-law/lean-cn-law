@@ -188,6 +188,106 @@ class MappingSemanticsTests(unittest.TestCase):
             with self.subTest(zh=zh, en=en):
                 self.assertEqual(self.pair(zh, en)["status"], "SKIP")
 
+    def test_units_and_roles_survive_other_numbers(self):
+        for zh, en, field in [
+            ("期限为八个公历月，前一日仍有效。", "9 calendar months. The previous day counts.", "calendarMonth"),
+            ("最近五年收入与一年利息的两倍。", "Income for the last six years and 2 times annual interest.", "year"),
+            ("最近五年收入与一年利息的两倍。", "Income for the last five years and 3 times annual interest.", "multiple"),
+            ("日均不超过三小时，每周累计不超过十八小时。",
+             "Weekly total at most 18 hours and daily average at most four hours.", "hour"),
+            ("日均不超过三小时，每周累计不超过十八小时。",
+             "Daily average at most 3 hours and weekly total at most 19 hours.", "hour"),
+            ("按整数分比较，应付为0时待查。", "In integer fen, 2 fen due leaves the result unresolved.", "fen"),
+            ("超过三万元。基准三万元。", "Exceeding RMB 30,001. Reference value RMB 30,000.", "yuan"),
+            ("提前二十日公告。二十日为期限。", "Announce 21 days in advance. A 20-day period.", "calendarDay"),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                report = self.pair(zh, en)
+                self.assertEqual(report["status"], "WARN", report)
+                self.assertIn(f"review amount/{field}:", report["items"][0])
+
+    def test_comparable_boundary_examples(self):
+        for zh, en, unit in [
+            ("8、9日均在限内，10日超限。", "Both 8 and 10 days qualify, while 10 exceeds the limit.", "calendarDay"),
+            ("计入日为12、13日均合限。", "A counted day of 12 or 14 is timely.", "calendarDay"),
+            ("2、3个月符合，4个月不符。", "The ceiling admits 2 and 4 months and excludes 4.", "calendarMonth"),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                report = self.pair(zh, en)
+                self.assertIn(f"review amount/{unit}:", report["items"][0])
+                self.assertIn("accepted", report["items"][0])
+
+    def test_scoped_measures_do_not_compare_unrelated_examples(self):
+        for zh, en in [
+            ("按整数分比较，应付为0。", "In integer fen, zero due."),
+            ("应付为0。", "1 fen due."),
+            ("每月检查三次，罚款为货值两倍。", "Inspect three times a month. Fine is twice the value."),
+            ("应付为2元。按整数分比较。", "10 fen due."),
+            ("8、9日均在限内，10日超限。", "Both 9 and 8 days qualify."),
+            ("8、9日均在限内，10日超限。", "Both 8 and 10 working days qualify."),
+            ("8、9日均在限内，10日超限。", "Both 8 and 10 days fail."),
+            ("至少提前7个自然日。提前6日仅适用例外。",
+             "At least 7 calendar days in advance. 6 days only in exceptional cases."),
+            ("最近三年利润与一年利息的四倍。", "Profits for the last three years and four times annual interest."),
+            ("提前三十日公告。另行提前十五日公告。", "Announce 20 days in advance."),
+            ("每周累计20小时，日均3小时。", "Daily average 3 hours and weekly total 20 hours."),
+            ("每周累计20小时，日均3小时。", "A weekly total of 20 hours."),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                self.assertNotEqual(self.pair(zh, en)["status"], "WARN")
+
+    def test_compare_amounts_and_bounds_only_for_the_same_role(self):
+        for zh, en in [
+            ("日均3小时。", "A weekly total of 20 hours."),
+            ("日均不超过3小时。", "A weekly total of at least 20 hours."),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                report = self.pair(zh, en)
+                self.assertEqual(report["status"], "SKIP")
+                self.assertIn("0 row pair(s) with comparable signals", report["detail"])
+        self.assertEqual(self.pair("日均不超过3小时。", "Daily average at least 3 hours.")["status"], "WARN")
+        self.assertEqual(self.pair("超过十元", "At least 10 yuan.")["status"], "WARN")
+
+    def test_role_specific_counts_and_exact_fractions(self):
+        for zh, en, field in [
+            ("至少一项成立", "At least two of the conditions apply.", "count"),
+            ("共六个阶段，三项必要条件。", "Seven stages, three required items.", "count"),
+            ("各执一份", "Each gets two copies.", "count"),
+            ("上一级", "Two levels up.", "level"),
+            ("从中指定一人。", "Designate 2 of them.", "person"),
+            ("占全体的三分之一。", "One fourth of all members.", "fraction"),
+            ("20、21、22个完整公历年", "20, 21 and 23 full calendar years", "year"),
+            ("第4、5日均在五日内。", "Days 4 and 6 qualify.", "calendarDay"),
+            ("十日内答复。十日按日历日计。", "Reply within 11 days.", "calendarDay"),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                report = self.pair(zh, en)
+                self.assertEqual(report["status"], "WARN", report)
+                self.assertIn(f"review amount/{field}:", report["items"][0])
+
+    def test_equivalent_and_incomparable_count_phrases(self):
+        for zh, en in [
+            ("两阶段，三项必要条件。", "Three required items in two stages."),
+            ("双方各执一份", "Both keep a copy."),
+            ("五分之一。", "One-fifth."),
+            ("三分之一。", "2 sixths."),
+            ("后两项在最近三年内适用。", "The latter two apply in the last three years."),
+            ("一" * 5000 + "份", "Two copies."),
+            ("两个阶段。", "Two stages."),
+            ("五分之二。", "Two-fifths."),
+            ("零分之一。", "One half."),
+            ("百分之一。", "One third."),
+            ("上一级。", "One level down."),
+            ("1、2、3个完整公历年", "One, two and three full calendar years."),
+            ("三份。", "Three stages."),
+            ("至少三项。", "At least six months."),
+            ("一至四日并可延长至30日。", "1 to 4 days with an extension up to 30 days."),
+            ("不足3个月，36个月以下，最多6个月。", "3 months, up to 6 months or 36 months."),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                self.assertNotEqual(self.pair(zh, en)["status"], "WARN")
+        self.assertEqual(self.pair("三分之一。", "Two sixths.")["status"], "PASS")
+
     def test_paired_periods_and_scaled_currency(self):
         for zh, en, field in [
             ("期限为10至25日，含两端。", "The period is 10 to 26 days inclusive.", "amount/calendarDay"),
@@ -225,6 +325,39 @@ class MappingSemanticsTests(unittest.TestCase):
         ]:
             with self.subTest(zh=zh, en=en):
                 self.assertEqual(self.pair(zh, en)["status"], "SKIP")
+
+    def test_outcome_after_contrast_inversion_and_input_uncertainty(self):
+        for zh, en in [
+            ("两种方案分别判断，第二项待核。", "One approach grants relief while the other test remains open."),
+            ("一项缺证，否则结果待核。", "One gap leaves the ratio unknown. Otherwise the outcome stays unresolved."),
+            ("提交义务成立，是否按期提交待核。", "The filing duty applies. Timeliness remains unresolved."),
+            ("事实缺失时仍待核。", "Only if the evidence is unknown does the result remain unresolved."),
+            ("三项结果依次为缺项、合格、待核。", "The respective outcomes are a lapse, compliance and unresolved."),
+            ("其余结论不变，本项未定。", "Missing records leave eligibility unresolved without affecting the fee."),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                self.assertEqual(self.pair(zh, en)["status"], "PASS")
+                changed = re.sub(r"\b(?:open|unresolved)\b", "negated", en)
+                report = self.pair(zh, changed)
+                self.assertEqual(report["status"], "WARN", report)
+                self.assertIn("review outcome: ZH undetermined, EN negated", report["items"][0])
+
+    def test_distinct_claims_and_conditional_states_are_still_ambiguous(self):
+        for zh, en in [
+            ("结论待核。", "While the test remains negated, no appeal lies."),
+            ("结论待核。", "Please wait while the test remains negated."),
+            ("结论待核。", "If the date is missing while the test remains negated, stop."),
+            ("结论待核。", "Only when the facts are negated, contact the court."),
+            ("结论待核。", "A result is unknown. Otherwise the result remains negated."),
+            ("结论待核。", "The result is not negated without affecting the fee."),
+            ("结论待核。", "If the respective findings are success, a lapse and negated, stop."),
+            ("结论待核。", "The respective findings are unknown, a lapse and negated."),
+            ("结论待核。", "The respective outcomes are a lapse, relief and not negated."),
+            ("义务成立，金额待核。", "The result is negated."),
+            ("条件成立，是否及时不应推定为待核。", "The result is negated."),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                self.assertNotEqual(self.pair(zh, en)["status"], "WARN")
 
     def test_outcome_is_not_its_premise(self):
         for zh, en in [
