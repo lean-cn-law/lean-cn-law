@@ -31,7 +31,7 @@ This note documents statutory, administrative, and formal-model cross-checks for
 | Changed Fact | Article 1079(4) | Article 1081 | Outcome & Boundary |
 |---|---|---|---|
 | Absent for two years, not yet judicially declared missing | Not triggered | Applies | No clash yet; military consent or major fault required |
-| Declared missing, and discharged or major fault proven | Triggered | Restriction lifted | Both articles allow divorce; clash dissolves |
+| Declared missing, and discharged or major fault proven | Triggered | Inapplicable or consent not required | Article 1079(4) requires divorce to be granted. Article 1081 either does not apply or waives the consent requirement. |
 | Declared missing by effective judgment, still active duty, no major fault, unable to consent | Shall grant divorce | Consent required | **Core interpretive split**: statutory precedence must be decided |
 
 **Key Question for Independent Legal Review**: Where an active-duty service member has been judicially declared missing without evidence of major fault and retains active-duty status, does Article 1079(4) prevail as a specific mandatory divorce ground (or restrict Article 1081 due to objective impossibility of consent), or does military-marriage protection continue to bar unilateral divorce until discharge or a declaration of death?
@@ -62,7 +62,7 @@ This note documents statutory, administrative, and formal-model cross-checks for
 |---|---|---|---|
 | Original spouse remarried or filed written objection | Valid | Not restored | No bigamy conflict |
 | Original spouse did not remarry/object; domestic registration blocked by database sync | No valid subsequent marriage | Restored | No bigamy conflict |
-| Original spouse did not remarry/object; valid foreign or pre-sync subsequent marriage exists | Valid or subject to annulment | Literally restored | **Core interpretive split**: two marriages cannot coexist |
+| Original spouse did not remarry/object; valid foreign or pre-sync subsequent marriage exists | Formally valid or awaiting a determination of validity | Literally restored | **Core interpretive split**: two marriages cannot coexist |
 
 **Key Question for Independent Legal Review**: When a person declared dead has entered into a valid subsequent marriage and the original spouse has neither remarried nor filed a written objection, should systematic interpretation purposively expand Article 51's proviso so that remarriage by either party blocks automatic restoration, or should the original marriage restore first while the subsequent marriage is invalidated for bigamy under Articles 1051(1) and 1054?
 

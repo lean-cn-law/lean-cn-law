@@ -10,7 +10,7 @@
 | [第43条](../../../CnLaw/Semantics/Social/AccessibleServices/ServiceAndExam.lean#L126) | 国家举办的列举考试与学校组织的统一考试两路并列，均须是有残疾的考生。只走学校路径须再核统一考试。 | `accommodation_iff`, `school_only`, `listed_exam` |
 | [第68条](../../../CnLaw/Semantics/Social/AccessibleServices/ServiceAndExam.lean#L169) | 有公共服务职责且未依法提供服务，应由本级政府或上级主管部门责令限期改正。应责令而尚未责令时不进入后段。 | `public_first_iff`, `order_outstanding` |
 | [第68条](../../../CnLaw/Semantics/Social/AccessibleServices/ServiceAndExam.lean#L174) | 已责令且逾期未改，针对直接责任人员处分无需另证拒不改正。 | `public_discipline_iff`, `public_overdue` |
-| [第69条](../../../CnLaw/Semantics/Social/AccessibleServices/ServiceAndExam.lean#L204) | 第43条第二款路径中，举办者或组织者未依法提供便利，应由相同层级机关批评并责令改正。处分另查实际责令、拒不改正及直接责任。 | `exam_first_iff`, `exam_discipline_iff` |
+| [第69条](../../../CnLaw/Semantics/Social/AccessibleServices/ServiceAndExam.lean#L204) | 第43条第二款路径中，举办者或组织者未依法提供便利，应由本级人民政府或上级主管部门批评并责令改正。处分另查实际责令、拒不改正及直接责任。 | `exam_first_iff`, `exam_discipline_iff` |
 | [第69条](../../../CnLaw/Semantics/Social/AccessibleServices/ServiceAndExam.lean#L216) | 逾期时拒不改正待查，其他条件均成立也不能肯定处分依据。已证拒不改正则无须再证逾期。 | `overdue_not_refusal`, `refusal_independent_of_time` |
 
 公共场所及第40条机构身份、必要设备和辅助器具、标注指引、显示屏手写板语音提示等设备是否达标分别外部核定。第39条第二款覆盖医疗健康、社会保障、金融业务、生活缴费等事项，传统服务包括现场指导、人工办理等。第41条第一款限司法机关、仲裁机构及法律援助机构的相应活动。每次按一个身份、同一事项评价。

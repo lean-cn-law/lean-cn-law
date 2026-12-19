@@ -384,7 +384,7 @@ theorem article79Paragraph2_characterization (illegalApprovalOfExpropriationOrUs
         "侵占、挪用被征收土地单位的征地补偿费用和其他有关费用，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，依法给予处分。"
      methods := [.literal]
      conclusion := "侵占、挪用被征收土地单位的征地补偿费用和其他有关费用构成犯罪时，触发依法追究刑事责任；尚不构成犯罪时，触发依法给予处分。"
-     scopeNote := "只核第80条依法追究刑事责任、依法给予处分两项触发，依次为第一、第二项结论；侵占、挪用逐项独立入参，构成犯罪未定时两项结论均保留未定，不把未定当作尚不构成犯罪。"
+     scopeNote := "只核第80条依法追究刑事责任、依法给予处分两项触发，依次为第一、第二项结论；侵占、挪用逐项独立入参，两者均排除时两项均不触发，否则构成犯罪未定时两项均未定，不把未定当作尚不构成犯罪。"
      externalFacts := ["是否侵占被征收土地单位的征地补偿费用和其他有关费用", "是否挪用被征收土地单位的征地补偿费用和其他有关费用", "侵占、挪用是否构成犯罪"] },
    fun embezzlesCompensationFees misappropriatesCompensationFees crimeConstituted =>
      ⟨((embezzlesCompensationFees.or misappropriatesCompensationFees).and crimeConstituted), ((embezzlesCompensationFees.or misappropriatesCompensationFees).and (crimeConstituted.not))⟩⟩
@@ -479,7 +479,7 @@ theorem article82_characterization (collectiveLandTransferredForNonAgriculturalC
         "自然资源主管部门、农业农村主管部门的工作人员玩忽职守、滥用职权、徇私舞弊，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，依法给予处分。"
      methods := [.literal]
      conclusion := "自然资源主管部门、农业农村主管部门的工作人员玩忽职守、滥用职权或者徇私舞弊构成犯罪时，触发依法追究刑事责任；尚不构成犯罪时，触发依法给予处分。"
-     scopeNote := "只核第84条依法追究刑事责任、依法给予处分两项触发，依次为第一、第二项结论；工作人员主体与玩忽职守、滥用职权、徇私舞弊逐项独立入参，构成犯罪未定时两项结论均保留未定，不把未定当作尚不构成犯罪。"
+     scopeNote := "只核第84条依法追究刑事责任、依法给予处分两项触发，依次为第一、第二项结论；工作人员主体与玩忽职守、滥用职权、徇私舞弊逐项独立入参，主体不符或三类行为均排除时两项均不触发，否则构成犯罪未定时两项均未定，不把未定当作尚不构成犯罪。"
      externalFacts := ["主体是否为自然资源主管部门、农业农村主管部门的工作人员", "是否玩忽职守", "是否滥用职权", "是否徇私舞弊", "玩忽职守、滥用职权、徇私舞弊是否构成犯罪"] },
    fun departmentStaff derelictionOfDuty abuseOfPower favoritismAndFraud crimeConstituted =>
      ⟨((departmentStaff.and ((derelictionOfDuty.or abuseOfPower).or favoritismAndFraud)).and crimeConstituted), ((departmentStaff.and ((derelictionOfDuty.or abuseOfPower).or favoritismAndFraud)).and (crimeConstituted.not))⟩⟩

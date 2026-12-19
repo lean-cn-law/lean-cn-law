@@ -13,7 +13,7 @@
 | 第1条 | 第1—3款分别登记技术信息、经营信息、客户信息的明列项；原文以“等信息”收尾，枚举不封闭化。 | `article1_enumeration_shapes` |
 | 第2条 | 第1款排除仅以长期稳定交易关系主张客户信息构成商业秘密；第2款要求个人信赖、离职后客户自愿选择及员工证明并存，才认定无不正当获取手段。 | `customerClaimSucceeds_iff`、`noImproperMeansByCustomerChoice_iff` |
 | 第3条 | 被诉行为发生时须同时不为普遍知悉且不容易获得；任一公开要件成立即否定非公知性，缺证保持未定。 | `notPublic_iff`、`notPublic_negated_iff` |
-| 第4条 | 第1款五类公开情形择一成立即认定公众知悉；第2款公开信息衍生新信息须独立符合第3条，不使原公开信息重新成为秘密。 | `publiclyKnown_iff`、`derivativeNotPublic_iff` |
+| 第4条 | 第1款五类情形中有一项成立，法院即可认定公众知悉。第2款中由公开信息形成的新信息须独立符合第3条，原公开信息仍属公开。 | `publiclyKnown_iff`、`derivativeNotPublic_iff` |
 | 第5条 | 第1款行为前采取且合理；第2款五类衡量因素为开放列举，不设为单独充分条件。 | `reasonableMeasuresFinding_iff`、`article5_factor_shape` |
 | 第6条 | 七类保密措施之一加“在正常情况下足以防止泄露”即应认定采取相应保密措施；保留其他合理措施兜底。 | `article6MeasureSufficient_iff` |
 | 第7条 | 商业价值须源于非公知性且具现实或潜在价值；生产经营阶段性成果须同时符合前款条件。 | `commercialValueFound_iff`、`stageResultCommercialValue_iff` |
@@ -21,25 +21,25 @@
 | 第8条 | 违反法律规定或公认商业道德获取商业秘密，构成其他不正当手段获取。 | `otherImproperAcquisition_iff` |
 | 第9条 | 直接使用、修改改进后使用、据以调整优化改进生产经营活动三类使用形态择一成立。 | `useOfTradeSecret_iff` |
 | 第10条 | 第1款法定或约定保密义务；第2款未约定时须情境因素及知道或应当知道并存。 | `declaredConfidentialityDuty_iff`、`impliedConfidentialityDuty_iff` |
-| 第11条 | 经营管理两类人员明列范围；不判断实际劳动关系、职务或接触机会。 | `employeeOrFormerQualifies_iff` |
+| 第11条 | 可认定为员工或前员工的范围包括法人、非法人组织的经营管理人员以及与其有劳动关系的其他人员。个案的劳动关系、职务和接触机会另核。 | `employeeOrFormerQualifies_iff` |
 | 第12条 | 五项获取渠道或机会因素为可考虑因素，不设为必须全部具备或任一独立充分；仅登记范围。 | `article12_factor_shape` |
 | 第13条 | 第1款无实质性区别为条件；第2款五项因素为裁量考虑，不转为必要条件。 | `substantiallyIdenticalFinding_iff` |
-| 第14条 | 反向工程须公开渠道、技术手段、拆卸测绘分析并存；合法来源抗辩为自主研发，或反向工程成立且先前无不正当获取。 | `reverseEngineeringDefined_iff`、`lawfulSourceDefense_iff`、`lawfulSourceDefense_priorImproper` |
+| 第14条 | 反向工程核对产品是否来自公开渠道、是否采用技术手段，以及是否通过拆卸、测绘、分析等取得有关技术信息。后一项作为整体核实。自主研发可独立支持抗辩，反向工程抗辩还须排除先前不正当获取。 | `reverseEngineeringDefined_iff`、`lawfulSourceDefense_iff`、`lawfulSourceDefense_priorImproper` |
 | 第15条 | 行为保全须被申请人行为与难以执行/其他损害或难以弥补损害之一并存；紧急情形四十八小时内裁定，四十八小时含端点、四十九小时越界。 | `behaviorPreservationConditions_iff`、`urgentRulingWithin48_iff`、`urgentRulingWithin48_boundary` |
-| 第16条 | 经营者以外主体侵犯商业秘密并依法主张民事责任时支持；不判断旧法第十七条具体赔偿项目。 | `nonOperatorCivilLiability_iff` |
+| 第16条 | 经营者以外的主体侵犯商业秘密，且权利人依据解释所引反不正当竞争法第十七条主张民事责任的，应予支持。具体赔偿项目另核。 | `nonOperatorCivilLiability_iff` |
 | 第17条 | 一般停止侵害持续至公众知悉；一般期限明显不合理且尚未公开时可在保护竞争优势下限制期限或范围。 | `defaultInjunctionContinues_iff`、`limitedInjunctionAvailable_iff` |
 | 第18条 | 返还载体、销毁载体或清除控制信息任一请求落入一般支持范围，保留个案例外。 | `carrierRemedySupported_iff` |
 | 第19条 | 侵权导致公开时商业价值成为可考量赔偿因素；第2款四类因素明列，不封闭化。 | `publicDisclosureValueRelevant_iff`、`article19_factor_shape` |
 | 第20条 | 第1款请求参照许可使用费为启动条件，裁量因素不设为全部前置门槛；第2款九类赔偿因素明列。 | `licenseFeeReferenceRequested_iff`、`article20_factor_shape` |
-| 第21条 | 书面申请且处于受涵盖诉讼活动时应采取必要保密措施；违反措施分别触发民事责任及相应条件下的强制措施、刑事责任。 | `litigationConfidentialityMeasures_iff`、`litigationDisclosureSanctions_spec` |
-| 第22条 | 第2款调取证据须机关保存、关联、客观不能自行收集、申请及不影响在办刑事案件五项并存；第1款证据审查标准仅作说明。 | `criminalEvidenceCollectionAllowed_iff` |
-| 第23条 | 生效刑事裁判、同一侵权行为及当事人主张三项并存时支持作为民事赔偿依据。 | `criminalJudgmentBasisSupported_iff` |
+| 第21条 | 证据或材料涉及当事人或案外人的商业秘密时，经当事人或案外人书面申请，法院应在相关诉讼活动中采取必要保密措施。民事责任须违反措施要求，且就诉讼中接触或获取的同一商业秘密有下列行为之一，即擅自披露、在诉讼外使用或在诉讼外允许他人使用。在违反措施要求的范围内，另行核对两项后果，均不以民事责任成立为前提。符合法定情形的，法院可以采取强制措施。构成犯罪的，依法追究刑事责任。 | `litigationConfidentialityMeasures_iff`、`litigationDisclosureSanctions_spec` |
+| 第22条 | 第2款要求证据由公安机关、检察机关或法院保存，关联被诉侵权行为，当事人及其诉讼代理人因客观原因不能自行收集并申请调取。可能影响正在进行的刑事诉讼时，适用例外。第1款证据审查标准仅作说明。 | `criminalEvidenceCollectionAllowed_iff` |
+| 第23条 | 当事人请求以生效刑事裁判认定的实际损失或违法所得确定同一侵犯商业秘密行为的民事赔偿数额，法院应予支持。 | `criminalJudgmentBasisSupported_iff` |
 | 第24条 | 前段责令提供账簿资料须初步证据、侵权人掌握与申请并存；后段不利推定须责令、无正当理由及拒不/不如实提供并存。 | `accountBookOrderAvailable_iff`、`adverseProfitInference_iff` |
-| 第25条 | 中止民事案件须同一刑事案件未结、请求、听取意见及以刑事结果为依据之必要性并存。 | `civilSuspensionSupported_iff` |
-| 第26条 | 独占许可人起诉直接受理；排他许可人共同起诉或权利人不起诉时自行起诉；普通许可人共同起诉或经书面授权单独起诉。 | `exclusiveLicenseeStanding_iff`、`soleLicenseeStanding_iff`、`ordinaryLicenseeStanding_iff` |
+| 第25条 | 涉及同一被诉侵犯商业秘密行为的刑事案件尚未审结，当事人请求中止民事审理，法院听取当事人意见后认为必须以该刑事案件结果为依据的，应予支持。 | `civilSuspensionSupported_iff` |
+| 第26条 | 模型先核相应许可是否有效。对侵犯商业秘密的诉讼，符合下列任一情形，法院应依法受理。独占使用许可的被许可人起诉。排他或普通使用许可的被许可人与权利人共同起诉。权利人不起诉时，排他许可的被许可人自行起诉。普通许可的被许可人经权利人书面授权单独起诉。 | `exclusiveLicenseeStanding_iff`、`soleLicenseeStanding_iff`、`ordinaryLicenseeStanding_iff` |
 | 第27条 | 一审明确部分须在辩论结束前且内容明确；二审新主张须双方同意方可一并裁判，调解与另行起诉路径另计。 | `firstInstanceHearsSpecified_iff`、`secondInstanceJointAdjudication_iff` |
 | 第28条 | 持续到法律修改后或发生在修改后，任一成立即适用修改后法律；具体修改日与行为时点外部核定。 | `appliesAmendedLaw_iff` |
-| 第29条 | 已设置第1、2款法源锚点；施行日与过渡适用写入文件头和本文档，未另设专门定理。 | 法源锚点（无公开定理） |
+| 第29条 | 本规定自2020年9月12日起施行，适用于当时正在审理的一审、二审案件。施行前已有生效裁判的案件再审时不适用。两款仅设法源锚点，未另设定理。 | 法源锚点（无公开定理） |
 | 第1、3、5、7、11、13、20条援引核对 | `currentAULClauseExists` 仅按现行2025年修订版反法条/款计数核对位置：第9条2款、第17条1款、第32条1款；所援引第9条第4款、第9条第3款、第32条第2款、第17条第4款均无对应位置，未核定条号保持未定。 | `old_reference_paragraphs_missing`、`current_reference_paragraphs_present`、`other_article_clause_unknown` |
 
 ### 合成回归对照

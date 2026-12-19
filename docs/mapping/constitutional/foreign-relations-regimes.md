@@ -7,7 +7,7 @@
 | 依据 | 核验内容 | 代表定理 |
 |---|---|---|
 | 第 45 条 | 施行时间边界：`20230701` 当日起生效，施行日前一日（`20230630`）尚未施行 | `in_force_iff`、`not_in_force_before_effective_day` |
-| 第 30 条 | 缔结或参加条约和协定须同时满足“依照宪法和法律”且“不得同宪法相抵触”；存在合宪性抵触即被阻断，未核定事实保持 `undetermined` | `treaty_conclusion_permitted_iff`、`treaty_constitutional_conflict_bars_conclusion` |
+| 第 30 条 | 缔结或参加条约和协定须同时满足“依照宪法和法律”且“不得同宪法相抵触”；不符合法定要求或与宪法抵触时均不满足。没有否定项但仍有要件未核定时为 `undetermined` | `treaty_conclusion_permitted_iff`、`treaty_constitutional_conflict_bars_conclusion` |
 | 第 31 条 | 实施和适用条约和协定不得损害国家主权、安全和社会公共利益三项明列红线；即使条约已依第 30 条合法、合宪缔结，若具体实施或适用方式损害其中任一项利益，仍被第 31 条第 2 款禁止 | `treaty_implementation_permitted_iff`、`treaty_valid_conclusion_still_barred_by_implementation_harm` |
 | 第 33 条 | 区分“主权、安全、发展利益”三类核心利益、“反制 / 限制措施”两类举措与“国务院及其部门”两类实施主体。按反隐藏冲突铁律并列建模第 1 款“违反国际法和国际关系基本准则”的严格合取读法与广义析取读法，证出仅违反其一且危害核心利益时的实质分歧；并证明第 3 款“最终决定”以第 1 款触发前提、第 2 款有权主体与依本条作出为必要条件，非国务院及其部门作出的决定不享终局效力 | `countermeasure_trigger_strict_iff`、`countermeasure_trigger_divergence`、`final_decision_iff`、`unauthorized_body_not_final` |
 | 第 35 条 | 第 1 款严格限定为联合国安理会根据《联合国宪章》第七章作出的具有约束力的制裁决议和相关措施（非第七章或无约束力决议不触发）。第 2 款区分外交部专属“发出通知并予公告”职能与国家有关部门、省/自治区/直辖市人民政府在职权范围内“采取措施予以执行”职能（设区的市及以下地方政府不在明列范围内）。第 3 款并列整体公告前提与分项判断两种读法 | `unsc_sanction_trigger_iff`、`unsc_non_chapter7_not_triggered`、`unsc_notice_exclusive_to_mfa`、`domestic_compliance_required_iff`、`extraterritorial_outside_art35p3`、`unannounced_sanction_not_established`、`domestic_duties_by_object`、`domestic_compliance_divergence` |

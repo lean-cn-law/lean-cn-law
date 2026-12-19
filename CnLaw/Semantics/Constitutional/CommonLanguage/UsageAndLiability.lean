@@ -473,6 +473,13 @@ private def concurrenceDomain (c : ConcurrenceCase) : Prop :=
     LegalModel (CnLaw.Interpretation.Candidate ConcurrenceCase) :=
   ⟨cumulativeBinding.reading, cumulativeCandidate⟩
 
+-- 两种候选共用的比较域必须同时满足全部前提。仅成立一项时不可据此比较。
+example (c : ConcurrenceCase) (h : concurrenceDomain c) :
+    c.art21SecondPersonnel = .established ∧ c.speechViolation = .established ∧
+    c.chapter2Violation = .established ∧ c.refusesUnitOrder = .established ∧
+    c.refusesDepartmentOrder = .established :=
+  ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩
+
 theorem art29_30_concurrence_disagreement :
     CnLaw.Interpretation.DisagreeOn concurrenceDomain
       lexSpecialisCandidate.holds cumulativeCandidate.holds := by

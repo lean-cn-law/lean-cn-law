@@ -20,7 +20,7 @@
 | 第29条第1款 | 理事会一般由三至七名单数成员组成；三、五、七满足，二、四、六、八不满足。理事会成员任期五年。近亲属回避的具体范围未建模。 | `councilSizeValid_iff`、`councilSize_boundary`、`councilTermYears_eq` |
 | 第29条第2款 | 理事长是农村集体经济组织的法定代表人；副理事长、理事不因本款成为法定代表人。 | `isLegalRepresentative_iff`、`legalRepresentative_boundary` |
 | 第30条第1款第（一）项 | 理事会对成员大会、成员代表大会负责，召集、主持并向其报告工作；三项中任何一项未履行即不符合本项。本条其余各项未建模。 | `councilDutyBreach_iff`、`councilDuty_boundary` |
-| 第31条 | 理事会会议须有三分之二以上成员出席；决定须经全体理事过半数同意。五人理事会出席四人、赞成三人成立；出席三人或者赞成二票不成立；人数不合规时保留未定。 | `councilQuorumRequired_le_iff`、`councilMajorityRequired_le_iff`、`councilThreshold_endpoint`、`councilMeetingPasses_iff`、`councilMeeting_boundary` |
+| 第31条 | 理事会会议须有三分之二以上成员出席；决定须经全体理事过半数同意。按模型的数据校验约定，理事会人数不合规、出席人数或赞成票数超过理事总数时先返回未定。五人理事会出席四人、赞成三人成立；出席三人时，赞成三票不成立，记录为六票则未定。 | `councilQuorumRequired_le_iff`、`councilMajorityRequired_le_iff`、`councilThreshold_endpoint`、`councilMeetingPasses_iff`、`councilMeeting_boundary` |
 | 第57条第2款 | 撤销权须自知道或者应当知道撤销事由之日起一年内行使，且自决定作出之日起不超过五年；知道后第十二个月仍可行使，第十三个月消灭；知道较晚但超过决定后五年的，仍因五年期间消灭。 | `revocationTimely_iff`、`revocation_boundary` |
 | 第61条 | 字面列举章程、成员大会决定、成员代表大会决定三类可责令改正对象；理事会决定不在字面范围，故不能直接据此责令理事会召集。 | `art61Reaches_councilDecision`、`art61Order_councilDecision`、`art61_boundary` |
 

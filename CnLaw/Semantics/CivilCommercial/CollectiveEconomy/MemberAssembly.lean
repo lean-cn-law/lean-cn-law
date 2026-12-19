@@ -943,9 +943,9 @@ theorem councilThreshold_endpoint :
 保留未定；出席或赞成票数超过成员数时视为资料不一致，保留未定。 -/
 @[legal_model] def councilMeetingPasses (size present yes : Nat) : FactStatus :=
   if councilSizeValid size then
-    if present ≤ size then
+    if present ≤ size ∧ yes ≤ size then
       if 2 * size ≤ 3 * present then
-        if yes ≤ size then .ofBool (decide (2 * yes > size)) else .undetermined
+        .ofBool (decide (2 * yes > size))
       else .negated
     else .undetermined
   else .undetermined
@@ -954,7 +954,7 @@ theorem councilThreshold_endpoint :
   ⟨{ source := art31p1
      methods := [.literal, .systematic]
      supporting := [⟨art31p2, .relatedProvision, "一人一票及全体理事过半数同意的表决门槛。"⟩]
-     conclusion := "理事会会议须有三分之二以上成员出席，决定须经全体理事过半数同意；出席不足时决定不成立。"
+     conclusion := "理事会会议须有三分之二以上成员出席，决定须经全体理事过半数同意；理事会人数合规且出席及赞成票数均未超员时，出席不足则决定不成立。"
      scopeNote := "只核出席与赞成票门槛，不判断会议召集、议事方式、回避或者章程另有更严格规定。"
      assumptions := ["理事会人数须先符合第29条三至七名单数；人数不合规时，本模型不判断决定效力，保留未定。",
                      "出席或赞成票超过理事会成员数时视为资料不一致，保留未定。"]
@@ -970,17 +970,9 @@ theorem councilMeetingPasses_iff (size present yes : Nat)
       yes ≤ size ∧ 2 * yes > size := by
   unfold councilMeetingPasses
   simp only [hsize, ite_true]
-  by_cases hp : present ≤ size
-  · simp only [hp, ite_true]
-    by_cases hq : 2 * size ≤ 3 * present
-    · simp only [hq, ite_true]
-      by_cases hy : yes ≤ size
-      · simp only [hy, ite_true]
-        rw [ofBool_eq_established_iff]
-        simp [decide_eq_true_eq]
-      · simp [hy]
-    · simp [hq]
-  · simp [hp]
+  by_cases hp : present ≤ size <;> by_cases hy : yes ≤ size <;>
+    by_cases hq : 2 * size ≤ 3 * present <;>
+    simp [hp, hy, hq, ofBool_eq_established_iff]
 
 /-- 防误报；不作为缺陷入库；待法学复核。合成边界：五人理事会出席四人、赞成
 三人成立；出席三人或者赞成二票不成立；人数不合规时保留未定。 -/

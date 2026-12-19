@@ -899,7 +899,7 @@ theorem substantiallyIdenticalFinding_iff (noDiff : FactStatus) :
      externalFacts := ["产品来源公开渠道、技术手段及拆卸测绘分析等事实。"] },
    reverseEngineeringDefined⟩
 
-/-- 反向工程定义要求公开渠道、技术手段与拆卸测绘分析并存。 -/
+/-- 反向工程同时核对公开渠道、技术手段和拆卸、测绘、分析等行为的综合认定。 -/
 theorem reverseEngineeringDefined_iff (src tech analysis : FactStatus) :
     reverseEngineeringDefined src tech analysis = .established ↔
       src = .established ∧ tech = .established ∧ analysis = .established := by
@@ -1286,32 +1286,41 @@ theorem litigationConfidentialityMeasures_iff (application activity : FactStatus
   compulsoryMeasure : FactStatus
   criminalLiability : FactStatus
 
+/-- 对同一诉讼中接触、获取的同一商业秘密逐项核实。
+违反保密措施与具体行为分别取证。后两项只在本款违反措施的范围内核对各自事由。 -/
 @[legal_model] def litigationDisclosureSanctions
-    (violatesMeasures compulsoryCondition crimeConstitutes : FactStatus) :
+    (violatesMeasures unauthorizedDisclosure outsideUse outsidePermission
+      compulsoryCondition crimeConstitutes : FactStatus) :
     LitigationDisclosureSanctions :=
-  { civilLiability := violatesMeasures
+  { civilLiability := violatesMeasures.and
+      (unauthorizedDisclosure.or (outsideUse.or outsidePermission))
     compulsoryMeasure := violatesMeasures.and compulsoryCondition
     criminalLiability := violatesMeasures.and crimeConstitutes }
 
 @[legal_model] def litigationDisclosureSanctionsModel :
-    LegalModel (FactStatus → FactStatus → FactStatus → LitigationDisclosureSanctions) :=
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus →
+      FactStatus → FactStatus → LitigationDisclosureSanctions) :=
   ⟨{ source := art21p2
      methods := [.literal, .systematic]
-     supporting := [⟨art21p1, .relatedProvision, "违反前款保密措施要求是第2款责任前提。"⟩]
-     conclusion := "违反保密措施要求的，应依法承担民事责任；构成民诉法第一百一十一条情形的可采取强制措施；构成犯罪的追究刑事责任。"
-     scopeNote := "三类法律后果分别列示；是否构成强制措施情形或犯罪由有权机关认定。"
-     externalFacts := ["违反保密措施行为、民诉法第一百一十一条情形及犯罪构成。"] },
+     supporting := [⟨art21p1, .relatedProvision, "核对前款保密措施及其要求。"⟩]
+     conclusion := "违反保密措施要求且擅自披露、在诉讼外使用或在诉讼外允许他人使用案涉商业秘密，依法承担民事责任。"
+     scopeNote := "仅核本款。另核原文所引民事诉讼法规定的强制措施事由和犯罪构成。前者仅表示法院可采取措施。"
+     externalFacts := ["对同一案涉秘密违反保密措施要求、擅自披露、诉讼外自行使用、诉讼外允许他人使用。",
+       "强制措施法定事由与犯罪构成分别由有权机关认定。"] },
    litigationDisclosureSanctions⟩
 
-/-- 违反保密措施分别触发民事责任，并在相应条件下触发强制措施或刑事责任。 -/
-theorem litigationDisclosureSanctions_spec (violates compulsory crime : FactStatus) :
-    let s := litigationDisclosureSanctions violates compulsory crime
-    s.civilLiability = violates ∧
+/-- 民事责任须同时具备违反措施与至少一项列明行为。强制措施事由和犯罪构成分别核定。 -/
+theorem litigationDisclosureSanctions_spec
+    (violates disclosure useOutside permitOutside compulsory crime : FactStatus) :
+    let s := litigationDisclosureSanctions violates disclosure useOutside permitOutside compulsory crime
+    (s.civilLiability = .established ↔
+      violates = .established ∧
+        (disclosure = .established ∨ useOutside = .established ∨ permitOutside = .established)) ∧
     (s.compulsoryMeasure = .established ↔
       violates = .established ∧ compulsory = .established) ∧
     (s.criminalLiability = .established ↔
       violates = .established ∧ crime = .established) := by
-  simp [litigationDisclosureSanctions, FactStatus.and_eq_established_iff]
+  simp [litigationDisclosureSanctions, FactStatus.and_eq_established_iff, fs_or_established_iff]
 
 @[legal_model] def criminalEvidenceCollectionAllowed
     (heldByAuthorities relatedToInfringement objectiveInability applicationMade
