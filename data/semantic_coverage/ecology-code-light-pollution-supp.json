@@ -1,0 +1,50 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "668",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollutionSupp.unifiedSupervision_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "668",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollutionSupp.departmentSupervision_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1210",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollutionSupp.art1210EnforcementDepartments_cover"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1210",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollutionSupp.art1210_agencyAuthority_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1210",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollutionSupp.art1210_publicSecurityTraffic_explicit"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1210",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollutionSupp.art1210_penalty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1210",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollutionSupp.art1210_fineRange_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1210",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LightPollutionSupp.art1210_fineRange_edges"
+  }
+]
