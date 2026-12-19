@@ -1,0 +1,200 @@
+[
+  {
+    "law_id": "cn_04_026",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article76Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article76Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article76Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article76Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article76Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article76Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article77Refusal_established"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article77Refusal_gates"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article77Refusal_characterization"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article77IllegalDocuments_established"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article77IllegalDocuments_gates"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article77IllegalDocuments_characterization"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article78_established"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article78_gates"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article78_characterization"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article79Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article79Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article79Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article79Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article79Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article79Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article80_established"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article80_gates"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article80_characterization"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article81_established"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article81_gates"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article81_characterization"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article82_established"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article82_gates"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article82_characterization"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article83_established"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article83_gates"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.AdministrativePenalty.LiabilityTriggers.article83_characterization"
+  }
+]
