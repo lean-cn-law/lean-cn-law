@@ -141,11 +141,11 @@ def _index(x, size):
     return type(x) is int and 1 <= x <= size
 
 
-def _checked(source, view, answer):
+def _checked(source, view, answer, *, collected=False):
     if not isinstance(answer, dict) or set(answer) != {"claims", "gaps"}:
         raise ValueError("expected claims and gaps")
     rows, gaps = answer["claims"], answer["gaps"]
-    if not isinstance(rows, list) or not isinstance(gaps, list) or not all(map(valid_text, gaps)):
+    if not isinstance(rows, list) or not isinstance(gaps, list):
         raise ValueError("malformed extract")
     docs = source["documents"][view]
     checked = {}
@@ -165,7 +165,15 @@ def _checked(source, view, answer):
         checked[i] = (f"{doc['path']}:{line}", identity, unit, value)
     rejected.extend(f"no grounded claims in {doc['path']}" for i, doc in enumerate(docs, 1)
                     if i not in covered)
-    return checked, rejected + [f"{view} gap: {g}" for g in gaps]
+    for gap in gaps:
+        if collected:
+            if (not isinstance(gap, list) or len(gap) != 2 or not _index(gap[0], len(docs))
+                    or not valid_text(gap[1])):
+                raise ValueError("invalid gap source or description")
+            rejected.append(f"{view} gap: {docs[gap[0] - 1]['path']}: {gap[1]}")
+        elif not valid_text(gap):
+            raise ValueError("malformed extract gap")
+    return checked, rejected
 
 
 def _inspect(source, answers):
@@ -174,7 +182,7 @@ def _inspect(source, answers):
     checked = {}
     pending = [f"missing: {name}" for name in source["missing"]]
     for view in VIEWS:
-        checked[view], issues = _checked(source, view, answers[view])
+        checked[view], issues = _checked(source, view, answers[view], collected=True)
         pending.extend(issues)
         if not checked[view]:
             pending.append(f"no grounded {view} claims")
@@ -189,7 +197,7 @@ def collect(source, view, role, ask):
         single = {"documents": {view: [source["documents"][view][index - 1]]}}
         _checked(single, view, answer)
         claims.extend([[index, *row[1:]] for row in answer["claims"]])
-        gaps.extend(answer["gaps"])
+        gaps.extend([index, message] for message in answer["gaps"])
     return {"claims": claims, "gaps": gaps}
 
 

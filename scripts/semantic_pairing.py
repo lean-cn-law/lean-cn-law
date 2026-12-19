@@ -92,11 +92,12 @@ def pair_claims(source, left, right, kind, question, evidence, cases):
     a, b = left[-2:], right[-2:]
     result = compare(*a, *b)
     pair = dict(left=left, right=right, kind=kind, question=question, **result)
+    compatible = all(value_family(*x) == _FORMS[kind] for x in (a, b))
     pair["related_cases"] = [c["index"] for c in cases
-                             if _shares_citations(source, pair, evidence["answers"], c,
+                             if compatible and _shares_citations(source, pair, evidence["answers"], c,
                                                 evidence["challenge"]["cases"][c["index"] - 1])]
     why = None
-    if any(value_family(*x) != _FORMS[kind] for x in (a, b)):
+    if not compatible:
         why = "Incompatible answer forms for this question."
     elif result["status"] == "different":
         if kind in ("scope", "evidence"):

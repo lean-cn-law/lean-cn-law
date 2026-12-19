@@ -140,3 +140,30 @@ class PairTests(unittest.TestCase):
     def test_local_references_cannot_borrow_a_different_file(self):
         with self.assertRaisesRegex(ValueError, "invalid file"):
             cross.collect(self.src, "zh", "author", lambda r: self.answers["zh"])
+
+    def test_only_well_typed_interval_pairs_can_link_to_membership(self):
+        self.challenge["cases"] = [
+            dict(kind="membership", question="at least?", facts="one", basis="hypothesis",
+                 probe=["day", "4"],
+                 left=["zh", 2, 1, "second", [["day", ">=4"]]],
+                 right=["en", 1, 1, "other", [["day", ">=5"]]])]
+        for a, b in (("4", "5"), (">=4", "5"), ("4", ">=5")):
+            item = self.pair("interval", a, b)
+            self.assertEqual(item["status"], "unknown")
+            self.assertIn("projection", item)
+            self.assertEqual(item["related_cases"], [])
+        self.assertEqual(self.pair("interval", ">=4", ">=5")["related_cases"], [1])
+
+    def test_same_gap_in_distinct_files_has_distinct_evidence(self):
+        for index, name in enumerate(("first.md", "second.md"), 1):
+            def ask(req):
+                doc, = req["data"]
+                return {"claims": [], "gaps": ["x" * 2000] if doc["path"].endswith(name) else []}
+            self.answers["zh"] = cross.collect(self.src, "zh", "author", ask)
+            self.assertEqual(self.answers["zh"]["gaps"], [[index, "x" * 2000]])
+            pending = cross._inspect(self.src, self.answers)[1]
+            self.assertIn(f"zh gap: docs/mapping/{name}: " + "x" * 2000, pending)
+        for bad in ([0, "missing"], [True, "missing"], [3, "missing"], [1, ""], "missing"):
+            self.answers["zh"]["gaps"] = [bad]
+            with self.assertRaises(ValueError):
+                cross._inspect(self.src, self.answers)
