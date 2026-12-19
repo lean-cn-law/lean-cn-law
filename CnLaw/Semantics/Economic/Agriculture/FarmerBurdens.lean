@@ -602,6 +602,32 @@ theorem art73_lawful_iff (a : CollectiveActor) (p : CollectivePurpose)
   | none => cases cap <;> cases forced <;> decide
   | some b => cases b <;> cases cap <;> cases forced <;> decide
 
+/-- 第 73 条第 2 款：筹资额与筹劳量各自不超过对应上限，当且仅当双项检查通过。 -/
+theorem art73_within_cap_iff (fundFen fundCapFen laborUnits laborCapUnits : Nat) :
+    art73WithinCap fundFen fundCapFen laborUnits laborCapUnits = true ↔
+      fundFen ≤ fundCapFen ∧ laborUnits ≤ laborCapUnits := by
+  simp only [art73WithinCap, Bool.and_eq_true, decide_eq_true_eq]
+
+/-- 第 73 条：将实际票数与双项上限检查结果代入合法性判断，直接以原始数值刻画成立条件。 -/
+theorem art73_lawful_with_caps_iff (a : CollectiveActor) (p : CollectivePurpose)
+    (favor total fundFen fundCapFen laborUnits laborCapUnits : Nat) (forced : FactStatus) :
+    art73LawfulFundAndLabor (some a) (some p) (art73MajorityVote favor total)
+      (FactStatus.ofBool (art73WithinCap fundFen fundCapFen laborUnits laborCapUnits))
+      forced = .established ↔
+      (a = .ruralCollectiveOrg ∨ a = .villagersCommittee) ∧
+      (p = .productionDevelopment ∨ p = .publicWelfare) ∧
+      (total > 0 ∧ favor ≤ total ∧ 2 * favor > total) ∧
+      (fundFen ≤ fundCapFen ∧ laborUnits ≤ laborCapUnits) ∧ forced = .negated := by
+  have ofBool_iff (b : Bool) : FactStatus.ofBool b = .established ↔ b = true := by
+    cases b <;> decide
+  rw [art73_lawful_iff, art73_majority_iff, ofBool_iff, art73_within_cap_iff]
+
+-- 两项均低于上限。若误要求双项恰等，合法性判断会从成立变为否定。
+example :
+    art73LawfulFundAndLabor (some .villagersCommittee) (some .publicWelfare)
+      (art73MajorityVote 6 10) (FactStatus.ofBool (art73WithinCap 99 100 1 2))
+      .negated = .established := by decide
+
 /-- 第 95 条乡（镇）人民政府退还资金的充要条件。 -/
 theorem art95_refund_iff (s : Option ProtectedSubject) (forced : FactStatus) (amt out : Nat) :
     art95TownshipRefundFen s forced amt = some out ↔
@@ -851,5 +877,20 @@ example : art74Violation (some .farmer) none .established = .undetermined ∧
   ⟨fun
     | .villagersCommittee => some (.organizationType CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType)
     | .ruralCollectiveOrg | .otherActor => none⟩
+
+-- 核对本专题各引文的条、款定位，防止同条不同款或相邻条文错配。
+example :
+    [art67p1Text, art67p2Text, art67p3Text, art73p1Text, art73p2Text, art74Text,
+      art93Text, art95Text, art96Text, art98Text].map
+        (fun t => (t.provision.article, t.provision.paragraph)) =
+    [(67, "1"), (67, "2"), (67, "3"), (73, "1"), (73, "2"), (74, "1"),
+      (93, "1"), (95, "1"), (96, "1"), (98, "1")] := by rfl
+
+-- 表决结果或主体缺失时保留待核状态。
+example : optBoolStatus none = .undetermined ∧
+    isFarmerScope none = .undetermined ∧ isFarmerOrOrgScope none = .undetermined := by decide
+
+example : art73ActorsRefs.referent .villagersCommittee =
+    some (.organizationType CnLaw.Semantics.Constitution.LocalOrgans.villageCommitteeType) := by rfl
 
 end CnLaw.Semantics.Economic.Agriculture.FarmerBurdens

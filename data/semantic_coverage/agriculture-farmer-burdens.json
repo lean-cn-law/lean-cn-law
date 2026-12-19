@@ -49,6 +49,18 @@
   },
   {
     "law_id": "cn_05_015",
+    "article": "73",
+    "module": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens",
+    "theorem": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens.art73_within_cap_iff"
+  },
+  {
+    "law_id": "cn_05_015",
+    "article": "73",
+    "module": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens",
+    "theorem": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens.art73_lawful_with_caps_iff"
+  },
+  {
+    "law_id": "cn_05_015",
     "article": "74",
     "module": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens",
     "theorem": "CnLaw.Semantics.Economic.Agriculture.FarmerBurdens.art74_violation_iff"
