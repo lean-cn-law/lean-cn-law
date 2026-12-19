@@ -1,0 +1,380 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.elimination_stop_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.elimination_stop_producer_enforced"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.elimination_stop_all_stopped_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.elimination_stop_all_inapplicable_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.elimination_stop_producer_unknown"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.elimination_transfer_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.elimination_transfer_not_transferred_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.elimination_transfer_not_eliminated_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.elimination_transfer_unknown"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "153",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.national_standard_ultra_vires_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "153",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.national_standard_by_ecology_dept_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "153",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.local_unlawful_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "153",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.local_scope_authorized_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "153",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.local_unprescribed_provincial_authorized"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "153",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.local_prescribed_not_stricter_unlawful"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "153",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.local_non_provincial_unlawful"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "153",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.local_not_made_no_breach"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "153",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.local_filing_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "153",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.local_filing_breach_even_if_unauthorized"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "153",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.local_filing_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "153",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.local_made_unknown_filing"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "154",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.standard_basis_cumulative_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "154",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.standard_basis_cumulative_missing_technical"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "154",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.standard_basis_cumulative_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "154",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.standard_basis_balancing_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "154",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.standard_basis_balancing_quality_missing"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "154",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.standard_basis_balancing_reasoned_technical_gap"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "154",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.standard_basis_candidates_disagree"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "155",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.indicator_prerequisites_negated_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "155",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.indicator_issuance_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "155",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.indicator_missing_consultation_breach"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "155",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.indicator_not_issued_no_breach"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "155",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.indicator_approved_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "155",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.indicator_unknown_procedure"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "155",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.provincial_total_reduced_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "155",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.provincial_decomposition_missing"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "155",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.provincial_reduction_missing"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "155",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.provincial_control_satisfies_reduction_branch"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "155",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.provincial_no_issued_indicators_no_breach"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "155",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.provincial_unknown_decomposition"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "155",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.total_control_measures_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "155",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.total_control_measures_not_adopted_no_breach"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "155",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.total_control_measures_correct_actor_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "156",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.other_pollutant_control_authorized_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "156",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.other_pollutant_control_exercise_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "156",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.other_pollutant_control_not_exercised"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "156",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.other_pollutant_control_national_key_excluded"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "156",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.other_pollutant_control_basis_missing"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "156",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.other_pollutant_control_condition_met"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "156",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.other_pollutant_control_unknown"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "158",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.suspension_region_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "158",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.suspension_approved_eia_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "158",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.suspension_approval_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "158",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.suspension_total_control_trigger"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "158",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.suspension_quality_trigger"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "158",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.suspension_approval_breach_from_total_control"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "158",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.suspension_approval_breach_from_form"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "158",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.suspension_wrong_authority_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "158",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.suspension_no_trigger_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "158",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.suspension_outside_region_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "158",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.suspension_no_added_total_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "158",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.suspension_not_approved_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "158",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvStandardsLinkage.suspension_unknown"
+  }
+]
