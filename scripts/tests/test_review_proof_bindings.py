@@ -279,15 +279,21 @@ class IntegrationTests(unittest.TestCase):
                 for p in self.root.rglob("*") if p.is_file()}
 
     def test_workbench_original_packets_and_archive_bytes_are_unchanged(self):
-        try:
-            import build_cross_review
-        except ModuleNotFoundError as error:
-            if error.name != "build_cross_review":
-                raise
-            self.skipTest("optional #1853 workbench is not installed; absence is tested separately")
+        build_cross_review, original = self.workbench_fixture(archive=True)
+        replay = build_cross_review.collect_batches(self.root, original)
+        self.assertEqual([b["id"] for b in replay["batches"]], ["demo-labor"])
+        self.assertEqual(replay["stale"], [])
+
+        # A ledger correction can change evidence without changing the question ID.
+        # Compare the live packets before attaching proofs, independently of the adapter.
         data = review.collect()
+        current = {packet["id"]: packet for packet in exchange.packets(data)}
+        archived = replay["batches"][0]["questions"]
+        self.assertTrue(all(packet["id"] in current for packet in archived))
+        unchanged = all(current[packet["id"]] == packet for packet in archived)
         built = build_cross_review.collect_batches(review.ROOT, data)
-        self.assertIn("demo-labor", [b["id"] for b in built["batches"]])
+        self.assertEqual("demo-labor" in [b["id"] for b in built["batches"]], unchanged)
+        self.assertEqual("demo-labor" in built["stale"], not unchanged)
         archive = review.ROOT / "docs/review/cross-review/demo-labor"
         before = {p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in archive.iterdir() if p.is_file()}
         with patch.object(build_cross_review, "render_outputs", wraps=build_cross_review.render_outputs) as render:

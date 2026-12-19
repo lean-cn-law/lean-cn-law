@@ -880,7 +880,24 @@ def _deep_semantics_topic_group(
     return f"topic_{tcls}", arts, tcls, False
 
 
-def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
+def _scoped_deep_target(
+    entries: list[dict[str, Any]], law: str, articles: list[int], topic: str, rel: str,
+) -> str:
+    """Require a unique full scope. Module hints also need compatible topics."""
+    candidates = [
+        e["id"] for e in entries
+        if e["law"] == law and e["articles"] == articles and e["primary_id"] != "98879a7ec5f6"
+        and (rel in e["lean_files"] or _topics_compatible_for_merge(
+            e["source_channels"][0], e["topic_class"], "deep_semantics_exposed", topic,
+            e.get("_raw_kind", ""), topic,
+        ))
+    ]
+    return candidates[0] if len(candidates) == 1 else ""
+
+
+def scan_deep_semantics_conflicts(
+    root: Path = ROOT, *, entries: list[dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
     """Deterministically scan CnLaw/Semantics/**/*.lean for exposed statutory conflict theorems.
 
     Enforces the No-Hiding Rule: statutory conflicts, inversions, deadlocks, priority cycles,
@@ -891,6 +908,12 @@ def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
     sem_root = root / "CnLaw" / "Semantics"
     if not sem_root.is_dir():
         return []
+
+    # Freeze exact ownership before any deep source can expand another record.
+    owners: dict[str, set[str]] = {}
+    for entry in entries or []:
+        for name in _specific_theorems(entry["lean_theorems"]):
+            owners.setdefault(name, set()).add(entry["id"])
 
     findings: list[dict[str, Any]] = []
     for path in sorted(sem_root.rglob("*.lean")):
@@ -909,7 +932,8 @@ def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
         if qm:
             hdr_quote = qm.group(1).strip()
 
-        grouped: dict[str, dict[str, Any]] = {}
+        declarations = []
+        anchors: dict[tuple[str, tuple[int, ...], str], set[str]] = {}
         for full_name, short_name, doc, section_doc in _extract_theorem_blocks(source):
             if _SEM_SAFE_NAME_RE.search(short_name):
                 continue
@@ -926,40 +950,60 @@ def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
                 continue
 
             gkey, arts, tcls, explicit = _deep_semantics_topic_group(short_name, doc, section_doc)
+            # Keep the historical group key, but a module heading is not local evidence.
+            if explicit and section_doc and section_doc == hdr.strip():
+                explicit = _deep_semantics_topic_group(short_name, doc)[3]
             if not arts:
                 arts = hdr_arts
-                explicit = 0 < len(hdr_arts) <= 3
+                explicit = False
             law_for_thm = hdr_law
             if not law_for_thm:
                 law_for_thm, _ = parse_primary_law_and_articles(doc)
             if not law_for_thm:
                 law_for_thm = path.stem
 
-            grp = grouped.setdefault(
-                gkey,
-                {
-                    "law": law_for_thm,
-                    "department": dept,
-                    "articles": set(),
-                    "articles_explicit": explicit,
-                    "topic_class": tcls,
-                    "lean_file": rel,
-                    "theorems": [],
-                    "docs": [],
-                    "quote": hdr_quote,
-                },
-            )
-            grp["articles"].update(arts)
-            grp["articles_explicit"] = grp["articles_explicit"] or explicit
-            if full_name not in grp["theorems"]:
-                grp["theorems"].append(full_name)
-            if doc:
-                cleaned_doc = _clean_doc_text(doc)
-                if cleaned_doc and cleaned_doc not in grp["docs"]:
-                    grp["docs"].append(cleaned_doc)
+            scope = (law_for_thm, tuple(arts), tcls)
+            if explicit and full_name in owners:
+                anchors.setdefault(scope, set()).update(owners[full_name])
+            declarations.append((full_name, doc, gkey, arts, explicit, scope))
 
-        for gkey in sorted(grouped):
-            grp = grouped[gkey]
+        grouped: dict[tuple[str, str], dict[str, Any]] = {}
+        for full_name, doc, gkey, arts, explicit, scope in declarations:
+            law_for_thm, _, tcls = scope
+            targets = owners.get(full_name)
+            if not targets and (explicit or 0 < len(arts) <= 3):
+                # Only local citations can inherit a uniquely anchored article/topic pair.
+                anchored = anchors.get(scope) if explicit else None
+                if anchored:
+                    targets = anchored if len(anchored) == 1 else None
+                else:
+                    targets = {_scoped_deep_target(entries or [], law_for_thm, arts, tcls, rel if explicit else "")}
+            for target in targets or [""]:
+                grp = grouped.setdefault(
+                    (gkey, target),
+                    {
+                        "law": law_for_thm,
+                        "department": dept,
+                        "articles": set(),
+                        "articles_explicit": explicit,
+                        "topic_class": tcls,
+                        "lean_file": rel,
+                        "theorems": [],
+                        "docs": [],
+                        "quote": hdr_quote,
+                    },
+                )
+                grp["articles"].update(arts)
+                if full_name not in grp["theorems"]:
+                    grp["theorems"].append(full_name)
+                if doc:
+                    cleaned_doc = _clean_doc_text(doc)
+                    if cleaned_doc and cleaned_doc not in grp["docs"]:
+                        grp["docs"].append(cleaned_doc)
+
+        # Preserve unsplit source IDs. Each split needs its own source for accounting.
+        counts = Counter(key for key, _ in grouped)
+        for (gkey, target), grp in sorted(grouped.items()):
             arts_sorted = sorted(grp["articles"])
             law = grp["law"]
             art_label = _format_articles_zh(arts_sorted)
@@ -970,6 +1014,8 @@ def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
             if len(title_zh) > 88:
                 title_zh = title_zh[:85].rstrip("，、：；") + "…"
             uid_src = f"deep_semantics_exposed|{rel}|{gkey}"
+            if target and counts[gkey] > 1:
+                uid_src += f"|{target}"
             uid = hashlib.sha256(uid_src.encode("utf-8")).hexdigest()[:12]
             findings.append(
                 {
@@ -994,6 +1040,7 @@ def scan_deep_semantics_conflicts(root: Path = ROOT) -> list[dict[str, Any]]:
                     "review_bucket": "candidate_to_review",
                     "taxonomy": None,
                     "_articles_explicit": grp["articles_explicit"],
+                    "_target": target,
                 }
             )
 
@@ -1693,41 +1740,15 @@ def build_ledger(root: Path = ROOT, *, include_source_proofs: bool = False) -> d
     # ------------------------------------------------------------------
     # Channel 5: Deep-Semantics Exposed Conflicts Scanner (CnLaw/Semantics/**/*.lean)
     # ------------------------------------------------------------------
-    deep_exposed = scan_deep_semantics_conflicts(root)
+    by_id = {e["id"]: e for e in entries}
+    deep_exposed = scan_deep_semantics_conflicts(root, entries=entries)
     channel_raw_counts["deep_semantics_exposed"] = len(deep_exposed)
     deep_exposed_new_unique = 0
     for inc in deep_exposed:
-        inc_spec = _specific_theorems(inc["lean_theorems"])
-        matched = None
-        for existing in entries:
-            # Never collapse two distinct deep_semantics_exposed groups from the same file into each other
-            if existing["source_channels"] == ["deep_semantics_exposed"]:
-                continue
-            if existing["law"] != inc["law"]:
-                continue
-            if inc_spec and (inc_spec & _specific_theorems(existing["lean_theorems"])):
-                matched = existing
-                break
-            # Same lean_file + overlapping article (e.g. Company/Basic.lean, LaborContract/Basic.lean, IncomeTax.lean)
-            if (
-                inc["lean_file"] in existing["lean_files"]
-                and (set(inc["articles"]) & set(existing["articles"]))
-            ):
-                matched = existing
-                break
-            # Same (law, article) + compatible topic class (only when articles are explicitly scoped, not a broad module header)
-            if inc.get("_articles_explicit", True) and (set(inc["articles"]) & set(existing["articles"])) and _topics_compatible_for_merge(
-                existing["source_channels"][0],
-                existing["topic_class"],
-                "deep_semantics_exposed",
-                inc["topic_class"],
-                existing.get("_raw_kind", ""),
-                inc["raw_kind"],
-            ):
-                if existing["source_ids"] and existing["source_ids"][0]["id"] == "98879a7ec5f6":
-                    continue
-                matched = existing
-                break
+        matched = by_id.get(inc["_target"])
+        if matched is not None:
+            # A known proof does not transfer the module's other citations to its owner.
+            inc["articles"] = matched["articles"]
         add_source(inc, matched)
         if matched is None:
             deep_exposed_new_unique += 1

@@ -7,6 +7,7 @@ import contextlib
 import io
 import json
 import pathlib
+import random
 import sys
 import tempfile
 import unittest
@@ -230,6 +231,73 @@ end Two
         cls.ledger = bdl.build_ledger(ROOT)
         cls.summary = cls.ledger["summary"]
         cls.items = cls.ledger["items"]
+
+    def test_fault_order_preserves_proof_ownership(self) -> None:
+        source = ROOT / "results/faults.json"
+        read = pathlib.Path.read_text
+        rows = json.loads(read(source, encoding="utf-8"))
+        shuffled = rows.copy()
+        random.Random(2639).shuffle(shuffled)
+
+        def proofs(items):
+            return {e["primary_id"]: (e["review_bucket"], set(e["lean_theorems"])) for e in items}
+
+        baseline = proofs(self.items)
+        self.assertEqual(len(baseline), len(self.items))
+        for key in ("abea91320860", "54190c21107c", "c470c48875c6", "98879a7ec5f6", "a74b04053355"):
+            self.assertIn(key, baseline)
+        for label, order in (("reversed", rows[::-1]), ("shuffled", shuffled)):
+            def reordered(path, *args, **kwargs):
+                return json.dumps(order) if path == source else read(path, *args, **kwargs)
+
+            with self.subTest(order=label), patch.object(pathlib.Path, "read_text", reordered):
+                actual = proofs(bdl.build_ledger(ROOT)["items"])
+                self.assertEqual(actual.keys(), baseline.keys())
+                self.assertEqual([key for key in baseline if actual[key] != baseline[key]], [])
+
+        prefix = "CnLaw.Semantics.LaborContract."
+        renewal = prefix + "art14_interpretation_divergence"
+        bucket, severance = baseline["abea91320860"]
+        self.assertEqual(bucket, "confirmed")
+        self.assertNotIn(renewal, severance)
+        self.assertEqual(severance, {prefix + name for name in (
+            "severance_non_monotone_cliff", "severance_cliff_concrete_20y", "severance_patched_monotone_wage",
+        )})
+        self.assertEqual(baseline["54190c21107c"], ("candidate_to_review", {renewal}))
+
+        self.assertIn(prefix + "probation_wage_hierarchy_downgrade_max", baseline["bdf96e4f49b5"][1])
+        self.assertIn("CnLaw.Semantics.CompanyLaw.art52_art66_concrete_deadlock", baseline["98879a7ec5f6"][1])
+        self.assertIn("CnLaw.Semantics.CommercialBankFines.ceiling_drop_iff", baseline["8674cd574d94"][1])
+        succession = "CnLaw.Semantics.Succession.art1121_three_person_heir_scope_divergence"
+        self.assertIn(succession, baseline["64564114a634"][1])
+        self.assertNotIn(succession, baseline["a74b04053355"][1])
+
+    def test_shared_and_unscoped_proofs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            rel = "CnLaw/Semantics/Economic/Demo.lean"
+            module = root / rel
+            module.parent.mkdir(parents=True)
+            module.write_text(
+                "/-! 《示例法》第1条、第2条 -/\nnamespace Demo\n"
+                "theorem shared_penalty_inversion : True := True.intro\n"
+                "theorem unrelated_penalty_inversion : True := True.intro\nend Demo\n", encoding="utf-8",
+            )
+            rows = [{"id": key, "citation_zh": f"《示例法》第{article}条", "lean_file": rel,
+                     "lean_decl": "Demo.shared_penalty_inversion"} for key, article in (("first", 1), ("second", 2))]
+            (root / "results").mkdir()
+            (root / "results/faults.json").write_text(json.dumps(rows), encoding="utf-8")
+            items = bdl.build_ledger(root)["items"]
+            by_id = {e["primary_id"]: e for e in items}
+            for key, article in (("first", 1), ("second", 2)):
+                self.assertEqual(by_id[key]["lean_theorems"], ["Demo.shared_penalty_inversion"])
+                self.assertEqual(by_id[key]["articles"], [article])
+                self.assertIn("deep_semantics_exposed", by_id[key]["source_channels"])
+            pending = [e for e in items if "Demo.unrelated_penalty_inversion" in e["lean_theorems"]]
+            self.assertEqual(len(pending), 1)
+            self.assertEqual(pending[0]["source_channels"], ["deep_semantics_exposed"])
+            self.assertEqual(pending[0]["lean_theorems"], ["Demo.unrelated_penalty_inversion"])
+            self.assertEqual(pending[0]["review_bucket"], "candidate_to_review")
 
     def test_determinism_and_committed_file_sync(self) -> None:
         rendered_1 = bdl.render_ledger_json(ROOT)
