@@ -40,7 +40,7 @@ _UNITS = {
     "monthsOfPay": rf"(?:个?月|(?:extra |additional )?months?)(?:{_PAY})",
     "workingDay": r"个?工作日|(?:working|business) days?\b",
     "calendarDay": r"个?自然日|[日天]|(?:calendar )?days?\b",
-    "calendarMonth": r"个?(?:公历|自然)月|个月|(?:calendar )?months?\b",
+    "calendarMonth": r"个?(?:公历|自然)月|个月|(?:full )?(?:calendar )?months?\b",
     "year": r"年|(?:consecutive )?(?:calendar |budget )?years?\b",
     "hour": r"小时|hours?\b",
     "minute": r"分钟|minutes?\b",
@@ -60,7 +60,7 @@ _NUMBER = rf"(?:\d{{1,3}}(?:,\d{{3}})+(?:\.\d+)?|\d+\.\d+(?:万亿|亿|万)|{CN_
 _START = r"(?<![A-Za-z_0-9./负−–—+第一二三四五六七八九十百千万亿两零〇-])(?<!\d,)(?<!分之)"
 _MEASURE = re.compile(
     _START + rf"(?P<prefix>百分之|\b(?:CNY|RMB)\s*)?(?P<number>{_NUMBER})(?:\s*|[-‑])"
-    + "(?:" + "|".join(f"(?P<{k}>{v})" for k, v in _UNITS.items()) + r"|(?P<money>(?(prefix)(?![\w,./+–—-])|(?!))))",
+    + "(?:" + "|".join(f"(?P<{k}>{v})" for k, v in _UNITS.items()) + r"|(?P<money>(?(prefix)(?:(?=的)|(?![\w,./+–—-]))|(?!))))",
     re.I,
 )
 _CLOCK = re.compile(r"(?<![\d:])([01]?\d|2[0-3]):([0-5]\d)(?![\d:])(?:\s*([ap])m\b)?", re.I)
@@ -111,7 +111,7 @@ _ACTIONS = {
 }
 _SUBJECTS = {
     "individual": r"个人|自然人|\bindividuals?\b",
-    "organization": r"(?<!用人)(?<!同一)单位|机构|\b(?:corporate|institutions?|organi[sz]ations?|units?)\b",
+    "organization": r"(?<!用人)(?<!同一)单位|机构|\b(?:corporate|entit(?:y|ies)|institutions?|organi[sz]ations?|units?)\b",
     "responsible-person": r"责任人员|责任人|\b(?:responsible|liable) (?:persons?|individuals?|personnel)\b",
     "applicant": r"(?<!被)申请人|\bapplicants?\b",
     "respondent": r"被申请人|\brespondents?\b",
@@ -299,6 +299,7 @@ def _fragments(text: str):
             left = text[start:sep.start()]
             if (not _MEASURE.search(left) and not _CLOCK.search(left)
                     and re.search(r"\b(?:review|verify|examine|check|accept|process)\s*$|\breport\b[^0-9]{0,30}$"
+                                  r"|\bfine (?:on|for) (?:[a-z]+ ){0,4}(?:managers|supervisors|officers)\s*$"
                                   r"|\b(?:written|oral) (?:report|statement|notice)\b", left, re.I)):
                 continue
         yield text[start:sep.start()].strip()
@@ -353,6 +354,76 @@ def _scoped_form(unit: str, tag: str, part: str, match: re.Match, value, bound="
     # use the same construction. Keep the event noun outside the match.
     if role and (tag != "cumulative" or role.property != "quantity"):
         yield Quantity(Role(unit, role.property, (*role.scope, tag)), value, bound)
+
+
+# Names on the threshold, not just a generic count of people.
+_POPULATIONS = {
+    "registered": (r"注册用户", r"registered users?"),
+    "monthly-active": (r"月活跃用户", r"monthly active users?"),
+    "daily-active": (r"日活跃用户", r"daily active users?"),
+}
+_MINIMUM = {
+    key: re.compile(rf"(?:{zh}(?:数|人数)?\s*({_NUMBER})\s*以上"
+                    rf"|\bat least\s+({_NUMBER})\s+{en}\b)", re.I)
+    for key, (zh, en) in _POPULATIONS.items()
+}
+_MINIMUM["natural-person"] = re.compile(
+    _START + rf"({_NUMBER})\s*(?:名自然人|人)以上(?:的)?个人信息"
+    + rf"|{_START}({_NUMBER})\s+or more natural persons?\b", re.I,
+)
+
+
+def _minimum_counts(text, scopes):
+    for key, pattern in _MINIMUM.items():
+        for match in pattern.finditer(text):
+            value = _integer(match[1] or match[2])
+            if value is not None:
+                yield Quantity(Role("person", key, ("minimum", *scopes)), value, ">=")
+
+
+# Distinguish the cardinality of a conjunction from a count of the
+# unresolved or negated members. Require an overt universal and predicate.
+_ALL_MEMBERS = {
+    "confirmed": r"(?:全部|均)(?:已)?确认|(?:are )?confirmed\b",
+    "negated": r"(?:均|全部)(?:被)?否定|(?:are )?negated\b",
+}
+_MEMBER_COUNT = re.compile(
+    _START + rf"(?:({_NUMBER})\s*(?:项|类|种)(?=全部|均)"
+    r"|\ball\s+(\d{1,8})\s+(?:(?:listed )?(?:items|conditions|categories|examples|facts)\s+)?)"
+    + "(?:" + "|".join(f"(?P<{k}>{v})" for k, v in _ALL_MEMBERS.items()) + ")", re.I,
+)
+_HEADCOUNT = re.compile(
+    rf"以\s*({_NUMBER})\s*人(?:为界|为分界线)|\b(?:split|divided) at\s+({_NUMBER})\s+(?:employees|workers)\b", re.I,
+)
+
+
+def _scoped_counts(text: str):
+    # A missing qualifier in another clause must not turn a partial
+    # extraction into a unique comparison across tiers or subjects.
+    for part in re.split(r"[;。!?]|,(?!\d)|\.(?!\d)", text):
+        if _EXAMPLE.search(part):
+            continue
+        # An averaging period inside a named population is already
+        # part of its identity. Do not copy it to a neighbouring count.
+        context = part
+        for pattern in _MINIMUM.values():
+            context = pattern.sub("#", context)
+        scopes = [key for axis in _SCOPES for key in _axis(axis, context)]
+        if len(scopes) > 1:
+            continue
+        yield from _minimum_counts(part, tuple(scopes))
+        for pattern in (_MEMBER_COUNT, _HEADCOUNT):
+            for match in pattern.finditer(part):
+                context = part[:match.start()] + "#" + part[match.end():]
+                subjects = _axis(_SUBJECTS, context)
+                value = _integer(match[1] or match[2])
+                if value is None or len(subjects) > 1:
+                    continue
+                scope = (*scopes, *subjects)
+                if pattern is _MEMBER_COUNT:
+                    yield Quantity(Role("count", "all-" + match.lastgroup, scope), value)
+                else:
+                    yield Quantity(Role("person", "headcount-boundary", scope), value)
 
 
 def _explicit_forms(part: str):
@@ -412,6 +483,10 @@ def _facts(text: str, bounds, day_range):
 
     text = re.sub(r"(?<=\d)\s+(?=(?:万亿|亿|万)\s*(?:元|至|到|[-–—]))", "", text)
     text = re.sub(r"(?<![a-z])([ap])\.?m\.?(?=\s|[,.;)]|$)", r"\1m", text, flags=re.I)
+    yield from _scoped_counts(text)
+    # One explicit subject, immediately resumed by a named range.
+    text = re.sub(r"\b(the fine is (?:optional|mandatory)\. the (?:ordinary|aggravated)) range\b",
+                  r"\1 fine range", text, flags=re.I)
     for part in _fragments(text):
         if not part or _EXAMPLE.search(part):
             continue

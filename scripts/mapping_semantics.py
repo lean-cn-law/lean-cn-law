@@ -15,6 +15,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from mapping_quantities import align_quantities
+from mapping_quantity_context import Claim, apply_context, column_claims, table_scale
 import theorem_map_build as mapping
 from legal_numeric_parse import CN_INT_N, CN_N, UNITS, comparison_patterns, parse_cn_number
 
@@ -27,6 +28,7 @@ class _Row:
     text: str
     symbols: tuple[str, ...] = ()
     has_clauses: bool = False
+    columns: tuple[Claim, ...] | None = None
 
 
 _ZH_CLAUSE = re.compile(rf"第({CN_INT_N})条(?:第({CN_INT_N})款)?(?:第\(?({CN_INT_N})\)?项)?")
@@ -70,6 +72,13 @@ def _rows(text: str) -> list[_Row]:
             headers = []
         elif i and mapping.TABLE_SEP.match(line) and lines[i - 1].startswith("|"):
             headers = _cells(lines[i - 1])
+            j = i - 2
+            while j >= 0 and not lines[j].strip():
+                j -= 1
+            end = j + 1
+            while j >= 0 and lines[j].strip() and not lines[j].lstrip().startswith(("|", "#", "```", "~~~")):
+                j -= 1
+            scale = table_scale(" ".join(lines[j + 1:end]))
         elif headers:
             cells = _cells(line)
             if len(cells) != len(headers):
@@ -99,7 +108,9 @@ def _rows(text: str) -> list[_Row]:
                     body.append(value)
             clause = clauses[0] if len(clauses) == 1 else ""
             identity = symbols[0] if len(symbols) == 1 else ()
-            rows.append(_Row(i + 1, clause, tuple(sorted(proofs)), " ".join(body), identity, bool(clauses)))
+            columns = column_claims(headers, cells, scale)
+            rows.append(_Row(i + 1, clause, tuple(sorted(proofs)), " ".join(body),
+                             identity, bool(clauses), columns))
     return rows
 
 
@@ -408,7 +419,7 @@ _DUE = re.compile(
 
 # Only pair counts with an explicit, matching grammatical role. In particular
 # "one of", "the last one" and "one copy" must not share a comparison key.
-_ORDINALS = "half third fourth fifth sixth seventh eighth ninth tenth".split()
+_ORDINALS = "half third fourth fifth sixth seventh eighth ninth tenth quarter".split()
 _COUNT_ROLES = {
     "count@minimum": (
         r"至少(?:有|为)?\s*#\s*(?:项|类|个(?!月|自然日|工作日|公历月|自然月)|种|人次)|(?:效果|条件|情形)之#",
@@ -456,7 +467,7 @@ def _other_quantities(text: str):
             denominator = parse_cn_number(match[1])
             numerator = parse_cn_number(match[2])
         else:
-            denominator = _ORDINALS.index(match[4].lower()) + 2
+            denominator = 4 if match[4].lower() == "quarter" else _ORDINALS.index(match[4].lower()) + 2
             numerator = int(match[3]) if match[3].isdigit() else _WORD_VALUE[match[3].lower()]
         if denominator and numerator is not None and 0 < numerator <= denominator:
             yield "amount/fraction@share", Fraction(numerator, denominator)
@@ -685,7 +696,7 @@ def _signals(text: str) -> dict[str, str]:
     return signals
 
 
-def _comparable(zh: str, en: str):
+def _comparable(zh: str, en: str, columns=(None, None)):
     """Give independently named properties precedence over unit-only contrasts."""
     x, y = _signals(zh), _signals(en)
     shared = x.keys() & y.keys()
@@ -706,7 +717,12 @@ def _comparable(zh: str, en: str):
             if unit in owned and (not role or role in {"limit", "advance"} or (unit in contextual and role != "accepted")):
                 continue
         paired[field] = (x[field], y[field])
+    apply_context(zh, en, columns, paired, pending)
     return paired, pending
+
+
+def _row_comparison(a: _Row, b: _Row):
+    return _comparable(a.text, b.text, (a.columns, b.columns))
 
 
 def scan_mapping_semantics(root: Path, all_paths: list[str]) -> dict:
@@ -731,7 +747,7 @@ def scan_mapping_semantics(root: Path, all_paths: list[str]) -> dict:
         aligned = checked = 0
         for a, b, key in _pairs(left, right):
             aligned += 1
-            shared, pending = _comparable(a.text, b.text)
+            shared, pending = _row_comparison(a, b)
             unresolved += len(pending)
             if pending:
                 unmatched.append(f"{zh}:{a.line} / {en}:{b.line} [{key}] not compared: "

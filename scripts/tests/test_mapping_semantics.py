@@ -284,6 +284,99 @@ class MappingSemanticsTests(unittest.TestCase):
         self.assertEqual(self.pair("第三个工作日复核", "Review on working day 4")["status"], "WARN")
 
 
+    def test_forced_pairs_match_exhaustive_oracle(self):
+        from itertools import permutations
+        from mapping_quantity_context import _forced
+
+        for n in range(4):
+            for mask in range(1 << (n * n)):
+                edges = [[j for j in range(n) if mask & (1 << (i * n + j))] for i in range(n)]
+                feasible = [p for p in permutations(range(n)) if all(j in edges[i] for i, j in enumerate(p))]
+                expected = {i: j for i, j in enumerate(feasible[0] if feasible else ())
+                            if all(p[i] == j for p in feasible)}
+                self.assertEqual(_forced(edges), expected, edges)
+
+    def test_unit_and_subject_from_independent_columns(self):
+        def run(note, first="3–7", header="Individual fine"):
+            self.write(ZH, "本表金额单位为万元。\n\n| 条款 | 单位罚款 | 个人罚款 |\n"
+                       "|---|---|---|\n| 第七条 | 1–3 | 3–7 |")
+            self.write(EN, note + "\n\n| Article | " + header + " | Entity fine |\n"
+                       "|---|---|---|\n| Art. 7 | " + first + " | 1–3 |")
+            return "\n".join(scan_mapping_semantics(self.root, [ZH, EN])["items"])
+
+        note = "Amounts in this table are in units of CNY 10,000."
+        self.assertNotIn("review amount", run(note))
+        self.assertIn("fine/individual/ceiling", run(note, "3–9"))
+        self.assertIn("review amount/yuan", run("This table is in RMB."))
+        for bad in ("", note + "\n\nAnother paragraph.", note + "\n~~~\nx\n~~~",
+                    "This table is in CNY 100.", note + " This table is in RMB.",
+                    "The previous table is in RMB.", "This table is not in RMB."):
+            self.assertNotIn("review amount", run(bad, "3–9"))
+        self.assertNotIn("review amount", run(note, "3–9", "Individual fine (CNY)"))
+        self.assertNotIn("review amount", run("This table is in RMB.", "3–9", "Individual fine (CNY) (CNY 10,000)"))
+
+    def test_explicit_series_order_and_ambiguity(self):
+        zh = "首次、再次分别罚款营业额的 7%、13%"
+        en = "For repeat and first violations the fine is 13% and 7% of turnover respectively"
+        self.assertNotIn("review amount", str(self.pair(zh, en)))
+        self.assertIn("fine/turnover/first", str(self.pair(zh, en.replace("13% and 7%", "7% and 13%"))))
+        for bad in (en.replace("respectively", ""), en.replace("first", "repeat"),
+                    en.replace("turnover", "annual income"), en.replace("and 7%", "")):
+            self.assertNotIn("review amount", str(self.pair(zh, bad.replace("13%", "18%"))))
+
+    def test_currency_does_not_cross_a_broken_series(self):
+        zh = "罚款为普通档 2元至4元,加重档 5元至9元"
+        en = "Fine: CNY 5–9 for aggravated, 2–4 for ordinary"
+        self.assertNotIn("review amount", str(self.pair(zh, en)))
+        self.assertIn("fine/general/floor", str(self.pair(zh, en.replace("2–4", "3–4"))))
+        for bad in ("3–4 years", "3–4%", "USD 3–4", "3–4 million", "3–4 and 6–7", "3–4 for minor"):
+            self.assertNotIn("review amount", str(self.pair(zh, en.replace("2–4", bad))))
+
+    def test_user_count_requires_the_same_population(self):
+        zh = "注册用户9万以上或日活跃用户2万以上"
+        en = "at least 20,000 daily active users or at least 90,000 registered users"
+        self.assertNotIn("review amount", str(self.pair(zh, en)))
+        self.assertIn("daily-active/minimum", str(self.pair(zh, en.replace("20,", "21,"))))
+        self.assertNotIn("review amount", str(self.pair(zh, en.replace("daily", "monthly").replace("20,", "21,"))))
+
+    def test_scoped_lists_keep_subjects_and_modalities(self):
+        zh = "个人首次、再次分别罚款营业额的 7%、13%"
+        en = "For entities, first and repeat violations incur a fine of 8% and 14% of turnover respectively"
+        self.assertNotIn("review amount", str(self.pair(zh, en)))
+        self.assertIn("fine/individual", str(self.pair(zh, en.replace("entities", "individuals"))))
+        zh = "个人罚款为普通档 2元至4元,加重档 5元至9元"
+        for owner in ("Entity", "Mandatory individual"):
+            en = owner + " fine: CNY 5–9 for aggravated, 3–4 for ordinary"
+            self.assertNotIn("review amount", str(self.pair(zh, en)))
+
+    def test_quantified_predicate_and_boundary(self):
+        self.assertIn("all-negated", str(self.pair("六类均被否定", "all seven negated")))
+        self.assertNotIn("review amount", str(self.pair("六类均被否定", "all seven confirmed")))
+        self.assertNotIn("review amount", str(self.pair("六类均被否定", "any seven negated")))
+        self.assertIn("headcount-boundary", str(self.pair("以二百人为界", "split at 201 employees")))
+
+    def test_partial_extraction_cannot_bridge_tiers(self):
+        for zh, en in (
+            ("普通档六类均被否定，加重档否定全部七类。",
+             "The ordinary tier negates all six categories. For the aggravated tier, all seven categories are negated."),
+            ("县级以二百人为界，省级门槛为五百人。",
+             "The county threshold is 200 workers. Provincial entities are split at 500 employees."),
+            ("一般企业以二百人为界，小微企业门槛为五十人。",
+             "The threshold for ordinary enterprises is 200 workers, small enterprises are split at 50 employees."),
+            ("一般企业以二百人为界，小微企业门槛为五十人。",
+             "The threshold for ordinary enterprises is 200 workers. Small enterprises are split at 50 employees."),
+        ):
+            self.assertNotIn("review amount", str(self.pair(zh, en)))
+
+    def test_population_period_is_local_to_the_named_population(self):
+        zh = "注册用户9万以上或月活跃用户2万以上"
+        en = "at least 20,000 monthly active users or at least 90,000 registered users"
+        self.assertNotIn("review amount", str(self.pair(zh, en)))
+        for number, name in (("20,", "monthly-active"), ("90,", "registered")):
+            report = self.pair(zh, en.replace(number, "30,"))
+            self.assertIn(f"person: ZH {number[:2]}000, EN 30000 ({name}/minimum)", str(report))
+        self.assertNotIn("review amount", str(self.pair(zh, en.replace("monthly", "daily").replace("20,", "21,"))))
+
     def test_explicit_contrasts(self):
         for zh, en, marker in [
             ("持有人不得披露", "The holder may disclose", "modality/holder disclose: ZH prohibition, EN permission"),
