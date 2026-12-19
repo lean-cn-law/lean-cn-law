@@ -1,0 +1,50 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "817",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WildlifeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WildlifeProtection.art817_control_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "817",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WildlifeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WildlifeProtection.art817_corridor_independent"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "818",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WildlifeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WildlifeProtection.art818_hunt_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "819",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WildlifeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WildlifeProtection.art819_ban_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "821",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WildlifeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WildlifeProtection.art821_trade_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "822",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WildlifeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WildlifeProtection.art822_rescue_pretext_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "825",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WildlifeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WildlifeProtection.art825_genetic_resource_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "828",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WildlifeProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WildlifeProtection.art828_damage_iff"
+  }
+]
