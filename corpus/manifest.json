@@ -490,7 +490,11 @@
       "lines": 111,
       "document_number": "法释〔2025〕12号",
       "commencement_provisions": [
-        { "article": 21, "paragraph": 1, "effect_only": false }
+        {
+          "article": 21,
+          "paragraph": 1,
+          "effect_only": false
+        }
       ]
     },
     {
@@ -2891,6 +2895,26 @@
       "bytes": 28958,
       "lines": 307,
       "document_number": "中国证券监督管理委员会令第104号"
+    },
+    {
+      "id": "tender_bidding_law",
+      "local_file": "corpus/tender_bidding_law.md",
+      "lawrefbook_path": "",
+      "china_law_path": "",
+      "source_url": "http://www.npc.gov.cn/zgrdw/npc/xinwen/2018-01/04/content_2036284.htm",
+      "title_zh": "中华人民共和国招标投标法",
+      "title_en": "Tendering and Bidding Law of the People's Republic of China",
+      "norm_level": "nationalLaw",
+      "enacted_date": "1999-08-30",
+      "amended_date": "2017-12-27",
+      "effective_date": "2017-12-28",
+      "expected_start_article": 1,
+      "parent_law_id": null,
+      "sha256": "560e894f14c07e32bba59b6b54c65296d0bb4d0e61b3efed4c950b899d4131a5",
+      "bytes": 22602,
+      "lines": 263,
+      "department": "CivilCommercial",
+      "document_number": "中华人民共和国主席令第八十六号（2017年修正）"
     }
   ],
   "historical_editions": [

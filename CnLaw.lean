@@ -73,6 +73,7 @@ import CnLaw.Generated.CivilCommercial.PrivateLendingInterp
 import CnLaw.Generated.CivilCommercial.PropertyServiceInterp
 import CnLaw.Generated.CivilCommercial.PublicFundOperationMeasures
 import CnLaw.Generated.CivilCommercial.SaleContractInterp
+import CnLaw.Generated.CivilCommercial.TenderBiddingLaw
 import CnLaw.Generated.CivilCommercial.TrafficAccidentInterp1
 import CnLaw.Generated.CivilCommercial.TrafficAccidentInterp2
 import CnLaw.Generated.Constitutional.LegislationLaw
@@ -1201,6 +1202,8 @@ import CnLaw.Semantics.Economic.MarketDuties.Supervision
 import CnLaw.Semantics.Economic.MarketDuties.Transactions
 import CnLaw.Semantics.Economic.MarketRegulation.AntimonopolyFines
 import CnLaw.Semantics.Economic.MarketRegulation.AuctionCommission
+import CnLaw.Semantics.Economic.MarketRegulation.BiddingPeriods
+import CnLaw.Semantics.Economic.MarketRegulation.BiddingSanctions
 import CnLaw.Semantics.Economic.MarketRegulation.ConcentrationFiling
 import CnLaw.Semantics.Economic.MarketRegulation.ECommercePlatform
 import CnLaw.Semantics.Economic.MarketRegulation.ExportControlFineJump

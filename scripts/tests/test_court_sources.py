@@ -60,13 +60,19 @@ class CourtSourcesTest(unittest.TestCase):
                 index.evidence(absent, 20261212, "source")
 
     def test_registered_official_hosts(self):
-        from court_sources import OFFICIAL_HOSTS
+        from court_sources import OFFICIAL_HOSTS, PLAINTEXT_OFFICIAL_SOURCES, _validate_url
         from urllib.parse import urlsplit
 
         for spec in SPECS:
             if spec.official_source:
                 with self.subTest(corpus=spec.id):
-                    self.assertIn(urlsplit(spec.official_source.url).hostname, OFFICIAL_HOSTS)
+                    url = spec.official_source.url
+                    if urlsplit(url).scheme == "http":
+                        # 明文来源走统一白名单精确登记，不向 OFFICIAL_HOSTS 放开整个域名。
+                        self.assertIn(url, PLAINTEXT_OFFICIAL_SOURCES)
+                        _validate_url(url)
+                    else:
+                        self.assertIn(urlsplit(url).hostname, OFFICIAL_HOSTS)
 
     def test_pension_transfer_opinions_keep_twelve_points_and_continuations(self):
         from parsers import parse_unnumbered_reply
@@ -544,6 +550,59 @@ class CourtSourcesTest(unittest.TestCase):
             target_path.write_text("<!-- INFO END -->\n\n第一条 已被修改。\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "pinned official text does not match"):
                 verify_civil_corpus(tmp_root, entries)
+
+
+    def test_tender_source_is_registered_in_unified_plaintext_allowlist(self):
+        from court_sources import PLAINTEXT_OFFICIAL_SOURCES, _validate_url
+
+        tender = "http://www.npc.gov.cn/zgrdw/npc/xinwen/2018-01/04/content_2036284.htm"
+        self.assertIn(tender, PLAINTEXT_OFFICIAL_SOURCES)
+        _validate_url(tender)
+        spec = next(s for s in SPECS if s.id == "tender_bidding_law")
+        self.assertEqual(spec.official_source.url, tender)
+        self.assertRegex(spec.official_source.expected_text_sha256 or "", r"^[0-9a-f]{64}$")
+        _validate_url("https://www.court.gov.cn/zixun/xiangqing/1.html")
+        for bad in (
+            # 旁路只改一个字符的 URL 即被拒：白名单按完整字符串精确匹配。
+            tender[:-1] + "l",
+            tender.replace("2036284", "2036285"),
+            tender.replace("zgrdw", "zgrDw"),
+            "http://www.npc.gov.cn/zgrdw/npc/xinwen/2018-01/04/content_2036285.htm",
+            "http://www.npc.gov.cn/",
+            "http://www.court.gov.cn/zixun/xiangqing/1.html",
+            "http://fake.npc.gov.cn/zgrdw/npc/xinwen/2018-01/04/content_2036284.htm",
+            tender + "?x=1",
+            tender + "#top",
+            tender.replace("http://", "http://user:pass@"),
+            tender.replace("http://www.npc.gov.cn", "http://www.npc.gov.cn:80"),
+            "https://www.court.gov.cn:8443/zixun/xiangqing/1.html",
+            "https://www.court.gov.cn:80/zixun/xiangqing/1.html",
+            "https://unlicensed.example.com/zixun/xiangqing/1.html",
+        ):
+            with self.subTest(url=bad):
+                with self.assertRaisesRegex(ValueError, "Unsupported official source URL"):
+                    _validate_url(bad)
+
+    def test_redirect_target_uses_same_exact_url_validation(self):
+        from unittest import mock
+        from court_sources import _OfficialRedirectHandler
+
+        handler = _OfficialRedirectHandler()
+        tender = "http://www.npc.gov.cn/zgrdw/npc/xinwen/2018-01/04/content_2036284.htm"
+        for bad in (
+            "http://www.npc.gov.cn/other.html",
+            "http://www.npc.gov.cn/zgrdw/npc/xinwen/2018-01/04/content_2036285.htm",
+            "http://www.court.gov.cn/zixun/xiangqing/1.html",
+            "https://www.court.gov.cn:8443/zixun/xiangqing/1.html",
+        ):
+            with self.subTest(url=bad):
+                with self.assertRaisesRegex(ValueError, "Unsupported official source URL"):
+                    handler.redirect_request(None, None, 302, "Found", {}, bad)
+        with mock.patch("urllib.request.HTTPRedirectHandler.redirect_request", return_value="ok"):
+            for good in ("https://www.court.gov.cn/zixun/xiangqing/1.html", tender):
+                with self.subTest(url=good):
+                    self.assertEqual(
+                        handler.redirect_request(None, None, 302, "Found", {}, good), "ok")
 
 
 if __name__ == "__main__":

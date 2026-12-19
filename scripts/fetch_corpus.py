@@ -2197,6 +2197,30 @@ SPECS.append(CorpusSpec(
     ),
 ))
 
+SPECS.append(CorpusSpec(
+    id="tender_bidding_law",
+    local_file="tender_bidding_law.md",
+    lawrefbook_path="",
+    china_law_path="",
+    title_zh="中华人民共和国招标投标法",
+    title_en="Tendering and Bidding Law of the People's Republic of China",
+    norm_level="nationalLaw",
+    department="CivilCommercial",
+    enacted_date="1999-08-30",
+    amended_date="2017-12-27",
+    effective_date="2017-12-28",
+    expected_start_article=1,
+    document_number="中华人民共和国主席令第八十六号（2017年修正）",
+    official_source=OfficialSource(
+        url="http://www.npc.gov.cn/zgrdw/npc/xinwen/2018-01/04/content_2036284.htm",
+        body_selector="id:Zoom",
+        start_marker="第一章 总则",
+        start_occurrence=2,
+        end_marker="第六十八条 本法自2000年1月1日起施行。",
+        expected_text_sha256="608d82eff5ef596b4be4bcd70c50852d67c015a5a87ae0556219a0bd5bab2765",
+    ),
+))
+
 SPECS.extend(pinned_specs(CorpusSpec))
 
 

@@ -292,6 +292,7 @@ def unresolved : List (SourceText × String) := [
   (SourceText.inEdition ⟨"shenzhen_wage_payment", "2025-10-30"⟩ ⟨60, 0⟩ "1" "本条例自2004年12月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"social_insurance_fund_advance_measures", "2018-12-14"⟩ ⟨18, 0⟩ "1" "本办法自2011年7月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"social_insurance_law", "2018-12-29"⟩ ⟨98, 0⟩ "1" "本法自2011年7月1日起施行。", "exact clause and version commencement metadata disagree"),
+  (SourceText.inEdition ⟨"tender_bidding_law", "2017-12-27"⟩ ⟨68, 0⟩ "1" "本法自2000年1月1日起施行。", "exact clause and version commencement metadata disagree"),
 ]
 
 end CnLaw.Generated.ValidityEvents

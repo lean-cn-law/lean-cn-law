@@ -2086,18 +2086,36 @@
         "severityThreshold": 4
       },
       "parenthesis_issues": 0
+    },
+    {
+      "id": "tender_bidding_law",
+      "title_zh": "中华人民共和国招标投标法",
+      "norm_level": "nationalLaw",
+      "china_law_path": "",
+      "articles": 68,
+      "paragraphs": 115,
+      "items": 7,
+      "open_texture_articles": 33,
+      "open_texture_breakdown": {
+        "publicOrderGoodMorals": 6,
+        "fairnessOrGoodFaith": 4,
+        "discretionaryMay": 21,
+        "reasonableScope": 4,
+        "severityThreshold": 5
+      },
+      "parenthesis_issues": 0
     }
   ],
   "totals": {
-    "corpora_count": 135,
-    "articles": 5158,
+    "corpora_count": 136,
+    "articles": 5226,
     "unnumbered_sections": 10,
-    "paragraphs": 7800,
-    "items": 2840,
-    "open_texture_articles": 1762,
+    "paragraphs": 7915,
+    "items": 2847,
+    "open_texture_articles": 1795,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1295,
-    "in_scope_resolved_refs": 1295,
+    "resolved_refs": 1305,
+    "in_scope_resolved_refs": 1305,
     "located_historical_refs": 1,
     "external_refs": 1,
     "unresolved_refs": 0,
