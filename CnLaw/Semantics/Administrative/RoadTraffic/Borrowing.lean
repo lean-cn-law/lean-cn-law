@@ -23,6 +23,16 @@ def Fact.both : Fact → Fact → Fact
   | .yes, .yes => .yes
   | _, _ => .unknown
 
+@[legal_auxiliary "Kleene 三值逻辑否定纯计算辅助函数"]
+def Fact.negate : Fact → Fact
+  | .yes => .no
+  | .no => .yes
+  | .unknown => .unknown
+
+@[legal_auxiliary "Kleene 三值逻辑析取纯计算辅助函数"]
+def Fact.either (a b : Fact) : Fact :=
+  (a.negate.both b.negate).negate
+
 @[legal_auxiliary "试点适用范围标记，区分普通路段、试点外场景与未知场景"]
 inductive RoadContext where
   | ordinarySegment
@@ -85,13 +95,15 @@ attribute [legal_auxiliary "行进阶段未知用于三值认识边界"] Progres
 
 @[legal_model, legal_non_action] inductive Action where
   | useNonMotorLane
+  | keepRightSideOfCarriageway
   | borrowAdjacentMotorLane
   | promptlyReturnToNonMotorLane
   | slowAndYield
   deriving DecidableEq, Repr
 
 @[legal_model] def Action.citation : Action → Loc
-  | .useNonMotorLane => ⟨Generated.RoadTrafficSafetyLaw.sec_57, "1", some 0⟩
+  | .useNonMotorLane | .keepRightSideOfCarriageway =>
+    ⟨Generated.RoadTrafficSafetyLaw.sec_57, "1", some 0⟩
   | _ => ⟨Generated.RoadTrafficSafetyLawImpl.sec_70, "2", some 1⟩
 
 @[legal_model] def Action.kind : Action → NKind
@@ -113,23 +125,33 @@ inductive Outcome where
 -- affected part. The return branch uses the history of that same occupation.
 @[legal_model] private def trigger (s : TrafficScenario) : Action → Fact
   | .useNonMotorLane => s.lane.exists
+  | .keepRightSideOfCarriageway => s.lane.exists.negate
   | .borrowAdjacentMotorLane => borrowingCondition s
   | .promptlyReturnToNonMotorLane => s.borrowedForThisOccupation.both s.progress.past
   | .slowAndYield =>
     (borrowingCondition s).both
       (s.borrowedForThisOccupation.both s.motorEncountersThisBorrowing)
 
-/-- Assess one identified rule. Priority and the overall permissibility of a
-manoeuvre require additional evidence and have no inferred value here. -/
-@[legal_model] def assess (s : TrafficScenario) (action : Action) : Outcome :=
-  match s.context with
+@[legal_auxiliary "按路段适用上下文与三值条件统一返回 Outcome 的通用门控辅助函数"]
+def assessCondition (context : RoadContext) (condition : Fact) : Outcome :=
+  match context with
   | .outsideTrial => .outOfScope
   | .unknown => .unknownFacts
   | .ordinarySegment =>
-    match trigger s action with
+    match condition with
     | .yes => .applies
     | .no => .triggerAbsent
     | .unknown => .unknownFacts
+
+@[legal_auxiliary "assessCondition 展开为适用条件的纯结构辅助引理"]
+theorem assessCondition_applies (context : RoadContext) (condition : Fact) :
+    assessCondition context condition = .applies ↔ context = .ordinarySegment ∧ condition = .yes := by
+  cases context <;> cases condition <;> decide
+
+/-- Assess one identified rule. Priority and the overall permissibility of a
+manoeuvre require additional evidence and have no inferred value here. -/
+@[legal_model] def assess (s : TrafficScenario) (action : Action) : Outcome :=
+  assessCondition s.context (trigger s action)
 
 @[legal_source] def sourceLaw57p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_04_044", "2021-04-29", ArticleId.ordinary 57, "1"⟩
@@ -196,12 +218,14 @@ manoeuvre require additional evidence and have no inferred value here. -/
 @[legal_model] def actionLaw57Scope : LegalModel (List Action) :=
   ⟨{ source := sourceLaw57p1
      methods := [.literal]
-     conclusion := "道路交通安全法第57条第1款规定在非机动车道内行驶义务。"
-     scopeNote := "仅对应有非机动车道时的车道内通行义务。" },
-   [.useNonMotorLane]⟩
+     conclusion := "道路交通安全法第57条第1款分别规定有非机动车道时在非机动车道内行驶、无非机动车道时靠车行道右侧行驶两项义务。"
+     scopeNote := "覆盖法第57条第1款第2句分号前后两分支。" },
+   [.useNonMotorLane, .keepRightSideOfCarriageway]⟩
 
 @[legal_model] def actionLaw57Mapping : LegalModel.EnumerationMapping actionLaw57Scope :=
-  { entries := [("在非机动车道内行驶", [.useNonMotorLane])]
+  { entries :=
+      [("在非机动车道内行驶", [.useNonMotorLane]),
+       ("靠车行道的右侧行驶", [.keepRightSideOfCarriageway])]
     termsPresent := by decide
     distinctTerms := by decide
     distinctValues := by decide
@@ -231,7 +255,7 @@ private theorem both_yes (a b : Fact) : a.both b = .yes ↔ a = .yes ∧ b = .ye
 @[legal_auxiliary "assess 展开为触发条件的纯结构辅助引理"]
 private theorem assessed_applies (s : TrafficScenario) (a : Action) :
     assess s a = .applies ↔ s.context = .ordinarySegment ∧ trigger s a = .yes := by
-  cases hc : s.context <;> cases hf : trigger s a <;> simp [assess, hc, hf]
+  exact assessCondition_applies s.context (trigger s a)
 
 theorem pilot_citations_in_force (a : Action) : a.citation.inForce = true := by
   cases a <;> decide
@@ -263,7 +287,7 @@ theorem yield_duty_iff (s : TrafficScenario) :
 theorem ordinary_lane_duty_when_usable (s : TrafficScenario)
     (context : s.context = .ordinarySegment) (usable : s.lane = .usable) :
     assess s .useNonMotorLane = .applies := by
-  simp [assess, trigger, context, usable, LaneState.exists]
+  simp [assess, assessCondition, trigger, context, usable, LaneState.exists]
 
 theorem unknown_encounter (s : TrafficScenario)
     (permission : assess s .borrowAdjacentMotorLane = .applies)
@@ -271,8 +295,15 @@ theorem unknown_encounter (s : TrafficScenario)
     (encounter : s.motorEncountersThisBorrowing = .unknown) :
     assess s .slowAndYield = .unknownFacts := by
   obtain ⟨context, conditions⟩ := (assessed_applies s .borrowAdjacentMotorLane).mp permission
-  simp [assess, trigger, context, show borrowingCondition s = .yes from conditions,
+  simp [assess, assessCondition, trigger, context, show borrowingCondition s = .yes from conditions,
     borrowed, encounter, Fact.both]
+
+theorem right_side_duty_iff (s : TrafficScenario) :
+    assess s .keepRightSideOfCarriageway = .applies ↔
+      s.context = .ordinarySegment ∧ s.lane = .absent := by
+  have absent : s.lane.exists.negate = .yes ↔ s.lane = .absent := by
+    cases s.lane <;> decide
+  simp [assessed_applies, trigger, absent]
 
 @[legal_auxiliary "用于边界示例的基准场景常量"]
 private def encountered : TrafficScenario :=
@@ -313,6 +344,14 @@ example : assess { encountered with motorEncountersThisBorrowing := .unknown } .
 example : assess { encountered with context := .unknown } .borrowAdjacentMotorLane =
     .unknownFacts := by decide
 example : assess { encountered with context := .outsideTrial } .slowAndYield = .outOfScope := by decide
+
+example : assess { encountered with lane := .absent } .keepRightSideOfCarriageway =
+    .applies := by decide
+example : assess encountered .keepRightSideOfCarriageway = .triggerAbsent := by decide
+example : assess { encountered with lane := .presentUnknownAccess } .keepRightSideOfCarriageway =
+    .triggerAbsent := by decide
+example : assess { encountered with lane := .unknown } .keepRightSideOfCarriageway =
+    .unknownFacts := by decide
 
 /-- Art. 70(2), 2017 Regulations: on the same ordinary segment, borrowing is
 permitted on both inputs. Only the second input establishes that the motor

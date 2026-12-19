@@ -1,0 +1,32 @@
+[
+  {
+    "law_id": "cn_04_044",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.SpeedReview",
+    "theorem": "CnLaw.Semantics.RoadTrafficSpeedReview.night_marking"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.Following",
+    "theorem": "CnLaw.Semantics.RoadTrafficFollowing.distance_insufficient_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.ExpresswayAccess",
+    "theorem": "CnLaw.Semantics.RoadTrafficExpresswayAccess.design_speed_prohibition_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.ExpresswayIncident",
+    "theorem": "CnLaw.Semantics.RoadTrafficExpresswayIncident.towing_trigger_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.HighwayAcceptance",
+    "theorem": "CnLaw.Semantics.RoadTrafficHighwayAcceptance.inspection_exception"
+  }
+]

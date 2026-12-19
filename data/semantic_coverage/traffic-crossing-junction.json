@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_04_044",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.Junction",
+    "theorem": "CnLaw.Semantics.RoadTrafficJunction.officer_selects_direction"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.Junction",
+    "theorem": "CnLaw.Semantics.RoadTrafficJunction.article44_uncontrolled_also_requires_stop_look"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.JunctionPairs",
+    "theorem": "CnLaw.Semantics.RoadTrafficJunctionPairs.controlled_crosswalk_preserves_independent_duties"
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_044",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.SignalAcceptance",
+    "theorem": "CnLaw.Semantics.RoadTrafficSignalAcceptance.colour_meanings"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.SignalAcceptance",
+    "theorem": "CnLaw.Semantics.RoadTrafficSignalAcceptance.intervention_iff"
+  }
+]
