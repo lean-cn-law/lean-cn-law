@@ -1,0 +1,116 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "803",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse.forest_logging_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "803",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse.non_forest_scope_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "804",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse.grassland_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "804",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse.grassland_capacity_boundaries"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "804",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse.pastoral_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "804",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse.pastoral_subject_boundary"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "805",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse.breeding_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "805",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse.breeding_classification_boundaries"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "805",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse.breeding_records_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "805",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse.wild_source_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "805",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse.wild_source_referred_law_open"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "806",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse.marine_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "806",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse.marine_scope_and_damage_boundaries"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "806",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse.sea_purpose_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "806",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse.sea_removal_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "807",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse.marine_authority_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "807",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse.marine_authority_scope_boundary"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "808",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse.deep_seabed_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "808",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NaturalResourceUse.deep_seabed_referred_law_unknown"
+  }
+]
