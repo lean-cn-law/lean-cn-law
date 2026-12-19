@@ -273,6 +273,36 @@ theorem archives_complaint_receipt (r : FactStatus) :
     complaint.expected .negated .established r .negated = (r, r) := by
   cases r <;> rfl
 
+/-- 第16条。合并后两处均未移交，义务仍已触发。若首列改取移交结果，就会误判为否。 -/
+theorem archives_change_trigger (c u a : FactStatus) :
+    (reorganization.expected .established c u a).1 = c := by
+  rfl
+
+/-- 第44条。已发现隐患且损毁、未泄露时，补救与报告并存。此时将补救固定为否会违反本式。 -/
+theorem archives_remedy_trigger (f d l o : FactStatus) :
+    (localResponse.expected .established f d l o).1 = f := by
+  rfl
+
+theorem archives_response_unverified (s f d l o : FactStatus) (hs : s ≠ .established) :
+    localResponse.expected s f d l o = (.undetermined, .undetermined) := by
+  simp [localResponse, hs]
+
+/-- 第45条。主管部门尚未发现隐患时，首列应为否。固定为是也会把发现事实待核误作已确认。 -/
+theorem archives_order_trigger (f issued : FactStatus) :
+    (rectification.expected .established .established f issued).1 = f := by
+  rfl
+
+/-- 第46条。主管部门已收件并及时依法处理时，义务已触发，遗漏为否。用遗漏替代首列会误判为否。 -/
+theorem archives_complaint_trigger (a b r h : FactStatus)
+    (he : a = .established ∨ b = .established) :
+    (complaint.expected a b r h).1 = r := by
+  simp [complaint, (confirmedAlternative a b).mpr he]
+
+theorem archives_complaint_unverified (a b r h : FactStatus)
+    (ha : a ≠ .established) (hb : b ≠ .established) :
+    complaint.expected a b r h = (.undetermined, .undetermined) := by
+  simp [complaint, confirmedAlternative, ha, hb]
+
 -- 按主引顺序逐一核对条款项，包括每个模型的全部辅引。
 example :
     let readings := [reorganization.reading, originals.reading, transport.reading,

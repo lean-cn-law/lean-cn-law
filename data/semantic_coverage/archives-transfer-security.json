@@ -13,6 +13,12 @@
   },
   {
     "law_id": "cn_04_011",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.Archives.TransferSecurity",
+    "theorem": "CnLaw.Semantics.Archives.TransferSecurity.archives_change_trigger"
+  },
+  {
+    "law_id": "cn_04_011",
     "article": "38",
     "module": "CnLaw.Semantics.Administrative.Archives.TransferSecurity",
     "theorem": "CnLaw.Semantics.Archives.TransferSecurity.archives_original_gap"
@@ -85,6 +91,18 @@
   },
   {
     "law_id": "cn_04_011",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.Archives.TransferSecurity",
+    "theorem": "CnLaw.Semantics.Archives.TransferSecurity.archives_remedy_trigger"
+  },
+  {
+    "law_id": "cn_04_011",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.Archives.TransferSecurity",
+    "theorem": "CnLaw.Semantics.Archives.TransferSecurity.archives_response_unverified"
+  },
+  {
+    "law_id": "cn_04_011",
     "article": "45",
     "module": "CnLaw.Semantics.Administrative.Archives.TransferSecurity",
     "theorem": "CnLaw.Semantics.Archives.TransferSecurity.archives_order_pending"
@@ -103,6 +121,12 @@
   },
   {
     "law_id": "cn_04_011",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.Archives.TransferSecurity",
+    "theorem": "CnLaw.Semantics.Archives.TransferSecurity.archives_order_trigger"
+  },
+  {
+    "law_id": "cn_04_011",
     "article": "46",
     "module": "CnLaw.Semantics.Administrative.Archives.TransferSecurity",
     "theorem": "CnLaw.Semantics.Archives.TransferSecurity.archives_complaint_gap"
@@ -112,5 +136,17 @@
     "article": "46",
     "module": "CnLaw.Semantics.Administrative.Archives.TransferSecurity",
     "theorem": "CnLaw.Semantics.Archives.TransferSecurity.archives_complaint_receipt"
+  },
+  {
+    "law_id": "cn_04_011",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.Archives.TransferSecurity",
+    "theorem": "CnLaw.Semantics.Archives.TransferSecurity.archives_complaint_trigger"
+  },
+  {
+    "law_id": "cn_04_011",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.Archives.TransferSecurity",
+    "theorem": "CnLaw.Semantics.Archives.TransferSecurity.archives_complaint_unverified"
   }
 ]
