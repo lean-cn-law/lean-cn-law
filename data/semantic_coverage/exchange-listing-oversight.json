@@ -1,0 +1,92 @@
+[
+  {
+    "law_id": "cn_03_013",
+    "article": "45",
+    "module": "CnLaw.Semantics.CivilCommercial.ExchangeListing.TradingOversight",
+    "theorem": "CnLaw.Semantics.ExchangeListing.TradingOversight.program_report_trigger"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "45",
+    "module": "CnLaw.Semantics.CivilCommercial.ExchangeListing.TradingOversight",
+    "theorem": "CnLaw.Semantics.ExchangeListing.TradingOversight.program_independent_breaches"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "45",
+    "module": "CnLaw.Semantics.CivilCommercial.ExchangeListing.TradingOversight",
+    "theorem": "CnLaw.Semantics.ExchangeListing.TradingOversight.program_trigger_pending"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "46",
+    "module": "CnLaw.Semantics.CivilCommercial.ExchangeListing.TradingOversight",
+    "theorem": "CnLaw.Semantics.ExchangeListing.TradingOversight.exchange_listing_steps"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "47",
+    "module": "CnLaw.Semantics.CivilCommercial.ExchangeListing.TradingOversight",
+    "theorem": "CnLaw.Semantics.ExchangeListing.TradingOversight.exchange_listing_joint_test"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "46",
+    "module": "CnLaw.Semantics.CivilCommercial.ExchangeListing.TradingOversight",
+    "theorem": "CnLaw.Semantics.ExchangeListing.TradingOversight.exchange_bond_authority"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "47",
+    "module": "CnLaw.Semantics.CivilCommercial.ExchangeListing.TradingOversight",
+    "theorem": "CnLaw.Semantics.ExchangeListing.TradingOversight.exchange_criteria_complete"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "47",
+    "module": "CnLaw.Semantics.CivilCommercial.ExchangeListing.TradingOversight",
+    "theorem": "CnLaw.Semantics.ExchangeListing.TradingOversight.exchange_criteria_missing"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "48",
+    "module": "CnLaw.Semantics.CivilCommercial.ExchangeListing.TradingOversight",
+    "theorem": "CnLaw.Semantics.ExchangeListing.TradingOversight.exchange_delist_basis"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "48",
+    "module": "CnLaw.Semantics.CivilCommercial.ExchangeListing.TradingOversight",
+    "theorem": "CnLaw.Semantics.ExchangeListing.TradingOversight.exchange_delist_notices"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "48",
+    "module": "CnLaw.Semantics.CivilCommercial.ExchangeListing.TradingOversight",
+    "theorem": "CnLaw.Semantics.ExchangeListing.TradingOversight.exchange_decision_without_confirmed_ground"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "49",
+    "module": "CnLaw.Semantics.CivilCommercial.ExchangeListing.TradingOversight",
+    "theorem": "CnLaw.Semantics.ExchangeListing.TradingOversight.exchange_review_routes"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "61",
+    "module": "CnLaw.Semantics.CivilCommercial.ExchangeListing.TradingOversight",
+    "theorem": "CnLaw.Semantics.ExchangeListing.TradingOversight.securities_reporter_status"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "61",
+    "module": "CnLaw.Semantics.CivilCommercial.ExchangeListing.TradingOversight",
+    "theorem": "CnLaw.Semantics.ExchangeListing.TradingOversight.securities_discovery_in_scope"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "61",
+    "module": "CnLaw.Semantics.CivilCommercial.ExchangeListing.TradingOversight",
+    "theorem": "CnLaw.Semantics.ExchangeListing.TradingOversight.securities_reporter_unconfirmed"
+  }
+]
