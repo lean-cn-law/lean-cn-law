@@ -244,6 +244,26 @@ theorem port_chemical_staff (base office staff rules facilities emergency chem q
 example : cargoQualification.expected .established .negated .established .established
     .established .established .undetermined .negated = .undetermined := by decide
 
+theorem port_site_documents_established_iff (permit endorsement : FactStatus) :
+    siteDocuments.expected permit endorsement = .established ↔
+      permit = .established ∧ endorsement = .established := by
+  cases permit <;> cases endorsement <;> decide
+
+theorem port_site_documents_negated_iff (permit endorsement : FactStatus) :
+    siteDocuments.expected permit endorsement = .negated ↔
+      permit = .negated ∨ endorsement = .negated := by
+  cases permit <;> cases endorsement <;> decide
+
+theorem port_site_documents_undetermined_iff (permit endorsement : FactStatus) :
+    siteDocuments.expected permit endorsement = .undetermined ↔
+      permit ≠ .negated ∧ endorsement ≠ .negated ∧
+        (permit = .undetermined ∨ endorsement = .undetermined) := by
+  cases permit <;> cases endorsement <;> decide
+
+-- 若只返回场所附证的状态，以下两例都会误判为齐备。
+example : siteDocuments.expected .undetermined .established = .undetermined := by decide
+example : siteDocuments.expected .negated .established = .negated := by decide
+
 @[legal_model, legal_non_action] inductive ShipDetail where
   | name | properties | packaging | time
   deriving DecidableEq
