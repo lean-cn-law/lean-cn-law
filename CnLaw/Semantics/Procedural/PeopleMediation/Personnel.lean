@@ -323,6 +323,29 @@ theorem conduct_iff (f : Ground → FactStatus) :
        else (listed.expected f, (listed.expected f).and serious)
      else (.undetermined, .undetermined)⟩
 
+/-- 一般处理的触发条件不含严重程度。 -/
+theorem mediation_committee_response_iff (r : Role) (w : FactStatus) (f : Ground → FactStatus) (s : FactStatus) :
+    (response.expected r w f s).1 = .established ↔
+      (r.member = .established ∨ r.hired = .established) ∧ w = .established ∧
+      listed.expected f = .established := by
+  simp only [response, (role_iff r).1]
+  split <;> try split
+  all_goals grind
+
+/-- 在工作中有任一所列行为时，一般处理成立，人事处置条件随严重程度取三值。 -/
+theorem mediation_response_on_conduct (r : Role) (f : Ground → FactStatus) (s : FactStatus)
+    (hr : status.expected r = .established) (hf : listed.expected f = .established) :
+    response.expected r .established f s = (.established, s) := by
+  simp [response, hr, hf, FactStatus.established_and]
+
+-- 受聘的非委员在工作中仅偏袒一方。若不严重时取消一般处理，首组结果就会变成（否，否）。
+example :
+    let check := response.expected ⟨.negated, .established⟩ .established
+      (fun g => if g = .partiality then .established else .negated)
+    check .negated = (.established, .negated) ∧
+    check .undetermined = (.established, .undetermined) ∧
+    check .established = (.established, .established) := by decide
+
 theorem serious_iff (r : Role) (w : FactStatus) (f : Ground → FactStatus) (s : FactStatus) :
     (response.expected r w f s).2 = .established ↔
       (r.member = .established ∨ r.hired = .established) ∧ w = .established ∧
@@ -403,6 +426,10 @@ theorem duties_iff (p : FactStatus) (f : Duty → FactStatus) :
       p = .established ∧ f .truthfulness = .established ∧ f .order = .established ∧
       f .respectMediator = .established ∧ f .respectOther = .established := by
   cases p <;> simp [duties, truthful, orderly, respect, FactStatus.all, FactStatus.and_eq_established_iff]
+
+theorem mediation_duties_pending (p : FactStatus) (f : Duty → FactStatus) (hp : p ≠ .established) :
+    duties.expected p f = .undetermined := by
+  simp only [duties, ite_eq_right hp]
 
 /-- 正面核查条款定位，防止计算未变但引文错挂到相邻条款。 -/
 example :

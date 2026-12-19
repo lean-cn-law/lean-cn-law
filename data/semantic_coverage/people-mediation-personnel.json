@@ -63,6 +63,18 @@
     "law_id": "cn_09_009",
     "article": "15",
     "module": "CnLaw.Semantics.Procedural.PeopleMediation.Personnel",
+    "theorem": "CnLaw.Semantics.PeopleMediation.Personnel.mediation_committee_response_iff"
+  },
+  {
+    "law_id": "cn_09_009",
+    "article": "15",
+    "module": "CnLaw.Semantics.Procedural.PeopleMediation.Personnel",
+    "theorem": "CnLaw.Semantics.PeopleMediation.Personnel.mediation_response_on_conduct"
+  },
+  {
+    "law_id": "cn_09_009",
+    "article": "15",
+    "module": "CnLaw.Semantics.Procedural.PeopleMediation.Personnel",
     "theorem": "CnLaw.Semantics.PeopleMediation.Personnel.serious_iff"
   },
   {
@@ -100,5 +112,11 @@
     "article": "24",
     "module": "CnLaw.Semantics.Procedural.PeopleMediation.Personnel",
     "theorem": "CnLaw.Semantics.PeopleMediation.Personnel.duties_iff"
+  },
+  {
+    "law_id": "cn_09_009",
+    "article": "24",
+    "module": "CnLaw.Semantics.Procedural.PeopleMediation.Personnel",
+    "theorem": "CnLaw.Semantics.PeopleMediation.Personnel.mediation_duties_pending"
   }
 ]
