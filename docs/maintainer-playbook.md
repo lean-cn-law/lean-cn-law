@@ -29,6 +29,14 @@
 
 ---
 
+### 并行审查与协助修订
+
+1. **先看影响。** 优先处理阻碍多份 PR 的基建、数据和法学复核工具。调整公共规则前，抽查受影响的在途 PR，说明过渡安排。优先处理仍须满足全部审查与合入条件。
+2. **按证据提醒。** `scripts/nudge_stale_drafts.py` 默认在 CI 汇总成功且计时满 4 小时，或计时满 24 小时后提醒。计时取 PR 创建与最近推送两者中较晚的时间，缺少推送时间时用提交时间。标题、可见正文或标签中的 `保留草稿`、`请勿接管`、`WIP` 等可停止提醒。脚本无法据此判断作者是否已在评论中回应。
+3. **核实当前提交。** 核对退修对应的提交、作者回复和必需检查。只读摘要中的 `checks_detail=FAILURE` 要求当前提交汇总失败、两个必需检查各有唯一且明确的终态，至少一项失败或超时。`OTHER` 不足以认定失败。仅有冲突或普通评论时人工核实。提醒、分支可写或检查失败均不授予接管权限。获明确委托参与修订者保留作者署名，交由未参与修改者独审。
+4. **区分实现、证明和法源。** 以证明不足退修须列明核心承诺、可达输入和全部相关定理仍允许的错误结果。等强证明或范围外增强不阻塞。反复出现的问题先用正反例试验本地检查，评估误报、漏报和耗时，再讨论是否纳入 CI。外部 Fork 的差异须先完整审阅，执行待审代码时隔离凭证与写权限。
+5. **向反馈人说明结果。** 对邮件或口述意见先确认公开范围与署名，按[复核台账](review/README.md)记录，核对模型影响并回传修订结果。公开摘要引用可复算的快照，清楚区分机器线索与已确认结论。
+
 ## 一、PR 接收与分流规范
 
 1. **Draft PR 边界原则**
@@ -112,7 +120,7 @@ python scripts/preview_merge.py branch-a branch-b
    - `Sync Contributors Wall`（`.github/workflows/contributors.yml`）单独定时批量运行，可在 `main` 上手动触发。
    - `Deploy Online Technical Report to GitHub Pages`（`.github/workflows/pages.yml`）
    - `Publish community site after merge`（`.github/workflows/publish-community.yml`，通过最小权限 GitHub App 凭据向组织官网仓库派发发布）
-   - `National Z3 replay`（`.github/workflows/national-z3-replay.yml`，每周一及手动独立重算全国 Z3 结果并保留差异诊断）
+   - `National Z3 replay`（`.github/workflows/national-z3-replay.yml`，每周一及手动独立重算全国 Z3 结果并保留差异诊断；故障处置与本地复验见 [`docs/runbooks/national-z3-replay.md`](runbooks/national-z3-replay.md)）
    - 组织官网从项目仓库的 `site/` 发布；核对生产部署结果请查看[官网发布记录](https://github.com/lean-cn-law/lean-cn-law.github.io/actions/workflows/pages.yml)。
 
 7. **维护项目状态页与语义化发版**：
@@ -159,7 +167,7 @@ python scripts/citation_evidence_gaps.py --source labor_contract_law_impl --arti
    - **维护者（Maintainer）**：在扁平共治体系中与各类负责人、Owner 处于同等地位——不仅负责对 Ready PR 执行渐进式独立只读审查（[`.agents/skills/lean-cn-law-pr-review/SKILL.md`](../.agents/skills/lean-cn-law-pr-review/SKILL.md)）、审阅并核准外部 Fork CI、维护 CI 门禁与合入发版，更应按第零节主动把权限用起来——积极审查与合并**其他社区贡献者**的 PR（而非只顾自己的 PR）、自主运行 RSI 治理并拍板重要决策、把自身与同行维护者的关键决策提炼沉淀进 [`docs/decisions.md`](decisions.md)、在 Discussions 中大胆提出洞见与引领社区方向，系统性地最大程度调度其他社区开发者的贡献热情，加快推进路线图并确保项目锚定正确方向。
    - **成员推荐与权限**。维护者可根据 PR、法学复核、有效 Issue 或 Discussion 推荐人选。贡献者墙记录只提供线索，Agent 发出具体邀请须有明确授权。
      - 扩大组织成员准入范围或调整 `triage`、`maintain` 权限须由维护者明确共决并记录。确认前沿用现行标准。
-   - **按专业背景移交审查与 `CODEOWNERS` 反邮件轰炸原则**：[`.github/CODEOWNERS`](../.github/CODEOWNERS) 严禁设置 `*` 通配符或将仓库 Owner 挂到日常语义/文档路径以免造成邮件轰炸；保留 `/docs/` 下研究、复核和专题等文档的负责人，仅对 `/docs/mapping/` 和 `/docs/en/mapping/` 设置空负责人规则；Owner 仅保留在核心宪法与治理路径（`AGENTS.md`、`GOVERNANCE.md`、`LICENSE`、`docs/decisions.md`、`docs/{,en/}ROADMAP.md`、`.github/`），八大法律部门子树仅路由给主动认领的对应部门维护者。涉及实质法学口径分歧、疑难案例裁断或公开定性变更的 PR 与 Issue，仅移交给具备法学专业背景的维护者与领域专家；纯工程基建与条文清晰且通过独立审查的 PR 由工程维护者直接验证并合入。
+   - **按专业背景移交审查与 `CODEOWNERS` GitHub Teams 路由原则**：[`.github/CODEOWNERS`](../.github/CODEOWNERS) 严禁设置 `*` 通配符或将 Owner 挂到日常语义/文档路径以免造成邮件轰炸。高影响路径统一路由到 GitHub Teams（[Discussions #2739](https://github.com/lean-cn-law/lean-cn-law/discussions/2739) 第二批）：核心 Lean 内核、校验脚本与工作流路由给 `@lean-cn-law/kernel-and-ci`，宪法与治理文件路由给 `@lean-cn-law/governance`，双语官网页路由给 `@lean-cn-law/site-and-docs`（两张微信群二维码另保留社区负责人）；八大法律部门语义子树、生成骨架、示例、findings、语料与 `docs/mapping/` 等日常路径不再设置 CODEOWNERS 路由，由自动打标与开放审查池承接。涉及实质法学口径分歧、疑难案例裁断或公开定性变更的 PR 与 Issue，仅移交给具备法学专业背景的维护者与领域专家；纯工程基建与条文清晰且通过独立审查的 PR 由工程维护者直接验证并合入。
 
 2. **高信噪比分流纪律（自动打标与稀缺注意力保护）**
    - `.github/workflows/triage-and-label.yml` 的打标作业（仅用内置 `GITHUB_TOKEN`、遵循 Fork 只读安全边界），自动为新 Issue（解析 YAML 表单部门下拉项）与 PR（按修改路径）贴上 `dept:*` 与专业轨道标签（`track:lean-engineering`、`track:legal-review`、`track:cross-disciplinary`）；
