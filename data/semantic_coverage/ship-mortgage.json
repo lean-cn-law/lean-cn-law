@@ -1,0 +1,272 @@
+[
+ {
+  "law_id": "cn_03_005",
+  "article": "11",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.priorityCompensationTrigger_both_negated"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "11",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.priorityCompensationTrigger_established_iff"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "11",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.priorityCompensationTrigger_first_sufficient"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "11",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.priorityCompensationTrigger_undetermined"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "12",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.establishmentQualification_established"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "12",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.establishmentQualification_identity"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "12",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.establishmentQualification_undetermined"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "12",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.establishmentRequirements_established_iff"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "12",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.establishmentRequirements_fail_closed"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "12",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.establishmentRequirements_one_undetermined"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "12",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.writtenContractDuty_established"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "12",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.writtenContractDuty_identity"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "13",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.jointRegistrationDuty_established_iff"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "13",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.jointRegistrationDuty_fail_closed"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "13",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.publicInspectionRight_identity"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "13",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.registrationDuty_identity"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "13",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.unregisteredNoAdversary_identity"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "13",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.unregisteredNoAdversary_no_unregistered"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "13",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.unregisteredNoAdversary_unregistered_triggers"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "14",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.shipbuildingMortgagePermission_identity"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "14",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.shipbuildingMortgagePermission_is_permission_not_duty"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "14",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.shipbuildingSubmitFilesDuty_identity"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "15",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.mortgageeInsuranceRight_identity"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "15",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.mortgageeInsuranceRight_uninsured_triggers"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "15",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.mortgagorInsuranceDuty_established_iff"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "15",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.mortgagorInsuranceDuty_fail_closed"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "16",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.jointOwnershipConsent_established_iff"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "16",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.jointOwnershipConsent_fail_closed"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "16",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.mortgageSurvivesPartition_identity"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "16",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.shareBySharesConsent_established_iff"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "16",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.shareBySharesConsent_fail_closed"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "17",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.mortgageTransferPermission_established_iff"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "17",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.mortgageTransferPermission_fail_closed"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "17",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.mortgageUnaffectedByTransfer_identity"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "18",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.mortgageFollowsClaim_established_iff"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "18",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.mortgageFollowsClaim_fail_closed"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "19",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.registeredBeforeUnregisteredPriority_established_iff"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "19",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.registeredBeforeUnregisteredPriority_fail_closed"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "19",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.registeredByTimePriority_established_iff"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "19",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.registeredByTimePriority_fail_closed"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "19",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.unregisteredByClaimRatioPriority_established_iff"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "19",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.unregisteredByClaimRatioPriority_fail_closed"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "20",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.subrogationPriority_established_iff"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "20",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.subrogationPriority_fail_closed"
+ },
+ {
+  "law_id": "cn_03_005",
+  "article": "20",
+  "module": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Maritime.ShipMortgage.subrogationPriority_trigger_or_first"
+ }
+]
