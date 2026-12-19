@@ -1,0 +1,356 @@
+[
+  {
+    "law_id": "cn_04_028",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.fraud_gain_rectification_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.fraud_gain_rectification_negated_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.fraud_gain_rectification_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.fraud_gain_civil_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.fraud_gain_civil_negated_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.fraud_gain_civil_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.fraud_gain_criminal_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.fraud_gain_criminal_negated_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.fraud_gain_criminal_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.fraud_gain_rectification_boundaries"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.fraud_gain_civil_boundaries"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.fraud_gain_criminal_boundaries"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.service_deceit_rectification_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.service_deceit_rectification_negated_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.service_deceit_rectification_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.service_deceit_revocation_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.service_deceit_revocation_negated_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.service_deceit_revocation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.service_deceit_civil_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.service_deceit_civil_negated_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.service_deceit_civil_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.service_deceit_criminal_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.service_deceit_criminal_negated_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.service_deceit_criminal_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.service_deceit_revocation_requires_serious"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.service_deceit_boundaries"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.service_deceit_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.service_secret_leak_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.service_secret_leak_negated_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.service_secret_leak_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.service_secret_leak_boundaries"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.supervision_discipline_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.supervision_discipline_negated_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.supervision_discipline_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.supervision_each_ground_sufficient"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.supervision_criminal_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.supervision_criminal_negated_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.supervision_criminal_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.supervision_boundaries"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.encroachment_liability_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.encroachment_liability_negated_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.encroachment_liability_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.encroachment_fine_available_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.encroachment_fine_available_negated_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.encroachment_fine_available_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.encroachment_criminal_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.encroachment_criminal_negated_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.encroachment_criminal_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.encroachment_boundaries"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.encroachment_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.employee_breach_civil_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.employee_breach_civil_negated_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.employee_breach_civil_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.employee_breach_civil_requires_loss"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.employee_breach_criminal_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.employee_breach_criminal_negated_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.employee_breach_criminal_undetermined_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.employee_breach_boundaries"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.TechnologyTransfer.Liability",
+    "theorem": "CnLaw.Semantics.TechnologyTransfer.Liability.employee_breach_unknown_boundaries"
+  }
+]

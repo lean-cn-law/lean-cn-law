@@ -1,0 +1,22 @@
+---
+
+## 科技成果转化中弄虚作假、欺骗、侵占与泄密的责任边界
+
+[《中华人民共和国促进科技成果转化法》](https://www.most.gov.cn/xxgk/xinxifenlei/fdzdgknr/fgzc/flfg/201512/t20151204_122621.html)（2015-08-29 修正，2015-10-01 施行，`cn_04_028`）。科技部全文与固定镜像 `lexifina/china-law@8cfb75cf/法律/促进科技成果转化法` 所载条文一致。本专题只取第47、48、49、50、51条，所引原文均为该镜像中的条文本句。
+
+模块 `CnLaw.Semantics.Administrative.TechnologyTransfer.Liability`，命名空间 `CnLaw.Semantics.TechnologyTransfer.Liability`。
+
+| 条款 | 前提、结论与边界 | 定理 |
+| --- | --- | --- |
+| 47 | 在科技成果转化活动中弄虚作假、采取欺骗手段（`deceive`），并骗取奖励和荣誉称号、诈骗钱财或非法牟利（`gain`），两者均确认才触发责令改正、取消奖励和荣誉称号、没收违法所得并处罚款。任一项明确否定即否定（即使另一项未核实）；两者均无明确否定且至少一项未核实时才未定。给他人造成经济损失需另行确认才负民事赔偿；构成犯罪需另行确认才负刑事责任；损失或犯罪未定时相应后果未定，不转为已确认或已否定。 | `fraud_gain_rectification_iff`, `fraud_gain_rectification_negated_iff`, `fraud_gain_rectification_undetermined_iff`, `fraud_gain_civil_iff`, `fraud_gain_civil_negated_iff`, `fraud_gain_civil_undetermined_iff`, `fraud_gain_criminal_iff`, `fraud_gain_criminal_negated_iff`, `fraud_gain_criminal_undetermined_iff`, `fraud_gain_rectification_boundaries`, `fraud_gain_civil_boundaries`, `fraud_gain_criminal_boundaries` |
+| 48.1 | 故意提供虚假的信息、实验结果或者评估意见等欺骗当事人（`falseInfo`），或者与当事人一方串通欺骗另一方当事人（`collusion`），任一确认即构成行为要件，触发责令改正、没收违法所得并处罚款；两者均明确否定才否定；两者均无明确否定而至少一项未核实时行为要件未定。情节严重须另行确认，才由工商行政管理部门吊销营业执照；给他人造成经济损失须另行确认，才负民事赔偿；构成犯罪须另行确认，才负刑事责任。 | `service_deceit_rectification_iff`, `service_deceit_rectification_negated_iff`, `service_deceit_rectification_undetermined_iff`, `service_deceit_revocation_iff`, `service_deceit_revocation_negated_iff`, `service_deceit_revocation_undetermined_iff`, `service_deceit_civil_iff`, `service_deceit_civil_negated_iff`, `service_deceit_civil_undetermined_iff`, `service_deceit_criminal_iff`, `service_deceit_criminal_negated_iff`, `service_deceit_criminal_undetermined_iff`, `service_deceit_revocation_requires_serious`, `service_deceit_boundaries`, `service_deceit_unknown_boundaries` |
+| 48.2 | 泄露国家秘密（`stateSecret`）或者当事人的商业秘密（`commercialSecret`），任一确认即触发本款转致条款：依照有关法律、行政法规的规定承担相应法律责任；两者均明确否定才否定；均无明确否定且至少一项未核实时未定。模型只核转致入口，不判断具体责任种类、数额及所转致规范的构成要件。 | `service_secret_leak_iff`, `service_secret_leak_negated_iff`, `service_secret_leak_undetermined_iff`, `service_secret_leak_boundaries` |
+| 49 | 科学技术行政部门和其他有关部门及其工作人员在科技成果转化中滥用职权、玩忽职守或者徇私舞弊，三者任一确认即由任免机关或者监察机关对直接负责的主管人员和其他直接责任人员给予处分；三者均明确否定才否定；均无明确否定且至少一项未核实时未定。构成犯罪须另行确认，才负刑事责任。 | `supervision_discipline_iff`, `supervision_discipline_negated_iff`, `supervision_discipline_undetermined_iff`, `supervision_each_ground_sufficient`, `supervision_criminal_iff`, `supervision_criminal_negated_iff`, `supervision_criminal_undetermined_iff`, `supervision_boundaries` |
+| 50 | 以唆使窃取、利诱胁迫等手段（`means`）侵占他人的科技成果并侵犯他人合法权益（`encroach`），两者均确认的，依法承担民事赔偿责任，且罚款要件具备；条文明定“可以处以罚款”，`fineAvailable` 成立只表示可罚要件具备，不表示必须罚款。任一项明确否定即否定；两者均无明确否定且至少一项未核实时未定。构成犯罪须另行确认，才负刑事责任。手段以“等”字兜底，未落入明列的唆使窃取、利诱胁迫时，手段要件填未定。 | `encroachment_liability_iff`, `encroachment_liability_negated_iff`, `encroachment_liability_undetermined_iff`, `encroachment_fine_available_iff`, `encroachment_fine_available_negated_iff`, `encroachment_fine_available_undetermined_iff`, `encroachment_criminal_iff`, `encroachment_criminal_negated_iff`, `encroachment_criminal_undetermined_iff`, `encroachment_boundaries`, `encroachment_unknown_boundaries` |
+| 51 | 职工未经单位允许泄露本单位技术秘密（`leakSecret`）、擅自转让或变相转让职务科技成果（`unauthorizedTransfer`），或者参加科技成果转化的有关人员违反与本单位的协议，在离职、离休、退休后约定的期限内从事与原单位相同的科技成果转化活动（`postDeparture`），任一确认即构成行为要件；三者均明确否定才否定；均无明确否定且至少一项未核实时未定。给本单位造成经济损失须另行确认，才负民事赔偿责任；构成犯罪须另行确认，才负刑事责任。损失明确否定即否定民事赔偿列。 | `employee_breach_civil_iff`, `employee_breach_civil_negated_iff`, `employee_breach_civil_undetermined_iff`, `employee_breach_civil_requires_loss`, `employee_breach_criminal_iff`, `employee_breach_criminal_negated_iff`, `employee_breach_criminal_undetermined_iff`, `employee_breach_boundaries`, `employee_breach_unknown_boundaries` |
+
+第47条的“政府有关部门依照管理职责”只抽象为行政责任通道，不判断具体主管部门、罚款幅度与管辖。第48条第1款不判断“情节严重”的门槛与工商行政管理部门吊照的程序；第2款的转致不展开其他法律、行政法规的构成与责任。第49条不判断处分种类（警告、记过、降级、撤职、开除等）与幅度。第50条不判断“唆使窃取、利诱胁迫等”中“等”所涵盖的其他手段，也不核定赔偿与罚款数额。第51条不判断“约定的期限”长度、“与原单位相同的科技成果转化活动”的同一性，以及泄密行为是否同时构成侵犯商业秘密。第48条第1款的两种欺骗行为之外、与第47条“弄虚作假”重合的事实是否同时构成本条，须按各条要件分别核验，模型不互相代入。第52条“构成犯罪的，依法追究刑事责任”的一般宣示未单独模型化，各条的刑事责任均以本条“构成犯罪的”文句为支撑。
+
+三态取值说明：明确确认（是）为 `.established`，明确否定（否）为 `.negated`，未核实为 `.undetermined`。条文中的“任一”“全部”按强三值逻辑处理：合取中出现明确否定即为否定，析取中出现明确确认即为确认；“未定”只保留在没有明确否定（合取）或没有明确确认（析取）而仍有未核实项的格子。各条所附“造成经济损失”“情节严重”“构成犯罪”等条件为未定时，相应附随后果保持 `.undetermined`，不代表已否定也不代表已确认。上述各条的 `*_negated_iff`、`*_undetermined_iff` 与 `*_boundaries` 定理逐格给出三态分界与具体取值锁定。
+
+条文抽取结果与模型的独立对照、法学复核均待开展。
