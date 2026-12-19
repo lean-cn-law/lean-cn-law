@@ -254,7 +254,7 @@ theorem stage1_spc56_exclusion_preserves_prior_registered_mortgage
 
 /-! ## 四、逐条字面规则编码与五类结构性顺位病理 / 任意 k 环清算不可能性证明 -/
 
-/-- 第 403 条字面主观对抗规则套用于竞存债权人时的关系：先设立未登记担保对抗后设立恶意债权人。 -/
+/-- 用于检验的一种解释：把第 403 条的对抗效力进一步视为清偿优先。第 403 条未直接规定竞存担保的清偿顺位。 -/
 def LiteralArt403Priority (env : EpistemicEnv) (c1 c2 : SecurityClaim) : Prop :=
   isRegistrableKind c1.kind = true ∧
   c1.regTime = none ∧
@@ -282,7 +282,7 @@ def Art416LiteralPriority (c1 c2 : SecurityClaim) : Prop :=
   IsValidSecurity c2 ∧
   c2.kind ≠ .possessoryLien
 
-/-- 假设性主观善意修正方案（已登记者仅对善意情形胜过在先未登记者）。 -/
+/-- 待检验的假设：后设抵押权人已登记但知道或应当知道在先未登记抵押时，让在先抵押权优先。 -/
 def SubjectiveMortgagePriority (env : EpistemicEnv) (c1 c2 : SecurityClaim) : Prop :=
   isRegistrableKind c1.kind = true ∧
   isRegistrableKind c2.kind = true ∧
@@ -306,7 +306,7 @@ def witnessP_pledge_malafide : SecurityClaim :=
 def envBKnowsA : EpistemicEnv :=
   fun x y => if x == 2 && y == 1 then true else false
 
-/-- 病理 I：字面第 403 条赋予 `A ≻ B`，客观第 414 条第 1 款第（二）项赋予 `B ≻ A`，二者无任何非对称并集。 -/
+/-- 病理 I：若从第 403 条的对抗效力推导出在先未登记抵押权优先，就会与第 414 条第 1 款第（二）项的登记顺位相冲突。 -/
 theorem pathology1_art403_art414_contradiction :
     LiteralArt403Priority envBKnowsA witnessA_unreg witnessB_reg_malafide ∧
     Art414StrictPriority witnessB_reg_malafide witnessA_unreg := by
@@ -323,7 +323,7 @@ theorem no_asymmetric_union_art403_art414
   have ⟨p1, p2⟩ := pathology1_art403_art414_contradiction
   exact hAsymm _ _ (h403 _ _ p1) (h414 _ _ p2)
 
-/-- 病理 II：主观善意登记方案诱发严格三方循环顺位 `A ≻ B ≻ C ≻ A`（Condorcet–Gilmore 循环）。 -/
+/-- 病理 II：若在后抵押权人已登记但知情时让在先未登记抵押权优先，三笔抵押权的清偿顺位可能形成循环 `A ≻ B ≻ C ≻ A`。 -/
 theorem pathology2_subjective_mortgage_3cycle :
     SubjectiveMortgagePriority envBKnowsA witnessA_unreg witnessB_reg_malafide ∧
     SubjectiveMortgagePriority envBKnowsA witnessB_reg_malafide witnessC_reg_bonafide ∧
@@ -339,7 +339,7 @@ theorem pathology3a_art415_unregistered_mortgage_gap :
     ¬ Art415LiteralTimePriority witnessP_pledge_malafide witnessA_unreg := by
   constructor <;> simp [Art415LiteralTimePriority, isRegistrableKind, witnessA_unreg, witnessP_pledge_malafide]
 
-/-- 病理 III-b：若令未登记抵押对抗恶意后设质权，将形成跨担保三方顺位循环 `A ≻ P ≻ C ≻ A`。 -/
+/-- 病理 III-b：若仅因后设质权人知情就让在先未登记抵押权优先，会形成三方清偿顺位循环 `A ≻ P ≻ C ≻ A`。 -/
 theorem pathology3b_cross_security_pledge_3cycle :
     LiteralArt403Priority envBKnowsA witnessA_unreg witnessP_pledge_malafide ∧
     Art415LiteralTimePriority witnessP_pledge_malafide witnessC_reg_bonafide ∧
@@ -785,7 +785,7 @@ theorem slpa_fidelity_art414_reg_time (policy : PMSITiePolicy) (m1 m2 : Security
   unfold SLPAPriority RankKeyLt rankKey publicityTime
   simp [hV1, hV2, hNL1, hNL2, hNP1, hNP2, hK1, hK2, hR1, hR2, hLt]
 
-/-- 忠实于第 414 条第 1 款第（二）项：已登记可登记担保恒严格优先于未登记担保。 -/
+/-- 遵循第 414 条第 1 款第（二）项及第 2 款。同一财产上的竞存担保中，已登记的可登记担保优先于未登记的可登记担保。后设抵押权人是否知情不改变本定理所证的清偿顺位。 -/
 theorem slpa_fidelity_art414_reg_over_unreg (policy : PMSITiePolicy) (mReg mUnreg : SecurityClaim)
     (hK1 : isRegistrableKind mReg.kind = true)
     (hK2 : isRegistrableKind mUnreg.kind = true)
