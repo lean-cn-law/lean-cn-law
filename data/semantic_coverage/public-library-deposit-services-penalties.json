@@ -1,0 +1,164 @@
+[
+  {
+    "law_id": "cn_04_067",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article26_established"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article26_gates"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article26_characterization"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article34Children_established"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article34Children_gates"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article34Children_characterization"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article34_established"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article34_gates"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article34_characterization"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article37_established"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article37_gates"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article37_characterization"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article42_established"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article42_gates"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article42_characterization"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article49_established"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article49_gates"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article49_characterization"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article51_established"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article51_gates"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article51_characterization"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article52_established"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article52_gates"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article52_characterization"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "54",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article54_established"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "54",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article54_gates"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "54",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.DepositServicesPenalties.article54_characterization"
+  }
+]
