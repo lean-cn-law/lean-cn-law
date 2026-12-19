@@ -1,0 +1,368 @@
+[
+  {
+    "law_id": "cn_07_002",
+    "article": "73",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article73Paragraph1_established"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "73",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article73Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "73",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article73Paragraph1_fine_characterization"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "73",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article73Paragraph1_fine_bounds"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "73",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article73Paragraph2_established"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "73",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article73Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "73",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article73Paragraph2_established_iff"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "73",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article73Paragraph2_negated_iff"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "73",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article73Paragraph3_established"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "73",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article73Paragraph3_gates"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "73",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article73Paragraph3_fine_characterization"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "73",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article73Paragraph3_same_as_paragraph1"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "74",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article74Paragraph1_established"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "74",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article74Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "74",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article74Paragraph1_firstFine_characterization"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "74",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article74Paragraph1_secondFine_characterization"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "74",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article74Paragraph2_established"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "74",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article74Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "74",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article74Paragraph2_replant_characterization"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "74",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article74Paragraph2_replant_bounds"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "74",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article74Paragraph3_established"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "74",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article74Paragraph3_gates"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "74",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article74Paragraph3_established_iff"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "74",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article74Paragraph3_negated_iff"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "75",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article75_established"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "75",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article75_gates"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "75",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article75_established_iff"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "75",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article75_negated_iff"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "76",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article76Paragraph1_established"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "76",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article76Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "76",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article76Paragraph1_fine_characterization"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "76",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article76Paragraph1_replant_characterization"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "76",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article76Paragraph2_established"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "76",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article76Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "76",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article76Paragraph2_fine_characterization"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "76",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article76Paragraph2_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "76",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article76_theft_fine_above_excessive"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "78",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article78_established"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "78",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article78_gates"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "78",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article78_fine_characterization"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "78",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article78_fine_bounds"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "79",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article79_established"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "79",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article79_gates"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "79",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article79_fine_characterization"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "79",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article79_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "80",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article80_established"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "80",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article80_gates"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "80",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article80_fine_characterization"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "80",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article80_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "81",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article81Paragraph1_established"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "81",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article81Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "81",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article81Paragraph1_established_iff"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "81",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article81Paragraph1_negated_iff"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "82",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article82Paragraph1_established"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "82",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article82Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "82",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article82Paragraph1_established_iff"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "82",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article82Paragraph1_negated_iff"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "82",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article82Paragraph2_established"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "82",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article82Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "82",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article82Paragraph2_firstTrigger_iff"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "82",
+    "module": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.Forestry.PenaltyTiers.article82Paragraph2_secondTrigger_iff"
+  }
+]
