@@ -1,0 +1,134 @@
+[
+  {
+    "law_id": "cn_08_001",
+    "article": "266",
+    "module": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion",
+    "theorem": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion.fraudRegionalStandardValid_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "266",
+    "module": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion",
+    "theorem": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion.fraudCloseRelativeSafeHarbor_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "266",
+    "module": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion",
+    "theorem": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion.art266CompletedFraud_liability_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "266",
+    "module": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion",
+    "theorem": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion.art266CompletedFraud_tier_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "266",
+    "module": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion",
+    "theorem": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion.art266CompletedFraud_monotonic_in_amount"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "266",
+    "module": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion",
+    "theorem": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion.art266AttemptedFraud_sentencing_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "266",
+    "module": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion",
+    "theorem": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion.fraudMixedCompletion_resolution_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "266",
+    "module": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion",
+    "theorem": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion.fraudMinorNonProsecutionEligible_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "266",
+    "module": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion",
+    "theorem": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion.fraudKnowingAssistanceAccomplice_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "266",
+    "module": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion",
+    "theorem": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion.fraudLexSpecialis_and_art8Competition_bifurcation"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "266",
+    "module": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion",
+    "theorem": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion.fraudThirdPartyClawback_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "266",
+    "module": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion",
+    "theorem": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion.art266Fraud_all_fen_and_telecom_boundaries"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "274",
+    "module": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion",
+    "theorem": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion.extortionRegionalStandardValid_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "274",
+    "module": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion",
+    "theorem": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion.extortionDualEntry_and_halfThreshold_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "274",
+    "module": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion",
+    "theorem": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion.art274Extortion_tier_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "274",
+    "module": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion",
+    "theorem": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion.extortion_asymmetric_50pct_entry_vs_80pct_escalation"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "274",
+    "module": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion",
+    "theorem": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion.art274Extortion_monotonic_in_amount"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "274",
+    "module": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion",
+    "theorem": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion.extortionArt6_relative_and_victimFault_boundary_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "274",
+    "module": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion",
+    "theorem": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion.extortionMinorNonProsecutionEligible_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "274",
+    "module": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion",
+    "theorem": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion.extortionKnowingAssistanceAccomplice_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "274",
+    "module": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion",
+    "theorem": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion.extortionFineCompliant_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "274",
+    "module": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion",
+    "theorem": "CnLaw.Semantics.Criminal.PropertyOffences.FraudAndExtortion.art274Extortion_all_fen_count_and_fine_boundaries"
+  }
+]
