@@ -1,0 +1,284 @@
+[
+  {
+    "law_id": "cn_06_016",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article92Paragraph1_established"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article92Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article92Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article92Paragraph2_established"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article92Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article92Paragraph2_fine_characterization"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article92Paragraph2_threshold_jump"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article92Paragraph3_established"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article92Paragraph3_gates"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article92Paragraph3_triggers_iff"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "93",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article93Paragraph1_established"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "93",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article93Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "93",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article93Paragraph1_triggers_iff"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "93",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article93Paragraph2_established"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "93",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article93Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "93",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article93Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "94",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article94Paragraph1_established"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "94",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article94Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "94",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article94Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "96",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article96_established"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "96",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article96_gates"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "96",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article96_income_fine_characterization"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "102",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article102_established"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "102",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article102_gates"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "102",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article102_characterization"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "103",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article103Paragraph1_established"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "103",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article103Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "103",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article103Paragraph1_fine_characterization"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "103",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article103Paragraph2_established"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "103",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article103Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "103",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article103Paragraph2_triggers_iff"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "104",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article104_established"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "104",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article104_gates"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "104",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article104_triggers_iff"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "106",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article106_established"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "106",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article106_gates"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "106",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article106_characterization"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "108",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article108_established"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "108",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article108_gates"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "108",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article108_characterization"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "109",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article109_established"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "109",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article109_gates"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "109",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article109_characterization"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "112",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article112_established"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "112",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article112_gates"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "112",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article112_characterization"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "112",
+    "module": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.WorkplaceSafety.PenaltyTriggers.article112_daily_growth"
+  }
+]
