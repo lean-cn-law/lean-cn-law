@@ -1,0 +1,710 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "441",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art441_successor_subject_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "441",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art441_obligation_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "441",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art441_cost_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "441",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art441_unknown_inheritance"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "442",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art442_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "442",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art442_agri_authorized_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "442",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art442_construction_authorized_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "442",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art442_agri_ultra_vires_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "442",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art442_construction_ultra_vires_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "442",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art442_agri_unknown_authorization"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "442",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art442_measures_ultra_vires_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "442",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art442_measures_not_adopted"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "442",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art442_measures_correct_actor_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "443",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art443_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "443",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art443_local_gov_emergency_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "443",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art443_local_gov_follow_up_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "443",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art443_enterprise_emergency_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "443",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art443_enterprise_follow_up_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "443",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art443_unknown_risk"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "443",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art443_local_gov_not_subject"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "445",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art445_priority_duty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "445",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art445_designation_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "445",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art445_strict_protection_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "445",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art445_unknown_qualification"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "445",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art445_nonqualifying_no_breach"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "445",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art445_new_construction_ban_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "445",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art445_polluting_project_negated_no_ban"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "445",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art445_existing_project_subject_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "445",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art445_existing_project_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "445",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art445_dismantled_or_closed_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "445",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art445_unknown_deadline_compliance"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "446",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art446_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "446",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art446_investigation_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "446",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art446_classification_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "446",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art446_unknown_cultivation_proposal"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "447",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art447_risk_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "447",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art447_risk_investigation_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "447",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art447_unknown_risk_investigation"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "447",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art447_exceedance_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "447",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art447_risk_assessment_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "447",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art447_classified_management_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "447",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art447_unknown_exceedance"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "448",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art448_plan_scope_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "448",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art448_plan_formulation_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "448",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art448_plan_implementation_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "448",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art448_unknown_implementation"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "448",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art448_unknown_crop_consideration"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "448",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art448_plan_content_cumulative_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "448",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art448_plan_content_open_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "448",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art448_plan_content_readings_disagree"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "448",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art448_plan_content_readings_disagree_on"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "449",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art449_proposal_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "449",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art449_implementation_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "449",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art449_monitoring_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "449",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art449_guidance_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "449",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art449_unknown_approval"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "449",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art449_other_measure_cumulative_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "449",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art449_other_measure_open_not_breach"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "449",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art449_other_measure_readings_disagree"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "449",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art449_other_measure_readings_disagree_on"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "450",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art450_class_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "450",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art450_impact_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "450",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art450_plan_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "450",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art450_measures_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "450",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art450_unknown_impact"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "450",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art450_no_impact_no_duty"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "451",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art451_class_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "451",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art451_risk_control_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "451",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art451_reporting_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "451",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art451_unknown_measures"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "453",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art453_formulation_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "453",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art453_disclosure_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "453",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art453_update_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "453",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art453_unknown_list_status"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "453",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art453_no_change_no_update_breach"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "454",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art454_risk_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "454",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art454_risk_requirement_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "454",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art454_unknown_risk_requirement"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "454",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art454_before_change_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "454",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art454_provincial_deadline_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "454",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art454_unknown_provincial_deadline"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "454",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art454_no_use_change_no_duty"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "454",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art454_report_submission_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "454",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art454_report_review_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "454",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art454_unknown_report_submission"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "455",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art455_responsible_assessment_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "455",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art455_responsible_report_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "455",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art455_land_holder_assessment_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "455",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art455_land_holder_report_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "455",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art455_unknown_exceedance"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "456",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art456_review_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "456",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art456_list_inclusion_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "456",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art456_periodic_report_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "456",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art456_unknown_list_need"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "456",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art456_no_list_need_no_inclusion_breach"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "456",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art456_listed_use_ban_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "456",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art456_unknown_list_status_use"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "456",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art456_unlisted_use_not_banned"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "457",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art457_risk_control_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "457",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art457_groundwater_content_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "457",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art457_reporting_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "457",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art457_unknown_measures"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "458",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art458_discretionary_scope_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "458",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art458_quarantine_condition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "458",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art458_unauthorized_measure_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "458",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art458_quarantine_implementation_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "458",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art458_no_measure_no_breach"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "458",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art458_unknown_situation"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "459",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art459_plan_formulation_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "459",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art459_plan_filing_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "459",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art459_plan_implementation_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "459",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art459_groundwater_content_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "459",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art459_unknown_spatial_planning"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "459",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art459_not_in_list_no_duty"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "460",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art460_evaluation_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "460",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art460_filing_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "460",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art460_unknown_evaluation"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "460",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollutionSupp.art460_not_completed_no_duty"
+  }
+]
