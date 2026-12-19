@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_07_014",
+    "article": "2",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.TermDefinitions",
+    "theorem": "CnLaw.Semantics.RenewableEnergy.Terms.hydroSpecialChain_iff"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "2",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.TermDefinitions",
+    "theorem": "CnLaw.Semantics.RenewableEnergy.Terms.appliesToBiomass_iff"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "2",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.TermDefinitions",
+    "theorem": "CnLaw.Semantics.RenewableEnergy.Terms.renewable_cross_law_not_equivalent"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "2",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.TermDefinitions",
+    "theorem": "CnLaw.Semantics.RenewableEnergy.Terms.renewable_candidates_pending"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "2",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.TermDefinitions",
+    "theorem": "CnLaw.Semantics.RenewableEnergy.Terms.renewable_scope_readings_disagree"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "32",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.TermDefinitions",
+    "theorem": "CnLaw.Semantics.RenewableEnergy.Terms.biomassLawDefinition_iff"
+  },
+  {
+    "law_id": "cn_07_024",
+    "article": "75",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.TermDefinitions",
+    "theorem": "CnLaw.Semantics.RenewableEnergy.Terms.energyLawBiomassDefinition_iff"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "32",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.TermDefinitions",
+    "theorem": "CnLaw.Semantics.RenewableEnergy.Terms.biomass_energyLaw_implies_law"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "32",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.TermDefinitions",
+    "theorem": "CnLaw.Semantics.RenewableEnergy.Terms.independentSystem_iff"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "32",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.TermDefinitions",
+    "theorem": "CnLaw.Semantics.RenewableEnergy.Terms.energyCrop_iff"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "32",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.TermDefinitions",
+    "theorem": "CnLaw.Semantics.RenewableEnergy.Terms.bioLiquid_iff"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "32",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.TermDefinitions",
+    "theorem": "CnLaw.Semantics.RenewableEnergy.Terms.biomass_cross_law_not_equivalent"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "32",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.TermDefinitions",
+    "theorem": "CnLaw.Semantics.RenewableEnergy.Terms.biomass_candidates_pending"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "32",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.TermDefinitions",
+    "theorem": "CnLaw.Semantics.RenewableEnergy.Terms.biomass_scope_readings_disagree"
+  }
+]
