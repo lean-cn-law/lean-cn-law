@@ -79,6 +79,12 @@
   },
   {
     "law_id": "cn_07_018",
+    "article": "41",
+    "module": "CnLaw.Semantics.Ecology.Biosecurity.Research",
+    "theorem": "CnLaw.Semantics.Biosecurity.Research.application_trigger_status"
+  },
+  {
+    "law_id": "cn_07_018",
     "article": "50",
     "module": "CnLaw.Semantics.Ecology.Biosecurity.Research",
     "theorem": "CnLaw.Semantics.Biosecurity.Research.incident_iff"
@@ -94,5 +100,23 @@
     "article": "50",
     "module": "CnLaw.Semantics.Ecology.Biosecurity.Research",
     "theorem": "CnLaw.Semantics.Biosecurity.Research.missing_control"
+  },
+  {
+    "law_id": "cn_07_018",
+    "article": "50",
+    "module": "CnLaw.Semantics.Ecology.Biosecurity.Research",
+    "theorem": "CnLaw.Semantics.Biosecurity.Research.incident_control_status"
+  },
+  {
+    "law_id": "cn_07_018",
+    "article": "50",
+    "module": "CnLaw.Semantics.Ecology.Biosecurity.Research",
+    "theorem": "CnLaw.Semantics.Biosecurity.Research.incident_report_status"
+  },
+  {
+    "law_id": "cn_07_018",
+    "article": "50",
+    "module": "CnLaw.Semantics.Ecology.Biosecurity.Research",
+    "theorem": "CnLaw.Semantics.Biosecurity.Research.incident_outside_founder"
   }
 ]

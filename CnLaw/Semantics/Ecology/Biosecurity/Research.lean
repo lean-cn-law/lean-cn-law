@@ -344,6 +344,61 @@ theorem missing_control (o : Incident → FactStatus) (h : o .loss = .establishe
   rw [hr]
   rfl
 
+/-- 主管部门的触发结果保留发现事实的三值，不受应对情况影响。 -/
+theorem application_trigger_status (competent found timely remedy control : FactStatus) :
+    (application.expected competent found timely remedy control).1 =
+      if competent = .established then found else .undetermined := by
+  cases competent <;> rfl
+
+-- 若触发恒为否，已发现风险但未补救时首项就会出错。
+example : application.expected .established .established .established .negated .established =
+    (.established, .negated) := rfl
+
+/-- 风险已证且未履行才肯定欠履行。排除风险或已履行则否定，其余待核。 -/
+@[legal_auxiliary "三值风险与履行事实的否定合取真值表"]
+private theorem outstanding_status (risk performed : FactStatus) :
+    risk.and performed.not =
+      if risk = .established ∧ performed = .negated then .established
+      else if risk = .negated ∨ performed = .established then .negated
+      else .undetermined := by
+  cases risk <;> cases performed <;> decide
+
+/-- 设立单位是否欠控制只取决于五类事件和控制事实。 -/
+theorem incident_control_status (o : Incident → FactStatus) (controlled reported : FactStatus) :
+    let risk := ([Incident.leak, .loss, .theft, .robbery, .other].map o).foldr FactStatus.or .negated
+    (incidentCheck.expected .established o controlled reported).2.1 =
+      if risk = .established ∧ controlled = .negated then .established
+      else if risk = .negated ∨ controlled = .established then .negated
+      else .undetermined := by
+  intro risk
+  exact outstanding_status risk controlled
+
+/-- 设立单位是否欠报告只取决于五类事件和报告事实。 -/
+theorem incident_report_status (o : Incident → FactStatus) (controlled reported : FactStatus) :
+    let risk := ([Incident.leak, .loss, .theft, .robbery, .other].map o).foldr FactStatus.or .negated
+    (incidentCheck.expected .established o controlled reported).2.2 =
+      if risk = .established ∧ reported = .negated then .established
+      else if risk = .negated ∨ reported = .established then .negated
+      else .undetermined := by
+  intro risk
+  exact outstanding_status risk reported
+
+/-- 非设立单位或身份未明时仍查事件，两项欠履行均待核。 -/
+theorem incident_outside_founder (u : FactStatus) (h : u ≠ .established)
+    (o : Incident → FactStatus) (c r : FactStatus) :
+    incidentCheck.expected u o c r =
+      ((incidents.expected.map o).foldr FactStatus.or .negated, .undetermined, .undetermined) := by
+  simp only [incidentCheck, ite_eq_right h]
+
+-- 仅被盗且已控制。若以控制代替报告，末项会把漏报或待核都误判为否。
+example : incidentCheck.expected .established
+    (fun i => if i = .theft then .established else .negated) .established .negated =
+    (.established, .negated, .established) := rfl
+
+example : incidentCheck.expected .established
+    (fun i => if i = .theft then .established else .negated) .established .undetermined =
+    (.established, .negated, .undetermined) := rfl
+
 example : entryCheck.expected (some .medium)
     ⟨.established, .established, .established, .negated, .established⟩ = .established := rfl
 
