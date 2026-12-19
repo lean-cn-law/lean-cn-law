@@ -1,0 +1,50 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "965",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CircularGreenDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CircularGreenDevelopment.cleanProductionMeasures_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "966",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CircularGreenDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CircularGreenDevelopment.monitoring_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "967",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CircularGreenDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CircularGreenDevelopment.mandatoryAudit_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "967",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CircularGreenDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CircularGreenDevelopment.reporting_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "967",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CircularGreenDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CircularGreenDevelopment.reporting_readings_disagree"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "967",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CircularGreenDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CircularGreenDevelopment.supervision_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "968",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CircularGreenDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CircularGreenDevelopment.voluntaryAgreementAndPublication_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "969",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CircularGreenDevelopment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CircularGreenDevelopment.marking_iff"
+  }
+]
