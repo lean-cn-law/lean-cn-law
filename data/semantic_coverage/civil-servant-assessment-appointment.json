@@ -1,0 +1,236 @@
+[
+  {
+    "law_id": "cn_04_045",
+    "article": "35",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article35_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "35",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article35_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "35",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article35_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article36_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article36_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article36_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article37Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article37Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article37Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article37Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article37Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article37Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article40Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article40Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article40Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article40Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article40Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article40Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "41",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article41_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "41",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article41_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "41",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article41_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article42_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article42_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article42_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article43_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article43_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article43_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article44_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article44_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article44_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article45Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article45Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article45Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article45Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article45Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article45Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article46_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article46_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.AssessmentAppointment.article46_characterization"
+  }
+]
