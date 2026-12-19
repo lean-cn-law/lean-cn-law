@@ -15,6 +15,12 @@
     "law_id": "cn_04_061",
     "article": "7",
     "module": "CnLaw.Semantics.Administrative.DefenseTransport.Mobilization",
+    "theorem": "CnLaw.Semantics.Administrative.DefenseTransport.Mobilization.requisition_open_status"
+  },
+  {
+    "law_id": "cn_04_061",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.DefenseTransport.Mobilization",
     "theorem": "CnLaw.Semantics.Administrative.DefenseTransport.Mobilization.requisition_wrong_actor"
   },
   {
@@ -28,6 +34,12 @@
     "article": "35",
     "module": "CnLaw.Semantics.Administrative.DefenseTransport.Mobilization",
     "theorem": "CnLaw.Semantics.Administrative.DefenseTransport.Mobilization.transport_priority_omission"
+  },
+  {
+    "law_id": "cn_04_061",
+    "article": "35",
+    "module": "CnLaw.Semantics.Administrative.DefenseTransport.Mobilization",
+    "theorem": "CnLaw.Semantics.Administrative.DefenseTransport.Mobilization.transport_priority_omission_status"
   },
   {
     "law_id": "cn_04_061",

@@ -64,6 +64,12 @@ theorem requisition_open_resource (s : FactStatus) :
     requisition.expected .established .established .established (.inr s) = s := by
   cases s <;> rfl
 
+/-- 第7条第1款。若确认政府身份后直接返回资源属性，乡级政府有国防需要且
+对象确属其他民用交通资源时会误得肯定，本等式要求否定。 -/
+theorem requisition_open_status (g l n s : FactStatus) :
+    requisition.expected g l n (.inr s) =
+      if g = .established then l.and (n.and s) else .undetermined := by rfl
+
 theorem requisition_wrong_actor (l n : FactStatus) (r : Resource ⊕ FactStatus) :
     requisition.expected .negated l n r = .undetermined := rfl
 
@@ -95,6 +101,13 @@ theorem transport_priority_omission (a t p : FactStatus) :
     priorityArrangement.expected a t p = .established ↔
       a = .established ∧ t = .established ∧ p = .negated := by
   cases a <;> cases t <;> cases p <;> decide
+
+/-- 第35条第2款。已确认公民承担任务时，若把优先安排情况未知判成
+确定无遗漏，就会得到否定，本等式要求未定。 -/
+theorem transport_priority_omission_status (a t p : FactStatus) :
+    priorityArrangement.expected a t p =
+      if a = .established ∧ t = .established then p.not else .undetermined := by
+  cases a <;> cases t <;> rfl
 
 theorem priority_assignment_unconfirmed (a t p : FactStatus) (h : t ≠ .established) :
     priorityArrangement.expected a t p = .undetermined := by

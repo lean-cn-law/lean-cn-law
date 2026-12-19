@@ -8,9 +8,9 @@
 
 | 条款 | 事实与边界 | 定理 |
 | --- | --- | --- |
-| 7.1 | 人民政府须达县级（含本级）并有国防需要。民用运载工具、交通设施、交通物资以外的对象另核民用交通资源属性。非政府主体返回未定。 | `requisition_listed_threshold`、`requisition_open_resource`、`requisition_wrong_actor` |
+| 7.1 | 人民政府须达县级（含本级）并有国防需要。民用运载工具、交通设施、交通物资以外的对象另核民用交通资源属性。人民政府身份未获确认时结果未定。身份确认后，其他资源仍须同时满足层级、需要和资源属性三项条件。 | `requisition_listed_threshold`、`requisition_open_resource`、`requisition_open_status`、`requisition_wrong_actor` |
 | 12.1 | 战时或平时特殊情况，且需要采取交通领域国防动员措施，才触发本款转引。 | `transport_referral_iff` |
-| 35.2 | 公民或组织承担国防运输任务却未优先安排，普通平时也能查出这项缺失。未确认承担任务时不评价履行。 | `transport_priority_omission`、`priority_assignment_unconfirmed`、`priority_without_mobilization` |
+| 35.2 | 公民或组织承担国防运输任务却未优先安排，普通平时也能查出这项缺失。主体身份或任务承担未获确认时，结果未定。两者均确认后，已优先安排则无遗漏，未安排则有遗漏，是否优先安排不明则待核。 | `transport_priority_omission`、`transport_priority_omission_status`、`priority_assignment_unconfirmed`、`priority_without_mobilization` |
 | 36.2 | 承担战略投送支援任务的企业须编组人员和装备、按规定制定实施预案、满足必要的训练和演练要求。人员编组不能替代装备编组。 | `deployment_preparation_iff`、`deployment_equipment_missing` |
 | 41 | 各级国防交通主管机构组织政府有关部门和有关军事机关制定方案，须明确重点交通目标、线路、保障原则、任务、技术措施和组织措施。 | `transport_plan_complete` |
 | 43 | 对方案确定的重点目标，管理单位和预定承担保障任务的单位都须编制预案并准备。即使组织措施尚待核实，仍可单独查明目标指定和准备情况。 | `target_preparation_iff`、`transport_plan_partial_evidence` |
