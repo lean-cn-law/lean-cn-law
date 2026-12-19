@@ -25,10 +25,9 @@ import CnLaw.Kernel.Interpretation
 1. 第二十条“二十二周岁以前”是否含本数属 `interpretiveGap`。
    《民法典》第一千二百五十九条限于“民法所称”，未列“以前”，仅作立法技术参照，
    不直接适用于兵役法。含本数与不含本数均为开放的 `Interpretation.Candidate`。
-2. 军士退休安置的规范分工属 `constructiveLeave`。第五十四条第四款规定一般条件，
-   条例第三十六条在第二十七条第三款授权范围内按等级具体化。
-   依分级服役制度，初级军士通常在达到第二十七条第二款上限前已晋级或退出。
-   这是体系解释，模型保留达到上限的假设输入，不判断个案能否实际达到。
+2. 第五十四条第四款与条例第三十六条的退休条件有等级差异。
+   第二十七条第三款涉及分级服役，单凭该款不能判定退休限制是否在授权范围内。
+   初级军士达到年限或年龄门槛仅为假设输入，现实可达性待核。
 
 ## 模型边界
 - 年龄、服役年数一律为已核定的整周岁、整年（`Nat`）；
@@ -57,7 +56,7 @@ open CnLaw CnLaw.Interpretation
 /--
 第十五条第一款：男性公民应当进行初次兵役登记的年度。
 
-周岁于生日当日届满，故出生年 `b` 的男性公民在 `b + 18` 年
+假设“以前”含当日且周岁于生日当日届满，则出生年 `b` 的男性公民在 `b + 18` 年
 （含十二月三十一日出生者）首次满足“十二月三十一日以前年满十八周岁”。
 女性公民不负本款初次登记义务。
 -/
@@ -67,11 +66,11 @@ open CnLaw CnLaw.Interpretation
 @[legal_model] def registrationModel : LegalModel (Bool → Nat → Nat → Bool) :=
   ⟨{ source := art15p1
      methods := [.literal, .systematic]
-     conclusion := "“十二月三十一日以前”含当日；男性公民在年满十八周岁的公历年度进行初次兵役登记。"
-     scopeNote := "仅刻画首次满足条件的年度；逾期未登记的后果见第五十七条，本模块不处理。"
+     conclusion := "按“十二月三十一日以前”含当日的读法，男性公民在年满十八周岁的公历年度进行初次兵役登记。"
+     scopeNote := "仅按年计算，无法区分十二月三十日和三十一日出生者；逾期未登记的后果见第五十七条，本模块不处理。"
      supporting := [⟨conscriptionReg11p1, .companionNorm,
-       "条例以“当年12月31日以前年满18周岁的男性公民”重述同一范围，未改变年度口径。"⟩]
-     assumptions := ["周岁于生日当日届满；年份为公历年。"]
+       "条例以“当年12月31日以前年满18周岁的男性公民”重述同一范围，相同措辞不能独立证明含当日。"⟩]
+     assumptions := ["假定截止日计入；周岁于生日当日届满；年份为公历年。"]
      externalFacts := ["出生日期及性别以户籍登记为准。"] },
    mustRegisterIn⟩
 
@@ -133,7 +132,7 @@ attribute [legal_auxiliary "未适用学历放宽时的默认分支，第20条�
 - `inclusive`：含本数，该周岁届满后仍在窗口内，至下一周岁生日前（`age ≤ cap`）；
 - `exclusive`：不含本数，须未满该周岁（`age < cap`）。
 
-“放宽至”与“以前”同处一款、替换同一上限，两种读法对三档上限一体适用。
+模型假设“放宽至”与“以前”在三档上限中共用同一种读法。
 -/
 @[legal_model, legal_non_action] inductive CapReading where
   | inclusive
@@ -149,10 +148,9 @@ attribute [legal_auxiliary "不含本数是解释参数，条文未明列该读�
   | .exclusive, cap, age => decide (age < cap)
 
 /--
-应征人员的已核定事实。
-
-`age` 为征集时的整周岁；`armyNeed` 为“根据军队需要”的外部认定
-（第二款女性征集、第三款十七周岁征集共用这一事实输入，但不推定二者需要相同）；
+适用第二十三、二十四条前，调用方须按第二十一条第一款核实已初次兵役登记且初审符合征集条件。
+登记年度推算不能代替身份核实。年龄窗口可单独计算。
+`age` 为征集时的整周岁，成年女性与十七周岁公民的军队需要分别核定。
 第五条、第二十三条、第二十四条的排除与缓征事由一并列出。
 -/
 @[legal_model] structure Applicant where
@@ -190,10 +188,10 @@ attribute [legal_auxiliary "不含本数是解释参数，条文未明列该读�
   ⟨{ source := art20p1
      methods := [.literal, .systematic]
      conclusion := "征集年龄窗口自十八周岁起，上限一般为二十二周岁，普通高校毕业生、研究生最高可放宽至二十四、二十六周岁；“以前”是否含本数并列两种读法。"
-     scopeNote := "仅判断年龄与性别要件；“可以放宽”是授权上限，实际放宽幅度由征兵命令确定。"
+     scopeNote := "仅判断最大窗口，不核实当年是否已征；“可以放宽”是授权上限，实际放宽幅度由征兵命令确定。"
      supporting := [⟨art20p2, .relatedProvision, "女性公民按前款窗口征集，另需军队需要。"⟩,
        ⟨art20p3, .relatedProvision, "年满十七未满十八周岁，须军队需要和本人自愿，不限性别。"⟩]
-     assumptions := ["年龄以征集时整周岁计；周岁于生日当日届满。"]
+     assumptions := ["三档共用同一上限读法；年龄以征集时整周岁计；周岁于生日当日届满。"]
      externalFacts := ["军队需要、本人自愿及学历类别由征集工作机构核定。"] },
    (Education.cap, withinCap, adultWindow, ageEligible)⟩
 
@@ -229,6 +227,21 @@ theorem withinCap_inclusive_iff (cap age : Nat) :
       withinCap .exclusive cap age = true ∨ age = cap := by
   simp [withinCap]
   omega
+
+/-- 成年窗口只取决于年龄、学历及所选上限读法。 -/
+theorem militaryAdultWindow_iff (r : CapReading) (a : Applicant) :
+    adultWindow r a = true ↔ 18 ≤ a.age ∧
+      (if r = .inclusive then a.age ≤ a.education.cap else a.age < a.education.cap) := by
+  cases r <;> simp [adultWindow, withinCap]
+
+/-- 成年女性须有女性征集需要。十七周岁只看该年龄的军需与自愿，不分性别。 -/
+theorem militaryAgeEligible_iff (r : CapReading) (a : Applicant) :
+    ageEligible r a = true ↔
+      (18 ≤ a.age ∧
+        (if r = .inclusive then a.age ≤ a.education.cap else a.age < a.education.cap) ∧
+        (a.male = true ∨ a.armyNeedFemale = true)) ∨
+      (a.age = 17 ∧ a.armyNeedMinor = true ∧ a.volunteers = true) := by
+  simp [ageEligible, militaryAdultWindow_iff, and_assoc]
 
 /-- 学历放宽单调：同一读法下，窗口按 一般 ⊆ 普通高校毕业生 ⊆ 研究生 逐级包含。 -/
 theorem cap_window_monotone (r : CapReading) (age : Nat) :
@@ -314,6 +327,10 @@ example :
       { baseApplicant with age := 26, education := .postgraduate } = false ∧
     ageEligible .inclusive
       { baseApplicant with age := 27, education := .postgraduate } = false ∧
+    ageEligible .inclusive { baseApplicant with age := 19, male := false } = false ∧
+    ageEligible .exclusive
+      { baseApplicant with age := 19, male := false, armyNeedMinor := true, volunteers := true } = false ∧
+    ageEligible .inclusive { baseApplicant with age := 19, male := false, armyNeedFemale := true } = true ∧
     ageEligible .inclusive { baseApplicant with male := false } = false ∧
     ageEligible .inclusive { baseApplicant with male := false, armyNeedFemale := true } = true ∧
     ageEligible .inclusive
@@ -466,7 +483,7 @@ theorem cap_readings_disagree :
   ⟨{ source := art24
      methods := [.literal, .systematic]
      conclusion := "不得服兵役、免服兵役与不征集事由任一成立即不征集。"
-     scopeNote := "排除事由与年龄要件并列判断；不判断第二十四条程序结束后的再次征集。"
+     scopeNote := "适用第二十四条前须外部核实第二十一条第一款的初登和初审资格；不判断第二十四条程序结束后的再次征集。"
      supporting := [⟨art5p2, .relatedProvision, "免服兵役事由。"⟩,
        ⟨art5p3, .relatedProvision, "不得服兵役事由。"⟩]
      externalFacts := ["是否“不适合服兵役”及程序、服刑状态由有关机关认定。"] },
@@ -476,10 +493,26 @@ theorem cap_readings_disagree :
   ⟨{ source := art23
      methods := [.literal, .systematic]
      conclusion := "应征公民是维持家庭生活唯一劳动力的，可以缓征；“可以”为授权，缓征以可被征集为前提。"
-     scopeNote := "只判断缓征是否可得，不判断征集机构是否实际决定缓征。"
+     scopeNote := "以已初次登记且初审符合征集条件为调用前提（第二十一条第一款）。只判断缓征是否可得，不判断征集机构是否实际决定缓征。"
      supporting := [⟨art24, .relatedProvision, "不征集事由与缓征并列，二者法律效果不同。"⟩]
      externalFacts := ["是否“维持家庭生活唯一劳动力”由有关机关认定。"] },
    deferralAvailable⟩
+
+/-- 不得服兵役只取决于是否依法被剥夺政治权利。 -/
+theorem militaryBarred_eq (a : Applicant) : barred a = a.deprivedPoliticalRights := rfl
+
+/-- 免服兵役只取决于第五条第二款所列不适服役事实。 -/
+theorem militaryExempt_eq (a : Applicant) : exempt a = a.seriousDisabilityUnfit := rfl
+
+/-- 第二十四条只核对法定刑事程序和服刑状态。 -/
+theorem militaryNotConscripted_iff (a : Applicant) :
+    notConscripted a = true ↔ a.underCriminalProcess = true ∨ a.servingSentence = true := by
+  simp [notConscripted]
+
+/-- 对已核实身份的应征公民，可征且为维持家庭生活的唯一劳动力，恰好可以缓征。 -/
+theorem militaryDeferralAvailable_iff (r : CapReading) (a : Applicant) :
+    deferralAvailable r a = true ↔ conscriptable r a = true ∧ a.soleLabour = true := by
+  simp [deferralAvailable]
 
 /-- 可被征集的完整刻画（全称）。 -/
 theorem conscriptable_iff (r : CapReading) (a : Applicant) :
@@ -521,6 +554,11 @@ example :
         servingSentence := false
         soleLabour := false }
     conscriptable .inclusive baseApplicant = true ∧
+    deferralAvailable .inclusive baseApplicant = false ∧
+    barred { baseApplicant with deprivedPoliticalRights := true } = true ∧
+    exempt { baseApplicant with deprivedPoliticalRights := true } = false ∧
+    barred { baseApplicant with seriousDisabilityUnfit := true } = false ∧
+    exempt { baseApplicant with seriousDisabilityUnfit := true } = true ∧
     conscriptable .inclusive { baseApplicant with deprivedPoliticalRights := true } = false ∧
     conscriptable .inclusive { baseApplicant with seriousDisabilityUnfit := true } = false ∧
     conscriptable .inclusive { baseApplicant with underCriminalProcess := true } = false ∧
@@ -682,11 +720,11 @@ attribute [legal_auxiliary "初级表示未达条例第36条中级以上门槛�
   ⟨{ source := resettlementReg36
      methods := [.literal, .systematic]
      conclusion := "条例仅对中级以上军士适用年满五十五周岁、服现役满三十年两项退休条件。"
-     scopeNote := "仅计算按等级具体化后的退休条件，不判断初级军士实际能否达到服役上限。"
+     scopeNote := "仅比较文本条件，不判断授权范围，不判断初级军士实际能否达到服役上限。"
      supporting := [⟨resettlementReg36Item1, .companionNorm, "第一项：年满55周岁。"⟩,
        ⟨resettlementReg36Item2, .companionNorm, "第二项：服现役满30年。"⟩,
        ⟨art54p4, .relatedProvision, "上位法规定军士退休的一般条件。"⟩,
-       ⟨art27p3, .relatedProvision, "分级服役办法的授权依据，条例在授权范围内按等级具体化退休条件。"⟩]
+       ⟨art27p3, .relatedProvision, "本款涉及分级服役办法，不能单独据此认定退休等级限制在授权范围内。"⟩]
      externalFacts := ["军士等级（初级或中级以上）由部队核定。"] },
    (Nco.grade, regRetire)⟩
 
@@ -856,6 +894,14 @@ theorem selfEmployed_agree_if_retire_agree (n : Nco) (h : lawRetire n = regRetir
      externalFacts := ["致残事实、残疾等级及该等级是否确有相应安置方式由外部核定，不能仅以供养资格代替。"] },
    lawSelfEmployedByGrade⟩
 
+/-- 按等级有安置方式才分流的读法下，逐月、工作、退休各自排除兜底。 -/
+theorem militaryFallbackByGrade_iff (n : Nco) (hasPlacement : Bool) :
+    lawSelfEmployedByGrade n hasPlacement = true ↔
+      lawMonthly n = false ∧ lawAssigned n = false ∧ lawRetire n = false ∧
+      (n.disabled = false ∨ hasPlacement = false) := by
+  cases hd : n.disabled <;> cases hasPlacement <;>
+    simp [lawSelfEmployedByGrade, hd, and_assoc]
+
 /-- 第二至四款均不适用时，致残但按等级无相应安置方式，两种读法的兜底结论相反。 -/
 theorem disability_readings_diverge (n : Nco) (hm : lawMonthly n = false)
     (hw : lawAssigned n = false) (hr : lawRetire n = false) (hd : n.disabled = true) :
@@ -879,5 +925,19 @@ example :
     lawRetire grade7 = false ∧ regRetire grade7 = false ∧
     lawSelfEmployed grade7 = false ∧ regSelfEmployed grade7 = true ∧
     lawSelfEmployedByGrade grade7 false = true := by decide
+
+/- 按法源分别核对条号，防止同条各款或条例片段错挂到相邻条文。 -/
+example :
+    [art5p2, art5p3, art15p1, art20p1, art20p2, art20p3, art23, art24,
+      art27p2, art27p3, art54p2, art54p3, art54p4, art54p5, art54p6].map
+      (fun s => s.provision.article) =
+    [5, 5, 15, 20, 20, 20, 23, 24, 27, 27, 54, 54, 54, 54, 54] := rfl
+
+example : conscriptionReg11p1.provision.article = 11 := rfl
+
+example :
+    [resettlementReg20p1, resettlementReg25p1, resettlementReg36, resettlementReg36Item1,
+      resettlementReg36Item2, resettlementReg38p1, resettlementReg38p2].map
+      (fun s => s.provision.article) = [20, 25, 36, 36, 36, 38, 38] := rfl
 
 end CnLaw.Semantics.MilitaryService
