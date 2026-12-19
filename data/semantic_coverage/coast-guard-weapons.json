@@ -55,6 +55,24 @@
   },
   {
     "law_id": "cn_04_073",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.CoastGuard.Weapons",
+    "theorem": "CnLaw.Semantics.Administrative.CoastGuard.Weapons.coast_procedure_status"
+  },
+  {
+    "law_id": "cn_04_073",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.CoastGuard.Weapons",
+    "theorem": "CnLaw.Semantics.Administrative.CoastGuard.Weapons.coast_procedure_iff"
+  },
+  {
+    "law_id": "cn_04_073",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.CoastGuard.Weapons",
+    "theorem": "CnLaw.Semantics.Administrative.CoastGuard.Weapons.coast_warning_pending"
+  },
+  {
+    "law_id": "cn_04_073",
     "article": "49",
     "module": "CnLaw.Semantics.Administrative.CoastGuard.Weapons",
     "theorem": "CnLaw.Semantics.Administrative.CoastGuard.Weapons.direct_iff"
@@ -112,5 +130,17 @@
     "article": "51",
     "module": "CnLaw.Semantics.Administrative.CoastGuard.Weapons",
     "theorem": "CnLaw.Semantics.Administrative.CoastGuard.Weapons.inconsistent_reports"
+  },
+  {
+    "law_id": "cn_04_073",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.CoastGuard.Weapons",
+    "theorem": "CnLaw.Semantics.Administrative.CoastGuard.Weapons.immediate_report_status"
+  },
+  {
+    "law_id": "cn_04_073",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.CoastGuard.Weapons",
+    "theorem": "CnLaw.Semantics.Administrative.CoastGuard.Weapons.written_report_status"
   }
 ]

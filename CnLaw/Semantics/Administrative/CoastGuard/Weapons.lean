@@ -504,6 +504,80 @@ theorem inconsistent_reports (a b : Referral) :
     reports.expected a b .negated .established = (.undetermined, .undetermined) := by
   rfl
 
+/-- 非矛盾输入下，立即报告只查本项转致、用武和法定伤亡。 -/
+theorem immediate_report_status (a b : Referral) (u c : FactStatus)
+    (h : ¬ (u = .negated ∧ c = .established)) :
+    (reports.expected a b u c).1 =
+      if a.valid = .established ∧ a.unprovided = .established ∧ a.applicable = .established
+      then u.and c else .undetermined := by
+  simp only [reports, ite_eq_right h, referral, checked, and_eq_established_iff]
+
+/-- 非矛盾输入下，书面报告只查本项转致和用武，不受伤亡及立即报告转致影响。 -/
+theorem written_report_status (a b : Referral) (u c : FactStatus)
+    (h : ¬ (u = .negated ∧ c = .established)) :
+    (reports.expected a b u c).2 =
+      if b.valid = .established ∧ b.unprovided = .established ∧ b.applicable = .established
+      then u else .undetermined := by
+  simp only [reports, ite_eq_right h, referral, checked, and_eq_established_iff]
+
+-- 互换两项转致会把已确认的立即报告与待核的书面报告颠倒。
+example :
+    let yes : Referral := ⟨.established, .established, .established⟩
+    let pending : Referral := ⟨.established, .established, .undetermined⟩
+    reports.expected yes pending .established .established = (.established, .undetermined) ∧
+    reports.expected pending yes .established .established = (.undetermined, .established) :=
+  ⟨rfl, rfl⟩
+
+/-- 主体与材料已核实时，三类事由和警告程序分别取三值。紧急例外只替代警告。 -/
+theorem coast_procedure_status (i : Incident) (k : Weapon) (r : FactStatus) (w : Warning) :
+    procedure.expected .established i k r w =
+      (i.maritimeCounterterror.or (i.maritimeSeriousViolence.or
+        (i.enforcementVesselOrAircraftAttacked.and i.weaponOrOtherDangerousMeans))).and
+        ((r.not.or w.ineffective).or (w.noTime.or w.worseHarmPossible)) := by
+  have hk : FactStatus.ofBool (decide (k ∈ weapons.expected)) = .established := by
+    cases k <;> rfl
+  have last (x : FactStatus) : x.or .negated = x := by cases x <;> rfl
+  have dist (x y z : FactStatus) : (x.and y).or (x.and z) = x.and (y.or z) := by
+    cases x <;> cases y <;> cases z <;> rfl
+  simp [procedure, direct, checked, serious, hk, FactStatus.established_and, grounds48, last, dist]
+
+/-- 另须警告时，警告无效或任一例外各自足够，但仍须具备第48条事由。 -/
+theorem coast_procedure_iff (v : FactStatus) (i : Incident) (k : Weapon)
+    (r : FactStatus) (w : Warning) :
+    procedure.expected v i k r w = .established ↔ v = .established ∧
+      (i.maritimeCounterterror = .established ∨ i.maritimeSeriousViolence = .established ∨
+       i.enforcementVesselOrAircraftAttacked = .established ∧
+       i.weaponOrOtherDangerousMeans = .established) ∧
+      (r = .negated ∨ w.ineffective = .established ∨ w.noTime = .established ∨
+       w.worseHarmPossible = .established) := by
+  have hn : r.not = .established ↔ r = .negated := by cases r <;> decide
+  by_cases hv : v = .established
+  · subst v
+    simp only [coast_procedure_status, and_eq_established_iff, either, hn, or_assoc, true_and]
+  · simp [procedure, checked, hv]
+
+/-- 事由成立、另须警告且无例外时，警告无效尚未查明的，程序待核。 -/
+theorem coast_warning_pending (i : Incident) (k : Weapon)
+    (h : serious.expected .established i k = .established) :
+    procedure.expected .established i k .established
+      ⟨.undetermined, .negated, .negated⟩ = .undetermined := by
+  simp only [procedure, h]
+  rfl
+
+-- 将警告无效固定为否会把第一项改判为否。仅此项证据不足时应待核。
+example :
+    let check := fun x => procedure.expected .established
+      ⟨.established, .negated, .negated, .negated⟩ .shipborne .established ⟨x, .negated, .negated⟩
+    check .established = .established ∧ check .negated = .negated ∧
+      check .undetermined = .undetermined := ⟨rfl, rfl, rfl⟩
+
+-- 即使两个例外都成立，也不能补足全部缺失的用武事由。
+example (k : Weapon) (r : FactStatus) :
+    procedure.expected .established ⟨.negated, .negated, .negated, .negated⟩ k r
+      ⟨.negated, .established, .established⟩ = .negated := by
+  rw [coast_procedure_status]
+  rfl
+
 -- 条号错移不改变计算结果。独立核对各组主引及同款分项、转致所指条例条号。
 example :
     [equipment.reading, grounds46.reading, handheld.reading, grounds47.reading, cargo.reading,
