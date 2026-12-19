@@ -107,8 +107,9 @@
      ```
      在 `main` 上执行无基线核验时，改用 `python scripts/verify_all.py --no-base` 与 `python scripts/sync_registry.py --check-semantics-imports`（`check_semantics_conformance.py` 为增量差异门禁，不接受 `--no-base`；全仓盘点请使用 `--inventory`）。
    - 新的判例校准或回归证明应直接置于所属 `CnLaw/Semantics/`、`CnLaw/Examples/` 或 `CnLawNormVerify/` 模块；历史 `scripts/judgments/*.lean` 仅作存量回归保留（支持删除式迁出，CI 增量门禁拒绝在 `scripts/` 下新增或改写 `.lean` 文件，详见 [`scripts/README.md`](scripts/README.md)）。单独复测存量回放可执行 `lake build` 后运行 `lake env lean --run scripts/judgments/<文件名>.lean`。
-3. **独立审查与文档索引**
+3. **独立审查、超时接力收尾与文档索引**
    - PR 就绪后，由一名未参与撰写的独立审查者按 [`.agents/skills/lean-cn-law-pr-review/SKILL.md`](.agents/skills/lean-cn-law-pr-review/SKILL.md) 执行渐进式审查（必查意图对齐、全系统对齐与安全底线，并按 diff 仅加载命中的专项与高影响清单），实质问题解决后给出 `VERDICT: CONVERGED`；外部 Fork PR 由维护者完整审阅差异后核准 CI。
+   - **放心提交，不必担心无暇跟进**：若您的 Ready PR 收到修改意见、已确认失败的必需 CI 或合并冲突后满 **6 小时**暂无空跟进（或未声明保留的 Draft 满 6 小时无动静），维护者核实实时状态后可直接接力按最新标准补齐完善（完整保留您的原始署名，不覆写提交历史），转为 Ready 后再交由未参与代修的独立审查者复审合入；如您希望自行慢慢打磨或专门保留草稿，只需在标题、正文、标签或评论中注明“保留草稿”“请勿接管”或“负控”即可。
    - 更多文档见：最高准则 [`AGENTS.md`](AGENTS.md) · 开源治理 [`GOVERNANCE.md`](GOVERNANCE.md) · 开发者指南 [`docs/developer-guide.md`](docs/developer-guide.md) · 维护者手册 [`docs/maintainer-playbook.md`](docs/maintainer-playbook.md) · 实时状态 [`docs/STATUS.md`](docs/STATUS.md) · 决策记录 [`docs/decisions.md`](docs/decisions.md) · PR 清单 [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md)。
 
 ### 按法律部门构建试点模块

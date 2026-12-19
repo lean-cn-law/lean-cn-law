@@ -43,8 +43,8 @@
 ## 第四条：平等共建与协作纪律
 
 1. **平等开源社区**：所有参与法学复核、形式化建模、问题反馈与工程建设的贡献者一律平等；贡献者署名由自动化机制客观维护，不设等级叙事。
-2. **批量粒度、看板协作与职责分离**：同一部法律或同一专题的规则建模应按章、节或专题合批提交（单个专题 PR 或 Stacked PR），除证成独立缺陷或定向修复外避免单条微 PR 碎片化；任务认领与方案讨论统一通过 GitHub Projects 与 GitHub Discussions 协调，禁止开设单条认领 Issue。不擅自接管或合入仍处于 `Draft` 状态的 PR；工程与形式化开发 PR 保持聚焦，不与面向公众的图文科普报告混杂；对外部 Fork 贡献须始终坚持“先完整审阅差异，再核准 CI 运行”的安全原则。
-3. **渐进式独立审查、专业分工与项目决策**：除微调错别字外，实质性变更合入前须由一名未参与撰写的独立审查者按**真实差异范围**执行只读审查——必查意图对齐、全系统对齐与安全底线，并按需核查命中的专项（法律语义、Lean 内核、工程数据、对外出版、治理协作）及高影响基建约束；作者修订后由审查者复核，实质问题解决后按最新 40 位提交哈希给出 `VERDICT: CONVERGED`（平台 Ruleset 强制要求 `verify`、`verify-national` 与未解决评审线程清零，与社区独立审查各自独立记账）。独立审查收敛且满足合入条件后，由具备合并权限的维护者及时处理。实质性法学口径争议交由具备法学背景的维护者与法学专家裁断；涉及项目方向、公开结论或兼容性承诺的取舍，由维护者与负责人团队平等共决并在 [`docs/decisions.md`](docs/decisions.md) 留存理由。
+2. **批量粒度、看板协作与职责分离**：同一部法律或同一专题的规则建模应按章、节或专题合批提交（单个专题 PR 或 Stacked PR），除证成独立缺陷或定向修复外避免单条微 PR 碎片化；任务认领与方案讨论统一通过 GitHub Projects 与 GitHub Discussions 协调，禁止开设单条认领 Issue。尊重明确标注保留（如负控测试、开发中勿接管）或仍在活跃推进中的 `Draft` PR；对超时静默且未声明保留的开放 PR（含未及时整改的 Ready PR 与静默超过 6 小时的 `Draft` PR），维护者可接力修复升级至当前标准、按需转为 `Ready` 并交由未参与代修的独立审查者复核后合入，同时完整保留原作者署名。工程与形式化开发 PR 保持聚焦，不与面向公众的图文科普报告混杂；对外部 Fork 贡献须始终坚持“先完整审阅差异，再核准 CI 运行”的安全原则。
+3. **渐进式独立审查、专业分工与项目决策**：除微调错别字外，实质性变更合入前须由一名未参与撰写的独立审查者按**真实差异范围**执行只读审查——必查意图对齐、全系统对齐与安全底线，并按需核查命中的专项（法律语义、Lean 内核、工程数据、对外出版、治理协作）及高影响基建约束；作者或接力维护者修订后由未参与本次修改的独立审查者复核，实质问题解决后按最新 40 位提交哈希给出 `VERDICT: CONVERGED`（平台 Ruleset 强制要求 `verify`、`verify-national` 与未解决评审线程清零，与社区独立审查各自独立记账）。独立审查收敛且满足合入条件后，由具备合并权限的维护者及时处理。实质性法学口径争议交由具备法学背景的维护者与法学专家裁断；涉及项目方向、公开结论或兼容性承诺的取舍，由维护者与负责人团队平等共决并在 [`docs/decisions.md`](docs/decisions.md) 留存理由。
 4. **读者意识与上下文工程**：一切对外文档、官网页面、PR 文案、Issue、Discussion、公开评论、Agent Skills 以及与人类用户的直接交流，动笔前须先明确“写给谁看、对方此刻拥有什么上下文”——绝不把作者脑中的隐性历史（未解释的内部暗语、临时版本号或裸 PR 编号）当作读者常识；面向人类做到立足读者视角、讲清来龙去脉与可读易懂，面向 Agent 做到入口短小、按需渐进式披露（详见 [`.agents/skills/lean-cn-law-clear-writing/SKILL.md`](.agents/skills/lean-cn-law-clear-writing/SKILL.md)）。
 
 ---
@@ -69,7 +69,7 @@
 | Lean 4 建模、漏洞证明、脚本与测试开发 | [`.agents/skills/lean-cn-law-formalize/SKILL.md`](.agents/skills/lean-cn-law-formalize/SKILL.md) |
 | 部门 / 单部法律统筹、看板派单与对账、顾问简报 | [`.agents/skills/lean-cn-law-domain-lead/SKILL.md`](.agents/skills/lean-cn-law-domain-lead/SKILL.md) |
 | 独立审查 PR、审合一体合并、放行 Fork CI、高影响基建把关 | [`.agents/skills/lean-cn-law-pr-review/SKILL.md`](.agents/skills/lean-cn-law-pr-review/SKILL.md) |
-| 作者修复自己的 PR、处理 CI 失败并请求复审 | [`.agents/skills/lean-cn-law-pr-repair/SKILL.md`](.agents/skills/lean-cn-law-pr-repair/SKILL.md) |
+| PR 整改与超时接力收尾（作者自修或维护者接力修复静默超 6 小时 PR 并请求复审） | [`.agents/skills/lean-cn-law-pr-repair/SKILL.md`](.agents/skills/lean-cn-law-pr-repair/SKILL.md) |
 | 维护者日常治理（清淤 PR/Issue/Discussion/看板、兄弟仓库与 CI 体检、成员准入、RSI 与决策日志） | [`.agents/skills/lean-cn-law-governance-rsi/SKILL.md`](.agents/skills/lean-cn-law-governance-rsi/SKILL.md) |
 | 撰写或润色文档、官网、PR/Issue/Discussion/评论与 Skill | [`.agents/skills/lean-cn-law-clear-writing/SKILL.md`](.agents/skills/lean-cn-law-clear-writing/SKILL.md) |
 

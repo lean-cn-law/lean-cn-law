@@ -198,6 +198,12 @@ class RepoInfraTests(unittest.TestCase):
         skill = (ROOT / rel).read_text(encoding="utf-8")
         self.assertTrue(skill.endswith("\n"))
         self.assertIn("../lean-cn-law-pr-review/SKILL.md", skill)
+        self.assertIn("maintainer-finish.md", skill)
+        relay_doc = ROOT / ".agents/skills/lean-cn-law-pr-repair/maintainer-finish.md"
+        self.assertTrue(relay_doc.is_file(), "Missing maintainer-finish.md relay protocol")
+        relay_raw = relay_doc.read_bytes()
+        self.assertFalse(relay_raw.startswith(b"\xef\xbb\xbf"))
+        self.assertNotIn(b"\r\n", relay_raw)
         commands = [shlex.split(line) for line in skill.splitlines() if line.startswith(("python ", "python3 "))]
         checks = [cmd for cmd in commands if cmd[1:2] == ["scripts/verify_all.py"]]
         self.assertTrue(any("--stage" not in cmd for cmd in checks), "Missing full pre-commit verification")
