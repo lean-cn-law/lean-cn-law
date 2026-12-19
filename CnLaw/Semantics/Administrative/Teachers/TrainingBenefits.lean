@@ -193,6 +193,25 @@ theorem allowance_teacher_routes (f : Setting → FactStatus) (v : FactStatus) (
       (∃ s, f s = .established) ∨ v = .established := by
   cases a <;> simp [allowanceScope, allowances, anyYes, teacher_setting_exists, eq_comm (a := FactStatus.established)]
 
+/-- 两类津贴各列一次，分别按两种教师身份的三值析取判定。 -/
+theorem allowance_scope_exact (f : Setting → FactStatus) (v : FactStatus) :
+    allowanceScope.expected f v =
+      [(.serviceYears, (schoolTeacher.expected f).or v),
+       (.other, (schoolTeacher.expected f).or v)] := by
+  rfl
+
+-- 六类任教均排除，职业学校身份待核。单把其他津贴改否会违反列表等式。
+example : allowanceScope.expected (fun _ => .negated) .undetermined =
+    [(.serviceYears, .undetermined), (.other, .undetermined)] := by
+  rw [allowance_scope_exact]
+  rfl
+
+-- 两种身份重合时仍只有两项，追加任一相反状态都会改变列表。
+example : allowanceScope.expected (fun _ => .established) .established =
+    [(.serviceYears, .established), (.other, .established)] := by
+  rw [allowance_scope_exact]
+  rfl
+
 @[legal_model] def destinations : LegalModel (List Region) :=
   ⟨{ source := .inEdition ⟨"cn_04_020", "2009-08-27"⟩ 27 "1" "少数民族地区和边远贫困地区"
      methods := [.literal]
@@ -238,6 +257,49 @@ theorem graduate_subsidy_threshold (d : FactStatus) :
     subsidyConditions.expected ⟨.negated, .established, d,
       (fun r => if r = .remotePoor then .established else .negated), .established⟩ = d := by
   cases d <;> rfl
+
+/-- 非教师毕业生已赴任一所列地区任教时，补贴对象条件与学历达标状态一致。 -/
+theorem graduate_subsidy_any_destination (d : FactStatus) (dest : Region → FactStatus)
+    (h : dest .minority = .established ∨ dest .remotePoor = .established) :
+    subsidyConditions.expected ⟨.negated, .established, d, dest, .established⟩ = d := by
+  have region : destinations.expected.foldr
+      (fun r acc => (dest r).or acc) FactStatus.negated = .established := by
+    simp [destinations, anyYes, h]
+  change (FactStatus.negated.or (FactStatus.established.and d)).and
+    ((destinations.expected.foldr (fun r acc => (dest r).or acc) FactStatus.negated).and
+      .established) = d
+  rw [region]
+  cases d <;> rfl
+
+-- 仅赴少数民族地区任教，学历待核。若改判为否，学历回传等式即不成立。
+example : subsidyConditions.expected ⟨.negated, .established, .undetermined,
+    (fun r => if r = .minority then .established else .negated), .established⟩ =
+    .undetermined := by
+  exact graduate_subsidy_any_destination _ _ (.inl rfl)
+
+theorem teacher_subsidy_negated_iff (p : Posting) :
+    subsidyConditions.expected p = .negated ↔
+      (p.teacher = .negated ∧
+        (p.graduate = .negated ∨ p.secondaryTechnicalOrHigher = .negated)) ∨
+      (p.destination .minority = .negated ∧ p.destination .remotePoor = .negated) ∨
+      p.wentToTeach = .negated := by
+  have andNo (a b : FactStatus) : a.and b = .negated ↔ a = .negated ∨ b = .negated := by
+    cases a <;> cases b <;> decide
+  simp [subsidyConditions, destinations, andNo, FactStatus.or_eq_negated_iff]
+
+/-- 成立所需的事实尚不齐备，且没有一项排除条件成立时，结论待核。 -/
+theorem teacher_subsidy_undetermined_iff (p : Posting) :
+    subsidyConditions.expected p = .undetermined ↔
+      ¬ ((p.teacher = .established ∨
+          p.graduate = .established ∧ p.secondaryTechnicalOrHigher = .established) ∧
+        (p.destination .minority = .established ∨ p.destination .remotePoor = .established) ∧
+        p.wentToTeach = .established) ∧
+      ¬ ((p.teacher = .negated ∧
+          (p.graduate = .negated ∨ p.secondaryTechnicalOrHigher = .negated)) ∨
+        (p.destination .minority = .negated ∧ p.destination .remotePoor = .negated) ∨
+        p.wentToTeach = .negated) := by
+  rw [← teacher_subsidy_criteria, ← teacher_subsidy_negated_iff]
+  cases subsidyConditions.expected p <;> decide
 
 /-- 第28条第2款。政府身份未获确认时不判断该机关的职责。 -/
 @[legal_model] def ruralHousing :

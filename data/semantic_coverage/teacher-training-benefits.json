@@ -25,6 +25,12 @@
   },
   {
     "law_id": "cn_04_020",
+    "article": "26",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TrainingBenefits",
+    "theorem": "CnLaw.Semantics.Teachers.TrainingBenefits.allowance_scope_exact"
+  },
+  {
+    "law_id": "cn_04_020",
     "article": "27",
     "module": "CnLaw.Semantics.Administrative.Teachers.TrainingBenefits",
     "theorem": "CnLaw.Semantics.Teachers.TrainingBenefits.teacher_subsidy_criteria"
@@ -40,6 +46,24 @@
     "article": "27",
     "module": "CnLaw.Semantics.Administrative.Teachers.TrainingBenefits",
     "theorem": "CnLaw.Semantics.Teachers.TrainingBenefits.graduate_subsidy_threshold"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "27",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TrainingBenefits",
+    "theorem": "CnLaw.Semantics.Teachers.TrainingBenefits.graduate_subsidy_any_destination"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "27",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TrainingBenefits",
+    "theorem": "CnLaw.Semantics.Teachers.TrainingBenefits.teacher_subsidy_negated_iff"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "27",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TrainingBenefits",
+    "theorem": "CnLaw.Semantics.Teachers.TrainingBenefits.teacher_subsidy_undetermined_iff"
   },
   {
     "law_id": "cn_04_020",
