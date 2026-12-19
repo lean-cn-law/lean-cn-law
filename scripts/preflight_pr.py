@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """One-shot author-side PR preflight checker for lean-cn-law.
 
-Combines pre-commit and post-commit checks for proof gaps, theorem-map bindings,
-documentation and architecture. Missing or inconsistent mutation evidence fails
-the check. Survivors and modules without valid samples produce WARN by default.
-Use --fail-on-survived to fail on either outcome.
+Combines the scattered pre-commit and post-commit verification commands into a
+single fail-closed entry point so contributors and their AI assistants catch
+three-valued proof gaps, tuple-projection leaks, theorem-map binding mistakes,
+documentation contradictions, and architecture-gate issues before opening a PR.
 
 Usage:
   python scripts/preflight_pr.py --base origin/main
@@ -222,7 +222,8 @@ def scan_static_pitfalls(root: Path, all_paths: list[str]) -> CheckResult:
             warnings.append(
                 f"{rel}: proves `= .established ↔ ...` for FactStatus but lacks `= .negated ↔ ...` or full "
                 "three-valued equality (vulnerable to `.undetermined -> .negated` countermodels; see "
-                "the FactStatus definitions in CnLaw/Kernel/Organization.lean and "
+                "CnLaw/Kernel/Organization.lean `FactStatus` lemmas such as `and_eq_established_iff` / "
+                "`or_eq_negated_iff`, direct `cases ... <;> decide`, and "
                 ".agents/skills/lean-cn-law-formalize/proof-and-modeling-checklist.md)."
             )
 

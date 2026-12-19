@@ -1,7 +1,7 @@
 # 形式化建模与证明自查清单（作者侧前移指南）
 
 > **何时阅读**：编写或修改任何 `CnLaw/Semantics/`、`CnLaw/Findings/` 语义模型、映射分片或修复审查退回项时阅读本清单。
-> 本清单直接对齐独立审查标准（[Track K 数学核验](../lean-cn-law-pr-review/tracks/lean.md#按输出寻找可区分的反模型)、[三态证明何时足够](../lean-cn-law-pr-review/tracks/lean.md#三态证明何时足够)、[Track S 语义忠实度](../lean-cn-law-pr-review/tracks/semantics.md#语义忠实度如何判定)），帮助作者在提 PR 前自行拦截高频退修问题。
+> 本清单直接对齐独立审查标准（[Track K 数学核验](../lean-cn-law-pr-review/tracks/lean.md#按输出寻找可区分的反模型)、[三态证明何时足够](../lean-cn-law-pr-review/tracks/lean.md#三态证明何时足够)、[Track S 语义忠实度](../lean-cn-law-pr-review/tracks/semantics.md#语义忠实度如何判定)），帮助作者在提 PR 前自行拦截高频退修问题（如与审查轨存在细微表述差异，以主干审查轨原文为准）。
 
 ---
 
