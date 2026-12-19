@@ -1,0 +1,554 @@
+[
+  {
+    "law_id": "cn_05_007",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art10_duty_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art10_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art10_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art10_violation_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art10_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art10_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art10_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art10_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art10_review_duty_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art10_review_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art10_review_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art10_review_violation_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art10_review_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art10_review_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art10_review_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art10_review_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art14_duty_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art14_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art14_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art14_violation_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art14_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art14_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art14_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art14_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art15_duty_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art15_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art15_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art15_violation_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art15_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art15_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art15_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art15_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art16_duty_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art16_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art16_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art16_violation_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art16_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art16_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art16_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art16_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art17_duty_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art17_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art17_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art17_violation_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art17_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art17_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art17_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art17_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art18_duty_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art18_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art18_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art18_violation_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art18_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art18_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art18_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art18_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art21_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art21_negated_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art21_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art21_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art21_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art22_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art22_negated_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art22_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art22_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art22_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art25_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art25_negated_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art25_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art25_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art25_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art28_duty_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art28_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art28_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art28_violation_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art28_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art28_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art28_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art28_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art36_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art36_negated_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art36_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art36_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art36_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art38_order_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art38_order_negated_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art38_order_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art38_publication_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art38_publication_negated_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art38_publication_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art38_boundaries"
+  },
+  {
+    "law_id": "cn_05_007",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements",
+    "theorem": "CnLaw.Semantics.Economic.Standardization.FormulationAndRequirements.art38_unknown_boundaries"
+  }
+]
