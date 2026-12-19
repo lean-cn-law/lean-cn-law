@@ -1,0 +1,50 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "397",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollution.art397_spec"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "439",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollution.art439_implementer_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "439",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollution.art439_unresolved_no_shift"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "463",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollution.art463_route_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "452",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollution.art452_plan_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "452",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollution.art452_evaluation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "461",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollution.art461_delist_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "461",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilPollution.art461_prohibition_iff"
+  }
+]
