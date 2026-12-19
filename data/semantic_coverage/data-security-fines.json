@@ -1,0 +1,26 @@
+[
+  {
+    "law_id": "cn_05_061",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.DataSecurityFines",
+    "theorem": "CnLaw.Semantics.DataSecurityFines.attainable_gap_iff"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.DataSecurityFines",
+    "theorem": "CnLaw.Semantics.DataSecurityFines.core_amount_iff"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.DataSecurityFines",
+    "theorem": "CnLaw.Semantics.DataSecurityFines.noncooperation_iff"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.DataSecurityFines",
+    "theorem": "CnLaw.Semantics.DataSecurityFines.trigger_diff_iff"
+  }
+]
