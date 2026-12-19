@@ -162,6 +162,20 @@ theorem maternity_newborn_pending (f : MaternityItem → FactStatus)
   cases r <;> cases h : f .neonatal <;>
     simp only [maternityCoverage, maternityItems, List.map, FactStatus.all, g, m, t, h] <;> rfl
 
+theorem maternity_newborn_status_of_eligible (r a : FactStatus)
+    (eligible : r = .established ∨ a = .established) (f : MaternityItem → FactStatus)
+    (g : f .guidance = .established) (m : f .maternal = .established)
+    (t : f .fetal = .established) :
+    maternityCoverage.expected .established r a f = f .neonatal := by
+  simp only [maternityCoverage, maternityItems, eitherConfirmed, eligible, true_and, ite_true,
+    List.map, FactStatus.all, g, m, t, FactStatus.established_and, FactStatus.and_established]
+
+-- 仅育龄妇女，前三项齐备。把新生儿保健待核判为否会破坏回传等式。
+example : maternityCoverage.expected .established .established .negated
+    (fun | .neonatal => .undetermined | _ => .established) = .undetermined :=
+  maternity_newborn_status_of_eligible .established .negated (.inl rfl)
+    (fun | .neonatal => .undetermined | _ => .established) rfl rfl rfl
+
 /-! ## 第20条 再次妊娠前检查 -/
 
 /-- 分别查明夫妻每一方是否在再孕前到县级或以上医疗保健机构受检。 -/
@@ -197,6 +211,37 @@ theorem repeat_pregnancy_late_exam (level : FactStatus) (w : SpouseExam) :
 
 theorem repeat_pregnancy_unknown_history (w h : SpouseExam) :
     coupleExam.expected .undetermined w h = .undetermined := rfl
+
+@[legal_auxiliary "合取中任一项明确欠缺即否定，供夫妻检查和出证核验共用"]
+private theorem eitherNegated (a b : FactStatus) :
+    a.and b = .negated ↔ a = .negated ∨ b = .negated := by
+  cases a <;> cases b <;> decide
+
+@[legal_auxiliary "用成立和否定两个互斥结果刻画未定"]
+private theorem pendingStatus (a : FactStatus) :
+    a = .undetermined ↔ a ≠ .negated ∧ a ≠ .established := by
+  cases a <;> decide
+
+theorem repeat_pregnancy_exam_negated_iff (w h : SpouseExam) :
+    coupleExam.expected .established w h = .negated ↔
+      (w.beforePregnancy = .negated ∨ w.countyOrAbove = .negated) ∨
+      (h.beforePregnancy = .negated ∨ h.countyOrAbove = .negated) := by
+  simp only [coupleExam, ite_true, eitherNegated]
+
+theorem repeat_pregnancy_exam_pending_iff (w h : SpouseExam) :
+    coupleExam.expected .established w h = .undetermined ↔
+      ((w.beforePregnancy ≠ .negated ∧ w.countyOrAbove ≠ .negated) ∧
+       (h.beforePregnancy ≠ .negated ∧ h.countyOrAbove ≠ .negated)) ∧
+      ¬ ((w.beforePregnancy = .established ∧ w.countyOrAbove = .established) ∧
+         (h.beforePregnancy = .established ∧ h.countyOrAbove = .established)) := by
+  rw [pendingStatus]
+  simp only [ne_eq, repeat_pregnancy_exam_negated_iff, repeat_pregnancy_both_iff,
+    not_or, true_and]
+
+-- 仅妻方受检机构层级未明，四项均无确定欠缺。
+example : coupleExam.expected .established ⟨.established, .undetermined⟩
+    ⟨.established, .established⟩ = .undetermined :=
+  (repeat_pregnancy_exam_pending_iff _ _).2 (by decide)
 
 /-! ## 第22条 不能住院分娩 -/
 
@@ -265,6 +310,27 @@ theorem birth_certificate_compliance_iff (r : BirthActor → FactStatus) (p i : 
       p = .established ∧ i = .established := by
   simp only [birthCertificate, birthActors, List.map, List.foldr, eitherConfirmed]
   split <;> simp_all [FactStatus.and_eq_established_iff]
+
+theorem birth_certificate_negated_iff (r : BirthActor → FactStatus) (p i : FactStatus)
+    (actor : (r .institution = .established ∨ r .homeAttendant = .established) ∧
+      ¬ (r .institution = .established ∧ r .homeAttendant = .established)) :
+    birthCertificate.expected r p i = .negated ↔ p = .negated ∨ i = .negated := by
+  simp only [birthCertificate, birthActors, List.map, List.foldr, eitherConfirmed]
+  rw [ite_eq_left (by simpa only [reduceCtorEq, or_false] using actor), eitherNegated]
+
+theorem birth_certificate_pending_iff (r : BirthActor → FactStatus) (p i : FactStatus)
+    (actor : (r .institution = .established ∨ r .homeAttendant = .established) ∧
+      ¬ (r .institution = .established ∧ r .homeAttendant = .established)) :
+    birthCertificate.expected r p i = .undetermined ↔
+      (p ≠ .negated ∧ i ≠ .negated) ∧ ¬ (p = .established ∧ i = .established) := by
+  rw [pendingStatus]
+  simp only [ne_eq, birth_certificate_negated_iff r p i actor,
+    birth_certificate_compliance_iff, actor, not_or, not_false_eq_true, true_and]
+
+-- 仅机构身份成立，已出证但程序未核，不能判为否。
+example : birthCertificate.expected (fun | .institution => .established | .homeAttendant => .negated)
+    .undetermined .established = .undetermined :=
+  (birth_certificate_pending_iff _ _ _ (by decide)).2 (by decide)
 
 theorem birth_certificate_other_actor (r : BirthActor → FactStatus)
     (h : ∀ a, r a ≠ .established) (p i : FactStatus) :
