@@ -301,6 +301,33 @@ example (n q : Nat) :
       .ofBool (Bound.holds ⟨.gt, n, .count, ⟨"企业年度总量", "同一单位"⟩⟩ q) := by
   exact FactStatus.established_and _
 
+/-- 是否须报批只看市场需要和超量事实，取得批准不改变这一判断。 -/
+theorem annual_approval_duty_eq (plan proposed : Option Nat) (m a : FactStatus) :
+    (annual.expected plan proposed m a).1 = m.and (match plan, proposed with
+      | some n, some q => FactStatus.ofBool (decide (n < q))
+      | _, _ => .undetermined) := by
+  cases plan <;> cases proposed <;> rfl
+
+/-- 单独核对缺批违反。超量且有市场需要时，批准待核则违反也待核。 -/
+theorem annual_missing_approval_eq (plan proposed : Option Nat) (m a : FactStatus) :
+    (annual.expected plan proposed m a).2 = (m.and (match plan, proposed with
+      | some n, some q => FactStatus.ofBool (decide (n < q))
+      | _, _ => .undetermined)).and a.not := by
+  cases plan <;> cases proposed <;> rfl
+
+-- 若已批准且超计划至少 2 就把首项改为否，拟产 102 时会错误地得到双否。
+example (a : FactStatus) :
+    annual.expected (some 100) (some 100) .established a = (.negated, .negated) ∧
+    annual.expected (some 100) (some 101) .established a = (.established, a.not) ∧
+    annual.expected (some 100) (some 102) .established a = (.established, a.not) := by
+  cases a <;> decide
+
+example :
+    annual.expected (some 100) (some 102) .established .established =
+      (.established, .negated) ∧
+    annual.expected (some 100) (some 102) .established .undetermined =
+      (.established, .undetermined) := by decide
+
 theorem excess_iff (n q : Nat) (m a : FactStatus) :
     (annual.expected (some n) (some q) m a).2 = .established ↔
       m = .established ∧ n < q ∧ a = .negated := by
@@ -465,6 +492,15 @@ theorem issuer_check (i : Issuer) (s k : FactStatus) :
     (transport.expected .established s .established (some i) k).2.1 = .established ∧
     (transport.expected .established s .established none k).2.1 = .undetermined := by
   cases i <;> cases s <;> constructor <;> rfl
+
+/-- 自运持证但签发方不明时，凭证是否符合要求仍待核。 -/
+theorem self_transport_unknown_issuer (c k : FactStatus) :
+    (transport.expected c .established .established none k).2.1 = .undetermined := by
+  cases c <;> rfl
+
+-- 仅自运时，不能把签发方缺证误判为凭证合格或不合格。
+example : transport.expected .negated .established .established none .negated =
+    (.established, .undetermined, .undetermined) := by decide
 
 theorem carrier_bar (c s h k : FactStatus) (i : Option Issuer) :
     (transport.expected c s h i k).2.2 = .established ↔

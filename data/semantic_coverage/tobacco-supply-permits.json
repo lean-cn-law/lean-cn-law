@@ -31,6 +31,18 @@
   },
   {
     "law_id": "cn_05_010",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.TobaccoMonopoly.SupplyPermits",
+    "theorem": "CnLaw.Semantics.TobaccoMonopoly.SupplyPermits.annual_approval_duty_eq"
+  },
+  {
+    "law_id": "cn_05_010",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.TobaccoMonopoly.SupplyPermits",
+    "theorem": "CnLaw.Semantics.TobaccoMonopoly.SupplyPermits.annual_missing_approval_eq"
+  },
+  {
+    "law_id": "cn_05_010",
     "article": "15",
     "module": "CnLaw.Semantics.Economic.TobaccoMonopoly.SupplyPermits",
     "theorem": "CnLaw.Semantics.TobaccoMonopoly.SupplyPermits.wholesale_iff"
@@ -46,5 +58,11 @@
     "article": "21",
     "module": "CnLaw.Semantics.Economic.TobaccoMonopoly.SupplyPermits",
     "theorem": "CnLaw.Semantics.TobaccoMonopoly.SupplyPermits.carrier_bar"
+  },
+  {
+    "law_id": "cn_05_010",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.TobaccoMonopoly.SupplyPermits",
+    "theorem": "CnLaw.Semantics.TobaccoMonopoly.SupplyPermits.self_transport_unknown_issuer"
   }
 ]
