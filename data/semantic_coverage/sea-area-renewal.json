@@ -1,0 +1,80 @@
+[
+  {
+    "law_id": "cn_07_013",
+    "article": "26",
+    "module": "CnLaw.Semantics.Ecology.SeaAreaUse.Renewal",
+    "theorem": "CnLaw.Semantics.SeaAreaUse.Renewal.timely_iff"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "26",
+    "module": "CnLaw.Semantics.Ecology.SeaAreaUse.Renewal",
+    "theorem": "CnLaw.Semantics.SeaAreaUse.Renewal.missing_dates"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "26",
+    "module": "CnLaw.Semantics.Ecology.SeaAreaUse.Renewal",
+    "theorem": "CnLaw.Semantics.SeaAreaUse.Renewal.february_edges"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "26",
+    "module": "CnLaw.Semantics.Ecology.SeaAreaUse.Renewal",
+    "theorem": "CnLaw.Semantics.SeaAreaUse.Renewal.calendar_witnesses"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "26",
+    "module": "CnLaw.Semantics.Ecology.SeaAreaUse.Renewal",
+    "theorem": "CnLaw.Semantics.SeaAreaUse.Renewal.must_approve_iff"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "29",
+    "module": "CnLaw.Semantics.Ecology.SeaAreaUse.Renewal",
+    "theorem": "CnLaw.Semantics.SeaAreaUse.Renewal.lapses_iff"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "29",
+    "module": "CnLaw.Semantics.Ecology.SeaAreaUse.Renewal",
+    "theorem": "CnLaw.Semantics.SeaAreaUse.Renewal.obligation_is_not_outcome"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "29",
+    "module": "CnLaw.Semantics.Ecology.SeaAreaUse.Renewal",
+    "theorem": "CnLaw.Semantics.SeaAreaUse.Renewal.removal_iff"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "45",
+    "module": "CnLaw.Semantics.Ecology.SeaAreaUse.Renewal",
+    "theorem": "CnLaw.Semantics.SeaAreaUse.Renewal.continued_iff"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "45",
+    "module": "CnLaw.Semantics.Ecology.SeaAreaUse.Renewal",
+    "theorem": "CnLaw.Semantics.SeaAreaUse.Renewal.liability_split"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "47",
+    "module": "CnLaw.Semantics.Ecology.SeaAreaUse.Renewal",
+    "theorem": "CnLaw.Semantics.SeaAreaUse.Renewal.enforcement_iff"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "47",
+    "module": "CnLaw.Semantics.Ecology.SeaAreaUse.Renewal",
+    "theorem": "CnLaw.Semantics.SeaAreaUse.Renewal.lapse_to_enforcement"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "47",
+    "module": "CnLaw.Semantics.Ecology.SeaAreaUse.Renewal",
+    "theorem": "CnLaw.Semantics.SeaAreaUse.Renewal.refusal_edges"
+  }
+]
