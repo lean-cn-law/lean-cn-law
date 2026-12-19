@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_06_016",
+    "article": "73",
+    "module": "CnLaw.Semantics.Social.SafetyOversight.ReportsAndInquiry",
+    "theorem": "CnLaw.Semantics.SafetyOversight.ReportsAndInquiry.safety_record_stages"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "73",
+    "module": "CnLaw.Semantics.Social.SafetyOversight.ReportsAndInquiry",
+    "theorem": "CnLaw.Semantics.SafetyOversight.ReportsAndInquiry.safety_referral_conditions"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "73",
+    "module": "CnLaw.Semantics.Social.SafetyOversight.ReportsAndInquiry",
+    "theorem": "CnLaw.Semantics.SafetyOversight.ReportsAndInquiry.safety_death_review"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "74",
+    "module": "CnLaw.Semantics.Social.SafetyOversight.ReportsAndInquiry",
+    "theorem": "CnLaw.Semantics.SafetyOversight.ReportsAndInquiry.safety_right_either_ground"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "75",
+    "module": "CnLaw.Semantics.Social.SafetyOversight.ReportsAndInquiry",
+    "theorem": "CnLaw.Semantics.SafetyOversight.ReportsAndInquiry.safety_local_discovery"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "75",
+    "module": "CnLaw.Semantics.Social.SafetyOversight.ReportsAndInquiry",
+    "theorem": "CnLaw.Semantics.SafetyOversight.ReportsAndInquiry.safety_committee_unconfirmed"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "76",
+    "module": "CnLaw.Semantics.Social.SafetyOversight.ReportsAndInquiry",
+    "theorem": "CnLaw.Semantics.SafetyOversight.ReportsAndInquiry.safety_merit_required"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "76",
+    "module": "CnLaw.Semantics.Social.SafetyOversight.ReportsAndInquiry",
+    "theorem": "CnLaw.Semantics.SafetyOversight.ReportsAndInquiry.safety_ordinary_hazard"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "78",
+    "module": "CnLaw.Semantics.Social.SafetyOversight.ReportsAndInquiry",
+    "theorem": "CnLaw.Semantics.SafetyOversight.ReportsAndInquiry.safety_publication_window"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "78",
+    "module": "CnLaw.Semantics.Social.SafetyOversight.ReportsAndInquiry",
+    "theorem": "CnLaw.Semantics.SafetyOversight.ReportsAndInquiry.safety_publication_missing"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "78",
+    "module": "CnLaw.Semantics.Social.SafetyOversight.ReportsAndInquiry",
+    "theorem": "CnLaw.Semantics.SafetyOversight.ReportsAndInquiry.safety_publication_edges"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "87",
+    "module": "CnLaw.Semantics.Social.SafetyOversight.ReportsAndInquiry",
+    "theorem": "CnLaw.Semantics.SafetyOversight.ReportsAndInquiry.safety_parallel_inquiries"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "88",
+    "module": "CnLaw.Semantics.Social.SafetyOversight.ReportsAndInquiry",
+    "theorem": "CnLaw.Semantics.SafetyOversight.ReportsAndInquiry.safety_inquiry_protection"
+  },
+  {
+    "law_id": "cn_06_016",
+    "article": "88",
+    "module": "CnLaw.Semantics.Social.SafetyOversight.ReportsAndInquiry",
+    "theorem": "CnLaw.Semantics.SafetyOversight.ReportsAndInquiry.safety_inquiry_before_finding"
+  }
+]
