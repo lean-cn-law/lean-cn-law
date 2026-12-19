@@ -1,0 +1,26 @@
+[
+  {
+    "law_id": "cn_05_030",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.PriceInspection",
+    "theorem": "CnLaw.Semantics.PriceInspection.suspension_iff"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.PriceInspection",
+    "theorem": "CnLaw.Semantics.PriceInspection.preservation_iff"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.PriceInspection",
+    "theorem": "CnLaw.Semantics.PriceInspection.income_zero_iff"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.MarketRegulation.PriceInspection",
+    "theorem": "CnLaw.Semantics.PriceInspection.property_iff"
+  }
+]
