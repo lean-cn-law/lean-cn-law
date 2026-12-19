@@ -1,0 +1,284 @@
+[
+ {
+  "law_id": "cn_05_040",
+  "article": "38",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.designatedWithholder_established_iff"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "38",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.designatedWithholder_negated_blocks"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "38",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.designatedWithholder_undetermined_stays"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "39",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.recoveryLevy_established_iff"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "39",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.recoveryLevy_negated_blocks"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "40",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.withheldTaxRemittance_established_iff"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "40",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.withheldTaxRemittance_negated_if_any"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "40",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.withheldTaxRemittance_undetermined_if_any"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "41",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.armLengthAdjustment_established_iff"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "41",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.armLengthAdjustment_negated_if_any"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "41",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.armLengthAdjustment_undetermined_if_any"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "41",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.costSharing_established_iff"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "41",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.costSharing_negated_if_any"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "42",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.advancePricingArrangement_established_iff"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "42",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.advancePricingArrangement_negated_if_any"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "43",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.relatedPartyReport_established_iff"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "43",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.relatedPartyReport_negated_if_any"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "43",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.investigationCooperation_established_iff"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "43",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.investigationCooperation_negated_if_any"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "44",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.taxAssessment_established_if_refusal"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "44",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.taxAssessment_established_if_false"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "44",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.taxAssessment_established_if_incomplete"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "44",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.taxAssessment_negated_only_all"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "45",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.cfcIncomeInclusion_established_iff"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "45",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.cfcIncomeInclusion_negated_if_any"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "45",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.cfcIncomeInclusion_undetermined_if_any"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "46",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.thinCapInterestDeductionBarred_established_iff"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "46",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.thinCapInterestDeductionBarred_negated_and_scope"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "47",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.generalAntiAvoidance_established_iff"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "47",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.generalAntiAvoidance_negated_if_any"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "48",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.backTaxAndInterest_established_iff"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "48",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.backTaxAndInterest_negated_if_any"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "49",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.collectionLawReference_undetermined"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "50",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.residentTaxLocation_established_iff"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "50",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.residentTaxLocation_negated_only_all"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "50",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.residentTaxLocation_established_if_any"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "50",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.consolidatedPayment_established_iff"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "51",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.nonresidentTaxLocation_established_iff"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "51",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.nonresidentConsolidation_established_iff"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "51",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.nonresidentWithholderLocation_established_iff"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "52",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.consolidationBarred_established_iff"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "52",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.consolidationBarred_negated_with_exception"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "53",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.taxYearCalendar_established_iff"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "53",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.shortTaxYear_established_iff"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "53",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.shortTaxYear_negated_if_any"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "53",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.liquidationTaxYear_established_iff"
+ },
+ {
+  "law_id": "cn_05_040",
+  "article": "53",
+  "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection",
+  "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.SpecialTaxAdjustmentAndCollection.liquidationTaxYear_undetermined_stays"
+ }
+]
