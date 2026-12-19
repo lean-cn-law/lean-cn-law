@@ -1,0 +1,50 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "829",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WildPlantProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WildPlantProtection.plant_scope_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "832",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WildPlantProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WildPlantProtection.illegal_conduct_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "834",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WildPlantProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WildPlantProtection.facility_ban_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "838",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WildPlantProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WildPlantProtection.first_grade_collection_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "838",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WildPlantProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WildPlantProtection.collection_consent_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "840",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WildPlantProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WildPlantProtection.trade_check_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "841",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WildPlantProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WildPlantProtection.foreigner_ban_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "842",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WildPlantProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WildPlantProtection.export_check_iff"
+  }
+]
