@@ -52,6 +52,16 @@ private theorem gated (p : Prop) [Decidable p] (v : FactStatus) :
      (duty, if duty = .established then
        (nearby.expected.map sent).foldr FactStatus.or .negated else .undetermined)⟩
 
+/-- 第48条第1款的报告义务只取决于发现事实，三个渠道的报送记录均不影响触发。 -/
+theorem publicReportDuty_eq_discovery_or (patient suspect : FactStatus) (sent : Recipient → FactStatus) :
+    (publicReport.expected patient suspect sent).1 = patient.or suspect := by
+  rfl
+
+-- 若第一项只返回 patient，仅发现疑似患者且均未报告时会误得（否，否）。
+example : publicReport.expected .negated .established (fun _ => .negated) =
+    (.established, .negated) := by
+  rfl
+
 theorem public_routes (p s : FactStatus) (f : Recipient → FactStatus) :
     (publicReport.expected p s f).2 = .established ↔
       (p = .established ∨ s = .established) ∧
@@ -206,6 +216,19 @@ theorem notice_stages (a i r h s : FactStatus) (f : Institution → FactStatus) 
      let duty := if parties = .established then
        (links.expected.map relation).foldr FactStatus.or .negated else .undetermined
      (duty, if duty = .established then forward.and reverse else .undetermined)⟩
+
+/-- 第55条第2款双方适格时，义务只取决于毗邻或相关。资格未获肯定时留待核实。 -/
+theorem mutualNoticeDuty_eq_relationship_or (parties : FactStatus) (relation : Link → FactStatus)
+    (forward reverse : FactStatus) :
+    (mutualNotice.expected parties relation forward reverse).1 =
+      if parties = .established then (relation .adjacent).or (relation .related) else .undetermined := by
+  have neutral (v : FactStatus) : v.or .negated = v := by cases v <;> rfl
+  simp only [mutualNotice, links, List.map, List.foldr, neutral]
+
+-- 若第一项只看 related，双方适格、仅毗邻且双向均已通报时会误得（否，是）。
+example : mutualNotice.expected .established (fun l => if l = .adjacent then .established else .negated)
+    .established .established = (.established, .established) := by
+  rfl
 
 theorem mutual_iff (p : FactStatus) (f : Link → FactStatus) (x y : FactStatus) :
     (mutualNotice.expected p f x y).2 = .established ↔
