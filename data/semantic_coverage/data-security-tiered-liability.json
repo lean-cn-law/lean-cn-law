@@ -1,0 +1,152 @@
+[
+  {
+    "law_id": "cn_05_061",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.classificationTiers_order"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.coreDataRegime_iff"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.core_without_important_catalog_not_scope"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.riskMonitoring_appliesToAll"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.riskAssessment_scope_eq_importantDataScope"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.exportRoute_cii"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.exportRoute_nonCii"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.art45General_base"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.art45General_aggravated"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.art45General_undetermined"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.art45Core_both_required"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.art45Core_no_individual_fine"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.art46Export_base"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.art46Export_serious"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.art46Export_undetermined"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.sanction_org_ladder"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.sanction_person_ladder"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.sanction_modality_and_overlap"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.article21_not_directly_triggered"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.importantCatalog_true_duties"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.art45General_base_literal"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.art45General_aggravated_literal"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.art45Core_literal"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.art46Export_base_literal"
+  },
+  {
+    "law_id": "cn_05_061",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability",
+    "theorem": "CnLaw.Semantics.Economic.DataSecurityTieredLiability.TieredLiability.art46Export_serious_literal"
+  }
+]
