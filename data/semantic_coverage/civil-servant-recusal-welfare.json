@@ -1,0 +1,506 @@
+[
+  {
+    "law_id": "cn_04_045",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article74Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article74Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article74Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article74Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article74Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article74Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article74Paragraph3_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article74Paragraph3_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article74Paragraph3_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article75_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article75_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article75_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article76_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article76_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article76_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article77Paragraph1Own_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article77Paragraph1Own_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article77Paragraph1Own_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article77Paragraph1Interested_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article77Paragraph1Interested_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article77Paragraph1Interested_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article77Paragraph1Other_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article77Paragraph1Other_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article77Paragraph1Other_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article77Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article77Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article77Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article78_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article78_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article78_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article79Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article79Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article79Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article79Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article79Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article79Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article79Paragraph3_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article79Paragraph3_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article79Paragraph3_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article80Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article80Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article80Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article80Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article80Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article80Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article80Paragraph3_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article80Paragraph3_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article80Paragraph3_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article80Paragraph4_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article80Paragraph4_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article80Paragraph4_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article80Paragraph5_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article80Paragraph5_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article80Paragraph5_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article81Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article81Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article81Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article81Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article81Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article81Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article82Paragraph1Welfare_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article82Paragraph1Welfare_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article82Paragraph1Welfare_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article82Paragraph1Raise_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article82Paragraph1Raise_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article82Paragraph1Raise_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article82Paragraph2HoursLeave_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article82Paragraph2HoursLeave_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article82Paragraph2HoursLeave_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article82Paragraph2Overtime_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article82Paragraph2Overtime_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article82Paragraph2Overtime_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article83Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article83Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article83Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article83Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article83Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article83Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article84Policy_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article84Policy_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article84Policy_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article84Wage_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article84Wage_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.RecusalWelfare.article84Wage_characterization"
+  }
+]
