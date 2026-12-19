@@ -1,0 +1,110 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "895",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation.danger_zone_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "895",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation.restriction_and_exception_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "895",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation.plant_belt_rules"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "895",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation.steep_crop_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "895",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation.steep_economic_forest_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "895",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation.steep_crop_boundary"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "895",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation.forest_grass_nostoc_key_area_iffs"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "895",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation.non_indiscriminate_digging_not_prohibited"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "896",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation.protection_forest_cut_violation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "896",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation.no_harvesting_no_restricted_cut_violation"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "896",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation.harvest_breaches_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "897",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation.plan_scope_and_breaches_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "897",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation.plan_other_area_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "898",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation.three_simultaneous_and_acceptance_iffs"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "898",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation.commissioning_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "898",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation.compensation_fee_rules_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "903",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation.steep_reclaimed_restoration_rules_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "903",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.SoilWaterConservation.below_slope_measures_breach_iff"
+  }
+]
