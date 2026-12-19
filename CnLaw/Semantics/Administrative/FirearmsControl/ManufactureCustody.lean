@@ -284,6 +284,37 @@ example : civilSurrender.expected .established .negated .negated = (.negated, .n
     scrapSurrender.expected .established .established .negated =
       (.established, .established) := by decide
 
+/-- 第19条适用时，弹药核证如实保留已核、未核或证据不足三种状态。 -/
+theorem firearm_ammo_status (s possession : FactStatus) :
+    ammoCheck.expected s possession =
+      if s = .established then possession else .undetermined := rfl
+
+example : ammoCheck.expected .established .negated = .negated := rfl
+
+/-- 第25条第（一）项的携证义务只看适用范围与携枪事实。 -/
+theorem firearm_carry_duty (s carrying document : FactStatus) :
+    (carry.expected s carrying document).1 =
+      if s = .established then carrying else .undetermined := rfl
+
+example : carry.expected .established .established .negated =
+    (.established, .established) := rfl
+
+/-- 第26条第二款的上缴义务由民用持枪资格丧失触发，及时履行不改变触发事实。 -/
+theorem firearm_civil_surrender_duty (s lost timely : FactStatus) :
+    (civilSurrender.expected s lost timely).1 =
+      if s = .established then lost else .undetermined := rfl
+
+example : civilSurrender.expected .established .established .established =
+    (.established, .negated) := rfl
+
+/-- 第27条第一款的上缴义务由报废触发，及时履行不改变触发事实。 -/
+theorem firearm_scrap_surrender_duty (s scrapped timely : FactStatus) :
+    (scrapSurrender.expected s scrapped timely).1 =
+      if s = .established then scrapped else .undetermined := rfl
+
+example : scrapSurrender.expected .established .established .established =
+    (.established, .negated) := rfl
+
 -- 按条文次序分别锁定主引及其全部辅引。
 example :
     [unlicensed.reading,

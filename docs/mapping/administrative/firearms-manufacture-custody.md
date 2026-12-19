@@ -9,12 +9,12 @@
 | 13 | 制造或买卖逐项查许可。已实施且确认未经相应许可才命中禁令。 | `firearm_prohibition_iff` |
 | 14 | 公务用枪制造者须为国家指定企业，另核制造许可。 | `firearm_designation_iff` |
 | 15(1–3) | 民用制造企业由国务院有关主管部门提出，国务院公安部门确定并发证。配售企业由省级人民政府公安机关确定并发证。 | `firearm_maker_steps`, `firearm_dealer_steps` |
-| 19 | 配售民用枪支须核配购证件，品种、型号、数量均须相符。兼售弹药时只核持枪证件，即使三项全符，也只满足弹药的核证要求。 | `firearm_sale_match`, `firearm_ammo_distinct` |
+| 19 | 配售民用枪支须核配购证件，品种、型号、数量均须相符。兼售弹药时只核持枪证件，即使三项全符，也只满足弹药的核证要求。适用时，弹药核证结果区分已核对、确认未核对和证据不足。范围外或适用性不明时结果未定。 | `firearm_sale_match`, `firearm_ammo_distinct`, `firearm_ammo_status` |
 | 23(1–2) | 配备、配置枪支的单位和个人均核妥善保管及安全。单位另核责任明确、专人负责、牢固专用设施和枪弹分存。 | `firearm_custody_scope`, `firearm_unit_storage` |
-| 25(1.1) | 携枪须同时携持枪证件。确认未携证才触发本项公安机关扣留枪支，证件情况不明时扣留待定。 | `firearm_detain_iff` |
+| 25(1.1) | 携枪须同时携持枪证件。确认未携证才触发本项公安机关扣留枪支，证件情况不明时扣留待定。是否已携证不影响携枪触发的义务。 | `firearm_detain_iff`, `firearm_carry_duty` |
 | 25(1.3) | 被盗、被抢、丢失任一项成立即须立即报告公安机关。是否已经立即报告另核。 | `firearm_report_trigger`, `firearm_immediacy` |
-| 26(1–2) | 不再符合持枪条件时，公务用枪由所在单位收回，枪证缺一仍未收齐。民用枪支须连证及时上缴发证公安机关，未及时上缴才触发本款公安收缴。 | `firearm_employer_pending`, `firearm_civil_collection` |
-| 27(1–2) | 报废也须向发证公安机关上缴枪证。两种上缴事由分别判断，及时性未核不能肯定收缴。报废枪支须及时销毁，由省级人民政府公安机关组织实施。 | `firearm_scrap_collection`, `firearm_disposal_iff`, `firearm_surrender_uncertain` |
+| 26(1–2) | 不再符合持枪条件时，公务用枪由所在单位收回，枪证缺一仍未收齐。民用枪支须连证及时上缴发证公安机关，未及时上缴才触发本款公安收缴。及时上缴不改变失格已触发上缴义务的判断。 | `firearm_employer_pending`, `firearm_civil_collection`, `firearm_civil_surrender_duty` |
+| 27(1–2) | 报废也须向发证公安机关上缴枪证。两种上缴事由分别判断，及时性未核不能肯定收缴。报废枪支须及时销毁，由省级人民政府公安机关组织实施。及时上缴不改变报废已触发上缴义务的判断。 | `firearm_scrap_collection`, `firearm_disposal_iff`, `firearm_surrender_uncertain`, `firearm_scrap_surrender_duty` |
 
 每次核同一事项。适用范围、主体或证据一致性未获确认时返回未决。否定仅针对所问条件。第25条限配备、配置枪支的单位和个人，第27条上缴主体为配备、持有枪支的单位和个人。“立即”“及时”由个案核实，不换算为小时。
 
