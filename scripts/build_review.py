@@ -146,7 +146,7 @@ def attach_events(by_id, events):
                 row["claimed"] = True
 
 
-def evidence(root, records, events=None):
+def evidence(root, records, events=None, *, scope=None):
     """Only explicit, individually attributable evidence can advance legal review."""
     by_id = {}
     for row in records:
@@ -164,7 +164,18 @@ def evidence(root, records, events=None):
                 raise ValueError(f"Unknown evidence type in {path}")
             if not re.fullmatch(r"(?:issues|pull|discussions)/[1-9]\d*(?:#[\w-]+)?", link["source"]):
                 raise ValueError(f"Invalid evidence URL in {path}")
-            matched = {by_id[rid]["id"]: by_id[rid] for rid in link["ids"]}
+            # A withdrawn card may still have historical links. A reopening applies
+            # to the whole question in that edition, even without a narrower key.
+            applicable = link["ids"]
+            if scope and scope["id"] in applicable:
+                rid = scope["id"]
+                if (rid not in by_id or
+                        (kind in {"independent", "adopted"} and
+                         (scope["machine"] != "PASS" or link.get("scopeKey") != scope["basis"]
+                          or link.get("edition") != by_id[rid]["edition"])) or
+                        (kind == "reopened" and link.get("edition") != by_id[rid]["edition"])):
+                    applicable = [item for item in applicable if item != rid]
+            matched = {by_id[rid]["id"]: by_id[rid] for rid in applicable}
             for rid, row in matched.items():
                 if kind in {"independent", "adopted", "reopened"}:
                     if not all(link.get(k, "").strip() for k in ("reviewer", "reason", "edition")):
@@ -329,6 +340,9 @@ def scan_inputs(root, edition):
     return scans
 
 
+SCOPE_MODEL = "CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeScope"
+
+
 def scope_question(root):
     """Offer one audited model comparison for review, outside the defect ledger.
 
@@ -340,7 +354,7 @@ def scope_question(root):
         return None
     spec = json.loads(read(card))
     binding = spec["binding"]
-    declaration = "CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeScope"
+    declaration = SCOPE_MODEL
     module = "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment"
     model = module.replace(".", "/") + ".lean"
     witness = "scripts/norm_verify_witnesses.lean"
@@ -445,7 +459,32 @@ def scope_question(root):
                 evidence=dict(sources=[["norm_verify", rid]], files=[model, witness, generated], theorems=[]))
 
 
-def collect(root=ROOT, *, ledger=None):
+def scope_receipt(root, row, receiver):
+    """Project a fresh receiver result. Never load a self-reported verdict."""
+    info = dict(id=digest("norm-review/" + SCOPE_MODEL)[:12], edition=row["date"] if row else None,
+                batch=None, machine="PENDING", reason="not run" if row else "card", basis=None)
+    if receiver is None:
+        return info
+    info["edition"] = receiver.OBJECT["edition"]
+    if row:
+        info["basis"] = digest(canonical([row["kind"], receiver.OBJECT, receiver.POSITIONS,
+                                          receiver.REVIEW, receiver.SOURCE, receiver.BODY_SHA]))
+        if row["date"] != info["edition"] or row["id"] != info["id"] or SCOPE_MODEL != receiver.MODEL:
+            raise ValueError("Scope receiver and question differ")
+    if root.resolve() != receiver.gen.ROOT.resolve():
+        raise ValueError("Scope receiver and review checkout differ")
+    batch = receiver.Batch()
+    result = batch.receive(batch.export(), batch.export())
+    reason = result.get("reason")
+    # Compiler diagnostics may contain local paths. Never publish raw exceptions.
+    if result["status"] == "ERROR":
+        reason = "Norm unavailable" if str(reason).startswith("Missing national source module:") else "execution"
+    if result["status"] == "PASS" and not row:
+        return dict(info, batch=result["batch"], reason="card")
+    return dict(info, batch=result["batch"], machine=result["status"], reason=reason)
+
+
+def collect(root=ROOT, *, ledger=None, scope_receiver=None):
     skeleton = json.loads(read(root / "reports/national_300_skeleton_index.json"))
     edition = skeleton["pinned_mirror_commit"]
     pairs = pair_records(root, skeleton)
@@ -469,7 +508,11 @@ def collect(root=ROOT, *, ledger=None):
         ledger = build_ledger(root, include_source_proofs=True)
     groups = questions(ledger, semantic, pairs, z3, static)
     scope = scope_question(root)
+    receipt = scope_receipt(root, scope, scope_receiver)
     if scope is not None:
+        # A note made against another execution must not close this question.
+        if scope_receiver is not None:
+            scope["kind"] = "norm_verify/" + digest(canonical(receipt))
         groups[0].append(scope)
     records = [r for group in groups for r in group]
     for r in records:
@@ -480,10 +523,20 @@ def collect(root=ROOT, *, ledger=None):
         r["issue"] = ISSUE.get(r["dep"], 1599)
         if r.get("proof") and not (root / r["proof"]).is_file():
             raise ValueError(f"Missing proof file {r['proof']}")
-    evidence(root, records, events)
+    evidence(root, records, events, scope=receipt)
+    if scope:
+        for link in scope.get("links", []):
+            if link["kind"] == "independent":
+                receipt["independent"] = {k: link[k] for k in ("reviewer", "source")}
+            elif link["kind"] == "reopened":
+                receipt.pop("independent", None)
+        if scope.get("status") == "reopened":
+            # The public queue accepts source references, not reviewer data or old decisions.
+            scope["links"] = [{k: link[k] for k in ("kind", "source", "ids", "edition", "pr") if k in link}
+                              for link in scope["links"] if link["kind"] not in {"independent", "adopted"}]
     for row in records:
         row["key"] = question_key(row)
-    return dict(groups=groups, pilot=sample(pairs), date=skeleton["as_of_date"], repo=REPO, edition=edition)
+    return dict(groups=groups, scopeReceipt=receipt, pilot=sample(pairs), date=skeleton["as_of_date"], repo=REPO, edition=edition)
 
 
 def render(root, data, lang, pilot, portable=False, *, verdicts=None):
@@ -511,6 +564,9 @@ def render(root, data, lang, pilot, portable=False, *, verdicts=None):
         footer = re.sub(r'href="([^"]+)"', online, footer)
     payload = dict(data)
     payload["practice"] = pilot
+    if not data.get("scopeReceipt", {}).get("edition") or (data.get("followUp") and
+            data.get("scopeReceipt", {}).get("id") not in data["followUp"]["changes"]):
+        payload.pop("scopeReceipt", None)
     if not pilot:
         payload["verdicts"] = verdicts or {}
     center = "defects/index.html"
@@ -557,14 +613,18 @@ def render(root, data, lang, pilot, portable=False, *, verdicts=None):
 """
 
 
-def render_outputs(root=ROOT, destination=None, *, cross_source=None):
+def render_outputs(root=ROOT, destination=None, *, cross_source=None, verify_scope=False):
     """Yield all review pages and, for the live site, their shared revision last."""
     import build_cross_review
     from build_defect_ledger import build_ledger
     from practice_portal import matched_verdicts, read_verdicts
 
     ledger = build_ledger(root, include_source_proofs=True)
-    data = collect(root, ledger=ledger)
+    # Historical collectors do not execute or depend on the portable Lean receiver.
+    receiver = None
+    if verify_scope:
+        import norm_verify_results as receiver
+    data = collect(root, ledger=ledger, scope_receiver=receiver)
     yield from build_cross_review.render_outputs(root, data, destination, cross_source)
     # Keep evidence outside the review fingerprint and the blind pilot.
     verdicts = matched_verdicts(ledger, read_verdicts(root))
@@ -578,13 +638,13 @@ def render_outputs(root=ROOT, destination=None, *, cross_source=None):
         yield root / "site/review-version.json", canonical(data["revision"]) + "\n"
 
 
-def build(root=ROOT, destination=None, check=False, *, cross_source=None):
+def build(root=ROOT, destination=None, check=False, *, cross_source=None, verify_scope=False):
     from generation.site_output import write_if_changed
     from sync_registry import reuse_theorem_scans
 
     # The community website and portable exports run this entry point directly.
     with reuse_theorem_scans():
-        for path, content in render_outputs(root, destination, cross_source=cross_source):
+        for path, content in render_outputs(root, destination, cross_source=cross_source, verify_scope=verify_scope):
             if not check:
                 write_if_changed(path, content)
 
@@ -594,8 +654,11 @@ if __name__ == "__main__":
     cli.add_argument("--portable", type=Path, help="Write self-contained pages outside the site")
     cli.add_argument("--cross-source", help="Portable cross-review replay source as OWNER/REPO@COMMIT")
     cli.add_argument("--check", action="store_true", help="Validate without writing pages")
+    cli.add_argument("--verify-scope", action="store_true", help="Run the scope receiver for a fresh portable batch")
     args = cli.parse_args()
+    if args.verify_scope and not args.portable:
+        cli.error("--verify-scope requires --portable")
     try:
-        build(destination=args.portable, check=args.check, cross_source=args.cross_source)
+        build(destination=args.portable, check=args.check, cross_source=args.cross_source, verify_scope=args.verify_scope)
     except ValueError as exc:
         cli.error(str(exc))

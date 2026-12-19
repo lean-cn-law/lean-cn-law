@@ -122,6 +122,8 @@
     return value;
   }
   function reusable(x,r,edition){
+    // Queue keys identify tasks, not executions. Keep earlier opinions as history.
+    if(normQuestion(r) && data.followUp && data.scopeReceipt?.batch)return false;
     if(closed(r) || x.id!==r.id || x.key!==r.key || edition!==r.edition)return false;
     // Missing historical metadata cannot establish a current proof. Default
     // material-only reuse carries no proof association.
@@ -225,9 +227,35 @@
         link(side.url,t("查阅完整条文","Full provision"))+'</article>';
     }).join("")+'</div>';
   }
+  function scopeCheck(row){
+    const c=data.scopeReceipt;
+    if(!c || (row && row.id!==c.id) || (!row && !c.batch && c.reason==="not run"))return "";
+    const reasons={
+      "not run":t("本页未执行核验","Not run on this page"),
+      card:t("题卡依据不可用","Question evidence unavailable"),
+      inventory:t("缺核验名册","Inventory unavailable"),
+      "inventory mismatch":t("核验名册不匹配","Inventory mismatch"),
+      "Norm unavailable":t("规范模块不可用","Norm module unavailable"),
+      "source/version":t("来源或版本不唯一","Source or edition unresolved"),
+      review:t("缺审核比较登记","Reviewed comparison missing"),
+      execution:t("核验执行出错","Execution error")
+    };
+    const checked=c.machine==="PASS", review=checked && c.independent;
+    const label=review?t("已登记独审","Independent review recorded"):
+      c.machine==="FAIL"?t("机器核验未通过","Machine check failed"):t("待核","Pending");
+    const detail=review?link(data.repo+review.source,review.reviewer):
+      checked?t("缺匹配的独审记录","No matching independent review"):
+      esc(reasons[c.reason] || t("核验依据不足","Insufficient evidence"));
+    return '<aside class="rv-scope-note" data-scope-check><strong>'+
+      t("宪法第九十六条第二款","Constitution, Art. 96(2)")+" · "+esc(c.edition)+" · "+label+
+      '</strong><p>'+detail+(checked?t(" · 机器核验 14/14"," · Machine checks 14/14"):"")+
+      '</p>'+(c.batch?'<p>'+t("核验批次 ","Check batch ")+'<code>'+esc(c.batch)+'</code></p>':"")+
+      (c.basis && c.batch?'<details><summary>'+t("核对依据标识","Review basis")+
+       '</summary><code style="overflow-wrap:anywhere">'+esc(c.basis)+'</code></details>':"")+'</aside>';
+  }
   function source(r,owner=r){
     const norm = normQuestion(r);
-    return (r.quote ? quote(r.quote) : "")+
+    return scopeCheck(r)+(r.quote ? quote(r.quote) : "")+
       para(t("具体情形","Example"),r.example)+para(norm?t("作答提示","Answer guidance"):t("另一种理解","Another reading"),r.objection)+
       para(norm?t("技术核对依据","Technical basis"):t("待核对的推理","Reasoning to check"),r.summary!==r.example ? r.summary : "")+
       '<div class="rv-links">'+link(r.url,r.number?t("查看研究报告","Report"):t("查阅原文","Source"))+
@@ -265,7 +293,7 @@
     root.innerHTML=heading(t("按问题复核法条","Review Provisions by Question"),t("抽三题试试","Try 3 questions"),"pilot.html")+
       '<p class="rv-lead">'+t("点「进入核对」，写一句您发现的问题即可。您可以复制给协作者，也可以自行在 GitHub 留言。草稿留在当前页面，离开前可导出。",
         "Open an item and write even one sentence. Copy it for a collaborator or post on GitHub yourself. Export drafts before leaving this page.")+'</p>'+
-      modeNotice+
+      modeNotice+scopeCheck()+
       '<div class="rv-links"><a href="cross-review.html">'+t("交叉复核工作台","Cross-review workspace")+' →</a></div>'+
       '<nav class="rv-tabs" aria-label="'+t("问题分类","Question categories")+'">'+questions.map((q,i)=>'<button><strong>'+q+'</strong><small class="rv-tab-sub">'+tabSubs[i]+'</small><span></span></button>').join("")+'</nav>'+
       scopeNote+'<p class="rv-tab-hint" id="tabHint"></p>'+
