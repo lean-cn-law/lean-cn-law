@@ -1,0 +1,18 @@
+## Withdrawal, oversight and release for minor traffic violations
+
+Module `CnLaw.Semantics.Administrative.TrafficOversight.Enforcement`, namespace `CnLaw.Semantics.TrafficOversight`.
+
+The [Road Traffic Safety Law of the People’s Republic of China](https://jtgl.beijing.gov.cn/jgj/jgxx/flfg/fl/205308/index.html) (`cn_04_044`) incorporates the [amendment](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/ggjgs/art/2023/art_655fd17913dd49aab919b09fbca2c795.html) promulgated and effective on 2021-04-29. The quoted passages match the pinned mirror `lexifina/china-law@8cfb75cf/法律/道路交通安全法`. A search on 2026-12-19 found no new version adopted or repeal enacted after 2026-08-28. The [draft revision](https://www.bjrd.gov.cn/xwzx/fzlt/202611/t20261117_4948735.html) is excluded. The decision of 2026-11-06 amending fifteen laws did not affect this law.
+
+| Provision | Conditions, effects and checks | Theorems |
+| --- | --- | --- |
+| 82(1) | Check each collected fine or lawfully confiscated sum of illegal proceeds. For a positive amount due, one fen short leaves a balance, exact payment clears it and one fen over calls for reconciliation. Missing amounts and a zero base also remain unresolved. | `traffic_treasury_shortfall`, `traffic_treasury_missing`, `traffic_treasury_cent` |
+| 83(1)(i)–(iii) | An officer handling a violation or accident must withdraw if the officer is a party or a close relative of a party, or if the officer or a close relative has an interest in the case. Another relationship with a party requires a risk to impartiality. With all other grounds ruled out, an unknown risk leaves withdrawal unresolved. | `traffic_other_tie_test`, `traffic_recusal_required`, `traffic_recusal_negative` |
+| 84(3) | A superior traffic authority must supervise enforcement by a subordinate traffic authority. Completed supervision leaves the duty intact and rules out nonperformance. | `traffic_supervision_duty` |
+| 85(2) | On receipt of a report or accusation the agency must investigate and act promptly within its remit. Uncertain remit leaves the duty open. Confirmed lack of remit rules out only this duty under this sentence. | `traffic_complaint_remit` |
+| 86(1) | The ban covers both direct and disguised fine quotas imposed by any unit on a traffic authority. Even without either, the authority separately breaches the assessment ban if it evaluates officers by fine amounts. | `traffic_quota_forms`, `traffic_assessment_criterion` |
+| 87(1)–(2) | Traffic authorities and their officers must promptly correct violations. For a minor violation with uncertain traffic impact, correction is required but the release procedure remains unresolved. It applies once no impact is confirmed. For an actual release, check separately that the violation was pointed out and an oral warning given beforehand. Later action does not count. | `traffic_correction_scope`, `traffic_release_route`, `traffic_minor_correction`, `traffic_before_release` |
+
+An actor or situation outside scope leaves the corresponding duty or prohibition unresolved. Case classification, identity, kinship, performance, remit, disguised quotas, severity and traffic impact require external evidence. Conflicting evidence leaves the affected fact open. Other decisive facts can still settle the result. Amounts use integer fen. Referring accounting anomalies for reconciliation is a modeling choice.
+
+Article 82 covers remittance only, leaving exceptions to separate collection outside scope. Article 84 covers hierarchical supervision only. Article 85 covers only the receiving agency’s duty to act. Article 86 excludes refusal of orders and reporting. The Article 87 model neither selects a penalty nor sets an interval between pointing out the violation and giving the warning.
