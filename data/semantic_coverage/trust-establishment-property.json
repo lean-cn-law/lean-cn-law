@@ -1,0 +1,350 @@
+[
+  {
+    "law_id": "cn_03_016",
+    "article": "7",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.trustPropertyRequired_established_iff"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "7",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.trustPropertyRequired_negated_dominates"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "7",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.trustPropertyRequired_undetermined_stays"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "7",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.trustPropertyRequired_both_established"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "7",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.propertyIncludesRights_identity"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "7",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.propertyIncludesRights_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "8",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.writtenFormRequired_identity"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "8",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.writtenFormRequired_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "8",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.writtenFormOpenList_identity"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "8",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.writtenFormOpenList_unknown_not_excluded"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "8",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.formationByContract_identity"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "8",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.formationByContract_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "8",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.formationByOtherWriting_identity"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "8",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.formationByOtherWriting_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "9",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.mandatoryContents_all_present"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "9",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.mandatoryContents_missing_blocks"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "9",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.mandatoryContents_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "9",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.mandatoryContents_negated_dominates_last"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "9",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.optionalContentsPermitted_identity"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "9",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.optionalContentsPermitted_absence_no_breach"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "10",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.registrationRequired_identity"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "10",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.registrationRequired_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "10",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.trustEffectiveness_no_registration_need"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "10",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.trustEffectiveness_supplemented"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "10",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.trustEffectiveness_no_supplement_blocks"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "10",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.trustEffectiveness_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "10",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.trustEffectiveness_established_iff"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "11",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.voidGround_enumerated_est"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "11",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.voidGround_open_item_est"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "11",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.voidGround_all_negated"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "11",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.voidGround_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "12",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.creditorRevocationRight_identity"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "12",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.creditorRevocationRight_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "12",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.goodFaithBeneficiaryProtected_identity"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "12",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.goodFaithBeneficiaryProtected_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "12",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.revocationTimeBar_identity"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "12",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.revocationTimeBar_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.trustPropertyByAcceptance_identity"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.trustPropertyByAcceptance_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.trustPropertyDerived_identity"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.trustPropertyDerived_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.prohibitedCirculationBarred_identity"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.prohibitedCirculationBarred_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.restrictedCirculationPermitted_established_iff"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.restrictedCirculationPermitted_approval_required"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.restrictedCirculationPermitted_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "14",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.restrictedCirculationPermitted_out_of_scope"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "15",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.settlorEstateAttribution_sole_beneficiary"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "15",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.settlorEstateAttribution_not_sole_survives"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "15",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.settlorEstateAttribution_event_absent"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "15",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.settlorEstateAttribution_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "15",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.coBeneficiaryRightAsEstate_established_iff"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "15",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.coBeneficiaryRightAsEstate_sole_no"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.noComminglingBarred_identity"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.noComminglingBarred_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.trusteeEstateExcluded_identity"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.trusteeEstateExcluded_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "16",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.EstablishmentAndProperty.trusteeEstateExcluded_event_absent"
+  }
+]
