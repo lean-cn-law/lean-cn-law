@@ -14,7 +14,7 @@
 | 49.2 | 按全体委员计，代表人数乘2不小于总人数。6人中2人不足、3人恰足、4人超过，7人至少4人。缺数、总数为0或代表多于全体时比例待定。组成还须有其他法律职业人员和有关方面代表。 | `ratio_unknown`, `ratio_iff`, `half_boundary`, `composition_iff` |
 | 49.1 | 外部确认属于第47条第4、5项所涉审查事项。核委员会专业审查、意见先于检察院依规决定及相应处理。意见不决定惩戒结论。 | `decision_iff` |
 | 50 | 委员会审议惩戒事项时，当事检察官可申请有关人员回避、陈述、举证、辩解。 | `hearing_iff` |
-| 51 | 当事检察官与审查意见已核实且材料一致时，已送达则无需再送达，未送达则尚待送达，送达未核则待定。能否提出异议只取决于本人是否有异议，异议未核则待定。已向委员会提出后，须审查异议及理由并作出决定。 | `outstanding_service`, `pending_service_eq_not_served`, `procurator_objection_eq_disputed`, `response_iff` |
+| 51 | 当事检察官与审查意见已核实且材料一致时，已送达则无需再送达，未送达则尚待送达，送达未核则待定。能否提出异议只取决于本人是否有异议，异议未核则待定。已向委员会提出后，须审查异议及理由并作出决定。确认未提出或是否提出尚待核实时，无论后三项事实如何，委员会履行情况均待核。 | `outstanding_service`, `pending_service_eq_not_served`, `procurator_objection_eq_disputed`, `response_iff`, `response_undetermined_of_filing_not_established` |
 | 11.1.2 | 调离、免职、降职、辞退、处分均须法定事由和法定程序。 | `safeguard_iff` |
 | 54.1.1–5 | 按规定须任职回避、实行任职交流、机构或员额变化导致工作调整需要、违纪违法导致不适合本岗、其他法律规定情形，任一成立仍须另查程序。前4项否定而兜底未核时，事由待定。 | `transfer_iff`, `exception_without_procedure`, `no_exception`, `unresolved_other` |
 

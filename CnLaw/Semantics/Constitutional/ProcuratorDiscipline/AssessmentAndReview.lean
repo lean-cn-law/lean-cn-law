@@ -353,6 +353,24 @@ theorem response_iff (f i r d : FactStatus) :
       i = .established ∧ r = .established ∧ d = .established := by
   simp only [response, inScope_yes, FactStatus.and_eq_established_iff]
 
+/-- 未确认已提出异议时，无论三项履行事实如何，均待核。
+即使三项都已确认，把此分支改为否定也会违反本定理。 -/
+theorem response_undetermined_of_filing_not_established (f i r d : FactStatus)
+    (hf : f ≠ .established) : response.expected f i r d = .undetermined := by
+  cases f <;> first | rfl | exact (hf rfl).elim
+
+example : response.expected .undetermined .established .established .established =
+    .undetermined := rfl
+
+example : response.expected .negated .established .established .established =
+    .undetermined := rfl
+
+example : response.expected .established .established .established .established =
+    .established := rfl
+
+example : response.expected .established .established .negated .established =
+    .negated := rfl
+
 @[legal_model, legal_action] inductive Measure where
   | transfer | removal | demotion | dismissal | sanction
   deriving DecidableEq

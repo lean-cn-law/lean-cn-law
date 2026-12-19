@@ -103,6 +103,12 @@
   },
   {
     "law_id": "cn_02_027",
+    "article": "51",
+    "module": "CnLaw.Semantics.Constitutional.ProcuratorDiscipline.AssessmentAndReview",
+    "theorem": "CnLaw.Semantics.ProcuratorDiscipline.AssessmentAndReview.response_undetermined_of_filing_not_established"
+  },
+  {
+    "law_id": "cn_02_027",
     "article": "11",
     "module": "CnLaw.Semantics.Constitutional.ProcuratorDiscipline.AssessmentAndReview",
     "theorem": "CnLaw.Semantics.ProcuratorDiscipline.AssessmentAndReview.safeguard_iff"
