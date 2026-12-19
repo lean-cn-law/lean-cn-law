@@ -1,0 +1,44 @@
+[
+  {
+    "law_id": "cn_04_036",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.administrativeAct2Literal_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.administrativeAct2_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.scope2_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.art2Candidates_disagree_and_pending"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "2",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.entrustedOnly_art2_pending_and_art19_respondent"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.entrusted_respondent_iff"
+  },
+  {
+    "law_id": "cn_04_036",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.Reconsideration.Definitions",
+    "theorem": "CnLaw.Semantics.ReconsiderationDefinitions.authorized_respondent_iff"
+  }
+]
