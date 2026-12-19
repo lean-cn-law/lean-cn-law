@@ -1,0 +1,566 @@
+[
+  {
+    "law_id": "cn_05_041",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art5_duty_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art5_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art5_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art5_violation_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art5_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art5_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art5_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art5_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art7_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art7_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art7_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art7_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art7_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art9_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art9_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art9_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art9_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art9_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art17_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art17_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art17_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art17_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art17_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art18_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art18_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art18_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art18_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art18_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art18_rebuttal_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art18_rebuttal_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art18_rebuttal_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art18_rebuttal_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art18_rebuttal_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art19_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art19_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art19_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art19_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art19_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art20_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art20_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art20_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art20_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art20_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art20_conditions_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art20_conditions_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art20_conditions_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art20_conditions_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art20_conditions_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art21_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art21_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art21_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art21_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art21_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art22_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art22_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art22_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art22_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art22_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art22_digital_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art22_digital_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art22_digital_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art22_digital_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art22_digital_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art27_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art27_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art27_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art27_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art27_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art29_duty_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art29_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art29_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art29_violation_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art29_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art29_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art29_deemed_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art29_deemed_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art29_deemed_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art29_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art29_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art30_duty_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art30_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art30_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art30_violation_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art30_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art30_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art30_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art30_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art30_premature_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art30_premature_negated_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art30_premature_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art30_premature_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art30_premature_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art27_threshold_literal"
+  },
+  {
+    "law_id": "cn_05_041",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.AntiMonopoly.ConductAndFiling.art30_initial_review_days_literal"
+  }
+]
