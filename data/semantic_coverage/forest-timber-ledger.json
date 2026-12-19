@@ -1,0 +1,74 @@
+[
+  {
+    "law_id": "cn_07_002",
+    "article": "65",
+    "module": "CnLaw.Semantics.Ecology.Forestry.TimberLedger",
+    "theorem": "CnLaw.Semantics.Forestry.ledgerDuty_iff"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "65",
+    "module": "CnLaw.Semantics.Ecology.Forestry.TimberLedger",
+    "theorem": "CnLaw.Semantics.Forestry.illegalSourceBreach_iff"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "65",
+    "module": "CnLaw.Semantics.Ecology.Forestry.TimberLedger",
+    "theorem": "CnLaw.Semantics.Forestry.ledger_only_gap"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "65",
+    "module": "CnLaw.Semantics.Ecology.Forestry.TimberLedger",
+    "theorem": "CnLaw.Semantics.Forestry.timberCandidates_unverified"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "65",
+    "module": "CnLaw.Semantics.Ecology.Forestry.TimberLedger",
+    "theorem": "CnLaw.Semantics.Forestry.timberCandidates_disagree"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "66",
+    "module": "CnLaw.Semantics.Ecology.Forestry.TimberLedger",
+    "theorem": "CnLaw.Semantics.Forestry.supervisionAuthority_iff"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "70",
+    "module": "CnLaw.Semantics.Ecology.Forestry.TimberLedger",
+    "theorem": "CnLaw.Semantics.Forestry.ledger_only_no_superior_sanction"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "78",
+    "module": "CnLaw.Semantics.Ecology.Forestry.TimberLedger",
+    "theorem": "CnLaw.Semantics.Forestry.art78Remedy_iff"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "78",
+    "module": "CnLaw.Semantics.Ecology.Forestry.TimberLedger",
+    "theorem": "CnLaw.Semantics.Forestry.art78_fine_boundaries"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "78",
+    "module": "CnLaw.Semantics.Ecology.Forestry.TimberLedger",
+    "theorem": "CnLaw.Semantics.Forestry.art78_unverified_price"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "78",
+    "module": "CnLaw.Semantics.Ecology.Forestry.TimberLedger",
+    "theorem": "CnLaw.Semantics.Forestry.illegal_source_triggers_art78"
+  },
+  {
+    "law_id": "cn_07_002",
+    "article": "78",
+    "module": "CnLaw.Semantics.Ecology.Forestry.TimberLedger",
+    "theorem": "CnLaw.Semantics.Forestry.timberExamples"
+  }
+]
