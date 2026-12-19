@@ -11,10 +11,10 @@
 | 39(1)–(2) | 前两项涉及身份和形象。第3至6项分别涉及现场传播、录音录像、制品复制发行出租和网络传播。被许可人以这些方式使用作品，还须取得著作权人许可并付酬。 | `performer_additional_clearance` |
 | 41(1)–(2) | 身份和形象两项不限期。另4项从表演发生年计算，与制品使用相同起算日和查询日时，期限判断一致。 | `performer_unlimited_items`, `performance_economic_matches_recording` |
 | 41(2), 44(1) | 制品从首次制作完成年计算。两种有限期均含第50年12月30日、31日，次年1月1日已届满。缺日期、日期无效或查询早于事件均未定。 | `performer_or_recording_expiry`, `neighbouring_missing_dates`, `neighbouring_bad_dates`, `neighbouring_december_boundary` |
-| 48 | 电视台播放他人视听作品核著作权人许可和付酬。播放他人录像制品还要核录像制作者一侧，缺其许可则手续不齐。 | `tv_video_both_clearances`, `tv_object_changes_requirements` |
+| 48 | 电视台播放他人视听作品只核著作权人许可和付酬，录像制作者的许可和付酬状态均不影响结果。播放他人录像制品还要核录像制作者一侧，缺其许可则手续不齐。 | `tv_video_both_clearances`, `tv_object_changes_requirements`, `tv_audiovisual_owner_only` |
 | 49(1)–(3) | 权利人可为保护著作权或相关权利采取技术措施。故意避开须未经许可且无法律、行政法规例外才命中本项禁令。 | `protective_purpose_required`, `bypass_bar_conditions` |
 | 50(1)–(2) | 课堂教学或科研的小量提供与非营利无障碍提供，都要求已发表且无法正常获取。依法执行公务、安全测试、加密或软件反向工程研究另核。可避开仍不得向他人提供避开技术、装置或部件，也不得侵犯其他权利。相关权利同样适用。 | `five_bypass_grounds`, `bypass_limits_both`, `bypass_test_no_supply` |
-| 51(1.1)–(1.2) | 未经许可故意删改权利管理信息，技术上无法避免时适用例外。另查是否知道或应知未经许可删改仍未经许可向公众提供。 | `information_edit_exception`, `information_supply_independent` |
+| 51(1.1)–(1.2) | 未经许可故意删改权利管理信息，技术上无法避免时适用例外。第二项只核提供者是否未经许可、是否知道或应知未经许可删改、是否仍向公众提供。第一项的三项事实均不影响第二项的肯定、否定或未定结果。 | `information_edit_exception`, `information_supply_independent`, `information_public_supply_iff`, `information_public_supply_status` |
 
 例如，2024-02-29 的表演到 2025-01-01 才首次制作完成制品。查询 2075-01-01，表演的录制许可权已届满，制作者权利仍在期内。第33条的合同范围另核，不套用这段期限。
 

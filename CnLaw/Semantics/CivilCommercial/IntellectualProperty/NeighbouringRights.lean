@@ -287,6 +287,17 @@ theorem tv_object_changes_requirements (l f p t : FactStatus) :
     tvClearance.expected none l f p t = .undetermined := by
   cases l <;> cases f <;> cases p <;> cases t <;> decide
 
+-- 第48条视听作品的三值结果只取决于著作权人许可与付酬。
+theorem tv_audiovisual_owner_only (l f p t : FactStatus) :
+    tvClearance.expected (some .audiovisualWork) l f p t = l.and f := by
+  rfl
+
+-- 若在制作者已许可时再要求向其付酬，此例会误判为手续不齐。
+example :
+    tvClearance.expected (some .audiovisualWork) .established .established
+      .established .negated = .established := by
+  rfl
+
 @[legal_model] def mayProtect : LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_03_004", "2021-06-01"⟩ 49 "1"
         "为保护著作权和与著作权有关的权利，权利人可以采取技术措施。"
@@ -446,6 +457,23 @@ theorem information_supply_independent (d p k s : FactStatus) :
     ((informationBars.expected .negated d .established p k s).2 = .established ↔
       (p = .negated ∧ k = .established) ∧ s = .established) := by
   cases d <;> cases p <;> cases k <;> cases s <;> decide
+
+-- 第51条第二项对任意删改事实均只核提供一侧的三项事实。
+theorem information_public_supply_iff (e d u p k s : FactStatus) :
+    (informationBars.expected e d u p k s).2 = .established ↔
+      (p = .negated ∧ k = .established) ∧ s = .established := by
+  simp only [informationBars, FactStatus.and_eq_established_iff]
+  cases p <;> cases k <;> cases s <;> decide
+
+theorem information_public_supply_status (e d u p k s : FactStatus) :
+    (informationBars.expected e d u p k s).2 = (p.not.and k).and s := by
+  rfl
+
+-- 删改在技术上可避免。若第二项也要求技术上不可避免，结果会变成（肯定，否定）。
+example :
+    informationBars.expected .negated .established .negated .negated .established .established =
+      (.established, .established) := by
+  rfl
 
 -- 按条款顺序锁定主引和每组辅引的位置。
 example :
