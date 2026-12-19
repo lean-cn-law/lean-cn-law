@@ -1,0 +1,74 @@
+[
+  {
+    "law_id": "cn_05_045",
+    "article": "75",
+    "module": "CnLaw.Semantics.Economic.Tourism.SafetyResponse",
+    "theorem": "CnLaw.Semantics.Tourism.SafetyResponse.tourism_lodging_routes"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "75",
+    "module": "CnLaw.Semantics.Economic.Tourism.SafetyResponse",
+    "theorem": "CnLaw.Semantics.Tourism.SafetyResponse.tourism_interruption_evidence"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "78",
+    "module": "CnLaw.Semantics.Economic.Tourism.SafetyResponse",
+    "theorem": "CnLaw.Semantics.Tourism.SafetyResponse.tourism_return_point_states"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "78",
+    "module": "CnLaw.Semantics.Economic.Tourism.SafetyResponse",
+    "theorem": "CnLaw.Semantics.Tourism.SafetyResponse.tourism_local_response"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "79",
+    "module": "CnLaw.Semantics.Economic.Tourism.SafetyResponse",
+    "theorem": "CnLaw.Semantics.Tourism.SafetyResponse.tourism_training_states"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "80",
+    "module": "CnLaw.Semantics.Economic.Tourism.SafetyResponse",
+    "theorem": "CnLaw.Semantics.Tourism.SafetyResponse.tourism_notice_states"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "80",
+    "module": "CnLaw.Semantics.Economic.Tourism.SafetyResponse",
+    "theorem": "CnLaw.Semantics.Tourism.SafetyResponse.tourism_notice_categories"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "81",
+    "module": "CnLaw.Semantics.Economic.Tourism.SafetyResponse",
+    "theorem": "CnLaw.Semantics.Tourism.SafetyResponse.tourism_response_states"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "81",
+    "module": "CnLaw.Semantics.Economic.Tourism.SafetyResponse",
+    "theorem": "CnLaw.Semantics.Tourism.SafetyResponse.tourism_accident_without_classification"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "82",
+    "module": "CnLaw.Semantics.Economic.Tourism.SafetyResponse",
+    "theorem": "CnLaw.Semantics.Tourism.SafetyResponse.tourism_overseas_scope"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "82",
+    "module": "CnLaw.Semantics.Economic.Tourism.SafetyResponse",
+    "theorem": "CnLaw.Semantics.Tourism.SafetyResponse.tourism_personal_cost_states"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "82",
+    "module": "CnLaw.Semantics.Economic.Tourism.SafetyResponse",
+    "theorem": "CnLaw.Semantics.Tourism.SafetyResponse.tourism_request_before_rescue"
+  }
+]
