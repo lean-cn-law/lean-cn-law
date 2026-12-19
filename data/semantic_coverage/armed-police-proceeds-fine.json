@@ -1,0 +1,32 @@
+[
+  {
+    "law_id": "cn_04_053",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.ArmedPolice.ProceedsBasedFine",
+    "theorem": "CnLaw.Semantics.Administrative.ArmedPolice.ProceedsBasedFine.no_proceeds_no_fine"
+  },
+  {
+    "law_id": "cn_04_053",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.ArmedPolice.ProceedsBasedFine",
+    "theorem": "CnLaw.Semantics.Administrative.ArmedPolice.ProceedsBasedFine.degenerate_iff_zero"
+  },
+  {
+    "law_id": "cn_04_053",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.ArmedPolice.ProceedsBasedFine",
+    "theorem": "CnLaw.Semantics.Administrative.ArmedPolice.ProceedsBasedFine.no_absolute_ceiling"
+  },
+  {
+    "law_id": "cn_04_053",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.ArmedPolice.ProceedsBasedFine",
+    "theorem": "CnLaw.Semantics.Administrative.ArmedPolice.ProceedsBasedFine.non_producing_conduct_never_fined"
+  },
+  {
+    "law_id": "cn_04_053",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.ArmedPolice.ProceedsBasedFine",
+    "theorem": "CnLaw.Semantics.Administrative.ArmedPolice.ProceedsBasedFine.conduct_split"
+  }
+]
