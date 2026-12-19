@@ -1,0 +1,50 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "754",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertEcosystemProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertEcosystemProtection.art754_scope_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "754",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertEcosystemProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertEcosystemProtection.art754_open_extension"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "755",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertEcosystemProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertEcosystemProtection.art755_responsibility_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "756",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertEcosystemProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertEcosystemProtection.art756_planning_duty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "757",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertEcosystemProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertEcosystemProtection.art757_duties_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "757",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertEcosystemProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertEcosystemProtection.art757_disturbance_without_desertification"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "757",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertEcosystemProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertEcosystemProtection.art757_nonlocal_not_bound"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "758",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertEcosystemProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertEcosystemProtection.art758_duties_iff"
+  }
+]
