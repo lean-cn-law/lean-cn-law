@@ -1,0 +1,38 @@
+[
+  {
+    "law_id": "cn_02_014",
+    "article": "32",
+    "module": "CnLaw.Semantics.Constitutional.Organization.RulesReplyDeadline",
+    "theorem": "CnLaw.Semantics.RulesReplyDeadline.firstReply_normal_iff"
+  },
+  {
+    "law_id": "cn_02_014",
+    "article": "32",
+    "module": "CnLaw.Semantics.Constitutional.Organization.RulesReplyDeadline",
+    "theorem": "CnLaw.Semantics.RulesReplyDeadline.firstReply_outerCap_iff"
+  },
+  {
+    "law_id": "cn_02_014",
+    "article": "32",
+    "module": "CnLaw.Semantics.Constitutional.Organization.RulesReplyDeadline",
+    "theorem": "CnLaw.Semantics.RulesReplyDeadline.firstReply_boundaries"
+  },
+  {
+    "law_id": "cn_02_014",
+    "article": "32",
+    "module": "CnLaw.Semantics.Constitutional.Organization.RulesReplyDeadline",
+    "theorem": "CnLaw.Semantics.RulesReplyDeadline.secondReplyDuty_iff"
+  },
+  {
+    "law_id": "cn_02_014",
+    "article": "32",
+    "module": "CnLaw.Semantics.Constitutional.Organization.RulesReplyDeadline",
+    "theorem": "CnLaw.Semantics.RulesReplyDeadline.secondReply_candidates_unverified_and_disagree"
+  },
+  {
+    "law_id": "cn_02_014",
+    "article": "32",
+    "module": "CnLaw.Semantics.Constitutional.Organization.RulesReplyDeadline",
+    "theorem": "CnLaw.Semantics.RulesReplyDeadline.secondReply_analogy_periods_diverge"
+  }
+]
