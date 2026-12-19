@@ -1,0 +1,122 @@
+[
+  {
+    "law_id": "cn_03_016",
+    "article": "13",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.document_priority"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "13",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.unanimous_appointment"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "13",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.conflicting_beneficiaries_unresolved"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "31",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.any_reading_opposed"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "31",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.joint_reading_deadlock"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "31",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.readings_disagree"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "38",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.settlor_death_blocks"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "38",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.both_consents_allow"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "38",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.refusal_blocks"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "38",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.duty_continues_before_successor"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "38",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.duty_ends_after_successor"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "38",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.no_duty_without_resignation"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "40",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.successor_document"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "40",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.successor_full_capacity_no_guardian"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "40",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.successor_incapacitated_no_guardian"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "49",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.art49_not_resignation_consent"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "49",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.courtRoute_covered_iff"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "52",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.trust_listed_event_protected"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "52",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.trust_listed_event_contrary_provision"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "52",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.TrusteeDeadlock",
+    "theorem": "CnLaw.Semantics.TrusteeDeadlock.trust_unlisted_event_outside"
+  }
+]
