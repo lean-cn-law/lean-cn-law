@@ -269,6 +269,33 @@ theorem selected_assistant_not_automatically_appointed (a : FactStatus) :
 theorem assistant_scope_unresolved (s q o l a : FactStatus) (h : s ≠ .established) :
     assistant.expected s q o l a = (.undetermined, .undetermined) := by simp [assistant, h]
 
+/-- 任命记录如何变化，都不影响任职条件和遴选的核查结果。 -/
+theorem assistant_eligibility_eq (s q o l a : FactStatus) (h : s = .established) :
+    (assistant.expected s q o l a).1 = (q.and o).and l := by
+  subst s
+  rfl
+
+theorem assistant_completion_eq (s q o l a : FactStatus) (h : s = .established) :
+    (assistant.expected s q o l a).2 = ((q.and o).and l).and a := by
+  subst s
+  rfl
+
+-- 若首项漏查遴选，下列两例都会误报肯定，即使次项仍正确。
+example (a : FactStatus) :
+    (assistant.expected .established .established .established .negated a).1 = .negated := rfl
+
+example (a : FactStatus) :
+    (assistant.expected .established .established .established .undetermined a).1 =
+      .undetermined := rfl
+
+theorem spp_personnel_scope_unresolved (post : Option Post) (r : Record)
+    (h : r.scope ≠ .established) : national.expected post r = .undetermined := by
+  cases post <;> simp [national, h]
+
+-- 层级未明时，若径取人大选举记录，就会误报检察长选举程序已完成。
+example : national.expected (some .chief)
+    ⟨.undetermined, .established, .negated, .negated⟩ = .undetermined := rfl
+
 -- 固定全部主引及辅引位置，防止相邻款误引而计算不变。
 example :
     let loc := fun s : LawSource.SourceText => (s.provision.article, s.provision.paragraph)

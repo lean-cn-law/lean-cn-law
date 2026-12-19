@@ -7,6 +7,12 @@
   },
   {
     "law_id": "cn_02_004",
+    "article": "37",
+    "module": "CnLaw.Semantics.Constitutional.Procuratorate.Personnel",
+    "theorem": "CnLaw.Semantics.Procuratorate.Personnel.spp_personnel_scope_unresolved"
+  },
+  {
+    "law_id": "cn_02_004",
     "article": "38",
     "module": "CnLaw.Semantics.Constitutional.Procuratorate.Personnel",
     "theorem": "CnLaw.Semantics.Procuratorate.Personnel.local_chief_approval_chain"
@@ -94,5 +100,17 @@
     "article": "43",
     "module": "CnLaw.Semantics.Constitutional.Procuratorate.Personnel",
     "theorem": "CnLaw.Semantics.Procuratorate.Personnel.assistant_scope_unresolved"
+  },
+  {
+    "law_id": "cn_02_004",
+    "article": "43",
+    "module": "CnLaw.Semantics.Constitutional.Procuratorate.Personnel",
+    "theorem": "CnLaw.Semantics.Procuratorate.Personnel.assistant_eligibility_eq"
+  },
+  {
+    "law_id": "cn_02_004",
+    "article": "43",
+    "module": "CnLaw.Semantics.Constitutional.Procuratorate.Personnel",
+    "theorem": "CnLaw.Semantics.Procuratorate.Personnel.assistant_completion_eq"
   }
 ]
