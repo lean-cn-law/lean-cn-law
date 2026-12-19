@@ -1,0 +1,164 @@
+[
+  {
+    "law_id": "cn_04_059",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article72_established"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article72_gates"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article72_characterization"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article73_established"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article73_gates"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article73_characterization"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article77_established"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article77_gates"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article77_characterization"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article78_established"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article78_gates"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article78_characterization"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article79_established"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article79_gates"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article79_characterization"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article80Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article80Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article80Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article80Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article80Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article80Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article81_established"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article81_gates"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article81_characterization"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article82_established"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article82_gates"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.MentalHealth.PenaltyTriggers.article82_characterization"
+  }
+]
