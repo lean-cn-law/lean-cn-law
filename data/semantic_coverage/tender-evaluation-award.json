@@ -1,0 +1,416 @@
+[
+ {
+  "law_id": "cn_03_015",
+  "article": "40",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.evaluationByCriteria_identity"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "40",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.evaluationByCriteria_binding"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "40",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.referenceToBasePrice_established_iff"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "40",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.referenceToBasePrice_fail_closed"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "40",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.referenceToBasePrice_no_base_not_applicable"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "40",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.writtenReportAndRecommendation_established_iff"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "40",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.writtenReportAndRecommendation_fail_closed"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "40",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.awardByCommittee_identity"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "40",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.awardByCommittee_binding"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "40",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.delegateAwardToCommittee_identity"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "40",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.delegateAwardToCommittee_is_permission_not_duty"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "40",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.specialRulePrecedence_established_iff"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "40",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.specialRulePrecedence_fail_closed"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "41",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.awardCondition_established_iff"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "41",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.awardCondition_both_negated"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "41",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.awardCondition_undetermined_branch"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "41",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.awardCondition_first_branch_sufficient"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "41",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.belowCostExcluded_when_below_cost"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "41",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.belowCostExcluded_when_not_below_cost"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "41",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.belowCostExcluded_undetermined"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "42",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.rejectAllBids_identity"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "42",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.rejectAllBids_is_permission_not_duty"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "42",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.rebidDuty_established_iff"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "42",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.rebidDuty_fail_closed"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "42",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.rebidDuty_non_mandatory_not_applicable"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "43",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.preAwardNegotiationBarred_identity"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "43",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.preAwardNegotiationBarred_negotiation_triggers"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "43",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.preAwardNegotiationBarred_no_negotiation"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "44",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.objectiveImpartialDuty_identity"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "44",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.objectiveImpartialDuty_binding"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "44",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.privateContactBarred_identity"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "44",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.privateContactBarred_contact_triggers"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "44",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.acceptingBribeBarred_identity"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "44",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.acceptingBribeBarred_bribe_triggers"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "44",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.disclosureBarred_identity"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "44",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.disclosureBarred_disclosure_triggers"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "45",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.noticeDuty_established_iff"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "45",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.noticeDuty_fail_closed"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "45",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.noticeLegalEffect_identity"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "45",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.noticeLegalEffect_established"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "45",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.awardChangeOrAbandonLiability_established_iff"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "45",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.awardChangeOrAbandonLiability_none"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "45",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.awardChangeOrAbandonLiability_change_triggers"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "46",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.writtenContractDuty_established_iff"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "46",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.writtenContractDuty_fail_closed"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "46",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.deviatingAgreementBarred_identity"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "46",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.deviatingAgreementBarred_agreement_triggers"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "46",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.performanceBondDuty_established_iff"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "46",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.performanceBondDuty_fail_closed"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "46",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.performanceBondDuty_no_requirement_not_applicable"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "47",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.fifteenDayReportDuty_established_iff"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "47",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.fifteenDayReportDuty_fail_closed"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "47",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.fifteenDayReportDuty_non_mandatory_not_applicable"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "48",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.performContractDuty_identity"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "48",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.performContractDuty_binding"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "48",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.projectTransferBarred_identity"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "48",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.projectTransferBarred_transfer_triggers"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "48",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.projectDismemberBarred_identity"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "48",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.projectDismemberBarred_dismember_triggers"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "48",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.subcontractPermission_established_iff"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "48",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.subcontractPermission_fail_closed_consent"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "48",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.subcontractPermission_fail_closed_scope"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "48",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.subcontractPermission_undetermined_scope"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "48",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.subcontractorQualification_identity"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "48",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.subcontractorQualification_binding"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "48",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.furtherSubcontractBarred_identity"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "48",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.furtherSubcontractBarred_again_triggers"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "48",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.subcontractJointLiability_established_iff"
+ },
+ {
+  "law_id": "cn_03_015",
+  "article": "48",
+  "module": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward",
+  "theorem": "CnLaw.Semantics.CivilCommercial.Tendering.EvaluationAndAward.subcontractJointLiability_fail_closed"
+ }
+]
