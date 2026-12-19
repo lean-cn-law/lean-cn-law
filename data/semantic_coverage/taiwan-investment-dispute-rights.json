@@ -1,0 +1,188 @@
+[
+  {
+    "law_id": "cn_05_018",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.rightsProtection_state_duty"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.rightsProtection_compliance_iff"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.rightsProtection_compliance_negated"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.rightsProtection_outside_scope"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.managementAutonomy_protected_iff"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.managementAutonomy_nonlawful_undetermined"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.managementAutonomy_outside_scope"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.associationFormation_permitted_iff"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.associationFormation_rights_iff"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.associationFormation_outside_scope"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.agentAppointment_permitted_iff"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.agentAppointment_permits_only_relative"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.agentAppointment_outside_scope"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.preferentialTreatment_entitlement_iff"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.preferentialTreatment_fail_closed"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.preferentialTreatment_outside_scope"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.disputeScope_parties_iff"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.disputeScope_investment_related"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.disputeScope_undetermined_party"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.consultationMediation_paths_independent"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.consultationMediation_or_iff"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.consultationMediation_outside_scope"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.arbitrationPath_established_iff"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.arbitrationPath_clause_or_agreement"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.arbitrationPath_fail_closed"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.arbitrationPath_outside_scope"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.litigationPath_established_iff"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.litigationPath_clause_blocks_limitation"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.litigationPath_fail_closed"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.litigationPath_outside_scope"
+  },
+  {
+    "law_id": "cn_05_018",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights",
+    "theorem": "CnLaw.Semantics.Economic.CrossStraitInvestment.DisputeResolutionAndRights.arbitration_and_litigation_not_offset"
+  }
+]
