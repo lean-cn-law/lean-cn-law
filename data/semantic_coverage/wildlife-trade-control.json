@@ -51,6 +51,12 @@
     "law_id": "cn_07_008",
     "article": "34",
     "module": "CnLaw.Semantics.Ecology.WildlifeProtection.TradeControl",
+    "theorem": "CnLaw.Semantics.WildlifeProtection.TradeControl.wildlife_crossing_evidence"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "34",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.TradeControl",
     "theorem": "CnLaw.Semantics.WildlifeProtection.TradeControl.wildlife_mark_no_substitute"
   },
   {
@@ -81,6 +87,12 @@
     "law_id": "cn_07_008",
     "article": "40",
     "module": "CnLaw.Semantics.Ecology.WildlifeProtection.TradeControl",
+    "theorem": "CnLaw.Semantics.WildlifeProtection.TradeControl.wildlife_introduction_status"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "40",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.TradeControl",
     "theorem": "CnLaw.Semantics.WildlifeProtection.TradeControl.wildlife_introduction_listed"
   },
   {
@@ -94,6 +106,12 @@
     "article": "40",
     "module": "CnLaw.Semantics.Ecology.WildlifeProtection.TradeControl",
     "theorem": "CnLaw.Semantics.WildlifeProtection.TradeControl.wildlife_customs_insufficient"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "42",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.TradeControl",
+    "theorem": "CnLaw.Semantics.WildlifeProtection.TradeControl.wildlife_instrument_status"
   },
   {
     "law_id": "cn_07_008",

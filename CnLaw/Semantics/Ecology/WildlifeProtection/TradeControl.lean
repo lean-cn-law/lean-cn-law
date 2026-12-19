@@ -370,6 +370,22 @@ theorem wildlife_product_crossing (g : Group) (m : Movement) (r : CountyReading)
      let docs := kinds.foldl (fun a k => a.or (proof k)) (if national then .negated else other)
      (docs, docs.and quarantine)⟩
 
+/-- 两款各自列举可选凭证。检疫只影响合并核验，不能改变一般凭证的效力。 -/
+theorem wildlife_crossing_evidence (g : Group) (f : ProofKind → FactStatus)
+    (other q : FactStatus) :
+    let papers := match g with
+      | .national | .removedNational => ((f .permit).or (f .approvalCopy)).or (f .mark)
+      | .valued | .local | .removedValued =>
+        (((other.or (f .hunt)).or (f .breeding)).or (f .foreignTrade)).or (f .mark)
+    crossingDocuments.expected g f other q = (papers, papers.and q) := by
+  have neutral (x : FactStatus) : FactStatus.negated.or x = x := by cases x <;> rfl
+  cases g <;> simp [crossingDocuments, upperGroups, nationalProofs, otherProofs, neutral]
+
+-- 检疫已核时仍须接受单独的相应批准文件副本。
+example : crossingDocuments.expected .national
+    (fun | .approvalCopy => .established | _ => .negated) .negated .established =
+    (.established, .established) := by decide
+
 theorem wildlife_mark_no_substitute (g : Group) (f : ProofKind → FactStatus)
     (other q : FactStatus) (h : f .mark = .established) :
     crossingDocuments.expected g f other q = (.established, q) := by
@@ -547,6 +563,16 @@ theorem wildlife_border_documents (d : Direction) (l n c : FactStatus) (a : Appr
    fun listed approval certificate importFile =>
      (approval.and (listed.not.or certificate), importFile.or certificate)⟩
 
+/-- 名录状态只影响引种手续。海关列举文件只看进口批准文件与证明书。 -/
+theorem wildlife_introduction_status (listed approval certificate importFile : FactStatus) :
+    introduction.expected listed approval certificate importFile =
+      (approval.and (listed.not.or certificate), importFile.or certificate) := by
+  rfl
+
+-- 名录未明且已获批准，缺两种文件时引种手续仍待核，海关列举文件确定欠缺。
+example : introduction.expected .undetermined .established .negated .negated =
+    (.undetermined, .negated) := by decide
+
 theorem wildlife_introduction_listed (a c f : FactStatus) :
     (introduction.expected .established a c f).1 = .established ↔
       a = .established ∧ c = .established := by
@@ -647,6 +673,24 @@ theorem wildlife_customs_insufficient (a : FactStatus) :
         misuses.expected.foldl (fun a k => a.or (occurred k)) FactStatus.negated
       else .undetermined,
       if kind ∈ releaseClasses.expected then (issued kind).and disclosed.not else .undetermined)⟩
+
+/-- 逐证件指定发放类别，允许三类事实不同。禁行行为只取决于五项行为事实。 -/
+theorem wildlife_instrument_status (doc : Instrument) (o : Misuse → FactStatus)
+    (issued : ReleaseClass → FactStatus) (d : FactStatus) :
+    let release := match doc with
+      | .specialHunt | .hunting | .breeding | .certificate => issued .licence
+      | .mark => issued .mark
+      | .useApproval | .borderApproval => issued .approval
+    documentControl.expected doc o issued d =
+      (((((o .forge).or (o .alter)).or (o .deal)).or (o .transfer)).or (o .lendOrRent),
+       release.and d.not) := by
+  have neutral (x : FactStatus) : FactStatus.negated.or x = x := by cases x <;> rfl
+  cases doc <;> simp [documentControl, instruments, misuses, releaseClasses, neutral]
+
+-- 狩猎证按许可证书核发放，错取批准文件会漏判未公开。
+example : documentControl.expected .hunting (fun _ => .negated)
+    (fun | .licence => .established | _ => .negated) .negated =
+    (.negated, .established) := by decide
 
 theorem wildlife_disclosure_pending (doc : Instrument) (o : Misuse → FactStatus) (i d : FactStatus) :
     (documentControl.expected doc o (fun _ => i) d).2 = .established ↔
