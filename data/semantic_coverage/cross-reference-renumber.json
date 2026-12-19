@@ -1,0 +1,50 @@
+[
+  {
+    "law_id": "cn_04_016",
+    "article": "60",
+    "module": "CnLaw.Semantics.Administrative.CrossReferenceRenumber.RenumberedCitations",
+    "theorem": "CnLaw.Semantics.CrossReferenceRenumber.militaryArt60_stale"
+  },
+  {
+    "law_id": "cn_04_016",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.CrossReferenceRenumber.RenumberedCitations",
+    "theorem": "CnLaw.Semantics.CrossReferenceRenumber.militaryArt61_stale"
+  },
+  {
+    "law_id": "cn_04_016",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.CrossReferenceRenumber.RenumberedCitations",
+    "theorem": "CnLaw.Semantics.CrossReferenceRenumber.militaryArt62_stale"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.CrossReferenceRenumber.RenumberedCitations",
+    "theorem": "CnLaw.Semantics.CrossReferenceRenumber.art21_renumbered"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.CrossReferenceRenumber.RenumberedCitations",
+    "theorem": "CnLaw.Semantics.CrossReferenceRenumber.art23_renumbered"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.CrossReferenceRenumber.RenumberedCitations",
+    "theorem": "CnLaw.Semantics.CrossReferenceRenumber.art28_renumbered"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.CrossReferenceRenumber.RenumberedCitations",
+    "theorem": "CnLaw.Semantics.CrossReferenceRenumber.art33_renumbered"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "102",
+    "module": "CnLaw.Semantics.Administrative.CrossReferenceRenumber.RenumberedCitations",
+    "theorem": "CnLaw.Semantics.CrossReferenceRenumber.art102_renumbered"
+  }
+]
