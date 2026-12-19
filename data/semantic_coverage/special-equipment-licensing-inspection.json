@@ -1,0 +1,74 @@
+[
+  {
+    "law_id": "cn_06_022",
+    "article": "58",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.LicensingInspection",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.LicensingInspection.equipment_grant_bar_cases"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "59",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.LicensingInspection",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.LicensingInspection.equipment_decision_days"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "59",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.LicensingInspection",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.LicensingInspection.equipment_decision_endpoints"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "59",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.LicensingInspection",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.LicensingInspection.equipment_refusal_reasons"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "59",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.LicensingInspection",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.LicensingInspection.equipment_bar_without_refusal"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "60",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.LicensingInspection",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.LicensingInspection.equipment_oversight_triggers"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "64",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.LicensingInspection",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.LicensingInspection.equipment_repeat_license"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "64",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.LicensingInspection",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.LicensingInspection.equipment_repeat_inspection"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "65",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.LicensingInspection",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.LicensingInspection.equipment_team_count"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "65",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.LicensingInspection",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.LicensingInspection.equipment_team_endpoints"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "65",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.LicensingInspection",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.LicensingInspection.equipment_team_missing_count"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "66",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.LicensingInspection",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.LicensingInspection.equipment_record_and_refusal"
+  }
+]
