@@ -1,0 +1,158 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "973",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.packagingRule_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "973",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.packagingRule_positiveBreach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "973",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.packagingRule_standard_breach_alone"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "974",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.packagingReduction_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "974",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.packagingReduction_outside_sector"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "974",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.packagingReduction_unknown_not_breach"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "976",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.industrialUtilization_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "976",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.industrialUtilization_no_production_waste"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "977",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.mandatoryRecycling_scope_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "977",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.mandatoryRecycling_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "977",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.mandatoryRecycling_utilization_unknown_usable"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "977",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.mandatoryRecycling_disposal_requires_both"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "977",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.entrustedRecycling_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "977",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.entrustedRecycling_external_basis_unknown"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "979",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.decommissionedEquipment_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "979",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.decommissionedEquipment_self_route"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "979",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.decommissionedEquipment_entrust_must_be_qualified"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "980",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.industrialWasteHandover_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "980",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.industrialWasteHandover_with_conditions"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "980",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.industrialWasteHandover_unqualified_recipient"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "987",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.dismantlingProhibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "987",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.dismantlingProhibition_ordered_route"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "987",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.dismantlingProhibition_unknown_qualifier"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "989",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.remanufacturedProduct_qualityBreach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "989",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.remanufacturedProduct_labelingBreach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "989",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.CleanProductionCycle.remanufacturedProduct_dual_category"
+  }
+]
