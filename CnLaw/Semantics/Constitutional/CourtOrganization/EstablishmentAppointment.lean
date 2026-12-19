@@ -192,6 +192,18 @@ theorem division_layout_scope (t : Tier) (f : FactStatus) (l : Layout) :
    fun post proposed actor => if post ∈ circuitPosts.expected then
      courtAppointment.expected post proposed actor else .undetermined⟩
 
+/-- 已知选举机关时，仅全国人大符合条件。机关不明时的未决结论见下方任免对照。 -/
+theorem spc_president_election_iff (id : OrgId) :
+    (presidentElection.expected (some id) = .established ↔ id = npcOrgId) ∧
+    (presidentElection.expected (some id) = .negated ↔ id ≠ npcOrgId) := by
+  by_cases h : id = npcOrgId
+  · simp [presidentElection, FactStatus.ofBool, h]
+  · simp [presidentElection, beq_eq_false_iff_ne.mpr h, FactStatus.ofBool, h]
+
+-- 若仅排除全国人大常委会，地方人大这一示例机关就会被误判为符合条件。
+example : presidentElection.expected (some ⟨"example-local-congress"⟩) = .negated := by
+  decide
+
 /-- 同一机关不能在两条路径之间互换。 -/
 theorem spc_election_vs_appointment (o : Office) (p : FactStatus) :
     presidentElection.expected (some npcOrgId) = .established ∧
@@ -229,6 +241,16 @@ theorem circuit_unidentified_authority (o : Office) (p : FactStatus) :
    fun elected recess needed referred =>
      let duty := recess.and needed
      (elected, duty, duty.and referred.not)⟩
+
+/-- 闭会、撤换意见和报请情况均不改变罢免权一列，选出关系未明时该列也未决。 -/
+theorem local_recall_eq_elected (elected recess needed referred : FactStatus) :
+    (localRemoval.expected elected recess needed referred).1 = elected := by
+  rfl
+
+-- 若已报请就否定罢免权，四项均肯定时首列会误变为否定。
+example : localRemoval.expected .established .established .established .established =
+    (.established, .established, .negated) := by
+  rfl
 
 theorem local_replacement_referral (e r n a : FactStatus) :
     ((localRemoval.expected e r n a).2.1 = .established ↔

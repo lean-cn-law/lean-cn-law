@@ -9,9 +9,9 @@
 | 26(1) | 基层法院设人民法庭，逐项核实是否考虑地区、人口和案件情况。只缺案件情况证据时未决，确定未考虑时依据不齐。三项齐备也不强制设立。 | `tribunal_basis_iff`、`tribunal_missing_factor` |
 | 26(2) | 人民法庭是所属基层法院的组成部分。确认隶属后，判决和裁定分别归该院，文种不变。隶属未确认或文种不明时不作归属。 | `tribunal_parent_document` |
 | 27(1) | 后句的两种安排是设综合审判庭或不设审判庭。中级和基层法院均须核实法官员额较少。法院层级或安排不明、超出本句时未决。 | `division_layout_scope` |
-| 42(1) | 最高人民法院院长由全国人民代表大会选举。副院长、审判委员会委员、庭长、副庭长和审判员由院长提请全国人民代表大会常务委员会任免。两机关互换均不符合相应程序。 | `spc_election_vs_appointment` |
+| 42(1) | 最高人民法院院长由全国人民代表大会选举。副院长、审判委员会委员、庭长、副庭长和审判员由院长提请全国人民代表大会常务委员会任免。两机关互换均不符合相应程序。选举机关为全国人大时肯定，其他已知机关均否定，机关不明时未决。 | `spc_president_election_iff`、`spc_election_vs_appointment` |
 | 42(2) | 巡回法庭庭长、副庭长也由最高人民法院院长提请全国人大常委会任免。机关未核且提请已知缺失时，程序条件不齐。其他职位按本款未决。 | `circuit_director_route`、`circuit_unidentified_authority` |
-| 44(2) | 地方人大有权罢免自己选出的院长。闭会且本级常委会认为需要撤换时，须报请上级常委会批准。此时未报才构成应报未报，报请情况不明则该项未决。 | `local_replacement_referral`、`local_recall_distinction` |
+| 44(2) | 地方人大有权罢免自己选出的院长。闭会且本级常委会认为需要撤换时，须报请上级常委会批准。此时未报才构成应报未报，报请情况不明则该项未决。罢免权一列始终与选出关系一致，即使已报请也不变。 | `local_recall_eq_elected`、`local_replacement_referral`、`local_recall_distinction` |
 | 46(2) | 最高人民法院确定本院员额须商有关部门。地方各级法院在省、自治区、直辖市内兼顾总量控制与动态管理。两种法院属性相同或有一项未核时不选程序。 | `spc_quota_consultation`、`local_quota_controls`、`quota_identity_conflict` |
 | 48(2) | 法官助理须符合法官任职条件且在任命前已经遴选。两项齐备仍须另核法官任免程序。助理身份不符或未核时，本款两项判断均未决。 | `assistant_judge_conditions`、`assistant_selection_limit` |
 
