@@ -1,0 +1,272 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "202",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.washing_duty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "202",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.washing_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "202",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.washing_exemption_unknown"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "202",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.washing_exempt"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "202",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.toxic_coal_ban_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "202",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.toxic_coal_ban_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "207",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.fuel_sale_use_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "207",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.fuel_new_facility_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "207",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.fuel_switch_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "207",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.fuel_zone_unknown_zone"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "207",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.fuel_switch_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "227",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.recall_duty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "227",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.recall_order_basis_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "227",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.recall_knowledge_unknown"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "227",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.recall_no_defect"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "240",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.idle_land_cover_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "240",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.idle_land_extended_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "240",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.idle_land_three_month_boundary"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "240",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.idle_land_at_three_months"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "240",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.idle_land_unknown_exceeds"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "243",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.dust_pile_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "243",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.dust_pile_height_boundary"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "243",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.dust_pile_cannot_enclose_unknown"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "243",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.dust_pile_enclosed_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "250",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.catering_site_ban_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "250",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.catering_existing_project"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "250",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.catering_site_unknown_location"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "250",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.catering_facility_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "250",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.catering_discharge_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "250",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.catering_operator_unknown_use"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "250",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.outdoor_bbq_ban_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "250",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.outdoor_bbq_single_condition"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "259",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.coal_substitution_duty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "259",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.coal_substitution_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "259",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.coal_substitution_unknown_region"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "259",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.coal_substitution_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "262",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.heavy_plan_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "262",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.heavy_plan_out_of_scope"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "262",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.heavy_plan_county_unknown"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "263",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.unauthorized_warning_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "263",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.authorized_warning_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "263",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.warning_authorization_unknown"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "264",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.warning_response_activation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "264",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.warning_response_unknown_warning"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "264",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AirPollution.warning_response_activated_compliant"
+  }
+]
