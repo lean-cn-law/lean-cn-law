@@ -1,6 +1,7 @@
-"""Lightweight contract tests. No Lake build or external checkout in unit discovery."""
+"""Contract tests and a live Lean check using the local project dependencies."""
 from copy import deepcopy
 from pathlib import Path
+import subprocess
 import sys
 import unittest
 
@@ -34,6 +35,19 @@ def sample():
 
 
 class InterpretationEvidenceTests(unittest.TestCase):
+    def test_driver_rejects_another_target_with_the_same_answer(self):
+        record = evidence.collect()
+        self.assertEqual(record["question"]["id"], "719e0f88ce5e")
+        self.assertEqual(len(record["sides"]), 2)
+        driver = evidence.ROOT / "CnLawNormVerify/ReviewInterpretation.lean"
+        source = driver.read_text(encoding="utf-8")
+        before = "refusalNoticeAlternative { zeroDayEndpoint with noticePhase := .before } = .yes"
+        self.assertEqual(source.count(before), 1)
+        wrong = source.replace(before, "refusalNoticeAlternative zeroDayEndpoint = .yes")
+        with self.assertRaises(subprocess.CalledProcessError) as failure:
+            evidence.run_driver(wrong, record["revision"])
+        self.assertIn("wrong target for", failure.exception.stdout + failure.exception.stderr)
+
     def test_projection_only(self):
         index, work = sample()
         pair, = evidence.inspect_projection(index, work, index["commit"])["pairs"]

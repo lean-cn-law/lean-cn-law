@@ -118,13 +118,13 @@ _LEAN_IDENT_PART = r"(?:«[^»\n]+»|[^\s:({\[⦃.]+)"
 _LEAN_IDENT_PATH = rf"{_LEAN_IDENT_PART}(?:\.{_LEAN_IDENT_PART})*"
 AUDIT_DIRECTIVE_RE = re.compile(rf"^\s*#print\s+axioms\s+({_LEAN_IDENT_PATH})\s*$")
 _LEAN_SCAN_RE = re.compile(
-    r"(?:^|\n)[ \t]*(?:"
+    r"\n[ \t]*(?:"
     rf"(?P<ns>namespace)[ \t]+(?P<ns_name>{_LEAN_IDENT_PATH})"
     rf"|(?P<sec>section)(?:[ \t]+(?P<sec_name>{_LEAN_IDENT_PATH}))?(?=[ \t]*(?:\n|$))"
     r"|(?P<mut>mutual)(?=[ \t]*(?:\n|$))"
     rf"|(?P<end>end)(?:[ \t]+(?P<end_name>{_LEAN_IDENT_PATH}))?(?=[ \t]*(?:\n|$))"
     r"|(?:(?:open|set_option|attribute|variable|universe)\b[^\n]*?\bin[ \t]+)*"
-    r"(?P<thm>(?:@\[[^\]]*\]\s*|(?:private|protected|noncomputable|unsafe|partial)\s+)*theorem)\s+"
+    r"(?P<thm>(?:@\[[^\]]*\]\s*|(?:private|protected|public|noncomputable|unsafe|partial)\s+)*theorem)\s+"
     rf"(?P<thm_name>{_LEAN_IDENT_PATH})"
     r")"
 )
@@ -296,7 +296,12 @@ def validate_semantics_reachability(
 
 # Search spans in C. Delimiters are interpreted only in the current lexical
 # state, so e.g. a quote in a comment never consumes a later declaration.
-_LEAN_OPEN = re.compile(r'--[^\n]*|/-|"')
+# A character literal such as '"' must not open a string either, or the rest
+# of the file is lexed as string content and every later token disappears.
+_LEAN_CHAR_LITERAL = re.compile(
+    r"'(?:\\u\{[0-9A-Fa-f]+\}|\\x[0-9A-Fa-f]{2}|\\u[0-9A-Fa-f]{4}|\\.|[^\\'\n])'"
+)
+_LEAN_OPEN = re.compile(rf'--[^\n]*|/-|"|{_LEAN_CHAR_LITERAL.pattern}')
 _LEAN_BLOCK = re.compile(r'/-|-/')
 _LEAN_STRING = re.compile(r'\\.|"', re.DOTALL)
 
@@ -321,6 +326,9 @@ def strip_lean_comments_and_strings(
         pos = opener.end()
         if text[opener.start()] == "-":
             continue  # The trailing newline belongs to the next code span.
+        if text[opener.start()] == "'":
+            out.append(" ")  # A character literal is code, not a string opener.
+            continue
 
         start = pos
         closed = False
@@ -412,6 +420,10 @@ def scan_public_theorems_in_source(
     source: str, *, lines: dict[str, int] | None = None, continued_lines: dict[int, int | None] | None = None,
 ) -> list[str]:
     """Extract canonical names of explicit non-private `theorem` declarations from Lean source."""
+    # Tokens are separated by whitespace or quotes when comments and strings
+    # are removed. No explicit theorem can appear without this literal.
+    if continued_lines is None and "theorem" not in source:
+        return []
     cache = _theorem_cache.get() if lines is None and continued_lines is None else None
     if cache is not None and source in cache:
         return list(cache[source])
@@ -420,7 +432,10 @@ def scan_public_theorems_in_source(
     ns_parts: list[str] = []
     out: list[str] = []
 
-    line_start = 0
+    # A literal newline prefix lets the regex skip straight to the next
+    # candidate line, including the first one. Ignore the prefix in offsets.
+    cleaned = "\n" + cleaned
+    line_start = 1
     line_number = 1
     for m in _LEAN_SCAN_RE.finditer(cleaned):
         if m.group("ns"):

@@ -113,6 +113,16 @@ def trace(output, revision, groups):
                 scope="typed witness only; both candidates unverified")
 
 
+def run_driver(source, revision):
+    # Keep the audited module declarative. Check targets in the same Lean
+    # environment before emitting any observations. Pass the revision as data.
+    source += ("\nrun_cmd Lean.Elab.Command.liftCoreM checkTargets\n"
+               "#eval discoverNormVerify\n"
+               "def main := emitReview\n")
+    return bindings._run(["lake", "env", "lean", "--stdin", "--run", "-", revision],
+                         input=source)
+
+
 def collect():
     before = bindings._git_state()
     revision = before[0] + ("+local" if before[1] else "")
@@ -120,7 +130,7 @@ def collect():
                     "CnLawNormVerify.Discovery", "CnLawNormVerify.ReviewReadings"],
                    cwd=ROOT, check=True, stdout=sys.stderr)
     driver = ROOT / "CnLawNormVerify/ReviewInterpretation.lean"
-    output = bindings._run(["lake", "env", "lean", "--run", str(driver), revision])
+    output = run_driver(driver.read_text(encoding="utf-8"), revision)
     result = trace(output, revision, build_review.collect()["groups"])
     require(before == bindings._git_state(), "checkout changed")
     return result

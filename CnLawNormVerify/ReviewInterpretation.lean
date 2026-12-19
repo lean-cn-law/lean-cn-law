@@ -6,8 +6,6 @@ import CnLawNormVerify.ReviewReadings
 /- Local probe. Only compiled declarations are used. No vote is created. -/
 open Lean CnLaw CnLaw.Interpretation CnLaw.Semantics.PropertyRenewal
 
-#eval discoverNormVerify
-
 -- Independent targets: equality after evaluating the example is not enough.
 -- In particular, even a theorem about another notice returning .yes must not pass.
 private def endpointGoal : Prop :=
@@ -63,8 +61,8 @@ private def proofs := [(``art947_endpoint_interpretation_difference, ``endpointG
                        (``art947_before_zero_lead, ``beforeGoal),
                        (``art947_endpoint_disagreement, ``domainGoal)]
 
-run_cmd do
-  for (proof, goal) in proofs do Lean.Elab.Command.liftCoreM <| checkTarget proof goal
+private def checkTargets : CoreM Unit := do
+  for (proof, goal) in proofs do checkTarget proof goal
 
 private def emitSide {α : Type} (decl : Name) (m : LegalModel α)
     (select : α → Candidate RefusalCase) (revision : String) : IO Unit := do
@@ -82,7 +80,7 @@ private def observation (c : RefusalCase) : Json :=
   Json.mkObj [("strict", toJson (reprStr (refusalNotice c))),
               ("endpoint", toJson (reprStr (endpointNoticeCandidateBinding.expected.2 c)))]
 
-def main (args : List String) : IO Unit := do
+private def emitReview (args : List String) : IO Unit := do
   let [rev] := args | throw <| IO.userError "expected revision"
   emitSide ``strictNoticeCandidateBinding strictNoticeCandidateBinding id rev
   emitSide ``endpointNoticeCandidateBinding endpointNoticeCandidateBinding Prod.fst rev
