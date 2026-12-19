@@ -34,6 +34,7 @@ class VerifyAllTests(unittest.TestCase):
         local = self.commands()
         self.assertEqual(local, [
             ("scripts/sync_registry.py", "--check-topic"),
+            ("scripts/defect_findings.py", "--check"),
             ("scripts/build_defect_ledger.py", "--check-topic"),
             ("scripts/build_site.py", "--check-topic", "--check-links"),
             ("scripts/check_time_period_hygiene.py", "--check-topic"),
@@ -64,14 +65,14 @@ class VerifyAllTests(unittest.TestCase):
             ]
             observed = self.commands()
             if light:
-                self.assertCountEqual(observed[:2], local[:2])
-                self.assertEqual(observed[2:4], generated)
-                self.assertCountEqual(observed[4:], local[2:6])
+                self.assertCountEqual(observed[:3], local[:3])
+                self.assertEqual(observed[3:5], generated)
+                self.assertCountEqual(observed[5:], local[3:7])
             else:
                 self.assertEqual(observed[:2], generated)
-                self.assertCountEqual(observed[2:4], local[:2])
-                self.assertCountEqual(observed[4:8], local[2:6])
-                self.assertEqual(observed[8:], local[6:-3] + [
+                self.assertCountEqual(observed[2:5], local[:3])
+                self.assertCountEqual(observed[5:9], local[3:7])
+                self.assertEqual(observed[9:], local[7:-3] + [
                     ("scripts/verify.py", "--external-regressions"),
                     ("scripts/verify_national.py",),
                     ("scripts/verify_norm_verify_audit.py",),
@@ -107,11 +108,12 @@ class VerifyAllTests(unittest.TestCase):
                  cwd=verify_all.ROOT, text=True)
             for n in (2, 1, 2, 1)
         ])
-        self.assertCountEqual(self.commands()[:2], [
+        self.assertCountEqual(self.commands()[:3], [
             ("scripts/sync_registry.py", "--check-topic", "--base", "a" * 40),
+            ("scripts/defect_findings.py", "--check"),
             ("scripts/build_defect_ledger.py", "--check-topic", "--base", "a" * 40),
         ])
-        self.assertCountEqual(self.commands()[2:], [
+        self.assertCountEqual(self.commands()[3:], [
             ("scripts/build_site.py", "--check-topic", "--check-links", "--base", "a" * 40),
             ("scripts/check_time_period_hygiene.py", "--check-topic", "--base", "a" * 40),
             ("scripts/search_boundaries.py", "--check"),
@@ -138,8 +140,11 @@ class VerifyAllTests(unittest.TestCase):
             ["git", "rev-parse", "--verify", "--end-of-options", "HEAD^1^{commit}"],
             cwd=verify_all.ROOT, text=True,
         )
-        for cmd in self.commands():
-            self.assertEqual(cmd[2:], ("--base", "c" * 40))
+        self.assertCountEqual(self.commands(), [
+            ("scripts/sync_registry.py", "--check-topic", "--base", "c" * 40),
+            ("scripts/defect_findings.py", "--check"),
+            ("scripts/build_defect_ledger.py", "--check-topic", "--base", "c" * 40),
+        ])
 
     def test_pr_without_merge_checkout_fails_before_checks(self) -> None:
         self.git.side_effect = subprocess.CalledProcessError(128, "git")
@@ -154,5 +159,5 @@ class VerifyAllTests(unittest.TestCase):
         self.assertEqual(verify_all.main(["--no-base"]), 7)
         self.assertEqual(self.commands(), [
             ("scripts/sync_registry.py", "--check-topic"),
-            ("scripts/build_defect_ledger.py", "--check-topic"),
+            ("scripts/defect_findings.py", "--check"),
         ])
