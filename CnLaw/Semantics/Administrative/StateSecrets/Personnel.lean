@@ -64,6 +64,26 @@ theorem ordinary_checks (c a e p : FactStatus) :
       (c = .established ∨ a = .established) ∧ e = .established ∧ p = .established := by
   simp only [commissioning, ite_true, FactStatus.and_eq_established_iff, eitherYes]
 
+theorem ordinary_checks_negated_iff (c a e p : FactStatus) :
+    commissioning.expected .negated c a e p = .negated ↔
+      (c = .negated ∧ a = .negated) ∨ e = .negated ∨ p = .negated := by
+  have andNo (x y : FactStatus) :
+      x.and y = .negated ↔ x = .negated ∨ y = .negated := by
+    cases x <;> cases y <;> decide
+  simp only [commissioning, ite_true, andNo, FactStatus.or_eq_negated_iff]
+
+theorem ordinary_checks_undetermined_iff (c a e p : FactStatus) :
+    commissioning.expected .negated c a e p = .undetermined ↔
+      ¬ ((c = .established ∨ a = .established) ∧ e = .established ∧ p = .established) ∧
+      ¬ ((c = .negated ∧ a = .negated) ∨ e = .negated ∨ p = .negated) := by
+  rw [← ordinary_checks, ← ordinary_checks_negated_iff]
+  cases commissioning.expected .negated c a e p <;> decide
+
+-- 仅获授权的机构已完成检测评估。把事后才合格判为待核会违反普通路径的否定充要式。
+example : commissioning.expected .negated .negated .established .established .negated = .negated := rfl
+example : commissioning.expected .negated .negated .established .established .undetermined = .undetermined := rfl
+example : commissioning.expected .negated .negated .established .established .established = .established := rfl
+
 theorem special_route (s c a e p : FactStatus) (hs : s ≠ .negated) :
     commissioning.expected s c a e p = .undetermined := by simp [commissioning, hs]
 
