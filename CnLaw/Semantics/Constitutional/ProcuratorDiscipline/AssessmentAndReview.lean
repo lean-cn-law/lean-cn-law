@@ -142,6 +142,20 @@ theorem review_without_notice (s n d : FactStatus) :
       s = .established ∧ n = .negated ∧ d = .established := by
   cases s <;> cases n <;> cases d <;> decide
 
+theorem assessment_notice_eq_notified (notified disputed : FactStatus) :
+    (assessmentReview.expected .established notified disputed).1 = notified := by rfl
+
+/-- 已书面通知时，若用 `notified.not.and disputed` 判断能否复核，
+则有异议和异议未核都会误判为否定。 -/
+theorem assessment_review_eq_disputed (notified disputed : FactStatus) :
+    (assessmentReview.expected .established notified disputed).2 = disputed := by rfl
+
+example : assessmentReview.expected .established .established .established =
+    (.established, .established) := rfl
+
+example : assessmentReview.expected .established .established .undetermined =
+    (.established, .undetermined) := rfl
+
 @[legal_model] def reward : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_02_027", "2019-10-01"⟩ 45 "1"
        "检察官在检察工作中有显著成绩和贡献的，或者有其他突出事迹的，应当给予奖励。"
@@ -319,6 +333,20 @@ theorem outstanding_service (s delivered d : FactStatus) :
     objection.expected s delivered d = (.established, .established) ↔
       s = .established ∧ delivered = .negated ∧ d = .established := by
   cases s <;> cases delivered <;> cases d <;> decide
+
+theorem pending_service_eq_not_served (served disputed : FactStatus) :
+    (objection.expected .established served disputed).1 = served.not := by rfl
+
+/-- 已送达时，若用 `served.not.and disputed` 判断能否提出异议，
+则有异议和异议未核都会误判为否定。 -/
+theorem procurator_objection_eq_disputed (served disputed : FactStatus) :
+    (objection.expected .established served disputed).2 = disputed := by rfl
+
+example : objection.expected .established .established .established =
+    (.negated, .established) := rfl
+
+example : objection.expected .established .established .undetermined =
+    (.negated, .undetermined) := rfl
 
 theorem response_iff (f i r d : FactStatus) :
     response.expected f i r d = .established ↔ f = .established ∧
