@@ -1,0 +1,260 @@
+[
+  {
+    "law_id": "cn_04_044",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.accidentImmediateDuties_stop_and_assist"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.accidentImmediateDuties_rescue_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.accidentImmediateDuties_marking_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.accidentImmediateDuties_outside_scope"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.accidentWithdrawal_withdrawal_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.accidentWithdrawal_stay_report_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.accidentWithdrawal_stay_report_negated"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.accidentWithdrawal_outside_scope"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.minorLossClearance_duty_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.minorLossClearance_outside_scope"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.hitAndRunReporting_report_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.hitAndRunReporting_reward_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.hitAndRunReporting_outside_scope"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.policeResponseDuties_on_alarm"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.policeResponseDuties_outside_scope"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.sceneInvestigation_inspection_duty"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.sceneInvestigation_impound_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.sceneInvestigation_safekeeping_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.sceneInvestigation_outside_scope"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.specializedAppraisal_entrustment"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.specializedAppraisal_signature_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.accidentDeterminationLetter_making_duty"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.accidentDeterminationLetter_service_and_evidence"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.damageDispute_mediation_and_direct_suit"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.damageDispute_post_mediation_suit_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.damageDispute_outside_scope"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.rescueCostFunding_medical_duty"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.rescueCostFunding_insurer_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.rescueCostFunding_fund_advance_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.rescueCostFunding_recovery_tracks_advance"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.rescueCostFunding_outside_scope"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.compulsoryInsuranceCompensation_status"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.motorBetween_fault_party_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.motorBetween_proportional_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.motorBetween_outside_scope"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.motorWeak_full_liability_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.motorWeak_reduced_liability_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.motorWeak_no_fault_cap_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.motorWeak_outside_scope"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.intentionalCollisionExemption_established"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.intentionalCollisionExemption_not_negated"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.offRoadAccidentReference_follows_report"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling",
+    "theorem": "CnLaw.Semantics.Administrative.RoadTraffic.AccidentHandling.offRoadAccidentReference_outside_scope"
+  }
+]
