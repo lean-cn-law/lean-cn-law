@@ -43,6 +43,26 @@ theorem request_duty (a r l p h : FactStatus) :
       a = .established ∧ r = .established ∧ l = .established := by
   simp only [requestHandling, scoped_iff, FactStatus.and_eq_established_iff]
 
+theorem request_gap_status (a r l p h : FactStatus) :
+    (requestHandling.expected a r l p h).2 =
+      if a = .established then (r.and l).and (p.not.or h.not) else .undetermined := by
+  have missed : (p.and h).not = p.not.or h.not := by cases p <;> cases h <;> rfl
+  simp only [requestHandling, missed]
+  cases a <;> rfl
+
+theorem request_gap_iff (a r l p h : FactStatus) :
+    (requestHandling.expected a r l p h).2 = .established ↔
+      a = .established ∧ r = .established ∧ l = .established ∧
+        (p = .negated ∨ h = .negated) := by
+  have missed : (p.and h).not = .established ↔ p = .negated ∨ h = .negated := by
+    cases p <;> cases h <;> decide
+  simp only [requestHandling, scoped_iff, FactStatus.and_eq_established_iff, missed,
+    and_assoc, and_self_left]
+
+-- 只查处置会漏掉未及时响应，第二项误为否定。
+example : requestHandling.expected .established .established .established .negated
+    .established = (.established, .established) := by rfl
+
 theorem reply_alone (h : FactStatus) :
     (requestHandling.expected .established .established .established .established h).2 =
       h.not := by cases h <;> rfl
@@ -151,6 +171,24 @@ theorem ordinary_check (a s f t i m r : FactStatus) :
   simp only [inspection, scoped_iff]
   cases a <;> cases s <;> cases f <;> decide
 
+theorem ordinary_random_status (a s f t i m r : FactStatus)
+    (ho : (inspection.expected a s f t i m r).1 = .established) :
+    (inspection.expected a s f t i m r).2.1 = t.and i := by
+  simp only [inspection] at ho ⊢
+  rw [ho]
+  rfl
+
+theorem ordinary_publication_status (a s f t i m r : FactStatus)
+    (ho : (inspection.expected a s f t i m r).1 = .established) :
+    (inspection.expected a s f t i m r).2.2 = m.and r := by
+  simp only [inspection] at ho ⊢
+  rw [ho]
+  rfl
+
+-- 普通行业只随机抽对象，若忽略选派人员会把第二项误判为肯定。
+example : inspection.expected .established .negated .negated .established .negated
+    .established .established = (.established, .negated, .established) := by rfl
+
 theorem exception_pending (f t i m r : FactStatus) (h : f ≠ .negated) :
     (inspection.expected .established .established f t i m r).2 =
       (.undetermined, .undetermined) := by
@@ -250,6 +288,25 @@ theorem excess_remedies (x : Restraint) (k : Excess) (a : x.applicable = .establ
   change (FactStatus.established, FactStatus.established.and l,
     FactStatus.established.and (b.and r)) = _
   rw [FactStatus.established_and, FactStatus.established_and]
+
+theorem property_compensation_status (x : Restraint) (o l b r : FactStatus) :
+    (propertyRemedies.expected x o l b r).2.1 =
+      if x.applicable = .established then ((safeguardsMet.expected x).not.or o).and l
+      else .undetermined := by rfl
+
+theorem property_compensation_iff (x : Restraint) (o l b r : FactStatus) :
+    (propertyRemedies.expected x o l b r).2.1 = .established ↔
+      x.applicable = .established ∧
+      (safeguardsMet.expected x = .negated ∨ o = .established) ∧ l = .established := by
+  have alt (v : FactStatus) : v.not.or o = .established ↔
+      v = .negated ∨ o = .established := by cases v <;> cases o <;> decide
+  simp only [propertyRemedies, scoped_iff, FactStatus.and_eq_established_iff, alt]
+
+-- 冻结满足第62条所查要求，但同一冻结另有违法且致损。只查超限会漏判赔偿。
+example : propertyRemedies.expected
+    ⟨.established, .established, .established, fun _ => .established, fun _ => .negated⟩
+    .established .established .negated .negated =
+    (.established, .established, .negated) := by rfl
 
 theorem property_discipline (x : Restraint) (o l b r : FactStatus) :
     (propertyRemedies.expected x o l b r).2.2 = .established ↔
