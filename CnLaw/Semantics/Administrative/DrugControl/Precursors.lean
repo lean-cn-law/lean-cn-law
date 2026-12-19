@@ -130,6 +130,38 @@ theorem committee_compliance (s u r : FactStatus) :
   change (s.and u).and r = .established ↔ _
   simp only [FactStatus.and_eq_established_iff]
 
+/-- 已发现时，政府履行只取决于两项措施，报告状态不影响结果。 -/
+theorem government_response_eq (s u r : FactStatus) :
+    response.expected localGovernmentType .established s u r =
+      (s.and u, .undetermined) := by
+  rfl
+
+theorem village_response_eq (s u r : FactStatus) :
+    response.expected villageCommitteeType .established s u r =
+      (.undetermined, (s.and u).and r) := by
+  rfl
+
+theorem resident_response_eq (s u r : FactStatus) :
+    response.expected residentCommitteeType .established s u r =
+      (.undetermined, (s.and u).and r) := by
+  rfl
+
+/-- 明确未发现或发现事实待核时，两项履行情况均不作判断。 -/
+theorem response_without_confirmed_discovery (actor : OrgType) (found s u r : FactStatus)
+    (h : found ≠ .established) :
+    response.expected actor found s u r = (.undetermined, .undetermined) := by
+  simp only [response, withinScope, FactStatus.and_eq_established_iff, h, false_and, ite_false]
+
+-- 居委会仅漏铲除。只查制止和报告会把第二项误判为已履行。
+example : (response.expected residentCommitteeType .established .established
+    .negated .established).2 = .negated := by
+  rfl
+
+-- 政府已采取制止措施但未采取铲除措施。只查制止会把第一项误判为已履行。
+example : (response.expected localGovernmentType .established .established
+    .negated .established).1 = .negated := by
+  rfl
+
 /-- 先核警戒人员责令立即离开的条件，再核强行带离。拒绝专指拒不执行该命令。 -/
 @[legal_model] def removal :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus →

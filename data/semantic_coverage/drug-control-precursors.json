@@ -25,6 +25,30 @@
   },
   {
     "law_id": "cn_04_051",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.DrugControl.Precursors",
+    "theorem": "CnLaw.Semantics.DrugControl.Precursors.government_response_eq"
+  },
+  {
+    "law_id": "cn_04_051",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.DrugControl.Precursors",
+    "theorem": "CnLaw.Semantics.DrugControl.Precursors.village_response_eq"
+  },
+  {
+    "law_id": "cn_04_051",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.DrugControl.Precursors",
+    "theorem": "CnLaw.Semantics.DrugControl.Precursors.resident_response_eq"
+  },
+  {
+    "law_id": "cn_04_051",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.DrugControl.Precursors",
+    "theorem": "CnLaw.Semantics.DrugControl.Precursors.response_without_confirmed_discovery"
+  },
+  {
+    "law_id": "cn_04_051",
     "article": "20",
     "module": "CnLaw.Semantics.Administrative.DrugControl.Precursors",
     "theorem": "CnLaw.Semantics.DrugControl.Precursors.removal_iff"
