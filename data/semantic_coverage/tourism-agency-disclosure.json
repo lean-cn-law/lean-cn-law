@@ -1,0 +1,110 @@
+[
+  {
+    "law_id": "cn_05_045",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
+    "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.online_display_defect"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
+    "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.website_accuracy_check"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
+    "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.publishing_without_online_sales"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "57",
+    "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
+    "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.tour_contract_trigger"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
+    "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.itinerary_strict_order"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
+    "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.itinerary_start_boundary"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
+    "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.itinerary_absence_evidence"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
+    "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.agency_pair_clear"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
+    "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.agency_pair_omission"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
+    "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.local_and_guide_entries"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
+    "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.unrecorded_service_evidence"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
+    "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.group_prompt_evidence"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
+    "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.signed_tour_prompt_still_due"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "62",
+    "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
+    "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.signing_notice_complete"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "62",
+    "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
+    "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.signing_notice_missing"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "62",
+    "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
+    "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.renewed_notice_omission"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
+    "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.disclosure_scope_pending"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "62",
+    "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
+    "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.conflicting_performance_records"
+  }
+]
