@@ -1,0 +1,98 @@
+[
+  {
+    "law_id": "cn_04_057",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
+    "theorem": "CnLaw.Semantics.SeizureAndFreeze.article18Record_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "18",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
+    "theorem": "CnLaw.Semantics.SeizureAndFreeze.refusal_not_noted_blocks"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
+    "theorem": "CnLaw.Semantics.SeizureAndFreeze.absent_party_literal_gap"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
+    "theorem": "CnLaw.Semantics.SeizureAndFreeze.absent_party_no_literal_seizure"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
+    "theorem": "CnLaw.Semantics.SeizureAndFreeze.witness_reading_diverges"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
+    "theorem": "CnLaw.Semantics.SeizureAndFreeze.witness_signature_alone_not_delivery"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "24",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
+    "theorem": "CnLaw.Semantics.SeizureAndFreeze.refusal_noted_satisfies_literal"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
+    "theorem": "CnLaw.Semantics.SeizureAndFreeze.article65Item2_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
+    "theorem": "CnLaw.Semantics.SeizureAndFreeze.article65Item2_cross_path_not_match"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
+    "theorem": "CnLaw.Semantics.SeizureAndFreeze.nontransfer_omission_escapes_article65_2"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
+    "theorem": "CnLaw.Semantics.SeizureAndFreeze.transfer_without_loss_separates_remedies"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
+    "theorem": "CnLaw.Semantics.SeizureAndFreeze.patched_article65_resolves_nontransfer"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
+    "theorem": "CnLaw.Semantics.SeizureAndFreeze.article65Item2_unknown_transfer"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
+    "theorem": "CnLaw.Semantics.SeizureAndFreeze.article68Liability_iff"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
+    "theorem": "CnLaw.Semantics.SeizureAndFreeze.loss_without_transfer_independent_violation"
+  },
+  {
+    "law_id": "cn_04_057",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.Enforcement.SeizureAndFreeze",
+    "theorem": "CnLaw.Semantics.SeizureAndFreeze.boundary_witnesses"
+  }
+]
