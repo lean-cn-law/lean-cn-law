@@ -31,6 +31,11 @@ private theorem eitherEstablished (x y : FactStatus) :
      if medical = established then (care, care.and recorded)
      else (undetermined, undetermined)⟩
 
+/-- 医疗机构身份未明或已否定时，记录义务待核，即使已有诊疗记录也一样。 -/
+theorem dv_record_trigger (m c r : FactStatus) :
+    (clinicalRecord.expected m c r).1 = (if m = established then c else undetermined) := by
+  cases m <;> rfl
+
 theorem victim_record_iff (m c r : FactStatus) :
     (clinicalRecord.expected m c r).2 = established ↔
       m = established ∧ c = established ∧ r = established := by
@@ -75,6 +80,12 @@ theorem dv_unit_help_iff (u c a r : FactStatus) :
      (received, all [received, r.promptDispatch, r.stopViolence, r.lawfulInvestigation,
                      r.assistCare, r.assistAssessment])⟩
 
+/-- 已接报但未及时出警，其余四项已做时应得（肯定，否定）。
+把接报与及时出警合取作首项会误得（否定，否定），违反此式。 -/
+theorem dv_response_trigger (received : FactStatus) (r : Response) :
+    (policeResponse.expected received r).1 = received := by
+  rfl
+
 theorem dv_response_complete_iff (p : FactStatus) (r : Response) :
     (policeResponse.expected p r).2 = established ↔
       p = established ∧ r.promptDispatch = established ∧ r.stopViolence = established ∧
@@ -99,6 +110,12 @@ theorem help_without_police_report (c a : FactStatus) (r : Response) :
    fun minor noPenalty education issued =>
      let trigger := minor.and noPenalty
      (trigger, trigger.and (education.or issued))⟩
+
+/-- 情节较轻且依法不予处罚，两项措施均未采取时应得（肯定，否定）。
+把履行结果复制到首项会误得（否定，否定），违反此式。 -/
+theorem dv_minor_trigger (minor noPenalty education issued : FactStatus) :
+    (minorResponse.expected minor noPenalty education issued).1 = minor.and noPenalty := by
+  rfl
 
 theorem dv_minor_measures_iff (m n e i : FactStatus) :
     (minorResponse.expected m n e i).2 = established ↔
@@ -255,6 +272,14 @@ theorem dv_education_without_letter (s : Party → FactStatus) (c : Committee)
           visitTargets.expected.map (w, ·)) ∧ linked = established then
        (received person, (received person).and ((visited who person).and (supervised who)))
      else (undetermined, undetermined)⟩
+
+/-- 主体关联已定、双方均收件，未查访加害人时，对加害人应得（肯定，否定）。
+把加害人的首项固定为未定会误得（未定，否定），违反此式。 -/
+theorem dv_follow_up_trigger (w : Visitor) (linked : FactStatus) (received : Party → FactStatus)
+    (person : Party) (visited : Visitor → Party → FactStatus) (supervised : Visitor → FactStatus) :
+    (followUp.expected w linked received person visited supervised).1 =
+      (if linked = established then received person else undetermined) := by
+  cases w <;> cases person <;> cases linked <;> rfl
 
 theorem dv_follow_up_iff (w : Visitor) (l : FactStatus)
     (v : Visitor → Party → FactStatus) (s : Visitor → FactStatus) (r : Party → FactStatus) (p : Party) :

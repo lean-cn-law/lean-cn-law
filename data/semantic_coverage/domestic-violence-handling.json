@@ -3,6 +3,12 @@
     "law_id": "cn_06_023",
     "article": "7",
     "module": "CnLaw.Semantics.Social.DomesticViolence.Handling",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Handling.dv_record_trigger"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "7",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Handling",
     "theorem": "CnLaw.Semantics.Social.DomesticViolence.Handling.victim_record_iff"
   },
   {
@@ -21,6 +27,12 @@
     "law_id": "cn_06_023",
     "article": "15",
     "module": "CnLaw.Semantics.Social.DomesticViolence.Handling",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Handling.dv_response_trigger"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "15",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Handling",
     "theorem": "CnLaw.Semantics.Social.DomesticViolence.Handling.dv_response_complete_iff"
   },
   {
@@ -28,6 +40,12 @@
     "article": "15",
     "module": "CnLaw.Semantics.Social.DomesticViolence.Handling",
     "theorem": "CnLaw.Semantics.Social.DomesticViolence.Handling.help_without_police_report"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "16",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Handling",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Handling.dv_minor_trigger"
   },
   {
     "law_id": "cn_06_023",
@@ -58,6 +76,12 @@
     "article": "17",
     "module": "CnLaw.Semantics.Social.DomesticViolence.Handling",
     "theorem": "CnLaw.Semantics.Social.DomesticViolence.Handling.dv_education_without_letter"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Handling",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Handling.dv_follow_up_trigger"
   },
   {
     "law_id": "cn_06_023",

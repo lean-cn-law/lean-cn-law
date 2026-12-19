@@ -8,13 +8,13 @@
 
 | 条款 | 核验问题与边界 | 定理 |
 | --- | --- | --- |
-| 7.2 | 医疗机构为家暴受害人诊疗即负记录义务。尚未做好记录时义务仍在。诊疗记录与伤情鉴定意见分开核实。 | `victim_record_iff`, `victim_record_duty` |
+| 7.2 | 医疗机构为家暴受害人诊疗即负记录义务。尚未做好记录时义务仍在。诊疗记录与伤情鉴定意见分开核实。 | `dv_record_trigger`, `victim_record_iff`, `victim_record_duty` |
 | 13.1 | 有关单位接到投诉、反映、求助中的任一种即应帮助、处理。只核后句。 | `dv_unit_help_iff` |
-| 15.1 | 单位收到求助时，公安接报仍可未明。公安接报即负处置义务。完整履行须及时出警、制止家暴、按规定调查取证，并协助就医和鉴定伤情。 | `dv_response_complete_iff`, `help_without_police_report` |
-| 16.1 | 情节较轻且依法不予治安处罚才符合本款条件。公安机关批评教育或出具告诫书均属列明措施。已出具也不能补足未核定的不予处罚条件。 | `dv_minor_measures_iff`, `dv_minor_pending_penalty` |
+| 15.1 | 单位收到求助时，公安接报仍可未明。公安接报即负处置义务。完整履行须及时出警、制止家暴、按规定调查取证，并协助就医和鉴定伤情。 | `dv_response_trigger`, `dv_response_complete_iff`, `help_without_police_report` |
+| 16.1 | 情节较轻且依法不予治安处罚才符合本款条件。公安机关批评教育或出具告诫书均属列明措施。已出具也不能补足未核定的不予处罚条件。 | `dv_minor_trigger`, `dv_minor_measures_iff`, `dv_minor_pending_penalty` |
 | 16.2 | 逐项核加害人身份信息、家暴事实陈述和禁止加害人实施家暴。只核明列最低内容。 | `dv_warning_fields_iff` |
 | 17.1 | 仅批评教育未出具时，送交履行未定。出具后须送交双方并通知当地相应居委会或村委会。逐个核相关委员会。 | `dv_delivery_iff`, `dv_education_without_letter` |
-| 17.2 | 居委会、村委会、公安派出所逐一核验。按各人收件情况查访，监督对象为加害人。受害人已收件、加害人收件未明时，前者查访义务可确定。 | `dv_follow_up_iff`, `dv_one_receipt` |
+| 17.2 | 居委会、村委会、公安派出所逐一核验。按各人收件情况查访，监督对象为加害人。受害人已收件、加害人收件未明时，前者查访义务可确定。 | `dv_follow_up_trigger`, `dv_follow_up_iff`, `dv_one_receipt` |
 | 18 | 县级或设区的市级人民政府均可单独或依托救助管理机构设立临时庇护场所，为受害人提供临时生活帮助。主体或方式无法匹配时待核。 | `dv_shelter_choices`, `dv_shelter_unmatched` |
 | 20 | 法院审理涉家暴案件时，公安机关出警记录、告诫书、伤情鉴定意见任一可供审查即可确认有证据路径。三类均无时取决于其他可用证据。 | `dv_evidence_route_iff`, `dv_evidence_open` |
 

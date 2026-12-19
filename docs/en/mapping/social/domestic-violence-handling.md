@@ -8,13 +8,13 @@ The [Anti-Domestic Violence Law of the People’s Republic of China](https://xxg
 
 | Provision | Test and limits | Theorems |
 | --- | --- | --- |
-| 7.2 | A medical institution treating a victim must keep clinical records. A missing record leaves the duty in place. An injury assessment is a separate matter. | `victim_record_iff`, `victim_record_duty` |
+| 7.2 | A medical institution treating a victim must keep clinical records. A missing record leaves the duty in place. An injury assessment is a separate matter. | `dv_record_trigger`, `victim_record_iff`, `victim_record_duty` |
 | 13.1 | The second sentence requires the relevant unit to help and respond upon receiving a complaint, report or request for help. | `dv_unit_help_iff` |
-| 15.1 | A request to a unit can leave police receipt unknown. Once notified, police must dispatch promptly, stop the violence, investigate and collect evidence under applicable rules, and assist with both medical care and injury assessment. | `dv_response_complete_iff`, `help_without_police_report` |
-| 16.1 | Both minor circumstances and a legal basis for withholding public security punishment are required. Police criticism and education or a written warning count as listed responses. Issuance cannot resolve an unknown punishment condition. | `dv_minor_measures_iff`, `dv_minor_pending_penalty` |
+| 15.1 | A request to a unit can leave police receipt unknown. Once notified, police must dispatch promptly, stop the violence, investigate and collect evidence under applicable rules, and assist with both medical care and injury assessment. | `dv_response_trigger`, `dv_response_complete_iff`, `help_without_police_report` |
+| 16.1 | Both minor circumstances and a legal basis for withholding public security punishment are required. Police criticism and education or a written warning count as listed responses. Issuance cannot resolve an unknown punishment condition. | `dv_minor_trigger`, `dv_minor_measures_iff`, `dv_minor_pending_penalty` |
 | 16.2 | The warning must identify the perpetrator, state the facts and prohibit further domestic violence. This checks the express minimum. | `dv_warning_fields_iff` |
 | 17.1 | Education alone leaves delivery unassessed. After issuance police must deliver to both parties and notify the relevant residents’ or villagers’ committee. Check each applicable committee separately. | `dv_delivery_iff`, `dv_education_without_letter` |
-| 17.2 | Check each relevant committee and police station separately. Visits follow individual receipt. Supervision concerns the perpetrator. Known victim receipt triggers a visit even if the perpetrator’s receipt is uncertain. | `dv_follow_up_iff`, `dv_one_receipt` |
+| 17.2 | Check each relevant committee and police station separately. Visits follow individual receipt. Supervision concerns the perpetrator. Known victim receipt triggers a visit even if the perpetrator’s receipt is uncertain. | `dv_follow_up_trigger`, `dv_follow_up_iff`, `dv_one_receipt` |
 | 18 | A county or districted city government may establish a temporary shelter independently or through a relief agency for temporary living assistance to victims. Unmatched authority or arrangement leaves the answer open. | `dv_shelter_choices`, `dv_shelter_unmatched` |
 | 20 | In a domestic violence case, a police dispatch record, written warning or injury assessment can each provide evidence for the court to consider. If all are absent, the result depends on other usable evidence. | `dv_evidence_route_iff`, `dv_evidence_open` |
 
