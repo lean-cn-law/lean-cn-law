@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_04_074",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.FoodService.DeliveryReminders",
+    "theorem": "CnLaw.Semantics.DeliveryReminders.prohibited_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.FoodService.DeliveryReminders",
+    "theorem": "CnLaw.Semantics.DeliveryReminders.information_iff"
+  },
+  {
+    "law_id": "cn_04_074",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.FoodService.DeliveryReminders",
+    "theorem": "CnLaw.Semantics.DeliveryReminders.candidates_disagree"
+  }
+]
