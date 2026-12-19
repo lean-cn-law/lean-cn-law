@@ -1,0 +1,50 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "1020",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ClimateChange",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ClimateChange.consumption_duty_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1037",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ClimateChange",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ClimateChange.mandatory_reduction_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1037",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ClimateChange",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ClimateChange.unit_operational_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1037",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ClimateChange",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ClimateChange.unit_surrender_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1037",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ClimateChange",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ClimateChange.unit_quality_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1038",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ClimateChange",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ClimateChange.project_eligibility_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1041",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ClimateChange",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ClimateChange.adaptation_plan_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1043",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ClimateChange",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ClimateChange.spatial_planning_breach_iff"
+  }
+]
