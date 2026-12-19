@@ -1,0 +1,116 @@
+[
+  {
+    "law_id": "cn_05_020",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls.tradeScope_established_iff"
+  },
+  {
+    "law_id": "cn_05_020",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls.tradeScope_all_negated"
+  },
+  {
+    "law_id": "cn_05_020",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls.tradeScope_undetermined"
+  },
+  {
+    "law_id": "cn_05_020",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls.stateTrading_operation_iff"
+  },
+  {
+    "law_id": "cn_05_020",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls.stateTrading_authorized_or_exception"
+  },
+  {
+    "law_id": "cn_05_020",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls.stateTrading_outside_scope_undetermined"
+  },
+  {
+    "law_id": "cn_05_020",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls.freeImportExport_established_iff"
+  },
+  {
+    "law_id": "cn_05_020",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls.freeImportExport_boundary"
+  },
+  {
+    "law_id": "cn_05_020",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls.automaticLicense_granted_iff"
+  },
+  {
+    "law_id": "cn_05_020",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls.automaticLicense_license_and_clearance_separated"
+  },
+  {
+    "law_id": "cn_05_020",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls.automaticLicense_outside_scope_undetermined"
+  },
+  {
+    "law_id": "cn_05_020",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls.technologyFiling_compliance_iff"
+  },
+  {
+    "law_id": "cn_05_020",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls.technologyFiling_nonfree_undetermined"
+  },
+  {
+    "law_id": "cn_05_020",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls.restrictionAuthorization_qualification"
+  },
+  {
+    "law_id": "cn_05_020",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls.restriction_authorization_is_discretionary"
+  },
+  {
+    "law_id": "cn_05_020",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls.quotaLicense_permission_iff"
+  },
+  {
+    "law_id": "cn_05_020",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls.quotaLicense_license_necessary"
+  },
+  {
+    "law_id": "cn_05_020",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls.quotaLicense_outside_scope_undetermined"
+  },
+  {
+    "law_id": "cn_05_020",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls",
+    "theorem": "CnLaw.Semantics.Economic.ForeignTrade.ImportExportControls.tariffQuotaEligibility_status"
+  }
+]
