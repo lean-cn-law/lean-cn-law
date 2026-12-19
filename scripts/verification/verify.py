@@ -29,6 +29,13 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from lean_module_path import module_name_for_path, source_path_for_module
+from verification.embedded_article_inventory import (
+    EARLY_ARTICLE_TESTS, RETAINED_ARTICLE_TESTS, REMAINING_ARTICLE_TESTS,
+    EMBEDDED_TEST_DEPENDENCIES,
+)
+from verification.embedded_article_tests import read_embedded_article_tests
+
 
 def run_cmd(
     cmd: list[str],
@@ -36,26 +43,29 @@ def run_cmd(
     *,
     input_text: str | None = None,
     display_output: bool = True,
+    stream_build: str | None = None,
 ) -> str:
-    print(f"+ {' '.join(cmd)}", flush=True)
+    # Leave the runner's live build output visible. The module list can exceed
+    # the CI log line limit; print a compact description, not the entire argv.
+    print(f"+ {stream_build or ' '.join(cmd)}", flush=True)
     started = time.monotonic()
     proc = subprocess.run(
         cmd,
         cwd=cwd,
         input=input_text,
-        stdout=subprocess.PIPE,
+        stdout=None if stream_build else subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
         encoding="utf-8",
         errors="replace",
     )
     elapsed = time.monotonic() - started
-    if display_output or proc.returncode != 0:
+    if proc.stdout is not None and (display_output or proc.returncode != 0):
         print(proc.stdout, end="" if proc.stdout.endswith("\n") else "\n")
     print(f"Verification command: {elapsed:.3f}s (exit {proc.returncode})", flush=True)
     if proc.returncode != 0:
-        raise RuntimeError(f"Command failed with exit code {proc.returncode}: {' '.join(cmd)}")
-    return proc.stdout
+        raise RuntimeError(f"Command failed with exit code {proc.returncode}: {stream_build or ' '.join(cmd)}")
+    return proc.stdout or ""
 
 
 def lean_cmd(inner: str) -> list[str]:
@@ -74,10 +84,21 @@ def lean_cmd(inner: str) -> list[str]:
     return ["bash", "-lc", f'export PATH="$HOME/.elan/bin:$PATH"; {inner}']
 
 
+def run_embedded_article(article: str) -> None:
+    prerequisites = EMBEDDED_TEST_DEPENDENCIES.get(article, ())
+    if prerequisites:
+        run_cmd(lean_cmd("lake build " + " ".join(prerequisites)))
+    embedded = ROOT / "CnLaw/Semantics/Constitution" / article
+    print(f"Embedded article tests: {embedded.relative_to(ROOT)}", flush=True)
+    run_cmd(lean_cmd("lake env lean --stdin"),
+            input_text=read_embedded_article_tests(embedded))
+
+
 def build_project_modules(modules: list[str]) -> None:
     """Build all explicit targets within the Windows CreateProcess limit."""
     if os.name != "nt":
-        run_cmd(lean_cmd("lake build cnlaw-audit " + " ".join(modules)))
+        run_cmd(lean_cmd("lake build cnlaw-audit " + " ".join(modules)),
+                stream_build=f"lake build cnlaw-audit and {len(modules)} explicit modules")
         return
 
     limit = 32767  # UTF-16 code units, including the terminating NUL.
@@ -120,12 +141,13 @@ def strip_lean_comments_and_strings(text: str) -> str:
     return strip(text, preserve_escaped_newlines=False)
 
 
-def verify_corpus_checksums() -> None:
+def verify_corpus_checksums(manifest: dict | None = None) -> None:
     from corpus_checksums import read_verified_corpus
 
-    manifest = json.loads((ROOT / "corpus" / "manifest.json").read_text(encoding="utf-8"))
+    if manifest is None:
+        manifest = json.loads((ROOT / "corpus" / "manifest.json").read_text(encoding="utf-8"))
     corpora = manifest.get("corpora", [])
-    texts = corpora + manifest.get("historical_editions", [])
+    texts = corpora + manifest.get("historical_editions", []) + manifest.get("archived_texts", [])
     verified_directories = {}
     for entry in texts:
         try:
@@ -161,10 +183,10 @@ def project_lean_modules() -> list[str]:
     for path in paths:
         if path == ROOT / "CnLaw" / "AxiomAudit.lean" or is_advisory_norm_module(path):
             continue
-        parts = path.relative_to(ROOT).with_suffix("").parts
-        if any(not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", part) for part in parts):
-            raise RuntimeError(f"Unsupported Lean module path: {path.relative_to(ROOT)}")
-        modules.append(".".join(parts))
+        try:
+            modules.append(module_name_for_path(path.relative_to(ROOT)))
+        except ValueError as error:
+            raise RuntimeError(str(error)) from error
     return modules
 
 
@@ -223,7 +245,7 @@ def collect_native_theorems(
     )
     if not isinstance(result, dict) or not isinstance(result.get("theorems"), list):
         raise RuntimeError("Native Lean inventory returned invalid theorem records.")
-    by_file: dict[str, set[str]] = {module.replace(".", "/") + ".lean": set() for module in modules}
+    by_file: dict[str, set[str]] = {source_path_for_module(module).as_posix(): set() for module in modules}
     public: set[str] = set()
     module_set = set(modules)
     for record in result["theorems"]:
@@ -239,7 +261,7 @@ def collect_native_theorems(
         if name in public:
             raise RuntimeError(f"Duplicate native theorem record: {name}")
         public.add(name)
-        by_file[record["module"].replace(".", "/") + ".lean"].add(name)
+        by_file[source_path_for_module(record["module"]).as_posix()].add(name)
     audited = result.get("audited")
     if not isinstance(audited, list) or any(not isinstance(name, str) or not name for name in audited):
         raise RuntimeError("Native Lean inventory returned invalid audit declarations.")
@@ -332,7 +354,7 @@ def render_live_audit_source(
     """Build a self-contained Lean audit script covering every live explicit public theorem."""
     import_mods = [
         mod for mod in modules
-        if file_to_theorems.get(mod.replace(".", "/") + ".lean")
+        if file_to_theorems.get(source_path_for_module(mod).as_posix())
     ]
     if not import_mods:
         import_mods = [mod for mod in modules if mod != "Main"]
@@ -511,7 +533,7 @@ def verify_normverify_axiom_audit(root: pathlib.Path = ROOT) -> None:
             primary_batch.append(mod)
 
     inventory_batches = ([primary_batch] if primary_batch else []) + isolated_batches
-    file_to_theorems: dict[str, set[str]] = {mod.replace(".", "/") + ".lean": set() for mod in modules}
+    file_to_theorems: dict[str, set[str]] = {source_path_for_module(mod).as_posix(): set() for mod in modules}
     public_theorems: set[str] = set()
     for batch in inventory_batches:
         batch_set = set(batch)
@@ -552,7 +574,7 @@ def verify_normverify_axiom_audit(root: pathlib.Path = ROOT) -> None:
             if name in public_theorems:
                 raise RuntimeError(f"Duplicate native NormVerify theorem record: {name}")
             public_theorems.add(name)
-            file_to_theorems[record["module"].replace(".", "/") + ".lean"].add(name)
+            file_to_theorems[source_path_for_module(record["module"]).as_posix()].add(name)
 
     native_set = set(public_theorems)
     if scanned_theorems != native_set:
@@ -569,7 +591,7 @@ def verify_normverify_axiom_audit(root: pathlib.Path = ROOT) -> None:
     # through both inventory collection and the final #print axioms queries.
     for batch in inventory_batches:
         batch_names = {name for mod in batch
-                       for name in file_to_theorems[mod.replace(".", "/") + ".lean"]}
+                       for name in file_to_theorems[source_path_for_module(mod).as_posix()]}
         if not batch_names:
             continue
         norm_audit_source = render_live_audit_source(batch, sorted(batch_names), file_to_theorems)
@@ -628,7 +650,12 @@ def main(argv: list[str] | None = None) -> int:
 
     import sync_registry
 
-    verify_corpus_checksums()
+    from corpus_checksums import sync_archive_text_pins, verify_corpus_inventory
+
+    manifest = json.loads((ROOT / "corpus" / "manifest.json").read_text(encoding="utf-8"))
+    verify_corpus_inventory(ROOT, manifest)
+    sync_archive_text_pins(ROOT, manifest, check=True)
+    verify_corpus_checksums(manifest)
     from income_tax_tables import verify_income_tax_tables
 
     verify_income_tax_tables(ROOT)
@@ -652,6 +679,46 @@ def main(argv: list[str] | None = None) -> int:
     check_no_sorry_or_custom_axiom(replays)
     modules = project_lean_modules()
     build_project_modules(modules)
+    run_cmd(lean_cmd("lake env lean Tests/TerminologyCatalogue.lean"))
+    run_cmd(lean_cmd("lake env lean Tests/ArticleExactText.lean"))
+    run_cmd(lean_cmd("lake env lean Tests/AuthorRelationExample.lean"))
+    run_cmd(lean_cmd("lake build CnLawNormVerify.SyntaxStructure"))
+    run_cmd(lean_cmd("lake env lean Tests/NormSyntaxStructure.lean"))
+    for article in EARLY_ARTICLE_TESTS:
+        run_embedded_article(article)
+    run_cmd([sys.executable, "corpus/constitution-history/render_retained_paragraphs.py",
+             "3:3", "31:1",
+             "--article", "4", "--article", "5", "--article", "6", "--article", "7", "--article", "8", "--article", "9", "--article", "10",
+             "--article", "11", "--article", "12", "--article", "13", "--article", "14",
+             "--article", "15", "--article", "16", "--article", "17", "--article", "18",
+             "--article", "19", "--article", "20", "--article", "21", "--article", "22", "--article", "23",
+             "--article", "24", "--article", "25", "--article", "26", "--article", "27", "--article", "28", "--article", "29", "--article", "30", "--article", "32", "--article", "33", "--article", "34", "--article", "35", "--article", "36", "--article", "37", "--article", "38", "--article", "39", "--article", "40", "--article", "41", "--article", "42", "--article", "43", "--article", "44", "--article", "45", "--article", "46", "--article", "47", "--article", "48", "--check"])
+    run_cmd(lean_cmd("lake build CnLaw.Generated.Constitution.RetainedParagraphs"))
+    run_cmd(lean_cmd("lake env lean Tests/RetainedTree.lean"))
+    run_cmd(lean_cmd("lake env lean Tests/EditionCommencementGaps.lean"))
+    for article in RETAINED_ARTICLE_TESTS:
+        run_embedded_article(article)
+    run_cmd(lean_cmd("lake env lean Tests/Constitution/ConstitutionSourceRelocation.lean"))
+    for article in REMAINING_ARTICLE_TESTS:
+        run_embedded_article(article)
+    run_cmd(lean_cmd("lake env lean Tests/SemanticCompleteness.lean"))
+    run_cmd(lean_cmd("lake env lean Tests/AuthorMinimalArticle.lean"))
+    run_cmd(lean_cmd("lake build CnLawNormVerify.ConstitutionEconomy "
+                     "CnLawNormVerify.ConstitutionRuleOfLaw CnLawNormVerify.ConstitutionEthnicRelations "
+                     "CnLawNormVerify.ConstitutionOrganization CnLawNormVerify.Adapter CnLawNational.N.Constitution.S001 "
+                     "CnLawNational.S.Constitution.S001"))
+    run_cmd(lean_cmd("lake env lean Tests/Constitution/NormWitnesses.lean"))
+    run_cmd(lean_cmd("lake env lean Tests/Constitution/ConstitutionNormProjections.lean"))
+    run_cmd(lean_cmd("lake env lean Tests/SharedAdjunct.lean"))
+    run_cmd(lean_cmd("lake env lean Tests/DerivedTerminology.lean"))
+    run_cmd(lean_cmd("lake build CnLaw.Kernel.InterpretiveAuthority.CitedSelection "
+                     "CnLaw.Kernel.ConductScope "
+                     "CnLaw.Kernel.Organization.ArchiveAt "
+                     "CnLaw.Semantics.Constitutional.Legislation.Promulgation"))
+    run_cmd(lean_cmd("lake env lean Tests/AuthoritativeTerminology.lean"))
+    run_cmd(lean_cmd("lake env lean Tests/ConductScope.lean"))
+    run_cmd(lean_cmd("lake env lean Tests/ScopedDefaultSelection.lean"))
+    run_cmd(lean_cmd("lake env lean Tests/AuthorizationChain.lean"))
     # Keep local verification sequential. The CI examples use stdin, no
     # output modules, and none depend on the inventory helper's Lake target.
     if args.external_regressions:

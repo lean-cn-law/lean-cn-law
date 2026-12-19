@@ -159,11 +159,34 @@ private def introductionRegressions [DecidableEq α] (model : LegalModel (List �
     (projection.introductionSuffix.bind (fun suffix => projection.decode (projection.actor ++ suffix))).any
       (fun actual => !decide (actual.Perm (model.expected.filter (fun x => decide (x ≠ value))))) else [])
 
+/-- AI: A source-structure-only comparison checks the actual Norm record, not
+an invented tuple of model values. Only terminal full-stop omission is a permissible
+difference between a complete composition quote and its extracted subject/predicate. -/
+private def compareSourceComposition (quotation subject : String) (r : Norm) : Bool :=
+  let body := if quotation.endsWith "。" then (quotation.dropEnd 1).toString else quotation
+  r.kind == .definition && r.quote == quotation && !subject.isEmpty &&
+    r.who == subject && !r.what.isEmpty &&
+    (r.who ++ r.what == body || r.who ++ r.what == quotation) &&
+    r.cond.isEmpty && r.exc.isEmpty && r.scope.isEmpty && r.when.isEmpty &&
+    r.amt.isEmpty && r.refs.isEmpty
+
+private def sourceCompositionRegressions (model : LegalModel (List α))
+    (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot) : List Bool :=
+  let source := projectionRecord model projection snapshot
+  let agrees := compareSourceComposition model.quotation projection.actor
+  [source.any agrees,
+    !source.any (fun r => agrees {r with quote := r.quote ++ "。"}),
+    !source.any (fun r => agrees {r with who := r.who ++ "synthetic-wrong-subject"}),
+    !source.any (fun r => agrees {r with what := ""}),
+    !source.any (fun r => agrees {r with scope := "synthetic-unsupported-scope"}),
+    ((lookup model.provision {snapshot with items := []}).decode some).isNone]
+
 /-- 独立抽取回归。语句改写和主体反例由类型化专题描述供给；
 额外不受支持的范围、缺失前提和缺失快照统一检查。 -/
 @[nospecialize] def enumerationProjectionRegressions [DecidableEq α] (model : LegalModel (List α))
     (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot) : List Bool :=
-  if projection.introductionSuffix.isSome then introductionRegressions model projection snapshot else
+  if projection.sourceStructureOnly then sourceCompositionRegressions model projection snapshot
+  else if projection.introductionSuffix.isSome then introductionRegressions model projection snapshot else
   let kind := relationKind projection.relation
   let sourceQuote := projectionQuote model projection
   let scopedRows := projectionRows model projection snapshot
@@ -331,6 +354,11 @@ inductive ProjectionDiagnosis where
       else match projectionRecord model projection snapshot with
         | none => .recordSelectionUnresolved
         | some record =>
+          if projection.sourceStructureOnly then
+            if compareSourceComposition model.quotation projection.actor record then
+              .structuredUndetermined
+            else .structuredDivergence
+          else
           match compareEnumeratedRecord record (relationKind projection.relation) projection.actor
               projection.prerequisites projection.exceptions projection.decode model.expected projection.focus projection.territorialScope projection.proceduralTiming projection.quantityConstraint with
           | some true => .agrees
@@ -366,7 +394,7 @@ def ProjectionDiagnosis.reviewTarget? (diagnosis : ProjectionDiagnosis) (source 
 -/
 
 inductive RecordAspect where
-  | quotation | subject | enumeration
+  | quotation | subject | enumeration | typedSentence
   deriving DecidableEq, Repr
 
 structure RecordEvidence where
@@ -387,7 +415,7 @@ def quotationEvidence (source : SourceText) (snapshot : Snapshot) : List RecordE
 @[nospecialize] def enumerationEvidence [DecidableEq α] (model : LegalModel (List α))
     (projection : LegalModel.EnumerationProjection model) (snapshot : Snapshot) : List RecordEvidence :=
   let checked := do
-    guard projection.introductionSuffix.isNone
+    guard (projection.introductionSuffix.isNone && !projection.sourceStructureOnly)
     let rows ← projectionRows model projection snapshot
     guard (projectionCombinedQuote projection (rows.map Norm.quote) == some (projectionQuote model projection))
     let r ← projectionRecord model projection snapshot
@@ -407,7 +435,7 @@ def quotationEvidence (source : SourceText) (snapshot : Snapshot) : List RecordE
   checked.toList
 
 inductive RecordCoverage where
-  | unread | emptyExtraction | noDiscoveredEvidence | quotationOnly | subjectOnly | enumerationProjection
+  | unread | emptyExtraction | noDiscoveredEvidence | quotationOnly | subjectOnly | enumerationProjection | typedSentence
   deriving DecidableEq, Repr
 
 structure RecordCoverageRow where
@@ -438,7 +466,8 @@ def articleRecordCoverage (snapshot : Snapshot) (article : ArticleId)
       else if item.rules.isEmpty then [⟨item.loc.path,"",.emptyExtraction⟩]
       else item.rules.map fun record =>
         let aspects := (evidence.filter (evidenceAt item record snapshot)).map (·.aspect)
-        let status := if aspects.contains .enumeration then .enumerationProjection
+        let status := if aspects.contains .typedSentence then .typedSentence
+          else if aspects.contains .enumeration then .enumerationProjection
           else if aspects.contains .subject then .subjectOnly
           else if aspects.contains .quotation then .quotationOnly
           else .noDiscoveredEvidence
@@ -466,7 +495,7 @@ def RecordCoverageRow.reviewTarget? (row : RecordCoverageRow) (snapshot : Snapsh
     | .noDiscoveredEvidence => some "no-discovered-evidence"
     | .quotationOnly => some "quotation-only"
     | .subjectOnly => some "subject-only"
-    | .enumerationProjection => none
+    | .enumerationProjection | .typedSentence => none
   return CnLaw.Interpretation.ReviewTarget.ofFinding
     ⟨.registered snapshot.law,snapshot.edition,article,row.path⟩
     ("norm-coverage:" ++ label ++ ":" ++ row.quote) revision
@@ -474,7 +503,7 @@ def RecordCoverageRow.reviewTarget? (row : RecordCoverageRow) (snapshot : Snapsh
 /-- 统计范围明确为实际抽取记录，不给整条原文打完整覆盖率。 -/
 def recordCoverageSummary (rows : List RecordCoverageRow) : String :=
   let count (status : RecordCoverage) := (rows.filter (fun r => r.coverage == status)).length
-  s!"rows={rows.length}; enumeration={count .enumerationProjection}; subject-only={count .subjectOnly}; quotation-only={count .quotationOnly}; no-evidence={count .noDiscoveredEvidence}; unread={count .unread}; empty={count .emptyExtraction}"
+  s!"rows={rows.length}; typed-sentence={count .typedSentence}; enumeration={count .enumerationProjection}; subject-only={count .subjectOnly}; quotation-only={count .quotationOnly}; no-evidence={count .noDiscoveredEvidence}; unread={count .unread}; empty={count .emptyExtraction}"
 
 -- 合成位置：主体投影只覆盖第一条记录；同号错版和同款其他记录不能继承状态。
 private def coverageFixture : Sec :=

@@ -1,14 +1,29 @@
+import CnLaw.Kernel.Organization
+
 /-! Applicability and consequences of two rules for one established case.
 The caller supplies the effect relation and any legally established priority. -/
 namespace CnLaw.RulePair
 
-structure Rule (Facts Effect : Type) where
-  applies : Facts → Bool
-  blocked : Facts → Bool
+structure Rule (Facts Effect : Type) (Status : Type := Bool) where
+  applies : Facts → Status
+  blocked : Facts → Status
   effect : Effect
 
 def Rule.active (r : Rule Facts Effect) (f : Facts) : Bool :=
   r.applies f && !r.blocked f
+
+/-- AI：只有适用条件成立、例外被明确排除时才推出规范结论；
+结论的类型由规则确定，不在内核写死为禁止、嘉奖或处罚。 -/
+def Rule.activeStatus (r : Rule Facts Effect CnLaw.Organization.FactStatus) (facts : Facts) :
+    CnLaw.Organization.FactStatus :=
+  (r.applies facts).and (r.blocked facts).not
+
+/-- AI：保留未知和不适用的区别；推出一个规范结论也不是执行该结论。 -/
+def Rule.conclusion (r : Rule Facts Effect CnLaw.Organization.FactStatus) (facts : Facts) :
+    Except CnLaw.Organization.FactStatus Effect :=
+  match r.activeStatus facts with
+  | .established => .ok r.effect
+  | status => .error status
 
 inductive Priority where | neither | left | right
   deriving DecidableEq, Repr

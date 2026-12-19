@@ -95,7 +95,10 @@ class BuildBatchTests(unittest.TestCase):
             with self.subTest(count=len(modules)):
                 self.run.reset_mock()
                 verify.build_project_modules(modules)
-                self.run.assert_called_once_with(verify.lean_cmd("lake build cnlaw-audit " + " ".join(modules)))
+                self.run.assert_called_once_with(
+                    verify.lean_cmd("lake build cnlaw-audit " + " ".join(modules)),
+                    stream_build=f"lake build cnlaw-audit and {len(modules)} explicit modules",
+                )
 
     def test_only_shared_ci_builds_keep_the_worker_path(self) -> None:
         self.platform.name = "posix"
@@ -103,6 +106,17 @@ class BuildBatchTests(unittest.TestCase):
         self.assertEqual(verify.lean_cmd(command)[:2], ["bash", "-lc"])
         self.platform.environ["CNLAW_CI_LAKE"] = "/opt/elan/bin/lake"
         self.assertEqual(verify.lean_cmd(command), ["bash", "-c", command])
+
+
+class BuildTraceTests(unittest.TestCase):
+    def test_streamed_build_keeps_failure_and_stdout_visible(self) -> None:
+        command = ["lake", "build", "fixture"]
+        with patch.object(verify.subprocess, "run") as run:
+            run.return_value = subprocess.CompletedProcess(command, 17)
+            with self.assertRaisesRegex(RuntimeError, "exit code 17"):
+                verify.run_cmd(command, stream_build="fixture build")
+            self.assertIsNone(run.call_args.kwargs["stdout"])
+            self.assertEqual(run.call_args.kwargs["stderr"], subprocess.STDOUT)
 
 
 class NormVerifyAxiomAuditAndCorpusShardsTests(unittest.TestCase):

@@ -125,6 +125,13 @@ class ReplayFixture(GitFixture):
             target = self.repo / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(SCRIPTS.parent / name, target)
+        # Replay accepts dependency-free endpoints only. This temporary project
+        # is not a checkout of the production law library or its dependencies.
+        self.write("lakefile.toml", 'name = "CnLaw"\nversion = "0.1.0"\n[[lean_lib]]\nname = "CnLaw"\n')
+        self.write("lake-manifest.json", json.dumps({
+            "version": "1.1.0", "packagesDir": ".lake/packages", "packages": [],
+            "name": "CnLaw", "lakeDir": ".lake",
+        }) + "\n")
         self.write("CnLaw/Semantics/Shared/Demo.lean", "-- Initial public fixture\n")
         self.write("CnLaw.lean", sync_registry.render_cnlaw_root(self.repo))
         self.save_fixture()

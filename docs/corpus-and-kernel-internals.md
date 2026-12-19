@@ -6,7 +6,7 @@
 
 全国人大目录收录宪法一件及八个部门的法律，按原顺序分别为 56、24、81、68、30、36、4、10 件，合计 310 件。附件和历次宪法修正案随所属正文登记。补充表列出各文本施行日期，部分日期晚于目录当日。目录第 27 至 36 项生态环境法律的废止脚注按法名登记，2026 年 8 月 15 日与《生态环境法典》第 1242 条一致。目录成员资格、施行日期和十二月镜像所见文本是三个独立事实。[全国人大目录](https://www.npc.gov.cn/c2/c30834/202603/P020260316580245162685.pdf) · [政府转载的日期表](https://www.yjx.gov.cn/yjxzfxxgk/yjxwhlygdhtyjzfwj/20260424/1659706.html)
 
-运行 `python3 scripts/statute_catalog.py --check` 可离线复现[目录与双向差异](../reports/statute_catalog_20260312.json)。对照范围是固定提交的 `宪法`、`法律` 和 `决定`。镜像中 521 个条目包括单文件决定和整部法律目录。同名候选并列待核，已复核的三个名称差异及依据载于[来源登记](../corpus/catalog/sources.json)。匹配结果中有 168 件施行日期相同，130 件缺少可对比日期，4 件日期不同，另 8 件在后来的镜像中有废止标记，其中 4 件保有旧版条文，完整性待核，4 件仅有告示。日期相同只证明元数据相符；镜像独有条目也可能来自两个快照的时间差。
+运行 `python3 scripts/statute_catalog.py --check` 可离线复现[目录与双向差异](../reports/statute_catalog_20260312.json)。对照范围是固定提交的 `宪法`、`法律` 和 `决定`。镜像中 521 个条目包括单文件决定和整部法律目录。同名候选并列待核，已复核的三个名称差异及依据载于[来源登记](../corpus/manifest.json)。匹配结果中有 168 件施行日期相同，130 件缺少可对比日期，4 件日期不同，另 8 件在后来的镜像中有废止标记，其中 4 件保有旧版条文，完整性待核，4 件仅有告示。日期相同只证明元数据相符；镜像独有条目也可能来自两个快照的时间差。
 
 核对实际文件时，将镜像检出到 `8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f`，保留上述三个目录，再运行 `python3 scripts/statute_catalog.py --mirror /path/to/china-law --check`。目录型文本按相对文件名及正文的 SHA-256 摘要排序，保留附录、序言与插入条号。单文件决定锁定元数据头以下的正文。单独重建官方清单时，用 `pdftotext -raw` 提取上述 PDF，将结果和日期表 HTML 传给 `python3 scripts/npc_catalog.py npc.txt dates.html`。两个输入清单的摘要与来源一并登记。
 
@@ -78,7 +78,7 @@ UTF-8 JSON 输出含查询日期 `as_of` 和稳定排序的 `candidates`。每�
 
 新增或修改文件的增量门禁从编译的声明核验原始 `OrgId.mk`、`OrgType.mk` 及直接身份常量的名称绑定、已登记键是否有冲突。已有具名机关的已登记正式名称不能通过另起不同身份键而重复定义；确有同名不同机关，须以 `LegalModel (OrgId × OrgId)` 和 `IdentityDistinction` 绑定区别的法源（`legal_organization_distinction`），交法学审核，不由字符串自动合并。使用专题有限表示类型时，若其明列映射的原文词项恰为已登记的机关名称，直接使用 `OrgRef` 或通过 `@[legal_model, legal_organization_use]` 的 `OrganizationReferences` 显式投影到共同定义，例如第67条第6项监督名单中的国务院、中央军委、两高等；门禁逐项比对投影值，错机关、遗漏或未复用阻断。对未登记词项不猜测。具名组织与机关类别不同，后者不能证明具体发文机关。现有存量按修改迁移。模型参数中的实际机关身份仍是外部事实，不应事先虚构常量。主法源确实以该机关为规范主体时设置 `IdentityNames.sourceSubject := true` 请求自动对照；被列举或设立的机关可能是规范对象，不要求抽取主体相同。并列原文省略共同名称后缀时，可显式登记 `composedNames` 的原文片段，不把 孤立动作词当作机关别称。对照只核所声明的方面，不代替完整权限核验。
 
-见[宪法第30、31条区划模型](../CnLaw/Semantics/Constitution/GeneralPrinciples/AdministrativeDivisions.lean)和[地方机关模型](../CnLaw/Semantics/Constitution/StateInstitutions/LocalOrgans/Organization.lean)：全国、省、县级的划分关系由精确法源绑定，不在内核列举；第30条首款实际 Norm 即使上、下类别数量相同，改变对应父项也不一致，组内换序可一致。原文保留印刷换行，`joinPrintedLines` 仅在此类显式投影中核对抽取的连接形式，不删除标点或文字。县级以上常委会要求复用第96条及已核定区划类别；“市”或“区”自身不足以推定级别，特别行政区依其制度另行确定。实际地方机关须用 `OrgRecord` 与同日的 `TerritoryRecord` 关联，不能把应当设立当作实际设立。序言组织指称的无编号段与现有全国 Norm 缺口保留区别。
+见[宪法第30、31条区划模型](../CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions».lean)和[地方机关模型](../CnLaw/Semantics/Constitution/StateInstitutions/LocalOrgans/Organization.lean)：全国、省、县级的划分关系由精确法源绑定，不在内核列举；第30条首款实际 Norm 即使上、下类别数量相同，改变对应父项也不一致，组内换序可一致。原文保留印刷换行，`joinPrintedLines` 仅在此类显式投影中核对抽取的连接形式，不删除标点或文字。县级以上常委会要求复用第96条及已核定区划类别；“市”或“区”自身不足以推定级别，特别行政区依其制度另行确定。实际地方机关须用 `OrgRecord` 与同日的 `TerritoryRecord` 关联，不能把应当设立当作实际设立。序言组织指称的无编号段与现有全国 Norm 缺口保留区别。
 
 ## 通用法律公历、法定期间与时效／除斥期间内核（Issue #1295）
 

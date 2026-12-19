@@ -490,7 +490,11 @@
       "lines": 111,
       "document_number": "法释〔2025〕12号",
       "commencement_provisions": [
-        { "article": 21, "paragraph": 1, "effect_only": false }
+        {
+          "article": 21,
+          "paragraph": 1,
+          "effect_only": false
+        }
       ]
     },
     {
@@ -2936,5 +2940,221 @@
       "document_number": "中华人民共和国主席令第六十五号",
       "historical_edition_of": "labor_contract_law"
     }
-  ]
+  ],
+  "archived_texts": [
+    {
+      "html_sha256": "4ee21d743e4263307a6c7249dd7c0997f89d7c0cfe49f8f7f50db7b6f140f7c0",
+      "body_selector": ".word",
+      "law_id": "cn_01_001",
+      "edition": "1954-09-20",
+      "kind": "consolidated_edition",
+      "local_file": "corpus/constitution-history/edition-1954.txt",
+      "sha256": "45f86dad31082c00c12cac0cfac7415bd3ac2d09e074a7df8088fbb172aac35f",
+      "source_url": "https://news.12371.cn/2015/03/18/ARTI1426665514681575.shtml"
+    },
+    {
+      "html_sha256": "c302f016632ff0b1788576ca4becf744a27b376560968a58f209b7c928f99c0e",
+      "body_selector": ".word",
+      "law_id": "cn_01_001",
+      "edition": "1975-01-17",
+      "kind": "consolidated_edition",
+      "local_file": "corpus/constitution-history/edition-1975.txt",
+      "sha256": "cc0c5bedb00ba1919b32f8db82db0eca81e5cf99f223c5e8742d1abb1d0715b7",
+      "source_url": "https://news.12371.cn/2015/03/18/ARTI1426666984513758.shtml"
+    },
+    {
+      "html_sha256": "e3e316b668032d1293d587c6efeba53c5133d353ea85ef0c86fa6a6c3fb9615b",
+      "body_selector": ".TRS_Editor",
+      "law_id": "cn_01_001",
+      "edition": "1978-03-05",
+      "kind": "consolidated_edition",
+      "local_file": "corpus/constitution-history/edition-1978.txt",
+      "sha256": "a1d1a87e5eb7bc035324d9aa9939a4e3f6a58bb3f0eee127a7f8d778f0001072",
+      "source_url": "https://jjjcz.mee.gov.cn/djfg/gjflfg/xf/197803/t19780301_444121.html"
+    },
+    {
+      "html_sha256": "644d062a2c46e98d2bde90df800a56f7055ed152ae16ae5c67554e406888065c",
+      "body_selector": ".xqy_con .Epro_Editor",
+      "law_id": "cn_01_001",
+      "edition": "1979-07-01",
+      "kind": "amendment_decision",
+      "reconstruction": {
+        "program": "reconstruct.py",
+        "year": 1979
+      },
+      "local_file": "corpus/constitution-history/amendment-1979.txt",
+      "sha256": "9e7cf3dab2a423b129e940c4975ec579178544a775cae9a89fdd582f3c3d21c5",
+      "source_url": "https://jjjcz.mee.gov.cn/djfg/gjflfg/xf/197907/t19790701_444123.html"
+    },
+    {
+      "html_sha256": "7776e13055074bff179009b424b45f51556ecd5740be13b724becc0a792f0309",
+      "body_selector": ".xqy_con .Epro_Editor",
+      "law_id": "cn_01_001",
+      "edition": "1980-09-10",
+      "kind": "amendment_decision",
+      "reconstruction": {
+        "program": "reconstruct.py",
+        "year": 1980
+      },
+      "local_file": "corpus/constitution-history/amendment-1980.txt",
+      "sha256": "9c42cbf1a05bb95b085f66e4e240120069a96a00d1c2b2bbcb8a219d7986d844",
+      "source_url": "https://jjjcz.mee.gov.cn/djfg/gjflfg/xf/198009/t19800901_444124.html"
+    },
+    {
+      "html_sha256": "189871379b0d5e4dc5fcdad1227fd4c14970ad54c6ec15d3e4433666770c943e",
+      "body_selector": ".word",
+      "law_id": "cn_01_001",
+      "edition": "1982-12-04",
+      "kind": "consolidated_edition",
+      "local_file": "corpus/constitution-history/edition-1982.txt",
+      "sha256": "475f0b97618c0cb1e9e3ba19de3558117ef042fc69dbe01cb62b8e9745a069d3",
+      "source_url": "https://news.12371.cn/2015/03/18/ARTI1426664689523381.shtml"
+    },
+    {
+      "html_sha256": "c0e753fffc6e0c0ebb7ba7c632aaafa60f8fffbb5633f6f9a6eab75e6087a93b",
+      "body_selector": ".xqy_con .Epro_Editor",
+      "law_id": "cn_01_001",
+      "edition": "1988-04-12",
+      "kind": "amendment_decision",
+      "reconstruction": {
+        "program": "reconstruct.py",
+        "year": 1988
+      },
+      "local_file": "corpus/constitution-history/amendment-1988.txt",
+      "sha256": "2784af6f83419d5ee8c0256b7db2c190c98d181301885e39b9792da8aeb64343",
+      "source_url": "https://jjjcz.mee.gov.cn/djfg/gjflfg/xf/198804/t19880401_444128.html"
+    },
+    {
+      "html_sha256": "4c7288530f0bee4cd487b855b4ae3bb9ae4bec1016cf3e843a75aae82f56b8a0",
+      "body_selector": ".xqy_con .Epro_Editor",
+      "law_id": "cn_01_001",
+      "edition": "1993-03-29",
+      "kind": "amendment_decision",
+      "reconstruction": {
+        "program": "reconstruct.py",
+        "year": 1993
+      },
+      "local_file": "corpus/constitution-history/amendment-1993.txt",
+      "sha256": "071245f6fce7a7bdca105a3e9799b669d9558c934fd30043381d50952f0ca18e",
+      "source_url": "https://jjjcz.mee.gov.cn/djfg/gjflfg/xf/199303/t19930301_444129.html"
+    },
+    {
+      "html_sha256": "cda311ce98acda2ec25ce8a184c1331afae8cb768f9ebfe611c59739c93f7621",
+      "body_selector": ".xqy_con .Epro_Editor",
+      "law_id": "cn_01_001",
+      "edition": "1999-03-15",
+      "kind": "amendment_decision",
+      "reconstruction": {
+        "program": "reconstruct.py",
+        "year": 1999
+      },
+      "local_file": "corpus/constitution-history/amendment-1999.txt",
+      "sha256": "f9c2d3208bbeee13ea5da97d96c7c48ee0d078a8da176a41356ac1e5e5cec427",
+      "source_url": "https://jjjcz.mee.gov.cn/djfg/gjflfg/xf/199903/t19990301_444130.html"
+    },
+    {
+      "html_sha256": "f14a89d3fe3e1a3f0c0a863c229378c56f9d4abf9f47fcc029b2224caa82291d",
+      "body_selector": "#tex",
+      "law_id": "cn_01_001",
+      "edition": "2004-03-14",
+      "kind": "consolidated_edition",
+      "local_file": "corpus/constitution-history/edition-2004.txt",
+      "sha256": "d8deb870558057f3b9297a917a195ff300879a8eda713cbe5787798afbe87385",
+      "source_url": "https://www.gjxfj.gov.cn/gjxfj/fgwj/flfg/webinfo/2004/03/1601761496924922.htm"
+    },
+    {
+      "html_sha256": "c2b20a217fd4341e338dc6720fc60e010721af29a8bd5f980b3e52f9c176ea50",
+      "body_selector": ".xqy_con .Epro_Editor",
+      "law_id": "cn_01_001",
+      "edition": "2004-03-14",
+      "kind": "amendment_decision",
+      "local_file": "corpus/constitution-history/amendment-2004.txt",
+      "sha256": "684890b13760696d39cb60e01f7cbe9e431876e1567204738aafceefad69b91d",
+      "source_url": "https://jjjcz.mee.gov.cn/djfg/gjflfg/xf/200403/t20040301_444133.html"
+    },
+    {
+      "html_sha256": "31dd420782b65b1a94411249f40dd2c91f6bfa82b3bc490b6e8c229d2b8ceffc",
+      "body_selector": "#BodyLabel",
+      "law_id": "cn_01_001",
+      "edition": "2018-03-11",
+      "kind": "consolidated_edition",
+      "local_file": "corpus/constitution-history/edition-2018.txt",
+      "sha256": "68431ae41b965d0f9c2c06588f0933873c91c6b7e8de1987f865a63485804cdb",
+      "source_url": "https://www.cac.gov.cn/2018-03/22/c_1122572643.htm"
+    },
+    {
+      "html_sha256": "1990aa68d9d60453706bca6986fbe53b6654516bdd76182f39a4738e7ff97929",
+      "body_selector": ".xqy_con .Epro_Editor",
+      "law_id": "cn_01_001",
+      "edition": "2018-03-11",
+      "kind": "amendment_decision",
+      "local_file": "corpus/constitution-history/amendment-2018.txt",
+      "sha256": "c2e20577c776dd7a01d2805e227103fe176d25cdef712239568fb725e8350843",
+      "source_url": "https://jjjcz.mee.gov.cn/djfg/gjflfg/xf/201803/t20180311_444138.html"
+    }
+  ],
+  "support_files": [
+    "corpus/catalog/admin_regulations_lock.json",
+    "corpus/catalog/mirror_8cfb75c.json",
+    "corpus/catalog/moj_xzfg_20261212.csv",
+    "corpus/catalog/npc_20260312.csv",
+    "corpus/constitution-history/COVERAGE.md",
+    "corpus/constitution-history/reconstruct.py",
+    "corpus/constitution-history/render_retained_paragraphs.py",
+    "corpus/constitution-history/test_reconstruct.py",
+    "corpus/edition_events.json"
+  ],
+  "statute_catalog": {
+    "catalog_date": "2026-03-12",
+    "npc_pdf": "https://www.npc.gov.cn/c2/c30834/202603/P020260316580245162685.pdf",
+    "official_republication": "https://www.samr.gov.cn/fgs/sjdt/art/2026/art_90e35faa8fc8479eb86162a3bcfaca14.html",
+    "effective_date_table": "https://www.yjx.gov.cn/yjxzfxxgk/yjxwhlygdhtyjzfwj/20260424/1659706.html",
+    "mirror": "https://github.com/lexifina/china-law/tree/8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f",
+    "mirror_paths": [
+      "宪法",
+      "法律",
+      "决定"
+    ],
+    "aliases": {
+      "全国人民代表大会常务委员会关于批准《国务院关于老干部离职休养的暂行规定》的决议": {
+        "path": "决定/1980/第五届全国人民代表大会常务委员会关于批准《国务院关于老干部离职休养的暂行规定》的决议.md",
+        "source": "https://www.yjx.gov.cn/yjxzfxxgk/yjxwhlygdhtyjzfwj/20260424/1659706.html"
+      },
+      "全国人民代表大会常务委员会关于批准《国务院关于职工探亲待遇的规定》的决议": {
+        "path": "决定/1981/第五届全国人民代表大会常务委员会关于批准《国务院关于职工探亲待遇的规定》的决议.md",
+        "source": "https://www.yjx.gov.cn/yjxzfxxgk/yjxwhlygdhtyjzfwj/20260424/1659706.html"
+      },
+      "全国人民代表大会常务委员会关于批准《广东省经济特区条例》的决议": {
+        "path": "决定/1980/第五届全国人民代表大会常务委员会关于批准《广东省经济特区条例》的决议.md",
+        "source": "https://www.yjx.gov.cn/yjxzfxxgk/yjxwhlygdhtyjzfwj/20260424/1659706.html"
+      }
+    },
+    "sha256": {
+      "mirror_8cfb75c.json": "12b4ae382b24d7f09c4889fd4687358e0ae39c5ff8c99a95d52ed97112e75740",
+      "npc_20260312.csv": "0de7b953ee3c5f127986395140e1bce8c9781e95e6b5d774b3d74c6f1267bc0a"
+    },
+    "catalog_repeal_authority": "https://www.mee.gov.cn/ywgz/fgbz/fl/202603/t20260313_1146496.shtml",
+    "commencement_provisions": [
+      {
+        "law_id": "cn_02_055",
+        "edition": "2026-03-12",
+        "article": 65,
+        "paragraph": 1,
+        "quotation": "本法自2026年7月1日起施行。",
+        "official_source": "https://www.sdcourt.gov.cn/lyjnfy/396881/613978/44586168/index.html",
+        "mirror_blob": "dfa5ac94554ce799d1ea0f81c7b1d4ad81863e0d",
+        "effect_only": true,
+        "mirror_heading": "第六十五条",
+        "edition_evidence": "《中华人民共和国民族团结进步促进法》已由中华人民共和国第十四届全国人民代表大会第四次会议于2026年3月12日通过，现予公布，自2026年7月1日起施行。"
+      }
+    ],
+    "law_identity_links": [
+      {
+        "corpus_id": "legislation_law",
+        "national_law_id": "cn_02_035",
+        "source": "https://jtyst.jl.gov.cn/zw_133208/zcfg/flfg/202309/t20230904_8792129.html",
+        "note": "同一立法法的法律身份关联。版别与施行日由两侧既有登记精确核对，摘要分别验证，不宣称两个文本逐字或字节相同。"
+      }
+    ]
+  }
 }

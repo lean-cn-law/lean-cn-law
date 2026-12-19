@@ -66,10 +66,10 @@ class ConformanceTest(unittest.TestCase):
             cls.catalogs[literal] = target
         return cls.catalogs[literal]
 
-    def audit(self, body, discover=False, strict_validity=False, extra_modules=(), structures=None, complete_sources=None, new_gate_advisory=False, registered_catalog=None, anti_bypass_advisory=False):
+    def audit(self, body, discover=False, strict_validity=False, extra_modules=(), structures=None, complete_sources=None, new_gate_advisory=False, registered_catalog=None, anti_bypass_advisory=False, module=MODULE):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            source = root / (MODULE.replace(".", "/") + ".lean")
+            source = root / (module.replace(".", "/").replace("«", "").replace("»", "") + ".lean")
             source.parent.mkdir(parents=True)
             for entry in (ROOT / ".lake/build/lib/lean/CnLaw").iterdir():
                 if entry.name != "Semantics":
@@ -86,8 +86,8 @@ class ConformanceTest(unittest.TestCase):
                 shutil.copy2(action_source, action_dest)
             # Additional actual Semantics dependencies used by a particular
             # cross-file fixture must share its isolated module root.
-            for module in extra_modules:
-                rel = Path(*module.split(".")).with_suffix(".olean")
+            for dependency in extra_modules:
+                rel = Path(*dependency.split(".")).with_suffix(".olean")
                 origin = ROOT / ".lake/build/lib/lean" / rel
                 target = root / rel
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -108,11 +108,11 @@ class ConformanceTest(unittest.TestCase):
                 shutil.copy2(self.catalog_module(registered_catalog), root / "AuditCatalog.olean")
                 catalog_import = "import AuditCatalog\n"
                 registered_catalog = "AuditCatalog.entries"
-            driver.write_text("import " + MODULE + "\n" +
+            driver.write_text("import " + module + "\n" +
                               "import CnLawNormVerify.Discovery\n#eval discoverNormVerify\n" if discover else
-                              "import " + MODULE + "\n" +
+                              "import " + module + "\n" +
                               "import CnLawNormVerify.Conformance\n" + catalog_import +
-                              f'\n#eval auditSemantics ["{MODULE}"] {json.dumps(str(root.as_posix()))}' + (" true true" if strict_validity else " false false" if structures is not None else "")
+                              f'\n#eval auditSemantics ["{module}"] {json.dumps(str(root.as_posix()))}' + (" true true" if strict_validity else " false false" if structures is not None else "")
                               + (" " + structures if structures is not None else "")
                               + (" " + complete_sources if complete_sources is not None else "")
                               + (" [] [] true" if new_gate_advisory else "")
@@ -122,6 +122,13 @@ class ConformanceTest(unittest.TestCase):
             env["LEAN_PATH"] = tmp + os.pathsep + self.lean_path
             return subprocess.run(["lean", str(driver)], cwd=ROOT, env=env,
                                   capture_output=True, text=True, encoding="utf-8")
+
+    def test_numbered_module_reads_source_and_still_checks_authored_declarations(self):
+        result = self.audit("namespace Probe\ndef unbound : Nat := 3\nend Probe\n",
+                            module="CnLaw.Semantics.Shared.«001-ArchitectureTestFixture»")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Probe.unbound: unclassified", result.stdout)
+        self.assertNotIn("no such file", result.stdout)
 
     def test_printed_items_keep_exact_delimiters_and_reject_combined_quotations(self):
         source = """import CnLawNormVerify.Comparison
@@ -256,6 +263,85 @@ end OrganizationFixture""")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("organization mapping requires", result.stdout + result.stderr)
 
+    def test_named_temporal_id_projection_preserves_owner(self):
+        source = """import CnLaw.Kernel.TemporalOrganization
+open CnLaw CnLaw.Organization
+namespace ProjectedOwner
+@[legal_model] def canonical : OrgId := ⟨"projected"⟩
+@[legal_model] def identity : LegalModel OrgId :=
+  ⟨{ source := ⟨⟨.pending "fixture" "Fixture", "v1", 1, "1"⟩, "Organ"⟩,
+     methods := [.literal], conclusion := "fixture", scopeNote := "fixture" }, canonical⟩
+@[legal_model, legal_organization] def names : IdentityNames identity :=
+  ⟨["Organ"], by decide, by decide, by decide, true, []⟩
+@[legal_auxiliary "named view"] def view : TemporalOrganization := ⟨canonical⟩
+@[legal_auxiliary "projected reference"] def projected : OrgId := view.id
+@[legal_model] def applies : LegalModel (OrgId → Bool) :=
+  ⟨identity.reading, fun actor => actor == projected⟩
+end ProjectedOwner
+"""
+        good = self.audit(source)
+        self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        extra = """
+@[legal_auxiliary "same spelling, distinct declaration"] def other : OrgId := ⟨"projected"⟩
+@[legal_auxiliary "unregistered"] def second : TemporalOrganization := ⟨other⟩
+example : canonical = other := rfl
+"""
+        for value in ["second.id", "let _ := view; second.id", "let _ := canonical; second.id",
+                      '(⟨canonical⟩ : TemporalOrganization).id', '⟨"projected"⟩']:
+            with self.subTest(value=value):
+                text = source.replace('@[legal_auxiliary "projected reference"]',
+                                      extra + '@[legal_auxiliary "projected reference"]')
+                bad = self.audit(text.replace(":= view.id", ":= " + value))
+                self.assertNotEqual(bad.returncode, 0)
+                self.assertIn("organization reference ProjectedOwner.projected lacks", bad.stdout + bad.stderr)
+
+    def test_deprecated_organization_words_are_checked_per_occurrence(self):
+        source = """import CnLaw.Kernel.TemporalOrganization
+open CnLaw.Organization CnLaw.LegalModel
+namespace DeprecatedOrgWordFixture
+@[legal_model] def modernId : OrgId := ⟨"modern-fixture"⟩
+@[legal_auxiliary "shared temporal organization fixture"]
+def modern : TemporalOrganization := ⟨modernId⟩
+@[legal_model] def modernIdentity : LegalModel OrgId :=
+  ⟨{ source := ⟨⟨.pending "fixture" "Fixture", "v1", 1, "1"⟩, "Modern"⟩,
+     methods := [.literal], conclusion := "fixture", scopeNote := "fixture" }, modernId⟩
+@[legal_model, legal_organization] def modernNames : IdentityNames modernIdentity :=
+  ⟨["Modern"], by decide, by decide, by decide, true, []⟩
+@[legal_model] def legacyId : OrgId := ⟨"legacy-fixture"⟩
+@[legal_model] def legacyIdentity : LegalModel OrgId :=
+  ⟨{ source := ⟨⟨.pending "fixture" "Fixture", "v1", 1, "2"⟩, "Legacy"⟩,
+     methods := [.literal], conclusion := "fixture", scopeNote := "fixture" }, legacyId⟩
+@[legal_model, legal_organization] def legacyNames : IdentityNames legacyIdentity :=
+  ⟨["Legacy"], by decide, by decide, by decide, true, []⟩
+@[legal_model] def category : OrgType := ⟨"category-fixture"⟩
+@[legal_model] def categoryIdentity : LegalModel OrgType :=
+  ⟨{ source := ⟨⟨.pending "fixture" "Fixture", "v1", 1, "3"⟩, "Category"⟩,
+     methods := [.literal], conclusion := "fixture", scopeNote := "fixture" }, category⟩
+@[legal_model, legal_organization] def categoryNames : IdentityNames categoryIdentity :=
+  ⟨["Category"], by decide, by decide, by decide, false, []⟩
+@[legal_auxiliary "notice even if never used"]
+abbrev unusedId : OrgId := legacyId
+attribute [deprecated "Migrate to a temporal object" (since := "2026-12-16")] unusedId
+@[legal_model] def statement : LegalModel Bool :=
+  ⟨{ source := ⟨⟨.pending "fixture" "Fixture", "v1", 1, "4"⟩, "Modern and Modern"⟩,
+     methods := [.literal], conclusion := "fixture", scopeNote := "fixture" }, true⟩
+@[legal_model] def words : OrderedSourceMapping statement ReviewTypeBinding :=
+  { components := [
+      ⟨"Modern", "organization", "object", .term modern, [], []⟩,
+      ⟨" and ", "relation", "conjunction", .term true, [], []⟩,
+      ⟨"Modern", "organization", "legacy representation", .term modern.id, [], []⟩] }
+end DeprecatedOrgWordFixture
+"""
+        result = self.audit(source)
+        output = result.stdout + result.stderr
+        self.assertEqual(result.returncode, 0, output)
+        self.assertIn("deprecated organization word 'Legacy'", output)
+        self.assertIn("deprecated organization declaration DeprecatedOrgWordFixture.unusedId", output)
+        self.assertIn("word 'Modern' at DeprecatedOrgWordFixture.words#3", output)
+        self.assertNotIn("word 'Modern' at DeprecatedOrgWordFixture.words#1", output)
+        self.assertNotIn("word 'Modern' at DeprecatedOrgWordFixture.modernNames", output)
+        self.assertNotIn("deprecated organization word 'Category'", output)
+
     def test_organization_duplicate_across_unrelated_modules(self):
         def owner(namespace):
             return f"""import CnLaw.Kernel.LegalModel.Attributes
@@ -270,11 +356,18 @@ namespace {namespace}
 end {namespace}
 """
         left, right = "CnLaw.Semantics.Shared.OrgOwnerA", "CnLaw.Semantics.Shared.OrgOwnerB"
-        results = self.audit_edition_cases([(left, owner("OrgOwnerA")), (right, owner("OrgOwnerB"))],
-                                            [([left], False), ([right], False)])
+        results = self.audit_edition_cases(
+            [(left, owner("OrgOwnerA")), (right, owner("OrgOwnerB"))],
+            [([left], False), ([right], False), ([left, right], False), ([right, left], False)])
         for result in results:
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("duplicate organization key", result.stdout + result.stderr)
+        # A separate computation budget must not isolate the owners or stop
+        # the scan after the first failing module.
+        for result, order in zip(results[2:], ([left, right], [right, left])):
+            reports = [line.split(":")[0] for line in result.stdout.splitlines()
+                       if line.startswith("ARCHITECTURE ")]
+            self.assertEqual(reports, [f"ARCHITECTURE REVIEW {name}" for name in order])
 
     def test_registered_organization_names_require_reused_typed_roles(self):
         owner = "CnLaw.Semantics.Shared.KnownOrganization"
@@ -500,8 +593,18 @@ namespace Probe
 @[legal_model] def concepts : LegalModel (Verb → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
   ⟨binding.reading, fun | .decide => [.decide] | .approve => [.approve]⟩
 """
-        good = self.audit(body + adapter)
-        self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        # The two legacy constructors are now prohibited even on a correctly
+        # bound adapter. Require those diagnostics and no binding errors.
+        def assert_only_legacy_actions(result):
+            self.assertNotEqual(result.returncode, 0)
+            self.assertCountEqual(
+                [line for line in result.stdout.splitlines() if line.startswith("ERROR ")],
+                ["ERROR concepts: uses deprecated declaration "
+                 f"CnLaw.Semantics.Shared.ActionVocabulary.Action.{name}"
+                 for name in ("decide", "approve")])
+            self.assertIn("2 structural conformance errors", result.stdout)
+
+        assert_only_legacy_actions(self.audit(body + adapter))
         missing = self.audit(body)
         self.assertNotEqual(missing.returncode, 0)
         self.assertIn("missing unique source-bound Shared action adapter", missing.stdout)
@@ -522,7 +625,7 @@ namespace Probe
         with_history = wrong_version_adapter.replace('edition := "2030-01-01" } } },',
           'edition := "2030-01-01" } }, supporting := [⟨binding.reading.source, .historicalText, "retained action"⟩] },')
         good_history = self.audit(body + with_history)
-        self.assertEqual(good_history.returncode, 0, good_history.stdout + good_history.stderr)
+        assert_only_legacy_actions(good_history)
         unclassified = self.audit(body.replace(", legal_action", ""))
         self.assertNotEqual(unclassified.returncode, 0)
         self.assertIn("choose exactly one legal_action or legal_non_action", unclassified.stdout)

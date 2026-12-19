@@ -16,13 +16,29 @@ import dataclasses
 import pathlib
 import re
 import subprocess
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from lean_module_path import module_name_for_path
 
 ADVISORY_MARKER = "-- @norm-verify-advisory"
 AUDIT_FILE_NAME = "AxiomAudit.lean"
 NORM_VERIFY_SCOPE = "norm-verify"
-_MODULE_PART = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+# Test and advisory executables, not sources of certified legal declarations.
+# Match known files only so an unrelated Lean object still fails the inventory.
+ADVISORY_PROGRAMS = {
+    "tools/linglib-pilot/Article1.lean",
+    "tools/linglib-pilot/CompiledSyntax.lean",
+    "tools/linglib-pilot/Dependency.lean",
+    "tools/linglib-pilot/ExportArticle1.lean",
+    "tools/linglib-pilot/ExportCompiledSyntax.lean",
+    "tools/linglib-pilot/Modality.lean",
+    "tools/linglib-pilot/PrintArticleLayers.lean",
+    "tools/norm-relation-advisory/Article74.lean",
+}
+
 
 
 @dataclasses.dataclass(frozen=True)
@@ -141,6 +157,18 @@ SCOPES: dict[str, Scope] = {
             ),
         ),
         Scope(
+            name="advisory-programs",
+            coverage="Eight enumerated tools/ syntax and independent relation executables",
+            manifest=None,
+            obligation=".github/workflows/ci.yml",
+            reason="Read-only diagnostics and synthetic fixtures, not certified law modules.",
+            alternative_check=(
+                "The advisory jobs exercise run-compiled.sh, article_layer_advisory.py and "
+                "norm-relation-advisory/Article74.lean. run.sh exercises the standalone "
+                "Article1.lean and Modality.lean examples manually, not as required CI."
+            ),
+        ),
+        Scope(
             name="lean-tests",
             coverage="Tests/**/*.lean, tests/fixtures/**/*.lean",
             manifest=None,
@@ -157,6 +185,7 @@ SCOPES: dict[str, Scope] = {
                 "Tests/Semantics/ReviewOutputs.lean in the CI "
                 "regression suite; scripts/tests/test_review_proof_bindings.py copies "
                 "tests/fixtures/review-proof/CnLaw/Fixture.lean into a scratch repository. "
+                "The verification runner executes Tests/DerivedTerminology.lean; "
                 "Tests/Judgments/PropertyOvercharge.lean is an executable replay documented in "
                 "the mapping docs but no CI step runs it."
             ),
@@ -175,10 +204,10 @@ class LeanObject:
 
     @property
     def module(self) -> str:
-        parts = pathlib.PurePosixPath(self.rel).with_suffix("").parts
-        if any(not _MODULE_PART.fullmatch(part) for part in parts):
-            raise RuntimeError(f"Unsupported Lean module path: {self.rel}")
-        return ".".join(parts)
+        try:
+            return module_name_for_path(pathlib.PurePosixPath(self.rel))
+        except ValueError as error:
+            raise RuntimeError(str(error)) from error
 
 
 @dataclasses.dataclass(frozen=True)
@@ -406,8 +435,10 @@ def _classify_one(rel: str, advisory: bool) -> str | None:
         return "judgment-replay"
     if rel.startswith("results/") or rel.startswith("docs/research/interpretation-impact/"):
         return "research-artifact"
-    if rel.startswith("Tests/") or rel.startswith("tests/fixtures/"):
+    if rel.startswith(("Tests/", "tests/fixtures/")):
         return "lean-tests"
+    if rel in ADVISORY_PROGRAMS:
+        return "advisory-programs"
     return None
 
 

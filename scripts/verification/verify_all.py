@@ -16,6 +16,7 @@ STAGES = {
         ("build_defect_ledger.py", "--check-topic"),
     ),
     "regenerate": (
+        ("corpus_checksums.py",),
         ("build_skeleton.py",),
         ("build_site.py", "--exclude-phase3"),
     ),
@@ -45,11 +46,15 @@ def resolve_commit(ref: str) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", choices=STAGES, help="run only this stage")
+    parser.add_argument("--pr", action="store_true", help="check a locally committed PR; automatically resolve the baseline")
     baseline = parser.add_mutually_exclusive_group()
     baseline.add_argument("--base", help="compare against this local Git commit or ref")
     baseline.add_argument("--no-base", action="store_true", help="check main without a comparison base")
     baseline.add_argument("--ci", action="store_true", help="use the GitHub Actions checkout and event")
     args = parser.parse_args(argv)
+
+    if args.pr and (args.stage or args.ci or args.no_base):
+        parser.error("--pr can only be combined with an explicit --base override")
 
     stages = (args.stage,) if args.stage else LOCAL_STAGES
     commands = [command for stage in stages for command in STAGES[stage]]
@@ -68,12 +73,29 @@ def main(argv: list[str] | None = None) -> int:
                     ref = "HEAD^1"
                 elif event != "push":
                     parser.error("--ci requires a pull_request, workflow_dispatch or push event")
+            elif args.pr and ref is None:
+                for candidate in ("upstream/main", "origin/main"):
+                    result = subprocess.run(
+                        ["git", "merge-base", candidate, "HEAD"], cwd=ROOT,
+                        capture_output=True, text=True,
+                    )
+                    if result.returncode == 0:
+                        ref = result.stdout.strip()
+                        break
+                if ref is None:
+                    parser.error("cannot find a PR baseline; fetch the base branch or use --base")
             elif ref is None and not args.no_base:
                 parser.error("specify --base for a topic branch or --no-base for main")
             if ref is not None:
                 base = resolve_commit(ref)
+                if args.pr and base == resolve_commit("HEAD"):
+                    parser.error("--pr requires commits after the baseline")
         except (OSError, subprocess.CalledProcessError):
             parser.error("cannot resolve the comparison base or the PR merge parents")
+
+    if args.pr:
+        assert base is not None
+        commands.append(("check_semantics_conformance.py", "--base", base))
 
     def execute(spec):
         script, *options = spec

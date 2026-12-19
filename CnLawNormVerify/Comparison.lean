@@ -202,6 +202,72 @@ def Lookup.agreesWith [DecidableEq α] (result : Lookup) (review : List Norm →
     (modeled : α) : Option Bool :=
   (result.decode review).map (fun extracted => decide (extracted = modeled))
 
+/-- AI: This advisory compares only a trigger condition or an exclusion.
+It does not classify all legal relationships in a paragraph. -/
+inductive ConditionRelation where
+  | condition
+  | exclusion
+  deriving DecidableEq, Repr
+
+def ConditionRelation.extractedText (role : ConditionRelation) (rule : Norm) : List String :=
+  match role with
+  | .condition => rule.cond
+  | .exclusion => rule.exc
+
+/-- AI: Keep a missing or ambiguous witness distinct from a contradiction. -/
+inductive RelationEvidenceGap where
+  | unregisteredLaw | lawMismatch | editionMismatch | unavailableEdition
+  | missingPosition | ambiguousPosition | unreadPosition
+  | emptyQuotation | missingQuotation | ambiguousQuotation
+  | missingRelation | malformedRelation | unsupportedRelation
+  deriving DecidableEq, Repr
+
+inductive RelationComparison (α : Type) where
+  | unavailable (reason : RelationEvidenceGap)
+  | agrees
+  | differs (expected observed : α)
+  deriving DecidableEq, Repr
+
+def compareConditionRelation [DecidableEq α] (source : SourceText) (result : Lookup)
+    (role : ConditionRelation) (decode : List String → Option α)
+    (expected : α) : RelationComparison α := Id.run do
+  if source.quotation.trimAscii.isEmpty then return .unavailable .emptyQuotation
+  let rules ← match result with
+    | .unregisteredLaw => return .unavailable .unregisteredLaw
+    | .unavailableEdition => return .unavailable .unavailableEdition
+    | .missingPosition => return .unavailable .missingPosition
+    | .ambiguousPosition => return .unavailable .ambiguousPosition
+    | .unreadPosition => return .unavailable .unreadPosition
+    | .found rules | .foundThroughParent _ rules => pure rules
+  let rule ← match rules.filter (·.quote == source.quotation) with
+    | [] => return .unavailable .missingQuotation
+    | [rule] => pure rule
+    | _ => return .unavailable .ambiguousQuotation
+  let fragments := role.extractedText rule
+  if fragments.isEmpty then return .unavailable .missingRelation
+  if fragments.any (fun text => text.trimAscii.isEmpty) then return .unavailable .malformedRelation
+  let some observed := decode fragments | return .unavailable .unsupportedRelation
+  return if observed = expected then .agrees else .differs expected observed
+
+/-- AI: A witness from a different law or edition cannot be used to score this
+relation. The expected value comes from separately declared semantics. -/
+def Snapshot.compareConditionRelation [DecidableEq α] (snapshot : Snapshot) (source : SourceText)
+    (role : ConditionRelation) (decode : List String → Option α)
+    (expected : α) : RelationComparison α :=
+  match source.provision.law with
+  | .pending .. => .unavailable .unregisteredLaw
+  | .registered law =>
+    if !snapshot.acceptsLaw law then .unavailable .lawMismatch
+    else if source.provision.edition != snapshot.edition then .unavailable .editionMismatch
+    else NormSemanticsPilot.compareConditionRelation source (lookup source.provision snapshot)
+      role decode expected
+
+-- AI: No matching Norm is not positive evidence of an omitted or absent exception.
+example (source : SourceText) (decode : List String → Option (List String))
+    (h : source.quotation.trimAscii.isEmpty = false) :
+    compareConditionRelation source (.found []) .exclusion decode [] = .unavailable .missingQuotation := by
+  simp [compareConditionRelation, h]
+
 theorem unavailableEdition_agreesWith [DecidableEq α] (review : List Norm → Option α)
     (modeled : α) : Lookup.unavailableEdition.agreesWith review modeled = none := rfl
 

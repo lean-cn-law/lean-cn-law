@@ -1,3 +1,6 @@
+import CnLaw.Kernel.OfficeHolding.Temporal
+import CnLaw.Kernel.Authorization
+import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
 import CnLaw.Semantics.Constitutional.Legislation.Editions
 import CnLaw.Semantics.Constitution.StateInstitutions.Presidency
 
@@ -89,5 +92,55 @@ example (rows : List CnLaw.OfficeHolding.Holding) (record : CnLaw.OfficeHolding.
   unfold signPromulgation
   rw [CnLaw.OfficeHolding.known_holder_preserves_authority _ _ _ _ _ holder confirmed]
   rcases route with rfl | rfl <;> cases applicable <;> cases decision <;> rfl
+
+/-- The order-specific power origin is kept apart from the office's competence.
+The two legislature routes are conditions of the national signing rule, not
+transfers of legislative power from NPC or NPCSC to the President. -/
+def promulgationAuthorityChain {Instant Instrument : Type}
+    (issuer : OrgId)
+    (decisionFor : OrgId → Instant → Instrument → FactStatus) :
+    CnLaw.Authorization.Chain Instant String String
+      (Unit ⊕ CnLaw.OfficeHolding.OfficeId) Instrument :=
+  { origin := ⟨"CN", "人民",
+        (StateInstitutions.popularSovereigntyHistory.ruleAt ⟨.amended2018, by decide⟩).reading.source⟩
+    first := .inl ()
+    startingSource := Presidency.presidentialActionsModelBinding.reading.source
+    starts := fun instant instrument =>
+      Presidency.exercise .president .promulgate issuer (fun organ _ => decisionFor organ instant instrument)
+    steps := [{
+      grantor := .inl ()
+      grantee := .inr Presidency.presidentOffice.expected
+      source := if issuer = npcOrgId then plenaryStages.reading.source else committeeStages.reading.source
+      permits := fun _ _ => .established }] }
+
+/-- Check authorization for the presidential order concerning the same
+instrument used by the passage/decision evidence. Office evidence is a
+separate relation at the supplied instant. This does not say that an
+order was signed or that the law has been published. -/
+def signAuthorizedAt {Instant Instrument : Type}
+    (sourceInForce : CnLaw.LawSource.SourceText → Instant → FactStatus)
+    (decisionFor : OrgId → Instant → Instrument → FactStatus)
+    (holdingAt : Instant → CnLaw.OfficeHolding.PersonId → CnLaw.OfficeHolding.OfficeId → FactStatus)
+    (person : CnLaw.OfficeHolding.PersonId) (issuer : OrgId) (instant : Instant) (instrument : Instrument) :
+    FactStatus :=
+  (promulgationAuthorityChain issuer decisionFor).assess "CN" sourceInForce instant
+    (.inr Presidency.presidentOffice.expected) instrument (holdingAt instant person Presidency.presidentOffice.expected)
+
+/-- Use the precise office relation without converting the query to a civil day.
+Day-precision archives can be imported separately with an explicit boundary map. -/
+def signAuthorizedForHoldingAt {Instant Instrument : Type} [Ord Instant]
+    (rows : List (CnLaw.OfficeHolding.Temporal.Holding Instant))
+    (sourceInForce : CnLaw.LawSource.SourceText → Instant → FactStatus)
+    (decisionFor : OrgId → Instant → Instrument → FactStatus)
+    (person : CnLaw.OfficeHolding.PersonId) (issuer : OrgId) (instant : Instant) (instrument : Instrument) :
+    FactStatus :=
+  signAuthorizedAt sourceInForce decisionFor
+    (fun atInstant actor office => CnLaw.OfficeHolding.Temporal.credentialAt rows actor office atInstant)
+    person issuer instant instrument
+
+attribute [deprecated "Day-only compatibility call; use signAuthorizedForHoldingAt."
+  (since := "2026-12-18")] signPromulgation
+attribute [deprecated "Compatibility binding for the day archive. Use signAuthorizedForHoldingAt."
+  (since := "2026-12-18")] signPromulgationBinding
 
 end CnLaw.Semantics.Constitutional.Legislation.Promulgation

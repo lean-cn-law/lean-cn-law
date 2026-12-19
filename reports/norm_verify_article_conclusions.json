@@ -1207,7 +1207,7 @@
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
       "owners": [
-        "CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions",
+        "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»",
         "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"
       ],
       "status": "complete",
@@ -1232,7 +1232,7 @@
       "snapshotSha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
       "currentSnapshot": true,
       "owners": [
-        "CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions",
+        "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»",
         "CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers"
       ],
       "status": "complete",

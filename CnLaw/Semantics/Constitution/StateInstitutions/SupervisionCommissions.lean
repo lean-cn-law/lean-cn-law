@@ -1,5 +1,6 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.Editions
+import CnLaw.Generated.CorpusTextPins
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Shared.NumericBounds
@@ -29,6 +30,30 @@ import CnLaw.Semantics.Shared.NumericBounds
 第124条主任届期模型以实际已核定的层级和届数为输入，国家监察委员会主任还受连续两届限制；
 地方主任未在本款获得同样明文限制，不表示其他法律均无此类规定。具体监察权限须另查普通法律。
 -/
+namespace CnLaw.Semantics.Constitution
+
+@[legal_auxiliary "AI: compatibility witness for the two fixed historical texts"]
+private def legacyEditionVersion (key : Edition) (locator : String)
+    (windowExists :
+      (constitutionFamily.windowFor? articleEditionDefaults.windows ⟨constitutionFamily.instrument, key.value⟩).isSome = true := by decide)
+    (pinExists : (CnLaw.CorpusTextPins.lookup? locator).isSome = true := by decide) : CnLaw.Edition.Version :=
+  let window :=
+    (constitutionFamily.windowFor? articleEditionDefaults.windows ⟨constitutionFamily.instrument, key.value⟩).get windowExists
+  ⟨constitutionFamily.instrument, locator, (CnLaw.CorpusTextPins.lookup? locator).get pinExists,
+    window.begins, window.ending⟩
+
+@[legal_auxiliary "AI: legacy access to the 2004 consolidated text",
+  deprecated "Use the registered edition reference or an explicit text-position witness." (since := "2026-12-17")]
+abbrev edition2004 : CnLaw.Edition.Version :=
+  legacyEditionVersion ⟨"2004-03-14"⟩ "constitution-history/edition-2004.txt"
+
+@[legal_auxiliary "AI: legacy access to the 2018 consolidated text",
+  deprecated "Use the registered edition reference or an explicit text-position witness." (since := "2026-12-17")]
+abbrev edition2018 : CnLaw.Edition.Version :=
+  legacyEditionVersion ⟨"2018-03-11"⟩ "constitution-history/edition-2018.txt"
+
+end CnLaw.Semantics.Constitution
+
 namespace CnLaw.Semantics.Constitution.SupervisionCommissions
 
 open CnLaw CnLaw.TemporalValidity CnLaw.Semantics.OrganizationAuthority
@@ -55,7 +80,7 @@ open CnLaw CnLaw.TemporalValidity CnLaw.Semantics.OrganizationAuthority
 
 /-- 本专题只选择经核对的2004、2018版，不扩展到未纳入本模型的其他历史正文。 -/
 @[legal_model] def supervisionVersionAt (day : Day) : CnLaw.Edition.Lookup :=
-  constitutionFamily.textAt [.amended2004, .amended2018] day
+  CnLaw.Edition.lookup [edition2004, edition2018] constitutionFamily.instrument day
 
 @[legal_model] def supervisionVersionBinding :=
   CnLaw.LegalModel.mk

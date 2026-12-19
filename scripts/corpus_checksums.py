@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import stat
+import subprocess
 from pathlib import Path, PurePosixPath
 
 from parsers import china_law_article_paths
@@ -131,3 +132,88 @@ def read_verified_corpus(root: Path, entry: dict) -> dict[str, bytes]:
             verified[source] = data
     _require_digest(relative_path, expected, article_directory_digest(pins))
     return verified
+
+
+def verify_corpus_inventory(root: Path, manifest: dict) -> None:
+    tracked = set(subprocess.check_output(
+        ["git", "ls-files", "-z", "--", "corpus"], cwd=root, encoding="utf-8"
+    ).split("\0")) - {"", "corpus/manifest.json"}
+    registered = set(manifest.get("support_files", []))
+    for section in ("corpora", "historical_editions", "archived_texts"):
+        for row in manifest.get(section, []):
+            if row.get("format") == "per_article_dir":
+                registered.update(f"{row['local_file']}/{path}" for path in row["files_sha256"])
+            else:
+                registered.add(row["local_file"])
+    if unregistered := sorted(tracked - registered):
+        raise ValueError("Files under corpus/ missing from manifest.json: " + ", ".join(unregistered))
+
+
+def load_law_identity_links(root: Path) -> list[dict]:
+    """Read the consolidated catalogue, with a legacy path only for old archives."""
+    manifest = root / "corpus/manifest.json"
+    if manifest.is_file():
+        catalog = json.loads(manifest.read_text(encoding="utf-8")).get("statute_catalog")
+        if catalog is not None:
+            return catalog.get("law_identity_links", [])
+    legacy = root / "corpus/catalog/sources.json"
+    return json.loads(legacy.read_text(encoding="utf-8")).get("law_identity_links", []) if legacy.is_file() else []
+
+
+def read_registered_complete_archive(root: Path, source: dict) -> tuple[dict, bytes]:
+    """Return the unique, checksum-verified consolidated text of this law edition."""
+    locator = _relative_path(source.get("complete_text"), "complete_text")
+    if len(locator.parts) < 2 or locator.parts[0] != "corpus":
+        raise ValueError(f"Complete text must be under corpus/: {locator}")
+    key = locator.as_posix()
+    manifest = json.loads((root / "corpus/manifest.json").read_text(encoding="utf-8"))
+    rows = [row for row in manifest.get("archived_texts", []) if row.get("local_file") == key]
+    if len(rows) != 1:
+        raise ValueError(f"Missing or ambiguous archived complete text: {key}")
+    row = rows[0]
+    if (row.get("law_id"), row.get("edition"), row.get("kind")) != (
+        source["law"], source["edition"], "consolidated_edition"
+    ):
+        raise ValueError(f"Complete source does not attest the registered law edition: {key}")
+    return row, read_verified_corpus(root, row)[key]
+
+
+def render_archive_text_pins(manifest: dict) -> str:
+    q = lambda value: json.dumps(value, ensure_ascii=False)
+    rows = []
+    seen = set()
+    for item in sorted(manifest.get("archived_texts", []), key=lambda r: r["local_file"]):
+        locator = _relative_path(item["local_file"], "local_file")
+        digest = item["sha256"]
+        if locator.parts[0] != "corpus" or len(locator.parts) < 2 or locator in seen:
+            raise ValueError(f"Invalid or duplicate archived text: {locator}")
+        if not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+            raise ValueError(f"{locator}: expected a lowercase SHA-256 digest")
+        seen.add(locator)
+        rows.append(f"  ({q(PurePosixPath(*locator.parts[1:]).as_posix())}, {q(digest)})")
+    return (
+        "-- AI: Generated from corpus/manifest.json.\n"
+        "namespace CnLaw.CorpusTextPins\n\n"
+        "def pins : List (String × String) := [\n"
+        + ",\n".join(rows)
+        + "\n]\n\n"
+        "def lookup? (locator : String) : Option String := pins.lookup locator\n\n"
+        "end CnLaw.CorpusTextPins\n"
+    )
+
+
+def sync_archive_text_pins(root: Path, manifest: dict, *, check: bool) -> None:
+    path = root / "CnLaw/Generated/CorpusTextPins.lean"
+    expected = render_archive_text_pins(manifest)
+    if check:
+        if not path.is_file() or path.read_text(encoding="utf-8") != expected:
+            raise ValueError("Archived text pins are out of sync with corpus/manifest.json")
+    else:
+        path.write_text(expected, encoding="utf-8", newline="\n")
+
+
+if __name__ == "__main__":
+    root = Path(__file__).resolve().parents[1]
+    manifest = json.loads((root / "corpus/manifest.json").read_text(encoding="utf-8"))
+    verify_corpus_inventory(root, manifest)
+    sync_archive_text_pins(root, manifest, check=False)

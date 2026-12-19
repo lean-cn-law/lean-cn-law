@@ -22,7 +22,7 @@ Top-level directory responsibilities, casing rules, cross-layer boundaries, and 
 
 ## 2. Development Environment & Verification Pipeline
 
-- **Pinned Lean Toolchain**: See [`lean-toolchain`](../../lean-toolchain) (pure Lean 4 `v4.36.0`, no Mathlib; must stay UTF-8 without BOM and LF `\n`).
+- **Pinned Lean Toolchain**: See [`lean-toolchain`](../../lean-toolchain) (Lean 4 `v4.36.0`; the core does not import Mathlib directly, but Lake materializes Linglib and its transitive packages; must stay UTF-8 without BOM and LF `\n`).
 - **Python**: Python 3.10+ (CI uses 3.12).
 - **Windows / WSL Note**: On Windows development machines where Lean runs inside WSL (`~/.elan/bin`), run the full verification below as one process to avoid Lake lock contention. **Never run concurrent `lake build` processes.**
 
@@ -344,6 +344,14 @@ As confirmed both doctrinally and empirically by our M3.2 statutory definition e
 - **Boundary of shared primitives**: Restrict `CnLaw/Kernel/` and `CnLaw/Semantics/Shared/` strictly to law-agnostic mathematical, temporal, hierarchical, and multi-interpretation primitives.
 
 ---
+
+### 4. Finding, reusing, and exporting terms
+
+Start with `python scripts/query_terminology.py '工农联盟'` against an existing index. Narrow the result with `--country CN`, `--department`, `--law cn_01_001`, `--article 1`, or `--at 2018-03-11`. Queries do not start Lean; use `--refresh` only to build a missing or outdated index. Check the index commit and coverage. Extracting explicit statutory definitions and querying compiled terms serve different purposes.
+
+- **Reuse:** Verify that the term refers to the same object, not just that it has the same spelling. Import the defining module and use `use_term` at the referencing node. If a model value is needed, reference the value exported by its owner. Finding an indexed term or an in-force source edition does not make an interpretation applicable to the current provision.
+- **Export:** Register a concept only when it warrants separate lookup or reuse; ordinary modifiers, quantifiers and local notes stay on the tree. Use `export_term name` for a contiguous source span. For an explicit term assembled from shared constituents, use the same export with direct child quotations, as in `export_term economyAffairs ["经济", "事业"]`. See the [compiled fixture](../../Tests/DerivedTerminology.lean). The index preserves `sourceSegments` and the reusable identity, without creating a verbatim quotation, tree node or legal model.
+- **Preflight:** When adding or renaming a term or adding a competing interpretation, use `author_preflight.py --terminology --base <target-commit> --base-index <full-baseline-index>`. Use a clean full index from that exact commit, not an older or empty substitute. If one is unavailable, report that the comparison was not run. For a real difference in interpretation, show different determinate results for the same facts, time, and context.
 
 ## 7. Lawful Onboarding & Verification of Public-Domain Judicial Interpretations & Guiding Cases (M3.5)
 

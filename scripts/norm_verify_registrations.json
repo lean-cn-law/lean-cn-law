@@ -21,10 +21,7 @@
       "statute": "CnLawNational.S.Constitution.S001.statute",
       "fingerprint": "CnLawNational.S.Constitution.S001.sha256",
       "sha256": "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf",
-      "complete_text": {
-        "manifest": "corpus/constitution-history/sources.json",
-        "file": "edition-2018.txt"
-      }
+      "complete_text": "corpus/constitution-history/edition-2018.txt"
     },
     {
       "declaration": "NormSemanticsPilot.organic",

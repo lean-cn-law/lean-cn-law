@@ -54,6 +54,7 @@ PROTOCOL_FILES = (
     # Pin the synchronizer and its local import closure, including the lazy
     # semantic_coverage import. Check Git blobs before executing either side.
     "scripts/sync_registry.py", "scripts/law_departments.py",
+    "scripts/lean_module_path.py",
     "scripts/practice_portal.py",
     "scripts/topic_base.py", "scripts/semantic_coverage.py",
     "scripts/verification/__init__.py",

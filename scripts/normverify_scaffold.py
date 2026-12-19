@@ -1129,6 +1129,31 @@ def resolve_official_articles(
         )
 
     # Mode 1a: Registered `complete_text` in `norm_verify_registrations.json` (or shards)
+    if matched_snapshot and isinstance(matched_snapshot.get("complete_text"), str):
+        from corpus_checksums import read_registered_complete_archive
+
+        label = matched_snapshot["complete_text"]
+        snap_ed = matched_snapshot["edition"]
+        try:
+            _, raw = read_registered_complete_archive(root, matched_snapshot)
+            parsed = parse_single_markdown(law_id, root / label, label, source_bytes=raw)
+        except ValueError as exc:
+            raise SourceResolutionError(str(exc)) from exc
+        articles_map = _articles_dict(parsed)
+        _verify_against_skeleton_if_current(
+            law_id, articles_map, requested_articles,
+            is_current_national=bool(meta and matched_snapshot.get("sha256") == meta.get("sha256")),
+            root=root, catalog=catalog,
+        )
+        missing = [canonical_article_key(a) for a in requested_articles if canonical_article_key(a) not in articles_map]
+        if missing:
+            raise SourceResolutionError(f"Requested article(s) {missing} not found in {label}")
+        return ResolvedSource(
+            law_id=law_id, title_zh=title_zh, edition=snap_ed, effective_date=matched_snapshot["effective"],
+            provenance="complete_text", pinned=True, registered_complete_text=True, source_label=label,
+            articles=articles_map,
+        )
+
     if matched_snapshot and isinstance(matched_snapshot.get("complete_text"), dict):
         ct = matched_snapshot["complete_text"]
         default_manifest = "corpus/manifest.json" if ("corpus_id" in ct or "corpus_ids" in ct) else ""
@@ -1310,13 +1335,10 @@ def resolve_official_articles(
         historical_corpora = manifest_data.get("historical_editions", [])
         by_id = {e["id"]: e for e in corpora}
 
-        catalog_sources_path = root / "corpus/catalog/sources.json"
-        linked_corpus_ids: set[str] = set()
-        if catalog_sources_path.is_file():
-            cat_sources = json.loads(catalog_sources_path.read_text(encoding="utf-8"))
-            for link in cat_sources.get("law_identity_links", []):
-                if link.get("national_law_id") == law_id and link.get("corpus_id"):
-                    linked_corpus_ids.add(link["corpus_id"])
+        from corpus_checksums import load_law_identity_links
+
+        linked_corpus_ids = {link["corpus_id"] for link in load_law_identity_links(root)
+                             if link.get("national_law_id") == law_id and link.get("corpus_id")}
 
         # Case 2a: Multi-book Civil Code (`cn_03_001` or `mirror_path == "法律/民法典"`)
         is_civil_code = (law_id == "cn_03_001" or (meta and meta.get("mirror_path") == "法律/民法典")) and all(
@@ -2234,7 +2256,7 @@ def _load_imported_edition_families(cleaned_source: str, root: Path) -> dict[str
             imp_path = (root / Path(*imp.split("."))).with_suffix(".lean")
             if imp_path.is_file():
                 imported = imp_path.read_text(encoding="utf-8")
-                if "legal_edition_family" in imported:
+                if "legal_edition_family" in imported or "edition_family for" in imported:
                     sources_to_scan.append(strip_lean_comments_preserving_strings(imported))
 
     pair_re = re.compile(
@@ -2245,7 +2267,30 @@ def _load_imported_edition_families(cleaned_source: str, root: Path) -> dict[str
         r"@\[[^\]]*legal_edition_family[^\]]*\]\s*def\s+([A-Za-z_][A-Za-z0-9_.]*)(.*?)(?=\n(?:@\[|def |abbrev |inductive |structure |theorem |example |end )|\Z)",
         flags=re.DOTALL,
     )
+    registry_re = re.compile(
+        r'^edition_family for registered "([^"]+)" titled "[^"]+" where\s*\n((?:[ \t]+[^\n]*(?:\n|$))+)',
+        re.MULTILINE,
+    )
+    group_re = re.compile(r'(?m)^\s*(enacted|amended)\b(.*?)(?=^\s*(?:enacted|amended)\b|\Z)', re.DOTALL)
+    entry_re = re.compile(r'\("([^"]+)",\s*([0-9]+|_)\)')
+    alias_re = re.compile(r'^abbrev\s+([A-Za-z_][A-Za-z0-9_]*)\s*:=\s*editionFamily\s*$', re.MULTILINE)
     for text in sources_to_scan:
+        for registry in registry_re.finditer(text):
+            instrument, body = registry.groups()
+            declared: dict[str, tuple[str, str]] = {}
+            short: dict[str, list[tuple[str, str]]] = {}
+            for group in group_re.finditer(body):
+                verb, entries = group.groups()
+                for edition, day in entry_re.findall(entries):
+                    declared[verb + edition] = (instrument, edition)
+                    if day != "_":
+                        short.setdefault(verb + str(int(day) // 10000), []).append((instrument, edition))
+            for name, targets in short.items():
+                if len(targets) == 1 and name not in declared:
+                    declared[name] = targets[0]
+            if declared:
+                for alias in ("editionFamily", *alias_re.findall(text)):
+                    families[alias] = declared
         for fm in fam_re.finditer(text):
             fname = fm.group(1).rsplit(".", 1)[-1]
             body = fm.group(2)

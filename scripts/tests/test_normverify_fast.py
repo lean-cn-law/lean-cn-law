@@ -33,6 +33,15 @@ class NormVerifyFastUnitTest(unittest.TestCase):
         abs_path = str(ROOT / "CnLaw/Semantics/CivilCommercial/Contracts/PropertyBinding.lean")
         self.assertEqual(nf.normalize_module_name(abs_path, root=ROOT), expected)
 
+        numbered = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»"
+        path = "CnLaw/Semantics/Constitution/1-GeneralPrinciples/004-EthnicRelations.lean"
+        for label in (numbered, path, path.replace("/", "\\"), str(ROOT / path)):
+            self.assertEqual(nf.normalize_module_name(label), numbered)
+        with tempfile.TemporaryDirectory() as temp:
+            overlay = Path(temp)
+            target = nf.prepare_worker_overlay_spine(numbered, overlay, "")
+            self.assertEqual(target, overlay.resolve() / Path(path).with_suffix(".olean"))
+
         for bad in (
             "",
             "CnLaw.Kernel.LegalModel",
@@ -435,6 +444,19 @@ class NormVerifyFastUnitTest(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("lake"), "Lean/Lake toolchain not on PATH (run via WSL Ubuntu)")
 class NormVerifyFastLeanIntegrationTest(unittest.TestCase):
+    def test_numbered_article_uses_the_selected_tree_for_positions_and_quotation(self):
+        report = nf.run_fast_verification(
+            "CnLaw/Semantics/Constitution/1-GeneralPrinciples/004-EthnicRelations.lean",
+            root=ROOT, articles=["4"])
+        self.assertEqual(report["conformanceErrors"], [])
+        self.assertEqual(report["status"], "partial")
+        [article] = report["articles"]
+        self.assertEqual((article["article"], article["edition"]), (4, "2018-03-11"))
+        self.assertEqual((article["mapped"], article["material"]), (204, 204))
+        self.assertIn("rows=7;", article["recordSummary"])
+        self.assertIn("no-evidence=0;", article["recordSummary"])
+        self.assertTrue(report["uncheckedRecords"])
+
     def test_real_constitution_module_fast_check(self):
         report = nf.run_fast_verification(
             "CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm",

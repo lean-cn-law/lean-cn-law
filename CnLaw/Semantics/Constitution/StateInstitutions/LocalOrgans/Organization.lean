@@ -1,3 +1,4 @@
+import CnLaw.Generated.Constitution.RetainedParagraphs
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment
 import CnLaw.Kernel.OrganizationIdentity
 import CnLaw.Semantics.Shared.OpenEnumeration
@@ -508,6 +509,14 @@ example : grassrootsCommitteeScope localGovernmentType none = .undetermined := b
   | .township | .ethnicTownship | .town => some .belowCounty
   | .city | .municipalDistrict | .specialAdministrativeRegion | .region | .peopleCommune => none
 
+-- The archived paragraph is below the author tree in the import graph.
+-- Missing evidence adds no supporting citation; the constitutional rule is unchanged.
+@[legal_auxiliary "在不依赖条文模型的下层复用第三十一条的归档法源，不复制原文"]
+private def specialRegionSupport : List (Interpretation.InterpretiveSupport LawSource.SourceText) :=
+  ((editionFamily.reference? .amended2018).bind
+    (CnLaw.Generated.Constitution.RetainedParagraphs.sourceAt? · 31 1)).toList.map
+      (fun source => ⟨source, .relatedProvision, "特别行政区制度另行规定。 "⟩)
+
 @[legal_model] def constitutionalLevelBinding : LegalModel (Unit → Option Level) :=
   ⟨{ source := countyChildrenBinding.reading.source
      methods := [.literal,.systematic]
@@ -515,9 +524,8 @@ example : grassrootsCommitteeScope localGovernmentType none = .undetermined := b
      scopeNote := "相对分类非现实行政区划登记；尚未确定的情形须另核。"
      supporting := [⟨firstLevelBinding.reading.source,.relatedProvision,"全国直接划分。 "⟩,
       ⟨provincialChildrenBinding.reading.source,.relatedProvision,"省级与自治州、县级相对划分。 "⟩,
-      ⟨prefectureChildrenBinding.reading.source,.relatedProvision,"自治州下辖县、自治县、市。 "⟩,
-      ⟨specialRegion.reading.source,.relatedProvision,"特别行政区制度另行规定。 "⟩,
-      ⟨standingCommitteeReading.source,.relatedProvision,"县级门槛。 "⟩] }, constitutionalLevel?⟩
+      ⟨prefectureChildrenBinding.reading.source,.relatedProvision,"自治州下辖县、自治县、市。 "⟩] ++
+      specialRegionSupport ++ [⟨standingCommitteeReading.source,.relatedProvision,"县级门槛。 "⟩] }, constitutionalLevel?⟩
 
 /-- 复用第96条设立条件，不另硬编码一个县级门槛。 -/
 @[legal_model] def standingRequiredAt (unit : Unit) : FactStatus :=
@@ -555,9 +563,8 @@ example : grassrootsCommitteeScope localGovernmentType none = .undetermined := b
      scopeNote := "设置义务不证明实际机关已经存在。监察、法院、检察机关的具体层级另依组织法律。"
      supporting := [⟨standingCommitteeReading.source,.relatedProvision,"常委会。 "⟩,
        ⟨localAuditClass.reading.source,.relatedProvision,"审计机关。 "⟩,
-       ⟨autonomousOrganTypesBinding.reading.source,.relatedProvision,"民族自治地方。 "⟩,
-       ⟨specialRegion.reading.source,.relatedProvision,"特别行政区制度另行规定。 "⟩,
-       ⟨countyChildrenBinding.reading.source,.relatedProvision,"行政区划层级。 "⟩,
+       ⟨autonomousOrganTypesBinding.reading.source,.relatedProvision,"民族自治地方。 "⟩] ++
+       specialRegionSupport ++ [⟨countyChildrenBinding.reading.source,.relatedProvision,"行政区划层级。 "⟩,
        ⟨firstLevelBinding.reading.source,.relatedProvision,"直接划分。 "⟩,
        ⟨prefectureChildrenBinding.reading.source,.relatedProvision,"自治州。 "⟩] }, requiredLocalClass⟩
 

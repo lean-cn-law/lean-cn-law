@@ -16,7 +16,7 @@ from npc_catalog import AS_OF, compact, validate
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "corpus/catalog/npc_20260312.csv"
 MIRROR = ROOT / "corpus/catalog/mirror_8cfb75c.json"
-LOCK = ROOT / "corpus/catalog/sources.json"
+MANIFEST = ROOT / "corpus/manifest.json"
 COMMIT = "8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f"
 ARTICLE = re.compile(r"第[0-9]+条(?:之[一二三四五六七八九十百零〇0-9]+)?\.md")
 REPORT = ROOT / "reports/statute_catalog_20260312.json"
@@ -167,7 +167,7 @@ def dated_report(official, instruments, aliases=None):
         mirror_only=[by_path[p] for p in sorted(set(by_path) - covered)])
 
 def checked_snapshot():
-    meta = json.loads(LOCK.read_text(encoding="utf-8"))
+    meta = json.loads(MANIFEST.read_text(encoding="utf-8"))["statute_catalog"]
     for path in (CATALOG, MIRROR):
         if sha256(path.read_bytes()).hexdigest() != meta["sha256"][path.name]:
             raise ValueError(f"snapshot checksum differs: {path.name}")

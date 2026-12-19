@@ -35,6 +35,18 @@ class RegressionShardTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "index"):
             runner.partition(tests, 3, 3)
 
+    def test_article_syntax_proofs_are_required_but_reader_labels_are_advisory(self):
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text()
+        for name, command, advisory in (
+            ("Verify registered syntax-node interpretation proofs", "NodeCompetition.inventoryProblems", False),
+            ("Generate and verify the terminology catalogue", "--check-new-against", False),
+            ("Compare composed syntax with the bound text, Linglib and spaCy", "run-compiled.sh", True),
+            ("Check reader labels on formalized article syntax layers", "article_layer_advisory.py", True),
+        ):
+            step = workflow.split("- name: " + name, 1)[1].split("- name:", 1)[0]
+            self.assertIn(command, step)
+            self.assertEqual("continue-on-error: true" in step, advisory)
+
     def test_unrelated_insertions_and_deletions_cannot_shift_other_classes(self):
         def case(tid):
             test = unittest.FunctionTestCase(lambda: None)

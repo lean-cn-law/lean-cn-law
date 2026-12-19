@@ -1,5 +1,5 @@
 import CnLaw.Semantics.Constitution.Editions
-import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitutional.Legislation.InterpretiveCompetence
@@ -303,10 +303,12 @@ theorem art89OtherPower_established_iff (e : Option FactStatus) :
 /-! ## 第31条：特别行政区设立及制度的法律规定 -/
 
 /-- 必要性须针对具体设立事项核定；本模型不由一般设立权自动确认必要。 -/
-@[legal_model] def specialRegionEstablishment (necessary : FactStatus) : FactStatus := necessary
+@[legal_model] def specialRegionEstablishment (necessary : FactStatus) : FactStatus :=
+  LocalOrgans.establishSpecialRegion.establishment LocalOrgans.establishSpecialRegion.state
+    LocalOrgans.establishSpecialRegion.region (fun _ => necessary)
 
 @[legal_model] def specialRegionEstablishmentBinding : LegalModel (FactStatus → FactStatus) :=
-  ⟨{ source := constitutionFamily.source .amended2018 31 "1" "国家在必要时得设立特别行政区。在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定。"
+  ⟨{ source := LocalOrgans.specialRegion.reading.source
      methods := [.literal],conclusion := "国家在必要时得设立特别行政区，其制度按具体情况由全国人大以法律规定。"
      scopeNote := "必要性及具体情况需查证；本条不自行确定具体制度或现实设立事实。" },specialRegionEstablishment⟩
 
@@ -314,7 +316,11 @@ theorem art89OtherPower_established_iff (e : Option FactStatus) :
 该法定路径不自动确认具体制度的内容。 -/
 @[legal_model] def specialRegionSystem (actor : OrgId) (form : CnLaw.Semantics.Legislation.Kind)
     (specificCircumstances : FactStatus) : FactStatus :=
-  (FactStatus.ofBool (actor == npcOrgId && form == .law)).and specificCircumstances
+  if form == .law then
+    LocalOrgans.prescribeSpecialRegionSystem.legislativePath (.organization actor)
+      LocalOrgans.prescribeSpecialRegionSystem.region LocalOrgans.prescribeSpecialRegionSystem.law
+      (fun _ => specificCircumstances)
+  else .negated
 
 @[legal_model] def specialRegionSystemBinding :
     LegalModel (OrgId → CnLaw.Semantics.Legislation.Kind → FactStatus → FactStatus) :=

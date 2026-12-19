@@ -353,23 +353,40 @@ def scope_question(root):
     # from the question wording. A different reading needs a new reviewed mapping.
     if digest(canonical(binding)) != "fd96a1b017945fc2232256e99fee2b0898b54ee0d531731e424feec89a1c1470":
         return None
-    # Keep the reviewed edition separate from the portal's corpus-wide edition.
-    corpus = root / "corpus/constitution-history"
-    text = corpus / "edition-2018.txt"
-    if not text.is_file() or not (corpus / "sources.json").is_file():
-        return None
-    editions = [e for e in json.loads(read(corpus / "sources.json")) if e["file"] == text.name]
-    body = read(text)
-    if (len(editions) != 1 or editions[0]["edition"] != binding["edition"] or
-            editions[0]["law_id"] != binding["law"] or editions[0]["source"] != spec["url"] or
-            editions[0]["body_sha256"] != "68431ae41b965d0f9c2c06588f0933873c91c6b7e8de1987f865a63485804cdb" or
-            digest(body) != editions[0]["body_sha256"] or binding["quotation"] not in body.splitlines()):
-        return None
+    from corpus_checksums import read_registered_complete_archive
+    from parsers import parse_single_markdown
+
     registrations = json.loads(read(root / registry))
     sources = [s for s in registrations["sources"]
                if s["law"] == binding["law"] and s["edition"] == binding["edition"]]
-    if (len(sources) != 1 or sources[0]["declaration"] != "NormSemanticsPilot.constitution" or
-            digest(canonical(sources[0])) != spec["sourceDigest"]):
+    locator = "corpus/constitution-history/edition-2018.txt"
+    if (len(sources) != 1 or sources[0]["declaration"] != "NormSemanticsPilot.constitution"
+            or sources[0].get("complete_text") != locator):
+        return None
+    try:
+        archive, raw = read_registered_complete_archive(root, sources[0])
+        if (archive["source_url"] != spec["url"] or
+                archive["sha256"] != "68431ae41b965d0f9c2c06588f0933873c91c6b7e8de1987f865a63485804cdb"):
+            return None
+        matches_quote = [
+            paragraph.text
+            for row in parse_single_markdown(binding["law"], root / locator, locator, source_bytes=raw)
+            if row.article_no == binding["article"]
+            for paragraph in row.paragraphs
+            if str(paragraph.para_no) == binding["paragraph"] and not paragraph.items
+        ]
+    except (OSError, ValueError, KeyError):
+        return None
+    if matches_quote != [binding["quotation"]]:
+        return None
+    # Only the registration's storage locator moved. Check the old reviewed
+    # digest using its exact former locator after verifying the same archive
+    # bytes, law, edition, and printed paragraph. No approval is carried to
+    # different archive text, snapshots, models, or witness bindings.
+    prior_shape = dict(sources[0], complete_text={
+        "manifest": "corpus/constitution-history/sources.json", "file": "edition-2018.txt",
+    })
+    if digest(canonical(prior_shape)) != spec["sourceDigest"]:
         return None
     snapshot = sources[0]["declaration"]
     owners = [g for g in registrations["groups"] if g["module"] == sources[0]["owner"]]

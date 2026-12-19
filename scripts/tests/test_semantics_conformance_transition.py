@@ -11,9 +11,36 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import check_semantics_conformance as conformance
+from verification import article_boundary
 
 
 class SemanticsConformanceTransitionTests(unittest.TestCase):
+    def demo_boundary(self):
+        # Exercise the actual source scan against the synthetic diff, without
+        # depending on a Demo module in the checkout.
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        source = root / "CnLaw/Semantics/Demo.lean"
+        source.parent.mkdir(parents=True)
+        source.write_text("namespace Demo\nend Demo\n", encoding="utf-8")
+        check = article_boundary.check_article_boundary
+        return patch.object(article_boundary, "check_article_boundary",
+                            side_effect=lambda paths: check(paths, root=root))
+
+    def test_shared_unit_constructor_is_checked_in_both_directions(self):
+        chapter = "CnLaw/Semantics/Constitution/1-GeneralPrinciples/"
+        paths = [chapter + name + ".lean" for name in (
+            "030-AdministrativeDivisions", "031-SpecialAdministrativeRegions", "029-NationalDefense")]
+        pair = [conformance.module_name_for_path(Path(path)) for path in paths[:2]]
+        for indices, expected in [([0], pair), ([1], pair), ([0, 1], pair),
+                                  ([2], [conformance.module_name_for_path(Path(paths[2]))])]:
+            diff = "".join(paths[i] + "\0" for i in indices).encode()
+            with self.subTest(indices=indices), patch.object(subprocess, "check_output", return_value=diff):
+                changed = conformance.changed_modules("base")
+                self.assertEqual(changed, [conformance.module_name_for_path(Path(paths[i])) for i in indices])
+                self.assertEqual(sorted(conformance.audit_shared_enumerations(set(changed))), expected)
+
     def test_large_catalog_uses_flat_input_in_order(self):
         names = [f"CnLaw.Semantics.Law.M{i}" for i in range(1600)]
         argument = conformance.module_argument(names)
@@ -299,6 +326,7 @@ class SemanticsConformanceTransitionTests(unittest.TestCase):
             buf = io.StringIO()
             with (
                 patch.object(conformance, "scripts_lean_violations", return_value=[]),
+                self.demo_boundary(),
                 patch.object(conformance, "changed_modules", return_value=["CnLaw.Semantics.Demo"]),
                 patch.object(conformance.subprocess, "run", side_effect=fake_run),
                 patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": str(summary_file), "GITHUB_EVENT_NAME": ""}, clear=False),
@@ -348,6 +376,7 @@ class SemanticsConformanceTransitionTests(unittest.TestCase):
             buf = io.StringIO()
             with (
                 patch.object(conformance, "scripts_lean_violations", return_value=[]),
+                self.demo_boundary(),
                 patch.object(conformance, "changed_modules", return_value=["CnLaw.Semantics.Demo"]),
                 patch.object(conformance.subprocess, "run", side_effect=fake_run),
                 patch.dict("os.environ", {"GITHUB_EVENT_NAME": ""}, clear=False),
@@ -484,6 +513,7 @@ class SemanticsConformanceTransitionTests(unittest.TestCase):
 
         with (
             patch.object(conformance, "scripts_lean_violations", return_value=[]),
+            self.demo_boundary(),
             patch.object(conformance, "changed_modules", return_value=["CnLaw.Semantics.Demo"]),
             patch.object(conformance, "is_grandfathered_pr", return_value=(False, None)),
             patch.object(conformance, "new_gate_transition_for_base", return_value=(False, None)),

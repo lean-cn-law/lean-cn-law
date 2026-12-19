@@ -1,6 +1,6 @@
 # 法源—解释—模型关联操作规范 / Source–Reading–Model Authoring Reference
 
-> 本文件为 [`lean-cn-law-formalize/SKILL.md`](SKILL.md) 的按需细则附表，适用于新建或迁移 `CnLaw/Semantics/` 下的实质法律模型（覆盖法源—解释—模型绑定、版本效力与显式条号构造等语义架构门禁，以及 `NormVerify` 逐条原文—规则机器核验）。总体架构说明见 [语料版本与内核架构参考](../../../docs/corpus-and-kernel-internals.md#法源解释与模型关联)。
+> 本文件为 [`lean-cn-law-formalize/SKILL.md`](SKILL.md) 的按需细则附表，适用于新建或迁移 `CnLaw/Semantics/` 下的实质法律模型（覆盖法源—解释—模型绑定、版本效力与显式条号构造等语义架构门禁，以及按目的拆分的原文完整度与关系忠实度核验）。总体架构说明见 [语料版本与内核架构参考](../../../docs/corpus-and-kernel-internals.md#法源解释与模型关联)。
 
 ## A. 先区分对象，再选择模型所在层
 
@@ -33,12 +33,13 @@
 
 ## C. 每项法律模型要经解释层关联
 
-使用 `CnLaw.Kernel.LegalModel.Attributes`，以直接 `@[legal_model] def … : LegalModel α`（或 `LegalModel.mk`）把实际模型值与 `Interpretation.Reading LawSource.SourceText` 关联。不得只在注释写条号、单独登记无关期望值或使用已经移除的旧绑定包装/属性；实质类型和辅助判断应被直接关联所引用。
+独立声明使用 `CnLaw.Kernel.LegalModel.Attributes` 的直接绑定；`formalized_article` 已生成同等登记的，使用树上的法源和模型，不另写一份。直接绑定以 `@[legal_model] def … : LegalModel α`（或 `LegalModel.mk`）把实际模型值与 `Interpretation.Reading LawSource.SourceText` 关联。不得只在注释写条号、单独登记无关期望值或使用已经移除的旧绑定包装/属性；实质类型和辅助判断应被直接关联所引用。
 
 - `source` 是主法原文；`methods` 是实际采用的文义、体系、历史等方法；`conclusion` 写明从原文得到的具体读法；`scopeNote` 写明适用域及不能推出的判断。普通文义也需说明为何如此表达，不写空标签。
 - `supporting` 使用 `.relatedProvision`、`.companionNorm`、`.authoritativeInterpretation` 或 `.historicalText` 区分证据用途，并说明其版本与适用范围；出现一条配套法不等于其可在个案适用。
 - `assumptions` 明示建模约定（如有限类型表示、日期计数约定）；`externalFacts` 明示资格、实际日期、授权、抵触等需从外部核定的输入。不要把建模假设或外部事实写成法条明文。
 - `Reading` 是溯源说明，不是有权解释或法律审核结论。确有竞争读法时复用 `Interpretation.Candidate` 与 `InterpretiveAuthority` 表达依据、适用范围及采纳状态；没有真实证据不要制造法学争议。共同事实下不同已支持读法可以得出不同结果，未知优先规则不能自动选择。
+- 有权解释的引用由文书侧关联。审阅导出的 `quotation` 保留文书原句，`sourceExcerpt` 给出已核验片段及其 Unicode 字符区间（从零起、右端不含），与分词编号分开；同样的原文片段出现多次也不能混用。作者不手填字符位置。
 - 具体机关使用法源专题已绑定的 `OrgId`，机关类别使用 `OrgType`；`@[legal_model, legal_organization]` 的 `Organization.IdentityNames` 声明原文名称及有依据别称。专题枚举映射引用既有登记的机关名称时，直接用 `OrgRef` 或用 `@[legal_model, legal_organization_use]` 的 `OrganizationReferences` 显式投影，不另造机构键。确有同名不同机关时以 `IdentityDistinction` 另绑定具体区别法源供审核。共用后缀的原文名称可显式登记 `composedNames`，不把孤立动词当机关名称。主法源确实以机关为主体才设置 `sourceSubject := true` 请求独立主体名称对照。内核不列举具体法制的区划类型、具名机关或权限；行政区划与组织类别从宪法、组织法等专题复用，具体机关身份须查地域与时态档案，类别与实际存在及职权分离。解释授权显式传入适用的 `CompetencePolicy`。
 - 对事实判断复用 `Organization.FactStatus` 等既有类型，按协议保留未定；不存在证据不等于法律条件已经否定，也不等于该条件成立。需要外部裁量的开放概念不能仅凭数值最低线确定化。
 
@@ -58,7 +59,8 @@
 核验至少区分县级端点、低于县级、未知层级及错误主体。已关联法源不等于独立对照通过；不要写常量判断、空解释或重复期望代替实际计算。
 
 - **明列范围与 `EnumerationMapping`**：以直接 `LegalModel (List α)` 表达的明列范围，须在同一专题以 `@[legal_model]` 声明 `LegalModel.EnumerationMapping <该模型声明>`。原文词组可对应一项或多项类型化对象；非空、词组不重复、展开后与实际明列集合完全相同均由 Lean 证明，架构核验另检查词组出现在该版引句中（同法同版且已列入解释依据的子款也可提供词项）。缺映射、错模型/版别、漏项、重复或多项均不能通过；未知表达、开放兜底及同义词不靠虚构词项补齐。不同版本共用词组时可复用表，但各版本关联及覆盖证明独立。函数或复合规则中的明列项仍须明确建模成可核对的明列范围，不能借包装隐藏；自动检查直接 list 模型及非递归、无类型参数及索引的 `@[legal_model] inductive` 和有限构造子类别（含带载荷的和类型，不含纯记录）：每一构造子须在至少一个明确版别的明列映射中出现；带载荷的构造子须明确列出该条适用的实际参数值，不从一个样本推断所有参数合法。组合明列须映射完整值（例如职务与人数配对），门禁从实际组合值识别嵌套构造子，不另建相互独立的投影名单掩盖错误配对；纯范围外/技术状态构造子以 `@[legal_auxiliary "理由"]` 明确分类，不得同时作为原文明列值。各版允许为类型全集的不同子集。对于明列对照，专题可声明纯 `EnumerationProjection`，生成核验从模型关联自动发现并装配真实抽取，专题不直接操作 Norm 字段；不声称从任意程序推断全部法律列举。
-- **有限法律枚举角色与共享动作词汇**：有限法律枚举类型须显式选择 `@[legal_action]`（动作）或 `@[legal_non_action]`（主体、客体、条件等非动作），与 `@[legal_model]` 配合；不得以名称或中文关键字推断。动作类型复用 `CnLaw.Semantics.Shared.ActionVocabulary.Action`，或在本专题以完整法源与解释绑定唯一的 `LegalModel (本地动作类型 → List Shared.ActionVocabulary.Action)` 适配器；已映射的法定构造子不得返回空动作，且每个被适配明列的精确法源（含版本、条款和引句）须在适配器主法源或明确支持依据中出现。共享词汇可按需新增跨专题抽象动作，但不固定具体权限或全仓词义：本条的“决定批准”保留决定与批准两个成分，主体、对象、条件、法律效果和版本仍由本条解释约束。真实对照的词项表由专题绑定提供，不由脚本猜词。新增/修改 Semantics 中角色遗漏、共享适配器遗漏或已映射值为空均阻断；未修改旧文件仅建议迁移。角色分类和解释忠实性仍需人工审阅。
+- **有限法律枚举角色与共享动作词汇**：有限法律枚举类型须显式选择 `@[legal_action]`（动作）或 `@[legal_non_action]`（主体、客体、条件等非动作），与 `@[legal_model]` 配合；不得以名称或中文关键字推断。新条文在树的实际使用节点定义动作；只有明确引用同一含义的法源时才复用既有动作。旧格式中仍受动作枚举检查约束的 `LegalModel (本地动作类型 → List Shared.ActionVocabulary.Action)` 适配器仅用于保留兼容；已映射的法定构造子不得返回空动作，且每个被适配明列的精确法源（含版本、条款和引句）须在适配器主法源或明确支持依据中出现。不得把新动作加进旧共享词汇，也不能从同一词形推定全仓词义：本条的“决定批准”保留决定与批准两个成分，主体、对象、条件、法律效果和版本仍由本条解释约束。真实对照的词项表由专题绑定提供，不由脚本猜词。新增/修改 Semantics 中角色遗漏、共享适配器遗漏或已映射值为空均阻断；未修改旧文件仅建议迁移。角色分类和解释忠实性仍需人工审阅。
+- **竞争解释的反例**：在候选节点上只绑定一次取证方式。用 `node_competition% 节点 using` 提交反例，证书的适用条件和答案来自同一节点已绑定的判断，不再在证明里重写候选数组。可用内核已有的身份事实或按版归类接口；选用自定义取证时，另核其适用条件和答案与实际判断一致。同一事实和时点必须有两个已知且不同的答案，缺证不当成否定。
 - **有限必要的回归与定理依赖**：`@[legal_model]` 仅标记有法源—解释绑定的实质规则、法律对象及其语义映射。反例、合成数据、测试专用解码不是法律规则：纯模型回归用匿名 `example`（测试样本就地用 `let`），不标法律属性。`legal_auxiliary` 仅用于确有复用或模型计算意义的非法律判断辅助定义。只有需注入真实 Norm 的 `EnumerationProjection` 描述用专用 `@[norm_projection]` 并指向同专题确切完整模型，由生成器发现；测试描述内的引用不能替代实质模型的法源与解释绑定。通用缺映射、漏项、等价换序、组合属性错配、缺证等测试在通用工具复用；只有存在独特的法定条件、版本差异或误读风险才增加专题反例，不机械要求每文件重复所有负控，不虚构原文词形凑回归。定理是模型性质的证明，不等于法学解释已经获得确认。公开或私有手写定理的命题须直接依赖已经关联法源与解释的实质模型；纯数学辅助定理可用 `@[legal_auxiliary "具体理由"]` 分类。不要只在证明过程引用无关模型来制造追溯，不得用定理夹带新的无绑定法律判断；新增实质判断先声明 `LegalModel` 再证明。全量公理审计继续执行。
 
 ### C.1 版本、效力规范和条文变迁
@@ -66,7 +68,7 @@
 - 普通实质模型通过各自法源引用已核对的版别；一部法律可用专题 `Editions.lean` 作为公共入口，跨法典化专题可以汇集多个法律的版别，但不得合并法律身份。已有统一版别家族时使用内核 `family.source .edition article paragraph quotation`；直接构造定位时使用 `Provision.fromFamily`。不重复编写法律 ID 或版别键。未登记家族的明确版别引用才使用 `SourceText.inEdition`。不得将未确认的旧版默认为最新版，也不得把公布日当施行日。
 - 统一使用 `Kernel.TemporalValidity`、`Edition` 和 `CorpusPosition.resolveAt`；普通条款继承所属版别的效力，不为每个文件新建施行常量或选择器。具体明示施行、分批施行、废止、部分废止等规范通过 `@[legal_model, legal_validity_event]` 和 `LegalModel.validity reading <生成的登记对象> rfl` 关联。本接口从登记对象取实际效力值，不再接受作者另写一份日期判断。已登记且为单纯效力的法条使用其他模型类型、错版、缺属性、手写相同效力值但绕过登记入口均是增量门禁错误。尚未核对历史版别或新法源需显式登记/待核验；不要为没有效力内容的普通条文机械补标签。门禁也从固定语料反向发现完整自指施行句且校验版别元数据；不凭作者引文或 Norm 单独判断。日期或作用域冲突、历史留存原施行日、复杂未支持表达应提示待核，不强行套用简单整法施行。
 - 同一规范文件只声明一次版别类型及 `@[legal_edition_family]` 的 `Edition.Family`。简短的法律、法规、决定等可在同一 Semantics 文件开头登记；跨多个专题时提取为共享 `Editions.lean` 或其他唯一所有者。专题由实际规则绑定派生 `Edition.Selection`，不另写版别名单。历史背景、辅助法源、仅登记的版本不算已建模；`expectedAtEdition?` 的外层 `none` 是无唯一绑定，不同于 `some none` 的模型值。不独立重复定义同法版本类型、键或文本效力窗口。版本类型经该 Family 自动关联，不再同时标为辅助；内核已提供 `Family.pinnedText`、`Family.textAt`、`Family.identityAt` 和 `Edition.select`；家族仅登记精确版别的正文证据，不再重复编写查询、`ScopedEdition` 或通用回归。窗口缺证返回 `incompleteEvidence`，不等于未生效。各模型直接引用家族版别，缺失历史登记不得猜最新版。普通期限、合同生效和个案过渡适用不归版别身份；未分类旧选择器仅提示，新增/修改已确定的结构错误阻断。
-- 同一法律问题多版共用计算时，使用 `@[legal_versioned_model] def 模型名 := LegalModel.Versioned.fromEditions 家族 公共函数 [.at .版别 条号 款 原文 解释函数 参数, ...]`；参数可为结构、枚举或函数输入，公共函数内部允许多层分支，不为各版重写算法。各案例由 Lean 属性自动形成 `LegalModel` 投影并被 NormVerify 发现，不另外手写每版绑定。经核对同文、同解释及同参数的多个版别使用 `.retained [.旧版, .保留版] 条号 款 原文 解释函数 参数`，仍逐版生成并核引，不将尚无证据的后续版自动视为保留。删除或改写条文只证明明示依据变化；机关撤销、特定职权转移和其他职权承继必须分别有法源与解释，不由后版沉默推定。附加 `(lineage := [已登记的 ReviewedProvisionChange, ...])` 就近关联条文级继承；前后各自为多端点，允许跨法律、已废止版本、移动、拆分、合并和由精确端点连通的多跳沿革。单组主法源若变更条款定位，须有登记的沿革链支撑。沿革必须触及本模型的具体法源并来自已核对登记，缺失记录不等于无继承，也不决定个案适用。只关联同一法律问题的实际规则，不把沿革来源或其他规则当作可调用版本。新增/修改文件的实质模型若以已登记版别类型或可确定的多版 `Edition.Selection` 为输入，必须依赖同版别家族的统一版本化登记，且模型值依赖图实际调用统一规则选择接口（仅引用版别范围或固定案例不足）；单版有限输入、只返回版别的日期查询、历史辅助引文不因此成为跨版规则。不从未知动态范围、定义名称或相同条号猜测规则同一性。
+- 未迁移的独立版本化模型在多版共用计算时，使用 `@[legal_versioned_model] def 模型名 := LegalModel.Versioned.fromEditions 家族 公共函数 [.at .版别 条号 款 原文 解释函数 参数, ...]`；参数可为结构、枚举或函数输入，公共函数内部允许多层分支，不为各版重写算法。各案例由 Lean 属性自动形成 `LegalModel` 投影并被 NormVerify 发现，不另外手写每版绑定。经核对同文、同解释及同参数的多个版别使用 `.retained [.旧版, .保留版] 条号 款 原文 解释函数 参数`，仍逐版生成并核引，不将尚无语料证据的后续版视为已经核实保留。树上入口由 `retained_from` 和实际改动节点统一派生语料中可核的各版，不为沿用的句子逐版手写。删除或改写条文只证明明示依据变化；机关撤销、特定职权转移和其他职权承继必须分别有法源与解释，不由后版沉默推定。附加 `(lineage := [已登记的 ReviewedProvisionChange, ...])` 就近关联条文级继承；前后各自为多端点，允许跨法律、已废止版本、移动、拆分、合并和由精确端点连通的多跳沿革。单组主法源若变更条款定位，须有登记的沿革链支撑。沿革必须触及本模型的具体法源并来自已核对登记，缺失记录不等于无继承，也不决定个案适用。只关联同一法律问题的实际规则，不把沿革来源或其他规则当作可调用版本。新增/修改文件的实质模型若以已登记版别类型或可确定的多版 `Edition.Selection` 为输入，必须依赖同版别家族的统一版本化登记，且模型值依赖图实际调用统一规则选择接口（仅引用版别范围或固定案例不足）；单版有限输入、只返回版别的日期查询、历史辅助引文不因此成为跨版规则。不从未知动态范围、定义名称或相同条号猜测规则同一性。
 - 公共 `Editions` 只维护整法版别、名称和统一效力证据；专题选版从具体模型绑定派生。具体条文增删、拆分、解释及变迁模型放在对应专题，不集中修改 `Editions`。生成的 `EditionHistory` 复用已有事件登记并提供 `reviewedChangesFrom` / `reviewedChangesTo` 精确位置查询。`Family` 关联各版的名称及明确版本键；名称相同不能推出版本相同，缺键或未核对别名保持待定。
 - 具体过渡适用、起算事件、个案事实仍在本专题结合法源解释，不等同于文本效力。`Edition.Change.before/after` 是条文级多对多关系，各项为精确版别及结构位置；一次事件可包含多组变化。不能把条号相同当作继承，也不能将跨法供源当作废止。变迁关系须独立核对；尚未登记与明确添加/删除（空列表）区别保存。使用 `@[legal_model, legal_provision_change]`、`LegalModel.provisionChange` 和由 `edition_events.json` 生成的确切变化组。选择主要端点索引，其余前后原文自动关联；不重复维护变化列表，不把沿革登记视为内容或效果等价。当前支持全文与款的原文绑定，较深路径待核。
 - `DatedReference` 的旧 Kernel 导入已标记 deprecated；新增/修改文件不得直接导入弃用模块或调用弃用声明，未修改旧文件仅给出迁移诊断。
@@ -103,17 +105,16 @@
 
 每个适用方面至少安排真实原始输入、等价表示（适用时）、真实差异或明确标注的合成反例、证据不足，区别哪些字段已经覆盖、哪些仍待审核。比较结果 `some true` 仅表示此比较范围通过，`some false` 仅表示可比较输入下有差异，`none` 表示无法比较或证据不足；不能据此自动定性法律漏洞或宣布解释获采纳。
 
-实际审核用例遵循现有生成流程：在现有专题声明纯映射或核验描述；通用比较在 `CnLawNormVerify/`，生成入口注入真实快照。历史 `scripts/norm_verify_witnesses.lean` 只允许保全回归的删除式迁出，禁止新增或改写该文件来接入新核验。普通作者不维护集中法源配对表；现有生成注册仍负责审核快照及专题导入范围，不能把自动发现误称为已经覆盖整个仓库。审核侧基线不得删改以使退化静默通过。生成叶置于既有 `CnLaw/Generated/<专题>/NormVerify.lean`，由统一入口汇集；不得手改生成文件。尚无独立对照或证据不足的模型应报告待审核；独立审阅者必须明确处理差异和缺证，不能删除回归换取通过。新增/修改文件已有精确版别、审核快照和显式类型化枚举或主体投影时，由 `--required-base` 重跑确定性对照，失败阻塞 CI；其他历史见证、未覆盖方面及解释待定仍作 advisory。架构、确定性对照与法律解释审阅分开。完整分句须保留每个实际元素，开放标记由专题解释为独立值，不可丢弃未知分句或把整条引文计为完整建模。使用 `python scripts/build_norm_verify.py --report --coverage-base <base>` 逐条核对实际抽取记录的枚举投影、仅主体、仅引文、无已发现证据、未读或空抽取；它不证明原文完整。主法源的其他款项或记录必须显式记账，辅引法源不自动算作主条完整建模。已生成的确定性投影基线按精确法源、类型和对照方面检查，重命名允许保留同一覆盖；删除或退化不得静默通过。
+实际审核用例遵循现有生成流程：在现有专题声明纯映射或核验描述；通用比较在 `CnLawNormVerify/`，生成入口注入真实快照。历史 `scripts/norm_verify_witnesses.lean` 只允许保全回归的删除式迁出，禁止新增或改写该文件来接入新核验。普通作者不维护集中法源配对表；现有生成注册仍负责审核快照及专题导入范围，不能把自动发现误称为已经覆盖整个仓库。审核侧基线不得删改以使退化静默通过。生成叶置于既有 `CnLaw/Generated/<专题>/NormVerify.lean`，由统一入口汇集；不得手改生成文件。尚无独立对照或证据不足的模型应报告待审核；独立审阅者必须明确处理差异和缺证，不能删除回归换取通过。旧 `--required-base` 和 `--require-complete-base` 不再用于必需 CI；保留它们只为重现历史报告。已经存在的证据保留，不把没有使用旧门禁理解成对新模型无须核对。架构、确定性对照与法律解释审阅分开。完整分句须保留每个实际元素，开放标记由专题解释为独立值，不可丢弃未知分句或把整条引文计为完整建模。使用 `python scripts/build_norm_verify.py --report --coverage-base <base>` 逐条核对实际抽取记录的枚举投影、仅主体、仅引文、无已发现证据、未读或空抽取；它不证明原文完整。主法源的其他款项或记录必须显式记账，辅引法源不自动算作主条完整建模。已生成的确定性投影基线按精确法源、类型和对照方面检查，重命名允许保留同一覆盖；删除或退化不得静默通过。
 
 版本化模型的可选公开别名用 `namedProjections := [(.amended2018,"modelName")]` 按实际版别指定，不再填写空名称占位。多个案例确属同一法律、精确同文且类型化模型值定义等价时，对一个术语映射使用 `@[legal_versioned_mapping versionedModel]`；需要机关复用时将该属性加在相应的 `OrganizationReferences` 上。内核自动派生各匹配版别的映射。不同原文或模型值必须保留独立模板，门禁检查所有版本案例映射是否齐全。不要手写逐案 `rebind` 或用 `case0` 等索引选择法律版本。单一法律关系的投影不重复填 `paragraphRelations := [.相同关系]`，默认由 `relation` 派生；同款多个实际记录则仍完整显式登记关系列表，避免遗漏。同一版本化模型中位置、原文、参数及解释完全等价的案例必须共用 `.retained [版别...]`；架构核验读取已编译案例，对确定重复报错，对同文同参数但解释不同仅提示复核。相关条文确属同一版别时可使用 `source.atPosition` 派生其位置及引文，不重复填版别；直接固定正文和修正案重建证据仍独立核验。静态词项枚举映射写 `{ entries := [...] }` 即可：内核尝试证明词项非空、词项与值不重复、映射值与模型全集一致；任何条件失败仍是 Lean 编译错误。复杂证明可显式补充，不使用放宽预算或假设替代。若已按真实原文完成建模但 Norm 缺少结构化字段，本条不计完整 Norm–Semantics 覆盖，保留模型并报告 Norm 抽取缺陷候选；精确措辞不一致只提示人工确认等价改写，不自动定性为抽取错误。缺证不新增阻塞；已确认覆盖退化和确证建模遗漏仍须处理。
 
-### E.1 如何通过 NormVerify 的整条核验
+### E.1 原文完整度、关系忠实度、人工意见三条线
 
-1. **先读全条与实际抽取**：确定正式版别、精确条款项及完整正文；逐款、逐实际记录列出主体、行为、对象、条件、例外、范围、数量与法律效果。不要从一个标题、引文或已有定理推断整条已完成。
-2. **写可核验的法律模型**：动作优先直接使用 `Shared.ActionVocabulary.Action`；专题复合动作须绑定其解释并映射共享概念。机关引用已有法定组织模型；若词义映射包含已登记机关类别，用 `@[legal_organization_use]` 的 `OrganizationReferences` 把对应类型值关联其定义（例如“社会团体”复用既有类别，而非创造同名类别）；列举及实际对象组合用 `LegalModel.EnumerationMapping` 绑定真实模型值，条件和效果也明确表达。例如“主席、副主席”分别映射，人数不能只用两个词项代替配对；“等”须依原文和解释保留开放范围而非默认授权。
-3. **逐实际记录声明对照**：在专题加 `@[norm_projection]` 并用类型化解码核对实际主体、事项及前提。若一款拆成多个抽取记录，允许在同一精确款内就近绑定实际记录的原文片段，分别核验；同版、同款且唯一定位的节录映射自动合入整款覆盖，不必重复声明同一词义；重复节录位置仍待核；编号列举的统领句只含共同主体和法律行为类别时，可以用 `introductionSuffix` 核验各实际子项的主体与类别，仍须逐项单独核验事项及条件；印刷项号仅作定位。原文有合法语序变化时比较类型化集合而非顺序。只在已核印刷分隔符遗漏时使用 `recordSeparators`，绝不补实质文字；地域和时间限定使用 `territorialScope`、`proceduralTiming` 复核，数额或期间表达使用 `quantityConstraint` 并映射类型化数值与单位（例如“五年”对应五个自然年）；不能为迎合抽取错字段把数量假装成时间。
-4. **读取核验结果，不猜通过**：先生成并独立构建，再运行下面的增量命令。整条结论由独立固定全文、实际可读 Norm 和编译后的词义映射共同计算；只有实际通过的类型化投影所支持的映射才计入完整。长词优先解析包含的短词，独立重复位置尚未定位时仍待核；标点和连接词不是任意豁免，“或、但、除外、等”的逻辑必须实际保留。看具体未映射位置和未核记录，补模型或说明证据缺失，不通过扩大引文、空映射、屏蔽记录来抬高覆盖率。
-5. **处理门禁与审核**：已有实际类型化对照失配、已登记映射或完整覆盖退化、唯一定位的原文实质文字没有语义映射（包括分句内部的明确遗漏），均阻塞 CI。同条 Norm 有缺陷不能掩盖模型缺口；原文已完整映射但抽取缺项、无法确定位置或解释未决，产生独立复核发现，不计完整；未改历史存量不一刀切。最终分别汇报条文模型、实际记录对照、整条完整结论及历史正文见证。普通 PR 不为全仓统计重编译；全国覆盖快照由可信的机器运行定期刷新，作者不维护覆盖 JSON。
+1. **完整度以同版原文为准。** 逐定位条、款、项、句的原文选区。检查漏字、重复、错边界、串版和明示法律关系的遗漏。词项拼合只是文字层证据，不能据此证明全部法律关系已覆盖。局部定位歧义不能遮蔽另一处确定缺口。覆盖分母不从 Norm 摘录、模型数量或预览卡数取得。
+2. **忠实度有独立预期。** 逐个核主体、动作、条件、排除、范围、时间和数量，不用被测代码生成答案。只有精确版次、唯一引文和有据的字段解码都可用时，NormVerify 才对照条件或排除关系。有差异只说明该关系的实际输入和模型表达不同。缺字段、重复定位、错版和不支持的解码保持待核。外部句法工具的差异只提示核对。
+3. **人工意见有自己的对象。** 同版同选区也可能对应不同问题。一份意见不自动扩展到其他候选、整条或新版。正式读法和争点出自 Semantics，不从变异副本、解析提示或手写生成 JSON 出题。
+4. **结构性护栏照常生效。** Lean 构建、真实法源、定理公理、明确定位、已声明契约和生成同步仍由各自入口检查。旧 Norm 完整度不是阻塞项。待核不等于通过，不删除历史结论或回归来换取平滑迁移。
 
 ## F. 存量迁移及提交验收
 
@@ -131,13 +132,14 @@ python scripts/check_semantics_conformance.py --base "<base-ref>"
 python scripts/build_norm_verify.py
 lake build CnLaw.Generated.NormVerify CnLawNormVerify
 
-# 2b. NormVerify 只读校验（所有新增/修改的语义模型在变更进入本地 HEAD 后均须执行；未改生成输入时无需先跑 2a）
+# 2b. 修改了既有生成输入时检查产物；无需把历史整条报告当门禁
 python scripts/build_norm_verify.py --check
-python scripts/build_norm_verify.py --required-base "<base-ref>"
-python scripts/build_norm_verify.py --require-complete-base "<base-ref>"
-python scripts/norm_verify_advisory.py        # 默认抽样；全量运行加 --all，查列表加 --list
 
-# 2c. 可选报告导出（会写入指定 JSON 文件，仅需逐条覆盖率明细时按需执行）
+# 2c. 专项关系对照（第74条，关注条件极性；不计算整条覆盖）
+lake build CnLawNormVerify.Comparison CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyProtection CnLawNational.N.Constitution.S001.Part002
+lake env lean tools/norm-relation-advisory/Article74.lean
+
+# 2d. 复现历史抽取覆盖报告（可选；不是形式化完整度）
 python scripts/build_norm_verify.py --report --coverage-base "<base-ref>" --conclusions-output /tmp/normverify-article-conclusions.json
 
 # 3. 自动化边界/算子变异测试（零工作区污染，详见 docs/semantic-mutation-testing.md）
@@ -145,3 +147,31 @@ python scripts/semantic_mutation_check.py --file <path/to/Module.lean> --check-d
 ```
 
 `python scripts/build_norm_verify.py --report` 仅用于扫描尚未纳入已审核专题的普通 Semantics 声明作建议性诊断，不生成文件，也不替代独立核验或语义覆盖统计。对关键分支，先从法源和人类给出的场景独立写出期望值，再核对模型输出及下游结果；若自动变异测试出现未被捕获的变异（`SURVIVED`）或超出自动算子范围的前提/例外缺失，补上独立约束或对照例并保留原规则（在隔离副本验证负控后恢复，严禁提交临时变异）。交付时清晰区分“法源/解释结构关联”“经过独立真实语义对照”“历史正文见证”“合成控制”“缺法源/版本/结构字段”“待法学审核”，报告跑过的构建和测试、未审核范围与对应声明，不用绿色普通 CI 代替独立目标证据。
+
+## G. 专题 PR 路径与生成文件
+
+严格遵守专题 PR 隔离边界，避免多人并行合并冲突：
+
+- **语义模块路径**：`CnLaw/Semantics/<Dept>/<Topic>/<Module>.lean`
+  - 可用 `<Dept>` 目录：`Constitution`（宪法本典）、`Constitutional`、`CivilCommercial`、`Administrative`、`Economic`、`Social`、`Ecology`、`Criminal`、`Procedural`、`Shared`（或全网扫描证明置于 `CnLaw/Findings/...`）。
+- **全国法律专题的双语分片映射**（需要登记专题时成对提供，头部注明精确模块与命名空间，如 `模块 CnLaw.Semantics.<Dept>.<Topic>.<Module>，命名空间 <ActualNamespace>`。提交后用 `python scripts/theorem_map_build.py --check-topic --base "<base-ref>"` 核查绑定）：
+  - 中文：`docs/mapping/<dept>/<topic>.md`
+  - 英文：`docs/en/mapping/<dept>/<topic>.md`
+  - `<dept>` 对应目录：`constitutional`、`civil-commercial`、`administrative`、`economic`、`social`、`ecology`、`criminal`、`procedural`、`cross-department`。
+- **全国法律专题登记**：按[贡献指南](../../../CONTRIBUTING.md)与 [`docs/decisions.md`](../../../docs/decisions.md) 确立的实质建模准入红线（拒绝仅照搬单句固定罚款的浅层占位模型），将明确法源、条款与实质公开定理登记在 `data/semantic_coverage/<topic>.json`，执行 `python scripts/semantic_coverage.py` 并区分本次新建与补录。
+- **宪法本典**：查 `CnLaw/Semantics/Constitution/` 下的条文及文件末尾的回归、`Tests/Constitution/` 下的跨条测试和验证登记，不因 `semantic_coverage.py` 显示未登记就重复形式化或补一个全国专题分片。
+- **独立专题笔记（按需）**：`docs/topics/<dept>/<topic>.md` 与 `docs/en/topics/<dept>/<topic>.md`。
+- **判例校准与回放位置**：历史 `scripts/judgments/*.lean` 仅作存量回归保留（只允许删除式迁出，CI 增量门禁拒绝新增或改写 `scripts/**/*.lean`，见 [`scripts/README.md`](../../../scripts/README.md)）；新的指导性案例校准或回放证明应直接放在所属 `CnLaw/Semantics/`、`CnLaw/Examples/` 或 `CnLawNormVerify/` 模块中。
+- **严禁在专题 PR 中手改以下全局自动生成热点与归档**（与 `.github/workflows/sync-status.yml` 和 `contributors.yml` 保持一致）：
+  - `CnLaw.lean`、`CnLaw/AxiomAudit.lean`
+  - `results/unified_defects_ledger.json`、`site/assets/defects_ledger.json`、`site/assets/contributors.json`
+  - `docs/{,en/}legal-mapping.md`、`docs/{,en/}STATUS.md`
+  - `README.md`、`README_EN.md` 自动同步区
+  - `site/{,en/}index.html`、`site/{,en/}docs/dashboard.html`、`site/{,en/}defects/index.html`、`site/{,en/}research/phase-3.html`
+  - 已冻结的一、二期研究与公众报告归档 HTML，以及无关的 `site/public/` 图文报告。
+
+## 作者预检参数
+
+从仓库根目录运行 `python scripts/author_preflight.py` 检查改动的 Lean 模块及测试。对已登记的逐条回归，预检先构建生产模块，再提取并执行原文件末尾的测试块；普通查询和构建不会执行它。可在命令末尾指定某个仓库相对路径，只检查该文件。独立快照没有目标分支时可用 `--base HEAD <路径>` 做定向检查；不是提交前的真实目标基线。新导出术语、既有术语改名或新增竞争解释时加 `--terminology --base <目标提交>`。如基线已有术语，用 `--base-index <terminology-index.json>` 提供该精确提交的干净全量索引；草稿基线没有可用产物时，记为未运行，不用主分支的其他提交或空索引替代。完整本地核验可选 `--full`；若该草稿明确使用远端 CI，先做定向预检，等同一提交的远端结果，不把未运行计为通过。脚本会打印未运行的检查；本地通过不等于远端 CI 通过。
+
+「术语引用与依赖检查」和「语义完整性检查」分开。修改的语义文件包含 `use_term` 时，作者预检会在编译前检查索引与导入：可用 `--base-index`，或用 `--term-import-index <全量索引> --term-index-commit <索引提交>` 分别指定引用索引。缺少索引、引用不唯一或出现导入环都须先修；已有间接导入不重复补。 预检默认只报缺项；加 `--fix-term-imports` 才在编译前把缺失的普通 Lean 导入写回原文件头。它先用 Lean 核对所有改后的文件头，有环或索引不合格时不写。通过只说明引用和依赖可核验，不代表模型覆盖完整。后文有权解释的索引关联不是 Lean 反向导入。

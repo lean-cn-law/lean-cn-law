@@ -18,6 +18,22 @@ structure Provision where
   paragraph : String
   deriving DecidableEq, Repr
 
+/-- AI: Candidate and review keys use the registered law, edition and exact position.
+A pending law never receives a registered key, even if it uses the same spelling. -/
+def Provision.registeredKey? (p : Provision) : Option String := do
+  let .registered law := p.law | none
+  return s!"{law}:{p.edition}:{p.article.key}:{p.paragraph}"
+
+/-- AI: A caller with a registered source need not copy its serialized key. -/
+def Provision.registeredKey (p : Provision) (registered : p.registeredKey?.isSome = true := by decide) :
+    String :=
+  p.registeredKey?.get registered
+
+/-- AI: Cite either numbering state without upgrading a pending local key.
+This is a display/reference locator; identity checks still compare the typed provision. -/
+def Provision.referenceKey (p : Provision) : String :=
+  p.registeredKey?.getD (s!"{repr p.law}:{p.edition}:{p.article.key}:{p.paragraph}")
+
 /-- 先于法律模型声明的法源对象。此对象只定位原文，不要求已有抽取 Norm。 -/
 structure SourceText where
   provision : Provision
@@ -28,6 +44,39 @@ structure SourceText where
 def SourceText.inEdition (edition : CnLaw.Edition.Reference) (article : ArticleId)
     (paragraph : String) (quotation : String) : SourceText :=
   ⟨⟨.registered edition.instrument, edition.key, article, paragraph⟩, quotation⟩
+
+/-- AI: Sentence addresses derived from archived, complete editions. A source
+index binds edition, article, wording, and printed address as data rather than
+letting an arbitrary locator invent an address from the query input. -/
+structure PrintedSentenceIndex where
+  instrument : String
+  rows : List (ArticleId × List (String × List (List String × String)))
+
+def PrintedSentenceIndex.find? (index : PrintedSentenceIndex) (edition : Edition.Reference)
+    (article : ArticleId) (quotation : String) : Option SourceText := do
+  if edition.instrument != index.instrument || edition.key.isEmpty || quotation.isEmpty then none else
+    let [(_, sentences)] := index.rows.filter (fun row => row.1 == article) | none
+    let locations := sentences.flatMap fun (text, places) =>
+      if text == quotation then
+        places.filterMap fun (editions, paragraph) =>
+          if editions.contains edition.key then some paragraph else none
+      else []
+    match locations with
+    | [paragraph] => if paragraph.isEmpty then none else
+        some (SourceText.inEdition edition article paragraph quotation)
+    | _ => none
+
+/-- AI: A pending catalog cannot construct a registered law identity. -/
+structure PendingEditionCatalog (key : String) where
+  title : String
+  rows : List (CnLaw.Edition.CatalogRow key)
+  uniqueVersions : (rows.map (·.key)).Nodup
+  windows : List (CnLaw.Edition.WindowEvidence (CnLaw.Edition.Key key))
+
+def PendingEditionCatalog.source {key : String} (table : PendingEditionCatalog key)
+    (version : CnLaw.Edition.Key key) (article : ArticleId) (paragraph quotation : String)
+    (_member : table.rows.any (fun row => row.key == version) = true := by decide) : SourceText :=
+  ⟨⟨.pending key table.title, version.value, article, paragraph⟩, quotation⟩
 
 /-- 同一法源版别中的另一条、款或项。只复用法律及版别身份，不证明
 新的位置、引文或解释正确；由独立法源核验检查这些字段。 -/

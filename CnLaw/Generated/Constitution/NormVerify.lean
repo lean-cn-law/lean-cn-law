@@ -30,9 +30,21 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Sta
 import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel
 import CnLawNormVerify.Adapter
-import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
+import CnLawNormVerify.ConstitutionStateNature
+import CnLawNormVerify.ConstitutionSovereignty
+import CnLawNormVerify.ConstitutionOrganization
+import CnLawNormVerify.ConstitutionEthnicRelations
+import CnLawNormVerify.ConstitutionCollective
+import CnLawNormVerify.ConstitutionResources
+import CnLawNormVerify.ConstitutionLand
+import CnLawNormVerify.ConstitutionRuleOfLaw
+import CnLawNormVerify.ConstitutionEconomy
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
 import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
 import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization
 import CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers
@@ -53,9 +65,15 @@ import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.StandingCommit
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFunctions
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«009-NaturalResources»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«010-Land»
 import CnLaw.Semantics.Constitution.Editions
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.HistoricalOrganization
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«007-StateOwnershipEconomy»
 import CnLawNational.N.Constitution.S001
 import CnLawNational.S.Constitution.S001
 
@@ -66,51 +84,345 @@ def NormSemanticsPilot.constitution : CnLawNormVerify.Snapshot :=
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.constitution CnLawNational.S.Constitution.S001.statute "2018-03-11"
 #guard CnLawNational.S.Constitution.S001.sha256 == "0808e92a746bfe0dd73db6df0ad9bb691cd2fd31aea01d2a0c9f974dfda70edf"
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",0,0,"10","社会主义的建设事业必须依靠工人、农民和知识分子，团结一切可以团结的力量。在长期的革命、建设、改革过程中，已经结成由中国共产党领导的，有各民主党派和各人民团体参加的，包括全体社会主义劳动者、社会主义事业的建设者、拥护社会主义的爱国者、拥护祖国统一和致力于中华民族伟大复兴的爱国者的广泛的爱国统一战线，这个统一战线将继续巩固和发展。中国人民政治协商会议是有广泛代表性的统一战线组织，过去发挥了重要的历史作用，今后在国家政治生活、社会生活和对外友好活动中，在进行社会主义现代化建设、维护国家的统一和团结的斗争中，将进一步发挥它的重要作用。中国共产党领导的多党合作和政治协商制度将长期存在和发展。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"],"spans":[[164,174]],"unmappedClauses":[{"start":0,"end":35,"text":"社会主义的建设事业必须依靠工人、农民和知识分子，团结一切可以团结的力量","mapped":0,"total":33,"ambiguous":false},{"start":36,"end":163,"text":"在长期的革命、建设、改革过程中，已经结成由中国共产党领导的，有各民主党派和各人民团体参加的，包括全体社会主义劳动者、社会主义事业的建设者、拥护社会主义的爱国者、拥护祖国统一和致力于中华民族伟大复兴的爱国者的广泛的爱国统一战线，这个统一战线将继续巩固和发展","mapped":0,"total":118,"ambiguous":false},{"start":266,"end":293,"text":"中国共产党领导的多党合作和政治协商制度将长期存在和发展","mapped":0,"total":27,"ambiguous":false}]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",1,0,"1","中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»"],"spans":[[0,38]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",0,0,"6","中华人民共和国成立以后，我国社会逐步实现了由新民主主义到社会主义的过渡。生产资料私有制的社会主义改造已经完成，人剥削人的制度已经消灭，社会主义制度已经确立。工人阶级领导的、以工农联盟为基础的人民民主专政，实质上即无产阶级专政，得到巩固和发展。中国人民和中国人民解放军战胜了帝国主义、霸权主义的侵略、破坏和武装挑衅，维护了国家的独立和安全，增强了国防。经济建设取得了重大的成就，独立的、比较完整的社会主义工业体系已经基本形成，农业生产显著提高。教育、科学、文化等事业有了很大的发展，社会主义思想教育取得了明显的成效。广大人民的生活有了较大的改善。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"],"spans":[[126,133]],"unmappedClauses":[{"start":0,"end":35,"text":"中华人民共和国成立以后，我国社会逐步实现了由新民主主义到社会主义的过渡","mapped":0,"total":34,"ambiguous":false},{"start":36,"end":77,"text":"生产资料私有制的社会主义改造已经完成，人剥削人的制度已经消灭，社会主义制度已经确立","mapped":0,"total":39,"ambiguous":false},{"start":78,"end":120,"text":"工人阶级领导的、以工农联盟为基础的人民民主专政，实质上即无产阶级专政，得到巩固和发展","mapped":0,"total":39,"ambiguous":false},{"start":175,"end":220,"text":"经济建设取得了重大的成就，独立的、比较完整的社会主义工业体系已经基本形成，农业生产显著提高","mapped":0,"total":42,"ambiguous":false},{"start":221,"end":256,"text":"教育、科学、文化等事业有了很大的发展，社会主义思想教育取得了明显的成效","mapped":0,"total":32,"ambiguous":false},{"start":257,"end":271,"text":"广大人民的生活有了较大的改善","mapped":0,"total":14,"ambiguous":false}]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",1,0,"2","中国共产党领导是中国特色社会主义最本质的特征。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»"],"spans":[[0,22]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",1,0,"1","中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"],"spans":[[0,38]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",1,0,"2","社会主义制度是中华人民共和国的根本制度。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»"],"spans":[[0,19]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",1,0,"2","中国共产党领导是中国特色社会主义最本质的特征。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"],"spans":[[0,22]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",1,0,"2","社会主义制度是中华人民共和国的根本制度。中国共产党领导是中国特色社会主义最本质的特征。禁止任何组织或者个人破坏社会主义制度。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»"],"spans":[[0,19],[20,42],[43,61]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",1,0,"2","社会主义制度是中华人民共和国的根本制度。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"],"spans":[[0,19]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",1,0,"2","禁止任何组织或者个人破坏社会主义制度。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»"],"spans":[[0,18]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",1,0,"2","社会主义制度是中华人民共和国的根本制度。中国共产党领导是中国特色社会主义最本质的特征。禁止任何组织或者个人破坏社会主义制度。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"],"spans":[[0,19],[20,42],[43,61]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",2,0,"1","中华人民共和国的一切权力属于人民。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»"],"spans":[[0,16]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",1,0,"2","禁止任何组织或者个人破坏社会主义制度。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"],"spans":[[0,18]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",2,0,"2","人民行使国家权力的机关是全国人民代表大会和地方各级人民代表大会。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»"],"spans":[[0,31]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",2,0,"1","中华人民共和国的一切权力属于人民。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"],"spans":[[0,16]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",2,0,"3","人民依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»"],"spans":[[0,42]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",2,0,"2","人民行使国家权力的机关是全国人民代表大会和地方各级人民代表大会。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"],"spans":[[0,31]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",3,0,"1","中华人民共和国的国家机构实行民主集中制的原则。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»"],"spans":[[0,22]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",2,0,"3","人民依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"],"spans":[[0,42]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",3,0,"2","全国人民代表大会和地方各级人民代表大会都由民主选举产生，对人民负责，受人民监督。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»"],"spans":[[0,39]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",3,0,"1","中华人民共和国的国家机构实行民主集中制的原则。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"],"spans":[[0,22]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",3,0,"3","国家行政机关、监察机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»"],"spans":[[0,6],[7,11],[12,16],[17,41]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",3,0,"2","全国人民代表大会和地方各级人民代表大会都由民主选举产生，对人民负责，受人民监督。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"],"spans":[[0,39]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",3,0,"4","中央和地方的国家机构职权的划分，遵循在中央的统一领导下，充分发挥地方的主动性、积极性的原则。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»"],"spans":[[0,45]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",3,0,"3","国家行政机关、监察机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"],"spans":[[0,6],[7,11],[12,16],[17,41]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",4,0,"1","中华人民共和国各民族一律平等。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»"],"spans":[[0,14]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",3,0,"4","中央和地方的国家机构职权的划分，遵循在中央的统一领导下，充分发挥地方的主动性、积极性的原则。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"],"spans":[[0,45]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",4,0,"1","中华人民共和国各民族一律平等。国家保障各少数民族的合法的权利和利益，维护和发展各民族的平等团结互助和谐关系。禁止对任何民族的歧视和压迫，禁止破坏民族团结和制造民族分裂的行为。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»"],"spans":[[0,14],[15,33],[34,53],[54,67],[68,86]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",29,0,"1","中华人民共和国的武装力量属于人民。它的任务是巩固国防，抵抗侵略，保卫祖国，保卫人民的和平劳动，参加国家建设事业，努力为人民服务。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"],"spans":[[0,16],[17,26],[27,31],[32,36],[37,46],[47,55],[56,63]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",4,0,"1","国家保障各少数民族的合法的权利和利益，维护和发展各民族的平等团结互助和谐关系。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»"],"spans":[[0,18],[19,38]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",29,0,"2","国家加强武装力量的革命化、现代化、正规化的建设，增强国防力量。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans"],"spans":[[0,30]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",4,0,"1","禁止对任何民族的歧视和压迫，禁止破坏民族团结和制造民族分裂的行为。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»"],"spans":[[0,13],[14,32]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"1","中华人民共和国的行政区域划分如下：\n（一）全国分为省、自治区、直辖市；\n（二）省、自治区分为自治州、县、自治县、市；\n（三）县、自治县分为乡、民族乡、镇。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions"],"spans":[[0,34],[39,57],[62,76]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",4,0,"2","国家根据各少数民族的特点和需要，帮助各少数民族地区加速经济和文化的发展。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»"],"spans":[[0,15],[16,35]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"1.1","（一）全国分为省、自治区、直辖市；"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions"],"spans":[[7,8],[9,12],[13,16]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",4,0,"3","各少数民族聚居的地方实行区域自治，设立自治机关，行使自治权。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»"],"spans":[[0,16],[17,23],[24,29]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"1.2","（二）省、自治区分为自治州、县、自治县、市；"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions"],"spans":[[10,13],[14,15],[16,19],[20,21]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",4,0,"3","各少数民族聚居的地方实行区域自治，设立自治机关，行使自治权。各民族自治地方都是中华人民共和国不可分离的部分。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»"],"spans":[[0,16],[17,23],[24,29],[30,53]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"1.3","（三）县、自治县分为乡、民族乡、镇。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions","CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization"],"spans":[[10,11],[12,15],[16,17]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",4,0,"3","各民族自治地方都是中华人民共和国不可分离的部分。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»"],"spans":[[0,23]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"2","直辖市和较大的市分为区、县。自治州分为县、自治县、市。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions"],"spans":[[0,13],[14,26]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",4,0,"4","各民族都有使用和发展自己的语言文字的自由，都有保持或者改革自己的风俗习惯的自由。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»"],"spans":[[0,20],[21,39]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"3","自治区、自治州、自治县都是民族自治地方。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions"],"spans":[[0,19]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",5,0,"1","中华人民共和国实行依法治国，建设社会主义法治国家。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»"],"spans":[[0,13],[14,24]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",31,0,"1","国家在必要时得设立特别行政区。在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions","CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers"],"spans":[[0,14],[15,47]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",5,0,"2","国家维护社会主义法制的统一和尊严。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»"],"spans":[[0,16]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",5,0,"3","一切法律、行政法规和地方性法规都不得同宪法相抵触。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»"],"spans":[[0,4],[5,24]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",5,0,"4","一切国家机关和武装力量、各政党和各社会团体、各企业事业组织都必须遵守宪法和法律。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»"],"spans":[[0,11],[12,21],[22,39]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",5,0,"4","一切国家机关和武装力量、各政党和各社会团体、各企业事业组织都必须遵守宪法和法律。一切违反宪法和法律的行为，必须予以追究。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»"],"spans":[[0,11],[12,21],[22,39],[40,52],[53,59]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",5,0,"4","一切违反宪法和法律的行为，必须予以追究。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»"],"spans":[[0,12],[13,19]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",5,0,"5","任何组织或者个人都不得有超越宪法和法律的特权。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»"],"spans":[[0,22]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",6,0,"1","中华人民共和国的社会主义经济制度的基础是生产资料的社会主义公有制，即全民所有制和劳动群众集体所有制。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»"],"spans":[[0,32],[33,49]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",6,0,"1","中华人民共和国的社会主义经济制度的基础是生产资料的社会主义公有制，即全民所有制和劳动群众集体所有制。社会主义公有制消灭人剥削人的制度，实行各尽所能、按劳分配的原则。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»"],"spans":[[0,32],[33,49],[50,66],[67,73],[74,81]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",6,0,"1","社会主义公有制消灭人剥削人的制度，实行各尽所能、按劳分配的原则。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»"],"spans":[[0,16],[17,23],[24,31]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",6,0,"2","国家在社会主义初级阶段，坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»"],"spans":[[0,11],[12,20],[21,39],[40,49],[50,63]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",7,0,"1","国家保障国有经济的巩固和发展。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«007-StateOwnershipEconomy»"],"spans":[[0,14]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",7,0,"1","国有经济，即社会主义全民所有制经济，是国民经济中的主导力量。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«007-StateOwnershipEconomy»"],"spans":[[0,4],[5,17],[18,29]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",7,0,"1","国有经济，即社会主义全民所有制经济，是国民经济中的主导力量。国家保障国有经济的巩固和发展。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«007-StateOwnershipEconomy»"],"spans":[[0,4],[5,17],[18,29],[30,44]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",8,0,"1","农村中的生产、供销、信用、消费等各种形式的合作经济，是社会主义劳动群众集体所有制经济。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»"],"spans":[[0,6],[7,9],[10,12],[13,25],[26,42]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",8,0,"1","农村集体经济组织实行家庭承包经营为基础、统分结合的双层经营体制。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»"],"spans":[[0,19],[20,31]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",8,0,"1","农村集体经济组织实行家庭承包经营为基础、统分结合的双层经营体制。农村中的生产、供销、信用、消费等各种形式的合作经济，是社会主义劳动群众集体所有制经济。参加农村集体经济组织的劳动者，有权在法律规定的范围内经营自留地、自留山、家庭副业和饲养自留畜。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»"],"spans":[[0,19],[20,31],[32,38],[39,41],[42,44],[45,57],[58,74],[75,89],[90,106],[107,110],[111,121]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",8,0,"1","参加农村集体经济组织的劳动者，有权在法律规定的范围内经营自留地、自留山、家庭副业和饲养自留畜。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»"],"spans":[[0,14],[15,31],[32,35],[36,46]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",8,0,"2","城镇中的手工业、工业、建筑业、运输业、商业、服务业等行业的各种形式的合作经济，都是社会主义劳动群众集体所有制经济。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»"],"spans":[[0,7],[8,10],[11,14],[15,18],[19,21],[22,38],[39,56]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",8,0,"3","国家保护城乡集体经济组织的合法的权利和利益，鼓励、指导和帮助集体经济的发展。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»"],"spans":[[0,21],[22,24],[25,37]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",9,0,"1","矿藏、水流、森林、山岭、草原、荒地、滩涂等自然资源，都属于国家所有，即全民所有；由法律规定属于集体所有的森林和山岭、草原、荒地、滩涂除外。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«009-NaturalResources»"],"spans":[[0,2],[3,5],[6,8],[9,11],[12,14],[15,17],[18,25],[26,33],[34,39],[40,57],[58,60],[61,63],[64,68]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",9,0,"2","国家保障自然资源的合理利用，保护珍贵的动物和植物。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«009-NaturalResources»"],"spans":[[0,13],[14,24]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",9,0,"2","国家保障自然资源的合理利用，保护珍贵的动物和植物。禁止任何组织或者个人用任何手段侵占或者破坏自然资源。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«009-NaturalResources»"],"spans":[[0,13],[14,24],[25,50]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",9,0,"2","禁止任何组织或者个人用任何手段侵占或者破坏自然资源。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«009-NaturalResources»"],"spans":[[0,25]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",10,0,"1","城市的土地属于国家所有。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«010-Land»"],"spans":[[0,11]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",10,0,"2","农村和城市郊区的土地，除由法律规定属于国家所有的以外，属于集体所有；宅基地和自留地、自留山，也属于集体所有。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«010-Land»"],"spans":[[0,10],[11,26],[27,33],[34,41],[42,45],[46,53]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",10,0,"3","国家为了公共利益的需要，可以依照法律规定对土地实行征收或者征用并给予补偿。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«010-Land»"],"spans":[[0,11],[12,36]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",10,0,"4","任何组织或者个人不得侵占、买卖或者以其他形式非法转让土地。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«010-Land»"],"spans":[[0,12],[13,28]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",10,0,"4","任何组织或者个人不得侵占、买卖或者以其他形式非法转让土地。土地的使用权可以依照法律的规定转让。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«010-Land»"],"spans":[[0,12],[13,28],[29,46]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",10,0,"4","土地的使用权可以依照法律的规定转让。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«010-Land»"],"spans":[[0,17]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",10,0,"5","一切使用土地的组织和个人必须合理地利用土地。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«010-Land»"],"spans":[[0,21]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",11,0,"1","在法律规定范围内的个体经济、私营经济等非公有制经济，是社会主义市场经济的重要组成部分。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«011-NonPublicEconomy»"],"spans":[[0,13],[14,25],[26,42]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",11,0,"2","国家保护个体经济、私营经济等非公有制经济的合法的权利和利益。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«011-NonPublicEconomy»"],"spans":[[0,8],[9,29]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",11,0,"2","国家保护个体经济、私营经济等非公有制经济的合法的权利和利益。国家鼓励、支持和引导非公有制经济的发展，并对非公有制经济依法实行监督和管理。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«011-NonPublicEconomy»"],"spans":[[0,8],[9,29],[30,34],[35,49],[50,67]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",11,0,"2","国家鼓励、支持和引导非公有制经济的发展，并对非公有制经济依法实行监督和管理。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«011-NonPublicEconomy»"],"spans":[[0,4],[5,19],[20,37]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",12,0,"1","社会主义的公共财产神圣不可侵犯。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«012-PublicProperty»"],"spans":[[0,15]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",12,0,"2","国家保护社会主义的公共财产。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«012-PublicProperty»"],"spans":[[0,13]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",12,0,"2","国家保护社会主义的公共财产。禁止任何组织或者个人用任何手段侵占或者破坏国家的和集体的财产。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«012-PublicProperty»"],"spans":[[0,13],[14,44]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",12,0,"2","禁止任何组织或者个人用任何手段侵占或者破坏国家的和集体的财产。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«012-PublicProperty»"],"spans":[[0,30]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",13,0,"1","公民的合法的私有财产不受侵犯。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»"],"spans":[[0,14]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",13,0,"2","国家依照法律规定保护公民的私有财产权和继承权。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»"],"spans":[[0,22]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",13,0,"3","国家为了公共利益的需要，可以依照法律规定对公民的私有财产实行征收或者征用并给予补偿。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»"],"spans":[[0,11],[12,41]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",14,0,"1","国家通过提高劳动者的积极性和技术水平，推广先进的科学技术，完善经济管理体制和企业经营管理制度，实行各种形式的社会主义责任制，改进劳动组织，以不断提高劳动生产率和经济效益，发展社会生产力。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«014-EconomicDevelopment»"],"spans":[[0,18],[19,28],[29,46],[47,61],[62,68],[69,84],[85,92]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",14,0,"2","国家厉行节约，反对浪费。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«014-EconomicDevelopment»"],"spans":[[0,6],[7,11]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",14,0,"3","国家合理安排积累和消费，兼顾国家、集体和个人的利益，在发展生产的基础上，逐步改善人民的物质生活和文化生活。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«014-EconomicDevelopment»"],"spans":[[0,11],[12,16],[17,25],[26,35],[36,52]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",14,0,"4","国家建立健全同经济发展水平相适应的社会保障制度。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«014-EconomicDevelopment»"],"spans":[[0,23]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",15,0,"1","国家实行社会主义市场经济。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«015-EconomicOrder»"],"spans":[[0,12]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",15,0,"2","国家加强经济立法，完善宏观调控。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«015-EconomicOrder»"],"spans":[[0,8],[9,15]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",15,0,"3","国家依法禁止任何组织或者个人扰乱社会经济秩序。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«015-EconomicOrder»"],"spans":[[0,22]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",16,0,"1","国有企业在法律规定的范围内有权自主经营。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«016-StateEnterprise»"],"spans":[[0,19]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",16,0,"2","国有企业依照法律规定，通过职工代表大会和其他形式，实行民主管理。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«016-StateEnterprise»"],"spans":[[0,10],[11,24],[25,31]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",17,0,"1","集体经济组织在遵守有关法律的前提下，有独立进行经济活动的自主权。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«017-CollectiveEnterprise»"],"spans":[[0,17],[18,31]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",17,0,"2","集体经济组织实行民主管理，依照法律规定选举和罢免管理人员，决定经营管理的重大问题。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«017-CollectiveEnterprise»"],"spans":[[0,12],[13,28],[29,40]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",18,0,"1","中华人民共和国允许外国的企业和其他经济组织或者个人依照中华人民共和国法律的规定在中国投资，同中国的企业或者其他经济组织进行各种形式的经济合作。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«018-ForeignInvestment»"],"spans":[[0,44],[45,70]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",18,0,"2","在中国境内的外国企业和其他外国经济组织以及中外合资经营的企业，都必须遵守中华人民共和国的法律。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«018-ForeignInvestment»"],"spans":[[0,30],[31,46]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",18,0,"2","在中国境内的外国企业和其他外国经济组织以及中外合资经营的企业，都必须遵守中华人民共和国的法律。它们的合法的权利和利益受中华人民共和国法律的保护。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«018-ForeignInvestment»"],"spans":[[0,30],[31,46],[47,71]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",18,0,"2","它们的合法的权利和利益受中华人民共和国法律的保护。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«018-ForeignInvestment»"],"spans":[[0,24]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",19,0,"1","国家发展社会主义的教育事业，提高全国人民的科学文化水平。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»"],"spans":[[0,13],[14,27]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",19,0,"2","国家举办各种学校，普及初等义务教育，发展中等教育、职业教育和高等教育，并且发展学前教育。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»"],"spans":[[0,8],[9,17],[18,24],[25,34],[35,43]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",19,0,"3","国家发展各种教育设施，扫除文盲，对工人、农民、国家工作人员和其他劳动者进行政治、文化、科学、技术、业务的教育，鼓励自学成才。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»"],"spans":[[0,10],[11,15],[16,19],[20,22],[23,39],[40,42],[43,45],[46,48],[49,54],[55,61]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",19,0,"4","国家鼓励集体经济组织、国家企业事业组织和其他社会力量依照法律规定举办各种教育事业。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»"],"spans":[[0,10],[11,40]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",19,0,"5","国家推广全国通用的普通话。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»"],"spans":[[0,12]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",20,0,"1","国家发展自然科学和社会科学事业，普及科学和技术知识，奖励科学研究成果和技术发明创造。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«020-ScienceAndTechnology»"],"spans":[[0,15],[16,25],[26,41]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",21,0,"1","国家发展医疗卫生事业，发展现代医药和我国传统医药，鼓励和支持农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施，开展群众性的卫生活动，保护人民健康。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«021-HealthAndSports»"],"spans":[[0,10],[11,24],[25,38],[39,62],[63,73],[74,80]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",21,0,"2","国家发展体育事业，开展群众性的体育活动，增强人民体质。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«021-HealthAndSports»"],"spans":[[0,8],[9,19],[20,26]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",22,0,"1","国家发展为人民服务、为社会主义服务的文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业，开展群众性的文化活动。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«022-CultureAndHeritage»"],"spans":[[0,9],[10,24],[25,33],[34,40],[41,57],[58,68]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",22,0,"2","国家保护名胜古迹、珍贵文物和其他重要历史文化遗产。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«022-CultureAndHeritage»"],"spans":[[0,8],[9,24]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",23,0,"1","国家培养为社会主义服务的各种专业人才，扩大知识分子的队伍，创造条件，充分发挥他们在社会主义现代化建设中的作用。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«023-ProfessionalTalent»"],"spans":[[0,18],[19,28],[29,33],[34,54]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",24,0,"1","国家通过普及理想教育、道德教育、文化教育、纪律和法制教育，通过在城乡不同范围的群众中制定和执行各种守则、公约，加强社会主义精神文明的建设。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«024-CivicEducation»"],"spans":[[0,10],[11,15],[16,20],[21,28],[29,51],[52,54],[55,68]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",24,0,"2","国家倡导社会主义核心价值观，提倡爱祖国、爱人民、爱劳动、爱科学、爱社会主义的公德，在人民中进行爱国主义、集体主义和国际主义、共产主义的教育，进行辩证唯物主义和历史唯物主义的教育，反对资本主义的、封建主义的和其他的腐朽思想。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«024-CivicEducation»"],"spans":[[0,13],[14,19],[20,23],[24,27],[28,31],[32,40],[41,51],[52,61],[62,69],[70,88],[89,96],[97,110]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",25,0,"1","国家推行计划生育，使人口的增长同经济和社会发展计划相适应。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«025-PopulationPolicy»"],"spans":[[0,8],[9,28]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",26,0,"1","国家保护和改善生活环境和生态环境，防治污染和其他公害。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«026-Environment»"],"spans":[[0,16],[17,26]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",26,0,"2","国家组织和鼓励植树造林，保护林木。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«026-Environment»"],"spans":[[0,11],[12,16]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",27,0,"1","一切国家机关实行精简的原则，实行工作责任制，实行工作人员的培训和考核制度，不断提高工作质量和工作效率，反对官僚主义。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«027-PublicService»"],"spans":[[0,13],[14,21],[22,36],[37,50],[51,57]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",27,0,"2","一切国家机关和国家工作人员必须依靠人民的支持，经常保持同人民的密切联系，倾听人民的意见和建议，接受人民的监督，努力为人民服务。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«027-PublicService»"],"spans":[[0,22],[23,35],[36,46],[47,54],[55,62]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",27,0,"3","国家工作人员就职时应当依照法律规定公开进行宪法宣誓。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«027-PublicService»"],"spans":[[0,25]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",28,0,"1","国家维护社会秩序，镇压叛国和其他危害国家安全的犯罪活动，制裁危害社会治安、破坏社会主义经济和其他犯罪的活动，惩办和改造犯罪分子。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«028-PublicOrder»"],"spans":[[0,8],[9,27],[28,36],[37,53],[54,63]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",29,0,"1","中华人民共和国的武装力量属于人民。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«029-NationalDefense»"],"spans":[[0,16]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",29,0,"1","中华人民共和国的武装力量属于人民。它的任务是巩固国防，抵抗侵略，保卫祖国，保卫人民的和平劳动，参加国家建设事业，努力为人民服务。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans","CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«029-NationalDefense»"],"spans":[[0,16],[17,26],[27,31],[32,36],[37,46],[47,55],[56,63]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",29,0,"1","它的任务是巩固国防，抵抗侵略，保卫祖国，保卫人民的和平劳动，参加国家建设事业，努力为人民服务。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«029-NationalDefense»"],"spans":[[0,9],[10,14],[15,19],[20,29],[30,38],[39,46]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",29,0,"2","国家加强武装力量的革命化、现代化、正规化的建设，增强国防力量。"],"owners":["CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans","CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«029-NationalDefense»"],"spans":[[0,30]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"1","中华人民共和国的行政区域划分如下：\n（一）全国分为省、自治区、直辖市；\n（二）省、自治区分为自治州、县、自治县、市；\n（三）县、自治县分为乡、民族乡、镇。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»"],"spans":[[0,34],[39,57],[62,76]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"1","中华人民共和国的行政区域划分如下：（一）全国分为省、自治区、直辖市；（二）省、自治区分为自治州、县、自治县、市；（三）县、自治县分为乡、民族乡、镇。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»"],"spans":[[0,16],[18,19],[20,25],[26,29],[30,33],[35,36],[37,38],[39,47],[48,49],[50,53],[54,55],[57,58],[59,60],[61,67],[68,71],[72,73]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"1.1","（一）全国分为省、自治区、直辖市；"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»"],"spans":[[7,8],[9,12],[13,16]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"1.2","（二）省、自治区分为自治州、县、自治县、市；"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»"],"spans":[[10,13],[14,15],[16,19],[20,21]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"1.3","（三）县、自治县分为乡、民族乡、镇。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»"],"spans":[[10,11],[12,15],[16,17]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"2","直辖市和较大的市分为区、县。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»"],"spans":[[0,11],[12,13]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"2","直辖市和较大的市分为区、县。自治州分为县、自治县、市。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»"],"spans":[[0,13],[14,26]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"2","自治州分为县、自治县、市。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»"],"spans":[[0,6],[7,10],[11,12]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",30,0,"3","自治区、自治州、自治县都是民族自治地方。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»"],"spans":[[0,19]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",31,0,"1","国家在必要时得设立特别行政区。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»"],"spans":[[0,14]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",31,0,"1","国家在必要时得设立特别行政区。在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers","CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»"],"spans":[[0,14],[15,47]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",31,0,"1","在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»"],"spans":[[0,32]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",32,0,"1","中华人民共和国保护在中国境内的外国人的合法权利和利益，在中国境内的外国人必须遵守中华人民共和国的法律。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«032-ForeignPersons»"],"spans":[[0,26],[27,50]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",32,0,"2","中华人民共和国对于因为政治原因要求避难的外国人，可以给予受庇护的权利。"],"owners":["CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«032-ForeignPersons»"],"spans":[[0,23],[24,34]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",33,0,"1","凡具有中华人民共和国国籍的人都是中华人民共和国公民。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-CitizenshipAndRights»"],"spans":[[0,25]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",33,0,"2","中华人民共和国公民在法律面前一律平等。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-CitizenshipAndRights»"],"spans":[[0,18]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",33,0,"3","国家尊重和保障人权。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-CitizenshipAndRights»"],"spans":[[0,9]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",33,0,"4","任何公民享有宪法和法律规定的权利，同时必须履行宪法和法律规定的义务。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-CitizenshipAndRights»"],"spans":[[0,16],[17,33]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",34,0,"1","中华人民共和国年满十八周岁的公民，不分民族、种族、性别、职业、家庭出身、宗教信仰、教育程度、财产状况、居住期限，都有选举权和被选举权；但是依照法律被剥夺政治权利的人除外。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«034-ElectoralRights»"],"spans":[[0,16],[17,21],[22,24],[25,27],[28,30],[31,35],[36,40],[41,45],[46,50],[51,55],[56,66],[67,84]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",35,0,"1","中华人民共和国公民有言论、出版、集会、结社、游行、示威的自由。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«035-PoliticalFreedoms»"],"spans":[[0,12],[13,15],[16,18],[19,21],[22,24],[25,30]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",36,0,"1","中华人民共和国公民有宗教信仰自由。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«036-ReligiousFreedom»"],"spans":[[0,16]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",36,0,"2","任何国家机关、社会团体和个人不得强制公民信仰宗教或者不信仰宗教，不得歧视信仰宗教的公民和不信仰宗教的公民。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«036-ReligiousFreedom»"],"spans":[[0,6],[7,31],[32,52]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",36,0,"3","任何人不得利用宗教进行破坏社会秩序、损害公民身体健康、妨碍国家教育制度的活动。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«036-ReligiousFreedom»"],"spans":[[0,17],[18,26],[27,38]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",36,0,"3","国家保护正常的宗教活动。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«036-ReligiousFreedom»"],"spans":[[0,11]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",36,0,"3","国家保护正常的宗教活动。任何人不得利用宗教进行破坏社会秩序、损害公民身体健康、妨碍国家教育制度的活动。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«036-ReligiousFreedom»"],"spans":[[0,11],[12,29],[30,38],[39,50]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",36,0,"4","宗教团体和宗教事务不受外国势力的支配。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«036-ReligiousFreedom»"],"spans":[[0,18]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",37,0,"1","中华人民共和国公民的人身自由不受侵犯。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«037-PersonalFreedom»"],"spans":[[0,18]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",37,0,"2","任何公民，非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行，不受逮捕。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«037-PersonalFreedom»"],"spans":[[0,4],[5,26],[27,35],[36,40]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",37,0,"3","禁止非法拘禁和以其他方法非法剥夺或者限制公民的人身自由，禁止非法搜查公民的身体。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«037-PersonalFreedom»"],"spans":[[0,27],[28,39]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",38,0,"1","中华人民共和国公民的人格尊严不受侵犯。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«038-PersonalityDignity»"],"spans":[[0,18]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",38,0,"1","中华人民共和国公民的人格尊严不受侵犯。禁止用任何方法对公民进行侮辱、诽谤和诬告陷害。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«038-PersonalityDignity»"],"spans":[[0,18],[19,33],[34,41]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",38,0,"1","禁止用任何方法对公民进行侮辱、诽谤和诬告陷害。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«038-PersonalityDignity»"],"spans":[[0,14],[15,22]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",39,0,"1","中华人民共和国公民的住宅不受侵犯。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«039-DwellingInviolability»"],"spans":[[0,16]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",39,0,"1","中华人民共和国公民的住宅不受侵犯。禁止非法搜查或者非法侵入公民的住宅。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«039-DwellingInviolability»"],"spans":[[0,16],[17,34]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",39,0,"1","禁止非法搜查或者非法侵入公民的住宅。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«039-DwellingInviolability»"],"spans":[[0,17]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",40,0,"1","中华人民共和国公民的通信自由和通信秘密受法律的保护。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«040-CommunicationsProtection»"],"spans":[[0,25]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",40,0,"1","中华人民共和国公民的通信自由和通信秘密受法律的保护。除因国家安全或者追查刑事犯罪的需要，由公安机关或者检察机关依照法律规定的程序对通信进行检查外，任何组织或者个人不得以任何理由侵犯公民的通信自由和通信秘密。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«040-CommunicationsProtection»"],"spans":[[0,25],[26,43],[44,72],[73,102]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",40,0,"1","除因国家安全或者追查刑事犯罪的需要，由公安机关或者检察机关依照法律规定的程序对通信进行检查外，任何组织或者个人不得以任何理由侵犯公民的通信自由和通信秘密。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«040-CommunicationsProtection»"],"spans":[[0,17],[18,46],[47,76]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",41,0,"1","中华人民共和国公民对于任何国家机关和国家工作人员，有提出批评和建议的权利；对于任何国家机关和国家工作人员的违法失职行为，有向有关国家机关提出申诉、控告或者检举的权利，但是不得捏造或者歪曲事实进行诬告陷害。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«041-CivicSupervision»"],"spans":[[0,24],[25,36],[37,59],[60,72],[73,82],[83,101]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",41,0,"2","任何人不得压制和打击报复。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«041-CivicSupervision»"],"spans":[[0,12]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",41,0,"2","对于公民的申诉、控告或者检举，有关国家机关必须查清事实，负责处理。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«041-CivicSupervision»"],"spans":[[0,7],[8,14],[15,27],[28,32]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",41,0,"2","对于公民的申诉、控告或者检举，有关国家机关必须查清事实，负责处理。任何人不得压制和打击报复。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«041-CivicSupervision»"],"spans":[[0,7],[8,14],[15,27],[28,32],[33,45]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",41,0,"3","由于国家机关和国家工作人员侵犯公民权利而受到损失的人，有依照法律规定取得赔偿的权利。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«041-CivicSupervision»"],"spans":[[0,26],[27,41]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",42,0,"1","中华人民共和国公民有劳动的权利和义务。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«042-LaborAndEmployment»"],"spans":[[0,18]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",42,0,"2","国家通过各种途径，创造劳动就业条件，加强劳动保护，改善劳动条件，并在发展生产的基础上，提高劳动报酬和福利待遇。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«042-LaborAndEmployment»"],"spans":[[0,8],[9,17],[18,24],[25,31],[32,42],[43,54]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",42,0,"3","劳动是一切有劳动能力的公民的光荣职责。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«042-LaborAndEmployment»"],"spans":[[0,18]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",42,0,"3","劳动是一切有劳动能力的公民的光荣职责。国有企业和城乡集体经济组织的劳动者都应当以国家主人翁的态度对待自己的劳动。国家提倡社会主义劳动竞赛，奖励劳动模范和先进工作者。国家提倡公民从事义务劳动。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«042-LaborAndEmployment»"],"spans":[[0,18],[19,55],[56,68],[69,81],[82,94]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",42,0,"3","国家提倡公民从事义务劳动。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«042-LaborAndEmployment»"],"spans":[[0,12]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",42,0,"3","国家提倡社会主义劳动竞赛，奖励劳动模范和先进工作者。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«042-LaborAndEmployment»"],"spans":[[0,12],[13,25]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",42,0,"3","国有企业和城乡集体经济组织的劳动者都应当以国家主人翁的态度对待自己的劳动。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«042-LaborAndEmployment»"],"spans":[[0,36]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",42,0,"4","国家对就业前的公民进行必要的劳动就业训练。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«042-LaborAndEmployment»"],"spans":[[0,20]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",43,0,"1","中华人民共和国劳动者有休息的权利。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«043-RestAndLeave»"],"spans":[[0,16]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",43,0,"2","国家发展劳动者休息和休养的设施，规定职工的工作时间和休假制度。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«043-RestAndLeave»"],"spans":[[0,15],[16,30]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",44,0,"1","国家依照法律规定实行企业事业组织的职工和国家机关工作人员的退休制度。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«044-RetirementAndSupport»"],"spans":[[0,33]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",44,0,"1","国家依照法律规定实行企业事业组织的职工和国家机关工作人员的退休制度。退休人员的生活受到国家和社会的保障。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«044-RetirementAndSupport»"],"spans":[[0,33],[34,51]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",44,0,"1","退休人员的生活受到国家和社会的保障。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«044-RetirementAndSupport»"],"spans":[[0,17]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",45,0,"1","中华人民共和国公民在年老、疾病或者丧失劳动能力的情况下，有从国家和社会获得物质帮助的权利。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«045-MaterialAssistance»"],"spans":[[0,12],[13,27],[28,44]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",45,0,"1","中华人民共和国公民在年老、疾病或者丧失劳动能力的情况下，有从国家和社会获得物质帮助的权利。国家发展为公民享受这些权利所需要的社会保险、社会救济和医疗卫生事业。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«045-MaterialAssistance»"],"spans":[[0,12],[13,27],[28,44],[45,66],[67,78]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",45,0,"1","国家发展为公民享受这些权利所需要的社会保险、社会救济和医疗卫生事业。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«045-MaterialAssistance»"],"spans":[[0,21],[22,33]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",45,0,"2","国家和社会保障残废军人的生活，抚恤烈士家属，优待军人家属。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«045-MaterialAssistance»"],"spans":[[0,14],[15,21],[22,28]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",45,0,"3","国家和社会帮助安排盲、聋、哑和其他有残疾的公民的劳动、生活和教育。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«045-MaterialAssistance»"],"spans":[[0,10],[11,12],[13,26],[27,32]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",46,0,"1","中华人民共和国公民有受教育的权利和义务。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«046-EducationRights»"],"spans":[[0,19]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",46,0,"2","国家培养青年、少年、儿童在品德、智力、体质等方面全面发展。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«046-EducationRights»"],"spans":[[0,6],[7,9],[10,15],[16,18],[19,28]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",47,0,"1","中华人民共和国公民有进行科学研究、文学艺术创作和其他文化活动的自由。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«047-CreativeFreedom»"],"spans":[[0,16],[17,33]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",47,0,"1","中华人民共和国公民有进行科学研究、文学艺术创作和其他文化活动的自由。国家对于从事教育、科学、技术、文学、艺术和其他文化事业的公民的有益于人民的创造性工作，给以鼓励和帮助。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«047-CreativeFreedom»"],"spans":[[0,16],[17,33],[34,42],[43,45],[46,48],[49,51],[52,76],[77,84]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",47,0,"1","国家对于从事教育、科学、技术、文学、艺术和其他文化事业的公民的有益于人民的创造性工作，给以鼓励和帮助。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«047-CreativeFreedom»"],"spans":[[0,8],[9,11],[12,14],[15,17],[18,42],[43,50]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",48,0,"1","中华人民共和国妇女在政治的、经济的、文化的、社会的和家庭的生活等各方面享有同男子平等的权利。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«048-EqualRights»"],"spans":[[0,13],[14,17],[18,21],[22,45]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",48,0,"2","国家保护妇女的权利和利益，实行男女同工同酬，培养和选拔妇女干部。"],"owners":["CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«048-EqualRights»"],"spans":[[0,12],[13,21],[22,31]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_01_001","2018-03-11",57,0,"1","中华人民共和国全国人民代表大会是最高国家权力机关。它的常设机关是全国人民代表大会常务委员会。"],"owners":["CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers","CnLaw.Semantics.Constitution.StateInstitutions.Organizations"],"spans":[[0,24],[25,45]],"unmappedClauses":[]}
 
@@ -2097,7 +2409,7 @@ def currentTermBindingReview (model : CnLaw.LegalModel Nat)
        ⟨{termTemplate with what := "每届任期三年", when := "每届任期三年", amt := "三年"},3⟩]
       (.found [r])
     return comparison && (directDistricts ++ indirectDistricts).all fun d =>
-      termYears .amended2018 d == binding.expected
+      termYears (CnLaw.Edition.select .amended2018) d == binding.expected
   let edit (f : Norm → Norm) : Option Bool := do
     let rs ← input.decode some
     let r ← rs[0]?
@@ -2222,7 +2534,7 @@ def deputiesRegressions (constitution : CnLawNormVerify.Snapshot)
    [District.county,.undividedCity,.municipalDistrict].all (fun d => enactedTermBinding.expected d == 3 && amended1993TermBinding.expected d == 5),
    [District.township,.ethnicTownship,.town].all (fun d => enactedTermBinding.expected d == 3 && amended1993TermBinding.expected d == 3),
    [District.province,.municipality,.dividedCity,.county,.undividedCity,.municipalDistrict,.township,.ethnicTownship,.town].all
-     (fun d => amended2004TermBinding.expected d == 5 && termYears .amended2018 d == 5),
+     (fun d => amended2004TermBinding.expected d == 5 && termYears (CnLaw.Edition.select .amended2018) d == 5),
    decide (enactedTermScope.expected.Perm [.province,.municipality,.dividedCity]),
    decide (amended1993TermScope.expected.Perm [.province,.municipality,.dividedCity,.county,.undividedCity,.municipalDistrict]),
    decide (amended2004TermScope.expected.Perm [.province,.municipality,.dividedCity,.county,.undividedCity,.municipalDistrict,.township,.ethnicTownship,.town]),
@@ -2306,7 +2618,7 @@ def localLegislationRegressions (constitution : CnLawNormVerify.Snapshot)
    (lookup cityLegislationScope.provision {constitution with items := []}).decode (fun rs => do
      let [r] := rs | none
      compare .provincialApprovalBeforeEffect r) == none,
-   competence .amended2018 .dividedCity .congress (fun s => if s == .provincialRegulation then .negated else .established) .established == .negated,
+   competence (CnLaw.Edition.select .amended2018) .dividedCity .congress (fun s => if s == .provincialRegulation then .negated else .established) .established == .negated,
    ((lines edition_1982).head?).map (fun s => (s.drop "第一百条　".length).toString) == firstQuote,
    ((lines edition_2004).head?).map (fun s => (s.drop "第一百条 ".length).toString) == firstQuote,
    ((lines edition_2018)[1]?) == secondQuote,
@@ -2360,9 +2672,9 @@ def ordinaryLocalLawBridgeModelBindingReview
    !(binding.expected .dividedCity {facts with compatibleWithProvincialLegislation := false}),
    -- 已确定机关及全部兼容条件，并不能填补未知的依法权限。
    (combined id legislation == some true &&
-    competence .amended2018 .dividedCity .congress (fun _ => .established) .undetermined == .undetermined),
-   competence .amended2018 .dividedCity .congress (fun _ => .established) .negated == .negated,
-   competence .amended2018 .dividedCity .congress (fun _ => .established) .established == .established]
+    competence (CnLaw.Edition.select .amended2018) .dividedCity .congress (fun _ => .established) .undetermined == .undetermined),
+   competence (CnLaw.Edition.select .amended2018) .dividedCity .congress (fun _ => .established) .negated == .negated,
+   competence (CnLaw.Edition.select .amended2018) .dividedCity .congress (fun _ => .established) .established == .established]
 
 end CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation
 end
@@ -2442,7 +2754,7 @@ def councilAdministrationNormRegressions (constitution : CnLawNormVerify.Snapsho
    lines89 edition_2004 == current,
    lines89 edition_1982 == current.set 3 (old ++ "；"),
    amendment_2004.contains ("第十六项\"" ++ old ++ "\"修改为\"" ++ modern ++ "\""),
-   namedRegime .enacted1982 == .martialLaw && namedRegime .amended2004 == .emergency,
+   namedRegime (CnLaw.Edition.select .enacted1982) == .martialLaw && namedRegime (CnLaw.Edition.select .amended2004) == .emergency,
    oversight false id == some true && oversight true id == some true,
    oversight true (fun r => {r with what := r.what.replace "决定和命令" "命令和决定"}) == some true,
    oversight false (fun r => {r with what := r.what.replace "命令、指示和规章" "决定和命令"}) == some false,
@@ -2615,14 +2927,14 @@ def presidencyNormRegressions (constitution : CnLawNormVerify.Snapshot)
    termLine edition_2004 == some previous,
    termLine edition_2018 == some (term ++ "。"),
    amendment_2018.contains ("宪法第七十九条第三款“" ++ previous ++ "”修改为：“" ++ term ++ "。”"),
-   satisfiesExpressCeiling .enacted1982 2 == some true,
-   satisfiesExpressCeiling .amended2004 3 == some false,
-   satisfiesExpressCeiling .amended2018 3 == none,
+   satisfiesExpressCeiling (CnLaw.Edition.select .enacted1982) 2 == some true,
+   satisfiesExpressCeiling (CnLaw.Edition.select .amended2004) 3 == some false,
+   satisfiesExpressCeiling (CnLaw.Edition.select .amended2018) 3 == none,
    src "2004-03-14" 79 "3" == .unavailableEdition,
-   termAmendment satisfiesExpressCeiling .amended2004 edition_2004 3 == some true,
-   termAmendment satisfiesExpressCeiling .amended2018 edition_2018 3 == some true,
-   termAmendment (fun _ => satisfiesExpressCeiling .amended2004) .amended2018 edition_2018 3 == some false,
-   termAmendment satisfiesExpressCeiling .amended2018 "" 3 == none,
+   termAmendment satisfiesExpressCeiling (CnLaw.Edition.select .amended2004) edition_2004 3 == some true,
+   termAmendment satisfiesExpressCeiling (CnLaw.Edition.select .amended2018) edition_2018 3 == some true,
+   termAmendment (fun _ => satisfiesExpressCeiling (CnLaw.Edition.select .amended2004)) (CnLaw.Edition.select .amended2018) edition_2018 3 == some false,
+   termAmendment satisfiesExpressCeiling (CnLaw.Edition.select .amended2018) "" 3 == none,
    eligibility id == some true,
    eligibility (fun r => {r with cond := r.cond.reverse}) == some true,
    eligibility (fun r => {r with cond := r.cond.map (·.replace "权和被" "权或者被")}) == some false,
@@ -2805,8 +3117,8 @@ def incompatibilityBindingReview (binding : CnLaw.LegalModel (List OfficeClass))
    check (fun r => {r with kind := .power}) == none,
    compare (lookup binding.provision {constitution with edition := "missing-edition"}) id == none,
    compare (lookup binding.provision {constitution with items := []}) id == none,
-   expressIncompatibility .amended2018 (some .supervision) .established .undetermined == .undetermined,
-   expressIncompatibility .amended2004 (some .supervision) .established .established == .negated]
+   expressIncompatibility (CnLaw.Edition.select .amended2018) (some .supervision) .established .undetermined == .undetermined,
+   expressIncompatibility (CnLaw.Edition.select .amended2004) (some .supervision) .established .established == .negated]
 
 
 /-- 同一份第65条原文独立支持兼职清单及实际条件模型；共享出处不等于事实成立。 -/
@@ -2838,7 +3150,7 @@ def incompatibilityConditionsModelBindingReview
    historicIncompatibilityConditionsModelBinding.provision == historicIncompatibilityBinding.provision,
    lookup historicIncompatibilityConditionsModelBinding.provision constitution == .unavailableEdition,
    historicIncompatibilityConditionsModelBinding.expected (some .supervision) .established .established == .negated,
-   lookup ({model with reading := incompatibilityReading .amended2004}).provision constitution == .unavailableEdition]
+   lookup ({model with reading := incompatibilityReading (CnLaw.Edition.select .amended2004)}).provision constitution == .unavailableEdition]
 
 def oversightBindingReview (binding : CnLaw.LegalModel (List OversightTarget))
     (constitution : CnLawNormVerify.Snapshot) : List Bool :=
@@ -2859,7 +3171,7 @@ def oversightBindingReview (binding : CnLaw.LegalModel (List OversightTarget))
    check (fun r => {r with kind := .prohibition}) == none,
    compare (lookup binding.provision {constitution with items := []}) id == none,
    (input.decode fun rs => compare (.found (rs ++ rs)) id) == none,
-   hasListedOversight .amended2018 npcOrgId .supervisionCommission == false]
+   hasListedOversight (CnLaw.Edition.select .amended2018) npcOrgId .supervisionCommission == false]
 
 def committeeListsNormRegressions (constitution : CnLawNormVerify.Snapshot)
     (edition_2004 edition_2018 : String) : List Bool :=
@@ -2883,10 +3195,10 @@ def committeeListsNormRegressions (constitution : CnLawNormVerify.Snapshot)
   [termParagraphs oldText == termText,
    termParagraphs newText == termText,
    termParagraphs (oldText.replace "委员长、副委员长连续任职" "委员长连续任职") != termText,
-   historical .amended2004 oldText == some true,
-   historical .amended2018 newText == some true,
-   historical .amended2018 oldText == some false,
-   historical .amended2004 newText == some false,
+   historical (CnLaw.Edition.select .amended2004) oldText == some true,
+   historical (CnLaw.Edition.select .amended2018) newText == some true,
+   historical (CnLaw.Edition.select .amended2018) oldText == some false,
+   historical (CnLaw.Edition.select .amended2004) newText == some false,
    lookup ⟨.registered constitution.law, "2004-03-14", ⟨65,0⟩, "8"⟩ constitution == .unavailableEdition]
 end CnLaw.Semantics.Constitution.CommitteeLists
 end
@@ -2965,8 +3277,8 @@ def cabinetRouteBindingReview (binding : CnLaw.LegalModel (Office → Option Rou
    check input (fun r => {r with who := "全国人民代表大会"}) == none,
    check input (fun r => {r with what := r.what.replace "国务院总理的提名" "提名"}) == none,
    check (lookupRecordedParent binding.provision {constitution with items := []}) id == none,
-   supported .amended2018 npcscOrgId (.cabinet .minister) .decideCandidate .negated (fun _ => .established) == some .negated,
-   supported .amended2018 npcscOrgId (.cabinet .minister) .decideCandidate .established (fun _ => .undetermined) == some .undetermined]
+   supported (CnLaw.Edition.select .amended2018) npcscOrgId (.cabinet .minister) .decideCandidate .negated (fun _ => .established) == some .negated,
+   supported (CnLaw.Edition.select .amended2018) npcscOrgId (.cabinet .minister) .decideCandidate .established (fun _ => .undetermined) == some .undetermined]
 
 def committeePersonnelNormRegressions (constitution : CnLawNormVerify.Snapshot)
     (edition_2018 edition_2004 : String) : List Bool :=
@@ -2989,22 +3301,22 @@ def committeePersonnelNormRegressions (constitution : CnLawNormVerify.Snapshot)
     let rs ← (lookupRecordedParent cabinetRouteBinding.provision constitution).decode some
     let [n] := rs.filter (·.quote == quote) | none
     let r := edit n
-    comparePersonnelRoute i offices quote (route .amended2018) r
+    comparePersonnelRoute i offices quote (route (CnLaw.Edition.select .amended2018)) r
   [passage edition_2018 == numbered texts,
    passage edition_2004 == numbered ([recess ++ "，" ++ cabinetText,recess ++ "，" ++ chairText,court,prosecution,"决定驻外全权代表的任免"]),
-   route .amended2004 .supervisionDeputy == none,
-   ((route .amended2004 .judge).map Route.item, (route .amended2004 .procurator).map Route.item) == (some 11,some 12),
+   route (CnLaw.Edition.select .amended2004) .supervisionDeputy == none,
+   ((route (CnLaw.Edition.select .amended2004) .judge).map Route.item, (route (CnLaw.Edition.select .amended2004) .procurator).map Route.item) == (some 11,some 12),
    [1,2,3,4].all fun i => agrees i id == some true,
    agrees 3 (fun r => {r with what := r.what.replace "审判员、" ""}) == some false,
    agrees 2 (fun r => {r with cond := [recess]}) == some false,
    agrees 2 (fun r => {r with what := r.what.replace "任免" "决定"}) == some false,
    agrees 3 (fun r => {r with what := r.what.replace "最高人民法院院长的提请" "提请"}) == none,
    agrees 4 (fun r => {r with what := r.what.replace "并且批准" "并且任免"}) == none,
-   supported .amended2018 npcscOrgId .judge .appointOrRemove .negated (fun _ => .undetermined) == some .undetermined,
-   supported .amended2018 npcscOrgId .supervisionMember .appointOrRemove .negated (fun _ => .established) == some .established,
-   supported .amended2018 npcscOrgId .provincialProcuratorHead .appointOrRemove .established (fun _ => .established) == some .negated,
-   supported .amended2018 npcscOrgId .provincialProcuratorHead .approveAppointmentOrRemoval .negated (fun b => if b == .submission .procuratorGeneral then .established else .undetermined) == some .undetermined,
-   supported .amended2018 npcscOrgId .provincialProcuratorHead .approveAppointmentOrRemoval .negated (fun b => if b == .provincialAppointmentOrRemoval then .established else .undetermined) == some .established]
+   supported (CnLaw.Edition.select .amended2018) npcscOrgId .judge .appointOrRemove .negated (fun _ => .undetermined) == some .undetermined,
+   supported (CnLaw.Edition.select .amended2018) npcscOrgId .supervisionMember .appointOrRemove .negated (fun _ => .established) == some .established,
+   supported (CnLaw.Edition.select .amended2018) npcscOrgId .provincialProcuratorHead .appointOrRemove .established (fun _ => .established) == some .negated,
+   supported (CnLaw.Edition.select .amended2018) npcscOrgId .provincialProcuratorHead .approveAppointmentOrRemoval .negated (fun b => if b == .submission .procuratorGeneral then .established else .undetermined) == some .undetermined,
+   supported (CnLaw.Edition.select .amended2018) npcscOrgId .provincialProcuratorHead .approveAppointmentOrRemoval .negated (fun b => if b == .provincialAppointmentOrRemoval then .established else .undetermined) == some .established]
 end CnLaw.Semantics.Constitution.CommitteePersonnel
 end
 
@@ -3402,7 +3714,7 @@ def committeeWorkNormRegressions (constitution : CnLawNormVerify.Snapshot)
     let name := ((r.what.dropPrefix pre).dropSuffix post).toString
     let committee ← if name == "宪法和法律委员会" then some Specialty.constitutionAndLaw
       else if name == "法律委员会" then some .law else none
-    return establish .amended2018 npcOrgId committee .undetermined == .established
+    return establish (CnLaw.Edition.select .amended2018) npcOrgId committee .undetermined == .established
   let proposalWork (edit : Norm → Norm) : Option Bool := do
     let leader ← row 70 "1" 1 id
     let r ← row 70 "2" 0 edit
@@ -3448,8 +3760,8 @@ def committeeWorkNormRegressions (constitution : CnLawNormVerify.Snapshot)
    chairMeetingWork .undetermined .established == .undetermined,
    specialty id == some true,
    specialty (fun r => {r with what := r.what.replace "宪法和法律委员会" "法律委员会"}) == some false,
-   establish .amended2004 npcOrgId .law .undetermined == .established,
-   establish .amended2018 npcOrgId .other .undetermined == .undetermined,
+   establish (CnLaw.Edition.select .amended2004) npcOrgId .law .undetermined == .established,
+   establish (CnLaw.Edition.select .amended2018) npcOrgId .other .undetermined == .undetermined,
    proposalWork id == some true,
    proposalWork (fun r => {r with what := r.what.replace "有关" "所有"}) == some false,
    proposalWork (fun r => {r with cond := []}) == none,
@@ -3833,75 +4145,6 @@ end
     (CnLaw.Semantics.Constitution.LocalOrgans.Personnel.historicJudicialOfficeBinding.reading.source)
     NormSemanticsPilot.constitution)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions","key":["cn_01_001","2018-03-11",30,0,"2","直辖市和较大的市分为区、县。自治州分为县、自治县、市。","List\n  (CnLaw.Semantics.Constitution.LocalOrgans.Unit ×\n    CnLaw.Semantics.Constitution.LocalOrgans.Unit × CnLaw.Organization.FactStatus)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.LocalOrgans.secondParagraphEdges
-    CnLaw.Semantics.Constitution.LocalOrgans.secondParagraphEdgesProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions","key":["cn_01_001","2018-03-11",30,0,"1","中华人民共和国的行政区域划分如下：\n（一）全国分为省、自治区、直辖市；\n（二）省、自治区分为自治州、县、自治县、市；\n（三）县、自治县分为乡、民族乡、镇。","List (Option CnLaw.Semantics.Constitution.LocalOrgans.Unit × CnLaw.Semantics.Constitution.LocalOrgans.Unit)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.LocalOrgans.firstParagraphEdgesBinding
-    CnLaw.Semantics.Constitution.LocalOrgans.firstParagraphProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions","key":["cn_01_001","2018-03-11",30,0,"3","自治区、自治州、自治县都是民族自治地方。","List CnLaw.Semantics.Constitution.LocalOrgans.Unit","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.LocalOrgans.ethnicAutonomousAreasBinding
-    CnLaw.Semantics.Constitution.LocalOrgans.ethnicAutonomousAreasProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","key":["cn_01_001","2018-03-11",95,0,"1","省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。","List CnLaw.Semantics.Constitution.LocalOrgans.Unit","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.LocalOrgans.ordinaryEstablishmentUnits
-    CnLaw.Semantics.Constitution.LocalOrgans.ordinaryEstablishmentProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","key":["cn_01_001","2018-03-11",95,0,"3","自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。","List Nat","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.LocalOrgans.autonomousPrincipleSectionBinding
-    CnLaw.Semantics.Constitution.LocalOrgans.autonomousPrincipleSectionsProjection
-    NormSemanticsPilot.constitution)
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeScopeReview
-    CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeScope
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","key":["cn_01_001","2018-03-11",95,0,"3","自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。","List (CnLaw.Semantics.Constitution.LocalOrgans.Organ × CnLaw.Semantics.Constitution.LocalOrgans.Matter)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.LocalOrgans.autonomousStatutoryMatters
-    CnLaw.Semantics.Constitution.LocalOrgans.autonomousStatutoryMattersProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","key":["cn_01_001","2018-03-11",95,0,"2","地方各级人民代表大会和地方各级人民政府的组织由法律规定。","List (CnLaw.Semantics.Constitution.LocalOrgans.Organ × CnLaw.Semantics.Constitution.LocalOrgans.Matter)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.LocalOrgans.ordinaryStatutoryMatters
-    CnLaw.Semantics.Constitution.LocalOrgans.ordinaryStatutoryMattersProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","key":["cn_01_001","2018-03-11",95,0,"3","自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。","List CnLaw.Semantics.Constitution.LocalOrgans.Unit","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.LocalOrgans.autonomousEstablishmentUnits
-    CnLaw.Semantics.Constitution.LocalOrgans.autonomousEstablishmentProjection
-    NormSemanticsPilot.constitution)
-
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.Organizations","key":["cn_01_001","2018-03-11",85,0,"1","中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关。","CnLaw.Organization.OrgId","subject"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -3996,6 +4239,107 @@ end
   (CnLawNormVerify.organizationActorRegressions
     CnLaw.Semantics.OrganizationAuthority.peopleProcuratorateClass
     CnLaw.Semantics.OrganizationAuthority.peopleProcuratorateNames
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»","key":["cn_01_001","2018-03-11",1,0,"2","禁止任何组织或者个人破坏社会主义制度。","CnLawNormVerify.ConstitutionStateNature.ban","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionStateNature.regressions
+    CnLaw.Semantics.Constitution.StateInstitutions.prohibitUndermineHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionStateNature.ban
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»","key":["cn_01_001","2018-03-11",1,0,"1","中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。","CnLawNormVerify.ConstitutionStateNature.nature","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionStateNature.regressions
+    CnLaw.Semantics.Constitution.StateInstitutions.stateNatureHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionStateNature.nature
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»","key":["cn_01_001","2018-03-11",1,0,"2","中国共产党领导是中国特色社会主义最本质的特征。","CnLawNormVerify.ConstitutionStateNature.party","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionStateNature.regressions
+    CnLaw.Semantics.Constitution.StateInstitutions.partyLeadershipHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionStateNature.party
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»","key":["cn_01_001","2018-03-11",1,0,"2","社会主义制度是中华人民共和国的根本制度。","CnLawNormVerify.ConstitutionStateNature.system","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionStateNature.regressions
+    CnLaw.Semantics.Constitution.StateInstitutions.fundamentalSystemHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionStateNature.system
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»","key":["cn_01_001","2018-03-11",30,0,"2","直辖市和较大的市分为区、县。自治州分为县、自治县、市。","List\n  (CnLaw.Semantics.Constitution.LocalOrgans.Unit ×\n    CnLaw.Semantics.Constitution.LocalOrgans.Unit × CnLaw.Organization.FactStatus)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.secondParagraphEdges
+    CnLaw.Semantics.Constitution.LocalOrgans.secondParagraphEdgesProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»","key":["cn_01_001","2018-03-11",30,0,"1","中华人民共和国的行政区域划分如下：\n（一）全国分为省、自治区、直辖市；\n（二）省、自治区分为自治州、县、自治县、市；\n（三）县、自治县分为乡、民族乡、镇。","List (Option CnLaw.Semantics.Constitution.LocalOrgans.Unit × CnLaw.Semantics.Constitution.LocalOrgans.Unit)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.firstParagraphEdgesBinding
+    CnLaw.Semantics.Constitution.LocalOrgans.firstParagraphProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»","key":["cn_01_001","2018-03-11",30,0,"3","自治区、自治州、自治县都是民族自治地方。","List CnLaw.Semantics.Constitution.LocalOrgans.Unit","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.ethnicAutonomousAreasBinding
+    CnLaw.Semantics.Constitution.LocalOrgans.ethnicAutonomousAreasProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","key":["cn_01_001","2018-03-11",95,0,"1","省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。","List CnLaw.Semantics.Constitution.LocalOrgans.Unit","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.ordinaryEstablishmentUnits
+    CnLaw.Semantics.Constitution.LocalOrgans.ordinaryEstablishmentProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","key":["cn_01_001","2018-03-11",95,0,"3","自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。","List ℕ","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.autonomousPrincipleSectionBinding
+    CnLaw.Semantics.Constitution.LocalOrgans.autonomousPrincipleSectionsProjection
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeScopeReview
+    CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeScope
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","key":["cn_01_001","2018-03-11",95,0,"3","自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。","List (CnLaw.Semantics.Constitution.LocalOrgans.Organ × CnLaw.Semantics.Constitution.LocalOrgans.Matter)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.autonomousStatutoryMatters
+    CnLaw.Semantics.Constitution.LocalOrgans.autonomousStatutoryMattersProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","key":["cn_01_001","2018-03-11",95,0,"2","地方各级人民代表大会和地方各级人民政府的组织由法律规定。","List (CnLaw.Semantics.Constitution.LocalOrgans.Organ × CnLaw.Semantics.Constitution.LocalOrgans.Matter)","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.ordinaryStatutoryMatters
+    CnLaw.Semantics.Constitution.LocalOrgans.ordinaryStatutoryMattersProjection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment","key":["cn_01_001","2018-03-11",95,0,"3","自治区、自治州、自治县设立自治机关。自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。","List CnLaw.Semantics.Constitution.LocalOrgans.Unit","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.autonomousEstablishmentUnits
+    CnLaw.Semantics.Constitution.LocalOrgans.autonomousEstablishmentProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists","key":["cn_01_001","2018-03-11",65,0,"8","全国人民代表大会常务委员会的组成人员不得担任国家行政机关、监察机关、审判机关和检察机关的职务。","List CnLaw.Semantics.Constitution.CommitteeLists.OfficeClass","enumeration"]}
@@ -4125,7 +4469,7 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.standingEstablishmentProjection
     NormSemanticsPilot.constitution)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","key":["cn_01_001","2018-03-11",103,0,"1","县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。","List (CnLaw.Semantics.Constitution.LocalOrgans.LocalStandingSeat × Option Nat)","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization","key":["cn_01_001","2018-03-11",103,0,"1","县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。","List (CnLaw.Semantics.Constitution.LocalOrgans.LocalStandingSeat × Option ℕ)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -4189,6 +4533,70 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.localCongressNames
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»","key":["cn_01_001","2018-03-11",2,0,"1","中华人民共和国的一切权力属于人民。","CnLawNormVerify.ConstitutionSovereignty.holder","typedAspect"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionSovereignty.regressions
+    CnLaw.Semantics.Constitution.StateInstitutions.popularSovereigntyHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionSovereignty.holder
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»","key":["cn_01_001","2018-03-11",2,0,"3","人民依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务。","CnLawNormVerify.ConstitutionSovereignty.matters","typedAspect"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionSovereignty.regressions
+    CnLaw.Semantics.Constitution.StateInstitutions.publicManagementHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionSovereignty.matters
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»","key":["cn_01_001","2018-03-11",2,0,"2","人民行使国家权力的机关是全国人民代表大会和地方各级人民代表大会。","CnLawNormVerify.ConstitutionSovereignty.organs","typedAspect"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionSovereignty.regressions
+    CnLaw.Semantics.Constitution.StateInstitutions.powerOrgansHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionSovereignty.organs
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»","key":["cn_01_001","2018-03-11",2,0,"2","人民行使国家权力的机关是全国人民代表大会和地方各级人民代表大会。","CnLawNormVerify.ConstitutionSovereignty.exercise","typedAspect"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionSovereignty.regressions
+    CnLaw.Semantics.Constitution.StateInstitutions.powerOrgansHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionSovereignty.exercise
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»","key":["cn_01_001","2018-03-11",3,0,"2","全国人民代表大会和地方各级人民代表大会都由民主选举产生，对人民负责，受人民监督。","CnLawNormVerify.ConstitutionOrganization.actors","typedAspect"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionOrganization.regressions
+    CnLaw.Semantics.Constitution.StateInstitutions.representativeOriginHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionOrganization.actors
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»","key":["cn_01_001","2018-03-11",3,0,"2","全国人民代表大会和地方各级人民代表大会都由民主选举产生，对人民负责，受人民监督。","CnLawNormVerify.ConstitutionOrganization.modes","typedAspect"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionOrganization.regressions
+    CnLaw.Semantics.Constitution.StateInstitutions.representativeOriginHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionOrganization.modes
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»","key":["cn_01_001","2018-03-11",3,0,"4","中央和地方的国家机构职权的划分，遵循在中央的统一领导下，充分发挥地方的主动性、积极性的原则。","CnLawNormVerify.ConstitutionOrganization.division","typedAspect"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionOrganization.regressions
+    CnLaw.Semantics.Constitution.StateInstitutions.centralLocalDivisionHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionOrganization.division
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»","key":["cn_01_001","2018-03-11",3,0,"1","中华人民共和国的国家机构实行民主集中制的原则。","CnLawNormVerify.ConstitutionOrganization.centralism","typedAspect"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionOrganization.regressions
+    CnLaw.Semantics.Constitution.StateInstitutions.democraticCentralismHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionOrganization.centralism
+    NormSemanticsPilot.constitution)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans","key":["cn_01_001","2018-03-11",29,0,"1","中华人民共和国的武装力量属于人民。它的任务是巩固国防，抵抗侵略，保卫祖国，保卫人民的和平劳动，参加国家建设事业，努力为人民服务。","List CnLaw.Semantics.Constitution.StateInstitutions.ArmedForcesPurpose","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -4197,124 +4605,12 @@ end
     CnLaw.Semantics.Constitution.StateInstitutions.armedForcesPurposesProjection
     NormSemanticsPilot.constitution)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans","key":["cn_01_001","2018-03-11",1,0,"2","中国共产党领导是中国特色社会主义最本质的特征。","List CnLaw.Semantics.Constitution.StateInstitutions.StatePrinciple","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateInstitutions.partyLeadershipPrinciple
-    CnLaw.Semantics.Constitution.StateInstitutions.partyLeadershipPrincipleProjection
-    NormSemanticsPilot.constitution)
-
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans","key":["cn_01_001","2018-03-11",29,0,"2","国家加强武装力量的革命化、现代化、正规化的建设，增强国防力量。","List CnLaw.Semantics.Constitution.StateInstitutions.DefenseConstructionGoal","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Constitution.StateInstitutions.defenseConstructionGoals
     CnLaw.Semantics.Constitution.StateInstitutions.defenseConstructionGoalsProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans","key":["cn_01_001","2018-03-11",3,0,"2","全国人民代表大会和地方各级人民代表大会都由民主选举产生，对人民负责，受人民监督。","List CnLaw.Semantics.Constitution.StateInstitutions.RepresentativeOrganRelation","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateInstitutions.representativeOrganRelations
-    CnLaw.Semantics.Constitution.StateInstitutions.representativeOrganRelationsProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans","key":["cn_01_001","2018-03-11",2,0,"3","人民依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务。","List\n  (CnLaw.Semantics.Shared.ActionVocabulary.Action ×\n    CnLaw.Semantics.Constitution.StateInstitutions.PublicManagementMatter)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateInstitutions.publicManagementMatters
-    CnLaw.Semantics.Constitution.StateInstitutions.publicManagementMattersProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans","key":["cn_01_001","2018-03-11",2,0,"2","人民行使国家权力的机关是全国人民代表大会和地方各级人民代表大会。","List CnLaw.Organization.OrgRef","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateInstitutions.statePowerOrganRefsBinding
-    CnLaw.Semantics.Constitution.StateInstitutions.statePowerOrganRefsProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans","key":["cn_01_001","2018-03-11",1,0,"2","禁止任何组织或者个人破坏社会主义制度。","List CnLaw.Semantics.Constitution.StateInstitutions.FundamentalSystemSubject","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateInstitutions.fundamentalSystemSubjects
-    CnLaw.Semantics.Constitution.StateInstitutions.fundamentalSystemSubjectsProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans","key":["cn_01_001","2018-03-11",2,0,"2","人民行使国家权力的机关是全国人民代表大会和地方各级人民代表大会。","List (CnLaw.Organization.OrgRef × CnLaw.Semantics.Shared.ActionVocabulary.Action)","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateInstitutions.statePowerExercise
-    CnLaw.Semantics.Constitution.StateInstitutions.statePowerExerciseProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans","key":["cn_01_001","2018-03-11",3,0,"3","国家行政机关、监察机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。","List CnLaw.Semantics.Constitution.StateInstitutions.RepresentativeOrganRelation","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateInstitutions.congressAccountabilityRelations
-    CnLaw.Semantics.Constitution.StateInstitutions.congressAccountabilityRelationsProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans","key":["cn_01_001","2018-03-11",3,0,"4","中央和地方的国家机构职权的划分，遵循在中央的统一领导下，充分发挥地方的主动性、积极性的原则。","List CnLaw.Semantics.Constitution.StateInstitutions.StatePrinciple","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateInstitutions.centralLocalDivisionPrinciples
-    CnLaw.Semantics.Constitution.StateInstitutions.centralLocalDivisionPrinciplesProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans","key":["cn_01_001","2018-03-11",1,0,"2","社会主义制度是中华人民共和国的根本制度。","List CnLaw.Semantics.Constitution.StateInstitutions.StatePrinciple","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateInstitutions.socialistFundamentalSystem
-    CnLaw.Semantics.Constitution.StateInstitutions.socialistFundamentalSystemProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans","key":["cn_01_001","2018-03-11",3,0,"2","全国人民代表大会和地方各级人民代表大会都由民主选举产生，对人民负责，受人民监督。","List CnLaw.Organization.OrgRef","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateInstitutions.representativeOrganActors
-    CnLaw.Semantics.Constitution.StateInstitutions.representativeOrganActorsProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans","key":["cn_01_001","2018-03-11",1,0,"1","中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。","List CnLaw.Semantics.Constitution.StateInstitutions.StatePrinciple","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNature
-    CnLaw.Semantics.Constitution.StateInstitutions.constitutionalStateNatureProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans","key":["cn_01_001","2018-03-11",3,0,"1","中华人民共和国的国家机构实行民主集中制的原则。","List CnLaw.Semantics.Constitution.StateInstitutions.StatePrinciple","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateInstitutions.democraticCentralismPrinciple
-    CnLaw.Semantics.Constitution.StateInstitutions.democraticCentralismProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans","key":["cn_01_001","2018-03-11",2,0,"1","中华人民共和国的一切权力属于人民。","List CnLaw.Semantics.Constitution.StateInstitutions.StatePrinciple","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateInstitutions.popularSovereigntyPrinciple
-    CnLaw.Semantics.Constitution.StateInstitutions.popularSovereigntyProjection
-    NormSemanticsPilot.constitution)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans","key":["cn_01_001","2018-03-11",3,0,"3","国家行政机关、监察机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。","List CnLaw.Organization.OrgType","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.Constitution.StateInstitutions.congressAccountableClassesBinding
-    CnLaw.Semantics.Constitution.StateInstitutions.congressAccountableClassesProjection
     NormSemanticsPilot.constitution)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers","key":["cn_01_001","2018-03-11",31,0,"1","国家在必要时得设立特别行政区。在特别行政区内实行的制度按照具体情况由全国人民代表大会以法律规定。","List (CnLaw.Organization.OrgId × CnLaw.Semantics.Shared.ActionVocabulary.Action)","enumeration"]}
@@ -4407,7 +4703,7 @@ end
     CnLaw.Semantics.Constitution.standingItem1Binding
     NormSemanticsPilot.constitution)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress","key":["cn_01_001","2018-03-11",61,0,"1","全国人民代表大会会议每年举行一次，由全国人民代表大会常务委员会召集。","List (CnLaw.Organization.OrgId × Nat × CnLaw.Semantics.ComparisonConditions.Unit)","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress","key":["cn_01_001","2018-03-11",61,0,"1","全国人民代表大会会议每年举行一次，由全国人民代表大会常务委员会召集。","List (CnLaw.Organization.OrgId × ℕ × CnLaw.Semantics.ComparisonConditions.Unit)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -4423,7 +4719,7 @@ end
     CnLaw.Semantics.Constitution.Congress.presidiumAppointmentProjection
     NormSemanticsPilot.constitution)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress","key":["cn_01_001","2018-03-11",60,0,"1","全国人民代表大会每届任期五年。","List (Nat × CnLaw.Semantics.ComparisonConditions.Unit)","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress","key":["cn_01_001","2018-03-11",60,0,"1","全国人民代表大会每届任期五年。","List (ℕ × CnLaw.Semantics.ComparisonConditions.Unit)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -4649,7 +4945,7 @@ end
     CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeCompositionProjection
     NormSemanticsPilot.constitution)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm","key":["cn_01_001","2018-03-11",65,0,"5","委员若干人。","List (CnLaw.Semantics.Constitution.StandingCommitteeTerm.Office × Option Nat)","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm","key":["cn_01_001","2018-03-11",65,0,"5","委员若干人。","List (CnLaw.Semantics.Constitution.StandingCommitteeTerm.Office × Option ℕ)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -4665,7 +4961,7 @@ end
     CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeElectionRelationProjection
     NormSemanticsPilot.constitution)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm","key":["cn_01_001","2018-03-11",65,0,"2","委员长，","List (CnLaw.Semantics.Constitution.StandingCommitteeTerm.Office × Option Nat)","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm","key":["cn_01_001","2018-03-11",65,0,"2","委员长，","List (CnLaw.Semantics.Constitution.StandingCommitteeTerm.Office × Option ℕ)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -4686,7 +4982,7 @@ end
     CnLaw.Semantics.Constitution.StandingCommitteeTerm.committeeTermRulesProjection
     NormSemanticsPilot.constitution)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm","key":["cn_01_001","2018-03-11",65,0,"3","副委员长若干人，","List (CnLaw.Semantics.Constitution.StandingCommitteeTerm.Office × Option Nat)","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm","key":["cn_01_001","2018-03-11",65,0,"3","副委员长若干人，","List (CnLaw.Semantics.Constitution.StandingCommitteeTerm.Office × Option ℕ)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -4694,7 +4990,7 @@ end
     CnLaw.Semantics.Constitution.StandingCommitteeTerm.viceChairSeatProjection
     NormSemanticsPilot.constitution)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm","key":["cn_01_001","2018-03-11",65,0,"4","秘书长，","List (CnLaw.Semantics.Constitution.StandingCommitteeTerm.Office × Option Nat)","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm","key":["cn_01_001","2018-03-11",65,0,"4","秘书长，","List (CnLaw.Semantics.Constitution.StandingCommitteeTerm.Office × Option ℕ)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -4702,7 +4998,7 @@ end
     CnLaw.Semantics.Constitution.StandingCommitteeTerm.secretaryGeneralSeatProjection
     NormSemanticsPilot.constitution)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm","key":["cn_01_001","2018-03-11",66,0,"2","委员长、副委员长连续任职不得超过两届。","List (CnLaw.Semantics.Constitution.StandingCommitteeTerm.Office × Nat)","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm","key":["cn_01_001","2018-03-11",66,0,"2","委员长、副委员长连续任职不得超过两届。","List (CnLaw.Semantics.Constitution.StandingCommitteeTerm.Office × ℕ)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -5600,7 +5896,7 @@ end
     CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers.currentTermBinding
     NormSemanticsPilot.constitution)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers","key":["cn_01_001","2018-03-11",98,0,"1","地方各级人民代表大会每届任期五年。","List (Nat × CnLaw.Semantics.ComparisonConditions.Unit)","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers","key":["cn_01_001","2018-03-11",98,0,"1","地方各级人民代表大会每届任期五年。","List (ℕ × CnLaw.Semantics.ComparisonConditions.Unit)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -7172,7 +7468,7 @@ end
     CnLaw.Semantics.Constitution.SupervisionCommissions.directorTermRulesProjection
     NormSemanticsPilot.constitution)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions","key":["cn_01_001","2018-03-11",124,0,"4","副主任若干人，","List (CnLaw.Semantics.Constitution.SupervisionCommissions.Seat × Option Nat)","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions","key":["cn_01_001","2018-03-11",124,0,"4","副主任若干人，","List (CnLaw.Semantics.Constitution.SupervisionCommissions.Seat × Option ℕ)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -7180,7 +7476,7 @@ end
     CnLaw.Semantics.Constitution.SupervisionCommissions.deputySeatProjection
     NormSemanticsPilot.constitution)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions","key":["cn_01_001","2018-03-11",124,0,"2","监察委员会由下列人员组成：","List (CnLaw.Semantics.Constitution.SupervisionCommissions.Seat × Option Nat)","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions","key":["cn_01_001","2018-03-11",124,0,"2","监察委员会由下列人员组成：","List (CnLaw.Semantics.Constitution.SupervisionCommissions.Seat × Option ℕ)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -7188,7 +7484,7 @@ end
     CnLaw.Semantics.Constitution.SupervisionCommissions.commissionCompositionHeadingProjection
     NormSemanticsPilot.constitution)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions","key":["cn_01_001","2018-03-11",124,0,"2","监察委员会由下列人员组成：","List (CnLaw.Semantics.Constitution.SupervisionCommissions.Seat × Option Nat)","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions","key":["cn_01_001","2018-03-11",124,0,"2","监察委员会由下列人员组成：","List (CnLaw.Semantics.Constitution.SupervisionCommissions.Seat × Option ℕ)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -7196,7 +7492,7 @@ end
     CnLaw.Semantics.Constitution.SupervisionCommissions.commissionCompositionProjection
     NormSemanticsPilot.constitution)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions","key":["cn_01_001","2018-03-11",124,0,"5","委员若干人。","List (CnLaw.Semantics.Constitution.SupervisionCommissions.Seat × Option Nat)","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions","key":["cn_01_001","2018-03-11",124,0,"5","委员若干人。","List (CnLaw.Semantics.Constitution.SupervisionCommissions.Seat × Option ℕ)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -7204,7 +7500,7 @@ end
     CnLaw.Semantics.Constitution.SupervisionCommissions.memberSeatProjection
     NormSemanticsPilot.constitution)
 
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions","key":["cn_01_001","2018-03-11",124,0,"3","主任，","List (CnLaw.Semantics.Constitution.SupervisionCommissions.Seat × Option Nat)","enumeration"]}
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions","key":["cn_01_001","2018-03-11",124,0,"3","主任，","List (CnLaw.Semantics.Constitution.SupervisionCommissions.Seat × Option ℕ)","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.enumerationProjectionRegressions
@@ -7220,9 +7516,113 @@ end
     CnLaw.Semantics.Constitution.SupervisionCommissions.supervisionEstablishmentActionProjection
     NormSemanticsPilot.constitution)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»","key":["cn_01_001","2018-03-11",4,0,"1","中华人民共和国各民族一律平等。","CnLawNormVerify.ConstitutionEthnicRelations.equality","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionEthnicRelations.regressions
+    CnLaw.Semantics.Constitution.EthnicRelations.ethnicEqualityHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionEthnicRelations.equality
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»","key":["cn_01_001","2018-03-11",4,0,"3","各民族自治地方都是中华人民共和国不可分离的部分。","CnLawNormVerify.ConstitutionEthnicRelations.areas","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionEthnicRelations.regressions
+    CnLaw.Semantics.Constitution.EthnicRelations.autonomousAreasInStateHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionEthnicRelations.areas
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»","key":["cn_01_001","2018-03-11",4,0,"2","国家根据各少数民族的特点和需要，帮助各少数民族地区加速经济和文化的发展。","CnLawNormVerify.ConstitutionEthnicRelations.assistance","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionEthnicRelations.regressions
+    CnLaw.Semantics.Constitution.EthnicRelations.minorityDevelopmentHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionEthnicRelations.assistance
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»","key":["cn_01_001","2018-03-11",4,0,"4","各民族都有使用和发展自己的语言文字的自由，都有保持或者改革自己的风俗习惯的自由。","CnLawNormVerify.ConstitutionEthnicRelations.freedoms","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionEthnicRelations.regressions
+    CnLaw.Semantics.Constitution.EthnicRelations.culturalFreedomsHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionEthnicRelations.freedoms
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»","key":["cn_01_001","2018-03-11",8,0,"3","国家保护城乡集体经济组织的合法的权利和利益，鼓励、指导和帮助集体经济的发展。","CnLawNormVerify.ConstitutionCollective.protection","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionCollective.regressions
+    CnLaw.Semantics.Constitution.CollectiveEconomy.protectAndSupportHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionCollective.protection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»","key":["cn_01_001","2018-03-11",8,0,"2","城镇中的手工业、工业、建筑业、运输业、商业、服务业等行业的各种形式的合作经济，都是社会主义劳动群众集体所有制经济。","CnLawNormVerify.ConstitutionCollective.urban","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionCollective.regressions
+    CnLaw.Semantics.Constitution.CollectiveEconomy.urbanCooperativesHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionCollective.urban
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»","key":["cn_01_001","2018-03-11",8,0,"1","参加农村集体经济组织的劳动者，有权在法律规定的范围内经营自留地、自留山、家庭副业和饲养自留畜。","CnLawNormVerify.ConstitutionCollective.rights","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionCollective.regressions
+    CnLaw.Semantics.Constitution.CollectiveEconomy.boundedRuralRightsHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionCollective.rights
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«009-NaturalResources»","key":["cn_01_001","2018-03-11",9,0,"1","矿藏、水流、森林、山岭、草原、荒地、滩涂等自然资源，都属于国家所有，即全民所有；由法律规定属于集体所有的森林和山岭、草原、荒地、滩涂除外。","CnLawNormVerify.ConstitutionResources.ownership","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionResources.regressions
+    CnLaw.Semantics.Constitution.NaturalResources.resourceOwnershipHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionResources.ownership
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«009-NaturalResources»","key":["cn_01_001","2018-03-11",9,0,"2","国家保障自然资源的合理利用，保护珍贵的动物和植物。","CnLawNormVerify.ConstitutionResources.duties","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionResources.regressions
+    CnLaw.Semantics.Constitution.NaturalResources.protectResourcesHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionResources.duties
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«009-NaturalResources»","key":["cn_01_001","2018-03-11",9,0,"2","禁止任何组织或者个人用任何手段侵占或者破坏自然资源。","CnLawNormVerify.ConstitutionResources.ban","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionResources.regressions
+    CnLaw.Semantics.Constitution.NaturalResources.prohibitEncroachmentHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionResources.ban
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«010-Land»","key":["cn_01_001","2018-03-11",10,0,"1","城市的土地属于国家所有。","CnLawNormVerify.ConstitutionLand.current","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionLand.regressions
+    CnLaw.Semantics.Constitution.Land.urbanLandHistory_v_50_48_49_56_45_48_51_45_49_49
+    CnLawNormVerify.ConstitutionLand.current
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»","key":["cn_01_001","2018-03-11",3,0,"3","国家行政机关、监察机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。","CnLawNormVerify.ConstitutionOrganization.classes","typedAspect"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionOrganization.regressions
+    CnLawNormVerify.ConstitutionOrganization.accountability
+    CnLawNormVerify.ConstitutionOrganization.classes
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»","key":["cn_01_001","2018-03-11",3,0,"3","国家行政机关、监察机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。","CnLawNormVerify.ConstitutionOrganization.duties","typedAspect"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionOrganization.regressions
+    CnLawNormVerify.ConstitutionOrganization.accountability
+    CnLawNormVerify.ConstitutionOrganization.duties
+    NormSemanticsPilot.constitution)
+
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.editionNameRegressions
-    CnLaw.Semantics.Constitution.constitutionFamily
+    CnLaw.Semantics.Constitution.editionFamily
     NormSemanticsPilot.constitution
     CnLawNational.S.Constitution.S001.statute)
 
@@ -7297,6 +7697,46 @@ end
     (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.LocalOrgans.grassrootsSecondParagraphHistoricalTexts 5 "第一百一十一条　")
     "第一百一十一条　城市和农村按居民居住地区设立的居民委员会或者村民委员会是基层群众性自治组织。居民委员会、村民委员会的主任、副主任和委员由居民选举。居民委员会、村民委员会同基层政权的相互关系由法律规定。\n居民委员会、村民委员会设人民调解、治安保卫、公共卫生等委员会，办理本居住地区的公共事务和公益事业，调解民间纠纷，协助维护社会治安，并且向人民政府反映群众的意见、要求和提出建议。"
     .exactParagraph)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»","key":["cn_01_001","2018-03-11",5,0,"1","中华人民共和国实行依法治国，建设社会主义法治国家。","CnLawNormVerify.ConstitutionRuleOfLaw.governance","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionRuleOfLaw.regressions
+    (CnLawNormVerify.CheckedSentence.selectPrinted CnLaw.Semantics.Constitution.RuleOfLaw.ruleOfLawState.modelAt CnLaw.Semantics.Constitution.RuleOfLaw.article5.retainedEditions 5)
+    CnLawNormVerify.ConstitutionRuleOfLaw.governance
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»","key":["cn_01_001","2018-03-11",5,0,"2","国家维护社会主义法制的统一和尊严。","CnLawNormVerify.ConstitutionRuleOfLaw.unity","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionRuleOfLaw.regressions
+    (CnLawNormVerify.CheckedSentence.selectPrinted CnLaw.Semantics.Constitution.RuleOfLaw.legalUnity.modelAt CnLaw.Semantics.Constitution.RuleOfLaw.article5.retainedEditions 5)
+    CnLawNormVerify.ConstitutionRuleOfLaw.unity
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»","key":["cn_01_001","2018-03-11",5,0,"3","一切法律、行政法规和地方性法规都不得同宪法相抵触。","CnLawNormVerify.ConstitutionRuleOfLaw.supremacy","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionRuleOfLaw.regressions
+    (CnLawNormVerify.CheckedSentence.selectPrinted CnLaw.Semantics.Constitution.RuleOfLaw.constitutionalSupremacy.modelAt CnLaw.Semantics.Constitution.RuleOfLaw.article5.retainedEditions 5)
+    CnLawNormVerify.ConstitutionRuleOfLaw.supremacy
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»","key":["cn_01_001","2018-03-11",5,0,"4","一切国家机关和武装力量、各政党和各社会团体、各企业事业组织都必须遵守宪法和法律。","CnLawNormVerify.ConstitutionRuleOfLaw.compliance","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionRuleOfLaw.regressions
+    (CnLawNormVerify.CheckedSentence.selectPrinted CnLaw.Semantics.Constitution.RuleOfLaw.complianceDuty.modelAt CnLaw.Semantics.Constitution.RuleOfLaw.article5.retainedEditions 5)
+    CnLawNormVerify.ConstitutionRuleOfLaw.compliance
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»","key":["cn_01_001","2018-03-11",5,0,"5","任何组织或者个人都不得有超越宪法和法律的特权。","CnLawNormVerify.ConstitutionRuleOfLaw.privilege","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionRuleOfLaw.regressions
+    (CnLawNormVerify.CheckedSentence.selectPrinted CnLaw.Semantics.Constitution.RuleOfLaw.noPrivilege.modelAt CnLaw.Semantics.Constitution.RuleOfLaw.article5.retainedEditions 5)
+    CnLawNormVerify.ConstitutionRuleOfLaw.privilege
+    NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLawNormVerify.optionalHistoricalQuotationRegressions
@@ -8641,3 +9081,27 @@ end
     (CnLaw.LegalModel.HistoricalQuotationProjection.witnessAt? CnLaw.Semantics.Constitution.CouncilFunctions.historicalItem8Quotations 5 "第八十九条　")
     "第八十九条　国务院行使下列职权：\n（一）根据宪法和法律，规定行政措施，制定行政法规，发布决定和命令；\n（二）向全国人民代表大会或者全国人民代表大会常务委员会提出议案；\n（三）规定各部和各委员会的任务和职责，统一领导各部和各委员会的工作，并且领导不属于各部和各委员会的全国性的行政工作；\n（四）统一领导全国地方各级国家行政机关的工作，规定中央和省、自治区、直辖市的国家行政机关的职权的具体划分；\n（五）编制和执行国民经济和社会发展计划和国家预算；\n（六）领导和管理经济工作和城乡建设、生态文明建设；\n（七）领导和管理教育、科学、文化、卫生、体育和计划生育工作；\n（八）领导和管理民政、公安、司法行政等工作；\n（九）管理对外事务，同外国缔结条约和协定；\n（十）领导和管理国防建设事业；\n（十一）领导和管理民族事务，保障少数民族的平等权利和民族自治地方的自治权利；\n（十二）保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益；\n（十三）改变或者撤销各部、各委员会发布的不适当的命令、指示和规章；\n（十四）改变或者撤销地方各级国家行政机关的不适当的决定和命令；\n（十五）批准省、自治区、直辖市的区域划分，批准自治州、县、自治县、市的建置和区域划分；\n（十六）依照法律规定决定省、自治区、直辖市的范围内部分地区进入紧急状态；\n（十七）审定行政机构的编制，依照法律规定任免、培训、考核和奖惩行政人员；\n（十八）全国人民代表大会和全国人民代表大会常务委员会授予的其他职权。"
     .exactParagraph)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»","key":["cn_01_001","2018-03-11",4,0,"1","国家保障各少数民族的合法的权利和利益，维护和发展各民族的平等团结互助和谐关系。","CnLawNormVerify.ConstitutionEthnicRelations.protection","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionEthnicRelations.regressions
+    (CnLawNormVerify.CheckedSentence.selectRetained CnLaw.Semantics.Constitution.EthnicRelations.protectionAndRelations.modelInEdition 5)
+    CnLawNormVerify.ConstitutionEthnicRelations.protection
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«007-StateOwnershipEconomy»","key":["cn_01_001","2018-03-11",7,0,"1","国家保障国有经济的巩固和发展。","CnLawNormVerify.ConstitutionEconomy.guarantee","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionEconomy.regressions
+    (CnLawNormVerify.CheckedSentence.selectRetained CnLaw.Semantics.Constitution.StateOwnershipEconomy.protectEconomy.modelInEdition 5)
+    CnLawNormVerify.ConstitutionEconomy.guarantee
+    NormSemanticsPilot.constitution)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»","key":["cn_01_001","2018-03-11",8,0,"1","农村中的生产、供销、信用、消费等各种形式的合作经济，是社会主义劳动群众集体所有制经济。","CnLawNormVerify.ConstitutionCollective.rural","typedSentence"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.ConstitutionCollective.regressions
+    (CnLawNormVerify.CheckedSentence.selectRetained CnLaw.Semantics.Constitution.CollectiveEconomy.ruralCooperatives.modelInEdition 5)
+    CnLawNormVerify.ConstitutionCollective.rural
+    NormSemanticsPilot.constitution)

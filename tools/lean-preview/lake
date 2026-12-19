@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""Workspace-only proxy for lake serve; delegate normal Lake commands unchanged."""
+import os
+from pathlib import Path
+import shutil
+import sys
+
+own_dir = Path(__file__).resolve().parent
+search = os.pathsep.join(
+    part for part in os.get_exec_path()
+    if Path(part or ".").resolve() != own_dir
+)
+lake = shutil.which("lake", path=search)
+if not lake:
+    sys.exit("Lean term preview: cannot find the real lake after excluding the workspace launcher")
+index = os.environ.get("CNLAW_TERM_PREVIEW_INDEX")
+revision = os.environ.get("CNLAW_TERM_PREVIEW_REVISION")
+if sys.argv[1:2] != ["serve"] or not (index and revision):
+    os.execv(lake, [lake, *sys.argv[1:]])
+server = own_dir.parents[1] / "scripts" / "lean_term_preview_server.py"
+os.execv(sys.executable, [sys.executable, str(server), "--index", index, "--revision", revision,
+                          "--", lake, *sys.argv[1:]])

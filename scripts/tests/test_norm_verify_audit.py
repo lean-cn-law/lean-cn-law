@@ -116,6 +116,13 @@ class FakeTreeMixin:
 
 
 class ScopeClassificationTests(unittest.TestCase, FakeTreeMixin):
+    def test_enumerated_advisories_do_not_exempt_unknown_tool_sources(self) -> None:
+        self.assertEqual("advisory-programs", scope._classify_one(
+            "tools/linglib-pilot/PrintArticleLayers.lean", False))
+        self.assertEqual("lean-tests", scope._classify_one("Tests/DerivedTerminology.lean", False))
+        self.assertIsNone(scope._classify_one("tools/linglib-pilot/NewUnreviewed.lean", False))
+        self.assertIsNone(scope._classify_one("tests/NotInSuite.lean", False))
+
     def test_real_tree_leaves_no_unclassified_lean_object(self) -> None:
         result = scope.classify(ROOT)
         self.assertEqual((), result.unclassified, scope.render_scope_ledger(result))
@@ -261,6 +268,7 @@ class ScopeClassificationTests(unittest.TestCase, FakeTreeMixin):
                     "judgment-replay": 1,
                     "research-artifact": 1,
                     "lean-tests": 0,
+                    "advisory-programs": 0,
                     "generator-source": 0,
                 },
                 result.counts(),

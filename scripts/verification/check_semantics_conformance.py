@@ -24,6 +24,8 @@ ANTI_BYPASS_GUARDED_INFRA = (
 )
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from lean_module_path import module_name_for_path, source_path_for_module, valid_module_name
+
 
 def complete_source_articles(source: dict):
     """Read independently pinned source articles; no model quotation as authority."""
@@ -31,18 +33,9 @@ def complete_source_articles(source: dict):
     if text is None:
         return []
     from parsers import parse_single_markdown
-    manifest = (ROOT / text["manifest"]).resolve()
-    file = (manifest.parent / text["file"]).resolve()
-    if not (manifest.is_relative_to(ROOT / "corpus") and file.is_relative_to(ROOT / "corpus")):
-        raise ValueError("Complete source evidence must be in the corpus")
-    [row] = [r for r in json.loads(manifest.read_text(encoding="utf-8"))
-             if r["file"] == text["file"]]
-    if (row.get("law_id"), row.get("edition"), row.get("kind")) != (
-            source["law"], source["edition"], "consolidated_edition"):
-        raise ValueError(f"Complete source does not attest the registered law edition: {file}")
-    raw = file.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != row["body_sha256"]:
-        raise ValueError(f"Complete source digest mismatch: {file}")
+    from corpus_checksums import read_registered_complete_archive
+    _, raw = read_registered_complete_archive(ROOT, source)
+    file = ROOT / text
     return parse_single_markdown(source["law"], file, file.relative_to(ROOT).as_posix(), source_bytes=raw)
 
 
@@ -275,12 +268,27 @@ def anti_bypass_transition_for_base(base: str, pr_number: int | None) -> tuple[b
     return anti_bypass_transition(pr_number, paths)
 
 
+def audit_shared_enumerations(modules: set[str]) -> set[str]:
+    """Select both sides of a split mapping without a reverse production import.
+
+    LocalOrgans.Unit is declared in the ordinary divisions article. Its special
+    administrative region constructor is mapped only by the next article.
+    Lean collects constructor evidence only from selected modules. Changing
+    either side (including removing the mapping) must recheck the declaration.
+    """
+    chapter = Path("CnLaw/Semantics/Constitution/1-GeneralPrinciples")
+    divisions = {module_name_for_path(chapter / name) for name in (
+        "030-AdministrativeDivisions.lean", "031-SpecialAdministrativeRegions.lean",
+    )}
+    return modules | divisions if modules & divisions else modules
+
+
 def changed_modules(base):
     output = subprocess.check_output(
         ["git", "diff", "--name-only", "-z", "--diff-filter=ACMR", base, "HEAD", "--", "CnLaw/Semantics"],
         cwd=ROOT,
     )
-    return sorted({p[:-5].replace("/", ".") for p in output.decode().split("\0") if p.endswith(".lean")})
+    return sorted({module_name_for_path(Path(p)) for p in output.decode().split("\0") if p.endswith(".lean")})
 
 
 def scripts_lean_violations(base, root=ROOT, head="HEAD"):
@@ -311,7 +319,7 @@ def edition_owner_candidates(root=ROOT) -> set[str]:
     family attribute in an ordinary single-file topic must also be visible even
     if a new duplicate owner deliberately does not import it.
     """
-    return {".".join(p.relative_to(root).with_suffix("").parts)
+    return {module_name_for_path(p.relative_to(root))
             for p in (root / "CnLaw/Semantics").rglob("*.lean")
             if p.name == "Editions.lean" or
             "legal_edition_family" in p.read_text(encoding="utf-8")}
@@ -322,7 +330,7 @@ def organization_owner_candidates(root=ROOT) -> set[str]:
 
     This does not search source for institution names or classify legal content.
     """
-    return {".".join(p.relative_to(root).with_suffix("").parts)
+    return {module_name_for_path(p.relative_to(root))
             for p in (root / "CnLaw/Semantics").rglob("*.lean")
             if "legal_organization" in p.read_text(encoding="utf-8")}
 
@@ -333,7 +341,7 @@ def changed_edition_candidates(changed: list[str], candidates: set[str],
     result = set(changed) & candidates
     if base is not None:
         for module in set(changed) - result:
-            path = module.replace(".", "/") + ".lean"
+            path = source_path_for_module(module).as_posix()
             previous = subprocess.run(["git", "show", f"{base}:{path}"], cwd=root,
                                       stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                       check=False)
@@ -359,14 +367,14 @@ def edition_reverse_dependents(changed_owners: set[str], root=ROOT) -> set[str]:
         relative = path.relative_to(root)
         if any(part.startswith(".") or part == "__pycache__" for part in relative.parts):
             continue
-        module = ".".join(relative.with_suffix("").parts)
+        module = module_name_for_path(relative)
         for dependency in direct_imports(path.read_text(encoding="utf-8")):
             importers.setdefault(dependency, set()).add(module)
     seen = set()
     queue = list(changed_owners)
-    same_topics = {".".join(p.relative_to(root).with_suffix("").parts)
+    same_topics = {module_name_for_path(p.relative_to(root))
                    for owner in changed_owners if owner.endswith(".Editions")
-                   for p in (root / owner.replace(".", "/")).parent.rglob("*.lean")}
+                   for p in (root / source_path_for_module(owner)).parent.rglob("*.lean")}
     while queue:
         module = queue.pop()
         if module not in seen:
@@ -453,7 +461,7 @@ def main(argv: list[str] | None = None):
     expires_on = None
     pr_number = None
     if args.inventory:
-        modules = sorted(".".join(p.relative_to(ROOT).with_suffix("").parts)
+        modules = sorted(module_name_for_path(p.relative_to(ROOT))
                          for p in (ROOT / "CnLaw/Semantics").rglob("*.lean"))
     else:
         violations = scripts_lean_violations(args.base)
@@ -462,7 +470,7 @@ def main(argv: list[str] | None = None):
                 "New or rewritten Lean is not allowed in scripts; move it to its owning "
                 "Lean library or reviewed test module:\n" + "\n".join(violations)
             )
-        modules = changed_modules(args.base)
+        modules = sorted(audit_shared_enumerations(set(changed_modules(args.base))))
         pr_number = detect_pr_number(args.pr_number)
         advisory_transition, expires_on = is_grandfathered_pr(
             pr_number, manifest_path=args.transition_manifest
@@ -478,10 +486,12 @@ def main(argv: list[str] | None = None):
     if not modules:
         print("No added or modified Semantics modules.")
         return 0
-    if any(not all(part.isidentifier() for part in m.split(".")) for m in modules):
+    if any(not valid_module_name(m) for m in modules):
         raise ValueError("Unsupported module name in Semantics change")
+    from verification.article_boundary import check_article_boundary
+    check_article_boundary(source_path_for_module(m) for m in modules)
     # Central owners must be visible even if a parallel definition does not
-    # import the pre-existing owner. The checked set remains the diff only.
+    # import the pre-existing owner. Only the diff and its shared enumeration owners are checked.
     structural_imports, structures, complete_sources = structural_snapshot_inputs()
     registered_catalog = registered_law_catalog_inputs()
     imports = audit_imports(modules, structural_imports, args.base, inventory=args.inventory)

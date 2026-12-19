@@ -117,7 +117,7 @@ theorem emergency_iff (a b c : FactStatus) (t : Option Nat) :
     cases s with
     | zero => simp [emergencyTerms, FactStatus.and_eq_established_iff]
     | succ n =>
-      by_cases h : n ≤ 172799 <;>
+      by_cases h : n < 172800 <;>
         simp [emergencyTerms, FactStatus.and_eq_established_iff, FactStatus.ofBool, h]
 
 /-- 首项表示是否属北京。对已核地域比较两个待核假设。仅检验第15条路径，不判定北京程序实际履行。 -/

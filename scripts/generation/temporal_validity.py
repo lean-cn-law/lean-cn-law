@@ -133,7 +133,7 @@ def render_validity_events(root, editions, parsed, historical_refs, authority_di
         add(*key, quotation, True, effect)
 
     catalog_dir = root / 'corpus/catalog'
-    catalog = json.loads((catalog_dir / 'sources.json').read_text(encoding='utf-8'))
+    catalog = json.loads((catalog_dir.parent / 'manifest.json').read_text(encoding='utf-8'))['statute_catalog']
     with (catalog_dir / 'npc_20260312.csv').open(encoding='utf-8', newline='') as f:
         official = {(r['department'], int(r['serial'])): r for r in csv.DictReader(f)}
     index = json.loads((root / 'reports/national_300_skeleton_index.json').read_text(encoding='utf-8'))

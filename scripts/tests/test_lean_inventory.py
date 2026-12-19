@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import os
 import shlex
 import shutil
@@ -250,6 +251,27 @@ end
         self.assertEqual(set(public), self.expected | {"Orphan.required"})
         with patch("build_skeleton.SEMANTIC_FAULTS", []), self.assertRaisesRegex(RuntimeError, "Orphan.required"):
             verify.verify_axiom_audit_and_fault_decls(public, by_file, audited)
+
+    def test_unrelated_keyword_cannot_hide_explicit_theorems(self) -> None:
+        keyword = self.root / "OtherGrammar.lean"
+        keyword.write_text('import Lean\nsyntax "fixturecommand " "fixturebound" : command\n', encoding="utf-8")
+        target = self.root / "IndependentTheorem.lean"
+        source = "theorem independent (fixturebound : Nat) : fixturebound = fixturebound := rfl\n"
+        target.write_text(source, encoding="utf-8")
+        self.compile_source(keyword)
+        self.compile_source(target)
+        root = json.dumps(verify.lean_file_path(self.root), ensure_ascii=False)
+        audit = json.dumps(verify.lean_file_path(self.audit), ensure_ascii=False)
+        task = ("import CnLawNormVerify.Inventory\nimport OtherGrammar\nimport IndependentTheorem\n"
+                f"run_cmd CnLawAudit.collectInventory {root} #[`IndependentTheorem] {audit}\n")
+        with contextlib.redirect_stdout(io.StringIO()):
+            output = verify.run_cmd(self.fixture_runner(), input_text=task)
+        self.assertEqual(json.loads(output)["theorems"], [
+            {"module": "IndependentTheorem", "name": "independent"},
+        ])
+        target.write_text(source + "run_cmd pure ()\n", encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(RuntimeError):
+            verify.run_cmd(self.fixture_runner(), input_text=task)
 
     def test_unsupported_command_cannot_be_silently_skipped(self) -> None:
         original = self.source.read_text(encoding="utf-8")

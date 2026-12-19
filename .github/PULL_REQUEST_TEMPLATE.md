@@ -70,10 +70,9 @@ Select all that apply. Link key claims to primary sources and checks in the summ
 - [ ] **法条原文逐字核对与三类诚实定性**：所有引文逐字核对自 `corpus/` 或权威官方数据源；诚实区分立法瑕疵（`legislativeDefect`）、解释空白（`interpretiveGap`）与有意留白（`constructiveLeave`）
 - [ ] **新增发现跨规范核验 / Cross-Norm Check (for new findings)**：已列明核对过的生效司法解释、行政法规、部门规章及登记规范与条款，说明已填补、部分回应或待明确场景（未查到时注明检索来源与日期）
 - [ ] **纯内核与零依赖公理审计**：`CnLaw/` 与 `Main.lean` 不包含 `sorry`、`admit`、`native_decide`、自定义 `axiom` 或模块顶层 `set_option maxRecDepth`
-- [ ] **UTF-8 无 BOM + LF 换行与本地两阶段核验 / Two-stage local verification**。若修改了站点渲染的文档，已运行 `python scripts/build_site.py --exclude-phase3` 同步页面。已安装 Z3 依赖，提交前运行全量核验，变更进入本地 `HEAD` 后（追加或 amend 提交后重跑）再运行增量语义架构门禁（`<base-ref>` 替换为本地比较基线提交或引用 / replace with the local comparison commit or ref）：
-  - `python -m pip install -r scripts/search-requirements.txt`
-  - `python scripts/verify_all.py --base "<base-ref>"`（提交前 / before committing）
-  - `python scripts/check_semantics_conformance.py --base "<base-ref>"`（变更进入本地 `HEAD` 后、Ready 前，仅检查 `base..HEAD` 已提交改动 / after committing to local `HEAD` and before Ready）
+- [ ] **UTF-8 无 BOM + LF 换行；本地 PR 核验 / Local PR verification**。首次准备环境可运行 `python -m pip install -r scripts/search-requirements.txt`。提交到本地分支后运行 `python scripts/verify_all.py --pr`，追加或 amend 后重跑。仓库解析基线、检查依赖并在 CI 中调度分片，不需手选。若修改了站点渲染的文档，先运行 `python scripts/build_site.py --exclude-phase3`。
+  - After committing locally, run `python scripts/verify_all.py --pr` and rerun it after further commits or amendments. Repository tooling resolves the base, checks dependencies, and schedules CI shards; contributors do not select shards manually.
+
 
 ---
 

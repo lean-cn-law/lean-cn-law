@@ -1,0 +1,144 @@
+import CnLawNormVerify.CheckedSentence
+import CnLaw.Syntax.SharedAdjunct
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«009-NaturalResources»
+
+/-! Ownership with a statutory exception, two coordinated protective duties,
+and a prohibition with independent alternatives for actors and actions. -/
+namespace CnLawNormVerify.ConstitutionResources
+open CnLaw CnLaw.Syntax CnLaw.Objects
+open CnLaw.Semantics.Constitution.NaturalResources
+open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
+open CnLaw.Semantics.Constitution.StateInstitutions (stateNature)
+open CnLawNormVerify.ArticleAlignment
+
+def projection := article9.reviewProjection
+def ownership := resourceOwnershipHistory.ruleAt ⟨.amended2018, by decide⟩
+def duties := protectResourcesHistory.ruleAt ⟨.amended2018, by decide⟩
+def ban := prohibitEncroachmentHistory.ruleAt ⟨.amended2018, by decide⟩
+
+private def key (s : String) : ObjectId := ⟨"cn.constitution.art9." ++ s⟩
+
+private def ownershipValid : Bool :=
+  let m := ownership.expected
+  let groups := ["forest", "mountain", "grassland", "wasteland", "tidalFlat"].map key
+  let decideFor := fun (kind : ObjectId) =>
+    resourceOwnership.ownershipForLegalBasis
+      (fun k => if k == m.resources || k == kind then .established else .negated)
+  m.openExamples && m.quantified == .universal && m.state == stateNature.subject.id &&
+    m.resources == key "naturalResources" && m.naturalCharacter == key "naturalCharacter" &&
+    [m.mineralDeposit, m.waters] == [key "mineralDeposit", key "waters"] &&
+    [m.forest, m.mountain, m.grassland, m.wasteland, m.tidalFlat] == groups &&
+    [m.exceptionForest, m.exceptionMountain, m.exceptionGrassland, m.exceptionWasteland,
+      m.exceptionTidalFlat] == groups &&
+    resourceOwnership.defaultOwnershipCharacter.subject == m.state &&
+    resourceOwnership.defaultOwnershipCharacter.property ==
+      (key "belongsByDefault", key "stateOwnership", publicOwnershipFoundation.allPeopleOwner,
+       publicOwnershipFoundation.ownershipByAll) &&
+    m.collectiveOwnerMode == key "legallyCollectiveOwnership" &&
+    resourceOwnership.collectiveOwnershipCharacter.subject == m.collectiveOwnerMode &&
+    resourceOwnership.collectiveOwnershipCharacter.property ==
+      (key "belongsCollectively", publicOwnershipFoundation.collectiveOwner) &&
+    [m.mineralDeposit, m.waters].all (fun kind =>
+      decideFor kind (fun _ _ => .established) (fun _ => .established) == (.established, .negated)) &&
+    groups.all fun kind =>
+      decideFor kind (fun law rule =>
+        if law == key "collectiveExceptionLaw" && rule == key "prescribesCollectiveException"
+        then .established else .negated)
+        (fun mode => if mode == m.collectiveOwnerMode then .established else .negated) ==
+          (.negated, .established) &&
+      decideFor kind (fun _ _ => .undetermined) (fun _ => .established) == (.undetermined, .undetermined) &&
+      decideFor kind (fun _ _ => .established) (fun _ => .undetermined) == (.undetermined, .undetermined)
+
+private def dutiesValid : Bool :=
+  let m := duties.expected
+  m.state == stateNature.subject.id && m.resources == ownership.expected.resources &&
+    m.guarantee == m.reasonableUse.effect && m.protection == m.preserve.effect &&
+    m.guarantee == .duty && m.protection == .duty &&
+    protectResources.reasonableUseTarget.subject == m.resources &&
+    protectResources.reasonableUseTarget.property == (key "useNaturalResources", key "reasonableUseQuality") &&
+    protectResources.reasonableUseFor .established
+      (fun resource => if resource == m.resources then .established else .negated) == .established &&
+    m.precious == key "preciousSpeciesQualifier" && [m.animal, m.plant] == [key "animal", key "plant"] &&
+    [m.animal, m.plant].all fun kind =>
+      let query := protectResources.preserveFor .established
+        (fun k => if k == kind then .established else .negated)
+      query (fun q => if q == m.precious then .established else .negated) == .established &&
+      query (fun _ => .undetermined) == .undetermined && query (fun _ => .negated) == .negated
+
+private def banValid : Bool :=
+  let m := ban.expected
+  m.modality == m.rule.effect && m.rule.effect == .prohibition &&
+    m.anyone == .universal && m.anyMeans == .universal && m.resources == ownership.expected.resources &&
+    [m.organization, m.person] == [key "organizations", key "persons"] &&
+    prohibitEncroachment.prohibitedMeans.subject == key "anyMeansScope" &&
+    [m.encroach, m.damage] == [key "encroachResources", key "damageResources"] &&
+    prohibitEncroachment.prohibitedMeans.property == [m.encroach, m.damage] &&
+    [m.organization, m.person].all fun actor => [m.encroach, m.damage].all fun act =>
+      let query := prohibitEncroachment.prohibitionFor .established
+        (fun k => if k == actor then .established else .negated)
+        (fun k => if k == m.resources then .established else .negated)
+      query (fun a target => if (a,target) == (act,m.resources) then .established else .negated)
+        == .established && query (fun _ _ => .undetermined) == .undetermined
+
+private def text (t : Tree) := String.join (Tree.tokens t)
+
+private def qualified (t : Tree) : Bool := Id.run do
+  let [modifier, head] := t.children | return false
+  match modifier.value, head.value with
+  | .phrase _ .adjunction, .phrase _ .projection => return true
+  | _, _ => return false
+
+private def project (name : Lean.Name) (s : SentenceProjection) (kind : NKind) : Option Norm := do
+  let [original] := projection.sentences.filter (·.source == s.source) | none
+  guard (original.key == s.key && original.tree.shape == s.tree.shape &&
+    name == `CnLaw.Semantics.Constitution.NaturalResources ++ original.legacyDeclarationKey)
+  let quote := s.source.quotation
+  if s.source == ownership.reading.source then
+    let [general, separator, exception, _] := s.tree.children | none
+    let [subject, comma, predicate] := general.children | none
+    let [restricted, except] := exception.children | none
+    let [_, _, _, _, _, publicMode] := predicate.children | none
+    guard (publicMode.value.cat.dependency == some .appos && qualified restricted &&
+      text comma == "，" && text separator == "；" && text except == "除外")
+    return {
+      kind, who := text subject,
+      what := text predicate ++ text separator ++ text exception,
+      exc := [text restricted], quote }
+  if s.source == duties.reading.source then
+    let [_, predicate, _] := s.tree.children | none
+    let [guarantee, _, preserve] := predicate.children | none
+    let [_, use] := guarantee.children | none
+    let [_, species] := preserve.children | none
+    guard (preserve.value.cat.dependency == some .conj && qualified use && qualified species)
+    return ← simplePredication s kind
+  guard (s.source == ban.reading.source)
+  let [predicate, _] := s.tree.children | none
+  let [prohibition, clause] := predicate.children | none
+  let [actor, conduct] := clause.children | none
+  let edges := s.sharedAdjunctAttachments
+  guard (edges.map (·.target) == [[0,1,1,1,0], [0,1,1,1,2]] &&
+    edges.all fun e => e.source == [0,1,1,0] && e.distribution == .distributive)
+  return { kind, who := text actor, what := text prohibition ++ text conduct, quote }
+
+def compareArticle (snapshot : Snapshot) (articles : List CompiledArticle)
+    (payloads : List CompiledModality) :=
+  CheckedSentence.compareModalities snapshot articles payloads projection ownership.provision.edition project
+    [([``resourceOwnership.classification], .definition, ownershipValid),
+     ([``protectResources.guarantee, ``protectResources.protection], .duty, dutiesValid),
+     ([``prohibitEncroachment.modality], .prohibition, banValid)]
+
+def results (snapshot : Snapshot) :=
+  compareArticle snapshot normverify_compiled_articles normverify_modalities
+
+def evidence (source : LawSource.SourceText) (snapshot : Snapshot) :=
+  CheckedSentence.evidence source snapshot (results snapshot)
+
+def checkedEvidence {α : Type} (model reviewed : LegalModel α) (snapshot : Snapshot)
+    (_same : model = reviewed := by rfl) :=
+  evidence model.reading.source snapshot
+
+def regressions {α : Type} (model reviewed : LegalModel α) (snapshot : Snapshot)
+    (_same : model = reviewed := by rfl) :=
+  CheckedSentence.regressions model snapshot evidence
+
+end CnLawNormVerify.ConstitutionResources

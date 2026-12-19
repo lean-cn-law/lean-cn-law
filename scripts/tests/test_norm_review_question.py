@@ -95,19 +95,41 @@ class NormReviewQuestionTests(unittest.TestCase):
                 self.assertIsNone(self.change(path, lambda t: "/-\n" + t + "\n-/"))
 
     def test_relocated_quote_with_updated_manifest_suppresses_card(self):
-        corpus = review.ROOT / "corpus/constitution-history"
-        path = corpus / "edition-2018.txt"
-        index = corpus / "sources.json"
-        read = review.read
-        lines = read(path).splitlines(keepends=True)
-        i = lines.index(self.packet["quote"] + "\n")
-        lines[i], lines[i + 1] = lines[i + 1], lines[i]
-        changed = "".join(lines)
-        sources = read(index).replace(review.digest(read(path)), review.digest(changed))
-        self.assertNotEqual(sources, read(index))
-        edits = {path: changed, index: sources}
-        with patch.object(review, "read", lambda p: edits[p] if p in edits else read(p)):
-            self.assertIsNone(review.scope_question(review.ROOT))
+        from shutil import copy2
+        from tempfile import TemporaryDirectory
+
+        original = review.ROOT
+        path = Path("corpus/constitution-history/edition-2018.txt")
+        index = Path("corpus/manifest.json")
+        # Use real changed bytes, not a mocked read of the old metadata path.
+        files = [self.card, self.packet["proof"], "scripts/norm_verify_witnesses.lean",
+                 "scripts/norm_verify_registrations.json",
+                 "scripts/tests/fixtures/norm_verify_required_regressions.json",
+                 "CnLaw/Generated/NormVerify.lean", "CnLaw/Generated/Constitution/NormVerify.lean",
+                 path, index]
+        for layer in ("N", "S"):
+            leaf = Path("CnLawNational") / layer / "Constitution/S001.lean"
+            files += [leaf, *((original / leaf.with_suffix("")).glob("Part*.lean"))]
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for file in files:
+                rel = Path(file)
+                if rel.is_absolute():
+                    rel = rel.relative_to(original)
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                copy2(original / rel, root / rel)
+            self.assertEqual(review.scope_question(root)["kind"], self.packet["kind"])
+
+            lines = review.read(root / path).splitlines(keepends=True)
+            i = lines.index(self.packet["quote"] + "\n")
+            lines[i], lines[i + 1] = lines[i + 1], lines[i]
+            changed = "".join(lines)
+            sources = review.read(root / index).replace(
+                review.digest(review.read(root / path)), review.digest(changed))
+            self.assertNotEqual(sources, review.read(root / index))
+            (root / path).write_text(changed, encoding="utf-8")
+            (root / index).write_text(sources, encoding="utf-8")
+            self.assertIsNone(review.scope_question(root))
 
     def test_delivery_and_restoration(self):
         from tempfile import TemporaryDirectory

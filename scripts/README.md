@@ -48,3 +48,9 @@ python scripts/reporting/ci_run_timing.py --offline runs.json
 CI 将 `scripts/tests` 的 unittest 发现结果按测试标识确定性分成由 CI matrix 决定的互斥分片，每片独立 checkout、顺序运行，禁止共享可写 Lake 目录。无需手工维护测试名单；导入失败、重复标识、空分片、测试失败均返回非零。各分片输出慢测试耗时。
 
 `verify-core` 保留正式模型构建、全量公理审计、生成一致性和架构门禁，存量盘点和独立 NormVerify 在独立 PR advisory 任务中按原有方式报告，实际报告失败仍为建议性诊断。原有必需检查 `verify` 等待核心、全部回归分片及 PR advisory 任务；核心/回归或 advisory 基础设施失败不算成功，非 PR 事件按预期跳过 advisory。`verify-national` 与同步机器人的状态语义保持不变。
+
+## 术语索引 / Terminology index
+
+在仓库根目录用 `python scripts/query_terminology.py '工农联盟'` 查现有索引，查询不会编译 Lean；`--refresh` 明确重建。派生词形的 `sourceSegments` 指向各个原文片段，不作逐字引文。查到术语不等于解释可用。新增术语、改名或新增竞争解释时，用作者预检核对精确目标提交的干净全量索引。参见[开发者指南](../docs/developer-guide.md#4-查询复用和导出术语)。
+
+From the repository root, use `python scripts/query_terminology.py '工农联盟'` to query the existing index without compiling Lean. Use `--refresh` to rebuild it explicitly. Derived search terms expose `sourceSegments`, not a verbatim span. A match does not imply that an interpretation applies. For new or renamed terms and new competing interpretations, compare against a clean full index of the exact target commit. See the [developer guide](../docs/en/developer-guide.md#4-finding-reusing-and-exporting-terms).

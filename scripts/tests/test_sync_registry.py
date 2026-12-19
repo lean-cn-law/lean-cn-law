@@ -588,6 +588,16 @@ class SemanticsReachabilityGuardTests(unittest.TestCase):
         self.assertTrue(any(m.startswith("CnLaw.Semantics.Constitutional.") for m in mods))
         self.assertTrue(any(m.startswith("CnLaw.Semantics.Ecology.") for m in mods))
 
+    def test_numbered_module_reachable_with_lean_quoted_name(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            module = root / "CnLaw/Semantics/Constitution/1-GeneralPrinciples/004-EthnicRelations.lean"
+            module.parent.mkdir(parents=True)
+            module.write_text("def probe : Nat := 1\n", encoding="utf-8")
+            name = "CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»"
+            (root / "CnLaw.lean").write_text(sync_registry.render_cnlaw_root(root), encoding="utf-8")
+            self.assertEqual(sync_registry.validate_semantics_reachability(root, check_on_disk=True), [name])
+
     def test_unknown_department_and_stray_file_fail_closed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)

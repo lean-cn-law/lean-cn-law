@@ -1,6 +1,12 @@
 name = "CnLaw"
 defaultTargets = ["CnLaw", "cnlaw-audit"]
 
+# Syntax uses Linglib's clause-linking relations, not its full language modules.
+[[require]]
+name = "linglib"
+git = "https://github.com/linglib-community/linglib"
+rev = "38d5d882a15ffb8c6158692683228daed20533ab"
+
 # Put the pilots first so the full library retains module lookup precedence.
 [[lean_lib]]
 name = "CnLawSocialLaw"

@@ -186,7 +186,7 @@ def item2GuidanceReading : Interpretation.Reading LawSource.SourceText where
       | .determineFormalCandidates => [.decide, .publish]
       | .setElectionDate => [.prescribe]
       | .determineValidityAndPublishElected => [.decide, .publish]
-      | .guideTownshipCommittee => [.lead])
+      | .guideTownshipCommittee => [.zhiDao])
 
 /-- 县级四类由本级人大常委会任命且具有指导乡级职权，乡级三类由县级人大常委会任命且无指导职权。 -/
 theorem appointing_and_guidance_iff (u : AdministrativeUnit) :

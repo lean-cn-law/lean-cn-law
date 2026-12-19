@@ -31,6 +31,9 @@ jobs:
   verify:
     name: ${{ github.event_name == 'pull_request' && (github.event.pull_request.draft == true || github.event.action == 'closed') && 'inactive-verify' || 'verify' }}
     if: ${{ !(github.event_name == 'pull_request' && (github.event.pull_request.draft == true || github.event.action == 'closed')) }}
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -312,6 +315,149 @@ jobs:
           bash scripts/verification/ci_checks.sh wait site "$SITE" || result=1
           bash scripts/verification/ci_checks.sh wait departments "$DEPARTMENTS" || result=1
           exit "$result"
+
+      - name: Verify registered syntax-node interpretation proofs
+        if: steps.changes.outputs.docs_only != 'true'
+        run: |
+          lake env lean --stdin <<'LEAN'
+          import CnLaw
+          open CnLaw.Syntax
+          #eval do
+            let expected : List (Lean.Name × Array Lean.Name) := node_competition_inventory
+            if expected.isEmpty then
+              throw (IO.userError "No syntax nodes with declared interpretations were collected")
+            let reports : List NodeCompetition.Report := node_competition_reports
+            let errors := NodeCompetition.inventoryProblems expected reports
+            unless errors.isEmpty do
+              throw (IO.userError (String.intercalate "\n" errors.toList))
+            IO.println s!"Verified interpretation proofs at {expected.length} declared syntax nodes"
+          LEAN
+
+      - name: Check semantic completeness for audited rule inputs
+        if: steps.changes.outputs.docs_only != 'true'
+        run: |
+          lake build CnLaw/Semantics/Constitution/2-FundamentalRightsAndDuties/037-PersonalFreedom.lean
+          lake env lean Tests/SemanticCompleteness.lean
+          lake env lean --stdin <<'LEAN'
+          import CnLaw
+          open CnLaw.Syntax
+          #eval do
+            let projections : List ArticleProjection := article_review_projections
+            let checks : List (List String) := article_projected_model_checks
+            unless !checks.isEmpty && checks.length == projections.length do
+              throw (IO.userError "The compiled inherited-model checks do not cover every registered article")
+            let problems := checks.flatten
+            unless problems.isEmpty do
+              throw (IO.userError (String.intercalate "\n" problems))
+            IO.println s!"Verified inherited model positions for {checks.length} registered article declarations"
+          LEAN
+          python3 tools/linglib-pilot/article_layer_advisory.py --require-coverage
+
+      - name: Generate and verify the terminology catalogue
+        id: terminology
+        if: steps.changes.outputs.docs_only != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          current="$RUNNER_TEMP/terminology-index.json"
+          git diff --quiet HEAD -- CnLaw CnLaw.lean lakefile.toml lake-manifest.json
+          env -u GH_TOKEN python3 scripts/query_terminology.py --index "$current" --refresh --from-compiled
+          bindings="$RUNNER_TEMP/terminology-catalogue.sqlite"
+          env -u GH_TOKEN python3 scripts/term_binding_index.py --index "$current" \
+            --output "$bindings" --commit "$(git rev-parse HEAD)"
+          echo "Verify term references and import dependencies against the current full catalogue"
+          env -u GH_TOKEN python3 scripts/check_term_import_cycles.py --index "$bindings" --commit "$(git rev-parse HEAD)"
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            exit 0
+          fi
+          base_sha="$(git rev-parse HEAD^1)"
+          base_dir="$RUNNER_TEMP/terminology-base"
+          mkdir -p "$base_dir"
+          baseline="$base_dir/terminology-index.json"
+          if git cat-file -e "$base_sha:scripts/query_terminology.py"; then
+            run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml \
+              --branch main --event push --commit "$base_sha" --status success \
+              --json databaseId --jq '.[0].databaseId // empty')"
+            if [ -z "$run_id" ]; then
+              echo "::error::No successful terminology baseline for $base_sha. Wait for main verification and rerun."
+              exit 1
+            fi
+            gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name terminology-index --dir "$base_dir"
+          else
+            # Only a commit before this catalogue existed can use an empty baseline.
+            if git grep -q -F -e 'register_term_models ' -e 'export_term ' "$base_sha" -- CnLaw; then
+              echo "::error::Terminology declarations exist at the base but the exporter is missing."
+              exit 1
+            fi
+            printf '{"commit":"%s","dirty":false,"modules":["CnLaw"],"entries":[]}\n' "$base_sha" > "$baseline"
+          fi
+          echo "report=true" >> "$GITHUB_OUTPUT"
+          env -u GH_TOKEN python3 scripts/query_terminology.py --index "$current" --expected-base "$base_sha" \
+            --check-new-against "$baseline" | tee "$RUNNER_TEMP/terminology-review.json"
+
+      - name: Verify read-only term preview and command-line build
+        if: steps.changes.outputs.docs_only != 'true'
+        env:
+          CNLAW_REAL_PREVIEW_INDEX: ${{ runner.temp }}/terminology-catalogue.sqlite
+          CNLAW_TEST_REAL_LAKE: "1"
+        run: |
+          CNLAW_REAL_PREVIEW_REVISION="$(git rev-parse HEAD)"
+          export CNLAW_REAL_PREVIEW_REVISION
+          python3 -m unittest discover -s scripts/tests -p test_term_preview_build.py
+          lake env python3 -m unittest discover -s scripts/tests -p test_lean_term_preview_real_article.py
+
+      - name: Upload terminology catalogue
+        if: steps.changes.outputs.docs_only != 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: terminology-index
+          path: ${{ runner.temp }}/terminology-index.json
+          if-no-files-found: error
+
+      - name: Upload the indexed terminology catalogue
+        if: steps.changes.outputs.docs_only != 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: terminology-catalogue-db
+          path: ${{ runner.temp }}/terminology-catalogue.sqlite
+          if-no-files-found: error
+
+      - name: Upload terminology comparison
+        if: always() && steps.terminology.outputs.report == 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: terminology-review
+          path: ${{ runner.temp }}/terminology-review.json
+          if-no-files-found: error
+
+      - name: Run targeted Norm relation advisory
+        if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'pull_request'
+        continue-on-error: true
+        run: |
+          lake build CnLawNormVerify.Comparison CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.DeputyProtection CnLawNational.N.Constitution.S001.Part002
+          lake env lean tools/norm-relation-advisory/Article74.lean
+
+      # AI: Each check is advisory; a parser difference is not a legal judgment.
+      - name: Compare composed syntax with the bound text, Linglib and spaCy
+        if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'pull_request'
+        continue-on-error: true
+        shell: bash
+        run: |
+          revision=38d5d882a15ffb8c6158692683228daed20533ab
+          git init "$RUNNER_TEMP/linglib"
+          git -C "$RUNNER_TEMP/linglib" fetch --depth 1 https://github.com/linglib-community/linglib.git "$revision"
+          git -C "$RUNNER_TEMP/linglib" checkout --detach FETCH_HEAD
+          python3 -m pip install 'spacy==3.8.6' \
+            https://github.com/explosion/spacy-models/releases/download/zh_core_web_sm-3.8.0/zh_core_web_sm-3.8.0-py3-none-any.whl
+          CNLAW_SPACY_ADVISORY=1 bash tools/linglib-pilot/run-compiled.sh "$RUNNER_TEMP/linglib"
+
+      - name: Check reader labels on formalized article syntax layers
+        if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'pull_request'
+        continue-on-error: true
+        run: |
+          lake build CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
+          python3 tools/linglib-pilot/article_layer_advisory.py
 
       - name: Sample changed semantics with direct downstream proofs
         if: github.event_name == 'pull_request' && steps.changes.outputs.docs_only != 'true'

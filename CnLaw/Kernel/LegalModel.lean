@@ -32,6 +32,58 @@ def supportingSource (m : LegalModel α) (location : Provision)
 def readingCompleteness (m : LegalModel α) : Option Bool := some (m.reading.described && !m.quotation.trimAscii.isEmpty &&
     m.supporting.all (fun s => !s.quotation.trimAscii.isEmpty))
 
+/-- 竞争解释所必需的同法同版语境。一般参考材料不使用这个类型。
+原文沿用不证明此语境沿用；若是另一版，须先独立登记该版的语境。 -/
+structure RequiredEditionContext where
+  source : SourceText
+  window : CnLaw.TemporalValidity.ProvisionWindow
+
+/-- Cite an already modeled sentence rather than copy its source text. -/
+def RequiredEditionContext.fromModel (model : LegalModel α)
+    (window : CnLaw.TemporalValidity.ProvisionWindow) : RequiredEditionContext :=
+  ⟨model.reading.source, window⟩
+
+/-- Default source window of the exact statute edition, before any clause-specific override. -/
+def editionWindowFor? [DecidableEq β] (family : CnLaw.Edition.Family β)
+    (evidence : List (CnLaw.Edition.WindowEvidence β)) (provision : Provision) :
+    Option CnLaw.TemporalValidity.ProvisionWindow :=
+  match provision.law with
+  | .registered instrument => family.windowFor? evidence ⟨instrument, provision.edition⟩
+  | _ => none
+
+/-- AI: The cited provision selects an exact registered edition window.
+A missing witness cannot default to the version date. -/
+def registeredEditionWindow [DecidableEq β] (defaults : Edition.ArticleDefaults β)
+    (provision : Provision)
+    (witnessed : (editionWindowFor? defaults.family defaults.windows provision).isSome = true := by decide) :
+    TemporalValidity.ProvisionWindow :=
+  (editionWindowFor? defaults.family defaults.windows provision).get witnessed
+
+/-- 精确匹配法、版别以及已登记的出处与引文，不接受仅条款号相同。 -/
+def RequiredEditionContext.admittedIn (context : RequiredEditionContext)
+    (target : SourceText) (registered : List SourceText) : Bool :=
+  decide (context.source.provision.law = target.provision.law ∧
+    context.source.provision.edition = target.provision.edition) &&
+    decide (context.source ∈ registered)
+
+/-- 审阅候选并不改变法源效力；查询仍须位于必要语境的效力范围。 -/
+def RequiredEditionContext.activeOn (context : RequiredEditionContext)
+    (day : CnLaw.TemporalValidity.Day) : Bool :=
+  decide (context.window.statusAt day = .inForce)
+
+example (context : RequiredEditionContext) (target : SourceText) :
+    context.admittedIn target [] = false := by simp [RequiredEditionContext.admittedIn]
+
+example (context : RequiredEditionContext) (target : SourceText) (registered : List SourceText)
+    (wrongEdition : context.source.provision.edition ≠ target.provision.edition) :
+    context.admittedIn target registered = false := by
+  simp [RequiredEditionContext.admittedIn, wrongEdition]
+
+example (context : RequiredEditionContext) (target : SourceText) (registered : SourceText)
+    (wrongText : registered ≠ context.source) :
+    context.admittedIn target [registered] = false := by
+  simp [RequiredEditionContext.admittedIn, Ne.symm wrongText]
+
 /-- 按统一版别身份查询这一组实际绑定的规则。只读取模型主法源，
 不把解释的历史背景、配套法或其他辅助引文当作适用版本；同版多条候选不自动择一。
 未建模、未登记和重复规则均不进入唯一结果；解释完整性及证据由既有独立检查处理。 -/
@@ -287,12 +339,42 @@ def Versioned.EditionCase.retained [DecidableEq β] {family : CnLaw.Edition.Fami
     Versioned.EditionCase family δ :=
   ⟨editions,article,paragraph,quotation,describe,parameters,nonempty,registered⟩
 
+/-- AI: Retain the declared reading across the supplied evidenced editions.
+No dummy legal model or independently authored copy of the reading is needed. -/
+def Versioned.readingsForRetainedSource [DecidableEq β] (family : CnLaw.Edition.Family β)
+    (editions : List β) (reading : Interpretation.Reading SourceText)
+    (_sameLaw : reading.source.provision.law = .registered family.instrument := by decide)
+    (registered : editions.all (fun edition => (family.reference? edition).isSome) = true := by decide) :
+    List (Interpretation.Reading SourceText) :=
+  editions.attach.map fun e =>
+    let evidence := List.all_eq_true.mp registered e.val e.property
+    let source := SourceText.fromFamily family e.val reading.source.provision.article
+      reading.source.provision.paragraph reading.source.quotation evidence
+    { reading with source := source }
+
+/-- Reuse a typed sentence in explicitly verified editions, deriving address, text and interpretation
+from the sentence itself. Retention does not extend to unlisted editions. -/
+def Versioned.EditionCase.fromModel [DecidableEq β] {family : CnLaw.Edition.Family β}
+    (editions : List β) (model : LegalModel α)
+    (_sameLaw : model.provision.law = .registered family.instrument := by decide)
+    (nonempty : editions.isEmpty = false := by decide)
+    (registered : editions.all (fun edition => (family.reference? edition).isSome) = true := by decide) :
+    Versioned.EditionCase family α :=
+  .retained editions model.provision.article model.provision.paragraph model.quotation
+    (fun source => { model.reading with source }) model.expected nonempty registered
+
 def Versioned.EditionCase.inputs [DecidableEq β] {family : CnLaw.Edition.Family β}
     (c : Versioned.EditionCase family δ) : List (Interpretation.Reading SourceText × δ) :=
   c.editions.attach.map fun e =>
     let registered := List.all_eq_true.mp c.registered e.val e.property
     let source := SourceText.fromFamily family e.val c.article c.paragraph c.quotation registered
     ({ c.describe source with source := source }, c.parameters)
+
+/-- Project only the readings from a retained case. Address, quotation and all interpretation
+fields come from the same authored model, as they do for the rule projection. -/
+def Versioned.EditionCase.readings [DecidableEq β] {family : CnLaw.Edition.Family β}
+    (c : Versioned.EditionCase family δ) : List (Interpretation.Reading SourceText) :=
+  c.inputs.map Prod.fst
 
 /-- 只声明一次家族；各版案例在同一模型内直接引用版别。 -/
 def Versioned.fromEditions [DecidableEq β] (family : CnLaw.Edition.Family β)
@@ -366,6 +448,423 @@ def Versioned.ruleAt [DecidableEq β] (v : Versioned β α)
 def Versioned.expectedAt [DecidableEq β] (v : Versioned β α)
     (edition : CnLaw.Edition.Selection v.supported) : α :=
   expectedAtSupportedEdition v.family v.rules edition
+
+/-- 一个连续原文片段及其类型化解释。说明不属于引文。 -/
+structure ReviewScopeFacet where
+  label : String
+  description : String
+  deriving BEq
+
+structure SourceComponent (α : Type u) where
+  text : String
+  category : String
+  explanation : String
+  value : α
+  scopeFacets : List ReviewScopeFacet := []
+  aiFields : List CnLaw.Interpretation.ReviewAuthoredField := []
+
+/-- 时变概念沿用通用解释；不另设一份含义文本、定义模板或法律判据。 -/
+abbrev ConceptReading := CnLaw.Interpretation.Reading LawSource.SourceText
+
+/-- 效力窗口由法源解析器提供；没有已核实的窗口时不推出适用。 -/
+def sourceInForce (validity : LawSource.Provision → Option TemporalValidity.ProvisionWindow)
+    (day : TemporalValidity.Day) (source : LawSource.SourceText) : Bool :=
+  match validity source.provision with
+  | some window => window.validInterval && decide (window.statusAt day = .inForce)
+  | none => false
+
+/-- 同一个概念保留稳定的身份，含义直接由既有解释对象提供。 -/
+structure TemporalConcept (Key : Type) where
+  id : Key
+  readings : List ConceptReading
+
+/-- 概念的解释查询不限制时间的表示或精度。 -/
+def TemporalConcept.readingsAt (concept : TemporalConcept Key)
+    (applies : ConceptReading → Instant → Bool) (instant : Instant) : List ConceptReading :=
+  concept.readings.filter (fun reading => applies reading instant)
+
+/-- 保留当日命中的所有解释，不在此决定解释的权威或优先顺位。 -/
+def TemporalConcept.meaningAt (concept : TemporalConcept Key)
+    (validity : LawSource.Provision → Option TemporalValidity.ProvisionWindow)
+    (day : TemporalValidity.Day) : List ConceptReading :=
+  concept.readingsAt (fun reading date => sourceInForce validity date reading.source) day
+
+/-- Interpretation evidence is independent of a case's facts and of selecting a reading. -/
+structure ReadingEvidence (Key : Type) where
+  readings : Key → List ConceptReading
+  validity : Provision → Option TemporalValidity.ProvisionWindow
+
+def ReadingEvidence.concept (evidence : ReadingEvidence Key) (key : Key) : TemporalConcept Key :=
+  ⟨key, evidence.readings key⟩
+
+def ReadingEvidence.meaningsAt (evidence : ReadingEvidence Key) (key : Key)
+    (day : TemporalValidity.Day) : List ConceptReading :=
+  (evidence.concept key).meaningAt evidence.validity day
+
+example (concept : TemporalConcept Key) (day : TemporalValidity.Day) :
+    concept.meaningAt (fun _ => none) day = [] := by
+  simp [TemporalConcept.meaningAt, TemporalConcept.readingsAt, sourceInForce]
+
+example (id : Key) (left right : ConceptReading) (window : TemporalValidity.ProvisionWindow)
+    (day : TemporalValidity.Day) (valid : window.validInterval = true)
+    (active : window.statusAt day = .inForce) :
+    (TemporalConcept.mk id [left, right]).meaningAt (fun _ => some window) day =
+      [left, right] := by
+  simp [TemporalConcept.meaningAt, TemporalConcept.readingsAt, sourceInForce, valid, active]
+
+/-- 明示的解释与依赖其内容的判据；查询不要求其他同期解释不存在。 -/
+structure SelectedReading (Criterion : ConceptReading → Type) where
+  reading : ConceptReading
+  classification : Criterion reading
+
+/-- 使用调用方明示的解释，分别核对该解释和它的归类判据。
+解释可并存；没有选定解释或可用判据时，不生成判断。 -/
+def SelectedReading.holdsFor {Criterion : ConceptReading → Type}
+    (choice : Option (SelectedReading Criterion)) (meanings : List ConceptReading)
+    (classifications : (reading : ConceptReading) → List (Criterion reading))
+    (criterionActive : (reading : ConceptReading) → Criterion reading → Bool)
+    (judgment : SelectedReading Criterion → Prop) : Prop :=
+  ∃ selected : SelectedReading Criterion,
+    choice = some selected ∧ selected.reading ∈ meanings ∧
+    selected.classification ∈ classifications selected.reading ∧
+    criterionActive selected.reading selected.classification = true ∧ judgment selected
+
+/-- 把缺失证据保留为有类型的要求；调用方不能把它当作已成立。 -/
+inductive ScopeCondition (Requirement : Type) where
+  | established | excluded | requires (fact : Requirement)
+
+def ScopeCondition.establishedP : ScopeCondition Requirement → Prop
+  | .established => True
+  | _ => False
+
+def ScopeCondition.afterEvidence (proofOf : Requirement → Prop) : ScopeCondition Requirement → Prop
+  | .established => True
+  | .excluded => False
+  | .requires requirement => proofOf requirement
+
+structure ConditionalApplicability (Requirement : Type) where
+  otherConditions : Prop
+  identityCondition : ScopeCondition Requirement
+
+def ConditionalApplicability.established (r : ConditionalApplicability Requirement) : Prop :=
+  r.otherConditions ∧ r.identityCondition.establishedP
+
+example (needed : Requirement) (preconditions : Prop) :
+    ¬ (ConditionalApplicability.mk preconditions (.requires needed)).established :=
+  fun status => status.2
+
+/-- 对象状态的时间范围可以用任何时间类型表示；不强制日历粒度或排序。 -/
+structure PropertyPeriod (Instant : Type) where
+  contains : Instant → Bool
+
+/-- 使用日历日的法源可选这个半开区间；时刻模型无需使用它。 -/
+def PropertyPeriod.ofDays (begins : TemporalValidity.Day) (endsBefore : Option TemporalValidity.Day) :
+    PropertyPeriod TemporalValidity.Day :=
+  ⟨fun day => decide (begins ≤ day) &&
+    match endsBefore with
+    | none => true
+    | some stop => decide (day < stop)⟩
+
+/-- 直接有据与依解释成立都受支持，不为直接记录生成虚构解释。 -/
+inductive PropertyBasis (Source : Type) where
+  | recorded (source : Source)
+  | interpreted (reading : CnLaw.Interpretation.Reading Source)
+
+def PropertyBasis.isApplicable (basis : PropertyBasis Source)
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (day : Instant) : Bool :=
+  match basis with
+  | .recorded _ => true
+  | .interpreted reading => readingApplies reading day
+
+/-- 查询使用的属性视图，而非事实存储。它回答的是「按这个判据、在所查时点，
+这个对象取什么值」；关系有记录不代表另一解释会给出同一属性。
+不得把此视图作为事实库的行写回或缓存成第二份事实。 -/
+structure TemporalProperty (Instant Subject Key Value Source : Type) where
+  subject : Subject
+  key : Key
+  value : Value
+  period : PropertyPeriod Instant
+  basis : PropertyBasis Source
+
+/-- AI: Read a property on another time axis using an explicit projection.
+Only the period is transported; the identity, value and source are unchanged. -/
+def TemporalProperty.reindex (property : TemporalProperty Time Subject Key Value Source)
+    (project : Instant → Time) : TemporalProperty Instant Subject Key Value Source :=
+  ⟨property.subject, property.key, property.value,
+    ⟨fun instant => property.period.contains (project instant)⟩, property.basis⟩
+
+/-- 按对象、属性、日期取全部适用记录，保留记录各自的依据。 -/
+def TemporalProperty.entriesAt [DecidableEq Subject] [DecidableEq Key]
+    (entries : List (TemporalProperty Instant Subject Key Value Source))
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (subject : Subject) (key : Key) (day : Instant) :
+    List (TemporalProperty Instant Subject Key Value Source) :=
+  entries.filter fun entry =>
+    decide (entry.subject = subject ∧ entry.key = key) && entry.period.contains day &&
+      entry.basis.isApplicable readingApplies day
+
+/-- 仅当证据支持唯一属性值时返回；重复记录同值不视为冲突。 -/
+def TemporalProperty.uniqueValueAt [DecidableEq Subject] [DecidableEq Key] [DecidableEq Value]
+    (entries : List (TemporalProperty Instant Subject Key Value Source))
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (subject : Subject) (key : Key) (day : Instant) : Option Value :=
+  match ((entriesAt entries readingApplies subject key day).map (·.value)).eraseDups with
+  | [value] => some value
+  | _ => none
+
+/-- 不变是模型可假设或可证明的命题，仅针对给定对象、属性和时间范围；
+    每个有效日期都须有同一确定值，缺记录不能用来证明不变。 -/
+def TemporalProperty.ConstantOn [DecidableEq Subject] [DecidableEq Key] [DecidableEq Value]
+    (entries : List (TemporalProperty Instant Subject Key Value Source))
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (subject : Subject) (key : Key) (period : PropertyPeriod Instant) (value : Value) : Prop :=
+  ∀ day, period.contains day = true →
+    uniqueValueAt entries readingApplies subject key day = some value
+
+-- 下列均为合成记录，验证边界和依据互不替代。
+private def propertyFixture : TemporalProperty TemporalValidity.Day Nat Nat String Nat :=
+  ⟨1, 2, "first", PropertyPeriod.ofDays 10 (some 20), .recorded 42⟩
+
+example : TemporalProperty.uniqueValueAt [propertyFixture] (fun _ _ => false) 1 2 9 = none := by decide
+example : TemporalProperty.uniqueValueAt [propertyFixture] (fun _ _ => false) 1 2 10 =
+    some "first" := by decide
+example : TemporalProperty.uniqueValueAt [propertyFixture] (fun _ _ => false) 1 2 20 = none := by decide
+example : TemporalProperty.uniqueValueAt [propertyFixture, propertyFixture] (fun _ _ => false)
+    1 2 12 = some "first" := by decide
+example : TemporalProperty.uniqueValueAt [propertyFixture, {propertyFixture with value := "other"}]
+    (fun _ _ => false) 1 2 12 = none := by decide
+example (reading : CnLaw.Interpretation.Reading Nat) :
+    TemporalProperty.uniqueValueAt [{propertyFixture with basis := .interpreted reading}]
+      (fun _ _ => false) 1 2 12 = none := rfl
+example (reading : CnLaw.Interpretation.Reading Nat) :
+    TemporalProperty.uniqueValueAt [{propertyFixture with basis := .interpreted reading}]
+      (fun _ _ => true) 1 2 12 = some "first" := rfl
+example : ¬ TemporalProperty.ConstantOn (Source := Nat) [] (fun _ _ => false)
+    (1 : Nat) (2 : Nat) (PropertyPeriod.ofDays 10 none) "first" := by
+  intro constant
+  have impossible := constant 10 rfl
+  contradiction
+
+/-- 有时效及法源的关系：主体和右端由一个有类型的关系键连接。
+字段名保留原查询接口的用词；`key` 是关系种类，`value` 是右端，
+不是写在主体对象上的字段。缺少边不等于明确否定。 -/
+structure TemporalFactRelation (Instant Subject Key Value Source : Type) where
+  subject : Subject
+  key : Key
+  value : Value
+  period : PropertyPeriod Instant
+  basis : PropertyBasis Source
+
+/-- 属性视图只由读出的一条关系生成，不写回事实库。 -/
+def TemporalFactRelation.asProperty (edge : TemporalFactRelation Instant Subject Key Value Source) :
+    TemporalProperty Instant Subject Key Value Source :=
+  ⟨edge.subject, edge.key, edge.value, edge.period, edge.basis⟩
+
+/-- 显式兼容旧输入，仅用于迁移已有记录。 -/
+def TemporalProperty.toRelation (view : TemporalProperty Instant Subject Key Value Source) :
+    TemporalFactRelation Instant Subject Key Value Source :=
+  ⟨view.subject, view.key, view.value, view.period, view.basis⟩
+
+def TemporalFactRelation.entriesAt [DecidableEq Subject] [DecidableEq Key]
+    (edges : List (TemporalFactRelation Instant Subject Key Value Source))
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (subject : Subject) (key : Key) (instant : Instant) :
+    List (TemporalFactRelation Instant Subject Key Value Source) :=
+  edges.filter fun edge =>
+    decide (edge.subject = subject ∧ edge.key = key) && edge.period.contains instant &&
+      edge.basis.isApplicable readingApplies instant
+
+theorem TemporalFactRelation.asProperty_toRelation (edge : TemporalFactRelation Instant Subject Key Value Source) :
+    edge.asProperty.toRelation = edge := by cases edge <;> rfl
+
+/-- 事实层只保存带时效、依据的关系；主体不是一份内置的属性表。
+同一关系可供不同判据查询。解释若是结论的前提，必须由查询明确给出，
+不能从关系键或字段同名推定。没有记录或记录冲突不等于否定。
+不得将 `Facts` 改回属性视图列表；查询结果不写回。 -/
+abbrev Facts (Instant Subject Key Value : Type) :=
+  List (TemporalFactRelation Instant Subject Key Value SourceText)
+
+namespace Facts
+
+/-- 保留真实时点和每条记录的依据；只有所问对象、属性、时点及出处均匹配才命中。 -/
+def verifiedAt [DecidableEq Subject] [DecidableEq Key]
+    (facts : Facts Instant Subject Key Value) (sourceValid : SourceText → Instant → Bool)
+    (subject : Subject) (key : Key) (instant : Instant) : Facts Instant Subject Key Value :=
+  (TemporalFactRelation.entriesAt facts (fun reading t => sourceValid reading.source t)
+    subject key instant).filter fun record =>
+      match record.basis with
+      | .recorded source => sourceValid source instant
+      | .interpreted _ => true
+
+/-- 多条命中须另行核对，不推定彼此冲突或相同；值也不必具有可判定相等。 -/
+inductive Result (Record : Type) where
+  | missing
+  | unique (record : Record)
+  | multiple (first second : Record) (rest : List Record)
+
+/-- 兼容属性形态的读取接口。先按时点与依据核验关系，再生成属性视图；
+原记录的时段与来源随视图返回，不另立事实，也不默认选择其他解释。
+多条命中保留为多条，不能据此宣布同源或冲突。 -/
+def readAt [DecidableEq Subject] [DecidableEq Key]
+    (facts : Facts Instant Subject Key Value) (sourceValid : SourceText → Instant → Bool)
+    (subject : Subject) (key : Key) (instant : Instant) :
+    Result (TemporalProperty Instant Subject Key Value SourceText) :=
+  match facts.verifiedAt sourceValid subject key instant with
+  | [] => .missing
+  | [record] => .unique record.asProperty
+  | first :: second :: rest => .multiple first.asProperty second.asProperty (rest.map TemporalFactRelation.asProperty)
+
+/-- 兼容只读取单条有据值的接口，不把缺记录或多条记录当作否定。 -/
+def Result.unique? : Result Record → Option Record
+  | .unique record => some record
+  | _ => none
+
+/-- AI: Read the value of exactly one applicable record, even when values
+such as sets cannot be compared for equality. Missing or multiple records
+remain unresolved. -/
+def uniqueRecordedValueAt [DecidableEq Subject] [DecidableEq Key]
+    (facts : Facts Instant Subject Key Value) (sourceValid : SourceText → Instant → Bool)
+    (subject : Subject) (key : Key) (instant : Instant) : Option Value :=
+  ((facts.readAt sourceValid subject key instant).unique?).map (·.value)
+
+-- AI: A set-valued or other non-decidably comparable value does not require value equality.
+example (source : SourceText) :
+    let record : TemporalFactRelation Nat Nat Nat (Nat → Prop) SourceText :=
+      ⟨1, 2, (· = 3), ⟨(· == 4)⟩, .recorded source⟩
+    uniqueRecordedValueAt ([record] : Facts Nat Nat Nat (Nat → Prop))
+        (fun _ _ => true) 1 2 4 = some (· = 3) ∧
+      uniqueRecordedValueAt ([record, record] : Facts Nat Nat Nat (Nat → Prop))
+        (fun _ _ => true) 1 2 4 = none ∧
+      uniqueRecordedValueAt ([record] : Facts Nat Nat Nat (Nat → Prop))
+        (fun _ _ => false) 1 2 4 = none := ⟨rfl, rfl, rfl⟩
+
+example (source : SourceText) :
+    let am : TemporalFactRelation (Nat × Nat) Nat Nat Bool SourceText :=
+      ⟨1, 2, true, ⟨fun t => t.2 == 9⟩, .recorded source⟩
+    let pm := { am with value := false, period := ⟨fun t => t.2 == 10⟩ }
+    readAt [am, pm] (fun _ _ => true) 1 2 (1, 9) = .unique am.asProperty ∧
+    readAt [am, pm] (fun _ _ => true) 1 2 (1, 10) = .unique pm.asProperty ∧
+    readAt [am, am] (fun _ _ => true) 1 2 (1, 9) = .multiple am.asProperty am.asProperty [] ∧
+    readAt [am] (fun _ _ => false) 1 2 (1, 9) = .missing := ⟨rfl, rfl, rfl, rfl⟩
+
+/-- 可判定相等的值允许去除重复同值证据；不同值不任取。 -/
+def uniqueVerifiedValueAt [DecidableEq Subject] [DecidableEq Key] [DecidableEq Value]
+    (facts : Facts Instant Subject Key Value) (sourceValid : SourceText → Instant → Bool)
+    (subject : Subject) (key : Key) (instant : Instant) : Option Value :=
+  match ((facts.verifiedAt sourceValid subject key instant).map (·.value)).eraseDups with
+  | [value] => some value
+  | _ => none
+
+end Facts
+
+/-- 稳定身份只关联解释与有据关系。属性视图由查询生成，不在对象上持久化；
+日期精度由调用者选择。 -/
+structure TemporalObject (Instant Subject Key Value Source : Type) where
+  id : Subject
+  readings : List (CnLaw.Interpretation.Reading Source)
+  relations : List (TemporalFactRelation Instant Subject Key Value Source)
+
+def TemporalObject.meaningsAt (obj : TemporalObject Instant Subject Key Value Source)
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (instant : Instant) : List (CnLaw.Interpretation.Reading Source) :=
+  obj.readings.filter (fun reading => readingApplies reading instant)
+
+def TemporalObject.attributesAt [DecidableEq Subject] [DecidableEq Key]
+    (obj : TemporalObject Instant Subject Key Value Source)
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (key : Key) (instant : Instant) : List (TemporalProperty Instant Subject Key Value Source) :=
+  (TemporalFactRelation.entriesAt obj.relations readingApplies obj.id key instant).map
+    TemporalFactRelation.asProperty
+
+def TemporalObject.uniqueAttributeAt [DecidableEq Subject] [DecidableEq Key] [DecidableEq Value]
+    (obj : TemporalObject Instant Subject Key Value Source)
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (key : Key) (instant : Instant) : Option Value :=
+  match ((TemporalFactRelation.entriesAt obj.relations readingApplies obj.id key instant).map
+      (·.value)).eraseDups with
+  | [value] => some value
+  | _ => none
+
+/-- Verify a property source at the same instant as the recorded fact. -/
+def TemporalObject.sourceVerifiedAttributesAtUsing [DecidableEq Subject] [DecidableEq Key]
+    (obj : TemporalObject Instant Subject Key Value SourceText)
+    (sourceValid : SourceText → Instant → Bool) (key : Key)
+    (instant : Instant) : List (TemporalProperty Instant Subject Key Value SourceText) :=
+  (Facts.verifiedAt obj.relations sourceValid obj.id key instant).map TemporalFactRelation.asProperty
+
+/-- The existing day-precision API is a specialization, not another evidence rule. -/
+def TemporalObject.sourceVerifiedAttributesAt [DecidableEq Subject] [DecidableEq Key]
+    (obj : TemporalObject TemporalValidity.Day Subject Key Value SourceText)
+    (validity : Provision → Option TemporalValidity.ProvisionWindow)
+    (key : Key) (day : TemporalValidity.Day) : List (TemporalProperty TemporalValidity.Day Subject Key Value SourceText) :=
+  obj.sourceVerifiedAttributesAtUsing (fun source t => sourceInForce validity t source) key day
+
+def TemporalObject.uniqueSourceVerifiedAttributeAt [DecidableEq Subject] [DecidableEq Key] [DecidableEq Value]
+    (obj : TemporalObject TemporalValidity.Day Subject Key Value SourceText)
+    (validity : Provision → Option TemporalValidity.ProvisionWindow)
+    (key : Key) (day : TemporalValidity.Day) : Option Value :=
+  match ((obj.sourceVerifiedAttributesAt validity key day).map (·.value)).eraseDups with
+  | [value] => some value
+  | _ => none
+
+example (source : SourceText) (day : TemporalValidity.Day) :
+    (TemporalObject.mk (1 : Nat) [] [⟨1, (2 : Nat), "known only if sourced", ⟨fun _ => true⟩, .recorded source⟩]).uniqueSourceVerifiedAttributeAt (fun _ => none) 2 day = none := rfl
+
+def TemporalObject.constantAttributeOn [DecidableEq Subject] [DecidableEq Key] [DecidableEq Value]
+    (obj : TemporalObject Instant Subject Key Value Source)
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (key : Key) (period : PropertyPeriod Instant) (value : Value) : Prop :=
+  ∀ instant, period.contains instant = true →
+    obj.uniqueAttributeAt readingApplies key instant = some value
+
+-- 测试时间点是「日 × 日内序号」，同日不同时间可得不同值。
+private def subDayFixture : TemporalObject (Nat × Nat) Nat Nat String Nat :=
+  ⟨1, [], [
+    ⟨1, 2, "am", ⟨fun t => t.1 == 10 && t.2 < 12⟩, .recorded 41⟩,
+    ⟨1, 2, "pm", ⟨fun t => t.1 == 10 && 12 ≤ t.2⟩, .recorded 42⟩]⟩
+
+example : subDayFixture.uniqueAttributeAt (fun _ _ => false) 2 (10, 11) = some "am" := by decide
+example : subDayFixture.uniqueAttributeAt (fun _ _ => false) 2 (10, 12) = some "pm" := by decide
+
+/-- 面向复核的条件示例，须给出实际可由 Lean 检查的陈述及证明。 -/
+structure ReviewExample where
+  summary : String
+  statement : Prop
+  proof : statement
+
+/-- Optional type evidence on a source component. The author supplies a real
+    term, referent resolver, or dated predicate; clients do not guess from punctuation. -/
+inductive ReviewTypeBinding where
+  /-- AI: A tree supplies this value before export; an unresolved slot is an export error. -/
+  | fromSyntax
+  | term {α : Type} (value : α)
+  /-- 通过真实声明展示包含类型参数的签名；不是把声明路径充当类型。 -/
+  | polymorphicTerm (declaration : Lean.Name)
+  /-- AI: An inline typed value at an arbitrary instant type, without a helper declaration. -/
+  | termAtType {α : Type → Type} (value : (Instant : Type) → α Instant)
+  /-- AI: Show a computed structural projection, rather than its forwarding declaration. -/
+  | reducedTerm {α : Type} (value : α)
+  | reducedTermAtType {α : Type → Type} (value : (Instant : Type) → α Instant)
+  | polymorphicTermWithExamples (declaration : Lean.Name) (examples : List ReviewExample)
+  | alternativePolymorphicTerm (declaration : Lean.Name)
+  | termWithExamples {α : Type} (value : α) (examples : List ReviewExample)
+  | termInContext {Context α : Type} (value : Context → α)
+  | referent {Context α : Type} (resolve : Context → Option α)
+  | clauseEnd {Context : Type} (holdsAt : Context → TemporalValidity.Day → Prop)
+
+/-- 同一法源绑定下按原文次序解释相邻片段。位置由前缀长度决定，
+    所以重复的助词也能分别解释，不按词面猜测或重绑法源。 -/
+structure OrderedSourceMapping {α : Type} (model : LegalModel α) (β : Type u) where
+  components : List (SourceComponent β)
+  nonempty : components.all (fun c => !c.text.isEmpty) = true := by decide
+  exactQuotation : String.join (components.map SourceComponent.text) = model.quotation := by decide
+
+/-- Carry typed review fields over only when the target has provably identical quotation text. -/
+def OrderedSourceMapping.onSameText {α γ : Type} {β : Type u}
+    {base : LegalModel α} {target : LegalModel γ} (mapping : OrderedSourceMapping base β)
+    (same : target.quotation = base.quotation) : OrderedSourceMapping target β :=
+  ⟨mapping.components, mapping.nonempty, mapping.exactQuotation.trans same.symm⟩
 
 /-- 明列模型的原文术语与类型化值精确对应。映射关联实际模型声明（包括版别），
 正面表内的每个词组非空、互不重复，且它们的值恰好覆盖模型明列集合。
@@ -487,6 +986,15 @@ structure EnumerationProjection (model : LegalModel (List α)) where
   recordSeparators : List String := []
   /-- 检验从期望模型删除实际已解码项时是否产生分歧；适用于完全覆盖投影。 -/
   auditModelOmissions : Bool := false
+  /-- AI: Exact quotation and independently extracted structure are checked, but no
+  typed field is certified unless independent value evidence exists. -/
+  sourceStructureOnly : Bool := false
+
+/-- AI: Assemble a structural comparison with no author-supplied value decoder. -/
+def EnumerationProjection.sourceComposition (model : LegalModel (List α))
+    (subject : String) : EnumerationProjection model :=
+  { relation := .composition, actor := subject, prerequisites := [],
+    decode := fun _ => none, sourceStructureOnly := true }
 
 -- 单记录默认值和旧显式写法定义等价；多记录不得折叠为单记录。
 example (model : LegalModel (List α)) (decode : String → Option (List α)) :

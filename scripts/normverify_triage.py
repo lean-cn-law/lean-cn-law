@@ -498,17 +498,15 @@ def _discover_verified_corpora(
     only_law_id: str | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Discover and SHA-256-verify corpus texts matching live national laws (fail-closed)."""
+    root = root.resolve()
     by_law_id = {s["law_id"]: s for s in statutes}
     by_mirror_path = {s["mirror_path"]: s for s in statutes if s.get("mirror_path")}
     by_title_zh = {s["title_zh"]: s for s in statutes if s.get("title_zh")}
 
-    links: dict[str, str] = {}
-    cat_sources_path = root / "corpus/catalog/sources.json"
-    if cat_sources_path.is_file():
-        cat_data = json.loads(cat_sources_path.read_text(encoding="utf-8"))
-        for row in cat_data.get("law_identity_links", []):
-            if row.get("corpus_id") and row.get("national_law_id"):
-                links[row["corpus_id"]] = row["national_law_id"]
+    from corpus_checksums import load_law_identity_links, read_registered_complete_archive
+
+    links = {row["corpus_id"]: row["national_law_id"] for row in load_law_identity_links(root)
+             if row.get("corpus_id") and row.get("national_law_id")}
 
     result: dict[str, dict[str, Any]] = {}
 
@@ -527,33 +525,39 @@ def _discover_verified_corpora(
         if src.get("effective") and src["effective"] != meta["effective_date"]:
             continue
         ct = src.get("complete_text")
-        if not isinstance(ct, dict):
-            continue
-        if ct.get("manifest") == "corpus/manifest.json" or "corpus_id" in ct or "corpus_ids" in ct:
-            cids = [ct["corpus_id"]] if isinstance(ct.get("corpus_id"), str) else list(ct.get("corpus_ids", []))
-            for cid in cids:
-                if isinstance(cid, str) and cid:
-                    links[cid] = lid
-            continue
-        if "file" in ct and "manifest" in ct:
-            parsed: list[parsers.Article] | None = None
-            chapters: list[dict[str, Any]] = []
-            if nvr is not None and hasattr(nvr, "complete_source_articles"):
-                sig = inspect.signature(nvr.complete_source_articles)
-                if "root" in sig.parameters:
-                    parsed = nvr.complete_source_articles(src, root=root)
-                elif len(sig.parameters) >= 2:
-                    parsed = nvr.complete_source_articles(src, root)
-                elif root.resolve() == ROOT.resolve():
-                    parsed = nvr.complete_source_articles(src)
-                if parsed is not None:
-                    target_cand = ((root / ct["manifest"]).resolve().parent / ct["file"]).resolve()
-                    if target_cand.is_file():
-                        chapters = _extract_chapters_from_markdown(parsed, target_cand.read_text(encoding="utf-8"))
-            if parsed is None:
-                parsed, _, chapters = _verify_and_load_consolidated_file(
-                    root, ct["manifest"], ct["file"], lid, src.get("edition")
-                )
+        if isinstance(ct, dict):
+            if ct.get("manifest") == "corpus/manifest.json" or "corpus_id" in ct or "corpus_ids" in ct:
+                cids = [ct["corpus_id"]] if isinstance(ct.get("corpus_id"), str) else list(ct.get("corpus_ids", []))
+                for cid in cids:
+                    if isinstance(cid, str) and cid:
+                        links[cid] = lid
+                continue
+        if isinstance(ct, str) or (isinstance(ct, dict) and "file" in ct and "manifest" in ct):
+            if isinstance(ct, str):
+                source_locator = ct
+                _, raw = read_registered_complete_archive(root, src)
+                parsed = parsers.parse_single_markdown(lid, root / ct, ct, source_bytes=raw)
+                chapters = _extract_chapters_from_markdown(parsed, raw.decode("utf-8"))
+            else:
+                source_locator = f"{ct['manifest']}:{ct['file']}"
+                parsed: list[parsers.Article] | None = None
+                chapters: list[dict[str, Any]] = []
+                if nvr is not None and hasattr(nvr, "complete_source_articles"):
+                    sig = inspect.signature(nvr.complete_source_articles)
+                    if "root" in sig.parameters:
+                        parsed = nvr.complete_source_articles(src, root=root)
+                    elif len(sig.parameters) >= 2:
+                        parsed = nvr.complete_source_articles(src, root)
+                    elif root.resolve() == ROOT.resolve():
+                        parsed = nvr.complete_source_articles(src)
+                    if parsed is not None:
+                        target_cand = ((root / ct["manifest"]).resolve().parent / ct["file"]).resolve()
+                        if target_cand.is_file():
+                            chapters = _extract_chapters_from_markdown(parsed, target_cand.read_text(encoding="utf-8"))
+                if parsed is None:
+                    parsed, _, chapters = _verify_and_load_consolidated_file(
+                        root, ct["manifest"], ct["file"], lid, src.get("edition")
+                    )
             live_numbered = live_keys_by_law[lid] - {"body"}
             art_map: dict[str, parsers.Article] = {}
             for art in parsed:
@@ -575,7 +579,7 @@ def _discover_verified_corpora(
             result[lid] = {
                 "status": status,
                 "source_kind": "consolidated_sources",
-                "corpus_ids": [f"{ct['manifest']}:{ct['file']}"],
+                "corpus_ids": [source_locator],
                 "edition": src.get("edition", ""),
                 "articles": art_map,
                 "chapters": chapters,
@@ -1017,11 +1021,11 @@ def _scan_semantics_modules(
     by_title_zh = {s["title_zh"]: s["law_id"] for s in statutes if s.get("title_zh")}
     # Map corpus_id -> national law_id for EditionHistory references like editionRef_legislation_law
     corpus_to_national: dict[str, str] = {}
-    cat_path = root / "corpus/catalog/sources.json"
-    if cat_path.is_file():
-        for row in json.loads(cat_path.read_text(encoding="utf-8")).get("law_identity_links", []):
-            if row.get("corpus_id") and row.get("national_law_id"):
-                corpus_to_national[row["corpus_id"]] = row["national_law_id"]
+    from corpus_checksums import load_law_identity_links
+
+    for row in load_law_identity_links(root):
+        if row.get("corpus_id") and row.get("national_law_id"):
+            corpus_to_national[row["corpus_id"]] = row["national_law_id"]
     manifest_path = root / "corpus/manifest.json"
     by_mirror_path = {s["mirror_path"]: s["law_id"] for s in statutes if s.get("mirror_path")}
     if manifest_path.is_file():
@@ -1030,9 +1034,9 @@ def _scan_semantics_modules(
             if not cid:
                 continue
             if entry.get("china_law_path") in by_mirror_path:
-                corpus_to_national[cid] = by_mirror_path[entry["china_law_path"]]
+                corpus_to_national.setdefault(cid, by_mirror_path[entry["china_law_path"]])
             elif entry.get("title_zh") in by_title_zh:
-                corpus_to_national[cid] = by_title_zh[entry["title_zh"]]
+                corpus_to_national.setdefault(cid, by_title_zh[entry["title_zh"]])
 
     raw_cache: list[tuple[Path, str, str, str, str | None, str | None]] = []
     family_to_law: dict[str, str] = {}

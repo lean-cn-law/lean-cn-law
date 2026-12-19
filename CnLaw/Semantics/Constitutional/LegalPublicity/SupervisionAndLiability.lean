@@ -1,6 +1,6 @@
 import CnLaw.Kernel.Edition
 import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
+import CnLaw.Semantics.Administrative.ServicememberStatus.ServicememberStatus
 import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-!
@@ -693,7 +693,7 @@ theorem art63_candidate_membership_iff
 /-- 复用第 64 条原文映射中的解放军身份，武警部队保留独立枚举值。 -/
 @[legal_model, legal_organization_use] def armedForceBranchRefs : OrganizationReferences armedForceBranchesMapping :=
   ⟨fun branch => match branch with
-    | .pla => some (.organization CnLaw.Semantics.Constitution.StateInstitutions.peoplesLiberationArmyId)
+    | .pla => some (.organization CnLaw.Semantics.ServicememberStatus.peoplesLiberationArmyIdentity.expected)
     | .pap => none⟩
 
 /-- 第 64 条适用规范依据：同时依照本法和中央军事委员会的有关规定。 -/

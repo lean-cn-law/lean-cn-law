@@ -55,11 +55,12 @@ class TemporalValidityGeneratorTests(unittest.TestCase):
             with self.subTest(field=field), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 shutil.copytree(ROOT / "corpus/catalog", root / "corpus/catalog")
+                shutil.copy2(ROOT / "corpus/manifest.json", root / "corpus/manifest.json")
                 (root / "reports").mkdir()
                 shutil.copy2(ROOT / "reports/national_300_skeleton_index.json", root / "reports/national_300_skeleton_index.json")
-                p = root / "corpus/catalog/sources.json"
+                p = root / "corpus/manifest.json"
                 data = json.loads(p.read_text(encoding="utf-8"))
-                anchor = data["commencement_provisions"][0]
+                anchor = data["statute_catalog"]["commencement_provisions"][0]
                 if field == "edition":
                     index = json.loads((root / "reports/national_300_skeleton_index.json").read_text(encoding="utf-8"))
                     anchor[field] = next(r["effective_date"] for r in index["statutes"] if r["law_id"] == anchor["law_id"])
@@ -106,10 +107,11 @@ class TemporalValidityGeneratorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             shutil.copytree(ROOT / "corpus/catalog", root / "corpus/catalog")
+            shutil.copy2(ROOT / "corpus/manifest.json", root / "corpus/manifest.json")
             (root / "reports").mkdir()
             p = root / "reports/national_300_skeleton_index.json"
             data = json.loads((ROOT / "reports/national_300_skeleton_index.json").read_text(encoding="utf-8"))
-            anchor = json.loads((root / "corpus/catalog/sources.json").read_text(encoding="utf-8"))["commencement_provisions"][0]
+            anchor = json.loads((root / "corpus/manifest.json").read_text(encoding="utf-8"))["statute_catalog"]["commencement_provisions"][0]
             next(r for r in data["statutes"] if r["law_id"] == anchor["law_id"])["effective_date"] = anchor["edition"]
             p.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Unresolved national date/source claim"):

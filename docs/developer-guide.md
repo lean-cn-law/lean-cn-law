@@ -22,7 +22,7 @@
 
 ## 二、开发环境与一键校验流水线
 
-- **锁定 Lean 工具链**：参见根目录 [`lean-toolchain`](../lean-toolchain)（纯 Lean 4 `v4.36.0`，无 Mathlib 外部包依赖；必须保持 UTF-8 无 BOM + LF `\n` 换行）。
+- **锁定 Lean 工具链**：参见根目录 [`lean-toolchain`](../lean-toolchain)（纯 Lean 4 `v4.36.0`，核心源码不直接导入 Mathlib；Lake 会准备 Linglib 的传递依赖；必须保持 UTF-8 无 BOM + LF `\n` 换行）。
 - **Python 环境**：Python 3.10+（CI 使用 3.12）。
 - **Windows / WSL 环境注意**：在 Windows 开发机上，Lean 工具链位于 WSL（`~/.elan/bin`），请按下文顺序运行全量核验，**切勿并发启动多个 `lake build` 进程**以免触发 Lake 文件锁冲突。
 
@@ -333,6 +333,14 @@ python scripts/review_exchange.py import build/questions.jsonl build/results.jso
 - **通用原语边界**：仅将与具体实体法语义无关的基础结构（精确金额、有理数份额、公历日期与效力窗口、规范位阶、多解释框架）抽象至 `CnLaw/Kernel/` 或 `CnLaw/Semantics/Shared/`。
 
 ---
+
+### 4. 查询、复用和导出术语
+
+先用 `python scripts/query_terminology.py '工农联盟'` 查已生成的索引；可加 `--country CN`、`--department`、`--law cn_01_001`、`--article 1`、`--at 2018-03-11` 缩小范围。查询不启动 Lean；只有索引缺失或过旧时才用 `--refresh` 重建。检查结果的提交和覆盖范围。法定定义抽取和已形式化索引是两种工具，不相互替代。
+
+- **复用**：先核对是否同一所指，而不是只看同一写法。导入定义模块，在引用节点用 `use_term`；若还需要模型值，就引用原定义节点导出的值。查到同一个术语或某版法源有效，不代表某个解释自动适用于当前条文。
+- **导出**：只有需要独立复用或检索的概念才登记；一般状语、量词和局部说明保留在树上。单一原文词段写 `export_term 名称`；并列项共用中心语时，用同一个 `export_term` 选择原短语的直接子节点，例如 `export_term economyAffairs ["经济", "事业"]`，见[可编译示例](../Tests/DerivedTerminology.lean)。索引保留 `sourceSegments` 与可引用的术语标识，不新增逐字引文、树节点或法律模型。
+- **提交预检**：新导出、改名或有新的竞争解释时用 `author_preflight.py --terminology --base <目标提交> --base-index <全量基线索引>`。必须对比精确目标提交的干净全量索引；不可用旧索引或空索引替代。没有可用基线就写明未运行。发生真实语义分歧时，用同一事实、时点和语境证明两种解释给出不同的确定结果。
 
 ## 七、公有领域司法解释与指导性案例合规核验入库流程（M3.5）
 

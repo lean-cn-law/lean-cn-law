@@ -1,5 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
+import CnLaw.Semantics.Administrative.ServicememberStatus.ServicememberStatus
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 
 /-!
@@ -13,7 +13,7 @@ https://www.cznd.gov.cn/html/cznd/2008/KCDLKPAB_0902/7334.html
 -/
 namespace CnLaw.Semantics.Constitutional.MartialLaw.Measures
 open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
-open CnLaw.Semantics.Constitution.StateInstitutions (peoplesLiberationArmyId)
+open CnLaw.Semantics.ServicememberStatus (peoplesLiberationArmyIdentity)
 
 /-! ## 第8条　协助执行的派出程序 -/
 
@@ -23,12 +23,12 @@ open CnLaw.Semantics.Constitution.StateInstitutions (peoplesLiberationArmyId)
      methods := [.literal]
      conclusion := "依次识别提请机关、决定机关与协助力量。"
      scopeNote := "只列协助派出分句的组织。" },
-   [stateCouncilOrgId, centralMilitaryCommissionOrgId, peoplesLiberationArmyId]⟩
+   [stateCouncilOrgId, centralMilitaryCommissionOrgId, peoplesLiberationArmyIdentity.expected]⟩
 
 @[legal_model] def dispatchBodiesTerms : LegalModel.EnumerationMapping dispatchBodies :=
   { entries := [("国务院", [stateCouncilOrgId]),
                 ("中央军事委员会", [centralMilitaryCommissionOrgId]),
-                ("人民解放军", [peoplesLiberationArmyId])] }
+                ("人民解放军", [peoplesLiberationArmyIdentity.expected])] }
 
 @[legal_model, legal_organization_use] def dispatchRefs :
     OrganizationReferences dispatchBodiesTerms := ⟨fun o => some (.organization o)⟩
@@ -43,13 +43,13 @@ open CnLaw.Semantics.Constitution.StateInstitutions (peoplesLiberationArmyId)
      conclusion := "通常由人民警察、人民武装警察执行。协助路径须必要、国务院向中央军委提出、中央军委决定派出。"
      scopeNote := "只核程序要件，不推定已经到场。" },
    fun need request decision =>
-     .all [need, request stateCouncilOrgId, decision centralMilitaryCommissionOrgId peoplesLiberationArmyId]⟩
+     .all [need, request stateCouncilOrgId, decision centralMilitaryCommissionOrgId peoplesLiberationArmyIdentity.expected]⟩
 
 theorem martial_dispatch_iff (n : FactStatus) (r : OrgId → FactStatus)
     (d : OrgId → OrgId → FactStatus) :
     assistance.expected n r d = .established ↔ n = .established ∧
       r stateCouncilOrgId = .established ∧
-      d centralMilitaryCommissionOrgId peoplesLiberationArmyId = .established := by
+      d centralMilitaryCommissionOrgId peoplesLiberationArmyIdentity.expected = .established := by
   simp [assistance, FactStatus.all, FactStatus.and_eq_established_iff]
 
 /-! ## 第13条　同一措施对象可涉及不同的决定 -/
@@ -381,7 +381,7 @@ example :
 
 @[legal_model, legal_organization_use] def forceRefs :
     OrganizationReferences forcesTerms :=
-  ⟨fun p => if p = .army then some (.organization peoplesLiberationArmyId) else none⟩
+  ⟨fun p => if p = .army then some (.organization peoplesLiberationArmyIdentity.expected) else none⟩
 
 /-- 各类身份及实际执行任务事实分别取证。 -/
 @[legal_model] structure Duty where
@@ -835,7 +835,7 @@ example (d : Duty) (hd : officer.expected d = .established) :
 
 example (org : OrgId) : dispatchRefs.referent org = some (.organization org) := rfl
 
-example : forceRefs.referent .army = some (.organization peoplesLiberationArmyId) := rfl
+example : forceRefs.referent .army = some (.organization peoplesLiberationArmyIdentity.expected) := rfl
 
 -- 按模型出现顺序锁定主引及全部辅引的位置。
 example :

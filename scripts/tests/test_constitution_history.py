@@ -11,22 +11,29 @@ from pathlib import Path
 HISTORY = Path(__file__).resolve().parents[2] / "corpus" / "constitution-history"
 
 
+def archive_rows():
+    manifest = json.loads((HISTORY.parent / "manifest.json").read_text(encoding="utf-8"))
+    return [r for r in manifest["archived_texts"]
+            if Path(r["local_file"]).parent.as_posix() == "corpus/constitution-history"]
+
+
 class ConstitutionHistoryTests(unittest.TestCase):
     def test_pinned_texts(self):
-        records = json.loads((HISTORY / "sources.json").read_text(encoding="utf-8"))
-        self.assertCountEqual((row["file"] for row in records),
+        records = archive_rows()
+        self.assertCountEqual((Path(row["local_file"]).name for row in records),
                               (path.name for path in HISTORY.glob("*.txt")))
         for row in records:
-            with self.subTest(file=row["file"]):
-                digest = hashlib.sha256((HISTORY / row["file"]).read_bytes()).hexdigest()
-                self.assertEqual(digest, row["body_sha256"])
+            with self.subTest(file=Path(row["local_file"]).name):
+                digest = hashlib.sha256((HISTORY / Path(row["local_file"]).name).read_bytes()).hexdigest()
+                self.assertEqual(digest, row["sha256"])
 
     def test_lean_version_pins_match_independent_source_files(self):
         root = HISTORY.parents[1]
-        subprocess.run(["lake", "build", "CnLaw.Semantics.Constitution.Editions"],
+        subprocess.run(["lake", "build", "CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions"],
                        cwd=root, check=True, capture_output=True, text=True)
-        code = """import CnLaw.Semantics.Constitution.Editions
+        code = """import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions
 open CnLaw.Semantics.Constitution
+set_option linter.deprecated false
 #eval IO.println (edition2004.corpusId ++ " " ++ edition2004.sha256)
 #eval IO.println (edition2018.corpusId ++ " " ++ edition2018.sha256)
 """
@@ -46,8 +53,8 @@ open CnLaw.Semantics.Constitution
                  "amendment-1979.txt", "amendment-1980.txt", "edition-1982.txt",
                  "amendment-1988.txt", "amendment-1993.txt", "amendment-1999.txt",
                  "amendment-2004.txt", "amendment-2018.txt"]
-        pins = {row["file"]: row["body_sha256"] for row in
-                json.loads((HISTORY / "sources.json").read_text(encoding="utf-8"))}
+        pins = {Path(row["local_file"]).name: row["sha256"] for row in
+                archive_rows()}
         expected = []
         for name in paths:
             raw = (HISTORY / name).read_bytes()
@@ -62,7 +69,7 @@ open CnLaw.Semantics.Constitution
                        cwd=root, check=True, capture_output=True, text=True)
         code = """import CnLaw.Semantics.Constitution.Editions
 open CnLaw.Semantics.Constitution
-#eval IO.println (String.intercalate "\\n" constitutionFamily.keys)
+#eval IO.println (String.intercalate "\\n" editionFamily.keys)
 """
         result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=root,
                                 input=code, check=True, capture_output=True, text=True)

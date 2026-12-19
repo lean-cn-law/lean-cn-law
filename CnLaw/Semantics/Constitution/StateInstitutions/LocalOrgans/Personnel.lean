@@ -223,11 +223,14 @@ structure InstitutionalClassification where
   levelOf : TerritoryRecord → Option LocalOrgans.Level
 
 /-- 通过共用宪法版本记录按日选版；不补造未纳入本专题的历史版本。 -/
-@[legal_model] def judicialEditionAt (day : CnLaw.TemporalValidity.Day) : Option Edition :=
-  match constitutionFamily.identityAt
-      judicialOfficeModel.supported day with
-  | some .amended2004 => some (CnLaw.Edition.select .amended2004)
-  | some .amended2018 => some (CnLaw.Edition.select .amended2018)
+@[legal_model] def judicialEditionAt (day : CnLaw.TemporalValidity.Day) : Option Edition := do
+  let rows ← judicialOfficeModel.supported.eraseDups.mapM fun edition => do
+    let ref ← editionFamily.reference? edition
+    let window ← editionFamily.windowFor? articleEditionDefaults.windows ref
+    return (edition, window)
+  match rows.filter (fun (_, window) => window.statusAt day == .inForce) with
+  | [(.amended2004, _)] => some (CnLaw.Edition.select .amended2004)
+  | [(.amended2018, _)] => some (CnLaw.Edition.select .amended2018)
   | _ => none
 
 /-- 对提出选举或罢免的人大与职务所属机关，解析同一日期的有效记录。

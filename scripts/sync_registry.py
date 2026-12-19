@@ -33,6 +33,7 @@ from typing import Any
 
 import practice_portal
 from law_departments import DEPARTMENT_NAMES
+from lean_module_path import module_name_for_path
 from topic_base import TopicBaseError, read_base_file as _git_show_optional
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -156,7 +157,7 @@ def discover_cnlaw_modules(root: Path = ROOT) -> list[str]:
         if path.relative_to(cnlaw_dir).parts[0] == "Generated" and SHARD_PART_RE.match(path.name):
             continue
         rel = path.relative_to(root).with_suffix("")
-        mod = ".".join(rel.parts)
+        mod = module_name_for_path(path.relative_to(root))
         if mod.startswith("CnLaw.Kernel."):
             kernel.append(mod)
         elif mod.startswith("CnLaw.Generated."):
@@ -236,7 +237,7 @@ def validate_semantics_reachability(
             continue
         if is_advisory_norm_module(path):
             continue
-        expected_mods.append(".".join(path.relative_to(root).with_suffix("").parts))
+        expected_mods.append(module_name_for_path(path.relative_to(root)))
 
     if invalid_paths:
         raise ValueError(

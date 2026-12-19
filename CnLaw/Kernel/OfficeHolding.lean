@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Objects
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.LawSource
 
@@ -13,10 +14,6 @@ namespace CnLaw.OfficeHolding
 
 open CnLaw.Organization
 abbrev Day := CnLaw.TemporalValidity.Day
-
-structure PersonId where
-  key : String
-  deriving DecidableEq, Repr
 
 structure OfficeId where
   key : String
@@ -128,5 +125,10 @@ theorem conflicting_holders_are_undetermined (rows conflicting : List Holding)
     (h : lookup rows office day = .conflict conflicting) :
     assessAct rows person office day authority = .undetermined := by
   simp [assessAct,h]
+
+attribute [deprecated "Day-only archive query. Use OfficeHolding.Temporal.lookupAt for instants."
+  (since := "2026-12-18")] lookup
+attribute [deprecated "Use OfficeHolding.Temporal.credentialAt and assess authorization separately."
+  (since := "2026-12-18")] assessAct
 
 end CnLaw.OfficeHolding

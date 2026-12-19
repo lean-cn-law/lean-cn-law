@@ -1,4 +1,6 @@
 import CnLaw.Kernel.LegalModel
+import CnLaw.Kernel.LegalModel.Lexical
+import CnLaw.Kernel.LegalModel.StructuredProjection
 import CnLaw.Kernel.TemporalValidity
 import CnLaw.Kernel.OrganizationIdentity
 import Lean.Meta.AppBuilder
@@ -79,8 +81,20 @@ initialize editionFamilyTag : TagAttribute ←
     unless info.type.isAppOf ``CnLaw.Edition.Family do
       throwError "@[legal_edition_family] requires a direct Edition.Family declaration: {decl}"
 
+/-- AI: Read aliases from the open edition registry, not from an exhaustive
+set of constructors. The same authored rows supply the runtime keys. -/
+partial def registeredEditionAliasNames (rows : Expr) : CoreM (List Name) := do
+  if rows.isAppOfArity ``List.nil 1 then return []
+  unless rows.isAppOfArity ``List.cons 3 do
+    throwError "expected a generated edition registry list"
+  let args := rows.getAppArgs
+  let entry := args[1]!
+  let some editionKeyName := entry.getAppArgs[2]?.bind Expr.constName? |
+    throwError "expected a named edition key in the generated registry"
+  return editionKeyName :: (← registeredEditionAliasNames args[2]!)
+
 /-- 从已有版别选择类型生成可读的点号构造，不声明第二份范围。
-只有可证明属于实际集合的无参数归纳构造子才生成；不改变内核 Selection 的成员证明。 -/
+AI: 对经注册的开放键或旧枚举生成属于实际集合的名称；不改变成员证明。 -/
 initialize editionSelectionTag : TagAttribute ←
   registerTagAttribute `edition_selection "为实际版别集合生成有限构造"
     (applicationTime := .afterCompilation) fun decl => do
@@ -92,11 +106,19 @@ initialize editionSelectionTag : TagAttribute ←
     let some identity := args[0]?.bind Expr.constName? |
       throwError "edition_selection requires a named identity type"
     let scope := args[1]!
-    let inductiveInfo ← getConstInfoInduct identity
-    for ctor in inductiveInfo.ctors do
-      let ci ← getConstInfoCtor ctor
-      if ci.numFields != 0 || ci.numParams != 0 then
-        throwError "edition_selection requires unparameterized identity constructors"
+    let ci ← getConstInfo identity
+    let aliases ← match ci with
+      | .inductInfo identityInfo => do
+        for ctor in identityInfo.ctors do
+          let ctorInfo ← getConstInfoCtor ctor
+          if ctorInfo.numFields != 0 || ctorInfo.numParams != 0 then
+            throwError "edition_selection requires unparameterized identity constructors"
+        pure identityInfo.ctors
+      | _ => do
+        let registry ← getConstInfo (identity.str "registeredKeys")
+        let some rows := registry.value? | throwError "edition_selection requires a registry definition"
+        registeredEditionAliasNames rows
+    for ctor in aliases do
       let result ← (do
         let value := mkConst ctor
         let fn := mkApp3 (mkConst ``CnLaw.Edition.select) args[0]! scope value
@@ -175,8 +197,36 @@ initialize auxiliaryTag : ParametricAttribute String ←
       | _ => throwError "expected @[legal_auxiliary \"reason\"]"
   }
 
+/-- AI: Read declaration names derived from closed, kernel-reducible metadata.
+Do not evaluate author code with the native compiler to produce proof artifacts. -/
+private def versionedCaseLabel (label : Expr) : MetaM String := do
+  let literal ← Meta.whnf label
+  if let some s := Meta.getStringValue? literal then return s
+  let mut chars := mkApp (mkConst ``String.toList) label
+  let mut value := ""
+  for _ in [:512] do
+    chars ← Meta.whnf chars
+    if chars.isAppOfArity ``List.nil 1 then return value
+    unless chars.isAppOfArity ``List.cons 3 do
+      throwError "case name must reduce to closed text"
+    let fields := chars.getAppArgs
+    let code ← Meta.whnf (mkApp (mkConst ``Char.toNat) fields[1]!)
+    match code with
+    | .lit (.natVal n) => value := value.push (Char.ofNat n)
+    | _ => throwError "case name contains a character that cannot be reduced"
+    chars := fields[2]!
+  throwError "case name must be shorter than 512 characters"
+
 /-- 内部案例名由同一个版本化模型生成策略确定，作者无需维护索引。 -/
+private initialize versionedCaseNameCache :
+    SimplePersistentEnvExtension (Name × Array Name) (NameMap (Array Name)) ←
+  registerSimplePersistentEnvExtension {
+    addEntryFn := fun names entry => names.insert entry.1 entry.2
+    addImportedFn := mkStateFromImportedEntries (fun names entry => names.insert entry.1 entry.2) {} }
+
 private def versionedCaseNames (decl : Name) : AttrM (Array Name) := do
+  if let some names := (versionedCaseNameCache.getState (← getEnv)).find? decl then
+    return names
   let count ← (do
     let expr ← Meta.mkAppM ``LegalModel.Versioned.ruleCount #[mkConst decl]
     let reduced ← Meta.whnf expr
@@ -192,8 +242,7 @@ private def versionedCaseNames (decl : Name) : AttrM (Array Name) := do
       rest ← Meta.whnf rest
       if rest.isAppOf ``List.nil then break
       unless rest.isAppOf ``List.cons do throwError "cannot reduce version case names"
-      let label ← Meta.withTransparency .all (Meta.whnf rest.getAppArgs[1]!)
-      let .lit (.strVal value) := label | throwError "case name must be a literal string"
+      let value ← Meta.withTransparency .all (versionedCaseLabel rest.getAppArgs[1]!)
       labels := labels.push value
       rest := rest.getAppArgs[2]!
     pure labels
@@ -211,14 +260,26 @@ initialize versionedModelTag : TagAttribute ←
     unless info.type.isAppOf ``LegalModel.Versioned do
       throwError "@[legal_versioned_model] requires a Versioned definition: {decl}"
     let cases ← versionedCaseNames decl
+    let countProof := mkPrivateName (← getEnv) (decl.str "checkedRuleCount")
+    let countType ← (do
+      let actual ← Meta.mkAppM ``LegalModel.Versioned.ruleCount #[mkConst decl]
+      Meta.mkEq (mkNatLit cases.size) actual
+      : MetaM Expr).run'
+    let countValue ← (Meta.mkEqRefl (mkNatLit cases.size)).run'
+    let declaration : Declaration := .thmDecl {
+      name := countProof, levelParams := info.levelParams, type := countType, value := countValue }
+    addDecl declaration
     modelTag.setTag decl
     for i in [:cases.size] do
       let caseName := cases[i]!
       let (type,value) ← (do
         let fn ← Meta.mkAppM ``LegalModel.Versioned.caseAt #[mkConst decl, mkNatLit i]
-        let .forallE _ goal _ _ ← Meta.whnf (← Meta.inferType fn)
-          | throwError "missing version case membership proof"
-        let proof ← Meta.mkDecideProof goal
+        let base := mkNatLit (i + 1)
+        let mut smallProof := mkApp (mkConst `Nat.le.refl) base
+        for _ in [i + 1:cases.size] do
+          smallProof ← Meta.mkAppM `Nat.le.step #[smallProof]
+        let bound ← Meta.mkAppM ``Nat.le_of_eq #[mkConst countProof]
+        let proof ← Meta.mkAppM ``Nat.lt_of_lt_of_le #[smallProof, bound]
         let value := mkApp fn proof
         pure ((← Meta.inferType value),value)
         : MetaM (Expr × Expr)).run'
@@ -228,6 +289,7 @@ initialize versionedModelTag : TagAttribute ←
       addDecl declaration
       compileDecl declaration
       modelTag.setTag caseName
+    modifyEnv fun env => versionedCaseNameCache.addEntry env (decl, cases)
 
 /-- 映射模板只自动复用给同一法律、精确同文且模型值定义等价的案例。
 作者只声明版本化模型和一次术语映射；变更文本或模型值须另行声明。
@@ -327,4 +389,99 @@ initialize versionedMappingTag : ParametricAttribute Name ←
       | _ => throwError "expected @[legal_versioned_mapping versionedModel]"
   }
 
+
+/-- AI: Derive ordered review bindings from one authored template, requiring the
+same instrument, verbatim quotation and typed model value for each target. -/
+syntax (name := legal_versioned_components) "legal_versioned_components " ident (" with_review_adapter " ident)? : attr
+
+private def deriveVersionedComponents (template group : Name) (adapter : Option Name) : AttrM Unit := do
+  unless versionedModelTag.hasTag (← getEnv) group do
+    throwError "ordered review bindings need a declared Versioned model: {group}"
+  let info ← getConstInfo template
+  unless info.type.isAppOf ``LegalModel.OrderedSourceMapping do
+    throwError "ordered review bindings need an OrderedSourceMapping: {template}"
+  let binders := info.type.getAppArgs
+  let base := binders[1]!
+  -- AI: For edition-independent reviews, reuse the template's text proofs.
+  -- This fast path is available only when Lean sees the adapter as the identity.
+  let adapter ← adapter.filterM fun transform => do
+    let identity ← (do
+      let fn := mkConst transform
+      let ty ← Meta.inferType fn
+      Meta.forallTelescopeReducing ty fun args _ =>
+        if args.size == 2 then
+          Meta.withTransparency .all (Meta.isDefEq (mkAppN fn args) args[0]!)
+        else pure false
+      : MetaM Bool).run'
+    pure !identity
+  for caseName in ← versionedCaseNames group do
+    let name := match caseName with
+      | .str parent label => parent.str (label ++ "Components")
+      | _ => caseName.str "components"
+    let (type, value) ← (do
+      let target := mkConst caseName
+      let same (projection : Name) : MetaM Bool := do
+        let left ← Meta.mkAppM projection #[target]
+        let right ← Meta.mkAppM projection #[base]
+        Meta.withTransparency .all (Meta.isDefEq left right)
+      let law (model : Expr) : MetaM Expr := do
+        Meta.mkAppM ``LawSource.Provision.law #[← Meta.mkAppM ``LegalModel.provision #[model]]
+      unless ← Meta.withTransparency .all (Meta.isDefEq (← law target) (← law base)) do
+        throwError "review target {caseName} is not in the same legal instrument"
+      unless ← same ``LegalModel.quotation do
+        throwError "review target {caseName} does not retain the reviewed quotation"
+      unless ← same ``LegalModel.expected do
+        throwError "review target {caseName} does not retain the typed model"
+      let value ← if let some transform := adapter then do
+        let entries ← Meta.mkAppM ``LegalModel.OrderedSourceMapping.components #[mkConst template]
+        let source ← Meta.mkAppM ``LegalModel.reading #[target]
+        let source ← Meta.mkAppM ``CnLaw.Interpretation.Reading.source #[source]
+        let entries ← Meta.mkAppM transform #[entries, source]
+        let ctor ← Meta.mkAppOptM ``LegalModel.OrderedSourceMapping.mk
+          #[none, some target, some binders[2]!, some entries]
+        let prove (term : Expr) : MetaM Expr := do
+          let .forallE _ goal _ _ ← Meta.whnf (← Meta.inferType term)
+            | throwError "ordered review mapping is missing a proof parameter"
+          return mkApp term (← Meta.mkDecideProof goal)
+        prove (← prove ctor)
+      else
+        let text ← Meta.mkAppM ``LegalModel.quotation #[base]
+        let proof ← Meta.mkEqRefl text
+        Meta.mkAppOptM ``LegalModel.OrderedSourceMapping.onSameText
+          #[none, none, none, some base, some target, some (mkConst template), some proof]
+      pure ((← Meta.inferType value), value)
+      : MetaM (Expr × Expr)).run'
+    let declaration : Declaration := .defnDecl {
+      name, levelParams := info.levelParams, type, value, hints := .regular 0, safety := .safe }
+    addDecl declaration
+    compileDecl declaration
+    modelTag.setTag name
+
+initialize versionedComponentsTag : ParametricAttribute Name ←
+  registerParametricAttribute {
+    name := `legal_versioned_components
+    descr := "generate exact retained review component bindings"
+    applicationTime := .afterCompilation
+    getParam := fun decl stx => do
+      match stx with
+      | `(attr| legal_versioned_components $group:ident $[with_review_adapter $adapter:ident]?) =>
+        let name ← resolveGlobalConstNoOverload group
+        let adapter ← adapter.mapM resolveGlobalConstNoOverload
+        deriveVersionedComponents decl name adapter
+        pure name
+      | _ => throwError "expected @[legal_versioned_components versionedModel]"
+  }
+
 end CnLaw.LegalModel
+
+namespace CnLaw.Lexical
+open Lean
+
+initialize catalogueTag : TagAttribute ←
+  registerTagAttribute `lexical_catalogue "Export lexical definitions from their owning module"
+    fun decl => do
+      let info ← getConstInfo decl
+      unless info.type == mkApp (mkConst ``List [.zero]) (mkConst ``Definition) do
+        throwError "expected a list of lexical definitions: {decl}"
+
+end CnLaw.Lexical

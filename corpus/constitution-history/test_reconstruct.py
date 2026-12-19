@@ -4,7 +4,7 @@ import unittest
 
 from datetime import datetime, timedelta
 
-from reconstruct import EDITION_DATES, edition_at, editions, source
+from reconstruct import EDITION_DATES, article_evidence, article_location, article_number, article_paragraphs, edition_at, editions, numbered_articles, source
 
 
 def article(text, number):
@@ -18,6 +18,83 @@ class HistoricalTexts(unittest.TestCase):
     def setUpClass(cls):
         cls.texts = editions()
 
+    def test_author_preflight_same_address_only(self):
+        self.assertEqual([article_number(n) for n in [1, 11, 101, 110, 111, 143]],
+                         ["一", "十一", "一百零一", "一百一十", "一百一十一", "一百四十三"])
+        result = article_evidence(4)
+        self.assertTrue(result["addressOnly"])
+        rows = result["editions"]
+        self.assertEqual([len(r["paragraphs"]) for r in rows], [4] * 6)
+        self.assertTrue(all(r["paragraphs"] == rows[0]["paragraphs"] for r in rows[:5]))
+        self.assertEqual(rows[-1]["paragraphs"],
+                         [rows[0]["paragraphs"][0].replace("平等、团结、互助关系", "平等团结互助和谐关系"),
+                          *rows[0]["paragraphs"][1:]])
+        self.assertEqual([r["kind"] for r in rows], ["fixed", "reconstructed", "reconstructed",
+                                                     "reconstructed", "fixed", "fixed"])
+        self.assertEqual([item["edition"] for item in rows[3]["sources"]],
+                         ["1982-12-04", "1988-04-12", "1993-03-29", "1999-03-15"])
+        end = article_evidence(143)["editions"]
+        self.assertTrue(all(r["paragraphs"] is None for r in end[:5]))
+        self.assertEqual(end[-1]["paragraphs"], ["中华人民共和国首都是北京。"])
+
+    def test_numbered_archive_rejects_missing_duplicate_or_reordered_headings(self):
+        for text in (
+            "第一条　甲。\n第三条　丙。",
+            "第一条　甲。\n第二条　乙。\n第二条　乙。",
+            "第二条　乙。\n第一条　甲。",
+        ):
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, "unexpected heading"):
+                numbered_articles(text)
+
+    def test_paragraph_renderer_does_not_treat_printed_items_as_paragraphs(self):
+        from render_retained_paragraphs import render
+
+        with self.assertRaisesRegex(ValueError, "article 67 has printed items"):
+            render([(67, 5)])
+        division = render([], [30])
+        self.assertIn("中华人民共和国的行政区域划分如下：（一）全国分为省、自治区、直辖市；"
+                      "（二）省、自治区分为自治州、县、自治县、市；（三）县、自治县分为乡、民族乡、镇。",
+                      division)
+        self.assertNotIn("| 30, 4 =>", division)
+        self.assertIn("国家在必要时得设立特别行政区。", render([(31, 1)]))
+
+    def test_every_current_numbered_article_ends_before_the_next_heading(self):
+        text = source("edition", 2018)
+        for n in range(1, 144):
+            with self.subTest(article=n):
+                rows = article_paragraphs(text, n)
+                self.assertTrue(rows)
+                self.assertFalse(any(re.match(r"^第[一二三四五六七八九十百〇零]+[条章节]", p)
+                                     for p in rows))
+        self.assertIsNone(article_paragraphs(text, 144))
+
+    def test_author_chapter_and_section_follow_each_edition(self):
+        current = source("edition", 2018)
+        for n, chapter, section in [
+            (3, "第一章　总纲", None),
+            (32, "第一章　总纲", None),
+            (33, "第二章　公民的基本权利和义务", None),
+            (56, "第二章　公民的基本权利和义务", None),
+            (57, "第三章　国家机构", "第一节　全国人民代表大会"),
+            (124, "第三章　国家机构", "第七节　监察委员会"),
+            (129, "第三章　国家机构", "第八节　人民法院和人民检察院"),
+            (143, "第四章　国旗、国歌、国徽、首都", None),
+        ]:
+            with self.subTest(article=n):
+                self.assertEqual(article_location(current, n), {"chapter": chapter, "section": section})
+        for end, start, chapter in [
+            (32, 1, "第一章　总纲"),
+            (56, 33, "第二章　公民的基本权利和义务"),
+            (140, 57, "第三章　国家机构"),
+            (143, 141, "第四章　国旗、国歌、国徽、首都"),
+        ]:
+            self.assertEqual({article_location(current, n)["chapter"] for n in range(start, end + 1)},
+                             {chapter})
+        rows = article_evidence(124, (2004, 2018))["editions"]
+        self.assertIn("人民法院", rows[0]["location"]["section"])
+        self.assertEqual(rows[1]["location"]["section"], "第七节　监察委员会")
+        self.assertIsNone(article_location(current, 144))
+
     def test_version_selection(self):
         previous = None
         for year, day in sorted(EDITION_DATES.items()):
@@ -25,6 +102,28 @@ class HistoricalTexts(unittest.TestCase):
             self.assertEqual(edition_at(int(eve.strftime("%Y%m%d"))), previous)
             self.assertEqual(edition_at(day), year)
             previous = year
+
+    def test_article_one_editions_and_insertion(self):
+        def rows(year):
+            return article(self.texts[year] if year in self.texts else source("edition", year), "一")
+
+        article_1954 = ["中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主国家。"]
+        article_1975 = ["中华人民共和国是工人阶级领导的以工农联盟为基础的无产阶级专政的社会主义国家。"]
+        retained = [
+            "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。",
+            "社会主义制度是中华人民共和国的根本制度。禁止任何组织或者个人破坏社会主义制度。",
+        ]
+        added = "中国共产党领导是中国特色社会主义最本质的特征。"
+        self.assertEqual(rows(1954), article_1954)
+        for year in (1975, 1978, 1979, 1980):
+            with self.subTest(year=year):
+                self.assertEqual(rows(year), article_1975)
+        for year in (1982, 1988, 1993, 1999, 2004):
+            with self.subTest(year=year):
+                self.assertEqual(rows(year), retained)
+        self.assertEqual(rows(2018), [retained[0], retained[1].replace("。", "。" + added, 1)])
+        self.assertIn("第三十六条　宪法第一条第二款", source("amendment", 2018))
+        self.assertIn(added, source("amendment", 2018))
 
     def test_1979_paragraph_movements(self):
         before = article(source("edition", 1978), "三十五")
