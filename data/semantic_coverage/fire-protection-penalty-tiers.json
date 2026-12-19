@@ -1,0 +1,314 @@
+[
+  {
+    "law_id": "cn_04_034",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article58Paragraph1_each_conduct_independent"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article58Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article58Paragraph1_range_characterization"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article58Paragraph1_ceiling_ten_times_floor"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article58Paragraph2_each_remediation_independent"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article58Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article58Paragraph2_established_iff"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article58Paragraph2_negated_iff"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article58Paragraph3_each_conduct_independent"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article58Paragraph3_gates"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article58Paragraph3_range_characterization"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article58Paragraph3_below_paragraph1_floor"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article59_each_conduct_independent"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article59_gates"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article59_range_characterization"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article59_nested_in_article58Paragraph1"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article61_each_conduct_independent"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article61_gates"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article61_range_characterization"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article61_ceiling_ten_times_floor"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article62_each_conduct_independent"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article62_gates"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article62_established_iff"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article62_negated_iff"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article63_each_conduct_independent"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article63_gates"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article63_fine_characterization"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article63_detention_characterization"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article64_each_conduct_independent"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article64_lighter_tier"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article64_gates"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article64_detention_characterization"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article66_established"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article66_gates"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article66_range_characterization"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article66_ceiling_is_article58Paragraph3_ceiling"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article67_each_provision_independent"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article67_gates"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article67_established_iff"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article67_negated_iff"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article68_established"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article68_gates"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article68_range_characterization"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article68_within_article64_detention"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article69Paragraph1_grave_tier"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article69Paragraph1_nonstandard_tier_and_triggers"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article69Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article69Paragraph1_tiers_meet"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article69Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article69Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article69Paragraph2_compensation_iff"
+  },
+  {
+    "law_id": "cn_04_034",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Administrative.FireProtection.PenaltyTiers.article69Paragraph2_stop_and_ban_iff"
+  }
+]
