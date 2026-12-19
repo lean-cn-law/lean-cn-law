@@ -1,0 +1,38 @@
+[
+  {
+    "law_id": "cn_04_044",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.VehicleRegistration.Roadworthiness",
+    "theorem": "CnLaw.Semantics.Administrative.VehicleRegistration.Roadworthiness.temporary_permit_trigger"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.VehicleRegistration.Roadworthiness",
+    "theorem": "CnLaw.Semantics.Administrative.VehicleRegistration.Roadworthiness.registration_review_window"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.VehicleRegistration.Roadworthiness",
+    "theorem": "CnLaw.Semantics.Administrative.VehicleRegistration.Roadworthiness.registration_exemption_iff"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.VehicleRegistration.Roadworthiness",
+    "theorem": "CnLaw.Semantics.Administrative.VehicleRegistration.Roadworthiness.motor_plate_compliance"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.VehicleRegistration.Roadworthiness",
+    "theorem": "CnLaw.Semantics.Administrative.VehicleRegistration.Roadworthiness.periodic_vehicle_scope"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "14",
+    "module": "CnLaw.Semantics.Administrative.VehicleRegistration.Roadworthiness",
+    "theorem": "CnLaw.Semantics.Administrative.VehicleRegistration.Roadworthiness.retirement_road_use"
+  }
+]
