@@ -1,0 +1,146 @@
+[
+  {
+    "law_id": "cn_07_014",
+    "article": "25",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article25_established"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "25",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article25_gates"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "25",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article25_characterization"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "27",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article27_established"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "27",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article27_gates"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "27",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article27_characterization"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "27",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article27Inspection_established"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "27",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article27Inspection_gates"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "27",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article27Inspection_characterization"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article28_established"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article28_gates"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article28_characterization"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "29",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article29_established"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "29",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article29_gates"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "29",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article29_characterization"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "29",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article29FineBand_established"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "29",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article29FineBand_gates"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "29",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article29FineBand_characterization"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "31",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article31_established"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "31",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article31_gates"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "31",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article31_characterization"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "31",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article31FineBand_established"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "31",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article31FineBand_gates"
+  },
+  {
+    "law_id": "cn_07_014",
+    "article": "31",
+    "module": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.RenewableEnergy.PenaltyTriggers.article31FineBand_characterization"
+  }
+]
