@@ -1,0 +1,44 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "924",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcologicalRestoration",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcologicalRestoration.planDesign_spec"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "927",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcologicalRestoration",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcologicalRestoration.acceptanceDuty_spec"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "928",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcologicalRestoration",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcologicalRestoration.postCare_spec"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "936",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcologicalRestoration",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcologicalRestoration.minePlanBreach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "936",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcologicalRestoration",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcologicalRestoration.mineRestorationBreach_spec"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "936",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcologicalRestoration",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcologicalRestoration.mineFundExtraction_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "936",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcologicalRestoration",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcologicalRestoration.mineFundDiversion_iff"
+  }
+]
