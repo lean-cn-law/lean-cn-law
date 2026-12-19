@@ -1,0 +1,224 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "360",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art360P1_readingA_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "360",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art360P1_readingB_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "360",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art360P1_consensus_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "360",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art360P1_consensus_undetermined_on_conflict"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "360",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art360P2_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "362",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art362P1_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "362",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art362P2_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "362",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art362P2_illegality_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "364",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art364_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "365",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art365_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "366",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art366P1_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "366",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art366P2_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "367",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art367P1_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "367",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art367P2_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "367",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art367P3_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "368",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art368_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "369",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art369_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "370",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art370_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "372",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art372P1_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "372",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art372P2_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "373",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art373P1_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "373",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art373P2_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "374",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art374P1_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "374",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art374P1_no_disposition_breach_when_not_required"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "374",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art374P2_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "375",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art375_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "376",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art376_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "377",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art377P1_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "377",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art377P2_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "378",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art378_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "380",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art380P1_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "380",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art380P2_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "380",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art380P3_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "381",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art381P1_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "381",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art381P2_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "381",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art381P3_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "382",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollutionSupp.art382_iff"
+  }
+]
