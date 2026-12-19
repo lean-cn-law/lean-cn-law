@@ -1,0 +1,290 @@
+[
+  {
+    "law_id": "cn_07_009",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article48_established"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article48_gates"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article48_characterization"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article48Fine_established"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article48Fine_gates"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article48Fine_characterization"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article49_established"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article49_gates"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article49_characterization"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article49Fine_established"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article49Fine_gates"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article49Fine_characterization"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "50",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article50_established"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "50",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article50_gates"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "50",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article50_characterization"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article52_established"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article52_gates"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article52_characterization"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article52Fine_established"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article52Fine_gates"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article52Fine_characterization"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article53_established"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article53_gates"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article53_characterization"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article53Fine_established"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article53Fine_gates"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article53Fine_characterization"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "54",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article54_established"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "54",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article54_gates"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "54",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article54_characterization"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "54",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article54Fine_established"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "54",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article54Fine_gates"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "54",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article54Fine_characterization"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "55",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article55_established"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "55",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article55_gates"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "55",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article55_characterization"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "55",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article55Fine_established"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "55",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article55Fine_gates"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "55",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article55Fine_characterization"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article57_established"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article57_gates"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article57_characterization"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article57Fine_established"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article57Fine_gates"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article57Fine_characterization"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article57LateFee_established"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article57LateFee_gates"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SoilWaterConservation.PenaltyTriggers.article57LateFee_characterization"
+  }
+]
