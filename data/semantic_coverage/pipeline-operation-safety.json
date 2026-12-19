@@ -33,7 +33,25 @@
     "law_id": "cn_05_043",
     "article": "23",
     "module": "CnLaw.Semantics.Economic.PipelineProtection.OperationSafety",
+    "theorem": "CnLaw.Semantics.Economic.PipelineProtection.OperationSafety.pipeline_upkeep_risk_status"
+  },
+  {
+    "law_id": "cn_05_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.PipelineProtection.OperationSafety",
+    "theorem": "CnLaw.Semantics.Economic.PipelineProtection.OperationSafety.pipeline_upkeep_protection_status"
+  },
+  {
+    "law_id": "cn_05_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.PipelineProtection.OperationSafety",
     "theorem": "CnLaw.Semantics.Economic.PipelineProtection.OperationSafety.pipeline_upkeep_layers"
+  },
+  {
+    "law_id": "cn_05_043",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.PipelineProtection.OperationSafety",
+    "theorem": "CnLaw.Semantics.Economic.PipelineProtection.OperationSafety.pipeline_unsafe_trigger_status"
   },
   {
     "law_id": "cn_05_043",
@@ -82,6 +100,24 @@
     "article": "39",
     "module": "CnLaw.Semantics.Economic.PipelineProtection.OperationSafety",
     "theorem": "CnLaw.Semantics.Economic.PipelineProtection.OperationSafety.pipeline_preparedness"
+  },
+  {
+    "law_id": "cn_05_043",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.PipelineProtection.OperationSafety",
+    "theorem": "CnLaw.Semantics.Economic.PipelineProtection.OperationSafety.pipeline_accident_trigger_status"
+  },
+  {
+    "law_id": "cn_05_043",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.PipelineProtection.OperationSafety",
+    "theorem": "CnLaw.Semantics.Economic.PipelineProtection.OperationSafety.pipeline_accident_start_status"
+  },
+  {
+    "law_id": "cn_05_043",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.PipelineProtection.OperationSafety",
+    "theorem": "CnLaw.Semantics.Economic.PipelineProtection.OperationSafety.pipeline_accident_control_status"
   },
   {
     "law_id": "cn_05_043",

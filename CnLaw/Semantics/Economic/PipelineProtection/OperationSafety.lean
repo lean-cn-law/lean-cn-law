@@ -121,6 +121,23 @@ theorem pipeline_patrol_report_alone (d : FactStatus) :
        f.higherRisk.and (f.focusedMonitoring.and f.effectivePrevention))
      else (.undetermined, .undetermined, .undetermined)⟩
 
+theorem pipeline_upkeep_risk_status (f : Maintenance) :
+    (upkeep.expected f).2.1 =
+      if f.enterprise = .established then f.higherRisk else .undetermined := by
+  by_cases h : f.enterprise = .established <;> simp only [upkeep, h, ite_true, ite_false]
+
+theorem pipeline_upkeep_protection_status (f : Maintenance) :
+    (upkeep.expected f).2.2 =
+      if f.enterprise = .established then
+        f.higherRisk.and (f.focusedMonitoring.and f.effectivePrevention)
+      else .undetermined := by
+  by_cases h : f.enterprise = .established <;> simp only [upkeep, h, ite_true, ite_false]
+
+-- 高风险且漏监测。若用防护履行替代风险认定，中列会从肯定变为否定。
+example :
+    upkeep.expected ⟨.established, .established, .established, .established,
+      .established, .negated, .established⟩ = (.established, .established, .negated) := rfl
+
 theorem pipeline_upkeep_layers (f : Maintenance) (h : f.enterprise = .established) :
     ((upkeep.expected f).1 = .established ↔ f.regularTest = .established ∧
       f.regularRepair = .established ∧ f.goodCondition = .established) ∧
@@ -140,6 +157,11 @@ theorem pipeline_upkeep_layers (f : Maintenance) (h : f.enterprise = .establishe
    fun firm unsafeUse renew alter stop =>
      if firm = .established then (unsafeUse, unsafeUse.and (renew.or (alter.or stop)))
      else (.undetermined, .undetermined)⟩
+
+theorem pipeline_unsafe_trigger_status (firm u renew alter stop : FactStatus) :
+    (unsafeResponse.expected firm u renew alter stop).1 =
+      if firm = .established then u else .undetermined := by
+  by_cases h : firm = .established <;> simp only [unsafeResponse, h, ite_true, ite_false]
 
 theorem pipeline_unsafe_alternatives (u a b c : FactStatus) :
     (unsafeResponse.expected .established u a b c).2 = .established ↔
@@ -305,6 +327,33 @@ example (p e d : FactStatus) :
       f.occurred.and (f.eliminated.or f.mitigated),
       f.occurred.and (FactStatus.all (destinations.expected.map f.reported))⟩
     else ⟨.undetermined, .undetermined, .undetermined, .undetermined, .undetermined⟩⟩
+
+theorem pipeline_accident_trigger_status (f : Accident) :
+    (accidentResponse.expected f).triggered =
+      if f.enterprise = .established then f.occurred else .undetermined := by
+  by_cases h : f.enterprise = .established <;> simp only [accidentResponse, h, ite_true, ite_false]
+
+theorem pipeline_accident_start_status (f : Accident) :
+    (accidentResponse.expected f).started =
+      if f.enterprise = .established then f.occurred.and f.immediateStart else .undetermined := by
+  by_cases h : f.enterprise = .established <;> simp only [accidentResponse, h, ite_true, ite_false]
+
+theorem pipeline_accident_control_status (f : Accident) :
+    (accidentResponse.expected f).controlled =
+      if f.enterprise = .established then f.occurred.and (f.eliminated.or f.mitigated) else .undetermined := by
+  by_cases h : f.enterprise = .established <;> simp only [accidentResponse, h, ite_true, ite_false]
+
+-- 迟启动但有效减轻危害。若控制还要求立即启动，第二项会误判为否定。
+example (r : Recipient → FactStatus) :
+    let a := accidentResponse.expected
+      ⟨.established, .established, .established, .negated, .negated, .established, r⟩
+    (a.started, a.controlled) = (.negated, .established) := rfl
+
+-- 立即启动却未消除或减轻危害。若控制复制启动，第二项会误判为肯定。
+example (r : Recipient → FactStatus) :
+    let a := accidentResponse.expected
+      ⟨.established, .established, .established, .established, .negated, .negated, r⟩
+    (a.started, a.controlled) = (.established, .negated) := rfl
 
 theorem pipeline_accident_notice (f : Accident) (h : f.enterprise = .established) :
     (accidentResponse.expected f).noticeDue = .established ↔
