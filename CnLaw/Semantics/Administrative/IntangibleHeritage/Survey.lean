@@ -186,6 +186,16 @@ example : localEntry.expected (some localGovernmentType) established negated est
      let eligible := (a.concentrated.and a.distinctive).and (a.intactForm.and a.intactContent)
      (eligible, eligible.and priorApproval)⟩
 
+/-- 制定只看区域四项事实，实行另须先批。 -/
+theorem heritage_regional_route_status (a : Area) (p : FactStatus) :
+    regionalRoute.expected a p =
+      let area := (a.concentrated.and a.distinctive).and (a.intactForm.and a.intactContent)
+      (area, area.and p) := by rfl
+
+-- 若制定也要求先批，四项齐备但未批准时首项会误报否定。
+example : regionalRoute.expected ⟨established, established, established, established⟩ negated =
+    (established, negated) := by decide
+
 theorem heritage_region_approval (a : Area) (p : FactStatus) :
     (regionalRoute.expected a p).2 = established ↔
       ((a.concentrated = established ∧ a.distinctive = established) ∧
@@ -224,6 +234,17 @@ theorem heritage_regional_safeguards (r o s : FactStatus) :
      let duty := village.or block
      (duty, withinScope duty (planner.and lawful))⟩
 
+theorem heritage_spatial_duty (v b p l : FactStatus) :
+    (spatialPlan.expected v b p l).1 = v.or b := by rfl
+
+theorem heritage_spatial_performance (v b p l : FactStatus) :
+    (spatialPlan.expected v b p l).2 =
+      (if v.or b = established then p.and l else undetermined) := by rfl
+
+-- 仅街区触发而法定机关未制定，若用履行判断替代职责，首项会误报否定。
+example : spatialPlan.expected negated established negated established =
+    (established, negated) := by decide
+
 theorem heritage_spatial_trigger (v b p l : FactStatus) :
     (spatialPlan.expected v b p l).2 = established ↔
       (v = established ∨ b = established) ∧ p = established ∧ l = established := by
@@ -245,6 +266,18 @@ example : spatialPlan.expected undetermined negated negated established =
      let grounds := if infringement = negated ∧ causedSerious = established then
        undetermined else infringement.and causedSerious
      (grounds, withinScope staff grounds)⟩
+
+theorem heritage_discipline_grounds (s i c : FactStatus) :
+    (surveyDiscipline.expected s i c).1 =
+      (if i = negated ∧ c = established then undetermined else i.and c) := by rfl
+
+theorem heritage_discipline_confirmed_staff (i c : FactStatus) :
+    (surveyDiscipline.expected established i c).2 =
+      (surveyDiscipline.expected established i c).1 := by rfl
+
+-- 若行为判断也要求身份确证，身份待核会使已查明的侵俗及严重因果一起变为待核。
+example : surveyDiscipline.expected undetermined established established =
+    (established, undetermined) := by decide
 
 theorem heritage_discipline_conditions (s i c : FactStatus) :
     (surveyDiscipline.expected s i c).2 = established ↔
