@@ -1,0 +1,212 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "150",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.pollution_prevention_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "150",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.pollution_prevention_excluded"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "150",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.pollution_prevention_unknown"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "151",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.emission_violation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "151",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.emission_compliance_negated_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "151",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.emission_permit_missing"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "151",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.emission_unknown"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "151",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.emission_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "152",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.responsibility_violation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "152",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.responsibility_system_missing"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "152",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.responsibility_unknown"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "152",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.responsibility_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "157",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.quota_within_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "157",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.quota_over_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "157",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.quota_missing_unknown"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "157",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.quota_violation_single_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "157",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.quota_equality_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "157",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.quota_missing_violation_unknown"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "162",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.facility_three_simultaneous_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "162",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.facility_three_unknown"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "162",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.facility_eia_mismatch_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "162",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.facility_eia_unknown"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "162",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.facility_unauthorized_removal_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "162",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.facility_authorized_removal_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "162",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.facility_acceptance_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "162",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.facility_acceptance_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "163",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.outlet_violation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "163",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.outlet_unknown"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "163",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.outlet_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "164",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.evasion_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "164",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.evasion_other_suffices"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "164",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.evasion_unknown"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "164",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.dumping_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "164",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.dumping_store_reservoir"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "164",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutionControlGeneral.dumping_unknown"
+  }
+]
