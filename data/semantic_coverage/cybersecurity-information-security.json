@@ -1,0 +1,836 @@
+[
+  {
+    "law_id": "cn_05_048",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art42_duty_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art42_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art42_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art42_violation_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art42_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art42_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art42_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art42_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art43_principles_duty_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art43_principles_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art43_principles_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art43_principles_violation_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art43_principles_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art43_principles_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art43_principles_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art43_principles_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art43_limit_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art43_limit_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art43_limit_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art43_limit_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art43_limit_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art43_retained_duty_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art43_retained_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art43_retained_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art43_retained_violation_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art43_retained_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art43_retained_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art43_retained_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art43_retained_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_disclosure_duty_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_disclosure_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_disclosure_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_disclosure_violation_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_disclosure_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_disclosure_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_disclosure_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_disclosure_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_measures_duty_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_measures_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_measures_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_measures_violation_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_measures_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_measures_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_measures_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_measures_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_response_duty_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_response_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_response_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_response_violation_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_response_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_response_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_response_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "44",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art44_response_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art45_duty_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art45_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art45_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art45_violation_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art45_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art45_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art45_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art45_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art46_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art46_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art46_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art46_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art46_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art47_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art47_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art47_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art47_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art47_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art48_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art48_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art48_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art48_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art48_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art48_info_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art48_info_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art48_info_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art48_info_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art48_info_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art49_duty_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art49_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art49_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art49_violation_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art49_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art49_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art49_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art49_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art50_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art50_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art50_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art50_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art50_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art50_provider_duty_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art50_provider_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art50_provider_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art50_provider_violation_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art50_provider_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art50_provider_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art50_provider_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art50_provider_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art51_duty_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art51_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art51_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art51_violation_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art51_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art51_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art51_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art51_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art51_cooperation_duty_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art51_cooperation_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art51_cooperation_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art51_cooperation_violation_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art51_cooperation_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art51_cooperation_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art51_cooperation_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art51_cooperation_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art52_duty_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art52_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art52_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art52_violation_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art52_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art52_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art52_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art52_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art52_overseas_duty_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art52_overseas_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art52_overseas_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art52_overseas_violation_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art52_overseas_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art52_overseas_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art52_overseas_boundaries"
+  },
+  {
+    "law_id": "cn_05_048",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.Cybersecurity.InformationSecurity",
+    "theorem": "CnLaw.Semantics.Cybersecurity.InformationSecurity.art52_overseas_unknown_boundaries"
+  }
+]
