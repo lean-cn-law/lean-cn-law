@@ -1,0 +1,266 @@
+[
+  {
+    "law_id": "cn_07_006",
+    "article": "4",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.landUseBreach_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.hierarchyCompliant_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.hierarchyBoundary"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "16",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.provinceTotalMaintained_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "18",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.spatialPlanningCessation_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "18",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.spatialPlanningRequirements_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "18",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.spatialPlanningUnknown"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "20",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.cityPlanToStateCouncil_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "20",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.cityPlanPopulationBoundary"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "20",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.executionBreach_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "21",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.limitsRespected_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "22",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.waterPlanConforms_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.managementCompliant_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.annualPlanBases_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.annualPlanBases_blocked"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.annualPlanDuties_spec"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.literalAnchorGap_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.literalAnchorGap_scenario"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.anchorCandidates_not_current"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.literal_functional_sameCase_disagree"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "23",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.legacy_bridging_sameCase_disagree"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "24",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.reportCompliant_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "25",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.unauthorizedUseChange_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "25",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.infrastructureModificationBasis_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.statisticsBasisMet_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "30",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.conversionControlMet_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "30",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.reclamationModel_spec"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "30",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.provincePlanDutyMet_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "32",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.provincialDutySatisfied_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "32",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.provincialDuty_blocked"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "32",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.repairModel_spec"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "32",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.scarcityRelief_spec"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "33",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.ratioCompliant_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "33",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.ratioDefault_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "33",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.ratioBoundary"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "34",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.designationComplete_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "35",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.basicFarmlandProject_spec"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "62",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.homesteadPlanViolation_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.collectiveOperatingStatus_spec"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.collectiveOperating_noMasterPlan"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "18",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.approvedSpatialPlanBasisMet_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "30",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.compensationRegimeMet_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "33",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.listedBasicFarmlandCategory_iff"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "33",
+    "module": "CnLaw.Semantics.Ecology.LandManagement.PlanningAnchors",
+    "theorem": "CnLaw.Semantics.LandManagement.basicFarmlandScopeMet_iff"
+  }
+]
