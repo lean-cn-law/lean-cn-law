@@ -1,0 +1,140 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "76",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.art76p1_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "76",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.art76p1_non_state_no_duty"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "76",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.art76p2_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "76",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.art76p2_non_department_no_duty"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "76",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.art76p3_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "76",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.art76p3_out_of_scope_no_duty"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "77",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.art77p1_site_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "77",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.art77p1_no_site_setting_no_breach"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "77",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.art77p2_monitoring_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "77",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.art77p2_no_monitoring_no_breach"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "77",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.equipmentStandardReadings_unverified"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "77",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.equipmentStandardReadings_disagree"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "77",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.art77p3_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "77",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.art77p3_compliant_equipment_no_prohibition"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "77",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.art77p3_non_monitoring_equipment_no_prohibition"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "78",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.art78p1_quality_system_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "78",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.art78p1_out_of_scope_no_duty"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "78",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.art78p2_institution_responsibility_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "78",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.art78p2_person_responsibility_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "78",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.art78p2_out_of_scope_no_responsibility"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "79",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.art79_capacity_filing_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "79",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.art79_non_institution_no_duty"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "79",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvMonitoring.art79_unknown_not_established"
+  }
+]
