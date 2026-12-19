@@ -244,6 +244,17 @@ theorem distinct_routes (c t : FactStatus) :
        else (permitted.expected form recognized).and accepted
      | none => .undetermined⟩
 
+theorem fund_permitted_forms (recognized : FactStatus) :
+    permitted.expected (some .cash) recognized = .established ∧
+    permitted.expected (some .security) recognized = recognized ∧
+    permitted.expected none recognized = .undetermined := by
+  exact ⟨rfl, rfl, rfl⟩
+
+-- 若现金也取认可状态，认可未知且尚未到账时，第一项会从肯定变为未定。
+example : permitted.expected (some .cash) .undetermined = .established ∧
+    constituted.expected (some .cash) .undetermined .negated .undetermined = .negated := by
+  decide
+
 theorem fund_events (r c a : FactStatus) :
     constituted.expected (some .cash) r c a = c ∧
     (constituted.expected (some .security) r c a = .established ↔
@@ -331,6 +342,23 @@ theorem distribution_routes (s a : FactStatus) :
     distribution.expected .established .established a = (.undetermined, .undetermined) ∧
     distribution.expected s .negated .established = (.undetermined, .undetermined) := by
   cases s <;> cases a <;> decide
+
+theorem fund_distribution_consistent (failed signed approved : FactStatus) :
+    ¬ ((failed = .established ∧ (signed = .established ∨ approved = .established)) ∨
+       (signed = .negated ∧ approved = .established)) →
+    (distribution.expected failed signed approved).1 = signed.and approved ∧
+    (distribution.expected failed signed approved).2 = failed := by
+  cases failed <;> cases signed <;> cases approved <;> decide
+
+theorem fund_distribution_conflict (failed signed approved : FactStatus) :
+    (failed = .established ∧ (signed = .established ∨ approved = .established)) ∨
+    (signed = .negated ∧ approved = .established) →
+    distribution.expected failed signed approved = (.undetermined, .undetermined) := by
+  cases failed <;> cases signed <;> cases approved <;> decide
+
+-- 若签约获认可就触发裁定分配，协商未失败时第二项会从否定变为肯定。
+example : distribution.expected .negated .established .established =
+    (.established, .negated) := by decide
 
 example : objection.expected .established (some 8) (some 12) .established = .negated ∧
     objection.expected .negated none (some 12) .established = .established := by decide
