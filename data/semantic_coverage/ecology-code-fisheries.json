@@ -1,0 +1,74 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "796",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources.zoneFishing_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "796",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources.zoneEncroachment_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "797",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources.nonconformingRelease_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "797",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources.mitigationBreach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "799",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources.licenseCompliance_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "799",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources.licenseReadings_diverge"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "799",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources.protectedCatch_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "801",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources.closureBreach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "801",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources.closureSupport_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "801",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources.destructivePractice_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "801",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources.meshRule_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "801",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.FisheriesResources.juvenileRule_iff"
+  }
+]
