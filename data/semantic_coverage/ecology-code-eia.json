@@ -1,0 +1,158 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "83",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.assessment_duty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "83",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.plan_implementation_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "83",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.project_commencement_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "83",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.lawful_assessment_excludes_bans"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "83",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.unknown_assessment_not_established"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "95",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.required_document_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "95",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.classification_breach_some_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "95",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.classification_breach_none"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "96",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.report_content_complete_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "96",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.report_content_open_item_external"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "98",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.preparation_permission_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "98",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.standards_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "99",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.reporting_quality_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "99",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.technical_unit_integrity_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "99",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.technical_unit_filing_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "100",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.construction_unit_responsible_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "100",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.technical_unit_responsible_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "100",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.designation_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "101",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.public_consultation_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "101",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.attachment_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "101",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.attachment_exception_readings_diverge"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "101",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.attachment_readings_agree_without_exception"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "101",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.attachment_candidates_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "108",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.measure_implementation_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "108",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.approval_measures_independent"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "109",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EnvironmentalImpactAssessment.post_evaluation_breach_iff"
+  }
+]
