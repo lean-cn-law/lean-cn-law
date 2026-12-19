@@ -1,0 +1,80 @@
+[
+  {
+    "law_id": "cn_04_044",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.TrafficSanctions.DecisionProcedure",
+    "theorem": "CnLaw.Semantics.TrafficSanctions.DecisionProcedure.insurance_role_gate"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.TrafficSanctions.DecisionProcedure",
+    "theorem": "CnLaw.Semantics.TrafficSanctions.DecisionProcedure.insurance_cure_split"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.TrafficSanctions.DecisionProcedure",
+    "theorem": "CnLaw.Semantics.TrafficSanctions.DecisionProcedure.insurance_missing_base"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "99",
+    "module": "CnLaw.Semantics.Administrative.TrafficSanctions.DecisionProcedure",
+    "theorem": "CnLaw.Semantics.TrafficSanctions.DecisionProcedure.passage_elements"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "99",
+    "module": "CnLaw.Semantics.Administrative.TrafficSanctions.DecisionProcedure",
+    "theorem": "CnLaw.Semantics.TrafficSanctions.DecisionProcedure.passage_fine_and_custody"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "100",
+    "module": "CnLaw.Semantics.Administrative.TrafficSanctions.DecisionProcedure",
+    "theorem": "CnLaw.Semantics.TrafficSanctions.DecisionProcedure.condemned_vehicle_use"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "107",
+    "module": "CnLaw.Semantics.Administrative.TrafficSanctions.DecisionProcedure",
+    "theorem": "CnLaw.Semantics.TrafficSanctions.DecisionProcedure.spot_fine_cent_limit"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "107",
+    "module": "CnLaw.Semantics.Administrative.TrafficSanctions.DecisionProcedure",
+    "theorem": "CnLaw.Semantics.TrafficSanctions.DecisionProcedure.spot_fine_unknown"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "108",
+    "module": "CnLaw.Semantics.Administrative.TrafficSanctions.DecisionProcedure",
+    "theorem": "CnLaw.Semantics.TrafficSanctions.DecisionProcedure.traffic_collection_objection"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "108",
+    "module": "CnLaw.Semantics.Administrative.TrafficSanctions.DecisionProcedure",
+    "theorem": "CnLaw.Semantics.TrafficSanctions.DecisionProcedure.decision_without_collection"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "110",
+    "module": "CnLaw.Semantics.Administrative.TrafficSanctions.DecisionProcedure",
+    "theorem": "CnLaw.Semantics.TrafficSanctions.DecisionProcedure.appearance_limit_and_excuse"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "110",
+    "module": "CnLaw.Semantics.Administrative.TrafficSanctions.DecisionProcedure",
+    "theorem": "CnLaw.Semantics.TrafficSanctions.DecisionProcedure.appearance_clock_missing"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "111",
+    "module": "CnLaw.Semantics.Administrative.TrafficSanctions.DecisionProcedure",
+    "theorem": "CnLaw.Semantics.TrafficSanctions.DecisionProcedure.custody_authority_separate"
+  }
+]
