@@ -1,0 +1,446 @@
+[
+  {
+    "law_id": "cn_05_059",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art20_service_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art20_service_negated_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art20_service_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art20_service_boundaries"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art20_service_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art21_duty_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art21_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art21_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art21_violation_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art21_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art21_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art21_boundaries"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art21_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art22_review_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art22_review_negated_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art22_review_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art22_licence_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art22_licence_negated_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art22_licence_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art22_boundaries"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art22_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art23_lawful_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art23_lawful_negated_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art23_lawful_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art23_violation_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art23_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art23_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art23_boundaries"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art23_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art24_duty_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art24_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art24_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art24_violation_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art24_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art24_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art24_boundaries"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art24_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art24_major_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art24_major_negated_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art24_major_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art24_major_boundaries"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art24_major_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art25_licence_duty_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art25_licence_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art25_licence_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art25_licence_violation_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art25_licence_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art25_licence_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art25_licence_boundaries"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art25_licence_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art25_customs_duty_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art25_customs_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art25_customs_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art25_customs_violation_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art25_customs_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art25_customs_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art25_customs_boundaries"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art25_customs_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art26_lawful_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art26_lawful_negated_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art26_lawful_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art26_violation_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art26_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art26_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art26_boundaries"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art26_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art27_required_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art27_required_negated_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art27_required_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art27_violation_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art27_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art27_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art27_boundaries"
+  },
+  {
+    "law_id": "cn_05_059",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.ExportControl.ServicesAndMilitary",
+    "theorem": "CnLaw.Semantics.ExportControl.ServicesAndMilitary.art27_unknown_boundaries"
+  }
+]
