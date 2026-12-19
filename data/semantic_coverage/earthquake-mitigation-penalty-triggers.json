@@ -1,0 +1,272 @@
+[
+  {
+    "law_id": "cn_04_033",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article82_established"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article82_gates"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article82_characterization"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article83_established"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article83_gates"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article83_characterization"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article84_established"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article84_gates"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article84_characterization"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article84UnitFineTrigger_established"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article84UnitFineTrigger_gates"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article84UnitFineTrigger_characterization"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article84UnitFineBand_established"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article84UnitFineBand_gates"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article84UnitFineBand_characterization"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article84IndividualFineTrigger_established"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article84IndividualFineTrigger_gates"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article84IndividualFineTrigger_characterization"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article84IndividualFineBand_established"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article84IndividualFineBand_gates"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article84IndividualFineBand_characterization"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article84PublicSecurity_established"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article84PublicSecurity_gates"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article84PublicSecurity_characterization"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article86_established"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article86_gates"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article86_characterization"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article86FineBand_established"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article86FineBand_gates"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article86FineBand_characterization"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article86ForeignIndividual_established"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article86ForeignIndividual_gates"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article86ForeignIndividual_characterization"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "88",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article88_established"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "88",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article88_gates"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "88",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article88_characterization"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article89_established"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article89_gates"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "89",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article89_characterization"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "90",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article90_established"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "90",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article90_gates"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "90",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article90_characterization"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "91",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article91_established"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "91",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article91_gates"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "91",
+    "module": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.EarthquakeMitigation.PenaltyTriggers.article91_characterization"
+  }
+]
