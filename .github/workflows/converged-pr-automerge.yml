@@ -1,0 +1,100 @@
+name: Converged PR Auto-Merge
+
+on:
+  schedule:
+    # Sweep converged Ready ordinary PRs every 20 minutes so reviewed + CI-green PRs never stall unmerged.
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry-run only (do not merge PRs)'
+        type: boolean
+        default: true
+      max_merges:
+        description: 'Maximum PRs to merge in this run'
+        type: string
+        default: '10'
+      pr_number:
+        description: 'Optional single PR number to inspect/merge'
+        type: string
+        default: ''
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: converged-pr-automerge
+  cancel-in-progress: false
+
+jobs:
+  auto-merge-converged:
+    if: github.repository == 'lean-cn-law/lean-cn-law'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Sparse checkout trusted governance scripts from main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/auto_merge_converged.py
+            scripts/repo_rsi_digest.py
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run converged PR auto-merge sweep (ordinary PRs only)
+        id: sweep
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_MAX_MERGES: ${{ inputs.max_merges }}
+          INPUT_PR_NUMBER: ${{ inputs.pr_number }}
+        run: |
+          set -euo pipefail
+          args=(
+            --repo "$GITHUB_REPOSITORY"
+            --no-high-impact
+            --summary-md "$GITHUB_STEP_SUMMARY"
+            --github-output "$GITHUB_OUTPUT"
+          )
+          max_merges="${INPUT_MAX_MERGES:-10}"
+          if ! [[ "$max_merges" =~ ^[0-9]+$ ]]; then
+            echo "Invalid max_merges: $max_merges" >&2
+            exit 1
+          fi
+          args+=(--max-merges "$max_merges")
+          if [[ -n "${INPUT_PR_NUMBER:-}" ]]; then
+            if ! [[ "$INPUT_PR_NUMBER" =~ ^[0-9]+$ ]]; then
+              echo "Invalid pr_number: $INPUT_PR_NUMBER" >&2
+              exit 1
+            fi
+            args+=(--pr "$INPUT_PR_NUMBER")
+          fi
+          if [[ "$EVENT_NAME" == "schedule" || "$INPUT_DRY_RUN" != "true" ]]; then
+            args+=(--apply)
+          fi
+          python3 scripts/auto_merge_converged.py "${args[@]}"
+
+      - name: Dispatch single coalesced main CI Lake-cache refresh after non-empty batch
+        if: >-
+          steps.sweep.outputs.merged_count != '' &&
+          steps.sweep.outputs.merged_count != '0' &&
+          (github.event_name == 'schedule' || inputs.dry_run != true)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MERGED_COUNT: ${{ steps.sweep.outputs.merged_count }}
+        run: |
+          set -euo pipefail
+          if [[ "$MERGED_COUNT" =~ ^[1-9][0-9]*$ ]]; then
+            gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref main
+            printf '\n- Post-batch `main` Lake-cache refresh: dispatched **1** coalesced `ci.yml` run for %s merged PR(s).\n' \
+              "$MERGED_COUNT" >> "$GITHUB_STEP_SUMMARY"
+          fi

@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.event_name == 'push' && format('push-{0}', github.ref) || format('run-{0}', github.run_id) }}
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && format('push-{0}', github.ref) || format('run-{0}', github.run_id) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -324,13 +324,13 @@ jobs:
           }
 
       - name: Warm Lake dependencies for isolated PR workers
-        if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.core-cache.outputs.cache-hit != 'true'
+        if: steps.changes.outputs.docs_only != 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && steps.core-cache.outputs.cache-hit != 'true'
         # A cold build remains valid if optional prewarming fails.
         continue-on-error: true
         run: lake build CnLawNormVerify.Conformance CnLawNormVerify.Discovery CnLawNormVerify.Adapter CnLaw.Semantics.Constitution.Editions CnLaw.Generated.NormVerify CnLawNormVerify
 
       - name: Save Lake build artifacts on main
-        if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.core-cache.outputs.cache-hit != 'true'
+        if: steps.changes.outputs.docs_only != 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && steps.core-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@v5
         with:
@@ -474,7 +474,7 @@ jobs:
         run: bash scripts/verification/ci_checks.sh wait national "$OFFLINE"
 
       - name: Warm National Lake dependencies for isolated PR workers
-        if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.national-cache.outputs.cache-hit != 'true'
+        if: steps.changes.outputs.docs_only != 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && steps.national-cache.outputs.cache-hit != 'true'
         # A cold build remains valid if optional prewarming fails.
         continue-on-error: true
         run: >-
@@ -484,7 +484,7 @@ jobs:
           CnLaw.Semantics.Administrative.CivilAirDefense.Liability
 
       - name: Save National Lake build artifacts on main
-        if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.national-cache.outputs.cache-hit != 'true'
+        if: steps.changes.outputs.docs_only != 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && steps.national-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@v5
         with:

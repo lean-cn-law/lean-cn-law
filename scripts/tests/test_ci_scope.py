@@ -352,10 +352,15 @@ class WorkflowTests(unittest.TestCase):
 
     def test_lake_cache_writes_only_on_main_after_verification(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
+        self.assertIn(
+            "(github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))",
+            workflow,
+        )
         saves = [step for step in workflow.split("      - name:") if "actions/cache/save@" in step]
         self.assertEqual(len(saves), 2)
         for step in saves:
             self.assertIn("github.event_name == 'push'", step)
+            self.assertIn("(github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'", step)
             self.assertIn("github.ref == 'refs/heads/main'", step)
             self.assertIn("outputs.cache-hit != 'true'", step)
             self.assertIn("outputs.cache-primary-key", step)
