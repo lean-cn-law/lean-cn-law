@@ -79,6 +79,18 @@
   },
   {
     "law_id": "cn_02_033",
+    "article": "35",
+    "module": "CnLaw.Semantics.Constitutional.VillageGovernance.Decisions",
+    "theorem": "CnLaw.Semantics.VillageGovernance.village_posting_quarterly_iff"
+  },
+  {
+    "law_id": "cn_02_033",
+    "article": "35",
+    "module": "CnLaw.Semantics.Constitutional.VillageGovernance.Decisions",
+    "theorem": "CnLaw.Semantics.VillageGovernance.village_posting_duration_iff"
+  },
+  {
+    "law_id": "cn_02_033",
     "article": "37",
     "module": "CnLaw.Semantics.Constitutional.VillageGovernance.Decisions",
     "theorem": "CnLaw.Semantics.VillageGovernance.village_supervisor_iff"

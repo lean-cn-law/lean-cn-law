@@ -277,6 +277,24 @@ theorem village_display_edges (q d : Nat) :
     ((posting.expected (some q) (some d)).2 = .established ↔ 15 ≤ d) := by
   simp [posting, testYes]
 
+/-- 无论单次日数是否已核，季度次数只按一次的门槛判断。 -/
+theorem village_posting_quarterly_iff (q : Nat) (days : Option Nat) :
+    ((posting.expected (some q) days).1 = .established ↔ 1 ≤ q) ∧
+    ((posting.expected (some q) days).1 = .negated ↔ q < 1) := by
+  by_cases h : 1 ≤ q <;> simp [posting, FactStatus.ofBool, h] <;> omega
+
+/-- 无论季度次数是否已核，单次公布期限只按十五日的门槛判断。 -/
+theorem village_posting_duration_iff (quarterly : Option Nat) (d : Nat) :
+    ((posting.expected quarterly (some d)).2 = .established ↔ 15 ≤ d) ∧
+    ((posting.expected quarterly (some d)).2 = .negated ↔ d < 15) := by
+  by_cases h : 15 ≤ d <;> simp [posting, FactStatus.ofBool, h] <;> omega
+
+-- 若缺季度台账就把已核日数一律判为不足，十五日这一例即失败。
+example : posting.expected none (some 15) = (.undetermined, .established) := by decide
+
+-- 反向缺证也不能把已核的一次公布判为不足。
+example : posting.expected (some 1) none = (.established, .undetermined) := by decide
+
 example : posting.expected (some 0) (some 14) = (.negated, .negated) ∧
     posting.expected (some 1) (some 15) = (.established, .established) ∧
     posting.expected (some 2) (some 16) = (.established, .established) := by decide

@@ -10,7 +10,7 @@
 | 29(1) | 在村委会成员与村民代表组成的会议中，代表至少占4/5，妇女村民代表至少占1/3。两项都以全体组成人员为分母。15人中12名代表、其中5名妇女代表恰好达标，任一少1人即不足。 | `village_shares_iff`, `village_share_edges` |
 | 30(1–2) | 至少1/5的代表提议即触发村委会召集义务。全体组成人员至少2/3到会，同意须超过到会人员的1/2。15人中10人到会，5人同意不足，6人同意达标。 | `village_petition_iff`, `village_vote_iff`, `village_bad_counts`, `village_vote_edges` |
 | 35(2–3) | 及时公开范围包括会议决定及实施、救助补助等款物管理使用、协助政府、协商结果及落实、涉及本村村民利益且普遍关心的其他事项。一般事项按季，财务往来较多时收支按月，涉及村民利益的重大事项随时公布。 | `village_monthly_iff`, `village_publicity_routes` |
-| 35(3–4) | 一般事项每季度至少1次，单次公布不少于15日。即使本季公布2次，所查一次仅14日仍不足。两个样本分别取证，缺证只影响对应判断。 | `village_short_display`, `village_display_missing`, `village_display_edges` |
+| 35(3–4) | 一般事项每季度至少1次，单次公布不少于15日。即使本季公布2次，所查一次仅14日仍不足。次数和日数各自按门槛判断。缺哪项，哪项待核，另一项仍按已核数值判断达标或不足。 | `village_short_display`, `village_display_missing`, `village_display_edges`, `village_posting_quarterly_iff`, `village_posting_duration_iff` |
 | 37(1) | 村务监督机构成员须由任一会议在村民中推选。村委会成员或其近亲属不得担任。财会、管理知识要求针对机构整体，未作个人条件。 | `village_supervisor_iff` |
 | 38(1–2) | 村委会成员及误工补贴由村民或村集体承担的聘用人员均须受评。仅对成员检查相邻两次评议均不称职的职务终止条件。 | `village_review_scope` |
 | 40(1.6, 2) | 其他审计事项须核本村村民要求人数是否达到1/5，不限制前5项。离任经济责任审计结果须在下一届选举前公布，同时或晚于选举均不满足。 | `village_audit_iff`, `village_fifth_edges`, `village_exit_before`, `village_exit_unknown` |
