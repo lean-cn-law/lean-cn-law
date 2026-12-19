@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "728",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection.temporary_use_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "728",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection.temporary_use_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "728",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection.important_occupation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "728",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection.water_project_exception_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "730",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection.harm_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "730",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection.harm_authorization_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "730",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection.wetland_logging_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "731",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection.mangrove_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "731",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection.mangrove_exception_boundary"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "731",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection.peat_swamp_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "732",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection.bird_habitat_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "732",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection.bird_habitat_readings_diverge"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "732",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection.bird_watching_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "732",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WetlandProtection.bird_watching_pending"
+  }
+]
