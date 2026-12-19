@@ -205,6 +205,15 @@ example : housingSuit.expected .established
 private theorem notYes (a : FactStatus) : a.not = .established ↔ a = .negated := by
   cases a <;> decide
 
+theorem charge_duty_by_receipt (r : Charge → FactStatus) (t c : FactStatus) :
+    (chargeReview.expected r t c).1 = (r .accusation).or (r .information) := by
+  change (r .accusation).or ((r .information).or .negated) = _
+  cases r .information <;> rfl
+
+-- 只认检举会漏掉单独收到的控告，即使处理和保密情况尚未查明。
+example : (chargeReview.expected (fun k => if k = .accusation then .established else .negated)
+    .undetermined .undetermined).1 = .established := by rfl
+
 theorem charge_lapse_iff (r : Charge → FactStatus) (t c : FactStatus) :
     (chargeReview.expected r t c).2 = .established ↔
       (r .accusation = .established ∨ r .information = .established) ∧
@@ -226,6 +235,16 @@ theorem secrecy_still_required (x : FactStatus) :
      scopeNote := "不把所有热线来件直接当成本款查处事项。"
      externalFacts := ["属于本款妇女组织维权中的查处事项、已依法查处、已答复。"] },
    fun matter investigated replied => matter.and (investigated.and replied).not⟩
+
+theorem response_lapse_by_performance (investigated replied : FactStatus) :
+    response.expected .established investigated replied =
+      if investigated = .negated ∨ replied = .negated then .established
+      else if investigated = .established ∧ replied = .established then .negated
+      else .undetermined := by
+  cases investigated <;> cases replied <;> rfl
+
+-- 若只核答复，未查处但已答复会被误判为无缺失。
+example : response.expected .established .negated .established = .established := by rfl
 
 theorem reply_independent (r : FactStatus) :
     response.expected .established .established r = r.not := by cases r <;> rfl
@@ -305,6 +324,15 @@ theorem help_iff (v l n : FactStatus) :
    fun received timely =>
      let duty := anyFact hotlineMatters.expected received
      (duty, duty.and timely.not)⟩
+
+theorem hotline_duty_by_receipt (r : HotlineMatter → FactStatus) (t : FactStatus) :
+    (hotlineReview.expected r t).1 = (r .complaint).or (r .tip) := by
+  change (r .complaint).or ((r .tip).or .negated) = _
+  cases r .tip <;> rfl
+
+-- 若第一项只认投诉，仅收到举报时就会漏掉义务，即使第二项仍正确地待核。
+example : hotlineReview.expected (fun k => if k = .tip then .established else .negated)
+    .undetermined = (.established, .undetermined) := by rfl
 
 theorem hotline_lapse_iff (r : HotlineMatter → FactStatus) (t : FactStatus) :
     (hotlineReview.expected r t).2 = .established ↔

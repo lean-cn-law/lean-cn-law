@@ -39,6 +39,12 @@
     "law_id": "cn_06_007",
     "article": "72",
     "module": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief",
+    "theorem": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief.charge_duty_by_receipt"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "72",
+    "module": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief",
     "theorem": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief.charge_lapse_iff"
   },
   {
@@ -46,6 +52,12 @@
     "article": "72",
     "module": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief",
     "theorem": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief.secrecy_still_required"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "73",
+    "module": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief",
+    "theorem": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief.response_lapse_by_performance"
   },
   {
     "law_id": "cn_06_007",
@@ -76,6 +88,12 @@
     "article": "73",
     "module": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief",
     "theorem": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief.help_iff"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "76",
+    "module": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief",
+    "theorem": "CnLaw.Semantics.Social.WomenRightsRemedies.DivisionAndRelief.hotline_duty_by_receipt"
   },
   {
     "law_id": "cn_06_007",
