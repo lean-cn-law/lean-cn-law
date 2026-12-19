@@ -1,0 +1,488 @@
+[
+  {
+    "law_id": "cn_04_046",
+    "article": "96",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.summons_mode_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "96",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.summons_mode_examples"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "96",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.summons_inform_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "96",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.compulsory_summons_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "96",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.compulsory_unknown_approval"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.guaranteed_le_possible"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.twelve_hour_condition_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.twenty_four_hour_condition_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.inquiry_limit_status"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.inquiry_timely_limit_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.inquiry_limit_boundaries"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.inquiry_limit_pending_conditions"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.twenty_four_priority"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.recording_required_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.recording_satisfied_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.recording_breached_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.recording_examples"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.family_notice_discharge_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.family_notice_breach_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.family_notice_no_inability_exception"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.identity_unknown_notice_tension"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.timelyWithin24_holds_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.timelyBeforeFirst_holds_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.timelyBeforeDecision_holds_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.timelyByOtherNorms_holds_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.notice_timing_candidates_all_unverified"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.notice_timing_candidates_not_current"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.notice_timing_candidates_disagree"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.literal_notice_holds_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.notice_with_record_holds_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.notice_without_record_holds_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.unable_notice_candidates_all_unverified"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.unable_notice_candidates_not_current"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.unable_notice_candidates_disagree"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.rest_compliance_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.rest_missing_food_breach"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "97",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.rest_missing_fact_pending"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.record_verification_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.record_correction_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.record_signature_breach_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.record_review_examples"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.self_written_permission_breach_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.officer_self_writing_permitted_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.self_written_refusal_before_record"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.minor_guardian_notice_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.minor_substitute_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.minor_substitute_record_breach_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.minor_transcript_note_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.minor_has_unable_notice_branch"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "99",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.witness_place_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "99",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.witness_id_breach_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "99",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.witness_art98_p1_equivalence"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "99",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.witness_art98_p2_equivalence"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "100",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.distant_route_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "100",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.remote_route_active_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "100",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.remote_read_note_met_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "100",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.remote_procedure_breach_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "100",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.remote_procedure_breach_examples"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "100",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.remote_recording_breach_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "100",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.remote_video_examples"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "101",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.sign_language_breach_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "101",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.translation_breach_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "108",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.police_tasks_p1_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "108",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.police_tasks_p2_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "108",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.two_police_required_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "108",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.seizure_two_police_and_one_person_exception"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "108",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.one_police_route_active_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "108",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.one_police_mediation_outside_premises"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "108",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.two_officers_sufficient"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "108",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.one_officer_outside_exception_breach"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "108",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.one_officer_in_premises_rule"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "108",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.one_police_recording_breach_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "109",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.decision_authority_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "109",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.decision_authority_fine_boundaries"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "110",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.deduction_required_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "110",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.deduction_breach_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "110",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.deduction_examples"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "108",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.police_evidence_inadmissible_iff"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "108",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.police_evidence_examples"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "110",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.credit_ratio_spec"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "110",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurity.InquiryNotice",
+    "theorem": "CnLaw.Semantics.PublicSecurity.credit_ratio_examples"
+  }
+]
