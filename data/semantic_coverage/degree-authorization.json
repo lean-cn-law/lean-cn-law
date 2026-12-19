@@ -21,6 +21,12 @@
     "law_id": "cn_04_079",
     "article": "13",
     "module": "CnLaw.Semantics.Administrative.Degree.Authorization",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.Authorization.degree_research_routes_exact"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.Degree.Authorization",
     "theorem": "CnLaw.Semantics.Administrative.Degree.Authorization.degree_research_readings"
   },
   {
@@ -34,6 +40,18 @@
     "article": "14",
     "module": "CnLaw.Semantics.Administrative.Degree.Authorization",
     "theorem": "CnLaw.Semantics.Administrative.Degree.Authorization.degree_review_authorities"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Degree.Authorization",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.Authorization.degree_decision_time_exact"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.Degree.Authorization",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.Authorization.degree_notice_time_exact"
   },
   {
     "law_id": "cn_04_079",
@@ -76,6 +94,12 @@
     "article": "34",
     "module": "CnLaw.Semantics.Administrative.Degree.Authorization",
     "theorem": "CnLaw.Semantics.Administrative.Degree.Authorization.degree_quality_revocation"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.Degree.Authorization",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.Authorization.degree_rectification_exact"
   },
   {
     "law_id": "cn_04_079",

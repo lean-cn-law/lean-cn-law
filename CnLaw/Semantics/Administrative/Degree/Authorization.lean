@@ -102,6 +102,22 @@ theorem degree_unclassified_applicant (j : Bool) (c : Conditions) (u g : FactSta
     (application.expected j (some .research) c u g).1 = .undetermined := by
   exact ⟨rfl, rfl⟩
 
+/-- 两种读法都保留共同条件。只要求研究生教育的读法为待核假设。 -/
+theorem degree_research_routes_exact (c : Conditions) (u g : FactStatus) :
+    (application.expected true (some .research) c u g).2 =
+      (prerequisites.expected c).and (u.and g) ∧
+    (application.expected false (some .research) c u g).2 =
+      (prerequisites.expected c).and g :=
+  ⟨rfl, rfl⟩
+
+-- 仅师资不足。省略共同条件会使两种读法都误判为肯定。
+example :
+    let c : Conditions := ⟨.established, .established, .established, .established,
+      .negated, .established, .established, .established, .established⟩
+    (application.expected true (some .research) c .established .established).2 = .negated ∧
+    (application.expected false (some .research) c .established .established).2 = .negated :=
+  ⟨rfl, rfl⟩
+
 /-- 只办研究生教育的科研机构。共同条件均满足时，两种读法改变申请判断。 -/
 theorem degree_research_readings (c : Conditions) (h : prerequisites.expected c = .established) :
     (application.expected true (some .research) c .negated .established).2 = .negated ∧
@@ -180,6 +196,34 @@ theorem degree_review_authorities (a f : FactStatus) :
       | some n => FactStatus.ofBool (decide (10 ≤ n)),
       objection.and reviewed.not)⟩
 
+/-- 决议期限只看自受理起计入的日数，公示计数缺失也能判断。 -/
+theorem degree_decision_time_exact (n w : Option Nat) (o r : FactStatus) :
+    (publicReview.expected n w o r).1 =
+      match n with
+      | none => .undetermined
+      | some d => if d ≤ 90 then .established else .negated := by
+  cases n with
+  | none => rfl
+  | some d => by_cases h : d ≤ 90 <;> simp [publicReview, h, FactStatus.ofBool]
+
+/-- 公示期限只看公示工作日数，决议计数缺失也能判断。 -/
+theorem degree_notice_time_exact (n w : Option Nat) (o r : FactStatus) :
+    (publicReview.expected n w o r).2.1 =
+      match w with
+      | none => .undetermined
+      | some d => if 10 ≤ d then .established else .negated := by
+  cases w with
+  | none => rfl
+  | some d => by_cases h : 10 ≤ d <;> simp [publicReview, h, FactStatus.ofBool]
+
+-- 若一项缺数就将两项都置为未定，会漏掉公示不足或决议超期。
+example :
+    publicReview.expected none (some 9) .established .negated =
+      (.undetermined, .negated, .established) ∧
+    publicReview.expected (some 91) none .established .negated =
+      (.negated, .undetermined, .established) :=
+  ⟨rfl, rfl⟩
+
 theorem degree_decision_notice_limits (n w : Nat) (o r : FactStatus) :
     ((publicReview.expected (some n) (some w) o r).1 = .established ↔ n ≤ 90) ∧
     ((publicReview.expected (some n) (some w) o r).2.1 = .established ↔ 10 ≤ w) := by
@@ -244,6 +288,18 @@ theorem degree_new_point_submission (e p a r : FactStatus) :
 theorem degree_quality_revocation (j : Bool) (f s : FactStatus) :
     (assessment.expected j .established f s).2 = .established ↔
       f = .established ∧ s = .established := FactStatus.and_eq_established_iff f s
+
+/-- 已批准对象的整改依据。累计读法保留评估原值，替代读法还要求情节不严重。 -/
+theorem degree_rectification_exact (f s : FactStatus) :
+    (assessment.expected true .established f s).1 = f ∧
+    (assessment.expected false .established f s).1 = f.and s.not :=
+  ⟨rfl, rfl⟩
+
+-- 累计读法若恒令整改，会同时误判评估明确否定和评估未明两种情形。
+example :
+    (assessment.expected true .established .negated .negated).1 = .negated ∧
+    (assessment.expected true .established .undetermined .negated).1 = .undetermined :=
+  ⟨rfl, rfl⟩
 
 theorem degree_rectification_readings (s : FactStatus) :
     (assessment.expected true .established .established s).1 = .established ∧
