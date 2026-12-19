@@ -285,10 +285,22 @@ theorem consular_treaty_reservation (d i b : FactStatus) :
     treatyChoice.expected d .established .undetermined .negated i b = .undetermined :=
   ⟨rfl, rfl, rfl, rfl⟩
 
+/-- 第一款明确无另规、第二款有另规时，保留状态与其他结论均不影响双边结果。 -/
+theorem consular_bilateral_only (d reserved i b : FactStatus) :
+    treatyChoice.expected d .negated reserved .established i b = b := by
+  cases reserved <;> rfl
+
 theorem consular_parallel_treaties (d i b : FactStatus) :
     treatyChoice.expected d .established .negated .established i b = .established ↔
       i = .established ∧ b = .established := by
   change (if i = b then i else FactStatus.undetermined) = .established ↔ _
+  cases i <;> cases b <;> decide
+
+/-- 两路均适用时，任一结论待核或两者相反，恰为模型保留未决的情形。 -/
+theorem consular_parallel_unresolved (d i b : FactStatus) :
+    treatyChoice.expected d .established .negated .established i b = .undetermined ↔
+      i = .undetermined ∨ b = .undetermined ∨ i ≠ b := by
+  change (if i = b then i else FactStatus.undetermined) = .undetermined ↔ _
   cases i <;> cases b <;> decide
 
 /-- 合成输入：条例两种读法不同，已确认另规允许拒证时，禁止结论均为否。 -/
@@ -310,6 +322,13 @@ example : bag.expected .established ⟨.established, .undetermined, .established
 
 example : liberty.expected .established .established .negated .established .established =
     (.negated, .established) := rfl
+
+-- 第一款无另规时若误取条例结论，此例会由否变为是。
+example : treatyChoice.expected .established .negated .undetermined .established
+    .established .negated = .negated := rfl
+
+example : treatyChoice.expected .negated .established .negated .established .negated .established =
+    .undetermined := rfl
 
 example : treatyChoice.expected .negated .established .negated .established .established .negated =
     .undetermined := rfl

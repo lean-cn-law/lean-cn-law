@@ -87,7 +87,19 @@
     "law_id": "cn_02_019",
     "article": "27",
     "module": "CnLaw.Semantics.Constitutional.ConsularPrivileges.Inviolability",
+    "theorem": "CnLaw.Semantics.Constitutional.ConsularPrivileges.Inviolability.consular_bilateral_only"
+  },
+  {
+    "law_id": "cn_02_019",
+    "article": "27",
+    "module": "CnLaw.Semantics.Constitutional.ConsularPrivileges.Inviolability",
     "theorem": "CnLaw.Semantics.Constitutional.ConsularPrivileges.Inviolability.consular_parallel_treaties"
+  },
+  {
+    "law_id": "cn_02_019",
+    "article": "27",
+    "module": "CnLaw.Semantics.Constitutional.ConsularPrivileges.Inviolability",
+    "theorem": "CnLaw.Semantics.Constitutional.ConsularPrivileges.Inviolability.consular_parallel_unresolved"
   },
   {
     "law_id": "cn_02_019",

@@ -12,7 +12,7 @@
 | 10 | 领事邮袋 | 中方有关机关有重大理由怀疑夹带范围外物品时，可要求开拆，仍不得自行开拆或扣留。要求须指定领事官员或其授权人员在中方有关机关人员在场时开拆。官员拒绝该要求才触发退回原发送地点。未提出要求却记录拒绝，退回未决。 | `consular_bag_request_limit`、`consular_bag_return_iff`、`consular_bag_missing_request` |
 | 12 | 限制人身自由 | 第 2 款的逮捕或拘留例外同时要求严重犯罪情形和法定程序。第 3 款的监禁例外要求为执行已生效判决。身份不符或未定时两项均未决。 | `consular_custody_exceptions`、`consular_custody_unverified` |
 | 15 | 作证与拒证 | 职务事项无作证义务。官员拒证不得强制或处罚。另两类成员的拒证限制在非职务事项、鉴定人身份、派遣国法律三者齐备时出现确定相反的判断。 | `consular_officer_declines`、`consular_staff_refusal_divergence`、`consular_staff_expert_witness` |
-| 27 | 条约另规 | 第 1 款排除中国声明保留的条款，第 2 款另查双边规定。两路均无另规才取条例结论。并行结论相反或适用路径未明时未决。 | `consular_treaty_reservation`、`consular_parallel_treaties`、`consular_staff_treaty_override` |
+| 27 | 条约另规 | 第 1 款排除中国声明保留的条款。第 1 款明确无另规且第 2 款有另规时，无论保留状态如何，均取双边结论，包括待核。两路均无另规才取条例结论。适用路径未明时待核。两路均适用时，模型仅在结论相反或任一结论待核时保留未决。 | `consular_treaty_reservation`、`consular_bilateral_only`、`consular_parallel_treaties`、`consular_parallel_unresolved`、`consular_staff_treaty_override` |
 
 ### 拒证范围与条约适用
 
