@@ -1,0 +1,266 @@
+[
+  {
+    "law_id": "cn_04_069",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art70_supervision_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art70_division_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art70_inspection_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art71_team_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art71_inspector_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art71_all_duties_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art72_measure_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art72_suspension_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art72_no_resume_without_inspection"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art72_credit_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art72_regression_resume"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art73_stop_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art73_distributor_excluded"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art73_holder_recall_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art73_recall_cooperation_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art73_distributor_asymmetry"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art73_order_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art73_distributor_order_boundary"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art73_misreport_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art73_distributor_misreport"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.distributor_candidates_unverified"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.distributor_readings_disagree"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art73_regression_distributor_vs_holder"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art74_disclosure_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art75_sharing_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art75_communication_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art76_unified_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art76_publication_publisher_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art76_publication_unauthorized_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art76_major_publication_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art76_misleading_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art76_false_info_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art76_regression_publisher"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art77_rights_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art77_report_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art77_heavy_implies_ordinary"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art78_plan_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art78_holder_plan_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art78_report_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art78_response_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art78_all_response_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art78_revaccination_cost_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art78_misconduct_iff"
+  },
+  {
+    "law_id": "cn_04_069",
+    "article": "78",
+    "module": "CnLaw.Semantics.Administrative.VaccineAdministration.QualityHandling",
+    "theorem": "CnLaw.Semantics.VaccineQualityHandling.art78_regression_reporters"
+  }
+]
