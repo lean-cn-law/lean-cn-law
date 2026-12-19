@@ -259,6 +259,19 @@ theorem hainan_company_rate_iff (r o l : FactStatus) (m t : Nat) :
     · simp [h, FactStatus.ofBool, show 0 < t by omega, show m ≤ t by omega, show 3*t ≤ 5*m by omega]
     · simp [h, FactStatus.ofBool, show ¬ 3*t ≤ 5*m by omega]
 
+/-- 金额有效时，比例不足或任一必要条件明确不成立才判否。其余缺证情形待核。 -/
+theorem hainan_company_rate_status (r o l : FactStatus) (m t : Nat) (ht : 0 < t) (hm : m ≤ t) :
+    companyRate.expected r o l (some (m,t)) =
+      if 5*m < 3*t ∨ r = .negated ∨ o = .negated ∨ l = .negated then .negated
+      else if r = .established ∧ o = .established ∧ l = .established then .established
+      else .undetermined := by
+  simp only [companyRate, incomeRelief, show ¬ (t = 0 ∨ m > t) by omega, ↓reduceIte]
+  by_cases h : 5*m < 3*t
+  · simp only [h, true_or, ↓reduceIte, show ¬ 60*t ≤ 100*m by omega, decide_false]
+    cases r <;> cases o <;> cases l <;> decide
+  · simp only [h, false_or, show 60*t ≤ 100*m by omega, decide_true]
+    cases r <;> cases o <;> cases l <;> decide
+
 theorem hainan_company_unverified (r o l : FactStatus) (m t : Nat) (h : t = 0 ∨ t < m) :
     companyRate.expected r o l none = .undetermined ∧
     companyRate.expected r o l (some (m,t)) = .undetermined := by
@@ -310,6 +323,19 @@ theorem hainan_excess_iff (w h s : FactStatus) (x b : Nat) :
   · simp [hx, FactStatus.ofBool, show 0 < b by omega, show 3*b < 20*x by omega]
   · simp [hx, FactStatus.ofBool, show ¬ 3*b < 20*x by omega]
 
+/-- 税负超标且港内工作已核时，两类资格均被否定才判否。一类未定、另一类被否定仍待核。 -/
+theorem hainan_excess_status (w h s : FactStatus) (x b : Nat) (hb : 0 < b) :
+    talentExcess.expected w h s (some (x,b)) =
+      if 20*x ≤ 3*b ∨ w = .negated ∨ (h = .negated ∧ s = .negated) then .negated
+      else if w = .established ∧ (h = .established ∨ s = .established) then .established
+      else .undetermined := by
+  simp only [talentExcess, incomeRelief, Nat.ne_of_gt hb, ↓reduceIte]
+  by_cases hx : 20*x ≤ 3*b
+  · simp only [hx, true_or, ↓reduceIte, show ¬ 15*b < 100*x by omega, decide_false]
+    cases w <;> cases h <;> cases s <;> decide
+  · simp only [hx, false_or, show 15*b < 100*x by omega, decide_true]
+    cases w <;> cases h <;> cases s <;> decide
+
 theorem hainan_excess_unverified (w h s : FactStatus) (x : Nat) :
     talentExcess.expected w h s none = .undetermined ∧
     talentExcess.expected w h s (some (x,0)) = .undetermined := ⟨rfl,rfl⟩
@@ -345,6 +371,11 @@ theorem hainan_opening_with_ban (m : Field → FactStatus) (h : ∀ f, m f = .ne
 
 example : opening.expected (fun _ => .negated) .undetermined = .undetermined := rfl
 example : companyRate.expected .established .undetermined .established (some (60,100)) =
+    .undetermined := rfl
+-- 超过门槛仍缺运营或人才资格证据。改判否定将分别违反两条三态等式。
+example : companyRate.expected .established .undetermined .established (some (61,100)) =
+    .undetermined := rfl
+example : talentExcess.expected .established .undetermined .negated (some (16,100)) =
     .undetermined := rfl
 example : talentExcess.expected .established .negated .undetermined (some (16,100)) =
     .undetermined := rfl

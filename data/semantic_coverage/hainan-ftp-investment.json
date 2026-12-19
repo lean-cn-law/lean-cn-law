@@ -69,6 +69,12 @@
     "law_id": "cn_05_062",
     "article": "30",
     "module": "CnLaw.Semantics.Economic.HainanFreeTradePort.Investment",
+    "theorem": "CnLaw.Semantics.HainanFreeTradePort.Investment.hainan_company_rate_status"
+  },
+  {
+    "law_id": "cn_05_062",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.HainanFreeTradePort.Investment",
     "theorem": "CnLaw.Semantics.HainanFreeTradePort.Investment.hainan_company_unverified"
   },
   {
@@ -82,6 +88,12 @@
     "article": "30",
     "module": "CnLaw.Semantics.Economic.HainanFreeTradePort.Investment",
     "theorem": "CnLaw.Semantics.HainanFreeTradePort.Investment.hainan_excess_iff"
+  },
+  {
+    "law_id": "cn_05_062",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.HainanFreeTradePort.Investment",
+    "theorem": "CnLaw.Semantics.HainanFreeTradePort.Investment.hainan_excess_status"
   },
   {
     "law_id": "cn_05_062",
