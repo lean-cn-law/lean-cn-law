@@ -7,6 +7,12 @@
   },
   {
     "law_id": "cn_05_026",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.TollRoad.Operation",
+    "theorem": "CnLaw.Semantics.TollRoad.delivery_bar_status"
+  },
+  {
+    "law_id": "cn_05_026",
     "article": "59",
     "module": "CnLaw.Semantics.Economic.TollRoad.Operation",
     "theorem": "CnLaw.Semantics.TollRoad.assigned_origin"

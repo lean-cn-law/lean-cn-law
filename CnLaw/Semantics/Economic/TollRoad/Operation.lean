@@ -32,7 +32,18 @@ theorem delivery_bar (i p : FactStatus) :
       (i = .negated ∧ p ≠ .established) ∨ (i = .established ∧ p = .negated) := by
   cases i <;> cases p <;> decide
 
-example : acceptance.expected .negated .established = .undetermined := by decide
+/-- 只有验收且合格才能否定交付禁令。未验却报合格与证据不足均待核。 -/
+theorem delivery_bar_status (i p : FactStatus) :
+    acceptance.expected i p =
+      (if i = .established ∧ p = .established then .negated
+       else if (i = .negated ∧ p ≠ .established) ∨ (i = .established ∧ p = .negated)
+         then .established
+       else .undetermined) := by
+  cases i <;> cases p <;> decide
+
+example : acceptance.expected .negated .established = .undetermined := by
+  rw [delivery_bar_status]
+  decide
 
 /-- 三项按建设资金、权利来源划分。受让以第一项公路为对象。 -/
 @[legal_model, legal_non_action] inductive Origin where
@@ -188,6 +199,18 @@ theorem assignment_matters (x : FactStatus) :
        let hi := (ceiling.expected o .established).map test
        if lo = hi then lo.getD .undetermined else .undetermined⟩
 
+/-- 按现时性质分别核一般地区和国家确定的中西部地区，直接用条例第14条的年限。 -/
+theorem known_region_term_status (o : Origin) (n d : Nat) :
+    withinTerm.expected o .negated n d =
+      (if n ≤ (if o = .financed then 15 else 25) * (d+1) then .established else .negated) ∧
+    withinTerm.expected o .established n d =
+      (if n ≤ (if o = .financed then 20 else 30) * (d+1) then .established else .negated) := by
+  cases o <;> simp [withinTerm, ceiling]
+
+example : withinTerm.expected .financed .negated 10 0 = .established := by
+  rw [(known_region_term_status .financed 10 0).1]
+  decide
+
 theorem term_edges (o : Origin) (w : FactStatus) (k d : Nat) (h : ceiling.expected o w = some k) :
     withinTerm.expected o w (k*(d+1)-1) d = .established ∧
     withinTerm.expected o w (k*(d+1)) d = .established ∧
@@ -249,6 +272,17 @@ theorem term_requirements (o : Origin) (f : TermEvidence) :
      scopeNote := "只查增量，累计上限和实际批准另核。" },
    fun o n d => if n ≤ (if o = .financed then 5 else 0) * (d+1)
      then .established else .negated⟩
+
+/-- 按转让前性质核可申请的延长幅度。限内不代表获准，累计期限另核。 -/
+theorem transfer_extension_status (o : Origin) (n d : Nat) :
+    extension.expected o n d =
+      (if (if o = .financed then n ≤ 5 * (d+1) else n = 0)
+       then .established else .negated) := by
+  cases o <;> simp [extension]
+
+example : extension.expected .financed 3 0 = .established := by
+  rw [transfer_extension_status]
+  decide
 
 theorem extension_edges (d : Nat) :
     extension.expected .financed (5*(d+1)-1) d = .established ∧
