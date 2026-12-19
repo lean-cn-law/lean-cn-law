@@ -1,3 +1,4 @@
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Semantics.Shared.ActionVocabulary
 
@@ -183,5 +184,145 @@ example :
     let test := fun p => sanction.expected .organization .discard .established .established p 1000000
     test .established = ⟨.negated, .negated, .negated⟩ ∧
     test .undetermined = ⟨.negated, .undetermined, .undetermined⟩ := by decide
+
+/-! ## NormVerify 逐条原文—规则机器对照投影（第60、81条） -/
+
+/-- 第60条第1款前段：国家防范应对外来物种入侵与保护生物多样性义务。 -/
+@[legal_model, legal_non_action] inductive Art60p1StateDuty where
+  | preventInvasiveSpecies
+  deriving DecidableEq, Repr
+
+@[legal_model] def art60p1StateScope : LegalModel (List Art60p1StateDuty) :=
+  (LawSource.SourceText.inEdition ⟨"cn_07_018", "2024-04-26"⟩ (.ordinary 60) "1"
+    "国家加强对外来物种入侵的防范和应对，保护生物多样性。").literalModel
+    "国家加强对外来物种入侵的防范和应对，保护生物多样性。"
+    "对应第60条第1款第1句。"
+    [.preventInvasiveSpecies]
+
+@[legal_model] def art60p1StateMapping : LegalModel.EnumerationMapping art60p1StateScope :=
+  art60p1StateScope.mapSingle "国家加强对外来物种入侵的防范和应对，保护生物多样性。"
+
+@[norm_projection] def art60p1StateProjection :
+    LegalModel.EnumerationProjection art60p1StateScope :=
+  art60p1StateMapping.statement .duty "国家"
+    (decode := art60p1StateMapping.decodeExact
+      "加强对外来物种入侵的防范和应对，保护生物多样性"
+      "国家加强对外来物种入侵的防范和应对，保护生物多样性。")
+
+/-- 第60条第1款后段：国务院农业农村主管部门会同有关部门制定名录与管理办法。 -/
+@[legal_model, legal_non_action] inductive Art60p1CatalogDuty where
+  | formulateCatalogAndRules
+  deriving DecidableEq, Repr
+
+@[legal_model] def art60p1CatalogScope : LegalModel (List Art60p1CatalogDuty) :=
+  (LawSource.SourceText.inEdition ⟨"cn_07_018", "2024-04-26"⟩ (.ordinary 60) "1"
+    "国务院农业农村主管部门会同国务院其他有关部门制定外来入侵物种名录和管理办法。").literalModel
+    "国务院农业农村主管部门会同国务院其他有关部门制定外来入侵物种名录和管理办法。"
+    "对应第60条第1款第2句。"
+    [.formulateCatalogAndRules]
+
+@[legal_model] def art60p1CatalogMapping : LegalModel.EnumerationMapping art60p1CatalogScope :=
+  art60p1CatalogScope.mapSingle
+    "国务院农业农村主管部门会同国务院其他有关部门制定外来入侵物种名录和管理办法。"
+
+@[norm_projection] def art60p1CatalogProjection :
+    LegalModel.EnumerationProjection art60p1CatalogScope :=
+  art60p1CatalogMapping.statement .duty "国务院农业农村主管部门会同国务院其他有关部门"
+    (decode := art60p1CatalogMapping.decodeExact
+      "制定外来入侵物种名录和管理办法"
+      "国务院农业农村主管部门会同国务院其他有关部门制定外来入侵物种名录和管理办法。")
+
+/-- 第60条第2款：国务院有关部门加强外来入侵物种调查监测评估清除及生态修复。 -/
+@[legal_model, legal_non_action] inductive Art60p2MonitoringDuty where
+  | monitorAndRestore
+  deriving DecidableEq, Repr
+
+@[legal_model] def art60p2Scope : LegalModel (List Art60p2MonitoringDuty) :=
+  (LawSource.SourceText.inEdition ⟨"cn_07_018", "2024-04-26"⟩ (.ordinary 60) "2"
+    "国务院有关部门根据职责分工，加强对外来入侵物种的调查、监测、预警、控制、评估、清除以及生态修复等工作。").literalModel
+    "国务院有关部门依职责分工加强外来入侵物种调查监测评估清除与生态修复。"
+    "对应第60条第2款。"
+    [.monitorAndRestore]
+
+@[legal_model] def art60p2Mapping : LegalModel.EnumerationMapping art60p2Scope :=
+  art60p2Scope.mapSingle
+    "国务院有关部门根据职责分工，加强对外来入侵物种的调查、监测、预警、控制、评估、清除以及生态修复等工作。"
+
+@[norm_projection] def art60p2Projection :
+    LegalModel.EnumerationProjection art60p2Scope :=
+  art60p2Mapping.statement .duty "国务院有关部门"
+    (decode := art60p2Mapping.decodeExact
+      "根据职责分工，加强对外来入侵物种的调查、监测、预警、控制、评估、清除以及生态修复等工作"
+      "国务院有关部门根据职责分工，加强对外来入侵物种的调查、监测、预警、控制、评估、清除以及生态修复等工作。")
+
+/-- 第60条第3款：未经批准不得擅自引进、释放或者丢弃外来物种禁令投影。 -/
+@[legal_model, legal_non_action] inductive Art60p3BanClause where
+  | banUnapprovedAlienSpecies
+  deriving DecidableEq, Repr
+
+@[legal_model] def art60p3Scope : LegalModel (List Art60p3BanClause) :=
+  art60p3.literalModel
+    "任何单位和个人未经批准不得擅自引进、释放或者丢弃外来物种。"
+    "对应第60条第3款禁令全文。"
+    [.banUnapprovedAlienSpecies]
+
+@[legal_model] def art60p3Mapping : LegalModel.EnumerationMapping art60p3Scope :=
+  art60p3Scope.mapSingle "任何单位和个人未经批准，不得擅自引进、释放或者丢弃外来物种。"
+
+@[norm_projection] def art60p3Projection :
+    LegalModel.EnumerationProjection art60p3Scope :=
+  art60p3Mapping.statement .prohibition "任何单位和个人"
+    (decode := art60p3Mapping.decodeExact
+      "未经批准，不得擅自引进、释放或者丢弃外来物种"
+      "任何单位和个人未经批准，不得擅自引进、释放或者丢弃外来物种。")
+    (prerequisites := ["未经批准"])
+
+/-- 第81条第1款：擅自引进外来物种的没收与罚款。 -/
+@[legal_model, legal_non_action] inductive Art81p1PenaltyClause where
+  | confiscateAndFineIntroduction
+  deriving DecidableEq, Repr
+
+@[legal_model] def art81p1Scope : LegalModel (List Art81p1PenaltyClause) :=
+  art81p1.literalModel
+    "擅自引进外来物种的没收与五万元以上二十五万元以下罚款。"
+    "对应第81条第1款。"
+    [.confiscateAndFineIntroduction]
+
+@[legal_model] def art81p1Mapping : LegalModel.EnumerationMapping art81p1Scope :=
+  art81p1Scope.mapSingle
+    "违反本法规定，未经批准，擅自引进外来物种的，由县级以上人民政府有关部门根据职责分工，没收引进的外来物种，并处五万元以上二十五万元以下的罚款。"
+
+@[norm_projection] def art81p1Projection :
+    LegalModel.EnumerationProjection art81p1Scope :=
+  art81p1Mapping.statement .penalty "县级以上人民政府有关部门"
+    (decode := art81p1Mapping.decodeExact
+      "没收引进的外来物种，并处罚款"
+      "违反本法规定，未经批准，擅自引进外来物种的，由县级以上人民政府有关部门根据职责分工，没收引进的外来物种，并处五万元以上二十五万元以下的罚款。")
+    (prerequisites := ["违反本法规定，未经批准，擅自引进外来物种"])
+    (quantityConstraint := some "五万元以上二十五万元以下的罚款")
+
+/-- 第81条第2款：擅自释放或丢弃外来物种的限期捕回找回与罚款。 -/
+@[legal_model, legal_non_action] inductive Art81p2PenaltyClause where
+  | orderRecoveryAndFine
+  deriving DecidableEq, Repr
+
+@[legal_model] def art81p2Scope : LegalModel (List Art81p2PenaltyClause) :=
+  art81p2.literalModel
+    "擅自释放或者丢弃外来物种的责令限期捕回找回与一万元以上五万元以下罚款。"
+    "对应第81条第2款。"
+    [.orderRecoveryAndFine]
+
+@[legal_model] def art81p2Mapping : LegalModel.EnumerationMapping art81p2Scope :=
+  art81p2Scope.mapSingle
+    "违反本法规定，未经批准，擅自释放或者丢弃外来物种的，由县级以上人民政府有关部门根据职责分工，责令限期捕回、找回释放或者丢弃的外来物种，处一万元以上五万元以下的罚款。"
+
+@[norm_projection] def art81p2Projection :
+    LegalModel.EnumerationProjection art81p2Scope :=
+  art81p2Mapping.statement .penalty "县级以上人民政府有关部门"
+    (decode := art81p2Mapping.decodeExact
+      "责令限期捕回、找回释放或者丢弃的外来物种，并处罚款"
+      "违反本法规定，未经批准，擅自释放或者丢弃外来物种的，由县级以上人民政府有关部门根据职责分工，责令限期捕回、找回释放或者丢弃的外来物种，处一万元以上五万元以下的罚款。")
+    (prerequisites := ["违反本法规定，未经批准，擅自释放或者丢弃外来物种"])
+    (quantityConstraint := some "一万元以上五万元以下的罚款")
 
 end CnLaw.Semantics.Biosecurity
