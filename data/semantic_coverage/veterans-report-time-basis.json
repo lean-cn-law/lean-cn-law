@@ -1,0 +1,32 @@
+[
+  {
+    "law_id": "cn_06_026",
+    "article": "14",
+    "module": "CnLaw.Semantics.Social.Veterans.ReportTimeBasis",
+    "theorem": "CnLaw.Semantics.Social.Veterans.ReportTimeBasis.self_employed_fixed"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "14",
+    "module": "CnLaw.Semantics.Social.Veterans.ReportTimeBasis",
+    "theorem": "CnLaw.Semantics.Social.Veterans.ReportTimeBasis.other_tiers_fully_external"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "14",
+    "module": "CnLaw.Semantics.Social.Veterans.ReportTimeBasis",
+    "theorem": "CnLaw.Semantics.Social.Veterans.ReportTimeBasis.waiver_shifts_with_external_basis"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "14",
+    "module": "CnLaw.Semantics.Social.Veterans.ReportTimeBasis",
+    "theorem": "CnLaw.Semantics.Social.Veterans.ReportTimeBasis.waiver_after_deadline"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "14",
+    "module": "CnLaw.Semantics.Social.Veterans.ReportTimeBasis",
+    "theorem": "CnLaw.Semantics.Social.Veterans.ReportTimeBasis.computable_only_for_self_employed"
+  }
+]
