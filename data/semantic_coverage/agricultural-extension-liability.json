@@ -1,0 +1,362 @@
+[
+  {
+    "law_id": "cn_05_014",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.promotion_qualification_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.promotion_qualification_negated_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.promotion_qualification_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.promotion_qualification_boundaries"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.promotion_qualification_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.voluntary_application_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.voluntary_application_negated_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.voluntary_application_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.voluntary_application_boundaries"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.voluntary_application_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.public_free_service_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.public_free_service_negated_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.public_free_service_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.public_free_service_boundaries"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.public_free_service_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.paid_extension_available_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.paid_extension_available_negated_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.paid_extension_available_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.paid_extension_contract_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.paid_extension_contract_negated_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.paid_extension_contract_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.paid_extension_boundaries"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.paid_extension_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.extension_funds_protection_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.extension_funds_protection_negated_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.extension_funds_protection_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.extension_funds_protection_boundaries"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.extension_funds_protection_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.department_duty_discipline_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.department_duty_discipline_negated_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.department_duty_discipline_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.department_duty_boundaries"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.institution_duty_rectification_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.institution_duty_rectification_negated_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.institution_duty_rectification_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.institution_duty_discipline_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.institution_duty_discipline_negated_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.institution_duty_discipline_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.institution_duty_boundaries"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.untested_promotion_liability_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.untested_promotion_liability_negated_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.untested_promotion_liability_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.untested_promotion_liability_requires_loss"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.untested_promotion_liability_boundaries"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.untested_promotion_liability_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.coercion_liability_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.coercion_liability_negated_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.coercion_liability_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.coercion_liability_requires_loss"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.coercion_liability_boundaries"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.coercion_liability_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.extension_funds_discipline_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.extension_funds_discipline_negated_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.extension_funds_discipline_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.extension_funds_criminal_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.extension_funds_criminal_negated_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.extension_funds_criminal_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.extension_funds_each_ground_sufficient"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.extension_funds_boundaries"
+  },
+  {
+    "law_id": "cn_05_014",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability",
+    "theorem": "CnLaw.Semantics.Economic.AgriculturalExtension.Liability.extension_funds_unknown_boundaries"
+  }
+]
