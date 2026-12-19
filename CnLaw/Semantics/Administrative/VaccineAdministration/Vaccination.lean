@@ -193,6 +193,24 @@ theorem independent_filing (f : UnitFacts) (d u b : FactStatus) :
     (r.2.2 = established ↔ r.2.1 = established ∧ u = established ∧ b = negated) := by
   cases b <;> simp [assignment, and_eq_established_iff, FactStatus.not]
 
+/-- 规划外资格在三种证据状态下都只取决于机构条件。 -/
+theorem nonprogramme_qualification_eq (f : UnitFacts) (d u b : FactStatus) :
+    (assignment.expected f d u b).2.1 = qualification.expected f := by
+  rfl
+
+/-- 直接从机构条件、实际承担和备案事实核对备案缺口，指定状态不参与判断。 -/
+theorem nonprogramme_filing_eq (f : UnitFacts) (d u b : FactStatus) :
+    (assignment.expected f d u b).2.2 =
+      (qualification.expected f).and (u.and b.not) := by
+  rfl
+
+-- 仅护士合格，其余条件齐备。若两项都误加指定条件，后两项会同时变为否定。
+example :
+    let f : UnitFacts := ⟨established, negated, established, negated,
+      established, established, established⟩
+    assignment.expected f negated established negated = (negated, established, established) := by
+  rfl
+
 /-- 规划内为确证，规划外为否定。第一项是任意收费违反禁令，第二项是两类费用有收费依据。 -/
 @[legal_model] def fees : LegalModel (FactStatus → Option Nat → FactStatus × FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_04_069", "2019-12-01"⟩ 49 "1"
@@ -407,6 +425,19 @@ theorem coverage_limits (f : Findings) (i : FactStatus) (n : Nat) :
     test (some (n, n+1)) = established ∧ test (some (n, n)) = established ∧
     test (some (n+1, n)) = negated := by
   simp [insurance, ofBool, Nat.not_succ_le_self]
+
+/-- 对任意已知金额分别刻画限内与超限，缺数时的未定结论见 coverage_limits。 -/
+theorem insurance_payment_limit_iff (f : Findings) (i : FactStatus) (payment limit : Nat) :
+    let result := (insurance.expected f i (some (payment, limit))).2.2
+    (result = established ↔ payment ≤ limit) ∧ (result = negated ↔ limit < payment) := by
+  by_cases h : payment ≤ limit
+  · simp [insurance, ofBool, h, Nat.not_lt_of_ge h]
+  · simp [insurance, ofBool, h, Nat.lt_of_not_ge h]
+
+-- 只识别恰好多一分会把这个超限两分的输入误判为限内。
+example (f : Findings) (i : FactStatus) :
+    (insurance.expected f i (some (102, 100))).2.2 = negated := by
+  rfl
 
 example (f : Findings) (m : Option (Nat × Nat)) :
     (insurance.expected f negated m).1 = established ∧
