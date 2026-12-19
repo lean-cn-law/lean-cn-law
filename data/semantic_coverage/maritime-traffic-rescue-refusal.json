@@ -1,0 +1,104 @@
+[
+  {
+    "law_id": "cn_04_005",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.rescueRight_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art72Duty_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art72_reportBreach_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.passengerObedience_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art75Duty_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "75",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art75_breach_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art76_commandBreach_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art76_withdrawal_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art77_measureAuthorized_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.personOnly_no_measured_authorization"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.ship_noncooperation_authorized"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.rescueExamples"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.rescueCandidates_unverified"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.rescueCandidates_disagree"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art66_priority_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art72p2_iff"
+  },
+  {
+    "law_id": "cn_04_005",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.MaritimeTraffic.RescueRefusal",
+    "theorem": "CnLaw.Semantics.MaritimeTraffic.RescueRefusal.art72p3_iff"
+  }
+]
