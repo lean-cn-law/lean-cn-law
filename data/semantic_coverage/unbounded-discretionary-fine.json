@@ -1,0 +1,62 @@
+[
+  {
+    "law_id": "cn_05_029",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.UnboundedDiscretionaryFine",
+    "theorem": "CnLaw.Semantics.UnboundedDiscretionaryFine.construction_four_no_amount"
+  },
+  {
+    "law_id": "cn_04_010",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.UnboundedDiscretionaryFine",
+    "theorem": "CnLaw.Semantics.UnboundedDiscretionaryFine.customs_three_no_amount"
+  },
+  {
+    "law_id": "cn_06_010",
+    "article": "90",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.UnboundedDiscretionaryFine",
+    "theorem": "CnLaw.Semantics.UnboundedDiscretionaryFine.labor_two_no_amount"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.UnboundedDiscretionaryFine",
+    "theorem": "CnLaw.Semantics.UnboundedDiscretionaryFine.price_two_no_amount"
+  },
+  {
+    "law_id": "cn_07_006",
+    "article": "76",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.UnboundedDiscretionaryFine",
+    "theorem": "CnLaw.Semantics.UnboundedDiscretionaryFine.land_art76_no_amount"
+  },
+  {
+    "law_id": "cn_04_055",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.UnboundedDiscretionaryFine",
+    "theorem": "CnLaw.Semantics.UnboundedDiscretionaryFine.defenseMobilization_art79_no_amount"
+  },
+  {
+    "law_id": "cn_04_006",
+    "article": "59",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.UnboundedDiscretionaryFine",
+    "theorem": "CnLaw.Semantics.UnboundedDiscretionaryFine.militaryService_art59_no_amount"
+  },
+  {
+    "law_id": "cn_04_078",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.UnboundedDiscretionaryFine",
+    "theorem": "CnLaw.Semantics.UnboundedDiscretionaryFine.reserve_art61_no_amount"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.UnboundedDiscretionaryFine",
+    "theorem": "CnLaw.Semantics.UnboundedDiscretionaryFine.techTransfer_art50_no_amount"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.UnboundedDiscretionaryFine",
+    "theorem": "CnLaw.Semantics.UnboundedDiscretionaryFine.unbounded_total_despite_proportional_cap"
+  }
+]
