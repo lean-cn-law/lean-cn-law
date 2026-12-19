@@ -2197,6 +2197,22 @@ SPECS.append(CorpusSpec(
     ),
 ))
 
+SPECS.append(CorpusSpec(
+    id="securities_law",
+    department="CivilCommercial",
+    local_file="securities_law.md",
+    lawrefbook_path="",
+    china_law_path="法律/证券法",
+    title_zh="中华人民共和国证券法",
+    title_en="Securities Law of the People's Republic of China",
+    norm_level="nationalLaw",
+    enacted_date="1998-12-29",
+    amended_date="2019-12-28",
+    effective_date="2020-03-01",
+    expected_start_article=1,
+    document_number="中华人民共和国主席令第三十七号（修订）",
+))
+
 SPECS.extend(pinned_specs(CorpusSpec))
 
 

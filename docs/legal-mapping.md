@@ -21604,6 +21604,65 @@ https://github.com/orgs/lean-cn-law/projects/1/views/1?pane=issue&itemId=3396929
 
 ---
 
+## 《证券法》上市公司收购：5% 与 1% 权益变动披露、30% 要约义务与按比例收购（`CnLaw/Semantics/CivilCommercial/Securities/SecuritiesAcquisition.lean`）
+
+依据 `corpus/securities_law.md` 第 62 至 77 条（2019-12-28 第二次修订，2020-03-01 施行）。收购方式、5% 与 1% 权益变动披露、要约收购触发与期限、要约变更禁止、协议收购、30% 要约义务、收购后锁定与报告由外部布尔、整数或事实输入，本模块只判条件组合、日期边界与比例分配算术。第 66、72、77 条等载明事项与程序性规定未另设判断谓词。
+
+第 63 条第 3 款与第 65 条第 2 款的适用范围分别登记，互不替代。第 63 条第 3 款适用于持股达到 5% 后每增加或者减少 1% 的情形，义务是在该事实发生的次日通知该上市公司并予公告；`notifiedNextDay` 按文义要求 `noticeDay = factDay + 1`（次日相等），事实发生当日或者更早的通知不合格（事实日 10、通知日 9 为假），晚于次日也不合格（第 12 日为假）；该款写“次日”，与同条前两款“三日内”、第 76 条“十五日内”的期限上限表述不同，故不采用将“次日”解释为期限上限的宽读法。第 65 条适用于要约收购触发与部分要约的按比例收购：仅在承诺出售的股份总额超过预定收购数量时按比例分配。
+
+`proRataAllocation planned tendered totalTendered` 取 `planned * tendered / totalTendered` 的整数向下取整。超额承诺分支（0 < planned < totalTendered 且 tendered ≤ totalTendered）中，若 `totalTendered ∣ planned * tendered`，证明 `分配额 * 总量 = 预定量 * 承诺量`（`proRata_oversubscribed_exact`），例如预定 60、承诺总量 120、甲承诺 40 得 20，且 `20 * 120 = 60 * 40`（`proRata_60_40_120`）。非整除时按整数向下取整：`分配额 * 总量 < 预定量 * 承诺量 < (分配额 + 1) * 总量`（`proRata_floor_bounds`、`proRata_non_divisible_boundary`），带余除法恒等式 `分配额 * 总量 + 预定量 * 承诺量 % 总量 = 预定量 * 承诺量` 见 `proRata_division_algorithm`；余数（尾股）如何分配法条未规定，本模型不作裁断（例：预定 60、承诺总量 130、甲承诺 40，得 18，余 60 股；`18 * 130 = 2340 < 2400 < 2470 = 19 * 130`，`proRata_non_divisible_example`）。非超额分支维持原有全额受偿判定（`proRata_ge_tendered_when_not_oversubscribed`）。
+
+| 条款与边界 | 可执行定义 | 全称定理 |
+|---|---|---|
+| 第 62 条：要约收购、协议收购及其他合法方式 | `AcquisitionMethod`, `acquisitionMethodLawful` | `acquisitionMethodLawful_total`, `acquisitionMethods_length` |
+| 第 63 条第 1 款：持股达到 5% 的报告、通知、公告义务；三日内；期限内不得买卖 | `atLeastPercent`, `atLeastFivePercent`, `fivePercentReported`, `withinThreeDays`, `tradingBanDuringReport` | `atLeastPercent_iff`, `atLeastFivePercent_iff`, `five_percent_exact`, `fivePercentReported_iff`, `withinThreeDays_iff`, `three_day_boundary`, `tradingBanDuringReport_iff` |
+| 第 63 条第 2 款：达到 5% 后每增减 5% 应报告公告；持股变动幅度 | `holdingChange`, `fivePercentStepReached` | `holdingChange_increase`, `holdingChange_decrease`, `fivePercentStepReached_iff` |
+| 第 63 条第 3 款：达到 5% 后每增减 1%，应当在事实发生的次日通知并公告；次日相等，事前、当日与逾期通知均不合格 | `onePercentStepReached`, `notifiedNextDay` | `onePercentStepReached_iff`, `notifiedNextDay_iff`, `notified_before_fact_false`, `notified_after_next_day_false`, `next_day_boundary`, `next_day_notice_10` |
+| 第 63 条第 4 款：违反前两款买入的超过规定比例部分股份，买入后三十六个月内不得行使表决权 | `votingRightsSuspended`, `excessOverAllowed` | `votingRightsSuspended_iff`, `voting_suspension_36_months_in`, `excessOverAllowed_positive_iff` |
+| 第 64 条：公告应载明四项内容 | `art64ItemNames`, `announcementComplete` | `art64ItemCount`, `announcementComplete_iff` |
+| 第 65 条第 1 款：达到 30% 后继续收购应发出全部或部分股份要约 | `atLeastThirtyPercent`, `mandatoryOfferRequired` | `atLeastThirtyPercent_iff`, `thirty_percent_exact`, `thirty_percent_below`, `mandatoryOfferRequired_iff` |
+| 第 65 条第 2 款：部分要约承诺出售超过预定数量时按比例收购；整除时分配额乘总量等于预定量乘承诺量；非整除向下取整并声明尾股边界 | `proRataAllocation` | `proRata_le_planned`, `proRata_ge_tendered_when_not_oversubscribed`, `proRata_zero_total`, `proRata_floor_bounds`, `proRata_division_algorithm`, `proRata_oversubscribed_exact`, `proRata_non_divisible_boundary`, `proRata_60_40_120`, `proRata_non_divisible_example` |
+| 第 67 条：收购要约期限不得少于三十日、不得超过六十日 | `offerPeriodValid` | `offerPeriodValid_iff`, `offer_period_boundaries` |
+| 第 68 条：承诺期限内不得撤销要约；变更要约不得降低价格、减少预定股份、缩短期限或存在证监会规定的其他情形 | `OfferChange`, `offerChangeForbidden`, `forbiddenOfferChanges`, `revocationAllowed` | `offerChangeForbidden_total`, `forbiddenOfferChanges_length`, `offerChangeListBarred`, `revocationAllowed_iff` |
+| 第 69 条：要约条件适用于全体股东；不同种类股份可提出不同收购条件 | `offerConditionsEqual` | `offerConditionsEqual_iff` |
+| 第 70 条：要约期限内不得卖出被收购公司股票，不得以要约外形式或条件买入 | `offerPeriodTradingLawful` | `offerPeriodTradingLawful_iff` |
+| 第 71 条：协议收购达成后三日内报告公告；公告前不得履行收购协议 | `agreementReportRequired`, `agreementPerformable` | `agreementReportRequired_iff`, `agreementPerformable_iff` |
+| 第 73 条：协议收购达到 30% 后继续收购应发出要约；证监会规定免除的除外 | `agreementOfferRequired` | `agreementOfferRequired_iff` |
+| 第 74 条：收购期限届满股权分布不符合上市要求的，其余股东有权按同等条件向收购人出售 | `remainingShareholdersPutRight` | `remainingShareholdersPutRight_iff` |
+| 第 75 条：收购完成后十八个月内不得转让所持被收购公司股票 | `acquisitionLockupValid` | `acquisitionLockupValid_iff`, `acquisition_lockup_boundaries` |
+| 第 76 条第二款：收购完成后十五日内报告并公告 | `completionReportTimely` | `completionReportTimely_iff`, `completion_report_15_day_boundary` |
+
+---
+
+## 《证券法》证券发行：注册、条件、承销与发行失败（`CnLaw/Semantics/CivilCommercial/Securities/SecuritiesIssuance.lean`）
+
+依据 `corpus/securities_law.md` 第 9 至 34 条（2019-12-28 第二次修订，2020-03-01 施行）。公开发行人数标准、注册与期限、保荐、首次公开发行与公司债券条件、募集资金用途、撤销注册、承销方式和 70% 发行失败由外部布尔、整数或事实输入，本模块只判条件组合与边界。
+
+条文定位（纠正原 PR 正文的条号误述）：人数阈值规则对应**第 9 条第 2 款第（二）项**（向特定对象发行证券累计超过二百人，但依法实施员工持股计划的员工人数不计算在内），不是第 200 条或第 201 条；第 9 条第 2 款第（一）项是向不特定对象发行，第（三）项是法律、行政法规规定的其他发行行为。排除其他公开发行事由时，净 200 人未超过门槛、净 201 人构成公开发行；员工持股计划的员工人数从特定对象人数中扣除。
+
+第 23 条第 3 款“发行人不得在公告公开发行募集文件前发行证券”绑定为 `missingAnnouncementBarsIssuance`：布尔值为 `true` 表示已注册而尚未公告、尚缺公告、不得发行，是禁止条件而非许可；公告完成后该禁止不再适用，但公告本身不构成发行的充分条件。第 22 条注册决定期限以整数月份为粒度，同时校验受理月不晚于决定月；月内具体到期日不在模型判断范围内。
+
+| 条款与边界 | 可执行定义 | 全称定理 |
+|---|---|---|
+| 第 9 条第 2 款第（一）至（三）项：三种公开发行情形；第（二）项净人数超过二百人，员工持股计划不计入 | `netSpecificInvestors`, `isPublicOffering` | `isPublicOffering_iff`, `public_offering_200_exact`, `public_offering_201`, `employee_plan_excluded`, `isPublicOffering_mono` |
+| 第 9 条第 1 款：未经依法注册不得公开发行；第 3 款：非公开发行不得公开劝诱 | `publicIssueRegistered`, `nonPublicSolicitationLawful` | `publicIssueRegistered_iff`, `public_offering_requires_registration`, `nonPublicSolicitationLawful_iff` |
+| 第 10 条：依法承销的股票、可转债或依法实行保荐制度的其他证券应聘请保荐人 | `requiresSponsor` | `requiresSponsor_iff`, `stock_public_underwritten_needs_sponsor`, `bond_public_not_underwritten_no_sponsor` |
+| 第 11、16 条：报送文件清单及保荐时的保荐书 | `allSubmitted`, `art11Complete`, `art16Complete` | `allSubmitted_iff`, `allSubmitted_append`, `allSubmitted_false_cons`, `art11Complete_iff`, `art16Complete_iff` |
+| 第 12 条第 1 款：首次公开发行新股五项条件；第 3 款：存托凭证附加条件 | `IpoConditions`, `ipoEligible`, `cdrEligible` | `ipoEligible_iff`, `ipoEligible_imp`, `ipo_not_eligible_of_missing`, `cdrEligible_iff` |
+| 第 14 条：擅自改变募集资金用途未纠正或未经股东大会认可的不得发行新股 | `mayIssueNewShares` | `mayIssueNewShares_iff`, `unauthorized_uncorrected_bars` |
+| 第 15 条：公司债券三项条件；最近三年平均可分配利润覆盖一年利息；募集资金用途规则 | `profitCoversInterest`, `BondConditions`, `bondEligible`, `bondFundUseLawful` | `profitCoversInterest_iff`, `bond_profit_boundary`, `bondEligible_iff`, `bondFundUseLawful_iff` |
+| 第 17 条：违约或延迟支付本息继续状态、违规改变募集资金用途的再发行禁止 | `reofferingBarred` | `reofferingBarred_iff`, `reofferingAllowed_iff` |
+| 第 19、20 条：申请文件真实、准确、完整披露 | `issueDisclosureGood` | `issueDisclosureGood_iff` |
+| 第 23 条第 3 款：已注册而尚未公告即不得发行；公告后该禁止消除但公告并非发行充分条件 | `missingAnnouncementBarsIssuance` | `missingAnnouncementBarsIssuance_iff`, `missingAnnouncementBarsIssuance_registered`, `preAnnouncement_issuance_prohibited`, `postAnnouncement_bar_cleared`, `registered_issuance_requires_announcement` |
+| 第 22 条：自受理之日起三个月内作出注册决定，补正时间不计入；受理月不晚于决定月 | `registrationDecisionTimely` | `registrationDecisionTimely_iff`, `registrationDecision_deadline_boundary`, `decision_before_acceptance_not_timely`, `timely_implies_accepted_before_decision`, `decision_month_edges`, `supplement_time_excluded` |
+| 第 24 条：撤销注册后按发行价加算利息返还；未证明无过错者承担连带责任；已发行上市时责令回购 | `refundRequired`, `refundAmount`, `jointLiability`, `repurchaseOrderPermitted` | `refundAmount_iff`, `refund_exceeds_price`, `jointLiability_iff`, `repurchaseOrderPermitted_iff` |
+| 第 26 条：代销未售出证券退还发行人，包销自行购入；法定承销须签协议 | `UnderwritingKind`, `unsoldShares`, `underwritingAgreementRequired` | `bestEfforts_refund_all`, `firmCommitment_no_refund`, `underwritingAgreementRequired_iff` |
+| 第 31 条：代销、包销期限最长不超过九十日；承销期内不得为自身预留或预购 | `underwritingWithinLimit`, `noSelfAllocation` | `underwritingWithinLimit_iff`, `underwriting_90_ok`, `underwriting_91_over`, `noSelfAllocation_iff` |
+| 第 33 条：股票代销期限届满出售数量不足拟发行数量 70% 为发行失败（包销不适用） | `issuanceFailed` | `issuanceFailed_iff`, `issuance_failure_70_boundary`, `firm_commitment_never_fails`, `failed_issuance_threshold` |
+| 第 34 条：代销、包销期限届满后按规定期限报送发行情况备案 | `filingDue` | `filingDue_iff` |
+
+---
+
 ## 保证金账户的优先受偿与余额浮动
 
 [《最高人民法院关于适用〈中华人民共和国民法典〉有关担保制度的解释》](https://www.court.gov.cn/zixun/xiangqing/282721.html)（法释〔2020〕28号，2021 年 1 月 1 日起施行）第七十条对应 `corpus/civil_code_security_interp.md` 和 `CnLaw.Semantics.SecurityDeposit`。`sources_exist` 核对三款位置。假定债权人已主张就账户内款项优先受偿。事实不全时传入 `none`，由 `assess` 返回待核。

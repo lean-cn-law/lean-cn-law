@@ -490,7 +490,11 @@
       "lines": 111,
       "document_number": "法释〔2025〕12号",
       "commencement_provisions": [
-        { "article": 21, "paragraph": 1, "effect_only": false }
+        {
+          "article": 21,
+          "paragraph": 1,
+          "effect_only": false
+        }
       ]
     },
     {
@@ -2891,6 +2895,26 @@
       "bytes": 28958,
       "lines": 307,
       "document_number": "中国证券监督管理委员会令第104号"
+    },
+    {
+      "id": "securities_law",
+      "local_file": "corpus/securities_law.md",
+      "lawrefbook_path": "",
+      "china_law_path": "法律/证券法",
+      "source_url": "http://www.npc.gov.cn/npc/c2/c30834/201912/t20191231_304436.html",
+      "title_zh": "中华人民共和国证券法",
+      "title_en": "Securities Law of the People's Republic of China",
+      "norm_level": "nationalLaw",
+      "enacted_date": "1998-12-29",
+      "amended_date": "2019-12-28",
+      "effective_date": "2020-03-01",
+      "expected_start_article": 1,
+      "parent_law_id": null,
+      "sha256": "02355a6fbdb842b04545f6a0531dd3138d48382384f136bd1acac5e89c59ef13",
+      "bytes": 100644,
+      "lines": 1181,
+      "department": "CivilCommercial",
+      "document_number": "中华人民共和国主席令第三十七号（修订）"
     }
   ],
   "historical_editions": [

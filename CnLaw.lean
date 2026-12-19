@@ -73,6 +73,7 @@ import CnLaw.Generated.CivilCommercial.PrivateLendingInterp
 import CnLaw.Generated.CivilCommercial.PropertyServiceInterp
 import CnLaw.Generated.CivilCommercial.PublicFundOperationMeasures
 import CnLaw.Generated.CivilCommercial.SaleContractInterp
+import CnLaw.Generated.CivilCommercial.SecuritiesLaw
 import CnLaw.Generated.CivilCommercial.TrafficAccidentInterp1
 import CnLaw.Generated.CivilCommercial.TrafficAccidentInterp2
 import CnLaw.Generated.Constitutional.LegislationLaw
@@ -751,6 +752,10 @@ import CnLaw.Semantics.CivilCommercial.Property.SecurityLiquidationAndLimits
 import CnLaw.Semantics.CivilCommercial.Property.SecurityPriority
 import CnLaw.Semantics.CivilCommercial.Property.UsufructHabitationPossession
 import CnLaw.Semantics.CivilCommercial.RuralLand.TransferRemedies
+import CnLaw.Semantics.CivilCommercial.Securities.SecuritiesAcquisition
+import CnLaw.Semantics.CivilCommercial.Securities.SecuritiesDisclosure
+import CnLaw.Semantics.CivilCommercial.Securities.SecuritiesIssuance
+import CnLaw.Semantics.CivilCommercial.Securities.SecuritiesTrading
 import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.AdjustmentPeriods
 import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.HolderMeeting
 import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.InvestmentLimits
