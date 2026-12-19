@@ -1,0 +1,38 @@
+[
+  {
+    "law_id": "cn_03_013",
+    "article": "118",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.MarginBusiness",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.MarginBusiness.firm_name_ban_bounds"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "119",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.MarginBusiness",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.MarginBusiness.permit_filing_window"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "120",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.MarginBusiness",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.MarginBusiness.margin_entry_bounds"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "122",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.MarginBusiness",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.MarginBusiness.firm_change_review"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "123",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.MarginBusiness",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.MarginBusiness.related_funding_exception"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "128",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.MarginBusiness",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.MarginBusiness.firm_conflict_controls"
+  }
+]
