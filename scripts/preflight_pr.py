@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """One-shot author-side PR preflight checker for lean-cn-law.
 
-Combines the scattered pre-commit and post-commit verification commands into a
-single fail-closed entry point so contributors and their AI assistants catch
-three-valued proof gaps, tuple-projection leaks, theorem-map binding mistakes,
-documentation contradictions, and architecture-gate issues before opening a PR.
+Combines pre-commit and post-commit checks for proof gaps, theorem-map bindings,
+documentation and architecture. Missing or inconsistent mutation evidence fails
+the check. Survivors and modules without valid samples produce WARN by default.
+Use --fail-on-survived to fail on either outcome.
 
 Usage:
   python scripts/preflight_pr.py --base origin/main
@@ -19,11 +19,14 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+
+import semantic_mutation_check as mutation  # noqa: E402
 
 FORBIDDEN_TOPIC_HOTSPOTS: frozenset[str] = frozenset(
     {
@@ -219,7 +222,7 @@ def scan_static_pitfalls(root: Path, all_paths: list[str]) -> CheckResult:
             warnings.append(
                 f"{rel}: proves `= .established ↔ ...` for FactStatus but lacks `= .negated ↔ ...` or full "
                 "three-valued equality (vulnerable to `.undetermined -> .negated` countermodels; see "
-                "`FactStatus.and_eq_negated_iff` in CnLaw/Kernel/Organization.lean and "
+                "the FactStatus definitions in CnLaw/Kernel/Organization.lean and "
                 ".agents/skills/lean-cn-law-formalize/proof-and-modeling-checklist.md)."
             )
 
@@ -330,13 +333,61 @@ def _run_subprocess(cmd: list[str], cwd: Path) -> tuple[int, str]:
     return proc.returncode, proc.stdout
 
 
+def check_mutations(root: Path, modules: list[str], max_mutants: int, jobs: int,
+                    fail_on_survived: bool) -> CheckResult:
+    errors, warnings = [], []
+    with tempfile.TemporaryDirectory() as tmp:
+        for index, rel in enumerate(modules):
+            output = Path(tmp) / f"{index}.json"
+            rc, _ = _run_subprocess([
+                sys.executable, "scripts/semantic_mutation_check.py", "--file", rel,
+                "--max-mutants-per-module", str(max_mutants), "--jobs", str(jobs),
+                "--check-downstream", "--json-out", str(output),
+            ], root)
+            if rc:
+                errors.append(f"{rel}: mutation check failed (exit {rc})")
+                continue
+            try:
+                result = json.loads(output.read_text(encoding="utf-8"))
+                plan = result["downstream_importers"]
+                records = result["mutants"]
+                count = result["candidates_generated"]
+                if (result["module_rel"] != rel or result["baseline_ok"] is not True
+                        or not isinstance(plan, list) or result["baseline_downstream_checked"] != plan
+                        or len(records) != (min(count, max_mutants) if max_mutants > 0 else count)):
+                    raise ValueError("incomplete baseline or sample")
+                issues: list[str] = []
+                mutation._validate_evidence_list(plan, f"{rel}.downstream_importers", issues)
+                for record in records:
+                    if record["status"] not in mutation.VALID_STATUSES:
+                        raise ValueError("unknown mutant status")
+                    mutation._validate_mutant_evidence(record, plan, rel, issues)
+                summary = mutation._summarize_records(records)
+                if issues or summary != result["summary"]:
+                    raise ValueError("; ".join(issues) or "inconsistent counts")
+            except (OSError, KeyError, TypeError, ValueError) as exc:
+                errors.append(f"{rel}: invalid mutation evidence ({exc})")
+                continue
+            target = errors if fail_on_survived else warnings
+            if not summary["valid_total"]:
+                target.append(f"{rel}: no valid samples ({count} candidates, {summary['invalid']} invalid)")
+            elif summary["survived"]:
+                target.append(f"{rel}: {summary['survived']} survived; review reachable inputs and promised behavior")
+            elif summary["invalid"]:
+                warnings.append(f"{rel}: {summary['invalid']} invalid samples; coverage incomplete")
+    if errors or warnings:
+        return CheckResult("semantic_mutation", "FAIL" if errors else "WARN",
+                           f"{len(errors)} error(s), {len(warnings)} warning(s)", errors + warnings)
+    return CheckResult("semantic_mutation", "PASS", f"All sampled mutants killed across {len(modules)} module(s)")
+
+
 def run_preflight(
     root: Path,
     base: str,
     *,
     fast: bool = False,
     skip_mutation: bool = False,
-    allow_survived: bool = False,
+    fail_on_survived: bool = False,
     allow_hotspots: bool = False,
     max_mutants: int = 24,
     jobs: int = 4,
@@ -450,39 +501,7 @@ def run_preflight(
         reason = "Skipped by --skip-mutation" if skip_mutation else "No committed CnLaw/Semantics/*.lean changes"
         results.append(CheckResult("semantic_mutation", "SKIP", reason))
     else:
-        mut_fail = False
-        mut_warns: list[str] = []
-        for rel in committed_sem:
-            cmd = [
-                py,
-                "scripts/semantic_mutation_check.py",
-                "--file",
-                rel,
-                "--max-mutants-per-module",
-                str(max_mutants),
-                "--jobs",
-                str(jobs),
-            ]
-            if not allow_survived:
-                cmd.append("--fail-on-survived")
-            rc_mut, out = _run_subprocess(cmd, root)
-            if rc_mut != 0:
-                mut_fail = True
-                mut_warns.append(f"{rel}: surviving mutant(s) or compile error (exit {rc_mut})")
-            elif "survived=0" not in out:
-                mut_warns.append(f"{rel}: surviving mutant(s) detected (see output above)")
-        if mut_fail:
-            results.append(CheckResult("semantic_mutation", "FAIL", f"Mutation check failed on {len(mut_warns)} file(s)", mut_warns))
-        elif mut_warns:
-            results.append(CheckResult("semantic_mutation", "WARN", f"Surviving mutants on {len(mut_warns)} file(s)", mut_warns))
-        else:
-            results.append(
-                CheckResult(
-                    "semantic_mutation",
-                    "PASS",
-                    f"All valid mutants killed across {len(committed_sem)} Semantics module(s)",
-                )
-            )
+        results.append(check_mutations(root, committed_sem, max_mutants, jobs, fail_on_survived))
 
     failed = any(r.status == "FAIL" for r in results)
     return (1 if failed else 0), results
@@ -498,9 +517,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--skip-mutation", action="store_true", help="Skip semantic mutation testing")
     parser.add_argument(
-        "--allow-survived",
+        "--fail-on-survived",
         action="store_true",
-        help="Treat surviving mutants as warnings instead of failing preflight",
+        help="Fail if a checked module has no valid samples or has survivors after downstream checks (default: warn)",
     )
     parser.add_argument(
         "--allow-hotspots",
@@ -519,7 +538,7 @@ def main(argv: list[str] | None = None) -> int:
             args.base,
             fast=args.fast,
             skip_mutation=args.skip_mutation,
-            allow_survived=args.allow_survived,
+            fail_on_survived=args.fail_on_survived,
             allow_hotspots=args.allow_hotspots,
             max_mutants=args.max_mutants,
             jobs=args.jobs,

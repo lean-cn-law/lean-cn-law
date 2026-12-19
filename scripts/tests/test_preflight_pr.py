@@ -113,6 +113,7 @@ class StaticPitfallScannerTests(unittest.TestCase):
             self.assertEqual(res.status, "WARN")
             joined = "\n".join(res.items)
             self.assertIn("= .negated ↔", joined)
+            self.assertNotIn("FactStatus.and_eq_negated_iff", joined)
             self.assertIn("strong Kleene", joined)
 
     def test_complete_three_valued_proof_and_qualified_prose_pass(self) -> None:
@@ -126,7 +127,7 @@ class StaticPitfallScannerTests(unittest.TestCase):
                 "theorem rule_iff (a b : FactStatus) : rule a b = .established ↔ a = .established ∧ b = .established := by\n"
                 "  exact FactStatus.and_eq_established_iff a b\n"
                 "theorem rule_negated_iff (a b : FactStatus) : rule a b = .negated ↔ a = .negated ∨ b = .negated := by\n"
-                "  exact FactStatus.and_eq_negated_iff a b\n",
+                "  cases a <;> cases b <;> decide\n",
                 encoding="utf-8",
                 newline="\n",
             )
@@ -179,6 +180,48 @@ class StaticPitfallScannerTests(unittest.TestCase):
 
 
 class PreflightOrchestrationTests(unittest.TestCase):
+    def write_mutation(self, cmd, records):
+        self.assertIn("--check-downstream", cmd)
+        plan = ["CnLaw/Consumer.lean"]
+        report = dict(module_rel=cmd[cmd.index("--file") + 1], baseline_ok=True,
+                      downstream_importers=plan, baseline_downstream_checked=plan,
+                      candidates_generated=len(records), mutants=records,
+                      summary=preflight_pr.mutation._summarize_records(records))
+        Path(cmd[cmd.index("--json-out") + 1]).write_text(json.dumps(report), encoding="utf-8")
+
+    def test_mutation_evidence_and_downstream(self):
+        consumer = "CnLaw/Consumer.lean"
+        survivor = dict(status="SURVIVED", kill_stage="none", reason_category="all_theorems_passed",
+                        downstream_checked=[consumer], killed_by_declarations=[])
+        invalid = dict(status="INVALID", kill_stage="none", reason_category="timeout",
+                       downstream_checked=[], killed_by_declarations=[])
+        killed = dict(status="KILLED", kill_stage="downstream", reason_category="downstream_proof_rejected",
+                      downstream_checked=[consumer], killed_by_module=consumer, killed_by_declarations=["guard"])
+        for records, strict, expected in [
+            ([], False, "WARN"), ([invalid, invalid], False, "WARN"),
+            ([], True, "FAIL"), ([invalid, invalid], True, "FAIL"),
+            ([killed], False, "PASS"), ([killed, invalid], False, "WARN"),
+            ([killed], True, "PASS"), ([killed, invalid], True, "WARN"),
+            ([survivor], False, "WARN"), ([survivor], True, "FAIL"),
+            ([dict(survivor, downstream_checked=[])], False, "FAIL"),
+            ([dict(killed, killed_by_declarations=[])], False, "FAIL"),
+            ([dict(killed, killed_by_declarations=[])], True, "FAIL"),
+        ]:
+            def fake_run(cmd, cwd):
+                self.write_mutation(cmd, records)
+                return 0, "survived=0"
+
+            with self.subTest(records=records, strict=strict), \
+                    patch.object(preflight_pr, "_run_subprocess", side_effect=fake_run):
+                result = preflight_pr.check_mutations(ROOT, ["Rule.lean"], 24, 2, strict)
+                self.assertEqual(result.status, expected, result)
+
+    def test_missing_mutation_report_or_failed_command_is_not_a_warning(self):
+        for rc in (0, 1):
+            with patch.object(preflight_pr, "_run_subprocess", return_value=(rc, "survived=0")):
+                result = preflight_pr.check_mutations(ROOT, ["Rule.lean"], 24, 2, False)
+                self.assertEqual(result.status, "FAIL")
+
     def test_run_preflight_fast_chains_all_expected_checks(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -189,6 +232,8 @@ class PreflightOrchestrationTests(unittest.TestCase):
 
             def fake_run(cmd: list[str], cwd: Path) -> tuple[int, str]:
                 seen_cmds.append(cmd)
+                if "--json-out" in cmd:
+                    self.write_mutation(cmd, [])
                 return 0, "survived=0\n"
 
             with (

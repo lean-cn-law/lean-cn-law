@@ -1340,6 +1340,20 @@ end DemoThreeValued
         _, core_mutants = smc.generate_mutants_for_source(self.SAMPLE_FACT_AND_TUPLE, "CnLaw/Demo.lean")
         self.assertFalse(any(m.operator in smc.EXTENDED_OPERATOR_ORDER for m in core_mutants))
 
+    def test_prefix_and_dot_notation_produce_one_mutant_per_edit(self) -> None:
+        for op, swap in [("and", "or"), ("or", "and")]:
+            for form in ("FactStatus.{} a b", "CnLaw.Organization.FactStatus.{} a b", "a.{} b"):
+                with self.subTest(op=op, form=form):
+                    body = form.format(op)
+                    signature = "def rule (a b : FactStatus) : FactStatus := "
+                    src = signature + body
+                    _, mutants = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+                    outputs = [smc.apply_mutant(src, m).removeprefix(signature) for m in mutants]
+                    self.assertCountEqual(outputs, [
+                        "a", "b", form.format(swap),
+                        f"(match ({body}) with | .undetermined => .negated | v => v)",
+                    ])
+
     def test_extended_generates_fact_status_collapse_and_tuple_corrupt_mutants(self) -> None:
         _, ext_mutants = smc.generate_mutants_for_source(
             self.SAMPLE_FACT_AND_TUPLE, "CnLaw/Demo.lean", include_extended=True
@@ -1371,6 +1385,24 @@ end DemoThreeValued
         _, ext_mutants = smc.generate_mutants_for_source(src, "CnLaw/DemoModel.lean", include_extended=True)
         self.assertFalse(any(m.operator == "tuple_component_corrupt" for m in ext_mutants), ext_mutants)
         self.assertTrue(any(m.operator == "fact_status_collapse" for m in ext_mutants), ext_mutants)
+
+    def test_file_strict_mode_requires_a_valid_sample_and_preserves_json(self) -> None:
+        invalid = {"status": "INVALID", "kill_stage": "none"}
+        killed = {"status": "KILLED", "kill_stage": "local"}
+        for records in ([], [invalid], [killed], [invalid, killed]):
+            report = {"summary": smc._summarize_records(records), "mutants": records}
+            for strict in (False, True):
+                with self.subTest(records=records, strict=strict), tempfile.TemporaryDirectory() as tmp:
+                    output = Path(tmp) / "result.json"
+                    args = ["--file", "CnLaw/Demo.lean", "--json-out", str(output)]
+                    if strict:
+                        args.append("--fail-on-survived")
+                    with patch.object(smc, "run_module_mutation", return_value=report), \
+                            contextlib.redirect_stdout(io.StringIO()) as log:
+                        rc = smc.main(args)
+                    self.assertEqual(rc, 1 if strict and killed not in records else 0)
+                    self.assertEqual(json.loads(output.read_text(encoding="utf-8")), report)
+                    self.assertEqual("no valid samples" in log.getvalue(), killed not in records)
 
     def test_fail_on_survived_flag_returns_nonzero_when_survivors_exist(self) -> None:
         fake_res = {
