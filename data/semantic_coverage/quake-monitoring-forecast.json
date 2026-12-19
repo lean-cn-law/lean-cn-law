@@ -93,6 +93,24 @@
     "law_id": "cn_04_033",
     "article": "28",
     "module": "CnLaw.Semantics.Administrative.QuakeMonitoring.Forecast",
+    "theorem": "CnLaw.Semantics.QuakeMonitoring.Forecast.quake_pre_submission_omission_undetermined"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.QuakeMonitoring.Forecast",
+    "theorem": "CnLaw.Semantics.QuakeMonitoring.Forecast.quake_pre_submission_omission_negated"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.QuakeMonitoring.Forecast",
+    "theorem": "CnLaw.Semantics.QuakeMonitoring.Forecast.quake_pre_submission_trigger"
+  },
+  {
+    "law_id": "cn_04_033",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.QuakeMonitoring.Forecast",
     "theorem": "CnLaw.Semantics.QuakeMonitoring.Forecast.quake_review_conflict"
   },
   {

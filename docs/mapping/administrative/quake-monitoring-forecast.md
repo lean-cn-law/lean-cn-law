@@ -16,7 +16,7 @@
 | 26(2) | 其他单位和个人通过研究提出预测意见，须书面报所在地或所预测地县级以上地方地震工作部门或机构，或直接书面报国务院地震工作主管部门。机关收到书面报告后，登记和出具接收凭证缺一即有遗漏。 | `quake_prediction_written_iff`, `quake_receipt_omission_iff` |
 | 27(1) | 观测到可能与地震有关的异常现象，可以报所在地县级以上地方地震工作部门或机构，或直接报国务院地震工作主管部门。仅凭所预测地这一联系，只符合第26条的地域条件。 | `quake_anomaly_routes`, `quake_predicted_place_only` |
 | 27(2) | 法定机关接报后须登记并及时组织调查核实。无需先证明报告为书面，组织调查也不等于已有结论。 | `quake_anomaly_response_iff` |
-| 28 | 对已报本级政府的会商，形成预报意见才触发报前评审、作出评审结果和提出对策建议的要求。缺一即有遗漏。若称报前已有结果又确认未评审，遗漏判断未定。 | `quake_pre_submission_omission`, `quake_review_conflict`, `quake_review_uncertain` |
+| 28 | 对已报本级政府的会商，报前义务是否触发只看预报意见是否形成。若确认未评审却已有结果，遗漏待核。其余情况下，确认未形成预报意见或报前评审、评审结果、对策建议三项齐备，才可排除遗漏。已形成且确认缺一项即有遗漏，其余待核。 | `quake_pre_submission_trigger`, `quake_pre_submission_omission_negated`, `quake_pre_submission_omission_undetermined`, `quake_pre_submission_omission`, `quake_review_conflict`, `quake_review_uncertain` |
 
 每次核对同一事项，机关资格、地域、授权、危害和及时性由外部核实。缺证或证据相抵的事实记未定，独立成立的其他条件仍可决定结果。第26、27条分开核对报告去向与机关实际接收，未列为可选路径不等于禁止。第28条仅查国务院地震工作主管部门及省级地震工作部门或机构的报前程序，报后补作不算报前完成。若预报意见是否形成未明，即使已知报前评审未出结果，也不能断定遗漏。
 

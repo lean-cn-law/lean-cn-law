@@ -279,6 +279,33 @@ theorem quake_pre_submission_omission (f r s a : FactStatus) :
       f = .established ∧ (r = .negated ∨ s = .negated ∨ a = .negated) := by
   cases f <;> cases r <;> cases s <;> cases a <;> decide
 
+/-- 报前手续是否完成，不改变预报意见是否已经形成。 -/
+theorem quake_pre_submission_trigger (f r s a : FactStatus) :
+    (beforeSubmission.expected f r s a).1 = f := by
+  rfl
+
+theorem quake_pre_submission_omission_negated (f r s a : FactStatus) :
+    (beforeSubmission.expected f r s a).2 = .negated ↔
+      ¬ (r = .negated ∧ s = .established) ∧
+      (f = .negated ∨ (r = .established ∧ s = .established ∧ a = .established)) := by
+  cases f <;> cases r <;> cases s <;> cases a <;> decide
+
+/-- 评审记录相抵，或既不能确认遗漏也不能排除遗漏时，结论待核。 -/
+theorem quake_pre_submission_omission_undetermined (f r s a : FactStatus) :
+    (beforeSubmission.expected f r s a).2 = .undetermined ↔
+      (r = .negated ∧ s = .established) ∨
+      (f ≠ .negated ∧ ¬ (r = .established ∧ s = .established ∧ a = .established) ∧
+        ¬ (f = .established ∧ (r = .negated ∨ s = .negated ∨ a = .negated))) := by
+  cases f <;> cases r <;> cases s <;> cases a <;> decide
+
+-- 三项齐备时仍有义务，若把已履行误记为未触发，第一列会变成否定。
+example : beforeSubmission.expected .established .established .established .established =
+    (.established, .negated) := by rfl
+
+-- 仅建议待核时，若把证据不足误记为无遗漏，第二列会变成否定。
+example : beforeSubmission.expected .established .established .established .undetermined =
+    (.established, .undetermined) := by rfl
+
 theorem quake_review_conflict (f a : FactStatus) :
     beforeSubmission.expected f .negated .established a = (f, .undetermined) := by
   rfl
