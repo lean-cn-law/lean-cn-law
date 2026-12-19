@@ -2197,6 +2197,29 @@ SPECS.append(CorpusSpec(
     ),
 ))
 
+SPECS.append(CorpusSpec(
+    id="foreign_related_civil_law",
+    local_file="foreign_related_civil_law.md",
+    lawrefbook_path="",
+    china_law_path="法律/涉外民事关系法律适用法",
+    title_zh="中华人民共和国涉外民事关系法律适用法",
+    title_en="Law of the People's Republic of China on the Application of Law to Foreign-Related Civil Relations",
+    norm_level="nationalLaw",
+    department="CivilCommercial",
+    enacted_date="2010-10-28",
+    amended_date="2010-10-28",
+    effective_date="2011-04-01",
+    expected_start_article=1,
+    official_source=OfficialSource(
+        url="http://www.npc.gov.cn/c2/c10134/201905/t20190522_175816.html",
+        body_selector="id:Zoom",
+        start_marker="第一章 一般规定",
+        start_occurrence=2,
+        end_marker="第五十二条 本法自2011年4月1日起施行。",
+        expected_text_sha256="af91fd4c726483dba0a92cb2d572986ff0705b935406dcbf0c60cd999d52e802",
+    ),
+))
+
 SPECS.extend(pinned_specs(CorpusSpec))
 
 

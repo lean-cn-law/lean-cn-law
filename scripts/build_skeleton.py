@@ -132,6 +132,7 @@ MODULE_NAMES: Dict[str, str] = {
     "income_tax_impl": "IncomeTaxImpl",
     "road_traffic_safety_law": "RoadTrafficSafetyLaw",
     "road_traffic_safety_law_impl": "RoadTrafficSafetyLawImpl",
+    "foreign_related_civil_law": "ForeignRelatedCivilLaw",
     "civil_code_general": "CivilCodeGeneral",
     "civil_code_personality": "CivilCodePersonality",
     "civil_code_family": "CivilCodeFamily",

@@ -55,7 +55,7 @@
       "short_title": "民法总则"
     }
   ],
-  "scanned_corpus_count": 135,
+  "scanned_corpus_count": 136,
   "scanned_corpora": [
     "administrative_penalty_law",
     "annual_leave_measures",
@@ -105,6 +105,7 @@
     "enterprise_pension_survivor_measures",
     "facial_recognition_rules",
     "flexible_retirement_interim_measures",
+    "foreign_related_civil_law",
     "foreign_worker_insurance",
     "gradual_retirement_decision",
     "heat_prevention_measures",
@@ -216,6 +217,22 @@
     },
     {
       "review_status": "needs_legal_review",
+      "cited_law": "中华人民共和国民法通则",
+      "cited_law_short": "民法通则",
+      "citation_form": "bracketed_title",
+      "source_corpus_id": "foreign_related_civil_law",
+      "source_title_zh": "中华人民共和国涉外民事关系法律适用法",
+      "source_local_file": "corpus/foreign_related_civil_law.md",
+      "article_label": "第51条",
+      "article_base": 51,
+      "article_suffix": 0,
+      "paragraph": 1,
+      "line": 135,
+      "offset": 0,
+      "context": "《中华人民共和国民法通则》第一百四十六条、第一百四十七条，《中华人民共和国继承法》第三…"
+    },
+    {
+      "review_status": "needs_legal_review",
       "cited_law": "中华人民共和国物权法",
       "cited_law_short": "物权法",
       "citation_form": "bare_name_with_context",
@@ -229,17 +246,35 @@
       "line": 93,
       "offset": 0,
       "context": "因物权法施行后实施的行为引起的建筑物区分所有权纠纷案件，适用本解释。"
+    },
+    {
+      "review_status": "needs_legal_review",
+      "cited_law": "中华人民共和国继承法",
+      "cited_law_short": "继承法",
+      "citation_form": "bracketed_title",
+      "source_corpus_id": "foreign_related_civil_law",
+      "source_title_zh": "中华人民共和国涉外民事关系法律适用法",
+      "source_local_file": "corpus/foreign_related_civil_law.md",
+      "article_label": "第51条",
+      "article_base": 51,
+      "article_suffix": 0,
+      "paragraph": 1,
+      "line": 135,
+      "offset": 29,
+      "context": "《中华人民共和国民法通则》第一百四十六条、第一百四十七条，《中华人民共和国继承法》第三十六条，与本法的规定不一致的，适用本法。"
     }
   ],
   "summary": {
-    "candidate_count": 2,
+    "candidate_count": 4,
     "by_cited_law": {
       "中华人民共和国民法总则": 1,
-      "中华人民共和国物权法": 1
+      "中华人民共和国民法通则": 1,
+      "中华人民共和国物权法": 1,
+      "中华人民共和国继承法": 1
     },
     "by_citation_form": {
       "bare_name_with_context": 1,
-      "bracketed_title": 1
+      "bracketed_title": 3
     }
   }
 }

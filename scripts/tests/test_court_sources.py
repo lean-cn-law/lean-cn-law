@@ -60,13 +60,36 @@ class CourtSourcesTest(unittest.TestCase):
                 index.evidence(absent, 20261212, "source")
 
     def test_registered_official_hosts(self):
-        from court_sources import OFFICIAL_HOSTS
+        from court_sources import OFFICIAL_HOSTS, PLAINTEXT_OFFICIAL_SOURCES
         from urllib.parse import urlsplit
 
         for spec in SPECS:
             if spec.official_source:
+                url = spec.official_source.url
                 with self.subTest(corpus=spec.id):
-                    self.assertIn(urlsplit(spec.official_source.url).hostname, OFFICIAL_HOSTS)
+                    if urlsplit(url).scheme == "http":
+                        # 明文来源逐条登记完整 URL，不进入 HTTPS 的 OFFICIAL_HOSTS。
+                        self.assertIn(url, PLAINTEXT_OFFICIAL_SOURCES)
+                    else:
+                        self.assertIn(urlsplit(url).hostname, OFFICIAL_HOSTS)
+
+    def test_foreign_related_civil_law_plaintext_source_is_registered(self):
+        from court_sources import OFFICIAL_HOSTS, PLAINTEXT_OFFICIAL_SOURCES, _validate_url
+
+        url = "http://www.npc.gov.cn/c2/c10134/201905/t20190522_175816.html"
+        self.assertIn(url, PLAINTEXT_OFFICIAL_SOURCES)
+        self.assertNotIn("www.npc.gov.cn", OFFICIAL_HOSTS)
+        self.assertNotIn("npc.gov.cn", OFFICIAL_HOSTS)
+        _validate_url(url)
+        spec = next(s for s in SPECS if s.id == "foreign_related_civil_law")
+        self.assertEqual(spec.official_source.url, url)
+        self.assertEqual(len(spec.official_source.expected_text_sha256 or ""), 64)
+        for variant in (url + "/", url + "?x=1", url.replace("http://", "https://"),
+                        url.replace("t20190522_175816", "t20190522_175817"),
+                        url.replace("www.npc.gov.cn", "npc.gov.cn")):
+            with self.subTest(url=variant):
+                with self.assertRaisesRegex(ValueError, "Unsupported official source URL"):
+                    _validate_url(variant)
 
     def test_pension_transfer_opinions_keep_twelve_points_and_continuations(self):
         from parsers import parse_unnumbered_reply

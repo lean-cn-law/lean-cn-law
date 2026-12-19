@@ -63,6 +63,7 @@ import CnLaw.Generated.CivilCommercial.ConsumerProtectionImpl
 import CnLaw.Generated.CivilCommercial.ConsumerProtectionLaw
 import CnLaw.Generated.CivilCommercial.EnterpriseBankruptcyLaw
 import CnLaw.Generated.CivilCommercial.FacialRecognitionRules
+import CnLaw.Generated.CivilCommercial.ForeignRelatedCivilLaw
 import CnLaw.Generated.CivilCommercial.InsuranceLawArticle56
 import CnLaw.Generated.CivilCommercial.IpPunitiveInterp
 import CnLaw.Generated.CivilCommercial.MineralResourcesInterp
@@ -652,6 +653,10 @@ import CnLaw.Semantics.CivilCommercial.Family.SpousalJointDebt
 import CnLaw.Semantics.CivilCommercial.Family.SpousalProperty
 import CnLaw.Semantics.CivilCommercial.Family.Stepfamily
 import CnLaw.Semantics.CivilCommercial.Family.VisitationRightEnforcement
+import CnLaw.Semantics.CivilCommercial.ForeignRelated.FamilyRelations
+import CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions
+import CnLaw.Semantics.CivilCommercial.ForeignRelated.PersonalStatus
+import CnLaw.Semantics.CivilCommercial.ForeignRelated.PropertyAndObligations
 import CnLaw.Semantics.CivilCommercial.GeneralProvisions.AgencyAfterDeath
 import CnLaw.Semantics.CivilCommercial.GeneralProvisions.CivilCodeTimeEffect
 import CnLaw.Semantics.CivilCommercial.GeneralProvisions.CivilTimeLimits
