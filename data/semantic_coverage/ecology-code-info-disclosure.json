@@ -1,0 +1,152 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "137",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art137Rights_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "137",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art137SupervisoryDutyBreach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "137",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art137_department_only"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "138",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art138ReleaseDuties_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "138",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art138DepartmentDisclosureBreach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "139",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art139AccuracyBreach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "140",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art140VoluntaryDisclosure_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "140",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art140MandatoryDisclosureBreach_literal_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "140",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art140MandatoryDisclosureBreach_exception_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "140",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art140ExceptionReadings_diverge"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "140",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art140ExceptionCandidates_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "140",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art140ExceptionCandidates_metadata"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "141",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art141Encouragement_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "143",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art143ParticipationBreach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "144",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art144Encouragement_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "145",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art145ChannelDutyBreach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "145",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art145ReportRight_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "145",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art145OfficialNonPerformanceReportRight_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "146",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art146ReceivingBreach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "146",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art146RetaliationBreach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1062",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art1062Item7_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1110",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art1110Violation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1110",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art1110Fine_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1110",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art1110RefusalMeasures_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1110",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InfoDisclosurePublicParticipation.art1110Fine_boundaries"
+  }
+]
