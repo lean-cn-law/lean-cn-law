@@ -33,6 +33,18 @@
     "law_id": "cn_04_031",
     "article": "37",
     "module": "CnLaw.Semantics.Administrative.AirDefensePlanning.Evacuation",
+    "theorem": "CnLaw.Semantics.AirDefensePlanning.Evacuation.evacuation_execution_facts"
+  },
+  {
+    "law_id": "cn_04_031",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.AirDefensePlanning.Evacuation",
+    "theorem": "CnLaw.Semantics.AirDefensePlanning.Evacuation.evacuation_coordination_values"
+  },
+  {
+    "law_id": "cn_04_031",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.AirDefensePlanning.Evacuation",
     "theorem": "CnLaw.Semantics.AirDefensePlanning.Evacuation.evacuation_actor_unresolved"
   },
   {
@@ -40,6 +52,12 @@
     "article": "38",
     "module": "CnLaw.Semantics.Administrative.AirDefensePlanning.Evacuation",
     "theorem": "CnLaw.Semantics.AirDefensePlanning.Evacuation.evacuation_plan_trigger"
+  },
+  {
+    "law_id": "cn_04_031",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.AirDefensePlanning.Evacuation",
+    "theorem": "CnLaw.Semantics.AirDefensePlanning.Evacuation.evacuation_plan_values"
   },
   {
     "law_id": "cn_04_031",
@@ -70,6 +88,12 @@
     "article": "40",
     "module": "CnLaw.Semantics.Administrative.AirDefensePlanning.Evacuation",
     "theorem": "CnLaw.Semantics.AirDefensePlanning.Evacuation.rural_evacuation_iff"
+  },
+  {
+    "law_id": "cn_04_031",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.AirDefensePlanning.Evacuation",
+    "theorem": "CnLaw.Semantics.AirDefensePlanning.Evacuation.rural_evacuation_values"
   },
   {
     "law_id": "cn_04_031",

@@ -300,6 +300,49 @@ theorem rural_coordination_distinct (o p : FactStatus) :
     rural.expected established undetermined o p = (undetermined, undetermined) := by
   exact ⟨rfl, by cases p <;> rfl, rfl⟩
 
+/-! ## 第37、38、40条各项输出的三值边界 -/
+
+/-- 所有层级分别保留命令和擅动事实。高于县级的政府已组织且有令时，
+把命令填入末项会将下例的未擅动误报为擅动。 -/
+theorem evacuation_execution_facts (g o d u : FactStatus) (l : Option Level) :
+    (execution.expected g l o d u).2.1 = d ∧
+    (execution.expected g l o d u).2.2 = u := by
+  exact ⟨rfl, rfl⟩
+
+example : execution.expected established (some .aboveCounty) established established negated =
+    (established, established, negated) := by rfl
+
+/-- 县级及以上政府的统一组织事实原样保留，合查结果只取组织与命令的三值合取。 -/
+theorem evacuation_coordination_values (o d u : FactStatus) (l : Option Level)
+    (h : l = some .county ∨ l = some .aboveCounty) :
+    coordination.expected established l o = o ∧
+    (execution.expected established l o d u).1 = o.and d := by
+  rcases h with rfl | rfl <;> exact ⟨rfl, rfl⟩
+
+/-- 城市计划仅在合格政府确有需要时评价履行。下例无需启动，改为未定、未履行会同时错判两项。 -/
+theorem evacuation_plan_values (g n p : FactStatus) (l : Option Level) :
+    evacuationPlan.expected g l n p =
+      if g = established ∧ (l = some .county ∨ l = some .aboveCounty) then
+        (n, if n = established then p else undetermined)
+      else (undetermined, undetermined) := by
+  cases l with
+  | none => simp [evacuationPlan, inScope, atCounty]
+  | some l => cases l <;> cases g <;> simp [evacuationPlan, inScope, atCounty]
+
+example : evacuationPlan.expected established (some .county) negated established =
+    (negated, undetermined) := by rfl
+
+/-- 当地政府确需疏散时才合查组织与就近。下例无需疏散，改为未定、未履行会同时错判两项。 -/
+theorem rural_evacuation_values (g n o p : FactStatus) :
+    rural.expected g n o p =
+      if g = established then
+        (n, if n = established then o.and p else undetermined)
+      else (undetermined, undetermined) := by
+  cases g <;> simp [rural, inScope]
+
+example : rural.expected established negated established established =
+    (negated, undetermined) := by rfl
+
 example : evacuationPlan.expected established (some .county) established established =
     (established, established) ∧
     execution.expected established (some .county) established negated established =

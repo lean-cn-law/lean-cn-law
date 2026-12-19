@@ -9,11 +9,11 @@
 | 11(2) | 两机关对两事项的规定依据须逐一核对。国务院和中央军事委员会都参与规定防护类别，仍不能代替防护标准的依据。 | `city_defense_basis_iff` |
 | 12 | 城市人民政府应制定防空袭方案及实施计划。必要性只影响能否依本条组织演习。 | `city_drill_independence` |
 | 13 | 城市人民政府制定工程建设规划后还须将其纳入城市总体规划。若确认未制定却又确认已纳入同一规划，结果未定。 | `defense_works_plan_iff`, `defense_plans_unresolved` |
-| 37(1–2) | 合查县级以上人民政府统一组织和依据国家发布的命令实施。另列命令依据与所查组织擅动情况，统一组织不能排除个别组织擅动。 | `evacuation_command_iff`, `evacuation_actor_unresolved` |
-| 38(1) | 县级以上人民政府按需组织有关部门制定城市疏散计划。即使县级政府已履行且统一组织，命令依据未核实时，实施要件仍未定。 | `evacuation_plan_trigger`, `evacuation_plan_not_order` |
+| 37(1–2) | 合查县级以上人民政府统一组织和依据国家发布的命令实施。另列命令依据与所查组织擅动情况，统一组织不能排除个别组织擅动。 | `evacuation_command_iff`, `evacuation_execution_facts`, `evacuation_coordination_values`, `evacuation_actor_unresolved` |
+| 38(1) | 县级以上人民政府按需组织有关部门制定城市疏散计划。即使县级政府已履行且统一组织，命令依据未核实时，实施要件仍未定。 | `evacuation_plan_trigger`, `evacuation_plan_values`, `evacuation_plan_not_order` |
 | 38(2) | 区内由本级人民政府确定，跨区由上一级人民政府确定。仅一项位置获肯定时选对应层级。两项均肯定或均无肯定证据时，两项权限均未定。 | `evacuation_district_split`, `evacuation_district_unresolved` |
 | 39 | 县级以上人民政府须组织有关部门和单位，备妥人口安置、物资储运和供应。其余均已确认而供应待核时，准备情况未定。 | `evacuation_readiness_iff` |
-| 40 | 农村人口确需疏散时，核当地人民政府是否按就近原则组织实施。即使当地已就近实施，县级以下机关的行为也不能证明第37条的统一组织。 | `rural_evacuation_iff`, `rural_coordination_distinct` |
+| 40 | 农村人口确需疏散时，核当地人民政府是否按就近原则组织实施。即使当地已就近实施，县级以下机关的行为也不能证明第37条的统一组织。 | `rural_evacuation_iff`, `rural_evacuation_values`, `rural_coordination_distinct` |
 
 机关身份、层级、实际履行、必要性和地域关系均由外部核实。县级以上含县级。所查主体不符或层级缺证时，对其履行情况留待核实。第38条第1款和第40条分别输出启动条件和履行情况，条件未确认时不评价履行。第38条第2款以同一行政区域为基准，仅否定一个位置不足以认定另一个位置。以上证据处理不增加法定程序，不判断文书效力或处罚。
 
