@@ -15,6 +15,12 @@
     "law_id": "cn_02_001",
     "article": "70",
     "module": "CnLaw.Semantics.Constitutional.LocalOrganization.GovernmentStructure",
+    "theorem": "CnLaw.Semantics.LocalOrganization.GovernmentStructure.ordinary_township_posts_status"
+  },
+  {
+    "law_id": "cn_02_001",
+    "article": "70",
+    "module": "CnLaw.Semantics.Constitutional.LocalOrganization.GovernmentStructure",
     "theorem": "CnLaw.Semantics.LocalOrganization.GovernmentStructure.town_posts_iff"
   },
   {
@@ -34,6 +40,12 @@
     "article": "77",
     "module": "CnLaw.Semantics.Constitutional.LocalOrganization.GovernmentStructure",
     "theorem": "CnLaw.Semantics.LocalOrganization.GovernmentStructure.county_chief_both_roles"
+  },
+  {
+    "law_id": "cn_02_001",
+    "article": "77",
+    "module": "CnLaw.Semantics.Constitutional.LocalOrganization.GovernmentStructure",
+    "theorem": "CnLaw.Semantics.LocalOrganization.GovernmentStructure.local_head_roles_by_unit"
   },
   {
     "law_id": "cn_02_001",
@@ -70,6 +82,12 @@
     "article": "83",
     "module": "CnLaw.Semantics.Constitutional.LocalOrganization.GovernmentStructure",
     "theorem": "CnLaw.Semantics.LocalOrganization.GovernmentStructure.municipality_city_directions"
+  },
+  {
+    "law_id": "cn_02_001",
+    "article": "83",
+    "module": "CnLaw.Semantics.Constitutional.LocalOrganization.GovernmentStructure",
+    "theorem": "CnLaw.Semantics.LocalOrganization.GovernmentStructure.department_direction_by_unit"
   },
   {
     "law_id": "cn_02_001",

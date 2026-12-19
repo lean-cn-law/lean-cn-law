@@ -68,6 +68,19 @@ theorem rural_qualification_boundary (q : FactStatus) :
     ruralPosts.expected .town (fun _ => .established) q = .established := by
   cases q <;> decide
 
+/-- 普通乡只核正副职设置。两职中任一明确未设则否，其余证据不足时待核。 -/
+theorem ordinary_township_posts_status (post : String → FactStatus) (q : FactStatus) :
+    ruralPosts.expected .township post q = (post "乡长").and (post "副乡长") := by
+  change FactStatus.all [post "乡长", post "副乡长"] = _
+  generalize post "乡长" = h
+  generalize post "副乡长" = d
+  cases h <;> cases d <;> rfl
+
+-- 忽略副乡长会把明确未设和未查明都误判为已满足。
+example (q : FactStatus) (d : FactStatus) :
+    ruralPosts.expected .township (fun t => if t = "副乡长" then d else .established) q = d := by
+  cases d <;> rfl
+
 theorem town_posts_iff (post : String → FactStatus) (q : FactStatus) :
     ruralPosts.expected .town post q = .established ↔
       post "镇长" = .established ∧ post "副镇长" = .established := by
@@ -154,6 +167,25 @@ theorem county_chief_both_roles (a c : String) :
   change FactStatus.ofBool (a == "县长" && c == "县长") = _ ↔ _
   simp [FactStatus.ofBool]
   split <;> simp_all
+
+/-- 独立列出各区划的正职。两项职名齐备时，任一不符即否。 -/
+theorem local_head_roles_by_unit (u : Constitution.LocalOrgans.Unit) (a c : String) :
+    let checkTitle := fun title : String => FactStatus.ofBool (a == title && c == title)
+    responsibleChair.expected u (some a) (some c) =
+      match u with
+      | .province => checkTitle "省长"
+      | .autonomousRegion => checkTitle "自治区主席"
+      | .municipality | .city => checkTitle "市长"
+      | .autonomousPrefecture => checkTitle "州长"
+      | .county | .autonomousCounty => checkTitle "县长"
+      | .municipalDistrict => checkTitle "区长"
+      | .township | .ethnicTownship => checkTitle "乡长"
+      | .town => checkTitle "镇长"
+      | _ => .undetermined := by
+  cases u <;> rfl
+
+example : responsibleChair.expected .province (some "省长") (some "副省长") = .negated := by
+  decide
 
 theorem head_evidence_missing (u : Constitution.LocalOrgans.Unit) (x : Option String) :
     responsibleChair.expected u none x = .undetermined ∧
@@ -295,6 +327,20 @@ theorem municipality_city_directions (u c s : FactStatus) :
     (departmentDirection.expected .city d = .established ↔
       u = .established ∧ s = .established) := by
   cases u <;> cases c <;> cases s <;> decide
+
+/-- 身份和依据已核实后，按两款逐项指定主管部门，另一条线的证据不影响结果。 -/
+theorem department_direction_by_unit (a : Constitution.LocalOrgans.Unit) (u c s : FactStatus) :
+    let d : Direction := ⟨.established,u,.established,c,s⟩
+    departmentDirection.expected a d =
+      match a with
+      | .province | .autonomousRegion | .municipality => u.and c
+      | .autonomousPrefecture | .county | .autonomousCounty | .city | .municipalDistrict => u.and s
+      | _ => .undetermined := by
+  cases a <;> rfl
+
+-- 县若误读国务院主管部门的肯定证据，就会把上级主管部门的否定证据误判为肯定。
+example : departmentDirection.expected .county
+    ⟨.established,.established,.established,.established,.negated⟩ = .negated := by rfl
 
 theorem department_direction_scope (a : Constitution.LocalOrgans.Unit) (d : Direction)
     (h : d.department ≠ .established ∨ d.statutoryBasis ≠ .established) :
