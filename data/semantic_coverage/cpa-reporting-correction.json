@@ -1,0 +1,206 @@
+[
+  {
+    "law_id": "cn_05_017",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.probative_value_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.work_procedure_violation_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.report_prohibition_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.report_prohibition_empty"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.article21_candidates_unverified"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.article21_underlying_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.article21_all_prior_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.article21_candidate_splits"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.partnership_liability_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.establishment_approval_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.decision_deadline_boundaries"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.decision_not_before_receipt"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.filing_duty_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.notification_deadline_boundaries"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.notification_requires_improper"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.rereview_candidates_unverified"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.rereview_no_cap_arbitrary"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.rereview_cap_boundaries"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.rereview_timing_split"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.review_effect_unverified"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.review_effect_split"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.late_notice_candidates_unverified"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.late_notice_split"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.late_notice_timely_agree"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.branch_approval_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.fineBand_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.fineBand_boundaries"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.firm_sanction_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.cpa_sanction_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.criminal_reference_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.unapproved_unit_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.audit_business_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.report_prohibition_four_iff"
+  },
+  {
+    "law_id": "cn_05_017",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.Reporting",
+    "theorem": "CnLaw.Semantics.Economic.CertifiedPublicAccountant.filing_documents_iff"
+  }
+]
