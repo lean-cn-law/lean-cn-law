@@ -1,0 +1,164 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "170",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art170_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "170",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art170_non_government_no_duty"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "170",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art170_unknown_budget"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "171",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art171p1_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "171",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art171p1_producer_not_subject"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "171",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art171p1_unknown_guidance"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "171",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art171p2_farmland_ban_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "171",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art171p2_input_measures_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "171",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.farmlandWasteReadings_unverified"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "171",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.farmlandWasteReadings_disagree"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "171",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art171p3_facility_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "171",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art171p3_farm_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "171",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art171p3_waste_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "171",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art171p3_waste_non_scope"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "171",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art171p4_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "171",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art171p4_non_county_no_duty"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "172",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art172_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "172",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art172_non_prominent_no_trigger"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "173",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art173_designation_procedure_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "173",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art173_designation_effective_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "173",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art173_designation_requires_approval"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "173",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art173_local_plan_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "173",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art173_local_plan_non_scope"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "173",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art173_key_industry_investigation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "173",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art173_key_industry_prevention_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "173",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art173_key_industry_non_enterprise_no_duty"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "173",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.AgriRuralPollution.art173_key_industry_unknown"
+  }
+]
