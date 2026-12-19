@@ -10,10 +10,10 @@
 | --- | --- | --- |
 | 9(1) | 国务院编制全国规划后，还须将其纳入国民经济和社会发展计划。 | `national_plan_inclusion` |
 | 9(2) | 县级以上地方政府须依据全国和上一级规划，结合当地实际编制本区域规划并纳入相应计划。两项依据可以同源。县级政府其余各项齐备时，上一级依据待核则结论待定。 | `local_plan_bases`, `county_plan_superior_basis` |
-| 10(1) | 县级以上各级政府须依据规划制定方案并组织实施。未另加第 9 条全部合规的前提。 | `scheme_organization_iff` |
+| 10(1) | 县级以上各级政府须依据规划制定方案并组织实施。未另加第 9 条全部合规的前提。主体须为未填地方层级的国务院，或县级及以上地方政府。其余主体即使三项事实齐备，履行仍待核。 | `scheme_organization_iff`, `planning_government_scope_iff`, `scheme_outside_government_scope` |
 | 11 | 逐项检查人口数量、素质、生育水平、结构、母婴保健、婴幼儿照护和家庭发展。允许一项措施兼顾多个目标。即使已组织实施，缺少照护措施仍不满足内容要求。 | `scheme_all_focuses`, `scheme_infant_omission` |
 | 29(1) | 限县级以上地方政府的城乡社区建设改造。活动场所、配套服务设施及与常住人口规模相适应均须核实，不设统一比例。 | `infant_facilities_iff` |
-| 30(1) | 县级以上各级政府均须加强家庭照护支持和指导。国务院在内，不能据第 29 条第 1 款评价其设施建设。 | `infant_family_care_iff`, `central_care_limits` |
+| 30(1) | 县级以上各级政府均须加强家庭照护支持和指导。国务院在内，不能据第 29 条第 1 款评价其设施建设。国务院附有地方层级或地方政府低于县级等主体条件不符时，即使支持和指导均已确认，履行仍待核。 | `infant_family_care_iff`, `planning_government_scope_iff`, `family_care_outside_government_scope`, `central_care_limits` |
 | 9–10, 29–30 | 县级本级计入，低于县级不满足层级条件。地方层级未知或给国务院填入地方层级，相关履行判断未决。 | `planning_county_limits`, `planning_actor_conflict` |
 | 37 | 限医疗卫生机构承担服务的分句。计划生育、优生优育、生殖保健三个领域分别检查咨询、指导和技术服务。缺少计划生育技术服务一项即不齐全。 | `institution_service_matrix` |
 | 38(1) | 技术服务人员向实行计划生育的公民作选择指导，措施须安全、有效且适宜。机构服务齐全也不能推定个案适宜。人员或对象不符时不评价履行。 | `contraceptive_guidance_iff`, `care_provider_limits`, `service_and_suitability` |

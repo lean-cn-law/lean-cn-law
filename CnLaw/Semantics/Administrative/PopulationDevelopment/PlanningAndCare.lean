@@ -233,6 +233,39 @@ theorem planning_actor_conflict (l : Level) (p : LocalPlan) (b m o fit : FactSta
     communityFacilities.expected g b m o fit = .undetermined := by
   cases b <;> exact ⟨rfl, rfl, rfl, rfl, rfl⟩
 
+/-- 第10条第1款和第30条第1款的主体范围直接按机关与层级刻画。 -/
+theorem planning_government_scope_iff (g : Government) :
+    governmentScope g = .established ↔
+      (g.actor = .organization stateCouncilOrgId ∧ g.level = none) ∨
+      (g.actor = .organizationType localGovernmentType ∧
+        (g.level = some .county ∨ g.level = some .aboveCounty)) := by
+  cases h : g.level with
+  | none => simp [governmentScope, central, nationalActor, localScope, localActor, h] <;> grind
+  | some l =>
+    cases l <;> simp [governmentScope, central, nationalActor, localScope, localActor, h] <;> grind
+
+theorem scheme_outside_government_scope (g : Government) (b m o : FactStatus)
+    (h : ¬ ((g.actor = .organization stateCouncilOrgId ∧ g.level = none) ∨
+      (g.actor = .organizationType localGovernmentType ∧
+        (g.level = some .county ∨ g.level = some .aboveCounty)))) :
+    implementation.expected g b m o = .undetermined := by
+  simp [implementation, planning_government_scope_iff, h]
+
+theorem family_care_outside_government_scope (g : Government) (s t : FactStatus)
+    (h : ¬ ((g.actor = .organization stateCouncilOrgId ∧ g.level = none) ∨
+      (g.actor = .organizationType localGovernmentType ∧
+        (g.level = some .county ∨ g.level = some .aboveCounty)))) :
+    familyCare.expected g s t = .undetermined := by
+  simp [familyCare, planning_government_scope_iff, h]
+
+-- 若把乡级政府纳入主体范围，五项工作均已确认时，两项履行就会从未定变为肯定。
+example :
+    let g : Government := ⟨.organizationType localGovernmentType, some .belowCounty⟩
+    implementation.expected g .established .established .established = .undetermined ∧
+    familyCare.expected g .established .established = .undetermined := by
+  exact ⟨rfl, rfl⟩
+
+
 /-! ## 机构服务与人员指导 -/
 
 /-- 医疗卫生机构承担服务的领域及服务类别。 -/

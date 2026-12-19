@@ -25,6 +25,18 @@
   },
   {
     "law_id": "cn_04_039",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.PopulationDevelopment.PlanningAndCare",
+    "theorem": "CnLaw.Semantics.Administrative.PopulationDevelopment.PlanningAndCare.planning_government_scope_iff"
+  },
+  {
+    "law_id": "cn_04_039",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.PopulationDevelopment.PlanningAndCare",
+    "theorem": "CnLaw.Semantics.Administrative.PopulationDevelopment.PlanningAndCare.scheme_outside_government_scope"
+  },
+  {
+    "law_id": "cn_04_039",
     "article": "11",
     "module": "CnLaw.Semantics.Administrative.PopulationDevelopment.PlanningAndCare",
     "theorem": "CnLaw.Semantics.Administrative.PopulationDevelopment.PlanningAndCare.scheme_all_focuses"
@@ -46,6 +58,12 @@
     "article": "30",
     "module": "CnLaw.Semantics.Administrative.PopulationDevelopment.PlanningAndCare",
     "theorem": "CnLaw.Semantics.Administrative.PopulationDevelopment.PlanningAndCare.infant_family_care_iff"
+  },
+  {
+    "law_id": "cn_04_039",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.PopulationDevelopment.PlanningAndCare",
+    "theorem": "CnLaw.Semantics.Administrative.PopulationDevelopment.PlanningAndCare.family_care_outside_government_scope"
   },
   {
     "law_id": "cn_04_039",
