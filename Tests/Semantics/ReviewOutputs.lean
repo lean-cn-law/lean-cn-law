@@ -1,7 +1,13 @@
+import CnLaw.Kernel.InterpretiveAuthority
 import CnLaw.Semantics.Administrative.AdministrativePenalty.LateSurcharge
+import CnLaw.Semantics.Administrative.EntryExit.DetentionAndRepatriation
 import CnLaw.Semantics.Administrative.Highway.HighwayFine
 import CnLaw.Semantics.Administrative.NuclearSafety.NuclearSafetyPenalties
+import CnLaw.Semantics.CivilCommercial.Bankruptcy.Basic
+import CnLaw.Semantics.CivilCommercial.Bills.RecourseSettlement
+import CnLaw.Semantics.CivilCommercial.CollectiveEconomy.MemberAssembly
 import CnLaw.Semantics.CivilCommercial.Company.ReductionRepurchase
+import CnLaw.Semantics.CivilCommercial.Contracts.AcceptanceLateChangeRules
 import CnLaw.Semantics.CivilCommercial.Contracts.ConstructionAuditAppraisal
 import CnLaw.Semantics.CivilCommercial.Contracts.FinanceLeaseRefusal
 import CnLaw.Semantics.CivilCommercial.Contracts.FixedPriceAdjustment
@@ -10,6 +16,7 @@ import CnLaw.Semantics.CivilCommercial.Contracts.FreightEvidence
 import CnLaw.Semantics.CivilCommercial.Contracts.FreightPacking
 import CnLaw.Semantics.CivilCommercial.Contracts.GiftDefect
 import CnLaw.Semantics.CivilCommercial.Contracts.LeaseImprovement
+import CnLaw.Semantics.CivilCommercial.Contracts.LoanInterestStructure
 import CnLaw.Semantics.CivilCommercial.Contracts.MandateAdvance
 import CnLaw.Semantics.CivilCommercial.Contracts.MandateDirectBinding
 import CnLaw.Semantics.CivilCommercial.Contracts.MultimodalFreight
@@ -19,12 +26,16 @@ import CnLaw.Semantics.CivilCommercial.Contracts.SaleFruits
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehouseDamageNotice
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehousePickup
 import CnLaw.Semantics.CivilCommercial.Contracts.WorkRetention
+import CnLaw.Semantics.CivilCommercial.Cooperative.MemberVoting
+import CnLaw.Semantics.CivilCommercial.Family.VisitationRightEnforcement
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.IpPunitiveDamages
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentReward
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PressSubmissions
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillRecourse
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.ChequeCompletion
 import CnLaw.Semantics.CivilCommercial.Succession.Transmission
+import CnLaw.Semantics.CivilCommercial.Tort.MoralDamages
+import CnLaw.Semantics.CivilCommercial.Tort.TrafficPropertyCompulsory
 import CnLaw.Semantics.Criminal.AntiTelecomFraud.AntiTelecomFraud
 import CnLaw.Semantics.Economic.GovernmentProcurement.Contest.Records
 import CnLaw.Semantics.Economic.MarketRegulation.AntimonopolyFines
@@ -33,6 +44,7 @@ import CnLaw.Semantics.Economic.MarketRegulation.ExportControlFineJump
 import CnLaw.Semantics.Economic.MarketRegulation.TenderAmounts
 import CnLaw.Semantics.Economic.SmePayments.SmeInterest
 import CnLaw.Semantics.Economic.Taxation.AnnualSettlementThreshold
+import CnLaw.Semantics.Economic.Taxation.RdSuperDeduction
 import CnLaw.Semantics.Procedural.CivilProcedure.CourtFees
 import CnLaw.Semantics.Procedural.Extradition.ExtraditionReview
 import CnLaw.Semantics.Social.LaborContract.AnnualLeaveExclusion
@@ -617,3 +629,144 @@ example (f : ReturnFacts) (gap : Nat) (h : assess f = .mustPay gap) :
   omega
 
 end CnLaw.Semantics.AnnualSettlementThreshold
+
+namespace CnLaw.Semantics.Bankruptcy
+
+-- 两种清偿顺序分别核对。逐笔清偿应累计所有已付款，静态顺位还要受各类债额限制。
+example (assets : Nat) (es : List ExpenseEvent) :
+    (payAsYouGo assets es).feesFen + (payAsYouGo assets es).commonBenefitFen =
+      min assets (es.map ExpenseEvent.amountFen).sum := by
+  induction es generalizing assets with
+  | nil => simp [payAsYouGo]
+  | cons e es ih =>
+    have rest := ih (assets - min assets e.amountFen)
+    cases h : e.kind <;> simp only [payAsYouGo, h, List.map_cons, List.sum_cons] <;> omega
+
+example (assets : Nat) (es : List ExpenseEvent) :
+    let paid := expensesByPriority assets es
+    paid.feesFen = min assets (expenseTotalFen .fee es) ∧
+    paid.commonBenefitFen = min (assets - paid.feesFen) (expenseTotalFen .commonBenefit es) :=
+  ⟨rfl, rfl⟩
+
+-- 按模型传入的天数核对窗口两端，避免自然数减法把受理后的行为算入窗口。
+example (w act accepted : Nat) :
+    withinAvoidanceWindow w act accepted = true ↔ act ≤ accepted ∧ accepted ≤ act + w := by
+  simp only [withinAvoidanceWindow, Bool.and_eq_true, decide_eq_true_eq]
+  omega
+
+-- 职工债权未获全额清偿时，第二人缺席和到场反对会改变表决人数分母。
+example (c : PlanCreditor) : c.toVoter.attends = c.ballot.isSome := rfl
+
+example :
+    let rows := fun b => [PlanCreditor.mk 1 (some true) [⟨.employee, 20000, 0⟩],
+                           PlanCreditor.mk 2 b [⟨.employee, 10000, 0⟩]]
+    art87EmployeeTaxCondition (rows none) [] = some true ∧
+    art87EmployeeTaxCondition (rows (some false)) [] = some false := by decide
+
+end CnLaw.Semantics.Bankruptcy
+
+namespace CnLaw.InterpretiveAuthority
+
+-- 给定授权结论，仅核对效力映射，不预设具体材料已获授权。
+example (a : InterpretiveAuthorization) (h : a.matter = .otherLawApplication) :
+    effectOf a .authorized = .domainBinding ∧
+    effectOf a .authorizedPendingFiling = .domainBinding := by
+  simp [effectOf, h]
+
+end CnLaw.InterpretiveAuthority
+
+namespace CnLaw.Semantics.EntryExit
+open CnLaw CnLaw.Organization
+
+-- 整段有效期都要传递遣送事实，不能只覆盖首尾年限的几个端点。
+example (r : FactStatus) (d e : Nat) (hd : 1 ≤ d ∧ d ≤ 5) :
+    (art62p3Model.expected r d e).active = if e < d then r else .negated := by
+  by_cases h : e < d <;> cases r <;> simp [art62p3Model, entryBan, hd, h,
+    FactStatus.and, FactStatus.ofBool]
+
+end CnLaw.Semantics.EntryExit
+
+namespace CnLaw.Semantics.CivilCommercial.CollectiveEconomy
+
+-- 即使出席不足，也要先排除超出全体理事人数的记录。
+example (size present yes : Nat) (h : size < present ∨ size < yes) :
+    councilMeetingModel.expected size present yes = .undetermined := by
+  have bad : ¬ (present ≤ size ∧ yes ≤ size) := by omega
+  simp [councilMeetingModel, councilMeetingPasses, bad]
+
+example : councilMeetingModel.expected 5 3 6 = .undetermined := by decide
+
+end CnLaw.Semantics.CivilCommercial.CollectiveEconomy
+
+namespace CnLaw.Semantics.RdSuperDeduction
+
+-- 符合条件的两种处理方式都返回增量，不含原始基数。
+example (t : RdAccountingTreatment) (amt : Nat) :
+    evalExtraSuperDeductionFen ⟨true, true, none⟩ t (some amt) = some amt := by
+  cases t <;> rfl
+
+end CnLaw.Semantics.RdSuperDeduction
+
+namespace CnLaw.Semantics.Cooperative.MemberVoting
+
+example (c : Count) (special : Bool) (k : Option Nat)
+    (allPresent : c.present = c.members) (mismatch : c.presentExtra ≠ c.extra) :
+    meetsThresholds.expected c special k = none := by
+  have invalid : consistent c = false := by
+    simp [consistent, allPresent, mismatch]
+  simp [meetsThresholds, invalid]
+
+end CnLaw.Semantics.Cooperative.MemberVoting
+
+namespace CnLaw.Semantics.BillSettlement
+
+-- 到期拒付且具备拒绝证明或退票理由书，核对向前手背书人追索的证据关口。
+example : screen .refusedPaymentAtMaturity .priorEndorser .refusalCertificateOrReturnSlip =
+    .notBarred := by decide
+
+end CnLaw.Semantics.BillSettlement
+
+namespace CnLaw.Semantics.VisitationRightEnforcement
+
+example (requested : Bool) (ended : Option Bool) :
+    nextStateAfterRestoration ⟨.suspended, requested, ended⟩ =
+      if requested = true ∧ ended = some true then .active else .suspended := by
+  cases requested <;> cases ended with
+  | none => rfl
+  | some b => cases b <;> rfl
+
+end CnLaw.Semantics.VisitationRightEnforcement
+
+namespace CnLaw.Semantics.TrafficPropertyCompulsory
+
+-- 只发生重置费用时，同时锁定第二项和总额。
+example (commercial : Bool) (replacement : Nat) :
+    evalArt12PropertyLoss ⟨some commercial, 0, 0, 0, replacement, 0, 0⟩ =
+      some ⟨0, replacement, 0, 0, replacement⟩ := by
+  cases commercial <;> simp [evalArt12PropertyLoss]
+
+end CnLaw.Semantics.TrafficPropertyCompulsory
+
+namespace CnLaw.Semantics.LoanInterestStructure
+
+example (party : LoanPartyType) (rate : Nat) :
+    resolveInterest party (.clearAgreed rate) = .governedByRate rate := rfl
+
+end CnLaw.Semantics.LoanInterestStructure
+
+namespace CnLaw.Semantics.AcceptanceLateChangeRules
+
+example (m : ContentModificationInput) (h : m.otherSubstantialChange = true) :
+    evalContentModification m = (.newOffer, .noContractFormed) := by
+  simp [evalContentModification, h]
+
+end CnLaw.Semantics.AcceptanceLateChangeRules
+
+namespace CnLaw.Semantics.MoralDamages
+
+example (c : MoralDamagesCase) (assessed cap : Nat)
+    (h : recoverableClaimCeilingFen c = some cap) :
+    awardedMoralDamagesFen c assessed = some (min assessed cap) := by
+  simp [awardedMoralDamagesFen, h]
+
+end CnLaw.Semantics.MoralDamages
