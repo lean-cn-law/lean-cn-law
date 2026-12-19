@@ -1,0 +1,236 @@
+[
+ {
+  "law_id": "cn_03_022",
+  "article": "1",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.lawScopeApplies_identity"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "1",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.lawScopeApplies_established"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "1",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.lawScopeApplies_undetermined"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "2",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.specialLawPrevails_identity"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "2",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.specialLawPrevails_established"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "2",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.specialLawPrevails_undetermined"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "2",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.closestConnectionFallback_established_iff"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "2",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.closestConnectionFallback_fail_closed"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "2",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.closestConnectionFallback_undetermined"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "3",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.partyAutonomyPermission_identity"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "3",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.partyAutonomyPermission_is_permission_not_duty"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "3",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.partyAutonomyPermission_established"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "4",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.mandatoryRuleDirectApply_identity"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "4",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.mandatoryRuleDirectApply_established"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "4",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.mandatoryRuleDirectApply_undetermined"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "5",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.publicOrderReservation_identity"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "5",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.publicOrderReservation_established"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "5",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.publicOrderReservation_undetermined"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "6",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.regionalConflictFallback_established_iff"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "6",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.regionalConflictFallback_fail_closed"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "6",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.regionalConflictFallback_undetermined"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "7",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.limitationLawFollows_identity"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "7",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.limitationLawFollows_established"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "7",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.limitationLawFollows_undetermined"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "8",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.characterizationByForumLaw_identity"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "8",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.characterizationByForumLaw_established"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "8",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.characterizationByForumLaw_undetermined"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "9",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.renvoiExcluded_identity"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "9",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.renvoiExcluded_renvoi_triggers"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "9",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.renvoiExcluded_undetermined"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "10",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.foreignLawAscertainmentDuty_identity"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "10",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.foreignLawAscertainmentDuty_established"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "10",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.foreignLawAscertainmentDuty_undetermined"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "10",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.partyProvideDuty_identity"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "10",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.partyProvideDuty_established"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "10",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.partyProvideDuty_undetermined"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "10",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.chineseLawFallback_established_iff"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "10",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.chineseLawFallback_both_negated"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "10",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ChoiceOfLawGeneral.chineseLawFallback_undetermined"
+ }
+]
