@@ -1,0 +1,242 @@
+[
+  {
+    "law_id": "cn_07_019",
+    "article": "83",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article83_established"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "83",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article83_gates"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "83",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article83_firstTrigger_iff"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "83",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article83_severe_triggers_iff"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "85",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article85_established"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "85",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article85_gates"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "85",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article85_fine_characterization"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "85",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article85_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "87",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article87_established"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "87",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article87_gates"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "87",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article87_fine_characterization"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "87",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article87_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "89",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article89_established"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "89",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article89_gates"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "89",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article89_fines_characterization"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "89",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article89_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "90",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article90_established"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "90",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article90_gates"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "90",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article90_fines_characterization"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "90",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article90_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "91",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article91_established"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "91",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article91_gates"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "91",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article91_fine_characterization"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "91",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article91_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "92",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article92_established"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "92",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article92_gates"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "92",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article92_established_iff"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "92",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article92_negated_iff"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "93",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article93Paragraph1_established"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "93",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article93Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "93",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article93Paragraph1_established_iff"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "93",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article93Paragraph1_negated_iff"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "93",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article93Paragraph2_established"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "93",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article93Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "93",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article93Paragraph2_established_iff"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "93",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article93Paragraph2_negated_iff"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "94",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article94_established"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "94",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article94_gates"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "94",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article94_established_iff"
+  },
+  {
+    "law_id": "cn_07_019",
+    "article": "94",
+    "module": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.YangtzeRiver.PenaltyTiers.article94_negated_iff"
+  }
+]
