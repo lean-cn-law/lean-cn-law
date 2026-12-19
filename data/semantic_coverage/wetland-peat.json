@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_07_020",
+    "article": "35",
+    "module": "CnLaw.Semantics.Ecology.WetlandProtection.Peat",
+    "theorem": "CnLaw.Semantics.WetlandProtection.Peat.breaches_iff"
+  },
+  {
+    "law_id": "cn_07_020",
+    "article": "35",
+    "module": "CnLaw.Semantics.Ecology.WetlandProtection.Peat",
+    "theorem": "CnLaw.Semantics.WetlandProtection.Peat.exception_scope"
+  },
+  {
+    "law_id": "cn_07_020",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.WetlandProtection.Peat",
+    "theorem": "CnLaw.Semantics.WetlandProtection.Peat.extraction_iff"
+  },
+  {
+    "law_id": "cn_07_020",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.WetlandProtection.Peat",
+    "theorem": "CnLaw.Semantics.WetlandProtection.Peat.scaled_volume_iff"
+  },
+  {
+    "law_id": "cn_07_020",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.WetlandProtection.Peat",
+    "theorem": "CnLaw.Semantics.WetlandProtection.Peat.volume_unresolved"
+  },
+  {
+    "law_id": "cn_07_020",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.WetlandProtection.Peat",
+    "theorem": "CnLaw.Semantics.WetlandProtection.Peat.third_cube"
+  },
+  {
+    "law_id": "cn_07_020",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.WetlandProtection.Peat",
+    "theorem": "CnLaw.Semantics.WetlandProtection.Peat.sub_fen"
+  },
+  {
+    "law_id": "cn_07_020",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.WetlandProtection.Peat",
+    "theorem": "CnLaw.Semantics.WetlandProtection.Peat.drainage_iff"
+  },
+  {
+    "law_id": "cn_07_020",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.WetlandProtection.Peat",
+    "theorem": "CnLaw.Semantics.WetlandProtection.Peat.settled_bands_iff"
+  },
+  {
+    "law_id": "cn_07_020",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.WetlandProtection.Peat",
+    "theorem": "CnLaw.Semantics.WetlandProtection.Peat.both_bands_iff"
+  },
+  {
+    "law_id": "cn_07_020",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.WetlandProtection.Peat",
+    "theorem": "CnLaw.Semantics.WetlandProtection.Peat.unresolved_agreement"
+  },
+  {
+    "law_id": "cn_07_020",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.WetlandProtection.Peat",
+    "theorem": "CnLaw.Semantics.WetlandProtection.Peat.pending_severity"
+  },
+  {
+    "law_id": "cn_07_020",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.WetlandProtection.Peat",
+    "theorem": "CnLaw.Semantics.WetlandProtection.Peat.pending_exception"
+  },
+  {
+    "law_id": "cn_07_020",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.WetlandProtection.Peat",
+    "theorem": "CnLaw.Semantics.WetlandProtection.Peat.site_iff"
+  }
+]
