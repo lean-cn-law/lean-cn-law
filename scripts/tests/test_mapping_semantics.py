@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import sys
 import tempfile
 import unittest
@@ -114,6 +115,181 @@ class MappingSemanticsTests(unittest.TestCase):
         report = self.pair("不得超过十五日", "less than 15 calendar days")
         self.assertIn("bound/calendarDay: ZH <=, EN <", report["items"][0])
 
+    def test_explicit_bounds_are_distinct_from_boundary_examples(self):
+        for zh, en, field in [
+            ("期限不少于 8 年。7 年不足，8、9 年达下限。", "At least 9 years.", "amount/year: ZH 8, EN 9"),
+            ("连续六年以上。满六年为门槛，连续五年不成立。", "At least seven years.", "amount/year: ZH 6, EN 7"),
+            ("三十一年以上", "at least thirty-two years", "amount/year: ZH 31, EN 32"),
+            ("不少于二十年", "more than twenty years", "bound/year: ZH >=, EN >"),
+            ("至少七年", "less than seven years", "bound/year: ZH >=, EN <"),
+            ("十五个工作日", "Sixteen working days", "amount/workingDay: ZH 15, EN 16"),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                report = self.pair(zh, en)
+                self.assertEqual(report["status"], "WARN", report)
+                self.assertIn(field, report["items"][0])
+        for zh, en in [
+            ("三十五年以上", "at least thirty five years"),
+            ("六年以上。五年不成立。", "At least six years. Five years fall short."),
+            ("不少于5年，最低期限为5年以上", "no fewer than five years"),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                self.assertEqual(self.pair(zh, en)["status"], "PASS")
+
+    def test_no_guessing_from_ranges_dates_or_competing_durations(self):
+        for zh, en in [
+            ("三至五年", "six years"),
+            ("五年", "three to six years"),
+            ("四年", "between two and five years"),
+            ("五年", "three or four years"),
+            ("四年", "one hundred and six years"),
+            ("五年", "twenty twenty-six years"),
+            ("两三年", "six years"),
+            ("五年左右", "six years"),
+            ("五年", "about six years"),
+            ("5年半", "six years"),
+            ("第六年", "five years"),
+            ("第十五年", "six years"),
+            ("二〇二六年九月二日", "five days"),
+            ("约为五年", "three years"),
+            ("二〇二六年", "five years"),
+            ("2025年1月1日", "six years"),
+            ("少于两年或超过五年", "six years"),
+            ("三年", "at least two years and at most five years"),
+            ("三年", "two years or four years"),
+            ("至少五年。另须保存三年。", "six years"),
+            ("不少于五年。四年符合。", "six years"),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                self.assertEqual(self.pair(zh, en)["status"], "SKIP")
+
+    def test_single_threshold_including_examples_and_explicit_units(self):
+        for zh, en, field in [
+            ("期限不超过七日。八日超限。", "Up to six days. Eight days fail.", "amount/calendarDay"),
+            ("期限超过三年", "Beyond four years", "amount/year"),
+            ("门槛为80元。79元未达，80元和81元均达到。", "At arrears of 90 yuan.", "amount/yuan"),
+            ("坡度二十度以上含二十度本数。", "Twenty-one degrees or more includes exactly 20 degrees on a slope.", "amount/degree"),
+            ("至少四人", "At least five people", "amount/person"),
+            ("三名以上人员。2 人不足，3、4 人仍需核查。", "At least four inspectors.", "amount/person"),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                report = self.pair(zh, en)
+                self.assertEqual(report["status"], "WARN", report)
+                self.assertIn(field, report["items"][0])
+        for zh, en in [
+            ("百分之零点五", "zero point five percent"),
+            ("1.5元", "RMB one point five"),
+            ("1.5元", "CNY one point five yuan"),
+            ("温度二十度", "Thirty degrees Celsius"),
+            ("八度", "Seven degrees"),
+            ("第三名", "two people"),
+            ("门槛为四十元。另收十元。", "At arrears of fifty yuan."),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                self.assertEqual(self.pair(zh, en)["status"], "SKIP")
+
+    def test_paired_periods_and_scaled_currency(self):
+        for zh, en, field in [
+            ("期限为10至25日，含两端。", "The period is 10 to 26 days inclusive.", "amount/calendarDay"),
+            ("期限10至25日。", "11–25 calendar days.", "amount/calendarDay"),
+            ("至少200万元。", "At least RMB 3 million.", "amount/yuan"),
+            ("余额为三千元。", "Balance of CNY four thousand.", "amount/yuan"),
+            ("查验情况待查。", "The check remains negated.", "outcome"),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                report = self.pair(zh, en)
+                self.assertEqual(report["status"], "WARN", report)
+                self.assertIn(field, report["items"][0])
+        for zh, en in [
+            ("20至40日", "20 to 40 days"),
+            ("1亿元", "RMB 100 million"),
+            ("100万元", "CNY 1 million"),
+            ("三十日内", "Within thirty days"),
+            ("余额待核。", "The balance remains unresolved for an applicant."),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                self.assertEqual(self.pair(zh, en)["status"], "PASS")
+
+    def test_skip_partial_ranges_population_rates_and_multiple_claims(self):
+        for zh, en in [
+            ("1000至2000日", "1,000 to 2000 days"),
+            ("150万元", "RMB one million and 500,000"),
+            ("申请待查，复核不成立。", "The application remains pending; review result negated."),
+            ("罚款2万至8万元。", "Fine of CNY 20,000–80,000."),
+            ("每 500 人一席，人口超过 3000 适用上限。", "One seat per 500. A cap applies above 3000 people."),
+            ("分别比较，8年不足，9年和10年达标。", "8 years falls short, 9 and 10 qualify."),
+            ("分别为2亿元、3亿元。", "RMB 200 million and 300 million respectively."),
+            ("10至20日。", "10 to 20 business days."),
+            ("10至20日。", "10 to 15 days or 18 to 20 days."),
+            ("理由仍为否定，程序待核。", "Grounds remain negated and the procedural test stays open regardless of refusal."),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                self.assertEqual(self.pair(zh, en)["status"], "SKIP")
+
+    def test_outcome_is_not_its_premise(self):
+        for zh, en in [
+            ("核对未完成时结果未决。", "An incomplete check leaves the outcome unresolved."),
+            ("未核实时保留未定。", "Without evidence the result stays unknown rather than presumed."),
+            ("是否通过待核。", "Whether it applies remains unknown."),
+            ("两项均待核。", "Both checks are unresolved."),
+            ("其他情形待定。", "Other cases are undetermined."),
+            ("一项未定时整体保持未定。", "One unknown input leaves the result unresolved."),
+            ("审核资料不齐则保留未定。", "Missing evidence keeps both checks pending."),
+            ("一项缺失则结论待核。", "An incomplete record leaves the check open."),
+            ("两项均待核。", "The assessment remains unknown while verification is pending."),
+            ("证据待核时结果否定。", "When evidence is unknown, the result is negated."),
+            ("甲为成立，乙为否定，最终结果为待核。", "A is established, B is negated, the final result is unresolved."),
+            ("读法甲为成立，共识为待定。", "Reading A is established, and the consensus is undetermined."),
+            ("不得推定达标。整体保持待核。", "Do not assume success. The result remains undetermined."),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                self.assertEqual(self.pair(zh, en)["status"], "PASS")
+                known_negative = "结果否定" in zh
+                changed = en.replace("negated", "undetermined") if known_negative else re.sub(
+                    r"(?:open|unresolved|undetermined|unknown|pending)(?= while | rather than |[.]$)", "negated", en, count=1
+                )
+                report = self.pair(zh, changed)
+                self.assertEqual(report["status"], "WARN", report)
+                self.assertIn("review outcome:", report["items"][0])
+
+    def test_skip_negated_claims_ambiguous_results_and_non_status_prose(self):
+        for zh, en in [
+            ("结果并非待核", "Result is negated."),
+            ("结论待定", "The outcome is not established."),
+            ("若结果待核，应提交材料。", "Result is negated."),
+            ("结果否定", "If the result remains unknown, contact the court."),
+            ("结果否定", "An unknown date leaves the office open."),
+            ("结果否定", "The case remains open."),
+            ("结果否定", "The result is pending review."),
+            ("结果否定", "The result is unknown or the outcome is established."),
+            ("结果待核", "Result is negated. Result is established."),
+            ("结果待核", "The final result is negated. The final result is established."),
+            ("甲的结果待核，乙的结果否定。", "Result is established."),
+            ("结果待核", "The result is not_negated."),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                self.assertEqual(self.pair(zh, en)["status"], "SKIP")
+
+    def test_distinct_outputs_premises_and_procedural_states(self):
+        for zh, en in [
+            ("确认承担责任，金额待核。", "Liability remains established; amount pending."),
+            ("资格成立，金额待核。", "Eligibility remains established; the amount is undetermined."),
+            ("甲说结果成立，乙说不成立。", "Reading A is established; reading B returns negated."),
+            ("事实未定，不意味着结果否定。", "The facts remain unknown, which does not mean the result is negated."),
+            ("若证据未定，结果成立。", "Where evidence remains unknown, eligibility is established."),
+            ("资格结果不成立，案件仍在审理。", "Eligibility is not established; the case remains pending."),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                self.assertNotEqual(self.pair(zh, en)["status"], "WARN")
+
+    def test_same_proof_different_paragraphs(self):
+        zh = "| 8(1) | 结果待核 | `shared` |\n| 8(2) | 结果成立 | `shared` |"
+        en = "| Art. 8(2) | Result established | `shared` |\n| 8(1) | Result negated | `shared` |"
+        report = self.scan(zh, en)
+        self.assertEqual(report["status"], "WARN")
+        self.assertEqual(len(report["items"]), 1)
+        self.assertIn(f"{ZH}:3 / {EN}:4 [Art.8(1)] review outcome:", report["items"][0])
+
     def test_equivalent_signals(self):
         for zh, en in [
             ("不得披露", "Must not disclose"),
@@ -143,7 +319,7 @@ class MappingSemanticsTests(unittest.TestCase):
             ("7日，按工作日核定", "8 days, counted in working days"),
             ("30个工作日", "30 days"),
             ("5日或7日", "10 days"),
-            ("100万元", "CNY 1 million"),
+            ("100万元", "CNY 1.5 million"),
             ("适用条件之一", "This article does not apply."),
             ("结果成立或结果未定", "Returns negated"),
             ("A 且 B", "A or C"),
