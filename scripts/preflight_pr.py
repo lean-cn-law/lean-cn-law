@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import semantic_mutation_check as mutation  # noqa: E402
+from mapping_semantics import scan_mapping_semantics  # noqa: E402
 
 FORBIDDEN_TOPIC_HOTSPOTS: frozenset[str] = frozenset(
     {
@@ -343,7 +344,7 @@ def check_mutations(root: Path, modules: list[str], max_mutants: int, jobs: int,
             rc, _ = _run_subprocess([
                 sys.executable, "scripts/semantic_mutation_check.py", "--file", rel,
                 "--max-mutants-per-module", str(max_mutants), "--jobs", str(jobs),
-                "--check-downstream", "--json-out", str(output),
+                "--author-priority", "--check-downstream", "--json-out", str(output),
             ], root)
             if rc:
                 errors.append(f"{rel}: mutation check failed (exit {rc})")
@@ -409,6 +410,7 @@ def run_preflight(
     results: list[CheckResult] = []
     results.append(check_hygiene(root, changes, allow_hotspots=allow_hotspots))
     results.append(scan_static_pitfalls(root, all_paths))
+    results.append(CheckResult(**scan_mapping_semantics(root, all_paths)))
 
     py = sys.executable
 

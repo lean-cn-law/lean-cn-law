@@ -106,6 +106,10 @@ Each law counts once. Extending an existing model to cover exceptions, interacti
      python scripts/check_semantics_conformance.py --base "<base-ref>"
      python scripts/theorem_map_build.py --check-topic --base "<base-ref>"
      ```
+     The author preflight reserves 9 of the default 24 slots per semantic module for changes from undetermined to negated. It rotates the other slots across operators and definitions. Either pool can fill unused slots. To reproduce the selection, run `python scripts/semantic_mutation_check.py --file <path> --author-priority --check-downstream`. For a survivor, look for a reachable input that changes a public output and rule out equivalent or unreachable edits.
+
+     Preflight also aligns affected bilingual mapping rows by unique provision or theorem keys and flags explicit differences in outcomes, connectives, obligations and numerical bounds. The `mapping_semantics` check is advisory. Compare both texts against the source and model even when rows cannot be paired, have no common signal or trigger no warning.
+
      For verification on `main` without a comparison base, run `python scripts/verify_all.py --no-base` and `python scripts/sync_registry.py --check-semantics-imports` (`check_semantics_conformance.py` is an incremental diff gate and does not accept `--no-base`; use `--inventory` for a repository-wide inventory).
    - Place new judgment calibration proofs inside the owning `CnLaw/Semantics/`, `CnLaw/Examples/`, or `CnLawNormVerify/` module. Legacy `scripts/judgments/*.lean` files remain for existing regression coverage on a deletion-only migration basis (CI blocks new or rewritten `.lean` files under `scripts/`; see [`scripts/README.md`](scripts/README.md)). To re-run an existing legacy replay, run `lake build` followed by `lake env lean --run scripts/judgments/<filename>.lean`.
 3. **Independent Audit & Documentation Map**
