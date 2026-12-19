@@ -1,0 +1,170 @@
+[
+ {
+  "law_id": "cn_03_009",
+  "article": "45",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.guaranteeMayBeAssumed_identity"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "45",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.guaranteeMayBeAssumed_is_permission_not_duty"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "45",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.guarantorEligibility_established_iff"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "45",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.guarantorEligibility_debtor_barred"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "45",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.guarantorEligibility_undetermined"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "46",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.mandatoryItemsComplete_all_established"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "46",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.mandatoryItemsComplete_one_missing_negated"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "46",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.mandatoryItemsComplete_one_undetermined"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "47",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.guaranteedPartyDefault_trigger_when_accepted"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "47",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.guaranteedPartyDefault_trigger_when_unaccepted"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "47",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.guaranteedPartyDefault_no_trigger_when_recorded"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "47",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.guaranteedPartyDefault_undetermined_accepted"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "47",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.guaranteeDateDefault_trigger"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "47",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.guaranteeDateDefault_no_trigger_recorded"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "47",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.guaranteeDateDefault_undetermined"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "48",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.conditionalGuaranteeProhibited_identity"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "48",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.conditionalGuaranteeProhibited_condition_triggers"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "48",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.conditionalGuaranteeValid_identity"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "48",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.conditionalGuaranteeValid_condition_not_negating"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "49",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.guaranteeLiability_established_iff"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "49",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.guaranteeLiability_fail_closed"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "49",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.guaranteeLiability_exception_excludes"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "50",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.jointLiability_established_iff"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "50",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.jointLiability_fail_closed"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "50",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.holderClaimRight_established_iff"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "50",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.holderClaimRight_fail_closed"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "50",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.fullPaymentDuty_identity"
+ },
+ {
+  "law_id": "cn_03_009",
+  "article": "50",
+  "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee",
+  "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillGuarantee.fullPaymentDuty_established"
+ }
+]
