@@ -146,6 +146,7 @@ MODULE_NAMES: Dict[str, str] = {
     "online_judicial_auction": "OnlineJudicialAuction",
     "bankruptcy_pending_cases": "BankruptcyPendingCases",
     "company_law": "CompanyLaw",
+    "maritime_law": "MaritimeLaw",
     "criminal_law_general": "CriminalLawGeneral",
     "labor_dispute_interp1": "LaborDisputeInterp1",
     "labor_dispute_interp2": "LaborDisputeInterp2",

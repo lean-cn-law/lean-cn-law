@@ -2194,6 +2194,35 @@ SPECS.append(CorpusSpec(
         start_marker="（2020年7月5日中华人民共和国国务院令第728号公布",
         end_marker="第三十七条 本条例自2025年6月1日起施行。",
         expected_text_sha256="394cc74ad4dad39541c226b0783b95fe7ccbfdcf61b22bb356313f01d3fcc508",
+      ),
+))
+
+# 海商法 2025-10-28 修订本由全国人大官网发布。该站带 SNI 的 HTTPS 握手失败
+# （见 court_sources.py 中 PLAINTEXT_OFFICIAL_SOURCES 上方说明），故只登记该
+# 完整 URL 走明文 HTTP；此处 expected_text_sha256 记录现行 extract_official_text
+# 对登记正文的抽取结果（空白归一化、标题加 ##），由脚本重抓后再 pin。
+SPECS.append(CorpusSpec(
+    id="maritime_law",
+    department="CivilCommercial",
+    local_file="maritime_law.md",
+    lawrefbook_path="",
+    china_law_path="法律/海商法",
+    title_zh="中华人民共和国海商法",
+    title_en="Maritime Law of the People's Republic of China",
+    norm_level="nationalLaw",
+    enacted_date="1992-11-07",
+    amended_date="2025-10-28",
+    effective_date="2026-05-01",
+    expected_start_article=1,
+    document_number="（1992年11月7日第七届全国人民代表大会常务委员会第二十八次会议通过 "
+                     "2025年10月28日第十四届全国人民代表大会常务委员会第十八次会议修订）",
+    official_source=OfficialSource(
+        url="http://www.npc.gov.cn/c2/c30834/202510/t20251028_449061.html",
+        body_selector="class:content",
+        start_marker="第一章 总则",
+        start_occurrence=2,
+        end_marker="第三百一十条 本法自2026年5月1日起施行。",
+        expected_text_sha256="a994ec7eb73916f860c52209c4de523830e7906f7f2e013c554a70d282b85854",
     ),
 ))
 

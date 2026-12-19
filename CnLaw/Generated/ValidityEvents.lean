@@ -72,6 +72,8 @@ def edition_labor_dispute_interp2_2025_07_31 : CnLaw.Edition.Reference := ⟨"la
 
 def edition_litigation_fee_measures_2006_12_19 : CnLaw.Edition.Reference := ⟨"litigation_fee_measures", "2006-12-19"⟩
 
+def edition_maritime_law_2025_10_28 : CnLaw.Edition.Reference := ⟨"maritime_law", "2025-10-28"⟩
+
 def edition_medical_security_fund_regulation_2021_01_15 : CnLaw.Edition.Reference := ⟨"medical_security_fund_regulation", "2021-01-15"⟩
 
 def edition_migrant_worker_wage_payment_regulation_2019_12_30 : CnLaw.Edition.Reference := ⟨"migrant_worker_wage_payment_regulation", "2019-12-30"⟩
@@ -117,6 +119,7 @@ def knownEditions : List CnLaw.Edition.Reference := [
   edition_labor_dispute_interp1_2020_12_29,
   edition_labor_dispute_interp2_2025_07_31,
   edition_litigation_fee_measures_2006_12_19,
+  edition_maritime_law_2025_10_28,
   edition_medical_security_fund_regulation_2021_01_15,
   edition_migrant_worker_wage_payment_regulation_2019_12_30,
   edition_network_data_security_regulation_2024_09_24,
@@ -213,6 +216,9 @@ def review_labor_dispute_interp2_2025_07_31_21_1 : ReviewedValidity :=
 def review_litigation_fee_measures_2006_12_19_56_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_litigation_fee_measures_2006_12_19 ⟨56, 0⟩ "1" "本办法自2007年4月1日起施行。"), ⟨[⟨.corpus "litigation_fee_measures", 20070401, .commencement⟩]⟩, true⟩
 
+def review_maritime_law_2025_10_28_310_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_maritime_law_2025_10_28 ⟨310, 0⟩ "1" "本法自2026年5月1日起施行。"), ⟨[⟨.corpus "maritime_law", 20260501, .commencement⟩]⟩, true⟩
+
 def review_medical_security_fund_regulation_2021_01_15_50_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_medical_security_fund_regulation_2021_01_15 ⟨50, 0⟩ "1" "本条例自2021年5月1日起施行。"), ⟨[⟨.corpus "medical_security_fund_regulation", 20210501, .commencement⟩]⟩, true⟩
 
@@ -266,6 +272,7 @@ def reviewed : List ReviewedValidity := [
   review_labor_dispute_interp1_2020_12_29_54_1,
   review_labor_dispute_interp2_2025_07_31_21_1,
   review_litigation_fee_measures_2006_12_19_56_1,
+  review_maritime_law_2025_10_28_310_1,
   review_medical_security_fund_regulation_2021_01_15_50_1,
   review_migrant_worker_wage_payment_regulation_2019_12_30_64_1,
   review_network_data_security_regulation_2024_09_24_64_1,

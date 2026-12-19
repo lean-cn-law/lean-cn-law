@@ -11,35 +11,35 @@
     }
   },
   "summary": {
-    "total_deduplicated": 739,
+    "total_deduplicated": 746,
     "confirmed_total": 16,
     "confirmed_by_taxonomy": {
       "legislativeDefect": 4,
       "interpretiveGap": 7,
       "constructiveLeave": 5
     },
-    "candidate_to_review_total": 723,
-    "candidate_with_lean_proof": 513,
+    "candidate_to_review_total": 730,
+    "candidate_with_lean_proof": 520,
     "candidate_doctrinal_only": 210,
-    "total_with_lean_proof": 529,
-    "review_progress_pct": 2.17,
+    "total_with_lean_proof": 536,
+    "review_progress_pct": 2.14,
     "raw_channel_counts": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 36,
       "national_static_300": 137,
-      "deep_semantics_exposed": 51,
+      "deep_semantics_exposed": 58,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
-    "raw_total_before_dedup": 814,
+    "raw_total_before_dedup": 821,
     "deduplicated_merged_count": 75,
     "channel_dedup_presence": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 32,
       "national_static_300": 134,
-      "deep_semantics_exposed": 45,
+      "deep_semantics_exposed": 52,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
@@ -49,8 +49,8 @@
     "admin_regs_z3_proved_raw": 95,
     "ji_static_proved_raw": 71,
     "ji_static_mechanical_raw": 9,
-    "deep_semantics_exposed_scanned": 51,
-    "deep_semantics_exposed_new_unique": 23
+    "deep_semantics_exposed_scanned": 58,
+    "deep_semantics_exposed_new_unique": 30
   },
   "by_department": [
     {
@@ -83,10 +83,10 @@
       "slug": "civil-commercial",
       "issue_number": 443,
       "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
-      "total": 183,
+      "total": 190,
       "confirmed": 11,
-      "candidate_to_review": 172,
-      "candidate_with_lean_proof": 103,
+      "candidate_to_review": 179,
+      "candidate_with_lean_proof": 110,
       "candidate_doctrinal_only": 69
     },
     {
@@ -2484,6 +2484,361 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/442",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E9%9B%86%E4%BC%9A%E6%B8%B8%E8%A1%8C%E7%A4%BA%E5%A8%81%E6%B3%95%E3%80%8B%E7%AC%AC8%E6%9D%A1%E3%80%81%E7%AC%AC9%E6%9D%A1%E3%80%81%E7%AC%AC12%E6%9D%A1%E3%80%81%E7%AC%AC27%E6%9D%A1%E3%80%81%E7%AC%AC28%E6%9D%A1%20%28e8c0ab198138%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/NationalAudit/Constitutional.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:e8d9c4cb4bed",
+      "primary_id": "e8d9c4cb4bed",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "MaritimeLiabilityLimitation",
+      "articles": [
+        221
+      ],
+      "citation_zh": "《MaritimeLiabilityLimitation》第221条",
+      "department": "民法商法",
+      "department_en": "Civil & Commercial Law",
+      "topic_class": "threshold_or_boundary_gap",
+      "topic_label_zh": "临界点真空或边界重叠",
+      "topic_label_en": "Threshold Gap or Overlap",
+      "priority": "high",
+      "title_zh": "第二百二十一条的口径分歧（interpretiveGap）：同一特定事故同时产生旅客人身 伤亡与船员、第三人人身伤亡时，第 219 条第一项人身伤亡吨位限额与第 220 …",
+      "summary_zh": "第二百二十一条的口径分歧（interpretiveGap）：同一特定事故同时产生旅客人身 伤亡与船员、第三人人身伤亡时，第 219 条第一项人身伤亡吨位限额与第 220 条旅客限额 如何适用于「同一特定事故引起的……请求的总额」，条文未明示是相加、取高还是分别适用。 取 1500 总吨船舶（人身伤亡吨位限额 1,500,000）、载客定额 10 人（旅客限额 1,750,000），旅客请求 1,800,000、其他人员请求 1,450,000：相加读法受偿 3,250,000、 取高读法受偿 1,750,000、分别适用读法受偿 3,200,000，三值两两不同。该口径分歧属 解释空白，登记为 interpretiveGap，不作立法缺陷处理。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/CivilCommercial/Maritime/MaritimeLiabilityLimitation.lean",
+      "lean_files": [
+        "CnLaw/Semantics/CivilCommercial/Maritime/MaritimeLiabilityLimitation.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.CivilCommercial.Maritime.MaritimeLiabilityLimitation.art221_three_readings_differ"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "e8d9c4cb4bed"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8AMaritimeLiabilityLimitation%E3%80%8B%E7%AC%AC221%E6%9D%A1%20%28e8d9c4cb4bed%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Maritime/MaritimeLiabilityLimitation.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:9e1d2479614a",
+      "primary_id": "9e1d2479614a",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "MaritimeShipCharter",
+      "articles": [
+        8,
+        25,
+        30,
+        127,
+        128,
+        129,
+        138,
+        139,
+        140,
+        142,
+        143,
+        144,
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162
+      ],
+      "citation_zh": "《MaritimeShipCharter》第8条、第25条、第30条、第127条、第128条、第129条、第138条、第139条、第140条、第142条、第143条、第144条、第146条、第147条、第148条、第149条、第150条、第151条、第152条、第153条、第154条、第156条、第157条、第158条、第159条、第160条、第161条、第162条",
+      "department": "民法商法",
+      "department_en": "Civil & Commercial Law",
+      "topic_class": "threshold_or_boundary_gap",
+      "topic_label_zh": "临界点真空或边界重叠",
+      "topic_label_en": "Threshold Gap or Overlap",
+      "priority": "high",
+      "title_zh": "解释空白（interpretiveGap）：扣除总额超过救助款项时，截断读法把余额记为零、 超过部分无人负担（salvageShare = 0 且 excessDeduc…",
+      "summary_zh": "解释空白（interpretiveGap）：扣除总额超过救助款项时，截断读法把余额记为零、 超过部分无人负担（salvageShare = 0 且 excessDeduction > 0）；条文未定该超过部分 由谁承担，也未定承租人是否分担。 解释空白（interpretiveGap）：合同租金率不高于还船日市场率、且还船日市场率低于 航次结束日市场率时，两个基准日给出不同的超期租金率；条文未选定基准日。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/CivilCommercial/Maritime/MaritimeShipCharter.lean",
+      "lean_files": [
+        "CnLaw/Semantics/CivilCommercial/Maritime/MaritimeShipCharter.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipCharter.bareboat_registration_readings_diverge",
+        "CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipCharter.excess_deduction_is_undetermined",
+        "CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipCharter.market_rate_basis_diverges",
+        "CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipCharter.mortgage_without_consent_readings_diverge"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "9e1d2479614a"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8AMaritimeShipCharter%E3%80%8B%E7%AC%AC8%E6%9D%A1%E3%80%81%E7%AC%AC25%E6%9D%A1%E3%80%81%E7%AC%AC30%E6%9D%A1%E3%80%81%E7%AC%AC127%E6%9D%A1%E3%80%81%E7%AC%AC128%E6%9D%A1%E3%80%81%E7%AC%AC129%E6%9D%A1%E3%80%81%E7%AC%AC138%E6%9D%A1%E3%80%81%E7%AC%AC139%E6%9D%A1%E3%80%81%E7%AC%AC140%E6%9D%A1%E3%80%81%E7%AC%AC142%E6%9D%A1%E3%80%81%E7%AC%AC143%E6%9D%A1%E3%80%81%E7%AC%AC144%E6%9D%A1%E3%80%81%E7%AC%AC146%E6%9D%A1%E3%80%81%E7%AC%AC147%E6%9D%A1%E3%80%81%E7%AC%AC148%E6%9D%A1%E3%80%81%E7%AC%AC149%E6%9D%A1%E3%80%81%E7%AC%AC150%E6%9D%A1%E3%80%81%E7%AC%AC151%E6%9D%A1%E3%80%81%E7%AC%AC152%E6%9D%A1%E3%80%81%E7%AC%AC153%E6%9D%A1%E3%80%81%E7%AC%AC154%E6%9D%A1%E3%80%81%E7%AC%AC156%E6%9D%A1%E3%80%81%E7%AC%AC157%E6%9D%A1%E3%80%81%E7%AC%AC158%E6%9D%A1%E3%80%81%E7%AC%AC159%E6%9D%A1%E3%80%81%E7%AC%AC160%E6%9D%A1%E3%80%81%E7%AC%AC161%E6%9D%A1%E3%80%81%E7%AC%AC162%E6%9D%A1%20%289e1d2479614a%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Maritime/MaritimeShipCharter.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:989b71611ec4",
+      "primary_id": "989b71611ec4",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "MaritimeShipCharter",
+      "articles": [
+        140
+      ],
+      "citation_zh": "《MaritimeShipCharter》第140条",
+      "department": "民法商法",
+      "department_en": "Civil & Commercial Law",
+      "topic_class": "threshold_or_boundary_gap",
+      "topic_label_zh": "临界点真空或边界重叠",
+      "topic_label_en": "Threshold Gap or Overlap",
+      "priority": "high",
+      "title_zh": "解释空白（interpretiveGap）：同一沉默事实在「解除权存续」与「视为继续租用」 两读下，对「能否解除」与「租金是否仍付」给出相反答案；条文未选其一",
+      "summary_zh": "解释空白（interpretiveGap）：同一沉默事实在「解除权存续」与「视为继续租用」 两读下，对「能否解除」与「租金是否仍付」给出相反答案；条文未选其一。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/CivilCommercial/Maritime/MaritimeShipCharter.lean",
+      "lean_files": [
+        "CnLaw/Semantics/CivilCommercial/Maritime/MaritimeShipCharter.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipCharter.silence_reading_gap"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "989b71611ec4"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8AMaritimeShipCharter%E3%80%8B%E7%AC%AC140%E6%9D%A1%20%28989b71611ec4%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Maritime/MaritimeShipCharter.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:8d56958068df",
+      "primary_id": "8d56958068df",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "MaritimeShipCharter",
+      "articles": [
+        158
+      ],
+      "citation_zh": "《MaritimeShipCharter》第158条",
+      "department": "民法商法",
+      "department_en": "Civil & Commercial Law",
+      "topic_class": "threshold_or_boundary_gap",
+      "topic_label_zh": "临界点真空或边界重叠",
+      "topic_label_en": "Threshold Gap or Overlap",
+      "priority": "high",
+      "title_zh": "解释空白（interpretiveGap）：定期节没有类似第一百五十八条的扣押分配条款， 「其他状态」是否涵盖因出租人债务被扣押，两读对停租给出相反答案",
+      "summary_zh": "解释空白（interpretiveGap）：定期节没有类似第一百五十八条的扣押分配条款， 「其他状态」是否涵盖因出租人债务被扣押，两读对停租给出相反答案。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/CivilCommercial/Maritime/MaritimeShipCharter.lean",
+      "lean_files": [
+        "CnLaw/Semantics/CivilCommercial/Maritime/MaritimeShipCharter.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipCharter.arrest_off_hire_readings_diverge"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "8d56958068df"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8AMaritimeShipCharter%E3%80%8B%E7%AC%AC158%E6%9D%A1%20%288d56958068df%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Maritime/MaritimeShipCharter.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:93e6c8697ec9",
+      "primary_id": "93e6c8697ec9",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "MaritimeShipSecurity",
+      "articles": [
+        19,
+        22,
+        23,
+        29,
+        30
+      ],
+      "citation_zh": "《MaritimeShipSecurity》第19条、第22条、第23条、第29条、第30条",
+      "department": "民法商法",
+      "department_en": "Civil & Commercial Law",
+      "topic_class": "deadlock_or_contradiction",
+      "topic_label_zh": "逻辑矛盾、程序死锁或顺位循环",
+      "topic_label_en": "Logical Contradiction, Deadlock, or Cycle",
+      "priority": "high",
+      "title_zh": "解释空白（interpretiveGap）：但书的量词读法有两种，同一组时点在两读下 结论相反",
+      "summary_zh": "解释空白（interpretiveGap）：但书的量词读法有两种，同一组时点在两读下 结论相反。 取时点：工资 1、人身伤亡 3、港口规费 5、救助 4。全称读法不触发（救助早于港口规费）， 存在读法触发（救助晚于工资）。两读对「救助是否提到最前」给出相反结论，故本模块按 全称读法建模，并把分歧登记为解释空白而不是立法矛盾。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/CivilCommercial/Maritime/MaritimeShipSecurity.lean",
+      "lean_files": [
+        "CnLaw/Semantics/CivilCommercial/Maritime/MaritimeShipSecurity.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipSecurity.hook_quantifier_readings_diverge"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "93e6c8697ec9"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8AMaritimeShipSecurity%E3%80%8B%E7%AC%AC19%E6%9D%A1%E3%80%81%E7%AC%AC22%E6%9D%A1%E3%80%81%E7%AC%AC23%E6%9D%A1%E3%80%81%E7%AC%AC29%E6%9D%A1%E3%80%81%E7%AC%AC30%E6%9D%A1%20%2893e6c8697ec9%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Maritime/MaritimeShipSecurity.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:f54a70f66d25",
+      "primary_id": "f54a70f66d25",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "MaritimeShipSecurity",
+      "articles": [
+        19
+      ],
+      "citation_zh": "《MaritimeShipSecurity》第19条",
+      "department": "民法商法",
+      "department_en": "Civil & Commercial Law",
+      "topic_class": "deadlock_or_contradiction",
+      "topic_label_zh": "逻辑矛盾、程序死锁或顺位循环",
+      "topic_label_en": "Logical Contradiction, Deadlock, or Cycle",
+      "priority": "high",
+      "title_zh": "解释空白（interpretiveGap）：已登记抵押权在同一时间登记的，第十九条第一项 「按照登记的时间先后顺序受偿」给不出先后，第三项的比例规则又只给未登记的抵押权",
+      "summary_zh": "解释空白（interpretiveGap）：已登记抵押权在同一时间登记的，第十九条第一项 「按照登记的时间先后顺序受偿」给不出先后，第三项的比例规则又只给未登记的抵押权。 故该情形下两条都不适用：不是条文自相矛盾（legislativeDefect），而是规则未覆盖 （interpretiveGap），须由登记规则或司法解释填补。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/CivilCommercial/Maritime/MaritimeShipSecurity.lean",
+      "lean_files": [
+        "CnLaw/Semantics/CivilCommercial/Maritime/MaritimeShipSecurity.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipSecurity.same_registration_time_is_gap"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "f54a70f66d25"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8AMaritimeShipSecurity%E3%80%8B%E7%AC%AC19%E6%9D%A1%20%28f54a70f66d25%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Maritime/MaritimeShipSecurity.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:726dd5348ca0",
+      "primary_id": "726dd5348ca0",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "MaritimeTowageAndCollision",
+      "articles": [
+        22,
+        23,
+        164,
+        165,
+        166,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        178,
+        179
+      ],
+      "citation_zh": "《MaritimeTowageAndCollision》第22条、第23条、第164条、第165条、第166条、第170条、第171条、第172条、第173条、第174条、第175条、第176条、第178条、第179条",
+      "department": "民法商法",
+      "department_en": "Civil & Commercial Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "损失为 1（分）时，向下取整为 0、向上取整为 1，两种读法金额不同",
+      "summary_zh": "损失为 1（分）时，向下取整为 0、向上取整为 1，两种读法金额不同。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/CivilCommercial/Maritime/MaritimeTowageAndCollision.lean",
+      "lean_files": [
+        "CnLaw/Semantics/CivilCommercial/Maritime/MaritimeTowageAndCollision.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.CivilCommercial.Maritime.MaritimeTowageAndCollision.average_rounding_readings_diverge"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "726dd5348ca0"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8AMaritimeTowageAndCollision%E3%80%8B%E7%AC%AC22%E6%9D%A1%E3%80%81%E7%AC%AC23%E6%9D%A1%E3%80%81%E7%AC%AC164%E6%9D%A1%E3%80%81%E7%AC%AC165%E6%9D%A1%E3%80%81%E7%AC%AC166%E6%9D%A1%E3%80%81%E7%AC%AC170%E6%9D%A1%E3%80%81%E7%AC%AC171%E6%9D%A1%E3%80%81%E7%AC%AC172%E6%9D%A1%E3%80%81%E7%AC%AC173%E6%9D%A1%E3%80%81%E7%AC%AC174%E6%9D%A1%E3%80%81%E7%AC%AC175%E6%9D%A1%E3%80%81%E7%AC%AC176%E6%9D%A1%E3%80%81%E7%AC%AC178%E6%9D%A1%E3%80%81%E7%AC%AC179%E6%9D%A1%20%28726dd5348ca0%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Maritime/MaritimeTowageAndCollision.lean"
     },
     {
       "id": "admin_regs_z3:0e74159fe768",

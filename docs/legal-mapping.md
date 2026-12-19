@@ -14530,6 +14530,1361 @@ https://github.com/orgs/lean-cn-law/projects/1/views/1?pane=issue&itemId=3396830
 
 ---
 
+## 《海商法》总则、涉外关系的法律适用与附则：船舶定义、国籍挂旗与冲突规范
+
+第一章「总则」（第一至六条，6 条）、第十五章「涉外关系的法律适用」（第二百九十五至三百零五条，11 条）与第十六章「附则」（第三百零六至三百一十条，5 条）落地 `MaritimeBasic.lean`（34 条定理），覆盖 22 条。语料的实际分章口径是：第十五章 295 至 305、第十六章 306 至 310；第三百零六条的计算单位换算已由 `MaritimeCore.lean` 建模，本模块 `import` 复用。
+
+### 总则：海上运输与船舶（第二、三条）
+
+**海上运输（第 2 条）**：`SeaCarriage` 承载运输对象（`CarriageKind`：货物、旅客）与运输区段（`CarriageRoute`：全程海上、海江之间直达、江海之间直达、纯内河）。`isSeaCarriage` 恰在非纯内河的三个区段为真，`is_sea_carriage_iff` 证明判据等价于「区段不是纯内河」；`goods_and_passenger_both_sea_carriage` 与 `direct_and_inland_routes` 证明两类运输对象与两种直达方向都算海上运输、纯内河运输不算。
+
+**船舶（第 3 条）**：`Ship` 承载五项事实——是否海船、是否为其他海上移动式装置、是否用于军事、是否政府公务、总吨位；另有属具标识。`isShip` 的判据是：
+
+```
+isShip s = (s.isSeaGoing || s.isOtherMobileMarineUnit) && !s.military && !s.governmentService && 20 < s.grossTonnage
+```
+
+- **排除**：用于军事的船舶、政府公务的船舶（`military_government_and_inland_excluded`）；20 总吨以下的小型船艇（`tonnage_threshold` 证明 19、20 总吨均排除，21 总吨起才属船舶，按「以下包含本数」的通例，20 总吨本身计入「以下」而属小型船艇）。小型船艇按总吨位口径给定，不另设独立事实参数。纯内河船舶（既非海船也非海上移动式装置）也不属本条船舶。
+- **其他海上移动式装置**：如海上钻井平台，同样构成船舶（`sea_going_and_mobile_units_are_ships`）。
+- **属具**：有无属具不改变 `isShip` 的结论（`tackle_does_not_change_status`），即属具随船而不单独成为判据。
+- `is_ship_iff` 给出判据的完整展开。`Ship` 与 `isShip` 是本模块给出的权威定义；其余海商法业务模块以各自的 Bool 事实承载船舶要件，本批次未改动它们。
+
+### 国籍、挂旗与国内港口间经营（第四、五条）
+
+- **登记与国旗（第 4 条）**：`FlagFacts` 承载是否经依法登记取得中国国籍、是否依法悬挂中国国旗、是否违法悬挂其他国家、地区或者组织的旗帜。`mayFlyChineseFlag` 以登记为唯一判据（「有权」，不是「应当」）；`flagBreach` 为「中国籍且未依法悬挂中国国旗」或「违法悬挂他国旗帜」的析取。`registered_ship_has_flag_right` 与 `flag_breach_rule` 分别证明登记即有权挂旗、依法悬挂不构成违反、中国籍未依法悬挂与违法挂他旗构成违反、外国籍船舶合法悬挂外国旗不落入该款。
+- **国内港口间的运输和拖航（第 5 条）**：`CoastalTradeFacts` 以 `ShipNationality`（chinese/foreign）、法律行政法规另有规定的除外（`statuteException`）与国务院交通运输主管部门批准（`transportMinistryApproval`）承载。`mayOperateDomesticPortTrade`：中国籍船舶可以经营；外国籍船舶须有批准或者法律、行政法规的例外。`coastal_trade_rule` 证明中国籍可经营、外国籍未经批准且无例外不得经营；`foreign_ship_permitted_by_approval_or_exception` 证明批准与例外两种情形均可经营。
+
+### 立法目的与主管机关（第一、六条）
+
+- 第 1 条的五项立法目的以 `LegislativeAim` 枚举（海上运输关系、船舶关系、当事人各方合法权益、海洋生态环境保护、海上运输和经济贸易高质量发展），`legislative_aims_recorded` 证明清单五项俱全。
+- 第 6 条的三类监督管理主体以 `SupervisoryAuthority` 枚举（国务院交通运输主管部门、有关地方人民政府、地方人民政府交通运输主管部门），`supervisory_authorities_recorded` 证明三类主体在册。
+
+### 涉外关系的法律适用（第二百九十五至三百零五条）
+
+冲突规范以 `LegalSystem` 枚举承载连结点（船旗国、法院地、侵权行为地、理算地、航程终止地、损害结果发生地、登记国、建造地、被留置地、最密切联系地、新船旗国、原船舶登记国），并建成一组选择函数。给定争议类型与相关事实，选择函数直接返回适用法域：
+
+| 条文 | 争议 | 连结点 / 规则 | 选择函数 | 定理 |
+|---|---|---|---|---|
+| 295 | 合同 | 当事人可选择（法律另有规定除外）；未选择适用最密切联系地；装货港或者卸货港在境内的国际海上货物运输合同适用第四章 | `partyChoiceRespected`、`contractDefaultLaw`、`chapterFourApplies` | `party_choice_and_closest_connection`、`domestic_port_international_carriage_applies_chapter_four` |
+| 296 | 船舶所有权 | 船旗国法；船旗变更后适用新船旗国法（光船租赁引起的除外）；建造中已登记适用登记国法、未登记适用建造地法 | `ownershipAfterFlagChange`、`constructionVesselLaw` | `ownership_flag_change_rule`、`construction_vessel_law_rule` |
+| 297 | 船舶抵押权 | 船旗国法；光船租赁以前或者期间设立的适用原船舶登记国法；建造中同上 | `shipMortgageLaw`、`constructionVesselLaw` | `ship_mortgage_rule`、`under_construction_mortgage_uses_same_rule` |
+| 298 | 船舶优先权 | 法院地法 | `maritimeLienLaw` | `security_interest_conflict_rules` |
+| 299 | 船舶留置权 | 被留置地法 | `possessoryLienLaw` | `security_interest_conflict_rules` |
+| 300 | 优先权、留置权、抵押权相互受偿顺序 | 法院地法 | `lienPriorityLaw` | `security_interest_conflict_rules` |
+| 301 | 船舶碰撞责任 | 当事人协议优先；无协议时同一国籍船舶之间适用船旗国法；公海碰撞适用法院地法；其他适用侵权行为地法 | `collisionLaw` | `collision_law_rule`、`collision_agreement_always_wins` |
+| 302 | 共同海损 | 理算适用理算地法；分摊请求有协议按协议，无协议适用航程终止地法 | `generalAverageAdjustmentLaw`、`generalAverageContributionLaw` | `general_average_conflict_rules` |
+| 303 | 海事赔偿责任限制 | 法院地法 | `liabilityLimitationLaw` | `limitation_and_oil_pollution_conflict_rules` |
+| 304 | 船舶油污损害责任 | 油污损害结果发生地法 | `oilPollutionLaw` | `limitation_and_oil_pollution_conflict_rules` |
+| 305 | 适用外国法律 | 不得损害中华人民共和国的公共利益（公共秩序保留） | `foreignLawMayApply` | `foreign_law_public_interest_bar` |
+
+`collision_agreement_always_wins` 证明当事人协议在任何情形下优先（不受同一国籍、公海或者侵权行为地规则影响）。第 301 条同一国籍与公海两个连结点重叠时按特别规则优先：同一国籍船舶即使在公海碰撞也适用船旗国法（`collision_law_rule` 含该算例）。
+
+### 附则（第三百零六至三百一十条）
+
+- **第 306 条（计算单位）**：`sdrBaseDays` 登记三个换算基准日（法院判决之日、仲裁机构裁决之日、当事人协议之日），复用 `MaritimeCore.ConversionDate`。`sdr_definition_reuses_core` 复用 `MaritimeCore.calc_unit_is_sdr` 与 `MaritimeCore.sdr_add`（换算对计算单位数可加）。换算函数 `sdrToRmbFen`、汇率结构 `SdrRate`、基准日枚举 `ConversionDate` 均在 `MaritimeCore`，本模块不重复定义。
+- **第 307 条（条约优先与国际惯例）**：`treatyPrecedence` 当且仅当我国是条约当事方、条约与本法有不同规定且该条款未被声明保留时为真；`treaty_precedence_rule` 证明三种不适用情形。`customMayApply` 要求法律和条约均无规定且不损害公共利益；`custom_law_rule` 证明三组算例。
+- **第 308 条（国际合作与对等反制）**：`stateSupportsInternationalMaritimeCooperation` 记录国家支持国际海运合作；`reciprocalMeasuresPermitted` 以存在歧视性措施为条件；`international_cooperation_and_reciprocity` 证明两种情形。
+- **第 309 条（互保组织）**：`MutualMember` 枚举船舶所有人、船舶经营人、船舶管理人、船舶承租人四类会员；`MutualCoverKind` 枚举损失、责任、费用三类承保对象；`mutual_protection_organization_rule` 证明四类会员与三类承保对象均在列。
+- **第 310 条（施行日期）**：`maritimeLawCommencement` 为 2026 年 5 月 1 日，`maritime_law_commencement` 证明。
+
+### 建模边界与解释空白
+
+- 「海上移动式装置」「用于军事的、政府公务的」「歧视性的」「实际情况」等属事实认定或由其他规范界定，以 Bool 参数承载，不展开认定程序。
+- **解释口径**：第 295 条「法律另有规定的除外」以 `statuteSpecialRule` 表示，除外后适用何种法律由该特别规定决定，本模块不预设；第 296 条光船租赁引起的船旗变更「除外」按仍适用原船旗国法处理；第 301 条同一国籍与公海竞合按特别规则优先。
+- **解释空白**：第十五章未规定外国法查明不能时的处理（是否替代适用法院地法）、未规定反致与转致，也未规定公共秩序保留之外的强制性规范；本模块不创设这些规则。
+- 第 306 条的 SDR 换算与期间代数复用 `MaritimeCore`，本模块不重复建。
+
+### 法源与模型登记
+
+| 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
+|---|---|---|---|---|
+| `MaritimeBasic.lean` | `maritime_law` | 2025-10-28 | 第 1 至 6、295 至 310 条 | 34 |
+
+法源登记：本模块逐条登记 `statuteText`（第 1 条，主法源）及 `statuteText2` 至 `statuteText6`、`statuteText295` 至 `statuteText310`，共 22 个 `@[legal_source]`，引文逐字取自 `corpus/maritime_law.md`。
+
+---
+
+## 《海商法》海上货物运输合同：承运人责任期间、双轨限额与总额封顶
+
+本批落地 `MaritimeCargoCarriage.lean`，覆盖第四章前三节（第四十三至七十二条，共 30 条）；
+第四节至第八节（运输单证、电子运输记录、货物交付、变更解除、多式联运）归 `MaritimeCargoDocuments`。
+模块 70 条定理，复用 `MaritimeCore` 的 `sdrToRmbFen` 与 `periodElapsed`，
+不重建换算与期间代数。
+
+### 第五十七条：双轨限额取高与临界点
+
+第一款把限额写成两条轨道：每件（或者其他货运单位）666.67 计算单位，或者每千克毛重
+2 计算单位，以其中较高者为准。计算单位以「百分之一计算单位」（0.01 SDR）的整数记录：
+`centiSdrPerPiece = 66667`、`centiSdrPerKg = 200`；`pieceTrack = 66667 × 件数`、
+`weightTrack = 200 × 毛重千克`、`cargoLimit = max (pieceTrack) (weightTrack)`。
+
+定理 `cargo_limit_is_max_of_two_tracks`、`cargo_limit_is_one_of_two_tracks`（限额恰等于
+两轨之一，不是折中）、`cargo_limit_monotone_pieces`、`cargo_limit_monotone_weight`
+给出结构；`cargo_limit_rmb_monotone` 把换算接到第三百零六条（复用 `sdrToRmbFen` 后
+整除 100 向下取整到分）。
+
+**临界点**（`cargo_limit_scales_with_pieces` 先把公因子提出：n 件、每件 d 千克时
+`cargoLimit n (n*d) = n × cargoLimitPerPiece d`，用辅助引理 `max_mul_right`）：
+
+- `density_cutoff_piece_wins`：`d ≤ 333` ⇒ `cargoLimitPerPiece d = 66667`；
+- `density_cutoff_weight_wins`：`334 ≤ d` ⇒ `cargoLimitPerPiece d = 200 × d`；
+- `density_breakpoint_exact`：`cargoLimitPerPiece 333 = 66667`、`cargoLimitPerPiece 334 = 66800`
+  且严格增大。
+
+解 `200·d = 66667` 得 d = 333.335；在整数千克上临界落在 333 与 334 之间——每件 333
+千克及以下按件计更高，334 千克及以上按公斤计更高，且与件数无关。
+
+**集装箱件数认定（第二款）**：`containerPieces declaredInBill declaredPieces`——载明时
+取载明件数（`container_declared_pieces_counted`），未载明时取 1（`container_undeclared_is_one_piece`）。
+`container_declaration_sensitivity` 是离散反例：同一箱 500 件、每件 10 千克（毛重 5000 千克），
+未载明按 1 件算得限额 `max(66667, 1000000) = 1000000`，载明 500 件得 `max(33333500, 1000000) =
+33333500`，相差 33 倍。第三款另由 `undeclared_container_plus_appliance_two_units` 说明：
+未载明且装运器具非承运人提供时，箱内货物一件加器具本身一件，共两件。
+
+**但书**：`declaredValueOverride` 表示申报价值载明的取代法定限额（`declared_value_overrides_limit`、
+`no_declaration_uses_default_limit`）。
+
+### 第六十五条：总额封顶与合成顺序
+
+第六十五条只给上限：「赔偿总额不得超过本法第五十七条或者第五十八条规定的限额」，是
+请求人一侧的总限，与第六十四条责任主体一侧的连带并行不矛盾。两种合成顺序并列：
+
+- `totalCapLast`（法条口径）：各请求人先受单项限额 `min c cap`，最后对全体总额封顶
+  `min cap (Σ min c cap)`；
+- `totalCapFirst`（对照口径）：先把总请求额封顶为 `min cap claims.sum`，再按该封顶额
+  逐请求人取 min。
+
+`total_cap_last_respects_cap`（甲 ≤ cap）与 `total_cap_last_le_cap_first`（甲 ≤ 乙）给出
+一般关系；`cap_order_matters` 给出严格反例：限额 L > 0、两名请求人各请求 L，甲 = L、
+乙 = 2L，**只有甲满足第六十五条的总额上限**。辅助引理 `min_step`、`mem_le_sum`、
+`first_cap_map_eq`、`cap_first_eq` 完成乙的闭式化简。
+
+**解释空白**：第六十五条没有规定总限额在多个请求人之间如何分配（不存在按比例规则）。
+`splitWithinCap` 把限额任意切给第一人，`cap_does_not_determine_allocation` 证出
+(0, cap) 与 (cap, 0) 这两种同样满足总额 ≤ cap 的分配互不相同——条文不给出唯一分配，
+登记为 `interpretiveGap`，不当作立法缺陷。
+
+第六十六条由 `recourse_does_not_raise_external_cap` 承接：内部追偿不改变对外限额。
+
+### 第四十七条：责任期间与第五十二条的免责结构
+
+`Packing` 二分集装箱与非集装箱，`liabilityPeriod` 给出起止端点：集装箱「接收 → 交付」
+（`container_period_from_receipt_to_delivery`），非集装箱「装船 → 卸船」
+（`noncontainer_period_from_loading_to_discharge`）。`inLiabilityPeriod` 判定期内（两端皆含）。
+离散反例 `period_depends_on_packing`：接收 0、装船 10、交付 20、卸船 30，取装船前时点 5，
+集装箱装运在期间内、非集装箱装运在期间外。第二款由 `periodWithAgreement` 表示，协议
+可扩张非集装箱期间至「接收 → 交付」（`agreement_expands_noncontainer`）。
+
+第五十二条第一款十二项由 `ExemptCause` 枚举、`exemptCauses` 列表给出，`exemption_list_has_twelve`
+证明恰为十二项。第二款：`exemptIn` 在国际运输全适用、国内运输剔除第一项与第二项
+（`nautical_fault_and_fire_exempt_abroad_only`），其余十项国内国际皆适用
+（`remaining_ten_causes_exempt_in_both`）。第三款：`burdenOnCarrier` 除火灾外由承运人举证
+（`carrier_bears_burden_except_fire`、`fire_burden_not_on_carrier`）。
+
+**免责列举是否封闭**：`twelfthCatchall` 把第十二项建成「非由于……过错造成」的一般无过错
+条款（`twelfth_catchall_requires_no_fault`），文中没有「法律、行政法规规定的其他原因」式
+的授权兜底——列举在项数上封闭（十二项），在实质要件上由「无过错」标准半开放。
+第一项（航海过失）只列受雇人过错，没有承运人本人过错的但书；第二项（火灾）有但书。
+`only_fire_has_carrier_fault_exception` 证出这一不对称，`fire_exemption_lost_on_carrier_fault`
+给出火灾被承运人本人过错击破的后果。
+
+第四十八条至第五十一条由 `dueDiligenceRequired`（国内航程中义务）、`deviationExcused`
+（合理绕航）、`delayEstablished`（国际明确期限 / 国内合理期限）、`deemedLost`（复用
+`periodElapsed` 的六十日拟制灭失）承接。第五十三条活动物双重证明（`live_animal_exemption_requires_both_proofs`）、
+第五十四条舱面三通道与提单载明（`deck_carriage_lawful_iff`、`deck_exemption_requires_lawful_deck_carriage`、
+`deck_agreement_without_bill_not_against_good_faith`）、第五十五条混合原因（`mixed_cause_limited_to_liable_share`）、
+第五十六条实际价值与减省费用（`actual_value_two_valued`、`indemnity_never_exceeds_actual_value`）
+同在模块内。
+
+第五十九条至第六十六条由 `chapterDefenceApplies`（合同 / 侵权、合同方 / 非合同方一律适用）、
+`servantDefence`（受雇范围内）、`limitAvailable` / `compensationWithLimit`（第六十条剥夺限额并
+`liability_limit_stripping_changes_outcome` 给出严格反例）、`segmentExemptionEnforceable`
+（区段免责须提单载明）、`chapterDutyApplies`（适用实际承运人）、`specialAgreementBindsActualCarrier`
+（书面同意）、`jointLiability`（连带）承接。第六十七至七十二条为托运人责任：
+`shipperDeliveryDuty`、`shipperMisstatementLiable`、`dangerNoticeComplete`、`dangerDisposalRight`、
+`consentedCargoStillDisposable`、`gaSharingSurvivesDangerDisposal`、`freightOwedByConsignee`、
+`shipperLiableForCarrierLoss`。
+
+### 法源与模型登记
+
+| 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
+|---|---|---|---|---|
+| `MaritimeCargoCarriage.lean` | `maritime_law` | 2025-10-28 | 第 43 至 72 条（30 条） | 70 |
+
+主法源为第五十七条（`statuteText`），其余 29 条以 `supporting` 登记（`statuteText43` 至
+`statuteText72`，逐字取自 `corpus/maritime_law.md`）。`moduleJudgments` 登记 59 项实质
+判断，`statuteModel` 的模型值就是该元组，法源与判断闭合于同一依赖闭包。
+
+### 不建模的部分
+
+第四十八条至第五十条中被表述为行为标准的内容（「谨慎处理」「妥善」「合理」）不进入量化
+模型，属外部事实；赔偿责任限制与船舶优先权、留置权、提单转让、电子运输记录、货物交付
+程序与多式联运区段责任不属本模块覆盖范围（分别属 `MaritimeLiabilityLimitation`、
+`MaritimeShipSecurity`、`MaritimeCargoDocuments` 等模块）。第六十五条的分配规则缺失
+按解释空白登记，待司法解释或实施细则填补。
+
+---
+
+## 《海商法》海上货物运输合同：运输单证、货物交付、合同解除与多式联运
+
+本批落地 `MaritimeCargoDocuments.lean`，覆盖第四章第四节至第八节（第七十三至一百零四条，
+共 32 条，含电子运输记录一节）；模块 136 条定理，复用 `MaritimeCore.periodElapsed`
+（交付通知期间与留置物拍卖期间）与 `MaritimeCargoCarriage.cargoLimit`
+（区段不能确定时的本章双轨限额），不重建期间与限额代数。
+
+### 运输单证（第七十三至八十一条）
+
+**第七十三条**签发义务：`billIssueDuty` 要求「承运人已接收或者装船 ∧ 托运人要求」；
+`bill_issue_requires_request_and_receipt_or_loading`。签发人三分 `BillSigner`
+（承运人、承运人授权的人、载货船舶船长），`signerBindsCarrier` 对三类均取真
+（`all_bill_signers_bind_carrier`），`master_signature_equals_carrier_signature`
+把船长签发与承运人签发视为同一效力。
+
+**第七十四条**记载事项：`BillItem` 列举十一项，`billItems.length = 11`
+（`bill_items_are_eleven`）。第八项只对多式联运提单增列：`requiredBillItemCount true = 11`、
+`requiredBillItemCount false = 10`（`multimodal_bill_has_eleven_required_items`、
+`general_bill_has_ten_required_items`）。第二款把缺项与提单性质脱钩：`billNatureOk` 只看
+是否满足第四十四条第七项定义，`bill_valid_even_when_items_missing` 证出缺项仍有效、
+`bill_invalid_when_definition_not_met` 证出定义不满足时记载完整也无效。**结论：列举在项数
+上封闭为十一项（一般提单十项），在效力上开放——缺项不影响提单性质。**
+
+**第七十五条**收货待运提单：`annotatedStage` 把加注船名与装船日期的收货待运提单
+视为已装船提单（`annotated_received_bill_is_shipped_bill`、`unannotated_received_bill_stays_received`）。
+
+**第七十六至七十八条**批注与证据：`reservationGrounds` 四项根据
+（`reservation_grounds_are_four`）；`contraryEvidenceAdmitted` 为
+`合法批注 ∨ 非善意第三人`，证出无批注时对善意第三人的反证被挡住
+（`bare_bill_blocks_contrary_evidence_against_good_faith_third_party`）、有合法批注才可反证
+（`reservation_admits_contrary_evidence_against_good_faith_third_party`）。第七十七条
+`apparentConditionDeemedGood`：未批注表面状况视为良好（`no_apparent_annotation_deems_goods_good`）；
+第七十八条 `billIsPrimaFacie`：无批注的提单是初步证据（`unreserved_bill_is_prima_facie`）。
+
+**第七十九条**提单与合同的关系：`relationSource`——已签发提单时承运人与收货人、提单持有人
+之间的权利义务按提单确定（`bill_governs_relations_when_issued`），未签发时适用本章
+（`chapter_governs_relations_when_no_bill`）。第二款 `loadingChargeOwedByConsignee` 仅在提单
+明确载明时取真（`consignee_loading_charge_not_owed_without_bill_statement`）。
+
+**第八十、八十一条**转让：`transferMode` 三分——记名提单不得转让、指示提单背书转让、
+不记名提单无需背书（`straight_bill_not_transferable`、`order_bill_transfer_by_endorsement`、
+`bearer_bill_transfer_without_endorsement`）；`billTransferable` 与
+`otherTransportDocumentTransferable = false`（第八十一条单证不得转让）。
+
+### 电子运输记录（第八十二至八十六条）
+
+第八十二条 `electronicRecordValid` 证明电子形式本身不影响效力
+（`electronic_form_alone_does_not_negate_validity`，效力只取决于法定条件）。第八十三条
+`eRecordUseAllowed` 要求双方协商一致（`e_record_use_requires_consensus`）。第八十四条
+`eRecordRequirements` 四项（`e_record_has_four_requirements`），`eRecordMeetsRequirements`
+为合取（`e_record_requirements_are_conjunctive`）。第八十五条
+`negotiableExtraRequirements`：可转让电子运输记录还须有可转让性信息、转让程序与可靠控制
+（`negotiable_record_needs_three_extras`）。第八十六条 `conversionAllowed` 要求承运人、
+托运人、单证持有人三方一致并注明说明信息、内容一致
+（`conversion_requires_consensus_annotation_and_consistency`），`conversionPreservesRights`
+与 `originalInvalidAfterConversion` 承接权利不变与原件失效。
+
+### 货物交付（第八十七至九十五条）
+
+**第八十七条** `deliveryChannels` 五种情形（`delivery_channels_are_five`）；
+`deliveryChannelFor` 把记名、指示、不记名提单分别接到记名收货人、被背书受让人、持有人，
+指示提单经空白背书的也归入持有人（四组 `*_delivered_to_*` 定理）。
+
+**第八十八条**通知期间：复用 `periodElapsed`。`inNoticeWindow delivery span day` 以交付日
+之后第 1 日至第 span 日为窗口；`noticeWindowElapsed delivery span day` 即
+`periodElapsed (delivery+1) span day`；`notice_in_window_iff` 证出「在窗口内 ⇔ 已过交付日 ∧
+未届满」。`noticeSpan` 给出非集装箱 7 日、集装箱 15 日，`container_notice_window_covers_noncontainer`
+证出十五日窗口覆盖七日窗口；边界由 `notice_first_day_is_after_delivery`（第 1 日在内）、
+`notice_seventh_day_is_in_time`、`notice_eighth_day_is_late`、`container_notice_fifteenth_day_in_time`、
+`container_notice_sixteenth_day_is_late`、`delivery_day_itself_is_not_in_notice_window` 定点验证。
+第一款 `deliveryPrimaFacie`：未书面通知视为已按运输单证记载交付且状况良好的初步证据；
+第三款 `writtenNoticeRequired`：联合检查或者检验的免通知（`joint_inspection_excuses_written_notice`）。
+
+**第八十九条**迟延交付经济损失：`delayLossNoticeInTime` 复用同一窗口（60 日，
+`delay_notice_sixtieth_day_is_in_time`、`delay_notice_sixtyfirst_day_is_late`）；
+`delayLiability` 把六十日内通知设为责任前提。
+
+**第九十、九十一条**检验：`inspectionCostBearer` 由要求方先付
+（`inspection_fee_paid_by_requester`），`inspectionRecourse` 允许向责任方追偿；
+`facilitationDuty` 为双方便利义务。
+
+**第九十二条**通知等效：`noticeEffective` 把向承运人或实际承运人任一方的通知都取真
+（`notice_to_actual_carrier_equals_notice_to_carrier`、`either_carrier_notice_is_effective`）。
+
+**第九十三条**无人提货：`unclaimedCostBearer` 在「无人提取」与「收货人已行使权利但迟延、
+拒绝提取」之间选择托运人或者收货人（两条对应定理）。
+
+**第九十四条**留置：`lienAllowed` 要求未付清且无适当担保；`freightLienAllowed` 加入
+「单证载明运费预付即不得就运费留置，收货人为托运人时例外」
+（`prepaid_freight_blocks_lien_when_consignee_not_shipper`、
+`prepaid_freight_lien_exception_when_consignee_is_shipper`），且预付声明不排除其他费用留置。
+
+**第九十五条**拍卖与价款分配：`lienAuctionEligible` = 到达次日满 60 日无人提取 ∨
+易腐烂变质 ∨ 费用可能超过价值，四条边界/提前拍卖定理给出具体判定；
+`proceedsToCreditors`、`proceedsToShipper`、`shortfallFromShipper` 三个分配量，
+`proceeds_split_conserves_auction_total` 证出清偿额加退还额为全部拍卖所得；
+`shipper_receives_nothing_when_proceeds_insufficient`、
+`shipper_receives_residual_after_creditors`、`carrier_shortfall_equal_claims_minus_proceeds`
+分别对应不足、有余、追偿三种结论；`unclaimedSurplusToState` 以 12 个月近似一年，满一年
+无人领取归国家所有。
+
+### 合同的变更和解除（第九十六至九十九条）
+
+**第九十六条**：`shipperInstructions` 四类请求（`shipper_has_four_instruction_rights`）；
+`instructionAllowed` 要求责任期间内且已赔偿承运人损失；`carrierRefusalGrounds` 三项
+（`carrier_has_three_refusal_grounds`）；`carrierMayRefuse` 要求把「预计损失」与「托运人未提供
+担保」合取（`anticipated_loss_without_missing_security_is_not_refusal`），托运人未出示单证也
+构成拒绝事由（`missing_transport_document_permits_refusal`）；`refusalNoticeRequired` 对应立即通知。
+
+**第九十七条**托运人开航前解除：`shipperRescissionCharge` = 运费的一半 +（已装船时的）
+装卸等费用；`rescissionCharge` 让合同另有约定优先。整数模型下 `shipperHalfFreight` 以整数
+除法取整，`odd_freight_half_leaves_one_unit_unspecified` 暴露**解释空白**：运费以分为奇数
+单位时条文未规定半步如何舍入。
+
+**第九十八条**不可归责事由的相互解除：`mutualRescissionRight`、`freightRefunded`（全额退
+还已付运费）、`mutualRescissionNoCompensation`（互不承担赔偿责任）、`documentReturnDuty`
+（已签发运输单证退还承运人）。
+
+**第九十九条**替代卸货：`dischargeFulfilsContract` 把约定目的港卸货与不可归责事由下在
+目的港邻近安全港口卸载都视为已履行合同（`nearby_safe_port_discharge_deemed_performance`）。
+
+### 多式联运（第一百至一百零四条）
+
+**第一百条** `multimodalContract` 要求「包含海上运输 + 另一种运输方式」
+（`multimodal_contract_requires_sea_and_another_mode`、`sea_plus_road_is_multimodal`、
+`sea_alone_is_not_multimodal`、`land_only_is_not_multimodal`）；`multimodalOperator` 要求以本人
+名义订立。**第一百零一条** `multimodalPeriod`（接收至交付）与 `MaritimeCargoCarriage`
+的集装箱责任期间同端点（`multimodal_period_equals_container_window`），并覆盖非集装箱
+「装船至卸船」时段（`multimodal_period_covers_noncontainer_window`）。**第一百零二条**
+`operatorWholeRouteLiability` 对外全程负责，内部约定只约束区段承运人
+（`internal_segment_agreement_does_not_alter_operator_liability`、
+`internal_allocation_is_distinct_from_external_liability`）。
+
+**第一百零三、一百零四条：区段限额拼装。** `Segment` 枚举海、路、铁、空四区段；
+`SegmentLaw` 承载各区段法的 `cap` 与 `timeBar`（数值属外部事实）；`operativeCap` 在区段
+确定时取区段法限额、区段不能确定时取本章 `cargoLimit` 双轨限额；`operativeTimeBar` 同理；
+`multimodalRecovery = min 损失额 适用限额`。定理分三层：
+
+1. 选择：`known_segment_uses_segment_law_cap`、`unknown_segment_uses_chapter_cap`、
+   `unknown_segment_uses_chapter_dual_track_limit`（回到 `max (66667 × 件数) (200 × 毛重)`）、
+   `known_segment_uses_segment_law_time_bar`、`unknown_segment_uses_chapter_time_bar`。
+2. 分配：`segment_cap_binds_when_below_loss`、`full_recovery_when_loss_within_segment_cap`、
+   `recovery_never_exceeds_loss`、`recovery_never_exceeds_applicable_cap`、
+   `unknown_segment_recovery_uses_chapter_limit`。
+3. **同一货物、不同区段、不同限额**：`same_loss_different_segment_recovery` 用示例区段法
+   （海运限额 2、公路限额 5）对同一损失 4 得出赔偿 2 与 4；`unknown_segment_cap_may_fall_below_segment_cap`
+   与 `unknown_segment_cap_may_exceed_segment_cap` 证出区段不能确定时的本章限额既可能低于
+   大额区段限额，也可能高于小额区段限额——兜底规则与区段限额之间不存在单调关系。
+
+**另一处解释空白**：`consignee_refusal_shortfall_allocations_overlap`
+（第九十三条第二款与第九十五条第二款）证出收货人已行使权利但迟延、拒绝提货且拍卖所得
+不足时，第九十三条把费用和风险归收货人、第九十五条把不足额追偿指向托运人，条文未规定
+何者优先。登记为 `interpretiveGap`，不作立法缺陷。
+
+### 法源与模型登记
+
+| 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
+|---|---|---|---|---:|
+| `MaritimeCargoDocuments.lean` | `maritime_law` | 2025-10-28 | 第 73 至 104 条（32 条） | 136 |
+
+主法源为第一百零三条（`statuteText`），其余 31 条以 `supporting` 登记
+（`statuteText73` 至 `statuteText102`、`statuteText104`，逐字取自 `corpus/maritime_law.md`）。
+`moduleJudgments` 登记 71 项实质判断，`statuteModel` 的
+模型值就是该元组，法源与判断闭合于同一依赖闭包。
+
+### 不建模的部分
+
+「合理」「及时」「客观条件」「易腐烂变质」等行为标准与事实认定不进入模型，属外部事实；
+各运输区段的限额与时效数值由 `SegmentLaw` 参数给出，非本模块主张的数值；`exampleLaw` 与
+`largeLaw` 仅为展示结构差异的示例，不是法律数值。
+
+---
+
+## 《海商法》第三章船员：船长的职权、离船次序与代理规则
+
+第三章「船员」（第三十三至四十二条，10 条）落地 `MaritimeCrew.lean`（25 条定理），覆盖第三十三条至第四十二条全部条文；第一节一般规定（33 至 36）与第二节船长（37 至 42）。
+
+### 船员的范围（第三十三条）
+
+第三十三条「船员，是指包括船长在内的船上一切任职人员」以 `Crew` 结构承载在船、在船任职、船长职务标识三项事实。`isCrew` 的判据是「在船且在船任职」（`is_crew_iff`）；`crew_includes_master_and_excludes_non_serving` 同时证明船长计入船员、在船但非任职人员（如旅客）不计入船员。是否属于「任职人员」属外部事实。
+
+### 证书要求与 delegation（第三十四、三十五条）
+
+| 条文 | 主体与条件 | 要求 |
+|---|---|---|
+| 34 第一款 | 中国籍船员 | 依照有关船员管理的法律、行政法规取得船员适任证书和健康证明 |
+| 34 第二款 | 外国籍船员在中国籍船舶工作 | 按照有关船员管理的法律、行政法规的规定执行 |
+| 35 | 从事国际航行船舶的中国籍船员 | 依法持有海事管理机构颁发的海员证和有关证书 |
+
+`certificateRequired` 对中国籍船员的适任证书、健康证明两类均要求（`chinese_crew_certificate_requirement`）；该款不直接覆盖外国籍船员（`foreign_crew_certificate_outside_paragraph_one`，不等于外国籍船员没有证书要求，第二款另行转致）。`foreignCrewOnChineseShip` 识别「外国籍 × 中国籍船舶」（`foreign_crew_on_chinese_ship_covered`）；`seafarerBookRequired` 要求「中国籍 × 国际航行」两项（`chinese_international_voyage_seafarer_book`）。
+
+**delegation 占位**：具体证书种类、取得条件、签发与查验规则由「有关船员管理的法律、行政法规」规定；`certificateStandardsDelegated` 只登记这一授权接口（`certificate_standards_delegated`），未在下位法层面展开。
+
+### 劳动合同与转致（第三十六条）
+
+`crewEmploymentContractRequired` 记录船员用人单位应当依照有关法律、行政法规和我国缔结或者参加的有关船员劳动与社会保障国际条约的规定与船员订立劳动合同；`crewGapDelegated` 记录船员任用与劳动社会保障权利义务本法没有规定的适用有关法律、行政法规。两者以 `labor_contract_and_delegation` 证成。
+
+### 船长职权（第三十七至三十九条）
+
+- **管理与指挥、命令与保护（第 37 条）**：`orderBinds` 以「在职权范围内」为必要前提，对船员、旅客和其他在船人员产生执行义务（`order_within_scope_binds_onboard`）；职权范围外不在本款「应当执行」的射程内（`order_outside_scope_not_binding`）。`ProtectedObject` 枚举船舶、在船人员、文件、邮件、货物、其他财产、生态环境七类受保护对象，`masterProtectionDuty` 对七类均为真（`master_protects_all_objects`）。
+- **禁闭与案情报告书（第 38 条）**：`masterMayConfine` 以「涉嫌在船上进行违法犯罪活动」为条件（`master_confine_power`）；采取后应当制作案情报告书，由船长和两名以上在船人员签字，`twoSignersSufficient` 以 `n ≥ 2` 给出人数门槛（`two_signers_sufficient`，与第 39 条两名证人共用）。
+- **出生、死亡与遗嘱（第 39 条）**：`vitalEventLoggingRequired` 覆盖出生、死亡两类事件；`deathCertificateInventoryRequired` 只对死亡证明书要求遗物清单（`vital_records_and_inventory`）；`willAttestationRequired` 记录遗嘱证明义务（`will_attested`）。条文另要求两名证人参加制作证明书，与第 38 条共用人数门槛。
+
+### 施救与弃船次序（第四十条）
+
+第四十条第一款的施救义务与弃船权限分别以外部事实为条件：`masterOrganizesRescue` 对应「危及在船人员和财产安全」（`rescue_duty_when_endangered`）；`masterMayAbandon` 对应「沉没、毁灭不可避免」（`abandon_only_when_inevitable`）。
+
+弃船离船次序（第 40 条第二款）用 `EvacueeClass`（旅客、船员、船长）与 `abandonRank`（0、1、2）建模，`leavesBefore` 以秩小者先离船：
+
+- **类别层面是全序**：`evacuation_strict_stages` 证明旅客先于船员、船员先于船长、旅客先于船长；`evacuation_order_total` 证明任意两类或者同类、或者一方先于另一方。
+- **个体层面是偏序（同类并列）**：`master_last_and_same_class_tie` 证明船长不先于任何类别（船长最后离船），且同一类别内不产生「先于」关系（旅客之间、船员之间无先后，可并列离船）。
+
+因此不是给每个人排定的全序，而是「三类顺位严格全序 × 类内无次序」的分层结构。船长最后离船是绝对规则，不因职务代理或者引航员在船而改变。离船前的抢救与防污措施以 `PreDepartureItem` 枚举八类明文对象（航海日志、轮机日志、油类记录簿、无线电记录簿、本航次使用过的海图和文件、贵重物品、邮件和现金、关闭油舱阀门等设备），`preDepartureMeasureDue` 对八类均为真（`pre_departure_measures_due`）；条文「等设备」属例示，枚举外对象不作判断。
+
+### 引航员与船长责任（第四十一条）
+
+`masterCommandResponsibilityDischargedByPilot` 对引航员在船与否一律为假：引航员引领船舶不解除船长管理、指挥船舶的责任（`pilot_does_not_discharge_command`）。该条只规定责任不解除，不推导引航员本身责任的有无。
+
+### 代理规则的边界与解释空白（第四十二条）
+
+第四十二条只规定船长在航行中死亡或者因故不能执行职务时，由**驾驶员中职务最高的人代理船长职务**（法定职务代理）；`mayActAsMaster` 要求船长缺位、驾驶员身份、职务最高三项同时成立（`highest_deck_officer_may_act`），并在下一个港口开航前由船舶所有人、船舶经营人或者船舶管理人指派新船长接任（`newMasterRequiredBeforeNextDeparture`、`new_master_before_next_departure`）。
+
+**边界**：第三章**未**规定船长对外代表船东订立商业合同的一般权限、委托代理、表见代理或者越权代理的效力。船长代表船东订立救助合同的特别权限见第一百八十四条，属 `MaritimeSalvage.lean`，不在本模块法源登记之内；本章不创设一般商业代理权，也未规定越权代理的效力，本模块将这两项登记为解释空白，不把第四十二条的职务代理解释为对外代理权的一般规定。
+
+### 建模边界
+
+「涉嫌进行违法犯罪活动」「必要措施」「职权范围」「有关方面」「家属」「沉没、毁灭不可避免」「危及在船人员和财产安全」等属事实认定或须由其他规范界定，以 Bool 参数或枚举承载，不展开认定程序。「其他在船人员」在第三十七条第二款、第四十条第一款与船员、旅客并列，以 `OnboardRole.otherOnboard` 承载，不判断其是否属于第三十三条的「任职人员」。船长职权中涉及货物运输、海难救助、碰撞、共同海损等章的特别规则不在本模块重复。证书标准、船员劳动与社会保障等授权下位法事项仅设接口。
+
+### 法源与模型登记
+
+| 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
+|---|---|---|---|---|
+| `MaritimeCrew.lean` | `maritime_law` | 2025-10-28 | 第 33 至 42 条 | 25 |
+
+主法源取第三十三条（船员定义）；其余九条以 `relatedProvision` 登记于 `statuteModel.supporting`；`moduleJudgments` 登记 24 项实质判断（全部 24 个实质 `@[legal_model]` 定义均在元组中），模型值即该元组，故法源与判断闭合于同一依赖闭包。`statuteText` 及 `statuteText34` 至 `statuteText42` 共 10 段引文逐字取自 `corpus/maritime_law.md`。`Crew`、`CrewNationality`、`CertificateKind`、`OnboardRole`、`ProtectedObject`、`EvacueeClass`、`PreDepartureItem` 等类型以 `legal_auxiliary` 标注。
+
+---
+
+## 《海商法》第十章共同海损：构成要件、三套金额公式与分摊守恒
+
+第十章（第二百零二至二百一十二条，11 条）落地 `MaritimeGeneralAverage.lean`（50 条定理），覆盖全部 11 条。
+
+### 共同海损的构成与排除（第二百零二条）
+
+构成要件由 `GeneralAverageAct` 的六个布尔要件承载：同一海上航程（`sameVoyage`）、共同危险（`commonDanger`）、为了共同安全（`commonSafetyPurpose`）、有意（`intentional`）、合理（`reasonable`）、直接造成（`directLoss`），`qualifiesAsGeneralAverage` 取六项合取。`general_average_requires_all_elements` 证明六项齐备时构成共同海损；`general_average_without_common_danger`、`general_average_without_direct_loss` 证明缺共同危险或者非直接损失时即不构成。
+
+排除条款由 `excludedFromGeneralAverage` 取三项析取：迟延造成的损失（含船期损失、行市损失及其他间接损失）与污染物造成的损失、费用。`delay_loss_excluded`、`indirect_loss_excluded`、`pollution_loss_excluded` 分别证成各项排除。`allowable` 把构成要件与排除合取为可否列入的判据：`allowable_all_elements` 给出可以列入的情形，`excluded_loss_not_allowable` 证明迟延损失即使其他要件齐备也不得列入。
+
+### 避难港费用与代替费用（第二百零三条、第二百零四条）
+
+第二百零三条由 `portOfRefugeExpensesAllowable` 把「船舶损坏 + 为了安全完成本航程 + 必要修理」三要件合取，`port_of_refuge_expenses_allowable` 证明三要件齐备时列入，`port_of_refuge_requires_safe_completion`、`port_of_refuge_requires_repair` 证明缺少后两项之一即不列入；`portOfRefugeItems` 枚举港口费、船员工资给养、船舶所消耗的燃料物料、卸载储存重装搬移的损失费用四项（`port_of_refuge_items_count`）。
+
+第二百零四条的代替费用上限由 `substitutedExpense additional original = min additional original` 建模：`substituted_expense_le_original` 证明列入共同海损的代替费用恒不超过被代替的共同海损特殊费用，`substituted_expense_le_additional` 证明也不超过实际额外费用；额外费用不超过被代替费用时按实际额列入（`substituted_expense_within_original_keeps_additional`），超过时截到被代替费用（`substituted_expense_exceeds_original_capped`）。`substitutionAllowed` 还要求被代替费用本身可以列为共同海损（`substitution_requires_allowable_original`）。
+
+### 举证责任与过失（第二百零五条、第二百零六条）
+
+第二百零五条由 `burdenOfProofOnClaimant` 记录提出分摊请求的一方承担举证责任（`claimant_bears_burden`），`allowableOnlyIfProven` 记录未经证明不得列入（`unproven_claim_not_allowable`）。第二百零六条：`gaContributionRightPreserved` 恒真，表示事故可能由一方过错造成不影响其要求分摊共同海损的权利（`contribution_right_survives_fault`）；`faultDefencesAvailable` 记录非过错方或者过错方可就此项过错提出赔偿请求或者进行抗辩（`fault_defence_available`）。
+
+### 三套共同海损牺牲金额公式（第二百零七条）
+
+- 船舶：`shipSacrificeByRepair repairCost newForOldDeduction = repairCost - newForOldDeduction`（实际支付的合理修理费减合理以新换旧的扣减额，`ship_sacrifice_repair_le_cost` 证明不超过修理费）；`shipSacrificeUnrepaired reasonableDepreciation estimatedRepair = min reasonableDepreciation estimatedRepair`（未修理的按合理贬值且不超过估计修理费，`ship_sacrifice_unrepaired_le_estimated_repair`）；`shipSacrificeTotalLoss soundValue nonGARepair damagedValue = soundValue - nonGARepair - damagedValue`（实际全损或者修理费超过修复后价值的余额法，`ship_sacrifice_total_loss_le_sound_value`）。
+- 货物：`cargoSacrificeLost shippedValue insurance freight = shippedValue + insurance + freight - freight`，`cargo_sacrifice_lost_formula` 化简为装船时价值加保险费；`cargoSacrificeDamagedSold shippedValue insurance freight netProceeds = shippedValue + insurance + freight - netProceeds`（损坏并于协议前售出的差额法，`cargo_sacrifice_damaged_sold_le_gross` 证明不超过毛值）。
+- 运费：`freightSacrifice freightLost operatingExpensesSaved = freightLost - operatingExpensesSaved`（`freight_sacrifice_le_freight_lost` 证明不超过运费损失；营运费用覆盖损失时为零，`freight_sacrifice_zero_when_expenses_cover`）。
+
+### 三套共同海损分摊价值公式与分摊守恒（第二百零八条）
+
+- 船舶：`shipContributoryBySound soundValue nonGALoss = soundValue - nonGALoss`（航程终止时完好价值减不属于共同海损的损失）；或 `shipContributoryByActual actualValue gaSacrifice = actualValue + gaSacrifice`（航程终止时实际价值加共同海损牺牲）。`ship_contributory_sound_le_sound`、`ship_contributory_actual_at_least_actual` 给出各自界。
+- 货物：`cargoContributoryByShipped shippedValue insurance freight nonGALoss freightAtCarrierRisk = shippedValue + insurance + freight - nonGALoss - freightAtCarrierRisk`（装船时价值加保险费加运费，减不属于共同海损的损失和承运人承担风险的运费，`cargo_contributory_shipped_le_gross`）；或 `cargoContributoryBySale netProceeds gaSacrifice = netProceeds + gaSacrifice`（抵达目的港前售出的按出售净得加共同海损牺牲）。`passengerLuggageContributory = false`，`passenger_luggage_not_contributory` 证明旅客行李与私人物品不分摊。
+- 运费：`freightContributory freightAtRiskAtEnd operatingExpensesAfterGA gaSacrifice = freightAtRiskAtEnd - operatingExpensesAfterGA + gaSacrifice`。
+
+**分摊比例与守恒**：分摊比例 = 该方分摊价值 ÷ 分摊价值总额，分母为 `totalContributoryValue contributories = totalWeight contributories`（各分摊价值之和）。`contributionNumerators` 复用内核的 `proRataNumerator`，`contribution_numerators_sum` 证明各分摊方分子之和恒等于「牺牲总额 × 分摊价值总额」。`contributionAmount sacrificeTotal basis denominator = sacrificeTotal * basis / denominator`；`contribution_sum_eq_sacrifice_of_divides` 证明分摊价值总额整除牺牲总额时（`sacrificeTotal = totalWeight * k` 且分母为正），各分摊方分摊额之和恰等于共同海损牺牲总额。分母不等于零且整除时无取整尾差。
+
+### 未申报、谎报与低报（第二百零九条）
+
+`undeclaredCargoParticipates = true`：未申报或者谎报的货物应当参加共同海损分摊（`undeclared_cargo_participates`）；`undeclaredCargoSacrificeAllowable = false`：其遭受的特殊牺牲不得列入（`undeclared_cargo_sacrifice_excluded`）。`underdeclaredContributoryValue` 按实际价值分摊、`underdeclaredSacrificeBasis` 按申报价值计算牺牲，`underdeclared_actual_and_declared_basis` 证明两者成立。
+
+### 利息、担保与理算规则（第二百一十至二百一十二条）
+
+第二百一十条：`interestBearing isSpecialSacrifice isAdvance = isSpecialSacrifice || isAdvance`，`special_sacrifice_bears_interest`、`advance_bears_interest` 证明共同海损特殊牺牲与垫付的共同海损特殊费用均应计息。第二百一十一条：`securityRequired` 记录经利害关系人要求提供担保（`security_required_on_request`）；`depositCustodianIsAdjuster` 记录保证金交由海损理算机构以保管人名义存入银行（`deposit_in_adjuster_name`）；`finalLiabilityAfterSecurity finalShare deposit = finalShare`，`security_does_not_change_final_liability` 证明保证金的提供、使用或者退还均不改变最终分摊责任。第二百一十二条：`adjustmentRuleEffective` 记录合同约定的理算规则优先（`contract_rule_prevails`），`chapterRuleApplies` 记录合同未约定时适用本章（`chapter_rule_without_contract`），合同约定了理算规则的排除本章适用（`contract_rule_excludes_chapter`）。
+
+### 发现的解释空白（均登记为 `interpretiveGap`，不作立法缺陷）
+
+1. **第二百零八条「受益方」与未获救货物的分摊**：条文以「受益方」限定分摊主体，但分摊价值公式未明文扣除已灭失而未获救的货物。`nonSalvedCargoContributes` 以 `true` 表示只有获救受益方分摊、`false` 表示按分摊价值公式参加；`non_salved_cargo_readings_differ` 证明两种读法对同一未获救货物给出相反结论。
+2. **第二百零七条「合理的以新换旧的扣减额」**：只要求「合理」，无计算公式，属外部裁量。
+3. **第二百一十条利息的利率、起算与截止**：条文只说应当计算利息，未定利率、计息期间与起算点。
+4. **第二百零九条未申报、谎报、不正当低报的认定与举证**：认定标准与举证责任在第二百零五条一般规则之外如何衔接，条文未明。
+5. **第二百零三条「其他特殊情况」的外延**：与「意外、牺牲」并列的兜底情形边界未明。
+
+### 法源与模型登记
+
+| 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
+|---|---|---|---|---|
+| `MaritimeGeneralAverage.lean` | `maritime_law` | 2025-10-28 | 第 202 至 212 条 | 50 |
+
+主法源取第二百零二条（共同海损定义与排除），其余十条以 `supporting` 登记；`moduleJudgments` 登记 39 项实质判断，`statuteModel` 的模型值即该元组，故法源与判断闭合于同一依赖闭包。分摊守恒复用 `MaritimeCore.proRataNumerator` 与 `numerator_conserve`。
+
+### 不建模的部分
+
+理算机构的具体理算程序、共同海损担保的具体会计处理、船舶保险与共同海损分摊的关系不展开；第 207 条以新换旧的扣减额、合理贬值、估计修理费等估值与合理判断，第 210 条的利率与计息期间，第 203 条的「其他特殊情况」，第 209 条未申报、谎报、低报的认定与举证，均属外部事实或者解释空白；第 208 条「受益方」与未获救货物的关系以两种读法登记为解释空白。分摊比例的非整除取整口径条文未定，本模块只证整除情形下的分割守恒与分子层面的精确恒等式。
+
+---
+
+## 《海商法》第十三章前半海上保险合同：保险价值四套公式、保险金额上限、告知义务分层与保证条款时间切分
+
+第十三章前半（第二百四十至二百六十二条，23 条）落地 `MaritimeInsuranceContract.lean`（52 条定理），覆盖全部 23 条。本模块覆盖第一节一般规定（第 240 至 245 条）、第二节合同的订立、解除和转让（第 246 至 259 条）、第三节被保险人的义务（第 260 至 262 条）；第十三章第四节保险人的责任自第 263 条起，不在本模块范围内。
+
+### 合同定义、内容与保险标的（第 240 至 242 条）
+
+第 241、242 条的封闭列举以枚举承载：第 241 条八项合同内容由 `ContractContentItem` 枚举，`contractContentList` 恰为八项（`contract_content_list_has_eight`、`every_contract_content_listed`）；第 242 条七类可保标的由 `InsurableSubject` 枚举（船舶、货物、船舶营运收入、货物预期利润、船员工资和其他报酬、对第三人的责任、其他财产和责任费用），`insurable_subject_list_has_seven`、`every_insurable_subject_listed` 证明七类且穷尽。
+
+第 240 条第二款的海上保险事故以 `isMaritimeInsuranceAccident` 承载「约定 + 海上事故或者与海上航行有关的内河、陆上事故」的结构，`maritime_insurance_accident_scope` 给出内河陆上事故属之、未经约定的事故不属之的判定。第 242 条第二款再保险时原被保险人原则上不享有再保险利益，`original_insured_no_reinsurance_benefit_by_default` 证明无另行约定时该利益为假。
+
+### 保险价值：约定优先与四套法定公式（第 243 条）
+
+`compensationValueBasis (agreedValue : Option Nat) (statutoryValue : Nat)` 记录第一款「有书面约定取约定价值、未约定按法定公式」：`compensation_value_basis_agreed_or_statutory` 证明有约定时取约定值、无约定时取法定值。未约定时四套法定公式分别由
+
+- `shipInsurableValue`：船壳、机器、设备的价值，以及船上燃料、物料、索具、给养、淡水的价值和保险费的总和（九项之和）；
+- `cargoInsurableValue`：起运地发票价格或者非贸易商品在起运地的实际价值，以及运费和保险费的总和；
+- `freightInsurableValue`：承运人应收运费总额和保险费的总和；
+- `otherInsurableValue`：保险标的实际价值和保险费的总和；
+
+承载。`ship_and_cargo_values_formula`、`freight_and_other_values_formula` 逐项展开四套公式，四个公式**均含保险费** `insurancePremium`。
+
+### 保险金额上限与超过部分无效（第 244 条）
+
+第二百四十四条规定保险金额不得超过保险价值，超过部分无效。`effectiveInsuredAmount = min 保险金额 保险价值`：`effective_amount_equals_insured_when_within` 证明不超过时就是保险金额，`effective_amount_equals_value_when_excess` 证明超过时截断为保险价值。`voidExcess = 保险金额 − 有效保险金额`：`excess_part_void` 证明超过时超过部分等于保险金额减保险价值且为正，`excess_zero_when_within` 证明未超过时无无效部分。
+
+### 告知义务与分层后果（第 247、248 条）
+
+`disclosureDuty` 取「合同订立前、被保险人知道或者应当知道、情况重要、且保险人并非已知而未询问」四要件；`disclosure_duty_scope` 给出等价式，`insurer_known_unasked_or_after_conclusion_no_duty` 证明保险人已知且未询问的无需告知、合同订立后不属本条义务。
+
+`DisclosureFault` 分故意与非故意两档：
+
+- **故意不告知**：`insurerMayDemandAdditionalPremium .intentional = false`、`premiumRefundableOnRescission .intentional … = false`、`insurerLiableBeforeRescission .intentional … = false`，三者在 `intentional_nondisclosure_consequences` 中合取——不得要求增加保险费、不退还保险费、解除前损失不承担赔偿责任。
+- **非故意不告知**：保险人可解除合同或者要求相应增加保险费（`negligent_nondisclosure_additional_premium`）；退费规则由 `premium_refund_rules_after_rescission` 固定——保险责任开始前解除退全部保费，开始后解除退未到期保费，但航次保险合同可以不退；`negligent_nondisclosure_liability` 证明解除前损失原则赔偿、未告知情况对事故发生有影响的除外。
+- 解除权自知道或者应当知道解除事由之日起超过三十日不行使而消灭：`rescission_right_extinguished_after_thirty_days` 证明第三十日仍存、第三十一日消灭。
+
+### 格式条款的提示说明义务（第 249 条）
+
+`clausePromptDutyTriggered` 以「免除或者减轻保险人责任」与「与被保险人有重大利害关系」的合取为触发；`standard_clause_prompt_duty_trigger` 给出触发判定。`standardClauseBecomesPart` 承载第二款的后果：`standard_clause_effect_cases` 证明未提示且被保险人不知情时条款不成为合同内容，已提示时成为合同内容，虽未提示但被保险人知道或者应当知道的仍成为合同内容。
+
+### 订约时已知标的损失或者不可能损失（第 250 条）
+
+`insurerLiableWhenSubjectAlreadyLost` 以「被保险人知道或者应当知道且标的已损失」的否命题为保险人赔偿责任；`insurerMayKeepPremiumOnKnownLoss` 记录保险人仍有权收取保险费；`insurerKnewSubjectImpossibleToLose` 记录保险人已知或者应知标的已不可能损失，此时被保险人有权收回已付保险费。`known_loss_at_conclusion_and_impossible_loss` 将三者合取。
+
+### 重复保险（第 251 条）
+
+重复保险的构成与比例分摊沿用与《保险法》第五十六条相同的 `Cover`、`isDoubleInsurance`、`statutoryShares`、`statutoryDenominator`、`shares_conserve_payable` 等判据；这些判据层内联于本海商法模块（现行 main 的保险法模块已改用 `Portfolio`/`Qualifies` 新接口），不依赖其它法律模块。海商法第 251 条特有口径由 `highestInsurableValue` 承载：
+
+- 第 251 条第三款「保险价值以各保险合同中最高的保险价值为准」：`highest_insurable_value_dominates` 证明任一合同保险价值不超过最高者；`maritimeDoubleCompensationValue` 与 `maritime_double_uses_highest_contract_value`（合同价值 300、500、400 中取 500）固定该口径。
+- `maritimeDoubleInsurance covers values = isDoubleInsurance covers (highestInsurableValue values)`：`maritime_double_requires_sum_exceeds_highest_value` 证明以最高保险价值为准时保险金额总和仍须超过该价值。
+- 第 251 条第一款赔偿总额以受损价值为限：`maritime_double_aggregate_capped`；第二款按保险金额比例分摊：`maritime_double_shares_conserve`（分摊分子之和 = 应付额 × 保险金额总和）；超付保险人的追偿：`excessPaidOverShare`、`excess_paid_insurer_recovers_from_others`。
+
+### 解除、转让与预约保险（第 252 至 259 条）
+
+- 第 252 条：保险责任开始前被保险人可以解除合同，退还保险费并支付手续费（`insured_may_rescind_before_coverage`）。
+- 第 253 条：责任开始后无法定或者约定情形的不得解除（`after_coverage_rescission_rules`）；第二款保费切分以 `premiumForPeriod` 承载，`rescission_premium_conserves` 证明「开始日至解除日保费 + 解除日至届满日保费 = 全程保费」的守恒。
+- 第 254 条：海上货物运输和船舶航次保险责任开始后被保险人不得要求解除（`cargo_voyage_insurance_no_rescission_after_start`）。
+- 第 255 条：货运保险单转让的效力与未付保费时被保险人与受让人的连带责任（`cargo_insurance_transfer_effects`）。
+- 第 256 条：船舶保险合同转让须保险人同意；未经同意的，自转让时解除，航次中至航次终了时解除（`ship_insurance_transfer_consent_and_timing`）；解除后未到期保费退还（`ship_transfer_rescission_premium_refund`）。
+- 第 257 条：预约保险合同采用书面形式（`open_cover_written_form_required`）。
+- 第 258 条：应被保险人要求分别签发保险单证，与预约保险合同不一致时以分别签发的保险单证为准（`separate_policy_controls_on_inconsistency`）。
+- 第 259 条：故意未申报或者错误申报的该次运输不承担赔偿责任但仍有权收取保险费（`open_cover_intentional_nondisclosure`）；非故意未申报或者错误申报的可以补报或者更正，保险人有权依据第 243 条第二款保险价值计算赔偿（`open_cover_negligent_correction_and_default_rule`）；本条在没有约定或者没有不同约定时适用。
+
+### 保险费支付与保证条款（第 260、261 条）
+
+第 260 条：`immediatePremiumPayment` 记录合同订立后立即支付保险费的原则，`mayRefusePolicyBeforePremium` 记录支付前保险人可以拒绝签发保险单证（`premium_payment_and_policy_issuance_rules`）。
+
+第 261 条以 `WarrantyStage` 三分时间轴、`insurerLiableForWarrantyBreach` 承载责任：
+
+1. **违反保证条款前**发生的损失，保险人应当承担赔偿责任；
+2. **违反保证条款之时至解除合同通知到达前**发生的损失，保险人不承担保险责任，但被保险人证明「违反保证对事故发生没有影响」或者「事故发生在已纠正违反行为之后」的除外；
+3. **解除合同通知到达后**，合同已解除，不再承担保险责任。
+
+`warranty_breach_time_split` 将五个判定情形合取证明。解除须书面通知、自通知到达被保险人时解除（`warranty_rescission_requires_written_notice_delivery`）；违反保证时保险人可选择解除合同或者要求修改承保条件、增加保险费（`warranty_breach_remedies`）。
+
+### 通知与防止或者减少损失（第 262 条）
+
+`immediateNoticeAndMitigationDuty`、`followInsurerSpecialNotice` 记录立即通知、采取合理措施与遵照特别通知的义务（`accident_notice_and_mitigation_duties`）；`insurerLiableForExpandedLoss` 与 `expanded_loss_not_covered` 证明违反前款造成的扩大损失保险人不承担赔偿责任。
+
+### 建模边界与解释空白
+
+1. 金额、保险价值、保险费、受损价值以「分」为单位的 Nat 整数记录，不设舍入；`premiumForPeriod` 以日费率乘期间天数承载第 253 条第二款的保费切分。
+2. 保险金额、保险费以约定为原则；第 243 条第一款的「书面约定」只以 `Option Nat` 区分有无约定，不展开书面形式效力。
+3. **解释空白（建模口径，`interpretiveGap`）**：第 261 条只明文规定「违反保证之前」与「违反保证之时至解除通知到达前」两个阶段的责任，未单独明示解除通知到达后的责任；本模块依合同解除的后果将 `afterRescissionNotice` 记为不承担保险责任，属条文未明示的衔接口径，登记为解释空白。
+4. 第 248 条非故意不告知且责任开始后解除航次保险合同的，条文用「可以不退还保险费」；本模块以 `premiumRefundableOnRescission … = false` 记录保险人可不退，属授权性裁量，不是强制不退。
+5. 被保险人或者保险人是否「知道或者应当知道」、重要情况是否影响事故发生、保险责任是否开始、是否属于航次保险、合同是否另有约定、船舶转让是否取得同意、违反保证后是否纠正等属外部事实，只以 Bool 输入或者外部参数记录，不展开证明。
+6. 第 259 条第三款直接转致第 243 条第二款保险价值，本模块只以 `openCoverUsesStatutoryValueOnNegligentMisdeclaration` 记录该转致关系，具体数值由第 243 条的四套公式承载。
+
+### 法源与模型登记
+
+| 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
+|---|---|---|---|---|
+| `MaritimeInsuranceContract.lean` | `maritime_law` | 2025-10-28 | 第 240 至 262 条 | 52 |
+
+主法源取第二百四十三条（保险价值的约定与四套法定公式），其余二十二条以 `relatedProvision` 登记于 `statuteModel.supporting`；`moduleJudgments` 登记 55 项实质判断（全部 55 个 `@[legal_model]` 定义均在元组中），模型值即该元组，故法源与判断闭合于同一依赖闭包。`statuteText` 等 23 段引文逐字取自 `corpus/maritime_law.md`。
+
+---
+
+## 《海商法》第十三章后半海上保险赔偿与给付：全损三分、委付代位与赔偿上限
+
+第十三章后半（第二百六十三至二百八十二条，20 条）落地 `MaritimeInsuranceIndemnity.lean`（49 条定理），覆盖第四节保险人的责任（第 263 至 270 条）、第五节保险标的的损失和委付（第 271 至 276 条）、第六节保险赔偿的支付（第 277 至 282 条）。赔偿上限与比例结构衔接前一模块 `MaritimeInsuranceContract.lean` 的 `effectiveInsuredAmount = min 保险金额 保险价值`（第 244 条）。
+
+### 及时支付、赔偿上限与不足额比例（第 263、264 条）
+
+第 263 条的及时支付义务以 `insurerPromptPaymentDuty` 记录。第 264 条的赔偿上限由 `lossIndemnity` 承载：全损赔 `totalLossPayable`（即 `effectiveInsuredAmount`），部分损失赔 `partialLossPayable`——保险金额不超过保险价值时按 `损失 × 保险金额 ÷ 保险价值` 比例赔付，再以保险金额封顶；保险金额超过保险价值时以有效保险金额截断。`loss_indemnity_le_sum_insured` 证明全损与部分损失两种情形下赔偿均不超过保险金额，`proportional_partial_payable_le_loss` 证明不足额比例赔付不超过损失本身，`full_insurance_partial_loss_recovery` 证明足额保险且损失不超过保额时按实际损失赔偿。
+
+### 多次事故的累积（第 265 条）
+
+`perAccidentPayable` 以有效保险金额为每次事故的限额，`aggregateAccidentPayable` 是各次事故赔付的累加、不设保单期间总额上限，`aggregate_can_exceed_sum_insured` 以两次各 80、保额 100、合计 160 的情形证成「总和超过保险金额仍应赔偿」。同条但书的例外由 `successiveAccidentPayable` 承载：`priorPartialUnrepaired` 与 `newIsTotalLoss` 同时成立时只赔有效保险金额（即按全部损失赔偿），不叠加先前部分损失，`unrepaired_partial_then_total_loss_pays_total` 给出全称定理。
+
+### 施救费用、共同海损分摊与除外责任（第 266 至 270 条）
+
+- 第 266 条：`sueAndLabourPayable` 在损失赔偿之外另行支付施救、检验、估价与执行特别通知的费用；费用支付本身以有效保险金额为限（`sue_and_labour_le_cap`），不足额时按保险金额与保险价值比例支付；`sue_and_labour_paid_in_addition` 证明足额保险、费用不超过保额时合计为「损失赔偿 + 费用」，`sue_and_labour_expense_can_exceed_indemnity` 以全损 100 加费用 50 合计 150 证明费用不挤占损失赔偿额度。
+- 第 267 条：`generalAveragePayable` 在保险金额低于共同海损分摊价值时按保险金额与分摊价值的比例赔偿，否则全额赔偿分摊额（`general_average_full_insurance_pays_full`、`general_average_under_insurance_proportional`）。
+- 第 268 条：`insurerLiableForIntentionalLoss` 记录故意造成的损失不赔（`intentional_loss_not_paid`）。
+- 第 269 条：`cargoExcludedByStatute` 覆盖六类法定原因（航行迟延、交货迟延、行市变化、自然损耗、本身缺陷与自然特性、包装不当），`insurerLiableForCargoLoss` 记录「合同另有约定」优先；`cargo_statutory_exclusions`、`cargo_agreement_overrides_exclusions` 分别证成免责与约定优先。
+- 第 270 条：`shipExcludedByStatute` 覆盖不适航与自然磨损、锈蚀，`unseaworthiness_exclusion_and_time_policy_exception` 证明定期保险中被保险人不知道且不应当知道的不适航不属免责；`insurerLiableForFreightLoss` 证明运费保险适用前款（`freight_insurance_applies_ship_exclusion_rule`）。
+
+### 损失三分与实际全损（第 271、273、274 条）
+
+实际全损的三种情形由 `isActualTotalLoss` 承载：灭失、受到严重损坏完全失去原有形体或者效用、不能再归被保险人拥有（`actual_total_loss_three_causes`）。`isPartialLoss` 为「不属于实际全损和推定全损」（`partial_loss_iff_not_total`），`classifyLoss` 给出实际全损优先的三分分类，`loss_kind_exhaustive` 证明三类穷尽。`missingVesselDeemedActualTotalLoss` 承载第 274 条：满六十日仍无消息且合同没有相反约定的视为实际全损（`missing_sixty_days_deemed_actual_total_loss`），未满六十日不视为（`missing_before_sixty_not_deemed`），合同另有约定排除适用（`missing_contract_override`）。
+
+### 推定全损的临界判据（第 272 条）
+
+`shipConstructiveTotalLoss inevitable avoidCost insurableValue` 为「实际全损不可避免，或者避免实际全损所需费用超过保险价值」；`cargoConstructiveTotalLoss` 的货物版本以「所需费用 + 继续将货物运抵目的地的费用」之和为比较对象。`ship_constructive_total_loss_boundary_strict` 与 `cargo_constructive_total_loss_boundary_strict` 证明费用恰好等于保险价值且并非不可避免时为假、超过 1 分为真——条文用「超过」，临界点在不构成推定全损一侧。`constructive_total_loss_when_inevitable` 证明实际全损不可避免时不论费用多少均成立。
+
+### 委付（第 275、276 条）
+
+`abandonmentDutyTriggered` 记录推定全损且要求按全部损失赔偿时应委付保险标的；`abandonmentClaimValid` 要求合理时间与不得附条件；`abandonmentResponse` 以 `accepted / declined / deemedDeclined` 承载保险人接受、不接受以及未在合理时间内通知而「视为不接受」；`abandonmentWithdrawable` 证明接受后的委付不得撤回。`abandonmentEffect` 证明接受委付后被保险人对委付财产的全部权利和义务转移给保险人（`accepted_abandonment_transfers_all_rights_and_duties`）。
+
+### 代位、扣减与退出（第 277 至 280 条）
+
+`insurerMayRequireClaimProof` 记录支付赔偿前要求证明资料的权利；`subrogationTriggered` 以「第三人造成」与「保险人已支付赔偿」为触发，`subrogatedClaimAmount = min 对第三人请求权 已付赔偿`，`subrogated_claim_limited_to_indemnity_paid` 证明代位范围以赔付金额为限。`abandonmentTransferObject` 与 `subrogationTransferObject` 分别把转移对象记为 `subjectMatterRightsAndDuties`（委付财产上的权利义务）与 `thirdPartyClaimRight`（对第三人的赔偿请求权），`abandonment_and_subrogation_transfer_different_objects` 证明二者不同。第 279 条以 `insurerMayReduceForWaiverOrFault` 与 `reducedIndemnity` 承载相应扣减，`reduced_indemnity_le` 证明扣减后不超过原赔偿额；第 280 条以 `payableAfterThirdPartyRecovery` 与 `refundFromInsurer` 承载抵扣与超额退还，`third_party_offset_prevents_double_recovery` 证明避免双重受偿，`excess_recovery_refunded` 证明超额部分应退还。
+
+### 保险人放弃权利与全损后的权利取得（第 281、282 条）
+
+第 281 条以 `insurerMayAbandonSubjectRightsToDischarge`（放弃权利 + 全额支付约定赔偿）、`abandonmentNoticeWithinSevenDays`（七日内通知，`seven_day_notice_boundary` 证明第七日与第八日的边界）与 `preNoticeMitigationCostsRepayable`（通知前的合理费用偿还）承载。第 282 条以 `insurerAcquiresAllSubjectRights`、`insurerAcquiresPartialSubjectRights` 与 `insurerSubjectRightShare` 承载：全损且支付全部保险金额、非第 281 条情形时，足额保险取得全部权利（`full_insurance_total_loss_acquires_all_rights`），不足额保险按保险金额与保险价值比例取得部分权利（`under_insurance_acquires_partial_rights`），比例份额小于 100%（`under_insurance_right_share_less_than_full`）。
+
+### 建模边界与解释空白
+
+1. 金额、保险价值、费用与赔偿额以「分」为单位的 Nat 整数记录，比例赔付用 Nat 除法，不引入舍入；修复费用、检验费用、扣减额等数值作为输入参数。
+2. **解释空白（第 272 条判断主体与时点）**：「认为实际全损已经不可避免」由谁、在何时认定，条文未明确；本模块以外部 Bool 输入 `inevitable` 承载，不展开认定程序。
+3. **解释空白（第 275 条合理时间）**：「合理的时间」未定具体期限；本模块以 Bool 输入 `notifiedInTime` 与 `reasonableTime` 承载，交由外部事实认定。
+4. **解释空白（第 266 条双重限额的叠加顺序）**：不足额保险时「按比例支付」与「以相当于保险金额的数额为限」的先后关系，条文未明确；本模块先按比例计算再以有效保险金额封顶，登记为建模口径。
+5. **解释空白（实际全损与推定全损竞合）**：第 273 条把部分损失定义为不属于实际全损和推定全损，未明确实际全损已发生时是否仍认定推定全损；`classifyLoss` 以实际全损优先，登记为解释空白。
+6. **解释空白（第 279、280 条「相应扣减」数额）**：条文只规定可以相应扣减/抵扣，未给出扣减数额的确定规则；本模块以扣减额、已从第三人取得赔偿额作为输入参数。
+7. **建模口径（第 265 条）**：每次事故赔付以有效保险金额为限，不重复展开第 264 条的不足额比例；「部分损失后未经修复又发生全部损失」中的「全部损失」以外部 Bool 输入承载其判别结果。
+8. 是否故意、是否适航、是否知道或者应当知道、是否合同另有约定、费用是否必要且合理等属外部认定的事实，只以 Bool 输入承载，不展开证明。
+
+### 法源与模型登记
+
+| 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
+|---|---|---|---|---|
+| `MaritimeInsuranceIndemnity.lean` | `maritime_law` | 2025-10-28 | 第 263 至 282 条 | 49 |
+
+主法源取第二百七十二条（推定全损的临界判据），其余十九条以 `relatedProvision` 登记于 `statuteModel.supporting`；`moduleJudgments` 登记 46 项实质判断（全部 46 个 `@[legal_model]` 定义均在元组中），模型值即该元组，故法源与判断闭合于同一依赖闭包。`statuteText` 等 20 段引文逐字取自 `corpus/maritime_law.md`。
+
+---
+
+## 《海商法》第十一章海事赔偿责任限制：适格主体、分段吨位限额、旅客限额与第 221 条合并口径
+
+第十一章（第二百一十三至第二百二十四条，12 条）落地 `MaritimeLiabilityLimitation.lean`（71 条定理），覆盖全部 12 条。
+
+### 适格主体、第三人与失权（第 213 至 215 条、第 218 条）
+
+`eligibleSubject` 记录船舶所有人、海难救助方可以限制赔偿责任；`chartererOperatorManagerAsOwner` 记录承租人、经营人、管理人适用有关船舶所有人的规定。`thirdPartyMayLimit` 把「请求向所有人、救助方之外的人员提出」与「所有人、救助方对该人员的行为、过错负有责任」合取：`third_party_may_limit_when_owner_liable` 证明所有人不负责任时该第三人不得限制。`insurerSharesLimit` 随被保险人的可限制性（`insurer_shares_insured_limit`）。第 218 条的失权由 `conductBarsLimitation` 以「故意或者明知可能造成损失而轻率」承载（`intentional_or_reckless_bars_limitation`）。
+
+### 可限制请求清单与排除（第 216 条、第 217 条）
+
+第 216 条第一款四项请求由 `LimitableClaim` 承载，`limitableClaimList` 是封闭清单：`limitable_claim_list_has_four` 证明恰为四项，`every_limitable_claim_listed` 证明四项穷尽列举；`claimKindListed` 给出成员判定。第二款把第四项涉及责任人以合同约定支付报酬的情形排除（`prevention_item_contracted_reward_excluded`），不涉及合同报酬的仍可限制（`prevention_item_without_contracted_reward`）。
+
+第 217 条六项排除由 `ExcludedClaim` 承载，`excluded_claim_list_has_six` 与 `every_excluded_claim_listed` 证明六项封闭列举。`limitationApplies listed excluded barred` 把「在 216 条清单内」「不在 217 条排除项」「未落入 218 条失权」三者合取；`exclusion_overrides_listing` 证明排除项优先于可限制清单，`conduct_bar_overrides_listing` 证明失权优先。
+
+### 吨位分段限额（第 219 条）
+
+`personalInjuryTonnageLimit` 与 `nonPersonalInjuryTonnageLimit` 以计算单位（SDR）整数刻划累计式：300 至 500 总吨为基数 500000 与 250000，超过 500 总吨的部分按四段累加（人身 1000、800、600、400；非人身 500、400、300、200），每段用「`min (总吨 - 起算吨) 段宽`」截断。数值检验：`tonnage_limit_300_base`、`tonnage_limit_1500`（人身 1,500,000、非人身 750,000）、`tonnage_limit_2000`（2,000,000 / 1,000,000）、`tonnage_limit_2001`（2,000,800 / 1,000,400）、`tonnage_limit_30000`（24,400,000 / 12,200,000）、`tonnage_limit_70000`（48,400,000 / 24,200,000）。
+
+**2 倍关系**：`personal_is_twice_non_personal` 证明对任意总吨位，人身伤亡限额恒为非人身伤亡限额的 2 倍（基数 500000 = 2 × 250000，四段斜率同时为 2 倍）。**单调与分段线性**：`personal_tonnage_monotone` 证明随吨位单调不减（由 `min_excess_monotone` 逐段组合），`non_personal_tonnage_monotone` 由 2 倍关系反推；`personal_linear_within_second_tier` 证明 2000 至 30000 总吨段内 `limit b = limit a + 800 * (b - a)`，段内为线性递增；`tonnage_limit_rises_with_tonnage` 在 500、2000、30000、70000、80000 各临界点检验严格递增。**跨段须累加**：`cumulative_segments_not_flat_tier` 证明 30000 总吨时以最高适用档 800 乘全吨位得 24,000,000，不等于逐段累加的 24,400,000。
+
+**逐档精确一吨差分与跨档连续累加（复验补强）**：在实际两函数上分别证明每一档的精确差分。人身：`personal_exact_increment_below_500`（增 0）、`personal_exact_increment_500_to_2000`（增 1000）、`personal_exact_increment_2000_to_30000`（增 800）、`personal_exact_increment_30000_to_70000`（增 600）、`personal_exact_increment_above_70000`（增 400）；非人身对应 `non_personal_exact_increment_below_500`（增 0）、`non_personal_exact_increment_500_to_2000`（增 500）、`non_personal_exact_increment_2000_to_30000`（增 400）、`non_personal_exact_increment_30000_to_70000`（增 300）、`non_personal_exact_increment_above_70000`（增 200）。其中 `personal_exact_increment_above_70000` 与 `non_personal_exact_increment_above_70000` 对任意 `n ≥ 70000` 证明 `limit (n+1) = limit n + 400 / 200`，把最后两系数一起改错会直接证伪该定理。逐档闭式 `personal_limit_formula_to_500`、`personal_limit_formula_500_to_2000`、`personal_limit_formula_2000_to_30000`、`personal_limit_formula_30000_to_70000`、`personal_limit_formula_above_70000`（及对应的 `non_personal_limit_formula_*`）给出每档常数项为前面各档累计之和的线性式，显式体现跨档连续累加；`tonnage_limit_70001_exact` 固定 70001 总吨处人身 48,400,400、非人身 24,200,200 计算单位。
+
+**救助方、港口设施与人身差额**：`salvorDeemedTonnage = 1500`，`non_ship_salvor_uses_1500_ton_limit` 证明非船舶救助方按 1500 总吨计算（1,500,000 / 750,000）；`portFacilityClaimPriority` 记录第 219 条第四项港口工程、港池、航道和助航设施损害请求优先于第二项其他请求受偿。`personalInjuryShortfall limit claims = claims - limit` 记录第 219 条第三项人身伤亡限额不足时的差额；`shortfall_zero_when_limit_covers` 与 `shortfall_joins_property_fund` 证明限额充足时差额为零、不足时差额为正并与非人身伤亡请求并列受偿。不满 300 总吨船舶与沿海作业船舶的限额由国务院交通运输主管部门制定，属授权立法，不赋值。
+
+### 旅客限额及其与第 115 条的关系（第 220 条）
+
+`passengerAccidentLimit capacity = 175000 * capacity` 记录按船舶证书规定的载客定额计算的旅客人身伤亡每次事故限额（`passenger_accident_limit_ten` 检验载客定额 10 人为 1,750,000）。`art115PerPassengerLimitSdr` 复用 `MaritimePassengerCarriage.personalInjuryLimit`（0.01 SDR 口径的每名旅客 175000）并除以 100 换算回整数计算单位（`art115_per_passenger_limit_is_175000`）。`passenger_limits_relation` 证明 `passengerAccidentLimit n = art115PerPassengerLimitSdr * n`：第 115 条是每名旅客的单项限额，第 220 条是同一事故按载客定额计算的总额限额；两者以同一 175000 计算单位为基准，满员时数值相等，但适用对象与请求结构不同。第 115 条已在 `MaritimePassengerCarriage` 建模，本模块不重复建。
+
+### 第 221 条的口径分歧：`interpretiveGap`（必登记项）
+
+第 221 条规定第 219 条和第 220 条的限额适用于「同一特定事故引起的……请求的总额」，但同一事故同时产生旅客人身伤亡（第 220 条，175000 × 载客定额）与船员、第三人人身伤亡（第 219 条第一项，人身伤亡吨位限额）时，两笔限额是相加、取高还是分别适用，条文未明示。本模块并列三种读法：
+
+- **相加**：`payableUnderAdd`，`min (combinedLimitAdd 人身吨位限额 旅客限额) (旅客请求 + 其他人员请求)`；
+- **取高**：`payableUnderMax`，以 `max 人身吨位限额 旅客限额` 封顶请求总额；
+- **分别适用**：`payableUnderSeparate`，旅客请求受第 220 条限额约束，其他人员请求受第 219 条第一项人身伤亡限额约束。
+
+**反例数值**：取 1500 总吨（人身吨位限额 1,500,000 计算单位）、载客定额 10 人（旅客限额 1,750,000 计算单位）、旅客请求 1,800,000、其他人员请求 1,450,000。`art221_three_readings_differ` 证明相加读法受偿 3,250,000、取高读法受偿 1,750,000、分别适用读法受偿 3,200,000，三值两两不同。该口径分歧属解释空白，登记为 `interpretiveGap`，不作立法缺陷处理。另以 `sameAccidentAggregate` 记录第 221 条「同一事故的请求总额」把向所有人、救助方及对其行为、过错负责任人员提出的请求合并（`art221_binds_total_claims_against_all_responsible`）。
+
+### 责任限制基金、保全解除与抵销（第 222 至 224 条）
+
+第 222 条：`fundAmount limit interest = limit + interest`，`fund_exceeds_limit_with_interest` 证明利息为正时基金高于限额；`fundDeemedByAllResponsible` 记录「任一责任人设立的基金认定为由所有责任人设立」的拟制（`fund_established_by_one_deemed_by_all`）。第 223 条：`propertyRightsBarred` 记录基金设立后请求人不得对责任人的任何财产行使权利（`fund_bars_rights_against_property`），`securityReleased` 记录已采取保全或者已提交担保时的解除与退还（`fund_releases_security`）。第 224 条：`setOffBalance` 记录双方请求的抵销余额，`limitAfterSetOff` 对差额适用限额；`setoff_limit_applies_to_net_difference` 证明限额只适用于差额，`setoff_changes_amount_under_limit` 给出数值——限额 750,000、请求 900,000、反请求 300,000 时，对总额封顶为 750,000，对差额仅 600,000；`setoff_equal_claims_zero` 证明相等金额抵销后余额为零。基金分配复用 `MaritimeCore.proRataNumerator` 与 `numerator_conserve`（`fund_distribution_numerators_conserve`）。
+
+### 其他解释空白（均属解释空白，不作立法缺陷）
+
+1. 第 222 条「自事故发生之日起至基金设立之日止的相应利息」只规定计息期间，未定利率与计息方法，属外部裁量与解释空白。
+2. 第 219 条第三项人身伤亡差额与第四项港口设施请求的优先关系，条文以「在不影响第三项……的情况下」限定，差额与其他非人身请求的受偿顺位未细化，本模块只把差额作为并列受偿项记录。
+3. 第 214 条「所有人、救助方对该人员的行为、过错负有责任」、第 218 条「明知可能造成损失而轻率」的认定标准属外部事实。
+
+### 法源与模型登记
+
+| 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
+|---|---|---|---|---|
+| `MaritimeLiabilityLimitation.lean` | `maritime_law` | 2025-10-28 | 第 213 至 224 条 | 71 |
+
+主法源取第二百一十九条（吨位分段限额），其余十一条以 `relatedProvision` 登记于 `statuteModel.supporting`；`moduleJudgments` 登记 35 项实质判断，`statuteModel` 的模型值即该元组，故法源与判断闭合于同一依赖闭包。第 220 条与第 115 条的关系经 `MaritimePassengerCarriage.personalInjuryLimit` 复用换算；基金分配复用 `MaritimeCore.proRataNumerator` 与 `numerator_conserve`。
+
+### 不建模的部分
+
+第 219 条 300 总吨以下船舶与沿海作业船舶的限额（由国务院交通运输主管部门制定、报国务院批准后施行）不赋值；第 215 条保险关系、第 222 条利息的利率与计算、第 223 条保全与担保的具体程序、第 224 条抵销的诉讼程序不展开；第 213 条主体身份、第 214 条责任归属、第 216 条请求定性与第 218 条故意、轻率的认定属外部事实；第 221 条三读法并列呈现，不选取唯一解释。
+
+---
+
+## 《海商法》第十二章船舶油污损害责任：严格责任、封闭免责、独立吨位限额与第 239 条合流
+
+第十二章（第二百二十五至二百三十九条，15 条，2025 年修订新增整章）落地 `MaritimeOilPollution.lean`（61 条定理），覆盖全部 15 条。本章分三节：第一节一般规定（第 225 至 230 条）、第二节船舶油类污染损害责任（第 231 至 236 条）、第三节船舶燃油污染损害责任（第 237 至 239 条）。
+
+### 适用范围与赔偿范围（第 225 条）
+
+`withinChapterScope` 记录中华人民共和国管辖海域和与海相通的可航水域的适用范围。第 225 条第二款四项赔偿范围由 `OilDamageHead` 枚举（船舶之外的财产损害及收入损失、预防措施费用及损失、生态环境损害引起的收入损失、已采取或者将要采取合理恢复措施的费用）；`oilDamageHeadList` 为封闭清单，`oil_damage_head_list_has_four` 证明恰为四项，`every_oil_damage_head_listed` 证明四项穷尽列举。
+
+### 严格责任、三项免责与受害人过错（第 226 条）
+
+`ownerLiableForOilDamage` 对所有人有无过错均返回真，`owner_liable_regardless_of_fault` 证明这是**无过错严格责任**。
+
+`OilExemptionGround` 枚举三项免责事由：「战争、武装冲突、恐怖活动或者不可抗拒的自然灾害」「第三人故意」「负责灯塔或者其他助航设备的管理部门，在执行职责时的疏忽，或者其他过错行为」。`exemption_ground_list_has_three` 证明清单恰为三项，`every_exemption_ground_listed` 证明穷尽所有事由——**封闭列举、无兜底条款**。`ownerExemptFromOilLiability` 把法条的三项限定合取：针对生态环境损害、已经及时采取合理措施、仍不能避免；`exemption_requires_ecological_damage`、`exemption_requires_timely_reasonable_measures`、`exemption_requires_unavoidable` 分别证明缺任一要件即无免责，即三项事由只在生态环境损害的范围内成立。
+
+`VictimFaultDegree`（无过错、部分过错、全部过错）与 `victimFaultReducesLiability` 承载第 226 条第三款：损害全部或者部分因受害人过错造成的，可以全部或者部分免除对该受害人的责任（`victim_fault_full_or_partial_reduces`、`no_victim_fault_no_reduction`）。
+
+### 独立吨位限额：`oilTonnageLimit`（第 233 条）
+
+- **451 万**（`oilLimitBase = 4510000`）：5000 总吨**以下**船舶的每起事故限额基数；5000 至 5001 之间按 5000 总吨以下处理，超过 5000 总吨的部分每总吨增加 **631** 计算单位（`oilLimitPerTon`）。
+- **8977 万**（`oilLimitCap = 89770000`）：任何情况下的**封顶值**；不是另一档限额。`oilTonnageLimit tons = min (4510000 + 631 * (tons - 5000)) 89770000`，以 `Nat` 截断减法对任意吨位定义。
+- **封顶阈值**：`oil_limit_140118_below_cap`（140,118 总吨 → 89,769,458）与 `oil_limit_140119_cap`（140,119 总吨 → 89,770,000），并合为 `oil_limit_cap_threshold_is_tight` 证明 140,119 总吨是首个封顶吨位；`oil_limit_capped_from_threshold` 证明自此一律封顶。
+- **单调与分段线性**：`oil_limit_monotone`；`oil_limit_linear_within_tier` 证明未封顶段 `limit b = limit a + 631 * (b - a)`；`oil_limit_at_or_below_threshold` 证明 5000 总吨以下恒为 4510000。`oilLimitRmbFen` 复用 `MaritimeCore.sdrToRmbFen`，`oil_limit_rmb_monotone` 经此换算保持单调。
+- **与第 219 条一般限额是两套独立体系**：第 217 条第二项把第二节的油类污染损害请求排除在第十一章一般责任限制之外（`section_two_oil_claim_excluded_from_general_limit`）。`oil_limit_independent_of_general_limit` 给出数值对照：5000 总吨时油污限额 4,510,000 对一般非人身伤亡限额 2,200,000；140,119 总吨时 89,770,000 对 38,223,800；`general_limit_can_exceed_oil_cap` 证明 500,000 总吨时一般限额 110,200,000 已超过油污封顶值，两套限额各有计算式、不可相互替代。
+
+### 失权与连带责任（第 227、228 条）
+
+`ownerOilLimitationAvailable` 以故意或者明知可能造成损害而轻率为失权要件，`oil_limitation_bar_iff` 证明失权与可限制的对照。`jointAndSeveralOilLiability` 记录两艘及以上船舶对无法合理分开的损害承担连带责任（`two_or_more_ships_joint_liability`）；`liableOwnerOilCap` 对所有总吨位仍取 `oilTonnageLimit`，`joint_liability_keeps_oil_limitation` 证明连带责任不改变被索赔所有人的油污限额。
+
+### 第二、三节范围、油类与燃油定义、免责人员（第 231、232、237、238 条）
+
+`sectionTwoCoversBulkOilCarriage`（载运散装油类适用第二节）、`isSectionTwoOil`（持久性烃类矿物油，包括润滑油）、`sectionThreeCoversFuelOil`（第二节船舶的非持久性燃油、其他船舶的燃油，`section_three_covers_non_persistent_or_other_ship_fuel` 检验三种组合）、`isFuelOil`（作为船舶燃料的烃类矿物油，包括润滑油）、`fuelOilOwnerProvisionsApply`（所有人规定延伸至光船承租人、船舶经营人和船舶管理人，`fuel_oil_owner_provisions_extend_to_charterer_operator_manager`）。
+
+第 232 条（第二节）与第 238 条（第三节）各六类免责人员由 `SectionTwoExemptPerson`、`SectionThreeExemptPerson` 枚举（第三节第三项为航次承租人或者定期承租人）；两个 `sectionTwoExemptPersonList`、`sectionThreeExemptPersonList` 为封闭清单，`section_two_exempt_person_list_has_six`、`every_section_two_exempt_person_listed`、`section_three_exempt_person_list_has_six`、`every_section_three_exempt_person_listed` 证明六项且穷尽。两节但书一致：`exemptPersonShielded` 把「在清单内」与「无本人故意或者轻率」合取，三个判定定理（`listed_person_without_own_intent_is_shielded`、`listed_person_with_own_intent_or_recklessness_bears_liability`、`unlisted_person_not_shielded`）固定例外。
+
+### 第 239 条合流：`fuelOilLimitFusion`
+
+`fuelOilLimitUsesChapter11` 证明燃油污染限额适用第十一章。第 239 条第二款规定同一事故的燃油污染损害与第 216 条其他可限制损害「在同一赔偿责任限额内」限制责任，即**合流**：`fuelOilPropertyLimit tons = nonPersonalInjuryTonnageLimit tons`（以非人身伤亡限额承载财产性燃油污染损害）、`fusedLimitPayout limit f o = min limit (f + o)`，`fuel_oil_and_other_claims_fuse_into_same_limit` 证明两类请求合并计算、超过限额时按限额受偿；`fuel_oil_claim_not_under_oil_tonnage_limit` 证明燃油污染不适用第 233 条油污独立限额（5000 总吨：一般限额 2,200,000 对油污限额 4,510,000）。**结论：燃油污染（第三节）并入第十一章第 219 条的一般限额体系，不进入第 233 条的油污独立限额。**
+
+### 强制保险、直接诉权与保险人抗辩（第 229 条）
+
+`ownerMustInsureOrGuarantee` 记录投保责任保险或者取得财务保证的义务；`directActionAgainstInsurer` 记录对责任保险人或者财务保证人的直接诉权（`direct_action_available`）；`insurerOilLiabilityCap` 按损害类型取第 233 条油污限额或者第 239 条（第十一章）限额，`insurer_liable_within_oil_or_fuel_limit` 证明保险人不超过两类限额；`insurerMayInvokeOilLimitation` 对所有人是否失权都返回真，`owner_lost_limitation_insurer_still_can_limit` 证明所有人失权不影响保险人援用限额。`insurerIntentDefence` 承载所有人故意抗辩（`insurer_intent_defence_requires_owner_intent`）；`OwnerDefenceReason` 三分中破产、清算不得援用（`insurer_cannot_invoke_bankruptcy_or_liquidation`），其他理由可以援用（`insurer_may_invoke_other_owner_defences`）。保险人以所有人的抗辩对抗第三人、又被明文排除破产、清算理由的结构，与《保险法》第五十六条重复保险的比例分摊路径有可比性。
+
+### 责任限制基金与追偿（第 230、234 至 236 条）
+
+`oilFundRequiredToInvokeLimitation` 记录援用第二节限额以设立基金为条件（`invoking_oil_limitation_requires_fund`）；`OilFundEstablisher`（所有人、保险人、财务保证人）与 `fundDeemedByAll` 记录任一责任人设立基金视为全体设立（`any_responsible_party_fund_deemed_by_all`）；`oilFundAmount limit interest = limit + interest` 与 `oil_fund_exceeds_limit`；`securityBarred` 记录基金设立且所有人有权限制时禁止保全（`fund_bars_security_when_owner_entitled`）；`subrogatedClaim = min paidAmount claimAmount` 与 `subrogation_limited_to_paid_amount` 承载分配前赔付的代位；`fundDistributionRank` 令预防措施费用与其他请求同一顺位（`prevention_measures_equal_standing`）；基金按比例分配复用 `MaritimeCore.proRataNumerator` 与 `numerator_conserve`（`oil_fund_distribution_numerators_conserve`）。`ownerRecourseAgainstThirdPartyPreserved` 记录第 230 条追偿权不受影响。
+
+### 解释空白与建模边界
+
+1. **`interpretiveGap`**：第 229 条第二款括号「不超过本法第二百三十三条、第二百三十九条规定的赔偿责任限额」中，第 239 条本身仅转致第十一章而未指明人身伤亡限额与非人身伤亡限额如何在燃油污染请求中分配。本模块以非人身伤亡限额承载财产性燃油污染损害（`fuelOilPropertyLimit`），人身伤亡请求另受第 219 条第一项限额约束；此口径登记为解释空白。
+2. 第 226 条「完全由于」「第三人故意」「管理部门疏忽或者其他过错」、第 228 条「无法合理分开」、第 229 条「国家有关规定」等属外部事实或者授权立法，只以布尔项或者外部输入记录。
+3. 第 232、238 条人员身份、是否经所有人同意或者按照政府主管部门指令救助、是否「为船舶提供服务」属外部事实。
+4. 第 235 条保全解除与担保退还程序、第 236 条代位权行使程序不展开；第 229 条国家油污损害赔偿基金制度只以「本章法源」存在，未数值化。
+5. 金额以计算单位（SDR）整数记录；吨位以总吨整数记录，油污限额公式对任意自然数吨位定义，5000 总吨以下沿用基数只作函数完备化。
+
+### 法源与模型登记
+
+| 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
+|---|---|---|---|---|
+| `MaritimeOilPollution.lean` | `maritime_law` | 2025-10-28 | 第 225 至 239 条 | 61 |
+
+主法源取第二百三十三条（油污损害独立吨位限额），其余十四条以 `relatedProvision` 登记于 `statuteModel.supporting`；`moduleJudgments` 登记 42 项实质判断（全部 42 个 `@[legal_model]` 定义均在元组中），模型值即该元组，故法源与判断闭合于同一依赖闭包。`statuteText` 等 15 段引文逐字取自 `corpus/maritime_law.md`。
+
+---
+
+## 《海商法》海上旅客运输合同：承运人责任、旅客限额与行李规则
+
+本批落地 `MaritimePassengerCarriage.lean`，覆盖第五章（第一百零五至一百二十六条，
+共 22 条）；模块 49 条定理，复用 `MaritimeCore` 的期间思路，并对照
+`MaritimeCargoCarriage.exemptIn` 证明两章免责结构的差异。
+
+### 责任基础：过错责任加两类过错推定，没有航海过失免责
+
+第一百一十二条第一款以「承运人或者承运人的受雇人、代理人在受雇或者受委托的范围内的过错」
+为责任要件；第二款把过错举证责任交给请求人，但排除第三款、第四款。第三款对
+旅客人身伤亡、自带行李、旅客车辆所载行李，在船舶沉没、碰撞、搁浅、爆炸、火灾或者
+船舶缺陷六类事故下推定承运人有过错（`presumedFault` 对前三类项目只认六类事故，
+`presumedAccidents.length = 6` 由 `presumed_accident_categories_are_six` 证明）；
+第四款对其他行李「无论因何种事故引起」一律推定，`other_luggage_presumed_regardless_of_cause`
+证出其他行李在非列举原因下也被推定。`burdenOnClaimant` 证明推定外请求人举证
+（`claimant_bears_burden_outside_presumption`），`establishesFault` 证明推定内承运人无须
+证明过错即被认定有过错、提出相反证据才清除，范围外必须证明过错
+（`presumption_establishes_fault_and_rebuttal_clears`）。
+
+与第四章第五十二条不同，第五章没有独立的免责事由列表，也**没有航海过失免责**：
+火灾在本章只是过错推定的触发事故之一，不是免责事由。`passengerExemptions` 列出
+旅客过失、旅客故意、旅客健康原因三项；`no_nautical_fault_exemption_passenger_chapter`
+对照 `MaritimeCargoCarriage.exemptIn false ExemptCause.nauticalFault = true`，证出国际货物
+运输有航海过失免责而旅客运输的免责枚举中没有该项。第一百一十三条的减免规则由
+`passengerFaultRelief`、`exemptedByPassenger` 承接：旅客故意对人身伤亡与行李损失均可
+免责，健康原因只就人身伤亡免责（`passenger_intent_or_health_excuse`）。
+
+### 旅客赔偿限额（第一百一十五条）与免赔额
+
+限额以 0.01 计算单位（百分之一 SDR）的整数记录：
+
+| 项目 | 条文限额 | 模块常量（0.01 SDR） |
+|---|---:|---:|
+| 旅客人身伤亡，每名旅客 | 175000 | 17500000 |
+| 旅客自带行李，每名旅客 | 1800 | 180000 |
+| 旅客车辆（含车载行李），每一车辆 | 10000 | 1000000 |
+| 其他行李，每名旅客 | 2700 | 270000 |
+
+`passenger_limits_values` 证出四个数值；`passenger_limits_strictly_ordered` 证出
+自带行李 < 其他行李 < 车辆 < 人身伤亡。免赔额只允许对车辆与其他行李约定，上限分别为
+300 与 135 计算单位（`deductible_caps_are_300_and_135`），自带行李与人身伤亡的
+`deductibleCap` 为 0（`self_carried_luggage_has_no_deductible`）；超过上限一单位即不允许
+（`deductible_above_cap_invalid_below_valid`）；`netOfDeductible` 证明扣除免赔额不会超过
+损失（`deductible_never_increases_compensation`）。书面约定可以突破限额，
+`writtenHigherLimit` 证明只能上调、不能下调（`written_agreement_never_lowers_limit`，
+与第一百零八条第二项呼应）；`recoverWithinLimit` 证明赔偿不超过限额与实际损失
+（`recovery_within_limit`）。第一百一十六条限额失权以自身故意或者轻率为限：
+`intent_or_recklessness_forfeits_limit`、`each_party_forfeits_only_by_own_conduct` 证出
+承运人限额只因承运人自身行为丧失、受雇人限额只因受雇人自身行为丧失。
+
+### 合同、旅客义务与行李规则（第一百零五至一百一十四条、第一百一十七条）
+
+- 第一百零五条：`passengerContractOk` 需要船舶适合、经海路运输、旅客支付票款三项
+  （`passenger_contract_requires_all_three`）。
+- 第一百零六条：`isPassenger` 把随船护送货物的人视为旅客的条件定为承运人同意
+  （`goods_escort_requires_carrier_consent`）；`isLuggage` 排除活动物
+  （`live_animals_excluded_from_luggage`）。
+- 第一百零七条：`ticketVoucherRole` 登记为 `.evidence`（凭证），不是合同成立要件
+  （`ticket_voucher_is_evidence_not_constitutive`）。
+- 第一百零八条：`voidClauseKinds.length = 4`（`void_clause_kinds_are_four`），
+  无效条款不影响其他条款（`void_clause_is_severable`）。
+- 第一百零九条：`carriagePeriod` 为「在船 ∨（票价含接送 ∧ 接送航段 ∧ 不在港口设施）」；
+  `port_facility_time_excluded`、`shuttle_leg_requires_fare_inclusion` 给出门槛；
+  自带行李接收未交还时港口设施时间计入（`self_carried_custody_extends_to_port`），
+  托运行李期间以交付为起点（`checked_luggage_period_requires_delivery`）。
+- 第一百一十、一百一十一条：四种票务瑕疵均触发补票（`any_fare_irregularity_triggers_supplement`），
+  离船以拒付为条件且不消灭票款请求权
+  （`disembark_requires_refusal_and_claim_survives`），危险品可处置
+  （`dangerous_goods_disposable`），处置免责而旅客对损害负责
+  （`disposal_without_liability_and_passenger_bears_damage`）。
+- 第一百一十四条：`valuablesCap` 证出无约定保管时为零、有约定受法定限额、书面约定更高时
+  从更高数额（`valuables_agreement_controls_cap`）。
+- 第一百一十七条：`inNoticeWindow` 采次日起算、含第十五日的闭区间口径
+  （`fifteenth_day_timely_and_sixteenth_late`）；联合检查免书面通知
+  （`joint_inspection_waives_written_notice`）；逾期未通知且无相反证据视为完好，
+  有相反证据时不得视为完好（`late_notice_deems_intact_unless_contrary_evidence`）。
+
+### 责任主体、连带与保险（第一百一十八至一百二十六条）
+
+第一百一十八条：`chapterDefenceApplies` 对承运人本人不因请求人是否为合同方、请求权基础
+是合同还是侵权而不同（`defence_ignores_claimant_and_basis`）；受雇人、代理人以行为在
+受雇或者受委托范围内为条件（`servant_defence_follows_scope`）。第一百一十九条：
+委托不减轻承运人对全程的责任（`delegation_does_not_reduce_carrier_liability`），承运人
+对实际承运人过错负责（`carrier_answers_for_actual_carrier_fault`）。第一百二十条：
+本章责任规定及于实际承运人及其受雇人、代理人
+（`chapter_binds_actual_carrier_and_servants`）。第一百二十一条：特别协议对实际承运人
+以书面明确同意为条件，对承运人始终有效（`special_agreement_consent_split`）。
+第一百二十二条：连带责任以双方均负责为条件且对称
+（`joint_liability_requires_both_and_is_symmetric`）。第一百二十三条：
+`aggregateCap` 对全部请求总额封顶（`aggregate_cap_bounds_total`）。第一百二十四条：
+相互追偿不受影响（`mutual_recourse_preserved`）。第一百二十五条：责任保险或者财务保证
+二者择一（`insurance_or_guarantee_required`）。第一百二十六条：旅客有直接请求权，
+承运人失权不剥夺保险人的限额利益（`direct_claim_and_insurer_limit_survive`）；保险人可以
+以故意抗辩、可以援用除破产、清算外的理由（`insurer_defences_bifurcation`）。
+
+### 解释空白
+
+**保管贵重物品的限额档位未指明**：第一百一十四条第二款规定约定交由承运人保管的贵重物品
+「依据本法第一百一十五条的规定承担赔偿责任」，但第一百一十五条按「人身伤亡／自带行李／
+车辆（含车载行李）／其他行李」分档，交付保管的贵重物品归入自带行李（1800 计算单位）
+还是其他行李（2700 计算单位），条文未明示。`deposited_valuables_limit_category_gap`
+以两种归类的常量为参数证出其不相等，登记为 `interpretiveGap`，不作立法缺陷。
+
+### 与第十一章限额体系的关系
+
+本模块不涉及第二百二十条。第一百一十五条是第五章按「每名旅客／每辆车」计算的
+赔偿限额，第二百二十条是第十一章按「船舶证书载客定额 × 175000 计算单位」计算的事故
+限额，两者适用关系以及第二百二十一条关于同一事故同时产生旅客人身伤亡与船员、第三人
+人身伤亡时限额如何合并的已知口径分裂，属第十一章建模范围，本模块不越界登记。
+
+### 法源与模型登记
+
+| 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
+|---|---|---|---|---:|
+| `MaritimePassengerCarriage.lean` | `maritime_law` | 2025-10-28 | 第 105 至 126 条（22 条） | 49 |
+
+主法源为第一百一十五条（`statuteText`），其余 21 条以 `supporting` 登记
+（`statuteText105` 至 `statuteText114`、`statuteText116` 至 `statuteText126`，
+逐字取自 `corpus/maritime_law.md`）。`moduleJudgments` 登记 56 项实质判断，
+`statuteModel` 的模型值就是该元组，法源与判断闭合于同一依赖闭包。
+
+### 不建模的部分
+
+「适合」「轻率」「明知可能造成损害」等行为标准与事故原因、过错程度、受雇范围、
+书面同意、相反证据的认定属外部事实；计算单位对人民币的换算不在本模块，复用
+`MaritimeCore.sdrToRmbFen`；船舶物权与优先权、货物运输、海事赔偿责任限制分别属
+`MaritimeShipSecurity`、`MaritimeCargoCarriage`、`MaritimeCargoDocuments` 与第十一章模块。
+
+---
+
+## 《海商法》第九章海难救助：无效果无报酬、报酬上限与特别补偿
+
+第九章（第一百八十至二百零一条，22 条）落地 `MaritimeSalvage.lean`（137 条定理），覆盖全部 22 条。
+
+### 适用范围、用语与排除（第一百八十至一百八十三条）
+
+第一百八十条第一款的适用范围由 `salvageScopeOk` 刻画（在海上或者与海相通的可航水域 + 对遇险船舶或者其他财产的救助），缺任一要件即不适用（`salvage_scope_outside_waters`、`salvage_scope_not_vessel_or_property`）；第二款把非用于军事或者政府公务的船艇纳入（`nonMilitaryCraftSalvageCovered`），军事、政府公务船艇被排除（`military_or_government_craft_excluded`）。第三款的补充性与强制性由 `mandatoryArticle` 与 `chapterRuleEffective` 分开：第一百八十五、一百八十六、一百八十七条为强制条款（`article_185_mandatory`、`article_186_mandatory`、`article_187_mandatory`），其余条文仅在合同没有约定或者没有不同约定时适用（`default_rule_displaced_by_contract`、`default_rule_applies_without_different_agreement`），强制条款不因约定而失效（`mandatory_rule_overrides_contract`）。
+
+第一百八十一条的财产以「非永久地和非有意地依附于岸线」为要件（`isSalvageProperty`），永久依附或者有意依附均被排除；有风险的运费计入财产（`freightAtRiskIncluded`）。救助款项分救助报酬、酬金、补偿三类（`salvagePaymentKinds`，长度 3）。第一百八十二条排除已经就位、从事海底矿物资源勘探、开发或者生产的固定式、浮动式平台和移动式近海钻井装置（`excludedInstallations` 长度 3，`installationExcluded`）。第一百八十三条船长在「不严重危及本船和船上人员安全」时负有人命救助义务（`masterLifeSalvageDuty`）。
+
+### 救助合同（第一百八十四、一百八十五条）
+
+双方就海难救助达成协议即成立救助合同（`salvageContractFormed`）；遇险船舶的船长有权代表船舶所有人订立（`masterBindsShipowner`），船长或者船舶所有人有权代表船上财产所有人订立（`masterOrShipownerBindsCargoOwners`）。第一百八十五条两类撤销、变更事由（胁迫或者危险影响下订立且条款显失公平；救助款项明显过高或者过低于实际提供的救助服务）由 `salvageContractVoidable` 取析取，两类事由均不存在时不得撤销、变更（`ordinary_salvage_contract_not_voidable`）。
+
+### 救助方与被救助方的义务（第一百八十六、一百八十七条）
+
+第一百八十六条救助方四项义务（应有的谨慎、防止或者减少生态环境损害、合理需要时寻求其他救助方、接受合理要求）由 `salvorDuties` 枚举、`salvorDutiesOk` 取合取；第（四）项但书把「要求不合理」单列为 `unreasonableRequestLeavesRewardIntact`，要求不合理时原救助方救助报酬不受影响。第一百八十七条被救助方三项义务（通力合作、防止或者减少生态环境损害、获救财产送至安全地点时及时接受合理移交要求）由 `salveeDuties` 枚举、`salveeDutiesOk` 取合取。
+
+### 无效果无报酬（第一百八十八条）
+
+`effectAchieved salvedValue := decide (0 < salvedValue)`，以**获救价值大于零**为「取得效果」的判据：全部获救与部分获救只要获救价值为正即属有效果（`partial_effect_is_effect`），获救价值为零则未取得效果（`no_effect_when_no_value`、`effect_achieved_iff_positive_value`）。取得效果的救助方有权获得救助报酬（`rewardEntitlement`、`effective_salvage_entitled`）；未取得效果的，除第一百九十一条或者其他法律另有规定外无权获得救助款项（`salvagePaymentEntitlement`、`no_effect_without_exception_no_payment`）。请求权的例外入口由 `no_effect_with_exception_still_entitled` 显式保留。
+
+### 确定报酬的十项因素与报酬上限（第一百八十九条）
+
+第一款十项因素由 `salvageFactors` 枚举（长度 10），属外部裁量输入。第二款「救助报酬不得超过船舶和其他财产的获救价值」由 `rewardCap reward salvedValue = min reward salvedValue` 建模：`reward_cap_le_salved_value` 证明约束后的报酬恒不超过获救价值；未超过的维持原额（`reward_within_cap_unchanged`），超过的被削减到获救价值（`reward_above_cap_reduced_to_salved_value`）；获救价值为零则上限为零（`zero_salved_value_zero_reward`）；上限不抬高低于获救价值的报酬（`reward_cap_never_exceeds_claim`）。
+
+### 获救价值的扣除与排除（第一百九十条）
+
+`salvedValue gross deductions = gross - deductions`，扣除总额为税款、检验检疫费用与卸载、保管、估价、出卖费用之和（`totalDeductions`）；获救价值不超过获救后的估计价值或者实际出卖收入（`salved_value_le_gross`），扣除越多获救价值越低（`more_deductions_less_salved_value`）。第二款排除船员私人物品与旅客自带行李（`includedInSalvedValue`）。
+
+### 特别补偿（第一百九十一条）
+
+特别补偿的三档比例由 `specialCompPercent` 固定：基础档 100%、取得防止或者减少生态环境损害效果档 130%、法院或者仲裁机构裁量上限档 200%；`specialCompensation expense tier = expense * specialCompPercent tier / 100`。定理：基础档等于救助费用（`base_special_comp_equals_expense`）；裁量上限为费用的两倍（`court_maximum_is_twice_expense`）；基础档 ≤ 环境效果档 ≤ 裁量上限（`base_within_environment_effect`、`environment_effect_within_court_maximum`）；运费 1000 时三档分别为 1000、1300、2000（`special_comp_tier_example`）。
+
+第一百九十一条第四款的差额支付由 `specialCompPayment` 刻画：报酬不低于特别补偿的不支付（`special_comp_only_when_exceeds_reward`），低于时支付差额（`special_comp_payment_is_difference`），支付额不超过特别补偿本身（`special_comp_payment_le_special`）。取得效果时救助款项等于救助报酬与特别补偿的较大者（`total_payment_equals_max_with_effect`），至少等于救助报酬（`effective_payment_at_least_reward`）。
+
+**与无效果无报酬的边界**：未取得效果、也不属特别补偿时，救助款项仅剩特别补偿（`no_effect_payment_only_special`）；无效果但属生态环境损害危险救助的，仍可获得相当于救助费用的特别补偿（`environmental_salvage_no_effect_pays_expense`），这是对「无效果无报酬」的法定反转。第五款救助方过失可以全部或者部分剥夺特别补偿（`specialCompAfterFault`：`salvor_fault_may_reduce_special_comp`、`salvor_fault_may_forfeit_all_special_comp`、`no_fault_special_comp_intact`）；第六款船东对其它被救助方的追偿权不受影响（`owner_keeps_recourse_right`）。
+
+### 报酬的承担与多个救助方（第一百九十二、一百九十三条）
+
+第一百九十二条按获救价值比例承担：`apportionByValue` 复用 `proRataNumerator`，`apportion_by_value_conserves` 证明各所有人承担的分子之和等于报酬 × 全部获救价值；`valueShare` 给出单人份额的整数表达，算例 100 报酬 / 200 与 800 获救价值分别为 20 与 80 且合计 100（`value_share_200_of_1000`、`value_share_800_of_1000`、`value_shares_sum_to_reward`）。第一百九十三条多个救助方的报酬协商确定，协商不成由法院起诉或者协议仲裁（`multiSalvorReward`、`agreed_multi_salvor_reward_controls`、`no_agreement_court_or_arbitration`）。
+
+### 人命救助、无报酬事由与过失（第一百九十四至一百九十六条）
+
+第一百九十四条：人命救助方对获救人员不得请求酬金（`lifeSalvageFromRescuedPersons = 0`），但可以取得救助款项的合理份额，份额不超过该项救助款项（`lifeSalvageShare`、`life_salvage_share_capped_by_pool`），总额与份额为正时份额为正（`life_salvage_share_positive`）。第一百九十五条：正常履行拖航或者其他服务合同义务的救助无权获得款项，特殊劳务除外（`salvageEligibleByServiceBasis`）；不顾明确、合理拒绝仍救助的无权获得（`salvageEligibleAgainstRefusal`）。第一百九十六条：救助方过失致救助必需或者更加困难，或者有欺诈和其他不诚实行为的，取消或者减少款项（`salvagePaymentAfterSalvorMisconduct`、`salvor_misconduct_cancels_payment`）。
+
+### 担保、先行支付与拍卖（第一百九十七至一百九十九条）
+
+第一百九十七条：被救助方根据救助方要求提供满意担保（`securityOnRequest`）；船东在交还货物前尽力使货主提供担保（`ownerBestEffortsForCargoSecurity`）；未提供满意担保且未经救助方同意的不得移走获救财产（`removalAllowed`：`removal_without_security_or_consent_prohibited`、`removal_with_security_allowed`、`removal_with_consent_allowed`）。第一百九十八条：先行支付后担保相应扣减（`remainingSecurity`、`interim_payment_reduces_security`、`more_interim_payment_less_security`）。
+
+第一百九十九条：获救满九十日、未支付且未提供满意担保的，可申请法院裁定强制拍卖（`auctionEligible`、`auction_not_before_ninety_days`、`auction_at_ninety_days`、`no_auction_after_payment_or_security`）；无法保管、不易保管或者保管费用可能超过价值的可申请提前拍卖（`earlyAuctionEligible`）。拍卖价款先扣费用（`proceedsAfterCosts`），费用、救助款项与退还剩余之和守恒（`auction_proceeds_conserved`），剩余退还被救助方（`surplus_refunded_to_salvee`），不足部分可追偿（`auctionShortfall`、`salvor_recovers_shortfall`、`no_shortfall_when_proceeds_sufficient`）。自拍卖之日起满一年无人认领的归国家所有（`unclaimedYearElapsed`、`escheatsToState`、`escheat_not_before_one_year`、`escheat_after_one_year_unclaimed`、`claimed_property_not_escheated`）。
+
+### 同一所有人的船舶与国家主管机关（第二百、二百零一条）
+
+同一船舶所有人的船舶之间的救助适用本章（`salvageEligibleByOwnership`、`same_owner_ships_salvage_covered`、`different_owner_ships_salvage_covered`）；国家有关主管机关从事或者控制的救助作业，救助方享受本章的权利和补偿（`stateAuthorityOperationCovered`、`state_authority_salvage_covered`、`non_state_authority_operation_outside_article_201`）。
+
+### 发现的解释空白（均登记为 `interpretiveGap`，不作立法缺陷）
+
+1. **第一百九十一条第二款「增加部分不得超过救助费用的百分之一百」的基数**：是全部增加相对 100% 基础合计不超过 100%（总上限 200%），还是在环境效果增加的 30% 之上进一步增加不超过 100%（合计 230%）。`specialCompensation` 采用 200% 读法；`cap_readings_differ` 证明两读法数值不同。
+2. **第一百九十二条按获救价值比例承担的取整**：报酬 100、三个获救价值各为 1 时每人 33、合计 99，出现尾差（`apportion_rounding_shortfall`），条文未定取整口径。
+3. **第一百九十九条「获救满九十日」的起算点**：自救助作业结束、财产到达或者交付起算，条文未明；`auction_start_date_readings_differ` 证明同一事实日在不同起算点下结论不同。
+4. **第一百九十五条第（一）项「不属于履行上述义务的特殊劳务」的边界**：同一劳务是否落入特殊劳务的两种认定直接决定有无救助款项请求权（`special_service_classification_changes_eligibility`）。
+5. **第一百九十四条「合理的份额」**：无计算公式，条文只要求「合理」；`lifeSalvageShare` 以不超过救助款项总额的份额模型记录，具体数额属裁量。
+
+### 法源与模型登记
+
+| 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
+|---|---|---|---|---|
+| `MaritimeSalvage.lean` | `maritime_law` | 2025-10-28 | 第 180 至 201 条 | 137 |
+
+主法源取第一百八十八条（无效果无报酬），其余二十一条以 `supporting` 登记；`moduleJudgments` 登记 58 项实质判断，`statuteModel` 的模型值即该元组，故法源与判断闭合于同一依赖闭包。
+
+### 不建模的部分
+
+已就位的海底矿物资源作业平台与移动式近海钻井装置由第一百八十二条排除；救助报酬与特别补偿的协商、诉讼、仲裁程序与证据规则不展开；第 189 条十项因素的具体权重、第 195 条特殊劳务的个案认定、第 191 条的救助费用核定属外部事实与裁量；第 199 条的一年以 365 日近似表示；海难救助与共同海损、船舶优先权之间的实体竞合不在本章展开。
+
+---
+
+## 《海商法》第六章船舶租用合同：定期租船、光船租赁与法定停租
+
+第六章四节共 37 条（一百二十七至一百六十三条）。本批落地 `MaritimeShipCharter.lean`（122 条定理），覆盖第一百二十七、一百二十八条与第一百三十八至一百六十三条，共 28 条；第一百二十九至一百三十七条的航次租船合同不重建——该节的实体规则是第一百二十九条第二款援引第四章，已分别落在 `MaritimeCargoCarriage` 与 `MaritimeCargoDocuments`。
+
+### 一般规定：书面形式与「本章是补充性规则」
+
+第一百二十七条第二款要求租船合同采书面形式，`all_three_kinds_need_writing` 证明三类租船合同一律适用、无例外；`oral_charter_fails_form` 表明口头订立不满足形式要件。
+
+第一百二十八条是本章最重要的结构性条款：本章关于出租人与承租人权利义务的规定，「仅在租船合同没有约定或者没有不同约定时适用」。`chapterRuleEffective` 把它拆成两个自变量——法定结论与「另有不同约定」——并给出两向结论：`chapter_rules_are_default_only`（有不同约定时法定结论不适用）与 `default_rule_applies_without_agreement`（无不同约定时法定结论原样生效）。补充性不等于被架空，两者必须同时成立。
+
+与之相对的是强制性：第六章唯一的无效条款是第一百二十九条第三款（航次租船违反第四十八条、第五十条的条款无效）。`chapter_six_has_one_void_clause` 与 `no_void_clause_in_time_or_bareboat` 把这条从条文枚举落实为命题，同时明确它只出现在航次租船节。**补充性与强制性不能混为一谈**：前者是「可以另约」，后者是「约了也无效」。
+
+### 定期租船与光船租赁的八项结构差异
+
+两节不是同一制度的两个版本，而是责任分配相反的两个体系。`time_versus_bareboat_differences` 一次证成八项差异，逐项都有条文依据：
+
+| 项 | 定期租船 | 光船租赁 | 条文依据 |
+|---|---|---|---|
+| 配员 | 出租人配备船员 | 不配备船员 | 138 / 153 |
+| 占有 | 条文只写「使用」 | 写明「占有、使用和营运」 | 138 / 153 |
+| 保养维修 | 出租人采取合理措施恢复 | 承租人负责保养维修 | 142(1) / 156 |
+| 保险 | 无条文 | 承租人按约定价值投保并付费 | — / 157 |
+| 约定事项表 | 14 项，含船速、燃料消耗 | 16 项，含检验、维修、保险、解除条件 | 139 / 154 |
+| 转租转让 | 转租只须及时通知 | 须出租人书面同意 | 146 / 159 |
+| 设定抵押权 | 无限制 | 须承租人书面同意 | — / 160 |
+| 欠租宽限 | 0 日 | 连续超过 7 日 | 149 / 161(1) |
+
+约定事项表的差异由 `termListed` 与 `termCount` 机械核算：`time_charter_term_count` 为 14、`bareboat_term_count` 为 16；`speed_and_fuel_only_in_time` 与 `inspection_maintenance_insurance_termination_only_in_bareboat` 逐项给出归属。差异不是修辞：船速与燃料消耗入表，是因为承租人关心船舶性能而由出租人配员；船舶检验、维修、保险入表，是因为承租人自己维持船舶。
+
+### 停租：法定的任意性规则，且只在定期租船存在
+
+第一百四十二条第二款：船舶不符合约定的适航状态或者其他状态，不能正常营运**连续满二十四小时**的，对因此而损失的营运时间，承租人不付租金，但状态由承租人造成的除外。三个结论：
+
+1. **门槛是二十四小时整**。`off_hire_needs_full_24_hours` 证明二十三小时不停租、二十四小时停租；`off_hire_hours_monotone` 给出对连续时长的单调性。
+2. **不以出租人有过错为要件**（`off_hire_is_fault_independent`）。这与第一款「采取可能采取的合理措施」的尽力义务是两条独立的线：出租人已尽力而船舶仍不适航的，第一款不违反（`persisting_unfitness_is_not_maintenance_breach`），第二款的停租权照样成立。停租是无过错救济，不是违约救济。
+3. **停租只免除「因此而损失的营运时间」的租金**，不是全额免租。`off_hire_deduction_conserves_total` 证明应付租金加免除额恰等于按总时长计算的租金；`off_hire_is_partial_not_full_waiver` 证明停租短于总时长时应付租金仍为正。
+
+停租的规范属性要靠第一百二十八条与第一百六十二条两处拼接才说得清：
+
+- 对定期租船，二十四小时规则**是法定的**（第一百四十二条直接适用），**但只是补充性的**（第一百二十八条允许不同约定）。`off_hire_is_a_default_rule` 同时证成两面：`offHireEffective true false = true`（无不同约定时法定成立）、`offHireEffective true true = false`（有不同约定时法定不适用）。所以正确的说法是「法定的任意性规则」，而不是在「法定」与「约定」之间二选一。
+- 对光船租赁，第一百六十二条的准用清单是「第一百四十三条、第一百四十四条第一款、第一百五十一条和第一百五十二条」，**不含第一百四十二条**。`off_hire_rule_not_imported` 与 `off_hire_statutory_only_in_time_charter` 证明光船没有二十四小时法定停租。光船唯一的法定停租是第一百六十一条第二款：船舶灭失或者失踪的，租金自灭失或者得知其最后消息之日起停止支付，预付租金按比例退还（`bareboat_statutory_off_hire_only_on_loss`），其余停租靠约定。
+
+准用清单的封闭性还有两处后果：第一百四十四条第二款（活动物、危险货物须事先征得出租人同意）不在准用之列（`dangerous_cargo_consent_not_imported`），第一百四十七条（所有权转让不影响合同）也不在准用之列（`ownership_transfer_rule_not_imported`）。`import_list_is_exactly_four` 给出准用项数恰为四项。
+
+### 光船租赁与船舶担保物权的交叉
+
+第一百五十八条第二款把扣押风险按致扣事由分配：`arrestLossBearer` 对所有权争议、出租人债务一律归出租人，对承租人占有使用营运的原因归承租人（`owner_bears_arrest_from_title_and_debt`、`charterer_bears_own_operation_arrest`）。这是「谁的原因谁承担」，与第一百五十八条第一款方向相反。
+
+光船租赁本身不改变船舶优先权、留置权与抵押权的受偿位次：本章没有一条调整顺位的条款，且第一百五十三条以下移转的是占有与营运，不是所有权，故第二十五条「优先权不因船舶所有权转让而消灭」的例外也无从触发。`charterSecurityOrder` 直接复用 `MaritimeShipSecurity.securityPrecedes`，`bareboat_does_not_alter_security_order` 证明光租期间的受偿序与无光租时是同一个函数，`security_rank_independent_of_charter` 固定四类秩为 0/1/2/3，`lien_order_survives_bareboat` 给出扣押拍卖时的两支具体位次。
+
+同时要把第一百五十条与第三十条切开：前者留置的是「船上属于承租人的货物和财产以及转租船舶的收入」，不是船舶本身。`hire_lien_covers_three_targets`、`hire_lien_excludes_third_party_cargo`、`hire_lien_is_not_ship_lien` 划定范围，`hire_lien_outside_security_ranking` 说明它不进入四类位次——两处「留置权」不是同一个制度。
+
+### 欠租解除、最后航次与租购条款
+
+第一百四十九条的定期欠租解除不设宽限期（`time_charter_termination_without_grace`），第一百六十一条第一款要求「连续超过七日」：`day_seven_insufficient` 证明第七日不成立、`day_eight_sufficient` 证明第八日成立。`same_default_different_grace` 把 0 与 7 并列，说明同样的欠租事实在两个体系下时间后果不同。
+
+第一百五十二条的超期用船权须两项要件（合理计算的近似性、可能超过），`overrunHireRate` 取合同租金率与市场租金率之大者：`market_rate_dominates`（市场高则按市场）、`contract_rate_is_floor`（市场不高则仍按合同）、`overrun_rate_not_below_contract`（超期租金率不低于合同率）。
+
+第一百六十三条的租购条款是「付清即移转」，与第八条的登记对抗不矛盾：`title_transfer_and_registration_are_distinct_relations` 把两者并置，前者解决内部归属，后者解决对外对抗，两个命题落在不同关系上，不构成冲突。
+
+租期内的状态维持另有配合：第一百五十一条的还船状态以「自然磨损」为免责线（`natural_wear_excluded`、`excessive_wear_breaches`），修复与赔偿是选择关系（`redelivery_remedies_are_alternative`）；第一百四十八条的承租人份额以「扣除后的余额的百分之五十」表示，扣除的四项顺序不影响余额（`deduction_order_irrelevant`），`refund_and_used_are_complementary` 与 `off_hire_deduction_conserves_total` 一同把「按比例」写成可检验的守恒式。
+
+### 发现的解释空白（均登记为 `interpretiveGap`，不作立法缺陷）
+
+1. **第一百四十条第二款的沉默后果**。承租人应在接到通知后四十八小时内将解除或继续租用的决定通知出租人，逾期不通知的后果条文未定。`decisionWindowRespected` 以「不迟于通知后第四十八小时」为口径（此处不用 `MaritimeCore.hoursElapsed`：该函数表达「已届满」且单调，与「是否在期间内」在届满日当日重合、其后分岔）。三种读法对「能否解除」「租金是否仍付」给相反答案（`silence_reading_gap`）。
+2. **第一百四十二条第二款「其他状态」是否涵盖扣押**。定期节没有类似第一百五十八条的扣押分配条款，因出租人债务被扣押能否算「其他状态」进而停租，条文未明（`arrest_off_hire_readings_diverge`）。
+3. **第一百五十二条市场租金率的确定时点**。还船日与航次结束日两个基准在「合同率不高于还船日市场率、还船日市场率低于航次结束日市场率」时给出不同结果（`market_rate_basis_diverges`）。
+4. **第一百六十条违反所设抵押权的效力**。该条第二款只给赔偿责任，未定未经承租人书面同意的抵押权是无效还是有效而赔偿（`mortgage_without_consent_readings_diverge`）。
+5. **光船租赁的登记**。本章逐条无「登记」字样（`chapter_six_mentions_registration` 四节全假），第一百二十七条只要求书面形式，第八条只把登记对抗系于所有权，故未登记的光船租赁对第三人的效力须由船舶登记规则填补，两读结论相反（`bareboat_registration_readings_diverge`、`no_chapter_six_basis_for_registration`）。
+6. **第一百四十八条扣除超过救助款项时的负担**。扣除总额超过救助款项时余额为负，条文未定由谁负担；截断读法把份额记为零而超过部分无人负担（`excess_deduction_is_undetermined`）。
+
+### 法源与模型登记
+
+| 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
+|---|---|---|---|---|
+| `MaritimeShipCharter.lean` | `maritime_law` | 2025-10-28 | 第 8、30、127、128、138–152、153–163 条 | 122 |
+
+主法源取第一百四十二条（停租），其余 29 条以 `supporting` 登记，`moduleJudgments` 登记 78 项实质判断，`statuteModel` 的模型值就是该元组，故法源与判断闭合于同一依赖闭包。
+
+### 不建模的部分
+
+第一百二十九至一百三十七条（航次租船）不重建，其当事人权利义务援引第四章、`MaritimeCargoCarriage` 已覆盖；「安全港口」「谨慎处理」「合理措施」「经合理计算」等行为标准与事实认定属外部事实；光船租赁登记的实体要件属船舶登记规则，本章无条文；海难救助款项的计算细节属第九章，本模块只取第一百四十八条的扣除与百分之五十。定期租船占有归属的学理争论不在文本射程内，本模块按条文写明的部分记录。
+
+---
+
+## 《海商法》船舶所有权：四项权能、登记对抗、融资租赁与建造中归属
+
+第二章第一节「船舶所有权」第七至第十条，4 条，落地 `MaritimeShipOwnership.lean`（34 条定理）。本模块补齐此前 15 个海商法业务模块只引用而未正式建模的覆盖空缺：第八条只被 `MaritimeShipCharter` 在 docstring 中引用，第十三条（抵押权）由 `MaritimeShipSecurity` 承接，第四条（登记取得国籍）已在 `MaritimeBasic`，均不冲突。
+
+### 第七条：四项权能是合取而不是可选清单
+
+`OwnershipPowers` 承载占有、使用、收益、处分四项 Bool 事实，`ownsShip` 取四者合取。`ownership_needs_all_four` 给出充要条件，`all_four_powers_yield_ownership` 给出齐备即成立，`ownership_fails_if_any_power_missing` 把四种缺失情形一次证成：缺任一权能都不是条文意义上的船舶所有权。条文用顿号并列四项、没有「或者」，故不是可择一的权利束，而是四项并列的构成要素。
+
+### 第八条第一款：登记不是生效要件，登记要件的功能是对抗
+
+四种变动（设立、变更、转让、消灭）由 `ownershipChangeRequiresRegistration` 全部登记为须登记，`all_four_ownership_changes_need_registration` 与 `no_ownership_change_is_exempt` 证明无豁免样态。
+
+登记与对抗分离成两个命题：
+
+- `ownershipChangeEffective` 恒为真：未登记的所有权变动在当事人之间仍然有效（`registration_is_not_validity_requirement`、`unregistered_change_still_effective_but_unopposable`）；
+- `ownershipMayOpposeGoodFaithThirdParty registered goodFaith := registered || !goodFaith`：未登记且第三人善意时不可对抗（`unregistered_cannot_oppose_good_faith`），已登记可以对抗（`registered_can_oppose_good_faith`），第三人非善意时未登记并不当然不能对抗（`unregistered_may_oppose_bad_faith`）；完整刻画为 `opposable_iff_registered_or_not_good_faith` 与 `opposable_against_good_faith_iff_registered`。
+
+「未经登记，不得对抗善意第三人」是一条蕴含命题；善意第三人的认定（时点、知情范围、举证）不由条文给出，作为外部 Bool 输入。这是登记对抗主义而非登记生效主义的标准读法，条文本身只写了「应当登记」+「不得对抗」，两层结构由本模块显性化。
+
+### 第八条第二款：融资租赁的两项救济是选择关系
+
+- 出租人的所有权适用同一登记对抗规则：`financeLeaseLessorMayOpposeGoodFaithThirdParty` 复用 `ownershipMayOpposeGoodFaithThirdParty`，`finance_lease_lessor_registration_rule` 证明未登记不可对抗善意第三人、已登记可以；
+- 承租人支付租金义务：`financeLeaseRentDuty` 恒真（`finance_lease_charterer_must_pay_rent`），不因出租人未登记而消灭；
+- 触发条件：`financeLeaseArrearsRemedyTrigger` 取「已经催告 ∧ 合理期限经过 ∧ 仍不支付」的合取，`finance_lease_remedy_trigger_iff` 给出充要条件，`finance_lease_no_remedy_before_conditions` 证明缺任一条件均不触发；
+- 两项救济：`FinanceLeaseRemedy` 枚举请求全部租金与解除合同收回船舶，`lessorMayChoose` 对两项返回同一触发条件；`finance_lease_remedies_share_trigger` 证明二者地位对称，`finance_lease_two_remedies_are_electable` 证明触发后两项都可选。法条用「也可以」连接，故是**可择一的选择关系**，不是必须并用的并列关系，也不是有先后顺位的累积救济。
+
+### 第八条第三款：转让的书面形式
+
+`transferWritingRequired written := written` 只以书面与否为判据：`written_transfer_satisfies_form`、`oral_transfer_fails_form`、`transfer_writing_requirement_iff` 证明书面合同满足、口头转让不满足、且形式要件恰为书面。
+
+### 第九条：共有登记与三类主体的查询权
+
+共有人三类主体（法人、非法人组织、自然人）由 `CoOwnerKind` 枚举，`coOwnerKindEligible` 对三类均为真（`all_three_coowner_kinds_eligible`）。共有以人数判定：`isCoOwnedShip ownerCount := 2 ≤ ownerCount`（「两个以上」含本数 2），`coownership_registration_required` 证明共有人数为二以上即须登记，`single_owner_is_not_coowned` 证明单一所有人不触发共有登记。未登记共有同样不得对抗善意第三人（`unregistered_coownership_cannot_oppose_good_faith`）。
+
+查询权主体三类：`OwnershipQuerySubject` 枚举船舶权利人、利害关系人、有关国家机关，`mayQueryOwnershipRegister` 对三类均为真（`all_three_query_subjects_may_query`、`query_right_held_by_all_three_subjects`）。条文本款对三类主体作同一「可以依法查询」处理，**未规定**三类之间的查询范围差异，故本模块按统一有权建模，并把「依法」的具体条件列为外部事实。
+
+### 第十条：建造中船舶所有权归属的条件优先结构
+
+`ConstructionAgreement` 区分有约定（clear）、没有约定（absent）、约定不明确（unclear）；`ConstructionOwner` 区分造船人与其他主体。`constructionShipOwner` 实现条件优先：
+
+```
+constructionShipOwner clear agreed   = agreed
+constructionShipOwner absent agreed  = .shipbuilder
+constructionShipOwner unclear agreed = .shipbuilder
+```
+
+`clear_agreement_controls` 证明约定明确时按约定，`absent_or_unclear_goes_to_shipbuilder` 证明两者均归造船人，`construction_owner_cases` 给出三分支展开，`agreement_prevails_only_when_clear` 证明约定的非造船人归属只在明确约定时出现（约定不明等同于没有约定）。
+
+### 发现的解释空白
+
+- 第八条第二款「合理期限」的长度未规定，以 `reasonablePeriodElapsed` 外部事实承载，不预设天数；
+- 同款「未经登记」未指明是船舶所有权登记还是融资租赁登记，按与第一款同一的船舶所有权登记处理；
+- 第九条第二款「依法查询」的条件、程序与三类主体查询范围是否有差异未规定；
+- 第十条未规定建造中船舶所有权协议的形式，也未给「约定不明确」的认定标准；
+- 第八条第一款「善意」的认定标准未在条文内规定。
+
+上述均属规范空白（`interpretiveGap`）或外部事实，不当作立法缺陷。
+
+### 法源与模型登记
+
+| 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
+|---|---|---|---|---|
+| `MaritimeShipOwnership.lean` | `maritime_law` | 2025-10-28 | 第 7、8、9、10 条 | 34 |
+
+本模块以第七条为主法源，第八、九、十条以 `supporting` 登记；`moduleJudgments` 登记 16 项实质判断（`coveredArticleCount`、`coveredArticle`、`ownsShip`、`ownershipChangeRequiresRegistration`、`ownershipMayOpposeGoodFaithThirdParty`、`ownershipChangeEffective`、`financeLeaseArrearsRemedyTrigger`、`lessorMayChoose`、`financeLeaseRentDuty`、`financeLeaseLessorMayOpposeGoodFaithThirdParty`、`transferWritingRequired`、`coOwnerKindEligible`、`isCoOwnedShip`、`coOwnershipRequiresRegistration`、`mayQueryOwnershipRegister`、`constructionShipOwner`），`statuteModel` 的模型值就是该元组，故法源与判断闭合于同一依赖闭包。
+
+### 不建模的部分
+
+登记机关的审查标准与登记程序、查询程序、融资租赁合同的成立与效力（由合同法一般规范调整）、船舶身份判断本身（复用 `MaritimeBasic.Ship`/`isShip`）、期间代数与 SDR 换算（复用 `MaritimeCore`）均不重复建，属外部事实、他法或共享内核。
+
+---
+
+## 《海商法》船舶物权的受偿顺序与共享内核
+
+第十一章之外，海商法对同一船舶上竞合的担保物权给了三条各自独立的顺位规则：第十九条给抵押权内部的三段秩序，第二十三条给优先权内部的两层秩序，第三十条第三款只给一句相对位次。三条拼起来才是完整的受偿序。本批落地 `MaritimeCore.lean`（共享内核，30 条定理）与 `MaritimeShipSecurity.lean`（船舶物权，73 条定理）。
+
+### 四类担保物权的受偿全序
+
+`securityRank` 给四类各一个秩：优先权 0、留置权 1、已登记抵押权 2、未登记抵押权 3。前三级来自第三十条第三款「留置权先于船舶抵押权受偿，后于船舶优先权受偿」与第十九条第二项「已经登记的先于未登记的受偿」的直接拼接；第四级是第十九条第三项的比例受偿。
+
+全序的三条性质逐条落实：`security_precedes_irrefl` 关掉自反，`security_precedes_asymm` 关掉反对称，`security_precedes_trans` 由秩上的 `Nat.lt_trans` 传递。`security_precedes_total` 给出三支穷尽——或者 a 先于 b，或者同类，或者 b 先于 a；`security_comparable` 把它收窄为「不同两类必有先后」，这就是「全序而非偏序」的正面表述：不存在既非先于、也非后于、也非同一顺位的一对。`security_strict_total` 再加强为「不同两类恰有一支成立」。
+
+四类之间逐对成立的是 `four_kind_order`，另有三条单点结论：`maritime_lien_first`（优先权先于其余三类）、`ship_lien_between`（留置权后于优先权、先于两类抵押权）、`registered_before_unregistered_kind`。
+
+### 第四类不是排序，是同顺位内的比例分配
+
+未登记抵押权之间没有先后——第十九条第三项给的是「按照担保的债权比例受偿」，不是排序。`unregistered_no_priority` 证明两笔均未登记的抵押权互不先于，`unregistered_shares_ignore_time` 证明其分子只由债权额决定、与登记时间无关。故严格说来，四元结构是「三个受偿层 + 一个层内比例规则」：前三层排序，第四层与同顺位请求分摊。把第四层也说成排序，会把第十九条第三项读成第一项的变体。
+
+### 层内还要再排序：秩 × 时间
+
+第十九条第一项在「已登记抵押权」这一层内部还要按登记时间排，故完整的位次不是单参数的秩，而是「秩 × 该层内时间」的二元键：`payoutKey` 给出键，`keyPrecedes` 给字典序。由此得到两条互补结论：`key_class_dominates_time`（秩不同时登记时间不影响先后——优先权不因抵押权登记更早而退后）与 `key_same_class_uses_time`（同层时登记早者先受偿）。`key_precedes_total` 证明这个二元键上的字典序仍是全序。
+
+### 费用先行是分配函数的减项
+
+第二十四条把诉讼费用、保存拍卖变卖费用、为共同利益支付的其他费用列为从价款中先行拨付。`distributableProceeds` 把可分配价款定义为价款减费用，`fees_reduce_pool` 与 `fees_exhaust_pool` 给出两条边界。由于扣减发生在分层之前，费用不受任何顺位约束（`prior_total_maritime_lien` 说明第一层之前没有请求，其可分配额就是扣费后的价款本身）。
+
+逐层受偿由 `kindTotal`（层内请求总额）、`priorTotal`（先于该层的请求总额）、`layerAvailable`（层内可分配余额）、`layerPaid`（层内实得，取层总额与余额的较小者）四个函数给出。核心反例命题是 `later_layers_zero_not_proportional`：第一层请求已用尽价款时，留置权与两类抵押权全部归零——后位请求权归零，而不是跨顺位按比例削减。比例只发生在同一顺位内部，由 `layer_takes_all_available_when_insufficient`（不足时该层恰用尽余额）与 `layer_full_when_sufficient`（足额时该层全额受偿）两条刻画。
+
+### 优先权内部：基准序、但书与组内规则
+
+第二十三条第一款给基准序（按第二十二条的项序，1 至 5），但书把第四项（海难救助）在后于第一项至第三项发生时提到最前；第二款给组内规则——第一、二、三、五项组内不分先后、不足按比例，第四项组内后发生先受偿。
+
+`lienItemBaseRank` 与 `lienItemEffectiveRank` 分别给出基准序与含但书的有效序。`salvage_moves_to_front` 与 `salvage_stays_third` 是但书的两面，`tort_property_always_last` 固定第五项恒在最后，`other_items_keep_order` 与 `injury_before_dues` 证明但书只移动救助一项、不扰动第一至第三项的相对序。`lien_items_are_totally_ordered` 证明五项的有效秩两两不同（恰为 0 至 4 的一个排列），故优先权内部也是全序。
+
+组内规则不同构是这条的要点：`two_group_regimes_differ` 把「按比例」与「逆时序」并列，`salvage_group_later_first` 给出逆时序的正面表述（先发生的请求反倒后受偿），`pro_rata_group_has_no_order` 说明同组按比例时谁都不先于谁。**组间规则与组内规则结构不同，不能统一实现**。
+
+### 发现的解释空白
+
+**已登记抵押权同一时间登记**（`same_registration_time_is_gap`）：第十九条第一项只说按登记时间先后，第三项的比例规则只给未登记的。登记时间相同时两条都不适用，第一项给不出唯一顺位。这是规则未覆盖而非条文自相矛盾，登记为 `interpretiveGap`，不当作 `legislativeDefect`。
+
+**第二十三条但书的量词读法**（`hook_quantifier_readings_diverge`）：但书写「后于第一项至第三项发生」。全称读法（晚于全部三项）使顺位唯一；存在量词读法（晚于其中任一项）会出现「救助先于港口费、港口费先于工资、工资先于救助」的循环。本模块按全称读法建模，并把两读的分歧证成可比较的命题。取时点（工资 1、人身伤亡 3、港口规费 5、救助 4），全称读法不触发、存在读法触发，两读对「救助是否提到最前」给相反答案。
+
+### 共享内核：哪些是实质判断，哪些只是工具
+
+`MaritimeCore.lean` 分四块：计算单位与换算、期间代数、比例分配、顺位抽象。标注按「改了这个定义法条结论会不会变」来分。
+
+标 `legal_model` 的四个函数是实质的：`sdrToRmbFen` 直接编码第三百零六条第二句的换算（人民币数额 = 每单位 SDR 的人民币分 × SDR 数）；`periodElapsed` 编码「满一年」「满六十日」的判据（起算日加期间不迟于该日）；`proRataNumerator` 编码第十九条第三项、第二十三条第二款等处的按比例受偿（分子 = 池 × 权重）；`outranks` 编码「先于受偿」。另有五项同属实质：`calcUnitIsSdr`（第一款计算单位即特别提款权）、`convertAt`（按指定基准日换算）、`hoursElapsed`（以小时计的届满）、`suspendedExpiry`（中止后届满日）、`totalWeight`（比例分母）。
+
+标 `legal_auxiliary` 的是承载外部事实或编号的结构：`SdrRate`（汇率水平由国际货币基金组织发布，条文明文不规定其数值）、`ConversionDate`（三个基准日的枚举）、`Weighted`（权项编号与权重）、`Rank`（秩的载体）、`PeriodUnit`（日与小时的枚举），以及分配守恒的算术引理。判断依据是：这些结构换成别的表示，法条结论不变；反之 `sdrToRmbFen` 若改成除法或换成别的汇率基准，第三百零六条的结论立刻变。
+
+期间部分最实质的一条是 `bar_on_suspension_is_effective`：第二十八条第二款「一年期限不得中止或者中断」若允许中止，届满日必然后移，故「允许中止并以中止后日期为届满日」与该款不能同时成立。这把一句禁止性规定从注释变成了可检验的不相容。
+
+### 法源与模型登记
+
+| 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
+|---|---|---|---|---|
+| `MaritimeCore.lean` | `maritime_law` | 2025-10-28 | 第 19、23、28、30、306 条 | 30 |
+| `MaritimeShipSecurity.lean` | `maritime_law` | 2025-10-28 | 第 12、16、17、18、19、20、22、23、24、25、27、28、30、31、32 条 | 73 |
+
+`MaritimeCore` 以第三百零六条为主法源，第 19、23、28、30 条以 `supporting` 登记；`MaritimeShipSecurity` 以第十九条为主法源，其余十四条以 `supporting` 登记。两个模块的 `moduleJudgments` 分别登记 9 项与 34 项实质判断，`statuteModel` 的模型值就是该元组，故法源与判断闭合于同一依赖闭包。
+
+### 不建模的部分
+
+第十一条（抵押权定义）作为类型接口由第十二条的设立要件承接；第十三条的登记项目、第十四条的建造中船舶抵押登记文件、第十五条的强制投保义务、第二十一条的优先权定义、第二十六条的随请求转移、第二十九条的责任限制章边界留待本批其余模块或下一批。登记机关的审查标准、扣船与拍卖的程序要件（第二十七条已作为布尔要件登记，具体程序属《海事诉讼特别程序法》）、海事赔偿责任限制（第二十九条明文把本章排除在第十一章影响之外）均属外部事实或他法，本模块不代建。
+
+---
+
+## 《海商法》第十四章时效：期间类型、90 日追偿与双上限
+
+第十四章「时效」（第二百八十三至二百九十四条，12 条）落地 `MaritimeTimeBar.lean`（44 条定理），覆盖第二百八十三条至第二百九十四条全部条文。期间计算复用 `MaritimeCore.lean` 的 `periodElapsed`；一年按 365 日、六个月按 180 日换算为日数，属建模口径。
+
+### 期间类型 × 起算点（第二百八十三至二百九十二条）
+
+第二百八十三条以 `DisputeForum` 枚举诉讼与仲裁，`disputeForumPermitted` 对两者均许可（`dispute_forum_permitted_both`）。其余各条的期间以 `TimeBar` 承载——「请求权类别 × 起算点」二元组，期间长度由 `timeBarYears` 给出，起算点由 `AccrualPoint` 封闭枚举、`timeBarOf` 对号入座：
+
+| 请求权类别 | 期间 | 起算点 | 条号 |
+|---|---|---|---|
+| 海上货物运输赔偿（对承运人、实际承运人） | 1 年 | 货物交付或者应当交付之日 | 284 第一款 |
+| 海上货物运输赔偿（对托运人、收货人、运输单证持有人） | 1 年 | 知道或者应当知道权利被侵害之日 | 284 第一款 |
+| 海上旅客运输赔偿 | 2 年 | 应当离船之日（死亡）、离船或者应当离船之日（人身伤害、行李） | 285 |
+| 租船合同 | 2 年 | 知道或者应当知道权利被侵害之日 | 286 |
+| 海上拖航合同 | 1 年 | 知道或者应当知道权利被侵害之日 | 287 |
+| 船舶碰撞 | 2 年 | 碰撞事故发生之日 | 288 第一款 |
+| 船舶碰撞追偿 | 1 年 | 连带支付损害赔偿之日 | 288 第二款 |
+| 海难救助 | 2 年 | 救助作业终止之日 | 289 |
+| 共同海损分摊 | 1 年 | 共同海损理算结束之日 | 290 |
+| 海上保险赔偿 | 2 年 | 知道或者应当知道海上保险事故发生之日 | 291 |
+| 船舶油污损害 | 3 年 | 损害发生之日 | 292 |
+
+十条期间分别以 `cargo_bar_one_year`、`passenger_bar_two_years`、`charter_bar_two_years`、`towage_bar_one_year`、`collision_bar_two_years`、`collision_recourse_bar_one_year`、`salvage_bar_two_years`、`general_average_bar_one_year`、`marine_insurance_bar_two_years`、`oil_pollution_bar_three_years` 证成。货物运输的两类相对人以 `cargoClaimTimeBar` 的布尔参数区分（`cargo_against_carrier_accrual`、`cargo_against_other_side_accrual`）。届满判据 `barredOn_iff_period_elapsed` 证明「某日已过时效」当且仅当起算日加期间不迟于该日。
+
+### 90 日追偿时效（第二百八十四条第二款）
+
+`cargoRecourseTriggered` 记录两项触发条件：前款时效已经届满，或者至届满不足九十日；`cargoRecourseExpiry` 把届满日定在「解决原赔偿请求之日 + 90 日」。`cargo_recourse_triggered_of_expired` 证成已届满必然触发；`cargo_recourse_not_triggered_when_ample` 证成未届满且剩余不少于九十日时不触发；`recourse_extends_beyond_ordinary_expiry` 证成剩余不足九十日时追偿时效的届满日晚于原时效届满日，追偿请求人获得完整九十日；`ninety_days_shorter_than_cargo_year` 证成 90 日短于货物运输普通时效的一年（90 < 365）。
+
+### 双上限（第二百八十五条 3 年、第二百九十条 6 年、第二百九十二条 6 年）
+
+三类情形统一取 `min 普通期间届满日 最长上限届满日`：
+
+- **旅客死亡（第 285 条第一项）**：`passengerDeathExpiry` 区分死亡是否发生在运输期间。发生在运输期间的自应当离船之日起二年（`passenger_death_during_carriage`）；因运输期间内伤害离船后死亡的，取自死亡之日起二年与自离船之日起三年的较早者（`passenger_death_after_disembark_cap`、`passenger_death_cap_prevails`）。人身伤害与行李请求自离船或者应当离船之日起二年（`passenger_injury_baggage_from_disembark`）。
+- **共同海损分摊（第 290 条）**：`generalAverageExpiry = min（理算结束 + 1 年）（航程终止 + 6 年）`；`general_average_expiry_le_six_year_cap` 证成六年上限，`general_average_cap_prevails` 与 `general_average_ordinary_prevails` 分别证成「普通期间越过上限时上限优先」与「普通期间未越过上限时普通期间优先」。
+- **船舶油污损害（第 292 条）**：`oilPollutionExpiry = min（损害发生 + 3 年）（事故发生 + 6 年）`；`oil_pollution_expiry_le_six_year_cap`、`oil_pollution_cap_prevails`、`oil_pollution_ordinary_prevails` 给出同样的两种优先情形。
+
+即最长上限并非独立起算的另一段时效，而是对普通时效的封顶：两者先届满者优先。
+
+### 中止与中断（第二百九十三、二百九十四条）
+
+- **中止（第 293 条）**：`inFinalSixMonths` 只在届满前六个月内为真，取 `today < expiry` 且 `expiry ≤ today + 180`（届满日前 180 日至前一日）；`suspensionApplies` 要求同时在该窗口内并存在不可抗力或者其他障碍（`suspension_only_in_final_six_months`、`suspension_not_applied_before_final_six_months`、`suspension_only_before_expiry`、`suspension_not_applied_at_or_after_expiry`）。届满日当日 `periodElapsed` 已判届满，故`timeBarExpired` 与 `suspensionApplies` 互斥（`expired_and_suspended_disjoint`）；货物运输一年时效的边界回归 `cargo_two_hundred_ninety_three_boundary_regression` 固定：第 364 日未届满且可中止、第 365 日已届满且不得中止、第 366 日已届满且不得中止。`suspendedExpiry` 把届满日重设为原因消除之日加 180 日（`suspension_full_six_months_boundary`）。
+- **中断（第 294 条）**：`InterruptionGround` 枚举提出履行请求、提起诉讼、申请仲裁、被请求人同意履行义务四项一般事由，另加申请扣船这一海事特别事由（`interruption_ground_count`、`arrest_application_is_interruption_ground`）。`interruptionStartDay` 对扣船取申请扣船之日（`arrest_interrupts_on_application_date`）；`restartDay` 对诉讼、仲裁与扣船程序取程序终结日，其余取中断日（`suit_restarts_after_procedure_end`）；`interruptionExpiry` 从重新起算日加回完整期间（`interruption_restart_gives_full_period`）。
+- **与《民法典》第 194、195 条的差异**：中止「原因消除之日起满六个月届满」与《民法典》第 194 条第二款一致；但本章中止原因只以「不可抗力或者其他障碍」概括，未列举第 194 条的具体情形。中断事由正面列举四项，没有《民法典》第 195 条「与提起诉讼或者申请仲裁具有同等效力的其他情形」的兜底项，另以第二款把申请扣船列为中断事由并明确自申请之日起中断。对照条文不入本模块法源登记。另衔接 `MaritimeCore.lean` 登记的第 28 条第二款：船舶优先权的一年期限不得中止或者中断，是第十四章中止中断的特别例外。
+
+### 时效的效力与解释空白
+
+第十四章只规定期间、起算、中止与中断，未规定时效届满后实体请求权是否消灭，也未如《民法典》第 192 条那样规定届满产生抗辩权。`timeBarExpired` 只记录「期间已届满」这一事实（`time_bar_expired_iff`），不把届满等同于请求权消灭；效力问题登记为法源解释空白，留待《民法典》一般规则与司法解释填补。
+
+其他建模边界：期间以「日」为单位的 Nat 计算，不处理闰年与大小月；「知道或者应当知道」「不可抗力或者其他障碍」「有关程序终结」「解决原赔偿请求」等属外部认定的事实，以 Bool 或日期参数承载；第 288 条第三款对第 179 条请求权的准用只作覆盖登记，不展开第 179 条的责任构成。第 285 条三年上限只适用于「因运输期间内的伤害而导致旅客离船后死亡」的分支。
+
+### 法源与模型登记
+
+| 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
+|---|---|---|---|---|
+| `MaritimeTimeBar.lean` | `maritime_law` | 2025-10-28 | 第 283 至 294 条 | 44 |
+
+主法源取第二百八十四条（货物运输一年时效与 90 日追偿）；其余十一条以 `relatedProvision` 登记于 `statuteModel.supporting`；`moduleJudgments` 登记 24 项实质判断（全部 24 个实质 `@[legal_model]` 定义均在元组中），模型值即该元组，故法源与判断闭合于同一依赖闭包。`statuteText` 等 12 段引文逐字取自 `corpus/maritime_law.md`。
+
+---
+
+## 《海商法》第七章海上拖航合同与第八章船舶碰撞：例外免责、碰撞责任四分与对第三人二分
+
+第七章（第一百六十四至一百七十三条，10 条）与第八章（第一百七十四至一百七十九条，6 条）共 16 条。本批落地 `MaritimeTowageAndCollision.lean`（117 条定理），覆盖两章全部 16 条。
+
+### 拖航合同的成立、义务与终止
+
+第一百六十四条把海上拖航合同拆成四个要件：承拖方用拖轮、经海路、从一地拖至另一地、被拖方支付拖航费。`towageContractOk` 对四个布尔项取合取，`towage_contract_all_elements` 给出正确组合，四个反例定理证明缺任何一项都不成立；第二款的港区内拖轮服务由 `harborTugCovered` 排除（`harbour_tug_service_excluded`）。第一百六十五条的书面形式由 `towageWrittenOk` 检验（`oral_towage_fails`、`written_towage_ok`），七项约定事项由 `towageTerms` 枚举，长度恰为 7（`towage_terms_count`）。
+
+第一百六十六条是**双向**的适拖义务：承拖方七项（谨慎处理、适航、适拖、配员、索具、供应品、其他装置设备）与被拖方五项（准备、谨慎处理、适拖、如实说明、提供适拖证书及有关文件）各自都是合取。`tug_duties_all_required` 与 `towed_duties_all_required` 把「列举事项」还原为「全要件」，`tug_missing_care_fails`、`towed_missing_certificates_fails` 等给出单点缺失的反例。`towageDutiesBothOk` 证明两方义务并立。
+
+第一百六十七、一百六十八条按起拖前 / 起拖后分段：不可抗力或者其他不能归责于双方的原因致不能履行 / 不能继续履行的，双方均可解除、互不赔偿（`terminationAllowed`、`terminationMutualExemption`）；起拖前已付拖航费全额退还（`prestart_refund_full`），起拖后按实际完成部分确定（`earnedFee`：`earned_fee_zero_completed`、`earned_fee_full_completed`）。`termination_fee_differs_by_phase` 证明同一组数字在两个阶段给出不同数额。第一百六十九条的拟制履行以「不能拖至目的地」与「在目的地的邻近地点或者拖轮船长选定的安全港口、锚泊地交付并移交被拖方或者其代理人」为条件（`alternativeDelivery`）。第一百七十条的留置权由 `towageLienExists` 刻画，`towageLienObjectIsTowed` 把标的锁定为被拖物。
+
+### 第一百七十一条：拖航内部过错责任、两项免责与任意性
+
+- **过错比例**：`proportionalShare loss own other = loss * own / (own + other)`。单方过错由过错方全赔（`single_fault_bears_full_loss`）；双方过错按过错程度比例，份额合计守恒于损失以可整除为条件（`both_fault_shares_conserved`、`both_fault_pair_conserves`）。过错份额以具体数字落地（`share_30_of_100`、`share_70_of_100`）。份额永不超过损失（`share_capped_by_loss`）。
+- **两项免责**：`TugExemptGround`（航海过错、救助过错）经承拖方证明才成立（`tug_exemption_requires_proof`、`nautical_fault_exempts_tug_when_proved`、`salvage_fault_exempts_tug_when_proved`）。免责只及于「被拖方的损失」，承拖方自己的损失不得援用（`exemption_only_against_towed_party_claim`）。
+- **任意性**：第三款「仅在合同没有约定或者没有不同约定时适用」由 `towageRuleEffective` 拆成「法定结论」与「另有不同约定」两个变量（`towage_rules_default_only`、`towage_rules_apply_without_agreement`）。
+
+### 第一百七十二条：拖航对第三人的连带责任
+
+与第八章的碰撞规则不同，拖航对第三人**不分财产与人身**，一律连带：`towageThirdPartyLiability` 对两种损害类型都返回全额（`towage_joint_liability_property`、`towage_joint_liability_injury`）。内部追偿由 `towageContributionRight` 表示；`towage_contribution_conservation` 证明全额赔付后追偿额等于对方份额，`towage_contribution_30_70` 给出 30 比 70 时追偿 70 的算例。追偿权的法定性只在合同另有约定时让位（`towageContributionDefault`）。本模块把第一句的对外连带读作不因合同而变（`towageExternalJointAlways`、`towage_external_joint_not_derogable_by_contract`），把「除合同另有约定外」限定在第二句追偿权上。
+
+### 第一百七十三条：定性转换（`requalifyAsCarriage`）
+
+第一百七十三条不是对拖航合同的补充，而是**制度转换**：三个要件齐备时，整个拖带视为海上货物运输。`requalifyAsCarriage ownerTowsOwnOrOperatedBarge carriesCargo seaFromPortToPort` 取三者合取：
+
+1. 拖轮所有人拖带其所有的或者经营的驳船（不是他人的驳船）；
+2. 驳船载运货物；
+3. 经海路由一港运至另一港。
+
+`all_three_conditions_requalify` 证明要件齐备时转换成立，`no_cargo_stays_towage`、`unrelated_barge_stays_towage`、`same_port_not_requalified` 分别给出三项反例；`regimeOfTowage` 把结果落在「海上拖航合同（第七章）」与「海上货物运输（第四章）」二值上（`requalified_is_carriage`、`nonrequalified_is_towage`）。
+
+### 第八章：船舶碰撞责任的四分法
+
+`collisionOwnShare` 把第一百七十六、一百七十七、一百七十八条第一款压进一个六分支函数：
+
+| 情形 | 条文 | 后果 | 定理 |
+|---|---|---|---|
+| 不可抗力或者其他不能归责于任何一方的原因 | 176 | 互不赔偿（0） | `no_fault_no_liability` |
+| 无法查明的原因 | 176 | 互不赔偿（0） | `unknown_cause_no_liability` |
+| 一船的过错 | 177 | 过失方全赔 | `one_ship_fault_fully_liable` |
+| 互有过错 | 178(1) 前段 | 按过错程度比例 | `both_faults_proportional_30_70`、`both_faults_proportional_70_30` |
+| 过错程度相当 | 178(1) 后段 | 平均（loss/2） | `equal_faults_average` |
+| 互有过错但比例无法判定 | 178(1) 后段 | 平均（loss/2） | `ratio_unknown_average` |
+
+**关键区分**：「无法查明的原因」（176）与「互有过错但比例无法判定」（178）不是同一件事。前者连是否存在过错都无法确定，结果为 0；后者已经查明双方均有过错，只是比例不明，结果为平均。`unknown_cause_vs_ratio_unknown` 证明两者数额不同（100 的损失下 0 与 50）；`unknown_cause_equals_no_fault_outcome` 证明「原因不明」与「双方无过失」在数额上相同而事实前提不同；`equal_fault_and_unknown_ratio_same_outcome` 证明「过错程度相当」与「比例无法判定」数额相同。比例之和的规范化由构造保证（分母为 `own + other`），只有可整除时份额之和才恰等于损失；反转的整除前提由 `both_fault_pair_conserves` 显式给出。
+
+第一百七十四条的四要件（接触、损害、海上或者与海相通的可航水域、船舶）由 `collisionOccurrenceOk` 刻画，缺一即有反例（`contact_required_for_collision` 等）；第二款把非军事、非政府公务船艇纳入（`nonMilitaryCraftCovered`）。第一百七十五条的施救义务以「不严重危及本船和船上人员安全」为条件（`collisionRescueDuty`），通知义务列船名、船籍港、出发港、目的港四项（`collisionNoticeItems` 长度 4），并限于「尽可能」（`collisionNoticeDuty`）。第一百七十九条把「操纵不当或者不遵守航行规章、虽无接触但造成损失」扩展适用本章（`noContactExtension`，三个定理给出成立与两项反例）。
+
+### 第一百七十八条：对第三人财产（按份）与人身（连带）的二分
+
+`HarmKind`（财产损失、人身伤亡）是两种损害类型。第一百七十八条第二款第一句先处理「碰撞造成的船舶以及船上货物和其他财产的损失」，按第一款比例分担（`bothShipsPropertyLiability`、`ship_and_cargo_loss_follows_fault_ratio`）。对第三人则分岔：
+
+- **第三人财产**：`collisionThirdPartyLiability .propertyLoss loss ownShare = ownShare`，各船只赔自己的比例；`property_liability_capped` 表明任何不超过自己份额的支付都在责任上限内；`collisionContribution .propertyLoss = 0`，按份责任没有内部追偿（`property_no_contribution`）。
+- **第三人人身伤亡**：`collisionThirdPartyLiability .personalInjury loss ownShare = loss`，每一方对外负担全额（连带）；全额赔付后扣自己份额，剩余即追偿额（`collisionContribution .personalInjury`、`injury_contribution_after_full_payment`）；`full_payer_net_burden_is_own_share` 证成追偿守恒：全额付款方追回对方份额后净负担恰好是自己的份额。
+- **二分的核心定理**：`liability_dichotomy` 在 `ownShare < loss` 时证明 `财产责任 = ownShare < loss = 人身责任`，即同一碰撞、同一比例下对外责任严格不同。
+
+跨章比较：`thirdPartyPropertyLiability` 把第七章拖航的「连带（全额）」与第八章碰撞的「按份（自己份额）」并排，`chapter_seven_and_chapter_eight_property_differ` 证明两者在同一份额小于全额时不同。
+
+### 与船舶担保物权的交叉
+
+碰撞损害赔偿请求进入船舶优先权。`collisionSecurityOrder` 直接复用 `MaritimeShipSecurity.securityPrecedes`，`collision_does_not_change_security_order` 证明碰撞中的比例责任不改变四类担保物权的受偿序，`collision_maritime_lien_precedes_ship_lien` 给出优先权先于船舶留置权的具体位次。
+
+### 发现的解释空白（均登记为 `interpretiveGap`，不作立法缺陷）
+
+1. **平均责任的取整（第一百七十八条第一款末句）**：损失为奇数时，floor 与 ceiling 两种读法金额不同（`average_rounding_readings_diverge`），且 floor 读法两份份额之和不能守恒（`average_floor_does_not_conserve`）。条文未定取整口径。
+2. **「无法查明的原因」与「比例无法判定」的交界**：查明一船有过错、但无法查明另一船是否也有过错时，按 176 的零责任读法与按 178 的平均读法后果相反（`unclear_mutual_fault_classification_changes_outcome`）。
+3. **第一百七十三条重新定性的合同范围**：视为海上货物运输是整个合同转为货物运输，还是只把驳船载货段转性，条文未定；`requalificationScope` 的两种读法数值不同（`requalification_scope_readings_differ`）。
+4. **第一百七十二条「除合同另有约定外」的射程**：该句紧接第二句追偿权；能否以合同削弱第一句对第三人的连带责任，涉及合同相对性，条文未明。本模块采用外部连带不变、内部追偿可另约的读法，并另以定理留出另一读法的空间。
+
+### 法源与模型登记
+
+| 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
+|---|---|---|---|---|
+| `MaritimeTowageAndCollision.lean` | `maritime_law` | 2025-10-28 | 第 164 至 179 条 | 117 |
+
+主法源取第一百七十八条（碰撞比例责任与对第三人二分），其余十五条以 `supporting` 登记；`moduleJudgments` 登记 46 项实质判断，`statuteModel` 的模型值即该元组，故法源与判断闭合于同一依赖闭包。
+
+### 不建模的部分
+
+港区内对船舶的拖轮服务由第一百六十四条第二款排除，不在本章；第一百七十三条定性转换为海上货物运输后的承运人具体权利义务由 `MaritimeCargoCarriage` 与 `MaritimeCargoDocuments` 承担；船舶优先权内部各类请求的位次由第二十二条、第二十三条与 `MaritimeShipSecurity` 处理；「谨慎处理」「适拖状态」「安全港口」「过错程度」「能否证明」等行为标准与事实认定属外部事实。
+
+---
+
 ## 婚姻家庭编司法解释（一）抚养费比例边界、隐藏财产时效与夫妻共债联动（`CnLaw/Semantics/CivilCommercial/Family/MarriageInterpCore.lean`）
 
 [官方全文](https://www.court.gov.cn/zixun/xiangqing/282071.html) · [司法解释语料](../corpus/civil_code_family_interp1.md) · [民法典婚姻家庭编语料](../corpus/civil_code_family.md) · [形式化模型](../CnLaw/Semantics/CivilCommercial/Family/MarriageInterpCore.lean)
