@@ -1,0 +1,56 @@
+[
+  {
+    "law_id": "cn_04_024",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.Education.Admission",
+    "theorem": "CnLaw.Semantics.Education.Admission.direct_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.Education.Admission",
+    "theorem": "CnLaw.Semantics.Education.Admission.lender_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.Education.Admission",
+    "theorem": "CnLaw.Semantics.Education.Admission.organizer_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.Education.Admission",
+    "theorem": "CnLaw.Semantics.Education.Admission.exam_iff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.Education.Admission",
+    "theorem": "CnLaw.Semantics.Education.Admission.direct_duration"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.Education.Admission",
+    "theorem": "CnLaw.Semantics.Education.Admission.lender_duration"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.Education.Admission",
+    "theorem": "CnLaw.Semantics.Education.Admission.exam_duration"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.Education.Admission",
+    "theorem": "CnLaw.Semantics.Education.Admission.independent_exam_ground"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.Education.Admission",
+    "theorem": "CnLaw.Semantics.Education.Admission.organizer_witness"
+  }
+]
