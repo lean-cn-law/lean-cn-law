@@ -1,0 +1,206 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "528",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.hazardousWaste_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "528",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.listed_suffices"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "528",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.hazardousWaste_open"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "533",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.unauthorized_disposal_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "533",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.authorized_disposal_not_prohibited"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "533",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.unauthorized_disposal_open"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "534",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.permit_duty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "534",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.unlicensed_operation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "534",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.licensed_compliant_operation_allowed"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "534",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.no_permit_operation_prohibited"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "534",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.operation_and_entrust_open"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "534",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.unlicensed_entrust_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "534",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.licensed_recipient_not_prohibited"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "535",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.storage_limit_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "535",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.storage_limit_lawful"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "535",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.storage_limit_non_business"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "535",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.storage_limit_open"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "535",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.storage_limit_year_edges"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "535",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.storage_limit_leap_year_edges"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "535",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.storage_limit_invalid_date_open"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "536",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.cross_province_transfer_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "536",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.approved_transfer_not_prohibited"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "536",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.cross_province_transfer_open"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "536",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.same_province_not_triggered"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "537",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.co_loading_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "537",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.co_loading_boundaries"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "538",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.conversion_precondition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "538",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.conversion_precondition_boundaries"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "543",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.transit_ban_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "543",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.transit_boundaries"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "544",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.medical_handover_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "544",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.medical_handover_boundaries"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "544",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.medical_prevention_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "544",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.HazardousWaste.medical_prevention_boundaries"
+  }
+]
