@@ -1,0 +1,266 @@
+[
+  {
+    "law_id": "cn_05_013",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article49_established"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article49_gates_independent"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article49_negated_undetermined"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article49_floor_le_ceiling"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article50_each_conduct_independent"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article50_negated_undetermined"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article50_floor_is_least_half"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article50_odd_cent_boundary"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article50_floor_le_ceiling"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article50_ceiling_matches_article49"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article51_each_conduct_independent"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article51_negated_undetermined"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article51_ceiling_meets_article49_floor"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article52_each_conduct_independent"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article52_negated_undetermined"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article52_ceiling_between_51_and_49"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article53_each_conduct_independent"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article53_negated_undetermined"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article53_ceiling_matches_article51"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article55_all_established"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article55_each_negated_blocks"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article55_undetermined_propagates"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article56_refusal_only"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article56_escalation_independent"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article56_no_refusal_no_consequence"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "57",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article57Paragraph1_each_conduct_independent"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "57",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article57Paragraph1_unit_floor_meets_person_ceiling"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "57",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article57Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article61_convenience_branch"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article61_technology_branch_without_knowledge"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article61_undetermined_propagates"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article61_zero_income"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article63_each_conduct_independent"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article63_negated_undetermined"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article63_range_matches_article49"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article64_sufficient_pays_both"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article64_exactly_sufficient"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article64_insufficient_civil_first"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article64_partial_fine_after_civil"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article64_conservation"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article64_fine_paid_implies_civil_full"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article64_negated_undetermined"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "72",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article72_tagged_and_untagged"
+  },
+  {
+    "law_id": "cn_05_013",
+    "article": "72",
+    "module": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ProductQuality.PenaltyTiers.article72_irrelevant_value_ignored"
+  }
+]
