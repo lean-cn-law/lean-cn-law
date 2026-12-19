@@ -1,0 +1,15 @@
+## 环境保护税征收管理（第14、15、16、17、21条）
+
+《中华人民共和国环境保护税法》 · cn_05_049 · 2025-10-28 第二次修正施行 · 核对 2026-12-19
+
+模块 CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration · 命名空间 CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 14 | 征收管理由税务机关负责（征收管辖归属，恒等映射）；监测管理由生态环境主管部门负责（监测职责归属，与征收管辖分列，术语相对性）；县级以上地方政府应当建立分工协作工作机制（羁束义务）。三者均以外部核定的主体身份/义务状态为输入，范围外保持未定。 | `taxCollectionByAuthority_identity`, `taxCollectionByAuthority_established`, `taxCollectionByAuthority_undetermined`, `pollutantMonitoringByAuthority_identity`, `pollutantMonitoringByAuthority_established`, `pollutantMonitoringByAuthority_undetermined`, `localCoordinationDuty_identity`, `localCoordinationDuty_established`, `localCoordinationDuty_undetermined` |
+| 15 | 生态环境主管部门与税务机关应当建立涉税信息共享平台和工作配合机制（两主体共同羁束义务，合取，negated 主导，fail-closed）；第2款生态环境主管部门→税务机关交送环境信息、第3款税务机关→生态环境主管部门交送涉税信息，方向相反的两项对偶义务，主体相对性分列，均恒等映射。 | `sharedPlatformDuty_established_iff`, `sharedPlatformDuty_fail_closed`, `sharedPlatformDuty_one_undetermined`, `ecologyToTaxInfoDuty_identity`, `ecologyToTaxInfoDuty_established`, `ecologyToTaxInfoDuty_undetermined`, `taxToEcologyInfoDuty_identity`, `taxToEcologyInfoDuty_established`, `taxToEcologyInfoDuty_undetermined` |
+| 16 | 纳税义务发生时间为纳税人排放应税污染物的当日（时点锚定）：输入为外部核定的排放事实状态，恒等映射表达『排放当日即义务发生日』的锚定；具体日期数值由外部核定，模型不臆断；未排放（范围外）保持未定，不编码为禁止或义务否定。 | `taxObligationTiming_identity`, `taxObligationTiming_established`, `taxObligationTiming_undetermined` |
+| 17 | 纳税人应当向应税污染物排放地的税务机关申报缴纳（羁束义务＋地点限定）：以『排放地已核定』与『申报缴纳义务成立』两项合取为要件（negated 主导，fail-closed）；地点未核定则不成立，不静默允许向任意税务机关申报。『排放地』依实施条例第17条属外部核定事实。 | `filingAndPaymentDuty_established_iff`, `filingAndPaymentDuty_fail_closed`, `filingAndPaymentDuty_location_unknown` |
+| 21 | 依照第10条第4项核定计算排放量的，由税务机关会同生态环境主管部门核定排放种类、数量和应纳税额：以『触发条件（依第10条第4项核定计算排放量）』与『两机关会同』两项合取为要件（negated 主导，fail-closed）；触发条件不成立则本条规则不适用、保持未定而非禁止。术语相对性：第10条第4项核定计算排放量与本条两机关核定为同专题两环节分列。 | `jointAssessment_established_iff`, `jointAssessment_fail_closed`, `jointAssessment_trigger_not_met` |
+
+所引原文逐字核对仓库固定镜像 CnLawNational.N.Economic.S049（现行版施行日 2025-10-28，Layer-1 骨架 29 条 + Layer-2 霍菲尔德规范层 43 款），第14—17、21条属第四章「征收管理」。官方全文经国家税务总局政策法规库（fgk.chinatax.gov.cn/c5193032）、国家税务总局税费服务平台（12366.chinatax.gov.cn）、生态环境部（mee.gov.cn）三处逐字双向核对，三源与镜像一致。版本陷阱：2016-12-25 通过（主席令第六十一号）、2018-01-01 施行；2025-10-28 第十四届全国人大常委会第十八次会议《关于修改〈环境保护税法〉的决定》（主席令第六十二号，自公布之日起施行）新增第27条挥发性有机物试点授权，并将原第27条顺延为第28条、原第28条施行日期顺延为第29条；本次修正未触及第14、15、16、17、21条，本专题五条条号自 2018 制定以来无位移。第2、4、5、12、20、26条已有独立专题（非直接排放、超标缴税、达标暂免、免税减征、数据比对、责任转致），第3、6、8、9、13、18、19条由在审专题另核，本专题均不触及。反隐藏冲突：征收管辖与监测职责分列（第14条1、2款，主体相对性）；第15条双向交送义务方向相反、主体互换不合并；第16条时点锚定不臆断具体日期、范围外未定；第17条排放地未核定则 fail-closed；第21条触发条件不成立保持未定而非禁止，第10条第4项核定计算排放量与本条两机关核定为同专题两环节分列。三值语义复用 Organization.FactStatus 强克莱尼：negated 主导 and、established 主导 or、not 保持 undetermined；羁束义务（应当）与事实归属恒等映射分列，范围外一律返回未定，不编码为禁止或义务否定。待外部核定：各主体身份、排放事实及日期、排放地、共同机制履职状态、交送义务、触发条件与会同事实。法大大睿契 MCP 本轮实测工具未检出（ToolSearch 未检出 searchLawInfo/searchLawCase，连续不可用），改用官方三源与镜像逐字语料；未使用任何案号识别工具。

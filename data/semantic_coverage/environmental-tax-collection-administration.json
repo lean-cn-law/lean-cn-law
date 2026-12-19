@@ -1,0 +1,164 @@
+[
+ {
+  "law_id": "cn_05_049",
+  "article": "14",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.taxCollectionByAuthority_identity"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "14",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.taxCollectionByAuthority_established"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "14",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.taxCollectionByAuthority_undetermined"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "14",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.pollutantMonitoringByAuthority_identity"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "14",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.pollutantMonitoringByAuthority_established"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "14",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.pollutantMonitoringByAuthority_undetermined"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "14",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.localCoordinationDuty_identity"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "14",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.localCoordinationDuty_established"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "14",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.localCoordinationDuty_undetermined"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "15",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.sharedPlatformDuty_established_iff"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "15",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.sharedPlatformDuty_fail_closed"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "15",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.sharedPlatformDuty_one_undetermined"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "15",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.ecologyToTaxInfoDuty_identity"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "15",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.ecologyToTaxInfoDuty_established"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "15",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.ecologyToTaxInfoDuty_undetermined"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "15",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.taxToEcologyInfoDuty_identity"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "15",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.taxToEcologyInfoDuty_established"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "15",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.taxToEcologyInfoDuty_undetermined"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "16",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.taxObligationTiming_identity"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "16",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.taxObligationTiming_established"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "16",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.taxObligationTiming_undetermined"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "17",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.filingAndPaymentDuty_established_iff"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "17",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.filingAndPaymentDuty_fail_closed"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "17",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.filingAndPaymentDuty_location_unknown"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "21",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.jointAssessment_established_iff"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "21",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.jointAssessment_fail_closed"
+ },
+ {
+  "law_id": "cn_05_049",
+  "article": "21",
+  "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration",
+  "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxCollectionAdministration.jointAssessment_trigger_not_met"
+ }
+]
