@@ -1,0 +1,146 @@
+[
+  {
+    "law_id": "cn_04_071",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article98_established"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article98_gates"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article98_characterization"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "101",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article101_established"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "101",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article101_gates"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "101",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article101_characterization"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "102",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article102Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "102",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article102Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "102",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article102Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "102",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article102Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "102",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article102Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "102",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article102Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "103",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article103_established"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "103",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article103_gates"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "103",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article103_characterization"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "104",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article104_established"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "104",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article104_gates"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "104",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article104_characterization"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "105",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article105_established"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "105",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article105_gates"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "105",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article105_characterization"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "106",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article106_established"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "106",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article106_gates"
+  },
+  {
+    "law_id": "cn_04_071",
+    "article": "106",
+    "module": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Administrative.BasicHealthcare.PenaltyTriggers.article106_characterization"
+  }
+]
