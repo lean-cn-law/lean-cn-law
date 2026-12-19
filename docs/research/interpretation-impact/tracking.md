@@ -1,6 +1,8 @@
 # 【跟踪】法律语义建模与验证框架，多解释到可验证的答案集合
 
-[第 1–36 轮证明与实验](rounds/README.md) · [逐轮复验索引](rounds/README.md#每轮从哪里读) · [代码来源与参考文献](rounds/sources.md)
+[第 1–63 轮统一入口](evidence/README.md) · [第 1–36 轮](rounds/README.md#每轮从哪里读) · [第 37–63 轮](evidence/guide.md) · [声明与证明依赖](evidence/declarations.tsv) · [来源和勘误](evidence/sources.md)
+
+**本次进展。** 在网购退货的合成对照中，两种情况得到相同的答案集合，却分别检出不同的解释删减。[两行对照及复验命令](evidence/README.md)给出可行域、读法与测试范围。此前的业务接入、复核和工程验收项仍按各自证据跟踪。
 
 ## 一、接着 #2534，怎样从解释差异追到法律后果
 

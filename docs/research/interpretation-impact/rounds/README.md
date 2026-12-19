@@ -1,6 +1,6 @@
 # 多种解释能否解释同一组事实？第 1–36 轮证明与实验
 
-[回到跟踪稿](../tracking.md) · [讨论中的研究小结](https://github.com/lean-cn-law/lean-cn-law/discussions/2534#discussioncomment-20523295) · [上游代码、贡献与参考文献](sources.md)
+[第 1–63 轮统一入口](../evidence/README.md) · [第 37–63 轮](../evidence/guide.md) · [回到跟踪稿](../tracking.md) · [讨论中的研究小结](https://github.com/lean-cn-law/lean-cn-law/discussions/2534#discussioncomment-20523295) · [上游代码、贡献与参考文献](sources.md)
 
 假设一套模型只有两种读法，一种每题都答“是”，另一种每题都答“否”。拿两道题分别查，“先否后是”每题都能找到解释。要求同一读法答完两题，才发现模型里缺了这种行为。后续实验把这个问题扩展到同一份材料、不同版本和多层例外，也保留了结论相同但依据已变的反例。
 
