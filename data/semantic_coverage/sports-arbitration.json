@@ -1,0 +1,62 @@
+[
+  {
+    "law_id": "cn_04_025",
+    "article": "92",
+    "module": "CnLaw.Semantics.Administrative.Sports.Arbitration",
+    "theorem": "CnLaw.Semantics.Sports.Arbitration.scope_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "92",
+    "module": "CnLaw.Semantics.Administrative.Sports.Arbitration",
+    "theorem": "CnLaw.Semantics.Sports.Arbitration.outside_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "92",
+    "module": "CnLaw.Semantics.Administrative.Sports.Arbitration",
+    "theorem": "CnLaw.Semantics.Sports.Arbitration.application_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "95",
+    "module": "CnLaw.Semantics.Administrative.Sports.Arbitration",
+    "theorem": "CnLaw.Semantics.Sports.Arbitration.internal_ground_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "95",
+    "module": "CnLaw.Semantics.Administrative.Sports.Arbitration",
+    "theorem": "CnLaw.Semantics.Sports.Arbitration.fallback_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "95",
+    "module": "CnLaw.Semantics.Administrative.Sports.Arbitration",
+    "theorem": "CnLaw.Semantics.Sports.Arbitration.missing_basis"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.Sports.Arbitration",
+    "theorem": "CnLaw.Semantics.Sports.Arbitration.concern_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.Sports.Arbitration",
+    "theorem": "CnLaw.Semantics.Sports.Arbitration.exclusion_across_stages"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.Sports.Arbitration",
+    "theorem": "CnLaw.Semantics.Sports.Arbitration.vacatur_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.Sports.Arbitration",
+    "theorem": "CnLaw.Semantics.Sports.Arbitration.review_steps_iff"
+  }
+]
