@@ -42,6 +42,11 @@ theorem scale_missing (a b : FactStatus) :
     scale.expected none a b = .undetermined ↔ a ≠ .established ∨ b ≠ .established := by
   cases a <;> cases b <;> decide
 
+theorem scale_missing_established_iff (need suitable : FactStatus) :
+    scale.expected none need suitable = .established ↔
+      need = .established ∧ suitable = .established := by
+  cases need <;> cases suitable <;> decide
+
 @[legal_model] def offices : LegalModel (List OrgType) :=
   ⟨{ source := residentsFamily.source .revised2025 3 "2"
        "由街道办事处提出，报不设区的市、市辖区的人民政府批准。"
@@ -281,6 +286,11 @@ theorem notice_missing (s t) :
     notice.expected none s t = .undetermined ↔ s ≠ .established ∨ t ≠ .established := by
   cases s <;> cases t <;> decide
 
+theorem notice_missing_established_iff (special temporary : FactStatus) :
+    notice.expected none special temporary = .established ↔
+      special = .established ∧ temporary = .established := by
+  cases special <;> cases temporary <;> decide
+
 /-! ## 会议成立与表决。居民代表可以提议召开居民会议，但不能拿代表名册替代两种到会基数。 -/
 
 @[legal_model] def bases : LegalModel (List Proposers) :=
@@ -325,6 +335,36 @@ theorem delegate_iff (n k y) :
       0 < n ∧ k ≤ n ∧ y ≤ k ∧ 2*n ≤ 3*k ∧ k < 2*y := by
   simp [delegateAssembly, ballot_ok, ratio_ok, strictHalf, atLeastTwoThirds, RatioThreshold.meets]
   omega
+
+/-- 零册或计数矛盾时，即使到会比例不足，也不能据此判为否决。 -/
+theorem resident_assembly_invalid (group n k y) (h : n = 0 ∨ n < k ∨ k < y) :
+    assembly.expected group n k y = .undetermined := by
+  by_cases bad : n = 0 ∨ k > n
+  · have hu : checkRatio strictHalf n k = .undetermined := ite_eq_left bad
+    simp [assembly, ballot, hu]
+  have excess : y > k := by omega
+  simp [assembly, ballot, excess]
+
+theorem delegate_assembly_invalid (n k y) (h : n = 0 ∨ n < k ∨ k < y) :
+    delegateAssembly.expected n k y = .undetermined := by
+  by_cases bad : n = 0 ∨ k > n
+  · have hu : checkRatio atLeastTwoThirds n k = .undetermined := ite_eq_left bad
+    simp [delegateAssembly, ballot, hu]
+  have excess : y > k := by omega
+  simp [delegateAssembly, ballot, excess]
+
+/-- 适用名册非空且无人到会、无人赞成时，已能确定到会人数不足。 -/
+theorem resident_assembly_empty_turnout (group : Proposers) (n : Nat)
+    (hg : group ≠ .delegates) (hn : 0 < n) :
+    assembly.expected group n 0 0 = .negated := by
+  cases group <;> simp [assembly, bases, ballot, checkRatio, strictHalf,
+    RatioThreshold.meets, Nat.ne_of_gt hn, hn, FactStatus.ofBool] at * <;> rfl
+
+theorem delegate_assembly_empty_turnout (n : Nat) (hn : 0 < n) :
+    delegateAssembly.expected n 0 0 = .negated := by
+  simp [delegateAssembly, ballot, checkRatio, atLeastTwoThirds, RatioThreshold.meets,
+    Nat.ne_of_gt hn, show 2 * n ≠ 0 by omega, FactStatus.ofBool]
+  rfl
 
 /-- 同样的数字分别来自代表选举名册和代表会议组成名册。两类程序不能互换。 -/
 theorem two_thirds (m : Nat) (hm : 0 < m) :
@@ -466,6 +506,15 @@ example : collection.expected residentCommitteeType .established .localUnit .est
 example : adjustment.expected streetOfficeType localGovernmentType .city .established
     .negated .established = .undetermined := by decide
 
+-- 将超出到会人数的赞成数判为否决，会误判以下两类会议。
+example : assembly.expected .adults 6 4 5 = .undetermined ∧
+    assembly.expected .households 6 4 5 = .undetermined ∧
+    delegateAssembly.expected 6 4 5 = .undetermined := by decide
+
+-- 即使一般计数待核，两项例外事实均已确认时也不能返回否定。
+example : scale.expected none .established .established = .established ∧
+    notice.expected none .established .established = .established := by decide
+
 example : assembly.expected .adults 5 6 1 = .undetermined ∧
     delegateAssembly.expected 5 6 1 = .undetermined ∧
     recallRequest.expected .voters 5 6 .negated = .undetermined := by decide
@@ -501,5 +550,9 @@ example : delegateAssembly.provision.article = 29 := by decide
 
 example : contributors.provision.article = 42 ∧
     collection.provision.article = 42 := by decide
+
+-- 召集主体和表决门槛的补引也须分别指向第26条和第27条。
+example : petition.supporting.map (·.provision.article) = [26] ∧
+    assembly.supporting.map (·.provision.article) = [27] := by decide
 
 end CnLaw.Semantics.ResidentsCommittee.Governance

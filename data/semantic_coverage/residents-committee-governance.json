@@ -15,6 +15,12 @@
     "law_id": "cn_02_016",
     "article": "3",
     "module": "CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance",
+    "theorem": "CnLaw.Semantics.ResidentsCommittee.Governance.scale_missing_established_iff"
+  },
+  {
+    "law_id": "cn_02_016",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance",
     "theorem": "CnLaw.Semantics.ResidentsCommittee.Governance.approval_route"
   },
   {
@@ -73,15 +79,45 @@
   },
   {
     "law_id": "cn_02_016",
+    "article": "26",
+    "module": "CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance",
+    "theorem": "CnLaw.Semantics.ResidentsCommittee.Governance.notice_missing_established_iff"
+  },
+  {
+    "law_id": "cn_02_016",
     "article": "27",
     "module": "CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance",
     "theorem": "CnLaw.Semantics.ResidentsCommittee.Governance.assembly_iff"
   },
   {
     "law_id": "cn_02_016",
+    "article": "27",
+    "module": "CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance",
+    "theorem": "CnLaw.Semantics.ResidentsCommittee.Governance.resident_assembly_invalid"
+  },
+  {
+    "law_id": "cn_02_016",
+    "article": "27",
+    "module": "CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance",
+    "theorem": "CnLaw.Semantics.ResidentsCommittee.Governance.resident_assembly_empty_turnout"
+  },
+  {
+    "law_id": "cn_02_016",
     "article": "29",
     "module": "CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance",
     "theorem": "CnLaw.Semantics.ResidentsCommittee.Governance.delegate_iff"
+  },
+  {
+    "law_id": "cn_02_016",
+    "article": "29",
+    "module": "CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance",
+    "theorem": "CnLaw.Semantics.ResidentsCommittee.Governance.delegate_assembly_invalid"
+  },
+  {
+    "law_id": "cn_02_016",
+    "article": "29",
+    "module": "CnLaw.Semantics.Constitutional.ResidentsCommittee.Governance",
+    "theorem": "CnLaw.Semantics.ResidentsCommittee.Governance.delegate_assembly_empty_turnout"
   },
   {
     "law_id": "cn_02_016",
