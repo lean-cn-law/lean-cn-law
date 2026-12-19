@@ -179,9 +179,10 @@ class StaticPitfallScannerTests(unittest.TestCase):
 
 
 class PreflightOrchestrationTests(unittest.TestCase):
-    def write_mutation(self, cmd, records):
+    def write_mutation(self, cmd, records, *, plan=None):
         self.assertIn("--check-downstream", cmd)
-        plan = ["CnLaw/Consumer.lean"]
+        if plan is None:
+            plan = ["CnLaw/Consumer.lean"]
         report = dict(module_rel=cmd[cmd.index("--file") + 1], baseline_ok=True,
                       downstream_importers=plan, baseline_downstream_checked=plan,
                       candidates_generated=len(records), mutants=records,
@@ -198,9 +199,13 @@ class PreflightOrchestrationTests(unittest.TestCase):
                       downstream_checked=[consumer], killed_by_module=consumer, killed_by_declarations=["guard"])
         for records, strict, expected in [
             ([], False, "WARN"), ([invalid, invalid], False, "WARN"),
+            ([], True, "FAIL"), ([invalid, invalid], True, "FAIL"),
             ([killed], False, "PASS"), ([killed, invalid], False, "WARN"),
+            ([killed], True, "PASS"), ([killed, invalid], True, "WARN"),
             ([survivor], False, "WARN"), ([survivor], True, "FAIL"),
             ([dict(survivor, downstream_checked=[])], False, "FAIL"),
+            ([dict(killed, killed_by_declarations=[])], False, "FAIL"),
+            ([dict(killed, killed_by_declarations=[])], True, "FAIL"),
         ]:
             def fake_run(cmd, cwd):
                 self.write_mutation(cmd, records)
@@ -210,6 +215,17 @@ class PreflightOrchestrationTests(unittest.TestCase):
                     patch.object(preflight_pr, "_run_subprocess", side_effect=fake_run):
                 result = preflight_pr.check_mutations(ROOT, ["Rule.lean"], 24, 2, strict)
                 self.assertEqual(result.status, expected, result)
+
+    def test_invalid_downstream_plan_fails_even_without_mutants(self):
+        for plan in ([" "], ["A.lean", "A.lean"]):
+            def fake_run(cmd, cwd):
+                self.write_mutation(cmd, [], plan=plan)
+                return 0, ""
+
+            with self.subTest(plan=plan), patch.object(preflight_pr, "_run_subprocess", side_effect=fake_run):
+                result = preflight_pr.check_mutations(ROOT, ["Rule.lean"], 24, 2, False)
+                self.assertEqual(result.status, "FAIL", result)
+                self.assertIn("downstream_importers", result.items[0])
 
     def test_missing_mutation_report_or_failed_command_is_not_a_warning(self):
         for rc in (0, 1):

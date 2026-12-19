@@ -358,6 +358,7 @@ def check_mutations(root: Path, modules: list[str], max_mutants: int, jobs: int,
                         or len(records) != (min(count, max_mutants) if max_mutants > 0 else count)):
                     raise ValueError("incomplete baseline or sample")
                 issues: list[str] = []
+                mutation._validate_evidence_list(plan, f"{rel}.downstream_importers", issues)
                 for record in records:
                     if record["status"] not in mutation.VALID_STATUSES:
                         raise ValueError("unknown mutant status")
@@ -368,10 +369,10 @@ def check_mutations(root: Path, modules: list[str], max_mutants: int, jobs: int,
             except (OSError, KeyError, TypeError, ValueError) as exc:
                 errors.append(f"{rel}: invalid mutation evidence ({exc})")
                 continue
+            target = errors if fail_on_survived else warnings
             if not summary["valid_total"]:
-                warnings.append(f"{rel}: no valid samples ({count} candidates, {summary['invalid']} invalid)")
+                target.append(f"{rel}: no valid samples ({count} candidates, {summary['invalid']} invalid)")
             elif summary["survived"]:
-                target = errors if fail_on_survived else warnings
                 target.append(f"{rel}: {summary['survived']} survived; review reachable inputs and promised behavior")
             elif summary["invalid"]:
                 warnings.append(f"{rel}: {summary['invalid']} invalid samples; coverage incomplete")
@@ -519,7 +520,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--fail-on-survived",
         action="store_true",
-        help="Fail on survivors after direct downstream checks (default: warn for review)",
+        help="Fail if a checked module has no valid samples or has survivors after downstream checks (default: warn)",
     )
     parser.add_argument(
         "--allow-hotspots",

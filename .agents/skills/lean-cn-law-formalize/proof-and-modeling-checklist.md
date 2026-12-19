@@ -109,7 +109,7 @@ python scripts/preflight_pr.py --base origin/main --pr-body-file pr_body.md
 python scripts/preflight_pr.py --base origin/main --fast --skip-mutation
 ```
 
-预检默认复编直接下游。没有有效样本、样本无效或仍有变异存活时显示警告，运行失败或结果缺失时预检失败。对存活变异要核对可达输入、接口承诺及其他证明。需要让存活变异也触发失败时，加 `--fail-on-survived`。
+预检默认复编直接下游。没有有效样本、样本无效或仍有变异存活时显示警告，运行失败或结果缺失时预检失败。对存活变异要核对可达输入、接口承诺及其他证明。预检和单文件检查均可显式加 `--fail-on-survived`。任一受检模块有存活变异或没有有效样本（零候选或全部无效）时，严格模式返回非零退出码。
 
 针对刚写好的单个语义模块，也可单独运行带扩展算子（含 `FactStatus` 三态塌缩与多分量元组错接变异）的语义证明变异测试与映射绑定检查：
 

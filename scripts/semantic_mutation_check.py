@@ -2422,6 +2422,7 @@ def _validate_evidence_list(value: Any, label: str, errors: list[str]) -> bool:
 
 def _validate_mutant_evidence(
     mut: dict[str, Any], plan: list[str], label: str, errors: list[str],
+    *, has_downstream_baseline: bool = True,
 ) -> None:
     """Check the recorded execution trace, not today's possibly expanded import graph."""
     declarations = mut.get("killed_by_declarations")
@@ -2445,6 +2446,10 @@ def _validate_mutant_evidence(
                 errors.append(f"{label}: local KILLED requires proof_rejected, declarations and no downstream checks")
         elif stage == "downstream":
             # Older v1 records did not retain downstream declaration names.
+            if has_downstream_baseline and not declarations:
+                errors.append(
+                    f"{label}.killed_by_declarations must be non-empty when baseline_downstream_checked is recorded"
+                )
             if reason != "downstream_proof_rejected" or not checked or killed_module != checked[-1]:
                 errors.append(f"{label}: downstream KILLED requires proof rejection in the last checked module")
         else:
@@ -2583,15 +2588,9 @@ def validate_benchmark_payload(payload: Any) -> list[str]:
             if not isinstance(mut.get("line"), int) or isinstance(mut.get("line"), bool) or mut["line"] <= 0:
                 errors.append(f"{ml}.line must be a positive integer")
             if plan_valid:
-                _validate_mutant_evidence(mut, plan, ml, errors)
-                if (
-                    "baseline_downstream_checked" in mod
-                    and (mut.get("status"), mut.get("kill_stage")) == ("KILLED", "downstream")
-                    and not mut.get("killed_by_declarations")
-                ):
-                    errors.append(
-                        f"{ml}.killed_by_declarations must be non-empty when baseline_downstream_checked is recorded"
-                    )
+                _validate_mutant_evidence(
+                    mut, plan, ml, errors, has_downstream_baseline="baseline_downstream_checked" in mod
+                )
 
         if isinstance(ms, dict) and not errors:
             recomputed = _summarize_records(muts)
@@ -2815,6 +2814,8 @@ def main(argv: list[str] | None = None) -> int:
                     f"  SURVIVED {m['mutant_id']} L{m['line']} {m['decl_name']} "
                     f"[{m['operator']}/{m['sub_operator']}]: {m['original']!r} -> {m['replacement']!r}"
                 )
+            if not s["valid_total"] and not args.fail_on_survived:
+                print(f"WARN: {rel}: no valid samples, mutation coverage is unknown.")
             if args.fail_on_survived:
                 if s["survived"] > 0:
                     return 1

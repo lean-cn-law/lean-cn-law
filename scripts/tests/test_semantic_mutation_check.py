@@ -1440,9 +1440,17 @@ end DemoThreeValued
                 "downstream_unchecked_sources": [],
             }
             with self.subTest(case=label), patch.object(smc, "run_module_mutation", return_value=fake_res):
-                err = io.StringIO()
-                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
-                    self.assertEqual(smc.main(["--file", "CnLaw/Demo.lean", "--fail-on-survived"]), expected_rc)
+                with tempfile.TemporaryDirectory() as tmp:
+                    output = Path(tmp) / "report.json"
+                    args = ["--file", "CnLaw/Demo.lean", "--json-out", str(output)]
+                    with contextlib.redirect_stdout(io.StringIO()) as log:
+                        self.assertEqual(smc.main(args), 0)
+                    self.assertEqual("no valid samples" in log.getvalue(), killed == 0)
+                    self.assertEqual(json.loads(output.read_text(encoding="utf-8")), fake_res)
+                    output.unlink()
+                    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+                        self.assertEqual(smc.main([*args, "--fail-on-survived"]), expected_rc)
+                    self.assertEqual(json.loads(output.read_text(encoding="utf-8")), fake_res)
                 if expected_rc:
                     self.assertIn("at least 1 valid mutant sample", err.getvalue())
 
