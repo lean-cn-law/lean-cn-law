@@ -1,0 +1,230 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "644",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.risk_control_scope_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "644",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.risk_control_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "644",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.risk_control_unknown_activity"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "644",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.risk_control_unknown_compliance"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "644",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.risk_control_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "644",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.delegated_measure_ban_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "644",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.delegated_measures_absent_no_ban"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "644",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.risk_control_duty_independent_of_delegation"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "647",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.information_scope_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "647",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.information_duty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "647",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.information_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "647",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.information_no_investigation"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "647",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.information_outside_scope"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "647",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.information_unknown_investigation"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "647",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.information_provided_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "647",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.information_unknown_provision"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "649",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.listed_new_pollutant_roles_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "649",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.listed_new_pollutant_duty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "649",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.listed_new_pollutant_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "649",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.listed_new_pollutant_outside_roles_no_duty"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "649",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.listed_new_pollutant_unknown_list"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "649",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.listed_new_pollutant_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "649",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.listed_new_pollutant_unknown_measure"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "650",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.registration_duty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "650",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.registration_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "650",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.registration_timely_application_satisfies"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "650",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.registration_unknown_timing"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "650",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.registration_not_new_no_duty"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "650",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.registration_non_enterprise_no_duty"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "650",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.registration_late_application_breach"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "651",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.supply_ban_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "651",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.downstream_use_ban_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "651",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.supply_ban_not_new"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "651",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.supply_ban_certificate_compliant"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "651",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.supply_ban_unknown_certificate"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "651",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.downstream_use_licensed_upstream_no_ban"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "651",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.downstream_use_unknown_upstream_certificate"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "651",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ChemicalSubstances.timely_application_650_compliant_651_banned"
+  }
+]
