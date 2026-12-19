@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_043",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.Licensing.RenewalSilence",
+    "theorem": "CnLaw.Semantics.LicensingRenewalSilence.deemed_iff"
+  },
+  {
+    "law_id": "cn_04_043",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.Licensing.RenewalSilence",
+    "theorem": "CnLaw.Semantics.LicensingRenewalSilence.cancellation_iff_refused"
+  }
+]
