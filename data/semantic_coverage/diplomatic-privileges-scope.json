@@ -3,6 +3,12 @@
     "law_id": "cn_02_011",
     "article": "4",
     "module": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Inviolability",
+    "theorem": "CnLaw.Semantics.DiplomaticPrivileges.Inviolability.mission_entry_protection_eq_premises"
+  },
+  {
+    "law_id": "cn_02_011",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Inviolability",
     "theorem": "CnLaw.Semantics.DiplomaticPrivileges.Inviolability.mission_entry_consent_iff"
   },
   {

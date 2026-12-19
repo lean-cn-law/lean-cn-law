@@ -31,6 +31,14 @@ open CnLaw CnLaw.Organization
    fun premises official head delegate =>
      (premises, withinScope (premises.and official) (head.or delegate))⟩
 
+/-- 馆舍保护始终与馆舍资格同值，不受进入者身份或两路同意状态影响。 -/
+theorem mission_entry_protection_eq_premises (p o h d : FactStatus) :
+    (missionEntry.expected p o h d).1 = p := rfl
+
+-- 馆长同意、授权人员明确不同意时，若将第一项改为否定，就会违反上述投影等式。
+example : missionEntry.expected .established .established .established .negated =
+    (.established, .established) := rfl
+
 theorem mission_entry_consent_iff (p o h d : FactStatus) :
     (missionEntry.expected p o h d).2 = .established ↔
       (p = .established ∧ o = .established) ∧ (h = .established ∨ d = .established) := by

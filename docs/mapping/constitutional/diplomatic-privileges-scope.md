@@ -6,7 +6,7 @@
 
 | 条款 | 核验问题与边界 | 定理 |
 | --- | --- | --- |
-| 4.1 | 中国国家工作人员进入馆舍，馆长或经其授权者事先同意即可满足该要件。两路均否定才认定欠缺同意。人员或馆舍资格未确认，进入判断未定。 | `mission_entry_consent_iff`、`mission_entry_missing_authority`、`mission_entry_outside_scope` |
+| 4.1 | 馆舍保护与馆舍资格始终同值，不受进入者身份、馆长或其授权人员是否同意的影响。中国国家工作人员进入馆舍，馆长或经其授权者事先同意即可满足该要件。两路均否定才认定欠缺同意。人员或馆舍资格未确认，进入判断未定。 | `mission_entry_protection_eq_premises`、`mission_entry_consent_iff`、`mission_entry_missing_authority`、`mission_entry_outside_scope` |
 | 6、10.1 | 使馆档案、文件或来往公文各有保护依据。获准进入不解除馆舍或档案的不受侵犯。 | `mission_record_basis_iff`、`mission_consent_preserves_records` |
 | 10.2 | 对已确认的外交邮袋，开拆或扣留各自触及禁令。资格未确认时不推断可以开拆。 | `diplomatic_bag_prohibition_iff`、`diplomatic_bag_status_unresolved` |
 | 10.3 | 每件均须是外交文件或公务用品，还须加封、有可识别的外部标记。清单完整是核实全部物品的证据要求。已知部分合规而清单不全时，整袋合规未定。 | `diplomatic_bag_compliance_iff`、`diplomatic_bag_incomplete_manifest` |
