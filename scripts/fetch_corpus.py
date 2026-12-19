@@ -2197,6 +2197,22 @@ SPECS.append(CorpusSpec(
     ),
 ))
 
+SPECS.append(CorpusSpec(
+    id="auction_law",
+    department="Economic",
+    local_file="auction_law.md",
+    lawrefbook_path="",
+    china_law_path="法律/拍卖法",
+    title_zh="中华人民共和国拍卖法",
+    title_en="Auction Law of the People's Republic of China",
+    norm_level="nationalLaw",
+    enacted_date="1996-07-05",
+    amended_date="2015-04-24",
+    effective_date="2015-04-24",
+    expected_start_article=1,
+    document_number="中华人民共和国主席令第二十四号（修改决定）",
+))
+
 SPECS.extend(pinned_specs(CorpusSpec))
 
 

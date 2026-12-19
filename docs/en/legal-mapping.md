@@ -7666,6 +7666,100 @@ Lack of protection does not establish invalidity. Protection does not discharge 
 
 ---
 
+## Auction Law: conduct rules of the parties and legal liability (`CnLaw/Semantics/Economic/MarketRegulation/AuctionConductLiability.lean`)
+
+Source: `corpus/auction_law.md`, Articles 21–24, 30, 31, 37, 39, 40, 60, 62–65 (second amendment of 2015-04-24). Facts on confidentiality requests, bidding participation, malicious collusion, payment, delivery and handover are externally established and entered as three-valued facts. Fines are entered as integer amounts of the same kind as the base, tested by inequalities scaled by 100, with both endpoints included. Administrative discretion, sanction procedure and the amount of damages are outside the model. Article 40(1) separates the claim right arising from failure to obtain the subject as agreed, the two statutorily available targets, and the actual choice to assert it: making no claim or claiming only against one party leaves the right unchanged. A specific custody fee under Article 40(2) additionally requires an actual fee arising from the delay in taking delivery. Operating details of re-auction under Article 39 and rounding rules for the percentages in Articles 64 and 65 await implementing rules or judicial interpretation.
+
+| Provision and boundary | Executable definitions | Universal theorems |
+|---|---|---|
+| Article 21: breach of confidentiality where confidentiality is requested and the auctioneer discloses the identity | `confidentialityDuty`, `confidentialityBreach` | `confidentialityDuty_iff`, `confidentialityBreach_iff` |
+| Article 22: an auctioneer or its staff participating as a bidder, personally or through a proxy, falls under the prohibition | `auctioneerBidProhibition` | `auctioneerBidProhibition_iff` |
+| Article 23: an auctioneer offering its own goods or property rights in an auction it organizes | `auctioneerSelfSale` | `auctioneerSelfSale_iff` |
+| Article 24: after a sale, the duty to deliver the price and the duty to hand over the subject arise as agreed; breach of either constitutes breach of the delivery duties | `priceHandoverDuty`, `itemHandoverDuty`, `auctioneerDutiesBreach` | `priceHandoverDuty_iff`, `itemHandoverDuty_iff`, `auctioneerDutiesBreach_iff` |
+| Article 30: a principal bidding in person or through a proxy falls under the prohibition | `principalBidProhibition` | `principalBidProhibition_iff` |
+| Article 31: where handover by the principal is agreed, agreement and a concluded sale are prerequisites; failure to hand over after sale is a breach | `principalItemHandover` | `principalItemHandover_iff` |
+| Article 37: malicious collusion causing harm to others' interests | `maliciousCollusion` | `maliciousCollusion_iff` |
+| Article 39(1): failure to pay the price as agreed is a breach; re-auction requires that breach and the principal's consent, and where default is established the three states of consent pass through unchanged to the permission states | `buyerPaymentBreach`, `resalePermitted` | `buyerPaymentBreach_iff`, `resalePermitted_iff`, `resalePermitted_default`, `resalePermitted_default_eq`, `resalePermitted_default_states` |
+| Article 39(2): the original buyer pays both commissions from the first auction, and makes up the shortfall if the re-auction price is lower; no shortfall otherwise | `resaleOriginalCommission`, `resaleShortfall`, `resaleLiability` | `resaleShortfall_lower`, `resaleShortfall_not_lower`, `resaleShortfall_eq`, `resaleShortfall_zero_iff`, `resaleShortfall_add`, `resaleShortfall_le_first`, `resaleLiability_lower`, `resaleLiability_not_lower`, `resaleShortfall_edges`, `resaleLiability_example` |
+| Article 40(1): failure to obtain the subject as agreed gives rise to the claim right, and both the auctioneer and the principal are statutory targets; the chosen target and actual assertion are recorded separately, and none, auctioneer only, or principal only leave the right unchanged | `deliveryFailure`, `deliveryClaimRight`, `deliveryClaimAvailableAgainst`, `deliveryClaimExercised`, `deliveryClaimOutcome` | `deliveryFailure_iff`, `deliveryClaimRight_iff`, `deliveryClaimAvailableAgainst_auctioneer`, `deliveryClaimAvailableAgainst_principal`, `deliveryClaimRight_unchanged`, `deliveryClaimRight_unselected`, `deliveryClaimRight_onlyAuctioneer`, `deliveryClaimRight_onlyPrincipal`, `deliveryClaimExercise_states`, `deliveryClaim_paid_not_delivered_unselected`, `deliveryClaim_paid_not_delivered_onlyAuctioneer`, `deliveryClaim_paid_not_delivered_onlyPrincipal` |
+| Article 40(2): failure to take delivery as agreed is only a precondition of custody-fee liability; the specific fee must also arise from that delay and cannot be inferred from non-acceptance alone | `custodyFeeLiability` | `custodyFeeLiability_iff`, `custodyFeeLiability_requires_failure`, `custodyFeeLiability_requires_fee`, `custodyFee_not_inferred_from_failure_alone` |
+| Article 60: unlicensed auction business is suppressed and illegal gains confiscated, with an optional fine from one to five times the illegal gains, endpoints included | `unlicensedOperation`, `confiscatedIllegalGain`, `penaltyRangeValid` | `unlicensedOperation_iff`, `confiscatedIllegalGain_eq`, `penaltyRange_valid_self`, `penaltyRange_valid_five`, `penaltyRange_edges`, `penaltyRange_zero` |
+| Article 62: an auctioneer's unlawful bidding is warned, optionally fined from one to five times the commission, and its licence is revoked in serious cases | `warningIssued`, `licenseRevocation`, `auctioneerBidFineValid`, `auctioneerBidProhibition` | `warningIssued_iff`, `licenseRevocation_iff`, `auctioneerBidFineValid_iff`, `auctioneerBidPenalty_requires_violation` |
+| Article 63: an auctioneer auctioning its own property has the auction proceeds confiscated | `proceedsConfiscated`, `auctioneerSelfSale` | `proceedsConfiscated_iff`, `proceedsConfiscated_requires_selfSale`, `proceedsConfiscated_selfSale_iff` |
+| Article 64: a principal unlawfully bidding may be fined up to 30% of the sale price; the maximum integer fine is the price times 30% rounded down | `principalBidFineValid`, `principalBidFineMax` | `principalBidFineValid_iff`, `principalBidFineMax_valid`, `principalBidFineMax_succ_invalid`, `principalBidFine_zero_valid`, `principalBidFine_example`, `principalBidFineMax_example`, `principalBidPenalty_requires_violation` |
+| Article 65: malicious collusion causing harm voids the auction; bidders are fined 10%–30% and auctioneers 10%–50% of the highest bid, an asymmetric range | `collusionInvalid`, `collusionBidderFine`, `collusionAuctioneerFine` | `collusionInvalid_iff`, `collusionInvalid_harm`, `collusionBidderFine_iff`, `collusionAuctioneerFine_iff`, `collusionBidderFine_imp_auctioneerFine`, `collusionFine_common_lower`, `collusionAuctioneerFine_wider_example`, `collusionFine_edges` |
+
+---
+
+## Auction Law: market access and subject qualification (`CnLaw/Semantics/Economic/MarketRegulation/AuctionMarketAccess.lean`)
+
+Source: `corpus/auction_law.md`, Articles 2, 3, 10–16, 25, 32, 38 and 67 (second amendment of 2015-04-24). Territorial scope, auction form, licensing and registered capital, qualifications and disqualifications of auctioneers, and party status are entered as external three-valued facts and integers. Under Article 15(1) the junior-college-or-above education requirement and the "auction professional knowledge" requirement are two separate conjuncts: `AuctioneerFacts.professionalKnowledge` is an independent input fact, not folded into education. Where education is established but professional knowledge is negated or undetermined, appointment is negated or not established respectively. Registered capital is an integer in yuan, with the thresholds inclusive.
+
+| Provision and boundary | Executable definitions | Universal theorems |
+|---|---|---|
+| Art. 2: the Law applies to auction activities conducted by auction enterprises within China | `withinScope` | `withinScope_iff`, `outside_territory_not_in_scope`, `no_auction_enterprise_not_in_scope` |
+| Art. 3: public bidding and transfer to the highest bidder, both required | `auctionForm` | `auctionForm_iff`, `secret_bid_not_auction`, `not_to_highest_bidder_not_auction` |
+| Art. 10: enterprise legal person established under this Law and the Company Law | `auctioneerStatus` | `auctioneerStatus_iff`, `not_enterprise_legal_person_not_auctioneer` |
+| Art. 11: provincial approval together with statutory conditions | `auctionBusinessPermitted` | `permitted_iff`, `unapproved_business_negated`, `conditions_failed_negated` |
+| Art. 12: RMB 1,000,000 registered capital (inclusive) and six licensing conditions | `LicenseFacts`, `capitalMet`, `licenseConditions` | `capitalMet_iff`, `licenseConditions_iff`, `under_capital_fails` |
+| Art. 13: RMB 10,000,000 for relic auctions and relic-auction professional staff | `relicCapitalMet`, `relicAuctionEligible` | `relicCapitalMet_iff`, `relicAuctionEligible_iff`, `relic_capital_implies_ordinary`, `relic_capital_edges` |
+| Art. 14: auctions are presided over by an auctioneer | `auctionPresided` | `auctionPresided_iff` |
+| Art. 15(1): education, professional knowledge, two years' experience and good conduct, all conjunctive | `AuctioneerFacts`, `experienceMet`, `appointmentStatus` | `experienceMet_iff`, `appointmentStatus_iff`, `appointment_requires_professional_knowledge`, `missing_professional_knowledge_bars`, `undetermined_professional_knowledge_not_appointed` |
+| Art. 15(2): dismissal from public office, revoked certificate less than five years ago, or intentional-crime punishment bars appointment | `fiveYearBar`, `statutoryBar` | `revoked_under_five_bars`, `revoked_five_years_no_bar`, `intentional_crime_bars`, `dismissal_bars`, `barred_cannot_serve` |
+| Art. 16: industry association examination and certificate issuance | `certificateIssued` | `certificateIssued_iff`, `failed_exam_no_certificate` |
+| Arts. 25, 32, 38: status of principal, bidder and buyer | `participantCategory`, `principalStatus`, `bidderStatus`, `buyerStatus` | `participantCategory_iff`, `principalStatus_iff`, `bidderStatus_iff`, `buyerStatus_iff`, `buyer_is_bidder`, `buyer_not_highest_not_buyer` |
+| Art. 67: foreign parties consigning or bidding within China | `foreignParticipationApplies` | `foreignParticipationApplies_iff`, `foreign_subject_in_prc_applies` |
+
+---
+
+## Auction Law: auction procedure rules (`CnLaw/Semantics/Economic/MarketRegulation/AuctionProcedureRules.lean`)
+
+Source: `corpus/auction_law.md`, Articles 20, 26, 29, 34, 36, 44–55 (second amendment of 2015-04-24). Re-entrustment, representation, withdrawal, bid binding, the consignment contract, notice and display periods, reserve price, sale by the fall of the hammer, confirmation and record, record retention, and certificate/title transfer are entered as external facts; periods are integer days tested at their boundaries. Sanctions for procedural violations and the commission rules in Articles 56, 57 and 66 are outside this module; commissions are covered by `AuctionCommission`.
+
+| Provision and boundary | Executable definitions | Universal theorems |
+|---|---|---|
+| Art. 20: no re-entrustment without the principal's consent | `reEntrustViolation` | `reEntrustViolation_iff` |
+| Art. 26: the principal may act personally or through an agent | `principalRepresentation` | `principalRepresentation_iff` |
+| Art. 29: withdrawal before the auction starts; agreed or reasonable costs | `mayWithdraw`, `withdrawalCharge` | `mayWithdraw_iff`, `withdrawalCharge_agreed`, `withdrawalCharge_no_agreement` |
+| Art. 34: a bidder may bid personally or through an agent | `bidderRepresentation` | `bidderRepresentation_iff` |
+| Art. 36: bids are irrevocable; a higher bid releases the earlier bid | `bidBinding`, `withdrawalEffective` | `bidBinding_iff`, `outbid_releases`, `withdrawal_never_effective` |
+| Art. 44: nine required items of the consignment contract | `ContractFacts`, `contractComplete` | `contractComplete_iff`, `missing_commission_fails` |
+| Art. 45: auction notice at least seven days before the auction day | `announcementTimely` | `announcementTimely_iff`, `announcement_edges` |
+| Art. 46: five items the notice must state | `AnnouncementFacts`, `announcementRequirement`, `announcementComplete` | `announcementRequirement_iff`, `announcementComplete_iff` |
+| Art. 47: notice through newspapers or other news media | `announcementChannel` | `announcementChannel_iff` |
+| Art. 48: display before the auction for at least two days | `displayTimely`, `displayRequirement` | `displayTimely_iff`, `displayRequirement_iff`, `display_edges` |
+| Art. 49: announce the auction rules and matters for attention before the auction | `rulesAnnouncedOk` | `rulesAnnouncedOk_iff` |
+| Art. 50: no-reserve auctions must be announced; a highest bid below the reserve is ineffective and the auction must stop | `noReserveAnnounced`, `bidEffective`, `stopAuction` | `noReserveAnnounced_iff`, `bidEffective_iff`, `bidEffective_with_reserve`, `stopAuction_iff`, `stop_with_reserve`, `no_stop_at_reserve` |
+| Art. 51: sale concluded when the highest bid is confirmed by the fall of the hammer or another public declaration of acceptance | `saleConcluded` | `saleConcluded_iff`, `unconfirmed_no_sale` |
+| Arts. 52, 53: written confirmation; auction record and signatures | `saleConfirmation`, `recordSigned` | `saleConfirmation_iff`, `recordSigned_sold_iff`, `recordSigned_unsold_iff` |
+| Art. 54: complete books, records and other materials kept for at least five years from termination of the consignment contract | `retentionMet`, `recordsRetention` | `retentionMet_iff`, `retention_edges`, `recordsRetention_iff` |
+| Art. 55: transfer of certificates and title with the auction certificate and related materials | `transferDocuments` | `transferDocuments_iff` |
+
+---
+
+## Auction Law: auction subjects, defect disclosure and defect liability (`CnLaw/Semantics/Economic/MarketRegulation/AuctionSubjectDisclosure.lean`)
+
+Source: `corpus/auction_law.md`, Articles 6, 7, 8, 18, 27, 28, 33, 41, 42, 43, 58 and 61 (second amendment of 2015-04-24). Title and power to dispose, prohibited subjects, approval and relic appraisal/licensing, defect disclosure, valuation, consignment documents and disclaimer are entered as external three-valued facts; damages amounts, administrative sanctions and the Product Quality Law liability referred to in paragraph 4 are outside the model.
+
+Time-period input: the one-year period in Article 61(3) is decided by `limitationWithin` comparing two Gregorian dates, the "legally determined period end date" and the "claim date"; no fixed 365-day approximation is used. The start is the date on which the party knew or ought to have known of the harm. The anniversary corresponding day, the end-of-month rule where a corresponding day is absent (e.g. 29 February in a leap year; Civil Code Arts. 200 and 202), extensions for statutory holidays, suspension and interruption are determined externally and reflected in the end date. `anniversary_in_leap_year` instantiates 2023-03-01 to 2024-03-01, 366 days apart: the anniversary day itself is still within the period and only the next day is late.
+
+| Provision and boundary | Executable definitions | Universal theorems |
+|---|---|---|
+| Arts. 6, 7: owned or lawfully disposable by the principal, and not a prohibited subject | `subjectRights`, `subjectEligible` | `subjectRights_iff`, `subjectEligible_iff`, `prohibited_subject_ineligible`, `no_right_no_disposal_ineligible` |
+| Art. 8(1): pre-auction approval for subjects requiring it; violation is needing approval without approval | `approvalSatisfied`, `approvalViolation` | `approvalSatisfied_iff`, `approvalViolation_iff` |
+| Art. 8(2): relic auctions require appraisal and licence from the local heritage authority | `relicApprovalSatisfied` | `relicApprovalSatisfied_iff` |
+| Arts. 18, 27: auctioneer discloses defects to bidders; principal discloses origin and defects to the auctioneer | `auctioneerNondisclosure`, `principalNondisclosure` | `auctioneerNondisclosure_iff`, `principalNondisclosure_iff` |
+| Art. 28: state-owned assets requiring valuation are valued by an appraisal institution to set the reserve | `evaluationSatisfied` | `evaluationSatisfied_iff`, `missing_evaluation_fails` |
+| Art. 33: bidders must meet special conditions imposed by law or administrative regulation | `bidderConditionSatisfied` | `bidderConditionSatisfied_iff` |
+| Arts. 41, 42: principal supplies identity, title or disposal proof and other materials; acceptance requires a written contract | `principalDocuments`, `acceptanceFormalized` | `principalDocuments_iff`, `missing_identity_fails`, `acceptanceFormalized_iff`, `accepted_without_writing_fails` |
+| Art. 43(2): appraisal inconsistent with the contract's stated condition allows variation or termination | `discrepancyRemedy` | `discrepancyRemedy_iff` |
+| Art. 58: liability for unauthorised disposal; joint liability where the auctioneer knew | `principalSubjectLiability`, `auctioneerJointLiability` | `principalSubjectLiability_iff`, `auctioneerJointLiability_iff`, `auctioneer_unaware_no_joint_liability` |
+| Art. 61(1): damages for non-disclosed defects causing harm; recourse where the principal is responsible | `defectDamages`, `auctioneerRecourse` | `defectDamages_iff`, `auctioneerRecourse_iff` |
+| Art. 61(2): pre-auction disclaimer of authenticity or quality excludes warranty liability | `warrantyLiability` | `warrantyLiability_iff`, `disclaimer_excludes_warranty` |
+| Art. 61(3): one-year period compares the legally determined end date with the claim date | `limitationWithin`, `defectClaim` | `limitationWithin_iff`, `defectClaim_iff`, `claim_after_one_year_barred`, `anniversary_in_leap_year` |
+
+---
+
 ## Ownership of audiovisual works and separate exercise of rights
 
 [Article 17 of the Copyright Law of the PRC](https://www.ncac.gov.cn/xxfb/flfg/flfg_532/202103/t20210309_50530.html) as amended for the third time in 2020, under the [decision effective 1 June 2021](https://www.ncac.gov.cn/xxfb/ywxx/202011/t20201112_47358.html). See Article 17 of national module S004, Norm entries `i_30` through `i_32`, and the proofs in `CnLaw/Semantics/CivilCommercial/IntellectualProperty/AudiovisualCopyright.lean`.

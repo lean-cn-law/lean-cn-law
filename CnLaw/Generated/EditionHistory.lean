@@ -10,6 +10,7 @@ open CnLaw.Edition
 def editionVersion_administrative_penalty_law : Version := ⟨"administrative_penalty_law", "administrative_penalty_law", "9df1b80f67efb88beac162d8139b3f5be3bd8f98a0011de41154c39e4e89adcf", 20210715, none⟩
 def editionVersion_annual_leave_measures : Version := ⟨"annual_leave_measures", "annual_leave_measures", "bdc74b0217748d7210c6f760f387cc5649a0185a1f0b0b276373e3790e068805", 20080918, none⟩
 def editionVersion_annual_leave_regulation : Version := ⟨"annual_leave_regulation", "annual_leave_regulation", "4cc0cfd3e36c8208337d08351c728eea9c614f0747173bede0f714fb0c5474e0", 20080101, none⟩
+def editionVersion_auction_law : Version := ⟨"auction_law", "auction_law", "c793e589fec31968e671eb5a8ecf575aa3bcc334af86329e80de2ebfae8a8616", 20150424, none⟩
 def editionVersion_bankruptcy_interp2 : Version := ⟨"bankruptcy_interp2", "bankruptcy_interp2", "6926b99a0a09c27bf3aa5f3271c9602a1e9fcedff53d61ff7c9b02bd264a0b23", 20210101, none⟩
 def editionVersion_bankruptcy_pending_cases : Version := ⟨"bankruptcy_pending_cases", "bankruptcy_pending_cases", "182da7523f5f69d0093002308d2dfc002185d92d6abaef13770adbaeef5e9de7", 20070601, none⟩
 def editionVersion_beijing_pension_adjustment_2025 : Version := ⟨"beijing_pension_adjustment_2025", "beijing_pension_adjustment_2025", "361a939748d3e4fc00720043b95f809d9dbb67c8a6e41367af57a3abbc44431e", 20250101, none⟩
@@ -149,6 +150,7 @@ def versions : List Version := [
   editionVersion_administrative_penalty_law,
   editionVersion_annual_leave_measures,
   editionVersion_annual_leave_regulation,
+  editionVersion_auction_law,
   editionVersion_bankruptcy_interp2,
   editionVersion_bankruptcy_pending_cases,
   editionVersion_beijing_pension_adjustment_2025,

@@ -278,6 +278,7 @@ def reviewed : List ReviewedValidity := [
 
 -- Fixed original text with unresolved commencement metadata; advisory only.
 def unresolved : List (SourceText × String) := [
+  (SourceText.inEdition ⟨"auction_law", "2015-04-24"⟩ ⟨68, 0⟩ "1" "本法自1997年1月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"condominium_ownership_interp", "2020-12-23"⟩ ⟨19, 0⟩ "1" "本解释自2009年10月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"consumer_protection_law", "2013-10-25"⟩ ⟨63, 0⟩ "1" "本法自1994年1月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"ecological_punitive_interp", "2026-07-27"⟩ ⟨13, 0⟩ "1" "本规定自2022年1月20日起施行。", "exact clause and version commencement metadata disagree"),

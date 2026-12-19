@@ -2891,6 +2891,26 @@
       "bytes": 28958,
       "lines": 307,
       "document_number": "中国证券监督管理委员会令第104号"
+    },
+    {
+      "id": "auction_law",
+      "department": "Economic",
+      "local_file": "corpus/auction_law.md",
+      "lawrefbook_path": "",
+      "china_law_path": "法律/拍卖法",
+      "source_url": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=49463",
+      "title_zh": "中华人民共和国拍卖法",
+      "title_en": "Auction Law of the People's Republic of China",
+      "norm_level": "nationalLaw",
+      "enacted_date": "1996-07-05",
+      "amended_date": "2015-04-24",
+      "effective_date": "2015-04-24",
+      "expected_start_article": 1,
+      "parent_law_id": null,
+      "sha256": "c793e589fec31968e671eb5a8ecf575aa3bcc334af86329e80de2ebfae8a8616",
+      "bytes": 13849,
+      "lines": 211,
+      "document_number": "中华人民共和国主席令第二十四号（修改决定）"
     }
   ],
   "historical_editions": [

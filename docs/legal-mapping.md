@@ -7690,6 +7690,100 @@ A100000 第27行（A107030 已核实的当年抵扣额）须不超过第24行减
 
 ---
 
+## 《拍卖法》拍卖当事人行为规则与法律责任（`CnLaw/Semantics/Economic/MarketRegulation/AuctionConductLiability.lean`）
+
+依据 `corpus/auction_law.md` 第 21 至 24、30、31、37、39、40、60、62 至 65 条（2015-04-24 第二次修正）。身份保密、参与竞买、恶意串通、交付与移交等构成事实由外部查明，以三值事实输入；罚款以同类整数金额输入，按 100 倍比例不等式判定并含本数。行政机关裁量幅度、处罚程序与赔偿数额不在模型内。第 40 条第 1 款把未按约取得后的请求权、法定可主张对象与实际请求选择分开：未选或仅向一方请求不改变权利状态。第 40 条第 2 款的具体保管费用另须实际发生并与迟延受领有因果关系。第 39 条再拍卖的操作口径、第 64、65 条比例换算的取整规则留待实施细则或司法解释填补。
+
+| 条款与边界 | 可执行定义 | 全称定理 |
+|---|---|---|
+| 第 21 条：要求保密且拍卖人披露身份的，构成保密义务违反 | `confidentialityDuty`, `confidentialityBreach` | `confidentialityDuty_iff`, `confidentialityBreach_iff` |
+| 第 22 条：拍卖人及其工作人员以竞买人身份参与或委托他人代为竞买，二者有一即落入禁止 | `auctioneerBidProhibition` | `auctioneerBidProhibition_iff` |
+| 第 23 条：拍卖人在自己组织的拍卖活动中拍卖自有物品或财产权利 | `auctioneerSelfSale` | `auctioneerSelfSale_iff` |
+| 第 24 条：成交后价款交付与标的移交两项义务，按约定成立，违反任一项即构成义务违反 | `priceHandoverDuty`, `itemHandoverDuty`, `auctioneerDutiesBreach` | `priceHandoverDuty_iff`, `itemHandoverDuty_iff`, `auctioneerDutiesBreach_iff` |
+| 第 30 条：委托人参与竞买或委托他人代为竞买，二者有一即落入禁止 | `principalBidProhibition` | `principalBidProhibition_iff` |
+| 第 31 条：约定由委托人移交的，须以约定与成交为前提，成交后未移交即违反 | `principalItemHandover` | `principalItemHandover_iff` |
+| 第 37 条：恶意串通并损害他人利益 | `maliciousCollusion` | `maliciousCollusion_iff` |
+| 第 39 条第 1 款：未按照约定支付价款构成违约；再行拍卖须以违约并经委托人同意为前提，违约已定时同意三态原样传递为许可三态 | `buyerPaymentBreach`, `resalePermitted` | `buyerPaymentBreach_iff`, `resalePermitted_iff`, `resalePermitted_default`, `resalePermitted_default_eq`, `resalePermitted_default_states` |
+| 第 39 条第 2 款：原买受人支付第一次拍卖双方佣金，再拍卖价低于原价的补足差额；不低于时差额为零 | `resaleOriginalCommission`, `resaleShortfall`, `resaleLiability` | `resaleShortfall_lower`, `resaleShortfall_not_lower`, `resaleShortfall_eq`, `resaleShortfall_zero_iff`, `resaleShortfall_add`, `resaleShortfall_le_first`, `resaleLiability_lower`, `resaleLiability_not_lower`, `resaleShortfall_edges`, `resaleLiability_example` |
+| 第 40 条第 1 款：未能按照约定取得标的即产生请求权，拍卖人与委托人均为法定可主张对象；请求对象与实际行使另列，未选、仅选拍卖人、仅选委托人均不改变权利 | `deliveryFailure`, `deliveryClaimRight`, `deliveryClaimAvailableAgainst`, `deliveryClaimExercised`, `deliveryClaimOutcome` | `deliveryFailure_iff`, `deliveryClaimRight_iff`, `deliveryClaimAvailableAgainst_auctioneer`, `deliveryClaimAvailableAgainst_principal`, `deliveryClaimRight_unchanged`, `deliveryClaimRight_unselected`, `deliveryClaimRight_onlyAuctioneer`, `deliveryClaimRight_onlyPrincipal`, `deliveryClaimExercise_states`, `deliveryClaim_paid_not_delivered_unselected`, `deliveryClaim_paid_not_delivered_onlyAuctioneer`, `deliveryClaim_paid_not_delivered_onlyPrincipal` |
+| 第 40 条第 2 款：未按照约定受领只是保管费责任前提；具体费用还须确因迟延受领而发生，不能由未受领事实单独推出 | `custodyFeeLiability` | `custodyFeeLiability_iff`, `custodyFeeLiability_requires_failure`, `custodyFeeLiability_requires_fee`, `custodyFee_not_inferred_from_failure_alone` |
+| 第 60 条：未经许可从事拍卖业务的，取缔、没收违法所得，可处违法所得一倍以上五倍以下罚款（含本数） | `unlicensedOperation`, `confiscatedIllegalGain`, `penaltyRangeValid` | `unlicensedOperation_iff`, `confiscatedIllegalGain_eq`, `penaltyRange_valid_self`, `penaltyRange_valid_five`, `penaltyRange_edges`, `penaltyRange_zero` |
+| 第 62 条：拍卖人违法参与竞买的，警告、可处佣金一倍至五倍罚款，情节严重的吊销营业执照 | `warningIssued`, `licenseRevocation`, `auctioneerBidFineValid`, `auctioneerBidProhibition` | `warningIssued_iff`, `licenseRevocation_iff`, `auctioneerBidFineValid_iff`, `auctioneerBidPenalty_requires_violation` |
+| 第 63 条：拍卖人自拍自有物的，没收拍卖所得 | `proceedsConfiscated`, `auctioneerSelfSale` | `proceedsConfiscated_iff`, `proceedsConfiscated_requires_selfSale`, `proceedsConfiscated_selfSale_iff` |
+| 第 64 条：委托人违法参与竞买的，可处成交价百分之三十以下罚款；最大整数罚款为成交价的 30% 向下取整 | `principalBidFineValid`, `principalBidFineMax` | `principalBidFineValid_iff`, `principalBidFineMax_valid`, `principalBidFineMax_succ_invalid`, `principalBidFine_zero_valid`, `principalBidFine_example`, `principalBidFineMax_example`, `principalBidPenalty_requires_violation` |
+| 第 65 条：恶意串通致他人损害的拍卖无效；竞买人处最高应价 10% 至 30% 罚款，拍卖人处 10% 至 50% 罚款，形成不对称区间 | `collusionInvalid`, `collusionBidderFine`, `collusionAuctioneerFine` | `collusionInvalid_iff`, `collusionInvalid_harm`, `collusionBidderFine_iff`, `collusionAuctioneerFine_iff`, `collusionBidderFine_imp_auctioneerFine`, `collusionFine_common_lower`, `collusionAuctioneerFine_wider_example`, `collusionFine_edges` |
+
+---
+
+## 《拍卖法》市场准入与主体资格（`CnLaw/Semantics/Economic/MarketRegulation/AuctionMarketAccess.lean`）
+
+依据 `corpus/auction_law.md` 第 2、3、10 至 16、25、32、38、67 条（2015-04-24 第二次修正）。境内适用、拍卖形式、许可与注册资本、拍卖师任职条件及任职禁止、主体身份均由外部三值事实与整数输入。第 15 条第一项的“高等院校专科以上学历”与“拍卖专业知识”是两个并列要件：`AuctioneerFacts.professionalKnowledge` 为独立输入事实，不并入学历；学历具备而专业知识为否定或待定时，任职判断分别为否定或非肯定。注册资本以整数元计，门槛含本数。
+
+| 条款与边界 | 可执行定义 | 全称定理 |
+|---|---|---|
+| 第 2 条：境内拍卖企业进行的拍卖活动适用本法 | `withinScope` | `withinScope_iff`, `outside_territory_not_in_scope`, `no_auction_enterprise_not_in_scope` |
+| 第 3 条：公开竞价并将标的转让给最高应价者，两项同时成立 | `auctionForm` | `auctionForm_iff`, `secret_bid_not_auction`, `not_to_highest_bidder_not_auction` |
+| 第 10 条：依本法与公司法设立的企业法人 | `auctioneerStatus` | `auctioneerStatus_iff`, `not_enterprise_legal_person_not_auctioneer` |
+| 第 11 条：省级主管部门审核批准与法定条件同时具备 | `auctionBusinessPermitted` | `permitted_iff`, `unapproved_business_negated`, `conditions_failed_negated` |
+| 第 12 条：一百万元注册资本（含本数）及六项许可条件 | `LicenseFacts`, `capitalMet`, `licenseConditions` | `capitalMet_iff`, `licenseConditions_iff`, `under_capital_fails` |
+| 第 13 条：文物拍卖一千万元注册资本及文物拍卖专业知识人员 | `relicCapitalMet`, `relicAuctionEligible` | `relicCapitalMet_iff`, `relicAuctionEligible_iff`, `relic_capital_implies_ordinary`, `relic_capital_edges` |
+| 第 14 条：拍卖活动由拍卖师主持 | `auctionPresided` | `auctionPresided_iff` |
+| 第 15 条第 1 款：学历、拍卖专业知识、两年以上从业年限、品行四项并列 | `AuctioneerFacts`, `experienceMet`, `appointmentStatus` | `experienceMet_iff`, `appointmentStatus_iff`, `appointment_requires_professional_knowledge`, `missing_professional_knowledge_bars`, `undetermined_professional_knowledge_not_appointed` |
+| 第 15 条第 2 款：开除公职、吊销证书未满五年、故意犯罪受刑的任职禁止 | `fiveYearBar`, `statutoryBar` | `revoked_under_five_bars`, `revoked_five_years_no_bar`, `intentional_crime_bars`, `dismissal_bars`, `barred_cannot_serve` |
+| 第 16 条：行业组织考核合格并发放资格证书 | `certificateIssued` | `certificateIssued_iff`, `failed_exam_no_certificate` |
+| 第 25、32、38 条：委托人、竞买人、买受人身份 | `participantCategory`, `principalStatus`, `bidderStatus`, `buyerStatus` | `participantCategory_iff`, `principalStatus_iff`, `bidderStatus_iff`, `buyerStatus_iff`, `buyer_is_bidder`, `buyer_not_highest_not_buyer` |
+| 第 67 条：外国主体在境内委托拍卖或参加竞买 | `foreignParticipationApplies` | `foreignParticipationApplies_iff`, `foreign_subject_in_prc_applies` |
+
+---
+
+## 《拍卖法》拍卖程序规则（`CnLaw/Semantics/Economic/MarketRegulation/AuctionProcedureRules.lean`）
+
+依据 `corpus/auction_law.md` 第 20、26、29、34、36、44 至 55 条（2015-04-24 第二次修正）。转委托、代理、撤回、应价约束、委托合同、公告与展示期限、保留价、落槌成交、成交确认与笔录、账簿保管、证照变更与产权过户等要件由外部事实核定；期限按整数日输入并判定边界。程序违反的具体制裁、第 56、57、66 条佣金规则不在本模块，佣金由 `AuctionCommission` 覆盖。
+
+| 条款与边界 | 可执行定义 | 全称定理 |
+|---|---|---|
+| 第 20 条：受托后未经委托人同意不得转委托 | `reEntrustViolation` | `reEntrustViolation_iff` |
+| 第 26 条：委托人可自行办理或委托代理人办理 | `principalRepresentation` | `principalRepresentation_iff` |
+| 第 29 条：拍卖开始前撤回，按约定费用或合理费用 | `mayWithdraw`, `withdrawalCharge` | `mayWithdraw_iff`, `withdrawalCharge_agreed`, `withdrawalCharge_no_agreement` |
+| 第 34 条：竞买人可自行参加或委托代理人参加 | `bidderRepresentation` | `bidderRepresentation_iff` |
+| 第 36 条：应价不得撤回；更高应价使原应价丧失约束力 | `bidBinding`, `withdrawalEffective` | `bidBinding_iff`, `outbid_releases`, `withdrawal_never_effective` |
+| 第 44 条：委托拍卖合同应载明九项事项 | `ContractFacts`, `contractComplete` | `contractComplete_iff`, `missing_commission_fails` |
+| 第 45 条：拍卖日七日前发布公告 | `announcementTimely` | `announcementTimely_iff`, `announcement_edges` |
+| 第 46 条：公告应载明五项事项 | `AnnouncementFacts`, `announcementRequirement`, `announcementComplete` | `announcementRequirement_iff`, `announcementComplete_iff` |
+| 第 47 条：通过报纸或其他新闻媒介发布 | `announcementChannel` | `announcementChannel_iff` |
+| 第 48 条：拍卖前展示标的且展示不少于两日 | `displayTimely`, `displayRequirement` | `displayTimely_iff`, `displayRequirement_iff`, `display_edges` |
+| 第 49 条：拍卖前宣布拍卖规则和注意事项 | `rulesAnnouncedOk` | `rulesAnnouncedOk_iff` |
+| 第 50 条：无保留价应说明；有保留价而最高应价未达保留价时该应价无效并停止拍卖 | `noReserveAnnounced`, `bidEffective`, `stopAuction` | `noReserveAnnounced_iff`, `bidEffective_iff`, `bidEffective_with_reserve`, `stopAuction_iff`, `stop_with_reserve`, `no_stop_at_reserve` |
+| 第 51 条：最高应价经落槌或以其他公开表示买定方式确认后成交 | `saleConcluded` | `saleConcluded_iff`, `unconfirmed_no_sale` |
+| 第 52、53 条：成交确认书；笔录及签名 | `saleConfirmation`, `recordSigned` | `saleConfirmation_iff`, `recordSigned_sold_iff`, `recordSigned_unsold_iff` |
+| 第 54 条：账簿、笔录等自合同终止之日起保管不少于五年 | `retentionMet`, `recordsRetention` | `retentionMet_iff`, `retention_edges`, `recordsRetention_iff` |
+| 第 55 条：持成交证明与材料办理证照变更、产权过户 | `transferDocuments` | `transferDocuments_iff` |
+
+---
+
+## 《拍卖法》拍卖标的、瑕疵告知与瑕疵责任（`CnLaw/Semantics/Economic/MarketRegulation/AuctionSubjectDisclosure.lean`）
+
+依据 `corpus/auction_law.md` 第 6、7、8、18、27、28、33、41、42、43、58、61 条（2015-04-24 第二次修正）。标的权属与可处分性、禁止买卖、审批与文物鉴定许可、瑕疵说明、评估、委托材料、免责声明等构成事实由外部三值事实核定；赔偿数额、行政处分与第四款指向的产品质量法责任不在模型内。
+
+期间输入适用范围：第 61 条第 3 款的一年期间由 `limitationWithin` 以“依法核定的期间截止日”和“请求日”两个公历日期比较，不用固定 365 日近似。起算点为知道或者应当知道权利受到损害之日；周年对应日、闰年 2 月 29 日等无对应日时的月末规则（《民法典》第 200、202 条）、法定休假日顺延及诉讼时效中止、中断等调整（第 203 条及相应规定）均由外部依法核定后体现在截止日中，模型只判请求日是否晚于截止日。`anniversary_in_leap_year` 以 2023-03-01 至 2024-03-01 相隔 366 日的闰年周年为例：周年当日仍属期间内，次日才超期。
+
+| 条款与边界 | 可执行定义 | 全称定理 |
+|---|---|---|
+| 第 6、7 条：委托人所有或依法可以处分，且不属禁止买卖范围 | `subjectRights`, `subjectEligible` | `subjectRights_iff`, `subjectEligible_iff`, `prohibited_subject_ineligible`, `no_right_no_disposal_ineligible` |
+| 第 8 条第 1 款：需审批标的的拍卖前审批；违反为需审批而未批准 | `approvalSatisfied`, `approvalViolation` | `approvalSatisfied_iff`, `approvalViolation_iff` |
+| 第 8 条第 2 款：文物拍卖须经住所地文物行政部门鉴定、许可 | `relicApprovalSatisfied` | `relicApprovalSatisfied_iff` |
+| 第 18、27 条：拍卖人向竞买人说明瑕疵；委托人向拍卖人说明来源与瑕疵 | `auctioneerNondisclosure`, `principalNondisclosure` | `auctioneerNondisclosure_iff`, `principalNondisclosure_iff` |
+| 第 28 条：国有资产需评估的应经评估机构评估并确定保留价 | `evaluationSatisfied` | `evaluationSatisfied_iff`, `missing_evaluation_fails` |
+| 第 33 条：法律、行政法规有特别条件时竞买人应具备 | `bidderConditionSatisfied` | `bidderConditionSatisfied_iff` |
+| 第 41、42 条：委托人提供身份、权属或处分证明及其他资料；接受委托应签书面合同 | `principalDocuments`, `acceptanceFormalized` | `principalDocuments_iff`, `missing_identity_fails`, `acceptanceFormalized_iff`, `accepted_without_writing_fails` |
+| 第 43 条第 2 款：鉴定结论与合同载明不符时可要求变更或解除 | `discrepancyRemedy` | `discrepancyRemedy_iff` |
+| 第 58 条：无权处分责任；拍卖人明知时承担连带责任 | `principalSubjectLiability`, `auctioneerJointLiability` | `principalSubjectLiability_iff`, `auctioneerJointLiability_iff`, `auctioneer_unaware_no_joint_liability` |
+| 第 61 条第 1 款：未说明瑕疵造成损害的赔偿责任；属委托人责任时追偿 | `defectDamages`, `auctioneerRecourse` | `defectDamages_iff`, `auctioneerRecourse_iff` |
+| 第 61 条第 2 款：拍卖前声明不能保证真伪或品质的免责 | `warrantyLiability` | `warrantyLiability_iff`, `disclaimer_excludes_warranty` |
+| 第 61 条第 3 款：一年期间以依法核定的截止日与请求日比较 | `limitationWithin`, `defectClaim` | `limitationWithin_iff`, `defectClaim_iff`, `claim_after_one_year_barred`, `anniversary_in_leap_year` |
+
+---
+
 ## 视听作品整体归属与单独行权
 
 [《中华人民共和国著作权法》第十七条](https://www.ncac.gov.cn/xxfb/flfg/flfg_532/202103/t20210309_50530.html)（2020 年第三次修正，[修正决定](https://www.ncac.gov.cn/xxfb/ywxx/202011/t20201112_47358.html)自 2021 年 6 月 1 日起施行）。对应全国库 S004 的第十七条及 Norm 条目 `i_30` 至 `i_32`。深度证明见 `CnLaw/Semantics/CivilCommercial/IntellectualProperty/AudiovisualCopyright.lean`。

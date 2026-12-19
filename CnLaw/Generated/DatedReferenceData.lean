@@ -17,6 +17,7 @@ def provisionWindows : List ProvisionWindow := [
   ⟨.corpus "administrative_penalty_law", 20210715, none⟩,
   ⟨.corpus "annual_leave_measures", 20080918, none⟩,
   ⟨.corpus "annual_leave_regulation", 20080101, none⟩,
+  ⟨.corpus "auction_law", 20150424, none⟩,
   ⟨.corpus "bankruptcy_interp2", 20210101, none⟩,
   ⟨.corpus "bankruptcy_pending_cases", 20070601, none⟩,
   ⟨.corpus "beijing_pension_adjustment_2025", 20250101, none⟩,
