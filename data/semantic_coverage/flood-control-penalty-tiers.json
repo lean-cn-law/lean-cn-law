@@ -1,0 +1,182 @@
+[
+  {
+    "law_id": "cn_05_028",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article55_established"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article55_gates"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article55_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article55_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article56_established"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article56_gates"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article56_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article56_second_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article59_established"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article59_gates"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article59_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article59_trigger_negated_iff"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article60_established"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article60_gates"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article60_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article60_civil_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article60_public_security_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article60_criminal_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article61_established"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article61_gates"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article61_first_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article61_second_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article63_established"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article63_gates"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article63_triggers_iff"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article63_second_trigger_negated_iff"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article64_established"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article64_gates"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article64_first_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_028",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.FloodControl.PenaltyTiers.article64_second_trigger_iff"
+  }
+]
