@@ -103,6 +103,16 @@ theorem appeal_civil_scope (p l c : FactStatus) :
      externalFacts := ["权利存在、实际剥夺。"] },
    fun hasRight deprived => hasRight.and deprived⟩
 
+theorem appeal_deprivation_status (hasRight deprived : FactStatus) :
+    (deprivation.expected hasRight deprived = .established ↔
+      hasRight = .established ∧ deprived = .established) ∧
+    (deprivation.expected hasRight deprived = .negated ↔
+      hasRight = .negated ∨ deprived = .negated) ∧
+    (deprivation.expected hasRight deprived = .undetermined ↔
+      hasRight ≠ .negated ∧ deprived ≠ .negated ∧
+        (hasRight = .undetermined ∨ deprived = .undetermined)) := by
+  cases hasRight <;> cases deprived <;> decide
+
 theorem appeal_principal_forms (p : Appellant) (f : Form) (c s : FactStatus) :
     appeal.expected (some (.inl p)) (some f) c s = c ∧
     deprivation.expected (appeal.expected (some (.inl .defendant)) (some f) c s) .established = c := by
@@ -193,6 +203,34 @@ theorem appeal_adjacent_days (r : Nat) :
      externalFacts := ["事实及法律审查完整性、共同犯罪仅部分被告人上诉、全案审查和一并处理。"] },
    fun facts law partialJoint whole together =>
      (facts.and law, partialJoint.and (whole.and together).not)⟩
+
+theorem appeal_full_review_status (f l j w t : FactStatus) :
+    ((fullReview.expected f l j w t).1 = .established ↔
+      f = .established ∧ l = .established) ∧
+    ((fullReview.expected f l j w t).1 = .negated ↔
+      f = .negated ∨ l = .negated) ∧
+    ((fullReview.expected f l j w t).1 = .undetermined ↔
+      f ≠ .negated ∧ l ≠ .negated ∧
+        (f = .undetermined ∨ l = .undetermined)) := by
+  rw [show (fullReview.expected f l j w t).1 = f.and l from rfl]
+  cases f <;> cases l <;> decide
+
+-- 普通单人案件若只看事实就判全面，此例的第一分量会误报成立。
+example : (fullReview.expected .established .negated .negated .established .established).1 =
+    .negated := by decide
+
+/-- 第二分量只报告特别义务的违反。未触发或两项均已完成时排除违反。 -/
+theorem appeal_joint_breach_status (f l j w t : FactStatus) :
+    ((fullReview.expected f l j w t).2 = .established ↔
+      j = .established ∧ (w = .negated ∨ t = .negated)) ∧
+    ((fullReview.expected f l j w t).2 = .negated ↔
+      j = .negated ∨ (w = .established ∧ t = .established)) ∧
+    ((fullReview.expected f l j w t).2 = .undetermined ↔
+      (j = .undetermined ∧ (w ≠ .established ∨ t ≠ .established)) ∨
+      (j = .established ∧ w ≠ .negated ∧ t ≠ .negated ∧
+        (w = .undetermined ∨ t = .undetermined))) := by
+  rw [show (fullReview.expected f l j w t).2 = j.and (w.and t).not from rfl]
+  cases j <;> cases w <;> cases t <;> decide
 
 theorem appeal_joint_review (f l w t : FactStatus) :
     ((fullReview.expected f l .established w t).1 = .established ↔

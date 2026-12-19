@@ -3,6 +3,12 @@
     "law_id": "cn_09_001",
     "article": "227",
     "module": "CnLaw.Semantics.Procedural.CriminalProcedure.AppealProcedure",
+    "theorem": "CnLaw.Semantics.CriminalProcedure.AppealProcedure.appeal_deprivation_status"
+  },
+  {
+    "law_id": "cn_09_001",
+    "article": "227",
+    "module": "CnLaw.Semantics.Procedural.CriminalProcedure.AppealProcedure",
     "theorem": "CnLaw.Semantics.CriminalProcedure.AppealProcedure.appeal_principal_forms"
   },
   {
@@ -46,6 +52,18 @@
     "article": "230",
     "module": "CnLaw.Semantics.Procedural.CriminalProcedure.AppealProcedure",
     "theorem": "CnLaw.Semantics.CriminalProcedure.AppealProcedure.appeal_adjacent_days"
+  },
+  {
+    "law_id": "cn_09_001",
+    "article": "233",
+    "module": "CnLaw.Semantics.Procedural.CriminalProcedure.AppealProcedure",
+    "theorem": "CnLaw.Semantics.CriminalProcedure.AppealProcedure.appeal_full_review_status"
+  },
+  {
+    "law_id": "cn_09_001",
+    "article": "233",
+    "module": "CnLaw.Semantics.Procedural.CriminalProcedure.AppealProcedure",
+    "theorem": "CnLaw.Semantics.CriminalProcedure.AppealProcedure.appeal_joint_breach_status"
   },
   {
     "law_id": "cn_09_001",
