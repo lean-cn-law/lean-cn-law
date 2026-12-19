@@ -37,6 +37,7 @@ def editionVersion_civil_code_tort_interp1 : Version := ⟨"civil_code_tort_inte
 def editionVersion_civil_criminal_overlap : Version := ⟨"civil_criminal_overlap", "civil_criminal_overlap", "261a42b0b331bc51d5f3e56665b0390fcd0a245f5d34ab8518b1c8660ab012f1", 20260922, none⟩
 def editionVersion_civil_limitation_interp : Version := ⟨"civil_limitation_interp", "civil_limitation_interp", "3999c2a6b624318f98c23c98725edaac16b99185c16bc968ff37342e1953634b", 20210101, none⟩
 def editionVersion_collective_contract_rules : Version := ⟨"collective_contract_rules", "collective_contract_rules", "4a6fb5c1c1e67380dfd4e45a45f88b337d14f0a28fb51dec0fa0751897e3e595", 20040501, none⟩
+def editionVersion_commercial_bank_law : Version := ⟨"commercial_bank_law", "commercial_bank_law", "34b4875bb686e30f2e8a5058329fd6a359d0d7b349f586badda57bf65f72150c", 20151001, none⟩
 def editionVersion_company_law : Version := ⟨"company_law", "company_law", "9eb5d5fff2cb4f6afddb839bd5b3bd69c84c263916029c4f635455d5bac1d22f", 20240701, none⟩
 def editionVersion_condominium_ownership_interp : Version := ⟨"condominium_ownership_interp", "condominium_ownership_interp", "4b2dbee689e84c6254e16eea2b50b01093fac7c99a71d315fa013637e9098474", 20210101, none⟩
 def editionVersion_construction_contract_interp1 : Version := ⟨"construction_contract_interp1", "construction_contract_interp1", "f931bdc3dea05a5df7cd33adf525a679a7fe77bcb280df835502595cda9a2060", 20210101, none⟩
@@ -176,6 +177,7 @@ def versions : List Version := [
   editionVersion_civil_criminal_overlap,
   editionVersion_civil_limitation_interp,
   editionVersion_collective_contract_rules,
+  editionVersion_commercial_bank_law,
   editionVersion_company_law,
   editionVersion_condominium_ownership_interp,
   editionVersion_construction_contract_interp1,

@@ -44,6 +44,8 @@ def edition_civil_criminal_overlap_2025_08_25 : CnLaw.Edition.Reference := ⟨"c
 
 def edition_cn_02_055_2026_03_12 : CnLaw.Edition.Reference := ⟨"cn_02_055", "2026-03-12"⟩
 
+def edition_commercial_bank_law_2015_08_29 : CnLaw.Edition.Reference := ⟨"commercial_bank_law", "2015-08-29"⟩
+
 def edition_company_law_2023_12_29 : CnLaw.Edition.Reference := ⟨"company_law", "2023-12-29"⟩
 
 def edition_construction_contract_interp1_2020_12_25 : CnLaw.Edition.Reference := ⟨"construction_contract_interp1", "2020-12-25"⟩
@@ -103,6 +105,7 @@ def knownEditions : List CnLaw.Edition.Reference := [
   edition_civil_code_tort_interp1_2023_12_18,
   edition_civil_criminal_overlap_2025_08_25,
   edition_cn_02_055_2026_03_12,
+  edition_commercial_bank_law_2015_08_29,
   edition_company_law_2023_12_29,
   edition_construction_contract_interp1_2020_12_25,
   edition_construction_contract_interp2_2026_03_17,
@@ -170,6 +173,9 @@ def review_civil_criminal_overlap_2025_08_25_24_1 : ReviewedValidity :=
 
 def review_cn_02_055_2026_03_12_65_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_cn_02_055_2026_03_12 ⟨65, 0⟩ "1" "本法自2026年7月1日起施行。"), ⟨[⟨.corpus "cn_02_055", 20260701, .commencement⟩]⟩, true⟩
+
+def review_commercial_bank_law_2015_08_29_95_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_commercial_bank_law_2015_08_29 ⟨95, 0⟩ "1" "本法自2015年10月1日起施行。"), ⟨[⟨.corpus "commercial_bank_law", 20151001, .commencement⟩]⟩, true⟩
 
 def review_company_law_2023_12_29_266_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_company_law_2023_12_29 ⟨266, 0⟩ "1" "本法自2024年7月1日起施行。"), ⟨[⟨.corpus "company_law", 20240701, .commencement⟩]⟩, true⟩
@@ -252,6 +258,7 @@ def reviewed : List ReviewedValidity := [
   review_civil_code_tort_interp1_2023_12_18_26_1,
   review_civil_criminal_overlap_2025_08_25_24_1,
   review_cn_02_055_2026_03_12_65_1,
+  review_commercial_bank_law_2015_08_29_95_1,
   review_company_law_2023_12_29_266_1,
   review_construction_contract_interp1_2020_12_25_45_1,
   review_construction_contract_interp2_2026_03_17_23_1,

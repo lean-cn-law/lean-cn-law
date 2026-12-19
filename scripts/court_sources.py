@@ -15,7 +15,8 @@ OFFICIAL_HOSTS = {"jdjc.mof.gov.cn", "rsj.beijing.gov.cn", "www.bjdch.gov.cn",
                    "hrss.jl.gov.cn", "jtyst.jl.gov.cn",
                    "fgk.chinatax.gov.cn", "www.gov.cn", "www.hengqin.gov.cn", "www.sdcourt.gov.cn", "xzfg.moj.gov.cn",
                    "www.ssf.gov.cn", "nync.ln.gov.cn", "www.mee.gov.cn", "chinajob.mohrss.gov.cn",
-                   "www.beijing.gov.cn", "www.guide.gov.cn", "jiangsu.chinatax.gov.cn", "rsj.liaoyuan.gov.cn", "www.mof.gov.cn", "rsj.sh.gov.cn", "app.www.gov.cn", "www.shanghai.gov.cn", "www.mohrss.gov.cn", "www.mct.gov.cn", "hrss.zs.gov.cn", "www.sz.gov.cn"}
+                   "www.beijing.gov.cn", "www.guide.gov.cn", "jiangsu.chinatax.gov.cn", "rsj.liaoyuan.gov.cn", "www.mof.gov.cn", "rsj.sh.gov.cn", "app.www.gov.cn", "www.shanghai.gov.cn", "www.mohrss.gov.cn", "www.mct.gov.cn", "hrss.zs.gov.cn", "www.sz.gov.cn",
+                   "policy.mofcom.gov.cn"}
 # 官方来源默认只接受 HTTPS。个别官方站点对正常校验证书的 TLS 客户端不提供
 # 可用握手：2026-12-17 实测，www.npc.gov.cn 的首页与文章页在带 SNI 的 HTTPS
 # 请求下均返回 TLS alert 40（sslv3 alert handshake failure），而同一文章页的

@@ -1,0 +1,18 @@
+## Commercial Bank Law: governance, branches and financial-accounting rules
+
+[Commercial Bank Law of the People's Republic of China](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126) (second amendment of 29 August 2015, in force 1 October 2015). The model is in [`CommercialBankGovernance.lean`](../../../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankGovernance.lean) and covers Articles 4, 17, 18, 22, 24, 27 and 54 to 63. Whether a disqualification ground exists, whether accounting records are true and complete, and whether inspection credentials are lawful are externally verified.
+
+| Provision and verification scope | Model fields | Theorems |
+| --- | --- | --- |
+| Article 4: operating principles and autonomous management, responsibility for profits and losses, self-discipline and self-borne risk | `principleCount`, `autonomyCount` | `three_operating_principles`, `four_autonomy_items` |
+| Articles 17 and 18: application of the Company Law and the supervisory board and duties in State-owned banks | `companyLawApplies`, `stateOwnedSupervisoryBoard`, `supervisorDutyCount` | `company_law_applies`, `state_owned_supervisory_board`, `supervisor_three_duties` |
+| Article 22: unified branch accounting, branch non-legal-person status and head-office liability | `branchUnifiedAccounting`, `branchNotLegalPerson`, `headOfficeBearsLiability` | `branch_unified_accounting`, `branch_not_legal_person`, `head_office_bears_liability`, `branch_liability_attaches_to_head` |
+| Article 24: seven change items and approval for changes of directors and senior managers | `changeApprovalItemCount`, `directorChangeApproval` | `seven_change_items`, `director_change_approval`, `change_items_positive` |
+| Article 27: four disqualification grounds for directors and senior managers | `disqualificationCount`, `directorQualified` | `four_disqualification_grounds`, `director_qualified_iff`, `disqualified_person_barred`, `qualified_person_allowed` |
+| Article 56: publication within three months and the two annual-report contents (performance and audit report) | `annualReportDueMonths`, `annualReportItems` | `annual_report_due_months`, `annual_report_two_items`, `annual_report_period_positive` |
+| Articles 55 and 58: prohibition of off-book ledgers and the Gregorian accounting year | `offBookLedgerAllowed`, `accountingYearDays` | `off_book_ledger_forbidden`, `accounting_common_year`, `accounting_leap_year`, `accounting_year_positive`, `accounting_year_ge_common` |
+| Articles 59, 60 and 61: risk control, internal audit and the three required reports | `riskControlRequired`, `internalAuditRequired`, `requiredReportCount` | `risk_control_required`, `internal_audit_required`, `three_required_reports`, `supervisory_controls_conjunction` |
+| Article 62: showing lawful credentials for supervision and inspection | `inspectionCredentialRequired`, `inspectionValid` | `inspection_credential_required`, `inspection_valid_iff`, `inspection_without_credential_invalid`, `inspection_with_credential_valid` |
+| Article 63: audit supervision according to law | `auditSupervision` | `audit_supervision_required` |
+
+**Boundaries and interpretive gaps.** Fact-finding on disqualification grounds, the truth and completeness of accounting records and the lawfulness of inspection credentials is external; this module verifies only rule structures and numeric thresholds. Articles 55 and 58 overlap with the annual-report and accounting-year entries in `CommercialBankDeposits.lean`, with different fields verified in each module. The detailed standards for Articles 59 to 61 internal controls and reporting and the scope of Article 62 supervision await supervisory rules and case facts and are not registered as legislative defects.

@@ -28153,6 +28153,138 @@ orderedBoth 表示县级以上地方人民政府已责令限期拆除并恢复�
 
 ---
 
+## 商业银行法：民事责任、纪律处分、行政救济与附则
+
+[《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankAccountability.lean`](../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankAccountability.lean)，覆盖第 73 条第 1 款、第 84 至 90 条及第 92 至 95 条。是否构成犯罪、损失与违法所得数额、情节轻重均属司法或行政认定。第 73 条第 2 款与第 79 条由 [`CommercialBankFines.lean`](../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankFines.lean) 覆盖，本模块不重复。
+
+| 条文及核验范围 | 模型字段 | 定理 |
+| --- | --- | --- |
+| 第 73 条第 1 款，四项财产损害情形、迟延履行利息及其他民事责任 | `civilLiabilityGroundCount`、`delayInterest` | `civil_liability_ground_count`、`delay_interest_zero_days`、`delay_interest_monotone_days`、`delay_interest_positive`、`article73_civil_liability_axes` |
+| 第 84、85 条，受贿回扣、贪污挪用侵占的刑事责任、纪律处分与赔偿责任 | `briberyCriminalLiability`、`briberyDisciplineIfNotCrime`、`embezzlementCriminalLiability` | `bribery_liability_routes`、`bribery_loss_compensation`、`embezzlement_liability_routes`、`protected_fund_owners_count` |
+| 第 86、87 条，玩忽职守与徇私放贷、泄露国家秘密或商业秘密的责任 | `derelictionDiscipline`、`leakDiscipline`、`leakedSecretTypes` | `dereliction_liability_routes`、`favoritism_loss_compensation`、`leak_liability_routes`、`leaked_secret_type_count` |
+| 第 88 条，单位或个人强令发放贷款、提供担保与工作人员未予拒绝的责任 | `coercionDiscipline`、`failureToRefuseDiscipline` | `coercion_liability`、`failure_to_refuse_liability` |
+| 第 89 条，取消任职资格直至终身、禁止从事银行业工作直至终身、警告与五万元至五十万元罚款 | `qualificationCancellationAllowed`、`fineMinimum`、`fineMaximum`、`fineInRange` | `qualification_sanctions_allowed`、`fine_range_iff`、`fine_range_boundary`、`fine_range_nonempty`、`article89_warning_and_fine` |
+| 第 90 条，银行及工作人员对处罚决定的行政诉讼救济 | `judicialReviewAvailable`、`bankMaySue`、`staffMaySue` | `judicial_review_available`、`judicial_review_plaintiffs` |
+| 第 92、93、94 条，外资银行、信用合作社、邮政企业的适用 | `foreignBankTypeCount`、`creditCoopTypeCount`、`thisLawAppliesToPostalBusiness` | `foreign_bank_type_count`、`foreign_bank_application`、`credit_coop_type_count`、`credit_coop_listed_business_count`、`credit_coop_application`、`postal_enterprise_covered`、`postal_business_application` |
+| 第 95 条，施行日期 2015 年 10 月 1 日 | `effectiveYear`、`effectiveMonth`、`effectiveDay`、`effectiveDateCode` | `effective_date_values`、`effective_date_code` |
+
+解释空白：第 84 至 88 条“构成犯罪的，依法追究刑事责任；尚不构成犯罪的”以刑事司法机关与主管机关判断为衔接点；第 89 条“区别不同情形”“一定期限直至终身”的裁量基准待实施细则填补；第 89 条第二款罚款幅度按含本数读取。政策留白：终身禁业与情节裁量属监管裁量设计，不计为立法缺陷。本批次未发现新的自相矛盾条文（`legislativeDefect` 为 0）。
+
+---
+
+## 商业银行法：存款人保护与存款业务规则
+
+[《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankDeposits.lean`](../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankDeposits.lean)，覆盖第 29、30、31、32、33、56、58 条。存款利率上下限、准备金比例、是否具备法定例外、实际存款与实缴金额均由主管机关规定或由外部事实核定。
+
+| 条文及核验范围 | 模型字段 | 定理 |
+| --- | --- | --- |
+| 第 29 条，个人储蓄存款四项原则（存款自愿、取款自由、存款有息、为存款人保密） | `voluntary`、`withdrawalFree`、`interestBearing`、`confidentiality` | `voluntary_principle`、`withdrawal_free_principle`、`interest_bearing_principle`、`confidentiality_principle`、`four_deposit_principles` |
+| 第 29 条第 2 款、第 30 条，个人储蓄与单位存款的查询、冻结、扣划法定例外结构 | `personalQueryAllowed`、`personalFreezeAllowed`、`personalDeductAllowed`、`unitQueryAllowed`、`unitFreezeAllowed`、`unitDeductAllowed` 及相关需要法律/法规的字段 | `personal_query_iff`、`personal_freeze_iff`、`personal_deduct_iff`、`personal_no_law_no_query`、`personal_no_law_no_freeze`、`personal_no_law_no_deduct`、`unit_query_iff`、`unit_query_by_law`、`unit_query_by_regulation`、`unit_query_neither`、`unit_freeze_needs_law`、`unit_no_law_no_freeze`、`unit_query_exception_strictly_wider_than_freeze` |
+| 第 31 条，存款利率须落在中国人民银行规定的上下限内 | `rateBounded`、`rateInBounds`、`rateIntervalValid` | `rate_in_bounds_iff`、`rate_interval_valid_iff`、`rate_lower_endpoint`、`rate_upper_endpoint`、`rate_below_rejected`、`rate_above_rejected`、`rate_bounded_directive`、`rate_witnesses` |
+| 第 32 条，存款准备金与备付金要求 | `reserveRequired`、`reserveFor`、`reserveOk` | `reserve_required_directive`、`reserve_formula`、`reserve_witnesses`、`reserve_monotone_deposits`、`reserve_ok_iff`、`reserve_ok_monotone`、`reserve_shortfall_rejected` |
+| 第 33 条，存款本息支付义务 | `paymentDue`、`fullyPaid` | `payment_due_directive`、`fully_paid_iff`、`full_payment_sufficient`、`overpayment_sufficient`、`underpayment_insufficient`、`payment_monotone` |
+| 第 56 条，每一会计年度终了三个月内公布上一年度经营业绩和审计报告 | `reportDueMonths`、`reportWithin` | `report_due_months`、`report_within_iff`、`report_deadline_boundary`、`report_within_monotone` |
+| 第 58 条，会计年度自公历 1 月 1 日至 12 月 31 日 | `accountingYearStartMonth`、`accountingYearEndMonth`、`accountingYearDays` | `accounting_year_start`、`accounting_year_end`、`common_year_days`、`leap_year_days`、`accounting_year_positive`、`accounting_year_month_span` |
+
+**边界与解释空白**　个人储蓄存款的查询、冻结、扣划仅以法律例外为界；单位存款的查询允许法律或行政法规例外，而冻结、扣划仍以法律为例外，模型以 `unit_query_exception_strictly_wider_than_freeze` 显式证明查询的法定例外范围严格宽于冻结。利率上下限的具体数值、准备金与备付金比例、报告期限内的具体时点均由主管机关规定或外部核定；报告期限“三个月内”按含本数上限处理。第 56、58 条与 `CommercialBankGovernance.lean` 的年报与会计年度条目存在条文交叉，各模块核验字段不同，不构成重复证明同一结论。开放口径待监管细则与中国人民银行规定填补，不登记为立法缺陷。
+
+---
+
+## 商业银行法：设立、注册资本与准入阈值
+
+[《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankEntry.lean`](../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankEntry.lean)，覆盖第 2、11、12、13、19、23、24、28 条及第 3 条业务范围列举。机构类型、实缴资本、总行资本金与分支机构营运资金、停业是否具有正当理由、股份比例均属外部核定事实。
+
+| 条文及核验范围 | 模型字段 | 定理 |
+| --- | --- | --- |
+| 第 13 条，注册资本三档最低限额（全国性十亿元、城市一亿元、农村五千万元）、实缴要求与监管调整下限 | `nationalFloor`、`cityFloor`、`ruralFloor`、`paidInRequired`、`adjustNotBelowFloor`、`eligible` | `national_floor_value`、`city_floor_value`、`rural_floor_value`、`rural_lt_city`、`city_lt_national`、`rural_lt_national`、`all_floors_positive`、`paid_in_required`、`adjustment_floor_guard`、`eligible_iff`、`eligible_monotone`、`eligible_antisymm`、`below_floor_rejected`、`national_boundary_witnesses`、`city_boundary_witnesses`、`rural_boundary_witnesses`、`national_eligible_implies_city_floor` |
+| 第 2、11、12、19 条及第 3 条，商业银行定义、审批前置、设立条件五项与业务范围十四项 | `conditionCount`、`businessItemCount` | `five_establishment_conditions`、`fourteen_business_items`、`business_items_positive` |
+| 第 19 条，分支机构设立审批与营运资金总额不超过总行资本金总额的百分之六十 | `branchApprovalRequired`、`branchFundsCapPercent`、`branchFundsOk` | `branch_approval_required`、`branch_cap_percent`、`branch_funds_ok_iff`、`branch_funds_monotone_total`、`branch_funds_monotone_funds`、`branch_funds_at_cap_ok`、`branch_funds_over_cap_rejected`、`branch_funds_zero_total`、`branch_funds_cap_witness` |
+| 第 23 条，无正当理由停业超过六个月触发吊销 | `inactivityMonths`、`inactivityTrigger` | `inactivity_months_value`、`inactivity_trigger_iff`、`inactivity_monotone`、`inactivity_boundary_witnesses` |
+| 第 24、28 条，变更持有资本总额或股份总额百分之五以上、购买股份总额百分之五以上的事先审批触发 | `shareholdingPercent`、`shareChangePercent`、`shareholdingTrigger`、`changeTrigger` | `shareholding_percent_value`、`share_change_percent_value`、`shareholding_iff`、`change_iff`、`shareholding_monotone_shares`、`shareholding_boundary_witnesses`、`change_and_shareholding_agree` |
+
+**边界与解释空白**　“正当事由”、机构类型实际归类、资本金总额口径及股份比例计算基数由主管机关认定；“百分之五以上”包含本数，按整数比例乘积关系比较，不处理四舍五入。第 11 条审批前置与第 19 条分支机构审批在此只以布尔阈值字段表达，不建模申请材料审查程序。相关程序规则由 `CommercialBankOperations.lean` 覆盖；具体准入审查口径待监管细则填补，不登记为立法缺陷。
+
+---
+
+## 商业银行法：治理、分支机构与财务会计规则
+
+[《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankGovernance.lean`](../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankGovernance.lean)，覆盖第 4、17、18、22、24、27、54 至 63 条。董事及高级管理人员任职禁止事由是否成立、会计资料是否真实完整、检查是否出示合法证件等由外部核定。
+
+| 条文及核验范围 | 模型字段 | 定理 |
+| --- | --- | --- |
+| 第 4 条，经营原则与自主经营、自负盈亏、自我约束、自担风险 | `principleCount`、`autonomyCount` | `three_operating_principles`、`four_autonomy_items` |
+| 第 17、18 条，公司法适用、国有独资银行监事会与监事职责 | `companyLawApplies`、`stateOwnedSupervisoryBoard`、`supervisorDutyCount` | `company_law_applies`、`state_owned_supervisory_board`、`supervisor_three_duties` |
+| 第 22 条，分支机构统一核算、非法人资格与总行责任承担 | `branchUnifiedAccounting`、`branchNotLegalPerson`、`headOfficeBearsLiability` | `branch_unified_accounting`、`branch_not_legal_person`、`head_office_bears_liability`、`branch_liability_attaches_to_head` |
+| 第 24 条，变更事项七项与董事、高级管理人员变更审批 | `changeApprovalItemCount`、`directorChangeApproval` | `seven_change_items`、`director_change_approval`、`change_items_positive` |
+| 第 27 条，董事与高级管理人员任职禁止四项事由 | `disqualificationCount`、`directorQualified` | `four_disqualification_grounds`、`director_qualified_iff`、`disqualified_person_barred`、`qualified_person_allowed` |
+| 第 56 条，年度报告三个月内公布及经营业绩、审计报告两项内容 | `annualReportDueMonths`、`annualReportItems` | `annual_report_due_months`、`annual_report_two_items`、`annual_report_period_positive` |
+| 第 55、58 条，禁止账外账与公历会计年度 | `offBookLedgerAllowed`、`accountingYearDays` | `off_book_ledger_forbidden`、`accounting_common_year`、`accounting_leap_year`、`accounting_year_positive`、`accounting_year_ge_common` |
+| 第 59、60、61 条，风险控制、内部稽核与三项报送材料 | `riskControlRequired`、`internalAuditRequired`、`requiredReportCount` | `risk_control_required`、`internal_audit_required`、`three_required_reports`、`supervisory_controls_conjunction` |
+| 第 62 条，监督检查出示合法证件 | `inspectionCredentialRequired`、`inspectionValid` | `inspection_credential_required`、`inspection_valid_iff`、`inspection_without_credential_invalid`、`inspection_with_credential_valid` |
+| 第 63 条，依法接受审计监督 | `auditSupervision` | `audit_supervision_required` |
+
+**边界与解释空白**　任职禁止事由的事实认定、会计资料真实完整性与检查证件的合法性由外部核定；本模块只核验规则结构与数量阈值。第 55、58 条与 `CommercialBankDeposits.lean` 的年报与会计年度条目交叉，各自核验字段不同。第 59 至 61 条的内部控制与报送具体口径、第 62 条检查监督范围待监管规则与个案事实填补，不登记为立法缺陷。
+
+---
+
+## 商业银行法：贷款审慎规则、担保与资产负债比例
+
+[《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankLending.lean`](../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankLending.lean)，覆盖第 35、36、37、38、39、40、41、42、43、45、46 条。贷款审查、借款人资信、是否确能偿还、担保物评估、关系人身份、比率分子分母口径、抵质押物取得日与处分日均属外部核定事实。
+
+| 条文及核验范围 | 模型字段 | 定理 |
+| --- | --- | --- |
+| 第 35 条，贷前审查三查与审贷分离 | `reviewFieldCount`、`separatedReview`、`approvalAllowed` | `review_three_fields`、`review_separation_required`、`approval_allowed_iff`、`same_person_cannot_approve`、`different_person_may_approve` |
+| 第 36 条，担保原则与信用贷款例外：须经审查评估、资信良好并确认确能偿还；允许免保与实际免保分开 | `creditExemptionAllowed`、`guaranteeRequired`、`creditExemptionActual` | `credit_exemption_allowed_iff`、`guarantee_required_iff`、`guarantee_required_when_not_reviewed`、`guarantee_required_when_not_credit_good`、`guarantee_required_when_repayment_not_confirmed`、`guarantee_not_required_when_exemption_conditions_met`、`guarantee_requirement_total`、`credit_exemption_actual_iff`、`credit_exemption_requires_review_and_repayment`、`credit_good_alone_does_not_imply_exemption`、`exemption_allowed_not_actual_when_guarantee_taken`、`credit_exemption_actual_implies_allowed` |
+| 第 37 条，书面合同必备事项八项 | `contractTermCount` | `contract_eight_terms`、`contract_terms_positive` |
+| 第 38 条，贷款利率上下限 | `rateBounded`、`loanRateOk` | `loan_rate_bounded`、`loan_rate_ok_iff`、`loan_rate_witnesses` |
+| 第 39 条，资本充足率、流动性比例与同一借款人贷款比例；分母为零时不认定为达标 | `capitalAdequate`、`liquidityOk`、`singleBorrowerOk`、`ratioItemCount` | `capital_adequate_iff`、`capital_denominator_zero_undetermined`、`capital_boundary_witnesses`、`capital_monotone_capital`、`capital_adverse_risk`、`liquidity_ok_iff`、`liquidity_denominator_zero_undetermined`、`liquidity_boundary_witnesses`、`liquidity_monotone_assets`、`single_borrower_ok_iff`、`single_borrower_denominator_zero_undetermined`、`single_borrower_boundary_witnesses`、`single_borrower_monotone_capital`、`single_borrower_adverse_loan`、`four_ratio_items` |
+| 第 40 条，关系人禁止信用贷款、关联担保条件不得优于同类借款人 | `relatedCreditLoanAllowed`、`relatedCategoryCount`、`relatedSecuredNotBetter` | `related_credit_loan_forbidden`、`related_category_two`、`related_secured_ok_iff`、`related_secured_equal_terms_ok`、`related_secured_better_rejected` |
+| 第 41、43、45、46 条，拒绝强令发放贷款、禁止投资范围、债券发行报批与同业拆借资金用途限制 | `coercionRefusal`、`prohibitedInvestmentCount`、`bondApprovalRequired`、`interbankFixedAssetLoan`、`interbankInvestment`、`interbankPermittedUseCount` | `coercion_refusal_right`、`prohibited_investment_four`、`bond_issuance_approval`、`interbank_fixed_asset_loan_forbidden`、`interbank_investment_forbidden`、`interbank_permitted_uses_three` |
+| 第 42 条，抵质押物处分期限：以取得日为起点、以年为单位，早于取得日或超过取得后二年均不满足 | `disposalYears`、`disposalWithin` | `disposal_years_value`、`disposal_within_iff`、`disposal_boundary_witnesses`、`disposal_before_acquisition_rejected`、`disposal_within_monotone` |
+
+**边界与解释空白**　第 36 条“经商业银行审查、评估，确认借款人资信良好，确能偿还贷款”拆成审查评估、资信良好、确能偿还三项独立外部事实；仅资信良好、或未经审查、或未确认确能偿还时，允许免保均为否。允许免保（满足三项条件）与实际免保（该笔贷款实际未提供担保）分开表达。第 39 条三项比例的分母分别为风险加权资产、流动性负债与银行资本余额，分母为零时返回无法认定（不达标），不作达标处理。第 42 条处分期限以取得日为起点、以年为单位，处分时点必须不早于取得时点；未区分不动产与股权的具体登记或处分方式。具体比例口径、关系人范围与“正当事由”等由主管机关细则与事实认定填补，不登记为立法缺陷。
+
+---
+
+## 商业银行法：设立申请、许可业务与营业规则
+
+[《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankOperations.lean`](../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankOperations.lean)，覆盖第 7、14、15、16、20、21、25、26、44、45、48、49、52、53 条。申请是否齐备、期限是否遵守、工作人员行为是否落入禁止情形，均属事实认定。
+
+| 条文及核验范围 | 模型字段 | 定理 |
+| --- | --- | --- |
+| 第 7 条，贷前资信审查、担保与按期收回；担保要求与第 36 条但书衔接 | `creditReviewRequired`、`guaranteeRequired`、`repaymentProtected` | `credit_review_required`、`guarantee_and_repayment_protected`、`article7_obligations` |
+| 第 14 条，设立申请材料三项、申请书四项记载 | `establishmentApplicationDocCount`、`applicationContentCount`、`applicationContentSufficient` | `establishment_application_docs`、`application_content_count`、`application_content_sufficient_iff`、`application_content_boundary`、`article14_reports_required`、`formal_application_required` |
+| 第 15 条，正式申请材料八项、持有注册资本百分之五以上股东的资信证明；门槛按持有的注册资本额与注册资本总额（同单位）计算，注册资本总额为零时输出未定 `none` | `formalApplicationDocCount`、`majorShareholderPercent`、`majorShareholderDisclosureTrigger` | `formal_application_docs`、`major_shareholder_percent_value`、`major_shareholder_trigger_iff`、`major_shareholder_trigger_false_iff`、`major_shareholder_trigger_zero_denominator`、`major_shareholder_trigger_zero_denominator_not_true`、`major_shareholder_trigger_monotone`、`major_shareholder_boundary` |
+| 第 16、21 条，经营许可证颁发与凭以登记 | `registrationAllowed`、`branchRegistrationAllowed` | `article16_license_chain`、`article21_branch_license_chain`、`license_issued_on_approval`、`registration_allowed_iff`、`branch_license_issued_on_approval`、`branch_registration_allowed_iff` |
+| 第 20 条，分支机构申请材料六项、最近二年财务会计报告 | `branchApplicationDocCount`、`branchFinancialReportYears`、`branchFinancialYearsSufficient` | `branch_application_docs`、`branch_application_content_count`、`branch_financial_report_years`、`branch_financial_years_iff`、`branch_financial_years_boundary` |
+| 第 25 条，分立、合并适用公司法并须监管审批 | `splitMergerAllowed` | `article25_requirements`、`split_merger_allowed_iff`、`split_merger_boundary_witness` |
+| 第 26 条，经营许可证五项禁止行为 | `licenseProhibitionCount`、`licenseUseAllowed` | `license_prohibition_count`、`license_prohibitions_all`、`license_use_allowed_iff`、`article26_use_requirements` |
+| 第 44 条，结算按期兑现、禁止压单压票违规退票、期限规定公布 | `settlementOnTime`、`settlementDeadlinePublished` | `settlement_on_time_iff`、`settlement_on_time_monotone`、`settlement_on_time_boundary`、`settlement_conduct_requirements`、`settlement_deadline_rules_published` |
+| 第 45 条，发行金融债券或到境外借款报批 | `bondIssueApprovalRequired`、`overseasBorrowingApprovalRequired` | `financing_approval_required`、`financing_allowed_iff` |
+| 第 48 条，基本账户唯一、禁止以个人名义存储单位资金 | `maxBasicAccounts`、`basicAccountAllowed` | `max_basic_accounts_value`、`basic_account_allowed_iff`、`basic_account_boundary`、`article48_requirements` |
+| 第 49 条，营业时间公告、营业时间内营业、不得擅自停业或缩短 | `hoursSatisfied` | `hours_satisfied_iff`、`hours_satisfied_boundary`、`hours_satisfied_monotone`、`business_hours_requirements` |
+| 第 52、53 条，工作人员五项禁止与保密义务 | `staffProhibitionCount`、`staffComplianceRequired`、`stateSecretProtected`、`commercialSecretProtected` | `staff_prohibition_count`、`article52_prohibitions_all`、`staff_compliance_required`、`article52_conjunction`、`secret_type_count`、`article53_secret_protection`、`non_disclosure_required` |
+
+解释空白：第 14、15、20 条“规定的其他文件、资料”与“符合要求”的审查口径、第 44 条“规定的期限”与“违反规定退票”、第 49 条“方便客户”均待细则或监管规则填补；第 7 条担保要求与第 36 条例外须合并理解；第 36 条信用贷款例外的审查评估、资信良好、确能偿还三项条件及允许免保与实际免保的区分，见本目录 [`commercial-bank-lending.md`](mapping/economic/commercial-bank-lending.md) 中 `credit_exemption_allowed_iff`、`guarantee_required_iff`、`credit_exemption_actual_iff` 等定理。第 36 条例外由 `CommercialBankLending.lean` 覆盖，本模块不重复该定理。第 15 条第 5 项作为 `majorShareholderSource` 接入模型法源；`majorShareholderDisclosureTrigger` 的两个参数均按注册资本口径且同单位，第一个参数是该股东持有的注册资本额，第二个参数是注册资本总额；5% 含本数（`major_shareholder_boundary` 中 5/100 达标、4/100 与 5/101 未达标），注册资本总额为零时入口返回 `none`（未定），由 `major_shareholder_trigger_zero_denominator` 证明不判为达标。政策留白：申请材料清单与期限规则的具体化属监管规则设计，不计为立法缺陷。
+
+---
+
+## 商业银行法：接管、终止与行政责任结构
+
+[《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankSupervision.lean`](../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankSupervision.lean)，覆盖第 64 至 72 条、第 74 至 83 条。是否发生信用危机、违法所得数额、情节是否特别严重等事实由主管机关或法院核定。
+
+| 条文及核验范围 | 模型字段 | 定理 |
+| --- | --- | --- |
+| 第 64 条，信用危机或严重经营风险触发接管 | `takeoverAllowed` | `takeover_iff`、`takeover_requires_both` |
+| 第 65 至 67 条，接管决定四项、债权债务不因接管变化、经营管理权移交及最长二年 | `decisionItemCount`、`debtPreserved`、`managementTransferred`、`takeoverMaxYears`、`takeoverWithin` | `takeover_decision_four_items`、`takeover_debt_preserved`、`takeover_management_transferred`、`takeover_max_two_years`、`takeover_within_iff`、`takeover_boundary_witnesses`、`takeover_within_monotone` |
+| 第 68 条，接管终止事由两项 | `terminationGroundCount` | `two_termination_grounds` |
+| 第 69 至 72 条，解散审批、撤销清算、破产宣告与终止原因三项 | `dissolutionApprovalRequired`、`liquidationOnRevocation`、`bankruptcyRegulatorConsent`、`terminationCauseCount` | `dissolution_approval_required`、`liquidation_on_revocation`、`bankruptcy_regulator_consent`、`three_termination_causes`、`exit_route_conjunction` |
+| 第 74 至 83 条，违法所得五十万元以上倍数罚款、不足五十万元固定罚款、简单与报告情形定额区间及行政责任 | `illegalGainThreshold`、`penaltyMultiplier`、`penaltyRange`、`simpleFine`、`reportingFine`、`staffDisciplineRequired`、`stopBusinessAllowed`、`licenseRevocationAllowed` | `illegal_gain_threshold`、`penalty_multiplier_value`、`penalty_range_fixed`、`penalty_range_multiple`、`penalty_range_nonempty`、`penalty_floor_monotone`、`penalty_ceiling_monotone`、`penalty_boundary_witnesses`、`simple_fine_range`、`reporting_fine_range`、`simple_fine_nonempty`、`reporting_fine_nonempty`、`staff_discipline_required`、`stop_business_permitted`、`license_revocation_permitted`、`administrative_remedies_conjunction` |
+
+**边界与解释空白**　第 73 条第 2 款与第 79 条罚款幅度由 `CommercialBankFines.lean` 覆盖，本模块不重复。接管触发以信用危机与严重经营风险两项判断字段合取表达；违法所得的认定、是否情节特别严重、是否直接负责均属外部事实。罚款幅度按整数元计，违法所得恰为五十万元时进入倍数罚款区间。特定罚款条文、责令停业整顿与吊销许可证的个案裁量由主管机关认定，不登记为立法缺陷。
+
+---
+
 ## 经营者集中达到营业额标准后，何时可以不申报
 
 [《反垄断法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_f0fae9eb3a684fc39e84d89eabfc2caa.html)（2022 年修正，2022 年 8 月 1 日起施行）第 25–27 条和《国务院关于经营者集中申报标准的规定》[2018 年修订本](https://xzfg.moj.gov.cn/front/law/detail?LawID=282)与[2024 年修订本](https://www.samr.gov.cn/fldes/jyzjzsbxbz/art/2024/art_eb4235b9a196486c8df15c7a61d51744.html)（国务院令第 773 号，2024 年 1 月 22 日公布施行）。[ConcentrationFiling](../CnLaw/Semantics/Economic/MarketRegulation/ConcentrationFiling.lean) 的 `source_locations` 核验全国层经济法 S041 条款位置。
