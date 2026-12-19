@@ -21,6 +21,7 @@ def split_jobs(text):
 class ForkIsolationTests(unittest.TestCase):
     ci = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
     triage = (WORKFLOWS / "triage-and-label.yml").read_text(encoding="utf-8")
+    governance = (WORKFLOWS / "pr-governance.yml").read_text(encoding="utf-8")
 
     def check_ci(self, text):
         header, jobs = split_jobs(text)
@@ -49,7 +50,10 @@ class ForkIsolationTests(unittest.TestCase):
 
     def check_callback(self, text):
         header, jobs = split_jobs(text)
-        self.assertIn("\n  workflow_run:\n", header)
+        self.assertIn("\n  issues:\n", header)
+        self.assertIn("\n  schedule:\n", header)
+        self.assertNotIn("\n  workflow_run:\n", header)
+        self.assertNotIn("\n  pull_request:\n", header)
         self.assertNotIn("pull_request_target", header)
         self.assertEqual(set(jobs), {"triage", "nudge-stale-drafts", "archive-done"})
         for name in ("nudge-stale-drafts", "archive-done"):
@@ -64,9 +68,30 @@ class ForkIsolationTests(unittest.TestCase):
         self.assertIn('--triage-event "$GITHUB_EVENT_PATH"', triage)
         self.assertNotIn("${{ github.event.workflow_run", triage)
 
+    def check_governance(self, text):
+        header, jobs = split_jobs(text)
+        self.assertIn("\n  pull_request_target:\n", header)
+        self.assertNotIn("\n  pull_request:\n", header)
+        self.assertEqual(re.findall(r"^permissions:.*(?:\n  .+)*", header, re.M),
+                         ["permissions:\n  contents: read\n  issues: write\n"
+                          "  pull-requests: write\n  statuses: write"])
+        self.assertEqual(set(jobs), {"govern"})
+        govern = jobs["govern"]
+        self.assertEqual(re.findall(r"uses: (\S+)@", govern), ["actions/checkout", "actions/setup-python"])
+        checkout = govern.split("uses: actions/checkout@")[1].split("\n      - ")[0]
+        self.assertEqual(re.findall(r"^          (ref|repository|persist-credentials): (.+)$", checkout, re.M),
+                         [("ref", "main"), ("persist-credentials", "false")])
+        self.assertIn("          sparse-checkout: |\n"
+                      "            /scripts/repo_rsi_digest.py\n"
+                      "            /reports/national_300_skeleton_index.json\n", checkout)
+        self.assertNotRegex(govern, r"(?i)\b(?:git checkout|git fetch|gh pr checkout)\b")
+        self.assertIn('--governance-event "$GITHUB_EVENT_PATH"', govern)
+        self.assertEqual(re.findall(r"secrets\.(\w+)", govern), ["GITHUB_TOKEN"])
+
     def test_repository_workflows(self):
         self.check_ci(self.ci)
         self.check_callback(self.triage)
+        self.check_governance(self.governance)
 
     def test_in_memory_regressions(self):
         for text, check, before, after in (
@@ -78,7 +103,17 @@ class ForkIsolationTests(unittest.TestCase):
             (self.ci, self.check_ci, "    steps:", "    env: {KEY: '${{ github.token }}'}\n    steps:"),
             (self.ci, self.check_ci, "always() && github.event_name", "always() || github.event_name"),
             (self.triage, self.check_callback, "        run: |", "        run: |\n          gh pr checkout 1"),
-            (self.triage, self.check_callback, "ref: main", "ref: ${{ github.event.workflow_run.head_sha }}"),
+            (self.triage, self.check_callback, "  issues:\n", "  pull_request:\n  issues:\n"),
+            (self.governance, self.check_governance, "pull_request_target:", "pull_request:"),
+            (self.governance, self.check_governance, "ref: main",
+             "ref: ${{ github.event.pull_request.head.sha }}"),
+            (self.governance, self.check_governance, "persist-credentials: false", "persist-credentials: true"),
+            (self.governance, self.check_governance, "statuses: write", "statuses: read"),
+            (self.governance, self.check_governance, "issues: write", "issues: write\n  contents: write"),
+            (self.governance, self.check_governance, "            /reports/national_300_skeleton_index.json\n",
+             "            /**\n"),
+            (self.governance, self.check_governance, "secrets.GITHUB_TOKEN", "secrets.PAT"),
+            (self.governance, self.check_governance, "        run: |", "        run: |\n          gh pr checkout 1"),
         ):
             with self.subTest(change=before):
                 self.assertIn(before, text)
