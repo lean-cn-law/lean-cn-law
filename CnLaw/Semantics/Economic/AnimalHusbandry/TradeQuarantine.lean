@@ -165,6 +165,23 @@ theorem missing_mark (r : FactStatus) :
      externalFacts := ["合格证明、检疫证明、属种畜、家畜系谱、应加标识、有标识，均按相应条款核实。"] },
    fun c q l p r m => (breedingPapers.expected c q l p, markBan.expected r m)⟩
 
+theorem sale_checks_papers (c q l p r m : FactStatus) :
+    (saleChecks.expected c q l p r m).1 = breedingPapers.expected c q l p := by
+  rfl
+
+theorem sale_checks_mark_ban (c q l p r m : FactStatus) :
+    (saleChecks.expected c q l p r m).2 = markBan.expected r m := by
+  rfl
+
+-- 六项均成立时，交换两列会得到（否，是），两列都取文件判断会得到（是，是）。
+example : saleChecks.expected .established .established .established .established
+    .established .established = (.established, .negated) := by
+  apply Prod.ext
+  · rw [sale_checks_papers]
+    exact (breeding_papers_iff _ _ _ _).2 ⟨⟨rfl, rfl⟩, Or.inr rfl⟩
+  · rw [sale_checks_mark_ban]
+    exact (missing_mark .established).2
+
 theorem papers_with_ban (l : FactStatus) :
     saleChecks.expected .established .established l .established .established .negated =
       (.established, .established) := by
@@ -224,6 +241,14 @@ theorem repeat_ban_iff (a p v : FactStatus) :
     (beeTransit.expected a p v).2 = .established ↔
       a = .established ∧ p = .established ∧ v = .established := by
   cases a <;> cases p <;> cases v <;> decide
+
+theorem bee_transit_with_certificate (v : FactStatus) :
+    beeTransit.expected .established .established v = (.established, v) := by
+  rfl
+
+-- 已过期时第二列为否定，不能与有效期未核实时的待核混同。
+example : beeTransit.expected .established .established .negated =
+    (.established, .negated) := bee_transit_with_certificate .negated
 
 theorem uncertain_paper (v : FactStatus) :
     beeTransit.expected .established .undetermined v = (.undetermined, .undetermined) ∧
