@@ -1,0 +1,530 @@
+[
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_duty_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_violation_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_boundaries"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_change_duty_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_change_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_change_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_change_violation_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_change_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_change_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_change_boundaries"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_change_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_rules_duty_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_rules_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_rules_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_rules_violation_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_rules_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_rules_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_rules_boundaries"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art17_rules_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art18_exemption_duty_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art18_exemption_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art18_exemption_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art18_exemption_violation_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art18_exemption_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art18_exemption_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art18_exemption_boundaries"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art18_exemption_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art18_emergency_duty_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art18_emergency_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art18_emergency_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art18_emergency_violation_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art18_emergency_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art18_emergency_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art18_emergency_boundaries"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art18_emergency_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art19_duty_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art19_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art19_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art19_violation_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art19_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art19_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art19_boundaries"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art19_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art25_duty_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art25_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art25_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art25_violation_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art25_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art25_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art25_boundaries"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art25_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art26_install_duty_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art26_install_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art26_install_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art26_install_violation_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art26_install_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art26_install_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art26_install_boundaries"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art26_install_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art26_use_duty_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art26_use_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art26_use_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art26_use_violation_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art26_use_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art26_use_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art26_use_boundaries"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art26_use_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art27_duty_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art27_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art27_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art27_violation_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art27_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art27_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art27_boundaries"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art27_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art27_impact_duty_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art27_impact_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art27_impact_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art27_impact_violation_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art27_impact_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art27_impact_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art27_impact_boundaries"
+  },
+  {
+    "law_id": "cn_05_064",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.PersonalInformation.ProcessingRules",
+    "theorem": "CnLaw.Semantics.PersonalInformation.ProcessingRules.art27_impact_unknown_boundaries"
+  }
+]
