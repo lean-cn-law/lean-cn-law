@@ -1,0 +1,212 @@
+[
+  {
+    "law_id": "cn_05_040",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.depreciationDeduction_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.depreciationDeduction_negated_blocks"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.depreciationDeduction_undetermined_stays"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.fixedAssetExcluded_established_if_specific"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.fixedAssetExcluded_established_if_catchall"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.fixedAssetExcluded_negated_only_all"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.fixedAssetExcluded_undetermined_if_any_open"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.depreciationAllowed_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.depreciationAllowed_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.depreciationAllowed_open_exclusion_undetermined"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.amortizationDeduction_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.amortizationDeduction_negated_blocks"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.amortizationDeduction_undetermined_stays"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.intangibleExcluded_established_if_specific"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.intangibleExcluded_established_if_catchall"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.intangibleExcluded_negated_only_all"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.intangibleExcluded_undetermined_if_any_open"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.amortizationAllowed_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.amortizationAllowed_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.amortizationAllowed_open_exclusion_undetermined"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.longTermDeferred_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.longTermDeferred_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.longTermDeferred_open_item_undetermined"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.investmentCost_negated_during_investment"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.investmentCost_undetermined_outside_investment"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.investmentCost_undetermined_when_unknown"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.inventoryUseOrSale_established_if_either"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.inventoryUseOrSale_negated_only_both"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.inventoryUseOrSale_undetermined_if_any_open"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.inventoryCostDeduction_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.inventoryCostDeduction_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.inventoryCostDeduction_undetermined_stays"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.transferDeduction_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.transferDeduction_negated_blocks"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.AssetTaxDeduction.transferDeduction_undetermined_stays"
+  }
+]
