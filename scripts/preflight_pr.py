@@ -383,6 +383,24 @@ def check_mutations(root: Path, modules: list[str], max_mutants: int, jobs: int,
     return CheckResult("semantic_mutation", "PASS", f"All sampled mutants killed across {len(modules)} module(s)")
 
 
+def check_semantic_evidence(root: Path, base_sha: str, path: Path) -> CheckResult:
+    """Optional offline replay. Never load a provider from a contributor's evidence."""
+    import semantic_crosscheck as cross
+
+    try:
+        # Cover deletions, renames, untracked and non-ASCII names as well as additions.
+        dirty = subprocess.check_output(
+            ["git", "status", "--porcelain", "-z", "--untracked-files=all", "--",
+             "docs/mapping", "docs/en/mapping", "CnLaw/Semantics"], cwd=root,
+        )
+        if dirty:
+            raise ValueError("commit or isolate mapping and semantic changes before replay")
+        report = cross.replay(cross.snapshot(root, base_sha), path, "author")
+        return CheckResult(**cross.summary(report))
+    except (OSError, ValueError, RecursionError, subprocess.SubprocessError) as exc:
+        return CheckResult("semantic_crosscheck_author", "FAIL", f"Cannot replay supplied evidence: {exc}")
+
+
 def run_preflight(
     root: Path,
     base: str,
@@ -394,6 +412,7 @@ def run_preflight(
     max_mutants: int = 24,
     jobs: int = 4,
     pr_body_file: Path | None = None,
+    semantic_evidence: Path | None = None,
 ) -> tuple[int, list[CheckResult]]:
     base_sha = resolve_base_sha(root, base)
     changes = collect_git_changes(root, base_sha)
@@ -411,6 +430,8 @@ def run_preflight(
     results.append(check_hygiene(root, changes, allow_hotspots=allow_hotspots))
     results.append(scan_static_pitfalls(root, all_paths))
     results.append(CheckResult(**scan_mapping_semantics(root, all_paths)))
+    if semantic_evidence is not None:
+        results.append(check_semantic_evidence(root, base_sha, semantic_evidence))
 
     py = sys.executable
 
@@ -531,6 +552,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--max-mutants", type=int, default=24, help="Max stratified mutants per module (default: 24)")
     parser.add_argument("--jobs", type=int, default=4, help="Parallel Lean workers for mutation testing (default: 4)")
+    parser.add_argument("--semantic-evidence", type=Path, help="Replay author evidence.json offline against HEAD")
     parser.add_argument("--pr-body-file", type=Path, default=None, help="Optional PR description draft for cold-reader check")
     parser.add_argument("--json-out", type=Path, default=None, help="Optional path to write JSON summary")
     args = parser.parse_args(argv)
@@ -546,6 +568,7 @@ def main(argv: list[str] | None = None) -> int:
             max_mutants=args.max_mutants,
             jobs=args.jobs,
             pr_body_file=args.pr_body_file,
+            semantic_evidence=args.semantic_evidence,
         )
     except (subprocess.CalledProcessError, OSError) as exc:
         print(f"Preflight failed to resolve repository state: {exc}", file=sys.stderr)

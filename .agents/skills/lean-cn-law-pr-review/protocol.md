@@ -68,6 +68,17 @@
 2. 从预检 JSON 的 `mapping_semantics` 项提取 `review` 和 `not compared`，分别定位差异与未比范围。按[语义专项](tracks/semantics.md)复算。按[数学专项](tracks/lean.md)核对变异位置、存活原因和未抽到的分支。先查待核被当作否定、条件组合、分支遗漏及映射错配。合成变体与原文问题分列。涉及外部 fork 时遵循现有安全流程，勿直接执行随附脚本。
 3. 在当前提交重放原反例和正常对照，再查作者未覆盖的相邻档位、相反条件或另一输出。原编号下写明沿用依据、独立发现、实测或推演、遗留缺口。工具静默、原警告消失或作者已勾选均不能单独核销。
 
+**双向交叉复核（可选）。** 在作者结论和目标行不可见时，完整阅读 PR 说明、差异与变更文件，先固定独立发现。使用[同一提取协议](../lean-cn-law-formalize/proof-and-modeling-checklist.md#六提交-pr-前对抗自攻三问与一键预检)，仅在材料允许发送且工具可信时执行第一条命令。审外部投稿时从可信检出调用，勿运行投稿附送的代码。第二条命令只读两份数据并在本机重算，双方都可复验。
+
+```bash
+python /trusted/scripts/semantic_crosscheck.py --base origin/main --role reviewer \
+  --adapter /trusted/scripts/semantic_codex_adapter.py --out ../reviewer
+python /trusted/scripts/semantic_crosscheck.py --base origin/main --role reviewer \
+  --evidence ../reviewer/evidence.json --peer ../author/evidence.json --out ../both
+```
+
+`cross-review.json` 按两端源位置列出各角色在 `report.json` 的比较序号（从 1 起）和结果。先查只有一方覆盖、结论不同和双方待核项。同行可有多条主张，须对照引文逐项确认含义。对每条差异重放见证，检查正常对照、可达性、法源与另一种解释。两方都没提到的分支也要从原文反查。分别留存独立发现、交换后新增或撤回项与原因。角色标签和摘要不能证明审查独立性，仍由未参与撰写者签认。
+
 ### 首审列齐，复审逐项核销
 
 首审按完整差异核对每项实质主张及关键输出，同一根因可合写，但须列齐受影响的入口和分量。说明哪些设计已有效，哪些修订不可少。把以下内容接在对应证据行后，沿用原有专项和状态。
