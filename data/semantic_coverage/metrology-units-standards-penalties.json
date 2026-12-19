@@ -1,0 +1,110 @@
+[
+  {
+    "law_id": "cn_05_005",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties.lawfulUnitUse_established_iff"
+  },
+  {
+    "law_id": "cn_05_005",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties.lawfulUnitUse_legal_despite_special_undetermined"
+  },
+  {
+    "law_id": "cn_05_005",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties.lawfulUnitUse_nonlegal_needs_both"
+  },
+  {
+    "law_id": "cn_05_005",
+    "article": "6",
+    "module": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties.publicStandard_use_iff"
+  },
+  {
+    "law_id": "cn_05_005",
+    "article": "6",
+    "module": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties.publicStandard_establishment_and_subject"
+  },
+  {
+    "law_id": "cn_05_005",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties.departmentStandard_highest_use_iff"
+  },
+  {
+    "law_id": "cn_05_005",
+    "article": "7",
+    "module": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties.departmentStandard_nonhighest_undetermined"
+  },
+  {
+    "law_id": "cn_05_005",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties.compulsoryVerificationPenalty_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_005",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties.compulsoryVerificationPenalty_independent_branches"
+  },
+  {
+    "law_id": "cn_05_005",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties.compulsoryVerificationPenalty_undetermined"
+  },
+  {
+    "law_id": "cn_05_005",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties.lossLiability_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_005",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties.lossLiability_no_loss_no_liability"
+  },
+  {
+    "law_id": "cn_05_005",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties.deceptiveInstrumentPenalty_base_iff"
+  },
+  {
+    "law_id": "cn_05_005",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties.deceptiveInstrumentPenalty_criminal_iff"
+  },
+  {
+    "law_id": "cn_05_005",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties.deceptiveInstrumentPenalty_independent_acts"
+  },
+  {
+    "law_id": "cn_05_005",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties.penaltyEnforcementApplication_established_iff"
+  },
+  {
+    "law_id": "cn_05_005",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties.penaltyEnforcementApplication_blocked"
+  },
+  {
+    "law_id": "cn_05_005",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.UnitsStandardsAndPenalties.penaltyEnforcementApplication_undetermined"
+  }
+]
