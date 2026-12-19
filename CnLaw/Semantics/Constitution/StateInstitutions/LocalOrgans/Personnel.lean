@@ -33,7 +33,7 @@ open CnLaw CnLaw.Organization
 @[legal_model] def governmentActions : List Action := [.elect,.remove]
 
 /-- 本级关系与法定机关身份缺证时不推定具有该项职权。 -/
-@[legal_model] def governmentAuthority (office : GovernmentOffice) (action : Action)
+def governmentAuthority (office : GovernmentOffice) (action : Action)
     (localCongress sameLevel : FactStatus) : FactStatus :=
   FactStatus.all [.ofBool (governmentOffices.contains office), .ofBool (governmentActions.contains action),
     localCongress, sameLevel]
