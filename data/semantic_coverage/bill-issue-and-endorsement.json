@@ -1,0 +1,224 @@
+[
+  {
+    "law_id": "cn_03_009",
+    "article": "19",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.billDefined_established_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "19",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.billDefined_negated_dominates"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "20",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.issuanceComplete_established_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "20",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.issuanceComplete_fail_closed"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "20",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.issuanceComplete_both_undetermined"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "21",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.fundingSourceRequired_established_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "21",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.fundingSourceRequired_fail_closed"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "21",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.noValueFraudProhibited_established_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "21",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.noValueFraudProhibited_fraud_negates_compliance"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.mandatoryItemsComplete_all_established"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.mandatoryItemsComplete_one_missing_negated"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.mandatoryItemsComplete_one_undetermined"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.billInvalidIfItemMissing_established_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.billInvalidIfItemMissing_all_present_not_invalid"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.optionalItemClarityRequired_established_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.optionalItemClarityRequired_fail_closed"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.paymentDateDefault_trigger_on_confirmed_absence"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.paymentDateDefault_not_trigger_on_recorded"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.paymentDateDefault_undetermined_stays"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "24",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.otherItemNoEffect_recorded_no_effect"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "24",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.otherItemNoEffect_not_recorded_no_effect_status"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "24",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.otherItemNoEffect_undetermined_stays"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "25",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.paymentDateFormValid_any_established"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "25",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.paymentDateFormValid_all_negated"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "25",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.paymentDateFormValid_all_undetermined"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "25",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.dueDateIsPaymentDate_identity"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "26",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.drawerGuaranteeDuty_identity"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "26",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.drawerGuaranteeDuty_not_issued_no_duty"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "26",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.drawerLiquidationTrigger_established_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "26",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.drawerLiquidationTrigger_both_negated"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "26",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.drawerLiquidationTrigger_one_undetermined_one_established"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "27",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.transferRestrictedByDrawer_recorded_bars_transfer"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "27",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.transferRestrictedByDrawer_established_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "27",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.transferRequiresEndorseAndDeliver_established_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "27",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.transferRequiresEndorseAndDeliver_fail_closed"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "28",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.slipFirstSignerDuty_established_iff"
+  },
+  {
+    "law_id": "cn_03_009",
+    "article": "28",
+    "module": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement",
+    "theorem": "CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillIssueAndEndorsement.slipFirstSignerDuty_fail_closed"
+  }
+]
