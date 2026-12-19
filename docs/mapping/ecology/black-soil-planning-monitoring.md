@@ -16,4 +16,4 @@
 | 14(3) | 农田防护林采伐须属抚育或更新性质且功能不减退。符合这两项仍须另查采伐许可。 | `blackShelterCutLimit`、`blackShelterLoss` |
 | 16 | 县级政府须使用调查和监测两类数据，兼顾土壤类型和质量等级、气候、环境，科学分区并制定和组织实施计划。若否认制定却确认实施同一计划，返回未定。 | `blackCountyPlan`、`blackPlanConflict`、`blackPlanMissingData` |
 | 22(4) | 国家组织的高标准农田等六类建设或另经核实适用的项目，另查资金安排是否积极支持黑土地保护需要。项目归类不能证明已获款。 | `blackProjectScope`、`blackFarmlandFunding` |
-| 22(1、4) | 县级以上政府负本级预算义务。县级政府可按国家规定统筹涉农资金用于黑土地保护。高于县级仍查预算，本款统筹权限与第 16 条计划履行均未定。主体层级未知时，相关评价保留未定。 | `blackBudgetAndPooling`、`blackAboveCountyBoundary`、`blackUnknownAuthority` |
+| 22(1、4) | 县级以上政府负本级预算义务。县级政府可按国家规定统筹涉农资金用于黑土地保护。高于县级时，预算评价如实反映已纳入、未纳入或待核三种状态。无论预算及三项资金事实如何，本款统筹权限均待核。第 16 条计划履行也保留未定。主体层级未知时，相关评价保留未定。 | `blackBudgetAndPooling`、`blackAboveCountyFinance`、`blackAboveCountyBoundary`、`blackUnknownAuthority` |

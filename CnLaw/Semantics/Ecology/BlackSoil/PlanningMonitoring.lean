@@ -383,6 +383,15 @@ theorem blackBudgetAndPooling (l : Option Level) (b c a p : FactStatus) :
   | none => simp [finance]
   | some t => cases t <;> simp [finance, FactStatus.all_eq_established_iff]
 
+/-- 高于县级时，预算评价保留原事实，统筹权限在任意预算及资金事实下均待核。 -/
+theorem blackAboveCountyFinance (budget compliant agricultural purpose : FactStatus) :
+    finance.expected (some .aboveCounty) budget compliant agricultural purpose =
+      (budget, .undetermined) := by rfl
+
+-- 三项资金事实均成立，仅将预算从已纳入改为未纳入。若统筹评价也变为否，上述等式即失效。
+example : finance.expected (some .aboveCounty) .negated .established .established .established =
+    (.negated, .undetermined) := by rfl
+
 theorem blackAboveCountyBoundary (x y z d i j : FactStatus) :
     works.expected (some .aboveCounty) (fun _ => .established) .established = .established ∧
     qualityPlan.expected (some .aboveCounty) x y (fun _ => z) d i j = .undetermined ∧
