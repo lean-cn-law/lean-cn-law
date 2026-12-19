@@ -73,22 +73,26 @@
   // This checks attribution, not the compiled proof or its digest.
   function attributedProof(r){
     const e=r.evidence;
-    if(!Array.isArray(e?.theorems) || !Array.isArray(e.files))return false;
+    if(!Array.isArray(e?.theorems) || !Array.isArray(e.files) ||
+       !Array.isArray(e.sources) || !e.sources.length ||
+       e.sources.some(x=>!Array.isArray(x) || x.length!==2 || x.some(v=>typeof v!=="string" || !v)))return false;
     const roots=new Set(), files=new Set();
     for(const part of [...parts(r),...(e.extra || [])]){
       const file=part.proof || part.supportFile;
       const names=[...(part.theorems || []),...(part.support || [])];
       if(!file && !names.length)continue;
-      if(!file || !names.length)return false;
+      if(!validProofFile(file) || !names.length || !part.id || names.some(n=>typeof n!=="string" || !n))return false;
       files.add(file);
       for(const name of names)roots.add(name);
     }
-    return roots.size>0 && e.theorems.every(name=>roots.has(name)) && e.files.every(file=>files.has(file));
+    return roots.size>0 && roots.size===new Set(e.theorems).size && files.size===new Set(e.files).size &&
+      e.theorems.every(name=>roots.has(name)) && e.files.every(file=>files.has(file));
   }
   function basis(r){
     const v=r.proofVersion;
     const known=needsProof(r) && v && typeof v==="object" && !Array.isArray(v) &&
       v.schema==="review-proof/2" && v.state==="known" &&
+      (r.proofSource===undefined || validSource(r.proofSource)) &&
       ["digest","observedDigest","graphDigest"].every(k=>hex(v[k],64)) && v.digest===v.observedDigest &&
       Array.isArray(v.gaps) && !v.gaps.length &&
       v.coverage && typeof v.coverage==="object" && !Array.isArray(v.coverage) &&
@@ -121,14 +125,31 @@
     }
     return value;
   }
+  // Compare the entire public question, not just its advertised key and
+  // digest. Bind queue scope separately. Source revisions are external
+  // claims, never evidence of a match. No personal answer is included.
+  const packetCache=new WeakMap();
+  function proofPacket(r){
+    if(packetCache.has(r))return packetCache.get(r);
+    const {proofSource,...question}=r;
+    const packet=JSON.stringify([data.followUp?.scope,question],(_,value)=>
+      value && typeof value==="object" && !Array.isArray(value)?
+        Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value);
+    packetCache.set(r,packet);
+    return packet;
+  }
   function reusable(x,r,edition){
     if(closed(r) || x.id!==r.id || x.key!==r.key || edition!==r.edition)return false;
     // Missing historical metadata cannot establish a current proof. Default
     // material-only reuse carries no proof association.
-    return x.basis ? sameBasis(x.basis,basis(r)) : !tracksProof(r);
+    if(!x.basis)return !tracksProof(r) && x.proofPacket===undefined;
+    if(!sameBasis(x.basis,basis(r)))return false;
+    return x.basis.state!=="known" ? x.proofPacket===undefined : (tracksProof(r) && x.proofPacket===proofPacket(r) &&
+      (x.proofSource===undefined && x.proofFiles===undefined ||
+       validSource(x.proofSource) && JSON.stringify(x.proofFiles)===JSON.stringify(r.evidence.files)));
   }
   const completionKey = r => !tracksProof(r)?r.key:basis(r).state==="known"?
-    JSON.stringify([r.id,r.key,r.edition,basis(r).proof]):null;
+    proofPacket(r):null;
   const opinion = r => r.links?.some(x=>["opinion","self","objection"].includes(x.kind));
   const byHash = () => ids.get(location.hash.slice(1));
   const heading = (title, action, url) => '<div class="rv-head"><h1>'+title+
@@ -168,10 +189,15 @@
     try {const value=JSON.parse(localStorage.getItem(key) || "[]");return Array.isArray(value)?value:[];}
     catch {return [];}
   }
+  function matchesReceipt(x,r){
+    if(!r || !tracksProof(r) || x?.state!=="known" || typeof x.proofPacket!=="string")return false;
+    const {proofPacket:packet,...receipt}=x;
+    return sameBasis(receipt,basis(r)) && packet===proofPacket(r);
+  }
   function completed(){
     const legacy=new Set(stored(storageKey).filter(x=>typeof x==="string"));
-    const saved=new Set(stored(proofStorageKey).filter(x=>validBasis(x)&&x.state==="known")
-      .map(x=>JSON.stringify([x.id,x.key,x.edition,x.proof])));
+    const saved=new Set(stored(proofStorageKey).filter(x=>matchesReceipt(x,ids.get(x?.id)))
+      .map(x=>x.proofPacket));
     return new Set(records.filter(r=>tracksProof(r)?saved.has(completionKey(r)):legacy.has(r.key))
       .map(completionKey).filter(x=>x!==null));
   }
@@ -188,8 +214,8 @@
       const store=tracksProof(row)?proofStorageKey:storageKey;
       const raw=localStorage.getItem(store), saved=raw===null?[]:JSON.parse(raw);
       if(!Array.isArray(saved))return; // Preserve an unreadable/future container.
-      const receipt=tracksProof(row)?basis(row):key;
-      const matches=x=>tracksProof(row)?sameBasis(x,receipt):x===key;
+      const receipt=tracksProof(row)?{...basis(row),proofPacket:key}:key;
+      const matches=x=>tracksProof(row)?matchesReceipt(x,row):x===key;
       if(saved.some(matches)===value)return;
       localStorage.setItem(store,JSON.stringify(value?[...saved,receipt]:saved.filter(x=>!matches(x))));
     }
@@ -365,7 +391,8 @@
     // The preparation file can grow when the reviewer adds an answer and exports
     // citations. Each UTF-16 unit needs at most six bytes as a JSON escape.
     const noteLimit=10000;
-    const maxImportBytes=5000000+records.length*(3*noteLimit*6+10000);
+    const packetBytes=records.reduce((n,r)=>n+(tracksProof(r)?6*proofPacket(r).length:0),0);
+    const maxImportBytes=5000000+records.length*(3*noteLimit*6+10000)+packetBytes;
     let batch=[], i=0, dirty=false, imported=false;
     const headingText=follow ? t("按变更重新核对","Review changed questions") :
       t("三题一轮 · 法条复核试点","Three-Question Review Pilot");
@@ -414,6 +441,7 @@
         (x.preparation===undefined || typeof x.preparation==="string" && x.preparation.length<=noteLimit) &&
         (x.edition===undefined || x.edition===edition) &&
         (x.basis===undefined || validBasis(x.basis) && x.basis.id===x.id && x.basis.key===x.key && x.basis.edition===edition) &&
+        (x.proofPacket===undefined || typeof x.proofPacket==="string") &&
         (x.proofSource===undefined || validSource(x.proofSource)) &&
         (x.proofFiles===undefined || Array.isArray(x.proofFiles) && x.proofFiles.every(validProofFile)) &&
         (x.sourceClaims===undefined || Array.isArray(x.sourceClaims) && x.sourceClaims.every(validClaim)) &&
@@ -428,7 +456,9 @@
     }
     function association(row){
       if(needsProof(row) && !proofReview)return {edition:row.edition};
-      return {edition:row.edition,basis:basis(row),...(validSource(row.proofSource)?
+      const receipt=basis(row);
+      return {edition:row.edition,basis:receipt,...(receipt.state==="known"?{proofPacket:proofPacket(row)}:{}),
+        ...(validSource(row.proofSource)?
         {proofSource:row.proofSource,proofFiles:row.evidence?.files || parts(row).map(x=>x.proof).filter(Boolean)}:{})};
     }
     function progress(){
@@ -448,7 +478,7 @@
     function keepIn(collection,x){
       const notes=collection.get(x.id) || [];
       if(notes.some(y=>y.key===x.key && y.edition===x.edition && (y.basis===x.basis || equalReceipt(y.basis,x.basis)) &&
-                   y.scope===x.scope && y.references===x.references &&
+                   y.proofPacket===x.proofPacket && y.scope===x.scope && y.references===x.references &&
                    y.choice===x.choice && y.reason===x.reason &&
                    y.finished===x.finished && y.preparation===x.preparation &&
                    JSON.stringify(reportedSources(y))===JSON.stringify(reportedSources(x))))return;
@@ -711,7 +741,7 @@
           const found=ids.get(x.id), r=found?.id===x.id?found:null;
           if(!validRecord(x,r,edition))throw Error();
           const claims=reportedSources(x);
-          const record={id:x.id,key:x.key,edition,basis:x.basis,choice:x.choice,reason:x.reason,
+          const record={id:x.id,key:x.key,edition,basis:x.basis,proofPacket:x.proofPacket,choice:x.choice,reason:x.reason,
             scope:x.scope,references:x.references,finished:x.finished,preparation:x.preparation,sourceClaims:claims.length?claims:undefined};
           if(!r){fileOnly.set(x.id,record);continue;}
           // A matching proof does not identify the dependency path of this batch.
@@ -722,9 +752,10 @@
           // A legacy unfinished preparation may be used as unverified research,
           // never as a human answer and never stamped with the current proof.
           const preparationOnly=sameScope && !closed(r) && x.key===r.key && edition===r.edition && !x.finished && !!x.preparation &&
-            ((!canReuse && (!x.basis || x.basis.state==="unknown")) || (!x.choice && !x.reason && canReuse));
+            ((!canReuse && (!x.basis || x.basis.state==="unknown")) || (!x.choice && !x.reason &&
+             (canReuse || (x.proofPacket===undefined && sameBasis(x.basis,basis(r))))));
           if(preparationOnly){
-            research.set(x.id,{...active,basis:canReuse?x.basis:undefined,choice:"",reason:"",finished:false});
+            research.set(x.id,{...active,basis:canReuse?x.basis:undefined,proofPacket:canReuse?active.proofPacket:undefined,choice:"",reason:"",finished:false});
             if(x.choice || x.reason)older.set(x.id,record);
           } else (canReuse?current:older).set(x.id,active);
           next.push(r);
