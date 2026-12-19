@@ -477,4 +477,80 @@ theorem art49_art52_flat_nested (n : Nat) :
   rw [h50]
   omega
 
+/-! ## 各条实际入口与法定条件
+
+金额入口只核对外部事实已核定后的普通罚款。各条分别证明，避免共用档次掩盖入口误接。
+-/
+
+theorem film_art47_expected_iff (g n : Nat) :
+    art47Model.expected g n ↔
+      (5000000 ≤ g ∧ 5 * g ≤ n ∧ n ≤ 10 * g) ∨ (g < 5000000 ∧ n ≤ 25000000) :=
+  art47_tier_iff g n
+
+theorem film_art48_expected_iff (g n : Nat) :
+    art48Model.expected g n ↔
+      (5000000 ≤ g ∧ 5 * g ≤ n ∧ n ≤ 10 * g) ∨ (g < 5000000 ∧ n ≤ 25000000) :=
+  art47_tier_iff g n
+
+theorem film_art49_expected_iff (g n : Nat) :
+    art49Model.expected g n ↔
+      (5000000 ≤ g ∧ 10 * g ≤ n ∧ n ≤ 20 * g) ∨ (g < 5000000 ∧ n ≤ 50000000) :=
+  art49_tier_iff g n
+
+theorem film_art50_expected_iff (g n : Nat) :
+    art50Model.expected g n ↔
+      (5000000 ≤ g ∧ 3 * g ≤ n ∧ n ≤ 5 * g) ∨ (g < 5000000 ∧ n ≤ 15000000) :=
+  art50_tier_iff g n
+
+theorem film_art52_expected_iff (g n : Nat) :
+    art52Model.expected g n ↔
+      (5000000 ≤ g ∧ 5 * g ≤ n ∧ n ≤ 10 * g) ∨ (g < 5000000 ∧ n ≤ 25000000) :=
+  art47_tier_iff g n
+
+/- 所得五万元、拟罚二十五万元。第48、52条若误接第49条的十倍下限，均会拒绝。 -/
+example : art48Model.expected 5000000 25000000 ∧ art52Model.expected 5000000 25000000 ∧
+    ¬ art49Model.expected 5000000 25000000 := by
+  rw [film_art48_expected_iff, film_art52_expected_iff, film_art49_expected_iff]
+  decide
+
+/-- 警告仅取决于广告和时段。任一项否定即否定，均肯定才成立，其余待核。 -/
+theorem film_ad_warning_expected (f : AdFacts) :
+    adWarningModel.expected f =
+      if f.adPlayed = .negated ∨ f.afterAnnouncedStart = .negated ∨ f.beforeEnd = .negated then
+        .negated
+      else if f.adPlayed = .established ∧ f.afterAnnouncedStart = .established ∧
+          f.beforeEnd = .established then .established
+      else .undetermined := by
+  rcases f with ⟨a, s, e, r⟩
+  cases a <;> cases s <;> cases e <;> rfl
+
+/-- 罚款另查情节严重。四项均无否定但尚有未定事实时，罚款条件待核。 -/
+theorem film_ad_fine_expected (f : AdFacts) :
+    adFineModel.expected f =
+      if f.adPlayed = .negated ∨ f.afterAnnouncedStart = .negated ∨
+          f.beforeEnd = .negated ∨ f.serious = .negated then .negated
+      else if f.adPlayed = .established ∧ f.afterAnnouncedStart = .established ∧
+          f.beforeEnd = .established ∧ f.serious = .established then .established
+      else .undetermined := by
+  rcases f with ⟨a, s, e, r⟩
+  cases a <;> cases s <;> cases e <;> cases r <;> rfl
+
+/- 情节严重与否未定，警告成立而罚款待核。任一入口误接另一项都会丢失这一区别。 -/
+example :
+    adWarningModel.expected ⟨.established, .established, .established, .undetermined⟩ = .established ∧
+    adFineModel.expected ⟨.established, .established, .established, .undetermined⟩ = .undetermined := by
+  decide
+
+/- 逐一核对各入口的主法源及第52条关联法源，防止同档次条款的定位互换。 -/
+example : art47Model.provision = ⟨.registered "cn_04_062", "2017-03-01", 47, "1"⟩ := rfl
+example : art48Model.provision = ⟨.registered "cn_04_062", "2017-03-01", 48, "1"⟩ := rfl
+example : art49Model.provision = ⟨.registered "cn_04_062", "2017-03-01", 49, "1"⟩ := rfl
+example : art50Model.provision = ⟨.registered "cn_04_062", "2017-03-01", 50, "1"⟩ := rfl
+example : art51Model.provision = ⟨.registered "cn_04_062", "2017-03-01", 51, "1"⟩ := rfl
+example : adWarningModel.provision = ⟨.registered "cn_04_062", "2017-03-01", 51, "2"⟩ := rfl
+example : adFineModel.provision = ⟨.registered "cn_04_062", "2017-03-01", 51, "2"⟩ := rfl
+example : art52Model.provision = ⟨.registered "cn_04_062", "2017-03-01", 52, "1"⟩ := rfl
+example : art52Model.supporting.map (·.provision) =
+    [⟨.registered "cn_04_062", "2017-03-01", 52, "2"⟩] := rfl
+
 end CnLaw.Semantics.FilmIndustry
