@@ -1,0 +1,44 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "555",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NoisePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NoisePollutionSupp.productNoiseRules_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "557",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NoisePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NoisePollutionSupp.transportTrunk_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "557",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NoisePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NoisePollutionSupp.layoutDistanceRules_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "562",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NoisePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NoisePollutionSupp.seizureRules_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "570",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NoisePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NoisePollutionSupp.lowNoiseConstructionRules_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "574",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NoisePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NoisePollutionSupp.planningAndSitingRules_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "576",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NoisePollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NoisePollutionSupp.motorVehicleNoiseRules_iff"
+  }
+]
