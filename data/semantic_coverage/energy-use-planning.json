@@ -1,0 +1,92 @@
+[
+  {
+    "law_id": "cn_07_011",
+    "article": "24",
+    "module": "CnLaw.Semantics.Ecology.EnergyUse.PlanningAndPractice",
+    "theorem": "CnLaw.Semantics.EnergyUse.PlanningAndPractice.energy_program_status"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "24",
+    "module": "CnLaw.Semantics.Ecology.EnergyUse.PlanningAndPractice",
+    "theorem": "CnLaw.Semantics.EnergyUse.PlanningAndPractice.energy_program_both"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "25",
+    "module": "CnLaw.Semantics.Ecology.EnergyUse.PlanningAndPractice",
+    "theorem": "CnLaw.Semantics.EnergyUse.PlanningAndPractice.energy_reward_independent"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "25",
+    "module": "CnLaw.Semantics.Ecology.EnergyUse.PlanningAndPractice",
+    "theorem": "CnLaw.Semantics.EnergyUse.PlanningAndPractice.energy_reward_without_system"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "26",
+    "module": "CnLaw.Semantics.Ecology.EnergyUse.PlanningAndPractice",
+    "theorem": "CnLaw.Semantics.EnergyUse.PlanningAndPractice.energy_training_complete"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.EnergyUse.PlanningAndPractice",
+    "theorem": "CnLaw.Semantics.EnergyUse.PlanningAndPractice.energy_supply_elements"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.EnergyUse.PlanningAndPractice",
+    "theorem": "CnLaw.Semantics.EnergyUse.PlanningAndPractice.energy_supply_two_bans"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "28",
+    "module": "CnLaw.Semantics.Ecology.EnergyUse.PlanningAndPractice",
+    "theorem": "CnLaw.Semantics.EnergyUse.PlanningAndPractice.energy_flat_fee_alone"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "30",
+    "module": "CnLaw.Semantics.Ecology.EnergyUse.PlanningAndPractice",
+    "theorem": "CnLaw.Semantics.EnergyUse.PlanningAndPractice.energy_industry_named"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "30",
+    "module": "CnLaw.Semantics.Ecology.EnergyUse.PlanningAndPractice",
+    "theorem": "CnLaw.Semantics.EnergyUse.PlanningAndPractice.energy_industry_open"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "30",
+    "module": "CnLaw.Semantics.Ecology.EnergyUse.PlanningAndPractice",
+    "theorem": "CnLaw.Semantics.EnergyUse.PlanningAndPractice.energy_policy_procedure"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "30",
+    "module": "CnLaw.Semantics.Ecology.EnergyUse.PlanningAndPractice",
+    "theorem": "CnLaw.Semantics.EnergyUse.PlanningAndPractice.energy_policy_joint_required"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "33",
+    "module": "CnLaw.Semantics.Ecology.EnergyUse.PlanningAndPractice",
+    "theorem": "CnLaw.Semantics.EnergyUse.PlanningAndPractice.energy_generator_scope"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "33",
+    "module": "CnLaw.Semantics.Ecology.EnergyUse.PlanningAndPractice",
+    "theorem": "CnLaw.Semantics.EnergyUse.PlanningAndPractice.energy_generator_ban"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "33",
+    "module": "CnLaw.Semantics.Ecology.EnergyUse.PlanningAndPractice",
+    "theorem": "CnLaw.Semantics.EnergyUse.PlanningAndPractice.energy_generator_oil"
+  }
+]
