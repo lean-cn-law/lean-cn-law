@@ -1,0 +1,236 @@
+[
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article22Paragraph3_established"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article22Paragraph3_punitive_gates"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article22Paragraph3_range_width"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article22Paragraph3_zero_base"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article22Paragraph4_each_violation_independent"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article22Paragraph4_gates"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article22Paragraph4_ceiling_is_five_million_yuan"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article23Paragraph1_each_conduct_independent"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article23Paragraph1_threshold_meets"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article23Paragraph1_below_threshold_ceiling_exceeds_fivefold"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article23Paragraph1_serious_revokes"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article23Paragraph2Exemption_all_established"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article23Paragraph2Exemption_each_negated_blocks"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article23Paragraph2Exemption_undetermined_propagates"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article24Paragraph1_tiers"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article24Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article24Paragraph1_tiers_meet_at_one_million"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article24Paragraph2_each_independent"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article24Paragraph2_ceiling_matches_unit_normal_ceiling"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article25Paragraph1_tiers"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article25Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article25Paragraph1_tiers_meet"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article26_tiers"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article26_gates"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article26_tiers_meet"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article27_established_and_gates"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article27_floor_le_ceiling"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article28_tiers"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article28_gates"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article28_tiers_meet"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article29_each_paragraph_independent"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article29_serious_and_gates"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article29_tiers_meet"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article30_tiers"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article30_gates"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article30_tiers_meet"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article31_tiers"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article31_overdue_gate"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.UnfairCompetition.PenaltyTiers.article31_tiers_meet"
+  }
+]
