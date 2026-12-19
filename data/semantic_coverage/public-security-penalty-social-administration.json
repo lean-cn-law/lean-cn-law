@@ -1,0 +1,398 @@
+[
+  {
+    "law_id": "cn_04_046",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article61Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article61Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article61Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article61Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article61Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "61",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article61Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article62Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article62Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article62Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article62Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article62Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article62Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article62Paragraph3_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article62Paragraph3_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "62",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article62Paragraph3_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article63_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article63_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "63",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article63_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article64_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article64_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article64_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article65Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article65Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article65Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article65Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article65Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article65Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article65Paragraph3_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article65Paragraph3_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article65Paragraph3_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article66_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article66_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article66_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article67Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article67Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article67Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article67Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article67Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article67Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article67Paragraph3_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article67Paragraph3_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article67Paragraph3_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article68Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article68Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article68Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article68Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article68Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article68Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article69_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article69_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article69_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article70_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article70_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article70_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article71_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article71_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article71_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article72_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article72_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article72_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article73_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article73_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article73_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article74_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article74_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "74",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SocialAdministration.article74_characterization"
+  }
+]
