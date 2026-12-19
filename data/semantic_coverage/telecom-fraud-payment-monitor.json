@@ -1,0 +1,74 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "6",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PaymentMonitoring",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PaymentMonitoring.riskControlSubject_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "15",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PaymentMonitoring",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PaymentMonitoring.paymentSettlementProvider_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "18",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PaymentMonitoring",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PaymentMonitoring.art18MonitoringDuty_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "18",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PaymentMonitoring",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PaymentMonitoring.art18_does_not_fill_art25p2"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "25",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PaymentMonitoring",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PaymentMonitoring.art25p1Prohibited_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "25",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PaymentMonitoring",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PaymentMonitoring.art25p2MonitoringDuty_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "25",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PaymentMonitoring",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PaymentMonitoring.art25p2DutySubject_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "25",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PaymentMonitoring",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PaymentMonitoring.paymentSubjectExamples"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "43",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PaymentMonitoring",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PaymentMonitoring.art43FineEligible_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "43",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PaymentMonitoring",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PaymentMonitoring.art43BoundaryExamples"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "25",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PaymentMonitoring",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PaymentMonitoring.monitoring_candidates_disagree_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "25",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PaymentMonitoring",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PaymentMonitoring.monitoringCandidateExamples"
+  }
+]
