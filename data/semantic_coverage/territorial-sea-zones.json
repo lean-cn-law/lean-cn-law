@@ -1,0 +1,206 @@
+[
+  {
+    "law_id": "cn_02_022",
+    "article": "2",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.internalWaters_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "2",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.internalWaters_negated_of_land"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "2",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.internalWaters_undetermined_propagates"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.zoneOfDistance_none_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.zoneOfDistance_territorial_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.zoneOfDistance_boundaries"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.zoneOfDistance_partition"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.zoneOfDistance_territorial_monotone"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.zoneOfDistance_contiguous_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.zoneOfDistance_beyond_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.zoneOfDistance_contiguous_width"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "5",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.sovereigntyScope_established_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "5",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.sovereigntyScope_undetermined_propagates"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.submarineDuty_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.submarineBreach_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.submarineBreach_negated_of_compliant"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.submarineBreach_undetermined_propagates"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "11",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.researchApprovalDuty_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "11",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.researchHandling_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "11",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.researchHandling_negated_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "11",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.researchHandling_undetermined_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "11",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.researchHandling_not_entered"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "11",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.researchHandling_undetermined_propagates"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.aircraftEntryPermitted_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.aircraftEntryPermitted_negated_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.aircraftEntryPermitted_undetermined_propagates"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "13",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.controlCategories_count"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "13",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.contiguousControl_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "13",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.contiguousControl_negated_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "13",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.contiguousControl_undetermined_iff"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "13",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.contiguousControl_undetermined_propagates"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "13",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.contiguousControl_of_distance"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "13",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.contiguousControl_distance_examples"
+  },
+  {
+    "law_id": "cn_02_022",
+    "article": "13",
+    "module": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl",
+    "theorem": "CnLaw.Semantics.Constitutional.TerritorialSea.ZonesAndControl.contiguousControl_not_in_territorial"
+  }
+]
