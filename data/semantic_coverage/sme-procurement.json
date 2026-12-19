@@ -1,0 +1,74 @@
+[
+  {
+    "law_id": "cn_05_033",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.SMEPromotion.Procurement",
+    "theorem": "CnLaw.Semantics.SMEPromotion.Procurement.scope_iff"
+  },
+  {
+    "law_id": "cn_05_033",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.SMEPromotion.Procurement",
+    "theorem": "CnLaw.Semantics.SMEPromotion.Procurement.outer_iff"
+  },
+  {
+    "law_id": "cn_05_033",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.SMEPromotion.Procurement",
+    "theorem": "CnLaw.Semantics.SMEPromotion.Procurement.inner_iff"
+  },
+  {
+    "law_id": "cn_05_033",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.SMEPromotion.Procurement",
+    "theorem": "CnLaw.Semantics.SMEPromotion.Procurement.necessary_eighteen"
+  },
+  {
+    "law_id": "cn_05_033",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.SMEPromotion.Procurement",
+    "theorem": "CnLaw.Semantics.SMEPromotion.Procurement.minimum_plan"
+  },
+  {
+    "law_id": "cn_05_033",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.SMEPromotion.Procurement",
+    "theorem": "CnLaw.Semantics.SMEPromotion.Procurement.eighteen_not_sufficient"
+  },
+  {
+    "law_id": "cn_05_033",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.SMEPromotion.Procurement",
+    "theorem": "CnLaw.Semantics.SMEPromotion.Procurement.exception_pending"
+  },
+  {
+    "law_id": "cn_05_033",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.SMEPromotion.Procurement",
+    "theorem": "CnLaw.Semantics.SMEPromotion.Procurement.invalid_base"
+  },
+  {
+    "law_id": "cn_05_033",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.SMEPromotion.Procurement",
+    "theorem": "CnLaw.Semantics.SMEPromotion.Procurement.zero_reserve"
+  },
+  {
+    "law_id": "cn_05_033",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.SMEPromotion.Procurement",
+    "theorem": "CnLaw.Semantics.SMEPromotion.Procurement.inner_incomplete"
+  },
+  {
+    "law_id": "cn_05_033",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.SMEPromotion.Procurement",
+    "theorem": "CnLaw.Semantics.SMEPromotion.Procurement.treatment_iff"
+  },
+  {
+    "law_id": "cn_05_033",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.SMEPromotion.Procurement",
+    "theorem": "CnLaw.Semantics.SMEPromotion.Procurement.department_iff"
+  }
+]
