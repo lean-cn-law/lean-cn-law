@@ -1,0 +1,308 @@
+[
+  {
+    "law_id": "cn_04_046",
+    "article": "131",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article131_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "131",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article131_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "131",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article131_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "132",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article132_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "132",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article132_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "132",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article132_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "133",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article133Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "133",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article133Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "133",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article133Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "133",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article133Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "133",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article133Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "133",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article133Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "134",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article134_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "134",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article134_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "134",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article134_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "135",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article135_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "135",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article135_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "135",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article135_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "136",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article136_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "136",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article136_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "136",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article136_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "137",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article137_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "137",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article137_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "137",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article137_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "138",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article138_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "138",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article138_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "138",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article138_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "139",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article139Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "139",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article139Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "139",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article139Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "139",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article139Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "139",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article139Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "139",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article139Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "140",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article140_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "140",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article140_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "140",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article140_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "141",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article141Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "141",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article141Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "141",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article141Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "141",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article141Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "141",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article141Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "141",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article141Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "141",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article141Paragraph3_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "141",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article141Paragraph3_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "141",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article141Paragraph3_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "142",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article142_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "142",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article142_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "142",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article142_characterization"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "143",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article143_established"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "143",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article143_gates"
+  },
+  {
+    "law_id": "cn_04_046",
+    "article": "143",
+    "module": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary",
+    "theorem": "CnLaw.Semantics.Administrative.PublicSecurityPenalty.SupervisionSupplementary.article143_characterization"
+  }
+]
