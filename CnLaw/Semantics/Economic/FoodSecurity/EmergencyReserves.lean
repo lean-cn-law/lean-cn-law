@@ -100,6 +100,14 @@ theorem purchase_authority (p : Purchase) (id : OrgId) (h : id ≠ stateCouncilO
      let market := actual.or possible
      (market, scopedFact actor (market.and power))⟩
 
+/-- 市场条件只看实际变化或变化可能性，主体和权限不影响三值判断。 -/
+theorem release_market_eq (actor power actual possible : FactStatus) :
+    (release.expected actor power actual possible).1 = actual.or possible := rfl
+
+-- 若首项只取预测，已发生显著变化而预测待核时，首项会误判为未定。
+example : release.expected established established established undetermined =
+    (established, established) := rfl
+
 theorem release_iff (g p a b : FactStatus) :
     (release.expected g p a b).2 = established ↔
       g = established ∧ (a = established ∨ b = established) ∧ p = established := by
@@ -304,6 +312,14 @@ theorem city_does_not_settle_county (city : FactStatus) :
      let cause := balance.and price
      (cause, scopedFact department cause,
        scopedFact department (cause.and (own.and upper).not))⟩
+
+/-- 事由只看同一事件所致的两项异常，部门资格和两路报告均不影响三值判断。 -/
+theorem fluctuation_cause_eq (department balance price own upper : FactStatus) :
+    (fluctuation.expected department balance price own upper).1 = balance.and price := rfl
+
+-- 若对适格部门只查供求异常，价格确认正常时，首项会误判为肯定。
+example : fluctuation.expected established established negated established established =
+    (negated, negated, negated) := rfl
 
 theorem reporting_duty (g b p x y : FactStatus) :
     (fluctuation.expected g b p x y).2.1 = established ↔

@@ -21,6 +21,12 @@
     "law_id": "cn_05_065",
     "article": "40",
     "module": "CnLaw.Semantics.Economic.FoodSecurity.EmergencyReserves",
+    "theorem": "CnLaw.Semantics.FoodSecurity.EmergencyReserves.release_market_eq"
+  },
+  {
+    "law_id": "cn_05_065",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.FoodSecurity.EmergencyReserves",
     "theorem": "CnLaw.Semantics.FoodSecurity.EmergencyReserves.release_iff"
   },
   {
@@ -70,6 +76,12 @@
     "article": "48",
     "module": "CnLaw.Semantics.Economic.FoodSecurity.EmergencyReserves",
     "theorem": "CnLaw.Semantics.FoodSecurity.EmergencyReserves.city_does_not_settle_county"
+  },
+  {
+    "law_id": "cn_05_065",
+    "article": "49",
+    "module": "CnLaw.Semantics.Economic.FoodSecurity.EmergencyReserves",
+    "theorem": "CnLaw.Semantics.FoodSecurity.EmergencyReserves.fluctuation_cause_eq"
   },
   {
     "law_id": "cn_05_065",
