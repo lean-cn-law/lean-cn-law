@@ -1,0 +1,668 @@
+[
+  {
+    "law_id": "cn_05_022",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art8_duty_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art8_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art8_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art8_violation_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art8_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art8_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art8_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art8_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art9_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art9_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art9_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art9_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art9_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art10_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art10_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art10_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art10_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art10_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art11_duty_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art11_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art11_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art11_violation_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art11_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art11_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art11_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art11_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art12_duty_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art12_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art12_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art12_violation_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art12_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art12_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art12_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art12_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art12_claim_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art12_claim_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art12_claim_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art12_claim_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art12_claim_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art13_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art13_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art13_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art13_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art13_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art14_duty_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art14_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art14_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art14_violation_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art14_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art14_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art14_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art14_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art17_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art17_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art17_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art17_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art17_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art19_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art19_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art19_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art19_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art19_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art20_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art20_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art20_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art20_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art20_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art21_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art21_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art21_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art21_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art21_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art23_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art23_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art23_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art23_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "23",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art23_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art24_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art24_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art24_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art24_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art24_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art25_duty_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art25_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art25_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art25_violation_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art25_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art25_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art25_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art25_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art26_duty_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art26_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art26_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art26_violation_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art26_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art26_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art26_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art26_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art27_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art27_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art27_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art27_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art27_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art33_duty_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art33_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art33_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art33_violation_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art33_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art33_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art33_boundaries"
+  },
+  {
+    "law_id": "cn_05_022",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.Advertising.ContentStandards",
+    "theorem": "CnLaw.Semantics.Economic.Advertising.ContentStandards.art33_unknown_boundaries"
+  }
+]
