@@ -1,0 +1,338 @@
+[
+  {
+    "law_id": "cn_05_031",
+    "article": "76",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article76_established"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "76",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article76_gates"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "76",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article76_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "76",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article76_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "76",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article76_bands_meet"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "76",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article76Paragraph2_established"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "76",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article76Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "76",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article76Paragraph2_established_iff"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "76",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article76Paragraph2_negated_iff"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "77",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article77Paragraph1_established"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "77",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article77Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "77",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article77Paragraph1_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "77",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article77Paragraph1_fine_bounds"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "77",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article77Paragraph2_established"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "77",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article77Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "77",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article77Paragraph2_established_iff"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "77",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article77Paragraph2_negated_iff"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "78",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article78_established"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "78",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article78_gates"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "78",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article78_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "78",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article78_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "78",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article78_same_bands_as_article76"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "79",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article79_established"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "79",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article79_gates"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "79",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article79_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "79",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article79_fine_bounds"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "80",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article80_established"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "80",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article80_gates"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "80",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article80_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "80",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article80_compensationTrigger_iff"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "81",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article81Paragraph1_established"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "81",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article81Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "81",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article81Paragraph1_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "81",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article81Paragraph1_fine_bounds"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "81",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article81Paragraph2_established"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "81",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article81Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "81",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article81Paragraph2_established_iff"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "81",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article81Paragraph2_negated_iff"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "83",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article83_established"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "83",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article83_gates"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "83",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article83_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "83",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article83_barTrigger_iff"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "83",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article83_compensationTrigger_iff"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "84",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article84_established"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "84",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article84_gates"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "84",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article84_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "84",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article84_fine_bounds"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "85",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article85_established"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "85",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article85_gates"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "85",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article85_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "85",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article85_fine_bounds"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "86",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article86_established"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "86",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article86_gates"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "86",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article86_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "86",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article86_suspensionTrigger_iff"
+  },
+  {
+    "law_id": "cn_05_031",
+    "article": "86",
+    "module": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.SeedLaw.PenaltyTiers.article86_referralTrigger_iff"
+  }
+]
