@@ -133,6 +133,7 @@ CONSTITUTIONAL_PATHS: frozenset[str] = frozenset(
 HIGH_IMPACT_INFRA_EXACT: frozenset[str] = frozenset(
     {
         "scripts/sync_registry.py",
+        "scripts/audit_high_impact_merges.py",
     }
 )
 HIGH_IMPACT_INFRA_PREFIXES: tuple[str, ...] = (
