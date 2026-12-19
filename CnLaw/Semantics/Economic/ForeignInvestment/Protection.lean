@@ -163,6 +163,17 @@ theorem remittance_award_outbound (k : Fund) (hk : k = .compensation ∨ k = .da
   rcases hk with rfl | rfl <;> cases c <;>
     change (d.and a).and y = .established ↔ _ <;> simp only [FactStatus.and_eq_established_iff]
 
+/-- 补偿与赔偿共用境内联系和取得合法性，汇入、汇出各核本方向。 -/
+theorem remittance_award_directions (k : Fund) (hk : k = .compensation ∨ k = .damages)
+    (c : Currency) (d a x y : FactStatus) :
+    remittance.expected .established d (some k) a (some c) x y =
+      ((d.and a).and x, (d.and a).and y) := by
+  rcases hk with rfl | rfl <;> cases c <;> rfl
+
+-- 若补偿汇入误读汇出，人民币这一例会变成两项均否定。
+example : remittance.expected .established .established (some .compensation) .established
+    (some .renminbi) .established .negated = (.established, .negated) := rfl
+
 theorem remittance_ordinary_directions (k : Fund) (hc : k ≠ .compensation) (hd : k ≠ .damages)
     (c : Currency) (a x y : FactStatus) :
     remittance.expected .established .established (some k) a (some c) x y = (x, y) := by
@@ -285,6 +296,14 @@ theorem investment_illegal_supply (a : Actor) (p u : FactStatus) :
         p = .established ∧ u = .established := by
   cases a <;> cases p <;> cases u <;> decide
 
+/-- 权属与履职知悉决定保密义务。违反禁令另查泄露或非法提供。 -/
+theorem investment_confidentiality_facts (a : Actor) (o : Holder → FactStatus) (d : Disclosure) :
+    let owner := (o .investor).or (o .enterprise)
+    let learned := d.secret.and d.learnedOnDuty
+    let conduct := d.leaked.or (d.provided.and d.unlawful)
+    confidentiality.expected (some a) o d = (owner.and learned, owner.and (learned.and conduct)) := by
+  cases a <;> rfl
+
 theorem investment_unknown_actor (i m f : FactStatus) (o : Holder → FactStatus) (d : Disclosure) :
     technology.expected i none m f = (i, .undetermined) ∧
     confidentiality.expected none o d = (.undetermined, .undetermined) := by
@@ -320,6 +339,26 @@ theorem investment_staff_crime (d : Disclosure) (c : FactStatus) :
     .established ↔ FactStatus.established.and (exposure d) = .established ∧ c = .established
   cases exposure d <;> cases c <;> decide
 
+theorem investment_staff_discipline_facts (d : Disclosure) (c : FactStatus) :
+    let act := (d.secret.and d.learnedOnDuty).and (d.leaked.or (d.provided.and d.unlawful))
+    (staffLiability.expected (some .staff) d c).1 =
+      if act = .negated ∧ c = .established then .undetermined else act := by
+  by_cases h : exposure d = .negated ∧ c = .established
+  · simp only [staffLiability, ite_eq_left h]
+    exact (ite_eq_left h).symm
+  · simp only [staffLiability, ite_eq_right h]
+    exact (ite_eq_right h).symm
+
+theorem investment_staff_criminal_facts (d : Disclosure) (c : FactStatus) :
+    let act := (d.secret.and d.learnedOnDuty).and (d.leaked.or (d.provided.and d.unlawful))
+    (staffLiability.expected (some .staff) d c).2 =
+      if act = .negated ∧ c = .established then .undetermined else act.and c := by
+  by_cases h : exposure d = .negated ∧ c = .established
+  · simp only [staffLiability, ite_eq_left h]
+    exact (ite_eq_left h).symm
+  · simp only [staffLiability, ite_eq_right h]
+    exact (ite_eq_right h).symm
+
 theorem investment_staff_conflict (d : Disclosure) (h : exposure d = .negated) :
     staffLiability.expected (some .staff) d .established = (.undetermined, .undetermined) := by
   simp [staffLiability, h]
@@ -330,6 +369,19 @@ theorem investment_secret_owner_pending (p u : FactStatus) :
       (.undetermined, .undetermined) ∧
     staffLiability.expected (some .staff) d .undetermined = (.established, .undetermined) := by
   cases p <;> cases u <;> decide
+
+/-- 非法提供已查明时，权属待核不妨碍对已知工作人员分别核查处分和刑责。 -/
+theorem investment_supply_owner_pending (c : FactStatus) :
+    let d : Disclosure := ⟨.established, .established, .negated, .established, .established⟩
+    confidentiality.expected (some .staff) (fun _ => .undetermined) d =
+      (.undetermined, .undetermined) ∧
+    staffLiability.expected (some .staff) d c = (.established, c) := by
+  cases c <;> decide
+
+-- 若处分只看泄露，未泄露但非法提供且不构罪时会漏掉处分。
+example : staffLiability.expected (some .staff)
+    ⟨.established, .established, .negated, .established, .established⟩ .negated =
+    (.established, .negated) := rfl
 
 theorem investment_agency_no_attribution (d : Disclosure) (c : FactStatus) :
     staffLiability.expected (some .agency) d c = (.undetermined, .undetermined) ∧
