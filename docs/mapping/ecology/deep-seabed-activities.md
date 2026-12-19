@@ -6,11 +6,11 @@
 
 | 条款 | 核验问题与边界 | 定理 |
 | --- | --- | --- |
-| 7 | 中国公民、法人或其他组织向国际海底管理局申请前，须向国务院海洋主管部门申请并提交五项材料。迟申请或计划缺应急预案均不满足。第五项依主管部门规定核实。 | `application_iff`, `missing_emergency_plan`, `late_application` |
+| 7 | 中国公民、法人或其他组织向国际海底管理局申请前，须向国务院海洋主管部门申请并提交五项材料。迟申请、缺工作计划、缺海洋环境影响资料或缺应急预案均不满足。第五项依主管部门规定核实。 | `seabed_plan_status`, `seabed_application_plan_status`, `application_iff`, `missing_emergency_plan`, `late_application` |
 | 9(1)–(3) | 专属权限于合同区域内的特定资源。履约、人身安全、海洋环境保护逐项核查。作业区域内的文物、铺设物受保护，即使文物不属合同资源。其他对象另核。 | `exclusive_iff`, `performance_iff`, `relic_without_exclusivity`, `protection_iff` |
-| 11 | 规定事故已发生或可能发生即触发。立即启动预案、立即警报、立即向主管部门报告和采取一切实际可行与合理的防损措施缺一不可。主管部门收到报告后及时通报也不能替代承包者发出警报。 | `emergency_iff`, `missing_alarm`, `notice_iff` |
+| 11 | 规定事故已发生或可能发生即触发，与是否已采取措施无关。立即启动预案、立即警报、立即向主管部门报告和采取一切实际可行与合理的防损措施缺一不可。主管部门收到报告后及时通报也不能替代承包者发出警报。 | `seabed_trigger_status`, `emergency_iff`, `missing_alarm`, `notice_iff` |
 | 13 | 依合同和主管部门规定核查海况调查、基线、影响评估、制定并执行监测方案、影响监测、设备运行和原始记录保存。其余均满足时，记录保存不明则整体未决。 | `monitoring_iff` |
-| 18 | 调查主体与取得相关成果的承包者适用同一汇交规则。若规定要求副本和样本，目录不能替代，须分别核对海洋主管部门和其他相关部门的收件要求。接收部门还须登记、保管资料和样本并按规定提供利用。 | `two_forms_iff`, `uncertain_schedule`, `custody_iff` |
+| 18 | 调查主体与取得相关成果的承包者适用同一汇交规则。对已核定的非空组合，副本、样本、目录中每种应交载体都须送达海洋主管部门和其他相关部门。任一载体是否应交尚未核清时，整体待核。接收部门还须登记、保管资料和样本并按规定提供利用。 | `seabed_survey_deposit_iff`, `seabed_contract_deposit_iff`, `seabed_schedule_pending`, `two_forms_iff`, `uncertain_schedule`, `custody_iff` |
 | 20 | 定期向国务院海洋主管部门报告活动、环境监测、年度投资及其要求的其他事项。完成监测仍可能漏报，年度投资这一内容不决定报告周期。 | `report_iff`, `monitoring_without_report` |
 | 21 | 国务院海洋主管部门可查承包者用于勘探开发的船舶、设施、设备、航海日志、记录、数据等。用途须核实。未列名且无从确认是否纳入时留待核实。 | `inspect_iff`, `unlisted_pending` |
 | 22 | 承包者应协助、配合该部门的监督检查。有权查航海日志，仍不足以证明实际发生了检查。检查事实不明时履行判断未决。 | `cooperation_iff`, `power_without_inspection` |

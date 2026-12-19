@@ -106,6 +106,32 @@ theorem application_iff (k : Applicant) (c : Applicant → FactStatus) (d : Fact
   have allItems (i : Material) : i ∈ materials.expected := by cases i <;> decide
   simp [allItems, FactStatus.ofBool]
 
+/-- 第四项任一内容缺失即否定，未发现缺失但尚有未核内容时待核。 -/
+theorem seabed_plan_status (plan impacts emergencyPlan : FactStatus) :
+    workPlan.expected plan impacts emergencyPlan =
+      if plan = .negated ∨ impacts = .negated ∨ emergencyPlan = .negated then .negated
+      else if plan = .established ∧ impacts = .established ∧ emergencyPlan = .established
+        then .established else .undetermined := by
+  cases plan <;> cases impacts <;> cases emergencyPlan <;> decide
+
+/-- 第四项取工作计划的核定结果，其他四项及申请顺序各按其自身证据判断。 -/
+theorem seabed_application_plan_status (k : Applicant) (c : Applicant → FactStatus)
+    (prior p i e : FactStatus) (m : Material → FactStatus) :
+    application.expected k c prior
+      (fun item => if item = .plan then workPlan.expected p i e else m item) =
+      if c k = .established then
+        FactStatus.all [prior, m .profile, m .area, m .capacity, workPlan.expected p i e,
+          m .supplementary]
+      else .undetermined := by
+  have h : applicants.expected.contains k = true := by cases k <;> decide
+  simp only [application, h, FactStatus.ofBool, FactStatus.and_established]
+  rfl
+
+-- 若漏查环境影响资料，只有该资料缺失时就会误判为通过。
+example : application.expected .citizen (fun _ => .established) .established
+    (fun item => if item = .plan then workPlan.expected .established .negated .established
+      else .established) = .negated := by decide
+
 theorem missing_emergency_plan (k : Applicant) (p i : FactStatus) :
     application.expected k (fun _ => .established) .established
       (fun item => if item = .plan then workPlan.expected p i .negated else .established) =
@@ -247,6 +273,18 @@ theorem protection_iff (c w a extra : FactStatus) (f : ProtectedObject → FactS
    fun oceanAuthority received timelyNotice =>
      withinScope (oceanAuthority.and received) timelyNotice⟩
 
+/-- 首分量独立于启动与各项措施。两种事故事实均被否定时才在适用范围内否定触发。 -/
+theorem seabed_trigger_status (c actual risk start : FactStatus) (e : ResponseAction → FactStatus) :
+    (emergency.expected c actual risk start e).1 =
+      if c ≠ .established then .undetermined
+      else if actual = .established ∨ risk = .established then .established
+      else if actual = .negated ∧ risk = .negated then .negated else .undetermined := by
+  cases c <;> cases actual <;> cases risk <;> rfl
+
+-- 只按未来风险触发会把首分量改为否定，即使第二分量仍为肯定。
+example : emergency.expected .established .established .negated .established
+    (fun _ => .established) = (.established, .established) := by decide
+
 theorem emergency_iff (c actual risk start : FactStatus) (e : ResponseAction → FactStatus) :
     (emergency.expected c actual risk start e).2 = .established ↔
       c = .established ∧ (actual = .established ∨ risk = .established) ∧
@@ -368,6 +406,77 @@ example : monitoring.expected .established
      externalFacts := ["是否收到资料或样本，向社会提供利用是否符合适用规定。"] },
    fun responsible received registration safekeeping regulatedAccess =>
      withinScope (responsible.and received) (.all [registration, safekeeping, regulatedAccess])⟩
+
+@[legal_auxiliary "三值合取中任一项否定即否定"]
+private theorem and_negative (a b : FactStatus) :
+    a.and b = .negated ↔ a = .negated ∨ b = .negated := by
+  cases a <;> cases b <;> decide
+
+@[legal_auxiliary "逐项合取的否定条件"]
+private theorem all_negative (xs : List FactStatus) :
+    FactStatus.all xs = .negated ↔ FactStatus.negated ∈ xs := by
+  induction xs with
+  | nil => simp [FactStatus.all]
+  | cons x xs ih => rw [FactStatus.all, and_negative, ih, List.mem_cons, eq_comm (a := x)]
+
+@[legal_auxiliary "仅在适用范围确证时给出否定结果"]
+private theorem scope_negative (c r : FactStatus) :
+    withinScope c r = .negated ↔ c = .established ∧ r = .negated := by
+  cases c <;> simp [withinScope]
+
+/-- 调查者的方案须已核清且非空。逐项查两类部门，任一应交端确证漏交即否定。 -/
+theorem seabed_survey_deposit_iff (s : FactStatus) (r : DepositForm → FactStatus)
+    (d : DepositForm → Delivery) :
+    let applicable := s = .established ∧ (∀ i, r i ≠ .undetermined) ∧ ∃ i, r i = .established
+    (deposit.expected s r d = .established ↔ applicable ∧
+      ∀ i, r i = .established →
+        (d i).oceanAuthority = .established ∧ (d i).otherDepartments = .established) ∧
+    (deposit.expected s r d = .negated ↔ applicable ∧
+      ∃ i, r i = .established ∧
+        ((d i).oceanAuthority = .negated ∨ (d i).otherDepartments = .negated)) := by
+  have mem (i : DepositForm) : i ∈ forms.expected := by cases i <;> decide
+  have ofBool (b : Bool) : FactStatus.ofBool b = .established ↔ b = true := by
+    cases b <;> decide
+  simp [deposit, scope_iff, scope_negative, FactStatus.and_eq_established_iff, ofBool,
+    FactStatus.all_eq_established_iff, all_negative, List.mem_map,
+    and_negative, List.mem_filter, List.filter_eq_nil_iff, Classical.not_forall, mem, and_assoc]
+
+/-- 承包者还须确证取得成果，随后对任意方案逐项核对两类部门。 -/
+theorem seabed_contract_deposit_iff (c o : FactStatus) (r : DepositForm → FactStatus)
+    (d : DepositForm → Delivery) :
+    let applicable := c = .established ∧ o = .established ∧
+      (∀ i, r i ≠ .undetermined) ∧ ∃ i, r i = .established
+    (contractDeposit.expected c o r d = .established ↔ applicable ∧
+      ∀ i, r i = .established →
+        (d i).oceanAuthority = .established ∧ (d i).otherDepartments = .established) ∧
+    (contractDeposit.expected c o r d = .negated ↔ applicable ∧
+      ∃ i, r i = .established ∧
+        ((d i).oceanAuthority = .negated ∨ (d i).otherDepartments = .negated)) := by
+  simpa only [contractDeposit, FactStatus.and_eq_established_iff, and_assoc] using
+    seabed_survey_deposit_iff (c.and o) r d
+
+/-- 任一载体要求未明时，即使其他载体已选且有漏交，两类主体的结果也都待核。 -/
+theorem seabed_schedule_pending (s c o : FactStatus) (r : DepositForm → FactStatus)
+    (d : DepositForm → Delivery) (h : ∃ i, r i = .undetermined) :
+    deposit.expected s r d = .undetermined ∧ contractDeposit.expected c o r d = .undetermined := by
+  obtain ⟨i, hi⟩ := h
+  have pending (a : FactStatus) : deposit.expected a r d = .undetermined := by
+    have unknown : forms.expected.all (fun j => r j != .undetermined) = false := by
+      apply Bool.eq_false_iff.mpr
+      intro known
+      have mem : i ∈ forms.expected := by cases i <;> decide
+      have := List.all_eq_true.mp known i mem
+      simp [hi] at this
+    simp only [deposit, unknown, Bool.false_and]
+    cases a <;> rfl
+  exact ⟨pending s, pending (c.and o)⟩
+
+-- 仅要求目录且只送海洋主管部门。漏查其他相关部门会使两条路径都误判为通过。
+example :
+    let r : DepositForm → FactStatus := fun | .catalogue => .established | _ => .negated
+    let d : DepositForm → Delivery := fun _ => ⟨.established, .negated⟩
+    deposit.expected .established r d = .negated ∧
+      contractDeposit.expected .established .established r d = .negated := by decide
 
 /-- 已核定要求副本和样本时，交目录不能替代任一载体或收件部门。 -/
 theorem two_forms_iff (c o : FactStatus) (d : DepositForm → Delivery) :
