@@ -1,0 +1,200 @@
+[
+  {
+    "law_id": "cn_05_049",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.taxablePollutant_iff"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.taxablePollutant_unlisted_negated"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "3",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.taxablePollutant_undetermined_propagates"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "6",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.rateDetermination_decided_iff"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "6",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.rateDetermination_filingGap_iff"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "6",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.rateDetermination_undetermined_propagates"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.pollutionEquivalent_formula"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.pollutionEquivalent_invalid"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.pollutionEquivalent_zero"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.pollutionEquivalent_monotone"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.pollutionEquivalent_eq_one_iff"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.rankedItemLimit_firstClass"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.rankedItemLimit_other"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.rankedItemLimit_undetermined"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.rankedItemLimit_values"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.rankedItemLimit_rank_four"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.increaseItemsProcedure_decided_iff"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.increaseItemsProcedure_filingGap_iff"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.reducedRateAmount_reduced_iff"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.reducedRateAmount_below_half_none"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.reducedRateAmount_half_boundary"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.reducedRateAmount_boundary"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.reducedRateAmount_invalid"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.reducedRateAmount_not_above_taxBefore"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.reducedRateAmount_noncompliant_full"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.reducedRateAmount_undetermined_in_band_none"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.reducedRateAmount_undetermined_above_band_full"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.reducedRateAmount_same_average_examples"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.filingDeadline_days_always"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.filingDeadline_quarterly_anchor"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.filingDeadline_perOccurrence_anchor"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.filingDeadline_cannot_fixed_alone_not_perOccurrence"
+  },
+  {
+    "law_id": "cn_05_049",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxBaseAndFiling.filingDeadline_undetermined_route"
+  }
+]
