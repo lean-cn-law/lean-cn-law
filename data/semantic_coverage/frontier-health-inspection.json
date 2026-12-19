@@ -93,6 +93,30 @@
     "law_id": "cn_04_009",
     "article": "20",
     "module": "CnLaw.Semantics.Administrative.FrontierHealthQuarantine.Inspection",
+    "theorem": "CnLaw.Semantics.FrontierHealthQuarantine.Inspection.cargo_control_ground_eq"
+  },
+  {
+    "law_id": "cn_04_009",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.FrontierHealthQuarantine.Inspection",
+    "theorem": "CnLaw.Semantics.FrontierHealthQuarantine.Inspection.cargo_separate_storage_eq"
+  },
+  {
+    "law_id": "cn_04_009",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.FrontierHealthQuarantine.Inspection",
+    "theorem": "CnLaw.Semantics.FrontierHealthQuarantine.Inspection.cargo_movement_restriction_eq"
+  },
+  {
+    "law_id": "cn_04_009",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.FrontierHealthQuarantine.Inspection",
+    "theorem": "CnLaw.Semantics.FrontierHealthQuarantine.Inspection.cargo_storage_ground_pending"
+  },
+  {
+    "law_id": "cn_04_009",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.FrontierHealthQuarantine.Inspection",
     "theorem": "CnLaw.Semantics.FrontierHealthQuarantine.Inspection.cargo_movement_bar"
   },
   {

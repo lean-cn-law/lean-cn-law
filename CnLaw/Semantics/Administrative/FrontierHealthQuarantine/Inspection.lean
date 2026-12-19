@@ -306,6 +306,25 @@ theorem transit_water_supervision (d : FactStatus) :
      let separate := due.and completed.not
      (due, separate, separate.and permission.not)⟩
 
+theorem cargo_control_ground_eq (g : Ground → FactStatus) (c p : FactStatus) :
+    (cargoControl.expected g c p).1 = treatment.expected g := rfl
+
+theorem cargo_separate_storage_eq (g : Ground → FactStatus) (c p : FactStatus) :
+    (cargoControl.expected g c p).2.1 = (treatment.expected g).and c.not := rfl
+
+theorem cargo_movement_restriction_eq (g : Ground → FactStatus) (c p : FactStatus) :
+    (cargoControl.expected g c p).2.2 = ((treatment.expected g).and c.not).and p.not := rfl
+
+theorem cargo_storage_ground_pending (g : Ground → FactStatus)
+    (h : treatment.expected g = .undetermined) (p : FactStatus) :
+    (cargoControl.expected g .negated p).2.1 = .undetermined := by
+  rw [cargo_separate_storage_eq, h]
+  rfl
+
+-- 若第二项只取 completed.not，此处会误得（否、是、否），违反 cargo_separate_storage_eq。
+example : cargoControl.expected (fun _ => .negated) .negated .negated =
+    (.negated, .negated, .negated) := by decide
+
 theorem cargo_movement_bar (g : Ground → FactStatus) (c p : FactStatus) :
     (cargoControl.expected g c p).2.2 = .established ↔
       (treatment.expected g = .established ∧ c = .negated) ∧ p = .negated := by
