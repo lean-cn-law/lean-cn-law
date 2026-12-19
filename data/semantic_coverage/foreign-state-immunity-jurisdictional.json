@@ -1,0 +1,146 @@
+[
+  {
+    "law_id": "cn_02_052",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.generalImmunity_no_exception"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "3",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.generalImmunity_boundary"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.expressAcceptance_established_iff"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "4",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.expressAcceptance_boundary"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "5",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.impliedAcceptance_item2_saved"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "5",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.impliedAcceptance_item2_no_save"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "5",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.impliedAcceptance_established_iff"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "6",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.notAcceptance_established_iff"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "6",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.notAcceptance_all_negated"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.commercialActivity_sovereign_not_exception"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.commercialActivity_in_china_no_save"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.commercialActivity_direct_effect"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "7",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.commercialActivity_undetermined_nonSovereign"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.employmentContract_no_exclusion"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.employmentContract_any_exclusion"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "8",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.employmentContract_outside_china"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "9",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.tortCompensationException_status"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "10",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.propertyMatters_established_iff"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "10",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.propertyMatters_boundary"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "11",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.ipRights_established_iff"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.arbitrationReview_established_iff"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.arbitrationReview_treaty_consent"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.arbitrationReview_no_review_matter"
+  },
+  {
+    "law_id": "cn_02_052",
+    "article": "12",
+    "module": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity",
+    "theorem": "CnLaw.Semantics.Constitutional.ForeignStateImmunity.JurisdictionalImmunity.arbitrationReview_undetermined_review"
+  }
+]
