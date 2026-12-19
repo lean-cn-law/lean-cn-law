@@ -1,0 +1,26 @@
+## Budget oversight duties and the grounds for liability
+
+Module `CnLaw.Semantics.Economic.Budget.Oversight`, namespace `CnLaw.Semantics.Budget.Oversight`.
+
+[Budget Law of the People's Republic of China](https://sjt.ln.gov.cn/sjt/sjzc/flfg/2026092410042787974/index.shtml) (`cn_05_019`), economic law item 19 in the [NPC list of laws in force](https://www.npc.gov.cn/c2/c30834/202603/P020260316580245162685.pdf#page=18). The second amendment was adopted, promulgated under [Presidential Order No. 22](https://www.sdcourt.gov.cn/jningweisfy/385991/385992/7106187/index.html) and took effect on 2018-12-29. A search on 2026-12-19 found no further amendment adopted after 2026-08-28.
+
+All quoted passages were checked against the text published by the Liaoning Provincial Audit Department and match the fixed mirror `lexifina/china-law@8cfb75cf/法律/预算法`. In the unquoted Article 92 item 3, the official reproduction ends with a full-width semicolon and the mirror uses a half-width one.
+
+| Provision | Test and boundary | Theorems |
+| --- | --- | --- |
+| 89(1) | For government audit departments at county level or above, auditing execution alone leaves coverage incomplete if final accounts were skipped. If that audit is unverified, coverage remains open. Both audits must be due. | `budget_audit_both` |
+| 90 | Check inspection of subordinate units and timely reporting of departmental execution to the finance department at the same level separately. Even with both complete, a violation left uncorrected gives a separate omission. Timeliness is assessed externally. | `budget_department_duties` |
+| 91(2) | After a state organ accepts a report or accusation, lawful handling without confidentiality leaves only a confidentiality omission. Proof of the alleged breach is unnecessary. A wrong or unverified actor leaves all respective outputs open under Articles 90 and 91. | `budget_complaint_omissions`, `budget_oversight_wrong_actor` |
+| 92–95 | Check the actor and the two selected grounds separately for each article. Either ground supports an order to correct. Personal responsibility also requires a directly responsible supervisor or other directly responsible person. Two negative grounds rule out only these bases. | `budget_responsibility_cases`, `budget_ground_composition` |
+| 92(1.2, 1.6) | Governments at all levels and relevant departments. An unlawful adjustment or opening a special fiscal account in breach of this Law suffices. Opening alone cannot establish administrative responsibility. | `budget_adjustment_account` |
+| 93(1.4, 1.5) | Governments, relevant departments and units. Unlawful changes in the use of budget spending or unauthorized changes to the use of earmarked transfers from a higher government qualify. Demotion, removal and dismissal are listed once personal responsibility is established. | `budget_diversion_grounds` |
+| 94 | Governments, departments and units at all levels. Borrowing or guaranteeing another party’s debt must violate this Law. Once personal responsibility is established, the list covers removal and dismissal. Demotion appears only in Article 93 of the two. | `budget_debt_guarantee`, `budget_demotion_difference` |
+| 95(1.1, 1.2) | Relevant government departments, units and their staff. An unlawful change to the method of remitting budget revenue or obtaining budget funds by deception qualifies. Proven fraud supports correction even while personal responsibility is open. Confiscation separately requires unlawful gains. | `budget_remittance_fraud`, `budget_gains_independent` |
+| 96(1) | Check each measure for conduct listed in Articles 92–95. If another law governs only confiscation, an established confiscation basis follows that law while correction retains its own basis. An unlisted article or unresolved basis leaves both routes open. | `budget_referral_routes`, `budget_referral_by_measure` |
+| 96(2) | Criminal accountability requires both a breach of this Law and a crime. A proven breach with criminality unresolved leaves the result open. The list in paragraph 1 does not constrain this test. | `budget_crime_conditions` |
+
+### Reading the results
+
+- Articles 89–91 cover the duties in the table only. The first two Article 90 outputs measure performance. Its last output and both Article 91 outputs identify omissions. Denying the triggering event while claiming performance in response to it leaves that omission unresolved. Unverified facts remain open unless other evidence determines the result.
+- For Articles 92–95, the first ground is assessed externally. The second separates conduct from its qualifying fact. A wrong or unverified actor, or denying conduct while affirming its specific qualification, leaves liability unresolved. The statutory alternatives can be checked separately. Pending personal responsibility leaves the proposed sanction open. Recovery of funds and a warning or notice of criticism to the unit under Article 95 require separate review.
+- Article 96 takes the basis and the other law’s provision for the same measure and conduct. A negated basis takes neither route. An established basis with an unverified special rule leaves both routes open. The routes describe only the effect of this paragraph. Criminality is assessed externally. Different sanction lists alone do not establish a legislative defect.
