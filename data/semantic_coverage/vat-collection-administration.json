@@ -1,0 +1,236 @@
+[
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.taxableOccurrence_established_if_either"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.taxableOccurrence_negated_only_both"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.taxableOccurrence_undetermined_if_any"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.deemedOccurrence_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.deemedOccurrence_negated_stays"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.deemedOccurrence_undetermined_stays"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.importOccurrence_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.importOccurrence_negated_stays"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.withholdingOccurrence_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.withholdingOccurrence_undetermined_stays"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.fixedPlaceDuty_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.fixedPlaceDuty_negated_stays"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.branchConsolidation_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.branchConsolidation_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.branchConsolidation_undetermined_stays"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.noFixedPlaceDuty_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.supplementaryLevy_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.supplementaryLevy_negated_stays"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.naturalPersonPlaceDuty_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.importPlaceDuty_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.periodDetermination_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.perOccasionPermission_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.monthlyQuarterlyFiling_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.shortPeriodFiling_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.withholdingFilingPeriod_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.importFilingPeriod_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.shortPeriodPrepayment_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.prepaymentException_always_undetermined"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.taxAuthorityCollection_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.importCustomsCollection_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.importCustomsCollection_negated_stays"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.customsInfoDuty_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.personalGoodsMeasure_always_undetermined"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.exportRefundDuty_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.exportRefundDuty_negated_blocks"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.exportRefundMeasure_always_undetermined"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.invoiceDuty_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.electronicInvoicePromotion_established_iff"
+  },
+  {
+    "law_id": "cn_05_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration",
+    "theorem": "CnLaw.Semantics.Economic.ValueAddedTax.CollectionAdministration.electronicInvoicePromotion_negated_stays"
+  }
+]
