@@ -60,6 +60,19 @@ class TestMergeAudit(unittest.TestCase):
         node["files"]["nodes"][0]["path"] += ".bak"
         self.assertEqual(audit.classify(node)["status"], "OUT_OF_SCOPE")
 
+    def test_high_impact_guidance_matches_audit(self):
+        docs = Path(__file__).resolve().parents[2] / ".agents/skills/lean-cn-law-pr-review"
+        guide = (docs / "SKILL.md").read_text(encoding="utf-8")
+        checklist = (docs / "high-impact.md").read_text(encoding="utf-8")
+        rows = [line for line in guide.splitlines() if line.startswith("| **高影响基建** |")]
+        self.assertEqual(len(rows), 1)
+        for path in sorted(audit.rsi.HIGH_IMPACT_INFRA_EXACT):
+            with self.subTest(path=path):
+                self.assertIn(f"`{path}`", rows[0])
+                self.assertIn(f"`{path}`", checklist)
+        self.assertIn("`- **高影响基建**`", checklist)
+        self.assertNotIn("按上表 `High-Impact`", guide)
+
     def test_incomplete_nodes(self):
         for key in ("state", "url"):
             item = review()

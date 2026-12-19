@@ -18,6 +18,13 @@ def split_jobs(text):
     return header, dict(zip(names, parts[2::2]))
 
 
+def workflow_permissions(header):
+    """Blank lines and comments do not terminate a workflow permission block."""
+    compact = "\n".join(line for line in header.splitlines()
+                        if line.strip() and not line.lstrip().startswith("#"))
+    return re.findall(r"^permissions:.*(?:\n[ \t].*)*", compact, re.M)
+
+
 class ForkIsolationTests(unittest.TestCase):
     ci = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
     triage = (WORKFLOWS / "triage-and-label.yml").read_text(encoding="utf-8")
@@ -29,7 +36,7 @@ class ForkIsolationTests(unittest.TestCase):
         header, jobs = split_jobs(text)
         self.assertIn("\n  pull_request:\n", header)
         self.assertNotIn("pull_request_target", header)
-        self.assertEqual(re.findall(r"^permissions:.*(?:\n  .+)*", header, re.M),
+        self.assertEqual(workflow_permissions(header),
                          ["permissions:\n  contents: read"])
         self.assertEqual(set(jobs), {"verify", "verify-national", "report-sync-results"})
         for name in ("verify", "verify-national"):
@@ -62,6 +69,10 @@ class ForkIsolationTests(unittest.TestCase):
         header, jobs = split_jobs(text)
         self.assertNotIn("pull_request_target", header)
         self.assertEqual(set(jobs), {"triage", "nudge-stale-drafts", "archive-done"})
+        # The triage job inherits this block in both workflow layouts.
+        self.assertEqual(workflow_permissions(header), [
+            "permissions:\n  contents: read\n  issues: write\n  pull-requests: write"
+        ])
         for name in ("nudge-stale-drafts", "archive-done"):
             self.assertIn("\n    if: github.event_name == 'schedule' && "
                           "github.repository == 'lean-cn-law/lean-cn-law'\n", jobs[name])
@@ -78,7 +89,7 @@ class ForkIsolationTests(unittest.TestCase):
         self.assertEqual(set(jobs), {"govern"})
         self.assertIn("\n  pull_request_target:\n", header)
         self.assertNotRegex(header, r"(?m)^  (pull_request|workflow_run):")
-        self.assertEqual(re.findall(r"^permissions:.*(?:\n  .+)*", header, re.M), [
+        self.assertEqual(workflow_permissions(header), [
             "permissions:\n  contents: read\n  issues: write\n  pull-requests: write\n  statuses: write"
         ])
         job = jobs["govern"]
@@ -109,12 +120,15 @@ class ForkIsolationTests(unittest.TestCase):
 
         cases = [
             (self.ci, self.check_ci, "contents: read", "contents: write"),
+            (self.ci, self.check_ci, "contents: read", "contents: read\n\n  actions: write"),
             (self.ci, self.check_ci, "pull_request:", "pull_request_target:"),
             (self.ci, self.check_ci, "persist-credentials: false", "persist-credentials: true"),
             (self.ci, self.check_ci, "  verify-national:\n",
              "  verify-national:\n    permissions: write-all\n"),
             (self.ci, self.check_ci, "    steps:", "    env: {KEY: '${{ github.token }}'}\n    steps:"),
             (self.ci, self.check_ci, "always() && github.event_name", "always() || github.event_name"),
+            (self.triage, check_triage, "contents: read", "contents: write"),
+            (self.triage, check_triage, "pull-requests: write", "pull-requests: write\n\n  actions: write"),
             (self.triage, check_triage, "        run: |", "        run: |\n          gh pr checkout 1"),
             (self.triage, check_triage, "ref: main", "ref: ${{ github.event.workflow_run.head_sha }}"),
         ]
@@ -123,6 +137,7 @@ class ForkIsolationTests(unittest.TestCase):
                 (self.governance, check_governance, "ref: main", "ref: other"),
                 (self.governance, check_governance, "persist-credentials: false", "persist-credentials: true"),
                 (self.governance, check_governance, "contents: read", "contents: write"),
+                (self.governance, check_governance, "statuses: write", "statuses: write\n\n  actions: write"),
             ])
         for text, check, before, after in cases:
             with self.subTest(change=before):
