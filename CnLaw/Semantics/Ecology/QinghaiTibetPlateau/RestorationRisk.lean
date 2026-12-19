@@ -104,6 +104,25 @@ example : sourceBan.expected .undetermined .established (fun _ => .established)
      if localGov = .established then (legacy, building.or running)
      else (.undetermined, .undetermined)⟩
 
+/-- 主体适格时，修复对象只看历史遗留属性。 -/
+theorem plateau_mine_restoration (legacy building running : FactStatus) :
+    (mineOversight.expected .established legacy building running).1 = legacy := by rfl
+
+/-- 在建和运行任一成立即纳入监管，两者都否定才排除。 -/
+theorem plateau_mine_supervision (legacy building running : FactStatus) :
+    (mineOversight.expected .established legacy building running).2 =
+      building.or running := by rfl
+
+theorem plateau_mine_subject_pending (g legacy building running : FactStatus)
+    (h : g ≠ .established) :
+    mineOversight.expected g legacy building running =
+      (.undetermined, .undetermined) := by
+  cases g <;> first | rfl | exact absurd rfl h
+
+-- 非历史遗留矿山在建但尚未运行。若监管只看运行，第二项就会误判为否定。
+example : mineOversight.expected .established .negated .established .negated =
+    (.negated, .established) := rfl
+
 /-- 确认运行中就应纳入监管，不能据此推断历史遗留属性。 -/
 theorem plateau_operating_supervision (legacy building : FactStatus) :
     mineOversight.expected .established legacy building .established =
@@ -215,6 +234,10 @@ example : hazardReview.expected .established (fun _ => .established)
      let duty := area.and works
      (duty, duty.and (assessed.and timely).not)⟩
 
+/-- 评估与及时措施的履行情况不改变义务是否触发。 -/
+theorem plateau_geology_trigger (area works assessed timely : FactStatus) :
+    (geology.expected area works assessed timely).1 = area.and works := by rfl
+
 theorem plateau_geology_deficit (a w e t : FactStatus) :
     (geology.expected a w e t).2 = .established ↔
       (a = .established ∧ w = .established) ∧ (e = .negated ∨ t = .negated) := by
@@ -256,6 +279,11 @@ theorem plateau_geology_pending (e t : FactStatus) :
      (duty, if duty.and builder = .established then
        plan.and ((done .baseline).and ((done .construction).and (done .operation)))
      else .undetermined)⟩
+
+/-- 先按重大工程和影响可能性判断触发，主体、方案和监测记录只用于回查履行。 -/
+theorem plateau_monitoring_trigger (major possible builder plan : FactStatus)
+    (done : Stage → FactStatus) :
+    (lifeCycle.expected major possible builder plan done).1 = major.and possible := by rfl
 
 theorem plateau_monitoring_chain (m p b s : FactStatus) (d : Stage → FactStatus) :
     (lifeCycle.expected m p b s d).2 = .established ↔
@@ -299,6 +327,12 @@ theorem plateau_baseline_missing (s c o : FactStatus) :
      let applies := major.and (touches site)
      (applies.and (impossible site).not, applies.and (impossible site))⟩
 
+/-- 避让要求只取决于工程是否重大、是否涉及该处及该处是否无法避让。 -/
+theorem plateau_avoidance_requirement (major : FactStatus)
+    (touches impossible : Site → FactStatus) (site : Site) :
+    (avoidance.expected major touches impossible site).1 =
+      (major.and (touches site)).and (impossible site).not := by rfl
+
 theorem plateau_mitigation_iff (m : FactStatus) (t i : Site → FactStatus) (x : Site) :
     (avoidance.expected m t i x).2 = .established ↔
       (m = .established ∧ t x = .established) ∧ i x = .established := by
@@ -324,6 +358,16 @@ theorem plateau_route_unknown (x : Site) :
    fun competent approvalTask borderTask managed controlled =>
      if competent = .established then (approvalTask.and managed.not, borderTask.and controlled.not)
      else (.undetermined, .undetermined)⟩
+
+theorem plateau_approval_deficit (g approval border managed controlled : FactStatus) :
+    (invasionControl.expected g approval border managed controlled).1 =
+      (if g = .established then approval.and managed.not else .undetermined) := by
+  cases g <;> rfl
+
+theorem plateau_border_deficit (g approval border managed controlled : FactStatus) :
+    (invasionControl.expected g approval border managed controlled).2 =
+      (if g = .established then border.and controlled.not else .undetermined) := by
+  cases g <;> rfl
 
 /-- 即使已实行审批管理，也不能抵销分工内未强化口岸防控的缺项。 -/
 theorem plateau_border_assignment (g a b : FactStatus) :
