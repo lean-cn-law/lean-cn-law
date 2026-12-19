@@ -1,0 +1,170 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "277",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.governmentOutletManagement_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "277",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.subjectOutletManagement_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "278",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.jointOutletMonitoring_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "279",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.art279P1_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "279",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.art279P2_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "280",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.thermalWastewater_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "281",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.pathogenSewage_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "282",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.art282P1_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "282",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.art282P2_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "282",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.art282P3_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "283",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.blackOdorousWater_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "284",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.groundwaterSurvey_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "285",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.keyZoneManagement_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "286",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.groundwaterConstructionBan_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "287",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.art287P1_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "287",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.art287P2_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "287",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.art287P3_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "288",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.art288_readingA_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "288",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.art288_readingB_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "288",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.art288_consensus_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "288",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.art288_consensus_undetermined_on_conflict"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "289",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.undergroundWell_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "290",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.artificialRecharge_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "291",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.emergencyPreparation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "292",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.accidentResponseReporting_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "293",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.drinkingWaterPlan_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "293",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.drinkingWaterIncident_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "295",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterPollutionSupp.waterPollutionFunding_iff"
+  }
+]
