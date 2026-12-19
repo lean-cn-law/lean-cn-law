@@ -482,10 +482,10 @@ def run_preflight(
         results.append(CheckResult("semantics_conformance", "SKIP", "No committed CnLaw/Semantics/*.lean changes"))
 
     # 6. Human readability & optional PR draft cold-reader linter
-    rc_hr, _ = _run_subprocess([py, "-m", "unittest", "scripts/tests/test_human_readability.py"], root)
+    rc_hr, _ = _run_subprocess([py, "-m", "unittest", "scripts.tests.test_human_readability"], root)
     if pr_body_file is not None:
         rc_draft, _ = _run_subprocess(
-            [py, "scripts/tests/test_human_readability.py", "--check-draft", str(pr_body_file)],
+            [py, "-m", "scripts.tests.test_human_readability", "--check-draft", str(pr_body_file)],
             root,
         )
         rc_hr = rc_hr or rc_draft

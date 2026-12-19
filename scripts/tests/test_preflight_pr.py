@@ -268,7 +268,7 @@ class PreflightOrchestrationTests(unittest.TestCase):
             self.assertTrue(any("theorem_map_build.py --check-topic --base" in c for c in joined_cmds))
             self.assertTrue(any("check_semantics_conformance.py --base" in c for c in joined_cmds))
             self.assertTrue(any("build_norm_verify.py --required-base" in c for c in joined_cmds))
-            self.assertTrue(any("test_human_readability.py" in c for c in joined_cmds))
+            self.assertTrue(any("scripts.tests.test_human_readability" in c for c in joined_cmds))
             self.assertTrue(any("semantic_mutation_check.py --file CnLaw/Semantics/Social/Demo/Rule.lean" in c for c in joined_cmds))
 
 
