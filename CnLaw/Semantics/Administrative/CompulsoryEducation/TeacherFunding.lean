@@ -105,6 +105,14 @@ theorem teacher_mean_exact (t n c m : Nat) :
     wageFloor.expected (some (t,n+1)) (some (c,m+1)) = .established ↔
       c * (n+1) ≤ t * (m+1) := by simp [wageFloor]
 
+theorem teacher_mean_negated_iff (t n c m : Nat) :
+    wageFloor.expected (some (t,n+1)) (some (c,m+1)) = .negated ↔
+      t * (m+1) < c * (n+1) := by simp [wageFloor]
+
+-- 均值相差半分，交叉乘积 12 < 15。误判为未定会违反否定充要式。
+example : wageFloor.expected (some (6,3)) (some (5,2)) = .negated := by
+  exact (teacher_mean_negated_iff 6 2 5 1).2 (by decide)
+
 theorem teacher_mean_missing (x : Option (Nat × Nat)) (v : Nat) :
     wageFloor.expected none x = .undetermined ∧ wageFloor.expected x none = .undetermined ∧
     wageFloor.expected (some (v,0)) x = .undetermined ∧
@@ -151,6 +159,30 @@ example : wageFloor.expected (some (4,2)) (some (7,3)) = .negated := by decide
    fun teacher special work =>
      (scopedCheck teacher special,
       scopedCheck teacher ((areas.expected.map work).foldr FactStatus.or .negated))⟩
+
+/-- 教师身份确证后，岗位津贴只取决于特教身份。 -/
+theorem teacher_special_allowance_eq (t s : FactStatus) (w : Area → FactStatus) :
+    (allowances.expected t s w).1 =
+      if t = .established then s else .undetermined := by
+  rfl
+
+/-- 地区津贴独立于岗位。两类地区均排除才否定，无一确证且仍有待核项时未定。 -/
+theorem teacher_area_allowance_eq (t s : FactStatus) (w : Area → FactStatus) :
+    (allowances.expected t s w).2 =
+      if t = .established then
+        if w .ethnic = .established ∨ w .remotePoor = .established then .established
+        else if w .ethnic = .negated ∧ w .remotePoor = .negated then .negated
+        else .undetermined
+      else .undetermined := by
+  simp only [allowances, scopedCheck, areas, List.map, List.foldr]
+  cases t <;> cases w .ethnic <;> cases w .remotePoor <;> decide
+
+-- 只享有一项时互换输出，会同时违反两条分量等式。
+example : allowances.expected .established .established (fun _ => .negated) =
+    (.established, .negated) := by decide
+
+example : allowances.expected .established .negated (fun a =>
+    if a = .ethnic then .established else .negated) = (.negated, .established) := by decide
 
 theorem teacher_allowances_both (t s : FactStatus) (w : Area → FactStatus) :
     allowances.expected t s w = (.established, .established) ↔
@@ -257,6 +289,14 @@ theorem school_financing_open (a : OrgRef) (h : a ∈ funders.expected) (s : Fac
 theorem special_school_strict (s o : Nat) :
     specialRate.expected (some s) (some o) = .established ↔ o < s := by
   simp [specialRate]
+
+theorem special_school_rate_negated_iff (s o : Nat) :
+    specialRate.expected (some s) (some o) = .negated ↔ s ≤ o := by
+  simp [specialRate]
+
+-- 低两分仍明确不达标，改为未定会违反否定充要式。
+example : specialRate.expected (some 98) (some 100) = .negated := by
+  exact (special_school_rate_negated_iff 98 100).2 (by decide)
 
 theorem special_school_rate_fen (v : Nat) :
     specialRate.expected (some v) (some (v+1)) = .negated ∧

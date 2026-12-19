@@ -21,6 +21,12 @@
     "law_id": "cn_04_008",
     "article": "31",
     "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherFunding",
+    "theorem": "CnLaw.Semantics.CompulsoryEducation.TeacherFunding.teacher_mean_negated_iff"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "31",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherFunding",
     "theorem": "CnLaw.Semantics.CompulsoryEducation.TeacherFunding.teacher_mean_missing"
   },
   {
@@ -28,6 +34,18 @@
     "article": "31",
     "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherFunding",
     "theorem": "CnLaw.Semantics.CompulsoryEducation.TeacherFunding.teacher_mean_fen"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "31",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherFunding",
+    "theorem": "CnLaw.Semantics.CompulsoryEducation.TeacherFunding.teacher_special_allowance_eq"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "31",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherFunding",
+    "theorem": "CnLaw.Semantics.CompulsoryEducation.TeacherFunding.teacher_area_allowance_eq"
   },
   {
     "law_id": "cn_04_008",
@@ -64,6 +82,12 @@
     "article": "43",
     "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherFunding",
     "theorem": "CnLaw.Semantics.CompulsoryEducation.TeacherFunding.special_school_strict"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherFunding",
+    "theorem": "CnLaw.Semantics.CompulsoryEducation.TeacherFunding.special_school_rate_negated_iff"
   },
   {
     "law_id": "cn_04_008",

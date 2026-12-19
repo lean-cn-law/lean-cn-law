@@ -10,10 +10,10 @@
 | --- | --- | --- |
 | 2.3 | 实施义务教育，收取学费或杂费任一项即触及禁令。 | `compulsory_fee_trigger` |
 | 30.1–2 | 教师资格与职务分查。核对归一后的职务类别是否为初级、中级或高级。职务未核定仍可查资格，已列职务也不能补足资格。 | `teacher_rank_separation` |
-| 31.2 | 比较同期、同口径教师与当地公务员的群体平均工资。总额以分计，交叉相乘避免取整。相等或高一分达标，低一分不达标。任一组资料缺失或人数为零则未决。 | `teacher_mean_exact`、`teacher_mean_missing`、`teacher_mean_fen` |
-| 31.3 | 特殊教育教师享有特殊岗位补助津贴。工作地属于民族地区或边远贫困地区即可享有艰苦贫困地区补助津贴。两项条件可并存。教师身份不符或未明时，资格、职务和津贴均未决。 | `teacher_allowances_both`、`teacher_scope_unconfirmed` |
+| 31.2 | 比较同期、同口径教师与当地公务员的群体平均工资。总额以分计，交叉相乘避免取整。教师均值达到或超过当地公务员均值即达标，低于该均值即使不足一分也不达标。任一组资料缺失或人数为零则未决。 | `teacher_mean_exact`、`teacher_mean_negated_iff`、`teacher_mean_missing`、`teacher_mean_fen` |
+| 31.3 | 特殊教育教师享有特殊岗位补助津贴。工作地属于民族地区或边远贫困地区即可享有艰苦贫困地区补助津贴。两项独立判断，可同时成立。两类地区均排除才否定地区津贴，均未确证且尚有待核项时保留未决。教师身份不符或未明时，资格、职务和津贴均未决。 | `teacher_special_allowance_eq`、`teacher_area_allowance_eq`、`teacher_allowances_both`、`teacher_scope_unconfirmed` |
 | 42.2 | 国务院和地方各级人民政府须纳入预算，按编制、工资、学校建设、学生人均公用经费及其他适用标准及时足额拨付。其余条件满足时，其他标准待核则未决，足额但迟拨仍不达标。未识别为本款主体时不评价履行。 | `school_financing_complete`、`school_funder_unverified`、`school_financing_open` |
-| 43.3 | 特教学校（班）的学生人均公用经费标准须严格高于普通学校。相等或低一分均不达标，高一分达标，缺任一标准则未决。 | `special_school_strict`、`special_school_rate_fen`、`special_school_rate_missing` |
+| 43.3 | 特教学校（班）的学生人均公用经费标准须严格高于普通学校。相等或低于普通学校标准均不达标，缺任一标准则未决。 | `special_school_strict`、`special_school_rate_negated_iff`、`special_school_rate_fen`、`special_school_rate_missing` |
 | 49.1 | 对任何组织或个人，侵占、挪用义务教育经费任一项触及第一组禁令。向学校非法收取或摊派费用另查。即使前两项均被否定，摊派仍触及后一禁令。 | `school_fund_prohibitions`、`school_levy_independent` |
 | 62.1 | 社会组织或个人依法举办的民办学校实施义务教育，先查民办教育促进法。仅在该法未规定所查事项时适用第 2 条。主体或实施条件不明、不符，已有专门规定或其有无待核，本法收费判断均未决。 | `private_school_fee_priority`、`private_school_fee_reserved` |
 
