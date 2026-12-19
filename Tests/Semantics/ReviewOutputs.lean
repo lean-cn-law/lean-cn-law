@@ -1,26 +1,54 @@
 import CnLaw.Kernel.InterpretiveAuthority
 import CnLaw.Semantics.Administrative.AdministrativePenalty.LateSurcharge
+import CnLaw.Semantics.Administrative.Archives.Administration
+import CnLaw.Semantics.Administrative.CoastGuard.MaritimePowers
+import CnLaw.Semantics.Administrative.CompulsoryEducation.SchoolManagement
+import CnLaw.Semantics.Administrative.Counterterrorism.Measures
+import CnLaw.Semantics.Administrative.CulturalRelics.Protection
 import CnLaw.Semantics.Administrative.Customs.Clearance
+import CnLaw.Semantics.Administrative.Customs.Guarantee
+import CnLaw.Semantics.Administrative.DefenseTransport.ReservesAndLiability
+import CnLaw.Semantics.Administrative.Degree.GrantingProcedure
 import CnLaw.Semantics.Administrative.DrugControl.Definitions
+import CnLaw.Semantics.Administrative.EarthquakeEmergency.Response
+import CnLaw.Semantics.Administrative.EmergencyMeasures.WarningResponse
 import CnLaw.Semantics.Administrative.EntryExit.DetentionAndRepatriation
+import CnLaw.Semantics.Administrative.FireProtection.Regime
 import CnLaw.Semantics.Administrative.FirearmsControl.EntryExit
+import CnLaw.Semantics.Administrative.FoodSafety.Control
 import CnLaw.Semantics.Administrative.FrontierHealthQuarantine.PortResponse
 import CnLaw.Semantics.Administrative.Highway.HighwayFine
+import CnLaw.Semantics.Administrative.InfectiousDisease.Construction
+import CnLaw.Semantics.Administrative.Lawyer.Practice
+import CnLaw.Semantics.Administrative.Meteorology.Services
+import CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence
 import CnLaw.Semantics.Administrative.NuclearSafety.NuclearSafetyPenalties
+import CnLaw.Semantics.Administrative.PoliceRank.Progression
+import CnLaw.Semantics.Administrative.Prison.Intake
+import CnLaw.Semantics.Administrative.PrivateEducation.Operation
+import CnLaw.Semantics.Administrative.PrivateEducation.SchoolClosure
+import CnLaw.Semantics.Administrative.PublicCulture.FacilityAccess
 import CnLaw.Semantics.Administrative.PublicServices.Identity
 import CnLaw.Semantics.Administrative.ResettleCadres.Benefits
 import CnLaw.Semantics.Administrative.RetiredCadres.ProvisionalRules
 import CnLaw.Semantics.Administrative.RoadTraffic.Borrowing
+import CnLaw.Semantics.Administrative.ServicememberStatus.ServicememberStatus
 import CnLaw.Semantics.Administrative.SoldierRank.System
+import CnLaw.Semantics.Administrative.StateSecrets.Control
+import CnLaw.Semantics.Administrative.SurveyingMapping.Access
+import CnLaw.Semantics.Administrative.TraditionalChineseMedicine.Practice
+import CnLaw.Semantics.Administrative.UrbanRealEstate.DevelopmentTransfer
 import CnLaw.Semantics.CivilCommercial.Bankruptcy.Basic
 import CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriods
 import CnLaw.Semantics.CivilCommercial.Bills.RecourseSettlement
 import CnLaw.Semantics.CivilCommercial.CollectiveEconomy.MemberAssembly
+import CnLaw.Semantics.CivilCommercial.CollectiveEconomy.Membership
 import CnLaw.Semantics.CivilCommercial.Company.EmployeeRepresentativeDirector
 import CnLaw.Semantics.CivilCommercial.Company.LegalLiabilityPenalties
 import CnLaw.Semantics.CivilCommercial.Company.ReductionRepurchase
 import CnLaw.Semantics.CivilCommercial.Contracts.AcceptanceLateChangeRules
 import CnLaw.Semantics.CivilCommercial.Contracts.ConstructionAuditAppraisal
+import CnLaw.Semantics.CivilCommercial.Contracts.CreditorRevocation
 import CnLaw.Semantics.CivilCommercial.Contracts.FinanceLeaseRefusal
 import CnLaw.Semantics.CivilCommercial.Contracts.FixedPriceAdjustment
 import CnLaw.Semantics.CivilCommercial.Contracts.FreightDisclosure
@@ -40,11 +68,13 @@ import CnLaw.Semantics.CivilCommercial.Contracts.WarehouseDamageNotice
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehousePickup
 import CnLaw.Semantics.CivilCommercial.Contracts.WorkRetention
 import CnLaw.Semantics.CivilCommercial.Cooperative.MemberVoting
+import CnLaw.Semantics.CivilCommercial.Cooperative.MembershipExit
 import CnLaw.Semantics.CivilCommercial.Family.CustodySupportModification
 import CnLaw.Semantics.CivilCommercial.Family.DivorceEconomicCompensation
 import CnLaw.Semantics.CivilCommercial.Family.MarriageInterpCore
 import CnLaw.Semantics.CivilCommercial.Family.ParentalHomePurchase
 import CnLaw.Semantics.CivilCommercial.Family.VisitationRightEnforcement
+import CnLaw.Semantics.CivilCommercial.IntellectualProperty.CopyrightOwnership
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.IpPunitiveDamages
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentReward
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PressSubmissions
@@ -52,6 +82,7 @@ import CnLaw.Semantics.CivilCommercial.IntellectualProperty.TradeSecretInterpret
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillRecourse
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.ChequeCompletion
 import CnLaw.Semantics.CivilCommercial.Property.MovableSecurityPriority
+import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.HolderMeeting
 import CnLaw.Semantics.CivilCommercial.Succession.BequestSupportAgreement
 import CnLaw.Semantics.CivilCommercial.Succession.Transmission
 import CnLaw.Semantics.CivilCommercial.Tort.EnvironmentalThreeImmunities
@@ -64,26 +95,89 @@ import CnLaw.Semantics.CivilCommercial.Tort.TrafficPropertyCompulsory
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
+import CnLaw.Semantics.Constitutional.AntiSecession.MeasuresAndProtection
+import CnLaw.Semantics.Constitutional.Assembly.Permits
+import CnLaw.Semantics.Constitutional.CommonLanguage.UsageAndLiability
 import CnLaw.Semantics.Constitutional.Deputies.Duties
+import CnLaw.Semantics.Constitutional.EthnicRegionalAutonomy.Organs
+import CnLaw.Semantics.Constitutional.EthnicUnity.CommunityServices
+import CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies
+import CnLaw.Semantics.Constitutional.ForeignRelations.TreatiesCountermeasuresSanctions
+import CnLaw.Semantics.Constitutional.HeroesMartyrs.MemorialAndRemedies
+import CnLaw.Semantics.Constitutional.HongKongGarrison.Jurisdiction
+import CnLaw.Semantics.Constitutional.HongKongNationalSecurity.JurisdictionAndProcedure
+import CnLaw.Semantics.Constitutional.LegalPublicity.SupervisionAndLiability
 import CnLaw.Semantics.Constitutional.LegislationLaw.NpcProcedure
+import CnLaw.Semantics.Constitutional.MeritMedal.Regulation
+import CnLaw.Semantics.Constitutional.NationalFlag.Display
+import CnLaw.Semantics.Constitutional.NationalSecurity.Duties
+import CnLaw.Semantics.Constitutional.PatrioticEducation.ProhibitionsAndLiability
+import CnLaw.Semantics.Constitutional.ProcuratorOffice.SelectionAndRecusal
+import CnLaw.Semantics.Constitutional.Procuratorate.Organization
+import CnLaw.Semantics.Constitutional.PublicOffice.SanctionChoices
 import CnLaw.Semantics.Constitutional.PublicOffice.SanctionRestoration
+import CnLaw.Semantics.Constitutional.StandingSupervision.Motions
+import CnLaw.Semantics.Criminal.AntiOrganizedCrime.Prevention
 import CnLaw.Semantics.Criminal.AntiTelecomFraud.AntiTelecomFraud
+import CnLaw.Semantics.Ecology.Biosecurity.Regime
+import CnLaw.Semantics.Ecology.CoalLaw.MiningAndProtection
+import CnLaw.Semantics.Ecology.CoalLaw.ProductionTrade
+import CnLaw.Semantics.Ecology.Desertification.Project
 import CnLaw.Semantics.Ecology.Desertification.Remedies
+import CnLaw.Semantics.Ecology.EnergySaving.Management
+import CnLaw.Semantics.Ecology.IslandProtection.PlanningAndWorks
+import CnLaw.Semantics.Ecology.IslandProtection.UninhabitedIslands
+import CnLaw.Semantics.Ecology.LandManagement.PenaltyTriggers
+import CnLaw.Semantics.Ecology.MineralResources.Rights
 import CnLaw.Semantics.Ecology.SeaUseRights.Recovery
+import CnLaw.Semantics.Ecology.WasteRecovery.Duties
+import CnLaw.Semantics.Ecology.Water.Facilities
+import CnLaw.Semantics.Ecology.WildlifeProtection.Permits
+import CnLaw.Semantics.Economic.AgriProductQuality.Penalties
+import CnLaw.Semantics.Economic.AgriProductQuality.SafetyControls
+import CnLaw.Semantics.Economic.AnimalHusbandry.BreedingLicense
+import CnLaw.Semantics.Economic.AnimalHusbandry.ResourcesAndFarms
+import CnLaw.Semantics.Economic.AssetAppraisal.Practice
+import CnLaw.Semantics.Economic.AssetAppraisal.ReportSafeguards
+import CnLaw.Semantics.Economic.CivilAviation.CarrierLiability
+import CnLaw.Semantics.Economic.CustomsDuty.Collection
+import CnLaw.Semantics.Economic.Cybersecurity.Operations
+import CnLaw.Semantics.Economic.Cybersecurity.SupplyChainReview
+import CnLaw.Semantics.Economic.ECommerceDuties.Transactions
+import CnLaw.Semantics.Economic.EnterpriseIncomeTax.AnnualAssessment
+import CnLaw.Semantics.Economic.ExportControl.Licensing
+import CnLaw.Semantics.Economic.ForeignInvestment.Regime
+import CnLaw.Semantics.Economic.ForeignTrade.ControlsAndRemedies
 import CnLaw.Semantics.Economic.GovernmentProcurement.Contest.Records
+import CnLaw.Semantics.Economic.HighwayProtection.Permits
 import CnLaw.Semantics.Economic.MarketRegulation.AntimonopolyFines
 import CnLaw.Semantics.Economic.MarketRegulation.AuctionCommission
 import CnLaw.Semantics.Economic.MarketRegulation.ExportControlFineJump
 import CnLaw.Semantics.Economic.MarketRegulation.TenderAmounts
+import CnLaw.Semantics.Economic.Ports.PlanningOperation
+import CnLaw.Semantics.Economic.PostalServices.Access
 import CnLaw.Semantics.Economic.Price.PricingAuthority
+import CnLaw.Semantics.Economic.PrivateEconomy.Payments
+import CnLaw.Semantics.Economic.ProductQuality.Remedies
+import CnLaw.Semantics.Economic.RuralRevitalization.LandUse
+import CnLaw.Semantics.Economic.RuralRevitalization.Reporting
+import CnLaw.Semantics.Economic.SeedLaw.Varieties
 import CnLaw.Semantics.Economic.SmePayments.SmeInterest
 import CnLaw.Semantics.Economic.Taxation.AnnualSettlementThreshold
+import CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxDischarge
 import CnLaw.Semantics.Economic.Taxation.IndividualIncomeTaxExempt
+import CnLaw.Semantics.Economic.Taxation.MaintenanceTaxTiming
 import CnLaw.Semantics.Economic.Taxation.RdSuperDeduction
 import CnLaw.Semantics.Economic.Taxation.UrbanLandUseTaxBrackets
 import CnLaw.Semantics.Economic.Taxation.VatCrossBorderWithholding
+import CnLaw.Semantics.Economic.Taxation.VehicleAcquisitionFiling
 import CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxBase
+import CnLaw.Semantics.Economic.Tourism.ContractPerformance
+import CnLaw.Semantics.Economic.Waterways.Protection
+import CnLaw.Semantics.Procedural.AdministrativeLitigation.FilingReview
 import CnLaw.Semantics.Procedural.AdministrativeLitigation.ReconsiderationDefendants
+import CnLaw.Semantics.Procedural.Arbitration.ForeignReview
+import CnLaw.Semantics.Procedural.CivilProcedure.AppealAndCapacity
 import CnLaw.Semantics.Procedural.CivilProcedure.CourtFees
 import CnLaw.Semantics.Procedural.CivilProcedure.EvidenceExchangeDeadline
 import CnLaw.Semantics.Procedural.CivilProcedure.MediationConfirmationProcedure
@@ -92,13 +186,26 @@ import CnLaw.Semantics.Procedural.CriminalProcedure.ReviewReview
 import CnLaw.Semantics.Procedural.Extradition.ExtraditionReview
 import CnLaw.Semantics.Procedural.Extradition.HandoverAndAuthorization
 import CnLaw.Semantics.Procedural.InternationalCriminalAssistance.IncomingRequests
+import CnLaw.Semantics.Procedural.LaborArbitration.FormationRecusal
+import CnLaw.Semantics.Procedural.LaborArbitration.MediationAccess
 import CnLaw.Semantics.Procedural.StatutoryPeriods.Proceedings
+import CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation
+import CnLaw.Semantics.Social.DisabilitySafeguards.Participation
+import CnLaw.Semantics.Social.HomeLeave.Entitlement
 import CnLaw.Semantics.Social.LaborContract.AnnualLeaveExclusion
 import CnLaw.Semantics.Social.LaborContract.Basic
 import CnLaw.Semantics.Social.LegalAid.AidReview
 import CnLaw.Semantics.Social.LegalAid.Eligibility
 import CnLaw.Semantics.Social.LocalComparison.SixProvinceFamilyLeave
+import CnLaw.Semantics.Social.MaternalInfantHealth.MedicalAdvice
+import CnLaw.Semantics.Social.MineSafety.Production
+import CnLaw.Semantics.Social.ReturnedOverseasChinese.Safeguards
 import CnLaw.Semantics.Social.Science.BenefitRecovery
+import CnLaw.Semantics.Social.SciencePopularization.Duties
+import CnLaw.Semantics.Social.SpecialEquipment.UseSafety
+import CnLaw.Semantics.Social.VeteransProtection.Support
+import CnLaw.Semantics.Social.WorkerRetirement.Separation
+import CnLaw.Semantics.Social.WorkplaceSafety.HazardResponse
 
 /-! #3020 公开结果的全称约束与错接反例。检验既定模型，不扩展法条适用范围。 -/
 
@@ -1637,3 +1744,1427 @@ example (complied request attachments : FactStatus) :
   ⟨rfl, rfl, rfl⟩
 
 end CnLaw.Semantics.InternationalCriminalAssistance.IncomingRequests
+
+-- 第八批。核对待核与明确否定、条件组合和分支输出。
+
+namespace CnLaw.Semantics.CreditorRevocation
+
+open CnLaw.Organization
+
+-- #1868
+-- 价格等于市价时，关联关系和不合理认定不得互相替代。
+example (related finding : Bool) :
+    hasSubstantiveRevocationRight
+      (.onerous (.lowPriceTransfer 100 100) true true related finding) = (related && finding) ∧
+    hasSubstantiveRevocationRight
+      (.onerous (.highPriceAcquisition 100 100) true true related finding) = (related && finding) := by
+  cases related <;> cases finding <;> decide
+
+end CnLaw.Semantics.CreditorRevocation
+
+namespace CnLaw.Semantics.Customs.Guarantee
+
+open CnLaw.Organization
+
+-- #1929
+example (c p : FactStatus) :
+    eligible .unknown c p =
+      (if c = .negated ∨ p = .established then .negated else .undetermined) := by
+  cases c <;> cases p <;> decide
+
+end CnLaw.Semantics.Customs.Guarantee
+
+namespace CnLaw.Semantics.InfectiousDisease.Construction
+
+open CnLaw.Organization
+
+-- #1931
+example (d : FactStatus) :
+    enforcer d .unknown = (if d = .negated then .negated else .undetermined) := by
+  cases d <;> decide
+
+end CnLaw.Semantics.InfectiousDisease.Construction
+
+namespace CnLaw.Semantics.Water.Facilities
+
+open CnLaw.Organization
+
+-- #1938
+example : covered .other = .negated ∧ covered .unknown = .undetermined := by decide
+
+end CnLaw.Semantics.Water.Facilities
+
+namespace CnLaw.Semantics.CommonLanguage
+
+open CnLaw.Organization
+
+-- #1952
+-- 仅核对特别规则读法的输出，保留并用读法。
+example (c : ConcurrenceCase) :
+    art30UnderLexSpecialis { c with
+      art21SecondPersonnel := .established,
+      speechViolation := .established } = .negated ∧
+    art30UnderLexSpecialis { c with
+      art21SecondPersonnel := .established,
+      speechViolation := .undetermined } = .undetermined := ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.CommonLanguage
+
+namespace CnLaw.Semantics.AgriProductQuality.Penalties
+
+open CnLaw.Organization
+
+-- #1962
+example (s l : FactStatus) :
+    licenseRevocationDue .tier71 s l = .negated ∧ licenseRevocationDue .tier72 s l = .negated :=
+  ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.AgriProductQuality.Penalties
+
+namespace CnLaw.Semantics.Cybersecurity.SupplyChainReview
+
+open CnLaw.Organization
+
+-- #1963
+example :
+    subjectToCybersecurityLaw .unresolved = .undetermined ∧
+    requiresSecrecyLawToo .unresolved = .undetermined ∧
+    requiresSecrecyLawToo .military = .undetermined ∧
+    reviewDeficient .passed = .negated ∧ reviewDeficient .unknown = .undetermined := by decide
+
+end CnLaw.Semantics.Cybersecurity.SupplyChainReview
+
+namespace CnLaw.Semantics.IslandProtection
+
+open CnLaw.Organization
+
+-- #1964
+example (tour : Bool) :
+    art47PenalizesUnapprovedActivity .quarrying tour = some .art47p1 ∧
+    art47PenalizesUnapprovedActivity .sandDigging tour = some .art47p1 ∧
+    art47PenalizesUnapprovedActivity .logging tour = some .art47p1 := ⟨rfl, rfl, rfl⟩
+
+end CnLaw.Semantics.IslandProtection
+
+namespace CnLaw.Semantics.AnimalHusbandry.BreedingLicense
+
+open CnLaw.Organization
+
+-- #1969
+-- 无证经营与伪造证件的收缴后果分开。
+example (c e s : FactStatus) :
+    (art82Measures .unlicensedOperation c e s).seizeForgedAltered = .negated ∧
+    (art82Measures .forgeLicense c e s).seizeForgedAltered = c ∧
+    (art82Measures .alterLicense c e s).seizeForgedAltered = c := ⟨rfl, rfl, rfl⟩
+
+end CnLaw.Semantics.AnimalHusbandry.BreedingLicense
+
+namespace CnLaw.Semantics.CoalLaw
+
+open CnLaw.Organization
+
+-- #1970
+example (f : MiningOperationFacts) (risk : FactStatus) :
+    art24p2Violated { f with
+      unauthorizedPillar := .negated, usedDangerousMethod := .established,
+      mayEndangerAdjacent := risk } = risk := by
+  cases risk <;> rfl
+
+end CnLaw.Semantics.CoalLaw
+
+namespace CnLaw.Semantics.PrivateEconomy
+
+open CnLaw.Organization
+
+-- #1987
+-- 已有拒付或拖延且未查明其他违约时，援引理由与账款主体须同时核对。
+example (a : Account) (h : publicAccount.expected a.payer a.privateCreditor = .established) :
+    paymentBreach.expected { a with refusedOrDelayed := .established, otherBreach := .negated } =
+      barredReason.expected a.cited a.waiting a.agreed a.otherWaitWithoutAgreement := by
+  simp only [paymentBreach, h]
+  cases barredReason.expected a.cited a.waiting a.agreed a.otherWaitWithoutAgreement <;> rfl
+
+end CnLaw.Semantics.PrivateEconomy
+
+namespace CnLaw.Semantics.RuralRevitalization
+
+open CnLaw.Organization
+
+-- #1990
+example :
+    inspection.expected (some .township) .established .established = .negated ∧
+    inspection.expected none .established .established = .undetermined := by decide
+
+end CnLaw.Semantics.RuralRevitalization
+
+namespace CnLaw.Semantics.Administrative.DefenseTransport
+
+open CnLaw.Organization
+
+-- #2017
+example (v : ViolationKind) (gain : Nat) (damage : Bool) (h : gain ≠ 0) :
+    (art55Sanction v gain damage).fineBand = some ⟨gain, 5 * gain⟩ := by
+  simp [art55Sanction, h]
+
+end CnLaw.Semantics.Administrative.DefenseTransport
+
+namespace CnLaw.Semantics.ServicememberStatus
+
+open CnLaw.Organization
+
+-- #2023
+example (need : FactStatus) :
+    (art50HousingPreferential .militaryFamily need .negated).priorityResolution = need ∧
+    (art50HousingPreferential .militaryFamily need .negated).preferentialDiscount = .negated ∧
+    (art50HousingPreferential .bereavedMartyr need .negated).preferentialDiscount = need := by
+  cases need <;> decide
+
+end CnLaw.Semantics.ServicememberStatus
+
+namespace CnLaw.Semantics.NationalIntelligence
+
+open CnLaw.Organization
+
+-- #2024
+-- 未提供主体、行为、对象或期限时，其余条件齐备也不能径作否定。
+example :
+    art15SpecialMeasureAuthorized none .established .established .established = .undetermined ∧
+    art16ActionAuthorized none .established .established .established .established = .undetermined ∧
+    art17p2RequisitionEligible none .established .established .established = .undetermined ∧
+    art18ExemptionRequestEligible none none .established .established = .undetermined ∧
+    art23ProtectionDutyTriggered (some .agencyStaff) none .established .established = .undetermined ∧
+    art28_29DetentionAuthorized none .established none = .undetermined := by decide
+
+end CnLaw.Semantics.NationalIntelligence
+
+namespace CnLaw.Semantics.Constitutional.ForeignRelations
+
+open CnLaw.Organization
+
+-- #2027
+example (e : CoreNationalInterest → FactStatus) :
+    countermeasureTriggerBroad .established .negated e = endangersAnyCoreInterest e ∧
+    countermeasureTriggerBroad .negated .negated e = .negated := by
+  unfold countermeasureTriggerBroad
+  cases endangersAnyCoreInterest e <;> decide
+
+end CnLaw.Semantics.Constitutional.ForeignRelations
+
+namespace CnLaw.Semantics.Constitutional.PatrioticEducation.ProhibitionsAndLiability
+
+open CnLaw.Organization
+
+-- #2029
+example (r : PenaltyReferralReading) (e : EnforcementCase) :
+    (art38PenaltyCandidate r).applies e →
+      e.withinStatutoryDuty = .established ∧ violatesArt37 e.conduct = .established :=
+  fun h => ⟨h.1, h.2⟩
+
+end CnLaw.Semantics.Constitutional.PatrioticEducation.ProhibitionsAndLiability
+
+namespace CnLaw.Semantics.Constitutional.LegalPublicity
+
+open CnLaw.Organization
+
+-- #2032
+example (improvement feedback : Bool) :
+    breachedArt57PromptDuty false improvement feedback = false := rfl
+
+example :
+    hasJusticeCompetence (some .stateCouncil) .localAdministrativeRegion = .negated ∧
+    mustReportToSameLevelStandingCommittee (some .belowCounty) = .negated ∧
+    mustReportToSameLevelStandingCommittee none = .undetermined ∧
+    shouldIssuePublicityPrompt none .established .established .established = .undetermined := by decide
+
+end CnLaw.Semantics.Constitutional.LegalPublicity
+
+namespace CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies
+
+open CnLaw.Organization
+
+-- #2033
+example (f : Art62Facts) :
+    evalArt62CriminalLiability
+      { f with mode := .undetermined, activity := .undetermined, constitutesCrime := .established } =
+      .undetermined := rfl
+
+end CnLaw.Semantics.Constitutional.EthnicUnity.LiabilityAndRemedies
+
+namespace CnLaw.Semantics.HongKongGarrison.Jurisdiction
+
+open CnLaw.Organization
+
+-- #2036
+example (duty : FactStatus) :
+    onDutyTortDamagesApplyHksarLaw .established .established duty = duty ∧
+    onDutyTortDamagesApplyHksarLaw .established .negated duty = .negated := by
+  cases duty <;> decide
+
+end CnLaw.Semantics.HongKongGarrison.Jurisdiction
+
+namespace CnLaw.Semantics.Constitutional.AntiSecession
+
+open CnLaw.Organization
+
+-- #2037
+example :
+    statutoryOrganRef .npcStandingCommittee = some (.organization OrganizationAuthority.npcscOrgId) :=
+  rfl
+
+end CnLaw.Semantics.Constitutional.AntiSecession
+
+namespace CnLaw.Semantics.Constitutional.HongKongNationalSecurity.JurisdictionAndProcedure
+
+open CnLaw.Organization
+
+-- #2038
+example (f : ScopeFacts) (time : FactStatus) :
+    temporalScope none time = .undetermined ∧
+    extraterritorialApplicable { f with actor := none } = .undetermined := ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.Constitutional.HongKongNationalSecurity.JurisdictionAndProcedure
+
+namespace CnLaw.Semantics.Social.HomeLeave
+
+open CnLaw.Organization
+
+-- #2057
+example (option : Bool) :
+    selectSchedule .spouse true option = some .spouseAnnual ∧
+    selectSchedule .parents false option =
+      some (if option then .unmarriedParentsBiennial else .unmarriedParentsAnnual) := by
+  cases option <;> decide
+
+end CnLaw.Semantics.Social.HomeLeave
+
+namespace CnLaw.Semantics.MeritMedal
+
+open CnLaw.Organization
+
+-- #2058
+example (f : RedStarFacts) (level demotion : FactStatus) :
+    matchesArt3Literal
+      { f with
+        seniorColonelOrBelowOrUnranked := .negated
+        majorGeneralOrAbove := .negated
+        provincialMinisterialOrAbove := level
+        demotedAfter19650522 := demotion } = level.and demotion := by
+  cases level <;> cases demotion <;> rfl
+
+end CnLaw.Semantics.MeritMedal
+
+namespace CnLaw.Semantics.SecuritiesFunds.HolderMeeting
+
+open CnLaw.Organization
+
+-- #2130
+example (total units : Nat) (h : total = 0 ∨ total < units) :
+    tenth total units = .undetermined := by simp [tenth, h]
+
+example (three six day : Nat) (atThree : FactStatus) (h : six ≤ three) :
+    window three six day atThree = .undetermined := by simp [window, h]
+
+end CnLaw.Semantics.SecuritiesFunds.HolderMeeting
+
+namespace CnLaw.Semantics.CivilProcedure.AppealAndCapacity
+
+open CnLaw.Organization
+
+-- #2228
+example (f : AppealWithdrawalFacts) :
+    withdrawalGateExtension { f with againstRuling := true } = f.beforeRulingIssued ∧
+    withdrawalGateExtension { f with againstRuling := false } = f.beforeJudgmentDeclared :=
+  ⟨rfl, rfl⟩
+
+example (f : CapacityFacts) (request proof : FactStatus) :
+    degreeChangeRequest
+      { f with
+        thePersonHimself := .established
+        priorNoCapacity := .established
+        priorLimitedCapacity := .negated
+        seekNoToLimited := request } = request ∧
+    degreeChangeProven
+      { f with
+        thePersonHimself := .established
+        priorNoCapacity := .negated
+        priorLimitedCapacity := .established
+        seekLimitedToNo := request
+        aggravationProven := proof } = request.and proof := by
+  cases request <;> cases proof <;> exact ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.CivilProcedure.AppealAndCapacity
+
+namespace CnLaw.Semantics.PrivateEducation.SchoolClosure
+
+open CnLaw.Organization
+
+-- #2266
+example (d : FactStatus) : finalSteps.expected .established .established d = d := by
+  cases d <;> rfl
+
+end CnLaw.Semantics.PrivateEducation.SchoolClosure
+
+namespace CnLaw.Semantics.Cooperative.MembershipExit
+
+open CnLaw.Organization
+
+-- #2274
+example (f : Notice) :
+    application.expected { f with specialCharter := .undetermined } = .undetermined := rfl
+
+end CnLaw.Semantics.Cooperative.MembershipExit
+
+namespace CnLaw.Semantics.LaborArbitration.FormationRecusal
+
+open CnLaw.Organization
+
+-- #2276
+example :
+    formationNotice.expected (some 5) none .established .established = .undetermined := rfl
+
+end CnLaw.Semantics.LaborArbitration.FormationRecusal
+
+namespace CnLaw.Semantics.Ecology.WasteRecovery.Duties
+
+open CnLaw.Organization
+
+-- #2308
+example (d m s o a : FactStatus) :
+    (handover.expected .established d m s o a).1 = d := by
+  cases d <;> rfl
+
+end CnLaw.Semantics.Ecology.WasteRecovery.Duties
+
+namespace CnLaw.Semantics.Economic.AssetAppraisal.ReportSafeguards
+
+open CnLaw.Organization
+
+-- #2314
+example (s : FactStatus) (t : Team) :
+    teamCheck.expected s { t with assignedSpecialists := 1, otherAssigned := 0 } = .negated := rfl
+
+end CnLaw.Semantics.Economic.AssetAppraisal.ReportSafeguards
+
+namespace CnLaw.Semantics.CivilCommercial.CollectiveEconomy.Membership
+
+open CnLaw.Organization
+
+-- #2317
+example :
+    extension.expected ⟨.established, .established, .established, .established, none, 7⟩ =
+      .undetermined := rfl
+
+end CnLaw.Semantics.CivilCommercial.CollectiveEconomy.Membership
+
+namespace CnLaw.Semantics.WorkerRetirement.Separation
+
+open CnLaw.Organization
+
+-- #2335
+example (m r : FactStatus) (amount : Nat) (h : amount ≠ 15000) (k : amount ≠ 30000) :
+    retirementMove.expected m r amount = .negated := by
+  cases m <;> simp [retirementMove, h, k, FactStatus.and]
+
+end CnLaw.Semantics.WorkerRetirement.Separation
+
+namespace CnLaw.Semantics.ExportControl.Licensing
+
+open CnLaw.Organization
+
+-- #2382
+example (m d : FactStatus) (r : Ground → FactStatus) :
+    (removal.expected .undetermined m r d).2.2 = .undetermined := rfl
+
+end CnLaw.Semantics.ExportControl.Licensing
+
+namespace CnLaw.Semantics.SpecialEquipment.UseSafety
+
+open CnLaw.Organization
+
+-- #2384
+example (passed : FactStatus) :
+    stop.expected .undetermined passed = .undetermined := rfl
+
+example (a j : FactStatus) :
+    investigation.expected (some .general) (some .national) a j = .undetermined := rfl
+
+end CnLaw.Semantics.SpecialEquipment.UseSafety
+
+namespace CnLaw.Semantics.MineralResources.Rights
+
+open CnLaw.Organization
+
+-- #2386
+-- 第一、二项均不适用时，仍须核对国务院自然资源主管部门的规定。
+example (x : FactStatus) :
+    noExplorationRightNeeded.expected ⟨.negated, .negated, .negated, .negated,
+      fun | .council => .negated | .resourcesDepartment => x⟩ = x := by
+  cases x <;> rfl
+
+example (years : Option Nat) (due remains : FactStatus) :
+    (mining.expected years due remains .established).2 = .undetermined ∧
+    (mining.expected years due remains .undetermined).2 = .undetermined ∧
+    conversion.expected due remains .established = .undetermined ∧
+    conversion.expected due remains .undetermined = .undetermined := ⟨rfl, rfl, rfl, rfl⟩
+
+example (extendReading exempt licensed : FactStatus) :
+    unlicensed.expected extendReading .undetermined exempt licensed = .undetermined := rfl
+
+end CnLaw.Semantics.MineralResources.Rights
+
+namespace CnLaw.Semantics.WildlifeProtection.Permits
+
+open CnLaw.Organization
+
+-- #2387
+example (migrating exception : FactStatus) :
+    huntingBars.expected (fun _ => .negated) exception migrating .established =
+      (.negated, migrating) := by
+  cases migrating <;> cases exception <;> rfl
+
+-- 购买不走凭标识出售、利用的路径。特殊需要均排除时，三种读法下均否。
+example (reading : MarkReading) (f : Trade) :
+    nationalTrade.expected reading .purchase
+      { f with need := fun _ => .negated, traceable := .established } = .negated := rfl
+
+end CnLaw.Semantics.WildlifeProtection.Permits
+
+namespace CnLaw.Semantics.HighwayProtection
+
+open CnLaw.Organization
+
+-- #2398
+example (need : FactStatus) :
+    routes.expected .tunnel (fun _ => .established) need .established =
+      (.established, .negated, need) ∧
+    routes.expected .tunnel (fun _ => .negated) need .established =
+      (.negated, .negated, .negated) := by
+  cases need <;> decide
+
+example (a b c d : FactStatus) :
+    carriage.expected .negated a b c d = .undetermined ∧
+    facilityCheck.expected (fun _ => .negated) a b c d = .undetermined ∧
+    loadSafeguards.expected .undetermined a b c = .undetermined := ⟨rfl, rfl, rfl⟩
+
+end CnLaw.Semantics.HighwayProtection
+
+namespace CnLaw.Semantics.Lawyer.Practice
+
+open CnLaw.Organization
+
+-- #2400
+example (court agency defence : FactStatus) (e : SpeechException → FactStatus) :
+    immunity.expected .negated court agency defence e = .undetermined ∧
+    immunity.expected .undetermined court agency defence e = .undetermined := ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.Lawyer.Practice
+
+namespace CnLaw.Semantics.Administrative.Prison.Intake
+
+open CnLaw.Organization
+
+-- #2401
+example (c f : FactStatus) :
+    belongings.expected .negated c f = (.negated, c.and f, c.not.or f.not) := by
+  cases c <;> cases f <;> rfl
+
+example (a b : FactStatus) :
+    namedNotice.expected .undetermined a = .undetermined ∧
+    review.expected .negated a b = (.negated, .undetermined) ∧
+    competentTransfer.expected .established .negated a b = .undetermined ∧
+    notice.expected (some 5) .negated .undetermined a b =
+      (.undetermined, .established, .undetermined) := ⟨rfl, rfl, rfl, rfl⟩
+
+-- 案件类型未明且两种控诉文书仅送达一种，其他文书齐备仍待核。
+example :
+    papers.expected .undetermined (fun _ => .negated)
+      (fun p => if p = .indictment then .negated else .established) =
+      .undetermined := by decide
+
+end CnLaw.Semantics.Administrative.Prison.Intake
+
+namespace CnLaw.Semantics.PublicOffice.SanctionChoices
+
+open CnLaw.Organization
+
+-- #2402
+example (v : FactStatus) (g : Grade) :
+    grassrootsChoice.expected .undetermined v g = .undetermined ∧
+    grassrootsChoice.expected .negated v g = .undetermined := ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.PublicOffice.SanctionChoices
+
+namespace CnLaw.Semantics.FoodSafety.Control
+
+open CnLaw.Organization
+
+-- #2404
+example (possible confirmed : FactStatus) :
+    controls.expected .established .established possible confirmed = (possible, confirmed) := by
+  cases possible <;> cases confirmed <;> rfl
+
+example (a b c : FactStatus) :
+    distribution.expected .undetermined .negated a b c =
+      ⟨.undetermined, .undetermined, .undetermined⟩ ∧
+    selection.expected .undetermined a b c = .undetermined ∧
+    repeatMethod.expected .negated a = .undetermined ∧
+    firstReport.expected (fun _ => .negated) a b = .undetermined := ⟨rfl, rfl, rfl, rfl⟩
+
+example (s : Sampling) :
+    samplingCheck.expected .undetermined s = .undetermined := rfl
+
+end CnLaw.Semantics.FoodSafety.Control
+
+namespace CnLaw.Semantics.CustomsDuty.Collection
+
+open CnLaw.Organization
+
+-- #2405
+example (specialResult last : FactStatus) :
+    origin.expected .negated specialResult .established .negated last = .established := rfl
+
+end CnLaw.Semantics.CustomsDuty.Collection
+
+namespace CnLaw.Semantics.Assembly.Permits
+
+open CnLaw.Organization
+
+-- #2408
+example :
+    appointment.expected .established .undetermined = (.undetermined, .negated) := by decide
+
+end CnLaw.Semantics.Assembly.Permits
+
+namespace CnLaw.Semantics.AdministrativeLitigation.FilingReview
+
+open CnLaw.Organization
+
+-- #2412
+example (clock : Clock) (a b c : FactStatus) :
+    deferred.expected clock .negated a b = (.negated, .undetermined) ∧
+    oral.expected .undetermined a b c = (.undetermined, .undetermined) := ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.AdministrativeLitigation.FilingReview
+
+namespace CnLaw.Semantics.Economic.ECommerceDuties.Transactions
+
+open CnLaw.Organization
+
+-- #2413
+example (loss proved : FactStatus) :
+    paymentError.expected .established .undetermined loss proved =
+      (.undetermined, .undetermined) ∧
+    paymentError.expected .established .negated .negated .negated =
+      (.negated, .negated) := ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.Economic.ECommerceDuties.Transactions
+
+namespace CnLaw.Semantics.SurveyingMapping.Access
+
+open CnLaw.Organization
+
+-- #2415
+example (x : FactStatus) :
+    basicMarkAuthority.expected .negated x = x ∧
+    regulationSupply.expected .established .negated .negated x = x := by
+  cases x <;> exact ⟨rfl, rfl⟩
+
+example (r : Release) :
+    publication.expected { r with
+      importantInArea := .established,
+      councilApprovedSubmission := .negated, issuedAfterApproval := fun _ => .established } =
+      .undetermined := rfl
+
+end CnLaw.Semantics.SurveyingMapping.Access
+
+namespace CnLaw.Semantics.Economic.CivilAviation.CarrierLiability
+
+open CnLaw.Organization
+
+-- #2416
+example (custody : FactStatus) :
+    carriage.expected .established custody .negated .negated .negated .negated =
+      (custody, custody) := by
+  cases custody <;> rfl
+
+end CnLaw.Semantics.Economic.CivilAviation.CarrierLiability
+
+namespace CnLaw.Semantics.StandingSupervision
+
+open CnLaw.Organization
+
+-- #2421
+example (b m w : FactStatus) :
+    defence.expected .negated b m w = .undetermined ∧
+    defence.expected .undetermined b m w = .undetermined := ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.StandingSupervision
+
+namespace CnLaw.Semantics.Economic.ProductQuality.Remedies
+
+open CnLaw.Organization
+
+-- #2422
+example (x : Shortfall) (p f r : FactStatus) :
+    (reimbursement.expected x p f r .established).2 = .undetermined ∧
+    (reimbursement.expected x p f r .undetermined).2 = .undetermined ∧
+    extinction.expected none (some none) = .undetermined := ⟨rfl, rfl, rfl⟩
+
+end CnLaw.Semantics.Economic.ProductQuality.Remedies
+
+namespace CnLaw.Semantics.MineSafety.Production
+
+open CnLaw.Organization
+
+-- #2428
+example (labour : FactStatus) :
+    acceptance.expected .established .established labour .established .established =
+      (labour, .negated) := by
+  cases labour <;> rfl
+
+end CnLaw.Semantics.MineSafety.Production
+
+namespace CnLaw.Semantics.ForeignInvestment.Regime
+
+open CnLaw.Organization
+
+-- #2429
+example (x : FactStatus) :
+    performance.expected .negated x = .undetermined ∧
+    performance.expected .undetermined x = .undetermined ∧
+    coordination.expected .negated x = .undetermined ∧
+    coordination.expected .undetermined x = .undetermined := ⟨rfl, rfl, rfl, rfl⟩
+
+end CnLaw.Semantics.ForeignInvestment.Regime
+
+namespace CnLaw.Semantics.Procuratorate.Organization
+
+open CnLaw.Organization
+
+-- #2433
+example (x y : FactStatus) :
+    (supervision.expected .negated .protest .established .established x y).fulfilled =
+      .undetermined ∧
+    form.expected .undetermined x = .undetermined ∧
+    form.expected .negated x = .undetermined := ⟨rfl, rfl, rfl⟩
+
+example (g : Grounds) :
+    power.expected { g with hierarchy := .established } .approve = .undetermined := rfl
+
+end CnLaw.Semantics.Procuratorate.Organization
+
+namespace CnLaw.Semantics.EnterpriseIncomeTax.AnnualAssessment
+
+open CnLaw.Organization
+
+-- #2437
+-- 其他境内所得可用于确定非居民身份，与本笔境外所得分别核对。
+example (due : FactStatus) :
+    scope.expected ⟨.negated, .negated, .negated, .established, .negated,
+      .negated, .negated⟩ = (.negated, .negated) ∧
+    withholding.expected ⟨.negated, .negated, .negated, .undetermined, .negated,
+      .negated, .negated⟩ due = .undetermined := ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.EnterpriseIncomeTax.AnnualAssessment
+
+namespace CnLaw.Semantics.PublicCulture.FacilityAccess
+
+open CnLaw.Organization
+
+-- #2438
+example (p : ProvisionFacts) :
+    provisionCheck.expected { p with publicInterestUnit := .negated } = .undetermined ∧
+    provisionCheck.expected { p with publicInterestUnit := .undetermined } = .undetermined := ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.PublicCulture.FacilityAccess
+
+namespace CnLaw.Semantics.Counterterrorism.Measures
+
+open CnLaw.Organization
+
+-- #2442
+example (a b c d : FactStatus) (r : Outcome) :
+    station.expected .negated a b = .undetermined ∧
+    finality.expected .undetermined (some r) = .undetermined ∧
+    announcement.expected .undetermined a b = .undetermined ∧
+    operator.expected .negated a b c = .undetermined ∧
+    order.expected .undetermined a b c d = .undetermined := ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+end CnLaw.Semantics.Counterterrorism.Measures
+
+namespace CnLaw.Semantics.Administrative.CoastGuard.MaritimePowers
+
+open CnLaw.Organization
+
+-- #2448
+example (z : Zone) :
+    designation.expected { z with valid := .established, relativeToProvince := some .lt } =
+      .negated := rfl
+
+end CnLaw.Semantics.Administrative.CoastGuard.MaritimePowers
+
+namespace CnLaw.Semantics.Economic.SeedLaw.Varieties
+
+open CnLaw.Organization
+
+-- #2449
+example :
+    statutory.expected ⟨.established, .established, .established⟩ none =
+      (.established, .undetermined) := rfl
+
+end CnLaw.Semantics.Economic.SeedLaw.Varieties
+
+namespace CnLaw.Semantics.RuralRevitalization.LandUse
+
+open CnLaw.Organization
+
+-- #2453
+-- 只查对照解释的适用域，不改变现行解释。
+example (s m w p : FactStatus) :
+    bothRequired.expected.applies (s, m, w, p) ↔ s = .established ∧ m = .established := by
+  exact FactStatus.and_eq_established_iff s m
+
+end CnLaw.Semantics.RuralRevitalization.LandUse
+
+namespace CnLaw.Semantics.EthnicRegionalAutonomy.Organs
+
+open CnLaw.Organization
+
+-- #2454
+example (p a r : FactStatus) :
+    (boundaryChange.expected .established p .undetermined a r).2 = .undetermined ∧
+    standing.expected .province (fun _ => a) = .undetermined ∧
+    regional.expected .negated (fun _ => r) = .undetermined ∧
+    (lower.expected .established .autonomousCounty a (fun _ => r)).1 = .undetermined := ⟨rfl, rfl, rfl, rfl⟩
+
+example (s : Staffing) :
+    members.expected { s with inScope := .undetermined } = .undetermined := rfl
+
+end CnLaw.Semantics.EthnicRegionalAutonomy.Organs
+
+namespace CnLaw.Semantics.FireProtection.Regime
+
+open CnLaw.Organization
+
+-- #2457
+example (finished : FactStatus) :
+    completion.expected .established finished .negated =
+      (finished, .negated, .negated) := by
+  cases finished <;> rfl
+
+end CnLaw.Semantics.FireProtection.Regime
+
+namespace CnLaw.Semantics.Tourism.ContractPerformance
+
+open CnLaw.Organization
+
+-- #2460
+example (failure harm : FactStatus) :
+    selfActivity.expected .negated failure harm .undetermined = .negated ∧
+    selfActivity.expected .negated failure harm .established = .negated := ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.Tourism.ContractPerformance
+
+namespace CnLaw.Semantics.CulturalRelics.Protection
+
+open CnLaw.Organization
+
+-- #2461
+example (r : Removal) (approved : FactStatus) :
+    removal.expected (some .provincial)
+      { r with priorCentralConsent := .established, provincialApproval := approved } =
+      (approved, approved) := by
+  cases approved <;> rfl
+
+example (w : Works) (r : Research) :
+    protectedArea.expected .undetermined { w with specialNeed := .established, safe := .established } =
+      .undetermined ∧
+    research.expected .undetermined { r with
+      planByExcavator := .established,
+      consultedBefore := .established } = .undetermined := ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.CulturalRelics.Protection
+
+namespace CnLaw.Semantics.VeteransProtection.Support
+
+open CnLaw.Organization
+
+-- #2462
+example (a b c : FactStatus) (basis : Decision → FactStatus) (d : Decision) :
+    treatment.expected .undetermined a basis d = .undetermined ∧
+    fileTransfer.expected .negated a b = .undetermined ∧
+    fileHandling.expected .undetermined a b c = .undetermined := ⟨rfl, rfl, rfl⟩
+
+end CnLaw.Semantics.VeteransProtection.Support
+
+namespace CnLaw.Semantics.Biosecurity.Regime
+
+open CnLaw.Organization
+
+-- #2467
+example (cluster : FactStatus) :
+    discovery.expected .negated cluster .established = (cluster, cluster) := by
+  cases cluster <;> rfl
+
+end CnLaw.Semantics.Biosecurity.Regime
+
+namespace CnLaw.Semantics.Cybersecurity.Operations
+
+open CnLaw.Organization
+
+-- #2469
+-- 预案不存在却记录已演练，保留冲突。
+example (logs : LogEvidence) (f : Incident) :
+    (layers.expected .established .established logs
+      { f with plan := .negated } .established).2 = .undetermined := rfl
+
+end CnLaw.Semantics.Cybersecurity.Operations
+
+namespace CnLaw.Semantics.EarthquakeEmergency.Response
+
+open CnLaw.Organization
+
+-- #2470
+example (published based : FactStatus) :
+    declaration.expected .undetermined published based = .undetermined ∧
+    declaration.expected .negated published based = .undetermined := ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.EarthquakeEmergency.Response
+
+namespace CnLaw.Semantics.AntiOrganizedCrime.Prevention
+
+open CnLaw.Organization
+
+-- #2473
+example (a b c : FactStatus) (x : Asset) :
+    management.expected (fun _ => .negated) (fun _ => .established) a b c =
+      .undetermined ∧
+    recovery.expected { x with defendant := .undetermined } = .undetermined := ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.AntiOrganizedCrime.Prevention
+
+namespace CnLaw.Semantics.Social.DisabilitySafeguards.Participation
+
+open CnLaw.Organization
+
+-- #2477
+example (impairment : FactStatus) :
+    definitionTest.expected impairment .established .established = .undetermined := rfl
+
+end CnLaw.Semantics.Social.DisabilitySafeguards.Participation
+
+namespace CnLaw.Semantics.PrivateEducation.Operation
+
+open CnLaw.Organization
+
+-- #2480
+example :
+    experience.expected none = .undetermined ∧
+    experience.expected (some []) = .undetermined ∧
+    experience.expected (some [4]) = .negated := by decide
+
+end CnLaw.Semantics.PrivateEducation.Operation
+
+namespace CnLaw.Semantics.NationalSecurity.Duties
+
+open CnLaw.Organization
+
+-- #2483
+example (m : CrisisMatter) (x y : FactStatus) :
+    emergencyRole.expected CnLaw.Semantics.OrganizationAuthority.npcOrgId
+      (some .subprovincial) = .undetermined ∧
+    warRole.expected CnLaw.Semantics.OrganizationAuthority.stateCouncilOrgId
+      x y x y = .undetermined ∧
+    presidentialBasis.expected CnLaw.Semantics.OrganizationAuthority.npcOrgId
+      m (fun _ _ => x) = .undetermined ∧
+    unifiedCommand.expected CnLaw.Semantics.OrganizationAuthority.npcOrgId x y =
+      .undetermined := ⟨rfl, rfl, rfl, rfl⟩
+
+end CnLaw.Semantics.NationalSecurity.Duties
+
+namespace CnLaw.Semantics.AnimalHusbandry.ResourcesAndFarms
+
+open CnLaw.Organization
+
+-- #2489
+example (useFact : BeeArticle → FactStatus) :
+    beeBan.expected .undetermined useFact = .undetermined ∧
+    beeBan.expected .negated useFact = .undetermined := ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.AnimalHusbandry.ResourcesAndFarms
+
+namespace CnLaw.Semantics.Economic.PostalServices.Access
+
+open CnLaw.Organization
+
+-- #2491
+example (a b c d : FactStatus) :
+    withdrawal.expected .undetermined a b c d = .undetermined ∧
+    filing.expected none a b .established .established = .undetermined := ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.Economic.PostalServices.Access
+
+namespace CnLaw.Semantics.AgriProductQuality.SafetyControls
+
+open CnLaw.Organization
+
+-- #2494
+example (a b c d e : FactStatus) :
+    (productionTest.expected (some .service) a b c d e).1 = .undetermined ∧
+    (productionTest.expected (some .household) a b c d e).1 = .undetermined := ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.AgriProductQuality.SafetyControls
+
+namespace CnLaw.Semantics.CompulsoryEducation.SchoolManagement
+
+open CnLaw.Organization
+
+-- #2495
+example (a b : FactStatus) :
+    textbookUse.expected .established a .established b = (a.not, b.not) := by
+  cases a <;> cases b <;> rfl
+
+end CnLaw.Semantics.CompulsoryEducation.SchoolManagement
+
+namespace CnLaw.Semantics.Ports.PlanningOperation
+
+open CnLaw.Organization
+
+-- #2498
+example (i w r : FactStatus) :
+    followUp.expected .undetermined i w r = .undetermined := rfl
+
+end CnLaw.Semantics.Ports.PlanningOperation
+
+namespace CnLaw.Semantics.StateSecrets.Control
+
+open CnLaw.Organization
+
+-- #2500
+example (a b c : FactStatus) :
+    referral.expected .established .undetermined a b c = .undetermined ∧
+    unclear.expected .secret .undetermined a .established .established .established
+      (some 10) (some 10) = .undetermined := ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.StateSecrets.Control
+
+namespace CnLaw.Semantics.Economic.ForeignTrade.ControlsAndRemedies
+
+open CnLaw.Organization
+
+-- #2508
+example (lawful needed : FactStatus) :
+    inquiry.expected lawful needed .negated .negated = .undetermined ∧
+    inquiry.expected lawful needed .undetermined .negated = .undetermined := ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.Economic.ForeignTrade.ControlsAndRemedies
+
+namespace CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation
+
+open CnLaw.Organization
+
+-- #2511
+example (a b : FactStatus) :
+    plan.expected (fun _ => .established) .negated .established .negated
+      .undetermined a b = (.established, .undetermined) ∧
+    ownerCooperation.expected .undetermined .established (fun _ => .established) a b =
+      .undetermined ∧
+    response.expected .undetermined (fun _ => .established) a b =
+      (.established, .undetermined) ∧
+    medicine.expected .negated (fun _ => a) (fun _ => b) = .undetermined := ⟨rfl, rfl, rfl, rfl⟩
+
+example (n : FactStatus) :
+    allocation.expected ⟨fun _ => .negated, .negated, .established, n⟩ =
+      (.negated, .undetermined) ∧
+    allocation.expected ⟨fun _ => .negated, .negated, .negated, .negated⟩ =
+      (.negated, .undetermined) ∧
+    allocation.expected ⟨fun _ => .negated, .negated, .undetermined, n⟩ =
+      (.negated, .undetermined) := ⟨rfl, rfl, rfl⟩
+
+end CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation
+
+namespace CnLaw.Semantics.TCM.Practice
+
+open CnLaw.Organization
+
+-- #2513
+example (a b c : FactStatus) :
+    reprocessing.expected .established .established a = a ∧
+    reprocessing.expected .negated a b = .undetermined ∧
+    inHouse.expected .undetermined a b c = .undetermined ∧
+    filingDuty.expected .negated a = .undetermined ∧
+    selection.expected .undetermined a b = .undetermined := by
+  cases a <;> exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+end CnLaw.Semantics.TCM.Practice
+
+namespace CnLaw.Semantics.CoalLaw.ProductionTrade
+
+open CnLaw.Organization
+
+-- #2515
+example (a b : FactStatus) (x : LandUse) (d : Delivery) :
+    posting.expected .undetermined a b = .undetermined ∧
+    land.expected { x with constructionUse := .undetermined } = .undetermined ∧
+    prohibited.expected (fun _ => .negated) (fun _ => a) = .undetermined ∧
+    quality.expected { d with supplier := fun _ => .negated } = .undetermined := ⟨rfl, rfl, rfl, rfl⟩
+
+end CnLaw.Semantics.CoalLaw.ProductionTrade
+
+namespace CnLaw.Semantics.SciencePopularization
+
+open CnLaw.Organization
+
+-- #2518
+example (listed : FactStatus) :
+    budget.expected (fun _ => .negated) listed = .undetermined ∧
+    budget.expected (fun _ => .undetermined) listed = .undetermined := ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.SciencePopularization
+
+namespace CnLaw.Semantics.Archives.Administration
+
+open CnLaw.Organization
+
+-- #2521
+-- 出售国有档案复制件时，主体资格未确认不能据此认定禁止出售。
+example (actor purpose national provincial : FactStatus) (h : actor ≠ .established) :
+    copySale.expected actor purpose national provincial = .undetermined := by
+  simp [copySale, h]
+
+end CnLaw.Semantics.Archives.Administration
+
+namespace CnLaw.Semantics.Waterways.Protection
+
+open CnLaw.Organization
+
+-- #2524
+-- 建设活动成立时，禁令判断仍取决于是否危及航道安全。
+example (risk : FactStatus) : danger.expected .established risk = risk := by
+  cases risk <;> decide
+
+end CnLaw.Semantics.Waterways.Protection
+
+namespace CnLaw.Semantics.Meteorology.Services
+
+open CnLaw.Organization
+
+-- #2525
+-- 国家基本气象站本身即可满足条例规定的中央审批站类条件。
+example (reference background : FactStatus) :
+    regulationCentral.expected reference .established background = .established := by
+  cases reference <;> cases background <;> decide
+
+-- 两类主管部门所属台站的身份均未证实时，内部专项授权保持未定。
+example (national provincial specific ownSystem : FactStatus)
+    (h : national.or provincial ≠ .established) :
+    specialist.expected national provincial specific ownSystem = .undetermined := by
+  simp [specialist, h]
+
+end CnLaw.Semantics.Meteorology.Services
+
+namespace CnLaw.Semantics.Social.MaternalInfantHealth.MedicalAdvice
+
+open CnLaw.Organization
+
+-- #2528
+-- 婚检后符合病期要件时，医师已提出意见只排除漏提，不消灭暂缓义务。
+example (disorder advised : FactStatus) :
+    deferral.expected .established .established disorder advised =
+      (.established, advised.not) := by
+  cases disorder <;> cases advised <;> decide
+
+end CnLaw.Semantics.Social.MaternalInfantHealth.MedicalAdvice
+
+namespace CnLaw.Semantics.CopyrightOwnership
+
+open CnLaw.Organization
+
+-- #2535
+example (kinds : OriginalKind → FactStatus) (byAuthor unpublished exhibits : FactStatus)
+    (h : exhibits ≠ .established) :
+    publicationDefence.expected kinds byAuthor unpublished exhibits = .undetermined := by
+  simp [publicationDefence, h]
+
+-- 已识别的一般职务作品，期间不能判定时保留未知。
+example (w : CnLaw.Semantics.EmploymentWork.Work)
+    (h : CnLaw.Semantics.EmploymentWork.rights w = .authorWithUnitPriority)
+    (r : CnLaw.TimePeriod.TimeUnknownReason) (same consent : FactStatus) :
+    sameModeBar.expected (some w) (.unknown r) same consent = .undetermined := by
+  simp [sameModeBar, h]
+
+end CnLaw.Semantics.CopyrightOwnership
+
+namespace CnLaw.Semantics.Economic.AssetAppraisal.Practice
+
+open CnLaw.Organization
+
+-- #2536
+-- 分开核对评估专业人员签署和评估机构出具的主体条件。
+example (person signed handled : FactStatus) (r : Report) (h : person ≠ .established) :
+    unhandled.expected person signed handled = .undetermined ∧
+    improperSignature.expected person signed r = .undetermined := by
+  simp [unhandled, improperSignature, h]
+
+example (agency issued : FactStatus) (r : Report) (h : agency ≠ .established) :
+    improperIssue.expected agency issued r = .undetermined := by
+  simp [improperIssue, h]
+
+end CnLaw.Semantics.Economic.AssetAppraisal.Practice
+
+namespace CnLaw.Semantics.LaborArbitration.MediationAccess
+
+open CnLaw.Organization
+
+-- #2537
+-- 没有指定期限却确认逾期未提供，证据冲突使后果待核。
+example (related controlled unable : FactStatus) :
+    (tribunalEvidence.expected related controlled unable .negated .established).2 =
+      .undetermined := by rfl
+
+end CnLaw.Semantics.LaborArbitration.MediationAccess
+
+namespace CnLaw.Semantics.Administrative.Degree.GrantingProcedure
+
+open CnLaw.Organization
+
+-- #2539
+example (members yes : Nat) (h : members = 0 ∨ members < yes) :
+    defenseVote.expected members yes = .undetermined := by
+  simp [defenseVote, h]
+
+end CnLaw.Semantics.Administrative.Degree.GrantingProcedure
+
+namespace CnLaw.Semantics.ProcuratorOffice.SelectionAndRecusal
+
+open CnLaw.Organization
+
+-- #2543
+-- 年限缺证与确定不足五年分列。
+example : fiveYears.expected none = .undetermined ∧
+    fiveYears.expected (some 4) = .negated := by decide
+
+end CnLaw.Semantics.ProcuratorOffice.SelectionAndRecusal
+
+namespace CnLaw.Semantics.Desertification.Project
+
+open CnLaw.Organization
+
+-- #2550
+example (publicBenefit competent : FactStatus) (provided : Service → FactStatus)
+    (h : publicBenefit.and competent ≠ .established) :
+    support.expected publicBenefit competent provided = .undetermined := by
+  simp [support, h]
+
+end CnLaw.Semantics.Desertification.Project
+
+namespace CnLaw.Semantics.IslandProtection.PlanningAndWorks
+
+open CnLaw.Organization
+
+-- #2551
+-- 排除改变岸线时，填海连岛仍是独立的限制事由。
+example (link : FactStatus) : strictRestriction.expected .negated link = link := by
+  cases link <;> decide
+
+end CnLaw.Semantics.IslandProtection.PlanningAndWorks
+
+namespace CnLaw.Semantics.ReturnedOverseasChinese.Safeguards
+
+open CnLaw.Organization
+
+-- #2555
+-- 归侨的私有房屋仍需核对是否在境内。
+example (domestic : FactStatus) :
+    ownership.expected ⟨.established, .negated⟩ .established domestic = domestic := by
+  cases domestic <;> decide
+
+end CnLaw.Semantics.ReturnedOverseasChinese.Safeguards
+
+namespace CnLaw.Semantics.HeroesMartyrs.MemorialAndRemedies
+
+open CnLaw.Organization
+
+-- #2562
+example (relative : FactStatus) (injury : Interest → FactStatus)
+    (h : relative ≠ .established) :
+    familySuit.expected relative injury = .undetermined := by
+  simp [familySuit, h]
+
+-- 无近亲属与已有近亲属起诉记录矛盾，不能确定顺位。
+example : priority.expected .negated .established = .undetermined := by decide
+
+end CnLaw.Semantics.HeroesMartyrs.MemorialAndRemedies
+
+namespace CnLaw.Semantics.Administrative.PoliceRank.Progression
+
+open CnLaw.Organization
+
+-- #2567
+-- 处正职现衔低于选升起点时不判，达到起点但拟升衔越过本职上限时则否定。
+example (evidence : Basis → FactStatus) :
+    selection.expected .«处正» .«二级警督» .«一级警督» evidence = .undetermined ∧
+    selection.expected .«处正» .«一级警督» .«二级警监» evidence = .negated :=
+  ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.Administrative.PoliceRank.Progression
+
+namespace CnLaw.Semantics.EmergencyResponse.Measures
+
+open CnLaw.Organization
+
+-- #2584
+-- 已发布且已宣布时，区分未知级别与已知不属于本组的级别。
+example :
+    ordinary.expected ⟨.established, .established, .established, none⟩ = .undetermined ∧
+    ordinary.expected ⟨.established, .established, .established, some .one⟩ = .negated ∧
+    heightened.expected ⟨.established, .established, .established, some .three⟩ = .negated := by
+  decide
+
+end CnLaw.Semantics.EmergencyResponse.Measures
+
+namespace CnLaw.Semantics.WorkplaceSafety.HazardResponse
+
+open CnLaw.Organization
+
+-- #2588
+-- 各条监督或报告义务均须先核适用主体，复工另查此前是否适用暂停措施。
+example (subject a b c : FactStatus) (h : subject ≠ .established) :
+    internalReport.expected subject a b = .undetermined ∧
+    escalation.expected subject a b c = .undetermined ∧
+    orders.expected subject a b = .undetermined := by
+  simp [internalReport, escalation, orders, h]
+
+example (covered removed approved : FactStatus) (h : covered ≠ .established) :
+    resumption.expected covered removed approved = .undetermined := by
+  simp [resumption, h]
+
+end CnLaw.Semantics.WorkplaceSafety.HazardResponse
+
+namespace CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxDischarge
+
+open CnLaw.Organization
+
+-- #2591
+example : improperHandling.expected .negated .undetermined = .negated := rfl
+
+end CnLaw.Semantics.Economic.Taxation.EnvironmentalTaxDischarge
+
+namespace CnLaw.Semantics.Economic.Taxation.VehicleAcquisitionFiling
+
+open CnLaw.Organization
+
+-- #2592
+-- 已确认境内取得并自用，排气量缺证与恰为 150 毫升分开处理。
+example : motorcycle.expected .established .established none = .undetermined ∧
+    motorcycle.expected .established .established (some (150, 1)) = .negated := by decide
+
+example : repeatBar.expected .negated .undetermined = .negated := rfl
+
+end CnLaw.Semantics.Economic.Taxation.VehicleAcquisitionFiling
+
+namespace CnLaw.Semantics.Economic.Taxation.MaintenanceTaxTiming
+
+open CnLaw.Organization
+
+-- #2594
+-- 已随增值税同时扣缴时，该项没有缺口，消费税事实不影响判断。
+example (consumption withConsumption : FactStatus) :
+    (withholding.expected .established consumption .established withConsumption).vatGap =
+      .negated := by rfl
+
+example (x : PairEvidence) (a b : Nat) (h : a ≠ b) :
+    timing.expected
+      { x with principalAccrual := some a, localAccrual := some b, paidTogether := .undetermined } =
+      .negated := by
+  simp [timing, h, FactStatus.and]
+
+end CnLaw.Semantics.Economic.Taxation.MaintenanceTaxTiming
+
+namespace CnLaw.Semantics.Administrative.UrbanRealEstate.DevelopmentTransfer
+
+open CnLaw.Organization
+
+-- #2618
+example (granted recovered : FactStatus) (f : Transfer) (h : granted ≠ .established) :
+    bars granted recovered f = (.undetermined, recovered) := by
+  simp [bars, h]
+
+example (allocated auction paid : FactStatus) (h : allocated ≠ .established) :
+    priorityStep allocated auction paid = .undetermined := by
+  simp [priorityStep, h]
+
+end CnLaw.Semantics.Administrative.UrbanRealEstate.DevelopmentTransfer
+
+namespace CnLaw.Semantics.Arbitration.ForeignReview
+
+open CnLaw.Organization
+
+-- #2620
+-- 组庭当日的记录缺少日内先后，不能直接据此认定备案逾期。
+example (s : CnLaw.TimePeriod.Ymd) (cal : CnLaw.TimePeriod.DaySchedule)
+    (a : FactStatus) (p : Particular → FactStatus) :
+    filing.expected s cal s a p = .undetermined := by
+  cases h : filingEnd.expected s cal <;> simp [filing, h]
+
+end CnLaw.Semantics.Arbitration.ForeignReview
+
+namespace CnLaw.Semantics.NationalFlag.Display
+
+open CnLaw.Organization
+
+-- #2623
+example (simultaneous : FactStatus) (atPlace : Position → FactStatus)
+    (h : simultaneous ≠ .established) :
+    placement.expected simultaneous atPlace = .undetermined := by
+  cases simultaneous <;> first | rfl | exact (h rfl).elim
+
+end CnLaw.Semantics.NationalFlag.Display
+
+namespace CnLaw.Semantics.Constitutional.EthnicUnity.CommunityServices
+
+open CnLaw.Organization
+
+-- #2631
+-- 地方政府层级过低与层级未知、机关类别不符分别核对。
+example :
+    countyScope ⟨.organizationType CnLaw.Semantics.Constitution.LocalOrgans.localGovernmentType,
+      some .belowCounty⟩ = .negated ∧
+    countyScope ⟨.organizationType CnLaw.Semantics.Constitution.LocalOrgans.localGovernmentType,
+      none⟩ = .undetermined ∧
+    countyScope ⟨.organizationType CnLaw.Semantics.Constitution.LocalOrgans.localCongressType,
+      none⟩ = .undetermined := by decide
+
+example (organize guide : Participation → FactStatus) :
+    participation.expected
+      ⟨.organization CnLaw.Semantics.OrganizationAuthority.stateCouncilOrgId, none⟩
+      organize guide = .undetermined := by rfl
+
+end CnLaw.Semantics.Constitutional.EthnicUnity.CommunityServices
+
+namespace CnLaw.Semantics.EnergySaving.Management
+
+open CnLaw.Organization
+
+-- #2632
+-- 须审且未发现程序违规或审查不通过时，是否已建成都不触发这两项禁令。
+example (built : FactStatus) :
+    review.expected .established .negated .negated built = (.negated, .negated) := by
+  cases built <;> decide
+
+example (built : FactStatus) :
+    review.expected .negated .established .negated built = (.undetermined, .undetermined) := rfl
+
+end CnLaw.Semantics.EnergySaving.Management
+
+namespace CnLaw.Semantics.Ecology.LandManagement.PenaltyTriggers
+
+open CnLaw.Organization
+
+-- #2884
+-- 构成犯罪待核不能覆盖主体或行为已排除的结论。
+example (a b c : FactStatus) :
+    article80.expected .negated .negated .undetermined = ⟨.negated, .negated⟩ ∧
+    article84.expected .negated a b c .undetermined = ⟨.negated, .negated⟩ := ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.Ecology.LandManagement.PenaltyTriggers

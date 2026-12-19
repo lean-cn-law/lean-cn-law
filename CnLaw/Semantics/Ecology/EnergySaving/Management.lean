@@ -45,7 +45,7 @@ theorem standards_stages (b g : FactStatus) :
        "相关项目应按照相关节能标准、规范建设，节能审查机关对项目不再单独进行节能审查，不再出具节能审查意见。"⟩,
        .companionNorm, "不单独审查不等于违反审查要求。"⟩]
      methods := [.literal, .systematic]
-     conclusion := "应审而未按规定审或审查未通过均触发。无需该审查却有未通过记录时保留冲突。"
+     conclusion := "应审而未按规定审查或审查未通过，禁止开工，已建成的禁止投用。无需审查却认定未按规定审查或审查未通过时，两项均保留待核。"
      scopeNote := "只核本次应否审查与程序禁令，不判整改后恢复。"
      externalFacts := ["是否须审、未按规定审查、审查未通过、建成。"] },
    fun required omitted failed built =>

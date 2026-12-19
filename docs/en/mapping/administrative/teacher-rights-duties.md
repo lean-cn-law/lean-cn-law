@@ -6,7 +6,7 @@ Module `CnLaw.Semantics.Administrative.Teachers.RightsDuties`, namespace `CnLaw.
 
 | Provision | What changes the result | Theorems |
 | --- | --- | --- |
-| 11.1.5, 11.2 | For a citizen applying to teach in higher education, the exam requirement in this paragraph applies when both postgraduate and undergraduate graduation credentials are absent. A degree alone does not establish the graduation record. | `exam_required_iff` |
+| 11.1.5, 11.2 | For a citizen applying for a higher education teaching qualification, the exam requirement in this paragraph applies when both postgraduate and undergraduate graduation credentials are absent. A degree alone does not establish the graduation record. | `exam_required_iff` |
 | 13.2 | The competent department must assess a request when the citizen has the requisite education or has passed the national qualification exam. With neither credential, the exam result controls this duty. Exam eligibility and the final decision are separate. | `recognition_iff`, `exam_controls_request` |
 | 7.1.4 | For a payment due, 1 fen less at the deadline leaves a shortfall. Equal payment or 1 fen more does not. Missing either amount leaves the test unresolved. | `pay_boundary`, `missing_pay` |
 | 25.1 | Compare same-period totals in fen on a common basis by cross-multiplying with headcounts. Equality and higher teacher pay both satisfy the floor. From equality, adding 1 fen to either total separates the means. Missing data or a headcount of 0 leaves the comparison unresolved. | `average_boundary`, `incomparable` |

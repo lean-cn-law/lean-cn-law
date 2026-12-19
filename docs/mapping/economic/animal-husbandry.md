@@ -7,7 +7,7 @@
 
 | 条款 | 可核验的判断 | 定理 |
 | --- | --- | --- |
-| 第24条第1款、第28条 | 从事种畜禽或商品代仔畜、雏禽生产经营原则上应取得许可证；仅限农户用于自繁自养加少量剩余出售，或饲养种公畜互助配种时免予办证。非农户主体一律不得援引第28条豁免，农户豁免事实未核定时保持待定。 | `farmerExempt_iff`、`licenseRequired_iff`、`nonHousehold_never_exempt`、`farmer_exemption_defeats_requirement`、`unresolved_exemption_stays_undetermined` |
+| 第24条第1款、第28条 | 从事种畜禽或商品代仔畜、雏禽生产经营原则上应取得许可证；仅限农户用于自繁自养加少量剩余出售，或饲养种公畜互助配种时免予办证。非农户不适用第28条。对已确认的农户，任一豁免事由成立即免办，另一项未核定无碍。两项均未成立且仍有待查项时，办证义务待定。 | `farmerExempt_iff`、`licenseRequired_iff`、`nonHousehold_never_exempt`、`farmer_exemption_defeats_requirement`、`unresolved_exemption_stays_undetermined` |
 | 第26条第1、2款 | 生产家畜卵子、精液、胚胎等遗传材料向省级农业农村主管部门申请，受理机关自收到申请之日起 60 个工作日内（含第 60 个工作日）决定是否发证；其他种畜禽由县级以上地方农业农村主管部门审核发放，本法未单设工作日上限。 | `issuingAuthority_provincial_iff`、`decisionDeadline_geneticMaterial_iff`、`decisionDeadline_otherBreedingStock_unspecified` |
 | 第27条第2款、第82条 | 无证经营受第28条农户豁免约束；收缴许可证仅适用于伪造、变造；情节严重吊销许可证仅适用于违证经营及转让、租借。罚款以违法所得 3 万元（3,000,000 分）为界分档：3 万元以上处 1–3 倍，不足 3 万元或无违法所得处 3 千至 3 万元（两端均含）。 | `art82_farmer_exempt_blocks_unlicensed`、`art82_unlicensed_fineDue_iff`、`art82_seize_iff`、`art82_revoke_iff`、`art82FineWithin_high_iff`、`art82FineWithin_low_iff`、`art82Fine_threshold_unique_overlap`、`art82Fine_threshold_jump` |
 | 第31条、第85条 | 第85条仅覆盖第31条第一项至第四项（冒充品种/配套系、低代冒充高代、不合格冒充种畜禽、未经批准进口销售），排除第五项（归第88条，其中缺检疫证明的由第88条第2款转致《动物防疫法》）与第六项（归第81条）；情节严重并处吊销许可证或营业执照。罚款以违法所得 5 万元（5,000,000 分）为界分档：5 万元以上处 1–5 倍，不足 5 万元或无违法所得处 5 千至 5 万元。 | `art85_triggers_items1_to_4_iff`、`art85_excludes_items5_and_6`、`art85_revoke_iff`、`art85FineWithin_high_iff`、`art85FineWithin_low_iff`、`art85Fine_threshold_unique_overlap`、`art85Fine_threshold_jump` |

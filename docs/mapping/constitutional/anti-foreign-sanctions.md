@@ -8,7 +8,7 @@
 
 | 条款 | 判断与边界 | 公开定理 |
 | --- | --- | --- |
-| 第三条第二款、第四条 | 外国国家行为、违反国际法和国际关系基本准则、遏制打压、针对我国公民或组织的歧视性限制措施、干涉内政须同时成立；对象为直接或间接参与制定、决定或实施该措施的个人、组织，方具列单资格。参与方式未核定时资格未定。 | `discriminatory_iff`、`listingEligible_iff`、`listing_unknown_participation` |
+| 第三条第二款、第四条 | 外国国家行为、违反国际法和国际关系基本准则、遏制打压、针对我国公民或组织的歧视性限制措施、干涉内政须同时成立；对象为直接或间接参与制定、决定或实施该措施的个人、组织，方具列单资格。其他要件成立，直接或间接参与这一项仍未核定时，资格未定。任一必要条件被否定则排除本条资格。 | `discriminatory_iff`、`listingEligible_iff`、`listing_unknown_participation` |
 | 第五条 | 尚未按第四条列单者，为清单个人的配偶或直系亲属（一），或为清单组织的高级管理人员、实际控制人（二），或为由清单个人担当高级管理人员的组织（三），或由清单个人、组织实际控制或参与设立、运营的组织（四），任一成立即具延伸措施资格；已按第四条列单者被明文排除于本条之外。 | `extendedEligible_iff`、`extended_excludes_already_listed`、`extended_item4_organization_status` |
 | 第六条 | 对象须为第四条或第五条规定的个人、组织。签证入境类不另设条件；财产类须财产在我国境内且属动产、不动产或其他各类财产；交易合作类行为主体须为我国境内组织、个人；“其他必要措施”以必要性外部认定为前提，“等”字与配套规定的列举（包括罚款）均为开放表述。 | `countermeasureSubject_iff`、`visaMeasureWithin_iff`、`propertyMeasureWithin_iff`、`transactionMeasureWithin_iff`、`otherNecessaryMeasureWithin_iff` |
 | 第八条 | 所依据情形发生变化时，暂停、变更、取消三种处置均落入授权范围；未变化则不由此条进入。 | `disposition_iff` |

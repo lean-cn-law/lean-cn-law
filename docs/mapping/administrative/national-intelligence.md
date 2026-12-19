@@ -13,7 +13,7 @@
 | 第 19 条、第 29 条与第 7 条第 1 款对照：内部禁止泄露三类客体（国家秘密、商业秘密、个人信息）与第 29 条行政拘留罚则仅覆盖“与国家情报工作有关的国家秘密”之客体不对称 | `ProtectedSecretKind`, `art19InternalDisclosureProhibited`, `art29AdminDetentionCoversSecret` | `art19_vs_art29_secret_scope_asymmetry` |
 | 第 23 条与第 7 条第 2 款对照：工作人员及合作关系人员本人与近亲属人身安全保护营救；一般未建立合作关系的协助公民不在第 23 条明列主体范围内 | `ProtectionEligibleRole`, `ThreatenedPerson`, `art23ProtectionDutyTriggered` | `art23_protection_iff`, `art23_general_citizen_outside_literal_scope` |
 | 第 24 条第 2 款（2018-04-27 修正版）：协助安置工作的八类明列政府部门（含 2018 年新增退役军人事务、医疗保障） | `ResettlementDepartment`, `resettlementDeptScope2018`, `resettlementDeptMapping2018` | `art24p2_2018_departments_count` |
-| 第 25 条第 1、2 款：伤残牺牲死亡抚恤优待与支持协助导致财产损失补偿双轨救济 | `art25p1PensionEligible`, `art25p2PropertyCompEligible` | `art25_relief_iff` |
+| 第 25 条第 1、2 款：因开展或支持、协助、配合国家情报工作致伤残、牺牲或死亡的人员享有相应抚恤优待。个人或组织因支持、协助、配合该工作遭受财产损失的，另核补偿。 | `art25p1PensionEligible`, `art25p2PropertyCompEligible` | `art25_relief_iff` |
 | 第 28–31 条：1–15 日拘留闭区间校验；军队情报机构无第 28、29 条行政拘留/警告处罚权之主体权限不对称；第四章均不直接设行政罚款；第 30 条转致《治安管理处罚法》与第 31 条内部处分分流 | `PenaltyAuthority`, `penaltyAuthorityRefs`, `art28_29HasAdminPenaltyPower`, `art28_29DetentionDaysValid`, `art28_29DetentionAuthorized`, `OffenseTrack`, `AdminSanctionKind`, `LiabilityDisposition`, `chapter4Liability` | `art28_29_detention_days_iff`, `art28_29_detention_authorized_iff`, `art28_29_military_intel_no_detention_power`, `chapter4_sanction_structure_split`, `art30_vs_art31_non_criminal_path` |
 
 **建模边界与待法学复核线索**：
