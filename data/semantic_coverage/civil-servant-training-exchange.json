@@ -1,0 +1,434 @@
+[
+  {
+    "law_id": "cn_04_045",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article66Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article66Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article66Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article66Paragraph2StateInstitutions_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article66Paragraph2StateInstitutions_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article66Paragraph2StateInstitutions_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article66Paragraph2Delegation_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article66Paragraph2Delegation_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "66",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article66Paragraph2Delegation_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article67Paragraph1NewRecruit_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article67Paragraph1NewRecruit_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article67Paragraph1NewRecruit_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article67Paragraph1LeadershipPromotion_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article67Paragraph1LeadershipPromotion_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article67Paragraph1LeadershipPromotion_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article67Paragraph1SpecialWork_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article67Paragraph1SpecialWork_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article67Paragraph1SpecialWork_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article67Paragraph1InService_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article67Paragraph1InService_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article67Paragraph1InService_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article67Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article67Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article67Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article68Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article68Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article68Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article68Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article68Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article68Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article68Paragraph3_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article68Paragraph3_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "68",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article68Paragraph3_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article69Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article69Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article69Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article69Paragraph3_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article69Paragraph3_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article69Paragraph3_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article70Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article70Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article70Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article70Paragraph2Candidate_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article70Paragraph2Candidate_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article70Paragraph2Candidate_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article70Paragraph2Examination_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article70Paragraph2Examination_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article70Paragraph2Examination_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article71Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article71Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article71Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article71Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article71Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article71Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article71Paragraph3_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article71Paragraph3_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article71Paragraph3_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article71Paragraph4_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article71Paragraph4_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article71Paragraph4_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article72Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article72Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article72Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article72Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article72Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article72Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article73Paragraph1_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article73Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article73Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article73Paragraph2_established"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article73Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_04_045",
+    "article": "73",
+    "module": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange",
+    "theorem": "CnLaw.Semantics.Administrative.CivilServant.TrainingExchange.article73Paragraph2_characterization"
+  }
+]
