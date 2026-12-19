@@ -1,0 +1,188 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "349",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.new_outfall_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "349",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.new_outfall_exception_defeats"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "352",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.sea_discharge_forbidden_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "352",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.strict_control_not_prohibition"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "352",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.strict_control_trigger_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "353",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.pathogen_violation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "353",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.pathogen_standard_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "357",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.shore_waste_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "357",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.shore_waste_exception_defeats"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "359",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.hazardous_transit_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "359",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.hazardous_other_sea_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "359",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.hazardous_written_consent_must_precede"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "359",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.hazardous_zone_unknown_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "363",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.coastal_project_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "363",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.coastal_project_policy_conforming"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "363",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.coastal_project_policy_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "371",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.ocean_dumping_violation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "371",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.ocean_dumping_individual_cannot_use_permit"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "371",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.ocean_dumping_foreign_absolute"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "371",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.ocean_dumping_procedure_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "371",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.ocean_dumping_report_alone_insufficient"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "371",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.ocean_dumping_actor_unknown_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "379",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.sea_incineration_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "379",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.sea_incineration_incidental_excluded"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "379",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.sea_incineration_incidental_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "379",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.radioactive_sea_disposal_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "384",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.hazardous_cargo_violation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "384",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.hazardous_cargo_approval_does_not_cure"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "388",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.dismantling_controls_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "388",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.beach_shipbreaking_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "388",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarinePollution.beach_breaking_not_cured_by_controls"
+  }
+]
