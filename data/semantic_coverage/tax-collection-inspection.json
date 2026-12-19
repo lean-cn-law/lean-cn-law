@@ -1,0 +1,146 @@
+[
+  {
+    "law_id": "cn_05_012",
+    "article": "54",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.depositQueryAuthorized_established_iff"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "54",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.depositQueryAuthorized_fail_closed"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "54",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.depositQueryAuthorized_both_undetermined"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "54",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.savingsQueryAuthorized_established_iff"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "54",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.savingsQueryAuthorized_not_case"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "54",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.savingsQueryAuthorized_higher_approval_gate"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "54",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.savingsQueryAuthorized_both_undetermined"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "54",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.useBeyondTaxProhibited_established_iff"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "54",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.useBeyondTaxProhibited_outside_use_not_compliant"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.priorPeriodMeasure_established_iff"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.priorPeriodMeasure_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.acceptInspectionRequired_identity"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.acceptInspectionRequired_unlawful_no_duty"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.noRefuseNoConceal_established_iff"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.noRefuseNoConceal_refusal_negates_duty"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "57",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.thirdPartyCooperation_established_iff"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "57",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.thirdPartyCooperation_unlawful_no_duty"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "57",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.thirdPartyCooperation_both_undetermined"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "58",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.evidenceRecordingAuthorized_established_iff"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "58",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.evidenceRecordingAuthorized_not_case"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.showCredentialDuty_established_iff"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.showCredentialDuty_either_missing"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.refusalRight_established_iff"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection",
+    "theorem": "CnLaw.Semantics.Economic.TaxCollection.TaxInspection.refusalRight_shown_no_refusal"
+  }
+]
