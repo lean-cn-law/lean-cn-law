@@ -1,0 +1,74 @@
+[
+  {
+    "law_id": "cn_06_018",
+    "article": "32",
+    "module": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies",
+    "theorem": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies.exit_refusal_test"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "33",
+    "module": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies",
+    "theorem": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies.exit_detail_effect"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "36",
+    "module": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies",
+    "theorem": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies.exit_mutual_permission"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "44",
+    "module": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies",
+    "theorem": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies.exit_expiry_ground"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "44",
+    "module": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies",
+    "theorem": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies.exit_bankruptcy_independent"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "46",
+    "module": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies",
+    "theorem": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies.exit_negotiated_pay_test"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "46",
+    "module": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies",
+    "theorem": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies.exit_initiator_difference"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "46",
+    "module": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies",
+    "theorem": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies.exit_expiry_pay_test"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "46",
+    "module": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies",
+    "theorem": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies.exit_renewal_exception"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "48",
+    "module": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies",
+    "theorem": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies.exit_clause_overlap"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "48",
+    "module": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies",
+    "theorem": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies.exit_remedy_split"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "48",
+    "module": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies",
+    "theorem": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies.exit_impossible_damages"
+  }
+]
