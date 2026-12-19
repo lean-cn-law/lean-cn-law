@@ -1,0 +1,104 @@
+[
+  {
+    "law_id": "cn_03_020",
+    "article": "64",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.resolutionChallengeGrounds_iff"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "64",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.timelyChallenge_iff"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "64",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.resolution_challenge_boundaries"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "65",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.courtRulingTriggered_iff"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "65",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.announcement_without_separate_notice"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "65",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.separate_notice_without_announcement"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.secondParagraphThreshold_iff"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.applicantEligible_iff"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.first_paragraph_eligibility"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.second_paragraph_eligibility"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.half_threshold_boundary"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.threshold_examples"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.unnotified_absent_literal_vs_protective"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.meeting_reconsideration_scenario"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.protective_start_fail_closed"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.candidate_status_and_holds"
+  },
+  {
+    "law_id": "cn_03_020",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.MeetingReconsideration",
+    "theorem": "CnLaw.Semantics.Bankruptcy.MeetingReconsideration.candidate_readings_disagree"
+  }
+]
