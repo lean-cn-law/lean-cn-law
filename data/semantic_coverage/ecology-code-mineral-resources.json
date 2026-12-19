@@ -1,0 +1,50 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "773",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MineralResourcesEco",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MineralResourcesEco.art773_breaches_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "774",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MineralResourcesEco",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MineralResourcesEco.art774_duties_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "774",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MineralResourcesEco",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MineralResourcesEco.art774_boundaries"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "775",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MineralResourcesEco",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MineralResourcesEco.art775_order_method_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "775",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MineralResourcesEco",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MineralResourcesEco.art775_component_breaches_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "776",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MineralResourcesEco",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MineralResourcesEco.art776_shoreline_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "776",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MineralResourcesEco",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MineralResourcesEco.art776_proof_duties_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "777",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MineralResourcesEco",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MineralResourcesEco.art777_coal_and_restoration_iff"
+  }
+]
