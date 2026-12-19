@@ -1,0 +1,50 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "719",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.GrasslandProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.GrasslandProtection.development_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "719",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.GrasslandProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.GrasslandProtection.development_one_harm_sufficient"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "719",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.GrasslandProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.GrasslandProtection.grazing_balance_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "719",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.GrasslandProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.GrasslandProtection.grazing_prevention_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "719",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.GrasslandProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.GrasslandProtection.rest_trigger_and_subsidy_readings"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "720",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.GrasslandProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.GrasslandProtection.reclaimed_grassland_duties_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "720",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.GrasslandProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.GrasslandProtection.restricted_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "720",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.GrasslandProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.GrasslandProtection.exception_source_boundary"
+  }
+]
