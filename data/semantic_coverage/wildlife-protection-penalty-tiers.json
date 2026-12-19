@@ -1,0 +1,470 @@
+[
+  {
+    "law_id": "cn_07_008",
+    "article": "45",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article45_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "45",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article45_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "45",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article45_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "46",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article46_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "46",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article46_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "46",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article46_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "47",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article47_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "47",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article47_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "47",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article47_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article48Paragraph1_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article48Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article48Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article48Paragraph2_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article48Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article48Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article49Paragraph1_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article49Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article49Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article49Paragraph2_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article49Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article49Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article49Paragraph3_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article49Paragraph3_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article49Paragraph3_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "50",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article50Paragraph1_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "50",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article50Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "50",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article50Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "50",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article50Paragraph2_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "50",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article50Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "50",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article50Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "50",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article50Paragraph3_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "50",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article50Paragraph3_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "50",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article50Paragraph3_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "51",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article51Paragraph1_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "51",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article51Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "51",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article51Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "51",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article51Paragraph2_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "51",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article51Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "51",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article51Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article52Paragraph1_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article52Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article52Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article52Paragraph2_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article52Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article52Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article52Paragraph3_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article52Paragraph3_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article52Paragraph3_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article53Paragraph1Protected_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article53Paragraph1Protected_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article53Paragraph1Protected_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article53Paragraph1Other_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article53Paragraph1Other_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article53Paragraph1Other_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article53Paragraph2Protected_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article53Paragraph2Protected_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article53Paragraph2Protected_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article53Paragraph2Other_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article53Paragraph2Other_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article53Paragraph2Other_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "54",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article54_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "54",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article54_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "54",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article54_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "56",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article56_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "56",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article56_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "56",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article56_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article57_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article57_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "57",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article57_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "58",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article58_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "58",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article58_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "58",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article58_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "59",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article59_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "59",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article59_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "59",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article59_characterization"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "60",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article60_established"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "60",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article60_gates"
+  },
+  {
+    "law_id": "cn_07_008",
+    "article": "60",
+    "module": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Ecology.WildlifeProtection.PenaltyTiers.article60_characterization"
+  }
+]
