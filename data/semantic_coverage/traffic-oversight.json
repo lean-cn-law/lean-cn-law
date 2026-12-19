@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_04_044",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.TrafficOversight.Enforcement",
+    "theorem": "CnLaw.Semantics.TrafficOversight.traffic_treasury_shortfall"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.TrafficOversight.Enforcement",
+    "theorem": "CnLaw.Semantics.TrafficOversight.traffic_treasury_missing"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "82",
+    "module": "CnLaw.Semantics.Administrative.TrafficOversight.Enforcement",
+    "theorem": "CnLaw.Semantics.TrafficOversight.traffic_treasury_cent"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.TrafficOversight.Enforcement",
+    "theorem": "CnLaw.Semantics.TrafficOversight.traffic_other_tie_test"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.TrafficOversight.Enforcement",
+    "theorem": "CnLaw.Semantics.TrafficOversight.traffic_recusal_required"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.TrafficOversight.Enforcement",
+    "theorem": "CnLaw.Semantics.TrafficOversight.traffic_recusal_negative"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.TrafficOversight.Enforcement",
+    "theorem": "CnLaw.Semantics.TrafficOversight.traffic_supervision_duty"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.TrafficOversight.Enforcement",
+    "theorem": "CnLaw.Semantics.TrafficOversight.traffic_complaint_remit"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.TrafficOversight.Enforcement",
+    "theorem": "CnLaw.Semantics.TrafficOversight.traffic_quota_forms"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.TrafficOversight.Enforcement",
+    "theorem": "CnLaw.Semantics.TrafficOversight.traffic_assessment_criterion"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "87",
+    "module": "CnLaw.Semantics.Administrative.TrafficOversight.Enforcement",
+    "theorem": "CnLaw.Semantics.TrafficOversight.traffic_correction_scope"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "87",
+    "module": "CnLaw.Semantics.Administrative.TrafficOversight.Enforcement",
+    "theorem": "CnLaw.Semantics.TrafficOversight.traffic_release_route"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "87",
+    "module": "CnLaw.Semantics.Administrative.TrafficOversight.Enforcement",
+    "theorem": "CnLaw.Semantics.TrafficOversight.traffic_minor_correction"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "87",
+    "module": "CnLaw.Semantics.Administrative.TrafficOversight.Enforcement",
+    "theorem": "CnLaw.Semantics.TrafficOversight.traffic_before_release"
+  }
+]
