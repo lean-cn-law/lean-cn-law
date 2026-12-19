@@ -109,6 +109,12 @@
   },
   {
     "law_id": "cn_04_004",
+    "article": "79",
+    "module": "CnLaw.Semantics.Administrative.CulturalRelics.Permissions",
+    "theorem": "CnLaw.Semantics.CulturalRelics.Permissions.showExit_review_and_selected_approval"
+  },
+  {
+    "law_id": "cn_04_004",
     "article": "80",
     "module": "CnLaw.Semantics.Administrative.CulturalRelics.Permissions",
     "theorem": "CnLaw.Semantics.CulturalRelics.Permissions.original_examiner"

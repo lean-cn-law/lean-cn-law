@@ -348,6 +348,22 @@ theorem approval_switch (n t : Option Nat) (d c : FactStatus) :
     simp [showExit, h, FactStatus.all, FactStatus.and_established, FactStatus.established_and,
       FactStatus.not]
 
+/-- 清单有效且无禁展品时，审批层级只决定核对哪份批文，两条路径均须审核、登记。 -/
+theorem showExit_review_and_selected_approval (n t : Option Nat) (r d c : FactStatus)
+    (valid : escalation.expected n t ≠ .undetermined) :
+    showExit.expected n t .negated .negated r d c =
+      r.and (if escalation.expected n t = .established then c else d) := by
+  cases h : escalation.expected n t <;>
+    simp [showExit, h, FactStatus.all, FactStatus.and_established, FactStatus.established_and,
+      FactStatus.not] at valid ⊢
+
+-- 一级展品占 1/4，仅有国务院批文。若升级时将审核登记固定为肯定，下列两例都会误判为通过。
+example : showExit.expected (some 1) (some 4) .negated .negated .negated
+    .negated .established = .negated := by decide
+
+example : showExit.expected (some 1) (some 4) .negated .negated .undetermined
+    .negated .established = .undetermined := by decide
+
 example : showExit.expected (some 1) (some 5) .negated .negated .negated
     .established .established = .negated := by decide
 
