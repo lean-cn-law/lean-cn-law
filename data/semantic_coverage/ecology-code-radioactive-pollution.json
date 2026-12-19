@@ -1,0 +1,248 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "606",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.product_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "606",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.conforming_product_not_prohibited"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "606",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.unknown_standard_open"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "606",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.out_of_scope_not_prohibited"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "610",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.label_omission_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "610",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.site_omission_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "610",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.ray_device_transport_not_site_scope"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "610",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.unknown_label_open"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "618",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.goods_facility_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "618",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.zone_broad_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "618",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.zone_narrow_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "618",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.zone_readings_diverge"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "618",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.zone_threat_unknown_open"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "623",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.unlicensed_operation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "623",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.online_sale_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "623",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.online_sale_independent_of_license_and_subject"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "623",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.unknown_license_open"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "623",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.non_sale_online_not_prohibited"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "625",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.co_storage_violation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "625",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.separation_violation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "625",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.safeguards_violation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "625",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.records_violation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "625",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.other_similar_item_covered"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "639",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.low_mid_disposal_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "639",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.high_level_disposal_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "639",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.water_disposal_violation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "639",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.unknown_level_open"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "639",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.water_disposal_prohibited_all_levels"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "642",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.exemption_blocked_by_disposal"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "642",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.own_waste_storage_treatment_exempt"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "642",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.license_omission_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "642",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.operation_violation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "642",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.operation_unknown_not_presumed"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "642",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.entrustment_violation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "642",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.licensed_recipient_permitted"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "642",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.entrustment_reading_conflict_undetermined"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "642",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.entrustment_unknown_exemption_open"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "643",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.transboundary_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "643",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.lawful_import_or_transit_not_prohibited"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "643",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.unknown_lawfulness_open"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "643",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.RadioactivePollution.no_transfer_no_prohibition"
+  }
+]
