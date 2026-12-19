@@ -1,0 +1,242 @@
+[
+  {
+    "law_id": "cn_07_003",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article63_established"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article63_gates"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article63_triggers_iff"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article63_criminal_discipline_exclusive"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article63Recovery_established"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article63Recovery_gates"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article63Recovery_triggers_iff"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "63",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article63Recovery_no_approval_no_illegal_use"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "64",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article64_established"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "64",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article64_gates"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "64",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article64_fine_characterization"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "64",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article64_triggers_iff"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "65",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article65_established"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "65",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article65_gates"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "65",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article65_fine_characterization"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "65",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article65_triggers_iff"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "66",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article66_established"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "66",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article66_gates"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "66",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article66_fine_characterization"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "66",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article66_triggers_iff"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "68",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article68_established"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "68",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article68_gates"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "68",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article68_fine_characterization"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "68",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article68_triggers_iff"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "70",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article70_established"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "70",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article70_gates"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "70",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article70_fine_characterization"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "70",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article70_triggers_iff"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "71",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article71Demolition_established"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "71",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article71Demolition_gates"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "71",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article71Demolition_triggers_iff"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "71",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article71Demolition_no_building_no_forced"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "71",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article71Restoration_established"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "71",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article71Restoration_gates"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "71",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article71Restoration_triggers_iff"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "71",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article71Restoration_not_expired_no_substitute"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "72",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article72_established"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "72",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article72_gates"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "72",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article72_triggers_iff"
+  },
+  {
+    "law_id": "cn_07_003",
+    "article": "72",
+    "module": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.Grassland.PenaltyTriggers.article72_triggers_equal"
+  }
+]
