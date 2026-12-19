@@ -1,0 +1,68 @@
+[
+  {
+    "law_id": "cn_03_013",
+    "article": "88",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestor.Remedies",
+    "theorem": "CnLaw.Semantics.SecuritiesInvestor.Remedies.securities_information_response"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "89",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestor.Remedies",
+    "theorem": "CnLaw.Semantics.SecuritiesInvestor.Remedies.securities_proof_burden"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "89",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestor.Remedies",
+    "theorem": "CnLaw.Semantics.SecuritiesInvestor.Remedies.securities_unfinished_proof"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "90",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestor.Remedies",
+    "theorem": "CnLaw.Semantics.SecuritiesInvestor.Remedies.securities_solicitation_damage"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "90",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestor.Remedies",
+    "theorem": "CnLaw.Semantics.SecuritiesInvestor.Remedies.securities_paid_without_damage"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "92",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestor.Remedies",
+    "theorem": "CnLaw.Semantics.SecuritiesInvestor.Remedies.securities_bond_representation"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "94",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestor.Remedies",
+    "theorem": "CnLaw.Semantics.SecuritiesInvestor.Remedies.securities_mediation_conditions"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "94",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestor.Remedies",
+    "theorem": "CnLaw.Semantics.SecuritiesInvestor.Remedies.securities_mediation_and_burden"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "95",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestor.Remedies",
+    "theorem": "CnLaw.Semantics.SecuritiesInvestor.Remedies.securities_initial_registration"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "95",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestor.Remedies",
+    "theorem": "CnLaw.Semantics.SecuritiesInvestor.Remedies.securities_delegation_boundary"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "95",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesInvestor.Remedies",
+    "theorem": "CnLaw.Semantics.SecuritiesInvestor.Remedies.securities_missing_count"
+  }
+]
