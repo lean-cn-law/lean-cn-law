@@ -1,0 +1,206 @@
+[
+  {
+    "law_id": "cn_05_004",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.guaranteeDuty_always_established"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.guaranteeDuty_unknown_not_violation"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.instigationBarred_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.instigationBarred_unknown_stays"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.instigationBarred_no_instigation_not_barred"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.refusalCorrectionRight_identity"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "26",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.refusalCorrectionRight_unknown_not_excluded"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.discrepancyHandling_self_handle_established"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.discrepancyHandling_no_authority_established"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "27",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.discrepancyHandling_unknown_blocks"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.reportingRight_identity"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.reportingRight_unknown_not_excluded"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.reportHandling_authorized_established"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.reportHandling_no_authority_established"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.reportHandling_unknown_blocks"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.informationDisclosureBarred_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.informationDisclosureBarred_unknown_stays"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.auditProvideDuty_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.auditProvideDuty_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.auditProvideDuty_both_undetermined"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.falseReportRequestBarred_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.falseReportRequestBarred_unknown_stays"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.auditSupervisionPower_always_established"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.fiscalSupervisionScope_always_established"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.financialInquiryPower_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.financialInquiryPower_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.financialInquiryPower_both_undetermined"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.inquirySupportDuty_identity"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.inquirySupportDuty_unknown_not_violation"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.departmentalInspection_always_established"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.inspectionCooperationDuty_always_established"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.conclusionReuseDuty_established_iff"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.conclusionReuseDuty_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_004",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.Accounting.Supervision",
+    "theorem": "CnLaw.Semantics.Economic.Accounting.Supervision.conclusionReuseDuty_both_undetermined"
+  }
+]
