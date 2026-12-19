@@ -179,6 +179,16 @@ python scripts/review_binding_impact.py ../before-bindings.json ../after-binding
 
 即使没有题目引用某个绑定，也会单独比较它和模型的定义。请查阅 `unmatched_changes` 中尚未归题的变化。两侧的 `coverage` 分列未列定理、未解析和未命中绑定的题目。零命中也可能只是当前题库没有覆盖相应模型。
 
+两个专题可能独立实现了同一句条文。比较时加上 `--quote-candidates`，可单列引文逐字相同、该版却未查到依赖路径的题目和绑定。
+
+```sh
+python scripts/review_binding_impact.py ../before-bindings.json ../after-bindings.json --quote-candidates
+```
+
+`quote_candidates` 按题号分别列出前后两版的线索。用 `source_id` 找到原题或归并材料，用 `binding` 回查 `changes` 中该版的法源、解释和改动。工具只对照题目引文与模型主引文，保留空格和标点，排除空白引文。绑定出现或消失、法源或读法等字段变化、绑定自身或其明列模型的声明变化，都可触发提示。仅模块路径、模型类型清单或间接依赖的指纹变化不触发提示。
+
+例如[紧急状态宣布主体的讨论](https://github.com/lean-cn-law/lean-cn-law/issues/2147)中，题目 `352165f06786` 引用[《中华人民共和国宪法》（2018 年修正）](https://www.gjxfj.gov.cn/2018-03/11/c_139957579.htm)第八十条。主席职权模型的变化可凭该段引文提示人工核对。该条还涉及其他职权，须再核对版本及具体前提。第八十九条第十六项另有引文，仍需另查。提示不改变 `affected`、覆盖统计或复核状态。
+
 解释已声明只说明模型提供了解释信息。涉及历史版本时，缺少相应 Norm 或独立核验记录的部分仍待核验。报告不认定法律解释正确，也不写入个人记录或正式台账。
 
 ### 生成增量题包和前后对照页
