@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 
 /-!
@@ -25,11 +26,11 @@ private theorem not_yes (a : FactStatus) :
     a.not = .established ↔ a = .negated := by cases a <;> decide
 
 @[legal_source] def priorityText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_012", "2007-06-01", 60, "1"⟩
+  provision := ⟨.registered "cn_03_012", "2006-08-27", 60, "1"⟩
   quotation := "有限合伙企业及其合伙人适用本章规定；本章未作规定的，适用本法第二章第一节至第五节关于普通合伙企业及其合伙人的规定。"
 
 @[legal_source] def profitText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_012", "2007-06-01", 69, "1"⟩
+  provision := ⟨.registered "cn_03_012", "2006-08-27", 69, "1"⟩
   quotation := "有限合伙企业不得将全部利润分配给部分合伙人；但是，合伙协议另有约定的除外。"
 
 /-- 对同一分配方案计数。总人数含普通和有限合伙人，受分配人数按实际受益人去重。
@@ -71,15 +72,15 @@ theorem malformed_profit_tally (n r : Nat) (h : r = 0 ∨ n < r) :
   simp [profitBar, h, FactStatus.not, FactStatus.and]
 
 @[legal_source] def dealingText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_012", "2007-06-01", 70, "1"⟩
+  provision := ⟨.registered "cn_03_012", "2006-08-27", 70, "1"⟩
   quotation := "有限合伙人可以同本有限合伙企业进行交易；但是，合伙协议另有约定的除外。"
 
 @[legal_source] def competitionText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_012", "2007-06-01", 71, "1"⟩
+  provision := ⟨.registered "cn_03_012", "2006-08-27", 71, "1"⟩
   quotation := "有限合伙人可以自营或者同他人合作经营与本有限合伙企业相竞争的业务；但是，合伙协议另有约定的除外。"
 
 @[legal_source] def pledgeText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_012", "2007-06-01", 72, "1"⟩
+  provision := ⟨.registered "cn_03_012", "2006-08-27", 72, "1"⟩
   quotation := "有限合伙人可以将其在有限合伙企业中的财产份额出质；但是，合伙协议另有约定的除外。"
 
 /-- 逐事项核定另有约定及其在本案中的效果。约定可能附条件，
@@ -156,7 +157,7 @@ theorem mixed_terms :
       (.established, .established, .negated) := by decide
 
 @[legal_source] def transferText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_012", "2007-06-01", 73, "1"⟩
+  provision := ⟨.registered "cn_03_012", "2006-08-27", 73, "1"⟩
   quotation := "有限合伙人可以按照合伙协议的约定向合伙人以外的人转让其在有限合伙企业中的财产份额，但应当提前三十日通知其他合伙人。"
 
 /-- 名册中每一其他合伙人占一行。天数为该次通知在拟转让前依法核定的提前日数。
@@ -223,5 +224,134 @@ theorem incomplete_register :
 
 theorem notice_cannot_cure (c : FactStatus) (xs : List Notice) :
     outsideTransfer.expected .negated c xs = .negated := by rfl
+
+/-! ## 逐条原文机器对照投影（NormVerify） -/
+
+/-- 第60条、第69条至第73条的结构化规范条款类型。 -/
+@[legal_model, legal_non_action] inductive LimitedPartnerNormClause where
+  | art60p1ChapterPriority
+  | art69p1ProfitBar
+  | art70p1SelfDealing
+  | art71p1Competition
+  | art72p1SharePledge
+  | art73p1OutsideTransfer
+  | art73p1AdvanceNotice
+  deriving DecidableEq
+
+@[legal_model] def art60p1Model : LegalModel (List LimitedPartnerNormClause) :=
+  priorityText.literalModel
+    "有限合伙企业及其合伙人优先适用第三章，未作规定的适用第二章第一节至第五节。"
+    "仅核对第60条第1款。"
+    [.art60p1ChapterPriority]
+
+@[legal_model] def art60p1Mapping : LegalModel.EnumerationMapping art60p1Model :=
+  art60p1Model.mapSingle "有限合伙企业及其合伙人适用本章规定；本章未作规定的，适用本法第二章第一节至第五节关于普通合伙企业及其合伙人的规定"
+
+@[norm_projection] def art60p1Projection : LegalModel.EnumerationProjection art60p1Model :=
+  art60p1Mapping.statement .other "有限合伙企业及其合伙人"
+    (decode := art60p1Mapping.decodeExact
+      "适用本章规定；本章未作规定的，适用本法第二章第一节至第五节关于普通合伙企业及其合伙人的规定"
+      "有限合伙企业及其合伙人适用本章规定；本章未作规定的，适用本法第二章第一节至第五节关于普通合伙企业及其合伙人的规定")
+    (exceptions := ["本章未作规定的"])
+
+@[legal_model] def art69p1Model : LegalModel (List LimitedPartnerNormClause) :=
+  profitText.literalModel
+    "有限合伙企业不得将全部利润分配给部分合伙人，合伙协议另有约定的除外。"
+    "仅核对第69条第1款。"
+    [.art69p1ProfitBar]
+
+@[legal_model] def art69p1Mapping : LegalModel.EnumerationMapping art69p1Model :=
+  art69p1Model.mapSingle "有限合伙企业不得将全部利润分配给部分合伙人；但是，合伙协议另有约定的除外"
+
+@[norm_projection] def art69p1Projection : LegalModel.EnumerationProjection art69p1Model :=
+  art69p1Mapping.statement .prohibition "有限合伙企业"
+    (decode := art69p1Mapping.decodeExact
+      "不得将全部利润分配给部分合伙人"
+      "有限合伙企业不得将全部利润分配给部分合伙人；但是，合伙协议另有约定的除外")
+    (exceptions := ["合伙协议另有约定的除外"])
+
+@[legal_model] def art70p1Model : LegalModel (List LimitedPartnerNormClause) :=
+  dealingText.literalModel
+    "有限合伙人可以同本有限合伙企业进行交易，合伙协议另有约定的除外。"
+    "仅核对第70条第1款。"
+    [.art70p1SelfDealing]
+
+@[legal_model] def art70p1Mapping : LegalModel.EnumerationMapping art70p1Model :=
+  art70p1Model.mapSingle "有限合伙人可以同本有限合伙企业进行交易；但是，合伙协议另有约定的除外"
+
+@[norm_projection] def art70p1Projection : LegalModel.EnumerationProjection art70p1Model :=
+  art70p1Mapping.statement .permission "有限合伙人"
+    (decode := art70p1Mapping.decodeExact
+      "可以同本有限合伙企业进行交易"
+      "有限合伙人可以同本有限合伙企业进行交易；但是，合伙协议另有约定的除外")
+    (exceptions := ["合伙协议另有约定的除外"])
+
+@[legal_model] def art71p1Model : LegalModel (List LimitedPartnerNormClause) :=
+  competitionText.literalModel
+    "有限合伙人可以自营或与他人合作经营与本企业相竞争的业务，合伙协议另有约定的除外。"
+    "仅核对第71条第1款。"
+    [.art71p1Competition]
+
+@[legal_model] def art71p1Mapping : LegalModel.EnumerationMapping art71p1Model :=
+  art71p1Model.mapSingle "有限合伙人可以自营或者同他人合作经营与本有限合伙企业相竞争的业务；但是，合伙协议另有约定的除外"
+
+@[norm_projection] def art71p1Projection : LegalModel.EnumerationProjection art71p1Model :=
+  art71p1Mapping.statement .permission "有限合伙人"
+    (decode := art71p1Mapping.decodeExact
+      "可以自营或者同他人合作经营与本有限合伙企业相竞争的业务"
+      "有限合伙人可以自营或者同他人合作经营与本有限合伙企业相竞争的业务；但是，合伙协议另有约定的除外")
+    (exceptions := ["合伙协议另有约定的除外"])
+
+@[legal_model] def art72p1Model : LegalModel (List LimitedPartnerNormClause) :=
+  pledgeText.literalModel
+    "有限合伙人可以将其在有限合伙企业中的财产份额出质，合伙协议另有约定的除外。"
+    "仅核对第72条第1款。"
+    [.art72p1SharePledge]
+
+@[legal_model] def art72p1Mapping : LegalModel.EnumerationMapping art72p1Model :=
+  art72p1Model.mapSingle "有限合伙人可以将其在有限合伙企业中的财产份额出质；但是，合伙协议另有约定的除外"
+
+@[norm_projection] def art72p1Projection : LegalModel.EnumerationProjection art72p1Model :=
+  art72p1Mapping.statement .permission "有限合伙人"
+    (decode := art72p1Mapping.decodeExact
+      "可以将其在有限合伙企业中的财产份额出质"
+      "有限合伙人可以将其在有限合伙企业中的财产份额出质；但是，合伙协议另有约定的除外")
+    (exceptions := ["合伙协议另有约定的除外"])
+
+@[legal_model] def art73p1TransferModel : LegalModel (List LimitedPartnerNormClause) :=
+  (transferText.atPosition 73 "1"
+    "有限合伙人可以按照合伙协议的约定向合伙人以外的人转让其在有限合伙企业中的财产份额").literalModel
+    "有限合伙人可依合伙协议约定向合伙人以外的人转让财产份额。"
+    "仅核对第73条第1款前句。"
+    [.art73p1OutsideTransfer]
+
+@[legal_model] def art73p1TransferMapping : LegalModel.EnumerationMapping art73p1TransferModel :=
+  art73p1TransferModel.mapSingle "有限合伙人可以按照合伙协议的约定向合伙人以外的人转让其在有限合伙企业中的财产份额"
+
+@[norm_projection] def art73p1TransferProjection : LegalModel.EnumerationProjection art73p1TransferModel :=
+  art73p1TransferMapping.statement .permission "有限合伙人"
+    (decode := art73p1TransferMapping.decodeExact
+      "按照合伙协议的约定向合伙人以外的人转让其在有限合伙企业中的财产份额"
+      "有限合伙人可以按照合伙协议的约定向合伙人以外的人转让其在有限合伙企业中的财产份额")
+    (prerequisites := ["按照合伙协议的约定"])
+
+@[legal_model] def art73p1NoticeModel : LegalModel (List LimitedPartnerNormClause) :=
+  (transferText.atPosition 73 "1"
+    "但应当提前三十日通知其他合伙人。").literalModel
+    "有限合伙人对外转让财产份额应当提前三十日通知其他合伙人。"
+    "仅核对第73条第1款但书。"
+    [.art73p1AdvanceNotice]
+
+@[legal_model] def art73p1NoticeMapping : LegalModel.EnumerationMapping art73p1NoticeModel :=
+  art73p1NoticeModel.mapSingle "但应当提前三十日通知其他合伙人"
+
+@[norm_projection] def art73p1NoticeProjection : LegalModel.EnumerationProjection art73p1NoticeModel :=
+  art73p1NoticeMapping.statement .duty "有限合伙人"
+    (decode := art73p1NoticeMapping.decodeExact
+      "提前三十日通知其他合伙人"
+      "但应当提前三十日通知其他合伙人")
+    (prerequisites := ["向合伙人以外的人转让财产份额"])
+    (proceduralTiming := some "提前三十日")
+    (quantityConstraint := some "三十日")
 
 end CnLaw.Semantics.CivilCommercial.Partnership.LimitedPartnerTerms
