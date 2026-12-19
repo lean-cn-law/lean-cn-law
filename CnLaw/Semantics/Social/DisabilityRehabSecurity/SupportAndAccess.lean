@@ -107,6 +107,15 @@ theorem hardship_routes (d h r : FactStatus) (k : Relief) :
       d = .established ∧ h = .established) := by
   cases k <;> cases d <;> cases h <;> cases r <;> decide
 
+/-- 国家规定的核定结果只影响给付。无生活困难时，首项不能恒为肯定。 -/
+theorem insurance_target_exact (d h r : FactStatus) :
+    insurance.expected d h r =
+      (d.and h, if d.and h = .established then r else .undetermined) := by
+  rfl
+
+example : insurance.expected .established .negated .established =
+    (.negated, .undetermined) := by rfl
+
 theorem pending_rules (k : Relief) :
     insurance.expected .established .established .undetermined = (.established, .undetermined) ∧
     relief.expected .established .established (some k) = .established := by
@@ -134,6 +143,24 @@ theorem unknown_relief (d h : FactStatus) :
                    | _ => .undetermined
                  else .undetermined
      (target, duty)⟩
+
+/-- 先排除低保记录矛盾。机关层级不足时，仍能确认符合条件的家庭。 -/
+theorem household_target_exact (f r h : FactStatus) (g : OrgRef) (l : Option Level) :
+    let target : FactStatus := if r = .negated ∧ h = .established then .undetermined
+                               else f.and (r.and h)
+    household.expected f r h g l =
+      (target, if g = .organizationType localGovernmentType ∧
+        (l = some .county ∨ l = some .aboveCounty) then target else .undetermined) := by
+  by_cases hg : g = .organizationType localGovernmentType
+  · subst g
+    cases l with
+    | none => rfl
+    | some v => cases v <;> rfl
+  · simp [household, hg]
+
+example : household.expected .established .established .established
+    (.organizationType localGovernmentType) (some .belowCounty) =
+    (.established, .undetermined) := by rfl
 
 theorem household_iff (f r h : FactStatus) (g : OrgRef) (l : Option Level) :
     (household.expected f r h g l).2 = .established ↔
@@ -207,6 +234,17 @@ theorem medical_iff (d p n : FactStatus) (k : MedicalNeed) :
      let target := disabled.and dependent
      (target, if g = .organizationType localGovernmentType then assess target circumstances
               else .undetermined)⟩
+
+/-- 具体情况待核不影响认定生活不能自理的残疾人属于护理补贴对象。 -/
+theorem nursing_target_exact (d a c : FactStatus) (g : OrgRef) :
+    nursing.expected d a g c =
+      (d.and a, if g = .organizationType localGovernmentType ∧ d.and a = .established
+        then c else .undetermined) := by
+  by_cases hg : g = .organizationType localGovernmentType <;> simp [nursing, assess, hg]
+
+example : nursing.expected .established .established
+    (.organizationType localGovernmentType) .undetermined =
+    (.established, .undetermined) := by rfl
 
 theorem nursing_iff (d a c : FactStatus) (g : OrgRef) :
     (nursing.expected d a g c).2 = .established ↔
@@ -356,6 +394,15 @@ theorem unlisted_standard (w : Work) (f : Option Facility) (other result : FactS
    fun competent built publicService close =>
      (assess competent built, assess competent (built.and (publicService.and close)))⟩
 
+/-- 主管明确时，非公共服务设施也按已建状态判断一般改造范围。 -/
+theorem retrofit_scope_exact (g b p c : FactStatus) :
+    retrofit.expected g b p c =
+      if g = .established then (b, b.and (p.and c)) else (.undetermined, .undetermined) := by
+  cases g <;> rfl
+
+example : retrofit.expected .established .established .negated .established =
+    (.established, .negated) := by rfl
+
 /-- 从一般改造范围到优先范围还须两项事实。 -/
 theorem priority_iff (g b p c : FactStatus) :
     (retrofit.expected g b p c).2 = .established ↔
@@ -420,6 +467,15 @@ example : retrofit.expected .established .established .established .undetermined
      let channel := format.elim further fun f => .ofBool (formats.expected.contains f)
      (assess scope channel, assess scope (priority.and assistance))⟩
 
+/-- 明列方式的归类独立于两项服务。缺辅助服务不改变盲文的归类。 -/
+theorem listed_service_exact (v : Venue) (f : Format) (o p a : FactStatus) :
+    services.expected (some v) .established (some f) o p a =
+      (.established, p.and a) := by
+  cases v <;> cases f <;> rfl
+
+example : services.expected (some .place) .established (some .braille)
+    .undetermined .established .negated = (.established, .negated) := by rfl
+
 theorem service_pair (v : Venue) (f : Format) (o p a : FactStatus) :
     services.expected (some v) .established (some f) o p a = (.established, .established) ↔
       p = .established ∧ a = .established := by
@@ -460,6 +516,16 @@ theorem transport_separate (v r p c : FactStatus) :
    fun blind dog access complies =>
      let scope := blind.and (dog.and access)
      (scope, assess scope complies)⟩
+
+/-- 适用场景成立时照录守规状态，已确认守规不能降为待核。 -/
+theorem guide_dog_result_exact (b d a r : FactStatus) :
+    guideDog.expected b d a r =
+      (b.and (d.and a), if b = .established ∧ d = .established ∧ a = .established
+        then r else .undetermined) := by
+  simp only [guideDog, assess, FactStatus.and_eq_established_iff]
+
+example : guideDog.expected .established .established .established .established =
+    (.established, .established) := by rfl
 
 /-- 只有场景成立且已查明未守规，才能作出否定评价。 -/
 theorem guide_noncompliance (b d a r : FactStatus) :
