@@ -7261,6 +7261,51 @@
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/NationalZ3Discoveries.lean"
     },
     {
+      "id": "deep_semantics_exposed:be329b92d9dc",
+      "primary_id": "be329b92d9dc",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "兵役法",
+      "articles": [
+        27,
+        54
+      ],
+      "citation_zh": "《兵役法》第27条、第54条",
+      "department": "行政法",
+      "department_en": "Administrative Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "第二至四款均不适用时，致残但按等级无相应安置方式，两种读法的兜底结论相反",
+      "summary_zh": "第二至四款均不适用时，致残但按等级无相应安置方式，两种读法的兜底结论相反。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/Administrative/MilitaryService/ConscriptionAndNcoResettlement.lean",
+      "lean_files": [
+        "CnLaw/Semantics/Administrative/MilitaryService/ConscriptionAndNcoResettlement.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.MilitaryService.disability_readings_diverge"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "be329b92d9dc"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/444",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/444",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E5%85%B5%E5%BD%B9%E6%B3%95%E3%80%8B%E7%AC%AC27%E6%9D%A1%E3%80%81%E7%AC%AC54%E6%9D%A1%20%28be329b92d9dc%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Administrative/MilitaryService/ConscriptionAndNcoResettlement.lean"
+    },
+    {
       "id": "national_semantic_300:3a24049225a6",
       "primary_id": "3a24049225a6",
       "review_bucket": "candidate_to_review",
