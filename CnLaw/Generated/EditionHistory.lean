@@ -115,6 +115,7 @@ def editionVersion_shanghai_resident_pension_measures : Version := ⟨"shanghai_
 def editionVersion_shanghai_resident_pension_subsidy : Version := ⟨"shanghai_resident_pension_subsidy", "shanghai_resident_pension_subsidy", "527cf7c5fc213f573ab709dff2700518adca6b2ad1759a00d4d9862d5334f65e", 20240501, some (20290501, .expired)⟩
 def editionVersion_shenzhen_wage_payment : Version := ⟨"shenzhen_wage_payment", "shenzhen_wage_payment", "3e391ce31c840448372a95beb0d8cd963023bd4f483342feec5d26abe933da6d", 20251205, none⟩
 def editionVersion_sme_payment_regulation : Version := ⟨"sme_payment_regulation", "sme_payment_regulation", "b8caaa77c49423bc2de6bfa4e2972173f3532d12e465f87ce4da6059cde02b90", 20250601, none⟩
+def editionVersion_social_assistance_law : Version := ⟨"social_assistance_law", "social_assistance_law", "2656c53082f4be2b3abecf9b760cf24a9e1fd1601d5165e549ffad23f4edd005", 20260701, none⟩
 def editionVersion_social_insurance_administration_article_18 : Version := ⟨"social_insurance_administration_article_18", "social_insurance_administration_article_18", "5d808aac25e6ae0b5116edfe17400272139bb2123800f45ca8e6b037be96a7e0", 20231201, none⟩
 def editionVersion_social_insurance_administration_article_24 : Version := ⟨"social_insurance_administration_article_24", "social_insurance_administration_article_24", "ee7d349624ca7fed7e6a8dd08db110a5642605d7f2c160862b2de276d13a2cf8", 20231201, none⟩
 def editionVersion_social_insurance_administration_article_31 : Version := ⟨"social_insurance_administration_article_31", "social_insurance_administration_article_31", "947280219babfc2b23e553ef0c470c82fd1b867f9adc1303a2f2322a8b490ec0", 20231201, none⟩
@@ -254,6 +255,7 @@ def versions : List Version := [
   editionVersion_shanghai_resident_pension_subsidy,
   editionVersion_shenzhen_wage_payment,
   editionVersion_sme_payment_regulation,
+  editionVersion_social_assistance_law,
   editionVersion_social_insurance_administration_article_18,
   editionVersion_social_insurance_administration_article_24,
   editionVersion_social_insurance_administration_article_31,

@@ -145,6 +145,7 @@ import CnLaw.Generated.Social.ShanghaiResidentPensionImplementation
 import CnLaw.Generated.Social.ShanghaiResidentPensionMeasures
 import CnLaw.Generated.Social.ShanghaiResidentPensionSubsidy
 import CnLaw.Generated.Social.ShenzhenWagePayment
+import CnLaw.Generated.Social.SocialAssistanceLaw
 import CnLaw.Generated.Social.SocialInsuranceAdministrationArticle18
 import CnLaw.Generated.Social.SocialInsuranceAdministrationArticle24
 import CnLaw.Generated.Social.SocialInsuranceAdministrationArticle31
@@ -1670,6 +1671,10 @@ import CnLaw.Semantics.Social.ReturnedOverseasChinese.Settlement
 import CnLaw.Semantics.Social.Science.BenefitRecovery
 import CnLaw.Semantics.Social.Science.Support
 import CnLaw.Semantics.Social.SciencePopularization.Duties
+import CnLaw.Semantics.Social.SocialAssistance.SocialAssistanceBasicSecurity
+import CnLaw.Semantics.Social.SocialAssistance.SocialAssistanceProcedure
+import CnLaw.Semantics.Social.SocialAssistance.SocialAssistanceSanctions
+import CnLaw.Semantics.Social.SocialAssistance.SocialAssistanceSpecialAid
 import CnLaw.Semantics.Social.SocialInsurance.Arrears
 import CnLaw.Semantics.Social.SocialInsurance.Assessment
 import CnLaw.Semantics.Social.SocialInsurance.BaseBounds
