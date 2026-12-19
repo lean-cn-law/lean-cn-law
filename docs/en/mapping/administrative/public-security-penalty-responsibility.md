@@ -1,0 +1,26 @@
+## Public Security Administration Penalties Law: capacity, mitigation and aggravation, non-execution of detention, limitation
+
+Law of the People's Republic of China on Penalties for Administration of Public Security · cn_04_046 · 2025 revision effective 2026-01-01 · checked 2026-12-18
+
+Module `CnLaw.Semantics.Administrative.PublicSecurityPenalty.ResponsibilityAndDisposition` · namespace `CnLaw.Semantics.Administrative.PublicSecurityPenalty.ResponsibilityAndDisposition`
+
+| Provision | Conditions and boundaries | Proof |
+| --- | --- | --- |
+| 12 | Under 14: no penalty, guardian ordered to discipline strictly; 14 to under 18: lighter or mitigated penalty. Exactly 168 months enters the second band, 216 months neither; negative months unresolved. | `article12_established`, `article12_gates`, `article12_characterization` |
+| 13 | Unable to recognize or control conduct: no penalty, guardian ordered to supervise and treat; normal mental state or not fully lost capacity: penalty required, the latter eligible for lighter or mitigated penalty. | `article13_established`, `article13_gates`, `article13_characterization` |
+| 14 | A blind person or a deaf-mute person who violates public security administration may receive a lighter or mitigated penalty or no penalty. | `article14_established`, `article14_gates`, `article14_characterization` |
+| 15 | An intoxicated person who violates public security administration shall be penalized. | `article15_established`, `article15_gates`, `article15_characterization` |
+| 16 | Two or more acts are decided separately and executed together. | `article16_established`, `article16_gates`, `article16_characterization` |
+| 16 | Combined administrative detention of exactly 20 days is within the cap, 21 days exceeds it, negative days unresolved. | `article16DetentionCap_established`, `article16DetentionCap_gates`, `article16DetentionCap_characterization` |
+| 17 | Joint violations are penalized separately by role; instigation, coercion or inducement is penalized according to that conduct. | `article17_established`, `article17_gates`, `article17_characterization` |
+| 18 | Unit violations penalize both classes of responsible persons; unit penalties under other laws follow those provisions. | `article18_established`, `article18_gates`, `article18_characterization` |
+| 19 | Stopping unlawful infringement without clearly exceeding necessity is not punishable; clearly excessive conduct causing greater damage is penalized with mitigation, or not penalized if circumstances are minor. | `article19_established`, `article19_gates`, `article19_characterization` |
+| 20 | Any of six circumstances supports a lighter or mitigated penalty or no penalty; one established circumstance is not polluted by unresolved others. | `article20_established`, `article20_gates`, `article20_characterization` |
+| 21 | Lenient treatment requires voluntary truthful statement, admission of facts, and willingness to accept penalty together. | `article21_established`, `article21_gates`, `article21_characterization` |
+| 22 | Any of four circumstances requires a heavier penalty. | `article22_established`, `article22_gates`, `article22_characterization` |
+| 23 | Four categories subject to detention do not have administrative detention executed. | `article23NonExecution_established`, `article23NonExecution_gates`, `article23NonExecution_characterization` |
+| 23 | Items 1-3 with serious circumstances and bad impact, or items 1 and 3 with two or more violations within a year, are excepted; item 4 alone and item 2 repeat violations do not trigger the exception. | `article23Exception_established`, `article23Exception_gates`, `article23Exception_characterization` |
+| 25 | Discovery after more than six months bars penalty; discovery at exactly six months does not, negative values unresolved. | `article25Limitation_established`, `article25Limitation_gates`, `article25Limitation_characterization` |
+| 25 | The period runs from occurrence, or from termination for continuous or continuing conduct. | `article25Anchor_established`, `article25Anchor_gates`, `article25Anchor_characterization` |
+
+Quotations were checked verbatim against the repository fixed mirror norm layer (CnLawNational.N.Administrative.S046); the law has 144 articles. Only Article 27 was previously registered and is not reproved. Articles 10 and 11, Article 15 paragraph 2 protective restraint, Article 24 corrective education referral, and the specific provisions from Article 26 are outside this topic. Quotations for Articles 20, 22 and 23 end at the enumeration lead-in; enumerated circumstances are separate inputs from the mirror condition fields. Age is in whole months and the limitation period in half-months; negative values remain unresolved. Parallel subjects, acts and dispositions are separate inputs under strong Kleene semantics, with unresolved facts propagating only when they can affect the result. Pending legal review: calendar computation of age and the six-month period including discovery at exactly six months, capacity and mental-state findings, discretionary ranges for lighter, mitigated, no-penalty and lenient treatment, necessity and greater-damage findings, serious circumstances and one-year repeat counting, and coordination with unit penalties under other laws.
