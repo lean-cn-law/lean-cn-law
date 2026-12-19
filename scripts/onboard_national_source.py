@@ -124,8 +124,9 @@ def _read_from_git_mirror(mirror: Path, mirror_path: str, is_unnumbered: bool) -
         raise ValueError(f"Expected china-law commit {COMMIT}, found {head}")
 
     if is_unnumbered:
-        blob = subprocess.check_output([*git, "show", f"{COMMIT}:{mirror_path}"], env=env)
-        return {Path(mirror_path).name: blob}
+        target_spec = mirror_path if mirror_path.endswith(".md") else f"{mirror_path}/全文.md"
+        blob = subprocess.check_output([*git, "show", f"{COMMIT}:{target_spec}"], env=env)
+        return {Path(target_spec).name: blob}
 
     tree = subprocess.check_output([*git, "ls-tree", "-z", f"{COMMIT}:{mirror_path}"], env=env)
     objects: dict[str, bytes] = {}
@@ -137,7 +138,11 @@ def _read_from_git_mirror(mirror: Path, mirror_path: str, is_unnumbered: bool) -
             raise ValueError(f"{mirror_path}: unsupported Git tree entry {name!r}")
         if name == "目录.md":
             continue
-        if name != "README.md" and not statute_catalog.ARTICLE.fullmatch(name):
+        if (
+            name not in {"README.md", "序言.md"}
+            and not statute_catalog.ARTICLE.fullmatch(name)
+            and not re.fullmatch(r"附件\d+\.md", name)
+        ):
             raise ValueError(f"{mirror_path}: unexpected mirror member {name!r}")
         if name in objects:
             raise ValueError(f"{mirror_path}: duplicate mirror member {name!r}")
@@ -174,7 +179,11 @@ def _read_from_input_path(input_path: Path, is_unnumbered: bool) -> dict[str, by
             raise ValueError(f"Unsupported non-regular file in input directory: {entry}")
         if entry.name == "目录.md":
             continue
-        if entry.name != "README.md" and not statute_catalog.ARTICLE.fullmatch(entry.name):
+        if (
+            entry.name not in {"README.md", "序言.md"}
+            and not statute_catalog.ARTICLE.fullmatch(entry.name)
+            and not re.fullmatch(r"附件\d+\.md", entry.name)
+        ):
             raise ValueError(f"Unexpected file in input directory: {entry.name}")
         files[entry.name] = entry.read_bytes()
     return files
@@ -1039,7 +1048,12 @@ def onboard_statute(
         else:
             _, info_sep, after_info = raw_blob.partition(b"<!-- INFO END -->\n")
             decision_body = after_info if info_sep else raw_blob
-        if hashlib.sha256(decision_body).hexdigest() != meta["sha256"]:
+        decision_sha = hashlib.sha256(decision_body).hexdigest()
+        matches_decision = decision_sha == meta["sha256"] or (
+            not str(meta.get("mirror_path", "")).endswith(".md")
+            and statute_catalog.instrument_body_digest([("全文.md", decision_sha)]) == meta["sha256"]
+        )
+        if not matches_decision:
             raise ValueError(
                 f"{law_id}: decision body SHA-256 mismatch against pinned catalog {meta['sha256']}"
             )
@@ -1077,9 +1091,10 @@ def onboard_statute(
     else:
         pins = {name: hashlib.sha256(data).hexdigest() for name, data in sorted(raw_files.items())}
         body_pairs = [(name, pins[name]) for name in sorted(pins) if name != "README.md"]
-        if len(body_pairs) != meta["article_count"]:
+        article_file_count = sum(1 for name, _ in body_pairs if statute_catalog.ARTICLE.fullmatch(name))
+        if article_file_count != meta["article_count"]:
             raise ValueError(
-                f"{law_id}: article file count {len(body_pairs)} != catalog {meta['article_count']}"
+                f"{law_id}: article file count {article_file_count} != catalog {meta['article_count']}"
             )
         actual_digest = statute_catalog.instrument_body_digest(body_pairs)
         if not official_override and actual_digest != meta["sha256"]:
