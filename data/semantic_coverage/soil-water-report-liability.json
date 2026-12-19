@@ -1,0 +1,98 @@
+[
+  {
+    "law_id": "cn_07_009",
+    "article": "41",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.ReportLiability",
+    "theorem": "CnLaw.Semantics.SoilWaterConservation.art41Breach_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "41",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.ReportLiability",
+    "theorem": "CnLaw.Semantics.SoilWaterConservation.art41_duty_boundaries"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "41",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.ReportLiability",
+    "theorem": "CnLaw.Semantics.SoilWaterConservation.art41Quality_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "41",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.ReportLiability",
+    "theorem": "CnLaw.Semantics.SoilWaterConservation.art41_gap_without_harm"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "41",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.ReportLiability",
+    "theorem": "CnLaw.Semantics.SoilWaterConservation.monitoringExamples"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "41",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.ReportLiability",
+    "theorem": "CnLaw.Semantics.SoilWaterConservation.soilWaterCandidates_unverified"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "41",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.ReportLiability",
+    "theorem": "CnLaw.Semantics.SoilWaterConservation.soilWaterCandidates_disagree"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "43",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.ReportLiability",
+    "theorem": "CnLaw.Semantics.SoilWaterConservation.supervisionAuthority_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "45",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.ReportLiability",
+    "theorem": "CnLaw.Semantics.SoilWaterConservation.inspectionCooperation_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "47",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.ReportLiability",
+    "theorem": "CnLaw.Semantics.SoilWaterConservation.staffDiscipline_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "56",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.ReportLiability",
+    "theorem": "CnLaw.Semantics.SoilWaterConservation.art56_order_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "56",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.ReportLiability",
+    "theorem": "CnLaw.Semantics.SoilWaterConservation.art56_substitute_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "56",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.ReportLiability",
+    "theorem": "CnLaw.Semantics.SoilWaterConservation.erosion_triggers_art56"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "58",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.ReportLiability",
+    "theorem": "CnLaw.Semantics.SoilWaterConservation.art58_civil_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "58",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.ReportLiability",
+    "theorem": "CnLaw.Semantics.SoilWaterConservation.art58_public_security_iff"
+  },
+  {
+    "law_id": "cn_07_009",
+    "article": "58",
+    "module": "CnLaw.Semantics.Ecology.SoilWaterConservation.ReportLiability",
+    "theorem": "CnLaw.Semantics.SoilWaterConservation.art58_criminal_iff"
+  }
+]
