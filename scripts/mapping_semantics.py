@@ -15,6 +15,7 @@ from fractions import Fraction
 from pathlib import Path
 
 import theorem_map_build as mapping
+from mapping_quantities import align_quantities
 from legal_numeric_parse import CN_INT_N, CN_N, UNITS, comparison_patterns, parse_cn_number
 
 
@@ -335,7 +336,7 @@ _BOUNDS = (
 
 
 # Normalize standalone English cardinals below 100 in the numeric view only.
-# Keep ordinal, hyphenated adjective and unsupported scale forms out of matches.
+# Keep ordinals and unsupported scale forms out of matches.
 _SMALL = ("zero one two three four five six seven eight nine ten eleven twelve thirteen "
           "fourteen fifteen sixteen seventeen eighteen nineteen").split()
 _TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
@@ -397,7 +398,7 @@ _COUNT_ROLES = {
     "count@stages": (r"#\s*(?:个)?(?:环节|阶段)", r"#\s+(?:stages?|phases?)\b"),
     "count@required": (r"#\s*项(?:绝对)?(?:必要|必备|强制)", r"#\s+(?:mandatory|required|essential)\s+items?\b"),
     "count@copies": (r"#\s*份", r"#\s+cop(?:y|ies)\b"),
-    "count@inclusive": (r"#\s*个以上", r"\b(?:starting at|at least)\s+#(?![\d.,%]|\s+[a-z])"),
+    "count@inclusive": (r"#\s*个以上", r"\b(?:starting at|at least)\s+#(?![\d.,%:]|\s+[a-z])"),
     "level@up": (r"上\s*#\s*级", r"#\s+levels? up\b"),
 }
 _COUNT_DIGIT = r"[0-9一二三四五六七八九十百千万亿两零〇]"
@@ -500,10 +501,21 @@ def _measure_role(kind: str, before: str, after: str, bound: str) -> str | None:
     return None
 
 
+def _numeric_text(text: str) -> str:
+    text = re.sub(rf"(?:\d{{4}}|[〇零一二三四五六七八九]{{4}})年\s*{CN_INT_N}月(?:\s*{CN_INT_N}日)?", " ", text)
+    # Resolve a duration adjective before reading English cardinal words.
+    # Preserve the hyphen in twenty-one and the dash in a numeric range.
+    text = re.sub(r"(?<=[a-z0-9])[-‑](?=(?:(?:calendar|working|business)[ -])?"
+                  r"(?:day|workday|hour|week|month|year|yuan)\b)", " ", text, flags=re.I)
+    text = re.sub(r"\b(?:workdays?)\b", "working days", text, flags=re.I)
+    text = re.sub(r"\b(calendar|working|business)-(day|month|year)\b", r"\1 \2", text, flags=re.I)
+    text = _CARDINAL.sub(lambda m: str(sum(_WORD_VALUE[w] for w in m[0].lower().replace("-", " ").split())), text)
+    return text
+
+
 def _measures(text: str) -> dict[str, str]:
     found = defaultdict(list)
-    text = re.sub(rf"(?:\d{{4}}|[〇零一二三四五六七八九]{{4}})年\s*{CN_INT_N}月(?:\s*{CN_INT_N}日)?", " ", text)
-    text = _CARDINAL.sub(lambda m: str(sum(_WORD_VALUE[w] for w in m[0].lower().replace("-", " ").split())), text)
+    text = _numeric_text(text)
     # A partial decimal could leave both a currency prefix and a false fractional tail.
     if re.search(r"\b(?:point|dot)\s+\d|\d\s+(?:point|dot)\b", text, re.I):
         return {}
@@ -650,6 +662,30 @@ def _signals(text: str) -> dict[str, str]:
     return signals
 
 
+def _comparable(zh: str, en: str):
+    """Give independently named properties precedence over unit-only contrasts."""
+    x, y = _signals(zh), _signals(en)
+    shared = x.keys() & y.keys()
+    left_roles = {k.partition("@")[0] for k in x if k.startswith("amount/") and "@" in k}
+    right_roles = {k.partition("@")[0] for k in y if k.startswith("amount/") and "@" in k}
+    for field in left_roles & right_roles:
+        shared.discard(field)
+        shared.discard(field.replace("amount/", "bound/"))
+
+    paired, owned, pending = align_quantities(_numeric_text(zh), _numeric_text(en), _BOUNDS, _DAY_RANGE)
+    contextual = {key.split('/', 1)[1].partition('@')[0] for key in paired}
+    for field in shared:
+        if field.split("/", 1)[0] in {"amount", "bound", "range"}:
+            unit = field.split("/", 1)[1].partition("@")[0]
+            # A paired example list, copy count or other independently named
+            # claim can coexist with a different property of the same unit.
+            role = field.partition("@")[2]
+            if unit in owned and (not role or role in {"limit", "advance"} or unit in contextual):
+                continue
+        paired[field] = (x[field], y[field])
+    return paired, pending
+
+
 def scan_mapping_semantics(root: Path, all_paths: list[str]) -> dict:
     """Return CheckResult kwargs for non-blocking PR preflight."""
     shards = sorted({
@@ -657,8 +693,9 @@ def scan_mapping_semantics(root: Path, all_paths: list[str]) -> dict:
         if (m := re.fullmatch(r"docs/(?:en/)?mapping/(.+\.md)", path))
         and Path(path).name != "README.md" and ".." not in Path(path).parts
     })
-    hits, gaps = [], []
+    hits, gaps, unmatched = [], [], []
     compared = 0
+    unresolved = 0
     for shard in shards:
         zh, en = f"docs/mapping/{shard}", f"docs/en/mapping/{shard}"
         try:
@@ -671,24 +708,20 @@ def scan_mapping_semantics(root: Path, all_paths: list[str]) -> dict:
         aligned = checked = 0
         for a, b, key in _pairs(left, right):
             aligned += 1
-            x, y = _signals(a.text), _signals(b.text)
-            # Once both sides identify roles, compare only like roles, including their bounds.
-            # Remove cross-role signals before counting comparable rows.
-            left_roles = {k.partition("@")[0] for k in x if k.startswith("amount/") and "@" in k}
-            right_roles = {k.partition("@")[0] for k in y if k.startswith("amount/") and "@" in k}
-            shared = x.keys() & y.keys()
-            for field in left_roles & right_roles:
-                shared.discard(field)
-                shared.discard(field.replace("amount/", "bound/"))
+            shared, pending = _comparable(a.text, b.text)
+            unresolved += len(pending)
+            if pending:
+                unmatched.append(f"{zh}:{a.line} / {en}:{b.line} [{key}] not compared: "
+                            + ", ".join(sorted(pending)))
             if not shared:
                 continue
             checked += 1
-            for field in sorted(shared):
-                if x[field] != y[field]:
+            for field, (x, y) in sorted(shared.items()):
+                if x != y:
                     label, _, role = field.replace("range/", "amount/").partition("@")
                     detail = f" ({role})" if role else ""
                     hits.append(f"{zh}:{a.line} / {en}:{b.line} [{key}] review {label}: "
-                                f"ZH {x[field]}, EN {y[field]}{detail}")
+                                f"ZH {x}, EN {y}{detail}")
         compared += checked
         if not checked or checked < max(len(left), len(right)):
             gaps.append(f"{shard}: not compared: {len(left) - aligned} ZH / {len(right) - aligned} EN "
@@ -698,6 +731,7 @@ def scan_mapping_semantics(root: Path, all_paths: list[str]) -> dict:
         "name": "mapping_semantics",
         "status": "WARN" if hits else "PASS" if compared else "SKIP",
         "detail": f"Advisory only, no legal verdict. {len(shards)} shard(s), {compared} row pair(s) with "
-                  f"comparable signals, {len(hits)} contrast(s), {len(gaps)} shard(s) with gaps.",
-        "items": hits + gaps,
+                  f"comparable signals, {len(hits)} contrast(s), {len(gaps)} shard(s) with row gaps, "
+                  f"{unresolved} unmatched or ambiguous quantity role(s).",
+        "items": hits + gaps + unmatched,
     }

@@ -37,6 +37,128 @@ class MappingSemanticsTests(unittest.TestCase):
     def pair(self, zh, en):
         return self.scan(f"| 第七条 | {zh} | `rule_iff` |", f"| Art. 7 | {en} | `rule_iff` |")
 
+    def test_role_swap_with_unchanged_values_and_reordered_text(self):
+        zh = "普通申请须在十五日内提交，紧急申请须在二日内提交。"
+        en = "Urgent applications must be submitted within 2 days. Ordinary applications within 15 days."
+        self.assertEqual(self.pair(zh, en)["status"], "PASS")
+        swapped = "Urgent applications within 15 days. Ordinary applications within two days."
+        items = self.pair(zh, swapped)["items"]
+        self.assertEqual(len(items), 2)
+        self.assertTrue(any("file/urgent" in s and "ZH 2, EN 15" in s for s in items))
+        self.assertTrue(any("file/ordinary" in s and "ZH 15, EN 2" in s for s in items))
+
+    def test_legal_properties_are_composed_with_independent_subjects(self):
+        zh = "原告答复期限为十二天，被告答复期限为五天。"
+        self.assertEqual(self.pair(zh, "Defendant reply in 5 days. Plaintiff reply in 12 days.")["status"], "PASS")
+        report = self.pair(zh, "Defendant reply in 6 days. Plaintiff reply in 12 days.")
+        self.assertIn("reply/defendant", report["items"][0])
+        self.assertEqual(len(report["items"]), 1)
+
+    def test_quantities_keep_dimensions_and_explicit_anchors(self):
+        for zh, en, field in [
+            ("保存三年，答复三日。", "Reply in 4 days and retain for three years.", "calendarDay"),
+            ("保证金三百元，手续费十元。", "Fee of 10 yuan and deposit of 400 yuan.", "yuan"),
+            ("日上限为一千克。", "A ceiling of 990 grams.", "gram"),
+            ("开始时间为09:30，结束时间为17:00。", "Ends at 17:00. Starts at 09:31.", "timeOfDay"),
+            ("另付两个月工资，延长三个月。", "Three months of pay. Extension of 3 months.", "monthsOfPay"),
+            ("不得少于十日或超过二十日。", "At least 10 and at most 21 days.", "calendarDay"),
+            ("一般量为一升，最高二升。", "Maximum 2100 mL. General quantity 1000 ml.", "milliliter"),
+            ("紧急通知须在六小时内完成。", "Urgent notice within seven hours.", "hour"),
+            ("口头通知提前一天，书面通知提前五天。", "Written notice 4 days ahead. Oral notice 1 day ahead.", "calendarDay"),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                report = self.pair(zh, en)
+                self.assertEqual(report["status"], "WARN", report)
+                self.assertIn(f"review amount/{field}:", report["items"][0])
+
+    def test_clock_normalization_does_not_confuse_midnight_and_noon(self):
+        for zh, en in [("00:05", "12:05 a.m."), ("12:05", "12:05 pm"), ("15:02", "3:02 PM")]:
+            self.assertEqual(self.pair(f"{zh}开始", f"Starts at {en}")["status"], "PASS")
+        report = self.pair("00:05开始", "Starts at 12:05 p.m.")
+        self.assertIn("ZH 00:05, EN 12:05", report["items"][0])
+
+    def test_unmatched_properties_do_not_fall_back_to_the_same_unit(self):
+        for zh, en in [
+            ("普通申请至少10日且不超过20日，紧急申请3至5日。",
+             "Ordinary applications take 10 to 20 days, urgent applications at least 3 and at most 5 days."),
+            ("保证金300元。", "Rent is 400 yuan."),
+            ("保证金300元。", "A different sum of 400 yuan."),
+            ("赔偿三个月工资。", "A bonus of 2 months of wages."),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                report = self.pair(zh, en)
+                self.assertNotEqual(report["status"], "WARN", report)
+                if "普通申请" not in zh:
+                    self.assertEqual(report["status"], "SKIP")
+                    self.assertIn("not compared", " ".join(report["items"]))
+
+    def test_currency_bands_keep_their_subject_and_scale(self):
+        zh = "个人罚款为二千元至三万元，机构罚款为1万元至五万元。"
+        en = "Institutions fined CNY 10,000–50,000. Individuals fined RMB 2,000–30,000."
+        self.assertEqual(self.pair(zh, en)["status"], "PASS")
+        report = self.pair(zh, en.replace("30,000", "35,000"))
+        self.assertEqual(report["status"], "WARN", report)
+        self.assertEqual(len(report["items"]), 1)
+        self.assertIn("fine/individual/band/ceiling", report["items"][0])
+        self.assertIn("ZH 30000, EN 35000", report["items"][0])
+        self.assertNotEqual(self.pair("机构罚款为1万元至五万元。", "Individuals fined RMB 500–600.")["status"], "WARN")
+        self.assertNotEqual(self.pair("押金3至5万元。", "Deposit RMB 30,000–50,000.")["status"], "WARN")
+
+    def test_adjectives_are_local_and_coordinated_lists_need_a_witness(self):
+        for zh, en, field in [
+            ("答复限期十个工作日。", "Eleven-workday reply period.", "workingDay"),
+            ("保存三年。", "A four-year retention period.", "year"),
+            ("七日转送。", "An eight-day forwarding deadline.", "calendarDay"),
+            ("罚款为成本的三倍以上七倍以下。", "Fine of three to eight times the cost.", "multiple"),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                report = self.pair(zh, en)
+                self.assertEqual(report["status"], "WARN", report)
+                self.assertIn("amount/" + field, report["items"][0])
+        for zh, en in [
+            ("登记和复核有6小时、8小时两档。", "Registration takes 6 hours and review takes 8 hours."),
+            ("审核和通知期限分别见附表，分为两个档次。", "Review takes 5 days and notification takes 1 day."),
+            ("费用一至三万元。", "Fee of RMB 1–3 million."),
+            ("至少四年。", "A three-to-five-year period."),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                self.assertNotEqual(self.pair(zh, en)["status"], "WARN")
+
+    def test_unassigned_lists_and_incompatible_tiers_are_not_paired(self):
+        for zh, en in [
+            ("登记、复核期限分别为6日、8日。", "Registration takes 6 days and review takes 8 days."),
+            ("复核6小时，通知8小时。", "Review and notice take 6 hours, 8 hours respectively."),
+            ("首次罚款100元至200元，再次罚款最低300元、最高500元。",
+             "First fine between 100 and 200 yuan. Repeat fine of 300 to 500 yuan."),
+            ("罚款为违法所得的二倍以上五倍以下。", "Fine of three to six times the sales amount."),
+            ("两档分别为货值3至7倍、1至4倍。", "Ranges are 3–7 and 1–4 times the value."),
+            ("首次罚款100元至200元。", "Repeat fine of 300 to 500 yuan."),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                self.assertNotEqual(self.pair(zh, en)["status"], "WARN")
+        report = self.pair("罚款为违法所得的二倍以上五倍以下。", "Fine of two to six times the illegal gains.")
+        self.assertIn("fine/gains/band/ceiling", report["items"][0])
+
+    def test_no_role_inference_from_value_or_position(self):
+        for zh, en in [
+            ("通知七日。", "Reply in 8 days."),
+            ("紧急上诉两日。", "Ordinary appeal in 4 days."),
+            ("保证金三元。", "Fee of 5 yuan."),
+            ("申请人答复十天。", "Respondent reply in 14 days."),
+            ("书面通知三日，书面通知三日。", "Written notice in 4 days."),
+            ("上限为半升。", "A cap of 750 ml."),
+            ("原告上诉十天。", "Plaintiff appeal in 12 working days."),
+            ("一般上限为一升。", "General maximum 1,000 millilitres."),
+            ("自09:00开始，时长六小时。", "Starts at 09:00. Duration six hours."),
+            ("补偿三个月工资。", "Compensation period of four months."),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                self.assertNotEqual(self.pair(zh, en)["status"], "WARN")
+        report = self.pair("紧急上诉两日。", "Ordinary appeal in 4 days.")
+        self.assertEqual(report["status"], "SKIP")
+        self.assertIn("appeal/urgent", " ".join(report["items"]))
+
+
     def test_explicit_contrasts(self):
         for zh, en, marker in [
             ("持有人不得披露", "The holder may disclose", "modality/holder disclose: ZH prohibition, EN permission"),
