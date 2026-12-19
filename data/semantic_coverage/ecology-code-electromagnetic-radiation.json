@@ -1,0 +1,92 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "653",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation.pollution_status_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "658",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation.facility_classes_cover"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "659",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation.general_prevention_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "659",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation.supporting_facilities_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "660",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation.article660_applicability_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "660",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation.article660_unsatisfied_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "660",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation.article660_class3_not_covered"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "661",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation.class1_operating_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "661",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation.class1_construction_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "661",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation.class1_construction_out_of_scope"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "662",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation.permit_record_applicability_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "662",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation.permit_record_unsatisfied_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "663",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation.mobile_protection_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "664",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation.shared_device_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "664",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.ElectromagneticRadiation.shared_device_preventive"
+  }
+]
