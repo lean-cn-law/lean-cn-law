@@ -1,0 +1,140 @@
+[
+ {
+  "law_id": "cn_03_022",
+  "article": "41",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.partyChoicePermission_identity"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "41",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.partyChoicePermission_is_permission_not_duty"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "41",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.partyChoicePermission_established"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "41",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.characteristicOrClosestConnection_established_iff"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "41",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.characteristicOrClosestConnection_gate_fail_closed"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "41",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.characteristicOrClosestConnection_both_connections_negated"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "41",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.characteristicOrClosestConnection_undetermined"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "42",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.consumerDomicileRule_identity"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "42",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.consumerDomicileRule_established"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "42",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.consumerDomicileRule_undetermined"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "42",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.consumerProviderLocationException_established_iff"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "42",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.consumerProviderLocationException_both_negated"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "42",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.consumerProviderLocationException_undetermined"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "43",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.laborWorkLocationRule_identity"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "43",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.laborWorkLocationRule_established"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "43",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.laborWorkLocationRule_undetermined"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "43",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.employerPrincipalPlaceFallback_identity"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "43",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.employerPrincipalPlaceFallback_established"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "43",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.employerPrincipalPlaceFallback_not_triggered_when_determinable"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "43",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.employerPrincipalPlaceFallback_undetermined"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "43",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.dispatchPermission_identity"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "43",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.dispatchPermission_is_permission_not_duty"
+ },
+ {
+  "law_id": "cn_03_022",
+  "article": "43",
+  "module": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw",
+  "theorem": "CnLaw.Semantics.CivilCommercial.ForeignRelations.ContractGoverningLaw.dispatchPermission_established"
+ }
+]
