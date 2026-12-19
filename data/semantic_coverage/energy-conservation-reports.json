@@ -1,0 +1,56 @@
+[
+  {
+    "law_id": "cn_07_011",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.EnergyConservation.AnnualReport",
+    "theorem": "CnLaw.Semantics.EnergyConservation.AnnualReport.keyUser_iff"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.EnergyConservation.AnnualReport",
+    "theorem": "CnLaw.Semantics.EnergyConservation.AnnualReport.designation_matters_iff"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "52",
+    "module": "CnLaw.Semantics.Ecology.EnergyConservation.AnnualReport",
+    "theorem": "CnLaw.Semantics.EnergyConservation.AnnualReport.classification_pending_iff"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "53",
+    "module": "CnLaw.Semantics.Ecology.EnergyConservation.AnnualReport",
+    "theorem": "CnLaw.Semantics.EnergyConservation.AnnualReport.filingBreach_iff"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "54",
+    "module": "CnLaw.Semantics.Ecology.EnergyConservation.AnnualReport",
+    "theorem": "CnLaw.Semantics.EnergyConservation.AnnualReport.reviewDue_iff"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "54",
+    "module": "CnLaw.Semantics.Ecology.EnergyConservation.AnnualReport",
+    "theorem": "CnLaw.Semantics.EnergyConservation.AnnualReport.missing_vs_false"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "82",
+    "module": "CnLaw.Semantics.Ecology.EnergyConservation.AnnualReport",
+    "theorem": "CnLaw.Semantics.EnergyConservation.AnnualReport.correctionDue_iff"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "82",
+    "module": "CnLaw.Semantics.Ecology.EnergyConservation.AnnualReport",
+    "theorem": "CnLaw.Semantics.EnergyConservation.AnnualReport.fine_iff"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "82",
+    "module": "CnLaw.Semantics.Ecology.EnergyConservation.AnnualReport",
+    "theorem": "CnLaw.Semantics.EnergyConservation.AnnualReport.missing_total_blocks_fine"
+  }
+]
