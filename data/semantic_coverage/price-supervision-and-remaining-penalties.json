@@ -1,0 +1,236 @@
+[
+  {
+    "law_id": "cn_05_030",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article24_established"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article24_gates"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "24",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article24_characterization"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article25_established"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article25_gates"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "25",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article25_characterization"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article32_established"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article32_gates"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article32_characterization"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article33_established"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article33_gates"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article33_characterization"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article35_established"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article35_gates"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article35_characterization"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article36_established"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article36_gates"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article36_characterization"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article37_established"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article37_gates"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article37_characterization"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article38_established"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article38_gates"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article38_characterization"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article42_established"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article42_gates"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article42_characterization"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article42Fine_established"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article42Fine_gates"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article42Fine_characterization"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article37DepartmentDuty_established"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article37DepartmentDuty_gates"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article37DepartmentDuty_characterization"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article38DepartmentDuty_established"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article38DepartmentDuty_gates"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article38DepartmentDuty_characterization"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article46_established"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article46_gates"
+  },
+  {
+    "law_id": "cn_05_030",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.Price.SupervisionAndRemainingPenalties.article46_characterization"
+  }
+]
