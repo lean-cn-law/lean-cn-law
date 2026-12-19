@@ -75,6 +75,18 @@
     "law_id": "cn_04_054",
     "article": "43",
     "module": "CnLaw.Semantics.Administrative.DiplomaticService.PromotionBenefits",
+    "theorem": "CnLaw.Semantics.DiplomaticService.PromotionBenefits.dipSpouse_workResult"
+  },
+  {
+    "law_id": "cn_04_054",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.DiplomaticService.PromotionBenefits",
+    "theorem": "CnLaw.Semantics.DiplomaticService.PromotionBenefits.dipSpouse_workStage"
+  },
+  {
+    "law_id": "cn_04_054",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.DiplomaticService.PromotionBenefits",
     "theorem": "CnLaw.Semantics.DiplomaticService.PromotionBenefits.dipSpouse_return"
   },
   {
@@ -100,6 +112,12 @@
     "article": "44",
     "module": "CnLaw.Semantics.Administrative.DiplomaticService.PromotionBenefits",
     "theorem": "CnLaw.Semantics.DiplomaticService.PromotionBenefits.dipSpouse_benefits"
+  },
+  {
+    "law_id": "cn_04_054",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.DiplomaticService.PromotionBenefits",
+    "theorem": "CnLaw.Semantics.DiplomaticService.PromotionBenefits.dipSpouse_visitProvision"
   },
   {
     "law_id": "cn_04_054",

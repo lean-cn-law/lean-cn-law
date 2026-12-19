@@ -307,6 +307,23 @@ theorem dipSpouse_staff (m : Employment → FactStatus) (b : FactStatus) :
       m .controlledCompany = .established ∨ m .activeService = .established := by
   simp only [employmentTest, confirmedOr, FactStatus.and_eq_established_iff]
 
+/-- 阶段无冲突时，工作安排只依赖两条路径的三值事实，原单位行为不影响判断。 -/
+theorem dipSpouse_workResult (m : Employment → FactStatus) (b d e r : FactStatus)
+    (u : UnitConduct) (h : employmentTest.expected m b = .established)
+    (consistent : ¬ (d = .established ∧ e = .established)) :
+    (originalUnit.expected .established m b d e r u).1 = d.or (e.and r) := by
+  simp [originalUnit, consistent, h, withinScope, FactStatus.and_eq_established_iff]
+
+/-- 若只保留结束回国路径，合格配偶正在随任、未结束、未回国时，
+第一项会从肯定变成否定，违反下述充要条件的反向蕴含。 -/
+theorem dipSpouse_workStage (m : Employment → FactStatus) (b d e r : FactStatus)
+    (u : UnitConduct) (h : employmentTest.expected m b = .established)
+    (consistent : ¬ (d = .established ∧ e = .established)) :
+    (originalUnit.expected .established m b d e r u).1 = .established ↔
+      d = .established ∨ (e = .established ∧ r = .established) := by
+  rw [dipSpouse_workResult m b d e r u h consistent, confirmedOr,
+    FactStatus.and_eq_established_iff]
+
 theorem dipSpouse_return (m : Employment → FactStatus) (b e r : FactStatus) (u : UnitConduct)
     (h : employmentTest.expected m b = .established) :
     (originalUnit.expected .established m b .negated e r u).1 = .established ↔
@@ -370,6 +387,13 @@ theorem dipSpouse_benefits (p : VisitBenefit → FactStatus) :
       p .leave = .established ∧ p .travel = .established ∧ p .subsidy = .established := by
   simp [spouseVisit, visitBenefits, withinScope, FactStatus.all, FactStatus.and_eq_established_iff]
   exact fun _ _ _ => rfl
+
+theorem dipSpouse_visitProvision (s c a : FactStatus) (p : VisitBenefit → FactStatus) :
+    (spouseVisit.expected s c a p).2 = .established ↔
+      s = .established ∧ c = .negated ∧ a = .established ∧
+      p .leave = .established ∧ p .travel = .established ∧ p .subsidy = .established := by
+  cases s <;> cases c <;> simp [spouseVisit, withinScope, visitBenefits, FactStatus.all,
+    FactStatus.and_eq_established_iff, FactStatus.not]
 
 theorem dipSpouse_distinct (p : VisitBenefit → FactStatus) :
     accompany.expected .established .established = .established ∧
