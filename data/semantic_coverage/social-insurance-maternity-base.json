@@ -1,0 +1,122 @@
+[
+  {
+    "law_id": "cn_06_020",
+    "article": "53",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.MaternityBase",
+    "theorem": "CnLaw.Semantics.SocialInsurance.MaternityBase.art53_iff"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "54",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.MaternityBase",
+    "theorem": "CnLaw.Semantics.SocialInsurance.MaternityBase.art54_iff"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "54",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.MaternityBase",
+    "theorem": "CnLaw.Semantics.SocialInsurance.MaternityBase.art54_fundPayment_iff"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "54",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.MaternityBase",
+    "theorem": "CnLaw.Semantics.SocialInsurance.MaternityBase.art54_employeeIdentityExamples"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "56",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.MaternityBase",
+    "theorem": "CnLaw.Semantics.SocialInsurance.MaternityBase.maternityAllowance_gap_iff"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "56",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.MaternityBase",
+    "theorem": "CnLaw.Semantics.SocialInsurance.MaternityBase.maternityAllowance_fallback_gap_iff"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "56",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.MaternityBase",
+    "theorem": "CnLaw.Semantics.SocialInsurance.MaternityBase.bothYears_missing_agree"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "56",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.MaternityBase",
+    "theorem": "CnLaw.Semantics.SocialInsurance.MaternityBase.art56_employeeIdentityExamples"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "56",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.MaternityBase",
+    "theorem": "CnLaw.Semantics.SocialInsurance.MaternityBase.priorYear_preserved"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "56",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.MaternityBase",
+    "theorem": "CnLaw.Semantics.SocialInsurance.MaternityBase.maternityBaseExamples"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "56",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.MaternityBase",
+    "theorem": "CnLaw.Semantics.SocialInsurance.MaternityBase.maternityCandidates_unverified"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "56",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.MaternityBase",
+    "theorem": "CnLaw.Semantics.SocialInsurance.MaternityBase.maternityCandidates_disagree"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "56",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.MaternityBase",
+    "theorem": "CnLaw.Semantics.SocialInsurance.MaternityBase.maternityCandidates_agree_whenBothYearsMissing"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "57",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.MaternityBase",
+    "theorem": "CnLaw.Semantics.SocialInsurance.MaternityBase.art57_lateApplication_iff"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "57",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.MaternityBase",
+    "theorem": "CnLaw.Semantics.SocialInsurance.MaternityBase.art57_noApplication_iff"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "57",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.MaternityBase",
+    "theorem": "CnLaw.Semantics.SocialInsurance.MaternityBase.registrationExamples"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "56",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.MaternityBase",
+    "theorem": "CnLaw.Semantics.SocialInsurance.MaternityBase.eligibleCircumstance_iff"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "56",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.MaternityBase",
+    "theorem": "CnLaw.Semantics.SocialInsurance.MaternityBase.art56EligibilityExamples"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "57",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.MaternityBase",
+    "theorem": "CnLaw.Semantics.SocialInsurance.MaternityBase.art57_reviewBreach_iff"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "57",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.MaternityBase",
+    "theorem": "CnLaw.Semantics.SocialInsurance.MaternityBase.art57_reviewExamples"
+  }
+]
