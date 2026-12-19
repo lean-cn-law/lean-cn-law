@@ -12,8 +12,8 @@ import CnLaw.Semantics.Shared.ActionVocabulary
 `http://www.npc.gov.cn/npc/c2/c30834/202106/t20210610_311891.html`），对以下六组核心可执行规则进行纯 Lean 4 形式化建模与性质证明：
 
 1. **施行日期与适用范围边界（第 72、69、70 条）**：2021-08-01 施行临界日期，以及武警部队军事设施“适用本法”与国防科技工业重要武器装备设施“参照本法有关规定执行”的规范区分；
-2. **军事禁区、军事管理区及外围安全控制范围划定权限（第 11、15、19 条）**：四类区域的分级划定主体、临时军事禁区/管理区的备案与涉海事前征求意见要求，以及第 11 条与第 19 条关于“特别重要的陆地、水域军事禁区”外围安全控制范围划定主体的文义缺口与体系解释分歧（对应审计线索 `aec6dcd7991b`）；
-3. **陆地/水域禁区、管理区与军民合用港口内禁止活动及审批层级阶梯（第 18、23、24 条）**：水域禁区绝对禁止无审批例外、陆地禁区战区级以上审批、陆地/水域管理区军级以上审批、水域管理区水产养殖绝对禁止与捕捞“不影响军用舰船行动”条件、军民合用港口地方管理水域由军事设施管理单位事前同意；
+2. **军事禁区、军事管理区及外围安全控制范围划定权限（第 11、15、19 条）**：五类区域的分级划定主体、临时军事禁区/管理区的备案与涉海事前征求意见要求，以及第 11 条与第 19 条关于“特别重要的陆地、水域军事禁区”外围安全控制范围划定主体的文义缺口与体系解释分歧（对应审计线索 `aec6dcd7991b`）；
+3. **陆地/水域禁区、管理区与军民合用港口内禁止活动及审批与事前同意（第 18、23、24 条）**：水域禁区绝对禁止无审批例外、陆地禁区战区级以上审批、陆地/水域管理区军级以上审批、水域管理区水产养殖绝对禁止与捕捞“不影响军用舰船行动”条件、军民合用港口地方管理水域由军事设施管理单位事前同意；
 4. **规划与建设项目征求军事机关意见的 30 日 / 90 日答复期限与审批门控（第 36 条）**：未征求意见须补充征求、审批中内容改变可能影响保护须再次征求，以及 30 日常规答复期与 延长答复通常不超过 90 日及其例外；
 5. **军事设施拆除、迁建、改建、改作民用及军民合用分级审批（第 38、40 条）**：拆除/迁建/改作民用报国务院和中央军委（或其授权机关）批准 vs 改建由有关军事机关批准；军用机场/港口军民合用报国务院和中央军委批准 vs 军用码头由省级政府/国务院有关部门会同战区级军事机关批准；
 6. **作战工程保护与第七章罚则对照及法条盲区（第 28、55、56 条）**：开山采石/采矿/爆破绝对禁止并没收产品和违法所得、修筑建筑物/构筑物/道路/农田水利基本建设危害安全时警告责令改正，并依“反隐藏冲突铁律”显性证出第 28 条第 1 款“采伐林木”未列入第 55 条罚则、第 28 条第 3 款未经师级以上批准对作战工程进行摄录勘测未列入第 56 条罚则的两处文义缺口（本法第 34、57 条边防海防管控设施搭建民用设施缺口已有仓内既有证明 `CnLaw.Findings.NationalAudit.Administrative.militaryFacilities_art34_art57_build_facility_gap`，不重复建模，仅在覆盖登记中补录）。
@@ -143,10 +143,12 @@ theorem art69_art70_application_mode_split :
 
 /-! ## 二、军事禁区、军事管理区及安全控制范围划定权限与第 11/19 条衔接分歧（第 11、15、19 条） -/
 
-/-- 第 11、15 条涉及的四类军事保护区域划定对象。 -/
+/-- 第 11、15 条涉及的五类军事保护区域划定对象。 -/
 @[legal_model, legal_non_action] inductive ZoneDelineationKind where
-  /-- 一般陆地和水域的军事禁区、军事管理区（第 11 条第 1 款前段）。 -/
-  | ordinaryLandWaterZone
+  /-- 一般陆地和水域的军事禁区（第 11 条第 1 款前段）。 -/
+  | ordinaryLandWaterRestrictedZone
+  /-- 陆地和水域的军事管理区适用第 11 条，不据第 19 条划定外围。 -/
+  | landWaterAdminZone
   /-- 空中军事禁区（第 11 条第 1 款后段）。 -/
   | airRestrictedZone
   /-- 特别重要的陆地、水域军事禁区（第 11 条第 1 款后段）。 -/
@@ -170,15 +172,17 @@ theorem art69_art70_application_mode_split :
 /-- 第 11 条第 1 款与第 15 条第 1 款：判断指定划定主体组合是否有权划定该类区域范围。 -/
 @[legal_model] def zoneDelineationAuthorized (z : ZoneDelineationKind) (auth : DelineationAuthority) : Bool :=
   match z, auth with
-  | .ordinaryLandWaterZone, .provincialAndArmyJoint => true
-  | .ordinaryLandWaterZone, .provincialStateCouncilDeptAndArmyJoint => true
+  | .ordinaryLandWaterRestrictedZone, .provincialAndArmyJoint => true
+  | .ordinaryLandWaterRestrictedZone, .provincialStateCouncilDeptAndArmyJoint => true
+  | .landWaterAdminZone, .provincialAndArmyJoint => true
+  | .landWaterAdminZone, .provincialStateCouncilDeptAndArmyJoint => true
   | .airRestrictedZone, .stateCouncilAndCMC => true
   | .speciallyImportantLandWaterRestrictedZone, .stateCouncilAndCMC => true
   | .temporaryLandWaterZone, .countyAndRegimentJoint => true
   | _, _ => false
 
 /-- 第 15 条第 1 款：划定陆地、水域临时军事禁区/管理区的程序要件核验（主体须为县级以上政府+团级以上军事机关、
-各自向上一级机关备案、涉及有关海事管理机构职权时须在划定前征求其意见）。缺证保持 `.undetermined`。 -/
+各自向上一级机关备案、涉及有关海事管理机构职权时须在划定前征求其意见）。备案项合指双方各自备案，公告另核。 -/
 @[legal_model] def art15TemporaryZoneValid (auth : Option DelineationAuthority)
     (filedWithHigherLevel involvesMaritime maritimeConsultedBeforehand : FactStatus) : FactStatus :=
   let authStatus : FactStatus :=
@@ -200,8 +204,8 @@ theorem art69_art70_application_mode_split :
 @[legal_model] def art19SecurityControlLiteralAuthorized
     (z : ZoneDelineationKind) (auth : DelineationAuthority) : Bool :=
   match z, auth with
-  | .ordinaryLandWaterZone, .provincialAndArmyJoint => true
-  | .ordinaryLandWaterZone, .provincialStateCouncilDeptAndArmyJoint => true
+  | .ordinaryLandWaterRestrictedZone, .provincialAndArmyJoint => true
+  | .ordinaryLandWaterRestrictedZone, .provincialStateCouncilDeptAndArmyJoint => true
   | _, _ => false
 
 /-- 第 19 条第 1 款结合第 9、11 条（体系/举轻以明重读法）：对特别重要的陆地、水域军事禁区，
@@ -209,8 +213,8 @@ theorem art69_art70_application_mode_split :
 @[legal_model] def art19SecurityControlSystematicAuthorized
     (z : ZoneDelineationKind) (auth : DelineationAuthority) : Bool :=
   match z, auth with
-  | .ordinaryLandWaterZone, .provincialAndArmyJoint => true
-  | .ordinaryLandWaterZone, .provincialStateCouncilDeptAndArmyJoint => true
+  | .ordinaryLandWaterRestrictedZone, .provincialAndArmyJoint => true
+  | .ordinaryLandWaterRestrictedZone, .provincialStateCouncilDeptAndArmyJoint => true
   | .speciallyImportantLandWaterRestrictedZone, .stateCouncilAndCMC => true
   | _, _ => false
 
@@ -229,13 +233,13 @@ theorem art69_art70_application_mode_split :
 @[legal_model] def zoneDelineationScope : LegalModel (List ZoneDelineationKind) :=
   ⟨{ source := sourceArt11p1
      methods := [.literal, .systematic]
-     conclusion := "第 11 条第 1 款与第 15 条第 1 款明列一般陆地和水域禁区/管理区、空中军事禁区、特别重要的陆地/水域军事禁区以及临时陆地/水域禁区/管理区四类划定对象。"
+     conclusion := "第 11 条第 1 款与第 15 条第 1 款明列一般陆地和水域禁区/管理区、空中军事禁区、特别重要的陆地/水域军事禁区以及临时陆地/水域禁区/管理区五类划定对象。"
      scopeNote := "不包括第 27 条未划入禁区/管理区的作战工程安全保护范围。"
      supporting := [⟨sourceArt15p1, .relatedProvision, "第 15 条第 1 款规定陆地、水域临时军事禁区、临时军事管理区的划定。"⟩] },
-   [.ordinaryLandWaterZone, .airRestrictedZone, .speciallyImportantLandWaterRestrictedZone, .temporaryLandWaterZone]⟩
+   [.ordinaryLandWaterRestrictedZone, .landWaterAdminZone, .airRestrictedZone, .speciallyImportantLandWaterRestrictedZone, .temporaryLandWaterZone]⟩
 
 @[legal_model] def zoneDelineationMapping : LegalModel.EnumerationMapping zoneDelineationScope :=
-  { entries := [("陆地和水域的军事禁区、军事管理区", [.ordinaryLandWaterZone]),
+  { entries := [("陆地和水域的军事禁区、军事管理区", [.ordinaryLandWaterRestrictedZone, .landWaterAdminZone]),
       ("空中军事禁区", [.airRestrictedZone]),
       ("特别重要的陆地、水域军事禁区", [.speciallyImportantLandWaterRestrictedZone]),
       ("陆地、水域临时军事禁区、临时军事管理区", [.temporaryLandWaterZone])]
@@ -269,7 +273,7 @@ theorem art69_art70_application_mode_split :
       (ZoneDelineationKind → DelineationAuthority → Bool)) :=
   ⟨{ source := sourceArt19p1
      methods := [.literal, .systematic]
-     conclusion := "第 11、15 条清晰划分四类区域划定权限；第 19 条第 1 款将外围安全控制范围划定绑定于省级政府与军事机关‘共同划定陆地、水域军事禁区范围的同时’，导致严格文义下对国务院和中央军委划定的特别重要陆地、水域军事禁区形成主体衔接真空，而体系读法下由国务院和中央军委一并划定，二者存在解释分歧。"
+     conclusion := "第 11、15 条清晰划分五类区域划定权限；第 19 条第 1 款将外围安全控制范围划定绑定于省级政府与军事机关‘共同划定陆地、水域军事禁区范围的同时’，导致严格文义下对国务院和中央军委划定的特别重要陆地、水域军事禁区形成主体衔接真空，而体系读法下由国务院和中央军委一并划定，二者存在解释分歧。"
      scopeNote := "并列呈现严格文义与体系读法，不自行宣告某一种解释已获有权机关采纳；‘防护措施不足’与‘重大危险因素’属外部事实判断。"
      supporting :=
        [⟨sourceArt11p1, .relatedProvision, "第 11 条第 1 款将特别重要的陆地、水域军事禁区划定权专属配置给国务院和中央军事委员会。"⟩,
@@ -281,7 +285,7 @@ theorem art69_art70_application_mode_split :
 /-- 第 11、15 条区域划定权限充要定理。 -/
 theorem art11_art15_delineation_authority_iff (z : ZoneDelineationKind) (auth : DelineationAuthority) :
     zoneDelineationAuthorized z auth = true ↔
-      (z = .ordinaryLandWaterZone ∧
+      ((z = .ordinaryLandWaterRestrictedZone ∨ z = .landWaterAdminZone) ∧
         (auth = .provincialAndArmyJoint ∨ auth = .provincialStateCouncilDeptAndArmyJoint)) ∨
       ((z = .airRestrictedZone ∨ z = .speciallyImportantLandWaterRestrictedZone) ∧
         auth = .stateCouncilAndCMC) ∨
@@ -308,9 +312,9 @@ theorem art11_art19_literal_vs_systematic_divergence :
     art19SecurityControlSystematicAuthorized .speciallyImportantLandWaterRestrictedZone .stateCouncilAndCMC = true := by
   decide
 
-/-! ## 三、陆地/水域禁区、管理区与军民合用港口内禁止活动及审批层级阶梯（第 18、23、24 条） -/
+/-! ## 三、陆地/水域禁区、管理区与军民合用港口内禁止活动及审批与事前同意（第 18、23、24 条） -/
 
-/-- 第 18、23、24、28 条涉及的四档军队/管理单位审批层级（由低到高：管理单位 < 师级以上 < 军级以上 < 战区级以上）。 -/
+/-- 第 18、23、24、28 条涉及的主体标记。管理单位不参与军队层级比较。 -/
 @[legal_model, legal_non_action] inductive MilitaryApprovalRank where
   /-- 军事设施管理单位（第 24 条第 1 款）。 -/
   | managementUnit
@@ -322,18 +326,20 @@ theorem art11_art19_literal_vs_systematic_divergence :
   | theaterCommandOrAbove
   deriving DecidableEq, Repr
 
-/-- 军队审批层级序数映射（1=管理单位，2=师级以上，3=军级以上，4=战区级以上）。 -/
-@[legal_auxiliary "将四档法定军队审批层级映射为全序自然数以便比较上级涵盖下级关系"]
-def approvalRankOrder : MilitaryApprovalRank → Nat
-  | .managementUnit => 1
-  | .divisionOrAbove => 2
-  | .armyOrAbove => 3
-  | .theaterCommandOrAbove => 4
+/-- 管理单位没有可与军事机关比较的级别。 -/
+@[legal_auxiliary "仅为军事机关提供级别序数"]
+def approvalRankOrder : MilitaryApprovalRank → Option Nat
+  | .managementUnit => none
+  | .divisionOrAbove => some 2
+  | .armyOrAbove => some 3
+  | .theaterCommandOrAbove => some 4
 
-/-- 判断已获审批层级是否达到法定最低要求（高一级别涵盖低一级别）。 -/
-@[legal_auxiliary "基于四档审批层级全序判断已获审批是否满足最低法定层级要求"]
+/-- 仅比较军事机关层级，第 24 条另核特定主体的事前同意。 -/
+@[legal_auxiliary "第 18、23 条的军事机关最低审批级别"]
 def approvalRankMeets (required actual : MilitaryApprovalRank) : Bool :=
-  decide (approvalRankOrder required ≤ approvalRankOrder actual)
+  match approvalRankOrder required, approvalRankOrder actual with
+  | some minimum, some level => decide (minimum ≤ level)
+  | _, _ => false
 
 /-- 第 18、23、24 条区分的五类保护区域。 -/
 @[legal_model, legal_non_action] inductive ProtectedAreaKind where
@@ -362,13 +368,14 @@ def approvalRankMeets (required actual : MilitaryApprovalRank) : Bool :=
   deriving DecidableEq, Repr
 
 /-- 按第 18、23、24 条判断在特定保护区域内实施某项活动是否获得法定许可：
-- `approvalStatus` 表示是否已取得批准/同意的查明状态（`.negated` 为未经批准，`.undetermined` 为待查明，`.established` 为已批准）；
+- `approvalStatus` 表示第 18、23 条是否已取得批准的查明状态（`.negated` 为未经批准，`.undetermined` 为待查明，`.established` 为已批准）；
 - `approvalRank` 在 `approvalStatus = .established` 时给出审批机关层级（`none` 表示层级未查明）；
 - `affectsNavalOps` 表示在水域管理区捕捞是否影响军用舰船战备、训练、执勤等行动；
+- `priorUnitConsent` 仅核第 24 条地方管理水域新建前是否已征得军事设施管理单位同意，事后才同意为否，缺证待核，任何级别批文均不能代替；
 - 对物理上不适用该区域的活动组合（如在陆地禁区水产养殖、在水域开发地下空间）返回 `.undetermined` 表示超出本条该款规范射程。 -/
 @[legal_model] def zoneActivityPermitted (area : ProtectedAreaKind) (act : ZoneActivityKind)
     (approvalStatus : FactStatus) (approvalRank : Option MilitaryApprovalRank)
-    (affectsNavalOps : FactStatus) : FactStatus :=
+    (affectsNavalOps priorUnitConsent : FactStatus) : FactStatus :=
   let checkApproval (req : MilitaryApprovalRank) : FactStatus :=
     match approvalStatus with
     | .negated => .negated
@@ -388,7 +395,7 @@ def approvalRankMeets (required actual : MilitaryApprovalRank) : Bool :=
   | .waterAdminZone, .aquaculture => .negated
   | .waterAdminZone, .buildNonMilitaryFacility => checkApproval .armyOrAbove
   | .waterAdminZone, .fishing => FactStatus.not affectsNavalOps
-  | .dualUsePortLocalWater, .buildNonMilitaryFacility => checkApproval .managementUnit
+  | .dualUsePortLocalWater, .buildNonMilitaryFacility => priorUnitConsent
   | _, _ => .undetermined
 
 @[legal_source] def sourceArt18p1 : LawSource.SourceText where
@@ -418,8 +425,8 @@ def approvalRankMeets (required actual : MilitaryApprovalRank) : Bool :=
 @[legal_model] def militaryApprovalRankScope : LegalModel (List MilitaryApprovalRank) :=
   ⟨{ source := sourceArt18p1
      methods := [.literal, .systematic]
-     conclusion := "第 18、23、24、28 条共构建四档军队与管理单位审批层级：军事设施管理单位、师级以上上级主管军事机关、军级以上军事机关、战区级以上军事机关。"
-     scopeNote := "仅表达法定最低审批层级阶梯，不替代具体军事机关内部审批程序。"
+     conclusion := "第 18、23、24、28 条涉及以下主体：军事设施管理单位、师级以上上级主管军事机关、军级以上军事机关、战区级以上军事机关。"
+     scopeNote := "第 24 条独立核对管理单位事前同意，第 28 条还须核对上级主管关系。"
      supporting :=
        [⟨sourceArt23p1, .relatedProvision, "第 23 条第 1 款规定军级以上军事机关批准。"⟩,
         ⟨sourceArt24p1, .relatedProvision, "第 24 条第 1 款规定事先征得军事设施管理单位同意。"⟩,
@@ -481,51 +488,51 @@ def approvalRankMeets (required actual : MilitaryApprovalRank) : Bool :=
     complete := by decide }
 
 @[legal_model] def art18Art23Art24Binding :
-    LegalModel (ProtectedAreaKind → ZoneActivityKind → FactStatus → Option MilitaryApprovalRank → FactStatus → FactStatus) :=
+    LegalModel (ProtectedAreaKind → ZoneActivityKind → FactStatus → Option MilitaryApprovalRank → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := sourceArt18p1
      methods := [.literal, .systematic]
-     conclusion := "第 18、23、24 条确立差异化禁止与审批阶梯：水域禁区无审批例外；陆地禁区须战区级以上批准；陆地/水域管理区涉建须军级以上批准，水域管理区禁止养殖但允许不影响舰船行动的捕捞；军民合用港口地方管理水域新建非军事设施仅须军事设施管理单位事前同意。"
+     conclusion := "第 18、23、24 条确立不同的禁止与审批要求：水域禁区无审批例外；陆地禁区须战区级以上批准；陆地/水域管理区涉建须军级以上批准，水域管理区禁止养殖但允许不影响舰船行动的捕捞；军民合用港口地方管理水域新建非军事设施须事先征得军事设施管理单位同意。"
      scopeNote := "是否‘影响军用舰船的战备、训练、执勤等行动’及是否属于‘非军事设施’由外部事实核定。"
      supporting :=
        [⟨sourceArt18p2, .relatedProvision, "第 18 条第 2 款对水域军事禁区不设审批例外。"⟩,
         ⟨sourceArt23p1, .relatedProvision, "第 23 条第 1 款设定陆地军事管理区军级以上审批例外。"⟩,
         ⟨sourceArt23p2, .relatedProvision, "第 23 条第 2 款设定水域军事管理区养殖绝对禁止、建设军级以上审批与捕捞不影响行动条件。"⟩,
-        ⟨sourceArt24p1, .relatedProvision, "第 24 条第 1 款对军民合用港口地方管理水域新建非军事设施降低至军事设施管理单位事前同意。"⟩]
-     externalFacts := ["审批文件真实性及机关层级、捕捞活动是否影响军用舰船行动。"] },
+        ⟨sourceArt24p1, .relatedProvision, "第 24 条第 1 款对军民合用港口地方管理水域新建非军事设施要求事先征得军事设施管理单位同意。"⟩]
+     externalFacts := ["管理单位是否事先同意、审批文件真实性及机关层级、捕捞活动是否影响军用舰船行动。"] },
    zoneActivityPermitted⟩
 
 /-- 第 18 条第 2 款无审批例外定理：在水域军事禁区内，即便取得战区级以上军事机关批准且不影响舰船行动，
 建造非军事设施、水产养殖与捕捞在本款文义下均恒为禁止（`.negated`）。 -/
-theorem art18p2_water_restricted_no_approval_exception (s : FactStatus) (r : Option MilitaryApprovalRank) (n : FactStatus) :
-    zoneActivityPermitted .waterRestrictedZone .buildNonMilitaryFacility s r n = .negated ∧
-    zoneActivityPermitted .waterRestrictedZone .aquaculture s r n = .negated ∧
-    zoneActivityPermitted .waterRestrictedZone .fishing s r n = .negated := by
+theorem art18p2_water_restricted_no_approval_exception (s : FactStatus) (r : Option MilitaryApprovalRank) (n : FactStatus) (consent : FactStatus) :
+    zoneActivityPermitted .waterRestrictedZone .buildNonMilitaryFacility s r n consent = .negated ∧
+    zoneActivityPermitted .waterRestrictedZone .aquaculture s r n consent = .negated ∧
+    zoneActivityPermitted .waterRestrictedZone .fishing s r n consent = .negated := by
   exact ⟨rfl, rfl, rfl⟩
 
 /-- 第 18 条第 1 款 vs 第 23 条第 1 款陆地审批层级阶梯定理：军级以上批准在陆地管理区有效，但在陆地禁区不足（须战区级以上）；
 师级以上批准在陆地管理区亦不足。 -/
-theorem art18_vs_art23_land_approval_hierarchy (n : FactStatus) :
-    zoneActivityPermitted .landRestrictedZone .buildNonMilitaryFacility .established (some .armyOrAbove) n = .negated ∧
-    zoneActivityPermitted .landRestrictedZone .buildNonMilitaryFacility .established (some .theaterCommandOrAbove) n = .established ∧
-    zoneActivityPermitted .landAdminZone .buildNonMilitaryFacility .established (some .armyOrAbove) n = .established ∧
-    zoneActivityPermitted .landAdminZone .buildNonMilitaryFacility .established (some .divisionOrAbove) n = .negated := by
-  cases n <;> decide
+theorem art18_vs_art23_land_approval_hierarchy (n : FactStatus) (consent : FactStatus) :
+    zoneActivityPermitted .landRestrictedZone .buildNonMilitaryFacility .established (some .armyOrAbove) n consent = .negated ∧
+    zoneActivityPermitted .landRestrictedZone .buildNonMilitaryFacility .established (some .theaterCommandOrAbove) n consent = .established ∧
+    zoneActivityPermitted .landAdminZone .buildNonMilitaryFacility .established (some .armyOrAbove) n consent = .established ∧
+    zoneActivityPermitted .landAdminZone .buildNonMilitaryFacility .established (some .divisionOrAbove) n consent = .negated := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
 
 /-- 第 23 条第 2 款水域军事管理区捕捞条件充要定理：允许捕捞当且仅当已查明不影响军用舰船行动（`.negated`）。 -/
-theorem art23p2_water_admin_fishing_iff (s : FactStatus) (r : Option MilitaryApprovalRank) (affects : FactStatus) :
-    zoneActivityPermitted .waterAdminZone .fishing s r affects = .established ↔ affects = .negated := by
+theorem art23p2_water_admin_fishing_iff (s : FactStatus) (r : Option MilitaryApprovalRank) (affects : FactStatus) (consent : FactStatus) :
+    zoneActivityPermitted .waterAdminZone .fishing s r affects consent = .established ↔ affects = .negated := by
   cases affects <;> simp [zoneActivityPermitted, FactStatus.not]
 
 /-- 第 23 条第 2 款水域军事管理区水产养殖绝对禁止定理。 -/
-theorem art23p2_aquaculture_strictly_prohibited (s : FactStatus) (r : Option MilitaryApprovalRank) (affects : FactStatus) :
-    zoneActivityPermitted .waterAdminZone .aquaculture s r affects = .negated := by
+theorem art23p2_aquaculture_strictly_prohibited (s : FactStatus) (r : Option MilitaryApprovalRank) (affects : FactStatus) (consent : FactStatus) :
+    zoneActivityPermitted .waterAdminZone .aquaculture s r affects consent = .negated := by
   rfl
 
-/-- 第 24 条第 1 款 vs 第 23 条第 2 款门槛对比定理：在划为军事管理区的军民合用港口地方管理水域内，
-军事设施管理单位事前同意即可新建非军事设施；而在一般水域军事管理区内，仅管理单位同意不足（须军级以上批准）。 -/
+/-- 第 24 条第 1 款 vs 第 23 条第 2 款主体对比定理（沿用原定理名）：在划为军事管理区的军民合用港口地方管理水域内，
+军事设施管理单位事前同意满足本款要求；而在一般水域军事管理区内，仅管理单位同意不足（须军级以上批准）。 -/
 theorem art24p1_dual_use_port_lower_threshold (n : FactStatus) :
-    zoneActivityPermitted .dualUsePortLocalWater .buildNonMilitaryFacility .established (some .managementUnit) n = .established ∧
-    zoneActivityPermitted .waterAdminZone .buildNonMilitaryFacility .established (some .managementUnit) n = .negated := by
+    zoneActivityPermitted .dualUsePortLocalWater .buildNonMilitaryFacility .established (some .managementUnit) n .established = .established ∧
+    zoneActivityPermitted .waterAdminZone .buildNonMilitaryFacility .established (some .managementUnit) n .established = .negated := by
   cases n <;> decide
 
 /-! ## 四、规划与建设项目征求军事机关意见的 30 日 / 90 日答复期限与审批门控（第 36 条） -/
@@ -568,7 +575,7 @@ theorem art24p1_dual_use_port_lower_threshold (n : FactStatus) :
   ⟨{ source := sourceArt36p3
      methods := [.literal, .systematic]
      conclusion := "第 36 条第 2 款设定原方案与审批中变更各自可能影响保护时的独立征求义务；第 3 款设定 30 日常规答复期与需要请示上级或勘察/测量/测试时通常不超过 90 日的延长期限。"
-     scopeNote := "‘通常不得超过九十日’中的‘通常’留有极特殊情形的弹性裁量，模型仅核验通常期限与外部认定的例外，不推定超期一律合法；不判断‘可能影响军事设施保护’的工程技术评估。"
+     scopeNote := "‘通常不得超过九十日’中的‘通常’留有极特殊情形的弹性裁量，模型仅核验名义期限与外部认定的例外，不判断具体延长是否适当，不推定超期一律合法；不判断‘可能影响军事设施保护’的工程技术评估。"
      supporting := [⟨sourceArt36p2, .relatedProvision, "第 36 条第 2 款规定未征求意见须补充征求及变更可能影响保护时须再次征求。"⟩]
      assumptions := ["期限以收到征求意见函之日起算的整自然日数计量，含端点。"]
      externalFacts := ["原方案与审批中变更各自是否可能影响保护、两次征求情况、是否已收到征求意见函及实际经过日数、是否需要请示上级或勘察测量测试、超过 90 日的例外理由是否足以支持实际答复日。"] },
@@ -828,7 +835,7 @@ attribute [legal_auxiliary "第 55 条文义未明列对应罚则的技术状态
 
 /-- 第 55 条（严格按文义）：开山采石、采矿、爆破一律责令停止并没收产品和违法所得；
 修筑建筑物/构筑物/道路或农田水利基本建设影响安全和使用效能时给予警告、责令限期改正；
-第 55 条全文未列明“采伐林木”，亦未列林业草原主管部门，忠实返回 `.unlistedInArt55`。 -/
+第 55 条全文未列明“采伐林木”，仅就本条返回 `.unlistedInArt55`。 -/
 @[legal_model] def art55SanctionLiteral (act : CombatZoneActivity) (harmsCombatWorks : Bool) : Art55SanctionTier :=
   match act with
   | .quarrying | .mining | .blasting => .stopAndConfiscate
@@ -974,17 +981,148 @@ theorem art28p3_art56_survey_record_sanction_gap :
     art56PenalizesLiteral .surveyOrRecord false = false := by
   decide
 
-/-! ## 七、匿名回归样例 -/
+/-! ## 七、分条核验及反例复验 -/
+
+/-- 第 15 条：删掉备案项会使主体合格且不涉海事时未备案也通过。 -/
+theorem art15_temporary_filing_status (auth : Option DelineationAuthority)
+    (filed maritime consulted : FactStatus) :
+    art15TemporaryZoneValid auth filed maritime consulted =
+      if (auth ≠ none ∧ auth ≠ some .countyAndRegimentJoint) ∨ filed = .negated ∨
+          (maritime = .established ∧ consulted = .negated) then .negated
+      else if auth = some .countyAndRegimentJoint ∧ filed = .established ∧
+          (maritime = .negated ∨ (maritime = .established ∧ consulted = .established))
+        then .established else .undetermined := by
+  cases auth with
+  | none => cases filed <;> cases maritime <;> cases consulted <;> decide
+  | some a => cases a <;> cases filed <;> cases maritime <;> cases consulted <;> decide
+
+/-- 同一省军组合能划管理区，但两种读法均不据第 19 条授权在管理区外围划定。 -/
+theorem art19_perimeter_authorities_exact (z : ZoneDelineationKind) (a : DelineationAuthority) :
+    let ordinary := z = .ordinaryLandWaterRestrictedZone ∧
+      (a = .provincialAndArmyJoint ∨ a = .provincialStateCouncilDeptAndArmyJoint)
+    (art19SecurityControlLiteralAuthorized z a = true ↔ ordinary) ∧
+    (art19SecurityControlSystematicAuthorized z a = true ↔ ordinary ∨
+      (z = .speciallyImportantLandWaterRestrictedZone ∧ a = .stateCouncilAndCMC)) := by
+  cases z <;> cases a <;> decide
+
+/-- 陆地禁区地下开发若降至军级，军级批文将错误通过第二项。 -/
+theorem art18_restricted_construction_status (s : FactStatus) (r : Option MilitaryApprovalRank)
+    (n c : FactStatus) :
+    let expected : FactStatus := if s ≠ .established then s else if r = none then .undetermined
+      else if r = some .theaterCommandOrAbove then .established else .negated
+    zoneActivityPermitted .landRestrictedZone .buildNonMilitaryFacility s r n c = expected ∧
+    zoneActivityPermitted .landRestrictedZone .developUndergroundSpace s r n c = expected := by
+  cases r with
+  | none => cases s <;> exact ⟨rfl, rfl⟩
+  | some a => cases a <;> cases s <;> exact ⟨rfl, rfl⟩
+
+/-- 陆管建设、地下开发及水管建设分别核对军级门槛，管理单位同意不能补足级别。 -/
+theorem art23_admin_construction_status (s : FactStatus) (r : Option MilitaryApprovalRank)
+    (n c : FactStatus) :
+    let expected : FactStatus := if s ≠ .established then s else if r = none then .undetermined
+      else if r = some .armyOrAbove ∨ r = some .theaterCommandOrAbove then .established else .negated
+    zoneActivityPermitted .landAdminZone .buildNonMilitaryFacility s r n c = expected ∧
+    zoneActivityPermitted .landAdminZone .developUndergroundSpace s r n c = expected ∧
+    zoneActivityPermitted .waterAdminZone .buildNonMilitaryFacility s r n c = expected := by
+  cases r with
+  | none => cases s <;> exact ⟨rfl, rfl, rfl⟩
+  | some a => cases a <;> cases s <;> exact ⟨rfl, rfl, rfl⟩
+
+/-- 影响未核时捕捞待核，改判否将违反第三项。 -/
+theorem art23_fishing_status_exact (s : FactStatus) (r : Option MilitaryApprovalRank) (c : FactStatus) :
+    zoneActivityPermitted .waterAdminZone .fishing s r .established c = .negated ∧
+    zoneActivityPermitted .waterAdminZone .fishing s r .negated c = .established ∧
+    zoneActivityPermitted .waterAdminZone .fishing s r .undetermined c = .undetermined :=
+  ⟨rfl, rfl, rfl⟩
+
+/-- 第 24 条仅核事前同意。仅有军级批准时，不能把待核或明确未同意改判为是。 -/
+theorem art24_prior_consent_exact (s : FactStatus) (r : Option MilitaryApprovalRank) (n c : FactStatus) :
+    zoneActivityPermitted .dualUsePortLocalWater .buildNonMilitaryFacility s r n c = c := by
+  rfl
+
+example :
+    zoneActivityPermitted .dualUsePortLocalWater .buildNonMilitaryFacility
+      .established (some .armyOrAbove) .negated .undetermined = .undetermined ∧
+    zoneActivityPermitted .dualUsePortLocalWater .buildNonMilitaryFacility
+      .established (some .armyOrAbove) .negated .negated = .negated ∧
+    zoneActivityPermitted .dualUsePortLocalWater .buildNonMilitaryFacility
+      .undetermined none .negated .established = .established := by
+  decide
+
+/-- 第 28 条第一款后三项的禁止性各自取决于危害事实。 -/
+theorem art28p1_conditional_prohibitions (h : Bool) :
+    art28p1Prohibits .buildingStructureRoad h = h ∧
+    art28p1Prohibits .farmlandWaterConservancy h = h ∧
+    art28p1Prohibits .treeFelling h = h := by
+  cases h <;> decide
+
+/-- 危害性农田水利若改作未列，第二项在 h = true 时失败。采伐在两种输入下均未列。 -/
+theorem art55_conditional_sanctions (h : Bool) :
+    let tier : Art55SanctionTier := if h then .warnAndOrderRectify else .unlistedInArt55
+    art55SanctionLiteral .buildingStructureRoad h = tier ∧
+    art55SanctionLiteral .farmlandWaterConservancy h = tier ∧
+    art55SanctionLiteral .treeFelling h = .unlistedInArt55 := by
+  cases h <;> decide
+
+/-- 批准指作战工程管理单位师级以上的上级主管军事机关批准。 -/
+theorem art28p3_approval_scope (approved : Bool) :
+    art28p3Prohibits .surveyOrRecord approved = (!approved) ∧
+    art28p3Prohibits .storeOrFarmInside approved = (!approved) := by
+  cases approved <;> decide
+
+/-- 将未批摄录与未批储物同列或同漏，分别违反第四项或第五项。 -/
+theorem art56_direct_sanctions (approved : Bool) :
+    art56PenalizesLiteral .openSealedWorks approved = true ∧
+    art56PenalizesLiteral .destroyCamouflage approved = true ∧
+    art56PenalizesLiteral .blockAccessPassage approved = true ∧
+    art56PenalizesLiteral .surveyOrRecord approved = false ∧
+    art56PenalizesLiteral .storeOrFarmInside approved = (!approved) := by
+  cases approved <;> decide
+
+/-- 第 36 条核对任意经过日数的名义上限，普通逾期为否，特殊超过 90 日还原例外。 -/
+theorem art36_reply_status_exact (d : Nat) (exc : FactStatus) :
+    art36ReplyTimely false d exc = (if d ≤ 30 then .established else .negated) ∧
+    art36ReplyTimely true d exc = (if d ≤ 90 then .established else exc) := by
+  simp [art36ReplyTimely, art36ReplyDeadlineDays]
+
+/-- 原方案与变更分别触发征求义务，已知漏征优先，其余缺证情形待核。 -/
+theorem art36_consultation_status_exact (i a j b : FactStatus) :
+    art36ApprovalGateStatus i a j b =
+      if (i = .established ∧ a = .negated) ∨ (j = .established ∧ b = .negated) then .negated
+      else if (i = .negated ∨ (i = .established ∧ a = .established)) ∧
+          (j = .negated ∨ (j = .established ∧ b = .established)) then .established
+      else .undetermined := by
+  cases i <;> cases a <;> cases j <;> cases b <;> decide
+
 
 /-- 综合临界回归：第 15 条非海事免征求、第 15 条未知层级留待定、第 18/23 条未知审批留待定与第 55 条非危害修筑不触发警告。 -/
 example :
     art15TemporaryZoneValid (some .countyAndRegimentJoint) .established .negated .negated = .established ∧
     art15TemporaryZoneValid none .established .negated .negated = .undetermined ∧
-    zoneActivityPermitted .landAdminZone .developUndergroundSpace .undetermined none .negated = .undetermined ∧
+    zoneActivityPermitted .landAdminZone .developUndergroundSpace .undetermined none .negated .undetermined = .undetermined ∧
     art55SanctionLiteral .buildingStructureRoad false = .unlistedInArt55 ∧
     art55SanctionLiteral .buildingStructureRoad true = .warnAndOrderRectify ∧
     art56PenalizesLiteral .storeOrFarmInside false = true ∧
     art56PenalizesLiteral .storeOrFarmInside true = false := by
   decide
+
+/-- 核对法源条号与款次，避免同一条内不同款或相邻条款错引。 -/
+example :
+    [sourceArt11p1, sourceArt15p1, sourceArt18p1, sourceArt18p2, sourceArt19p1,
+     sourceArt23p1, sourceArt23p2, sourceArt24p1, sourceArt28p1, sourceArt28p3,
+     sourceArt36p2, sourceArt36p3, sourceArt38p1, sourceArt40, sourceArt55,
+     sourceArt56, sourceArt69, sourceArt70, sourceArt72].map
+       (fun src => (src.provision.article, src.provision.paragraph)) =
+    [(11, "1"), (15, "1"), (18, "1"), (18, "2"), (19, "1"),
+     (23, "1"), (23, "2"), (24, "1"), (28, "1"), (28, "3"),
+     (36, "2"), (36, "3"), (38, "1"), (40, "1"), (55, "1"),
+     (56, "1"), (69, "1"), (70, "1"), (72, "1")] := by
+  rfl
+
+/-- 核对内部级别编码，管理单位没有军事机关级别。 -/
+example :
+    [.managementUnit, .divisionOrAbove, .armyOrAbove, .theaterCommandOrAbove].map
+      approvalRankOrder = [none, some 2, some 3, some 4] := by
+  rfl
 
 end CnLaw.Semantics.Administrative.MilitaryFacilities
