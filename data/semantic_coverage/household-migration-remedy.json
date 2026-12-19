@@ -1,0 +1,110 @@
+[
+  {
+    "law_id": "cn_04_001",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.HouseholdRegistration.MigrationCertificate",
+    "theorem": "CnLaw.Semantics.HouseholdRegistration.moveOutChain_iff"
+  },
+  {
+    "law_id": "cn_04_001",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.HouseholdRegistration.MigrationCertificate",
+    "theorem": "CnLaw.Semantics.HouseholdRegistration.ruralToUrbanRequirement_iff"
+  },
+  {
+    "law_id": "cn_04_001",
+    "article": "10",
+    "module": "CnLaw.Semantics.Administrative.HouseholdRegistration.MigrationCertificate",
+    "theorem": "CnLaw.Semantics.HouseholdRegistration.borderRequirement_iff"
+  },
+  {
+    "law_id": "cn_04_001",
+    "article": "11",
+    "module": "CnLaw.Semantics.Administrative.HouseholdRegistration.MigrationCertificate",
+    "theorem": "CnLaw.Semantics.HouseholdRegistration.militaryMoveOut_iff"
+  },
+  {
+    "law_id": "cn_04_001",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.HouseholdRegistration.MigrationCertificate",
+    "theorem": "CnLaw.Semantics.HouseholdRegistration.migrationWindow_iff"
+  },
+  {
+    "law_id": "cn_04_001",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.HouseholdRegistration.MigrationCertificate",
+    "theorem": "CnLaw.Semantics.HouseholdRegistration.migrationWindow_boundary"
+  },
+  {
+    "law_id": "cn_04_001",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.HouseholdRegistration.MigrationCertificate",
+    "theorem": "CnLaw.Semantics.HouseholdRegistration.migrationWindow_unknown"
+  },
+  {
+    "law_id": "cn_04_001",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.HouseholdRegistration.MigrationCertificate",
+    "theorem": "CnLaw.Semantics.HouseholdRegistration.currentMigrationCertificate_iff"
+  },
+  {
+    "law_id": "cn_04_001",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.HouseholdRegistration.MigrationCertificate",
+    "theorem": "CnLaw.Semantics.HouseholdRegistration.documentRouteLiteral_iff"
+  },
+  {
+    "law_id": "cn_04_001",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.HouseholdRegistration.MigrationCertificate",
+    "theorem": "CnLaw.Semantics.HouseholdRegistration.documentRouteViaReissue_iff"
+  },
+  {
+    "law_id": "cn_04_001",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.HouseholdRegistration.MigrationCertificate",
+    "theorem": "CnLaw.Semantics.HouseholdRegistration.documentRouteWithSubstitute_iff"
+  },
+  {
+    "law_id": "cn_04_001",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.HouseholdRegistration.MigrationCertificate",
+    "theorem": "CnLaw.Semantics.HouseholdRegistration.surrenderChain_iff"
+  },
+  {
+    "law_id": "cn_04_001",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.HouseholdRegistration.MigrationCertificate",
+    "theorem": "CnLaw.Semantics.HouseholdRegistration.missingDocument_blocks_literal"
+  },
+  {
+    "law_id": "cn_04_001",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.HouseholdRegistration.MigrationCertificate",
+    "theorem": "CnLaw.Semantics.HouseholdRegistration.literal_text_no_route"
+  },
+  {
+    "law_id": "cn_04_001",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.HouseholdRegistration.MigrationCertificate",
+    "theorem": "CnLaw.Semantics.HouseholdRegistration.reissue_obtained_consistent"
+  },
+  {
+    "law_id": "cn_04_001",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.HouseholdRegistration.MigrationCertificate",
+    "theorem": "CnLaw.Semantics.HouseholdRegistration.substitute_readings_disagree"
+  },
+  {
+    "law_id": "cn_04_001",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.HouseholdRegistration.MigrationCertificate",
+    "theorem": "CnLaw.Semantics.HouseholdRegistration.readingCandidates_pending"
+  },
+  {
+    "law_id": "cn_04_001",
+    "article": "13",
+    "module": "CnLaw.Semantics.Administrative.HouseholdRegistration.MigrationCertificate",
+    "theorem": "CnLaw.Semantics.HouseholdRegistration.invalid_original_certificate_no_route"
+  }
+]
