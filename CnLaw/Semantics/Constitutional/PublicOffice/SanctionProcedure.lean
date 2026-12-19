@@ -391,6 +391,26 @@ example (b : Bool) : superior.expected .established .negated b = .established :=
        ((recusal.expected p f).and localFound, (recusal.expected p f).and higherFound)
      else (.undetermined, .undetermined)⟩
 
+theorem sanction_direct_local (p : FactStatus) (f : Ground → FactStatus) (l u : FactStatus) :
+    (direct.expected p f l u).1 =
+      if p = .established then (recusal.expected p f).and l else .undetermined := by
+  cases p <;> rfl
+
+theorem sanction_direct_higher (p : FactStatus) (f : Ground → FactStatus) (l u : FactStatus) :
+    (direct.expected p f l u).2 =
+      if p = .established then (recusal.expected p f).and u else .undetermined := by
+  cases p <;> rfl
+
+theorem sanction_direct_unconfirmed (p : FactStatus) (f : Ground → FactStatus) (l u : FactStatus)
+    (h : p ≠ .established) :
+    direct.expected p f l u = (.undetermined, .undetermined) := by
+  cases p <;> first | rfl | exact (h rfl).elim
+
+-- 仅本级发现参与者曾作证。交换输出会把直接决定权判给上级。
+example : direct.expected .established (fun g =>
+    if g = .witness then .established else .negated) .established .negated =
+    (.established, .negated) := by decide
+
 theorem direct_iff (f : Ground → FactStatus) (l u : FactStatus) :
     (direct.expected .established f l u = (.established, .established)) ↔
       (∃ g, f g = .established) ∧ l = .established ∧ u = .established := by
@@ -468,6 +488,18 @@ theorem application_split (cal : DaySchedule) (x y : Request) (i u n : FactStatu
    fun cal accepted made =>
      (withinMonths.expected cal 1 accepted made, withinMonths.expected cal 2 accepted made)⟩
 
+theorem sanction_first_response (cal : DaySchedule) (accepted made : Option Ymd) :
+    (responses.expected cal accepted made).1 = withinMonths.expected cal 1 accepted made := by
+  rfl
+
+theorem sanction_second_response (cal : DaySchedule) (accepted made : Option Ymd) :
+    (responses.expected cal accepted made).2 = withinMonths.expected cal 2 accepted made := by
+  rfl
+
+-- 复核若也限一个月且只特许 2028-03-01，此处第二项会误判为逾期。
+example : responses.expected (fun _ => .workday) (some ⟨2027, 1, 10⟩) (some ⟨2027, 3, 10⟩) =
+    (.negated, .established) := by decide
+
 /-- 任一日历只要两个原始末日均非节假日，月末受理后的同一决定日可分属两侧。 -/
 theorem response_months (cal : DaySchedule)
     (feb : cal ⟨2028, 2, 29⟩ = .workday) (mar : cal ⟨2028, 3, 31⟩ = .workday) :
@@ -492,6 +524,18 @@ theorem response_months (cal : DaySchedule)
      conclusion := "期间内停执触及第一款，第二款另看加重是否因提出申请。"
      scopeNote := "限已提出复审或复核的公职人员，不判断其他加重原因是否合法。" },
    fun pending stopped aggravatedForRequest => (pending.and stopped, aggravatedForRequest)⟩
+
+theorem sanction_suspension_status (pending stopped aggravated : FactStatus) :
+    (violations.expected pending stopped aggravated).1 = pending.and stopped := by
+  rfl
+
+theorem sanction_aggravation_status (pending stopped aggravated : FactStatus) :
+    (violations.expected pending stopped aggravated).2 = aggravated := by
+  rfl
+
+-- 因申请加重尚待核实，不能把期间内已查明的停止执行也改成待核。
+example : violations.expected .established .established .undetermined =
+    (.established, .undetermined) := by decide
 
 theorem independent_protections (p s : FactStatus) :
     (violations.expected p s .established = (.negated, .established) ↔
