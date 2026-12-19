@@ -1,0 +1,50 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "739",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarineCoastalProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarineCoastalProtection.art739_strict_scope_and_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "740",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarineCoastalProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarineCoastalProtection.art740p2_prohibited_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "743",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarineCoastalProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarineCoastalProtection.art743p1_referral_external"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "743",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarineCoastalProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarineCoastalProtection.art743p2_breach_and_damage_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "743",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarineCoastalProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarineCoastalProtection.art743p3_triggered_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "744",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarineCoastalProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarineCoastalProtection.art744p1_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "744",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarineCoastalProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarineCoastalProtection.art744p2_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "745",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.MarineCoastalProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.MarineCoastalProtection.art745_treaty_precedence_iff"
+  }
+]
