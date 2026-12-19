@@ -1,0 +1,434 @@
+[
+  {
+    "law_id": "cn_04_021",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article43_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article43_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article43_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article42_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article42_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article42_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article44_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article44_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article44_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article46_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article46_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article46_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article47Definition_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article47Definition_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article47Definition_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article47Priority_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article47Priority_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article47Priority_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article48Para1_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article48Para1_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article48Para1_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article48Para2_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article48Para2_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article48Para2_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article49_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article49_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article49_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article50_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article50_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article50_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "53",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article53_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "53",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article53_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "53",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article53_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "54",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article54_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "54",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article54_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "54",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article54_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "55",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article55_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "55",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article55_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "55",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article55_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article56_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article56_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "56",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article56_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "57",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article57_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "57",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article57_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "57",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article57_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article58Para2_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article58Para2_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "58",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article58Para2_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article64_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article64_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "64",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article64_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article65_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article65_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "65",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article65_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article67_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article67_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "67",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article67_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article69_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article69_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "69",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article69_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article70_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article70_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "70",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article70_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article71Para1_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article71Para1_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article71Para1_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article71Para2_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article71Para2_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "71",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article71Para2_characterization"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article72_established"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article72_gates"
+  },
+  {
+    "law_id": "cn_04_021",
+    "article": "72",
+    "module": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability",
+    "theorem": "CnLaw.Semantics.Administrative.UrbanRealEstate.MortgageLeaseLiability.article72_characterization"
+  }
+]
