@@ -1,10 +1,13 @@
-import Init
+import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
+import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-!
 # CnLaw.Semantics.OvertimeHoursCap — 《劳动法》第 41 条延长工作时间上限语义建模与守恒证明
 
 版本与口径：本模块依据《中华人民共和国劳动法》（1994 年 7 月 5 日第八届全国人民代表大会常务委员会第八次会议通过，
-2009 年 8 月 27 日第一次修正，2018 年 12 月 29 日第二次修正）第四十一条（语料 `corpus/labor_law.md` 第 213 行），
+2009 年 8 月 27 日第一次修正，2018 年 12 月 29 日第二次修正，全国库版别键 `2018-12-29`）第四十一条
+（语料 `corpus/labor_law.md` 第 213 行），
 对用人单位延长工作时间的协商程序要件、一般每日上限、特殊原因每日上限及每月累计上限进行 Lean 4 正面核验。
 语料汉字条号在本模块注释中以阿拉伯数字第 41 条简称指代。
 
@@ -45,31 +48,153 @@ import Init
 
 namespace CnLaw.Semantics.OvertimeHoursCap
 
+open CnLaw CnLaw.LawSource CnLaw.Interpretation
+
 /-! ## 一、法定延长工作时间上限与精确分钟换算（第 41 条） -/
 
 /-- 每小时折合 60 分钟。 -/
+@[legal_auxiliary "公历时间小时与分钟的通用计量换算常量，不构成独立法律判断"]
 def minutesPerHour : Nat := 60
 
 /-- 第 41 条：“一般每日不得超过一小时”（60 分钟）。 -/
-def normalDailyCapMinutes : Nat := 60
+@[legal_model] def normalDailyCapMinutes : Nat := 60
 
 /-- 第 41 条：“因特殊原因需要延长工作时间的，在保障劳动者身体健康的条件下延长工作时间每日不得超过三小时”（180 分钟）。 -/
-def specialDailyCapMinutes : Nat := 180
+@[legal_model] def specialDailyCapMinutes : Nat := 180
 
 /-- 第 41 条：“但是每月不得超过三十六小时”（2160 分钟）。 -/
-def monthlyCapMinutes : Nat := 2160
+@[legal_model] def monthlyCapMinutes : Nat := 2160
 
 /-- 第 41 条：延长工作时间的事由类型（一般情形与特殊原因情形）。 -/
-inductive OvertimeReason where
+@[legal_model, legal_non_action] inductive OvertimeReason where
   | general
   | specialReason
   deriving Repr, DecidableEq
 
 /-- 第 41 条：依事由类型确定适用的每日延长工作时间法定上限（单位：分钟）。 -/
-def applicableDailyCapMinutes (r : OvertimeReason) : Nat :=
+@[legal_model] def applicableDailyCapMinutes (r : OvertimeReason) : Nat :=
   match r with
   | .general => normalDailyCapMinutes
   | .specialReason => specialDailyCapMinutes
+
+/-- 第 41 条：当日延长工作时间未超限时，剩余可延长分钟数。 -/
+@[legal_model] def remainingDailyAllowanceMinutes (r : OvertimeReason) (dailyMins : Nat) : Nat :=
+  applicableDailyCapMinutes r - dailyMins
+
+/-- 第 41 条：当日延长工作时间超出法定上限的分钟数。 -/
+@[legal_model] def excessDailyMinutes (r : OvertimeReason) (dailyMins : Nat) : Nat :=
+  dailyMins - applicableDailyCapMinutes r
+
+/-- 第 41 条：当月累计延长工作时间未超限时，剩余可延长分钟数。 -/
+@[legal_model] def remainingMonthlyAllowanceMinutes (monthlyMins : Nat) : Nat :=
+  monthlyCapMinutes - monthlyMins
+
+/-- 第 41 条：当月累计延长工作时间超出 36 小时法定上限的分钟数。 -/
+@[legal_model] def excessMonthlyMinutes (monthlyMins : Nat) : Nat :=
+  monthlyMins - monthlyCapMinutes
+
+/-! ## 二、协商程序、健康保障与时长上限合法性判定（第 41 条） -/
+
+/-- 第 41 条：延长工作时间安排输入——是否因生产经营需要、是否经与工会和劳动者协商、
+事由类型、是否满足保障劳动者身体健康条件，以及每日与当月累计延长工作时间（单位：分钟，`none` 表示未核定）。 -/
+@[legal_model] structure OvertimeSchedule where
+  businessNeed : Bool
+  unionConsulted : Bool
+  workerConsulted : Bool
+  reason : OvertimeReason
+  healthSafeguarded : Bool
+  dailyOvertimeMinutes : Option Nat
+  monthlyOvertimeMinutes : Option Nat
+  deriving Repr, DecidableEq
+
+/-- 第 41 条：延长工作时间合法性评估结果（合法、违法、时长未核定待核验）。 -/
+@[legal_auxiliary "延长工作时间合法性评估的三值判定状态，非法条明列对象或动作类别"]
+inductive OvertimeLegality where
+  | lawful
+  | unlawful
+  | pendingVerification
+  deriving Repr, DecidableEq
+
+/-- 第 41 条：“用人单位由于生产经营需要，经与工会和劳动者协商后可以延长工作时间”的程序前提。 -/
+@[legal_model] def proceduralPrerequisitesMet (s : OvertimeSchedule) : Bool :=
+  s.businessNeed && s.unionConsulted && s.workerConsulted
+
+/-- 第 41 条：特殊原因延长工作时间须满足“在保障劳动者身体健康的条件下”的前提；一般情形不另设该额外字段限制。 -/
+@[legal_model] def healthConditionMet (s : OvertimeSchedule) : Bool :=
+  match s.reason with
+  | .general => true
+  | .specialReason => s.healthSafeguarded
+
+/-- 第 41 条：判断当日延长分钟数是否未超过适用日上限。 -/
+@[legal_model] def dailyWithinCap (r : OvertimeReason) (dailyMins : Nat) : Bool :=
+  decide (dailyMins ≤ applicableDailyCapMinutes r)
+
+/-- 第 41 条：判断当月累计延长分钟数是否未超过 36 小时（2160 分钟）月上限。 -/
+@[legal_model] def monthlyWithinCap (monthlyMins : Nat) : Bool :=
+  decide (monthlyMins ≤ monthlyCapMinutes)
+
+/-- 《劳动法》第 41 条：延长工作时间合法性综合判定。
+每日或当月累计延长分钟数为 `none` 时返回 `pendingVerification`，不静默归零。 -/
+@[legal_model] def assessOvertimeLegality (s : OvertimeSchedule) : OvertimeLegality :=
+  match s.dailyOvertimeMinutes, s.monthlyOvertimeMinutes with
+  | some d, some m =>
+    if proceduralPrerequisitesMet s && healthConditionMet s &&
+        dailyWithinCap s.reason d && monthlyWithinCap m then
+      .lawful
+    else
+      .unlawful
+  | _, _ => .pendingVerification
+
+/-! ## 三、法源—解释绑定与逐条 NormVerify 机器对照（《劳动法》第 41 条） -/
+
+/-- 第 41 条延长工作时间一般情形与特殊原因两类法定路径及全部原文要件范围。 -/
+@[legal_model] def art41OvertimeReasonScope : LegalModel (List OvertimeReason) :=
+  LegalModel.literal
+    (SourceText.inEdition ⟨"cn_06_010", "2018-12-29"⟩ (.ordinary 41) "1"
+      "用人单位由于生产经营需要，经与工会和劳动者协商后可以延长工作时间，一般每日不得超过一小时；因特殊原因需要延长工作时间的，在保障劳动者身体健康的条件下延长工作时间每日不得超过三小时，但是每月不得超过三十六小时。")
+    "用人单位因生产经营需要并经与工会和劳动者协商后延长工作时间，区分为一般情形（每日不超一小时）与特殊原因且保障身体健康情形（每日不超三小时），且两类情形均受每月三十六小时累计上限约束。"
+    "仅覆盖《劳动法》第 41 条普通延长工作时间许可、协商前提及日/月上限，不含第 39 条特殊工时制、第 42 条紧急例外或第 44 条加班工资标准。"
+    [.general, .specialReason]
+    (assumptions := ["统一按分钟精确计量（1 小时 = 60 分钟），不作非整小时截断。"])
+    (externalFacts := ["是否具有生产经营需要、是否经与工会和劳动者协商、是否属特殊原因且保障劳动者身体健康、每日与当月累计延长分钟数。"])
+
+/-- 第 41 条两类延长工作时间情形对应的完整原文分句词表。 -/
+@[legal_model] def art41OvertimeReasonMapping :
+    LegalModel.EnumerationMapping art41OvertimeReasonScope :=
+  art41OvertimeReasonScope.mapAtoms [
+    ("用人单位由于生产经营需要，经与工会和劳动者协商后可以延长工作时间，一般每日不得超过一小时", .general),
+    ("因特殊原因需要延长工作时间的，在保障劳动者身体健康的条件下延长工作时间每日不得超过三小时，但是每月不得超过三十六小时", .specialReason)
+  ]
+
+/-- 第 41 条 `CnLawNational.N` 抽取记录对照投影：核对许可主体、生产经营需要与协商前提、延长工作时间行为短语及日/月上限数量约束。 -/
+@[norm_projection] def art41OvertimeReasonProjection :
+    LegalModel.EnumerationProjection art41OvertimeReasonScope :=
+  art41OvertimeReasonMapping.statement .permission "用人单位"
+    (decode := fun text => do
+      guard (text == "经与工会和劳动者协商后可以延长工作时间")
+      let a ← art41OvertimeReasonMapping.decode ("用人单位由于生产经营需要，" ++ text ++ "，一般每日不得超过一小时")
+      let b ← art41OvertimeReasonMapping.decode "因特殊原因需要延长工作时间的，在保障劳动者身体健康的条件下延长工作时间每日不得超过三小时，但是每月不得超过三十六小时"
+      return a ++ b)
+    (prerequisites := ["由于生产经营需要", "经与工会和劳动者协商"])
+    (quantityConstraint := some "一般每日不得超过一小时；特殊原因每日不得超过三小时，每月不得超过三十六小时")
+    (variants := [(fun t => t.replace "延长工作时间" "缩短工作时间", none)])
+    (wrongActors := ["劳动行政部门"])
+
+/-- 第 41 条法定上限、余量超限计算与程序/健康/合法性综合判定函数的直接法源绑定。 -/
+@[legal_model] def art41OvertimeRulesModel :
+    LegalModel ((Nat × Nat × Nat) × (OvertimeReason → Nat) ×
+      (OvertimeReason → Nat → Nat) × (OvertimeReason → Nat → Nat) ×
+      (Nat → Nat) × (Nat → Nat) × (OvertimeSchedule → Bool) ×
+      (OvertimeSchedule → Bool) × (OvertimeReason → Nat → Bool) ×
+      (Nat → Bool) × (OvertimeSchedule → OvertimeLegality)) :=
+  art41OvertimeReasonScope.withExpected
+    ((normalDailyCapMinutes, specialDailyCapMinutes, monthlyCapMinutes),
+     applicableDailyCapMinutes, remainingDailyAllowanceMinutes, excessDailyMinutes,
+     remainingMonthlyAllowanceMinutes, excessMonthlyMinutes, proceduralPrerequisitesMet,
+     healthConditionMet, dailyWithinCap, monthlyWithinCap, assessOvertimeLegality)
+    (conclusion := "将第 41 条三项法定上限、日/月余量与超限计算、程序协商前提、特殊原因健康保障条件及合法性综合判定函数直接绑定至第 41 条原文。")
+
+/-! ## 四、守恒与合法性边界定理（第 41 条） -/
 
 /-- 第 41 条：三项法定上限与小时换算精确一致，且满足 1 小时 < 3 小时 < 36 小时。 -/
 theorem art41_statutory_caps_exact :
@@ -79,24 +204,6 @@ theorem art41_statutory_caps_exact :
     normalDailyCapMinutes < specialDailyCapMinutes ∧
     specialDailyCapMinutes < monthlyCapMinutes := by
   decide
-
-/-! ## 二、日上限与月上限余量、超限算术守恒（第 41 条） -/
-
-/-- 第 41 条：当日延长工作时间未超限时，剩余可延长分钟数。 -/
-def remainingDailyAllowanceMinutes (r : OvertimeReason) (dailyMins : Nat) : Nat :=
-  applicableDailyCapMinutes r - dailyMins
-
-/-- 第 41 条：当日延长工作时间超出法定上限的分钟数。 -/
-def excessDailyMinutes (r : OvertimeReason) (dailyMins : Nat) : Nat :=
-  dailyMins - applicableDailyCapMinutes r
-
-/-- 第 41 条：当月累计延长工作时间未超限时，剩余可延长分钟数。 -/
-def remainingMonthlyAllowanceMinutes (monthlyMins : Nat) : Nat :=
-  monthlyCapMinutes - monthlyMins
-
-/-- 第 41 条：当月累计延长工作时间超出 36 小时法定上限的分钟数。 -/
-def excessMonthlyMinutes (monthlyMins : Nat) : Nat :=
-  monthlyMins - monthlyCapMinutes
 
 /-- 第 41 条守恒定理（日上限以内）：当日延长分钟数与剩余可延长分钟数之和恒等于适用日上限。 -/
 theorem art41_daily_allowance_conserved (r : OvertimeReason) (d : Nat)
@@ -125,57 +232,6 @@ theorem art41_monthly_excess_conserved (m : Nat) (h : monthlyCapMinutes < m) :
     0 < excessMonthlyMinutes m := by
   simp [excessMonthlyMinutes, monthlyCapMinutes] at h ⊢
   omega
-
-/-! ## 三、协商程序、健康保障与时长上限合法性判定（第 41 条） -/
-
-/-- 第 41 条：延长工作时间安排输入——是否因生产经营需要、是否经与工会和劳动者协商、
-事由类型、是否满足保障劳动者身体健康条件，以及每日与当月累计延长工作时间（单位：分钟，`none` 表示未核定）。 -/
-structure OvertimeSchedule where
-  businessNeed : Bool
-  unionConsulted : Bool
-  workerConsulted : Bool
-  reason : OvertimeReason
-  healthSafeguarded : Bool
-  dailyOvertimeMinutes : Option Nat
-  monthlyOvertimeMinutes : Option Nat
-  deriving Repr, DecidableEq
-
-/-- 第 41 条：延长工作时间合法性评估结果（合法、违法、时长未核定待核验）。 -/
-inductive OvertimeLegality where
-  | lawful
-  | unlawful
-  | pendingVerification
-  deriving Repr, DecidableEq
-
-/-- 第 41 条：“用人单位由于生产经营需要，经与工会和劳动者协商后可以延长工作时间”的程序前提。 -/
-def proceduralPrerequisitesMet (s : OvertimeSchedule) : Bool :=
-  s.businessNeed && s.unionConsulted && s.workerConsulted
-
-/-- 第 41 条：特殊原因延长工作时间须满足“在保障劳动者身体健康的条件下”的前提；一般情形不另设该额外字段限制。 -/
-def healthConditionMet (s : OvertimeSchedule) : Bool :=
-  match s.reason with
-  | .general => true
-  | .specialReason => s.healthSafeguarded
-
-/-- 第 41 条：判断当日延长分钟数是否未超过适用日上限。 -/
-def dailyWithinCap (r : OvertimeReason) (dailyMins : Nat) : Bool :=
-  decide (dailyMins ≤ applicableDailyCapMinutes r)
-
-/-- 第 41 条：判断当月累计延长分钟数是否未超过 36 小时（2160 分钟）月上限。 -/
-def monthlyWithinCap (monthlyMins : Nat) : Bool :=
-  decide (monthlyMins ≤ monthlyCapMinutes)
-
-/-- 《劳动法》第 41 条：延长工作时间合法性综合判定。
-每日或当月累计延长分钟数为 `none` 时返回 `pendingVerification`，不静默归零。 -/
-def assessOvertimeLegality (s : OvertimeSchedule) : OvertimeLegality :=
-  match s.dailyOvertimeMinutes, s.monthlyOvertimeMinutes with
-  | some d, some m =>
-    if proceduralPrerequisitesMet s && healthConditionMet s &&
-        dailyWithinCap s.reason d && monthlyWithinCap m then
-      .lawful
-    else
-      .unlawful
-  | _, _ => .pendingVerification
 
 /-- 第 41 条：每日延长工作时间未核定（`none`）时返回待核定，不静默归零或推定合法。 -/
 theorem art41_missing_daily_pending (s : OvertimeSchedule)
@@ -242,7 +298,7 @@ theorem art41_lawful_iff (s : OvertimeSchedule) (d m : Nat)
   simp [assessOvertimeLegality, proceduralPrerequisitesMet, dailyWithinCap, monthlyWithinCap,
     hd, hm, and_assoc]
 
-/-! ## 四、法定上限两侧具体算例核验（第 41 条） -/
+/-! ## 五、法定上限两侧具体算例核验（第 41 条） -/
 
 /-- 第 41 条具体算例（一）：一般情形下，每日延长 1 小时（60 分钟）合法；
 延长 1 小时 1 分钟（61 分钟）即违法且超限 1 分钟；延长 2 小时（120 分钟）在一般情形下违法，
@@ -326,6 +382,7 @@ theorem art41_monthly_and_none_concrete :
   decide
 
 /-- Main.lean 演示输出入口：展示第 41 条一般 1 小时、特殊原因 3 小时与月累计 36 小时法定上限判定算例。 -/
+@[legal_auxiliary "Main.lean 命令行演示输出入口，仅格式化既有模型结果，不引入额外法律判断"]
 def demoOutput : IO Unit := do
   let general1h : OvertimeSchedule :=
     { businessNeed := true, unionConsulted := true, workerConsulted := true
