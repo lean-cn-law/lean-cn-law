@@ -1417,6 +1417,35 @@ end DemoThreeValued
                 self.assertEqual(smc.main(["--file", "CnLaw/Demo.lean", "--fail-on-survived"]), 1)
                 self.assertEqual(smc.main(["--file", "CnLaw/Demo.lean"]), 0)
 
+    def test_fail_on_survived_flag_returns_nonzero_when_zero_valid_samples(self) -> None:
+        cases = [
+            ("zero_candidates", 0, 0, 0, 1),
+            ("all_invalid", 2, 0, 2, 1),
+            ("all_killed", 2, 2, 0, 0),
+        ]
+        for label, cands, killed, invalid, expected_rc in cases:
+            fake_res = {
+                "candidates_generated": cands,
+                "summary": {
+                    "killed": killed,
+                    "valid_total": killed,
+                    "kill_rate": 1.0 if killed else 0.0,
+                    "killed_local": killed,
+                    "killed_downstream": 0,
+                    "survived": 0,
+                    "invalid": invalid,
+                },
+                "mutants": [],
+                "downstream_importers": [],
+                "downstream_unchecked_sources": [],
+            }
+            with self.subTest(case=label), patch.object(smc, "run_module_mutation", return_value=fake_res):
+                err = io.StringIO()
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                    self.assertEqual(smc.main(["--file", "CnLaw/Demo.lean", "--fail-on-survived"]), expected_rc)
+                if expected_rc:
+                    self.assertIn("at least 1 valid mutant sample", err.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

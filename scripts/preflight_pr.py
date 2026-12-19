@@ -222,7 +222,8 @@ def scan_static_pitfalls(root: Path, all_paths: list[str]) -> CheckResult:
             warnings.append(
                 f"{rel}: proves `= .established ↔ ...` for FactStatus but lacks `= .negated ↔ ...` or full "
                 "three-valued equality (vulnerable to `.undetermined -> .negated` countermodels; see "
-                "`FactStatus.and_eq_negated_iff` in CnLaw/Kernel/Organization.lean and "
+                "CnLaw/Kernel/Organization.lean `FactStatus` lemmas such as `and_eq_established_iff` / "
+                "`or_eq_negated_iff`, direct `cases ... <;> decide`, and "
                 ".agents/skills/lean-cn-law-formalize/proof-and-modeling-checklist.md)."
             )
 

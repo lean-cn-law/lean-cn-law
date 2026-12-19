@@ -1223,6 +1223,7 @@ def generate_mutants_for_source(
 
     candidates: list[MutantSpec] = []
     seen_edits: set[tuple[int, int, str]] = set()
+    seen_rendered: set[tuple[str, str]] = set()
 
     def add_mutant(
         decl: Declaration,
@@ -1238,6 +1239,12 @@ def generate_mutants_for_source(
         key = (start_off, end_off, replacement)
         if key in seen_edits:
             return
+        if include_extended:
+            rendered_body = source[decl.start_offset : start_off] + replacement + source[end_off : decl.end_offset]
+            render_key = (decl.name, rendered_body)
+            if render_key in seen_rendered:
+                return
+            seen_rendered.add(render_key)
         seen_edits.add(key)
         line = _offset_to_line(starts, start_off)
         fp = _make_fingerprint(
@@ -2736,7 +2743,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--fail-on-survived",
         action="store_true",
-        help="With --file: exit non-zero if any valid mutant survives all checked proofs.",
+        help="With --file: exit non-zero if any valid mutant survives all checked proofs or if zero valid samples were evaluated.",
     )
     parser.add_argument(
         "--write",
@@ -2808,8 +2815,16 @@ def main(argv: list[str] | None = None) -> int:
                     f"  SURVIVED {m['mutant_id']} L{m['line']} {m['decl_name']} "
                     f"[{m['operator']}/{m['sub_operator']}]: {m['original']!r} -> {m['replacement']!r}"
                 )
-            if args.fail_on_survived and s["survived"] > 0:
-                return 1
+            if args.fail_on_survived:
+                if s["survived"] > 0:
+                    return 1
+                if s["valid_total"] == 0:
+                    print(
+                        f"ERROR: {rel}: --fail-on-survived requires at least 1 valid mutant sample "
+                        f"(candidates={res.get('candidates_generated', 0)}, invalid={s['invalid']})",
+                        file=sys.stderr,
+                    )
+                    return 1
         return 0
 
     payload = run_benchmark(
