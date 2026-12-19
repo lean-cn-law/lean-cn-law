@@ -1,0 +1,254 @@
+[
+  {
+    "law_id": "cn_06_020",
+    "article": "84",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article84_established"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "84",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article84_gates"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "84",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article84_characterization"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "84",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article84FineEmployer_established"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "84",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article84FineEmployer_gates"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "84",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article84FineEmployer_characterization"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "84",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article84FinePersonnel_established"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "84",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article84FinePersonnel_gates"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "84",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article84FinePersonnel_characterization"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "85",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article85_established"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "85",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article85_gates"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "85",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article85_characterization"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "87",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article87_established"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "87",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article87_gates"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "87",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article87_characterization"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "87",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article87Fine_established"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "87",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article87Fine_gates"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "87",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article87Fine_characterization"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "88",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article88_established"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "88",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article88_gates"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "88",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article88_characterization"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "88",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article88Fine_established"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "88",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article88Fine_gates"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "88",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article88Fine_characterization"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "89",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article89_established"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "89",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article89_gates"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "89",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article89_characterization"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "90",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article90_established"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "90",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article90_gates"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "90",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article90_characterization"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "91",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article91_established"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "91",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article91_gates"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "91",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article91_characterization"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article92_established"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article92_gates"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article92_characterization"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "93",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article93_established"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "93",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article93_gates"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "93",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article93_characterization"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "94",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article94_established"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "94",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article94_gates"
+  },
+  {
+    "law_id": "cn_06_020",
+    "article": "94",
+    "module": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.SocialInsurance.PenaltyTriggers.article94_characterization"
+  }
+]
