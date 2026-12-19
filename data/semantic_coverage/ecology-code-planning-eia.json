@@ -1,0 +1,158 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "86",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.general_plan_eia_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "86",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.chapter_content_complete_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "86",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.chapter_submission_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "86",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.approval_without_chapter_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "86",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.complete_chapter_excludes_approval_prohibition"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "87",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.special_plan_required_output_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "87",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.special_plan_eia_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "88",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.scope_designation_validity_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "88",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.provincial_extension_permission_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "88",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.provincial_measure_authority_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "89",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.plan_report_content_complete_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "90",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.plan_public_consultation_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "90",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.plan_opinion_handling_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "90",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.plan_opinion_readings_agree_without_exception"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "90",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.plan_opinion_exception_readings_diverge"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "90",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.plan_opinion_candidates_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "91",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.report_book_submission_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "91",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.missing_report_book_approval_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "91",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.attached_report_excludes_approval_prohibition"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "92",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.plan_review_group_organization_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "92",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.review_expert_selection_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "92",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.provincial_review_method_authority_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "93",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.plan_revision_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "93",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.plan_decision_basis_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "93",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.plan_non_adoption_explanation_archiving_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "94",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PlanningEIA.follow_up_evaluation_breach_iff"
+  }
+]
