@@ -1,0 +1,38 @@
+[
+  {
+    "law_id": "cn_04_016",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.ConsultationTimeline",
+    "theorem": "CnLaw.Semantics.MilitaryFacilities.ConsultationTimeline.total_ge_thirty_per_round"
+  },
+  {
+    "law_id": "cn_04_016",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.ConsultationTimeline",
+    "theorem": "CnLaw.Semantics.MilitaryFacilities.ConsultationTimeline.no_total_cap"
+  },
+  {
+    "law_id": "cn_04_016",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.ConsultationTimeline",
+    "theorem": "CnLaw.Semantics.MilitaryFacilities.ConsultationTimeline.three_rounds_reach_single_cap"
+  },
+  {
+    "law_id": "cn_04_016",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.ConsultationTimeline",
+    "theorem": "CnLaw.Semantics.MilitaryFacilities.ConsultationTimeline.supplement_equals_initial"
+  },
+  {
+    "law_id": "cn_04_016",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.ConsultationTimeline",
+    "theorem": "CnLaw.Semantics.MilitaryFacilities.ConsultationTimeline.rounds_strict_mono"
+  },
+  {
+    "law_id": "cn_04_016",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.MilitaryFacilities.ConsultationTimeline",
+    "theorem": "CnLaw.Semantics.MilitaryFacilities.ConsultationTimeline.totalDays_strict_mono"
+  }
+]
