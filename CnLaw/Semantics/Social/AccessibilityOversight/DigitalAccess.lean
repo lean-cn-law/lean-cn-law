@@ -323,6 +323,46 @@ example : correction.expected ⟨.negated, .established, fun _ => .established,
     .negated, .established, .established, .established⟩ =
     (.undetermined, .undetermined, .undetermined) := by decide
 
+/-- 适格机关的一般检查依据恒成立，只有联合检查随工作需要取值。 -/
+theorem access_inspection_outcomes (actor : Option (Body × Level)) (need : FactStatus) :
+    inspections.expected actor need =
+      match actor with
+      | some (_, .aboveCounty) | some (.localGov, .county) | some (.localDept, .county) =>
+        (.established, need)
+      | _ => (.undetermined, .undetermined) := by
+  rcases actor with _ | ⟨b, l⟩
+  · rfl
+  · cases b <;> cases l <;> rfl
+
+-- 若一般检查也要求联合需要，县政府此处会得到双否定。
+example : inspections.expected (some (.localGov, .county)) .negated =
+    (.established, .negated) := rfl
+
+/-- 县级和县级以上更高层级的地方主管部门，委托一项只取决于定期委托事实。 -/
+theorem access_assessment_commission (actor : Option (Body × Level)) (c d s : FactStatus) :
+    (assessments.expected actor c d s).1 =
+      match actor with
+      | some (.localDept, .county) | some (.localDept, .aboveCounty) => c
+      | _ => .undetermined := by
+  rcases actor with _ | ⟨b, l⟩
+  · rfl
+  · cases b <;> cases l <;> rfl
+
+-- 委托列若固定为肯定，会把已核实的未委托误判为已委托。
+example : assessments.expected (some (.localDept, .county)) .negated .negated .negated =
+    (.negated, .negated) := rfl
+
+/-- 义务成立时照录违法不履行事实，职权与改正经过均不影响实体事由。 -/
+theorem access_correction_ground (r : Record) :
+    (correction.expected r).1 =
+      if r.duty = .established then r.unlawfulFailure else .undetermined := by
+  rfl
+
+-- 若用责改依据替代实体事由，全部职权未核时首列会误为未定。
+example : correction.expected ⟨.established, .established, fun _ => .undetermined,
+    .undetermined, .undetermined, .undetermined, .undetermined⟩ =
+    (.established, .undetermined, .undetermined) := rfl
+
 -- 按原文次序锁定全部主引与辅引位置。
 example :
     [media.reading, standards.reading, digital.reading, localFloor.reading,

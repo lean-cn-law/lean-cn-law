@@ -33,6 +33,12 @@
     "law_id": "cn_06_029",
     "article": "58",
     "module": "CnLaw.Semantics.Social.AccessibilityOversight.DigitalAccess",
+    "theorem": "CnLaw.Semantics.Social.AccessibilityOversight.DigitalAccess.access_inspection_outcomes"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "58",
+    "module": "CnLaw.Semantics.Social.AccessibilityOversight.DigitalAccess",
     "theorem": "CnLaw.Semantics.Social.AccessibilityOversight.DigitalAccess.joint_access_inspection"
   },
   {
@@ -51,6 +57,12 @@
     "law_id": "cn_06_029",
     "article": "60",
     "module": "CnLaw.Semantics.Social.AccessibilityOversight.DigitalAccess",
+    "theorem": "CnLaw.Semantics.Social.AccessibilityOversight.DigitalAccess.access_assessment_commission"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "60",
+    "module": "CnLaw.Semantics.Social.AccessibilityOversight.DigitalAccess",
     "theorem": "CnLaw.Semantics.Social.AccessibilityOversight.DigitalAccess.assessment_public_steps"
   },
   {
@@ -58,6 +70,12 @@
     "article": "61",
     "module": "CnLaw.Semantics.Social.AccessibilityOversight.DigitalAccess",
     "theorem": "CnLaw.Semantics.Social.AccessibilityOversight.DigitalAccess.government_access_reports"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "66",
+    "module": "CnLaw.Semantics.Social.AccessibilityOversight.DigitalAccess",
+    "theorem": "CnLaw.Semantics.Social.AccessibilityOversight.DigitalAccess.access_correction_ground"
   },
   {
     "law_id": "cn_06_029",
