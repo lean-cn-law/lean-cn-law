@@ -1,0 +1,146 @@
+[
+  {
+    "law_id": "cn_05_024",
+    "article": "118",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.waybillFormation_established_iff"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "118",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.waybillFormation_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "118",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.contractValidity_defect_does_not_negate"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "118",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.contractValidity_independent_of_defect"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "119",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.deemedFilling_established_iff"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "119",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.deemedFilling_no_request_blocked"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "119",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.deemedFilling_undetermined_contrary"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "121",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.inaccurateStatement_established_if_any"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "121",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.inaccurateStatement_negated_only_all"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "121",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.statement_liability_bidirectional"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "121",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.statement_liability_established_iff"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "122",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.adverse_evidence_requires_check"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "123",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.disposition_right_requires_obligations"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "123",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.cost_duty_established_iff"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "123",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.cost_duty_negated_when_no_loss"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "123",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.disposition_available_established_iff"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "123",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.disposition_available_terminated"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "124",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.delivery_right_established_iff"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "124",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.delivery_right_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "124",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.claim_right_established_if_either"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "124",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.claim_right_negated_only_both"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "126",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.document_liability_established_iff"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "126",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.document_liability_excluded_by_carrier_fault"
+  },
+  {
+    "law_id": "cn_05_024",
+    "article": "126",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.WaybillAndShipperRights.inspection_duty_default_negated"
+  }
+]
