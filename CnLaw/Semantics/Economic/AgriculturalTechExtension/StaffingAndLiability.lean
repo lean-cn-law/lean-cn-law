@@ -459,6 +459,23 @@ theorem non_state_listed_form_may_charge_and_must_contract (f : PaidServiceForm)
     serviceFeeAndContract .negated pw (some f) = (.negated, .established, .established) := by
   cases pw <;> rfl
 
+/-- 非国家主体采用非明列形式时，无论公益性职责是否查明，收费授权与订约义务均待核。 -/
+theorem non_state_unlisted_form_fee_and_contract_undetermined (pw : FactStatus) :
+    serviceFeeAndContract .negated pw none = (.negated, .undetermined, .undetermined) := by
+  cases pw <;> rfl
+
+-- 反例复验：若把非明列形式自动视为可收费，第二项会误变为 .established。
+example : serviceFeeAndContract .negated .negated none =
+    (.negated, .undetermined, .undetermined) := by
+  rfl
+
+/-- 国家机构在公益性职责之外，第1款无偿义务与第2款收费授权均不成立，不能据此推导禁止收费。
+订约义务在五类明列形式下成立，其他形式待核。 -/
+theorem state_non_welfare_service_outcomes (form : Option PaidServiceForm) :
+    serviceFeeAndContract .established .negated form =
+      (.negated, .negated, if form.isSome then .established else .undetermined) := by
+  cases form <;> rfl
+
 /-! ## 五、第28条第4款、第38条：截留或挪用推广资金的禁止与非公职人员责任衔接空白 -/
 
 @[legal_source] def art28p4Text : LawSource.SourceText where
@@ -531,5 +548,14 @@ example :
     fundMisuseLiability (fundMisuseBreach .established .negated .undetermined)
       .established .established .negated = (.undetermined, .negated) := by
   decide
+
+-- 法源定位回归：逐一核对本专题十处引文的条、款编号，防止条号偏移后规则证明仍通过。
+example :
+    [art13p2Text, art14p2Text, art21Text, art22p3Text, art24p1Text, art24p2Text,
+     art28p4Text, art36Text, art37Text, art38Text].map
+      (fun t => (t.provision.article, t.provision.paragraph)) =
+    [(13, "2"), (14, "2"), (21, "1"), (22, "3"), (24, "1"), (24, "2"),
+     (28, "4"), (36, "1"), (37, "1"), (38, "1")] := by
+  rfl
 
 end CnLaw.Semantics.Economic.AgriculturalTechExtension.StaffingAndLiability
