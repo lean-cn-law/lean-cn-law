@@ -1,0 +1,98 @@
+[
+  {
+    "law_id": "cn_03_013",
+    "article": "118",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.BusinessAccess",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_name_elements"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "119",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.BusinessAccess",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_filing_days"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "119",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.BusinessAccess",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_filing_missing"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "120",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.BusinessAccess",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_access_elements"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "120",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.BusinessAccess",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_licence_independent"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "121",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.BusinessAccess",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_floor_missing"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "121",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.BusinessAccess",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_portfolio_tiers"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "121",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.BusinessAccess",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_duplicate_item"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "121",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.BusinessAccess",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_adjustment_pending"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "121",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.BusinessAccess",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_adjustment_limit"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "121",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.BusinessAccess",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_adjustment_cent"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "122",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.BusinessAccess",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_change_trigger"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "122",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.BusinessAccess",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_change_outstanding"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "123",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.BusinessAccess",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_related_guarantee"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "123",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.BusinessAccess",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_margin_exception"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "119",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.BusinessAccess",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_unverified_company"
+  }
+]
