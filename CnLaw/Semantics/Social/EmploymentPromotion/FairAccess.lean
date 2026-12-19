@@ -94,6 +94,21 @@ theorem minority_care_omission (r : Capacity → FactStatus) (m g : FactStatus) 
    fun role equal minority given =>
      (assess (role .recruitingEmployer) equal, minorityCare.expected role minority given)⟩
 
+theorem ethnic_rights_equal_input (r : Capacity → FactStatus) (equal minority given : FactStatus)
+    (h : r .recruitingEmployer = established) :
+    (ethnicRights.expected r equal minority given).1 = equal := by
+  simp only [ethnicRights, assess, h, ite_true]
+
+theorem minority_care_duty_input (r : Capacity → FactStatus) (equal minority given : FactStatus)
+    (h : r .recruitingEmployer = established) :
+    (minorityCare.expected r minority given).1 = minority ∧
+    (ethnicRights.expected r equal minority given).2.1 = minority := by
+  simp only [ethnicRights, minorityCare, assess, h, ite_true, and_self]
+
+-- 未照顾时平等保障与义务仍可同时成立，若义务还要求已照顾，第二项会误为否定。
+example : ethnicRights.expected (fun c => if c = .recruitingEmployer then established else negated)
+    established established negated = (established, established, established) := by rfl
+
 theorem ethnic_care_no_substitution (r : Capacity → FactStatus) (e : FactStatus)
     (h : r .recruitingEmployer = established) :
     ethnicRights.expected r e established established = (e, established, negated) ∧
@@ -206,6 +221,13 @@ example : carrierReview.expected established undetermined
      let target := graduate.and seeking
      (target, assess (authority.and target) (education.and training))⟩
 
+theorem preparation_target_eq (a g s e t : FactStatus) :
+    (preparation.expected a g s e t).1 = g.and s := by rfl
+
+-- 政府已实施教育但未培训，毕业生仍属对象。
+example : preparation.expected established established established established negated =
+    (established, negated) := by rfl
+
 theorem preparation_delivery_criteria (a g s e t : FactStatus) :
     (preparation.expected a g s e t).2 = established ↔
       (a = established ∧ g = established ∧ s = established) ∧ e = established ∧ t = established := by
@@ -228,6 +250,12 @@ theorem preparation_outside_authority (a e t : FactStatus) (h : a ≠ establishe
      let target := unemployed.and attended
      (target, target.and rules)⟩
 
+theorem training_benefit_target_eq (u t r : FactStatus) :
+    (trainingBenefit.expected u t r).1 = u.and t := by rfl
+
+-- 其余补贴条件不满足，仍是失业参训人员。
+example : trainingBenefit.expected established established negated = (established, negated) := by rfl
+
 theorem unemployed_training_benefit_iff (u t r : FactStatus) :
     (trainingBenefit.expected u t r).2 = established ↔
       (u = established ∧ t = established) ∧ r = established := by
@@ -249,6 +277,13 @@ theorem training_rules_pending (u t : FactStatus) :
    fun localGov rural urban organize guide =>
      let target := rural.and urban
      (target, assess (localGov.and target) (organize.and guide))⟩
+
+theorem rural_training_target_eq (a r u o g : FactStatus) :
+    (ruralTraining.expected a r u o g).1 = r.and u := by rfl
+
+-- 已引导但未组织时，若把组织列为对象条件，第一项会误为否定。
+example : ruralTraining.expected established established established negated established =
+    (established, negated) := by rfl
 
 theorem rural_training_delivery_iff (a r u o g : FactStatus) :
     (ruralTraining.expected a r u o g).2 = established ↔

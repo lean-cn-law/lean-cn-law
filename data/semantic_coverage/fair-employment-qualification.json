@@ -15,6 +15,18 @@
     "law_id": "cn_06_019",
     "article": "28",
     "module": "CnLaw.Semantics.Social.EmploymentPromotion.FairAccess",
+    "theorem": "CnLaw.Semantics.EmploymentPromotion.FairAccess.ethnic_rights_equal_input"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.FairAccess",
+    "theorem": "CnLaw.Semantics.EmploymentPromotion.FairAccess.minority_care_duty_input"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.FairAccess",
     "theorem": "CnLaw.Semantics.EmploymentPromotion.FairAccess.ethnic_care_no_substitution"
   },
   {
@@ -57,6 +69,12 @@
     "law_id": "cn_06_019",
     "article": "48",
     "module": "CnLaw.Semantics.Social.EmploymentPromotion.FairAccess",
+    "theorem": "CnLaw.Semantics.EmploymentPromotion.FairAccess.preparation_target_eq"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "48",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.FairAccess",
     "theorem": "CnLaw.Semantics.EmploymentPromotion.FairAccess.preparation_delivery_criteria"
   },
   {
@@ -69,6 +87,12 @@
     "law_id": "cn_06_019",
     "article": "49",
     "module": "CnLaw.Semantics.Social.EmploymentPromotion.FairAccess",
+    "theorem": "CnLaw.Semantics.EmploymentPromotion.FairAccess.training_benefit_target_eq"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "49",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.FairAccess",
     "theorem": "CnLaw.Semantics.EmploymentPromotion.FairAccess.unemployed_training_benefit_iff"
   },
   {
@@ -76,6 +100,12 @@
     "article": "49",
     "module": "CnLaw.Semantics.Social.EmploymentPromotion.FairAccess",
     "theorem": "CnLaw.Semantics.EmploymentPromotion.FairAccess.training_rules_pending"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "50",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.FairAccess",
+    "theorem": "CnLaw.Semantics.EmploymentPromotion.FairAccess.rural_training_target_eq"
   },
   {
     "law_id": "cn_06_019",
