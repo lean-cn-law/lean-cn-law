@@ -1,0 +1,20 @@
+## 保险法理赔核定、索赔时效、保险欺诈、再保险与格式条款解释（第22—31条）
+
+《中华人民共和国保险法》 · cn_03_010 · 2015-04-24 施行（2015 第三次修正，主席令第二十六号，185 条） · 核对 2026-12-18
+
+模块 `CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance` · 命名空间 `CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 22 | 第22条证明资料提供义务以按合同请求赔偿且属其所能提供范围为两项必要条件合取（negated 主导、fail-closed）；第二款一次性补充通知以合同约定且认定资料不完整为必要条件，不把「及时一次性」解释为可多次通知。 | `claimantEvidenceDuty_established_iff`, `claimantEvidenceDuty_negated_dominates`, `claimantEvidenceDuty_unknown_stays`, `supplementNoticeOnce_established_iff`, `supplementNoticeOnce_negated_dominates`, `supplementNoticeOnce_unknown_stays` |
+| 23 | 「应当及时作出核定」为羁束义务；「情形复杂的三十日但合同另有约定的除外」以情形复杂与合同无另行约定合取为必要条件，但书不得静默删除；核定结果通知、达成协议后十日内赔付、约定期限按约履行、迟延赔偿损失各为独立分支；第三款「不得非法干预……也不得限制……」为以被禁止事实为触发的禁止恒等映射（严禁取反）。 | `timelyAssessment_identity`, `timelyAssessment_unknown_stays`, `thirtyDayAssessment_established_iff`, `thirtyDayAssessment_butForBlocks`, `thirtyDayAssessment_unknown_stays`, `assessmentResultNotice_identity`, `paymentWithinTenDays_established_iff`, `paymentWithinTenDays_agreement_required`, `paymentWithinTenDays_unknown_stays`, `contractualPaymentTerm_identity`, `delayLossCompensation_identity`, `noIllegalInterference_identity`, `noIllegalInterference_unknown_stays` |
+| 24 | 拒赔通知义务以「依照第23条作出核定」且「不属于保险责任」两项合取为必要条件；三日期间自作出核定之日起算并须说明理由，起算与理由内容由外部核定，不臆断日历计算。 | `refusalNoticeDuty_established_iff`, `refusalNoticeDuty_notCovered_required`, `refusalNoticeDuty_unknown_stays` |
+| 25 | 先予支付以「六十日内」且「数额不能确定」合取为必要条件；「根据已有证明和资料可以确定的数额」为外部核定数额，不臆造金额；最终确定数额后支付相应差额为独立羁束义务。 | `advancePaymentDuty_established_iff`, `advancePaymentDuty_undeterminable_required`, `advancePaymentDuty_unknown_stays`, `balancePaymentDuty_identity` |
+| 26 | 「人寿保险以外的其他保险」二年与「人寿保险」五年为互斥的两类法定期限（术语相对性），分列建模不合并为单一时效变量；起算点「知道或者应当知道保险事故发生之日」由外部核定，不作日历推演。 | `nonLifeLimitation_identity`, `nonLifeLimitation_unknown_stays`, `lifeLimitation_identity`, `lifeLimitation_unknown_stays` |
+| 27 | 第一款「未发生保险事故」且「谎称发生并提出请求」为解除权（有权＝裁量授权）必要条件合取；第二款故意制造事故另有「除本法第四十三条规定外」例外不得静默吞并；第三款「对其虚报的部分」为范围限定，不得扩张为全部免责；第四款退回或赔偿须以有前三款行为且致支付保险金或支出费用合取为必要条件。 | `falseClaimTermination_established_iff`, `falseClaimTermination_noAccident_required`, `falseClaimTermination_unknown_stays`, `intentionalLossTermination_identity`, `exaggeratedPartExemption_identity`, `fraudRefundDuty_established_iff`, `fraudRefundDuty_causation_required` |
+| 28 | 再保险定义限于「以分保形式部分转移给其他保险人」，不扩张到全部转移或原保险合同；第二款书面告知义务以「应再保险接受人的要求」为触发，非自动发生，主体与方式相对性不与第29条三款禁止混用。 | `reinsuranceDefinition_identity`, `cedantDisclosureDuty_identity`, `cedantDisclosureDuty_unknown_stays` |
+| 29 | 三款分别为再保险接受人不得向原投保人索费、原被保险人受益人不得向再保险接受人索赔、分出人不得以再保险接受人未履责为由拒绝或迟延履行原保险责任，是三个方向不同的独立性禁止（主体／客体术语相对性），各自以被禁止事实为触发的禁止恒等映射，不合并为单一布尔变量。 | `reinsurerNoPremiumClaim_identity`, `originalInsuredNoReinsurerClaim_identity`, `cedantNoRefusalByReinsurerDefault_identity`, `cedantNoRefusal_unknown_stays` |
+| 30 | 前段「采用保险人提供的格式条款」且「对合同条款有争议」为按通常理解解释的必要条件；后段「有两种以上解释」为不利解释规则的单独门控，两种以上解释成立时按前段前提给出有利于被保险人和受益人的解释，仅有一种解释或未核定时保持未定（不越级、不编码为不得作有利解释）。解释主体为人民法院或者仲裁机构，模型不臆断具体解释内容。 | `ordinaryUnderstanding_established_iff`, `ordinaryUnderstanding_dispute_required`, `favorableInterpretation_established`, `favorableInterpretation_singleReading_stays`, `favorableInterpretation_unknown_stays`, `favorableInterpretation_prerequisite_required` |
+| 31 | 第一款四类人员为法定明列穷尽列举，是否属明列范围由外部核定，不因「家庭其他成员、近亲属」用语自动扩张为开放兜底；第二款「被保险人同意」视为具有保险利益为法律拟制，与明列并列；第三款「订立合同时」无保险利益则合同无效为以订立时点事实为触发的效力效果，不编码为「具有保险利益」，且与第12条财产保险「保险事故发生时」时点不同。 | `insurableInterestEnumeration_identity`, `consentDeemedInterest_identity`, `noInterestVoidContract_identity`, `noInterestVoidContract_unknown_stays` |
+
+所引原文逐字核对国家金融监督管理总局官网（nfra.gov.cn，docId=879931）现行全文、中国法院网法律库、检察日报正义智库与上海市市场监管局公开文本，与仓库固定镜像逐条规范层（CnLawNational.N.CivilCommercial.S010，295 款、365 条规范，施行日 2015-04-24，锚点 lexifina/china-law@8cfb75cfc5）双向一致。1995-06-30 通过，2002/2014/2015 三次修正、2009 修订，现行 185 条，第22—31条自 2009 修订以来无条号位移。事实未定时按强克莱尼三值语义传播，范围外返回未定而非义务否定；裁量授权（有权／可以）与羁束义务（应当／不得）分列，必要条件一律 fail-closed。待外部核定：请求赔偿事实与所能提供范围、合同约定与不完整认定、情形复杂与但书、核定与协议达成、六十日与数额能否确定、人寿／非人寿类别与时效起算、各类欺诈事实与虚报部分、分保转移与书面告知要求、格式条款与两种以上解释、四类人员与同意及订立时点。

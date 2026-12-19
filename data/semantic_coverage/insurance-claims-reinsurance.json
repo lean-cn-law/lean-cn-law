@@ -1,0 +1,326 @@
+[
+  {
+    "law_id": "cn_03_010",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.claimantEvidenceDuty_established_iff"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.claimantEvidenceDuty_negated_dominates"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.claimantEvidenceDuty_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.supplementNoticeOnce_established_iff"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.supplementNoticeOnce_negated_dominates"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.supplementNoticeOnce_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.timelyAssessment_identity"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.timelyAssessment_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.thirtyDayAssessment_established_iff"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.thirtyDayAssessment_butForBlocks"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.thirtyDayAssessment_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.assessmentResultNotice_identity"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.paymentWithinTenDays_established_iff"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.paymentWithinTenDays_agreement_required"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.paymentWithinTenDays_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.contractualPaymentTerm_identity"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.delayLossCompensation_identity"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.noIllegalInterference_identity"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.noIllegalInterference_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "24",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.refusalNoticeDuty_established_iff"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "24",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.refusalNoticeDuty_notCovered_required"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "24",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.refusalNoticeDuty_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "25",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.advancePaymentDuty_established_iff"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "25",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.advancePaymentDuty_undeterminable_required"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "25",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.advancePaymentDuty_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "25",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.balancePaymentDuty_identity"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "26",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.nonLifeLimitation_identity"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "26",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.nonLifeLimitation_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "26",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.lifeLimitation_identity"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "26",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.lifeLimitation_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "27",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.falseClaimTermination_established_iff"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "27",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.falseClaimTermination_noAccident_required"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "27",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.falseClaimTermination_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "27",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.intentionalLossTermination_identity"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "27",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.exaggeratedPartExemption_identity"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "27",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.fraudRefundDuty_established_iff"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "27",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.fraudRefundDuty_causation_required"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "28",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.reinsuranceDefinition_identity"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "28",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.cedantDisclosureDuty_identity"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "28",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.cedantDisclosureDuty_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "29",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.reinsurerNoPremiumClaim_identity"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "29",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.originalInsuredNoReinsurerClaim_identity"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "29",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.cedantNoRefusalByReinsurerDefault_identity"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "29",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.cedantNoRefusal_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "30",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.ordinaryUnderstanding_established_iff"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "30",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.ordinaryUnderstanding_dispute_required"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "30",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.favorableInterpretation_established"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "30",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.favorableInterpretation_singleReading_stays"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "30",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.favorableInterpretation_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "30",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.favorableInterpretation_prerequisite_required"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "31",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.insurableInterestEnumeration_identity"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "31",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.consentDeemedInterest_identity"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "31",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.noInterestVoidContract_identity"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "31",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.ClaimsAndReinsurance.noInterestVoidContract_unknown_stays"
+  }
+]
