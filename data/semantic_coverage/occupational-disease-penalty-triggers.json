@@ -1,0 +1,326 @@
+[
+  {
+    "law_id": "cn_06_015",
+    "article": "70",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article70_established"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "70",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article70_gates"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "70",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article70_characterization"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "70",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article70Fine_established"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "70",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article70Fine_gates"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "70",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article70Fine_characterization"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "71",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article71_established"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "71",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article71_gates"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "71",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article71_characterization"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "71",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article71Fine_established"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "71",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article71Fine_gates"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "71",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article71Fine_characterization"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "72",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article72_established"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "72",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article72_gates"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "72",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article72_characterization"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "72",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article72Fine_established"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "72",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article72Fine_gates"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "72",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article72Fine_characterization"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "73",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article73_established"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "73",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article73_gates"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "73",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article73_characterization"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "73",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article73Fine_established"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "73",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article73Fine_gates"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "73",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article73Fine_characterization"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "75",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article75_established"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "75",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article75_gates"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "75",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article75_characterization"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "75",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article75Fine_established"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "75",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article75Fine_gates"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "75",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article75Fine_characterization"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "76",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article76_established"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "76",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article76_gates"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "76",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article76_characterization"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "78",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article78_established"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "78",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article78_gates"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "78",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article78_characterization"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "79",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article79_established"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "79",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article79_gates"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "79",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article79_characterization"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "79",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article79Fine_established"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "79",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article79Fine_gates"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "79",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article79Fine_characterization"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "82",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article82_established"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "82",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article82_gates"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "82",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article82_characterization"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "83",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article83Para1_established"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "83",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article83Para1_gates"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "83",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article83Para1_characterization"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "83",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article83Para2_established"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "83",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article83Para2_gates"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "83",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article83Para2_characterization"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "84",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article84_established"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "84",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article84_gates"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "84",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.PenaltyTriggers.article84_characterization"
+  }
+]
