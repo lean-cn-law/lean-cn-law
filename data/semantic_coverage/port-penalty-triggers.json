@@ -1,0 +1,200 @@
+[
+  {
+    "law_id": "cn_05_034",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article45_established"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article45_gates"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "45",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article45_characterization"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article46Paragraph1_established"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article46Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article46Paragraph1_characterization"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article46Paragraph2_established"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article46Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "46",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article46Paragraph2_characterization"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article48_established"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article48_gates"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article48_characterization"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article50_established"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article50_gates"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "50",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article50_characterization"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article51_established"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article51_gates"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article51_characterization"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article52_established"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article52_gates"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article52_characterization"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article53_established"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article53_gates"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "53",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article53_characterization"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article55_established"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article55_gates"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article55_characterization"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article56_established"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article56_gates"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article56_characterization"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "58",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article58_established"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "58",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article58_gates"
+  },
+  {
+    "law_id": "cn_05_034",
+    "article": "58",
+    "module": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Economic.Ports.PenaltyTriggers.article58_characterization"
+  }
+]
