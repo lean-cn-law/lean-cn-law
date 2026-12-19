@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_05_012",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.Taxation.RefundRecoveryAsymmetry",
+    "theorem": "CnLaw.Semantics.TaxRefundRecoveryAsymmetry.interest_iff_taxpayer"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "52",
+    "module": "CnLaw.Semantics.Economic.Taxation.RefundRecoveryAsymmetry",
+    "theorem": "CnLaw.Semantics.TaxRefundRecoveryAsymmetry.no_surcharge_iff_agency"
+  },
+  {
+    "law_id": "cn_05_012",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.Taxation.RefundRecoveryAsymmetry",
+    "theorem": "CnLaw.Semantics.TaxRefundRecoveryAsymmetry.interest_below_surcharge"
+  }
+]
