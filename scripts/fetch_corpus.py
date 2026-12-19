@@ -2197,6 +2197,17 @@ SPECS.append(CorpusSpec(
     ),
 ))
 
+SPECS.append(CorpusSpec(
+    id="futures_derivatives_law", local_file="futures_derivatives_law.md",
+    lawrefbook_path="", china_law_path="法律/期货和衍生品法",
+    title_zh="中华人民共和国期货和衍生品法",
+    title_en="Futures and Derivatives Law of the People's Republic of China",
+    norm_level="nationalLaw", department="CivilCommercial",
+    enacted_date="2022-04-20", amended_date="2022-04-20",
+    effective_date="2022-08-01", expected_start_article=1,
+    document_number="2022年4月20日第十三届全国人民代表大会常务委员会第三十四次会议通过",
+))
+
 SPECS.extend(pinned_specs(CorpusSpec))
 
 

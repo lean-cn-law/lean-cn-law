@@ -63,6 +63,7 @@ import CnLaw.Generated.CivilCommercial.ConsumerProtectionImpl
 import CnLaw.Generated.CivilCommercial.ConsumerProtectionLaw
 import CnLaw.Generated.CivilCommercial.EnterpriseBankruptcyLaw
 import CnLaw.Generated.CivilCommercial.FacialRecognitionRules
+import CnLaw.Generated.CivilCommercial.FuturesDerivativesLaw
 import CnLaw.Generated.CivilCommercial.InsuranceLawArticle56
 import CnLaw.Generated.CivilCommercial.IpPunitiveInterp
 import CnLaw.Generated.CivilCommercial.MineralResourcesInterp
@@ -652,6 +653,14 @@ import CnLaw.Semantics.CivilCommercial.Family.SpousalJointDebt
 import CnLaw.Semantics.CivilCommercial.Family.SpousalProperty
 import CnLaw.Semantics.CivilCommercial.Family.Stepfamily
 import CnLaw.Semantics.CivilCommercial.Family.VisitationRightEnforcement
+import CnLaw.Semantics.CivilCommercial.FuturesDerivatives.CrossBorder
+import CnLaw.Semantics.CivilCommercial.FuturesDerivatives.InstitutionPrudential
+import CnLaw.Semantics.CivilCommercial.FuturesDerivatives.InvestorProtection
+import CnLaw.Semantics.CivilCommercial.FuturesDerivatives.LiabilityBands
+import CnLaw.Semantics.CivilCommercial.FuturesDerivatives.MarketStructure
+import CnLaw.Semantics.CivilCommercial.FuturesDerivatives.SettlementDelivery
+import CnLaw.Semantics.CivilCommercial.FuturesDerivatives.SupervisionLimits
+import CnLaw.Semantics.CivilCommercial.FuturesDerivatives.TradingRules
 import CnLaw.Semantics.CivilCommercial.GeneralProvisions.AgencyAfterDeath
 import CnLaw.Semantics.CivilCommercial.GeneralProvisions.CivilCodeTimeEffect
 import CnLaw.Semantics.CivilCommercial.GeneralProvisions.CivilTimeLimits

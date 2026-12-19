@@ -56,6 +56,7 @@ def editionVersion_enterprise_pension_survivor_measures : Version := ⟨"enterpr
 def editionVersion_facial_recognition_rules : Version := ⟨"facial_recognition_rules", "facial_recognition_rules", "09a1b4e7faf1ee8541eba152061c26905964fd9ce53aaa0414dc4c559dde650b", 20210801, none⟩
 def editionVersion_flexible_retirement_interim_measures : Version := ⟨"flexible_retirement_interim_measures", "flexible_retirement_interim_measures", "a148c332bfca31683da69259cbd6a62b3c61a2d592917d25594a36cc7872ad55", 20250101, none⟩
 def editionVersion_foreign_worker_insurance : Version := ⟨"foreign_worker_insurance", "foreign_worker_insurance", "8aea8ce64a761580035ce934c79ae1ce0d02dba87ce12e7d0b5c8afa27beffdc", 20241223, none⟩
+def editionVersion_futures_derivatives_law : Version := ⟨"futures_derivatives_law", "futures_derivatives_law", "d96f1ae7712cf5097de8370637c72073c9ac520e85a414c2e29e55d0043d9cff", 20220801, none⟩
 def editionVersion_gradual_retirement_decision : Version := ⟨"gradual_retirement_decision", "gradual_retirement_decision", "6329e98d80b0f91a3ce0ac2b235acdc88633dddb7bf767a5029da7152e59540f", 20250101, none⟩
 def editionVersion_heat_prevention_measures : Version := ⟨"heat_prevention_measures", "heat_prevention_measures", "31936bc6750db090f456b7654a114ca02148a7fa964ed3a219e54250a03645f9", 20120629, none⟩
 def editionVersion_iit_transition_notice : Version := ⟨"iit_transition_notice", "iit_transition_notice", "0507edc23dae7ba9acdf9219229a9ef35e0ec310d40a58cc36909396f67acb3e", 20190101, none⟩
@@ -195,6 +196,7 @@ def versions : List Version := [
   editionVersion_facial_recognition_rules,
   editionVersion_flexible_retirement_interim_measures,
   editionVersion_foreign_worker_insurance,
+  editionVersion_futures_derivatives_law,
   editionVersion_gradual_retirement_decision,
   editionVersion_heat_prevention_measures,
   editionVersion_iit_transition_notice,

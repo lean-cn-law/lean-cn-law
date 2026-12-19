@@ -63,6 +63,7 @@ def provisionWindows : List ProvisionWindow := [
   ⟨.corpus "facial_recognition_rules", 20210801, none⟩,
   ⟨.corpus "flexible_retirement_interim_measures", 20250101, none⟩,
   ⟨.corpus "foreign_worker_insurance", 20241223, none⟩,
+  ⟨.corpus "futures_derivatives_law", 20220801, none⟩,
   ⟨.corpus "gradual_retirement_decision", 20250101, none⟩,
   ⟨.corpus "heat_prevention_measures", 20120629, none⟩,
   ⟨.corpus "iit_transition_notice", 20190101, none⟩,

@@ -56,6 +56,8 @@ def edition_consumer_protection_impl_2024_03_15 : CnLaw.Edition.Reference := ⟨
 
 def edition_facial_recognition_rules_2021_06_08 : CnLaw.Edition.Reference := ⟨"facial_recognition_rules", "2021-06-08"⟩
 
+def edition_futures_derivatives_law_2022_04_20 : CnLaw.Edition.Reference := ⟨"futures_derivatives_law", "2022-04-20"⟩
+
 def edition_income_tax_impl_2018_12_18 : CnLaw.Edition.Reference := ⟨"income_tax_impl", "2018-12-18"⟩
 
 def edition_ip_punitive_interp_2026_04_07 : CnLaw.Edition.Reference := ⟨"ip_punitive_interp", "2026-04-07"⟩
@@ -109,6 +111,7 @@ def knownEditions : List CnLaw.Edition.Reference := [
   edition_construction_wage_guarantee_2021_08_17,
   edition_consumer_protection_impl_2024_03_15,
   edition_facial_recognition_rules_2021_06_08,
+  edition_futures_derivatives_law_2022_04_20,
   edition_income_tax_impl_2018_12_18,
   edition_ip_punitive_interp_2026_04_07,
   edition_labor_arbitration_law_2007_12_29,
@@ -189,6 +192,9 @@ def review_consumer_protection_impl_2024_03_15_53_1 : ReviewedValidity :=
 def review_facial_recognition_rules_2021_06_08_16_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_facial_recognition_rules_2021_06_08 ⟨16, 0⟩ "1" "本规定自2021年8月1日起施行。"), ⟨[⟨.corpus "facial_recognition_rules", 20210801, .commencement⟩]⟩, true⟩
 
+def review_futures_derivatives_law_2022_04_20_155_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_futures_derivatives_law_2022_04_20 ⟨155, 0⟩ "1" "本法自2022年8月1日起施行。"), ⟨[⟨.corpus "futures_derivatives_law", 20220801, .commencement⟩]⟩, true⟩
+
 def review_income_tax_impl_2018_12_18_36_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_income_tax_impl_2018_12_18 ⟨36, 0⟩ "1" "本条例自2019年1月1日起施行。"), ⟨[⟨.corpus "income_tax_impl", 20190101, .commencement⟩]⟩, true⟩
 
@@ -258,6 +264,7 @@ def reviewed : List ReviewedValidity := [
   review_construction_wage_guarantee_2021_08_17_29_1,
   review_consumer_protection_impl_2024_03_15_53_1,
   review_facial_recognition_rules_2021_06_08_16_1,
+  review_futures_derivatives_law_2022_04_20_155_1,
   review_income_tax_impl_2018_12_18_36_1,
   review_ip_punitive_interp_2026_04_07_14_1,
   review_labor_arbitration_law_2007_12_29_54_1,

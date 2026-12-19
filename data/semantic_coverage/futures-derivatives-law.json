@@ -1,0 +1,470 @@
+[
+  {
+    "law_id": "cn_03_023",
+    "article": "3",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.MarketStructure",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.futures_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "3",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.MarketStructure",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.derivatives_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "4",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.MarketStructure",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.hedge_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "11",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.MarketStructure",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.futures_venue_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "30",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.MarketStructure",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.organize_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "32",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.MarketStructure",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.single_agreement_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "35",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.MarketStructure",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.netting_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "37",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.MarketStructure",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.clearing_applies_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "37",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.MarketStructure",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.seizure_barred_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "18",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.TradingRules",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.TradingRules.account_lawful_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "20",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.TradingRules",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.TradingRules.order_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "21",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.TradingRules",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.TradingRules.program_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.TradingRules",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.TradingRules.option_duty_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "22",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.TradingRules",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.TradingRules.margin_form_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.TradingRules",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.TradingRules.position_lawful_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "24",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.TradingRules",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.TradingRules.control_violation_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "28",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.TradingRules",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.TradingRules.fund_violation_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "39",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.SettlementDelivery",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SettlementDelivery.daily_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "41",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.SettlementDelivery",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SettlementDelivery.margin_call_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "42",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.SettlementDelivery",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SettlementDelivery.default_conservation"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "42",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.SettlementDelivery",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SettlementDelivery.default_unpaid_zero_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "43",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.SettlementDelivery",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SettlementDelivery.priority_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "44",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.SettlementDelivery",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SettlementDelivery.delivery_outstanding_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "45",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.SettlementDelivery",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SettlementDelivery.long_profit_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "47",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.SettlementDelivery",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SettlementDelivery.institution_disposal_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "60",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.InstitutionPrudential",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.InstitutionPrudential.capital_ok_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "60",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.InstitutionPrudential",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.InstitutionPrudential.review_six_months_ok"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "62",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.InstitutionPrudential",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.InstitutionPrudential.approval_timely_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "64",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.InstitutionPrudential",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.InstitutionPrudential.disqualified_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "66",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.InstitutionPrudential",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.InstitutionPrudential.full_discretion_violation_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "72",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.InstitutionPrudential",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.InstitutionPrudential.report_timely_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "73",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.InstitutionPrudential",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.InstitutionPrudential.release_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "76",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.InstitutionPrudential",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.InstitutionPrudential.inactivity_ground_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "49",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.InvestorProtection",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.InvestorProtection.entrust_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "50",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.InvestorProtection",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.InvestorProtection.suitability_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "50",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.InvestorProtection",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.InvestorProtection.suitability_liability_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "50",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.InvestorProtection",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.InvestorProtection.refusal_duty_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "51",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.InvestorProtection",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.InvestorProtection.ordinary_liability_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "53",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.InvestorProtection",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.InvestorProtection.prohibited_trade_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "56",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.InvestorProtection",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.InvestorProtection.mediation_refusal_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "78",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.InvestorProtection",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.InvestorProtection.prohibited_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "78",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.InvestorProtection",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.InvestorProtection.misappropriate_triggers"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "106",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.SupervisionLimits",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SupervisionLimits.freeze_initial_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "106",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.SupervisionLimits",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SupervisionLimits.freeze_extension_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "106",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.SupervisionLimits",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SupervisionLimits.freeze_total_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "106",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.SupervisionLimits",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SupervisionLimits.restriction_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "107",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.SupervisionLimits",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SupervisionLimits.inspection_regular_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "107",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.SupervisionLimits",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SupervisionLimits.may_refuse_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "112",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.SupervisionLimits",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SupervisionLimits.suspend_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "112",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.SupervisionLimits",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SupervisionLimits.resume_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "117",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.SupervisionLimits",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SupervisionLimits.record_required_years"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "150",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.SupervisionLimits",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SupervisionLimits.finite_ban_current_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "125",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.LiabilityBands",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.LiabilityBands.art125_below_threshold"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "125",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.LiabilityBands",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.LiabilityBands.art125_above_threshold"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "126",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.LiabilityBands",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.LiabilityBands.art126_below_threshold"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "127",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.LiabilityBands",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.LiabilityBands.art127_below_threshold"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "127",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.LiabilityBands",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.LiabilityBands.art127_personnel_band"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "127",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.LiabilityBands",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.LiabilityBands.art127_personnel_lower_endpoint"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "127",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.LiabilityBands",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.LiabilityBands.art127_personnel_upper_endpoint"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "127",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.LiabilityBands",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.LiabilityBands.art127_personnel_not_established"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "127",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.LiabilityBands",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.LiabilityBands.art127_same_event_both_subjects"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "127",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.LiabilityBands",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.LiabilityBands.art127_same_event_150000"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "127",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.LiabilityBands",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.LiabilityBands.art127_same_event_1500000"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "127",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.LiabilityBands",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.LiabilityBands.art127_personnel_not_low_tier_band"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "127",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.LiabilityBands",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.LiabilityBands.art127p3_below_tenwan"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "128",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.LiabilityBands",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.LiabilityBands.art128_fine_range"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "129",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.LiabilityBands",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.LiabilityBands.art129_fixed_band"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "132",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.LiabilityBands",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.LiabilityBands.art132_below_threshold"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "135",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.LiabilityBands",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.LiabilityBands.art135_below_threshold"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "144",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.LiabilityBands",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.LiabilityBands.art144_tier1_band"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "154",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.LiabilityBands",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.LiabilityBands.civil_priority_when_insufficient"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "118",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.CrossBorder",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.CrossBorder.registration_required_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "120",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.CrossBorder",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.CrossBorder.domestic_entrust_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "120",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.CrossBorder",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.CrossBorder.sub_entrust_registration_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "121",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.CrossBorder",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.CrossBorder.filing_required_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "121",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.CrossBorder",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.CrossBorder.office_business_violation_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "122",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.CrossBorder",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.CrossBorder.marketing_approved_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "124",
+    "module": "CnLaw.Semantics.CivilCommercial.FuturesDerivatives.CrossBorder",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.CrossBorder.document_provision_iff"
+  }
+]
