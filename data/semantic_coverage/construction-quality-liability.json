@@ -1,0 +1,266 @@
+[
+  {
+    "law_id": "cn_05_029",
+    "article": "54",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.noLowerQualityRequest_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "54",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.noLowerQualityRequest_violation_prohibited"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "54",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.refuseLoweringRequest_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "54",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.refuseLoweringRequest_no_violation_no_duty"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.generalContractorQualityDuty_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.generalContractorQualityDuty_no_general_no_duty"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.subcontractorJointLiability_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.subcontractorJointLiability_no_subcontract_no_liability"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.subcontractorJointLiability_both_undetermined"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.designQualityDuty_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.designQualityDuty_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.designDocCompliance_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.designDocCompliance_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.materialSpecAndStandard_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.materialSpecAndStandard_either_missing"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "57",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.noDesignateSupplier_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "57",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.noDesignateSupplier_designation_prohibited"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "58",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.constructionQualityDuty_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "58",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.buildPerDrawingNoShortcut_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "58",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.buildPerDrawingNoShortcut_shortcut_negates"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "58",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.noUnauthorizedModification_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "58",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.noUnauthorizedModification_modify_prohibited"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.materialInspectionRequired_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.materialInspectionRequired_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.unqualifiedNotUsed_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.unqualifiedNotUsed_use_prohibited"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.reasonableLifeQuality_identity"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.reasonableLifeQuality_outside_scope_undetermined"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.noLeakageAtCompletion_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.noLeakageAtCompletion_defect_prohibited"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.defectRepairDuty_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.defectRepairDuty_no_defect_no_duty"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.acceptanceConditions_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.acceptanceConditions_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.noDeliveryWithoutAcceptance_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.noDeliveryWithoutAcceptance_either_trigger_blocks"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.noDeliveryWithoutAcceptance_both_undetermined"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "62",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.warrantyScopeCoverage_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "62",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.warrantyScopeCoverage_established_dominates"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "62",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.warrantyScopeCoverage_all_undetermined"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "62",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.warrantyTermByCouncil_always_undetermined"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.qualityIncidentReportRight_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.qualityIncidentReportRight_established_dominates"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.Construction.QualityLiability",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualityLiability.qualityIncidentReportRight_both_negated_no_right"
+  }
+]
