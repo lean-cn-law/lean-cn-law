@@ -31,6 +31,18 @@
   },
   {
     "law_id": "cn_02_015",
+    "article": "25",
+    "module": "CnLaw.Semantics.Constitutional.Assembly.ConductDispersal",
+    "theorem": "CnLaw.Semantics.Assembly.ConductDispersal.assembly_departure_established_iff"
+  },
+  {
+    "law_id": "cn_02_015",
+    "article": "25",
+    "module": "CnLaw.Semantics.Constitutional.Assembly.ConductDispersal",
+    "theorem": "CnLaw.Semantics.Assembly.ConductDispersal.assembly_departure_undetermined_iff"
+  },
+  {
+    "law_id": "cn_02_015",
     "article": "26",
     "module": "CnLaw.Semantics.Constitutional.Assembly.ConductDispersal",
     "theorem": "CnLaw.Semantics.Assembly.ConductDispersal.assembly_order_breach_iff"

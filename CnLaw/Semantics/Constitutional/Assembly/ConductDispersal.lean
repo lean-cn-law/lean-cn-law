@@ -122,6 +122,34 @@ theorem assembly_departure_clear (d : Term → FactStatus) :
   · intro h
     simp only [h, and_self]
 
+theorem assembly_departure_established_iff (d : Term → FactStatus) :
+    departure.expected d = .established ↔ ∃ k, d k = .established := by
+  simp only [departure, terms, List.foldr, eitherFact, reduceCtorEq, or_false]
+  constructor
+  · rintro (h | h | h | h | h | h | h | h)
+    · exact ⟨.purpose, h⟩
+    · exact ⟨.manner, h⟩
+    · exact ⟨.banner, h⟩
+    · exact ⟨.slogan, h⟩
+    · exact ⟨.hours, h⟩
+    · exact ⟨.place, h⟩
+    · exact ⟨.route, h⟩
+    · exact ⟨.other, h⟩
+  · rintro ⟨k, h⟩
+    cases k <;> simp [h]
+
+/-- 无一项已证偏离，但尚未全部排除偏离时，结论待核。 -/
+theorem assembly_departure_undetermined_iff (d : Term → FactStatus) :
+    departure.expected d = .undetermined ↔
+      (¬ ∃ k, d k = .established) ∧ ¬ (∀ k, d k = .negated) := by
+  rw [← assembly_departure_established_iff, ← assembly_departure_clear]
+  cases departure.expected d <;> decide
+
+-- 仅路线明确偏离时，若改判待核，就违反肯定充要定理的反向蕴含。
+example :
+    departure.expected (fun | .route => .established | _ => .negated) = .established := by
+  decide
+
 @[legal_model] def publicOrder :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_02_015", "2009-08-27"⟩ 26 "1"

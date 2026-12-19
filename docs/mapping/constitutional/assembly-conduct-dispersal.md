@@ -13,7 +13,7 @@
 | 5 | 携带武器、管制刀具、爆炸物任一类，使用暴力或煽动使用暴力，均触及禁止。物品归类另核。 | `assembly_prohibited_iff` |
 | 20 | 为保障依法举行的游行行进，负责维持交通秩序的人民警察可以临时变通执行交通规则。 | `procession_traffic_iff` |
 | 21 | 游行中因不可预料的情况不能按许可路线行进，人民警察现场负责人有权改线。交通执勤身份本身不足以确认改线权。 | `procession_reroute_iff`、`procession_distinct_roles` |
-| 25.1 | 逐项核对目的、方式、标语、口号、起止时间、地点、路线及其他许可事项。全部排除偏离，才能否定本款偏离。 | `assembly_departure_clear` |
+| 25.1 | 逐项核对目的、方式、标语、口号、起止时间、地点、路线及其他许可事项。至少一项已证偏离时，偏离成立。全部排除时，偏离不成立。其余情形待核。 | `assembly_departure_clear`、`assembly_departure_established_iff`、`assembly_departure_undetermined_iff` |
 | 26 | 违反治安管理法规、进行犯罪活动或煽动犯罪均受禁止。三项事实分别核定。 | `assembly_order_breach_iff` |
 | 27.1(1) | 须申请时，未依法申请或申请未获许可即满足该项。免申请和视为许可须先核实。 | `assembly_permit_ground` |
 | 27.1 | 人民警察应当制止的事由有申请或许可问题、偏离列明的7类事项、进行中危害公共安全或严重破坏社会秩序。危险已确认时，其他事由未核不影响结果。仅偏离其他许可事项违反第25条，但单凭此点不触发本款。 | `assembly_stop_grounds`、`assembly_other_only`、`assembly_danger_despite_unknown` |
