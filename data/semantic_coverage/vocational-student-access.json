@@ -94,5 +94,65 @@
     "article": "53",
     "module": "CnLaw.Semantics.Administrative.VocationalEducation.StudentAccess",
     "theorem": "CnLaw.Semantics.VocationalEducation.StudentAccess.unlisted_opportunity_matters"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.StudentAccess",
+    "theorem": "CnLaw.Semantics.VocationalEducation.StudentAccess.enterprise_permission_components_iff"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.StudentAccess",
+    "theorem": "CnLaw.Semantics.VocationalEducation.StudentAccess.enterprise_subject_unverified"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.StudentAccess",
+    "theorem": "CnLaw.Semantics.VocationalEducation.StudentAccess.enterprise_common_denied"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.StudentAccess",
+    "theorem": "CnLaw.Semantics.VocationalEducation.StudentAccess.enterprise_common_pending"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "42",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.StudentAccess",
+    "theorem": "CnLaw.Semantics.VocationalEducation.StudentAccess.vocational_fee_status"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.StudentAccess",
+    "theorem": "CnLaw.Semantics.VocationalEducation.StudentAccess.school_award_status"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.StudentAccess",
+    "theorem": "CnLaw.Semantics.VocationalEducation.StudentAccess.specialist_award_status"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.StudentAccess",
+    "theorem": "CnLaw.Semantics.VocationalEducation.StudentAccess.vocational_evidence_negated_iff"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.StudentAccess",
+    "theorem": "CnLaw.Semantics.VocationalEducation.StudentAccess.student_allocation_negated_iff"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "53",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.StudentAccess",
+    "theorem": "CnLaw.Semantics.VocationalEducation.StudentAccess.vocational_opportunity_negated_iff"
   }
 ]

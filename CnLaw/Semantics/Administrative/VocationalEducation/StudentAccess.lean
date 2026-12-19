@@ -241,6 +241,97 @@ theorem unlisted_opportunity_matters (o : FactStatus) :
     opportunityGap.expected .established .established (fun _ => .negated) o = o := by
   cases o <;> rfl
 
+/-- 两项许可分别受共同前提和本项条件约束。 -/
+theorem enterprise_permission_components_iff (e q p l i : FactStatus) :
+    ((enterpriseProvision.expected e q p l i).1 = .established ↔
+      e = .established ∧ q = .established ∧ p = .established ∧ l = .established) ∧
+    ((enterpriseProvision.expected e q p l i).2 = .established ↔
+      e = .established ∧ q = .established ∧ p = .established ∧ i = .established) := by
+  cases e <;> simp [enterpriseProvision, scopedResult, FactStatus.and_eq_established_iff,
+    and_assoc]
+
+theorem enterprise_subject_unverified (e q p l i : FactStatus) (h : e ≠ .established) :
+    enterpriseProvision.expected e q p l i = (.undetermined, .undetermined) := by
+  simp [enterpriseProvision, scopedResult, h]
+
+theorem enterprise_common_denied (q p l i : FactStatus) (h : q = .negated ∨ p = .negated) :
+    enterpriseProvision.expected .established q p l i = (.negated, .negated) := by
+  have hc : q.and p = .negated := by
+    cases q <;> cases p <;> first | rfl | simp at h
+  simp only [enterpriseProvision, scopedResult, ite_true, hc]
+  exact Prod.ext (by cases l <;> rfl) (by cases i <;> rfl)
+
+/-- 共同条件没有被否定但尚缺证据时，各项只能由自己的否定证据排除。 -/
+theorem enterprise_common_pending (q p l i : FactStatus)
+    (hq : q ≠ .negated) (hp : p ≠ .negated)
+    (h : q = .undetermined ∨ p = .undetermined) :
+    enterpriseProvision.expected .established q p l i =
+      (if l = .negated then .negated else .undetermined,
+       if i = .negated then .negated else .undetermined) := by
+  have hc : q.and p = .undetermined := by
+    cases q <;> cases p <;> first | rfl | contradiction | simp at h
+  simp only [enterpriseProvision, scopedResult, ite_true, hc]
+  exact Prod.ext (by cases l <;> rfl) (by cases i <;> rfl)
+
+-- 规划被否时，即使课程已纳入方案，第二项也不能改为肯定。
+example : enterpriseProvision.expected .established .established .negated .established
+    .established = (.negated, .negated) :=
+  enterprise_common_denied _ _ _ _ (.inr rfl)
+
+/-- 学校身份核实后，减免履行与借名收费的证据分别决定各自的三值结果。 -/
+theorem vocational_fee_status (s e r p u : FactStatus) :
+    feeIssues.expected s e r p u =
+      (if s ≠ .established then .undetermined
+       else if e = .negated ∨ r = .established then .negated
+       else if e = .established ∧ r = .negated then .established else .undetermined,
+       if s ≠ .established then .undetermined
+       else if p = .negated ∨ u = .negated then .negated
+       else if p = .established ∧ u = .established then .established else .undetermined) := by
+  apply Prod.ext
+  · cases s <;> cases e <;> cases r <;> rfl
+  · cases s <;> cases p <;> cases u <;> rfl
+
+-- 无借名、无违法收费也不能排除尚待核实的减免缺口。
+example : feeIssues.expected .established .established .undetermined .negated .negated =
+    (.undetermined, .negated) := by
+  rw [vocational_fee_status]
+  rfl
+
+theorem school_award_status (s a p : FactStatus) :
+    academicAward.expected s a p =
+      if s ≠ .established then .undetermined
+      else if a = .negated ∨ p = .negated then .negated
+      else if a = .established ∧ p = .established then .established else .undetermined := by
+  cases s <;> cases a <;> cases p <;> rfl
+
+example : academicAward.expected .established .established .undetermined = .undetermined := by
+  rw [school_award_status]
+  rfl
+
+theorem specialist_award_status (s q p : FactStatus) :
+    specialistAward.expected s q p =
+      if s ≠ .established then .undetermined
+      else if q = .negated ∨ p = .negated then .negated
+      else if q = .established ∧ p = .established then .established else .undetermined := by
+  cases s <;> cases q <;> cases p <;> rfl
+
+theorem vocational_evidence_negated_iff (k : Credential) (h u : Credential → FactStatus) :
+    occupationalEvidence.expected k h u = .negated ↔ h k = .negated ∨ u k = .negated := by
+  simp only [occupationalEvidence]
+  cases h k <;> cases u k <;> decide
+
+theorem student_allocation_negated_iff (o t p : FactStatus) :
+    aidFunding.expected .established o t p = .negated ↔
+      (o = .negated ∧ t = .negated) ∨ p = .negated := by
+  cases o <;> cases t <;> cases p <;> decide
+
+theorem vocational_opportunity_negated_iff (g : Opportunity → FactStatus) (o : FactStatus) :
+    opportunityGap.expected .established .established g o = .negated ↔
+      g .progression = .negated ∧ g .employment = .negated ∧
+      g .development = .negated ∧ o = .negated := by
+  simp only [opportunityGap, FactStatus.established_and, scopedResult, ite_true,
+    FactStatus.or_eq_negated_iff, and_assoc]
+
 -- 按正文顺序核对条号，特别区分证书取得与凭证用途的款次。
 example :
     [enterpriseProvision.reading.source.provision.article,
