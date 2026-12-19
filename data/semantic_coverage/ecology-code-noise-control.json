@@ -1,0 +1,56 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "547",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NoiseControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NoiseControl.noisePollution_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "553",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NoiseControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NoiseControl.sensitiveBuilding_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "558",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NoiseControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NoiseControl.buildingRules_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "566",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NoiseControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NoiseControl.industrialRules_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "569",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NoiseControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NoiseControl.constructionRules_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "571",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NoiseControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NoiseControl.monitoringRules_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "572",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NoiseControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NoiseControl.nightPeriod_boundaries"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "572",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NoiseControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NoiseControl.nightConstructionRules_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "575",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NoiseControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NoiseControl.transportRules_iff"
+  }
+]
