@@ -1,0 +1,80 @@
+[
+  {
+    "law_id": "cn_05_019",
+    "article": "55",
+    "module": "CnLaw.Semantics.Economic.Budget.TreasuryExecution",
+    "theorem": "CnLaw.Semantics.Budget.TreasuryExecution.budget_collection_test"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.Budget.TreasuryExecution",
+    "theorem": "CnLaw.Semantics.Budget.TreasuryExecution.budget_account_conditions"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "56",
+    "module": "CnLaw.Semantics.Economic.Budget.TreasuryExecution",
+    "theorem": "CnLaw.Semantics.Budget.TreasuryExecution.budget_account_alternatives"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "57",
+    "module": "CnLaw.Semantics.Economic.Budget.TreasuryExecution",
+    "theorem": "CnLaw.Semantics.Budget.TreasuryExecution.budget_disbursement_test"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "57",
+    "module": "CnLaw.Semantics.Economic.Budget.TreasuryExecution",
+    "theorem": "CnLaw.Semantics.Budget.TreasuryExecution.budget_disbursement_scope"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.Budget.TreasuryExecution",
+    "theorem": "CnLaw.Semantics.Budget.TreasuryExecution.budget_control_bar"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "59",
+    "module": "CnLaw.Semantics.Economic.Budget.TreasuryExecution",
+    "theorem": "CnLaw.Semantics.Budget.TreasuryExecution.budget_control_pending"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.Budget.TreasuryExecution",
+    "theorem": "CnLaw.Semantics.Budget.TreasuryExecution.budget_refund_sources"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.Budget.TreasuryExecution",
+    "theorem": "CnLaw.Semantics.Budget.TreasuryExecution.budget_refund_handler"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.Budget.TreasuryExecution",
+    "theorem": "CnLaw.Semantics.Budget.TreasuryExecution.budget_refund_collision"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.Budget.TreasuryExecution",
+    "theorem": "CnLaw.Semantics.Budget.TreasuryExecution.budget_refund_delegate"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.Budget.TreasuryExecution",
+    "theorem": "CnLaw.Semantics.Budget.TreasuryExecution.budget_revenue_use"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.Budget.TreasuryExecution",
+    "theorem": "CnLaw.Semantics.Budget.TreasuryExecution.budget_collection_then_use"
+  }
+]
