@@ -69,6 +69,12 @@
     "law_id": "cn_04_060",
     "article": "33",
     "module": "CnLaw.Semantics.Administrative.Counterterrorism.Prevention",
+    "theorem": "CnLaw.Semantics.Counterterrorism.Prevention.counterterrorism_review_status"
+  },
+  {
+    "law_id": "cn_04_060",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.Counterterrorism.Prevention",
     "theorem": "CnLaw.Semantics.Counterterrorism.Prevention.personnel_iff"
   },
   {
@@ -76,6 +82,12 @@
     "article": "33",
     "module": "CnLaw.Semantics.Administrative.Counterterrorism.Prevention",
     "theorem": "CnLaw.Semantics.Counterterrorism.Prevention.review_before_finding"
+  },
+  {
+    "law_id": "cn_04_060",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.Counterterrorism.Prevention",
+    "theorem": "CnLaw.Semantics.Counterterrorism.Prevention.counterterrorism_notice_status"
   },
   {
     "law_id": "cn_04_060",

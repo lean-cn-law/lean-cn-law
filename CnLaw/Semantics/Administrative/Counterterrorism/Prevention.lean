@@ -333,6 +333,33 @@ theorem before_appointment (q r : FactStatus) :
     reporting.expected .established .negated q r = .undetermined := by
   constructor <;> rfl
 
+/-- 第33条：主体确证后，审查义务只取决于岗位性质。 -/
+theorem counterterrorism_review_status (manager key unsuitable moved informed : FactStatus) :
+    (personnel.expected manager key unsuitable moved informed).1 =
+      if manager = .established then key else .undetermined := by
+  cases manager <;> rfl
+
+-- 已确认适合且未调岗、未通报，仍须审查。按适合结论改判为否会违反上式。
+example :
+    (personnel.expected .established .established .negated .negated .negated).1 =
+      .established := rfl
+
+/-- 第47条：通报取决于研判主体、危险和措施需要，预警情况不参与判断。 -/
+theorem counterterrorism_notice_status (authority danger need circumstances : FactStatus) :
+    (alert.expected authority danger need circumstances).1 =
+      if authority ≠ .established then .undetermined
+      else if danger = .negated ∨ need = .negated then .negated
+      else if danger = .established ∧ need = .established then .established
+      else .undetermined := by
+  cases authority <;> cases danger <;> cases need <;> rfl
+
+-- 即使主体适格且需要措施，危险已否定时也不触发通报。仅凭主体触发会违反上式。
+example :
+    (alert.expected .established .negated .established .established).1 = .negated := rfl
+
+example (c : FactStatus) :
+    (alert.expected .established .undetermined .established c).1 = .undetermined := rfl
+
 -- 按原文顺序核对主引与列项定位，防止计算不变时误移条款。
 example :
     [assistance.reading, contentResponse.reading, inspection.reading, embargo.reading,
