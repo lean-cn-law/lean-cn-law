@@ -1,0 +1,18 @@
+---
+
+## PRC Civil Code: lost-property finder's notice and one-year state-escheat linkage
+
+[PRC Civil Code](https://flk.npc.gov.cn/) (adopted 2020-05-28, effective 2021-01-01; national skeleton `law_id` `cn_03_001`; checked 2026-12-15).
+Module `CnLaw.Semantics.CivilCommercial.Property.LostPropertyClaim`, theorem prefix `CnLaw.Semantics.LostPropertyClaim`. Claimed in [legal-review Issue #443](https://github.com/lean-cn-law/lean-cn-law/issues/443). The existing `CnLaw.Semantics.LostPropertyAcquisition` module is left untouched; this topic adds only this module and its coverage/mapping shards.
+
+| Provision | Scenario checked and result | Public theorems |
+| --- | --- | --- |
+| Art. 314 | A finder must return lost property; timely notification of the owner or delivery to a public-security or other competent department is an alternative duty, breached when neither occurs. | `art314_iff`, `art314_noticeOrDelivery_iff` |
+| Art. 315 | After a department receives lost property, it must timely notify the owner if known, otherwise timely publish a finder's notice; the branches are mutually exclusive. When the owner is known and notified but does not claim, no notice duty is stated. | `art315_iff`, `art315_notifyBreach_iff`, `knownNonclaim_gap`, `voluntary_notice_cures_clock`, `lostPropertyCandidates_unverified`, `lostPropertyCandidates_disagree` |
+| Art. 316 | Before delivery/collection the property must be properly kept; intent or gross negligence causing damage or loss entails civil liability. | `art316_iff` |
+| Art. 317 | On collection the owner must pay necessary expenses and honour a promised reward; if the finder embezzles the property, both claims are barred. | `art317_iff`, `art317_embezzlement_bars_claims` |
+| Art. 318 | Unclaimed property escheats to the State one year after publication of the finder's notice; using a 365-day comparison, day 365 does not escheat, day 366 does when no in-year claim exists, an in-year claim prevents escheat, and a post-year claim still escheats; without publication there is no starting point. | `escheat_year_boundaries`, `escheat_no_notice`, `escheat_pending`, `escheat_examples` |
+
+Synthetic regressions hold other facts fixed while varying finding/return, notification or delivery, knowledge, claim, publication and start date: where the department knows the owner, has notified, the owner does not claim and no notice is published, the Art. 315 notice duty is negated while `knownNonclaimGap` is established and the Art. 318 escheat effect is negated; if the department voluntarily publishes and one year passes unclaimed, the gap marker disappears and escheat is established; unknown publication date remains undetermined.
+
+"One year" is compared as 365 integer days (publication, notification and query days are relative day numbers); leap years and calendar months are external. The model does not decide expense amounts, reward validity, embezzlement or lost-property classification, and does not model the Art. 319 cross-reference. All three interpretive candidates (recognising the literal gap, analogical counting from the notification day, and voluntary publication curing the clock) remain unverified and outside the current rule set; the analogical candidate explicitly takes the notification date as a parameter and, on the same factual domain, reaches the opposite conclusion from the literal reading on whether the linkage gap survives the one-year period. The clue on the missing linkage between notice and the one-year escheat start point when the owner is known but does not claim (`a75d8abe7b76`) **awaits legal review** and is not classified as `legislativeDefect`/`interpretiveGap`/`constructiveLeave`.
