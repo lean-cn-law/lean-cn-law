@@ -467,6 +467,22 @@ theorem export_harm (i : ExportItem) (f : ExportItem → FactStatus) (s p : Fact
     cases s <;> cases p <;> decide
   cases i <;> exact ⟨rfl, harm⟩
 
+theorem export_no_harm_iff (i : ExportItem) (f : ExportItem → FactStatus) (s p : FactStatus) :
+    (exportChecks.expected i f s p).2 = .established ↔
+      s = .negated ∧ p = .negated := by
+  have clear : (s.or p).not = .established ↔ s = .negated ∧ p = .negated := by
+    cases s <;> cases p <;> decide
+  cases i <;> exact clear
+
+theorem export_harm_undetermined_iff (i : ExportItem) (f : ExportItem → FactStatus)
+    (s p : FactStatus) :
+    (exportChecks.expected i f s p).2 = .undetermined ↔
+      s ≠ .established ∧ p ≠ .established ∧ (s = .undetermined ∨ p = .undetermined) := by
+  have pending : (s.or p).not = .undetermined ↔
+      s ≠ .established ∧ p ≠ .established ∧ (s = .undetermined ∨ p = .undetermined) := by
+    cases s <;> cases p <;> decide
+  cases i <;> exact pending
+
 -- 只证实运输，其他活动未知。即使缺少其余活动的证据，仍进入许可审查。
 example : materialPermit.expected .established .established
     (fun | .transport => .established | _ => .undetermined) .undetermined =
@@ -489,6 +505,10 @@ example : readiness.expected .operator (fun _ => .established) .established .neg
 
 example : exportChecks.expected .dualUse (fun _ => .established) .negated .established =
     (.established, .negated) := by decide
+
+-- 若把未证实损害一律视为无损，第二项会误判为肯定。国家安全损害仍待核。
+example : exportChecks.expected .dualUse (fun _ => .established) .undetermined .negated =
+    (.established, .undetermined) := by decide
 
 -- 相邻条号不能互换，尤其要区分同条的回收与退役、许可与禁止。
 example :

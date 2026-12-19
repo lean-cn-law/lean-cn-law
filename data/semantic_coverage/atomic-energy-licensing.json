@@ -88,5 +88,17 @@
     "article": "48",
     "module": "CnLaw.Semantics.Ecology.AtomicEnergy.LicensingAndResponse",
     "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.LicensingAndResponse.export_harm"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.LicensingAndResponse",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.LicensingAndResponse.export_no_harm_iff"
+  },
+  {
+    "law_id": "cn_07_025",
+    "article": "48",
+    "module": "CnLaw.Semantics.Ecology.AtomicEnergy.LicensingAndResponse",
+    "theorem": "CnLaw.Semantics.Ecology.AtomicEnergy.LicensingAndResponse.export_harm_undetermined_iff"
   }
 ]
