@@ -1,0 +1,560 @@
+[
+  {
+    "law_id": "cn_05_039",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art28_service_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art28_service_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art28_service_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art28_service_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art28_service_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art28_account_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art28_account_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art28_account_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art28_account_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "28",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art28_account_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art31_agency_duty_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art31_agency_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art31_agency_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art31_agency_violation_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art31_agency_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art31_agency_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art31_agency_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art31_agency_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art31_beneficiary_duty_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art31_beneficiary_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art31_beneficiary_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art31_beneficiary_violation_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art31_beneficiary_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art31_beneficiary_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art31_beneficiary_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art31_beneficiary_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_large_duty_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_large_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_large_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_large_violation_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_large_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_large_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_large_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_large_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_suspicious_duty_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_suspicious_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_suspicious_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_suspicious_violation_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_suspicious_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_suspicious_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_suspicious_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_suspicious_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_confidential_duty_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_confidential_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_confidential_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_confidential_violation_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_confidential_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_confidential_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_confidential_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art35_confidential_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art38_duty_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art38_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art38_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art38_violation_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art38_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art38_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art38_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art38_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art38_measures_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art38_measures_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art38_measures_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art38_measures_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "38",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art38_measures_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art39_duty_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art39_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art39_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art39_violation_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art39_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art39_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art39_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art39_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art39_complaint_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art39_complaint_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art39_complaint_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art39_complaint_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art39_complaint_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art40_duty_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art40_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art40_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art40_violation_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art40_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art40_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art40_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "40",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art40_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art41_duty_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art41_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art41_duty_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art41_violation_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art41_violation_negated_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art41_violation_undetermined_iff"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art41_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art41_unknown_boundaries"
+  },
+  {
+    "law_id": "cn_05_039",
+    "article": "39",
+    "module": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures",
+    "theorem": "CnLaw.Semantics.Economic.AntiMoneyLaundering.ObligationsAndMeasures.art39_reply_days_literal"
+  }
+]
