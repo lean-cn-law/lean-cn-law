@@ -1,0 +1,158 @@
+[
+ {
+  "law_id": "cn_05_055",
+  "article": "5",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.rightsProtectionDuty_identity"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "5",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.rightsProtectionDuty_undetermined"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "6",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.complianceDuty_identity"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "6",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.nationalSecurityHarmProhibited_identity"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "6",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.nationalSecurityHarmProhibited_trigger"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "6",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.lawfulInvestmentDuty_established_iff"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "6",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.lawfulInvestmentDuty_fail_closed"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "6",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.lawfulInvestmentDuty_harm_undetermined"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "7",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.centralAuthorityDuty_identity"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "7",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.localAuthorityDuty_identity"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "8",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.unionRights_identity"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "8",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.unionConditionsDuty_identity"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "9",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.equalPolicyApplication_identity"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "9",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.equalPolicyApplication_undetermined"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "10",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.consultationDuty_identity"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "10",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.publicationDuty_identity"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "11",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.serviceSystemDuty_identity"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "11",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.serviceSystemDuty_undetermined"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "12",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.cooperationMechanismDuty_identity"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "13",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.specialZoneOrPilotPolicy_established_iff"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "13",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.specialZoneOrPilotPolicy_or_dominates"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "13",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.specialZoneOrPilotPolicy_need_barred"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "13",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.specialZoneOrPilotPolicy_both_measures_negated"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "14",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.encouragementGuidance_identity"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "14",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.preferentialTreatmentPermission_established_iff"
+ },
+ {
+  "law_id": "cn_05_055",
+  "article": "14",
+  "module": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement",
+  "theorem": "CnLaw.Semantics.Economic.ForeignInvestment.PromotionAndManagement.preferentialTreatmentPermission_fail_closed"
+ }
+]
