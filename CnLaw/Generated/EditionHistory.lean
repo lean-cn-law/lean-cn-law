@@ -79,6 +79,7 @@ def editionVersion_legal_aid_law : Version := ⟨"legal_aid_law", "legal_aid_law
 def editionVersion_legislation_law : Version := ⟨"legislation_law", "legislation_law", "06a35b0c02323123b49267574ecbd72ace1f99b8d6d6a98d4744f61f531717ce", 20230315, none⟩
 def editionVersion_legislation_law_2015 : Version := ⟨"legislation_law", "legislation_law_2015", "b4e5672d330f9003d22908e96210f7f4e3fd9e6428a7c30e7052040b0386f2d6", 20150315, some (20230315, .superseded)⟩
 def editionVersion_litigation_fee_measures : Version := ⟨"litigation_fee_measures", "litigation_fee_measures", "ebde3f1ac55aa3ae3e9d18f4a24b1c56889fea4dd3872cf25dc500c93dcc5e13", 20070401, none⟩
+def editionVersion_medical_insurance_law : Version := ⟨"medical_insurance_law", "medical_insurance_law", "0149c715029b5c02fb43cd891384a17a7031856356857e20537960f6dc71e165", 20270101, none⟩
 def editionVersion_medical_leave_regulation : Version := ⟨"medical_leave_regulation", "medical_leave_regulation", "11e0f1a2f57b07b22e2dc4f6a606659d12888f94e48b5cba9958e5d5c7448bb5", 19950101, none⟩
 def editionVersion_medical_security_fund_regulation : Version := ⟨"medical_security_fund_regulation", "medical_security_fund_regulation", "ba6b6a94597b3fb5cefd1ecdb13a7ddc8ea9b8e1ff0dae57affd46d3ccec3876", 20210501, none⟩
 def editionVersion_migrant_worker_wage_payment_regulation : Version := ⟨"migrant_worker_wage_payment_regulation", "migrant_worker_wage_payment_regulation", "90a68184ecd110661fad81bbf472e0375eb0f3520f008afd6b16ce46dac734a1", 20200501, none⟩
@@ -218,6 +219,7 @@ def versions : List Version := [
   editionVersion_legislation_law,
   editionVersion_legislation_law_2015,
   editionVersion_litigation_fee_measures,
+  editionVersion_medical_insurance_law,
   editionVersion_medical_leave_regulation,
   editionVersion_medical_security_fund_regulation,
   editionVersion_migrant_worker_wage_payment_regulation,

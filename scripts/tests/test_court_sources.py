@@ -545,6 +545,49 @@ class CourtSourcesTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "pinned official text does not match"):
                 verify_civil_corpus(tmp_root, entries)
 
+    def test_medical_insurance_law_source_requires_https_and_rejects_downgrade(self):
+        import urllib.request
+        from urllib.parse import urlsplit
+        from court_sources import OFFICIAL_HOSTS, _OfficialRedirectHandler, _validate_url
+        spec = next(s for s in SPECS if s.id == "medical_insurance_law")
+        source = spec.official_source
+        self.assertEqual(urlsplit(source.url).scheme, "https")
+        self.assertIn(urlsplit(source.url).hostname, OFFICIAL_HOSTS)
+        _validate_url(source.url)
+        downgrade = source.url.replace("https://", "http://", 1)
+        self.assertTrue(downgrade.startswith("http://"))
+        for url in (downgrade, "http://www.npc.gov.cn/npc/c2/c30834/202608/t20260828_457228.html"):
+            with self.subTest(url=url):
+                with self.assertRaisesRegex(ValueError, "Unsupported official source URL"):
+                    _validate_url(url)
+        handler = _OfficialRedirectHandler()
+        request = urllib.request.Request(source.url)
+        with self.assertRaisesRegex(ValueError, "Unsupported official source URL"):
+            handler.redirect_request(request, None, 302, "Found", {}, downgrade)
+
+    def test_medical_insurance_law_refetch_reproduces_pinned_corpus(self):
+        from court_sources import extract_official_text
+        spec = next(s for s in SPECS if s.id == "medical_insurance_law")
+        source = spec.official_source
+        root = Path(__file__).resolve().parents[2]
+        manifest = json.loads((root / "corpus/manifest.json").read_text(encoding="utf-8"))
+        entry = next(e for e in manifest["corpora"] if e["id"] == spec.id)
+        self.assertEqual(entry["source_url"], source.url)
+        raw = (root / "corpus" / spec.local_file).read_text(encoding="utf-8")
+        body = raw.split("<!-- INFO END -->\n\n", 1)[1]
+        self.assertEqual(hashlib.sha256(body.encode()).hexdigest(), source.expected_text_sha256)
+        self.assertEqual(entry["sha256"], hashlib.sha256(raw.encode()).hexdigest())
+        paragraphs = [p[3:] if p.startswith("## ") else p for p in body.split("\n\n") if p]
+        toc = "".join(f"<p>{name}</p>" for name in (
+            "第一章 总则", "第二章 医疗保障体系", "第三章 医疗保障基金", "第四章 医疗保障服务",
+            "第五章 监督管理", "第六章 法律责任", "第七章 附则"))
+        html = ('<div id="zw"><p>目录</p>' + toc
+                + "".join(f"<p>{p}</p>" for p in paragraphs) + "</div>")
+        self.assertEqual(extract_official_text(source, html), body)
+        self.assertIn("根据宪法", html)
+        with self.assertRaisesRegex(ValueError, "text drift"):
+            extract_official_text(source, html.replace("根据宪法", "依据宪法", 1))
+
 
 if __name__ == "__main__":
     unittest.main()

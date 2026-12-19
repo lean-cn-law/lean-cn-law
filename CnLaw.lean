@@ -127,6 +127,7 @@ import CnLaw.Generated.Social.LaborInspectionRegulationArticle17
 import CnLaw.Generated.Social.LaborInspectionRegulationArticle20
 import CnLaw.Generated.Social.LaborLaw
 import CnLaw.Generated.Social.LegalAidLaw
+import CnLaw.Generated.Social.MedicalInsuranceLaw
 import CnLaw.Generated.Social.MedicalLeaveRegulation
 import CnLaw.Generated.Social.MedicalSecurityFundRegulation
 import CnLaw.Generated.Social.MigrantWorkerWagePaymentRegulation
@@ -1601,6 +1602,12 @@ import CnLaw.Semantics.Social.MedicalInsurance.Designation
 import CnLaw.Semantics.Social.MedicalInsurance.DesignationIntake
 import CnLaw.Semantics.Social.MedicalInsurance.FundConsent
 import CnLaw.Semantics.Social.MedicalInsurance.FundInvestigation
+import CnLaw.Semantics.Social.MedicalInsurance.MedicalInsuranceCoverage
+import CnLaw.Semantics.Social.MedicalInsurance.MedicalInsuranceFund
+import CnLaw.Semantics.Social.MedicalInsurance.MedicalInsuranceLiability
+import CnLaw.Semantics.Social.MedicalInsurance.MedicalInsuranceService
+import CnLaw.Semantics.Social.MedicalInsurance.MedicalInsuranceSupervision
+import CnLaw.Semantics.Social.MedicalInsurance.MedicalInsuranceSupplementary
 import CnLaw.Semantics.Social.MedicalInsurance.ProxyPurchase
 import CnLaw.Semantics.Social.MedicalInsurance.ShanghaiCarePayment
 import CnLaw.Semantics.Social.MedicalInsurance.ShanghaiLongTermCare

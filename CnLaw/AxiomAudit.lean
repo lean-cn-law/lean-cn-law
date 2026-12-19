@@ -649,6 +649,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.legislation_law_numbering_ok
 #print axioms CnLaw.Generated.litigation_fee_measures_increasing_ok
 #print axioms CnLaw.Generated.litigation_fee_measures_numbering_ok
+#print axioms CnLaw.Generated.medical_insurance_law_increasing_ok
+#print axioms CnLaw.Generated.medical_insurance_law_numbering_ok
 #print axioms CnLaw.Generated.medical_leave_regulation_increasing_ok
 #print axioms CnLaw.Generated.medical_leave_regulation_numbering_ok
 #print axioms CnLaw.Generated.medical_security_fund_regulation_increasing_ok
@@ -24463,6 +24465,70 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.MedicalFundInvestigation.permission_iff
 #print axioms CnLaw.Semantics.MedicalFundInvestigation.suspension_iff
 #print axioms CnLaw.Semantics.MedicalFundInvestigation.zero_eligible
+-- CnLaw.Semantics.Social.MedicalInsurance.MedicalInsuranceCoverage
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Coverage.duplicateBan13_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Coverage.enrollment14_established
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Coverage.enrollment14_negated
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Coverage.entitlement15_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Coverage.entitlement15_other_combinations_eq_condition
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Coverage.entitlement15_spouseAllowance_negated
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Coverage.fundSource15_always
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Coverage.payer14_iff
+-- CnLaw.Semantics.Social.MedicalInsurance.MedicalInsuranceFund
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Fund.dutyCompliance28_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Fund.dutyCompliance28_negated_with_pending
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Fund.dutyCompliance28_pending
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Fund.emergencyAdjustment27_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Fund.evaluation24_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Fund.hearing25_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Fund.prohibition19_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Fund.provincialSupplement23_iff
+-- CnLaw.Semantics.Social.MedicalInsurance.MedicalInsuranceLiability
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.confidentialityBreach52_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.consequence46_applies
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.consequence46_none_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.fine47_bounds
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.fine47_fen_interval
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.fine47_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.fine47_none_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.fraud49_designated
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.fraud49_fen_samples
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.fraud49_fine_band
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.fraud49_handling
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.fraud49_insured
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.fraud49_none_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.fundUse48_agency
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.fundUse48_bounds
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.fundUse48_fen_samples
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.fundUse48_individual
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.fundUse48_none_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.managementBan50_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.recovery51_established
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.recovery51_none
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.remedy47_applies
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.trigger46_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.trigger47_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Liability.trigger51_iff
+-- CnLaw.Semantics.Social.MedicalInsurance.MedicalInsuranceService
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Service.acceptedCredential35_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Service.breachRemedies33_designated
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Service.breachRemedies33_handling
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Service.breachRemedies33_membership
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Service.directSettlement32_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Service.outOfTownSettlement32_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Service.proxyPurchase35_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Service.reimbursement32_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Service.selfCredential35Duty_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Service.selfCredential35Performance_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Service.selfCredential35_trigger_vs_performance
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Service.settlement_routes32
+-- CnLaw.Semantics.Social.MedicalInsurance.MedicalInsuranceSupervision
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Supervision.handlingRoute42_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Supervision.reward42_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Supervision.secrecyDuty43_iff
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Supervision.transferProcedure42_iff
+-- CnLaw.Semantics.Social.MedicalInsurance.MedicalInsuranceSupplementary
+#print axioms CnLaw.Semantics.Social.MedicalInsurance.Supplementary.ltcMeasures55_iff
 -- CnLaw.Semantics.Social.MedicalInsurance.ProxyPurchase
 #print axioms CnLaw.Semantics.MedicalProxyPurchase.complete_iff
 #print axioms CnLaw.Semantics.MedicalProxyPurchase.credentialDuties_iff

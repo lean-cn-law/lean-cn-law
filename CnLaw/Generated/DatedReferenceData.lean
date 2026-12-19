@@ -87,6 +87,7 @@ def provisionWindows : List ProvisionWindow := [
   ⟨.corpus "legislation_law", 20230315, none⟩,
   ⟨.corpus "legislation_law_2015", 20150315, some (20230315, .superseded)⟩,
   ⟨.corpus "litigation_fee_measures", 20070401, none⟩,
+  ⟨.corpus "medical_insurance_law", 20270101, none⟩,
   ⟨.corpus "medical_leave_regulation", 19950101, none⟩,
   ⟨.corpus "medical_security_fund_regulation", 20210501, none⟩,
   ⟨.corpus "migrant_worker_wage_payment_regulation", 20200501, none⟩,

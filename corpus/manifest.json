@@ -490,7 +490,11 @@
       "lines": 111,
       "document_number": "法释〔2025〕12号",
       "commencement_provisions": [
-        { "article": 21, "paragraph": 1, "effect_only": false }
+        {
+          "article": 21,
+          "paragraph": 1,
+          "effect_only": false
+        }
       ]
     },
     {
@@ -2891,6 +2895,26 @@
       "bytes": 28958,
       "lines": 307,
       "document_number": "中国证券监督管理委员会令第104号"
+    },
+    {
+      "id": "medical_insurance_law",
+      "local_file": "corpus/medical_insurance_law.md",
+      "lawrefbook_path": "",
+      "china_law_path": "法律/医疗保障法",
+      "source_url": "https://ybj.hunan.gov.cn/ybj/first113541/f4113601/202608/t20260831_34053450.html",
+      "title_zh": "中华人民共和国医疗保障法",
+      "title_en": "Medical Insurance Law of the People's Republic of China",
+      "norm_level": "nationalLaw",
+      "enacted_date": "2026-08-28",
+      "amended_date": "2026-08-28",
+      "effective_date": "2027-01-01",
+      "expected_start_article": 1,
+      "parent_law_id": null,
+      "sha256": "0149c715029b5c02fb43cd891384a17a7031856356857e20537960f6dc71e165",
+      "bytes": 20863,
+      "lines": 231,
+      "department": "Social",
+      "document_number": "中华人民共和国主席令第八十号"
     }
   ],
   "historical_editions": [
