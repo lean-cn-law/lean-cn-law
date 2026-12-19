@@ -1,0 +1,152 @@
+[
+  {
+    "law_id": "cn_03_016",
+    "article": "43",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.beneficiaryEligible_identity"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "43",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.beneficiaryEligible_unknown_not_excluded"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "43",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.trusteeSoleBeneficiaryBarred_identity"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "43",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.trusteeSoleBeneficiaryBarred_not_sole_no_bar"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "44",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.statutoryVestingApplies_established_iff"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "44",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.statutoryVestingApplies_override_defers"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "44",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.statutoryVestingApplies_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "45",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.coBeneficiaryEqualShare_established_iff"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "45",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.coBeneficiaryEqualShare_negated_dominates"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "45",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.coBeneficiaryEqualShare_both_undetermined"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "46",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.waiverDeclared_identity"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "46",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.waiverDeclared_unknown_stays"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "46",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.terminationByAllWaiver_identity"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "46",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.terminationByAllWaiver_unknown_not_denied"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "46",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.waiverAttributionOrder_first_priority"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "46",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.waiverAttributionOrder_first_undetermined_blocks"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "46",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.waiverAttributionOrder_second_priority"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "46",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.waiverAttributionOrder_third_fallback"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "46",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.waiverAttributionOrder_all_absent"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "47",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.debtSatisfactionPermitted_established_iff"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "47",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.debtSatisfactionPermitted_restriction_bars"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "47",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.debtSatisfactionPermitted_both_undetermined"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "48",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.transferPermitted_established_iff"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "48",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.transferPermitted_doc_restriction_bars"
+  },
+  {
+    "law_id": "cn_03_016",
+    "article": "48",
+    "module": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Trust.BeneficiaryRights.transferPermitted_both_undetermined"
+  }
+]
