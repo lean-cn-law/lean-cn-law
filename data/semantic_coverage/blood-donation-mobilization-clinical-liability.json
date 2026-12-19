@@ -1,0 +1,272 @@
+[
+  {
+    "law_id": "cn_04_032",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article3_established"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article3_gates"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "3",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article3_characterization"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article4_established"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article4_gates"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "4",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article4_characterization"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article5_established"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article5_gates"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "5",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article5_characterization"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article6Para1_established"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article6Para1_gates"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article6Para1_characterization"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article6Para2_established"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article6Para2_gates"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "6",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article6Para2_characterization"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article7_established"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article7_gates"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "7",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article7_characterization"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article8_established"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article8_gates"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article8_characterization"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article12_established"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article12_gates"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "12",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article12_characterization"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article15Para1_established"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article15Para1_gates"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article15Para1_characterization"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article15Para2_established"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article15Para2_gates"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article15Para2_characterization"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article16_established"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article16_gates"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article16_characterization"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article17Para1_established"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article17Para1_gates"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article17Para1_characterization"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article17Para2_established"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article17Para2_gates"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article17Para2_characterization"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article21_established"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article21_gates"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "21",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article21_characterization"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article23_established"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article23_gates"
+  },
+  {
+    "law_id": "cn_04_032",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.MobilizationClinicalLiability.article23_characterization"
+  }
+]
