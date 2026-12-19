@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_028",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.ScienceTechnology.AwardFloors",
+    "theorem": "CnLaw.Semantics.AwardFloors.procedures_missing_iff"
+  },
+  {
+    "law_id": "cn_04_028",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.ScienceTechnology.AwardFloors",
+    "theorem": "CnLaw.Semantics.AwardFloors.yearly_iff"
+  }
+]

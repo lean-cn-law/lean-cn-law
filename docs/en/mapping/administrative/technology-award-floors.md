@@ -1,0 +1,17 @@
+## Which amount does each 50% floor apply to?
+
+The [model](../../../../CnLaw/Semantics/Administrative/ScienceTechnology/AwardFloors.lean) covers converted job-related scientific and technological achievements under [Articles 44–45 of the law on promoting the transformation of scientific and technological achievements](https://www.most.gov.cn/xxgk/xinxifenlei/fdzdgknr/fgzc/flfg/201512/t20151204_122621.html) (amendment effective 1 October 2015) and [State Council document No. 16 of 2016](https://m.mof.gov.cn/czxw/201603/t20160303_1859892.htm), item (6), points 1–3. `sources_live` checks the status of the first two paragraphs of each article in national module S028.
+
+| Provision | Test and scope | Theorems |
+|---|---|---|
+| Art. 44 | The completing institution owes rewards and remuneration to important contributors to completion or conversion. An institution making rules must fully consult its scientific and technical staff and disclose the rules internally. Either omission flags a procedural issue. Validity requires separate review. | `procedures_missing_iff` |
+| Art. 45(1)–(2) | The statutory standard applies by default where neither rules nor an agreement determine form and amount. Otherwise check the established terms or review partial or uncertain arrangements. The statutory floor also binds terms set or agreed by state-established R&D institutes and higher education institutions. | `statutory_iff`, `consult_iff`, `review_iff` |
+| Art. 45(1)(i)–(ii) | `minimum` takes half of net transfer or licence income, or half of the shares or contribution interest attributable to the investment. Use fen for money or a common exact unit for equity. A result of `none` calls for checking the terms separately. | `half_le_iff`, `minimum_iff` |
+| State Council item (6) | For the two state-established categories above and a single comparable reward pool, principal contributors collectively receive at least half of the actual total rewards. | `allocation_iff`, `joint_minimum`, `larger_pool` |
+| Art. 45(1)(iii) | For independent or joint implementation after successful production begins, check at least 5% of attributable operating profit each year for three to five consecutive years. Use `annual` on the full selected period where the statutory standard applies. | `window_iff`, `profit_review_iff`, `yearly_iff`, `no_offset` |
+
+**A larger pool raises the second floor.** For a state-established university with net transfer income of 101 fen, the smallest pool is 51 fen. Principal contributors then receive at least 26 fen in total. A pool of 53 fen raises their minimum to 27 fen. The two minima are jointly attainable for any integer base. Rounding a quarter of the base up gives a global lower bound, but actual allocations must still clear half the actual pool. Contributor status and individual shares are external inputs.
+
+**Later payments cannot cure an earlier shortfall in the annual test.** Three consecutive years each earn 20 fen and pay 0, 2 and 1 fen respectively. Aggregate payment reaches 5% while year one falls short by 1 fen. `no_offset` proves a family of such examples. The first year, choice of period and attribution of profit require external verification. Years must run from 1 in sequence. Gaps, duplicates and lengths outside three to five trigger period review. Missing or negative profit triggers review without assuming how losses should be treated.
+
+The model leaves more favourable terms, deadlines, mixed forms of payment, payroll treatment and liability outside these checks.
