@@ -15,9 +15,9 @@
 | 第21条 | 依法设帐和核算缺一不可。至少一项未定且无一项被否定时，整体未定。 | `proprietor_accounts_complete` · `proprietor_accounts_pending` |
 | 第22条 | 确认招用后并核依法签约、劳动安全、按时和足额发薪。招用未确认时未决。 | `proprietor_employee_complete` · `proprietor_hiring_unconfirmed` |
 | 第22条 | 即使合同和安全均已核实，迟付或少付任一项就足以否定全部履行。 | `proprietor_pay_deficiency` |
-| 第23条 | 企业参保单独可查。确认职工身份后，参保和为其缴费须同时成立。身份未确认时合并判断未定。 | `proprietor_insurance_complete` · `proprietor_insurance_scope` |
+| 第23条 | 职工身份和缴费情况不影响企业参保判断。确认职工身份后，参保和缴费任一项被否定，合并结果即为否定；两项均成立才肯定，其余待核。身份未确认时合并判断未定。 | `proprietor_insurance_participation` · `proprietor_insurance_confirmed_both` · `proprietor_insurance_complete` · `proprietor_insurance_scope` |
 | 第22–23条 | 即使第22条全部履行且企业参保，已知未缴费与缴费未核实仍分别得到否定和未定。 | `proprietor_payroll_without_contribution` |
-| 第24条 | 明列的是依法申请贷款和取得土地使用权。其他权利除满足适用条件外，须有法律或行政法规依据。若法律依据未定且行政法规依据被否定，条件满足时该项仍未定。 | `proprietor_other_right_basis` · `proprietor_rights_pending_source` |
+| 第24条 | 申请贷款和取得土地使用权各自只核对其依法条件，不受其他权利的两项法源影响。其他权利除满足适用条件外，须有法律或行政法规依据。若法律依据未定且行政法规依据被否定，条件满足时该项仍未定。 | `proprietor_named_rights_independent` · `proprietor_other_right_basis` · `proprietor_rights_pending_source` |
 
 每次核对同一企业及相关分支机构或职工。单项证据冲突未解时输入未定。组合条件未全部满足不能直接推出处罚。发薪日、应发额、缴费规则和权利适用条件由外部核定。模型不判断是否获贷或已取得土地使用权。
 

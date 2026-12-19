@@ -81,6 +81,18 @@
     "law_id": "cn_03_014",
     "article": "23",
     "module": "CnLaw.Semantics.CivilCommercial.SoleProprietorship.Operations",
+    "theorem": "CnLaw.Semantics.SoleProprietorship.Operations.proprietor_insurance_participation"
+  },
+  {
+    "law_id": "cn_03_014",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.SoleProprietorship.Operations",
+    "theorem": "CnLaw.Semantics.SoleProprietorship.Operations.proprietor_insurance_confirmed_both"
+  },
+  {
+    "law_id": "cn_03_014",
+    "article": "23",
+    "module": "CnLaw.Semantics.CivilCommercial.SoleProprietorship.Operations",
     "theorem": "CnLaw.Semantics.SoleProprietorship.Operations.proprietor_insurance_complete"
   },
   {
@@ -94,6 +106,12 @@
     "article": "23",
     "module": "CnLaw.Semantics.CivilCommercial.SoleProprietorship.Operations",
     "theorem": "CnLaw.Semantics.SoleProprietorship.Operations.proprietor_payroll_without_contribution"
+  },
+  {
+    "law_id": "cn_03_014",
+    "article": "24",
+    "module": "CnLaw.Semantics.CivilCommercial.SoleProprietorship.Operations",
+    "theorem": "CnLaw.Semantics.SoleProprietorship.Operations.proprietor_named_rights_independent"
   },
   {
     "law_id": "cn_03_014",

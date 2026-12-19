@@ -192,6 +192,18 @@ example : employeeProtection.expected
    fun enrolled employee paid =>
      ⟨enrolled, if employee = .established then enrolled.and paid else .undetermined⟩⟩
 
+/-- 职工身份和缴费情况都不改变企业参保的原始判断。 -/
+theorem proprietor_insurance_participation (a e p : FactStatus) :
+    (insurance.expected a e p).participation = a := by rfl
+
+/-- 职工身份确认后，合并判断直接取参保与缴费两项事实的三值合取。 -/
+theorem proprietor_insurance_confirmed_both (a p : FactStatus) :
+    (insurance.expected a .established p).both = a.and p := by rfl
+
+-- 若确认职工身份就把待核参保改为肯定，第一项会误为肯定。
+example : insurance.expected .undetermined .established .undetermined =
+    ⟨.undetermined, .undetermined⟩ := rfl
+
 theorem proprietor_insurance_complete (a e p : FactStatus) :
     (insurance.expected a e p).both = .established ↔
       e = .established ∧ a = .established ∧ p = .established := by
@@ -239,6 +251,17 @@ theorem proprietor_payroll_without_contribution (e : Employment)
      match kind with
      | .loanApplication | .landUseAcquisition => conditions
      | .other => conditions.and (statute.or regulation)⟩
+
+/-- 两类明列权利各自只取依法条件的状态，其他权利的两项法源均不影响结果。 -/
+theorem proprietor_named_rights_independent (c s r : FactStatus) :
+    entitlementBasis.expected .loanApplication c s r = c ∧
+    entitlementBasis.expected .landUseAcquisition c s r = c := ⟨rfl, rfl⟩
+
+-- 若两项依据都被否定时一并否决明列权利，下列两个肯定结论都会失败。
+example :
+    entitlementBasis.expected .loanApplication .established .negated .negated = .established ∧
+    entitlementBasis.expected .landUseAcquisition .established .negated .negated = .established :=
+  proprietor_named_rights_independent .established .negated .negated
 
 theorem proprietor_other_right_basis (c s r : FactStatus) :
     entitlementBasis.expected .other c s r = .established ↔
