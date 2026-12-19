@@ -105,6 +105,10 @@
      python scripts/check_semantics_conformance.py --base "<base-ref>"
      python scripts/theorem_map_build.py --check-topic --base "<base-ref>"
      ```
+     作者预检默认在每个语义模块的 24 个变异名额中，优先抽取 9 个把待核改成否定的候选，其余名额按算子和定义轮转。任一组不足时由另一组补足。单文件复现使用 `python scripts/semantic_mutation_check.py --file <路径> --author-priority --check-downstream`。对存活变异先找能改变公开输出的输入，排除等价或不可达分支。
+
+     预检还按唯一条款或定理对齐变更涉及的双语映射行，提示明确的状态、条件连接、义务与数量边界差异。`mapping_semantics` 仅供复核。未配对、缺少共同信号或未提示的内容仍需逐条对照原文和模型。
+
      在 `main` 上执行无基线核验时，改用 `python scripts/verify_all.py --no-base` 与 `python scripts/sync_registry.py --check-semantics-imports`（`check_semantics_conformance.py` 为增量差异门禁，不接受 `--no-base`；全仓盘点请使用 `--inventory`）。
    - 新的判例校准或回归证明应直接置于所属 `CnLaw/Semantics/`、`CnLaw/Examples/` 或 `CnLawNormVerify/` 模块；历史 `scripts/judgments/*.lean` 仅作存量回归保留（支持删除式迁出，CI 增量门禁拒绝在 `scripts/` 下新增或改写 `.lean` 文件，详见 [`scripts/README.md`](scripts/README.md)）。单独复测存量回放可执行 `lake build` 后运行 `lake env lean --run scripts/judgments/<文件名>.lean`。
 3. **独立审查与文档索引**
