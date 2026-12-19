@@ -1,0 +1,98 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "784",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources.flow_level_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "784",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources.arid_consideration_required"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "786",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources.reserve_violation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "786",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources.reserve_exception_defeats"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "786",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources.reserve_pending_exception"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "788",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources.water_assessment_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "793",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources.water_saving_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "793",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources.unknown_project_not_established"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "793",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources.reclaimed_priority_readA_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "793",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources.reclaimed_priority_readB_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "793",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources.reclaimed_priority_violation_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "793",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources.reclaimed_priority_consensus_negated_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "793",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources.reclaimed_priority_consensus_unavailable_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "793",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources.other_use_open_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "793",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources.priority_candidates_disagree"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "788",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.WaterResources.scientific_demonstration_required"
+  }
+]
