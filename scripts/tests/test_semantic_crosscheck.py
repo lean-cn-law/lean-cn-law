@@ -10,8 +10,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 try:
-    import preflight_pr
     import semantic_crosscheck as cross
+    import preflight_pr
 finally:
     sys.path.pop(0)
 
@@ -24,6 +24,7 @@ RESPONSES = {
     "zh": {"claims": [[1, 1, "八元", "A floor", "yuan", ">=8"]], "gaps": []},
     "en": {"claims": [[1, 1, "8 yuan", "A floor", "yuan", ">=8"]], "gaps": []},
     "lean": {"claims": [[1, 1, "801", "A floor", "fen", ">=801"]], "gaps": []},
+    "cases": {"cases": [], "gaps": []},
     "align": {"groups": [[1, 1, 1]]},
 }
 
@@ -40,10 +41,11 @@ class CrossCheckTests(unittest.TestCase):
     def test_isolation_and_witness(self):
         requests = []
         ev = cross.extract(self.src, "author", lambda r: requests.append(r) or answer(r))
-        self.assertEqual([r["view"] for r in requests], [*cross.VIEWS, "align"])
+        self.assertEqual([r["view"] for r in requests], [*cross.VIEWS, "align", "cases"])
         for request, name in zip(requests, FILES):
             self.assertEqual(request["data"], [{"path": name, "text": "1 " + FILES[name]}])
-        self.assertEqual(requests[-1]["data"], {v: [[1, "A floor"]] for v in cross.VIEWS})
+        self.assertEqual(requests[-1]["data"], {v: r["data"] for v, r in zip(cross.VIEWS, requests)})
+        self.assertEqual(requests[-2]["data"], {v: [[1, "A floor"]] for v in cross.VIEWS})
         report = cross.evaluate(self.src, ev, "author")
         self.assertEqual([p["status"] for p in report["pairs"]], ["same", "different", "different"])
         self.assertIn("800 fen", report["pairs"][1]["witness"])

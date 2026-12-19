@@ -153,6 +153,25 @@ def _logic(a, b):
     return dict(status="same", reason="All strong Kleene assignments agree.")
 
 
+def at_value(unit, value, *, predicate=None):
+    """Normalize a scalar, or test a fixed scalar against one compatible predicate."""
+    if unit not in _UNITS:
+        raise ValueError("unsupported scalar unit")
+    domain, scale = _UNITS[unit]
+    x = _number(value, scale)
+    if domain in _INTEGER and x.denominator != 1:
+        raise ValueError("input off the integer grid")
+    if predicate is None:
+        return domain, x
+    other, expression = predicate
+    if other not in _UNITS or _UNITS[other][0] != domain:
+        raise ValueError("incompatible probe and predicate")
+    interval = _interval(expression.strip(" \t"), _UNITS[other][1])
+    if not any(interval.contains(t) for t in _probes(interval, interval, domain in _INTEGER)):
+        raise ValueError("empty or off-grid predicate")
+    return "membership", interval.contains(x)
+
+
 def compare(left_unit: str, left_value: str, right_unit: str, right_value: str) -> dict:
     """Compare two aligned values, returning a concrete witness for each difference."""
     try:
