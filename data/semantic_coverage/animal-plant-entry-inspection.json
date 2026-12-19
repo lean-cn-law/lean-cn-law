@@ -1,0 +1,74 @@
+[
+  {
+    "law_id": "cn_05_011",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection",
+    "theorem": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection.quarantineApproval_necessary"
+  },
+  {
+    "law_id": "cn_05_011",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection",
+    "theorem": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection.quarantineApproval_outside_scope_undetermined"
+  },
+  {
+    "law_id": "cn_05_011",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection",
+    "theorem": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection.contractQuarantine_terms_independent"
+  },
+  {
+    "law_id": "cn_05_011",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection",
+    "theorem": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection.contractQuarantine_outside_scope_undetermined"
+  },
+  {
+    "law_id": "cn_05_011",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection",
+    "theorem": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection.entryDeclaration_established_iff"
+  },
+  {
+    "law_id": "cn_05_011",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection",
+    "theorem": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection.entryDeclaration_fail_closed"
+  },
+  {
+    "law_id": "cn_05_011",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection",
+    "theorem": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection.unloadingRestriction_no_consent_forbidden"
+  },
+  {
+    "law_id": "cn_05_011",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection",
+    "theorem": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection.unloadingRestriction_outside_scope_undetermined"
+  },
+  {
+    "law_id": "cn_05_011",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection",
+    "theorem": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection.isolationPlace_necessary"
+  },
+  {
+    "law_id": "cn_05_011",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection",
+    "theorem": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection.isolationPlace_no_need_undetermined"
+  },
+  {
+    "law_id": "cn_05_011",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection",
+    "theorem": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection.quarantineClearance_admission_necessary"
+  },
+  {
+    "law_id": "cn_05_011",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection",
+    "theorem": "CnLaw.Semantics.Economic.AnimalPlantQuarantine.EntryInspection.quarantineClearance_release_independent"
+  }
+]
