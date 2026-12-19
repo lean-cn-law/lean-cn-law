@@ -1,0 +1,284 @@
+[
+  {
+    "law_id": "cn_05_029",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.qualificationConditions_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "12",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.qualificationConditions_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.certificationRequired_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.certificationRequired_no_cert_no_permission"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.qualificationScopeCompliance_identity"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "13",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.qualificationScopeCompliance_outside_undetermined"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.professionalCertRequired_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.professionalCertRequired_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.writtenContractRequired_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.fullPerformanceDuty_identity"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.breachLiability_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.breachLiability_no_breach_no_liability"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.tenderPrinciples_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.tenderPrinciples_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "16",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.applyTenderLawGap_always_undetermined"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.noBribeAcceptance_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.noBribeAcceptance_bribe_prohibited"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.noImproperMeans_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "17",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.noImproperMeans_means_prohibited"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.contractPriceAgreement_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.contractPriceAgreement_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.openTenderCostLaw_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.openTenderCostLaw_no_open_no_gate"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.timelyPaymentDuty_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "18",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.timelyPaymentDuty_no_contract_no_duty"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.tenderOrDirect_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.tenderOrDirect_established_dominates"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.tenderOrDirect_both_undetermined"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.directAwardDiscretion_identity"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.directAwardDiscretion_outside_undetermined"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.tenderAnnouncement_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.tenderAnnouncement_no_open_no_announcement"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.tenderDocumentContent_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.tenderDocumentContent_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.bidOpeningProcedure_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.bidOpeningProcedure_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.bidEvaluationSelection_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "20",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.bidEvaluationSelection_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.tenderOrganization_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "21",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.supervisionAcceptanceDuty_identity"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.awardToSuccessfulBidder_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.awardToSuccessfulBidder_no_tender_no_award"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.directAwardToQualified_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.directAwardToQualified_no_direct_no_qualified"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.awardModeChoice_established_iff"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.awardModeChoice_established_dominates"
+  },
+  {
+    "law_id": "cn_05_029",
+    "article": "22",
+    "module": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting",
+    "theorem": "CnLaw.Semantics.Economic.Construction.QualificationAndContracting.awardModeChoice_both_undetermined"
+  }
+]
