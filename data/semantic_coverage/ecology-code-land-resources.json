@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "765",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection.compensation_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "765",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection.compensation_boundary"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "766",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection.permanent_farmland_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "766",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection.permanent_farmland_boundary"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "767",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection.black_soil_ban_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "767",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection.black_soil_boundary"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "768",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection.conversion_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "768",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection.conversion_boundary"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "769",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection.temporary_structure_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "769",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection.restoration_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "769",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection.temporary_land_boundary"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "770",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection.redline_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "770",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection.reclamation_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "770",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.LandResourcesProtection.unused_land_boundary"
+  }
+]
