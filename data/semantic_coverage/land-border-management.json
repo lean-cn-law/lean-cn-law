@@ -31,6 +31,24 @@
   },
   {
     "law_id": "cn_02_050",
+    "article": "24",
+    "module": "CnLaw.Semantics.Constitutional.LandBorders.BorderManagement",
+    "theorem": "CnLaw.Semantics.LandBorders.BorderManagement.barred_zone_and_person"
+  },
+  {
+    "law_id": "cn_02_050",
+    "article": "25",
+    "module": "CnLaw.Semantics.Constitutional.LandBorders.BorderManagement",
+    "theorem": "CnLaw.Semantics.LandBorders.BorderManagement.barrier_line_conditions"
+  },
+  {
+    "law_id": "cn_02_050",
+    "article": "25",
+    "module": "CnLaw.Semantics.Constitutional.LandBorders.BorderManagement",
+    "theorem": "CnLaw.Semantics.LandBorders.BorderManagement.barrier_plan_approvals"
+  },
+  {
+    "law_id": "cn_02_050",
     "article": "25",
     "module": "CnLaw.Semantics.Constitutional.LandBorders.BorderManagement",
     "theorem": "CnLaw.Semantics.LandBorders.BorderManagement.barrier_checks"

@@ -120,6 +120,11 @@ theorem distinct_zones (r z : FactStatus) :
     barred.expected z .established = z := by
   exact ⟨rfl, FactStatus.and_established z⟩
 
+/-- 任意人员均须核对其是否无关。若只返回地点状态，禁区内有关人员会被误判为禁入。 -/
+theorem barred_zone_and_person (zone unrelated : FactStatus) :
+    barred.expected zone unrelated = zone.and unrelated := by
+  rfl
+
 /-! ## 国界线上的拦阻设施与建设规划 -/
 
 @[legal_model] def planAuthorities : LegalModel (List Approver) :=
@@ -149,6 +154,18 @@ theorem distinct_zones (r z : FactStatus) :
      externalFacts := ["防卫需要、建设前与陆地邻国协商、该规划各项批准。"] },
    fun need prior approved =>
      (need.and prior, FactStatus.all (planAuthorities.expected.map approved))⟩
+
+/-- 防卫需要和事先协商均成立时，即使仅国务院批准，第一项仍成立。
+若把双批准也列为第一项条件，两项就会从一肯定一否定变为均否定。 -/
+theorem barrier_line_conditions (need prior : FactStatus) (approved : Approver → FactStatus) :
+    (barrier.expected need prior approved).1 = need.and prior := by
+  rfl
+
+/-- 规划只查两方批准。若双批准后仍因未协商而否定第二项，就会违反此等式。 -/
+theorem barrier_plan_approvals (need prior : FactStatus) (approved : Approver → FactStatus) :
+    (barrier.expected need prior approved).2 =
+      (approved .council).and (approved .commission) := by
+  simp only [barrier, planAuthorities, List.map, FactStatus.all, FactStatus.and_established]
 
 theorem barrier_checks (n p : FactStatus) (a : Approver → FactStatus) :
     (barrier.expected n p a).1 = .established ∧ (barrier.expected n p a).2 = .established ↔
