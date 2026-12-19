@@ -432,6 +432,52 @@ example : liability.expected
       .undetermined, .negated, .negated, .negated⟩ =
     ⟨.established, .undetermined, .negated⟩ := by decide
 
+/-! ## 登记、要求回避与依法处理的三值条件 -/
+
+theorem interference_registration_eq (actor inquiry meddling intervention handler : FactStatus) :
+    (interference.expected actor inquiry meddling intervention handler).registration =
+      if actor = .established then inquiry.or (meddling.or intervention)
+      else .undetermined := rfl
+
+theorem contact_registration_eq (handler meeting association approved informed : FactStatus) :
+    (contact.expected handler meeting association approved informed).registration =
+      if handler = .established then (meeting.or association).and approved.not
+      else .undetermined := rfl
+
+theorem recusal_request_eq (handler : FactStatus) (f : Conflict) (entitled applied : FactStatus) :
+    (recuse.expected handler f entitled applied).requestRight =
+      if handler = .established ∧ entitled = .established then
+        f.kinOfSubject.or (f.kinOfInformant.or (f.kinOfAccuser.or
+          (f.formerWitness.or (f.personalInterest.or (f.kinInterest.or f.otherImpartialityRisk)))))
+      else .undetermined := by
+  cases handler <;> cases entitled <;> rfl
+
+theorem recusal_request_unverified (handler : FactStatus) (f : Conflict) (applied : FactStatus) :
+    (recuse.expected handler f .undetermined applied).requestRight = .undetermined := by
+  simp [recusal_request_eq]
+
+-- 仅近亲属有利害关系且未主动申请。若请求权只查曾任证人，中项会误为否定。
+example : recuse.expected .established
+    ⟨.negated, .negated, .negated, .negated, .negated, .established, .negated⟩
+    .established .negated = ⟨.established, .established, .established⟩ := by decide
+
+theorem listed_treatment_eq (i : Incident) :
+    (liability.expected i).treatment =
+      let f := i.conduct
+      let hit := f.corruption.or (f.supervisoryFailure.or (f.improperCaseHandling.or
+        (f.abuseOfInfluence.or (f.informationBreach.or (f.evidenceTampering.or
+          (f.coercionOrAbuse.or (f.unlawfulMeasuresOrProperty.or (f.accidentInViolation.or
+            (f.concealedAfterAccident.or (f.falseReportAfterAccident.or
+              (f.mishandledAfterAccident.or f.otherDutyOffense)))))))))))
+      if i.officer ≠ .established ∨ (hit = .established ∧ i.otherMisconduct = .established)
+      then .undetermined else hit := by
+  change (liability.expected i).treatment =
+    if i.officer ≠ .established ∨
+      (listed.expected i.conduct = .established ∧ i.otherMisconduct = .established)
+    then .undetermined else listed.expected i.conduct
+  simp only [liability]
+  split <;> rfl
+
 -- 按法条顺序核对各模型的主法源。
 example :
     [grades.reading, matters.reading, basis.reading, review.reading, reward.reading,

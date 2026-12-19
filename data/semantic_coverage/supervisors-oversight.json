@@ -49,6 +49,18 @@
   },
   {
     "law_id": "cn_02_049",
+    "article": "46",
+    "module": "CnLaw.Semantics.Constitutional.Supervisors.Oversight",
+    "theorem": "CnLaw.Semantics.Supervisors.Oversight.interference_registration_eq"
+  },
+  {
+    "law_id": "cn_02_049",
+    "article": "46",
+    "module": "CnLaw.Semantics.Constitutional.Supervisors.Oversight",
+    "theorem": "CnLaw.Semantics.Supervisors.Oversight.contact_registration_eq"
+  },
+  {
+    "law_id": "cn_02_049",
     "article": "47",
     "module": "CnLaw.Semantics.Constitutional.Supervisors.Oversight",
     "theorem": "CnLaw.Semantics.Supervisors.Oversight.self_recusal"
@@ -64,6 +76,18 @@
     "article": "47",
     "module": "CnLaw.Semantics.Constitutional.Supervisors.Oversight",
     "theorem": "CnLaw.Semantics.Supervisors.Oversight.witness_request"
+  },
+  {
+    "law_id": "cn_02_049",
+    "article": "47",
+    "module": "CnLaw.Semantics.Constitutional.Supervisors.Oversight",
+    "theorem": "CnLaw.Semantics.Supervisors.Oversight.recusal_request_eq"
+  },
+  {
+    "law_id": "cn_02_049",
+    "article": "47",
+    "module": "CnLaw.Semantics.Constitutional.Supervisors.Oversight",
+    "theorem": "CnLaw.Semantics.Supervisors.Oversight.recusal_request_unverified"
   },
   {
     "law_id": "cn_02_049",
@@ -94,6 +118,12 @@
     "article": "52",
     "module": "CnLaw.Semantics.Constitutional.Supervisors.Oversight",
     "theorem": "CnLaw.Semantics.Supervisors.Oversight.after_accident"
+  },
+  {
+    "law_id": "cn_02_049",
+    "article": "52",
+    "module": "CnLaw.Semantics.Constitutional.Supervisors.Oversight",
+    "theorem": "CnLaw.Semantics.Supervisors.Oversight.listed_treatment_eq"
   },
   {
     "law_id": "cn_02_049",
