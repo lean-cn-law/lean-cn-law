@@ -1,0 +1,80 @@
+[
+  {
+    "law_id": "cn_03_013",
+    "article": "97",
+    "module": "CnLaw.Semantics.CivilCommercial.TradingVenues.ExchangeTrading",
+    "theorem": "CnLaw.Semantics.TradingVenues.ExchangeTrading.exchange_tier_approval"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "98",
+    "module": "CnLaw.Semantics.CivilCommercial.TradingVenues.ExchangeTrading",
+    "theorem": "CnLaw.Semantics.TradingVenues.ExchangeTrading.exchange_regionalScope_criteria"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "106",
+    "module": "CnLaw.Semantics.CivilCommercial.TradingVenues.ExchangeTrading",
+    "theorem": "CnLaw.Semantics.TradingVenues.ExchangeTrading.exchange_mandate_criteria"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "107",
+    "module": "CnLaw.Semantics.CivilCommercial.TradingVenues.ExchangeTrading",
+    "theorem": "CnLaw.Semantics.TradingVenues.ExchangeTrading.exchange_identityOmission_criteria"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "107",
+    "module": "CnLaw.Semantics.CivilCommercial.TradingVenues.ExchangeTrading",
+    "theorem": "CnLaw.Semantics.TradingVenues.ExchangeTrading.exchange_accountDiversion_criteria"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "107",
+    "module": "CnLaw.Semantics.CivilCommercial.TradingVenues.ExchangeTrading",
+    "theorem": "CnLaw.Semantics.TradingVenues.ExchangeTrading.exchange_tradingAccountBreach_criteria"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "107",
+    "module": "CnLaw.Semantics.CivilCommercial.TradingVenues.ExchangeTrading",
+    "theorem": "CnLaw.Semantics.TradingVenues.ExchangeTrading.exchange_mandate_independence"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "108",
+    "module": "CnLaw.Semantics.CivilCommercial.TradingVenues.ExchangeTrading",
+    "theorem": "CnLaw.Semantics.TradingVenues.ExchangeTrading.exchange_orderSubmission_criteria"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "108",
+    "module": "CnLaw.Semantics.CivilCommercial.TradingVenues.ExchangeTrading",
+    "theorem": "CnLaw.Semantics.TradingVenues.ExchangeTrading.exchange_settlementPerformance_criteria"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "108",
+    "module": "CnLaw.Semantics.CivilCommercial.TradingVenues.ExchangeTrading",
+    "theorem": "CnLaw.Semantics.TradingVenues.ExchangeTrading.exchange_instruction_stages"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "109",
+    "module": "CnLaw.Semantics.CivilCommercial.TradingVenues.ExchangeTrading",
+    "theorem": "CnLaw.Semantics.TradingVenues.ExchangeTrading.exchange_marketDisclosure_criteria"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "109",
+    "module": "CnLaw.Semantics.CivilCommercial.TradingVenues.ExchangeTrading",
+    "theorem": "CnLaw.Semantics.TradingVenues.ExchangeTrading.exchange_quoteBar_criteria"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "109",
+    "module": "CnLaw.Semantics.CivilCommercial.TradingVenues.ExchangeTrading",
+    "theorem": "CnLaw.Semantics.TradingVenues.ExchangeTrading.exchange_redistribution_permission"
+  }
+]
