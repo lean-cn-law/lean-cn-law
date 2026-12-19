@@ -242,6 +242,48 @@ theorem crypto_privacy_discipline (secret leak : FactStatus) :
     disclosureDiscipline.expected .established d = .established := by
   cases secret <;> cases leak <;> decide
 
+/-- 审查义务未获确认时，使用事实与任一审查瑕疵都不能使停用判断转为确定。 -/
+theorem crypto_stop_pending (o p r u a f : FactStatus)
+    (h : procurement.expected o p r ≠ .established) :
+    stopUse.expected o p r u a f = .undetermined := by
+  simp only [stopUse, withinScope, ite_eq_right h, ite_self]
+
+theorem crypto_stop_in_scope (o p r u a f : FactStatus)
+    (h : procurement.expected o p r = .established)
+    (consistent : ¬ (a = .established ∧ f = .established)) :
+    stopUse.expected o p r u a f = u.and (a.or f) := by
+  simp only [stopUse, ite_eq_right consistent, withinScope, ite_eq_left h]
+
+theorem crypto_import_pending (c n i e t : FactStatus) (x y : Transaction)
+    (h : (trade.expected c n i e t).1 ≠ .established) :
+    (tradeReferral.expected c n i e t x y).1 = .undetermined := by
+  simp only [tradeReferral, withinScope, ite_eq_right h]
+
+theorem crypto_import_in_scope (c n i e t : FactStatus) (x y : Transaction)
+    (h : (trade.expected c n i e t).1 = .established) :
+    (tradeReferral.expected c n i e t x y).1 = x.occurred.and x.noncompliance := by
+  simp only [tradeReferral, withinScope, ite_eq_left h]
+
+theorem crypto_export_pending (c n i e t : FactStatus) (x y : Transaction)
+    (h : (trade.expected c n i e t).2 ≠ .established) :
+    (tradeReferral.expected c n i e t x y).2 = .undetermined := by
+  simp only [tradeReferral, withinScope, ite_eq_right h]
+
+theorem crypto_export_in_scope (c n i e t : FactStatus) (x y : Transaction)
+    (h : (trade.expected c n i e t).2 = .established) :
+    (tradeReferral.expected c n i e t x y).2 = y.occurred.and y.noncompliance := by
+  simp only [tradeReferral, withinScope, ite_eq_left h]
+
+-- 风险待核，已经使用未经审查的服务。若改判否定，违反 crypto_stop_pending。
+example :
+    stopUse.expected .established .established .undetermined .established .established .negated =
+      .undetermined := by decide
+
+-- 仅国际义务使出口落入范围。已出口但违规待核，出口改判否定会违反 crypto_export_in_scope。
+example (x : Transaction) :
+    tradeReferral.expected .negated .negated .negated .negated .established
+      x ⟨.established, .undetermined⟩ = (.undetermined, .undetermined) := by rfl
+
 -- 同一采购，未经审查即使用与审查未通过仍使用分别触发。未查明风险则待核。
 example :
     stopUse.expected .established .established .established .established .established .negated =

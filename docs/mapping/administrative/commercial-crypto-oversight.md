@@ -11,8 +11,8 @@
 | 27.2 | 关键信息基础设施运营者采购涉及商用密码的网络产品或服务，可能影响国家安全即须通过国家安全审查。 | `crypto_review_duty` |
 | 31.2 | 监管部门及其工作人员不得要求从业单位或检测、认证机构向其披露密码相关专有信息。即使未强制转让技术，索取源代码仍可触犯该禁令。 | `crypto_demand_iff`、`crypto_demand_without_transfer` |
 | 31.2 | 对履职知悉的商业秘密或个人隐私，分别检查泄露、非法向他人提供。 | `crypto_secrecy_iff` |
-| 37.2 | 在须审查的采购中，实际使用未经审查或审查未通过的对象才触发责令停止使用。仅采购尚未使用不触发。同一时点同一次审查的两种瑕疵同时报真则待核。 | `crypto_stop_iff`、`crypto_review_conflict`、`crypto_before_use` |
-| 38 | 复用第28条的范围和大众消费类例外。分别查实际进口与进口违规、实际出口与出口违规。进口事实不能与出口违规拼接。例外成立时两项制度均不适用，处罚判断均留待核实。 | `crypto_trade_referral_iff`、`crypto_consumer_referral`、`crypto_cross_direction` |
+| 37.2 | 在须审查的采购中，实际使用未经审查或审查未通过的对象才触发责令停止使用。仅采购尚未使用不触发。同一时点同一次审查的两种瑕疵同时报真则待核。审查义务未确认时，停用条件待核。义务已确认且两种瑕疵不冲突时，按实际使用与任一瑕疵的三值合取判断。 | `crypto_stop_iff`、`crypto_review_conflict`、`crypto_before_use`、`crypto_stop_pending`、`crypto_stop_in_scope` |
+| 38 | 复用第28条的范围和大众消费类例外。分别查实际进口与进口违规、实际出口与出口违规。进口事实不能与出口违规拼接。例外成立时两项制度均不适用，处罚判断均留待核实。各方向范围未确认时该项待核，范围已确认时取该方向行为与违规的三值合取。 | `crypto_trade_referral_iff`、`crypto_consumer_referral`、`crypto_cross_direction`、`crypto_import_pending`、`crypto_import_in_scope`、`crypto_export_pending`、`crypto_export_in_scope` |
 | 40 | 处分须核实所列部门或单位的工作人员在密码工作中的行为。非法提供履职知悉的个人隐私已足以满足信息和行为要件，部门违反禁令不能确定个人责任。 | `crypto_staff_scope`、`crypto_privacy_discipline` |
 
 ### 证据和适用范围

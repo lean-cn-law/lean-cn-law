@@ -61,6 +61,18 @@
   },
   {
     "law_id": "cn_04_070",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.Cryptography.CommercialOversight",
+    "theorem": "CnLaw.Semantics.Cryptography.CommercialOversight.crypto_stop_pending"
+  },
+  {
+    "law_id": "cn_04_070",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.Cryptography.CommercialOversight",
+    "theorem": "CnLaw.Semantics.Cryptography.CommercialOversight.crypto_stop_in_scope"
+  },
+  {
+    "law_id": "cn_04_070",
     "article": "38",
     "module": "CnLaw.Semantics.Administrative.Cryptography.CommercialOversight",
     "theorem": "CnLaw.Semantics.Cryptography.CommercialOversight.crypto_trade_referral_iff"
@@ -76,6 +88,30 @@
     "article": "38",
     "module": "CnLaw.Semantics.Administrative.Cryptography.CommercialOversight",
     "theorem": "CnLaw.Semantics.Cryptography.CommercialOversight.crypto_cross_direction"
+  },
+  {
+    "law_id": "cn_04_070",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.Cryptography.CommercialOversight",
+    "theorem": "CnLaw.Semantics.Cryptography.CommercialOversight.crypto_import_pending"
+  },
+  {
+    "law_id": "cn_04_070",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.Cryptography.CommercialOversight",
+    "theorem": "CnLaw.Semantics.Cryptography.CommercialOversight.crypto_import_in_scope"
+  },
+  {
+    "law_id": "cn_04_070",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.Cryptography.CommercialOversight",
+    "theorem": "CnLaw.Semantics.Cryptography.CommercialOversight.crypto_export_pending"
+  },
+  {
+    "law_id": "cn_04_070",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.Cryptography.CommercialOversight",
+    "theorem": "CnLaw.Semantics.Cryptography.CommercialOversight.crypto_export_in_scope"
   },
   {
     "law_id": "cn_04_070",
