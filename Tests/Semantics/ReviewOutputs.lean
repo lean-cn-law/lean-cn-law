@@ -1,15 +1,20 @@
 import CnLaw.Kernel.InterpretiveAuthority
 import CnLaw.Semantics.Administrative.AdministrativePenalty.LateSurcharge
+import CnLaw.Semantics.Administrative.DrugControl.Definitions
 import CnLaw.Semantics.Administrative.EntryExit.DetentionAndRepatriation
+import CnLaw.Semantics.Administrative.FirearmsControl.EntryExit
 import CnLaw.Semantics.Administrative.Highway.HighwayFine
 import CnLaw.Semantics.Administrative.NuclearSafety.NuclearSafetyPenalties
 import CnLaw.Semantics.Administrative.PublicServices.Identity
+import CnLaw.Semantics.Administrative.RetiredCadres.ProvisionalRules
 import CnLaw.Semantics.Administrative.RoadTraffic.Borrowing
+import CnLaw.Semantics.Administrative.SoldierRank.System
 import CnLaw.Semantics.CivilCommercial.Bankruptcy.Basic
 import CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriods
 import CnLaw.Semantics.CivilCommercial.Bills.RecourseSettlement
 import CnLaw.Semantics.CivilCommercial.CollectiveEconomy.MemberAssembly
 import CnLaw.Semantics.CivilCommercial.Company.EmployeeRepresentativeDirector
+import CnLaw.Semantics.CivilCommercial.Company.LegalLiabilityPenalties
 import CnLaw.Semantics.CivilCommercial.Company.ReductionRepurchase
 import CnLaw.Semantics.CivilCommercial.Contracts.AcceptanceLateChangeRules
 import CnLaw.Semantics.CivilCommercial.Contracts.ConstructionAuditAppraisal
@@ -32,19 +37,31 @@ import CnLaw.Semantics.CivilCommercial.Contracts.WarehouseDamageNotice
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehousePickup
 import CnLaw.Semantics.CivilCommercial.Contracts.WorkRetention
 import CnLaw.Semantics.CivilCommercial.Cooperative.MemberVoting
+import CnLaw.Semantics.CivilCommercial.Family.CustodySupportModification
 import CnLaw.Semantics.CivilCommercial.Family.DivorceEconomicCompensation
 import CnLaw.Semantics.CivilCommercial.Family.MarriageInterpCore
+import CnLaw.Semantics.CivilCommercial.Family.ParentalHomePurchase
 import CnLaw.Semantics.CivilCommercial.Family.VisitationRightEnforcement
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.IpPunitiveDamages
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentReward
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PressSubmissions
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillRecourse
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.ChequeCompletion
+import CnLaw.Semantics.CivilCommercial.Property.MovableSecurityPriority
 import CnLaw.Semantics.CivilCommercial.Succession.BequestSupportAgreement
 import CnLaw.Semantics.CivilCommercial.Succession.Transmission
+import CnLaw.Semantics.CivilCommercial.Tort.EnvironmentalThreeImmunities
+import CnLaw.Semantics.CivilCommercial.Tort.HighAltitudeThrowingLayers
+import CnLaw.Semantics.CivilCommercial.Tort.MedicalDamageCompensation
 import CnLaw.Semantics.CivilCommercial.Tort.MedicalThreeImmunities
 import CnLaw.Semantics.CivilCommercial.Tort.MoralDamages
+import CnLaw.Semantics.CivilCommercial.Tort.SchoolLiabilityDualTrack
 import CnLaw.Semantics.CivilCommercial.Tort.TrafficPropertyCompulsory
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CommitteeLists
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
+import CnLaw.Semantics.Constitutional.LegislationLaw.NpcProcedure
+import CnLaw.Semantics.Constitutional.PublicOffice.SanctionRestoration
 import CnLaw.Semantics.Criminal.AntiTelecomFraud.AntiTelecomFraud
 import CnLaw.Semantics.Ecology.Desertification.Remedies
 import CnLaw.Semantics.Economic.GovernmentProcurement.Contest.Records
@@ -52,18 +69,28 @@ import CnLaw.Semantics.Economic.MarketRegulation.AntimonopolyFines
 import CnLaw.Semantics.Economic.MarketRegulation.AuctionCommission
 import CnLaw.Semantics.Economic.MarketRegulation.ExportControlFineJump
 import CnLaw.Semantics.Economic.MarketRegulation.TenderAmounts
+import CnLaw.Semantics.Economic.Price.PricingAuthority
 import CnLaw.Semantics.Economic.SmePayments.SmeInterest
 import CnLaw.Semantics.Economic.Taxation.AnnualSettlementThreshold
+import CnLaw.Semantics.Economic.Taxation.IndividualIncomeTaxExempt
 import CnLaw.Semantics.Economic.Taxation.RdSuperDeduction
 import CnLaw.Semantics.Economic.Taxation.UrbanLandUseTaxBrackets
+import CnLaw.Semantics.Economic.Taxation.VatCrossBorderWithholding
+import CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxBase
+import CnLaw.Semantics.Procedural.AdministrativeLitigation.ReconsiderationDefendants
 import CnLaw.Semantics.Procedural.CivilProcedure.CourtFees
+import CnLaw.Semantics.Procedural.CivilProcedure.EvidenceExchangeDeadline
+import CnLaw.Semantics.Procedural.CivilProcedure.MediationConfirmationProcedure
+import CnLaw.Semantics.Procedural.CivilProcedure.RetrialApplicationWindow
 import CnLaw.Semantics.Procedural.CriminalProcedure.ReviewReview
 import CnLaw.Semantics.Procedural.Extradition.ExtraditionReview
 import CnLaw.Semantics.Procedural.Extradition.HandoverAndAuthorization
 import CnLaw.Semantics.Procedural.StatutoryPeriods.Proceedings
 import CnLaw.Semantics.Social.LaborContract.AnnualLeaveExclusion
 import CnLaw.Semantics.Social.LaborContract.Basic
+import CnLaw.Semantics.Social.LegalAid.AidReview
 import CnLaw.Semantics.Social.LocalComparison.SixProvinceFamilyLeave
+import CnLaw.Semantics.Social.Science.BenefitRecovery
 
 /-! #3020 公开结果的全称约束与错接反例。检验既定模型，不扩展法条适用范围。 -/
 
@@ -1054,3 +1081,403 @@ example (now last : Nat) (force other compulsion : Bool) :
   · simp [guarantees, protection, expired, h, Nat.le_of_not_gt h]
 
 end CnLaw.Semantics.StatutoryPeriods.JudicialAssistance
+
+namespace CnLaw.Semantics.ParentalHomePurchase
+
+-- 婚后明确约定归另一方时，按出资方核对甲、乙各自的份额。
+example (side : ContributorSide) (both exclusive : Bool) (amount : Option Nat) :
+    allocatedSharesFen ⟨side, true, both, .clearPersonalToOther, exclusive, amount⟩ =
+      amount.map (fun n => match side with
+        | .spouseAParents => (0, n)
+        | .spouseBParents => (n, 0)) := by
+  cases side <;> cases amount <;> rfl
+
+end CnLaw.Semantics.ParentalHomePurchase
+
+namespace CnLaw.Semantics.SchoolLiabilityDualTrack
+
+example (c : SchoolInjuryCase) :
+    thirdPartyDirectLiable c = true ↔ c.duringStudyOrLiving = true ∧ c.harmSource = .thirdParty := by
+  obtain ⟨cap, during, src, duty⟩ := c
+  cases cap <;> cases during <;> cases src <;> cases duty <;> decide
+
+end CnLaw.Semantics.SchoolLiabilityDualTrack
+
+namespace CnLaw.Semantics.HighAltitudeThrowingLayers
+
+-- 起初即查明侵权人时，总损失已知则两项均为零，总损失未明则保留未知。
+example (c : HighAltitudeCase) (h : c.tortfeasorIdentified = true) :
+    uncoveredLossFen c = c.totalLossFen.map (fun _ => 0) ∧
+    recourseAmountFen c = c.totalLossFen.map (fun _ => 0) := by
+  cases ht : c.totalLossFen <;>
+    simp [uncoveredLossFen, recourseAmountFen, canUsersRecourse, h, ht]
+
+end CnLaw.Semantics.HighAltitudeThrowingLayers
+
+namespace CnLaw.Semantics.IndividualIncomeTaxExempt
+
+-- 减征后提取实纳额，全额征税保留原税额。只有待核定分支没有数值。
+example (p red : Nat) :
+    outcomePayableFen (.reducedTax red p) = some p ∧
+    outcomePayableFen (.standardTax p) = some p ∧
+    outcomePayableFen (.fullyExempt p) = some 0 ∧
+    outcomePayableFen .pendingApproval = none :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
+end CnLaw.Semantics.IndividualIncomeTaxExempt
+
+namespace CnLaw.Semantics.CustodySupportModification
+
+-- 已有负担能力且请求增额，尚无支持事由时，区分相关基数待核与已查明。
+example (orig req : Nat) (inc : orig < req) (cost need : Option Nat) (change : Bool)
+    (h₁ : ground1Met orig cost = false) (h₂ : ground2Met orig change need = false) :
+    evalSupportModification ⟨some true, some orig, some req, cost, change, need, false⟩ =
+      if cost.isNone = true ∨ (change = true ∧ need.isNone = true) then .insufficientData
+      else .noStatutoryGround := by
+  simp [evalSupportModification, Nat.not_le.mpr inc, h₁, h₂, missingRelevantBaseline]
+
+end CnLaw.Semantics.CustodySupportModification
+
+namespace CnLaw.Semantics.ReconsiderationDefendants
+
+-- 仅有不予受理时另核，与复议维持的共同被告情形分开。
+example : defendants (route [.nonAcceptance]) = .verify ∧
+    defendants (route [.sameResult .unchanged]) = .joint := by decide
+
+example (r : Route) (i : Issue) (b : Body) :
+    canPresentAlone r i b = true ↔
+      r = .upheld ∧ (i = .originalAct ∨ b = .reviewing) := by
+  cases r <;> cases i <;> cases b <;> decide
+
+end CnLaw.Semantics.ReconsiderationDefendants
+
+namespace CnLaw.Semantics.MedicalDamageCompensation
+
+-- 供方实际支付超过应负份额时，核对按总权重缩放的超付分子。
+example (j : JointCausationCase) :
+    supplierJointRecourseScaled j =
+      j.supplierPaidFen * (j.hospitalWeight + j.supplierWeight) -
+        j.totalDamageFen * j.supplierWeight := by
+  unfold supplierJointRecourseScaled totalWeight supplierShareScaled
+  dsimp only
+  split <;> omega
+
+end CnLaw.Semantics.MedicalDamageCompensation
+
+namespace CnLaw.Semantics.CivilRetrialWindow
+
+-- 仅核对模型对调解书起算当日及此前申请的分类，区别于日期缺失。
+example (c : RetrialApplicationInput) (start filed : Nat)
+    (hk : c.instrumentKind = .mediationStatement)
+    (hd : c.mediationViolatedVoluntariness = true ∨ c.mediationContentViolatedLaw = true)
+    (hs : retrialStartDay c = some start) (hf : c.applicationDay = some filed)
+    (ht : filed ≤ start) :
+    evalRetrialApplication c = some .excludedStartOrPrior := by
+  rcases hd with h | h <;> simp [evalRetrialApplication, hk, h, hs, hf, ht]
+
+end CnLaw.Semantics.CivilRetrialWindow
+
+namespace CnLaw.Semantics.MediationConfirmationProcedure
+
+example (joint : Bool) (eff filed : Nat) (src : MediationOrigin) (court : CompetentCourt) :
+    evalApplicationAdmissibility ⟨false, joint, some eff, some filed, src, court⟩ =
+      some .rejectedUnlawfulOrg := rfl
+
+end CnLaw.Semantics.MediationConfirmationProcedure
+
+namespace CnLaw.Semantics.AidReview
+
+-- 申请材料尚未通知补正、已通知待回复、材料齐备待评估是三个不同阶段。
+example : nextAction .missingBeforeNotice = .requestAllOrExplanation ∧
+    nextAction .awaitingResponse = .awaitResponse ∧ nextAction (.ready none) = .assess := by decide
+
+example : reconsiderObjection (some true) = .orderCorrection ∧
+    reconsiderObjection (some false) = .upholdWithReasons ∧
+    reconsiderObjection none = .pending := by decide
+
+end CnLaw.Semantics.AidReview
+
+namespace CnLaw.Semantics.VatCrossBorderWithholding
+
+-- 购买方有正整数分扣缴结果时，直接核对四项范围事实、代理例外和金额。
+example (f : Facts) (sales : Option Nat) (rate : Option VatRateEdges.Rate) (t : Nat) :
+    purchaserTax? f sales rate = some t ↔
+      f.underCurrentRules = some true ∧ f.overseasSupplier = some true ∧
+      f.domesticTaxableTransaction = some true ∧ f.ordinaryScope = some true ∧
+      f.compliantDomesticAgentForFilingAndPayment = some false ∧ 0 < t ∧
+      ∃ n r, sales = some n ∧ rate = some r ∧ n * r.pct = t * 100 := by
+  rw [tax_iff, purchaser_iff]
+  simp only [InScope, and_assoc]
+
+end CnLaw.Semantics.VatCrossBorderWithholding
+
+namespace CnLaw.Semantics.ScienceBenefitRecovery
+
+-- 仅核对字面可指认的退还对象，不采纳扩张解释。
+example (f : Fraud55) :
+    locatableReturnObject f = true ↔ f.goods = true ∨ 0 < f.cashFen := by
+  simp [locatableReturnObject]
+
+end CnLaw.Semantics.ScienceBenefitRecovery
+
+namespace CnLaw.Semantics.PricingAuthority
+
+open CnLaw.Organization
+
+-- 中央和省级定价权限分别核对，均涵盖相应层级的其他有关部门。
+example (w i : FactStatus) (approved : Bool) :
+    centralPricing.expected .stateCouncilOtherDept w i approved =
+      w.and (if approved then .established else i.not) := rfl
+
+example (w i : FactStatus) (approved authorized : Bool) :
+    provincialPricing.expected ⟨.provincialPriceDept, w, i, approved, authorized⟩ = w ∧
+    provincialPricing.expected ⟨.provincialOtherDept, w, i, approved, authorized⟩ = w :=
+  ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.PricingAuthority
+
+namespace CnLaw.Semantics.Constitutional.LegislationLaw.NpcProcedure
+
+open CnLaw.Organization
+
+-- 联名人数达标且主席团决定列入时，只有先交专委会的路径依赖其意见状态。
+example (n : Nat) (hn : 30 ≤ n) (prior : Bool) (opinion invited : FactStatus) :
+    art18DeputyBillEligibility.expected ⟨false, n, .established, prior, opinion, invited⟩ =
+      (.established, if prior then opinion else .established) := by
+  simp [art18DeputyBillEligibility, hn, FactStatus.ofBool, FactStatus.established_and,
+    FactStatus.and_established]
+
+end CnLaw.Semantics.Constitutional.LegislationLaw.NpcProcedure
+
+namespace CnLaw.Semantics.EnvironmentalThreeImmunities
+
+-- 两项计数相加恒为三，仍须区分哪一项统计已举证的抗辩。
+example (exempt mitigate unrelated : Bool) :
+    let p : DefenseProofProfile := ⟨exempt, mitigate, unrelated⟩
+    let proved := ([exempt, mitigate, unrelated].filter id).length
+    (provedDefenseCount p, unprovedDefenseCount p) = (proved, 3 - proved) := by
+  cases exempt <;> cases mitigate <;> cases unrelated <;> decide
+
+end CnLaw.Semantics.EnvironmentalThreeImmunities
+
+namespace CnLaw.Semantics.EvidenceExchangeDeadline
+
+-- 仅核对逾期说明的分支入口，不断言一定处以罚款。
+example (s : OverdueExplanationStatus) :
+    triggersSanctionBranch s = true ↔ s = .refusedToExplain ∨ s = .reasonNotEstablished := by
+  cases s <;> decide
+
+end CnLaw.Semantics.EvidenceExchangeDeadline
+
+namespace CnLaw.Semantics.CompanyLegalLiability
+
+-- 已取得登记且适用实缴登记制。虚报额以分计，拟处罚款以百分之一分计。
+example (base fine : Nat) (h : 0 < base) :
+    evalArt250CompanyFineHolds true (.overstatedCapital true base) fine =
+      some (5 * base ≤ fine ∧ fine ≤ 15 * base) := by
+  simp [evalArt250CompanyFineHolds, proportionalFineOnFenHolds, Nat.ne_of_gt h]
+
+end CnLaw.Semantics.CompanyLegalLiability
+
+namespace CnLaw.Semantics.Constitution.LocalOrgans.Personnel
+
+-- 只核对职务对应的机关类别，本级关系仍须另核。
+example (office : JudicialOffice) :
+    officeInstitutionRole office = match office with
+      | .supervisionDirector => .localSupervisionCommission
+      | .courtPresident => .localCourt
+      | .procuratorGeneral => .localProcuratorate := by
+  cases office <;> rfl
+
+end CnLaw.Semantics.Constitution.LocalOrgans.Personnel
+
+namespace CnLaw.Semantics.MovableSecurityPriority
+
+-- 只检验两条字面顺位关系，保留竞存时的解释分歧。
+example (env : EpistemicEnv) (a b : SecurityClaim)
+    (kind : isRegistrableKind a.kind = true) (unregistered : a.regTime = none)
+    (earlier : a.contractTime < b.contractTime) :
+    LiteralArt403Priority env a b ↔ env b.id a.id = true := by
+  simp [LiteralArt403Priority, kind, unregistered, earlier]
+
+example (a b : SecurityClaim) (ta tb : Timestamp)
+    (ka : isRegistrableKind a.kind = true) (kb : isRegistrableKind b.kind = true)
+    (ra : a.regTime = some ta) (rb : b.regTime = some tb) :
+    Art414StrictPriority a b ↔ ta < tb := by
+  simp [Art414StrictPriority, ka, kb, ra, rb]
+
+end CnLaw.Semantics.MovableSecurityPriority
+
+namespace CnLaw.Semantics.Administrative.SoldierRank
+
+-- 同时核对军士等次、等次序号和衔级序号。
+example (r : SergeantRank) :
+    sergeantOrderingModel.expected r = match r with
+      | .masterSergeant1 => (.senior, 2, 6)
+      | .masterSergeant2 => (.senior, 2, 5)
+      | .masterSergeant3 => (.senior, 2, 4)
+      | .staffSergeant1 => (.intermediate, 1, 3)
+      | .staffSergeant2 => (.intermediate, 1, 2)
+      | .sergeant => (.junior, 0, 1)
+      | .corporal => (.junior, 0, 0) := by
+  cases r <;> rfl
+
+-- 两个开放解释在军士内部都须按严格高低比较，不裁断跨类关系。
+example (a b : SergeantRank) :
+    (literalHigherCandidate.holds (.sergeant a, .sergeant b) ↔ sergeantOrder b < sergeantOrder a) ∧
+    (unifiedHigherCandidate.holds (.sergeant a, .sergeant b) ↔ sergeantOrder b < sergeantOrder a) := by
+  simp only [literalHigherCandidate, unifiedHigherCandidate]
+  cases a <;> cases b <;> decide
+
+end CnLaw.Semantics.Administrative.SoldierRank
+
+namespace CnLaw.Semantics.FirearmsControl
+
+-- 仅核对待核的日常携带限缩解释，各项事实须同时成立。
+example (c : Art34Case) :
+    art34DailyCarryCandidate.holds c ↔
+      c.missionPersonnel = .established ∧ c.intendsExport = .established ∧
+      c.mfaExportNotified = .established ∧ c.removalNeededForExport = .established ∧
+      c.removedFromMission = .established :=
+  Iff.rfl
+
+end CnLaw.Semantics.FirearmsControl
+
+namespace CnLaw.Semantics.PublicOfficeRestoration
+
+-- 待核的两种补发口径分别检验，不据此选定个案补发规则。
+example (f : RemedyFacts) :
+    ((backPayCandidate true).holds f ↔ f.revoked = .established) ∧
+    ((backPayCandidate false).holds f ↔
+      f.revoked = .established ∧ f.under57or58 = .established) :=
+  ⟨Iff.rfl, Iff.rfl⟩
+
+end CnLaw.Semantics.PublicOfficeRestoration
+
+namespace CnLaw.Semantics.DrugControlDefinitions
+
+-- 在待核的限缩解释下，目的与行为同时合法才排除该物质。
+example (c : DrugScopeCase) :
+    lawfulExcludedCandidate.holds c ↔
+      (c.named.isSome = true ∨ c.otherControlled = true) ∧
+      ¬ (c.lawfulPurpose = true ∧ c.lawfulConduct = true) := by
+  cases hn : c.named <;> cases hp : c.lawfulPurpose <;> cases hc : c.lawfulConduct <;>
+    simp [lawfulExcludedCandidate, lawfulUseExcluded, substanceIsDrug, hn, hp, hc]
+
+end CnLaw.Semantics.DrugControlDefinitions
+
+namespace CnLaw.Semantics.ScienceBenefitRecovery
+
+-- 三个待核候选均覆盖现金或实物，税收减免和资格、用地利益的范围分别核对。
+example (c : RecoveryCase) :
+    let transferred := c.goods = true ∨ 0 < c.cashFen
+    (transferredOnlyCandidate.holds c ↔ transferred) ∧
+    (includeTaxCandidate.holds c ↔ transferred ∨ 0 < c.taxSavingFen) ∧
+    (includeAllNonMonetaryCandidate.holds c ↔
+      (transferred ∨ 0 < c.taxSavingFen) ∨ c.qualificationOrLand = true) := by
+  simp [transferredOnlyCandidate, includeTaxCandidate, includeAllNonMonetaryCandidate,
+    coveredByReturn, or_assoc]
+
+end CnLaw.Semantics.ScienceBenefitRecovery
+
+namespace CnLaw.Semantics.VehiclePurchaseTaxBase
+
+-- 仅核对第六、七条字面候选，不推定一般核定权是否可补足价格。
+example (c : AssessmentCase) :
+    literalArticlesOnlyCandidate.holds c ↔
+      c.missingArticle6Base = false ∨
+      (c.declaredPriceObviouslyLow = true ∧ c.noJustifiedReason = true) := by
+  simp [literalArticlesOnlyCandidate, statutoryResolution]
+
+end CnLaw.Semantics.VehiclePurchaseTaxBase
+
+section OrganizationReferences
+
+open CnLaw.Semantics.OrganizationAuthority
+
+namespace CnLaw.Semantics.Constitution.CommitteeLists
+
+-- 不得把职务对应的机关类别替换成具名机关，或反过来。
+example (office : OfficeClass) :
+    incompatibilityOrganizationRefs.referent office =
+      some (.organizationType (match office with
+        | .administration => stateAdministrativeType
+        | .supervision => supervisionType
+        | .adjudication => peopleCourtType
+        | .prosecution => peopleProcuratorateType)) := by
+  cases office <;> rfl
+
+example (target : OversightTarget) :
+    oversightOrganizationRefs.referent target =
+      some (.organization (match target with
+        | .stateCouncil => stateCouncilOrgId
+        | .militaryCommission => centralMilitaryCommissionOrgId
+        | .supervisionCommission => nationalSupervisionCommissionOrgId
+        | .supremeCourt => supremeCourtOrgId
+        | .supremeProcuratorate => supremeProcuratorateOrgId)) := by
+  cases target <;> rfl
+
+end CnLaw.Semantics.Constitution.CommitteeLists
+
+namespace CnLaw.Semantics.Constitution.LocalOrgans.Personnel
+
+-- 范围外分类仍无引用，已列明的四类地方机关须分别指向对应类型。
+example (role : InstitutionalRole) :
+    institutionRoleRefs.referent role = match role with
+      | .localCongress => some (.organizationType localCongressType)
+      | .localSupervisionCommission => some (.organizationType localSupervisionType)
+      | .localCourt => some (.organizationType localCourtType)
+      | .localProcuratorate => some (.organizationType localProcuratorateType)
+      | .other => none := by
+  cases role <;> rfl
+
+end CnLaw.Semantics.Constitution.LocalOrgans.Personnel
+
+namespace CnLaw.Semantics.Constitution.StandingCommitteeTerm
+
+-- 组成和代表名额指向常委会。选举、罢免关系取被选举或罢免一端。
+example :
+    committeeCompositionRefs.referent npcscOrgId = some (.organization npcscOrgId) ∧
+    minorityRepresentationRefs.referent (npcscOrgId, .appropriateness) =
+      some (.organization npcscOrgId) ∧
+    committeeElectionRelationRefs.referent (npcOrgId, .elect, npcscOrgId) =
+      some (.organization npcscOrgId) ∧
+    committeeElectionRelationRefs.referent (npcOrgId, .remove, npcscOrgId) =
+      some (.organization npcscOrgId) :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
+-- 任期相同和改选前继续行使职权分别引用原规则携带的机关。
+example (org : CnLaw.Organization.OrgId) :
+    committeeTermRulesRefs.referent (.sameLength org) = some (.organization org) ∧
+    committeeTermRulesRefs.referent (.untilReplacementElected org) = some (.organization org) :=
+  ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.Constitution.StandingCommitteeTerm
+
+namespace CnLaw.Semantics.Administrative.RetiredCadres.ProvisionalRules
+
+-- 特定届次会议保留原指称，不将它直接映射成常设机关。
+example :
+    resolutionOrganRefs.referent .stateCouncil = some (.organization stateCouncilOrgId) ∧
+    resolutionOrganRefs.referent .npcscFifthSixteenth = none :=
+  ⟨rfl, rfl⟩
+
+end CnLaw.Semantics.Administrative.RetiredCadres.ProvisionalRules
+
+namespace CnLaw.Semantics.Constitutional.LegislationLaw.NpcProcedure
+
+-- 只检验既有提案机关的身份引用，不从有无引用推断能否列入议程。
+example (sponsor : NpcOrganSponsor) :
+    npcOrganSponsorRefs.referent sponsor = match sponsor with
+      | .npcsc => some (.organization npcscOrgId)
+      | .stateCouncil => some (.organization stateCouncilOrgId)
+      | .centralMilitaryCommission => some (.organization centralMilitaryCommissionOrgId)
+      | .nationalSupervisionCommission => some (.organization nationalSupervisionCommissionOrgId)
+      | .supremeCourt => some (.organization supremeCourtOrgId)
+      | .supremeProcuratorate => some (.organization supremeProcuratorateOrgId)
+      | .presidium | .specialCommittee => none := by
+  cases sponsor <;> rfl
+
+end CnLaw.Semantics.Constitutional.LegislationLaw.NpcProcedure
+
+end OrganizationReferences
