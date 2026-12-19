@@ -14,8 +14,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 
-import theorem_map_build as mapping
 from mapping_quantities import align_quantities
+import theorem_map_build as mapping
 from legal_numeric_parse import CN_INT_N, CN_N, UNITS, comparison_patterns, parse_cn_number
 
 
@@ -25,10 +25,13 @@ class _Row:
     clause: str
     proofs: tuple[str, ...]
     text: str
+    symbols: tuple[str, ...] = ()
+    has_clauses: bool = False
 
 
 _ZH_CLAUSE = re.compile(rf"第({CN_INT_N})条(?:第({CN_INT_N})款)?(?:第\(?({CN_INT_N})\)?项)?")
 _EN_CLAUSE = re.compile(r"(?:article|art\.)\s*(\d+)(?:\s*\((\d+)\))?(?:\s*\((\d+)\))?", re.I)
+_SYMBOL_COLUMN = re.compile(r"建模符号|模型符号|Lean(?: 4)? (?:model )?symbols?\b", re.I)
 _PROOF_COLUMN = re.compile(r"定理|证明|声明|引理|theorem|proof|declaration|lemma", re.I)
 
 
@@ -73,7 +76,13 @@ def _rows(text: str) -> list[_Row]:
                 rows.append(_Row(i + 1, "", (), ""))
                 continue
             proofs, clauses, body = set(), [], []
+            symbols = []
             for header, cell in zip(headers, cells):
+                if _SYMBOL_COLUMN.search(header):
+                    # Only a whole, identifier-only cell can supply a fallback key.
+                    names = mapping.BT.findall(cell)
+                    if names and mapping.SEP.fullmatch(mapping.BT.sub("", cell)):
+                        symbols.append(tuple(sorted(names)))
                 if _PROOF_COLUMN.search(header):
                     if match := mapping.COLON.match(cell):
                         proofs.add(match[1])
@@ -89,7 +98,8 @@ def _rows(text: str) -> list[_Row]:
                 else:
                     body.append(value)
             clause = clauses[0] if len(clauses) == 1 else ""
-            rows.append(_Row(i + 1, clause, tuple(sorted(proofs)), " ".join(body)))
+            identity = symbols[0] if len(symbols) == 1 else ()
+            rows.append(_Row(i + 1, clause, tuple(sorted(proofs)), " ".join(body), identity, bool(clauses)))
     return rows
 
 
@@ -110,6 +120,16 @@ def _pairs(zh: list[_Row], en: list[_Row]):
         if a.proofs and b.proofs and a.proofs != b.proofs:
             continue
         matches[a, b] = key if isinstance(key, str) else ", ".join(key)
+    # Count duplicates over the whole table, even on rows with stronger keys.
+    def unique_symbols(rows):
+        counts = Counter(r.symbols for r in rows if r.symbols)
+        return {r.symbols: r for r in rows if r.symbols and counts[r.symbols] == 1
+                and not (r.has_clauses or r.proofs)}
+
+    other = unique_symbols(en)
+    for symbols, a in unique_symbols(zh).items():
+        if b := other.get(symbols):
+            matches[a, b] = "symbols " + ", ".join(symbols)
     zh_counts = Counter(a for a, _ in matches)
     en_counts = Counter(b for _, b in matches)
     for (a, b), key in matches.items():
@@ -322,7 +342,7 @@ _MEASURE = re.compile(
 )
 _BOUNDS = (
     (r"(?:\b(?:no|not(?: be)?) (?:less|fewer) than|\bat least|>=|≥)\s*#", ">="),
-    (r"(?:\b(?:no|not(?: be)?) (?:more|greater) than|\bnot exceed|\bat most|\bup to|\bwithin|<=|≤)\s*#", "<="),
+    (r"(?:\b(?:no|not(?: be)?) (?:more|greater) than|\bnot exceed(?:ing)?|\bat most|\bup to|\bwithin|<=|≤)\s*#", "<="),
     (r"(?:\b(?:more|greater) than|\b(?:exceeds?|exceeding)|\bbeyond|>)\s*#", ">"),
     (r"(?:\b(?:less|fewer) than|<)\s*#", "<"),
     (r"#\s+or more\b", ">="),
@@ -503,12 +523,15 @@ def _measure_role(kind: str, before: str, after: str, bound: str) -> str | None:
 
 def _numeric_text(text: str) -> str:
     text = re.sub(rf"(?:\d{{4}}|[〇零一二三四五六七八九]{{4}})年\s*{CN_INT_N}月(?:\s*{CN_INT_N}日)?", " ", text)
+    # Do not let an article/item identifier act as an adjacent quantity.
+    text = re.sub(r"第\s*([0-9]+)\s*(?=[条款项])", r"第\1", text)
     # Resolve a duration adjective before reading English cardinal words.
     # Preserve the hyphen in twenty-one and the dash in a numeric range.
     text = re.sub(r"(?<=[a-z0-9])[-‑](?=(?:(?:calendar|working|business)[ -])?"
                   r"(?:day|workday|hour|week|month|year|yuan)\b)", " ", text, flags=re.I)
     text = re.sub(r"\b(?:workdays?)\b", "working days", text, flags=re.I)
     text = re.sub(r"\b(calendar|working|business)-(day|month|year)\b", r"\1 \2", text, flags=re.I)
+    text = re.sub(r"(?<=[a-z0-9])[-‑]to[-‑](?=[a-z0-9])", " to ", text, flags=re.I)
     text = _CARDINAL.sub(lambda m: str(sum(_WORD_VALUE[w] for w in m[0].lower().replace("-", " ").split())), text)
     return text
 
@@ -563,7 +586,7 @@ def _measures(text: str) -> dict[str, str]:
         if not kind:
             continue
         if kind == "multiple" and unit.lower() == "times" and not re.match(
-            r"\s+(?:(?:the|its|their|that|such)\s+)?(?:annual|monthly|daily|interest|principal|base|value|"
+            r"\s+(?:(?:the|its|their|that|such)\s+)?(?:annual|monthly|daily|interest|principal|investment|base|value|"
             r"amount|cost|income|price|fee|salary|wage|turnover|revenue|profit|earnings|average|fine|loss|rent)\b",
             after, re.I,
         ):
@@ -680,7 +703,7 @@ def _comparable(zh: str, en: str):
             # A paired example list, copy count or other independently named
             # claim can coexist with a different property of the same unit.
             role = field.partition("@")[2]
-            if unit in owned and (not role or role in {"limit", "advance"} or unit in contextual):
+            if unit in owned and (not role or role in {"limit", "advance"} or (unit in contextual and role != "accepted")):
                 continue
         paired[field] = (x[field], y[field])
     return paired, pending

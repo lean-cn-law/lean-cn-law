@@ -159,6 +159,131 @@ class MappingSemanticsTests(unittest.TestCase):
         self.assertIn("appeal/urgent", " ".join(report["items"]))
 
 
+    def test_aligned_symbol_only_rows_require_a_unique_full_set(self):
+        def scan(zh, en):
+            for file, header, body in [(ZH, "Lean 4 建模符号", zh), (EN, "Lean 4 symbols", en)]:
+                self.write(file, f"| Rule | {header} | Proof |\n|---|---|---|\n" + body)
+            return scan_mapping_semantics(self.root, [ZH])
+
+        zh = "| 保存六年 | `retain`、`duration` | — |\n"
+        en = "| Retain for eight years | `duration`, `retain` | — |\n"
+        self.assertIn("[symbols duration, retain] review amount/year", scan(zh, en)["items"][0])
+        for a, b in [(zh + zh, en), (zh, en + en), (zh, en.replace(", `retain`", "")),
+                     (zh, en.replace("`retain`", "`retain` text")), (zh.replace("—", "`rule`"), en)]:
+            self.assertEqual(scan(a, b)["status"], "SKIP")
+
+    def test_measurement_phrases_keep_unit_and_bound_separate(self):
+        for zh, en, field in [
+            ("押金最多七百元", "Deposit of up to 800 yuan", "yuan"),
+            ("三项条件均须满足", "All four conditions are required", "count"),
+            ("至少四名执法人员到场", "At least five officers attend", "person"),
+            ("支付期限为五天", "Payment within six days", "calendarDay"),
+            ("整月数不超过十七", "Whole months at most 18", "calendarMonth"),
+            ("第三个工作日", "Working day four", "workingDay"),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                self.assertIn("review amount/" + field, self.pair(zh, en)["items"][0])
+        for zh, en in [("押金不超过一千元", "Deposit not exceeding 1,000 yuan"),
+                       ("两项条件", "Both conditions"),
+                       ("押金五百元", "Deposit from 100 to 500 yuan"),
+                       ("第三个工作日", "Within five working days"),
+                       ("第十二条第七项", "Article 12 item 8")]:
+            self.assertNotEqual(self.pair(zh, en)["status"], "WARN")
+
+    def test_duration_bands_are_typed_and_scoped(self):
+        for zh, en, field in [
+            ("保存期三至七年", "A three-to-eight-year retention period", "year"),
+            ("普通期限两至四个月，紧急期限一至两个月",
+             "Urgent period 1 to 3 months, ordinary period 2 to 4 months", "calendarMonth"),
+            ("复核期二至四个工作日", "Review takes 2 to 5 working days", "workingDay"),
+            ("停业两至六周", "Suspension for two to seven weeks", "week"),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                report = self.pair(zh, en)
+                self.assertIn(f"review amount/{field}", report["items"][0])
+                self.assertIn("ceiling", report["items"][0])
+        for zh, en in [
+            ("五至十个月", "Five to ten years"),
+            ("五至十个月", "Nine months"),
+            ("保存五至十年", "Appeal in 5 to 9 years"),
+            ("五至十个工作日", "Five to nine calendar days"),
+            ("普通期限两至四年，另有普通期限五至七年", "Ordinary period 1 to 4 years"),
+            ("一至三年", "From 2020 to 2023 years"),
+            ("约五至九年", "Six to ten years"),
+        ]:
+            self.assertNotEqual(self.pair(zh, en)["status"], "WARN")
+
+    def test_different_dimensions_in_one_predicate(self):
+        for zh, en, field in [
+            ("七个工作日内一次通知", "One notice within 6 working days", "workingDay"),
+            ("普通申请最多延长三个月", "Ordinary application extension of up to four months", "calendarMonth"),
+            ("申报期限为十天", "File within eleven days", "calendarDay"),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                self.assertIn(f"review amount/{field}", self.pair(zh, en)["items"][0])
+        for zh, en in [
+            ("两名代表分别在十日和十五日提交", "Two representatives file within 12 days"),
+            ("登记和复核分别为三个月、六个月", "Review in 6 months and registration in 3 months"),
+            ("存款上限为5万元", "A fee cap of 50k yuan"),
+            ("第三个工作日", "Day three"),
+        ]:
+            self.assertNotEqual(self.pair(zh, en)["status"], "WARN")
+
+    def test_group_certificate_agrees_with_all_bijections(self):
+        from itertools import permutations, product
+        from mapping_quantities import _certain_difference
+
+        lists = [xs for n in range(5) for xs in product(range(3), repeat=n)]
+        for xs, ys in product(lists, repeat=2):
+            allowed = [ps for ps in permutations(ys) if xs and len(ps) == len(xs)]
+            expected = bool(allowed) and all(ps != xs for ps in allowed)
+            self.assertEqual(_certain_difference(xs, ys), expected, (xs, ys))
+
+    def test_repeated_claims_do_not_identify_individual_pairs(self):
+        zh = "甲项罚款30元，乙项罚款30元，丙项罚款90元。"
+        en = "Fine 90 yuan. Fine 30 yuan. Fine 30 yuan."
+        self.assertNotEqual(self.pair(zh, en)["status"], "WARN")
+        report = self.pair(zh, en.replace("30", "90", 1))
+        self.assertEqual(report["status"], "WARN")
+        self.assertIn("fine/group", report["items"][0])
+        self.assertIn("not compared", " ".join(report["items"][1:]))
+        self.assertNotEqual(self.pair(zh, "Fine 40 yuan. Fine 50 yuan.")["status"], "WARN")
+        self.assertNotEqual(self.pair(zh, "Fee 90 yuan. Fee 30 yuan. Fee 90 yuan.")["status"], "WARN")
+
+    def test_quantifiers_do_not_substitute_for_observed_counts(self):
+        for zh, en in [
+            ("丧失任一项条件即撤销。", "Losing any one of the four conditions causes withdrawal."),
+            ("每十户选举一人，代表人数超过二十人。", "One representative is elected for every ten households."),
+            ("罚款上限五百元。", "Fine not exceeding 500 yuan."),
+        ]:
+            self.assertNotEqual(self.pair(zh, en)["status"], "WARN")
+
+    def test_symbol_fallback_never_erases_competing_provision_keys(self):
+        self.write(ZH, "| 本条 | 引用条款 | 建模符号 | 内容 |\n|---|---|---|---|\n"
+                       "| 第十条 | 第三条 | `Foo` | 罚款10元 |")
+        self.write(EN, "| Article | Cited | Lean 4 symbols | Rule |\n|---|---|---|---|\n"
+                       "| Article 11 | Article 3 | `Foo` | Fine 20 yuan |")
+        self.assertEqual(scan_mapping_semantics(self.root, [ZH, EN])["status"], "SKIP")
+
+    def test_explicit_forms_do_not_erase_role_or_salary_units(self):
+        for zh, en in [
+            ("第3天复核，通知于第五个自然日。", "Review on the third day. Notice on day 5."),
+            ("第三个工作日通知。", "Review on working day 4."),
+            ("答复的整月数不超过十。", "Appeal in whole months at most 12."),
+            ("补偿三至五个月基本工资。", "Compensation period of three to six months."),
+            ("三至五个月的工资。", "A period of 3 to 6 months."),
+            ("期限三至五个月。", "Three to six months of base pay."),
+            ("五至十个月。", "Five to nine months of basic salary."),
+            ("累计3次警告，处罚合计5次。", "Three warnings in total and 5 cumulative penalties."),
+            ("累计3次调查。", "Five cumulative events."),
+            ("累计四次申请。", "Two cumulative penalties."),
+        ]:
+            with self.subTest(zh=zh, en=en):
+                self.assertNotEqual(self.pair(zh, en)["status"], "WARN")
+        self.assertEqual(self.pair("累计3次警告。", "Four cumulative warnings.")["status"], "WARN")
+        self.assertEqual(self.pair("第三个工作日复核", "Review on working day 4")["status"], "WARN")
+
+
     def test_explicit_contrasts(self):
         for zh, en, marker in [
             ("持有人不得披露", "The holder may disclose", "modality/holder disclose: ZH prohibition, EN permission"),
