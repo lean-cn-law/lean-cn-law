@@ -1,0 +1,152 @@
+[
+  {
+    "law_id": "cn_08_001",
+    "article": "37_1",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.art37ExemptionBlocksPenalty_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "76",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.art72_art76_probation_non_execution_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "37_1",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.art37_1Order_and_violation_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "76",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.art37_1_probation_completion_start_date_gap"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "37_1",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.art37_1_start_anchor_candidates_disagree"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "133_1",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.art133_1Conviction_and_competition_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "69",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.art42_art45_art69_bounds_edges"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "69",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.art69LiteralExecutedMonths_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "69",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.art69_fixed_absorbs_detention_inversion"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "69",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.art69_floor_patch_monotone_and_agrees_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "69",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.art69_absorption_candidates_disagree"
+  },
+  {
+    "law_id": "cn_08_003",
+    "article": "36",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.aocArt36ProvincialReview_iff"
+  },
+  {
+    "law_id": "cn_08_003",
+    "article": "37",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.aocArt37LiteralHearingNotice_iff"
+  },
+  {
+    "law_id": "cn_08_003",
+    "article": "36",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.aoc_art36_art37_bidirectional_subject_asymmetry"
+  },
+  {
+    "law_id": "cn_08_003",
+    "article": "37",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.aoc_art37_candidates_disagree"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "25",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.art15_art18_prevent_vacuum_while_art25p2_literal_excludes_payment_orgs"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "25",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.art15_art18_fulfillment_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "25",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.art25p2_literal_and_broad_breach_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "43",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.art43PenaltyBandValid_iff_and_fen_edges"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "43",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.art25p2_item4_candidates_disagree"
+  },
+  {
+    "law_id": "cn_08_002",
+    "article": "63",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.art63MandatoryRecovery_iff"
+  },
+  {
+    "law_id": "cn_08_002",
+    "article": "63",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.confiscableOrDestructibleUnderArt63_iff"
+  },
+  {
+    "law_id": "cn_08_002",
+    "article": "62",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.art62InternalDisposal_gap_iff"
+  },
+  {
+    "law_id": "cn_08_002",
+    "article": "62",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.adminCompulsionArt28_fills_non_confiscable_gap"
+  },
+  {
+    "law_id": "cn_08_002",
+    "article": "62",
+    "module": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes",
+    "theorem": "CnLaw.Semantics.Criminal.PersonalAndPublicOrder.SentencingBridgesAndSpecialStatutes.art62_unseal_candidates_disagree"
+  }
+]
