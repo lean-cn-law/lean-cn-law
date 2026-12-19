@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_07_011",
+    "article": "73",
+    "module": "CnLaw.Semantics.Ecology.EnergyEnforcement.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.EnergyEnforcement.energy_label_grounds"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "73",
+    "module": "CnLaw.Semantics.Ecology.EnergyEnforcement.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.EnergyEnforcement.energy_default_routes"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "74",
+    "module": "CnLaw.Semantics.Ecology.EnergyEnforcement.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.EnergyEnforcement.energy_meter_grounds"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "74",
+    "module": "CnLaw.Semantics.Ecology.EnergyEnforcement.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.EnergyEnforcement.energy_correction_scope"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "74",
+    "module": "CnLaw.Semantics.Ecology.EnergyEnforcement.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.EnergyEnforcement.energy_meter_supply_intersection"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "77",
+    "module": "CnLaw.Semantics.Ecology.EnergyEnforcement.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.EnergyEnforcement.staff_energy_grounds"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "77",
+    "module": "CnLaw.Semantics.Ecology.EnergyEnforcement.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.EnergyEnforcement.energy_correction_bands"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "78",
+    "module": "CnLaw.Semantics.Ecology.EnergyEnforcement.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.EnergyEnforcement.grid_energy_order"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "78",
+    "module": "CnLaw.Semantics.Ecology.EnergyEnforcement.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.EnergyEnforcement.grid_energy_loss"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "81",
+    "module": "CnLaw.Semantics.Ecology.EnergyEnforcement.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.EnergyEnforcement.energy_purchase_warning"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "81",
+    "module": "CnLaw.Semantics.Ecology.EnergyEnforcement.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.EnergyEnforcement.energy_purchase_personnel"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "81",
+    "module": "CnLaw.Semantics.Ecology.EnergyEnforcement.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.EnergyEnforcement.energy_remedies_scope"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "84",
+    "module": "CnLaw.Semantics.Ecology.EnergyEnforcement.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.EnergyEnforcement.energy_refusal_required"
+  },
+  {
+    "law_id": "cn_07_011",
+    "article": "84",
+    "module": "CnLaw.Semantics.Ecology.EnergyEnforcement.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.EnergyEnforcement.energy_delay_vs_refusal"
+  }
+]
