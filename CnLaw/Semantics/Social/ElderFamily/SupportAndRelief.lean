@@ -50,6 +50,14 @@ theorem yield_despite_default (s : FactStatus) :
     (farmland.expected s .established .negated .negated).1 ≠ .established := by
   cases s <;> decide
 
+theorem yield_eq_contracted_land (s l p d : FactStatus) :
+    (farmland.expected s l p d).2 = l := by
+  rfl
+
+-- 仅委托也已履行。若据此否定收益归属，第二项就会与承包地状态相反。
+example : farmland.expected .established .established .negated .established =
+    (.established, .established) := by rfl
+
 /-- 第18条第2款。先核分居联系义务，再核是否欠缺经常联系。 -/
 @[legal_model] def contact :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
@@ -70,6 +78,14 @@ theorem frequency_open (a : FactStatus) :
     (contact.expected .established a .undetermined).1 = a ∧
     ((contact.expected .established a .undetermined).2 = .negated ↔ a = .negated) := by
   cases a <;> decide
+
+theorem contact_duty_eq_apart (a r : FactStatus) :
+    (contact.expected .established a r).1 = a := by
+  rfl
+
+-- 分居且经常联系时，消除的是履行欠缺，联系义务仍在。
+example : contact.expected .established .established .established =
+    (.established, .negated) := by rfl
 
 /-- 第19条第1款按所持理由区分拒养事实。其他理由包含以再婚为由的拒养。 -/
 @[legal_model, legal_non_action] inductive Ground where
@@ -274,6 +290,75 @@ theorem no_prior_mediation (d : Dispute → FactStatus) (h : d .support = .estab
     (FactStatus.negated.and e) = .negated
   rw [access]
   cases e <;> rfl
+
+theorem mediation_eq_direct_suit (f m e : FactStatus) (d : Dispute → FactStatus) :
+    (relief.expected f d m e).mayRequestMediation =
+      (relief.expected f d m e).maySueDirectly := by
+  rfl
+
+theorem family_routes_negated_iff (f m e : FactStatus) (d : Dispute → FactStatus) :
+    (relief.expected f d m e).maySueDirectly = .negated ↔
+      f = .established ∧ d .support = .negated ∧ d .maintenance = .negated ∧
+        d .housing = .negated ∧ d .property = .negated ∧ d .otherCovered = .negated := by
+  cases f <;> simp [relief, subjects, inScope, FactStatus.or_eq_negated_iff]
+
+-- 身份未确认，或没有一类成立且仍有待核事项时，两条途径均待核。
+theorem family_routes_unresolved (f m e : FactStatus) (d : Dispute → FactStatus)
+    (h : f ≠ .established ∨ ((∀ k, d k ≠ .established) ∧ ∃ k, d k = .undetermined)) :
+    (relief.expected f d m e).mayRequestMediation = .undetermined ∧
+      (relief.expected f d m e).maySueDirectly = .undetermined := by
+  rw [mediation_eq_direct_suit, and_self]
+  have pos := direct_suit_iff f m e d
+  have neg := family_routes_negated_iff f m e d
+  cases hr : (relief.expected f d m e).maySueDirectly with
+  | established =>
+    obtain ⟨hf, hd⟩ := pos.mp hr
+    have none := (h.resolve_left (fun hn => hn hf)).1
+    simp [none] at hd
+  | negated =>
+    obtain ⟨hf, hs, hm, hh, hp, ho⟩ := neg.mp hr
+    obtain ⟨k, hk⟩ := (h.resolve_left (fun hn => hn hf)).2
+    cases k <;> simp [hs, hm, hh, hp, ho] at hk
+  | undetermined => rfl
+
+theorem education_from_disputes_iff (f m e : FactStatus) (d : Dispute → FactStatus) :
+    (relief.expected f d m e).mustEducate = .established ↔
+      (f = .established ∧ (d .support = .established ∨ d .maintenance = .established ∨
+        d .housing = .established ∨ d .property = .established ∨ d .otherCovered = .established)) ∧
+      m = .established ∧ e = .established := by
+  rw [mediation_fault, mediation_eq_direct_suit, direct_suit_iff]
+
+theorem education_without_access (f m e : FactStatus) (d : Dispute → FactStatus)
+    (h : f ≠ .established ∨ ∀ k, d k ≠ .established) :
+    (relief.expected f d m e).mustEducate = .undetermined := by
+  have unavailable : (relief.expected f d m e).maySueDirectly ≠ .established := by
+    rw [Ne, direct_suit_iff]
+    rcases h with hf | hd
+    · simp [hf]
+    · simp [hd]
+  change inScope (relief.expected f d m e).maySueDirectly (m.and e) = _
+  simp only [inScope, unavailable, ↓reduceIte]
+
+theorem education_with_access (m e : FactStatus) (d : Dispute → FactStatus)
+    (h : ∃ k, d k = .established) :
+    (relief.expected .established d m e).mustEducate = m.and e := by
+  have access := (direct_suit_iff .established m e d).mpr (by
+    refine ⟨rfl, ?_⟩
+    obtain ⟨k, hk⟩ := h
+    cases k <;> simp [hk])
+  change inScope (relief.expected .established d m e).maySueDirectly (m.and e) = _
+  rw [access]
+  rfl
+
+-- 若调解限于赡养纠纷，仅住房纠纷在调解中就会同时漏掉调解资格与批评教育。
+example : relief.expected .established (fun k => if k = .housing then .established else .negated)
+    .established .established = ⟨.established, .established, .established⟩ := by rfl
+
+-- 仅住房或仅其他经核事项，均无需先调解。调解尚未开始，批评教育义务为否。
+example (k : Dispute) (h : k = .housing ∨ k = .otherCovered) (e : FactStatus) :
+    relief.expected .established (fun j => if j = k then .established else .negated)
+      .negated e = ⟨.established, .established, .negated⟩ := by
+  rcases h with rfl | rfl <;> cases e <;> rfl
 
 -- 条号变化不会改变计算结果，另核各模型主引及调解中批评教育的辅引位置。
 example :

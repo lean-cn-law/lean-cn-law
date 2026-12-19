@@ -8,12 +8,12 @@
 
 | 条款 | 事实与边界 | 证明 |
 | --- | --- | --- |
-| 17(1) | 老年人承包的田地，赡养人亲耕或委托他人耕种均可。两者均未做，收益仍应归老年人。未核林木、牲畜及实际收益交付。 | `cultivation_iff`、`yield_despite_default` |
-| 18(2) | 分开居住的家庭成员须经常看望或问候。综合联系记录能否达到“经常”由外部核定。频率未明时，仍能确认分居者负有义务。 | `contact_lapse_iff`、`frequency_open` |
+| 17(1) | 老年人承包的田地，赡养人亲耕或委托他人耕种均可。收益归属只取决于该地是否为老年人承包的田地，与赡养人身份及履行情况无关。未核林木、牲畜及实际收益交付。 | `cultivation_iff`、`yield_despite_default`、`yield_eq_contracted_land` |
+| 18(2) | 分开居住的家庭成员须经常看望或问候。综合联系记录能否达到“经常”由外部核定。分居者即使已经常联系或频率待核，义务仍在。 | `contact_lapse_iff`、`frequency_open`、`contact_duty_eq_apart` |
 | 19(1) | 放弃继承权或其他理由下任一拒养事实成立，即触及禁止。仅排除前者而后者未明，结论未决。 | `refusal_iff`、`incomplete_grounds` |
 | 19(3) | 赡养人提出要求且劳动超出老年人能力即触及禁止。无须证明已经劳动。身份未核实或不符时，拒养和劳动要求的归责均未决。 | `labor_iff`、`outside_supporter` |
 | 21(1–2) | 子女或其他亲属不得干涉婚后生活。再婚等婚变不消除任何赡养人原有的赡养义务。未发生婚变却称据此拒养时，拒养判断未决。 | `kin_interference_iff`、`change_and_refusal`、`inconsistent_change` |
 | 23(2) | 年老兄姐曾扶养该弟妹，弟妹成年、有负担能力且该兄姐无赡养人，才满足本款。已有赡养人却拒养，不能仅凭拒养推定无人赡养。 | `sibling_iff`、`supporter_evidence`、`refusal_not_absence` |
-| 75(1–2) | 家庭成员间的赡养、扶养、住房、财产或其他经核属于本款的纠纷，可申请调解或直接起诉。调解组织正在调解且该成员有过错，才触发批评教育义务。未核调解方式、受理或先予执行。 | `direct_suit_iff`、`mediation_fault`、`no_prior_mediation` |
+| 75(1–2) | 家庭成员间的赡养、扶养、住房、财产或其他经核属于本款的纠纷，可申请调解或直接起诉，无需先行调解。两项资格的判断始终相同。资格未确认时，批评教育义务待核。调解组织正在调解且该成员有过错，才触发批评教育义务。未核调解方式、受理或先予执行。 | `direct_suit_iff`、`mediation_fault`、`no_prior_mediation`、`mediation_eq_direct_suit`、`family_routes_negated_iff`、`family_routes_unresolved`、`education_from_disputes_iff`、`education_without_access`、`education_with_access` |
 
 [赡养协议专题](care-and-access.md)已有放弃继承与再婚的组合算例。[住房与履行专题](elder-support-housing-performance.md)已核赡养人范围、配偶协助、住房、应继承或受赠财产、协议监督及督促履行。本次不登记第 14、15、16、20、22、24 条。

@@ -13,6 +13,12 @@
   },
   {
     "law_id": "cn_06_012",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.ElderFamily.SupportAndRelief",
+    "theorem": "CnLaw.Semantics.Social.ElderFamily.SupportAndRelief.yield_eq_contracted_land"
+  },
+  {
+    "law_id": "cn_06_012",
     "article": "18",
     "module": "CnLaw.Semantics.Social.ElderFamily.SupportAndRelief",
     "theorem": "CnLaw.Semantics.Social.ElderFamily.SupportAndRelief.contact_lapse_iff"
@@ -22,6 +28,12 @@
     "article": "18",
     "module": "CnLaw.Semantics.Social.ElderFamily.SupportAndRelief",
     "theorem": "CnLaw.Semantics.Social.ElderFamily.SupportAndRelief.frequency_open"
+  },
+  {
+    "law_id": "cn_06_012",
+    "article": "18",
+    "module": "CnLaw.Semantics.Social.ElderFamily.SupportAndRelief",
+    "theorem": "CnLaw.Semantics.Social.ElderFamily.SupportAndRelief.contact_duty_eq_apart"
   },
   {
     "law_id": "cn_06_012",
@@ -100,5 +112,41 @@
     "article": "75",
     "module": "CnLaw.Semantics.Social.ElderFamily.SupportAndRelief",
     "theorem": "CnLaw.Semantics.Social.ElderFamily.SupportAndRelief.no_prior_mediation"
+  },
+  {
+    "law_id": "cn_06_012",
+    "article": "75",
+    "module": "CnLaw.Semantics.Social.ElderFamily.SupportAndRelief",
+    "theorem": "CnLaw.Semantics.Social.ElderFamily.SupportAndRelief.mediation_eq_direct_suit"
+  },
+  {
+    "law_id": "cn_06_012",
+    "article": "75",
+    "module": "CnLaw.Semantics.Social.ElderFamily.SupportAndRelief",
+    "theorem": "CnLaw.Semantics.Social.ElderFamily.SupportAndRelief.family_routes_negated_iff"
+  },
+  {
+    "law_id": "cn_06_012",
+    "article": "75",
+    "module": "CnLaw.Semantics.Social.ElderFamily.SupportAndRelief",
+    "theorem": "CnLaw.Semantics.Social.ElderFamily.SupportAndRelief.family_routes_unresolved"
+  },
+  {
+    "law_id": "cn_06_012",
+    "article": "75",
+    "module": "CnLaw.Semantics.Social.ElderFamily.SupportAndRelief",
+    "theorem": "CnLaw.Semantics.Social.ElderFamily.SupportAndRelief.education_from_disputes_iff"
+  },
+  {
+    "law_id": "cn_06_012",
+    "article": "75",
+    "module": "CnLaw.Semantics.Social.ElderFamily.SupportAndRelief",
+    "theorem": "CnLaw.Semantics.Social.ElderFamily.SupportAndRelief.education_without_access"
+  },
+  {
+    "law_id": "cn_06_012",
+    "article": "75",
+    "module": "CnLaw.Semantics.Social.ElderFamily.SupportAndRelief",
+    "theorem": "CnLaw.Semantics.Social.ElderFamily.SupportAndRelief.education_with_access"
   }
 ]
