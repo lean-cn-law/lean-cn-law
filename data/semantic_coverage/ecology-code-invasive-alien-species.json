@@ -1,0 +1,200 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "843",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.invasive_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "843",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.invasive_negated_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "843",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.invasive_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "844",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "844",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.prohibition_not_absolute"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "844",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.prohibition_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "848",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.introduction_approval_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "848",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.introduction_approval_either_missing"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "848",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.introduction_approval_special_need_boundary"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "848",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.introduction_approval_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "848",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.first_introduction_duty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "848",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.first_introduction_report_required"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "848",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.first_introduction_boundary"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "848",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.review_duty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "848",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.review_duty_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "851",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.input_application_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "851",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.input_application_outside_scope"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "851",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.input_application_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "851",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.input_material_unknown_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "851",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.port_quarantine_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "851",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.port_quarantine_unknown_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "851",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.unloading_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "851",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.unloading_consent_boundary"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "851",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.isolation_duty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "851",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.isolation_scope_boundary"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "851",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.isolation_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "851",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.isolation_object_unknown_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "851",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.entry_permission_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "851",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.animal_entry_treatment_not_substitute"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "851",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.entry_permission_either_path"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "852",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.local_control_duty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "852",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.local_plan_implementation_required"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "852",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.InvasiveAlienSpecies.local_control_duty_pending"
+  }
+]
