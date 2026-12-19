@@ -1,0 +1,188 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "1070",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.civilLiabilityReferral_thisCode_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1070",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.civilLiabilityReferral_civilCode_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1070",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.civilLiabilityReferral_mutually_exclusive"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1070",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.civilLiabilityReferral_no_private_damage"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1070",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.civilLiabilityReferral_gap_unknown_not_civil_code"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1073",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.stateClaimantEligible1073_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1073",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.art1073_undesignated_department_no_power"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1073",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.governmentSuitPower1073_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1073",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.governmentSuitPower1073_requires_failed_negotiation"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1073",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.procuratorateSuitPower1073_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1073",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.procuratorateSuitPower1073_no_negotiation"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1073",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.procuratorateSuitPower1073_blocked_by_government_suit"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1073",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.procuratorateSuitPower1073_ineligible_claimant_undetermined"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1074",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.marineDamage1074_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1074",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.marineDepartmentPower1074_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1074",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.art1074_no_authority_no_power"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1074",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.art1074_non_marine_department_no_power"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1074",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.procuratorateSuitPower1074_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1074",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.procuratorateSuitPower1074_performance_blocks"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1074",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.procuratorateSuitPower1074_ineligible_department_undetermined"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1075",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.plaintiffStanding1075_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1075",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.procuratorateStanding1075_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1075",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.socialOrganizationStanding1075_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1075",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.plaintiffStanding1075_unqualified_social_org"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "1075",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.plaintiffStanding1075_other_plaintiff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "147",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.fiveYearsOrMore_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "147",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.socialOrganizationQualifies147_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "147",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.socialOrganizationQualifies147_five_year_boundary"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "147",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.courtAcceptanceDuty147_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "147",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.courtAcceptanceViolation147_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "147",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.EcoDamageLiability.socialOrgProfitViolation147_iff"
+  }
+]
