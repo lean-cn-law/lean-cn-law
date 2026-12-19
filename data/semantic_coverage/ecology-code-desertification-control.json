@@ -1,0 +1,338 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "906",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.sandified_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "906",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.tendency_alone_is_sandified"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "906",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.neither_sandified_nor_tendency"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "906",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.tendency_unknown_stays_undetermined"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "911",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.felling_approval_prohibited_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "911",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.non_tending_felling_never_approved"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "911",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.difficult_existing_belt_never_approved"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "911",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.unknown_felling_kind_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "911",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.replacement_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "911",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.immediate_prior_formation_satisfies"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "911",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.simultaneous_formation_breaches"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "911",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.later_formation_breaches"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "911",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.unknown_formation_order_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "911",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.non_tending_no_replacement_breach"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "911",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.preformation_does_not_cure_difficult_area_ban"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "912",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.cut_dig_prohibited_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "912",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.statutory_exception_defeats_ban"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "912",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.law_exception_defeats_ban_with_unknown_regulation"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "912",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.unknown_exception_not_established"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "912",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.tendency_land_triggers_cut_dig_ban"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "913",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.reclamation_approval_banned_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "913",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.no_listed_site_no_approval_ban"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "913",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.unknown_site_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "913",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.return_duty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "913",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.return_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "913",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.reclaimed_without_adverse_impact_no_return_duty"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "913",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.unknown_adverse_impact_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "913",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.performed_return_no_breach"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "913",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.approval_ban_does_not_by_itself_require_return"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "914",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.closure_vegetation_ban_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "914",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.closure_resettlement_ban_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "914",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.closure_unapproved_construction_ban_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "914",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.outside_closure_area_no_prohibition"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "914",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.approval_does_not_license_vegetation_damage"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "914",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.unknown_construction_approval_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "914",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.unapproved_construction_in_area_prohibited"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "917",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.governance_readingA_duty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "917",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.governance_readingA_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "917",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.governance_readingB_duty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "917",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.governance_readingB_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "917",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.governance_candidates_unverified"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "917",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.governance_readings_disagree"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "917",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.governance_consensus_duty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "917",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.governance_consensus_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "917",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.governance_consensus_duty_negated_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "917",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.state_owned_user_without_sandification_no_duty"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "917",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.state_owned_user_unknown_sandification_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "917",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.collective_unsandified_consensus_results"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "917",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.collective_contractor_sandified_consensus"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "918",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.prevention_duty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "918",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.prevention_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "918",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.tendency_area_production_triggers_prevention"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "918",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.measures_taken_no_breach"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "918",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.other_production_activity_counts"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "918",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.unknown_prevention_measures_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "918",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.DesertificationControl.outside_sandified_land_no_prevention_duty"
+  }
+]
