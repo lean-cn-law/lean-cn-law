@@ -1,0 +1,74 @@
+[
+  {
+    "law_id": "cn_07_015",
+    "article": "39",
+    "module": "CnLaw.Semantics.Ecology.CircularEconomy.Resale",
+    "theorem": "CnLaw.Semantics.CircularEconomy.Resale.repaired_violations"
+  },
+  {
+    "law_id": "cn_07_015",
+    "article": "40",
+    "module": "CnLaw.Semantics.Ecology.CircularEconomy.Resale",
+    "theorem": "CnLaw.Semantics.CircularEconomy.Resale.reworked_violations"
+  },
+  {
+    "law_id": "cn_07_015",
+    "article": "56",
+    "module": "CnLaw.Semantics.Ecology.CircularEconomy.Resale",
+    "theorem": "CnLaw.Semantics.CircularEconomy.Resale.missing_iff"
+  },
+  {
+    "law_id": "cn_07_015",
+    "article": "56",
+    "module": "CnLaw.Semantics.Ecology.CircularEconomy.Resale",
+    "theorem": "CnLaw.Semantics.CircularEconomy.Resale.order_iff"
+  },
+  {
+    "law_id": "cn_07_015",
+    "article": "56",
+    "module": "CnLaw.Semantics.Ecology.CircularEconomy.Resale",
+    "theorem": "CnLaw.Semantics.CircularEconomy.Resale.placement_boundary"
+  },
+  {
+    "law_id": "cn_07_015",
+    "article": "56",
+    "module": "CnLaw.Semantics.Ecology.CircularEconomy.Resale",
+    "theorem": "CnLaw.Semantics.CircularEconomy.Resale.quality_contrast"
+  },
+  {
+    "law_id": "cn_07_015",
+    "article": "56",
+    "module": "CnLaw.Semantics.Ecology.CircularEconomy.Resale",
+    "theorem": "CnLaw.Semantics.CircularEconomy.Resale.further_iff"
+  },
+  {
+    "law_id": "cn_07_015",
+    "article": "56",
+    "module": "CnLaw.Semantics.Ecology.CircularEconomy.Resale",
+    "theorem": "CnLaw.Semantics.CircularEconomy.Resale.independent_consequences"
+  },
+  {
+    "law_id": "cn_07_015",
+    "article": "56",
+    "module": "CnLaw.Semantics.Ecology.CircularEconomy.Resale",
+    "theorem": "CnLaw.Semantics.CircularEconomy.Resale.fine_iff"
+  },
+  {
+    "law_id": "cn_07_015",
+    "article": "56",
+    "module": "CnLaw.Semantics.Ecology.CircularEconomy.Resale",
+    "theorem": "CnLaw.Semantics.CircularEconomy.Resale.fixed_fine_agreement"
+  },
+  {
+    "law_id": "cn_07_015",
+    "article": "56",
+    "module": "CnLaw.Semantics.Ecology.CircularEconomy.Resale",
+    "theorem": "CnLaw.Semantics.CircularEconomy.Resale.pending_fine"
+  },
+  {
+    "law_id": "cn_07_015",
+    "article": "56",
+    "module": "CnLaw.Semantics.Ecology.CircularEconomy.Resale",
+    "theorem": "CnLaw.Semantics.CircularEconomy.Resale.fine_edges"
+  }
+]
