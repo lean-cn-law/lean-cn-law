@@ -849,6 +849,12 @@ theorem art45_detention_days_valid_iff (days : Nat) :
     art45DetentionDaysValid days = true ↔ 1 ≤ days ∧ days ≤ 15 := by
   simp [art45DetentionDaysValid, decide_eq_true_eq]
 
+/-- 第 45 条并处罚款以实际违法所得为基数，任意所得分值均直接确定上下限。 -/
+theorem art45_fine_endpoints_exact (gain : Nat) :
+    (art45SanctionBinding.expected.2.2 gain).minFen = gain ∧
+    (art45SanctionBinding.expected.2.2 gain).maxFen = 5 * gain := by
+  exact ⟨rfl, rfl⟩
+
 /-- 第 45 条罚款区间良构定理：对任意违法所得，最低罚款额均不超过最高罚款额。 -/
 theorem art45_fine_range_well_formed (gain : Nat) :
     (art45FineRangeFen gain).minFen ≤ (art45FineRangeFen gain).maxFen := by
@@ -908,6 +914,13 @@ example :
     art45FineRangeFen 1000000 = ⟨1000000, 5000000⟩ := by
   decide
 
+/-- 所得超过一万元一分时，以一万元封顶会使下限少一分、上限少五分。 -/
+example :
+    let m := min 1000001 1000000
+    art45SanctionBinding.expected.2.2 1000001 = ⟨1000001, 5000005⟩ ∧
+    art45SanctionBinding.expected.2.2 1000001 ≠ ⟨m, 5 * m⟩ := by
+  decide
+
 /-- 第 10 条的具名指挥机关。此处只复用身份，指挥条件仍由本法判定。 -/
 @[legal_model, legal_organization_use] def commandAuthorityRefs :
     OrganizationReferences commandAuthorityMapping :=
@@ -921,5 +934,23 @@ example :
   ⟨fun
     | .publicSecurityOrgan => some (.organizationType OrganizationAuthority.publicSecurityType)
     | .armedPoliceInternal => none⟩
+
+/-- 按专题核对引文的条号，防止条号偏移后仍沿用原来的证明。 -/
+example :
+    [sourceArt51p1, sourceArt2p1, sourceArt10p1, sourceArt10p2, sourceArt10p3,
+     sourceArt11p1, sourceArt11p2, sourceArt11p3, sourceArt14p1, sourceArt14p2,
+     sourceArt15p1i2, sourceArt19p1i2, sourceArt20, sourceArt24p1, sourceArt25p1,
+     sourceArt4p1, sourceArt41p1, sourceArt41p2, sourceArt36p1, sourceArt45p1,
+     sourceArt46p1].map (fun src => src.provision.article) =
+    [51, 2, 10, 10, 10, 11, 11, 11, 14, 14, 15, 19, 20, 24, 25, 4, 41, 41, 36, 45, 46] := by
+  rfl
+
+/-- 第 10 条指向具名机关，第 45 条指向机关类别。 -/
+example :
+    commandAuthorityRefs.referent .centralMilitaryCommission =
+      some (.organization OrganizationAuthority.centralMilitaryCommissionOrgId) ∧
+    sanctionAuthorityRefs.referent .publicSecurityOrgan =
+      some (.organizationType OrganizationAuthority.publicSecurityType) := by
+  exact ⟨rfl, rfl⟩
 
 end CnLaw.Semantics.ArmedPolice

@@ -117,6 +117,12 @@
     "law_id": "cn_04_053",
     "article": "45",
     "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
+    "theorem": "CnLaw.Semantics.ArmedPolice.art45_fine_endpoints_exact"
+  },
+  {
+    "law_id": "cn_04_053",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
     "theorem": "CnLaw.Semantics.ArmedPolice.art45_fine_range_well_formed"
   },
   {
