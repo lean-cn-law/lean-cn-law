@@ -1,0 +1,650 @@
+[
+  {
+    "law_id": "cn_05_027",
+    "article": "92",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article92_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "92",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article92_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "92",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article92_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "92",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article92Fine_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "92",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article92Fine_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "92",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article92Fine_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "93",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article93_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "93",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article93_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "93",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article93_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "94",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article94_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "94",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article94_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "94",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article94_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "94",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article94Fine_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "94",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article94Fine_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "94",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article94Fine_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "95",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article95_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "95",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article95_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "95",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article95_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "95",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article95Para2_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "95",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article95Para2_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "95",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article95Para2_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "95",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article95Fine_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "95",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article95Fine_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "95",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article95Fine_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "96",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article96_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "96",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article96_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "96",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article96_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "96",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article96Fine_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "96",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article96Fine_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "96",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article96Fine_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "99",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article99_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "99",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article99_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "99",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article99_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "101",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article101_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "101",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article101_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "101",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article101_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "101",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article101Fine_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "101",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article101Fine_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "101",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article101Fine_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "102",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article102_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "102",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article102_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "102",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article102_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "102",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article102Fine_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "102",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article102Fine_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "102",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article102Fine_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "103",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article103Para1_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "103",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article103Para1_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "103",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article103Para1_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "103",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article103Para1Fine_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "103",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article103Para1Fine_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "103",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article103Para1Fine_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "103",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article103Para2_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "103",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article103Para2_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "103",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article103Para2_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "103",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article103Para2Fine_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "103",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article103Para2Fine_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "103",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article103Para2Fine_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "104",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article104_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "104",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article104_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "104",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article104_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "104",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article104Fine_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "104",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article104Fine_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "104",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article104Fine_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "105",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article105Para1_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "105",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article105Para1_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "105",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article105Para1_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "105",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article105Para1Fine_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "105",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article105Para1Fine_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "105",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article105Para1Fine_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "105",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article105Para2_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "105",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article105Para2_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "105",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article105Para2_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "105",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article105Para2Fine_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "105",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article105Para2Fine_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "105",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article105Para2Fine_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "106",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article106Para1_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "106",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article106Para1_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "106",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article106Para1_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "106",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article106Para1Fine_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "106",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article106Para1Fine_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "106",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article106Para1Fine_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "106",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article106Para2_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "106",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article106Para2_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "106",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article106Para2_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "106",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article106Para2Duration_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "106",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article106Para2Duration_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "106",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article106Para2Duration_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "107",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article107_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "107",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article107_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "107",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article107_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "107",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article107Fine_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "107",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article107Fine_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "107",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article107Fine_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "108",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article108_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "108",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article108_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "108",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article108_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "108",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article108Fine_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "108",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article108Fine_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "108",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article108Fine_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "109",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article109Para1_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "109",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article109Para1_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "109",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article109Para1_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "109",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article109Para2_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "109",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article109Para2_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "109",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article109Para2_characterization"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "109",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article109Para3_established"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "109",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article109Para3_gates"
+  },
+  {
+    "law_id": "cn_05_027",
+    "article": "109",
+    "module": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties",
+    "theorem": "CnLaw.Semantics.Economic.AnimalEpidemic.RemainingPenalties.article109Para3_characterization"
+  }
+]
