@@ -1,0 +1,50 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "859",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NatureReserves",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NatureReserves.classification_order"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "859",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NatureReserves",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NatureReserves.overlap_prohibition_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "861",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NatureReserves",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NatureReserves.core_area_conditions"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "861",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NatureReserves",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NatureReserves.nature_park_management"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "864",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NatureReserves",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NatureReserves.facility_authorization_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "864",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NatureReserves",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NatureReserves.inconsistent_project_prohibition"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "867",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NatureReserves",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NatureReserves.boundary_marker_prohibition"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "868",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.NatureReserves",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.NatureReserves.seasonal_control_permission"
+  }
+]
