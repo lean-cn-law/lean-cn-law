@@ -1,0 +1,146 @@
+[
+  {
+    "law_id": "cn_07_013",
+    "article": "42",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article42_established"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "42",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article42_gates"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "42",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article42_characterization"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "42",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article42Fine_established"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "42",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article42Fine_gates"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "42",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article42Fine_characterization"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "43",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article43_established"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "43",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article43_gates"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "43",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article43_characterization"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "44",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article44_established"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "44",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article44_gates"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "44",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article44_characterization"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article49_established"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article49_gates"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article49_characterization"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article49Fine_established"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article49Fine_gates"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "49",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article49Fine_characterization"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "50",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article50_established"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "50",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article50_gates"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "50",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article50_characterization"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "51",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article51_established"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "51",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article51_gates"
+  },
+  {
+    "law_id": "cn_07_013",
+    "article": "51",
+    "module": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers",
+    "theorem": "CnLaw.Semantics.Ecology.SeaUseRights.PenaltyTriggers.article51_characterization"
+  }
+]
