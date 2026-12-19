@@ -49,8 +49,15 @@
   ];
   const records = data.groups.flat();
   const ids = new Map();
-  for(const r of records) for(const id of [r.id,...(r.aliases || [])]) ids.set(id,r);
-  const groupOf = r => data.groups.findIndex(g => g.includes(r));
+  // Packet sizing visits every row. Index the prompt group once per page.
+  const rowGroups = new WeakMap();
+  data.groups.forEach((rows,group)=>{
+    for(const r of rows){
+      rowGroups.set(r,group);
+      for(const id of [r.id,...(r.aliases || [])])ids.set(id,r);
+    }
+  });
+  const groupOf = r => rowGroups.get(r) ?? -1;
   const closed = r => ["confirmed","independent","adopted","decision"].includes(r.status);
   const pending = r => !closed(r);
   const pilotIds = new Set(data.pilot);
@@ -79,14 +86,17 @@
     const roots=new Set(), files=new Set();
     for(const part of [...parts(r),...(e.extra || [])]){
       const file=part.proof || part.supportFile;
+      if((part.theorems!==undefined && !Array.isArray(part.theorems)) ||
+         (part.support!==undefined && !Array.isArray(part.support)))return false;
       const names=[...(part.theorems || []),...(part.support || [])];
       if(!file && !names.length)continue;
       if(!validProofFile(file) || !names.length || !part.id || names.some(n=>typeof n!=="string" || !n))return false;
       files.add(file);
       for(const name of names)roots.add(name);
     }
-    return roots.size>0 && roots.size===new Set(e.theorems).size && files.size===new Set(e.files).size &&
-      e.theorems.every(name=>roots.has(name)) && e.files.every(file=>files.has(file));
+    // Every listed item needs an owner. Auxiliary roots and files may be
+    // present only on their parts, as in review_proof_version.coverage_parts.
+    return roots.size>0 && e.theorems.every(name=>roots.has(name)) && e.files.every(file=>files.has(file));
   }
   function basis(r){
     const v=r.proofVersion;
@@ -132,7 +142,8 @@
   function proofPacket(r){
     if(packetCache.has(r))return packetCache.get(r);
     const {proofSource,...question}=r;
-    const packet=JSON.stringify([data.followUp?.scope,question],(_,value)=>
+    // The group selects the question prompt even when all row fields match.
+    const packet=JSON.stringify([data.followUp?.scope,groupOf(r),question],(_,value)=>
       value && typeof value==="object" && !Array.isArray(value)?
         Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value);
     packetCache.set(r,packet);

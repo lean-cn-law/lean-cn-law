@@ -73,7 +73,7 @@ def fixture(mode="default"):
 def receipt(mode="known-one"):
     a = fixture(mode)["groups"][0][0]
     return dict(id=a["id"], key=a["key"], edition=a["edition"], state="known", proof=a["proofVersion"]["digest"],
-                proofPacket=review.canonical([None, a]))
+                proofPacket=review.canonical([None, 0, a]))
 
 
 class QuietHandler(SimpleHTTPRequestHandler):

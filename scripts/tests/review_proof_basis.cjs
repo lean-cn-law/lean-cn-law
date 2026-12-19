@@ -9,16 +9,16 @@ const source = fs.readFileSync(process.argv[3] || path.join(__dirname, "../../si
 const entry = "  if(data.practice) pilot(); else index();";
 assert.equal(source.split(entry).length, 2, "locate the sole UI entry point");
 // Keep the real functions intact, expose their closure, and skip only UI/I/O.
-const script = source.replace(entry, "  globalThis.api={basis,validBasis,reusable,completed,remember,tracksProof}; return;");
+const script = source.replace(entry, "  globalThis.api={basis,validBasis,reusable,completed,remember,tracksProof,row:data.groups[0][0]}; return;");
 const clone = x => JSON.parse(JSON.stringify(x));
 const storeKey = "cnlaw.review.proof-done/1";
 function mount(data, saved = {}) {
-  const storage = new Map(Object.entries(saved)), row = data.groups[0][0];
+  const storage = new Map(Object.entries(saved));
   const context = {document:{documentElement:{lang:"en"}, getElementById:id=>
     id==="review-data"?{textContent:JSON.stringify(data)}:{}},
     localStorage:{getItem:k=>storage.get(k) ?? null, setItem:(k,v)=>storage.set(k,String(v))}};
   vm.runInNewContext(script, context, {timeout:1000});
-  return {...context.api, row, storage:()=>Object.fromEntries(storage)};
+  return {...context.api, storage:()=>Object.fromEntries(storage)};
 }
 let passed=0, failed=0;
 function test(name, fn) {

@@ -219,7 +219,8 @@ class ReviewTests(unittest.TestCase):
         data = dict(groups=[[row, closed], [], [other], []], pilot=[row["id"]], practice=True,
                     edition="v1", repo=review.REPO, date="test")
         # Fix the sender before removing a root on the receiving side.
-        intact = {r["id"]: review.canonical([None, r]) for r in (row, other)}
+        intact = {r["id"]: review.canonical([None, group, r])
+                  for group, rows in enumerate(data["groups"]) for r in rows}
         setup = "const intact=" + json.dumps(intact) + ";" + """
         const packet=r=>intact[r.id];
         const oldKey="f7c10669239ef3d6ece20697";
@@ -354,7 +355,7 @@ class ReviewTests(unittest.TestCase):
           document.body.textContent="passed";
         })().catch(error=>document.body.textContent=error.message);
         """
-        missing_part_probe = r"""
+        incompatible_probe = r"""
         (async () => {
           const el = id => document.getElementById(id);
           const [row,,other] = JSON.parse(el("review-data").textContent).groups.flat();
@@ -369,7 +370,7 @@ class ReviewTests(unittest.TestCase):
             throw Error("the valid opinion must remain current");
           el("next").click();
           if(el("why").value || !el("earlier")?.textContent.includes(other.title))
-            throw Error("the unattributed opinion must be history only");
+            throw Error("the incompatible opinion must be history only");
           document.body.textContent="passed";
         })().catch(error=>document.body.textContent=error.message);
         """
@@ -380,7 +381,12 @@ class ReviewTests(unittest.TestCase):
                 # Same key and receipt. Only the second card loses root attribution.
                 incomplete = deepcopy(data)
                 incomplete["groups"][2][0]["theorems"] = []
-                self.run_pilot(incomplete, missing_part_probe, lang, setup)
+                self.run_pilot(incomplete, incompatible_probe, lang, setup)
+            with self.subTest(lang=lang, different_prompt=True):
+                # Same row, but a different group asks a different question.
+                moved = deepcopy(data)
+                moved["groups"][3].append(moved["groups"][2].pop())
+                self.run_pilot(moved, incompatible_probe, lang, setup)
 
     def run_pilot(self, data, probe, lang="zh", setup=""):
         if ci_scope.browser_tests_skipped():

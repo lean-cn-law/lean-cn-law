@@ -187,6 +187,39 @@ test("unattributed proof roots and files cannot complete or transfer an opinion"
   const page=mount(split);assert.equal(page.answer().records[0].basis.state,"known");
   assert.equal(page.count(),1);page.close();
 });
+test("auxiliary proof roots need not be repeated in the global summary",()=>{
+  for(const field of ["other","extra"]){
+    const data=clone(fixture.before), row=data.groups[0][0];
+    const support=row.theorems.pop();
+    row.evidence.theorems=row.theorems.slice();
+    row.evidence.sources.push(["scan","supplement"]);
+    if(field==="other")row.other=[{id:"supplement",proof:row.proof,theorems:[support]}];
+    else {
+      row.evidence.extra=[{id:"supplement",supportFile:row.proof,support:[support]}];
+      // Both parts still own their roots and files without a global summary.
+      row.evidence.files=[];
+      row.evidence.theorems=[];
+    }
+    const page=mount(data);
+    assert.equal(page.answer().records[0].basis.state,"known");
+    assert.equal(page.count(),1);
+    const restored=mount(data,page.storage());
+    assert.equal(restored.el("task").hidden,true);
+    restored.close();page.close();
+  }
+});
+test("a string is not a list of proof roots when the summary is empty",()=>{
+  for(const field of ["theorems","support"]){
+    const data=clone(fixture.before), row=data.groups[0][0];
+    row.evidence.theorems=[];
+    row.theorems=[];
+    row[field]="Example.main";
+    const page=mount(data);
+    assert.equal(page.answer().records[0].basis.state,"unknown");
+    assert.equal(page.count(),0);
+    page.close();
+  }
+});
 test("malformed or contradictory known metadata rejects receipts and imports without erasing history",async()=>{
   const a=mount(fixture.before),note=a.answer(),saved=a.storage();a.close();
   assert.deepEqual(Object.keys(note.records[0].basis).sort(),["edition","id","key","proof","state"]);
@@ -476,6 +509,14 @@ test("only an exact proof packet restores notes and automatic progress",async()=
   for(const lang of ["zh","en"]){
     const a=mount(fixture.before,{},"",lang),note=a.answer(),saved=a.storage();a.close();
     const [current]=note.records,{proofPacket,...legacy}=current;
+    const regrouped=clone(fixture.before);
+    regrouped.groups[2].push(regrouped.groups[0].pop());
+    const moved=mount(regrouped,saved,"",lang);
+    assert.equal(moved.el("task").hidden,false);
+    await moved.load([current]);
+    assert.equal(moved.count(),0);
+    assert.equal(moved.el("save").disabled,true);
+    assert.ok(moved.el("earlier").textContent.includes(current.reason));moved.close();
     assert.equal(typeof proofPacket,"string");
     const old={"cnlaw.review.proof-done/1":JSON.stringify([legacy.basis])};
     const b=mount(fixture.before,old,"",lang);
