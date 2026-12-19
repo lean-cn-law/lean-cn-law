@@ -1,0 +1,74 @@
+[
+  {
+    "law_id": "cn_05_019",
+    "article": "89",
+    "module": "CnLaw.Semantics.Economic.Budget.Oversight",
+    "theorem": "CnLaw.Semantics.Budget.Oversight.budget_audit_both"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "90",
+    "module": "CnLaw.Semantics.Economic.Budget.Oversight",
+    "theorem": "CnLaw.Semantics.Budget.Oversight.budget_department_duties"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "91",
+    "module": "CnLaw.Semantics.Economic.Budget.Oversight",
+    "theorem": "CnLaw.Semantics.Budget.Oversight.budget_complaint_omissions"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "92",
+    "module": "CnLaw.Semantics.Economic.Budget.Oversight",
+    "theorem": "CnLaw.Semantics.Budget.Oversight.budget_adjustment_account"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "93",
+    "module": "CnLaw.Semantics.Economic.Budget.Oversight",
+    "theorem": "CnLaw.Semantics.Budget.Oversight.budget_diversion_grounds"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "94",
+    "module": "CnLaw.Semantics.Economic.Budget.Oversight",
+    "theorem": "CnLaw.Semantics.Budget.Oversight.budget_debt_guarantee"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "94",
+    "module": "CnLaw.Semantics.Economic.Budget.Oversight",
+    "theorem": "CnLaw.Semantics.Budget.Oversight.budget_demotion_difference"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "95",
+    "module": "CnLaw.Semantics.Economic.Budget.Oversight",
+    "theorem": "CnLaw.Semantics.Budget.Oversight.budget_remittance_fraud"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "95",
+    "module": "CnLaw.Semantics.Economic.Budget.Oversight",
+    "theorem": "CnLaw.Semantics.Budget.Oversight.budget_gains_independent"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "96",
+    "module": "CnLaw.Semantics.Economic.Budget.Oversight",
+    "theorem": "CnLaw.Semantics.Budget.Oversight.budget_referral_routes"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "96",
+    "module": "CnLaw.Semantics.Economic.Budget.Oversight",
+    "theorem": "CnLaw.Semantics.Budget.Oversight.budget_referral_by_measure"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "96",
+    "module": "CnLaw.Semantics.Economic.Budget.Oversight",
+    "theorem": "CnLaw.Semantics.Budget.Oversight.budget_crime_conditions"
+  }
+]
