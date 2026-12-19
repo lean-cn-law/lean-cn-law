@@ -1,0 +1,116 @@
+[
+  {
+    "law_id": "cn_08_001",
+    "article": "191",
+    "module": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes",
+    "theorem": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes.moneyLaunderingLiability_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "191",
+    "module": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes",
+    "theorem": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes.self_vs_thirdParty_laundering_bifurcation"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "191",
+    "module": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes",
+    "theorem": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes.moneyLaunderingSerious_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "191",
+    "module": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes",
+    "theorem": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes.moneyLaundering_fen_boundaries"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "176",
+    "module": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes",
+    "theorem": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes.relativesOrUnitSafeHarbor_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "176",
+    "module": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes",
+    "theorem": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes.illegalPublicDepositQualifies_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "176",
+    "module": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes",
+    "theorem": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes.relatives_or_unit_internal_excluded"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "176",
+    "module": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes",
+    "theorem": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes.art176PreProsecutionMitigation_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "176",
+    "module": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes",
+    "theorem": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes.fundraising_all_tier_boundaries"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "192",
+    "module": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes",
+    "theorem": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes.art192FundraisingFraud_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "192",
+    "module": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes",
+    "theorem": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes.art176_vs_art192_possession_purpose_bifurcation"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "213",
+    "module": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes",
+    "theorem": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes.art213_twoMarks_strictly_dominates_singleMark"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "213",
+    "module": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes",
+    "theorem": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes.art213_service_and_mixed_boundaries"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "214",
+    "module": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes",
+    "theorem": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes.art214Sentencing_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "214",
+    "module": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes",
+    "theorem": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes.art214_unsold_threefold_and_tenfold_boundaries"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "215",
+    "module": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes",
+    "theorem": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes.art215_fivefold_and_badge_boundaries"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "217",
+    "module": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes",
+    "theorem": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes.art217_monetary_and_copy_boundaries"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "219",
+    "module": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes",
+    "theorem": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes.art219Sentencing_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "219",
+    "module": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes",
+    "theorem": "CnLaw.Semantics.Criminal.MarketOrder.FinancialAndIpCrimes.art219_fashi2025_loss_gain_boundaries"
+  }
+]
