@@ -289,6 +289,7 @@ def unresolved : List (SourceText × String) := [
   (SourceText.inEdition ⟨"legislation_law", "2023-03-13"⟩ ⟨120, 0⟩ "1" "本法自2000年7月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"property_service_interp", "2020-12-23"⟩ ⟨5, 0⟩ "1" "本解释自2009年10月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"road_traffic_safety_law", "2021-04-29"⟩ ⟨124, 0⟩ "1" "本法自2004年5月1日起施行。", "exact clause and version commencement metadata disagree"),
+  (SourceText.inEdition ⟨"rural_land_contract_law", "2018-12-29"⟩ ⟨70, 0⟩ "1" "本法自2003年3月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"shenzhen_wage_payment", "2025-10-30"⟩ ⟨60, 0⟩ "1" "本条例自2004年12月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"social_insurance_fund_advance_measures", "2018-12-14"⟩ ⟨18, 0⟩ "1" "本办法自2011年7月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"social_insurance_law", "2018-12-29"⟩ ⟨98, 0⟩ "1" "本法自2011年7月1日起施行。", "exact clause and version commencement metadata disagree"),

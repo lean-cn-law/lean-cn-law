@@ -72,6 +72,7 @@ import CnLaw.Generated.CivilCommercial.PrivateFundRegulation
 import CnLaw.Generated.CivilCommercial.PrivateLendingInterp
 import CnLaw.Generated.CivilCommercial.PropertyServiceInterp
 import CnLaw.Generated.CivilCommercial.PublicFundOperationMeasures
+import CnLaw.Generated.CivilCommercial.RuralLandContractLaw
 import CnLaw.Generated.CivilCommercial.SaleContractInterp
 import CnLaw.Generated.CivilCommercial.TrafficAccidentInterp1
 import CnLaw.Generated.CivilCommercial.TrafficAccidentInterp2
@@ -750,6 +751,12 @@ import CnLaw.Semantics.CivilCommercial.Property.SecurityDeposit
 import CnLaw.Semantics.CivilCommercial.Property.SecurityLiquidationAndLimits
 import CnLaw.Semantics.CivilCommercial.Property.SecurityPriority
 import CnLaw.Semantics.CivilCommercial.Property.UsufructHabitationPossession
+import CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandContractGeneral
+import CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandContractProcedure
+import CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandContractProtection
+import CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandDisputeLiability
+import CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandManagementRight
+import CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandOtherAcquisition
 import CnLaw.Semantics.CivilCommercial.RuralLand.TransferRemedies
 import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.AdjustmentPeriods
 import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.HolderMeeting

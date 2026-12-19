@@ -211,6 +211,42 @@ class OfficialCorpusTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "bankruptcy_interp2: pinned official body"):
                 verify.verify_corpus_checksums()
 
+    def test_rural_online_path_uses_https_source_selector_and_pin(self):
+        """模拟在线重抓：不提供 html_dir 时，必须走 HTTPS 取页、正文容器与摘要 pin。"""
+        import re
+        from unittest.mock import patch
+
+        spec = next(s for s in SPECS if s.id == "rural_land_contract_law")
+        source = spec.official_source
+        self.assertTrue(source.url.startswith("https://"))
+        self.assertEqual(source.body_selector, "id:mainText")
+        corpus = (ROOT / "corpus" / spec.local_file).read_text(encoding="utf-8")
+        body = corpus.split("<!-- INFO END -->\n\n", 1)[1]
+        paragraphs = []
+        existing_markers = 0
+        for line in body.splitlines():
+            if not line:
+                continue
+            if re.sub(r"\s+", "", line.lstrip("# ")) == "第一章总则":
+                existing_markers += 1
+            plain = re.sub(r"^## ", "", line)
+            paragraphs.append(f"<p>{plain}</p>")
+        self.assertEqual(existing_markers, 1)
+        # 让起始标记出现两次（第一次当作目录项），从而命中 start_occurrence=2。
+        paragraphs.insert(0, "<p>第一章 总则</p>")
+        html = '<div id="mainText">' + "".join(paragraphs) + "</div>"
+        with patch("court_sources.fetch_official_html", return_value=html) as fetch_html:
+            raw, source_url = fetch_markdown(spec, None)
+        fetch_html.assert_called_once_with(source.url)
+        self.assertEqual(source_url, source.url)
+        self.assertTrue(raw.startswith(f"# {spec.title_zh}\n\n来源：{source.url}\n"))
+        extracted_body = raw.split("<!-- INFO END -->\n\n", 1)[1]
+        self.assertEqual(
+            hashlib.sha256(extracted_body.encode("utf-8")).hexdigest(),
+            source.expected_text_sha256,
+        )
+        self.assertTrue(extracted_body.rstrip("\n").endswith("第七十条 本法自2003年3月1日起施行。"))
+
 
 if __name__ == "__main__":
     unittest.main()

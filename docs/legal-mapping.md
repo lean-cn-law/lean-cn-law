@@ -21114,6 +21114,120 @@ JG4-S1未在该批六个配套典型案例中找到直接对应的反向案例�
 
 ---
 
+## 土地承包的程序、期限、合同与登记
+
+《中华人民共和国农村土地承包法》（2018 年 12 月 29 日第二次修正，2019 年 1 月 1 日起施行）第二章第二节、第三节第 19 至 26 条。原文取自仓库语料 `corpus/rural_land_contract_law.md`。模型位于 [`RuralLandContractProcedure.lean`](../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandContractProcedure.lean)。
+
+| 条文 | 核验要点 | 代表定理 |
+|---|---|---|
+| 第 19 条 | 承包方案经村民会议三分之二以上成员或者三分之二以上村民代表同意，二者任一通过；先校验总数非正与同意人数不超过应到人数，再用整数交叉比较给出边界；同意数超过总数属不自洽输入，不通过。 | `twoThirds_iff`、`twoThirds_exact_three`、`twoThirds_three_one`、`twoThirds_hundred_boundary`、`twoThirds_rejects_votes_exceeding_total`、`proposalApproved_iff` |
+| 第 20 条 | 五步完成状态采用强 Kleene 三值合取：任一步被否定则程序不成立，无否定而有待核则待定；五步均成立时，再核对按时间先后记录的实际办理顺序。只有实际记录与法定顺序（选举工作小组、拟订公布方案、村民会议讨论通过、公开组织实施、签订合同）一致才成立；先实施后开会通过等倒置、遗漏或重复均不成立。 | `procedureComplete_eq_established_iff`、`procedureComplete_negated_of_step_negated`、`procedureComplete_undetermined_of_pending`、`procedure_statutory_order_complete`、`procedure_reversed_order_rejected`、`procedure_pending_step`、`procedure_pending_first_step`、`procedure_incomplete_without_contract`、`procedure_incomplete_without_approval` |
+| 第 21 条 | 耕地 30 年，草地 30 至 50 年，林地 30 至 70 年；届满后耕地再延长 30 年，草地、林地按同一区间相应延长；三类上限严格递增。 | `termInRange_iff`、`farmland_term_iff`、`grassland_bounds`、`forestland_bounds`、`termMax_ladder`、`extension_clauses` |
+| 第 22 条 | 应当签订书面承包合同；一般条款六项逐项核对，缺项不满足条款齐备；"一般包括"缺项的效力后果不在本模块判断。 | `clauses_length`、`clausesSatisfied_iff`、`clausesSatisfied_missing`、`written_required` |
+| 第 23 条 | 合同自成立之日起生效，承包方自生效时取得土地承包经营权；登记不进入取得要件。 | `managementRightAcquired_iff`、`acquisition_equals_effectiveness`、`registration_does_not_alter_acquisition` |
+| 第 24 条 | 颁证与登记造册同时成立为登记完成；证书列入具有承包经营权的全部家庭成员，遗漏任一成员不满足；收取工本费以外的其他费用即违法。 | `certListsMembers_iff`、`certListsMembers_missing`、`registrationComplete_iff`、`feeLawful_iff`、`other_fee_unlawful` |
+| 第 25 条 | 合同生效后，因承办人、负责人变动或者集体经济组织分立、合并而变更或解除的，落入禁止；仅有变动事由而无行为不构成。 | `changeGround_iff`、`variationProhibited_iff`、`personnel_change_prohibited`、`division_prohibited`、`ground_alone_not_variation` |
+| 第 26 条 | 主体范围为国家机关或者其工作人员，任一类身份成立即可，两类身份不要求同时具备；在主体合格的前提下，分别判断“利用职权”与“干涉承包或者变更、解除合同”，二者均成立才落入禁止。仅国家机关实施、仅国家机关工作人员实施、两类身份均被否定、主体身份待核及职权利用待定分别有定理刻画。 | `officialInterference_iff`、`state_organ_alone_prohibited`、`staff_alone_prohibited`、`no_qualified_subject_no_prohibition`、`pending_subject_prohibition_pending`、`pending_one_subject_prohibition_pending`、`no_act_no_prohibition`、`pending_authority_abuse` |
+
+**实施口径与解释空白。** 第 20 条不以五步状态齐备替代实际履行顺序：`procedureComplete` 另取按时间先后列出的实际办理记录，评审反例（选举、拟订公布、公开实施、讨论通过、签订合同）即使五步状态均成立也被 `procedure_reversed_order_rejected` 否定。各步骤的实体合法性及实际时间先后由外部证据核定后作为输入；遗漏或重复办理记录的效力不在本模型内，本判断亦不认定承包合同效力。第 21 条的期限阶梯（30、30 至 50、30 至 70）与届满延长属政策性预留（constructiveLeave），不作立法缺陷登记。第 22 条"一般包括"六项条款的表述不当作效力性强制规定，缺项后的补充与效力后果留待其他规范填补（interpretiveGap）。第 24 条"按规定"收取证书工本费的具体标准由其他规定确定（interpretiveGap）；本模块仅判是否存在工本费以外的收费。第 25 条禁止变动的民事效力与损害赔偿不在此判断。全模块未登记 legislativeDefect。
+
+**核验底稿。** 零 `sorry`、`admit`、`native_decide`、自定义 `axiom`；公理仅 `{propext, Classical.choice, Quot.sound}`。结论以 `CnLaw.Semantics.RuralLand.ContractProcedure` 命名空间下的定理为准。
+
+---
+
+## 土地承包经营权的保护、交回、妇女权益、继承与互换转让
+
+《中华人民共和国农村土地承包法》（2018 年 12 月 29 日第二次修正，2019 年 1 月 1 日起施行）第二章第四节第 27 至 35 条。原文取自仓库语料 `corpus/rural_land_contract_law.md`。模型位于 [`RuralLandContractProtection.lean`](../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandContractProtection.lean)。
+
+| 条文 | 核验要点 | 代表定理 |
+|---|---|---|
+| 第 27 条 | 承包期内发包方不得收回承包地；不得以退出土地承包经营权作为农户进城落户条件；进城落户农户按自愿有偿原则依法在本集体经济组织内转让或交回，也可流转土地经营权；交回或依法收回时对提高土地生产能力的投入有权获得补偿。 | `takeBackProhibited_iff`、`takeback_during_term_forbidden`、`exitAsSettlementConditionProhibited_iff`、`exit_condition_forbidden`、`voluntaryExitPath_iff`、`improvementCompensation_iff`、`no_improvement_no_compensation`、`returned_with_improvement_compensable` |
+| 第 28 条 | 承包期内不得调整承包地；自然灾害严重毁损等特殊情形下对个别农户之间承包的耕地和草地适当调整，须经村民会议三分之二以上成员或者三分之二以上村民代表同意，并报乡（镇）人民政府和县级人民政府主管部门批准；承包合同约定不得调整的依其约定；林地不适用该例外。 | `adjustmentTwoThirds_iff`、`adjustmentTwoThirds_exact_three`、`adjustmentTwoThirds_hundred_boundary`、`adjustmentConsent_iff`、`adjustmentInScope_iff`、`forestland_no_adjustment`、`adjustmentLawful_iff`、`adjustment_without_consent_not_lawful`、`adjustment_contract_clause_blocks`、`adjustment_during_term_forbidden` |
+| 第 29 条 | 依法预留的机动地、依法开垦等方式增加的、发包方依法收回和承包方依法、自愿交回的三类土地应当用于调整承包土地或者承包给新增人口；三类来源互异，其他用途不符合本条用途限定。 | `adjustmentLandSources_length`、`adjustmentLandSources_nodup`、`all_sources_designated`、`designatedUseLawful_iff`、`other_use_not_lawful` |
+| 第 30 条 | 承包期内可以自愿交回承包地；可以获得合理补偿，但应提前半年以书面形式通知发包方；承包期内交回后承包期内不得再要求承包土地。 | `advanceNoticeOk_iff`、`notice_five_months_fails`、`notice_six_months_ok`、`voluntaryReturnLawful_iff`、`return_requires_written`、`return_requires_voluntary`、`return_requires_advance_notice`、`returnCompensationEntitled_iff`、`reRequestBarred_iff`、`re_request_after_return_barred`、`reRequestBarred_requires_return` |
+| 第 31 条 | 妇女结婚，在新居住地未取得承包地的，不得收回原承包地；妇女离婚或者丧偶，仍在原居住地生活或者不在原居住地生活但在新居住地未取得承包地的，同样不得收回；承包期外不适用。 | `womanMarriageReclaimProhibited_iff`、`married_no_new_land_protected`、`married_with_new_land_not_protected`、`married_new_land_pending`、`womanDivorceWidowReclaimProhibited_iff`、`divorce_still_original_protected`、`divorce_left_no_new_land_protected`、`divorce_left_with_new_land_not_protected`、`woman_protection_outside_term` |
+| 第 32 条 | 承包人应得的承包收益依照继承法的规定继承；林地承包的承包人死亡，其继承人可以在承包期内继续承包；仅林地承包适用继续承包，耕地、草地不适用。 | `incomeInherited_iff`、`income_inheritance_requires_death`、`heirMayContinue_iff`、`no_heir_continue_non_forestland`、`forestlandHeirContinue_iff`、`heir_continue_requires_forestland`、`heir_continue_requires_death`、`heir_continue_requires_in_term` |
+| 第 33 条 | 承包方之间为方便耕种或者各自需要对属于同一集体经济组织的土地承包经营权可以互换，并向发包方备案；互换不以发包方同意为要件（区别于第 34 条转让）。 | `sameCollectiveLand_iff`、`exchangePurpose_iff`、`exchangePermitted_iff`、`exchange_without_purpose_not_permitted`、`exchange_outside_collective_not_permitted`、`exchangeWithFiling_iff`、`exchange_filing_required` |
+| 第 34 条 | 经发包方同意，承包方可以将全部或者部分土地承包经营权转让给本集体经济组织的其他农户；由该农户同发包方确立新的承包关系，原承包方与发包方在该土地上的承包关系即行终止；两项效果同步。 | `transferScopePermitted_iff`、`eligibleTransferee_iff`、`outsider_not_eligible`、`self_not_other_household`、`transferPermitted_iff`、`transfer_without_consent_not_permitted`、`transfer_to_outsider_not_permitted`、`transferCompleted_iff`、`transfer_effects_simultaneous`、`transfer_without_consent_not_completed` |
+| 第 35 条 | 互换、转让可以向登记机构申请登记；未经登记不得对抗善意第三人；已登记可对抗善意第三人，未登记但第三人非善意的不受该限制；登记与第三人的善意状态待定时结论待定。 | `transferOpposable_iff`、`registered_opposable`、`unregistered_good_faith_not_opposable`、`unregistered_non_good_faith_opposable`、`unregistered_third_party_undetermined`、`pending_registration_good_faith` |
+
+**实施口径与解释空白。** 第 27 条第三款的引导支持、鼓励属政策性表述（constructiveLeave），不作缺陷登记。待填补的规范空白（interpretiveGap）为：第 27 条第四款"依法收回"的实体事由与程序基准不在本条内；第 30 条"合理补偿"的计算标准与"半年"期间的起止计算方式未明确；第 32 条继承人"继续承包"的行权程序、是否须经发包方同意未明确；第 33 条向发包方"备案"是否为互换的生效要件及未备案的法律后果未明确。本模块以外部核定的事实状态输入，不据此登记 legislativeDefect。全模块未登记 legislativeDefect。
+
+**核验底稿。** 零 `sorry`、`admit`、`native_decide`、自定义 `axiom`；公理仅 `{propext, Classical.choice, Quot.sound}`。结论以 `CnLaw.Semantics.RuralLand.ContractProtection` 命名空间下的定理为准。
+
+---
+
+## 农村土地承包争议解决与法律责任
+
+《中华人民共和国农村土地承包法》（2018 年 12 月 29 日第二次修正，2019 年 1 月 1 日施行）第四章与第五章第 55 至 65、68 至 70 条（第 64 条已由 [`TransferRemedies.lean`](../CnLaw/Semantics/CivilCommercial/RuralLand/TransferRemedies.lean) 建模，本模块不重复）。第 56 至 61 条与第 63 条第二款建模；第 55 条争议解决途径属 declarative，第 62、65 条属 external，第 68、69 条属 delegation，第 70 条属 declarative，第 63 条第一款行政处罚属 external，均只登记法源。原文取自仓库语料 `corpus/rural_land_contract_law.md`。模型位于 [`RuralLandDisputeLiability.lean`](../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandDisputeLiability.lean)。
+
+| 条文 | 核验要点 | 代表定理 |
+|---|---|---|
+| 第 55 条 | 土地承包经营纠纷可以先协商、可以请求村民委员会或乡（镇）人民政府等调解；不愿协商、调解或者协商、调解不成的，可以申请农村土地承包仲裁机构仲裁，也可以直接向人民法院起诉；属救济途径宣示，不构造可判定谓词。 | 法源 `art55p1Text`、`art55p2Text` |
+| 第 56 条 | 任何组织和个人侵害土地承包经营权、土地经营权的，应当承担民事责任；土地承包经营权与土地经营权均在保护范围，侵害主体与侵害事实同时成立时民事责任成立。 | `art56RightProtected_all`、`art56CivilLiability_iff`、`art56_no_infringement_no_liability` |
+| 第 57 条 | 发包方有八类行为之一的，承担停止侵害、排除妨碍、消除危险、返还财产、恢复原状、赔偿损失等民事责任；八类行为清单与六项民事责任形式按原文列举，第八类为兜底；发包方与行为要件同时成立时责任成立。 | `art57ViolationList_length`、`art57ViolationList_nodup`、`art57ViolationListed_iff`、`art57Remedies_length`、`art57Remedies_nodup`、`art57RemedyAvailable_iff`、`art57Liability_iff`、`art57_no_violation_no_liability` |
+| 第 58 条 | 承包合同中违背承包方意愿或者违反法律、行政法规有关不得收回、调整承包地等强制性规定的约定无效；两项要件为或关系，任一项成立即无效，均不成立才不落入无效。 | `art58ClauseInvalid_iff`、`art58_against_will_invalid`、`art58_mandatory_violation_invalid`、`art58_neither_invalid` |
+| 第 59 条 | 当事人一方不履行合同义务或者履行义务不符合约定的，应当依法承担违约责任；两项要件为或关系。 | `art59Breach_iff`、`art59_nonperformance_breach`、`art59_nonconforming_breach`、`art59_full_performance_no_breach` |
+| 第 60 条 | 任何组织和个人强迫进行土地承包经营权互换、转让或者土地经营权流转的，该互换、转让或者流转无效；三类行为均在无效范围，强迫主体与强迫事实同时成立时无效成立。 | `art60ActCovered_all`、`art60ForcedInvalid_iff`、`art60_no_force_no_invalidity`、`art60_forced_exchange_invalid` |
+| 第 61 条 | 任何组织和个人擅自截留、扣缴土地承包经营权互换、转让或者土地经营权流转收益的，应当退还；主体、擅自与截留扣缴三项同时成立时退还义务成立，非擅自的截留扣缴不落入本条。 | `art61ProceedsCovered_all`、`art61ReturnDue_iff`、`art61_no_interception_no_return`、`art61_unauthorized_required` |
+| 第 62 条 | 违反土地管理法规非法征收、征用、占用土地或者贪污、挪用补偿费用，构成犯罪的依法追究刑事责任，造成他人损害的承担损害赔偿等责任；属 external 条款，不构造可判定谓词。 | 法源 `art62Text` |
+| 第 63 条 | 第一款：违法将承包地用于非农建设的，由县级以上地方人民政府有关主管部门依法处罚，属 external，不构造谓词。第二款：承包方给承包地造成永久性损害的，发包方有权制止并有权要求赔偿损失。 | 法源 `art63p1Text`；`art63p2StopRight_iff`、`art63p2CompensationRight_iff`、`art63p2_no_damage_no_remedy`、`art63p2_permanent_damage_remedies` |
+| 第 65 条 | 国家机关及其工作人员利用职权干涉承包经营、变更解除承包合同、干涉生产经营自主权、强迫或阻碍互换转让流转等，造成损失的承担损害赔偿等责任，情节严重的给予处分，构成犯罪的追究刑事责任；属 external 条款，不构造可判定谓词。 | 法源 `art65Text` |
+| 第 68 条 | 各省、自治区、直辖市人民代表大会常务委员会可以根据本法并结合本行政区域实际情况制定实施办法；属 delegation 授权条款，不构造可判定谓词。 | 法源 `art68Text` |
+| 第 69 条 | 确认农村集体经济组织成员身份的原则、程序等由法律、法规规定；属 delegation 授权条款，不构造可判定谓词。 | 法源 `art69Text` |
+| 第 70 条 | 本法自 2003 年 3 月 1 日起施行；属施行日期条，不构造可判定谓词。 | 法源 `art70Text` |
+
+**实施口径与解释空白。** 规范空白（interpretiveGap）为：第 56 条民事责任归责原则与损失计算、第 57 条兜底责任范围与各项责任能否并用、第 58 条违背意愿与强制性规定范围的认定、第 59 条违约责任转致合同法（现为民法典合同编）、第 60 条强迫的认定与无效后果、第 61 条擅自的认定与退还范围、第 63 条第二款永久性损害的认定与赔偿计算。第 55 条救济途径宣示、第 62 与 65 条外部刑事责任和行政处分、第 68 与 69 条授权、第 70 条施行日期均不作缺陷登记。全模块未登记 legislativeDefect，未发现条文自相矛盾意义上的缺陷。
+
+**核验底稿。** 零 `sorry`、`admit`、`native_decide`、自定义 `axiom`；公理仅 `{propext, Classical.choice, Quot.sound}`。结论以 `CnLaw.Semantics.RuralLand.DisputeLiability` 命名空间下的定理为准。
+
+---
+
+## 土地经营权的设立、流转、合同、登记与融资担保
+
+《中华人民共和国农村土地承包法》（2018 年 12 月 29 日第二次修正，2019 年 1 月 1 日施行）第二章第五节第 36 至 47 条（第 42、46 条已由 [`TransferRemedies.lean`](../CnLaw/Semantics/CivilCommercial/RuralLand/TransferRemedies.lean) 建模，本模块不重复）。原文取自仓库语料 `corpus/rural_land_contract_law.md`。模型位于 [`RuralLandManagementRight.lean`](../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandManagementRight.lean)。
+
+| 条文 | 核验要点 | 代表定理 |
+|---|---|---|
+| 第 36 条 | 承包方可以自主决定依法以出租（转包）、入股或者其他方式向他人流转土地经营权，并向发包方备案；自主决定、依法、流转方式三项构成流转权限，备案义务独立判断，未备案不回溯否定流转权限。 | `art36TransferPermitted_iff`、`art36_transfer_without_autonomy`、`art36_transfer_requires_permitted_mode`、`art36FilingMet_iff`、`art36_filing_required`、`art36_filing_separate_from_permission` |
+| 第 37 条 | 土地经营权人在合同约定期限内占有农村土地、自主开展农业生产经营并取得收益；约定期限、占有、自主经营、取得收益四项同时成立时权利成立。 | `art37Rights_iff`、`art37_rights_require_term`、`art37_no_income_no_right` |
+| 第 38 条 | 流转五项原则：依法、自愿、有偿且不得强迫或阻碍；不得改变土地所有权性质和农业用途、不得破坏农业综合生产能力和农业生态环境；流转期限不得超过承包期剩余期限（按年数比较，恰好等于剩余期限为不超过）；受让方须有农业经营能力或者资质（二者为或）；同等条件下本集体经济组织成员享有优先权。 | `art38p1_iff`、`art38p1_forced_prohibited`、`art38p2_iff`、`art38p2_agri_use_change_not_allowed`、`art38TermWithin_iff`、`art38_term_at_boundary`、`art38_term_exceeds`、`art38p4_iff`、`art38p4_ability_only`、`art38p5_iff`、`art38p5_member_without_equal_conditions` |
+| 第 39 条 | 流转价款由当事人双方协商确定；流转收益归承包方所有，任何组织和个人不得擅自截留、扣缴。 | `art39PriceAgreed_iff`、`art39Proceeds_iff`、`art39_interception_prohibited` |
+| 第 40 条 | 流转应签订书面流转合同，一般包括八项条款（姓名住所、土地名称坐落面积质量等级、期限和起止日期、用途、权利义务、价款及支付方式、征收征用占用补偿费归属、违约责任）；承包方将土地交由他人代耕不超过一年的，可以不签订书面合同，其余流转仍须书面合同。 | `transferClauses_length`、`transferClauses_nodup`、`transferClausesSatisfied_iff`、`transferClausesSatisfied_missing`、`writtenTransferFormOk_iff`、`written_form_ok`、`oral_form_not_written`、`art40WritingRequired_iff`、`art40_proxy_one_year_exempt`、`art40_proxy_two_years_required`、`art40_non_proxy_always_required` |
+| 第 41 条 | 流转期限五年以上的，当事人可以申请土地经营权登记；未经登记不得对抗善意第三人；已登记可对抗，未登记且第三人善意的不得对抗。 | `art41RegistrationAvailable_iff`、`art41_four_years_no_registration_application`、`art41_five_years_eligible`、`art41Opposable_iff`、`art41_unregistered_good_faith_not_opposable` |
+| 第 43 条 | 经受让方投资改良土壤、建设农业生产附属、配套设施须经承包方同意并依法进行；按照合同约定对其投资部分获得合理补偿。 | `art43InvestmentPermitted_iff`、`art43Compensation_iff`、`art43_investment_compensable`、`art43_no_contract_no_compensation` |
+| 第 44 条 | 承包方流转土地经营权的，其与发包方的承包关系不变；流转不改变承包关系。 | `art44RelationUnchanged_iff` |
+| 第 45 条 | 县级以上地方人民政府应当建立工商企业等社会资本通过流转取得土地经营权的资格审查、项目审核和风险防范制度；本集体经济组织可以收取适量管理费用；具体办法由国务院农业农村、林业和草原主管部门规定。 | `art45SystemEstablished_iff`、`art45_review_incomplete`、`art45ManagementFee_iff`、`art45_fee_without_acquisition_not_permitted` |
+| 第 47 条 | 承包方可以用承包地的土地经营权向金融机构融资担保，并向发包方备案；受让方通过流转取得的土地经营权，经承包方书面同意并向发包方备案，可以向金融机构融资担保；担保物权自融资担保合同生效时设立，可申请登记，未登记不得对抗善意第三人；实现担保物权时担保物权人有权就土地经营权优先受偿；具体办法由国务院有关部门规定。 | `art47ContractorFinancing_iff`、`art47_contractor_financing_requires_filing`、`art47TransfereeFinancing_iff`、`art47_transferee_financing_requires_written_consent`、`art47_contractor_vs_transferee_consent`、`art47SecurityEstablished_iff`、`art47Opposable_iff`、`art47_registered_opposable`、`art47_unregistered_good_faith_not_opposable`、`art47PriorityPayment_iff`、`art47_priority_on_realization` |
+
+**实施口径与解释空白。** 第 45 条第三款、第 47 条第四款的授权国务院部门规定具体办法属 delegation 与混合授权，本模块只建模主规则的可判定要件，具体办法不建模。待填补的规范空白（interpretiveGap）为：第 38 条第（四）项"农业经营能力或者资质"的认定标准、第（五）项"同等条件"的比较项目与优先权行使程序、第 39 条价款协商僵局的处理、第 43 条"合理补偿"的计算标准、第 45 条"适量管理费用"的量化标准；第 40 条第二款"一般包括"的八项属示范性条款，缺项不直接判为合同无效。本模块以外部核定的事实状态输入，不据此登记 legislativeDefect。全模块未登记 legislativeDefect。
+
+**核验底稿。** 零 `sorry`、`admit`、`native_decide`、自定义 `axiom`；公理仅 `{propext, Classical.choice, Quot.sound}`。结论以 `CnLaw.Semantics.RuralLand.ManagementRight` 命名空间下的定理为准。
+
+---
+
+## 农村土地的其他方式承包与过渡规则
+
+《中华人民共和国农村土地承包法》（2018 年 12 月 29 日第二次修正，2019 年 1 月 1 日施行）第二章第三节与第五章第 48 至 54、66、67 条。第 48 条为适用范围界定，只登记法源；第 49 至 54、66、67 条建模。原文取自仓库语料 `corpus/rural_land_contract_law.md`。模型位于 [`RuralLandOtherAcquisition.lean`](../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandOtherAcquisition.lean)。
+
+| 条文 | 核验要点 | 代表定理 |
+|---|---|---|
+| 第 48 条 | 不宜采取家庭承包方式的荒山、荒沟、荒丘、荒滩等农村土地，通过招标、拍卖、公开协商等方式承包的，适用本章规定；属适用范围界定，不构造可判定谓词。 | 法源 `art48Text` |
+| 第 49 条 | 以其他方式承包应当签订承包合同，承包方取得土地经营权；权利义务与承包期限由双方协商确定；招标、拍卖的承包费通过公开竞标、竞价确定，公开协商等方式的承包费由双方议定，两种承包费确定方式互斥且穷尽。 | `art49_fee_modes_partition`、`art49_bid_fee_by_competition`、`art49_consultation_fee_by_agreement`、`art49AcquiresRight_iff`、`art49_no_contract_no_acquisition`、`art49TermsByAgreement_iff` |
+| 第 50 条 | 四荒可以直接承包，也可以将土地经营权折股分给本集体经济组织成员后再承包经营或者股份合作经营；承包四荒应遵守法律、行政法规，防止水土流失，保护生态环境，三项义务同时成立。 | `art50FormPermitted_iff`、`art50UsesShare_iff`、`art50EcologyObligations_iff`、`art50_erosion_control_required`、`art50_ecology_required` |
+| 第 51 条 | 以其他方式承包农村土地，同等条件下本集体经济组织成员享有优先承包权；成员身份与同等条件同时成立时优先权成立。 | `art51MemberPriority_iff`、`art51_nonmember_no_priority`、`art51_unequal_conditions_no_priority`、`art51_member_equal_conditions_priority` |
+| 第 52 条 | 发包给本集体经济组织以外的单位或者个人，须经成员会议三分之二以上成员或者村民代表会议三分之二以上村民代表同意并报乡（镇）人民政府批准；应审查承包方资信情况和经营能力后再签订承包合同。三分之二门槛用精确整数交叉比较，应到人数为零时不通过。 | `art52TwoThirds_iff`、`art52_two_thirds_exact_three`、`art52_two_thirds_three_one`、`art52_two_thirds_hundred_boundary`、`art52_two_thirds_zero_total`、`art52Consent_iff`、`art52OutsiderApproval_iff`、`art52_outsider_requires_consent`、`art52_outsider_requires_approval`、`art52OutsiderReview_iff`、`art52_outsider_requires_credit_review`、`art52_outsider_requires_capacity_review`、`art52OutsiderContracting_iff`、`art52_outsider_contracting_requires_credit`、`art52_insider_no_outside_procedure` |
+| 第 53 条 | 通过招标、拍卖、公开协商等方式承包，经依法登记取得权属证书后，可以依法采取出租、入股、抵押或者其他方式流转土地经营权；登记、权属证书与依法流转三项同时成立。 | `art53ModePermitted_iff`、`art53RegistrationPrerequisite_iff`、`art53_transfer_requires_registration`、`art53_transfer_requires_certificate`、`art53_transfer_requires_lawfulness`、`art53TransferAvailable_iff` |
+| 第 54 条 | 通过其他方式取得土地经营权的承包人死亡，应得承包收益依照继承法继承；承包期内其继承人可以继续承包。 | `art54IncomeInherited_iff`、`art54_no_death_no_inheritance`、`art54HeirContinue_iff`、`art54_heir_outside_term_no_continue`、`art54_heir_missing_no_continue`、`art54_heir_in_term_continues` |
+| 第 66 条 | 本法实施前按国家有关农村土地承包规定承包的，包括承包期限长于本法规定的情形，实施后继续有效，不得重新承包土地；未颁发权属证书的应补发证书。承包期限较长不改变继续有效的结论。 | `art66ContinuesValid_iff`、`art66RecontractProhibited_iff`、`art66_recontract_after_prior_prohibited`、`art66SupplementCertificate_iff`、`art66_certificate_issued_no_supplement`、`art66_certificate_missing_supplement_required`、`art66TermLongerStillValid_iff`、`art66_longer_term_continues` |
+| 第 67 条 | 实施前已预留机动地的，面积不得超过耕地总面积的百分之五，不足百分之五的不得再增加；实施前未留机动地的，实施后不得再留。以整数面积单位比较 100 × 机动地 ≤ 5 × 耕地总面积，给出百亩五亩恰好达标、六亩超限等边界。 | `art67WithinFivePercent_iff`、`art67BelowFivePercent_iff`、`art67_five_percent_boundary`、`art67_zero_total_not_within`、`art67_below_five_percent_example`、`art67_addition_at_cap_impossible`、`art67_addition_from_below_impossible`、`art67NoReserveAfter_iff`、`art67_no_reservation_after_absence` |
+
+**实施口径与解释空白。** 规范空白（interpretiveGap）为：第 49 条协商确定期限与权利义务僵局的处理、第 50 条折股程序与成员份额、第 52 条资信情况与经营能力审查标准、第 53 条登记类型与未登记流转的效力、第 54 条继承人继续承包的行权程序、第 66 条补发证书程序与第 67 条机动地面积计算基准。第 48 条适用范围界定、第 50 条股份合作的政策性安排均不作缺陷登记。全模块未登记 legislativeDefect，未发现条文自相矛盾意义上的缺陷。
+
+**核验底稿。** 零 `sorry`、`admit`、`native_decide`、自定义 `axiom`；公理仅 `{propext, Classical.choice, Quot.sound}`。结论以 `CnLaw.Semantics.RuralLand.OtherAcquisition` 命名空间下的定理为准。
+
+---
+
 ## 土地经营权流转中谁能提出终止请求？
 
 限家庭承包耕地，受让方是本次核验的土地经营权人。[《农村土地承包法》](https://www.forestry.gov.cn/c/www/gklcfl/300020.jhtml)按 2018 年修正、2019 年 1 月 1 日起施行的文本，[《农村土地经营权流转管理办法》](https://www.beijing.gov.cn/zhengce/zhengcefagui/202102/t20210225_2288606.html)按农业农村部令 2021 年第 1 号，自 2021 年 3 月 1 日起施行。[模型](../CnLaw/Semantics/CivilCommercial/RuralLand/TransferRemedies.lean)中的 `sources_live` 检查全国层 S017 的三个条文定位。[登记分片](../data/semantic_coverage/rural-land-transfer-remedies.json)列出代表定理。
