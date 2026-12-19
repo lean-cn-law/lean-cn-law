@@ -1,0 +1,27 @@
+## 旅游法罚款档次、从业禁止、信用档案与转致处罚
+
+《中华人民共和国旅游法》 · cn_05_045 · 2018-10-26 第二次修正并施行 · 核对 2026-12-18
+
+模块 `CnLaw.Semantics.Economic.Tourism.PenaltyTiers` · 命名空间 `CnLaw.Semantics.Economic.Tourism.PenaltyTiers`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 95.1 | 未经许可经营旅行社业务时经营者罚款一万元以上十万元以下，违法所得恰十万元落一倍以上五倍以下档（下限十万元与一般档上限相接）、十万元少一元仍一般档，责任人员罚款二千元以上二万元以下且不随违法所得变化；未违反或者未定、违法所得为负时经营者区间无结果，为负不污染责任人员区间；经营者区间有全称充要刻画。第95条第2款镜像原文有损坏字符，本专题不建模该款。 | `article95Paragraph1_tiers_adjoin`, `article95Paragraph1_gates`, `article95Paragraph1_operator_characterization`, `article95Paragraph1_person_independent_of_gains` |
+| 96 | 旅行社四类行为（未安排领队导游全程陪同、安排无证导游或者不具备领队条件人员、未支付临时聘用导游服务费用、要求导游垫付或者收取费用）逐项独立、任一确立（其余未定不阻断）时旅行社罚款五千元以上五万元以下、责任人员二千元以上二万元以下，两档上限均为下限十倍；四类均被否定时区间无结果、触发不成立，一类未定其余被否定时区间无结果；情节严重确立、未定、被否定时停业整顿或者吊销触发相应成立、未定、不成立，不污染罚款区间；旅行社区间有全称充要刻画。 | `article96_each_conduct_independent`, `article96_gates`, `article96_operator_characterization`, `article96_tier_relation` |
+| 97 | 旅行社有所列行为之一时罚款五千元以上五万元以下，违法所得恰五万元落一倍以上五倍以下档（下限五万元与一般档上限相接）、五万元少一元仍一般档，责任人员二千元以上二万元以下；违法所得为负时旅行社区间无结果但责任人员区间不受污染；情节严重未定时停业整顿或者吊销触发未定；旅行社区间有全称充要刻画。镜像未逐项给出列举项原文，所列行为以单一外部事实入参。 | `article97_tiers_adjoin`, `article97_gates`, `article97_operator_characterization`, `article97_person_independent_of_gains` |
+| 98 | 旅行社违反第三十五条时罚款三万元以上三十万元以下，违法所得恰三十万元落一倍以上五倍以下档（下限三十万元与一般档上限相接）、三十万元少一元仍一般档，责任人员二千元以上二万元以下（原文作「二万以下」）；违法所得为负时旅行社区间无结果但责任人员区间不受污染；情节严重未定时吊销触发未定；旅行社区间有全称充要刻画。 | `article98_tiers_adjoin`, `article98_gates`, `article98_operator_characterization`, `article98_person_independent_of_gains` |
+| 99 | 旅行社未履行第五十五条报告义务时罚款五千元以上五万元以下、责任人员二千元以上二万元以下，两档上限均为下限十倍；未确立时区间无结果；情节严重确立、未定、被否定时停业整顿或者吊销触发相应成立、未定、不成立；旅行社区间有全称充要刻画。 | `article99_each_conduct_independent`, `article99_gates`, `article99_operator_characterization`, `article99_tier_relation` |
+| 100 | 旅行社有所列行为之一时罚款三万元以上三十万元以下、责任人员二千元以上二万元以下，两档上限均为下限十倍；造成旅游者滞留等严重后果确立、未定、被否定时吊销触发相应成立、未定、不成立，不污染罚款区间；旅行社区间有全称充要刻画。镜像未逐项给出列举项原文，所列行为以单一外部事实入参。 | `article100_each_conduct_independent`, `article100_gates`, `article100_operator_characterization`, `article100_tier_relation` |
+| 101 | 旅行社安排旅游者参观或者参与违反法律、法规和社会公德的项目或者活动时罚款二万元以上二十万元以下、责任人员二千元以上二万元以下，两档上限均为下限十倍；情节严重确立、未定、被否定时吊销触发相应成立、未定、不成立；旅行社区间有全称充要刻画。 | `article101_each_conduct_independent`, `article101_gates`, `article101_operator_characterization`, `article101_tier_relation` |
+| 102.1 | 未取得导游证从事导游活动与不具备领队条件从事领队活动逐项独立、任一确立时罚款一千元以上一万元以下、公告触发成立，且公告成立当且仅当至少一类确立；均被否定时区间无结果、触发不成立，一类未定另一类被否定时区间无结果、触发未定；罚款区间有全称充要刻画。 | `article102Paragraph1_each_conduct_independent`, `article102Paragraph1_gates`, `article102Paragraph1_fine_characterization`, `article102Paragraph1_announcement_iff` |
+| 102.2 | 主体为导游或者领队且私自承揽业务时罚款一千元以上一万元以下、暂扣或者吊销导游证触发成立；非导游领队或者未私自承揽时区间无结果、触发不成立，任一未定另一确立时区间无结果、触发未定；罚款区间与证件触发均有全称充要刻画。非导游、领队不触发本款不表示不受其他条款调整。 | `article102Paragraph2_established`, `article102Paragraph2_gates`, `article102Paragraph2_fine_characterization`, `article102Paragraph2_credential_iff` |
+| 102.3 | 主体为导游或者领队且向旅游者索取小费时罚款一千元以上一万元以下，情节严重时暂扣或者吊销导游证触发成立、未定时触发未定但罚款区间不受污染、被否定时触发不成立；主体或者索取小费被否定时区间无结果、触发不成立；罚款区间与证件触发均有全称充要刻画。 | `article102Paragraph3_established`, `article102Paragraph3_gates`, `article102Paragraph3_fine_characterization`, `article102Paragraph3_credential_iff` |
+| 103 | 被吊销导游证的导游、领队与受吊销旅行社业务经营许可证处罚的旅行社有关管理人员逐类独立，自处罚之日起未逾三年时不得重新申请导游证或者从事旅行社业务的触发逐类成立，且各当且仅当该类主体与未逾三年均确立；已逾三年时两项均不成立，未逾未定时两项均未定。未逾三年为按公历期间计算的外部事实，不计算起算日与届满日。 | `article103_each_subject_independent`, `article103_gates`, `article103_guide_ban_iff`, `article103_manager_ban_iff` |
+| 104 | 旅游经营者给予贿赂与收受贿赂逐项独立、任一确立时市场监督管理部门依照有关法律、法规处罚的触发成立，且成立当且仅当至少一项确立；情节严重时并吊销旅行社业务经营许可证触发成立、未定时未定但不污染处罚触发、被否定时不成立；均被否定时两项均不成立。非旅行社经营者情节严重时吊销许可证的适用范围待法学复核。 | `article104_each_conduct_independent`, `article104_gates`, `article104_market_penalty_iff`, `article104_revocation_iff` |
+| 106 | 景区擅自提高门票价格、擅自提高另行收费项目价格或者其他价格违法行为逐项独立、任一确立时有关主管部门依照有关法律、法规处罚的触发成立，且成立当且仅当至少一类确立；均被否定时不成立且当且仅当均被否定，一类未定其余被否定时未定。 | `article106_each_independent`, `article106_gates`, `article106_established_iff`, `article106_negated_iff` |
+| 107 | 旅游经营者违反安全生产管理与违反消防管理的法律、法规或者国家标准、行业标准逐项独立、任一确立时有关主管部门依照有关法律、法规处罚的触发成立，且成立当且仅当至少一类确立；均被否定时不成立且当且仅当均被否定，一类未定另一类被否定时未定。 | `article107_each_independent`, `article107_gates`, `article107_established_iff`, `article107_negated_iff` |
+| 108 | 旅游经营者违反本法规定与其从业人员违反本法规定逐项独立、任一确立时记入信用档案向社会公布触发成立，且成立当且仅当至少一类确立；均被否定时不成立且当且仅当均被否定，一类未定另一类被否定时未定。 | `article108_each_independent`, `article108_gates`, `article108_established_iff`, `article108_negated_iff` |
+| 109 | 旅游主管部门和有关部门工作人员滥用职权、玩忽职守、徇私舞弊逐项独立、任一确立且尚不构成犯罪时处分触发成立；尚不构成犯罪被否定时本条触发不成立（转入刑事责任判断，不编码为无责任），未定时触发未定；三类均被否定或者一类未定其余被否定时相应不成立或者未定；成立与不成立均有全称充要刻画。 | `article109_each_conduct_independent`, `article109_gates`, `article109_established_iff`, `article109_negated_iff` |
+| 110 | 违反本法规定且构成犯罪时追究刑事责任触发成立，且成立当且仅当两项均确立；任一被否定时不成立且当且仅当至少一项被否定，任一未定另一确立时未定。 | `article110_established`, `article110_gates`, `article110_established_iff`, `article110_negated_iff` |
+
+所引原文逐字核对仓库固定镜像逐条规范层（CnLawNational.N.Economic.S045），全法共112条；第95条第2款镜像原文有损坏字符、本专题不建模该款，第97、100条镜像未逐项给出列举项原文、所列行为以单一外部事实入参。既有登记第14、35、43、44、45、58、63、64、66、67、69、70、71、72、105条不重证，本专题不含该十五条。罚款界限与违法所得以整数分计、档次含本数；倍数档下限为违法所得一倍、上限五倍，恰达门槛时下限与一般档上限同额相接。责令改正、没收违法所得、责令停业整顿、暂扣或者吊销导游证不在结论内；停业整顿或者吊销、公告、从业禁止、信用档案、处分与转致处罚只核触发，择一裁量不在结论内。情节严重、严重后果未定时相应触发未定、不污染已成立罚款区间；并列触发独立入参，已确立分支不被其他分支未定污染；违法所得为负只使经营者罚款无结果。待法学复核：第95条第2款镜像损坏字符补齐后建模；第97、100条列举项原文补齐后逐项拆分；第103条三年期间起算与届满日计算；第104条非旅行社经营者情节严重时吊销旅行社业务经营许可证的适用范围；第106、107条有关法律、法规具体处罚衔接；违法所得核定口径。
