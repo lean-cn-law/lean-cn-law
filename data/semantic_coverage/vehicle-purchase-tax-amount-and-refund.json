@@ -1,0 +1,146 @@
+[
+  {
+    "law_id": "cn_05_054",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.taxPayable_of_nonneg"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.taxPayable_zero"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.taxPayable_negative_none"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.taxPayable_monotone"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.fxConversion_of_established"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.fxConversion_unestablished_parity_none"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.fxConversion_invalid_input_none"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "8",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.fxConversion_monotone"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.councilRelief_prescribed_iff"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.councilRelief_filingGap_iff"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.councilRelief_undetermined_propagates"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.clawback_established_taxablePrice"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.clawback_no_deduction_at_zero_years"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.clawback_full_deduction_at_ten_years"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.clawback_beyond_ten_years_none"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.clawback_unestablished_none"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.clawback_taxablePrice_antitone"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "14",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.clawback_tax_is_tenth_of_taxablePrice"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.refund_established_refundAmount"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.refund_no_deduction_at_zero_years"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.refund_full_deduction_at_ten_years"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.refund_beyond_ten_years_none"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.refund_unestablished_none"
+  },
+  {
+    "law_id": "cn_05_054",
+    "article": "15",
+    "module": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund",
+    "theorem": "CnLaw.Semantics.Economic.Taxation.VehiclePurchaseTaxAmountAndRefund.refund_refundAmount_antitone"
+  }
+]
