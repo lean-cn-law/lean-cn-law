@@ -1,0 +1,344 @@
+[
+  {
+    "law_id": "cn_05_025",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article61_established"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article61_gates"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article61_firstTrigger_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "61",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article61_secondTrigger_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article63_established"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article63_gates"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article63_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article63_fine_bounds"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article64_established"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article64_gates"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article64_established_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "64",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article64_negated_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "65",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article65_established"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "65",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article65_gates"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "65",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article65_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "65",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article65_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "67",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article67_established"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "67",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article67_gates"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "67",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article67_firstTrigger_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "67",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article67_secondTrigger_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "68",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article68_established"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "68",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article68_gates"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "68",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article68_established_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "68",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article68_negated_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "69",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article69_established"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "69",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article69_gates"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "69",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article69_established_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "69",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article69_negated_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "70",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article70_established"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "70",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article70_gates"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "70",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article70_firstTrigger_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "70",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article70_secondTrigger_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "71",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article71_established"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "71",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article71_gates"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "71",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article71_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "71",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article71_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "72",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article72_established"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "72",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article72_gates"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "72",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article72_established_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "72",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article72_negated_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "73",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article73_established"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "73",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article73_gates"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "73",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article73_firstTrigger_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "73",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article73_secondTrigger_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "74",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article74Paragraph1_established"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "74",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article74Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "74",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article74Paragraph1_established_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "74",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article74Paragraph1_negated_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "74",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article74Paragraph2_established"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "74",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article74Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "74",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article74Paragraph2_established_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "74",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article74Paragraph2_negated_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "74",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article74Paragraph3_established"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "74",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article74Paragraph3_gates"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "74",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article74Paragraph3_firstTrigger_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "74",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article74Paragraph3_secondTrigger_iff"
+  },
+  {
+    "law_id": "cn_05_025",
+    "article": "63",
+    "module": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.ElectricPower.PenaltyTiers.article63_article71_same_ceiling"
+  }
+]
