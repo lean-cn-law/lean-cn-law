@@ -1,0 +1,338 @@
+[
+  {
+    "law_id": "cn_05_037",
+    "article": "77",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article77_established"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "77",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article77_gates"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "77",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article77_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "77",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article77_trigger_negated_iff"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "78",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article78_established"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "78",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article78_gates"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "78",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article78_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "78",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article78_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "79",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article79_established"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "79",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article79_gates"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "79",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article79_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "79",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article79_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "80",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article80_established"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "80",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article80_gates"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "80",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article80_first_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "80",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article80_second_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "81",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article81_established"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "81",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article81_gates"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "81",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article81_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "81",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article81_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "83",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article83_established"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "83",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article83_gates"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "83",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article83_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "83",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article83_trigger_negated_iff"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "84",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article84_established"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "84",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article84_gates"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "84",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article84_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "84",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article84_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "86",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article86_established"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "86",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article86_gates"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "86",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article86_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "86",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article86_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "87",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article87_established"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "87",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article87_gates"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "87",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article87_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "87",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article87_trigger_negated_iff"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "88",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article88Paragraph1_established"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "88",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article88Paragraph1_gates"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "88",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article88Paragraph1_fine_characterization"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "88",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article88Paragraph1_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "88",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article88Paragraph2_established"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "88",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article88Paragraph2_gates"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "88",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article88Paragraph2_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "88",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article88Paragraph2_trigger_negated_iff"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "89",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article89_established"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "89",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article89_gates"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "89",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article89_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "89",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article89_trigger_negated_iff"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "90",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article90_established"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "90",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article90_gates"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "90",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article90_triggers_iff"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "90",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article90_third_trigger_negated_iff"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "92",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article92_established"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "92",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article92_gates"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "92",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article92_trigger_iff"
+  },
+  {
+    "law_id": "cn_05_037",
+    "article": "92",
+    "module": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers",
+    "theorem": "CnLaw.Semantics.Economic.AnimalHusbandry.PenaltyTiers.article92_trigger_negated_iff"
+  }
+]
