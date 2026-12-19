@@ -1,0 +1,98 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "102",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ReviewAnchors",
+    "theorem": "CnLaw.Semantics.EcologicalCode.approvalDeadline_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "102",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ReviewAnchors",
+    "theorem": "CnLaw.Semantics.EcologicalCode.approvalDeadline_unknown"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "102",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ReviewAnchors",
+    "theorem": "CnLaw.Semantics.EcologicalCode.approvalDeadline_boundary"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "106",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ReviewAnchors",
+    "theorem": "CnLaw.Semantics.EcologicalCode.changeApprovalChain_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "106",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ReviewAnchors",
+    "theorem": "CnLaw.Semantics.EcologicalCode.changeApprovalChain_unknown"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "106",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ReviewAnchors",
+    "theorem": "CnLaw.Semantics.EcologicalCode.noticeWithinTen_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "106",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ReviewAnchors",
+    "theorem": "CnLaw.Semantics.EcologicalCode.noticeTiming_boundary"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "106",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ReviewAnchors",
+    "theorem": "CnLaw.Semantics.EcologicalCode.noticeOverdue_iff_known"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "106",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ReviewAnchors",
+    "theorem": "CnLaw.Semantics.EcologicalCode.noticeTiming_unknown"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "106",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ReviewAnchors",
+    "theorem": "CnLaw.Semantics.EcologicalCode.noticeOverdue_time_order"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "107",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ReviewAnchors",
+    "theorem": "CnLaw.Semantics.EcologicalCode.mayStart107_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "107",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ReviewAnchors",
+    "theorem": "CnLaw.Semantics.EcologicalCode.unlawfulStart107_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "107",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ReviewAnchors",
+    "theorem": "CnLaw.Semantics.EcologicalCode.readingCandidates_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "107",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ReviewAnchors",
+    "theorem": "CnLaw.Semantics.EcologicalCode.overdue_notice_reading_contrast"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "107",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ReviewAnchors",
+    "theorem": "CnLaw.Semantics.EcologicalCode.overdue_readings_disagree"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "107",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.ReviewAnchors",
+    "theorem": "CnLaw.Semantics.EcologicalCode.open_readings_disagree"
+  }
+]
