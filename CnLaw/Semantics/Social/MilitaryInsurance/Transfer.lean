@@ -163,6 +163,36 @@ theorem spouse_exit_pending (x k) :
     spouseExit.expected .established .negated .negated x k = (.negated, .undetermined) := by
   cases k <;> exact ⟨rfl, rfl⟩
 
+theorem spouse_exit_negated_iff (j r x k) :
+    (spouseExit.expected .established j r x k).1 = .negated ↔
+      j = .negated ∧ r = .negated := by
+  simp only [spouseExit]
+  cases k <;> cases j <;> cases r <;> decide
+
+/-- 一事已排除、另一事待核时，即使手续齐全也不能倒推事件。 -/
+theorem spouse_exit_unknown_event (x k) :
+    spouseExit.expected .established .negated .undetermined x k =
+      (.undetermined, .undetermined) ∧
+    spouseExit.expected .established .undetermined .negated x k =
+      (.undetermined, .undetermined) := by
+  cases k <;> exact ⟨rfl, rfl⟩
+
+example : spouseExit.expected .established .negated .undetermined
+    ⟨.established, .established, .established⟩ .pension = (.undetermined, .undetermined) := rfl
+
+/-- 任一事件已确认，另一事件的取值不影响触发和逐险履行判断。 -/
+theorem spouse_exit_one_known (other x k) :
+    spouseExit.expected .established .established other x k =
+      (.established, x.relation.and (x.funds.and x.continuation)) ∧
+    spouseExit.expected .established other .established x k =
+      (.established, x.relation.and (x.funds.and x.continuation)) := by
+  cases k <;> cases other <;> exact ⟨rfl, rfl⟩
+
+theorem spouse_exit_discharge_complete (j k) :
+    spouseExit.expected .established j .established
+      ⟨.established, .established, .established⟩ k = (.established, .established) :=
+  (spouse_exit_one_known j ⟨.established, .established, .established⟩ k).2
+
 theorem spouse_exit_complete (v j r x k) :
     (spouseExit.expected v j r x k).2 = .established ↔
       v = .established ∧ (j = .established ∨ r = .established) ∧
@@ -280,6 +310,42 @@ theorem spouse_subsidy_clear (i f) :
       withoutCause (f .suitableJob) = .negated ∧ withoutCause (f .training) = .negated := by
   have neg (x : FactStatus) : x.not = .established ↔ x = .negated := by cases x <;> decide
   simp [spouseSubsidy, offers, inScope, FactStatus.and_eq_established_iff, neg, FactStatus.or_eq_negated_iff]
+
+/-- 第一位只表示停补事由，不据此推定已有补助可停。 -/
+theorem spouse_stop_independent (v i i' f) :
+    (spouseSubsidy.expected v i f).1 = (spouseSubsidy.expected v i' f).1 := rfl
+
+theorem spouse_uninsured_no_subsidy (f) :
+    (spouseSubsidy.expected .established .negated f).2 = .negated := by
+  rfl
+
+/-- 任何一类拒绝的理由待核且其余事由排除时，参保者两项均待核。 -/
+theorem spouse_refusal_pending (k : Offer) (f : Offer → Refusal)
+    (hr : (f k).refused = .established) (hj : (f k).justified = .undetermined)
+    (rest : ∀ o, o ≠ k → withoutCause (f o) = .negated) :
+    spouseSubsidy.expected .established .established f = (.undetermined, .undetermined) := by
+  have pending : withoutCause (f k) = .undetermined := by
+    rw [withoutCause, hr, hj]
+    rfl
+  simp only [spouseSubsidy, offers, List.foldr]
+  cases k
+  · rw [pending, rest .suitableJob (by decide), rest .training (by decide)]
+    rfl
+  · rw [rest .placement (by decide), pending, rest .training (by decide)]
+    rfl
+  · rw [rest .placement (by decide), rest .suitableJob (by decide), pending]
+    rfl
+
+example : spouseSubsidy.expected .established .negated
+    (fun _ => ⟨.established, .negated⟩) = (.established, .negated) := rfl
+
+example : spouseSubsidy.expected .established .established (fun
+    | .placement => ⟨.established, .undetermined⟩
+    | _ => ⟨.negated, .undetermined⟩) = (.undetermined, .undetermined) := rfl
+
+example : spouseSubsidy.expected .established .established (fun
+    | .training => ⟨.established, .undetermined⟩
+    | _ => ⟨.negated, .undetermined⟩) = (.undetermined, .undetermined) := rfl
 
 example : spouseSubsidy.expected .established .established (fun
     | .placement => ⟨.negated, .undetermined⟩
