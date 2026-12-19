@@ -1,0 +1,50 @@
+[
+  {
+    "law_id": "cn_09_002",
+    "article": "81",
+    "module": "CnLaw.Semantics.Procedural.AdministrativeLitigation.TrialDeadlines",
+    "theorem": "CnLaw.Semantics.AdministrativeLitigation.TrialDeadlines.lengths_ordered"
+  },
+  {
+    "law_id": "cn_09_002",
+    "article": "81",
+    "module": "CnLaw.Semantics.Procedural.AdministrativeLitigation.TrialDeadlines",
+    "theorem": "CnLaw.Semantics.AdministrativeLitigation.TrialDeadlines.first_and_appeal_coincide_iff"
+  },
+  {
+    "law_id": "cn_09_002",
+    "article": "81",
+    "module": "CnLaw.Semantics.Procedural.AdministrativeLitigation.TrialDeadlines",
+    "theorem": "CnLaw.Semantics.AdministrativeLitigation.TrialDeadlines.appeal_start_does_not_move_first"
+  },
+  {
+    "law_id": "cn_09_002",
+    "article": "81",
+    "module": "CnLaw.Semantics.Procedural.AdministrativeLitigation.TrialDeadlines",
+    "theorem": "CnLaw.Semantics.AdministrativeLitigation.TrialDeadlines.others_extendable"
+  },
+  {
+    "law_id": "cn_09_002",
+    "article": "81",
+    "module": "CnLaw.Semantics.Procedural.AdministrativeLitigation.TrialDeadlines",
+    "theorem": "CnLaw.Semantics.AdministrativeLitigation.TrialDeadlines.extensions_unbounded"
+  },
+  {
+    "law_id": "cn_09_002",
+    "article": "83",
+    "module": "CnLaw.Semantics.Procedural.AdministrativeLitigation.TrialDeadlines",
+    "theorem": "CnLaw.Semantics.AdministrativeLitigation.TrialDeadlines.summary_not_extendable"
+  },
+  {
+    "law_id": "cn_09_002",
+    "article": "83",
+    "module": "CnLaw.Semantics.Procedural.AdministrativeLitigation.TrialDeadlines",
+    "theorem": "CnLaw.Semantics.AdministrativeLitigation.TrialDeadlines.summary_has_no_extension"
+  },
+  {
+    "law_id": "cn_09_002",
+    "article": "88",
+    "module": "CnLaw.Semantics.Procedural.AdministrativeLitigation.TrialDeadlines",
+    "theorem": "CnLaw.Semantics.AdministrativeLitigation.TrialDeadlines.extension_keeps_start"
+  }
+]
