@@ -1,0 +1,206 @@
+[
+  {
+    "law_id": "cn_05_040",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.localShareScope_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.localShareScope_negated_out_of_scope"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.localShareScope_undetermined_stays"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.subprovincialApprovalDuty_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.subprovincialApprovalDuty_negated_not_applicable"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.subprovincialApprovalDuty_undetermined_stays"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.countyReductionEffective_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.countyReductionEffective_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "29",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.countyReductionEffective_undetermined_stays"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.superDeductionEligible_established_if_either"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.superDeductionEligible_negated_only_both"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "30",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.superDeductionEligible_undetermined_if_any"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.ventureCapitalCreditEligible_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.ventureCapitalCreditEligible_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "31",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.ventureCapitalCreditEligible_undetermined_stays"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.acceleratedDepreciationEligible_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.acceleratedDepreciationEligible_negated_blocks"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.acceleratedDepreciationEligible_undetermined_stays"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.acceleratedMethodChoice_established_if_either"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.acceleratedMethodChoice_negated_only_both"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "32",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.acceleratedMethodChoice_undetermined_if_any"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.resourceIncomeReduction_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.resourceIncomeReduction_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "33",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.resourceIncomeReduction_undetermined_stays"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.equipmentTaxCreditEligible_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.equipmentTaxCreditEligible_negated_blocks"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "34",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.equipmentTaxCreditEligible_undetermined_stays"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "35",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.specificMeasuresByStateCouncil_always_undetermined"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.specialPolicyTrigger_established_if_either"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.specialPolicyTrigger_negated_only_both"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.specialPolicyTrigger_undetermined_if_any"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.specialPolicyFilingDuty_established_iff"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.specialPolicyFilingDuty_negated_not_applicable"
+  },
+  {
+    "law_id": "cn_05_040",
+    "article": "36",
+    "module": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives",
+    "theorem": "CnLaw.Semantics.Economic.CorporateIncomeTax.TaxIncentives.specialPolicyFilingDuty_undetermined_stays"
+  }
+]
