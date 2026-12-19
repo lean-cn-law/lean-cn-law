@@ -1,0 +1,98 @@
+[
+  {
+    "law_id": "cn_07_001",
+    "article": "176",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit.permitDuty_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "176",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit.class2_and_residual_boundaries"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "180",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit.issuance_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "180",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit.local_special_boundary"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "180",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit.residual_condition_boundary"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "182",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit.renewal_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "182",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit.renewal_boundaries"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "182",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit.validity_exact"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "183",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit.monitoring_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "183",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit.retention_exact"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "183",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit.premature_disposal_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "184",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit.automatic_monitoring_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "184",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit.anomaly_response_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "184",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit.anomaly_report_pending"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "185",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit.disclosure_breach_iff"
+  },
+  {
+    "law_id": "cn_07_001",
+    "article": "185",
+    "module": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit",
+    "theorem": "CnLaw.Semantics.Ecology.EcologicalCode.PollutantDischargePermit.other_disclosure_boundary"
+  }
+]
