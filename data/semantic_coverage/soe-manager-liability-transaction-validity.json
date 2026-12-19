@@ -1,0 +1,104 @@
+[
+  {
+    "law_id": "cn_05_042",
+    "article": "70",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity",
+    "theorem": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity.representativeLiability_established_iff"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "70",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity",
+    "theorem": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity.representativeLiability_discipline_needs_both"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "70",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity",
+    "theorem": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity.representativeLiability_no_loss_no_compensation"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "70",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity",
+    "theorem": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity.representativeLiability_outside_scope_undetermined"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "71",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity",
+    "theorem": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity.managerBreachLiability_established_iff"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "71",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity",
+    "theorem": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity.managerBreachLiability_no_loss_no_compensation"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "71",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity",
+    "theorem": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity.managerBreachLiability_misconduct_negated_blocks"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "71",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity",
+    "theorem": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity.managerBreachLiability_outside_scope_undetermined"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "71",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity",
+    "theorem": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity.illgottenIncomeRecovery_established_iff"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "71",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity",
+    "theorem": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity.illgottenIncomeRecovery_independent_of_loss"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "71",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity",
+    "theorem": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity.illgottenIncomeRecovery_outside_scope_undetermined"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "71",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity",
+    "theorem": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity.majorLossDismissal_established_iff"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "71",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity",
+    "theorem": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity.majorLossDismissal_general_loss_insufficient"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "71",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity",
+    "theorem": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity.majorLossDismissal_outside_scope_undetermined"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "72",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity",
+    "theorem": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity.collusionTransactionInvalid_established_iff"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "72",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity",
+    "theorem": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity.collusionTransactionInvalid_negated_dominates"
+  },
+  {
+    "law_id": "cn_05_042",
+    "article": "72",
+    "module": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity",
+    "theorem": "CnLaw.Semantics.Economic.StateOwnedAssets.LiabilityAndTransactionValidity.collusionTransactionInvalid_undetermined_only_when_relevant"
+  }
+]
