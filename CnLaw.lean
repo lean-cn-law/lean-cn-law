@@ -193,6 +193,7 @@ import CnLaw.Semantics.Administrative.BasicHealthcare.InstitutionFines
 import CnLaw.Semantics.Administrative.BloodDonation.ClinicalSafety
 import CnLaw.Semantics.Administrative.BloodDonation.Trading
 import CnLaw.Semantics.Administrative.CivilAirDefense.Liability
+import CnLaw.Semantics.Administrative.CivilServant.Discipline
 import CnLaw.Semantics.Administrative.CivilServant.Exit
 import CnLaw.Semantics.Administrative.CoastGuard.Expedited
 import CnLaw.Semantics.Administrative.CoastGuard.MaritimePowers
@@ -215,6 +216,7 @@ import CnLaw.Semantics.Administrative.DefenseTransport.ReservesAndLiability
 import CnLaw.Semantics.Administrative.Degree.GrantingProcedure
 import CnLaw.Semantics.Administrative.Degree.ReviewRoutes
 import CnLaw.Semantics.Administrative.DiplomaticPersonnel.RankAuthority
+import CnLaw.Semantics.Administrative.DriverPoints.Education
 import CnLaw.Semantics.Administrative.DrugAdministration.InspectionConclusion
 import CnLaw.Semantics.Administrative.DrugAdministration.MarketAccess
 import CnLaw.Semantics.Administrative.DrugControl.Definitions
@@ -252,6 +254,7 @@ import CnLaw.Semantics.Administrative.FrontierHealthQuarantine.PortResponse
 import CnLaw.Semantics.Administrative.HigherEducation.Establishment
 import CnLaw.Semantics.Administrative.HigherEducation.Governance
 import CnLaw.Semantics.Administrative.Highway.HighwayFine
+import CnLaw.Semantics.Administrative.IdentityCard.Procedures
 import CnLaw.Semantics.Administrative.InfectiousDisease.Construction
 import CnLaw.Semantics.Administrative.InfectiousDisease.Control
 import CnLaw.Semantics.Administrative.IntangibleHeritage.NationalList
@@ -267,6 +270,7 @@ import CnLaw.Semantics.Administrative.MentalHealth.Treatment
 import CnLaw.Semantics.Administrative.Meteorology.AssessmentSubjects
 import CnLaw.Semantics.Administrative.Meteorology.Media
 import CnLaw.Semantics.Administrative.Meteorology.Services
+import CnLaw.Semantics.Administrative.Museum.Penalties
 import CnLaw.Semantics.Administrative.NationalIntelligence.NationalIntelligence
 import CnLaw.Semantics.Administrative.Notarization.EffectsAndReview
 import CnLaw.Semantics.Administrative.Notarization.Issuance
@@ -284,6 +288,7 @@ import CnLaw.Semantics.Administrative.Passport.Issuance
 import CnLaw.Semantics.Administrative.PeacetimeCivilAirDefense.WorksAndNotices
 import CnLaw.Semantics.Administrative.PeoplePolice.Appointment
 import CnLaw.Semantics.Administrative.PeoplePolice.Powers
+import CnLaw.Semantics.Administrative.Physicians.AssessmentTraining
 import CnLaw.Semantics.Administrative.Physicians.ClinicalConsent
 import CnLaw.Semantics.Administrative.Physicians.Practice
 import CnLaw.Semantics.Administrative.PlaOfficerRank.RankLoss
@@ -313,6 +318,11 @@ import CnLaw.Semantics.Administrative.PublicInstitutionPersonnel.Probation
 import CnLaw.Semantics.Administrative.PublicInstitutionPersonnel.SingleDiscipline
 import CnLaw.Semantics.Administrative.PublicLibrary.EstablishmentAndOperations
 import CnLaw.Semantics.Administrative.PublicLibrary.ReaderRights
+import CnLaw.Semantics.Administrative.PublicSecurityPenalty.DecisionProcedure
+import CnLaw.Semantics.Administrative.PublicSecurityPenalty.FineCollectionDetentionSuspension
+import CnLaw.Semantics.Administrative.PublicSecurityPenalty.PersonalPropertyRights
+import CnLaw.Semantics.Administrative.PublicSecurityPenalty.ProcedureInspectionSeizure
+import CnLaw.Semantics.Administrative.PublicSecurityPenalty.ProcedureInvestigationRecusal
 import CnLaw.Semantics.Administrative.PublicServices.Culture
 import CnLaw.Semantics.Administrative.PublicServices.Education
 import CnLaw.Semantics.Administrative.PublicServices.Identity
@@ -371,6 +381,7 @@ import CnLaw.Semantics.CivilCommercial.Bankruptcy.Interest
 import CnLaw.Semantics.CivilCommercial.Bankruptcy.Meeting
 import CnLaw.Semantics.CivilCommercial.Bankruptcy.PaymentAvoidance
 import CnLaw.Semantics.CivilCommercial.Bankruptcy.PetitionReview
+import CnLaw.Semantics.CivilCommercial.Bankruptcy.PlanDistribution
 import CnLaw.Semantics.CivilCommercial.Bankruptcy.Procedure
 import CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorganizationManagement
 import CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorganizationPlan
@@ -382,6 +393,7 @@ import CnLaw.Semantics.CivilCommercial.Bankruptcy.Transit
 import CnLaw.Semantics.CivilCommercial.Bankruptcy.VoidActs
 import CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriods
 import CnLaw.Semantics.CivilCommercial.Bills.RecourseSettlement
+import CnLaw.Semantics.CivilCommercial.CarWarranty.Repairs
 import CnLaw.Semantics.CivilCommercial.CivilCode
 import CnLaw.Semantics.CivilCommercial.CivilCodeSupplement
 import CnLaw.Semantics.CivilCommercial.CollectiveEconomy.FormationAndDivision
@@ -432,6 +444,7 @@ import CnLaw.Semantics.CivilCommercial.ConsumerProtection.OnlineReturns
 import CnLaw.Semantics.CivilCommercial.ConsumerProtection.PrepaidRefundEligibility
 import CnLaw.Semantics.CivilCommercial.ConsumerProtection.PrepaidSettlement
 import CnLaw.Semantics.CivilCommercial.ConsumerProtection.QualityRemedies
+import CnLaw.Semantics.CivilCommercial.ConsumerProtection.ReturnSettlement
 import CnLaw.Semantics.CivilCommercial.Contracts.AcceptanceLateChangeRules
 import CnLaw.Semantics.CivilCommercial.Contracts.AssignedClaimSetoff
 import CnLaw.Semantics.CivilCommercial.Contracts.AssignmentRestriction
@@ -629,6 +642,7 @@ import CnLaw.Semantics.CivilCommercial.GeneralProvisions.StatutoryTimePeriod
 import CnLaw.Semantics.CivilCommercial.GeneralProvisions.ThirdPartyFraudVoidable
 import CnLaw.Semantics.CivilCommercial.GeneralProvisions.UnauthorizedAgencyTriple
 import CnLaw.Semantics.CivilCommercial.GeneralProvisions.VictimChoiceElection
+import CnLaw.Semantics.CivilCommercial.GeneralProvisions.VoidableGrounds
 import CnLaw.Semantics.CivilCommercial.Insurance.BeneficiaryShares
 import CnLaw.Semantics.CivilCommercial.Insurance.CommercialInsurance
 import CnLaw.Semantics.CivilCommercial.Insurance.DeathInsuranceConsent
@@ -828,6 +842,7 @@ import CnLaw.Semantics.Constitutional.CourtOrganization.Adjudication
 import CnLaw.Semantics.Constitutional.Deputies.Duties
 import CnLaw.Semantics.Constitutional.DevelopmentPlanning.Adjustment
 import CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Immunity
+import CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Inviolability
 import CnLaw.Semantics.Constitutional.EEZContinentalShelf.Approval
 import CnLaw.Semantics.Constitutional.Election.DirectElectionProvisions
 import CnLaw.Semantics.Constitutional.Election.Procedure
@@ -917,6 +932,7 @@ import CnLaw.Semantics.Criminal.Counterespionage.Measures
 import CnLaw.Semantics.Criminal.GeneralProvisions.Applicability
 import CnLaw.Semantics.Criminal.GeneralProvisions.CriminalPrincipalScope
 import CnLaw.Semantics.Criminal.GeneralProvisions.Inchoate
+import CnLaw.Semantics.Criminal.GeneralProvisions.SurrenderAndMerit
 import CnLaw.Semantics.Criminal.Sentencing.CommutationParole
 import CnLaw.Semantics.Criminal.Sentencing.CriminalConfiscation
 import CnLaw.Semantics.Criminal.Sentencing.CriminalFine
@@ -1001,7 +1017,9 @@ import CnLaw.Semantics.Economic.EnterpriseValuation.AppraisalDuties
 import CnLaw.Semantics.Economic.ExportControl.Licensing
 import CnLaw.Semantics.Economic.FarmlandOccupation.LocalRates
 import CnLaw.Semantics.Economic.Finance.DepositInsuranceCap
+import CnLaw.Semantics.Economic.Finance.TermSavings
 import CnLaw.Semantics.Economic.FinancialRegulation.BeneficialOwnership
+import CnLaw.Semantics.Economic.FinancialRegulation.BeneficialOwnershipEquity
 import CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankFines
 import CnLaw.Semantics.Economic.FinancialRegulation.Futures.SupervisionMeasures
 import CnLaw.Semantics.Economic.FinancialRegulation.PublicOffer
@@ -1115,6 +1133,7 @@ import CnLaw.Semantics.Economic.GovernmentProcurement.Tender.Review
 import CnLaw.Semantics.Economic.GovernmentProcurement.Tender.Submission
 import CnLaw.Semantics.Economic.GovernmentProcurement.Tender.Time
 import CnLaw.Semantics.Economic.GuangdongSEZ.Employment
+import CnLaw.Semantics.Economic.HainanFreeTradePort.Investment
 import CnLaw.Semantics.Economic.HainanFreeTradePort.TradeAndCustomsTax
 import CnLaw.Semantics.Economic.HighwayProtection.Permits
 import CnLaw.Semantics.Economic.ImportExportInspection.Export
@@ -1159,12 +1178,22 @@ import CnLaw.Semantics.Economic.PrivateEconomy.MarketSafeguards
 import CnLaw.Semantics.Economic.PrivateEconomy.Payments
 import CnLaw.Semantics.Economic.ProductQuality.Labels
 import CnLaw.Semantics.Economic.ProductQuality.Remedies
+import CnLaw.Semantics.Economic.Railway.ChildTickets
 import CnLaw.Semantics.Economic.Railway.Delivery
 import CnLaw.Semantics.Economic.Railway.LossCompensation
 import CnLaw.Semantics.Economic.Railway.PassengerFares
 import CnLaw.Semantics.Economic.ResourceTax.ReliefConditions
+import CnLaw.Semantics.Economic.RuralRevitalization.Culture
+import CnLaw.Semantics.Economic.RuralRevitalization.DepartmentsIndustry
+import CnLaw.Semantics.Economic.RuralRevitalization.Ecology
+import CnLaw.Semantics.Economic.RuralRevitalization.GeneralProvisions
+import CnLaw.Semantics.Economic.RuralRevitalization.GovernanceIntegration
+import CnLaw.Semantics.Economic.RuralRevitalization.IndustryIncome
 import CnLaw.Semantics.Economic.RuralRevitalization.LandUse
+import CnLaw.Semantics.Economic.RuralRevitalization.Organization
 import CnLaw.Semantics.Economic.RuralRevitalization.Reporting
+import CnLaw.Semantics.Economic.RuralRevitalization.SeedTechnology
+import CnLaw.Semantics.Economic.RuralRevitalization.TalentSupport
 import CnLaw.Semantics.Economic.SMESafeguards.InspectionsAndCharges
 import CnLaw.Semantics.Economic.SMESupport.FundingAndPayment
 import CnLaw.Semantics.Economic.SeedLaw.Quality
@@ -1175,8 +1204,10 @@ import CnLaw.Semantics.Economic.SmePayments.SmeInterest
 import CnLaw.Semantics.Economic.SmePayments.SmePaymentBalance
 import CnLaw.Semantics.Economic.SmePayments.SmePaymentTerms
 import CnLaw.Semantics.Economic.StampDuty.PriceAndVenue
+import CnLaw.Semantics.Economic.StampDuty.TaxpayerAndCalculation
 import CnLaw.Semantics.Economic.Statistics.Sharing
 import CnLaw.Semantics.Economic.Statistics.Survey
+import CnLaw.Semantics.Economic.TaxCollection.DeferralAndLateFee
 import CnLaw.Semantics.Economic.TaxCollection.Procedure
 import CnLaw.Semantics.Economic.Taxation.AdvertisingCarryforward
 import CnLaw.Semantics.Economic.Taxation.AnnualSettlementThreshold
@@ -1305,6 +1336,7 @@ import CnLaw.Semantics.Procedural.CivilProcedure.OrdinaryTrial
 import CnLaw.Semantics.Procedural.CivilProcedure.OwnerlessProperty
 import CnLaw.Semantics.Procedural.CivilProcedure.PaymentOrderClaims
 import CnLaw.Semantics.Procedural.CivilProcedure.PreActionPreservation
+import CnLaw.Semantics.Procedural.CivilProcedure.PropertyFeeReview
 import CnLaw.Semantics.Procedural.CivilProcedure.Recusal
 import CnLaw.Semantics.Procedural.CivilProcedure.RetrialApplicationWindow
 import CnLaw.Semantics.Procedural.CivilProcedure.SecurityRealization
@@ -1312,6 +1344,8 @@ import CnLaw.Semantics.Procedural.CivilProcedure.ServiceOfProcessPeriods
 import CnLaw.Semantics.Procedural.CivilProcedure.SmallClaims
 import CnLaw.Semantics.Procedural.CivilProcedure.ThirdPartyRevocation
 import CnLaw.Semantics.Procedural.CommunityCorrections.Execution
+import CnLaw.Semantics.Procedural.CriminalProcedure.AppealProcedure
+import CnLaw.Semantics.Procedural.CriminalProcedure.BailResidence
 import CnLaw.Semantics.Procedural.CriminalProcedure.CompulsoryMedical
 import CnLaw.Semantics.Procedural.CriminalProcedure.CriminalAppealHearing
 import CnLaw.Semantics.Procedural.CriminalProcedure.CriminalAppealWithdrawal
@@ -1408,11 +1442,14 @@ import CnLaw.Semantics.Social.EmploymentPromotion.EqualRecruitment
 import CnLaw.Semantics.Social.EmploymentPromotion.Services
 import CnLaw.Semantics.Social.FamilyEducation.Duties
 import CnLaw.Semantics.Social.FamilyEducation.Interventions
+import CnLaw.Semantics.Social.FamilyEducation.PurposeDefinitionImplementation
+import CnLaw.Semantics.Social.FamilyEducation.SocialSupportLiability
 import CnLaw.Semantics.Social.FamilyViolence.Protection
 import CnLaw.Semantics.Social.HazardousChemicals.SafeUse
 import CnLaw.Semantics.Social.HomeLeave.Entitlement
 import CnLaw.Semantics.Social.HousingProvidentFund.Contributions
 import CnLaw.Semantics.Social.HousingProvidentFund.Opening
+import CnLaw.Semantics.Social.HousingProvidentFund.Recovery
 import CnLaw.Semantics.Social.HousingProvidentFund.Relief
 import CnLaw.Semantics.Social.HousingProvidentFund.Withdrawal
 import CnLaw.Semantics.Social.JuvenileEducation.EarlyIntervention
@@ -1443,6 +1480,7 @@ import CnLaw.Semantics.Social.LaborContract.ExitHealthCheck
 import CnLaw.Semantics.Social.LaborContract.FirstHireDoubleWage
 import CnLaw.Semantics.Social.LaborContract.ForeignWorkerRecognition
 import CnLaw.Semantics.Social.LaborContract.LaborDispatchFine
+import CnLaw.Semantics.Social.LaborContract.LaborDispatchFinePatched
 import CnLaw.Semantics.Social.LaborContract.MaternityLeave
 import CnLaw.Semantics.Social.LaborContract.MedicalLeave
 import CnLaw.Semantics.Social.LaborContract.NonFullTimeWork
@@ -1471,6 +1509,7 @@ import CnLaw.Semantics.Social.LaborDisputes.Overage
 import CnLaw.Semantics.Social.LaborDisputes.Parties
 import CnLaw.Semantics.Social.LaborDisputes.PaymentOrder
 import CnLaw.Semantics.Social.LaborInspection.Investigation
+import CnLaw.Semantics.Social.LaborInspection.JointReview
 import CnLaw.Semantics.Social.LaborInspection.Period
 import CnLaw.Semantics.Social.LegalAid.AidReview
 import CnLaw.Semantics.Social.LegalAid.Eligibility
@@ -1588,6 +1627,7 @@ import CnLaw.Semantics.Social.TradeUnions.Transfer
 import CnLaw.Semantics.Social.UnemploymentInsurance.BenefitDuration
 import CnLaw.Semantics.Social.UnemploymentInsurance.ContributionRetention
 import CnLaw.Semantics.Social.UnemploymentInsurance.MedicalInsurance
+import CnLaw.Semantics.Social.UnemploymentInsurance.RepeatClaim
 import CnLaw.Semantics.Social.UnionParticipation.CollectiveRights
 import CnLaw.Semantics.Social.VeteransProtection.RetirementPay
 import CnLaw.Semantics.Social.VeteransProtection.Support
@@ -1596,12 +1636,14 @@ import CnLaw.Semantics.Social.WagePayment.BankGuarantee
 import CnLaw.Semantics.Social.WagePayment.BeijingPartialHoliday
 import CnLaw.Semantics.Social.WagePayment.BeijingWageBasis
 import CnLaw.Semantics.Social.WagePayment.ConstructionWageAdvance
+import CnLaw.Semantics.Social.WagePayment.DeductionGrounds
 import CnLaw.Semantics.Social.WagePayment.FundProtection
 import CnLaw.Semantics.Social.WagePayment.Guarantee
 import CnLaw.Semantics.Social.WagePayment.ListCreditRepair
 import CnLaw.Semantics.Social.WagePayment.LossDeduction
 import CnLaw.Semantics.Social.WagePayment.MigrantWageListing
 import CnLaw.Semantics.Social.WagePayment.MigrantWageSuccession
+import CnLaw.Semantics.Social.WagePayment.MinimumWageComponents
 import CnLaw.Semantics.Social.WagePayment.Payday
 import CnLaw.Semantics.Social.WagePayment.ShenzhenBonus
 import CnLaw.Semantics.Social.WagePayment.ShenzhenRestPay
@@ -1615,6 +1657,7 @@ import CnLaw.Semantics.Social.WagePayment.ShenzhenWitnessPay
 import CnLaw.Semantics.Social.WomenAtWork.EqualityAndExpiry
 import CnLaw.Semantics.Social.WomenRightsProtection.Safeguards
 import CnLaw.Semantics.Social.WorkInjury.Assessment
+import CnLaw.Semantics.Social.WorkInjury.CommuteRevision
 import CnLaw.Semantics.Social.WorkInjury.DeathLumpSum
 import CnLaw.Semantics.Social.WorkInjury.DecisionPeriod
 import CnLaw.Semantics.Social.WorkInjury.DependentChild
@@ -1663,7 +1706,14 @@ import CnLaw.Examples.GovernmentProcurement.Replay
 import CnLaw.Examples.GovernmentProcurement.RuleGauge
 import CnLaw.Examples.GovernmentProcurement.Spillover
 import CnLaw.Examples.GovernmentProcurement.Walkthrough
+import CnLaw.Examples.GuidingCases.Adjustment
+import CnLaw.Examples.GuidingCases.Observation
+import CnLaw.Examples.GuidingCases.SeaUse
+import CnLaw.Examples.GuidingCases.Settlement
+import CnLaw.Examples.GuidingCases.Streaming
+import CnLaw.Examples.GuidingCases.Traffic
 import CnLaw.Examples.IncomeTaxRoyaltyRounding
+import CnLaw.Examples.IncomeTaxSpecialDeductions
 import CnLaw.Examples.PrcStateCouncilHolidays2024To2025
 import CnLaw.Examples.PropertyOvercharge
 import CnLaw.Findings.AdminRegsZ3Discoveries

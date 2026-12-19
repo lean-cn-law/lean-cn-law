@@ -6034,6 +6034,30 @@ A100000 第27行（A107030 已核实的当年抵扣额）须不超过第24行减
 
 ---
 
+## 进入使馆、处理外交邮袋与查验私人行李的界限
+
+模块 `CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Inviolability`，命名空间 `CnLaw.Semantics.DiplomaticPrivileges.Inviolability`。
+
+[《中华人民共和国外交特权与豁免条例》](https://www.mfa.gov.cn/wjb_673085/zfxxgk_674865/zcfg/fl/200403/t20040304_9276664.shtml)（`cn_02_011`）于 1986-09-05 通过、公布并施行。2026-12-18 核对外交部所载中文文本，本专题引文与固定镜像 `lexifina/china-law@8cfb75cf/法律/外交特权与豁免条例` 一致。[全国人大现行有效法律目录](https://www.npc.gov.cn/c2/c30834/202603/P020260316580245162685.pdf)列为 1986 年通过，检索未见 2026-08-28 后修改或废止本条例的决定。
+
+| 条款 | 核验问题与边界 | 定理 |
+| --- | --- | --- |
+| 4.1 | 馆舍保护与馆舍资格始终同值，不受进入者身份、馆长或其授权人员是否同意的影响。中国国家工作人员进入馆舍，馆长或经其授权者事先同意即可满足该要件。两路均否定才认定欠缺同意。人员或馆舍资格未确认，进入判断未定。 | `mission_entry_protection_eq_premises`、`mission_entry_consent_iff`、`mission_entry_missing_authority`、`mission_entry_outside_scope` |
+| 6、10.1 | 使馆档案、文件或来往公文各有保护依据。获准进入不解除馆舍或档案的不受侵犯。 | `mission_record_basis_iff`、`mission_consent_preserves_records` |
+| 10.2 | 对已确认的外交邮袋，开拆或扣留各自触及禁令。资格未确认时不推断可以开拆。 | `diplomatic_bag_prohibition_iff`、`diplomatic_bag_status_unresolved` |
+| 10.3 | 每件均须是外交文件或公务用品，还须加封、有可识别的外部标记。清单完整是核实全部物品的证据要求。已知部分合规而清单不全时，整袋合规未定。 | `diplomatic_bag_compliance_iff`、`diplomatic_bag_incomplete_manifest` |
+| 12、21 | 在人身不受侵犯的范围内，逮捕或拘留任一措施均触及禁令。外交代表资格未确认时，人身、寓所及财产判断均未定。 | `diplomatic_restraint_iff`、`diplomatic_unconfirmed_agent` |
+| 13.1、13.2 | 对受保护行为分别核实寓所和财产。第14条对该财产另有规定与否由外部核定，只改变财产判断，未查明时财产判断未定。 | `diplomatic_property_only_exception` |
+| 18.2 | 中国有关机关须有重大理由推定外交代表私人行李内有第1款免税范围外、禁止运进、禁止运出或检疫管制物品。四路均否定才确认免验。查验时另须本人或其授权者在场。 | `diplomatic_inspection_iff`、`diplomatic_exemption_iff` |
+| 18.2 | 仅检疫事由成立而本人和授权者均不在场，免验例外成立，当场仍不能查验。行李适用资格或机关权限未确认，两项均未定。 | `diplomatic_quarantine_presence`、`diplomatic_inspection_scope` |
+| 21 | 中国公民或获在华永久居留资格的外国人仅就公务行为受此保护。两种身份同时报真时未定。永久居留外国人的私人行为不在此路径内，不能由此推导强制措施合法。 | `diplomatic_official_limit`、`diplomatic_status_conflict`、`diplomatic_special_private_act` |
+
+按同一行为核实身份及公务性质。事实分为已证实、已否定和未定。邮袋合规与资格分查，私人行李查验例外不授权开拆邮袋。第18条第1款仅用于定位免税范围，具体免税资格和重大理由须另核。第13条只核寓所及财产不受侵犯，未计算积极保护措施。第14、15、20、25条不增加登记，相关管辖及执行问题见[原专题](mapping/constitutional/diplomatic-privileges.md)。
+
+个案另查第26条对等待遇及第27条的条约、协议。按第27条，条约另有规定时适用条约，但排除中国声明保留的条款，双边协议另有规定时按协议执行。[《维也纳外交关系公约》](https://www.mfa.gov.cn/wjb_673085/zfxxgk_674865/gknrlb/tywj/tyqk/200404/t20040408_7949263.shtml)第22、24、27、29、30、36、38条可供对读。例如第22条写馆长许可，条例第4条明列其授权人员，具体授权能否归于馆长须核实。[外交部条约数据库](https://treaty.mfa.gov.cn/Treaty/web/detail1.jsp?objid=1531876003781)列中国保留第14、16条。本模型不裁定个案条约适用，不主张立法缺陷。逐条原文与规则的机器对照缺少唯一已审核快照，法律解释待复核。
+
+---
+
 ## 使馆行政技术人员及家属的管辖与执行豁免
 
 [《中华人民共和国外交特权与豁免条例》](https://www.mfa.gov.cn/wjb_673085/zfxxgk_674865/zcfg/fl/200403/t20040304_9276664.shtml)于1986年9月5日通过、公布并施行。[Lean 模型](../CnLaw/Semantics/Constitutional/DiplomaticPrivileges/Immunity.lean)仅计算第20条第2款首句转引的民事、行政管辖抗辩及判决执行豁免。事实取已证实、已否定或未定。以下定理属于 `CnLaw.Semantics.DiplomaticPrivileges`。
@@ -7296,6 +7320,24 @@ A100000 第27行（A107030 已核实的当年抵扣额）须不超过第24行减
 
 ---
 
+## 重整计划执行终止后，谁还需要等待分配？
+
+[《中华人民共和国企业破产法》](https://xzfy.moj.gov.cn/c/2021-01-06/487747.shtml)第93条第2、3款，2006年8月27日通过，2007年6月1日施行（`cn_03_020`）。模块 `CnLaw.Semantics.CivilCommercial.Bankruptcy.PlanDistribution`，命名空间 `CnLaw.Semantics.Bankruptcy.PlanDistribution`。
+
+| 条款 | 判断及适用范围 | 证明 |
+| --- | --- | --- |
+| 93(2) | 法院裁定终止执行后，调整承诺失效，计划内已受清偿仍有效。按调整前核定债权额（分）扣除已受清偿。无裁定、裁定待查、原额为零或受偿超过原额，均不输出余额。 | `account_unavailable`、`payment_preserved` |
+| 93(2)–(3) | 对成功核账的债权，补差条件等价于余额为正且本人受偿比例不高于任何其他同顺位债权人。 | `account_gate_iff` |
+| 93(3) | 若要求全员比例相等，任意两人比例不同就会阻断全组。若允许先补差，只要有人未足额受偿就有人通过，通过者比例相同。有余额时，两种解释就“有没有人通过”产生分歧，当且仅当组内存在比例差。 | `unequal_blocks_all`、`catchUp_exists_iff`、`tied_minima`、`disagreement_iff` |
+
+[民商法复核帖第17项的异议](https://github.com/lean-cn-law/lean-cn-law/issues/443#issuecomment-7644015999)质疑初筛线索 `db18654231f3` 将等待条件同样施加给落后者。例如三人累计受偿额与原债权额分别为 20/100、20/200、0/50，补差读法下只有第三人通过。第三人补至 5/50 时，第二、三人并列。全员相等读法下这两轮都无人通过。两种解释均为 `unverified`。
+
+调用方须提供同一轮完整的同顺位名单，包含本人和零受偿者。按累计受偿额与调整前债权额比较是模型假设。核账失败须查明原因，不能删掉该人后推断整组结论。模型只检查余额及比例条件，未判断资金是否充足、实际分配金额、返还义务或担保效力。
+
+`lapse_exact` 保留裁定的三种事实状态。`equal_member_iff` 和 `catch_up_member_iff` 逐人检验余额、成员身份和与全表的交叉乘积。`reading_correspondence` 固定两种候选读法的范围和结论，`order_invariant` 证明重排不影响任一人的判断。比例为1/3与2/6时，2/6的记录排在第二或第一，两种读法下均通过。
+
+---
+
 ## 管理人取回质物、留置物的金额上限
 
 [《企业破产法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_d60b9e67b65240e4a739143cca5b57a6.html)（2006 年通过，2007 年 6 月 1 日施行）第三十七条第一、二款对应 `CnLaw/Semantics/CivilCommercial/Bankruptcy/BankruptcyRedemption.lean`。仅讨论管理人取回债务人的质物或留置物。法院尚未受理、担保物权无效、被担保债权为零或当时市价未核定时，`assess` 返回 `none`（`outside_iff`）。
@@ -7523,6 +7565,33 @@ https://github.com/orgs/lean-cn-law/projects/1/views/1?pane=issue&itemId=3396642
 
 ---
 
+## 家用汽车三包 · 多次修理后可以要求换车还是退车？
+
+同一质量问题修了五次，每次一小时。假定三包期、购车发票和三包凭证条件均已核实，分别按两部规章测算。旧令第21条的两道门槛都未超过。新令第24条第1款第4项的次数门槛已超过，消费者可以选择换车或退车。若五次分属两个问题，各修三次、两次，只累计五日，两版的累计修理路径都未触发。
+
+[原质检总局令第150号《家用汽车产品修理、更换、退货责任规定》](https://www.samr.gov.cn/fgs/zcfg/art/2023/art_9fba188e30944b618bfe670a00e9a1c5.html)于2012年12月29日公布，2013年10月1日起施行。[市场监管总局令第43号《家用汽车产品修理更换退货责任规定》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_6be7658b4a754005b6c6c25f137076ee.html)于2021年7月22日公布，2022年1月1日起施行，第42条同时废止旧令。[模型](../CnLaw/Semantics/CivilCommercial/CarWarranty/Repairs.lean)分别绑定两令，命名空间为 `CnLaw.Semantics.CarWarranty`。个案适用另查，不能仅按维修日期选令。
+
+| 条文 | 核验内容 | 定理 |
+| --- | --- | --- |
+| 旧第19条第2款、第21条 | 全部质量修理超过35日，或同一问题超过5次，消费者可要求销售者更换。扣除按规定明示的定制特殊件运输和外出救援路途。 | `old_exchange_iff`、`old_whole_days`、`old_short_days`、`old_partial_days` |
+| 旧第23条 | 在三包有效期内符合更换条件，既无同品牌同型号车，也无不低于原配置的车，消费者可选择退货。更换条件可以来自其他条文。 | `old_return_iff` |
+| 新第24条第1款第4项、第3款及第40条 | 全部质量修理超过30日或同一问题超过4次，由消费者选择更换或退货。按新令核定定制特殊件，另扣动力蓄电池运输及救援路途。 | `new_choice_iff`、`new_net_days` |
+| 两令对照 | 同一问题第5次，旧令计时不超过35日。另验冲突记录和扣除超过总时长。 | `fifth_visit`、`unresolved_records`、`inconsistent_time` |
+| 旧第21条第2款与新第24条第3款的计时记录 | 按各令扣除合计核对总时长。总时长、定制特殊件运输或救援路途任一未知，两令日数均待核。只有新令需要单列的动力蓄电池运输时间。 | `old_excess_time`、`new_excess_time`、`missing_common_time`、`missing_battery_time` |
+
+一次修理共60分钟，定制特殊件运输占10分钟，救援路途占20分钟。另报不重叠的动力蓄电池运输29、30或31分钟，新令分别计一日、零日或因记录矛盾待核。电池运输时间未知时，新令也待核。旧令在这四种情形下均计一日。待核是对记录矛盾或缺失的处理，不据此判断责任。
+
+### 如何核对记录
+
+- 旧第17条和新第18条均须核实际三包有效期。最低保障为2年或5万公里，以先到者为准。旧令从开票起算，新令开票与交付不同日时从交付起算。包修期另计。输入须核实约定延长、换车重算等事实。凭证条件包括旧第27条申请补办后继续享权的情形。新第14条可补办，第19条免费修理时的核验免证规则没有自动移用于第24条。
+- 仅录本车该周期内的质量修理。以实际修理事件编号去重，同号异文或清单不完整待核。问题编号须有事实支持，一次多问题分别计次，时间只算一次。未知分组或时长令相应汇总待核，另一支仍可独立成立。模型不估算残缺清单的上下界。
+- 从确定修理到完工，以能精确表示的分钟输入。先扣除互不重叠的法定时间，普通待件不一概扣除。净零计零，扣除超总时长待核。新令按次满24小时计一日，余时进一日后累加。旧令参照第19条，不足一日的正时长计一日，超过一日又有余时的换算留待复核。
+- 输出只核相应路径。旧第20条、新第22、23条及第24条其他各项等仍须另查。未判断免责、补偿费用、最终责任或实际履行。
+
+`peak_iff` 把次数超界还原为存在一个问题，其所涉事件数超过界限。`events_unique` 保证核定事件的编号互异，`repeated_copy` 证明追加同一记录不改变事件表。`thresholds_by_issue` 把逐事件计数直接接入两令。七次各一小时，均有同一问题时两令都触发，换成七种不同问题则均不触发。每次重复标注同一问题不增次，`conflicting_records` 证明其余资格成立时同号异文使两令均待核。
+
+---
+
 ## 票据法 · 支票必记事项、授权补记与行为限制
 
 [《票据法》2004年8月28日修正本](https://www.nfra.gov.cn/cn/view/pages/ItemDetail.html?docId=879935)（`cn_03_009`）与中国人民银行[《支付结算办法》](https://www.pbc.gov.cn/zhengwugongkai/attachDir/2025/11/2025111818072979794.pdf)（银发〔1997〕393号，1997年12月1日起施行）共同适用时，按同一张境内纸质支票、同一检查时点核对。[模型与引文](../CnLaw/Semantics/CivilCommercial/NegotiableInstruments/ChequeCompletion.lean)位于 `CnLaw.Semantics.ChequeCompletion`。
@@ -7573,6 +7642,28 @@ https://github.com/orgs/lean-cn-law/projects/1/views/1?pane=issue&itemId=3396642
 | 归责缺证、争议或已认定可归责时分别核验两项请求 | `Finding.review` | `unresolved_cause`、`attributable_review` |
 
 第二句未重述第一句的归责限定。对目的已落空但归责缺证、有争议或可归责于承租人的情形，解除问题留待法律复核。`termination_iff` 仅刻画模型肯定输出，不推导法定解除权必须以租金请求权为前提。
+
+---
+
+## 《民法典》第一百四十七、一百四十八、一百五十一条：重大误解、一方欺诈与显失公平的可撤销事由
+
+[《中华人民共和国民法典》](https://www.npc.gov.cn/npc/c30834/202006/75ba6483b8344591abd07917e1d25cc8.shtml)（2020-05-28 通过，2021-01-01 施行，`cn_03_001`）第一百四十七条、第一百四十八条、第一百五十一条：重大误解、一方欺诈与显失公平的可撤销事由。第三人欺诈（第149条）、胁迫（第150条）、撤销权除斥期间（第152条）另见既有 `ThirdPartyFraudVoidable`、`DuressRevocableWindow`、`CivilTimeLimits` 模块，本专题不重复。
+
+模块 `CnLaw.Semantics.CivilCommercial.GeneralProvisions.VoidableGrounds` · 命名空间 `CnLaw.Semantics.CivilCommercial.VoidableGrounds`。
+
+| 条款 | 前提、结果与边界 | 证明 |
+| --- | --- | --- |
+| 第一百四十七条（重大误解） | 存在误解、误解达到重大程度、民事法律行为基于该重大误解实施，三者同时成立时行为人取得撤销权。 | `art147_mistake_iff`, `art147_mistake_exact`, `art147_mistake_negated_iff`, `art147_mistake_edges` |
+| 第一百四十八条（一方欺诈） | 一方实施欺诈手段、使对方在违背真实意思情况下实施民事法律行为、民事法律行为已实施，三者同时成立时受欺诈方取得撤销权。 | `art148_party_fraud_iff`, `art148_party_fraud_exact`, `art148_party_fraud_negated_iff`, `art148_party_fraud_edges` |
+| 第一百五十一条（显失公平） | 一方利用对方处于危困状态或者缺乏判断能力、该利用行为致使民事法律行为成立时显失公平、民事法律行为已实施，各项同时成立时受损害方取得撤销权；危困与缺乏判断能力任一成立即可，但均须因果致使成立时显失公平。 | `art151_unfairness_iff`, `art151_unfairness_exact`, `art151_unfairness_negated_iff`, `art151_causation_edges`, `art151_unfairness_edges` |
+
+**未纳入本模块。** 重大误解的对象与“重大”判断、欺诈故意与因果的具体认定、违背真实意思、危困状态/缺乏判断能力/显失公平及第151条因果关系的个案认定、举证责任、撤销权行使程序、除斥期间（第152条）及撤销后的法律后果（第155条等）由外部规范或审理者核定。
+
+**适用说明。** 本模块只表达三类可撤销事由的法定要件与撤销权成立，区分事由成立、权利存续与实际撤销，不判断除斥期间经过后权利是否存续或法院、仲裁机构是否实际撤销，也不评价撤销后的返还、折价补偿或过错责任；第一百五十一条“等情形”保留为开放范围，不自行扩张到未列明情形；第三人欺诈、胁迫与除斥期间均不在本模块范围。以上不作为立法缺陷定性。
+
+**验证。** `lake build CnLaw.Semantics.CivilCommercial.GeneralProvisions.VoidableGrounds`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/CivilCommercial/GeneralProvisions/VoidableGrounds.lean --check-downstream`（全量 8/8 变异拦截，0 存活）；公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+**法源引文核验。** 本模块全部引文逐字核对自 `corpus/civil_code_general.md`；全国覆盖登记见 [`data/semantic_coverage/civil-voidable-grounds.json`](../data/semantic_coverage/civil-voidable-grounds.json)。
 
 ---
 
@@ -10019,6 +10110,26 @@ Lean 模块：
 - 第 23 条第 1 款检查质量、性能、用途和有效期限等应有属性，义务成立和实际缺失分开核对。第 24 条须独立查明不符合质量要求，不能仅凭保证义务或[第 23 条第 3 款举证责任](../CnLaw/Semantics/CivilCommercial/ConsumerProtection/Defect.lean)推断。服务及[第 25 条无理由退货](../CnLaw/Semantics/CivilCommercial/ConsumerProtection/OnlineReturns.lean)另查。
 - 先核对适用的国家规定及当事人约定，冲突和效力有疑问则留待查明。适用[实施条例](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2024/art_0aea188276a44f0baf940ab95ee00e0a.html)（2024 年 7 月 1 日施行）第 18 条时，另查最低期限、安装完成、更换重算、修理期间扣除及退款金额。模型只处理适用普通收货起算的默认七日，不裁判法定解除条件、退货是否及时或个别费用的必要性。
 - 依[《民法典》](https://www.stats.gov.cn/gk/tjfg/xgfxfg/202503/t20250312_1958939.html)第 200 至 204、1259 条的通常计日规则，收货次日起算，含第七日截止前。将公历日序、已按法定休假日校正的末日及是否超过适用截止时点送入[期间判断](../CnLaw/Semantics/CivilCommercial/GeneralProvisions/CivilTimeLimits.lean)。同日行使须确认收货在先。时间不明填 `none`，已查明没有顺延填收货日加七。
+
+---
+
+## 退货时，分两次退足与一次退清有什么区别？
+
+[《中华人民共和国消费者权益保护法实施条例》第18条第2款](https://www.mee.gov.cn/zcwj/gwywj/202403/t20240320_1068830.shtml)（国务院令第778号，2024年3月15日公布，2024年7月1日起施行）对应 [ReturnSettlement.lean](../CnLaw/Semantics/CivilCommercial/ConsumerProtection/ReturnSettlement.lean) 中的 `returnSettlement`。
+
+凭证写明100元，消费者实付80元。经营者未能证明差价，先退80元再退20元，首次少退20元，累计缺口为零。若经营者能够证明差价，一次退80元就没有缺口。实付价高于凭证价时也按同一规则处理。
+
+| 核对事项 | 判断 | Lean 证据 |
+| --- | --- | --- |
+| 适用依据 | 经营者依国家有关规定或与消费者约定履行退货义务。未确认适用时保留否定或未定状态，不给出金额。 | `applies_iff`、`no_basis_no_amount` |
+| 价款证据 | 确认未能证明差价时按凭证价，即使实付金额未录入。其他情形复用 `refundPrice`。两价相同无需等待证明结论，两价不同且证明状态未定时暂不计算。 | `invoice_basis`、`proven_difference`、`equal_prices`、`uncertain_difference`、`missing_actual`、`missing_invoice` |
+| 履行记录 | 缺记录与确认尚未退款分开处理。按时间顺序取首笔正额退款和累计退款，分别计算不足部分，超额时缺口记零。 | `missing_records`、`first_le_sum`、`single_payment_iff`、`split_refund`、`balance_le_initial` |
+
+模型将第二句理解为改变计价依据，沿用第一句的一次性要求。一次履行涉及多个支付渠道时，需先核实并归并同一次履行的入账。金额以分计。缺口仅反映核对时的金额，不判断退货权是否成立、是否逾期或如何处理超付。
+
+`settlement_exact` 对法定、约定以及二者同时成立的路径证明首次与累计缺口的精确值，覆盖任意退款记录和证据缺失。仅有约定、差价已证，凭证价120分、实付90分，分次退40分和50分，缺口为50分与0分。对调两种价格，缺口变为80分与30分。
+
+`basis_exact` 和 `basis_negated_iff` 证明退货依据的核对结果与价格和退款记录无关。只有经营者身份被否定，或法定、约定两种依据均被否定，第一项才是否定。仅约定依据成立时，经营者身份尚待核实与已被否定都不输出金额，但前者仍须保留待核状态。
 
 ---
 
@@ -23030,6 +23141,33 @@ https://www.court.gov.cn/zixun/xiangqing/419382.html
 
 ---
 
+## 公务员录用、定期考核与处分解除
+
+模块 `CnLaw.Semantics.Administrative.CivilServant.Discipline`，命名空间 `CnLaw.Semantics.CivilServant.Discipline`。
+
+[《中华人民共和国公务员法》](https://wb.flk.npc.gov.cn/flfg/PDF/a4eda488197f43099e611ccef594f0bd.pdf)（`cn_04_045`）于 2018-12-29 修订，2019-06-01 施行。[现行有效法律目录](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html)截至 2026-08-28 仍列该版。2026-12-18 检索未发现此后修正，[2026-11-06 修改十五部法律的决定](https://www.sh.msa.gov.cn/hsfg/content.jspx?cid=5FF7C5BF513041BEE0630B4F0AC65B5F)未涉及本法。所引文字与全国人大常委会公报及固定镜像 `lexifina/china-law@8cfb75cf/法律/公务员法` 一致。
+
+| 条款 | 判断与边界 | 定理 |
+| --- | --- | --- |
+| 25(1) | 报考人须同时符合第13条条件和省级以上公务员主管部门规定的拟任职位资格。两组事实分别核定。 | `civil_post_qualifications` |
+| 26(1) | 因犯罪受过刑事处罚、被开除党籍、被开除公职、依法列为失信联合惩戒对象或另有法律规定的禁止情形，任一成立即不得录用。前四项均排除而第五项待核，禁止状态仍待核。 | `civil_recruitment_veto` |
+| 34 | 普通试用期一年。末日前一天和末日尚未触发期满后果。次日起，期满合格应任职，不合格应取消录用，结果不明则两项待核。 | `civil_probation_cutoff`, `civil_probation_neighbours`, `civil_probation_incomplete` |
+| 38(1–2) | 优秀、称职、基本称职、不称职均须书面通知本人。等次未核定时，通知合规性待核。 | `civil_rating_notice` |
+| 39 | 保留等次并列出调整职位、职务、职级、级别、工资及奖励、培训、辞退八项用途。通知另核。未核定等次时不输出依据清单，单次不称职不直接推出辞退。 | `civil_rating_uses` |
+| 62、64(2) | 六类处分中，警告、记过、记大过分别为6、12、18个月，降级、撤职均为24个月。开除无固定期间。 | `civil_penalty_catalogue` |
+| 63(2–3) | 对已作出的处分核调查决定、认定事实和拟处分依据的告知、陈述申辩保障、有无因申辩加重、期限、权限、程序及书面通知本人。期限是否遵守由外部核定。 | `civil_discipline_procedure` |
+| 64(1–2) | 期内不得晋升职务、职级和级别。工资档次禁令仅及记过、记大过、降级、撤职。开除不输出期内判断。 | `civil_discipline_cutoff`, `civil_discipline_no_clock`, `civil_term_neighbours` |
+| 65(1–2) | 开除以外，期满、期内悔改且未再违纪违法才满足本款自动解除条件。确认解除后，工资档次、级别、职务、职级晋升不再受原处分影响。解除降级、撤职不视为恢复原级别、原职务、原职级。 | `civil_automatic_release`, `civil_release_effects` |
+| 65(1) 跨法对照 | 同一警告满6个月且有悔改，期内仅再有不构成应受政务处分违法行为的违纪。按本款不满足自动解除条件，按下述第26条第2款满足。 | `civil_repeat_threshold` |
+
+**计期约定。** 依[《新录用公务员试用期管理办法（试行）》](https://www.huaihua.gov.cn/rsj/c108774/202609/c8e1c3bf2a4b4fea8bc96b5b491c4772.shtml)第2、13条核报到日和顺延情形。顺延等不适用普通试用期的情形返回未决。单项处分起日由外部核定。两者均按日初观察，含首日，用公历月计算，一年计12个月。起日为月初时取最后一个月末日，否则取目标月起日对应日号减一，超出则取月末。例如从2023-08-31起的警告到2024-02-29仍在期内，2024-03-01已过末日。起日缺失、日期无效或倒序均不作时段判断。
+
+**待法学复核。** [《中华人民共和国公职人员政务处分法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_ab57f6e13fa04bb0be9401980ae52af5.html)（2020-07-01施行）第2条第2款将第二、三章适用于任免机关、单位对违法公职人员给予处分。上表复用该法第8、26条既有模型。例中原处分针对违法行为，期内再犯的性质须另核。两条文字门槛可区分，个案适用关系仍需审查，未认定立法缺陷。
+
+第63条第1款的实体质量要求、第64条第3款的撤职降级别另核。处分、取消录用和定期考核不称职的申诉入口见第95条，办理期限见[退出公职与复核申诉期限](mapping/administrative/civil-servant-exit.md)第96条。这里不重算救济期限。
+
+---
+
 ## 公务员辞去公职、辞退、提前退休与复核申诉期限
 
 [《中华人民共和国公务员法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_6af2e9cf52224593b4dc15258bb34860.html) · cn_04_045 · [2018-12-29 修订，2019-06-01 施行](https://wb.flk.npc.gov.cn/flfg/PDF/a4eda488197f43099e611ccef594f0bd.pdf) · [现行有效法律目录](https://www.npc.gov.cn/c2/c30834/202603/P020260316580245162685.pdf#page=13)。2026-12-17 通过官方网页与固定镜像逐段核对，所选条文未见文字差异。
@@ -23550,6 +23688,28 @@ https://www.court.gov.cn/zixun/xiangqing/419382.html
 第6、7条以拟任人为对象，第26条以在任驻外外交人员为对象。第7条第5项和第26条第4项将外国国籍、长期居留许可、永久居留许可作为并列事由。配偶现持许可不证明取得时间。证据不足或冲突的单项保留未定，兜底事由须另核依据。通过筛查不产生任用请求权。
 
 第24条其余人员由外交部或者其他派出部门派遣和调回。职务未知时不推定机关，只有阶段影响权限时才需核实是否在驻外工作期间。第26条只判义务，不据此将第24条的召回程序改为调回程序，也不推定已经离任回国。第20条的具体保留办法及个案决定须另查。
+
+---
+
+## 学法减分一次能扣多少，同一周期还剩多少空间？
+
+[国务院公报](https://www.gov.cn/gongbao/content/2022/content_5679697.htm)与[北京交管局发布件](https://jtgl.beijing.gov.cn/jgj/jgxx/flfg/gabgz/11186803/index.html)所载《道路交通安全违法行为记分管理办法》，公安部令第163号，2021年12月17日签署，2022年4月1日起施行。[Lean 模块](../CnLaw/Semantics/Administrative/DriverPoints/Education.lean)限于这版第25至27条。
+
+同一驾驶人在本周期已扣5分，现有记分至少2分，现场学习满一小时且考试合格。按次标准为2分，周期只剩1分空间。全扣会超过6分。具体是否扣1分、如何办理和实际扣了多少，仍须另核。
+
+| 条文 | 核验问题 | 定理 |
+| --- | --- | --- |
+| 第26条第1至5项 | 对已确认的驾驶人申请参加教育，任一事由成立即不予受理，全部排除才应受理。满分教育按本期和上期分别查，两期各一次不合并。近三周期特定处罚、驾驶证状态、名下车辆状态和近三周期教育失信分别按原项核定。 | `acceptance_iff`、`refusal_iff` |
+| 第27条第1至3款 | 本人参加交管部门组织的相应活动。网上取核定三日内累计分钟，满30且考试合格，一次1分。现场满60分钟且考试合格，一次2分。公益满60分钟，一次1分，未设考试条件。 | `online_iff`、`onsite_iff`、`service_iff` 及各自的 `_unit` 定理 |
+| 第25条 | 驾驶人处理完违法记录后未满12分且教育达标才满足本条申请条件。现有0分时数值上界为0。 | `application_iff`、`within_iff` |
+| 第25条与第27条 | 只累加本人同周期新增实扣。已查明重复申请无新增时总额不变，凭证关系未核时不报合计。 | `posting_step`、`repeated_request`、`missing_batch_iff`、`complete_history` |
+| 第25条与第27条 | 分别查按次标准、现有分值、周期累计。历史已超限时保留原数，实扣不明时不推算结果。 | `onsite_crossing`、`exhausted`、`check_iff`、`check_unknown` |
+
+身份、活动归属、三日窗口、周期划分、次数划分与实扣凭证去重由外部核实。一次标准与达标状态分开返回，只有已核实达标的一次才取其标准用于复算。超时不自动拆次。未证实属于第26条申请范围时不评价受理义务。模型不判定重复申请的效力、余额结转或违法责任。
+
+当前记分为零，也满足第25条“未满12分”的数值条件。其他列明条件均满足时，`mayApply` 返回肯定，`zero_balance` 证明任意已知的周期实扣总和、单次标准下，可扣上界都为零。单凭这个肯定结果无法认定办理资格。[深圳市公安局2026年5月30日的答复](https://ga.sz.gov.cn/gkmlpt/content/12/12813/post_12813050.html)要求本周期已有记分，明确不能预存分值。该答复仅作办理口径参照。
+
+`online_negated_iff`、`onsite_negated_iff`、`service_negated_iff` 和 `application_negated_iff` 逐项说明何时足以否定，与肯定条件共同确定其余待核情形。已参加网上学习满30分钟、考试结果待核时保留待核，考试不合格才因此否定。若只学了29分钟，即使考试结果未知也可确定时长不足。
 
 ---
 
@@ -24292,6 +24452,33 @@ orderedBoth 表示县级以上地方人民政府已责令限期拆除并恢复�
 
 ---
 
+## 居民身份证申领、发放、查验与信息泄露责任
+
+[《中华人民共和国居民身份证法》及修改决定](https://jtgl.beijing.gov.cn/jgj/jgxx/flfg/fl/203777/index.html)记载，该法于 2011-10-29 修正，修改决定自 2012-01-01 施行。[2026-08-28 现行有效法律目录](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html)列为 2011 年修正版，此后未检出新修改决定。北京交管局网页所用引句与固定镜像 `lexifina/china-law@8cfb75cf/法律/居民身份证法` 一致。第 15 条第 1 款引导句末网页用半角冒号，镜像用全角冒号，引句止于冒号前。
+
+全国编号 `cn_04_042`，模块 `CnLaw.Semantics.Administrative.IdentityCard.Procedures`，命名空间 `CnLaw.Semantics.IdentityCard.Procedures`。每次核同一人、同一事件，证据相互抵触的事实记未定。
+
+| 条款 | 判定与边界 | 证明 |
+| --- | --- | --- |
+| 2、7(2) | 境内居住的中国公民年满 16 周岁应申领。未满可自愿申领，选择申领时由监护人代办。主体范围或年龄不明时两项均未定。 | `filing_routes` |
+| 7(1) | 从年满 16 周岁当天至 3 个公历月后的对应日，含两端。无对应日取月末，例如 2023-11-30 至 2024-02-29。无效日期或提前申请不判逾期。 | `filing_end_spec`, `window_limits` |
+| 11(1)–(2) | 遗失通常应申请补领。未满 16 周岁适用可以申请的特别规定。 | `loss_routes` |
+| 3(3) | 申领、换领、补领都须登记指纹。登记情况未知时，欠缺也未定。 | `fingerprint_omission` |
+| 12(2) | 上述任一办证期间还须急需用证，才满足申请临时证的条件。 | `temporary_iff` |
+| 12(1) | 自提交登记表起，公安机关应在 60 日内发放。延长须交通不便且适当，最多再加 30 日。延长 29 日不能覆盖第 90 日。 | `cap_limits`, `timely_iff`, `unknown_extension`, `extension_limits` |
+| 15(1) | 嫌疑、依法现场管制、严重危害社会治安突发事件、特定场所均须对相应人员有查明身份的需要。第 5 项须有其他法律规定。人民警察须依法执行职务并先出示执法证件。 | `venue_iff`, `grounds_iff`, `inspection_iff` |
+| 15(3) | 查验许可不解除扣押禁令。例外限公安机关依刑事诉讼法执行监视居住，例外本身不授予扣押权。 | `seizure_exception`, `inspection_without_seizure` |
+| 19(1)、(3) | 核实工作人员范围、履职或服务中获取、证载个人信息和泄露。构罪与尚不构罪分流。构罪未明时两路未决，行为成立且造成他人损害仍可确定民事责任。 | `breach_iff`, `liability_routes`, `missing_classification`, `civil_iff` |
+
+### 如何使用这些结论
+
+- 复用公共服务专题的 `ResidentCard.application`。第 5 条有效期沿用该专题，不重复登记。第 7 条按不计起日的对应日算法求原始末日，不判断受理地点或假日顺延。第 11 条只核丢失。
+- 第 12 条输入已核定的发放日数。超过 30 日的延长不符合上限。第 61 至 90 日，交通不便和适当性均未被否定时，延长量未知或超过 30 日则未决，不自行截短。超过 90 日必超期。未判断指纹采集困难或临时证发放速度。
+- 第 15 条第 1 款第 4 项的 5 类交通场所无需重大活动。另一场所路径须同时处于重大活动期间且场所由设区的市级人民政府规定。主体不符或未核定时不判断查验权限。拒查处置另核。
+- 第 19 条的单位范围开放，工作人员资格外部核实。不符合或未核定时不判断责任。不计算处罚或没收，不涉及第 2 款已有的单位责任人员罚款证明。
+
+---
+
 ## 传染病分类、疫情直报与防控决定权限
 
 [《中华人民共和国传染病防治法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2026/art_397cd55d710842979494a429d02fa2be.html)（2025-04-30 修订，2025-09-01 施行，`cn_04_015`）。所引片段与仓库固定镜像一致。
@@ -24614,6 +24801,25 @@ orderedBoth 表示县级以上地方人民政府已责令限期拆除并恢复�
 
 ---
 
+## 博物馆取得藏品、展览与经营的罚则
+
+[《博物馆条例》](https://xzfg.moj.gov.cn/front/law/detail?LawID=418)（国务院令第659号，2015-02-09 公布，2015-03-20 施行）。模块 `CnLaw.Semantics.Administrative.Museum.Penalties`，命名空间 `CnLaw.Semantics.Museum.Penalties`。以适用本条例的博物馆为对象，分别核对已查明的行为。违法所得须已核定，未知不能按零处理。
+
+| 条款 | 可核对的结论 | 证明 |
+| --- | --- | --- |
+| 第三十九条 | 来源不明或不合法须与取得藏品结合。展览主题或内容造成恶劣影响也可单独触发。 | `article39_iff` |
+| 第四十条第一、二款 | 仅经营文物藏品时转致文物保护规范。经营非文物藏品即独立触发第二款。 | `relics_only`、`non_relic_measures` |
+| 第十九条第二款、第四十条第二款 | 其他经营违反办馆宗旨、损害观众利益，前条分列两项禁止，后条用顿号连接。分别试算任一违反和两者兼具。恰在有其他经营、只违反一项且无非文物藏品经营时，两读法给出不同结果。两者均待复核。 | `other_business`、`business_split` |
+| 第三十九条、第四十条第二款 | 触发时责令改正，无所得罚 5,000 至 20,000 元，有所得没收所得并罚 2 至 5 倍，严重时由登记管理机关撤销登记。 | `no_measures_iff`、`measures_exact` |
+| 同上 | 与零所得相比，正所得低于 2,500 元时罚款下限更低，低于 4,000 元时上限更低。两个罚款区间有共同金额当且仅当正所得在 1,000 至 10,000 元之间，含两端。 | `endpoint_drops`、`shared_fine_iff` |
+| 同上 | 按分相加，正所得至多 833.33 元时，没收所得加最高罚款仍低于 5,000 元。833.34 元时合计 5,000.04 元。 | `confiscation_plus_max` |
+
+沿用[第三十九条线索](https://lean-cn-law.com/review.html#6d77a43c21d6)与[第四十条线索](https://lean-cn-law.com/review.html#34029c7cc073)及已有证明 `museumReg_art39_art40_complete_inversion`。例如所得 1 分，罚款即为 2 至 5 分。条文没有低所得定额档。比较限于条文幅度，不推定个案裁量、减免、管辖、竞合处理或实际处罚轻重。第四十条并列条件的读法请随第四十条线索复核，尚无实务分歧结论。
+
+第四十条的转致只看文物藏品经营。即使同时经营非文物藏品，转致仍成立（`referral_iff`）。三种经营均不存在时，两种处罚读法均不触发。`business_iff` 对任意事实分别刻画两种读法，`candidate_directions` 另证两个假设的适用范围及各自对应的结果。
+
+---
+
 ## 《国家情报法》机构职权门控、保障救济与法律责任分流核验（第 5、15–19、23–25、28–32 条）
 
 `CnLaw/Semantics/Administrative/NationalIntelligence/NationalIntelligence.lean` 基于全国人大官方发布文本《中华人民共和国国家情报法》（`cn_04_065`，2017 年 6 月 27 日通过，2017 年 6 月 28 日起施行；2018 年 4 月 27 日修正并施行；中国人大网 `http://www.npc.gov.cn/npc/c2/c30834/201905/t20190521_281475.html`，经与仓库固定镜像 `lexifina/china-law@8cfb75cf` 逐字核对完全一致，无异文；23 条公开定理，零 `sorry`、零自定义公理），对其施行与修正时间轴、三类国家情报工作机构范围、差异化职权程序门控、优先使用或征用涉及的义务、内部保密与保障救济边界以及第四章法律责任分流与主体权限不对称进行纯 Lean 4 形式化建模与性质证明。
@@ -24904,6 +25110,37 @@ orderedBoth 表示县级以上地方人民政府已责令限期拆除并恢复�
 ### 适用边界
 
 [《公安机关适用继续盘问规定》](https://gat.xinjiang.gov.cn/gat/flfg/201803/2107eaa25205444699e1ecfa5fcfa29f/files/%E5%85%AC%E5%AE%89%E6%9C%BA%E5%85%B3%E9%80%82%E7%94%A8%E7%BB%A7%E7%BB%AD%E7%9B%98%E9%97%AE%E8%A7%84%E5%AE%9A.pdf)第 11、17 条另设一般 12 小时和分段延长条件，不得直接从 12 延至 48 小时。模型只比较法律总上限，未审查规章各阶段、盘问记录或个案全部合法性。特殊情况、必要性、批准层级、损失因果及法定职责由外部核实。未计算费用、赔偿额或第 32 条执行后果的责任。第 33 条按拒绝时同时报告理解，合并判断仅及上级决定和命令。督察期限仅用于公安机关，不推广到其他警种。上述差异未据以认定法律缺陷。
+
+---
+
+## 医师定期考核不合格后，何时可以继续执业？
+
+模块 `CnLaw.Semantics.Administrative.Physicians.AssessmentTraining`，命名空间 `CnLaw.Semantics.Physicians.AssessmentTraining`。
+
+[《中华人民共和国医师法》](https://wjw.beijing.gov.cn/zwgk_20040/zcwj2022/flfg/202304/t20230407_2992842.html)（`cn_04_076`，2021-08-20 通过，2022-03-01 施行）。北京市卫生健康委员会标注有效，所引文字与固定镜像 `lexifina/china-law@8cfb75cf/法律/医师法` 一致。[2026-11-06 修改十五部法律的决定](https://www.sh.msa.gov.cn/hsfg/content.jspx?cid=5FF7C5BF513041BEE0630B4F0AC65B5F)未涉及本法。检索 2026-08-28 以后的修改决定，未发现本法新修正。
+
+住院医师规范化培训（住培）的结业考核、增加执业范围的考核和定期考核分别核实。例如，暂停期满但复考结果未知时，即使住培结业考核合格，也不能据此确认可以继续执业。
+
+| 条款 | 核验问题与边界 | 证明 |
+| --- | --- | --- |
+| 14(3) | 增加执业范围的一般通道须经相关专业培训并考核合格。法律或行政法规另定资质条件，或是否另有规定待核时，即使两项齐备也暂不判断能否直接援用一般通道。 | `physician_expansion_route`、`physician_special_reserved` |
+| 24(1) | 对病历等医学文书及有关资料，隐匿、伪造、篡改均受禁。销毁另核是否擅自。 | `physician_records_prohibition` |
+| 24(2) | 即使证明真实，与执业范围无关或类别不符仍触发出具禁令。虚假本身也足够。 | `physician_certificate_prohibition` |
+| 38(1) | 国家建立健全住培制度和临床带教激励机制，还须保障培训期间待遇，严格管理培训过程和结业考核。 | `physician_residency_safeguards` |
+| 40(1) | 医疗卫生机构须合理调配人力，并按规定和计划保障本机构医师接受继续医学教育。只落实计划不足以证明全部履行。 | `physician_education_guarantee` |
+| 42(2) | 县级以上人民政府卫生健康主管部门可直接考核。医疗卫生机构或行业组织须获相应委托。执业经历较长且无不良行为记录才可依本句简化程序，不能据此免考。 | `physician_assessor_authority`、`physician_simplification_conditions` |
+| 42(2) | 周期为3年，按36个公历月计算。2年、4年均不符。基准日无效时不输出日期。 | `physician_cycle_exact`、`physician_cycle_neighbors` |
+| 42(3) | 受托方须将考核结果报准予注册的卫生健康主管部门备案。只报其他机关不能证明履行。 | `physician_result_recipient` |
+| 42(4) | “三个月至六个月”按文义含两端。整月方案下，2、7个月不符，3、4、5、6个月合限。基准日无效也不输出期满日。 | `physician_pause_exact`、`physician_pause_neighbors` |
+| 42(4) | 医师定期考核不合格，县级以上人民政府卫生健康主管部门应责令暂停并要求接受相关专业培训。即使暂停期合限，漏掉培训仍不满足两项要求。 | `physician_order_requirements`、`physician_training_not_optional` |
+| 42(4) | 因本次不合格实际暂停，期满应复考。提前取得的成绩不能据此确认继续执业。期满当天及以后，复考合格才确认本款许可。日期无效或暂停事实未核时两项待核。 | `physician_retest_sequence`、`physician_retest_invalid`、`physician_retest_timing`、`physician_due_on_anniversary` |
+| 49(3) | 阻碍依法执业、干扰正常工作或生活各自受禁。后段另核侮辱、诽谤、威胁、殴打等手段与人格尊严或人身安全受侵害。 | `physician_interference_routes` |
+
+### 适用前提与未决事项
+
+- 每次核同一事项。只判断表中列明的要件。主体资格、委托关系、行为和成绩由外部核定。证据缺失或冲突的事实记为待核。同一身份同时核为直接主管部门和受托类别时，权限与报备履行均待核。受托资格可单独核对，未确认资格时不评价报备履行。第49条其他手段能否纳入“等”也须外部核定。
+- 按核定基准日加公历月，无对应日取月末。以对应日为期满比较首日是计算约定。例如 2023-11-30 加3个月至 2024-02-29，前一天复考合格仍不能确认许可。不推定命令起算时刻，不排除非整月方案。培训要求单查，不把培训完成证明另设为复考合格后的许可条件。
+- [既有注册与执业模型](mapping/administrative/physicians-practice.md)已核第15条多机构执业。该条要求办理相关手续，第42条第3款的备案对象是考核结果。复考仍不合格涉及第17条第1款第4项，本专题只判第42条许可不成立，不判注销或处罚。
 
 ---
 
@@ -25319,6 +25556,138 @@ orderedBoth 表示县级以上地方人民政府已责令限期拆除并恢复�
 每次核查同一拟设或已设公共图书馆。证据矛盾未解时输入未定。适配性、登记手续、设立者资格、处置必要性及是否符合相关规定均须外部核定。未命中某款不推断全面禁止、许可或处罚。
 
 第38条公休日应当开放、国家法定节假日应当有开放时间的区别，已有 `PublicServices.Culture` 证明。第33、43、44、50、53条的免费服务、收费、隐私等问题沿用 `PublicLibrary.ReaderRights`。本法全文未明列低价或抵押禁令，不能从第28、29条直接推出，其他适用规范另查。
+
+---
+
+## 治安管理处罚法处罚决定程序证据、告知申辩、分流处理、法制审核、决定书与送达
+
+《中华人民共和国治安管理处罚法》 · cn_04_046 · 2025年修订、2026年1月1日起施行本 · 核对 2026-12-18
+
+模块 `CnLaw.Semantics.Administrative.PublicSecurityPenalty.DecisionProcedure` · 命名空间 `CnLaw.Semantics.Administrative.PublicSecurityPenalty.DecisionProcedure`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 111 | 对没有本人陈述，但其他证据能够证明案件事实的，可以作出治安管理处罚决定；但是，只有本人陈述，没有其他证据证明的，不能作出治安管理处罚决定。 | `article111_established`, `article111_gates`, `article111_characterization` |
+| 112 | 公安机关作出治安管理处罚决定前，应当告知违反治安管理行为人拟作出治安管理处罚的内容及事实、理由、依据，并告知违反治安管理行为人依法享有的权利。 | `article112Paragraph1_established`, `article112Paragraph1_gates`, `article112Paragraph1_characterization` |
+| 112 | 违反治安管理行为人有权陈述和申辩；公安机关必须充分听取违反治安管理行为人的意见，对违反治安管理行为人提出的事实、理由和证据，应当进行复核；违反治安管理行为人提出的事实、理由或者证据成立的，公安机关应当采纳。 | `article112Paragraph2_established`, `article112Paragraph2_gates`, `article112Paragraph2_characterization` |
+| 112 | 违反治安管理行为人不满十八周岁的，还应当依照前两款的规定告知未成年人的父母或者其他监护人，充分听取其意见。 | `article112Paragraph3_established`, `article112Paragraph3_gates`, `article112Paragraph3_characterization` |
+| 112 | 公安机关不得因违反治安管理行为人的陈述、申辩而加重其处罚。 | `article112Paragraph4_established`, `article112Paragraph4_gates`, `article112Paragraph4_characterization` |
+| 113 | 治安案件调查结束后，公安机关应当根据不同情况分别作出处理：确有依法应当给予治安管理处罚的违法行为的，根据情节轻重及具体情况作出处罚决定；依法不予处罚的，或者违法事实不能成立的，作出不予处罚决定；违法行为已涉嫌犯罪的，移送有关主管机关依法追究刑事责任；发现违反治安管理行为人有其他违法行为的，在对违反治安管理行为作出处罚决定的同时，通知或者移送有关主管机关处理。 | `article113Paragraph1_established`, `article113Paragraph1_gates`, `article113Paragraph1_characterization` |
+| 113 | 对情节复杂或者重大违法行为给予治安管理处罚，公安机关负责人应当集体讨论决定。 | `article113Paragraph2_established`, `article113Paragraph2_gates`, `article113Paragraph2_characterization` |
+| 114 | 有下列情形之一的，在公安机关作出治安管理处罚决定之前，应当由从事治安管理处罚决定法制审核的人员进行法制审核；未经法制审核或者审核未通过的，不得作出决定。 | `article114Paragraph1_established`, `article114Paragraph1_gates`, `article114Paragraph1_characterization` |
+| 114 | 公安机关中初次从事治安管理处罚决定法制审核的人员，应当通过国家统一法律职业资格考试取得法律职业资格。 | `article114Paragraph2_established`, `article114Paragraph2_gates`, `article114Paragraph2_characterization` |
+| 115 | 公安机关作出治安管理处罚决定的，应当制作治安管理处罚决定书，决定书应当载明下列内容。 | `article115Paragraph1_established`, `article115Paragraph1_gates`, `article115Paragraph1_characterization` |
+| 115 | 决定书应当由作出处罚决定的公安机关加盖印章。 | `article115Paragraph2_established`, `article115Paragraph2_gates`, `article115Paragraph2_characterization` |
+| 116 | 公安机关应当向被处罚人宣告治安管理处罚决定书，并当场交付被处罚人；无法当场向被处罚人宣告的，应当在二日以内送达被处罚人；决定给予行政拘留处罚的，应当及时通知被处罚人的家属。 | `article116Paragraph1_established`, `article116Paragraph1_gates`, `article116Paragraph1_characterization` |
+| 116 | 有被侵害人的，公安机关应当将决定书送达被侵害人。 | `article116Paragraph2_established`, `article116Paragraph2_gates`, `article116Paragraph2_characterization` |
+
+所引原文逐字核对仓库固定镜像逐条规范层（CnLawNational.N.Administrative.S046），全法共144条。在审专题第1至11、24条、第12至23、25条、第26、28至35条、第36至46条、第47至60条、第61至74条、第75至89条、第90至95条与第102至107条、既有登记第27条、传唤询问专题（第96至101、108至110条）与条号转致专题不触碰；本专题接续其未覆盖的第111至116条。第111、112、113、114、116条部分引文分属镜像规范层多项规范、逐句子串拼合；第114条第1款列举情形与第115条第1款载明内容的逐项列举未见于镜像规范层引文，以外部事实入参或者不逐项建模、不编造镜像外文字。并列主体、情形与处置逐项独立入参，析取与合取为强克莱尼语义，未定只在可能影响结果时传播、不塌陷为否定；结论否定只表示本条该项处置未触发。二日为条文直写期限，不以小时近似。待法学复核：第111条其他证据证明力认定、第113条各分流情形优先关系与情节复杂及重大认定、第114条列举情形逐项内容、第115条载明内容逐项列举、第116条及时通知家属的时限认定。
+
+---
+
+## 治安管理处罚法罚款缴纳收缴、拘留暂缓执行、担保人与保证金
+
+《中华人民共和国治安管理处罚法》 · cn_04_046 · 2025年修订、2026年1月1日起施行本 · 核对 2026-12-18
+
+模块 `CnLaw.Semantics.Administrative.PublicSecurityPenalty.FineCollectionDetentionSuspension` · 命名空间 `CnLaw.Semantics.Administrative.PublicSecurityPenalty.FineCollectionDetentionSuspension`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 123 | 受到罚款处罚的人应当自收到处罚决定书之日起十五日以内，到指定的银行或者通过电子支付系统缴纳罚款。但是，有下列情形之一的，人民警察可以当场收缴罚款： | `article123_established`, `article123_gates`, `article123_characterization` |
+| 124 | 人民警察当场收缴的罚款，应当自收缴罚款之日起二日以内，交至所属的公安机关；在水上、旅客列车上当场收缴的罚款，应当自抵岸或者到站之日起二日以内，交至所属的公安机关；公安机关应当自收到罚款之日起二日以内将罚款缴付指定的银行。 | `article124_established`, `article124_gates`, `article124_characterization` |
+| 125 | 人民警察当场收缴罚款的，应当向被处罚人出具省级以上人民政府财政部门统一制发的专用票据；不出具统一制发的专用票据的，被处罚人有权拒绝缴纳罚款。 | `article125_established`, `article125_gates`, `article125_characterization` |
+| 126 | 被处罚人不服行政拘留处罚决定，申请行政复议、提起行政诉讼的，遇有参加升学考试、子女出生或者近亲属病危、死亡等情形的，可以向公安机关提出暂缓执行行政拘留的申请。 | `article126Paragraph1Application_established`, `article126Paragraph1Application_gates`, `article126Paragraph1Application_characterization` |
+| 126 | 公安机关认为暂缓执行行政拘留不致发生社会危险的，由被处罚人或者其近亲属提出符合本法第一百二十七条规定条件的担保人，或者按每日行政拘留二百元的标准交纳保证金，行政拘留的处罚决定暂缓执行。 | `article126Paragraph1Suspension_established`, `article126Paragraph1Suspension_gates`, `article126Paragraph1Suspension_characterization` |
+| 126 | 正在被执行行政拘留处罚的人遇有参加升学考试、子女出生或者近亲属病危、死亡等情形，被拘留人或者其近亲属申请出所的，由公安机关依照前款规定执行。被拘留人出所的时间不计入拘留期限。 | `article126Paragraph2_established`, `article126Paragraph2_gates`, `article126Paragraph2_characterization` |
+| 127 | 担保人应当符合下列条件： | `article127_established`, `article127_gates`, `article127_characterization` |
+| 128 | 担保人应当保证被担保人不逃避行政拘留处罚的执行。 | `article128Paragraph1_established`, `article128Paragraph1_gates`, `article128Paragraph1_characterization` |
+| 128 | 担保人不履行担保义务，致使被担保人逃避行政拘留处罚的执行的，处三千元以下罚款。 | `article128Paragraph2_established`, `article128Paragraph2_gates`, `article128Paragraph2_characterization` |
+| 129 | 被决定给予行政拘留处罚的人交纳保证金，暂缓行政拘留或者出所后，逃避行政拘留处罚的执行的，保证金予以没收并上缴国库，已经作出的行政拘留决定仍应执行。 | `article129_established`, `article129_gates`, `article129_characterization` |
+| 130 | 行政拘留的处罚决定被撤销，行政拘留处罚开始执行，或者出所后继续执行的，公安机关收取的保证金应当及时退还交纳人。 | `article130_established`, `article130_gates`, `article130_characterization` |
+
+所引原文逐字核对仓库固定镜像逐条规范层（CnLawNational.N.Administrative.S046），全法共144条。在审专题第1至11、24条、第12至23、25条、第26、28至35条、第36至46条、第47至60条、第61至74条、第75至89条、第90至95条、第102至107条、第111至116条与第117至122条、既有登记第27条、传唤询问专题（第96至101、108至110条）与条号转致专题不触碰；本专题接续其未覆盖的第123至130条。第123条与第127条引文止于冒号，列举未见于镜像规范层原文，相关情形与条件据镜像规范层条件、定义字段逐项入参并披露，不补造引文；第123、124、125、126条部分引文分属镜像规范层多项规范、逐句子串拼合。并列主体、情形与处置逐项独立入参，析取与合取为强克莱尼语义，未定只在可能影响结果时传播、不塌陷为否定；结论否定只表示本条该项处置未触发。金额以整数分计，二百元为20000分、每日行政拘留二百元为每日20000分、三千元为300000分、含本数；十五日、二日为条文直写期限，不另行近似。行政拘留日数为零属非法输入，保证金项记为未定而不落否定分支。待法学复核：第126条等字所指其他情形范围与保证金须恰按每日二百元标准交纳还是达到标准即可、第130条及时退还的时限认定。
+
+---
+
+## 治安管理处罚法侵犯人身权利、财产权利行为处罚档次
+
+《中华人民共和国治安管理处罚法》 · cn_04_046 · 2025年修订、2026年1月1日起施行本 · 核对 2026-12-18
+
+模块 `CnLaw.Semantics.Administrative.PublicSecurityPenalty.PersonalPropertyRights` · 命名空间 `CnLaw.Semantics.Administrative.PublicSecurityPenalty.PersonalPropertyRights`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 47 | 组织、胁迫、诱骗不满十六周岁的人或者残疾人进行恐怖、残忍表演，以暴力、威胁或者其他手段强迫他人劳动，或者非法限制他人人身自由、非法侵入他人住宅、非法搜查他人身体三类行为之一的，处十日以上十五日以下拘留，并处一千元以上二千元以下罚款；情节较轻的，处五日以上十日以下拘留，并处一千元以下罚款。 | `article47_established`, `article47_gates`, `article47_characterization`, `article47_mandatory_fine_floor_only_in_base_tier` |
+| 48 | 组织、胁迫未成年人在不适宜未成年人活动的经营场所从事陪酒、陪唱等有偿陪侍活动的，处十日以上十五日以下拘留，并处五千元以下罚款；情节较轻的，处五日以下拘留或者五千元以下罚款。 | `article48_established`, `article48_gates`, `article48_characterization` |
+| 49 | 胁迫、诱骗或者利用他人乞讨的，处十日以上十五日以下拘留，可以并处二千元以下罚款。 | `article49Paragraph1_established`, `article49Paragraph1_gates`, `article49Paragraph1_characterization` |
+| 49 | 反复纠缠、强行讨要或者以其他滋扰他人的方式乞讨的，处五日以下拘留或者警告。 | `article49Paragraph2_established`, `article49Paragraph2_gates`, `article49Paragraph2_characterization` |
+| 50 | 写恐吓信或者以其他方法威胁他人人身安全，公然侮辱他人或者捏造事实诽谤他人，捏造事实诬告陷害他人企图使他人受到刑事追究或者受到治安管理处罚，对证人及其近亲属进行威胁、侮辱、殴打或者打击报复，多次发送淫秽、侮辱、恐吓等信息或者采取滋扰、纠缠、跟踪等方法干扰他人正常生活，或者偷窥、偷拍、窃听、散布他人隐私六类行为之一的，处五日以下拘留或者一千元以下罚款；情节较重的，处五日以上十日以下拘留，可以并处一千元以下罚款。 | `article50Paragraph1_established`, `article50Paragraph1_gates`, `article50Paragraph1_characterization` |
+| 50 | 有第50条第1款第五项规定的滋扰、纠缠、跟踪行为的，除依照前款规定给予处罚外，经公安机关负责人批准，可以责令其一定期限内禁止接触被侵害人。 | `article50Paragraph2Ban_established`, `article50Paragraph2Ban_gates`, `article50Paragraph2Ban_characterization`, `article50_ban_requires_approval` |
+| 50 | 违反禁止接触规定的，处五日以上十日以下拘留，可以并处一千元以下罚款。 | `article50Paragraph2Violation_established`, `article50Paragraph2Violation_gates`, `article50Paragraph2Violation_characterization` |
+| 51 | 殴打他人，或者故意伤害他人身体的，处五日以上十日以下拘留，并处五百元以上一千元以下罚款；情节较轻的，处五日以下拘留或者一千元以下罚款。 | `article51Paragraph1_established`, `article51Paragraph1_gates`, `article51Paragraph1_characterization` |
+| 51 | 结伙殴打、伤害他人，殴打、伤害残疾人、孕妇、不满十四周岁的人或者七十周岁以上的人，或者多次殴打、伤害他人或者一次殴打、伤害多人三类情形之一的，处十日以上十五日以下拘留，并处一千元以上二千元以下罚款。 | `article51Paragraph2_established`, `article51Paragraph2_gates`, `article51Paragraph2_characterization` |
+| 52 | 猥亵他人的，处五日以上十日以下拘留；猥亵精神病人、智力残疾人、不满十四周岁的人或者有其他严重情节的，处十日以上十五日以下拘留。 | `article52Paragraph1_established`, `article52Paragraph1_gates`, `article52Paragraph1_characterization`, `article52_victim_category_gate` |
+| 52 | 在公共场所故意裸露身体隐私部位的，处警告或者五百元以下罚款；情节恶劣的，处五日以上十日以下拘留。 | `article52Paragraph2_established`, `article52Paragraph2_gates`, `article52Paragraph2_characterization` |
+| 53 | 虐待家庭成员、被虐待人或者其监护人要求处理，对未成年人、老年人、患病的人、残疾人等负有监护、看护职责的人虐待被监护、看护的人，或者遗弃没有独立生活能力的被扶养人三类行为之一的，处五日以下拘留或者警告；情节较重的，处五日以上十日以下拘留，可以并处一千元以下罚款。 | `article53_established`, `article53_gates`, `article53_characterization`, `article53_request_gate` |
+| 54 | 强买强卖商品，强迫他人提供服务或者强迫他人接受服务的，处五日以上十日以下拘留，并处三千元以上五千元以下罚款；情节较轻的，处五日以下拘留或者一千元以下罚款。 | `article54_established`, `article54_gates`, `article54_characterization` |
+| 55 | 煽动民族仇恨、民族歧视，或者在出版物、信息网络中刊载民族歧视、侮辱内容的，处十日以上十五日以下拘留，可以并处三千元以下罚款；情节较轻的，处五日以下拘留或者三千元以下罚款。 | `article55_established`, `article55_gates`, `article55_characterization` |
+| 56 | 违反国家有关规定，向他人出售或者提供个人信息的，处十日以上十五日以下拘留；情节较轻的，处五日以下拘留。 | `article56Paragraph1_established`, `article56Paragraph1_gates`, `article56Paragraph1_characterization`, `article56_sale_or_provide_independent` |
+| 56 | 窃取或者以其他方法非法获取个人信息的，依照第56条第1款的规定处罚：处十日以上十五日以下拘留；情节较轻的，处五日以下拘留。 | `article56Paragraph2_established`, `article56Paragraph2_gates`, `article56Paragraph2_characterization` |
+| 57 | 冒领、隐匿、毁弃、倒卖、私自开拆或者非法检查他人邮件、快件的，处警告或者一千元以下罚款；情节较重的，处五日以上十日以下拘留。 | `article57_established`, `article57_gates`, `article57_characterization` |
+| 58 | 盗窃、诈骗、哄抢、抢夺或者敲诈勒索的，处五日以上十日以下拘留或者二千元以下罚款；情节较重的，处十日以上十五日以下拘留，可以并处三千元以下罚款。 | `article58_established`, `article58_gates`, `article58_characterization` |
+| 59 | 故意损毁公私财物的，处五日以下拘留或者一千元以下罚款；情节较重的，处五日以上十日以下拘留，可以并处三千元以下罚款。 | `article59_established`, `article59_gates`, `article59_characterization` |
+| 60 | 以殴打、侮辱、恐吓等方式实施学生欺凌，违反治安管理的，公安机关应当依照本法、《中华人民共和国预防未成年人犯罪法》的规定，给予治安管理处罚、采取相应矫治教育等措施。 | `article60Paragraph1_established`, `article60Paragraph1_gates`, `article60Paragraph1_characterization`, `article60_dispositions_without_tier` |
+| 60 | 学校违反有关法律法规规定，明知发生严重的学生欺凌或者明知发生其他侵害未成年学生的犯罪，不按规定报告或者处置的，责令改正，对其直接负责的主管人员和其他直接责任人员，建议有关部门依法予以处分。 | `article60Paragraph2_established`, `article60Paragraph2_gates`, `article60Paragraph2_characterization` |
+
+所引原文逐字核对仓库固定镜像逐条规范层（CnLawNational.N.Administrative.S046），全法共144条。在审专题第1至11、24条、第12至23、25条、第26、28至35条与第36至46条、既有登记第27条、传唤询问专题（第96条起）与条号转致专题不触碰；第61条起妨害社会管理与程序章不在本专题内。第47、50、51、53条引文止于镜像规范层所载冒号，列举行为据镜像条件字段逐项独立入参。并列行为、主体与处置逐项独立入参，析取与合取为强克莱尼语义，未定只在可能影响结果时传播；拘留以日计、罚款以整数分计，五日以下等未明示下限者下限以零计，情节档位未定时处罚档位未定；「可以责令」以资格确立入档、非必然处置，第60条未设处罚档次、附随处置入档。待法学复核：第47条恐怖残忍表演与强迫劳动认定，第48条不适宜未成年人活动场所与有偿陪侍等字范围，第50条禁止接触期限与第五项行为认定，第51条第1款轻档与第2款加重情形竞合，第52条其他严重情节，第53条监护看护等字范围，第55条民族歧视侮辱内容认定，第56条个人信息与国家有关规定范围，第58条哄抢抢夺界分，第60条学生欺凌认定与矫治教育措施内容。
+
+---
+
+## 治安管理处罚法处罚程序人身检查与生物样本、检查、扣押、鉴定与辨认
+
+《中华人民共和国治安管理处罚法》 · cn_04_046 · 2025年修订、2026年1月1日起施行本 · 核对 2026-12-18
+
+模块 `CnLaw.Semantics.Administrative.PublicSecurityPenalty.ProcedureInspectionSeizure` · 命名空间 `CnLaw.Semantics.Administrative.PublicSecurityPenalty.ProcedureInspectionSeizure`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 102 | 为了查明案件事实，确定违反治安管理行为人、被侵害人的某些特征、伤害情况或者生理状态，需要对其人身进行检查，提取或者采集肖像、指纹信息和血液、尿液等生物样本的，经公安机关办案部门负责人批准后进行；对已经提取、采集的信息或者样本，不得重复提取、采集；提取或者采集被侵害人的信息或者样本，应当征得被侵害人或者其监护人同意。 | `article102_established`, `article102_gates`, `article102_characterization` |
+| 103 | 公安机关对与违反治安管理行为有关的场所或者违反治安管理行为人的人身、物品可以进行检查；检查时，人民警察不得少于二人，并应当出示人民警察证。 | `article103Paragraph1_established`, `article103Paragraph1_gates`, `article103Paragraph1_characterization` |
+| 103 | 对场所进行检查的，经县级以上人民政府公安机关负责人批准，使用检查证检查；对确有必要立即进行检查的，人民警察经出示人民警察证，可以当场检查，并应当全程同步录音录像；检查公民住所应当出示县级以上人民政府公安机关开具的检查证。 | `article103Paragraph2_established`, `article103Paragraph2_gates`, `article103Paragraph2_characterization` |
+| 103 | 检查妇女的身体，应当由女性工作人员或者医师进行。 | `article103Paragraph3_established`, `article103Paragraph3_gates`, `article103Paragraph3_characterization` |
+| 104 | 检查的情况应当制作检查笔录，由检查人、被检查人和见证人签名、盖章或者按指印；被检查人不在场或者被检查人、见证人拒绝签名的，人民警察应当在笔录上注明。 | `article104_established`, `article104_gates`, `article104_characterization` |
+| 105 | 公安机关办理治安案件，对与案件有关的需要作为证据的物品，可以扣押；对被侵害人或者善意第三人合法占有的财产，不得扣押，应当予以登记，但是对其中与案件有关的必须鉴定的物品，可以扣押，鉴定后立即解除另行核验；对与案件无关的物品，不得扣押。 | `article105Paragraph1_established`, `article105Paragraph1_gates`, `article105Paragraph1_characterization` |
+| 105 | 其中与案件有关必须鉴定的物品已经扣押、鉴定完成的，应当立即解除扣押；鉴定仍在进行时不触发，鉴定完成未核时未定。 | `article105Paragraph1AppraisalRelease_established`, `article105Paragraph1AppraisalRelease_gates`, `article105Paragraph1AppraisalRelease_characterization` |
+| 105 | 对扣押的物品，应当会同在场见证人和被扣押物品持有人查点清楚，当场开列清单一式二份，由调查人员、见证人和持有人签名或者盖章，一份交给持有人，另一份附卷备查。 | `article105Paragraph2_established`, `article105Paragraph2_gates`, `article105Paragraph2_characterization` |
+| 105 | 实施扣押前应当报经公安机关负责人批准；因情况紧急或者物品价值不大，当场实施扣押的，人民警察应当及时向其所属公安机关负责人报告，并补办批准手续；公安机关负责人认为不应当扣押的，应当立即解除；当场实施扣押的，应当全程同步录音录像。 | `article105Paragraph3_established`, `article105Paragraph3_gates`, `article105Paragraph3_characterization` |
+| 105 | 对扣押的物品，应当妥善保管，不得挪作他用；对不宜长期保存的物品，按照有关规定处理；经查明与案件无关或者经核实属于被侵害人或者他人合法财产的，应当登记后立即退还；满六个月无人对该财产主张权利或者无法查清权利人的，应当公开拍卖或者按照国家有关规定处理，所得款项上缴国库。 | `article105Paragraph4_established`, `article105Paragraph4_gates`, `article105Paragraph4_characterization` |
+| 106 | 为了查明案情，需要解决案件中有争议的专门性问题的，应当指派或者聘请具有专门知识的人员进行鉴定；鉴定人鉴定后，应当写出鉴定意见，并且签名。 | `article106_established`, `article106_gates`, `article106_characterization` |
+| 107 | 为了查明案情，人民警察可以让违反治安管理行为人、被侵害人和其他证人对与违反治安管理行为有关的场所、物品进行辨认，也可以让被侵害人、其他证人对违反治安管理行为人进行辨认，或者让违反治安管理行为人对其他违反治安管理行为人进行辨认。 | `article107Paragraph1_established`, `article107Paragraph1_gates`, `article107Paragraph1_characterization` |
+| 107 | 辨认应当制作辨认笔录，由人民警察和辨认人签名、盖章或者按指印。 | `article107Paragraph2_established`, `article107Paragraph2_gates`, `article107Paragraph2_characterization` |
+
+所引原文逐字核对仓库固定镜像逐条规范层（CnLawNational.N.Administrative.S046），全法共144条。在审专题第1至11、24条、第12至23、25条、第26、28至35条、第36至46条、第47至60条、第61至74条、第75至89条与第90至95条、既有登记第27条、传唤询问专题（第96至101、108至110条）与条号转致专题不触碰；第109条起决定程序与传唤询问专题在第109、110条重叠，故本专题改做其未覆盖的第102至107条。第102至106条部分引文分属镜像规范层多项规范、逐句子串拼合，第102条首句触发条件据镜像条件字段入参。并列主体、对象、情形与处置逐项独立入参，析取与合取为强克莱尼语义，未定只在可能影响结果时传播、不塌陷为否定；结论否定只表示本条该项处置未触发。满六个月以外部事实入参、不以天数近似。待法学复核：第102条等生物样本范围、第103条立即检查例外是否适用于公民住所、第105条必须鉴定物品登记义务与及时报告时限及满六个月起算点、第106条专门性问题范围。
+
+---
+
+## 治安管理处罚法处罚程序立案调查、证据、保密与回避
+
+《中华人民共和国治安管理处罚法》 · cn_04_046 · 2025年修订、2026年1月1日起施行本 · 核对 2026-12-18
+
+模块 `CnLaw.Semantics.Administrative.PublicSecurityPenalty.ProcedureInvestigationRecusal` · 命名空间 `CnLaw.Semantics.Administrative.PublicSecurityPenalty.ProcedureInvestigationRecusal`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 90 | 报案、控告、举报、主动投案或者其他国家机关移送的违反治安管理案件，公安机关应当立即立案并进行调查；认为不属于违反治安管理行为的，应当告知报案人、控告人、举报人、投案人，并说明理由。 | `article90_established`, `article90_gates`, `article90_characterization` |
+| 91 | 公安机关及其人民警察对治安案件的调查应当依法进行，严禁刑讯逼供或者采用威胁、引诱、欺骗等非法手段收集证据。 | `article91Paragraph1_established`, `article91Paragraph1_gates`, `article91Paragraph1_characterization` |
+| 91 | 以刑讯逼供、威胁、引诱、欺骗等非法手段收集的证据，不得作为处罚的根据。 | `article91Paragraph2_established`, `article91Paragraph2_gates`, `article91Paragraph2_characterization` |
+| 92 | 公安机关办理治安案件，有权向有关单位和个人收集、调取证据；有关单位和个人应当如实提供证据。 | `article92Paragraph1_established`, `article92Paragraph1_gates`, `article92Paragraph1_characterization` |
+| 92 | 公安机关向有关单位和个人收集、调取证据时，应当告知其必须如实提供证据，以及伪造、隐匿、毁灭证据或者提供虚假证言应当承担的法律责任。 | `article92Paragraph2_established`, `article92Paragraph2_gates`, `article92Paragraph2_characterization` |
+| 93 | 在办理刑事案件过程中以及其他执法办案机关在移送案件前依法收集的物证、书证、视听资料、电子数据等证据材料，可以作为治安案件的证据使用。 | `article93_established`, `article93_gates`, `article93_characterization` |
+| 94 | 公安机关及其人民警察在办理治安案件时，对涉及的国家秘密、商业秘密、个人隐私或者个人信息，应当予以保密。 | `article94_established`, `article94_gates`, `article94_characterization` |
+| 95 | 人民警察在办理治安案件过程中，是本案当事人或者当事人的近亲属，或者本人或者其近亲属与本案有利害关系，或者与本案当事人有其他关系、可能影响案件公正处理的，应当回避；违反治安管理行为人、被侵害人或者其法定代理人也有权要求他们回避。 | `article95Paragraph1_established`, `article95Paragraph1_gates`, `article95Paragraph1_characterization` |
+| 95 | 人民警察的回避由其所属的公安机关决定；公安机关负责人的回避由上一级公安机关决定。 | `article95Paragraph2_established`, `article95Paragraph2_gates`, `article95Paragraph2_characterization` |
+
+所引原文逐字核对仓库固定镜像逐条规范层（CnLawNational.N.Administrative.S046），全法共144条。在审专题第1至11、24条、第12至23、25条、第26、28至35条、第36至46条、第47至60条、第61至74条与第75至89条、既有登记第27条、传唤询问专题（第96条起）与条号转致专题不触碰。第95条第1款引文止于镜像规范层所载冒号，列举情形据镜像条件字段逐项独立入参。并列来源、手段、对象、主体与处置逐项独立入参，析取与合取为强克莱尼语义，未定只在可能影响结果时传播、不塌陷为否定；结论否定只表示本条该项处置未触发。待法学复核：第90条「立即」时限认定与认为不属于违反治安管理行为的告知对象范围、第91条等非法手段范围、第93条「依法」是否同时限定两类来源与等证据材料范围及可以作为证据使用与采信关系、第95条同一人兼具公安机关负责人身份时两决定机关衔接。
 
 ---
 
@@ -26455,6 +26824,29 @@ orderedBoth 表示县级以上地方人民政府已责令限期拆除并恢复�
 
 ---
 
+## 受益所有人信息备案中同一自然人的股权归集
+
+两条间接持股路径各自都不到 25%，合计达到 25%，该如何判断？[《受益所有人信息管理办法》第六条第一款第（一）项](https://www.pbc.gov.cn/zhengwugongkai/attachDir/2025/11/2025111915185929550.pdf#page=3)以自然人最终拥有的权益为准，25% 本身达标。该办法由中国人民银行、国家市场监督管理总局令〔2024〕第 3 号公布，版别为 2024-04-29，2024-11-01 施行。
+
+[《受益所有人信息备案指南》第二版第 3.1 节示例 4](https://lincang.gov.cn/file/lincang/A01A01A04A02/file/20260205/1770279195349078600.pdf#page=15)中，丙持有 B 的 20%，另持有 C 的 50%，C 持有 B 的 50%，B 持有 A 的 70%。丙经 B 持有 A 的 14%，经 C 和 B 再持有 17.5%，合计 31.5%。据此，模型逐层相乘，按同一人汇总直接及各条间接持股，再判断是否达标。
+
+[股权模块](../CnLaw/Semantics/Economic/FinancialRegulation/BeneficialOwnershipEquity.lean)的命名空间为 `CnLaw.Semantics.BeneficialOwnership.Equity`。`equityRule` 绑定登记版别、条款项和实际计算。以下除指南外均为合成对照。
+
+| 核验问题 | 改变判断的条件或核验结果 | 公开定理 |
+| --- | --- | --- |
+| 适用哪一项 | 对照登记版别和第六条第一款第一项的结构位置 | `article_six_item_one` |
+| 何时停止 | 适用范围或权益归属未核实、公司编号重复，或从目标出发遇到缺表、直接持有人重复、比例非正、合计不等于一，均不输出结论。每条分支都须在全表公司数以内到达自然人，遇环即不出报告 | `valid_row_iff`、`no_report_iff`、`invalid_inputs` |
+| 何时一定返回 | 全表公司编号唯一、各行有效、引用的公司都有登记、目标在表内，且公司可在表长以内编号，使持股公司的序号小于被投资公司。外部核实后必有报告。该编号仅供证明 | `ranked_success`、`guide_ranked` |
+| 有没有少算或重算 | 成功返回时，与登记表逐边核对，每条完整路径和每位可达自然人各列一次。两条路径共用中间公司时仍分别计算 | `routes_exact`、`people_exact`、`shared_company` |
+| 合计无误是否足够 | 同一人的两条不同路径贡献相等时，重复一条并遗漏另一条能保住每个人的份额及达标结果。只调换顺序则无影响 | `silent_replacement`、`order_invariant` |
+| 股权归谁 | 指南示例中甲、丙达标。另设两条路径各贡献 12.5%，把其中一条的最终持有人从甲改为丙，二人各得 12.5%，均未达标 | `guide_example_four`、`changed_owner` |
+| 持股合计与门槛 | 从无重且列全的登记路径中筛出本人路径，逐路连乘后求和，独立核对报表份额，再核对门槛。直接持有 12.5%，另经公司持有 12.49%、12.5%、12.51%，分别未达、达到、达到 | `amount_and_cut`、`inclusive_cut`、`adjacent` |
+| 这笔 6.25% 的间接持股改归他人后，甲还达标吗 | 甲直持 18.75%，另经乙公司持有 25% × 25% = 6.25%，合计恰达 25%。只把甲在乙公司的这笔直接持股改由第四人持有，甲与第四人分别为 18.75% 和 6.25%，均未达标 | `sixteenth_owner` |
+
+限于普通公司同一时点完整、无环、权益归属明确的持股。外部须核实适用范围、身份和最终权益，将同一直接持有人的分笔记录先行合并。程序只展开目标可达分支，无法查出表外事实。内部明细保留未达标者，未达到本项不能排除其他识别理由。未处理合伙权益、代持、收益权、表决权、实际控制、兜底或免报。
+
+---
+
 ## 预算草案如何送审，执行中何时需要调整
 
 [《中华人民共和国预算法》](https://jdjc.mof.gov.cn/fgzd/202111/t20211111_3765227.htm)（`cn_05_019`，2018-12-29 第二次修正并施行）。所列8条与财政部公布文本逐段一致。配套核对[《中华人民共和国预算法实施条例》](https://app.www.gov.cn/govdata/gov/202008/20/461993/article.html)（2020-10-01 施行）。模块 `CnLaw.Semantics.Economic.Budget.Process`，命名空间 `CnLaw.Semantics.Budget.Process`。
@@ -27258,6 +27650,28 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 
 ---
 
+## 海南自由贸易港的投资准入、税收优惠与境外固废禁令
+
+模块 `CnLaw.Semantics.Economic.HainanFreeTradePort.Investment`，命名空间 `CnLaw.Semantics.HainanFreeTradePort.Investment`。
+
+[《中华人民共和国海南自由贸易港法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5249174/content.html)（cn_05_062，2021-06-10公布施行）。所引本法分句与固定镜像 `lexifina/china-law@8cfb75cf/法律/海南自由贸易港法` 一致。2026-08-28后未检出本法修废决定，[2026-11-06修改十五部法律的决定](https://legalinfo.moj.gov.cn/zhfxfzzx/fzzxyw/202611/t20261108_541570.html)未涉及本法。
+
+| 条款 | 判断与边界 | 证明 |
+| --- | --- | --- |
+| 18(2) | 国家安全、社会稳定、生态保护红线、重大公共利益及其他国家实行准入管理的领域须全部排除。红线例外成立即不能援用全面放开，仍须另查具体限制。 | `hainan_opening_iff`、`hainan_redline_blocks` |
+| 19(1) | 准入前国民待遇与负面清单管理并用。发布港内专用外资准入负面清单，须国务院有关部门会同海南省制定，并在发布前报国务院批准。 | `hainan_foreign_regime_iff`、`hainan_publication_iff` |
+| 20(1)–(2) | 放宽市场准入特别清单由国务院有关部门会同海南省制定，承诺即入具体办法由海南省会同国务院有关部门制定。前一清单的制定组合成立，仍不能证明外资清单发布程序合规。 | `hainan_joint_instruments`、`hainan_distinct_lists` |
+| 20(2) | [海南省政府令第310号](https://www.hnftp.gov.cn/zczdtx/tzzc/202303/t20230301_3369298.html)第2、7、8条（第15条规定自公布日2022-11-30施行）。适用事项有合格书面承诺、已交部分合规且无不可后补的缺件，触发当场备案出证义务。范围未确认或不适用时不判该义务。 | `hainan_filing_iff`、`hainan_filing_scope` |
+| 27(2) | 核对全岛封关运作时的销售税安排。货物或服务均须落在零售环节。未核定实际开征日期、简并税费范围或应纳税额。 | `hainan_sales_stage_iff` |
+| 30(1) | 企业查港内注册及企业条件，个人查港内范围及个人条件。两项优惠分别判断。 | `hainan_income_separation` |
+| 30(1) | [财税〔2020〕31号](https://fgk.chinatax.gov.cn/zcfgk/c102416/c5202204/content.html)第一条（2020-01-01起，[财税〔2025〕3号](https://jdxq.haikou.gov.cn/xinwen/2025/show-9733.html)第一项延至2027-12-31）。限港内总机构的港内机构所得。适用15%企业税率须港内注册、实质性运营、目录项目为主营且主营收入占比达到60%。等于即满足，少1分不满足，多1分满足。占比达标、注册和目录主营已确认时，实质性运营未核则待核。 | `hainan_company_rate_iff`、`hainan_company_rate_status`、`hainan_company_unverified`、`hainan_sixty_percent` |
+| 30(1) | [财税〔2025〕4号](https://jdxq.haikou.gov.cn/xinwen/2025/show-9561.html)第一、四、五项（2025-01-01至2027-12-31）。港内工作且清单核定为高端或紧缺人才，仅实际税负超过15%的部分可免。等于或少1分没有超额，多1分才有。港内工作已核且税负超过15%时，一类资格被否定、另一类未核则待核。 | `hainan_excess_iff`、`hainan_excess_status`、`hainan_excess_unverified`、`hainan_fifteen_percent` |
+| 34(1) | 境外来源与固体废物属性同时成立即禁止输入。即便投资适用一般开放规则，也不能据此放行该物品。 | `hainan_waste_ban_iff`、`hainan_opening_with_ban` |
+
+承诺即入逐步实施，第21条的设立便利不能推出普遍凭承诺登记。第32、33条的清单与规划作为背景，个案管控依据另核。未核事实保留未定。两项比例均以分为单位交叉相乘，临界比较适用于阈值恰为整数分且其余条件成立的情形。金额缺失、分母为零或主营超过总收入时待核。所得归属、人才认定、实际税负口径和年度汇算另核。通知的比例不属于第30条明文，未计算税款。
+
+---
+
 ## 海南自由贸易港“一线放开、二线管住”：哪些货物免关税、哪些基金不可自主减免？
 
 [模型](../CnLaw/Semantics/Economic/HainanFreeTradePort/TradeAndCustomsTax.lean)按全国人大常委会 2021 年 6 月 10 日通过并公布施行的[《中华人民共和国海南自由贸易港法》](http://www.npc.gov.cn/npc/c2/c30834/202106/t20210610_311889.html)（`cn_05_062`，与仓库固定镜像 `lexifina/china-law@8cfb75cf` 逐字核对一致，无异文）建模，并核对配套规范《关于海南自由贸易港货物进出“一线”、“二线”及在岛内流通税收政策的通知》（财关税〔2025〕12 号）、海关总署公告 2025 年第 158 号（加工增值免关税税收征管暂行办法）与海关总署公告 2025 年第 172 号（进口货物海关径予放行管理规定）。[登记分片](../data/semantic_coverage/hainan-ftp-trade-customs-tax.json)登记本法第 13、14、16、26、28、29 条（首次语义登记）。
@@ -28009,6 +28423,36 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 
 ---
 
+## 铁路旅客运输规程 · 儿童票与免费携带
+
+[交通运输部令2022年第37号](https://xxgk.mot.gov.cn/jigou/fgs/202211/t20221117_3710710.html)于2022年11月3日公布，2023年1月1日起施行。法源待登记键为 `mot-railway-passenger-2022`。模块与命名空间为 `CnLaw.Semantics.Economic.Railway.ChildTickets`。
+
+一次境内铁路行程中，同一个5周岁、身高1.5米的儿童，实名制下可以进入免费携带条件核验，非实名制下须买全价票。是否实行实名制、已满周岁和实际身高由外部核定。身高用毫米的分数精确比较。
+
+| 条款 | 核验问题 | 公开定理 |
+| --- | --- | --- |
+| 第12条第1款 | 实名未满14周岁或非实名不足1.5米须随同成年人。需坐火车通勤上学的学生、企业同意途中监护的儿童各自例外。例外待查时保留未定。 | `escort_iff`、`either_exception`、`commuter_discount`、`pending_exception` |
+| 第12条第2、3款 | 实名6周岁起优惠，14周岁起全价。非实名恰好1.2米优惠，达到1.5米全价。两种身高读法只在两端之间有差异。 | `age_bands`、`height_bands`、`readings_differ_iff`、`open_interval`、`paid_bands` |
+| 第12条第2至4款 | 实名未满6周岁或非实名未达1.2米，由持票成人携带且不单独占席，每名成人可免一人。超额或另占席须购优惠票。已知一名成人带两名不占席和一名独占席儿童，用足名额后免一人、优惠两人。 | `free_iff`、`free_escort`、`low_discount_iff`、`no_carrier`、`per_adult`、`extra_seat`、`party_count`、`party_free_sum` |
+| 第12条第4款 | 优惠票须与同行成人票车次、席别相同，到站可早可同。无可比成人票时未定。 | `comparison_iff`、`no_comparator` |
+| 第13条 | 实际免费携带时旅客提前告知，企业出具乘车凭证。实名另须在检票和乘车时提供有效身份证件。分列四项义务，未判断履行及违反后果。 | `procedure_split` |
+
+### 免费人数怎样计算
+
+每名随行持票成人一行。只统计该成人实际携带且低于相应年龄或身高门槛的儿童，每名儿童只计一次，按是否单独占席分列。若其中不单独占席的有 s 人，该组可免人数为 min(s, 1)。逐组相加得到固定分组下的可免人数上限。两名不单独占席的儿童由两名成人各带一人可免两人，集中由一人携带只可免一人。两种情况下另加一名独占席儿童都要多买一张优惠票。
+
+空表只计零组。携带关系或占席情况未知时不能填零，不能据此合计推定事实待查儿童的票种或实际免费人数。
+
+### 待法学复核
+
+- 第12条第3款写作“身高1.2米且不足1.5米”。本专题暂按相邻分档连续计算（`heightCandidate true`），1.3米适用优惠票。严格相等读法（`heightCandidate false`）仅作文义对照，按此读法1.3米的票种未定，随行门槛仍可判断。两者均标为 `unverified`。定理 `candidate_difference_iff` 刻画只有区间读法能直接确定优惠档的全部身高范围。请复核有无明确区间下限的配套依据。这是解释疑点候选（`interpretiveGap`），未认定立法缺陷。
+- 随行例外本身不改变票种。未达到免费携带年龄或身高上限但没有持票成人携带时，具体票种留待核实。按已确定的携带关系逐名计数，不指定谁使用名额，也不决定能否重新分配。
+- 未纳入企业自行规定的年龄核定日、服务条件、补票或加收。实名制适用范围另见[铁路旅客车票实名制管理办法](https://xxgk.mot.gov.cn/jigou/fgs/202211/t20221125_3714804.html)。
+
+`low_ticket_status` 证明进入携带核查档后不会得出全价，并刻画全部待核情形。实名制下，五岁儿童已由成人携带且不单独占席，免费名额使用情况待核时票种待核。名额已用则须购优惠票，未用则可免费携带。`comparison_on_route` 和 `comparison_beyond` 核对到站关系。到站相同、席别相同时，同车次尚待核实与已知车次不同分别得到待核与不符合。
+
+---
+
 ## 铁路运输中的交付、领取与变卖
 
 [《中华人民共和国铁路法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=6948)（全国目录 `cn_05_009`）原法自 1991-05-01 施行，[第二次修正决定](https://source.nra.gov.cn/jglz/apjc/zcfg/202106/t20210624_198499.shtml)自 2015-04-24 公布施行。核对日为 2026-12-17。[修订草案征求意见稿](https://www.nra.gov.cn/xxgk/gkml/ztjg/zqyj/202611/t20261123_352405.shtml)未作为现行法使用。
@@ -28194,6 +28638,133 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 
 ---
 
+## 乡村振兴促进法文化振兴、文明乡风、公共文化服务、文化遗产保护与乡村文化产业
+
+《中华人民共和国乡村振兴促进法》 · cn_05_060 · 2021年4月29日通过并公布、2021年6月1日起施行本 · 核对 2026-12-18
+
+模块 `CnLaw.Semantics.Economic.RuralRevitalization.Culture` · 命名空间 `CnLaw.Semantics.Economic.RuralRevitalization.Culture`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 29 | 各级人民政府组织开展新时代文明实践活动、加强农村精神文明建设、不断提高乡村社会文明程度合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article29Paragraph1_established`, `article29Paragraph1_gates`, `article29Paragraph1_characterization` |
+| 30 | 各级人民政府丰富农民文化体育生活、倡导科学健康生产生活方式、发挥村规民约作用、普及科学知识、推进移风易俗破除陈规陋习、提倡孝老爱亲勤俭节约诚实守信、促进男女平等、创建文明村镇文明家庭、培育文明乡风良好家风淳朴民风、建设文明乡村；等陈规陋习列举不穷尽合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article30Paragraph1_established`, `article30Paragraph1_gates`, `article30Paragraph1_characterization` |
+| 31 | 各级人民政府健全完善乡村公共文化体育设施网络和服务运行机制、鼓励开展农民群众性文化体育与节日民俗等活动、充分利用广播电视视听网络和书籍报刊、拓展乡村文化服务渠道、提供便利可及的公共文化服务；等活动列举不穷尽合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article31Paragraph1_established`, `article31Paragraph1_gates`, `article31Paragraph1_characterization` |
+| 31 | 各级人民政府支持农业农村农民题材文艺创作、鼓励制作反映农民生产生活和乡村振兴实践的优秀文艺作品合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article31Paragraph2_established`, `article31Paragraph2_gates`, `article31Paragraph2_characterization` |
+| 32 | 各级人民政府保护农业文化遗产和非物质文化遗产、挖掘优秀农业文化深厚内涵、弘扬红色文化、传承和发展优秀传统文化合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article32Paragraph1_established`, `article32Paragraph1_gates`, `article32Paragraph1_characterization` |
+| 32 | 县级以上地方人民政府加强对历史文化名镇名村、传统村落和乡村风貌、少数民族特色村寨的保护、开展保护状况监测和评估、采取措施防御和减轻火灾洪水地震等灾害；等灾害列举不穷尽合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article32Paragraph2_established`, `article32Paragraph2_gates`, `article32Paragraph2_characterization` |
+| 33 | 县级以上地方人民政府坚持规划引导典型示范、有计划地建设农业文化展示区与文化产业特色村落、发展乡村特色文化体育产业、推动传统工艺振兴、积极推动智慧广电乡村建设、活跃繁荣农村文化市场合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article33Paragraph1_established`, `article33Paragraph1_gates`, `article33Paragraph1_characterization` |
+
+所引原文逐字核对仓库固定镜像逐条规范层（CnLawNational.N.Economic.S060），全法共74条。主干既有登记第14、38、51、55、61、67、70、71条不触碰，开放PR中第1、2、3、5、6、7、8、9条专题、第10、11、12、13条专题、第15、16、17、18条专题、第19条第2款、第20条、第21条第1、3款、第22、23条专题与第24、25、26、27、28条专题不重叠，Issue中无乡村振兴促进法专题；本专题接续第四章文化振兴第29至33条全部七款。第74条施行条款按仓库统一效力事件机制处理，本专题不另写本地日期比较，待共享效力事件登记覆盖 cn_05_060 后绑定。每项以主体类别为独立入参门控，并列行为逐项独立入参，析取与合取为强克莱尼语义，未定只在可能影响结果时传播、不塌陷为否定；等字列举不穷尽；结论否定只表示本款该项未触发。待法学复核：第29条文明实践与社会文明程度认定、第30条村规民约与陈规陋习认定、第31条公共文化服务便利可及与优秀文艺作品认定、第32条文化遗产与传统村落保护认定、第33条特色鲜明优势突出与智慧广电乡村建设认定。
+
+---
+
+## 乡村振兴促进法主管部门、宣传表彰、产业融合与农业保障
+
+《中华人民共和国乡村振兴促进法》 · cn_05_060 · 2021年4月29日通过并公布、2021年6月1日起施行本 · 核对 2026-12-18
+
+模块 `CnLaw.Semantics.Economic.RuralRevitalization.DepartmentsIndustry` · 命名空间 `CnLaw.Semantics.Economic.RuralRevitalization.DepartmentsIndustry`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 10 | 国务院农业农村主管部门负责全国统筹协调、宏观指导和监督检查，国务院其他有关部门在各自职责范围内负责有关工作，两组入参为两个不同对象（农业农村主管部门与其他有关部门），第一项为两组整体履职合取、第二三项为主管部门单独履职、第四项为其他部门单独履职并分别验证。完整四元组刻画与首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article10Paragraph1_established`, `article10Paragraph1_gates`, `article10Paragraph1_characterization` |
+| 10 | 县级以上地方人民政府农业农村主管部门负责本行政区域内统筹协调、指导和监督检查，其他有关部门在各自职责范围内负责有关工作，两组入参为两个不同对象（农业农村主管部门与其他有关部门），第一项为两组整体履职合取、第二三项为主管部门单独履职、第四项为其他部门单独履职并分别验证。完整四元组刻画与首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article10Paragraph2_established`, `article10Paragraph2_gates`, `article10Paragraph2_characterization` |
+| 11 | 各级人民政府及其有关部门采取多种形式广泛宣传相关法律法规和政策，鼓励、支持人民团体、社会组织、企事业单位等社会各方面参与相关活动合取并分列；等列举不穷尽。完整四元组刻画与首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article11Paragraph1_established`, `article11Paragraph1_gates`, `article11Paragraph1_characterization` |
+| 11 | 对在乡村振兴促进工作中作出显著成绩的单位和个人按照国家有关规定给予表彰和奖励合取并分列；表彰与奖励并列独立。完整四元组刻画与首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article11Paragraph2_established`, `article11Paragraph2_gates`, `article11Paragraph2_characterization` |
+| 12 | 国家完善农村集体产权制度，增强农村集体所有制经济发展活力，促进集体资产保值增值，确保农民受益合取并分列。完整四元组刻画与首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article12Paragraph1_established`, `article12Paragraph1_gates`, `article12Paragraph1_characterization` |
+| 12 | 各级人民政府坚持以农民为主体、以乡村优势特色资源为依托，支持促进农村一二三产业融合发展，推动建立现代农业产业体系、生产体系和经营体系，推进数字乡村建设，培育新产业、新业态、新模式和新型农业经营主体，促进小农户和现代农业发展有机衔接合取并分列。完整四元组刻画与首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article12Paragraph2_established`, `article12Paragraph2_gates`, `article12Paragraph2_characterization` |
+| 13 | 国家采取措施优化农业生产力布局、推进农业结构调整、发展优势特色产业，保障粮食和重要农产品有效供给和质量安全，推动品种培优、品质提升、品牌打造和标准化生产，推动农业对外开放，提高农业质量、效益和竞争力合取并分列。完整四元组刻画与首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article13Paragraph1_established`, `article13Paragraph1_gates`, `article13Paragraph1_characterization` |
+| 13 | 国家实行重要农产品保障战略，分品种明确保障目标，构建科学合理、安全高效的重要农产品供给保障体系合取并分列。完整四元组刻画与首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article13Paragraph2_established`, `article13Paragraph2_gates`, `article13Paragraph2_characterization` |
+
+所引原文逐字核对仓库固定镜像逐条规范层（CnLawNational.N.Economic.S060），全法共74条。主干既有登记第14、38、51、55、61、67、70、71条不触碰，开放PR中仅第1、2、3、5、6、7、8、9条专题（#2985）、Issue中无乡村振兴促进法专题；本专题接续第10、11、12、13条。第74条施行条款按仓库统一效力事件机制处理，本专题不另写本地日期比较，待共享效力事件登记覆盖 cn_05_060 后绑定。每项以主体类别为独立入参门控，第10条两组入参指两个不同对象而非同一主体兼具相斥身份，第一项为整体履职、其余分列两组单独履职，并列主体、行为与处置逐项独立入参，析取与合取为强克莱尼语义，未定只在可能影响结果时传播、不塌陷为否定；或者关系不建模为同时必然发生，等字列举不穷尽；结论否定只表示本条该项未触发。待法学复核：第10条各自职责范围划分、第11条显著成绩与国家有关规定认定、第12条农民为主体与有机衔接认定、第13条重要农产品范围与保障目标。
+
+---
+
+## 乡村振兴促进法生态保护修复、农业面源污染防治、农村人居环境、农产品投入品禁止与污染防治
+
+《中华人民共和国乡村振兴促进法》 · cn_05_060 · 2021年4月29日通过并公布、2021年6月1日起施行本 · 核对 2026-12-18
+
+模块 `CnLaw.Semantics.Economic.RuralRevitalization.Ecology` · 命名空间 `CnLaw.Semantics.Economic.RuralRevitalization.Ecology`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 34 | 国家健全重要生态系统保护制度、健全生态保护补偿机制、实施重要生态系统保护和修复工程、加强乡村生态保护和环境治理、绿化美化乡村环境、建设美丽乡村合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article34Paragraph1_established`, `article34Paragraph1_gates`, `article34Paragraph1_characterization` |
+| 35 | 国家鼓励和支持农业生产者采用节水、节肥、节药、节能等先进的种植养殖技术、推动种养结合、推动农业资源综合开发、优先发展生态循环农业；等先进技术列举不穷尽合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article35Paragraph1_established`, `article35Paragraph1_gates`, `article35Paragraph1_characterization` |
+| 35 | 各级人民政府采取措施加强农业面源污染防治、推进农业投入品减量化、生产清洁化、废弃物资源化、产业模式生态化、引导全社会形成节约适度、绿色低碳、文明健康的生产生活和消费方式合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article35Paragraph2_established`, `article35Paragraph2_gates`, `article35Paragraph2_characterization` |
+| 36 | 各级人民政府实施国土综合整治、实施生态修复、加强森林、草原、湿地等保护修复、开展荒漠化、石漠化、水土流失综合治理、改善乡村生态环境；等保护修复对象列举不穷尽合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article36Paragraph1_established`, `article36Paragraph1_gates`, `article36Paragraph1_characterization` |
+| 37 | 各级人民政府建立政府、村级组织、企业、农民等各方面参与的共建共管共享机制、综合整治农村水系、因地制宜推广卫生厕所、因地制宜推广简便易行的垃圾分类、治理农村垃圾、治理农村污水、加强乡村无障碍设施建设、鼓励和支持使用清洁能源和可再生能源、持续改善农村人居环境；等参与方面列举不穷尽合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article37Paragraph1_established`, `article37Paragraph1_gates`, `article37Paragraph1_characterization` |
+| 39 | 农产品生产经营者未使用国家禁用的农药、兽药或者其他有毒有害物质、未违反农产品质量安全标准和国家有关规定超剂量超范围使用农药、兽药、肥料、饲料添加剂等农业投入品；两项为禁止性规定的合规状态，等农业投入品列举不穷尽，本款未规定处罚后果、输出不含处罚结论合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article39Paragraph1_established`, `article39Paragraph1_gates`, `article39Paragraph1_characterization` |
+| 40 | 县级以上人民政府及其有关部门依法划定江河湖海限捕禁捕的时间和区域、根据地下水超采情况划定禁止限制开采地下水区域；第二个行为（第四输出）为可以根据地下水超采情况行使的裁量划定，合取输出只表示两项均已确立、不表示未行使裁量构成义务违反合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article40Paragraph1_established`, `article40Paragraph1_gates`, `article40Paragraph1_characterization` |
+| 40 | 相关行为主体未向农用地排放重金属或者其他有毒有害物质含量超标的污水污泥以及可能造成土壤污染的清淤底泥尾矿矿渣等、未将有毒有害废物用作肥料或者用于造田和土地复垦；本款未明示特定主体类别、主体只限定为相关行为主体，两项为禁止性规定的合规状态，等列举不穷尽，本款未规定处罚后果、输出不含处罚结论合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article40Paragraph2_established`, `article40Paragraph2_gates`, `article40Paragraph2_characterization` |
+| 40 | 地方各级人民政府及其有关部门采取措施推进废旧农膜回收处理、推进农药等农业投入品包装废弃物回收处理、推进农作物秸秆资源化利用、推进畜禽粪污资源化利用、严格控制河流湖库投饵网箱养殖、严格控制近岸海域投饵网箱养殖；等农业投入品包装废弃物列举不穷尽合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article40Paragraph3_established`, `article40Paragraph3_gates`, `article40Paragraph3_characterization` |
+
+所引原文逐字核对仓库固定镜像逐条规范层（CnLawNational.N.Economic.S060），全法共74条。主干既有登记第14、38、51、55、61、67、70、71条不触碰，其中第五章生态振兴第38条农村住房已在主干登记、故本专题不重证第38条；开放PR中第1、2、3、5、6、7、8、9条专题、第10、11、12、13条专题、第15、16、17、18条专题、第19条第2款、第20条、第21条第1、3款、第22、23条专题、第24、25、26、27、28条专题与第29、30、31、32、33条专题不重叠，Issue中无乡村振兴促进法专题；本专题接续第五章生态振兴第34、35、36、37、39、40条全部九款。第74条施行条款按仓库统一效力事件机制处理，本专题不另写本地日期比较，待共享效力事件登记覆盖 cn_05_060 后绑定。每项以主体类别为独立入参门控，并列行为逐项独立入参，析取与合取为强克莱尼语义，未定只在可能影响结果时传播、不塌陷为否定；等字列举不穷尽；第39条与第40条第2款为禁止性规定的合规状态、本款未规定处罚后果故输出不含处罚结论，第40条第1款第二个行为（第四输出）为可以根据地下水超采情况行使的裁量划定、合取不表示未行使裁量构成义务违反；结论否定只表示本款该项未触发或者合规状态未成立。待法学复核：第34条重要生态系统与美丽乡村认定、第35条先进技术与农业面源污染防治认定、第36条国土综合整治与生态修复认定、第37条共建共管共享机制与农村人居环境改善认定、第39条禁用物质与超剂量超范围使用认定、第40条限捕禁捕与地下水超采划定、排放超标与投饵网箱养殖控制认定。
+
+---
+
+## 乡村振兴促进法立法目的、适用定义与总则职责
+
+《中华人民共和国乡村振兴促进法》 · cn_05_060 · 2021年4月29日通过并公布、2021年6月1日起施行本 · 核对 2026-12-18
+
+模块 `CnLaw.Semantics.Economic.RuralRevitalization.GeneralProvisions` · 命名空间 `CnLaw.Semantics.Economic.RuralRevitalization.GeneralProvisions`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 1 | 全面实施乡村振兴战略与农业全面升级、农村全面进步、农民全面发展、加快农业农村现代化、全面建设社会主义现代化国家五项目的合取并分列。 | `article1_established`, `article1_gates`, `article1_characterization` |
+| 2 | 全面实施乡村振兴战略与促进乡村产业、人才、文化、生态、组织振兴或者推进城乡融合发展等活动任一的合取并分列；五类振兴并列独立、不要求同时开展，等活动不穷尽。 | `article2Paragraph1_established`, `article2Paragraph1_gates`, `article2Paragraph1_characterization` |
+| 2 | 地域综合体与城市建成区以外、自然社会经济特征、生产生活生态文化等多重功能的定义合取并分列；包括乡镇和村庄等只是典型类型举例、不是定义必要条件，第四项独立显示举例情形，仅切换举例项时定义结论不变；等多重功能不穷尽。完整四元组刻画与整向量混合对照锁定第二至第四项。 | `article2Paragraph2_established`, `article2Paragraph2_gates`, `article2Paragraph2_characterization` |
+| 3 | 促进乡村振兴按照产业兴旺、生态宜居、乡风文明、治理有效、生活富裕总要求，统筹推进农村六项建设，充分发挥乡村特有功能合取并分列；五项总要求并列独立，等方面的特有功能不穷尽。 | `article3_established`, `article3_gates`, `article3_characterization` |
+| 5 | 国家巩固完善双层经营体制、发展壮大农村集体所有制经济合取并分列。 | `article5_established`, `article5_gates`, `article5_characterization` |
+| 6 | 国家建立健全城乡融合发展体制机制和政策体系，推动城乡要素有序流动平等交换和公共资源均衡配置，坚持以工补农以城带乡，推动形成新型工农城乡关系合取并分列。 | `article6_established`, `article6_gates`, `article6_characterization` |
+| 7 | 国家坚持以社会主义核心价值观为引领，大力弘扬民族精神和时代精神，加强乡村优秀传统文化保护和公共文化服务体系建设，繁荣发展乡村文化合取并分列。 | `article7Paragraph1_established`, `article7Paragraph1_gates`, `article7Paragraph1_characterization` |
+| 7 | 每年、农历秋分日与已记录为中国农民丰收节的记录一致性合取并分列；节日身份为外部记录入参、不由日期自动识别，身份未定时第一、四项保留未定；不建模历法换算。 | `article7Paragraph2_established`, `article7Paragraph2_gates`, `article7Paragraph2_characterization` |
+| 8 | 国家实施粮食安全战略，坚持藏粮于地藏粮于技，不断提高粮食综合生产能力，建设国家粮食安全产业带，完善粮食加工流通储备体系，确保谷物基本自给口粮绝对安全，保障国家粮食安全合取并分列。 | `article8Paragraph1_established`, `article8Paragraph1_gates`, `article8Paragraph1_characterization` |
+| 8 | 国家完善粮食加工储存运输标准，提高粮食加工出品率和利用率，推动节粮减损合取并分列。 | `article8Paragraph2_established`, `article8Paragraph2_gates`, `article8Paragraph2_characterization` |
+| 9 | 国家建立健全中央统筹、省负总责、市县乡抓落实的乡村振兴工作机制合取并分列；三项分工并列独立。 | `article9Paragraph1_established`, `article9Paragraph1_gates`, `article9Paragraph1_characterization` |
+| 9 | 各级人民政府将乡村振兴促进工作纳入国民经济和社会发展规划，并建立考核评价、工作年度报告和监督检查制度合取并分列；三项制度并列独立。 | `article9Paragraph2_established`, `article9Paragraph2_gates`, `article9Paragraph2_characterization` |
+
+所引原文逐字核对仓库固定镜像逐条规范层（CnLawNational.N.Economic.S060），全法共74条。主干既有登记第14、38、51、55、61、67、70、71条不触碰，开放PR与Issue中无乡村振兴促进法专题；本专题接续第1、2、3、5、6、7、8、9条。第4条引文止于冒号、五项原则镜像未逐句收录，不在本专题范围内、不编造各项原文。第74条施行条款按仓库统一效力事件机制处理，本专题不另写本地日期比较，待共享效力事件登记覆盖 cn_05_060 后绑定。每项以主体类别或者适用活动为独立入参门控（第1条以全面实施乡村振兴战略、第3条以促进乡村振兴为门控），并列主体、行为与处置逐项独立入参，析取与合取为强克莱尼语义，未定只在可能影响结果时传播、不塌陷为否定；第2条第1款五类振兴为并列适用活动、不要求同时开展，或者关系不建模为同时必然发生，等字列举不穷尽；第2条第2款举例项非必要条件、第7条第2款只核记录一致性；各款以完整四元组刻画与整向量混合对照锁定全部分量；结论否定只表示本条该项未触发。待法学复核：第2条等活动与等多重功能范围、第3条总要求与特有功能认定、第7条农历秋分日历法认定、第8条谷物基本自给与口粮绝对安全认定、第9条考核评价与监督检查制度内容。
+
+---
+
+## 乡村振兴促进法基层群团与社会组织、法治乡村、平安乡村、城乡融合、基础设施与基本公共服务
+
+《中华人民共和国乡村振兴促进法》 · cn_05_060 · 2021年4月29日通过并公布、2021年6月1日起施行本 · 核对 2026-12-18
+
+模块 `CnLaw.Semantics.Economic.RuralRevitalization.GovernanceIntegration` · 命名空间 `CnLaw.Semantics.Economic.RuralRevitalization.GovernanceIntegration`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 47 | 县级以上地方人民政府采取措施加强基层群团组织建设、支持农村社会组织发展、规范农村社会组织发展、引导农村社会组织发展、发挥基层群团组织、农村社会组织团结群众等方面的作用、发挥基层群团组织、农村社会组织联系群众等方面的作用、发挥基层群团组织、农村社会组织服务群众等方面的作用；团结群众、联系群众、服务群众等方面列举不穷尽合取并分列；主体类别独立门控，完整四元组刻画锁定四项，主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article47Paragraph1_established`, `article47Paragraph1_gates`, `article47Paragraph1_characterization` |
+| 48 | 地方各级人民政府加强基层执法队伍建设、鼓励乡镇人民政府根据需要设立法律顾问、鼓励乡镇人民政府根据需要设立公职律师、鼓励有条件的地方在村民委员会建立公共法律服务工作室、深入开展法治宣传教育、深入开展人民调解工作、健全乡村矛盾纠纷调处化解机制、推进法治乡村建设；鼓励设立法律顾问和公职律师以根据需要为限、鼓励建立公共法律服务工作室以有条件的地方为限，限定语保留在入参中合取并分列；主体类别独立门控，完整四元组刻画锁定四项，主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article48Paragraph1_established`, `article48Paragraph1_gates`, `article48Paragraph1_characterization` |
+| 49 | 地方各级人民政府健全农村社会治安防控体系、加强农村警务工作、推动平安乡村建设、健全农村公共安全体系、强化农村公共卫生安全管理责任、强化安全生产安全管理责任、强化防灾减灾救灾安全管理责任、强化应急救援安全管理责任、强化应急广播安全管理责任、强化食品安全管理责任、强化药品安全管理责任、强化交通安全管理责任、强化消防等安全管理责任；公共卫生、安全生产、防灾减灾救灾、应急救援、应急广播、食品、药品、交通、消防等安全管理责任列举不穷尽合取并分列；主体类别独立门控，完整四元组刻画锁定四项，主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article49Paragraph1_established`, `article49Paragraph1_gates`, `article49Paragraph1_characterization` |
+| 50 | 各级人民政府协同推进乡村振兴战略的实施、协同推进新型城镇化战略的实施、整体筹划城镇和乡村发展、科学有序统筹安排生态功能空间、科学有序统筹安排农业功能空间、科学有序统筹安排城镇等功能空间、优化城乡产业发展布局、优化基础设施布局、优化公共服务设施等布局、逐步健全全民覆盖的基本公共服务体系、逐步健全普惠共享的基本公共服务体系、逐步健全城乡一体的基本公共服务体系、加快县域城乡融合发展、促进农业高质高效、促进乡村宜居宜业、促进农民富裕富足；生态、农业、城镇等功能空间与产业发展、基础设施、公共服务设施等布局列举不穷尽合取并分列；主体类别独立门控，完整四元组刻画锁定四项，主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article50Paragraph1_established`, `article50Paragraph1_gates`, `article50Paragraph1_characterization` |
+| 52 | 县级以上地方人民政府统筹规划城乡道路以及垃圾污水处理、供水供电供气、物流、客运、信息通信、广播电视、消防、防灾减灾等公共基础设施和新型基础设施、统筹建设城乡道路以及垃圾污水处理、供水供电供气、物流、客运、信息通信、广播电视、消防、防灾减灾等公共基础设施和新型基础设施、统筹管护城乡道路以及垃圾污水处理、供水供电供气、物流、客运、信息通信、广播电视、消防、防灾减灾等公共基础设施和新型基础设施、推动城乡基础设施互联互通、保障乡村发展能源需求、保障农村饮用水安全、满足农民生产生活需要；城乡道路以及垃圾污水处理、供水供电供气、物流、客运、信息通信、广播电视、消防、防灾减灾等公共基础设施和新型基础设施列举不穷尽合取并分列；主体类别独立门控，完整四元组刻画锁定四项，主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article52Paragraph1_established`, `article52Paragraph1_gates`, `article52Paragraph1_characterization` |
+| 53 | 国家发展农村社会事业、促进公共教育资源向农村倾斜、促进医疗卫生资源向农村倾斜、促进社会保障等资源向农村倾斜、提升乡村基本公共服务水平、推进城乡基本公共服务均等化；公共教育、医疗卫生、社会保障等资源列举不穷尽合取并分列；主体类别独立门控，完整四元组刻画锁定四项，主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article53Paragraph1_established`, `article53Paragraph1_gates`, `article53Paragraph1_characterization` |
+| 53 | 国家健全乡村便民服务体系、提升乡村公共服务数字化水平、提升乡村公共服务智能化水平、支持完善村级综合服务设施、支持完善综合信息平台、培育服务机构、培育服务类社会组织、完善服务运行机制、促进公共服务与自我服务有效衔接、增强生产服务功能、增强生活服务功能合取并分列；主体类别独立门控，完整四元组刻画锁定四项，主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article53Paragraph2_established`, `article53Paragraph2_gates`, `article53Paragraph2_characterization` |
+
+所引原文逐字核对仓库固定镜像逐条规范层（CnLawNational.N.Economic.S060），全法共74条。主干既有登记第14、38、51、55、61、67、70、71条不触碰；开放PR中第1、2、3、5、6、7、8、9条专题、第10、11、12、13条专题、第15、16、17、18条专题、第19条第2款、第20条、第21条第1、3款、第22、23条专题、第24、25、26、27、28条专题、第29、30、31、32、33条专题、第34、35、36、37、39、40条专题与第41、42、43、44、45、46条专题不重叠，Issue中无乡村振兴促进法专题；本专题接续第六章组织振兴第47、48、49条与第七章城乡融合发展第50、52、53条全部七款，第51条为主干既有登记不重证、第54条起不在本专题范围内。第74条施行条款按仓库统一效力事件机制处理，本专题不另写本地日期比较，待共享效力事件登记覆盖 cn_05_060 后绑定。每项以主体类别为独立入参门控，并列行为逐项独立入参，析取与合取为强克莱尼语义，未定只在可能影响结果时传播、不塌陷为否定；等字列举不穷尽；结论否定只表示本款该项未触发。待法学复核：第47条基层群团组织与农村社会组织作用认定，第48条基层执法、法律顾问与公职律师、公共法律服务工作室与法治乡村认定，第49条平安乡村与各项安全管理责任认定，第50条城乡融合、功能空间与基本公共服务体系认定，第52条城乡基础设施统筹与饮用水安全认定，第53条资源向农村倾斜、基本公共服务均等化与便民服务体系认定。
+
+---
+
+## 乡村振兴促进法乡村产业发展、创业创新与农民增收、国有农场与供销合作社
+
+《中华人民共和国乡村振兴促进法》 · cn_05_060 · 2021年4月29日通过并公布、2021年6月1日起施行本 · 核对 2026-12-18
+
+模块 `CnLaw.Semantics.Economic.RuralRevitalization.IndustryIncome` · 命名空间 `CnLaw.Semantics.Economic.RuralRevitalization.IndustryIncome`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 19 | 发展乡村产业符合国土空间规划、产业政策、环境保护的要求合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article19Paragraph2_established`, `article19Paragraph2_gates`, `article19Paragraph2_characterization` |
+| 20 | 各级人民政府完善扶持政策、加强指导服务、支持农民与返乡入乡人员在乡村创业创新、促进乡村产业发展和农民就业合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article20Paragraph1_established`, `article20Paragraph1_gates`, `article20Paragraph1_characterization` |
+| 21 | 各级人民政府建立健全有利于农民收入稳定增长的机制、鼓励支持农民拓宽增收渠道、促进农民增加收入合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article21Paragraph1_established`, `article21Paragraph1_gates`, `article21Paragraph1_characterization` |
+| 21 | 国家支持农民专业合作社、家庭农场和涉农企业、电子商务企业、农业专业化社会化服务组织等以多种方式与农民建立紧密型利益联结机制、让农民共享全产业链增值收益合取并分列；等主体列举不穷尽；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article21Paragraph3_established`, `article21Paragraph3_gates`, `article21Paragraph3_characterization` |
+| 22 | 各级人民政府加强国有农（林、牧、渔）场规划建设、推进国有农（林、牧、渔）场现代农业发展、鼓励国有农（林、牧、渔）场在农业农村现代化建设中发挥示范引领作用合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article22Paragraph1_established`, `article22Paragraph1_gates`, `article22Paragraph1_characterization` |
+| 23 | 各级人民政府深化供销合作社综合改革、鼓励供销合作社加强与农民利益联结、完善市场运作机制、强化为农服务功能、发挥其为农服务综合性合作经济组织的作用合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article23Paragraph1_established`, `article23Paragraph1_gates`, `article23Paragraph1_characterization` |
+
+所引原文逐字核对仓库固定镜像逐条规范层（CnLawNational.N.Economic.S060），全法共74条。主干既有登记第14、38、51、55、61、67、70、71条不触碰，开放PR中第1、2、3、5、6、7、8、9条专题、第10、11、12、13条专题与第15、16、17、18条专题不重叠，Issue中无乡村振兴促进法专题；本专题接续第19条第2款、第20条、第21条第1、3款、第22、23条。第19条第1款与第21条第2款在固定镜像中截断，本专题不建模、不补造，故不宣称第19、21条整条已核。第74条施行条款按仓库统一效力事件机制处理，本专题不另写本地日期比较，待共享效力事件登记覆盖 cn_05_060 后绑定。每项以主体类别为独立入参门控，并列行为逐项独立入参，析取与合取为强克莱尼语义，未定只在可能影响结果时传播、不塌陷为否定；等字列举不穷尽；结论否定只表示本款该项未触发。待法学复核：第19条第2款国土空间规划与产业政策的认定、第20条扶持政策与指导服务认定、第21条增收机制与紧密型利益联结认定、第22条示范引领作用认定、第23条为农服务功能认定。
+
+---
+
 ## 乡村用地、村庄撤并与进城落户
 
 [《中华人民共和国乡村振兴促进法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=88908)（`cn_05_060`，2021-04-29 通过并公布，2021-06-01 施行）。2026-12-17 核对商务部法规库现行有效文本，所引片段与仓库固定镜像一致。
@@ -28212,6 +28783,68 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 同一事实证据冲突或不足时输入未定。第51、55条的主体或事项不符、未核时，针对政府的判断均未定。第51条另可单查撤并行为。仓库结构化记录将禁令主体标为“任何组织和个人”，原文末句未明列这一主体，是否普遍适用待复核。以同时违反为必要条件仅作反事实对照，未认定存在有权解释冲突。
 
 第14条不据总量目标推算逐宗占补。第51条不扩至所有搬迁，第55条不判宅基地转让，也不要求已实际退出。第61条由外部核定比较期间和口径，使用精确份额，不设统一最低比例。第70、71条由既有报告专题处理。逐条原文与规则的独立机器对照及法学复核尚待开展。
+
+---
+
+## 乡村振兴促进法乡村治理体制、村民自治、干部队伍、基层管理、群众性自治组织与集体经济组织
+
+《中华人民共和国乡村振兴促进法》 · cn_05_060 · 2021年4月29日通过并公布、2021年6月1日起施行本 · 核对 2026-12-18
+
+模块 `CnLaw.Semantics.Economic.RuralRevitalization.Organization` · 命名空间 `CnLaw.Semantics.Economic.RuralRevitalization.Organization`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 41 | 国家建立健全党委领导、政府负责、民主协商、社会协同、公众参与、法治保障、科技支撑的现代乡村社会治理体制、建立健全自治、法治、德治相结合的乡村社会治理体系、建设充满活力、和谐有序的善治乡村；镜像规范层引文自「建立健全」起、主体「国家」取自该规范节点主体字段，引文未补造主语合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article41Paragraph1_established`, `article41Paragraph1_gates`, `article41Paragraph1_characterization` |
+| 41 | 地方各级人民政府加强乡镇人民政府社会管理和服务能力建设、把乡镇建成乡村治理中心、把乡镇建成农村服务中心、把乡镇建成乡村经济中心合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article41Paragraph2_established`, `article41Paragraph2_gates`, `article41Paragraph2_characterization` |
+| 42 | 村民委员会、农村集体经济组织等在乡镇党委和村党组织的领导下、实行村民自治、发展集体所有制经济、维护农民合法权益、接受村民监督；主体列举带等字不穷尽，第一项为领导下这一前提条件合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article42Paragraph1_established`, `article42Paragraph1_gates`, `article42Paragraph1_characterization` |
+| 43 | 国家建立健全农业农村工作干部队伍的培养、配备、使用、管理机制、选拔优秀干部充实到农业农村工作干部队伍、采取措施提高农业农村工作干部队伍的能力和水平、落实农村基层干部相关待遇保障、建设懂农业、爱农村、爱农民的农业农村工作干部队伍合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article43Paragraph1_established`, `article43Paragraph1_gates`, `article43Paragraph1_characterization` |
+| 44 | 地方各级人民政府构建简约高效的基层管理体制、科学设置乡镇机构、加强乡村干部培训、健全农村基层服务体系、夯实乡村治理基础合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article44Paragraph1_established`, `article44Paragraph1_gates`, `article44Paragraph1_characterization` |
+| 45 | 乡镇人民政府指导和支持农村基层群众性自治组织规范化、制度化建设、健全村民委员会民主决策机制、健全村务公开制度、增强村民自我管理、自我教育、自我服务、自我监督能力合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article45Paragraph1_established`, `article45Paragraph1_gates`, `article45Paragraph1_characterization` |
+| 46 | 各级人民政府引导和支持农村集体经济组织发挥依法管理集体资产的作用、引导和支持农村集体经济组织发挥合理开发集体资源的作用、引导和支持农村集体经济组织发挥服务集体成员的作用、保障农村集体经济组织的独立运营；等方面列举不穷尽合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article46Paragraph1_established`, `article46Paragraph1_gates`, `article46Paragraph1_characterization` |
+| 46 | 县级以上地方人民政府支持发展农民专业合作社、支持发展家庭农场、支持发展农业企业、健全农业农村社会化服务体系；等多种经营主体列举不穷尽合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article46Paragraph2_established`, `article46Paragraph2_gates`, `article46Paragraph2_characterization` |
+
+所引原文逐字核对仓库固定镜像逐条规范层（CnLawNational.N.Economic.S060），全法共74条。主干既有登记第14、38、51、55、61、67、70、71条不触碰；开放PR中第1、2、3、5、6、7、8、9条专题、第10、11、12、13条专题、第15、16、17、18条专题、第19条第2款、第20条、第21条第1、3款、第22、23条专题、第24、25、26、27、28条专题、第29、30、31、32、33条专题与第34、35、36、37、39、40条专题不重叠，Issue中无乡村振兴促进法专题；本专题接续第六章组织振兴第41、42、43、44、45、46条全部八款。第41条第1款镜像规范层引文自「建立健全」起、主体「国家」取自该规范节点主体字段，引文未补造主语。第74条施行条款按仓库统一效力事件机制处理，本专题不另写本地日期比较，待共享效力事件登记覆盖 cn_05_060 后绑定。每项以主体类别为独立入参门控，并列行为逐项独立入参，析取与合取为强克莱尼语义，未定只在可能影响结果时传播、不塌陷为否定；等字列举不穷尽；结论否定只表示本款该项未触发。待法学复核：第41条现代乡村社会治理体制与善治乡村、乡镇三个中心认定，第42条村民自治与集体所有制经济、农民合法权益认定，第43条干部队伍机制与待遇保障认定，第44条简约高效基层管理体制认定，第45条群众性自治组织规范化制度化与村民四自能力认定，第46条集体经济组织作用、独立运营与多种经营主体认定。
+
+---
+
+## 乡村振兴促进法种业、农业科技创新推广与机械化信息化
+
+《中华人民共和国乡村振兴促进法》 · cn_05_060 · 2021年4月29日通过并公布、2021年6月1日起施行本 · 核对 2026-12-18
+
+模块 `CnLaw.Semantics.Economic.RuralRevitalization.SeedTechnology` · 命名空间 `CnLaw.Semantics.Economic.RuralRevitalization.SeedTechnology`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 15 | 国家加强农业种质资源保护利用和种质资源库建设，支持育种基础性、前沿性和应用技术研究，实施农作物和畜禽等良种培育、育种关键技术攻关，鼓励种业科技成果转化和优良品种推广，建立并实施种业国家安全审查机制，促进种业高质量发展合取并分列；等列举不穷尽；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article15Paragraph1_established`, `article15Paragraph1_gates`, `article15Paragraph1_characterization` |
+| 16 | 国家采取措施加强农业科技创新，培育创新主体，构建以企业为主体、产学研协同的创新机制，强化高等学校、科研机构、农业企业创新能力，建立创新平台，加强新品种、新技术、新装备、新产品研发，加强农业知识产权保护，推进生物种业、智慧农业、设施农业、农产品加工、绿色农业投入品等领域创新，建设现代农业产业技术体系，推动农业农村创新驱动发展合取并分列；等领域列举不穷尽；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article16Paragraph1_established`, `article16Paragraph1_gates`, `article16Paragraph1_characterization` |
+| 16 | 国家健全农业科研项目评审、人才评价、成果产权保护制度，保障对农业科技基础性、公益性研究的投入，激发农业科技人员创新积极性合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article16Paragraph2_established`, `article16Paragraph2_gates`, `article16Paragraph2_characterization` |
+| 17 | 国家加强农业技术推广体系建设，促进建立有利于农业科技成果转化推广的激励机制和利益分享机制，鼓励企业、高等学校、职业学校、科研机构、科学技术社会团体、农民专业合作社、农业专业化社会化服务组织、农业科技人员等创新推广方式，开展农业技术推广服务合取并分列；等主体列举不穷尽；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article17Paragraph1_established`, `article17Paragraph1_gates`, `article17Paragraph1_characterization` |
+| 18 | 国家鼓励农业机械生产研发和推广应用，推进主要农作物生产全程机械化，提高设施农业、林草业、畜牧业、渔业和农产品初加工的装备水平，推动农机农艺融合、机械化信息化融合，促进机械化生产与农田建设相适应、服务模式与农业适度规模经营相适应合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article18Paragraph1_established`, `article18Paragraph1_gates`, `article18Paragraph1_characterization` |
+| 18 | 国家鼓励农业信息化建设，加强农业信息监测预警和综合服务，推进农业生产经营信息化合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article18Paragraph2_established`, `article18Paragraph2_gates`, `article18Paragraph2_characterization` |
+
+所引原文逐字核对仓库固定镜像逐条规范层（CnLawNational.N.Economic.S060），全法共74条。主干既有登记第14、38、51、55、61、67、70、71条不触碰，开放PR中第1、2、3、5、6、7、8、9条专题（#2985）与第10、11、12、13条专题（#2987）不重叠，Issue与Discussion中无乡村振兴促进法专题；本专题接续第15、16、17、18条。第19条第1款与第21条第2款在固定镜像中截断，本专题不建模、不补造。第74条施行条款按仓库统一效力事件机制处理，本专题不另写本地日期比较，待共享效力事件登记覆盖 cn_05_060 后绑定。每项以主体类别为独立入参门控，并列行为逐项独立入参，析取与合取为强克莱尼语义，未定只在可能影响结果时传播、不塌陷为否定；等字列举不穷尽；结论否定只表示本条该项未触发。待法学复核：第15条种业国家安全审查范围、第16条创新主体与投入保障认定、第17条激励与利益分享机制认定、第18条适度规模经营与相适应认定。
+
+---
+
+## 乡村振兴促进法乡村人才工作、教育医疗人才、职业培训与人才流动激励
+
+《中华人民共和国乡村振兴促进法》 · cn_05_060 · 2021年4月29日通过并公布、2021年6月1日起施行本 · 核对 2026-12-18
+
+模块 `CnLaw.Semantics.Economic.RuralRevitalization.TalentSupport` · 命名空间 `CnLaw.Semantics.Economic.RuralRevitalization.TalentSupport`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 24 | 国家健全乡村人才工作体制机制、鼓励支持社会各方面提供教育培训等服务、培养本土人才、引导城市人才下乡、推动专业人才服务乡村、促进农业农村人才队伍建设合取并分列；等服务列举不穷尽；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article24Paragraph1_established`, `article24Paragraph1_gates`, `article24Paragraph1_characterization` |
+| 25 | 各级人民政府加强农村教育统筹、改善办学条件、支持网络远程教育、提高基础教育质量、加大乡村教师培养、吸引毕业生到乡村任教、对长期任教教师给予优待、保障改善教师待遇、提高学历素质与教育现代化合取并分列；等方式与等方面列举不穷尽；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article25Paragraph1_established`, `article25Paragraph1_gates`, `article25Paragraph1_characterization` |
+| 25 | 各级人民政府加强乡村医疗卫生队伍建设、支持人员培训进修、建立职业发展机制、实行优惠待遇、鼓励医学院校毕业生到乡村工作、支持医师执业开办诊所普及知识、提高服务能力合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article25Paragraph2_established`, `article25Paragraph2_gates`, `article25Paragraph2_characterization` |
+| 25 | 各级人民政府培育农业科技、经营管理、法律服务、社会工作人才、加强乡村文化人才队伍建设、培育文化骨干合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article25Paragraph3_established`, `article25Paragraph3_gates`, `article25Paragraph3_characterization` |
+| 26 | 各级人民政府加强职业教育和继续教育、组织开展农业技能与返乡创业就业及职业技能培训、培养高素质农民和农村实用人才与创新创业带头人合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article26Paragraph1_established`, `article26Paragraph1_gates`, `article26Paragraph1_characterization` |
+| 27 | 县级以上人民政府及其教育行政部门指导支持设置涉农相关专业、加大农村专业人才培养、鼓励毕业生到农村就业创业合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article27Paragraph1_established`, `article27Paragraph1_gates`, `article27Paragraph1_characterization` |
+| 28 | 国家鼓励城市人才向乡村流动、建立健全人才培养合作与交流机制合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article28Paragraph1_established`, `article28Paragraph1_gates`, `article28Paragraph1_characterization` |
+| 28 | 县级以上人民政府建立人才激励机制、搭建志愿服务平台、支持引导各类人才服务乡村振兴合取并分列；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article28Paragraph2_established`, `article28Paragraph2_gates`, `article28Paragraph2_characterization` |
+| 28 | 农村集体经济组织根据实际情况提供相关的福利待遇合取并分列；本款为可以提供，第二项为可提供的许可触发（主体与根据实际情况）、第四项为实际提供、第一项为许可条件与实际提供均已实施的合取，未实际提供不否定许可、不编码必然提供；主体类别独立门控，完整四元组刻画与主体、首项、中间项、末项及仅首项或仅末项成立的混合固定对照锁定各档。 | `article28Paragraph3_established`, `article28Paragraph3_gates`, `article28Paragraph3_characterization` |
+
+所引原文逐字核对仓库固定镜像逐条规范层（CnLawNational.N.Economic.S060），全法共74条。主干既有登记第14、38、51、55、61、67、70、71条不触碰，开放PR中第1、2、3、5、6、7、8、9条专题、第10、11、12、13条专题、第15、16、17、18条专题与第19条第2款、第20条、第21条第1、3款、第22、23条专题不重叠，Issue中无乡村振兴促进法专题；本专题接续第三章人才支撑第24至28条全部九款。第74条施行条款按仓库统一效力事件机制处理，本专题不另写本地日期比较，待共享效力事件登记覆盖 cn_05_060 后绑定。每项以主体类别为独立入参门控，并列行为逐项独立入参，析取与合取为强克莱尼语义，未定只在可能影响结果时传播、不塌陷为否定；等字列举不穷尽；第28条第3款为可以提供，第二项为可提供的许可触发、第四项为实际提供、第一项为许可条件与实际提供均已实施的合取，未实际提供不否定许可、不编码必然提供；结论否定只表示本款该项未触发。待法学复核：第24条人才工作体制机制与服务认定、第25条教师优待与医疗优惠待遇认定、第26条高素质农民认定、第27条涉农专业设置认定、第28条激励机制与福利待遇认定。
 
 ---
 
@@ -28378,6 +29011,24 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 
 ---
 
+## 印花税纳税人两类、应纳税额、两税目与两方分别计算、营业账簿增加部分
+
+《中华人民共和国印花税法》 · cn_05_063 · 2021-06-10 通过，2022-07-01 施行 · 核对 2026-12-17
+
+模块 `CnLaw.Semantics.Economic.StampDuty.TaxpayerAndCalculation` · 命名空间 `CnLaw.Semantics.Economic.StampDuty.TaxpayerAndCalculation`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 1 | 在境内书立应税凭证、进行证券交易的单位和个人为纳税人，在境外书立在境内使用的应税凭证的单位和个人亦应缴纳；两类为本条穷尽列举，任一类成立即为纳税人且另一类未定不影响结论，两类均被否定时地位被否定，其余组合保留未定。 | `taxpayerStatus_established_iff`, `taxpayerStatus_negated_iff`, `taxpayerStatus_undetermined_cases` |
+| 8（辅引 4） | 应纳税额按照计税依据乘以适用税率计算，税目、税率依照所附《印花税税目税率表》执行；计税依据越大税额不减，计税依据为零时税额为零，负计税依据或者负税率不产生金额、不编码为零。 | `taxAmount_of_nonneg`, `taxAmount_invalid_none`, `taxAmount_monotone_basis`, `taxAmount_zero_basis` |
+| 9 | 同一应税凭证载有两个税目事项并分别列明金额的，按照各自适用的税目税率分别计算；未分别列明金额的，按总金额从高适用税率。从高结果恒不低于分别计算结果，两税率相等时两结果相等；是否分别列明未定、金额越界或者税率为负时不产生金额。 | `twoItemAmount_listed`, `twoItemAmount_unlisted`, `twoItemAmount_undetermined_none`, `twoItemAmount_invalid_none`, `twoItemAmount_unlisted_ge_listed`, `twoItemAmount_equal_rates` |
+| 10 | 同一应税凭证由两方当事人书立的，按照各自涉及的金额分别计算应纳税额，合计为两方金额之和乘以适用税率；负金额或者负税率不产生金额。 | `twoPartyAmounts_of_nonneg`, `twoPartyAmounts_invalid_none`, `twoPartyAmounts_sum` |
+| 11 | 已缴纳印花税的营业账簿，以后年度记载的实收资本（股本）、资本公积合计金额增加的，按照增加部分乘以适用税率计算应纳税额，增加越多税额不减；合计金额未增加时本条不给出结论，不编码为零税额，负金额或者负税率不产生金额。 | `ledgerIncreaseAmount_of_increase`, `ledgerIncreaseAmount_no_increase_none`, `ledgerIncreaseAmount_invalid_none`, `ledgerIncreaseAmount_monotone_current` |
+
+所引原文逐字核对仓库固定镜像逐条规范层（CnLawNational.N.Economic.S063）。第3条证券交易出让方已有既有登记，第6、7、12、13、14条已有既有模块，本专题不重证；附表各税目具体税率数值不在本专题内，适用税率由外部核定。待法学复核：三个以上税目事项与三方以上当事人的从高、分别计算口径是否需另建模；营业账簿合计金额减少时是否退税或者抵减以后年度，本条未明示。
+
+---
+
 ## 统计资料同级提供、部门公布主体与保密例外
 
 [《中华人民共和国统计法》](https://www.stats.gov.cn/xxgk/zcfggz/tjfl2020/202410/P020241211632705411409.pdf)（2024-09-13 修正，`cn_05_003`）。模块及命名空间 `CnLaw.Semantics.Economic.Statistics.Sharing`。
@@ -28451,6 +29102,24 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 
 ---
 
+## 税收征收管理延期申报与预缴、延期缴纳、滞纳金与擅自减免决定无效
+
+《中华人民共和国税收征收管理法》 · cn_05_012 · 2015-04-24 修正施行 · 核对 2026-12-18
+
+模块 `CnLaw.Semantics.Economic.TaxCollection.DeferralAndLateFee` · 命名空间 `CnLaw.Semantics.Economic.TaxCollection.DeferralAndLateFee`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 27.1 | 纳税人或者扣缴义务人身份、不能按期办理纳税申报或者报送代扣代缴、代收代缴税款报告表、经税务机关核准三要件同时成立时可以延期申报；任一要件被否定即不依本款延期申报；要件未定且可能影响结果时保留未定，要件被否定时即使其余未定也否定。 | `deferredFilingEligibility_established_iff`, `deferredFilingEligibility_negated_iff`, `deferredFilingEligibility_undetermined_cases` |
+| 27.2 | 经核准延期办理申报、报送事项的，应当在纳税期内按照上期实际缴纳的税额或者税务机关核定的税额预缴税款。核准成立时按被选定的依据给出预缴金额，只校验被选定金额非负，未被选定的另一金额取值（含负数）不影响结果；核准被否定或未定时不产生金额，不编码为零；被选定金额为负属非法输入，不产生结果；结果金额恒非负且等于两依据之一。 | `deferredFilingPrepayment_prior_paid`, `deferredFilingPrepayment_assessed`, `deferredFilingPrepayment_unchosen_irrelevant`, `deferredFilingPrepayment_not_approved_none`, `deferredFilingPrepayment_negative_chosen_none`, `deferredFilingPrepayment_result_nonneg` |
+| 31.2 | 纳税人因有特殊困难、不能按期缴纳税款、经省、自治区、直辖市国家税务局、地方税务局批准四要件同时成立，且延期月数大于零、不超过三个月时给出该月数；恰为三个月在上限之内，三个半月超过上限不产生结果，两个半月在上限之内，月数为零或为负不产生结果；任一要件被否定或未定时不产生结果。扣缴义务人不在本款主体范围内。 | `deferredPaymentMonths_some_iff`, `deferredPaymentMonths_result_bounds`, `deferredPaymentMonths_boundary`, `deferredPaymentMonths_unmet_none` |
+| 32 | 纳税人未按照规定期限缴纳税款与扣缴义务人未按照规定期限解缴税款是并列触发情形，各有独立输入，任一成立时滞纳金为滞纳税款乘以滞纳天数再乘以万分之五，另一情形未定或被否定不影响结果；两种情形均未成立（均被否定或未定）时不产生金额，不编码为零；滞纳税款为负属非法输入，不产生结果；结果恒非负；滞纳金随滞纳天数单调不减。边界值：滞纳税款20000元滞纳1日为10元、2日为20元，滞纳0日或滞纳税款为零时为零。 | `lateFee_formula`, `lateFee_either_trigger_alone`, `lateFee_no_trigger_none`, `lateFee_negative_amount_none`, `lateFee_result_nonneg`, `lateFee_monotone_days`, `lateFee_boundary_values` |
+| 33.2 | 作出减税、免税决定的主体属于地方各级人民政府、各级人民政府主管部门、单位和个人范围，且该决定为违反法律、行政法规规定擅自作出的减税、免税决定时，该决定依本款无效；任一要件被否定只表示不依本款无效，不判断该决定是否因其他规定无效或有效；一要件成立、另一未定时保留未定。 | `unauthorizedReliefDecisionVoid_established_iff`, `unauthorizedReliefDecisionVoid_negated_iff`, `unauthorizedReliefDecisionVoid_undetermined_cases` |
+
+所引原文逐字核对仓库固定镜像逐条规范层（CnLawNational.N.Economic.S012），全法共94条。既有登记第35、38、39、40、51、52、88条不重证，在审专题涉及的核定、保全、强制执行、检查与罚则条款不在本专题内。资格类判断一律三态（强克莱尼语义），未定只在可能影响结果时传播；金额与延期月数用有理数表示。待法学复核：第27条第2款上期实际缴纳税额与税务机关核定税额二者以何者为预缴依据的选择标准及延期内结算金额；第31条第2款三个月的起算日与到期日历法计算、延期期间滞纳金是否加收；第32条滞纳天数起止日的历法认定。
+
+---
+
 ## 核定税额后，何时可保全、执行或追征？
 
 [《中华人民共和国税收征收管理法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_1dbea81872cb4fda9ab3ccc45c627531.html)，2015-04-24 [修正施行](https://slhp.ezhou.gov.cn/zwgk/zc/qt/202110/t20211022_434577.html)。截至2026-12-17，检索到2026-11-06 [修订草案公开征求意见](https://www.chinatax.gov.cn/chinatax/n810219/n810780/c5253346/content.html)，未查到新法公布。对照固定镜像 `lexifina/china-law@8cfb75cf/法律/税收征收管理法`，官网第35、38、40条列项前用半角冒号，镜像用全角。引句在冒号前截止，其余所引文字相同。
@@ -28511,6 +29180,34 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 - **第 16 条**（`ProcurementChallenge.lean`）。采购人或代理机构认定质疑不成立，或成立但无影响时继续采购。成立且影响或可能影响结果时，文件能依法澄清或修改后继续的，处理后继续，否则修改后重新采购。过程或结果质疑须合格供应商达到法定数量且可依法从合格候选人中另行确定，才应另行确定，否则重新采购。关键事实未定且无法分流时保留待核（`pending_reselection_iff`）。答复实际改变结果另触发书面报告本级财政部门的义务（`reporting_cases`）。
 - **第 18 至 21、42 条**（`ProcurementComplaint.lean`）。第 19 条第 2 款第 2 项对文书内容的要求与第 18 条只计一次。第 18 条第 2 项的质疑及答复相关证明材料属于文书内容，单缺此项走补正（`missing_challenge_evidence_only`），不重复计为其他材料缺漏。第 20 条逐项核对已质疑范围和基于质疑答复的例外。单独内容缺漏，收件后五个工作日内一次性书面通知补正事项和合理期限。未按期补正或仍不合规，不予受理。仅欠独立投诉条件时书面告知不予受理并说明理由，仅无管辖权时书面指引向有管辖权部门投诉。两者各为三个工作日。第 21 条第 2、3 项未明示起算日，第 42 条规定如何计期。起算日须另行核定，缺失或早于收件日均不判定是否逾期（`three_day_notice_no_timing_result`）。合格且有管辖权时收件即受理，八个工作日内向被投诉人和其他有关当事人发答复通知及投诉书副本（`routes`、`only_document_defect`）。文书内容以外的材料或副本问题、超范围、重叠瑕疵另核，不推断处理优先级。
 - 收件后五个工作日审查单列，不加到通知期限。按核定日历排除起算日、跳过非工作日，调休上班日计入，日历不足待核。第八个工作日发出及时，第九个越界（`timing_boundary`、`complaint_examples`）。在途和期满前交邮规则纳入外部核定的提起投诉时效。模型不判投诉实体结论。
+
+---
+
+## 个人整存整取定期储蓄支取时，哪部分按活期计息？
+
+以 2026 年 12 月 18 日的个人人民币普通整存整取为限。假设开户即存入、原存单所定利率与开户日相应挂牌利率一致。已核定的到期日直接参与比较。用连续日序识别前后一天，不把约定月数换成固定天数。
+
+| 一次支取的情形 | 适用的挂牌利率 | Lean 核验 |
+|---|---|---|
+| 普通提前全部或部分支取 | 所取本金按支取日活期，余款如存至到期按开户日相应定期 | `early_split`、`cent_boundary` |
+| 法定节假日到期并因此无法按期取款，在储蓄机构节假日前一天办理 | 手续仍按提前支取，利息按到期支取计算。机构假期首日可能早于到期日 | `holiday_iff`、`holiday_term`、`unresolved_holiday` |
+| 正常到期，存期内调息或未调息 | 开户日相应定期，原存期不随调息分段 | `maturity`、`adjustment_invariant` |
+| 逾期且未约定自动转存 | 同一笔本金的原存期按开户日定期，超过原存期的期间才按支取日活期 | `adjacent_days`、`overdue` |
+
+`CnLaw/Semantics/Economic/Finance/TermSavings.lean` 的 `selectPlan` 以分为单位。100 元提前取 99.99 元，模型保留 1 分余额。能否这样办理须另核。非正本金、非正申请额、超额申请、到期不晚于开户或支取早于开户均报输入异常。日期缺失或节前例外待定时不推断一般提前支取。见 `invalid_amount`、`invalid_dates`、`missing_dates`。
+
+自动转存须核实储户意愿及覆盖本次到期的有效约定。逾期时，有约定与约定不详分别返回 `rollover` 与 `checkAgreement`，都只确定原存期依据。另查是否实际转存、新本金、期限和利率。到期或逾期只分析本次所取本金。第 29 条存单、存款人和代取人身份证明等办理条件，部分支取次数和余额要求，实际报价、计息日数、折算和舍入均在模型外。这里不裁判支付资格或存款保险偿付。
+
+央行执行规定第 30 条未单列部分支取。将节前例外用于部分支取的已取本金，是本模型采用的解释。该解释不决定机构是否必须受理申请。
+
+### 法源与版本
+
+- [《储蓄管理条例》](https://www.nfra.gov.cn/cbircweb/download/downloadPdf?docId=879944&itemId=927&zcfg=0)（国务院令第 107 号，1993 年 3 月 1 日施行，2011 年 1 月 8 日第 588 号令修订）第 18、23–26、29、38、40 条。排除施行前存入的过渡情形。
+- [银发〔1993〕7 号](https://www.pbc.gov.cn/zhengwugongkai/attachDir/2025/11/2025111818021649458.pdf)（1993 年 1 月 14 日施行）第 15 条第 2 项、第 26–28、30 条。一般起存金额不直接作为剩余本金下限。第 28 条结合条例第 25 条的自动转存例外适用。[银发〔1999〕77 号](https://www.pbc.gov.cn/zhengwugongkai/attachDir/2025/11/2025111818141394547.pdf#page=5)（1999 年 4 月 1 日实施）第 11 条补足正常到期，原件“存人日”依上下文理解为存入日。
+- [银发〔2005〕129 号实施背景](https://fzggw.cq.gov.cn/zwxx/xwbd/202003/t20200319_5773730.html)涉及其他产品计结息规则的自主制定，不能据此推定整存整取可任意约定提前计息方式。[央行 2015 年第三季度报告](https://www.pbc.gov.cn/goutongjiaoliu/113456/113469/2973791/2015110619161324598.pdf#page=21)说明放开存款利率浮动上限。[央行 2020 年第四季度报告](https://jrj.sh.gov.cn/cmsres/52/52d90c03469f4a86a9dcca3338215f06/acddb74fad389db27ef3f1561ab38bc9.pdf#page=13)说明银发〔2020〕59 号和提前支取靠档计息整改。上述背景材料不提供本笔利率数值。
+- [中国人民银行令〔2026〕第 5 号](https://jrj.sh.gov.cn/ZXYW178/20261130/7904add2df274653a50fabceebd97ead.html)第 31 条规定自 2027 年 3 月 21 日施行，届时废止上述 1999、2005 年文件，并处理 1993 年规定中不一致的计结息条款。[央行答记者问](https://jr.jl.gov.cn/jrzc/zcjd/202612/t20261203_3691569.html)说明存量合同按新老划断原则处理。跨期业务须先核定合同适用的规则。
+
+`holiday_missing_iff` 和 `holiday_excluded_iff` 从到期受阻、机构假期首日与办理日区分待核和已排除。`early_missing_iff` 证明有效提前支取输入何时必须待核。第99日办理，已知到期受阻，若机构假期从第100日开始则紧邻，从第101日开始则不紧邻。首日缺证时不能径按活期计息。
 
 ---
 
@@ -29136,6 +29833,49 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 
 ---
 
+## 家庭教育促进法立法目的、定义、要求与家庭实施
+
+《中华人民共和国家庭教育促进法》 · cn_06_028 · 2021年10月23日通过、2022年1月1日起施行本 · 核对 2026-12-18
+
+模块 `CnLaw.Semantics.Social.FamilyEducation.PurposeDefinitionImplementation` · 命名空间 `CnLaw.Semantics.Social.FamilyEducation.PurposeDefinitionImplementation`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 1 | 发扬优良传统、引导全社会注重家庭家教家风、增进家庭幸福与社会和谐、培养德智体美劳全面发展的社会主义建设者和接班人四项目的合取并分列。 | `article1_established`, `article1_gates`, `article1_characterization` |
+| 2 | 父母或者其他监护人为促进未成年人全面健康成长实施道德品质等方面培育、引导和影响的定义合取并分列；等方面不穷尽。 | `article2_established`, `article2_gates`, `article2_characterization` |
+| 3 | 以立德树人为根本任务，培育践行社会主义核心价值观，弘扬优秀传统文化、革命文化、社会主义先进文化，促进未成年人健康成长合取并分列；三种文化并列独立。 | `article3_established`, `article3_gates`, `article3_characterization` |
+| 5 | 家庭教育符合尊重身心发展规律和个体差异、尊重人格尊严、保护隐私权和个人信息、保障合法权益、遵循特点、贯彻科学理念方法、与学校社会教育紧密结合协调一致、灵活多样措施法定五项拆作八个子项入参合取并分列（第二项拆三、第三项拆二，拆分不改变五项整体成立条件）；引文止于冒号，各项据镜像条件字段入参，等要求不穷尽。 | `article5_established`, `article5_gates`, `article5_characterization` |
+| 14 | 父母或者其他监护人树立家庭是第一个课堂、家长是第一任老师的责任意识，承担主体责任，用正确思想、方法和行为教育未成年人养成良好思想、品行和习惯合取并分列。 | `article14Paragraph1_established`, `article14Paragraph1_gates`, `article14Paragraph1_characterization` |
+| 14 | 共同生活的具有完全民事行为能力的其他家庭成员协助和配合未成年人的父母或者其他监护人实施家庭教育合取并分列；共同生活与完全民事行为能力独立入参。 | `article14Paragraph2_established`, `article14Paragraph2_gates`, `article14Paragraph2_characterization` |
+| 15 | 第一项为父母或者其他监护人与其他家庭成员两类主体整体与六项行为合取，第二项为父母或者其他监护人单独与六项行为合取，第三项为任一主体与任一行为合取，第四项为其他家庭成员单独与六项行为合取；两类主体为不同对象，没有其他家庭成员时第一、四项否定而第二项仍可成立。 | `article15_established`, `article15_gates`, `article15_characterization` |
+| 16 | 未成年人的父母或者其他监护人针对不同年龄段身心发展特点、以下列内容为指引开展家庭教育合取并分列；引文止于冒号，六项内容镜像未逐句收录、不逐项建模。 | `article16_established`, `article16_gates`, `article16_characterization` |
+| 17 | 未成年人的父母或者其他监护人实施家庭教育，关注生理、心理、智力发展状况，尊重参与家庭事务和发表意见的权利，合理运用方式方法合取并分列；引文止于冒号，九项方式方法镜像未逐句收录、不逐项建模。 | `article17_established`, `article17_gates`, `article17_characterization` |
+| 18 | 未成年人的父母或者其他监护人树立正确理念、自觉学习知识、重要时段有针对性学习、掌握科学方法、提高能力合取并分列；等重要时段不穷尽。 | `article18_established`, `article18_gates`, `article18_characterization` |
+
+所引原文逐字核对仓库固定镜像逐条规范层（CnLawNational.N.Social.S028），全法共55条。主干既有登记第19至21、29、31、34、36、42、43、48至52条不触碰，在审专题第4、6至13、22至28、30、32、33、35、37、39、40、41、44、45、46、47、53、54条不重复；本专题接续第1、2、3、5、14、15、16、17、18条。第5条引文止于冒号，法定五项拆作八个子项据镜像条件字段入参并披露，不编造各项原文，等要求不穷尽。第16条六项内容与第17条九项方式方法镜像未逐句收录，只核引言、不逐项建模、不编造。第38条镜像引文含损坏字符，不引用、不建模。第55条施行条款按仓库统一效力事件机制处理，本专题不另写本地日期比较，待共享效力事件登记覆盖 cn_06_028 后绑定。每项以主体类别为独立入参门控（第1条以四项目、第3条以立德树人根本任务为门控），并列主体、行为与处置逐项独立入参，析取与合取为强克莱尼语义，未定只在可能影响结果时传播、不塌陷为否定；或者关系不建模为同时必然发生，等字列举不穷尽；结论否定只表示本条该项未触发。各款 characterization 为完整四元组等式，gates 含首项否/未定、第二项否、中间项否、末项否/未定、仅首项与仅末项成立的整向量混合对照（第14条第2款含仅缺共同生活与仅缺完全民事行为能力、第15条含两类主体各自单独成立对照）。待法学复核：第2条等方面范围、第5条八项要求与镜像五项列举的对应、第14条正确思想方法和行为认定、第16条六项内容与第17条九项方式方法的完整原文补录、第18条正确理念与科学方法认定。
+
+---
+
+## 家庭教育促进法社会协同指导与法律责任触发
+
+《中华人民共和国家庭教育促进法》 · cn_06_028 · 2021年10月23日通过、2022年1月1日起施行本 · 核对 2026-12-18
+
+模块 `CnLaw.Semantics.Social.FamilyEducation.SocialSupportLiability` · 命名空间 `CnLaw.Semantics.Social.FamilyEducation.SocialSupportLiability`
+
+| 条款 | 条件与边界 | 证明 |
+| --- | --- | --- |
+| 44 | 婴幼儿照护服务机构、早期教育服务机构为未成年人的父母或者其他监护人提供科学养育指导合取并分列；「科学养育指导等」中未指明的其他指导服务不是第一项成立的必要条件，第四项独立显示该其他服务，仅切换该项时第一至第三项不变；等字不穷尽。完整四元组刻画与整向量混合对照锁定第二至第四项。 | `article44_established`, `article44_gates`, `article44_characterization` |
+| 45 | 医疗保健机构在开展婚前保健、孕产期保健、儿童保健、预防接种等服务时，对有关成年人、未成年人的父母或者其他监护人开展科学养育知识和婴幼儿早期发展的宣传和指导合取并分列；两类对象并列独立。 | `article45_established`, `article45_gates`, `article45_characterization` |
+| 46 | 图书馆等公共文化服务机构和爱国主义教育基地每年定期开展公益性家庭教育宣传、家庭教育指导服务和实践活动，开发家庭教育类公共文化服务产品合取并分列；等字不穷尽。 | `article46Paragraph1_established`, `article46Paragraph1_gates`, `article46Paragraph1_characterization` |
+| 46 | 广播、电视、报刊、互联网等新闻媒体宣传正确的家庭教育知识，传播科学的家庭教育理念和方法，营造重视家庭教育的良好社会氛围合取并分列。 | `article46Paragraph2_established`, `article46Paragraph2_gates`, `article46Paragraph2_characterization` |
+| 47 | 家庭教育服务机构加强自律管理，制定家庭教育服务规范，组织从业人员培训，提高从业人员的业务素质和能力合取并分列。 | `article47_established`, `article47_gates`, `article47_characterization` |
+| 53 | 未成年人的父母或者其他监护人在家庭教育过程中对未成年人实施家庭暴力，依照未成年人保护法、反家庭暴力法等法律追究法律责任的触发合取并分列；具体责任形式由所引法律规定。 | `article53_established`, `article53_gates`, `article53_characterization` |
+| 54 | 违反本法规定构成违反治安管理行为的治安管理处罚触发，与构成犯罪的刑事责任触发并列独立，仅治安与仅犯罪分别整向量验证、第四项不表示当然并罚；或者不建模为同时必然发生。完整四元组刻画与整向量混合对照锁定第二至第四项。 | `article54_established`, `article54_gates`, `article54_characterization` |
+
+所引原文逐字核对仓库固定镜像逐条规范层（CnLawNational.N.Social.S028），全法共55条。主干既有登记第19至21、29、31、34、36、42、43、48至52条不触碰，在审专题第22至28、30、32、33、35、37、39、40、41条不重复；本专题接续第44、45、46、47、53、54条。第38条镜像引文含损坏字符，本专题不引用、不建模，待语料修复后另行核验。第55条施行条款按仓库统一效力事件机制处理，本专题不另写本地日期比较，待共享效力事件登记覆盖 cn_06_028 后绑定。每项均以主体类别为独立入参门控（第54条以违反本法规定为门控），并列主体、行为与处置逐项独立入参，析取与合取为强克莱尼语义，未定只在可能影响结果时传播、不塌陷为否定；或者关系不建模为同时必然发生，等字列举不穷尽；结论否定只表示本条该项未触发；第44条未指明的其他指导服务非第一项必要条件、第四项独立显示；各款以完整四元组刻画与整向量混合对照（主体否/未定、第二项否、中间项否、末项否/未定、仅首项、仅末项，去重）锁定全部分量。待法学复核：第44条等指导服务范围、第45条有关成年人与等服务认定、第46条每年定期与正确科学认定、第47条自律管理与业务素质能力认定、第53条家庭教育过程与等法律责任形式衔接、第54条治安管理与犯罪构成衔接。
+
+---
+
 ## 从家暴报案、危险安置到司法保护
 
 [《中华人民共和国反家庭暴力法》](https://sfj.lf.gov.cn/system/2025/12/01/030367636.shtml)（`cn_06_023`）2015-12-27 通过，2016-03-01 施行，见[截至2026-08-28的现行有效法律目录](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html)。所引条文与固定镜像一致。模块及命名空间均为 `CnLaw.Semantics.Social.FamilyViolence.Protection`。
@@ -29235,6 +29975,18 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 
 - **路费 30% 边界（整数分）**：已婚职工月标准工资 10000 分（100.00 元）时，往返路费 3000 分全额自理（单位负担 0 分），3001 分时本人自理 3000 分、单位负担 1 分。月标准工资 10001 分（100.01 元）时，30% 为 3000.3 分，向下取整上限 3000 分、向上取整上限 3001 分，差额 1 分由 `married_parents_cap_rounding_boundary` 显性刻画。
 - **已核查配套规范（核查日期 2026-12-14）**：国家劳动总局《关于制定〈国务院关于职工探亲待遇的规定〉实施细则的若干问题的意见》（〔81〕劳总险字12号，1981-03-26）细化了“父母”不含岳父母/公婆、“不能在公休假日团聚”指不能在家居住一夜和休息半个白天、学徒/见习/实习生不享受等口径；财政部《关于职工探亲路费的规定》（〔81〕财事字第113号）细化车船席别与中转住宿费报销标准；仓库既有语料 `corpus/wage_payment.md`（《工资支付暂行规定》第 11 条）与 `corpus/annual_leave_measures.md`（《企业职工带薪年休假实施办法》第 6 条）分别涉及探亲期间工资支付与探亲假不计入年休假假期。本模块不替代上述配套规范或各地实施细则，亦不对历史体制下“固定职工”“全民所有制”“标准工资”在现行劳动法体制下的演变口径作单方推定。
+
+---
+
+## 住房公积金降比或缓缴后，经济效益好转时还要做什么？
+
+本专题依据[《住房公积金管理条例》](https://nkj.moa.gov.cn/zcjd/202608/t20260821_6486871.htm)（2026年8月10日第三次修订，2026年9月20日起施行）第20条第2款。[Recovery](../CnLaw/Semantics/Social/HousingProvidentFund/Recovery.lean)沿用 [Relief](../CnLaw/Semantics/Social/HousingProvidentFund/Relief.lean) 的当期审批判断，将提高比例对应已执行的降比，将补缴对应已执行的缓缴。中心仅审核通过仍不足以批准。中心受权审批须另核[建金〔2018〕45号第四项](https://www.beijing.gov.cn/zhengce/zhengcefagui/201905/t20190522_61163.html)的适用性和有效授权。
+
+- 假设某单位一期获批降比，应缴从100分降至80分，另一期获批缓缴100分。效益好转后已提高比例、后一期补了99分，仍有1分待补。前一期的20分差额不自动加入缓缴余额。仅有审核、未获批准时，后一期原应缴仍为100分（`reduction`、`approval_to_payment`、`unapproved`）。
+- 好转情况待核时，未补的1分仍列账，是否已经触发补缴保留未定。恰好补足后余额为零。按互不重复的各期已归属款项计算，全部获批缓缴期都补足才清零（`one_short`、`full_credit`、`balance_zero_iff`）。
+- 每期只处理一项覆盖全额的申请，假设获批后已照批复执行。好转、比例是否已按要求提高和补款归属由外部核定。模型不设恢复幅度或补缴期限，不自动跨期冲抵，也不据余额认定逾期或判断其他欠缴。
+
+`deferred_exact` 对每笔获批缓缴给出全部四项结果。`balance_exact` 直接按各期应补额与已归该期金额求差后相加，`recovery_exact` 核对单期与汇总入口。缓缴100分、已补98分、好转待核时，尚欠2分且触发状态待核。另一期多补3分不抵消这2分，再有一期欠3分则合计5分。
 
 ---
 
@@ -29339,6 +30091,39 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 
 ---
 
+## 劳务派遣非法经营罚款断崖的修法补丁
+
+[《劳动合同法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_0abfdd261c03417b949df19d869add8d.html)（2012 年修正，修正决定自 2013 年 7 月 1 日起施行）第 92 条第 1 款以「有无违法所得」分档：无违法所得可处 5 万元以下罚款，有违法所得并处违法所得一倍以上五倍以下罚款。[`LaborDispatchFine`](../CnLaw/Semantics/Social/LaborContract/LaborDispatchFine.lean) 已证该分档在违法所得 `g ∈ (0, 1 万元)` 全区间发生罚款上限倒挂（`ceiling_lower_iff`：`0 < g < 1,000,000` 分时上限 `5g < 5,000,000` 分）。
+
+本模块 [`LaborDispatchFinePatched`](../CnLaw/Semantics/Social/LaborContract/LaborDispatchFinePatched.lean) 按现行法成熟立法例给出候选修法补丁（反事实对照，非现行法；是否采纳与立法定性留待法学复核）。对照《商业银行法》第 73 条第 2 款、《银行业监督管理法》第 44、45 条、《保险法》第 158–160 条、第 173 条第 2 款、《证券投资基金法》第 119 条等的「不足 X 万元」桥接结构，候选条文为：
+
+> 违反本法规定，未经许可，擅自经营劳务派遣业务的，由劳动行政部门责令停止违法行为，没收违法所得，违法所得一万元以上的，并处违法所得一倍以上五倍以下的罚款；没有违法所得或者违法所得不足一万元的，可以处五万元以下的罚款。
+
+补丁只把「违法所得不足一万元」并入定额档条件，其余原文不动。两点边界如实说明：
+
+1. **没收构造不变**：有违法所得一律没收（含不足一万元），由 `patched_confiscation_preserved` 全称证成没收额恒等于违法所得；
+2. **裁量边界**：定额档的「可以处」性质承袭原条文无违法所得档；小额违法所得由强制倍比档转入可以处定额档，是「不足 X 万元」桥接结构的固有后果（现行金融法立法例中该档多为强制「处」并带下限，本补丁按《劳动合同法》原文保留「可以处」），是否接受留待立法者与法学复核。
+
+金额单位一律为分。
+
+| 定理 | 结论 |
+|---|---|
+| `patched_confiscation_preserved` | 任意正违法所得的没收额恒等于其全额（没收守恒） |
+| `patched_confiscation_matches_original` | 补丁与原条文对同一正违法所得的没收额相同 |
+| `patched_ceiling_floor` | 补丁后任意违法所得罚款上限不低于 5 万元 |
+| `patched_eliminates_cliff` | 不存在违法所得使上限低于无违法所得档 |
+| `patched_restores_inverted_interval` | 原倒挂区间全部恢复至 5 万元上限 |
+| `patched_ceiling_monotone` | 罚款上限对违法所得单调不减 |
+| `patched_ceiling_flat_through_threshold` | 不超过阈值的一切违法所得罚款上限恒为 5 万元（临界无缝衔接） |
+| `patched_ceiling_differs_iff` | 补丁与原条文上限仅在 `(0, 100 万分)` 上不同 |
+| `patched_proportional_construct` | 阈值及以上的完整构造恒为倍比档 `proportional g (5·g) g`（强制并处最低 g、上限 5g、没收 g） |
+| `patched_minimum_above_threshold` | 阈值及以上强制最低罚款额恰为违法所得 g，不为 0 |
+| `patched_small_gain_construct` | 正小额的完整构造为裁量档 `smallGainDiscretionary 5_000_000 g`（可零罚、上限 5 万元、没收 g） |
+| `patched_minimum_small_gain` | 正小额裁量档可零罚，强制最低额为 0 |
+| `patched_acceptance` | 对照算例：1 分所得原上限 5 分、补丁后 5 万元且没收 1 分；恰 1 万元与 2 万元临界核验 |
+
+---
+
 ## 劳动争议司法解释（一）竞业限制补偿、解除与成本倒挂悬崖联动（`CnLaw/Semantics/Social/Labor/LaborDisputeInterpCore.lean`）
 
 [官方全文](https://www.court.gov.cn/zixun/xiangqing/282121.html) · [司法解释（一）语料](../corpus/labor_dispute_interp1.md) · [劳动合同法语料](../corpus/labor_contract_law.md) · [形式化模型](../CnLaw/Semantics/Social/Labor/LaborDisputeInterpCore.lean)
@@ -29357,6 +30142,26 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 - **第 36 条 40 倍最低工资精确交叉点**：以履行地月最低工资 2,500 元（250,000 分）为例，精确交叉点恰为离职前 12 个月总工资 100,000 元（月均 8,333.33… 元）。若前 12 个月总工资为 99,999.99 元，30% 月均工资为 2,499.99975 元，由最低工资 2,500 元兜底；若前 12 个月总工资为 100,000.01 元，则由 30% 月均工资（2,500.00025 元）支配，以 `1/120` 分整数精确刻画，无任何舍入偏差。
 - **第 39 条剩余不足 3 个月的成本倒挂悬崖**：在一份有效期限为 24 个月的竞业限制协议中，若用人单位在第 6 个月单方解除，共付 9 个月补偿（较履满全期节省 15 个月）；在第 21 个月解除，共付 24 个月（与履满全期持平）；但在第 22 个月（仅剩 2 个月）解除时，按第 39 条第 2 款文义须额外付 3 个月，合计支付 25 个月，既比继续限制至满期多付 1 个月，又超过劳动合同法第 24 条 24 个月最长竞业期。模型将文义口径与实务“以剩余期限为限”口径并列呈现为待复核解释张力（`interpretiveGap`），供法学界与立法司法实务评估。
 - **建模边界**：竞业限制地域与行业范围的合理比例、违约金酌减、以及地方特别立法（如深圳技术秘密 50% 最低标准）由既有 `Noncompete` / `NoncompeteCompensation` 模块或个案事实裁量另行处理。
+
+---
+
+## 期限内投诉后，调查是否按期完成？
+
+[《劳动保障监察条例》](https://xzfg.moj.gov.cn/mobile/law/detail?LawID=128)（国务院令第423号，2004年11月1日公布，12月1日起施行）第20条第1、2款和第17条分别规定查处期限和调查期限。[同案核查模型](../CnLaw/Semantics/Social/LaborInspection/JointReview.lean)保留两项结论。
+
+假设违法行为于2020年2月29日发生，行政部门未发现，也无人举报，2022年3月1日首次投诉，此后立案，核查时调查已完成。沿用第20条模型的公历两周年口径，含当日，无对应日取月末，未另算顺延。
+
+| 已核实的事实 | 第20条 | 第17条 |
+|---|---|---|
+| 一次性行为，第60个工作日完成 | 已过期，不再查处 | 按期 |
+| 行为有连续或继续状态，至2020年3月1日终了，同样耗时 | 未受该期限阻却 | 按期 |
+| 同一终了日，第75个工作日完成，情况复杂，实际延期30个工作日，劳动保障行政部门负责人是否批准待核 | 未受该期限阻却 | 待核，若已批准则按期，若未批准则超期 |
+
+`basic_review` 和 `timely_event_overrun` 分别说明，调查用时不超过60个工作日仍须检查查处期限，及时发现、举报或投诉也不能使超过90个工作日的调查变为按期。仅见逾期投诉记录，不能推定此前无人投诉。`pending_iff` 证明只有第61至90个工作日、三项延期事实均未被否定且至少一项待核时，调查是否按期待核。`agrees_with_verified` 核对事实齐全时与既有调查模型一致。
+
+工作日数自立案日起另行核定。模型不认定行为是否连续或继续，不判断投诉受理、处罚效力、工资清偿或仲裁时效。
+
+`review_limitation` 与 `review_completion` 对任意同案输入分别保留两项结论。`review_extension` 将延期条件代回第61至90个工作日的同案结果。闰日发生、两周年当日首次投诉，第76个工作日完成调查，已知复杂且已实际延期时，批准待核、获批或被拒分别给出待核、按期或逾期，查处均不受该期限阻却。
 
 ---
 
@@ -29558,6 +30363,25 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 - [《煤矿安全生产条例》](https://www.chinamine-safety.gov.cn/zfxxgk/fdzdgknr/zcfg/xzfg/202602/t20260203_594029.shtml)（2024-05-01 施行）第14、16条明确省级有关部门审查、建设单位组织验收并对结果负责。验收主体差异留待法学复核，模型不选择优先规则，也不推断机构承继。第48条停产整顿后复产另有程序，第39条消险只是一项必要条件。
 - 《安全生产法》第83条另规定现场人员报告和单位负责人接报后的义务。煤矿条例第59条第1款要求向当地应急管理部门、负有煤矿安全生产监督管理职责的部门及所在地矿山安全监察机构报告。对照模型只算煤矿企业报告触发。第36条依次输出抢救义务、伤亡报告义务、该义务触发且已按要求报告，末项为否不能单独认定漏报。“立即”由外部核定，不折算时数。
 - 第37条一般事故调查主体已有全国审计证明。煤矿条例第60条另按等级分配调查职责，重大事故、较大事故、一般事故由国家矿山安全监察机构及其设在地方的矿山安全监察机构依照《生产安全事故报告和调查处理条例》的规定组织调查处理。此处不重证、不登记第37条，也不把原证明直接用于煤矿个案。
+
+---
+
+## 正常劳动与最低工资核对中的工资构成
+
+[《最低工资规定》](https://www.mohrss.gov.cn/xxgk2020/gzk/gz/202112/P020211230630480094696.pdf)（劳动保障部令第 21 号，2004 年 1 月 20 日公布，3 月 1 日起施行）第 3、5、12 条。[Lean 模型](../CnLaw/Semantics/Social/WagePayment/MinimumWageComponents.lean)按一个完整月或一小时核对，金额单位为分。
+
+假设全日制职工依法享受带薪年休假，当月标准为 2,000 元。计入部分为 1,999.99 元，即使另有加班工资 0.01 元，仍差一分。同一笔津贴在两份凭证上分别标为夜班、高温，也只剔除一次。
+
+| 条文 | 如何核对 | 定理 |
+|---|---|---|
+| 第 3 条、第 12 条第 3 款 | 依约正常劳动、依法享受国家规定假期或在法定工作时间内依法参加社会活动，均进入核对。只有本人原因未提供正常劳动才触发排除。非本人原因另查规则，事实未明保留待核。 | `deemed_normal`、`exception_iff`、`no_service` |
+| 第 5 条 | 全日制取月标准，非全日制取小时标准。标准缺失、为零或清单单位不符均不报差额。 | `floor_pending_iff`、`gap_pending_iff` |
+| 第 12 条第 1 款 | 从应付清单剔除延时工资、特殊环境或条件津贴、法定福利待遇等。同号同额且计入口径一致只算一次，同额不同号分别算。金额或计入口径冲突须复核。 | `duplicate_ignored`、`conflicting_rows_pending`、`excluded_cannot_fill`、`meets_iff` |
+| 第 12 条第 2 款 | 计件、提成等有科学合理定额时另核实付，模型沿用第一款剔除口径。定额不明或不合理时保留应付核对。普通计时只核第一款。 | `quota_comparison`、`due_independent`、`paid_pending_iff` |
+
+先核实主体、劳动事实、当地标准和地方口径，拆分混合项目，按人、期间和实际项目统一编号。缺表或缺分类留待核实，确认空表才按零元处理。差额为零表示达到标准，差额不直接认定欠薪或赔偿责任。模型不选择地区、不折算混合期间、不处理扣款。
+
+`monthly_exact` 和 `hourly_exact` 证明另一栏任取时，所选正标准均原值返回。`selected_payment` 将选值、清单单位和定额条件接到应付与实付两项。月标准200000分、小时标准2000分同时存在，普通工资分别为199999分和1999分时各差1分。按小时核对时错填月应付表，只将应付列为待核。
 
 ---
 
@@ -29969,6 +30793,25 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 
 ---
 
+## 连续再就业后，怎样核对失业保险金未领月数
+
+[《中华人民共和国社会保险法》](https://jiangsu.chinatax.gov.cn/art/2018/12/29/art_23636_1723.html)第46条（2018-12-29 修正，`cn_06_020`）、[《失业保险条例》](https://xzfg.moj.gov.cn/front/law/detail?LawID=517)第17条（国务院令第258号，1999-01-22 施行）、[《失业保险金申领发放办法》](https://rsj.liaoyuan.gov.cn/xxgk/zcwj/202605/t20260521_737509.html)第15条第（二）项（2024-06-14 第三次修订）。
+
+模块 `CnLaw.Semantics.Social.UnemploymentInsurance.RepeatClaim` · 命名空间 `CnLaw.Semantics.UnemploymentRepeatClaim`
+
+仅核对前次已领取、本轮非自愿中断就业、已登记并有求职要求的普通待遇记录。沿用社会保险法的合并口径，条例和办法规定可以合并。地方新增核定月数须另有依据，国家上限不能代替核定结果。
+
+| 核对环节 | 判断方法 | 定理 |
+| --- | --- | --- |
+| 重新计算缴费 | 本轮缴费满一年，先按新缴费核对新增月数，再合并前次余额。新缴59个月时申报新增13个月须复核，误加已使用的12个月会放行。 | `combined_record_iff`, `reused_credit_iff` |
+| 再度就业 | 已领与未领之和应等于上轮封顶后的核定总数。已领超过该数须复核。 | `next_balance_iff`、`overpayment_invalid_iff` |
+| 短期续领 | 领金期间再就业不满一年又失业，本轮缴费也不足一年且无新增核定时，仅正余额可续领。 | `short_resume_iff` |
+| 误用封顶前合计 | 多算月数取上轮超限数与本轮距上限的差额中较小者。本轮已达上限时，单看合计无法识别错误。 | `excess_visible_iff`、`carried_excess_exact` |
+
+例如旧余14个月，新增12个月，合并后最多24个月。已领5个月后余19个月，若误记21个月，再新增4个月时合计会从23变成24，再新增5个月时两份账都显示24。例子只检验算法，认定重复入账需要核对实际记录。
+
+---
+
 ## 工会何时有权调查、必须参加或应当协商？
 
 [《中华人民共和国工会法》](https://fgw.sh.gov.cn/cmsres/a5/a5f076bdd04149498bc651dec82c681b/b7ed9c73b2a91b1dec794c231775af3b.pdf) · `cn_06_006` · [2021-12-24 修正，2022-01-01 施行](https://gsswtzb.gov.cn/theme/show-5214.html)。2026-12-17 核对，所引官方原文与固定镜像一致（`lexifina/china-law@8cfb75cf/法律/工会法`）。[2026-08-28 现行有效法律目录](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html)列此版本，[2026-11-06 修改决定](https://www.sh.msa.gov.cn/hsfg/content.jspx?cid=5FF7C5BF513041BEE0630B4F0AC65B5F)不涉及本法，未检出后续修正或废止决定。
@@ -30036,6 +30879,34 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 
 ---
 
+## 同月工资单上的代扣、减发与赔偿扣除
+
+[工资支付暂行规定](https://www.bjxch.gov.cn/file/20231121/1700536819294067507.pdf#page=267)（劳部发〔1994〕489号，1995 年 1 月 1 日施行）第 15、16 条和[补充规定](https://www.sz.gov.cn/zfgb/2002/gb298/content/post_4969442.html)（劳部发〔1995〕226号，1995 年 5 月 12 日）第三项对应 [DeductionGrounds](../CnLaw/Semantics/Social/WagePayment/DeductionGrounds.lean)。
+
+第三项引文据[北京市西城区政府汇编第 270 页](https://www.bjxch.gov.cn/file/20231121/1700536819294067507.pdf#page=270)。补充规定的通知落款为 5 月 12 日，[劳动部办公厅印发记录](https://rst.fujian.gov.cn/zw/zfxxgk/zfxxgkml/flfggfxwj/gfxwj/202210/P020221031792812163705.pdf#page=5)为 5 月 18 日。两处日期均不用于推定施行日。
+
+先按第 2 条核实适用范围。境内企业、个体经济组织与劳动者须形成劳动关系，国家机关、事业组织、社会团体与劳动者须建立劳动合同关系。每笔分别核对，事实未核时保留未定，已知事实足以决定结果时除外。
+
+| 要核对的问题 | 证明及边界 |
+| --- | --- |
+| 第 15 条允许代扣这笔费用吗？ | `withholding_iff` 区分代缴个税、代缴个人负担的社保费、法院判决或裁定要求代扣的抚养费或赡养费，以及法律法规允许扣除的其他费用。单有抚养义务不足以命中第三项。 |
+| 减发是否属于补充规定明列的排除情形？ | `reduction_iff` 核对国家法律法规、依法签订的劳动合同、依法制定且经职代会批准的厂规厂纪中的明确规定，以及效益联动下浮、事假等相应减发。效益下浮还须工资总额与效益挂钩、工资必须下浮且实付达到当地最低工资。未命中仍须核对应得工资和正当理由。 |
+| 第 16 条能否支持本月累计的正额赔偿扣款？ | `compensation_iff` 要求本人原因造成单位实际经济损失，劳动合同有相应赔偿约定。合计不得超过核定应赔额或当月工资的 20%，扣后须达到当地月最低工资。其他减发依据不能替代赔偿约定。 |
+
+按核算时点，把月内新增责任计入月初余额，再减去工资外清偿。本月已从工资扣除的部分只在累计扣款中计算。`compensation_ledger_iff` 证明两种清偿合计不能超过应赔总额。例如，月初无欠款、月中确认赔偿 1000 元，在其余条件满足时可扣 100 元。若 1000 元已另行全额偿还，就不能再扣。本次核算不追溯判断先前扣款在当时能否成立。
+
+金额按分计算。假设月工资 3000 元、当地月最低工资 2600 元、核定应赔额 1000 元。比例上限为 600 元，保底只容许扣 400 元。已扣 300 元，再扣 100 元恰好，再扣 100.01 元就会少付一分。即便本次追加为零，`already_excessive` 也能识别此前累计超限。零标准表示待核，零扣款不属于正额扣款，不据此判断违法。
+
+模型一次核对一项赔偿义务。若有多项，应分别核实责任和应赔额，再按同一职工当月全部赔偿扣款合计核对比例和保底。以上例为准，两项分别扣 300 元，单看各项都未超限，合计 600 元却超过了共用的 400 元上限。
+
+最低标准待核时，`compensation_negated_iff` 和 `excessive_total` 仍能排除已知超限的扣款。月工资仍为 3000 元，核定应赔额 1000 元时，已扣 600.01 元且不再追加也超比例。若核定应赔额只有 1 元，已扣 1 元再扣 0.01 元就超余额。`unknown_standard` 说明，只要本人原因、实际损失和赔偿约定均未被否定，正额合计又未超余额和比例，标准待核时结果就保持未定。已核标准下，扣后不足保底也会否定支持。
+
+工资基数、责任、应赔余额和当地标准由外部核定。模型的上限定理沿用 [LossDeduction](../CnLaw/Semantics/Social/WagePayment/LossDeduction.lean) 的上限，不决定混合扣款次序、税费数额或地方特别规则。
+
+`withholding_negated_iff` 和 `reduction_negated_iff` 分别刻画何时所有列举路径均已排除。社保个人份额待核或职代会批准待核，其他路径均已排除时结论仍待核。若另有已查明的税款代扣或合法合同明文依据，相应结论即成立。
+
+---
+
 ## 女职工同工同酬、孕产保护和合同期满续延
 
 [《中华人民共和国妇女权益保障法》](https://gzca.miit.gov.cn/zwgk/zcwj/zcfg/art/2022/art_47b4c78a8f52484587e1b198c52fa909.html)（2022-10-30 修订，2023-01-01 施行，`cn_06_007`）。模块及命名空间 `CnLaw.Semantics.Social.WomenAtWork.EqualityAndExpiry`。
@@ -30075,6 +30946,29 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 第64条与[《民法典》第1082条](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html)同文。参照第201至203条，依法核定的末日计入期限。输入0表示确认无既往事件，1表示事件后首个公历月。分别校验第11、12、13月和第5、6、7月。起算、对应日、月末和是否顺延均由外部核定。月序未核时该时段未决，不接收原始日期。
 
 每项判断限所注明的主体。未核事实或冲突证据记为未决，否定结果仅针对所问条件。第24条未评价隐瞒与配合处理，第25条仅查所列两项，第67条不判断财产少分或不分。未据此认定立法缺陷。
+
+---
+
+## 《工伤保险条例》修订后，哪些通勤事故的结论会改变？
+
+[2003 年公布文本](https://www.shanghai.gov.cn/nw9813/20200906/0001-9813_701.html)（国务院令第 375 号，2004 年 1 月 1 日起施行，仅供历史比较）与 [2010 年修改决定及重新公布文本](https://www.shanwei.gov.cn/swrsj/zcfg/content/post_289540.html)（国务院令第 586 号，2011 年 1 月 1 日起施行）第十四条第（六）项、第十六条对应 [CommuteRevision](../CnLaw/Semantics/Social/WorkInjury/CommuteRevision.lean)。修改决定第七、八项同时调整了事故范围、责任门槛和排除事由。
+
+下表固定职工在上下班途中受到事故伤害，除列明的情形外无其他排除事由。通过仅指这一项成立。仅因通勤要件欠缺而未通过时，可以另查第十四条其他项或第十五条。两版均规定，一旦第十六条排除事由成立，同一伤亡不得认定为工伤或者视同工伤。
+
+| 已认定的事实 | 2003 年版 | 2010 年修订版 |
+| --- | --- | --- |
+| 机动车交通事故，本人主要责任 | 通过 | 未通过 |
+| 仅涉及自行车的交通事故，非本人主要责任 | 未通过 | 通过 |
+| 机动车交通事故，非本人主要责任 | 通过 | 通过 |
+| 上一行另有因过失犯罪伤亡的认定 | 未通过 | 通过 |
+| 第三行另有因故意犯罪伤亡的认定 | 未通过 | 未通过 |
+
+- `incomparable` 用前两行证明两版互不包含。`gained_iff`、`lost_iff` 给出两个方向的充要条件。事故分类可重叠，职工乘坐什么交通工具不能单独决定事故类型。`revised_iff` 将非本人主要责任条件用于交通事故、城市轨道交通、客运轮渡和火车事故。
+- `historical_bar_iff`、`revised_bar_iff` 分别检验全部排除事由。旧版写明因犯罪或违反治安管理伤亡、醉酒导致伤亡，新版列故意犯罪、醉酒或者吸毒，两版均排除自残或自杀。每个输入代表本案相应事由已依法成立，不能仅凭前科、吸毒史作判断。按[人社部对意见（三）的说明](https://chinajob.mohrss.gov.cn/h5/c/2025-11-21/464912.shtml)适用时，致伤亡原因须另核。多个排除事由可以同时成立。
+- [法释〔2014〕9 号](https://www.court.gov.cn/fabu/xiangqing/6775.html)自 2014 年 9 月 1 日施行。`existing_model_bridge` 在第六条四类行政认定支持场景中复用既有通勤模型，仅接修订版。第一条规定文书依据、反证例外及故意犯罪的专门依据。文书缺失或不明且行政部门已作认定时，法院仍须结合证据审查。`fault_decisive_iff` 计算两种责任判断何时改变结果，不推定无责。
+- `transition` 按修改决定末段处理条例施行后、修订施行前发生的事故。到 2011 年 1 月 1 日尚未完成工伤认定的，适用修改决定。已经完成的仅回放旧版，不处理撤销或再审。
+
+`evidence_exact` 对任意在途、事故和排除事实，依次保留未满足和满足非本人主要责任条件时的结果。仅有客运轮渡事故、在途且无排除时，前者不通过，后者通过。改为不在途或有吸毒排除则两项均不通过。`route_exact` 和 `transition_exact` 对全部输入核对路线和过渡规则入口。
 
 ---
 
@@ -31069,6 +31963,38 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 
 ---
 
+## 《刑法》第67条第1款自首与第68条立功的成立边界
+
+[《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第六十七条第一款、第六十八条；配套核对[《最高人民法院关于处理自首和立功具体应用法律若干问题的解释》](https://wb.flk.npc.gov.cn/sfjs/PDF/d8c117cba58444b2b6df1c7aee834017.pdf)（法释〔1998〕8号，1998-05-09 施行）与[《最高人民法院关于处理自首和立功若干具体问题的意见》](https://www.court.gov.cn/fabu/xiangqing/2484.html)（法发〔2010〕60号，2010-12-22 印发）。
+
+模块 `CnLaw.Semantics.Criminal.GeneralProvisions.SurrenderAndMerit` · 命名空间 `CnLaw.Semantics.CriminalSurrenderAndMerit` · 与既有 `CnLaw.Semantics.OtherOffenceDisclosure`（第六十七条第二、三款）互补，不重复。
+
+| 条款 / 依据 | 前提、结果与边界 | 证明 |
+| --- | --- | --- |
+| 刑法 67(1) 自首成立 | 自动投案与如实供述自己的罪行两项同时成立才成立一般自首；任一要件否定即不成立，缺证保留未定。 | `art67p1_surrender_iff`, `art67p1_missing_auto_surrender`, `art67p1_unknown_truthful` |
+| 刑法 67(1) 从宽许可；1998 年解释 3；2010 年意见 8 | 自首成立时从轻、减轻许可成立；犯罪较轻另产生免除许可；均属“可以”，不解释为必须从宽。2010 年意见“一般应依法从轻、减轻”仅作辅助说明。 | `art67p1_leniency_iff`, `art67p1_leniency_missing_minor`, `art67p1_no_surrender_no_leniency` |
+| 2010 年意见 1（形迹可疑路径） | 仅因形迹可疑被盘问、教育后主动交代，且未发现与犯罪有关物品的，视为自动投案；发现与犯罪有关物品的，该路径不能认定自动投案。 | `art67_suspicious_route_iff`, `art67_suspicious_items_defeat` |
+| 1998 年解释 1(1)；2010 年意见 1（亲友送案路径） | 经亲友规劝、陪同投案，或亲友报案/通知后送去投案的，视为自动投案；亲友捆绑送案，或亲友带领侦查人员抓捕时无拒捕并如实供认的，不能认定自动投案，但可参照自首酌情从轻。三类事实分别记录，冲突输入不自动择一。 | `art67_relative_routes_iff`, `art67_relative_bound_delivery` |
+| 2010 年意见 2（主要犯罪事实） | 已交代犯罪情节重于未交代、或已交代数额多于未交代的，一般认定为如实供述主要犯罪事实；无法区分或数额相当的一般不认定；投案时未交代主要事实但在司法机关掌握主要事实之前主动交代的，认定。以非负整数权重比较数额或危害，等值默认不认定。 | `art67_main_facts_iff`, `art67_main_facts_edges` |
+| 2010 年意见 2（身份情况） | 身份等情况与真实情况有差别但不影响定罪量刑的，认定为如实供述；自动投案后隐瞒真实身份等情况且影响定罪量刑的，不能认定为如实供述。 | `art67_identity_truthful_iff` |
+| 1998 年解释 1(2)（翻供） | 自动投案并如实供述后又翻供的，原则上不能认定自首；一审判决前又能如实供述的，应当认定自首。 | `art67_recantation_iff`, `art67_recantation_edges` |
+| 1998 年解释 1(2)（共同犯罪） | 共同犯罪人除如实供述本人罪行，还须供述所知的同案犯；主犯还须供述所知其他同案犯的共同犯罪事实，才认定自首。主犯身份未定时保留未定。 | `art67_joint_principal_iff`, `art67_joint_nonprincipal_iff`, `art67_joint_unknown_principal` |
+| 刑法 68；1998 年解释 5（一般立功） | 揭发他人犯罪行为经查证属实、提供重要线索得以侦破其他案件、阻止他人犯罪活动、协助司法机关抓捕其他犯罪嫌疑人、其他有利于国家和社会的突出表现，任一成立即有立功表现。 | `art68_merit_iff`, `art68_merit_edges` |
+| 刑法 68；1998 年解释 7（重大立功） | 案件类重大表现（检举揭发重大犯罪、侦破重大案件重要线索、阻止重大犯罪、协助抓捕重大犯罪嫌疑人）须符合可能判处无期徒刑以上刑罚、案件在本省或全国有较大影响或其他案件标准之一；对国家和社会有其他重大贡献等非案件类表现不套用案件标准，单独成立即可认定重大立功。 | `art68_major_merit_iff`, `art68_major_merit_exact`, `art68_major_merit_negated_iff`, `art68_major_merit_edges`, `art68_other_major_contribution_independent` |
+| 2010 年意见 4（来源排除） | 通过非法手段、违反监管规定、职务获取或亲友提供的他人犯罪线索，不能认定有立功表现；三类排除均不成立时来源合规。 | `art68_merit_source_valid_iff`, `art68_merit_source_exclusion` |
+| 2010 年意见 5（协助抓捕） | 按安排约至指定地点、当场指认辨认、带领侦查人员抓获、提供司法机关尚未掌握的其他案件犯罪嫌疑人联络方式或藏匿地址等行为之一，并使司法机关抓获其他犯罪嫌疑人的，属于协助抓捕；仅提供基本情况或犯罪前、犯罪中掌握的同案犯联络方式、藏匿地址的，不能认定。 | `art68_assist_arrest_iff`, `art68_assist_basic_info_only`, `art68_assist_no_capture` |
+| 刑法 68 从宽许可 | 一般立功成立时，从轻、减轻许可成立；重大立功成立时，减轻、免除许可成立；均属“可以”。 | `art68_leniency_iff`, `art68_leniency_missing_major`, `art68_no_merit_no_leniency` |
+
+**未纳入本模块。** 刑法第六十七条第二、三款准自首与坦白（既有 `OtherOffenceDisclosure` 已覆盖）、第六十八条以外与自首立功相连的减刑假释裁量、2009 年职务犯罪特别意见（法发〔2009〕13号）、立功线索查证程序（2010 年意见 6）、证据材料审查（2010 年意见 7）、共同犯罪量刑平衡（2010 年意见 8 末段）、具体从宽幅度及个案裁量，以及“犯罪较轻”的实体标准均不在本模块定理范围内。
+
+**适用说明。** 2010 年意见第一部分“一般应依法从轻、减轻处罚”与刑法“可以”的规范关系、2010 年意见第二部分“一般认定/一般不认定”的例外空间、以及 1998 年解释“亲友规劝、陪同投案/送去投案”与 2010 年意见“亲友带领侦查人员抓捕”的实务边界，均在模块中保留分层，不写成已确认缺陷。模块主法源为 `cn_08_001`（`2024-03-01`），司法解释法源使用 `.pending` 明示文号与施行/印发日期，不冒充全国法律骨架编号。
+
+**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.SurrenderAndMerit`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/SurrenderAndMerit.lean --check-downstream`（抽样 24/24 与全量 48/48 个变异均被本模块定理或法源条号自检拦截，0 存活）；公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+**法源引文核验。** 本模块所有引文逐字核对自 `corpus/criminal_law_general.md`、最高人民法院官网 2010 年意见页面及 1998 年司法解释官方文本；新增全国覆盖登记见 [`data/semantic_coverage/criminal-surrender-merit.json`](../data/semantic_coverage/criminal-surrender-merit.json)。
+
+---
+
 ## 从有组织犯罪认定到报告义务、追缴没收与异议
 
 [《中华人民共和国反有组织犯罪法》](https://ga.sz.gov.cn/gkmlpt/content/10/10958/post_10958629.html)（2021-12-24 通过，2022-05-01 施行，`cn_08_003`）。[全国人大现行有效法律目录](https://www.npc.gov.cn/c2/c30834/202603/P020260316580245162685.pdf)列为 2021 年通过。所用引句逐字核对深圳市公安局公布全文，与仓库固定镜像一致。
@@ -31453,6 +32379,33 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 
 ---
 
+## 刑事二审中，谁能启动程序，法院应当怎样审查？
+
+模块 `CnLaw.Semantics.Procedural.CriminalProcedure.AppealProcedure`，命名空间 `CnLaw.Semantics.CriminalProcedure.AppealProcedure`。
+
+[《中华人民共和国刑事诉讼法》](https://wb.flk.npc.gov.cn/flfg/PDF/da00605597e54c3099cf628755a26e67.pdf)（全国目录 `cn_09_001`）采用2018年第三次修正文本，依[主席令第十号](https://www.spp.gov.cn/spp/zdgz/201810/t20181026_396789.shtml)自2018-10-26施行。第227条跨页处另核[中国海警局全文](https://www.ccg.gov.cn/zcfg/202405/t20240515_179.html)。所引法律文字与固定镜像 `lexifina/china-law@8cfb75cf/法律/刑事诉讼法` 一致。2026-12-18 检索时查到[2026-11-03 初审的修正草案](https://v.npc.gov.cn/2026/11/03/VIDEQ5buCSI162etpSgDrXvQ261103.shtml)，未见2026-08-28以后已生效的新修正。
+
+| 条款 | 核验条件与边界 | 证明 |
+| --- | --- | --- |
+| 227(1),(3) | 不服地方各级法院一审判决或裁定，向上一级法院书面或口头上诉。被告人、自诉人及其法定代理人不另查同意。辩护人、近亲属须经被告人同意。主体或形式不明则未定。被告人有上诉权且确遭剥夺才认定违反禁令。任一条件被否定即排除违反，其余待核。 | `appeal_principal_forms`、`appeal_delegated_consent`、`appeal_missing_identity`、`appeal_deprivation_status` |
+| 227(2) | 附带民事当事人及其法定代理人据此只能就附带民事部分上诉。其他身份另查。 | `appeal_civil_scope` |
+| 228 | 地方检察院认为本级法院一审判决、裁定确有错误，须向上一级法院抗诉。主体不符时未定。 | `appeal_protest_trigger` |
+| 230 | 上诉与抗诉均自接到文书次日起计。判决计10日，裁定计5日，各查末日前后1日及当日。收件日不计数，不判断当天提交无效。 | `appeal_next_day`、`appeal_day_windows`、`appeal_adjacent_days` |
+| 233(1)–(2) | 包括单人案件在内，事实和法律适用都审查完整才算全面，不受上诉或抗诉范围限制。另查特别义务，只有共同犯罪中仅部分被告人上诉，且未审查全案或未一并处理，才认定违反。两项判断各自保留待核结果。 | `appeal_full_review_status`、`appeal_joint_breach_status`、`appeal_joint_review` |
+| 234(1.1–1.4) | 上诉案件中，列名主体对一审事实或证据的异议须可能影响定罪量刑。死刑上诉、检察院抗诉、其他应开庭案件各自触发合议庭开庭事由。其他依据不明且前三项均不成立时未定。 | `appeal_panel_grounds`、`appeal_unresolved_hearing` |
+| 237(1)–(2) | 辩方上诉，按被告人核定抗诉或自诉人上诉是否针对本人。两者均无时二审不得加刑。发回后须有新的犯罪事实且检察院补充起诉，才能据此解除原审限制。解除限制不授予加刑权。 | `appeal_bars_by_stage`、`appeal_exception_scope` |
+| 238(1.1–1.5) | 违反公开审判规定、违反回避制度、审判组织组成违法，任一即须撤销原判发回。剥夺或限制法定诉讼权利、其他程序违法各须可能影响公正审判，风险不得跨项借用。 | `appeal_procedural_remand` |
+| 243(1)–(2) | 可能判死刑、附带民事诉讼或第158条任一情形，还须省级高院批准或决定，才可延长2个月。特殊情况还需延长须报最高法院批准，未定追加时长。最高法院受理时自定期限。 | `appeal_extension_grounds`、`appeal_further_approval` |
+| 243(1)–(2) | 通常审限和首次延长每段各加2个公历月。法院层级不明、最高法院受理或日期不存在时不给固定末日。核定末日计入，检查前后1日。 | `appeal_calendar_none`、`appeal_calendar_pair`、`appeal_month_order`、`appeal_term_neighbors` |
+
+[最高人民法院关于适用《中华人民共和国刑事诉讼法》的解释](https://www.hefeiss.jcy.gov.cn/jcyw1/xsjc/202102/t20210204_3124003.shtml)（法释〔2021〕1号，第655条，2021-03-01施行）用作辅助依据。第394条规定的发回情形可能允许不开庭，表中只查法定开庭事由。具体许可与不开庭后的义务见[二审开庭专题](mapping/procedural/criminal-appeal-hearing.md)。第402、403条用于区分抗诉对象和重审例外。解释的法源编号待核。
+
+**月末怎样计期？** 解释第202条第1款同时提到下月同日和起算日在月末的情形。以2024-02-29为基准加2个月，对应日优先得到2024-04-29，月末优先得到2024-04-30。两种算法都在目标月无同日时取月末。模型并列返回候选日期，未选定优先顺序。请复核该款对审限的适用，不能直接套用第2款的刑期算法或据此认定立法缺陷。
+
+第105条的交邮、路途、节假日以及第235条的阅卷时间另核。模型只计算未调整的期间，并对外部核定的末日另作比较。第158条的案件分类沿用[强制措施期限专题](mapping/procedural/criminal-procedure-custody-limits.md)的核验范围，仅输入是否命中。资格、事实和裁量未核定时保留未定，其他已确认条件仍可独立决定结果。
+
+---
+
 ## 刑事上诉撤回与一审裁判生效
 
 [最高人民法院关于适用《中华人民共和国刑事诉讼法》的解释](https://www.court.gov.cn/zixun/xiangqing/286491.html)（法释〔2021〕1号，第 655 条规定自 2021 年 3 月 1 日起施行，法释〔2012〕21号同时废止）。[CriminalAppealWithdrawal](../CnLaw/Semantics/Procedural/CriminalProcedure/CriminalAppealWithdrawal.lean) 限唯一有效上诉、无抗诉、二审宣告裁判前。第 380 条规定判决十日、裁定五日，自接到文书次日起算。输入已核定的共同届满日和同一日历上的日序号，不处理异日届满、期限调整或第 385 条撤回抗诉。
@@ -31503,6 +32456,33 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 **合成对照。** 移管回国并已指定执行机关时，第0日与第100日先行关押状态相同。转换刑期等于外国刑期且等于最高刑期、性质不加重时通过；重于外国刑罚、超过最高刑期、剥夺自由改财产刑均否定；同刑期、同上限下性质加重否定，性质是否加重未定保留未定；最高刑期缺证或尽可能一致评估未定保留未定。羁押100日折抵后剩余0或按日递减。先行关押至第1000日仍未裁定时，无外部上限则两候选均认为有文字期限空白；存在外部上限时严格文义仍见文本无终点，体系转致候选认为已填补。
 
 **待法学复核。** 第63、64条是否因未设申请/裁定/先行关押最长期限而存在程序衔接空白；第62条允许双方发起请求，第3条第2款仅就执行外国提出的刑事司法协助请求作转致，体系候选的适用前提与转致可能性，以及该空白属于立法瑕疵、解释空白还是有意留白，均待法学复核。模型不将线索 `f837eb852b3b` 作为缺陷入库，也不判断具体外国判决的刑期换算。未做独立 Norm 对照。
+
+---
+
+## 取保候审与监视居住如何衔接？
+
+模块 `CnLaw.Semantics.Procedural.CriminalProcedure.BailResidence`，命名空间 `CnLaw.Semantics.CriminalProcedure.BailResidence`。
+
+[《中华人民共和国刑事诉讼法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_48b3b0c3f954448e996602a71fc6f878.html)（`cn_09_001`）第三次修正，依[主席令第十号](https://www.spp.gov.cn/spp/zdgz/201810/t20181026_396789.shtml)自2018-10-26施行。所引文字与固定镜像 `lexifina/china-law@8cfb75cf/法律/刑事诉讼法` 一致。第71条第3款中监视居住与逮捕之间，市场监管总局公布的全文与镜像均用顿号，[公报](https://wb.flk.npc.gov.cn/flfg/PDF/da00605597e54c3099cf628755a26e67.pdf#page=8)网页提取结果显示分号，未据此认定原件有异文。[2026-11-03初审消息](https://v.npc.gov.cn/2026/11/03/VIDEQ5buCSI162etpSgDrXvQ261103.shtml)涉及草案。
+
+| 条款 | 核验范围和边界 | 证明 |
+| --- | --- | --- |
+| 67(1) | 人民法院、人民检察院、公安机关对犯罪嫌疑人、被告人查四项之一。管制、拘役、独立适用附加刑择一。第2、3项须核不致发生社会危险性，第4项须羁押期满、案未结且需要取保。机关不明、未列入或对象未确认时未定。 | `bail_listed_grounds`、`bail_scope_unresolved` |
+| 68 | 已决定取保时，责令提出保证人或交纳保证金恰选一种。并用不合要求，另一种是否责令不明时不能确认单选。 | `bail_single_security` |
+| 69 | 保证人须与本案无牵连、有履行能力、享有政治权利、人身自由未受限制，并有固定住处和收入。 | `bail_surety_requirements` |
+| 71(1) | 未经批准离市县、变动报告超时、传讯未及时到案、干扰证人作证、毁灭或伪造证据或串供，任一即违规。住址、工作单位或联系方式变动后向执行机关报告。 | `bail_general_breach_iff`、`bail_change_clock` |
+| 71(2) | 特定场所、人员会见或通信、特定活动、交存证件分别核对。行为必须与已下达的限制对应。 | `bail_matching_order` |
+| 71(3–4) | 违反任一款且已交金，核查部分或全部没收，并列具结悔过、重新交金、提出保证人、监视居住、逮捕供区别情形处理。未交金仍可能因违规且需要逮捕而先行拘留。 | `bail_forfeiture_trigger`、`bail_response_screen`、`bail_detention_without_deposit` |
+| 73 | 已交金、取保结束且两款均未违反时，凭解除通知或有关法律文书向银行领取。违规未核清，不能确认领取条件。同一违规记录触发没收审查时，未违规条件不成立。 | `bail_collection_documents`、`bail_forfeiture_blocks_collection` |
+| 74(1–2) | 逮捕条件须配合病情、孕哺、唯一扶养、因特殊情况或办案需要更适宜、羁押期满未结且需要监视居住之一。另一路须符合取保条件、不能提出保证人且不交金。仅未提出不能证明无能力提出。 适用范围已确认时，任一路成立即满足条件，两路均否才排除，其余待核。范围未确认时也待核。 | `residence_arrest_route_iff`、`residence_routes_established_iff`、`residence_routes_negated_iff`、`residence_routes_undetermined_iff`、`residence_without_arrest` |
+| 75(1) | 原则上在住处执行。无固定住处，或涉嫌危害国家安全犯罪、恐怖活动犯罪之一且在住处执行可能有碍侦查并经上一级公安机关批准，才有指定事由。羁押场所和专门办案场所仍禁用。 | `residence_site_iff`、`residence_forbidden_site` |
+| 75(2) | 指定居所实际执行后通知家属。无法通知时适用例外。实际执行未确认时未定。通知义务与是否超时分开核查。 无论经过多少小时或时长是否已知，通知义务均只取决于执行情况和无法通知的例外。 | `residence_notice_duty_eq`、`residence_notice_overdue`、`residence_notice_exception`、`residence_notice_clock` |
+
+按同一人同一阶段核查。第67、74条的病情按严重疾病且生活不能自理整体核定，孕哺限怀孕或正在哺乳自己婴儿的妇女。事实矛盾时输入未定。第71条第2款逐项输入具体命令和对应行为，后续处理和领款使用前两款各自的违规判断。候选为空只表示未确认已交金违规这一前提。模型不选择处分，不推断个案权限或措施整体合法。
+
+第71、75条分别从变动、执行起算。外部核定至报告、通知或尚未完成时至核查的法定计入时长，按覆盖该时长所需的最小整数小时输入。以内含本数，0、23、24小时未超时，25小时超时。未超时不能证明已履行。时长缺失且义务确定时，超时未定。
+
+[关于取保候审若干问题的规定](https://www.court.gov.cn/fabu/xiangqing/372491.html)第4条明确禁止同时使用两种保证。第25、27、29条另涉银行退款通知、没收决定和涉嫌故意新罪时暂扣等程序，未纳入本专题。第79条最长期限与解除见[强制措施期限专题](mapping/procedural/criminal-procedure-custody-limits.md)。
 
 ---
 
@@ -31907,6 +32887,18 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 
 ---
 
+## 财产案件上诉预交与受理费减半
+
+[《诉讼费用交纳办法》](https://www.court.gov.cn/jianshe/xiangqing/5092.html)（国务院令第481号，2007年4月1日起施行）第13条第（一）项、第15至17条、第20条第1款、第22条第2款，与[民诉法解释](https://ipc.court.gov.cn/zh-cn/news/view-6228.html)（2022年修正，4月10日起施行）第202、206条。[PropertyFeeReview](../CnLaw/Semantics/Procedural/CivilProcedure/PropertyFeeReview.lean) 复用 [CourtFees](../CnLaw/Semantics/Procedural/CivilProcedure/CourtFees.lean) 的分档计费与上诉基数。
+
+- 先核实是否应预交，包括追索劳动报酬可不预交等例外。按同一方的上诉方式分组，输入不服部分金额（分）。共同上诉只按已核共同请求额计一份，分别上诉逐份计算。两人分别上诉各5000元，各预交50元。共同上诉且核定总额1万元时，只预交50元。共同金额缺失时保留待核项，不相加推定。见 `joint_one`、`individual_count`、`separate_parties`。
+- 调解结案、当事人申请撤诉、适用简易程序，任一事由适用时按同一笔全额减半一次。按撤诉处理不自动填作申请撤诉。预交与减半分步核算，不推定已作决定或实际退费。见 `once`、`summary_withdrawal`、`appeal_withdrawal`、`missing_iff`。
+- `whole_fen_iff` 证明全额以十万分之一元计时，单位数能被2000整除才可在减半后精确写成整分，反之亦然。`second_band_fen` 证明在1万元以上至10万元（含）一档，简易程序申请撤诉时，这等价于超出1万元的部分为80分的整数倍。10000.01元与10000.80元分别算得25.000125元和25.01元。模型不指定实收舍入方式。
+
+`individual_exact` 从每人原始上诉请求逐项计算预交额。分别上诉的请求为1万元、未核、2万元时，依次为50元、待核、300元。`groups_exact` 通过组间拼接保留每组顺序和每个缺失位置。
+
+---
+
 ## 复议后行政诉讼的共同被告与举证
 
 [行政诉讼法](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_ba3b20d736d14aeeb1ace665f0f51a21.html)第 26 条第 2 款（2017 年修正，2017 年 7 月 1 日施行）与[最高人民法院关于适用行政诉讼法的解释](https://www.court.gov.cn/zixun/xiangqing/80342.html)第 22、133–135 条（2018 年 2 月 8 日施行）。[Lean 模型](../CnLaw/Semantics/Procedural/AdministrativeLitigation/ReconsiderationDefendants.lean)按同一原机关、同一复议机关的一份复议决定逐项归类，处理内容的顺序不影响结果（`order_independent`）。法条款位由 `sources_live` 核验，解释另据最高法院原文。
@@ -32092,7 +33084,7 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 
 ## 通用法律公历内核（`CnLaw/Kernel/TimePeriod.lean`，#1311）跨三部门五专题落地与精确期间对照（跟踪 #1641）
 
-本专题模块 [`CnLaw/Semantics/Shared/StatutoryTimePeriodBridge.lean`](../CnLaw/Semantics/Shared/StatutoryTimePeriodBridge.lean) 在**不修改既有模块任何公开签名**的前提下，将通用公历期间内核 `CnLaw.Kernel.TimePeriod`（#1311）对接至民法商法、行政法、诉讼与非诉讼程序法三大部门的五部已核验法规专题，并在独立对照目标 [`CnLawNormVerify/ExactTimePeriod.lean`](../CnLawNormVerify/ExactTimePeriod.lean) 中闭合 #1641「对齐精确期间与开放条件」检查项（完整保留既有 `180` 日旧模型告警对照，同时证明精确公历模型零单位错配与兜底要件防静默否定）。所有定理均为纯 Lean 4.36.0 内核证明，零 `sorry`、零自定义公理。
+本专题模块 [`CnLaw/Semantics/Shared/StatutoryTimePeriodBridge.lean`](../CnLaw/Semantics/Shared/StatutoryTimePeriodBridge.lean) 在**不修改既有模块任何公开签名**的前提下，将通用公历期间内核 `CnLaw.Kernel.TimePeriod`（#1311）对接至民法商法、行政法、诉讼与非诉讼程序法三大部门的五部已核验法规专题，并通过[精确期间对照定理](../scripts/norm_verify_witnesses.lean#L194-L267)核验 #1641「对齐精确期间与开放条件」检查项（完整保留既有 `180` 日旧模型告警对照，同时证明精确公历模型零单位错配与兜底要件防静默否定）。所有定理均为纯 Lean 4.36.0 内核证明，零 `sorry`、零自定义公理。
 
 ### 一、全称公历跨度定理：为什么固定日数近似必然产生系统性偏差
 
@@ -32111,7 +33103,7 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 | **民法商法**：《中华人民共和国票据法》（2004-08-28 修正施行）第 17 条（四项五档票据权利时效） | 对接 `BillLimitationPeriods`：将五类票据权利映射为精确公历 `PeriodSpec`（2 年 / 2 年 / 6 个月 / 6 个月 / 3 个月），全称证明第 17 条第 2、3 项两档 6 个月期限恒严格长于 180 日近似，并给出跨闰年 2 年 731 日（`2023-03-11 → 2025-03-11`）、6 个月 184 日（`2024-03-11 → 2024-09-11`）与 3 个月 89 日（`2023-01-31 → 2023-04-30`）三档见证。 | `billRightPeriodSpec`、`BillLimitationExactInput`、`evalBillLimitationExact`、`bill_six_month_exact_strictly_exceeds_approx` |
 | **行政法**：《中华人民共和国行政处罚法》（2021-01-22 修订，2021-07-15 施行）第 36 条（二年/五年追责时效与连续违法起算位移） | 对接 `AdministrativePenaltyLimitation`：保留「法律另有规定」兜底 `none` 与连续/继续违法自行为终了日起算规则，并依部门法规则相对性默认 `.noRollover`（第 36 条无法定节假日顺延规定，避免向不利于相对人方向扩大追责期限）；全称证明公历跨度恰为 `730 / 1825` 日时与既有 `limitationVerdictContinuous` 完全一致，并证出跨 2024 闰年二年期（`2023-03-11 → 2025-03-11`，731 日）的分歧见证。 | `adminPenaltyPeriodSpec`、`evalAdminPenaltyLimitationExact`、`admin_penalty_exact_agrees_when_span_matches` |
 | **程序法**：《中华人民共和国民事诉讼法》（2023-09-01 修正，2024-01-01 施行）第 85、212、213、215、216 条（再审 6 个月申请期与 3 个月审查期） | 对接 `CivilRetrialWindow`：直接将 `TimePeriod.computePeriodEnd` 算出的精确 6 个月/3 个月公历跨度与第 85 条第 3 款法定休假日顺延天数注入既有 `RetrialApplicationInput` / `RetrialReviewInput`；全称证明合算届满日精确等于公历调整后末日且 `sixMonthDays ∈ [181, 184]`，并结合国办发明电〔2023〕7号核验 2024 年五一假期顺延（`2023-11-01 + 6m = 2024-05-01 → 2024-05-06`，182 + 5 = 187 日）。 | `retrialApplicationExactInput`、`retrialReviewExactInput`、`retrialApplicationExactInput_deadline_exact`、`statutory_time_period_bridge_concrete_regression` |
-| **跨层对照（`CnLawNormVerify`）**：《民法典》第 194 条第 1–2 款 `Norm`–`Semantics` 精确期间与兜底对照 | 独立目标 [`CnLawNormVerify/ExactTimePeriod.lean`](../CnLawNormVerify/ExactTimePeriod.lean) 与 [`scripts/norm_verify_advisory.py`](../scripts/norm_verify_advisory.py)：保留对 180 日旧模型的单位差异提示，同时证明 `StatutoryTimePeriodBridge.evaluateArt194Exact` 与 `满六个月` 规范单位严格对齐（`disagreesAt = some false`）且保留第（五）项兜底未决态。 | `NormSemanticsPilot.ExactTimePeriod.art194p2_exact_bound_unit_aligned`、`art194p2_exact_strictly_exceeds_legacy_180`、`art194_exact_calendar_and_residual_witness` |
+| **跨层对照（`CnLawNormVerify`）**：《民法典》第 194 条第 1–2 款 `Norm`–`Semantics` 精确期间与兜底对照 | [精确期间对照定理](../scripts/norm_verify_witnesses.lean#L194-L267)、[民商法模块登记](../scripts/norm_verify_registrations.json#L512-L535)与 [`scripts/norm_verify_advisory.py`](../scripts/norm_verify_advisory.py)：保留对 180 日旧模型的单位差异提示，同时证明 `StatutoryTimePeriodBridge.evaluateArt194Exact` 与 `满六个月` 规范单位严格对齐（`disagreesAt = some false`）且保留第（五）项兜底未决态。 | `NormSemanticsPilot.ExactTimePeriod.art194p2_exact_bound_unit_aligned`、`art194p2_exact_strictly_exceeds_legacy_180`、`art194_exact_calendar_and_residual_witness` |
 
 ---
 
