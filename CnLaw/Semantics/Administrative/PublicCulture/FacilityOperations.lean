@@ -157,6 +157,43 @@ theorem culture_no_evaluation_result (e : Evaluation) (h : e.resultsAvailable �
     evaluation.expected {e with government := .established, system := .established, publicParticipation := .established} = (.established, .undetermined) := by
   simp [evaluation, whenKnown, h, FactStatus.established_and]
 
+/-- 管理单位身份或评价结果可用性未确证，政府是否履行均不影响待核结论。 -/
+theorem culture_evaluation_manager_pending (e : Evaluation)
+    (h : e.manager ≠ .established ∨ e.resultsAvailable ≠ .established) :
+    (evaluation.expected e).2 = .undetermined := by
+  rcases h with hm | hr
+  · simp [evaluation, whenKnown, hm]
+  · simp [evaluation, whenKnown, hr]
+
+theorem culture_evaluation_government_pending (e : Evaluation) (h : e.government ≠ .established) :
+    (evaluation.expected e).1 = .undetermined := by
+  simp [evaluation, whenKnown, h]
+
+/-- 政府身份确证后，只看制度和公众参与。任一项明确欠缺即否定。 -/
+theorem culture_evaluation_government_status (e : Evaluation) (hg : e.government = .established) :
+    (evaluation.expected e).1 =
+      if e.system = .negated ∨ e.publicParticipation = .negated then .negated
+      else if e.system = .established ∧ e.publicParticipation = .established then .established
+      else .undetermined := by
+  simp only [evaluation, whenKnown, hg, ite_true]
+  cases e.system <;> cases e.publicParticipation <;> decide
+
+/-- 管理单位身份与结果可用性确证后，只看据结果改进工作和提高服务质量。 -/
+theorem culture_evaluation_manager_status (e : Evaluation)
+    (hm : e.manager = .established) (hr : e.resultsAvailable = .established) :
+    (evaluation.expected e).2 =
+      if e.improvedFromResults = .negated ∨ e.qualityRaised = .negated then .negated
+      else if e.improvedFromResults = .established ∧ e.qualityRaised = .established then .established
+      else .undetermined := by
+  simp only [evaluation, whenKnown, hm, hr, ite_true]
+  cases e.improvedFromResults <;> cases e.qualityRaised <;> decide
+
+-- 双方身份确证、制度已建，但无公众参与且无可用结果。若将第二列改判否定，
+-- 就违反 culture_evaluation_manager_pending，即使改进与质量两项也都记为否定。
+example : evaluation.expected ⟨.established, .established, .negated, .established,
+    .negated, .negated, .negated⟩ = (.negated, .undetermined) := by
+  decide
+
 /-- 首项核地方各级人民政府身份。依次查加强基层设施数字化和网络建设，以及提高数字化和网络服务能力。 -/
 @[legal_model] structure Digital where
   localGov : FactStatus

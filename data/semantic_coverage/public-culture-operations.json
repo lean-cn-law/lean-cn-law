@@ -49,6 +49,30 @@
   },
   {
     "law_id": "cn_04_064",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.PublicCulture.FacilityOperations",
+    "theorem": "CnLaw.Semantics.Administrative.PublicCulture.FacilityOperations.culture_evaluation_manager_pending"
+  },
+  {
+    "law_id": "cn_04_064",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.PublicCulture.FacilityOperations",
+    "theorem": "CnLaw.Semantics.Administrative.PublicCulture.FacilityOperations.culture_evaluation_government_pending"
+  },
+  {
+    "law_id": "cn_04_064",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.PublicCulture.FacilityOperations",
+    "theorem": "CnLaw.Semantics.Administrative.PublicCulture.FacilityOperations.culture_evaluation_government_status"
+  },
+  {
+    "law_id": "cn_04_064",
+    "article": "23",
+    "module": "CnLaw.Semantics.Administrative.PublicCulture.FacilityOperations",
+    "theorem": "CnLaw.Semantics.Administrative.PublicCulture.FacilityOperations.culture_evaluation_manager_status"
+  },
+  {
+    "law_id": "cn_04_064",
     "article": "33",
     "module": "CnLaw.Semantics.Administrative.PublicCulture.FacilityOperations",
     "theorem": "CnLaw.Semantics.Administrative.PublicCulture.FacilityOperations.culture_digital_service_iff"
