@@ -152,6 +152,21 @@ theorem defense_asset_unconfirmed (a l e : FactStatus) (w : Custodian → FactSt
      let checks := FactStatus.all (reserveCriteria.expected.map meets)
      (scopedResult reserve checks, scopedResult reserve (checks.and wartime))⟩
 
+theorem defense_stock_criteria_result (r t : FactStatus) (f : ReserveCriterion → FactStatus) :
+    (stock.expected r f t).1 =
+      if r = .established then FactStatus.all [f .scale, f .safety, f .access, f .rotation]
+      else .undetermined := rfl
+
+theorem defense_stock_criteria_iff (r t : FactStatus) (f : ReserveCriterion → FactStatus) :
+    (stock.expected r f t).1 = .established ↔
+      r = .established ∧ f .scale = .established ∧ f .safety = .established ∧
+        f .access = .established ∧ f .rotation = .established := by
+  simp [stock, reserveCriteria, scoped_ok, FactStatus.all, FactStatus.and_eq_established_iff]
+
+theorem defense_stock_wartime_independent (r t u : FactStatus) (f : ReserveCriterion → FactStatus) :
+    (stock.expected r f t).1 = (stock.expected r f u).1 := by
+  rw [defense_stock_criteria_result, defense_stock_criteria_result]
+
 theorem defense_stock_conditions (r t : FactStatus) (f : ReserveCriterion → FactStatus) :
     (stock.expected r f t).2 = .established ↔
       r = .established ∧ (f .scale = .established ∧ f .safety = .established ∧
@@ -163,6 +178,17 @@ theorem defense_stock_purpose (f : ReserveCriterion → FactStatus)
     (stock.expected .established f .undetermined).2 = .undetermined := by
   change FactStatus.all (reserveCriteria.expected.map f) = .established at h
   simp [stock, h, scopedResult, FactStatus.established_and]
+
+theorem defense_stock_purpose_of_criteria (f : ReserveCriterion → FactStatus)
+    (hs : f .scale = .established) (hh : f .safety = .established)
+    (ha : f .access = .established) (hr : f .rotation = .established) :
+    (stock.expected .established f .undetermined).2 = .undetermined := by
+  exact defense_stock_purpose f
+    ((defense_stock_criteria_iff .established .undetermined f).mpr ⟨rfl, hs, hh, ha, hr⟩)
+
+-- 若保留综合评价却把第一项恒置待核，此例会得到（待核，待核），违反四项肯定充要条件。
+example : stock.expected .established (fun _ => .established) .undetermined =
+    (.established, .undetermined) := rfl
 
 /-- 准备和令后任务适用同一组主体。 -/
 @[legal_model, legal_non_action] inductive Participant where

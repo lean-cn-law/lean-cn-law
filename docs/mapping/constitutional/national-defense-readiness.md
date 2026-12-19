@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 第38条第3款 | 组织或个人承担科研生产任务、接受军事采购。把“和”读作分列两类或要求兼具，分别计算任务条件。适用时，保密、及时高效完成、质量、相应服务保障须同时满足。 | `defense_task_readings`, `defense_performance_bundle` |
 | 第41条第2款 | 管理机构、占有单位或使用单位须依法管理并充分发挥效能。资产属性未确认时，履行未决。管理身份不推出处分权限。 | `defense_stewardship_iff`, `defense_asset_unconfirmed` |
-| 第49条第1款 | 战略物资储备分别核查规模、储存安全、调用便利和定期更换。即使四项都合格，战时保障情况未知时，综合评价仍未决。 | `defense_stock_conditions`, `defense_stock_purpose` |
+| 第49条第1款 | 当且仅当确属战略物资储备，且规模、储存安全、调用便利和定期更换均达标时，第一项才判为合格。战时保障评价不影响第一项。四项合格但战时保障情况未知时，综合评价仍待核。 | `defense_stock_criteria_result`, `defense_stock_criteria_iff`, `defense_stock_wartime_independent`, `defense_stock_conditions`, `defense_stock_purpose`, `defense_stock_purpose_of_criteria` |
 | 第50条第2款 | 对明列各类主体，准备未完成不以发令为条件。令后任务未完成须同时核实已发令、任务属于该主体且尚未完成。主体未确认时两项均未决。 | `mobilization_preparation_independent`, `mobilization_outstanding_task`, `mobilization_scope_pending` |
 | 第54条第1款 | 企业事业组织或个人承担任一任务，逐项查是否按要求提供且质量达标。个人只承担科研生产、装备质量不合格时，本款可以判断不达标。两类任务兼具时，服务交付合格也不能弥补泄密。 | `defense_supply_quality`, `defense_single_task_contrast`, `defense_quality_without_secrecy` |
 | 第56条第1款 | 公民或组织为武装力量适用活动提供便利或其他协助，任一即可。四类之外的活动是否适用另核，未明时不作履行判断。 | `defense_assistance_routes`, `defense_unlisted_pending` |

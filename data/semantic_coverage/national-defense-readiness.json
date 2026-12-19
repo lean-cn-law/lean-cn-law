@@ -27,6 +27,24 @@
     "law_id": "cn_02_031",
     "article": "49",
     "module": "CnLaw.Semantics.Constitutional.NationalDefense.Readiness",
+    "theorem": "CnLaw.Semantics.NationalDefense.Readiness.defense_stock_criteria_result"
+  },
+  {
+    "law_id": "cn_02_031",
+    "article": "49",
+    "module": "CnLaw.Semantics.Constitutional.NationalDefense.Readiness",
+    "theorem": "CnLaw.Semantics.NationalDefense.Readiness.defense_stock_criteria_iff"
+  },
+  {
+    "law_id": "cn_02_031",
+    "article": "49",
+    "module": "CnLaw.Semantics.Constitutional.NationalDefense.Readiness",
+    "theorem": "CnLaw.Semantics.NationalDefense.Readiness.defense_stock_wartime_independent"
+  },
+  {
+    "law_id": "cn_02_031",
+    "article": "49",
+    "module": "CnLaw.Semantics.Constitutional.NationalDefense.Readiness",
     "theorem": "CnLaw.Semantics.NationalDefense.Readiness.defense_stock_conditions"
   },
   {
@@ -34,6 +52,12 @@
     "article": "49",
     "module": "CnLaw.Semantics.Constitutional.NationalDefense.Readiness",
     "theorem": "CnLaw.Semantics.NationalDefense.Readiness.defense_stock_purpose"
+  },
+  {
+    "law_id": "cn_02_031",
+    "article": "49",
+    "module": "CnLaw.Semantics.Constitutional.NationalDefense.Readiness",
+    "theorem": "CnLaw.Semantics.NationalDefense.Readiness.defense_stock_purpose_of_criteria"
   },
   {
     "law_id": "cn_02_031",
