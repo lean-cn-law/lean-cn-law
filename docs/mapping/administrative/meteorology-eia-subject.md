@@ -10,7 +10,7 @@
 | 条款 | 核验场景与结论 | 公开定理 |
 | --- | --- | --- |
 | 第 34 条第 1 款 | 城市规划、国家重点建设工程、重大区域性经济开发项目和大型太阳能、风能等气候资源开发利用项目属于论证范围；属于范围时应由各级气象主管机构组织气候可行性论证。 | `climateProject_covered_iff`、`demonstrationChain_iff` |
-| 第 34 条第 2 款 | 形式资质主体义务要求从事工程建设项目大气环境影响评价、具有大气环境影响评价资质并使用符合国家气象技术标准的气象资料；`formalDutyViolation_iff` 与 `capabilityDutyViolation_iff` 核对的是义务违反（主体条件具备而所用资料不符合标准），不是义务本身的正面履行。将“资质”替换为技术能力仅为并列候选读法；无形式资质而具备技术能力时，两种义务违反读法相反，此处不涉及第 38 条处罚对象。 | `formalDutyViolation_iff`、`capabilityDutyViolation_iff`、`capability_reading_disagree` |
+| 第 34 条第 2 款 | 形式资质主体义务要求从事工程建设项目大气环境影响评价、具有大气环境影响评价资质并使用符合国家气象技术标准的气象资料；`formalDutyViolation_iff` 与 `capabilityDutyViolation_iff` 核对的是义务违反（主体条件具备而所用资料不符合标准），不是义务本身的正面履行。将“资质”替换为技术能力仅为并列候选读法；在单位从事工程建设项目大气环境影响评价、使用不合标准的气象资料、无形式资质但具备技术能力的场景中，两种义务违反读法相反，此处不涉及第 38 条处罚对象。 | `formalDutyViolation_iff`、`capabilityDutyViolation_iff`、`capability_reading_disagree` |
 | 第 38 条第 3 项、引言 | 字面处罚对象为从事环评且使用不符合国家气象技术标准资料的单位；限缩衔接候选读法借入第 34 条第 2 款资质条件。无形式资质时，第 34 条第 2 款义务不成立而第 38 条第 3 项字面要件可成立。行政处罚权限为责令改正、给予警告，并可以并处五万元以下的罚款；五万元折算 5,000,000 分，零元不表示已作出处罚。 | `penalty38Literal_iff`、`penalty38Linked_iff`、`subject_scope_separation`、`penalty_scope_readings_disagree`、`finePermissible_iff`、`fine_boundary`、`readingCandidates_pending` |
 
 合成回归：在“从事环评、无形式资质、所用资料不符合标准”的场景中，第 34 条第 2 款义务违反为否定，第 38 条第 3 项字面要件为肯定；限缩衔接读法则为否定，两项处罚对象读法出现相反结果。若单位具备技术能力但无形式资质，形式资质义务读法与能力替代读法亦相反。罚款上限方面，5,000,000 分可触发、5,000,001 分越界，且零元不表示已作出处罚。四项候选解释均标为 `unverified`，不进入现行规则集。

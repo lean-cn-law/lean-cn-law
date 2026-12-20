@@ -11,7 +11,7 @@
 | [第23条](../../../CnLaw/Semantics/Social/RedCross/DonationOversight.lean#L161) | 统一信息平台须及时向社会公布收入和使用情况。已公开审计结果但未在平台公开款物使用，仍有缺口。 | `CnLaw.Semantics.Social.RedCross.DonationOversight.platform_iff`, `publishing_result_insufficient` |
 | [第24条](../../../CnLaw/Semantics/Social/RedCross/DonationOversight.lean#L185) | 政府审计等部门监督财产收入与使用，民政部门监督接受、使用社会捐赠。两类对象可重叠。仅涉及其他财产收入时，只有第一款适用。 | `concurrent_supervision_iff`, `other_income` |
 | [第26条](../../../CnLaw/Semantics/Social/RedCross/DonationOversight.lean#L228) | 第三至五项任一成立，同级政府审计、民政等部门责令改正。普通实名捐赠仅记录未依法开票，情节不严重仍应改正。 | `CnLaw.Semantics.Social.RedCross.DonationOversight.correction_iff`, `ordinary_record_no_substitute` |
-| [第26条](../../../CnLaw/Semantics/Social/RedCross/DonationOversight.lean#L236) | 对直接负责的主管人员及其他直接责任人员的处分还须情节严重。已认定的严重审计违法可独立触发。 | `CnLaw.Semantics.Social.RedCross.DonationOversight.discipline_iff`, `serious_audit_failure` |
+| [第26条](../../../CnLaw/Semantics/Social/RedCross/DonationOversight.lean#L236) | 审计违法可单独满足违法事由。处分还须情节严重，且对象须为直接负责的主管人员或其他直接责任人员。 | `CnLaw.Semantics.Social.RedCross.DonationOversight.discipline_iff`, `serious_audit_failure` |
 
 第20条第一款限依法接受的一笔捐赠，合格票据指财政部门统一监（印）制的公益事业捐赠票据。对照[《中国红十字会捐赠工作管理办法》](https://redcross.wenzhou.gov.cn/art/2024/9/24/art_1268764_58604400.html)第18条及[财政部票据办法](https://www.mof.gov.cn/jrttts/202401/t20240126_3927483.htm)。普通路径排除不等于免票，匿名或放弃情形下其他开票违法另核。不涉及税收优惠。
 

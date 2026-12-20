@@ -11,7 +11,7 @@
 | 第 16 条 | 货物进入海南自由贸易港，仅在既不需要依法检验检疫又不实行许可证件管理时适用“径予放行”；任一排除事由成立即须走常规通关。 | `directRelease_iff`、`either_exclusion_blocks_directRelease` |
 | 第 26 条 | 海南自由贸易港可依发展需要自主减征、免征、缓征一般政府性基金，但**具有生态补偿性质的政府性基金**被绝对排除，不得依本条自主减免缓征。 | `ecological_fund_no_autonomous_relief`、`general_fund_all_relief_permitted` |
 | 第 28 条第 1—3 款 | 全岛封关运作、简并税制后实行进口征税商品目录管理，目录外货物免征进口关税；封关前仅对部分进口商品免征进口关税、进口环节增值税和消费税；离境出口应税商品征收出口关税。 | `postClosure_outsideCatalog_exempt_iff`、`preClosure_exempt_iff`、`export_taxable_levies_tariff_iff` |
-| 第 29 条第 1—3 款 | 货物由自贸港进入内地原则上按进口征税，但鼓励类产业企业生产的不含进口料件货物，或含进口料件加工增值达到规定比例的货物**免征关税**（不自动免除进口环节增值税和消费税）；内地入港退还已征增值税、消费税；离岛旅客免税物品以封关简并税制为界切换至配套管理办法。 | `nonEncouraged_never_tariffExempt`、`encouraged_noImportedMaterials_tariffExempt`、`meetsValueAddedRatio_none_iff`、`importedMaterials_zeroDenominator_none`、`importedMaterials_tariffExempt_iff`、`valueAdded_monotone_salePrice`、`exact_threshold_distinguishes_ge_from_gt`、`offshoreDutyFree_stage_and_conditions` |
+| 第 29 条第 1—3 款 | 货物由自贸港进入内地原则上按进口征税，两种**免征关税**情形都要求由鼓励类产业企业生产。货物可不含进口料件，含进口料件时须在港加工增值达到规定比例。两者均不自动免除进口环节增值税和消费税。内地入港按国务院有关规定退还已征增值税、消费税。全岛封关运作、简并税制前，离岛旅客购买免税物品并提货离岛才适用本款免税。之后转由配套管理办法调整。 | `nonEncouraged_never_tariffExempt`、`encouraged_noImportedMaterials_tariffExempt`、`meetsValueAddedRatio_none_iff`、`importedMaterials_zeroDenominator_none`、`importedMaterials_tariffExempt_iff`、`valueAdded_monotone_salePrice`、`exact_threshold_distinguishes_ge_from_gt`、`offshoreDutyFree_stage_and_conditions` |
 
 **模型边界与待法学复核事项**
 

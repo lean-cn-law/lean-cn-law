@@ -4,7 +4,7 @@
 
 | Provision | Conditions and boundaries | Proof |
 | --- | --- | --- |
-| 15(1) | National approval alone suffices for major crops and nationally designated major trees. Trees added by a province require provincial approval. | `national_only` |
+| 15(1) | Before promotion, varieties of major crops and nationally designated major trees require either national or provincial approval. Varieties of major trees added by a province require provincial approval. | `national_only` |
 | 19(1) | For provincially approved crops or improved forest varieties introduced into another province in the same suitable ecological zone, the introducer must file both variety and area with the receiving provincial authority. | `incomplete_filing` |
 | 90(1)(6), 90(2) | Before filing, domestic sale or promotion normally has a 1-year limit. A newly listed genus or species after commencement gets 4 years domestically if filing occurs within 1 year of publication. Abroad the limit is 6 years for woody plants or vines and 4 for others. All limits include equality. | `annual_boundary`, `domestic_extension`, `foreign_limits` |
 | 90(3), 25(1) | Confirmed de facto spread based on sown area by the provincial authority or 2 full years without filing after crop approval or registration defeats novelty. Positive grant criteria also require listing, breeding or improvement of a discovered wild plant, distinctness, uniformity, stability and suitable naming. | `deemed_boundary`, `grant_conditions`, `spread_blocks` |

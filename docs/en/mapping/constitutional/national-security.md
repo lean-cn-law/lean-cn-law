@@ -8,7 +8,7 @@ Module `CnLaw.Semantics.Constitutional.NationalSecurity.Assistance`, theorem pre
 | Provision | Rule and boundary | Theorems |
 | --- | --- | --- |
 | Art. 80(1) | Qualifying conduct by a citizen or organization is protected even before danger or loss arises. | `protected_iff` |
-| Art. 80(2), first sentence | When the participant is safe, danger to a close relative alone suffices to request protection. Unresolved danger to the relative leaves the result open. | `request_iff`, `relative_controls` |
+| Art. 80(2), first sentence | Given confirmed support or assistance for national security work and no danger to the participant, danger to a close relative’s personal safety caused by that conduct suffices to request protection. Uncertainty about that danger then leaves the result open. | `request_iff`, `relative_controls` |
 | Same sentence | Requests may go to public security organs or state security organs. An unresolved condition is distinct from a failed condition. | `targets_iff` |
 | Art. 81 | Property loss triggers compensation. Injury or death triggers pensions and preferential treatment. Neither applies under this article if the conduct does not qualify. | `compensation_iff`, `relief_iff`, `unrelated_excluded` |
 | Art. 81, both clauses | For a qualifying actor and act, property loss and injury can trigger both branches. With death established and property loss uncertain, only compensation remains open. | `separate_branches` |

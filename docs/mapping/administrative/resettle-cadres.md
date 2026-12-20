@@ -11,9 +11,9 @@
 | 批准决议正文（`cn_04_002`） | 第五届全国人大常委会第二次会议“决定”“原则批准”《国务院关于安置老弱病残干部的暂行办法》，两项动作通过共享动作适配器映射至 `ActionVocabulary.Action` | `resolution_approves_measures` |
 | 暂行办法第 15 条 | 党政机关、群众团体、全民所有制企事业单位干部及组织委派到集体所有制企事业单位工作的国家干部直接适用；集体所有制企事业单位自有老弱病残干部由省级参照制定且各项待遇不得高于本办法标准 | `directlyCovered_iff`、`collectiveBenefitAllowed_iff` |
 | 暂行办法第 3 条 | 丧失工作能力且属于三类革命工作时间/职务群体之一者，可离职休养、工资照发（100% 标准工资） | `eligibleForLeave_iff` |
-| 暂行办法第 4 条第 1、3、4 款 | 三项退休条件（男 60/女 55 满 10 年；男 50/女 45 满 10 年且医院证明完全丧失工作能力；因工致残且完全丧失工作能力）。普通/病退按抗战 90%、解放战争 80%、建国后 75%/70%/60% 计发且保底 25 元（2500 分）；因工致残按需扶助 90%/不需扶助 80% 计发且保底 35 元（3500 分）；同时具备两项以上条件按最高标准发给 | `eligibleArt4Item1_iff`、`standardPension_ge_floor`、`workInjuryPension_ge_floor`、`postPRC_rate_monotone`、`dual_qualification_readings_disagree`、`dual_qualification_gap_iff` |
+| 暂行办法第 4 条第 1、3、4 款 | 三项退休条件（男 60/女 55 满 10 年；男 50/女 45 满 10 年且医院证明完全丧失工作能力；因工致残且经医院证明完全丧失工作能力）。普通/病退按抗战 90%、解放战争 80%、建国后 75%/70%/60% 计发且保底 25 元（2500 分）；因工致残按需扶助 90%/不需扶助 80% 计发且保底 35 元（3500 分）；同时具备两项以上条件按最高标准发给 | `eligibleArt4Item1_iff`、`standardPension_ge_floor`、`workInjuryPension_ge_floor`、`postPRC_rate_monotone`、`dual_qualification_readings_disagree`、`dual_qualification_gap_iff` |
 | 暂行办法第 5 条 | 荣誉或特殊贡献退休干部可酌情提高退休费 5%–15%，但提高标准后的退休费不得超过本人原标准工资。两种模型均假设按原标准工资计发率增加相应百分点，且仅在幅度超出闭区间 [5, 15] 时返回 `none` | `applyBonusPreserveFloor_none_iff`、`applyBonusHardWageCap_none_iff`、`art5_preserve_floor_bounds`、`art5_hard_cap_reduces_below_floor` |
-| 暂行办法第 6 条 | 经医院证明完全丧失工作能力又不具备第 4 条退休条件者应当退职，按月发给 40% 标准工资且不低于 20 元（2000 分）；完全丧失工作能力情形下退休与退职严格互斥完备 | `incapacitated_partition`、`resignation_floor_ge_2000` |
+| 暂行办法第 6 条 | 经医院证明完全丧失工作能力又不具备第 4 条退休条件者应当退职，按月发给 40% 标准工资且不低于 20 元（2000 分）；经医院证明完全丧失工作能力时，退休与退职互斥且完备 | `incapacitated_partition`、`resignation_floor_ge_2000` |
 | 暂行办法第 8 条 | 离休、退休干部易地安家一般发 150 元（15000 分），由大中城市到农村发 300 元（30000 分）；退职干部易地安家可发本人两个月标准工资。标准工资高于 75 元（7500 分）或 150 元（15000 分）时，退职安家补助费超过对应离退休定额 | `resigned_resettlement_exceeds_retired_iff` |
 | 暂行办法第 16 条 | 已退休干部改按本办法标准时，解放战争时期参加革命工作且工龄不满 20 年者只按 75%（新退休为 80%），差额一律不予补发 | `art16_liberation_war_rate_gap` |
 
