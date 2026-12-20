@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from mapping_quantity_context import split_series  # noqa: E402
 from mapping_semantics import scan_mapping_semantics  # noqa: E402
 
 
@@ -331,6 +332,47 @@ class MappingSemanticsTests(unittest.TestCase):
         self.assertIn("fine/general/floor", str(self.pair(zh, en.replace("2–4", "3–4"))))
         for bad in ("3–4 years", "3–4%", "USD 3–4", "3–4 million", "3–4 and 6–7", "3–4 for minor"):
             self.assertNotIn("review amount", str(self.pair(zh, en.replace("2–4", bad))))
+
+    def test_labelled_ranges_keep_their_own_dimension(self):
+        for zh_sep, en_sep in ((",", ", "), ("。", ". ")):
+            zh = zh_sep.join(("普通档罚款为违法所得的1–3倍", "加重档罚款为违法所得的5–9倍"))
+            for low in (3, 4):
+                for high in (9, 10):
+                    tiers = (f"Ordinary fine: 1–{low} times illegal gains",
+                             f"Aggravated fine: 5–{high} times illegal gains")
+                    for en in (en_sep.join(tiers), en_sep.join(reversed(tiers))):
+                        with self.subTest(en=en):
+                            report = self.pair(zh, en)
+                            expected = [tier for tier, changed in (
+                                ("ordinary", low != 3), ("aggravated", high != 9)) if changed]
+                            self.assertEqual(report["status"], "WARN" if expected else "PASS", report)
+                            self.assertEqual(len(report["items"]), len(expected), report)
+                            self.assertNotIn("yuan@", str(report))
+                            for tier in expected:
+                                self.assertIn(f"fine/{tier}/gains/band/ceiling", str(report))
+                                self.assertIn("review amount/multiple:", str(report))
+
+    def test_currency_reservation_requires_evidence_per_range(self):
+        for unit in ("times illegal gains", "months", "percent", "USD"):
+            plain = f"Fine: minor 2–6 {unit}, major 7–12 {unit}"
+            prose, series = split_series(plain)
+            # Percentage lists have their own parser and may be pending.
+            if unit == "percent":
+                self.assertEqual(series, {("percent", "fine"): ()})
+            else:
+                self.assertEqual((prose, series), (plain, {}))
+            money, other = "minor RMB 1–3", f"major 7–12 {unit}"
+            for items in ((money, other), (other, money)):
+                prose, pending = split_series("Fine: " + ", ".join(items))
+                self.assertIn(other, prose)
+                self.assertNotIn("1–3", prose)
+                self.assertEqual(pending, {("yuan", "fine"): ()})
+        bare = "Fine: minor 2–6, major 7–12"
+        self.assertEqual(split_series(bare), (bare, {("unit-unspecified", "fine"): ()}))
+        # A later currency cannot be projected backwards.
+        prose, pending = split_series(bare.replace("7–12", "CNY 7–12"))
+        self.assertIn("2–6", prose)
+        self.assertEqual(pending, {("yuan", "fine"): ()})
 
     def test_user_count_requires_the_same_population(self):
         zh = "注册用户9万以上或日活跃用户2万以上"

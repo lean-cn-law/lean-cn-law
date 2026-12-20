@@ -256,7 +256,7 @@ def _rates(part, owner):
 # Permit a leading currency to govern a single list of labelled intervals.
 _BAND_ITEM = re.compile(
     rf"(?:({_INT})\s*元\s*(?:至|到|[-–—])\s*({_INT})\s*元"
-    rf"|(?:(CNY|RMB)\s*)?({_INT})\s*(?:to|[-–—])\s*(?:(?:CNY|RMB)\s*)?({_INT}))", re.I,
+    rf"|(?:\b(CNY|RMB)\s*)?({_INT})\s*(?:to|[-–—])\s*(?:(?:CNY|RMB)\s*)?({_INT}))", re.I,
 )
 
 
@@ -266,8 +266,6 @@ def _bands(part, owner):
         tier = _tier(item)
         match = _BAND_ITEM.search(item)
         if not tier or not match or any(a.tier == tier for a in result):
-            return ()
-        if not (match[1] or match[3] or result):
             return ()
         rest = _LABEL.sub("", item[:match.start()] + " " + item[match.end():])
         # Only the list head may introduce the subject and type of penalty.
@@ -302,11 +300,23 @@ def split_series(text: str):
         for unit, pattern, parse in (("percent", _RATE, _rates), ("yuan", _BAND_ITEM, _bands)):
             if unit == "yuan":
                 part = re.sub(r"(?<=\d)\s+(?=[万亿]\s*元)", "", part)
+            matches = list(pattern.finditer(part))
             count = (len(re.findall(r"%|\bpercent\b", part, re.I)) if unit == "percent"
-                     else len(pattern.findall(part)))
+                     else len(matches))
             if count < 2:
                 continue
             claims = parse(part, owner) if owner else ()
+            if unit == "yuan":
+                # A range alone carries no unit. Only a complete, labelled
+                # list can inherit its first item's explicit currency.
+                explicit = [m for m in matches if m[1] or m[3]]
+                if not explicit:
+                    if claims:
+                        series["unit-unspecified", owner] = ()
+                    continue
+                if len(claims) != len(matches) or matches[0] is not explicit[0]:
+                    claims = ()
+                    matches = explicit
             # Incomplete lists must not reappear as unqualified pairs. Keep
             # their scope pending, independently of other subjects or bases.
             key = (unit, claims[0].owner if claims else owner or "fine")
@@ -316,8 +326,9 @@ def split_series(text: str):
                 series[key] = claims
             elif series[key]:
                 series[key] += claims
-            parts[i] = pattern.sub(";", part)
-            part = parts[i]
+            # Keep ranges outside this series available to the prose parser.
+            reserved = {m.span() for m in matches}
+            parts[i] = part = pattern.sub(lambda m: ";" if m.span() in reserved else m[0], part)
     return "".join(parts), series
 
 
