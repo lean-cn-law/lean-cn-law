@@ -220,8 +220,8 @@ _BASES = {
 
 
 _SUBJECTS = {
-    "organization": r"单位|机构|企业|\b(?:units?|entit(?:y|ies)|organi[sz]ations?|companies|company)\b",
-    "individual": r"个人|\bindividuals?\b",
+    "organization": r"单位|机构|企业|\b(?:units?|entit(?:y|ies)|organi[sz]ations?|institutions?|companies|company)\b",
+    "individual": r"个人|自然人|\bindividuals?\b",
     "principal": r"主要负责人|\bprincipal person in charge\b",
     "personnel": r"责任人员|\b(?:responsible persons?|personnel)\b",
     "actor": r"行为人|\b(?:actors?|offenders?)\b",
@@ -284,41 +284,49 @@ def _bands(part, owner):
     return tuple(result) if len(result) >= 2 else ()
 
 
-def _series(text, unit):
-    text = re.sub(r"(?<=\d)\s+(?=[万亿]\s*元)", "", text)
-    parts = []
-    for part in re.split(r"[;。!?]|\.(?!\d)", text):
-        if not re.search(r"罚款|\bfines?\b", part, re.I):
+def split_series(text: str):
+    """Separate labelled lists before role matching, in each language independently.
+
+    Reserve only the numeric spans of a series. A neighbouring sentence can
+    contain another fine in the same unit, even for the same subject. Preserve
+    clause boundaries so a label cannot migrate to a neighbouring quantity.
+    """
+    parts = re.split(r"([;。!?]|\.(?!\d))", text)
+    series = {}
+    for i in range(0, len(parts), 2):
+        part = parts[i]
+        fines = re.findall(r"罚款|\bfines?\b", part, re.I)
+        if not fines or (len(_LABEL.findall(part)) < 2 and not re.search(r"分别|respectively", part, re.I)):
             continue
-        if unit == "percent":
-            if len(re.findall(r"%|\bpercent\b", part, re.I)) < 2:
+        owner = _fine_owner(part) if len(fines) == 1 else ""
+        for unit, pattern, parse in (("percent", _RATE, _rates), ("yuan", _BAND_ITEM, _bands)):
+            if unit == "yuan":
+                part = re.sub(r"(?<=\d)\s+(?=[万亿]\s*元)", "", part)
+            count = (len(re.findall(r"%|\bpercent\b", part, re.I)) if unit == "percent"
+                     else len(pattern.findall(part)))
+            if count < 2:
                 continue
-        elif len(_BAND_ITEM.findall(part)) < 2:
-            continue
-        if len(_LABEL.findall(part)) >= 2 or re.search(r"分别|respectively", part, re.I):
-            parts.append(part)
-    if not parts:
-        return None
-    if len(parts) != 1 or len(re.findall(r"罚款|\bfines?\b", parts[0], re.I)) != 1:
-        return ()
-    owner = _fine_owner(parts[0])
-    return (_rates if unit == "percent" else _bands)(parts[0], owner) if owner else ()
+            claims = parse(part, owner) if owner else ()
+            # Incomplete lists must not reappear as unqualified pairs. Keep
+            # their scope pending, independently of other subjects or bases.
+            key = (unit, claims[0].owner if claims else owner or "fine")
+            if not claims:
+                series[key] = ()
+            elif key not in series:
+                series[key] = claims
+            elif series[key]:
+                series[key] += claims
+            parts[i] = pattern.sub(";", part)
+            part = parts[i]
+    return "".join(parts), series
 
 
-def apply_context(zh, en, columns, paired, pending):
-    for unit in ("percent", "yuan"):
-        left, right = _series(zh, unit), _series(en, unit)
-        if left is None and right is None:
-            continue
-        # A partial series can yield a seemingly unique but cross-tier pair.
-        for key in list(paired):
-            kind, _, field = key.partition("/")
-            measure, _, role = field.partition("@")
-            if kind not in {"amount", "bound", "range"} or measure != unit:
-                continue
-            if not role or role.split("/", 1)[0] == "fine":
-                del paired[key]
-        _compare(unit, left or (), right or (), paired, pending)
+def apply_context(left_series, right_series, columns, paired, pending):
+    for key in sorted(left_series.keys() | right_series.keys()):
+        unit, owner = key
+        gaps = set()
+        _compare(unit, left_series.get(key, ()), right_series.get(key, ()), paired, gaps)
+        pending.update(f"{gap}/{owner}" for gap in gaps)
 
     # Structured cells were parsed separately. Their unit grants no authority
     # to replace any comparison from the free text, even for the same owner.

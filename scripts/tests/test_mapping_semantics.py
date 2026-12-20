@@ -865,6 +865,57 @@ class MappingSemanticsTests(unittest.TestCase):
             self.assertEqual(report["status"], "PASS", report)
             self.assertEqual(report["items"], [])
 
+    def test_series_preserves_independent_amounts_in_both_orders(self):
+        zh_list = "个人罚款为普通档 2元至4元,加重档 5元至9元。"
+        zh = "机构罚款为1万元至五万元。"
+        for subject, owner in (("Institutions", "organization"), ("Individuals", "individual")):
+            plain = zh if owner == "organization" else zh.replace("机构", "个人")
+            for high in (50, 60):
+                for low in (2, 3):
+                    for major in (9, 10):
+                        en = f"{subject} fined CNY 10,000–{high},000. "
+                        bands = f"Individual fine: aggravated CNY 5–{major}, ordinary CNY {low}–4. "
+                        for english in (en + bands, bands + en):
+                            with self.subTest(subject=subject, english=english):
+                                report = self.pair(plain + zh_list, english)
+                                expected = {key for key, changed in (
+                                    (f"fine/{owner}/band/ceiling", high != 50),
+                                    ("fine/individual/general/floor", low != 2),
+                                    ("fine/individual/aggravated/ceiling", major != 9),
+                                ) if changed}
+                                self.assertEqual(len(report["items"]), len(expected), report)
+                                for key in expected:
+                                    self.assertIn(key, str(report["items"]))
+                                self.assertEqual(report["status"], "WARN" if expected else "PASS")
+
+    def test_disjoint_series_by_subject_and_basis(self):
+        zh = ("个人罚款为普通档 2元至4元,加重档 5元至9元。"
+              "机构罚款为普通档 30元至41元,加重档 56元至99元。")
+        en = ("Institution fine: ordinary CNY 30–42, aggravated CNY 56–99. "
+              "Individual fine: ordinary CNY 2–4, aggravated CNY 5–10.")
+        report = self.pair(zh, en)
+        self.assertEqual(len(report["items"]), 2, report)
+        self.assertIn("fine/organization/general/ceiling", str(report["items"]))
+        self.assertIn("fine/individual/aggravated/ceiling", str(report["items"]))
+
+        zh = "个人罚款为15%。机构首次、再次分别罚款营业额的 7%、13%。"
+        en = ("For entities, repeat and first violations incur a fine of 13% and 8% of turnover respectively. "
+              "Individuals fined 20%.")
+        report = self.pair(zh, en)
+        self.assertEqual(len(report["items"]), 2, report)
+        self.assertIn("fine/individual", str(report["items"]))
+        self.assertIn("fine/organization/turnover/first", str(report["items"]))
+
+    def test_unresolved_series_retains_independent_prose_and_names_gap(self):
+        zh = "机构罚款为1万元至五万元。个人罚款为普通档 2元至4元,加重档 5元至9元。"
+        for rest in ("", "Individual fine: ordinary CNY 2–4, ordinary CNY 5–7.",
+                     "Individual fine: ordinary CNY 2–4, aggravated USD 5–7."):
+            with self.subTest(rest=rest):
+                report = self.pair(zh, "Institutions fined CNY 10,000–60,000. " + rest)
+                self.assertIn("fine/organization/band/ceiling", str(report["items"]))
+                self.assertIn("incomplete-series/fine/individual", str(report["items"]))
+                self.assertEqual(sum("review amount" in i for i in report["items"]), 1)
+
     def test_rate_series_coexists_with_outcome(self):
         report = self.pair("结果待核。首次、再次分别罚款营业额的 7%、13%",
                            "Result is negated. For repeat and first violations the fine is "

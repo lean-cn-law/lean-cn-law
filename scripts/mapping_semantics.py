@@ -15,7 +15,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from mapping_quantities import align_quantities
-from mapping_quantity_context import Claim, apply_context, column_claims, fine_column_owner, table_scale
+from mapping_quantity_context import Claim, apply_context, column_claims, fine_column_owner, split_series, table_scale
 import theorem_map_build as mapping
 from legal_numeric_parse import CN_INT_N, CN_N, UNITS, comparison_patterns, parse_cn_number
 
@@ -682,8 +682,8 @@ def _measures(text: str) -> dict[str, str]:
     return signals
 
 
-def _signals(text: str) -> dict[str, str]:
-    signals = _measures(text)
+def _signals(text: str, prose: str) -> dict[str, str]:
+    signals = _measures(prose)
     signals.update(_modal_claim(text))
     if value := _outcome(text):
         signals["outcome"] = value
@@ -702,7 +702,9 @@ def _signals(text: str) -> dict[str, str]:
 
 def _comparable(zh: str, en: str, columns=(None, None)):
     """Give independently named properties precedence over unit-only contrasts."""
-    x, y = _signals(zh), _signals(en)
+    zh_prose, zh_series = split_series(zh)
+    en_prose, en_series = split_series(en)
+    x, y = _signals(zh, zh_prose), _signals(en, en_prose)
     shared = x.keys() & y.keys()
     left_roles = {k.partition("@")[0] for k in x if k.startswith("amount/") and "@" in k}
     right_roles = {k.partition("@")[0] for k in y if k.startswith("amount/") and "@" in k}
@@ -710,7 +712,7 @@ def _comparable(zh: str, en: str, columns=(None, None)):
         shared.discard(field)
         shared.discard(field.replace("amount/", "bound/"))
 
-    paired, owned, pending = align_quantities(_numeric_text(zh), _numeric_text(en), _BOUNDS, _DAY_RANGE)
+    paired, owned, pending = align_quantities(_numeric_text(zh_prose), _numeric_text(en_prose), _BOUNDS, _DAY_RANGE)
     contextual = {key.split('/', 1)[1].partition('@')[0] for key in paired}
     for field in shared:
         if field.split("/", 1)[0] in {"amount", "bound", "range"}:
@@ -721,7 +723,7 @@ def _comparable(zh: str, en: str, columns=(None, None)):
             if unit in owned and (not role or role in {"limit", "advance"} or (unit in contextual and role != "accepted")):
                 continue
         paired[field] = (x[field], y[field])
-    apply_context(zh, en, columns, paired, pending)
+    apply_context(zh_series, en_series, columns, paired, pending)
     return paired, pending
 
 
