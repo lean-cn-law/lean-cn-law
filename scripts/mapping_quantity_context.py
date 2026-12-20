@@ -205,7 +205,7 @@ _LABEL = re.compile(r"(?<![A-Za-z])(?:" + "|".join(
     rf"(?P<{k}>{v})" for k, v in _LABELS.items()) + r")(?:档| tier)?(?![A-Za-z])", re.I)
 
 
-def split_fine_severity(text: str):
+def split_severity(text: str):
     """Preserve graded labels before a generic modifier can match their suffix."""
     grades = []
 
@@ -216,6 +216,13 @@ def split_fine_severity(text: str):
         return match[0]
 
     return _LABEL.sub(take, text), grades
+
+
+def plain_tier(text: str) -> bool:
+    """One explicit tier and only a copula around a previously parsed amount."""
+    rest, count = _LABEL.subn(" ", text)
+    return count == 1 and bool(re.fullmatch(
+        r"\s*(?:(?:为|是|is)\s*)?[:：]?\s*(?:的\s*)?#\s*", rest, re.I))
 
 
 def _tier(text):

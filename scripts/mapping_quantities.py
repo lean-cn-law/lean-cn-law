@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from legal_numeric_parse import CN_N, parse_cn_number
-from mapping_quantity_context import split_fine_severity
+from mapping_quantity_context import plain_tier, split_severity
 
 
 @dataclass(frozen=True)
@@ -135,7 +135,7 @@ _SCOPES = (
     {"first": r"首次|初次|初犯|\b(?:first|initial)\b",
      "repeat": r"再次|重复|再犯|累犯|\b(?:repeat(?:ed)?|subsequent|second)\b"},
     {"aggravated": r"情节严重|加重|\b(?:aggravated|serious|severe)\b",
-     "mitigated": r"情节轻微|情节较轻|减轻|\b(?:mitigated|minor|lesser)\b"},
+     "mitigated": r"情节轻微|轻微档|情节较轻|减轻|\b(?:mitigated|minor|lesser)\b"},
     {"remaining": r"剩余|剩下|\b(?:remaining|left over)\b",
      "elapsed": r"已用|已经过|\belapsed\b"},
     {"spouse": r"配偶|\bspouse\b", "parent": r"父母|\bparents?\b"},
@@ -210,9 +210,11 @@ def _role(unit: str, context: str, default: str = "") -> Role | None:
     limits = _axis(_LIMITS, context)
     if properties and not limits and re.search(r"\bup to\s*#|#\s*(?:元|日|天|年|个月|小时)以下", context, re.I):
         limits = ["ceiling"]
-    # Fine severity also qualifies amounts parsed outside a currency list.
-    # A missing or different grade must not collapse into an unqualified pair.
-    context, grades = split_fine_severity(context) if properties == ["fine"] else (context, [])
+    # A local grade qualifies the amount even when its governing noun is
+    # elided. Keep that evidence separate from identifying the payment.
+    grades = []
+    if unit in {"yuan", "fen", "multiple", "percent"} or properties == ["fine"]:
+        context, grades = split_severity(context)
     axes = [subjects, grades, *(_axis(axis, context) for axis in _SCOPES), limits]
     if unit == "count" and re.search(r"已申请|\b(?:previous|prior) applications?\b|\bafter\s+#\s*applications?\b", context, re.I):
         axes.append(["previous"])
@@ -237,7 +239,7 @@ _BAND = re.compile(
 
 
 _BASES = {
-    "gains": r"所得|收益|\b(?:proceeds|gains?|profits?)\b",
+    "gains": r"(?:违法|非法)?所得|收益|\b(?:(?:illegal|unlawful)\s+)?(?:proceeds|gains?|profits?)\b",
     "income": r"收入|\bincome\b",
     "sales": r"销售额|营业额|\b(?:sales|turnover|revenue)\b",
     "cost": r"费用|成本|\bcosts?\b",
@@ -255,40 +257,55 @@ _SHARED_BANDS = re.compile(
 )
 
 
-def _band(part: str, m: re.Match) -> tuple[Quantity, ...]:
+def _band(part: str, m: re.Match, previous_basis: str | None) -> tuple[tuple[Quantity, ...], str | None]:
+    """Return both endpoints and any fine heading valid for the next tier."""
     first, last = (m["low"], m["high"]) if m["currency"] else (m["first"], m["last"])
     if max(len(first), len(last)) > 32:
-        return ()
+        return (), None
     if m["scale"] and m["scale"] != m["dimension"]:
-        return ()
+        return (), None
     if not m["scale"] and re.search(r"[万亿]$", last):
-        return ()
+        return (), None
     if re.search(r"约$|\b(?:roughly|about|approximately)\s*$", part[:m.start()], re.I):
-        return ()
+        return (), None
     lo, hi = (parse_cn_number(s.replace(",", "")) for s in (first, last))
     if lo is None or hi is None or lo > hi:
-        return ()
+        return (), None
     unit = "multiple" if (m["dimension"] or "").lower() in {"倍", "times"} else "yuan"
     context = part[:m.start()] + "#" + part[m.end():]
+    heading = None
     if unit == "multiple":
         bases = _axis(_BASES, context)
         if len(bases) != 1:
-            return ()
+            return (), None
         # The basis is a required qualifier, not a second payment obligation.
-        context = re.sub(_BASES[bases[0]], "", context, flags=re.I)
+        basis = bases[0]
+        context, count = re.subn(_BASES[basis], "", context, flags=re.I)
         role = _role(unit, context, "quantity")
         if role:
-            role = Role(unit, role.property, (*role.scope, bases[0]))
+            # Only a plain, coordinated tier can share a fine heading. Do not
+            # inherit units, bases, parties, extra actions or modal conditions.
+            rest = re.sub(_ACTIONS["fine"], "", context, count=1, flags=re.I)
+            if count == 1 and plain_tier(rest):
+                if role.property == "quantity" and basis == previous_basis:
+                    role = Role(unit, "fine", role.scope)
+                if role.property == "fine":
+                    heading = basis
+            # Two unresolved owners need not be the same owner.
+            prop = "unassigned" if role.property == "quantity" and role.scope else role.property
+            role = Role(unit, prop, (*role.scope, basis))
     else:
         role = _role(unit, context, "quantity")
     if not role:
-        return ()
-    return tuple(Quantity(Role(unit, role.property, (*role.scope, "band", edge)), value)
-                 for edge, value in (("floor", lo), ("ceiling", hi)))
+        return (), None
+    facts = tuple(Quantity(Role(unit, role.property, (*role.scope, "band", edge)), value)
+                  for edge, value in (("floor", lo), ("ceiling", hi)))
+    return facts, heading
 
 
 def _fragments(text: str):
     start = 0
+    joined = False
     # Protect the conjunction inside an explicit interval, keeping its context.
     ends = iter(_ENDPOINTS.finditer(text))
     current = next(ends, None)
@@ -307,9 +324,10 @@ def _fragments(text: str):
                                   r"|\bfine (?:on|for) (?:[a-z]+ ){0,4}(?:managers|supervisors|officers)\s*$"
                                   r"|\b(?:written|oral) (?:report|statement|notice)\b", left, re.I)):
                 continue
-        yield text[start:sep.start()].strip()
+        yield text[start:sep.start()].strip(), joined
+        joined = sep[0].lower() in {",", "、", "and", "以及"}
         start = sep.end()
-    yield text[start:].strip()
+    yield text[start:].strip(), joined
 
 
 _UNASSIGNED = re.compile(
@@ -492,7 +510,9 @@ def _facts(text: str, bounds, day_range):
     # One explicit subject, immediately resumed by a named range.
     text = re.sub(r"\b(the fine is (?:optional|mandatory)\. the (?:ordinary|aggravated)) range\b",
                   r"\1 fine range", text, flags=re.I)
-    for part in _fragments(text):
+    basis = None
+    for part, joined in _fragments(text):
+        previous, basis = basis if joined else None, None
         if not part or _EXAMPLE.search(part):
             continue
         yield from _explicit_forms(part)
@@ -504,7 +524,8 @@ def _facts(text: str, bounds, day_range):
         bands = list(_BAND.finditer(part))
         if bands:
             if len(bands) == 1:
-                yield from _band(part, bands[0])
+                facts, basis = _band(part, bands[0], previous)
+                yield from facts
             continue
         endpoints = list(_ENDPOINTS.finditer(part)) or list(day_range.finditer(part))
         if endpoints:
@@ -631,6 +652,9 @@ def align_quantities(zh: str, en: str, bounds, day_range):
     for role in left.keys() | right.keys():
         a, b = left.get(role, []), right.get(role, [])
         key = f"{role.unit}@{role.name}"
+        if role.property == "unassigned":
+            unresolved.add(key)
+            continue
         if len(a) == len(b) and len(a) > 1:
             # Even a certain group discrepancy cannot locate the wrong pair.
             unresolved.add(key)

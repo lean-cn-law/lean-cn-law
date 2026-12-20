@@ -386,6 +386,59 @@ class MappingSemanticsTests(unittest.TestCase):
             self.assertIn("not compared: percent@", str(broken))
             self.assertNotIn("review amount", str(broken))
 
+    def test_tier_is_local_even_when_the_governing_noun_is_elided(self):
+        for basis, translation in (("违法所得", "illegal gains"), ("营业额", "turnover"),
+                                   ("成本", "costs")):
+            zh = f"较大档罚款为{basis}的2–6倍，重大档为{basis}的8–13倍。"
+            for reverse in (False, True):
+                for high in (13, 14):
+                    tiers = [("Relatively large", "2–6"), ("Major", f"8–{high}")]
+                    if reverse:
+                        tiers.reverse()
+                    en = ", ".join(f"{grade} {'tier' if i else 'fine'}: {amount} times {translation}"
+                                   for i, (grade, amount) in enumerate(tiers))
+                    report = self.pair(zh, en)
+                    self.assertEqual(len(report["items"]), int(high != 13), report)
+                    if high != 13:
+                        self.assertIn("review amount/multiple: ZH 13, EN 14 (fine/major/", str(report))
+                    for unrelated in ("Especially major", "Ordinary"):
+                        other = self.pair(zh, en.replace("Major", unrelated))
+                        self.assertNotIn("review amount", str(other))
+                        self.assertIn("not compared: multiple@", str(other))
+
+    def test_grade_does_not_depend_on_an_explicit_fine(self):
+        for zh_noun, en_noun in (("", ""), ("赔偿", "compensation")):
+            zh = f"特别重大档{zh_noun}为营业额的3–7倍"
+            for grade in ("Relatively serious", "Major"):
+                en = f"{grade} tier {en_noun}: 3–9 times turnover"
+                report = self.pair(zh, en)
+                self.assertIn("not compared: multiple@", str(report))
+                self.assertNotIn("review amount", str(report))
+
+    def test_multiplier_heading_stops_at_uncertain_scope(self):
+        en = "Ordinary fine: 1–3 times turnover, major fine: 5–10 times turnover."
+        for prefix, rest in (("普通档罚款为营业额的1–3倍。", "重大档为营业额的5–9倍"),
+                             ("普通档罚款为营业额的1–3倍，", "重大档为成本的5–9倍"),
+                             ("个人普通档罚款为营业额的1–3倍，", "重大档为营业额的5–9倍"),
+                             ("普通档罚款为营业额的1–3倍，", "机构重大档为营业额的5–9倍"),
+                             ("普通档罚款为营业额的1–3倍，", "重大档赔偿为营业额的5–9倍"),
+                             ("普通档罚款为营业额的1–3倍，", "另有规定，重大档为营业额的5–9倍")):
+            report = self.pair(prefix + rest, en)
+            self.assertNotIn("review amount", str(report))
+            self.assertIn("not compared: multiple@", str(report))
+
+        # A shared omission is not evidence that the two headings agree.
+        for zh_head, en_head in (("个人普通档罚款", "Entity ordinary fine"),
+                                 ("普通档罚款", "Ordinary compensation"),
+                                 ("普通档应当罚款", "Ordinary fine")):
+            zh = f"{zh_head}为营业额的1–3倍，重大档为营业额的5–9倍。"
+            for high in (9, 10):
+                en = (f"{en_head}: 1–3 times turnover, "
+                      f"major tier: 5–{high} times turnover.")
+                report = self.pair(zh, en)
+                self.assertNotIn("review amount", str(report))
+                self.assertIn("not compared: multiple@", str(report))
+
     def test_currency_does_not_cross_a_broken_series(self):
         zh = "罚款为普通档 2元至4元,加重档 5元至9元"
         en = "Fine: CNY 5–9 for aggravated, 2–4 for ordinary"
