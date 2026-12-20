@@ -257,7 +257,19 @@ _SHARED_BANDS = re.compile(
 )
 
 
-def _band(part: str, m: re.Match, previous_basis: str | None) -> tuple[tuple[Quantity, ...], str | None]:
+def _subject_heading(part: str) -> str | None:
+    """Recognize a detached heading such as 对个人 or For entities."""
+    subjects = _axis(_SUBJECTS, part)
+    if not subjects:
+        return None
+    label = re.sub(r"^(?:对于|针对|对|(?:for|on)\s+(?:the\s+)?)\s*", "", part, flags=re.I)
+    if len(subjects) == 1 and re.fullmatch(_SUBJECTS[subjects[0]], label, re.I):
+        return subjects[0]
+    return "unassigned"
+
+
+def _band(part: str, m: re.Match, previous_basis: str | None,
+          subject: str | None) -> tuple[tuple[Quantity, ...], str | None]:
     """Return both endpoints and any fine heading valid for the next tier."""
     first, last = (m["low"], m["high"]) if m["currency"] else (m["first"], m["last"])
     if max(len(first), len(last)) > 32:
@@ -293,7 +305,13 @@ def _band(part: str, m: re.Match, previous_basis: str | None) -> tuple[tuple[Qua
                     heading = basis
             # Two unresolved owners need not be the same owner.
             prop = "unassigned" if role.property == "quantity" and role.scope else role.property
-            role = Role(unit, prop, (*role.scope, basis))
+            scope = role.scope
+            if subject and not _axis(_SUBJECTS, context):
+                if subject == "unassigned":
+                    prop = "unassigned"
+                else:
+                    scope = (subject, *scope)
+            role = Role(unit, prop, (*scope, basis))
     else:
         role = _role(unit, context, "quantity")
     if not role:
@@ -305,7 +323,7 @@ def _band(part: str, m: re.Match, previous_basis: str | None) -> tuple[tuple[Qua
 
 def _fragments(text: str):
     start = 0
-    joined = False
+    separator = ""
     # Protect the conjunction inside an explicit interval, keeping its context.
     ends = iter(_ENDPOINTS.finditer(text))
     current = next(ends, None)
@@ -324,10 +342,10 @@ def _fragments(text: str):
                                   r"|\bfine (?:on|for) (?:[a-z]+ ){0,4}(?:managers|supervisors|officers)\s*$"
                                   r"|\b(?:written|oral) (?:report|statement|notice)\b", left, re.I)):
                 continue
-        yield text[start:sep.start()].strip(), joined
-        joined = sep[0].lower() in {",", "、", "and", "以及"}
+        yield text[start:sep.start()].strip(), separator
+        separator = sep[0].lower()
         start = sep.end()
-    yield text[start:].strip(), joined
+    yield text[start:].strip(), separator
 
 
 _UNASSIGNED = re.compile(
@@ -510,9 +528,13 @@ def _facts(text: str, bounds, day_range):
     # One explicit subject, immediately resumed by a named range.
     text = re.sub(r"\b(the fine is (?:optional|mandatory)\. the (?:ordinary|aggravated)) range\b",
                   r"\1 fine range", text, flags=re.I)
-    basis = None
-    for part, joined in _fragments(text):
+    basis = subject = None
+    for part, separator in _fragments(text):
+        joined = separator in {",", "、", "and", "以及"}
+        # An alternative may join subjects, but must not extend a fine list.
+        group = subject and not basis and (joined or separator in {"与", "或", "or"})
         previous, basis = basis if joined else None, None
+        prefix, subject = subject if joined else None, None
         if not part or _EXAMPLE.search(part):
             continue
         yield from _explicit_forms(part)
@@ -524,9 +546,18 @@ def _facts(text: str, bounds, day_range):
         bands = list(_BAND.finditer(part))
         if bands:
             if len(bands) == 1:
-                facts, basis = _band(part, bands[0], previous)
+                facts, basis = _band(part, bands[0], previous, prefix)
+                # Only consecutive, plain tiers of a fine share the heading.
+                if basis:
+                    subject = prefix
+                elif prefix and facts and facts[0].role.unit == "multiple":
+                    subject = "unassigned"
                 yield from facts
             continue
+        if not _MEASURE.search(part):
+            subject = _subject_heading(part)
+            if subject and group:
+                subject = "unassigned"
         endpoints = list(_ENDPOINTS.finditer(part)) or list(day_range.finditer(part))
         if endpoints:
             if len(endpoints) != 1 or re.search(r"工作日|\b(?:working|business) days?\b", text, re.I):

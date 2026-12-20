@@ -415,6 +415,48 @@ class MappingSemanticsTests(unittest.TestCase):
                 self.assertIn("not compared: multiple@", str(report))
                 self.assertNotIn("review amount", str(report))
 
+    def test_multiplier_tiers_respect_a_separate_subject_heading(self):
+        zh = "较大档罚款为违法所得的1–3倍,重大档为违法所得的5–9倍。"
+        for high in (9, 10):
+            for noun in ("tier fine", "tier"):
+                tiers = f"Relatively large fine: 1–3 times illegal gains, major {noun}: 5–{high} times illegal gains."
+                for person, owner in (("对个人，", "For individuals, "), ("对机构，", "For entities, ")):
+                    with self.subTest(high=high, noun=noun, owner=owner):
+                        same = self.pair(person + zh, owner + tiers)
+                        self.assertEqual(len(same["items"]), int(high != 9), same)
+                        if high != 9:
+                            self.assertIn("ZH 9, EN 10", str(same))
+                        for other in ("", "For entities, " if "individuals" in owner else "For individuals, "):
+                            mixed = self.pair(person + zh, other + tiers)
+                            self.assertNotIn("review amount", str(mixed))
+                            self.assertIn("not compared: multiple@", str(mixed))
+            colon = self.pair("对个人：" + zh, "For entities: " + tiers)
+            self.assertNotIn("review amount", str(colon))
+            self.assertIn("not compared: multiple@", str(colon))
+            plain = self.pair(zh, tiers)
+            self.assertEqual(len(plain["items"]), int(high != 9), plain)
+
+    def test_detached_multiplier_heading_does_not_narrow_a_group_or_cross_a_sentence(self):
+        first = "较大档罚款为违法所得的1–3倍"
+        en = "Entity relatively large fine: 1–4 times illegal gains."
+        for join in ("、", "或", "与", "以及"):
+            mixed = self.pair(f"对个人{join}机构，{first}。", en)
+            self.assertNotIn("review amount", str(mixed))
+            self.assertIn("not compared: multiple@", str(mixed))
+        for join in ("and", "or"):
+            mixed = self.pair("机构" + first, f"For individuals {join} entities, " + en.split(" ", 1)[1])
+            self.assertNotIn("review amount", str(mixed))
+            self.assertIn("not compared: multiple@", str(mixed))
+        zh = f"对个人，{first}。重大档罚款为违法所得的5–9倍。"
+        other = "For entities, relatively large fine: 1–3 times illegal gains. Major fine: 5–10 times illegal gains."
+        self.assertIn("ZH 9, EN 10 (fine/major/gains/band/ceiling)", str(self.pair(zh, other)))
+        uncertain = self.pair(
+            "对个人，较大档应当罚款为违法所得的1–3倍,重大档罚款为违法所得的5–9倍。",
+            "For entities, the relatively large fine is 1–3 times illegal gains, major tier fine: 5–10 times illegal gains.",
+        )
+        self.assertNotIn("review amount", str(uncertain))
+        self.assertIn("not compared: multiple@", str(uncertain))
+
     def test_multiplier_heading_stops_at_uncertain_scope(self):
         en = "Ordinary fine: 1–3 times turnover, major fine: 5–10 times turnover."
         for prefix, rest in (("普通档罚款为营业额的1–3倍。", "重大档为营业额的5–9倍"),
