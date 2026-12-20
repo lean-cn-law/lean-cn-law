@@ -325,6 +325,67 @@ class MappingSemanticsTests(unittest.TestCase):
                     en.replace("turnover", "annual income"), en.replace("and 7%", "")):
             self.assertNotIn("review amount", str(self.pair(zh, bad.replace("13%", "18%"))))
 
+    def test_incomplete_units_survive_uncertain_fine_ownership(self):
+        for zh_verb, en_verb in (("应当", "must"), ("必须", "shall"), ("可", "may")):
+            zh = f"结果待核。对个人{zh_verb}处以罚款：普通档 1–3，加重档 5–9。"
+            for first, last in ((3, 9), (4, 10)):
+                en = (f"Result is undetermined. Individuals {en_verb} pay a fine: "
+                      f"ordinary 1–{first}, aggravated 5–{last}.")
+                report = self.pair(zh, en)
+                self.assertEqual(report["status"], "PASS", report)
+                self.assertEqual(len(report["items"]), 1, report)
+                self.assertIn("unit-unspecified@incomplete-series/fine", str(report))
+                self.assertNotIn("yuan@", str(report))
+                self.assertIn("demo.md:3", str(report))
+
+    def test_respective_percentage_intervals_bind_both_endpoints_by_tier(self):
+        for first in ("1–3%", "1%至3%"):
+            zh = f"首次、再次分别罚款营业额的 {first}、5–9%。"
+            for repeat in ("5–9%", "5 percent to 9 percent", "5 to 9 percent"):
+                en = f"For repeat and first violations the fine is {repeat} and 1–3% of turnover respectively."
+                self.assertFalse(self.pair(zh, en)["items"])
+                for changed, expected in ((en.replace("5", "6"), "repeat/floor"),
+                                          (en.replace("3%", "4%"), "first/ceiling")):
+                    report = self.pair(zh, changed)
+                    self.assertEqual(report["status"], "WARN", report)
+                    self.assertEqual(len(report["items"]), 1, report)
+                    self.assertIn("fine/turnover/" + expected, str(report))
+            for bad in ("9% and 3%", "10–9% and 1–3%", "6–9% and 1–4"):
+                en = f"For repeat and first violations the fine is {bad} of turnover respectively."
+                report = self.pair(zh, en)
+                self.assertIn("not compared: percent@", str(report))
+                self.assertNotIn("review amount", str(report))
+
+    def test_fine_multipliers_require_same_severity_and_basis(self):
+        labels = (("较大", "Relatively large", "elevated"), ("重大", "Major", "major"),
+                  ("特别重大", "Especially major", "critical"))
+        for zh_label, _, role in labels:
+            zh = f"{zh_label}档罚款为违法所得的1–3倍,加重档罚款为违法所得的5–9倍。"
+            for _, en_label, en_role in labels:
+                for basis in ("illegal gains", "income"):
+                    en = (f"Aggravated fine: 5–9 times illegal gains, "
+                          f"{en_label} fine: 1–4 times {basis}.")
+                    report = self.pair(zh, en)
+                    if role == en_role and basis == "illegal gains":
+                        self.assertIn(f"fine/{role}/gains/band/ceiling", str(report))
+                        self.assertEqual(report["status"], "WARN", report)
+                    else:
+                        self.assertNotIn("review amount", str(report))
+                        self.assertIn("not compared: multiple@", str(report))
+
+    def test_grouped_rates_and_decimal_endpoints_are_not_truncated(self):
+        for zh, en in (("1000%、1300%", "1,000% and 1,300%"),
+                       ("900–1000.5%、1200–1300%", "900–1,000.5% and 1,200–1,300%")):
+            left = f"首次、再次分别罚款营业额的 {zh}。"
+            right = f"For first and repeat violations the fine is {en} of turnover respectively."
+            self.assertFalse(self.pair(left, right)["items"])
+            changed = self.pair(left, right.replace("1,300", "1,310"))
+            self.assertEqual(len(changed["items"]), 1, changed)
+            self.assertIn("ZH 1300, EN 1310", str(changed))
+            broken = self.pair(left, right.replace("1,300", "1,30"))
+            self.assertIn("not compared: percent@", str(broken))
+            self.assertNotIn("review amount", str(broken))
+
     def test_currency_does_not_cross_a_broken_series(self):
         zh = "罚款为普通档 2元至4元,加重档 5元至9元"
         en = "Fine: CNY 5–9 for aggravated, 2–4 for ordinary"

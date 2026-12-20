@@ -12,7 +12,7 @@ import unicodedata
 from dataclasses import dataclass
 from fractions import Fraction
 
-from legal_numeric_parse import CN_INT_N, parse_cn_number
+from legal_numeric_parse import CN_INT_N, CN_N, parse_cn_number
 
 
 @dataclass(frozen=True)
@@ -103,7 +103,8 @@ _OWNERS = {
     "organization": r"单位|机构|企业|entity|organization|institution|company",
     "individual": r"个人|individual",
 }
-_INT = rf"(?:\d{{1,3}}(?:,\d{{3}})+|{CN_INT_N})"
+_GROUPED = r"\d{1,3}(?:,\d{3})+"
+_INT = rf"(?:{_GROUPED}|{CN_INT_N})"
 _INTERVAL = re.compile(rf"({_INT})\s*(?:至|到|[-–—]|\bto\b)\s*({_INT})", re.I)
 _MODE = {"optional": r"可(?:以)?(?:并)?处|optional", "mandatory": r"(?:应当)?(?:并)?处|mandatory"}
 
@@ -204,6 +205,19 @@ _LABEL = re.compile(r"(?<![A-Za-z])(?:" + "|".join(
     rf"(?P<{k}>{v})" for k, v in _LABELS.items()) + r")(?:档| tier)?(?![A-Za-z])", re.I)
 
 
+def split_fine_severity(text: str):
+    """Preserve graded labels before a generic modifier can match their suffix."""
+    grades = []
+
+    def take(match):
+        if match.lastgroup in {"critical", "major", "elevated"}:
+            grades.append(match.lastgroup)
+            return " "
+        return match[0]
+
+    return _LABEL.sub(take, text), grades
+
+
 def _tier(text):
     labels = [m.lastgroup for m in _LABEL.finditer(text)]
     return labels[0] if len(labels) == 1 else ""
@@ -211,7 +225,14 @@ def _tier(text):
 
 # Bind labels in each language first. An order in one document is not a
 # correspondence across documents. Require one common basis and sanction.
-_RATE = re.compile(rf"(?<![.\d+-])({_INT})\s*(?:%|percent\b)", re.I)
+_RATE_UNIT = r"(?:%|percent\b)"
+# Consume the whole interval before considering a single rate. The first
+# endpoint may repeat the unit. Never pair a ceiling as a standalone rate.
+_RATE_NUMBER = rf"(?:{_GROUPED}(?:\.\d+)?|{CN_N})"
+_RATE = re.compile(
+    rf"(?<![.\d+−–—-])(?<!\d,)(?:({_RATE_NUMBER})\s*(?:{_RATE_UNIT}\s*)?(?:至|到|[-–—]|\bto\b)\s*)?"
+    rf"({_RATE_NUMBER})\s*{_RATE_UNIT}", re.I,
+)
 _BASES = {
     "annual-income": r"年收入|annual income|(?:preceding|previous|last) year['’]s income",
     "turnover": r"营业额|turnover",
@@ -237,17 +258,16 @@ def _fine_owner(text):
     return "/".join(["fine", *subjects])
 
 
-def _rates(part, owner):
+def _rates(part, owner, matches):
     tiers = [m.lastgroup for m in _LABEL.finditer(part)]
-    matches = list(_RATE.finditer(part))
     if (len(tiers) != len(matches) or len(tiers) != len(set(tiers))
-            or len(matches) != len(re.findall(r"%|\bpercent\b", part, re.I))
+            or re.search(rf"{_RATE_UNIT}|\d", _RATE.sub(" ", part), re.I)
             or len(re.findall(r"分别|\brespectively\b", part, re.I)) != 1):
         return ()
     bases = [key for key, pattern in _BASES.items() for _ in re.finditer(pattern, part, re.I)]
     if len(bases) != 1 or len(tiers) < 2:
         return ()
-    values = [_values(m.groups()) for m in matches]
+    values = [_values(m.groups() if m[1] else (m[2],)) for m in matches]
     if not all(values):
         return ()
     return tuple(Claim(owner + "/" + bases[0], k, "", v) for k, v in zip(tiers, values))
@@ -297,22 +317,27 @@ def split_series(text: str):
         if not fines or (len(_LABEL.findall(part)) < 2 and not re.search(r"分别|respectively", part, re.I)):
             continue
         owner = _fine_owner(part) if len(fines) == 1 else ""
-        for unit, pattern, parse in (("percent", _RATE, _rates), ("yuan", _BAND_ITEM, _bands)):
+        for unit, pattern in (("percent", _RATE), ("yuan", _BAND_ITEM)):
             if unit == "yuan":
                 part = re.sub(r"(?<=\d)\s+(?=[万亿]\s*元)", "", part)
             matches = list(pattern.finditer(part))
-            count = (len(re.findall(r"%|\bpercent\b", part, re.I)) if unit == "percent"
-                     else len(matches))
-            if count < 2:
-                continue
-            claims = parse(part, owner) if owner else ()
-            if unit == "yuan":
+            if unit == "percent":
+                if len(re.findall(_RATE_UNIT, part, re.I)) < 2:
+                    continue
+                claims = _rates(part, owner, matches) if owner else ()
+            else:
+                if len(matches) < 2:
+                    continue
+                # Shape and unit evidence are independent of whether the
+                # parties and modality permit a comparison.
+                bands = _bands(part, owner or "fine")
+                claims = bands if owner else ()
                 # A range alone carries no unit. Only a complete, labelled
                 # list can inherit its first item's explicit currency.
                 explicit = [m for m in matches if m[1] or m[3]]
                 if not explicit:
-                    if claims:
-                        series["unit-unspecified", owner] = ()
+                    if bands:
+                        series["unit-unspecified", owner or "fine"] = ()
                     continue
                 if len(claims) != len(matches) or matches[0] is not explicit[0]:
                     claims = ()

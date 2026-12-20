@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from legal_numeric_parse import CN_N, parse_cn_number
+from mapping_quantity_context import split_fine_severity
 
 
 @dataclass(frozen=True)
@@ -209,7 +210,10 @@ def _role(unit: str, context: str, default: str = "") -> Role | None:
     limits = _axis(_LIMITS, context)
     if properties and not limits and re.search(r"\bup to\s*#|#\s*(?:元|日|天|年|个月|小时)以下", context, re.I):
         limits = ["ceiling"]
-    axes = [subjects, *(_axis(axis, context) for axis in _SCOPES), limits]
+    # Fine severity also qualifies amounts parsed outside a currency list.
+    # A missing or different grade must not collapse into an unqualified pair.
+    context, grades = split_fine_severity(context) if properties == ["fine"] else (context, [])
+    axes = [subjects, grades, *(_axis(axis, context) for axis in _SCOPES), limits]
     if unit == "count" and re.search(r"已申请|\b(?:previous|prior) applications?\b|\bafter\s+#\s*applications?\b", context, re.I):
         axes.append(["previous"])
     if len(properties) > 1 or any(len(axis) > 1 for axis in axes):
@@ -233,7 +237,8 @@ _BAND = re.compile(
 
 
 _BASES = {
-    "gains": r"所得|收益|\b(?:proceeds|gains?|profits?|income)\b",
+    "gains": r"所得|收益|\b(?:proceeds|gains?|profits?)\b",
+    "income": r"收入|\bincome\b",
     "sales": r"销售额|营业额|\b(?:sales|turnover|revenue)\b",
     "cost": r"费用|成本|\bcosts?\b",
     "value": r"货值|市值|价款|价值|\b(?:value|price)\b",
