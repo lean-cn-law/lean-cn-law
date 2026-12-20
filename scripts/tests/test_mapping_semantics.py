@@ -834,6 +834,22 @@ class MappingSemanticsTests(unittest.TestCase):
                 self.assertEqual(report["status"], "SKIP")
                 self.assertIn("without a unique match", report["items"][0])
 
+    def test_coincident_labels_keep_each_forced_interval(self):
+        for reverse in (False, True):
+            for low in (1, 2):
+                zh = ["普通档应当处1–3", "普通档5–7"]
+                en = [f"ordinary {low}–3", "ordinary optional 5–7"]
+                if reverse:
+                    zh.reverse()
+                    en.reverse()
+                self.write(ZH, "| 条款 | 个人罚款(元) |\n|---|---|\n| 第七条 | " + "、".join(zh) + " |")
+                self.write(EN, "| Article | Individual fine (CNY) |\n|---|---|\n| Art. 7 | "
+                           + "; ".join(en) + " |")
+                report = scan_mapping_semantics(self.root, [ZH])
+                self.assertEqual(report["status"], "PASS" if low == 1 else "WARN", report)
+                if low == 2:
+                    self.assertIn("ZH 1, EN 2", str(report["items"]))
+
     def test_unrelated_missing_or_non_table_shards(self):
         self.assertEqual(scan_mapping_semantics(self.root, ["docs/topics/demo.md", "docs/mapping/README.md",
                                                             "docs/mapping/../demo.md"])["items"], [])

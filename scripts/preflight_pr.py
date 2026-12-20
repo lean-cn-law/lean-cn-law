@@ -130,12 +130,26 @@ def collect_git_changes(root: Path, base_sha: str) -> dict[str, list[str]]:
         ).splitlines()
         if p.strip()
     ]
+    # Keep the older gates' endpoint diff. Mapping evidence follows the
+    # PR snapshot, including both sides of renames and removed translations.
+    def mapping_paths(*args: str) -> set[str]:
+        raw = subprocess.check_output(
+            ["git", *args, "-z", "--", "docs/mapping", "docs/en/mapping"], cwd=root,
+        )
+        return set(raw.decode("utf-8").split("\0")) - {""}
+
+    diff = ("diff", "--no-renames", "--name-only")
+    mapping = mapping_paths(*diff, f"{base_sha}...HEAD")
+    mapping.update(mapping_paths(*diff, "--cached"))
+    mapping.update(mapping_paths(*diff))
+    mapping.update(mapping_paths("ls-files", "--others", "--exclude-standard"))
     all_changed = sorted(set(committed) | set(unstaged) | set(staged) | set(untracked))
     uncommitted = sorted(set(unstaged) | set(staged) | set(untracked))
     return {
         "committed": sorted(set(committed)),
         "uncommitted": uncommitted,
         "all": all_changed,
+        "mapping": sorted(mapping),
     }
 
 
@@ -429,7 +443,7 @@ def run_preflight(
     results: list[CheckResult] = []
     results.append(check_hygiene(root, changes, allow_hotspots=allow_hotspots))
     results.append(scan_static_pitfalls(root, all_paths))
-    results.append(CheckResult(**scan_mapping_semantics(root, all_paths)))
+    results.append(CheckResult(**scan_mapping_semantics(root, changes["mapping"])))
     if semantic_evidence is not None:
         results.append(check_semantic_evidence(root, base_sha, semantic_evidence))
 

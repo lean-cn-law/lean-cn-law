@@ -80,7 +80,12 @@ def _compare(unit, left, right, paired, pending):
             keys.append(a.mode)
         for edge, x, y in zip(("",) if len(a.values) == 1 else ("floor", "ceiling"), a.values, b.values):
             name = "/".join(keys + ([edge] if edge else []))
-            paired[f"amount/{unit}@{name}"] = (str(x), str(y))
+            # Shared qualifiers describe a pair but need not identify it.
+            # Only disambiguate after matching, never align by position.
+            key = f"amount/{unit}@{name}"
+            if key in paired:
+                key += f" [ZH {i + 1}, EN {j + 1}]"
+            paired[key] = (str(x), str(y))
 
 
 # Take declarations from the adjacent paragraph or from a column header.

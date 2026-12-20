@@ -242,7 +242,7 @@ class PreflightOrchestrationTests(unittest.TestCase):
                 target.parent.mkdir(parents=True)
                 target.write_text(f"| Article | Rule |\n|---|---|\n| Art. 2 | {text} |\n",
                                   encoding="utf-8", newline="\n")
-            changes = {"all": paths, "committed": paths, "uncommitted": []}
+            changes = {"all": paths, "mapping": paths, "committed": paths, "uncommitted": []}
             with (
                 patch.object(preflight_pr, "resolve_base_sha", return_value="a" * 40),
                 patch.object(preflight_pr, "collect_git_changes", return_value=changes),
@@ -274,6 +274,7 @@ class PreflightOrchestrationTests(unittest.TestCase):
                     preflight_pr,
                     "collect_git_changes",
                     return_value={
+                        "mapping": [],
                         "committed": ["CnLaw/Semantics/Social/Demo/Rule.lean"],
                         "uncommitted": [],
                         "all": ["CnLaw/Semantics/Social/Demo/Rule.lean"],

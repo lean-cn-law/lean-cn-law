@@ -1,4 +1,5 @@
 """Offline contracts. No external model or network required."""
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -116,7 +117,8 @@ class CrossCheckTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 cross.cross_review(a, other)
 
-    def test_explicit_adapter_then_offline_peer_and_preflight(self):
+    @contextmanager
+    def topic_repo(self):
         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         with tempfile.TemporaryDirectory() as work, patch.dict(os.environ, env, clear=True):
             folder = Path(work).resolve()
@@ -134,6 +136,43 @@ class CrossCheckTests(unittest.TestCase):
                 target = root / path
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(text.encode())
+            yield folder, root, git
+
+    def test_mapping_scope_on_diverged_branches(self):
+        with self.topic_repo() as (folder, root, git):
+            git("add", "--", ZH, EN)
+            git("commit", "-qm", "common mapping")
+            initial = git("rev-parse", "HEAD")
+            (root / EN).write_bytes(b"upstream only")
+            git("commit", "-qam", "main")
+            base = git("rev-parse", "HEAD")
+            git("checkout", "-q", "--detach", initial)
+            git("commit", "--allow-empty", "-qm", "topic")
+
+            def check(shards, committed):
+                with patch.object(preflight_pr, "_run_subprocess", return_value=(0, "")):
+                    _, results = preflight_pr.run_preflight(root, base, fast=True)
+                advisory = next(r for r in results if r.name == "mapping_semantics")
+                self.assertIn(f" {shards} shard(s),", advisory.detail)
+                docs = cross.snapshot(root, base)["documents"]
+                self.assertEqual([len(docs[v]) for v in ("zh", "en")], [committed] * 2)
+
+            check(0, 0)
+            (root / EN).write_bytes(b"upstream only")
+            check(1, 0)
+            git("add", "--", EN)
+            check(1, 0)
+            git("commit", "-qm", "same edit independently")
+            check(1, 1)
+            (root / "docs/mapping/本地.md").write_bytes(b"local only")
+            check(2, 1)
+            git("mv", EN, "docs/en/mapping/other.md")
+            check(3, 1)
+            (root / "docs/en/mapping/other.md").unlink()
+            check(3, 1)
+
+    def test_explicit_adapter_then_offline_peer_and_preflight(self):
+        with self.topic_repo() as (folder, root, git):
             git("add", "--", EN)
             git("commit", "-qm", "base translation")
             base = git("rev-parse", "HEAD")
