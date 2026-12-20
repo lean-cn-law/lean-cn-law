@@ -15,7 +15,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from mapping_quantities import align_quantities
-from mapping_quantity_context import Claim, apply_context, column_claims, table_scale
+from mapping_quantity_context import Claim, apply_context, column_claims, fine_column_owner, table_scale
 import theorem_map_build as mapping
 from legal_numeric_parse import CN_INT_N, CN_N, UNITS, comparison_patterns, parse_cn_number
 
@@ -86,7 +86,12 @@ def _rows(text: str) -> list[_Row]:
                 continue
             proofs, clauses, body = set(), [], []
             symbols = []
+            columns = column_claims(headers, cells, scale)
             for header, cell in zip(headers, cells):
+                # Do not let a separately parsed interval become part of a
+                # neighbouring sentence or obscure its final status word.
+                if columns is not None and fine_column_owner(header):
+                    continue
                 if _SYMBOL_COLUMN.search(header):
                     # Only a whole, identifier-only cell can supply a fallback key.
                     names = mapping.BT.findall(cell)
@@ -108,7 +113,6 @@ def _rows(text: str) -> list[_Row]:
                     body.append(value)
             clause = clauses[0] if len(clauses) == 1 else ""
             identity = symbols[0] if len(symbols) == 1 else ()
-            columns = column_claims(headers, cells, scale)
             rows.append(_Row(i + 1, clause, tuple(sorted(proofs)), " ".join(body),
                              identity, bool(clauses), columns))
     return rows

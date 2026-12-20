@@ -86,8 +86,8 @@ def view_of(path):
     return None
 
 
-def snapshot(root, base):
-    """Use committed blobs. An unchanged translation can be a necessary control."""
+def committed_scope(root, base):
+    """Freeze the common ancestor, topic head and changed paths for both scanners."""
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=root)
 
@@ -95,6 +95,15 @@ def snapshot(root, base):
     head = git("rev-parse", "HEAD").decode().strip()
     start = git("merge-base", rev, head).decode().strip()
     changed = git("diff", "--no-renames", "--name-only", "-z", start, head).decode().split("\0")
+    return start, head, {path for path in changed if path}
+
+
+def snapshot(root, base):
+    """Use committed blobs. An unchanged translation can be a necessary control."""
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=root)
+
+    start, head, changed = committed_scope(root, base)
     paths = {p for p in changed if view_of(p)}
     for path in list(paths):
         if view_of(path) == "zh":

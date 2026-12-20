@@ -843,7 +843,8 @@ def _is_pattern_lhs(masked: str, offset: int) -> bool:
     line_start, _ = _line_bounds(masked, offset)
     prefix = masked[line_start:offset]
     # In a one-line match, the next arm's arrow says nothing about this arm.
-    return bool(re.search(r"(?<![|])\|(?![|])", prefix.rsplit("=>", 1)[-1]))
+    # A pipeline (|> or <|) or disjunction (||) does not open a new arm.
+    return bool(re.search(r"(?<![|<])\|(?![|>])", prefix.rsplit("=>", 1)[-1]))
 
 
 def _match_balanced_forward(masked: str, start: int, limit: int) -> int | None:

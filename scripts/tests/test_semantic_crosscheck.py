@@ -138,6 +138,26 @@ class CrossCheckTests(unittest.TestCase):
                 target.write_bytes(text.encode())
             yield folder, root, git
 
+    def test_mapping_paths_and_invalid_replay_in_real_repository(self):
+        with self.topic_repo() as (folder, root, git):
+            git("add", "--", ZH, EN, MODEL)
+            git("commit", "-qm", "base")
+            base = git("rev-parse", "HEAD")
+            renamed = "docs/en/mapping/新 名.md"
+            git("mv", EN, renamed)
+            git("commit", "-qm", "translated")
+            self.assertEqual(preflight_pr.collect_git_changes(root, base)["mapping"], [EN, renamed])
+            for error in (TypeError("bad type"), IndexError("bad index"), KeyError("missing")):
+                with patch.object(cross, "replay", side_effect=error):
+                    result = preflight_pr.check_semantic_evidence(root, base, folder / "evidence.json")
+                    self.assertEqual(result.status, "FAIL")
+                    self.assertIn(str(error), result.detail)
+            (root / ZH).unlink()
+            local = "docs/mapping/新.md"
+            (root / local).write_bytes(b"local")
+            self.assertEqual(preflight_pr.collect_git_changes(root, base)["mapping"],
+                             sorted([EN, renamed, ZH, local]))
+
     def test_mapping_scope_on_diverged_branches(self):
         with self.topic_repo() as (folder, root, git):
             git("add", "--", ZH, EN)

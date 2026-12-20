@@ -240,8 +240,9 @@ class PreflightOrchestrationTests(unittest.TestCase):
             for rel, text in zip(paths, ["结果待核", "Result is negated."]):
                 target = root / rel
                 target.parent.mkdir(parents=True)
-                target.write_text(f"| Article | Rule |\n|---|---|\n| Art. 2 | {text} |\n",
-                                  encoding="utf-8", newline="\n")
+                header = "个人罚款(元)" if rel == paths[0] else "Individual fine (CNY)"
+                target.write_text(f"| Article | Rule | {header} |\n|---|---|---|\n"
+                                  f"| Art. 2 | {text} | 1–3 |\n", encoding="utf-8", newline="\n")
             changes = {"all": paths, "mapping": paths, "committed": paths, "uncommitted": []}
             with (
                 patch.object(preflight_pr, "resolve_base_sha", return_value="a" * 40),

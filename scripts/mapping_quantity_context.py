@@ -160,6 +160,12 @@ def _cell(owner, text, scale):
     return claims
 
 
+def fine_column_owner(header):
+    title = _HEADER_SCALE.sub("", unicodedata.normalize("NFKC", header)).strip()
+    return next((k for k, p in _OWNERS.items()
+                 if re.fullmatch(rf"(?:{p})\s*(?:罚款|fine(?:s| range)?)", title, re.I)), "")
+
+
 def column_claims(headers, cells, scale):
     """None means no relevant columns. An empty tuple means unsafe to compare."""
     claims = []
@@ -167,9 +173,7 @@ def column_claims(headers, cells, scale):
     for header, cell in zip(headers, cells):
         h = unicodedata.normalize("NFKC", header).strip()
         unit = _HEADER_SCALE.search(h)
-        title = _HEADER_SCALE.sub("", h).strip()
-        owner = next((k for k, p in _OWNERS.items()
-                      if re.fullmatch(rf"(?:{p})\s*(?:罚款|fine(?:s| range)?)", title, re.I)), "")
+        owner = fine_column_owner(header)
         if not owner:
             continue
         if owner in seen or scale == 0 or len(_HEADER_SCALE.findall(h)) > 1:
@@ -303,14 +307,21 @@ def _series(text, unit):
 
 def apply_context(zh, en, columns, paired, pending):
     for unit in ("percent", "yuan"):
-        if unit == "yuan" and any(side is not None for side in columns):
-            left, right = columns
-        else:
-            left, right = _series(zh, unit), _series(en, unit)
+        left, right = _series(zh, unit), _series(en, unit)
         if left is None and right is None:
             continue
         # A partial series can yield a seemingly unique but cross-tier pair.
         for key in list(paired):
-            if key.split("/", 1)[1].partition("@")[0] == unit:
+            kind, _, field = key.partition("/")
+            measure, _, role = field.partition("@")
+            if kind not in {"amount", "bound", "range"} or measure != unit:
+                continue
+            if not role or role.split("/", 1)[0] == "fine":
                 del paired[key]
         _compare(unit, left or (), right or (), paired, pending)
+
+    # Structured cells were parsed separately. Their unit grants no authority
+    # to replace any comparison from the free text, even for the same owner.
+    left, right = columns
+    if left is not None or right is not None:
+        _compare("yuan", left or (), right or (), paired, pending)

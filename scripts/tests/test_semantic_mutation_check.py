@@ -1390,6 +1390,19 @@ end DemoThreeValued
         _, core = smc.generate_mutants_for_source(src, "Demo.lean")
         self.assertFalse(any(m.operator in smc.EXTENDED_OPERATOR_ORDER for m in core))
 
+    def test_pipeline_bars_are_not_pattern_delimiters(self):
+        src = (
+            "def f (x : Option FactStatus) := (x.map (fun v => v)) |>.getD .undetermined\n"
+            "def g (x : Option FactStatus) := x.getD <| .undetermined\n"
+            "def h (x : FactStatus) := match x with | .undetermined => "
+            "(some x) |>.getD .undetermined | _ => x\n"
+        )
+        _, mutants = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+        offsets = [m.start_offset for m in mutants if m.sub_operator == "fact_undetermined_to_negated"]
+        self.assertCountEqual(offsets, [src.index(".undetermined"),
+                                        src.index(".undetermined", src.index("def g")),
+                                        src.rindex(".undetermined")])
+
     def test_multiline_operators_and_list_swaps(self):
         for op, swap, args in [("all", "any", "[a, b]"), ("any", "all", "[a, b]"),
                                ("and", "or", "a b"), ("or", "and", "a b")]:

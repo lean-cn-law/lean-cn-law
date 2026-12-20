@@ -139,7 +139,10 @@ def collect_git_changes(root: Path, base_sha: str) -> dict[str, list[str]]:
         return set(raw.decode("utf-8").split("\0")) - {""}
 
     diff = ("diff", "--no-renames", "--name-only")
-    mapping = mapping_paths(*diff, f"{base_sha}...HEAD")
+    from semantic_crosscheck import committed_scope
+
+    _, _, topic = committed_scope(root, base_sha)
+    mapping = {path for path in topic if path.startswith(("docs/mapping/", "docs/en/mapping/"))}
     mapping.update(mapping_paths(*diff, "--cached"))
     mapping.update(mapping_paths(*diff))
     mapping.update(mapping_paths("ls-files", "--others", "--exclude-standard"))
@@ -411,7 +414,7 @@ def check_semantic_evidence(root: Path, base_sha: str, path: Path) -> CheckResul
             raise ValueError("commit or isolate mapping and semantic changes before replay")
         report = cross.replay(cross.snapshot(root, base_sha), path, "author")
         return CheckResult(**cross.summary(report))
-    except (OSError, ValueError, RecursionError, subprocess.SubprocessError) as exc:
+    except (OSError, ValueError, TypeError, LookupError, RecursionError, subprocess.SubprocessError) as exc:
         return CheckResult("semantic_crosscheck_author", "FAIL", f"Cannot replay supplied evidence: {exc}")
 
 

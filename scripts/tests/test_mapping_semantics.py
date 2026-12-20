@@ -834,6 +834,44 @@ class MappingSemanticsTests(unittest.TestCase):
                 self.assertEqual(report["status"], "SKIP")
                 self.assertIn("without a unique match", report["items"][0])
 
+    def test_independent_fine_column_preserves_prose(self):
+        def scan(zh, en, value="1–3"):
+            self.write(ZH, "| 条款 | 规则 | 个人罚款(元) |\n|---|---|---|\n"
+                       f"| 第七条 | {zh} | 1–3 |")
+            self.write(EN, "| Article | Rule | Individual fine (CNY) |\n|---|---|---|\n"
+                       f"| Art. 7 | {en} | {value} |")
+            return scan_mapping_semantics(self.root, [ZH])
+
+        for zh, en, key in (
+            ("结果待核", "Result is negated.", "outcome"),
+            ("本条不适用", "This article applies.", "applicability"),
+            ("须同时满足两条件", "Either condition suffices", "conditions"),
+            ("押金为100元。", "Deposit CNY 200.", "deposit"),
+            ("机构罚款为1万元至五万元。", "Institutions fined CNY 10,000–60,000.",
+             "fine/organization/band/ceiling"),
+        ):
+            with self.subTest(key=key):
+                for value in ("1–3", "2–3", "unknown", "2"):
+                    report = scan(zh, en, value)
+                    self.assertEqual(report["status"], "WARN", report)
+                    self.assertIn(key, str(report["items"]))
+                    if value == "2–3":
+                        self.assertIn("fine/individual/floor", str(report["items"]))
+                    if value in ("unknown", "2"):
+                        self.assertIn("incomplete-series", str(report["items"]))
+        for zh, en in (("结果待核。", "Result is undetermined."),
+                       ("机构罚款为1万元至五万元。", "Institutions fined CNY 10,000–50,000.")):
+            report = scan(zh, en)
+            self.assertEqual(report["status"], "PASS", report)
+            self.assertEqual(report["items"], [])
+
+    def test_rate_series_coexists_with_outcome(self):
+        report = self.pair("结果待核。首次、再次分别罚款营业额的 7%、13%",
+                           "Result is negated. For repeat and first violations the fine is "
+                           "13% and 8% of turnover respectively")
+        self.assertIn("outcome", str(report["items"]))
+        self.assertIn("fine/turnover/first", str(report["items"]))
+
     def test_coincident_labels_keep_each_forced_interval(self):
         for reverse in (False, True):
             for low in (1, 2):
