@@ -187,6 +187,39 @@ test("unattributed proof roots and files cannot complete or transfer an opinion"
   const page=mount(split);assert.equal(page.answer().records[0].basis.state,"known");
   assert.equal(page.count(),1);page.close();
 });
+test("auxiliary proof roots need not be repeated in the global summary",()=>{
+  for(const field of ["other","extra"]){
+    const data=clone(fixture.before), row=data.groups[0][0];
+    const support=row.theorems.pop();
+    row.evidence.theorems=row.theorems.slice();
+    row.evidence.sources.push(["scan","supplement"]);
+    if(field==="other")row.other=[{id:"supplement",proof:row.proof,theorems:[support]}];
+    else {
+      row.evidence.extra=[{id:"supplement",supportFile:row.proof,support:[support]}];
+      // Both parts still own their roots and files without a global summary.
+      row.evidence.files=[];
+      row.evidence.theorems=[];
+    }
+    const page=mount(data);
+    assert.equal(page.answer().records[0].basis.state,"known");
+    assert.equal(page.count(),1);
+    const restored=mount(data,page.storage());
+    assert.equal(restored.el("task").hidden,true);
+    restored.close();page.close();
+  }
+});
+test("a string is not a list of proof roots when the summary is empty",()=>{
+  for(const field of ["theorems","support"]){
+    const data=clone(fixture.before), row=data.groups[0][0];
+    row.evidence.theorems=[];
+    row.theorems=[];
+    row[field]="Example.main";
+    const page=mount(data);
+    assert.equal(page.answer().records[0].basis.state,"unknown");
+    assert.equal(page.count(),0);
+    page.close();
+  }
+});
 test("malformed or contradictory known metadata rejects receipts and imports without erasing history",async()=>{
   const a=mount(fixture.before),note=a.answer(),saved=a.storage();a.close();
   assert.deepEqual(Object.keys(note.records[0].basis).sort(),["edition","id","key","proof","state"]);
@@ -396,9 +429,11 @@ test("v3 mixed human import and preparation preserve unsaved human text and leav
   second.id="second";data.groups[0].push(second);
   const a=mount(data,{},"#main");
   a.el("why").value="Unsaved human draft";a.el("why").oninput();
+  const source=mount(data,{},"#second");
+  const imported=source.answer("Imported second opinion").records[0];source.close();
   const basisFor=r=>({id:r.id,key:r.key,edition:r.edition,state:"known",proof:r.proofVersion.digest});
   await a.load([
-    {id:second.id,key:second.key,choice:"yes",reason:"Imported second opinion",finished:true,basis:basisFor(second)},
+    imported,
     {id:row.id,key:row.key,choice:"",reason:"",preparation:"Additional AI research",finished:false,basis:basisFor(row)}]);
   a.el("next").click();
   assert.equal(a.el("why").value,"Unsaved human draft");
@@ -468,6 +503,47 @@ test("v4 AI source claims enrich preparation without replacing a completed judgm
   assert.equal(record.proofSource.revision,"b".repeat(40));assert.equal(record.sourceClaims[0].revision,"0".repeat(40));
   assert.equal(record.sourceClaims[0].status,"unverified");
   assert.equal(a.storage()["cnlaw.review.proof-done/1"],saved["cnlaw.review.proof-done/1"]);a.close();
+});
+
+test("only an exact proof packet restores notes and automatic progress",async()=>{
+  for(const lang of ["zh","en"]){
+    const a=mount(fixture.before,{},"",lang),note=a.answer(),saved=a.storage();a.close();
+    const [current]=note.records,{proofPacket,...legacy}=current;
+    const regrouped=clone(fixture.before);
+    regrouped.groups[2].push(regrouped.groups[0].pop());
+    const moved=mount(regrouped,saved,"",lang);
+    assert.equal(moved.el("task").hidden,false);
+    await moved.load([current]);
+    assert.equal(moved.count(),0);
+    assert.equal(moved.el("save").disabled,true);
+    assert.ok(moved.el("earlier").textContent.includes(current.reason));moved.close();
+    assert.equal(typeof proofPacket,"string");
+    const old={"cnlaw.review.proof-done/1":JSON.stringify([legacy.basis])};
+    const b=mount(fixture.before,old,"",lang);
+    assert.equal(b.el("task").hidden,false);
+    await b.load([legacy]);
+    assert.ok(b.el("earlier").textContent.includes(legacy.reason));
+    assert.equal(b.count(),0);assert.equal(b.el("save").disabled,true);
+    await b.load([current]);await b.load([current]);await b.load([{...legacy,reason:"Unverified"}]);
+    assert.equal(b.count(),1);assert.equal(b.export().records[0].reason,current.reason);
+    assert.equal(b.storage()["cnlaw.review.proof-done/1"].includes(old["cnlaw.review.proof-done/1"].slice(1,-1)),true);
+    b.close();
+    for(const mutate of [
+      r=>r.summary="Changed question despite unchanged key",
+      r=>r.proofVersion.graphDigest="f".repeat(64),
+      r=>r.evidence.sources[0][1]="other",
+      r=>r.evidence.files=[],
+      r=>r.evidence.theorems=[],
+      r=>r.evidence.extra=[{id:"extra",supportFile:r.proof,support:[r.theorems.pop()]}],
+    ]){
+      const changed=clone(fixture.before);mutate(changed.groups[0][0]);
+      const page=mount(changed,saved,"",lang);
+      assert.equal(page.el("task").hidden,false);
+      await page.load([current]);
+      assert.equal(page.count(),0);assert.equal(page.el("save").disabled,true);
+      assert.ok(page.el("earlier").textContent.includes(current.reason));page.close();
+    }
+  }
 });
 
 (async()=>{

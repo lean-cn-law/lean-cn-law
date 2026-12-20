@@ -1,0 +1,20 @@
+{
+  "object": {
+    "declaration": "CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeScope",
+    "module": "CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment",
+    "kind": "scope",
+    "law": "cn_01_001",
+    "edition": "2018-03-11",
+    "article": 96,
+    "suffix": 0,
+    "paragraph": "2"
+  },
+  "review": "CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeScopeReview",
+  "snapshot": "NormSemanticsPilot.constitution",
+  "required": [
+    "reading", "missing-methods", "missing-quotation", "missing-conclusion",
+    "original", "identity", "higher-level", "all-levels",
+    "unknown-scope", "unknown-exception", "unknown-level",
+    "missing-edition", "unread-position", "empty-items"
+  ]
+}

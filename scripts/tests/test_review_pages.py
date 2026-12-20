@@ -218,7 +218,11 @@ class ReviewTests(unittest.TestCase):
             card["evidence"] = dict(row["evidence"], sources=[["fixture", card["id"]]])
         data = dict(groups=[[row, closed], [], [other], []], pilot=[row["id"]], practice=True,
                     edition="v1", repo=review.REPO, date="test")
-        setup = """
+        # Fix the sender before removing a root on the receiving side.
+        intact = {r["id"]: review.canonical([None, group, r])
+                  for group, rows in enumerate(data["groups"]) for r in rows}
+        setup = "const intact=" + json.dumps(intact) + ";" + """
+        const packet=r=>intact[r.id];
         const oldKey="f7c10669239ef3d6ece20697";
         for(const name of ["done","seen"])localStorage.setItem("cnlaw.review."+name,JSON.stringify([oldKey]));
         """
@@ -230,7 +234,7 @@ class ReviewTests(unittest.TestCase):
           const old={id:row.id,key:oldKey,choice:"yes",finished:true,reason:"OLD <em>comment</em>",
                      preparation:"OLD <img src=x>",sources:["https://github.com/old"]};
           const ai={id:row.id,key:oldKey,choice:"",finished:false,reason:"",preparation:old.preparation};
-          const current={id:other.id,key:other.key,choice:"no",finished:true,reason:"Second note",edition:other.edition,
+          const current={id:other.id,key:other.key,choice:"no",finished:true,reason:"Second note",edition:other.edition,proofPacket:packet(other),
             basis:{id:other.id,key:other.key,edition:other.edition,state:"known",proof:other.proofVersion.digest}};
           const load=async(records,version="review-2/v1")=>{
             const text=async()=>JSON.stringify({version,records});
@@ -351,12 +355,12 @@ class ReviewTests(unittest.TestCase):
           document.body.textContent="passed";
         })().catch(error=>document.body.textContent=error.message);
         """
-        missing_part_probe = r"""
+        incompatible_probe = r"""
         (async () => {
           const el = id => document.getElementById(id);
           const [row,,other] = JSON.parse(el("review-data").textContent).groups.flat();
           const records = [row, other].map(r => ({
-            id:r.id, key:r.key, edition:r.edition, choice:"yes", reason:r.title, finished:true,
+            id:r.id, key:r.key, edition:r.edition, choice:"yes", reason:r.title, finished:true, proofPacket:packet(r),
             basis:{id:r.id,key:r.key,edition:r.edition,state:"known",proof:r.proofVersion.digest}
           }));
           const text = async () => JSON.stringify({version:"review-2/v1",records});
@@ -366,7 +370,7 @@ class ReviewTests(unittest.TestCase):
             throw Error("the valid opinion must remain current");
           el("next").click();
           if(el("why").value || !el("earlier")?.textContent.includes(other.title))
-            throw Error("the unattributed opinion must be history only");
+            throw Error("the incompatible opinion must be history only");
           document.body.textContent="passed";
         })().catch(error=>document.body.textContent=error.message);
         """
@@ -377,7 +381,12 @@ class ReviewTests(unittest.TestCase):
                 # Same key and receipt. Only the second card loses root attribution.
                 incomplete = deepcopy(data)
                 incomplete["groups"][2][0]["theorems"] = []
-                self.run_pilot(incomplete, missing_part_probe, lang, setup)
+                self.run_pilot(incomplete, incompatible_probe, lang, setup)
+            with self.subTest(lang=lang, different_prompt=True):
+                # Same row, but a different group asks a different question.
+                moved = deepcopy(data)
+                moved["groups"][3].append(moved["groups"][2].pop())
+                self.run_pilot(moved, incompatible_probe, lang, setup)
 
     def run_pilot(self, data, probe, lang="zh", setup=""):
         if ci_scope.browser_tests_skipped():
@@ -454,6 +463,63 @@ class ReviewTests(unittest.TestCase):
           const result=JSON.parse(read.responseText);
           if(result.id===id && result.key===key && result.reason==="current" &&
              result.assessment==="yes" && result.sources[0]==="public reference")
+            document.body.textContent="passed";
+        })();
+        """
+        for lang in ("zh", "en"):
+            with self.subTest(lang=lang):
+                self.run_pilot(data, probe, lang)
+
+    def test_scope_receipt_on_answer_page(self):
+        scope, = [r for r in self.data["groups"][0] if r["id"] == "361dfe5b9568"]
+        receipt = dict(self.data["scopeReceipt"], reason="inventory", batch="a" * 32)
+        data = dict(self.data, groups=[[scope], [], [], []], practice=True,
+                    pilot=[scope["id"]], scopeReceipt=receipt)
+        probe = """
+        const panel=document.querySelector("#case [data-scope-check]");
+        if(panel && panel.textContent.includes("a".repeat(32)) &&
+            /缺核验名册|Inventory unavailable/.test(panel.textContent) &&
+            !panel.textContent.includes("14/14"))document.body.textContent="passed";
+        """
+        for lang in ("zh", "en"):
+            self.run_pilot(data, probe, lang)
+
+    def test_scope_withheld_reasons_on_bilingual_list(self):
+        for status, reason, zh, en in (
+                ("PENDING", "source/version", "来源或版本不唯一", "Source or edition unresolved"),
+                ("ERROR", "registry", "全局登记不可用", "Global registry unavailable"),
+                ("ERROR", "Norm unavailable", "本题规范模块不可用", "Norm module unavailable for this question")):
+            receipt = dict(self.data["scopeReceipt"], machine=status, reason=reason, batch="b" * 32)
+            data = dict(self.data, groups=[[], [], [], []], practice=False, pilot=[], scopeReceipt=receipt)
+            for lang, expected, withheld in (("zh", zh, "已暂停发题"), ("en", en, "Question withheld")):
+                with self.subTest(lang=lang, reason=reason):
+                    probe = """
+                    const panel=document.querySelector("[data-scope-check]").textContent;
+                    if(panel.includes(%s) && panel.includes(%s) && !panel.includes("14/14") &&
+                       !document.querySelector('a[href="pilot.html#361dfe5b9568"]'))
+                      document.body.textContent="passed";
+                    """ % (json.dumps(expected), json.dumps(withheld))
+                    self.run_pilot(data, probe, lang)
+
+    def test_scope_followup_does_not_restore_same_key_personal_answer(self):
+        row, = [r for r in self.data["groups"][0] if r["id"] == "361dfe5b9568"]
+        change = dict(oldKey=row["key"], material=[], paths=[], added=[], budget=dict(units=150, size=400))
+        context = dict(scope="a"*64, comparison=dict(before="a", after="b"), excluded=[],
+                       coverage=dict(compared_declarations=True, unlinked={}, unresolved={}),
+                       changes={row["id"]: change})
+        receipt = dict(self.data["scopeReceipt"], machine="PASS", reason=None, batch="b"*32)
+        data = dict(self.data, groups=[[row], [], [], []], pilot=[row["id"]], practice=True,
+                    followUp=context, scopeReceipt=receipt)
+        probe = r"""
+        (async()=>{
+          const el=id=>document.getElementById(id), data=JSON.parse(el("review-data").textContent);
+          const {id,key}=data.groups[0][0];
+          const old={id,key,scope:data.followUp.scope,finished:true,choice:"unknown",reason:"earlier"};
+          Object.defineProperty(el("file"),"files",{value:[{size:200,text:async()=>JSON.stringify({
+            version:"review-2/"+data.edition,records:[old]})}]} );
+          await el("file").onchange();
+          if(el("earlier")?.textContent.includes("earlier") && !el("why").value && el("save").disabled &&
+             el("case").querySelector("[data-scope-check]").textContent.includes("14/14"))
             document.body.textContent="passed";
         })();
         """
