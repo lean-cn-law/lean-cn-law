@@ -46,5 +46,23 @@
     "article": "2",
     "module": "CnLaw.Semantics.Economic.UnfairCompetition.OperatorDefinitions",
     "theorem": "CnLaw.Semantics.UnfairCompetition.OperatorDefinitions.crossLawExamples"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.OperatorDefinitions",
+    "theorem": "CnLaw.Semantics.UnfairCompetition.OperatorDefinitions.principlesCompliance_three"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.OperatorDefinitions",
+    "theorem": "CnLaw.Semantics.UnfairCompetition.OperatorDefinitions.crossLaw_applies_domain_iff"
+  },
+  {
+    "law_id": "cn_05_016",
+    "article": "2",
+    "module": "CnLaw.Semantics.Economic.UnfairCompetition.OperatorDefinitions",
+    "theorem": "CnLaw.Semantics.UnfairCompetition.OperatorDefinitions.crossLaw_holds_spec"
   }
 ]

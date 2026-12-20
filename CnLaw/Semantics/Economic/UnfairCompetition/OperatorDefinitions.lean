@@ -138,23 +138,67 @@ theorem operatorExamples :
      externalFacts := ["主体是否符合第2条第3款经营者定义、是否处于生产经营活动中，以及各项原则、守法和商业道德要求的满足情况。"] },
    principlesStatus⟩
 
+/-- 七项义务的遵守状态，按强 Kleene 合取逐项展开。
+防误报；不作为缺陷入库；待法学复核。 -/
+theorem principlesCompliance_three (p : PrincipleFacts) :
+    (principlesCompliance p = .established ↔
+      p.voluntary = .established ∧ p.equal = .established ∧ p.fair = .established ∧
+      p.goodFaith = .established ∧ p.compliesLaw = .established ∧
+      p.commercialEthics = .established ∧ p.fairCompetition = .established) ∧
+    (principlesCompliance p = .negated ↔
+      p.voluntary = .negated ∨ p.equal = .negated ∨ p.fair = .negated ∨
+      p.goodFaith = .negated ∨ p.compliesLaw = .negated ∨
+      p.commercialEthics = .negated ∨ p.fairCompetition = .negated) ∧
+    (principlesCompliance p = .undetermined ↔
+      p.voluntary ≠ .negated ∧ p.equal ≠ .negated ∧ p.fair ≠ .negated ∧
+      p.goodFaith ≠ .negated ∧ p.compliesLaw ≠ .negated ∧
+      p.commercialEthics ≠ .negated ∧ p.fairCompetition ≠ .negated ∧
+      (p.voluntary = .undetermined ∨ p.equal = .undetermined ∨ p.fair = .undetermined ∨
+       p.goodFaith = .undetermined ∨ p.compliesLaw = .undetermined ∨
+       p.commercialEthics = .undetermined ∨ p.fairCompetition = .undetermined)) := by
+  rcases p with ⟨op, iba, v, e, f, gf, cl, ce, fc⟩
+  unfold principlesCompliance
+  cases v <;> cases e <;> cases f <;> cases gf <;> cases cl <;> cases ce <;> cases fc <;>
+    simp [FactStatus.all, FactStatus.and] <;> decide
+
 /-- 防误报；不作为缺陷入库；待法学复核。
-适用前提（经营者身份与生产经营活动）与七项义务遵守状态分别刻画，互不替代。 -/
+适用前提（经营者身份与生产经营活动）与七项义务遵守状态分别刻画，互不替代；
+遵守状态的成立、否定与未定三态各自给出充要条件，唯一诚信待核、其余成立时遵守结果
+保持未定，不得改判否定。 -/
 theorem principlesStatus_iff (p : PrincipleFacts) :
     ((principlesStatus p).applicable = .established ↔
       operatorStatus p.operator = .established ∧ p.inBusinessActivity = .established) ∧
+    ((principlesStatus p).applicable = .negated ↔
+      operatorStatus p.operator = .negated ∨ p.inBusinessActivity = .negated) ∧
+    ((principlesStatus p).applicable = .undetermined ↔
+      operatorStatus p.operator ≠ .negated ∧ p.inBusinessActivity ≠ .negated ∧
+      (operatorStatus p.operator = .undetermined ∨ p.inBusinessActivity = .undetermined)) ∧
     ((principlesStatus p).compliant = .established ↔
       p.voluntary = .established ∧ p.equal = .established ∧ p.fair = .established ∧
       p.goodFaith = .established ∧ p.compliesLaw = .established ∧
-      p.commercialEthics = .established ∧ p.fairCompetition = .established) := by
-  constructor
-  · change principlesApplicable p = .established ↔ _
-    unfold principlesApplicable
+      p.commercialEthics = .established ∧ p.fairCompetition = .established) ∧
+    ((principlesStatus p).compliant = .negated ↔
+      p.voluntary = .negated ∨ p.equal = .negated ∨ p.fair = .negated ∨
+      p.goodFaith = .negated ∨ p.compliesLaw = .negated ∨
+      p.commercialEthics = .negated ∨ p.fairCompetition = .negated) ∧
+    ((principlesStatus p).compliant = .undetermined ↔
+      p.voluntary ≠ .negated ∧ p.equal ≠ .negated ∧ p.fair ≠ .negated ∧
+      p.goodFaith ≠ .negated ∧ p.compliesLaw ≠ .negated ∧
+      p.commercialEthics ≠ .negated ∧ p.fairCompetition ≠ .negated ∧
+      (p.voluntary = .undetermined ∨ p.equal = .undetermined ∨ p.fair = .undetermined ∨
+       p.goodFaith = .undetermined ∨ p.compliesLaw = .undetermined ∨
+       p.commercialEthics = .undetermined ∨ p.fairCompetition = .undetermined)) := by
+  have hcomp := principlesCompliance_three p
+  rcases p with ⟨op, iba, v, e, f, gf, cl, ce, fc⟩
+  refine ⟨?_, ?_, ?_, hcomp.1, hcomp.2.1, hcomp.2.2⟩
+  · unfold principlesStatus principlesApplicable
     rw [FactStatus.and_eq_established_iff]
-  · change principlesCompliance p = .established ↔ _
-    unfold principlesCompliance
-    rw [FactStatus.all_eq_established_iff]
-    simp [List.mem_cons, forall_eq_or_imp, forall_eq]
+  · unfold principlesStatus principlesApplicable
+    cases ho : operatorStatus op <;> cases hi : iba <;>
+      simp [FactStatus.and] <;> decide
+  · unfold principlesStatus principlesApplicable
+    cases ho : operatorStatus op <;> cases hi : iba <;>
+      simp [FactStatus.and] <;> decide
 
 /-! ## 第2条第2款：不正当竞争行为的构成 -/
 
@@ -286,30 +330,65 @@ def transpositionCandidate : Interpretation.Candidate CrossLawCase where
   applies := fun c => c.underAntitrust = true
   holds := fun c => transposedCrossLawOutcome c = true
 
-/-- 两项候选均不进入现行规则集。在个案适用《反垄断法》第15条第1款的共同
-适用域内，两项读法是否一致逐点等价于“并非两法定义同文且反不正当竞争法已认定
-而反垄断法未独立认定”；即分歧恰出现在定义同文、跨法认定成立而目标法未独立
-认定之时。防误报；不作为缺陷入库；待法学复核。 -/
+/-- 两项候选的共同适用域：个案适用《反垄断法》第15条第1款。
+这一谓词由 `underAntitrust` 字段唯一刻画，供下面的全称等值使用。 -/
+@[legal_model] def crossLawAdjudicationDomain (c : CrossLawCase) : Bool :=
+  c.underAntitrust
+
+/-- 共同适用域的全称刻画：两项候选的 `applies` 在**整个**个案空间上逐点等价于
+`underAntitrust = true`，而非只在某个见证点开放。凡目标法下未适用（个案落在反垄
+断法适用域外）时两候选均不进入适用域；收紧适用域（例如只让单个见证点通过）将使
+本定理不成立。防误报；不作为缺陷入库；待法学复核。 -/
+theorem crossLaw_applies_domain_iff :
+    (∀ c : CrossLawCase,
+      (literalScopeCandidate.applies c ↔ crossLawAdjudicationDomain c = true) ∧
+      (transpositionCandidate.applies c ↔ crossLawAdjudicationDomain c = true)) := by
+  intro c
+  simp [literalScopeCandidate, transpositionCandidate, crossLawAdjudicationDomain]
+
+/-- 两项候选各自的结论规格：严格文义读法逐点等于反垄断法独立认定，体系等同读法
+逐点等于「反垄断法已认定，或定义同文且反不正当竞争法已认定」。据此在适用域外的
+个案上，即使定义同文也可能给出不同结论，故两者结论需在共同适用域内比较。 -/
+theorem crossLaw_holds_spec (c : CrossLawCase) :
+    (literalScopeCandidate.holds c ↔ c.antitrustOperator = true) ∧
+    (transpositionCandidate.holds c ↔
+      (c.antitrustOperator = true ∨
+        (c.definitionsCoincide = true ∧ c.unfairOperator = true))) := by
+  simp [literalScopeCandidate, transpositionCandidate,
+    literalCrossLawOutcome, transposedCrossLawOutcome]
+
+/-- 两项候选均不进入现行规则集。在**整个**共同适用域（`underAntitrust = true`）内，
+两项读法是否一致逐点等价于「并非两法定义同文且反不正当竞争法已认定而反垄断法未
+独立认定」。等价在域内全称成立，不仅限于某个见证点：普通目标法个案（定义同文、
+两法认定分歧）同样被覆盖。三态否定边界：分歧否定 ⇔ 一致；一致当且仅当反垄断法
+已独立认定，或定义不同文/反不正当竞争法未认定。防误报；不作为缺陷入库；待法学复核。 -/
 theorem crossLaw_disagreement_iff :
     literalScopeCandidate.isCurrent = false ∧
     transpositionCandidate.isCurrent = false ∧
-    (∀ c : CrossLawCase,
-      literalScopeCandidate.applies c → transpositionCandidate.applies c →
+    (∀ c : CrossLawCase, crossLawAdjudicationDomain c = true →
         ((literalScopeCandidate.holds c ↔ transpositionCandidate.holds c) ↔
           ¬ (c.definitionsCoincide = true ∧ c.unfairOperator = true ∧
             c.antitrustOperator = false))) ∧
-    literalCrossLawOutcome
-      { unfairOperator := true, antitrustOperator := false,
-        definitionsCoincide := true, underAntitrust := true } = false := by
-  refine ⟨rfl, rfl, ?_, by decide⟩
-  intro c _ _
-  simp only [literalScopeCandidate, transpositionCandidate,
-    literalCrossLawOutcome, transposedCrossLawOutcome]
-  cases hd : c.definitionsCoincide <;> cases hu : c.unfairOperator <;>
-    cases ha : c.antitrustOperator <;> simp [hd, hu, ha]
+    (∀ c : CrossLawCase, crossLawAdjudicationDomain c = true →
+        (¬ (literalScopeCandidate.holds c ↔ transpositionCandidate.holds c) ↔
+          (c.definitionsCoincide = true ∧ c.unfairOperator = true ∧
+            c.antitrustOperator = false))) := by
+  refine ⟨rfl, rfl, ?_, ?_⟩
+  · intro c _
+    simp only [literalScopeCandidate, transpositionCandidate,
+      literalCrossLawOutcome, transposedCrossLawOutcome]
+    cases hd : c.definitionsCoincide <;> cases hu : c.unfairOperator <;>
+      cases ha : c.antitrustOperator <;> simp
+  · intro c _
+    simp only [literalScopeCandidate, transpositionCandidate,
+      literalCrossLawOutcome, transposedCrossLawOutcome]
+    cases hd : c.definitionsCoincide <;> cases hu : c.unfairOperator <;>
+      cases ha : c.antitrustOperator <;> simp
 
 /-- 合成对照：个案适用《反垄断法》第15条第1款时，若两法定义同文且反不正当
 竞争法已认定，两项候选给出相反结论；若反垄断法亦已独立认定则两者一致。
+适用开关关闭（个案不适用反垄断法）时，两候选均不进入适用域，故不得据裸函数
+在域外下判断；此时严格文义读法仍等于反垄断法认定，但两候选不构成域内比较。
 防误报；不作为缺陷入库；待法学复核。 -/
 theorem crossLawExamples :
     let c : CrossLawCase :=
@@ -319,8 +398,13 @@ theorem crossLawExamples :
     literalCrossLawOutcome c = false ∧
     transposedCrossLawOutcome c = true ∧
     literalCrossLawOutcome { c with antitrustOperator := true } = true ∧
-    transposedCrossLawOutcome { c with antitrustOperator := true } = true := by
-  dsimp only
-  decide
+    transposedCrossLawOutcome { c with antitrustOperator := true } = true ∧
+    literalScopeCandidate.applies { c with underAntitrust := false } =
+      false ∧
+    transpositionCandidate.applies { c with underAntitrust := false } =
+      false := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    simp [literalScopeCandidate, transpositionCandidate,
+      literalCrossLawOutcome, transposedCrossLawOutcome]
 
 end CnLaw.Semantics.UnfairCompetition.OperatorDefinitions
