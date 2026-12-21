@@ -1,10 +1,11 @@
+import CnLaw.Semantics.Ecology.EnergySaving.ProductAndUnitDuties
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 
 /-!
 # 《中华人民共和国节约能源法》用能单位管理与工业节能
-2018-10-26 第二次修正并施行。第24至26条逐项核履行或奖励条件，
-第28条区分两项禁止行为，第30条核技术政策制定，第33条核机组新建禁令。
+2018-10-26 第二次修正并施行。第24条比较逐项补证与合并核验，
+第28条单核无偿供能行为要件，第30条核技术政策制定，第33条核机组新建禁令。
 https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_0cfc85aa82984eb2b10a5c8b63368bf0.html
 
 每次核同一主体、事项与考察期。单一事实证据冲突或未核定均输入未定。
@@ -15,25 +16,11 @@ namespace CnLaw.Semantics.EnergyUse.PlanningAndPractice
 open CnLaw CnLaw.Organization
 open CnLaw.Semantics.OrganizationAuthority (stateCouncilOrgId)
 
-/-- 第24条要求制定并实施的两类对象。 -/
-@[legal_model, legal_non_action] inductive Instrument where
-  | plan | technicalMeasures
-  deriving DecidableEq
-
-@[legal_model] def instruments : LegalModel (List Instrument) :=
-  ⟨{ source := .inEdition ⟨"cn_07_011", "2018-10-26"⟩ 24 "1"
-       "制定并实施节能计划和节能技术措施"
-     methods := [.literal]
-     conclusion := "计划和技术措施均受两个动词支配。"
-     scopeNote := "只列制定和实施的对象。" },
-   [.plan, .technicalMeasures]⟩
-
-@[legal_model] def instrumentTerms : LegalModel.EnumerationMapping instruments :=
-  { entries := [("节能计划", [.plan]), ("节能技术措施", [.technicalMeasures])] }
+open CnLaw.Semantics.EnergySaving.ProductAndUnitDuties (Measure measures implementation supply)
 
 /-- 两个证据函数按同一对象取值。未制定却称已实施同一文件或措施，交回核实。 -/
 @[legal_model] def execution : LegalModel
-    (FactStatus → (Instrument → FactStatus) → (Instrument → FactStatus) → Instrument → FactStatus) :=
+    (FactStatus → (Measure → FactStatus) → (Measure → FactStatus) → Measure → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_07_011", "2018-10-26"⟩ 24 "1"
        "用能单位应当按照合理用能的原则，加强节能管理，制定并实施节能计划和节能技术措施，降低能源消耗。"
      methods := [.literal]
@@ -42,123 +29,85 @@ open CnLaw.Semantics.OrganizationAuthority (stateCouncilOrgId)
      assumptions := ["同一对象的制定被否定而实施被肯定时暂不下结论。"]
      externalFacts := ["用能单位身份、各项制定和实施事实。"] },
    fun user made carried i =>
-     if user = .established ∧ i ∈ instruments.expected then
+     if user = .established ∧ i ∈ measures.expected then
        if made i = .negated ∧ carried i = .established then .undetermined
        else (made i).and (carried i)
      else .undetermined⟩
 
 /-- 三态全表。缺制定且实施未明时仍可否定两者齐备。 -/
-theorem energy_program_status (u : FactStatus) (m c : Instrument → FactStatus) (i : Instrument) :
+theorem energy_program_status (u : FactStatus) (m c : Measure → FactStatus) (i : Measure) :
     execution.expected u m c i =
       if u ≠ .established then .undetermined
       else if m i = .established then c i
       else if c i = .negated ∨ (m i = .negated ∧ c i = .undetermined) then .negated
       else .undetermined := by
-  have hi : i ∈ instruments.expected := by cases i <;> decide
-  change (if u = .established ∧ i ∈ instruments.expected then
+  have hi : i ∈ measures.expected := by cases i <;> decide
+  change (if u = .established ∧ i ∈ measures.expected then
     if m i = .negated ∧ c i = .established then FactStatus.undetermined
     else (m i).and (c i) else .undetermined) = _
   simp only [hi, and_true]
   cases u <;> cases m i <;> cases c i <;> decide
 
-theorem energy_program_both (u : FactStatus) (m c : Instrument → FactStatus) :
+theorem energy_program_both (u : FactStatus) (m c : Measure → FactStatus) :
     (∀ i, execution.expected u m c i = .established) ↔
       u = .established ∧ m .plan = .established ∧ c .plan = .established ∧
-      m .technicalMeasures = .established ∧ c .technicalMeasures = .established := by
-  have one (i : Instrument) : execution.expected u m c i = .established ↔
+      m .technology = .established ∧ c .technology = .established := by
+  have one (i : Measure) : execution.expected u m c i = .established ↔
       u = .established ∧ m i = .established ∧ c i = .established := by
     rw [energy_program_status]
     cases u <;> cases m i <;> cases c i <;> decide
   simp only [one]
   constructor
   · intro h
-    exact ⟨(h .plan).1, (h .plan).2.1, (h .plan).2.2, (h .technicalMeasures).2⟩
+    exact ⟨(h .plan).1, (h .plan).2.1, (h .plan).2.2, (h .technology).2⟩
   · rintro ⟨h,a,b,d,e⟩ i
     cases i
     · exact ⟨h,a,b⟩
     · exact ⟨h,d,e⟩
 
-/-- 第25条逐个核查的受奖对象。 -/
-@[legal_model, legal_non_action] inductive Recipient where
-  | collective | individual
-  deriving DecidableEq
+/-- 主干按已给事实合查，逐项入口先筛同一对象的冲突。合取仅供比较。
+身份确立且有冲突时，若另有明确欠缺，两边仍同为否。其余冲突才产生差异。 -/
+theorem energy_program_comparison (u : FactStatus) (m c : Measure → FactStatus) :
+    let items := (execution.expected u m c .plan).and (execution.expected u m c .technology)
+    let joint := implementation.expected u m c
+    if u = .established ∧
+        ((m .plan = .negated ∧ c .plan = .established) ∨
+         (m .technology = .negated ∧ c .technology = .established)) then
+      joint = .negated ∧ items =
+        (if c .plan = .negated ∨ c .technology = .negated ∨
+            (m .plan = .negated ∧ c .plan = .undetermined) ∨
+            (m .technology = .negated ∧ c .technology = .undetermined)
+         then .negated else .undetermined)
+    else items = joint := by
+  dsimp only
+  rw [energy_program_status, energy_program_status]
+  have hj : implementation.expected u m c =
+      if u = .established then
+        ((m .plan).and (c .plan)).and (((m .technology).and (c .technology)).and .established)
+      else .undetermined := rfl
+  rw [hj]
+  cases u
+  all_goals first
+    | rfl
+    | cases m .plan <;> cases c .plan <;> cases m .technology <;> cases c .technology <;> decide
 
-@[legal_model] def recipients : LegalModel (List Recipient) :=
-  ⟨{ source := .inEdition ⟨"cn_07_011", "2018-10-26"⟩ 25 "1"
-       "对节能工作取得成绩的集体、个人给予奖励。"
-     methods := [.literal]
-     conclusion := "两类对象各自以取得成绩为条件。"
-     scopeNote := "不设量化成绩线。" },
-   [.collective, .individual]⟩
+/-- 已制定而明确未实施，另一项即使有证据冲突也不能抵消欠缺。 -/
+theorem energy_program_unimplemented (m c : Measure → FactStatus) (i : Measure)
+    (hm : m i = .established) (hc : c i = .negated) :
+    execution.expected .established m c i = .negated ∧
+    implementation.expected .established m c = .negated := by
+  constructor
+  · rw [energy_program_status, hm, hc]
+    decide
+  · apply (CnLaw.Semantics.EnergySaving.ProductAndUnitDuties.energy_measures_joint m c).2.mpr
+    cases i <;> simp [hc]
 
-@[legal_model] def recipientTerms : LegalModel.EnumerationMapping recipients :=
-  { entries := [("集体", [.collective]), ("个人", [.individual])] }
-
-/-- 第一项为建制履行，第二项为指定对象的奖励义务触发。 -/
-@[legal_model] def incentives : LegalModel
-    (FactStatus → FactStatus → (Recipient → FactStatus) → Recipient → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_07_011", "2018-10-26"⟩ 25 "1"
-       "用能单位应当建立节能目标责任制，对节能工作取得成绩的集体、个人给予奖励。"
-     methods := [.literal]
-     conclusion := "未建立目标责任制不消除对有成绩者的奖励义务。"
-     scopeNote := "对每类各选一个对象，不判断是否已经发奖。"
-     externalFacts := ["用能单位身份、建制、对应集体和个人的成绩。"] },
-   fun user system merit who =>
-     if user = .established then
-       (system, if who ∈ recipients.expected then merit who else .undetermined)
-     else (.undetermined, .undetermined)⟩
-
-theorem energy_reward_independent (u s : FactStatus) (m : Recipient → FactStatus) (r : Recipient) :
-    incentives.expected u s m r =
-      if u ≠ .established then (.undetermined, .undetermined) else (s, m r) := by
-  cases u <;> cases r <;> rfl
-
-theorem energy_reward_without_system (m : Recipient → FactStatus)
-    (h : m .individual = .established) :
-    incentives.expected .established .negated m .individual = (.negated, .established) ∧
-    incentives.expected .established .negated m .collective = (.negated, m .collective) := by
-  rw [energy_reward_independent, energy_reward_independent, h]
-  exact ⟨rfl, rfl⟩
-
-/-- 第26条的教育内容类别，分别核实是否定期开展。 -/
-@[legal_model, legal_non_action] inductive Instruction where
-  | generalEducation | jobTraining
-  deriving DecidableEq
-
-@[legal_model] def subjects : LegalModel (List Instruction) :=
-  ⟨{ source := .inEdition ⟨"cn_07_011", "2018-10-26"⟩ 26 "1"
-       "用能单位应当定期开展节能教育和岗位节能培训。"
-     methods := [.literal]
-     conclusion := "定期同时修饰两类内容。"
-     scopeNote := "不要求必须分两场举行。" },
-   [.generalEducation, .jobTraining]⟩
-
-@[legal_model] def subjectTerms : LegalModel.EnumerationMapping subjects :=
-  { entries := [("节能教育", [.generalEducation]), ("岗位节能培训", [.jobTraining])] }
-
-@[legal_model] def regularInstruction : LegalModel
-    (FactStatus → (Instruction → FactStatus) → FactStatus) :=
-  ⟨{ source := subjects.reading.source
-     methods := [.literal]
-     conclusion := "两类都定期开展才齐备，明确缺任一类即不齐备。"
-     scopeNote := "不自行设定周期。"
-     externalFacts := ["用能单位身份、各类是否定期开展。"] },
-   fun user regular =>
-     if user = .established then FactStatus.all (subjects.expected.map regular)
-     else .undetermined⟩
-
-theorem energy_training_complete (u : FactStatus) (r : Instruction → FactStatus) :
-    regularInstruction.expected u r =
-      if u ≠ .established then .undetermined
-      else if r .generalEducation = .negated ∨ r .jobTraining = .negated then .negated
-      else if r .generalEducation = .established ∧ r .jobTraining = .established then .established
-      else .undetermined := by
-  change (if u = .established then FactStatus.all [r .generalEducation, r .jobTraining]
-    else .undetermined) = _
-  cases u <;> cases r .generalEducation <;> cases r .jobTraining <;> decide
-
-example : regularInstruction.expected .established
-    (fun i => if i = .generalEducation then .established else .undetermined) = .undetermined := rfl
+-- 未制定却称已实施计划，技术措施齐备。把逐项补证直接替换为合查会丢失待核信号。
+example :
+    let m : Measure → FactStatus := fun | .plan => .negated | .technology => .established
+    let c : Measure → FactStatus := fun _ => .established
+    (implementation.expected .established m c, execution.expected .established m c .plan,
+      execution.expected .established m c .technology) = (.negated, .undetermined, .established) := rfl
 
 /-- 第28条第一句的行为要件，尚未判断提供者身份。无偿提供含实际提供能源。 -/
 @[legal_model] def freeSupply : LegalModel (FactStatus → FactStatus → FactStatus) :=
@@ -170,40 +119,22 @@ example : regularInstruction.expected .established
      externalFacts := ["受供人与提供者的职工关系、无偿供能事实。"] },
    fun own free => own.and free⟩
 
-/-- 第一项核能源生产经营单位的无偿供能，第二项核任何单位的能源消费包费制。 -/
-@[legal_model] def prohibitedPractices : LegalModel
-    (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_07_011", "2018-10-26"⟩ 28 "1"
-       "任何单位不得对能源消费实行包费制。"
-     supporting := [⟨freeSupply.reading.source, .relatedProvision, "分别核对前句的较窄主体与受供人。"⟩]
-     methods := [.literal, .systematic]
-     conclusion := "包费制禁令不要求生产经营能源或向本单位职工供能。"
-     scopeNote := "分别判断是否命中禁令。单位身份未确立时两项均未决，不能据此免责。"
-     externalFacts := ["单位身份、能源生产经营单位身份、本单位职工、无偿供能、能源消费包费制。"] },
-   fun entity supplier own free flat =>
-     if entity = .established then
-       (if supplier = .established then freeSupply.expected own free else .undetermined, flat)
-     else (.undetermined, .undetermined)⟩
-
 theorem energy_supply_elements (o f : FactStatus) :
     freeSupply.expected o f =
       if o = .negated ∨ f = .negated then .negated
       else if o = .established ∧ f = .established then .established else .undetermined := by
   cases o <;> cases f <;> decide
 
-theorem energy_supply_two_bans (e s o f p : FactStatus) :
-    prohibitedPractices.expected e s o f p =
-      (if e = .established ∧ s = .established then freeSupply.expected o f else .undetermined,
-       if e = .established then p else .undetermined) := by
-  cases e <;> cases s <;> rfl
+/-- 两项身份均确认时，主干第一项禁令恰好取独立行为核验值。 -/
+theorem energy_free_supply_bridge (o f p : FactStatus) :
+    (supply.expected .established .established o f p).1 = freeSupply.expected o f := by
+  rw [energy_supply_elements]
+  cases o <;> cases f <;> rfl
 
-theorem energy_flat_fee_alone (s o f : FactStatus) (h : s ≠ .established) :
-    prohibitedPractices.expected .established s o f .established =
-      (.undetermined, .established) := by
-  cases s <;> first | contradiction | rfl
-
-example : prohibitedPractices.expected .negated .established .established .established
-    .established = (.undetermined, .undetermined) := rfl
+-- 普通单位的行为要件可以齐备，第一项仍待核，包费制独立命中。
+example : freeSupply.expected .established .established = .established ∧
+    supply.expected .established .negated .established .established .established =
+      (.undetermined, .established) := by decide
 
 /-- 第30条点名的主要耗能行业。未匹配明列名称时另查行业性质。 -/
 @[legal_model, legal_non_action] inductive Industry where
@@ -360,12 +291,10 @@ example :
     let positions := fun (r : Interpretation.Reading LawSource.SourceText) =>
       (r.source :: r.supporting.map (·.source)).map fun s =>
         (s.provision.article, s.provision.paragraph)
-    [instruments.reading, execution.reading, recipients.reading, incentives.reading,
-     subjects.reading, regularInstruction.reading, freeSupply.reading, prohibitedPractices.reading,
+    [execution.reading, freeSupply.reading,
      industries.reading, policyParent.reading, industryScope.reading, technologyPolicy.reading,
      generators.reading, listedGenerator.reading, newUnitBan.reading].map positions =
-      [[(24,"1")], [(24,"1")], [(25,"1")], [(25,"1")], [(26,"1")], [(26,"1")],
-       [(28,"1")], [(28,"1"),(28,"1")], [(30,"1")], [(30,"1")], [(30,"1")], [(30,"1")],
+      [[(24,"1")], [(28,"1")], [(30,"1")], [(30,"1")], [(30,"1")], [(30,"1")],
        [(33,"1")], [(33,"1")], [(33,"1")]] := rfl
 
 end CnLaw.Semantics.EnergyUse.PlanningAndPractice
