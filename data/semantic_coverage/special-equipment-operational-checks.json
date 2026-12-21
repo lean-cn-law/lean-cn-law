@@ -58,23 +58,5 @@
     "article": "43",
     "module": "CnLaw.Semantics.Social.SpecialEquipment.OperationalChecks",
     "theorem": "CnLaw.Semantics.SpecialEquipment.OperationalChecks.equipment_notice_visibility"
-  },
-  {
-    "law_id": "cn_06_022",
-    "article": "44",
-    "module": "CnLaw.Semantics.Social.SpecialEquipment.OperationalChecks",
-    "theorem": "CnLaw.Semantics.SpecialEquipment.OperationalChecks.equipment_boiler_periodic"
-  },
-  {
-    "law_id": "cn_06_022",
-    "article": "44",
-    "module": "CnLaw.Semantics.Social.SpecialEquipment.OperationalChecks",
-    "theorem": "CnLaw.Semantics.SpecialEquipment.OperationalChecks.equipment_boiler_supervision"
-  },
-  {
-    "law_id": "cn_06_022",
-    "article": "44",
-    "module": "CnLaw.Semantics.Social.SpecialEquipment.OperationalChecks",
-    "theorem": "CnLaw.Semantics.SpecialEquipment.OperationalChecks.equipment_distinct_inspections"
   }
 ]

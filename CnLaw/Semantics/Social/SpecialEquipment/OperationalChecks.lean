@@ -3,10 +3,10 @@ import CnLaw.Kernel.Organization
 
 /-!
 # 《中华人民共和国特种设备安全法》使用现场的安全核查
-2013-06-29 通过，2014-01-01 施行。第36、37、39、41、43、44条。
+2013-06-29 通过，2014-01-01 施行。第36、37、39、41、43条。
 https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_ad5e293574484b48b45047ee0ede6099.html
 
-先查人员、场地和维保，再分作业人员的两项义务，最后区分客运设备和锅炉的专项要求。
+先查人员、场地和维保，再分作业人员的两项义务，最后核查客运设备的投用前检查和乘客安全提示。
 每次核同一设备同一事项。各入口首参核定相应主体及适用场景，否定或未核均不作履行判断。
 各项只查所引要求。事实由外部核定，否定一项不推导处罚，未核不等于否定。
 -/
@@ -224,44 +224,6 @@ example : beforeOpening.expected .established .lift .negated .negated .negated .
     passengerNotice.expected .established .lift .established .established .negated =
       .negated := by decide
 
-@[legal_model] def boilerUse : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_06_022", "2014-01-01"⟩ 44 "1"
-        "锅炉使用单位应当按照安全技术规范的要求进行锅炉水（介）质处理，并接受特种设备检验机构的定期检验。"
-     methods := [.literal]
-     conclusion := "按规范处理水（介）质和接受检验机构定期检验缺一不可。"
-     scopeNote := "限锅炉使用单位。接受检验不推定合格。" },
-   fun applicable treatment periodic =>
-     if applicable = .established then treatment.and periodic else .undetermined⟩
-
-theorem equipment_boiler_periodic (u x y : FactStatus) :
-    (boilerUse.expected u x y = .established ↔
-      u = .established ∧ x = .established ∧ y = .established) ∧
-    (boilerUse.expected u x y = .negated ↔
-      u = .established ∧ (x = .negated ∨ y = .negated)) := by
-  cases u <;> cases x <;> cases y <;> decide
-
-@[legal_model] def boilerCleaning : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_06_022", "2014-01-01"⟩ 44 "2"
-        "从事锅炉清洗，应当按照安全技术规范的要求进行，并接受特种设备检验机构的监督检验。"
-     methods := [.literal]
-     conclusion := "按规范清洗仍须接受检验机构监督检验。"
-     scopeNote := "限从事锅炉清洗者，不从使用单位身份推定从事清洗。" },
-   fun applicable cleaning supervised =>
-     if applicable = .established then cleaning.and supervised else .undetermined⟩
-
-theorem equipment_boiler_supervision (u x y : FactStatus) :
-    (boilerCleaning.expected u x y = .established ↔
-      u = .established ∧ x = .established ∧ y = .established) ∧
-    (boilerCleaning.expected u x y = .negated ↔
-      u = .established ∧ (x = .negated ∨ y = .negated)) := by
-  cases u <;> cases x <;> cases y <;> decide
-
-/-- 固定两项作业均按规范完成，改变一种检验不影响另一项判断。 -/
-theorem equipment_distinct_inspections (periodic supervised : FactStatus) :
-    (boilerUse.expected .established .established periodic,
-     boilerCleaning.expected .established .established supervised) = (periodic, supervised) := by
-  cases periodic <;> cases supervised <;> rfl
-
 -- 按原文顺序核主引及全部辅引位置。
 example :
     let pos := fun (s : LawSource.SourceText) => (s.provision.article, s.provision.paragraph)
@@ -275,9 +237,7 @@ example :
      dailyKinds.reading,
      beforeOpening.reading,
      noticeKinds.reading,
-     passengerNotice.reading,
-     boilerUse.reading,
-     boilerCleaning.reading].map
+     passengerNotice.reading].map
       (fun r => (pos r.source, r.supporting.map fun s => pos s.source)) =
     [((36, "1"), []),
      ((36, "1"), []),
@@ -289,8 +249,6 @@ example :
      ((43, "1"), []),
      ((43, "1"), [(43, "1")]),
      ((43, "2"), []),
-     ((43, "2"), [(43, "2")]),
-     ((44, "1"), []),
-     ((44, "2"), [])] := rfl
+     ((43, "2"), [(43, "2")])] := rfl
 
 end CnLaw.Semantics.SpecialEquipment.OperationalChecks
