@@ -74,6 +74,23 @@ theorem insurance_missing_base (r : Keeper → FactStatus) (b c : FactStatus) (f
   simp only [uninsured, keepers, List.map, List.foldr]
   cases r .owner <;> cases r .manager <;> cases b <;> rfl
 
+/-- 现时扣留依据只取决于身份、原未投保事实和补保状态，与保费基数及拟罚金额无关。 -/
+theorem insurance_retention_status (r : Keeper → FactStatus) (b c : FactStatus)
+    (p : Option Nat) (f : Nat) :
+    (uninsured.expected r b c p f).2.1 =
+      if r .owner = .established ∨ r .manager = .established then b.and c.not
+      else .undetermined := by
+  simp only [uninsured, keepers, List.map, List.foldr]
+  cases r .owner <;> cases r .manager <;> rfl
+
+-- 若缺基数时直接沿用原违法状态，已补保和补保待核两种情形都会误判为仍有扣留依据。
+example :
+    let check := fun c => uninsured.expected
+      (fun k => if k = .owner then .established else .negated) .established c none 190000
+    check .established = (.established, .negated, .undetermined) ∧
+    check .negated = (.established, .established, .undetermined) ∧
+    check .undetermined = (.established, .undetermined, .undetermined) := by decide
+
 /-- 第六项内部的两个要件。 -/
 @[legal_model] def forcedPassage : LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_04_044", "2021-04-29"⟩ 99 "1.6"

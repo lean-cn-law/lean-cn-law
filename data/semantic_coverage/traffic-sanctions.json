@@ -19,6 +19,12 @@
   },
   {
     "law_id": "cn_04_044",
+    "article": "98",
+    "module": "CnLaw.Semantics.Administrative.TrafficSanctions.DecisionProcedure",
+    "theorem": "CnLaw.Semantics.TrafficSanctions.DecisionProcedure.insurance_retention_status"
+  },
+  {
+    "law_id": "cn_04_044",
     "article": "99",
     "module": "CnLaw.Semantics.Administrative.TrafficSanctions.DecisionProcedure",
     "theorem": "CnLaw.Semantics.TrafficSanctions.DecisionProcedure.passage_elements"
