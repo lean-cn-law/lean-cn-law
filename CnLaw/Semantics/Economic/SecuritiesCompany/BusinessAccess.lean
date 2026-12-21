@@ -1,34 +1,25 @@
-import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Kernel.Organization
+import CnLaw.Semantics.CivilCommercial.SecuritiesCompany.BusinessControls
 
 /-!
 # 《中华人民共和国证券法》证券公司经营准入与业务变更
-2019-12-28 修订公布，2020-03-01 施行。第118至123条所选款句。
+2019-12-28 修订公布，2020-03-01 施行。第119至122条所选款句。
 https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212252/content.html
 
-先区分名义、申请期限和业务许可，再按法定项号核注册资本，最后查变更与关联融资。
+第118条第2款及第123条第2款沿用 BusinessControls。此处补充申请与禁业的并列判断、
+八项业务分类、注册资本分档及变更核准缺项。
 逐项输出局部条件。主体不符或未核实时不对其作公司专属判断，证据冲突记未定。
 -/
 
 namespace CnLaw.Semantics.SecuritiesCompany.BusinessAccess
 open CnLaw CnLaw.Organization
 
-/-- 任何单位和个人。依次输入设立批准、使用证券公司名义、开展证券业务活动。 -/
-@[legal_model] def nameBan : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 118 "2"
-       "未经国务院证券监督管理机构批准，任何单位和个人不得以证券公司名义开展证券业务活动。"
-     methods := [.literal]
-     conclusion := "未经批准与以该名义开展证券业务须同时具备才命中本款禁令。"
-     scopeNote := "仅核名义使用，不判断设立申请是否应获批准。"
-     externalFacts := ["同一主体、同一时点的批准、名义及业务活动。"] },
-   fun approval name activity => approval.not.and (name.and activity)⟩
+-- 第118条只用名义而未经营，主干直接排除禁令。
+example : BusinessControls.nameBan.expected .negated .established .negated = .negated := rfl
 
-theorem broker_name_elements (a n b : FactStatus) :
-    (nameBan.expected a n b = .established ↔
-      a = .negated ∧ n = .established ∧ b = .established) ∧
-    (nameBan.expected a n b = .negated ↔
-      a = .established ∨ n = .negated ∨ b = .negated) := by
-  cases a <;> cases n <;> cases b <;> decide
+-- 第123条保留业务属性与合规两个输入。关联人为客户，合规未明时不能解除独立担保禁令。
+example : BusinessControls.relatedRestrictions.expected .established
+    (fun r => if r = .affiliate then .established else .negated)
+    .established .established .undetermined = (.undetermined, .established) := rfl
 
 /-- 自领取营业执照至向法定机关申请经营许可的依法计入日数。另查无证禁业。 -/
 @[legal_model] def licenceCheck :
@@ -40,22 +31,31 @@ theorem broker_name_elements (a n b : FactStatus) :
      scopeNote := "第一项仅核已申请的及时性，第二项核禁令，不推断已经经营。"
      externalFacts := ["证券公司身份、依法计入日数（起算、顺延或申请未核时缺值）、持证状态。"] },
    fun company elapsed licensed =>
-     if company = .established then
-       (match elapsed with
-        | none => .undetermined
-        | some d => .ofBool (decide (d ≤ 15)), licensed.not)
-     else (.undetermined, .undetermined)⟩
+     (BusinessControls.filingTime.expected company elapsed,
+      BusinessControls.unlicensed.expected company licensed .established)⟩
+
+/-- 将经营固定为成立以询问若经营是否受禁。持证未知时不能把禁令判为否定。 -/
+theorem broker_filing_components (s l : FactStatus) (d : Option Nat) :
+    (licenceCheck.expected s d l).1 = BusinessControls.filingTime.expected s d ∧
+    (licenceCheck.expected s d l).2 =
+      (if s = .established then l.not else .undetermined) := by
+  cases s <;> cases l <;> exact ⟨rfl, rfl⟩
 
 theorem broker_filing_days (d : Nat) (l : FactStatus) :
     licenceCheck.expected .established (some d) l =
       (if d < 16 then .established else .negated, l.not) := by
-  change (FactStatus.ofBool (decide (d ≤ 15)), l.not) = _
-  by_cases h : d ≤ 15
-  · simp [h, show d < 16 by omega, FactStatus.ofBool]
-  · simp [h, show ¬ d < 16 by omega, FactStatus.ofBool]
+  apply Prod.ext
+  · rw [(broker_filing_components _ _ _).1, BusinessControls.securities_filing_day_cases]
+    simp
+    split <;> split <;> first | rfl | omega
+  · exact (broker_filing_components _ _ _).2
 
 theorem broker_filing_missing (l : FactStatus) :
-    licenceCheck.expected .established none l = (.undetermined, l.not) := rfl
+    licenceCheck.expected .established none l = (.undetermined, l.not) := by
+  cases l <;> rfl
+
+example : licenceCheck.expected .established (some 15) .undetermined =
+    (.established, .undetermined) := rfl
 
 example : [14, 15, 16].map (fun d => licenceCheck.expected .established (some d) .negated) =
     [(.established, .established), (.established, .established), (.negated, .established)] := by rfl
@@ -114,6 +114,24 @@ theorem broker_access_elements (c a l : FactStatus) :
     (businessAccess.expected c a l = .negated ↔
       c = .established ∧ (a = .negated ∨ l = .negated)) := by
   cases c <;> cases a <;> cases l <;> decide
+
+/-- 固定八项顺序，防止前三项互换时资本分档不变却错配项号。 -/
+theorem broker_category_order :
+    categories.expected = [.brokerage, .advice, .financialAdvisory, .underwritingAndSponsorship,
+      .margin, .marketMaking, .proprietary, .other] := rfl
+
+/-- 按所查项取核准事实。第5项与主干同值，其他七项不能借用第5项的核准。 -/
+theorem broker_item_access (s l : FactStatus) (a : Business → FactStatus) (b : Business) :
+    businessAccess.expected s (a b) l =
+      (if s ≠ .established then .undetermined
+       else if a b = .negated ∨ l = .negated then .negated
+       else if a b = .established ∧ l = .established then .established else .undetermined) := by
+  cases s <;> cases a b <;> cases l <;> decide
+
+example (s a l : FactStatus) :
+    businessAccess.expected s a l = BusinessControls.marginEntry.expected s a l := rfl
+
+example : businessAccess.expected .established .undetermined .established = .undetermined := rfl
 
 theorem broker_licence_independent (d : Option Nat) (a : FactStatus) :
     (licenceCheck.expected .established d .negated).2 = .established ∧
@@ -260,74 +278,41 @@ theorem broker_change_outstanding (f : SubjectMatter → FactStatus) (a : FactSt
   simp only [changeReview, ite_true]
   cases (f .businessScope).or ((f .majorShareholder).or (f .controller)) <;> cases a <;> decide
 
-/-- 第123条第2款的受益人关系，两者可同时成立。 -/
-@[legal_model, legal_non_action] inductive Tie where
-  | shareholder | shareholderAffiliate
-  deriving DecidableEq
+/-- 直接从三类变更和本次核准刻画缺项。未确认变更且未排除全部变更时，无核准仍待核。 -/
+theorem broker_change_gap_cases (f : SubjectMatter → FactStatus) (a : FactStatus) :
+    (changeReview.expected .established f a).2 =
+      (if a = .established ∨
+          (f .businessScope = .negated ∧ f .majorShareholder = .negated ∧ f .controller = .negated)
+       then .negated
+       else if a = .negated ∧ (f .businessScope = .established ∨
+          f .majorShareholder = .established ∨ f .controller = .established)
+       then .established else .undetermined) := by
+  simp only [changeReview, ite_true]
+  cases f .businessScope <;> cases f .majorShareholder <;> cases f .controller <;> cases a <;> decide
 
-@[legal_model] def ties : LegalModel (List Tie) :=
-  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 123 "2"
-       "其股东或者股东的关联人"
-     methods := [.literal]
-     conclusion := "两类关系任一成立即可，不要求两者兼具。"
-     scopeNote := "关联关系指向股东。" },
-   [.shareholder, .shareholderAffiliate]⟩
-
-@[legal_model] def tieTerms : LegalModel.EnumerationMapping ties :=
-  { entries := [("其股东", [.shareholder]), ("股东的关联人", [.shareholderAffiliate])] }
-
-/-- 同一受益人，分别问拟提供的融资及另行提供的担保是否受禁。
-合规融资融券按该笔融资自身核实，不能用另一笔业务替代。 -/
-@[legal_model] def relatedBan :
-    LegalModel (FactStatus → (Tie → FactStatus) → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 123 "2"
-       "证券公司除依照规定为其客户提供融资融券外，不得为其股东或者股东的关联人提供融资或者担保。"
-     methods := [.literal]
-     conclusion := "客户身份和本笔融资属于依规融资融券共同构成例外，不能延及独立担保。"
-     scopeNote := "仅核本款禁令，不认定客户有权开户或融资。"
-     externalFacts := ["公司身份、股东及股东关联人关系、客户身份、融资融券性质及除客户身份外的合规要件。"] },
-   fun company relation customer compliantMargin =>
-     if company = .established then
-       let related := (relation .shareholder).or (relation .shareholderAffiliate)
-       (related.and (customer.and compliantMargin).not, related)
-     else (.undetermined, .undetermined)⟩
-
-theorem broker_related_guarantee (r : Tie → FactStatus) (c m : FactStatus) :
-    ((relatedBan.expected .established r c m).2 = .established ↔
-      r .shareholder = .established ∨ r .shareholderAffiliate = .established) ∧
-    ((relatedBan.expected .established r c m).2 = .negated ↔
-      r .shareholder = .negated ∧ r .shareholderAffiliate = .negated) := by
-  simp only [relatedBan, ite_true]
-  cases r .shareholder <;> cases r .shareholderAffiliate <;> decide
-
-theorem broker_margin_exception (r : Tie → FactStatus) (c m : FactStatus) :
-    let bans := relatedBan.expected .established r c m
-    (bans.1 = .established ↔ bans.2 = .established ∧ (c = .negated ∨ m = .negated)) ∧
-    (bans.1 = .negated ↔ bans.2 = .negated ∨ (c = .established ∧ m = .established)) := by
-  simp only [relatedBan, ite_true]
-  cases (r .shareholder).or (r .shareholderAffiliate) <;> cases c <;> cases m <;> decide
+example : changeReview.expected .established
+    (fun m => if m = .controller then .undetermined else .negated) .negated =
+    (.undetermined, .undetermined) := rfl
 
 theorem broker_unverified_company (s a l : FactStatus) (d : Option Nat)
-    (f : SubjectMatter → FactStatus) (r : Tie → FactStatus) (h : s ≠ .established) :
+    (f : SubjectMatter → FactStatus) (h : s ≠ .established) :
     licenceCheck.expected s d l = (.undetermined, .undetermined) ∧
     businessAccess.expected s a l = .undetermined ∧
-    changeReview.expected s f a = (.undetermined, .undetermined) ∧
-    relatedBan.expected s r a l = (.undetermined, .undetermined) := by
-  simp [licenceCheck, businessAccess, changeReview, relatedBan, h]
+    changeReview.expected s f a = (.undetermined, .undetermined) := by
+  cases s <;> first | contradiction | exact ⟨rfl, rfl, rfl⟩
 
 -- 按原文顺序同时锁定主引与全部辅引位置。
 example :
-    let readings := [nameBan.reading, licenceCheck.reading, categories.reading, businessAccess.reading,
-      capitalFloor.reading, adjustment.reading, matters.reading, changeReview.reading,
-      ties.reading, relatedBan.reading]
+    let readings := [licenceCheck.reading, categories.reading, businessAccess.reading,
+      capitalFloor.reading, adjustment.reading, matters.reading, changeReview.reading]
     (readings.map fun r => (r.source :: r.supporting.map (·.source)).map
       (fun s => (s.provision.article, s.provision.paragraph))) =
-      [[(118,"2")], [(119,"3")],
+      [[(119,"3")],
        [(120,"1"), (120,"1.1"), (120,"1.2"), (120,"1.3"), (120,"1.4"),
         (120,"1.5"), (120,"1.6"), (120,"1.7"), (120,"1.8")],
        [(120,"1"), (120,"1.1"), (120,"1.2"), (120,"1.3"), (120,"1.4"),
         (120,"1.5"), (120,"1.6"), (120,"1.7"), (120,"1.8")],
        [(121,"1"), (120,"1")], [(121,"2"), (121,"1")],
-       [(122,"1")], [(122,"1"), (122,"1")], [(123,"2")], [(123,"2")]] := by rfl
+       [(122,"1")], [(122,"1"), (122,"1")]] := by rfl
 
 end CnLaw.Semantics.SecuritiesCompany.BusinessAccess

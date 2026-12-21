@@ -1,9 +1,9 @@
 [
   {
     "law_id": "cn_03_013",
-    "article": "118",
+    "article": "119",
     "module": "CnLaw.Semantics.Economic.SecuritiesCompany.BusinessAccess",
-    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_name_elements"
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_filing_components"
   },
   {
     "law_id": "cn_03_013",
@@ -22,6 +22,18 @@
     "article": "120",
     "module": "CnLaw.Semantics.Economic.SecuritiesCompany.BusinessAccess",
     "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_access_elements"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "120",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.BusinessAccess",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_category_order"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "120",
+    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.BusinessAccess",
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_item_access"
   },
   {
     "law_id": "cn_03_013",
@@ -79,15 +91,9 @@
   },
   {
     "law_id": "cn_03_013",
-    "article": "123",
+    "article": "122",
     "module": "CnLaw.Semantics.Economic.SecuritiesCompany.BusinessAccess",
-    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_related_guarantee"
-  },
-  {
-    "law_id": "cn_03_013",
-    "article": "123",
-    "module": "CnLaw.Semantics.Economic.SecuritiesCompany.BusinessAccess",
-    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_margin_exception"
+    "theorem": "CnLaw.Semantics.SecuritiesCompany.BusinessAccess.broker_change_gap_cases"
   },
   {
     "law_id": "cn_03_013",
