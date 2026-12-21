@@ -69,6 +69,12 @@
     "law_id": "cn_06_022",
     "article": "92",
     "module": "CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.CorrectionAndLiability.equipment_revocation_candidates_projections"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability",
     "theorem": "CnLaw.Semantics.SpecialEquipment.CorrectionAndLiability.equipment_revocation_candidates_apply"
   },
   {

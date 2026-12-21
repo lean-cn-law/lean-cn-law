@@ -340,6 +340,24 @@ example : revocation.expected .both .established .established .negated .establis
     LegalModel (Interpretation.Candidate RevocationFacts × Interpretation.Candidate RevocationFacts) :=
   ⟨revocation.reading, (bothBreachesCandidate, eitherBreachCandidate)⟩
 
+/-- 成对入口按顺序返回两个完整候选，包括各自对任意事实的判定。 -/
+theorem equipment_revocation_candidates_projections :
+    revocationCandidates.expected.1 = bothBreachesCandidate ∧
+    revocationCandidates.expected.2 = eitherBreachCandidate :=
+  ⟨rfl, rfl⟩
+
+-- 只违反操作规程，身份、失职与因果均确认。错接后第二项不再满足投影等式。
+example :
+    let wrong := { eitherBreachCandidate with holds := bothBreachesCandidate.holds }
+    let x : RevocationFacts := ⟨.established, .established, .established, .negated, .established⟩
+    revocationCandidates.expected.2.holds x ∧ ¬ wrong.holds x ∧
+      wrong ≠ eitherBreachCandidate := by
+  intro wrong x
+  have yes : eitherBreachCandidate.holds x := rfl
+  have no : ¬ wrong.holds x := by intro h; cases h
+  rw [equipment_revocation_candidates_projections.2]
+  exact ⟨yes, no, fun h => no (h.symm ▸ yes)⟩
+
 /-- 两候选同条异名。不能以失职、违规或因果未明为由把案件移出比较范围。 -/
 theorem equipment_revocation_candidates_apply (x : RevocationFacts) :
     bothBreachesCandidate.provisionId = "cn_06_022#art92" ∧
@@ -456,7 +474,10 @@ theorem equipment_construction_route (u : Setting → FactStatus) (s m i w : Fac
     (result.1 = .established ↔ s = .established ∧ m = .established ∧
       (i = .established ∨ w = .established)) ∧
     (result.1 = .negated ↔ s = .negated ∨ m = .negated ∨ (i = .negated ∧ w = .negated)) ∧
-    result.2 = (if exclusion.expected u = .negated then result.1 else .undetermined) := by
+    result.2 = (if exclusion.expected u = .negated then result.1 else .undetermined) ∧
+    result.2 = (if u .militaryEquipment = .negated ∧ u .nuclearFacility = .negated ∧
+      u .aerospaceCraft = .negated then (s.and m).and (i.or w) else .undetermined) := by
+  simp only [← (equipment_exclusion_scope u).2]
   cases s <;> cases m <;> cases i <;> cases w <;> simp [constructionSupervision] <;> decide
 
 theorem equipment_supervision_overlap (u : Setting → FactStatus)
