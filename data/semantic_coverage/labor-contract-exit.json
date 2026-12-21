@@ -70,5 +70,11 @@
     "article": "48",
     "module": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies",
     "theorem": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies.exit_impossible_damages"
+  },
+  {
+    "law_id": "cn_06_018",
+    "article": "48",
+    "module": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies",
+    "theorem": "CnLaw.Semantics.Social.LaborContractExit.PerformanceAndRemedies.exit_clause_conditions"
   }
 ]

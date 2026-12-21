@@ -228,6 +228,22 @@ theorem exit_impossible_damages (r : FactStatus) :
       (.undetermined, .undetermined) := by
   cases r <;> decide
 
+/-- 第48条两段均以违法为前提。前段只另查请求，后段另查不请求或已不能履行。 -/
+theorem exit_clause_conditions (u r i : FactStatus) :
+    (remedies.expected u r i).1 = (u.and r, u.and (r.not.or i)) := rfl
+
+-- 已请求且能履行。交换两段会把首对误报为（否，是），次对不变。
+example : remedies.expected .established .established .negated =
+    ((.established, .negated), (.established, .negated)) := rfl
+
+-- 已请求，能否履行待核。前段成立，后段和两项救济待核。
+example : remedies.expected .established .established .undetermined =
+    ((.established, .undetermined), (.undetermined, .undetermined)) := rfl
+
+-- 已请求但已不能履行。两段均命中，最终只付赔偿金。
+example : remedies.expected .established .established .established =
+    ((.established, .established), (.negated, .established)) := rfl
+
 -- 逐模型锁定主引及其辅引的位置。
 example :
     let readings := [refusal.reading, details.reading, unaffected.reading, consent.reading,

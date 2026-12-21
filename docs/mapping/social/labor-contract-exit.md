@@ -14,6 +14,6 @@
 | 44 第1、4项 | 约定期满仍有续延等障碍时，期满路径不成立。障碍由外部核定，另见第45条。单位被依法宣告破产仍独立构成终止事由。 | `exit_expiry_ground`、`exit_bankruptcy_independent` |
 | 46 第2项 | 双方协商一致且实际解除，单位提出才触发本项经济补偿。仅劳动者提出时本项不成立，提出方不明时待核。 | `exit_negotiated_pay_test`、`exit_initiator_difference` |
 | 46 第5项 | 固定期限合同因期满终止，单位维持或提高约定条件提出续订且劳动者不同意，才适用例外。单位降低条件时，即使拒绝事实不明，本项仍要求补偿。 | `exit_expiry_pay_test`、`exit_renewal_exception` |
-| 48 | 单位违法解除或终止，劳动者请求但已不能履行，两段文字的条件同时成立。后段把不能履行列为独立赔偿事由，故此时只付赔偿金。请求且能履行时继续履行，未请求时应付赔偿金。已请求但履行可能性不明时两项待核。 | `exit_clause_overlap`、`exit_remedy_split`、`exit_impossible_damages` |
+| 48 | 单位违法解除或终止，劳动者请求但已不能履行，两段文字的条件同时成立。后段把不能履行列为独立赔偿事由，故此时只付赔偿金。请求且能履行时继续履行，未请求时应付赔偿金。已请求但履行可能性不明时，前段成立，后段和两项救济待核。 | `exit_clause_conditions`、`exit_clause_overlap`、`exit_remedy_split`、`exit_impossible_damages` |
 
 第48条的条件重合不证明救济可以并取，也未据此认定立法缺陷。[劳动争议司法解释（二）第16、21条](https://www.court.gov.cn/fabu/xiangqing/472691.html)（2025-09-01 起施行）规定法院可以认定不能继续履行的情形。已有 ContinuedPerformance 模块核对认定依据，本专题输入实际认定结果。第46条只查两项，未核算第47条经济补偿或第87条赔偿金金额。
