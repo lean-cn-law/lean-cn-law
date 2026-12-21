@@ -4,7 +4,7 @@
 
 [PRC Law on the Popularization of Agricultural Technology](https://flk.npc.gov.cn/) (`cn_05_014`, enacted and effective 1993-07-02; first amended 2012-08-31, effective 2013-01-01; second amended and effective 2024-04-26 by Decision of the 9th Session of the 14th NPC Standing Committee, Presidential Order No. 24).
 This topic uses the `2024-04-26` text in force (the 2024 amendment updated ministerial names in Arts. 9, 19, and 23(2) only; Arts. 13, 14, 21, 22, 24, 28, 36, 37, and 38 modeled here are verbatim identical to the 2012 text and were verified against official publications and the repository's pinned mirror `lexifina/china-law@8cfb75cf` `法律/农业技术推广法/第*.md` with zero textual discrepancies).
-Module and namespace: `CnLaw.Semantics.Economic.AgriculturalTechExtension.StaffingAndLiability` ([source](../../../CnLaw/Semantics/Economic/AgriculturalTechExtension/StaffingAndLiability.lean)). Verbatim quotations, readings, enumeration mappings, and external facts are bound via `@[legal_source]`, `@[legal_model]`, and `LegalModel.EnumerationMapping`.
+Module and namespace: `CnLaw.Semantics.Economic.AgriculturalTechExtension.StaffingAndLiability` ([source](../../../../CnLaw/Semantics/Economic/AgriculturalTechExtension/StaffingAndLiability.lean)). Verbatim quotations, readings, enumeration mappings, and external facts are bound via `@[legal_source]`, `@[legal_model]`, and `LegalModel.EnumerationMapping`.
 
 | Provision | Scope and key boundaries | Public theorems |
 | --- | --- | --- |
