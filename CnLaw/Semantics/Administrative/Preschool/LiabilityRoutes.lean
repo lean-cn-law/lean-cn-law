@@ -50,16 +50,25 @@ theorem preschool_transfer_alone (land : FactStatus) :
     correction.expected .negated .negated .established land = (.established, .undetermined) := by
   cases land <;> decide
 
-/-- 各行为均针对儿童。后果须能归因于所查第3项行为。 -/
+/-- 第80条逐项录入行为及后果。 -/
 @[legal_model] structure Conduct where
+  /-- 第1项：体罚儿童。 -/
   corporal : FactStatus
+  /-- 第1项：变相体罚儿童。 -/
   disguised : FactStatus
+  /-- 第2项：歧视儿童。 -/
   discrimination : FactStatus
+  /-- 第2项：侮辱儿童。 -/
   insult : FactStatus
+  /-- 第2项：虐待儿童。 -/
   abuse : FactStatus
+  /-- 第2项：性侵害儿童。 -/
   sexualAssault : FactStatus
+  /-- 第3项：按适用的职业道德规范独立认定违规，不另要求行为直接针对儿童。 -/
   ethics : FactStatus
+  /-- 第3项：危害儿童身心安全。 -/
   danger : FactStatus
+  /-- 第3项：不良后果须能归因于所查的第3项行为。 -/
   adverse : FactStatus
 
 /-- true 表示逗号后的结果要求统摄两支，false 仅作就近修饰的对照。 -/
@@ -131,6 +140,22 @@ theorem preschool_ethics_scope :
       (fun x => (staffMeasures.expected false x .established .negated).1 = .established) := by
   exact ⟨⟨.negated, .negated, .negated, .negated, .negated, .negated,
     .established, .negated, .negated⟩, by decide⟩
+
+-- 教师对家长的行为已构成职业道德违规，且造成可归责的不良后果。
+-- 身份和情节严重均已确认。两种读法下，误把 ethics 记为否会同时漏掉禁业与吊证。
+example (shared : Bool) (ethics : FactStatus) :
+    staffMeasures.expected shared
+      ⟨.negated, .negated, .negated, .negated, .negated, .negated,
+       ethics, .negated, .established⟩ .established .established = (ethics, ethics) := by
+  cases shared <;> cases ethics <;> rfl
+
+-- 仍仅有职业道德违规，但未造成不良后果。共同修饰与就近修饰的两项触发结果相反。
+example :
+    let x : Conduct := ⟨.negated, .negated, .negated, .negated, .negated, .negated,
+      .established, .negated, .negated⟩
+    staffMeasures.expected true x .established .established = (.negated, .negated) ∧
+    staffMeasures.expected false x .established .established = (.established, .established) :=
+  ⟨rfl, rfl⟩
 
 example : staffMeasures.expected true
     ⟨.negated, .established, .negated, .negated, .negated, .negated,
