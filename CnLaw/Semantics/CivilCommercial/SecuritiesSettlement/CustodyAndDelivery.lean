@@ -53,6 +53,20 @@ private theorem notYes (a : FactStatus) :
      let duty := venues.expected.foldr (fun v r => (traded v).or r) FactStatus.negated
      (duty, duty.and full.not)⟩
 
+theorem securities_custody_status (t : Venue → FactStatus) (full : FactStatus) :
+    custody.expected t full =
+      let traded := (t .exchange).or (t .otherApprovedNational)
+      (traded, traded.and full.not) := by
+  have h (x : FactStatus) : x.or .negated = x := by cases x <;> rfl
+  simp only [custody, venues, List.foldr, h]
+
+-- 交易已核。存管待核时不能排除缺口，明确未全部存管才确认缺口。
+example : custody.expected (fun _ => .established) .undetermined =
+    (.established, .undetermined) := rfl
+
+example : custody.expected (fun _ => .established) .negated =
+    (.established, .established) := rfl
+
 theorem custody_routes_iff (t : Venue → FactStatus) (f : FactStatus) :
     ((custody.expected t f).1 = .established ↔
       t .exchange = .established ∨ t .otherApprovedNational = .established) ∧
@@ -74,6 +88,16 @@ theorem custody_unverified_route (f : FactStatus) :
      externalFacts := ["机构身份、确认、提供两项行为各自是否发生、各自所据是否为登记结算结果。"] },
    fun agency confirmed basis supplied source =>
      (scopedFact agency (basis.and confirmed), scopedFact agency (source.and supplied))⟩
+
+theorem holder_record_status (agency confirmed basis supplied source : FactStatus) :
+    holderRecord.expected agency confirmed basis supplied source =
+      if agency = .established then (basis.and confirmed, source.and supplied)
+      else (.undetermined, .undetermined) := by
+  cases agency <;> rfl
+
+-- 提供资料的依据待核，不影响已核实的确认行为，也不能据此否定提供项。
+example : holderRecord.expected .established .established .established .established .undetermined =
+    (.established, .undetermined) := rfl
 
 theorem holder_record_checks (c b s t : FactStatus) :
     let r := holderRecord.expected .established c b s t
@@ -106,6 +130,18 @@ theorem holder_record_scope (a c b s t : FactStatus) (h : a ≠ .established) :
    fun agency paid pursued =>
      if paid = .negated ∧ pursued = .established then (.undetermined, .undetermined)
      else (scopedFact agency paid, scopedFact agency (paid.and pursued.not))⟩
+
+theorem settlement_fund_status (designated special managed : FactStatus) :
+    (fundCustody.expected designated special managed).1 = designated.and special ∧
+    (fundCustody.expected designated special managed).2 = managed := by
+  exact ⟨rfl, rfl⟩
+
+-- 只改变专项管理，指定银行专户存放仍成立。
+example : fundCustody.expected .established .established .negated =
+    (.established, .negated) := rfl
+
+example : fundCustody.expected .established .established .established =
+    (.established, .established) := rfl
 
 theorem settlement_fund_controls (d s m : FactStatus) :
     fundCustody.expected d s m = (.established, .established) ↔
@@ -303,6 +339,18 @@ theorem net_settlement_guarantee (g : FactStatus) :
      let covered := (collected asset).and (.ofBool (assets.expected.contains asset))
      (scopedFact agency covered, scopedFact agency (covered.and separate.not),
        scopedFact agency (covered.and (rules.and (traded.and clearing)).not))⟩
+
+theorem settlement_execution_by_asset (a : FactStatus) (k : Asset) (c : Asset → FactStatus)
+    (s r t l : FactStatus) :
+    (assetProtection.expected a k c s r t l).1 =
+      if a = .established then c k else .undetermined := by
+  have h : FactStatus.ofBool (assets.expected.contains k) = .established := by cases k <;> rfl
+  simp only [assetProtection, scopedFact, h, FactStatus.and_established]
+
+-- 即使收取事实成立，主体待核时也不能肯定执行禁令。
+example : assetProtection.expected .undetermined .settlementFunds (fun _ => .established)
+    .negated .established .negated .established =
+    (.undetermined, .undetermined, .undetermined) := rfl
 
 theorem settlement_execution_bar (k : Asset) (c : Asset → FactStatus) (s r t l : FactStatus) :
     (assetProtection.expected .established k c s r t l).1 = c k := by

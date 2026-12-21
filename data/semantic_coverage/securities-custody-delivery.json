@@ -3,6 +3,12 @@
     "law_id": "cn_03_013",
     "article": "150",
     "module": "CnLaw.Semantics.CivilCommercial.SecuritiesSettlement.CustodyAndDelivery",
+    "theorem": "CnLaw.Semantics.SecuritiesSettlement.CustodyAndDelivery.securities_custody_status"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "150",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesSettlement.CustodyAndDelivery",
     "theorem": "CnLaw.Semantics.SecuritiesSettlement.CustodyAndDelivery.custody_routes_iff"
   },
   {
@@ -15,6 +21,12 @@
     "law_id": "cn_03_013",
     "article": "151",
     "module": "CnLaw.Semantics.CivilCommercial.SecuritiesSettlement.CustodyAndDelivery",
+    "theorem": "CnLaw.Semantics.SecuritiesSettlement.CustodyAndDelivery.holder_record_status"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "151",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesSettlement.CustodyAndDelivery",
     "theorem": "CnLaw.Semantics.SecuritiesSettlement.CustodyAndDelivery.holder_record_checks"
   },
   {
@@ -22,6 +34,12 @@
     "article": "151",
     "module": "CnLaw.Semantics.CivilCommercial.SecuritiesSettlement.CustodyAndDelivery",
     "theorem": "CnLaw.Semantics.SecuritiesSettlement.CustodyAndDelivery.holder_record_scope"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "155",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesSettlement.CustodyAndDelivery",
+    "theorem": "CnLaw.Semantics.SecuritiesSettlement.CustodyAndDelivery.settlement_fund_status"
   },
   {
     "law_id": "cn_03_013",
@@ -106,6 +124,12 @@
     "article": "158",
     "module": "CnLaw.Semantics.CivilCommercial.SecuritiesSettlement.CustodyAndDelivery",
     "theorem": "CnLaw.Semantics.SecuritiesSettlement.CustodyAndDelivery.net_settlement_guarantee"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "159",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesSettlement.CustodyAndDelivery",
+    "theorem": "CnLaw.Semantics.SecuritiesSettlement.CustodyAndDelivery.settlement_execution_by_asset"
   },
   {
     "law_id": "cn_03_013",
