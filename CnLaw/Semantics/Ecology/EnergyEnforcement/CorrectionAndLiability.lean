@@ -42,6 +42,9 @@ open CnLaw CnLaw.Organization
    fun actor missing improper order overdue fen =>
      stages actor (missing.or improper) order overdue 1000000 3000000 fen⟩
 
+theorem energy_label_conduct (actor missing improper order overdue : FactStatus) (fen : Nat) :
+    (labelFiling.expected actor missing improper order overdue fen).conduct = missing.or improper := by rfl
+
 /-- 两种行为分别核实，任一成立即可，全部否定才排除。 -/
 theorem energy_label_grounds (a b o d : FactStatus) (n : Nat) :
     ((labelFiling.expected .established a b o d n).correction = .established ↔
@@ -61,6 +64,9 @@ theorem energy_label_grounds (a b o d : FactStatus) (n : Nat) :
    fun unit equipment use order overdue fen =>
      stages unit (equipment.or use) order overdue 1000000 5000000 fen⟩
 
+theorem energy_meter_conduct (unit equipment use order overdue : FactStatus) (fen : Nat) :
+    (metering.expected unit equipment use order overdue fen).conduct = equipment.or use := by rfl
+
 /-- 两种行为分别核实，任一成立即可，全部否定才排除。 -/
 theorem energy_meter_grounds (a b o d : FactStatus) (n : Nat) :
     ((metering.expected .established a b o d n).correction = .established ↔
@@ -79,6 +85,9 @@ theorem energy_meter_grounds (a b o d : FactStatus) (n : Nat) :
      externalFacts := ["适格主体、违法向本单位职工无偿供能、违法包费、实际限改、逾期仍未改。"] },
    fun actor free flat order overdue fen =>
      stages actor (free.or flat) order overdue 5000000 20000000 fen⟩
+
+theorem staff_energy_conduct (actor free flat order overdue : FactStatus) (fen : Nat) :
+    (staffSupply.expected actor free flat order overdue fen).conduct = free.or flat := by rfl
 
 /-- 两种行为分别核实，任一成立即可，全部否定才排除。 -/
 theorem staff_energy_grounds (a b o d : FactStatus) (n : Nat) :
@@ -109,6 +118,9 @@ theorem staff_energy_grounds (a b o d : FactStatus) (n : Nat) :
      let liability := if grid ≠ .established ∨ (breach = .negated ∧ caused = .established)
        then .undetermined else breach.and caused
      ⟨breach, order, liability⟩⟩
+
+theorem grid_energy_conduct (grid connection tariff caused : FactStatus) :
+    (gridRemedies.expected grid connection tariff caused).conduct = connection.or tariff := by rfl
 
 theorem grid_energy_order (a b l : FactStatus) :
     ((gridRemedies.expected .established a b l).correction = .established ↔
@@ -147,6 +159,9 @@ theorem grid_energy_loss (a b l : FactStatus) :
          ¬ (supervisor = .established ∧ other = .established) then breach else .undetermined
      ⟨breach, warning, warning, personnel⟩⟩
 
+theorem energy_purchase_conduct (scope priority obsolete supervisor other : FactStatus) :
+    (publicPurchase.expected scope priority obsolete supervisor other).conduct = priority.or obsolete := by rfl
+
 theorem energy_purchase_warning (a b s t : FactStatus) :
     let r := publicPurchase.expected .established a b s t
     r.warning = r.mayAlsoFine ∧
@@ -177,6 +192,14 @@ theorem energy_remedies_scope (u a b s t : FactStatus) (h : u ≠ .established) 
      externalFacts := ["重点用能单位、本条岗位管理违法、实际责令、拒不改正。"] },
    fun key violation order refusal fen =>
      stages key violation order refusal 1000000 3000000 fen⟩
+
+theorem energy_key_conduct (key violation order refusal : FactStatus) (fen : Nat) :
+    (keyRefusal.expected key violation order refusal fen).conduct = violation := by rfl
+
+/-- 主体已确认时，是否应责令只看岗位管理违法事实。实际下令与拒改另用于判断罚款。 -/
+theorem energy_key_correction (key violation order refusal : FactStatus) (fen : Nat) :
+    (keyRefusal.expected key violation order refusal fen).correction =
+      if key = .established then violation else .undetermined := by rfl
 
 theorem energy_refusal_required (v o r : FactStatus) (n : Nat) :
     ((keyRefusal.expected .established v o r n).fine = .established ↔
@@ -227,6 +250,22 @@ theorem energy_meter_supply_intersection (u a b o d : FactStatus) (n : Nat) :
      (staffSupply.expected u a b o d n).withinBand = true) ↔ n = 5000000 := by
   rw [(energy_correction_bands u a b o d n).2.1, (energy_correction_bands u a b o d n).2.2.1]
   omega
+
+-- 第84条已查实违法，尚未下令。若用实际命令代替应责令，改正判断会误为否定。
+example : (keyRefusal.expected .established .established .negated .negated 1000000).correction =
+    .established := rfl
+
+-- 第73条第2款两项均否，行为不能恒为成立。
+example : (labelFiling.expected .established .negated .negated .negated .negated 1000000).conduct =
+    .negated := rfl
+
+-- 第78条仅违反并网要求，不能因电网企业身份已确认就排除行为。
+example : (gridRemedies.expected .established .established .negated .negated).conduct =
+    .established := rfl
+
+-- 第81条仅违反优先采购要求，公共机构的行为仍成立。
+example : (publicPurchase.expected .established .established .negated .undetermined
+    .undetermined).conduct = .established := rfl
 
 example : (metering.expected .established .established .undetermined .established
     .established 5000000).fine = .established ∧
