@@ -178,15 +178,23 @@ theorem equipment_record_and_refusal (c p h r : FactStatus) :
         else .undetermined), r) := by
   cases c <;> cases p <;> cases h <;> rfl
 
-theorem equipment_unconfirmed_scope (s a b c d : FactStatus) (n : Option Nat)
+theorem equipment_unconfirmed_scope (s t a b c d : FactStatus) (n : Option Nat)
     (hs : s ≠ .established) :
     decisionCheck.expected s n a b = (.undetermined, .undetermined, .undetermined) ∧
     oversight.expected s a b c d = (.undetermined, .undetermined, .undetermined) ∧
-    (repeatDemands.expected s a a b c d).1 = .undetermined ∧
-    (repeatDemands.expected a s a b c d).2 = .undetermined ∧
+    (repeatDemands.expected s t a b c d).1 = .undetermined ∧
+    (repeatDemands.expected t s a b c d).2 = .undetermined ∧
     inspectionTeam.expected s n a = (.undetermined, .undetermined, .undetermined) ∧
     inspectionRecord.expected s a b c d = (.undetermined, .undetermined) := by
   simp [decisionCheck, oversight, repeatDemands, inspectionTeam, inspectionRecord, inScope, hs]
+
+-- 异地许可待核时，即使设备范围已确认，也不能排除重复许可违反。
+example : repeatDemands.expected .undetermined .established .undetermined
+    .established .established .established = (.undetermined, .established) := rfl
+
+-- 生产单位范围已确认也不能替代设备范围核定，重复检验违反仍待核。
+example : repeatDemands.expected .established .undetermined .undetermined
+    .established .established .established = (.undetermined, .undetermined) := rfl
 
 -- 按法条次序同时固定主引和辅引位置。
 example :
