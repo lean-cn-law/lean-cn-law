@@ -33,6 +33,12 @@
     "law_id": "cn_03_013",
     "article": "155",
     "module": "CnLaw.Semantics.CivilCommercial.SecuritiesSettlement.CustodyAndDelivery",
+    "theorem": "CnLaw.Semantics.SecuritiesSettlement.CustodyAndDelivery.settlement_recourse_status"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "155",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesSettlement.CustodyAndDelivery",
     "theorem": "CnLaw.Semantics.SecuritiesSettlement.CustodyAndDelivery.settlement_recourse_gap"
   },
   {
@@ -46,6 +52,18 @@
     "article": "155",
     "module": "CnLaw.Semantics.CivilCommercial.SecuritiesSettlement.CustodyAndDelivery",
     "theorem": "CnLaw.Semantics.SecuritiesSettlement.CustodyAndDelivery.settlement_recourse_after_payment"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "157",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesSettlement.CustodyAndDelivery",
+    "theorem": "CnLaw.Semantics.SecuritiesSettlement.CustodyAndDelivery.broker_application_status"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "157",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesSettlement.CustodyAndDelivery",
+    "theorem": "CnLaw.Semantics.SecuritiesSettlement.CustodyAndDelivery.securities_document_status"
   },
   {
     "law_id": "cn_03_013",
@@ -75,6 +93,12 @@
     "law_id": "cn_03_013",
     "article": "158",
     "module": "CnLaw.Semantics.CivilCommercial.SecuritiesSettlement.CustodyAndDelivery",
+    "theorem": "CnLaw.Semantics.SecuritiesSettlement.CustodyAndDelivery.net_settlement_status"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "158",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesSettlement.CustodyAndDelivery",
     "theorem": "CnLaw.Semantics.SecuritiesSettlement.CustodyAndDelivery.net_settlement_omission"
   },
   {
@@ -88,6 +112,18 @@
     "article": "159",
     "module": "CnLaw.Semantics.CivilCommercial.SecuritiesSettlement.CustodyAndDelivery",
     "theorem": "CnLaw.Semantics.SecuritiesSettlement.CustodyAndDelivery.settlement_execution_bar"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "159",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesSettlement.CustodyAndDelivery",
+    "theorem": "CnLaw.Semantics.SecuritiesSettlement.CustodyAndDelivery.settlement_account_by_asset"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "159",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesSettlement.CustodyAndDelivery",
+    "theorem": "CnLaw.Semantics.SecuritiesSettlement.CustodyAndDelivery.settlement_use_by_asset"
   },
   {
     "law_id": "cn_03_013",

@@ -112,6 +112,16 @@ theorem settlement_fund_controls (d s m : FactStatus) :
       (d = .established ∧ s = .established) ∧ m = .established := by
   simp [fundCustody, FactStatus.and_eq_established_iff]
 
+theorem settlement_recourse_status (agency paid pursued : FactStatus) :
+    fundRecourse.expected agency paid pursued =
+      if agency = .established then
+        if paid = .negated ∧ pursued = .established then (.undetermined, .undetermined)
+        else (paid, paid.and pursued.not)
+      else (.undetermined, .undetermined) := by
+  cases agency <;> cases paid <;> cases pursued <;> decide
+
+example : fundRecourse.expected .established .negated .negated = (.negated, .negated) := rfl
+
 theorem settlement_recourse_gap (a p r : FactStatus) :
     (fundRecourse.expected a p r).2 = .established ↔
       a = .established ∧ p = .established ∧ r = .negated := by
@@ -166,6 +176,27 @@ theorem settlement_recourse_after_payment (m r : FactStatus) :
      let hasProof := identities.expected.foldr (fun i r => (proof i).or r) FactStatus.negated
      (scopedFact applicant exception.not, scopedFact applicant (exception.not.and hasProof.not))⟩
 
+theorem broker_application_status (investor entrusted applied : FactStatus) :
+    brokerRoute.expected investor entrusted applied =
+      if investor = .established then (entrusted, entrusted.and applied.not)
+      else (.undetermined, .undetermined) := by
+  cases investor <;> rfl
+
+example : brokerRoute.expected .established .negated .negated = (.negated, .negated) := rfl
+
+theorem securities_document_status (applicant exception : FactStatus) (p : Identity → FactStatus) :
+    documents.expected applicant exception p =
+      if applicant = .established then
+        let valid := (p .citizen).or ((p .legalPerson).or (p .partnership))
+        (exception.not, exception.not.and valid.not)
+      else (.undetermined, .undetermined) := by
+  have h (x : FactStatus) : x.or .negated = x := by cases x <;> rfl
+  cases applicant <;> simp only [documents, identities, List.foldr, h] <;> rfl
+
+-- 合法证件满足通常要求，要求本身仍适用。
+example : documents.expected .established .negated
+    (fun | .citizen => .established | _ => .negated) = (.established, .negated) := rfl
+
 theorem broker_application_gap (a e p : FactStatus) :
     (brokerRoute.expected a e p).2 = .established ↔
       a = .established ∧ e = .established ∧ p = .negated := by
@@ -216,6 +247,19 @@ theorem securities_pending_exception (x : FactStatus) :
      let complete := dvp.and ((FactStatus.all (legs.expected.map full)).and guarantee)
      (scopedFact agency net, scopedFact agency (net.and complete.not))⟩
 
+theorem net_settlement_status (agency net dvp : FactStatus) (full : Delivery → FactStatus)
+    (guarantee : FactStatus) :
+    netRequirements.expected agency net dvp full guarantee =
+      if agency = .established then
+        let both := (full .securities).and (full .funds)
+        (net, net.and (dvp.and (both.and guarantee)).not)
+      else (.undetermined, .undetermined) := by
+  cases agency <;> simp only [netRequirements, legs, List.map, FactStatus.all,
+    FactStatus.and_established] <;> rfl
+
+example : netRequirements.expected .established .negated .negated
+    (fun _ => .negated) .negated = (.negated, .negated) := rfl
+
 theorem net_settlement_omission (d g : FactStatus) (f : Delivery → FactStatus) :
     (netRequirements.expected .established .established d f g).2 = .established ↔
       d = .negated ∨ (f .securities = .negated ∨ f .funds = .negated) ∨ g = .negated := by
@@ -263,6 +307,29 @@ theorem net_settlement_guarantee (g : FactStatus) :
 theorem settlement_execution_bar (k : Asset) (c : Asset → FactStatus) (s r t l : FactStatus) :
     (assetProtection.expected .established k c s r t l).1 = c k := by
   cases k <;> exact FactStatus.and_established _
+
+theorem settlement_account_by_asset (a : FactStatus) (k : Asset) (c : Asset → FactStatus)
+    (s r t l : FactStatus) :
+    (assetProtection.expected a k c s r t l).2.1 =
+      if a = .established then (c k).and s.not else .undetermined := by
+  have h : FactStatus.ofBool (assets.expected.contains k) = .established := by cases k <;> rfl
+  simp only [assetProtection, scopedFact, h, FactStatus.and_established]
+
+theorem settlement_use_by_asset (a : FactStatus) (k : Asset) (c : Asset → FactStatus)
+    (s r t l : FactStatus) :
+    (assetProtection.expected a k c s r t l).2.2 =
+      if a = .established then (c k).and (r.and (t.and l)).not else .undetermined := by
+  have h : FactStatus.ofBool (assets.expected.contains k) = .established := by cases k <;> rfl
+  simp only [assetProtection, scopedFact, h, FactStatus.and_established]
+
+-- 只收资金或只收证券，未入专户又拟用于未成交交易，三项仍同时成立。
+example : assetProtection.expected .established .settlementFunds
+    (fun | .settlementFunds => .established | .securities => .negated)
+    .negated .established .negated .established = (.established, .established, .established) := rfl
+
+example : assetProtection.expected .established .securities
+    (fun | .settlementFunds => .negated | .securities => .established)
+    .negated .established .negated .established = (.established, .established, .established) := rfl
 
 theorem settlement_asset_limits (k : Asset) (s r t l : FactStatus) :
     let result := assetProtection.expected .established k (fun _ => .established) s r t l
