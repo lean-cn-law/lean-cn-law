@@ -295,6 +295,105 @@ theorem bank_secret_criminal_status (s l t p c : FactStatus) :
 example : (disclosure.expected .established .established .negated .established .established).1 =
     .undetermined := by rfl
 
+/-- 各分量直接按主体、行为和构罪事实取值。并行处分无须先排除犯罪。 -/
+theorem bank_liability_core_status (s a c : FactStatus) :
+    let pending := s ≠ .established ∨ (a = .negated ∧ c = .established)
+    inScope s a = (if s = .established then a else .undetermined) ∧
+    checked s a c = (if pending then .undetermined else a) ∧
+    (forkLiability s a c).1 = (if pending then .undetermined else a.and c) ∧
+    (forkLiability s a c).2 = (if pending then .undetermined else a.and c.not) ∧
+    (cumulative s a c).1 = (if pending then .undetermined else a.and c) ∧
+    (cumulative s a c).2 = (if pending then .undetermined else a) := by
+  cases s <;> cases a <;> cases c <;> decide
+
+/-- 第82、83条。两条路径各自只看借款人、骗贷事实和构罪，不受所得金额影响。 -/
+theorem bank_fraud_status (b d o c : FactStatus) (g : Option Nat) :
+    let act := d.and o
+    let pending := b ≠ .established ∨ (act = .negated ∧ c = .established)
+    (loanFraud.expected b d o c).1 = (if pending then .undetermined else act.and c) ∧
+    (fraudSanction.expected b d o c g).1 = (if pending then .undetermined else act.and c.not) := by
+  have h := (bank_liability_core_status b (d.and o) c).2.2
+  refine ⟨h.1, ?_⟩
+  cases b <;> exact h.2.1
+
+/-- 第83条。缺金额或任一适用条件未确认时无区间，达到门槛时上下限均随所得变化。 -/
+theorem bank_sanction_range (b d o c : FactStatus) (g : Option Nat) :
+    (fraudSanction.expected b d o c g).2 =
+      (if b = .established ∧ d = .established ∧ o = .established ∧ c = .negated then
+        g.map fun n => if 49_999_999 < n then (n, n * 5) else (50_000_000, 200_000_000)
+       else none) := by
+  split
+  · next h =>
+      obtain ⟨rfl, rfl, rfl, rfl⟩ := h
+      cases g with
+      | none => rfl
+      | some n => exact congrArg Prod.snd (bank_fraud_fine n)
+  · next h =>
+      apply (bank_fraud_no_range b d o c g).2
+      exact Or.inr (by grind)
+
+/-- 第84条第1款。构罪输入不改变行为认定，主体未核或事实冲突时处分待核。 -/
+theorem bank_benefit_status (s v b f c : FactStatus) :
+    let act := v.and (b.or f)
+    (benefits.expected s v b f c).1 = (if s = .established then act else .undetermined) ∧
+    (benefits.expected s v b f c).2.2 =
+      (if s ≠ .established ∨ (act = .negated ∧ c = .established) then
+        .undetermined else act.and c.not) := by
+  have h := bank_liability_core_status s (v.and (b.or f)) c
+  exact ⟨h.1, h.2.2.2.1⟩
+
+/-- 第84条第2款。赔偿只核前款主体、行为和贷款或担保所致损失。 -/
+theorem bank_benefit_loss_status (s v b f l g : FactStatus) :
+    benefitLoss.expected s v b f l g =
+      (if s = .established then (v.and (b.or f)).and (l.or g) else .undetermined) := by
+  cases s <;> rfl
+
+/-- 第85条。资金归属等要件与构罪认定冲突时，处分也待核。 -/
+theorem bank_funds_discipline_status (s v a t c : FactStatus) :
+    let act := v.and (a.and t)
+    (funds.expected s v a t c).2 =
+      (if s ≠ .established ∨ (act = .negated ∧ c = .established) then
+        .undetermined else act.and c.not) := by
+  exact (bank_liability_core_status s (v.and (a.and t)) c).2.2.2.1
+
+/-- 第86条第1款。失职致损成立即应处分，损失已否却称构罪则待核。 -/
+theorem bank_neglect_discipline_status (s b n l c : FactStatus) :
+    let act := b.and (n.and l)
+    (neglect.expected s b n l c).2 =
+      (if s ≠ .established ∨ (act = .negated ∧ c = .established) then
+        .undetermined else act) := by
+  exact (bank_liability_core_status s (b.and (n.and l)) c).2.2.2.2.2
+
+/-- 第86条第2款。独立核对违规、徇私、亲友关系及贷款或担保致损。 -/
+theorem bank_favor_loss_status (s b f r l g : FactStatus) :
+    favorLoss.expected s b f r l g =
+      (if s = .established then b.and (f.and (r.and (l.or g))) else .undetermined) := by
+  cases s <;> rfl
+
+/-- 第87条。泄密成立即应处分，知悉时间等要件与构罪认定冲突则待核。 -/
+theorem bank_secret_discipline_status (s l t p c : FactStatus) :
+    let act := l.and (t.and p)
+    (disclosure.expected s l t p c).2 =
+      (if s ≠ .established ∨ (act = .negated ∧ c = .established) then
+        .undetermined else act) := by
+  exact (bank_liability_core_status s (l.and (t.and p)) c).2.2.2.2.2
+
+-- 身份未明，即使其余受贿事实已核且明确未构罪，处分仍待核。
+example : (benefits.expected .undetermined .established .established .negated .negated).2.2 =
+    .undetermined := by rfl
+
+-- 资金归属已核且未构罪应处分。归属已否却称构罪，两项均待核。
+example : (funds.expected .established .established .established .established .negated).2 =
+    .established := by rfl
+example : funds.expected .established .established .established .negated .established =
+    (.undetermined, .undetermined) := by rfl
+
+-- 仅否定失职所致损失或任职期间知悉，却称构罪，均不能把处分改判为否。
+example : (neglect.expected .established .established .established .negated .established).2 =
+    .undetermined := by rfl
+example : (disclosure.expected .established .established .negated .established .established).2 =
+    .undetermined := by rfl
+
 example : fraudSanction.expected .established .established .established .negated
     (some 50_000_000) = (.established, some (50_000_000, 250_000_000)) := by rfl
 
