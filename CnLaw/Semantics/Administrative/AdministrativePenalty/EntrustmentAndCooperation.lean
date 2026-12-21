@@ -144,6 +144,19 @@ theorem penalty_mandate_contents (m p t a o : FactStatus) :
       m = established ∧ p = established ∧ t = established := by
   simp only [mandate, FactStatus.and_eq_established_iff, and_assoc]
 
+theorem penalty_mandate_contents_status (m p t a o : FactStatus) :
+    (mandate.expected m p t a o).1 =
+      if m = negated ∨ p = negated ∨ t = negated then negated
+      else if m = established ∧ p = established ∧ t = established then established
+      else undetermined := by
+  cases m <;> cases p <;> cases t <;> rfl
+
+-- 权限待核时，期限尚未查明与确认漏写期限的结论不同。
+example (a o : FactStatus) :
+    (mandate.expected established undetermined undetermined a o).1 = undetermined ∧
+    (mandate.expected established undetermined negated a o).1 = negated := by
+  exact ⟨rfl, rfl⟩
+
 theorem penalty_mandate_publication (m p t a o : FactStatus) :
     (mandate.expected m p t a o).2 = (a.not, o.not) ∧
     (mandate.expected m p t established negated).2 = (negated, established) := by
@@ -163,6 +176,29 @@ theorem penalty_entrusted_execution (c n d : FactStatus) :
     ((execution.expected c n d).1 = established ↔ c = established ∧ n = established) ∧
     execution.expected established established d = (established, d) := by
   exact ⟨FactStatus.and_eq_established_iff _ _, rfl⟩
+
+theorem penalty_execution_scope_name_status (c n d : FactStatus) :
+    (execution.expected c n d).1 =
+      if c = negated ∨ n = negated then negated
+      else if c = established ∧ n = established then established
+      else undetermined := by
+  cases c <;> cases n <;> rfl
+
+theorem penalty_redelegation_independent (c n d : FactStatus) :
+    (execution.expected c n d).2 = d := by
+  rfl
+
+-- 范围待核时，已知名义不符仍足以否定首项。
+example (d : FactStatus) :
+    (execution.expected undetermined undetermined d).1 = undetermined ∧
+    (execution.expected undetermined negated d).1 = negated := by
+  exact ⟨rfl, rfl⟩
+
+-- 名义不符或待核时，均不能漏报已经确认的再委托。
+example :
+    execution.expected established negated established = (negated, established) ∧
+    execution.expected established undetermined established = (undetermined, established) := by
+  exact ⟨rfl, rfl⟩
 
 /-- 已有委托关系时，区分监督义务尚未履行与对受托实施行为后果的责任归属。 -/
 @[legal_model] def oversight : LegalModel (FactStatus → FactStatus → FactStatus × FactStatus) :=

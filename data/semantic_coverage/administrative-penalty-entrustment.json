@@ -39,6 +39,12 @@
     "law_id": "cn_04_026",
     "article": "20",
     "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.EntrustmentAndCooperation",
+    "theorem": "CnLaw.Semantics.AdministrativePenalty.EntrustmentAndCooperation.penalty_mandate_contents_status"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.EntrustmentAndCooperation",
     "theorem": "CnLaw.Semantics.AdministrativePenalty.EntrustmentAndCooperation.penalty_mandate_publication"
   },
   {
@@ -52,6 +58,18 @@
     "article": "20",
     "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.EntrustmentAndCooperation",
     "theorem": "CnLaw.Semantics.AdministrativePenalty.EntrustmentAndCooperation.penalty_entrusted_execution"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.EntrustmentAndCooperation",
+    "theorem": "CnLaw.Semantics.AdministrativePenalty.EntrustmentAndCooperation.penalty_execution_scope_name_status"
+  },
+  {
+    "law_id": "cn_04_026",
+    "article": "20",
+    "module": "CnLaw.Semantics.Administrative.AdministrativePenalty.EntrustmentAndCooperation",
+    "theorem": "CnLaw.Semantics.AdministrativePenalty.EntrustmentAndCooperation.penalty_redelegation_independent"
   },
   {
     "law_id": "cn_04_026",
