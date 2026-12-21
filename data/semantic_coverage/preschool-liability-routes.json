@@ -88,5 +88,41 @@
     "article": "83",
     "module": "CnLaw.Semantics.Administrative.Preschool.LiabilityRoutes",
     "theorem": "CnLaw.Semantics.Administrative.Preschool.LiabilityRoutes.preschool_special_subject"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "77",
+    "module": "CnLaw.Semantics.Administrative.Preschool.LiabilityRoutes",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.LiabilityRoutes.preschool_correction_result"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "83",
+    "module": "CnLaw.Semantics.Administrative.Preschool.LiabilityRoutes",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.LiabilityRoutes.preschool_joint_results"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.Preschool.LiabilityRoutes",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.LiabilityRoutes.preschool_scope_binding"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.Preschool.LiabilityRoutes",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.LiabilityRoutes.preschool_scope_branches"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.Preschool.LiabilityRoutes",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.LiabilityRoutes.preschool_scope_pending"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "80",
+    "module": "CnLaw.Semantics.Administrative.Preschool.LiabilityRoutes",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.LiabilityRoutes.preschool_scope_controls"
   }
 ]

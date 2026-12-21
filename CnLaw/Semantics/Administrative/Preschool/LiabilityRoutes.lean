@@ -330,4 +330,106 @@ example :
      ((80,"1.3"), [(80,"1.1"), (80,"1.2")]), ((81,"1"), []), ((82,"1"), []),
      ((82,"1"), []), ((83,"2"), []), ((84,"2"), [])] := rfl
 
+/-- 行为和改正分别对照原始事实。即使行为已确认，主体待核也不能直接归责。 -/
+theorem preschool_correction_result (d b t l : FactStatus) :
+    let g := b.or (t.or l)
+    (correction.expected d b t l).1 = g ∧
+    (correction.expected d b t l).2 = (if d = .established then g else .undetermined) :=
+  ⟨rfl, rfl⟩
+
+/-- 两款共用的核查及各自入口均逐项核对。适用与否不取决于合规事实。 -/
+theorem preschool_joint_results (k a l n : FactStatus) :
+    let check := fun r : FactStatus × FactStatus =>
+      r.1 = (if k = .established then a else .undetermined) ∧
+      r.2 = (if k = .established then a.and (l.not.or n.not) else .undetermined)
+    check (jointCheck k a l n) ∧ check (militaryManagement.expected k a l n) ∧
+      check (nurseryCare.expected k a l n) := by
+  cases k <;> exact ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩
+
+/-- 两个候选只比较第80条第1款的行为条件。前两项不受第3项的修饰范围影响。 -/
+@[legal_model] def sharedConsequence : Interpretation.Candidate Conduct where
+  id := "preschool.sharedConsequence"
+  provisionId := "cn_04_080:2025-06-01:80.1.3"
+  methods := [.literal]
+  basis := { kind := .statutoryText
+             sourceTitle := "中华人民共和国学前教育法第八十条第一款第三项"
+             effectiveDate := some 20250601
+             scopeNote := "逗号前两种行为并列，句末结果条件统摄两支。仅作文义比较，采纳情况待核。" }
+  status := .unverified
+  applies := fun _ => True
+  holds := fun x => staffGrounds.expected true x = .established
+
+@[legal_model] def nearestConsequence : Interpretation.Candidate Conduct where
+  id := "preschool.nearestConsequence"
+  provisionId := "cn_04_080:2025-06-01:80.1.3"
+  methods := [.literal]
+  basis := { kind := .statutoryText
+             sourceTitle := "中华人民共和国学前教育法第八十条第一款第三项"
+             effectiveDate := some 20250601
+             scopeNote := "按就近修饰，结果条件只限定危害儿童身心安全。仅作文义比较，采纳情况待核。" }
+  status := .unverified
+  applies := fun _ => True
+  holds := fun x => staffGrounds.expected false x = .established
+
+@[legal_model] def scopeCandidates :
+    LegalModel (Interpretation.Candidate Conduct × Interpretation.Candidate Conduct) :=
+  ⟨staffGrounds.reading, sharedConsequence, nearestConsequence⟩
+
+/-- 固定投影、身份和争议条项。即使两个候选各自正确，交换或重复绑定仍会失败。 -/
+theorem preschool_scope_binding :
+    scopeCandidates.expected.1 = sharedConsequence ∧
+    scopeCandidates.expected.2 = nearestConsequence ∧
+    sharedConsequence.id = "preschool.sharedConsequence" ∧
+    nearestConsequence.id = "preschool.nearestConsequence" ∧
+    sharedConsequence.provisionId = "cn_04_080:2025-06-01:80.1.3" ∧
+    nearestConsequence.provisionId = sharedConsequence.provisionId ∧
+    sharedConsequence.basis.kind = .statutoryText ∧
+    nearestConsequence.basis.kind = .statutoryText ∧
+    sharedConsequence.basis.effectiveDate = some 20250601 ∧
+    nearestConsequence.basis.effectiveDate = some 20250601 ∧
+    sharedConsequence.methods = [.literal] ∧ nearestConsequence.methods = [.literal] :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- 两说在同一行为域比较。holds 只表示已肯定，否定另由 preschool_staff_conduct 判别。 -/
+theorem preschool_scope_branches (x : Conduct) :
+    sharedConsequence.applies x ∧ nearestConsequence.applies x ∧
+    (sharedConsequence.holds x ↔ staffGrounds.expected true x = .established) ∧
+    (nearestConsequence.holds x ↔ staffGrounds.expected false x = .established) :=
+  ⟨trivial, trivial, Iff.rfl, Iff.rfl⟩
+
+/-- 即使两说对个案一致，也没有已核实的候选支持现行结论。 -/
+theorem preschool_scope_pending (day : Nat) (x : Conduct) (outcome : Prop) :
+    let cs := scopeCandidates.expected
+    cs.1.status = .unverified ∧ cs.2.status = .unverified ∧
+    ¬ Interpretation.ConclusionAt [cs.1, cs.2] day x outcome := by
+  refine ⟨rfl, rfl, ?_⟩
+  rintro ⟨⟨c, hc, eligible⟩, _⟩
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
+  rcases hc with rfl | rfl <;> exact Bool.false_ne_true eligible.1
+
+/-- 仅有职业道德违规。无后果且情节不严重时，错接分支会颠倒禁业结论。
+有可归责后果且情节严重时，两说均触发两项措施，排除把共同修饰恒判为否。 -/
+theorem preschool_scope_controls :
+    let x : Conduct := ⟨.negated, .negated, .negated, .negated, .negated, .negated,
+      .established, .negated, .negated⟩
+    let y := { x with adverse := .established }
+    let cs := scopeCandidates.expected
+    ¬ cs.1.holds x ∧ cs.2.holds x ∧
+    staffGrounds.expected true x = .negated ∧
+    staffMeasures.expected true x .established .negated = (.negated, .negated) ∧
+    staffMeasures.expected false x .established .negated = (.established, .negated) ∧
+    cs.1.holds y ∧ cs.2.holds y ∧
+    staffMeasures.expected true y .established .established = (.established, .established) ∧
+    staffMeasures.expected false y .established .established = (.established, .established) :=
+  ⟨(by intro h; cases h), rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+-- 后果待核时，共同修饰下行为待核，就近修饰下违规已足够。身份未核时两项措施均待核。
+example (s : Bool) (h : FactStatus) :
+    let x : Conduct := ⟨.negated, .negated, .negated, .negated, .negated, .negated,
+      .established, .negated, .undetermined⟩
+    staffGrounds.expected true x = .undetermined ∧
+    staffGrounds.expected false x = .established ∧
+    staffMeasures.expected s x .undetermined h = (.undetermined, .undetermined) :=
+  ⟨rfl, rfl, rfl⟩
+
 end CnLaw.Semantics.Administrative.Preschool.LiabilityRoutes
