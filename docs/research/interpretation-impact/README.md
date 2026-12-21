@@ -1,5 +1,9 @@
 # 从最小区分见证到法律后果追踪与安全复用
 
+[统一研究入口](synthesis/README.md) · [政府采购七阶段对照](synthesis/cases.md) · [通用数学内核](synthesis/proofs.md) · [联合审计与复验](synthesis/audit.md)
+
+同一案件的处置相同，触发条件、依据或签认可否沿用？从[江门市人民医院采购投诉的三张名单](synthesis/cases.md)开始，逐步核对共同见证、关联来源和变更后的最少检查。研究沿用[第 1–36 轮](rounds/README.md)与[第 37–63 轮](evidence/README.md)的原证明，单列适用前提和反例。下方保留各版模型与早期回放入口。
+
 [提议与第六节验收](https://github.com/lean-cn-law/lean-cn-law/discussions/2534#discussioncomment-20477148) · [协作计划](https://github.com/lean-cn-law/lean-cn-law/issues/2343#issuecomment-7801098609) · [maix00 的设计](https://github.com/lean-cn-law/lean-cn-law/discussions/2534#discussioncomment-20476097) · [声明与证明传递 #2242](https://github.com/lean-cn-law/lean-cn-law/pull/2242)
 
 [受遗赠复核表](v8/README.md) · [物业费提价复核表](v9/README.md) · [研究讨论](https://github.com/lean-cn-law/lean-cn-law/discussions/2534#discussioncomment-20487061)
