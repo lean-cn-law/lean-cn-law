@@ -11,10 +11,10 @@
 | 70 | 要约收购人在收购期内不得卖出目标股票。期外本条三项判断均为否。买入分别检验形式在要约外、条件超出要约。 | `tender_trade_scope`、`tender_purchase_conditions` |
 | 70 | 期内只偏离一项，两种读法得出相反的确定结论。形式待核而条件超出时，并列禁令成立，累积要件待核。 | `tender_opposite_results`、`tender_purchase_disagreement`、`tender_pending_form` |
 | 72 | 协议双方可临时委托证券登记结算机构保管协议转让的股票，并将资金存入指定银行。只安排保管，未存指定银行，不符合完整方案。单项效力另核。 | `takeover_custody_test` |
-| 74(1) | 期限届满且股权分布不符合上市要求，交易所应依法终止上市。仍持股者有权按要约同等条件出售，收购人应收购。持股待核不阻断退市义务。 | `takeover_delist_test`、`takeover_residual_right` |
-| 74(2) | 收购完成后，目标公司不再具备股份有限公司条件才须变更企业形式。单凭退市不能推出变更义务。 | `takeover_form_after_completion` |
-| 75 | 收购人所持目标上市公司股票以完成后18个公历月为基础限售期。末日前1日、末日均在期内，后1日已越界。日期无效、缺值或经过0日均待核。 | `takeover_lock_missing`、`takeover_lock_invalid`、`takeover_lock_duration`、`takeover_lock_neighbors` |
-| 76(1) | 收购完成后合并并解散目标公司，收购人须更换原股票。仅合并不足。否认完成却确认后续合并或解散，返回待核。 | `takeover_exchange_test` |
+| 74(1) | 期限届满且股权分布不符合上市要求，交易所应依法终止上市。仍持股者有权按要约同等条件出售，收购人应收购。持股待核不阻断退市义务。 | `takeover_delist_test`、`takeover_residual_right`、`takeover_residual_scope_unconfirmed` |
+| 74(2) | 收购完成后，目标公司不再具备股份有限公司条件才须变更企业形式。单凭退市不能推出变更义务。 | `takeover_form_after_completion`、`takeover_form_scope_unconfirmed` |
+| 75 | 收购人所持目标上市公司股票以完成后18个公历月为基础限售期。末日前1日、末日均在期内，后1日已越界。日期无效、缺值或经过0日均待核。 | `takeover_lock_missing`、`takeover_lock_invalid`、`takeover_lock_duration`、`takeover_lock_neighbors`、`takeover_lock_scope_unconfirmed` |
+| 76(1) | 收购完成后合并并解散目标公司，收购人须更换原股票。仅合并不足。否认完成却确认后续合并或解散，返回待核。 | `takeover_exchange_test`、`takeover_exchange_scope_unconfirmed` |
 | 76(2) | 完成即触发收购人向证券监管机构、证券交易所报告并公告的义务。三项最迟计入日为14、15日均合限，16日逾期。有缺值但已知一项逾期，仍可否定全部按期。 | `takeover_report_unready`、`takeover_report_deadline`、`takeover_report_incomplete` |
 | 77(2) | 上市公司分立或被其他公司合并，任一成立即须向证券监管机构报告并公告。另一项未知不影响触发，不移用收购人的15日期限。 | `takeover_company_reporting` |
 

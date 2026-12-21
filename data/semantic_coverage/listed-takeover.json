@@ -51,7 +51,19 @@
     "law_id": "cn_03_013",
     "article": "74",
     "module": "CnLaw.Semantics.CivilCommercial.ListedTakeover.TradingAndCompletion",
+    "theorem": "CnLaw.Semantics.ListedTakeover.takeover_residual_scope_unconfirmed"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "74",
+    "module": "CnLaw.Semantics.CivilCommercial.ListedTakeover.TradingAndCompletion",
     "theorem": "CnLaw.Semantics.ListedTakeover.takeover_form_after_completion"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "74",
+    "module": "CnLaw.Semantics.CivilCommercial.ListedTakeover.TradingAndCompletion",
+    "theorem": "CnLaw.Semantics.ListedTakeover.takeover_form_scope_unconfirmed"
   },
   {
     "law_id": "cn_03_013",
@@ -79,9 +91,21 @@
   },
   {
     "law_id": "cn_03_013",
+    "article": "75",
+    "module": "CnLaw.Semantics.CivilCommercial.ListedTakeover.TradingAndCompletion",
+    "theorem": "CnLaw.Semantics.ListedTakeover.takeover_lock_scope_unconfirmed"
+  },
+  {
+    "law_id": "cn_03_013",
     "article": "76",
     "module": "CnLaw.Semantics.CivilCommercial.ListedTakeover.TradingAndCompletion",
     "theorem": "CnLaw.Semantics.ListedTakeover.takeover_exchange_test"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "76",
+    "module": "CnLaw.Semantics.CivilCommercial.ListedTakeover.TradingAndCompletion",
+    "theorem": "CnLaw.Semantics.ListedTakeover.takeover_exchange_scope_unconfirmed"
   },
   {
     "law_id": "cn_03_013",

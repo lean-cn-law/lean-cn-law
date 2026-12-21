@@ -113,6 +113,13 @@ theorem takeover_residual_right (e c h : FactStatus) :
       else .undetermined := by
   cases e <;> cases c <;> cases h <;> decide
 
+theorem takeover_residual_scope_unconfirmed (s e c h : FactStatus) (hs : s ≠ .established) :
+    (residualExit.expected s e c h).2 = .undetermined := by
+  simp only [residualExit, inScope, hs, ite_false]
+
+example : (residualExit.expected .established .established .negated .established).2 = .established ∧
+    (residualExit.expected .undetermined .established .negated .established).2 = .undetermined := by decide
+
 @[legal_model] def changeForm : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 74 "2"
        "收购行为完成后，被收购公司不再具备股份有限公司条件的，应当依法变更企业形式。"
@@ -127,6 +134,13 @@ theorem takeover_form_after_completion (d q : FactStatus) :
       if d = .negated ∨ q = .established then .negated
       else if d = .established ∧ q = .negated then .established else .undetermined := by
   cases d <;> cases q <;> decide
+
+theorem takeover_form_scope_unconfirmed (s d q : FactStatus) (hs : s ≠ .established) :
+    changeForm.expected s d q = .undetermined := by
+  simp only [changeForm, inScope, hs, ite_false]
+
+example : changeForm.expected .established .established .negated = .established ∧
+    changeForm.expected .undetermined .established .negated = .undetermined := by decide
 
 /-- 以完成日为零点，elapsed 为已核定的完成次日起累计自然日数。零表示完成日，
 仅凭日期无法判断当日先后。十八个月按公历对应日计算，无对应日取月末。 -/
@@ -179,6 +193,14 @@ theorem takeover_lock_neighbors (d last : Ymd) (n : Nat)
       takeover_lock_duration d last (n+2) endDate, spanDays]
   simp
 
+theorem takeover_lock_scope_unconfirmed (s : FactStatus) (d : Option Ymd) (n : Option Nat)
+    (hs : s ≠ .established) :
+    lockWindow.expected s d n = .undetermined := by
+  simp only [lockWindow, inScope, hs, ite_false]
+
+example : lockWindow.expected .established (some ⟨2022, 8, 31⟩) (some 1) = .established ∧
+    lockWindow.expected .undetermined (some ⟨2022, 8, 31⟩) (some 1) = .undetermined := by decide
+
 -- 2022-08-31 加十八个月落在闰年二月末，次日已越过基础期间。
 example : lockWindow.expected .established (some ⟨2022, 8, 31⟩) (some 547) = .established ∧
     lockWindow.expected .established (some ⟨2022, 8, 31⟩) (some 548) = .negated := by decide
@@ -202,6 +224,13 @@ theorem takeover_exchange_test (d m x : FactStatus) :
       else if d = .established ∧ m = .established ∧ x = .established then .established
       else .undetermined := by
   cases d <;> cases m <;> cases x <;> decide
+
+theorem takeover_exchange_scope_unconfirmed (s d m x : FactStatus) (hs : s ≠ .established) :
+    replacement.expected s d m x = .undetermined := by
+  simp only [replacement, inScope, hs, ite_false, ite_self]
+
+example : replacement.expected .established .established .established .established = .established ∧
+    replacement.expected .undetermined .established .established .established = .undetermined := by decide
 
 /-- 已核定完成后实际履行的计入日数。未核履行时间不推定迟延。 -/
 @[legal_model] def withinFifteen : Option Nat → FactStatus
