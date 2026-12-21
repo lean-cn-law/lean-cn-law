@@ -11,12 +11,12 @@
 | 82 | 借款人以欺诈手段取得贷款，另须构罪才追究刑责。行为判断独立于构罪。 | `bank_fraud_conduct`、`bank_fraud_prosecution` |
 | 83 | 第82条行为已确认，尚不构罪才转入监管机构没收违法所得和罚款的规定。构罪未明时两路均待核。 | `bank_fraud_admin`、`bank_fraud_joint` |
 | 83 | 所得未知或适用未确认，不给罚款区间。无所得或不足50万元，罚50万至200万元。达到50万元，罚所得的1至5倍。 | `bank_fraud_no_range`、`bank_fraud_fine`、`bank_fraud_pending` |
-| 84(1) | 利用职务便利索贿、受贿或违反国家规定收取回扣、手续费。构罪追刑责，尚不构罪应处分。 | `bank_benefit_basis`、`bank_benefit_routes` |
+| 84(1) | 利用职务便利索贿、受贿或违反国家规定收取回扣、手续费。构罪追刑责，尚不构罪应处分。 | `bank_benefit_basis`、`bank_benefit_routes`、`bank_benefit_criminal_status` |
 | 84(2) | 前款行为加上相关贷款或担保造成的损失即可触发全部或部分赔偿，无须先确定构罪。 | `bank_benefit_damage` |
-| 85 | 利用职务便利贪污、挪用或侵占本行或客户资金，尚不构罪应处分。职务便利已否而该行为构罪获肯定时两路待核。 | `bank_funds_discipline`、`bank_funds_conflict` |
-| 86(1) | 违反本法玩忽职守造成损失应处分，构罪另追刑责。 | `bank_neglect_discipline` |
+| 85 | 利用职务便利贪污、挪用或侵占本行或客户资金，尚不构罪应处分。职务便利已否而该行为构罪获肯定时两路待核。 | `bank_funds_discipline`、`bank_funds_conflict`、`bank_funds_criminal_status` |
+| 86(1) | 违反本法玩忽职守造成损失应处分，构罪另追刑责。 | `bank_neglect_discipline`、`bank_neglect_criminal_status` |
 | 86(2) | 违规徇私向亲属或朋友贷款或提供担保并造成损失，承担全部或部分赔偿。单有亲友关系不足。 | `bank_favor_damage` |
-| 87 | 泄露任职期间知悉的国家秘密或商业秘密应处分。时间限定知悉，离职后主体资格另核。 | `bank_secret_discipline` |
+| 87 | 泄露任职期间知悉的国家秘密或商业秘密应处分。时间限定知悉，离职后主体资格另核。 | `bank_secret_discipline`、`bank_secret_criminal_status` |
 | 84–87 | 行为均成立时，构罪待核使第84、85条处分待核，第86、87条仍应处分。另查主体不符时两项赔偿及泄密责任均待核。 | `bank_staff_routes`、`bank_staff_unconfirmed` |
 
 每次只核同一主体和行为。主体不符或未知，责任待核。构罪认定与行为否定冲突时，相关刑责和分流结果待核。赔偿独立核对行为和损失，不分配份额。第86条第2款承接首款的工作人员主体。构罪、违规、因果关系及秘密性质由外部核定。第83条未核第81条路径。未发现足以认定法律缺陷或竞争解释的依据。

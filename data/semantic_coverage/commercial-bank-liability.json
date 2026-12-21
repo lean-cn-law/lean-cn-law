@@ -57,6 +57,12 @@
     "law_id": "cn_03_008",
     "article": "84",
     "module": "CnLaw.Semantics.CivilCommercial.CommercialBank.Liability",
+    "theorem": "CnLaw.Semantics.CommercialBank.Liability.bank_benefit_criminal_status"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "84",
+    "module": "CnLaw.Semantics.CivilCommercial.CommercialBank.Liability",
     "theorem": "CnLaw.Semantics.CommercialBank.Liability.bank_benefit_damage"
   },
   {
@@ -73,9 +79,21 @@
   },
   {
     "law_id": "cn_03_008",
+    "article": "85",
+    "module": "CnLaw.Semantics.CivilCommercial.CommercialBank.Liability",
+    "theorem": "CnLaw.Semantics.CommercialBank.Liability.bank_funds_criminal_status"
+  },
+  {
+    "law_id": "cn_03_008",
     "article": "86",
     "module": "CnLaw.Semantics.CivilCommercial.CommercialBank.Liability",
     "theorem": "CnLaw.Semantics.CommercialBank.Liability.bank_neglect_discipline"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "86",
+    "module": "CnLaw.Semantics.CivilCommercial.CommercialBank.Liability",
+    "theorem": "CnLaw.Semantics.CommercialBank.Liability.bank_neglect_criminal_status"
   },
   {
     "law_id": "cn_03_008",
@@ -88,5 +106,11 @@
     "article": "87",
     "module": "CnLaw.Semantics.CivilCommercial.CommercialBank.Liability",
     "theorem": "CnLaw.Semantics.CommercialBank.Liability.bank_secret_discipline"
+  },
+  {
+    "law_id": "cn_03_008",
+    "article": "87",
+    "module": "CnLaw.Semantics.CivilCommercial.CommercialBank.Liability",
+    "theorem": "CnLaw.Semantics.CommercialBank.Liability.bank_secret_criminal_status"
   }
 ]

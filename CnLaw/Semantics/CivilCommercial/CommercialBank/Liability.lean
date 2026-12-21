@@ -248,6 +248,53 @@ theorem bank_staff_unconfirmed (s a b c d e : FactStatus) (h : s ≠ .establishe
     disclosure.expected s a b c d = (.undetermined, .undetermined) := by
   cases s <;> first | contradiction | exact ⟨rfl, rfl, rfl⟩
 
+/-- 身份未获确认或行为否定与构罪肯定冲突时，刑责待核。其余情形须合看行为和构罪。 -/
+private theorem bank_staff_criminal_rule (s act c : FactStatus) :
+    (forkLiability s act c).1 =
+      (if s ≠ .established ∨ (act = .negated ∧ c = .established) then
+        .undetermined else act.and c) := by
+  cases s <;> cases act <;> cases c <;> decide
+
+/-- 第84条第1款。职务便利明确为否时，即使构罪输入为肯定，刑责仍待核。 -/
+theorem bank_benefit_criminal_status (s v b f c : FactStatus) :
+    (benefits.expected s v b f c).2.1 =
+      (if s ≠ .established ∨ ((v.and (b.or f)) = .negated ∧ c = .established) then
+        .undetermined else (v.and (b.or f)).and c) := by
+  exact bank_staff_criminal_rule s (v.and (b.or f)) c
+
+example : (benefits.expected .established .negated .established .negated .established).2.1 =
+    .undetermined := by rfl
+
+/-- 第85条。本行或客户资金归属明确为否时，即使构罪输入为肯定，刑责仍待核。 -/
+theorem bank_funds_criminal_status (s v a t c : FactStatus) :
+    (funds.expected s v a t c).1 =
+      (if s ≠ .established ∨ ((v.and (a.and t)) = .negated ∧ c = .established) then
+        .undetermined else (v.and (a.and t)).and c) := by
+  exact bank_staff_criminal_rule s (v.and (a.and t)) c
+
+example : (funds.expected .established .established .established .negated .established).1 =
+    .undetermined := by rfl
+
+/-- 第86条第1款。玩忽职守所致损失明确为否时，即使构罪输入为肯定，刑责仍待核。 -/
+theorem bank_neglect_criminal_status (s b n l c : FactStatus) :
+    (neglect.expected s b n l c).1 =
+      (if s ≠ .established ∨ ((b.and (n.and l)) = .negated ∧ c = .established) then
+        .undetermined else (b.and (n.and l)).and c) := by
+  exact bank_staff_criminal_rule s (b.and (n.and l)) c
+
+example : (neglect.expected .established .established .established .negated .established).1 =
+    .undetermined := by rfl
+
+/-- 第87条。任职期间知悉明确为否时，即使构罪输入为肯定，刑责仍待核。 -/
+theorem bank_secret_criminal_status (s l t p c : FactStatus) :
+    (disclosure.expected s l t p c).1 =
+      (if s ≠ .established ∨ ((l.and (t.and p)) = .negated ∧ c = .established) then
+        .undetermined else (l.and (t.and p)).and c) := by
+  exact bank_staff_criminal_rule s (l.and (t.and p)) c
+
+example : (disclosure.expected .established .established .negated .established .established).1 =
+    .undetermined := by rfl
+
 example : fraudSanction.expected .established .established .established .negated
     (some 50_000_000) = (.established, some (50_000_000, 250_000_000)) := by rfl
 
