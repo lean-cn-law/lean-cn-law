@@ -17,6 +17,10 @@ open CnLaw CnLaw.Organization CnLaw.TimePeriod
 @[legal_model] def inScope (scope result : FactStatus) : FactStatus :=
   if scope = .established then result else .undetermined
 
+theorem takeover_scope_result (s r : FactStatus) :
+    inScope s r = if s ≠ .established then .undetermined else r := by
+  cases s <;> rfl
+
 /-- 第一项是卖出禁令是否适用。其后两项针对拟买入方案，分别按并列禁令、累积要件核对。 -/
 @[legal_model] def offerTrades :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus × FactStatus) :=
@@ -67,6 +71,93 @@ theorem tender_pending_form (t : FactStatus) :
       (if t = .established then .established else .undetermined,
        if t = .negated then .negated else .undetermined) := by
   cases t <;> decide
+
+/-- 同一拟买入方案。holds 只表示禁令成立，否定和待核仍由三值分量区分。 -/
+@[legal_model] structure TenderPurchase where
+  scope : FactStatus
+  active : FactStatus
+  form : FactStatus
+  terms : FactStatus
+
+@[legal_model] def separateBans : Interpretation.Candidate TenderPurchase where
+  id := "cn_03_013.70.separateBans"
+  provisionId := "cn_03_013.70"
+  methods := [.literal]
+  basis := { kind := .statutoryText
+             sourceTitle := "《中华人民共和国证券法》（2019年修订）第七十条"
+             effectiveDate := some 20200301
+             scopeNote := "期内要约收购人拟买入目标股票，按两项并列禁令理解，任一偏离即足。" }
+  status := .unverified
+  applies := fun p => p.scope = .established ∧ p.active = .established
+  holds := fun p => p.scope = .established ∧ p.active = .established ∧
+    (p.form = .established ∨ p.terms = .established)
+
+@[legal_model] def cumulativeConditions : Interpretation.Candidate TenderPurchase where
+  id := "cn_03_013.70.cumulativeConditions"
+  provisionId := "cn_03_013.70"
+  methods := [.literal]
+  basis := { kind := .statutoryText
+             sourceTitle := "《中华人民共和国证券法》（2019年修订）第七十条"
+             effectiveDate := some 20200301
+             scopeNote := "期内要约收购人拟买入目标股票，按同一买入的累积要件理解，须两项均偏离。" }
+  status := .unverified
+  applies := fun p => p.scope = .established ∧ p.active = .established
+  holds := fun p => p.scope = .established ∧ p.active = .established ∧
+    p.form = .established ∧ p.terms = .established
+
+@[legal_model] def purchaseCandidates :
+    LegalModel (Interpretation.Candidate TenderPurchase × Interpretation.Candidate TenderPurchase) :=
+  ⟨offerTrades.reading, separateBans, cumulativeConditions⟩
+
+theorem tender_candidate_binding :
+    purchaseCandidates.expected.1 = separateBans ∧
+    purchaseCandidates.expected.2 = cumulativeConditions ∧
+    separateBans.id = "cn_03_013.70.separateBans" ∧
+    cumulativeConditions.id = "cn_03_013.70.cumulativeConditions" ∧
+    separateBans.provisionId = "cn_03_013.70" ∧
+    cumulativeConditions.provisionId = "cn_03_013.70" ∧
+    separateBans.basis.effectiveDate = some 20200301 ∧
+    cumulativeConditions.basis.effectiveDate = some 20200301 := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+theorem tender_candidate_branches (s a f t : FactStatus) :
+    (separateBans.applies ⟨s, a, f, t⟩ ↔ s = .established ∧ a = .established) ∧
+    (cumulativeConditions.applies ⟨s, a, f, t⟩ ↔ s = .established ∧ a = .established) ∧
+    (separateBans.holds ⟨s, a, f, t⟩ ↔ (offerTrades.expected s a f t).2.1 = .established) ∧
+    (cumulativeConditions.holds ⟨s, a, f, t⟩ ↔ (offerTrades.expected s a f t).2.2 = .established) ∧
+    (offerTrades.expected s a f t).1 = (if s = .established then a else .undetermined) := by
+  refine ⟨Iff.rfl, Iff.rfl, ?_⟩
+  by_cases hs : s = .established
+  · subst s
+    obtain ⟨h₁, _, h₂, _⟩ := tender_purchase_conditions a f t
+    simp only [separateBans, cumulativeConditions, true_and, h₁, h₂, ite_true]
+    rfl
+  · rw [(tender_trade_scope s a f t).1 hs]
+    simp [separateBans, cumulativeConditions, hs]
+
+/-- 仅形式偏离时对调候选会把一真一假颠倒。两项均偏离时两说一致。 -/
+theorem tender_candidate_outcomes (t : FactStatus) :
+    purchaseCandidates.expected.1.holds ⟨.established, .established, .established, t⟩ ∧
+    (purchaseCandidates.expected.2.holds ⟨.established, .established, .established, t⟩ ↔
+      t = .established) ∧
+    offerTrades.expected .established .established .established t =
+      (.established, .established, t) := by
+  cases t <;> simp [purchaseCandidates, separateBans, cumulativeConditions] <;> rfl
+
+example : offerTrades.expected .established .established .established .negated =
+    (.established, .established, .negated) ∧
+    offerTrades.expected .established .established .established .established =
+    (.established, .established, .established) := by decide
+
+theorem tender_candidates_unverified (day : Nat) (p : TenderPurchase) (outcome : Prop) :
+    purchaseCandidates.expected.1.status = .unverified ∧
+    purchaseCandidates.expected.2.status = .unverified ∧
+    ¬ Interpretation.ConclusionAt
+      [purchaseCandidates.expected.1, purchaseCandidates.expected.2] day p outcome := by
+  refine ⟨rfl, rfl, fun h => ?_⟩
+  obtain ⟨c, hc, eligible⟩ := h.1
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
+  rcases hc with rfl | rfl <;> exact Bool.false_ne_true eligible.1
 
 /-- 核对拟议安排是否完整落入明示许可，不把未采用该安排当作违法。 -/
 @[legal_model] def custodyPlan : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
@@ -237,6 +328,15 @@ example : replacement.expected .established .established .established .establish
   | none => .undetermined
   | some n => .ofBool (decide (n ≤ 15))
 
+theorem takeover_fifteen_result (n : Option Nat) :
+    withinFifteen n = match n with
+      | none => .undetermined
+      | some k => if k < 16 then .established else .negated := by
+  cases n with
+  | none => rfl
+  | some k =>
+    by_cases h : k ≤ 15 <;> simp [withinFifteen, FactStatus.ofBool, h, Nat.lt_succ_iff]
+
 /-- 第一项是义务触发，第二项是三项均按期完成。尚未触发时不评价履行。 -/
 @[legal_model] def completionReport :
     LegalModel (FactStatus → FactStatus → Option Nat → Option Nat → Option Nat → FactStatus × FactStatus) :=
@@ -275,6 +375,27 @@ theorem takeover_report_incomplete (r x a : Option Nat) (h : r = none ∨ x = no
   classical
   cases r <;> cases x <;> cases a <;> simp_all [completionReport, withinFifteen, FactStatus.all,
     FactStatus.ofBool] <;> (repeat' split) <;> first | rfl | simp_all only [decide_eq_true_eq, decide_eq_false_iff_not] <;> omega
+
+/-- 分别核对触发与履行。已完成时，任何一项逾期都足以否定全部按期。 -/
+theorem takeover_report_components (s d : FactStatus) (r x a : Option Nat) :
+    (completionReport.expected s d r x a).1 =
+      (if s ≠ .established then .undetermined
+       else if d = .established then .established
+       else if r = none ∧ x = none ∧ a = none then d else .undetermined) ∧
+    (completionReport.expected s d r x a).2 =
+      (if s ≠ .established ∨ d ≠ .established then .undetermined
+       else if withinFifteen r = .negated ∨ withinFifteen x = .negated ∨
+          withinFifteen a = .negated then .negated
+       else if withinFifteen r = .established ∧ withinFifteen x = .established ∧
+          withinFifteen a = .established then .established else .undetermined) := by
+  by_cases h : s ≠ .established ∨ d ≠ .established
+  · rw [takeover_report_unready s d r x a h]
+    cases s <;> cases d <;> simp_all <;> split <;> decide
+  · simp at h
+    obtain ⟨rfl, rfl⟩ := h
+    simp [completionReport]
+    generalize withinFifteen r = u, withinFifteen x = v, withinFifteen a = w
+    cases u <;> cases v <;> cases w <;> decide
 
 /-- 第77条第2款的公司报告并公告义务，不沿用收购人的十五日。 -/
 @[legal_model] def restructuring : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=

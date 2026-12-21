@@ -3,6 +3,12 @@
     "law_id": "cn_03_013",
     "article": "70",
     "module": "CnLaw.Semantics.CivilCommercial.ListedTakeover.TradingAndCompletion",
+    "theorem": "CnLaw.Semantics.ListedTakeover.takeover_scope_result"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "70",
+    "module": "CnLaw.Semantics.CivilCommercial.ListedTakeover.TradingAndCompletion",
     "theorem": "CnLaw.Semantics.ListedTakeover.tender_trade_scope"
   },
   {
@@ -28,6 +34,30 @@
     "article": "70",
     "module": "CnLaw.Semantics.CivilCommercial.ListedTakeover.TradingAndCompletion",
     "theorem": "CnLaw.Semantics.ListedTakeover.tender_pending_form"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "70",
+    "module": "CnLaw.Semantics.CivilCommercial.ListedTakeover.TradingAndCompletion",
+    "theorem": "CnLaw.Semantics.ListedTakeover.tender_candidate_binding"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "70",
+    "module": "CnLaw.Semantics.CivilCommercial.ListedTakeover.TradingAndCompletion",
+    "theorem": "CnLaw.Semantics.ListedTakeover.tender_candidate_branches"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "70",
+    "module": "CnLaw.Semantics.CivilCommercial.ListedTakeover.TradingAndCompletion",
+    "theorem": "CnLaw.Semantics.ListedTakeover.tender_candidate_outcomes"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "70",
+    "module": "CnLaw.Semantics.CivilCommercial.ListedTakeover.TradingAndCompletion",
+    "theorem": "CnLaw.Semantics.ListedTakeover.tender_candidates_unverified"
   },
   {
     "law_id": "cn_03_013",
@@ -111,6 +141,12 @@
     "law_id": "cn_03_013",
     "article": "76",
     "module": "CnLaw.Semantics.CivilCommercial.ListedTakeover.TradingAndCompletion",
+    "theorem": "CnLaw.Semantics.ListedTakeover.takeover_fifteen_result"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "76",
+    "module": "CnLaw.Semantics.CivilCommercial.ListedTakeover.TradingAndCompletion",
     "theorem": "CnLaw.Semantics.ListedTakeover.takeover_report_unready"
   },
   {
@@ -124,6 +160,12 @@
     "article": "76",
     "module": "CnLaw.Semantics.CivilCommercial.ListedTakeover.TradingAndCompletion",
     "theorem": "CnLaw.Semantics.ListedTakeover.takeover_report_incomplete"
+  },
+  {
+    "law_id": "cn_03_013",
+    "article": "76",
+    "module": "CnLaw.Semantics.CivilCommercial.ListedTakeover.TradingAndCompletion",
+    "theorem": "CnLaw.Semantics.ListedTakeover.takeover_report_components"
   },
   {
     "law_id": "cn_03_013",
