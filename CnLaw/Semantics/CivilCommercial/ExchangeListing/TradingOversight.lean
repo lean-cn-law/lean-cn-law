@@ -55,6 +55,22 @@ theorem program_trigger_pending (g s r c u d : FactStatus)
 example : programChecks.expected .negated .established .established .undetermined
     .negated .established = (.established, .negated, .undetermined, .established) := rfl
 
+/-- 指令由人工生成并下达时，无论其余四项事实如何，第45条的三类违反均不成立。 -/
+theorem program_manual_no_breaches (report conforms securityImpact disorder : FactStatus) :
+    programChecks.expected .negated .negated report conforms securityImpact disorder =
+      (.negated, .negated, .negated, .negated) := rfl
+
+-- 纯人工指令未报告。若未触发时直接取报告事实的否定，第二项会误判为成立。
+example : programChecks.expected .negated .negated .negated .established
+    .negated .negated = (.negated, .negated, .negated, .negated) := rfl
+
+-- 同理，直接取合规事实的否定会误报第三项，直接取两种影响的析取会误报第四项。
+example : programChecks.expected .negated .negated .established .negated
+    .negated .negated = (.negated, .negated, .negated, .negated) := rfl
+
+example : programChecks.expected .negated .negated .established .established
+    .established .negated = (.negated, .negated, .negated, .negated) := rfl
+
 /-- 对一般上市申请，分开检查手续齐备和连同上市条件一起满足。 -/
 @[legal_model] def listingFile :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=

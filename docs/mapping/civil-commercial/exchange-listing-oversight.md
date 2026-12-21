@@ -6,7 +6,7 @@
 
 | 条款 | 判断及边界 | 定理 |
 | --- | --- | --- |
-| 45 | 实际交易中，计算机程序自动生成或自动下达指令，任一方式即触发义务。已向交易所报告，仍可能违反监管规定或影响系统安全、正常交易秩序。 | `program_report_trigger`、`program_independent_breaches`、`program_trigger_pending` |
+| 45 | 实际交易中，计算机程序自动生成或自动下达指令，任一方式即触发义务。指令由人工生成并下达时，无论其余四项事实如何，本条三类违反均不成立。已向交易所报告，仍可能违反监管规定或影响系统安全、正常交易秩序。 | `program_report_trigger`、`program_independent_breaches`、`program_trigger_pending`、`program_manual_no_breaches` |
 | 46(1)、47(1) | 一般上市申请要向交易所提出，经其依法审核同意，双方签订上市协议。三项齐备而上市条件待核时，手续齐备，合并判断仍待核。 | `exchange_listing_steps`、`exchange_listing_joint_test` |
 | 46(2) | 政府债券另查国务院授权和获授权部门的决定。缺少授权，安排依据不成立，是否依该依据履行待核。 | `exchange_bond_authority` |
 | 47(2) | 上市规则须对经营年限、财务状况、最低公开发行比例、公司治理和诚信记录提出要求。漏掉诚信记录即不齐备。“等”保留其他事项。 | `exchange_criteria_complete`、`exchange_criteria_missing` |

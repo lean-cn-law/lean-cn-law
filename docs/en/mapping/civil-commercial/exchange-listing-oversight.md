@@ -6,7 +6,7 @@ The [Securities Law of the People's Republic of China](https://www.samr.gov.cn/z
 
 | Article | Test and boundary | Theorems |
 | --- | --- | --- |
-| 45 | In actual trading, automatic generation or submission of orders by computer program suffices. A report to the exchange leaves compliance with regulatory rules and effects on system security or orderly trading to be checked separately. | `program_report_trigger`, `program_independent_breaches`, `program_trigger_pending` |
+| 45 | In actual trading, automatic generation or submission of orders by computer program suffices. When orders are generated and submitted manually, all three Article 45 breaches are ruled out regardless of the other four facts. A report to the exchange leaves compliance with regulatory rules and effects on system security or orderly trading to be checked separately. | `program_report_trigger`, `program_independent_breaches`, `program_trigger_pending`, `program_manual_no_breaches` |
 | 46(1), 47(1) | An ordinary application requires submission to the exchange, its lawful approval and a listing agreement signed by both parties. Even with all three steps complete, the joint test remains open if eligibility under exchange rules is unknown. | `exchange_listing_steps`, `exchange_listing_joint_test` |
 | 46(2) | For government bonds, check State Council authorization and the authorized department’s decision. Without authorization this basis fails and performance under it remains unresolved. | `exchange_bond_authority` |
 | 47(2) | Exchange rules must address operating history, finances, minimum public offering ratio, governance and integrity record. Omitting the last fails the test. Further topics remain possible. | `exchange_criteria_complete`, `exchange_criteria_missing` |

@@ -19,6 +19,12 @@
   },
   {
     "law_id": "cn_03_013",
+    "article": "45",
+    "module": "CnLaw.Semantics.CivilCommercial.ExchangeListing.TradingOversight",
+    "theorem": "CnLaw.Semantics.ExchangeListing.TradingOversight.program_manual_no_breaches"
+  },
+  {
+    "law_id": "cn_03_013",
     "article": "46",
     "module": "CnLaw.Semantics.CivilCommercial.ExchangeListing.TradingOversight",
     "theorem": "CnLaw.Semantics.ExchangeListing.TradingOversight.exchange_listing_steps"
