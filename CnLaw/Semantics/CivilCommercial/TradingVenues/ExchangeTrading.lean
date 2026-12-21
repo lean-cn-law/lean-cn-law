@@ -3,7 +3,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 
 /-!
 # 《中华人民共和国证券法》交易场所职能与集中交易
-2019-12-28 修订，2020-03-01 施行。第97、98条及第105至109条选段。
+2019-12-28 修订，2020-03-01 施行。第 97、98 条及第 106 至 109 条选段。
 每次核对同一场所、同一事项，按各段指定角色输入事实。角色或记录归属
 不明、矛盾或超出该角色时，将该段的事实全部置为未定。否定仅针对所问条件。
 -/
@@ -18,7 +18,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
   deriving DecidableEq
 
 @[legal_model] def tierVenues : LegalModel (List Venue) :=
-  ⟨{ source := .inEdition ⟨"cn_03_013", "2019-12-28"⟩ 97 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 97 "1"
         "证券交易所、国务院批准的其他全国性证券交易场所"
      methods := [.literal]
      conclusion := "区分交易所与须经国务院批准的其他全国性场所。"
@@ -35,7 +35,7 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 
 /-- 分层授权的主体条件。场所类型不明或不在两类内均传 none。 -/
 @[legal_model] def tierAuthority : LegalModel (Option Venue → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_013", "2019-12-28"⟩ 97 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 97 "1"
         "证券交易所、国务院批准的其他全国性证券交易场所可以根据证券品种、行业特点、公司规模等因素设立不同的市场层次。"
      methods := [.literal]
      conclusion := "已确认为交易所即符合主体条件，其他全国性场所另查国务院批准。"
@@ -52,7 +52,7 @@ theorem exchange_tier_approval (a : FactStatus) :
   exact ⟨rfl, rfl, rfl⟩
 
 @[legal_model] def regionalAuthority : LegalModel (List OrgId) :=
-  ⟨{ source := .inEdition ⟨"cn_03_013", "2019-12-28"⟩ 98 "1" "按照国务院规定设立的区域性股权市场"
+  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 98 "1" "按照国务院规定设立的区域性股权市场"
      methods := [.literal]
      conclusion := "设立所依据规定的制定机关为国务院。"
      scopeNote := "不推定国务院逐家批准。" }, [stateCouncilOrgId]⟩
@@ -66,7 +66,7 @@ theorem exchange_tier_approval (a : FactStatus) :
 /-- 区域性股权市场按国务院规定设立且涉及非公开发行证券的发行或转让时，符合场所设施服务范围。 -/
 @[legal_model] def regionalScope :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_013", "2019-12-28"⟩ 98 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 98 "1"
         "按照国务院规定设立的区域性股权市场为非公开发行证券的发行、转让提供场所和设施，具体管理办法由国务院规定。"
      methods := [.literal]
      conclusion := "区域性股权市场按国务院规定设立且涉及非公开发行证券的发行或转让时，符合场所设施服务范围。"
@@ -83,7 +83,7 @@ theorem exchange_regionalScope_criteria (f n i t : FactStatus) :
 /-- 投资者须与同一证券公司签约、实名开户并委托该公司代买卖。 -/
 @[legal_model] def mandate :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_013", "2019-12-28"⟩ 106 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 106 "1"
         "投资者应当与证券公司签订证券交易委托协议，并在证券公司实名开立账户，以书面、电话、自助终端、网络等方式，委托该证券公司代其买卖证券。"
      methods := [.literal]
      conclusion := "投资者须与同一证券公司签约、实名开户并委托该公司代买卖。"
@@ -100,7 +100,7 @@ theorem exchange_mandate_criteria (a r i : FactStatus) :
 /-- 证券公司为投资者开户时未按规定核对身份信息，构成核对义务遗漏。 -/
 @[legal_model] def identityOmission :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_013", "2019-12-28"⟩ 107 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 107 "1"
         "证券公司为投资者开立账户，应当按照规定对投资者提供的身份信息进行核对。"
      methods := [.literal]
      conclusion := "证券公司为投资者开户时未按规定核对身份信息，构成核对义务遗漏。"
@@ -117,7 +117,7 @@ theorem exchange_identityOmission_criteria (o v : FactStatus) :
 /-- 证券公司将投资者账户提供给他人使用即触及禁令。 -/
 @[legal_model] def accountDiversion :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_013", "2019-12-28"⟩ 107 "2"
+  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 107 "2"
         "证券公司不得将投资者的账户提供给他人使用。"
      methods := [.literal]
      conclusion := "证券公司将投资者账户提供给他人使用即触及禁令。"
@@ -134,7 +134,7 @@ theorem exchange_accountDiversion_criteria (p f : FactStatus) :
 /-- 投资者交易时未使用实名开立的账户即不符合本款。 -/
 @[legal_model] def tradingAccountBreach :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_013", "2019-12-28"⟩ 107 "3"
+  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 107 "3"
         "投资者应当使用实名开立的账户进行交易。"
      methods := [.literal]
      conclusion := "投资者交易时未使用实名开立的账户即不符合本款。"
@@ -158,7 +158,7 @@ theorem exchange_mandate_independence (verified usedReal : FactStatus) :
 /-- 证券公司申报须有相应投资者委托且按交易规则申报。 -/
 @[legal_model] def orderSubmission :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_013", "2019-12-28"⟩ 108 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 108 "1"
         "证券公司根据投资者的委托，按照证券交易规则提出交易申报，参与证券交易所场内的集中交易，并根据成交结果承担相应的清算交收责任。"
      methods := [.literal]
      conclusion := "证券公司申报须有相应投资者委托且按交易规则申报。"
@@ -175,7 +175,7 @@ theorem exchange_orderSubmission_criteria (i c : FactStatus) :
 /-- 登记结算机构须按规则与证券公司完成证券和资金交收并为其客户办理登记过户。 -/
 @[legal_model] def settlementPerformance :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_013", "2019-12-28"⟩ 108 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 108 "1"
         "证券登记结算机构根据成交结果，按照清算交收规则，与证券公司进行证券和资金的清算交收，并为证券公司客户办理证券的登记过户手续。"
      methods := [.literal]
      conclusion := "登记结算机构须按规则与证券公司完成证券和资金交收并为其客户办理登记过户。"
@@ -192,7 +192,7 @@ theorem exchange_settlementPerformance_criteria (s f t : FactStatus) :
 /-- 交易所须实时公布即时行情，并按交易日制作并公布行情表。 -/
 @[legal_model] def marketDisclosure :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_013", "2019-12-28"⟩ 109 "1"
+  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 109 "1"
         "证券交易所应当为组织公平的集中交易提供保障，实时公布证券交易即时行情，并按交易日制作证券市场行情表，予以公布。"
      methods := [.literal]
      conclusion := "交易所须实时公布即时行情，并按交易日制作并公布行情表。"
@@ -209,7 +209,7 @@ theorem exchange_marketDisclosure_criteria (l d p : FactStatus) :
 /-- 拟发布证券交易即时行情，未经交易所许可即受禁止。 -/
 @[legal_model] def quoteBar :
     LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_013", "2019-12-28"⟩ 109 "2"
+  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 109 "2"
         "未经证券交易所许可，任何单位和个人不得发布证券交易即时行情。"
      methods := [.literal]
      conclusion := "拟发布证券交易即时行情，未经交易所许可即受禁止。"
@@ -271,5 +271,22 @@ example :
      ((108, "1"), []),
      ((109, "1"), []),
      ((109, "2"), [])] := rfl
+
+-- 任一定位误用修订日都会使本断言失败，包括与实际发布模型共用的第 109 条第 2 款。
+-- 版别一致只用于定位，不代表已有唯一经审核的快照。
+example : ∀ p ∈ [tierVenues.reading.source.provision, tierAuthority.reading.source.provision,
+    regionalAuthority.reading.source.provision, regionalScope.reading.source.provision,
+    mandate.reading.source.provision, identityOmission.reading.source.provision,
+    accountDiversion.reading.source.provision, tradingAccountBreach.reading.source.provision,
+    orderSubmission.reading.source.provision, settlementPerformance.reading.source.provision,
+    marketDisclosure.reading.source.provision, quoteBar.reading.source.provision],
+    p.law = .registered "cn_03_013" ∧ p.edition = "2020-03-01" := by
+  simp only [List.mem_cons, List.not_mem_nil, or_false]
+  intro p hp
+  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    exact ⟨rfl, rfl⟩
+
+example : quoteBar.reading.source.provision =
+    ⟨.registered "cn_03_013", "2020-03-01", 109, "2"⟩ := rfl
 
 end CnLaw.Semantics.TradingVenues.ExchangeTrading
