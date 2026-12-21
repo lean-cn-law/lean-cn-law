@@ -1,20 +1,22 @@
-import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
+import CnLaw.Semantics.Social.WorkplaceSafety.InspectionReports
+import CnLaw.Semantics.Social.AccidentOversight.RescueAndAccountability
 
 /-!
 # 《中华人民共和国安全生产法》举报处理、处罚公开与事故调查
 2021-09-01 施行的修正文本。2026-11-06 修改决定未涉及所引条款。
 https://www.mem.gov.cn/fw/flfgbz/fg/202107/t20210716_416558.shtml
 
-第73至76条分查举报办理、权利、义务与奖励。第78条只核处罚公开期限。
-第87、88条分查责任调查与禁止干扰。各规则独立取同一事项的事实，
-不从举报推定已经受理、发生事故或作出处罚。证据冲突未解填未定。
-否定只针对所问条件。主体不符或不明时不作个案结论。
+第78条第2款只核处罚公开期限。第73条补充受理后核实与一般核查的区别。
+第87条并列事故单位与行政部门的责任调查，第88条沿用既有禁令判断，
+证明事故尚未定性时禁令仍可触发。证据冲突未解填未定。
 -/
 
 namespace CnLaw.Semantics.SafetyOversight.ReportsAndInquiry
-open CnLaw CnLaw.Organization CnLaw.Semantics.Constitution.LocalOrgans
+open CnLaw.Semantics.WorkplaceSafety CnLaw.Semantics.AccidentOversight
+open CnLaw CnLaw.Organization
 
+/-- 主干 complaint 的 investigated 只问是否完成核查。这里的 verified 还限定在受理之后，
+两者都不要求举报内容属实。下文比较同一组三态编码，不从前一事实推出后一事实。 -/
 @[legal_model] def writtenRecord :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_06_016", "2021-09-01"⟩ 73 "1"
@@ -29,28 +31,6 @@ open CnLaw CnLaw.Organization CnLaw.Semantics.Constitution.LocalOrgans
        else accepted.and verified
      else .undetermined⟩
 
-@[legal_model] def referral :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_06_016", "2021-09-01"⟩ 73 "1"
-        "对不属于本部门职责，需要由其他有关部门进行调查处理的，转交其他有关部门处理。"
-     methods := [.literal]
-     conclusion := "转交须同时查明职责范围外和需其他有关部门调查处理。"
-     scopeNote := "不以已完成调查核实为条件。"
-     externalFacts := ["监管部门身份、本部门职责、其他部门调查处理的必要性。"] },
-   fun regulator own other =>
-     if regulator = .established then own.not.and other else .undetermined⟩
-
-@[legal_model] def deathInquiry :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_06_016", "2021-09-01"⟩ 73 "2"
-        "涉及人员死亡的举报事项，应当由县级以上人民政府组织核查处理。"
-     methods := [.literal]
-     conclusion := "涉及死亡的举报由县级以上人民政府组织核查处理，含县级。"
-     scopeNote := "不要求已定性为责任事故。"
-     externalFacts := ["政府层级、举报事项、是否涉及人员死亡。"] },
-   fun government complaint death =>
-     if government = .established then complaint.and death else .undetermined⟩
-
 theorem safety_record_stages (r a v : FactStatus) :
     (writtenRecord.expected r a v = .established ↔
       r = .established ∧ a = .established ∧ v = .established) ∧
@@ -58,114 +38,18 @@ theorem safety_record_stages (r a v : FactStatus) :
       r = .established ∧ ((a = .negated ∧ v ≠ .established) ∨ v = .negated)) := by
   cases r <;> cases a <;> cases v <;> decide
 
-theorem safety_referral_conditions (r o n : FactStatus) :
-    (referral.expected r o n = .established ↔
-      r = .established ∧ o = .negated ∧ n = .established) ∧
-    (referral.expected r o n = .negated ↔
-      r = .established ∧ (o = .established ∨ n = .negated)) := by
-  cases r <;> cases o <;> cases n <;> decide
+/-- 同码对照。否认受理却确认受理后核实时须待核，其他编码与主干第一项相同。
+是否转交的两个输入对这一比较没有影响。 -/
+theorem safety_record_after_acceptance (r a v o n : FactStatus) :
+    writtenRecord.expected r a v =
+      if a = .negated ∧ v = .established then .undetermined
+      else (InspectionReports.complaint.expected r a v o n).1 := by
+  cases r <;> cases a <;> cases v <;> rfl
 
-theorem safety_death_review (g c d : FactStatus) :
-    (deathInquiry.expected g c d = .established ↔
-      g = .established ∧ c = .established ∧ d = .established) ∧
-    (deathInquiry.expected g c d = .negated ↔
-      g = .established ∧ (c = .negated ∨ d = .negated)) := by
-  cases g <;> cases c <;> cases d <;> decide
-
-@[legal_model] def reportRight :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_06_016", "2021-09-01"⟩ 74 "1"
-        "任何单位或者个人对事故隐患或者安全生产违法行为，均有权向负有安全生产监督管理职责的部门报告或者举报。"
-     methods := [.literal]
-     conclusion := "任何单位或者个人就任一事项均可向监管部门报告或者举报。"
-     scopeNote := "固定报告人为单位或个人，不要求隐患重大。"
-     externalFacts := ["受报部门监管职责、所报事项涉及隐患或违法的分别认定。"] },
-   fun regulator hazard violation =>
-     if regulator = .established then hazard.or violation else .undetermined⟩
-
-theorem safety_right_either_ground (r h v : FactStatus) :
-    (reportRight.expected r h v = .established ↔
-      r = .established ∧ (h = .established ∨ v = .established)) ∧
-    (reportRight.expected r h v = .negated ↔
-      r = .established ∧ h = .negated ∧ v = .negated) := by
-  cases r <;> cases h <;> cases v <;> decide
-
-/-- 两类基层群众性自治组织，分别按原文名称关联。 -/
-@[legal_model, legal_non_action] inductive Committee where
-  | residents
-  | villagers
-  deriving DecidableEq
-
-@[legal_model] def committees :
-    LegalModel (List Committee) :=
-  ⟨{ source := .inEdition ⟨"cn_06_016", "2021-09-01"⟩ 75 "1"
-        "居民委员会、村民委员会"
-     methods := [.literal]
-     conclusion := "两类委员会均为报告义务主体。"
-     scopeNote := "仅列身份，不确定具体辖区。" },
-   [.residents, .villagers]⟩
-
-@[legal_model] def committeeNames : LegalModel.EnumerationMapping committees :=
-  { entries := [("居民委员会", [.residents]), ("村民委员会", [.villagers])] }
-
-@[legal_model, legal_organization_use] def committeeRefs :
-    OrganizationReferences committeeNames :=
-  ⟨fun
-    | .residents => some (.organizationType residentCommitteeType)
-    | .villagers => some (.organizationType villageCommitteeType)⟩
-
-/-- 只有核定唯一列名身份才填入，其他情况填 none。发现事实包含发现主体和生产经营单位的对应关系。 -/
-@[legal_model] def localDuty :
-    LegalModel (Option Committee → FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_06_016", "2021-09-01"⟩ 75 "1"
-        "居民委员会、村民委员会发现其所在区域内的生产经营单位存在事故隐患或者安全生产违法行为时，应当向当地人民政府或者有关部门报告。"
-     methods := [.literal]
-     supporting := [⟨committees.reading.source, .relatedProvision, "核对本款列名的报告主体。"⟩]
-     conclusion := "任一列名委员会发现辖区内生产经营单位存在任一种情形即应向当地人民政府或者有关部门报告。"
-     scopeNote := "只核义务触发，不推断已报告。"
-     externalFacts := ["两类委员会身份、单位位于辖区、分别发现隐患或违法。"] },
-   fun identity inArea hazard violation =>
-     if identity.any (fun c => committees.expected.contains c) then
-       inArea.and (hazard.or violation)
-     else .undetermined⟩
-
-theorem safety_local_discovery (i : Option Committee) (l h v : FactStatus) :
-    (localDuty.expected i l h v = .established ↔
-      i ≠ none ∧
-      l = .established ∧ (h = .established ∨ v = .established)) ∧
-    (localDuty.expected i l h v = .negated ↔
-      i ≠ none ∧
-      (l = .negated ∨ (h = .negated ∧ v = .negated))) := by
-  cases i with
-  | none => cases l <;> cases h <;> cases v <;> decide
-  | some c => cases c <;> cases l <;> cases h <;> cases v <;> decide
-
-theorem safety_committee_unconfirmed (l h v : FactStatus) :
-    localDuty.expected none l h v = .undetermined := by rfl
-
-@[legal_model] def reward :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_06_016", "2021-09-01"⟩ 76 "1"
-        "县级以上各级人民政府及其有关部门对报告重大事故隐患或者举报安全生产违法行为的有功人员，给予奖励。"
-     methods := [.literal]
-     conclusion := "报告重大事故隐患或举报安全生产违法行为，还须有功才由县级以上各级人民政府及其有关部门给予奖励。"
-     scopeNote := "不判具体奖励办法和金额。"
-     externalFacts := ["奖励主体、报告重大隐患、举报违法、该事项有功。"] },
-   fun authority major unlawful merit =>
-     if authority = .established then (major.or unlawful).and merit else .undetermined⟩
-
-theorem safety_merit_required (a m u p : FactStatus) :
-    (reward.expected a m u p = .established ↔
-      a = .established ∧ (m = .established ∨ u = .established) ∧ p = .established) ∧
-    (reward.expected a m u p = .negated ↔
-      a = .established ∧ ((m = .negated ∧ u = .negated) ∨ p = .negated)) := by
-  cases a <;> cases m <;> cases u <;> cases p <;> decide
-
-/-- 仅报告一般隐患，即使有功也缺少本条列明的奖励事由。 -/
-theorem safety_ordinary_hazard (p : FactStatus) :
-    reportRight.expected .established .established .negated = .established ∧
-    reward.expected .established .negated .negated p = .negated := by
-  cases p <;> decide
+example :
+    writtenRecord.expected .established .negated .established = .undetermined ∧
+    (InspectionReports.complaint.expected .established .negated .established
+      .undetermined .undetermined).1 = .negated := by decide
 
 /-- 单查七个工作日的上限，输入为公示前已完整经过的工作日数。 -/
 @[legal_model] def withinPublicationLimit (n : Nat) : FactStatus :=
@@ -218,6 +102,24 @@ theorem safety_publication_edges (a : FactStatus) (ha : a ≠ .negated) :
     publication.expected .established a (some 8) = .negated := by
   cases a <;> first | contradiction | decide
 
+/-- 未知的完整判据覆盖缺计数、时序冲突和主体待核。零日且时序被否时仍为否。 -/
+theorem safety_publication_pending (r a : FactStatus) (elapsed : Option Nat) :
+    publication.expected r a elapsed = .undetermined ↔
+      r ≠ .established ∨
+        match elapsed with
+        | none => a ≠ .negated
+        | some n => (a = .negated ∧ 0 < n) ∨ (a = .undetermined ∧ n ≤ 6) := by
+  cases elapsed with
+  | none => rw [safety_publication_missing]; cases r <;> cases a <;> decide
+  | some n =>
+    obtain ⟨yes, no⟩ := safety_publication_window r a n
+    generalize publication.expected r a (some n) = result at *
+    cases result <;> cases r <;> cases a <;> simp_all <;> omega
+
+example (n : Nat) :
+    publication.expected .established .negated (some (n + 1)) = .undetermined :=
+  (safety_publication_pending _ _ _).2 (Or.inr (Or.inl ⟨rfl, Nat.zero_lt_succ n⟩))
+
 @[legal_model] def responsibility :
     LegalModel (FactStatus → FactStatus → FactStatus × FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_06_016", "2021-09-01"⟩ 87 "1"
@@ -237,63 +139,38 @@ theorem safety_parallel_inquiries (f d : FactStatus) :
       f = .negated ∧ d = .established) := by
   cases f <;> cases d <;> decide
 
-@[legal_model] def obstruction :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_06_016", "2021-09-01"⟩ 88 "1"
-        "任何单位和个人不得阻挠和干涉对事故的依法调查处理。"
-     methods := [.literal]
-     conclusion := "任何单位和个人对依法调查处理事故的阻挠、干涉分别受禁止，任一即可命中。"
-     scopeNote := "核对行为是否落入本条，不推断其他行为合法。"
-     externalFacts := ["依法调查处理、阻挠行为、干涉行为。"] },
-   fun lawful block interfere =>
-     lawful.and (block.or interfere)⟩
+/-- 单位侧只取事故定性。部门侧复用主干的调查入口，任意失职证据均不改变入口。 -/
+theorem safety_unit_and_department (f d misconduct : FactStatus) :
+    responsibility.expected f d =
+      (f, (RescueAndAccountability.inquiry.expected d f misconduct).1) := by
+  cases d <;> rfl
 
-theorem safety_inquiry_protection (l b i : FactStatus) :
-    (obstruction.expected l b i = .established ↔
-      l = .established ∧ (b = .established ∨ i = .established)) ∧
-    (obstruction.expected l b i = .negated ↔
-      l = .negated ∨ (b = .negated ∧ i = .negated)) := by
-  cases l <;> cases b <;> cases i <;> decide
+example : responsibility.expected .established .undetermined =
+    (.established, .undetermined) := by rfl
+
+/-- 定性待核时，两项责任调查均待核。依法调查中的两种行为按第88条独立判断。
+仅阻挠与仅干涉都命中，两者皆无才否定，余下证据不足的组合待核。 -/
+theorem safety_protection_pending (d b i : FactStatus) :
+    responsibility.expected .undetermined d = (.undetermined, .undetermined) ∧
+    RescueAndAccountability.obstruction.expected .established b i =
+      (if b = .established ∨ i = .established then .established
+       else if b = .negated ∧ i = .negated then .negated else .undetermined) := by
+  rw [RescueAndAccountability.obstruction_either_act]
+  cases d <;> cases b <;> cases i <;> decide
 
 /-- 尚未定性也不能干涉依法开展的事故调查。 -/
 theorem safety_inquiry_before_finding (d b : FactStatus) :
     responsibility.expected .undetermined d = (.undetermined, .undetermined) ∧
-    obstruction.expected .established b .established = .established := by
-  cases d <;> cases b <;> decide
+    RescueAndAccountability.obstruction.expected .established b .established = .established := by
+  have h := safety_protection_pending d b .established
+  simp only [eq_self, or_true, ite_true] at h
+  exact h
 
-example : referral.expected .established .negated .established = .established ∧
-    deathInquiry.expected .established .established .established = .established ∧
-    writtenRecord.expected .established .established .undetermined = .undetermined := by
-  decide
-
+-- 核对本模块主引及跨条证明所用禁令的条款位置。
 example :
-    (committeeRefs.referent .residents, committeeRefs.referent .villagers) =
-      (some (.organizationType residentCommitteeType), some (.organizationType villageCommitteeType)) := by
-  rfl
-
--- 逐一锁定主引与辅引的条款位置。
-example :
-    [writtenRecord.reading,
-     referral.reading,
-     deathInquiry.reading,
-     reportRight.reading,
-     committees.reading,
-     localDuty.reading,
-     reward.reading,
-     publication.reading,
-     responsibility.reading,
-     obstruction.reading].map
-      (fun r => ((r.source.provision.article, r.source.provision.paragraph),
-        r.supporting.map fun t => (t.source.provision.article, t.source.provision.paragraph))) =
-    [((73, "1"), []),
-     ((73, "1"), []),
-     ((73, "2"), []),
-     ((74, "1"), []),
-     ((75, "1"), []),
-     ((75, "1"), [(75, "1")]),
-     ((76, "1"), []),
-     ((78, "2"), []),
-     ((87, "1"), []),
-     ((88, "1"), [])] := by rfl
+    [writtenRecord.reading, publication.reading, responsibility.reading,
+     RescueAndAccountability.obstruction.reading].map
+      (fun r => (r.source.provision.article, r.source.provision.paragraph)) =
+    [(73, "1"), (78, "2"), (87, "1"), (88, "1")] := by rfl
 
 end CnLaw.Semantics.SafetyOversight.ReportsAndInquiry
