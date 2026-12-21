@@ -97,6 +97,17 @@ theorem preschool_discovery_trigger (f : Danger → FactStatus) (p r : FactStatu
       f .harm = .negated ∧ f .suspected = .negated ∧ f .other = .negated) := by
   simp [discovery, response, forGarden, dangers, present, FactStatus.or_eq_negated_iff]
 
+theorem preschool_discovery_gaps (f : Danger → FactStatus) (p r : FactStatus) :
+    let trigger := (f .harm).or ((f .suspected).or (f .other))
+    (discovery.expected .established f p r).2 = (trigger.and p.not, trigger.and r.not) := by
+  have tail (x : FactStatus) : x.or .negated = x := by cases x <;> rfl
+  simp only [discovery, dangers, List.foldr, response, forGarden, ite_true, tail]
+
+-- 确认侵害且已保护，仍不能把发现侵害算作已报告。
+example :
+    discovery.expected .established (fun d => if d = .harm then .established else .negated)
+      .established .negated = (.established, .negated, .established) := by decide
+
 theorem preschool_suspicion_alone (p r : FactStatus) :
     discovery.expected .established (fun d => if d = .suspected then .established else .negated) p r =
       (.established, p.not, r.not) := by
@@ -112,6 +123,21 @@ theorem preschool_suspicion_alone (p r : FactStatus) :
      externalFacts := ["园方身份、紧急情况、优先保护、立即救助、立即避险和及时报告。"] },
    fun garden event priority rescue avoid report =>
      response garden event (priority.and (rescue.and avoid)) report⟩
+
+theorem preschool_emergency_response (event priority rescue avoid report : FactStatus) :
+    emergency.expected .established event priority rescue avoid report =
+      (event, event.and (priority.and (rescue.and avoid)).not, event.and report.not) := by
+  rfl
+
+-- 三项措施均已落实但未报告。事件待核时，报告缺口也待核。
+example :
+    emergency.expected .established .undetermined .established .established .established .negated =
+      (.undetermined, .negated, .undetermined) := by decide
+
+-- 仅缺避险，已及时报告。
+example :
+    emergency.expected .established .established .established .established .negated .established =
+      (.established, .established, .negated) := by decide
 
 theorem preschool_emergency_measures (p r a t : FactStatus) :
     emergency.expected .established .established p r a t =
@@ -267,6 +293,17 @@ theorem preschool_partner_search (xs : List Partner) (e : FactStatus) :
       ((qualified x).or (partners xs e) = .negated ↔ _)
     simp only [present, FactStatus.or_eq_negated_iff, ih.1, ih.2, List.mem_cons]
     grind
+
+theorem preschool_inclusion_response (admits : FactStatus) (own : Resources) (xs : List Partner)
+    (exhaustive tailored : FactStatus) :
+    inclusion.expected .established admits own xs exhaustive tailored =
+      (admits, admits.and ((complete own).or (partners xs exhaustive)).not, admits.and tailored.not) := by
+  rfl
+
+-- 自配全缺、已查明无合作方且未按实际情况保教。招收待核时，两项缺口均待核。
+example :
+    inclusion.expected .established .undetermined ⟨.negated, .negated, .negated⟩ [] .established .negated =
+      (.undetermined, .undetermined, .undetermined) := by decide
 
 theorem preschool_inclusion_gaps (o : Resources) (xs : List Partner) (e t : FactStatus) :
     (inclusion.expected .established .established o xs e t).2.2 = t.not ∧

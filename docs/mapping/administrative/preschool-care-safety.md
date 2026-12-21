@@ -9,11 +9,11 @@
 | 条款 | 事实与结论 | 证明 |
 | --- | --- | --- |
 | 51(2–3) | 使用校车才触发校车专项义务。合规与保护任一未落实即有缺口。不用校车仍须按规定投保校方责任保险。 | `preschool_bus_gap`, `preschool_no_bus_insurance` |
-| 52(1) | 园方发现侵害、疑似侵害或其他危险，任一即须立即保护并向公安、教育等有关部门报告。只发现疑似侵害时，保护和报告分别查缺。 | `preschool_discovery_trigger`, `preschool_suspicion_alone` |
-| 52(2) | 园内发生紧急情况时，优先保护人身安全、立即救助和避险缺一即有措施缺口。及时向有关部门报告另核。 | `preschool_emergency_measures` |
+| 52(1) | 园方发现侵害、疑似侵害或其他危险，任一即须立即保护并向公安、教育等有关部门报告。对任意发现事实，立即保护与报告分别查缺。已确认侵害并立即保护，未报告仍有报告缺口。 | `preschool_discovery_trigger`, `preschool_discovery_gaps`, `preschool_suspicion_alone` |
+| 52(2) | 园内发生紧急情况时，优先保护人身安全、立即救助和避险缺一即有措施缺口。及时向有关部门报告另核。紧急情况待核且未报告时，即使三项措施均已落实，报告缺口仍待核。 | `preschool_emergency_response`, `preschool_emergency_measures` |
 | 52(3) | 前两款任一情形即须及时通知父母或其他监护人。即使紧急处置和报告全部完成，未通知仍有缺口。 | `preschool_notice_either`, `preschool_notice_gap`, `preschool_report_without_notice` |
 | 53(1) | 只核科学合理的一日生活制度和户外活动时间保障。制度合格、户外活动时间待查时，两项合查未定。 | `preschool_daily_outdoors` |
-| 54(1) | 招收残疾儿童后，可自配必要资源或与合格的特殊教育机构、康复机构合作。逐家核设施、设备、专业人员。无论走哪条路径，均另核是否按儿童实际情况开展保教。 | `preschool_partner_criteria`, `preschool_partner_search`, `preschool_inclusion_gaps`, `preschool_admission_trigger` |
+| 54(1) | 招收残疾儿童后，可自配必要资源或与合格的特殊教育机构、康复机构合作。逐家核设施、设备、专业人员。无论走哪条路径，均另核是否按儿童实际情况开展保教。招收待核时，即使已查明自配不足且无合格合作方，资源缺口仍待核。 | `preschool_partner_criteria`, `preschool_partner_search`, `preschool_inclusion_response`, `preschool_inclusion_gaps`, `preschool_admission_trigger` |
 | 55(2) | 依规科学实施须兼顾身心发展规律和年龄特点。即便两项均满足，园方组织学前儿童参与商业性活动仍触禁。 | `preschool_commercial_independent` |
 | 56(2) | 分别核国家通用语言文字的基本地位、加强普通话教育和口语能力提高情况。仅有教学措施不能证明能力提高。 | `preschool_language_components` |
 

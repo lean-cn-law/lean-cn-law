@@ -21,7 +21,19 @@
     "law_id": "cn_04_080",
     "article": "52",
     "module": "CnLaw.Semantics.Administrative.Preschool.CareSafety",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.CareSafety.preschool_discovery_gaps"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.Preschool.CareSafety",
     "theorem": "CnLaw.Semantics.Administrative.Preschool.CareSafety.preschool_suspicion_alone"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.Preschool.CareSafety",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.CareSafety.preschool_emergency_response"
   },
   {
     "law_id": "cn_04_080",
@@ -64,6 +76,12 @@
     "article": "54",
     "module": "CnLaw.Semantics.Administrative.Preschool.CareSafety",
     "theorem": "CnLaw.Semantics.Administrative.Preschool.CareSafety.preschool_partner_search"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "54",
+    "module": "CnLaw.Semantics.Administrative.Preschool.CareSafety",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.CareSafety.preschool_inclusion_response"
   },
   {
     "law_id": "cn_04_080",
