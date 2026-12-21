@@ -59,6 +59,13 @@ theorem schooling_trigger_iff (o : Authority) (c g j e d i : FactStatus) :
       i = .established ∧ g = .established ∧ j = .negated := by
   simp only [correction, FactStatus.and_eq_established_iff, absent]
 
+theorem schooling_trigger_status (o : Authority) (c g j e d i : FactStatus) :
+    (correction.expected o c g j e d i).1 = i.and (g.and j.not) := rfl
+
+-- 管辖、对象及无正当理由均已核实，未送入学事实待核，触发与履行均待核。
+example : correction.expected .township .established .undetermined .negated
+    .established .established .established = (.undetermined, .undetermined) := rfl
+
 theorem schooling_measures_iff (o : Authority) (c g j e d i : FactStatus) :
     (correction.expected o c g j e d i).2 = .established ↔
       (c = .established ∧ i = .established ∧ g = .established ∧ j = .negated) ∧
@@ -96,6 +103,20 @@ theorem school_sex_bar_iff (s b r h : FactStatus) :
     admission.expected s b r h = .established ↔
       s = .negated ∧ b = .established ∧ (r = .established ∨ h = .established) := by
   simp only [admission, FactStatus.and_eq_established_iff, absent, eitherYes]
+
+theorem school_sex_bar_status (s b r h : FactStatus) :
+    admission.expected s b r h =
+      if s = .established ∨ b = .negated ∨ (r = .negated ∧ h = .negated) then .negated
+      else if s = .negated ∧ b = .established ∧ (r = .established ∨ h = .established)
+        then .established else .undetermined := by
+  cases s <;> cases b <;> cases r <;> cases h <;> decide
+
+-- 因性别拒录且未提标。仅改变特殊专业例外，第二种情形不能判否。
+example :
+    [admission.expected .negated .established .established .negated,
+     admission.expected .undetermined .established .established .negated,
+     admission.expected .established .established .established .negated] =
+    [.established, .undetermined, .negated] := rfl
 
 theorem school_major_boundary (r : FactStatus) :
     admission.expected .established .established r .established = .negated ∧
@@ -258,6 +279,25 @@ theorem women_collective_formats (e p : FactStatus) (u : Format → FactStatus) 
       u .specialContract = .established := by
   simp [collective, formats, eitherYes]
 
+theorem women_collective_content_status (e p : FactStatus) (u : Format → FactStatus) :
+    (collective.expected e p u).1 = e.and p := rfl
+
+theorem women_collective_formats_status (e p : FactStatus) (u : Format → FactStatus) :
+    (collective.expected e p u).2 =
+      (u .chapter).or ((u .annex).or (u .specialContract)) := by
+  have h (x : FactStatus) : x.or .negated = x := by cases x <;> rfl
+  change (u .chapter).or ((u .annex).or ((u .specialContract).or .negated)) = _
+  rw [h]
+
+-- 保护内容待核，三种形式均无。只有内容待核。
+example : collective.expected .established .undetermined (fun _ => .negated) =
+    (.undetermined, .negated) := rfl
+
+-- 两类内容齐备，只有附件待核。与下例相比，形式从否变为待核。
+example : collective.expected .established .established
+    (fun f => if f = .annex then .undetermined else .negated) =
+    (.established, .undetermined) := rfl
+
 example : collective.expected .established .established (fun _ => .negated) =
     (.established, .negated) := rfl
 
@@ -300,6 +340,12 @@ theorem women_inspection_named (x : Stage) (other bias : FactStatus) :
 theorem women_inspection_open (other bias : FactStatus) :
     inspection.expected none other bias = .established ↔
       other = .established ∧ bias = .established := FactStatus.and_eq_established_iff _ _
+
+theorem women_inspection_open_status (other bias : FactStatus) :
+    inspection.expected none other bias = other.and bias := rfl
+
+-- 其他过程确认在范围内，歧视事实待核，监察条件仍待核。
+example : inspection.expected none .established .undetermined = .undetermined := rfl
 
 example : inspection.expected none .undetermined .established = .undetermined := rfl
 
