@@ -19,6 +19,12 @@
   },
   {
     "law_id": "cn_06_007",
+    "article": "36",
+    "module": "CnLaw.Semantics.Social.WomenEducationEmployment.AccessAndContracts",
+    "theorem": "CnLaw.Semantics.Social.WomenEducationEmployment.AccessAndContracts.schooling_measures_status"
+  },
+  {
+    "law_id": "cn_06_007",
     "article": "37",
     "module": "CnLaw.Semantics.Social.WomenEducationEmployment.AccessAndContracts",
     "theorem": "CnLaw.Semantics.Social.WomenEducationEmployment.AccessAndContracts.school_sex_bar_iff"
@@ -43,6 +49,12 @@
   },
   {
     "law_id": "cn_06_007",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.WomenEducationEmployment.AccessAndContracts",
+    "theorem": "CnLaw.Semantics.Social.WomenEducationEmployment.AccessAndContracts.women_training_status"
+  },
+  {
+    "law_id": "cn_06_007",
     "article": "42",
     "module": "CnLaw.Semantics.Social.WomenEducationEmployment.AccessAndContracts",
     "theorem": "CnLaw.Semantics.Social.WomenEducationEmployment.AccessAndContracts.women_job_support_iff"
@@ -52,6 +64,18 @@
     "article": "42",
     "module": "CnLaw.Semantics.Social.WomenEducationEmployment.AccessAndContracts",
     "theorem": "CnLaw.Semantics.Social.WomenEducationEmployment.AccessAndContracts.women_job_measures_independent"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "42",
+    "module": "CnLaw.Semantics.Social.WomenEducationEmployment.AccessAndContracts",
+    "theorem": "CnLaw.Semantics.Social.WomenEducationEmployment.AccessAndContracts.women_job_measures_status"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "42",
+    "module": "CnLaw.Semantics.Social.WomenEducationEmployment.AccessAndContracts",
+    "theorem": "CnLaw.Semantics.Social.WomenEducationEmployment.AccessAndContracts.women_job_support_status"
   },
   {
     "law_id": "cn_06_007",

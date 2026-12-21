@@ -71,6 +71,17 @@ theorem schooling_wrong_authority (o : Authority) (g j e d i : FactStatus) :
     (correction.expected o .negated g j e d i).2 = .undetermined := by
   simp [correction]
 
+theorem schooling_measures_status (o : Authority) (c g j e d i : FactStatus) :
+    (correction.expected o c g j e d i).2 =
+      if c = .established ∧ i = .established ∧ g = .established ∧ j = .negated
+      then e.and d else .undetermined := by
+  have h : o ∈ authorities.expected := by cases o <;> decide
+  simp only [correction, h, true_and, FactStatus.and_eq_established_iff, absent]
+
+-- 有正当理由，纠正未触发。即使两项措施都没做，履行仍待核。
+example : correction.expected .countyEducation .established .established .established
+    .negated .negated .established = (.negated, .undetermined) := rfl
+
 @[legal_model] def admission : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_06_007", "2023-01-01"⟩ 37 "2"
        "学校在录取学生时，除国家规定的特殊专业外，不得以性别为由拒绝录取女性或者提高对女性的录取标准。"
@@ -135,6 +146,16 @@ theorem women_training_incomplete (b : Provider) (n : FactStatus) :
     training.expected b .established n .established .negated = .negated := by
   cases b <;> cases n <;> decide
 
+theorem women_training_status (b : Provider) (c n v p : FactStatus) :
+    training.expected b c n v p =
+      if c = .established then n.and (v.and p) else .undetermined := by
+  have h : b ∈ trainingBodies.expected := by cases b <;> decide
+  simp only [training, h, true_and]
+
+-- 地方政府已回应需求且两项培训齐备，职责未明时仍待核。
+example : training.expected .local .undetermined .established .established .established =
+    .undetermined := rfl
+
 @[legal_model] def employmentBodies : LegalModel (List Provider) :=
   ⟨{ source := .inEdition ⟨"cn_06_007", "2023-01-01"⟩ 42 "1"
        "各级人民政府和有关部门"
@@ -177,6 +198,27 @@ theorem women_job_support_iff (b : Provider) (c p m d s a : FactStatus) :
 theorem women_job_measures_independent (b : Provider) (p m s a : FactStatus) :
     employment.expected b .established p m .undetermined s a =
       (p.and m, .undetermined) := by cases b <;> rfl
+
+theorem women_job_measures_status (b : Provider) (c p m d s a : FactStatus) :
+    (employment.expected b c p m d s a).1 =
+      if c = .established then p.and m else .undetermined := by
+  cases b <;> cases c <;> rfl
+
+theorem women_job_support_status (b : Provider) (c p m d s a : FactStatus) :
+    (employment.expected b c p m d s a).2 =
+      if c = .established ∧ d = .established then s.and a else .undetermined := by
+  cases b <;> cases c <;> cases d <;> rfl
+
+-- 只有扶持、没有援助。困难从确证变为未明时，仅个案结论变化。
+example : employment.expected .department .established .established .established
+    .established .established .negated = (.established, .negated) := rfl
+
+example : employment.expected .department .established .established .established
+    .undetermined .established .negated = (.established, .undetermined) := rfl
+
+-- 改为职责未明，即使困难已确认，两项均待核。
+example : employment.expected .department .undetermined .established .established
+    .established .established .negated = (.undetermined, .undetermined) := rfl
 
 
 @[legal_model, legal_non_action] inductive Format where
