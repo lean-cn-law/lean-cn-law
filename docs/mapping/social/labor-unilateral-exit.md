@@ -14,7 +14,7 @@
 | 40.1.2 | 初评不能胜任，培训或调岗后仍不能胜任才符合本项。即使两次均不胜任，中间没有任何一项措施也不满足。 | `dismissal_capability_sequence` |
 | 40.1 | 单位书面通知劳动者本人至少提前30日，或解除前已额外支付1个月工资。仅有书面通知时，29日不足，30、31日足够。已付时日数未知也满足手续。 | `dismissal_notice_bands`, `dismissal_notice_missing` |
 | 42.1.3 | 患病或非因工负伤，还须在相应医疗期内。病伤已定而期间未核，保护状态待核。 | `dismissal_medical_scope` |
-| 42.1 | 第40条第2项事由及手续齐备，仍须排除医疗期及其他保护。调岗后仍不胜任且已付额外工资，其他保护未知时仍待核。医疗期禁令不消灭第39条第4项已经成立的事由。 | `dismissal_protection_test`, `dismissal_paid_route`, `dismissal_medical_contrast` |
+| 42.1 | 第40条第2项事由及手续齐备，仍须排除医疗期及其他保护。调岗后仍不胜任且已付额外工资，其他保护未知时仍待核。无论第40条事由、手续及第42条各项保护如何，第39条第4项事由均保留原判断（成立、否定或待核）。 | `dismissal_protection_test`, `dismissal_paid_route`, `dismissal_medical_contrast`, `dismissal_preserves_concurrent_work` |
 | 43.1 | 已建工会单位单方解除须事先向工会通知理由。漏通知本身按违反本条处理。已通知但另有违法或违约，工会仍有权要求纠正。 | `dismissal_union_review` |
 | 43.1 | 工会提出意见后，分别检查单位是否未研究、未书面通知处理结果。仅回复仍可漏研究。否认有意见却确认已研究或答复该意见，两项均待核。 | `dismissal_union_response` |
 

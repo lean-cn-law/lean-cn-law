@@ -205,6 +205,16 @@ theorem dismissal_medical_contrast (a r i u p o : FactStatus) :
       (medicalBar.expected .established i .established) o = (.established, .negated) := by
   cases i <;> cases o <;> cases u <;> cases p <;> rfl
 
+/-- 第42条保护及第40条的事由、手续均不改变第39条第4项事由的三态判断。 -/
+theorem dismissal_preserves_concurrent_work (d u p m o : FactStatus) :
+    (protectedExit.expected d u p m o).1 = d := by rfl
+
+-- 无另一劳动关系时，医疗期保护成立也不能把第39条第4项事由改判为成立。
+example :
+    (protectedExit.expected
+      (concurrentWork.expected .negated .negated .negated .negated)
+      .negated .negated .established .negated).1 = .negated := by rfl
+
 /-- 已建工会的用人单位。分别判断通知义务、事先通知缺失、工会纠正请求权。 -/
 @[legal_model] def unionReview :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus →

@@ -67,6 +67,12 @@
   },
   {
     "law_id": "cn_06_018",
+    "article": "42",
+    "module": "CnLaw.Semantics.Social.LaborExit.Unilateral",
+    "theorem": "CnLaw.Semantics.Social.LaborExit.Unilateral.dismissal_preserves_concurrent_work"
+  },
+  {
+    "law_id": "cn_06_018",
     "article": "43",
     "module": "CnLaw.Semantics.Social.LaborExit.Unilateral",
     "theorem": "CnLaw.Semantics.Social.LaborExit.Unilateral.dismissal_union_review"
