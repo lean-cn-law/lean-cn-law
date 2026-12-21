@@ -49,6 +49,12 @@
   },
   {
     "law_id": "cn_09_002",
+    "article": "95",
+    "module": "CnLaw.Semantics.Procedural.AdministrativeLitigation.RetrialExecution",
+    "theorem": "CnLaw.Semantics.AdministrativeLitigation.RetrialExecution.private_execution_status"
+  },
+  {
+    "law_id": "cn_09_002",
     "article": "96",
     "module": "CnLaw.Semantics.Procedural.AdministrativeLitigation.RetrialExecution",
     "theorem": "CnLaw.Semantics.AdministrativeLitigation.RetrialExecution.agency_execution_measures"
@@ -58,6 +64,12 @@
     "article": "96",
     "module": "CnLaw.Semantics.Procedural.AdministrativeLitigation.RetrialExecution",
     "theorem": "CnLaw.Semantics.AdministrativeLitigation.RetrialExecution.agency_refund_or_payment"
+  },
+  {
+    "law_id": "cn_09_002",
+    "article": "96",
+    "module": "CnLaw.Semantics.Procedural.AdministrativeLitigation.RetrialExecution",
+    "theorem": "CnLaw.Semantics.AdministrativeLitigation.RetrialExecution.agency_execution_status"
   },
   {
     "law_id": "cn_09_002",

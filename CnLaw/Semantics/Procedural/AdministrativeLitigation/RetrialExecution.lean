@@ -286,6 +286,59 @@ theorem act_execution_outside (a s u c h : FactStatus) (ha : a ≠ .established)
     actExecution.expected a s u c h = ⟨.undetermined, .undetermined, .undetermined⟩ := by
   simp [actExecution, ha]
 
+/-- 第95条三项分别取决于拒履、申请资格和自行执行依据。
+义务人类别未明或为行政机关时，即使另有执行依据也全部待核。 -/
+theorem private_execution_status (doc : Option Instrument) (b role e f a h : FactStatus) :
+    privateRefusal.expected ⟨doc, b, role, e, f⟩ a h =
+      if doc.isSome ∧ b = .established ∧ role = .negated then
+        match e with
+        | .established => ⟨f, if a = .established then f else .undetermined, h.and f⟩
+        | .negated =>
+          let t := if f = .established then FactStatus.undetermined else .negated
+          ⟨t, if a = .established then t else .undetermined, t⟩
+        | .undetermined => ⟨.undetermined, .undetermined, .undetermined⟩
+      else ⟨.undetermined, .undetermined, .undetermined⟩ := by
+  cases doc with
+  | none => cases role <;> cases a <;> rfl
+  | some d =>
+    cases role <;> cases b <;> cases e <;>
+      first | rfl | exact private_execution_routes d f a h |
+        (simp [privateRefusal, refusalTrigger, execution_duty_scope])
+
+/-- 第96条公告不查款项，划拨另查两类款项。身份不符、身份未明或
+文书生效待查时，即使有应付款额，两项也均待核。 -/
+theorem agency_execution_status (doc : Option Instrument) (b role e f x y : FactStatus) :
+    agencyRefusal.expected ⟨doc, b, role, e, f⟩ x y =
+      if doc.isSome ∧ b = .established ∧ role = .established then
+        match e with
+        | .established => (f, (x.or y).and f)
+        | .negated =>
+          let t := if f = .established then FactStatus.undetermined else .negated
+          (t, t)
+        | .undetermined => (.undetermined, .undetermined)
+      else (.undetermined, .undetermined) := by
+  cases doc with
+  | none => cases role <;> rfl
+  | some d =>
+    cases role <;> cases b <;> cases e <;>
+      first | rfl | exact agency_execution_measures d f x y |
+        (simp [agencyRefusal, refusalTrigger, execution_duty_scope])
+
+-- 身份待查时，既不能推定为第95条的义务人，也不能推定为行政机关。
+example : (privateRefusal.expected ⟨some .judgment, .established, .undetermined,
+    .established, .established⟩ .established .established).request = .undetermined := rfl
+
+example : (agencyRefusal.expected ⟨some .judgment, .established, .undetermined,
+    .established, .established⟩ .negated .established).2 = .undetermined := rfl
+
+-- 行政机关拒履时，不能绕过第95条的身份限制自行执行。
+example : (privateRefusal.expected ⟨some .judgment, .established, .established,
+    .established, .established⟩ .established .established).direct = .undetermined := rfl
+
+-- 即使行政机关拒履且有应付款额，判决生效待查时仍不能肯定划拨权限。
+example : (agencyRefusal.expected ⟨some .judgment, .established, .established,
+    .undetermined, .established⟩ .negated .established).2 = .undetermined := rfl
+
 example : mustRetry.expected ⟨.established, .negated, .established, .undetermined,
     .negated⟩ = .undetermined := rfl
 

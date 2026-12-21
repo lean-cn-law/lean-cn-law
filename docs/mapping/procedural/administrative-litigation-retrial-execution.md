@@ -9,8 +9,8 @@
 | 90 | 当事人认为生效判决或裁定确有错误，可向上一级法院申请再审。已申请时，申请本身不停止执行。文书不明或为调解书，两问均待核。 | `petition_effects_iff`、`petition_effects_negative`、`petition_missing_doc` |
 | 91(1.2, 1.5) | 新证据须足以推翻原裁判。程序违法须可能影响公正审判。任一路成立即触发应当再审。两路均排除但其余六项是否有任一成立仍未核清时，结论待定。 | `retrial_ground_positive`、`retrial_ground_negative` |
 | 94, 90 | 判决、裁定、调解书生效后，负有义务的当事人必须履行。即使对判决或裁定已申请再审，单凭申请也不能免去该义务。 | `execution_duty_scope`、`petition_and_duty` |
-| 95 | 公民、法人或其他组织拒履，适格行政机关或第三人可向一审法院申请。行政机关自行执行另查法定依据，缺证不影响已成立的申请路径。 | `private_execution_routes` |
-| 96(1.1, 1.3) | 行政机关拒履，一审法院可公告。即使可公告，也须有应退罚款或应付款额才可通知银行从该机关账户划拨。 | `agency_execution_measures`、`agency_refund_or_payment` |
+| 95 | 公民、法人或其他组织拒履，适格行政机关或第三人可向一审法院申请。行政机关自行执行另查法定依据，缺证不影响已成立的申请路径。义务人类别未明、以行政机关身份负担义务或文书生效待查时，三项均待核。 | `private_execution_routes`、`private_execution_status` |
+| 96(1.1, 1.3) | 行政机关拒履，一审法院可公告。即使可公告，也须有应退罚款或应付款额才可通知银行从该机关账户划拨。未确认义务人以行政机关身份负担义务或文书生效待查时，公告和划拨均待核。 | `agency_execution_measures`、`agency_refund_or_payment`、`agency_execution_status` |
 | 94–96 | 同一义务人按第95条被申请执行的条件成立时，第96条两项权限均不作判断。文书或义务人未核定、文书未生效却报拒履时，两条路径均待核。 | `refusal_routes_exclusive`、`execution_unknown_doc`、`execution_debtor_unverified`、`execution_inconsistent_refusal` |
 | 97 | 行政行为须同时满足法定期限内未诉和未履行。法定期限内已起诉或已履行即排除本条共同条件。行政机关申请法院和自行执行各查其余条件，主体不符则待核。 | `act_execution_conditions`、`act_execution_negative`、`act_execution_outside` |
 
