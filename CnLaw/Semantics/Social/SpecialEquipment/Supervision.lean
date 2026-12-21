@@ -94,6 +94,34 @@ theorem repeat_ban_components (l a p b : FactStatus) :
       p = .established ∧ b = .established) := by
   exact ⟨FactStatus.and_eq_established_iff l a, FactStatus.and_eq_established_iff p b⟩
 
+theorem repeat_ban_negated_iff (l a p b : FactStatus) :
+    ((repeatBan.expected .established l a p b).1 = .negated ↔
+      l = .negated ∨ a = .negated) ∧
+    ((repeatBan.expected .established l a p b).2 = .negated ↔
+      p = .negated ∨ b = .negated) := by
+  have neg (x y : FactStatus) :
+      x.and y = .negated ↔ x = .negated ∨ y = .negated := by
+    cases x <;> cases y <;> decide
+  exact ⟨neg l a, neg p b⟩
+
+theorem repeat_ban_undetermined_iff (l a p b : FactStatus) :
+    ((repeatBan.expected .established l a p b).1 = .undetermined ↔
+      l ≠ .negated ∧ a ≠ .negated ∧ (l = .undetermined ∨ a = .undetermined)) ∧
+    ((repeatBan.expected .established l a p b).2 = .undetermined ↔
+      p ≠ .negated ∧ b ≠ .negated ∧ (p = .undetermined ∨ b = .undetermined)) := by
+  have pending (x y : FactStatus) :
+      x.and y = .undetermined ↔
+        x ≠ .negated ∧ y ≠ .negated ∧ (x = .undetermined ∨ y = .undetermined) := by
+    cases x <;> cases y <;> decide
+  exact ⟨pending l a, pending p b⟩
+
+-- 只确认异地检验合格或只确认异地许可，另一项均待核。把未知结果当成否定会分别破坏这两个等式。
+example : repeatBan.expected .established .undetermined .undetermined .established .established =
+    (.undetermined, .established) := rfl
+
+example : repeatBan.expected .established .established .established .undetermined .undetermined =
+    (.established, .undetermined) := rfl
+
 theorem repeat_ban_locality (a b : FactStatus) :
     repeatBan.expected .established .established a .established b = (a, b) := by
   cases a <;> cases b <;> rfl
@@ -161,6 +189,23 @@ theorem inspection_refusal_record (d i : FactStatus) :
     filing.expected .established d i .established .established =
       (.undetermined, .undetermined) := by
   cases d <;> cases i <;> decide
+
+theorem filing_components_of_no_conflict (d i h r : FactStatus)
+    (consistent : ¬ (h = .established ∧ r = .established)) :
+    (filing.expected .established d i h r).1 = d.and (i.and h) ∧
+    (filing.expected .established d i h r).2 = r := by
+  simp [filing, consistent]
+
+-- 记录、签字齐全时，无拒签不能触发记载义务。拒签未明也不改变普通归档条件。
+example : filing.expected .established .established .established .established .negated =
+    (.established, .negated) := rfl
+
+example : filing.expected .established .established .established .established .undetermined =
+    (.established, .undetermined) := rfl
+
+-- 负责人签字待核、拒签已确认，普通归档仍待核，拒签记载义务不能漏掉。
+example : filing.expected .established .established .established .undetermined .established =
+    (.undetermined, .established) := rfl
 
 /-- 第67条第1款。监管部门及其工作人员。只问本句保密义务。 -/
 @[legal_model] def confidentiality :

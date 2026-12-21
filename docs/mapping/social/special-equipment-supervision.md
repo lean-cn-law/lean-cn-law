@@ -8,9 +8,9 @@
 | --- | --- | --- |
 | 62.1 | 监管部门依法履职时发现法定违规行为或事故隐患，应发书面指令。紧急情况下还须已要求紧急处置，才触发随后补发。仅情况紧急不够。 | `directive_written_test`, `directive_reissue_test` |
 | 63.1 | 发现重大违法或严重隐患，监管部门应及时上报。仅有一般隐患且无重大违法，仍须发书面指令，但不触发本款上报。上级及时处理以实际接报为条件。 | `escalation_report_test`, `hazard_directive_escalation` |
-| 64.1 | 地方监管部门不得要求生产单位重复取得异地依法取得的许可，也不得要求重复检验已在异地依法检验合格的设备。只确认前者，后者仍待核。 | `repeat_ban_components`, `repeat_ban_locality` |
+| 64.1 | 地方监管部门不得要求生产单位重复取得异地依法取得的许可，也不得要求重复检验已在异地依法检验合格的设备。两项分别判断。对应结果或异地条件至少一项明确为否，禁令才不成立。两者均未被否定且有一项未明时，该项禁令待核。 | `repeat_ban_components`, `repeat_ban_negated_iff`, `repeat_ban_undetermined_iff`, `repeat_ban_locality` |
 | 65.3 | 安全监督检查须有二名以上安全监察人员参加并出示有效执法证件。以上含本数。1 人不足，2、3 人仍看证件。人数未知且确认未出示时，合并条件不满足。 | `inspection_team_threshold`, `inspection_team_neighbors`, `inspection_count_missing` |
-| 66.1 | 普通归档前须记录检查内容、问题及处理情况，且参加检查的监察人员与受检单位有关负责人均签字。负责人拒签时监察人员须记载，不能据此推定已经签字。同次签字与拒签均报成立，两项未定。 | `filing_without_refusal`, `inspection_refusal_record` |
+| 66.1 | 普通归档前须记录检查内容、问题及处理情况，且参加检查的监察人员与受检单位有关负责人均签字。负责人拒签时监察人员须记载，不能据此推定已经签字。同次签字与拒签均报成立，两项未定。其余情形下，拒签与否不改变普通归档条件，明确无拒签时无需记载拒签，拒签未明时记载义务待核。 | `filing_without_refusal`, `inspection_refusal_record`, `filing_components_of_no_conflict` |
 | 67.1 | 监管部门及工作人员对履职中知悉的商业秘密负保密义务。只确认商业秘密属性，知悉场景未知，义务待核。 | `supervision_secrecy_test` |
 | 62–67 | 各入口先核本条主体和场景。范围外或未核定均未定，否定仅表示该项条件不满足。 | `supervision_scope_guard` |
 

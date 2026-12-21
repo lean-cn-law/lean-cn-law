@@ -33,6 +33,18 @@
     "law_id": "cn_06_022",
     "article": "64",
     "module": "CnLaw.Semantics.Social.SpecialEquipment.Supervision",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.Supervision.repeat_ban_negated_iff"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "64",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.Supervision",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.Supervision.repeat_ban_undetermined_iff"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "64",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.Supervision",
     "theorem": "CnLaw.Semantics.SpecialEquipment.Supervision.repeat_ban_locality"
   },
   {
@@ -64,6 +76,12 @@
     "article": "66",
     "module": "CnLaw.Semantics.Social.SpecialEquipment.Supervision",
     "theorem": "CnLaw.Semantics.SpecialEquipment.Supervision.inspection_refusal_record"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "66",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.Supervision",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.Supervision.filing_components_of_no_conflict"
   },
   {
     "law_id": "cn_06_022",
