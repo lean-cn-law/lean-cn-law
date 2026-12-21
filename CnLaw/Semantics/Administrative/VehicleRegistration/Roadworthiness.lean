@@ -110,38 +110,39 @@ theorem motor_plate_compliance (m c i : FactStatus) :
   cases m <;> cases c <;> cases i <;> decide
 
 /-- 第一项为定期检验义务，第二项为所列两件材料触发的检验机构应予检验的义务。
-第二句在登记后上路机动车的定期检验场景中适用。 -/
+第二句沿用首句的车辆范围。本次是否自行上路送检单独记录，不影响两项义务。 -/
 @[legal_model] def periodicInspection :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_04_044", "2021-04-29"⟩ 13 "1"
        "对登记后上道路行驶的机动车，应当依照法律、行政法规的规定，根据车辆用途、载客载货数量、使用年限等不同情况，定期进行安全技术检验。对提供机动车行驶证和机动车第三者责任强制保险单的，机动车安全技术检验机构应当予以检验"
      methods := [.literal]
-     conclusion := "登记后上路触发定期检验。行驶证与强制保险单均提供时，检验机构应予检验。"
-     scopeNote := "不算具体检验周期，不由材料不足推出可以拒检或附加条件。"
-     externalFacts := ["是否登记、本次是否上路行驶、是否提供机动车行驶证和机动车第三者责任强制保险单。"] },
-   fun registered onRoad licence policy =>
-     let periodic := registered.and onRoad
+     conclusion := "已登记且平时上道路行驶的机动车应定期检验。行驶证与强制保险单均提供时，检验机构应予检验。"
+     scopeNote := "不计算检验日期或判断检验是否合格，不由材料不足推出可以拒检或附加条件。"
+     externalFacts := ["是否登记、是否属于平时上道路行驶的机动车。",
+       "本次是否自行上路送检。", "是否提供机动车行驶证、是否提供机动车第三者责任强制保险单。"] },
+   fun registered roadUse _drivenToStation licence policy =>
+     let periodic := registered.and roadUse
      (periodic, periodic.and (licence.and policy))⟩
 
-theorem periodic_vehicle_scope (r o l p : FactStatus) :
-    ((periodicInspection.expected r o l p).1 = .established ↔
-      r = .established ∧ o = .established) ∧
-    ((periodicInspection.expected r o l p).1 = .negated ↔
-      r = .negated ∨ o = .negated) := by
-  cases r <;> cases o <;> cases l <;> cases p <;> decide
+theorem periodic_vehicle_scope (r roadUse trip l p : FactStatus) :
+    ((periodicInspection.expected r roadUse trip l p).1 = .established ↔
+      r = .established ∧ roadUse = .established) ∧
+    ((periodicInspection.expected r roadUse trip l p).1 = .negated ↔
+      r = .negated ∨ roadUse = .negated) := by
+  cases r <;> cases roadUse <;> cases trip <;> cases l <;> cases p <;> decide
 
-theorem inspection_station_trigger (r o l p : FactStatus) :
-    ((periodicInspection.expected r o l p).2 = .established ↔
-      r = .established ∧ o = .established ∧ l = .established ∧ p = .established) ∧
-    ((periodicInspection.expected r o l p).2 = .negated ↔
-      r = .negated ∨ o = .negated ∨ l = .negated ∨ p = .negated) := by
-  cases r <;> cases o <;> cases l <;> cases p <;> decide
+theorem inspection_station_trigger (r roadUse trip l p : FactStatus) :
+    ((periodicInspection.expected r roadUse trip l p).2 = .established ↔
+      r = .established ∧ roadUse = .established ∧ l = .established ∧ p = .established) ∧
+    ((periodicInspection.expected r roadUse trip l p).2 = .negated ↔
+      r = .negated ∨ roadUse = .negated ∨ l = .negated ∨ p = .negated) := by
+  cases r <;> cases roadUse <;> cases trip <;> cases l <;> cases p <;> decide
 
 /-- 申请时免检的车辆后来登记上路，材料未明也不消灭定期检验义务。 -/
-theorem exempt_new_car_later_inspection (l p : FactStatus) :
+theorem exempt_new_car_later_inspection (trip l p : FactStatus) :
     applicationInspection.expected .established .established .established .established = .negated ∧
-    periodicInspection.expected .established .established l p = (.established, l.and p) := by
-  cases l <;> cases p <;> decide
+    periodicInspection.expected .established .established trip l p = (.established, l.and p) := by
+  cases trip <;> cases l <;> cases p <;> decide
 
 /-- 区分达到报废标准与实际报废、注销。先判禁行，再核有无上路事实。 -/
 @[legal_model] def retirementBan :
@@ -171,7 +172,14 @@ example : temporaryPermit.expected .negated .established .established =
     (.established, .negated) := rfl
 example : applicationInspection.expected .established .established .established .undetermined =
     .undetermined := rfl
-example : periodicInspection.expected .established .established .established .undetermined =
+-- 平板车送检或送检方式待核时，若额外要求本次自行上路，两项会误判为否或待核。
+example : periodicInspection.expected .established .established .negated .established .established =
+    (.established, .established) := rfl
+example : periodicInspection.expected .established .established .undetermined .established .established =
+    (.established, .established) := rfl
+-- 对任意送检方式，仅保险单待核时不能将材料条件判为否。
+example (trip : FactStatus) :
+    periodicInspection.expected .established .established trip .established .undetermined =
     (.established, .undetermined) := rfl
 
 -- 按条文次序同时锁定主引及每一项辅引的位置。
