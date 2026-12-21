@@ -1,10 +1,9 @@
-import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Kernel.Organization
+import CnLaw.Semantics.CivilCommercial.SecuritiesCompany.BusinessControls
 
 /-!
 # 《中华人民共和国证券法》证券公司融资融券的准入与利益冲突防范
-2019年修订，2020-03-01施行。第118、119、120、122、123、128条的选定规则。
-先查名义展业、申请时限与持证，再查具体业务和变更核准，最后查关联融资与隔离。
+2019年修订，2020-03-01施行。第122条核准事项与第128条第1款利益冲突防范。
+名义展业、申请时限、持证、准入与关联融资（第118、119、120、123条）沿用 BusinessControls。
 同一次判断只用同一主体、时点和事项的证据。事实冲突未解时该事实填未定。
 https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_725883cb6dda4fdf965a3d14358e279f.html
 -/
@@ -12,94 +11,7 @@ https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_725883cb6dda4fdf965a
 namespace CnLaw.Semantics.SecuritiesCompany.MarginBusiness
 open CnLaw CnLaw.Organization
 
-/-- 任何单位或个人，核对实际行为是否落入名义展业禁令。 -/
-@[legal_model] def nameBan : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 118 "2"
-        "未经国务院证券监督管理机构批准，任何单位和个人不得以证券公司名义开展证券业务活动。"
-     methods := [.literal]
-     conclusion := "未经批准和实际以证券公司名义开展证券业务须同时成立。"
-     scopeNote := "不判断设立条件是否齐备，也不由批准推定持证。"
-     externalFacts := ["监管机构的设立批准、以证券公司名义开展证券业务的事实。"] },
-   fun approval activity => approval.not.and activity⟩
-
-theorem firm_name_ban_bounds (a b : FactStatus) :
-    (nameBan.expected a b = .established ↔ a = .negated ∧ b = .established) ∧
-    (nameBan.expected a b = .negated ↔ a = .established ∨ b = .negated) := by
-  cases a <;> cases b <;> decide
-
-/-- 证券公司专用判断。主体不符或未明时不作本条下的肯否结论。 -/
-@[legal_model] def forFirm (firm result : FactStatus) : FactStatus :=
-  if firm = .established then result else .undetermined
-
-/-- 已向指定机关申请的场合，核从领取营业执照起依法计入的日数。
-未申请或计日未核均不能判定已提交申请的及时性。另核无证经营禁令。 -/
-@[legal_model] def permitCheck :
-    LegalModel (FactStatus → Option Nat → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 119 "3"
-        "证券公司应当自领取营业执照之日起十五日内，向国务院证券监督管理机构申请经营证券业务许可证。未取得经营证券业务许可证，证券公司不得经营证券业务。"
-     methods := [.literal]
-     conclusion := "十五日内含第十五日。申请期限约束申请行为，禁令取决于是否取得许可证。"
-     scopeNote := "不计算日历或推断尚未申请者是否逾期。"
-     externalFacts := ["证券公司身份、实际申请的法定计入日数（含起算和顺延处理）、经营证券业务许可证取得情况。"] },
-   fun firm days licensed =>
-     (forFirm firm (match days with
-       | none => .undetermined
-       | some n => FactStatus.ofBool (decide (n ≤ 15))),
-      forFirm firm licensed.not)⟩
-
-theorem permit_filing_window (n : Nat) (l : FactStatus) :
-    ((permitCheck.expected .established (some n) l).1 = .established ↔ n < 16) ∧
-    ((permitCheck.expected .established (some n) l).1 = .negated ↔ 15 < n) := by
-  by_cases h : n ≤ 15 <;> simp [permitCheck, forFirm, h, FactStatus.ofBool] <;> omega
-
-theorem permit_filing_neighbors (l : FactStatus) :
-    (permitCheck.expected .established (some 0) l).1 = .established ∧
-    (permitCheck.expected .established (some 14) l).1 = .established ∧
-    (permitCheck.expected .established (some 15) l).1 = .established ∧
-    (permitCheck.expected .established (some 16) l).1 = .negated := by
-  exact ⟨rfl, rfl, rfl, rfl⟩
-
-theorem permit_missing_days (l : FactStatus) :
-    permitCheck.expected .established none l = (.undetermined, l.not) := rfl
-
-theorem permit_wrong_subject (f l : FactStatus) (d : Option Nat) (h : f ≠ .established) :
-    permitCheck.expected f d l = (.undetermined, .undetermined) := by
-  simp [permitCheck, forFirm, h]
-
-/-- 只查融资融券这一项。核准事实必须涵盖本项，不能用其他业务核准代替。 -/
-@[legal_model] def marginEntry :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 120 "1"
-        "经国务院证券监督管理机构核准，取得经营证券业务许可证，证券公司可以经营下列部分或者全部证券业务："
-     supporting := [
-       ⟨.inEdition ⟨"cn_03_013", "2020-03-01"⟩ 120 "1.5" "（五）证券融资融券；",
-        .relatedProvision, "只核第五项业务的准入。"⟩,
-       ⟨permitCheck.reading.source, .relatedProvision, "同一经营许可证，未取得时不得经营。"⟩]
-     methods := [.literal]
-     conclusion := "部分核准不当然涵盖融资融券。须本项已核准且已取得许可证。"
-     scopeNote := "仅查第一款的许可条件，不判断某笔交易合规。"
-     externalFacts := ["证券公司身份、经营许可证、监管机构对本项业务的核准。"] },
-   fun firm licensed authorized => forFirm firm (licensed.and authorized)⟩
-
-theorem margin_entry_bounds (f l a : FactStatus) :
-    (marginEntry.expected f l a = .established ↔
-      f = .established ∧ l = .established ∧ a = .established) ∧
-    (marginEntry.expected f l a = .negated ↔
-      f = .established ∧ (l = .negated ∨ a = .negated)) := by
-  cases f <;> cases l <;> cases a <;> decide
-
-/-- 即使按时申请且设立获批，未取得许可证仍受禁令约束。 -/
-theorem timely_filing_no_margin (d : Option Nat) (a : FactStatus) :
-    nameBan.expected .established .established = .negated ∧
-    (permitCheck.expected .established d .negated).2 = .established ∧
-    marginEntry.expected .established .negated a = .negated := by
-  exact ⟨rfl, rfl, rfl⟩
-
-theorem margin_permit_independence (d : Option Nat) (l : FactStatus) :
-    (permitCheck.expected .established d l).2 = l.not ∧
-    marginEntry.expected .established l .established = l ∧
-    marginEntry.expected .established l .negated = .negated := by
-  cases l <;> exact ⟨rfl, rfl, rfl⟩
+open CnLaw.Semantics.SecuritiesCompany.BusinessControls
 
 /-- 每一类事项各自核准，不用一项的核准填补另一项。 -/
 @[legal_model, legal_non_action] inductive Matter where
@@ -139,73 +51,55 @@ theorem firm_change_review (f : FactStatus) (m : Matter) (c a : Matter → FactS
     ((changeReview.expected f m c a).2 = .negated ↔
       f = .established ∧ (c m = .negated ∨ a m = .established)) := by
   have h : matters.expected.contains m = true := by cases m <;> decide
-  simp only [changeReview, h, FactStatus.ofBool, FactStatus.established_and]
+  simp only [changeReview]
+  rw [h]
+  simp only [FactStatus.ofBool, FactStatus.established_and]
   cases f <;> cases c m <;> cases a m <;> decide
 
 /-- 同一核准事实同时针对增办本项及对应的业务范围变更。 -/
 theorem margin_expansion_gap (c a : Matter → FactStatus) (h : c .businessScope = .established) :
     (changeReview.expected .established .businessScope c a).2 =
-      (marginEntry.expected .established .established (a .businessScope)).not := by
+      (marginEntry.expected .established (a .businessScope) .established).not := by
   simp only [changeReview, h]
   cases a .businessScope <;> rfl
 
-/-- 按同一受益人与本公司的关系分别查明，两种身份允许重合。 -/
-@[legal_model, legal_non_action] inductive Link where
-  | shareholder | affiliate
-  deriving DecidableEq
+/-- 增办融资融券确属范围变更且共用核准事实时，逐项核准要求和准入分别核对。
+即使其他七项全部获准，也不能代替本项。持证未明与未持证须区分。 -/
+theorem margin_expansion_access (c a : Matter → FactStatus) (l : FactStatus)
+    (h : c .businessScope = .established) :
+    (changeReview.expected .established .businessScope c a).1 = .established ∧
+    marginEntry.expected .established (a .businessScope) l =
+      (if a .businessScope = .negated ∨ l = .negated then .negated
+       else if a .businessScope = .established ∧ l = .established then .established
+       else .undetermined) := by
+  constructor
+  · simpa only [ite_true, h] using
+      (firm_change_review .established .businessScope c a).1
+  · simpa using securities_margin_entry_cases .established (a .businessScope) l
 
-@[legal_model] def links : LegalModel (List Link) :=
-  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 123 "2"
-        "不得为其股东或者股东的关联人提供融资或者担保。"
-     methods := [.literal]
-     conclusion := "股东及该股东的关联人分别列入受益人范围。"
-     scopeNote := "不定义关联关系的认定标准。" },
-   [.shareholder, .affiliate]⟩
+-- 已获设立批准、末日申请且变更获准，实际经营时仍无证。
+example :
+    nameBan.expected .established .established .established = .negated ∧
+    filingTime.expected .established (some 15) = .established ∧
+    unlicensed.expected .established .negated .established = .established ∧
+    marginEntry.expected .established .established .negated = .negated :=
+  ⟨rfl, securities_timely_but_unlicensed .established⟩
 
-@[legal_model] def linkTerms : LegalModel.EnumerationMapping links where
-  entries := [("其股东", [.shareholder]), ("股东的关联人", [.affiliate])]
+-- 持证且其余七项均获准，范围变更核准未明，准入仍待核。
+example :
+    let a : Matter → FactStatus := fun k => if k = .businessScope then .undetermined else .established
+    changeReview.expected .established .businessScope (fun _ => .established) a =
+      (.established, .undetermined) ∧
+    marginEntry.expected .established (a .businessScope) .established = .undetermined := by
+  exact ⟨rfl, rfl⟩
 
-/-- 对所查的一笔融资或担保，分别返回对象命中与适用例外后的禁止状态。
-margin 表示该笔给付属于融资融券，符合规定与否另查。 -/
-@[legal_model] def relatedBan :
-    LegalModel (FactStatus → (Link → FactStatus) → FactStatus → FactStatus → FactStatus →
-      FactStatus × FactStatus) :=
-  ⟨{ source := .inEdition ⟨"cn_03_013", "2020-03-01"⟩ 123 "2"
-        "证券公司除依照规定为其客户提供融资融券外，不得为其股东或者股东的关联人提供融资或者担保。"
-     methods := [.literal]
-     conclusion := "对象有任一关联即进入检查。仅客户身份不足，还须本笔属于融资融券并依照规定。"
-     scopeNote := "第一项仅为对象关系，第二项才判断禁令。不据例外推定有权经营。"
-     externalFacts := ["证券公司身份、受益人关系、客户身份、本笔业务性质和依规情况。"] },
-   fun firm rel client margin compliant =>
-     let covered := links.expected.foldr (fun k acc => (rel k).or acc) .negated
-     let exception := client.and (margin.and compliant)
-     (covered, forFirm firm (covered.and exception.not))⟩
-
-theorem related_funding_target (f x y z : FactStatus) (r : Link → FactStatus) :
-    ((relatedBan.expected f r x y z).1 = .established ↔
-      r .shareholder = .established ∨ r .affiliate = .established) ∧
-    ((relatedBan.expected f r x y z).1 = .negated ↔
-      r .shareholder = .negated ∧ r .affiliate = .negated) := by
-  simp only [relatedBan, links, List.foldr]
-  cases r .shareholder <;> cases r .affiliate <;> decide
-
-theorem related_funding_exception (f x y z : FactStatus) (r : Link → FactStatus) :
-    let target := (relatedBan.expected f r x y z).1
-    ((relatedBan.expected f r x y z).2 = .established ↔ f = .established ∧
-      target = .established ∧ (x = .negated ∨ y = .negated ∨ z = .negated)) ∧
-    ((relatedBan.expected f r x y z).2 = .negated ↔ f = .established ∧
-      (target = .negated ∨ (x = .established ∧ y = .established ∧ z = .established))) := by
-  simp only [relatedBan]
-  generalize links.expected.foldr (fun k acc => (r k).or acc) .negated = t
-  cases f <;> cases t <;> cases x <;> cases y <;> cases z <;> decide
-
-theorem related_margin_pending (r : Link → FactStatus) (h : r .affiliate = .established) :
-    (relatedBan.expected .established r .established .established .undetermined).2 =
-      .undetermined ∧
-    (relatedBan.expected .established r .established .negated .undetermined).2 =
-      .established := by
-  simp only [relatedBan, links, List.foldr, h]
-  cases r .shareholder <;> exact ⟨rfl, rfl⟩
+-- 准入成立，股东也是客户。依规融资融券的例外不及另行担保。
+example :
+    marginEntry.expected .established .established .established = .established ∧
+    relatedRestrictions.expected .established
+      (fun r => if r = .shareholder then .established else .negated)
+      .established .established .established = (.negated, .established) := by
+  exact ⟨rfl, rfl⟩
 
 /-- 两类利益冲突的防范对象。 -/
 @[legal_model, legal_non_action] inductive Conflict where
@@ -248,14 +142,17 @@ example : marginEntry.expected .established .established .established = .establi
       (fun k => if k = .firmClient then .established else .negated) = .negated := by
   decide
 
--- 逐个固定主引及辅引的位置，避免改号后计算仍然通过。
+/-- 制度健全且公司与客户之间的隔离有效，另一类效果未知时仍待核。 -/
+theorem margin_controls_pending (e : Conflict → FactStatus)
+    (h : e .firmClient = .established) (k : e .betweenClients = .undetermined) :
+    controls.expected .established .established e = .undetermined := by
+  simp only [controls, conflicts, List.map, h, k]
+  rfl
+
+-- 固定本专题保留的四处引文位置。
 example :
-    let pos := fun (s : LawSource.SourceText) => (s.provision.article, s.provision.paragraph)
-    [nameBan.reading, permitCheck.reading, marginEntry.reading, matters.reading,
-      changeReview.reading, links.reading, relatedBan.reading, conflicts.reading,
-      controls.reading].map (fun r => (pos r.source, r.supporting.map (fun s => pos s.source))) =
-    [((118, "2"), []), ((119, "3"), []), ((120, "1"), [(120, "1.5"), (119, "3")]),
-     ((122, "1"), []), ((122, "1"), []), ((123, "2"), []), ((123, "2"), []),
-     ((128, "1"), []), ((128, "1"), [])] := by rfl
+    [matters.reading, changeReview.reading, conflicts.reading, controls.reading].map
+      (fun r => (r.source.provision.article, r.source.provision.paragraph)) =
+    [(122, "1"), (122, "1"), (128, "1"), (128, "1")] := by rfl
 
 end CnLaw.Semantics.SecuritiesCompany.MarginBusiness
