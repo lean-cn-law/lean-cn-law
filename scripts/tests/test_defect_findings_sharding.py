@@ -306,9 +306,10 @@ class LiveRepositoryDefectShardsTests(unittest.TestCase):
             self.assertEqual(report["findings_count"], 0)
             self.assertEqual(report["proof_links_count"], 0)
         # Topic PRs must not hand-edit global results/unified_defects_ledger.json (AGENTS.md Art. 3.1),
-        # and main merges may briefly lag behind scheduled sync-status.yml; strict global freshness is
-        # enforced by verify_all.py --stage main, while unit tests verify deterministic topic-isolated
-        # ledger construction and bucket-partition invariants here.
+        # and main merges may briefly lag behind sync-status.yml; after merges to main, that workflow
+        # first regenerates the ledger and then runs the strict --check
+        # (.github/workflows/sync-status.yml:79,82), while unit tests verify deterministic
+        # topic-isolated ledger construction and bucket-partition invariants here.
         self.assertEqual(bdl.check_topic_ledger(ROOT), 0)
 
     def test_topic_ledger_check_tolerates_unregened_global_hotspot(self) -> None:
