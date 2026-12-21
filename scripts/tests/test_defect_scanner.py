@@ -1144,13 +1144,14 @@ class DefectScannerLiveRepoAndCLITests(unittest.TestCase):
         self.assertEqual(deg_voting, [])
 
         # Live negative controls for complementary duties / mutually exclusive conditions in `detect_deontic_tension`:
-        # - National Defense Law (`cn_02_034`) Art. 55 (`应当保护国防设施，不得破坏、危害国防设施`)
+        # - National Defense Law (`cn_02_031`) Art. 55 (`应当保护国防设施，不得破坏、危害国防设施`)
         # - Criminal Law (`cn_08_001`) Art. 3 (`法律明文规定...定罪处刑；法律没有明文规定...不得定罪处刑`)
         # - Commercial Bank Law (`cn_03_008`) Art. 33 & Art. 52 (`应当保证...支付，不得拖延、拒绝支付` / `应当遵守...违反...`)
         # - Higher Education Law (`cn_04_035`) Art. 9 (`必须招收...残疾学生入学，不得因其残疾而拒绝招收`)
         # - Company Law (`cn_03_007`) Art. 63
+        self.assertEqual(res_deg["statutes"][0]["articles_scanned"], 1)
         for law_id, art_no in (
-            ("cn_02_034", "55"),
+            ("cn_02_031", "55"),
             ("cn_08_001", "3"),
             ("cn_03_008", "33"),
             ("cn_03_008", "52"),
@@ -1159,6 +1160,11 @@ class DefectScannerLiveRepoAndCLITests(unittest.TestCase):
         ):
             with self.subTest(law_id=law_id, article=art_no):
                 res = ds.scan_repository(ROOT, law_id=law_id, single_article=art_no)
+                self.assertEqual(
+                    res["statutes"][0]["articles_scanned"],
+                    1,
+                    f"negative control {law_id} Art. {art_no} must scan the actual target article",
+                )
                 deontic_hits = [
                     f for f in res["statutes"][0]["scanner_findings"] if f["detector"] == "deontic_tension"
                 ]
