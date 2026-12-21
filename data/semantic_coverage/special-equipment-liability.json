@@ -67,6 +67,36 @@
   },
   {
     "law_id": "cn_06_022",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.CorrectionAndLiability.equipment_revocation_candidates_apply"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.CorrectionAndLiability.equipment_revocation_candidates_hold"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.CorrectionAndLiability.equipment_revocation_causation_review"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.CorrectionAndLiability.equipment_revocation_candidates_unverified"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "92",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability",
+    "theorem": "CnLaw.Semantics.SpecialEquipment.CorrectionAndLiability.equipment_revocation_no_current_conclusion"
+  },
+  {
+    "law_id": "cn_06_022",
     "article": "100",
     "module": "CnLaw.Semantics.Social.SpecialEquipment.CorrectionAndLiability",
     "theorem": "CnLaw.Semantics.SpecialEquipment.CorrectionAndLiability.equipment_exclusion_scope"

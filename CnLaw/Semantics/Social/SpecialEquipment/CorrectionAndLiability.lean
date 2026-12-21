@@ -301,6 +301,103 @@ example : revocation.expected .both .established .established .negated .establis
     revocation.expected .either .established .established .negated .established .established =
     .established := by decide
 
+/-- 同一人、同一行为的五项外核事实。两种解释只改变两类违反的连接方式。 -/
+@[legal_model] structure RevocationFacts where
+  person : FactStatus
+  omitted : FactStatus
+  procedure : FactStatus
+  safety : FactStatus
+  cause : FactStatus
+
+@[legal_model] def bothBreachesCandidate : Interpretation.Candidate RevocationFacts where
+  id := "cn_06_022-art92-both"
+  provisionId := "cn_06_022#art92"
+  methods := [.literal]
+  basis := { kind := .statutoryText
+             sourceTitle := "《中华人民共和国特种设备安全法》第九十二条"
+             effectiveDate := some 20140101
+             scopeNote := "对所列人员，按“和”连接两个违反条件理解，须同时违反操作规程和有关安全规章制度。" }
+  status := .unverified
+  applies := fun x => x.person = .established
+  holds := fun x =>
+    revocation.expected .both x.person x.omitted x.procedure x.safety x.cause = .established
+
+@[legal_model] def eitherBreachCandidate : Interpretation.Candidate RevocationFacts where
+  id := "cn_06_022-art92-either"
+  provisionId := "cn_06_022#art92"
+  methods := [.literal]
+  basis := { kind := .statutoryText
+             sourceTitle := "《中华人民共和国特种设备安全法》第九十二条"
+             effectiveDate := some 20140101
+             scopeNote := "对所列人员，按“和”连接整体遵守义务的两个对象理解，违反任一类即破坏整体。" }
+  status := .unverified
+  applies := fun x => x.person = .established
+  holds := fun x =>
+    revocation.expected .either x.person x.omitted x.procedure x.safety x.cause = .established
+
+/-- 两种读法共用第92条的法源和判定函数，合并绑定以便逐条核验。 -/
+@[legal_model] def revocationCandidates :
+    LegalModel (Interpretation.Candidate RevocationFacts × Interpretation.Candidate RevocationFacts) :=
+  ⟨revocation.reading, (bothBreachesCandidate, eitherBreachCandidate)⟩
+
+/-- 两候选同条异名。不能以失职、违规或因果未明为由把案件移出比较范围。 -/
+theorem equipment_revocation_candidates_apply (x : RevocationFacts) :
+    bothBreachesCandidate.provisionId = "cn_06_022#art92" ∧
+    eitherBreachCandidate.provisionId = bothBreachesCandidate.provisionId ∧
+    bothBreachesCandidate.id ≠ eitherBreachCandidate.id ∧
+    bothBreachesCandidate.basis.effectiveDate = some 20140101 ∧
+    eitherBreachCandidate.basis.effectiveDate = some 20140101 ∧
+    (bothBreachesCandidate.applies x ↔ x.person = .established) ∧
+    (eitherBreachCandidate.applies x ↔ x.person = .established) :=
+  ⟨rfl, rfl, by decide, rfl, rfl, Iff.rfl, Iff.rfl⟩
+
+/-- 分别从五项事实刻画成立条件。只违反操作规程且其余要件齐备时，互换或合并分支均会失败。
+候选的 holds 只表示成立，不能把未成立一律读作否定。 -/
+theorem equipment_revocation_candidates_hold (x : RevocationFacts) :
+    (bothBreachesCandidate.holds x ↔ x.person = .established ∧ x.omitted = .established ∧
+      x.cause = .established ∧ x.procedure = .established ∧ x.safety = .established) ∧
+    (eitherBreachCandidate.holds x ↔ x.person = .established ∧ x.omitted = .established ∧
+      x.cause = .established ∧ (x.procedure = .established ∨ x.safety = .established)) :=
+  ⟨equipment_revocation_conditions .both _ _ _ _ _, equipment_revocation_conditions .either _ _ _ _ _⟩
+
+/-- 人员与失职已核实。两类均违反时两读法都随因果变化。只违反操作规程时，
+因果待核必须得到否和待核，若将待核折为否，最后一式失败。 -/
+theorem equipment_revocation_causation_review (c : FactStatus) :
+    revocation.expected .both .established .established .established .established c = c ∧
+    revocation.expected .either .established .established .established .established c = c ∧
+    revocation.expected .both .established .established .established .negated c = .negated ∧
+    revocation.expected .either .established .established .established .negated c = c := by
+  cases c <;> decide
+
+example : bothBreachesCandidate.holds
+    ⟨.established, .established, .established, .established, .established⟩ ∧
+    eitherBreachCandidate.holds
+    ⟨.established, .established, .established, .established, .established⟩ :=
+  ⟨rfl, rfl⟩
+
+example : ¬ bothBreachesCandidate.holds
+    ⟨.established, .established, .established, .negated, .established⟩ ∧
+    eitherBreachCandidate.holds
+    ⟨.established, .established, .established, .negated, .established⟩ :=
+  ⟨(by intro h; cases h), rfl⟩
+
+/-- 任一读法被提前纳入现行规则集都会违反此式。 -/
+theorem equipment_revocation_candidates_unverified :
+    bothBreachesCandidate.status = .unverified ∧ eitherBreachCandidate.status = .unverified ∧
+    bothBreachesCandidate.isCurrent = false ∧ eitherBreachCandidate.isCurrent = false :=
+  ⟨rfl, rfl, Interpretation.unverified_not_in_current _ rfl,
+    Interpretation.unverified_not_in_current _ rfl⟩
+
+/-- 即使两种读法均算出成立，也不能仅凭这两个待核候选作出现行结论。 -/
+theorem equipment_revocation_no_current_conclusion (day : Nat) (x : RevocationFacts) (outcome : Prop) :
+    ¬ Interpretation.ConclusionAt [bothBreachesCandidate, eitherBreachCandidate] day x outcome := by
+  rintro ⟨⟨cand, hmem, helig⟩, _⟩
+  obtain ⟨_, _, hb, he⟩ := equipment_revocation_candidates_unverified
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
+  rcases hmem with rfl | rfl
+  · exact Bool.false_ne_true (hb.symm.trans helig.1)
+  · exact Bool.false_ne_true (he.symm.trans helig.1)
+
 /-- 第100条第1款列明的使用环境。 -/
 @[legal_model, legal_non_action] inductive Setting where
   | militaryEquipment | nuclearFacility | aerospaceCraft
