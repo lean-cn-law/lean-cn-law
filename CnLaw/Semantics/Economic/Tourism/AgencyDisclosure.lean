@@ -293,6 +293,56 @@ theorem conflicting_performance_records (s t : FactStatus) (f : Matter → FactS
     notices.expected s .negated f m .established t =
       ((.undetermined, .undetermined), (.undetermined, .undetermined)) := rfl
 
+/-- 网上经营待核时，只能逐项排除已满足要求的欠缺。 -/
+theorem online_business_pending (l h v : FactStatus) :
+    online.expected .established .undetermined l h v =
+      (if l = .established then .negated else .undetermined,
+       if h = .established ∧ v = .established then .negated else .undetermined) := by
+  cases l <;> cases h <;> cases v <;> decide
+
+-- 三项均否也不能把经营待核当作未经营。
+example : online.expected .established .undetermined .negated .negated .negated =
+    (.undetermined, .undetermined) := rfl
+
+/-- 两社记载情况不影响委托代理销售并订约所触发的义务。 -/
+theorem agency_pair_trigger (d c p a : FactStatus) :
+    (sales.expected .established d c p a).1 =
+      if d = .negated ∨ c = .negated then .negated
+      else if d = .established ∧ c = .established then .established else .undetermined := by
+  cases d <;> cases c <;> rfl
+
+-- 已经载明两社信息，义务仍然触发。
+example : sales.expected .established .established .established .established .established =
+    (.established, .negated) := rfl
+
+/-- 除未订约与履行记录冲突外，订约时的五类记录只影响首次遗漏。
+即使订约待核，履行阶段仍按本次遇到和告知的证据判断。 -/
+theorem notice_stage_results (signing : FactStatus) (covered : Matter → FactStatus)
+    (m : Matter) (e t : FactStatus) :
+    let complete := FactStatus.all [covered .fitness, covered .safety, covered .relief,
+      covered .destination, covered .other]
+    notices.expected .established signing covered m e t =
+      if signing = .negated ∧ e = .established then
+        ((.undetermined, .undetermined), (.undetermined, .undetermined))
+      else
+        ((signing, if signing = .negated ∨ complete = .established then .negated
+          else if signing = .established ∧ complete = .negated then .established else .undetermined),
+         (e, if e = .negated ∨ t = .established then .negated
+          else if e = .established ∧ t = .negated then .established else .undetermined)) := by
+  have gap (x y : FactStatus) : assess .established x y =
+      (x, if x = .negated ∨ y = .established then .negated
+        else if x = .established ∧ y = .negated then .established else .undetermined) := by
+    cases x <;> cases y <;> decide
+  have member : FactStatus.ofBool (matters.expected.contains m) = .established := by
+    cases m <;> decide
+  simp only [notices, member, FactStatus.established_and, gap]
+  rfl
+
+-- 签约漏告安全事项，途中再次遇到仍未告知，两次均触发且均有遗漏。
+example : notices.expected .established .established
+    (fun i => if i = .safety then .negated else .established) .safety .established .negated =
+    ((.established, .established), (.established, .established)) := rfl
+
 -- 即使订约时已告知全部事项，途中遇到安全注意事项仍须告知。
 example : notices.expected .established .established (fun _ => .established)
     .safety .established .negated = ((.established, .negated), (.established, .established)) := rfl

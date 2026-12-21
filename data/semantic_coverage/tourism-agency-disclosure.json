@@ -9,6 +9,12 @@
     "law_id": "cn_05_045",
     "article": "48",
     "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
+    "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.online_business_pending"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "48",
+    "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
     "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.website_accuracy_check"
   },
   {
@@ -46,6 +52,12 @@
     "article": "60",
     "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
     "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.agency_pair_clear"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "60",
+    "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
+    "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.agency_pair_trigger"
   },
   {
     "law_id": "cn_05_045",
@@ -106,5 +118,11 @@
     "article": "62",
     "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
     "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.conflicting_performance_records"
+  },
+  {
+    "law_id": "cn_05_045",
+    "article": "62",
+    "module": "CnLaw.Semantics.Economic.Tourism.AgencyDisclosure",
+    "theorem": "CnLaw.Semantics.Tourism.AgencyDisclosure.notice_stage_results"
   }
 ]
