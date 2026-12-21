@@ -136,5 +136,95 @@
     "article": "54",
     "module": "CnLaw.Semantics.Constitutional.ProcuratorDiscipline.AssessmentAndReview",
     "theorem": "CnLaw.Semantics.ProcuratorDiscipline.AssessmentAndReview.unresolved_other"
+  },
+  {
+    "law_id": "cn_02_027",
+    "article": "43",
+    "module": "CnLaw.Semantics.Constitutional.ProcuratorDiscipline.AssessmentAndReview",
+    "theorem": "CnLaw.Semantics.ProcuratorDiscipline.AssessmentAndReview.procurator_uses_actions_result"
+  },
+  {
+    "law_id": "cn_02_027",
+    "article": "60",
+    "module": "CnLaw.Semantics.Constitutional.ProcuratorDiscipline.AssessmentAndReview",
+    "theorem": "CnLaw.Semantics.ProcuratorDiscipline.AssessmentAndReview.procurator_annual_result"
+  },
+  {
+    "law_id": "cn_02_027",
+    "article": "44",
+    "module": "CnLaw.Semantics.Constitutional.ProcuratorDiscipline.AssessmentAndReview",
+    "theorem": "CnLaw.Semantics.ProcuratorDiscipline.AssessmentAndReview.procurator_assessment_result"
+  },
+  {
+    "law_id": "cn_02_027",
+    "article": "45",
+    "module": "CnLaw.Semantics.Constitutional.ProcuratorDiscipline.AssessmentAndReview",
+    "theorem": "CnLaw.Semantics.ProcuratorDiscipline.AssessmentAndReview.procurator_reward_result"
+  },
+  {
+    "law_id": "cn_02_027",
+    "article": "49",
+    "module": "CnLaw.Semantics.Constitutional.ProcuratorDiscipline.AssessmentAndReview",
+    "theorem": "CnLaw.Semantics.ProcuratorDiscipline.AssessmentAndReview.procurator_ratio_result"
+  },
+  {
+    "law_id": "cn_02_027",
+    "article": "49",
+    "module": "CnLaw.Semantics.Constitutional.ProcuratorDiscipline.AssessmentAndReview",
+    "theorem": "CnLaw.Semantics.ProcuratorDiscipline.AssessmentAndReview.procurator_composition_result"
+  },
+  {
+    "law_id": "cn_02_027",
+    "article": "49",
+    "module": "CnLaw.Semantics.Constitutional.ProcuratorDiscipline.AssessmentAndReview",
+    "theorem": "CnLaw.Semantics.ProcuratorDiscipline.AssessmentAndReview.procurator_decision_result"
+  },
+  {
+    "law_id": "cn_02_027",
+    "article": "50",
+    "module": "CnLaw.Semantics.Constitutional.ProcuratorDiscipline.AssessmentAndReview",
+    "theorem": "CnLaw.Semantics.ProcuratorDiscipline.AssessmentAndReview.procurator_rights_actions_result"
+  },
+  {
+    "law_id": "cn_02_027",
+    "article": "50",
+    "module": "CnLaw.Semantics.Constitutional.ProcuratorDiscipline.AssessmentAndReview",
+    "theorem": "CnLaw.Semantics.ProcuratorDiscipline.AssessmentAndReview.procurator_hearing_result"
+  },
+  {
+    "law_id": "cn_02_027",
+    "article": "51",
+    "module": "CnLaw.Semantics.Constitutional.ProcuratorDiscipline.AssessmentAndReview",
+    "theorem": "CnLaw.Semantics.ProcuratorDiscipline.AssessmentAndReview.procurator_objection_result"
+  },
+  {
+    "law_id": "cn_02_027",
+    "article": "51",
+    "module": "CnLaw.Semantics.Constitutional.ProcuratorDiscipline.AssessmentAndReview",
+    "theorem": "CnLaw.Semantics.ProcuratorDiscipline.AssessmentAndReview.procurator_response_result"
+  },
+  {
+    "law_id": "cn_02_027",
+    "article": "11",
+    "module": "CnLaw.Semantics.Constitutional.ProcuratorDiscipline.AssessmentAndReview",
+    "theorem": "CnLaw.Semantics.ProcuratorDiscipline.AssessmentAndReview.procurator_measures_actions_result"
+  },
+  {
+    "law_id": "cn_02_027",
+    "article": "11",
+    "module": "CnLaw.Semantics.Constitutional.ProcuratorDiscipline.AssessmentAndReview",
+    "theorem": "CnLaw.Semantics.ProcuratorDiscipline.AssessmentAndReview.procurator_safeguard_result"
+  },
+  {
+    "law_id": "cn_02_027",
+    "article": "54",
+    "module": "CnLaw.Semantics.Constitutional.ProcuratorDiscipline.AssessmentAndReview",
+    "theorem": "CnLaw.Semantics.ProcuratorDiscipline.AssessmentAndReview.procurator_exceptions_result"
+  },
+  {
+    "law_id": "cn_02_027",
+    "article": "54",
+    "module": "CnLaw.Semantics.Constitutional.ProcuratorDiscipline.AssessmentAndReview",
+    "theorem": "CnLaw.Semantics.ProcuratorDiscipline.AssessmentAndReview.procurator_transfer_result"
   }
 ]

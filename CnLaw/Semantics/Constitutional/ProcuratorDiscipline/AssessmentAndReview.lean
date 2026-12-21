@@ -544,6 +544,125 @@ theorem unresolved_other (p : FactStatus) :
   cases p <;> rfl
 
 -- 同一版别的主引和辅引按顺序核对，防止把引句移到相邻条款。
+/- 各项判断的完整返回值。适用条件未确认时，不把证据不足当作否定。 -/
+
+theorem procurator_uses_actions_result (u : Use) :
+    usesActions.expected u = match u with
+      | .rank | .pay | .demotion => [.change]
+      | .incentives => [.reward, .discipline]
+      | .removal | .dismissal => [.remove] := by
+  cases u <;> rfl
+
+theorem procurator_annual_result (s : FactStatus) (g : Option Grade) :
+    annual.expected s g =
+      if s = .established then
+        match g with
+        | none => (none, .undetermined)
+        | some grade =>
+          (some [.rank, .pay, .incentives, .removal, .demotion, .dismissal],
+            if grade = .excellent ∨ grade = .competent then .established else .negated)
+      else (none, .undetermined) := by
+  cases g with
+  | none => cases s <;> rfl
+  | some grade => cases s <;> cases grade <;> rfl
+
+theorem procurator_assessment_result (s notified disputed : FactStatus) :
+    assessmentReview.expected s notified disputed =
+      if s = .established then (notified, disputed) else (.undetermined, .undetermined) := by
+  cases s <;> rfl
+
+theorem procurator_reward_result (s a c o : FactStatus) :
+    reward.expected s a c o =
+      if s = .established then (a.and c).or o else .undetermined := by
+  rfl
+
+theorem procurator_ratio_result (counts : Option (Nat × Nat)) :
+    half.expected counts = match counts with
+      | none => .undetermined
+      | some (t, r) =>
+        if 0 < t ∧ r ≤ t then
+          if 2 * r < t then .negated else .established
+        else .undetermined := by
+  rcases counts with _ | ⟨t, r⟩
+  · rfl
+  · simp only [half]
+    split <;> split <;> simp_all <;> grind
+
+theorem procurator_composition_result (s : FactStatus) (f : Member → Nat) :
+    composition.expected s f =
+      if s = .established ∧ 0 < f .prosecutor + f .professional + f .related then
+        if 0 < f .professional ∧ 0 < f .related ∧
+            f .professional + f .related ≤ f .prosecutor then .established else .negated
+      else .undetermined := by
+  have status (b : Bool) : FactStatus.ofBool b =
+      if b then .established else .negated := by cases b <;> rfl
+  cases s <;> simp [composition, members, half, inScope, status]
+  all_goals repeat first | rfl | omega | split
+
+theorem procurator_decision_result (s r p d h : FactStatus) :
+    decisionOrder.expected s r p d h =
+      if s = .established then r.and (p.and (d.and h)) else .undetermined := by
+  rfl
+
+theorem procurator_rights_actions_result (r : Participation) :
+    rightsActions.expected r = match r with
+      | .recusal => [.request]
+      | .statement | .defence => [.speak]
+      | .evidence => [.submit] := by
+  cases r <;> rfl
+
+theorem procurator_hearing_result (s stage : FactStatus) (r : Participation) :
+    participate.expected s stage r =
+      if s = .established then stage else .undetermined := by
+  cases r <;> cases s <;> cases stage <;> rfl
+
+theorem procurator_objection_result (s served disputed : FactStatus) :
+    objection.expected s served disputed =
+      if s = .established then (served.not, disputed) else (.undetermined, .undetermined) := by
+  cases s <;> rfl
+
+theorem procurator_response_result (filed issue reasons decided : FactStatus) :
+    response.expected filed issue reasons decided =
+      if filed = .established then issue.and (reasons.and decided) else .undetermined := by
+  rfl
+
+theorem procurator_measures_actions_result (m : Measure) :
+    measuresActions.expected m = match m with
+      | .transfer | .demotion => [.change]
+      | .removal | .dismissal => [.remove]
+      | .sanction => [.discipline] := by
+  cases m <;> rfl
+
+theorem procurator_safeguard_result (s g p : FactStatus) (m : Measure) :
+    safeguard.expected s m g p =
+      if s = .established then g.and p else .undetermined := by
+  have left (x : FactStatus) : FactStatus.established.and x = x := by cases x <;> rfl
+  cases m <;> cases s <;> first | rfl | exact left (g.and p)
+
+/-- 任一事由成立即成立，五项全否才否定，其余待核。 -/
+theorem procurator_exceptions_result (f : ExceptionGround → FactStatus) :
+    exceptions.expected f =
+      (f .recusal).or ((f .rotation).or ((f .reorganization).or
+        ((f .misconduct).or (f .other)))) := by
+  have right (x : FactStatus) : x.or .negated = x := by cases x <;> rfl
+  simp only [exceptions, recusalGround, rotationGround, reorganizationGround,
+    misconductGround, otherGround, List.cons_append, List.nil_append, List.foldr, right]
+
+/-- 程序只影响第二项。仅任职交流成立且程序成立时，若将首项改为否，
+会把下例的（是，是）改成（否，是），违反此等式。 -/
+theorem procurator_transfer_result (s p : FactStatus) (f : ExceptionGround → FactStatus) :
+    transfer.expected s f p =
+      let ground := (f .recusal).or ((f .rotation).or ((f .reorganization).or
+        ((f .misconduct).or (f .other))))
+      if s = .established then (ground, ground.and p) else (.undetermined, .undetermined) := by
+  simp only [transfer, procurator_safeguard_result, procurator_exceptions_result]
+  cases s <;> rfl
+
+example (p : FactStatus) :
+    transfer.expected .established (fun x => if x = .rotation then .established else .negated) p =
+      (.established, p) := by
+  cases p <;> rfl
+
 example :
     let rs := [grades.reading, uses.reading, stepGrades.reading, annual.reading,
       assessmentReview.reading, reward.reading, members.reading, half.reading,
