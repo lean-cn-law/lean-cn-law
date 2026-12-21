@@ -293,10 +293,10 @@ theorem traffic_complaint_remit (k : Submission) (s r d : FactStatus) :
   ⟨{ source := .inEdition ⟨"cn_04_044", "2021-04-29"⟩ 86 "1"
        "公安机关交通管理部门不得以罚款数额作为考核交通警察的标准。"
      methods := [.literal]
-     conclusion := "以罚款数额作为考核标准即命中，毋须另有上级下达指标。"
-     externalFacts := ["双方身份、是否开展考核、所查标准是否以罚款数额为准。"]
-     scopeNote := "仅查交管部门对交通警察的考核。" },
-   fun parties assessment amountCriterion => withinScope parties (assessment.and amountCriterion)⟩
+     conclusion := "交管部门正式采用罚款数额作为交通警察考核标准即命中，无须已开展考核或另有罚款指标。"
+     externalFacts := ["双方身份、是否已正式采用罚款数额作为考核标准。考核是否开展仅供对照。"]
+     scopeNote := "仅查交管部门对交通警察的考核标准，仅有草案不足以确认已采用。" },
+   fun parties _assessmentStarted adopted => withinScope parties adopted⟩
 
 /-- 无直接指标的证据不抵消变相指标，认定均无则需两者都排除。 -/
 theorem traffic_quota_forms (s : FactStatus) (q : QuotaForm → FactStatus) :
@@ -307,14 +307,30 @@ theorem traffic_quota_forms (s : FactStatus) (q : QuotaForm → FactStatus) :
   by_cases h : s = .established <;>
     simp [quotaBan, quotaForms, withinScope, h, traffic_or_true, FactStatus.or_eq_negated_iff]
 
-/-- 另查交管部门自身的考核标准。 -/
+/-- 主体适格时，结论与正式采用标准的证据状态一致，考核进度不影响三值结果。 -/
+theorem traffic_assessment_by_adoption (s started adopted : FactStatus) :
+    assessmentBan.expected s started adopted =
+      if s = .established then adopted else .undetermined := by
+  rfl
+
+/-- 只有确认主体适格且排除正式采用该标准，才能否定命中考核禁令。 -/
 theorem traffic_assessment_criterion (s a c : FactStatus) :
     (assessmentBan.expected s a c = .established ↔
-      s = .established ∧ a = .established ∧ c = .established) ∧
+      s = .established ∧ c = .established) ∧
     (assessmentBan.expected s a c = .negated ↔
-      s = .established ∧ (a = .negated ∨ c = .negated)) := by
-  cases s <;> cases a <;> cases c <;> decide
+      s = .established ∧ c = .negated) := by
+  rw [traffic_assessment_by_adoption]
+  cases s <;> simp
 
+-- 标准已生效，首轮考核尚未开展或进度待核。旧实现分别误判为否定和待核。
+example : assessmentBan.expected .established .negated .established = .established ∧
+    assessmentBan.expected .established .undetermined .established = .established := by decide
+
+-- 未开展考核不能排除已采用该标准。采用情况待核时仍须待核。
+example (started : FactStatus) :
+    assessmentBan.expected .established started .undetermined = .undetermined := by rfl
+
+-- 两类指标均已排除，已开展考核且正式采用该标准，仍命中考核禁令。
 example : quotaBan.expected .established (fun _ => .negated) = .negated ∧
     assessmentBan.expected .established .established .established = .established := by decide
 

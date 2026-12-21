@@ -57,6 +57,12 @@
     "law_id": "cn_04_044",
     "article": "86",
     "module": "CnLaw.Semantics.Administrative.TrafficOversight.Enforcement",
+    "theorem": "CnLaw.Semantics.TrafficOversight.traffic_assessment_by_adoption"
+  },
+  {
+    "law_id": "cn_04_044",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.TrafficOversight.Enforcement",
     "theorem": "CnLaw.Semantics.TrafficOversight.traffic_assessment_criterion"
   },
   {
