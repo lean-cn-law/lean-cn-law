@@ -45,11 +45,9 @@ formalized_article article3
       -- AI 层级原文：名词短语·修饰｜中华人民共和国的
       | NOUN .adjunction
         | PROPN "中华人民共和国" =>
-            use_term stateNature.prcTerm =>
-              model root_field subject := stateNature.subject =>
-                { explanation := "复用第一条的中华人民共和国组织标识；本款只说明国家机构的组织原则。"
-                  value := .term subject
-                  scopeFacets := [⟨"主体", "只标识同一国家，不认定成立日期、存续或具体职权。"⟩] }
+            use_term stateNature.prcTerm as root_field subject =>
+              { explanation := "复用第一条的中华人民共和国组织标识；本款只说明国家机构的组织原则。"
+                scopeFacets := [⟨"主体", "只标识同一国家，不认定成立日期、存续或具体职权。"⟩] }
         | PART "的"
       | NOUN "国家机构" export_term stateOrganTerm =>
           model root_field organs : ObjectId :=
@@ -158,11 +156,9 @@ formalized_article article3
               PropertyAttribution.mk =>
               { explanation := "人民是负责所指向的对象。" }
         | NOUN "人民" =>
-            use_term popularSovereignty.peopleTerm =>
-              model root_field people := popularSovereignty.holder =>
-                { explanation := "「人民」复用第二条第一款的整体政治主体身份，不缩减为单个公民或机关。"
-                  value := .term people
-                  scopeFacets := [⟨"主体范围", "同一人民同时是负责的对象和之后监督关系的主体。"⟩] }
+            use_term popularSovereignty.peopleTerm as root_field people =>
+              { explanation := "「人民」复用第二条第一款的整体政治主体身份，不缩减为单个公民或机关。"
+                scopeFacets := [⟨"主体范围", "同一人民同时是负责的对象和之后监督关系的主体。"⟩] }
         | VERB "负责" =>
             model root_field accountability : ObjectId :=
               ⟨"cn.constitution.art3.accountableToPeople"⟩ =>
