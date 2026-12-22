@@ -849,10 +849,10 @@ example : localStandingElectionAuthority (some .belowCounty) .established = .neg
 
 end CnLaw.Semantics.Constitution.LocalOrgans
 
--- Formal division trees import order simp rules absent from the old
--- local-office API. Preserve the predecessor normal form for legacy
--- constitutional-law proofs without exporting it to every user of an
--- authority or period (symbolic lengths and age bounds use other forms).
-namespace CnLaw.Semantics.Constitutional
-attribute [scoped simp high] Nat.succ_le_succ_iff Nat.lt_succ_iff
-end CnLaw.Semantics.Constitutional
+-- Match predecessor bounds in legacy authority proofs after the division
+-- trees import generic order rules. Close a strict successor bound only
+-- when the corresponding non-strict assumption is available. Rewriting
+-- every strict bound would also change unrelated dates and lengths.
+namespace CnLaw.Semantics.OrganizationAuthority
+attribute [scoped simp high] Nat.succ_le_succ_iff Nat.lt_succ_of_le
+end CnLaw.Semantics.OrganizationAuthority
